@@ -1,6 +1,6 @@
 # Shank building blocks on the launch gate: `shank.split` (#139) and `shank.resize` (#138)
 
-**Status: the shank blocks are done; the designs' remaining gate failures belong to other blocks (§5). PR #265.** Every number here is measured on the gate's own CACHED Tripo meshes
+**Status: the shank blocks are done; the designs' remaining gate failures belong to other blocks (§5). PR #265; the section-fit floor (§6) PR #342.** Every number here is measured on the gate's own CACHED Tripo meshes
 (releases `bench-complex-v1`, `gate-meshes`, `tripo-cache`): 0 Tripo calls, 0 credits. Workflow
 `.github/workflows/shank-gate.yml` (probe runs 1-2 on Ubicloud standard-16; after ledger #56 on Namespace jc-16; every action pinned by SHA), probe
 `analysis/shank_gate/probe.py`.
@@ -134,3 +134,91 @@ On every one of them the shank meets this issue's bar:
 - with this branch, the head held rigid at every size where `detect_sectors` can see it.
 
 The arm gauge is constant across sizes once #273 lands.
+
+## 6. The section-fit floor: scrollband's thin wall (§4 item 4, PR #342)
+
+**Cause.** `job.fit_section` compresses everything under the outer 0.8 mm skin by one core factor, measured to the
+relief's **peaks**. Scrollband's Tripo band peaks at 2.9 mm and is fitted to the recommended 1.58. Two kinds of metal
+sat in the compressed core, and both were squashed by about 0.38:
+- the walls under the relief valleys;
+- the scroll **ledges** that overhang the band's sides. Along those axial sections, a ray from the axis crosses air
+  first, then a ~0.76 mm flange about 1.5 mm above the bore.
+
+The result is castability's `solid shank 0.874 mm < 1.0`. H2 has the same warning (0.807 mm) on its thin bypass band.
+
+**Fix (`engine/shank.py`; `engine/job.py` only delegates).**
+- `layer_runs`: the band's radial metal runs per 2° bin, from manifold sections across the finger axis every 0.3 mm.
+  The contours are combined even-odd, so the bore is not filled. Runs under 0.05 mm are edge grazes.
+- `fit_kt_floor`: per bin, the least thickness ratio kt that, under the fit's own height map (`layered_heights`),
+  keeps every run at min(its thickness, floor):
+  - a run that reaches the bore is the wall, held to 1.0 mm (`FIT_FLOOR`, castability's shank warn);
+  - relief standing off the bore is held to 0.3 mm (`FIT_ORNAMENT_FLOOR`, over castability's 0.25 plate / wire warn).
+- `thin_wall_flag`: castability's own `solid shank` reading of the fitted ring.
+- **`job.step_shank` applies the floor only where castability flags the fit** (founder, 2026-10-25: save the gold). It
+  fits as before, asks `thin_wall_flag`, and only on a flag fits again with `fit_section(..., wall_floor=True)`. The
+  report records the reason (`wall_floor`) and `layer_floor_bins`.
+
+**Measured locally** (this cloud session, the gate's cached meshes; 0 Tripo credits, 0 Namespace minutes):
+- The mesh `step_shank` receives comes from the job's own repair → canonicalise → symmetry.
+- `step_shank` runs at the gate's US 7 on main (before) and on this branch (after).
+- Then `castability.analyse` and 18k grams.
+
+| design | flag on the plain fit | 18k g before → after | castability solid shank before → after | wall p5 / p50 before → after | ID error after |
+|---|---|---|---|---|---|
+| scrollband | solid shank 0.863 < 1.0 | 7.60 → **8.57** | **0.874 (WARN)** → 1.137 | 0.281 / 0.703 → 0.293 / 0.825 | −0.000 |
+| H2 | solid shank 0.814 < 1.0 | 2.23 → **3.31** | **0.807 (WARN)** → not reported (no thin-metal reason) | 0.196 / 0.694 → 0.772 / 1.282 | −0.000 |
+| H6 | — | 7.24 → 7.24 | 1.168 → 1.168 | unchanged | −0.003 |
+| N2 | — | 9.88 → 9.88 | 1.699 → 1.699 | unchanged | −0.001 |
+| CB13 | — | 17.18 → 17.18 | — → — | unchanged | +0.001 |
+| rg230 | — | 1.16 → 1.16 | 1.064 → 1.064 | unchanged | −0.000 |
+
+**Weight.**
+- Scrollband: the designer's own file is 7.92 g of 18k at the order ID; part C allows 1.10 ×, i.e. 8.71 g. Scrollband
+  is also well inside `verify`'s 6.6–35.5 g range on the gate.
+- H2: within its gate range (1.2–6.2 g); it was delivered at 2.36 g on gate run 39561019480.
+- The unflagged rings keep their gold exactly.
+
+**What was tried and withdrawn.**
+- **Holding every ring to the floor.** It cost gold with no warning to remove: H6 +1.1 to 1.4 g, N2 +2.0 g. Lower wall
+  floors (0.9, 0.8) barely changed that: N2 is 12.10 g at both.
+- **A floor in the height map itself**, keeping the metal under it in place. On a thin band it crushes the layer between
+  the floor and the skin. H2 became castability **FAIL** (a 0.097 mm plate web), and N2's wall p5 went from 0.97 to 0.43.
+- **A radial proxy instead of castability for the flag.** H6 and rg230 (clean) read the same as scrollband and H2
+  (flagged): 0.91–0.93 mm.
+- **Ignoring runs under 0.15 mm.** It let H2's 0.82 mm solid shank through.
+
+**Scrollband floor sweep, every ring held to the floor** (before the castability gate). Wall / ornament floor → 18k g,
+solid shank:
+
+| wall / ornament floor | 18k g | solid shank |
+|---|---|---|
+| 1.15 / 0.6 | 10.76 | 1.48 |
+| 1.0 / 0.4 | 9.22 | 1.49 |
+| **1.0 / 0.3** | **8.57** | **1.14** |
+| 1.0 / 0.25 | 7.86 | 1.36 |
+| 0.9 / 0.3 | 8.30 | 1.07 |
+| 0.8 / 0.25 | 8.12 | 1.02 |
+
+The 1.0 / 0.25 and the first three rows were measured on the floor-in-the-map variant.
+
+**Cost.** One extra `castability.analyse` per fitted ring: 25–110 s here on 4 vCPU, about 12 min on H6. One more fit on
+a flagged ring. The shank step is otherwise unchanged.
+
+**Self-checks.**
+- `engine/test_shank.py` section 11:
+  - a solid 2.9 mm band is fitted all the way to 1.58;
+  - a 1.3 mm groove and a 0.4 mm ledge in the core hold the fit back to their floors;
+  - every run is checked against the fit's own map;
+  - the flag fires on a 0.8 mm band and not on a 1.6 mm one.
+- `engine/test_fit_section.py`, `engine/test_job.py` and `engine/test_retry.py` pass.
+
+### Still open: a closed ring's head grows with the ring size
+
+`job.step_canonicalise` scales a **closed** ring uniformly to the order: the head, the stones' seats and the
+shoulders with it. Only split, bypass and open shanks, and tall figures (#275's envelope), are scaled to the nominal
+size and resized with their head rigid. So the same solitaire (H6, H1) ordered at US 12 has a head ×1.36 the size of
+its US 5 head. The ID is still exact, and the gate (US 7 only) never sees it.
+
+The fix would route closed rings through the nominal scale and `resize_exact` (already head-rigid). That is a change
+to `step_canonicalise`'s policy for every closed ring, and with ledger #59 (full-CAD construction: the head is built
+at its own size), the Tripo-fit path is being replaced. So it is reported here, not changed in this PR.

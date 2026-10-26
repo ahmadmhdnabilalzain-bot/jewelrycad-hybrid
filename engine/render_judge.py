@@ -133,6 +133,77 @@ def precheck(img, gem_mask: np.ndarray | None = None, metal_mask: np.ndarray | N
 
 
 # ---------------------------------------------------------------------------------------------------------
+# The catalogue bar of #194 (ledger #52-#54)
+# ---------------------------------------------------------------------------------------------------------
+
+# The founder on renders-gold-v1 (2026-10-21): "the quality itself feels low", "as if it's very small resolution",
+# "the mermaid render has many gaps". The bar a render must now clear, measured, before the vision rubric:
+# - resolution: 3000 px or more on the long side, and the piece itself at least 2500 px across (the gold-v1 mermaid
+#   was 2048 px with the piece 19 % of the frame);
+# - framing: the piece's box fills at least 60 % of the frame;
+# - a sculpted, contrasty metal (a dark studio with softboxes), not a washed, high-key flat gold: the mean luminance
+#   on the piece in 0.45-0.70 (gold-v1 mermaid: 0.765), its p98-p2 range at least 0.75 (gold-v1: 0.675) and at most
+#   20 % of it in near-white highlights (gold-v1: 27 %);
+# - no seat left empty (`seat_check`).
+# Ranges for `judge.judge_render_quality`, set on the catalogue-studio renders of #194 against the gold-v1 set (see
+# analysis/REBUILD_RESULTS.md); they replace the high-key ranges for renders made in that studio.
+CATALOGUE_MIN_LONG_SIDE_PX = 3000
+CATALOGUE_MIN_PIECE_PX = 2500
+CATALOGUE_MIN_FILL = 0.6
+CATALOGUE_RANGES = {
+    "object_luma": (0.45, 0.70),
+    "clip_high": (0.0, 0.03),
+    "clip_low": (0.0, 0.01),
+    "dynamic_range": (0.75, 1.0),
+    "sharpness": (0.15, 0.60),
+    "bg_noise": (0.0, 0.0163),
+    "bg_clutter": (0.0, 0.0038),
+    "fill": (CATALOGUE_MIN_FILL, 0.95),
+    "edge_touch": (0.0, 0.0196),
+    "center_offset": (0.0, 0.08),
+    "highlight": (0.01, 0.20),
+    "saturation": (0.20, 0.65),
+}
+NEUTRAL_SATURATION = (0.0, 0.12)  # white gold (rhodium), platinum, silver
+
+
+def catalogue_ranges(neutral: bool = False) -> dict:
+    r = dict(CATALOGUE_RANGES)
+    if neutral:
+        r["saturation"] = NEUTRAL_SATURATION
+    return r
+
+
+def catalogue_precheck(img) -> PreCheck:
+    """The resolution and framing part of the #194 bar: long side, the piece's own size in pixels, its fill."""
+    rgb, alpha, (w0, h0) = _rgb_alpha(img)
+    mask = J.object_mask(rgb, alpha)
+    vals, fails = {"long_side_px": max(w0, h0)}, []
+    ys, xs = np.nonzero(mask)
+    if len(ys) == 0:
+        return PreCheck(False, ["empty frame"], vals)
+    piece = int(max(np.ptp(xs), np.ptp(ys)) + 1)
+    fill = float((np.ptp(xs) + 1) * (np.ptp(ys) + 1) / (w0 * h0))
+    vals.update(piece_px=piece, fill=round(fill, 4), object_share=round(float(mask.mean()), 4))
+    if max(w0, h0) < CATALOGUE_MIN_LONG_SIDE_PX:
+        fails.append(f"resolution {max(w0, h0)} px < {CATALOGUE_MIN_LONG_SIDE_PX}")
+    if piece < CATALOGUE_MIN_PIECE_PX:
+        fails.append(f"piece {piece} px across < {CATALOGUE_MIN_PIECE_PX}")
+    if fill < CATALOGUE_MIN_FILL:
+        fails.append(f"piece fills {fill:.0%} of the frame < {CATALOGUE_MIN_FILL:.0%}")
+    return PreCheck(not fails, fails, vals)
+
+
+def seat_check(seats_found: int, stones_placed: int, empty_seats: int, with_stones: bool = True) -> PreCheck:
+    """Founder, 2026-10-21: an empty seat renders as a gap. Seats found on the mesh vs stones placed in them: any
+    empty seat in the with-stones option is not catalogue. The metal-only option shows its seats empty by design."""
+    vals = {"seats_found": seats_found, "stones_placed": stones_placed, "empty_seats": empty_seats}
+    if with_stones and empty_seats > 0:
+        return PreCheck(False, [f"{empty_seats} of {seats_found} seats have no stone"], vals)
+    return PreCheck(True, [], vals)
+
+
+# ---------------------------------------------------------------------------------------------------------
 # Vision rubric
 # ---------------------------------------------------------------------------------------------------------
 
@@ -356,3 +427,113 @@ def design_render_verdict(view_verdicts: Sequence[RenderVerdict]) -> str:
     if vs[0] == CATALOGUE and vs.count(CATALOGUE) >= 0.75 * len(vs):
         return CATALOGUE
     return ACCEPTABLE
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The Matrix Gold / Rhino bar (#296): the LOOK of a catalogue jewellery render, measured the same way on our
+# renders and on public Matrix Gold / Rhino + V-Ray / KeyShot renders (analysis/render_library/, reference only)
+# ---------------------------------------------------------------------------------------------------------
+
+def _hsv(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    mx, mn = rgb.max(-1), rgb.min(-1)
+    d = mx - mn
+    s = np.where(mx > 1e-6, d / np.maximum(mx, 1e-6), 0.0)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    dd = np.maximum(d, 1e-6)
+    h = np.where(mx == r, ((g - b) / dd) % 6, np.where(mx == g, (b - r) / dd + 2, (r - g) / dd + 4)) * 60.0
+    return h, s, mx
+
+
+def look_metrics(img, mask: np.ndarray | None = None, neutral: bool = False) -> dict:
+    """What makes a render read as a Matrix Gold / V-Ray catalogue shot, as numbers:
+    - fill_side: the piece's box over the frame on its tighter side (the piece fills 70-80 %);
+    - bg_level / bg_spread: the background's median luma and its 5-95 % spread (light grey-white, seamless);
+    - metal_hue / metal_sat: median hue (deg) and saturation of the metal's mid-tones (V 0.35-0.85): rich gold,
+      not khaki or lemon (yellow and rose only);
+    - metal_contrast: V range p5-p95 on the metal; dark_share / bright_share: metal at V < 0.35 / > 0.9 (the
+      dark and white bands of polished metal in a softbox studio);
+    - shadow: how much the contact shadow darkens the background just under the piece (0 = none);
+    - noise: the object's high-frequency residual (grain)."""
+    rgb, alpha, (w0, h0) = _rgb_alpha(img)
+    m = J.object_mask(rgb, alpha) if mask is None else np.asarray(mask, bool)
+    if m.shape != rgb.shape[:2]:
+        m = np.asarray(Image.fromarray(m.astype(np.uint8) * 255).resize(rgb.shape[1::-1]), bool)
+    out = {}
+    ys, xs = np.nonzero(m)
+    if len(ys) == 0:
+        return {"empty": True}
+    h, w = m.shape
+    out["fill_side"] = round(float(max(np.ptp(xs) / w, np.ptp(ys) / h)), 4)
+    y = rgb @ np.array([0.2126, 0.7152, 0.0722])
+    bgm = ~ndimage.binary_dilation(m, iterations=max(2, w // 100))
+    if bgm.any():
+        out["bg_level"] = round(float(np.median(y[bgm])), 4)
+        lo, hi = np.percentile(y[bgm], [5, 95])
+        out["bg_spread"] = round(float(hi - lo), 4)
+        # contact shadow: the darkest background band just under the piece's bottom
+        y1 = ys.max()
+        band = bgm[min(h - 1, y1 - h // 40): min(h, y1 + h // 25), xs.min(): xs.max() + 1]
+        yb = y[min(h - 1, y1 - h // 40): min(h, y1 + h // 25), xs.min(): xs.max() + 1][band]
+        out["shadow"] = round(float(out["bg_level"] - np.percentile(yb, 5)), 4) if yb.size > 20 else 0.0
+    hue, sat, val = _hsv(rgb)
+    metal = m & ((sat > 0.18) if not neutral else (sat < 0.25))
+    if metal.sum() > 50:
+        v = val[metal]
+        mid = (v > 0.35) & (v < 0.85)
+        if mid.sum() > 20:
+            out["metal_hue"] = round(float(np.median(hue[metal][mid])), 2)
+            out["metal_sat"] = round(float(np.median(sat[metal][mid])), 4)
+        p5, p95 = np.percentile(v, [5, 95])
+        out["metal_contrast"] = round(float(p95 - p5), 4)
+        out["dark_share"] = round(float((v < 0.35).mean()), 4)
+        out["bright_share"] = round(float((v > 0.9).mean()), 4)
+    out["noise"] = round(object_noise(rgb, m), 4)
+    return out
+
+
+# Ranges a catalogue render's look must fall in. Set from the public Matrix Gold / Rhino + V-Ray / KeyShot ring
+# renders measured by analysis/render_library/calibrate_refs.py (min-max of the references, widened by the
+# margin recorded there); until a calibration run is recorded they are the provisional values below, read off the
+# trade's catalogue look (white seamless background, rich gold, dark and white bands, a soft contact shadow).
+MATRIX_RANGES = {
+    "fill_side": (0.62, 0.92),
+    "bg_level": (0.86, 1.0),
+    "metal_hue": (30.0, 46.0),
+    "metal_sat": (0.42, 0.80),
+    "metal_contrast": (0.45, 1.0),
+    "dark_share": (0.04, 0.55),
+    "bright_share": (0.01, 0.40),
+    "noise": (0.0, 0.02),
+}
+MATRIX_RANGES_ROSE = {**MATRIX_RANGES, "metal_hue": (10.0, 32.0), "metal_sat": (0.30, 0.75)}
+MATRIX_SKIP_NEUTRAL = ("metal_hue", "metal_sat")  # white gold: colour bounds do not apply
+
+
+# Which bounds BLOCK a render until the reference calibration (#340) is recorded. Blocking: the frame (fill, a
+# light seamless background) and the gold's colour floor, the founder's "Windows 98" khaki (old H1: sat 0.25;
+# the matrix studio's gold measures 0.43-0.53). The other bounds (hue, contrast, dark / white band shares, grain)
+# are provisional: reported as advisories, never a reason to reject a customer's job. #296's runner proof showed
+# why: the uncalibrated white-band ceiling 0.40 failed bright but correct views of H1 and rg188.
+MATRIX_BLOCKING = {"fill_side", "bg_level"}
+MATRIX_SAT_FLOOR = {"yellow": 0.35, "rose": 0.25}
+
+
+def matrix_check(metrics: dict, colour: str = "yellow") -> PreCheck:
+    """The look metrics against MATRIX_RANGES (rose: its hue/saturation; white: no colour bounds). failures =
+    the blocking ones (MATRIX_BLOCKING, the gold-colour floor); the provisional bounds go to values['advisories']."""
+    rng = MATRIX_RANGES_ROSE if colour == "rose" else MATRIX_RANGES
+    fails, adv = [], []
+    if colour != "white" and metrics.get("metal_sat") is None:
+        fails.append(f"no {colour} gold colour on the piece (grey or washed-out metal)")
+    floor = MATRIX_SAT_FLOOR.get(colour)
+    if floor is not None and metrics.get("metal_sat") is not None and metrics["metal_sat"] < floor:
+        fails.append(f"metal_sat {metrics['metal_sat']} < {floor}: khaki / washed-out gold")
+    for k, (lo, hi) in rng.items():
+        if colour == "white" and k in MATRIX_SKIP_NEUTRAL:
+            continue
+        v = metrics.get(k)
+        if v is None or lo <= v <= hi:
+            continue
+        msg = f"{k} {v} outside [{lo}, {hi}]"
+        (fails if k in MATRIX_BLOCKING else adv).append(msg)
+    return PreCheck(not fails, fails, dict(metrics) | {"advisories": adv})

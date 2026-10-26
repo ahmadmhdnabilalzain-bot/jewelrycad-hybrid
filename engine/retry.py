@@ -580,6 +580,11 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
                 rec['kept'] = sorted(kept)
         best['failing'] = min(len(verdict.failing), best['failing'] if best['failing'] is not None else 99)
         write()
+        unread = _reading_failed(adir)
+        if unread is not None and not verdict.passed:  # no strategy rebuilds a reading: escalate now, no Tripo spend
+            rec['reading'] = unread
+            report['reading'] = unread
+            break
         if verdict.passed:
             report['status'] = 'delivered'
             report['delivered_attempt'] = n
@@ -669,6 +674,17 @@ def _declined(adir: Path) -> list[str] | None:
     except (OSError, ValueError):
         return None
     return list(r.get('requests') or []) if r.get('status') == 'declined' else None
+
+
+def _reading_failed(adir: Path) -> dict | None:
+    """run_job's escalation when the photo could not be read (#285), else None. The ladder retries the mesh, the
+    regions and the render; none of them gives the job its DesignSpec, so a retry would only spend Tripo credits."""
+    try:
+        r = json.loads((Path(adir) / 'job_report.json').read_text())
+    except (OSError, ValueError):
+        return None
+    e = r.get('escalation') if r.get('status') == 'escalated' else None
+    return e if isinstance(e, dict) and e.get('reason') == 'reading' else None
 
 
 def _attempt_glb(adir: Path) -> Path | None:

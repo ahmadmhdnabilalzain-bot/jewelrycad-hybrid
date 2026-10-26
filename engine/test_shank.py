@@ -4,6 +4,7 @@ import sys
 import warnings
 from pathlib import Path
 
+import manifold3d as m3
 import numpy as np
 import trimesh
 
@@ -321,3 +322,64 @@ for gap, n in ((1.0, 2), (0.003, 1)):  # a part clear of the band stays its own 
     b.apply_translation([0, 0, top + 1 + gap])
     assert len(S.solid_bodies(trimesh.util.concatenate([ring, b]))) == n, f'touching at {gap} mm'
 print('memoised hole and touching prefilter ok')
+
+# 11. the section fit never thins metal below the floor (#138, scrollband: a 0.87 mm `solid shank` under its relief
+#     valleys). A 2.9 mm Tripo band fitted to a 1.58 mm section with job.fit_section's own height map
+#     (layered_heights) at the kt fit_kt_floor allows: a solid band is fitted all the way (its top is in the rigid
+#     skin); grooves down to 1.3 mm hold the fit back so their wall keeps FIT_FLOOR; a relief ledge standing off the
+#     bore past the band's sides (scrollband's scrolls) holds it back to keep min(its thickness, FIT_ORNAMENT_FLOOR)
+d7 = S.ring_size_to_id(us=7)
+R7 = d7 / 2
+
+
+def _man(t):
+    return m3.Manifold(m3.Mesh(vert_properties=np.asarray(t.vertices, np.float32), tri_verts=np.asarray(t.faces, np.uint32)))
+
+
+def _tri(m):
+    g = m.to_mesh()
+    return trimesh.Trimesh(g.vert_properties[:, :3], g.tri_verts, process=False)
+
+
+def _ring(r0, r1, w):  # an annulus about the finger axis Y, w wide along it
+    a = trimesh.creation.annulus(r0, r1, w)
+    a.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+    return _man(a)
+
+
+with warnings.catch_warnings():
+    warnings.simplefilter('ignore')  # 2.9 mm is a Tripo band, outside the designer range on purpose
+    plain = S.make_shank(d7, 'wide', 6.0, 2.9, 6.0, 2.9)
+    narrow = S.make_shank(d7, 'wide', 4.0, 2.9, 4.0, 2.9)
+grooved = _tri(_man(plain) - _ring(R7 + 1.3, R7 + 4.0, 1.2))  # a groove ring round the band, its floor 1.3 up
+ledged = _tri(_man(narrow) + _ring(R7 + 1.2, R7 + 1.6, 9.0))  # 0.4 mm ledges, in the core, 2.5 mm past each side
+centers = -180 + 4.0 * (np.arange(90) + 0.5)
+t_rec, t_ai = 1.58, np.full(90, 2.9)
+for name, m_, low in (('plain', plain, 2.9), ('grooved', grooved, 1.3), ('ledged', ledged, 0.4)):
+    runs = S.layer_runs(m_, R7, centers)
+    tops = [max(b for _, b in r) for r in runs if r]
+    thin = [min(b - a for a, b in r) for r in runs if r]
+    assert len(tops) == 90 and abs(np.median(tops) - 2.9) < 0.05, (name, np.median(tops))
+    assert abs(min(thin) - low) < 0.08, (name, min(thin))  # the groove floor / the ledge is read as metal
+    kt = S.fit_kt_floor(t_ai, runs)
+    tn = t_ai * np.maximum(kt, t_rec / 2.9)
+    for j, r in enumerate(runs):
+        for a, b in r:
+            a0 = max(a, 0.0)
+            got = float(S.layered_heights(b, 2.9, tn[j]) - S.layered_heights(a0, 2.9, tn[j]))
+            keep = S.FIT_FLOOR if a <= S.BORE_REACH else S.FIT_ORNAMENT_FLOOR
+            assert got >= min(b - a0, keep) - 1e-3, (name, j, a, b, got)
+    print(f'fit floor {name}: kt {kt.min():.3f}-{kt.max():.3f}, fitted peak {tn.min():.3f}')
+    if name == 'plain':
+        assert kt.max() <= t_rec / 2.9 + 1e-6, 'a solid band is fitted to the recommended section'
+    else:
+        assert kt.min() > t_rec / 2.9 + 0.02, f'{name}: the groove / the ledge holds the fit back'
+# the fit alone (kt = 1.58 / 2.9) took the groove's 1.3 mm to 1.3 x (1.58 - 0.79) / (2.9 - 0.79) = 0.49 mm
+assert float(S.layered_heights(1.3, 2.9, 1.58)) < 0.5
+print('section fit floor ok')
+# job.step_shank applies the floor only when castability flags the fitted ring (#138: no gold where nothing is thin)
+thin_band, sound_band = (_tri(_ring(R7, R7 + t, 5.0)) for t in (0.8, 1.6))  # make_shank refuses 0.8 itself
+flag = S.thin_wall_flag(thin_band)
+print('thin wall flag: 0.8 mm band ->', flag, '| 1.6 mm band ->', S.thin_wall_flag(sound_band))
+assert flag and 'solid shank' in flag, flag
+assert S.thin_wall_flag(sound_band) is None

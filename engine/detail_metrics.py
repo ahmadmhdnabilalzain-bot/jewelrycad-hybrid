@@ -17,6 +17,9 @@ STL. Every length is in mm; lower is better unless stated.
                            beads, prong tips, milgrain, scroll ends). A printer at 25-50 um resolves facets longer than
                            0.1 mm there. A long side along a straight ruling (a sweep's length) is not counted.
     resolvable_mm          the smallest feature the facets can carry: FEATURE_EDGES edges across at the p95 detail edge.
+    regions                (with `regions={name: face mask}`) the numbers above per region, over the facet pairs inside
+                           it; `printer_ready` grades each region too. `kept_mask(mesh, reference)` marks the faces a
+                           paved sculpt kept from its Tripo reference, so the sculpt is graded apart from its CAD.
     finest                 (with `spots=n`) where the finest curved detail is, for the 100 % zoom crops of the job sheet
                            (export.detail_crops): up to n places, densest fine detail first, each with its centre,
                            viewing normal, median radius and the detail edge there.
@@ -101,9 +104,11 @@ def _pct(x, q):
     return float(np.percentile(x, q)) if len(x) else 0.0
 
 
-def measure(mesh: trimesh.Trimesh, spots: int = 0) -> dict:
+def measure(mesh: trimesh.Trimesh, spots: int = 0, regions: dict | None = None) -> dict:
     """The detail numbers of one mesh (mm). Works on open or closed meshes, any number of shells. With spots > 0,
-    also `finest`: where the finest curved detail is (see the module docstring)."""
+    also `finest`: where the finest curved detail is (see the module docstring). With `regions` ({name: boolean face
+    mask}), also `regions`: the same numbers per region, over the facet pairs with both faces in it, so a coarse
+    region (a Tripo-kept sculpt) can't hide behind a dense one (CAD beads) in the whole-mesh p95 (#280)."""
     m = mesh
     F = len(m.faces)
     area = float(m.area)
@@ -111,9 +116,9 @@ def measure(mesh: trimesh.Trimesh, spots: int = 0) -> dict:
            'faces_per_mm2': round(F / area, 3) if area > 0 else 0.0}
     adj = m.face_adjacency
     if len(adj) == 0:
-        return out | {'chord_um': {'p95': 0.0, 'max': 0.0}, 'turn_deg': 0.0, 'turn_wide_deg': 0.0,
-                      'detail_edge_mm': {'p95': 0.0, 'max': 0.0, 'n': 0}, 'resolvable_mm': 0.0} | (
-                          {'finest': []} if spots else {})
+        return out | _stats(np.zeros(0), np.zeros(0), np.zeros(0)) | ({'finest': []} if spots else {}) | (
+            {'regions': {k: _region(m, np.asarray(v, bool), adj, None) for k, v in regions.items()}}
+            if regions is not None else {})
     t = m.face_adjacency_angles                                   # radians
     e = m.vertices[m.face_adjacency_edges]
     ev = e[:, 1] - e[:, 0]
@@ -127,23 +132,60 @@ def measure(mesh: trimesh.Trimesh, spots: int = 0) -> dict:
     kappa[smooth] = t[smooth] / dperp[smooth]                     # curvature across the shared edge (1/mm)
     fa = m.area_faces
     h = np.maximum(2 * fa[adj[:, 0]], 2 * fa[adj[:, 1]]) / np.maximum(elen, 1e-12)   # facet extent across the edge
-    sag = (kappa * h ** 2 / 8.0)[smooth]
-    radius = np.full(len(t), np.inf)
-    radius[smooth] = 1.0 / kappa[smooth]
-    fine = smooth & (radius <= DETAIL_R_MM)
+    pairs = (t, kappa, h, smooth)
+    out |= _stats(*_pair_view(pairs, np.ones(len(t), bool)))
+    if spots:
+        radius = np.full(len(t), np.inf)
+        radius[smooth] = 1.0 / kappa[smooth]
+        fine = smooth & (radius <= DETAIL_R_MM)
+        mid = e.mean(axis=1)[fine]
+        nrm = m.face_normals[adj[fine, 0]] + m.face_normals[adj[fine, 1]]
+        out['finest'] = finest_spots(mid, nrm, radius[fine], h[fine], spots, m.centroid)
+    if regions is not None:
+        out['regions'] = {k: _region(m, np.asarray(v, bool), adj, pairs) for k, v in regions.items()}
+    return out
+
+
+def _pair_view(pairs, sel):
+    """The smooth pairs among `sel`: their turn (rad), curvature (1/mm) and facet extent across the edge (mm)."""
+    t, kappa, h, smooth = pairs
+    s = smooth & sel
+    return t[s], kappa[s], h[s]
+
+
+def _stats(t, kappa, h) -> dict:
+    """chord_um, turn_deg, turn_wide_deg, detail_edge_mm, resolvable_mm over smooth facet pairs (module docstring)."""
+    sag = kappa * h ** 2 / 8.0
+    fine = kappa >= 1.0 / DETAIL_R_MM
     de = h[fine]   # facet size across the curvature: a long side along a straight ruling is not a print problem
-    wide = smooth & (h > PRINTER['detail_edge_mm'])
-    out |= {'chord_um': {'p95': round(_pct(sag, 95) * 1e3, 2), 'max': round(float(sag.max(initial=0)) * 1e3, 2)},
-            'turn_deg': round(math.degrees(_pct(t[smooth], 95)), 2),
+    wide = h > PRINTER['detail_edge_mm']
+    return {'chord_um': {'p95': round(_pct(sag, 95) * 1e3, 2), 'max': round(float(sag.max(initial=0)) * 1e3, 2)},
+            'turn_deg': round(math.degrees(_pct(t, 95)), 2),
             'turn_wide_deg': round(math.degrees(_pct(t[wide], 95)), 2),
             'detail_edge_mm': {'p95': round(_pct(de, 95), 4), 'max': round(float(de.max(initial=0)), 4),
                                'n': int(fine.sum())},
             'resolvable_mm': round(FEATURE_EDGES * _pct(de, 95), 3)}
-    if spots:
-        mid = e.mean(axis=1)[fine]
-        nrm = m.face_normals[adj[fine, 0]] + m.face_normals[adj[fine, 1]]
-        out['finest'] = finest_spots(mid, nrm, radius[fine], de, spots, m.centroid)
-    return out
+
+
+def _region(m: trimesh.Trimesh, mask: np.ndarray, adj: np.ndarray, pairs) -> dict:
+    """measure()'s numbers on the faces in `mask`: density over their own area, the rest over pairs inside it."""
+    F = int(mask.sum())
+    area = float(m.area_faces[mask].sum())
+    out = {'faces': F, 'area_mm2': round(area, 2), 'faces_per_mm2': round(F / area, 3) if area > 0 else 0.0}
+    if pairs is None or not F:
+        return out | _stats(np.zeros(0), np.zeros(0), np.zeros(0))
+    return out | _stats(*_pair_view(pairs, mask[adj[:, 0]] & mask[adj[:, 1]]))
+
+
+def kept_mask(mesh: trimesh.Trimesh, reference: trimesh.Trimesh, tol: float = 1e-4) -> np.ndarray:
+    """Faces of `mesh` that come unchanged from `reference` (all three vertices on a reference vertex, within `tol`
+    mm): on a paved sculpt, the Tripo-kept surface as against the CAD seats and beads the booleans added. A boolean
+    keeps the vertices it does not cut (manifold3d, float32 round trips well under 0.1 um); a reference triangle the
+    cut split gets new vertices and reads as not kept, a sliver of the cut's seam."""
+    from scipy.spatial import cKDTree
+    d, _ = cKDTree(np.asarray(reference.vertices)).query(np.asarray(mesh.vertices), distance_upper_bound=tol)
+    on = np.isfinite(d)
+    return on[np.asarray(mesh.faces)].all(axis=1)
 
 
 SPOT_CELL_MM = 2.0     # fine detail is grouped in cells this wide; one crop shows one cell
@@ -201,6 +243,9 @@ def printer_ready(m: dict, bar: dict = PRINTER) -> dict:
     turn = m.get('turn_wide_deg', m['turn_deg'])  # measurements stored before turn_wide_deg: the stricter number
     if turn > bar['turn_deg']:
         fails.append(f"turn p95 {turn} deg > {bar['turn_deg']}")
+    for name, r in (m.get('regions') or {}).items():   # every region on its own: dense beads can't buy a coarse sculpt
+        if r.get('faces'):
+            fails += [f'{name}: {f}' for f in printer_ready(r, bar)['fails']]
     return {'pass': not fails, 'fails': fails}
 
 

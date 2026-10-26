@@ -35,10 +35,12 @@ DESIGNS = {
     "earring_3alola": ("3alola-earning1.stl", "yellow", "22k", "earring", "Gulf drop earring"),
     "rg188": ("1 (188).stl", "rose", "18k", "ring", "7-stone flower cluster (the #79 reference)"),
     "rg154": ("1 (154).stl", "white", "18k", "ring", "geometric open ring, pavé channel"),
+    # #296: the blind H1 job's own delivered ring (release phase3-jobs-v3), rendered with the job's stone placements
+    "H1": ("H1_ring_*_mm.stl", "yellow", "18k", "ring", "H1 halo engagement ring (engine job, blind)"),
 }
 
 
-def run(src: Path, out: Path, preset: str, only=None) -> list:
+def run(src: Path, out: Path, preset: str, only=None, options=R.OPTIONS, views=None) -> list:
     out.mkdir(parents=True, exist_ok=True)
     rows = []
     for did, (fname, colour, karat, kind, note) in DESIGNS.items():
@@ -51,8 +53,16 @@ def run(src: Path, out: Path, preset: str, only=None) -> list:
             continue
         t0 = time.time()
         mesh = trimesh.util.concatenate([trimesh.load(p, force="mesh") for p in paths])
-        files = R.render_job(mesh, [], out / did, metal=colour, karat=karat, preset=preset, name=did, kind=kind)
-        rep = json.loads((out / did / "render_report.json").read_text())
+        # an engine job's package carries its stone placements (manifest); designer STLs carry none: #194, a gem in
+        # every seat the detector finds. Both render options.
+        man = next(paths[0].parent.glob("*_manifest.json"), None)
+        gems = R.stones_from_manifest(man) if man else []
+        files = R.render_job(mesh, gems, out / did, metal=colour, karat=karat, preset=preset, name=did, kind=kind,
+                             stone_material="diamond", options=tuple(options), views=views,
+                             invent_stones=not gems)
+        summ = json.loads((out / did / "render_report.json").read_text())
+        rep = json.loads((out / did / options[0] / "render_report.json").read_text())
+        rep["seats"], rep["options"] = summ["seats"], summ["options"]
         rep.update(design=did, file=" + ".join(names), note=note, karat=karat, colour=colour, faces=len(mesh.faces),
                    offered=[f.name for f in files], total_s=round(time.time() - t0, 1))
         (out / did / "render_report.json").write_text(json.dumps(rep, indent=1))
@@ -90,5 +100,8 @@ if __name__ == "__main__":
     ap.add_argument("out")
     ap.add_argument("--preset", default="final")
     ap.add_argument("--only")
+    ap.add_argument("--option", choices=R.OPTIONS, help="render one option only (default: both)")
+    ap.add_argument("--views", help="comma-separated views (default: every view of the kind)")
     a = ap.parse_args()
-    run(Path(a.src), Path(a.out), a.preset, a.only.split(",") if a.only else None)
+    run(Path(a.src), Path(a.out), a.preset, a.only.split(",") if a.only else None,
+        (a.option,) if a.option else R.OPTIONS, a.views.split(",") if a.views else None)

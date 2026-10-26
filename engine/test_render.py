@@ -371,10 +371,25 @@ assert R.vision_provider("") is None
 rec = R.RJ.RecordedRenderProvider({"judgments": {}})
 assert R.vision_provider(rec) is rec
 
+def objs_nk(cfg):
+    return all(o["material"].get("nk") for o in cfg["objects"] if o["material"]["type"] == "metal")
+
+
+# physically based gold (#194): the karat alloys' complex IOR gives the measured reflectance order
+f0 = {k: R.conductor_f0(*R.METALS[f"gold_{k}_yellow"]["nk"]) for k in ("14k", "18k", "22k")}
+assert f0["22k"][2] < f0["18k"][2] < f0["14k"][2], "22k deeper, 14k paler (blue reflectance)"
+assert 0.9 < f0["18k"][0] < 1.0 and 0.7 < f0["18k"][1] < 0.85
+assert np.allclose(R.conductor_f0(*R.METALS["gold_18k_white"]["nk"]), 0.77, atol=0.02), "rhodium plated"
+# AgX: monotone, never clips to pure white below a very bright highlight, black stays black
+_ramp = np.c_[np.geomspace(1e-4, 64, 200)][:, [0, 0, 0]]
+_ag = R.agx(_ramp)
+assert np.all(np.diff(_ag[:, 1]) >= -1e-9) and _ag[0].max() < 0.05 and _ag[-1].min() > 0.9
+assert R.agx(np.array([[0.18, 0.18, 0.18]]))[0, 1] < R.agx(np.array([[2.0, 2.0, 2.0]]))[0, 1] < 1.0
+
 # --- the full scene config ---------------------------------------------------------------------------
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
-    job = R.RenderJob(ring, stones, "gold_14k_yellow", preset="final", turntable=6, name="synthetic")
+    job = R.RenderJob(ring, stones, "gold_14k_yellow", preset="final", turntable=6, name="synthetic", studio="catalogue")
     cfg = R.build_scene(job, tmp / "work", tmp / "out")
     json.dumps(cfg)  # serialisable
     assert cfg["kind"] == "ring" and cfg["metal"] == "gold_14k_yellow"
@@ -383,7 +398,15 @@ with tempfile.TemporaryDirectory() as tmp:
     assert sum(n.startswith("turn_") for n in names) == 6
     tt = [c for c in cfg["cameras"] if c["name"].startswith("turn_")]
     assert len({round(c["distance"], 6) for c in tt}) == 1, "turntable keeps one distance"
-    assert cfg["render"]["size"] == 2048 and R.PRESETS["preview"]["samples"] < cfg["render"]["samples"]
+    assert cfg["render"]["size"] >= 3000 and R.PRESETS["preview"]["size"] < cfg["render"]["size"]  # #194: 4000 px
+    _g = cfg["world"]["gradient"]  # dark below and at the horizon (contrasty bands), a soft overhead box above
+    assert cfg["studio"] == "catalogue" and _g["below"] < _g["horizon"] < 0.2 and _g["above"] <= 0.5, "a dark studio"
+    assert objs_nk(cfg), "physically based gold: measured complex IOR"
+    for c in cfg["cameras"][:8]:
+        w, h = c["resolution"]
+        assert max(w, h) == cfg["render"]["size"] and R.ASPECT_RANGE[0] - 0.01 <= w / h <= R.ASPECT_RANGE[1] + 0.01, \
+        c["resolution"]
+        assert c["dof"]["fstop"] > 0 and c["dof"]["focus"] > 0
     objs = {o["name"]: o for o in cfg["objects"]}
     assert set(objs) == {"metal", "gem_diamond", "gem_ruby"}
     assert objs["metal"]["material"]["type"] == "metal" and objs["gem_ruby"]["material"]["density"] > 0
@@ -392,19 +415,43 @@ with tempfile.TemporaryDirectory() as tmp:
     m = np.load(objs["metal"]["mesh"])
     assert abs(m["V"][:, 2].min()) < 1e-4, "metal rests on the floor"
     assert d["V"][:, 2].min() > 0, "stones sit above the floor"
-    assert cfg["floor"] is not None and cfg["world"]["strength"] > 0
+    assert cfg["floor"] is not None
     assert all(Path(c["out"]).suffix == ".png" for c in cfg["cameras"])
+
+    # the legacy high-key studio (#162) is still built on request
+    leg = R.build_scene(R.RenderJob(ring, stones, "gold_14k_yellow", preset="final_2k", studio="legacy"),
+                        tmp / "work2", tmp / "out2")
+    assert leg["studio"] == "legacy" and leg["world"]["strength"] > 0 and leg["render"]["size"] == 2048
+    assert "nk" not in leg["objects"][0]["material"]
+
+    # the #296 matrix studio (the default): measured gold, the painted tent, a real sweep, square 4000 px frames
+    mx = R.build_scene(R.RenderJob(ring, stones, "gold_18k_yellow", preset="final", name="mx", studio="matrix"),
+                       tmp / "work3", tmp / "out3")
+    json.dumps(mx)
+    assert mx["studio"] == "matrix" and mx["floor"] is None and mx["cyc"]["width"] > 0
+    assert Path(mx["world"]["envmap"]).exists() and mx["world"]["diffuse_strength"] < 1
+    met = next(o for o in mx["objects"] if o["material"]["type"] == "metal")["material"]
+    assert met["f0"] == R.LIB.gold("18k", "yellow")["f0"] and "f82" in met
+    for c in mx["cameras"]:
+        assert c["resolution"] == (4000, 4000) and np.asarray(c["cyc_matrix"]).shape == (4, 4)
+        assert any(l.get("illuminate_only") for l in c["lights"]), "lamps light the sweep only"
+    # the piece fills ~MATRIX_FILL of the square frame on its larger side
+    hm = R.piece_mask(mx, mx["cameras"][0], (200, 200))
+    ys, xs = np.nonzero(hm)
+    assert abs(max(np.ptp(xs), np.ptp(ys)) / 200 - R.MATRIX_FILL) < 0.05
 
     # gem / metal silhouettes for render_judge's containment pre-check (#162)
     hero = cfg["cameras"][0]
-    gm, mm = R.object_masks(cfg, hero, 256)
-    assert gm.shape == mm.shape == (256, 256) and gm.any() and mm.any()
+    w, h = hero["resolution"]
+    sz = (round(256 * h / max(w, h)), round(256 * w / max(w, h)))
+    gm, mm = R.object_masks(cfg, hero, sz)
+    assert gm.shape == mm.shape == sz and gm.any() and mm.any()
     assert R.RJ.gem_containment(gm, mm) >= R.RJ.MIN_GEM_CONTAINED, "seated stones sit on the metal"
-    share = mm.mean()
-    assert 0.05 < share < 0.6, share  # framed at FRAMING["area"] of the bounding box, the ring fills less
     ys, xs = np.nonzero(mm)
-    assert abs((xs.mean() + 0.5) / 256 - 0.5) < 0.15 and abs((ys.mean() + 0.5) / 256 - 0.5) < 0.15, "centred by the shift"
-    fg = R.silhouette_mask(d["V"] + 16 * np.asarray(hero["rotation"])[:, 0], d["F"], hero, 256)  # 16 mm to the right
+    fill = (np.ptp(xs) + 1) * (np.ptp(ys) + 1) / (sz[0] * sz[1])
+    assert fill > R.RJ.CATALOGUE_MIN_FILL, fill  # #194: the piece fills the frame (FILL on its tighter side)
+    assert abs((xs.mean() + 0.5) / sz[1] - 0.5) < 0.15 and abs((ys.mean() + 0.5) / sz[0] - 0.5) < 0.15, "centred"
+    fg = R.silhouette_mask(d["V"] + 13 * np.asarray(hero["rotation"])[:, 0], d["F"], hero, sz)  # 13 mm right: off the piece
     assert R.RJ.gem_containment(fg, mm) < 0.5, "a gem moved off the piece floats"
     assert R.object_masks({"objects": [o for o in cfg["objects"] if o["name"] == "metal"]}, hero, 64) == (None, None)
 
@@ -436,17 +483,83 @@ with tempfile.TemporaryDirectory() as tmp:
         print("Blender not available: real render skipped (run render/setup.sh to enable)")
     else:
         R.PRESETS["smoke"] = {**R.PRESETS["preview"], "size": 256, "samples": 8}
-        job = R.RenderJob(ring, stones, "gold_rose", preset="smoke", views=["hero", "top"], name="smoke")
+        job = R.RenderJob(ring, stones, "gold_rose", preset="smoke", views=["hero", "top"], name="smoke",
+                          studio="catalogue")
         rep = R.render(job, tmp / "smoke")
         for v in rep["views"]:
             im = __import__("PIL.Image", fromlist=["Image"]).open(tmp / "smoke" / v["png"])
-            assert im.size == (256, 256) and im.mode == "RGBA", (im.size, im.mode)
+            assert max(im.size) == 256 and im.mode == "RGBA", (im.size, im.mode)
             a = np.asarray(im)[..., 3]
             assert a.max() == 255 and a.min() < 255, "piece opaque, background transparent"
         print("smoke render:", [(v["view"], v["seconds"], v["verdict"]) for v in rep["views"]])
-        files = R.render_job(ring, stones, tmp / "job", metal="yellow", karat=22, preset="smoke", name="smoke")
+        # the matrix studio: an opaque catalogue image on the light sweep, exposed for the sweep
+        job = R.RenderJob(ring, stones, "gold_18k_yellow", preset="smoke", views=["hero"], name="smoke_mx",
+                          studio="matrix")
+        rep = R.render(job, tmp / "smoke_mx")
+        im = np.asarray(__import__("PIL.Image", fromlist=["Image"]).open(tmp / "smoke_mx" / rep["views"][0]["png"]))
+        assert im.shape == (256, 256, 3), im.shape
+        assert abs(np.median(im[:20, :20].mean(-1)) / 255 - R.LIB.BACKGROUND_DISPLAY) < 0.05, "sweep exposed white"
+        assert "look" in rep["views"][0]
+        print("matrix smoke render:", rep["views"][0]["seconds"], rep["views"][0]["look"])
+        files = R.render_job(ring, stones, tmp / "job", metal="yellow", karat=22, preset="smoke", name="smoke",
+                             views=["hero", "top"])
         jr = json.loads((tmp / "job" / "render_report.json").read_text())
-        assert jr["metal"] == "gold_22k_yellow" and files and files[0].name == "render_01.png", jr
-        print("render_job:", [f.name for f in files], jr["gate"])
+        ws = json.loads((tmp / "job" / "with_stones" / "render_report.json").read_text())
+        mo = json.loads((tmp / "job" / "metal_only" / "render_report.json").read_text())
+        assert ws["metal"] == "gold_22k_yellow" and files and files[0].name == "render_01.png", ws
+        assert set(jr["options"]) == {"with_stones", "metal_only"} and ws["stones"] == len(stones)
+        assert [v["view"] for v in mo["views"]] == [v["view"] for v in ws["views"]][:len(mo["views"])]
+        assert (tmp / "job" / "metal_only" / "render_01.png").exists()
+        print("render_job:", [f.parent.name + "/" + f.name for f in files], jr["verdict"], jr["seats"]["seats_found"])
 
 print("test_render: OK")
+
+
+# --- the #296 render library: measured gold, gems, the tent, the catalogue development -------------------
+L = R.LIB
+g = {k: np.array(L.gold(k, "yellow")["f0"]) for k in ("14k", "18k", "21k", "22k")}
+assert g["18k"][1] / g["18k"][0] < 0.78, "measured 18k: not the old lemon-olive mix (G/R 0.83)"
+assert g["22k"][2] / g["22k"][0] < g["18k"][2] / g["18k"][0] < g["14k"][2] / g["14k"][0], "22k deeper, 14k paler"
+rose, white = np.array(L.gold("18k", "rose")["f0"]), np.array(L.gold("18k", "white")["f0"])
+assert rose[1] / rose[0] < g["18k"][1] / g["18k"][0], "rose is redder than yellow"
+assert np.ptp(white) < 0.04, "rhodium plated white gold is neutral"
+for k in ("18k", "22k"):
+    lab = L.linear_srgb_to_lab(g[k])
+    assert np.allclose(lab, L.GOLD_LAB[(k, "yellow")], atol=0.5), (k, lab)
+for name in L.GEMS:
+    nC, nD, nF = L.gem(name)["ior"]
+    assert 1.5 < nC < nD < nF < 2.8, name
+d = L.gem("diamond")["ior"]
+assert abs(L.gem("diamond")["n"] - 2.417) < 1e-9 and 0.02 < d[2] - d[0] < 0.035
+assert L.gem("CZ")["key"] == "cubic_zirconia" and L.gem("lab grown")["key"] == "lab_diamond"
+assert R.gem_key("morganite") == "morganite" and R.gem_key("unobtainium") == "diamond"
+env = L.tent_envmap("tent", 256)
+assert env.shape == (128, 256, 3) and env.min() < 0.1 * L.SWEEP_WHITE and env.max() > 3 * L.SWEEP_WHITE, \
+    "a tent of black flags and bright softboxes"
+# agx_gold: monotone, neutral stays neutral, gold keeps a catalogue saturation instead of AgX's khaki
+_r = R.agx_gold(_ramp)
+assert np.all(np.diff(_r[:, 1]) >= -1e-9) and _r[0].max() < 0.05 and _r[-1].min() > 0.9
+assert np.ptp(R.agx_gold(np.array([[0.4, 0.4, 0.4]]))) < 1e-9
+_gd = R.agx_gold(g["18k"][None] * 1.0)[0]
+_sat = 1 - _gd.min() / _gd.max()
+assert 0.45 < _sat < 0.7 and _gd[0] > _gd[1] > _gd[2], _gd
+assert 1 - R.agx(g["18k"][None])[0].min() / R.agx(g["18k"][None])[0].max() < 0.4, "plain AgX greys gold (the bug)"
+# the look metrics and the Matrix bar on a synthetic catalogue frame
+_img = np.full((400, 400, 3), 0.945)
+yy, xx = np.mgrid[0:400, 0:400]
+_disc = (yy - 200) ** 2 + (xx - 200) ** 2 < 150 ** 2
+_shade = (0.15 + 0.85 * (xx - 50) / 300)[..., None] * np.array([0.98, 0.78, 0.40])
+_img[_disc] = np.clip(_shade, 0, 1)[_disc]
+_lm = R.RJ.look_metrics((_img * 255).astype(np.uint8), mask=_disc)
+assert 0.7 < _lm["fill_side"] < 0.8 and abs(_lm["bg_level"] - 0.945) < 0.01 and 35 < _lm["metal_hue"] < 45
+assert R.RJ.matrix_check(_lm, "yellow").passed, R.RJ.matrix_check(_lm, "yellow").failures
+_grey = np.where(_disc[..., None], _img.mean(-1, keepdims=True), _img)
+_lg = R.RJ.look_metrics((_grey * 255).astype(np.uint8), mask=_disc)
+assert not R.RJ.matrix_check(_lg, "yellow").passed, "grey 'gold' fails the bar"
+_base = {"fill_side": 0.76, "bg_level": 0.94, "metal_hue": 37.0, "metal_sat": 0.5, "metal_contrast": 0.7,
+         "dark_share": 0.12, "bright_share": 0.25, "noise": 0.0}
+assert not R.RJ.matrix_check({**_base, "metal_sat": 0.25}, "yellow").passed, "the old H1 khaki (sat 0.25) blocks"
+_bright = R.RJ.matrix_check({**_base, "bright_share": 0.47}, "yellow")
+assert _bright.passed and _bright.values["advisories"], "an uncalibrated bound is an advisory, not a reject (#340)"
+assert not R.RJ.matrix_check({**_base, "bg_level": 0.6}, "yellow").passed, "a grey background blocks"
+print("render library: OK")
