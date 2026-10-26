@@ -162,3 +162,27 @@ close-ups `a1_zoom.png`, `lattice_zoom.png`, `rows_zoom.png` in that folder):
 - **Self-check.** `test_side_walls_run_edge_to_edge` covers the wall count, the pitch, beads per stone, the
   height span, and the bare area against the old field. Through-holes into the cavity and 22k's 4 beads are
   covered by the existing tests.
+
+**Gate design pavedome on this head** (local, `analysis/pave_dome_walls/gate_region.py`, cached `pavedome_1c.glb`,
+recorded vision, preview renders with bpy 5.1, 0 credits): **delivered**. Sheet: `analysis/pave_dome_walls/gate_sheet.jpg`.
+- **Why region-only.** The full ladder reruns the freeform seats on the Tripo form at every attempt (2.5 h a time).
+  The local run was OOM-killed at 14 GB in attempt 02, in main's `surface_pave` path. The pavé dome rebuilds the
+  whole ring and drops those seats, so this run skips seat detection (recorded as skipped) and goes straight to the
+  `pave_dome` rung, with the ladder's `rerender` rung after it.
+
+| Check | Old walls (`WALL_FIELD=lattice`) | **#311 walls** |
+|---|---|---|
+| design_match | MATCH 3.00 | MATCH 3.00 |
+| castability | WARN (thickness PASS, flow only) | WARN (thickness PASS, flow only) |
+| weight | 6.88 g | 6.82 g |
+| ring_id / watertight | 17.317 / 1 body | 17.317 / 1 body (440.1 mm³) |
+| stones | 270 | 290 |
+| render_quality | 8/8 catalogue, attempt 0 | attempt 0: 2/8 below (hero highlight share 0.424 over 0.4235); **rerender at −0.2 EV: 8/8 catalogue, delivered** |
+
+- **The render check.** The extra wall stones raise the hero's highlight share by about 0.1 %.
+- **The rerender bug this exposed.** `retry.plan_rerender` treated every highlight failure as too dark and
+  re-rendered at +0.5 EV, which read 0.512. At −0.5 EV the next view's luma fell to 0.702, under 0.7067. It now
+  reads the direction from the failure (`name=value outside [lo, hi]`): a metric under 5 % over its ceiling is
+  nudged −0.2 EV, a larger one −0.5 (`test_retry.test_rerender_direction`).
+- **My look at the delivered renders:** each tile's side wall carries a double column of stones from the crown's
+  edge down to the liner, where the mid-wall cluster was. The crown, the slits and the lean are unchanged.
