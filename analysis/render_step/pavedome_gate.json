@@ -1,0 +1,412 @@
+{
+ "design": "pavedome",
+ "branch": "claude/builder-a-render-report (#346)",
+ "glb": "gate-meshes/pavedome_1c.glb",
+ "run": "analysis/pave_dome_walls/gate_region.py from #332, ATTEMPTS=2, JOB_RENDER_PRESET=preview, recorded vision, bpy 5.1.2, 4 cores, 0 Tripo credits",
+ "wall_s": 4979,
+ "status": "escalated",
+ "failing": [
+  "render_quality"
+ ],
+ "reasons": {
+  "render_quality": "16/16 renders below catalogue quality (with_stones/render_01.png: object_luma=0.614 outside [0.7067, 0.8246], highlight=0.003 outside [0.03, 0.4235])"
+ },
+ "attempts": {
+  "00": {
+   "render_step": {
+    "status": "ok",
+    "verdict": "fail",
+    "seconds": 1857.28,
+    "metal": "gold_18k_yellow",
+    "preset": "preview",
+    "render_s": 1473.8,
+    "gate": {
+     "with_stones": {
+      "gate": "reject",
+      "catalogue_views": 0
+     },
+     "metal_only": {
+      "gate": "reject",
+      "catalogue_views": 0
+     }
+    }
+   },
+   "with_stones": {
+    "studio": "matrix",
+    "views": [
+     {
+      "view": "hero",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500",
+       "3 of 170 seats have no stone"
+      ],
+      "piece_px": 780,
+      "seconds": 103.23
+     },
+     {
+      "view": "front",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500",
+       "3 of 170 seats have no stone"
+      ],
+      "piece_px": 780,
+      "seconds": 80.42
+     },
+     {
+      "view": "three_quarter_left",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500",
+       "3 of 170 seats have no stone"
+      ],
+      "piece_px": 780,
+      "seconds": 97.56
+     },
+     {
+      "view": "side",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500",
+       "3 of 170 seats have no stone"
+      ],
+      "piece_px": 780,
+      "seconds": 94.11
+     },
+     {
+      "view": "profile",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500",
+       "3 of 170 seats have no stone"
+      ],
+      "piece_px": 780,
+      "seconds": 89.54
+     },
+     {
+      "view": "top",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500",
+       "3 of 170 seats have no stone"
+      ],
+      "piece_px": 780,
+      "seconds": 90.71
+     },
+     {
+      "view": "back_three_quarter",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500",
+       "3 of 170 seats have no stone"
+      ],
+      "piece_px": 780,
+      "seconds": 102.08
+     },
+     {
+      "view": "low_hero",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500",
+       "3 of 170 seats have no stone"
+      ],
+      "piece_px": 780,
+      "seconds": 94.21
+     }
+    ]
+   },
+   "metal_only": {
+    "studio": "matrix",
+    "views": [
+     {
+      "view": "hero",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500"
+      ],
+      "piece_px": 780,
+      "seconds": 96.57
+     },
+     {
+      "view": "front",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500"
+      ],
+      "piece_px": 780,
+      "seconds": 78.99
+     },
+     {
+      "view": "three_quarter_left",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500"
+      ],
+      "piece_px": 780,
+      "seconds": 94.4
+     },
+     {
+      "view": "side",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500"
+      ],
+      "piece_px": 780,
+      "seconds": 91.55
+     },
+     {
+      "view": "profile",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500"
+      ],
+      "piece_px": 780,
+      "seconds": 86.64
+     },
+     {
+      "view": "top",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500"
+      ],
+      "piece_px": 780,
+      "seconds": 86.57
+     },
+     {
+      "view": "back_three_quarter",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500"
+      ],
+      "piece_px": 780,
+      "seconds": 97.81
+     },
+     {
+      "view": "low_hero",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500"
+      ],
+      "piece_px": 780,
+      "seconds": 89.33
+     }
+    ]
+   }
+  },
+  "01": {
+   "render_step": {
+    "status": "ok",
+    "verdict": "fail",
+    "seconds": 1907.87,
+    "metal": "gold_18k_yellow",
+    "preset": "preview",
+    "render_s": 1519.1,
+    "gate": {
+     "with_stones": {
+      "gate": "reject",
+      "catalogue_views": 0
+     },
+     "metal_only": {
+      "gate": "reject",
+      "catalogue_views": 0
+     }
+    }
+   },
+   "with_stones": {
+    "studio": "matrix",
+    "views": [
+     {
+      "view": "hero",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500",
+       "3 of 170 seats have no stone"
+      ],
+      "piece_px": 780,
+      "seconds": 108.75
+     },
+     {
+      "view": "front",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500",
+       "3 of 170 seats have no stone"
+      ],
+      "piece_px": 780,
+      "seconds": 83.85
+     },
+     {
+      "view": "three_quarter_left",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500",
+       "3 of 170 seats have no stone"
+      ],
+      "piece_px": 780,
+      "seconds": 100.52
+     },
+     {
+      "view": "side",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500",
+       "3 of 170 seats have no stone"
+      ],
+      "piece_px": 780,
+      "seconds": 96.68
+     },
+     {
+      "view": "profile",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500",
+       "3 of 170 seats have no stone"
+      ],
+      "piece_px": 780,
+      "seconds": 96.47
+     },
+     {
+      "view": "top",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500",
+       "3 of 170 seats have no stone"
+      ],
+      "piece_px": 780,
+      "seconds": 94.66
+     },
+     {
+      "view": "back_three_quarter",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500",
+       "3 of 170 seats have no stone"
+      ],
+      "piece_px": 780,
+      "seconds": 104.17
+     },
+     {
+      "view": "low_hero",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500",
+       "3 of 170 seats have no stone"
+      ],
+      "piece_px": 780,
+      "seconds": 96.65
+     }
+    ]
+   },
+   "metal_only": {
+    "studio": "matrix",
+    "views": [
+     {
+      "view": "hero",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500"
+      ],
+      "piece_px": 780,
+      "seconds": 98.18
+     },
+     {
+      "view": "front",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500"
+      ],
+      "piece_px": 780,
+      "seconds": 77.18
+     },
+     {
+      "view": "three_quarter_left",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500"
+      ],
+      "piece_px": 780,
+      "seconds": 96.59
+     },
+     {
+      "view": "side",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500"
+      ],
+      "piece_px": 780,
+      "seconds": 92.99
+     },
+     {
+      "view": "profile",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500"
+      ],
+      "piece_px": 780,
+      "seconds": 89.04
+     },
+     {
+      "view": "top",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500"
+      ],
+      "piece_px": 780,
+      "seconds": 87.93
+     },
+     {
+      "view": "back_three_quarter",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500"
+      ],
+      "piece_px": 780,
+      "seconds": 100.52
+     },
+     {
+      "view": "low_hero",
+      "verdict": "reject",
+      "failures": [
+       "resolution 1024 px < 3000",
+       "piece 780 px across < 2500"
+      ],
+      "piece_px": 780,
+      "seconds": 94.86
+     }
+    ]
+   }
+  }
+ }
+}

@@ -25,8 +25,10 @@ jobs:
     runs-on: namespace-profile-jc-4
     # the offline suite reached 15-18 min on 2 cores (2026-10-20, 20 cancelled PR #110), then 28+ min that
     # evening, so 30 cancelled PRs #163 and others one test before the end; 4 cores and 45 min left headroom
-    # until 2026-10-21, when the suite passed in 43 min and then ran 45+ (PR #213 cancelled in test_surface_pave)
-    timeout-minutes: 75
+    # until 2026-10-21, when the suite passed in 43 min and then ran 45+ (PR #213 cancelled in test_surface_pave);
+    # 75 min until 2026-10-26: main took 70 min on 2026-10-25 and PR #347 was cancelled at 75 in
+    # engine/cad/test_ornaments.py, the last folder, so the next merges could not pass at all
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

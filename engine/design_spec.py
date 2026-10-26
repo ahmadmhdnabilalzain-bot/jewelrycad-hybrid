@@ -71,6 +71,7 @@ JOINTS = ("jump_ring", "interlock", "hinge", "pin", "weld", "post", "bail", "cha
 NET_PATTERNS = ("grid", "diamond")  # engine/envelope.lattice_dome
 NET_PROFILES = ("strip", "brightcut")  # engine/lattice.py bar profiles
 # findings not named in taxonomy.yaml (clasps are owned by sizing_findings/findings.csv)
+CONFIDENCE_FIELDS = ("piece", "metal")  # + one entry per stone group (StoneGroup.confidence), #337
 EXTRA_FINDINGS = ("clasp.lobster", "clasp.box", "clasp.spring_ring", "clasp.toggle", "clasp.hook",
                   "jump_ring", "post", "chain_station", "safety_catch")
 
@@ -149,6 +150,8 @@ class StoneGroup:
     # The count is then rows × per_row (× fill); field_rel and the melee size become a cross-check
     rows: int | None = None
     per_row: int | None = None
+    # the reader's confidence 0-1 in this group's role, count, shape and setting (#337); None = the overall one
+    confidence: float | None = None
 
 
 @dataclass
@@ -230,6 +233,8 @@ class DesignSpec:
     concept: list[str] = field(default_factory=list)
     variable: list[str] = field(default_factory=list)
     confidence: float = 0.7
+    # per-field confidence 0-1 (#337), CONFIDENCE_FIELDS keys; a missing key falls back to `confidence`
+    field_confidence: dict[str, float] = field(default_factory=dict)
     notes: str = ""
     schema_version: int = SCHEMA_VERSION
 
@@ -261,6 +266,15 @@ class DesignSpec:
                 "symmetric": self.symmetry != "none", "openwork": self.openwork,
                 "shank_profile": self.shank.profile if self.shank else None,
                 "shank_style": self.shank.style if self.shank else None, "techniques": sorted(self.techniques)}
+
+
+def reading_confidence(spec: DesignSpec) -> dict[str, float]:
+    """The reader's confidence per field (#337): piece, metal and one entry per stone group
+    ("stones[i] <role> <shape>"). A field the reader gave no own value falls back to the overall `confidence`."""
+    out = {k: float(spec.field_confidence.get(k, spec.confidence)) for k in CONFIDENCE_FIELDS}
+    for i, g in enumerate(spec.stones):
+        out[f"stones[{i}] {g.role} {g.shape}"] = float(spec.confidence if g.confidence is None else g.confidence)
+    return out
 
 
 def from_dict(d: dict) -> DesignSpec:
@@ -381,6 +395,14 @@ def validate(spec: DesignSpec) -> list[str]:
             e.append(f"{w}: an engineered part needs a shape")
     if not 0 <= spec.confidence <= 1:
         e.append("confidence outside 0..1")
+    for k, c in spec.field_confidence.items():
+        if k not in CONFIDENCE_FIELDS:
+            e.append(f"field_confidence: {k!r} not one of {CONFIDENCE_FIELDS}")
+        elif not isinstance(c, (int, float)) or not 0 <= c <= 1:
+            e.append(f"field_confidence.{k} outside 0..1")
+    for i, g in enumerate(spec.stones):
+        if g.confidence is not None and not 0 <= g.confidence <= 1:
+            e.append(f"stones[{i}].confidence outside 0..1")
     for k in spec.concept + spec.variable:
         check(k, ATTRIBUTES, "concept/variable")
     return e
@@ -470,7 +492,8 @@ def json_schema() -> dict:
         "prongs": {"anyOf": [{"type": "integer"}, {"type": "null"}]}, "colour": {"type": "string"},
         "field_rel": {"anyOf": [{"type": "array", "items": {"type": "number"}}, {"type": "null"}]},
         "rows": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
-        "per_row": {"anyOf": [{"type": "integer"}, {"type": "null"}]}})
+        "per_row": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+        "confidence": {"anyOf": [{"type": "number"}, {"type": "null"}]}})
     return obj({
         "piece": obj({"category": enum(CATEGORIES), "type": enum(v["piece_type"]),
                       "subtypes": {"type": "array", "items": {"type": "string"}}}),
@@ -499,5 +522,7 @@ def json_schema() -> dict:
                                "holes_across": {"type": "integer"}, "profile": enum(NET_PROFILES),
                                "skew_deg": {"type": "number"}}), {"type": "null"}]},
         "brand_markers": {"type": "array", "items": {"type": "string"}},
-        "confidence": {"type": "number"}, "notes": {"type": "string"},
+        "confidence": {"type": "number"},
+        "field_confidence": obj({k: {"type": "number"} for k in CONFIDENCE_FIELDS}),
+        "notes": {"type": "string"},
     })

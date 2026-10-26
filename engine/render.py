@@ -41,6 +41,8 @@ import render_judge as RJ  # noqa: E402
 from export import CUTS, Stone, _frame, _outline  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "render"))
+import library as LIB  # noqa: E402
 SCENE_SCRIPT = ROOT / "render" / "scene.py"
 
 # ---------------------------------------------------------------------------------------------------------
@@ -240,8 +242,8 @@ def metal_key(metal: str, karat: str | int | None = None) -> str:
 
 
 def gem_key(material: str) -> str:
-    k = (material or "diamond").lower().replace(" ", "_").replace("-", "_")
-    return k if k in GEMS else "diamond"
+    """Render gem key: render/library.py's stone types (aliases resolved; unknown stones render as diamond)."""
+    return LIB.gem(material)["key"]
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -254,7 +256,7 @@ PRESETS = {
                 "transmission": 8, "denoise": True},
     # catalogue deliverables (#194: 3000 px or more, the piece ~3300 px across): 4000 px on the long side, adaptive
     # sampling to a 0.01 noise floor and OpenImageDenoise with albedo and normal passes (no grain at 100 %)
-    "final": {"size": 4000, "samples": 96, "adaptive_threshold": 0.01, "max_bounces": 16, "glossy": 8,
+    "final": {"size": 4000, "samples": 96, "adaptive_threshold": 0.01, "clamp_indirect": 8.0, "max_bounces": 16, "glossy": 8,
               "transmission": 16, "denoise": True},
     # the gold-v1 deliverable (#162): 2048 px
     "final_2k": {"size": 2048, "samples": 128, "adaptive_threshold": 0.015, "max_bounces": 16, "glossy": 8,
@@ -752,7 +754,7 @@ LIGHT_POWER = 25.0  # watts per (distance in scene units)^2; 1 unit = 1 mm, so B
 # film and composited onto a seamless light-grey sweep with its soft contact shadow (`catalogue_composite`).
 # Positions are in the camera frame (x right, y up, z towards the camera), in camera distances; the rig turns with
 # the camera, so every view is lit the same way.
-STUDIO = os.environ.get("JOB_RENDER_STUDIO", "catalogue")  # "catalogue" (#194) or "legacy" (#162 high-key)
+STUDIO = os.environ.get("JOB_RENDER_STUDIO", "matrix")  # "matrix" (#296 library), "catalogue" (#194), "legacy" (#162)
 CATALOGUE_RIG = [
     {"name": "key", "pos": (-0.25, 1.0, 0.25), "size": (1.3, 0.9), "power": 1.0},
     {"name": "strip_left", "pos": (-1.0, 0.25, -0.05), "size": (0.22, 1.5), "power": 0.75},
@@ -791,7 +793,7 @@ def rig_for(cam: Camera, rig=None, power_scale: float | None = None, size_scale:
             continue
         out.append({"name": L["name"], "location": p.tolist(), "rotation": rot.tolist(),
                     "size": [s * size_scale * cam.distance for s in L["size"]],
-                    "power": L["power"] * power_scale * d * d})
+                    "power": L["power"] * power_scale * d * d, "illuminate_only": bool(L.get("lamp"))})
     return out
 
 
@@ -853,11 +855,61 @@ def _rig_args(mk: str) -> dict:
     return {"power_scale": LIGHT_POWER * m.get("light_power", 1.0), "size_scale": m.get("light_size", 1.0)}
 
 
+MATRIX_STUDIO = os.environ.get("JOB_RENDER_TENT", LIB.DEFAULT_STUDIO)
+MATRIX_POWER = 95.0  # lamp watts per (camera distance in scene units)^2 for the sweep
+ENVMAP_WIDTH = 2048
+# a photographic CC0 studio under the painted tent (real detail in the reflections); off by default until a
+# runner look-dev round sets it (the HDRIs cannot be fetched in the cloud sessions where the tent was tuned)
+HDRI_WEIGHT = float(os.environ.get("JEWELRY_HDRI_WEIGHT", "0"))
+
+
+def studio_hdri() -> str | None:
+    """The Poly Haven studio HDRI for the tent's photographic layer: $JEWELRY_STUDIO_HDRI (a file), or the first
+    library.HDRIS slug present in $JEWELRY_HDRI_DIR (the render runner downloads them there). None = tent only."""
+    f = os.environ.get("JEWELRY_STUDIO_HDRI")
+    if f and Path(f).exists():
+        return f
+    d = os.environ.get("JEWELRY_HDRI_DIR")
+    if d:
+        for slug in LIB.HDRIS:
+            p = Path(d) / f"{slug}_2k.exr"
+            if p.exists():
+                return str(p)
+    return None
+
+
+MELEE_MM = 2.5  # stones under this size render as clear stones without dispersion lobes (matrix studio)
+MATRIX_FILL = 0.76  # the piece's projected box spans 76 % of the square frame (#296: the piece fills 70-80 %)
+
+
+def metal_colour(mk: str) -> str:
+    fam = METALS[mk].get("family", mk)
+    return {"gold_yellow": "yellow", "gold_rose": "rose", "gold_white": "white"}.get(fam, "white")
+
+
+def cyc_matrix(cam: "Camera", size: float) -> np.ndarray:
+    """The sweep's placement for one camera: its wall (local +Y) behind the piece as seen from the camera, its floor
+    at z = 0 under the piece's centre; render/scene.py add_cyc builds it in piece-size units already."""
+    h = cam.rotation[:, 2].copy()
+    h[2] = 0.0
+    if np.linalg.norm(h) < 1e-6:
+        h = -cam.rotation[:, 1]
+        h[2] = 0.0
+    h /= np.linalg.norm(h)
+    y = -h  # towards the wall
+    x = np.cross(y, [0, 0, 1.0])
+    M = np.eye(4)
+    M[:3, 0], M[:3, 1], M[:3, 2] = x, y, (0, 0, 1.0)
+    M[:3, 3] = (cam.target[0], cam.target[1], 0.0)
+    return M
+
+
 def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
     """Write the meshes (npz) into `work` and return the JSON scene for render/scene.py."""
     kind = job.kind or piece_kind(job.metal_mesh)
     studio = job.studio or STUDIO
-    cat = studio == "catalogue"
+    mx = studio == "matrix"  # the #296 library studio: light tent, measured gold, a real sweep
+    cat = studio == "catalogue" or mx
     M = pose_matrix(job.metal_mesh, kind)
     metal = job.metal_mesh.copy().apply_transform(M)
     work.mkdir(parents=True, exist_ok=True)
@@ -865,12 +917,19 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
     np.savez(work / "metal.npz", V=metal.vertices.astype(np.float32), F=metal.faces.astype(np.int32))
     mk = metal_key(job.metal)
     mat = {"type": "metal", **{k: METALS[mk][k] for k in ("color", "tint", "roughness")}}
-    if cat and METALS[mk].get("nk"):
+    if mx:
+        g = LIB.gold(METALS[mk].get("karat", "18k"), metal_colour(mk))
+        mat = {"type": "metal", "f0": g["f0"], "f82": g["f82"], "roughness": LIB.POLISH_ROUGHNESS}
+    elif cat and METALS[mk].get("nk"):
         mat.update(nk=METALS[mk]["nk"], roughness=POLISH_ROUGHNESS)
     objects = [{"name": "metal", "mesh": str(work / "metal.npz"), "smooth_angle": 32.0, "material": mat}]
     by_gem: dict[str, list] = {}
     for s in job.stones:
-        by_gem.setdefault(gem_key(s.material), []).append(stone_render_mesh(s).apply_transform(M))
+        # melee (small stones) render without the dispersion lobes when the studio is matrix: at their size the fire
+        # is sampling noise that OIDN leaves as coloured speckle in the seats (#296, mermaid at 100 %); catalogue
+        # melee read as white sparkle, the fire stays on the larger stones
+        k = gem_key(s.material) + ("__melee" if mx and max(s.dims) < MELEE_MM else "")
+        by_gem.setdefault(k, []).append(stone_render_mesh(s).apply_transform(M))
     allpts = [metal.vertices]
     for g, ms in sorted(by_gem.items()):
         gm = trimesh.util.concatenate(ms)
@@ -879,19 +938,25 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
             continue
         np.savez(work / f"gem_{g}.npz", V=gm.vertices.astype(np.float32), F=gm.faces.astype(np.int32))
         objects.append({"name": f"gem_{g}", "mesh": str(work / f"gem_{g}.npz"), "smooth_angle": 0.0,
-                        "material": {"type": "gem", **GEMS[g]}})
+                        "material": {"type": "gem", **LIB.gem(g.split("__")[0]),
+                                     **({"fire": 0.0} if g.endswith("__melee") else {})}})
     pts = np.vstack(allpts)
     hull = trimesh.convex.convex_hull(pts[:: max(1, len(pts) // 200000)]).vertices  # framing uses the hull
     views = {**VIEWS[kind], **ALT_VIEWS.get(kind, {})}
     names = job.views or list(VIEWS[kind])
     preset = PRESETS[job.preset]
-    rig = CATALOGUE_RIG if cat else None
-    rig_kw = {"power_scale": CATALOGUE_POWER} if cat else _rig_args(mk)
+    st = LIB.STUDIOS[MATRIX_STUDIO] if mx else None
+    rig = (st.get("cards", []) + [{**l, "lamp": True} for l in st["lamps"]]) if mx else CATALOGUE_RIG if cat else None
+    rig_kw = {"power_scale": MATRIX_POWER} if mx else {"power_scale": CATALOGUE_POWER} if cat else _rig_args(mk)
+    size = float(np.ptp(pts, 0).max())
     cams = []
     for n in names:
         if n not in views:
             raise ValueError(f"view {n!r} not in {list(views)} for a {kind}")
-        if cat:
+        if mx:
+            c = fit_camera(hull, n, *views[n], fill=MATRIX_FILL * (0.88 if job.reframe else 1.0),
+                           aspect_range=(1.0, 1.0))
+        elif cat:
             c = fit_camera(hull, n, *views[n], fill=FILL * (0.85 if job.reframe else 1.0))
         else:
             c = frame_camera(hull, n, *views[n], framing=REFRAME if job.reframe else FRAMING)
@@ -900,6 +965,10 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
         if cat:
             cam["resolution"] = resolution(preset["size"], c.aspect)
             cam["dof"] = dof_for(c, hull, preset["size"])
+        if mx:
+            cam["cyc_matrix"] = cyc_matrix(c, size).tolist()
+            if job.show_stones and by_gem:
+                cam["gem_mask_out"] = str(work / "gem_masks" / f"{n}.png")
         cams.append(cam)
     if job.turntable:
         el = TURNTABLE_ELEVATION[kind]
@@ -913,15 +982,27 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
                          "world_rotation": world_rotation(c.rotation).tolist()})
     for c in cams:
         c["linear_out"] = str(work / "linear" / f"{c['name']}.npy")
-    floor = job.floor if job.floor is not None else kind in ("ring", "bracelet")
+    floor = (job.floor if job.floor is not None else kind in ("ring", "bracelet")) and not mx
     if floor:
         for c in cams:
             c["shadow_out"] = str(work / "shadows" / f"{c['name']}.png")
-    world = dict(CATALOGUE_WORLD) if cat else {"hdri": default_hdri(), **WORLD, **METALS[mk].get("world", {})}
+    if mx:
+        np.save(work / "envmap.npy", LIB.tent_envmap(MATRIX_STUDIO, ENVMAP_WIDTH))
+        world = {"envmap": str(work / "envmap.npy"), "strength": 1.0,
+                 "diffuse_strength": LIB.STUDIOS[MATRIX_STUDIO].get("diffuse_strength", 1.0),
+                 "gem_sectors": LIB.STUDIOS[MATRIX_STUDIO].get("gem_sectors", 0),
+                 "gem_gain": LIB.STUDIOS[MATRIX_STUDIO].get("gem_gain", 1.0),
+                 "gem_dark": LIB.STUDIOS[MATRIX_STUDIO].get("gem_dark", 0.03)}
+        hd = studio_hdri() if HDRI_WEIGHT > 0 else None
+        if hd:
+            world.update(hdri=hd, hdri_weight=HDRI_WEIGHT)
+    world = world if mx else dict(CATALOGUE_WORLD) if cat else {"hdri": default_hdri(), **WORLD, **METALS[mk].get("world", {})}
     return {
         "name": job.name, "kind": kind, "metal": mk, "preset": job.preset, "studio": studio,
         "objects": objects,
         "floor": {"z": 0.0, "size": float(np.ptp(pts, 0).max() * 40), **SHADOW} if floor else None,
+        "cyc": {k: v for k, v in LIB.CYC.items()} | {k: LIB.CYC[k] * size for k in ("width", "depth", "height",
+                                                                                      "radius", "wall")} if mx else None,
         "world": world,
         "render": {**preset, "view_transform": VIEW_TRANSFORM, "look": "None",
                    "exposure": 0.0 if cat else METALS[mk]["exposure"], "seed": 0, "clip_start": 0.05,
@@ -1103,6 +1184,50 @@ def agx(rgb: np.ndarray, look: dict | None = AGX_LOOK) -> np.ndarray:
     v = np.maximum(v, 0) @ _AGX_OUT
     lin = np.maximum(v, 0) ** 2.2  # the AgX display encoding back to linear, then the sRGB curve
     return srgb_encode(lin)
+
+
+def agx_curve(v: np.ndarray) -> np.ndarray:
+    """AgX's sigmoid alone: scene-linear value → display-linear value in [0, 1] (log2 encoding around middle
+    grey from AGX_EV, the default 6th-order fit, the AgX display decoding)."""
+    lo, hi = AGX_EV
+    x = (np.clip(np.log2(np.maximum(v, 1e-10) / 0.18 * 0.18), lo, hi) - lo) / (hi - lo)
+    x2 = x * x
+    x4 = x2 * x2
+    y = 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232
+    return np.clip(y, 0, 1) ** 2.2
+
+
+AGX_WHITE_KNEE = 0.62  # display-linear value from which the hottest highlights go towards white (a softbox core)
+AGX_WHITE_MAX = 0.85  # how far towards white the brightest pixel goes
+
+
+CATALOGUE_CHROMA = 2.4  # the look's initial saturation gain (display values), see agx_gold
+CATALOGUE_SAT_MAX = 0.70  # its saturation ceiling
+
+
+def agx_gold(rgb: np.ndarray, chroma: float = CATALOGUE_CHROMA) -> np.ndarray:
+    """AgX's tone curve applied to the max-RGB norm (#296). Plain AgX desaturates every bright colour towards white
+    ("path to white"): measured 18k gold F0 at a normal exposure came out (189, 168, 125), a khaki beige with
+    saturation 0.34, where catalogue gold reads ~0.55-0.6; that and the old greenish F0 were the founder's
+    "Windows 98" gold. Here the curve maps the brightest channel and the other channels keep their ratio to it,
+    so the alloy's hue and chroma survive, highlights still roll off without clipping, and only the cores of the
+    softbox reflections (display value over AGX_WHITE_KNEE) go towards white, as they do on a photograph."""
+    c = np.maximum(np.asarray(rgb, np.float64), 0)
+    n = c.max(-1, keepdims=True)
+    nd = agx_curve(n)
+    out = c / np.maximum(n, 1e-10) * nd
+    out = srgb_encode(out)
+    if chroma != 1.0:
+        # the catalogue look, on the display values: saturation (1 - min/max) through a soft curve that lifts pale
+        # tones by `chroma` and levels off at CATALOGUE_SAT_MAX, so already deep colours (22k, gold mirrored in gold
+        # in a cavity, a ruby) are not pushed to garish orange-red; hue and the brightest channel are kept
+        mx = out.max(-1, keepdims=True)
+        sat = 1 - out.min(-1, keepdims=True) / np.maximum(mx, 1e-10)
+        s2 = CATALOGUE_SAT_MAX * (1 - np.exp(-chroma * sat / CATALOGUE_SAT_MAX))
+        out = mx - (mx - out) * (s2 / np.maximum(sat, 1e-6))
+    # path to white last: the cores of the softbox reflections go towards white, as on a photograph
+    w = (np.clip((nd - AGX_WHITE_KNEE) / (1 - AGX_WHITE_KNEE), 0, 1) ** 2) * AGX_WHITE_MAX
+    return out * (1 - w) + srgb_encode(nd) * w
 
 
 VIEW = {"catalogue": "agx", "legacy": "khronos"}
@@ -1384,20 +1509,17 @@ def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, 
                 tone: tuple | None = None, toe: tuple | None = None) -> float:
     """`depth` = (color, t, mask, exposure): `deepen` the linear image first (t from `deepen_meter`).
     `sharp`: the most `sharpen` the developed image may get (metered by `sharpen_meter`).
-    `hue`, `hue_mask`: `keep_hue` on the developed image, before sharpening; `tone`: `catalogue_tone` there (the
-    AgX catalogue studio). `toe`: the metal's `lift` (the legacy studio)."""
+    `hue`, `hue_mask`: `keep_hue` on the developed image, before sharpening; `tone`: `catalogue_tone` there.
+    `toe`: the metal's `lift` (legacy studio)."""
     from PIL import Image
     lin = np.load(npy)
     if depth is not None:
         lin = deepen(lin, *depth)
-    if view != "agx":  # the legacy studio (#162, #241): highlight priority, then the metal's shadow toe
-        e = (highlight_priority(lin, meter(lin, base, target), base - METER_RANGE) if metering else base) + offset
-        out = lift(keep_hue(develop(lin, e), hue, hue_mask), toe)
-    else:
+    if view == "agx":
         e = (meter(lin, base, target, view=view) if metering else base) + offset
         out = develop(lin, e, view)
         out = catalogue_tone(out, tone, hue_mask) if tone else keep_hue(out, hue, hue_mask)
-        if metering:
+        if view == "agx" and metering:
             # expose for the highlights, as a photographer does: polished rods and big stones mirror the key box as
             # solid white (gold-v1 earring 7-11 % clipped, pendant up to 9 %); step down while too much of the piece
             # clips, never below CAT_PROTECT_LUMA on its mean
@@ -1410,6 +1532,9 @@ def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, 
                 out = develop(lin, e, view)
                 out = catalogue_tone(out, tone, hue_mask) if tone else keep_hue(out, hue, hue_mask)
             out = catalogue_shoulder(catalogue_levels(out))
+    else:
+        e = (highlight_priority(lin, meter(lin, base, target), base - METER_RANGE) if metering else base) + offset
+        out = lift(keep_hue(develop(lin, e), hue, hue_mask), toe)
     out = sharpen(out, sharpen_meter(out, sharp))
     png.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(png)
@@ -1455,6 +1580,91 @@ def catalogue_levels(rgba: np.ndarray) -> np.ndarray:
     out = rgba.copy()
     out[..., :3] = np.clip(rgba[..., :3] * (y2 / np.maximum(y, 1e-6))[..., None], 0, 1)
     return out
+
+
+def matrix_verdict(cfg: dict, cam: dict, png: Path, stones: bool) -> dict:
+    """The #296 bar for one view of the matrix studio (opaque image, so the masks come from the posed meshes):
+    resolution and the piece's size in pixels (render_judge CATALOGUE_*), no floating stone, no grain, and the look
+    metrics inside render_judge.MATRIX_RANGES (calibrated on public Matrix Gold / Rhino renders). catalogue or
+    reject; the vision rubric is not part of it (no vision provider runs in the render jobs)."""
+    from PIL import Image
+    im = np.asarray(Image.open(png).convert("RGB"))
+    h, w = im.shape[:2]
+    piece = piece_mask(cfg, cam, (h, w))
+    colour = metal_colour(cfg["metal"])
+    lm = RJ.look_metrics(im, mask=piece, neutral=colour == "white")
+    mc = RJ.matrix_check(lm, colour)
+    fails = list(mc.failures)
+    lm["advisories"] = mc.values["advisories"]
+    ys, xs = np.nonzero(piece)
+    across = int(max(np.ptp(xs), np.ptp(ys)) + 1) if len(ys) else 0
+    if max(w, h) < RJ.CATALOGUE_MIN_LONG_SIDE_PX:
+        fails.append(f"resolution {max(w, h)} px < {RJ.CATALOGUE_MIN_LONG_SIDE_PX}")
+    if across < RJ.CATALOGUE_MIN_PIECE_PX:
+        fails.append(f"piece {across} px across < {RJ.CATALOGUE_MIN_PIECE_PX}")
+    if stones:
+        gm, mm = object_masks(cfg, cam, (h, w))
+        if gm is not None and gm.any():
+            cont = RJ.gem_containment(gm, mm)
+            lm["gem_contained"] = round(float(cont), 4)
+            if cont < RJ.MIN_GEM_CONTAINED:
+                fails.append(f"gem contained {cont:.3f} < {RJ.MIN_GEM_CONTAINED}")
+    return {"verdict": "catalogue" if not fails else "reject", "failures": fails, "look": lm,
+            "verdict_strict": "catalogue" if not fails else "reject", "piece_px": across}
+
+
+def piece_mask(cfg: dict, cam: dict, shape) -> np.ndarray:
+    """Silhouette of every object (metal and stones) in one view."""
+    m = np.zeros(tuple(shape), bool)
+    for o in cfg["objects"]:
+        d = np.load(o["mesh"])
+        m |= silhouette_mask(d["V"], d["F"], cam, shape)
+    return m
+
+
+MATRIX_CLIP_MAX = 0.03  # share of the piece's metal allowed to render pure white (the softboxes' cores)
+
+
+LOOK_CHROMA = {"yellow": CATALOGUE_CHROMA, "rose": 2.3, "white": 1.0}  # per gold colour (rose 2.3: rg188 at 1.9 read pastel next to the old render, #296), white neutral
+
+
+def develop_matrix(npy: Path, png: Path, cfg: dict, cam: dict, offset: float = 0.0,
+                   exposure: float | None = None) -> float:
+    """The #296 studio's development: exposed for the white sweep, as a photographer exposes a light tent (the
+    sweep's unshadowed median displays at library.BACKGROUND_DISPLAY), then AgX. No colour or contrast fixes after
+    the render: the gold's colour is its measured colour and the contrast is the studio's. Writes an opaque RGB PNG
+    (the customer's image) and returns the exposure in stops."""
+    from PIL import Image
+    lin = np.load(npy)
+    rgb = lin[..., :3]
+    if exposure is None:
+        h, w = rgb.shape[:2]
+        piece = piece_mask(cfg, cam, (h, w))
+        from scipy import ndimage
+        near = ndimage.binary_dilation(piece[::4, ::4], iterations=max(2, w // 64))
+        near = np.kron(near, np.ones((4, 4), bool))[:h, :w]
+        y = rgb[~near] @ LUMA
+        ref = float(np.percentile(y, 60)) if y.size else 1.0
+        lo, hi = -8.0, 8.0
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            v = float(agx_gold(np.array([[ref, ref, ref]]) * 2.0 ** mid)[0] @ LUMA)
+            lo, hi = (mid, hi) if v < LIB.BACKGROUND_DISPLAY else (lo, mid)
+        exposure = (lo + hi) / 2 + offset
+    out = agx_gold(rgb * 2.0 ** exposure, LOOK_CHROMA.get(metal_colour(cfg["metal"]), 1.0))
+    gm = None
+    if cam.get("gem_mask_out") and Path(cam["gem_mask_out"]).exists():
+        gm = np.asarray(Image.open(cam["gem_mask_out"]).convert("L"), float)[: rgb.shape[0], : rgb.shape[1]] > 127
+    if gm is not None and gm.any():
+        # the stones keep their own colour: the catalogue chroma is a gold look, and on a diamond it only turns the
+        # fire's sampling noise into purple and green speckle
+        from scipy import ndimage
+        gm = ndimage.binary_erosion(gm, iterations=1)
+        plain = agx_gold(rgb[gm] * 2.0 ** exposure, 1.0)
+        out[gm] = plain
+    png.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGB").save(png)
+    return exposure
 
 
 SHADOW_OPACITY = 0.2  # the designers' ring shadows darken the white by ~0.1 at most; the catcher's are full strength
@@ -1591,6 +1801,7 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
     try:
         t0 = time.time()
         cfg = build_scene(job, work, out_dir)
+        mx = cfg.get("studio") == "matrix"
         cat = cfg.get("studio") == "catalogue"
         cfg["timings_out"] = str(work / "timings.json")
         (work / "scene.json").write_text(json.dumps(cfg))
@@ -1603,7 +1814,14 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
         for c in cfg["cameras"]:
             base = cfg["render"]["exposure"]
             depth = None
-            if cat:  # physically based gold in a dark studio: no colour deepening or output sharpening needed
+            if mx:
+                if c["name"].startswith("turn_") and turn is not None:
+                    e = develop_matrix(Path(c["linear_out"]), Path(c["out"]), cfg, c, exposure=turn[0])
+                else:
+                    e = develop_matrix(Path(c["linear_out"]), Path(c["out"]), cfg, c, offset=job.exposure)
+                    if c["name"].startswith("turn_"):
+                        turn = (e,)
+            elif cat:  # physically based gold in a dark studio: no colour deepening or output sharpening needed
                 tone = mt.get("catalogue_tone")
                 mm = object_masks(cfg, c, _exr_shape(c["linear_out"]))[1] if tone else None
                 if c["name"].startswith("turn_"):
@@ -1650,7 +1868,9 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
             png = Path(c["out"])
             row = {"view": c["name"], "png": png.name, "seconds": timings["views"].get(c["name"]),
                    "exposure": exposures[c["name"]], "deepen": depths.get(c["name"], 0.0)}
-            if judge:
+            if judge and mx:
+                row.update(matrix_verdict(cfg, c, png, len(job.stones) > 0 and job.show_stones))
+            elif judge:
                 ranges, exempt = judge_ranges(cfg["metal"])
                 if cat:
                     ranges, exempt = RJ.catalogue_ranges(metal_family(cfg["metal"]) in NEUTRAL_METALS), []
@@ -1791,8 +2011,11 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
             approval = gate["approval_views"] or [v["view"] for v in rep["views"]]
         files += job_renders(rep, d)
         reports[opt] = {"gate": gate["verdict"], "catalogue_views": gate["catalogue_views"],
-                        "renders": rep.get("renders", [])}
-    summary = {"name": name, "options": reports, "seats": seat_rep,
+                        "renders": rep.get("renders", []), "render_s": rep["render_s"]}
+    # metal/preset/render_s: what engine/job.py's step_render records and verify judges the renders by (#346)
+    summary = {"name": name, "metal": metal_key(metal, karat), "preset": preset,
+               "render_s": round(sum(r["render_s"] for r in reports.values()), 1),
+               "options": reports, "seats": seat_rep,
                "stones": [{"shape": st.shape, "size_mm": list(st.dims), "material": st.material} for st in stones][:400],
                "verdict": "catalogue" if all(r["gate"] == "catalogue" for r in reports.values()) else "reject"}
     (out_dir / "render_report.json").write_text(json.dumps(summary, indent=1))

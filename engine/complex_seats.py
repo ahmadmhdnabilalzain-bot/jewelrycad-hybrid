@@ -576,6 +576,50 @@ def _fail_points(rep, before=None, new_mm: float = 1.5) -> list:
     return pts
 
 
+
+def hot_spot_owners(flow, before=None, fields=None, new_mm: float = 1.5, seat_mm: float = 3.0,
+                    lobe_mm: float = 3.0, far_mm: float = 10.0) -> dict:
+    """Attribute the hot-spot feeders of a seated piece's flow report (CB21: 33 against 21.85, #67).
+    Each hot spot is the form's own when it lies within `new_mm` of a hot spot of the unseated form's flow
+    report `before` (as `_fail_points`), else the pavé field ({field: seat centres}) with the nearest seat
+    within `seat_mm`, else "off-field". A hot spot farther than `far_mm` from every seat is the form's too: the
+    seats cannot have made it, and the form's masses move with the cell grid (CB21's cuff ends: 2.0–7.4 mm from
+    the unseated form's hot spots, 26–46 mm from any seat). Within each owner, hot spots closer than `lobe_mm` (single linkage) are
+    one lobe: a lobe of many hot spots is one mass the plate splits, a lobe of one is a lone mass.
+    Returns {"n", "owners": {owner: {"count", "lobes", "lobe_sizes", "thickness_mm", "seat_mm", "points"}}}."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    sprues = [s for s in (flow or {}).get("suggested_sprues") or [] if s.get("reason") == "hot spot"]
+    hot = np.asarray([s["point"] for s in sprues], float).reshape(-1, 3)
+    thick = np.asarray([s.get("thickness_mm", 0.0) for s in sprues], float)
+    old = _hot_spots(before)
+    owner = np.array(["off-field"] * len(hot), dtype=object)
+    d_seat = np.full(len(hot), np.inf)
+    for f, cs in (fields or {}).items():
+        cs = np.asarray(cs, float).reshape(-1, 3)
+        if len(cs) and len(hot):
+            d = cKDTree(cs).query(hot)[0]
+            near = (d <= seat_mm) & (d < d_seat)
+            owner[near], d_seat[near] = f"field {f}", d[near]
+            d_seat = np.minimum(d_seat, d)
+    if len(old) and len(hot):
+        owner[cKDTree(old).query(hot)[0] <= new_mm] = "form"
+    if fields:
+        owner[d_seat > far_mm] = "form"
+    out = {}
+    for o in sorted(set(owner), key=str):
+        idx = np.flatnonzero(owner == o)
+        P = hot[idx]
+        pairs = cKDTree(P).query_pairs(lobe_mm, output_type="ndarray") if len(P) > 1 else np.zeros((0, 2), int)
+        n_l, lab = connected_components(coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])),
+                                                   shape=(len(P), len(P))), directed=False)
+        out[o] = {"count": int(len(idx)), "lobes": int(n_l),
+                  "lobe_sizes": sorted((int(c) for c in np.bincount(lab)), reverse=True),
+                  "thickness_mm": [round(float(t), 2) for t in thick[idx]],
+                  "seat_mm": [None if not np.isfinite(d) else round(float(d), 2) for d in d_seat[idx]],
+                  "points": np.round(P, 2).tolist()}
+    return {"n": int(len(hot)), "owners": out}
+
 SCOOP = {
     "near": 6.0,       # the cavity starts within this of a hot spot the seats added (CB21: 4 → 30, 6 → 27 feeders)
     "wall_over": 0.4,  # wall under every visible face of the seated metal (the seat pits too) = skin + this
@@ -724,8 +768,14 @@ def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin
             if cKDTree(probe).query(P)[0].min() > near:
                 continue
             g = next(x for x in det.groups if st.meta.get("field") in (x.get("fields") or []))
+            # keep what this field already closed or left out (an earlier round, the thin-plate rounds)
+            prev_pts, prev_r = st.meta.get("closed_near") or (None, 2.5)
+            n_prev = 0 if prev_pts is None else len(prev_pts)
+            cn = np.concatenate([np.asarray(prev_pts, float).reshape(-1, 3) if n_prev else np.zeros((0, 3)), P])
+            cr = np.concatenate([np.broadcast_to(np.asarray(prev_r, float), (n_prev,)), np.full(len(P), 2.5)])
             new, _r = pave_settings(mesh, det, g, stone_type, karat, skin, d=st.stone_d, spec=spec,
-                                    exit_ok=exit_ok, bore=bore, only=[st.meta["field"]], closed_near=P)
+                                    exit_ok=exit_ok, bore=bore, only=[st.meta["field"]], closed_near=cn,
+                                    closed_r=cr, exclude_near=st.meta.get("exclude_near"))
             if new:
                 for row in rows:
                     row["_settings"] = [new[0] if x is st else x for x in row.get("_settings", [])]
@@ -825,6 +875,7 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
         cast, metal, chips, flow_new = _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec,
                                                 closed_back, before=cast_before, exit_ok=exit_ok, bore=bore,
                                                 chips=chips)
+    replated = False
     for _round in range(2 if settings else 0):
         # a seat whose plate reads under 0.40: first its back stays closed; if it is still thin (the AI form
         # itself is thin there: a lobe's edge, a snout) the stone is not set there, as a designer would not
@@ -858,6 +909,14 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
         if not changed:
             break
         metal, chips = sp.apply(mesh, settings)
+        replated = True
+    if guard and replated:
+        # the thin-plate rebuilds change cavities the guard never measured (CB21: two 0.10 wire webs, #67)
+        _release()
+        cast2, metal, chips, flow_new = _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin,
+                                                           spec, closed_back, before=cast or cast_before,
+                                                           exit_ok=exit_ok, bore=bore, chips=chips)
+        cast = cast or cast2
     scoop = None  # last: every rebuild above starts again from the AI form
     if flow_new and any(st.kind == "surface_pave" for st in settings):
         import castability as C

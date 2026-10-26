@@ -427,3 +427,113 @@ def design_render_verdict(view_verdicts: Sequence[RenderVerdict]) -> str:
     if vs[0] == CATALOGUE and vs.count(CATALOGUE) >= 0.75 * len(vs):
         return CATALOGUE
     return ACCEPTABLE
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The Matrix Gold / Rhino bar (#296): the LOOK of a catalogue jewellery render, measured the same way on our
+# renders and on public Matrix Gold / Rhino + V-Ray / KeyShot renders (analysis/render_library/, reference only)
+# ---------------------------------------------------------------------------------------------------------
+
+def _hsv(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    mx, mn = rgb.max(-1), rgb.min(-1)
+    d = mx - mn
+    s = np.where(mx > 1e-6, d / np.maximum(mx, 1e-6), 0.0)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    dd = np.maximum(d, 1e-6)
+    h = np.where(mx == r, ((g - b) / dd) % 6, np.where(mx == g, (b - r) / dd + 2, (r - g) / dd + 4)) * 60.0
+    return h, s, mx
+
+
+def look_metrics(img, mask: np.ndarray | None = None, neutral: bool = False) -> dict:
+    """What makes a render read as a Matrix Gold / V-Ray catalogue shot, as numbers:
+    - fill_side: the piece's box over the frame on its tighter side (the piece fills 70-80 %);
+    - bg_level / bg_spread: the background's median luma and its 5-95 % spread (light grey-white, seamless);
+    - metal_hue / metal_sat: median hue (deg) and saturation of the metal's mid-tones (V 0.35-0.85): rich gold,
+      not khaki or lemon (yellow and rose only);
+    - metal_contrast: V range p5-p95 on the metal; dark_share / bright_share: metal at V < 0.35 / > 0.9 (the
+      dark and white bands of polished metal in a softbox studio);
+    - shadow: how much the contact shadow darkens the background just under the piece (0 = none);
+    - noise: the object's high-frequency residual (grain)."""
+    rgb, alpha, (w0, h0) = _rgb_alpha(img)
+    m = J.object_mask(rgb, alpha) if mask is None else np.asarray(mask, bool)
+    if m.shape != rgb.shape[:2]:
+        m = np.asarray(Image.fromarray(m.astype(np.uint8) * 255).resize(rgb.shape[1::-1]), bool)
+    out = {}
+    ys, xs = np.nonzero(m)
+    if len(ys) == 0:
+        return {"empty": True}
+    h, w = m.shape
+    out["fill_side"] = round(float(max(np.ptp(xs) / w, np.ptp(ys) / h)), 4)
+    y = rgb @ np.array([0.2126, 0.7152, 0.0722])
+    bgm = ~ndimage.binary_dilation(m, iterations=max(2, w // 100))
+    if bgm.any():
+        out["bg_level"] = round(float(np.median(y[bgm])), 4)
+        lo, hi = np.percentile(y[bgm], [5, 95])
+        out["bg_spread"] = round(float(hi - lo), 4)
+        # contact shadow: the darkest background band just under the piece's bottom
+        y1 = ys.max()
+        band = bgm[min(h - 1, y1 - h // 40): min(h, y1 + h // 25), xs.min(): xs.max() + 1]
+        yb = y[min(h - 1, y1 - h // 40): min(h, y1 + h // 25), xs.min(): xs.max() + 1][band]
+        out["shadow"] = round(float(out["bg_level"] - np.percentile(yb, 5)), 4) if yb.size > 20 else 0.0
+    hue, sat, val = _hsv(rgb)
+    metal = m & ((sat > 0.18) if not neutral else (sat < 0.25))
+    if metal.sum() > 50:
+        v = val[metal]
+        mid = (v > 0.35) & (v < 0.85)
+        if mid.sum() > 20:
+            out["metal_hue"] = round(float(np.median(hue[metal][mid])), 2)
+            out["metal_sat"] = round(float(np.median(sat[metal][mid])), 4)
+        p5, p95 = np.percentile(v, [5, 95])
+        out["metal_contrast"] = round(float(p95 - p5), 4)
+        out["dark_share"] = round(float((v < 0.35).mean()), 4)
+        out["bright_share"] = round(float((v > 0.9).mean()), 4)
+    out["noise"] = round(object_noise(rgb, m), 4)
+    return out
+
+
+# Ranges a catalogue render's look must fall in. Set from the public Matrix Gold / Rhino + V-Ray / KeyShot ring
+# renders measured by analysis/render_library/calibrate_refs.py (min-max of the references, widened by the
+# margin recorded there); until a calibration run is recorded they are the provisional values below, read off the
+# trade's catalogue look (white seamless background, rich gold, dark and white bands, a soft contact shadow).
+MATRIX_RANGES = {
+    "fill_side": (0.62, 0.92),
+    "bg_level": (0.86, 1.0),
+    "metal_hue": (30.0, 46.0),
+    "metal_sat": (0.42, 0.80),
+    "metal_contrast": (0.45, 1.0),
+    "dark_share": (0.04, 0.55),
+    "bright_share": (0.01, 0.40),
+    "noise": (0.0, 0.02),
+}
+MATRIX_RANGES_ROSE = {**MATRIX_RANGES, "metal_hue": (10.0, 32.0), "metal_sat": (0.30, 0.75)}
+MATRIX_SKIP_NEUTRAL = ("metal_hue", "metal_sat")  # white gold: colour bounds do not apply
+
+
+# Which bounds BLOCK a render until the reference calibration (#340) is recorded. Blocking: the frame (fill, a
+# light seamless background) and the gold's colour floor, the founder's "Windows 98" khaki (old H1: sat 0.25;
+# the matrix studio's gold measures 0.43-0.53). The other bounds (hue, contrast, dark / white band shares, grain)
+# are provisional: reported as advisories, never a reason to reject a customer's job. #296's runner proof showed
+# why: the uncalibrated white-band ceiling 0.40 failed bright but correct views of H1 and rg188.
+MATRIX_BLOCKING = {"fill_side", "bg_level"}
+MATRIX_SAT_FLOOR = {"yellow": 0.35, "rose": 0.25}
+
+
+def matrix_check(metrics: dict, colour: str = "yellow") -> PreCheck:
+    """The look metrics against MATRIX_RANGES (rose: its hue/saturation; white: no colour bounds). failures =
+    the blocking ones (MATRIX_BLOCKING, the gold-colour floor); the provisional bounds go to values['advisories']."""
+    rng = MATRIX_RANGES_ROSE if colour == "rose" else MATRIX_RANGES
+    fails, adv = [], []
+    if colour != "white" and metrics.get("metal_sat") is None:
+        fails.append(f"no {colour} gold colour on the piece (grey or washed-out metal)")
+    floor = MATRIX_SAT_FLOOR.get(colour)
+    if floor is not None and metrics.get("metal_sat") is not None and metrics["metal_sat"] < floor:
+        fails.append(f"metal_sat {metrics['metal_sat']} < {floor}: khaki / washed-out gold")
+    for k, (lo, hi) in rng.items():
+        if colour == "white" and k in MATRIX_SKIP_NEUTRAL:
+            continue
+        v = metrics.get(k)
+        if v is None or lo <= v <= hi:
+            continue
+        msg = f"{k} {v} outside [{lo}, {hi}]"
+        (fails if k in MATRIX_BLOCKING else adv).append(msg)
+    return PreCheck(not fails, fails, dict(metrics) | {"advisories": adv})

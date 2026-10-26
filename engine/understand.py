@@ -36,7 +36,17 @@ READINGS = D.ROOT / "analysis" / "understanding" / "readings.json"
 # fields are derived (#98, the two count misses of blind round v4, §11.3). Scored blind in §12.
 # v6 = v5 + rule 12 grid: a pave field gives its counted grid, rows across x stones per row (#173: derived counts
 # of large fields overshot 1.6-4.7x because the melee size was read 25-45 % small; the pitch model was exact).
-RUBRIC_VERSION = 6
+# v7 = v6 + rule 10 per field: a confidence for the piece, the metal and each stone group (#337), which the job's
+# reading check holds to READ_CONFIDENCE_MIN before any Tripo spend.
+RUBRIC_VERSION = 7
+
+# A reading whose weakest field is below this is re-read before image-to-3D (#337). Calibrated on the two blind
+# readers of the 29 training pairs (analysis/understanding/confidence_calibration.py): every reading below 0.6
+# missed the count, the setting or both against the designer truth; mermaid at 0.6 delivers on the gate.
+READ_CONFIDENCE_MIN = 0.6
+# the re-read ladder, in order: the primary photo with the customer's extra views, then a multiview reading
+# (the primary + generated views of the hidden sides, retry.py's escalation ladder)
+REREAD_STAGES = ("views", "multiview")
 
 READING_RUBRIC = """\
 You are a jewelry designer with 20 years of bench and CAD experience. Read ONE photo of a jewelry piece into
@@ -86,7 +96,9 @@ Work in this order and fill the JSON schema exactly (ids come from the controlle
 8. FINDINGS: bails, jump rings, chains (type), clasps, ear wires. They are named for the spec sheet only.
 9. BRAND MARKERS: name any recognisable brand, franchise or iconic design (flag only; never refuse).
 10. confidence 0-1 for the reading as a whole, and notes: one or two sentences on what is uncertain (hidden
-    side, counts estimated, ambiguous setting).
+    side, counts estimated, ambiguous setting). Also give field_confidence for the piece type and the metal
+    colour, and a confidence on each stone group for its role, count, shape and setting together (v7). Say
+    below 0.6 when you would not build from that field: the engine then re-reads with more views first.
 11. LESSONS FROM CALIBRATION (v2; analysis/UNDERSTANDING_CALIBRATION.md §4):
     - Count SEATS, not visible stones: designers fill a pave row along its whole arc, also under an overlapping
       leaf or motif. Extend a row to where its rail or band visibly ends.
@@ -189,6 +201,14 @@ class RecordedProvider:
         rec = self.data[key]
         return parse_spec(rec.get("spec", rec))
 
+    def read_views(self, images=None, key: str | None = None, stage: str = "views") -> D.DesignSpec:
+        """A re-read with more views (#337): the reading recorded under `rereads.<stage>` of `key`."""
+        rec = self.data.get(key)
+        rereads = rec.get("rereads", {}) if isinstance(rec, dict) else {}
+        if stage not in rereads:
+            raise KeyError(f"no recorded {stage} re-read for {key!r}")
+        return parse_spec(rereads[stage])
+
 
 def _png_b64(im: Image.Image, max_side: int = 1568) -> str:
     im = im.convert("RGB")
@@ -226,7 +246,22 @@ class AnthropicProvider:
         }
 
     def read(self, image: Image.Image, key: str | None = None) -> D.DesignSpec:
-        resp = self._get_client().messages.create(**self.build_request(image))
+        return self._ask(self.build_request(image))
+
+    def read_views(self, images, key: str | None = None, stage: str = "views") -> D.DesignSpec:
+        """A re-read of the primary photo with more views (#337): the first image is the photo to read, the
+        others show the same piece from other sides (the customer's views, or generated views for `multiview`)."""
+        req = self.build_request(images[0])
+        more = [{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": _png_b64(im)}}
+                for im in images[1:]]
+        what = "generated views of its hidden sides" if stage == "multiview" else "the customer's other photos"
+        note = {"type": "text", "text": f"The next {len(more)} images show the SAME piece ({what}). Your first "
+                "reading of it was unsure; read it again using every view, and give your confidence per field."}
+        req["messages"][0]["content"] += [note] + more
+        return self._ask(req)
+
+    def _ask(self, req: dict) -> D.DesignSpec:
+        resp = self._get_client().messages.create(**req)
         if resp.stop_reason == "refusal":
             raise RuntimeError(f"vision reader refused: {getattr(resp, 'stop_details', None)}")
         text = next(b.text for b in resp.content if b.type == "text")
@@ -239,3 +274,69 @@ def understand(image_path: str | Path | None = None, key: str | None = None,
     provider = provider or RecordedProvider()
     image = Image.open(image_path) if image_path else None
     return provider.read(image, key=key)
+
+
+def low_fields(spec: D.DesignSpec, threshold: float = READ_CONFIDENCE_MIN) -> dict[str, float]:
+    """The fields of a reading whose confidence is below the threshold (#337); empty = the reading is accepted."""
+    return {k: round(c, 3) for k, c in D.reading_confidence(spec).items() if c < threshold}
+
+
+def _summary(spec: D.DesignSpec) -> dict:
+    return {"piece": spec.piece.type, "metal": spec.metal.colour,
+            "stones": [f"{g.count} {g.role} {g.shape} {g.setting}" for g in spec.stones],
+            "confidence": D.reading_confidence(spec)}
+
+
+def check_reading(spec: D.DesignSpec, provider=None, key: str | None = None, photo=None, extra_views=(),
+                  multiview=None, threshold: float = READ_CONFIDENCE_MIN) -> tuple[D.DesignSpec | None, dict]:
+    """Hold a reading to `threshold` before anything is built from it (#337, ledger #50).
+
+    A reading whose weakest field is below the threshold is read again: first the primary photo with the
+    customer's extra views (only when there are any), then a multiview reading, the primary with generated views
+    of the hidden sides (`multiview`: a callable → image paths, or a list of paths; None = no such views). The
+    first re-read that clears the threshold is the job's spec. → (spec, report); spec is None when no reading
+    clears it: the job escalates (reason 'reading'), it never asks for a photo, because the photo gate passed
+    the photo, and only the gate may say its quality is the cause."""
+    low = low_fields(spec, threshold)
+    report = {"threshold": threshold, "first": {**_summary(spec), "low": low}, "rereads": []}
+    if not low:
+        return spec, {**report, "accepted": "first", "verdict": "pass"}
+    has_views = getattr(provider, "read_views", None) is not None
+    for stage in REREAD_STAGES:
+        rec = {"stage": stage}
+        report["rereads"].append(rec)
+        if stage == "views" and not extra_views:
+            rec["status"] = "n/a: no extra views"
+            continue
+        if not has_views:
+            rec["status"] = f"unavailable: provider {getattr(provider, 'name', provider)!r} cannot re-read"
+            continue
+        if stage == "multiview":
+            try:
+                views = list(multiview() if callable(multiview) else multiview or [])
+            except Exception as e:  # noqa: BLE001 - no generated views is a rung skipped, not a crash
+                rec["status"] = f"unavailable: multiview views failed: {type(e).__name__}: {e}"
+                continue
+            if not views:
+                rec["status"] = "n/a: no multiview views"
+                continue
+        else:
+            views = list(extra_views)
+        paths = ([photo] if photo else []) + views
+        rec["images"] = [Path(v).name for v in paths]
+        try:
+            images = [Image.open(v) for v in paths]
+            again = provider.read_views(images, key=key, stage=stage)
+        except KeyError as e:  # recorded provider: this re-read was never recorded
+            rec["status"] = f"unavailable: {e}"
+            continue
+        except (RuntimeError, ValueError, OSError) as e:
+            rec["status"] = f"failed: {type(e).__name__}: {e}"
+            continue
+        rec |= {**_summary(again), "low": low_fields(again, threshold)}
+        if not rec["low"]:
+            rec["status"] = "accepted"
+            return again, {**report, "accepted": stage, "verdict": "pass"}
+        rec["status"] = "still low"
+    return None, {**report, "accepted": None, "verdict": "fail",
+                  "reason": f"reading below {threshold} after every re-read: {sorted(low)}"}

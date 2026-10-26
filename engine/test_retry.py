@@ -197,6 +197,23 @@ def test_ladder_targets(tmp):
           'render_quality → rerender')
 
 
+def test_rerender_direction(tmp):
+    """#311: a render over its range is re-rendered darker, one under it brighter (a pavé dome's highlight share
+    0.424 over 0.4235 was re-rendered at +0.5 exposure and read 0.512)."""
+    from types import SimpleNamespace
+
+    def plan(failures):
+        last = SimpleNamespace(get=lambda k: SimpleNamespace(data={'renders': {'r.png': {'failures': failures}}}))
+        ctx = SimpleNamespace(last=last, glb='m.glb', run_params={'render_kwargs'}, base={})
+        return R.plan_rerender(ctx, tmp)['render_kwargs']
+    assert plan(['highlight=0.424 outside [0.03, 0.4235]'])['exposure'] == -0.2  # just over: a nudge
+    assert plan(['highlight=0.512 outside [0.03, 0.4235]'])['exposure'] == -0.5
+    assert plan(['highlight=0.010 outside [0.03, 0.4235]'])['exposure'] > 0
+    assert plan(['object_luma=0.357 outside [0.7067, 0.8246]'])['exposure'] > 0
+    assert plan(['object_luma=0.900 outside [0.7067, 0.8246]'])['exposure'] < 0
+    assert plan(['clipped highlights 0.052 > 0.02', 'clip_high'])['exposure'] < 0
+
+
 def test_attempt_cap(tmp):
     photo, cache = setup(tmp)
     rule = lambda r: (list(V.CHECKS), {})  # noqa: E731
@@ -405,7 +422,7 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
         for f in (test_first_pass, test_design_retry, test_budget_and_fallback, test_ladder_targets,
-                  test_attempt_cap, test_crash_is_a_failed_attempt, test_signature_matches_job,
+                  test_rerender_direction, test_attempt_cap, test_crash_is_a_failed_attempt, test_signature_matches_job,
                   test_regression_loop, test_guarded_records_regression, test_photo_declined, test_reading_failed,
                   test_escalation_ladder, test_escalate_helpers):
             f(t)

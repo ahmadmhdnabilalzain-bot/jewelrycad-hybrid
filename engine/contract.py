@@ -414,12 +414,19 @@ def build_result(report: dict, delivery: Path, karat: str) -> tuple[dict, list[d
         p = delivery / rel
         if not p.exists():
             return None
-        name = safe_name(p.name)
+        parts = Path(rel).parts
+        # render_job's two options both hold render_01.png …: renders/metal_only/render_01.png → metal_only_render_01.png
+        sub = parts[1:-1] if len(parts) > 2 and parts[0] == 'renders' else ()
+        name = safe_name('_'.join((*sub, p.name)))
         if name not in names:
             names.add(name)
             files.append({'name': name, 'path': str(p)})
         return name
-    renders = [n for n in (add(r) for r in out.get('renders') or []) if n][:8]
+    rels = out.get('renders') or []
+    metal_only = [r for r in rels if 'metal_only' in Path(r).parts]
+    # ledger #53: the approval set shows the stones; the metal-only set (empty seats by design) goes alongside
+    renders = [n for n in (add(r) for r in rels if r not in metal_only) if n][:8]
+    renders_metal_only = [n for n in (add(r) for r in metal_only) if n][:8]
     fl = out.get('files') or {}
     deliverables = {k: add(fl[k]) for k in ('stl', '3dm', 'pdf') if isinstance(fl.get(k), str)}
     add('job_report.json')  # published, never offered as a download: engine/field_report.py re-checks it (#133)
@@ -432,7 +439,7 @@ def build_result(report: dict, delivery: Path, karat: str) -> tuple[dict, list[d
     notes = [f"{n}: {c.get('reason')}" for n, c in checks.items() if c.get('status') == 'warn' and c.get('reason')]
     if report.get('change_requests'):
         notes.append('change requests: ' + '; '.join(report['change_requests']))
-    result = {'renders': renders, 'weights': weights, 'deliverables': deliverables,
+    result = {'renders': renders, 'renders_metal_only': renders_metal_only, 'weights': weights, 'deliverables': deliverables,
               'checks': {'castable': cast in ('pass', 'warn') and out.get('castability') != 'fail', 'notes': notes},
               'karat': karat}
     return result, files
