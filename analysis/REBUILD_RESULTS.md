@@ -1,6 +1,9 @@
 # Rebuild results: recognize-and-rebuild and stones in every render (#194, ledger #52–#54)
 
-**Verdict:** _filled in below from the final runs._ Summary of what this round changed:
+**Verdict: not done.** The last score (run 16, the run-15 jobs) meets three of the four exit criteria on all four
+blind rings, but design MATCH is 1/4 against a bar of 3/4 (H2 and H3 partial against their photos, H6 partial on
+geometry against the designer's file). Three per-axis comparisons are worse than the designer's file. Details
+below. Summary of what this round changed:
 
 1. **Every blind ring is now clean parametric CAD.** H1, H2, H3 and H6 no longer ship any Tripo surface.
    `engine/rebuild.py` builds them from the building-block library: heads, halo and pavé shanks, plus two new
@@ -17,7 +20,7 @@
 4. **A minimum-wall gate.** A wall under the CONVENTIONS §4 floor of its part escalates the job, which is then
    never delivered.
 
-## Runs (Ubicloud, 0 Tripo credits)
+## Runs (0 Tripo credits; Ubicloud to run 13, Namespace from run 14, ledger #56)
 
 All runs come from `.github/workflows/rebuild.yml`. A push to `analysis/rebuild/run.json` starts the stages it
 names.
@@ -28,6 +31,9 @@ names.
 | [39566364427](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39566364427) | 3 | jobs, gold | f934113 | green; gold gate 5/9 + bracelet metal-only |
 | [39583167518](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39583167518) | 4 | jobs, gold | 53c0e4f | green; **gold gate 9/9 in both options, 0 empty seats** |
 | [39587840996](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39587840996) | 5 | score | 1861d7c | score of the run-4 jobs (superseded, see below) |
+| [39645129570](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39645129570) | 14 | jobs, gold (mermaid) | 528d74c | green, but the delivered H1-H3 STLs carried export's 1 mm sealing balls (see below); not scored |
+| [40227614450](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/40227614450) | 15 | jobs | 85bebb9 | green; delivered STLs one body each, 0 / 2 / 0 / 0 pinch edges (H1 / H2 / H3 / H6) |
+| [40249901493](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/40249901493) | 16 | score, sheets | af6376c | **design MATCH 1/4: exit not met** (tables below) |
 
 Releases:
 - **`rebuild-194`**: gold re-renders and job renders in both options (`gold_<design>_<option>_sheet.jpg`,
@@ -113,11 +119,65 @@ its plate instead of 0.3, level with the sunk tables.
 | H3 butterfly | Four pear wing outlines swept as polished ribbons on a thin band. The two left wings carry one bead-set row (19 × 1.0 mm), the right wings are plain. | Tripo mesh: striated, wings fused, pits without stones |
 | H6 princess | 7 mm princess on four round claws over a basket with a gallery rail; 20-stone rail pavé down both shoulders. | Tripo mesh |
 
-_Results table (ID, castability, min wall, weight, design judge, renders): filled in from the final jobs run._
+**The balls of run 14.** Run 14's renders were clean, but its delivered STLs had 1-1.5 mm metal balls on H1's
+halo, H2's leaf edges and H3's wing tips. The rebuilt metal had 2-3.5 thousand pinch edges (sheets that only touch,
+welded into non-manifold edges by an STL reader), and `export.py`'s pinch repair sealed them with growing spheres.
+The renders run before export, so they never showed them. Two causes, both fixed in 6cfed6f:
+- the low beads were straight pins whose cylinder ran tangent to their dome: now `seats.low_bead`, a sphere on a
+  0.9x stem;
+- the swept ribbons were unions of two-section hulls that could kiss through a shared face without fusing: now
+  three-section hulls, and H2's frame path is evenly resampled at its tips.
+
+`test_rebuild.py` now asserts at most 10 pinch edges per rebuilt ring.
+
+**Final results (run 15 jobs, run 16 score).** Vision judged from the delivered STLs' sheets
+(`analysis/phase3_v3`); geometry and the weights against the designer's file, inside the score runner.
+
+| ring | ID ordered → delivered | castability | min wall | 18k g ours / designer (at designer ID) | vision | geometry | design | renders (both options) | empty seats |
+|---|---|---|---|---|---|---|---|---|---|
+| H1 halo | 17.32 → 17.318 ✅ | warn ✅ | 0.611 mm | 9.51 / 11.66 (0.816) ✅ | match (3.3) | partial | **match** ✅ | catalogue | 0 |
+| H2 bypass leaf | 17.32 → 17.318 ✅ | pass ✅ | 1.185 mm | 2.41 / 2.13 (1.132) ✅ | partial (2.65) | match | **partial** ❌ | catalogue | 0 |
+| H3 butterfly | 17.32 → 17.319 ✅ | pass ✅ | 0.538 mm | 2.10 / 1.98 (1.061) ✅ | partial (2.9) | partial | **partial** ❌ | catalogue | 0 |
+| H6 princess | 17.32 → 17.319 ✅ | warn ✅ | 0.801 mm | 4.13 / 4.35 (0.949) ✅ | match (3.55) | different | **partial** ❌ | catalogue | 0 |
+
+Exit: ID exact 4/4, castable 4/4, weight within ±20 % 4/4, **design MATCH 1/4 (needs 3): not met.**
+
+What keeps each ring below MATCH:
+- **H2:** the photo has a second wavy strand arching over the top of the ring; ours has one band. The photo's leaf is
+  open round a loose spray of stones; ours is a closed framed plate.
+- **H3:** the photo's wings stand up and overlap in depth; ours lie flat on the band, and our ribbons are heavier
+  than its fine wire.
+- **H6:** the vision judge reads a match, but the geometry against the designer's file reads "different" (chamfer
+  1.06 mm, F@0.5 0.31). The designer's ring is a 15.68 mm ID with a different head and basket; it cannot be tuned
+  to without looking at the target, which the protocol forbids.
+
+These are design-construction gaps: a second strand, standing wings. They belong to the full-CAD tracks
+(`analysis/FULL_CAD.md`: heads, shanks, design intent), not to more tuning of these blocks.
+
+On run 10 (the run-9 jobs, before the review fixes) the same score read MATCH 3/4: H2 and H3 were judged match
+then. Judged fresh from the fixed, delivered files, they are partial. The judgments are development scores and
+not blind (see the protocol note above).
 
 ## Per axis, against the designer's own file (ledger #54, issue #196)
 
-_Filled in from the score stage's `COMPARE.md` (`tools/rebuild_compare.py`; only numbers leave the runner)._
+From the score stage's `COMPARE.md` (run 16, `tools/rebuild_compare.py`; only numbers leave the runner).
+
+| ring | surface roughness (deg) | melee seat size CV | bead / tip size CV | castability | grams 18k (designer size) | hero render |
+|---|---|---|---|---|---|---|
+| H1 | 0.079 vs 0.144 ✅ | **0.273 vs 0.179 ❌** | 0.061 vs 0.163 ✅ | warn vs warn ✅ | 9.51 vs 11.66 ✅ | catalogue ✅ |
+| H2 | **0.078 vs 0.041 ❌** | 0.351 vs n/a | 0.091 vs 0.171 ✅ | pass vs warn ✅ | 2.41 vs 2.13 ✅ | catalogue ✅ |
+| H3 | 0.042 vs 0.132 ✅ | 0.236 vs n/a | 0.155 vs 0.412 ✅ | pass vs warn ✅ | 2.11 vs 1.98 ✅ | catalogue ✅ |
+| H6 | 0.086 vs 0.101 ✅ | 0.072 vs 0.238 ✅ | **0.301 vs 0.101 ❌** | warn vs warn ✅ | 4.12 vs 4.35 ✅ | catalogue ✅ |
+
+Three axes are worse than the designer (issue #196 asks for none):
+- **H1 melee seat size CV (0.273; was 0.075 on run 10):** new with the flush seats. A flush seat is a cylindrical
+  recess of the stone's Ø over the seat cone, and the seat measure reads some recesses by their rim and some by
+  their cone. To check: the measure (or the recess) is uneven, not the stones (one size per row).
+- **H2 surface roughness (0.078 against 0.041):** the bypass band is make_shank's band bent into its drift; the bend
+  and the frame's sweep leave facets coarser than the designer's surface. Not fixed this round.
+- **H6 bead / tip size CV (0.301; was 0.034):** new with the low beads. The shoulder rails' beads are now low domes
+  beside the head's claw tips, so the "tips" mix two sizes by design. Either the metric should split beads from claw
+  tips, or the rail beads differ more than they should; to check.
 
 ## Against real catalogue shots, and the house-level gap
 
@@ -152,6 +212,10 @@ House-level construction (Van Cleef / Cartier / Graff / Bulgari):
   - H1's band is a flat 4.3 mm section, not the photo's rounded shoulders.
   - Our prongs and beads are plain domes and cylinders: no millegrain, no claw tips shaped to the crown.
   - The rebuilt heads have no under-gallery decoration.
+- **Mermaid scale seats:** every scale on the mermaid's shank is a seat (a centre hole ringed by beads), but seat
+  detection finds only part of them: the run-14 render shows some scales set, some empty, a few stones sunk
+  off-centre. Fixing it needs the designer file in a working session; the training-data download was refused
+  there, so this stays open.
 - **Detection limits:** the dragon signet's relief still reads as five seats; it could be a flush-set design,
   so it is reported, not hidden. The panther bracelet still shows a few large stones in its link ends, rendered
   dark through the open back.
