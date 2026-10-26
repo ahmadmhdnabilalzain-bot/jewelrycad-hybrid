@@ -309,6 +309,18 @@ one behind the 390 s profile, so the timings only compare within one container. 
 - `vertex_update` 151 s, castability ×2 88 s, the mirror 59 s (refused on H6: 8 % of the metal lost);
 - the wall map 53 s.
 
+**The chunk loops on all cores (`finish._pmap`).** The finish's numpy work ran on one core of a 4-core runner. The
+independent chunk loops now run on `FINISH_THREADS` threads (default: every core): the guidance rolls,
+`feature_faces`, sharpen's `two_flanks`, unsharp, the wall map, `bilateral`'s row blocks and `vertex_update`'s
+face and vertex blocks. numpy and cKDTree release the GIL. Each block is computed by the arithmetic it had alone, so
+the result is the same bit for bit on 1 thread or many (`engine/test_finish_threads.py`). Bench: H6's delivered STL
+subdivided to 0.06 mm, 2.18 M faces, `bench_stages.py`, `bench_exact_speedups.json`, this container:
+
+| polish + sharpen + unsharp | polish | sharpen | unsharp | total |
+|---|---|---|---|---|
+| head `36570c7` | 119 s | 161 s | 110 s | 389 s |
+| + threads (4 cores) | 47 | 80 | 58 | **185 s (−52 %)**, vertices identical after every stage |
+
 **H2 and H3, full blind jobs on this branch** (head `4dc2bab`). Cached Phase 0/0b GLBs, `--budget 0` (0 credits),
 4 cores. RSS was sampled every 0.5 s over the whole job. `before_after.py` measures `work/inlays.stl` against
 `work/finish.stl`; data in `H2_job.json` and `H3_job.json`.
