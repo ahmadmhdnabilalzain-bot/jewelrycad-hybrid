@@ -128,4 +128,9 @@ assert len(out['views']) == 12 and out['gate'] == {o: 'catalogue' for o in R.OPT
 assert all((tmp / 'gate_c' / f).exists() for f in out['files'])
 print('launch_gate_c.render_piece:', len(out['files']), 'files')
 
+# --- the Matrix bar's pixel floors: catalogue sizes for deliverables, scaled for the preview look-dev preset ------------
+assert R.pixel_floors('final') == R.pixel_floors('final_2k') == R.pixel_floors(None) == (3000, 2500)
+assert R.pixel_floors('preview') == (768, 640), R.pixel_floors('preview')
+print('pixel floors: final', R.pixel_floors('final'), 'preview', R.pixel_floors('preview'))
+
 print('test_render_step: OK')
