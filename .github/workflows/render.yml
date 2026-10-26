@@ -6,6 +6,11 @@
 #   main; a branch publishes to its own release "renders-gold-<branch>" (two branches' runs used to overwrite each
 #   other's assets on the shared release, so a round rendered on one branch could not be scored, #162).
 # - single job: any mesh in the repo or on a release → release "renders-jobs-v1" (one zip per run).
+# - library (#296, a push of analysis/render/RUN): ONLY the designs the RUN file lists (cost guard, ledger #56), in
+#   both options, through the render library (render/library.py, studio "matrix"), plus the reference calibration
+#   of the Matrix Gold / Rhino bar (analysis/render_library/calibrate_refs.py) → release "renders-library-<branch>".
+#   RUN is JSON: {"rev": N, "designs": [...gold_gate ids...], "preset": "final", "views": [...], "calibrate": true,
+#   "hdri_weight": 0.0}
 name: render
 
 on:
@@ -71,6 +76,8 @@ jobs:
       designs: ${{ steps.p.outputs.designs }}
       examples: ${{ steps.p.outputs.examples }}
       gold: ${{ steps.p.outputs.gold }}
+      library: ${{ steps.p.outputs.library }}
+      calibrate: ${{ steps.p.outputs.calibrate }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -83,7 +90,21 @@ jobs:
         run: |
           echo "designs=$(uv run python -c 'import sys; sys.path.insert(0, "analysis/render"); import json, examples; print(json.dumps(list(examples.DESIGNS)))')" >> "$GITHUB_OUTPUT"
           echo "gold=$(uv run python -c 'import sys; sys.path.insert(0, "analysis/render"); import json, gold_gate; print(json.dumps(list(gold_gate.DESIGNS)))')" >> "$GITHUB_OUTPUT"
-          if [ "$MESH" = examples ]; then echo "examples=true" >> "$GITHUB_OUTPUT"; else echo "examples=false" >> "$GITHUB_OUTPUT"; fi
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            # a RUN-file push renders the listed designs only (never the full examples/gold sets)
+            echo "examples=none" >> "$GITHUB_OUTPUT"
+            uv run python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          cfg = json.load(open("analysis/render/RUN"))
+          lib = [{"design": d, "option": o} for d in cfg.get("designs", []) for o in ("with_stones", "metal_only")]
+          print(f"library={json.dumps(lib)}")
+          print(f"calibrate={json.dumps(bool(cfg.get('calibrate')))}")
+          PY
+          else
+            if [ "$MESH" = examples ]; then echo "examples=true" >> "$GITHUB_OUTPUT"; else echo "examples=false" >> "$GITHUB_OUTPUT"; fi
+            echo "library=[]" >> "$GITHUB_OUTPUT"
+            echo "calibrate=false" >> "$GITHUB_OUTPUT"
+          fi
 
   examples:
     needs: plan
@@ -310,3 +331,113 @@ jobs:
           (cd out && zip -qr "../render_${RUN}.zip" job -x 'job/turntable/*')
           cp out/job/sheet.jpg "render_${RUN}_sheet.jpg"
           up "$JOBS" "render_${RUN}.zip" "render_${RUN}_sheet.jpg" --clobber
+
+  # #296: the render library on the RUN file's designs only, one runner per design and option
+  library:
+    needs: plan
+    if: needs.plan.outputs.library != '[]' && needs.plan.outputs.library != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.library) }}
+    runs-on: namespace-profile-jc-8
+    timeout-minutes: 240
+    env:
+      DESIGN: ${{ matrix.design }}
+      OPTION: ${{ matrix.option }}
+      JOB_RENDER_STUDIO: matrix
+      JEWELRY_HDRI_DIR: /tmp/hdri
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Library release (renders-library-<branch>)
+        run: echo "LIB=renders-library-$(echo "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._\n-' '-')" >> "$GITHUB_ENV"
+      - name: Blender (bpy wheel)
+        run: bash render/setup.sh
+      - name: CC0 studio HDRIs (Poly Haven, CC0 1.0; render/library.py HDRIS)
+        run: |
+          mkdir -p "$JEWELRY_HDRI_DIR"
+          for slug in $(uv run python -c 'import sys; sys.path.insert(0, "render"); import library as L; print(" ".join(L.HDRIS))'); do
+            url="https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/${slug}_2k.exr"
+            curl -fsSL --retry 3 -o "$JEWELRY_HDRI_DIR/${slug}_2k.exr" "$url" && sha256sum "$JEWELRY_HDRI_DIR/${slug}_2k.exr" || echo "could not fetch $slug"
+          done
+      - name: Fetch the design (training-data-v1, or the H1 job package; never the blind holdout)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p data
+          if [ "$DESIGN" = H1 ]; then
+            gh release download phase3-jobs-v3 -p H1_job.zip -D /tmp/h1
+            unzip -q /tmp/h1/H1_job.zip 'H1_ring_*_mm.stl' H1_manifest.json -x '*light*' -d data/h1
+            exit 0
+          fi
+          gh release download training-data-v1 -p training_originals.zip -p training_designer_stl.zip -p training.sha256 -D /tmp/td
+          (cd /tmp/td && sha256sum -c training.sha256)
+          unzip -q /tmp/td/training_originals.zip -x '*.zip' -d data
+          if [ "$DESIGN" = mermaid ]; then
+            unzip -q /tmp/td/training_originals.zip goddess-of-the-sea.zip -d /tmp/td
+            unzip -q /tmp/td/goddess-of-the-sea.zip -d /tmp/td/mermaid
+            sudo apt-get install -y -q unar >/dev/null
+            unar -q -o data/mermaid "$(find /tmp/td/mermaid -name '*.rar')"
+          fi
+      - name: Render (render library, studio matrix)
+        run: |
+          read -r PRESET VIEWS HW <<< "$(uv run python -c 'import json; c = json.load(open("analysis/render/RUN")); print(c.get("preset", "final"), ",".join(c.get("views", [])) or "-", c.get("hdri_weight", 0.0))')"
+          export JEWELRY_HDRI_WEIGHT="$HW"
+          args=(data out --preset "$PRESET" --only "$DESIGN" --option "$OPTION")
+          [ "$VIEWS" != "-" ] && args+=(--views "$VIEWS")
+          uv run python analysis/render/gold_gate.py "${args[@]}"
+          cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
+          gh release view "$LIB" >/dev/null 2>&1 || gh release create "$LIB" --target "$SHA" --prerelease \
+            --title "$LIB: render library proof (#296)" --notes "Made by .github/workflows/render.yml (library job). See analysis/RENDER_LIBRARY.md." || true
+          d="out/$DESIGN/$OPTION"
+          cp out/results.json "lib_${DESIGN}_${OPTION}.json"
+          files=("lib_${DESIGN}_${OPTION}.json")
+          [ -f "$d/sheet.jpg" ] && cp "$d/sheet.jpg" "lib_${DESIGN}_${OPTION}_sheet.jpg" && files+=("lib_${DESIGN}_${OPTION}_sheet.jpg")
+          for f in "$d"/render_0[1-8].png; do [ -f "$f" ] && cp "$f" "lib_${DESIGN}_${OPTION}_$(basename "$f")" && files+=("lib_${DESIGN}_${OPTION}_$(basename "$f")"); done
+          up "$LIB" "${files[@]}" --clobber
+
+  # #296: measure the public Matrix Gold / Rhino references and our hero renders the same way. Only numbers are
+  # published; the side-by-side sheets are a private workflow artifact that expires (reference only, never reused)
+  calibrate:
+    needs: [plan, library]
+    if: always() && needs.plan.outputs.calibrate == 'true'
+    runs-on: namespace-profile-jc-2
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Library release (renders-library-<branch>)
+        run: echo "LIB=renders-library-$(echo "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._\n-' '-')" >> "$GITHUB_ENV"
+      - name: Measure references and our renders
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ours
+          gh release download "$LIB" -p 'lib_*_render_01.png' -D ours --clobber || true
+          for f in ours/lib_*_render_01.png; do [ -f "$f" ] || continue; n=$(basename "$f" _render_01.png); mkdir -p "ours/$n"; mv "$f" "ours/$n/render_01.png"; done
+          uv run python analysis/render_library/calibrate_refs.py cal --ours ours
+      - name: Publish the numbers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
+          cp cal/refs_metrics.json refs_metrics.json
+          up "$LIB" refs_metrics.json --clobber || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: reference-sheets
+          path: cal/sheets
+          retention-days: 3

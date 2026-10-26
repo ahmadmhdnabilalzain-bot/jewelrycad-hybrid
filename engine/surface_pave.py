@@ -1044,6 +1044,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     # sides of a cuff, a tile's edge, a neighbouring part), else the cavity shrinks (0.8, 0.6) or the back
     # stays closed; thin walls left there were the 0.08 mm webs castability failed (CB21, CB16)
     wall = SURFACE_RULES["cavity_wall"]
+    cav_frames = list(frames)
     for i in np.nonzero(cav)[0]:
         f, bdp = frames[i], back_depth[i]
         top, bot = skin + 0.15, (min(bdp, back_max_hidden) - 0.3 if np.isfinite(bdp) else skin + 1.0)
@@ -1054,20 +1055,25 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
         ok_r = 0.0
         for frac in (1.0, 0.8, 0.6):
             r = frac * cav_r[i]
-            pts = np.array([f[:3, 3] + r * (math.cos(a) * f[:3, 0] + math.sin(a) * f[:3, 1]) - z * f[:3, 2]
-                            for a in ang for z in zs])
-            dist, idx = region.all_tree.query(pts)
-            # only side walls count: not the skin above (normal along the seat) nor the back the cavity
-            # opens into (normal against it)
-            along = np.abs(region.nrm[idx] @ f[:3, 2]) > 0.7
-            if np.all((dist >= wall) | along):
+            if _cavity_thin(region, f, r, zs, ang, wall) is None:
                 ok_r = r
                 break
+        if not ok_r:
+            # off-centre: a seat by a side wall (the edge of a cuff's arm) keeps an open back with its cavity
+            # moved away from that wall, as long as the cavity still holds the seat's through-hole (CB21's
+            # arm: 26 of 81 seats were blind over 1.7–2.4 mm of metal, skin median 1.55, #67)
+            for frac in (1.0, 0.8, 0.6):
+                r = frac * cav_r[i]
+                room = min(0.35 * p, r - hole_ratio * sizes[i] / 2 - 0.1)
+                g = _cavity_off_wall(region, f, r, zs, ang, wall, room) if room > 0.05 else None
+                if g is not None:
+                    ok_r, cav_frames[i] = r, g
+                    break
         if ok_r:
             cav_r[i] = ok_r
         else:
             cav[i] = False
-    for f, bdp, d, R_i, open_i, rcav in zip(frames, back_depth, sizes, R_loc, cav, cav_r):
+    for f, fc, bdp, d, R_i, open_i, rcav in zip(frames, cav_frames, back_depth, sizes, R_loc, cav, cav_r):
         rc = SURFACE_RULES["cell_ratio"] * (d + p - D)
         if not shells:
             bases.append(_prism(rc, -skin, 0.0, f))
@@ -1076,7 +1082,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
             # flat cavity top under a curved skin: start it a little deeper so the skin between the
             # stones never drops below the rule (sag of a 0.7 p disc on R ≥ 3)
             sag = max(SURFACE_RULES["cavity_sag"], rcav * rcav / (2 * R_i) + 0.02 if np.isfinite(R_i) else 0.0)
-            cutters.append(_prism(rcav, -bdp - 0.3, -skin - sag, f))
+            cutters.append(_prism(rcav, -bdp - 0.3, -skin - sag, fc))
             n_open += 1
             depth = skin + sag + 0.05  # the hole reaches the (sagged) cavity top: no membrane left
         elif bdp <= skin + 0.05:
@@ -1124,6 +1130,45 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                          "cone_half_angle_deg": cone_half_angle_deg, "beads_per_stone": per_stone.tolist(),
                          "stone_type": stone_type, "pavilion_deg": pavilion_deg, "crown_deg": crown_deg,
                          "report": report})
+
+
+def _cavity_thin(region, f, r, zs, ang, wall):
+    """The side points of a cavity disc (radius r at frame f, depths zs) that come within `wall` of another
+    face of the piece, with their nearest samples: (points, sample indices, distances), or None when every
+    side point keeps the wall. Only side walls count: not the skin above (normal along the seat) nor the
+    back the cavity opens into (normal against it)."""
+    pts = np.array([f[:3, 3] + r * (math.cos(a) * f[:3, 0] + math.sin(a) * f[:3, 1]) - z * f[:3, 2]
+                    for a in ang for z in zs])
+    dist, idx = region.all_tree.query(pts)
+    bad = ~((dist >= wall) | (np.abs(region.nrm[idx] @ f[:3, 2]) > 0.7))
+    return (pts[bad], idx[bad], dist[bad]) if bad.any() else None
+
+
+def _cavity_off_wall(region, f, r, zs, ang, wall, room: float, steps: int = 3):
+    """A copy of frame f moved in its seat plane, at most `room`, away from the side walls its cavity comes
+    too close to, so the cavity keeps `wall` everywhere; None when no such move fits (walls on both sides)."""
+    x, y = f[:3, 0], f[:3, 1]
+    g, moved = f.copy(), np.zeros(3)
+    for _ in range(steps):
+        thin = _cavity_thin(region, g, r, zs, ang, wall)
+        if thin is None:
+            return g
+        pts, idx, dist = thin
+        away = pts - region.pts[idx]
+        away = np.outer(away @ x, x) + np.outer(away @ y, y)
+        n = np.linalg.norm(away, axis=1)
+        if not (n > 1e-9).any():
+            return None
+        u = (away[n > 1e-9] / n[n > 1e-9, None]).sum(0)
+        if np.linalg.norm(u) < 1e-6:
+            return None
+        u /= np.linalg.norm(u)
+        moved = moved + (float((wall - dist).max()) + 0.02) * u
+        if np.linalg.norm(moved) > room:
+            return None
+        g = f.copy()
+        g[:3, 3] = f[:3, 3] + moved
+    return g if _cavity_thin(region, g, r, zs, ang, wall) is None else None
 
 
 def skin_under(metal: trimesh.Trimesh, setting: Setting, offset: float | None = None) -> np.ndarray:
