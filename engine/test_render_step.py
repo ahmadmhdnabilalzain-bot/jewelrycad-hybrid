@@ -92,6 +92,16 @@ assert len(v.renders()) == 12 and len(v.renders(with_stones_only=True)) == 6
 assert all('with_stones' in f.parts for f in v.renders(with_stones_only=True))
 status, reason, data = V.check_render_quality(v)
 assert data['renderer'] == 'blender' and len(data['renders']) == 12, data
+# the matrix studio's opaque sweep is judged by its own per-view bar (render.matrix_verdict), not judge's high-key
+# ranges, which read every plain gold card here (and pavedome's real renders) as below catalogue
+assert data['bar'] == 'matrix' and status == V.PASS, (status, reason)
+for opt in R.OPTIONS:  # a view the matrix bar rejected fails verify too, named by its option
+    p = job_dir / 'renders' / opt / 'render_report.json'
+    orep = json.loads(p.read_text())
+    orep['views'][0].update(verdict='reject', failures=['resolution 1024 px < 3000'])
+    p.write_text(json.dumps(orep))
+status, reason, data = V.check_render_quality(v)
+assert status == V.FAIL and data['renders']['metal_only/render_01.png']['failures'] == ['resolution 1024 px < 3000']
 assert 'with_stones/render_01.png' in data['renders'] and 'metal_only/render_01.png' in data['renders'], data
 # the folder fallback (no output list) finds the option folders too
 assert len(V.JobView(job_dir, report={'steps': report['steps']}).renders()) == 12
