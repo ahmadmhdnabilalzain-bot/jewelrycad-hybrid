@@ -441,8 +441,9 @@ def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double
         pieces.append(_rail(shape, L, W, base_z + rail_d / 2, s_, o_, rail_d))
     # the rails meet the claws in manifold3d: OCC's union of a rail into the claws does not always close (W3's
     # cushion, depending on what the process built before), the mesh union always does
-    metal = m3d.Manifold.batch_boolean([seats.cq_to_manifold(x) for x in pieces], m3d.OpType.Add) \
-        if len(pieces) > 1 else pieces[0]
+    from cad.types import ANGLE_DEG, CHORD_MM
+    metal = m3d.Manifold.batch_boolean([seats.cq_to_manifold(x, CHORD_MM, math.radians(ANGLE_DEG)) for x in pieces],
+                                       m3d.OpType.Add) if len(pieces) > 1 else pieces[0]
     cut = seat_cutter(shape, L, W, depth=abs(base_z) + 2.0)
     return Part(name, "head", metal, _placements(shape, L, W, "claw" if shape != "round" else "prong", material, name),
                 cutters=[cut], meta={"kind": "claw", "shape": shape, "size": (L, W), "claws": len(layout),

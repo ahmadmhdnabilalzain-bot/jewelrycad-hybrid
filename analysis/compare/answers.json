@@ -818,6 +818,37 @@
   }
  },
  "W3": {
+  "5343dbc8d21095b3": {
+   "cad": {
+    "band_layout": "single",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "medium",
+    "head_outline": "rectangle",
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "round 1: the halo still stands at medium height over a visible basket; the photo sits low on the thin band",
+   "photo": {
+    "band_layout": "single",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "low",
+    "head_outline": "rectangle",
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "55a562435500dd19": {
    "cad": {
     "band_layout": "single",

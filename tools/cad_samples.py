@@ -60,6 +60,7 @@ def main():
     ap.add_argument("--inputs", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--keys", default=",".join(KEYS))
+    ap.add_argument("--judge", default="session", help="photo-vs-CAD judge: session | anthropic | none")
     ap.add_argument("--preset", default="preview", help="render preset (JOB_RENDER_PRESET): preview | final")
     a = ap.parse_args()
     os.environ.setdefault("JOB_RENDER_PRESET", a.preset)
@@ -73,14 +74,17 @@ def main():
         photo = photo_of(inputs, key)
         intent = ROOT / "analysis" / "design_intent" / f"{key}.intent.json"
         jd = out / key
+        glb = inputs / f"{key}.glb"  # the cached Tripo sketch (0 credits): designed live from it, as the judge saw
         try:
             job.run_job(photo, {"id_mm": json.loads(intent.read_text())["id_mm"]}, 18, "recommended", "cz", jd,
                         spec_key=key, understand_provider=U.RecordedProvider(reading_of(inputs, key)),
-                        design=key, cad=True, intent=intent)
+                        design=key, cad=True, intent=None if glb.exists() else intent,
+                        glb=[glb] if glb.exists() else None, judge=a.judge)
         except Exception as e:  # recorded in the job's report; the next sample still runs
             print(f"[samples] {key}: {type(e).__name__}: {e}", file=sys.stderr)
         r = json.loads((jd / "job_report.json").read_text())
         summary[key] = {"status": r.get("status"), "construction": r.get("construction"),
+                        "compare": [s.get("report") for s in r["steps"] if s["step"].startswith("compare_")][-1:],
                         "escalation": r.get("cad_escalation"), "error": r.get("error"),
                         "output": {k: (r.get("output") or {}).get(k) for k in ("solid", "volume_mm3", "grams",
                                                                                 "castability", "faces")},
