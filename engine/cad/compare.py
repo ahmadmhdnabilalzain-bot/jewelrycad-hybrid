@@ -78,15 +78,13 @@ def sheet(photo, renders, out, size: int = 640):
 
 
 def build_digest(mesh, gems=()) -> str:
-    """The build a sheet shows: its metal (vertices at 1 µm, face count) and its stones. Two runs of the same build
-    get the same answers; any change to the ring asks again."""
+    """The build a sheet shows, independent of tessellation order (OCC and manifold3d do not repeat it run to run):
+    the metal's volume (0.1 mm3), area (1 mm2) and bounding box (0.01 mm), and its stones. Two runs of the same
+    build get the same answers; a change to the ring asks again."""
     import numpy as np
-    h = hashlib.sha256()
-    h.update(np.round(np.asarray(mesh.vertices, float), 3).tobytes())
-    h.update(str(len(mesh.faces)).encode())
-    for g in gems:
-        h.update(repr((g.shape, tuple(np.round(g.size_mm, 3)), tuple(np.round(g.position, 3)))).encode())
-    return h.hexdigest()[:16]
+    key = [round(float(mesh.volume), 1), round(float(mesh.area)), *np.round(mesh.bounds, 2).ravel().tolist()]
+    st = sorted((g.shape, tuple(np.round(g.size_mm, 2)), tuple(np.round(g.position, 2))) for g in gems)
+    return hashlib.sha256(repr((key, st)).encode()).hexdigest()[:16]
 
 
 def request(design: str, rnd: int, sheet_path, digest: str) -> dict:
