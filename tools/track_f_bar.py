@@ -546,6 +546,17 @@ def run_f4(n_synth=24):
             b = SY.build_case(c)
         except Exception:  # noqa: BLE001
             continue
+        # the bar holds when the piece is mirror symmetric: every stone has its mirror partner (synth lays some pavé
+        # fields out in a hex shifted across x = 0, F033: partners 0.73 mm off, no mirror plane exists)
+        P = np.array([sl[1][:3, 3] for st in b.settings for sl in st.stones]).reshape(-1, 3)
+        if len(P):
+            from scipy.spatial import cKDTree
+            off = float(cKDTree(P).query(P * [-1, 1, 1])[0].max())
+            if off > 0.05:
+                rows.append({"id": c["id"], "kind": "synth, not mirror symmetric", "partner_off_mm": round(off, 3),
+                             "info": True, "pass": True})
+                print(rows[-1], flush=True)
+                continue
         mesh = S.manifold_to_trimesh(SY._union([b.metal] + [S.trimesh_to_manifold(g) for g in b.gems]))
         deg = angles[k % len(angles)]
         e = _plane_err(mesh, deg, (1.0, 0.0, 0.0))  # synth builds every head on x = 0
@@ -633,7 +644,9 @@ def table() -> str:
         sy = [r for r in f4 if r["kind"] == "synth"]
         tu = [r for r in f4 if r["kind"] == "sketch, turned"]
         vd = [r for r in f4 if r["kind"] == "sketch vs designer"]
-        out.append(f"| F4 | mirror plane | <= 2 deg | synth {sum(r['pass'] for r in sy)}/{len(sy)} (max "
+        asym = [r for r in f4 if r["kind"] == "synth, not mirror symmetric"]
+        out.append(f"| F4 | mirror plane | <= 2 deg | synth {sum(r['pass'] for r in sy)}/{len(sy)} ({len(asym)} not mirror "
+                   f"symmetric left out) (max "
                    f"{max(r['err_deg'] for r in sy):.2f}); sketches turned {sum(r['pass'] for r in tu)}/{len(tu)} (max "
                    f"{max(r['err_deg'] for r in tu):.2f}); sketch vs designer "
                    + ", ".join(f"{r['id']} {r['err_deg']:.1f}" for r in vd)
