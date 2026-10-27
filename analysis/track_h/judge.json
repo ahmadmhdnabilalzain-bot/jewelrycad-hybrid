@@ -52,21 +52,21 @@
   "reason": "a butterfly on a thin band with stone-set wing outlines, but flat, oversized and heavy-walled where the photo's wings are open, raised wire loops"
  },
  "H6": {
-  "sheet": "data/h/compare/H6/compare/round_1/sheet.jpg",
-  "sheet_sha": "d6689e95dfd2b9c4",
+  "sheet": "data/h/compare6/H6/compare/round_1/sheet.jpg",
+  "sheet_sha": "da4b4e49139ed197",
   "round": 1,
   "scores": {
    "piece_type": 4,
    "silhouette": 3,
-   "motif": 3,
-   "stone_layout": 2,
+   "motif": 4,
+   "stone_layout": 3,
    "proportions": 3,
    "details": 3,
    "legibility": 4,
-   "signature": 3
+   "signature": 4
   },
-  "verdict": "partial",
-  "reason": "a 4-claw princess solitaire on a thin pave band; the princess is square to the band where the photo's is kite-set, and the pave stops at the shoulders where the photo's runs half way round"
+  "verdict": "match",
+  "reason": "a kite-set princess in four claws on the axes over a thin pave band running half way round, as the photo; the pave a little small, the head a little tall"
  },
  "W1": {
   "sheet": "data/h/compare/W1/compare/round_0/sheet.jpg",
