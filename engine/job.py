@@ -1752,7 +1752,8 @@ def cad_stone_rows(gems, stones):
 
 COLOURED_GEMS = {'pink': 'pink_sapphire', 'red': 'ruby', 'blue': 'sapphire', 'green': 'emerald', 'purple': 'amethyst',
                  'violet': 'amethyst', 'yellow': 'citrine', 'orange': 'citrine', 'light_blue': 'aquamarine',
-                 'aqua': 'aquamarine', 'peach': 'morganite'}
+                 'aqua': 'aquamarine', 'peach': 'morganite', 'champagne': 'morganite', 'pale_pink': 'morganite'}
+PALE_CZ = ('peach', 'champagne', 'pale_pink')  # in CZ: render/library.py's peach_cz (W2's pale pink ovals)
 ORDERED_GEMS = {'cz': 'cubic_zirconia', 'diamond': 'diamond', 'lab_diamond': 'lab_diamond', 'moissanite': 'moissanite'}
 
 
@@ -1766,16 +1767,24 @@ def gem_material(stone_type, colour):
         return base
     if c == 'pink' and base == 'cubic_zirconia':
         return 'pink_cz'
+    if c in PALE_CZ and base == 'cubic_zirconia':
+        return 'peach_cz'
     return COLOURED_GEMS.get(c, base)
 
 
 def colour_stones(d, spec, stone_type):
     """Every intent stone gets its group's material (cad.plan reads s['material'])."""
+    import re
     groups = getattr(spec, 'stones', None) or []
     for s in d.get('stones', []):
         g = s.get('group')
         if isinstance(g, int) and 0 <= g < len(groups):
-            s['material'] = gem_material(stone_type, getattr(groups[g], 'colour', None))
+            colour = getattr(groups[g], 'colour', None)
+            # the reading's words grade a colour its field cannot: "pale pink" (W2) is a peach-pink, not a pink CZ
+            words = ' '.join([getattr(spec, 'notes', None) or '', getattr(groups[g], 'setting_detail', None) or ''])
+            if str(colour or '').lower() == 'pink' and re.search(r'\b(pale|light|soft|blush)[ -]pink', words.lower()):
+                colour = 'pale_pink'
+            s['material'] = gem_material(stone_type, colour)
     return d
 
 

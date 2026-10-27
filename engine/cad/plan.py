@@ -522,8 +522,45 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
             q = rings[k][int(np.argmax(np.linalg.norm(rings[k][:, :2] - mid[:2], axis=1)))]
             feet.append(q.tolist())
     return Part(e["name"], "head", body, stones, cutters=cutters,
-                meta={"kind": "cluster", "feet": feet, "bridges": bridges, "stones": len(stones), "claws": len(claws),
+                meta={"kind": "cluster", "feet": feet, "baskets": [r_.tolist() for r_ in rings],
+                      "basket_centres": C.tolist(), "wire": wire, "bridges": bridges, "stones": len(stones), "claws": len(claws),
                       "shared_claws": sum(1 for c in claws if len(c[2]) == 2), "prong_d": round(pd, 3)})
+
+
+def carrier_ys(d: dict) -> list[float]:
+    """Where the band runs along the finger under the head (theta 0): each split arm's centre line there, else the
+    shank's."""
+    def y0(path):
+        th = np.abs(np.asarray(path["theta"], float))
+        return float(np.asarray(path["y"], float)[int(np.argmin(th))])
+    arms = [a for a in d["elements"] if a["template"].endswith(".arm") and a.get("path")]
+    ys = sorted({round(y0(a["path"]), 3) for a in arms})
+    if not ys:
+        sh = next((e for e in d["elements"] if e["name"] == "shank" and e.get("path")), None)
+        ys = [round(y0(sh["path"]), 3)] if sh else [0.0]
+    return ys
+
+
+def cluster_feet(part: Part, d: dict) -> np.ndarray | None:
+    """A cluster's feet over the band that carries it: per carrier line (a split's arms, else the shank) and per side
+    across the finger, the outermost basket point within 1 mm of the line, on the wire's outside, so every post drops
+    radially into metal. Feet over a split's open middle slanted to the nearest arm across the opening (W2 round 1)."""
+    m = part.meta or {}
+    if not m.get("baskets"):
+        return None
+    C = np.asarray(m["basket_centres"], float)
+    pts = np.vstack([np.c_[np.asarray(r_, float), np.full(len(r_), k)] for k, r_ in enumerate(m["baskets"])])
+    feet = []
+    for yc in carrier_ys(d):
+        sel = pts[np.abs(pts[:, 1] - yc) <= 1.0]
+        for sx in (1.0, -1.0):
+            if not len(sel):
+                continue
+            q = sel[int(np.argmax(sx * sel[:, 0]))]
+            out = np.r_[q[:2] - C[int(q[3])][:2], 0.0]
+            out /= np.linalg.norm(out) + 1e-12
+            feet.append(q[:3] + out * 0.5 * float(m.get("wire", 0.7)))
+    return np.asarray(feet) if feet else None
 
 
 def head_feet(part: Part, frame: np.ndarray) -> np.ndarray:
@@ -1147,7 +1184,9 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
             break
         if (part.meta or {}).get("kind") == "halo" and any(n in frames for n in heads_built if n != name):
             continue  # a halo rides on its centre's posts, joined by its plate
-        feet = head_feet(part, frames.get(name, np.eye(4)))
+        feet = cluster_feet(part, d)
+        if feet is None:
+            feet = head_feet(part, frames.get(name, np.eye(4)))
         dia = max(1.0, float((part.meta or {}).get("prong_d", 1.0)))
         asm.add(build_posts(d, feet, name, dia))
         report.append({"element": name, "built": f"{len(feet)} posts into the band"})
