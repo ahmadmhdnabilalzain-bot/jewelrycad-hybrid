@@ -6,6 +6,7 @@ per variant, both options: with stones and metal only), then laid out on one lab
 
     uv run python analysis/cad_heads/catalogue.py <out dir> [--only name,name] [--preset preview|final] [--metal-only]
         [--closeup]   (the head alone, table to the camera, filling the frame: claws, beads and seats at detail scale)
+        [--bar]       (track B's B7 sheet: every head family of tools/track_b_bar.py x every cut, medium size, on a band)
 """
 import json
 import sys
@@ -75,6 +76,38 @@ def variants():
     v.append(('pave_band', 'pavé band: 3 rows of 1.2 over 140°', lambda: Assembly([
         band(width=4.5, thickness=1.8), H.pave_band(ID_MM, 1.8, 4.5, 140, 1.2)])))
     v.append(('eternity', 'eternity: 41 × 1.5, beads', lambda: Assembly([H.pave_band(ID_MM, 1.6, 2.6, 360, 1.5)])))
+    return v
+
+
+def bar_variants(size: int = 1):
+    """(name, label, builder) for the B7 sheet: the variants tools/track_b_bar.py measures (head family x cut) at
+    one size, each built the way the bar builds it and mounted on the band like the cells above."""
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import track_b_bar as TB
+    v = []
+    for t in TB.variants(sizes=(size,)):
+        fam, sh, L, W = t['family'], t['cut'], t['L'], t['W']
+        name, label = f'bar_{fam}_{sh}', f'{fam} {sh} {W:g}' + (f'×{L:g}' if L != W else '')
+        if fam == 'claw':
+            b = lambda sh=sh, L=L, W=W: claw_on_band(sh, L, W, {})
+        elif fam == 'bezel':
+            b = lambda sh=sh, L=L, W=W: bezel_on_band(sh, L, W)
+        elif fam == 'halo':
+            b = lambda sh=sh, L=L, W=W: halo_on_band(sh, L, W, 1, 'beads')
+        elif fam == 'cluster':
+            def b(sh=sh, L=L, W=W):
+                c = H.cluster_head(TB._cluster_spec(sh, L, W))
+                return Assembly([band(width=2.6), mount(c, -H.HEAD_RULES['plate'], foot_half_x=foot_x(c))])
+        elif fam == 'pave':
+            def b(W=W):
+                p = H.pave_field(max(4.0, 3.5 * W), max(8.0, 6 * W), W)
+                return Assembly([band(width=2.4), mount(p, -p.meta.get('plate', H.HEAD_RULES['plate']),
+                                                        foot_half_x=foot_x(p))])
+        else:
+            def b(W=W):
+                w = max(4.5, 3.2 * W)
+                return Assembly([band(width=w, thickness=1.8), H.pave_band(ID_MM, 1.8, w, 140, W)])
+        v.append((name, label, b))
     return v
 
 
@@ -167,12 +200,13 @@ def main(argv):
     closeup = '--closeup' in argv
     cells, report = [], {}
     tag = ('_metal' if metal_only else '') + ('_close' if closeup else '')
+    tag = ('_bar' if '--bar' in argv else '') + tag
     rep_path = out / f'report{tag}.json'
     done = json.loads(rep_path.read_text()) if rep_path.exists() else {}
-    for name, label, build in variants():
+    for name, label, build in (bar_variants() if '--bar' in argv else variants()):
         if only and name not in only:
             continue
-        png = out / (name + tag) / 'hero.png'
+        png = out / (name + ('_metal' if metal_only else '') + ('_close' if closeup else '')) / 'hero.png'
         if png.exists() and name in done and 'error' not in done[name]:  # resume after a restart
             cells.append((label, png))
             report[name] = done[name]
