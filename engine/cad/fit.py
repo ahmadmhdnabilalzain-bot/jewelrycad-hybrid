@@ -866,7 +866,7 @@ def _caps_on(pts, nrm, idx, U, V, H, w, px, phase):
     return found
 
 
-def _mean_shift(P, c, n, w, steps: int = 6):
+def _mean_shift(P, c, n, w, steps: int = 20):
     """A cap's centre settled on the bump itself, whatever the segmentation's border did: the points within half the
     stone's width of the centre line (and a stone's width along it), weighted by their height above the lowest of
     them, give the next centre; repeated until it stops moving."""
@@ -925,6 +925,7 @@ def _packed(stones: list[StoneFit]) -> list[StoneFit]:
 
 APEX_PLANE_MM = 0.12     # samples within this of the table plane belong to it
 APEX_PLANE_DEG = 14.0    # and their normals within this of its normal
+APEX_PHASES = (0.0, 1 / 3, 2 / 3)  # grid phases the apex is read on (averaged)
 APEX_SEED_MM = 0.5       # one plane seed per cell of this size
 APEX_REFIT = 2           # plane refits to each seed's patch
 APEX_SEEDS = 300         # and at most this many (highest first)
@@ -932,7 +933,7 @@ APEX_CROWN_BAND = 0.2    # crown shares within half this of APEX_CROWN blend the
 APEX_CROWN = 0.45        # share of the ring just outside a table that slopes down and out like a crown: a real table
 
 
-def apex_stone(pts, nrm, prof: Profile, head: Head, e: dict) -> StoneFit | None:
+def apex_stone(pts, nrm, prof: Profile, head: Head, e: dict, phase: float = 0.0) -> StoneFit | None:
     """A ring's centre stone, read off the top of the head the way a designer reads a sketch: the largest flat
     patch facing up near the head's top (planes fitted to the up-facing samples, highest first). With crown facets
     sloping down and out around it, it is the table and the stone is table / TABLE_RATIO wide, its girdle a crown
@@ -951,7 +952,7 @@ def apex_stone(pts, nrm, prof: Profile, head: Head, e: dict) -> StoneFit | None:
     order = np.argsort(-U[:, 2])
     best, tried = None, np.zeros(len(U), bool)
     px = float(np.clip(e["w"] / 40, 0.05, 0.15))
-    lo = (np.floor(U[:, :2].min(0) / px) - 1) * px
+    lo = (np.floor(U[:, :2].min(0) / px) - 1 + phase) * px
     ij = ((U[:, :2] - lo) / px).astype(int)
     # seeds: the highest third, one per APEX_SEED_MM cell (the patch a seed finds is the same for its neighbours)
     top = order[: max(1, len(order) // 3)]
@@ -1402,7 +1403,15 @@ def fit(ref, use_photo: bool = True, seed: int = 0) -> Fit:
     apex = []
     centres = [e for e in exp if e["count"] == 1 and e["role"] == "centre"]
     if centres and not any(t.source == "table" and min(t.size_mm) >= 0.7 * centres[0]["w"] for t in tables):
-        a = apex_stone(np.asarray(mesh.triangles_center), np.asarray(mesh.face_normals), prof, head, centres[0])
+        C, CN = np.asarray(mesh.triangles_center), np.asarray(mesh.face_normals)
+        reads = [x for x in (apex_stone(C, CN, prof, head, centres[0], ph) for ph in APEX_PHASES) if x is not None]
+        a = None
+        if reads:  # read on grids a third of a pixel apart, the readings that agree with their median averaged
+            med = np.median([x.position for x in reads], axis=0)
+            agree = [x for x in reads if np.linalg.norm(np.subtract(x.position, med)) <= 2 * CAP_STABLE_MM] or reads
+            a = min(agree, key=lambda x: np.linalg.norm(np.subtract(x.position, med)))
+            a.position = tuple(np.round(np.mean([x.position for x in agree], axis=0), 4))
+            a.table = tuple(np.round(np.mean([x.table for x in agree], axis=0), 4))
         if a is not None:
             a.source, a.group = "apex-" + a.source, centres[0]["group"]
             apex.append(a)
