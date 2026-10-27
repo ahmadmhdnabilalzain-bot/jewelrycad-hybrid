@@ -1,0 +1,47 @@
+{
+ "W3": {
+  "verdict": "pass",
+  "bodies": 1,
+  "stones": 52,
+  "castability": "warn",
+  "checks": {
+   "stones": true,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": true,
+   "provenance": true
+  },
+  "stone_problems": [],
+  "rejects": []
+ },
+ "H1": {
+  "verdict": "escalate",
+  "bodies": 1,
+  "stones": 34,
+  "castability": "warn",
+  "checks": {
+   "stones": true,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": false,
+   "provenance": true
+  },
+  "stone_problems": [],
+  "rejects": [
+   {
+    "check": "detail",
+    "what": "less detail: turn p95 6.1 deg > 5.0 (coarsest 2 mm cell: chord 2.4 um)",
+    "where": [
+     -0.97,
+     -4.54,
+     11.12
+    ],
+    "value": 6.1,
+    "bar": 5.0,
+    "unit": ""
+   }
+  ]
+ }
+}
