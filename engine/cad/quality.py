@@ -64,6 +64,11 @@ STONE = {
 }
 GIRDLE = 0.03  # girdle thickness / W (export.CUTS)
 WALL_SETTINGS = ("bezel", "flush", "channel", "tension")  # the wall past the girdle holds the stone
+#                                                            (export names variants: halo_bezel, bezel_cup, ...)
+
+
+def wall_setting(setting) -> bool:
+    return any(w in str(setting or "") for w in WALL_SETTINGS)
 # soft edges: the delivered piece may lose at most this share of its intent's / the designer's edge crispness
 CRISP_KEEP = 0.85
 EDGE_SHARE_MAX = 0.9
@@ -140,6 +145,20 @@ def inside_volumes(metal_man, mans, centres) -> np.ndarray:
                 out[k] += float((piece ^ mans[k]).volume())
         else:
             out[cKDTree(np.asarray(centres, float)).query((b[:3] + b[3:]) / 2)[1]] += v
+    return out
+
+
+def inside_convex(body: trimesh.Trimesh, pts, tol: float = 1e-6) -> np.ndarray:
+    """Points inside a convex body (a faceted gem): behind every face plane. A ray test (trimesh.contains) on the
+    metal points near a centre stone took minutes on H1."""
+    pts = np.asarray(pts, float)
+    if not len(pts):
+        return np.zeros(0, bool)
+    n = body.face_normals
+    d = np.einsum("ij,ij->i", n, body.triangles[:, 0])
+    out = np.ones(len(pts), bool)
+    for c in range(0, len(pts), 200_000):
+        out[c:c + 200_000] = np.all(pts[c:c + 200_000] @ n.T <= d + tol, axis=1)
     return out
 
 
@@ -283,7 +302,7 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
         if len(M):
             touch = cKDTree(S).query(M)[0] <= rules["contact_mm"]
             if inside > 0:
-                touch |= b.contains(M)
+                touch |= inside_convex(b, M)
         T = M[touch]
         x, y, d = export_frame(se)
         rel = T - np.asarray(se.position, float)
@@ -297,7 +316,7 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
         # channel, tension), where the CAD wall rising past the girdle is what the setter burnishes or closes over it.
         girdle_half = 0.5 * GIRDLE * W
         over = rho < 1.0 - rules["contact_mm"] / (W / 2)
-        if se.setting in WALL_SETTINGS:
+        if wall_setting(se.setting):
             over |= (h > girdle_half + rules["wall_rise_mm"]) & (rho < 1.0 + (rules["contact_mm"] + 0.1) / (W / 2))
         retained = bool(np.any((h > girdle_half) & over))
         row = {"stone": k, "shape": se.shape, "size_mm": list(se.size_mm), "setting": se.setting,
