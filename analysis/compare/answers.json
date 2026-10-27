@@ -242,6 +242,51 @@
     "stones_per_petal": 0
    }
   },
+  "ac1a4665758ab008": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "medium",
+    "centre_stones": 1,
+    "defects": "the head stands on four thin exposed posts far above the band; no shoulders rise into the head; the band is a flat strip, not the photo's wide domed shank",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "high",
+    "head_outline": "round",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 7,
+    "pave_rows": 1,
+    "pave_size": "tiny",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track H session, round 0 (2026-10-27): the photo's head sits flush on wide domed shoulders; the CAD's halo floats on posts",
+   "photo": {
+    "band_layout": "single",
+    "band_width": "wide",
+    "centre_stones": 1,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "flush",
+    "head_outline": "round",
+    "head_rails": 0,
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 6,
+    "pave_rows": 1,
+    "pave_size": "half",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "b8a62b7ff019fd16": {
    "cad": {
     "band_layout": "single",
