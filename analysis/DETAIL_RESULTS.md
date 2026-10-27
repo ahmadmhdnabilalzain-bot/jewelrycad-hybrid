@@ -340,3 +340,62 @@ What this shows:
 **Tests:** `test_detail_metrics` §10. About 145 Ø0.4 beads are unioned onto a coarse Ø12 sphere. The whole mesh reads
 a chord p95 of 2.8 µm and passes. The kept sculpt alone reads 15.2 µm and fails, and `printer_ready` names
 `sculpt: chord`. The whole-mesh numbers are unchanged by `regions`.
+
+## 9. A turn bar that leaves out designed edges and boolean seams (#312 item 3)
+
+**Changed**
+- `detail_metrics.measure` reports `turn_surface_deg`: `turn_wide_deg` over the facet pairs off the piece's
+  **feature lines**. `printer_ready` grades it. Measurements stored before it are still graded on `turn_wide_deg`,
+  or on `turn_deg` if that is all they have.
+- A feature line is a chain of edges with four properties:
+  - each edge turns more than `SEAM_DEG` (8°);
+  - each edge turns at least `SEAM_RATIO` (2.5×) as much as the lower other edge of each face beside it, so it is a
+    ridge with smooth surface on both sides;
+  - the chain is at least `SEAM_MIN_MM` (0.3 mm) long, with at most `SEAM_BRANCH` (15 %) branch points;
+  - it runs on through at least one vertex, and 80 % of its vertices bend it less than `SEAM_BEND_DEG` (30°). It is a
+    curve, not a zigzag.
+- Pairs that touch a feature line are left out. Seat rims, a bead's foot and the seam of a boolean all qualify.
+- There is no upper angle limit. The pavé seat rims turn 39.5–40.5°: the pavilion angle, split by the 40° crease
+  threshold.
+- `features` records the count, the total length, and the share of smooth pairs left out. When the lines touch more
+  than half the smooth pairs (`SEAM_MAX_SHARE`), they are a regular tessellation's rows, not features. The bar then
+  falls back to `turn_wide_deg` (`used: false`).
+
+**Calibrated against known answers** (`test_detail_metrics` §11; real meshes in `detail_turn/calibration.json`,
+`detail_turn/calibrate.py`; 0 credits):
+
+| Mesh | Faces | turn p95 ° | turn_wide ° | **turn_surface °** | Lines | Share left out | Printer turn |
+|---|---|---|---|---|---|---|---|
+| two unioned Ø10 spheres (seam ⌀ known) | 3,512 | 4.95 | 4.91 | 4.91 | 1, 30.75 mm (true 30.78) | 7 % | pass |
+| sphere, vertex jitter 0.01 / 0.02 / 0.04 mm | 2,592 | 8.1 / 12.3 / 21.3 | same | within 0.5° | | < 10 % | fail, as it should |
+| marching-cubes skin (0.1 mm voxels) | 107,544 | 13.3 | 13.9 | within 0.5° | | | fail |
+| **designer pavé dome**, CAD standard (§4) | 831,688 | 7.83 | **39.8** | **5.00** | 581, 3,592 mm | 25 % | **pass** |
+| **H6 raw Tripo skin** (phase3-jobs-v2) | 336,106 | 28.8 | 24.0 | **24.05** | 708 | 4.5 % | fail |
+| designer 011.stl | 2,276,534 | 27.9 | 34.8 | 35.0 | | 1.8 % | fail |
+| designer 1 KOCANLi | 192,000 | 25.2 | 33.6 | 33.9 | | 2.4 % | fail |
+| designer 20 | 966,830 | 31.1 | 29.0 | 29.9 | | 15 % | fail |
+| designer 5 (7) | 1,629,982 | 13.6 | 24.4 | 24.4 (fallback) | 2,822 | 85 %, rows | fail |
+| designer 50 / 51 | 647,500 / 647,176 | 26.0 / 25.8 | 27.8 / 27.8 | 27.8 / 27.8 | | 14 / 15 % | fail |
+| designer 91 | 200,004 | 26.4 | 28.2 | 28.7 | | 16 % | fail |
+| designer EE1 / EE2 | 1,650,130 / 1,636,788 | 26.1 / 26.2 | 23.7 / 23.5 | 25.4 / 25.3 | | 11 % | fail |
+| designer TAKIM 6 R / TAKIM 6 | 314,884 / 1,536,484 | 35.8 / 36.3 | 36.0 / 36.3 | 36.0 / 36.3 | | < 1 % | fail |
+
+`measure` takes 0.4–12 s on these meshes, at a 5.4 GB peak over the 2.28 M-face 011.stl.
+
+What this shows:
+1. **The seams were the whole of the CAD dome's turn failure.** Off its feature lines the paved dome is at the CAD
+   standard: 5.0°, with the printer bar now passing on every axis. The wide 40° pairs were long dome facets meeting
+   the seat rims at the pavilion angle, which is a designed edge.
+2. **Noise is never hidden.** On H6's raw skin, the jittered spheres and the marching-cubes skin, `turn_surface` is
+   within 0.5° of `turn_wide`. Terracing has no smooth sides and zigzags, so it forms no feature lines. A Tripo skin
+   cannot pass by being called seams.
+3. **No designer file comes near a 5° turn, seams or not.** The 11 designer STLs read 24–36° at p95. Their Rhino or
+   Matrix meshes use a coarse angle tolerance on small radii, and those facets are wider than 0.1 mm. Their median is
+   28.7°, and H6's raw skin (24°) is already under it. So turn measures how finely a mesh is tessellated, not how
+   clean the surface is. The skin's quality, terracing against a fair surface, is graded by
+   `engine/finish_metrics.py`. The 5° turn bar stays as the engine's own CAD standard: the CAD parts meet it, and so
+   does the paved dome now. It is not a designer floor, so `floor_check` does not grade turn.
+4. **Consequence for #312:** a finished Tripo skin (H6 20°, H1 19.6°, `FINISH_RESULTS.md` §7) will keep failing the
+   5° turn bar, as every designer file does. The done-criteria in #312 are that finish is applied, the guards pass
+   and the metrics are recorded, so this is not a blocker. Delivered manifests now carry `turn_surface_deg` and
+   `features` in their `detail` block, so the job re-runs (H2/H3, the CB subset) record it with no extra step.

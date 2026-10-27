@@ -1,5 +1,8 @@
 recorded
-only: fivestone
+only: CB07 CB08 CB14 CB05
+# run 18 (#312, partial): the CB gate subset with job.step_finish on the Tripo skin (branch claude/builder-a-finish-step).
+# CB07/CB08/CB14 (run 12) and CB05 (run 16) delivered before the finish step; this checks they still deliver with it
+# applied and its guards (ID, castability, volume, watertight) passing. CB01 OOMs in `seats` at 13.9 GB in a 16 GB cloud session.
 # run 17 (#241, partial): fivestone with the bar ring rebuilt on the main path, the band's waist outside the bar ends (engine/bar_ring.py WAIST; fivestone+bar_ring judged MATCH).
 # run 16 local: H6 DELIVERED at attempt 0 (MATCH 3.70, ID 17.315, 5.46 g, 1 watertight body, castability WARN,
 # 6 catalogue renders). Both designs verified locally (gate runners congested); the only: line is removed.

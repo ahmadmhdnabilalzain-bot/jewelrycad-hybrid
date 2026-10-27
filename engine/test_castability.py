@@ -177,16 +177,27 @@ assert es is not None and abs(es.volume() - man.volume()) < 1e-3, es
 assert C.exact_solid(ball.triangles[:-6]) is None                     # an open surface is not a solid
 real_prepare = C.prepare
 try:
-    C.prepare = lambda tris, scale=None: {**lost, 'scale': scale or 1.0}   # repair-lite lost all the metal
+    C.prepare = lambda tris, scale=None, **_: {**lost, 'scale': scale or 1.0}   # repair-lite lost all the metal
     rep, _ = analyse(ball.triangles, kind='pendant', scale=1.0, max_points=200_000)
     assert rep['verdict'] != 'fail' and 'solid_fallback' in rep['repair'], rep.get('reason')
     assert abs(rep['checks']['weight']['volume_mm3'] - man.volume()) < 0.5, rep['checks']['weight']
-    C.prepare = lambda tris, scale=None: {**lost, 'scale': 10.0}           # cm input: the mm solid is never used
+    C.prepare = lambda tris, scale=None, **_: {**lost, 'scale': 10.0}      # cm input: the mm solid is never used
     rep, _ = analyse(ball.triangles, kind='pendant', max_points=200_000)
     assert rep['verdict'] == 'fail' and rep['reason'] == 'no closed solid shell', rep.get('reason')
 finally:
     C.prepare = real_prepare
 print('ok exact solid: recovered when the weld loses a valid manifold, never for an open surface or cm input')
+
+# 6d. closed=True (finish.py's guard on a watertight engine mesh, #312): the exact-duplicate weld runs first and
+# gives the same report (H6's finish input: 93.5 -> 41.2 s, the same report, analysis/finish_job/cast_closed.json)
+strip = lambda r: {k: v for k, v in r.items() if k != 'seconds'} | {'repair': {k: v for k, v in r['repair'].items() if k != 'seconds'}}
+assert ball.is_watertight
+p9 = C.prepare(ball.triangles, scale=1.0, closed=True)
+assert p9['ok'] and not p9['open_shells'] and p9['weld'].startswith('exact duplicates'), p9.get('weld')
+a, _ = analyse(ball.triangles, kind='pendant', scale=1.0, max_points=200_000)
+b, _ = analyse(ball.triangles, kind='pendant', scale=1.0, max_points=200_000, closed=True)
+assert strip(a) == strip(b), (a['verdict'], b['verdict'])
+print('ok closed=True: exact weld first, the same report')
 
 # 7. the committed calibration (analysis/CASTABILITY_CALIBRATION.md): no production-proven designer file FAILs,
 # every raw Tripo GLB still FAILs, and engine/castability_proven.json is what the reports give

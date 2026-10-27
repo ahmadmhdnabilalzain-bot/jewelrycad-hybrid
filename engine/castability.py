@@ -193,16 +193,23 @@ def _weld(V, F, tol):
     return V[used], remap[F]
 
 
-def prepare(tris, scale=None):
+def prepare(tris, scale=None, closed=False):
     """Repair-lite. Returns a dict with the union solid and everything the repair had to drop or flag.
     Vertices are welded at 1e-5 mm (designer STLs: float32, small seams). When that leaves no solid or an open
     shell, the weld is retried on exact duplicates only, and kept if every shell then closes: an engine mesh
     from manifold3d booleans is a valid solid at full precision, but cutters grazing an AI surface leave
-    distinct vertices closer than 1e-5 that the coarse weld pinches into non-manifold edges (complex seats)."""
+    distinct vertices closer than 1e-5 that the coarse weld pinches into non-manifold edges (complex seats).
+    closed: the caller holds the triangles as one watertight mesh at full precision (finish.py's guard), so the
+    exact-duplicate weld is tried first; the 1e-5 weld runs only if that leaves an open shell. On H6's finish
+    input (1.22 M faces) the 1e-5 weld pinched 12 open shells in 56 s before the exact weld closed it in 20 s (#312)."""
+    r9 = _prepare(tris, scale, 9) if closed else None
+    if r9 is not None and r9['ok'] and not r9['open_shells']:
+        r9['weld'] = 'exact duplicates (a closed engine mesh)'
+        return r9
     r = _prepare(tris, scale, 5)
     if r['ok'] and not r['open_shells']:
         return r
-    r9 = _prepare(tris, scale, 9)
+    r9 = r9 or _prepare(tris, scale, 9)
     if r9['ok'] and not r9['open_shells']:
         r9['weld'] = 'exact duplicates (the 1e-5 weld left an open shell)'
         return r9
@@ -1332,18 +1339,19 @@ def exact_solid(tris):
     return man if man.status() == mf.Error.NoError and man.volume() > 0 else None
 
 
-def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=None, solid=None):
+def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=None, solid=None, closed=False):
     """Run every check. src: path or (n,3,3) triangles. kind: 'ring' forces the shank rule, anything else
     (e.g. 'earring', 'pendant') disables it; None = auto (finger hole 12-26 mm found).
     karat: the ordered karat (18/21/22/14) → rep['karat_warnings'] (SOFT_KARAT etc., engine/karat.py); parts:
     extra known parts for those warnings, e.g. [{'part': 'bezel_wall', 'measured_mm': 0.5}]. They never change
     a verdict: the designer floors stay the floors.
     solid: the manifold3d Manifold the triangles came from (in mm), when the caller has one (engine/lighten.py).
-    It is used only if repair-lite's solid differs from it by more than 1 % of the volume (`_solid_fallback`)."""
+    It is used only if repair-lite's solid differs from it by more than 1 % of the volume (`_solid_fallback`).
+    closed: the triangles are one watertight mesh at full precision; the exact weld runs first (`prepare`)."""
     import trimesh  # noqa: F401
     t0 = time.time()
     tris = read_triangles(src) if isinstance(src, (str, Path)) else np.asarray(src, np.float64)
-    prep = prepare(tris, scale=scale)
+    prep = prepare(tris, scale=scale, closed=closed)
     if solid is None and prep.get('scale', 1.0) == 1.0 and not (prep.get('ok') and not prep.get('open_shells')):
         solid = exact_solid(tris)   # only when repair-lite lost something: the weld may have broken a valid solid
     if solid is not None:
