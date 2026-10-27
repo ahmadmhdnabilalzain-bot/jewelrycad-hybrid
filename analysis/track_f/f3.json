@@ -406,149 +406,149 @@
   "id": "W2",
   "reading": "10 x oval",
   "placed": 10,
-  "from_mesh": 9,
+  "from_mesh": 5,
   "ovals": 10,
-  "ovals_by_outline": 2,
+  "ovals_by_outline": 5.0,
   "stones": [
    {
     "shape": "oval",
     "size": [
-     7.611,
-     2.324
+     7.802,
+     7.222
     ],
     "position": [
-     -11.6871,
-     -6.7275,
-     9.0483
-    ],
-    "source": "mirror",
-    "score": 0.175
-   },
-   {
-    "shape": "oval",
-    "size": [
-     7.611,
-     2.324
-    ],
-    "position": [
-     -9.09,
-     -6.7275,
-     9.0483
-    ],
-    "source": "layout",
-    "score": 0.099
-   },
-   {
-    "shape": "oval",
-    "size": [
-     7.611,
-     2.324
-    ],
-    "position": [
-     -6.4928,
-     -6.7275,
-     9.0483
-    ],
-    "source": "layout",
-    "score": 0.099
-   },
-   {
-    "shape": "oval",
-    "size": [
-     7.611,
-     2.324
-    ],
-    "position": [
-     -3.8957,
-     -6.7275,
-     9.0483
-    ],
-    "source": "layout",
-    "score": 0.099
-   },
-   {
-    "shape": "oval",
-    "size": [
-     7.611,
-     2.324
-    ],
-    "position": [
-     -1.2986,
-     -6.7275,
-     9.0483
-    ],
-    "source": "layout",
-    "score": 0.099
-   },
-   {
-    "shape": "oval",
-    "size": [
-     7.611,
-     2.324
-    ],
-    "position": [
-     1.2986,
-     -6.7275,
-     9.0483
-    ],
-    "source": "layout",
-    "score": 0.099
-   },
-   {
-    "shape": "oval",
-    "size": [
-     7.611,
-     2.324
-    ],
-    "position": [
-     3.8957,
-     -6.7275,
-     9.0483
-    ],
-    "source": "layout",
-    "score": 0.099
-   },
-   {
-    "shape": "oval",
-    "size": [
-     7.611,
-     2.324
-    ],
-    "position": [
-     6.4928,
-     -6.7275,
-     9.0483
-    ],
-    "source": "layout",
-    "score": 0.099
-   },
-   {
-    "shape": "oval",
-    "size": [
-     7.611,
-     2.324
-    ],
-    "position": [
-     9.09,
-     -6.7275,
-     9.0483
-    ],
-    "source": "layout",
-    "score": 0.099
-   },
-   {
-    "shape": "oval",
-    "size": [
-     7.611,
-     2.324
-    ],
-    "position": [
-     11.6871,
-     -6.7275,
-     9.0483
+     -6.8931,
+     4.0021,
+     11.936
     ],
     "source": "cap",
-    "score": 0.219
+    "score": 0.538
+   },
+   {
+    "shape": "oval",
+    "size": [
+     9.171,
+     6.928
+    ],
+    "position": [
+     -3.9461,
+     6.6907,
+     12.3612
+    ],
+    "source": "layout",
+    "score": 0.252
+   },
+   {
+    "shape": "oval",
+    "size": [
+     9.171,
+     5.2
+    ],
+    "position": [
+     -2.2312,
+     8.2552,
+     12.6087
+    ],
+    "source": "cap",
+    "score": 0.836
+   },
+   {
+    "shape": "oval",
+    "size": [
+     9.551,
+     6.928
+    ],
+    "position": [
+     -0.0542,
+     3.6971,
+     13.7657
+    ],
+    "source": "cap",
+    "score": 0.468
+   },
+   {
+    "shape": "oval",
+    "size": [
+     9.171,
+     6.928
+    ],
+    "position": [
+     -0.0523,
+     -0.819,
+     13.9186
+    ],
+    "source": "layout",
+    "score": 0.252
+   },
+   {
+    "shape": "oval",
+    "size": [
+     10.583,
+     6.928
+    ],
+    "position": [
+     -0.0513,
+     -3.0227,
+     13.9932
+    ],
+    "source": "cap",
+    "score": 0.405
+   },
+   {
+    "shape": "oval",
+    "size": [
+     9.171,
+     6.928
+    ],
+    "position": [
+     1.0946,
+     2.6393,
+     13.2981
+    ],
+    "source": "layout",
+    "score": 0.252
+   },
+   {
+    "shape": "oval",
+    "size": [
+     9.171,
+     5.2
+    ],
+    "position": [
+     2.2312,
+     8.2552,
+     12.6087
+    ],
+    "source": "mirror",
+    "score": 0.669
+   },
+   {
+    "shape": "oval",
+    "size": [
+     9.171,
+     6.928
+    ],
+    "position": [
+     3.9429,
+     6.8156,
+     12.3418
+    ],
+    "source": "layout",
+    "score": 0.252
+   },
+   {
+    "shape": "oval",
+    "size": [
+     8.207,
+     7.443
+    ],
+    "position": [
+     6.9915,
+     4.2516,
+     11.8664
+    ],
+    "source": "cap",
+    "score": 0.471
    }
   ],
   "pass": true

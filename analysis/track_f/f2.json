@@ -65,15 +65,6 @@
    },
    {
     "g": 1,
-    "shape": "round",
-    "size": [
-     2.014,
-     1.776
-    ],
-    "source": "plate"
-   },
-   {
-    "g": 1,
     "shape": "oval",
     "size": [
      1.929,
@@ -85,8 +76,71 @@
     "g": 1,
     "shape": "oval",
     "size": [
+     2.269,
+     1.585
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     2.381,
+     1.501
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
      2.521,
      1.529
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     2.513,
+     1.501
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     3.107,
+     1.83
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     2.881,
+     1.702
+    ],
+    "source": "plate"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     2.731,
+     1.579
+    ],
+    "source": "plate"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     2.987,
+     1.58
     ],
     "source": "cap"
    },
@@ -103,17 +157,8 @@
     "g": 1,
     "shape": "marquise",
     "size": [
-     2.973,
-     1.557
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 1,
-    "shape": "marquise",
-    "size": [
-     3.4,
-     1.88
+     3.308,
+     1.723
     ],
     "source": "cap"
    },
@@ -130,17 +175,8 @@
     "g": 1,
     "shape": "marquise",
     "size": [
-     3.447,
-     1.83
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 1,
-    "shape": "marquise",
-    "size": [
-     3.387,
-     1.759
+     3.438,
+     1.838
     ],
     "source": "cap"
    },
@@ -157,15 +193,6 @@
     "g": 1,
     "shape": "marquise",
     "size": [
-     3.543,
-     1.82
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 1,
-    "shape": "marquise",
-    "size": [
      3.466,
      1.72
     ],
@@ -175,8 +202,8 @@
     "g": 1,
     "shape": "marquise",
     "size": [
-     3.534,
-     1.745
+     3.543,
+     1.82
     ],
     "source": "cap"
    },
@@ -184,35 +211,26 @@
     "g": 1,
     "shape": "marquise",
     "size": [
-     3.598,
-     1.922
+     3.551,
+     1.848
     ],
     "source": "cap"
    },
    {
-    "g": 1,
-    "shape": "marquise",
+    "g": 2,
+    "shape": "round",
     "size": [
-     3.555,
-     1.712
+     2.014,
+     1.776
     ],
-    "source": "cap"
+    "source": "plate"
    },
    {
-    "g": 1,
-    "shape": "marquise",
+    "g": 2,
+    "shape": "oval",
     "size": [
-     3.504,
-     1.576
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 1,
-    "shape": "marquise",
-    "size": [
-     3.606,
-     1.665
+     2.54,
+     1.707
     ],
     "source": "cap"
    },
@@ -220,17 +238,8 @@
     "g": 2,
     "shape": "oval",
     "size": [
-     2.671,
-     1.795
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 2,
-    "shape": "oval",
-    "size": [
-     2.765,
-     1.857
+     2.495,
+     1.681
     ],
     "source": "cap"
    },
@@ -247,8 +256,8 @@
     "g": 2,
     "shape": "oval",
     "size": [
-     2.534,
-     1.605
+     2.765,
+     1.857
     ],
     "source": "cap"
    },
@@ -256,8 +265,8 @@
     "g": 2,
     "shape": "oval",
     "size": [
-     2.752,
-     1.893
+     2.534,
+     1.605
     ],
     "source": "cap"
    },
@@ -274,8 +283,8 @@
     "g": 2,
     "shape": "oval",
     "size": [
-     2.668,
-     1.655
+     2.752,
+     1.893
     ],
     "source": "cap"
    },
@@ -283,8 +292,8 @@
     "g": 2,
     "shape": "oval",
     "size": [
-     2.973,
-     1.875
+     2.668,
+     1.655
     ],
     "source": "cap"
    },
@@ -326,19 +335,10 @@
    },
    {
     "g": 2,
-    "shape": "oval",
-    "size": [
-     3.107,
-     1.83
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 2,
     "shape": "marquise",
     "size": [
-     3.771,
-     1.728
+     3.46,
+     1.713
     ],
     "source": "cap"
    }
@@ -369,15 +369,6 @@
   "fit_stones": [
    {
     "g": 0,
-    "shape": "oval",
-    "size": [
-     2.656,
-     1.775
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 0,
     "shape": "round",
     "size": [
      1.503,
@@ -387,28 +378,10 @@
    },
    {
     "g": 0,
-    "shape": "oval",
-    "size": [
-     1.966,
-     1.453
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 0,
     "shape": "round",
     "size": [
-     1.966,
-     1.408
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 0,
-    "shape": "oval",
-    "size": [
-     2.064,
-     1.263
+     1.292,
+     1.194
     ],
     "source": "cap"
    },
@@ -423,10 +396,37 @@
    },
    {
     "g": 0,
-    "shape": "round",
+    "shape": "oval",
     "size": [
-     1.292,
-     1.194
+     1.966,
+     1.453
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.972,
+     1.27
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     2.064,
+     1.263
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     2.564,
+     1.513
     ],
     "source": "cap"
    },
@@ -447,8 +447,8 @@
   "flip": 1,
   "lift_mm": -0.0115,
   "count_truth": 0,
-  "count_fit": 0,
-  "count_ok": true,
+  "count_fit": 1,
+  "count_ok": false,
   "centres": [],
   "centre_max": 0.0,
   "path": {
@@ -466,10 +466,10 @@
   "fit_stones": [
    {
     "g": 0,
-    "shape": "oval",
+    "shape": "marquise",
     "size": [
-     1.953,
-     1.481
+     3.163,
+     1.54
     ],
     "source": "cap"
    },
@@ -621,10 +621,10 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.9115000000000002,
-     1.4755
+     1.953,
+     1.481
     ],
-    "source": "layout"
+    "source": "cap"
    },
    {
     "g": 0,
@@ -637,12 +637,12 @@
    },
    {
     "g": 0,
-    "shape": "oval",
+    "shape": "round",
     "size": [
-     1.9115000000000002,
-     1.4755
+     1.813,
+     1.47
     ],
-    "source": "layout"
+    "source": "cap"
    },
    {
     "g": 0,
@@ -724,16 +724,7 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.992,
-     1.803
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 1,
-    "shape": "round",
-    "size": [
-     1.958,
+     1.988,
      1.8
     ],
     "source": "cap"
@@ -742,7 +733,7 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.918,
+     1.957,
      1.8
     ],
     "source": "cap"
@@ -751,8 +742,17 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.975,
-     1.6465
+     1.624,
+     1.524
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.88,
+     1.524
     ],
     "source": "layout"
    },
@@ -760,8 +760,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.975,
-     1.6465
+     1.88,
+     1.524
     ],
     "source": "layout"
    },
@@ -769,8 +769,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.975,
-     1.6465
+     1.88,
+     1.524
     ],
     "source": "layout"
    },
@@ -778,8 +778,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.975,
-     1.6465
+     1.88,
+     1.524
     ],
     "source": "layout"
    },
@@ -787,8 +787,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.975,
-     1.6465
+     1.88,
+     1.524
     ],
     "source": "layout"
    },
@@ -796,8 +796,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.975,
-     1.6465
+     1.88,
+     1.524
     ],
     "source": "layout"
    },
@@ -823,8 +823,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.975,
-     1.6465
+     1.88,
+     1.524
     ],
     "source": "layout"
    },
@@ -832,8 +832,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.975,
-     1.6465
+     1.88,
+     1.524
     ],
     "source": "layout"
    },
@@ -841,8 +841,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.975,
-     1.6465
+     1.88,
+     1.524
     ],
     "source": "layout"
    },
@@ -850,8 +850,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.975,
-     1.6465
+     1.88,
+     1.524
     ],
     "source": "layout"
    },
@@ -859,8 +859,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.975,
-     1.6465
+     1.88,
+     1.524
     ],
     "source": "layout"
    },
@@ -868,8 +868,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.975,
-     1.6465
+     1.88,
+     1.524
     ],
     "source": "layout"
    },
