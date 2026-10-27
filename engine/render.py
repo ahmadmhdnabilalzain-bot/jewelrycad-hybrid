@@ -976,7 +976,13 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
     studio = job.studio or STUDIO
     mx = studio == "matrix"  # the #296 library studio: light tent, measured gold, a real sweep
     cat = studio == "catalogue" or mx
-    M = np.eye(4) if job.conventional else pose_matrix(job.metal_mesh, kind)
+    if job.conventional:  # already in the FRAME: no pose guess, but it still stands on the floor (z = 0), or the
+        # sweep hides everything under the bore's centre (H3's band bottom, 2026-10-27)
+        lo, hi = job.metal_mesh.bounds
+        M = np.eye(4)
+        M[:3, 3] = -np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]])
+    else:
+        M = pose_matrix(job.metal_mesh, kind)
     metal = job.metal_mesh.copy().apply_transform(M)
     work.mkdir(parents=True, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1664,10 +1670,11 @@ def matrix_verdict(cfg: dict, cam: dict, png: Path, stones: bool) -> dict:
     lm["advisories"] = mc.values["advisories"]
     ys, xs = np.nonzero(piece)
     across = int(max(np.ptp(xs), np.ptp(ys)) + 1) if len(ys) else 0
-    if max(w, h) < RJ.CATALOGUE_MIN_LONG_SIDE_PX:
-        fails.append(f"resolution {max(w, h)} px < {RJ.CATALOGUE_MIN_LONG_SIDE_PX}")
-    if across < RJ.CATALOGUE_MIN_PIECE_PX:
-        fails.append(f"piece {across} px across < {RJ.CATALOGUE_MIN_PIECE_PX}")
+    long_px, piece_px = pixel_floors(cfg.get("preset"))
+    if max(w, h) < long_px:
+        fails.append(f"resolution {max(w, h)} px < {long_px}")
+    if across < piece_px:
+        fails.append(f"piece {across} px across < {piece_px}")
     if stones:
         gm, mm = object_masks(cfg, cam, (h, w))
         if gm is not None and gm.any():
@@ -1677,6 +1684,20 @@ def matrix_verdict(cfg: dict, cam: dict, png: Path, stones: bool) -> dict:
                 fails.append(f"gem contained {cont:.3f} < {RJ.MIN_GEM_CONTAINED}")
     return {"verdict": "catalogue" if not fails else "reject", "failures": fails, "look": lm,
             "verdict_strict": "catalogue" if not fails else "reject", "piece_px": across}
+
+
+LOOK_DEV_PRESETS = ("preview",)  # development drafts: judged on the look at their own size, never a deliverable size
+
+
+def pixel_floors(preset: str | None) -> tuple[int, int]:
+    """(long side, piece across) floors in px for a view. The deliverable presets keep the catalogue floors
+    (render_judge CATALOGUE_MIN_*: 3000 / 2500 px). A look-dev preset scales them by its size against `final`, so a
+    1024 px preview is judged on its look and framing (768 / 640 px) as before #302, which rejected every preview view
+    on resolution alone (#346). Customer jobs render `final` (render_job's default) and the launch gate does too."""
+    if preset in LOOK_DEV_PRESETS:
+        k = PRESETS[preset]["size"] / PRESETS["final"]["size"]
+        return round(RJ.CATALOGUE_MIN_LONG_SIDE_PX * k), round(RJ.CATALOGUE_MIN_PIECE_PX * k)
+    return RJ.CATALOGUE_MIN_LONG_SIDE_PX, RJ.CATALOGUE_MIN_PIECE_PX
 
 
 def piece_mask(cfg: dict, cam: dict, shape) -> np.ndarray:

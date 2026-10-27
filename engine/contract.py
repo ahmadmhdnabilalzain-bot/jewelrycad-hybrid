@@ -64,6 +64,7 @@ STEP_PLAIN = {
     'castability': 'Checking that it casts cleanly in gold', 'render': 'Rendering photos of your design',
     'export': 'Preparing the factory files', 'judge': 'Comparing the design with your photo',
 }
+LOOK_DEV_PRESETS = ('preview',)  # engine/render.py LOOK_DEV_PRESETS (test_render_step keeps them equal)
 PIECE_TYPES = ('ring', 'bracelet', 'bangle', 'necklace', 'pendant', 'earrings')
 NEEDS_SIZE = ('ring', 'bracelet', 'bangle', 'necklace')
 # stone_policy's price words → the contract's `$`…`$$$$` (§3 analyze); the word is kept as `price_label`
@@ -408,6 +409,10 @@ def build_result(report: dict, delivery: Path, karat: str) -> tuple[dict, list[d
     """A delivered guarded job → (contract §3 build result, files to publish)."""
     jr = json.loads((delivery / 'job_report.json').read_text())
     out = jr.get('output') or {}
+    # a look-dev preset (LOOK_DEV_PRESETS: the 1024 px preview) is graded at its own size for development runs
+    # (#348) and never offered to a customer: ledger #53/#58 ask for catalogue renders of 3000 px or more
+    preset = next(((s.get('report') or {}).get('preset') for s in jr.get('steps') or []
+                   if s.get('step') == 'render' and isinstance(s.get('report'), dict)), None)
     files, names = [], set()
 
     def add(rel):
@@ -440,7 +445,8 @@ def build_result(report: dict, delivery: Path, karat: str) -> tuple[dict, list[d
     if report.get('change_requests'):
         notes.append('change requests: ' + '; '.join(report['change_requests']))
     result = {'renders': renders, 'renders_metal_only': renders_metal_only, 'weights': weights, 'deliverables': deliverables,
-              'checks': {'castable': cast in ('pass', 'warn') and out.get('castability') != 'fail', 'notes': notes},
+              'checks': {'castable': cast in ('pass', 'warn') and out.get('castability') != 'fail', 'notes': notes,
+                         'renders_deliverable': preset not in LOOK_DEV_PRESETS},
               'karat': karat}
     return result, files
 
@@ -483,6 +489,9 @@ def stage_build(photo: Path, params: dict, cb: Callbacks, work: Path, *, publish
         return {k: v for k, v in body.items() if k not in ('job_id', 'stage', 'attempt')}
     result, files = build_result(report, job_dir / 'delivery', karat)
     if not result['checks']['castable']:  # contract §2: a non-castable done would be read as finalizing anyway
+        return {'status': 'finalizing', 'message': Rt.FINALIZING_MESSAGE,
+                'result': {'finalizing': {'eta_minutes': 240, 'attempts': len(report.get('attempts', []))}}}
+    if not result['checks']['renders_deliverable']:  # a preview draft (#348): re-rendered at final, never shown
         return {'status': 'finalizing', 'message': Rt.FINALIZING_MESSAGE,
                 'result': {'finalizing': {'eta_minutes': 240, 'attempts': len(report.get('attempts', []))}}}
     cb.running('Uploading your renders and files', 0.97)

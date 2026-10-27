@@ -188,9 +188,12 @@ s4 = D.from_dict({"piece": {"category": "ring", "type": "ring.fashion.motif", "s
 assert I.reading_count(s4) == 4
 it = I.design_intent(s4, None, id_mm=ID)
 check_common(it)
-assert it.expect["arms"] == 4 and len([e for e in it.elements if e.name.startswith("arm_")]) == 4
-assert len([e for e in it.elements if e.template == "ornament.flower"]) == 2
-assert sum(s.part.startswith("flower") for s in it.stones) == 12
+# the founder's review of W1 (this reading): "5 petals over 5 lines. Spiral design", "each line is one petal": one wire
+# of 4 turns shows 5 lines across the front, a flower on every line, each petal a line of 3 stones (+ 1 centre)
+assert it.expect["arms"] == 4 and len([e for e in it.elements if e.name.startswith("arm_")]) == 5
+assert all((e.params or {}).get("layout") == "spiral" for e in it.elements if e.name.startswith("arm_"))
+assert len([e for e in it.elements if e.template == "ornament.flower"]) == 5
+assert sum(s.part.startswith("flower") for s in it.stones) == 5 * (1 + 5 * 3)
 
 # 5. outline pave never overlaps: the outline holds what it holds
 s5 = D.from_dict({"piece": {"category": "ring", "type": "ring.fashion.motif"}, "motifs": ["custom:butterfly"],
