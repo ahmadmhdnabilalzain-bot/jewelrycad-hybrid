@@ -2312,6 +2312,51 @@
     "stones_per_petal": 0
    }
   },
+  "44838f312359e415": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "medium",
+    "centre_stones": 10,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "cluster",
+    "head_height": "medium",
+    "head_outline": "marquise",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track C session (re-render on track C branch, same build as track B round 0 00f1671a): CAD: 10 pale peach-pink ovals packed edge to edge in a marquise pointed at both ends along the finger (rows 1-2-3-3-1), domed shared claws, clean band sides; the shoulders are one band with the rope beside it where the photo splits each into two wires",
+   "photo": {
+    "band_layout": "split",
+    "band_width": "medium",
+    "centre_stones": 10,
+    "defects": "none",
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "medium",
+    "head_outline": "marquise",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "62b5affaf61064fe": {
    "cad": {
     "band_layout": "single",
@@ -2911,6 +2956,51 @@
     "stones_per_petal": 0
    },
    "notes": "track C session, round 1 with the bridge + culet pocket: the band runs whole under the head, no slot; head_height still reads medium, as it did with the slot (round 1 before: medium), so the slot was not what made it read high here: the halo itself stands about 2.5 mm over the band",
+   "photo": {
+    "band_layout": "single",
+    "band_width": "thin",
+    "centre_stones": 1,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "low",
+    "head_outline": "rectangle",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 14,
+    "pave_rows": 1,
+    "pave_size": "most",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
+  "52cbf748f25e49af": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "medium",
+    "centre_stones": 1,
+    "defects": "the halo stands on a tall open basket over the band (no slot now: the band runs whole under it, the culet in a small pocket)",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "high",
+    "head_outline": "square",
+    "head_rails": 2,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "most",
+    "pave_per_side": 14,
+    "pave_rows": 1,
+    "pave_size": "most",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track C session, round 0 after the saddle / climb-pave commit: unchanged from the last round 0; the reading's medium head stands on a tall two-rail basket",
    "photo": {
     "band_layout": "single",
     "band_width": "thin",

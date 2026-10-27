@@ -660,10 +660,14 @@ POCKET_FLOOR_MM = 0.6     # ... and keeps this much metal under it to the bore; 
 POCKET_WALL_MM = 0.3      # ... and never comes nearer than this to the band's side faces (no slot)
 RISE_PAVE_SLOPE = 0.2      # no band pave where the risen shoulder climbs steeper than this (rise / arc)
 # heads whose own metal wraps their stones' pavilions (a bezel's cup, a halo's plate): the band does not dip under
-# their stones (a saddle under H1's bezel left two lobes either side of the cup) but its top follows the head's
-# underside, sunk RISE_SINK_MM (their hull: a cup's open back reads as its bottom); standing into the cup the band was
-# carved by the culet pocket into thin fins, a crown of teeth under H1's halo
+# their stones (a saddle under H1's bezel left two lobes either side of the cup)
 DIP_ENCLOSED = ("bezel", "halo")
+# heads with a plate the band's top follows, sunk RISE_SINK_MM (a halo's: its seats cut whatever enters it into teeth)
+WRAP_PLATE = ("halo",)
+# heads the shoulders wrap: the band rises past them to the plate above and their hull is cut out of it, a socket the
+# cup sits in (H1: following the cup's bottom, the band left its wall standing under the halo as a stub; standing up
+# into the open cup it was carved by the culet pocket into a crown of thin fins)
+SOCKET = ("bezel",)
 RISE_STONE_CLEAR_MM = 0.1  # a risen shoulder stops this short of any of the head's stones (a pavilion below its plate)
 
 
@@ -686,17 +690,21 @@ def head_gap(d: dict, path: dict, heads: list, theta: np.ndarray) -> tuple[np.nd
     and up to the nearest of the head's stones, radially, from three points across the band (its centre line and
     +-w/3; the least of them and of the two sides); and the head's stones' lowest height over the bore there (rays
     from the bore: a pavilion that dips below the band's top), and the same for the metal of the heads that wrap their
-    stones (DIP_ENCLOSED: a bezel cup's or a halo plate's underside, their hull). NaN where nothing is above within RISE_SECTOR_DEG."""
+    stones in a plate (WRAP_PLATE: a halo's underside, its hull). NaN where nothing is above within RISE_SECTOR_DEG."""
     import seats
     import trimesh
     metal, gems, open_gems, wrap = [], [], [], []
     for p in heads:
+        kind = (p.meta or {}).get("kind")
         for sh in [p.shape, *p.retainers]:
             m = robust_manifold(sh, 0.02, 8.0)
-            if not m.is_empty():
-                metal.append(seats.manifold_to_trimesh(m))
-                if (p.meta or {}).get("kind") in DIP_ENCLOSED:
-                    wrap.append(metal[-1].convex_hull)  # the cup's open back reads as its bottom
+            if m.is_empty():
+                continue
+            tm = seats.manifold_to_trimesh(m)
+            if kind not in SOCKET:  # the shoulders rise past a socketed cup
+                metal.append(tm)
+            if kind in WRAP_PLATE:
+                wrap.append(tm.convex_hull)
         gems += [seats.manifold_to_trimesh(stone_envelope(st)) for st in p.stones]
         if (p.meta or {}).get("kind") not in DIP_ENCLOSED:
             open_gems += gems[len(gems) - len(p.stones):]
@@ -751,7 +759,7 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
     # under a low stone the band dips: its top stays POCKET_CLEAR_MM under the pavilion (a smooth saddle, the
     # designer's seat dip: a pocket cut into a curved band top left ragged rims, H6), never under POCKET_FLOOR_MM
     room = np.where(np.isfinite(gem_h), np.maximum(POCKET_FLOOR_MM, gem_h - POCKET_CLEAR_MM), np.inf)
-    # under a head that wraps its stones the band's top follows the head's underside, sunk into it (DIP_ENCLOSED)
+    # under a halo's plate the band's top follows its underside, sunk into it (WRAP_PLATE)
     room = np.minimum(room, np.where(np.isfinite(wrap_h), np.maximum(POCKET_FLOOR_MM, wrap_h + SH.RISE_SINK_MM), np.inf))
     cut = np.maximum(t_new - room, 0.0)
     if cut.any():
@@ -765,8 +773,8 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
         cut = np.maximum(t_new - top, 0.0)
         t_new = t_new - cut
         report.append({"element": "shank", "dip": f"the band dips up to {float(cut.max()):.2f} mm under the head: "
-                                                  f"{POCKET_CLEAR_MM} clear of open pavilions, into a wrapping "
-                                                  f"head's underside"})
+                                                  f"{POCKET_CLEAR_MM} clear of open pavilions, into a halo's "
+                                                  f"underside"})
     if reach is None and not cut.any():
         report.append({"element": "shank", "rise": "no head metal within reach over the band"})
         return d
@@ -777,6 +785,12 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
     sh2["params"] = {**sh2["params"], "shaped": True}
     rebuilt = build_bands(d2, report)
     import manifold3d as m3d
+    cups = [robust_manifold(p.shape, 0.005, 5.0).hull() for p in heads if (p.meta or {}).get("kind") in SOCKET]
+    if cups:
+        socket = m3d.Manifold.batch_boolean(cups, m3d.OpType.Add) if len(cups) > 1 else cups[0]
+        for p in rebuilt:
+            p.shape = robust_manifold(p.shape, 0.005, 5.0) - socket
+        report.append({"element": "shank", "socket": f"the shoulders wrap {len(cups)} cup(s)"})
 
     def solid(parts):
         ms = [robust_manifold(p.shape, 0.005, 5.0) for p in parts]
