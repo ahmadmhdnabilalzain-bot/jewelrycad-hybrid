@@ -1,0 +1,173 @@
+{
+ "what": "detect_seats on the 11 training-data-v1 designer STLs; one stone per seat; pave stones set 0.5 x d below the pit rim point (depth 0 = on the rim). empty seats: origin/main 911cecb vs this branch",
+ "files": {
+  "011.stl": {
+   "seats": 28,
+   "cut": 26,
+   "main_empty_rim": 0,
+   "branch_empty_rim": 0,
+   "main_empty_set": 23,
+   "branch_empty_set": 0
+  },
+  "1 KOCANLi.stl": {
+   "seats": 58,
+   "cut": 58,
+   "main_empty_rim": 0,
+   "branch_empty_rim": 0,
+   "main_empty_set": 58,
+   "branch_empty_set": 0
+  },
+  "20.stl": {
+   "seats": 122,
+   "cut": 97,
+   "main_empty_rim": 0,
+   "branch_empty_rim": 0,
+   "main_empty_set": 60,
+   "branch_empty_set": 0
+  },
+  "5 (7).stl": {
+   "seats": 106,
+   "cut": 98,
+   "main_empty_rim": 0,
+   "branch_empty_rim": 0,
+   "main_empty_set": 24,
+   "branch_empty_set": 0
+  },
+  "50.stl": {
+   "seats": 26,
+   "cut": 10,
+   "main_empty_rim": 0,
+   "branch_empty_rim": 0,
+   "main_empty_set": 10,
+   "branch_empty_set": 0
+  },
+  "51.stl": {
+   "seats": 32,
+   "cut": 23,
+   "main_empty_rim": 0,
+   "branch_empty_rim": 0,
+   "main_empty_set": 23,
+   "branch_empty_set": 0
+  },
+  "91.stl": {
+   "seats": 28,
+   "cut": 28,
+   "main_empty_rim": 0,
+   "branch_empty_rim": 0,
+   "main_empty_set": 27,
+   "branch_empty_set": 0
+  },
+  "EE1.stl": {
+   "seats": 70,
+   "cut": 68,
+   "main_empty_rim": 0,
+   "branch_empty_rim": 0,
+   "main_empty_set": 66,
+   "branch_empty_set": 0
+  },
+  "EE2.stl": {
+   "seats": 59,
+   "cut": 58,
+   "main_empty_rim": 0,
+   "branch_empty_rim": 0,
+   "main_empty_set": 51,
+   "branch_empty_set": 0
+  },
+  "TAKIM 6 R.stl": {
+   "seats": 1,
+   "cut": 1,
+   "main_empty_rim": 0,
+   "branch_empty_rim": 0,
+   "main_empty_set": 1,
+   "branch_empty_set": 0
+  },
+  "TAKIM 6.stl": {
+   "seats": 18,
+   "cut": 18,
+   "main_empty_rim": 0,
+   "branch_empty_rim": 0,
+   "main_empty_set": 18,
+   "branch_empty_set": 0
+  }
+ },
+ "total": {
+  "seats": 548,
+  "main_empty_set": 361,
+  "branch_empty_set": 0
+ },
+ "renders": {
+  "kocanli": {
+   "seats": {
+    "seats_found": 58,
+    "stones_placed": 58,
+    "seats_covered": 58,
+    "empty_seats": 0,
+    "openings": 0,
+    "kinds": {
+     "cut": 58,
+     "claw": 0
+    }
+   },
+   "preset": "preview",
+   "render_s": 1031.8,
+   "with_stones": {
+    "views": {
+     "hero": "catalogue",
+     "top": "catalogue",
+     "hero_left": "catalogue",
+     "back": "catalogue",
+     "low": "catalogue"
+    },
+    "gate": "reject",
+    "rule": "a hero view and >= 6 catalogue views"
+   },
+   "metal_only": {
+    "views": {
+     "hero": "catalogue",
+     "top": "catalogue",
+     "hero_left": "catalogue",
+     "back": "catalogue",
+     "low": "catalogue"
+    },
+    "gate": "reject",
+    "rule": "a hero view and >= 6 catalogue views"
+   }
+  },
+  "five7": {
+   "seats": {
+    "seats_found": 106,
+    "stones_placed": 106,
+    "seats_covered": 106,
+    "empty_seats": 0,
+    "openings": 0,
+    "kinds": {
+     "cut": 98,
+     "claw": 8
+    }
+   },
+   "preset": "preview",
+   "render_s": 770.0,
+   "with_stones": {
+    "views": {
+     "hero": "catalogue",
+     "front": "catalogue",
+     "three_quarter_high": "catalogue",
+     "three_quarter_left_low": "reject",
+     "back_three_quarter": "catalogue"
+    },
+    "gate": "reject",
+    "rule": "a hero view and >= 6 catalogue views"
+   },
+   "metal_only": {
+    "views": {
+     "front": "catalogue",
+     "hero": "catalogue",
+     "three_quarter_high": "catalogue",
+     "back_three_quarter": "catalogue"
+    },
+    "gate": "reject",
+    "rule": "a hero view and >= 6 catalogue views"
+   }
+  }
+ }
+}
