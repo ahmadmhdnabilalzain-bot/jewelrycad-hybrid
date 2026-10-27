@@ -399,11 +399,15 @@ def eye_strand(id_mm, wb, tb, wt, tt, eye_open=3.0, eye_deg=35.0, wave_mm=0.0, s
 
 def flare_w(theta, w, head_w, start_deg, head_deg):
     """A shank that widens into its head (H1): from start_deg toward the head the width grows smoothly (smoothstep)
-    to head_w at head_deg, where it meets the head's underside; inside head_deg it stays head_w. Narrower widths
-    are never reduced."""
-    a = head_angle(theta)
+    from the band's own width there to head_w at head_deg, where it meets the head's underside; inside head_deg it
+    stays head_w. Whatever the samples held toward the head (a sketch's head bulk) is replaced; beyond start_deg the
+    band is unchanged."""
+    th = np.asarray(theta, float)
+    w = np.asarray(w, float)
+    a = head_angle(th)
+    w0 = float(np.interp(start_deg, a[np.argsort(a)], w[np.argsort(a)]))
     k = 1.0 - _smooth((a - head_deg) / max(start_deg - head_deg, 1e-6))
-    return np.maximum(np.asarray(w, float), np.asarray(w, float) + (head_w - np.asarray(w, float)) * k)
+    return np.where(a < start_deg, w0 + (head_w - w0) * k, w)
 
 
 def path_points(path):
