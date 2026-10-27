@@ -733,6 +733,7 @@ STONE_FLOWER = {
     "cup_depth": 1.2,   # the cup under the girdle: deep enough to reach the row it sits on (stone 0.3 above it)
     "taper_deg": 25.0,  # a petal's sides slope in under its girdles (a lofted blade, not a stack of tubes)
     "petal_gap_deg": 20.0,  # stones whose directions from the centre differ more than this are different petals
+    "smooth_sharp_deg": 60.0,  # a petal hull's edges sharper than this (its rim) stay sharp when it is smoothed
 }
 
 
@@ -799,8 +800,12 @@ def stone_flower(stones: list, centre, name: str = "flower"):
                 base = q - n * (h * 0.5 - (z_top - zl))
                 cone = m3d.Manifold.cylinder(dd / 2 + F["tip_mm"], 0.42 * dd, F["tip_r"], seg)
                 pieces.append(cone.transform(stone_frame(base, v)[:3].tolist()))
-        shapes.append(m3d.Manifold.batch_hull(pieces) if key != "centre" else
-                      m3d.Manifold.batch_boolean(pieces, m3d.OpType.Add))
+        if key != "centre":   # the hull's long flat facets showed as fan-like reflections at 100 % (W1's proof):
+            # smoothed between its sharp rim edges and refined to the export chord, the blade's sides read as one surface
+            hull = m3d.Manifold.batch_hull(pieces)
+            shapes.append(hull.smooth_out(STONE_FLOWER["smooth_sharp_deg"], 0.0).refine_to_tolerance(0.005))
+        else:
+            shapes.append(m3d.Manifold.batch_boolean(pieces, m3d.OpType.Add))
     out = m3d.Manifold.batch_boolean(shapes, m3d.OpType.Add)
     return _part(name, out, cups=len(stones), petals=len([k for k in groups if k != "centre"]),
                  stone_mm=min(stones[0]["size_mm"]), cup_wall=F["cup_wall"],
@@ -1184,13 +1189,19 @@ def run_end_beads(stones: list) -> list:
     runs = {}
     for s_ in stones:
         runs.setdefault(s_.get("wing"), []).append(s_)
-    for run in runs.values():
+    allP = np.array([s_["position"] for s_ in stones], float)
+    for wing, run in runs.items():
         if len(run) < 2:
             continue
         P = np.array([s_["position"] for s_ in run], float)
         Nn = np.array([s_["direction"] for s_ in run], float)
+        others = allP[[s_.get("wing") != wing for s_ in stones]]
         for i, j in ((0, 1), (len(run) - 1, len(run) - 2)):
             dm = min(run[i]["size_mm"])
+            # another run's stone within bead reach: seat_stones already shares beads between the two (more here
+            # crowded the corner where the two runs meet beside the body: H3's final crop)
+            if len(others) and np.linalg.norm(others - P[i], axis=1).min() < dm + PL.BEAD_REACH_MM:
+                continue
             bd = PL.bead_d(dm)
             v = P[i] - P[j]
             mid = P[i] + v / 2                       # half a pitch past the end stone

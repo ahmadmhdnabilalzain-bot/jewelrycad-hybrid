@@ -223,7 +223,14 @@ assert it.element("motif").template == "ornament.butterfly"
 assert it.element("shank").params.get("head_open_deg") == O.butterfly_open_deg(17.32)
 asm, rep = PL.build(it)
 mo = next(p_ for p_ in asm.parts if p_.name == "motif")
-assert len(mo.retainers) == 8, "two beads past each end of both pavé runs (the end stones held by four)"
+seats_part = next(p_ for p_ in asm.parts if p_.name == "motif_seats")
+B = np.array([r.val().Center().toTuple() if hasattr(r, "val") else r.Center().toTuple()
+              for r in mo.retainers + seats_part.retainers])
+S = np.array([s_.position for s_ in asm.stones()])
+held = [(np.linalg.norm(B - q, axis=1) < 0.5 + PL.bead_d(1.0) + 0.25).sum() for q in S]
+assert min(held) >= 3, f"every pavé stone held by three or more beads (the end stones had one side bare): {held}"
+dB = np.linalg.norm(B[:, None] - B[None], axis=2) + np.eye(len(B)) * 9
+assert dB.min() > PL.BEAD_SHARE_MM, f"no crowded beads (where the two runs meet): {dB.min():.2f}"
 ring = PL.to_mesh(asm)
 assert ring.is_watertight and len(ring.split(only_watertight=False)) == 1, "band, risers, wings and beads: one body"
 assert abs(2 * np.hypot(ring.vertices[:, 0], ring.vertices[:, 2]).min() - 17.32) < 0.01
