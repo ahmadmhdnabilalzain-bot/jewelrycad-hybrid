@@ -12,27 +12,27 @@
   "rejects": [
    {
     "check": "detail",
-    "what": "less detail: turn p95 6.15 deg > 5.0 (coarsest 2 mm cell: chord 2.2 um)",
+    "what": "less detail: turn p95 5.86 deg > 5.0 (coarsest 2 mm cell: chord 2.2 um)",
     "where": [
      -5.1,
      1.53,
      8.83
     ],
-    "value": 6.15,
+    "value": 5.86,
     "bar": 5.0,
     "unit": ""
    }
   ],
-  "summary": "quality gate: escalate (detail: less detail: turn p95 6.15 deg > 5.0 (coarsest 2 mm cell: chord 2.2 um) 6.15 vs bar 5.0 at (-5.1, 1.53, 8.83) mm)",
+  "summary": "quality gate: escalate (detail: less detail: turn p95 5.86 deg > 5.0 (coarsest 2 mm cell: chord 2.2 um) 5.86 vs bar 5.0 at (-5.1, 1.53, 8.83) mm)",
   "seconds": {
-   "stones": 28.9,
+   "stones": 31.6,
    "gauges": 0.0,
-   "finish_measure": 9.13,
-   "surface": 12.56,
-   "detail": 1.05,
-   "total": 51.84
+   "finish_measure": 5.71,
+   "surface": 10.79,
+   "detail": 1.36,
+   "total": 49.66
   },
-  "wall_seconds": 54.0,
+  "wall_seconds": 51.6,
   "polish": {
    "noise_um": 0.088,
    "plain_frac": 0.4709,
@@ -523,14 +523,14 @@
   ],
   "summary": "quality gate: escalate (stones: stone 1 (round 1.4 leaf_cluster) not retained, metal points over the girdle 0 vs bar >= 1 at (-1.9, -1.49, 10.63) mm | stones: stone 2 (round 1.4 leaf_cluster) not retained, metal points over the girdle 0 vs bar >= 1 at (-1.03, 0.4, 10.75) mm | stones: stone 3 (round 1.4 leaf_cluster) not retained, metal points over the girdle 0 vs bar >= 1 at (-0.44, -0.94, 10.79) mm | stones: stone 6 (round 1.4 leaf_cluster) not retained, metal points over the girdle 0 vs bar >= 1 at (1.9, 1.49, 10.63) mm | +2 more)",
   "seconds": {
-   "stones": 6.05,
+   "stones": 6.52,
    "gauges": 0.0,
-   "finish_measure": 3.68,
-   "surface": 5.35,
-   "detail": 0.48,
-   "total": 15.76
+   "finish_measure": 4.33,
+   "surface": 5.53,
+   "detail": 0.92,
+   "total": 17.53
   },
-  "wall_seconds": 15.8,
+  "wall_seconds": 17.5,
   "polish": {
    "noise_um": 0.028,
    "plain_frac": 0.3681,
@@ -677,34 +677,19 @@
   "faces": 280756,
   "stones": 19,
   "castability_reused": true,
-  "verdict": "escalate",
-  "failing": [
-   "detail"
-  ],
-  "rejects": [
-   {
-    "check": "detail",
-    "what": "less detail: turn p95 18.52 deg > 5.0 (coarsest 2 mm cell: chord 1.0 um)",
-    "where": [
-     -8.35,
-     -0.33,
-     -4.57
-    ],
-    "value": 18.52,
-    "bar": 5.0,
-    "unit": ""
-   }
-  ],
-  "summary": "quality gate: escalate (detail: less detail: turn p95 18.52 deg > 5.0 (coarsest 2 mm cell: chord 1.0 um) 18.52 vs bar 5.0 at (-8.35, -0.33, -4.57) mm)",
+  "verdict": "pass",
+  "failing": [],
+  "rejects": [],
+  "summary": "quality gate: pass",
   "seconds": {
-   "stones": 9.31,
+   "stones": 9.28,
    "gauges": 0.0,
-   "finish_measure": 3.27,
-   "surface": 5.05,
-   "detail": 0.74,
-   "total": 18.52
+   "finish_measure": 4.37,
+   "surface": 5.03,
+   "detail": 0.53,
+   "total": 19.34
   },
-  "wall_seconds": 18.5,
+  "wall_seconds": 19.3,
   "polish": {
    "noise_um": 0.162,
    "plain_frac": 0.3712,
@@ -1207,27 +1192,27 @@
    },
    {
     "check": "detail",
-    "what": "less detail: turn p95 25.85 deg > 5.0 (coarsest 2 mm cell: chord 4.3 um)",
+    "what": "less detail: turn p95 24.21 deg > 5.0 (coarsest 2 mm cell: chord 4.3 um)",
     "where": [
      -3.36,
      -3.36,
      12.99
     ],
-    "value": 25.85,
+    "value": 24.21,
     "bar": 5.0,
     "unit": ""
    }
   ],
   "summary": "quality gate: escalate (stones: stone 1 (round 1.2 pave) sunk, share inside metal 9.1 % vs bar 8.0 % at (5.55, 0, 8.48) mm | stones: stone 2 (round 1.2 pave) sunk, share inside metal 9.1 % vs bar 8.0 % at (6.57, 0, 7.72) mm | stones: stone 3 (round 1.2 pave) sunk, share inside metal 9.1 % vs bar 8.0 % at (7.48, 0, 6.85) mm | stones: stone 4 (round 1.2 pave) sunk, share inside metal 9.1 % vs bar 8.0 % at (8.27, 0, 5.86) mm | +18 more)",
   "seconds": {
-   "stones": 10.33,
+   "stones": 12.44,
    "gauges": 0.0,
-   "finish_measure": 4.15,
-   "surface": 7.62,
-   "detail": 0.37,
-   "total": 22.56
+   "finish_measure": 4.94,
+   "surface": 8.56,
+   "detail": 0.47,
+   "total": 26.47
   },
-  "wall_seconds": 22.6,
+  "wall_seconds": 26.5,
   "polish": {
    "noise_um": 0.07,
    "plain_frac": 0.5218,
@@ -1586,27 +1571,27 @@
    },
    {
     "check": "detail",
-    "what": "less detail: turn p95 13.63 deg > 5.0 (coarsest 2 mm cell: chord 4.4 um)",
+    "what": "less detail: turn p95 13.27 deg > 5.0 (coarsest 2 mm cell: chord 4.4 um)",
     "where": [
      10.31,
      -8.05,
      10.03
     ],
-    "value": 13.63,
+    "value": 13.27,
     "bar": 5.0,
     "unit": ""
    }
   ],
-  "summary": "quality gate: escalate (stones: stone 0 (round 4 surface_pave) not retained, metal points over the girdle 0 vs bar >= 1 at (0.18, 0.29, 14.66) mm | surface: lumpy skin: plain-metal wobble (worst 2 mm cell 0.90 um) 0.442 um vs bar 0.4 um at (-5.16, 1.16, 13.31) mm | detail: less detail: detail edge p95 0.126 mm > 0.1 (coarsest 2 mm cell: chord 4.4 um) 0.126 vs bar 0.1 at (10.31, -8.05, 10.03) mm | detail: less detail: turn p95 13.63 deg > 5.0 (coarsest 2 mm cell: chord 4.4 um) 13.63 vs bar 5.0 at (10.31, -8.05, 10.03) mm)",
+  "summary": "quality gate: escalate (stones: stone 0 (round 4 surface_pave) not retained, metal points over the girdle 0 vs bar >= 1 at (0.18, 0.29, 14.66) mm | surface: lumpy skin: plain-metal wobble (worst 2 mm cell 0.90 um) 0.442 um vs bar 0.4 um at (-5.16, 1.16, 13.31) mm | detail: less detail: detail edge p95 0.126 mm > 0.1 (coarsest 2 mm cell: chord 4.4 um) 0.126 vs bar 0.1 at (10.31, -8.05, 10.03) mm | detail: less detail: turn p95 13.27 deg > 5.0 (coarsest 2 mm cell: chord 4.4 um) 13.27 vs bar 5.0 at (10.31, -8.05, 10.03) mm)",
   "seconds": {
-   "stones": 5.76,
+   "stones": 6.54,
    "gauges": 0.0,
-   "finish_measure": 5.29,
-   "surface": 21.71,
-   "detail": 1.95,
-   "total": 35.05
+   "finish_measure": 5.59,
+   "surface": 23.07,
+   "detail": 2.43,
+   "total": 38.03
   },
-  "wall_seconds": 35.1,
+  "wall_seconds": 38.0,
   "polish": {
    "noise_um": 0.442,
    "plain_frac": 0.4513,
@@ -1668,27 +1653,27 @@
    },
    {
     "check": "detail",
-    "what": "less detail: turn p95 6.12 deg > 5.0 (coarsest 2 mm cell: chord 0.9 um)",
+    "what": "less detail: turn p95 6.04 deg > 5.0 (coarsest 2 mm cell: chord 0.9 um)",
     "where": [
      2.08,
      6.01,
      12.87
     ],
-    "value": 6.12,
+    "value": 6.04,
     "bar": 5.0,
     "unit": ""
    }
   ],
-  "summary": "quality gate: escalate (stones: stone 0 (cushion 8\u00d76 prong) not retained, metal points over the girdle 0 vs bar >= 1 at (-0.01, -0.15, 14.66) mm | surface: lumpy skin: plain-metal wobble (worst 2 mm cell 1.90 um) 0.401 um vs bar 0.4 um at (-2.82, -0.42, 8.38) mm | detail: less detail: turn p95 6.12 deg > 5.0 (coarsest 2 mm cell: chord 0.9 um) 6.12 vs bar 5.0 at (2.08, 6.01, 12.87) mm)",
+  "summary": "quality gate: escalate (stones: stone 0 (cushion 8\u00d76 prong) not retained, metal points over the girdle 0 vs bar >= 1 at (-0.01, -0.15, 14.66) mm | surface: lumpy skin: plain-metal wobble (worst 2 mm cell 1.90 um) 0.401 um vs bar 0.4 um at (-2.82, -0.42, 8.38) mm | detail: less detail: turn p95 6.04 deg > 5.0 (coarsest 2 mm cell: chord 0.9 um) 6.04 vs bar 5.0 at (2.08, 6.01, 12.87) mm)",
   "seconds": {
-   "stones": 11.46,
+   "stones": 12.74,
    "gauges": 0.0,
-   "finish_measure": 4.11,
-   "surface": 14.08,
-   "detail": 1.63,
-   "total": 31.59
+   "finish_measure": 4.2,
+   "surface": 13.02,
+   "detail": 2.26,
+   "total": 32.47
   },
-  "wall_seconds": 31.6,
+  "wall_seconds": 32.5,
   "polish": {
    "noise_um": 0.401,
    "plain_frac": 0.4585,
