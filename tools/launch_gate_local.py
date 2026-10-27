@@ -342,6 +342,23 @@ def run_one(design_id: str, run_dir: Path, a, part: str = 'ab') -> dict:
 # ---------------------------------------------------------------------------------------------------------------
 # a shard run → one bundle
 # ---------------------------------------------------------------------------------------------------------------
+ENGINE_PATHS = ('engine', 'knowledge', 'tools/launch_gate.py', 'tools/launch_gate_c.py')
+
+
+def engine_tree(rev: str = 'HEAD') -> str | None:
+    """The git tree hashes of what a gate job runs (ENGINE_PATHS) at rev: two commits that differ only elsewhere
+    (this runner, the docs) run the same gate, so their shards merge. None when rev is not in this clone."""
+    r = subprocess.run(['git', 'rev-parse'] + [f'{rev}:{p}' for p in ENGINE_PATHS], cwd=ROOT, capture_output=True,
+                       text=True)
+    out = r.stdout.split()
+    return ' '.join(o[:12] for o in out) if r.returncode == 0 and len(out) == len(ENGINE_PATHS) else None
+
+
+def _tree_of(b: dict) -> str:
+    """A bundle's engine: its recorded tree, else the tree of its commit, else the commit itself."""
+    return b.get('engine_tree') or engine_tree(b['engine_sha']) or b['engine_sha']
+
+
 def engine_sha() -> tuple[str, bool]:
     sha = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     dirty = bool(subprocess.run(['git', 'status', '--porcelain', '--untracked-files=no', '--',
@@ -372,10 +389,12 @@ def run_shard(a, part: str = 'ab') -> Path:
     run_dir = ROOT / 'jobs' / 'launch_gate' / a.run
     (run_dir / 'logs').mkdir(parents=True, exist_ok=True)
     b = json.loads(path.read_text()) if a.resume and path.exists() else {}
-    if b and b.get('engine_sha') != sha:
-        raise SystemExit(f"{path}: ran on {b.get('engine_sha')}, this checkout is {sha}: --resume needs the same commit")
+    if b and _tree_of(b) != engine_tree():
+        raise SystemExit(f"{path}: ran on {b.get('engine_sha')}, this checkout ({sha}) runs another engine: --resume "
+                         "needs the same engine")
     b = b or {'kind': KIND_C if part == 'c' else KIND, 'run': a.run, 'shard': list(shard) if shard else None, 'only': a.only or None,
-              'engine_sha': sha, 'dirty': dirty, 'vision': a.vision, 'cad': a.cad, 'tripo_calls': 0,
+              'engine_sha': sha, 'engine_tree': engine_tree(), 'dirty': dirty, 'vision': a.vision, 'cad': a.cad,
+              'tripo_calls': 0,
               'host': {'cpus': os.cpu_count(), 'mem_gb': round(os.sysconf('SC_PHYS_PAGES')
                                                                * os.sysconf('SC_PAGE_SIZE') / GB, 1)},
               'limits': {'mem_cap_gb': a.mem_cap_gb, 'kill_gb': a.kill_gb, 'max_seconds': a.max_seconds,
@@ -424,7 +443,7 @@ def load_bundles(paths: list[Path], kind: str = KIND) -> list[dict]:
 def merge(paths: list[Path], out: Path, allow_mixed: bool = False, only: str = '') -> dict:
     bs = load_bundles(paths)
     shas = sorted({b['engine_sha'] for b in bs})
-    if len(shas) > 1 and not allow_mixed:
+    if len({_tree_of(b) for b in bs}) > 1 and not allow_mixed:
         raise SystemExit(f'the shards ran on different engine commits {shas}: the gate needs one commit '
                          '(--allow-mixed to merge anyway, for a look only)')
     if len({bool(b.get('cad')) for b in bs}) > 1 and not allow_mixed:
@@ -531,7 +550,7 @@ def c_merge(paths: list[Path], out: Path, judgments: Path | None = None, allow_m
     import launch_gate_c as C
     bs = load_bundles(paths, KIND_C)
     shas = sorted({b['engine_sha'] for b in bs})
-    if len(shas) > 1 and not allow_mixed:
+    if len({_tree_of(b) for b in bs}) > 1 and not allow_mixed:
         raise SystemExit(f'the part C shards ran on different engine commits {shas}')
     results, metrics = {}, {}
     for b in sorted(bs, key=lambda b: b.get('finished') or ''):
