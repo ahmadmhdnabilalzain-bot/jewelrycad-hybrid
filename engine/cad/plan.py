@@ -1021,6 +1021,7 @@ def _empty():
     return m3d.Manifold()
 
 
+MAX_EDGE_MM = 0.25  # no delivered edge longer than this (to_mesh)
 DEBRIS_MM3 = 1.0  # loose pieces smaller than this are cut-off ends, not designed bodies (to_mesh)
 SPECK_MM3 = 0.1   # union slivers (a claw tip's zero-volume shard) are not metal anyone designed
 
@@ -1104,6 +1105,9 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
     man = union(asm, chord, angle_deg)
     if man.status().name != "NoError" or man.is_empty():
         raise PlanGap(f"the assembly is not a solid: {man.status()}")
+    # long thin triangles (a swept band's flat side, up to 2 mm) take their smooth-shading normal from the edge round
+    # they end on: the render streaked every flat side like a comb (H2, H1). Splitting edges keeps the shape exact
+    man = man.refine_to_length(MAX_EDGE_MM)
     parts = sorted(man.decompose(), key=lambda q: -q.volume())
     # a loose piece under DEBRIS_MM3 holds nothing (a post's end a seat cut through): dropped, recorded; a larger one
     # is a real second body and stays, for the job's one-body check to flag
