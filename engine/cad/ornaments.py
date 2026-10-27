@@ -933,10 +933,12 @@ BUTTERFLY = {
     "refine_mm": 0.25,      # edge length before bending: sagitta 0.25² / (8 R) < 0.001 mm on a ring
     "half_span": 5.6,       # H3: the butterfly ~0.6 of the ring's outside across (7.5 spanned the whole top)
     "wall_h_max": 2.2,      # a wing's wall stands at most this tall (2.8 read as a slab; the photo ~2 × the wall)
-    "open_k": 1.15,         # the band stops this many half spans (as arc) from the top: its ends rise visibly
-    "tilt_deg": 50.0,       # in a ring the butterfly stands up this far about the band's direction (H3: the photo's
-    #                         wings rise 45-60° towards the viewer; flat on the top read as lying down)
+    "open_k": 0.85,         # the band stops this many half spans (as arc) from the top, under the wings: the wings
+    #                         spread over it and its ends rise into them (1.15 left a keyhole under a tilted butterfly)
+    "tilt_deg": 25.0,       # in a ring the butterfly sits into the band at this angle about the band's direction
+    #                         (H3: flat read as lying down, 50° as a pendant on a stem; the photo's sits at ~20-30°)
 }
+POSE_TILT = {"lies": 0.0, "tilted": 25.0, "upright": 50.0}   # the photo-vs-CAD judge's motif_pose → tilt_deg
 # a wing per (side, which): root on the body, axis angle from +X (deg), length and width as fractions of the
 # butterfly's half span; the -X side mirrors these
 WINGS = {
