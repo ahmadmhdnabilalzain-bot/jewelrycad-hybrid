@@ -166,6 +166,21 @@
    "judge": "claude-session (builder-b)",
    "reason": "Issue #223, lattice-regen run 39612999464 (cached mesh, 0 credits), judged on regen_out/CB09_regen_sheet.jpg beside the photo, bore frame. Same build as CB09_residuals223_r2 except the flower's phase and scale, now chosen by judge.silhouette_refine (phase 10.5, scale 1.0; the bank had chosen phase 18 from a view 14 deg off the photo's pose). At the photo's pose the petals now sit where the photo's do: refined IoU 0.839 (was 0.815; the AI mesh 0.904). 118 stones cut (48 graded petal, 64 leaf, centre + 5 bezels); 102 seat pits with the leaves counted (MATCH on the floor of 101). Ten pave petals in two layers, the six-claw centre in its five bezels, both leaves paved either side of a midrib, the split two-finger shank: motif 4. Silhouette, stone layout, proportions and details stay 3 for the same reasons as r2: the leaf pave reads busier than the photo's bold polished midribs, the band-side leaf carries only a few stones, and the outline still runs about 0.06 IoU under the AI's at the photo pose (petal tips a touch narrower).",
    "verdict": "match"
+  },
+  "CB09_residuals279": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 3,
+   "signature": 3,
+   "extraneous_geometry": false,
+   "rubric_version": 3,
+   "judge": "claude-session (builder-a)",
+   "reason": "Issue #279, local seeded regen.py run on branch head 5bd0321 (cached bench-complex-v1 mesh, 0 credits; the Namespace jc-16 queue was stalled), judged on regen_out/CB09_regen_sheet.jpg beside the photo, bore frame. The back petal ring is turned 44 deg from the upper (pixel tips; it was 36) and the upper ring reaches the tip radius with the back at 0.96 (the reading had them swapped): at the photo's pose the back petals now show in the photo's gaps between the upper ones (outline_gap.py: #226's blue back-petal chunks are gone), refined IoU 0.882 (#226 0.839, the AI mesh 0.904): silhouette 4. 135 stones cut (51 graded petal, 78 leaf, centre + 5 bezels); 129 seat pits with the leaves counted (MATCH, floor 101). Both leaves paved to their edges, the band-side leaf 6 -> 14 stones, larger 0.6 beads (88 for 64 stones on the big leaf, was 94 for 58). Motif 4. Stone layout stays 3: the midrib is a stone-free strip on the AI leaf surface, not the photo's raised polished vein, and the leaf pave still reads bead-dense in the point render; proportions and details 3 for the same reasons as r3.",
+   "verdict": "match"
   }
  },
  "note_regen": "CB11_regen: rubric v3 scores for the dome rebuilt by engine/envelope.py (issue #73 item 3, analysis/lattice_castable/regen.py), judged by the building session (builder-a) on the calibrated judge sheet of the rebuilt ring vs the bench-complex-v1 input photo. The engine verdict is judge.rubric_verdict(scores)."

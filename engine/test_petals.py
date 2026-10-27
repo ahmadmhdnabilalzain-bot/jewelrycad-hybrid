@@ -37,6 +37,7 @@ import math  # noqa: E402
 
 import trimesh  # noqa: E402
 
+import karat  # noqa: E402
 import petals as P  # noqa: E402
 import seats  # noqa: E402
 import surface_pave as sp  # noqa: E402
@@ -64,6 +65,7 @@ def leaf_check():
     for f, ang in zip(sorted(leaves, key=lambda f: f["centre"][0]), (20, -35)):
         a = np.array([math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0.0])
         assert abs(f["axis"] @ a) > math.cos(math.radians(4)), (f["axis"], ang)  # the midrib along the leaf (plain PCA: 5.3° off)
+    assert sum(bool(f["stalk_end"]) for f in leaves) == 1  # only the leaf with its stalk joined tapers by it
     sts, rows = P.pave_leaves(tm, leaves, up, 0.8)
     assert len(sts) == 2 and all(r["stones"] >= 8 for r in rows), rows
     for st, lf in zip(sts, leaves):
@@ -71,9 +73,23 @@ def leaf_check():
         nz = np.array([fr[2, 2] for fr in st.meta["seat_frames"]])
         assert (nz > 0.9).all(), nz
         assert st.meta["bead_d"] >= P.FIELD["bead_d"]  # 0.45: smaller beads leave sub-0.5 webs read as prongs
+        # #279: the leaf's own flat-pavé bead (CONVENTIONS §3 Ø0.43–0.65), at every karat's pave_bead floor
+        assert st.meta["bead_d"] == P.LEAF["bead_d"] and 0.43 <= P.LEAF["bead_d"] <= 0.65
+        assert all(P.LEAF["bead_d"] >= karat.part_minimum("pave_bead", k) for k in (14, 18, 21, 22))
         side = np.cross(up, lf["axis"])
         d = np.asarray(st.meta["sizes"])
-        assert (np.abs((o - lf["centre"]) @ side) > P.LEAF["midrib_half"]).all()  # none on the midrib
+        assert P.LEAF["midrib_half"] >= 0.5  # the photo's bold polished midrib (#279)
+        assert (np.abs((o - lf["centre"]) @ side) > lf["midrib_half_at"](o)).all()  # none on the midrib
+        # #279: the midrib tapers from the stalk's end (midrib_half) to the tip (midrib_tip) on a leaf with its stalk
+        h = lf["midrib_half_at"](o)
+        assert (h >= P.LEAF["midrib_tip"] - 1e-9).all() and (h <= P.LEAF["midrib_half"] + 1e-9).all()
+        if lf["stalk_end"]:
+            ends = lf["centre"] + np.outer([-5.0, 5.0], lf["axis"])
+            h_end = lf["midrib_half_at"](ends)
+            assert np.isclose(h_end.max(), P.LEAF["midrib_half"]) and np.isclose(h_end.min(), P.LEAF["midrib_tip"])
+            # the bold end is the one the stalk joins (`joined` runs out of the -35° leaf along +its axis)
+            a = np.array([math.cos(math.radians(-35)), math.sin(math.radians(-35)), 0.0])
+            assert (ends[int(np.argmax(h_end))] - lf["centre"]) @ a > 0, (lf["centre"], lf["axis"])
         assert all(np.isclose(seats.MELEE_MM, x).any() for x in d), d
         nn = np.array([fr[:3, 2] for fr in st.meta["seat_frames"]])
         assert len(sp.girdle_clashes(o, nn, d, seat_depth=0.0)) == 0  # the girdles keep the pavé gap, tilt and all

@@ -2011,8 +2011,11 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
             approval = gate["approval_views"] or [v["view"] for v in rep["views"]]
         files += job_renders(rep, d)
         reports[opt] = {"gate": gate["verdict"], "catalogue_views": gate["catalogue_views"],
-                        "renders": rep.get("renders", [])}
-    summary = {"name": name, "options": reports, "seats": seat_rep,
+                        "renders": rep.get("renders", []), "render_s": rep["render_s"]}
+    # metal/preset/render_s: what engine/job.py's step_render records and verify judges the renders by (#346)
+    summary = {"name": name, "metal": metal_key(metal, karat), "preset": preset,
+               "render_s": round(sum(r["render_s"] for r in reports.values()), 1),
+               "options": reports, "seats": seat_rep,
                "stones": [{"shape": st.shape, "size_mm": list(st.dims), "material": st.material} for st in stones][:400],
                "verdict": "catalogue" if all(r["gate"] == "catalogue" for r in reports.values()) else "reject"}
     (out_dir / "render_report.json").write_text(json.dumps(summary, indent=1))

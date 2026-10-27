@@ -395,6 +395,33 @@ the judge's stone_layout ≥ 3 (the stones are where the photo has them).
     - **What it shows.** Both pavé fields now meet the designers' skin and plate rules on CB21. The piece is
       still not castable as seated: flow FAILs at 33 feeders, as on #330. That is the perforated-plate
       problem above, and the next step.
+- **Where CB21's 33 feeders come from** (#344, `complex_seats.hot_spot_owners`,
+  `analysis/complex_seats/flow_owners.py`).
+  - **Run:** the same engine as #336 (`run.py CB21 --no-render`, cached mesh, 0 credits, 62 min). It reproduces
+    the result: 225 gems, flow FAIL at 33 (grid median; the counts range 31–40), thickness WARN, and the scoop
+    kept at 34 → 33.
+  - **Rule:** a hot spot is the form's if it lies within 1.5 mm of the unseated form's hot spots, or more than
+    10 mm from every seat. Otherwise it belongs to the field with the nearest seat within 3 mm, and the rest are
+    off-field. Hot spots within 3 mm of each other form one lobe. The run record is
+    `complex_seats/runs/CB21_flow_owners_2026-10-25.json`.
+
+    | where (by position) | hot spots | lobes | thickness mm | seats within |
+    |---|---|---|---|---|
+    | form's own: the cuff ends, y ≈ −31 | 4 | 4 | 3.7–4.1 | 26–46 mm (none) |
+    | **head core**, y 26–31: field 0's lobe of 7, plus 5 off-field round it | **12** | 1 + 4 | 2.9–4.1 | 1.5–5.5 mm |
+    | field 0's arm, x −12 … −26 | 7 | 6 | 1.7–2.1 (one 3.0) | 1.0–3.1 mm |
+    | field 1's arm, x 10 … 30 | 10 | 8 | 1.2–2.5 | 0.8–2.8 mm |
+
+  - **What it shows:**
+    - The AI form had 7 hot spots. The seats add 26: 12 in the head core and 17 along the two pavé arms.
+    - To pass (≤ 21 feeders), at least 12 have to go. The head core alone is 12, but it is out of reach: no
+      concealed line of sight reaches it, which is why the core scoop removed only 20 mm³.
+    - The arms' 17 are lone lobes, 1.2–2.5 mm thick, about 2 mm from a seat. They are the nodes of the
+      perforated plate: metal between neighbouring seat cavities, fed only through the necks between the
+      seats.
+  - **Next:** the arms first. Join each arm's nodes with one solid feed path: a row with no stone, along the
+    arm's midline on the wrist side, to the form's own feeder at the cuff end. Then the head core, either by
+    hollowing the AI form's head before seating or with a pose-back channel.
 - **castfix and the seats** (#135, job step 11b, ring-only on main):
   - **Before:** on CB21, castfix's widened spine ran through the pavé, adding metal within one stone diameter
     of 191 of the 205 seats.

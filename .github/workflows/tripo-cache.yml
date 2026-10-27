@@ -7,6 +7,7 @@
 name: tripo-cache
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
     inputs:
       stage:
@@ -14,9 +15,6 @@ on:
         type: choice
         options: [backfill, list]
         default: list
-  push:
-    branches-ignore: [main]
-    paths: [analysis/tripo_cache/RUN]
 
 permissions:
   contents: write

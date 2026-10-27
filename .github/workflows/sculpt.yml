@@ -6,10 +6,8 @@
 name: sculpt
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
-  push:
-    branches: [claude/elegant-tesla-0rm92x, claude/sculpt-291]
-    paths: [analysis/sculpt/RUN]
 
 permissions:
   contents: write   # the publish job commits analysis/sculpt/out/ to the branch

@@ -279,10 +279,13 @@ def render_piece(mesh, gems, out: Path, name: str) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     if R.find_blender() is not None:
         files = R.render_job(mesh, gems, out, metal='yellow', karat='18k', name=name)
-        rep = json.loads((out / 'render_report.json').read_text())
-        return {'renderer': 'blender', 'files': [Path(f).name for f in files],
-                'views': [{k: v.get(k) for k in ('view', 'png', 'verdict')} for v in rep.get('views', [])],
-                'gate': rep.get('gate')}
+        rep = json.loads((out / 'render_report.json').read_text())  # the two-option summary (#302, #346)
+        views = []
+        for opt in rep.get('options') or {}:
+            orep = json.loads((out / opt / 'render_report.json').read_text())
+            views += [{'option': opt, **{k: v.get(k) for k in ('view', 'png', 'verdict')}} for v in orep.get('views', [])]
+        return {'renderer': 'blender', 'files': [str(Path(f).relative_to(out)) for f in files], 'views': views,
+                'gate': {opt: o.get('gate') for opt, o in (rep.get('options') or {}).items()}}
     import judge as J
     from PIL import Image
     views = {'hero': (35, 25, 0), 'front': (0, 0, 0), 'side': (90, 0, 0), 'top': (0, 89, 0)}
