@@ -531,21 +531,34 @@ RISE_STEP_DEG = 1.0   # the risen band is resampled this fine (the intent's 5 de
 RISE_SECTOR_DEG = 60.0  # the head's metal is looked for over the band within this arc of the head
 
 
-def head_gap(d: dict, path: dict, heads: list, theta: np.ndarray) -> np.ndarray:
+RISE_STONE_CLEAR_MM = 0.1  # a risen shoulder stops this short of any of the head's stones (a pavilion below its plate)
+
+
+def stone_envelope(st):
+    """A stone's volume, conservatively (manifold3d): a cone from the girdle (Ø its length) down to the culet
+    (0.45 x its width) and a crown cylinder 0.2 x its width up, placed by its frame."""
+    import manifold3d as m3d
+    D, W = max(st.size_mm), min(st.size_mm)
+    pav, crown = 0.45 * W, 0.2 * W
+    body = (m3d.Manifold.cylinder(pav, 0.0, D / 2, 48).translate([0.0, 0.0, -pav])
+            + m3d.Manifold.cylinder(crown, D / 2, D / 2, 48))
+    M = stone_frame(st.position, st.direction, st.x_axis)
+    return body.transform(M[:3, :4].tolist())
+
+
+def head_gap(d: dict, path: dict, heads: list, theta: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Per theta (degrees from the head, both sides): the height from the band's top up to the nearest head metal,
-    radially, from three points across the band (its centre line and +-w/3; the least of them and of the two sides).
-    NaN where no head metal is above the band within RISE_SECTOR_DEG."""
+    and up to the nearest of the head's stones, radially, from three points across the band (its centre line and
+    +-w/3; the least of them and of the two sides). NaN where nothing is above the band within RISE_SECTOR_DEG."""
     import seats
     import trimesh
-    ms = []
+    metal, gems = [], []
     for p in heads:
         for sh in [p.shape, *p.retainers]:
             m = robust_manifold(sh, 0.02, 8.0)
             if not m.is_empty():
-                ms.append(seats.manifold_to_trimesh(m))
-    if not ms:
-        return np.full(len(theta), np.nan)
-    mesh = trimesh.util.concatenate(ms)
+                metal.append(seats.manifold_to_trimesh(m))
+        gems += [seats.manifold_to_trimesh(stone_envelope(st)) for st in p.stones]
     th_p = np.asarray(path["theta"], float)
     O, D, idx = [], [], []
     for i, a in enumerate(theta):
@@ -560,16 +573,18 @@ def head_gap(d: dict, path: dict, heads: list, theta: np.ndarray) -> np.ndarray:
                 O.append(u * (r - 0.02) + [0.0, yc + dy, 0.0])
                 D.append(u)
                 idx.append(i)
-    gap = np.full(len(theta), np.nan)
-    if not O:
-        return gap
-    loc, ray, _ = mesh.ray.intersects_location(np.array(O), np.array(D), multiple_hits=False)
-    O, idx = np.array(O), np.array(idx)
-    for L, k in zip(loc, ray):
-        g = float(np.linalg.norm(L - O[k])) - 0.02
-        i = idx[k]
-        gap[i] = g if not np.isfinite(gap[i]) else min(gap[i], g)
-    return gap
+    out = []
+    for ms in (metal, gems):
+        gap = np.full(len(theta), np.nan)
+        if O and ms:
+            mesh = trimesh.util.concatenate(ms)
+            loc, ray, _ = mesh.ray.intersects_location(np.array(O), np.array(D), multiple_hits=False)
+            for L, k in zip(loc, ray):
+                g = float(np.linalg.norm(L - O[k])) - 0.02
+                i = idx[k]
+                gap[i] = g if not np.isfinite(gap[i]) else min(gap[i], g)
+        out.append(gap)
+    return out[0], out[1]
 
 
 def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: list) -> dict:
@@ -585,8 +600,8 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
     th = np.arange(0.0, 180.0 + 1e-9, RISE_STEP_DEG)
     fine = {k: np.interp(th, base["theta"], base[k]) for k in ("w", "t", "y", "r_in")}
     fine["theta"] = th
-    gap = head_gap(d, {**fine, "mirror": sh["path"].get("mirror", True)}, heads, th)
-    t_new, reach = SH.shoulder_rise(th, fine["t"], gap)
+    gap, gem = head_gap(d, {**fine, "mirror": sh["path"].get("mirror", True)}, heads, th)
+    t_new, reach = SH.shoulder_rise(th, fine["t"], gap, cap=gem - RISE_STONE_CLEAR_MM)
     if reach is None:
         report.append({"element": "shank", "rise": "no head metal within reach over the band"})
         return d
@@ -596,6 +611,17 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
                    "t": [round(float(v), 4) for v in t_new], "mirror": sh["path"].get("mirror", True)}
     sh2["params"] = {**sh2["params"], "shaped": True}
     rebuilt = build_bands(d2, report)
+    import manifold3d as m3d
+
+    def solid(parts):
+        ms = [robust_manifold(p.shape, 0.005, 5.0) for p in parts]
+        return m3d.Manifold.batch_boolean(ms, m3d.OpType.Add) if len(ms) > 1 else ms[0]
+    # the head's cutters (its seats, light holes, a claw head's deep seat) reach below the head: they would carve the
+    # risen shoulder into ragged horns. They keep cutting the band as it was; the rise itself (which stops short of
+    # every stone) is theirs no more, so a light hole may end in the shoulder
+    rise = solid(rebuilt) - solid(bands)
+    for p in heads:
+        p.cutters = [robust_manifold(c, 0.005, 5.0) - rise for c in p.cutters]
     for p in bands:
         asm.parts.remove(p)
     asm.add(*rebuilt)
