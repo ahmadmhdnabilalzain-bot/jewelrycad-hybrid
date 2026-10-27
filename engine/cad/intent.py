@@ -300,14 +300,15 @@ def _diamond_rows(n: int, max_rows: int = 9):
 
 
 def cluster_slots(n: int, L: float, W: float, gap: float = 0.06, aspect: float = CLUSTER_ASPECT,
-                  long_axis: str = "v", mirror: bool = False) -> tuple[np.ndarray, str]:
+                  long_axis: str = "v", mirror: bool = False, max_across: int | None = None) -> tuple[np.ndarray, str]:
     """Designer packing of n stones (L along v, W along u), centred, as (u, v) points. 7 is the rose-gold hex
     rosette (1 + 6, pitch = stone + 0.05-0.07); otherwise the stones are packed edge to edge in a marquise (navette)
     outline about `aspect` long along `long_axis` (v: along the finger; u: along the band): rows across the long
     axis, each row a run of touching stones (pitch stone + gap), a row one stone wider or narrower than its
     neighbour nested half a stone over at 0.866 x (stone + gap); two rows of the same count either nest half a stone
     over or stack straight (pitch stone + gap). Every neighbour pair is `gap` apart. Among the row sequences whose
-    widths rise then fall a stone at a time: mirror symmetric about the finger's mid-plane first when `mirror`, then
+    widths rise then fall a stone at a time, and at most `max_across` stones across when the reading counts its rows
+    (H2: "two rows of 4 stones"): mirror symmetric about the finger's mid-plane first when `mirror`, then
     the length / width within 0.6 of the aspect, the narrowest tips (a marquise, not a triangle), the fewest equal
     rows, symmetric end to end, and the nearest the aspect. (grammar.yaml's 1-2-4-2-1 stacks its 2-rows onto the
     4-row: the old fix opened the cluster x1.15 and left gaps between every stone, W2's ovals reading as a cross.)"""
@@ -318,7 +319,10 @@ def cluster_slots(n: int, L: float, W: float, gap: float = 0.06, aspect: float =
     sa, sb = (L, W) if long_axis == "v" else (W, L)  # a stone's size along / across the cluster's long axis
     da, db = math.sqrt(3) / 2 * (sa + gap), sb + gap
     best = None
-    for rows in _diamond_rows(n):
+    seqs = _diamond_rows(n)
+    if max_across and any(max(r) <= max_across for r in seqs):
+        seqs = [r for r in seqs if max(r) <= max_across]
+    for rows in seqs:
         eq = [t for t in range(len(rows) - 1) if rows[t] == rows[t + 1]]
         for stack in itertools.product((False, True), repeat=len(eq)):
             stacked = {t for t, st in zip(eq, stack) if st}
@@ -927,7 +931,12 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
         words = " ".join([spec.notes or ""] + [x.setting_detail or "" for x in spec.stones]).lower()
         said = ("v" if re.search(r"along the (finger|hand)|north.south", words) else
                 "u" if re.search(r"across the (finger|hand)|along the band|east.west", words) else None)
-        layouts = {ax: cluster_slots(g.count, L, W, long_axis=ax, mirror=spec.symmetry == "mirror") for ax in ("v", "u")}
+        rows_said = g.rows or None  # the reading's own row count, else its words ("two rows of 4 stones")
+        m_rows = re.search(r"\b(two|three|four|2|3|4) rows\b", words)
+        if rows_said is None and m_rows:
+            rows_said = {"two": 2, "three": 3, "four": 4}.get(m_rows.group(1), None) or int(m_rows.group(1))
+        layouts = {ax: cluster_slots(g.count, L, W, long_axis=ax, mirror=spec.symmetry == "mirror",
+                                     max_across=rows_said) for ax in ("v", "u")}
         axis, how_axis, tried = said, (f"the reading: '{re.search(r'(along|across) the (finger|hand|band)', words).group(0)}'"
                                        if said else None), []
         if axis is None:
