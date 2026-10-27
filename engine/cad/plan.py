@@ -407,7 +407,8 @@ def build_cluster(d: dict, e: dict, karat: int) -> tuple[Part, np.ndarray]:
 
 
 CLUSTER_GAP = (0.05, 0.1)  # girdle to girdle between packed cluster stones (W2's ovals touch with shared claws)
-CLUSTER_NEIGHBOUR_MM = 0.7  # stones whose girdles come this close in the intent are neighbours, packed together
+CLUSTER_NEIGHBOUR_MM = 0.7  # stones whose girdles come this close in the intent are neighbours, packed together,
+CLUSTER_NEIGHBOUR_REL = 0.2  # and no farther than this x the smallest stone's width
 
 
 def _girdle_outline(s: dict, n: int = 96) -> np.ndarray:
@@ -438,7 +439,8 @@ def pack_cluster(st: list[dict], gap=CLUSTER_GAP, iters: int = 400) -> tuple[lis
     """A cluster's stones packed edge to edge on their dome, the way a designer lays them: the intent gives which
     stones, their order and the outline; on a curved dome its spacing opens (the stones tilt apart) and its ends stand
     off. Each stone slides along the dome (a sphere fitted to the stone centres; each keeps its own height over it and
-    turns with it) toward its neighbours (girdles within CLUSTER_NEIGHBOUR_MM in the intent) until every neighbour pair
+    turns with it) toward its neighbours (girdles within CLUSTER_NEIGHBOUR_MM, at most CLUSTER_NEIGHBOUR_REL x the
+    smallest width, in the intent) until every neighbour pair
     is `gap` apart girdle to girdle; any other pair closer than gap[0] is pushed apart; mirror partners about x = 0
     stay mirrored. Returns the moved stones and {before, after} girdle gaps per neighbour pair."""
     st = [dict(s) for s in st]
@@ -455,7 +457,9 @@ def pack_cluster(st: list[dict], gap=CLUSTER_GAP, iters: int = 400) -> tuple[lis
     mirror = [int(np.argmin(np.linalg.norm(P * [-1, 1, 1] - p, axis=1))) for p in P]
     mirror = [m if np.linalg.norm(P[m] * [-1, 1, 1] - P[i]) < 0.05 else None for i, m in enumerate(mirror)]
     O = [_girdle_outline(s) for s in st]
-    nb = [(i, j) for i in range(n) for j in range(i + 1, n) if _girdle_gap(O[i], O[j])[0] <= CLUSTER_NEIGHBOUR_MM]
+    wmin = min(min(s["size_mm"]) for s in st)
+    reach = min(CLUSTER_NEIGHBOUR_MM, CLUSTER_NEIGHBOUR_REL * wmin)  # H2's 1.4 mm rounds: a diagonal 0.54 apart is not
+    nb = [(i, j) for i in range(n) for j in range(i + 1, n) if _girdle_gap(O[i], O[j])[0] <= reach]
     before = {f"{i}-{j}": round(_girdle_gap(O[i], O[j])[0], 3) for i, j in nb}
     target = (gap[0] + gap[1]) / 2
     for _ in range(iters):
@@ -467,21 +471,21 @@ def pack_cluster(st: list[dict], gap=CLUSTER_GAP, iters: int = 400) -> tuple[lis
                 if (i, j) in nb or g < gap[0]:
                     err = g - target
                     worst = max(worst, 0.0 if gap[0] <= g <= gap[1] else abs(err))
-                    u = (b - a) / max(np.linalg.norm(b - a), 1e-9) if g > 1e-6 else (O[j].mean(0) - O[i].mean(0))
+                    u = O[j].mean(0) - O[i].mean(0)  # centre to centre: once girdles cross, the nearest points say nothing
                     u = u / max(np.linalg.norm(u), 1e-9)
                     move[i] += 0.5 * err * u
                     move[j] -= 0.5 * err * u
         if worst == 0.0:
             break
-        for i in range(n):
+        raw = move.copy()
+        for i in range(n):  # mirror partners move as mirror images (averaged from the raw moves, both ways alike)
             if mirror[i] is not None and mirror[i] != i:
-                m = mirror[i]
-                move[i] = 0.5 * (move[i] + move[m] * [-1, 1, 1])
+                move[i] = 0.5 * (raw[i] + raw[mirror[i]] * [-1, 1, 1])
             elif mirror[i] == i:
                 move[i][0] = 0.0
         for i, s in enumerate(st):
             p0 = np.asarray(s["position"], float)
-            p1 = p0 + 0.8 * move[i]
+            p1 = p0 + 0.5 * move[i]
             if not flat:  # back onto the dome at the stone's own height, turned with it
                 r0, r1 = (p0 - ctr) / np.linalg.norm(p0 - ctr), (p1 - ctr) / np.linalg.norm(p1 - ctr)
                 p1 = ctr + r1 * hgt[i]
