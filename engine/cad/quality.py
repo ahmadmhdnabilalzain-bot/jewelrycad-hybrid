@@ -96,15 +96,47 @@ def export_frame(s):
     return export._frame(s)
 
 
-def _metal_near(metal: trimesh.Trimesh, lo, hi, spacing: float):
-    """Surface samples of the metal in the box lo..hi (the faces whose centres fall in it)."""
+def _metal_near(metal: trimesh.Trimesh, lo, hi, spacing: float, centres: cKDTree | None = None):
+    """Surface samples of the metal in the box lo..hi (the faces whose centres fall in it). centres: a KD-tree of
+    metal.triangles_center, so a piece with hundreds of stones does not scan every face per stone."""
     c = metal.triangles_center
-    sel = np.all((c >= lo) & (c <= hi), axis=1)
-    if not sel.any():
+    if centres is not None:
+        lo, hi = np.asarray(lo, float), np.asarray(hi, float)
+        idx = np.asarray(centres.query_ball_point((lo + hi) / 2, float(np.linalg.norm(hi - lo)) / 2), int)
+        idx = idx[np.all((c[idx] >= lo) & (c[idx] <= hi), axis=1)] if len(idx) else idx
+    else:
+        idx = np.nonzero(np.all((c >= lo) & (c <= hi), axis=1))[0]
+    if not len(idx):
         return np.zeros((0, 3))
-    sub = metal.submesh([np.nonzero(sel)[0]], append=True)
+    sub = metal.submesh([idx], append=True)
     n = int(np.clip(sub.area / spacing ** 2, 200, 400_000))
-    return np.asarray(trimesh.sample.sample_surface_even(sub, n, seed=0)[0]) if sub.area > 0 else np.zeros((0, 3))
+    return np.asarray(trimesh.sample.sample_surface(sub, n, seed=0)[0]) if sub.area > 0 else np.zeros((0, 3))
+
+
+def inside_volumes(metal_man, mans, centres) -> np.ndarray:
+    """Each stone body's volume inside the metal, from ONE boolean: all stones (unioned) ∩ metal, its pieces
+    assigned to the stone whose centre is nearest (a per-stone boolean against the whole piece costs ~0.15 s each,
+    minutes on a 200-stone pavé piece)."""
+    import manifold3d as m3d
+    out = np.zeros(len(mans))
+    inter = m3d.Manifold.batch_boolean(list(mans), m3d.OpType.Add) ^ metal_man
+    if inter.volume() <= 0:
+        return out
+    boxes = np.array([np.r_[m.bounding_box()] for m in mans])  # (n, 6): min xyz, max xyz
+    for piece in inter.decompose():
+        v = float(piece.volume())
+        if v <= 0:
+            continue
+        b = np.r_[piece.bounding_box()]
+        near = np.nonzero(np.all(boxes[:, :3] <= b[3:], axis=1) & np.all(boxes[:, 3:] >= b[:3], axis=1))[0]
+        if len(near) == 1:
+            out[near[0]] += v
+        elif len(near):  # a bead or wall touching several stones: split it exactly (a small piece, cheap booleans)
+            for k in near:
+                out[k] += float((piece ^ mans[k]).volume())
+        else:
+            out[cKDTree(np.asarray(centres, float)).query((b[:3] + b[3:]) / 2)[1]] += v
+    return out
 
 
 def max_angular_gap(angles_rad) -> float:
@@ -231,15 +263,17 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
     metal = seats.manifold_to_trimesh(metal_man)
     bodies = [stone_body(s) for s in stones]
     mans = [seats.trimesh_to_manifold(b) for b in bodies]
+    insides = inside_volumes(metal_man, mans, [b.centroid for b in bodies])
+    centres = cKDTree(metal.triangles_center)
     rows, problems = [], []
     for k, (s, b, sm) in enumerate(zip(stones, bodies, mans)):
         se = _export_stone(s)
         vol = float(sm.volume())
-        inside = float((sm ^ metal_man).volume()) if vol > 0 else 0.0
+        inside = float(min(insides[k], vol)) if vol > 0 else 0.0
         lo, hi = b.bounds[0] - 0.5, b.bounds[1] + 0.5
-        M = _metal_near(metal, lo, hi, rules["spacing_mm"])
+        M = _metal_near(metal, lo, hi, rules["spacing_mm"], centres)
         n = int(np.clip(b.area / rules["spacing_mm"] ** 2, 300, 60_000))
-        S = np.asarray(trimesh.sample.sample_surface_even(b, n, seed=0)[0])
+        S = np.asarray(trimesh.sample.sample_surface(b, n, seed=0)[0])
         # the metal touching the stone: within contact_mm of its surface, or inside it (a prong tip biting the crown)
         touch = np.zeros(len(M), bool)
         if len(M):
