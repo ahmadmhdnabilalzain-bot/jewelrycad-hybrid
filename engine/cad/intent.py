@@ -360,7 +360,6 @@ PAVE_MIN_MM = 0.8      # the smallest melee a fill correction sets
 PAVE_WALL_MM = 0.25
 PAVE_CLAW_GAP_MM = 0.25
 PAVE_ROW_GAP_MM = 0.1
-CULET_NOTCH_MM = 0.4      # a low head: the band's notch clears the pavilion by this much each side
 DOME_OVER_T = 0.55       # a D / court band's dome height over its thickness (H6's built section: 0.15 mm down at
 #                          0.6 of a 1.36 half width, 0.6 at 1.2, on T 2.3)    # between two pave rows across a band: their shared beads  # between French-set stones: the V claw they share    # metal each side of a band's pave row (CONV §3 seat wall)
 SPREAD_MAX_ID = 0.25  # a split's shoulders at most this x ID off centre at the head (W2's rope shoulders ~4 mm)
@@ -972,10 +971,10 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
         from cad import ornaments as O
         info["open_deg"] = O.butterfly_open_deg(id_mm)
     if centre is not None and judged_low and culet_above < bandinfo["tt"]:
-        # the culet dips below the band's top: a notch just wide enough for the pavilion where it crosses the band
-        # top, plus CULET_NOTCH_MM; the head's posts still land on the band beside it
-        half = W / 2 * (bandinfo["tt"] - culet_above) / max(pav, 0.1) + CULET_NOTCH_MM
-        info["open_deg"] = round(float(np.degrees(np.arcsin(min(0.9, half / (r0 + bandinfo["tt"]))))), 2)
+        # the culet dips below the band's top: the band bridges on under the head and the culet sits in a closed
+        # pocket cut from above (cad.plan.culet_pockets), never a slot through the band (the coordinator, after H1 /
+        # W3 read "on stilts" over the notch)
+        info["culet_pocket"] = round(float(bandinfo["tt"] - culet_above), 3)
     return elements, joints, stones, info
 
 
@@ -1423,6 +1422,13 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
             spec.head.height_class = overrides["head_height"]
     els, jts, binfo = band(spec, rec, fit, arch, report, overrides)
     hels, hjts, hst, hinfo = head(spec, rec, fit, arch, binfo, report, overrides)
+    if hinfo.get("culet_pocket") and not any(e.template.endswith(".arm") for e in els):
+        for e in els:
+            if e.name == "shank":
+                e.params["culet_pocket"] = True
+                report.append({"element": "shank", "photo": "the head sits low", "sketch": "-",
+                               "intent": f"the culet dips {hinfo['culet_pocket']:.2f} into the band: the band bridges "
+                                         "under the head, the culet in a closed pocket", "why": "cad.plan.culet_pockets"})
     if hinfo.get("open_deg") and not any(e.template.endswith(".arm") for e in els):
         for e in els:
             if e.name == "shank":
