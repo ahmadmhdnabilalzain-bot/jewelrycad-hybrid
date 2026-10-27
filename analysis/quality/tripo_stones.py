@@ -76,6 +76,7 @@ def main(argv=None):
                 row = {'key': key, 'error': f'{type(e).__name__}: {e}'}
             print(json.dumps({k: v for k, v in row.items() if k != 'rows'}), flush=True)
             out.write(json.dumps(row) + '\n')
+            out.flush()
 
 
 if __name__ == '__main__':
