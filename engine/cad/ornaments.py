@@ -1165,9 +1165,11 @@ def butterfly_open_deg(id_mm: float, half_span: float = BUTTERFLY["half_span"]) 
 
 def band_riser(P: np.ndarray, w: float, t: float, profile: str = "d", edge: float = 0.1):
     """The band carried on past its end along P (the section's centre line, ring frame): the shank library's own
-    sweep (cad.shanks._sweep: the same section, its inner edge on the line P - t/2 radially, binormal the finger
-    axis), so where it leaves the band's end there is no step (a round riser, then a rounded rectangle, left the
-    band's end face proud: H3 rounds 3 and 4)."""
+    section (cad.shanks._profile_points: the same polygon and corner round, its inner edge on the line P - t/2
+    radially), set at the band's end exactly as the band's sweep sets it, then swept rotation-minimising, so it
+    leaves the band's end without a step (a round riser, then a rounded rectangle, left the band's end face proud:
+    H3 rounds 3 and 4). The library's own binormal-mode sweep tessellated a riser that leans along the finger into
+    850 k slivers (the D dome's finer sampling, after the track C merge)."""
     from cad import shanks as SH
     from cad.plan import SHANK_TO_RING, _moved
     P = resample(P, 0.2)
@@ -1175,8 +1177,15 @@ def band_riser(P: np.ndarray, w: float, t: float, profile: str = "d", edge: floa
     rad /= np.linalg.norm(rad, axis=1, keepdims=True)
     inner = P - rad * t / 2
     L = np.c_[inner[:, 0], inner[:, 2], -inner[:, 1]]          # ring → the shank library's frame (finger Z, head +Y)
-    n = len(L)
-    solid = SH._sweep(L, np.full(n, w), np.full(n, t), profile=profile, edge=edge, n_sections=min(n, 24))
+    _, r0, s0 = SH._frames(L)
+    poly, rnd = SH._profile_points(w, t, profile, edge)
+    # the section as one closed spline through the polygon resampled every 0.05 (its corners rounded by the spline
+    # within the band's own corner round): a polygon of 3° dome facets swept into a face per facet and tessellated
+    # into slivers
+    Q = resample(np.c_[np.asarray(poly, float), np.zeros(len(poly))], 0.05, closed=True)[:, :2]
+    prof = _spline(np.array([L[0] + r0[0] * dr + s0[0] * da for dr, da in Q]), True)
+    spine = _spline(L, False)
+    solid = cq.Solid.sweep(prof, [], spine, makeSolid=True, isFrenet=False, transitionMode="right")
     return _moved(solid, SHANK_TO_RING)
 
 
