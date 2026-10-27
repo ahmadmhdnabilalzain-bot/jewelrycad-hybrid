@@ -128,6 +128,21 @@ print('fit:', p.style, p.family, round(p.thickness_bottom, 3), p.fit_report)
 assert p.style == 'bypass' and p.id_mm == us7
 check(p, gap_min=C.SIDE_CLEARANCE_MM)
 
+# shoulders that rise into the head: up to the head's underside + the sink where the head is over the band, bridged
+# between claws, falling back past the head over the blend arc, the notch under the culet left alone, never thinner
+th = np.arange(0.0, 181.0)
+gap = np.full(len(th), np.nan)
+gap[6:21] = 1.0
+gap[12:15] = np.nan                  # between two claws: bridged
+t_new, reach = C.shoulder_rise(th, np.full(len(th), 1.7), gap)
+assert reach == 20.0 and abs(t_new[13] - (1.7 + 1.0 + C.RISE_SINK_MM)) < 1e-9, (reach, t_new[13])
+assert np.all(t_new[:6] == 1.7), 'the notch under the culet stays the band'
+assert np.all(t_new >= 1.7) and np.all(t_new[int(20 + C.RISE_BLEND_DEG) + 1:] == 1.7), 'falls back past the head'
+assert np.all(np.diff(t_new[20:40]) <= 1e-12), 'the fall is monotone'
+far = np.where(np.isfinite(gap), 3.0, np.nan)
+assert C.shoulder_rise(th, np.full(len(th), 1.7), far)[1] is None, 'a high head is not reached by a shoulder'
+print('shoulder_rise OK')
+
 # 7. pass bar C4: each designer ring's measured section (analysis/D_classic_rings_sizing, W along the finger x T
 #    radial, every 15 deg from the bottom over its shank) rebuilt within 0.1 mm at the ring's own size
 def section_at(m, b, bore_r):

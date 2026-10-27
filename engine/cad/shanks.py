@@ -493,6 +493,42 @@ def _eye(p):
     return _union(halves)
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Shoulders that rise into the head (the coordinator's W3 / H1 / H6 brief: in every photo the shoulders rise to the
+# halo's or the gallery's underside; no gap and no post shows between the band and the head)
+# ---------------------------------------------------------------------------------------------------------------
+RISE_SINK_MM = 0.25    # the risen shoulder sinks this far into the head's underside, so the two fuse as one body
+RISE_MAX_MM = 2.5      # a head higher than this over the band is a cathedral's job (arches), not a shoulder's
+RISE_BLEND_DEG = 14.0  # past the head's edge the shoulder falls back to the band's own thickness over this arc
+
+
+def shoulder_rise(theta, t, gap, sink=RISE_SINK_MM, max_rise=RISE_MAX_MM, blend_deg=RISE_BLEND_DEG):
+    """The band's thickness with its shoulders risen to the head. theta: degrees from the head (0..180, ascending);
+    t: the band's thickness there; gap: the measured height from the band's top up to the head's metal (NaN where
+    none is over the band: the notch, the basket's opening, past the head). Where the head is within max_rise the
+    shoulder rises to it plus sink; the gaps between those angles (between two claws) are bridged; past the head's
+    last reach the rise falls back to t over blend_deg (smoothstep, tangent both ends). Never thinner than t.
+    Returns (t_new, reach_deg) with reach_deg None when the head is nowhere within reach."""
+    th = np.asarray(theta, float)
+    t = np.asarray(t, float)
+    g = np.asarray(gap, float)
+    ok = np.isfinite(g) & (g <= max_rise)
+    if not ok.any():
+        return t.copy(), None
+    a_h = float(th[ok].max())
+    lift = np.full(len(th), np.nan)
+    lift[ok] = g[ok] + sink
+    inside = th <= a_h
+    first = float(th[ok].min())
+    lift[inside & (th >= first)] = np.interp(th[inside & (th >= first)], th[ok], lift[ok])
+    lift[inside & (th < first)] = np.nan  # under the head's centre (the notch, the stone): left to the band
+    edge = float(lift[np.nonzero(ok)[0][-1]])
+    out = th > a_h
+    lift[out] = edge * (1.0 - _smooth((th[out] - a_h) / blend_deg))
+    lift = np.where(np.isfinite(lift), np.maximum(lift, 0.0), 0.0)
+    return t + lift, a_h
+
+
 BUILDERS = {'plain': _plain, 'open': _plain, 'split': _split, 'bypass': _bypass, 'crossover': _crossover,
             'spiral': _spiral, 'multirow': _multirow, 'cuff': _cuff, 'twist': _twist, 'eye': _eye}
 
