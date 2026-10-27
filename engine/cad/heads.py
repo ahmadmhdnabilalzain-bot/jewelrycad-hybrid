@@ -364,9 +364,12 @@ def _claw_solid(base, girdle_pt, tip, d_base: float, d_tip: float, kind: str, no
 
 
 def _segments(r: float) -> int:
-    """Circle segments of a sphere of radius r at the production chord (cad.types.CHORD_MM)."""
-    from cad.types import CHORD_MM
-    return int(min(256, max(24, math.ceil(math.pi / math.acos(max(-1.0, 1 - CHORD_MM / max(r, 1e-3)))))))
+    """Circle segments of a sphere of radius r at the production tessellation (cad.types): within CHORD_MM of the
+    surface and turning at most ANGLE_DEG between facets (24 segments on a 0.3 mm claw turned 15 deg: the quality
+    gate's detail check, turn p95 6.4 > 5 deg on W3's and H1's heads)."""
+    from cad.types import ANGLE_DEG, CHORD_MM
+    by_chord = math.ceil(math.pi / math.acos(max(-1.0, 1 - CHORD_MM / max(r, 1e-3))))
+    return int(min(256, max(by_chord, math.ceil(360.0 / ANGLE_DEG))))
 
 
 def _claw_path(base, mid, tip, n_post: int = 3, n_arc: int = 5):
