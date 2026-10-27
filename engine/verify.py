@@ -514,6 +514,9 @@ def undeliverable_steps(steps) -> list[str]:
             why.append(f'{name}: module missing ({rep})')
         elif name in READING_STEPS and st in ('failed', 'skipped'):
             why.append(f'{name} {st}: {rep}')
+        elif name == 'quality' and (st == 'failed' or s.get('verdict') == 'fail'):  # cad.quality's gate (#294)
+            why.append(f'quality gate rejected the piece: {(s.get("report") or {}).get("summary", rep)}'
+                       if isinstance(s.get('report'), dict) else f'quality {st}: {rep}')
     return why
 
 

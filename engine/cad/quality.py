@@ -113,16 +113,118 @@ def max_angular_gap(angles_rad) -> float:
     return float(np.degrees(gaps.max()))
 
 
+def _xyz(p) -> list:
+    return [round(float(v), 2) for v in p]
+
+
+def reject(check: str, what: str, where, value, bar, unit: str = "") -> dict:
+    """One reason a piece is not delivered (founder bar G4): the check, what failed, the place (a point in the
+    piece's frame, mm, or 'whole piece') and the number against its bar."""
+    return {"check": check, "what": what, "where": _xyz(where) if where is not None and not isinstance(where, str)
+            else (where or "whole piece"), "value": value, "bar": bar, "unit": unit}
+
+
+def reject_text(r: dict) -> str:
+    w = r["where"]
+    at = f"at ({w[0]:g}, {w[1]:g}, {w[2]:g}) mm" if isinstance(w, list) else f"on the {w}"
+    return f"{r['check']}: {r['what']} {r['value']}{r['unit']} vs bar {r['bar']}{r['unit']} {at}"
+
+
+def worst_cell(P, vals, higher_is_worse: bool = True, cell: float = 2.0, min_n: int = 12):
+    """The cell-mm cube whose median value is worst: (its points' median position, that median)."""
+    P, vals = np.asarray(P, float), np.asarray(vals, float)
+    ok = np.isfinite(vals)
+    P, vals = P[ok], vals[ok]
+    if not len(vals):
+        return None, None
+    key = np.floor(P / cell).astype(np.int64)
+    uniq, inv = np.unique(key, axis=0, return_inverse=True)
+    inv = inv.reshape(-1)
+    best, at = None, None
+    counts = np.bincount(inv)
+    need = min(min_n, int(counts.max()))  # a coarse mesh has few samples per cell: its fullest cells count
+    for c in range(len(uniq)):
+        sel = inv == c
+        if counts[c] < need:
+            continue
+        m = float(np.median(vals[sel]))
+        if best is None or (m > best if higher_is_worse else m < best):
+            best, at = m, np.median(P[sel], axis=0)
+    return at, best
+
+
+def wobble_map(mesh: trimesh.Trimesh, radius: float = 0.12, seed: int = 0):
+    """finish_surface's plain-metal wobble per query point: (points, residual µm), plain metal only."""
+    import finish_surface as FS
+    P, N, _ = FS.samples(mesh, radius / 6.5, seed)
+    tree = cKDTree(P)
+    qi = FS._queries(len(P))
+    Pc, Nc, _ = FS.samples(mesh, FS.PLAIN_R / 6.5, seed + 3)
+    tc = cKDTree(Pc)
+    rms, plain = np.empty(len(qi)), np.zeros(len(qi), bool)
+    for c in FS._chunks(len(qi)):
+        q, qn = P[qi[c]], N[qi[c]]
+        _, idx, ok = FS._neighbours(tree, q, 128, radius)
+        coef, res, w, _, _ = FS.quadric_fit(q, qn, P, N, idx, ok)
+        rms[c] = np.sqrt((w * res ** 2).sum(1) / np.maximum(w.sum(1), 1)) * 1000
+        _, idc, okc = FS._neighbours(tc, q, 128, FS.PLAIN_R)
+        d_, e_, f_ = coef[:, 3], coef[:, 4] / 2, coef[:, 5]
+        kmax = 2 * (np.abs(d_ + f_) / 2 + np.sqrt(((d_ - f_) / 2) ** 2 + e_ ** 2))
+        plain[c] = (FS._spread(qn, Nc, idc, okc) <= FS.FEATURE_DEG) & (kmax <= 1 / (2 * radius))
+    return P[qi][plain], rms[plain]
+
+
+def soft_edge_map(mesh: trimesh.Trimesh, spacing: float = 0.03, seed: int = 0):
+    """finish_surface.edge_crispness per feature point: (points, turn radius mm)."""
+    import finish_surface as FS
+    P, N, s = FS.samples(mesh, spacing, seed)
+    tree = cKDTree(P)
+    N = FS.denoised_normals(P, N, tree, 1.6 * s)
+    qi = FS._queries(len(P))
+    rad, spread = np.full(len(qi), np.inf), np.empty(len(qi))
+    for c in FS._chunks(len(qi)):
+        q, qn = P[qi[c]], N[qi[c]]
+        d, idx, ok = FS._neighbours(tree, q, 128, 6 * s)
+        spread[c] = FS._spread(qn, N, idx, ok)
+        dots = np.einsum("nkj,nj->nk", N[idx], qn)
+        use = ok & (dots > -0.5) & (d >= 2.0 * s)
+        rate = np.where(use, np.arccos(np.clip(dots, -1, 1)) / np.where(use, d, 1.0), 0.0).max(1)
+        rad[c] = 1.0 / np.maximum(rate, 1e-6)
+    feat = spread > FS.FEATURE_DEG
+    return P[qi][feat], rad[feat]
+
+
+def coarse_map(mesh: trimesh.Trimesh):
+    """detail_metrics' chord error per smooth facet pair: (edge midpoints, sag µm)."""
+    import detail_metrics as DM
+    m = mesh
+    if not len(m.face_adjacency):
+        return np.zeros((0, 3)), np.zeros(0)
+    t, adj = m.face_adjacency_angles, m.face_adjacency
+    e = m.vertices[m.face_adjacency_edges]
+    ev = e[:, 1] - e[:, 0]
+    elen = np.linalg.norm(ev, axis=1)
+    u = ev / np.maximum(elen, 1e-12)[:, None]
+    dv = m.triangles_center[adj[:, 0]] - m.triangles_center[adj[:, 1]]
+    dperp = np.linalg.norm(dv - (dv * u).sum(axis=1)[:, None] * u, axis=1)
+    sm = (t > math.radians(DM.FLAT_DEG)) & (t < math.radians(DM.CREASE_DEG)) & (dperp > 0) & (elen > 0)
+    fa = m.area_faces
+    h = np.maximum(2 * fa[adj[:, 0]], 2 * fa[adj[:, 1]]) / np.maximum(elen, 1e-12)
+    sag = (t / np.maximum(dperp, 1e-12)) * h ** 2 / 8.0 * 1000
+    return e.mean(axis=1)[sm], sag[sm]
+
+
 def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = None) -> dict:
     """Every stone against the metal (a manifold3d Manifold). {'pass', 'stones', 'problems', 'rows'}.
     expected: the design intent's stone count; fewer placed stones is a missing seat."""
     import seats
     stones = list(stones)
-    missing = []
+    missing, rejects = [], []
     if expected is not None and len(stones) < expected:
         missing = [f"missing seats: {len(stones)} of the intent's {expected} stones placed"]
+        rejects.append(reject("stones", "missing seats: stones placed", None, len(stones), expected))
     if not stones:
-        return {"pass": not missing, "stones": 0, "problems": missing, "rows": []}
+        return {"pass": not missing, "stones": 0, "problems": missing, "rows": [], "rejects": rejects}
     metal = seats.manifold_to_trimesh(metal_man)
     bodies = [stone_body(s) for s in stones]
     mans = [seats.trimesh_to_manifold(b) for b in bodies]
@@ -161,15 +263,26 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
                "metal_share": round(inside / vol, 4) if vol > 0 else None, "contacts": int(len(touch)),
                "max_gap_deg": round(gap, 1), "retained": retained}
         why = []
+        tag = f"stone {k} ({se.shape} {'×'.join(f'{x:g}' for x in se.size_mm)} {se.setting})"
+        pos = se.position
         if vol > 0 and inside / vol > rules["sunk"]:
             why.append(f"sunk: {100 * inside / vol:.0f} % of the stone inside metal (no seat cut)")
+            rejects.append(reject("stones", f"{tag} sunk, share inside metal", pos, round(100 * inside / vol, 1),
+                                  round(100 * rules["sunk"], 1), " %"))
         if not len(touch):
             why.append("floating: no metal touches it")
+            # the gap to the nearest metal: its surface points near the stone, else the nearest vertex of the piece
+            dmin = float(cKDTree(S).query(M)[0].min()) if len(M) else float(cKDTree(S).query(metal.vertices)[0].min())
+            rejects.append(reject("stones", f"{tag} floating, nearest metal", pos, round(dmin, 3),
+                                  rules["contact_mm"], " mm"))
         else:
             if gap > rules["max_gap_deg"]:
                 why.append(f"not cradled: the metal touches one side only (gap {gap:.0f}°)")
+                rejects.append(reject("stones", f"{tag} not cradled, contact gap", pos, round(gap, 1),
+                                      rules["max_gap_deg"], "°"))
             if not retained:
                 why.append("not retained: no metal over the girdle")
+                rejects.append(reject("stones", f"{tag} not retained, metal points over the girdle", pos, 0, ">= 1"))
         row["problems"] = why
         rows.append(row)
         problems += [f"stone {k} ({se.shape} {'×'.join(f'{x:g}' for x in se.size_mm)} {se.setting}): {w}" for w in why]
@@ -184,9 +297,11 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
         if ov > rules["clash_mm3"]:
             clashes.append((i, j, round(ov, 4)))
             problems.append(f"stones {i} and {j} overlap ({ov:.3f} mm³)")
+            rejects.append(reject("stones", f"stones {i} and {j} overlap", (P[i] + P[j]) / 2, round(ov, 4),
+                                  rules["clash_mm3"], " mm³"))
     problems = missing + problems
     return {"pass": not problems, "stones": len(stones), "problems": problems, "rows": rows,
-            "clashes": clashes}
+            "clashes": clashes, "rejects": rejects}
 
 
 def gauge_check(mesh: trimesh.Trimesh, kind=None, karat=None, report=None, solid=None) -> dict:
@@ -198,8 +313,26 @@ def gauge_check(mesh: trimesh.Trimesh, kind=None, karat=None, report=None, solid
     fails = [k for k, c in checks.items() if (c or {}).get("verdict") == "fail"]
     if report.get("verdict") == "fail" and not fails:
         fails = [report.get("reason") or "fail"]
+    rejects = []
+    for k in fails:
+        c = checks.get(k) or {}
+        locs = [x for x in (c.get("locations") or []) if x.get("level") == "fail"]
+        for key in ("open_surfaces", "islands", "nested_shells", "fusing_pairs", "thin_prongs", "sealed_cavities"):
+            locs += [x for x in (c.get(key) or []) if isinstance(x, dict)]
+        reasons = c.get("reasons") or [report.get("reason") or k]
+        if locs:
+            for x in locs[:5]:
+                where = x.get("centre") or x.get("point") or x.get("center")
+                val = x.get("thickness_mm", x.get("gap_mm", x.get("area_mm2", x.get("volume_mm3"))))
+                rejects.append(reject("gauges", f"{k}: {x.get('class') or reasons[0]}", where, val,
+                                      x.get("floor_mm", x.get("fail_floor_mm", "castable")), " mm"
+                                      if "thickness_mm" in x or "gap_mm" in x else ""))
+        else:
+            ex = {e: v for e, v in (report.get("extremes") or {}).items() if e.startswith(k)}
+            rejects.append(reject("gauges", f"{k}: {reasons[0]}", None, next(iter(ex.values()), report.get("reason")),
+                                  "not fail"))
     return {"pass": report.get("verdict") != "fail", "verdict": report.get("verdict"), "failing": fails,
-            "reason": report.get("reason")}
+            "reason": report.get("reason"), "rejects": rejects}
 
 
 def polish_check(mesh: trimesh.Trimesh, noise: dict | None = None, rules: dict = POLISH) -> dict:
@@ -227,7 +360,23 @@ def surface_check(mesh: trimesh.Trimesh, measured: dict | None = None, polish: d
         failing.append(f"edge_share {m.get('edge_share')} > {EDGE_SHARE_MAX}: no smooth surface to polish")
     pol = polish if polish is not None else polish_check(mesh)
     failing += pol.get("failing", [])
-    return {"pass": not failing, "failing": failing, "metrics": h["metrics"], "measured": m, "polish": pol}
+    rejects = []
+    if failing:
+        P, v = wobble_map(mesh)
+        at, worst = worst_cell(P, v)
+        bad = {k: r for k, r in h["metrics"].items() if not r.get("ok", True)} if isinstance(h.get("metrics"), dict) \
+            else {}
+        for k, r in bad.items():
+            rejects.append(reject("surface", f"lumpy surface: {k}", at, r.get("value"), r.get("bar"),
+                                  " um" if k.endswith("_um") else "°" if k.endswith("_deg") else ""))
+        if not pol["pass"]:
+            rejects.append(reject("surface", f"lumpy skin: plain-metal wobble (worst 2 mm cell {worst:.2f} um)"
+                                  if worst is not None else "lumpy skin: plain-metal wobble", at, pol["noise_um"],
+                                  pol["bar_um"], " um"))
+        if any(f.startswith("edge_share") for f in failing):
+            rejects.append(reject("surface", "crumpled: edge share", None, m.get("edge_share"), EDGE_SHARE_MAX))
+    return {"pass": not failing, "failing": failing, "metrics": h["metrics"], "measured": m, "polish": pol,
+            "rejects": rejects}
 
 
 def provenance_check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None, rules: dict = PROVENANCE) -> dict:
@@ -236,9 +385,13 @@ def provenance_check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None, r
         return {"pass": True, "graded": False}
     d, _ = cKDTree(np.asarray(reference.vertices)).query(np.asarray(mesh.vertices),
                                                          distance_upper_bound=rules["tol_mm"])
-    share = float(np.isfinite(d).mean()) if len(d) else 0.0
+    on = np.isfinite(d)
+    share = float(on.mean()) if len(d) else 0.0
     ok = share <= rules["max_share"]
-    return {"pass": ok, "graded": True, "share": round(share, 4),
+    rejects = [] if ok else [reject("provenance", "raw reference (Tripo) surface: share of vertices",
+                                    np.median(np.asarray(mesh.vertices)[on], axis=0), round(100 * share, 1),
+                                    round(100 * rules["max_share"], 1), " %")]
+    return {"pass": ok, "graded": True, "share": round(share, 4), "rejects": rejects,
             "failing": [] if ok else [f"{100 * share:.1f} % of the vertices are the raw reference's (ledger #59: "
                                       f"Tripo is a reference only)"]}
 
@@ -258,7 +411,22 @@ def detail_check(mesh: trimesh.Trimesh, designer: trimesh.Trimesh | None = None,
         fl = DM.floor_check(m, {k: v for k, v in DM.DESIGNER.items() if k != "faces_per_mm2"})
         out["designer_floor"] = fl
         fails += [f"{k} {a:g} vs the median designer {b:g}" for k, (a, b) in fl["worse"].items()]
-    return out | {"pass": not fails, "failing": fails}
+    rejects = []
+    if fails:
+        P, sag = coarse_map(mesh)
+        at, worst = worst_cell(P, sag)
+        for f in fails:
+            val, bar = _value_bar(f)
+            rejects.append(reject("detail", f"less detail: {f} (coarsest 2 mm cell: chord {worst:.1f} um)"
+                                  if worst is not None else f"less detail: {f}", at, val, bar))
+    return out | {"pass": not fails, "failing": fails, "rejects": rejects}
+
+
+def _value_bar(text: str):
+    """(value, bar) of a detail fail text: 'chord p95 57.8 um > 10.0', 'chord_um 30 vs designer 18.46'."""
+    import re
+    nums = re.findall(r"-?\d+(?:\.\d+)?(?:e-?\d+)?", re.sub(r"p\d+", "", text))
+    return (float(nums[0]), float(nums[-1])) if len(nums) >= 2 else (text, "pass")
 
 
 def edge_check(mesh: trimesh.Trimesh, intent: trimesh.Trimesh | None = None,
@@ -278,7 +446,19 @@ def edge_check(mesh: trimesh.Trimesh, intent: trimesh.Trimesh | None = None,
         out[tag] = want
         if want is not None and (got is None or got < keep * want):
             fails.append(f"edge crispness {got} under {keep:g} × the {tag}'s {want}")
-    return out | {"pass": not fails, "failing": fails}
+    rejects = []
+    if fails:
+        P, rad = soft_edge_map(mesh)
+        at, worst = worst_cell(P, rad)
+        if at is None:  # rounded off so far that no edge is left: the place is where the reference's crispest edge is
+            ref = intent if intent is not None else designer
+            at, _ = worst_cell(*soft_edge_map(ref), higher_is_worse=False)
+        for tag in ("intent", "designer"):
+            if out.get(tag) is not None and (got is None or got < keep * out[tag]):
+                rejects.append(reject("edges", f"soft edges: crispness vs the {tag}'s (softest 2 mm cell turns over "
+                                      f"{worst:.3f} mm)" if worst is not None else f"soft edges vs the {tag}'s",
+                                      at, got if got is not None else 0.0, round(keep * out[tag], 3)))
+    return out | {"pass": not fails, "failing": fails, "rejects": rejects}
 
 
 def gate(mesh: trimesh.Trimesh, stones=(), *, metal=None, kind=None, karat=None, intent=None, designer=None,
@@ -287,27 +467,43 @@ def gate(mesh: trimesh.Trimesh, stones=(), *, metal=None, kind=None, karat=None,
     manifold3d Manifold when the caller has one; reference: the Tripo sketch in the job's frame (provenance);
     expected_stones: the intent's stone count (missing seats). Returns {'verdict': 'pass' | 'escalate', 'failing',
     'checks'}."""
+    import time
+
     import seats
-    out = {}
+    out, secs, t0 = {}, {}, time.time()
     if metal is None and ("stones" in checks or "gauges" in checks):
         metal = seats.trimesh_to_manifold(mesh)
+    def timed(name, fn, *a, **kw):
+        t = time.time()
+        out[name] = fn(*a, **kw)
+        secs[name] = round(time.time() - t, 2)
+
     if "stones" in checks:
-        out["stones"] = stone_checks(metal, stones, expected=expected_stones)
+        timed("stones", stone_checks, metal, stones, expected=expected_stones)
     if "gauges" in checks:
-        out["gauges"] = gauge_check(mesh, kind, karat, castability, solid=metal)
+        timed("gauges", gauge_check, mesh, kind, karat, castability, solid=metal)
     if "surface" in checks or "edges" in checks:
         import finish_metrics as FM
+        t = time.time()
         fm = FM.measure(mesh, parts=("surface",))
+        secs["finish_measure"] = round(time.time() - t, 2)
         if "surface" in checks:
-            out["surface"] = surface_check(mesh, fm)
+            timed("surface", surface_check, mesh, fm)
         if "edges" in checks:
-            out["edges"] = edge_check(mesh, intent, designer, measured=fm)
+            timed("edges", edge_check, mesh, intent, designer, measured=fm)
     if "detail" in checks:
-        out["detail"] = detail_check(mesh, designer, regions=regions)
+        timed("detail", detail_check, mesh, designer, regions=regions)
     if "provenance" in checks:
-        out["provenance"] = provenance_check(mesh, reference)
+        timed("provenance", provenance_check, mesh, reference)
+    secs["total"] = round(time.time() - t0, 2)
     failing = [k for k, c in out.items() if not c["pass"]]
-    return {"verdict": "escalate" if failing else "pass", "failing": failing, "checks": out}
+    rejects = [r for k in failing for r in (out[k].get("rejects") or [])]
+    for k in failing:  # never a reject without its reason (G4)
+        if not out[k].get("rejects"):
+            why = out[k].get("problems") or out[k].get("failing") or ["fail"]
+            rejects.append(reject(k, str(why[0]), None, "fail", "pass"))
+    return {"verdict": "escalate" if failing else "pass", "failing": failing, "rejects": rejects, "checks": out,
+            "seconds": secs}
 
 
 def gate_assembly(asm, **kw) -> dict:
@@ -339,7 +535,9 @@ def step_quality(mesh, stones=(), kind="ring", karat=None, intent=None, designer
     rep = gate(mesh, stones, metal=metal, kind=kind, karat=karat, intent=intent, designer=designer,
                castability=castability, reference=reference, expected_stones=expected_stones, checks=checks)
     record = {"verdict": "pass" if rep["verdict"] == "pass" else "fail", "gate": rep["verdict"],
-              "failing": rep["failing"], "summary": summary(rep), "checks": _brief(rep["checks"])}
+              "failing": rep["failing"], "summary": summary(rep), "rejects": rep["rejects"][:20],
+              "seconds": rep["seconds"],
+              "checks": _brief(rep["checks"])}
     return rep, record
 
 
@@ -356,9 +554,6 @@ def _brief(checks: dict) -> dict:
 def summary(rep: dict) -> str:
     if rep["verdict"] == "pass":
         return "quality gate: pass"
-    parts = []
-    for k in rep["failing"]:
-        c = rep["checks"][k]
-        why = c.get("problems") or c.get("failing") or []
-        parts.append(f"{k}: " + "; ".join(map(str, why[:2])))
-    return "quality gate: escalate (" + " | ".join(parts) + ")"
+    rs = rep.get("rejects") or []
+    return "quality gate: escalate (" + " | ".join(reject_text(r) for r in rs[:4]) + \
+        (f" | +{len(rs) - 4} more" if len(rs) > 4 else "") + ")"

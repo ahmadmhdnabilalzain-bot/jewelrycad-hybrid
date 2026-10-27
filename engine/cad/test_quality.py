@@ -8,7 +8,11 @@
 3. The gate: a clean CAD band passes gauges and surface; a band with a 0.2 mm wall fails gauges; a lumpy band (the
    CAD band with 40 um noise on every vertex) fails surface; a band whose edges are rounded off fails edges against
    its crisp intent; the verdict is 'escalate' with the failing checks named.
-4. The new checks (#294 done-criteria): a Tripo-like 6 um skin wobble at 0.25 mm (the AI skin, FINISH_RESULTS §1) on
+4. The founder's bar (issue #294): G3, a seeded defect set (floating stone, unseated stone, gauge under the floor,
+   polish residual over the 20 um house limit, a softened crisp edge, less detail than the designer), every one caught;
+   G4, every reject names its check, a place in the piece and the number against its bar; G5, a reject run through
+   the job's Steps is a 'fail' record that engine/verify.py's delivery gate refuses.
+5. The new checks (#294 done-criteria): a Tripo-like 6 um skin wobble at 0.25 mm (the AI skin, FINISH_RESULTS §1) on
    the exact band fails the polish bar where the clean band passes; the plain-share bars (POLISH) on known numbers;
    provenance: a mesh that is its own reference fails, a CAD build against a different sketch passes; missing
    seats against the intent's stone count; the job hook step_quality's verdicts.
@@ -116,7 +120,7 @@ def gate_checks():
     rng = np.random.default_rng(0)
     crumpled = trimesh.Trimesh(v + rng.normal(0, 0.04, v.shape), lumpy.faces)
     rep = Q.gate(crumpled, [], checks=("surface",))
-    assert rep["failing"] == ["surface"] and "edge_share" in Q.summary(rep), Q.summary(rep)
+    assert rep["failing"] == ["surface"] and "edge_share" in str(rep["checks"]["surface"]["failing"]), Q.summary(rep)
     # soft edges: the band with 0.5 mm round-overs, graded against the crisp band as its intent
     soft = seats.manifold_to_trimesh(seats.cq_to_manifold(band(fillet=0.5), 0.005, np.radians(5)))
     rep = Q.gate(soft, [], intent=mesh, checks=("edges",))
@@ -174,6 +178,80 @@ def new_checks():
     return {"clean_um": pc["noise_um"], "skin_um": ps["noise_um"]}
 
 
+def placed(rep, check):
+    """G4: the gate escalated on `check`, and each of its rejects names a place and a number."""
+    assert rep["verdict"] == "escalate" and check in rep["failing"], Q.summary(rep)
+    rs = [r for r in rep["rejects"] if r["check"] == check]
+    assert rs, rep["rejects"]
+    for r in rs:
+        assert isinstance(r["where"], list) and len(r["where"]) == 3, r
+        assert isinstance(r["value"], (int, float)) and r["bar"] is not None, r
+    return Q.reject_text(rs[0])
+
+
+def seeded():
+    """G3 + G4: every seeded defect escalates, by its own check, at its place, with its number."""
+    import trimesh
+    out = {}
+    claw = H.claw_head("round", 5.0, 5.0)
+    s = claw.stones[0]
+    metal = metal_of(claw)
+    mesh = seats.manifold_to_trimesh(metal)
+    rep = Q.gate(mesh, [moved(s, dz=8.0)], metal=metal, checks=("stones",))
+    out["floating stone"] = placed(rep, "stones")
+    assert "floating" in out["floating stone"] and abs(rep["rejects"][0]["where"][2] - (s.position[2] + 8)) < 0.01
+    plug = m3d.Manifold.cylinder(1.6, 2.4, 2.4, 96).translate([0, 0, -1.4])
+    rep = Q.gate(seats.manifold_to_trimesh(metal + plug), [s], metal=metal + plug, checks=("stones",))
+    out["unseated stone"] = placed(rep, "stones")
+    assert "sunk" in out["unseated stone"]
+    thin = seats.cq_to_manifold(band(t=0.2), 0.005, np.radians(5))
+    rep = Q.gate(seats.manifold_to_trimesh(thin), [], metal=thin, kind="ring", checks=("gauges",))
+    out["gauge under the floor"] = placed(rep, "gauges")
+    r = next(r for r in rep["rejects"] if r["check"] == "gauges")
+    assert r["value"] < r["bar"], r  # 0.2 mm against the solid-shank floor
+    # polish residual over the house limit (finish_metrics.HOUSE surface_noise_um 20 um): a 0.11 mm ripple at 0.6 mm
+    small = seats.manifold_to_trimesh(seats.cq_to_manifold(band(t=1.0, w=2.0, r_in=4.0), 0.005, np.radians(5)))
+    sub = small.subdivide_to_size(0.06)
+    v, n = sub.vertices, sub.vertex_normals
+    k = 2 * np.pi / 0.6
+    rough = trimesh.Trimesh(v + (0.11 * np.sin(k * v[:, 0]) * np.sin(k * v[:, 1]) * np.sin(k * v[:, 2] + 1))[:, None] * n,
+                            sub.faces)
+    rep = Q.gate(rough, [], checks=("surface",))
+    out["noise over 20 um"] = placed(rep, "surface")
+    r = next(r for r in rep["rejects"] if "surface_noise_um" in r["what"])
+    assert r["value"] > 20.0 == r["bar"], r
+    crisp = seats.manifold_to_trimesh(seats.cq_to_manifold(band(), 0.005, np.radians(5)))
+    soft = seats.manifold_to_trimesh(seats.cq_to_manifold(band(fillet=0.5), 0.005, np.radians(5)))
+    rep = Q.gate(soft, [], intent=crisp, checks=("edges",))
+    out["softened crisp edge"] = placed(rep, "edges")
+    # less detail than the designer: the same band tessellated at a 50 um chord and 20 deg, against the designer's
+    coarse = seats.manifold_to_trimesh(seats.cq_to_manifold(band(), 0.05, np.radians(20)))
+    rep = Q.gate(coarse, [], designer=crisp, checks=("detail",))
+    out["less detail than the designer"] = placed(rep, "detail")
+    assert Q.gate(crisp, [], designer=crisp, checks=("detail",))["verdict"] == "pass"
+    return out
+
+
+def delivery():
+    """G5: the gate's reject, run the way the job runs a step, never delivers (engine/verify.py's delivery gate)."""
+    import job as J
+    import verify as V
+    claw = H.claw_head("round", 5.0, 5.0)
+    metal = metal_of(claw)
+    mesh = seats.manifold_to_trimesh(metal)
+    steps = J.Steps()
+    rep = steps.run("quality", Q.step_quality, mesh, [moved(claw.stones[0], dz=8.0)], "ring", "18k", None, None,
+                    None, None, 1, metal, ("stones",), required=False, module_name="cad.quality")
+    rec = steps.records[-1]
+    assert rep["verdict"] == "escalate" and rec["status"] == "ok" and rec["verdict"] == "fail", rec
+    why = V.undeliverable_steps(steps.records)
+    assert why and "quality gate rejected" in why[0] and "floating" in why[0], why
+    steps.run("quality", Q.step_quality, mesh, list(claw.stones), "ring", "18k", None, None, None, None, 1, metal,
+              ("stones",), required=False, module_name="cad.quality")
+    assert steps.records[-1]["verdict"] == "pass" and not V.undeliverable_steps(steps.records[-1:])
+    return why[0][:120]
+
+
 def main():
     t = time.time()
     assert Q.max_angular_gap([]) == 360.0 and abs(Q.max_angular_gap(np.radians([0, 90, 180, 270])) - 90) < 1e-9
@@ -181,6 +259,11 @@ def main():
     d = defects()
     e = gate_checks()
     n = new_checks()
+    sd = seeded()
+    for k, v in sd.items():
+        print(f"  G3/G4 {k}: {v}")
+    dl = delivery()
+    print(f"  G5 {dl}")
     print(f"test_quality OK {g} {d} {e} {n} ({time.time() - t:.0f} s)")
 
 
