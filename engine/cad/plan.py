@@ -895,7 +895,6 @@ def _empty():
     return m3d.Manifold()
 
 
-SLIVER_MM = 0.001  # to_mesh collapses boolean slivers narrower than this (mm)
 DEBRIS_MM3 = 1.0  # loose pieces smaller than this are cut-off ends, not designed bodies (to_mesh)
 SPECK_MM3 = 0.1   # union slivers (a claw tip's zero-volume shard) are not metal anyone designed
 
@@ -985,8 +984,4 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
     keep = [parts[0]] + [q for q in parts[1:] if q.volume() >= DEBRIS_MM3]
     asm.meta["debris_mm3"] = [round(q.volume(), 3) for q in parts[1:] if SPECK_MM3 <= q.volume() < DEBRIS_MM3]
     man = m3d.Manifold.batch_boolean(keep, m3d.OpType.Add) if len(keep) > 1 else keep[0]
-    # the booleans leave slivers microns wide along long sweeps (W1's spiral passes: aspect to 3800 : 1); their noisy
-    # normals render as zigzag streaks. Collapsing edges within SLIVER_MM (5 x under the 0.005 chord, #57) removes
-    # them and keeps every surface where it was
-    man = man.simplify(SLIVER_MM)
     return seats.manifold_to_trimesh(man)
