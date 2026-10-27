@@ -1549,7 +1549,10 @@ def step_finish(mesh, base, spec, gems=(), inlays=(), shank_rep=None, target_id=
     finish.apply keeps a stage only when the mesh stays watertight, the volume within 1 % and castability no worse;
     on a ring the finger hole must also stay the same (±FINISH_ID_MM: bore_radius bounds the move, and only a bound
     over that is measured exactly with shank.measure_id), else it is finished again with the bore
-    protected, and if that still moves it the mesh goes on unfinished."""
+    protected, and if that still moves it the mesh goes on unfinished.
+    Only the mesh path delivers a Tripo skin, so only it runs this step: a ring built without CAD, a CAD PlanGap's
+    escalation to ring_geometry, and the non-ring categories. A full-CAD ring, its sculpted figures included
+    (cad.sculpt rebuilds them as subdivision surfaces), never reaches it (ledger #59)."""
     Fi = _need('finish', '#206')
     if base is None:
         raise Skip('skipped: no AI form to finish (a fully rebuilt piece)')
