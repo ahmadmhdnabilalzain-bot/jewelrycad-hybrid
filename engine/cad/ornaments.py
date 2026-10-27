@@ -969,6 +969,7 @@ BUTTERFLY = {
     "root_clear": 1.4,      # no stone within this arc length of a wing's root (where the wings meet the body)
     "pitch_gap": 0.12,      # pavé pitch = stone + this (CONV §3: pitch ≥ 1.05 × the stone)
     "girdle_below_top": 0.06,  # a pavé stone's girdle centre under the wall top (the crown stands proud)
+    "pave_min_mm": 0.8,     # the smallest pavé stone the head steps down to, to carry the reading's count
     "base_above_finger": 0.6,  # the wall's foot over the finger (inside the band's 1.0, so the band ends fuse)
     "refine_mm": 0.25,      # edge length before bending: sagitta 0.25² / (8 R) < 0.001 mm on a ring
     "half_span": 5.6,       # H3: the butterfly ~0.6 of the ring's outside across (7.5 spanned the whole top)
@@ -1264,7 +1265,15 @@ def butterfly_head(d: dict, e: dict):
     pave = tuple(p.get("pave_wings") or ("+fore", "+hind"))
     wall_h = min(top - BUTTERFLY["base_above_finger"], BUTTERFLY["wall_h_max"])
     tilt = float(p.get("tilt_deg", BUTTERFLY["tilt_deg"]))
-    part, stones, loops = butterfly(half, wall_h, stone_d=stone_d, pave=pave, bend_r=R, tilt_deg=tilt, name=e["name"])
+    # the reading's count holds: when the loops cannot carry it at the read size, the stones step down (not under
+    # PAVE_MIN_MM); 19 of 22 at 1.0 failed the quality gate's seat count (track G), the photo's run is ~24 smaller
+    want = len(st)
+    while True:
+        part, stones, loops = butterfly(half, wall_h, stone_d=stone_d, pave=pave, bend_r=R, tilt_deg=tilt,
+                                        name=e["name"])
+        if len(stones) >= want or stone_d - 0.025 < BUTTERFLY["pave_min_mm"] - 1e-9:
+            break
+        stone_d = round(stone_d - 0.025, 3)
     place = butterfly_placer(R, tilt, part.meta["y_pivot"], part.meta["y_shift"])
     op = float(sh["params"].get("head_open_deg") or butterfly_open_deg(d["id_mm"], half))
     risers = []
