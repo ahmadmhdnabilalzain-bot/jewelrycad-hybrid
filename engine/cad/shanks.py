@@ -125,7 +125,9 @@ def _profile_points(w, t, profile, edge):
     if profile in ('d', 'comfort'):
         ts = S.PROFILE['d_side'] * t
         dome = S.PROFILE['comfort_dome'] if profile == 'comfort' else 0.0
-        xs = np.linspace(-1.0, 1.0, 25)
+        # sampled by angle (dense where the dome turns into the side wall): evenly spaced x left a faceted crease
+        # there that renders as a groove along the whole band (W2)
+        xs = -np.cos(np.linspace(0.0, math.pi, 41))
         outer = [(ts + (t - ts) * math.sqrt(max(0.0, 1 - x * x)), x * w / 2) for x in xs]
         inner = [(dome * x * x, x * w / 2) for x in xs[::-1]] if dome else [(0, w / 2), (0, -w / 2)]
         return outer + inner, 0.0
