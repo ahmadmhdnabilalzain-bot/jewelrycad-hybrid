@@ -177,14 +177,64 @@ def measure(name, fn, how, family, rep_el):
     return row, alone
 
 
+# E6: the same tools on the designer files and on ours. Beads: the caps detector's median nearest-neighbour pitch
+# (centre spacing is geometry; the detector's patch size depends on how far a bead stands proud, so a touching row's
+# diameter is its pitch). Filigree: castability's wire-class p50 thickness (the designer pieces) against the
+# builder's wire. Each row names the designer file and region it matches.
+E6_DESIGNER = [
+    # (row, designer file, region, what is measured)
+    ("milgrain / beaded edge", "1.stl", "shank_lower_half", "pitch"),
+    ("granules", "1.stl", "head_top_4mm", "pitch"),
+]
+E6_FILIGREE = {"011.stl": 0.246, "TAKIM 6.stl": 0.246, "1 KOCANLi.stl": 0.299}  # wire p50, castability (mm)
+
+
+def designer_region(m, region):
+    lo, hi = m.bounds
+    z = m.triangles_center[:, 2]
+    mask = z > hi[2] - 4 if region == "head_top_4mm" else z < (lo[2] + hi[2]) / 2
+    return m.submesh([np.nonzero(mask)[0]], append=True)
+
+
+def e6(designer_dir: Path) -> list[dict]:
+    import trimesh
+    rows = []
+    t = np.linspace(0, 2 * np.pi, 120, endpoint=False)
+    ours = {"milgrain / beaded edge": O.milgrain(np.c_[8 * np.cos(t), 8 * np.sin(t), 0 * t], O.GAUGE["milgrain"]),
+            "granules": O.granule_pyramid(6)}
+    cache = {}
+    for row, f, region, what in E6_DESIGNER:
+        if f not in cache:
+            cache[f] = trimesh.load(designer_dir / f, force="mesh")
+        d = caps_pitch(designer_region(cache[f], region))
+        o = caps_pitch(O.to_mesh(ours[row].shape, chord=0.005))
+        dev = o["pitch_mm"] / d["pitch_mm"] - 1
+        rows.append({"row": row, "designer": f"{f} ({region})", "designer_pitch_mm": d["pitch_mm"],
+                     "designer_count": d["count"], "ours_pitch_mm": o["pitch_mm"], "ours_build": ours[row].meta,
+                     "dev": round(dev, 3), "E6": abs(dev) <= 0.10})
+    wd = O.GAUGE["infill"]
+    for f, v in E6_FILIGREE.items():
+        dev = wd / v - 1
+        rows.append({"row": "filigree wire", "designer": f, "designer_pitch_mm": None, "designer_wire_mm": v,
+                     "ours_wire_mm": wd, "dev": round(dev, 3), "E6": abs(dev) <= 0.10})
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
     ap.add_argument("--only", default="")
+    ap.add_argument("--e6", default="", help="designer STL folder (training-data-v1: 1.stl from the originals zip)")
     ap.add_argument("--meshes", default="", help="also write each ornament's STL here (keep it out of the repo)")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    if a.e6:
+        rows = e6(Path(a.e6))
+        (out / "e6.json").write_text(json.dumps(rows, indent=1, default=str))
+        for r in rows:
+            print(json.dumps({k: v for k, v in r.items() if k != "ours_build"}, default=str))
+        return
     rows = []
     for name, fn, how, fam, rep_el in VARIANTS:
         if a.only and not any(k.strip() and k.strip() in name for k in a.only.split(",")):

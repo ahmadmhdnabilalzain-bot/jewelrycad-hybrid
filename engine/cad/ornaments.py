@@ -10,7 +10,7 @@ closed, valid OCC solid; `meta` records the gauges used, where they come from an
     twisted(path, side)                    a square wire twisted along the path (a cable twist)
     wheat(path, grain_l)                   a wheat / foxtail ear: paired grains in a chevron along the path
     milgrain(path, bead_d)                 even beads on an edge (bead < 0.4: a spec-sheet note, never geometry)
-    granules(points, d) / granule_pyramid  granulation (0.6 granules, the designers' cast size)
+    granules(points, d) / granule_pyramid  granulation (0.48 granules: the sunflower's, measured)
     scroll(...) / s_scroll(...)            filigree C- and S-scrolls (log spirals, turns ≥ wire + 0.35 apart)
     filigree_panel(outline, ...)           an outline frame filled with C-scrolls touching the frame
     leaf(...) / petal(...) / flower(...)   lofted blades (cupped, curled, blunted tip, optional midrib); flowers
@@ -20,7 +20,7 @@ closed, valid OCC solid; `meta` records the gauges used, where they come from an
 
 Gauges (CONVENTIONS §3–§4, knowledge/expert/design_vocabulary/techniques.yaml; the designer floor wins, ledger #23):
 infill 0.25–0.30 → outline 0.6–0.65 → frame 1.2–1.7; milgrain modelled from 0.4 (cad default 0.5, pitch = bead);
-granules 0.6 at pitch 1.05 d; rope strands 0.5–0.8 at a helix pitch of 3–4 strand Ø, fused 0.10–0.15 d; webs between
+granules 0.48 at pitch 1.05 d (the sunflower's 0.50); rope strands 0.5–0.8 at a helix pitch of 3–4 strand Ø, fused 0.10–0.15 d; webs between
 two cut or wire strokes ≥ 0.35; a pavé / blade skin ≥ 0.6, a blade tip blunted to 0.3 half-width.
 """
 from __future__ import annotations
@@ -53,14 +53,16 @@ except Exception:  # pragma: no cover - replaced when track A lands
 
 GAUGE = {
     "floor": 0.25,          # filigree / lattice wire the designers ship (engine floor)
-    "infill": 0.28,         # CONVENTIONS §4 infill 0.25–0.30
+    "infill": 0.27,         # CONVENTIONS §4 infill 0.25–0.30; within 10 % of every designer file: 011 / TAKIM 6
+    #                         0.246, KOCANLi 0.299 (castability wire p50, analysis/ORNAMENTS.md §4)
     "outline": 0.62,        # 0.60–0.65
     "frame": 1.4,           # 1.2–1.7
     "web": 0.35,            # metal between two strokes (engraving.relief_cast web_min)
     "milgrain_model": 0.4,  # below: hand milgrain after casting, not geometry
     "milgrain": 0.5,        # cad default bead
     "milgrain_overlap": 0.05,  # beads overlap so the row casts as one (a touching row meets only at points)
-    "granule": 0.6,         # designers cast 0.6 granules (sunflower)
+    "granule": 0.48,        # the sunflower's dome granules touch at a 0.498 pitch (measured, ORNAMENTS.md §4; the pairs
+    #                         note's "about 0.6" was read off the photo): 0.48 at pitch 1.05 d = 0.504
     "granule_pitch": 1.05,  # × d
     "rope_strand": (0.5, 0.8),
     "rope_pitch": (3.0, 4.0),   # × strand d
