@@ -8,7 +8,7 @@ difference of ~1e-9 um on the 1.35 M-face CB04 patch (engine/test_surface_pave_b
 matrix is ill conditioned (cond >= 1e8, where the two solutions could differ) is flagged and re-projected by
 SurfaceRegion.project itself.
 
-Neighbour search: a uniform grid of cell `smooth` over the region samples (27 cells per query), so a 600 k-vertex
+Neighbour search: a uniform grid of cell `smooth` / 2 over the region samples (5^3 cells per query), so a 600 k-vertex
 patch needs no Python lists. numba is a dependency of cadquery; without it surface_pave falls back to its numpy
 batch.
 """
@@ -44,17 +44,51 @@ def grid(pts: np.ndarray, cell: float):
 
 if nb is not None:
     @nb.njit(cache=True, fastmath=False)
-    def _median(a):
-        return np.median(a)
+    def _select(a, k):
+        """The k-th smallest value of a (reordered in place; Hoare quickselect)."""
+        lo, hi = 0, len(a) - 1
+        while lo < hi:
+            piv = a[(lo + hi) // 2]
+            i, j = lo, hi
+            while i <= j:
+                while a[i] < piv:
+                    i += 1
+                while a[j] > piv:
+                    j -= 1
+                if i <= j:
+                    a[i], a[j] = a[j], a[i]
+                    i += 1
+                    j -= 1
+            if k <= j:
+                hi = j
+            elif k >= i:
+                lo = i
+            else:
+                break
+        return a[k]
 
     @nb.njit(cache=True, fastmath=False)
-    def _fit_one(q, h, hinted, pts, nrm, lo, dims, order, starts, cell, smooth, out):
+    def _median_inplace(a):
+        """np.median of a, exactly (a is reordered)."""
+        n = len(a)
+        hi = _select(a, n // 2)
+        if n % 2:
+            return hi
+        lo = a[0]
+        for i in range(n // 2):  # after the select, a[:n // 2] holds the n // 2 smallest values
+            if a[i] > lo:
+                lo = a[i]
+        return 0.5 * (lo + hi)
+
+    @nb.njit(cache=True, fastmath=False)
+    def _fit_one(q, h, hinted, pts, nrm, lo, dims, order, starts, cell, smooth, out):  # noqa: C901
         """One pass of SurfaceRegion.project at centre q. out = [foot(3), normal(3)]. Returns 0 ok, 1 off the
         region (project returns None), 2 ill conditioned (re-done by project)."""
         r2 = smooth * smooth
         ci = np.empty(3, np.int64)
         for k in range(3):
             ci[k] = int(math.floor((q[k] - lo[k]) / cell))
+        reach = int(math.ceil(smooth / cell))
         # the ball, in one pass for the count, one to fill
         n_ball = 0
         n_keep = 0
@@ -65,15 +99,15 @@ if nb is not None:
                 X = np.empty((n_keep, 3))
                 N = np.empty((n_keep, 3))
                 n_keep = 0
-            for dx in range(-1, 2):
+            for dx in range(-reach, reach + 1):
                 ix = ci[0] + dx
                 if ix < 0 or ix >= dims[0]:
                     continue
-                for dy in range(-1, 2):
+                for dy in range(-reach, reach + 1):
                     iy = ci[1] + dy
                     if iy < 0 or iy >= dims[1]:
                         continue
-                    for dz in range(-1, 2):
+                    for dz in range(-reach, reach + 1):
                         iz = ci[2] + dz
                         if iz < 0 or iz >= dims[2]:
                             continue
@@ -118,41 +152,67 @@ if nb is not None:
             z[i] = r0 * n0[0] + r1 * n0[1] + rr * n0[2]
             g[i] = math.exp(-(x[i] * x[i] + y[i] * y[i]) / s2)
         w = g.copy()
-        a = np.empty(6)
         M = np.empty((6, 6))
         b = np.empty(6)
         coef = np.zeros(6)
         r = np.empty(n)
+        buf = np.empty(n)
         for _it in range(4):
-            M[:] = 0.0
-            b[:] = 0.0
+            # the 15 weighted moments sum w x^i y^j (i + j <= 4) and the 6 right-hand sums: the normal matrix of
+            # the basis 1, x, y, x², xy, y²
+            m00 = m10 = m01 = m20 = m11 = m02 = m30 = m21 = m12 = m03 = m40 = m31 = m22 = m13 = m04 = 0.0
+            b0 = b1 = b2 = b3 = b4 = b5 = 0.0
             for i in range(n):
-                a[0] = 1.0
-                a[1] = x[i]
-                a[2] = y[i]
-                a[3] = x[i] * x[i]
-                a[4] = x[i] * y[i]
-                a[5] = y[i] * y[i]
-                wi = w[i]
-                for k in range(6):
-                    wa = wi * a[k]
-                    b[k] += wa * z[i]
-                    for m in range(k, 6):
-                        M[k, m] += wa * a[m]
+                wi, xi, yi, zi = w[i], x[i], y[i], z[i]
+                xx, xy, yy = xi * xi, xi * yi, yi * yi
+                wx, wy, wxx, wxy, wyy = wi * xi, wi * yi, wi * xx, wi * xy, wi * yy
+                m00 += wi
+                m10 += wx
+                m01 += wy
+                m20 += wxx
+                m11 += wxy
+                m02 += wyy
+                m30 += wxx * xi
+                m21 += wxx * yi
+                m12 += wyy * xi
+                m03 += wyy * yi
+                m40 += wxx * xx
+                m31 += wxx * xy
+                m22 += wxx * yy
+                m13 += wyy * xy
+                m04 += wyy * yy
+                b0 += wi * zi
+                b1 += wx * zi
+                b2 += wy * zi
+                b3 += wxx * zi
+                b4 += wxy * zi
+                b5 += wyy * zi
+            M[0, 0], M[0, 1], M[0, 2], M[0, 3], M[0, 4], M[0, 5] = m00, m10, m01, m20, m11, m02
+            M[1, 1], M[1, 2], M[1, 3], M[1, 4], M[1, 5] = m20, m11, m30, m21, m12
+            M[2, 2], M[2, 3], M[2, 4], M[2, 5] = m02, m21, m12, m03
+            M[3, 3], M[3, 4], M[3, 5] = m40, m31, m22
+            M[4, 4], M[4, 5] = m22, m13
+            M[5, 5] = m04
             for k in range(6):
-                for m in range(k):
-                    M[k, m] = M[m, k]
+                for mm in range(k):
+                    M[k, mm] = M[mm, k]
+            b[0], b[1], b[2], b[3], b[4], b[5] = b0, b1, b2, b3, b4, b5
             if not np.isfinite(M).all() or np.linalg.cond(M) >= COND_MAX:
                 return 2
             coef = np.linalg.solve(M, b)
+            c0, c1, c2, c3, c4, c5 = coef[0], coef[1], coef[2], coef[3], coef[4], coef[5]
             for i in range(n):
-                r[i] = z[i] - (coef[0] + coef[1] * x[i] + coef[2] * y[i] + coef[3] * x[i] * x[i]
-                               + coef[4] * x[i] * y[i] + coef[5] * y[i] * y[i])
-            med = _median(r)
-            mad = _median(np.abs(r - med))
+                xi, yi = x[i], y[i]
+                r[i] = z[i] - (c0 + c1 * xi + c2 * yi + c3 * xi * xi + c4 * xi * yi + c5 * yi * yi)
+            buf[:] = r
+            med = _median_inplace(buf)
+            for i in range(n):
+                buf[i] = abs(r[i] - med)
+            mad = _median_inplace(buf)
             sc = max(0.04, 1.4826 * mad)
+            inv = 1.0 / (4.0 * sc)
             for i in range(n):
-                u = min(1.0, max(-1.0, r[i] / (4.0 * sc)))
+                u = min(1.0, max(-1.0, r[i] * inv))
                 w[i] = g[i] * (1 - u * u) ** 2
         for k in range(3):
             out[k] = q[k] + coef[0] * n0[k]
@@ -201,12 +261,20 @@ def project_all(region, Q, hints=None):
     Q = np.ascontiguousarray(Q, float).reshape(-1, 3)
     hinted = hints is not None
     H = np.ascontiguousarray(hints, float).reshape(-1, 3) if hinted else np.zeros_like(Q)
+    cell = region.smooth / 2
     g = getattr(region, "_grid", None)
     if g is None:
-        g = region._grid = grid(region.rpts, region.smooth)
+        g = region._grid = grid(region.rpts, cell)
     lo, dims, order, starts = g
-    P, N, st = _project_all(Q, H, hinted, np.ascontiguousarray(region.rpts), np.ascontiguousarray(region.rnrm),
-                            lo, dims, order, starts, float(region.smooth), float(region.smooth))
+    # prange gives each thread one contiguous block: shuffled (fixed seed), neighbouring vertices of similar cost
+    # spread over all threads instead of leaving the ones with the cheap blocks idle
+    perm = np.random.default_rng(0).permutation(len(Q))
+    P, N, st = _project_all(Q[perm], H[perm], hinted, np.ascontiguousarray(region.rpts),
+                            np.ascontiguousarray(region.rnrm), lo, dims, order, starts, float(cell),
+                            float(region.smooth))
+    inv = np.empty_like(perm)
+    inv[perm] = np.arange(len(perm))
+    P, N, st = P[inv], N[inv], st[inv]
     ok = st == 0
     for i in np.nonzero(st == 2)[0]:  # ill conditioned: the reference itself
         pr = region.project(Q[i], H[i] if hinted else None)
