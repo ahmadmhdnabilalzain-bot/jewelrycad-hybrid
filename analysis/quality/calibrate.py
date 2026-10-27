@@ -99,8 +99,8 @@ def main(argv=None):
         for line in open(a.out):
             r = json.loads(line)
             done.add((r['kind'], r['file']))
-    work = [(_designer, str(p)) for d in a.designer for p in sorted(Path(d).glob('*.stl'))
-            if ('designer', p.name) not in done]
+    files = sorted((p for d in a.designer for p in Path(d).glob('*.stl')), key=lambda p: p.stat().st_size)
+    work = [(_designer, str(p)) for p in files if ('designer', p.name) not in done]  # smallest first
     work += [(tripo_rows, s) for s in a.tripo if ('tripo', s.split('=', 1)[0]) not in done]
     with open(a.out, 'a') as out, ProcessPoolExecutor(a.jobs) as ex:
         futs = [ex.submit(fn, arg) for fn, arg in work]

@@ -13,7 +13,7 @@ measures; it adds the stone geometry checks no other module made:
                 - clash: two stone bodies overlap.
     gauges      engine/castability.py: a FAIL (thickness under the designer floors, open shells, debris, a nested
                 shell) is not a castable piece. Flow WARNs stay warnings, as everywhere in the engine. Plus #194's
-                wall gate: a structural patch (not a tip) whose thinnest point is under its class's fail floor fails
+                wall gate on the shank: a finger-side patch whose thinnest point is under the shank fail floor fails
                 even when castability graded the patch 'warn' by its median.
     surface     lumpy surfaces: engine/finish_metrics.house_level (polish residual and normal jitter at the house
                 bar) and engine/finish_surface's plain-metal wobble (`polish`, POLISH): the RMS residual of a local
@@ -77,6 +77,7 @@ CHECKS = ("stones", "gauges", "surface", "detail", "edges", "provenance")
 # - under 0.05 nothing plain to read (1.stl's 0.3 %, CB18's 0.03 %): not graded.
 POLISH = {"plain_min": 0.05, "broad_plain": 0.25, "noise_um_broad": 0.6, "noise_um_narrow": 1.1}
 PROVENANCE = {"tol_mm": 1e-3, "max_share": 0.01}
+WALL_GATE_CLASSES = ("shank",)  # #194's wall gate, where it does not reject a proven designer file (gauge_check)
 
 
 def _export_stone(s):
@@ -317,15 +318,16 @@ def gauge_check(mesh: trimesh.Trimesh, kind=None, karat=None, report=None, solid
         fails = [report.get("reason") or "fail"]
     rejects = []
     # the wall gate of #194 (job.step_wall_gate, dropped from PR #199 into this track): castability grades a thin
-    # patch by its median and reports its minimum, so a structural patch (a web or bridge the piece depends on)
-    # whose minimum is under its class's fail floor fails even when the patch was graded 'warn' (run 4: a 0.11 mm
-    # skin over H3's finger). Tips (dead ends, seat lips, bead tips) are reported, not gated: designer files ship
-    # them far thinner (p1 0.08-0.38 mm, analysis/D_classic_rings_sizing).
+    # patch by its median and reports its minimum, so a 0.11 mm skin over H3's finger graded 'warn' (#194 run 4).
+    # Ported for the classes WALL_GATE_CLASSES only: on wire and plate patches the same rule rejects proven
+    # designer files (03: a 0.10 mm wire patch, 1 (154) / 1 (158): 0.15-0.17 mm plate patches; analysis/
+    # QUALITY_GATE.md), where castability's bridge/web/tip grading against proven files is the floor. Tips are
+    # never gated: designer files ship them far thinner (p1 0.08-0.38 mm, analysis/D_classic_rings_sizing).
     import castability as CA
     floor = {c: v["fail"] for c, v in CA.THRESHOLDS.items() if isinstance(v, dict) and "fail" in v}
     t = checks.get("thickness") or {}
     walls = [x for x in (t.get("locations") or []) if x.get("kind") != "tip" and x.get("level") != "fail"
-             and x.get("class") in floor and x.get("thickness_mm") is not None
+             and x.get("class") in WALL_GATE_CLASSES and x.get("thickness_mm") is not None
              and float(x["thickness_mm"]) < floor[x["class"]]]
     if walls and "thickness" not in fails:
         fails.append("thickness")
@@ -490,7 +492,10 @@ def gate(mesh: trimesh.Trimesh, stones=(), *, metal=None, kind=None, karat=None,
 
     import seats
     out, secs, t0 = {}, {}, time.time()
-    if metal is None and ("stones" in checks or "gauges" in checks):
+    # castability gets the caller's exact CAD solid only: a Manifold made here from a shipped multi-shell mesh is
+    # not castability's own repair of it (a designer ring, 1 (188), read clearance FAIL through it, WARN without)
+    solid = metal
+    if metal is None and "stones" in checks:
         metal = seats.trimesh_to_manifold(mesh)
     def timed(name, fn, *a, **kw):
         t = time.time()
@@ -500,7 +505,7 @@ def gate(mesh: trimesh.Trimesh, stones=(), *, metal=None, kind=None, karat=None,
     if "stones" in checks:
         timed("stones", stone_checks, metal, stones, expected=expected_stones)
     if "gauges" in checks:
-        timed("gauges", gauge_check, mesh, kind, karat, castability, solid=metal)
+        timed("gauges", gauge_check, mesh, kind, karat, castability, solid=solid)
     if "surface" in checks or "edges" in checks:
         import finish_metrics as FM
         t = time.time()
