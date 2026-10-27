@@ -135,6 +135,7 @@ class DesignIntent:
     expect: dict = field(default_factory=dict)   # the measurements the built piece must show (fit's terms)
     report: list = field(default_factory=list)   # per element: photo shows / sketch gave / intent decided
     notes: list = field(default_factory=list)
+    sides: dict = field(default_factory=dict)    # the hidden sides: back, underside, gallery, joins (complete_sides)
 
     def element(self, name: str) -> Element:
         return next(e for e in self.elements if e.name == name)
@@ -1318,6 +1319,136 @@ def ornaments(spec, bandinfo, elements, joints, report):
 # Expectations (in fit's terms) and the entry point
 # ---------------------------------------------------------------------------------------------------------
 
+# Hidden sides and joins (track H bar H2): a designer specifies what the photo never shows (the back of the band,
+# the underside of the head, the gallery) and how every part meets the next. complete_sides() fills them from the
+# elements the intent already has; nothing here changes an element's geometry.
+BACK_FREE_DEG = 135.0   # the back from here to 180 deg stays a plain sizing segment (CONV §2 resize rule)
+CRISP_EDGES = ("crisp", "crisp_claws_soft_basket", "textured")  # grammar surfaces whose edges read sharp
+CRISP_EDGE_MM = 0.05    # a crisp edge's radius: a polished break, not a roll (halo frame, collet lip, bright cut)
+
+
+def _theta(p) -> float:
+    return math.degrees(math.atan2(abs(p[0]), p[2]))
+
+
+def complete_sides(it: DesignIntent, spec, report: list):
+    """Specify the back, the underside and the gallery, join every element to the piece, and mark every surface
+    crisp or flowing. In place."""
+    by = {e.name: e for e in it.elements}
+    shank = by.get("shank")
+    heads = [e for e in it.elements if e.role in ("head", "setting") and not e.template.endswith(".gallery")]
+    galleries = [e for e in it.elements if e.role == "gallery" or e.template.endswith(".gallery")]
+    joined = {n for j in it.joints for n in (j.a, j.b)}
+
+    def join(a, b, kind, why):
+        it.joints.append(Joint(a, b, kind, None, dict(grammar()["joints"].get(kind) or {}).get("sink") and
+                               {"sink": grammar()["joints"][kind]["sink"]} or {}, f"grammar.yaml joints.{kind}"))
+        joined.update((a, b))
+        report.append({"element": f"{b} joint", "photo": "hidden", "sketch": "-", "intent": f"{kind} to {a}",
+                       "why": why})
+
+    # joins: every element meets the piece through a shaped joint (grammar.yaml joints: never a butt)
+    for e in it.elements:
+        if e.name == "shank" or e.name in joined and not e.template.endswith((".arm", ".gallery")):
+            continue
+        if e.template.endswith(".arm"):
+            chain = sum(e.name in (j.a, j.b) and j.kind == "continuous" for j in it.joints)
+            if shank is not None and not any({j.a, j.b} == {"shank", e.name} for j in it.joints) and chain < 2:
+                join("shank", e.name, "fork", "a split / bypass wire (or a spiral's first / last pass) leaves the "
+                     "band in a Y with a radius")
+            head = (galleries or heads or [None])[0]
+            if head is not None and not any({j.a, j.b} == {head.name, e.name} for j in it.joints):
+                join(head.name, e.name, "shoulder_blend", "the wire flows into the head's underside")
+        elif e.template.endswith(".gallery"):
+            head = next((h for h in heads if h.name in e.name or e.name.startswith(h.name)), heads[0] if heads else None)
+            if head is not None and not any({j.a, j.b} & {h.name for h in heads} and e.name in (j.a, j.b)
+                                            for j in it.joints):
+                join(head.name, e.name, "weld", "the gallery carries the head's settings from below")
+        elif e.template.startswith("ornament."):
+            carrier = e.params.get("carrier")
+            join(carrier if carrier in by else "shank", e.name, "weld", "an ornament sits on its carrier, sunk 0.1")
+        elif shank is not None:
+            join("shank", e.name, "weld", "the part sits on the band")
+    # one piece: anything not reached from the shank is welded to it
+    if shank is not None:
+        seen, todo = {"shank"}, ["shank"]
+        while todo:
+            n = todo.pop()
+            for j in it.joints:
+                for a, b in ((j.a, j.b), (j.b, j.a)):
+                    if a == n and b not in seen:
+                        seen.add(b)
+                        todo.append(b)
+        for e in it.elements:
+            if e.name in seen:
+                continue
+            join("shank", e.name, "weld", "an island would cast loose: welded to the band")
+            todo = [e.name]
+            while todo:  # the rest of its island is now on the piece too
+                n = todo.pop()
+                seen.add(n)
+                todo += [b for j in it.joints for a, b in ((j.a, j.b), (j.b, j.a)) if a == n and b not in seen]
+
+    # the back: a plain sizing segment, unless the design carries stones or bars there
+    back_stones = [s for s in it.stones if _theta(s.position) > BACK_FREE_DEG]
+    sides = {}
+    if shank is not None:
+        p = shank.params
+        bars = p.get("bars_deg")
+        sides["back"] = {
+            "section": f"{p.get('width_bottom')} W x {p.get('thickness_bottom')} T, {p.get('profile') or 'profile.d_shape'}",
+            "from_deg": BACK_FREE_DEG, "plain": not back_stones and not bars,
+            "spec": ("plain solid sizing segment, flat bore, edges rounded "
+                     f"{shank.surface.get('edge_radius')} (CONV §2 resize rule)" if not back_stones and not bars else
+                     f"carries {len(back_stones)} stones / bars {bars} past {BACK_FREE_DEG:.0f} deg: sized by the "
+                     "solid band under the fork (CONV §2)"),
+            "source": "CONV §2"}
+    # the underside: what is under the head, how far it clears the finger, how light gets in
+    under = []
+    for h in heads:
+        hp = h.params
+        clear = next((hp[k] for k in ("girdle_above_finger", "collet_bottom_above_finger", "top_above_finger")
+                      if k in hp), None)
+        under.append({"element": h.name, "above_finger_mm": clear,
+                      "spec": "; ".join(h.hidden) or "closed underside, polished"})
+    if not heads:
+        under.append({"element": "shank", "spec": "the band's own underside: flat bore, comfort edges"})
+    sides["underside"] = {"parts": under, "bore": "flat bore, comfort edges (CONV §2)",
+                          "source": "grammar.yaml heads.*.hidden"}
+    # the gallery: its own element, or what plays its part (a basket rail, a collet, an openwork frame)
+    if galleries:
+        g = galleries[0]
+        sides["gallery"] = {"element": g.name, "spec": "; ".join(g.hidden) or g.template, "params": g.params}
+    else:
+        rail = next((h for h in heads if "gallery_rail" in h.params), None)
+        motif = next((e for e in it.elements if e.template.startswith("ornament.") or
+                      e.template == "head.none_openwork"), None)
+        if rail is not None:
+            sides["gallery"] = {"element": rail.name, "spec": f"gallery rail {rail.params['gallery_rail']} under "
+                                "the basket; open between the prongs (grammar.yaml heads.head.prong_4)"}
+        elif any(h.template == "head.bezel" for h in heads):
+            sides["gallery"] = {"element": heads[0].name, "spec": "the collet is the gallery: open at the bottom"}
+        elif motif is not None:
+            sides["gallery"] = {"element": motif.name, "spec": "openwork: the motif's frame is the gallery, through-"
+                                "openings between its wires (infill >= 0.25, outline 0.6, CONV §4)"}
+        else:
+            sides["gallery"] = {"element": "shank", "spec": "no head: the band's top is closed and polished"}
+    sides["joins"] = [f"{j.a} - {j.b}: {j.kind}" for j in it.joints]
+    it.sides = sides
+
+    # every surface crisp or flowing (grammar.yaml surfaces), with the edge radius the build must show
+    for e in it.elements:
+        s = e.surface
+        if "character" in s:
+            continue
+        crisp = s.get("edges") in CRISP_EDGES
+        s["character"] = "crisp" if crisp else "flowing"
+        if crisp:
+            s.setdefault("edge_radius_max", CRISP_EDGE_MM)
+        else:
+            s.setdefault("edge_radius", 0.15)
+
+
 # Melee sizing from the designer files (grammar.yaml melee): the photo ratio reads melee 0.2-0.5 mm large
 # (UNDERSTANDING_CALIBRATION §3), and Tripo melts them into lumps, so a melee read from the photo is a guess. The
 # designers' pavé / halo melee sit at 0.048-0.078 x ID (rg154 0.052, rg158 0.054-0.078, rg168 halo 0.055, pavedome
@@ -1581,6 +1712,7 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
         if i not in used and not any(s.group == i for s in stones):
             it.notes.append(f"stones[{i}] ({g.role} {g.arrangement}) has no layout rule yet: left to the builder")
     it.elements, it.joints, it.stones = els, jts, stones
+    complete_sides(it, spec, report)
     it.notes += [w for w in rec.warnings]
     if fit is not None:
         it.notes.append(f"sketch stone scale x{fit.stone_scale:.2f}: sketch layouts used in head-local coordinates ÷ that scale")

@@ -232,4 +232,31 @@ for top, want in ((10.2, 10.2), (0.95 * ID, None)):
     c = next(s_ for s_ in it.stones if s_.group == 0)
     assert c.position[2] - ID / 2 - I.PAVILION["round"] * c.size_mm[0] >= 0.8 + 1.7 / 2 - 1e-6  # culet clears
 
+# 8. track H bar: the melee rule (a halo / pave row read too large is sized by the designers' caps) and the hidden
+#    sides (back, underside, gallery specified; every element joined to the band; every surface crisp or flowing)
+s8 = spec(stones=[
+    {"role": "centre", "shape": "round", "count": 1, "arrangement": "single", "setting": "bezel", "size_rel": 0.47},
+    {"role": "halo", "shape": "round", "count": 18, "arrangement": "halo", "setting": "pave", "size_rel": 0.09},
+    {"role": "accent", "shape": "round", "count": 14, "arrangement": "row", "setting": "pave", "size_rel": 0.10}])
+it = I.design_intent(s8, None, id_mm=ID)
+check_common(it)
+for part in ("halo", "shank"):
+    d = {s_.size_mm[0] for s_ in it.stones if s_.part == part}
+    assert d and max(d) <= I.MELEE_OVER_ID * ID + 0.05, (part, d)  # read 1.56 / 1.73, capped at 0.07 x ID
+s8b = spec(stones=[dict(s8.stones[0].__dict__), {**s8.stones[1].__dict__, "confidence": 0.9}])
+assert {s_.size_mm[0] for s_ in I.design_intent(s8b, None, id_mm=ID).stones if s_.part == "halo"} == {1.6}  # sure: kept
+assert {"back", "underside", "gallery", "joins"} <= set(it.sides) and it.sides["back"]["plain"]
+names = {e.name for e in it.elements}
+reach, todo = {"shank"}, ["shank"]
+while todo:
+    n = todo.pop()
+    for j in it.joints:
+        for a, b in ((j.a, j.b), (j.b, j.a)):
+            if a == n and b not in reach:
+                reach.add(b)
+                todo.append(b)
+assert reach == names, (names - reach)
+assert all(e.surface["character"] in ("crisp", "flowing") for e in it.elements)
+assert it.element("halo").surface["character"] == "crisp" and it.element("shank").surface["character"] == "flowing"
+
 print("test_intent: all checks passed")
