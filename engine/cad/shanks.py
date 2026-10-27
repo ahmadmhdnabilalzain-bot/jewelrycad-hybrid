@@ -493,6 +493,59 @@ def _eye(p):
     return _union(halves)
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Shoulders that rise into the head (the coordinator's W3 / H1 / H6 brief: in every photo the shoulders rise to the
+# halo's or the gallery's underside; no gap and no post shows between the band and the head)
+# ---------------------------------------------------------------------------------------------------------------
+RISE_SINK_MM = 0.25    # the risen shoulder sinks this far into the head's underside, so the two fuse as one body
+RISE_MAX_MM = 2.5      # a head higher than this over the band is a cathedral's job (arches), not a shoulder's
+RISE_BLEND_DEG = 14.0  # past the head's edge the shoulder falls back to the band's own thickness over this arc
+RISE_INNER_DEG = 4.0   # ... and inward of it (under the stone) over this arc
+RISE_SMOOTH_DEG = 1.5  # the lift is smoothed over this
+RISE_LEVEL_PCT = 25.0  # the plateau: this percentile of the measured gaps (the head's low edge, not one low bead)
+RISE_OUTLIER_MM = 0.6  # gaps more than this over their median are grazing hits on the head's outer wall, dropped
+
+
+def shoulder_rise(theta, t, gap, sink=RISE_SINK_MM, max_rise=RISE_MAX_MM, blend_deg=RISE_BLEND_DEG,
+                  inner_deg=RISE_INNER_DEG, cap=None):
+    """The band's thickness with its shoulders risen to the head. theta: degrees from the head (0..180, ascending,
+    evenly spaced); t: the band's thickness there; gap: the measured height from the band's top up to the head's
+    metal (NaN where none is over the band: the notch, the open basket under the stone, past the head).
+    The shoulder rises where the head's metal is within max_rise, as one plateau at the head's low edge (the
+    RISE_LEVEL_PCT percentile of the gaps, outliers dropped) plus sink, across holes between hits (two claws); outward of the head's last reach the rise falls back to t over blend_deg, inward of its first
+    reach over inner_deg (the space under the stone stays open: a seat cutter would carve whatever filled it). The
+    lift is smoothed and never rises again away from the head: one clean slope. Never thinner than t. cap: per theta,
+    the most the shoulder may rise (NaN: no limit), so it stops short of a stone hanging below the head's metal.
+    Returns (t_new, reach_deg) with reach_deg None when the head is nowhere within reach."""
+    th = np.asarray(theta, float)
+    t = np.asarray(t, float)
+    g = np.asarray(gap, float)
+    ok = np.isfinite(g) & (g <= max_rise)
+    if not ok.any():
+        return t.copy(), None
+    step = float(np.median(np.diff(th))) if len(th) > 1 else 1.0
+    # the head's underside is not flat (a halo's rim hangs lower than its plate between the stones; a ray grazing the
+    # rim's outer wall reads far higher): the shoulder rises as one plateau to the head's low edge, outliers dropped
+    ok &= g <= float(np.median(g[ok])) + RISE_OUTLIER_MM
+    a_h, a_0 = float(th[ok].max()), float(th[ok].min())
+    level = float(np.percentile(g[ok], RISE_LEVEL_PCT)) + sink
+    lift = np.zeros(len(th))
+    lift[(th >= a_0) & (th <= a_h)] = level
+    edge_hi = edge_lo = level
+    out = th > a_h
+    lift[out] = edge_hi * (1.0 - _smooth((th[out] - a_h) / blend_deg))
+    inn = th < a_0
+    lift[inn] = edge_lo * (1.0 - _smooth((a_0 - th[inn]) / inner_deg))
+    from scipy.ndimage import gaussian_filter1d
+    lift = gaussian_filter1d(lift, RISE_SMOOTH_DEG / step, mode="nearest")
+    k = int(np.argmax(lift))
+    lift[k:] = np.minimum.accumulate(lift[k:])  # one slope down from the highest point, away from the head
+    if cap is not None:
+        c = np.asarray(cap, float)
+        lift = np.where(np.isfinite(c), np.minimum(lift, c), lift)
+    return t + np.maximum(lift, 0.0), a_h
+
+
 BUILDERS = {'plain': _plain, 'open': _plain, 'split': _split, 'bypass': _bypass, 'crossover': _crossover,
             'spiral': _spiral, 'multirow': _multirow, 'cuff': _cuff, 'twist': _twist, 'eye': _eye}
 

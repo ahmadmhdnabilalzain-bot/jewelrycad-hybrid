@@ -205,6 +205,8 @@ def _head_end(path: dict, params: dict) -> dict:
     """The band under the head takes the template's head-end section: the sketch's width there is the head's bulk
     (H6 read 10 mm under a 7 mm princess), not the band."""
     p = {k: list(v) if isinstance(v, list) else v for k, v in path.items()}
+    if params.get("shaped"):  # already sectioned and smoothed, then its shoulders risen into the head (rise_shoulders)
+        return p
     flare = bool(params.get("flare"))  # a band that widens into its head (cad.shanks.flare_w): its width is designed
     wt = float(params.get("width_top") or params.get("wire_w") or max(p["w"]))
     tt = float(params.get("thickness_top") or params.get("wire_t") or max(p["t"]))
@@ -540,6 +542,119 @@ def _carrier_at(d: dict, theta: float, y: float, path: dict, w: float, t: float)
     return min(cands, key=lambda c: abs(c[0] - y)) if cands else (0.0, w, t)
 
 
+RISE_STEP_DEG = 1.0   # the risen band is resampled this fine (the intent's 5 deg samples would blur a 14 deg rise)
+RISE_SECTOR_DEG = 60.0  # the head's metal is looked for over the band within this arc of the head
+
+
+RISE_STONE_CLEAR_MM = 0.1  # a risen shoulder stops this short of any of the head's stones (a pavilion below its plate)
+
+
+def stone_envelope(st):
+    """A stone's volume, conservatively (manifold3d): a cone from the girdle (Ø its length) down to the culet
+    (0.45 x its width) and a crown cylinder 0.2 x its width up, placed by its frame."""
+    import manifold3d as m3d
+    D, W = max(st.size_mm), min(st.size_mm)
+    pav, crown = 0.45 * W, 0.2 * W
+    body = (m3d.Manifold.cylinder(pav, 0.0, D / 2, 48).translate([0.0, 0.0, -pav])
+            + m3d.Manifold.cylinder(crown, D / 2, D / 2, 48))
+    M = stone_frame(st.position, st.direction, st.x_axis)
+    return body.transform(M[:3, :4].tolist())
+
+
+def head_gap(d: dict, path: dict, heads: list, theta: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Per theta (degrees from the head, both sides): the height from the band's top up to the nearest head metal,
+    and up to the nearest of the head's stones, radially, from three points across the band (its centre line and
+    +-w/3; the least of them and of the two sides). NaN where nothing is above the band within RISE_SECTOR_DEG."""
+    import seats
+    import trimesh
+    metal, gems = [], []
+    for p in heads:
+        for sh in [p.shape, *p.retainers]:
+            m = robust_manifold(sh, 0.02, 8.0)
+            if not m.is_empty():
+                metal.append(seats.manifold_to_trimesh(m))
+        gems += [seats.manifold_to_trimesh(stone_envelope(st)) for st in p.stones]
+    th_p = np.asarray(path["theta"], float)
+    O, D, idx = [], [], []
+    for i, a in enumerate(theta):
+        if a > RISE_SECTOR_DEG:
+            continue
+        r = float(np.interp(a, th_p, path["r_in"])) + float(np.interp(a, th_p, path["t"]))
+        w = float(np.interp(a, th_p, path["w"]))
+        for sgn in (1.0, -1.0):
+            yc = float(np.interp(a, th_p, path["y"])) * (sgn if path.get("mirror") == "anti" else 1.0)
+            u = np.array([math.sin(math.radians(sgn * a)), 0.0, math.cos(math.radians(sgn * a))])
+            for dy in (0.0, w / 3, -w / 3):
+                O.append(u * (r - 0.02) + [0.0, yc + dy, 0.0])
+                D.append(u)
+                idx.append(i)
+    out = []
+    for ms in (metal, gems):
+        gap = np.full(len(theta), np.nan)
+        if O and ms:
+            mesh = trimesh.util.concatenate(ms)
+            loc, ray, _ = mesh.ray.intersects_location(np.array(O), np.array(D), multiple_hits=False)
+            for L, k in zip(loc, ray):
+                g = float(np.linalg.norm(L - O[k])) - 0.02
+                i = idx[k]
+                gap[i] = g if not np.isfinite(gap[i]) else min(gap[i], g)
+        out.append(gap)
+    return out[0], out[1]
+
+
+def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: list) -> dict:
+    """A closed band's shoulders rise into the head's underside (cad.shanks.shoulder_rise): the gap from the band's
+    top to the built head's metal is measured, the band is re-swept with its thickness risen to it (the culet notch
+    kept), and the band's own pave rides up with its surface. Returns the intent the rest of the build uses."""
+    import copy
+    from cad import shanks as SH
+    sh = next(e for e in d["elements"] if e["name"] == "shank")
+    if any(e["template"].endswith(".arm") for e in d["elements"]) or sh["params"].get("shaped"):
+        return d
+    base = _head_end(sh["path"], sh["params"])
+    th = np.arange(0.0, 180.0 + 1e-9, RISE_STEP_DEG)
+    fine = {k: np.interp(th, base["theta"], base[k]) for k in ("w", "t", "y", "r_in")}
+    fine["theta"] = th
+    gap, gem = head_gap(d, {**fine, "mirror": sh["path"].get("mirror", True)}, heads, th)
+    t_new, reach = SH.shoulder_rise(th, fine["t"], gap, cap=gem - RISE_STONE_CLEAR_MM)
+    if reach is None:
+        report.append({"element": "shank", "rise": "no head metal within reach over the band"})
+        return d
+    d2 = copy.deepcopy(d)
+    sh2 = next(e for e in d2["elements"] if e["name"] == "shank")
+    sh2["path"] = {**{k: [round(float(v), 4) for v in fine[k]] for k in ("theta", "w", "y", "r_in")},
+                   "t": [round(float(v), 4) for v in t_new], "mirror": sh["path"].get("mirror", True)}
+    sh2["params"] = {**sh2["params"], "shaped": True}
+    rebuilt = build_bands(d2, report)
+    import manifold3d as m3d
+
+    def solid(parts):
+        ms = [robust_manifold(p.shape, 0.005, 5.0) for p in parts]
+        return m3d.Manifold.batch_boolean(ms, m3d.OpType.Add) if len(ms) > 1 else ms[0]
+    # the head's cutters (its seats, light holes, a claw head's deep seat) reach below the head: they would carve the
+    # risen shoulder into ragged horns. They keep cutting the band as it was; the rise itself (which stops short of
+    # every stone) is theirs no more, so a light hole may end in the shoulder
+    rise = solid(rebuilt) - solid(bands)
+    for p in heads:
+        p.cutters = [robust_manifold(c, 0.005, 5.0) - rise for c in p.cutters]
+    for p in bands:
+        asm.parts.remove(p)
+    asm.add(*rebuilt)
+    lift = t_new - fine["t"]
+    for s in d2["stones"]:  # the band's pave rides up with the shoulder (its seats were placed on the old top)
+        if (s.get("part") or "shank") != "shank":
+            continue
+        P = np.asarray(s["position"], float)
+        a = math.degrees(math.atan2(P[0], P[2]))
+        dl = float(np.interp(abs(a), th, lift))
+        if dl > 1e-4:
+            s["position"] = [round(float(v), 4) for v in P + dl * np.array([math.sin(math.radians(a)), 0.0,
+                                                                             math.cos(math.radians(a))])]
+    report.append({"element": "shank", "rise": f"shoulders risen up to {float(np.max(lift)):.2f} mm into the head "
+                                               f"to {reach:.0f} deg, falling back over {SH.RISE_BLEND_DEG:.0f} deg"})
+    return d2
+
+
 def build_posts(d: dict, feet: np.ndarray, name: str, diameter: float) -> Part:
     """Round posts from a head's feet radially down into the band top (the classic solitaire construction: the claws
     run down into the shoulders), each sunk POST_SINK_MM into the band and kept inside its width."""
@@ -797,7 +912,8 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     els = {e["name"]: e for e in d["elements"]}
     report: list = []
     asm = Assembly(meta={"intent": {k: d.get(k) for k in ("piece", "id_mm", "karat", "symmetry")}})
-    asm.add(*build_bands(d, report))
+    bands = build_bands(d, report)
+    asm.add(*bands)
     frames, seated = {}, set()
     for e in d["elements"]:
         tp = e["template"]
@@ -865,6 +981,9 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
             raise PlanGap(f"no builder for {tp} ({e['name']})")
     # every head stands on the band: posts from its feet into the band top (the joints' cathedral / shoulder blend)
     heads_built = {p.name: p for p in asm.parts if p.name in frames or (p.meta or {}).get("kind") == "halo"}
+    if heads_built:
+        d = rise_shoulders(d, asm, bands, [p for p in asm.parts if p.role in ("head", "setting", "gallery") and p not in bands],
+                           report)
     for name, part in heads_built.items():
         if (part.meta or {}).get("kind") == "halo" and any(n in frames for n in heads_built if n != name):
             continue  # a halo rides on its centre's posts, joined by its plate
