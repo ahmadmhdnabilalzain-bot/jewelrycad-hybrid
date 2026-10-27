@@ -94,7 +94,8 @@ with `tools/launch_gate_local.py`. Each design runs the same `tools/launch_gate.
      ladder goes on, as the workflow's `ulimit -v`;
    - a watchdog on the child's whole process tree (`--kill-gb`, default 14) that kills it before the container runs
      out of memory; that design is `crashed` (a failure, never a skip), and the session goes on with the next one;
-   - `MALLOC_ARENA_MAX=2`, 4 BLAS threads; `--max-seconds` (default 4.5 h) as in the workflow.
+   - `MALLOC_ARENA_MAX=2`, 4 BLAS threads; `--max-seconds` (default 4.5 h) as in the workflow: no new attempt after
+     it; a design is killed (`crashed`) at `--kill-after` (default `--max-seconds` + 3 h, an attempt can run 1.5 h).
    Job folders and logs go to `jobs/launch_gate/<run>/` (gitignored). The shard bundle
    `analysis/launch_gate/local/<run>/shard-<i>-of-<n>.json` (every result.json + wall time + peak memory) is
    rewritten after every design; an interrupted session re-runs the same command with `--resume`.

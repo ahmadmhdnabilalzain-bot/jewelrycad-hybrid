@@ -48,6 +48,7 @@ BUNDLES = ROOT / 'analysis' / 'launch_gate' / 'local'
 TIMINGS = ROOT / 'analysis' / 'launch_gate' / 'local_timings.json'
 TIMINGS_C = ROOT / 'analysis' / 'launch_gate' / 'local_timings_c.json'
 DEFAULT_COST = 1800.0      # seconds, for a design no earlier run has timed
+KILL_AFTER_EXTRA = 3 * 3600  # max_seconds only stops NEW attempts; one pavé-heavy attempt runs ~1.5 h (CB04)
 KIND = 'launch-gate-local-shard'
 KIND_C = 'launch-gate-local-c-shard'
 GB = 1024 ** 3
@@ -325,7 +326,8 @@ def run_one(design_id: str, run_dir: Path, a, part: str = 'ab') -> dict:
     cmd = [sys.executable, str(Path(__file__).resolve()), '_child', '--id', design_id, '--src', str(src),
            '--out', str(out), '--vision', a.vision, '--max-seconds', str(a.max_seconds), '--part', part] \
         + (['--cad'] if a.cad else [])
-    m = watch(cmd, env, run_dir / 'logs' / f"{'c-' if part == 'c' else ''}{design_id}.log", a.mem_cap_gb, a.kill_gb, a.max_seconds + 1800)
+    m = watch(cmd, env, run_dir / 'logs' / f"{'c-' if part == 'c' else ''}{design_id}.log", a.mem_cap_gb, a.kill_gb,
+              a.kill_after if a.kill_after else a.max_seconds + KILL_AFTER_EXTRA)
     m['fetch_seconds'] = fetch_s
     f = out / 'result.json'
     res = json.loads(f.read_text()) if f.exists() else {
@@ -376,7 +378,8 @@ def run_shard(a, part: str = 'ab') -> Path:
               'engine_sha': sha, 'dirty': dirty, 'vision': a.vision, 'cad': a.cad, 'tripo_calls': 0,
               'host': {'cpus': os.cpu_count(), 'mem_gb': round(os.sysconf('SC_PHYS_PAGES')
                                                                * os.sysconf('SC_PAGE_SIZE') / GB, 1)},
-              'limits': {'mem_cap_gb': a.mem_cap_gb, 'kill_gb': a.kill_gb, 'max_seconds': a.max_seconds},
+              'limits': {'mem_cap_gb': a.mem_cap_gb, 'kill_gb': a.kill_gb, 'max_seconds': a.max_seconds,
+                         'kill_after': a.kill_after or a.max_seconds + KILL_AFTER_EXTRA},
               'ids': ids, 'results': {}, 'metrics': {},
               'started': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -630,6 +633,8 @@ def main(argv=None) -> int:
     r.add_argument('--mem-cap-gb', type=float, default=13.0, help='RLIMIT_AS per design (0 = none)')
     r.add_argument('--kill-gb', type=float, default=14.0, help='kill the design above this tree RSS')
     r.add_argument('--max-seconds', type=float, default=G.MAX_SECONDS, help='no new attempt after this')
+    r.add_argument('--kill-after', type=float, default=0,
+                   help=f'kill a design after this wall time (default max-seconds + {KILL_AFTER_EXTRA // 3600} h)')
     r.add_argument('--cad', action='store_true', help='the full-CAD path: run_job(cad=True), #334')
     sub.add_parser('run', parents=[run_args], help='the guarded jobs of one shard (or --only) → a shard bundle')
     m = sub.add_parser('merge', help='shard bundles → launch_gate.json, LAUNCH_GATE_REPORT.md, RESULTS.md')
