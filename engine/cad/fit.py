@@ -1255,8 +1255,10 @@ def fit(ref, use_photo: bool = True, seed: int = 0) -> Fit:
     mesh = ref.mesh
     sym_spec = getattr(ref.spec, "symmetry", "mirror") if ref.spec is not None else None
     plane = mirror_plane(mesh)
+    tables = table_stones(mesh)
     turn = 0.0
-    if (sym_spec == "mirror" and plane["plane_match"] >= FRAME_TURN_MATCH and abs(plane["plane_deg"]) >= FRAME_TURN_MIN_DEG
+    # exact CAD (stones read off their tables) is in its frame by construction: only a sketch is re-framed
+    if (not tables and sym_spec == "mirror" and plane["plane_match"] >= FRAME_TURN_MATCH and abs(plane["plane_deg"]) >= FRAME_TURN_MIN_DEG
             and (plane["plane_score"] - plane["frame_score"] >= FRAME_TURN_GAIN
                  or (plane["plane_score"] >= FRAME_TURN_CLEAN and plane["plane_score"] > plane["frame_score"] + 0.02))):
         turn = float(plane["plane_deg"])
@@ -1278,7 +1280,6 @@ def fit(ref, use_photo: bool = True, seed: int = 0) -> Fit:
     sym["frame_turn_deg"] = round(turn, 3)
     exp = expected_stones(ref.spec, id_mm) if ref.spec is not None else []
     WHY.clear()
-    tables = table_stones(mesh)
     apex = []
     centres = [e for e in exp if e["count"] == 1 and e["role"] == "centre"]
     if centres and not any(t.source == "table" and min(t.size_mm) >= 0.7 * centres[0]["w"] for t in tables):

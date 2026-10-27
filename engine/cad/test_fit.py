@@ -15,6 +15,7 @@ sys.path[:0] = [str(ENGINE.parent), str(ENGINE)]
 
 import cadquery as cq  # noqa: E402
 import numpy as np  # noqa: E402
+import trimesh  # noqa: E402
 
 import design_spec as D  # noqa: E402
 import seats  # noqa: E402
@@ -108,10 +109,11 @@ sp1 = spec([{"role": "centre", "shape": "round", "count": 1, "arrangement": "sin
 f = F.fit(Ref(spec=sp1, mesh=both, id_mm=ID), use_photo=False)
 assert len(f.stones) == 1 and f.stones[0].exact and abs(f.symmetry["frame_turn_deg"]) < 0.3, (f.stones, f.symmetry)
 assert not f.missing_params(sp1) and not f.filled, f.missing_params(sp1)
-turned = F._turn_y(both, 6.0)
+turned = F._turn_y(both, 6.0)  # exact CAD stays in its own frame: the plane is reported, the stone read where it is
 f = F.fit(Ref(spec=sp1, mesh=turned, id_mm=ID), use_photo=False)
-assert abs(abs(f.symmetry["frame_turn_deg"]) - 6.0) < 0.5, f.symmetry
-assert np.linalg.norm(np.subtract(f.stones[0].position, (0, 0, girdle))) < 0.05, f.stones[0]
+assert abs(abs(f.symmetry["plane_deg"]) - 6.0) < 0.3 and f.symmetry["frame_turn_deg"] == 0, f.symmetry
+want = F._turn_y(trimesh.Trimesh([[0, 0, girdle]], []), 6.0).vertices[0]
+assert np.linalg.norm(np.subtract(f.stones[0].position, want)) < 0.01, (f.stones[0].position, want)
 
 # 6. a stone melted into an exact flat plate (F3): its own outline, not a table's
 plate = band().union(head).union(cq.Workplane("XY").workplane(offset=R_out + 2.0).ellipse(W_ / 2, L_ / 2).extrude(0.35))
