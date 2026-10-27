@@ -528,6 +528,7 @@ def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double
                                      "prong_d": round(pd, 3), "basket_z": round(base_z, 3)})
 
 
+HALO_EDGE_MM = 0.12  # a halo plate's top edges: the intent's surface.edge_radius when it gives one
 BEZEL_RIM_STEP = 0.1  # a bezel's open back stays this far inside its seat cone's rim: a flat step under the bearing
 
 
@@ -563,12 +564,13 @@ def bezel_head(shape: str, L: float, W: float, wall: float | None = None, height
 
 
 def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows: int = 1,
-              retention: str = "beads", karat: int = 18, material: str = "diamond", name: str = "halo") -> Part:
+              retention: str = "beads", karat: int = 18, material: str = "diamond", name: str = "halo",
+              edge: float | None = None) -> Part:
     """A halo of melee around ANY centre outline: the melee girdles on the centre outline grown by
     halo_gap + melee/2 (row 2 further out), evenly spaced at melee + melee_gap along it, each in its own seat on a
     halo plate that follows the outline, held by shared beads between neighbours (retention='beads', 2 per gap:
     inner and outer edge) or shared claws ('claws'). The halo plate's top is the melee seat plane, set so the melee
-    tables sit just under the centre's girdle (CONVENTIONS §3 halo tiers)."""
+    tables sit just under the centre's girdle (CONVENTIONS §3 halo tiers). edge: the plate's top edge round."""
     L, W = dims(shape, L, W)
     melee_d = float(seats.snap_stone(melee_d or max(0.9, min(1.5, 0.18 * W))))
     gap, mg = HEAD_RULES["halo_gap"], HEAD_RULES["melee_gap"]
@@ -611,7 +613,7 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
     ring = (cq.Workplane("XY").add(cq.Solid.extrudeLinear(cq.Face.makeFromWires(outer), cq.Vector(0, 0, plate)))
             .cut(cq.Workplane("XY").add(cq.Solid.extrudeLinear(cq.Face.makeFromWires(inner),
                                                              cq.Vector(0, 0, plate + 0.2)))))
-    ring = ring.faces(">Z").edges().fillet(0.12)
+    ring = ring.faces(">Z").edges().fillet(min(HALO_EDGE_MM if edge is None else edge, 0.4 * plate))
     for bdz in beads:
         ring = ring.union(bdz)
     return Part(name, "setting", ring, stones, cutters=cutters,
