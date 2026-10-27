@@ -934,6 +934,8 @@ BUTTERFLY = {
     "half_span": 5.6,       # H3: the butterfly ~0.6 of the ring's outside across (7.5 spanned the whole top)
     "wall_h_max": 2.2,      # a wing's wall stands at most this tall (2.8 read as a slab; the photo ~2 × the wall)
     "open_k": 1.15,         # the band stops this many half spans (as arc) from the top: its ends rise visibly
+    "tilt_deg": 50.0,       # in a ring the butterfly stands up this far about the band's direction (H3: the photo's
+    #                         wings rise 45-60° towards the viewer; flat on the top read as lying down)
 }
 # a wing per (side, which): root on the body, axis angle from +X (deg), length and width as fractions of the
 # butterfly's half span; the -X side mirrors these
@@ -996,12 +998,15 @@ def pave_on_loop(xy: np.ndarray, stone_d: float, z: float, root_clear: float = B
 
 def butterfly(half_span: float = BUTTERFLY["half_span"], wall_h: float = BUTTERFLY["wall_h_max"],
               wall_t: float = BUTTERFLY["wall"], stone_d: float = 1.0,
-              pave=("+fore", "+hind"), bend_r: float | None = None, name: str = "butterfly"):
+              pave=("+fore", "+hind"), bend_r: float | None = None, tilt_deg: float = 0.0,
+              name: str = "butterfly"):
     """A butterfly of plate-walled wings in its own frame (x across the wings, y along the body, z up from the
     walls' foot): four teardrop wings rooted on a slim body, the `pave` wings ("+fore", "-hind", ...) wider and
     carrying stones on their wall tops. bend_r: the foot's radius round the finger (x → angle x / bend_r about the
-    Y axis, z → radius): the ring frame, head on +Z. Returns (Part with a manifold3d shape, stones: list of dicts
-    with position / direction in the same frame, wing loops: {key: (n, 2)} flat)."""
+    Y axis, z → radius): the ring frame, head on +Z. tilt_deg (with bend_r): the butterfly stands up instead of
+    bending, turned about the band's direction (X) on its hindmost point by this angle, so its fore wings rise over
+    the band and its hind wings sit on it (H3: "an UPRIGHT butterfly"). Returns (Part with a manifold3d shape,
+    stones: list of dicts with position / direction in the same frame, wing loops: {key: (n, 2)} flat)."""
     import manifold3d as m3d
     if wall_t < 0.8 - 1e-9:
         raise ValueError(f"a plate wall under 0.8 ({wall_t}) is a wire, not a wall")
@@ -1032,19 +1037,49 @@ def butterfly(half_span: float = BUTTERFLY["half_span"], wall_h: float = BUTTERF
     solids.append(body.trim_by_plane([0, 0, 1], 0.0))
     shape = m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
     stones = []
-    if bend_r:
+    y_pivot = float(min(v[:, 1].min() for v in loops.values()))
+    y_top = float(max(v[:, 1].max() for v in loops.values()))
+    # stood up, its footprint centred over the band's centre line
+    y_shift = -(y_top - y_pivot) * math.cos(math.radians(tilt_deg)) / 2 - y_pivot if tilt_deg else 0.0
+    place = butterfly_placer(bend_r, tilt_deg, y_pivot, y_shift)
+    if bend_r and not tilt_deg:
         shape = bend(shape.refine_to_length(BUTTERFLY["refine_mm"]), bend_r)
+    elif bend_r:
+        shape = shape.warp_batch(lambda v: place(np.asarray(v))[0])
     for p, key in flat_stones:
-        q, n = bend_point(p, bend_r) if bend_r else (p, np.array([0.0, 0.0, 1.0]))
+        q, n = place(p) if bend_r else (p, np.array([0.0, 0.0, 1.0]))
         stones.append({"shape": "round", "size_mm": [stone_d], "position": [float(v) for v in q],
                        "direction": [float(v) for v in n], "setting": "pave", "part": name, "wing": key})
     meta = {"half_span": half_span, "wall_h": wall_h, "wall_t": wall_t, "pave_wall_t": round(t_pave, 3),
-            "pave": list(pave), "stones": len(stones), "bend_r": bend_r,
+            "pave": list(pave), "stones": len(stones), "bend_r": bend_r, "tilt_deg": tilt_deg, "y_pivot": y_pivot,
+            "y_shift": y_shift,
             "loops_mm": {k: round(float(np.sum(np.linalg.norm(np.diff(np.r_[v, v[:1]], axis=0), axis=1))), 2)
                          for k, v in loops.items()},
             "source": "plate-walled wings: H3 photo (judge 2026-10-27), wall 0.8-1.0 as a bezel wall (CONV §3), "
                       "pavé plate 0.40 (track E bar E2)"}
     return _part(name, shape, **meta), stones, loops
+
+
+def butterfly_placer(R: float | None, tilt_deg: float, y_pivot: float, y_shift: float = 0.0):
+    """The butterfly's flat frame → the ring frame: bent round the finger on a foot of radius R (tilt 0), or turned
+    up about X by tilt_deg on the line y = y_pivot, z = 0 and set on the ring's top at radius R. Returns place(P) →
+    (points, normals) for one point or an (n, 3) array."""
+    a = math.radians(tilt_deg)
+
+    def place(P):
+        P = np.asarray(P, float)
+        one = P.ndim == 1
+        P = np.atleast_2d(P)
+        if not tilt_deg:
+            q = [bend_point(p, R) for p in P]
+            Q, N = np.array([x[0] for x in q]), np.array([x[1] for x in q])
+        else:
+            dy = P[:, 1] - y_pivot
+            Q = np.c_[P[:, 0], y_pivot + y_shift + dy * math.cos(a) - P[:, 2] * math.sin(a),
+                      R + dy * math.sin(a) + P[:, 2] * math.cos(a)]
+            N = np.tile([0.0, -math.sin(a), math.cos(a)], (len(P), 1))
+        return (Q[0], N[0]) if one else (Q, N)
+    return place
 
 
 def bend_point(p, R: float):
@@ -1105,19 +1140,22 @@ def butterfly_head(d: dict, e: dict):
     stone_d = float(np.median([min(s["size_mm"]) for s in st])) if st else 1.0
     pave = tuple(p.get("pave_wings") or ("+fore", "+hind"))
     wall_h = min(top - BUTTERFLY["base_above_finger"], BUTTERFLY["wall_h_max"])
-    part, stones, loops = butterfly(half, wall_h, stone_d=stone_d, pave=pave, bend_r=R, name=e["name"])
+    tilt = float(p.get("tilt_deg", BUTTERFLY["tilt_deg"]))
+    part, stones, loops = butterfly(half, wall_h, stone_d=stone_d, pave=pave, bend_r=R, tilt_deg=tilt, name=e["name"])
+    place = butterfly_placer(R, tilt, part.meta["y_pivot"], part.meta["y_shift"])
     op = float(sh["params"].get("head_open_deg") or butterfly_open_deg(d["id_mm"], half))
     risers = []
-    for sgn, wing in ((1, "+hind"), (-1, "-fore")):
+    # stood up, the band's ends rise into the two lower (hind) wings; lying on the top, into two diagonal wings
+    targets = ((1, "+hind"), (-1, "-hind")) if tilt else ((1, "+hind"), (-1, "-fore"))
+    for sgn, wing in targets:
         a_end = math.radians(op + 0.3)     # just inside the band's end (0.05 mm): same section, same tangent
         t_end = float(np.interp(op, th, path["t"]))
         y_end = float(np.interp(op, th, path["y"])) * (-1 if sgn < 0 and path.get("mirror") == "anti" else 1)
         r_end = float(np.interp(op, th, path["r_in"])) + t_end / 2
         A = np.array([sgn * r_end * math.sin(a_end), y_end, r_end * math.cos(a_end)])
         xy = loops[wing]
-        x_e = sgn * R * math.radians(op)
-        k = int(np.argmin(np.hypot(xy[:, 0] - x_e, xy[:, 1] - y_end)))
-        B, _ = bend_point(np.r_[xy[k], 0.45 * wall_h], R)
+        W, _ = place(np.c_[xy, np.full(len(xy), 0.45 * wall_h)])
+        B = W[int(np.argmin(np.linalg.norm(W - A, axis=1)))]   # the wing's nearest point, half way up its wall
         tA = np.array([-sgn * math.cos(a_end), 0.0, math.sin(a_end)])   # along the band, toward the top
         L = float(np.linalg.norm(B - A))
         tB = (B - A) / L
@@ -1132,7 +1170,7 @@ def butterfly_head(d: dict, e: dict):
     import manifold3d as m3d
     shape = m3d.Manifold.batch_boolean([part.shape] + [seats.cq_to_manifold(r, 0.005, math.radians(5)) for r in risers],
                                        m3d.OpType.Add)
-    out = _part(e["name"], shape, **dict(part.meta, open_deg=op, risers=["+hind", "-fore"]))
+    out = _part(e["name"], shape, **dict(part.meta, open_deg=op, risers=[w for _, w in targets]))
     try:
         out.role = "ornament"
     except Exception:  # pragma: no cover
