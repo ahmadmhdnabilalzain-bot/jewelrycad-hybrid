@@ -184,7 +184,7 @@ def check_report(d):
     names = [s['step'] for s in r['steps']]
     assert names == ['photo_gate', 'preprocess', 'understand', 'recommend', 'stone_options', 'image_to_3d', 'repair',
                      'canonicalise', 'symmetry', 'shank', 'seat_detect', 'seats', 'gallery', 'inlays', 'texture',
-                     'lighten', 'castfix', 'castability', 'wall_gate', 'render', 'export', 'judge'], names  # rebuild=False: the AI-fit path
+                     'lighten', 'castfix', 'castability', 'render', 'export', 'judge'], names
     assert all({'step', 'status', 'verdict', 'seconds'} <= set(s) for s in r['steps'])
     return r, {s['step']: s for s in r['steps']}
 
@@ -199,7 +199,7 @@ with tempfile.TemporaryDirectory() as tmp:
     tri.export(glb)
 
     # 1. a reused GLB, US 7, 18k, lightest, CZ: the full job, no credits
-    d = job.run_job(ph, 7, 18, 'lightest', 'cz', tmp / 'job1', glb=glb, rebuild=False, spec_key='T1',
+    d = job.run_job(ph, 7, 18, 'lightest', 'cz', tmp / 'job1', glb=glb, spec_key='T1',
                     generate=lambda *a: (_ for _ in ()).throw(AssertionError('Tripo must not run')))
     r, s = check_report(d)
     assert r['status'] == 'partial', r['status']  # the render step is a marked stub
@@ -238,7 +238,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # 2. no GLB: one (mocked) Tripo generation from the preprocessed photo, budget passed through; 22k
     CALLS.clear()
-    d = job.run_job(ph, {'id_mm': 18.0}, '22k', 'recommended', 'diamond_lab', tmp / 'job2', rebuild=False, spec_key='T1',
+    d = job.run_job(ph, {'id_mm': 18.0}, '22k', 'recommended', 'diamond_lab', tmp / 'job2', spec_key='T1',
                     generate=fake_tripo(tri), tripo_budget=40)
     r, s = check_report(d)
     assert ('tripo', 'preprocessed.png', 40) in CALLS and not s['image_to_3d']['report']['reused']
@@ -246,7 +246,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # 2b. shank mode 'rebuild': an exact band (shank.make_shank) + the AI head, one body, exact ID
     CALLS.clear()
-    d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job2b', glb=glb, rebuild=False, spec_key='T1', shank_mode='rebuild')
+    d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job2b', glb=glb, spec_key='T1', shank_mode='rebuild')
     r, s = check_report(d)
     sh = s['shank']['report']
     assert sh['mode'] == 'rebuild' and sh['bodies'] == 1 and abs(sh['id_measured_mm'] - ID7) < 0.05, sh
@@ -256,7 +256,7 @@ with tempfile.TemporaryDirectory() as tmp:
     def broke(*a):
         raise RuntimeError('Tripo budget: balance 12.0, one generation needs 40')
     try:
-        job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job3', rebuild=False, spec_key='T1', generate=broke)
+        job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job3', spec_key='T1', generate=broke)
         raise AssertionError('expected a failure')
     except RuntimeError:
         pass
@@ -266,7 +266,7 @@ with tempfile.TemporaryDirectory() as tmp:
     # 4. modules not merged: their steps are skipped, the job still delivers, status partial
     saved = {k: sys.modules[k] for k in ('lighten', 'weight')}
     sys.modules.update(lighten=None, weight=None)
-    d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job4', glb=[glb, glb], rebuild=False, spec_key='T1')
+    d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job4', glb=[glb, glb], spec_key='T1')
     r, s = check_report(d)
     sys.modules.update(saved)
     assert s['lighten']['status'] == 'skipped' and 'not merged' in s['lighten']['report'] and r['status'] == 'partial'
@@ -281,7 +281,7 @@ with tempfile.TemporaryDirectory() as tmp:
         except ValueError:
             pass
     try:
-        job.run_job(ph, 7, 18, 'recommended', 'opal_black', tmp / 'job5', glb=glb, rebuild=False, spec_key='T1')
+        job.run_job(ph, 7, 18, 'recommended', 'opal_black', tmp / 'job5', glb=glb, spec_key='T1')
         raise AssertionError('unknown stone accepted')
     except ValueError as e:
         assert 'not offered' in str(e)
@@ -289,18 +289,18 @@ with tempfile.TemporaryDirectory() as tmp:
     # before any spend; a second photo that passes fixes it and becomes the main input
     blurry = photo(tmp / 'blurry.png')
     CALLS.clear()
-    d = job.run_job(blurry, 7, 18, 'recommended', 'cz', tmp / 'job7', rebuild=False, spec_key='T1',
+    d = job.run_job(blurry, 7, 18, 'recommended', 'cz', tmp / 'job7', spec_key='T1',
                     generate=lambda *a: (_ for _ in ()).throw(AssertionError('Tripo must not run')))
     r = json.loads((d / 'job_report.json').read_text())
     assert r['status'] == 'declined' and r['requests'] == ['Please upload a sharper photo.'], r
     assert [x['step'] for x in r['steps']] == ['photo_gate'] and r['steps'][0]['verdict'] == 'fail'
     assert not any(c[0] in ('understand', 'tripo') for c in CALLS)
-    d = job.run_job(blurry, 7, 18, 'recommended', 'cz', tmp / 'job7b', glb=glb, rebuild=False, spec_key='T1', extra_photos=[ph])
+    d = job.run_job(blurry, 7, 18, 'recommended', 'cz', tmp / 'job7b', glb=glb, spec_key='T1', extra_photos=[ph])
     r, s = check_report(d)
     assert r['photo'] == 'ring.png' and r['extra_views'] == [] and s['photo_gate']['verdict'] == 'pass'
     assert (d / 'input' / 'blurry.png').exists() and (d / 'input' / 'ring.png').exists()
     ph2 = photo(tmp / 'side.png')
-    d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job7c', glb=glb, rebuild=False, spec_key='T1', extra_photos=[ph2])
+    d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job7c', glb=glb, spec_key='T1', extra_photos=[ph2])
     assert json.loads((d / 'job_report.json').read_text())['extra_views'] == ['side.png']
 
     # 7d. a failed reading escalates before any spend, export or render (#285: W2's invalid reading delivered raw
@@ -332,7 +332,7 @@ with tempfile.TemporaryDirectory() as tmp:
     # 8. without the gate module the step is skipped (status partial), never a decline
     saved = sys.modules['photo_gate']
     sys.modules['photo_gate'] = None
-    d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job8', glb=glb, rebuild=False, spec_key='T1')
+    d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job8', glb=glb, spec_key='T1')
     sys.modules['photo_gate'] = saved
     r, s = check_report(d)
     assert s['photo_gate']['status'] == 'skipped' and r['status'] == 'partial'
