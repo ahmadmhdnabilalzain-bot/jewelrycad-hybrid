@@ -169,6 +169,7 @@ class Steps:
                 raise
             return None
         rec['seconds'] = round(time.time() - t, 2)
+        release_memory()
         faces = mesh_faces(result)
         if faces is not None:  # every step's face count: a deliverable is never reduced unseen (ledger #57, #280)
             rec['faces'] = faces
@@ -177,6 +178,25 @@ class Steps:
         print(f"[job] {name}: {rec['status']} / {rec['verdict']} in {rec['seconds']} s"
               + (f', {faces} faces' if faces is not None else ''), file=sys.stderr, flush=True)
         return result
+
+
+def release_memory():
+    """Hand the memory a step freed back to the OS before the next one (complex_seats._release does the same inside
+    its rebuilds). glibc keeps the arenas of a step's big temporaries, so the job's footprint kept growing: H1 with
+    the finish step (2.07 M faces) was killed at 13.9 GB in lighten, which needs ~4 GB on its own (#312)."""
+    import ctypes
+    import gc
+    gc.collect()
+    try:
+        ctypes.CDLL('libc.so.6').malloc_trim(0)
+    except OSError:  # not glibc
+        pass
+
+
+def last_report(steps, name):
+    """The report of the last run of step `name` ({} when it did not run or reported no dict)."""
+    rep = next((r.get('report') for r in reversed(steps.records) if r['step'] == name), None)
+    return rep if isinstance(rep, dict) else {}
 
 
 def _verdict_of(rep):
@@ -1299,14 +1319,16 @@ def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None
     out_dir.mkdir(parents=True, exist_ok=True)
     R = module('render')
     if R is not None and hasattr(R, 'render_job') and R.find_blender() is not None:  # Phase 3b Blender (Cycles)
+        # only the job's own stones (#285, #194): a detected seat the job did not fill stays empty and fails the
+        # with-stones gate, so a render never shows a stone the spec sheet and the STL do not have
         files = R.render_job(mesh, gems, out_dir, metal=gold_colour, karat=karat, name=job_dir.name,
-                             **(render_kwargs or {}))
+                             invent_stones=False, **(render_kwargs or {}))
         # render_job's two-option summary (#302, ledger #53): renders/with_stones/ and renders/metal_only/, one
         # gate per option; the verdict is catalogue only when both options are (#346)
         rep = json.loads((out_dir / 'render_report.json').read_text())
         options = rep.get('options') or {}
         return files, {'renderer': 'blender', 'metal': rep.get('metal'), 'preset': rep.get('preset'),
-                       'render_s': rep.get('render_s'), 'verdict_renders': rep.get('verdict'),
+                       'render_s': rep.get('render_s'), 'verdict_renders': rep.get('verdict'), 'seats': rep.get('seats'),
                        'gate': {opt: {k: o.get(k) for k in ('gate', 'catalogue_views')} for opt, o in options.items()},
                        'files': [str(Path(f).relative_to(job_dir)) for f in files],
                        'verdict': 'pass' if rep.get('verdict') == 'catalogue' else 'fail'}
@@ -1444,9 +1466,12 @@ def _ring_from_shank(steps, keep, spec, rec, stones, stone_type, cut_seats, kara
     band is not fitted. Returns (mesh, gems, stone_rows, inlay_solids, seat_settings, whole-ring regions rebuilt)."""
     if whole:
         steps.run('shank', step_shank_replaced, whole, module_name='shank')
+        ai_form = None  # the region rebuilds the whole ring: no Tripo skin is delivered to finish
     else:
         mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
                                        module_name='shank') or mesh)
+        ai_form = mesh  # what finish polishes: the Tripo skin left here (#312)
+    shank_rep = last_report(steps, 'shank')
     mesh, gems, stone_rows, centre, seat_settings = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
                                                                     cut_seats, karat, ring_size, (pre, mask))
     mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')), target_id,
@@ -1469,6 +1494,8 @@ def _ring_from_shank(steps, keep, spec, rec, stones, stone_type, cut_seats, kara
             seat_settings = [] if whole_seats else seat_settings
             keep('regions', mesh)
             rebuilt_whole = (steps.records[-1].get('report') or {}).get('whole_ring') or []
+    mesh = keep('finish', steps.run('finish', step_finish, mesh, ai_form, spec, gems, inlay_solids, shank_rep,
+                                    target_id, required=False, module_name='finish') or mesh)
     return mesh, gems, stone_rows, inlay_solids, seat_settings, rebuilt_whole
 
 
@@ -1513,6 +1540,109 @@ def step_texture(mesh, spec, target_id, gems=(), inlays=()):
     return T.step_texture(mesh, spec, target_id, protect=protect if zones else None)
 
 
+FINISH_MAX_EDGE = float(os.environ.get('FINISH_MAX_EDGE', 0.06))  # finish.apply subdivides to this mean edge (mm)
+FINISH_ID_MM = 0.01  # the finish must leave the finger hole where the shank step put it (#312 guard)
+FINISH_REFINE = os.environ.get('FINISH_REFINE', 'local')  # subdivide only the skin still over FINISH_MAX_EDGE, not the CAD
+FINISH_MEASURE = os.environ.get('FINISH_MEASURE') == '1'  # FM.score before/after in the job: 232 s on H6, off
+# by default (analysis/finish_job/run_step.py records the detail metrics instead)
+FINISH_MIN_SKIN = 0.02  # below this share of the surface on the AI form the piece is CAD: nothing to finish
+SKIN_MM = 0.03       # a face within this of the AI form is still the Tripo skin; anything else was built as CAD
+SKIN_SPACING = 0.02  # surface samples of the AI form for that test, besides its vertices and face centres
+
+
+def on_skin(base, tol=SKIN_MM):
+    """f(points) → bool: the point lies on the AI form `base` (within tol). Dense samples answer most points; the
+    ones near the threshold get the exact closest point, so no lone face of a polished area is frozen by a sampling
+    gap (a frozen face pins its vertices and would leave a dimple)."""
+    from scipy.spatial import cKDTree
+    n = int(min(3_000_000, max(20_000, base.area / SKIN_SPACING ** 2)))
+    pts = np.vstack([base.vertices, base.triangles_center, trimesh.sample.sample_surface(base, n, seed=3)[0]])
+    tree = cKDTree(pts)
+
+    def test(P):
+        d, _ = tree.query(P, workers=-1)
+        near = (d > 0.5 * tol) & (d < 3 * tol)
+        if near.any():
+            _, d[near], _ = trimesh.proximity.closest_point(base, P[near])
+        return d <= tol
+    return test
+
+
+def bore_radius(mesh):
+    """Nearest metal to the finger axis (Y through the origin, the job's ring frame) seen along it: the radius of
+    the bore's inscribed circle about the axis. The finish freezes everything within the protected bore, so a change
+    here bounds how far the finish moved the finger hole, in milliseconds instead of a shank.measure_id call."""
+    V = np.asarray(mesh.vertices, float)
+    return float(np.hypot(V[:, 0], V[:, 2]).min())
+
+
+def step_finish(mesh, base, spec, gems=(), inlays=(), shank_rep=None, target_id=None):
+    """House-level finish (engine/finish.py, #197/#206) on the metal that is still the Tripo skin (#312, ledger
+    #52/#57): faces on `base`, the AI form as the shank step left it. Everything built as CAD after it (seats,
+    beads, prongs, the gallery, inlay cells, the escalation's regions, a rebuilt band or a sizing liner) and the
+    metal within SEAT_GUARD_MM of a stone or an inlay is protected, so a seat stays exactly where it was cut.
+    finish.apply keeps a stage only when the mesh stays watertight, the volume within 1 % and castability no worse;
+    on a ring the finger hole must also stay the same (±FINISH_ID_MM: bore_radius bounds the move, and only a bound
+    over that is measured exactly with shank.measure_id), else it is finished again with the bore
+    protected, and if that still moves it the mesh goes on unfinished.
+    Only the mesh path delivers a Tripo skin, so only it runs this step: a ring built without CAD, a CAD PlanGap's
+    escalation to ring_geometry, and the non-ring categories. A full-CAD ring, its sculpted figures included
+    (cad.sculpt rebuilds them as subdivision surfaces), never reaches it (ledger #59)."""
+    Fi = _need('finish', '#206')
+    if base is None:
+        raise Skip('skipped: no AI form to finish (a fully rebuilt piece)')
+    if not mesh.is_watertight:  # a weld of coincident vertices pinches an edge to 4 faces (H6's gallery STL)
+        mesh = _trimesh(_manifold(mesh))
+    skin = on_skin(base)
+    zones = [(np.asarray(g.position, float), 0.5 * max(g.dims) + SEAT_GUARD_MM) for g in gems]
+    zones += [(np.asarray(s.centroid, float), 0.5 * float(np.ptp(s.vertices, axis=0).max()) + SEAT_GUARD_MM)
+              for _, s, _ in inlays]
+    sr = shank_rep if isinstance(shank_rep, dict) else {}
+    ring = target_id is not None
+    R = target_id / 2 if ring else None
+    cad_bore = {'rebuild': R + 0.05, 'liner': R + float(sr.get('liner_t', 0.0)) + 0.05}.get(sr.get('mode')) \
+        if ring else None
+
+    def protect(C, bore=None):
+        cad = ~skin(C)
+        for c, r in zones:
+            cad |= np.linalg.norm(C - c, axis=1) <= r
+        if sr.get('mode') == 'rebuild' and sr.get('cut_z_mm') is not None:  # the exact band under the AI head
+            cad |= C[:, 2] < float(sr['cut_z_mm'])
+        if bore is not None:
+            cad |= np.hypot(C[:, 0], C[:, 2]) <= bore
+        return cad
+    kept = float(mesh.area_faces[~protect(np.asarray(mesh.triangles_center), cad_bore)].sum() / mesh.area)
+    if kept < FINISH_MIN_SKIN:
+        raise Skip(f'skipped: {kept:.1%} of the surface is still the Tripo skin, the rest is CAD')
+    S = module('shank') if ring else None
+    r0 = bore_radius(mesh) if ring else None
+    id0 = []  # the exact ID, measured only when the cheap bound says the bore may have moved (258 s a call on H6)
+    tries = []
+    baseline = {}  # the input's castability and printer measure, measured once for both tries (#312)
+    # the bore is protected from the first try: the polish moved it 0.012 mm on H6 and 0.012-0.017 on the synthetic
+    # band, so an unprotected first try always ran twice (#312); the second try stays as the ID guard's fallback
+    for bore in dict.fromkeys([max(cad_bore or 0.0, R + 0.05), max(cad_bore or 0.0, R + 0.3)] if ring else [None]):
+        out, rep = Fi.apply(mesh, spec, protect=lambda C, b=bore: protect(C, b), max_edge=FINISH_MAX_EDGE,
+                            refine=FINISH_REFINE, measure=FINISH_MEASURE, baseline=baseline)
+        moved, how = None, None
+        if rep.get('applied') and ring:
+            moved, how = round(2 * (bore_radius(out) - r0), 4), 'bound'
+            if abs(moved) > FINISH_ID_MM:  # the bound says it may have moved: the exact answer decides
+                id0 = id0 or [float(S.measure_id(mesh))]
+                moved, how = round(float(S.measure_id(out)) - id0[0], 4), 'exact'
+        tries.append({'bore_protected_mm': None if bore is None else round(bore, 3), 'applied': rep.get('applied'),
+                      'id_moved_mm': moved, 'id_check': how})
+        if not rep.get('applied') or moved is None or abs(moved) <= FINISH_ID_MM:
+            break
+    rep['tries'], rep['skin_share'] = tries, round(kept, 4)
+    if rep.get('applied') and tries[-1]['id_moved_mm'] is not None and abs(tries[-1]['id_moved_mm']) > FINISH_ID_MM:
+        return mesh, rep | {'applied': False, 'verdict': 'warn', 'why': 'the finish moved the finger hole'}
+    if not rep.get('applied'):
+        out = mesh
+    return out, rep
+
+
 def step_cast_part(mesh, spec, rec):
     N = _need('nonring', '#208')
     cp = N.cast_part(mesh, spec, rec)
@@ -1554,6 +1684,7 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
     category's findings (Phase 4 builders) and the stone rows. Tennis and line bracelets are rebuilt as standard
     links. No bore, no shank. Returns (mesh, gems, stone_rows, bought, seat_settings)."""
     N = _need('nonring', '#208')
+    ai_form = None  # what finish polishes (#312): the cast part's Tripo skin; a line bracelet is all standard links
     if N.is_line_bracelet(spec):
         mesh, bought = steps.run('findings', step_line_bracelet, spec, rec, karat, module_name='bracelet')
         keep('findings', mesh)
@@ -1563,10 +1694,13 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
         mesh = keep('trim', steps.run('trim', step_trim, mesh, cp.hull, module_name='nonring'))
         mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, False, required=False,
                                           module_name='symmetry') or mesh)
+        ai_form = mesh
         mesh, bought = steps.run('findings', step_findings, mesh, spec, rec, karat, module_name='nonring')
         keep('findings', mesh)
     mesh, gems, rows, _centre, seat_settings = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
                                                                cut_seats, karat, ring_size, pre)
+    mesh = keep('finish', steps.run('finish', step_finish, mesh, ai_form, spec, gems, required=False,
+                                    module_name='finish') or mesh)
     return mesh, gems, rows, bought, seat_settings
 
 

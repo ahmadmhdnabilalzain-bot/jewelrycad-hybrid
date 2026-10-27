@@ -1,0 +1,48 @@
+{
+  "what": "castability.analyse closed=False vs closed=True (cast_closed.py), 4-core / 16 GB cloud session, #312",
+  "rows": [
+    {
+      "mesh": "H6 delivered STL (phase3-jobs-v3) after finish.refine_local to 0.06 mm, bore protected: the finish's input scale",
+      "faces": 1224608,
+      "watertight": true,
+      "s_closed_False": 93.5,
+      "s_closed_True": 41.2,
+      "verdict": "pass",
+      "identical": true,
+      "why": "the 1e-5 weld pinched 12 open shells (56 s) before the exact weld closed it (20 s)"
+    },
+    {
+      "mesh": "H6 delivered STL (phase3-jobs-v3)",
+      "faces": 136348,
+      "watertight": true,
+      "s_closed_False": 18.0,
+      "s_closed_True": 17.0,
+      "verdict": "warn",
+      "identical": true
+    },
+    {
+      "mesh": "H1 delivered STL (phase3-jobs-v3)",
+      "faces": 344820,
+      "watertight": true,
+      "s_closed_False": 34.5,
+      "s_closed_True": 36.0,
+      "verdict": "warn",
+      "identical": true
+    }
+  ],
+  "not_applicable": "H2's delivered STL loads non-watertight, so finish.castability keeps closed=False there",
+  "bench_apply_H6": {
+    "old_head": "d9adc0f",
+    "old_apply_s": 448.2,
+    "old_peak_gb": 3.93,
+    "new_apply_s": 350.1,
+    "new_peak_gb": 3.08,
+    "kept_up_to": "polish",
+    "dropped": [
+      "crisp detail"
+    ],
+    "castability": "warn",
+    "stl_identical": true,
+    "max_diff": 0.0
+  }
+}

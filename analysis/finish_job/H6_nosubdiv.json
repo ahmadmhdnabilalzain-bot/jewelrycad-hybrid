@@ -1,0 +1,376 @@
+{
+ "faces_in": 609852,
+ "id_in": 17.31638243577974,
+ "detail_before": {
+  "faces": 609852,
+  "stl_mb": 29.08,
+  "area_mm2": 881.34,
+  "faces_per_mm2": 691.962,
+  "chord_um": {
+   "p95": 6.02,
+   "max": 304.4
+  },
+  "turn_deg": 25.27,
+  "turn_wide_deg": 18.57,
+  "detail_edge_mm": {
+   "p95": 0.0706,
+   "max": 1.4596,
+   "n": 669152
+  },
+  "resolvable_mm": 0.212
+ },
+ "printer_before": {
+  "pass": false,
+  "fails": [
+   "turn p95 18.57 deg > 5.0"
+  ]
+ },
+ "seconds": 1907.2,
+ "peak_rss_gb": 4.01,
+ "report": {
+  "steps": {
+   "polish": {
+    "guidance": {
+     "scale_mm": 0.3,
+     "sigma_r": 0.3,
+     "rolls": 4,
+     "samples": 156682
+    },
+    "iters": 10,
+    "sigma_r": 0.25,
+    "sigma_s_mm": 0.1115,
+    "max_move_mm": 0.08,
+    "mean_move_mm": 0.00684
+   },
+   "sharpen": {
+    "edge_faces": 65381,
+    "edge_frac": 0.1072,
+    "radius_mm": 0.2,
+    "passes": 2,
+    "max_move_mm": 0.0665,
+    "mean_move_mm": 0.00411
+   },
+   "unsharp": {
+    "feature_faces": 369401,
+    "scale_mm": 0.15,
+    "amount": 1.5,
+    "passes": 2,
+    "max_move_mm": 0.0813
+   },
+   "regularise": {
+    "beads": {
+     "applied": false,
+     "elements": 19,
+     "in_rows": 0,
+     "before": {
+      "n": 0,
+      "cv_size": null,
+      "cv_spacing": null
+     }
+    },
+    "scales": {
+     "applied": true,
+     "elements": 22,
+     "in_rows": 16,
+     "rows": 1,
+     "diameter_mm": 1.3465,
+     "height_mm": 0.5007,
+     "pitch_mm": 1.509,
+     "before": {
+      "n": 16,
+      "clusters": 3,
+      "diameter_mm": 1.3465,
+      "cv_size": 0.1106,
+      "cv_spacing": null,
+      "rows": 0
+     },
+     "target": {
+      "n": 16,
+      "clusters": 3,
+      "diameter_mm": 1.3465,
+      "cv_size": 0.0,
+      "cv_spacing": null,
+      "rows": 0
+     },
+     "vertices_moved": 30202,
+     "max_move_mm": 0.3
+    }
+   },
+   "symmetry": {
+    "plane": "x",
+    "normal": [
+     1.0,
+     0.0,
+     0.00312
+    ],
+    "offset": 0.0,
+    "score": 0.8164,
+    "rms_mm": 0.221,
+    "tol_mm": 0.2929,
+    "match": 1.0,
+    "coarse_mm": 1.1715,
+    "spec_symmetry": "mirror",
+    "keep_side": 1,
+    "half_noise_um": {
+     "1": 0.332,
+     "-1": 0.347
+    },
+    "harm": {
+     "volume_change": 0.00096,
+     "lost_frac": 0.08245,
+     "bodies": [
+      1,
+      1
+     ],
+     "ok": false
+    },
+    "applied": false,
+    "why": "mirroring a half would erase or move metal"
+   }
+  },
+  "ring": true,
+  "spec_symmetry": "mirror",
+  "faces_in": 609850,
+  "subdivided": 0,
+  "protected_faces": 13882,
+  "wall_mm": {
+   "thin_vertices_frac": 0.0456,
+   "p1": 0.3233
+  },
+  "castability_input": {
+   "verdict": "warn",
+   "p1": 0.107,
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "ladder": [
+   {
+    "up_to": "repeated elements",
+    "problems": [
+     "verdict warn \u2192 fail",
+     "thickness warn \u2192 fail",
+     "print pass \u2192 warn",
+     "thinnest wall p1 0.107 \u2192 0.033 mm"
+    ],
+    "volume_change": 0.00385,
+    "castability": {
+     "verdict": "fail",
+     "p1": 0.033,
+     "checks": {
+      "thickness": "fail",
+      "flow": "warn",
+      "print": "warn",
+      "clearance": "pass",
+      "weight": "pass"
+     }
+    }
+   },
+   {
+    "up_to": "crisp detail",
+    "problems": [],
+    "volume_change": -4e-05,
+    "castability": {
+     "verdict": "warn",
+     "p1": 0.115,
+     "checks": {
+      "thickness": "warn",
+      "flow": "warn",
+      "print": "pass",
+      "clearance": "pass",
+      "weight": "pass"
+     }
+    }
+   }
+  ],
+  "volume_offset_mm": 0.0001,
+  "kept_up_to": "crisp detail",
+  "dropped": [
+   "repeated elements"
+  ],
+  "volume_change": -4e-05,
+  "watertight": true,
+  "castability": {
+   "before": "warn",
+   "after": "warn",
+   "not_worse": true,
+   "why": [],
+   "p1_before": 0.107,
+   "p1_after": 0.115,
+   "checks_before": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "checks_after": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "grade_before": {
+   "noise_um": "fail",
+   "edge_radius_mm": "pass",
+   "symmetry_rms_mm": "fail",
+   "cv_size": "pass",
+   "cv_spacing": "n/a",
+   "house_level": false
+  },
+  "grade_after": {
+   "noise_um": "pass",
+   "edge_radius_mm": "pass",
+   "symmetry_rms_mm": "fail",
+   "cv_size": "pass",
+   "cv_spacing": "n/a",
+   "house_level": false
+  },
+  "gate_metrics": {
+   "before": {
+    "metrics": {
+     "faces": 609850,
+     "area_mm2": 881.3,
+     "extent_mm": 29.29,
+     "spacing_mm": 0.03,
+     "surface_noise_um": 4.3,
+     "surface_noise_p90_um": 9.86,
+     "normal_jitter_deg": 3.51,
+     "edge_crispness": 0.615,
+     "crisp_edge_share": 0.032,
+     "edge_share": 0.208,
+     "smooth_share": 0.303,
+     "sharp_edge_share": 0.0179,
+     "repeated_count": 0,
+     "repeated_d_mm": null,
+     "repeated_size_cv": null,
+     "repeated_spacing_cv": null,
+     "seat_count": 144,
+     "seat_d_cv": 0.65,
+     "seat_depth_cv": 0.508,
+     "symmetry_plane": "y",
+     "symmetry_score": 0.9,
+     "symmetry_match": 1.0,
+     "symmetry_error_mm": 0.1793
+    },
+    "house_level": {
+     "metrics": {
+      "castability": {
+       "value": "warn",
+       "bar": "not fail",
+       "ok": true
+      },
+      "surface_noise_um": {
+       "value": 4.3,
+       "bar": 20.0,
+       "ok": true
+      },
+      "normal_jitter_deg": {
+       "value": 3.51,
+       "bar": 4.5,
+       "ok": true
+      }
+     },
+     "passed": true,
+     "failing": []
+    }
+   },
+   "after": {
+    "metrics": {
+     "faces": 609850,
+     "area_mm2": 873.4,
+     "extent_mm": 29.29,
+     "spacing_mm": 0.03,
+     "surface_noise_um": 2.03,
+     "surface_noise_p90_um": 10.22,
+     "normal_jitter_deg": 1.35,
+     "edge_crispness": 0.522,
+     "crisp_edge_share": 0.0276,
+     "edge_share": 0.212,
+     "smooth_share": 0.515,
+     "sharp_edge_share": 0.0179,
+     "repeated_count": 0,
+     "repeated_d_mm": null,
+     "repeated_size_cv": null,
+     "repeated_spacing_cv": null,
+     "seat_count": 135,
+     "seat_d_cv": 0.695,
+     "seat_depth_cv": 0.506,
+     "symmetry_plane": "y",
+     "symmetry_score": 0.908,
+     "symmetry_match": 1.0,
+     "symmetry_error_mm": 0.186
+    },
+    "house_level": {
+     "metrics": {
+      "castability": {
+       "value": "warn",
+       "bar": "not fail",
+       "ok": true
+      },
+      "surface_noise_um": {
+       "value": 2.03,
+       "bar": 20.0,
+       "ok": true
+      },
+      "normal_jitter_deg": {
+       "value": 1.35,
+       "bar": 4.5,
+       "ok": true
+      }
+     },
+     "passed": true,
+     "failing": []
+    }
+   }
+  },
+  "faces_out": 609850,
+  "seconds": 566.8,
+  "applied": true,
+  "verdict": "warn",
+  "tries": [
+   {
+    "bore_protected_mm": null,
+    "applied": true,
+    "id_moved_mm": 0.0119
+   },
+   {
+    "bore_protected_mm": 8.71,
+    "applied": true,
+    "id_moved_mm": -0.0
+   }
+  ],
+  "skin_share": 0.8944
+ },
+ "id_out": 17.316382473766968,
+ "detail_after": {
+  "faces": 609850,
+  "stl_mb": 29.08,
+  "area_mm2": 873.36,
+  "faces_per_mm2": 698.278,
+  "chord_um": {
+   "p95": 5.56,
+   "max": 1249.34
+  },
+  "turn_deg": 24.47,
+  "turn_wide_deg": 18.73,
+  "detail_edge_mm": {
+   "p95": 0.0737,
+   "max": 2.0102,
+   "n": 564080
+  },
+  "resolvable_mm": 0.221
+ },
+ "printer_after": {
+  "pass": false,
+  "fails": [
+   "turn p95 18.73 deg > 5.0"
+  ]
+ }
+}

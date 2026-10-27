@@ -1,0 +1,47 @@
+# job.step_finish on H6's gallery mesh (609,850 faces, manifolded), FINISH_REFINE=local with the FIRST refine_local rule
+# (longest edge > 0.06: 6 rounds, 3.86 M faces). Superseded by the mean-edge rule (1 round, 1.69 M faces). 4 cores, 0 credits, #312.
+SECONDS 3102.3 RSS GB 11.748611450195312
+{'applied': True, 'why': None, 'subdivided': 6, 'faces_in': 609850, 'faces_out': 3856552, 'protected_faces': 6550, 'skin_share': 0.8944, 'tries': [{'bore_protected_mm': None, 'applied': True, 'id_moved_mm': 0.0014}], 'ladder': [{'up_to': 'crisp detail', 'problems': [], 'volume_change': -0.0, 'castability': {'verdict': 'warn', 'p1': 0.097, 'checks': {'thickness': 'warn', 'flow': 'warn', 'print': 'pass', 'clearance': 'pass', 'weight': 'pass'}}}], 'seconds': 2573.7}
+         101971324 function calls (101871362 primitive calls) in 3102.269 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1506 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.007    0.007 3102.280 3102.280 /home/user/jewelrycad-hybrid/engine/job.py:1461(step_finish)
+        1    0.020    0.020 2573.689 2573.689 /home/user/jewelrycad-hybrid/engine/finish.py:689(apply)
+        1    7.467    7.467  868.107  868.107 /home/user/jewelrycad-hybrid/engine/finish.py:409(sharpen)
+        5  551.631  110.326  809.911  161.982 /home/user/jewelrycad-hybrid/engine/finish.py:105(vertex_update)
+        2    0.000    0.000  516.699  258.349 /home/user/jewelrycad-hybrid/engine/shank.py:527(measure_id)
+        2    0.000    0.000  516.699  258.349 /home/user/jewelrycad-hybrid/engine/shank.py:457(find_finger_hole)
+        2    0.195    0.098  516.411  258.205 /home/user/jewelrycad-hybrid/engine/shank.py:473(_find_finger_hole)
+      151    4.386    0.029  513.435    3.400 /home/user/jewelrycad-hybrid/engine/shank.py:407(_mic_2d)
+2350/2215    0.101    0.000  512.294    0.231 /home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/scipy/optimize/_minimize.py:54(minimize)
+2350/2215   19.255    0.008  512.100    0.231 /home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/scipy/optimize/_optimize.py:701(_minimize_neldermead)
+      296  217.194    0.734  478.117    1.615 /home/user/jewelrycad-hybrid/engine/finish.py:382(two_flanks)
+899989/884163    3.695    0.000  454.996    0.001 /home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/scipy/optimize/_optimize.py:556(function_wrapper)
+        1   79.234   79.234  447.907  447.907 /home/user/jewelrycad-hybrid/engine/finish.py:451(unsharp)
+   900341  415.403    0.000  441.792    0.000 /home/user/jewelrycad-hybrid/engine/shank.py:413(<lambda>)
+   897995    0.856    0.000  440.996    0.000 /home/user/jewelrycad-hybrid/engine/shank.py:430(<lambda>)
+     8668    0.065    0.000  404.291    0.047 /usr/lib/python3.13/threading.py:1059(join)
+     8668    0.768    0.000  403.992    0.047 {method 'join' of '_thread._ThreadHandle' objects}
+        1    0.064    0.064  376.989  376.989 /home/user/jewelrycad-hybrid/engine/finish.py:342(polish)
+    52382    0.237    0.000  274.077    0.005 /home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/numpy/_core/einsumfunc.py:1242(einsum)
+  3522238  273.713    0.000  273.838    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+    69752  272.694    0.004  272.694    0.004 {built-in method numpy._core._multiarray_umath.c_einsum}
+        2    0.037    0.019  243.875  121.938 /home/user/jewelrycad-hybrid/engine/finish.py:640(castability)
+        2    0.407    0.204  243.836  121.918 /home/user/jewelrycad-hybrid/engine/castability.py:1335(analyse)
+        6    0.135    0.023  241.584   40.264 /home/user/jewelrycad-hybrid/engine/finish_surface.py:294(find_elements)
+        2    0.002    0.001  232.326  116.163 /home/user/jewelrycad-hybrid/engine/finish_surface.py:422(score)
+       12   15.200    1.267  217.266   18.106 /home/user/jewelrycad-hybrid/engine/finish_surface.py:235(heights)
+8668/2169    0.235    0.000  210.587    0.097 /usr/lib/python3.13/threading.py:1001(_bootstrap)
+        2    0.006    0.003  183.310   91.655 /home/user/jewelrycad-hybrid/engine/castability.py:196(prepare)
+        3    1.396    0.465  183.304   61.101 /home/user/jewelrycad-hybrid/engine/castability.py:212(_prepare)
+      178  116.443    0.654  182.230    1.024 /home/user/jewelrycad-hybrid/engine/finish.py:88(_normals)
+      662   28.644    0.043  178.175    0.269 /home/user/jewelrycad-hybrid/engine/finish_surface.py:97(quadric_fit)
+    57211    0.113    0.000  175.166    0.003 {method 'sum' of 'numpy.ndarray' objects}
+    57211    0.050    0.000  175.054    0.003 /home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/numpy/_core/_methods.py:47(_sum)
+3692/1595    0.013    0.000  172.854    0.108 /home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/trimesh/caching.py:115(get_cached)
+        2    0.003    0.001  171.901   85.950 /home/user/jewelrycad-hybrid/engine/finish_surface.py:411(repeated_elements)
+
+

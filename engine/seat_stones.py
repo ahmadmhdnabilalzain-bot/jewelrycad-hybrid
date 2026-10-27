@@ -656,6 +656,37 @@ def _priority(s: Seat) -> tuple:
             else 3, -s.d, -s.score)
 
 
+CLAW_OWN_CUP = 0.2  # × the claw stone: a cut seat this near its centre is its own cup or gallery opening
+CLAW_OVERLAP_MM = 0.1  # girdle-to-girdle overlap that no two real stones have
+
+
+def _no_overlap(seats: list[Seat]) -> list[Seat]:
+    """No claw stone whose girdle runs into another seat's at its own height: a circle through the corner beads of a
+    pavé cell spans its neighbour cells (the mermaid's scales: 2.4-3.3 mm "stones" over 1 mm cells, rendered sunk
+    and off-centre, #194 review). Only smaller seats count (the cells the circle spans): a larger "seat" across a
+    claw head is an opening between its parts (rg154: a 3.2 mm one over the 1.8 mm claw-set centre). Its own cup or
+    opening (concentric, smaller) is not another seat."""
+    cuts = [c for c in seats if c.kind == "cut"]
+    out = []
+    for s in seats:
+        if s.kind == "claw":
+            n = s.normal / np.linalg.norm(s.normal)
+            hit = False
+            for c in cuts:
+                q = c.position - s.position
+                h = float(q @ n)
+                lat = float(np.linalg.norm(q - h * n))
+                if c.d < s.d and CLAW_OWN_CUP * s.d < lat < 0.5 * (s.d + c.d) - CLAW_OVERLAP_MM \
+                        and abs(h) < 0.3 * s.d + 0.3:
+                    hit = True
+                    break
+            if hit:
+                _why("claw", "overlap", d=s.d)
+                continue
+        out.append(s)
+    return out
+
+
 def _dedupe(seats: list[Seat]) -> list[Seat]:
     """One seat per place: a seat seen in several fields or by both finders, and claw circles through the beads of
     a cut seat. A claw circle that crosses a cut seat at a different angle (> 25°) is a circle through unrelated
@@ -808,7 +839,7 @@ def detect_seats(mesh: trimesh.Trimesh, n_points: int | None = None, claws: bool
         seats.append(max(same, key=lambda s: s.score) if same else head)
     seats = [s for s in seats if not _in_bore(s, pts) and _in_sight(s, tree) and _cut_like(s)
              and _has_bearing(s, tree)]
-    seats = _not_over_pave(_not_a_cluster(seats))
+    seats = _not_over_pave(_not_a_cluster(_no_overlap(seats)))
     return _facing_front(_dedupe(seats), pts)
 
 
@@ -1034,25 +1065,55 @@ def match(stones: list[Stone], seats: list[Seat], tol: float = MATCH_TOL) -> tup
         if d[j] <= tol * max(W[j], s.d):
             covered.append(i)
             continue
-        # a pit whose disc runs into a placed stone's girdle cannot hold a stone: it is the gap between touching
-        # stones (H2's leaf: a 0.7 "seat" in a triangle of 1.4 stones, 0.8 from their centres), not an empty seat
         n = s.normal / np.linalg.norm(s.normal)
         q = P - s.position
-        lat = np.linalg.norm(q - np.outer(q @ n, n), axis=1)
+        ax = q @ n
+        lat = np.linalg.norm(q - np.outer(ax, n), axis=1)
+        # a pavé stone set below the pit's rim covers it: on the seat's axis, its girdle deeper along the normal
+        # (#348: pavedome's 0.87 seat with its 0.8 stone 0.03 off-axis and 0.42 down read as empty)
+        size = np.maximum(W, s.d)
+        under = (ax <= 0) & (ax >= -SET_DEPTH * size)  # never a stone across the band, behind the metal
+        if (under & (lat <= tol * size)).any():
+            covered.append(i)
+            continue
+        # a pit that a placed stone's girdle overlaps by about half its width is that stone's own seat read
+        # off-centre: no stone fits there (#348: 0.61 pits 0.394 and 0.402 off 0.8 stones' axes, 0.61 down)
+        if (under & ((W + s.d) / 2 - lat >= OWN_SEAT_OVERLAP * s.d)).any():
+            continue
+        # a pit whose disc runs into a placed stone's girdle cannot hold a stone: it is the gap between touching
+        # stones (H2's leaf: a 0.7 "seat" in a triangle of 1.4 stones, 0.8 from their centres), not an empty seat
+        near = np.abs(ax) < s.d  # beside the pit, never a stone across the piece on the same line
         # ... and is clearly smaller than the stones it sits between: a pit as large as its neighbours is an empty
         # seat even when tight pavé girdles overlap its disc (#296: after the main merge, a three-stone hole in a
         # 1.5 mm field counted as one empty seat)
-        gap = (lat < (W + s.d) / 2 - GAP_OVERLAP * s.d) & (s.d < GAP_SMALLER * W)
+        gap = (lat < (W + s.d) / 2 - GAP_OVERLAP * s.d) & (s.d < GAP_SMALLER * W) & near
         if not gap.any():
             empty.append(i)
     return covered, empty
 
 
+SET_DEPTH = 0.8  # × the stone: how far below a pit's rim point a set stone's girdle may sit along its normal (#348)
+OWN_SEAT_OVERLAP = 0.45  # × the pit: the girdle overlap that makes it the placed stone's own seat (#348)
 GAP_OVERLAP = 0.2  # × the pit: the overlap with a placed girdle that makes it a gap
 GAP_SMALLER = 0.6  # a gap pit is under this × the neighbouring stone (H2: 0.7 in 1.4 stones = 0.5; a 1.0 seat by a 1.5 field = 0.7 is a seat)
 
 
 OPENING_OVER = 1.6  # × the largest placed stone
+
+
+def bead_gap(seat: Seat, stones: list[Stone]) -> bool:
+    """True when every placed stone within reach of the seat's tips (its radius plus a stone) is pavé-set, and
+    there is at least one: the tips are those stones' beads. Only a gap of pavé scale (at most BEAD_GAP_MAX × those
+    stones): a missing centre stone ringed by a pavé halo stays an empty seat."""
+    P = np.array([s.position for s in stones], float)
+    W = np.array([max(s.dims) for s in stones], float)
+    near = np.linalg.norm(P - seat.position, axis=1) <= seat.d / 2 + W + BEAD_REACH
+    return (bool(near.any()) and all(stones[j].setting == "pave" for j in np.nonzero(near)[0])
+            and seat.d <= BEAD_GAP_MAX * W[near].max())
+
+
+BEAD_GAP_MAX = 2.0  # × the pavé stones round it: wider is a seat of its own (a centre stone in a pavé halo)
+BEAD_REACH = 0.3  # mm past a stone's width: the bead between a stone's girdle and the gap's tips
 
 
 def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str = "diamond",
@@ -1074,6 +1135,9 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
         # of the design (H3's butterfly wing loops read as 3.4-5.7 mm seats round its 1.0 mm stones), not a seat
         biggest = max(max(s.dims) for s in stones)
         openings = [i for i in empty if seats[i].d > OPENING_OVER * biggest]
+        # a "claw" ringed only by pavé stones is their beads around a gap (#348: pavedome's slit between two tiles,
+        # two edge beads each side): a missing pavé stone leaves its cut seat, which reads as `cut`, not `claw`
+        openings += [i for i in empty if i not in openings and seats[i].kind == "claw" and bead_gap(seats[i], stones)]
         empty = [i for i in empty if i not in openings]
     rep = {"source": source, "seats_found": len(seats), "stones_placed": len(stones),
            "seats_covered": len(covered), "empty_seats": len(empty), "openings": len(openings),
