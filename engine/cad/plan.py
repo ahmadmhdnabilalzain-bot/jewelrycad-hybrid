@@ -322,15 +322,17 @@ def build_bands(d: dict, report: list) -> list[Part]:
             parts.append(Part("row_bars", "shank", sh, meta={"how": f"{len(bars)} bars Ø{bar_d:.2f} between the rows"}))
     else:
         fork = float(shank["params"].get("fork_deg") or 70.0)
-        bottom = _loop(shank["path"], lo=max(0.0, fork - FORK_OVERLAP_DEG), hi=180.0)
-        # inside the overlap the band ends just within the arms: walls that nearly coincide union into a wavy seam
-        # (W2's "torn groove" along the shoulder's side)
-        k = np.clip((fork - np.abs(bottom["theta"])) / FORK_OVERLAP_DEG, 0.0, 1.0)
+        # the band starts at the fork, where the arms still lie on it (they part toward the head and run on to
+        # fork + FORK_OVERLAP_DEG): started FORK_OVERLAP_DEG earlier its full end face stood 0.2 over the parting arms
+        # (W2's step where an arm leaves the band). Inside the overlap it ends just within the arms: walls that nearly
+        # coincide union into a wavy seam (W2's "torn groove" along the shoulder's side)
+        bottom = _loop(shank["path"], lo=fork, hi=180.0)
+        k = np.clip((fork + FORK_OVERLAP_DEG - np.abs(bottom["theta"])) / FORK_OVERLAP_DEG, 0.0, 1.0)
         k = k * k * (3 - 2 * k)
         bottom["w"] = bottom["w"] - FORK_INSET_MM * 2 * k
         bottom["t"] = bottom["t"] - FORK_INSET_MM * k
         parts.append(Part("shank", "shank", _sweep_band(bottom, prof, edge, closed=False),
-                          meta={"template": shank["template"], "how": f"band from {fork - FORK_OVERLAP_DEG:.0f}° to the bottom"}))
+                          meta={"template": shank["template"], "how": f"band from {fork:.0f}° to the bottom"}))
         for a in arms:
             ap = _head_end(a["path"], {**shank["params"], **a["params"]})
             seg = _loop(ap, lo=0.0, hi=min(180.0, fork + FORK_OVERLAP_DEG))
