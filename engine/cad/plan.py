@@ -218,16 +218,16 @@ def build_bands(d: dict, report: list) -> list[Part]:
         # one through the bottom, overlapping 20° on each side: the assembly's union fuses them
         path = _head_end(shank["path"], shank["params"])
         op = float(shank["params"].get("head_open_deg") or 0.0)
-        if op > 0.0:  # a low head's culet dips below the band top (intent: head_open_deg): a notch under it
-            for side, sgn in (("r", 1.0), ("l", -1.0)):
-                parts.append(Part(f"shank_{side}", "shank", _sweep_band(_side(path, op, 100.0, sgn), prof, edge,
-                                                                       closed=False),
-                                  meta={"template": shank["template"], "how": f"band from {op}° to 100°, notched under the culet"}))
+        if op > 0.0:  # open at the head (a low head's culet notch, a butterfly's bypass ends: head_open_deg): one
+            # open sweep from +op through the bottom to -op; two overlapping sweeps left sliver seams where their
+            # near-coincident surfaces met (H3's band sides, 80-100°)
+            parts.append(Part("shank", "shank", _sweep_band(_loop(path, op, 180.0), prof, edge, closed=False),
+                              meta={"template": shank["template"], "how": f"band from {op}° round the bottom to -{op}°"}))
         else:
             parts.append(Part("shank", "shank", _sweep_band(_loop(path, 0.0, 100.0), prof, edge, closed=False),
                               meta={"template": shank["template"], "how": "band through the head, ±100°"}))
-        parts.append(Part("shank_bottom", "shank", _sweep_band(_loop(path, 80.0, 180.0), prof, edge, closed=False),
-                          meta={"template": shank["template"], "how": "band through the bottom, 80-180°"}))
+            parts.append(Part("shank_bottom", "shank", _sweep_band(_loop(path, 80.0, 180.0), prof, edge, closed=False),
+                              meta={"template": shank["template"], "how": "band through the bottom, 80-180°"}))
     elif shank["params"].get("layout") == "spiral":
         # one wire coiling round the finger: each pass swept along its helix in pieces of <= SPIRAL_PIECE_DEG
         # overlapping SPIRAL_OVERLAP_DEG (OCC's pipe shell is reliable on short, gently curved spines), fused by the
