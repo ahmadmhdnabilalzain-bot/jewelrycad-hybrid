@@ -879,13 +879,15 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
             for u, v in pts:
                 stones.append(StoneIntent(hg.shape, (round(hW, 3),), (round(float(u), 4), round(float(v), 4), round(z, 4)),
                                           (0, 0, 1), "pave", "halo", hi))
+            photo_hW = rec.stones[hi]["size"].get("read_mm", read_hW)  # before the melee rule (melee_rule)
             hdec = {"count": Decision(hg.count, "reading", "the stones counted on the photo", "DesignSpec",
                                       designer=int(per // (hW + 0.05))),
-                    "melee": Decision(hW, "rule" if hW != read_hW else "reading",
+                    "melee": Decision(hW, "rule" if hW != photo_hW else "reading",
                                       (f"read {read_hW} mm, but {hg.count} of them do not fit the outline at stone + 0.05:"
                                        f" the count is what the photo shows, so the melee is {hW}") if hW != read_hW else
-                                      "the reading's melee fits", "CONV §3 pave pitch; UNDERSTANDING_CALIBRATION §3 (melee "
-                                      "sizes read off a photo are the weak number)", photo=read_hW),
+                                      f"read {photo_hW} mm; the melee rule sets {hW} (grammar.yaml melee)"
+                                      if hW != photo_hW else "the reading's melee fits", "CONV §3 pave pitch; UNDERSTANDING_CALIBRATION §3 (melee "
+                                      "sizes read off a photo are the weak number)", photo=photo_hW),
                     "pitch": Decision(round(pitch, 3), "rule", "the outline's length over the count; a designer "
                                       "keeps pitch >= stone + 0.05", "CONV §3 pave pitch",
                                       designer=round(hW + 0.05, 3))}
@@ -1316,6 +1318,65 @@ def ornaments(spec, bandinfo, elements, joints, report):
 # Expectations (in fit's terms) and the entry point
 # ---------------------------------------------------------------------------------------------------------
 
+# Melee sizing from the designer files (grammar.yaml melee): the photo ratio reads melee 0.2-0.5 mm large
+# (UNDERSTANDING_CALIBRATION §3), and Tripo melts them into lumps, so a melee read from the photo is a guess. The
+# designers' pavé / halo melee sit at 0.048-0.078 x ID (rg154 0.052, rg158 0.054-0.078, rg168 halo 0.055, pavedome
+# 0.048-0.054, mermaid 0.066), a halo's at 15-20 % of its centre (proportions.yaml head_vs_band), a single row's at
+# <= 0.75 x the band (proportions.yaml, rg154). Claw clusters are larger (0.058-0.092 x ID) and are not capped.
+MELEE_MAX_MM = 2.0          # a round pavé / halo stone read under this is melee
+MELEE_OVER_ID = 0.07        # the designers' pavé melee ceiling over the finger ID
+MELEE_HALO_OVER_C = (0.15, 0.20)  # a halo's melee over its centre's width (centres >= 5 mm)
+MELEE_ROW_OVER_W = 0.75     # a single pavé row's stone over its band width
+MELEE_SURE = 0.85           # a reading confident at least this much (a scale cue in the photo) is kept
+
+
+def melee_rule(spec, rec, id_mm: float, report: list) -> dict:
+    """Size the melee by the designers' rule when the reading's size is uncertain: the reading's size capped at
+    0.07 x ID, a halo's at 15-20 % of its centre, a row's at 0.75 x its band, snapped to a calibrated melee step.
+    `rec.stones` is changed in place (every later step reads the size there). Returns {group: (read, decided)}."""
+    import recommend as R
+    import seats
+    centre = next((i for i, g in enumerate(spec.stones) if g.role == "centre"), None)
+    c_w = float(rec.stones[centre]["size"]["width"]) if centre is not None else None
+    band_w = float(rec.shank["width_bottom"].value) if rec.shank and "width_bottom" in rec.shank else None
+    out = {}
+    for i, g in enumerate(spec.stones):
+        sz = rec.stones[i]["size"]
+        read = float(sz["width"])
+        if g.shape != "round" or read > MELEE_MAX_MM or g.setting not in ("pave", "channel") or \
+                g.role not in ("halo", "accent", "melee"):
+            continue
+        if (g.confidence or 0.0) >= MELEE_SURE or str(sz.get("how", "")).startswith("seat measured"):
+            continue
+        caps = [(MELEE_OVER_ID * id_mm, f"{MELEE_OVER_ID} x ID {id_mm:.2f}")]
+        if g.role == "halo" and c_w and c_w >= 5.0:
+            caps.append((MELEE_HALO_OVER_C[1] * c_w, f"{MELEE_HALO_OVER_C[1]:.0%} of the {c_w} centre"))
+        if g.arrangement == "row" and band_w and (g.rows or 1) == 1:
+            caps.append((MELEE_ROW_OVER_W * band_w, f"{MELEE_ROW_OVER_W} x the {band_w:.2f} band"))
+        cap, why = min(caps)
+        want = min(read, cap)
+        if g.role == "halo" and c_w and c_w >= 5.0:
+            want = max(want, MELEE_HALO_OVER_C[0] * c_w - 0.05)  # never a halo too fine to frame its centre
+        d = seats.snap_stone(want)
+        if d >= read:
+            continue
+        rec.stones[i]["size"] = {**sz, "length": d, "width": d, "read_mm": read,
+                                 "rule": f"melee rule: the reading's {read} capped at {why}, snapped to {d}",
+                                 "source": "grammar.yaml melee; " + str(sz.get("source", ""))}
+        out[i] = (read, d)
+        report.append({"element": f"stones[{i}] {g.role}", "photo": f"{g.count} x {read} (size_rel {g.size_rel})",
+                       "sketch": "melee are below the sketch's resolution",
+                       "intent": f"{d} mm", "why": f"melee rule: the photo ratio reads melee large; designers' "
+                       f"pavé melee <= {why} (grammar.yaml melee)"})
+    if centre is not None and out:
+        halo = next((i for i, g in enumerate(spec.stones) if g.role == "halo"), None)
+        if halo is not None and "halo_od" in rec.construction:
+            h = float(rec.stones[halo]["size"]["width"])
+            rec.construction["halo_od"] = R.V(c_w + 2 * h + 0.2, "mm", "halo OD = centre + 2 x halo stone + 0.2",
+                                              rec.construction["halo_od"].source)
+    return out
+
+
 def expectations(it: DesignIntent, bandinfo: dict, headinfo: dict) -> dict:
     """What the built piece must measure, in the terms of engine/cad/fit.py (so the score stage can measure the
     designer's file the same way and compare)."""
@@ -1476,6 +1537,7 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     if why:
         report.append({"element": "archetype", "photo": spec.piece.type + (f" {spec.piece.subtypes}" if spec.piece.subtypes else ""),
                        "sketch": "-", "intent": arch, "why": why})
+    melee_rule(spec, rec, id_mm, report)
     it = DesignIntent(spec.piece.type, id_mm, int(rec.metal["karat"].value), str(rec.metal["colour"].value),
                       spec.symmetry, report=report)
     if overrides:
