@@ -339,12 +339,23 @@ def _prepare(tris, scale, weld_digits):
 # ---------------------------------------------------------------------------------------------------------------
 # 2. surface samples, medial balls, local thickness
 
+R2 = np.array([0.7548776662466927, 0.5698402909980532])   # the plastic-number (R2) low-discrepancy steps
+
+
 def _sample_mesh(m, face_spacing, rng):
+    """Surface samples at the given per-face spacing, stratified so that counts and positions carry almost no
+    sampling noise: systematic sampling along the cumulative face weights (every face gets the floor or the ceiling
+    of its expected count, never a Poisson draw) and R2 low-discrepancy points inside each face. The rng only
+    shifts both patterns (one offset each), so a seed moves the samples, not how many fall in a patch: the area of a
+    thin patch, graded against LARGE_WEB_MM2, no longer flips with the seed (H1's 0.076 knife edge: 2.017 mm2 at
+    seed 0, under 2.0 at seed 1, so FAIL / WARN)."""
     fa = m.area_faces
     w = fa / face_spacing ** 2
     n = max(int(round(w.sum())), 20)
-    f = rng.choice(len(fa), size=n, p=w / w.sum())
-    u, v = rng.random((2, n))
+    cw = np.cumsum(w)
+    f = np.minimum(np.searchsorted(cw, (np.arange(n) + rng.random()) * (cw[-1] / n), side='right'), len(fa) - 1)
+    uv = (rng.random(2) + np.arange(1, n + 1)[:, None] * R2) % 1.0
+    u, v = uv[:, 0], uv[:, 1]
     flip = u + v > 1
     u[flip], v[flip] = 1 - u[flip], 1 - v[flip]
     t = m.triangles[f]
@@ -1339,7 +1350,7 @@ def exact_solid(tris):
     return man if man.status() == mf.Error.NoError and man.volume() > 0 else None
 
 
-def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=None, solid=None, closed=False):
+def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=None, solid=None, closed=False, seed=0):
     """Run every check. src: path or (n,3,3) triangles. kind: 'ring' forces the shank rule, anything else
     (e.g. 'earring', 'pendant') disables it; None = auto (finger hole 12-26 mm found).
     karat: the ordered karat (18/21/22/14) → rep['karat_warnings'] (SOFT_KARAT etc., engine/karat.py); parts:
@@ -1377,7 +1388,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
                      'seconds': prep['prepare_s']}
     if prep.get('solid_fallback'):
         rep['repair']['solid_fallback'] = prep['solid_fallback']
-    F = thickness_field(bodies, max_points=max_points)
+    F = thickness_field(bodies, max_points=max_points, seed=seed)
     g = sample_graph(F)
     pairs = body_pairs(bodies, F)
     touching = {i for p in pairs if p['gap_mm'] < 0.005 for i in p['bodies']}
