@@ -1,6 +1,6 @@
 # Track B pass bar (#289): the measured table
 
-Built by `engine/cad/heads.py`, measured by `uv run python tools/track_b_bar.py --jobs 4 --json out.json` (114 variants: head family x cut x 3 sizes; B1-B6 on the built solid; B5 on the cut table). Full run in-session; the 18 claw / halo emerald, radiant and asscher rows were re-run after the tab-tip change (the only rows it touches). Raw numbers: `track_b_bar.json`.
+Built by `engine/cad/heads.py`, measured by `uv run python tools/track_b_bar.py --jobs 4 --json out.json` (114 variants: head family x cut x 3 sizes; B1-B6 on the built solid; B5 on the cut table). Full run in-session, then the 54 claw / halo rows re-run on the final heads (claw sphere tessellation, tab tips). Raw numbers: `track_b_bar.json`.
 
 ## B7: catalogue sheets
 
@@ -34,6 +34,19 @@ ordered stone material, and stands the cluster on posts from its outermost baske
 Open (not track B): H2's cluster should turn with the bypass eye's diagonal (the head frame knows only along / across
 the band); W2's band shows a torn groove (track C's rope arms); W2's pink CZ reads more saturated than the photo.
 
+## Quality gate (track G) on the plan builds
+
+`uv run python tools/quality_gate_samples.py --inputs DIR --keys W3,H1 --override head_height=low` (the job's
+step_cad_intent, step_cad_build, castability, step_quality): `quality_gate_W3_H1.json`.
+
+| sample | stones | verdict | stones | gauges | surface | detail | edges | provenance |
+|---|---|---|---|---|---|---|---|---|
+| W3 | 52 | **pass** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| H1 | 34 | escalate | ✅ | ✅ | ✅ | ❌ turn p95 6.1 > 5 | ✅ | ✅ |
+
+Every halo, pave and centre stone is retained on both. H1's detail fail is its pave shank's swept surface (5.3-6.2 deg
+p95 at a 5 / 4 / 3 deg tessellation alike), the band sweep's, not a head's.
+
 **Summary:** {'B1': '114/114', 'B2': '114/114', 'B3': '114/114', 'B4': '51/51', 'B6': '114/114', 'B5': '9/9', 'errors': 0}
 
 | head | cut | size | W×L | stones | B1 seated / floating | B2 max in metal | B3 prong / bead / top | B4 vs designer | B6 body / cast / finish |
@@ -56,7 +69,7 @@ the band); W2's band shows a torn groove (track C's rope arms); W2's pink CZ rea
 | claw | princess | S | 3.0×3.0 | 1 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.6 / None / 0.611–0.611 | n/a | ✅ 1 / warn / pass |
 | claw | princess | M | 6.0×6.0 | 1 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.02 / None / 0.794–0.794 | n/a | ✅ 1 / warn / pass |
 | claw | princess | L | 9.0×9.0 | 1 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / None / 0.82–0.82 | n/a | ✅ 1 / warn / pass |
-| claw | emerald | S | 3.0×4.2 | 1 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.6 / None / 0.611–0.611 | n/a | ✅ 1 / pass / pass |
+| claw | emerald | S | 3.0×4.2 | 1 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.6 / None / 0.611–0.611 | n/a | ✅ 1 / warn / pass |
 | claw | emerald | M | 6.0×8.4 | 1 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.02 / None / 0.794–0.794 | n/a | ✅ 1 / warn / pass |
 | claw | emerald | L | 9.0×12.6 | 1 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / None / 0.82–0.82 | n/a | ✅ 1 / warn / pass |
 | claw | radiant | S | 3.0×3.75 | 1 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.6 / None / 0.611–0.611 | n/a | ✅ 1 / warn / pass |
@@ -94,29 +107,29 @@ the band); W2's band shows a torn groove (track C's rope arms); W2's pink CZ rea
 | bezel | asscher | L | 9.0×9.0 | 1 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ None / None / 0.25–0.25 | n/a | ✅ 1 / warn / pass |
 | halo | round | S | 4.0×4.0 | 18 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.7 / 0.45 / 0.655–0.75 | ✅ rim 0.001 bore 0.0 depth 0.016 | ✅ 1 / pass / pass |
 | halo | round | M | 6.5×6.5 | 21 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.575 / 0.75–0.82 | ✅ rim 0.003 bore 0.0 depth 0.023 | ✅ 1 / warn / pass |
-| halo | round | L | 9.0×9.0 | 22 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.65 / 0.749–0.82 | ✅ rim 0.015 bore 0.0 depth 0.033 | ✅ 1 / warn / pass |
+| halo | round | L | 9.0×9.0 | 22 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.65 / 0.75–0.82 | ✅ rim 0.015 bore 0.0 depth 0.033 | ✅ 1 / warn / pass |
 | halo | oval | S | 4.0×5.6 | 20 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.7 / 0.45 / 0.654–0.75 | ✅ rim 0.001 bore 0.0 depth 0.016 | ✅ 1 / warn / pass |
 | halo | oval | M | 6.5×9.1 | 25 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.575 / 0.75–0.82 | ✅ rim 0.003 bore 0.0 depth 0.023 | ✅ 1 / warn / pass |
 | halo | oval | L | 9.0×12.6 | 26 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.65 / 0.75–0.82 | ✅ rim 0.009 bore 0.0 depth 0.03 | ✅ 1 / warn / pass |
-| halo | pear | S | 4.0×6.2 | 21 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.7 / 0.45 / 0.654–0.75 | ✅ rim 0.001 bore 0.0 depth 0.016 | ✅ 1 / warn / pass |
+| halo | pear | S | 4.0×6.2 | 21 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.7 / 0.45 / 0.654–0.75 | ✅ rim 0.001 bore 0.0 depth 0.016 | ✅ 1 / pass / pass |
 | halo | pear | M | 6.5×10.075 | 26 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.575 / 0.75–0.82 | ✅ rim 0.003 bore 0.0 depth 0.023 | ✅ 1 / warn / pass |
 | halo | pear | L | 9.0×13.95 | 27 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.65 / 0.75–0.82 | ✅ rim 0.009 bore 0.0 depth 0.03 | ✅ 1 / warn / pass |
 | halo | marquise | S | 4.0×8.0 | 24 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.7 / 0.45 / 0.654–0.75 | ✅ rim 0.001 bore 0.0 depth 0.016 | ✅ 1 / pass / pass |
-| halo | marquise | M | 6.5×13.0 | 29 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.575 / 0.749–0.82 | ✅ rim 0.003 bore 0.0 depth 0.023 | ✅ 1 / warn / pass |
-| halo | marquise | L | 9.0×18.0 | 31 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.65 / 0.749–0.82 | ✅ rim 0.009 bore 0.0 depth 0.03 | ✅ 1 / warn / pass |
-| halo | cushion | S | 4.0×4.4 | 20 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.7 / 0.45 / 0.654–0.75 | ✅ rim 0.001 bore 0.0 depth 0.016 | ✅ 1 / pass / pass |
+| halo | marquise | M | 6.5×13.0 | 29 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.575 / 0.75–0.82 | ✅ rim 0.003 bore 0.0 depth 0.023 | ✅ 1 / warn / pass |
+| halo | marquise | L | 9.0×18.0 | 31 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.65 / 0.75–0.82 | ✅ rim 0.009 bore 0.0 depth 0.03 | ✅ 1 / warn / pass |
+| halo | cushion | S | 4.0×4.4 | 20 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.7 / 0.45 / 0.654–0.75 | ✅ rim 0.001 bore 0.0 depth 0.016 | ✅ 1 / warn / pass |
 | halo | cushion | M | 6.5×7.15 | 24 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.575 / 0.749–0.82 | ✅ rim 0.003 bore 0.0 depth 0.023 | ✅ 1 / warn / pass |
 | halo | cushion | L | 9.0×9.9 | 25 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.65 / 0.749–0.82 | ✅ rim 0.015 bore 0.0 depth 0.033 | ✅ 1 / warn / pass |
 | halo | princess | S | 4.0×4.0 | 21 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.7 / 0.45 / 0.654–0.75 | ✅ rim 0.001 bore 0.0 depth 0.016 | ✅ 1 / pass / pass |
 | halo | princess | M | 6.5×6.5 | 26 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.575 / 0.749–0.82 | ✅ rim 0.009 bore 0.0 depth 0.025 | ✅ 1 / warn / pass |
 | halo | princess | L | 9.0×9.0 | 27 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.65 / 0.749–0.82 | ✅ rim 0.009 bore 0.0 depth 0.03 | ✅ 1 / warn / pass |
-| halo | emerald | S | 4.0×5.6 | 23 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.7 / 0.45 / 0.654–0.75 | ✅ rim 0.001 bore 0.0 depth 0.016 | ✅ 1 / pass / pass |
+| halo | emerald | S | 4.0×5.6 | 23 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.7 / 0.45 / 0.654–0.75 | ✅ rim 0.001 bore 0.0 depth 0.016 | ✅ 1 / warn / pass |
 | halo | emerald | M | 6.5×9.1 | 28 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.575 / 0.737–0.82 | ✅ rim 0.009 bore 0.0 depth 0.025 | ✅ 1 / warn / pass |
 | halo | emerald | L | 9.0×12.6 | 30 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.65 / 0.745–0.82 | ✅ rim 0.009 bore 0.0 depth 0.03 | ✅ 1 / warn / pass |
 | halo | radiant | S | 4.0×5.0 | 22 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.7 / 0.45 / 0.655–0.75 | ✅ rim 0.001 bore 0.0 depth 0.016 | ✅ 1 / warn / pass |
 | halo | radiant | M | 6.5×8.125 | 27 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.575 / 0.745–0.82 | ✅ rim 0.003 bore 0.0 depth 0.023 | ✅ 1 / warn / pass |
 | halo | radiant | L | 9.0×11.25 | 29 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.65 / 0.749–0.82 | ✅ rim 0.015 bore 0.0 depth 0.033 | ✅ 1 / warn / pass |
-| halo | asscher | S | 4.0×4.0 | 19 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.7 / 0.45 / 0.654–0.75 | ✅ rim 0.001 bore 0.0 depth 0.016 | ✅ 1 / warn / pass |
+| halo | asscher | S | 4.0×4.0 | 19 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 0.7 / 0.45 / 0.654–0.75 | ✅ rim 0.001 bore 0.0 depth 0.016 | ✅ 1 / pass / pass |
 | halo | asscher | M | 6.5×6.5 | 23 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.575 / 0.749–0.82 | ✅ rim 0.009 bore 0.0 depth 0.025 | ✅ 1 / warn / pass |
 | halo | asscher | L | 9.0×9.0 | 25 | ✅ 100.0 % / 0 | ✅ 0.0 % | ✅ 1.08 / 0.65 / 0.749–0.82 | ✅ rim 0.009 bore 0.0 depth 0.03 | ✅ 1 / warn / pass |
 | cluster | round | S | 1.5×1.5 | 7 | ✅ 100.0 % / 0 | ✅ 0.01 % | ✅ 0.555 / None / 0.8–0.8 | ✅ rim 0.014 bore 0.0 depth 0.03 | ✅ 1 / pass / pass |

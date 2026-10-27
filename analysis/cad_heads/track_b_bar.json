@@ -58,7 +58,7 @@
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 8.9
+   "seconds": 7.2
   },
   {
    "family": "claw",
@@ -102,14 +102,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.59,
-    "jitter_deg": 3.01,
+    "noise_um": 2.45,
+    "jitter_deg": 3.0,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 12.5
+   "seconds": 10.6
   },
   {
    "family": "claw",
@@ -153,14 +153,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.14,
-    "jitter_deg": 2.89,
+    "noise_um": 2.19,
+    "jitter_deg": 2.88,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 13.7
+   "seconds": 11.4
   },
   {
    "family": "claw",
@@ -204,14 +204,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 3.21,
-    "jitter_deg": 4.07,
+    "noise_um": 3.2,
+    "jitter_deg": 4.1,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 9.4
+   "seconds": 8.1
   },
   {
    "family": "claw",
@@ -255,14 +255,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.54,
-    "jitter_deg": 3.02,
+    "noise_um": 2.65,
+    "jitter_deg": 3.13,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 16.3
+   "seconds": 13.7
   },
   {
    "family": "claw",
@@ -306,14 +306,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.39,
-    "jitter_deg": 3.05,
+    "noise_um": 2.41,
+    "jitter_deg": 3.07,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 24.9
+   "seconds": 17.8
   },
   {
    "family": "claw",
@@ -331,7 +331,7 @@
    "B1": {
     "seated_pct": 100.0,
     "floating": 0,
-    "min_bearing_sides": 7,
+    "min_bearing_sides": 8,
     "min_held_sides": 8,
     "max_gap_mm": 0.0,
     "ok": true
@@ -358,13 +358,13 @@
     "watertight": true,
     "castability": "warn",
     "noise_um": 3.21,
-    "jitter_deg": 3.89,
+    "jitter_deg": 3.87,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 11.2
+   "seconds": 9.3
   },
   {
    "family": "claw",
@@ -408,14 +408,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 6.78,
-    "jitter_deg": 1.52,
+    "noise_um": 6.81,
+    "jitter_deg": 1.72,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 21.5
+   "seconds": 17.1
   },
   {
    "family": "claw",
@@ -433,7 +433,7 @@
    "B1": {
     "seated_pct": 100.0,
     "floating": 0,
-    "min_bearing_sides": 5,
+    "min_bearing_sides": 6,
     "min_held_sides": 8,
     "max_gap_mm": 0.0,
     "ok": true
@@ -459,14 +459,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 6.24,
-    "jitter_deg": 1.34,
+    "noise_um": 6.23,
+    "jitter_deg": 1.76,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 26.0
+   "seconds": 20.6
   },
   {
    "family": "claw",
@@ -517,7 +517,7 @@
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 7.9
+   "seconds": 5.8
   },
   {
    "family": "claw",
@@ -561,14 +561,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 1.97,
-    "jitter_deg": 0.08,
+    "noise_um": 1.5,
+    "jitter_deg": 0.73,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 13.1
+   "seconds": 9.2
   },
   {
    "family": "claw",
@@ -586,9 +586,9 @@
    "B1": {
     "seated_pct": 100.0,
     "floating": 0,
-    "min_bearing_sides": 8,
+    "min_bearing_sides": 7,
     "min_held_sides": 8,
-    "max_gap_mm": 0.0,
+    "max_gap_mm": 0.0001,
     "ok": true
    },
    "B2": {
@@ -612,14 +612,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 1.89,
-    "jitter_deg": 0.0,
+    "noise_um": 0.9,
+    "jitter_deg": 0.65,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 16.6
+   "seconds": 13.9
   },
   {
    "family": "claw",
@@ -663,14 +663,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "pass",
-    "noise_um": 3.28,
-    "jitter_deg": 3.81,
+    "noise_um": 3.27,
+    "jitter_deg": 3.73,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 17.2
+   "seconds": 15.2
   },
   {
    "family": "claw",
@@ -714,14 +714,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.32,
-    "jitter_deg": 2.99,
+    "noise_um": 2.28,
+    "jitter_deg": 2.98,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 22.7
+   "seconds": 18.8
   },
   {
    "family": "claw",
@@ -739,7 +739,7 @@
    "B1": {
     "seated_pct": 100.0,
     "floating": 0,
-    "min_bearing_sides": 5,
+    "min_bearing_sides": 7,
     "min_held_sides": 8,
     "max_gap_mm": 0.0,
     "ok": true
@@ -765,14 +765,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.2,
-    "jitter_deg": 2.96,
+    "noise_um": 2.11,
+    "jitter_deg": 2.94,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 30.3
+   "seconds": 24.1
   },
   {
    "family": "claw",
@@ -816,14 +816,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 9.12,
-    "jitter_deg": 2.57,
+    "noise_um": 9.11,
+    "jitter_deg": 2.65,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 10.2
+   "seconds": 8.4
   },
   {
    "family": "claw",
@@ -867,14 +867,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.31,
-    "jitter_deg": 2.98,
+    "noise_um": 2.29,
+    "jitter_deg": 2.91,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 13.5
+   "seconds": 10.5
   },
   {
    "family": "claw",
@@ -892,7 +892,7 @@
    "B1": {
     "seated_pct": 100.0,
     "floating": 0,
-    "min_bearing_sides": 7,
+    "min_bearing_sides": 8,
     "min_held_sides": 8,
     "max_gap_mm": 0.0,
     "ok": true
@@ -918,14 +918,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.1,
-    "jitter_deg": 2.89,
+    "noise_um": 1.92,
+    "jitter_deg": 2.86,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 17.1
+   "seconds": 12.4
   },
   {
    "family": "claw",
@@ -968,7 +968,7 @@
    "B6": {
     "bodies": 1,
     "watertight": true,
-    "castability": "pass",
+    "castability": "warn",
     "noise_um": 3.25,
     "jitter_deg": 3.75,
     "house_level": true,
@@ -976,7 +976,7 @@
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 11.6
+   "seconds": 9.3
   },
   {
    "family": "claw",
@@ -1020,14 +1020,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.84,
+    "noise_um": 2.88,
     "jitter_deg": 3.12,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 13.2
+   "seconds": 11.4
   },
   {
    "family": "claw",
@@ -1071,14 +1071,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.76,
+    "noise_um": 2.69,
     "jitter_deg": 2.99,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 15.1
+   "seconds": 12.4
   },
   {
    "family": "claw",
@@ -1122,14 +1122,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 3.2,
-    "jitter_deg": 3.71,
+    "noise_um": 3.22,
+    "jitter_deg": 3.75,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 8.8
+   "seconds": 7.7
   },
   {
    "family": "claw",
@@ -1173,14 +1173,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.82,
-    "jitter_deg": 3.08,
+    "noise_um": 2.78,
+    "jitter_deg": 3.01,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 10.9
+   "seconds": 10.6
   },
   {
    "family": "claw",
@@ -1224,14 +1224,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.66,
-    "jitter_deg": 2.87,
+    "noise_um": 2.54,
+    "jitter_deg": 2.95,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 13.4
+   "seconds": 13.3
   },
   {
    "family": "claw",
@@ -1275,14 +1275,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "pass",
-    "noise_um": 3.51,
-    "jitter_deg": 3.75,
+    "noise_um": 3.53,
+    "jitter_deg": 3.74,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 8.4
+   "seconds": 8.9
   },
   {
    "family": "claw",
@@ -1326,14 +1326,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.93,
-    "jitter_deg": 3.12,
+    "noise_um": 2.98,
+    "jitter_deg": 3.02,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 11.7
+   "seconds": 10.0
   },
   {
    "family": "claw",
@@ -1377,14 +1377,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.68,
-    "jitter_deg": 2.98,
+    "noise_um": 2.57,
+    "jitter_deg": 2.86,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 12.8
+   "seconds": 10.9
   },
   {
    "family": "bezel",
@@ -2822,14 +2822,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "pass",
-    "noise_um": 3.79,
+    "noise_um": 3.8,
     "jitter_deg": 2.01,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 141.5
+   "seconds": 114.1
   },
   {
    "family": "halo",
@@ -2890,14 +2890,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.96,
-    "jitter_deg": 2.76,
+    "noise_um": 2.92,
+    "jitter_deg": 2.86,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 125.5
+   "seconds": 104.8
   },
   {
    "family": "halo",
@@ -2927,7 +2927,7 @@
    "B3": {
     "prong_d": 1.08,
     "bead_d": 0.65,
-    "top_min": 0.749,
+    "top_min": 0.75,
     "top_max": 0.82,
     "fails": [],
     "ok": true
@@ -2958,14 +2958,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.72,
-    "jitter_deg": 1.85,
+    "noise_um": 2.68,
+    "jitter_deg": 2.17,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 122.5
+   "seconds": 100.4
   },
   {
    "family": "halo",
@@ -3026,14 +3026,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 3.51,
-    "jitter_deg": 1.96,
+    "noise_um": 3.54,
+    "jitter_deg": 1.95,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 148.5
+   "seconds": 129.1
   },
   {
    "family": "halo",
@@ -3094,14 +3094,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 3.06,
-    "jitter_deg": 3.07,
+    "noise_um": 2.99,
+    "jitter_deg": 2.91,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 139.8
+   "seconds": 130.6
   },
   {
    "family": "halo",
@@ -3163,13 +3163,13 @@
     "watertight": true,
     "castability": "warn",
     "noise_um": 2.69,
-    "jitter_deg": 1.97,
+    "jitter_deg": 2.18,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 147.1
+   "seconds": 139.1
   },
   {
    "family": "halo",
@@ -3229,15 +3229,15 @@
    "B6": {
     "bodies": 1,
     "watertight": true,
-    "castability": "warn",
-    "noise_um": 3.45,
+    "castability": "pass",
+    "noise_um": 3.5,
     "jitter_deg": 2.16,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 144.5
+   "seconds": 138.1
   },
   {
    "family": "halo",
@@ -3255,7 +3255,7 @@
    "B1": {
     "seated_pct": 100.0,
     "floating": 0,
-    "min_bearing_sides": 5,
+    "min_bearing_sides": 6,
     "min_held_sides": 8,
     "max_gap_mm": 0.0,
     "ok": true
@@ -3298,14 +3298,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 6.49,
-    "jitter_deg": 1.75,
+    "noise_um": 6.46,
+    "jitter_deg": 2.03,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 154.5
+   "seconds": 135.2
   },
   {
    "family": "halo",
@@ -3323,7 +3323,7 @@
    "B1": {
     "seated_pct": 100.0,
     "floating": 0,
-    "min_bearing_sides": 5,
+    "min_bearing_sides": 6,
     "min_held_sides": 8,
     "max_gap_mm": 0.0,
     "ok": true
@@ -3366,14 +3366,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 6.01,
-    "jitter_deg": 0.94,
+    "noise_um": 6.04,
+    "jitter_deg": 1.3,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 163.2
+   "seconds": 139.5
   },
   {
    "family": "halo",
@@ -3441,7 +3441,7 @@
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 127.1
+   "seconds": 110.2
   },
   {
    "family": "halo",
@@ -3471,7 +3471,7 @@
    "B3": {
     "prong_d": 1.08,
     "bead_d": 0.575,
-    "top_min": 0.749,
+    "top_min": 0.75,
     "top_max": 0.82,
     "fails": [],
     "ok": true
@@ -3502,14 +3502,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 4.5,
-    "jitter_deg": 0.79,
+    "noise_um": 3.51,
+    "jitter_deg": 1.13,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 123.1
+   "seconds": 107.8
   },
   {
    "family": "halo",
@@ -3529,7 +3529,7 @@
     "floating": 0,
     "min_bearing_sides": 8,
     "min_held_sides": 8,
-    "max_gap_mm": 0.0,
+    "max_gap_mm": 0.0001,
     "ok": true
    },
    "B2": {
@@ -3539,7 +3539,7 @@
    "B3": {
     "prong_d": 1.08,
     "bead_d": 0.65,
-    "top_min": 0.749,
+    "top_min": 0.75,
     "top_max": 0.82,
     "fails": [],
     "ok": true
@@ -3570,14 +3570,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.1,
-    "jitter_deg": 0.31,
+    "noise_um": 1.65,
+    "jitter_deg": 0.65,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 128.0
+   "seconds": 117.5
   },
   {
    "family": "halo",
@@ -3637,15 +3637,15 @@
    "B6": {
     "bodies": 1,
     "watertight": true,
-    "castability": "pass",
-    "noise_um": 3.29,
-    "jitter_deg": 2.05,
+    "castability": "warn",
+    "noise_um": 3.36,
+    "jitter_deg": 2.07,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 178.8
+   "seconds": 147.5
   },
   {
    "family": "halo",
@@ -3706,14 +3706,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.81,
-    "jitter_deg": 2.84,
+    "noise_um": 2.85,
+    "jitter_deg": 2.89,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 174.3
+   "seconds": 145.1
   },
   {
    "family": "halo",
@@ -3731,7 +3731,7 @@
    "B1": {
     "seated_pct": 100.0,
     "floating": 0,
-    "min_bearing_sides": 5,
+    "min_bearing_sides": 6,
     "min_held_sides": 8,
     "max_gap_mm": 0.0,
     "ok": true
@@ -3774,14 +3774,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.39,
-    "jitter_deg": 1.95,
+    "noise_um": 2.23,
+    "jitter_deg": 1.91,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 183.8
+   "seconds": 154.4
   },
   {
    "family": "halo",
@@ -3843,13 +3843,13 @@
     "watertight": true,
     "castability": "pass",
     "noise_um": 9.04,
-    "jitter_deg": 0.35,
+    "jitter_deg": 0.36,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 136.4
+   "seconds": 113.5
   },
   {
    "family": "halo",
@@ -3910,14 +3910,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.84,
-    "jitter_deg": 2.99,
+    "noise_um": 2.63,
+    "jitter_deg": 2.78,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 120.5
+   "seconds": 107.9
   },
   {
    "family": "halo",
@@ -3978,14 +3978,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.07,
-    "jitter_deg": 1.93,
+    "noise_um": 2.45,
+    "jitter_deg": 2.17,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 119.3
+   "seconds": 102.7
   },
   {
    "family": "halo",
@@ -4045,15 +4045,15 @@
    "B6": {
     "bodies": 1,
     "watertight": true,
-    "castability": "pass",
-    "noise_um": 3.34,
-    "jitter_deg": 2.15,
+    "castability": "warn",
+    "noise_um": 3.37,
+    "jitter_deg": 2.29,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 126.8
+   "seconds": 120.6
   },
   {
    "family": "halo",
@@ -4114,14 +4114,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 3.24,
-    "jitter_deg": 2.83,
+    "noise_um": 3.23,
+    "jitter_deg": 2.85,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 124.8
+   "seconds": 118.9
   },
   {
    "family": "halo",
@@ -4182,14 +4182,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.9,
-    "jitter_deg": 2.17,
+    "noise_um": 2.96,
+    "jitter_deg": 2.22,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 126.7
+   "seconds": 119.9
   },
   {
    "family": "halo",
@@ -4250,14 +4250,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 3.32,
-    "jitter_deg": 2.12,
+    "noise_um": 3.34,
+    "jitter_deg": 2.11,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 127.2
+   "seconds": 119.7
   },
   {
    "family": "halo",
@@ -4318,14 +4318,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 3.13,
-    "jitter_deg": 2.77,
+    "noise_um": 3.09,
+    "jitter_deg": 2.89,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 113.6
+   "seconds": 115.4
   },
   {
    "family": "halo",
@@ -4386,14 +4386,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 2.68,
-    "jitter_deg": 2.09,
+    "noise_um": 2.83,
+    "jitter_deg": 2.27,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 116.0
+   "seconds": 118.8
   },
   {
    "family": "halo",
@@ -4453,15 +4453,15 @@
    "B6": {
     "bodies": 1,
     "watertight": true,
-    "castability": "warn",
-    "noise_um": 4.42,
-    "jitter_deg": 2.09,
+    "castability": "pass",
+    "noise_um": 4.48,
+    "jitter_deg": 2.0,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 121.4
+   "seconds": 117.5
   },
   {
    "family": "halo",
@@ -4522,14 +4522,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 3.27,
-    "jitter_deg": 2.71,
+    "noise_um": 3.15,
+    "jitter_deg": 2.78,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 118.9
+   "seconds": 117.7
   },
   {
    "family": "halo",
@@ -4590,14 +4590,14 @@
     "bodies": 1,
     "watertight": true,
     "castability": "warn",
-    "noise_um": 3.09,
-    "jitter_deg": 2.08,
+    "noise_um": 2.98,
+    "jitter_deg": 2.16,
     "house_level": true,
     "failing": [],
     "cast_fails": [],
     "ok": true
    },
-   "seconds": 98.8
+   "seconds": 108.8
   },
   {
    "family": "cluster",
@@ -6794,5 +6794,5 @@
    "ok": true
   }
  ],
- "note": "full run jobs/trackb/bar_final.json; the 18 claw/halo emerald/radiant/asscher rows re-run after the tab-tip change"
+ "note": "full run (bar_final), then the 54 claw / halo rows re-run on the final heads (claw sphere tessellation, tab tips)"
 }
