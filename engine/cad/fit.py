@@ -743,6 +743,7 @@ CAP_OPEN = 0.2       # prongs and beads narrower than this x the stone are opene
 CAP_BASE = 1.2       # the head's own shape: a Gaussian this x the stone wide, taken off so the stones stand proud
 CAP_PEAK = 0.45      # one stone per peak: peaks closer than this x the stone width are one
 CAP_SOLID = 0.8      # a stone region is a filled oval
+CAP_UNROLL_MM = 1.5  # the band's outer surface is unrolled at the bore radius + this
 CAP_MAX = 3.0        # a sketch's stones run up to this x the reading's width (W2: 2.5x, its head came out oversized)
 CAP_HALF = 0.5       # a cap's proud part: above half its prominence over its valley
 CAP_HALF_WIDTH = 0.8  # the proud part's width over the stone's (a melted dome, between a paraboloid's 0.71 and a sphere's 0.87)
@@ -797,7 +798,7 @@ def cap_stones(pts, nrm, prof: Profile, head: Head, exp: list[dict]) -> list[Sto
     surface unrolled around the finger. Each region's top-sheet samples give the centre, the table normal and the
     size (L, W); the girdle sits a crown below the cap's top."""
     th, r, y = polar(pts)
-    r_ref = prof.r0 + head.bottom_t_mm
+    r_ref = prof.r0 + CAP_UNROLL_MM  # fixed, so the unrolled map does not move with a sampled thickness
     out = []
     for w in sorted({round(e["w"], 2) for e in exp}):
         px = float(np.clip(w / 20, 0.03, 0.15))
@@ -1286,11 +1287,12 @@ def fit(ref, use_photo: bool = True, seed: int = 0) -> Fit:
     apex = []
     centres = [e for e in exp if e["count"] == 1 and e["role"] == "centre"]
     if centres and not any(t.source == "table" and min(t.size_mm) >= 0.7 * centres[0]["w"] for t in tables):
-        a = apex_stone(pts, nrm, prof, head, centres[0])
+        a = apex_stone(np.asarray(mesh.triangles_center), np.asarray(mesh.face_normals), prof, head, centres[0])
         if a is not None:
             a.source, a.group = "apex-" + a.source, centres[0]["group"]
             apex.append(a)
-    geo = _dedupe(tables + apex + plate_stones(pts, nrm, app, prof, head, exp) + cap_stones(V, VN, prof, head, exp))
+    # plate_stones (random samples) is left out: exact plates come from table_stones, a sketch's plates from the caps
+    geo = _dedupe(tables + apex + cap_stones(V, VN, prof, head, exp))
     photo = {}
     pho = []
     if use_photo and ref.photo:
