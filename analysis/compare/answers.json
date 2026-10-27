@@ -1461,6 +1461,51 @@
     "stones_per_petal": 0
    }
   },
+  "9236f8a387bfd3e5": {
+   "cad": {
+    "band_layout": "bypass",
+    "band_width": "medium",
+    "centre_stones": 1,
+    "defects": "from above, the twisted shoulders curl round the two claws they meet like hooks; under the stone the band now dips in a smooth saddle (no pocket rim); the centre renders with step-cut facets",
+    "front_lines": 1,
+    "head": "prong",
+    "head_height": "low",
+    "head_outline": "square",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 14,
+    "pave_rows": 1,
+    "pave_size": "half",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track C session, round 1 after the saddle / climb-pave commit: head still low = the photo; the ragged crossover between the claws is a smooth saddle now; the shoulders' hook round the claws (top view) remains; band medium vs thin, pave size",
+   "photo": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_stones": 1,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "prong",
+    "head_height": "low",
+    "head_outline": "square",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 12,
+    "pave_rows": 1,
+    "pave_size": "most",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "9b639c308d02a15f": {
    "cad": {
     "band_layout": "single",
