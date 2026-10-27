@@ -261,4 +261,20 @@ assert reach == names, (names - reach)
 assert all(e.surface["character"] in ("crisp", "flowing") for e in it.elements)
 assert it.element("halo").surface["character"] == "crisp" and it.element("shank").surface["character"] == "flowing"
 
+# 9. a kite-set princess (DesignSpec orientation): the centre turned 45 deg about its table normal, its halo with it
+s9 = spec(stones=[
+    {"role": "centre", "shape": "princess", "count": 1, "arrangement": "single", "setting": "prong", "size_rel": 0.4,
+     "prongs": 4, "orientation": "kite"},
+    {"role": "halo", "shape": "round", "count": 24, "arrangement": "halo", "setting": "pave", "size_rel": 0.07}])
+it = I.design_intent(s9, None, id_mm=ID)
+check_common(it)
+c9 = next(s_ for s_ in it.stones if s_.group == 0)
+assert c9.x_axis and abs(abs(c9.x_axis[0]) - abs(c9.x_axis[1])) < 1e-6, c9.x_axis
+assert it.element("centre_setting").decisions["orientation"].decided == "kite"
+h9 = np.array([s_.position[:2] for s_ in it.stones if s_.part == "halo"])
+far = h9[np.argmax(np.linalg.norm(h9, axis=1))]  # the halo's corners now lie on the diagonals of the turned square
+assert abs(abs(far[0]) - abs(far[1])) > 0.5 * np.linalg.norm(far), far  # i.e. near the axes, not the 45 deg lines
+s9b = spec(stones=[dict(s9.stones[0].__dict__, orientation=None), dict(s9.stones[1].__dict__)])
+assert next(s_ for s_ in I.design_intent(s9b, None, id_mm=ID).stones if s_.group == 0).x_axis is None
+
 print("test_intent: all checks passed")

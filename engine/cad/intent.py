@@ -54,6 +54,7 @@ OUTLINE_POWER = {"round": 2.0, "oval": 2.0, "cushion": 3.5, "princess": 8.0, "as
                  "radiant": 6.0}
 SKETCH_BAND_W = (0.6, 1.7)   # a sketch's bottom W this far from the designer's is still the photo's band
 SKETCH_BAND_T = (0.7, 1.6)   # T is where Tripo lumps (W2's rope read 1.96x): a tighter window
+ORIENT_TURN_DEG = {"kite": 45.0}  # a stone's turn about its table normal by DesignSpec orientation
 THIN_STOCK_W_MAX = 1.62      # CONV §2 / recommend.FAMILY['thin']: the widest designer stock half-shank
 SKETCH_TOP_MAX = 0.85        # x ID: a sketch head top above this is a Tripo spike, not the photo's head
 SOLITAIRE_STONE_MM = 5.0  # a centre this wide is solitaire-class: its shank is the classic one
@@ -861,10 +862,21 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                                  photo=height_class, sketch=round(sk_top, 2) if sk_top else None,
                                  designer=round(designer_top, 2))
         x_axis = (0.0, 1.0, 0.0)  # a fancy solitaire lies along the finger (GROUP_classic §1.5, R46)
+        orient = (overrides or {}).get("orientation") or g.orientation
+        if orient == "east_west":
+            x_axis = (1.0, 0.0, 0.0) if L != W else (0.0, 1.0, 0.0)
+        turn = ORIENT_TURN_DEG.get(orient or "", 0.0)
+        if turn:  # kite: a square turned 45 deg about its table normal, its corners along and across the finger
+            a_ = math.radians(turn)
+            x_axis = (round(math.sin(a_), 6), round(math.cos(a_), 6), 0.0)
+            dec["orientation"] = Decision(orient, "compare" if (overrides or {}).get("orientation") else "reading",
+                                          f"the stone is turned {turn:.0f} deg about its table normal (kite set)",
+                                          "DesignSpec stones[].orientation", photo=orient)
         pos = (0.0, 0.0, r0 + girdle)
         sname = "centre_setting"
         stones.append(StoneIntent(g.shape, (round(L, 3), round(W, 3)) if L != W else (round(W, 3),), pos, (0, 0, 1),
-                                  "bezel" if setting == "bezel" else "prong", sname, i, x_axis if L != W else None))
+                                  "bezel" if setting == "bezel" else "prong", sname, i,
+                                  x_axis if L != W or turn else None))
         if setting == "bezel":
             t = tmpl if hs == "head.bezel" else G["heads"]["head.bezel"]
             params = {"stone": [L, W], "shape": g.shape, **{k: rec.stones[i]["setting"][k].value for k in rec.stones[i]["setting"]
@@ -1082,6 +1094,15 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
         # pocket cut from above (cad.plan.culet_pockets), never a slot through the band (the coordinator, after H1 /
         # W3 read "on stilts" over the notch)
         info["culet_pocket"] = round(float(bandinfo["tt"] - culet_above), 3)
+    turn = ORIENT_TURN_DEG.get(((overrides or {}).get("orientation") or (centre[1].orientation if centre else None))
+                               or "", 0.0)
+    if turn and centre is not None:  # the halo follows its turned centre (plan builds it in the centre's frame)
+        a_ = math.radians(turn)
+        c_, s_ = math.cos(a_), math.sin(a_)
+        for st in stones:
+            if st.part == "halo":
+                u, v, z = st.position
+                st.position = (round(c_ * u + s_ * v, 4), round(-s_ * u + c_ * v, 4), z)
     return elements, joints, stones, info
 
 
