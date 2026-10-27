@@ -75,6 +75,8 @@ the current one, so a re-run or a change request makes older runs harmless.
     same attempt are accepted too.
   - The customer cannot restart a finalizing build until a day after its expected time.
   - A `done` build whose `checks.castable` is `false` is treated as `finalizing`, never offered for payment.
+  - The engine never sends `done` with draft renders (the 1024 px `preview` preset, `checks.renders_deliverable`
+    false); it answers `finalizing` and re-renders at the final preset (#348).
   - A legacy `needs_attention` without `result.needs_attention.photo: true` is treated as `finalizing`.
 - **`needs_attention` is only the photo request**: a photo too poor to use (ledger #50, `engine/photo_gate.py`;
   the only reason a photo is declined). No files, never charged.
@@ -125,7 +127,7 @@ and `change_requests`.
   "renders_metal_only": ["metal_only_render_01.png", "…"], // the same cameras, metal only, seats empty by design (ledger #53)
   "weights": { "18k": {"recommended": {"g": 5.43}, "lightest": {"g": 4.02}}, … },   // exact, from the mesh
   "deliverables": {"stl": "design_metal.stl", "3dm": "design.3dm", "pdf": "spec_sheet.pdf"},
-  "checks": {"castable": true, "notes": ["…"]}
+  "checks": {"castable": true, "notes": ["…"], "renders_deliverable": true}
 }
 ```
 All render and deliverable names must be in `files`. Deliverables are only downloadable after payment.

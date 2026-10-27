@@ -1065,12 +1065,24 @@ def match(stones: list[Stone], seats: list[Seat], tol: float = MATCH_TOL) -> tup
         if d[j] <= tol * max(W[j], s.d):
             covered.append(i)
             continue
-        # a pit whose disc runs into a placed stone's girdle cannot hold a stone: it is the gap between touching
-        # stones (H2's leaf: a 0.7 "seat" in a triangle of 1.4 stones, 0.8 from their centres), not an empty seat
         n = s.normal / np.linalg.norm(s.normal)
         q = P - s.position
-        lat = np.linalg.norm(q - np.outer(q @ n, n), axis=1)
-        near = np.abs(q @ n) < s.d  # beside the pit, never a stone across the piece on the same line
+        ax = q @ n
+        lat = np.linalg.norm(q - np.outer(ax, n), axis=1)
+        # a pavé stone set below the pit's rim covers it: on the seat's axis, its girdle deeper along the normal
+        # (#348: pavedome's 0.87 seat with its 0.8 stone 0.03 off-axis and 0.42 down read as empty)
+        size = np.maximum(W, s.d)
+        under = (ax <= 0) & (ax >= -SET_DEPTH * size)  # never a stone across the band, behind the metal
+        if (under & (lat <= tol * size)).any():
+            covered.append(i)
+            continue
+        # a pit that a placed stone's girdle overlaps by about half its width is that stone's own seat read
+        # off-centre: no stone fits there (#348: 0.61 pits 0.394 and 0.402 off 0.8 stones' axes, 0.61 down)
+        if (under & ((W + s.d) / 2 - lat >= OWN_SEAT_OVERLAP * s.d)).any():
+            continue
+        # a pit whose disc runs into a placed stone's girdle cannot hold a stone: it is the gap between touching
+        # stones (H2's leaf: a 0.7 "seat" in a triangle of 1.4 stones, 0.8 from their centres), not an empty seat
+        near = np.abs(ax) < s.d  # beside the pit, never a stone across the piece on the same line
         # ... and is clearly smaller than the stones it sits between: a pit as large as its neighbours is an empty
         # seat even when tight pavé girdles overlap its disc (#296: after the main merge, a three-stone hole in a
         # 1.5 mm field counted as one empty seat)
@@ -1080,11 +1092,28 @@ def match(stones: list[Stone], seats: list[Seat], tol: float = MATCH_TOL) -> tup
     return covered, empty
 
 
+SET_DEPTH = 0.8  # × the stone: how far below a pit's rim point a set stone's girdle may sit along its normal (#348)
+OWN_SEAT_OVERLAP = 0.45  # × the pit: the girdle overlap that makes it the placed stone's own seat (#348)
 GAP_OVERLAP = 0.2  # × the pit: the overlap with a placed girdle that makes it a gap
 GAP_SMALLER = 0.6  # a gap pit is under this × the neighbouring stone (H2: 0.7 in 1.4 stones = 0.5; a 1.0 seat by a 1.5 field = 0.7 is a seat)
 
 
 OPENING_OVER = 1.6  # × the largest placed stone
+
+
+def bead_gap(seat: Seat, stones: list[Stone]) -> bool:
+    """True when every placed stone within reach of the seat's tips (its radius plus a stone) is pavé-set, and
+    there is at least one: the tips are those stones' beads. Only a gap of pavé scale (at most BEAD_GAP_MAX × those
+    stones): a missing centre stone ringed by a pavé halo stays an empty seat."""
+    P = np.array([s.position for s in stones], float)
+    W = np.array([max(s.dims) for s in stones], float)
+    near = np.linalg.norm(P - seat.position, axis=1) <= seat.d / 2 + W + BEAD_REACH
+    return (bool(near.any()) and all(stones[j].setting == "pave" for j in np.nonzero(near)[0])
+            and seat.d <= BEAD_GAP_MAX * W[near].max())
+
+
+BEAD_GAP_MAX = 2.0  # × the pavé stones round it: wider is a seat of its own (a centre stone in a pavé halo)
+BEAD_REACH = 0.3  # mm past a stone's width: the bead between a stone's girdle and the gap's tips
 
 
 def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str = "diamond",
@@ -1106,6 +1135,9 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
         # of the design (H3's butterfly wing loops read as 3.4-5.7 mm seats round its 1.0 mm stones), not a seat
         biggest = max(max(s.dims) for s in stones)
         openings = [i for i in empty if seats[i].d > OPENING_OVER * biggest]
+        # a "claw" ringed only by pavé stones is their beads around a gap (#348: pavedome's slit between two tiles,
+        # two edge beads each side): a missing pavé stone leaves its cut seat, which reads as `cut`, not `claw`
+        openings += [i for i in empty if i not in openings and seats[i].kind == "claw" and bead_gap(seats[i], stones)]
         empty = [i for i in empty if i not in openings]
     rep = {"source": source, "seats_found": len(seats), "stones_placed": len(stones),
            "seats_covered": len(covered), "empty_seats": len(empty), "openings": len(openings),
