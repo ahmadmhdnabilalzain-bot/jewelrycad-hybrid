@@ -826,6 +826,53 @@
     "stones_per_petal": 0
    }
   },
+  "d6e480df6076eeab": {
+   "cad": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_stones": 0,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "high",
+    "head_outline": "irregular",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motif_pose": "tilted",
+    "motifs": 1,
+    "pave": "motif_only",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "round 9 (25 deg, band running on under the wings to 29 deg): the butterfly sits into the band at an angle as in the photo (motif_pose tilted both), plain wings one side, pave loops the other, the band ends pass and rise into diagonal wings. Not design: faint dark ticks along the band's inner edge at the back in the preview",
+   "photo": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_stones": 0,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "high",
+    "head_outline": "irregular",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motif_pose": "tilted",
+    "motifs": 1,
+    "pave": "motif_only",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "d9f538285642cb2a": {
    "cad": {
     "band_layout": "bypass",
