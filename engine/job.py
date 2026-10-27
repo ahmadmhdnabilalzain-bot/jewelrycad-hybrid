@@ -1324,6 +1324,20 @@ RENDER_VIEWS = {'front': (0, 0, 0), 'three_quarter': (35, 25, 0), 'side': (90, 0
                 'back': (180, 15, 0), 'low': (20, -20, 0)}
 
 
+def attempt_failed(records) -> str | None:
+    """Why this attempt can no longer be delivered before its renders (castability FAIL: verify's castability check
+    fails it; the quality gate's fail: verify.undeliverable_steps), else None. In-session Cycles at the final
+    preset costs about 17 min a view (#361), so a doomed attempt never renders."""
+    for r in records:
+        if r.get('step') in ('castability', 'quality') and r.get('verdict') == 'fail':
+            return f"{r['step']} failed this attempt"
+    return None
+
+
+def _skip_render(why):
+    raise Skip(f'skipped: {why}; it cannot be delivered, so no catalogue renders')
+
+
 def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None, sub='renders'):
     out_dir = job_dir / sub
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -2039,8 +2053,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                       module_name='cad.quality')
         if cad:  # a CAD ring is in the export convention already: no pose guess (a spiral has no head to find)
             render_kwargs = {**(render_kwargs or {}), 'conventional': True}
+        doomed = attempt_failed(steps.records)
         renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs,
-                            required=False, module_name='render')
+                            required=False, module_name='render') if not doomed else \
+            steps.run('render', _skip_render, doomed, required=False, module_name='render')
         weights = grams[karat] if grams else None
         metal, metal_note = metal_key(karat, colour)
         meta = {'design': design, 'metal': metal, 'inner_diameter_mm': target_id,

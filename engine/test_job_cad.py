@@ -64,3 +64,12 @@ dd = {'stones': [{'group': 0}, {'group': 1}, {'group': None}]}
 job.colour_stones(dd, NS(stones=[NS(colour='pink'), NS(colour='colourless')]), 'cz')
 assert [s.get('material') for s in dd['stones']] == ['pink_cz', 'cubic_zirconia', None], dd
 print('gem colours: OK')
+
+# a doomed attempt never renders (#361: about 17 min a view in-session)
+assert job.attempt_failed([{'step': 'castability', 'verdict': 'fail'}]) == 'castability failed this attempt'
+assert job.attempt_failed([{'step': 'quality', 'verdict': 'fail'}]) == 'quality failed this attempt'
+assert job.attempt_failed([{'step': 'castability', 'verdict': 'warn'}, {'step': 'quality', 'verdict': 'pass'}]) is None
+st = job.Steps()
+assert st.run('render', job._skip_render, 'castability failed this attempt', required=False) is None
+assert st.records[-1]['status'] == 'skipped' and 'cannot be delivered' in st.records[-1]['report']
+print('doomed attempts skip renders: OK')
