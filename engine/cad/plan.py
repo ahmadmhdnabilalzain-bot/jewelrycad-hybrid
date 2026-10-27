@@ -383,6 +383,29 @@ def build_halo(d: dict, e: dict, centre_el: dict, centre_frame: np.ndarray, kara
     return H.place(part, centre_frame)
 
 
+HALO_SKIRT_MM = 0.5  # the wall that carries a halo's outline down to the finger curve
+
+
+def halo_skirt(halo: Part) -> Part | None:
+    """A halo's underside that follows the finger curve: a wall HALO_SKIRT_MM thick round the halo's outline, from its
+    plate down to a cylinder concentric with the band through the plate's underside at the head. A flat plate over
+    the band's curve stood 1.4 mm over the band at the centre but 2.5-2.7 mm at its long ends (W3); with the skirt
+    the gap is even along its length and the shoulders rise into it. Ring frame: finger axis Y, head +Z."""
+    import manifold3d as m3d
+    hm = robust_manifold(halo.shape, 0.005, 5.0)
+    if hm.is_empty():
+        return None
+    zb = float(hm.bounding_box()[2])  # the plate's underside at the head = the skirt's radius
+    foot = hm.project().hull()
+    wall = foot - foot.offset(-HALO_SKIRT_MM, m3d.JoinType.Round)
+    slab = m3d.Manifold.extrude(wall, 4.0 + 0.1).translate([0.0, 0.0, zb - 4.0])
+    finger = m3d.Manifold.cylinder(60.0, zb, zb, 360, True).rotate([90.0, 0.0, 0.0])
+    skirt = slab - finger
+    if skirt.volume() < 1e-3:
+        return None
+    return Part(f"{halo.name}_skirt", "setting", skirt, meta={"kind": "halo_skirt", "radius": round(zb, 3)})
+
+
 def build_cluster(d: dict, e: dict, karat: int) -> tuple[Part, np.ndarray]:
     """Shared-claw cluster on the intent's layout: the head frame at the mean girdle plane, stones by (u, v)."""
     from cad import heads as H
@@ -1141,6 +1164,10 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
             asm.add(part)
             seated.add(e["name"])
             report.append({"element": e["name"], "built": tp, "stones": len(part.stones)})
+            skirt = halo_skirt(part)
+            if skirt is not None:
+                asm.add(skirt)
+                report.append({"element": e["name"], "built": f"a skirt down to the finger curve (r {skirt.meta['radius']})"})
         elif tp == "head.cluster":
             part = build_cluster_open(d, e, karat)
             asm.add(part)
