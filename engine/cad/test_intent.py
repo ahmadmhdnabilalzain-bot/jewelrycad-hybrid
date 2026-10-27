@@ -212,21 +212,23 @@ assert cur["w_rel"][0] > cur["w_rel"][-1] and abs(cur["w_rel"][-1] - 1) < 0.15, 
 cur = I.curve_template("fashion_thin")
 assert cur["w_rel"][0] < 1.0, cur
 
-# 7. round 1's lessons (DESIGN_INTENT.md): a sketch band inside the designer's range and a plausible sketch head height
-#    win; a Tripo spike (head 0.95 x ID) does not; the culet floor always holds
+# 7. round 1's lessons (DESIGN_INTENT.md): a sketch band inside the designer's range and a sketch head height inside
+#    the training rings' range win (above it, the training rings' highest: the blind files feed no rule); a Tripo spike (head 0.95 x ID) does not; the culet floor always holds
 import trimesh  # noqa: E402
 ann = trimesh.creation.annulus(ID / 2, ID / 2 + 2.3, 3.0, transform=trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
 pts7, _, _ = F.samples(ann)
 prof7 = F.profile(pts7, ID)
-for top, want in ((10.2, 10.2), (0.95 * ID, None)):
+cap7 = I.train_top_max("solitaire_flat_band", s1) * ID  # the training rings' highest head (rings.json)
+for top, want in ((6.9, 6.9), (10.2, cap7), (0.95 * ID, None)):
     f7 = F.Fit(ID, prof7, F.Head(40, 40, top, 12.0, 12.0, 2.3), [], {}, {"x": 1.0, "y": 1.0}, [], stone_scale=1.0)
     it = I.design_intent(s1, f7, id_mm=ID)
     check_common(it)
     assert abs(it.expect["bottom_w"] - 3.0) < 0.1 and it.element("shank").decisions["bottom_w_sketch"].by == "sketch"
     assert it.expect["bottom_t"] >= 1.7  # the solitaire floor is not undone by a thinner sketch
     h = it.element("centre_setting").decisions["height"]
-    if want:
-        assert abs(it.expect["head_top"] - want) < 0.05 and h.by == "sketch", (it.expect, h)
+    if want:  # a sketch head inside the training range wins; above it, the training rings' highest
+        assert abs(it.expect["head_top"] - want) < 0.05 and h.by == ("sketch" if top <= cap7 else "designer"), \
+            (it.expect, h)
     else:
         assert h.by == "designer" and it.expect["head_top"] < 0.85 * ID, (it.expect, h)
     c = next(s_ for s_ in it.stones if s_.group == 0)

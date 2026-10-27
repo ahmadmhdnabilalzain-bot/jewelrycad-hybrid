@@ -235,6 +235,20 @@ def curve_template(archetype: str, spec=None) -> dict:
     return {"name": name, "w_rel": w, "t_rel": t, "source": src}
 
 
+def train_top_max(archetype: str, spec=None) -> float:
+    """The highest head top over the ID among the training rings of this archetype (rings.json, never the blind
+    designer files); with fewer than two such rings, no cap (SKETCH_TOP_MAX)."""
+    tops = [r["head"]["top_id"] for r in exemplars(archetype, spec).values()]
+    return max(tops) if len(tops) >= 2 else SKETCH_TOP_MAX
+
+
+def train_w_max(archetype: str, spec=None) -> float | None:
+    """The widest bottom band over the ID among the training rings of this archetype (rings.json); None with fewer
+    than two."""
+    ws = [r["bottom"]["w_id"] for r in exemplars(archetype, spec).values()]
+    return max(ws) if len(ws) >= 2 else None
+
+
 def head_proportions(archetype: str, spec=None) -> dict:
     ex = exemplars(archetype, spec)
     if not ex:
@@ -540,6 +554,9 @@ def band(spec, rec, fit, archetype: str, report: list, overrides: dict | None = 
                 # a thin fashion band is a stock half-shank (CONV §2: 1.28-1.62 on 9/9 rose-gold files); a wider
                 # sketch wire is Tripo thickening a wire it cannot resolve (H2: sketch 1.80, designer 1.23)
                 sv = min(sv, THIN_STOCK_W_MAX)
+            if key == "w" and train_w_max(archetype, spec):
+                # never wider than every training ring of the archetype (rings.json; the blind files feed no rule)
+                sv = min(sv, max(train_w_max(archetype, spec) * id_mm, cur_v))
             if lo <= sv / cur_v <= hi and max(sv, vmin) != cur_v:
                 f_ = max(sv, vmin, floor) / cur_v
                 if key == "w":
@@ -798,6 +815,11 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
         # at the gallery's sides and the culet drops between the shoulders, clear of the finger but not of the shank
         # top, so the floor drops by half the shank thickness (cad.plan notches the band under it: head_open_deg)
         judged_low = ((overrides or {}).get("head_height") or height_class) in ("flush", "low")
+        # a centre so deep that even its physical minimum stands above every training ring of the archetype
+        # (rings.json) is set into the band as those designers do: the culet pocketed between the shoulders
+        deep = not judged_low and not (overrides or {}).get("head_height") and \
+            floor_top > train_top_max(archetype, spec) * id_mm
+        judged_low = judged_low or deep
         if judged_low:
             # the band is pocketed under the culet (plan.culet_pockets, a light hole when the floor runs out), so the
             # culet only clears the finger: designers' flush heads run it ~0.3 mm over, low ones ~0.5
@@ -817,9 +839,18 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
             by, why = "compare", f"the photo-vs-CAD judge: the head sits {judged}"
         elif judged_low:  # the reading sees a low head: set into the band, never the sketch's or designers' height
             top = floor_top + (0.0 if height_class == "flush" else 0.3)
-            by, why = "photo", f"the photo reads the head {height_class}: set into the band"
-        elif sk_top is not None and floor_top <= sk_top <= SKETCH_TOP_MAX * id_mm:
+            by, why = ("designer", f"the {W:.1f} mm centre's physical minimum is above every training ring of "
+                       f"'{archetype}' (max {train_top_max(archetype, spec):.2f} x ID): set into the band") if deep \
+                else ("photo", f"the photo reads the head {height_class}: set into the band")
+        elif sk_top is not None and floor_top <= sk_top <= min(SKETCH_TOP_MAX, train_top_max(archetype, spec)) * id_mm:
             top, by, why = sk_top, "sketch", f"the sketch's head top over its own bore ({sk_top / id_mm:.2f} x ID)"
+        elif sk_top is not None and floor_top <= sk_top <= SKETCH_TOP_MAX * id_mm:
+            # higher than every training ring of the archetype (rings.json; the blind designer files never feed a
+            # rule): the training designers' highest head, never under the physical floor
+            hi = train_top_max(archetype, spec)
+            top, by, why = max(floor_top, hi * id_mm), "designer", (f"the sketch's head top {sk_top / id_mm:.2f} x ID is "
+                                                                     f"above every training ring of '{archetype}' (max "
+                                                                     f"{hi:.2f} x ID): capped there")
         else:
             top = max(floor_top + lift, designer_top)
             by, why = "designer", f"the designers' head height ({designer_top / id_mm:.2f} x ID)"
