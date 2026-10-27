@@ -105,7 +105,13 @@ with `tools/launch_gate_local.py`. Each design runs the same `tools/launch_gate.
    3885 s, mostly the castability guard re-running `surface_pave` for the fields it closes), so about 3–4 attempts
    of its ladder fit in `--max-seconds` (4.5 h). Since #361 the surface fit is compiled (`engine/surface_fit.py`):
    before, CB04's first attempt did not leave `step_seats` in 86 min. Rings move to the full-CAD path with #334.
-4. **Hand in.** The session commits only its bundle and pushes it on its own branch (small JSON; the job folders stay
+   **Time per piece (plan the run on this).** The catalogue render dominates in-session: two options (with stones,
+   metal only) × 8 views = 16 Cycles renders at the `final` preset (4000 px, needed by the render check's 3000 px),
+   about 1,040 s each on 4 cores (rg154: 907–1,391 s per view), so **about 4.6 h per rendered attempt**. Only an
+   attempt whose other checks all passed is rendered (`retry._verify_then_render`, #361; `job.attempt_failed`,
+   #334), so a failing attempt costs its geometry only (rg154 about 17 min, CB04 about 1.5 h). Plan **5–5.5 h per
+   piece** that passes, and up to `--max-seconds` + one attempt for one that never does: the 49 part-A pieces are
+   about 250 session-hours, **about 50 h of wall time on 5 sessions, about 25 h on 10** (`plan --shards 10`). The session commits only its bundle and pushes it on its own branch (small JSON; the job folders stay
    in the container).
 5. **Merge.** The coordinator gathers the bundles in one checkout (`git checkout <branch> -- analysis/launch_gate/local/<run>`
    per session) and runs `uv run python tools/launch_gate_local.py merge --out jobs/launch_gate/<run>/report
