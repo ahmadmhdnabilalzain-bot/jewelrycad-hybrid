@@ -18,8 +18,8 @@ measures; it adds the stone geometry checks no other module made:
     surface     lumpy surfaces: engine/finish_metrics.house_level (polish residual and normal jitter at the house
                 bar) and engine/finish_surface's plain-metal wobble (`polish`, POLISH): the RMS residual of a local
                 quadric within 0.12 mm on plain metal, at the bar of the designer set. That second number is what
-                separates a Tripo skin from a designer's file (analysis/QUALITY_GATE.md: 49/49 designer files pass,
-                12/15 repaired raw Tripo meshes fail); house_level alone does not (PART_C.md §2).
+                separates a Tripo skin from a designer's file (analysis/QUALITY_GATE.md); house_level alone does
+                not (PART_C.md §2).
     detail      engine/detail_metrics: printer_ready (every region), and against the designer file of the same design
                 when one exists (not_worse), else the median designer floor (floor_check) without the face density:
                 exact CAD needs few facets on a flat face, so the density is read on curved detail (detail_edge_mm,
@@ -36,7 +36,11 @@ measures; it adds the stone geometry checks no other module made:
     Missing seats: `expected_stones` (the design intent's stone count) fails the stones check when fewer stones
     were placed than the intent asks for (a seat the build dropped).
 
-    gate(mesh, stones, ...) → {'verdict': 'pass' | 'escalate', 'failing': [check, ...], 'checks': {...}}
+    Every reject names its check, the place (a point in the piece's frame, mm) and the number against its bar
+    (`rejects`, `reject_text`; the founder's bar G4).
+
+    gate(mesh, stones, ...) → {'verdict': 'pass' | 'escalate', 'failing': [check, ...], 'rejects': [...],
+                               'checks': {...}, 'seconds': {...}}
     gate_assembly(asm, ...) → the same on an Assembly (its own union is the intent).
 
 Every check can be skipped (checks=...) or given a precomputed report (castability=...), so a job that already ran
