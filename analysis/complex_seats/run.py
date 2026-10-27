@@ -112,6 +112,12 @@ def run_one(k, bench, out, render=True):
     gems_meta = [{'shape': g.shape, 'size_mm': list(g.size_mm), 'position': list(map(float, g.position)),
                   'direction': list(map(float, g.direction))} for g in built.gems]
     (job / 'gems.json').write_text(json.dumps(gems_meta))
+    # seat centres per pavé field and the AI form's flow report: for attributing hot spots (#67)
+    seats_meta = [{'field': st.meta.get('field'), 'kind': st.kind, 'centres': [list(map(float, f[:3, 3]))
+                   for f in st.meta.get('seat_frames', [])], 'closed': list(map(bool, st.meta.get('closed') or []))}
+                  for st in built.settings if st.kind == 'surface_pave']
+    (job / 'seats.json').write_text(json.dumps(seats_meta))
+    (job / 'cast_before.json').write_text(json.dumps(before, default=verify._plain))
 
     renders = []
     if render:

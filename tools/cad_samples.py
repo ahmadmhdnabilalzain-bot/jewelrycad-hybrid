@@ -42,7 +42,7 @@ def sheet(job_dir: Path, photo: Path, out: Path):
     from PIL import Image, ImageDraw
     S = 560
     tiles = [("photo", Image.open(photo).convert("RGB"))]
-    for sub, tag in (("renders", "CAD, stones"), ("renders_metal", "CAD, metal")):
+    for sub, tag in (("renders/with_stones", "CAD, stones"), ("renders/metal_only", "CAD, metal")):
         for p in sorted((job_dir / sub).glob("render_0*.png"))[:3]:
             tiles.append((f"{tag} {p.stem[-2:]}", Image.open(p).convert("RGB")))
     W = Image.new("RGB", (S * min(len(tiles), 4), (S + 30) * ((len(tiles) + 3) // 4)), "white")

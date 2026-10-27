@@ -1654,8 +1654,10 @@ def build(mesh: trimesh.Trimesh, plan: Plan, karat: int = 18) -> Result:
     return Result(out, settings, stones, inlays, report)
 
 
-def run(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha, spec: dict, karat: int = 18, pose=None, mirror_plane=None):
-    """Photo + DesignSpec + repaired mesh → Result (and the pose and regions, for the record)."""
+def run(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha, spec: dict, karat: int = 18, pose=None, mirror_plane=None,
+        baked: bool = True):
+    """Photo + DesignSpec + repaired mesh → Result (and the pose and regions, for the record). baked: complete a
+    coloured stone group the photo leaves short from the plates on the mesh (engine/baked_stones.py)."""
     import photo_map
     fitted = pose is None
     pose = pose or photo_map.fit_pose(mesh, rgb, alpha)
@@ -1663,6 +1665,9 @@ def run(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha, spec: dict, karat: int = 
     plan = place(mesh, pose, regions, spec, mirror_plane, rgb)
     if fitted and plan.plane_off and max(plan.plane_off) > ON_PLANE_MM:
         pose, plan = _plane_tiebreak(mesh, pose, regions, spec, mirror_plane, rgb, plan)
+    if baked:  # stones the photo's colour missed, baked into plates (#337)
+        import baked_stones
+        baked_stones.complete(mesh, spec, plan)
     return build(mesh, plan, karat), pose, regions, plan
 
 

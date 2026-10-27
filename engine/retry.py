@@ -36,6 +36,7 @@ import importlib
 import inspect
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -327,6 +328,9 @@ def plan_holder(ctx, attempt_dir):
     return {'glb': ctx.glb, 'cut_seats': False, '_note': 'seats placed only, cut by the setter'}
 
 
+_RANGE_FAIL = re.compile(r"(\w+)=(-?[\d.]+) outside \[(-?[\d.]+), (-?[\d.]+)\]")  # judge.render_quality's failures
+
+
 def plan_rerender(ctx, attempt_dir):
     """Render again with the studio set-up adjusted from the failed metrics (exposure for object_luma/clip,
     framing for fill/edge_touch/centre): run_job(render_kwargs=...) on the same mesh. Needs the Blender renderer
@@ -336,8 +340,15 @@ def plan_rerender(ctx, attempt_dir):
     fails = ' '.join(f for r in ((c.data or {}).get('renders') or {}).values() for f in r.get('failures', [])) \
         if c else ''
     kw = {}
+    # a metric outside its range says which way: under the floor needs more light, over the ceiling less (a pavé
+    # dome's walls of stones push the highlight share over 0.4235: more exposure made it 0.512, #311)
+    # and a metric just over is nudged, not swung (0.424 at -0.5 EV left the next view's luma 0.702 under 0.7067)
+    over = {m.group(1): float(m.group(2)) / float(m.group(4)) - 1 for m in _RANGE_FAIL.finditer(fails)
+            if float(m.group(2)) > float(m.group(4)) and m.group(1) in ('object_luma', 'highlight')}
     if any(k in fails for k in ('object_luma', 'clip_low', 'highlight')):
         kw['exposure'] = 0.5
+    if over:
+        kw['exposure'] = -0.2 if max(over.values()) < 0.05 else -0.5
     if 'clip_high' in fails:
         kw['exposure'] = -0.5
     if any(k in fails for k in ('fill', 'edge_touch', 'center_offset')):
@@ -569,6 +580,11 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
                 rec['kept'] = sorted(kept)
         best['failing'] = min(len(verdict.failing), best['failing'] if best['failing'] is not None else 99)
         write()
+        unread = _reading_failed(adir)
+        if unread is not None and not verdict.passed:  # no strategy rebuilds a reading: escalate now, no Tripo spend
+            rec['reading'] = unread
+            report['reading'] = unread
+            break
         if verdict.passed:
             report['status'] = 'delivered'
             report['delivered_attempt'] = n
@@ -658,6 +674,17 @@ def _declined(adir: Path) -> list[str] | None:
     except (OSError, ValueError):
         return None
     return list(r.get('requests') or []) if r.get('status') == 'declined' else None
+
+
+def _reading_failed(adir: Path) -> dict | None:
+    """run_job's escalation when the photo could not be read (#285), else None. The ladder retries the mesh, the
+    regions and the render; none of them gives the job its DesignSpec, so a retry would only spend Tripo credits."""
+    try:
+        r = json.loads((Path(adir) / 'job_report.json').read_text())
+    except (OSError, ValueError):
+        return None
+    e = r.get('escalation') if r.get('status') == 'escalated' else None
+    return e if isinstance(e, dict) and e.get('reason') == 'reading' else None
 
 
 def _attempt_glb(adir: Path) -> Path | None:

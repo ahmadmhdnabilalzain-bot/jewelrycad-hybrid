@@ -1,0 +1,855 @@
+{
+ "threshold": 0.6,
+ "n": {
+  "training": 58,
+  "complex": 20
+ },
+ "wrong_share": {
+  "training": 0.259,
+  "complex": 0.4
+ },
+ "sweep": {
+  "training": {
+   "0.5": {
+    "flagged": 0,
+    "hits": 0,
+    "false_alarms": 0,
+    "wrong_unflagged": 15,
+    "flagged_ids": []
+   },
+   "0.55": {
+    "flagged": 1,
+    "hits": 1,
+    "false_alarms": 0,
+    "wrong_unflagged": 14,
+    "flagged_ids": [
+     "reader2:ring008*"
+    ]
+   },
+   "0.6": {
+    "flagged": 3,
+    "hits": 2,
+    "false_alarms": 1,
+    "wrong_unflagged": 13,
+    "flagged_ids": [
+     "reader1:ring008*",
+     "reader2:pavedome",
+     "reader2:ring008*"
+    ]
+   },
+   "0.65": {
+    "flagged": 7,
+    "hits": 3,
+    "false_alarms": 4,
+    "wrong_unflagged": 12,
+    "flagged_ids": [
+     "reader1:mermaid",
+     "reader1:pavedome",
+     "reader1:ring008*",
+     "reader2:mermaid",
+     "reader2:pavedome",
+     "reader2:ring008*",
+     "reader2:scrollband*"
+    ]
+   },
+   "0.7": {
+    "flagged": 7,
+    "hits": 3,
+    "false_alarms": 4,
+    "wrong_unflagged": 12,
+    "flagged_ids": [
+     "reader1:mermaid",
+     "reader1:pavedome",
+     "reader1:ring008*",
+     "reader2:mermaid",
+     "reader2:pavedome",
+     "reader2:ring008*",
+     "reader2:scrollband*"
+    ]
+   },
+   "0.75": {
+    "flagged": 15,
+    "hits": 6,
+    "false_alarms": 9,
+    "wrong_unflagged": 9,
+    "flagged_ids": [
+     "reader1:glbr0013",
+     "reader1:glbr0031",
+     "reader1:mermaid",
+     "reader1:panther*",
+     "reader1:pavedome",
+     "reader1:ring008*",
+     "reader2:glbr0013",
+     "reader2:glbr0031",
+     "reader2:mermaid",
+     "reader2:pavedome",
+     "reader2:r46",
+     "reader2:rg168*",
+     "reader2:ring008*",
+     "reader2:ring021*",
+     "reader2:scrollband*"
+    ]
+   },
+   "0.8": {
+    "flagged": 17,
+    "hits": 8,
+    "false_alarms": 9,
+    "wrong_unflagged": 7,
+    "flagged_ids": [
+     "reader1:glbr0013",
+     "reader1:glbr0031",
+     "reader1:mermaid",
+     "reader1:panther*",
+     "reader1:pavedome",
+     "reader1:ring008*",
+     "reader1:ring021*",
+     "reader2:glbr0013",
+     "reader2:glbr0031",
+     "reader2:mermaid",
+     "reader2:panther*",
+     "reader2:pavedome",
+     "reader2:r46",
+     "reader2:rg168*",
+     "reader2:ring008*",
+     "reader2:ring021*",
+     "reader2:scrollband*"
+    ]
+   }
+  },
+  "complex": {
+   "0.5": {
+    "flagged": 3,
+    "hits": 3,
+    "false_alarms": 0,
+    "wrong_unflagged": 5,
+    "flagged_ids": [
+     "reader2:CB06*",
+     "reader2:CB10*",
+     "reader2:CB23*"
+    ]
+   },
+   "0.55": {
+    "flagged": 5,
+    "hits": 4,
+    "false_alarms": 1,
+    "wrong_unflagged": 4,
+    "flagged_ids": [
+     "reader2:CB06*",
+     "reader2:CB10*",
+     "reader2:CB17",
+     "reader2:CB21*",
+     "reader2:CB23*"
+    ]
+   },
+   "0.6": {
+    "flagged": 8,
+    "hits": 6,
+    "false_alarms": 2,
+    "wrong_unflagged": 2,
+    "flagged_ids": [
+     "reader2:CB02",
+     "reader2:CB06*",
+     "reader2:CB09*",
+     "reader2:CB10*",
+     "reader2:CB17",
+     "reader2:CB21*",
+     "reader2:CB22*",
+     "reader2:CB23*"
+    ]
+   },
+   "0.65": {
+    "flagged": 12,
+    "hits": 8,
+    "false_alarms": 4,
+    "wrong_unflagged": 0,
+    "flagged_ids": [
+     "reader2:CB01",
+     "reader2:CB02",
+     "reader2:CB04",
+     "reader2:CB05*",
+     "reader2:CB06*",
+     "reader2:CB09*",
+     "reader2:CB10*",
+     "reader2:CB16*",
+     "reader2:CB17",
+     "reader2:CB21*",
+     "reader2:CB22*",
+     "reader2:CB23*"
+    ]
+   },
+   "0.7": {
+    "flagged": 13,
+    "hits": 8,
+    "false_alarms": 5,
+    "wrong_unflagged": 0,
+    "flagged_ids": [
+     "reader2:CB01",
+     "reader2:CB02",
+     "reader2:CB04",
+     "reader2:CB05*",
+     "reader2:CB06*",
+     "reader2:CB07",
+     "reader2:CB09*",
+     "reader2:CB10*",
+     "reader2:CB16*",
+     "reader2:CB17",
+     "reader2:CB21*",
+     "reader2:CB22*",
+     "reader2:CB23*"
+    ]
+   },
+   "0.75": {
+    "flagged": 15,
+    "hits": 8,
+    "false_alarms": 7,
+    "wrong_unflagged": 0,
+    "flagged_ids": [
+     "reader2:CB01",
+     "reader2:CB02",
+     "reader2:CB03",
+     "reader2:CB04",
+     "reader2:CB05*",
+     "reader2:CB06*",
+     "reader2:CB07",
+     "reader2:CB09*",
+     "reader2:CB10*",
+     "reader2:CB15",
+     "reader2:CB16*",
+     "reader2:CB17",
+     "reader2:CB21*",
+     "reader2:CB22*",
+     "reader2:CB23*"
+    ]
+   },
+   "0.8": {
+    "flagged": 16,
+    "hits": 8,
+    "false_alarms": 8,
+    "wrong_unflagged": 0,
+    "flagged_ids": [
+     "reader2:CB01",
+     "reader2:CB02",
+     "reader2:CB03",
+     "reader2:CB04",
+     "reader2:CB05*",
+     "reader2:CB06*",
+     "reader2:CB07",
+     "reader2:CB08",
+     "reader2:CB09*",
+     "reader2:CB10*",
+     "reader2:CB15",
+     "reader2:CB16*",
+     "reader2:CB17",
+     "reader2:CB21*",
+     "reader2:CB22*",
+     "reader2:CB23*"
+    ]
+   }
+  }
+ },
+ "rows": [
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "adcad323",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "crossrod",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "dragon",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "earring122",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "fivestone",
+   "confidence": 0.8,
+   "wrong": [
+    "settings"
+   ]
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "glbr0013",
+   "confidence": 0.7,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "glbr0020",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "glbr0031",
+   "confidence": 0.7,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "gpd0006",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "mermaid",
+   "confidence": 0.6,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "neck10010",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "panther",
+   "confidence": 0.7,
+   "wrong": [
+    "count",
+    "settings"
+   ]
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "pavedome",
+   "confidence": 0.6,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "r46",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "rg112",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "rg154",
+   "confidence": 0.8,
+   "wrong": [
+    "count"
+   ]
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "rg158",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "rg168",
+   "confidence": 0.8,
+   "wrong": [
+    "settings"
+   ]
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "rg173",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "rg180",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "rg188",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "rg190",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "rg193",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "rg230",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "ring008",
+   "confidence": 0.55,
+   "wrong": [
+    "count",
+    "settings"
+   ]
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "ring021",
+   "confidence": 0.75,
+   "wrong": [
+    "count",
+    "settings"
+   ]
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "scrollband",
+   "confidence": 0.8,
+   "wrong": [
+    "count"
+   ]
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "stark",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader1",
+   "id": "sunflower",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "adcad323",
+   "confidence": 0.85,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "crossrod",
+   "confidence": 0.85,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "dragon",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "earring122",
+   "confidence": 0.85,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "fivestone",
+   "confidence": 0.85,
+   "wrong": [
+    "settings"
+   ]
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "glbr0013",
+   "confidence": 0.7,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "glbr0020",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "glbr0031",
+   "confidence": 0.7,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "gpd0006",
+   "confidence": 0.9,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "mermaid",
+   "confidence": 0.6,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "neck10010",
+   "confidence": 0.85,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "panther",
+   "confidence": 0.75,
+   "wrong": [
+    "settings"
+   ]
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "pavedome",
+   "confidence": 0.55,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "r46",
+   "confidence": 0.7,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "rg112",
+   "confidence": 0.85,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "rg154",
+   "confidence": 0.8,
+   "wrong": [
+    "count"
+   ]
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "rg158",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "rg168",
+   "confidence": 0.7,
+   "wrong": [
+    "settings"
+   ]
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "rg173",
+   "confidence": 0.8,
+   "wrong": [
+    "settings"
+   ]
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "rg180",
+   "confidence": 0.85,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "rg188",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "rg190",
+   "confidence": 0.85,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "rg193",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "rg230",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "ring008",
+   "confidence": 0.5,
+   "wrong": [
+    "count",
+    "settings"
+   ]
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "ring021",
+   "confidence": 0.7,
+   "wrong": [
+    "count",
+    "settings"
+   ]
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "scrollband",
+   "confidence": 0.6,
+   "wrong": [
+    "count",
+    "settings"
+   ]
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "stark",
+   "confidence": 0.85,
+   "wrong": []
+  },
+  {
+   "set": "training",
+   "reader": "reader2",
+   "id": "sunflower",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB01",
+   "confidence": 0.6,
+   "wrong": []
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB02",
+   "confidence": 0.55,
+   "wrong": []
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB03",
+   "confidence": 0.7,
+   "wrong": []
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB04",
+   "confidence": 0.6,
+   "wrong": []
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB05",
+   "confidence": 0.6,
+   "wrong": [
+    "settings"
+   ]
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB06",
+   "confidence": 0.45,
+   "wrong": [
+    "count",
+    "settings"
+   ]
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB07",
+   "confidence": 0.65,
+   "wrong": []
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB08",
+   "confidence": 0.75,
+   "wrong": []
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB09",
+   "confidence": 0.55,
+   "wrong": [
+    "type",
+    "count",
+    "settings"
+   ]
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB10",
+   "confidence": 0.45,
+   "wrong": [
+    "type",
+    "settings"
+   ]
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB11",
+   "confidence": 0.85,
+   "wrong": []
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB13",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB14",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB15",
+   "confidence": 0.7,
+   "wrong": []
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB16",
+   "confidence": 0.6,
+   "wrong": [
+    "settings"
+   ]
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB17",
+   "confidence": 0.5,
+   "wrong": []
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB18",
+   "confidence": 0.8,
+   "wrong": []
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB21",
+   "confidence": 0.5,
+   "wrong": [
+    "count"
+   ]
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB22",
+   "confidence": 0.55,
+   "wrong": [
+    "settings"
+   ]
+  },
+  {
+   "set": "complex",
+   "reader": "reader2",
+   "id": "CB23",
+   "confidence": 0.45,
+   "wrong": [
+    "type",
+    "count"
+   ]
+  }
+ ]
+}

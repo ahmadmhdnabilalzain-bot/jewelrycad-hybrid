@@ -9,6 +9,7 @@
 name: fine-detail
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
     inputs:
       stages:
@@ -19,10 +20,6 @@ on:
         description: optional piece ids, comma-separated (CB13, CB08, CB11, rg112, stark)
         required: false
         default: ''
-  push:
-    branches-ignore: [main]
-    paths:
-      - analysis/fine_detail/request.json
 
 permissions:
   contents: write

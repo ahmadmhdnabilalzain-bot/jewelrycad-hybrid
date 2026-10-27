@@ -1,5 +1,7 @@
 # JewelryCAD Hybrid: an AI jewelry designer
 
+> **▶ RESUMED 2026-10-27** (ledger #63), after a hold from 2026-10-26 ([CHECKPOINT.md](CHECKPOINT.md)). GitHub Actions now run only when Claude dispatches them by hand.
+
 **One photo of any jewelry + the main size → design variations → photoreal renders → after approval, a
 factory-ready metal STL + 3DM file and a spec sheet.** For anyone: factories, wholesalers, or a private buyer
 with a screenshot of a ring they liked. The user never enters dimensions: the engine recommends the stones and
@@ -47,7 +49,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-25, 10:05 UTC)
+## Status (2026-10-26, 10:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -259,9 +261,55 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
-  priority), freeform pavé flow on CB21/CB16 (#326, #67), and the full-CAD track R renders
-  (draft #302).
+  priority), freeform pavé flow on CB21/CB16 (#326, #67; feeder attribution #344).
   Merged since the last status:
+  - **CB21's flow hot spots attributed** (#344, #67, `analysis/COMPLEX_SEATS.md` §7): `complex_seats.hot_spot_owners`
+    sorts each hot-spot feeder into the form, a pavé field or off-field. CB21 (cached mesh, 0 credits): 33 feeders
+    (limit 21.85) = 4 the form's own cuff ends, 12 the head core, 17 lone plate nodes on the two arms; the seats
+    add 26. At least 12 must go: next a solid feed path along each arm's midline, then the head core.
+  - **The section fit never thins a band below its floor** (#342, #138, gate designs scrollband and H2):
+    `shank.layered_heights` / `layer_runs` / `fit_kt_floor` keep the metal up to castability's warn floors (1.0 mm
+    wall, 0.3 mm relief) and fit only what stands above them. Scrollband (cached mesh, 0 credits): solid shank
+    0.874 → 1.431 mm, 8.32 g 18k (designer 7.92).
+  - **Renders at Matrix Gold / Rhino quality: the render library** (#302, #296, track R, ledger #58/#60,
+    `analysis/RENDER_LIBRARY.md`): gold F0 from the measured CIELAB of 14–22k yellow, 18k rose and white gold;
+    per-channel gem IOR from n_D + Abbe for 14 stone types; a painted light-tent studio with a real sweep and
+    contact shadow; `agx_gold` keeps 18k chroma (saturation 0.34 → 0.55). Studio `matrix` is now the default.
+    Proof run: all 6 designs pass in both options, no empty seat (mermaid 101/101 stones). The Matrix bar is
+    **not calibrated** yet (0 of 9 reference pages gave a usable render), so its look bounds are advisories; #340.
+  - **The job's render step reads both render options** (#347, #346, ledger #53): since #302 every
+    Blender-rendered job crashed in `step_render` (`KeyError: 'metal'`). The step now passes only when both the
+    with-stones and metal-only sets are catalogue; `verify` judges all of them (matrix renders by `render_job`'s own
+    per-view bar), and the contract publishes the metal-only set as `renders_metal_only`. Pavedome's render step
+    runs (2 × 2 options × 8 views, every matrix look metric passes); it still escalates on preview size and 3 seat
+    misreads, #348 (draft #349).
+  - **Off-centre open backs by a side wall** (#336, #67, ledger #43, `analysis/COMPLEX_SEATS.md` §7): CB21
+    field 1 open seats 29 → 41, skin median 1.55 → 0.88 mm, no measured seat problems on either field; the
+    castability guard re-runs after the plate rounds. CB21 still FAILs flow at 33 feeders (limit 21.85).
+  - **An unsure reading is re-read before any Tripo spend** (#341, #337, ledger #50,
+    `analysis/UNDERSTANDING_CALIBRATION.md` §14–§15): the DesignSpec carries per-field confidence; below
+    `READ_CONFIDENCE_MIN` 0.6 (8 of the 11 calibration readings below it were wrong) the job re-reads with the
+    customer's extra views, then a multiview reading, else escalates with reason `reading`, 0 credits.
+    Coloured stones the photo misses are now found as plates on the mesh and seated (`engine/baked_stones.py`:
+    synthetic band 3/3 seated, `check_stone_seats` pass). W2 is not fixed: its cluster is one melted dome (#343).
+  - **A failed reading escalates before any Tripo spend** (#335, #285, ledger #50): when `understand` leaves no
+    DesignSpec (an invalid reading or a missing reader), the job ends `escalated` before `image_to_3d`, with only
+    `input/` and `job_report.json` in the folder; `retry._reading_failed` stops the ladder (0 Tripo calls, no
+    charge). Low-confidence readings and Tripo-baked stones moved to #337.
+  - **Detail graded per region** (#338, #280, ledger #57, `analysis/DETAIL_RESULTS.md` §8):
+    `detail_metrics.measure(regions=…)` grades the Tripo-kept sculpt apart from its CAD, so dense beads can't hide a
+    coarse sculpt. CB17's paved head, repaired from the GLB at the deliverable budget: chord p95 5.84 → 1.64 µm,
+    detail edge 0.137 → 0.067 mm, printer and designer floor **fail → pass**. The boolean seams round the seats
+    still fail (14.6 µm, 40°); that is the finish step, #312.
+  - **Whole-ring rebuilds skip fitting the Tripo band** (#331, #282, `analysis/JOB_SPEED.md`): when a region
+    (bypass, bar ring, pavé dome) rebuilds the whole ring, `job.ring_geometry` records the shank step as n/a
+    (`escalate.replaces_ring`); if the region then rebuilds nothing, it re-runs from a fitted band. N4 gate run
+    676.0 → 463.6 s (−31 %); fivestone and pavedome output identical. Channel bands keep their fitted band.
+  - **A flow FAIL closes no pavé back** (#330, #67, `analysis/COMPLEX_SEATS.md` §7): closing backs near hot spots
+    never lowered the feeders (CB21 33 → 32, 30 → 34; CB16 40 → 41) but pushed the melee skin median out of the
+    designers' 0.55–0.95 (1.72, 1.69, 1.35). The castability guard now closes backs only near located FAILs (thin
+    webs and walls, fusing gaps); `_scoop_guard` answers flow. CB21: field 1 skin 1.69 → 1.55, still out of range
+    from its blind seats on thick metal; flow still fails. Next: thin the metal under field 1's blind seats.
   - **CB16's pavé field kept through the pre-hollow** (#326, #67, `analysis/COMPLEX_SEATS.md`): `open_back`'s
     boolean re-triangulates the visible surface, so `_remap_fields` lost the field label (0 melee placed). A new
     face now takes the label of the old triangle it lies on (`_faces_on`): field 661 of 663 mm², 164 melee set.
@@ -342,6 +390,11 @@ live here. Nothing important exists only on someone's laptop.
     flat pavé unchanged); the crown field runs over the side walls and the lattice slides to the phase that seats the
     most stones (124 → 154 crown stones at US 7). Pavedome delivered at attempt 3, MATCH 3.00, 6.93 g, castability WARN
     (flow only), 8/8 catalogue. Left: the side walls still read as clustered pavé.
+  - **Pavé dome side walls as their own field** (#332, #311, `analysis/PAVE_DOME.md`, `analysis/pave_dome_walls/`):
+    `pave_dome` runs the lattice up each wall in columns from the liner to the crown instead of clipping the crown's
+    lattice, so the mid-wall zig-zag cluster is gone. a1's ID with 0.8 melee: wall stones 116 → 136, wall area more
+    than 0.5 mm from a stone 0.058 → 0.043 (US 7: 0.076 → 0.057). The pavedome gate design delivers on the new walls;
+    `retry.plan_rerender` now re-renders a metric over its ceiling darker, not brighter.
   - **Split and resized shanks at gauge on the gate designs** (#265, #139, #138): `shank.arm_gauge` and
     `profile_symmetry` check each arm that reaches the bore; `detect_sectors` keeps a head over an open gallery rigid,
     so H2's raised pavé cluster is no longer thinned as band. `engine/test_shank.py` covers split, double and
@@ -398,7 +451,7 @@ live here. Nothing important exists only on someone's laptop.
   - **Ring delivery blockers** (#213, #209): the finger hole is found on nominal-size sculpted rings (CB09), AI
     geometry is cleared from the bore (CB05), pinched edges are sealed so the delivered STL is watertight, and a
     ring with no hole gets the convention signet shank (CB08). Gate: H2, CB07, CB14 and CB08 pass; the rest only
-    fail form or weight checks. CI `self-checks` limit 45 → 75 min.
+    fail form or weight checks. CI `self-checks` limit 45 → 75 → 110 min (#352: the suite had reached 75).
   - **Non-ring weight** (#253, #251): the open back's mouth is squared so the recommended scoop survives
     castability. H5 70.3 → **41.3 g** and CB22 70.6 → **52.9 g**, both weight pass. Left: CB22's hollowed cuff
     render bands (#261).
@@ -407,8 +460,8 @@ live here. Nothing important exists only on someone's laptop.
   Merged last hour:
   - **CB02 Serpenti whole-figure pavé** (#234, #136) and the **pavé tile dome builder** (#236, #231: pavedome
     10.60 → 7.18 g PASS, castability FAIL → WARN; design_match MATCH since #259).
-  Backlog (unclaimed): production-detail STL (#280, ledger #57, top priority), job speed on whole-ring rebuilds
-  (#282), CB09 lotus residuals 2 (#279), launch-gate designs without a cached Tripo mesh (#239), plus the
+  Backlog (unclaimed): W2's melted cluster (#343), pavé dome side-wall
+  residuals (#311, after #332 merged), CB09 lotus residuals 2 (#279), launch-gate designs without a cached Tripo mesh (#239), plus the
   launch-gate block issues (#137, #140, #144–#161, #200–#205, #264).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).

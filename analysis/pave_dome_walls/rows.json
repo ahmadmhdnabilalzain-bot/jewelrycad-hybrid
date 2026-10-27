@@ -1,0 +1,40 @@
+{
+ "mesh": "dome_rows.stl",
+ "stone_d": 0.8,
+ "bore_r": 8.28,
+ "sides": [
+  {
+   "side": 1.0,
+   "seats": 76,
+   "wall_mm2": 102.4,
+   "seats_per_mm2": 0.742,
+   "bare_share": 0.627,
+   "gap": {
+    "p50": 0.1,
+    "p95": 0.85,
+    "bare_over_0.5": 0.144
+   },
+   "pitch_p50": 0.8321658488546663,
+   "pit_depth_p50": 0.3155
+  },
+  {
+   "side": -1.0,
+   "seats": 76,
+   "wall_mm2": 102.2,
+   "seats_per_mm2": 0.743,
+   "bare_share": 0.626,
+   "gap": {
+    "p50": 0.1,
+    "p95": 0.909,
+    "bare_over_0.5": 0.147
+   },
+   "pitch_p50": 0.8351592897833384,
+   "pit_depth_p50": 0.314
+  }
+ ],
+ "total": {
+  "seats": 152,
+  "wall_mm2": 204.6,
+  "bare_share": 0.627
+ }
+}

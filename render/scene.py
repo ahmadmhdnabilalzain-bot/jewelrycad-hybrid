@@ -57,38 +57,89 @@ def metal_material(name: str, m: dict):
     mat.use_nodes = True
     nt, N, L = _nodes(mat)
     out = N.new("ShaderNodeOutputMaterial")
+    if m.get("f82"):
+        # measured colour (render/library.py: CIELAB of the standard gold colours → F0) with the conductor's own
+        # grazing-angle tint (F82), Blender's Metallic BSDF in F82 mode
+        p = N.new("ShaderNodeBsdfMetallic")
+        p.fresnel_type = "F82"
+        p.distribution = "MULTI_GGX"
+        p.inputs["Base Color"].default_value = (*m["f0"], 1.0)
+        p.inputs["Edge Tint"].default_value = (*m["f82"], 1.0)
+        p.inputs["Roughness"].default_value = m["roughness"]
+        _seat_shadow(N, L, p.outputs["BSDF"], out)
+        return mat
+    if m.get("nk"):
+        # measured complex IOR (engine/render.py NK): the Metallic BSDF's physical-conductor Fresnel
+        p = N.new("ShaderNodeBsdfMetallic")
+        p.fresnel_type = "PHYSICAL_CONDUCTOR"
+        p.distribution = "MULTI_GGX"
+        p.inputs["IOR"].default_value = tuple(m["nk"][0])
+        p.inputs["Extinction"].default_value = tuple(m["nk"][1])
+        p.inputs["Roughness"].default_value = m["roughness"]
+        _seat_shadow(N, L, p.outputs["BSDF"], out)
+        return mat
     p = N.new("ShaderNodeBsdfPrincipled")
     p.inputs["Base Color"].default_value = (*m["color"], 1.0)
     p.inputs["Metallic"].default_value = 1.0
     p.inputs["Roughness"].default_value = m["roughness"]
     p.inputs["Specular Tint"].default_value = (*m["tint"], 1.0)  # F82 edge tint for metals
-    L.new(p.outputs["BSDF"], out.inputs["Surface"])
+    _seat_shadow(N, L, p.outputs["BSDF"], out)
     return mat
 
 
+SEAT_GREY = 0.6
+
+
+def _seat_shadow(N, L, bsdf, out):
+    """Metal seen through a stone (its seat, the bezel and the cup under the pavilion) renders as a neutral grey
+    mirror, as the shadowed seat under a real stone reads. Lit by the studio through the stone in full gold, it
+    filled every leaking pavilion ray (half of them at the hero's 22°, CZ) with gold, and a white centre in a yellow
+    bezel read champagne (#194 review, H1); black instead left the stones dead grey."""
+    lp = N.new("ShaderNodeLightPath")
+    gt = N.new("ShaderNodeMath")
+    gt.operation = "GREATER_THAN"
+    gt.inputs[1].default_value = 0.5
+    L.new(lp.outputs["Transmission Depth"], gt.inputs[0])
+    dark = N.new("ShaderNodeBsdfGlossy")
+    dark.inputs["Color"].default_value = (SEAT_GREY, SEAT_GREY, SEAT_GREY, 1.0)
+    dark.inputs["Roughness"].default_value = 0.05
+    mix = N.new("ShaderNodeMixShader")
+    L.new(gt.outputs["Value"], mix.inputs["Fac"])
+    L.new(bsdf, mix.inputs[1])
+    L.new(dark.outputs["BSDF"], mix.inputs[2])
+    L.new(mix.outputs["Shader"], out.inputs["Surface"])
+
+
 def gem_material(name: str, g: dict):
-    """Dispersion approximation: one glass lobe per colour channel with that channel's IOR, summed
-    (R + G + B = white, so energy is kept). Colour by Beer–Lambert volume absorption."""
+    """A clear glass lobe at the D-line IOR carries most of the light (a clean, bright stone); the dispersion
+    ("fire") is a weaker set of lobes, one per colour channel at that channel's IOR (R + G + B = white, so energy
+    is kept). Fire-only lobes at full weight rendered as coloured sampling blotches after the denoiser (#194).
+    Colour by Beer–Lambert volume absorption."""
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt, N, L = _nodes(mat)
     out = N.new("ShaderNodeOutputMaterial")
-    prev = None
+    fire = float(g.get("fire", 0.25))
+    clear = N.new("ShaderNodeBsdfGlass")
+    clear.distribution = "MULTI_GGX"
+    clear.inputs["Roughness"].default_value = 0.0
+    clear.inputs["IOR"].default_value = g["ior"][1]
+    clear.inputs["Color"].default_value = (1 - fire, 1 - fire, 1 - fire, 1.0)
+    prev = clear.outputs["BSDF"]
     for ch, ior in enumerate(g["ior"]):
+        if fire <= 0:
+            break
         glass = N.new("ShaderNodeBsdfGlass")
         glass.distribution = "MULTI_GGX"
         col = [0.0, 0.0, 0.0, 1.0]
-        col[ch] = 1.0
+        col[ch] = fire
         glass.inputs["Color"].default_value = col
         glass.inputs["Roughness"].default_value = 0.0
         glass.inputs["IOR"].default_value = ior
-        if prev is None:
-            prev = glass.outputs["BSDF"]
-        else:
-            add = N.new("ShaderNodeAddShader")
-            L.new(prev, add.inputs[0])
-            L.new(glass.outputs["BSDF"], add.inputs[1])
-            prev = add.outputs["Shader"]
+        add = N.new("ShaderNodeAddShader")
+        L.new(prev, add.inputs[0])
+        L.new(glass.outputs["BSDF"], add.inputs[1])
+        prev = add.outputs["Shader"]
     L.new(prev, out.inputs["Surface"])
     if g.get("density", 0) > 0:
         absorb = N.new("ShaderNodeVolumeAbsorption")
@@ -101,12 +152,168 @@ def gem_material(name: str, g: dict):
     return mat
 
 
+def gradient_world(N, L, out, g: dict):
+    """A dark studio: the environment's radiance by elevation (below, horizon, above), so polished metal mirrors
+    dark bands between the softboxes instead of a bright, flat surround."""
+    coord = N.new("ShaderNodeTexCoord")
+    sep = N.new("ShaderNodeSeparateXYZ")
+    L.new(coord.outputs["Generated"], sep.inputs["Vector"])
+    ramp = N.new("ShaderNodeValToRGB")
+    mr = N.new("ShaderNodeMapRange")  # z of the direction, -1..1 → 0..1
+    mr.inputs["From Min"].default_value = -1.0
+    mr.inputs["From Max"].default_value = 1.0
+    L.new(sep.outputs["Z"], mr.inputs["Value"])
+    L.new(mr.outputs["Result"], ramp.inputs["Fac"])
+    els = ramp.color_ramp.elements
+    els[0].position, els[0].color = 0.0, (*[g["below"]] * 3, 1)
+    els[1].position, els[1].color = 1.0, (*[g["above"]] * 3, 1)
+    mid = els.new(0.5)
+    mid.color = (*[g["horizon"]] * 3, 1)
+    bg = N.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = 1.0
+    L.new(ramp.outputs["Color"], bg.inputs["Color"])
+    if g.get("gem_white"):
+        # rays that went through a stone see a bright studio (the white sweep and cards a diamond photographer
+        # surrounds the stone with), so the stones show their brilliance; the metal keeps mirroring the dark room
+        # Not a uniform white: a stone that only sees white reads as an even grey glass (#194, H1 centre). The tent
+        # is white overhead in GEM_SECTORS bright sectors between dark ones (the photographer's black cards and the
+        # camera), dark below, so facets alternate white and black: the brilliance contrast of a catalogue diamond
+        lp = N.new("ShaderNodeLightPath")
+        bright = N.new("ShaderNodeBackground")
+        az = N.new("ShaderNodeMath")
+        az.operation = "ARCTAN2"
+        L.new(sep.outputs["Y"], az.inputs[0])
+        L.new(sep.outputs["X"], az.inputs[1])
+        k = N.new("ShaderNodeMath")
+        k.operation = "MULTIPLY"
+        k.inputs[1].default_value = g.get("gem_sectors", 6) / 2
+        L.new(az.outputs["Value"], k.inputs[0])
+        sn = N.new("ShaderNodeMath")
+        sn.operation = "SINE"
+        L.new(k.outputs["Value"], sn.inputs[0])
+        band = N.new("ShaderNodeMapRange")  # sin > 0: a white sector; < 0: a dark card (soft 0.2 edge)
+        band.inputs["From Min"].default_value = -0.1
+        band.inputs["From Max"].default_value = 0.1
+        band.inputs["To Min"].default_value = g.get("gem_dark", 0.04)
+        band.inputs["To Max"].default_value = 1.0
+        L.new(sn.outputs["Value"], band.inputs["Value"])
+        up = N.new("ShaderNodeMapRange")  # overhead only: dark under the horizon, full white from z 0.25
+        up.inputs["From Min"].default_value = -0.05
+        up.inputs["From Max"].default_value = 0.25
+        up.inputs["To Min"].default_value = g.get("gem_dark", 0.04)
+        L.new(sep.outputs["Z"], up.inputs["Value"])
+        tent = N.new("ShaderNodeMath")
+        tent.operation = "MULTIPLY"
+        L.new(band.outputs["Result"], tent.inputs[0])
+        L.new(up.outputs["Result"], tent.inputs[1])
+        L.new(tent.outputs["Value"], bright.inputs["Color"])
+        bright.inputs["Strength"].default_value = g["gem_white"]
+        gt = N.new("ShaderNodeMath")
+        gt.operation = "GREATER_THAN"
+        gt.inputs[1].default_value = 0.5
+        L.new(lp.outputs["Is Transmission Ray"], gt.inputs[0])
+        mix = N.new("ShaderNodeMixShader")
+        L.new(gt.outputs["Value"], mix.inputs["Fac"])
+        L.new(bg.outputs["Background"], mix.inputs[1])
+        L.new(bright.outputs["Background"], mix.inputs[2])
+        L.new(mix.outputs["Shader"], out.inputs["Surface"])
+    else:
+        L.new(bg.outputs["Background"], out.inputs["Surface"])
+
+
+def envmap_world(N, L, out, w: dict):
+    """The studio as an environment map (render/library.py `tent_envmap`: softboxes, strip boxes and black flags
+    painted on an equirectangular map, linear radiance, rows bottom to top), optionally with a photographic CC0
+    studio HDRI added under it at `hdri_weight`. Turned per camera by the returned Mapping node."""
+    px = np.load(w["envmap"]).astype(np.float32)
+    h, wd = px.shape[:2]
+    img = bpy.data.images.new("tent", wd, h, alpha=True, float_buffer=True)
+    rgba = np.concatenate([px, np.ones((h, wd, 1), np.float32)], -1)
+    img.pixels.foreach_set(rgba.ravel())
+    img.pack()
+    coord = N.new("ShaderNodeTexCoord")
+    mapping = N.new("ShaderNodeMapping")
+    L.new(coord.outputs["Generated"], mapping.inputs["Vector"])
+    tex = N.new("ShaderNodeTexEnvironment")
+    tex.image = img
+    tex.interpolation = "Linear"
+    L.new(mapping.outputs["Vector"], tex.inputs["Vector"])
+    col = tex.outputs["Color"]
+    if w.get("hdri"):
+        ph = N.new("ShaderNodeTexEnvironment")
+        ph.image = bpy.data.images.load(w["hdri"])
+        L.new(mapping.outputs["Vector"], ph.inputs["Vector"])
+        sc = N.new("ShaderNodeVectorMath")
+        sc.operation = "SCALE"
+        sc.inputs["Scale"].default_value = w.get("hdri_weight", 0.25)
+        L.new(ph.outputs["Color"], sc.inputs[0])
+        add = N.new("ShaderNodeVectorMath")
+        add.operation = "ADD"
+        L.new(col, add.inputs[0])
+        L.new(sc.outputs["Vector"], add.inputs[1])
+        col = add.outputs["Vector"]
+    if w.get("gem_sectors"):
+        # rays leaving a stone: the tent cut into bright and dark sectors around the camera's axis (the jeweller's
+        # black cards between white ones), brighter by gem_gain, so facets alternate crisp white and black instead of
+        # a milky even grey. Mapping output is camera-relative, so the pattern turns with every view.
+        sep = N.new("ShaderNodeSeparateXYZ")
+        L.new(mapping.outputs["Vector"], sep.inputs["Vector"])
+        az = N.new("ShaderNodeMath")
+        az.operation = "ARCTAN2"
+        L.new(sep.outputs["Y"], az.inputs[0])
+        L.new(sep.outputs["X"], az.inputs[1])
+        kk = N.new("ShaderNodeMath")
+        kk.operation = "MULTIPLY"
+        kk.inputs[1].default_value = w["gem_sectors"] / 2
+        L.new(az.outputs["Value"], kk.inputs[0])
+        sn = N.new("ShaderNodeMath")
+        sn.operation = "SINE"
+        L.new(kk.outputs["Value"], sn.inputs[0])
+        band = N.new("ShaderNodeMapRange")
+        band.inputs["From Min"].default_value = -0.15
+        band.inputs["From Max"].default_value = 0.15
+        band.inputs["To Min"].default_value = w.get("gem_dark", 0.03)
+        band.inputs["To Max"].default_value = w.get("gem_gain", 1.5)
+        L.new(sn.outputs["Value"], band.inputs["Value"])
+        lp0 = N.new("ShaderNodeLightPath")
+        fac = N.new("ShaderNodeMapRange")  # 1 on camera/reflection rays, `band` on transmission rays
+        fac.inputs["To Min"].default_value = 1.0
+        L.new(lp0.outputs["Is Transmission Ray"], fac.inputs["Value"])
+        L.new(band.outputs["Result"], fac.inputs["To Max"])
+        gm = N.new("ShaderNodeVectorMath")
+        gm.operation = "SCALE"
+        L.new(col, gm.inputs[0])
+        L.new(fac.outputs["Result"], gm.inputs["Scale"])
+        col = gm.outputs["Vector"]
+    bg = N.new("ShaderNodeBackground")
+    L.new(col, bg.inputs["Color"])
+    k = float(w.get("diffuse_strength", 1.0))
+    if k < 1.0:
+        # the sweep (the only diffuse surface) is lit mostly by the lamps above, so the piece casts a real contact
+        # shadow; the tent stays at full strength in every reflection and refraction
+        lp = N.new("ShaderNodeLightPath")
+        st = N.new("ShaderNodeMapRange")
+        st.inputs["To Min"].default_value = w.get("strength", 1.0)
+        st.inputs["To Max"].default_value = w.get("strength", 1.0) * k
+        L.new(lp.outputs["Is Diffuse Ray"], st.inputs["Value"])
+        L.new(st.outputs["Result"], bg.inputs["Strength"])
+    else:
+        bg.inputs["Strength"].default_value = w.get("strength", 1.0)
+    L.new(bg.outputs["Background"], out.inputs["Surface"])
+    return mapping
+
+
 def setup_world(w: dict):
     world = bpy.data.worlds.new("studio")
     bpy.context.scene.world = world
     world.use_nodes = True
     nt, N, L = _nodes(world)
     out = N.new("ShaderNodeOutputWorld")
+    if w.get("gradient"):
+        gradient_world(N, L, out, w["gradient"])
+        return None
+    if w.get("envmap"):
+        return envmap_world(N, L, out, w)
     white = N.new("ShaderNodeBackground")
     tint = tuple(w.get("tint", (1.0, 1.0, 1.0)))
     white.inputs["Color"].default_value = (*tint, 1)
@@ -165,10 +372,22 @@ def setup_render(r: dict):
     c.diffuse_bounces = 2
     c.caustics_reflective = True
     c.caustics_refractive = True
+    if r.get("clamp_indirect"):
+        # firefly clamp (as V-Ray / KeyShot do for jewellery): the dispersion lobes of small stones and gold mirrored
+        # in gold in deep crevices threw rare very bright samples that OIDN left as coloured speckle (#296, mermaid)
+        c.sample_clamp_indirect = r["clamp_indirect"]
     c.seed = r["seed"]
     c.film_exposure = 1.0
     sc.render.film_transparent = True
     sc.render.resolution_x = sc.render.resolution_y = r["size"]
+    sc.cycles.use_denoising = r["denoise"]
+    if r.get("denoise"):
+        sc.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+        try:
+            sc.cycles.denoising_prefilter = "ACCURATE"
+            sc.cycles.denoising_quality = "HIGH"
+        except (AttributeError, TypeError):
+            pass
     sc.render.resolution_percentage = 100
     sc.render.use_persistent_data = True
     sc.render.image_settings.file_format = "PNG"
@@ -204,7 +423,7 @@ def dump_linear(exr: str, npy: str):
     Path(exr).unlink()
 
 
-def add_card(name: str, level: float, soft=(0.0, 0.0)):
+def add_card(name: str, level: float, soft=(0.0, 0.0), gem_only: bool = False):
     """A flag: a 2x2 plane only reflection and refraction rays can see, with radiance `level` (dark flags and the
     bright camera card). `soft` (per local axis, a fraction of the half-size) fades the card out towards its
     edges, so a tessellated polished surface mirrors a soft band instead of a jagged hard edge (#162)."""
@@ -219,7 +438,17 @@ def add_card(name: str, level: float, soft=(0.0, 0.0)):
     em = N.new("ShaderNodeEmission")
     em.inputs["Color"].default_value = (1, 1, 1, 1)
     em.inputs["Strength"].default_value = level
-    if max(soft) > 0:
+    if gem_only:
+        # the jeweller's light tent around the camera: seen only by rays that leave a stone (light return of the
+        # gems), transparent to the metal's reflections, which keep the dark room
+        lp = N.new("ShaderNodeLightPath")
+        mix = N.new("ShaderNodeMixShader")
+        tr = N.new("ShaderNodeBsdfTransparent")
+        L.new(lp.outputs["Is Transmission Ray"], mix.inputs["Fac"])
+        L.new(tr.outputs["BSDF"], mix.inputs[1])
+        L.new(em.outputs["Emission"], mix.inputs[2])
+        L.new(mix.outputs["Shader"], out.inputs["Surface"])
+    elif max(soft) > 0:
         # opacity = fx * fy, each falling from 1 to 0 over the outer `soft` of its half-axis (smoothstep)
         coord = N.new("ShaderNodeTexCoord")
         sep = N.new("ShaderNodeSeparateXYZ")
@@ -279,6 +508,99 @@ def add_floor(f: dict):
     return ob
 
 
+def add_cyc(c: dict):
+    """The photographer's seamless sweep (render/library.py STUDIOS[...]["cyc"]): a floor that curves up into a
+    back wall behind the piece, seen by the camera. White paper with a faint gloss (a clear coat at `coat` weight),
+    so the piece stands on a soft contact shadow and a faint reflection of itself, as in a Matrix Gold / V-Ray
+    catalogue render. Built in its own frame (floor z = 0, wall towards +Y) and turned to face each camera."""
+    w, depth, h, r, n = c["width"], c["depth"], c["height"], c["radius"], 24
+    prof = [(-depth, 0.0)]  # (y, z) profile: floor from the front, a quarter circle of radius r, the wall
+    for i in range(n + 1):
+        t = math.pi / 2 * i / n
+        prof.append((c["wall"] - r + r * math.sin(t), r - r * math.cos(t)))
+    prof.append((c["wall"], h))
+    verts, faces = [], []
+    for x in (-w / 2, w / 2):
+        verts += [(x, y, z) for y, z in prof]
+    k = len(prof)
+    for i in range(k - 1):
+        faces.append((i, i + 1, k + i + 1, k + i))
+    me = bpy.data.meshes.new("cyc")
+    me.from_pydata(verts, [], faces)
+    me.shade_smooth()
+    ob = bpy.data.objects.new("cyc", me)
+    bpy.context.scene.collection.objects.link(ob)
+    mat = bpy.data.materials.new("cyc")
+    mat.use_nodes = True
+    nt, N, L = _nodes(mat)
+    out = N.new("ShaderNodeOutputMaterial")
+    p = N.new("ShaderNodeBsdfPrincipled")
+    p.inputs["Base Color"].default_value = (*([c["albedo"]] * 3), 1.0)
+    p.inputs["Roughness"].default_value = 0.8
+    p.inputs["Specular IOR Level"].default_value = 0.0
+    p.inputs["Coat Weight"].default_value = c.get("coat", 0.0)
+    p.inputs["Coat Roughness"].default_value = c.get("coat_roughness", 0.05)
+    lvl = float(c.get("glossy_level", 1.0))
+    if lvl < 1.0:
+        # the sweep as the metal mirrors it: dimmed to `glossy_level` (the photographer's grey card on the floor in
+        # front of the piece), so the underside of a band reads as a gradient, neither white nor black
+        lp = N.new("ShaderNodeLightPath")
+        mul = N.new("ShaderNodeMath")
+        mul.operation = "MULTIPLY"
+        mul.inputs[1].default_value = 1.0 - lvl
+        L.new(lp.outputs["Is Glossy Ray"], mul.inputs[0])
+        black = N.new("ShaderNodeEmission")
+        black.inputs["Strength"].default_value = 0.0
+        mix = N.new("ShaderNodeMixShader")
+        L.new(mul.outputs["Value"], mix.inputs["Fac"])
+        L.new(p.outputs["BSDF"], mix.inputs[1])
+        L.new(black.outputs["Emission"], mix.inputs[2])
+        L.new(mix.outputs["Shader"], out.inputs["Surface"])
+    else:
+        L.new(p.outputs["BSDF"], out.inputs["Surface"])
+    me.materials.append(mat)
+    ob.visible_glossy = c.get("glossy", True)
+    return ob
+
+
+def _flat(name: str, value: float):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt, N, L = _nodes(mat)
+    out = N.new("ShaderNodeOutputMaterial")
+    em = N.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (value, value, value, 1.0)
+    em.inputs["Strength"].default_value = 1.0
+    L.new(em.outputs["Emission"], out.inputs["Surface"])
+    return mat
+
+
+def render_gem_mask(path: str, pieces, cyc):
+    """Which pixels show a stone, with occlusion (a stone behind the shank is not one): one sample, no bounces,
+    the stones flat white, the metal and the sweep flat black, the world black. engine/render.py develops the
+    stones without the gold look from this mask."""
+    sc = bpy.context.scene
+    c = sc.cycles
+    keep = (c.samples, c.use_adaptive_sampling, c.use_denoising, c.max_bounces, sc.world)
+    white, black = _flat("mask_white", 1.0), _flat("mask_black", 0.0)
+    saved = []
+    for ob in list(pieces) + ([cyc] if cyc is not None else []):
+        saved.append((ob, list(ob.data.materials)))
+        ob.data.materials.clear()
+        ob.data.materials.append(white if ob.name.startswith("gem_") else black)
+    w = bpy.data.worlds.new("mask_world")
+    sc.world = w
+    c.samples, c.use_adaptive_sampling, c.use_denoising, c.max_bounces = 1, False, False, 0
+    set_format(sc, "PNG")
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    for ob, mats in saved:
+        ob.data.materials.clear()
+        for m in mats:
+            ob.data.materials.append(m)
+    c.samples, c.use_adaptive_sampling, c.use_denoising, c.max_bounces, sc.world = keep
+
+
 def shadow_mode(floor, pieces, on: bool):
     floor.is_shadow_catcher = on
     floor.visible_camera = on
@@ -300,6 +622,9 @@ def main():
         mat = metal_material(o["name"], m) if m["type"] == "metal" else gem_material(o["name"], m)
         ob.data.materials.append(mat)
     floor = add_floor(cfg["floor"]) if cfg.get("floor") else None
+    cyc = add_cyc(cfg["cyc"]) if cfg.get("cyc") else None
+    if cyc is not None:
+        bpy.context.scene.render.film_transparent = False
     sc = bpy.context.scene
     r = cfg["render"]
     cam_data = bpy.data.cameras.new("cam")
@@ -315,13 +640,22 @@ def main():
         t = time.time()
         cam_data.lens = c["lens_mm"]
         cam_data.sensor_width = c["sensor_mm"]
+        cam_data.sensor_fit = "AUTO"  # the sensor spans the frame's long side, as engine/render.py projects
         cam_data.shift_x, cam_data.shift_y = c["shift"]
+        res = c.get("resolution") or (r["size"], r["size"])
+        sc.render.resolution_x, sc.render.resolution_y = int(res[0]), int(res[1])
+        dof = c.get("dof")
+        cam_data.dof.use_dof = bool(dof)
+        if dof:
+            cam_data.dof.focus_distance = dof["focus"]
+            cam_data.dof.aperture_fstop = dof["fstop"]
         cam.matrix_world = Matrix.Translation(Vector(c["location"])) @ Matrix(c["rotation"]).to_4x4()
         for lj in c["lights"]:
             ob = lights.get(lj["name"])
             if lj.get("card"):
                 if ob is None:
-                    ob = lights[lj["name"]] = add_card(lj["name"], lj.get("level", 0.0), lj.get("soft", (0.0, 0.0)))
+                    ob = lights[lj["name"]] = add_card(lj["name"], lj.get("level", 0.0), lj.get("soft", (0.0, 0.0)),
+                                                      lj.get("gem_only", False))
                 ob.matrix_world = (Matrix.Translation(Vector(lj["location"])) @ Matrix(lj["rotation"]).to_4x4()
                                    @ Matrix.Diagonal((lj["size"][0] / 2, lj["size"][1] / 2, 1, 1)))
                 continue
@@ -332,8 +666,14 @@ def main():
                 bpy.context.scene.collection.objects.link(ob)
                 lights[lj["name"]] = ob
             ob.data.size, ob.data.size_y = lj["size"]
+            if lj.get("illuminate_only"):
+                # a lamp for the sweep and the shadows only: the metal's reflections are drawn by the cards
+                ob.visible_glossy = False
+                ob.visible_transmission = False
             ob.data.energy = lj["power"]
             ob.matrix_world = Matrix.Translation(Vector(lj["location"])) @ Matrix(lj["rotation"]).to_4x4()
+        if cyc is not None:
+            cyc.matrix_world = Matrix(c["cyc_matrix"])
         if mapping is not None:
             mapping.inputs["Rotation"].default_value = Matrix(c["world_rotation"]).to_euler("XYZ")
         Path(c["out"]).parent.mkdir(parents=True, exist_ok=True)
@@ -352,6 +692,8 @@ def main():
             set_format(sc, "PNG")
             sc.render.filepath = c["out"]
             bpy.ops.render.render(write_still=True)
+        if c.get("gem_mask_out"):
+            render_gem_mask(c["gem_mask_out"], pieces, cyc)
         if floor is not None and c.get("shadow_out"):
             # soft contact shadow: low frequency, so a small, quick render is enough (upscaled in render.py)
             shadow_mode(floor, pieces, True)

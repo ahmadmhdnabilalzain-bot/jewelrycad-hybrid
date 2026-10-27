@@ -3,10 +3,8 @@
 name: export-examples
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
-  # Cost guard (ledger #56): a push runs only when it changes this request file (was: any export code change).
-  push:
-    paths: [analysis/export/RUN]
 
 permissions:
   contents: write

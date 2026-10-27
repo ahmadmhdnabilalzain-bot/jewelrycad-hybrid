@@ -361,6 +361,67 @@ the judge's stone_layout ≥ 3 (the stones are where the photo has them).
       metal.
     - **Next.** Field 1's blind seats on the arm: thin the metal under them, or drop them from the skin median as
       a designer would bezel-set them. Then the perforated-plate masses above.
+  - **Field 1's blind seats get an open back, off-centre (PR #336).**
+    - **Diagnosis.** Field 1's seats are not deep: every back is 1.65–2.4 mm away, under `back_max` 4.0. The 26
+      blind ones were refused a cavity by the cavity-wall rule (≥ 0.45 from any side face). A centred disc
+      reaches the arm's side wall even at 0.6 of its radius. Wrist drains (`bore_drains` with the bracelet's
+      R 25.5 bore) were tried first and drained 0 seats, because they act only on backs deeper than `back_max`.
+    - **Change.** `surface_pave._cavity_off_wall` runs only when every centred size fails. It moves the
+      cavity in the seat plane away from the thin side walls, by the deficit + 0.02 in up to 3 steps. The
+      move is at most r − hole r − 0.1, so the through-hole still opens into the cavity, and at most 0.35
+      pitch. It gives up when walls stand on both sides. Seats that passed before are unchanged.
+      Self-check: `engine/test_cavity_off_wall.py`.
+    - **A gap found on the way.** The thin-plate rounds run after the castability guard and rebuild fields
+      that the guard never re-measures.
+      - On this run the guard read thickness WARN, and the plate rounds then left two 0.10 mm wire webs: one
+        in field 0, which this PR leaves unchanged, and one in field 1.
+      - The guard's own rebuild also passed only its new points as `closed_near`, so it dropped the plate
+        rounds' closures.
+      - Now the guard runs again after any plate round that changed the metal, and it keeps a field's
+        earlier closures and exclusions. Self-check: `test_guard_flow` case 4.
+    - **CB21 measured** (`run.py CB21 --no-render`, cached mesh, 0 credits, 98 min on 4 cores;
+      `complex_seats/runs/CB21_offwall_2026-10-25.json`):
+
+      | | #330 | this PR |
+      |---|---|---|
+      | field 1: open / blind seats | 29 / 26 | **41 / 24** |
+      | field 1: skin p10/p50/p90, share in range | 0.78/1.55/2.18, 33 % | 0.74/**0.88**/2.06, 54 % |
+      | field 0: skin median, share in range | 0.83 | 0.83, 77 % |
+      | measured seat problems | field 1 median skin | **none** (both fields) |
+      | castability guard | field 0 closed (thin web) | after the plate rounds: both fields closed at the two webs |
+      | thickness | warn | warn |
+      | hot-spot feeders (limit 21.85) | 33 → 37 with scoop (not kept) | 27 at the guard; 34 after the closures → **33** with the scoop (kept) |
+
+    - **What it shows.** Both pavé fields now meet the designers' skin and plate rules on CB21. The piece is
+      still not castable as seated: flow FAILs at 33 feeders, as on #330. That is the perforated-plate
+      problem above, and the next step.
+- **Where CB21's 33 feeders come from** (#344, `complex_seats.hot_spot_owners`,
+  `analysis/complex_seats/flow_owners.py`).
+  - **Run:** the same engine as #336 (`run.py CB21 --no-render`, cached mesh, 0 credits, 62 min). It reproduces
+    the result: 225 gems, flow FAIL at 33 (grid median; the counts range 31–40), thickness WARN, and the scoop
+    kept at 34 → 33.
+  - **Rule:** a hot spot is the form's if it lies within 1.5 mm of the unseated form's hot spots, or more than
+    10 mm from every seat. Otherwise it belongs to the field with the nearest seat within 3 mm, and the rest are
+    off-field. Hot spots within 3 mm of each other form one lobe. The run record is
+    `complex_seats/runs/CB21_flow_owners_2026-10-25.json`.
+
+    | where (by position) | hot spots | lobes | thickness mm | seats within |
+    |---|---|---|---|---|
+    | form's own: the cuff ends, y ≈ −31 | 4 | 4 | 3.7–4.1 | 26–46 mm (none) |
+    | **head core**, y 26–31: field 0's lobe of 7, plus 5 off-field round it | **12** | 1 + 4 | 2.9–4.1 | 1.5–5.5 mm |
+    | field 0's arm, x −12 … −26 | 7 | 6 | 1.7–2.1 (one 3.0) | 1.0–3.1 mm |
+    | field 1's arm, x 10 … 30 | 10 | 8 | 1.2–2.5 | 0.8–2.8 mm |
+
+  - **What it shows:**
+    - The AI form had 7 hot spots. The seats add 26: 12 in the head core and 17 along the two pavé arms.
+    - To pass (≤ 21 feeders), at least 12 have to go. The head core alone is 12, but it is out of reach: no
+      concealed line of sight reaches it, which is why the core scoop removed only 20 mm³.
+    - The arms' 17 are lone lobes, 1.2–2.5 mm thick, about 2 mm from a seat. They are the nodes of the
+      perforated plate: metal between neighbouring seat cavities, fed only through the necks between the
+      seats.
+  - **Next:** the arms first. Join each arm's nodes with one solid feed path: a row with no stone, along the
+    arm's midline on the wrist side, to the form's own feeder at the cuff end. Then the head core, either by
+    hollowing the AI form's head before seating or with a pose-back channel.
 - **castfix and the seats** (#135, job step 11b, ring-only on main):
   - **Before:** on CB21, castfix's widened spine ran through the pavé, adding metal within one stone diameter
     of 191 of the 205 seats.

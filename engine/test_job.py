@@ -303,6 +303,32 @@ with tempfile.TemporaryDirectory() as tmp:
     d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job7c', glb=glb, spec_key='T1', extra_photos=[ph2])
     assert json.loads((d / 'job_report.json').read_text())['extra_views'] == ['side.png']
 
+    # 7d. a failed reading escalates before any spend, export or render (#285: W2's invalid reading delivered raw
+    # Tripo metal); so does a job with no reader at all
+    U = sys.modules['understand']
+    good = U.understand
+    U.understand = lambda *a, **k: (_ for _ in ()).throw(ValueError("invalid DesignSpec: stones[0].role: 'cluster'"))
+    no_tripo = lambda *a, **k: (_ for _ in ()).throw(AssertionError('Tripo must not run'))
+    try:
+        d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job7d', spec_key='T1', generate=no_tripo)
+    finally:
+        U.understand = good
+    r = json.loads((d / 'job_report.json').read_text())
+    assert r['status'] == 'escalated' and 'understanding failed' in r['error'] and 'cluster' in r['error'], r
+    assert r['escalation'] == {'reason': 'reading', 'step': 'understand', 'step_status': 'failed',
+                               'detail': r['steps'][-1]['report']}, r['escalation']
+    assert [x['step'] for x in r['steps']][-1] == 'understand', r['steps']
+    assert sorted(p.name for p in d.iterdir()) == ['input', 'job_report.json'], list(d.iterdir())
+    assert not list(d.rglob('*.stl')) and not list(d.rglob('*.3dm')) and not list(d.rglob('*.glb'))
+    sys.modules['understand'] = None
+    try:
+        d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job7e', spec_key='T1', generate=no_tripo)
+    finally:
+        sys.modules['understand'] = U
+    r = json.loads((d / 'job_report.json').read_text())
+    assert r['status'] == 'escalated' and r['escalation']['step_status'] == 'skipped', r
+    assert not list(d.rglob('*.stl')) and not list(d.rglob('*.3dm'))
+
     # 8. without the gate module the step is skipped (status partial), never a decline
     saved = sys.modules['photo_gate']
     sys.modules['photo_gate'] = None
