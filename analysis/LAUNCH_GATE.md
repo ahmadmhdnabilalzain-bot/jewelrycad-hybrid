@@ -72,6 +72,47 @@ If the escalation ladder is also spent, the job is **`escalated`**:
 The workflow exits non-zero when the gate fails; it is not a required PR check (the gate is expected to fail
 until launch).
 
+## 3b. In-session procedure (ledger #63, #64): no GitHub Actions
+
+Since ledger #63 agents never dispatch a workflow, so parts A and B run inside Claude cloud sessions (15 GB, 4 cores)
+with `tools/launch_gate_local.py`. Each design runs the same `tools/launch_gate.py run` (photo gate →
+`retry.guarded_job`, 0 Tripo calls, recorded judge) and the same `report`, so the numbers are the workflow's.
+
+1. **One engine commit.** Every session checks out the same commit (the freeze; for development runs, current
+   `main`), then `uv sync` and `bash render/setup.sh`, and the self-checks
+   `cd tools && uv run python test_launch_gate.py && uv run python test_launch_gate_local.py`.
+2. **Split.** `uv run python tools/launch_gate_local.py plan --shards 5` prints the split: greedy longest-first on
+   the last measured wall time per design (`analysis/launch_gate/local_timings.json`, refreshed from every merge),
+   deterministic, so every session computes the same split. Each session takes one shard.
+3. **Run a shard.** `uv run python tools/launch_gate_local.py run --shard 2/5 --run r18` fetches each cached mesh and
+   photo over REST (`gh api`, asset ids; `gh release download` and GraphQL are blocked by the session proxy) into
+   `data/launch_gate/in/`, then runs each design in its own child process:
+   - an address-space cap (`--mem-cap-gb`, default 13): a runaway step raises MemoryError inside its attempt and the
+     ladder goes on, as the workflow's `ulimit -v`;
+   - a watchdog on the child's whole process tree (`--kill-gb`, default 14) that kills it before the container runs
+     out of memory; that design is `crashed` (a failure, never a skip), and the session goes on with the next one;
+   - `MALLOC_ARENA_MAX=2`, 4 BLAS threads; `--max-seconds` (default 4.5 h) as in the workflow.
+   Job folders and logs go to `jobs/launch_gate/<run>/` (gitignored). The shard bundle
+   `analysis/launch_gate/local/<run>/shard-<i>-of-<n>.json` (every result.json + wall time + peak memory) is
+   rewritten after every design; an interrupted session re-runs the same command with `--resume`.
+   A sub-set: `--only CB04,CB18` (writes `subset.json`).
+4. **Hand in.** The session commits only its bundle and pushes it on its own branch (small JSON; the job folders stay
+   in the container).
+5. **Merge.** The coordinator gathers the bundles in one checkout (`git checkout <branch> -- analysis/launch_gate/local/<run>`
+   per session) and runs `uv run python tools/launch_gate_local.py merge --out jobs/launch_gate/<run>/report
+   analysis/launch_gate/local/<run>`. It refuses shards from different engine commits, counts a design without a
+   result as `crashed`, and writes the workflow's `launch_gate.json`, `LAUNCH_GATE_REPORT.md`, `issues.json`, plus
+   `RESULTS.md` in the format of `analysis/launch_gate/RESULTS.md` (verdict, part table, blockers largest first,
+   per design with wall time and peak memory) and `timings.json` (copy it to `analysis/launch_gate/local_timings.json`
+   to balance the next run). The coordinator copies RESULTS.md over `analysis/launch_gate/RESULTS.md`, writes the
+   "what it means" column, and opens the follow-up issues from `issues.json` by hand.
+
+Not covered in-session: the live judge (`--vision anthropic`, it needs the API secret: the launch run itself),
+publishing to the `launch-gate` and `regression-suite` releases (escalated jobs' regression items stay in
+`jobs/launch_gate/<run>/regression_items`), and part C (`tools/launch_gate_c.py`).
+
+**Dry run** (3 pieces on `main` `911cecb`, one 15 GB / 4-core session): see the table in `analysis/launch_gate/local/dry3/README.md`.
+
 ## 4. Current numbers
 
 See `analysis/launch_gate/RESULTS.md` (parts A and B) and `analysis/launch_gate/PART_C.md` (part C): the latest

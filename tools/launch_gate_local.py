@@ -1,0 +1,476 @@
+"""The LAUNCH GATE, parts A and B, inside Claude sessions (ledger #50, #63, #64; analysis/LAUNCH_GATE.md §3b).
+
+The same gate as .github/workflows/launch-gate.yml (tools/launch_gate.py does every design's job and the report), run
+without GitHub Actions: in one or several 15 GB / 4-core cloud sessions, each taking a shard of the 49 (+ part B)
+designs. Cached meshes only: 0 Tripo calls, 0 credits; the recorded judge (vision=recorded).
+
+    uv run python tools/launch_gate_local.py plan  --shards 5                  # which design goes to which shard
+    uv run python tools/launch_gate_local.py fetch --shard 2/5                 # cached mesh + photo over REST
+    uv run python tools/launch_gate_local.py run   --shard 2/5 --run r18       # the guarded jobs, one at a time
+    uv run python tools/launch_gate_local.py run   --only rg154,CB18 --run dry # or a named subset
+    uv run python tools/launch_gate_local.py merge --out jobs/launch_gate/r18/report analysis/launch_gate/local/r18
+
+`run` writes one shard bundle, `analysis/launch_gate/local/<run>/shard-<i>-of-<n>.json` (every design's result.json
+plus its wall time and peak memory), rewritten after every design so an interrupted session resumes with `--resume`.
+A session commits its bundle on its own branch; `merge` reads the bundles of every shard (files or directories),
+checks they ran on one engine commit, and writes the workflow's report (launch_gate.json, LAUNCH_GATE_REPORT.md,
+issues.json) plus RESULTS.md in the format of analysis/launch_gate/RESULTS.md and timings.json (the per-design cost
+that balances the next run's shards, analysis/launch_gate/local_timings.json).
+
+Memory (a 15 GB container): every design runs in its own child process under an address-space cap (`--mem-cap-gb`,
+default 13: a runaway step raises MemoryError inside its attempt and the ladder goes on, as the workflow's 52 GB
+`ulimit -v`), and a watchdog samples the child's whole process tree and kills it above `--kill-gb` (default 14), so
+the session itself survives; that design is then `crashed`, a failure, as on a lost runner.
+
+Downloads go through the REST API (`gh api`; `gh release download` and GraphQL are blocked by the session proxy) into
+data/launch_gate/in (gitignored). Holdout targets are refused, as in `launch_gate.fetch`. Nothing is uploaded, no
+issue is opened and no workflow is started: publishing the merged report is the coordinator's step.
+"""
+from __future__ import annotations
+
+import json
+import os
+import resource
+import signal
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+import launch_gate as G  # noqa: E402
+
+REPO = 'ahmadmhdnabilalzain-bot/jewelrycad-hybrid'
+DATA = ROOT / 'data' / 'launch_gate'
+BUNDLES = ROOT / 'analysis' / 'launch_gate' / 'local'
+TIMINGS = ROOT / 'analysis' / 'launch_gate' / 'local_timings.json'
+DEFAULT_COST = 1800.0      # seconds, for a design no earlier run has timed
+KIND = 'launch-gate-local-shard'
+GB = 1024 ** 3
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# shards
+# ---------------------------------------------------------------------------------------------------------------
+def parse_shard(s: str) -> tuple[int, int]:
+    """'2/5' → (2, 5); shards count from 1."""
+    try:
+        i, n = (int(x) for x in s.split('/'))
+    except ValueError:
+        raise SystemExit(f'--shard {s!r}: expected i/n, e.g. 2/5') from None
+    if not 1 <= i <= n:
+        raise SystemExit(f'--shard {s!r}: i must be in 1..n')
+    return i, n
+
+
+def costs(path: Path = TIMINGS) -> dict[str, float]:
+    if not path.exists():
+        return {}
+    return {k: float(v['seconds']) for k, v in json.loads(path.read_text()).get('designs', {}).items()
+            if v.get('seconds')}
+
+
+def shard_ids(ids: list[str], n: int, cost: dict[str, float] | None = None) -> list[list[str]]:
+    """n shards of the runnable ids, balanced by the last measured wall time (greedy longest-first; unknown designs
+    cost DEFAULT_COST). Deterministic: every session that computes it from the same commit gets the same split."""
+    cost = cost or {}
+    load, out = [0.0] * n, [[] for _ in range(n)]
+    for d in sorted(ids, key=lambda d: (-cost.get(d, DEFAULT_COST), d)):
+        k = min(range(n), key=lambda j: (load[j], j))
+        out[k].append(d)
+        load[k] += cost.get(d, DEFAULT_COST)
+    order = {d: i for i, d in enumerate(ids)}
+    return [sorted(s, key=order.get) for s in out]
+
+
+def select(shard: str | None, only: str) -> tuple[list[str], tuple[int, int] | None]:
+    pl = G.plan()
+    if shard:
+        i, n = parse_shard(shard)
+        ids = shard_ids(G.runnable_ids(pl, only), n, costs())[i - 1]
+        return ids, (i, n)
+    return G.runnable_ids(pl, only), None
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# inputs over REST
+# ---------------------------------------------------------------------------------------------------------------
+def _gh(*args: str, out=None) -> str:
+    r = subprocess.run(['gh', 'api', *args], check=True, stdout=out or subprocess.PIPE,
+                       stderr=subprocess.PIPE, text=out is None)
+    return r.stdout if out is None else ''
+
+
+def release_assets(tag: str, cache: Path = DATA / 'releases') -> dict[str, dict]:
+    """{name: {id, size}} of a release's assets (REST, paginated), cached per tag for the session."""
+    f = cache / f'{tag}.json'
+    if f.exists():
+        return json.loads(f.read_text())
+    rid = _gh(f'repos/{REPO}/releases/tags/{tag}', '-q', '.id').strip()
+    assets = {}
+    for page in range(1, 100):  # paged by hand: `--paginate` follows numeric-id links the session proxy refuses
+        rows = _gh(f'repos/{REPO}/releases/{rid}/assets?per_page=100&page={page}',
+                   '-q', '.[] | "\\(.id) \\(.size) \\(.name)"')
+        for line in rows.splitlines():
+            aid, size, name = line.split(' ', 2)
+            assets[name] = {'id': int(aid), 'size': int(size)}
+        if len(rows.splitlines()) < 100:
+            break
+    cache.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(assets, indent=1))
+    return assets
+
+
+def fetch(design_id: str, dest: Path) -> list[Path]:
+    """The cached mesh and its photo (as launch_gate.fetch, over REST). Holdout targets are refused."""
+    s = G._yaml(G.SOURCES)['sources'].get(design_id)
+    if s is None:  # part B: the fresh set names its own release
+        s = next((d['source'] for d in G.plan()['designs'] if d['id'] == design_id and d['part'] == 'B'), None)
+    if s is None:
+        raise SystemExit(f'{design_id}: not runnable (no source)')
+    dest.mkdir(parents=True, exist_ok=True)
+    out = []
+    for name in (s['glb'], s['photo']):
+        if 'target' in name.lower():
+            raise SystemExit(f'{name}: the launch gate never downloads holdout targets')
+        a = release_assets(s['release']).get(name)
+        if a is None:
+            raise SystemExit(f"{design_id}: {name} is not an asset of release {s['release']}")
+        p = dest / name
+        if not (p.exists() and p.stat().st_size == a['size']):
+            tmp = p.with_suffix(p.suffix + '.part')
+            with open(tmp, 'wb') as fh:
+                _gh('-H', 'Accept: application/octet-stream', f"repos/{REPO}/releases/assets/{a['id']}", out=fh)
+            if tmp.stat().st_size != a['size']:
+                raise SystemExit(f'{name}: downloaded {tmp.stat().st_size} B, expected {a["size"]} B')
+            tmp.rename(p)
+        out.append(p)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# one design in a child process, with its memory watched
+# ---------------------------------------------------------------------------------------------------------------
+def _tree_rss(pid: int) -> int:
+    """Resident bytes of a process and all its descendants (/proc)."""
+    kids: dict[int, list[int]] = {}
+    for d in os.listdir('/proc'):
+        if not d.isdigit():
+            continue
+        try:
+            ppid = int(Path(f'/proc/{d}/stat').read_text().rsplit(')', 1)[1].split()[1])
+        except (OSError, IndexError, ValueError):
+            continue
+        kids.setdefault(ppid, []).append(int(d))
+    total, todo = 0, [pid]
+    page = os.sysconf('SC_PAGE_SIZE')
+    while todo:
+        p = todo.pop()
+        try:
+            total += int(Path(f'/proc/{p}/statm').read_text().split()[1]) * page
+        except (OSError, IndexError, ValueError):
+            pass
+        todo += kids.get(p, [])
+    return total
+
+
+def watch(cmd: list[str], env: dict, log: Path, mem_cap_gb: float, kill_gb: float, timeout_s: float,
+          period: float = 1.0) -> dict:
+    """Run cmd in its own process group under RLIMIT_AS = mem_cap_gb; sample the tree's RSS every `period` s and kill
+    the group above kill_gb or after timeout_s. → {exit, seconds, peak_rss_gb, killed}."""
+    cap = int(mem_cap_gb * GB) if mem_cap_gb else None
+
+    def pre():
+        os.setsid()
+        if cap:
+            resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
+
+    t0 = time.time()
+    with open(log, 'ab') as fh:
+        proc = subprocess.Popen(cmd, env=env, stdout=fh, stderr=subprocess.STDOUT, preexec_fn=pre, cwd=ROOT)
+    peak, killed, done = 0, None, threading.Event()
+
+    def sample():
+        nonlocal peak, killed
+        while not done.wait(period):
+            rss = _tree_rss(proc.pid)
+            peak = max(peak, rss)
+            why = (f'tree RSS {rss / GB:.1f} GB > {kill_gb} GB' if rss > kill_gb * GB else
+                   f'wall time > {timeout_s:.0f} s' if time.time() - t0 > timeout_s else None)
+            if why and killed is None:
+                killed = why
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+
+    th = threading.Thread(target=sample, daemon=True)
+    th.start()
+    _, status, ru = os.wait4(proc.pid, 0)
+    done.set()
+    th.join()
+    proc.returncode = os.waitstatus_to_exitcode(status)
+    return {'exit': proc.returncode, 'seconds': round(time.time() - t0, 1),
+            'peak_rss_gb': round(max(peak, ru.ru_maxrss * 1024) / GB, 2), 'killed': killed}
+
+
+def child(design_id: str, src: Path, out: Path, vision: str, max_seconds: float) -> int:
+    """In the child process: the workflow's `launch_gate.py run` for one design."""
+    G.MAX_SECONDS = max_seconds
+    res = G.run(design_id, src, out, vision)
+    print(json.dumps({k: res.get(k) for k in ('id', 'outcome', 'failing', 'attempts', 'seconds')}))
+    return 0
+
+
+def run_one(design_id: str, run_dir: Path, a) -> dict:
+    """Fetch, then the guarded job in a watched child. → {result, metrics}."""
+    src, out = DATA / 'in' / design_id, run_dir / 'out' / design_id
+    out.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    try:
+        fetch(design_id, src)
+    except (SystemExit, subprocess.CalledProcessError) as e:  # the design job never ran: the report shows it
+        msg = getattr(e, 'stderr', None) or str(e)
+        print(f'{design_id}: fetch failed: {msg}', file=sys.stderr)
+    fetch_s = round(time.time() - t0, 1)
+    env = os.environ | {
+        'REGRESSION_SUITE_DIR': str(run_dir / 'regression_items'),
+        'JEWELRY_MODELS': os.environ.get('JEWELRY_MODELS', str(DATA / 'models')),
+        # fewer glibc arenas and BLAS threads: less address space under the cap, 4 cores in the container
+        'MALLOC_ARENA_MAX': os.environ.get('MALLOC_ARENA_MAX', '2'),
+        'OMP_NUM_THREADS': os.environ.get('OMP_NUM_THREADS', '4'),
+        'OPENBLAS_NUM_THREADS': os.environ.get('OPENBLAS_NUM_THREADS', '4'),
+        'PYTHONUNBUFFERED': '1'}
+    cmd = [sys.executable, str(Path(__file__).resolve()), '_child', '--id', design_id, '--src', str(src),
+           '--out', str(out), '--vision', a.vision, '--max-seconds', str(a.max_seconds)]
+    m = watch(cmd, env, run_dir / 'logs' / f'{design_id}.log', a.mem_cap_gb, a.kill_gb, a.max_seconds + 1800)
+    m['fetch_seconds'] = fetch_s
+    f = out / 'result.json'
+    res = json.loads(f.read_text()) if f.exists() else {
+        'id': design_id, 'outcome': 'crashed', 'status': 'crashed', 'failing': [],
+        'reason': f"the design process exited {m['exit']} before writing its result"}
+    if m['killed']:  # the child was killed by the watchdog: its first-written 'crashed' result says so
+        res.update(outcome='crashed', status='crashed', reason=f"killed in-session: {m['killed']}")
+        f.write_text(json.dumps(res, indent=1, default=str))
+    return {'result': res, 'metrics': m}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# a shard run → one bundle
+# ---------------------------------------------------------------------------------------------------------------
+def engine_sha() -> tuple[str, bool]:
+    sha = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    dirty = bool(subprocess.run(['git', 'status', '--porcelain', '--untracked-files=no', '--',
+                                 'engine', 'tools', 'knowledge'], cwd=ROOT,
+                                capture_output=True, text=True).stdout.strip())
+    return sha, dirty
+
+
+def bundle_path(run: str, shard: tuple[int, int] | None, bundles: Path = BUNDLES) -> Path:
+    name = f'shard-{shard[0]}-of-{shard[1]}.json' if shard else 'subset.json'
+    return bundles / run / name
+
+
+def run_shard(a) -> Path:
+    ids, shard = select(a.shard, a.only)
+    sha, dirty = engine_sha()
+    path = Path(a.bundle) if a.bundle else bundle_path(a.run, shard)
+    run_dir = ROOT / 'jobs' / 'launch_gate' / a.run
+    (run_dir / 'logs').mkdir(parents=True, exist_ok=True)
+    b = json.loads(path.read_text()) if a.resume and path.exists() else {}
+    if b and b.get('engine_sha') != sha:
+        raise SystemExit(f"{path}: ran on {b.get('engine_sha')}, this checkout is {sha}: --resume needs the same commit")
+    b = b or {'kind': KIND, 'run': a.run, 'shard': list(shard) if shard else None, 'only': a.only or None,
+              'engine_sha': sha, 'dirty': dirty, 'vision': a.vision, 'tripo_calls': 0,
+              'host': {'cpus': os.cpu_count(), 'mem_gb': round(os.sysconf('SC_PHYS_PAGES')
+                                                               * os.sysconf('SC_PAGE_SIZE') / GB, 1)},
+              'limits': {'mem_cap_gb': a.mem_cap_gb, 'kill_gb': a.kill_gb, 'max_seconds': a.max_seconds},
+              'ids': ids, 'results': {}, 'metrics': {},
+              'started': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    print(f"{a.run} shard {a.shard or '-'}: {len(ids)} designs on {sha[:9]}{' (dirty)' if dirty else ''}: "
+          f"{' '.join(ids)}", flush=True)
+    for d in ids:
+        if d in b['results']:
+            print(f'{d}: done already (--resume)', flush=True)
+            continue
+        r = run_one(d, run_dir, a)
+        b['results'][d], b['metrics'][d] = r['result'], r['metrics']
+        b['finished'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+        path.write_text(json.dumps(b, indent=1, default=str))
+        m = r['metrics']
+        print(f"{d}: {r['result']['outcome']} {', '.join(r['result'].get('failing') or [])} | "
+              f"{m['seconds']:.0f} s, peak {m['peak_rss_gb']:.2f} GB{', KILLED ' + m['killed'] if m['killed'] else ''}",
+              flush=True)
+    if not ids:
+        path.write_text(json.dumps(b, indent=1, default=str))
+    return path
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# merge the shards → the workflow's report + RESULTS.md
+# ---------------------------------------------------------------------------------------------------------------
+def load_bundles(paths: list[Path]) -> list[dict]:
+    files = []
+    for p in paths:
+        files += sorted(Path(p).glob('*.json')) if Path(p).is_dir() else [Path(p)]
+    out = []
+    for f in files:
+        b = json.loads(f.read_text())
+        if b.get('kind') == KIND:
+            out.append(b | {'_file': str(f)})
+    if not out:
+        raise SystemExit(f'no shard bundles in {", ".join(map(str, paths))}')
+    return out
+
+
+def merge(paths: list[Path], out: Path, allow_mixed: bool = False, only: str = '') -> dict:
+    bs = load_bundles(paths)
+    shas = sorted({b['engine_sha'] for b in bs})
+    if len(shas) > 1 and not allow_mixed:
+        raise SystemExit(f'the shards ran on different engine commits {shas}: the gate needs one commit '
+                         '(--allow-mixed to merge anyway, for a look only)')
+    results, metrics, owner = {}, {}, {}
+    for b in sorted(bs, key=lambda b: b.get('finished') or ''):  # a later re-run of a design wins
+        for d, r in b['results'].items():
+            results[d], metrics[d], owner[d] = r, b['metrics'].get(d, {}), b['_file']
+    pl = G.plan()
+    want = set(G.runnable_ids(pl, only))
+    pl['designs'] = [d for d in pl['designs'] if not only or d['id'] in want]
+    missing = sorted(want - set(results))
+    ns = {tuple(b['shard'])[1] for b in bs if b.get('shard')}
+    have = sorted(tuple(b['shard']) for b in bs if b.get('shard'))
+    rdir = out / 'results'
+    for d, r in results.items():
+        (rdir / d).mkdir(parents=True, exist_ok=True)
+        (rdir / d / 'result.json').write_text(json.dumps(r | {'seconds': r.get('seconds')}, indent=1, default=str))
+    os.environ['GITHUB_SHA'] = shas[0] if len(shas) == 1 else '+'.join(s[:9] for s in shas)
+    res = G.report(pl, rdir, out)
+    meta = {'shas': shas, 'dirty': any(b.get('dirty') for b in bs), 'bundles': [b['_file'] for b in bs],
+            'shards': have, 'n': sorted(ns), 'missing': missing, 'vision': sorted({b['vision'] for b in bs}),
+            'host': bs[0].get('host'), 'limits': bs[0].get('limits'), 'run': sorted({b['run'] for b in bs}),
+            'partial': bool(only) or any(b.get('only') for b in bs)}
+    timings = {'engine_sha': os.environ['GITHUB_SHA'], 'designs': {
+        d: {'seconds': m.get('seconds'), 'peak_rss_gb': m.get('peak_rss_gb'), 'outcome': results[d]['outcome']}
+        for d, m in sorted(metrics.items())}}
+    (out / 'timings.json').write_text(json.dumps(timings, indent=1))
+    (out / 'RESULTS.md').write_text(results_md(res, metrics, meta))
+    (out / 'merge.json').write_text(json.dumps(meta, indent=1))
+    if missing:
+        print(f'WARNING: {len(missing)} runnable designs have no result in these bundles (counted as crashed): '
+              f'{" ".join(missing)}', file=sys.stderr)
+    return res | {'merge': meta}
+
+
+def results_md(res: dict, metrics: dict, meta: dict) -> str:
+    """analysis/launch_gate/RESULTS.md's format: verdict, the part table, what passed, the blockers largest first,
+    then every design with its wall time and peak memory. The 'what it means' column is the coordinator's to write."""
+    a, b = res['parts']['A'], res['parts']['B']
+    sha = ', '.join(f'`{s[:7]}`' for s in meta['shas']) + (' (uncommitted engine changes)' if meta['dirty'] else '')
+    rows = res['results']
+    passed = [r['id'] for r in rows if r['outcome'] == 'pass']
+    tot = sum(m.get('seconds') or 0 for m in metrics.values())
+    peak = max((m.get('peak_rss_gb') or 0 for m in metrics.values()), default=0)
+    L = ['# Launch gate: current numbers', '',
+         f"**Verdict: {res['verdict']} ({'partial ' if meta['partial'] else ''}in-session run "
+         f"{', '.join(meta['run'])}: {len(meta['shards']) or 1} shard bundle(s)"
+         f"{' of ' + '/'.join(map(str, meta['n'])) if meta['n'] else ''}, {len(metrics)} designs reported).** "
+         f"`tools/launch_gate_local.py` in Claude sessions ({meta['host']['cpus']} cores, {meta['host']['mem_gb']} GB; "
+         f"address-space cap {meta['limits']['mem_cap_gb']} GB, kill at {meta['limits']['kill_gb']} GB), engine {sha}, "
+         f"{res['at']}. Judge: {', '.join(meta['vision'])}. Cached meshes only: 0 Tripo calls, 0 credits. "
+         f"Total design time {tot / 3600:.1f} h, peak memory {peak:.1f} GB.", '']
+    if meta['missing']:
+        L += [f"**Missing shards:** {len(meta['missing'])} runnable designs have no result yet and count as crashed: "
+              f"{', '.join(meta['missing'])}.", '']
+    L += ['| Part | Designs | Pass | Escalated | Not runnable | Failures | Verdict |',
+          '|---|---|---|---|---|---|---|']
+    for name, p, extra in (('A: stratified hard benchmark', a, ''),
+                           ('B: fresh never-seen set', b, f" ({b['assembled']} assembled)")):
+        L.append(f"| {name}{extra} | {p['designs']} | **{p['pass']}** | {p['escalated']} | "
+                 f"{p['not_runnable']} | **{p['failures']}** | {'PASS' if p['passed'] else 'FAIL'} |")
+    L += ['', f"**Passed (delivered, every check green):** {', '.join(passed) or 'none'}."
+          + (f" Crashed: {', '.join(r['id'] for r in rows if r['outcome'] == 'crashed')}."
+             if any(r['outcome'] == 'crashed' for r in rows) else ''), '',
+          '## What blocks it, largest first', '', '| # | Blocker | Designs | What it means |', '|---|---|---|---|']
+    groups: dict[str, list[dict]] = {}
+    for r in rows:
+        if r['outcome'] in G.FAILURES:
+            for k in (r.get('failing') if r['outcome'] == 'escalated' and r.get('failing') else [r['outcome']]):
+                groups.setdefault(k if r['outcome'] == 'escalated' else r['outcome'], []).append(r)
+    for i, (k, rs) in enumerate(sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0])), 1):
+        why = '; '.join(dict.fromkeys(str(r.get('reasons', {}).get(k) or r.get('reason') or '')[:160]
+                                      for r in rs if r.get('reasons', {}).get(k) or r.get('reason')))
+        L.append(f"| {i} | **`{k}`** | {len(rs)}: {', '.join(r['id'] for r in rs)} | {why or '—'} |")
+    if not groups:
+        L.append('| — | none | 0 | |')
+    L += ['', '## Per design', '',
+          '| Design | Part | Piece | Outcome | First failing | Final failing | Escalation run | Attempts | Wall s | '
+          'Peak GB |', '|---|---|---|---|---|---|---|---|---|---|']
+    for r in rows:
+        m = metrics.get(r['id'], {})
+        L.append(f"| {r['id']} | {r['part']} | {r['piece']} | {r['outcome']} | "
+                 f"{', '.join(r.get('first_failing') or []) or '—'} | "
+                 f"{', '.join(r.get('failing') or []) or (r.get('reason') or '—')} | "
+                 f"{', '.join(r.get('escalation') or []) or '—'} | {r.get('attempts', '—')} | "
+                 f"{m.get('seconds', '—')} | {m.get('peak_rss_gb', '—')} |")
+    return '\n'.join(L) + '\n'
+
+
+# ---------------------------------------------------------------------------------------------------------------
+def main(argv=None) -> int:
+    import argparse
+    ap = argparse.ArgumentParser(description='The launch gate (parts A/B) inside Claude sessions.')
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    p = sub.add_parser('plan', help='the shard split')
+    p.add_argument('--shards', type=int, default=5)
+    p.add_argument('--only', default='')
+    f = sub.add_parser('fetch', help='cached meshes + photos over REST')
+    f.add_argument('--shard')
+    f.add_argument('--only', default='')
+    r = sub.add_parser('run', help='the guarded jobs of one shard (or --only) → a shard bundle')
+    r.add_argument('--shard', help='i/n, e.g. 2/5')
+    r.add_argument('--only', default='', help='these ids only (space or comma separated)')
+    r.add_argument('--run', required=True, help='a run name, the same in every session (e.g. r18)')
+    r.add_argument('--bundle', help=f'bundle file (default {BUNDLES.relative_to(ROOT)}/<run>/shard-i-of-n.json)')
+    r.add_argument('--resume', action='store_true', help='skip the designs the bundle already has')
+    r.add_argument('--vision', choices=('recorded',), default='recorded',
+                   help='recorded judgments only (the launch run with the live judge needs the API secret)')
+    r.add_argument('--mem-cap-gb', type=float, default=13.0, help='RLIMIT_AS per design (0 = none)')
+    r.add_argument('--kill-gb', type=float, default=14.0, help='kill the design above this tree RSS')
+    r.add_argument('--max-seconds', type=float, default=G.MAX_SECONDS, help='no new attempt after this')
+    m = sub.add_parser('merge', help='shard bundles → launch_gate.json, LAUNCH_GATE_REPORT.md, RESULTS.md')
+    m.add_argument('bundles', nargs='+')
+    m.add_argument('--out', required=True)
+    m.add_argument('--only', default='', help='report on these ids only (a partial run)')
+    m.add_argument('--allow-mixed', action='store_true')
+    c = sub.add_parser('_child')
+    c.add_argument('--id', required=True)
+    c.add_argument('--src', required=True)
+    c.add_argument('--out', required=True)
+    c.add_argument('--vision', default='recorded')
+    c.add_argument('--max-seconds', type=float, default=G.MAX_SECONDS)
+    a = ap.parse_args(argv)
+    if a.cmd == 'plan':
+        ids = G.runnable_ids(G.plan(), a.only)
+        cost = costs()
+        for i, s in enumerate(shard_ids(ids, a.shards, cost), 1):
+            est = sum(cost.get(d, DEFAULT_COST) for d in s) / 3600
+            print(f'{i}/{a.shards}: {len(s)} designs, ~{est:.1f} h: {" ".join(s)}')
+    elif a.cmd == 'fetch':
+        for d in select(a.shard, a.only)[0]:
+            print(d, [str(x.relative_to(ROOT)) for x in fetch(d, DATA / 'in' / d)])
+    elif a.cmd == 'run':
+        print(run_shard(a))
+    elif a.cmd == 'merge':
+        res = merge([Path(x) for x in a.bundles], Path(a.out), a.allow_mixed, a.only)
+        print((Path(a.out) / 'RESULTS.md').read_text())
+        return 0 if res['verdict'] == 'PASS' else 1
+    else:
+        return child(a.id, Path(a.src), Path(a.out), a.vision, a.max_seconds)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
