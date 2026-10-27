@@ -948,6 +948,8 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
             o = np.asarray(fit.silhouettes["head_top"]["outline"], float) / k_scale
             outline = np.round(o, 3).tolist()
         motif = ", ".join(spec.motifs) or "openwork"
+        if hs != "head.figurative" and any("butterfly" in m for m in spec.motifs):
+            hs = "ornament.butterfly"  # plate-walled wings, the band's ends rising into them (cad.ornaments, track E)
         elements.append(Element("motif", "ornament" if hs != "head.figurative" else "figure",
                                 hs or "head.none_openwork", "ornaments" if hs != "head.figurative" else "sculpt",
                                 {"motifs": spec.motifs, "techniques": spec.techniques,
@@ -966,6 +968,9 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
         top = float(rec.head["height_above_finger"]) if "height_above_finger" in rec.head else 0.1 * id_mm
         footprint = (bandinfo["wt"], bandinfo["wt"])
     info = {"top": top if top is not None else bandinfo["tt"], "footprint": footprint}
+    if hs == "ornament.butterfly":  # the band stops under the wings, its two ends rise into them (a bypass)
+        from cad import ornaments as O
+        info["open_deg"] = O.butterfly_open_deg(id_mm)
     if centre is not None and judged_low and culet_above < bandinfo["tt"]:
         # the culet dips below the band's top: a notch just wide enough for the pavilion where it crosses the band
         # top, plus CULET_NOTCH_MM; the head's posts still land on the band beside it

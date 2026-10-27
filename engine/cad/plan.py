@@ -150,6 +150,21 @@ def _loop(path: dict, lo: float = 0.0, hi: float = 180.0):
     return out
 
 
+def _open_loop(path: dict, op: float) -> dict:
+    """A band open at the head: from +op round the bottom to -op in one sweep order (_loop), its ends exactly at the
+    opening (interpolated, as _side does), so whatever continues from the band's end meets its section there."""
+    out = _loop(path, op, 180.0)
+    th = np.asarray(path["theta"], float)
+    if abs(out["theta"][0]) > op + 1e-6:
+        sec = {k: float(np.interp(op, th, np.asarray(path[k], float))) for k in ("w", "t", "y", "r_in")}
+        y_end = -sec["y"] if path.get("mirror") == "anti" else sec["y"]
+        for k in ("w", "t", "r_in"):
+            out[k] = np.r_[sec[k], out[k], sec[k]]
+        out["y"] = np.r_[sec["y"], out["y"], y_end]
+        out["theta"] = np.r_[op, out["theta"], -op]
+    return out
+
+
 def _side(path: dict, lo: float, hi: float, sign: float) -> dict:
     """One side's samples from theta lo to hi (sign +1: the +X side, -1: mirrored), in sweep order."""
     th = np.asarray(path["theta"], float)
@@ -225,16 +240,16 @@ def build_bands(d: dict, report: list) -> list[Part]:
         # one through the bottom, overlapping 20° on each side: the assembly's union fuses them
         path = _head_end(shank["path"], shank["params"])
         op = float(shank["params"].get("head_open_deg") or 0.0)
-        if op > 0.0:  # a low head's culet dips below the band top (intent: head_open_deg): a notch under it
-            for side, sgn in (("r", 1.0), ("l", -1.0)):
-                parts.append(Part(f"shank_{side}", "shank", _sweep_band(_side(path, op, 100.0, sgn), prof, edge,
-                                                                       closed=False),
-                                  meta={"template": shank["template"], "how": f"band from {op}° to 100°, notched under the culet"}))
+        if op > 0.0:  # open at the head (a low head's culet notch, a butterfly's bypass ends: head_open_deg): one
+            # open sweep from +op through the bottom to -op; two overlapping sweeps left sliver seams where their
+            # near-coincident surfaces met (H3's band sides, 80-100°)
+            parts.append(Part("shank", "shank", _sweep_band(_open_loop(path, op), prof, edge, closed=False),
+                              meta={"template": shank["template"], "how": f"band from {op}° round the bottom to -{op}°"}))
         else:
             parts.append(Part("shank", "shank", _sweep_band(_loop(path, 0.0, 100.0), prof, edge, closed=False),
                               meta={"template": shank["template"], "how": "band through the head, ±100°"}))
-        parts.append(Part("shank_bottom", "shank", _sweep_band(_loop(path, 80.0, 180.0), prof, edge, closed=False),
-                          meta={"template": shank["template"], "how": "band through the bottom, 80-180°"}))
+            parts.append(Part("shank_bottom", "shank", _sweep_band(_loop(path, 80.0, 180.0), prof, edge, closed=False),
+                              meta={"template": shank["template"], "how": "band through the bottom, 80-180°"}))
     elif shank["params"].get("layout") in ("spiral", "eye"):
         # one wire coiling round the finger: each pass swept along its helix in pieces of <= SPIRAL_PIECE_DEG
         # overlapping SPIRAL_OVERLAP_DEG (OCC's pipe shell is reliable on short, gently curved spines), fused by the
@@ -703,46 +718,15 @@ def build_rope(d: dict, e: dict) -> Part:
 
 
 def build_flower(d: dict, e: dict) -> Part:
-    """A flower of stones (W1: five petals, each a line of stones, round a centre stone): a cup per stone under its
-    girdle, each petal's last cup drawn out to a point away from the centre; the cups overlap and fuse, and the
-    seats (seat_stones) cut each stone's bearing and light hole through its cup. Built in manifold3d: OCC's union of
-    the tangent cups and cones does not always close (W1's flowers at -35 deg)."""
-    import manifold3d as m3d
-
-    from cad import heads as H
+    """A flower of stones (W1): cad.ornaments.stone_flower under the flower's stones (track E's library)."""
+    from cad import ornaments as O
     st = _stones_of(d, e["name"])
     if not st:
         raise PlanGap(f"{e['name']}: a flower without its stones")
-    c = np.asarray(e["params"]["centre"], float)
-    far = max(float(np.linalg.norm(np.asarray(s_["position"], float) - c)) for s_ in st)
-    seg = 48
-    shapes = []
-    for s_ in st:
-        q = np.asarray(s_["position"], float)
-        n = np.asarray(s_.get("direction") or [0, 0, 1], float)
-        n /= np.linalg.norm(n)
-        dd = min(s_["size_mm"])
-        zl = H.girdle_z(s_["shape"], dd) + H.proportions(s_["shape"], dd)["girdle"] / 2
-        M = stone_frame(q, n, None, (0.0, 0.0, zl))  # the stone's seat frame: girdle at z = zl, table +z
-        z_top = zl + 0.12  # the cup's rim just over the girdle: the beads close it over the crown
-        h = FLOWER_CUP_DEPTH
-        cup = m3d.Manifold.cylinder(h, dd / 2 + FLOWER_CUP_WALL, dd / 2 + FLOWER_CUP_WALL, seg).translate([0, 0, z_top - h])
-        shapes.append(cup.transform(M[:3].tolist()))
-        v = q - c
-        v -= n * float(v @ n)
-        if np.linalg.norm(v) > far - 0.1:  # a petal's last stone: its cup drawn out to a point (the photo's star)
-            v /= np.linalg.norm(v)
-            base = q - n * (h * 0.5 - (z_top - zl))
-            cone = m3d.Manifold.cylinder(dd / 2 + FLOWER_TIP_MM, 0.42 * dd, PETAL_TIP_R, seg)
-            shapes.append(cone.transform(stone_frame(base, v)[:3].tolist()))
-    out = m3d.Manifold.batch_boolean(shapes, m3d.OpType.Add)
-    return Part(e["name"], "ornament", out, meta={"cups": len(st), "stone_mm": min(st[0]["size_mm"])})
+    part = O.stone_flower(st, e["params"]["centre"], name=e["name"])
+    return Part(e["name"], "ornament", part.shape, meta={"cups": len(st), "stone_mm": min(st[0]["size_mm"])})
 
 
-FLOWER_CUP_WALL = 0.3   # a flower stone's cup wall at the girdle (CONV §4: 0.25-0.35 for melee cups)
-FLOWER_TIP_MM = 0.35    # a petal's point beyond its last cup: W1's star flowers, ~6 mm across
-PETAL_TIP_R = 0.12      # the point's radius (castable tip, CONV §4 floor 0.2 Ø)
-FLOWER_CUP_DEPTH = 1.2  # the cup under the girdle: deep enough to reach the row it sits on (stone 0.3 above it)
 MOTIF_OPEN_MM = 1.3   # the motif outline's opening radius: strips the sketch's thin bars (a band seen from above)
 
 
@@ -971,6 +955,13 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
                                   "symmetry": d.get("symmetry")})
             asm.add(*sc.build(params))
             report.append({"element": e["name"], "built": tp})
+        elif tp == "ornament.butterfly":
+            from cad import ornaments as O
+            part, st = O.butterfly_head(d, e)  # its pavé replaces the sketch's stones on the motif
+            d["stones"] = [s_ for s_ in d["stones"] if s_.get("part") != e["name"]] + st
+            asm.add(part)
+            report.append({"element": e["name"], "built": f"{tp}: plate-walled wings, {len(st)} pavé, band ends "
+                                                          f"rise from ±{part.meta['open_deg']}°"})
         elif tp == "head.none_openwork":
             if any(x["template"] == "ornament.flower" for x in d["elements"]):
                 report.append({"element": e["name"], "built": "the flowers are the motif"})
