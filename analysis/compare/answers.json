@@ -1018,6 +1018,51 @@
     "petals": 5,
     "stones_per_petal": 3
    }
+  },
+  "d64725c2c4bd8c17": {
+   "cad": {
+    "band_layout": "spiral",
+    "band_width": "thin",
+    "centre_stones": 0,
+    "defects": "streaked slivers on the inner faces of every pass (the bands' overlapping sweeps / bore cut); the flowers, pave and spiral read right",
+    "front_lines": 5,
+    "head": "motif",
+    "head_height": "low",
+    "head_outline": "none",
+    "head_rails": 0,
+    "head_vs_band": "wider",
+    "motif_kind": "flower",
+    "motifs": 5,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 10,
+    "pave_rows": 1,
+    "pave_size": "most",
+    "petals": 5,
+    "stones_per_petal": 3
+   },
+   "notes": "W1 (flowers from ornaments.stone_flower): one wire spiralling, five lines across the front, a five-petal star flower of stones on each; defect: sliver streaks inside the passes",
+   "photo": {
+    "band_layout": "spiral",
+    "band_width": "thin",
+    "centre_stones": 0,
+    "defects": "none",
+    "front_lines": 5,
+    "head": "motif",
+    "head_height": "low",
+    "head_outline": "none",
+    "head_rails": 0,
+    "head_vs_band": "wider",
+    "motif_kind": "flower",
+    "motifs": 5,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 10,
+    "pave_rows": 1,
+    "pave_size": "most",
+    "petals": 5,
+    "stones_per_petal": 3
+   }
   }
  },
  "W2": {
@@ -1079,6 +1124,51 @@
     "motif_kind": "none",
     "motifs": 0,
     "pave": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
+  "7e5f49d14a17259d": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "medium",
+    "centre_stones": 10,
+    "defects": "the rope wires barely show (they run on the band's crown under the cluster); sliver seams on the band",
+    "front_lines": 1,
+    "head": "cluster",
+    "head_height": "medium",
+    "head_outline": "cross",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "W2 (rope from ornaments.rope): photo: two rope wires each side rising to a tightly packed cluster of ovals; CAD: one band, the stones spread in a cross, the rope hidden under them (tracks A/B layout)",
+   "photo": {
+    "band_layout": "split",
+    "band_width": "thin",
+    "centre_stones": 10,
+    "defects": "none",
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "medium",
+    "head_outline": "marquise",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
     "petals": 0,
     "stones_per_petal": 0
    }
