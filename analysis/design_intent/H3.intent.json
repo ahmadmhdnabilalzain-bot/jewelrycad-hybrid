@@ -14,13 +14,12 @@
     "id_mm": 17.32,
     "profile_family": "thin",
     "width_bottom": 1.43,
-    "thickness_bottom": 1.1,
+    "thickness_bottom": 1.0,
     "width_top": 0.9,
-    "thickness_top": 1.1,
+    "thickness_top": 1.0,
     "edge_round": 0.1,
     "style": "shank.plain",
-    "profile": "profile.d_shape",
-    "head_open_deg": 39.85
+    "profile": "profile.d_shape"
    },
    "path": {
     "theta": [
@@ -63,82 +62,82 @@
      180
     ],
     "w": [
-     0.892,
-     0.899,
-     0.906,
-     0.913,
-     0.92,
-     2.391,
-     2.302,
-     1.649,
-     1.655,
-     1.647,
-     1.442,
-     1.379,
-     1.373,
-     1.375,
-     1.377,
+     0.9,
+     0.907,
+     0.914,
+     0.921,
+     0.928,
+     2.411,
+     2.321,
+     1.663,
+     1.669,
+     1.66,
+     1.454,
+     1.39,
      1.385,
-     1.394,
-     1.405,
-     1.414,
-     1.333,
-     1.317,
-     1.337,
-     1.357,
-     1.375,
-     1.393,
-     1.402,
-     1.41,
-     1.414,
-     1.419,
-     1.422,
-     1.42,
-     1.419,
+     1.386,
+     1.388,
+     1.397,
+     1.406,
      1.417,
-     1.418,
-     1.419,
-     1.418,
-     1.419
+     1.426,
+     1.344,
+     1.328,
+     1.348,
+     1.368,
+     1.386,
+     1.405,
+     1.413,
+     1.422,
+     1.426,
+     1.431,
+     1.434,
+     1.432,
+     1.431,
+     1.429,
+     1.43,
+     1.431,
+     1.43,
+     1.431
     ],
     "t": [
-     1.1,
-     1.1,
-     1.1,
-     1.1,
-     1.1,
-     1.583,
-     1.585,
-     1.307,
-     1.147,
-     1.126,
-     1.112,
-     1.111,
-     1.103,
-     1.103,
-     1.102,
-     1.101,
-     1.102,
-     1.103,
-     1.103,
-     1.104,
-     1.105,
-     1.105,
-     1.105,
-     1.105,
-     1.105,
-     1.104,
-     1.104,
-     1.103,
-     1.102,
-     1.101,
-     1.1,
-     1.1,
-     1.1,
-     1.1,
-     1.1,
-     1.1,
-     1.1
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.439,
+     1.441,
+     1.188,
+     1.042,
+     1.024,
+     1.01,
+     1.01,
+     1.003,
+     1.002,
+     1.001,
+     1.001,
+     1.002,
+     1.002,
+     1.003,
+     1.003,
+     1.004,
+     1.004,
+     1.004,
+     1.004,
+     1.004,
+     1.004,
+     1.003,
+     1.003,
+     1.002,
+     1.001,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
     ],
     "y": [
      0.0,
@@ -228,8 +227,7 @@
      "CONV §2",
      "recommend.shank_params"
     ],
-    "family": "thin",
-    "character": "flowing"
+    "family": "thin"
    },
    "hidden": [
     "flat bore (CONV §2: 7/7 classic, 9/9 rose-gold files)"
@@ -262,24 +260,6 @@
      "sketch": null,
      "designer": null
     },
-    "bottom_w_sketch": {
-     "decided": 1.418,
-     "by": "sketch",
-     "why": "the sketch's bottom W 1.42 is inside 0.6-1.7 x the designer's 1.43: the photo's own band",
-     "source": "DESIGN_INTENT.md round 1",
-     "photo": null,
-     "sketch": 1.418,
-     "designer": 1.43
-    },
-    "bottom_t_sketch": {
-     "decided": 1.1,
-     "by": "sketch",
-     "why": "the sketch's bottom T 1.10 is inside 0.7-1.6 x the designer's 1.00: the photo's own band",
-     "source": "DESIGN_INTENT.md round 1",
-     "photo": null,
-     "sketch": 1.1,
-     "designer": 1.0
-    },
     "arms": {
      "decided": 1,
      "by": "designer",
@@ -294,7 +274,7 @@
   {
    "name": "motif",
    "role": "ornament",
-   "template": "ornament.butterfly",
+   "template": "head.none_openwork",
    "component": "ornaments",
    "params": {
     "motifs": [
@@ -1025,9 +1005,7 @@
     "source": [
      "pairs/rg154",
      "pairs/rg193"
-    ],
-    "character": "flowing",
-    "edge_radius": 0.15
+    ]
    },
    "hidden": [
     "gauge hierarchy infill 0.25-0.30 -> outline 0.6-0.65 -> frame 1.2-1.7 (CONV §4)"
@@ -1523,8 +1501,8 @@
  ],
  "expect": {
   "id_mm": 17.32,
-  "bottom_w": 1.418,
-  "bottom_t": 1.1,
+  "bottom_w": 1.43,
+  "bottom_t": 1.0,
   "head_top": 3.416,
   "head_x": 8.402,
   "head_y": 7.422,
@@ -1537,7 +1515,7 @@
    "element": "shank",
    "photo": "shank.plain, profile.d_shape, thin",
    "sketch": "bottom 1.42 W x 1.10 T; 1 wire(s); fork None deg",
-   "intent": "1 wire(s), bottom 1.42 x 1.10, head end 0.89 x 1.10, curve 'fashion_taper'",
+   "intent": "1 wire(s), bottom 1.43 x 1.00, head end 0.90 x 1.00, curve 'fashion_taper'",
    "why": "rings.json median of ['rg154', 'rg158', 'rg168', 'rg173', 'rg180', 'rg188', 'rg190', 'rg193', 'rg230'] outside their heads; grammar.yaml curves.fashion_taper (pairs/rg173, pairs/rg190, pairs/rg193, pairs/rg230, GROUP_rosegold §1) under the head"
   },
   {
@@ -1546,13 +1524,6 @@
    "sketch": "top silhouette traced",
    "intent": "custom:butterfly: outline wire 0.6-0.65, infill 0.25-0.30, top 3.42 above the finger",
    "why": "CONV §4 gauge hierarchy"
-  },
-  {
-   "element": "shank",
-   "photo": "the head sits low",
-   "sketch": "-",
-   "intent": "band notched ±39.85° under the culet, the posts land beside it",
-   "why": "a low head's pavilion dips below the band's top"
   },
   {
    "element": "stones[0] outline",
@@ -1567,40 +1538,12 @@
   "fit: stone scale vs the reading: x0.70 (the sketch's stones over the photo's proportion to the finger)",
   "fit: group 0 (accent round x22): 21 candidates, 21 placed (0 mirrored)"
  ],
- "sides": {
-  "back": {
-   "section": "1.43 W x 1.1 T, profile.d_shape",
-   "from_deg": 135.0,
-   "plain": true,
-   "spec": "plain solid sizing segment, flat bore, edges rounded 0.1 (CONV §2 resize rule)",
-   "source": "CONV §2"
-  },
-  "underside": {
-   "parts": [
-    {
-     "element": "shank",
-     "spec": "the band's own underside: flat bore, comfort edges"
-    }
-   ],
-   "bore": "flat bore, comfort edges (CONV §2)",
-   "source": "grammar.yaml heads.*.hidden"
-  },
-  "gallery": {
-   "element": "motif",
-   "spec": "openwork: the motif's frame is the gallery, through-openings between its wires (infill >= 0.25, outline 0.6, CONV §4)"
-  },
-  "joins": [
-   "shank - motif: weld"
-  ]
- },
- "archetype": "fashion_thin",
  "inputs": {
   "key": "H3",
-  "glb": null,
-  "fit": "H3.fit.json",
-  "photo": null,
+  "glb": "H3_canon.ply",
+  "photo": "1-240-@R-viwe2.png",
   "us": 7.0,
   "sketch_used": true,
-  "seconds": 2.3
+  "seconds": 86.4
  }
 }
