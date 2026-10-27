@@ -425,7 +425,7 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
     Wmin = min(i[2] for i in info)
     pd = H.prong_d(Wmin, karat)
     shapes, cutters, stones, rings = [], [], [], []
-    for (shape, L, W, pr, zg), M in zip(info, frames):
+    for (shape, L, W, pr, zg), M, s in zip(info, frames, st):
         R, t = M[:3, :3], M[:3, 3]
         # the basket ring: under the girdle, at 0.8 of the outline (it bears on the pavilion)
         zb = zg - 0.45 * pr["pavilion"]
@@ -434,8 +434,8 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
         shapes.append(O.frame_wire(ring, max(0.7, 0.8 * pd), name="basket").shape)
         cutters.append(_moved(H.seat_cutter(shape, L, W, depth=3.0), M))
         stones.append(StonePlacement(shape, (W,) if shape == "round" else (L, W), tuple(t + R @ [0, 0, zg + pr["girdle"] / 2]),
-                                     tuple(R[:, 2]), "cluster", tuple(R[:, 0]) if shape != "round" else None, "diamond",
-                                     e["name"]))
+                                     tuple(R[:, 2]), "cluster", tuple(R[:, 0]) if shape != "round" else None,
+                                     s.get("material") or "diamond", e["name"]))  # job.colour_stones' material
     # claws: shared where two girdles come within 0.6 mm, single on the open sides
     claws = []
     for i in range(len(outlines)):
@@ -490,8 +490,30 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
     body = cq.Workplane("XY").add(shapes[0])
     for sh_ in shapes[1:]:
         body = body.union(cq.Workplane("XY").add(sh_))
+    # where the cluster stands: over the band (|y| <= 1 mm of the head's middle, where the band runs round the finger),
+    # on the outside of the outermost basket wire on each side (+x / -x, two each), so every post drops radially
+    # into the band clear of every stone. Feet under a culet met no metal once the cluster ended in a single tip
+    # stone (W2's 2nd body); feet at the far ends slanted under the end stones toward the band (6 % of a stone in
+    # metal); feet on a ring's inner side ran through the neighbours' pavilions (H2: 20 %)
+    wire = max(0.7, 0.8 * pd)
+    pts = np.vstack([np.c_[r_, np.full(len(r_), k)] for k, r_ in enumerate(rings)])
+    feet = []
+    for sx in (1.0, -1.0):
+        for lo, hi in ((0.0, 1.0), (-1.0, 0.0)):
+            sel = pts[(pts[:, 1] >= lo) & (pts[:, 1] <= hi)]
+            if not len(sel):
+                continue
+            q = sel[int(np.argmax(sx * sel[:, 0]))]
+            out = np.r_[q[:2] - C[int(q[3])][:2], 0.0]
+            out /= np.linalg.norm(out) + 1e-12
+            feet.append((q[:3] + out * 0.5 * wire).tolist())  # on the wire's outside: the post clears the pavilion
+    if not feet:  # no basket over the band's middle: the outermost stones' outer sides
+        mid = C.mean(0)
+        for k in sorted({int(np.argmax(C[:, 0])), int(np.argmin(C[:, 0]))}):
+            q = rings[k][int(np.argmax(np.linalg.norm(rings[k][:, :2] - mid[:2], axis=1)))]
+            feet.append(q.tolist())
     return Part(e["name"], "head", body, stones, cutters=cutters,
-                meta={"kind": "cluster", "bridges": bridges, "stones": len(stones), "claws": len(claws),
+                meta={"kind": "cluster", "feet": feet, "bridges": bridges, "stones": len(stones), "claws": len(claws),
                       "shared_claws": sum(1 for c in claws if len(c[2]) == 2), "prong_d": round(pd, 3)})
 
 
@@ -518,7 +540,9 @@ def head_feet(part: Part, frame: np.ndarray) -> np.ndarray:
     elif kind == "halo":
         o = np.asarray([st.position for st in part.stones], float)
         return _corners(o, part.meta.get("seat_z", 0.0))
-    else:  # cluster and anything else: the outermost stones, under their pavilions
+    elif m.get("feet"):  # a cluster's own feet, on its outermost baskets (already in the ring frame)
+        return np.asarray(m["feet"], float)
+    else:  # anything else: the outermost stones, under their pavilions
         P = np.asarray([st.position for st in part.stones], float)
         return _corners(P, None) - [0, 0, 0.6 * float(np.mean([min(st.size_mm) for st in part.stones]))]
     R, t = frame[:3, :3], frame[:3, 3]
