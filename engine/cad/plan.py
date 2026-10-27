@@ -162,6 +162,8 @@ def _side(path: dict, lo: float, hi: float, sign: float) -> dict:
         out = {k: np.r_[np.interp(lo, th, np.asarray(path[k], float)), v] for k, v in out.items()}
         t = np.r_[lo, t]
     out["theta"] = t * sign
+    if sign < 0 and path.get("mirror") == "anti":  # a bypass twist (cad.shanks.twist_y): this side runs on -y
+        out["y"] = -out["y"]
     if sign < 0:
         out = {k: v[::-1] for k, v in out.items()}
     return out
