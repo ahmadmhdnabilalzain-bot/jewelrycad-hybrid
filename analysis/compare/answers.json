@@ -1,5 +1,50 @@
 {
  "H1": {
+  "340b7230d7f8d775": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "medium",
+    "centre_stones": 1,
+    "defects": "none in the head; the band is a narrow flat strip and the shoulder stones are a tiny channel row, not the photo's wide domed shank with claw-set stones",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "low",
+    "head_outline": "round",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "most",
+    "pave_per_side": 10,
+    "pave_rows": 1,
+    "pave_size": "tiny",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "round 1 (coordinator, 2026-10-27): the halo now sits on a short collar directly on the band, the posts are gone; left: the band (wide, domed, widening into the head: track C) and the shoulder stones (larger, claw-set, about 6 per side)",
+   "photo": {
+    "band_layout": "single",
+    "band_width": "wide",
+    "centre_stones": 1,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "flush",
+    "head_outline": "round",
+    "head_rails": 0,
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 6,
+    "pave_rows": 1,
+    "pave_size": "half",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "36fe443bb24b4c3e": {
    "cad": {
     "band_layout": "single",
