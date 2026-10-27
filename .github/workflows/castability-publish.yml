@@ -3,10 +3,8 @@
 name: castability-publish
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
-  push:
-    branches: [claude/builder-b-castability-proven-floors]
-    paths: [.github/workflows/castability-publish.yml]
 
 permissions:
   contents: write

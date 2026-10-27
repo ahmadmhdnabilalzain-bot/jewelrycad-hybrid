@@ -7,10 +7,8 @@
 name: variations
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
-  push:
-    branches: ['claude/**']
-    paths: [analysis/variations/RUN_GENERATE]
 
 permissions:
   contents: write

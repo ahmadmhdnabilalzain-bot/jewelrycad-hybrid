@@ -8,10 +8,8 @@
 name: texture
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
-  push:
-    branches: [claude/texture-141]
-    paths: [.github/workflows/texture.yml, analysis/texture/rerun.txt]
 
 permissions:
   contents: write   # the publish job commits analysis/texture/ to the branch

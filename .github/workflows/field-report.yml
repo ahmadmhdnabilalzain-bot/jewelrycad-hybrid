@@ -7,8 +7,7 @@
 name: field-report
 
 on:
-  issues:
-    types: [labeled]
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
     inputs:
       issue:

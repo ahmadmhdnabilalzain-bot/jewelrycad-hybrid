@@ -8,16 +8,13 @@
 name: lattice-regen
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
     inputs:
       pieces:
         description: space-separated piece ids (CB11 CB09)
         required: false
         default: ''
-  push:
-    branches-ignore: [main]
-    paths:
-      - analysis/lattice_castable/request.json
 
 permissions:
   contents: write

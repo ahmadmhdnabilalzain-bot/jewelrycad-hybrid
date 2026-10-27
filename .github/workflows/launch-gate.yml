@@ -19,6 +19,7 @@
 name: launch-gate
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
     inputs:
       vision:
@@ -31,9 +32,6 @@ on:
         type: choice
         options: [ab, c, abc]
         default: ab
-  push:
-    branches-ignore: [main]
-    paths: [analysis/launch_gate/RUN, analysis/launch_gate/RUN_C]
 
 permissions:
   contents: write
