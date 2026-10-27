@@ -619,7 +619,7 @@ def run_f3():
     # W2 (release demo-web-inputs): the reading's ten pink ovals, melted into flat gold plates on the sketch
     f, rep = fit_sample("W2")
     w2 = {"id": "W2", "reading": "10 x oval", "placed": len(f.stones),
-          "from_mesh": sum(s.source != "mirror" for s in f.stones),
+          "from_mesh": sum(s.source not in ("mirror", "layout") for s in f.stones),
           "ovals": sum(s.shape == "oval" for s in f.stones),
           # the outline alone (L/W >= 1.1), before the photo's cut stands in for a rounded-off melted plate
           "ovals_by_outline": sum(max(s.size_mm) / min(s.size_mm) >= 1.1 for s in f.stones if s.source != "layout"),

@@ -9,7 +9,7 @@
  },
  {
   "key": "H2",
-  "params": 53,
+  "params": 54,
   "missing": [],
   "filled": [],
   "stones": 8,
@@ -17,7 +17,7 @@
  },
  {
   "key": "H3",
-  "params": 111,
+  "params": 127,
   "missing": [],
   "filled": [],
   "stones": 22,
@@ -25,7 +25,7 @@
  },
  {
   "key": "H6",
-  "params": 105,
+  "params": 103,
   "missing": [],
   "filled": [],
   "stones": 21,
@@ -33,12 +33,13 @@
  },
  {
   "key": "W1",
-  "params": 387,
+  "params": 21,
   "missing": [
-   "group1: 1 of 30 stones placed"
+   "group0: 1 of 90 stones placed",
+   "group1: 0 of 30 stones placed"
   ],
   "filled": [],
-  "stones": 91,
+  "stones": 1,
   "pass": false
  },
  {

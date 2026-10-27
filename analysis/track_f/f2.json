@@ -4,7 +4,7 @@
   "flip": -1,
   "lift_mm": 0.0084,
   "count_truth": 1,
-  "count_fit": 29,
+  "count_fit": 32,
   "count_ok": false,
   "centres": [
    {
@@ -16,22 +16,22 @@
     "fit": [
      -0.0,
      0.008,
-     18.338
+     18.397
     ],
-    "err": 0.062206209497123556,
+    "err": 0.008682885465097236,
     "size_truth": [
      7.8,
      7.8
     ],
     "size_fit": [
-     7.49,
-     3.306
+     4.205,
+     2.582
     ],
     "source": "apex-plate",
     "tol": 0.3
    }
   ],
-  "centre_max": 0.062206209497123556,
+  "centre_max": 0.008682885465097236,
   "path": {
    "bins": 10,
    "from_deg": 155.0,
@@ -47,10 +47,10 @@
   "fit_stones": [
    {
     "g": 0,
-    "shape": "marquise",
+    "shape": "oval",
     "size": [
-     7.49,
-     3.306
+     4.205,
+     2.582
     ],
     "source": "apex-plate"
    },
@@ -58,8 +58,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.86,
-     1.631
+     1.965,
+     1.723
     ],
     "source": "plate"
    },
@@ -67,8 +67,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.85,
-     1.631
+     2.014,
+     1.776
     ],
     "source": "plate"
    },
@@ -85,107 +85,8 @@
     "g": 1,
     "shape": "oval",
     "size": [
-     2.911,
-     1.768
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 1,
-    "shape": "oval",
-    "size": [
-     2.761,
-     1.611
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 1,
-    "shape": "marquise",
-    "size": [
-     2.899,
-     1.616
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 1,
-    "shape": "marquise",
-    "size": [
-     3.013,
-     1.701
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 1,
-    "shape": "marquise",
-    "size": [
-     2.806,
-     1.538
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 1,
-    "shape": "oval",
-    "size": [
-     2.731,
-     1.579
-    ],
-    "source": "plate"
-   },
-   {
-    "g": 1,
-    "shape": "oval",
-    "size": [
-     2.881,
-     1.702
-    ],
-    "source": "plate"
-   },
-   {
-    "g": 1,
-    "shape": "oval",
-    "size": [
-     3.001,
-     2.064
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 1,
-    "shape": "oval",
-    "size": [
-     2.903,
-     1.714
-    ],
-    "source": "plate"
-   },
-   {
-    "g": 1,
-    "shape": "oval",
-    "size": [
-     3.107,
-     1.83
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 1,
-    "shape": "marquise",
-    "size": [
-     2.987,
-     1.58
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 1,
-    "shape": "marquise",
-    "size": [
-     2.558,
-     1.359
+     2.521,
+     1.529
     ],
     "source": "cap"
    },
@@ -202,8 +103,8 @@
     "g": 1,
     "shape": "marquise",
     "size": [
-     2.163,
-     1.056
+     2.973,
+     1.557
     ],
     "source": "cap"
    },
@@ -211,8 +112,107 @@
     "g": 1,
     "shape": "marquise",
     "size": [
-     2.255,
-     1.056
+     3.4,
+     1.88
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.377,
+     1.746
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.447,
+     1.83
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.387,
+     1.759
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.46,
+     1.837
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.543,
+     1.82
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.466,
+     1.72
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.534,
+     1.745
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.598,
+     1.922
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.555,
+     1.712
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.504,
+     1.576
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.606,
+     1.665
     ],
     "source": "cap"
    },
@@ -220,8 +220,8 @@
     "g": 2,
     "shape": "oval",
     "size": [
-     2.536,
-     1.705
+     2.671,
+     1.795
     ],
     "source": "cap"
    },
@@ -229,26 +229,8 @@
     "g": 2,
     "shape": "oval",
     "size": [
-     2.384,
-     1.601
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 2,
-    "shape": "oval",
-    "size": [
-     2.296,
-     1.605
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 2,
-    "shape": "oval",
-    "size": [
-     2.522,
-     1.747
+     2.765,
+     1.857
     ],
     "source": "cap"
    },
@@ -265,15 +247,6 @@
     "g": 2,
     "shape": "oval",
     "size": [
-     2.418,
-     1.61
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 2,
-    "shape": "oval",
-    "size": [
      2.534,
      1.605
     ],
@@ -283,8 +256,8 @@
     "g": 2,
     "shape": "oval",
     "size": [
-     2.765,
-     1.857
+     2.752,
+     1.893
     ],
     "source": "cap"
    },
@@ -310,24 +283,6 @@
     "g": 2,
     "shape": "oval",
     "size": [
-     2.521,
-     1.529
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 2,
-    "shape": "oval",
-    "size": [
-     2.568,
-     1.594
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 2,
-    "shape": "oval",
-    "size": [
      2.973,
      1.875
     ],
@@ -337,8 +292,53 @@
     "g": 2,
     "shape": "oval",
     "size": [
+     2.911,
+     1.768
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "oval",
+    "size": [
      2.839,
      1.648
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "marquise",
+    "size": [
+     3.013,
+     1.701
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "marquise",
+    "size": [
+     2.899,
+     1.616
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "oval",
+    "size": [
+     3.107,
+     1.83
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "marquise",
+    "size": [
+     3.771,
+     1.728
     ],
     "source": "cap"
    }
@@ -369,6 +369,15 @@
   "fit_stones": [
    {
     "g": 0,
+    "shape": "oval",
+    "size": [
+     2.656,
+     1.775
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
     "shape": "round",
     "size": [
      1.503,
@@ -378,10 +387,28 @@
    },
    {
     "g": 0,
+    "shape": "oval",
+    "size": [
+     1.966,
+     1.453
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
     "shape": "round",
     "size": [
-     1.292,
-     1.194
+     1.966,
+     1.408
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     2.064,
+     1.263
     ],
     "source": "cap"
    },
@@ -396,37 +423,10 @@
    },
    {
     "g": 0,
-    "shape": "oval",
-    "size": [
-     2.241,
-     1.656
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 0,
-    "shape": "oval",
-    "size": [
-     2.361,
-     1.444
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 0,
     "shape": "round",
     "size": [
-     1.107,
-     0.931
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 0,
-    "shape": "round",
-    "size": [
-     1.039,
-     0.931
+     1.292,
+     1.194
     ],
     "source": "cap"
    },
@@ -468,35 +468,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.426,
-     0.934
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 0,
-    "shape": "marquise",
-    "size": [
-     1.588,
-     0.863
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 0,
-    "shape": "round",
-    "size": [
-     1.44,
-     1.092
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 0,
-    "shape": "oval",
-    "size": [
-     1.44,
-     1.092
+     1.953,
+     1.481
     ],
     "source": "cap"
    },
@@ -504,143 +477,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.388,
-     1.092
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 0,
-    "shape": "oval",
-    "size": [
-     1.776,
-     1.396
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 0,
-    "shape": "round",
-    "size": [
-     1.44,
-     1.092
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 0,
-    "shape": "round",
-    "size": [
-     1.44,
-     1.092
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 0,
-    "shape": "round",
-    "size": [
-     1.44,
-     1.092
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 0,
-    "shape": "round",
-    "size": [
-     1.44,
-     1.092
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 0,
-    "shape": "round",
-    "size": [
-     1.44,
-     1.092
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 0,
-    "shape": "round",
-    "size": [
-     1.44,
-     1.092
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 0,
-    "shape": "round",
-    "size": [
-     1.44,
-     1.092
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 0,
-    "shape": "round",
-    "size": [
-     1.44,
-     1.092
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 0,
-    "shape": "round",
-    "size": [
-     1.44,
-     1.092
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 0,
-    "shape": "round",
-    "size": [
-     1.44,
-     1.092
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 0,
-    "shape": "round",
-    "size": [
-     1.44,
-     1.092
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 0,
-    "shape": "round",
-    "size": [
-     1.44,
-     1.092
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 0,
-    "shape": "round",
-    "size": [
-     1.44,
-     1.092
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 0,
-    "shape": "round",
-    "size": [
-     1.44,
-     1.092
+     1.9115000000000002,
+     1.4755
     ],
     "source": "layout"
    },
@@ -648,17 +486,179 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.671,
-     1.139
+     1.9115000000000002,
+     1.4755
     ],
-    "source": "cap"
+    "source": "layout"
    },
    {
     "g": 0,
-    "shape": "round",
+    "shape": "oval",
     "size": [
-     1.242,
-     1.139
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.9115000000000002,
+     1.4755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.87,
+     1.47
     ],
     "source": "cap"
    }
@@ -670,7 +670,7 @@
   "flip": -1,
   "lift_mm": -0.8178,
   "count_truth": 1,
-  "count_fit": 18,
+  "count_fit": 17,
   "count_ok": false,
   "centres": [
    {
@@ -682,22 +682,22 @@
     "fit": [
      -0.0,
      -0.002,
-     17.29
+     17.292
     ],
-    "err": 0.4099031227009625,
+    "err": 0.4078031387814486,
     "size_truth": [
      7.3,
      7.3
     ],
     "size_fit": [
-     6.161,
-     5.792
+     5.8,
+     5.578
     ],
     "source": "apex-plate",
     "tol": 0.25
    }
   ],
-  "centre_max": 0.4099031227009625,
+  "centre_max": 0.4078031387814486,
   "path": {
    "bins": 56,
    "from_deg": 40.0,
@@ -715,8 +715,8 @@
     "g": 0,
     "shape": "princess",
     "size": [
-     6.161,
-     5.792
+     5.8,
+     5.578
     ],
     "source": "apex-plate"
    },
@@ -724,7 +724,16 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.988,
+     1.992,
+     1.803
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.958,
      1.8
     ],
     "source": "cap"
@@ -733,7 +742,7 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.957,
+     1.918,
      1.8
     ],
     "source": "cap"
@@ -742,17 +751,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.622,
-     1.502
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 1,
-    "shape": "round",
-    "size": [
-     1.9725000000000001,
-     1.6175000000000002
+     1.975,
+     1.6465
     ],
     "source": "layout"
    },
@@ -760,8 +760,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.9725000000000001,
-     1.6175000000000002
+     1.975,
+     1.6465
     ],
     "source": "layout"
    },
@@ -769,8 +769,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.9725000000000001,
-     1.6175000000000002
+     1.975,
+     1.6465
     ],
     "source": "layout"
    },
@@ -778,8 +778,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.9725000000000001,
-     1.6175000000000002
+     1.975,
+     1.6465
     ],
     "source": "layout"
    },
@@ -787,19 +787,19 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.9725000000000001,
-     1.6175000000000002
+     1.975,
+     1.6465
     ],
     "source": "layout"
    },
    {
     "g": 1,
-    "shape": "oval",
+    "shape": "round",
     "size": [
-     2.506,
-     1.798
+     1.975,
+     1.6465
     ],
-    "source": "mirror"
+    "source": "layout"
    },
    {
     "g": 1,
@@ -821,10 +821,64 @@
    },
    {
     "g": 1,
-    "shape": "oval",
+    "shape": "round",
     "size": [
-     2.506,
-     1.798
+     1.975,
+     1.6465
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.975,
+     1.6465
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.975,
+     1.6465
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.975,
+     1.6465
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.975,
+     1.6465
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.975,
+     1.6465
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.597,
+     1.493
     ],
     "source": "cap"
    },
@@ -832,62 +886,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.9725000000000001,
-     1.6175000000000002
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 1,
-    "shape": "round",
-    "size": [
-     1.9725000000000001,
-     1.6175000000000002
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 1,
-    "shape": "round",
-    "size": [
-     1.9725000000000001,
-     1.6175000000000002
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 1,
-    "shape": "round",
-    "size": [
-     1.9725000000000001,
-     1.6175000000000002
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 1,
-    "shape": "round",
-    "size": [
-     1.9725000000000001,
-     1.6175000000000002
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 1,
-    "shape": "round",
-    "size": [
-     1.802,
-     1.733
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 1,
-    "shape": "round",
-    "size": [
-     1.569,
-     1.483
+     1.58,
+     1.493
     ],
     "source": "cap"
    },

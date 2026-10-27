@@ -743,8 +743,9 @@ CAP_BASE = 1.2       # the head's own shape: a Gaussian this x the stone wide, t
 CAP_PEAK = 0.45      # one stone per peak: peaks closer than this x the stone width are one
 CAP_SOLID = 0.8      # a stone region is a filled oval
 CAP_UNROLL_MM = 1.5  # the band's outer surface is unrolled at the bore radius + this
-CAP_STABLE_MM = 0.08  # a cap found again within this on every grid phase is kept (the readings averaged)
-CAP_PHASES = (0.0, 1 / 3, 2 / 3)
+CAP_STABLE_MM = 0.08  # a cap found again within this on CAP_QUORUM grid phases is kept (the readings averaged)
+CAP_PHASES = (0.0, 0.2, 0.4, 0.6, 0.8)
+CAP_QUORUM = 3
 CAP_MAX = 3.0        # a sketch's stones run up to this x the reading's width (W2: 2.5x, its head came out oversized)
 CAP_HALF = 0.5       # a cap's proud part: above half its prominence over its valley
 CAP_HALF_WIDTH = 0.8  # the proud part's width over the stone's (a melted dome, between a paraboloid's 0.71 and a sphere's 0.87)
@@ -811,23 +812,29 @@ def cap_stones(pts, nrm, prof: Profile, head: Head, exp: list[dict]) -> list[Sto
         for idx, U, V, H in maps:
             if len(idx) < 100:
                 continue
-            # the same map on grids moved by a third of a pixel: a stone must be found on every one (within
-            # CAP_STABLE_MM), and its readings are averaged; a bump that comes and goes with the grid is not reported
+            # the same map on grids moved by a fifth of a pixel: a stone must be found (within CAP_STABLE_MM) on most
+            # of them, and its readings are averaged; a bump that comes and goes with the grid is not reported
             phases = [_caps_on(pts, nrm, idx, U, V, H, w, px, ph) for ph in CAP_PHASES]
-            found = []
-            for s0 in phases[0]:
-                same = [s0]
-                for other in phases[1:]:
-                    d = [np.linalg.norm(np.subtract(s0.table, s1.table)) for s1 in other]
-                    if not d or min(d) > CAP_STABLE_MM:
-                        break
-                    same.append(other[int(np.argmin(d))])
-                if len(same) < len(phases):
-                    _why(f"cap at {np.round(s0.table, 1)}: not found again on every grid phase")
-                    continue
-                s0.table = tuple(np.round(np.mean([x.table for x in same], axis=0), 4))
-                s0.position = tuple(np.round(np.mean([x.position for x in same], axis=0), 4))
-                found.append(s0)
+            found, taken = [], [set() for _ in phases]
+            for p0, ph in enumerate(phases):
+                for i0, s0 in enumerate(ph):
+                    if i0 in taken[p0]:
+                        continue
+                    same = [s0]
+                    taken[p0].add(i0)
+                    for p1 in range(p0 + 1, len(phases)):
+                        free = [j for j in range(len(phases[p1])) if j not in taken[p1]]
+                        d = [np.linalg.norm(np.subtract(s0.table, phases[p1][j].table)) for j in free]
+                        if d and min(d) <= CAP_STABLE_MM:
+                            j = free[int(np.argmin(d))]
+                            taken[p1].add(j)
+                            same.append(phases[p1][j])
+                    if len(same) < CAP_QUORUM:
+                        _why(f"cap at {np.round(s0.table, 1)}: found on {len(same)} of {len(phases)} grid phases")
+                        continue
+                    s0.table = tuple(np.round(np.mean([x.table for x in same], axis=0), 4))
+                    s0.position = tuple(np.round(np.mean([x.position for x in same], axis=0), 4))
+                    found.append(s0)
             out += _packed(found)
     return out
 
