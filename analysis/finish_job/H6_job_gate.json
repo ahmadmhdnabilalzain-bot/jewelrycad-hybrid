@@ -1,0 +1,202 @@
+{
+ "what": "full H6 job on claude/builder-a-finish-step with the regularise gate (3dc9c4e: the reading names no beads/milgrain/granulation/scales), FINISH_REFINE=local, 3 cached GLBs, --budget 0, 4 cores 15 GB, #312",
+ "job_seconds": 2506.0,
+ "status": "partial",
+ "steps": [
+  {
+   "step": "photo_gate",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 124.95
+  },
+  {
+   "step": "preprocess",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.05
+  },
+  {
+   "step": "understand",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.21
+  },
+  {
+   "step": "recommend",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 4.67
+  },
+  {
+   "step": "stone_options",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.01
+  },
+  {
+   "step": "image_to_3d",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 30.56
+  },
+  {
+   "step": "repair",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 89.37
+  },
+  {
+   "step": "canonicalise",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 46.0
+  },
+  {
+   "step": "symmetry",
+   "status": "ok",
+   "verdict": "n/a",
+   "seconds": 78.93
+  },
+  {
+   "step": "shank",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 793.76
+  },
+  {
+   "step": "seat_detect",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 115.27
+  },
+  {
+   "step": "seats",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 124.43
+  },
+  {
+   "step": "gallery",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 53.51
+  },
+  {
+   "step": "inlays",
+   "status": "ok",
+   "verdict": "n/a",
+   "seconds": 0.07
+  },
+  {
+   "step": "finish",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 714.27
+  },
+  {
+   "step": "texture",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.17
+  },
+  {
+   "step": "lighten",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 104.72
+  },
+  {
+   "step": "castfix",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 53.49
+  },
+  {
+   "step": "castability",
+   "status": "ok",
+   "verdict": "warn",
+   "seconds": 50.55
+  },
+  {
+   "step": "render",
+   "status": "stub",
+   "verdict": "warn",
+   "seconds": 10.49
+  },
+  {
+   "step": "export",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 92.05
+  },
+  {
+   "step": "judge",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 5.22
+  }
+ ],
+ "finish": {
+  "seconds": 699.9,
+  "kept_up_to": "crisp detail",
+  "dropped": [],
+  "subdivided": 1,
+  "faces_in": 609850,
+  "faces_out": 1633598,
+  "protected_faces": 28589,
+  "ladder": [
+   {
+    "up_to": "crisp detail",
+    "problems": [],
+    "volume_change": -0.0,
+    "castability": {
+     "verdict": "warn",
+     "p1": 0.102,
+     "checks": {
+      "thickness": "warn",
+      "flow": "warn",
+      "print": "pass",
+      "clearance": "pass",
+      "weight": "pass"
+     }
+    }
+   }
+  ],
+  "castability": {
+   "before": "warn",
+   "after": "warn",
+   "not_worse": true,
+   "why": [],
+   "p1_before": 0.107,
+   "p1_after": 0.102,
+   "checks_before": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "checks_after": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "tries": [
+   {
+    "bore_protected_mm": 8.71,
+    "applied": true,
+    "id_moved_mm": 0.0,
+    "id_check": "bound"
+   }
+  ],
+  "skin_share": 0.8684,
+  "volume_change": -0.0,
+  "regularise": {
+   "applied": false,
+   "why": "the reading names no beads, milgrain, granulation or scales"
+  }
+ }
+}

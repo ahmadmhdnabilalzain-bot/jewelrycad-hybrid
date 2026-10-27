@@ -1,0 +1,157 @@
+{
+ "faces_in": 1486800,
+ "id_in": 17.319597193643894,
+ "detail_before": {
+  "faces": 1486800,
+  "stl_mb": 70.9,
+  "area_mm2": 1260.04,
+  "faces_per_mm2": 1179.963,
+  "chord_um": {
+   "p95": 3.78,
+   "max": 711.86
+  },
+  "turn_deg": 24.1,
+  "turn_wide_deg": 26.25,
+  "turn_surface_deg": 4.49,
+  "detail_edge_mm": {
+   "p95": 0.0408,
+   "max": 2.0175,
+   "n": 1501992
+  },
+  "resolvable_mm": 0.122,
+  "features": {
+   "lines": 1629,
+   "length_mm": 1623.94,
+   "share": 0.0729,
+   "used": true
+  }
+ },
+ "printer_before": {
+  "pass": true,
+  "fails": []
+ },
+ "seconds": 511.5,
+ "peak_rss_gb": 3.98,
+ "report": {
+  "steps": {
+   "polish": {
+    "guidance": {
+     "scale_mm": 0.3,
+     "sigma_r": 0.3,
+     "rolls": 4,
+     "samples": 224007
+    },
+    "iters": 10,
+    "sigma_r": 0.25,
+    "sigma_s_mm": 0.0722,
+    "max_move_mm": 0.08,
+    "mean_move_mm": 0.00536
+   },
+   "sharpen": {
+    "edge_faces": 35559,
+    "edge_frac": 0.0239,
+    "radius_mm": 0.2,
+    "passes": 2,
+    "max_move_mm": 0.0445,
+    "mean_move_mm": 0.00225
+   },
+   "unsharp": {
+    "feature_faces": 1139684,
+    "scale_mm": 0.15,
+    "amount": 1.5,
+    "passes": 2,
+    "max_move_mm": 0.1013
+   },
+   "regularise": {
+    "applied": false,
+    "why": "the reading names no beads, milgrain, granulation or scales"
+   }
+  },
+  "ring": true,
+  "spec_symmetry": "none",
+  "faces_in": 1486800,
+  "subdivided": 0,
+  "protected_faces": 149422,
+  "wall_mm": {
+   "thin_vertices_frac": 0.0734,
+   "p1": 0.1729
+  },
+  "castability_input": {
+   "verdict": "warn",
+   "p1": 0.197,
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "printer_input": {
+   "chord": true,
+   "edge": true,
+   "turn": true
+  },
+  "ladder": [
+   {
+    "up_to": "crisp detail",
+    "problems": [
+     "printer turn p95 7.73 deg > 5.0 (passed before)"
+    ],
+    "volume_change": -4e-05,
+    "castability": null
+   },
+   {
+    "up_to": "polish",
+    "problems": [
+     "printer turn p95 6.85 deg > 5.0 (passed before)"
+    ],
+    "volume_change": -3e-05,
+    "castability": null
+   }
+  ],
+  "seconds": 501.8,
+  "applied": false,
+  "why": "printer turn p95 6.85 deg > 5.0 (passed before)",
+  "verdict": "warn",
+  "tries": [
+   {
+    "bore_protected_mm": 8.71,
+    "applied": false,
+    "id_moved_mm": null,
+    "id_check": null
+   }
+  ],
+  "skin_share": 1.0
+ },
+ "id_out": 17.319597193643894,
+ "detail_after": {
+  "faces": 1486800,
+  "stl_mb": 70.9,
+  "area_mm2": 1260.04,
+  "faces_per_mm2": 1179.963,
+  "chord_um": {
+   "p95": 3.78,
+   "max": 711.86
+  },
+  "turn_deg": 24.1,
+  "turn_wide_deg": 26.25,
+  "turn_surface_deg": 4.49,
+  "detail_edge_mm": {
+   "p95": 0.0408,
+   "max": 2.0175,
+   "n": 1501992
+  },
+  "resolvable_mm": 0.122,
+  "features": {
+   "lines": 1629,
+   "length_mm": 1623.94,
+   "share": 0.0729,
+   "used": true
+  }
+ },
+ "printer_after": {
+  "pass": true,
+  "fails": []
+ }
+}
