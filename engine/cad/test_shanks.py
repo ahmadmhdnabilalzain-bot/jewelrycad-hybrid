@@ -19,6 +19,8 @@ import shank as S  # noqa: E402
 import shanks as C  # noqa: E402
 
 warnings.filterwarnings('ignore', message='.*outside designer range.*')
+# pass bar C7: built against the real contract (engine/cad/types.py), never shanks.py's stand-in
+assert C.Part.__module__ == 'cad.types' and C.StonePlacement.__module__ == 'cad.types', C.Part.__module__
 CHORD = 0.01  # the export chord is 0.005; the checks do not need it, and it halves the time
 
 
@@ -67,13 +69,13 @@ for sgn in (1, -1):  # the shoulder at +-20 deg from the head sits on its own si
     zc = (V[sel, 2].max() + V[sel, 2].min()) / 2
     print(f'twist: shoulder at {sgn * 20:+.0f} deg centred at z {zc:+.2f}')
     assert abs(abs(zc) - 1.2) < 0.15 and np.sign(zc) == -sgn, 'the twist shoulders meet the head offset'
-_, m = check(C.ShankParams('eye', us7, family='thin', eye_open=3.4))
+eye, m = check(C.ShankParams('eye', us7, family='thin', eye_open=3.4))
 V = m.vertices[(np.abs(m.vertices[:, 0]) < 0.1) & (m.vertices[:, 1] > 0)]
 zs = np.sort(V[:, 2])
 gap = np.diff(zs).max()
 print(f'eye: opening at the head {gap:.2f}')
 assert abs(gap - 3.4) < 0.1, 'the eye is open by eye_open at the head'
-assert m.euler_number == -2, 'the eye bypass has the finger hole and the eye (genus 2)'
+assert eye.shape.genus() == 2, 'the eye bypass has the finger hole and the eye (genus 2)'
 
 # 2. profiles and taper: knife, D, comfort (needs >= 1.5 of depth), a shank tapering from 2.0 x 1.7 to 3.6 x 2.3
 for prof, kw in (('knife', {}), ('d', {}), ('comfort', dict(thickness_bottom=1.6, thickness_top=2.0))):

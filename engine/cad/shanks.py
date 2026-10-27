@@ -420,10 +420,20 @@ def path_points(path):
     return np.c_[r * np.sin(th), r * np.cos(th), -np.asarray(path["y"], float)]
 
 
+SLIVER_MM3 = 1e-3  # a union's zero-volume specks (where two swept pieces overlap) are not metal anyone designed
+
+
+def _union(parts):
+    """manifold3d union of swept pieces, specks under SLIVER_MM3 dropped."""
+    import manifold3d as m3d
+    man = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) if len(parts) > 1 else parts[0]
+    keep = [q for q in man.decompose() if q.volume() >= SLIVER_MM3]
+    return m3d.Manifold.batch_boolean(keep, m3d.OpType.Add) if len(keep) > 1 else keep[0]
+
+
 def sweep_path(path, profile="flat", edge=0.12, piece_deg=200.0, overlap_deg=10.0):
     """Sweep a (long) ring-frame path in pieces of <= piece_deg overlapping overlap_deg (OCC's pipe shell is reliable
     on gentle spines and never self-overlaps a piece), unioned in manifold3d. Returns a manifold3d Manifold."""
-    import manifold3d as m3d
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     import seats
     th = np.asarray(path["theta"], float)
@@ -436,7 +446,7 @@ def sweep_path(path, profile="flat", edge=0.12, piece_deg=200.0, overlap_deg=10.
         so = _sweep(P[sel], w[sel], t[sel], profile, edge, n_sections=min(int(sel.sum()), 48))
         out.append(seats.cq_to_manifold(so, 0.005, math.radians(5.0)))
         lo = hi
-    man = m3d.Manifold.batch_boolean(out, m3d.OpType.Add) if len(out) > 1 else out[0]
+    man = _union(out)
     if man.status().name != "NoError" or len(man.decompose()) != 1:
         raise RuntimeError("the swept strand is not one solid")
     return man
@@ -459,7 +469,6 @@ def _twist(p):
     """A closed band (a bypass twist, or a plain band on measured sections): two open sweeps, through the head
     (-100..100) and through the bottom (80..280), overlapping 20 deg each side, as cad.plan builds a closed band;
     unioned."""
-    import manifold3d as m3d
     edge = p.gauges()[4]
     halves = []
     for lo, hi in ((-100.0, 100.0), (80.0, 280.0)):
@@ -468,13 +477,12 @@ def _twist(p):
         y = twist_y(th, p.twist_mm, p.twist_deg, p.fade_deg) if p.style == 'twist' else np.zeros(len(th))
         seg = {"theta": th, "w": w, "t": t, "y": y, "r_in": np.full(len(th), p.id_mm / 2)}
         halves.append(sweep_path(seg, p.profile, edge, piece_deg=400.0))
-    return m3d.Manifold.batch_boolean(halves, m3d.OpType.Add)
+    return _union(halves)
 
 
 def _eye(p):
     """The eye bypass: the strand swept in two halves (each holds one tip and the pass that tip does NOT run into,
     so no piece overlaps itself), unioned."""
-    import manifold3d as m3d
     wb, tb, wt, tt, edge = p.gauges()
     path = eye_strand(p.id_mm, wb, tb, wt, tt, p.eye_open, p.eye_deg, p.wave_mm)
     th = np.asarray(path["theta"], float)
@@ -482,7 +490,7 @@ def _eye(p):
     for sel in (th <= 190.0, th >= 170.0):
         seg = {k: (np.asarray(v)[sel] if isinstance(v, list) else v) for k, v in path.items()}
         halves.append(sweep_path(seg, p.profile, edge, piece_deg=130.0))
-    return m3d.Manifold.batch_boolean(halves, m3d.OpType.Add)
+    return _union(halves)
 
 
 BUILDERS = {'plain': _plain, 'open': _plain, 'split': _split, 'bypass': _bypass, 'crossover': _crossover,
