@@ -384,6 +384,7 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
     import cadquery as cq
     from cad import heads as H
     from cad import ornaments as O
+    import seats
     st = _stones_of(d, e["name"])
     if not st:
         raise PlanGap(f"{e['name']}: no stones")
@@ -437,11 +438,17 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
             if all(np.linalg.norm(q - cp) > 1.6 * pd for cp, _, _ in claws):
                 claws.append((q, n, (i,)))
     for q, n, owners in claws:
-        crown = max(info[i][3]["crown"] for i in owners)
         dd = pd * (1.15 if len(owners) == 2 else 1.0)
-        tip = q + n * (0.5 * info[owners[0]][3]["girdle"] + 0.35 * crown) + 0.0
+        # the claw's top where the head library puts it (heads.retainer_top, CONVENTIONS §3): 0.6-1.0 over the girdle
+        # top for stones of 3 mm and up, over the seat below that (0.35 x crown left W2's tops 0.23 over the girdle)
+        W_ = min(info[i][2] for i in owners)
+        zt = max(info[i][4] + info[i][3]["girdle"] for i in owners)  # girdle top over the seat
+        zc = max(info[i][4] + info[i][3]["girdle"] / 2 for i in owners)  # q: the girdle centre over the seat
+        tip = q + n * (H.retainer_top(W_, zt, dd, seats.RULES["prong_height"]) - dd / 2 - zc)
         base = q - n * (0.55 * max(info[i][3]["pavilion"] for i in owners))
         shapes.append(O.polywire([tuple(base), tuple(tip)], dd, name="claw").shape)
+        # a domed tip: the polywire's end is cut flat (W2's claws read as flat-topped posts)
+        shapes.append(cq.Workplane("XY").sphere(dd / 2).translate(tuple(tip)).val())
     # the gallery: every basket tied to the cluster along a minimum spanning tree of the stone centres (a bridge
     # wire at basket level wherever the tree's edge is not already a shared claw): no stone hangs on its own
     from scipy.sparse.csgraph import minimum_spanning_tree
