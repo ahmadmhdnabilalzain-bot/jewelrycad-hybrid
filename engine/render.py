@@ -1600,10 +1600,11 @@ def matrix_verdict(cfg: dict, cam: dict, png: Path, stones: bool) -> dict:
     lm["advisories"] = mc.values["advisories"]
     ys, xs = np.nonzero(piece)
     across = int(max(np.ptp(xs), np.ptp(ys)) + 1) if len(ys) else 0
-    if max(w, h) < RJ.CATALOGUE_MIN_LONG_SIDE_PX:
-        fails.append(f"resolution {max(w, h)} px < {RJ.CATALOGUE_MIN_LONG_SIDE_PX}")
-    if across < RJ.CATALOGUE_MIN_PIECE_PX:
-        fails.append(f"piece {across} px across < {RJ.CATALOGUE_MIN_PIECE_PX}")
+    long_px, piece_px = pixel_floors(cfg.get("preset"))
+    if max(w, h) < long_px:
+        fails.append(f"resolution {max(w, h)} px < {long_px}")
+    if across < piece_px:
+        fails.append(f"piece {across} px across < {piece_px}")
     if stones:
         gm, mm = object_masks(cfg, cam, (h, w))
         if gm is not None and gm.any():
@@ -1613,6 +1614,20 @@ def matrix_verdict(cfg: dict, cam: dict, png: Path, stones: bool) -> dict:
                 fails.append(f"gem contained {cont:.3f} < {RJ.MIN_GEM_CONTAINED}")
     return {"verdict": "catalogue" if not fails else "reject", "failures": fails, "look": lm,
             "verdict_strict": "catalogue" if not fails else "reject", "piece_px": across}
+
+
+LOOK_DEV_PRESETS = ("preview",)  # development drafts: judged on the look at their own size, never a deliverable size
+
+
+def pixel_floors(preset: str | None) -> tuple[int, int]:
+    """(long side, piece across) floors in px for a view. The deliverable presets keep the catalogue floors
+    (render_judge CATALOGUE_MIN_*: 3000 / 2500 px). A look-dev preset scales them by its size against `final`, so a
+    1024 px preview is judged on its look and framing (768 / 640 px) as before #302, which rejected every preview view
+    on resolution alone (#346). Customer jobs render `final` (render_job's default) and the launch gate does too."""
+    if preset in LOOK_DEV_PRESETS:
+        k = PRESETS[preset]["size"] / PRESETS["final"]["size"]
+        return round(RJ.CATALOGUE_MIN_LONG_SIDE_PX * k), round(RJ.CATALOGUE_MIN_PIECE_PX * k)
+    return RJ.CATALOGUE_MIN_LONG_SIDE_PX, RJ.CATALOGUE_MIN_PIECE_PX
 
 
 def piece_mask(cfg: dict, cam: dict, shape) -> np.ndarray:
