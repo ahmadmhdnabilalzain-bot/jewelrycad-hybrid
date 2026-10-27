@@ -868,6 +868,8 @@ def _packed(stones: list[StoneFit]) -> list[StoneFit]:
 
 APEX_PLANE_MM = 0.12     # samples within this of the table plane belong to it
 APEX_PLANE_DEG = 14.0    # and their normals within this of its normal
+APEX_SEED_MM = 0.5       # one plane seed per cell of this size
+APEX_SEEDS = 300         # and at most this many (highest first)
 APEX_CROWN = 0.45        # share of the ring just outside a table that slopes down and out like a crown: a real table
 
 
@@ -890,7 +892,13 @@ def apex_stone(pts, nrm, prof: Profile, head: Head, e: dict) -> StoneFit | None:
     order = np.argsort(-U[:, 2])
     best, tried = None, np.zeros(len(U), bool)
     px = float(np.clip(e["w"] / 40, 0.05, 0.15))
-    for i in order[: max(1, len(order) // 3)]:
+    lo = (np.floor(U[:, :2].min(0) / px) - 1) * px
+    ij = ((U[:, :2] - lo) / px).astype(int)
+    # seeds: the highest third, one per APEX_SEED_MM cell (the patch a seed finds is the same for its neighbours)
+    top = order[: max(1, len(order) // 3)]
+    _, first = np.unique(np.floor(U[top, :2] / APEX_SEED_MM).astype(np.int64), axis=0, return_index=True)
+    seeds = top[np.sort(first)][:APEX_SEEDS]
+    for i in seeds:
         if tried[i]:
             continue
         nb = tree.query_ball_point(U[i, :2], 0.6)
@@ -902,8 +910,6 @@ def apex_stone(pts, nrm, prof: Profile, head: Head, e: dict) -> StoneFit | None:
         on = (np.abs(U @ n - d0) < APEX_PLANE_MM) & (UN @ n > math.cos(math.radians(APEX_PLANE_DEG)))
         tried |= on
         # the connected patch (on a top-down grid) that holds the seed
-        lo = (np.floor(U[:, :2].min(0) / px) - 1) * px
-        ij = ((U[:, :2] - lo) / px).astype(int)
         img = np.zeros(ij.max(0) + 2, bool)
         img[ij[on, 0], ij[on, 1]] = True
         img = ndimage.binary_closing(img, iterations=2) | img
