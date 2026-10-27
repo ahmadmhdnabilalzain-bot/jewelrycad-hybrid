@@ -107,7 +107,8 @@ with `tools/launch_gate_local.py`. Each design runs the same `tools/launch_gate.
    before, CB04's first attempt did not leave `step_seats` in 86 min. Rings move to the full-CAD path with #334.
    **Time per piece (plan the run on this).** The catalogue render dominates in-session: two options (with stones,
    metal only) × 8 views = 16 Cycles renders at the `final` preset (4000 px, needed by the render check's 3000 px),
-   about 1,040 s each on 4 cores (rg154: 907–1,391 s per view), so **about 4.6 h per rendered attempt**. Only an
+   about 1,040 s (about 17 min) each on 4 cores (rg154: 907–1,391 s per view): 16 × 17 min ≈ **4.6 h per rendered
+   attempt**, plus its geometry. Only an
    attempt whose other checks all passed is rendered (`retry._verify_then_render`, #361; `job.attempt_failed`,
    #334), so a failing attempt costs its geometry only (rg154 about 17 min, CB04 about 1.5 h). Plan **5–5.5 h per
    piece** that passes, and up to `--max-seconds` + one attempt for one that never does: the 49 part-A pieces are
