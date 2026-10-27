@@ -54,7 +54,8 @@ def run(spec, regions, rebuilt):
     """ring_geometry with stubbed steps. rebuilt: the whole-ring regions the regions step rebuilds (None: the
     step fails). Returns (shank calls, the mesh delivered, the step records)."""
     calls, saved = [], {n: getattr(J, n) for n in ('step_repair', 'step_canonicalise', 'step_symmetry', 'step_shank',
-                                                    'detect_and_seat', 'step_gallery', 'step_inlays', 'step_regions')}
+                                                    'detect_and_seat', 'step_gallery', 'step_inlays', 'step_regions',
+                                                    'step_finish')}
 
     def shank(mesh, target_id, rec, mode, spec):
         calls.append(mesh.tag)
@@ -73,6 +74,7 @@ def run(spec, regions, rebuilt):
     J.step_gallery = lambda m, *a: (None, {'verdict': 'n/a'})
     J.step_inlays = lambda m, *a: (None, {'verdict': 'n/a'})
     J.step_regions = regions_step
+    J.step_finish = lambda m, base, *a: (None, {'verdict': 'n/a', 'base': None if base is None else base.tag})
     try:
         steps = J.Steps()
         out = J.ring_geometry(steps, lambda n, m: m, Mesh('tripo'), spec, None, None, 'diamond', True, '18k', True,
@@ -90,15 +92,18 @@ def test_ring_geometry():
     sh = [r for r in recs if r['step'] == 'shank']
     assert len(sh) == 1 and sh[0]['status'] == 'ok' and sh[0]['verdict'] == 'n/a', sh
     assert sh[0]['report']['replaced_by'] == 'bypass' and J.summarise(recs) == 'ok'
+    fin = [r for r in recs if r['step'] == 'finish']  # nothing of the Tripo skin is left to finish (#312)
+    assert len(fin) == 1 and fin[0]['report']['base'] is None, fin
     # a pavé dome asked by the ladder: the same
     calls, mesh, _ = run(dome(), ['pave_dome', 'surface_pave'], ['pave_dome'])
     assert calls == [] and mesh.tag == 'cad'
     # the bypass region found nothing to rebuild: the band is fitted to the order and the rest re-run on it
     calls, mesh, recs = run(reading('N4'), [], None)
     assert calls == ['tripo'] and mesh.tag == 'tripo+fitted', (calls, mesh.tag)
-    assert [r['step'] for r in recs].count('shank') == 2 and recs[-1]['step'] == 'regions'
+    assert [r['step'] for r in recs].count('shank') == 2 and [r['step'] for r in recs[-2:]] == ['regions', 'finish']
     last = next(r for r in reversed(recs) if r['step'] == 'shank')  # verify reads the last record of a step
     assert last['verdict'] == 'pass' and 'replaced_by' not in (last.get('report') or {})
+    assert next(r for r in reversed(recs) if r['step'] == 'finish')['report']['base'] == 'tripo+fitted'
     # a ring whose region keeps the band (a pavé field on H1-like metal): the shank step runs unchanged, once
     plain = reading('N4')
     plain.stones[0].count = 3

@@ -1,0 +1,219 @@
+{
+ "faces_in": 609852,
+ "id_in": 17.31638243577974,
+ "detail_before": {
+  "faces": 609852,
+  "stl_mb": 29.08,
+  "area_mm2": 881.34,
+  "faces_per_mm2": 691.962,
+  "chord_um": {
+   "p95": 6.02,
+   "max": 304.4
+  },
+  "turn_deg": 25.27,
+  "turn_wide_deg": 18.57,
+  "detail_edge_mm": {
+   "p95": 0.0706,
+   "max": 1.4596,
+   "n": 669152
+  },
+  "resolvable_mm": 0.212
+ },
+ "printer_before": {
+  "pass": false,
+  "fails": [
+   "turn p95 18.57 deg > 5.0"
+  ]
+ },
+ "seconds": 952.5,
+ "peak_rss_gb": 3.58,
+ "report": {
+  "steps": {
+   "polish": {
+    "guidance": {
+     "scale_mm": 0.3,
+     "sigma_r": 0.3,
+     "rolls": 4,
+     "samples": 156682
+    },
+    "iters": 10,
+    "sigma_r": 0.25,
+    "sigma_s_mm": 0.0632,
+    "max_move_mm": 0.08,
+    "mean_move_mm": 0.0049
+   },
+   "sharpen": {
+    "edge_faces": 80722,
+    "edge_frac": 0.0485,
+    "radius_mm": 0.2,
+    "passes": 2,
+    "max_move_mm": 0.0469,
+    "mean_move_mm": 0.00274
+   },
+   "unsharp": {
+    "feature_faces": 1036293,
+    "scale_mm": 0.15,
+    "amount": 1.5,
+    "passes": 2,
+    "max_move_mm": 0.0696
+   },
+   "regularise": {
+    "beads": {
+     "applied": false,
+     "elements": 17,
+     "in_rows": 0,
+     "before": {
+      "n": 0,
+      "cv_size": null,
+      "cv_spacing": null
+     }
+    },
+    "scales": {
+     "applied": false,
+     "elements": 16,
+     "in_rows": 7,
+     "before": {
+      "n": 7,
+      "cv_size": null,
+      "cv_spacing": null
+     }
+    }
+   },
+   "symmetry": {
+    "plane": "x",
+    "normal": [
+     0.99999,
+     0.0,
+     0.00332
+    ],
+    "offset": 0.0,
+    "score": 0.8179,
+    "rms_mm": 0.2236,
+    "tol_mm": 0.293,
+    "match": 1.0,
+    "coarse_mm": 1.1721,
+    "spec_symmetry": "mirror",
+    "keep_side": -1,
+    "half_noise_um": {
+     "1": 0.323,
+     "-1": 0.316
+    },
+    "harm": {
+     "volume_change": -0.0019,
+     "lost_frac": 0.08145,
+     "bodies": [
+      1,
+      1
+     ],
+     "ok": false
+    },
+    "applied": false,
+    "why": "mirroring a half would erase or move metal"
+   }
+  },
+  "ring": true,
+  "spec_symmetry": "mirror",
+  "faces_in": 609850,
+  "subdivided": 1,
+  "protected_faces": 15106,
+  "wall_mm": {
+   "thin_vertices_frac": 0.0489,
+   "p1": 0.3034
+  },
+  "castability_input": {
+   "verdict": "warn",
+   "p1": 0.107,
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "ladder": [
+   {
+    "up_to": "crisp detail",
+    "problems": [],
+    "volume_change": 0.0,
+    "castability": {
+     "verdict": "warn",
+     "p1": 0.134,
+     "checks": {
+      "thickness": "warn",
+      "flow": "warn",
+      "print": "pass",
+      "clearance": "pass",
+      "weight": "pass"
+     }
+    }
+   }
+  ],
+  "volume_offset_mm": -1e-05,
+  "kept_up_to": "crisp detail",
+  "dropped": [],
+  "volume_change": 0.0,
+  "watertight": true,
+  "castability": {
+   "before": "warn",
+   "after": "warn",
+   "not_worse": true,
+   "why": [],
+   "p1_before": 0.107,
+   "p1_after": 0.134,
+   "checks_before": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "checks_after": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "faces_out": 1663998,
+  "seconds": 934.8,
+  "applied": true,
+  "verdict": "pass",
+  "tries": [
+   {
+    "bore_protected_mm": 8.71,
+    "applied": true,
+    "id_moved_mm": 0.0,
+    "id_check": "bound"
+   }
+  ],
+  "skin_share": 0.8944
+ },
+ "id_out": 17.316382240491716,
+ "detail_after": {
+  "faces": 1663998,
+  "stl_mb": 79.35,
+  "area_mm2": 872.68,
+  "faces_per_mm2": 1906.77,
+  "chord_um": {
+   "p95": 2.37,
+   "max": 1108.34
+  },
+  "turn_deg": 19.95,
+  "turn_wide_deg": 23.76,
+  "detail_edge_mm": {
+   "p95": 0.0488,
+   "max": 2.0678,
+   "n": 1602994
+  },
+  "resolvable_mm": 0.146
+ },
+ "printer_after": {
+  "pass": false,
+  "fails": [
+   "turn p95 23.76 deg > 5.0"
+  ]
+ },
+ "what": "step_finish on H6 work meshes (run_step.py) after the regularise fit guard bda8a97, #312"
+}

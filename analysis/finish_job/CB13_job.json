@@ -1,0 +1,352 @@
+{
+ "job_seconds": 2180.0,
+ "status": "partial",
+ "finish": {
+  "steps": {
+   "polish": {
+    "guidance": {
+     "scale_mm": 0.3,
+     "sigma_r": 0.3,
+     "rolls": 4,
+     "samples": 229173
+    },
+    "iters": 10,
+    "sigma_r": 0.25,
+    "sigma_s_mm": 0.0478,
+    "max_move_mm": 0.06,
+    "mean_move_mm": 0.00225
+   },
+   "sharpen": {
+    "edge_faces": 29398,
+    "edge_frac": 0.0158,
+    "radius_mm": 0.2,
+    "passes": 2,
+    "max_move_mm": 0.0268,
+    "mean_move_mm": 0.00059
+   },
+   "unsharp": {
+    "feature_faces": 610703,
+    "scale_mm": 0.15,
+    "amount": 1.5,
+    "passes": 2,
+    "max_move_mm": 0.0349
+   },
+   "regularise": {
+    "applied": false,
+    "why": "the reading names no beads, milgrain, granulation or scales"
+   },
+   "symmetry": {
+    "plane": "x",
+    "normal": [
+     0.99951,
+     0.0,
+     -0.03128
+    ],
+    "offset": 0.0,
+    "score": 0.8665,
+    "rms_mm": 0.1636,
+    "tol_mm": 0.2283,
+    "match": 1.0,
+    "coarse_mm": 0.9131,
+    "spec_symmetry": "none",
+    "applied": false
+   }
+  },
+  "ring": true,
+  "spec_symmetry": "none",
+  "faces_in": 1857726,
+  "subdivided": 0,
+  "protected_faces": 615898,
+  "wall_mm": {
+   "thin_vertices_frac": 0.0056,
+   "p1": 0.5811
+  },
+  "castability_input": {
+   "verdict": "warn",
+   "p1": 0.485,
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "ladder": [
+   {
+    "up_to": "crisp detail",
+    "problems": [],
+    "volume_change": -0.0,
+    "castability": {
+     "verdict": "warn",
+     "p1": 0.468,
+     "checks": {
+      "thickness": "pass",
+      "flow": "warn",
+      "print": "pass",
+      "clearance": "pass",
+      "weight": "pass"
+     }
+    }
+   }
+  ],
+  "volume_offset_mm": 0.0,
+  "kept_up_to": "crisp detail",
+  "dropped": [],
+  "volume_change": -0.0,
+  "watertight": true,
+  "castability": {
+   "before": "warn",
+   "after": "warn",
+   "not_worse": true,
+   "why": [],
+   "p1_before": 0.485,
+   "p1_after": 0.468,
+   "checks_before": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "checks_after": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "faces_out": 1857726,
+  "seconds": 709.0,
+  "applied": true,
+  "verdict": "pass",
+  "tries": [
+   {
+    "bore_protected_mm": 8.71,
+    "applied": true,
+    "id_moved_mm": 0.0,
+    "id_check": "bound"
+   }
+  ],
+  "skin_share": 0.6264
+ },
+ "finish_seconds": 722.14,
+ "steps": [
+  [
+   "photo_gate",
+   0.51,
+   null
+  ],
+  [
+   "preprocess",
+   0.11,
+   null
+  ],
+  [
+   "understand",
+   0.0,
+   null
+  ],
+  [
+   "reading_check",
+   0.0,
+   null
+  ],
+  [
+   "recommend",
+   0.0,
+   null
+  ],
+  [
+   "stone_options",
+   0.0,
+   null
+  ],
+  [
+   "image_to_3d",
+   1.4,
+   1965364
+  ],
+  [
+   "repair",
+   100.04,
+   1894034
+  ],
+  [
+   "canonicalise",
+   63.56,
+   1894034
+  ],
+  [
+   "symmetry",
+   1.35,
+   1894034
+  ],
+  [
+   "shank",
+   418.98,
+   1894034
+  ],
+  [
+   "seat_detect",
+   0.01,
+   null
+  ],
+  [
+   "seats",
+   0.17,
+   null
+  ],
+  [
+   "gallery",
+   0.0,
+   null
+  ],
+  [
+   "inlays",
+   42.22,
+   1857726
+  ],
+  [
+   "finish",
+   722.14,
+   1857726
+  ],
+  [
+   "texture",
+   157.27,
+   1157186
+  ],
+  [
+   "fine_detail",
+   265.28,
+   1003924
+  ],
+  [
+   "lighten",
+   254.2,
+   969882
+  ],
+  [
+   "castfix",
+   37.26,
+   969882
+  ],
+  [
+   "castability",
+   34.71,
+   null
+  ],
+  [
+   "render",
+   9.18,
+   null
+  ],
+  [
+   "export",
+   54.58,
+   null
+  ],
+  [
+   "judge",
+   3.83,
+   null
+  ]
+ ],
+ "peak_rss_gb": 5.94,
+ "peak_rss_gb_by_step": {
+  "image_to_3d": 1.73,
+  "repair": 5.69,
+  "canonicalise": 2.29,
+  "shank": 4.45,
+  "inlays": 2.84,
+  "finish": 5.72,
+  "texture": 5.88,
+  "fine_detail": 5.94,
+  "lighten": 5.71,
+  "castfix": 3.09,
+  "castability": 2.67,
+  "render": 1.6,
+  "export": 2.22,
+  "judge": 1.79
+ },
+ "before": {
+  "house": {
+   "noise_um": 1.79,
+   "edge_radius_mm": 0.1303,
+   "symmetry_rms_mm": null,
+   "cv_size": null,
+   "cv_spacing": null
+  },
+  "grade": {
+   "noise_um": "fail",
+   "edge_radius_mm": "pass",
+   "symmetry_rms_mm": "n/a",
+   "cv_size": "n/a",
+   "cv_spacing": "n/a",
+   "house_level": false
+  },
+  "detail": {
+   "faces": 1857726,
+   "chord_um": {
+    "p95": 4.73,
+    "max": 166.59
+   },
+   "turn_deg": 24.6,
+   "turn_wide_deg": 38.45,
+   "turn_surface_deg": 38.51,
+   "detail_edge_mm": {
+    "p95": 0.0519,
+    "max": 0.6906,
+    "n": 1680701
+   },
+   "resolvable_mm": 0.156
+  },
+  "printer_ready": {
+   "pass": false,
+   "fails": [
+    "turn p95 38.51 deg > 5.0"
+   ]
+  }
+ },
+ "after": {
+  "house": {
+   "noise_um": 0.574,
+   "edge_radius_mm": 0.1061,
+   "symmetry_rms_mm": null,
+   "cv_size": null,
+   "cv_spacing": null
+  },
+  "grade": {
+   "noise_um": "pass",
+   "edge_radius_mm": "pass",
+   "symmetry_rms_mm": "n/a",
+   "cv_size": "n/a",
+   "cv_spacing": "n/a",
+   "house_level": true
+  },
+  "detail": {
+   "faces": 1857726,
+   "chord_um": {
+    "p95": 4.7,
+    "max": 166.59
+   },
+   "turn_deg": 24.29,
+   "turn_wide_deg": 38.45,
+   "turn_surface_deg": 38.51,
+   "detail_edge_mm": {
+    "p95": 0.0516,
+    "max": 0.6906,
+    "n": 1492996
+   },
+   "resolvable_mm": 0.155
+  },
+  "printer_ready": {
+   "pass": false,
+   "fails": [
+    "turn p95 38.51 deg > 5.0"
+   ]
+  }
+ }
+}

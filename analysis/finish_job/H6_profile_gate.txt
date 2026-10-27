@@ -1,0 +1,56 @@
+# job.step_finish on H6's gallery mesh (this container, 4 cores, ~2x slower than the 390 s profile's), after the regularise gate (3dc9c4e) and _cross/_centres (4dc2bab). Output identical to before 4dc2bab (max vertex diff 0.0). Before 4dc2bab: 766.7 s. 0 credits, #312.
+SECONDS 721.2 RSS GB 3.656818389892578
+{'applied': True, 'kept_up_to': 'crisp detail', 'faces_out': 1663998, 'tries': [{'bore_protected_mm': 8.71, 'applied': True, 'id_moved_mm': 0.0, 'id_check': 'bound'}], 'seconds': 702.0}
+         30197468 function calls (30188800 primitive calls) in 721.246 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1006 to 45 due to restriction <45>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.006    0.006  721.246  721.246 /home/user/jewelrycad-hybrid/engine/job.py:1513(step_finish)
+        1    0.011    0.011  701.994  701.994 /home/user/jewelrycad-hybrid/engine/finish.py:828(apply)
+     2552    0.026    0.000  226.952    0.089 /usr/lib/python3.13/threading.py:1059(join)
+     2552    0.341    0.000  226.809    0.089 {method 'join' of '_thread._ThreadHandle' objects}
+        1    3.128    3.128  186.129  186.129 /home/user/jewelrycad-hybrid/engine/finish.py:485(sharpen)
+        5   39.653    7.931  150.917   30.183 /home/user/jewelrycad-hybrid/engine/finish.py:139(vertex_update)
+        1   19.323   19.323  150.576  150.576 /home/user/jewelrycad-hybrid/engine/finish.py:527(unsharp)
+        1    0.029    0.029  138.021  138.021 /home/user/jewelrycad-hybrid/engine/finish.py:407(polish)
+ 2552/641    0.029    0.000  119.830    0.187 /usr/lib/python3.13/threading.py:1001(_bootstrap)
+        4    2.974    0.744  104.293   26.073 /home/user/jewelrycad-hybrid/engine/finish.py:434(feature_faces)
+      116   46.746    0.403   91.935    0.793 /home/user/jewelrycad-hybrid/engine/finish.py:447(two_flanks)
+        2    0.016    0.008   88.129   44.064 /home/user/jewelrycad-hybrid/engine/finish.py:779(castability)
+        2    0.246    0.123   88.110   44.055 /home/user/jewelrycad-hybrid/engine/castability.py:1335(analyse)
+  276/143    0.005    0.000   80.853    0.565 /home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/trimesh/caching.py:115(get_cached)
+ 2552/641    0.120    0.000   67.531    0.105 /usr/lib/python3.13/threading.py:1028(_bootstrap_inner)
+ 2552/641  116.812    0.046   67.459    0.105 /usr/lib/python3.13/threading.py:984(run)
+      178   50.428    0.283   66.472    0.373 /home/user/jewelrycad-hybrid/engine/finish.py:122(_normals)
+        1    0.027    0.027   58.917   58.917 /home/user/jewelrycad-hybrid/engine/finish.py:728(exact_mirror)
+      200   52.892    0.264   57.371    0.287 /home/user/jewelrycad-hybrid/engine/finish_surface.py:127(_spread)
+        1    1.931    1.931   52.866   52.866 /home/user/jewelrycad-hybrid/engine/finish.py:211(wall_thickness)
+      386    2.825    0.007   47.247    0.122 /home/user/jewelrycad-hybrid/engine/finish_surface.py:82(_neighbours)
+        6    0.003    0.001   41.206    6.868 /home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/trimesh/base.py:1423(split)
+        6    0.002    0.000   41.203    6.867 /home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/trimesh/graph.py:342(split)
+        1   23.461   23.461   37.398   37.398 /home/user/jewelrycad-hybrid/engine/finish.py:382(bilateral)
+        8    0.002    0.000   32.282    4.035 /home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/trimesh/base.py:2930(submesh)
+        8    0.959    0.120   32.281    4.035 /home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/trimesh/util.py:1630(submesh)
+      426    0.009    0.000   30.756    0.072 /home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/numpy/lib/_arraysetops_impl.py:145(unique)
+      426    2.400    0.006   30.664    0.072 /home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/numpy/lib/_arraysetops_impl.py:350(_unique1d)
+        1   21.127   21.127   29.846   29.846 /home/user/jewelrycad-hybrid/engine/finish.py:343(guidance_normals)
+     1392   28.078    0.020   28.078    0.020 /home/user/jewelrycad-hybrid/engine/finish.py:455(dot)
+        2    0.001    0.000   27.277   13.638 /home/user/jewelrycad-hybrid/engine/castability.py:196(prepare)
+        2    0.238    0.119   27.276   13.638 /home/user/jewelrycad-hybrid/engine/castability.py:212(_prepare)
+       16    0.997    0.062   25.753    1.610 /home/user/jewelrycad-hybrid/engine/finish_surface.py:68(samples)
+      145   25.106    0.173   25.106    0.173 /home/user/jewelrycad-hybrid/engine/finish.py:117(_centres)
+        1    0.000    0.000   24.878   24.878 /home/user/jewelrycad-hybrid/engine/symmetry.py:331(harm)
+        2    0.006    0.003   24.612   12.306 /home/user/jewelrycad-hybrid/engine/finish_surface.py:139(curvature_noise)
+        4    2.236    0.559   24.605    6.151 /home/user/jewelrycad-hybrid/engine/finish_surface.py:150(_noise)
+        5    0.224    0.045   24.536    4.907 /home/user/jewelrycad-hybrid/engine/finish.py:184(unfold)
+    90060   24.160    0.000   24.162    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+       20   10.914    0.546   22.590    1.130 /home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/trimesh/sample.py:20(sample_surface)
+        7    0.000    0.000   20.441    2.920 /home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/trimesh/base.py:695(volume)
+        7    0.010    0.001   20.133    2.876 /home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/trimesh/base.py:2841(mass_properties)
+        2    0.150    0.075   19.941    9.971 /home/user/jewelrycad-hybrid/engine/castability.py:348(thickness_field)
+        4    0.052    0.013   19.250    4.813 /home/user/jewelrycad-hybrid/engine/job.py:1537(protect)
+        4    0.110    0.028   19.199    4.800 /home/user/jewelrycad-hybrid/engine/job.py:1496(test)
+
+

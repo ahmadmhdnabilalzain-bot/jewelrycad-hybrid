@@ -71,6 +71,14 @@ halo = [t for t in truth if abs(t.dims[0] - 1.3) < 1e-6]
 hit = sum(nearest(found, t)[1] < 0.5 * 1.3 for t in halo)
 assert hit >= 0.8 * len(halo), (hit, len(halo))
 print(f"claws: 6.5 and 3.0 centres found by their claws, halo {hit}/{len(halo)}")
+# a claw circle through a pavé cell's corner beads spans its neighbours: dropped; a claw with its own cup and a larger
+# opening across its head stays (the mermaid's scales, rg154's 1.8 claw-set centre; #194)
+z = np.array([0.0, 0.0, 1.0])
+mk = lambda kind, x, d: SS.Seat(kind, np.array([x, 0.0, 0.0]), z, d, None, None, score=1.0, info={})  # noqa: E731
+bead_ring = [mk("claw", 0.0, 3.0), mk("cut", 0.1, 1.0), mk("cut", 1.6, 1.0)]
+assert [s.kind for s in SS._no_overlap(bead_ring)] == ["cut", "cut"]
+claw_head = [mk("claw", 0.0, 1.8), mk("cut", 0.05, 1.2), mk("cut", 0.9, 3.2)]
+assert [s.kind for s in SS._no_overlap(claw_head)] == ["claw", "cut", "cut"]
 print("test_seat_stones: OK")
 
 # the gap between touching stones is not an empty seat (H2's leaf: a 0.7 pit between 1.4 stones, 0.8 from their
