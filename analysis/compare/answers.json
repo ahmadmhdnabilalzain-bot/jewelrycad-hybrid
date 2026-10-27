@@ -1096,6 +1096,53 @@
     "stones_per_petal": 0
    }
   },
+  "6e48d34991a2db3e": {
+   "cad": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_stones": 0,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "high",
+    "head_outline": "irregular",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motif_pose": "tilted",
+    "motifs": 1,
+    "pave": "motif_only",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "final proof (22 pave at 0.85, band ends as mesh tubes, thinned beads): the butterfly sits into the band at 25 deg, plain wings one side, pave loops the other, the band ends pass and rise into diagonal wings without a step; 0 mismatches",
+   "photo": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_stones": 0,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "high",
+    "head_outline": "irregular",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motif_pose": "tilted",
+    "motifs": 1,
+    "pave": "motif_only",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "ab93c5814ea6a4fa": {
    "cad": {
     "band_layout": "bypass",
