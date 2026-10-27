@@ -237,7 +237,8 @@
      "CONV §2",
      "recommend.shank_params"
     ],
-    "family": "thin"
+    "family": "thin",
+    "character": "flowing"
    },
    "hidden": [
     "the fork is a smooth Y, never a T: both wires' inner edges meet in a radius >= 0.5 (CONV §4 gauges)",
@@ -526,7 +527,8 @@
      "CONV §2",
      "recommend.shank_params"
     ],
-    "family": "thin"
+    "family": "thin",
+    "character": "flowing"
    },
    "hidden": [],
    "decisions": {}
@@ -930,7 +932,8 @@
      "CONV §2",
      "recommend.shank_params"
     ],
-    "family": "thin"
+    "family": "thin",
+    "character": "flowing"
    },
    "hidden": [],
    "decisions": {}
@@ -1334,7 +1337,8 @@
      "CONV §2",
      "recommend.shank_params"
     ],
-    "family": "thin"
+    "family": "thin",
+    "character": "flowing"
    },
    "hidden": [],
    "decisions": {}
@@ -1738,7 +1742,8 @@
      "CONV §2",
      "recommend.shank_params"
     ],
-    "family": "thin"
+    "family": "thin",
+    "character": "flowing"
    },
    "hidden": [],
    "decisions": {}
@@ -1967,7 +1972,8 @@
      "CONV §2",
      "recommend.shank_params"
     ],
-    "family": "thin"
+    "family": "thin",
+    "character": "flowing"
    },
    "hidden": [],
    "decisions": {}
@@ -2005,7 +2011,9 @@
     "source": [
      "pairs/rg154",
      "pairs/rg193"
-    ]
+    ],
+    "character": "flowing",
+    "edge_radius": 0.15
    },
    "hidden": [
     "gauge hierarchy infill 0.25-0.30 -> outline 0.6-0.65 -> frame 1.2-1.7 (CONV §4)"
@@ -2047,7 +2055,9 @@
     "source": [
      "pairs/rg154",
      "pairs/rg193"
-    ]
+    ],
+    "character": "flowing",
+    "edge_radius": 0.15
    },
    "hidden": [
     "a through-hole under every petal stone (CONV §3)"
@@ -2079,7 +2089,9 @@
     "source": [
      "pairs/rg154",
      "pairs/rg193"
-    ]
+    ],
+    "character": "flowing",
+    "edge_radius": 0.15
    },
    "hidden": [
     "a through-hole under every petal stone (CONV §3)"
@@ -2111,7 +2123,9 @@
     "source": [
      "pairs/rg154",
      "pairs/rg193"
-    ]
+    ],
+    "character": "flowing",
+    "edge_radius": 0.15
    },
    "hidden": [
     "a through-hole under every petal stone (CONV §3)"
@@ -2143,7 +2157,9 @@
     "source": [
      "pairs/rg154",
      "pairs/rg193"
-    ]
+    ],
+    "character": "flowing",
+    "edge_radius": 0.15
    },
    "hidden": [
     "a through-hole under every petal stone (CONV §3)"
@@ -2175,7 +2191,9 @@
     "source": [
      "pairs/rg154",
      "pairs/rg193"
-    ]
+    ],
+    "character": "flowing",
+    "edge_radius": 0.15
    },
    "hidden": [
     "a through-hole under every petal stone (CONV §3)"
@@ -2219,6 +2237,72 @@
   {
    "a": "shank",
    "b": "motif",
+   "kind": "weld",
+   "theta_deg": null,
+   "params": {
+    "sink": 0.1
+   },
+   "source": "grammar.yaml joints.weld"
+  },
+  {
+   "a": "shank",
+   "b": "arm_1",
+   "kind": "fork",
+   "theta_deg": null,
+   "params": {},
+   "source": "grammar.yaml joints.fork"
+  },
+  {
+   "a": "shank",
+   "b": "arm_5",
+   "kind": "fork",
+   "theta_deg": null,
+   "params": {},
+   "source": "grammar.yaml joints.fork"
+  },
+  {
+   "a": "arm_1",
+   "b": "flower_1",
+   "kind": "weld",
+   "theta_deg": null,
+   "params": {
+    "sink": 0.1
+   },
+   "source": "grammar.yaml joints.weld"
+  },
+  {
+   "a": "arm_2",
+   "b": "flower_2",
+   "kind": "weld",
+   "theta_deg": null,
+   "params": {
+    "sink": 0.1
+   },
+   "source": "grammar.yaml joints.weld"
+  },
+  {
+   "a": "arm_3",
+   "b": "flower_3",
+   "kind": "weld",
+   "theta_deg": null,
+   "params": {
+    "sink": 0.1
+   },
+   "source": "grammar.yaml joints.weld"
+  },
+  {
+   "a": "arm_4",
+   "b": "flower_4",
+   "kind": "weld",
+   "theta_deg": null,
+   "params": {
+    "sink": 0.1
+   },
+   "source": "grammar.yaml joints.weld"
+  },
+  {
+   "a": "arm_5",
+   "b": "flower_5",
    "kind": "weld",
    "theta_deg": null,
    "params": {
@@ -5607,15 +5691,103 @@
    "sketch": "flower positions not resolved by the sketch",
    "intent": "5 flowers of 5 petals, each a line of 3 0.80 stones, + 1 centre, staggered over the front -60..60 deg on alternating wires",
    "why": "the reading's motif; a petal is a line of stones (founder's review of W1: the reading's '1 stone per petal' is each line); CONV §3 pitch"
+  },
+  {
+   "element": "arm_1 joint",
+   "photo": "hidden",
+   "sketch": "-",
+   "intent": "fork to shank",
+   "why": "a split / bypass wire (or a spiral's first / last pass) leaves the band in a Y with a radius"
+  },
+  {
+   "element": "arm_5 joint",
+   "photo": "hidden",
+   "sketch": "-",
+   "intent": "fork to shank",
+   "why": "a split / bypass wire (or a spiral's first / last pass) leaves the band in a Y with a radius"
+  },
+  {
+   "element": "flower_1 joint",
+   "photo": "hidden",
+   "sketch": "-",
+   "intent": "weld to arm_1",
+   "why": "an ornament sits on its carrier, sunk 0.1"
+  },
+  {
+   "element": "flower_2 joint",
+   "photo": "hidden",
+   "sketch": "-",
+   "intent": "weld to arm_2",
+   "why": "an ornament sits on its carrier, sunk 0.1"
+  },
+  {
+   "element": "flower_3 joint",
+   "photo": "hidden",
+   "sketch": "-",
+   "intent": "weld to arm_3",
+   "why": "an ornament sits on its carrier, sunk 0.1"
+  },
+  {
+   "element": "flower_4 joint",
+   "photo": "hidden",
+   "sketch": "-",
+   "intent": "weld to arm_4",
+   "why": "an ornament sits on its carrier, sunk 0.1"
+  },
+  {
+   "element": "flower_5 joint",
+   "photo": "hidden",
+   "sketch": "-",
+   "intent": "weld to arm_5",
+   "why": "an ornament sits on its carrier, sunk 0.1"
   }
  ],
  "notes": [],
+ "sides": {
+  "back": {
+   "section": "1.6 W x 1.0 T, profile.flat",
+   "from_deg": 135.0,
+   "plain": false,
+   "spec": "carries 0 stones / bars [180.0, 140.0, -140.0] past 135 deg: sized by the solid band under the fork (CONV §2)",
+   "source": "CONV §2"
+  },
+  "underside": {
+   "parts": [
+    {
+     "element": "shank",
+     "spec": "the band's own underside: flat bore, comfort edges"
+    }
+   ],
+   "bore": "flat bore, comfort edges (CONV §2)",
+   "source": "grammar.yaml heads.*.hidden"
+  },
+  "gallery": {
+   "element": "motif",
+   "spec": "openwork: the motif's frame is the gallery, through-openings between its wires (infill >= 0.25, outline 0.6, CONV §4)"
+  },
+  "joins": [
+   "arm_1 - arm_2: continuous",
+   "arm_2 - arm_3: continuous",
+   "arm_3 - arm_4: continuous",
+   "arm_4 - arm_5: continuous",
+   "shank - motif: weld",
+   "shank - arm_1: fork",
+   "shank - arm_5: fork",
+   "arm_1 - flower_1: weld",
+   "arm_2 - flower_2: weld",
+   "arm_3 - flower_3: weld",
+   "arm_4 - flower_4: weld",
+   "arm_5 - flower_5: weld"
+  ]
+ },
+ "archetype": "fashion_thin",
  "inputs": {
   "key": "W1",
   "glb": null,
+  "fit": null,
   "photo": null,
   "us": 7.0,
   "sketch_used": false,
-  "seconds": 3.5
+  "seconds": 2.3
  }
 }

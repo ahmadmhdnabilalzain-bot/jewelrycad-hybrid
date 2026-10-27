@@ -10,7 +10,7 @@ W1, W2, W3), measured on the intent engine/cad/intent.py designs from each recor
                         the range of the designer rings of the same archetype (knowledge/design_grammar/rings.json,
                         intent.exemplars); with fewer than 2 exemplars, the CONVENTIONS family range (recommend.FAMILY)
     H4  crisp vs flowing: every element marked crisp or flowing, and on the BUILT ring (cad.plan.build) every crisp
-                        element's edges turn tighter than every flowing element's (quality.soft_edge_map's turn
+                        element's edges turn >= 15 % tighter than every flowing element's (quality.soft_edge_map's turn
                         radius, the finish-metrics edge measure, attributed to the nearest part): the relative check
     H5  looks like the photo: the photo-vs-CAD sheet (tools/cad_compare.py's build and renders) scored on judge.py's
                         rubric by the session that looked at it (analysis/track_h/judge.json); the verdict is
@@ -45,6 +45,7 @@ import numpy as np  # noqa: E402
 
 KEYS = ("H1", "H2", "H3", "H6", "W1", "W2", "W3")
 US7_ID = 17.32
+CRISP_MARGIN = 0.85  # H4: a crisp element's edges turn at least 15 % tighter than every flowing one's (not noise)
 TRACK = ROOT / "analysis" / "track_h"
 JUDGE = TRACK / "judge.json"
 MASKED = TRACK / "masked.json"
@@ -320,7 +321,7 @@ def h4(it, asm, mesh) -> dict:
                         "character": marked.get(el)}
     crisp = [m["turn_r_mm"] for m in meas.values() if m["character"] == "crisp"]
     flow = [m["turn_r_mm"] for m in meas.values() if m["character"] == "flowing"]
-    ordered = not crisp or not flow or max(crisp) < min(flow)
+    ordered = not crisp or not flow or max(crisp) <= CRISP_MARGIN * min(flow)
     return {"unmarked": unmarked, "elements": meas, "crisp_max": max(crisp, default=None),
             "flowing_min": min(flow, default=None), "pass": not unmarked and ordered}
 
