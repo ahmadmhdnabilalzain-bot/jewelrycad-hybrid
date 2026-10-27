@@ -383,16 +383,27 @@ def mirror_score(pts, axis: int, id_mm: float, n: int = 40_000, seed: int = 0) -
     return float((d < MIRROR_TOL_FRAC * id_mm).mean())
 
 
-def mirror_plane(mesh) -> dict:
-    """The left-right mirror plane of a ring (engine/symmetry.find_plane: it contains the finger axis, turned
-    about it by up to 10 deg, scored on the head): plane_deg = the turn of its normal from +X toward +Z, with the
-    surface score and the motif match."""
+def mirror_plane(mesh, reach_deg: float = 25.0) -> dict:
+    """The left-right mirror plane of a ring (engine/symmetry.find_plane: it contains the finger axis, scored on the
+    head; each search turns <= 10 deg, so it starts from normals 0 and +-reach/2 deg off +X and keeps the best):
+    plane_deg = the turn of its normal from +X toward +Z, with the surface score and the motif match."""
     import symmetry
-    pl = symmetry.find_plane(mesh, (1.0, 0.0, 0.0), axis=(0.0, 1.0, 0.0))
-    n = np.asarray(pl.normal, float)
+    best = None
+    for a in (0.0, -reach_deg / 2, reach_deg / 2):
+        n0 = (math.cos(math.radians(a)), 0.0, math.sin(math.radians(a)))
+        pl = symmetry.find_plane(mesh, n0, axis=(0.0, 1.0, 0.0))
+        if best is None or (round(pl.score, 3), -pl.rms_mm) > (round(best.score, 3), -best.rms_mm):
+            best = pl
+    n = np.asarray(best.normal, float)
     n = n if n[0] >= 0 else -n
+    # the frame's own plane x = 0 scored the same way: a turn is worth it only when it mirrors clearly better
+    from scipy.spatial import cKDTree
+    surf, sn = symmetry._samples(mesh, 80000)
+    head = symmetry.head_points(surf[::4], np.array([0.0, 1.0, 0.0]))
+    d0 = symmetry._mirror_dist(head, cKDTree(surf), sn, np.array([1.0, 0.0, 0.0]), 0.0)
     return {"plane_normal": tuple(np.round(n, 5)), "plane_deg": round(math.degrees(math.atan2(n[2], n[0])), 3),
-            "plane_score": round(pl.score, 3), "plane_match": round(pl.match, 3)}
+            "plane_score": round(best.score, 3), "plane_match": round(best.match, 3),
+            "frame_score": round(float(np.mean(d0 <= best.tol_mm)), 3)}
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -674,10 +685,13 @@ def table_stones(mesh, d_range=(0.6, 25.0), plates: bool = True) -> list[StoneFi
             mj = evec[:, 1]
             mn = np.array([-mj[1], mj[0]])
             s1, s2 = q @ mj, q @ mn
+            if np.ptp(s1) < np.ptp(s2):  # the covariance's long axis is not always the outline's longest extent
+                mj, mn, s1, s2 = mn, -mj, s2, -s1
             L, W = float(np.ptp(s1)), float(np.ptp(s2))
             centre2 = mj * (s1.max() + s1.min()) / 2 + mn * (s2.max() + s2.min()) / 2
             ax = mj[0] * u + mj[1] * w
-            shape = _shape_of(L, W)
+            shape, flip = _outline_cut(np.c_[s1 - (s1.max() + s1.min()) / 2, s2 - (s2.max() + s2.min()) / 2], L, W)
+            ax = ax * flip  # a pear's point along +x_axis
         k = 1 / TABLE_RATIO if kind == "table" else 1.0
         Ls, Ws = L * k, W * k
         if not d_range[0] <= Ws <= d_range[1]:
@@ -692,6 +706,26 @@ def table_stones(mesh, d_range=(0.6, 25.0), plates: bool = True) -> list[StoneFi
                             None if ax is None else tuple(np.round(ax, 5)), kind if kind == "table" else "plate",
                             1.0 if kind == "table" else 0.95, table=tuple(np.round(tc, 4)), exact=True))
     return out
+
+
+OUTLINE_CUTS = ("oval", "pear", "marquise", "cushion", "emerald", "radiant", "princess", "heart")
+
+
+def _outline_cut(q, L, W) -> tuple[str, int]:
+    """The cut whose outline (seats.stone_outline, at the measured L x W, centred on its box) lies closest to the
+    outline points q (principal axes, length along x): (shape, +1 or -1 = which way a pear points)."""
+    import seats
+    from shapely.geometry import Point, Polygon
+    best = (float("inf"), "oval", 1)
+    for cut in OUTLINE_CUTS:
+        ring = Polygon(seats.stone_outline(cut, L, W)).exterior
+        for flip in (1, -1):
+            d = float(np.mean([ring.distance(Point(flip * x, y)) for x, y in q]))
+            if d < best[0]:
+                best = (d, cut, flip)
+            if cut not in ("pear", "heart"):
+                break
+    return best[1], best[2]
 
 
 def nx_loops(e) -> int:
@@ -800,9 +834,9 @@ def cap_stones(pts, nrm, prof: Profile, head: Head, exp: list[dict]) -> list[Sto
 
 
 def _packed(stones: list[StoneFit]) -> list[StoneFit]:
-    """Stones packed edge to edge (pavé, a halo) are as wide as their pitch less the 0.05 mm gap (CONVENTIONS §3),
-    whatever the sketch's melted cells measure: a stone whose nearest neighbour is closer than its measured width
-    takes that pitch."""
+    """Sketch caps sized by their neighbours. Stones packed edge to edge (pavé, a halo) are as wide as their pitch
+    less the 0.05 mm gap (CONVENTIONS §3), whatever the sketch's melted cells measure: a stone whose nearest neighbour
+    is closer than its measured width takes that pitch."""
     if len(stones) < 3:
         return stones
     from scipy.spatial import cKDTree
@@ -810,12 +844,13 @@ def _packed(stones: list[StoneFit]) -> list[StoneFit]:
     d, _ = cKDTree(P).query(P, k=2)
     for s, nn in zip(stones, d[:, 1]):
         L, W = s.size_mm
-        if nn < W:
-            k = (nn - 0.05) / W
-            s.size_mm = (round(L * k, 3), round(W * k, 3))
-            s.position = tuple(np.round(np.asarray(s.table) - np.asarray(s.direction)
-                                        * (0.5 * (1 - TABLE_RATIO) * math.tan(math.radians(34.5)) + GIRDLE_REL / 2)
-                                        * W * k, 4))
+        if nn >= W:
+            continue
+        k = (nn - 0.05) / W
+        s.size_mm = (round(L * k, 3), round(W * k, 3))
+        s.position = tuple(np.round(np.asarray(s.table) - np.asarray(s.direction)
+                                    * (0.5 * (1 - TABLE_RATIO) * math.tan(math.radians(34.5)) + GIRDLE_REL / 2)
+                                    * W * k, 4))
     return stones
 
 
@@ -944,6 +979,8 @@ def assign(cands: list[StoneFit], exp: list[dict]) -> float:
     # the scale is the mesh's own (domes, plates): photo blobs are foreshortened and noisy, they only follow it
     voters = [c for c in cands if c.source != "photo"]
     voters = voters if len(voters) >= 3 else cands
+    tables = [c for c in cands if c.exact and c.source == "table"]
+    voters = tables or voters  # exact tables are the stones themselves: they alone set the scale
     ks = {1.0} | {round(float(np.clip(min(c.size_mm) / e["w"], *SCALE_RANGE)), 3) for c in voters for e in exp}
     k = max(sorted(ks), key=lambda k: math.exp(-(math.log(k) / SCALE_PRIOR) ** 2) * sum(fit_at(c, k)[0] for c in voters))
     for c in cands:
@@ -952,6 +989,26 @@ def assign(cands: list[StoneFit], exp: list[dict]) -> float:
         c.score, c.group = round(float(sc), 3), e["group"]
         if not c.exact:
             c.shape = _shape_of(L, W, e["shape"], sketch=True)
+    # exact stones fill their groups by count: a group holding more exact stones than its count passes the worst
+    # fitting ones on to their next best group with room (a cluster's petals as large as its centre)
+    exact = [c for c in cands if c.exact and c.source == "table"]
+    for _ in range(len(exp)):
+        moved = False
+        for e in exp:
+            # equal sizes (a cluster's petals as large as its centre): a centre is the stone on the head's axis
+            mine = sorted([c for c in exact if c.group == e["group"]],
+                          key=lambda c: (-round(_size_score(*(np.resize(c.size_mm, 2) / k), e), 3),
+                                         math.hypot(c.position[0], c.position[1]) if e["role"] == "centre" else 0.0))
+            for c in mine[e["count"]:]:
+                room = [x for x in exp if x["group"] != e["group"]
+                        and sum(1 for o in exact if o.group == x["group"]) < x["count"]]
+                if room:
+                    L, W = np.resize(c.size_mm, 2)
+                    best = max(room, key=lambda x: _size_score(L / k, W / k, x))
+                    c.group, c.score = best["group"], round(float(_size_score(L / k, W / k, best)), 3)
+                    moved = True
+        if not moved:
+            break
     return k
 
 
@@ -1131,6 +1188,8 @@ def fit_photo(mesh, photo: str, mask=None):
 # ---------------------------------------------------------------------------------------------------------
 
 FRAME_TURN_MIN_DEG = 0.25  # a mirror plane turned less than this about the finger axis is left as it is
+FRAME_TURN_GAIN = 0.1     # and only when it mirrors at least this share of the head's surface better than x = 0,
+FRAME_TURN_CLEAN = 0.98   # or the turned plane mirrors (nearly) all of it and x = 0 does not (a small round head)
 FRAME_TURN_MATCH = 0.8     # symmetry.THRESHOLD: the plane is trusted to re-frame the sketch only above this match
 
 
@@ -1145,8 +1204,8 @@ def _turn_y(mesh, deg):
 
 
 def _priority(s: StoneFit) -> int:
-    """Which candidate wins a place: an exact table, then the head's apex stone, then the rest."""
-    return 0 if s.exact else 1 if s.source.startswith("apex") else 2
+    """Which candidate wins a place: an exact table, an exact melted plate, the head's apex stone, then the rest."""
+    return 0 if s.exact and s.source == "table" else 1 if s.exact else 2 if s.source.startswith("apex") else 3
 
 
 def fit(ref, use_photo: bool = True, seed: int = 0) -> Fit:
@@ -1160,7 +1219,9 @@ def fit(ref, use_photo: bool = True, seed: int = 0) -> Fit:
     sym_spec = getattr(ref.spec, "symmetry", "mirror") if ref.spec is not None else None
     plane = mirror_plane(mesh)
     turn = 0.0
-    if sym_spec == "mirror" and plane["plane_match"] >= FRAME_TURN_MATCH and abs(plane["plane_deg"]) >= FRAME_TURN_MIN_DEG:
+    if (sym_spec == "mirror" and plane["plane_match"] >= FRAME_TURN_MATCH and abs(plane["plane_deg"]) >= FRAME_TURN_MIN_DEG
+            and (plane["plane_score"] - plane["frame_score"] >= FRAME_TURN_GAIN
+                 or (plane["plane_score"] >= FRAME_TURN_CLEAN and plane["plane_score"] > plane["frame_score"] + 0.02))):
         turn = float(plane["plane_deg"])
         mesh = _turn_y(mesh, turn)
     pts, nrm, app = samples(mesh, seed=seed)
@@ -1214,7 +1275,7 @@ def fit(ref, use_photo: bool = True, seed: int = 0) -> Fit:
     stones, sn = reconcile(cands, exp, mirror, id_mm)
     if mirror:
         for s in stones:
-            if next((e["count"] for e in exp if e["group"] == s.group), 0) == 1:
+            if not s.exact and next((e["count"] for e in exp if e["group"] == s.group), 0) == 1:
                 d = np.array(s.direction, float)
                 d[0] = 0.0
                 yc = prof.bottom("y_mid") if sym["y"] >= FRAME_TURN_MATCH else s.position[1]
