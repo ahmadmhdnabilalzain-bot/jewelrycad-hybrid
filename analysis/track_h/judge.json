@@ -16,5 +16,22 @@
   },
   "verdict": "match",
   "reason": "a bezel halo solitaire flush on wide flared shoulders with a stone row down each shoulder, as the photo; details: a stub under the halo at the shoulder joint and bead-set (not claw-set) shoulder stones"
+ },
+ "H2": {
+  "sheet": "data/h/compare/H2/compare/round_0/sheet.jpg",
+  "sheet_sha": "4d7078801f2647ed",
+  "round": 0,
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4
+  },
+  "verdict": "match",
+  "reason": "a thin bypass whose passes frame an eye with an 8-stone leaf cluster, as the photo; the cluster stands higher than the photo's and the upper pass waves less"
  }
 }

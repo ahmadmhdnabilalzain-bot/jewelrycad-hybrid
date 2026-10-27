@@ -1377,7 +1377,7 @@ def reimagine(spec, report: list):
 # the underside of the head, the gallery) and how every part meets the next. complete_sides() fills them from the
 # elements the intent already has; nothing here changes an element's geometry.
 BACK_FREE_DEG = 135.0   # the back from here to 180 deg stays a plain sizing segment (CONV §2 resize rule)
-CRISP_EDGES = ("crisp", "crisp_claws_soft_basket", "textured")  # grammar surfaces whose edges read sharp
+CRISP_EDGES = ("crisp",)  # grammar surfaces with flat walls and sharp breaks; claws and rope strands are round wires
 CRISP_EDGE_MM = 0.05    # a crisp edge's radius: a polished break, not a roll (halo frame, collet lip, bright cut)
 
 
