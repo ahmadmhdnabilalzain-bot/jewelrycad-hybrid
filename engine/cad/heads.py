@@ -348,9 +348,10 @@ def _claw_solid(base, girdle_pt, tip, d_base: float, d_tip: float, kind: str, no
     ring = pts[0] + radii[0] * (np.cos(a) * u + np.sin(a) * w)
     balls[0] = m3d.Manifold.hull_points(np.vstack([ring, ring + 0.01 * t1]).tolist())
     pieces = [m3d.Manifold.batch_hull([balls[i], balls[i + 1]]) for i in range(len(balls) - 1)]
-    if kind == "tab":
-        tabw = cq.Workplane("XY").box(d_tip * 1.6, d_tip * 1.6, d_tip * 0.7).translate(tuple(tip))
-        pieces.append(tm(tabw.edges().fillet(d_tip * 0.3)))
+    if kind == "tab":  # a flattened dome over the step cut's corner: the same 1.6 d footprint and 0.35 d rise as the
+        # filleted box it replaces, whose eight rounded corners read as small caps beside a halo's beads (B6 size CV)
+        pieces.append(m3d.Manifold.sphere(1.0, _segments(0.8 * d_tip)).scale([0.8 * d_tip, 0.8 * d_tip, 0.35 * d_tip])
+                      .translate(tip.tolist()))
     elif kind == "v":
         n = np.r_[np.asarray(normal, float), 0.0]
         side = np.cross(n, [0, 0, 1.0])
