@@ -43,6 +43,37 @@ def test_watchdog_kills_a_runaway(tmp):
     print(f"watchdog: killed at {m['peak_rss_gb']} GB; RLIMIT_AS raises MemoryError")
 
 
+def test_stopped_runner_stops_its_design(tmp):
+    """SIGTERM to the runner kills the design child (it runs in its own session, so it would outlive the runner)."""
+    import os
+    import signal
+    import subprocess
+    import time
+    pidf = tmp / 'child.pid'
+    (tmp / 'child.py').write_text(f"import os, time\nopen({str(pidf)!r}, 'w').write(str(os.getpid()))\ntime.sleep(60)\n")
+    (tmp / 'runner.py').write_text(
+        "import os, sys\nfrom pathlib import Path\n"
+        f"sys.path.insert(0, {str(Path(__file__).parent)!r})\nimport launch_gate_local as L\n"
+        f"L.watch([sys.executable, {str(tmp / 'child.py')!r}], dict(os.environ), Path({str(tmp / 'r.log')!r}), "
+        "0, 8, 120)\n")
+    runner = subprocess.Popen([sys.executable, str(tmp / 'runner.py')])
+    for _ in range(200):
+        if pidf.exists() and pidf.read_text():
+            break
+        time.sleep(0.05)
+    child = int(pidf.read_text())
+    runner.send_signal(signal.SIGTERM)
+    runner.wait(timeout=20)
+    time.sleep(0.3)
+    try:
+        os.kill(child, 0)
+        alive = Path(f'/proc/{child}/stat').read_text().split()[2] != 'Z'
+    except ProcessLookupError:
+        alive = False
+    assert not alive, 'the design child outlived its runner'
+    print('stop: SIGTERM to the runner kills its design')
+
+
 def test_bundle_and_merge(tmp):
     ids = G.runnable_ids(G.plan())
     want = ids[:4]
@@ -174,6 +205,8 @@ if __name__ == '__main__':
     test_shards_cover_every_design_once()
     with tempfile.TemporaryDirectory() as t:
         test_watchdog_kills_a_runaway(Path(t))
+    with tempfile.TemporaryDirectory() as t:
+        test_stopped_runner_stops_its_design(Path(t))
     with tempfile.TemporaryDirectory() as t:
         test_bundle_and_merge(Path(t))
     test_fetch_refuses_unknown_and_targets()

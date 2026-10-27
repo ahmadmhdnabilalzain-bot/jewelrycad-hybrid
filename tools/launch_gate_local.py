@@ -231,6 +231,16 @@ def watch(cmd: list[str], env: dict, log: Path, mem_cap_gb: float, kill_gb: floa
         proc = subprocess.Popen(cmd, env=env, stdout=fh, stderr=subprocess.STDOUT, preexec_fn=pre, cwd=ROOT)
     peak, killed, done = 0, None, threading.Event()
 
+    def stop(sig, _frame):  # the child has its own session: a stopped runner takes its design down with it
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        raise SystemExit(128 + sig)
+
+    old = {sg: signal.signal(sg, stop) for sg in (signal.SIGTERM, signal.SIGINT)} \
+        if threading.current_thread() is threading.main_thread() else {}
+
     def sample():
         nonlocal peak, killed
         while not done.wait(period):
@@ -247,7 +257,11 @@ def watch(cmd: list[str], env: dict, log: Path, mem_cap_gb: float, kill_gb: floa
 
     th = threading.Thread(target=sample, daemon=True)
     th.start()
-    _, status, ru = os.wait4(proc.pid, 0)
+    try:
+        _, status, ru = os.wait4(proc.pid, 0)
+    finally:
+        for sg, h in old.items():
+            signal.signal(sg, h)
     done.set()
     th.join()
     proc.returncode = os.waitstatus_to_exitcode(status)
