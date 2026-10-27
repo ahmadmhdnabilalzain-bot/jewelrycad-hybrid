@@ -615,6 +615,51 @@
     "stones_per_petal": 0
    }
   },
+  "2fe54c367adeba36": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "thin",
+    "centre_stones": 0,
+    "defects": "the band's ends climb symmetrically into the two lower wings: the butterfly sits on them like a pendant on a bail",
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "high",
+    "head_outline": "irregular",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motifs": 1,
+    "pave": "motif_only",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "round 7 (butterfly tilted 50 deg, upright like the photo's): the upright stance now matches; but both band ends rise symmetrically into the lower wings, so the band reads single, not the photo's bypass",
+   "photo": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_stones": 0,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "high",
+    "head_outline": "irregular",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motifs": 1,
+    "pave": "motif_only",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "4aa046df6b7bbc70": {
    "cad": {
     "band_layout": "bypass",

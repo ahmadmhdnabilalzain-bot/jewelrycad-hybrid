@@ -1145,8 +1145,10 @@ def butterfly_head(d: dict, e: dict):
     place = butterfly_placer(R, tilt, part.meta["y_pivot"], part.meta["y_shift"])
     op = float(sh["params"].get("head_open_deg") or butterfly_open_deg(d["id_mm"], half))
     risers = []
-    # stood up, the band's ends rise into the two lower (hind) wings; lying on the top, into two diagonal wings
-    targets = ((1, "+hind"), (-1, "-hind")) if tilt else ((1, "+hind"), (-1, "-fore"))
+    # the band's ends rise into two diagonally opposite wings, so they pass each other (a bypass): stood up, one
+    # end into a lower wing at the front and the other on up into the upper wing behind it (both ends into the two
+    # lower wings sat the butterfly on them like a pendant on a bail: H3 round 7)
+    targets = ((1, "+hind"), (-1, "-fore"))
     for sgn, wing in targets:
         a_end = math.radians(op + 0.3)     # just inside the band's end (0.05 mm): same section, same tangent
         t_end = float(np.interp(op, th, path["t"]))
