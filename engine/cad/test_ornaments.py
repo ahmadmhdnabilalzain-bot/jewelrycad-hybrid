@@ -76,7 +76,8 @@ for k in (2, 3):
 # an open rope ends in collars by default: the square cut's 0.15 wedges (castability p1) are covered
 rcap = O.rope(LINE, 0.6, strands=2)
 s_ = one_solid(rcap, "capped rope")
-assert s_.Volume() > O.rope(LINE, 0.6, strands=2, ends="cut").shape.Volume() + 0.5, "two collars added"
+assert rcap.meta["ends"] == "cap" and s_.Volume() > O.rope(LINE, 0.6, strands=2, ends="cut").shape.Volume() + 0.5, \
+    "two collars added"
 rc = O.rope(ring, 0.5, closed=True)
 s = one_solid(rc, "closed rope")
 assert isinstance(rc.meta["twists"], int) and rc.meta["twists"] >= 1, "a whole number of twists (it meets itself)"

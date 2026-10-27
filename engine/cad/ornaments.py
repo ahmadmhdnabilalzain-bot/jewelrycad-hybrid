@@ -284,7 +284,19 @@ def rope_section(strands: int, strand_d: float, fuse: float, n: int = 12):
     return c, rho
 
 
-ROPE_CAP = 0.5   # a rope's end collar, mm long
+ROPE_CAPS = ((0.5, 0.1), (0.8, 0.1), (0.8, 0.2))   # a rope's end collar: (length, proud of the cut), tried in order
+
+
+def _closes(shape) -> bool:
+    """One valid solid whose export tessellation is a closed manifold (what the assembly needs)."""
+    import seats
+    if not (shape.isValid() and len(shape.Solids()) == 1):
+        return False
+    try:
+        seats.cq_to_manifold(shape, 0.005, math.radians(5))
+        return True
+    except Exception:  # noqa: BLE001 - OCC / the converter refuse in their own ways
+        return False
 
 
 def rope(path, strand_d: float = 0.6, strands: int = 2, pitch: float | None = None, closed: bool = False,
@@ -293,7 +305,8 @@ def rope(path, strand_d: float = 0.6, strands: int = 2, pitch: float | None = No
     0.12 strand Ø into its neighbours so the rope casts as one wire (techniques.yaml twisted_wire.rope). Built as
     the fused strands' section lofted as it turns along the path: one exact solid (fusing k helical sweeps in OCC
     took 11 min for 8 mm and left 16 pieces). An open rope's ends: "cap" (default), a collar a jeweller crimps on
-    a cut rope (the square cut through the helices leaves acute wedges of 0.15 mm, under the 0.18 floor: E2);
+    a cut rope (the square cut through the helices leaves acute wedges of 0.15 mm, under the 0.18 floor: E2),
+    0.5-0.8 long and 0.1-0.2 proud of the cut;
     "cut": square, as cut."""
     lo, hi = GAUGE["rope_strand"]
     if strand_d < GAUGE["floor"]:
@@ -332,12 +345,20 @@ def rope(path, strand_d: float = 0.6, strands: int = 2, pitch: float | None = No
         for e, t in ends_:
             shape = shape.cut(cq.Solid.makeCylinder(R, 2 * pitch + 1.0, _vec(e), _vec(t))).clean()
     # an open rope ends flat, as a cut rope does (balls fused onto the lofted end caps make an invalid solid), or in
-    # a collar over the cut: the overall Ø + 0.1, ROPE_CAP long, flush with the end
+    # a collar over the cut: the overall Ø + 0.1, ROPE_CAPS long
+    cap_note = None
     if not closed and ends == "cap":
         rc = rho + strand_d / 2 + 0.05
-        shape = _union([shape] + [cq.Solid.makeCylinder(rc, ROPE_CAP, _vec(e - t * ROPE_CAP), _vec(t))
-                                  for e, t in ends_])
-    return _part(name, _solid(shape), strand_d=strand_d, strands=strands, pitch_mm=round(pitch, 4),
+        # the collar stands proud of the cut: flush with the rope's cut face, OCC dropped or mis-sewed the fuse (W2's
+        # arm). Each size is kept only if it tessellates closed; else the rope stays cut, and says so
+        for L, over in ROPE_CAPS:
+            capped = _union([shape] + [cq.Solid.makeCylinder(rc, L + over, _vec(e - t * L), _vec(t)) for e, t in ends_])
+            if _closes(capped):
+                shape = capped
+                break
+        else:
+            cap_note = "end collars refused by OCC: cut ends (0.15 wedges at the cut)"
+    return _part(name, _solid(shape), ends=ends if cap_note is None else "cut", note=cap_note, strand_d=strand_d, strands=strands, pitch_mm=round(pitch, 4),
                  overall_d=round(2 * rho + strand_d, 4), fuse_mm=round(fuse, 3), in_designer_range=lo <= strand_d <= hi,
                  twists=twists)
 
