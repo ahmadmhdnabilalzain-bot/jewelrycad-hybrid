@@ -17,6 +17,7 @@
 name: job
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
     inputs:
       stage:
@@ -46,8 +47,6 @@ on:
       budget:
         description: max Tripo credits for this run
         default: '40'
-  push:
-    paths: [analysis/phase3/run.json]
 
 permissions:
   contents: write

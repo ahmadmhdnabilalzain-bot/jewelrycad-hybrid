@@ -8,6 +8,7 @@
 name: engine
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
     inputs:
       job_id: {type: string, required: true, description: the design job (UUID)}
@@ -15,8 +16,6 @@ on:
       photo_url: {type: string, required: true, description: signed https URL of the customer's photo}
       params: {type: string, required: true, description: JSON (contract §1)}
       callback_url: {type: string, required: true, description: where progress and results are POSTed}
-  push:
-    paths: [analysis/engine_contract/run.json]
 
 concurrency: job-${{ inputs.job_id || github.ref }}
 

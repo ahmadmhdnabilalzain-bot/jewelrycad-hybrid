@@ -12,6 +12,7 @@
 name: bench
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
     inputs:
       stage:
@@ -23,10 +24,6 @@ on:
         description: optional ids, comma-separated, e.g. CB01,CB02
         required: false
         default: ''
-  push:
-    branches-ignore: [main]
-    paths:
-      - analysis/bench_complex/run.json
 
 permissions:
   contents: write
