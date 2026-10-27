@@ -1038,6 +1038,27 @@ def butterfly_open_deg(id_mm: float, half_span: float = BUTTERFLY["half_span"]) 
     return round(math.degrees(BUTTERFLY["open_k"] * half_span / R), 2)
 
 
+def band_riser(P: np.ndarray, w: float, t: float, radial) -> cq.Solid:
+    """The band carried on past its end along P: its own section (w along the finger, t radial, corners rounded
+    like the band's D / court edge) swept rotation-minimising from the band's end, so the joint shows no step (a
+    round riser left the band's square end face proud, H3 round 3)."""
+    P = resample(P, 0.15)
+    spine = _spline(P, False)
+    t0, p0 = spine.tangentAt(0), spine.positionAt(0)
+    n = np.asarray(radial, float)
+    n -= n @ np.asarray(t0.toTuple()) * np.asarray(t0.toTuple())
+    u = n / np.linalg.norm(n)
+    v = np.cross(np.asarray(t0.toTuple()), u)
+    r = min(0.35 * t, 0.45 * w)
+    pts = []   # the rounded rectangle, its corners as fine arcs (chord ≪ 0.005 mm)
+    for cx, cy, a0 in ((t / 2 - r, w / 2 - r, 0), (-t / 2 + r, w / 2 - r, 90), (-t / 2 + r, -w / 2 + r, 180),
+                       (t / 2 - r, -w / 2 + r, 270)):
+        for a in np.radians(np.linspace(a0, a0 + 90, 17)):
+            pts.append(np.asarray(p0.toTuple()) + (cx + r * math.cos(a)) * u + (cy + r * math.sin(a)) * v)
+    prof = cq.Wire.makePolygon([_vec(q) for q in pts], close=True)
+    return cq.Solid.sweep(prof, [], spine, makeSolid=True, isFrenet=False, transitionMode="right")
+
+
 def butterfly_head(d: dict, e: dict):
     """The plan's butterfly (template ornament.butterfly): the wings bent round the finger at the intent's height,
     their pavé replacing the sketch's stones, and the band's two ends (it stops at head_open_deg each side) rising
@@ -1073,8 +1094,8 @@ def butterfly_head(d: dict, e: dict):
         s = np.linspace(0, 1, 24)[:, None]
         h00, h10, h01, h11 = 2 * s**3 - 3 * s**2 + 1, s**3 - 2 * s**2 + s, -2 * s**3 + 3 * s**2, s**3 - s**2
         P = h00 * A + h10 * L * tA + h01 * B + h11 * L * tB
-        wd = max(float(sh["params"].get("width_top") or 0.9), float(sh["params"].get("thickness_top") or 1.0))
-        risers.append(wire(P, wd, name=f"riser_{wing}").shape)
+        w_end = float(np.interp(op, th, path["w"]))
+        risers.append(band_riser(P, w_end, t_end, np.array([math.sin(a_end) * sgn, 0.0, math.cos(a_end)])))
     import seats
     import manifold3d as m3d
     shape = m3d.Manifold.batch_boolean([part.shape] + [seats.cq_to_manifold(r, 0.005, math.radians(5)) for r in risers],

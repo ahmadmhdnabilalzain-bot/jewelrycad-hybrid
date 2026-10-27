@@ -435,6 +435,51 @@
     "stones_per_petal": 0
    }
   },
+  "4aa046df6b7bbc70": {
+   "cad": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_stones": 0,
+    "defects": "where each riser meets the band's end, the band's square end face stands proud of the round riser (a step)",
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "high",
+    "head_outline": "irregular",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motifs": 1,
+    "pave": "motif_only",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "round 3 (butterfly 0.6 of the ring, walls 2.2, band ends rise from 40 deg): photo and CAD both: the band's two ends pass each other and rise into an upright butterfly of plate-walled wings, pave on two loops; CAD defect: a step at the band-to-riser joints",
+   "photo": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_stones": 0,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "high",
+    "head_outline": "irregular",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motifs": 1,
+    "pave": "motif_only",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "5130d7b0191e03d8": {
    "cad": {
     "band_layout": "single",
