@@ -1,9 +1,9 @@
 {
  "about": "H5 (track H bar): the session's judge.py rubric v3 scores of each sample's latest photo-vs-CAD sheet (tools/cad_compare.py); tools/track_h_bar.py takes the verdict from judge.rubric_verdict",
  "H1": {
-  "sheet": "data/h/compare/H1/compare/round_1/sheet.jpg",
-  "sheet_sha": "4c0ccd5755503d91",
-  "round": 1,
+  "sheet": "data/h/compare/H1/compare/round_2/sheet.jpg",
+  "sheet_sha": "e5272dbfb1d5f124",
+  "round": 2,
   "scores": {
    "piece_type": 4,
    "silhouette": 3,

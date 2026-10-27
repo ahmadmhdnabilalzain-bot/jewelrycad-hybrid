@@ -425,6 +425,51 @@
     "stones_per_petal": 0
    }
   },
+  "e5272dbfb1d5f124": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "wide",
+    "centre_stones": 1,
+    "defects": "a rectangular stub under the halo where the head meets the shoulders (hero zoom 1); the shoulder stones are bead-set in one row where the photo's are claw-set",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "low",
+    "head_outline": "round",
+    "head_rails": 0,
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 8,
+    "pave_rows": 1,
+    "pave_size": "half",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track H session, round 2 (2026-10-27): unchanged from round 1; the stub under the halo and the bead-set shoulder stones remain",
+   "photo": {
+    "band_layout": "single",
+    "band_width": "wide",
+    "centre_stones": 1,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "flush",
+    "head_outline": "round",
+    "head_rails": 0,
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 6,
+    "pave_rows": 1,
+    "pave_size": "half",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "eba45406bf5ba372": {
    "cad": {
     "band_layout": "single",
