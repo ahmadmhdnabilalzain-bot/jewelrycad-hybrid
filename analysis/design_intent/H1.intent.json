@@ -62,43 +62,43 @@
      180
     ],
     "w": [
-     7.198,
-     19.99,
-     19.99,
-     19.99,
-     19.99,
-     16.608,
-     4.869,
-     4.892,
-     4.915,
-     4.707,
-     4.006,
-     4.003,
-     4.0,
-     4.0,
-     4.0,
-     4.0,
-     4.0,
-     4.0,
-     3.999,
-     4.0,
-     4.0,
-     4.0,
-     4.0,
-     4.0,
-     4.0,
-     4.0,
-     4.0,
-     4.0,
-     4.002,
-     4.0,
-     3.998,
-     3.998,
-     3.999,
-     4.0,
-     4.002,
-     4.001,
-     4.001
+     5.33,
+     14.802,
+     14.802,
+     14.802,
+     14.802,
+     12.298,
+     3.605,
+     3.622,
+     3.639,
+     3.486,
+     2.966,
+     2.964,
+     2.962,
+     2.962,
+     2.962,
+     2.962,
+     2.962,
+     2.962,
+     2.961,
+     2.962,
+     2.962,
+     2.962,
+     2.962,
+     2.962,
+     2.962,
+     2.962,
+     2.962,
+     2.962,
+     2.963,
+     2.962,
+     2.96,
+     2.961,
+     2.961,
+     2.962,
+     2.963,
+     2.963,
+     2.963
     ],
     "t": [
      2.425,
@@ -274,15 +274,6 @@
       2.1
      ]
     },
-    "bottom_w_sketch": {
-     "decided": 4.0,
-     "by": "sketch",
-     "why": "the sketch's bottom W 4.00 is inside 0.6-1.7 x the designer's 2.96: the photo's own band",
-     "source": "DESIGN_INTENT.md round 1",
-     "photo": null,
-     "sketch": 4.0,
-     "designer": 2.962
-    },
     "bottom_t_sketch": {
      "decided": 1.866,
      "by": "sketch",
@@ -317,7 +308,7 @@
     "wall_base": 0.8,
     "wall_lip": 0.4,
     "wall_above_girdle": 0.5,
-    "collet_bottom_above_finger": 4.806
+    "collet_bottom_above_finger": 2.998
    },
    "path": null,
    "surface": {
@@ -334,9 +325,9 @@
    ],
    "decisions": {
     "height": {
-     "decided": 8.984,
-     "by": "sketch",
-     "why": "the sketch's head top over its own bore (0.52 x ID); floor: culet 0.8 above the shank top + pavilion 0.44 W + bezel lip = 6.09",
+     "decided": 7.176,
+     "by": "designer",
+     "why": "the sketch's head top 0.52 x ID is above every training ring of 'solitaire_flat_band' (max 0.41 x ID): capped there; floor: culet 0.8 above the shank top + pavilion 0.44 W + bezel lip = 6.09",
      "source": "knowledge/expert/gems_settings/cut_proportions.csv; recommend head_params; rings.json; DESIGN_INTENT.md round 1",
      "photo": "medium",
      "sketch": 8.98,
@@ -357,7 +348,7 @@
     "frame_t": 0.95,
     "od": 10.73,
     "beads_per_gap": 1,
-    "z_table": 18.183
+    "z_table": 16.375
    },
    "path": null,
    "surface": {
@@ -414,7 +405,7 @@
     "frame_t": 1.05,
     "between_z": [
      11.085,
-     17.583
+     15.775
     ]
    },
    "path": null,
@@ -477,7 +468,7 @@
    "position": [
     0.0,
     0.0,
-    17.1435
+    15.3357
    ],
    "direction": [
     0,
@@ -498,7 +489,7 @@
    "position": [
     0.0,
     4.765,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -519,7 +510,7 @@
    "position": [
     1.6297,
     4.4776,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -540,7 +531,7 @@
    "position": [
     3.0629,
     3.6502,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -561,7 +552,7 @@
    "position": [
     4.1266,
     2.3825,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -582,7 +573,7 @@
    "position": [
     4.6926,
     0.8274,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -603,7 +594,7 @@
    "position": [
     4.6926,
     -0.8274,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -624,7 +615,7 @@
    "position": [
     4.1266,
     -2.3825,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -645,7 +636,7 @@
    "position": [
     3.0629,
     -3.6502,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -666,7 +657,7 @@
    "position": [
     1.6297,
     -4.4776,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -687,7 +678,7 @@
    "position": [
     0.0,
     -4.765,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -708,7 +699,7 @@
    "position": [
     -1.6297,
     -4.4776,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -729,7 +720,7 @@
    "position": [
     -3.0629,
     -3.6502,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -750,7 +741,7 @@
    "position": [
     -4.1266,
     -2.3825,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -771,7 +762,7 @@
    "position": [
     -4.6926,
     -0.8274,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -792,7 +783,7 @@
    "position": [
     -4.6926,
     0.8274,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -813,7 +804,7 @@
    "position": [
     -4.1266,
     2.3825,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -834,7 +825,7 @@
    "position": [
     -3.0629,
     3.6502,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -855,7 +846,7 @@
    "position": [
     -1.6297,
     4.4776,
-    18.183
+    16.3752
    ],
    "direction": [
     0,
@@ -1165,9 +1156,9 @@
  ],
  "expect": {
   "id_mm": 17.32,
-  "bottom_w": 4.0,
+  "bottom_w": 2.962,
   "bottom_t": 1.866,
-  "head_top": 8.984,
+  "head_top": 7.176,
   "head_x": 11.13,
   "head_y": 11.13,
   "arms": 1,
@@ -1193,15 +1184,15 @@
    "element": "shank",
    "photo": "shank.pave, profile.flat, medium",
    "sketch": "bottom 4.00 W x 1.87 T; 1 wire(s); fork None deg",
-   "intent": "1 wire(s), bottom 4.00 x 1.87, head end 7.20 x 2.43, curve 'reverse_taper'",
+   "intent": "1 wire(s), bottom 2.96 x 1.87, head end 5.33 x 2.43, curve 'reverse_taper'",
    "why": "rings.json median of ['pavedome', 'rg168', 'ring008', 'ring021'] outside their heads; grammar.yaml curves.reverse_taper (pairs/adcad323, pairs/r46, pairs/rg168, pairs/rg180, GROUP_classic §1.4) under the head"
   },
   {
    "element": "centre_setting",
    "photo": "round centre, bezel",
    "sketch": "head top 8.98 above the finger (÷ scale 1.03 = 8.71)",
-   "intent": "8.13 x 8.13 round girdle 8.48 above the finger, top 8.98",
-   "why": "the sketch's head top over its own bore (0.52 x ID); floor: culet 0.8 above the shank top + pavilion 0.44 W + bezel lip = 6.09"
+   "intent": "8.13 x 8.13 round girdle 6.68 above the finger, top 7.18",
+   "why": "the sketch's head top 0.52 x ID is above every training ring of 'solitaire_flat_band' (max 0.41 x ID): capped there; floor: culet 0.8 above the shank top + pavilion 0.44 W + bezel lip = 6.09"
   },
   {
    "element": "halo",
@@ -1244,7 +1235,7 @@
    "parts": [
     {
      "element": "centre_setting",
-     "above_finger_mm": 4.806,
+     "above_finger_mm": 2.998,
      "spec": "collet open at the bottom (light), bottom flush with or above the bore (pairs/r46)"
     },
     {
@@ -1264,7 +1255,7 @@
     "frame_t": 1.05,
     "between_z": [
      11.085,
-     17.583
+     15.775
     ]
    }
   },
@@ -1282,6 +1273,6 @@
   "photo": null,
   "us": 7.0,
   "sketch_used": true,
-  "seconds": 2.1
+  "seconds": 2.3
  }
 }

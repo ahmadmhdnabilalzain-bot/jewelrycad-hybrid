@@ -764,8 +764,8 @@
     "source": [
      "GROUP_rosegold §2"
     ],
-    "character": "crisp",
-    "edge_radius_max": 0.05
+    "character": "flowing",
+    "edge_radius": 0.15
    },
    "hidden": [
     "basket of rails under the cluster, open between them (light + weight)",
@@ -1045,8 +1045,8 @@
     "source": [
      "knowledge/expert/design_vocabulary/techniques.yaml twisted_wire.rope"
     ],
-    "character": "crisp",
-    "edge_radius_max": 0.05
+    "character": "flowing",
+    "edge_radius": 0.15
    },
    "hidden": [],
    "decisions": {}
@@ -1268,8 +1268,8 @@
     "source": [
      "knowledge/expert/design_vocabulary/techniques.yaml twisted_wire.rope"
     ],
-    "character": "crisp",
-    "edge_radius_max": 0.05
+    "character": "flowing",
+    "edge_radius": 0.15
    },
    "hidden": [],
    "decisions": {}
@@ -1723,6 +1723,6 @@
   "photo": null,
   "us": 7.0,
   "sketch_used": true,
-  "seconds": 3.1
+  "seconds": 2.3
  }
 }

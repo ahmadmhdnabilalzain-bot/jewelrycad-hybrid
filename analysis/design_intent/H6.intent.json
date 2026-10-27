@@ -322,7 +322,7 @@
      "wire": 1.1,
      "above_finger": 0.55
     },
-    "girdle_above_finger": 9.482
+    "girdle_above_finger": 5.876
    },
    "path": null,
    "surface": {
@@ -342,9 +342,9 @@
    ],
    "decisions": {
     "height": {
-     "decided": 10.782,
-     "by": "sketch",
-     "why": "the sketch's head top over its own bore (0.62 x ID); floor: culet 0.8 above the shank top + pavilion 0.52 W + crown + prong tips 0.6 = 7.12",
+     "decided": 7.176,
+     "by": "designer",
+     "why": "the sketch's head top 0.62 x ID is above every training ring of 'solitaire_flat_band' (max 0.41 x ID): capped there; floor: culet 0.8 above the shank top + pavilion 0.52 W + crown + prong tips 0.6 = 7.12",
      "source": "knowledge/expert/gems_settings/cut_proportions.csv; recommend head_params; rings.json; DESIGN_INTENT.md round 1",
      "photo": "high",
      "sketch": 10.78,
@@ -375,7 +375,7 @@
    "position": [
     0.0,
     0.0,
-    18.1415
+    14.5357
    ],
    "direction": [
     0,
@@ -813,7 +813,7 @@
   "id_mm": 17.32,
   "bottom_w": 2.939,
   "bottom_t": 2.127,
-  "head_top": 10.782,
+  "head_top": 7.176,
   "head_x": 8.0,
   "head_y": 8.0,
   "arms": 1,
@@ -832,8 +832,8 @@
    "element": "centre_setting",
    "photo": "princess centre, prong, 4 prongs",
    "sketch": "head top 10.78 above the finger (÷ scale 0.74 = 14.57)",
-   "intent": "7.00 x 7.00 princess girdle 9.48 above the finger, top 10.78",
-   "why": "the sketch's head top over its own bore (0.62 x ID); floor: culet 0.8 above the shank top + pavilion 0.52 W + crown + prong tips 0.6 = 7.12"
+   "intent": "7.00 x 7.00 princess girdle 5.88 above the finger, top 7.18",
+   "why": "the sketch's head top 0.62 x ID is above every training ring of 'solitaire_flat_band' (max 0.41 x ID): capped there; floor: culet 0.8 above the shank top + pavilion 0.52 W + crown + prong tips 0.6 = 7.12"
   },
   {
    "element": "stones[1] accent",
@@ -861,7 +861,7 @@
    "parts": [
     {
      "element": "centre_setting",
-     "above_finger_mm": 9.482,
+     "above_finger_mm": 5.876,
      "spec": "open basket: light reaches the pavilion; gallery rail 1.1 wire 0.55 above the finger (pairs/ring021); culet >= 0.8 above the finger"
     }
    ],
@@ -884,6 +884,6 @@
   "photo": null,
   "us": 7.0,
   "sketch_used": true,
-  "seconds": 2.4
+  "seconds": 2.1
  }
 }

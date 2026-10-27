@@ -19,7 +19,8 @@
     "thickness_top": 2.21,
     "edge_round": 0.1,
     "style": "shank.pave",
-    "profile": "profile.d_shape"
+    "profile": "profile.d_shape",
+    "culet_pocket": true
    },
    "path": {
     "theta": [
@@ -304,7 +305,7 @@
      "wire": 1.1,
      "above_finger": 0.55
     },
-    "girdle_above_finger": 6.085
+    "girdle_above_finger": 4.48
    },
    "path": null,
    "surface": {
@@ -324,9 +325,9 @@
    ],
    "decisions": {
     "height": {
-     "decided": 7.885,
+     "decided": 6.28,
      "by": "designer",
-     "why": "the designers' head height (0.43 x ID); floor: culet 0.8 above the shank top + pavilion 0.46 W + crown + prong tips 0.6 = 7.39",
+     "why": "the 8.0 mm centre's physical minimum is above every training ring of 'solitaire_flat_band' (max 0.41 x ID): set into the band; floor: culet 0.5 above the shank top + pavilion 0.46 W + crown + prong tips 0.6 = 5.98",
      "source": "knowledge/expert/gems_settings/cut_proportions.csv; recommend head_params; rings.json; DESIGN_INTENT.md round 1",
      "photo": "medium",
      "sketch": null,
@@ -347,7 +348,7 @@
     "frame_t": 0.95,
     "od": 10.6,
     "beads_per_gap": 1,
-    "z_table": 15.765
+    "z_table": 14.16
    },
    "path": null,
    "surface": {
@@ -404,7 +405,7 @@
     "frame_t": 1.05,
     "between_z": [
      10.87,
-     15.165
+     13.56
     ]
    },
    "path": null,
@@ -468,7 +469,7 @@
    "position": [
     0.0,
     0.0,
-    14.745
+    13.14
    ],
    "direction": [
     0,
@@ -493,7 +494,7 @@
    "position": [
     0.0,
     5.7,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -514,7 +515,7 @@
    "position": [
     1.3807,
     5.6775,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -535,7 +536,7 @@
    "position": [
     2.7367,
     5.4402,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -556,7 +557,7 @@
    "position": [
     3.8611,
     4.6692,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -577,7 +578,7 @@
    "position": [
     4.4566,
     3.4347,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -598,7 +599,7 @@
    "position": [
     4.6608,
     2.0709,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -619,7 +620,7 @@
    "position": [
     4.6992,
     0.6906,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -640,7 +641,7 @@
    "position": [
     4.6992,
     -0.6906,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -661,7 +662,7 @@
    "position": [
     4.6608,
     -2.0709,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -682,7 +683,7 @@
    "position": [
     4.4566,
     -3.4347,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -703,7 +704,7 @@
    "position": [
     3.8611,
     -4.6692,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -724,7 +725,7 @@
    "position": [
     2.7367,
     -5.4402,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -745,7 +746,7 @@
    "position": [
     1.3807,
     -5.6775,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -766,7 +767,7 @@
    "position": [
     -0.0,
     -5.7,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -787,7 +788,7 @@
    "position": [
     -1.3807,
     -5.6775,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -808,7 +809,7 @@
    "position": [
     -2.7367,
     -5.4402,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -829,7 +830,7 @@
    "position": [
     -3.8611,
     -4.6692,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -850,7 +851,7 @@
    "position": [
     -4.4566,
     -3.4347,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -871,7 +872,7 @@
    "position": [
     -4.6608,
     -2.0709,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -892,7 +893,7 @@
    "position": [
     -4.6992,
     -0.6906,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -913,7 +914,7 @@
    "position": [
     -4.6992,
     0.6906,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -934,7 +935,7 @@
    "position": [
     -4.6608,
     2.0709,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -955,7 +956,7 @@
    "position": [
     -4.4566,
     3.4347,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -976,7 +977,7 @@
    "position": [
     -3.8611,
     4.6692,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -997,7 +998,7 @@
    "position": [
     -2.7367,
     5.4402,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -1018,7 +1019,7 @@
    "position": [
     -1.3807,
     5.6775,
-    15.765
+    14.16
    ],
    "direction": [
     0,
@@ -1540,7 +1541,7 @@
   "id_mm": 17.32,
   "bottom_w": 2.0,
   "bottom_t": 1.7,
-  "head_top": 7.885,
+  "head_top": 6.28,
   "head_x": 11.0,
   "head_y": 13.0,
   "arms": 1,
@@ -1566,8 +1567,8 @@
    "element": "centre_setting",
    "photo": "cushion centre, prong, 4 prongs",
    "sketch": "no sketch",
-   "intent": "10.00 x 8.00 cushion girdle 6.09 above the finger, top 7.89",
-   "why": "the designers' head height (0.43 x ID); floor: culet 0.8 above the shank top + pavilion 0.46 W + crown + prong tips 0.6 = 7.39"
+   "intent": "10.00 x 8.00 cushion girdle 4.48 above the finger, top 6.28",
+   "why": "the 8.0 mm centre's physical minimum is above every training ring of 'solitaire_flat_band' (max 0.41 x ID): set into the band; floor: culet 0.5 above the shank top + pavilion 0.46 W + crown + prong tips 0.6 = 5.98"
   },
   {
    "element": "halo",
@@ -1575,6 +1576,13 @@
    "sketch": "no sketch",
    "intent": "26 x 1.20 on a cushion outline 9.40 x 11.40, pitch 1.38",
    "why": "grammar.yaml heads.head.halo; recommend halo OD"
+  },
+  {
+   "element": "shank",
+   "photo": "the head sits low",
+   "sketch": "-",
+   "intent": "the culet dips 1.41 into the band: the band bridges under the head, the culet in a closed pocket",
+   "why": "cad.plan.culet_pockets"
   },
   {
    "element": "stones[2] accent",
@@ -1606,7 +1614,7 @@
    "parts": [
     {
      "element": "centre_setting",
-     "above_finger_mm": 6.085,
+     "above_finger_mm": 4.48,
      "spec": "open basket: light reaches the pavilion; gallery rail 1.1 wire 0.55 above the finger (pairs/ring021); culet >= 0.8 above the finger"
     },
     {
@@ -1626,7 +1634,7 @@
     "frame_t": 1.05,
     "between_z": [
      10.87,
-     15.165
+     13.56
     ]
    }
   },
@@ -1644,6 +1652,6 @@
   "photo": null,
   "us": 7.0,
   "sketch_used": false,
-  "seconds": 2.8
+  "seconds": 2.2
  }
 }
