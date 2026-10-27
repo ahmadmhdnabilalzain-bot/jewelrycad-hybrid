@@ -912,6 +912,8 @@ class RenderJob:
     reframe: bool = False  # frame the piece smaller (retry ladder, for fill / edge_touch / center_offset)
     show_stones: bool = True  # False: the metal-only option, framed and lit exactly as the stones option
     studio: str | None = None  # None = STUDIO
+    conventional: bool = False  # the mesh is in the export convention already (a CAD ring, engine/cad FRAME): no
+    #                             pose guess (a spiral or an eternity ring has no head for the guess to find)
 
 
 def _rig_args(mk: str) -> dict:
@@ -974,7 +976,7 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
     studio = job.studio or STUDIO
     mx = studio == "matrix"  # the #296 library studio: light tent, measured gold, a real sweep
     cat = studio == "catalogue" or mx
-    M = pose_matrix(job.metal_mesh, kind)
+    M = np.eye(4) if job.conventional else pose_matrix(job.metal_mesh, kind)
     metal = job.metal_mesh.copy().apply_transform(M)
     work.mkdir(parents=True, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -2020,7 +2022,8 @@ OPTIONS = ("with_stones", "metal_only")  # founder, ledger #53: "the render shou
 def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: str | None = None,
                exposure: float = 0.0, reframe: bool = False, turntable: int = 0, name: str = "design",
                kind: str | None = None, vision=None, stone_material: str | None = None, seats=None,
-               options=OPTIONS, views: list | None = None, invent_stones: bool = True) -> list[Path]:
+               options=OPTIONS, views: list | None = None, invent_stones: bool = True,
+               conventional: bool = False) -> list[Path]:
     """engine/job.py step 12: the cast mesh + its `export.Stone` gems → two sets of approval renders from the same
     cameras (ledger #53): out_dir/with_stones/render_01.png … (a gem in every seat) and out_dir/metal_only/render_01.png
     … (the metal with its seats, prongs and holes empty by design), hero first, plus render_report.json with every
@@ -2031,7 +2034,8 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
     render key or an export alloy key; `karat` picks the karat alloy. preset defaults to $JOB_RENDER_PRESET or
     "final". `exposure` and `reframe` come from the retry ladder. `vision`: see `vision_provider` (default
     $JOB_RENDER_VISION); a view the render judge REJECTs is never offered. invent_stones=False (engine/job.py, #285):
-    only the job's own placements, a seat without one stays empty and fails the gate."""
+    only the job's own placements, a seat without one stays empty and fails the gate. conventional=True: the mesh
+    is already in the engine/cad FRAME, so no pose guess (RenderJob.conventional)."""
     import seat_stones as SS
     out_dir = Path(out_dir)
     material = stone_material or (gems[0].material if gems else "diamond")
@@ -2044,7 +2048,7 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
         job = RenderJob(mesh, stones, metal_key(metal, karat), kind=kind, preset=preset,
                         turntable=turntable if opt == options[0] else 0, name=f"{name}/{opt}",
                         exposure=float(exposure), reframe=bool(reframe), show_stones=opt == "with_stones",
-                        views=views)
+                        views=views, conventional=bool(conventional))
         if approval is not None:
             job.views = approval  # the second option: exactly the first one's approval views, same cameras
         rep = render(job, d, vision=vision)
