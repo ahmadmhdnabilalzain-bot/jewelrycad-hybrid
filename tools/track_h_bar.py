@@ -10,7 +10,8 @@ W1, W2, W3), measured on the intent engine/cad/intent.py designs from each recor
                         the range of the designer rings of the same archetype (knowledge/design_grammar/rings.json,
                         intent.exemplars); with fewer than 2 exemplars, the CONVENTIONS family range (recommend.FAMILY)
     H4  crisp vs flowing: every element marked crisp or flowing, and on the BUILT ring (cad.plan.build) every crisp
-                        element's edges turn >= 15 % tighter than every flowing element's (quality.soft_edge_map's turn
+                        element's edges turn >= 15 % tighter than every flowing element's, and every flowing element's edges keep at
+                        least half the edge radius the intent gives it (quality.soft_edge_map's turn
                         radius, the finish-metrics edge measure, attributed to the nearest part): the relative check
     H5  looks like the photo: the photo-vs-CAD sheet (tools/cad_compare.py's build and renders) scored on judge.py's
                         rubric by the session that looked at it (analysis/track_h/judge.json); the verdict is
@@ -45,6 +46,7 @@ import numpy as np  # noqa: E402
 
 KEYS = ("H1", "H2", "H3", "H6", "W1", "W2", "W3")
 US7_ID = 17.32
+FLOW_KEEP = 0.5     # H4: a flowing element's edges turn at least half its intended edge radius
 CRISP_MARGIN = 0.85  # H4: a crisp element's edges turn at least 15 % tighter than every flowing one's (not noise)
 TRACK = ROOT / "analysis" / "track_h"
 JUDGE = TRACK / "judge.json"
@@ -319,11 +321,15 @@ def h4(it, asm, mesh) -> dict:
         if len(r) >= 30:
             meas[el] = {"turn_r_mm": round(float(np.median(r)), 4), "points": int(len(r)),
                         "character": marked.get(el)}
+    radius = {e.name: (e.surface or {}).get("edge_radius") for e in it.elements}
+    soft = [el for el, m in meas.items() if m["character"] == "flowing" and radius.get(el) and
+            m["turn_r_mm"] < FLOW_KEEP * radius[el]]  # a flowing edge the build left sharper than half its round
     crisp = [m["turn_r_mm"] for m in meas.values() if m["character"] == "crisp"]
     flow = [m["turn_r_mm"] for m in meas.values() if m["character"] == "flowing"]
     ordered = not crisp or not flow or max(crisp) <= CRISP_MARGIN * min(flow)
     return {"unmarked": unmarked, "elements": meas, "crisp_max": max(crisp, default=None),
-            "flowing_min": min(flow, default=None), "pass": not unmarked and ordered}
+            "flowing_min": min(flow, default=None), "flowing_too_sharp": soft,
+            "pass": not unmarked and ordered and not soft}
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -487,7 +493,10 @@ def _cell(r: dict, h: str) -> str:
     if h == "H4":
         if x.get("error") or x.get("note"):
             return f"{mark} {x.get('error') or x.get('note')}"
-        return f"{mark} crisp ≤ {x['crisp_max']} < flowing ≥ {x['flowing_min']} mm"
+        if x["crisp_max"] is None:
+            return f"{mark} no crisp element; flowing edges ≥ {x['flowing_min']} mm" + \
+                (f" (too sharp: {', '.join(x['flowing_too_sharp'])})" if x["flowing_too_sharp"] else "")
+        return f"{mark} crisp ≤ {x['crisp_max']} vs flowing ≥ {x['flowing_min']} mm (needs ≤ {CRISP_MARGIN} ×)"
     if h == "H5":
         return f"{mark} {x.get('verdict') or 'not judged'}" + (f", min axis {x['min_axis']}" if x.get("min_axis") else "")
     if h == "H6":
