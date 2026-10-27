@@ -21,6 +21,7 @@ engine/cad/heads.py and measured on the built solid.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import math
 import sys
@@ -163,15 +164,40 @@ def _stone_frame(s):
     return np.c_[x, np.cross(d, x), d]
 
 
-def gem_mesh(s):
-    """The placed gem (heads.gem_solid) as a trimesh: girdle centre at s.position."""
+@functools.lru_cache(maxsize=64)
+def _gem_local(shape, L, W):
     import seats
     from cad import heads as H
-    L, W = (s.size_mm * 2)[:2] if len(s.size_mm) == 1 else s.size_mm
-    m = seats.manifold_to_trimesh(seats.cq_to_manifold(H.gem_solid(s.shape, L, W), 0.005, math.radians(5)))
-    zc = H.proportions(s.shape, min(s.size_mm))["girdle"] / 2
-    m.vertices = (m.vertices - [0, 0, zc]) @ _stone_frame(s).T + np.asarray(s.position)
+    m = seats.manifold_to_trimesh(seats.cq_to_manifold(H.gem_solid(shape, L, W), 0.005, math.radians(5)))
+    m.vertices = m.vertices - [0, 0, H.proportions(shape, W)["girdle"] / 2]
     return m
+
+
+def gem_mesh(s):
+    """The placed gem (heads.gem_solid) as a trimesh: girdle centre at s.position."""
+    L, W = (s.size_mm * 2)[:2] if len(s.size_mm) == 1 else s.size_mm
+    m = _gem_local(s.shape, float(L), float(W)).copy()
+    m.vertices = m.vertices @ _stone_frame(s).T + np.asarray(s.position)
+    return m
+
+
+class Owners:
+    """Which stone a metal point retains: the stone whose gem surface is nearest (a centre stone's own claws are not
+    a neighbouring melee's beads, whatever the centre's outline)."""
+
+    def __init__(self, stones):
+        from scipy.spatial import cKDTree
+        pts, ids = [], []
+        for k, s in enumerate(stones):
+            g = gem_mesh(s)
+            p = np.vstack([g.vertices, np.asarray(g.sample(max(200, int(g.area / 0.05 ** 2))))])
+            pts.append(p)
+            ids.append(np.full(len(p), k))
+        self.tree, self.ids = cKDTree(np.vstack(pts)), np.concatenate(ids)
+        self.index = {id(s): k for k, s in enumerate(stones)}
+
+    def of(self, P):
+        return self.ids[self.tree.query(P)[1]]
 
 
 def _sectors(pts, c, R):
@@ -201,8 +227,23 @@ def _distances(mesh, P, near=0.3, chunk=1000):
     return dist
 
 
-def measure_stone(s, metal, mt, others=(), part_kind=None):
-    """B1, B2, B3 of one stone."""
+def _outside_outline(shape, L, W, xy):
+    """How far each point lies outside the girdle outline, along its ray from the centre (mm; negative inside). The
+    real outline, so a princess's corner claws and a bezel's corners count (an ellipse missed them: a flat bezel top
+    has vertices only at its corners)."""
+    from cad import heads as H
+    o = H.outline_points(shape, L, W, 720)
+    a_o = np.arctan2(o[:, 1], o[:, 0])
+    k = np.argsort(a_o)
+    a_o, r_o = a_o[k], np.hypot(o[k, 0], o[k, 1])
+    a = np.arctan2(xy[:, 1], xy[:, 0])
+    r_at = np.interp(a, a_o, r_o, period=2 * np.pi)
+    return np.hypot(xy[:, 0], xy[:, 1]) - r_at
+
+
+def measure_stone(s, metal, mt, owners=None, part_kind=None, own_mt=None):
+    """B1, B2, B3 of one stone. own_mt: the metal of the stone's own setting part (its retainers; a halo melee's
+    beads, not the centre head's claw posts beside it), where the retainer tops are measured."""
     import seats
     from cad import heads as H
     W = min(s.size_mm)
@@ -225,16 +266,13 @@ def measure_stone(s, metal, mt, others=(), part_kind=None):
     pr = H.proportions(s.shape, W)
     seat_h = -(H.girdle_z(s.shape, W) + pr["girdle"] / 2)  # the seat plane, relative to the girdle centre
     top_h = pr["girdle"] / 2  # the girdle top
+    if own_mt is not None:
+        local = _crop(own_mt, c, Lm / 2 + 2.0)
     V = np.asarray(local.vertices) - c
     q = V @ R
-    lat = np.hypot(q[:, 0] / (Lm / 2), q[:, 1] / (W / 2))
-    near = (lat < 1.0 + 0.6 / (W / 2)) & (q[:, 2] > top_h - 0.05)
-    if len(others):  # only this stone's own retainers: metal nearer its girdle than any other stone's
-        mine = np.linalg.norm(V, axis=1) - Lm / 2
-        for oc, osz in others:
-            if np.linalg.norm(oc - c) < 1e-6:
-                continue
-            near &= mine <= np.linalg.norm(np.asarray(local.vertices) - oc, axis=1) - osz / 2
+    near = (_outside_outline(s.shape, Lm, W, q[:, :2]) < 0.6) & (q[:, 2] > top_h - 0.05)
+    if owners is not None:  # only this stone's own retainers: metal whose nearest gem is this one
+        near &= owners.of(np.asarray(local.vertices)) == owners.index[id(s)]
     tip = float(q[near, 2].max()) if near.any() else None
     ref = seat_h if Lm < 3.0 and part_kind != "bezel" else top_h
     return {"overlap": float(overlap), "gap": gap, "held": held, "bearing": bearing,
@@ -284,8 +322,12 @@ def run_variant(v):
         out["B6_body"] = {"bodies": bodies, "watertight": bool(mt.is_watertight), "status": metal.status().name}
         stones = asm.stones()
         sample = stones if len(stones) <= 16 else [stones[i] for i in np.linspace(0, len(stones) - 1, 16).astype(int)]
-        others = [(np.asarray(o.position, float), max(o.size_mm)) for o in stones]
-        per = [measure_stone(s, metal, mt, others, v["family"]) for s in sample]
+        owners = Owners(stones) if len(stones) > 1 else None
+        own = {}
+        if len(asm.parts) > 1:
+            from cad.types import Assembly
+            own = {p.name: seats.manifold_to_trimesh(Assembly([p]).union(0.005, 5.0)) for p in asm.parts if p.stones}
+        per = [measure_stone(s, metal, mt, owners, v["family"], own.get(s.part)) for s in sample]
         out["stones"], out["sampled"] = len(stones), len(sample)
         seated = [p["bearing"] >= 3 and p["held"] >= 3 for p in per]
         out["B1"] = {"seated_pct": round(100 * sum(seated) / len(per), 1),

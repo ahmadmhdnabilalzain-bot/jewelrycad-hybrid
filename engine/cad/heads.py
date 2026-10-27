@@ -338,6 +338,15 @@ def _claw_solid(base, girdle_pt, tip, d_base: float, d_tip: float, kind: str, no
     arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
     radii = d_base / 2 + (d_tip / 2 - d_base / 2) * arc / arc[-1]
     balls = [m3d.Manifold.sphere(float(r_), _segments(r_)).translate(p_.tolist()) for p_, r_ in zip(pts, radii)]
+    # the foot is cut flat across the post (a disc, not a sphere): a post meets the shank or the gallery square, and
+    # a domed foot read as a second, larger population of caps under the basket (radiant 3 mm: size CV 0.36, B6)
+    t1 = (pts[1] - pts[0]) / np.linalg.norm(pts[1] - pts[0])
+    u = np.cross(t1, [1.0, 0, 0] if abs(t1[0]) < 0.9 else [0, 1.0, 0])
+    u /= np.linalg.norm(u)
+    w = np.cross(t1, u)
+    a = np.linspace(0, 2 * math.pi, _segments(radii[0]), endpoint=False)[:, None]
+    ring = pts[0] + radii[0] * (np.cos(a) * u + np.sin(a) * w)
+    balls[0] = m3d.Manifold.hull_points(np.vstack([ring, ring + 0.01 * t1]).tolist())
     pieces = [m3d.Manifold.batch_hull([balls[i], balls[i + 1]]) for i in range(len(balls) - 1)]
     if kind == "tab":
         tabw = cq.Workplane("XY").box(d_tip * 1.6, d_tip * 1.6, d_tip * 0.7).translate(tuple(tip))
