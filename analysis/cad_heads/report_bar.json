@@ -1,0 +1,306 @@
+{
+ "bar_claw_round": {
+  "label": "claw round 6",
+  "faces": 362612,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 91.9
+ },
+ "bar_claw_oval": {
+  "label": "claw oval 6\u00d78.4",
+  "faces": 403012,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 92.8
+ },
+ "bar_claw_pear": {
+  "label": "claw pear 6\u00d79.3",
+  "faces": 436544,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 97.5
+ },
+ "bar_claw_marquise": {
+  "label": "claw marquise 6\u00d712",
+  "faces": 291018,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 89.9
+ },
+ "bar_claw_cushion": {
+  "label": "claw cushion 6\u00d76.6",
+  "faces": 422402,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 102.9
+ },
+ "bar_claw_princess": {
+  "label": "claw princess 6",
+  "faces": 295858,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 98.2
+ },
+ "bar_claw_emerald": {
+  "label": "claw emerald 6\u00d78.4",
+  "faces": 332714,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 91.5
+ },
+ "bar_claw_radiant": {
+  "label": "claw radiant 6\u00d77.5",
+  "faces": 321660,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 94.5
+ },
+ "bar_claw_asscher": {
+  "label": "claw asscher 6",
+  "faces": 330736,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 90.8
+ },
+ "bar_bezel_round": {
+  "label": "bezel round 6",
+  "faces": 297596,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 89.8
+ },
+ "bar_bezel_oval": {
+  "label": "bezel oval 6\u00d78.4",
+  "faces": 331134,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 93.4
+ },
+ "bar_bezel_pear": {
+  "label": "bezel pear 6\u00d79.3",
+  "faces": 318036,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 98.1
+ },
+ "bar_bezel_marquise": {
+  "label": "bezel marquise 6\u00d712",
+  "faces": 295988,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 95.0
+ },
+ "bar_bezel_cushion": {
+  "label": "bezel cushion 6\u00d76.6",
+  "faces": 344058,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 97.5
+ },
+ "bar_bezel_princess": {
+  "label": "bezel princess 6",
+  "faces": 289344,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 88.8
+ },
+ "bar_bezel_emerald": {
+  "label": "bezel emerald 6\u00d78.4",
+  "faces": 285278,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 97.2
+ },
+ "bar_bezel_radiant": {
+  "label": "bezel radiant 6\u00d77.5",
+  "faces": 285326,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 98.5
+ },
+ "bar_bezel_asscher": {
+  "label": "bezel asscher 6",
+  "faces": 286960,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 1,
+  "seconds": 76.6
+ },
+ "bar_halo_round": {
+  "label": "halo round 6.5",
+  "faces": 719170,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 21,
+  "seconds": 90.9
+ },
+ "bar_halo_oval": {
+  "label": "halo oval 6.5\u00d79.1",
+  "faces": 892770,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 25,
+  "seconds": 127.7
+ },
+ "bar_halo_pear": {
+  "label": "halo pear 6.5\u00d710.075",
+  "faces": 902768,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 26,
+  "seconds": 150.7
+ },
+ "bar_halo_marquise": {
+  "label": "halo marquise 6.5\u00d713",
+  "faces": 814778,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 29,
+  "seconds": 141.4
+ },
+ "bar_halo_cushion": {
+  "label": "halo cushion 6.5\u00d77.15",
+  "faces": 889016,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 24,
+  "seconds": 183.1
+ },
+ "bar_halo_princess": {
+  "label": "halo princess 6.5",
+  "faces": 746220,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 26,
+  "seconds": 142.4
+ },
+ "bar_halo_emerald": {
+  "label": "halo emerald 6.5\u00d79.1",
+  "faces": 827680,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 28,
+  "seconds": 109.6
+ },
+ "bar_halo_radiant": {
+  "label": "halo radiant 6.5\u00d78.125",
+  "faces": 787598,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 27,
+  "seconds": 120.2
+ },
+ "bar_halo_asscher": {
+  "label": "halo asscher 6.5",
+  "faces": 737814,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 23,
+  "seconds": 153.7
+ },
+ "bar_cluster_round": {
+  "label": "cluster round 2.5",
+  "faces": 785266,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 7,
+  "seconds": 159.3
+ },
+ "bar_cluster_oval": {
+  "label": "cluster oval 2.5\u00d73.5",
+  "faces": 773202,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 7,
+  "seconds": 100.7
+ },
+ "bar_cluster_pear": {
+  "label": "cluster pear 2.5\u00d73.875",
+  "faces": 612942,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 7,
+  "seconds": 117.1
+ },
+ "bar_cluster_marquise": {
+  "label": "cluster marquise 2.5\u00d75",
+  "faces": 582548,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 7,
+  "seconds": 130.3
+ },
+ "bar_cluster_cushion": {
+  "label": "cluster cushion 2.5\u00d72.75",
+  "faces": 775530,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 7,
+  "seconds": 157.1
+ },
+ "bar_cluster_princess": {
+  "label": "cluster princess 2.5",
+  "faces": 593834,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 7,
+  "seconds": 142.3
+ },
+ "bar_cluster_emerald": {
+  "label": "cluster emerald 2.5\u00d73.5",
+  "faces": 668320,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 7,
+  "seconds": 145.5
+ },
+ "bar_cluster_radiant": {
+  "label": "cluster radiant 2.5\u00d73.125",
+  "faces": 669790,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 7,
+  "seconds": 115.1
+ },
+ "bar_cluster_asscher": {
+  "label": "cluster asscher 2.5",
+  "faces": 710082,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 7,
+  "seconds": 150.0
+ },
+ "bar_pave_round": {
+  "label": "pave round 1.5",
+  "faces": 326442,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 14,
+  "seconds": 132.2
+ },
+ "bar_pave_band_round": {
+  "label": "pave_band round 1.5",
+  "faces": 484944,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 29,
+  "seconds": 137.8
+ }
+}

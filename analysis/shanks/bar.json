@@ -1,0 +1,629 @@
+{
+ "plain flat": {
+  "sizes": {
+   "5": {
+    "id_mm": 15.692,
+    "err": -0.002,
+    "bodies": 1,
+    "watertight": true
+   },
+   "7": {
+    "id_mm": 17.3177,
+    "err": -0.0019,
+    "bodies": 1,
+    "watertight": true
+   },
+   "9": {
+    "id_mm": 18.9436,
+    "err": -0.0016,
+    "bodies": 1,
+    "watertight": true
+   },
+   "12": {
+    "id_mm": 21.3819,
+    "err": -0.0017,
+    "bodies": 1,
+    "watertight": true
+   }
+  },
+  "min_t": 1.7599999999999998,
+  "finish": {
+   "castability": "pass",
+   "surface_noise_um": 0.19,
+   "normal_jitter_deg": 0.0
+  },
+  "house_level": true,
+  "failing": [],
+  "castability": "pass",
+  "faces": 325076,
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C5": true,
+  "seconds": 106
+ },
+ "plain d": {
+  "sizes": {
+   "5": {
+    "id_mm": 15.6931,
+    "err": -0.0009,
+    "bodies": 1,
+    "watertight": true
+   },
+   "7": {
+    "id_mm": 17.3188,
+    "err": -0.0008,
+    "bodies": 1,
+    "watertight": true
+   },
+   "9": {
+    "id_mm": 18.9441,
+    "err": -0.0011,
+    "bodies": 1,
+    "watertight": true
+   },
+   "12": {
+    "id_mm": 21.3824,
+    "err": -0.0012,
+    "bodies": 1,
+    "watertight": true
+   }
+  },
+  "min_t": 1.7599999999999998,
+  "finish": {
+   "castability": "pass",
+   "surface_noise_um": 0.51,
+   "normal_jitter_deg": 0.09
+  },
+  "house_level": true,
+  "failing": [],
+  "castability": "pass",
+  "faces": 59648,
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C5": true,
+  "seconds": 61
+ },
+ "plain knife": {
+  "sizes": {
+   "5": {
+    "id_mm": 15.6918,
+    "err": -0.0022,
+    "bodies": 1,
+    "watertight": true
+   },
+   "7": {
+    "id_mm": 17.3174,
+    "err": -0.0022,
+    "bodies": 1,
+    "watertight": true
+   },
+   "9": {
+    "id_mm": 18.9435,
+    "err": -0.0017,
+    "bodies": 1,
+    "watertight": true
+   },
+   "12": {
+    "id_mm": 21.3819,
+    "err": -0.0017,
+    "bodies": 1,
+    "watertight": true
+   }
+  },
+  "min_t": 1.7599771359885086,
+  "finish": {
+   "castability": "warn",
+   "surface_noise_um": 0.34,
+   "normal_jitter_deg": 0.01
+  },
+  "house_level": true,
+  "failing": [],
+  "castability": "warn",
+  "faces": 273798,
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C5": true,
+  "seconds": 85
+ },
+ "plain comfort": {
+  "sizes": {
+   "5": {
+    "id_mm": 15.693,
+    "err": -0.001,
+    "bodies": 1,
+    "watertight": true
+   },
+   "7": {
+    "id_mm": 17.3186,
+    "err": -0.001,
+    "bodies": 1,
+    "watertight": true
+   },
+   "9": {
+    "id_mm": 18.9437,
+    "err": -0.0015,
+    "bodies": 1,
+    "watertight": true
+   },
+   "12": {
+    "id_mm": 21.3823,
+    "err": -0.0013,
+    "bodies": 1,
+    "watertight": true
+   }
+  },
+  "min_t": 1.5999999999999996,
+  "finish": {
+   "castability": "pass",
+   "surface_noise_um": 0.54,
+   "normal_jitter_deg": 0.27
+  },
+  "house_level": true,
+  "failing": [],
+  "castability": "pass",
+  "faces": 46832,
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C5": true,
+  "seconds": 60
+ },
+ "plain taper": {
+  "sizes": {
+   "5": {
+    "id_mm": 15.692,
+    "err": -0.002,
+    "bodies": 1,
+    "watertight": true
+   },
+   "7": {
+    "id_mm": 17.3179,
+    "err": -0.0017,
+    "bodies": 1,
+    "watertight": true
+   },
+   "9": {
+    "id_mm": 18.9435,
+    "err": -0.0017,
+    "bodies": 1,
+    "watertight": true
+   },
+   "12": {
+    "id_mm": 21.3819,
+    "err": -0.0017,
+    "bodies": 1,
+    "watertight": true
+   }
+  },
+  "min_t": 1.7000000000000028,
+  "finish": {
+   "castability": "pass",
+   "surface_noise_um": 0.18,
+   "normal_jitter_deg": 0.0
+  },
+  "house_level": true,
+  "failing": [],
+  "castability": "pass",
+  "faces": 323536,
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C5": true,
+  "seconds": 97
+ },
+ "plain pave": {
+  "sizes": {
+   "5": {
+    "id_mm": 15.6915,
+    "err": -0.0025,
+    "bodies": 1,
+    "watertight": true
+   },
+   "7": {
+    "id_mm": 17.3172,
+    "err": -0.0024,
+    "bodies": 1,
+    "watertight": true
+   },
+   "9": {
+    "id_mm": 18.9431,
+    "err": -0.0021,
+    "bodies": 1,
+    "watertight": true
+   },
+   "12": {
+    "id_mm": 21.3817,
+    "err": -0.0019,
+    "bodies": 1,
+    "watertight": true
+   }
+  },
+  "min_t": 1.2000000000000028,
+  "finish": {
+   "castability": "pass",
+   "surface_noise_um": 0.28,
+   "normal_jitter_deg": 0.0
+  },
+  "house_level": true,
+  "failing": [],
+  "castability": "pass",
+  "faces": 470752,
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C5": true,
+  "seconds": 137
+ },
+ "open": {
+  "sizes": {
+   "5": {
+    "id_mm": 15.6915,
+    "err": -0.0025,
+    "bodies": 1,
+    "watertight": true
+   },
+   "7": {
+    "id_mm": 17.3177,
+    "err": -0.0019,
+    "bodies": 1,
+    "watertight": true
+   },
+   "9": {
+    "id_mm": 18.9435,
+    "err": -0.0017,
+    "bodies": 1,
+    "watertight": true
+   },
+   "12": {
+    "id_mm": 21.382,
+    "err": -0.0016,
+    "bodies": 1,
+    "watertight": true
+   }
+  },
+  "min_t": 1.7600000000000033,
+  "finish": {
+   "castability": "warn",
+   "surface_noise_um": 0.13,
+   "normal_jitter_deg": 0.0
+  },
+  "house_level": true,
+  "failing": [],
+  "castability": "warn",
+  "faces": 280468,
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C5": true,
+  "seconds": 89
+ },
+ "split": {
+  "sizes": {
+   "5": {
+    "id_mm": 15.6915,
+    "err": -0.0025,
+    "bodies": 1,
+    "watertight": true
+   },
+   "7": {
+    "id_mm": 17.3174,
+    "err": -0.0022,
+    "bodies": 1,
+    "watertight": true
+   },
+   "9": {
+    "id_mm": 18.9432,
+    "err": -0.002,
+    "bodies": 1,
+    "watertight": true
+   },
+   "12": {
+    "id_mm": 21.3817,
+    "err": -0.0019,
+    "bodies": 1,
+    "watertight": true
+   }
+  },
+  "min_t": 1.7587310562642866,
+  "finish": {
+   "castability": "warn",
+   "surface_noise_um": 0.36,
+   "normal_jitter_deg": 0.0
+  },
+  "house_level": true,
+  "failing": [],
+  "castability": "warn",
+  "faces": 429526,
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C5": true,
+  "seconds": 119
+ },
+ "bypass": {
+  "sizes": {
+   "5": {
+    "id_mm": 15.6919,
+    "err": -0.0021,
+    "bodies": 1,
+    "watertight": true
+   },
+   "7": {
+    "id_mm": 17.3176,
+    "err": -0.002,
+    "bodies": 1,
+    "watertight": true
+   },
+   "9": {
+    "id_mm": 18.9431,
+    "err": -0.0021,
+    "bodies": 1,
+    "watertight": true
+   },
+   "12": {
+    "id_mm": 21.3819,
+    "err": -0.0017,
+    "bodies": 1,
+    "watertight": true
+   }
+  },
+  "min_t": 0.9990771568061092,
+  "finish": {
+   "castability": "pass",
+   "surface_noise_um": 0.43,
+   "normal_jitter_deg": 0.0
+  },
+  "house_level": true,
+  "failing": [],
+  "castability": "pass",
+  "faces": 427734,
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C5": true,
+  "seconds": 115
+ },
+ "crossover": {
+  "sizes": {
+   "5": {
+    "id_mm": 15.6918,
+    "err": -0.0022,
+    "bodies": 1,
+    "watertight": true
+   },
+   "7": {
+    "id_mm": 17.3178,
+    "err": -0.0018,
+    "bodies": 1,
+    "watertight": true
+   },
+   "9": {
+    "id_mm": 18.9433,
+    "err": -0.0019,
+    "bodies": 1,
+    "watertight": true
+   },
+   "12": {
+    "id_mm": 21.3817,
+    "err": -0.0019,
+    "bodies": 1,
+    "watertight": true
+   }
+  },
+  "min_t": 0.999350494978076,
+  "finish": {
+   "castability": "warn",
+   "surface_noise_um": 0.45,
+   "normal_jitter_deg": 0.0
+  },
+  "house_level": true,
+  "failing": [],
+  "castability": "warn",
+  "faces": 676024,
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C5": true,
+  "seconds": 328
+ },
+ "spiral": {
+  "sizes": {
+   "5": {
+    "id_mm": 15.692,
+    "err": -0.002,
+    "bodies": 1,
+    "watertight": true
+   },
+   "7": {
+    "id_mm": 17.3178,
+    "err": -0.0018,
+    "bodies": 1,
+    "watertight": true
+   },
+   "9": {
+    "id_mm": 18.9431,
+    "err": -0.0021,
+    "bodies": 1,
+    "watertight": true
+   },
+   "12": {
+    "id_mm": 21.3817,
+    "err": -0.0019,
+    "bodies": 1,
+    "watertight": true
+   }
+  },
+  "min_t": 0.9995545960598804,
+  "finish": {
+   "castability": "pass",
+   "surface_noise_um": 0.36,
+   "normal_jitter_deg": 0.01
+  },
+  "house_level": true,
+  "failing": [],
+  "castability": "pass",
+  "faces": 737546,
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C5": true,
+  "seconds": 205
+ },
+ "multirow": {
+  "sizes": {
+   "5": {
+    "id_mm": 15.6922,
+    "err": -0.0018,
+    "bodies": 1,
+    "watertight": true
+   },
+   "7": {
+    "id_mm": 17.3178,
+    "err": -0.0018,
+    "bodies": 1,
+    "watertight": true
+   },
+   "9": {
+    "id_mm": 18.9432,
+    "err": -0.002,
+    "bodies": 1,
+    "watertight": true
+   },
+   "12": {
+    "id_mm": 21.3818,
+    "err": -0.0018,
+    "bodies": 1,
+    "watertight": true
+   }
+  },
+  "min_t": 0.9990312986478465,
+  "finish": {
+   "castability": "pass",
+   "surface_noise_um": 0.34,
+   "normal_jitter_deg": 0.0
+  },
+  "house_level": true,
+  "failing": [],
+  "castability": "pass",
+  "faces": 1166012,
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C5": true,
+  "seconds": 292
+ },
+ "twist (H6)": {
+  "sizes": {
+   "5": {
+    "id_mm": 15.6913,
+    "err": -0.0027,
+    "bodies": 1,
+    "watertight": true
+   },
+   "7": {
+    "id_mm": 17.3173,
+    "err": -0.0023,
+    "bodies": 1,
+    "watertight": true
+   },
+   "9": {
+    "id_mm": 18.943,
+    "err": -0.0022,
+    "bodies": 1,
+    "watertight": true
+   },
+   "12": {
+    "id_mm": 21.3816,
+    "err": -0.002,
+    "bodies": 1,
+    "watertight": true
+   }
+  },
+  "min_t": 1.2000003387451166,
+  "finish": {
+   "castability": "pass",
+   "surface_noise_um": 0.26,
+   "normal_jitter_deg": 0.0
+  },
+  "house_level": true,
+  "failing": [],
+  "castability": "pass",
+  "faces": 595080,
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C5": true,
+  "seconds": 138
+ },
+ "eye (H2)": {
+  "sizes": {
+   "5": {
+    "id_mm": 15.6917,
+    "err": -0.0023,
+    "bodies": 1,
+    "watertight": true
+   },
+   "7": {
+    "id_mm": 17.3175,
+    "err": -0.0021,
+    "bodies": 1,
+    "watertight": true
+   },
+   "9": {
+    "id_mm": 18.9433,
+    "err": -0.0019,
+    "bodies": 1,
+    "watertight": true
+   },
+   "12": {
+    "id_mm": 21.3817,
+    "err": -0.0019,
+    "bodies": 1,
+    "watertight": true
+   }
+  },
+  "min_t": 0.9993979590956013,
+  "finish": {
+   "castability": "pass",
+   "surface_noise_um": 0.55,
+   "normal_jitter_deg": 0.03
+  },
+  "house_level": true,
+  "failing": [],
+  "castability": "pass",
+  "faces": 697030,
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C5": true,
+  "seconds": 151
+ },
+ "cuff": {
+  "sizes": {
+   "cuff 50.8": {
+    "id_mm": 50.813,
+    "err": 0.013,
+    "bodies": 1,
+    "watertight": true
+   }
+  },
+  "min_t": null,
+  "finish": {
+   "castability": "pass",
+   "surface_noise_um": 0.29,
+   "normal_jitter_deg": 0.0
+  },
+  "house_level": true,
+  "failing": [],
+  "castability": "pass",
+  "faces": 349288,
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C5": true,
+  "seconds": 96
+ }
+}

@@ -56,10 +56,13 @@ SOLDER_TEXT = 'All findings and solder at the ordered karat; alloy at or above t
 NO_875 = {'eu', 'uk', 'gb', 'india', 'in'}  # Vienna Convention / UK / BIS have no 875 grade
 DIAMOND_DENSITY = 3.52  # g/cm3; carat estimates assume diamond
 
-# gem proportions as a fraction of the girdle width: table, crown height, girdle thickness, pavilion depth
-CUTS = {'round': (0.57, 0.162, 0.03, 0.431), 'oval': (0.55, 0.14, 0.03, 0.43), 'pear': (0.55, 0.14, 0.03, 0.43),
+# gem proportions as a fraction of the girdle width: table, crown height, girdle thickness, pavilion depth. Inside the
+# published ranges (track B bar B5, tools/track_b_bar.py): the round is GIA Excellent (table 56 %, crown 34.3°, pavilion
+# 40.76°, depth 61.1 %), the fancy cuts the trade's ideal table and depth ranges (#289)
+CUTS = {'round': (0.56, 0.15, 0.03, 0.431), 'oval': (0.55, 0.14, 0.03, 0.43), 'pear': (0.55, 0.14, 0.03, 0.43),
         'marquise': (0.55, 0.14, 0.03, 0.43), 'cushion': (0.60, 0.15, 0.03, 0.50),
-        'princess': (0.70, 0.10, 0.03, 0.60), 'emerald': (0.65, 0.12, 0.03, 0.45),
+        'princess': (0.70, 0.10, 0.03, 0.60), 'emerald': (0.65, 0.12, 0.03, 0.47),
+        'asscher': (0.65, 0.12, 0.03, 0.47), 'radiant': (0.65, 0.12, 0.03, 0.49),
         'baguette': (0.65, 0.10, 0.03, 0.45)}
 LAYERS = [('Metal', (212, 175, 55)), ('Stones', (185, 225, 255)), ('Findings', (160, 160, 160)),
           ('Reference', (255, 90, 90)), ('Inlays', (20, 20, 20))]

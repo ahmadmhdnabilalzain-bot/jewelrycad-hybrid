@@ -1,0 +1,60 @@
+[
+ {
+  "row": "milgrain / beaded edge",
+  "designer": "1.stl (shank_lower_half)",
+  "designer_pitch_mm": 0.475,
+  "designer_count": 166,
+  "ours_pitch_mm": 0.442,
+  "ours_build": {
+   "bead_d": 0.5,
+   "pitch_mm": 0.4487,
+   "beads": 112,
+   "pitch_cv": 0.0,
+   "source": "CONVENTIONS \u00a73\u2013\u00a74; techniques.yaml milgrain / filigree / granulation / twisted_wire.rope"
+  },
+  "dev": -0.069,
+  "E6": true
+ },
+ {
+  "row": "granules",
+  "designer": "1.stl (head_top_4mm)",
+  "designer_pitch_mm": 0.498,
+  "designer_count": 290,
+  "ours_pitch_mm": 0.502,
+  "ours_build": {
+   "d": 0.48,
+   "granules": 21,
+   "source": "CONVENTIONS \u00a73\u2013\u00a74; techniques.yaml milgrain / filigree / granulation / twisted_wire.rope",
+   "plate_mm": 0.4
+  },
+  "dev": 0.008,
+  "E6": true
+ },
+ {
+  "row": "filigree wire",
+  "designer": "011.stl",
+  "designer_pitch_mm": null,
+  "designer_wire_mm": 0.246,
+  "ours_wire_mm": 0.27,
+  "dev": 0.098,
+  "E6": true
+ },
+ {
+  "row": "filigree wire",
+  "designer": "TAKIM 6.stl",
+  "designer_pitch_mm": null,
+  "designer_wire_mm": 0.246,
+  "ours_wire_mm": 0.27,
+  "dev": 0.098,
+  "E6": true
+ },
+ {
+  "row": "filigree wire",
+  "designer": "1 KOCANLi.stl",
+  "designer_pitch_mm": null,
+  "designer_wire_mm": 0.299,
+  "ours_wire_mm": 0.27,
+  "dev": -0.097,
+  "E6": true
+ }
+]

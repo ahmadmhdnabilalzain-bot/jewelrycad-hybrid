@@ -5,6 +5,7 @@ import sys
 
 # first, before any other import: run from engine/cad, engine/cad/types.py would shadow the stdlib `types`
 sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != os.path.dirname(os.path.abspath(__file__))]
+import math
 import time
 import warnings
 from pathlib import Path
@@ -18,13 +19,16 @@ import shank as S  # noqa: E402
 import shanks as C  # noqa: E402
 
 warnings.filterwarnings('ignore', message='.*outside designer range.*')
+# pass bar C7: built against the real contract (engine/cad/types.py), never shanks.py's stand-in
+assert C.Part.__module__ == 'cad.types' and C.StonePlacement.__module__ == 'cad.types', C.Part.__module__
 CHORD = 0.01  # the export chord is 0.005; the checks do not need it, and it halves the time
 
 
 def check(p, gap_min=None, stones=0):
     t0 = time.time()
     part = C.build(p)[0]
-    assert part.role == 'shank' and part.shape.isValid(), f'{p.style}: not a valid solid'
+    valid = part.shape.isValid() if hasattr(part.shape, 'isValid') else part.shape.status().name == 'NoError'
+    assert part.role == 'shank' and valid, f'{p.style}: not a valid solid'
     cat = 'cuff' if p.style == 'cuff' else 'ring'
     m = C.to_mesh(part.shape, chord=CHORD, bore_r=None if cat == 'cuff' else p.id_mm / 2)
     size = C.measure(m, cat)
@@ -54,6 +58,24 @@ check(C.ShankParams('crossover', us7, family='thin'))
 check(C.ShankParams('spiral', us7, family='thin', turns=2), gap_min=C.COIL_GAP_MM)
 check(C.ShankParams('multirow', us7, family='thin', rows=3), gap_min=C.COIL_GAP_MM)
 check(C.ShankParams('cuff', 50.8, family='wide'))  # sized on the inner oval's minor axis (shank.piece_size)
+# the bypass shapes the photos asked for (#334's baseline): H6's twist (the shoulders meet the head +-1.2 off centre)
+# and H2's eye (two passes 3.4 apart at the head, each tip sweeping into the other pass)
+_, m = check(C.ShankParams('twist', us7, family='pave', twist_mm=1.2))
+V = m.vertices
+for sgn in (1, -1):  # the shoulder at +-20 deg from the head sits on its own side of the centre line
+    a = np.radians(sgn * 20.0)
+    sel = np.abs(V[:, :2] @ np.array([math.cos(a), -math.sin(a)])) < 0.15
+    sel &= V[:, :2] @ np.array([math.sin(a), math.cos(a)]) > 0
+    zc = (V[sel, 2].max() + V[sel, 2].min()) / 2
+    print(f'twist: shoulder at {sgn * 20:+.0f} deg centred at z {zc:+.2f}')
+    assert abs(abs(zc) - 1.2) < 0.15 and np.sign(zc) == -sgn, 'the twist shoulders meet the head offset'
+eye, m = check(C.ShankParams('eye', us7, family='thin', eye_open=3.4))
+V = m.vertices[(np.abs(m.vertices[:, 0]) < 0.1) & (m.vertices[:, 1] > 0)]
+zs = np.sort(V[:, 2])
+gap = np.diff(zs).max()
+print(f'eye: opening at the head {gap:.2f}')
+assert abs(gap - 3.4) < 0.1, 'the eye is open by eye_open at the head'
+assert eye.shape.genus() == 2, 'the eye bypass has the finger hole and the eye (genus 2)'
 
 # 2. profiles and taper: knife, D, comfort (needs >= 1.5 of depth), a shank tapering from 2.0 x 1.7 to 3.6 x 2.3
 for prof, kw in (('knife', {}), ('d', {}), ('comfort', dict(thickness_bottom=1.6, thickness_top=2.0))):
@@ -80,11 +102,13 @@ try:
 except ValueError:
     pass
 
-# 4. sizes: US 5 and 12 exact for the strand styles too
-for us in (5, 12):
+# 4. sizes (pass bar C1: +-0.05 at US 5, 7, 9 and 12) for the strand styles too
+for us in (5, 9, 12):
     d = S.ring_size_to_id(us=us)
     check(C.ShankParams('split', d))
     check(C.ShankParams('bypass', d, family='thin'), gap_min=C.SIDE_CLEARANCE_MM)
+    check(C.ShankParams('twist', d, family='pave'))
+    check(C.ShankParams('eye', d, family='thin'))
 
 # 5. the floors: no shank under T 1.0; a cuff opening outside 25-35 mm is refused
 for bad in (C.ShankParams('plain', us7, thickness_bottom=0.8), C.ShankParams('cuff', 50.8, cuff_gap_mm=15.0),
@@ -103,4 +127,55 @@ p = C.fit(ref)
 print('fit:', p.style, p.family, round(p.thickness_bottom, 3), p.fit_report)
 assert p.style == 'bypass' and p.id_mm == us7
 check(p, gap_min=C.SIDE_CLEARANCE_MM)
+
+# shoulders that rise into the head: up to the head's underside + the sink where the head is over the band, bridged
+# between claws, falling back past the head and inward under the stone, one slope, never thinner than the band
+th = np.arange(0.0, 181.0)
+gap = np.full(len(th), np.nan)
+gap[10:21] = 1.0
+gap[14:16] = np.nan                  # between two claws: bridged
+t_new, reach = C.shoulder_rise(th, np.full(len(th), 1.7), gap)
+lift = t_new - 1.7
+assert reach == 20.0 and abs(lift[15] - (1.0 + C.RISE_SINK_MM)) < 0.02, (reach, lift[15])
+assert lift[0] < 0.01, 'under the stone (inward of the head metal) the band stays the band'
+assert np.all(lift >= 0) and np.all(lift[int(20 + C.RISE_BLEND_DEG + 3 * C.RISE_SMOOTH_DEG) + 1:] < 1e-3), 'falls back past the head'
+assert np.all(np.diff(lift[int(np.argmax(lift)):]) <= 1e-12), 'one slope down, away from the head'
+far = np.where(np.isfinite(gap), 3.0, np.nan)
+assert C.shoulder_rise(th, np.full(len(th), 1.7), far)[1] is None, 'a high head is not reached by a shoulder'
+print('shoulder_rise OK')
+
+# 7. pass bar C4: each designer ring's measured section (analysis/D_classic_rings_sizing, W along the finger x T
+#    radial, every 15 deg from the bottom over its shank) rebuilt within 0.1 mm at the ring's own size
+def section_at(m, b, bore_r):
+    """W and T of the mesh's section in the half plane b degrees from the bottom (shanks frame)."""
+    import trimesh
+    a = np.radians(180.0 - b)
+    u = np.array([-math.sin(a), math.cos(a), 0.0])
+    segs = trimesh.intersections.mesh_plane(m, np.array([math.cos(a), math.sin(a), 0.0]), [0, 0, 0])
+    P = segs.reshape(-1, 3)
+    P = P[P @ u > 0]
+    return np.ptp(P[:, 2]), (P @ u).max() - bore_r
+
+
+D = HERE.parents[1] / 'analysis' / 'D_classic_rings_sizing' / 'sections'
+SHANK_RANGE = {'01': 135, 'ADCAD-323': 105, 'Five-Stone Bar Ring - Ready for printable - 3D Model': 90,
+               'Ring008A1': 120, 'Ring021': 135, 'Ring_StarkHouse_175': 75, 'Rg112Nf': 90}
+worst = 0.0
+for stem, hi in SHANK_RANGE.items():
+    js = __import__('json').loads((D / f'{stem}_ring.json').read_text())
+    prof = {int(k): v for k, v in js['profile_deg_from_bottom'].items() if v and int(k) <= hi}
+    sec = [(b, v['width'], v['radial_extent']) for b, v in sorted(prof.items())]
+    sec.append((180.0, sec[-1][1], sec[-1][2]))  # the head end (not compared): the last shank section held
+    idm = float(js['inner_diameter_mm'])
+    part = C.build(C.ShankParams('plain', idm, family='thin', section=tuple(sec)))[0]
+    m = C.to_mesh(part.shape, chord=CHORD, bore_r=idm / 2)
+    errs = []
+    for b, v in sorted(prof.items()):
+        w, t = section_at(m, b, idm / 2)
+        errs.append(max(abs(w - v['width']), abs(t - v['radial_extent'])))
+    worst = max(worst, max(errs))
+    print(f'C4 {stem[:22]:22s} ID {C.measure(m):.3f} ({idm}) {len(errs)} sections, worst {max(errs):.3f} mm')
+    assert max(errs) <= 0.1, f'{stem}: a section {max(errs):.3f} off the designer file'
+    assert abs(C.measure(m) - idm) <= 0.05
+print(f'C4: every designer section within {worst:.3f} mm (bar 0.1)')
 print('test_shanks OK')
