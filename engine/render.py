@@ -912,7 +912,13 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
     studio = job.studio or STUDIO
     mx = studio == "matrix"  # the #296 library studio: light tent, measured gold, a real sweep
     cat = studio == "catalogue" or mx
-    M = np.eye(4) if job.conventional else pose_matrix(job.metal_mesh, kind)
+    if job.conventional:  # already in the FRAME: no pose guess, but it still stands on the floor (z = 0), or the
+        # sweep hides everything under the bore's centre (H3's band bottom, 2026-10-27)
+        lo, hi = job.metal_mesh.bounds
+        M = np.eye(4)
+        M[:3, 3] = -np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]])
+    else:
+        M = pose_matrix(job.metal_mesh, kind)
     metal = job.metal_mesh.copy().apply_transform(M)
     work.mkdir(parents=True, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=True)
