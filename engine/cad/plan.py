@@ -482,27 +482,20 @@ def _corners(P: np.ndarray, z=None) -> np.ndarray:
     return P[sorted(idx)]
 
 
-def _carrier_at(d: dict, theta: float, y: float, path: dict, w: float) -> tuple[float, float]:
-    """The band's centre line (y) and width at the signed angle theta nearest y: the shank's own (a bypass twist's
-    side runs on -y), or an eye bypass's pass nearest the foot (its strand runs past 360 deg)."""
-    th = np.asarray(path["theta"], float)
-    yv = np.asarray(path["y"], float)
-    sgn = -1.0 if (path.get("mirror") == "anti" and theta < 0) else 1.0
-    best = (sgn * float(np.interp(abs(theta), th, yv)), w)
-    sh = next(e for e in d["elements"] if e["name"] == "shank")
-    if sh["params"].get("layout") != "eye":
-        return best
-    best = None
-    for a in d["elements"]:
-        if not a["template"].endswith(".arm"):
-            continue
-        at = np.asarray(a["path"]["theta"], float)
-        for k in (-360.0, 0.0, 360.0):
-            if at.min() <= theta + k <= at.max():
-                c = (float(np.interp(theta + k, at, a["path"]["y"])), float(np.interp(theta + k, at, a["path"]["w"])))
-                if best is None or abs(c[0] - y) < abs(best[0] - y):
-                    best = c
-    return best or (0.0, w)
+def _carrier_at(d: dict, theta: float, y: float, path: dict, w: float, t: float) -> tuple[float, float, float]:
+    """The band's centre line (y), width and thickness at the signed angle theta nearest y: the shank's own (a bypass twist's
+    side runs on -y) or, when the band parts into arms (a split's spread shoulders, an eye bypass's strand running past
+    360 deg), the arm nearest the foot."""
+    def at(p_, th_):
+        t_ = np.asarray(p_["theta"], float)
+        if p_.get("mirror", True):
+            sgn = -1.0 if (p_.get("mirror") == "anti" and th_ < 0) else 1.0
+            return [tuple(sgn ** (q == "y") * float(np.interp(abs(th_), t_, p_[q])) for q in ("y", "w", "t"))]
+        return [tuple(float(np.interp(th_ + k, t_, p_[q])) for q in ("y", "w", "t"))
+                for k in (-360.0, 0.0, 360.0) if t_.min() <= th_ + k <= t_.max()]
+    arms = [a for a in d["elements"] if a["template"].endswith(".arm") and a.get("path")]
+    cands = [c for a in arms for c in at(a["path"], theta)] or at(path, theta)
+    return min(cands, key=lambda c: abs(c[0] - y)) if cands else (0.0, w, t)
 
 
 def build_posts(d: dict, feet: np.ndarray, name: str, diameter: float) -> Part:
@@ -521,7 +514,7 @@ def build_posts(d: dict, feet: np.ndarray, name: str, diameter: float) -> Part:
         # into the band's body, whatever its section: a D or court profile's dome falls away from the centre line
         # (H6's posts at 1.35 of a 1.8 half width ended above the dome), so the post ends POST_DEPTH of the
         # thickness in and within the middle half of the width
-        yc, w = _carrier_at(d, math.degrees(math.atan2(f[0], f[2])), float(f[1]), path, w)
+        yc, w, t = _carrier_at(d, math.degrees(math.atan2(f[0], f[2])), float(f[1]), path, w, t)
         y = float(np.clip(f[1], yc - max(0.0, POST_Y_FRAC * w / 2), yc + max(0.0, POST_Y_FRAC * w / 2)))
         a = math.atan2(f[0], f[2])
         rr = r_in + max(diameter / 2 + 0.1, min(t - POST_SINK_MM, POST_DEPTH * t))
