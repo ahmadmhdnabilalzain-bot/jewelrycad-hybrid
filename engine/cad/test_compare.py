@@ -96,7 +96,39 @@ def test_session_provider_waits_then_answers():
             raise AssertionError("an older build's answers judged a new sheet")
 
 
+def test_zooms_and_detail():
+    """The sheet's zoom rows are the photo's own pixels (a crop, never invented), and a photo too coarse to count
+    its melee asks for a closer one."""
+    import numpy as np
+    from PIL import Image
+    from types import SimpleNamespace as NS
+    with tempfile.TemporaryDirectory() as tmp:
+        a = np.full((400, 600, 3), 255, np.uint8)
+        a[100:300, 150:450] = 90  # the piece: 300 px wide
+        a[150, 200] = 0           # one dark pixel: it must survive the crop exactly
+        p = Path(tmp) / "photo.png"
+        Image.fromarray(a).save(p)
+        im = Image.open(p)
+        x0, y0, x1, y1 = C.subject_box(im, pad=0)
+        assert (x0, y0, x1, y1) == (150, 100, 449, 299), (x0, y0, x1, y1)
+        z = C.zooms(im)
+        assert len(z) == 4 and any((np.asarray(q) == 0).all(axis=2).any() for q in z)
+        out, _ = C.sheet(p, [p, p], Path(tmp) / "sheet.jpg", size=200)
+        assert Image.open(out).size == (200 * 4, (200 + 28) * 3)  # photo + 2 renders, 4 photo zooms, 4 CAD zooms
+        spec = NS(stones=[NS(size_mm_est=None, size_rel=0.07, size_ref="finger_id")])
+        small = np.full((400, 600, 3), 255, np.uint8)
+        small[100:300, 200:440] = 90  # 240 px (+4 % pad) over a 20.9 mm ring: ~12 px/mm, 0.8 mm melee ~10 px
+        Image.fromarray(small).save(p)
+        coarse = C.detail(p, spec, 17.32)
+        assert coarse["verdict"] == "warn" and "closer" in coarse["request"], coarse
+        big = np.full((800, 1200, 3), 255, np.uint8)
+        big[200:600, 300:900] = 90
+        Image.fromarray(big).save(p)
+        assert C.detail(p, spec, 17.32)["verdict"] == "pass"
+
+
 if __name__ == "__main__":
+    test_zooms_and_detail()
     test_mismatches_and_corrections()
     test_session_provider_waits_then_answers()
     test_the_reading_alone_is_wrong_and_the_judge_fixes_it()

@@ -1563,6 +1563,14 @@ def step_cad_build(d, karat, stones):
 COMPARE_VIEWS = ('hero', 'front', 'top')
 
 
+def step_photo_detail(pre, mask, spec, target_id):
+    """How many pixels the photo gives its smallest stones (engine/cad/compare.detail): below 10 the counts are
+    uncertain and the customer is asked for a closer photo."""
+    C = _need('cad.compare', "the founder's review of H6")
+    rep = C.detail(pre, spec, float(target_id or 17.32), mask)
+    return rep, rep
+
+
 def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat):
     """Photo vs CAD (engine/cad/compare.py): the ring rendered beside the photo, the judge's structural answers for
     both, the mismatches and the corrections they call for. A missing answer (development: the session judges)
@@ -1697,6 +1705,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         pre, mask = steps.run('preprocess', step_preprocess, photo, job_dir, gated, module_name='preprocess')
         spec = steps.run('understand', step_understand, photo, spec_key, understand_provider,
                          required=False, module_name='understand')
+        detail = steps.run('photo_detail', step_photo_detail, pre, mask, spec, target_id, required=False,
+                           module_name='cad.compare') if spec is not None else None
+        if detail and detail.get('request'):  # too coarse to count the small stones: ask, never invent them
+            report.setdefault('photo_requests', []).append(detail['request'])
         if n_copies(spec) >= 2:
             one = steps.run('one_copy', step_one_copy, photo, job_dir, spec, required=False, module_name='preprocess')
             if one is not None:
@@ -1727,7 +1739,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                                                                               stone_type, cut_seats, karat, floor,
                                                                               ring_size, (pre, mask))
         else:
-            built = cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo, job_dir,
+            built = cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, pre or photo, job_dir,
                                  intent, judge, design, colour) if cad else None
             if cad and built is None:
                 failed = next((r for r in reversed(steps.records) if r['step'].startswith('cad_')), None)

@@ -23,7 +23,10 @@ KEYS = ("H1", "H2", "H3", "H6", "W1", "W2", "W3")
 
 
 def photo_of(inputs: Path, key: str) -> Path:
-    for p in (inputs / f"{key}_photo.jpg", inputs / f"{key}.input.png", inputs / f"{key}.jpg"):
+    """The customer's original photo first (full resolution: H2's and H3's are 2600 px where the Tripo input is
+    a 420-730 px crop), else the Tripo input."""
+    originals = sorted(inputs.glob(f"{key}_photo.*"))
+    for p in originals + [inputs / f"{key}.input.png", inputs / f"{key}.jpg"]:
         if p.exists():
             return p
     raise FileNotFoundError(f"no photo for {key} in {inputs}")
