@@ -148,6 +148,23 @@ def _loop(path: dict, lo: float = 0.0, hi: float = 180.0):
     return out
 
 
+def _side(path: dict, lo: float, hi: float, sign: float) -> dict:
+    """One side's samples from theta lo to hi (sign +1: the +X side, -1: mirrored), in sweep order."""
+    th = np.asarray(path["theta"], float)
+    keep = (th >= lo - 1e-9) & (th <= hi + 1e-9)
+    if not keep[np.argmin(np.abs(th - lo))]:
+        keep[np.argmin(np.abs(th - lo))] = True
+    out = {k: np.asarray(path[k], float)[keep] for k in ("w", "t", "y", "r_in")}
+    t = th[keep]
+    if t[0] > lo + 1e-6:  # start exactly at the opening: interpolate the first section
+        out = {k: np.r_[np.interp(lo, th, np.asarray(path[k], float)), v] for k, v in out.items()}
+        t = np.r_[lo, t]
+    out["theta"] = t * sign
+    if sign < 0:
+        out = {k: v[::-1] for k, v in out.items()}
+    return out
+
+
 def _sweep_band(seg: dict, profile: str, edge: float, closed: bool):
     """Sweep one band segment in the shank library's frame and return it in the ring frame. The ring frame's
     point at angle theta (0 = head) is (r sin θ, y, r cos θ); in the library's frame (finger Z, head +Y) that is
@@ -200,8 +217,15 @@ def build_bands(d: dict, report: list) -> list[Part]:
         # a closed band as two open sweeps (OCC's periodic pipe shell is not reliable), one through the head and
         # one through the bottom, overlapping 20° on each side: the assembly's union fuses them
         path = _head_end(shank["path"], shank["params"])
-        parts.append(Part("shank", "shank", _sweep_band(_loop(path, 0.0, 100.0), prof, edge, closed=False),
-                          meta={"template": shank["template"], "how": "band through the head, ±100°"}))
+        op = float(shank["params"].get("head_open_deg") or 0.0)
+        if op > 0.0:  # a low head's culet dips below the band top (intent: head_open_deg): a notch under it
+            for side, sgn in (("r", 1.0), ("l", -1.0)):
+                parts.append(Part(f"shank_{side}", "shank", _sweep_band(_side(path, op, 100.0, sgn), prof, edge,
+                                                                       closed=False),
+                                  meta={"template": shank["template"], "how": f"band from {op}° to 100°, notched under the culet"}))
+        else:
+            parts.append(Part("shank", "shank", _sweep_band(_loop(path, 0.0, 100.0), prof, edge, closed=False),
+                              meta={"template": shank["template"], "how": "band through the head, ±100°"}))
         parts.append(Part("shank_bottom", "shank", _sweep_band(_loop(path, 80.0, 180.0), prof, edge, closed=False),
                           meta={"template": shank["template"], "how": "band through the bottom, 80-180°"}))
     elif shank["params"].get("layout") == "spiral":
