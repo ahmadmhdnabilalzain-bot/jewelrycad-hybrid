@@ -158,5 +158,16 @@
    "outcome": "pass",
    "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
   }
- }
+ },
+ "heavy": [
+  "CB03",
+  "CB04",
+  "CB05",
+  "CB08",
+  "CB09",
+  "CB11",
+  "mermaid",
+  "pavedome"
+ ],
+ "heavy_rule": "pav\u00e9-heavy, one per shard: >= 4000 s on the 16-core workflow runner (run 5), or an hour or more per attempt in step_seats in-session (CB04: 3885 s on 1d1208b, dry run)"
 }

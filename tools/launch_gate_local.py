@@ -74,13 +74,27 @@ def costs(path: Path = TIMINGS) -> dict[str, float]:
             if v.get('seconds')}
 
 
-def shard_ids(ids: list[str], n: int, cost: dict[str, float] | None = None) -> list[list[str]]:
-    """n shards of the runnable ids, balanced by the last measured wall time (greedy longest-first; unknown designs
-    cost DEFAULT_COST). Deterministic: every session that computes it from the same commit gets the same split."""
+def heavy_ids(path: Path = TIMINGS) -> list[str]:
+    """The pavé-heavy designs (the timings file's `heavy` list: an hour or more per attempt in surface_pave, or
+    >= 4000 s on the 16-core workflow runner): one per shard, so no session holds two of them."""
+    return list(json.loads(path.read_text()).get('heavy', [])) if path.exists() else []
+
+
+def shard_ids(ids: list[str], n: int, cost: dict[str, float] | None = None, heavy=(),
+              solo: bool = False) -> list[list[str]]:
+    """n shards of the runnable ids. The heavy designs go first, one per shard (solo: alone in their shard, the
+    other designs share the remaining shards); then the rest by the last measured wall time (greedy longest-first;
+    unknown designs cost DEFAULT_COST). Deterministic: every session that computes it from the same commit gets
+    the same split."""
     cost = cost or {}
     load, out = [0.0] * n, [[] for _ in range(n)]
-    for d in sorted(ids, key=lambda d: (-cost.get(d, DEFAULT_COST), d)):
-        k = min(range(n), key=lambda j: (load[j], j))
+    hv = sorted((d for d in ids if d in set(heavy)), key=lambda d: (-cost.get(d, DEFAULT_COST), d))
+    for i, d in enumerate(hv):
+        out[i % n].append(d)
+        load[i % n] += cost.get(d, DEFAULT_COST)
+    open_ = [j for j in range(n) if not (solo and out[j])] or list(range(n))
+    for d in sorted((d for d in ids if d not in set(hv)), key=lambda d: (-cost.get(d, DEFAULT_COST), d)):
+        k = min(open_, key=lambda j: (load[j], j))
         out[k].append(d)
         load[k] += cost.get(d, DEFAULT_COST)
     order = {d: i for i, d in enumerate(ids)}
@@ -98,11 +112,13 @@ def c_runnable_ids(only: str = '') -> list[str]:
     return [i for i in ids if i in want] if want else ids
 
 
-def select(shard: str | None, only: str, part: str = 'ab') -> tuple[list[str], tuple[int, int] | None]:
+def select(shard: str | None, only: str, part: str = 'ab',
+           solo: bool = False) -> tuple[list[str], tuple[int, int] | None]:
     ids = c_runnable_ids(only) if part == 'c' else G.runnable_ids(G.plan(), only)
     if shard:
         i, n = parse_shard(shard)
-        return shard_ids(ids, n, costs(TIMINGS_C if part == 'c' else TIMINGS))[i - 1], (i, n)
+        tf = TIMINGS_C if part == 'c' else TIMINGS
+        return shard_ids(ids, n, costs(tf), heavy_ids(tf), solo)[i - 1], (i, n)
     return ids, None
 
 
@@ -269,17 +285,19 @@ def watch(cmd: list[str], env: dict, log: Path, mem_cap_gb: float, kill_gb: floa
             'peak_rss_gb': round(max(peak, ru.ru_maxrss * 1024) / GB, 2), 'killed': killed}
 
 
-def child(design_id: str, src: Path, out: Path, vision: str, max_seconds: float, part: str = 'ab') -> int:
+def child(design_id: str, src: Path, out: Path, vision: str, max_seconds: float, part: str = 'ab',
+          cad: bool = False) -> int:
     """In the child process: the workflow's `launch_gate.py run` (or part C's `c-run`) for one design."""
+    kw = {'cad': True} if cad else None
     if part == 'c':
         import launch_gate_c as C
         C.MAX_SECONDS = min(C.MAX_SECONDS, max_seconds)
         des = DATA / 'designer'
-        res = C.run(design_id, src, des if des.exists() else None, out, vision)
+        res = C.run(design_id, src, des if des.exists() else None, out, vision, job_kwargs=kw)
         print(json.dumps({k: res.get(k) for k in ('id', 'outcome', 'reason', 'seconds')}))
         return 0
     G.MAX_SECONDS = max_seconds
-    res = G.run(design_id, src, out, vision)
+    res = G.run(design_id, src, out, vision, job_kwargs=kw)
     print(json.dumps({k: res.get(k) for k in ('id', 'outcome', 'failing', 'attempts', 'seconds')}))
     return 0
 
@@ -305,7 +323,8 @@ def run_one(design_id: str, run_dir: Path, a, part: str = 'ab') -> dict:
         'OPENBLAS_NUM_THREADS': os.environ.get('OPENBLAS_NUM_THREADS', '4'),
         'PYTHONUNBUFFERED': '1'}
     cmd = [sys.executable, str(Path(__file__).resolve()), '_child', '--id', design_id, '--src', str(src),
-           '--out', str(out), '--vision', a.vision, '--max-seconds', str(a.max_seconds), '--part', part]
+           '--out', str(out), '--vision', a.vision, '--max-seconds', str(a.max_seconds), '--part', part] \
+        + (['--cad'] if a.cad else [])
     m = watch(cmd, env, run_dir / 'logs' / f"{'c-' if part == 'c' else ''}{design_id}.log", a.mem_cap_gb, a.kill_gb, a.max_seconds + 1800)
     m['fetch_seconds'] = fetch_s
     f = out / 'result.json'
@@ -334,8 +353,18 @@ def bundle_path(run: str, shard: tuple[int, int] | None, bundles: Path = BUNDLES
     return bundles / run / (f'c-{name}' if part == 'c' else name)
 
 
+def cad_supported() -> bool:
+    """Whether this checkout's run_job has the full-CAD path (its `cad` argument, #334)."""
+    import inspect
+    sys.path.insert(0, str(ROOT / 'engine'))
+    import job
+    return 'cad' in inspect.signature(job.run_job).parameters
+
+
 def run_shard(a, part: str = 'ab') -> Path:
-    ids, shard = select(a.shard, a.only, part)
+    if a.cad and not cad_supported():
+        raise SystemExit('--cad: this checkout\'s engine/job.run_job has no `cad` argument (the full-CAD path, #334)')
+    ids, shard = select(a.shard, a.only, part, a.solo)
     sha, dirty = engine_sha()
     path = Path(a.bundle) if a.bundle else bundle_path(a.run, shard, part=part)
     run_dir = ROOT / 'jobs' / 'launch_gate' / a.run
@@ -344,7 +373,7 @@ def run_shard(a, part: str = 'ab') -> Path:
     if b and b.get('engine_sha') != sha:
         raise SystemExit(f"{path}: ran on {b.get('engine_sha')}, this checkout is {sha}: --resume needs the same commit")
     b = b or {'kind': KIND_C if part == 'c' else KIND, 'run': a.run, 'shard': list(shard) if shard else None, 'only': a.only or None,
-              'engine_sha': sha, 'dirty': dirty, 'vision': a.vision, 'tripo_calls': 0,
+              'engine_sha': sha, 'dirty': dirty, 'vision': a.vision, 'cad': a.cad, 'tripo_calls': 0,
               'host': {'cpus': os.cpu_count(), 'mem_gb': round(os.sysconf('SC_PHYS_PAGES')
                                                                * os.sysconf('SC_PAGE_SIZE') / GB, 1)},
               'limits': {'mem_cap_gb': a.mem_cap_gb, 'kill_gb': a.kill_gb, 'max_seconds': a.max_seconds},
@@ -395,6 +424,8 @@ def merge(paths: list[Path], out: Path, allow_mixed: bool = False, only: str = '
     if len(shas) > 1 and not allow_mixed:
         raise SystemExit(f'the shards ran on different engine commits {shas}: the gate needs one commit '
                          '(--allow-mixed to merge anyway, for a look only)')
+    if len({bool(b.get('cad')) for b in bs}) > 1 and not allow_mixed:
+        raise SystemExit('some shards ran with --cad and some without: one construction path per gate run')
     results, metrics, owner = {}, {}, {}
     for b in sorted(bs, key=lambda b: b.get('finished') or ''):  # a later re-run of a design wins
         for d, r in b['results'].items():
@@ -414,7 +445,7 @@ def merge(paths: list[Path], out: Path, allow_mixed: bool = False, only: str = '
     meta = {'shas': shas, 'dirty': any(b.get('dirty') for b in bs), 'bundles': [b['_file'] for b in bs],
             'shards': have, 'n': sorted(ns), 'missing': missing, 'vision': sorted({b['vision'] for b in bs}),
             'host': bs[0].get('host'), 'limits': bs[0].get('limits'), 'run': sorted({b['run'] for b in bs}),
-            'partial': bool(only) or any(b.get('only') for b in bs)}
+            'partial': bool(only) or any(b.get('only') for b in bs), 'cad': any(b.get('cad') for b in bs)}
     timings = {'engine_sha': os.environ['GITHUB_SHA'], 'designs': {
         d: {'seconds': m.get('seconds'), 'peak_rss_gb': m.get('peak_rss_gb'), 'outcome': results[d]['outcome']}
         for d, m in sorted(metrics.items())}}
@@ -442,7 +473,8 @@ def results_md(res: dict, metrics: dict, meta: dict) -> str:
          f"{' of ' + '/'.join(map(str, meta['n'])) if meta['n'] else ''}, {len(metrics)} designs reported).** "
          f"`tools/launch_gate_local.py` in Claude sessions ({meta['host']['cpus']} cores, {meta['host']['mem_gb']} GB; "
          f"address-space cap {meta['limits']['mem_cap_gb']} GB, kill at {meta['limits']['kill_gb']} GB), engine {sha}, "
-         f"{res['at']}. Judge: {', '.join(meta['vision'])}. Cached meshes only: 0 Tripo calls, 0 credits. "
+         f"{res['at']}. Construction: {'full CAD (--cad)' if meta.get('cad') else 'mesh path'}. "
+         f"Judge: {', '.join(meta['vision'])}. Cached meshes only: 0 Tripo calls, 0 credits. "
          f"Total design time {tot / 3600:.1f} h, peak memory {peak:.1f} GB.", '']
     if meta['missing']:
         L += [f"**Missing shards:** {len(meta['missing'])} runnable designs have no result yet and count as crashed: "
@@ -580,12 +612,15 @@ def main(argv=None) -> int:
     p = sub.add_parser('plan', help='the shard split')
     p.add_argument('--shards', type=int, default=5)
     p.add_argument('--only', default='')
+    p.add_argument('--solo', action='store_true', help='each heavy design alone in its shard')
     f = sub.add_parser('fetch', help='cached meshes + photos over REST')
     f.add_argument('--shard')
     f.add_argument('--only', default='')
+    f.add_argument('--solo', action='store_true')
     run_args = argparse.ArgumentParser(add_help=False)
     r = run_args
     r.add_argument('--shard', help='i/n, e.g. 2/5')
+    r.add_argument('--solo', action='store_true', help='the split of plan --solo (use the same in every session)')
     r.add_argument('--only', default='', help='these ids only (space or comma separated)')
     r.add_argument('--run', required=True, help='a run name, the same in every session (e.g. r18)')
     r.add_argument('--bundle', help=f'bundle file (default {BUNDLES.relative_to(ROOT)}/<run>/shard-i-of-n.json)')
@@ -595,6 +630,7 @@ def main(argv=None) -> int:
     r.add_argument('--mem-cap-gb', type=float, default=13.0, help='RLIMIT_AS per design (0 = none)')
     r.add_argument('--kill-gb', type=float, default=14.0, help='kill the design above this tree RSS')
     r.add_argument('--max-seconds', type=float, default=G.MAX_SECONDS, help='no new attempt after this')
+    r.add_argument('--cad', action='store_true', help='the full-CAD path: run_job(cad=True), #334')
     sub.add_parser('run', parents=[run_args], help='the guarded jobs of one shard (or --only) → a shard bundle')
     m = sub.add_parser('merge', help='shard bundles → launch_gate.json, LAUNCH_GATE_REPORT.md, RESULTS.md')
     m.add_argument('bundles', nargs='+')
@@ -607,6 +643,7 @@ def main(argv=None) -> int:
         x.add_argument('--shards', type=int, default=5)
         x.add_argument('--shard')
         x.add_argument('--only', default='')
+        x.add_argument('--solo', action='store_true')
     cr = sub.add_parser('c-run', parents=[run_args], help='part C pairs of one shard → a c-shard bundle')
     cm = sub.add_parser('c-merge', help='part C shard bundles → PART_C_REPORT.md, part_c.json')
     cm.add_argument('bundles', nargs='+')
@@ -625,24 +662,27 @@ def main(argv=None) -> int:
     c.add_argument('--vision', default='recorded')
     c.add_argument('--max-seconds', type=float, default=G.MAX_SECONDS)
     c.add_argument('--part', choices=('ab', 'c'), default='ab')
+    c.add_argument('--cad', action='store_true')
     a = ap.parse_args(argv)
     if a.cmd == 'plan':
         ids = G.runnable_ids(G.plan(), a.only)
-        cost = costs()
-        for i, s in enumerate(shard_ids(ids, a.shards, cost), 1):
+        cost, hv = costs(), heavy_ids()
+        for i, s in enumerate(shard_ids(ids, a.shards, cost, hv, a.solo), 1):
             est = sum(cost.get(d, DEFAULT_COST) for d in s) / 3600
-            print(f'{i}/{a.shards}: {len(s)} designs, ~{est:.1f} h: {" ".join(s)}')
+            print(f'{i}/{a.shards}: {len(s)} designs, ~{est:.1f} h: '
+                  f'{" ".join(d + ("*" if d in hv else "") for d in s)}')
+        print('* pavé-heavy (one per shard; analysis/launch_gate/local_timings.json `heavy`)')
     elif a.cmd == 'fetch':
-        for d in select(a.shard, a.only)[0]:
+        for d in select(a.shard, a.only, solo=a.solo)[0]:
             print(d, [str(x.relative_to(ROOT)) for x in fetch(d, DATA / 'in' / d)])
     elif a.cmd == 'run':
         print(run_shard(a))
     elif a.cmd == 'c-plan':
         ids = c_runnable_ids(a.only)
-        for i, sh in enumerate(shard_ids(ids, a.shards, costs(TIMINGS_C)), 1):
+        for i, sh in enumerate(shard_ids(ids, a.shards, costs(TIMINGS_C), heavy_ids(TIMINGS_C), a.solo), 1):
             print(f'{i}/{a.shards}: {len(sh)} pairs: {" ".join(sh)}')
     elif a.cmd == 'c-fetch':
-        ids = select(a.shard, a.only, 'c')[0]
+        ids = select(a.shard, a.only, 'c', a.solo)[0]
         for d in ids:
             print(d, [str(x.relative_to(ROOT)) for x in c_fetch(d, DATA / 'c_in' / d)])
         if any(not d.startswith('H') for d in ids):
@@ -662,7 +702,7 @@ def main(argv=None) -> int:
         print((Path(a.out) / 'RESULTS.md').read_text())
         return 0 if res['verdict'] == 'PASS' else 1
     else:
-        return child(a.id, Path(a.src), Path(a.out), a.vision, a.max_seconds, a.part)
+        return child(a.id, Path(a.src), Path(a.out), a.vision, a.max_seconds, a.part, a.cad)
     return 0
 
 

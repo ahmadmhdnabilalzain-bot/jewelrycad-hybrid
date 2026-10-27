@@ -81,9 +81,12 @@ with `tools/launch_gate_local.py`. Each design runs the same `tools/launch_gate.
 1. **One engine commit.** Every session checks out the same commit (the freeze; for development runs, current
    `main`), then `uv sync` and `bash render/setup.sh`, and the self-checks
    `cd tools && uv run python test_launch_gate.py && uv run python test_launch_gate_local.py`.
-2. **Split.** `uv run python tools/launch_gate_local.py plan --shards 5` prints the split: greedy longest-first on
-   the last measured wall time per design (`analysis/launch_gate/local_timings.json`, refreshed from every merge),
-   deterministic, so every session computes the same split. Each session takes one shard.
+2. **Split.** `uv run python tools/launch_gate_local.py plan --shards 5` prints the split, deterministic, so every
+   session computes the same one. The **pavé-heavy** designs (`heavy` in `analysis/launch_gate/local_timings.json`:
+   CB03, CB04, CB05, CB08, CB09, CB11, mermaid, pavedome, about an hour or more of `step_seats` per attempt) go first,
+   one per shard; `--solo` gives each its own shard (e.g. `--shards 10 --solo`: 8 heavy shards + 2 for the other
+   41). The rest is balanced greedy longest-first on the last measured wall time per design (refreshed from every
+   merge's `timings.json`). Each session takes one shard; pass the same `--solo` to `fetch` and `run`.
 3. **Run a shard.** `uv run python tools/launch_gate_local.py run --shard 2/5 --run r18` fetches each cached mesh and
    photo over REST (`gh api`, asset ids; `gh release download` and GraphQL are blocked by the session proxy) into
    `data/launch_gate/in/`, then runs each design in its own child process:
@@ -95,7 +98,12 @@ with `tools/launch_gate_local.py`. Each design runs the same `tools/launch_gate.
    Job folders and logs go to `jobs/launch_gate/<run>/` (gitignored). The shard bundle
    `analysis/launch_gate/local/<run>/shard-<i>-of-<n>.json` (every result.json + wall time + peak memory) is
    rewritten after every design; an interrupted session re-runs the same command with `--resume`.
-   A sub-set: `--only CB04,CB18` (writes `subset.json`).
+   A sub-set: `--only CB04,CB18` (writes `subset.json`). **`--cad`** runs every job on the full-CAD path
+   (`run_job(cad=True)`, #334; refused on an engine without it; a merge never mixes CAD and mesh-path shards).
+   **Known limit (mesh path):** a pavé-heavy ring's `step_seats` costs about 65 min per attempt on 4 cores (CB04
+   3885 s, mostly the castability guard re-running `surface_pave` for the fields it closes), so about 3–4 attempts
+   of its ladder fit in `--max-seconds` (4.5 h). Since #361 the surface fit is compiled (`engine/surface_fit.py`):
+   before, CB04's first attempt did not leave `step_seats` in 86 min. Rings move to the full-CAD path with #334.
 4. **Hand in.** The session commits only its bundle and pushes it on its own branch (small JSON; the job folders stay
    in the container).
 5. **Merge.** The coordinator gathers the bundles in one checkout (`git checkout <branch> -- analysis/launch_gate/local/<run>`

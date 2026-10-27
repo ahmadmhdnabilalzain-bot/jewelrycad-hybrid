@@ -21,6 +21,14 @@ def test_shards_cover_every_design_once():
         loads = [sum(cost[d] for d in s) for s in sh]
         assert max(loads) - min(loads) <= max(cost.values()), (n, loads)  # greedy longest-first bound
         assert sh == L.shard_ids(list(ids), n, dict(cost))  # deterministic across sessions
+    heavy = ids[:4]
+    for n in (5, 8):
+        sh = L.shard_ids(ids, n, cost, heavy)
+        assert all(sum(d in heavy for d in s) <= 1 for s in sh), 'two heavy designs in one shard'
+        assert sorted(d for s in sh for d in s) == sorted(ids)
+    solo = L.shard_ids(ids, 6, cost, heavy, solo=True)
+    assert sum(len(s) == 1 and s[0] in heavy for s in solo) == 4 and sorted(d for s in solo for d in s) == sorted(ids)
+    assert set(L.heavy_ids()) >= {'CB04', 'CB08', 'mermaid', 'pavedome'}
     for bad in ('0/5', '6/5', '2', 'a/b'):
         try:
             L.parse_shard(bad)
@@ -28,7 +36,7 @@ def test_shards_cover_every_design_once():
         except SystemExit:
             pass
     assert L.parse_shard('2/5') == (2, 5)
-    print(f'shards: {len(ids)} designs split 1/3/5/7 ways, each once')
+    print(f'shards: {len(ids)} designs split 1/3/5/7 ways, each once; heavy designs one per shard (or solo)')
 
 
 def test_watchdog_kills_a_runaway(tmp):
@@ -108,6 +116,22 @@ def test_bundle_and_merge(tmp):
     # a full merge with a shard missing: the missing designs are crashed, never skipped
     res = L.merge([bundles / 'shard-1-of-2.json'], tmp / 'rep2')
     assert len(res['merge']['missing']) == len(ids) - 2 and res['parts']['A']['crashed'] >= len(ids) - 2
+    # --cad needs run_job(cad=...) (#334); shards of both construction paths never merge
+    import argparse
+    if not L.cad_supported():
+        try:
+            L.run_shard(argparse.Namespace(cad=True, shard=None, only=want[0], solo=False), 'ab')
+            raise AssertionError('--cad must stop before any design runs on an engine without the CAD path')
+        except SystemExit as e:
+            assert 'cad' in str(e)
+    b2 = json.loads((bundles / 'shard-2-of-2.json').read_text())
+    (bundles / 'shard-2-of-2.json').write_text(json.dumps(b2 | {'cad': True}))
+    try:
+        L.merge([bundles], tmp / 'rep4')
+        raise AssertionError('CAD and mesh-path shards must not merge')
+    except SystemExit as e:
+        assert 'cad' in str(e)
+    (bundles / 'shard-2-of-2.json').write_text(json.dumps(b2))
     # shards from two engine commits are refused
     b = json.loads((bundles / 'shard-2-of-2.json').read_text()) | {'engine_sha': 'other'}
     (bundles / 'shard-2-of-2.json').write_text(json.dumps(b))
