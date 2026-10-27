@@ -1,8 +1,7 @@
 """The blind designer rings (release blind-holdout-v1, holdout_targets.zip) measured exactly as
-tools/design_grammar_learn.py measures the training rings, for the track H bar's H3 (#295): the designer range of a
-type is the training rings of that archetype PLUS these, each sample compared leave-one-out (never against its own
-designer file). The intent itself never reads this file (intent.exemplars reads rings.json only), so the blind
-targets stay out of what the engine learns.
+tools/design_grammar_learn.py measures the training rings, shown beside the track H bar's H3 (#295) for information
+only: the blind designer files are sealed (BLIND_HOLDOUT.md) and feed no range, rule or calibration. The intent never
+reads this file (intent.exemplars reads rings.json only).
 
 usage: uv run python tools/holdout_rings_learn.py --targets data/holdout/targets --out knowledge/design_grammar/holdout_rings.json
 """

@@ -7,8 +7,9 @@ W1, W2, W3), measured on the intent engine/cad/intent.py designs from each recor
     H2  hidden sides:   the intent specifies the back, the underside and the gallery, and every element is joined
                         to the band through a shaped joint (one piece)
     H3  like a designer: head height / ID, bottom band width / ID and shoulder taper (W at 90 deg / W at 180) inside
-                        the range of the designer rings of the same archetype (knowledge/design_grammar/rings.json,
-                        intent.exemplars); with fewer than 2 exemplars, the CONVENTIONS family range (recommend.FAMILY)
+                        the range of the TRAINING designer rings of the same archetype (rings.json, intent.exemplars;
+                        the blind designer files feed no range, BLIND_HOLDOUT.md); with fewer than 2, the CONVENTIONS
+                        family range (recommend.FAMILY). The sample's own blind file is shown beside, never used
     H4  crisp vs flowing: every element marked crisp or flowing, and on the BUILT ring (cad.plan.build) every crisp
                         element's edges turn >= 15 % tighter than every flowing element's, and every flowing element's edges keep at
                         least half the edge radius the intent gives it (quality.soft_edge_map's turn
@@ -220,22 +221,17 @@ def _intent_taper(it) -> float | None:
 HOLDOUT = ROOT / "knowledge" / "design_grammar" / "holdout_rings.json"
 
 
-def designer_rings(archetype: str, spec, key: str, own: bool = True) -> dict:
-    """The designer rings of this archetype (or the same head style): the training rings (intent.exemplars) and the
-    blind designer rings (tools/holdout_rings_learn.py); own=False leaves the sample's own designer file out."""
+def designer_rings(archetype: str, spec, key: str = "") -> dict:
+    """The designer rings of this archetype (or the same head style): the training rings only (intent.exemplars,
+    rings.json). The blind designer files (holdout_rings.json, H1-H7) never feed a range (BLIND_HOLDOUT.md); a
+    sample's own file is reported beside, for information."""
     from cad import intent as I
-    ex = dict(I.exemplars(archetype, spec))
-    hs = spec.head.style if spec.head else None
-    for h, r in (json.loads(HOLDOUT.read_text()) if HOLDOUT.exists() else {}).items():
-        sp = r.get("spec") or {}
-        if (own or h != key) and (sp.get("archetype") == archetype or (hs and sp.get("head") == hs)):
-            ex[f"holdout:{h}"] = r
-    return ex
+    return dict(I.exemplars(archetype, spec))
 
 
-def _ranges(spec, it, key: str, own: bool) -> tuple[dict, list]:
+def _ranges(spec, it, key: str) -> tuple[dict, list]:
     import recommend as R
-    ex = designer_rings(it.archetype, spec, key, own)
+    ex = designer_rings(it.archetype, spec, key)
     ID = it.id_mm
     ours = {"head_height": it.expect["head_top"] / ID, "band_width": it.expect["bottom_w"] / ID,
             "shoulder_taper": _intent_taper(it)}
@@ -263,18 +259,16 @@ def _ranges(spec, it, key: str, own: bool) -> tuple[dict, list]:
 
 
 def h3(spec, it, key: str = "") -> dict:
-    """The bar's range is the designer files of the type, the sample's own file among them (it is one of the
-    designer files); the leave-one-out ranges (without it) are reported beside."""
-    axes, ex = _ranges(spec, it, key, own=True)
-    loo, _ = _ranges(spec, it, key, own=False)
+    """Inside the range of the training designer rings of the type (the blind files excluded, every one of them);
+    the sample's own blind designer file is reported beside, never used."""
+    axes, ex = _ranges(spec, it, key)
     own = (json.loads(HOLDOUT.read_text()) if HOLDOUT.exists() else {}).get(key)
     if own:
         for k, v in (("head_height", own["head"]["top_id"]), ("band_width", own["bottom"]["w_id"]),
                      ("shoulder_taper", _designer_taper(own))):
             axes[k]["own_designer"] = None if v is None else round(v, 3)
     fails = [k for k, v in axes.items() if not v["pass"]]
-    return {"archetype": it.archetype, "exemplars": ex, "axes": axes, "failing": fails, "pass": not fails,
-            "leave_one_out": {k: {"range": v["range"], "pass": v["pass"]} for k, v in loo.items()}}
+    return {"archetype": it.archetype, "exemplars": ex, "axes": axes, "failing": fails, "pass": not fails}
 
 
 # ---------------------------------------------------------------------------------------------------------
