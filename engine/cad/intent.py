@@ -624,6 +624,11 @@ def band(spec, rec, fit, archetype: str, report: list, overrides: dict | None = 
         gap_mul = float(np.mean(tmpl.get("arm_gap_over_w", [1.0])))
         aw = max(floor, float(tmpl.get("arm_w_over_bottom_w", 0.55)) * wb)
         fork_at = fork if fork is not None else 70.0
+        # rope shoulders (W2: "split in two wires each side"): each arm is a slim rope wire, not half the band with a
+        # rope laid on it, and the wires part soon after the fork, so an open teardrop shows between them
+        rope = style == "shank.split" and any(t_.startswith("twisted_wire") for t_ in spec.techniques)
+        if rope:
+            aw = max(floor, ROPE_ARM_OD)
         elements.append(Element("shank", "shank", style, "shanks",
                                 params={**rec.shank_kwargs(), "thickness_bottom": round(tb, 3), "thickness_top": round(tt, 3), "style": style, "arms": arms_n, "fork_deg": fork_at,
                                         "profile": sh.profile if sh else None},
@@ -633,11 +638,17 @@ def band(spec, rec, fit, archetype: str, report: list, overrides: dict | None = 
             ys, ws = [], []
             for a, wv in zip(ANGLES, w):
                 k = 0.5 - 0.5 * math.cos(math.pi * min(1.0, max(0.0, (fork_at - a) / max(fork_at, 1)))) if a < fork_at else 0.0
+                if rope and a < fork_at:  # open by ROPE_OPEN_FRAC of the way to the head, then parallel
+                    k = float(_smooth01((fork_at - a) / (ROPE_OPEN_FRAC * fork_at)))
                 ys.append(round(off * k, 3))
                 ws.append(round(wv if a >= fork_at else (1 - k) * wv + k * aw, 3))
+            # a rope wire's carrier is the floor gauge: the rope on its crown is what shows
+            ts = [round((1 - k_) * tv + k_ * floor, 3) for tv, k_ in zip(t, [(wv - wn) / max(wv - aw, 1e-9)
+                                                                        for wv, wn in zip(w, ws)])] if rope else t
             elements.append(Element(f"arm_{i + 1}", "shank", f"{style}.arm", "shanks",
-                                    params={"wire_w": round(aw, 3), "wire_t": round(tb, 3), "offset_at_head": round(off, 3)},
-                                    path={**path, "y": ys, "w": ws}, surface=_surface("shank", S)))
+                                    params={"wire_w": round(aw, 3), "wire_t": round(floor if rope else tb, 3),
+                                            "offset_at_head": round(off, 3), **({"rope": True} if rope else {})},
+                                    path={**path, "y": ys, "w": ws, "t": ts}, surface=_surface("shank", S)))
             joints.append(Joint("shank", f"arm_{i + 1}", "fork", fork_at, {"inner_radius": G["joints"]["fork"]["inner_radius"]},
                                 "grammar.yaml joints.fork"))
     report.append({"element": "shank", "photo": f"{style}, {sh.profile if sh else '?'}, {sh.width_class if sh else '?'}"
@@ -1197,6 +1208,8 @@ def ornaments(spec, bandinfo, elements, joints, report):
     if any(t.startswith("twisted_wire") for t in techs):
         for c in carriers:
             wire = round(max(0.5, 0.45 * float(np.min(c.path["w"]))), 3)
+            if c.params.get("rope"):  # a rope shoulder: the rope is the wire's whole width (strands Ø wire / 2)
+                wire = round(float(c.params["wire_w"]), 3)
             out.append(Element(f"rope_{c.name}", "ornament", "ornament.rope", "ornaments",
                                {"carrier": c.name, "strands": 2, "wire_d": wire, "twist_pitch": round(2.5 * wire, 3),
                                 "from_deg": 0, "to_deg": bandinfo["fork"] or 90},
@@ -1278,10 +1291,19 @@ def spread_arms(elements: list, head_stones: list, report: list):
 WIDE_OVER_ID = 0.27     # a wide band (the judge): bottom W this x ID (shank.FAMILIES['wide'] 4.0-6.1 at US 5-12)
 FLARE_FROM_DEG = 65.0   # a wide band widens into its head from this far from the head ...
 FLARE_HEAD_FRAC = 0.8   # ... to this x the head's width where it meets the head's underside
+ROPE_ARM_OD = 1.3       # a rope shoulder wire: Ø of the 2-strand rope (strands 0.65, ornaments GAUGE rope_strand 0.5-0.8)
+ROPE_OPEN_FRAC = 0.6    # ... the two wires of a side are fully apart this fraction of the way from the fork to the head
 TWIST_OVER_W = 0.5      # a bypass twist: each shoulder meets the head this x the band's head width off centre
 TWIST_FADE_DEG = 90.0   # ... and is back on the centre line this far from the head (the bottom stays plain)
-EYE_SINK_MM = 0.25      # an eye bypass: the head's outer stones' claws sink this far into each pass
+EYE_CLAW_MM = 0.15      # an eye bypass: the opening is the head's stones + this each side (their claws sink into the
+#                         passes' inner edges, so the passes carry the head and frame it, as H2's photo)
+EYE_GIRDLE_MM = 0.15    # ... and the passes rise to this under the head's lowest girdle (the stones sit in the eye)
 EYE_TIP_PAST_MM = 1.2   # ... and each tip meets the other pass this far beyond the head's last stone
+
+
+def _smooth01(x):
+    x = min(1.0, max(0.0, float(x)))
+    return x * x * (3 - 2 * x)
 
 
 def fit_flare(elements: list, headinfo: dict, report: list):
@@ -1306,7 +1328,7 @@ def fit_flare(elements: list, headinfo: dict, report: list):
 
 def fit_bypass(elements: list, head_stones: list, headinfo: dict, report: list):
     """A bypass sized to its head (cad.shanks): the eye's opening is the head's width (its outer claws sink
-    EYE_SINK_MM into the passes, so the head is carried by the band it sits in) and its length runs EYE_TIP_PAST_MM
+    EYE_CLAW_MM: the passes carry and frame the head, rising to its girdles) and its length runs EYE_TIP_PAST_MM
     past the head's last stone; a twist crosses over under the head's own length."""
     from cad import shanks as SH
     sh = next((e for e in elements if e.name == "shank"), None)
@@ -1334,14 +1356,16 @@ def fit_bypass(elements: list, head_stones: list, headinfo: dict, report: list):
     half_l = float(np.max(np.abs(P[:, 0]) + d / 2))
     arm = next(e for e in elements if e.name == "arm_1")
     wt, tt_ = float(arm.params["wire_w"]), float(arm.params["wire_t"])
-    eye_open = round(max(1.0, 2 * (half_w - EYE_SINK_MM)), 3)
+    eye_open = round(max(1.0, 2 * (half_w + EYE_CLAW_MM)), 3)
+    tt_ = max(tt_, round(float(np.min(P[:, 2])) - r0 - EYE_GIRDLE_MM, 3))
+    arm.params = {**arm.params, "wire_t": tt_}
     eye_deg = round(math.degrees((half_l + EYE_TIP_PAST_MM) / (r0 + tt_)) / SH.EYE_TIP_END, 1)
     wb, tb = float(sh.path["w"][-1]), float(sh.path["t"][-1])
     arm.path = SH.eye_strand(2 * r0, wb, tb, wt, tt_, eye_open, eye_deg)
     sh.params = {**sh.params, "eye_open": eye_open, "eye_deg": eye_deg}
     report.append({"element": "arm_1", "photo": "bypass framing an eye", "sketch": "-",
-                   "intent": f"eye {eye_open:.2f} mm open at the head (the head {2 * half_w:.2f} wide sinks "
-                             f"{EYE_SINK_MM} into each pass), tips {eye_deg:.0f} deg either side",
+                   "intent": f"eye {eye_open:.2f} mm open at the head (its stones {2 * half_w:.2f} wide, their claws "
+                             f"in the passes), passes {tt_:.2f} deep at the head, tips {eye_deg:.0f} deg either side",
                    "why": "cad.shanks.eye_strand"})
 
 
