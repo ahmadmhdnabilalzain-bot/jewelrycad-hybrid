@@ -12,9 +12,9 @@ measures; it adds the stone geometry checks no other module made:
                 - not retained: no metal over the girdle (prong tip, bead, bezel lip, channel lip, tension notch);
                 - clash: two stone bodies overlap.
     gauges      engine/castability.py: a FAIL (thickness under the designer floors, open shells, debris, a nested
-                shell) is not a castable piece. Flow WARNs stay warnings, as everywhere in the engine. Plus #194's
-                wall gate on the shank: a finger-side patch whose thinnest point is under the shank fail floor fails
-                even when castability graded the patch 'warn' by its median.
+                shell) is not a castable piece. Flow WARNs stay warnings, as everywhere in the engine. #194's wall
+                gate (a warn patch's thinnest point under its class's fail floor) is reported with places, not
+                gated: it rejects proven designer files in every class (WALL_GATE_CLASSES).
     surface     lumpy surfaces: engine/finish_metrics.house_level (polish residual and normal jitter at the house
                 bar) and engine/finish_surface's plain-metal wobble (`polish`, POLISH): the RMS residual of a local
                 quadric within 0.12 mm on plain metal, at the bar of the designer set. That second number is what
@@ -77,7 +77,11 @@ CHECKS = ("stones", "gauges", "surface", "detail", "edges", "provenance")
 # - under 0.05 nothing plain to read (1.stl's 0.3 %, CB18's 0.03 %): not graded.
 POLISH = {"plain_min": 0.05, "broad_plain": 0.25, "noise_um_broad": 0.6, "noise_um_narrow": 1.1}
 PROVENANCE = {"tol_mm": 1e-3, "max_share": 0.01}
-WALL_GATE_CLASSES = ("shank",)  # #194's wall gate, where it does not reject a proven designer file (gauge_check)
+# #194's wall gate (gauge_check): the classes where a warn patch's minimum under the class fail floor fails. Empty:
+# calibrated on the designer set it rejects proven files in every class (wire: 03; plate: 1 (154), 1 (158); shank:
+# dragon's coils at 0.015-0.07 mm), so sub-floor walls are reported (`sub_floor_walls`, with places), not gated, and
+# castability's grading against proven files (bridges, webs, the solid-shank floor) is the gauge floor.
+WALL_GATE_CLASSES: tuple = ()
 
 
 def _export_stone(s):
@@ -353,16 +357,16 @@ def gauge_check(mesh: trimesh.Trimesh, kind=None, karat=None, report=None, solid
     rejects = []
     # the wall gate of #194 (job.step_wall_gate, dropped from PR #199 into this track): castability grades a thin
     # patch by its median and reports its minimum, so a 0.11 mm skin over H3's finger graded 'warn' (#194 run 4).
-    # Ported for the classes WALL_GATE_CLASSES only: on wire and plate patches the same rule rejects proven
-    # designer files (03: a 0.10 mm wire patch, 1 (154) / 1 (158): 0.15-0.17 mm plate patches; analysis/
-    # QUALITY_GATE.md), where castability's bridge/web/tip grading against proven files is the floor. Tips are
-    # never gated: designer files ship them far thinner (p1 0.08-0.38 mm, analysis/D_classic_rings_sizing).
+    # Every warn patch whose minimum is under its class's fail floor is reported with its place (`sub_floor_walls`);
+    # it fails only in WALL_GATE_CLASSES, which the designer calibration left empty (see there). Tips are never
+    # counted: designer files ship them far thinner (p1 0.08-0.38 mm, analysis/D_classic_rings_sizing).
     import castability as CA
     floor = {c: v["fail"] for c, v in CA.THRESHOLDS.items() if isinstance(v, dict) and "fail" in v}
     t = checks.get("thickness") or {}
-    walls = [x for x in (t.get("locations") or []) if x.get("kind") != "tip" and x.get("level") != "fail"
-             and x.get("class") in WALL_GATE_CLASSES and x.get("thickness_mm") is not None
-             and float(x["thickness_mm"]) < floor[x["class"]]]
+    thin = [x for x in (t.get("locations") or []) if x.get("kind") != "tip" and x.get("level") != "fail"
+            and x.get("class") in floor and x.get("thickness_mm") is not None
+            and float(x["thickness_mm"]) < floor[x["class"]]]
+    walls = [x for x in thin if x.get("class") in WALL_GATE_CLASSES]
     if walls and "thickness" not in fails:
         fails.append("thickness")
     for x in walls[:5]:
@@ -387,7 +391,7 @@ def gauge_check(mesh: trimesh.Trimesh, kind=None, karat=None, report=None, solid
                                   "not fail"))
     return {"pass": not fails, "verdict": report.get("verdict"), "failing": fails,
             "reason": report.get("reason"), "rejects": rejects,
-            "sub_floor_walls": [{k: x.get(k) for k in ("class", "kind", "thickness_mm", "centre")} for x in walls]}
+            "sub_floor_walls": [{k: x.get(k) for k in ("class", "kind", "thickness_mm", "centre")} for x in thin]}
 
 
 def polish_check(mesh: trimesh.Trimesh, noise: dict | None = None, rules: dict = POLISH) -> dict:

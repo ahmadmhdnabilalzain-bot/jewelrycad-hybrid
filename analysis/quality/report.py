@@ -64,6 +64,16 @@ def main(argv=None):
     print()
     for (kind, state), (fail, ok) in sorted(tally.items()):
         print(f'- {kind} ({state}): {ok} pass, {fail} fail of {ok + fail}')
+    # #194's wall gate, had it been gated: the designer files it would reject, per class
+    walls = {}
+    for r in rows:
+        if r['kind'] != 'designer' or 'error' in r or (dedupe and r['file'] in DUPLICATES):
+            continue
+        for w in r['castability'].get('sub_floor_walls') or []:
+            walls.setdefault(w['class'], {}).setdefault(r['file'], []).append(w['thickness_mm'])
+    for c, files in sorted(walls.items()):
+        print(f"- wall gate on {c}: would reject {len(files)} designer files: "
+              + ', '.join(f'{f} (min {min(v)} mm)' for f, v in sorted(files.items())))
 
 
 if __name__ == '__main__':
