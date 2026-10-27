@@ -89,12 +89,42 @@ def on_band(m, how):
     return m.translate([-c[0], -c[1], R_OUT - 0.3 - lo[2]])
 
 
-def caps_pitch(mesh):
-    """finish_metrics.caps' beads, with their median diameter and nearest-neighbour pitch (E6)."""
+def caps_pitch(mesh, seed: int = 1) -> dict:
+    """finish_metrics.caps' bead detector (the same samples, quadric fit and windows), returning the beads' median
+    diameter and median nearest-neighbour pitch (E6: the same tool on the designer files and on ours)."""
     import finish_metrics as FM
+    from scipy import sparse
+    from scipy.sparse.csgraph import connected_components
     from scipy.spatial import cKDTree
-    c = FM.caps(mesh, 1)
-    return c
+    P, N, s = FM.samples(mesh, FM.CAP_SPACING, max_points=1_200_000, seed=seed)
+    _, nb = cKDTree(P).query(P, FM.CAP_K, workers=-1)
+    k1, k2, rr = np.zeros(len(P)), np.zeros(len(P)), np.zeros(len(P))
+    for lo in range(0, len(P), 100_000):
+        sl = slice(lo, lo + 100_000)
+        u, v, n = FM._frames(N[nb[sl]].sum(1))
+        d = P[nb[sl]] - P[sl][:, None]
+        loc = np.stack([np.einsum("bkj,bj->bk", d, u), np.einsum("bkj,bj->bk", d, v),
+                        np.einsum("bkj,bj->bk", d, n)], -1)
+        coef, rr[sl] = FM._quadric(loc)
+        k1[sl], k2[sl] = FM._principal(coef)
+    cap = (k2 < -1.0 / FM.CAP_R[1]) & (k1 > -1.0 / FM.CAP_R[0]) & (k1 / np.minimum(k2, -1e-9) < FM.CAP_ANISO) \
+        & (rr < FM.CAP_RES)
+    idx = np.nonzero(cap)[0]
+    if len(idx) < 4:
+        return {"count": 0}
+    pairs = cKDTree(P[idx]).query_pairs(2.5 * s, output_type="ndarray")
+    g = sparse.coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(idx), len(idx)))
+    nc, lab = connected_components(g, directed=False)
+    cnt = np.bincount(lab, minlength=nc)
+    dd = 2 * np.sqrt(cnt * float(mesh.area) / len(P) / math.pi)
+    cen = np.stack([np.bincount(lab, P[idx][:, j], nc) / cnt for j in range(3)], 1)
+    ok = (dd >= FM.CAP_D[0]) & (dd <= FM.CAP_D[1])
+    if ok.sum() < 4:
+        return {"count": int(ok.sum())}
+    dd, cen = dd[ok], cen[ok]
+    nn = cKDTree(cen).query(cen, 2)[0][:, 1]
+    return {"count": int(ok.sum()), "d_mm": round(float(np.median(dd)), 3), "pitch_mm": round(float(np.median(nn)), 3),
+            "size_cv": round(float(np.std(dd) / np.mean(dd)), 3)}
 
 
 def gauges(meta) -> dict:
