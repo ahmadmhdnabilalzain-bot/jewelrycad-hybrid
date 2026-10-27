@@ -191,6 +191,35 @@ def sheet(cells, path, cols=4, cell=520):
     im.save(path, quality=92)
 
 
+def head_sheet(cells, path, cols=4, cell=520):
+    """The heads at detail scale: each hero render cropped to its upper 42 % (where the head stands) and that crop's
+    width, squared, padded with the backdrop (a pave band is a ring in itself: kept whole)."""
+    from PIL import Image
+    crops = []
+    for label, png in cells:
+        if not png or not Path(png).exists():
+            crops.append((label, None))
+            continue
+        im = Image.open(png).convert('RGBA')
+        rgb = np.asarray(im)[..., :3].astype(int)
+        bg = tuple(int(v) for v in np.median(rgb[:20, :20].reshape(-1, 3), axis=0))
+        ys, xs = np.nonzero(np.abs(rgb - bg).sum(-1) > 40)
+        top, h = ys.min(), ys.max() - ys.min()
+        head_h = h if 'pave band' in label or 'pave_band' in label else int(0.42 * h)
+        cols_on = np.nonzero((np.abs(rgb[top:top + head_h] - bg).sum(-1) > 40).any(0))[0]
+        cx, cy = (cols_on.min() + cols_on.max()) / 2, top + head_h / 2
+        r = max(cols_on.max() - cols_on.min(), head_h) * 1.08 / 2
+        box = tuple(int(v) for v in (cx - r, cy - r, cx + r, cy + r))
+        flat = Image.alpha_composite(Image.new('RGBA', im.size, bg + (255,)), im).convert('RGB')
+        c = Image.new('RGB', (box[2] - box[0], box[3] - box[1]), bg)
+        c.paste(flat.crop((max(0, box[0]), max(0, box[1]), min(im.width, box[2]), min(im.height, box[3]))),
+                (max(0, -box[0]), max(0, -box[1])))
+        tmp = Path(png).with_name('head.png')
+        c.resize((cell, cell), Image.LANCZOS).save(tmp)
+        crops.append((label, tmp))
+    sheet(crops, path, cols, cell)
+
+
 def main(argv):
     out = Path(argv[0])
     out.mkdir(parents=True, exist_ok=True)
@@ -226,6 +255,8 @@ def main(argv):
         print(name, report[name], flush=True)
         rep_path.write_text(json.dumps({**done, **report}, indent=1))
     sheet(cells, out / f'catalogue{tag}.jpg')
+    if '--bar' in argv:  # track B's B7: the heads at detail scale too
+        head_sheet(cells, out / f'catalogue{tag}_heads.jpg')
     (out / f'report{tag}.json').write_text(json.dumps(report, indent=1))
 
 
