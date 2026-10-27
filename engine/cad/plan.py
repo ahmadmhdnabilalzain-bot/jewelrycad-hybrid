@@ -51,6 +51,7 @@ POST_SINK_MM = 0.3         # a head's post sinks at least this far into the band
 POST_DEPTH = 0.6           # a post ends this fraction of the band's thickness above the bore (inside any profile)
 POST_Y_FRAC = 0.5          # and within this fraction of the band's half width of its centre line
 FORK_OVERLAP_DEG = 12.0     # arms and the bottom band overlap this far past the fork, so they fuse into one solid
+FORK_INSET_MM = 0.06       # ... the band inset this far inside them over the overlap
 BEAD_D = 0.45               # pavé beads (CONVENTIONS §3: Ø 0.43-0.65)
 BEAD_REACH_MM = 0.9        # stones closer than this girdle to girdle share beads
 BEAD_LIFT = 0.18            # a bead's centre over the girdle, x the stone: it closes over the crown's edge
@@ -322,6 +323,12 @@ def build_bands(d: dict, report: list) -> list[Part]:
     else:
         fork = float(shank["params"].get("fork_deg") or 70.0)
         bottom = _loop(shank["path"], lo=max(0.0, fork - FORK_OVERLAP_DEG), hi=180.0)
+        # inside the overlap the band ends just within the arms: walls that nearly coincide union into a wavy seam
+        # (W2's "torn groove" along the shoulder's side)
+        k = np.clip((fork - np.abs(bottom["theta"])) / FORK_OVERLAP_DEG, 0.0, 1.0)
+        k = k * k * (3 - 2 * k)
+        bottom["w"] = bottom["w"] - FORK_INSET_MM * 2 * k
+        bottom["t"] = bottom["t"] - FORK_INSET_MM * k
         parts.append(Part("shank", "shank", _sweep_band(bottom, prof, edge, closed=False),
                           meta={"template": shank["template"], "how": f"band from {fork - FORK_OVERLAP_DEG:.0f}° to the bottom"}))
         for a in arms:
@@ -1014,6 +1021,7 @@ def _empty():
     return m3d.Manifold()
 
 
+MAX_EDGE_MM = 0.25  # no delivered edge longer than this (to_mesh)
 DEBRIS_MM3 = 1.0  # loose pieces smaller than this are cut-off ends, not designed bodies (to_mesh)
 SPECK_MM3 = 0.1   # union slivers (a claw tip's zero-volume shard) are not metal anyone designed
 
@@ -1097,6 +1105,9 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
     man = union(asm, chord, angle_deg)
     if man.status().name != "NoError" or man.is_empty():
         raise PlanGap(f"the assembly is not a solid: {man.status()}")
+    # long thin triangles (a swept band's flat side, up to 2 mm) take their smooth-shading normal from the edge round
+    # they end on: the render streaked every flat side like a comb (H2, H1). Splitting edges keeps the shape exact
+    man = man.refine_to_length(MAX_EDGE_MM)
     parts = sorted(man.decompose(), key=lambda q: -q.volume())
     # a loose piece under DEBRIS_MM3 holds nothing (a post's end a seat cut through): dropped, recorded; a larger one
     # is a real second body and stays, for the job's one-body check to flag
