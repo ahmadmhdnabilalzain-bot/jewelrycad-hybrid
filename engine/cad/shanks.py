@@ -268,7 +268,7 @@ def _crossover(p):
     """Two strands from one band at the bottom, crossing once at the head, one over the other. Strand A runs on the
     bore; strand B passes over it, lifted to sink 0.2 into A's top wherever the two overlap axially. On the sides the
     strands stand apart by the casting gap (>= 0.4). Each strand runs to 170 deg either side of the head and ends
-    inside a short bottom band 0.2 wider than the pair (a strand reaching the bottom would overlap its own other end,
+    inside a short bottom band 0.2 wider and 0.03 thicker than the pair (a strand reaching the bottom would overlap its own other end,
     and OCC fuses a self-overlapping solid to nothing; coincident faces made the fuse non-manifold)."""
     wb, tb, wt, tt, edge = p.gauges()
     r = p.id_mm / 2
@@ -277,14 +277,16 @@ def _crossover(p):
     h = (w + max(p.row_gap, COIL_GAP_MM)) / (2 * math.sin(math.radians(45)) / k)  # apart by the gap at +-90 deg
     deg = np.linspace(-170, 170, 205)  # 0 = the head
     band_w = 2 * h + w + 0.2
+    # the short bottom band stands 0.03 proud of the strands (no coplanar tops where they end in it); the strands
+    # keep the full gauge (pass bar C3: never under the 1.0 floor)
     out = [_plain(replace(p, style='plain', head_gap_deg=360 - 2 * 25, width_bottom=band_w, width_top=band_w,
-                          thickness_top=tb), quiet=True)]
+                          thickness_bottom=tb + 0.03, thickness_top=tb + 0.03), quiet=True)]
     th_over = math.degrees(2 * math.asin(min(1.0, w * k / (2 * h))))  # |deg| under which the strands overlap
     for sgn in (1, -1):
         z = sgn * h * np.sin(np.radians(deg) / 2) / k
         lift = 0.0 if sgn > 0 else (tt - 0.2) * _smooth((th_over + 20 - np.abs(deg)) / 20)
         P = _ring_path(r, deg, z, lift)
-        out.append(_sweep(P, np.full(len(P), w), _taper(deg, tb, tt) - 0.03, p.profile, edge, n_sections=30))
+        out.append(_sweep(P, np.full(len(P), w), _taper(deg, tb, tt), p.profile, edge, n_sections=30))
     return _fuse(out)
 
 
