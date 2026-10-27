@@ -203,6 +203,11 @@ def seeded():
     rep = Q.gate(mesh, [moved(s, dz=8.0)], metal=metal, checks=("stones",))
     out["floating stone"] = placed(rep, "stones")
     assert "floating" in out["floating stone"] and abs(rep["rejects"][0]["where"][2] - (s.position[2] + 8)) < 0.01
+    # hovering: its culet 0.3 mm over the top of the head, metal within the 0.5 mm search box, none touching
+    dz = float(mesh.bounds[1][2] - Q.stone_body(s).bounds[0][2]) + 0.3
+    rep = Q.gate(mesh, [moved(s, dz=dz)], metal=metal, checks=("stones",))
+    r = next(r for r in rep["rejects"] if "floating" in r["what"])
+    assert r["value"] > Q.STONE["contact_mm"], r
     plug = m3d.Manifold.cylinder(1.6, 2.4, 2.4, 96).translate([0, 0, -1.4])
     rep = Q.gate(seats.manifold_to_trimesh(metal + plug), [s], metal=metal + plug, checks=("stones",))
     out["unseated stone"] = placed(rep, "stones")

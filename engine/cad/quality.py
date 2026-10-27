@@ -334,13 +334,20 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
         # retained: metal over the crown, inside the girdle outline (prong tip, bead, a lip over the crown). A seat
         # wall standing beside the girdle (rho >= 1) holds nothing up, except in a wall setting (bezel, flush,
         # channel, tension), where the CAD wall rising past the girdle is what the setter burnishes or closes over it.
+        # That wall stands off the sloping crown until it is burnished (H1's collet: 0.04 mm off the girdle, rising
+        # 0.4 mm past it, yet ~0.2 mm from the crown), so it is read on all the metal near the stone, not only on the
+        # metal touching it, and it must go round the stone (a wall on one side holds nothing).
         girdle_half = 0.5 * GIRDLE * W
         over = rho < 1.0 - rules["contact_mm"] / (W / 2)
-        if wall_setting(se.setting):
-            over |= (h > girdle_half + rules["wall_rise_mm"]) & (rho < 1.0 + (rules["contact_mm"] + 0.1) / (W / 2))
         retained = bool(np.any((h > girdle_half) & over))
+        if not retained and wall_setting(se.setting) and len(M):
+            rm = M - np.asarray(se.position, float)
+            rho_m = girdle_rho(se.shape, (rm @ x) / (L / 2), (rm @ y) / (W / 2))
+            wall = (rm @ d > girdle_half + rules["wall_rise_mm"]) & (rho_m < 1.0 + (rules["contact_mm"] + 0.1) / (W / 2))
+            retained = bool(wall.any()) and max_angular_gap(np.arctan2(rm[wall] @ y, rm[wall] @ x)) <= rules[
+                "max_gap_deg"]
         row = {"stone": k, "shape": se.shape, "size_mm": list(se.size_mm), "setting": se.setting,
-               "metal_share": round(inside / vol, 4) if vol > 0 else None, "contacts": int(len(touch)),
+               "metal_share": round(inside / vol, 4) if vol > 0 else None, "contacts": int(touch.sum()),
                "max_gap_deg": round(gap, 1), "retained": retained}
         why = []
         tag = f"stone {k} ({se.shape} {'×'.join(f'{x:g}' for x in se.size_mm)} {se.setting})"
@@ -349,7 +356,7 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
             why.append(f"sunk: {100 * inside / vol:.0f} % of the stone inside metal (no seat cut)")
             rejects.append(reject("stones", f"{tag} sunk, share inside metal", pos, round(100 * inside / vol, 1),
                                   round(100 * rules["sunk"], 1), " %"))
-        if not len(touch):
+        if not touch.any():
             why.append("floating: no metal touches it")
             # the gap to the nearest metal: its surface points near the stone, else the nearest vertex of the piece
             dmin = float(cKDTree(S).query(M)[0].min()) if len(M) else float(cKDTree(S).query(metal.vertices)[0].min())
