@@ -832,6 +832,13 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
                                   "symmetry": d.get("symmetry")})
             asm.add(*sc.build(params))
             report.append({"element": e["name"], "built": tp})
+        elif tp == "ornament.butterfly":
+            from cad import ornaments as O
+            part, st = O.butterfly_head(d, e)  # its pavé replaces the sketch's stones on the motif
+            d["stones"] = [s_ for s_ in d["stones"] if s_.get("part") != e["name"]] + st
+            asm.add(part)
+            report.append({"element": e["name"], "built": f"{tp}: plate-walled wings, {len(st)} pavé, band ends "
+                                                          f"rise from ±{part.meta['open_deg']}°"})
         elif tp == "head.none_openwork":
             if any(x["template"] == "ornament.flower" for x in d["elements"]):
                 report.append({"element": e["name"], "built": "the flowers are the motif"})
