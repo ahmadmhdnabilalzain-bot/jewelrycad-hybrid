@@ -51,6 +51,7 @@ POST_SINK_MM = 0.3         # a head's post sinks at least this far into the band
 POST_DEPTH = 0.6           # a post ends this fraction of the band's thickness above the bore (inside any profile)
 POST_Y_FRAC = 0.5          # and within this fraction of the band's half width of its centre line
 FORK_OVERLAP_DEG = 12.0     # arms and the bottom band overlap this far past the fork, so they fuse into one solid
+FORK_INSET_MM = 0.06       # ... the band inset this far inside them over the overlap
 BEAD_D = 0.45               # pavé beads (CONVENTIONS §3: Ø 0.43-0.65)
 BEAD_REACH_MM = 0.9        # stones closer than this girdle to girdle share beads
 BEAD_LIFT = 0.18            # a bead's centre over the girdle, x the stone: it closes over the crown's edge
@@ -322,6 +323,12 @@ def build_bands(d: dict, report: list) -> list[Part]:
     else:
         fork = float(shank["params"].get("fork_deg") or 70.0)
         bottom = _loop(shank["path"], lo=max(0.0, fork - FORK_OVERLAP_DEG), hi=180.0)
+        # inside the overlap the band ends just within the arms: walls that nearly coincide union into a wavy seam
+        # (W2's "torn groove" along the shoulder's side)
+        k = np.clip((fork - np.abs(bottom["theta"])) / FORK_OVERLAP_DEG, 0.0, 1.0)
+        k = k * k * (3 - 2 * k)
+        bottom["w"] = bottom["w"] - FORK_INSET_MM * 2 * k
+        bottom["t"] = bottom["t"] - FORK_INSET_MM * k
         parts.append(Part("shank", "shank", _sweep_band(bottom, prof, edge, closed=False),
                           meta={"template": shank["template"], "how": f"band from {fork - FORK_OVERLAP_DEG:.0f}° to the bottom"}))
         for a in arms:
