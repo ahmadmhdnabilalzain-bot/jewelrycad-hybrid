@@ -13,7 +13,11 @@ measures; it adds the stone geometry checks no other module made:
                 - clash: two stone bodies overlap.
     gauges      engine/castability.py: a FAIL (thickness under the designer floors, open shells, debris, a nested
                 shell) is not a castable piece. Flow WARNs stay warnings, as everywhere in the engine.
-    surface     engine/finish_metrics.house_level: polish residual and normal jitter at the house bar (lumps).
+    surface     lumpy surfaces: engine/finish_metrics.house_level (polish residual and normal jitter at the house
+                bar) and engine/finish_surface's plain-metal wobble (`polish`, POLISH): the RMS residual of a local
+                quadric within 0.12 mm on plain metal, at the bar of the designer set. That second number is what
+                separates a Tripo skin from a designer's file (analysis/QUALITY_GATE.md: 49/49 designer files pass,
+                12/15 repaired raw Tripo meshes fail); house_level alone does not (PART_C.md §2).
     detail      engine/detail_metrics: printer_ready (every region), and against the designer file of the same design
                 when one exists (not_worse), else the median designer floor (floor_check) without the face density:
                 exact CAD needs few facets on a flat face, so the density is read on curved detail (detail_edge_mm,
@@ -22,11 +26,22 @@ measures; it adds the stone geometry checks no other module made:
                 union (`intent`, e.g. Assembly.to_mesh() before finish / lighten / repair) and against the designer
                 file's (PART_C.md: crispness is design-dependent, so it is only graded against the same design).
 
+    provenance  no raw reference surface is delivered (ledger #59): the share of the delivered mesh's vertices that
+                sit on a vertex of the Tripo reference (`reference`, in the job's frame) is at most
+                PROVENANCE['max_share']. A CAD build shares none; the mesh path delivering the sketch shares ~all.
+                Graded only when the caller passes the reference.
+
+    Missing seats: `expected_stones` (the design intent's stone count) fails the stones check when fewer stones
+    were placed than the intent asks for (a seat the build dropped).
+
     gate(mesh, stones, ...) → {'verdict': 'pass' | 'escalate', 'failing': [check, ...], 'checks': {...}}
     gate_assembly(asm, ...) → the same on an Assembly (its own union is the intent).
 
 Every check can be skipped (checks=...) or given a precomputed report (castability=...), so a job that already ran
 castability does not run it twice.
+
+The job calls one hook, step_quality(...), in engine/job.py's Steps convention ((result, report) with a verdict):
+'fail' escalates, never delivered. See its docstring for the call.
 """
 from __future__ import annotations
 
@@ -50,7 +65,16 @@ WALL_SETTINGS = ("bezel", "flush", "channel", "tension")  # the wall past the gi
 # soft edges: the delivered piece may lose at most this share of its intent's / the designer's edge crispness
 CRISP_KEEP = 0.85
 EDGE_SHARE_MAX = 0.9
-CHECKS = ("stones", "gauges", "surface", "detail", "edges")
+CHECKS = ("stones", "gauges", "surface", "detail", "edges", "provenance")
+# lumpy surfaces: engine/finish_surface.curvature_noise's plain-metal wobble (µm), calibrated on 49 designer STLs and
+# 15 raw Tripo GLBs (repaired, the mesh the job holds; analysis/finish/calibration.jsonl, analysis/QUALITY_GATE.md):
+# - broad plain metal (plain_frac >= 0.25): designer max 0.345 (fivestone), raw Tripo min 0.935 (CB09) -> 0.6, the
+#   finish's house bar (finish_surface.HOUSE);
+# - little plain metal (0.05 <= plain_frac < 0.25: filigree, pavé, figures): the plain points sit beside features and
+#   read more residual; designer max 0.946 (KOCANLı filigree), raw Tripo min 1.30 (CB02) -> 1.1;
+# - under 0.05 nothing plain to read (1.stl's 0.3 %, CB18's 0.03 %): not graded.
+POLISH = {"plain_min": 0.05, "broad_plain": 0.25, "noise_um_broad": 0.6, "noise_um_narrow": 1.1}
+PROVENANCE = {"tol_mm": 1e-3, "max_share": 0.01}
 
 
 def _export_stone(s):
@@ -89,12 +113,16 @@ def max_angular_gap(angles_rad) -> float:
     return float(np.degrees(gaps.max()))
 
 
-def stone_checks(metal_man, stones, rules: dict = STONE) -> dict:
-    """Every stone against the metal (a manifold3d Manifold). {'pass', 'stones', 'problems', 'rows'}."""
+def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = None) -> dict:
+    """Every stone against the metal (a manifold3d Manifold). {'pass', 'stones', 'problems', 'rows'}.
+    expected: the design intent's stone count; fewer placed stones is a missing seat."""
     import seats
     stones = list(stones)
+    missing = []
+    if expected is not None and len(stones) < expected:
+        missing = [f"missing seats: {len(stones)} of the intent's {expected} stones placed"]
     if not stones:
-        return {"pass": True, "stones": 0, "problems": [], "rows": []}
+        return {"pass": not missing, "stones": 0, "problems": missing, "rows": []}
     metal = seats.manifold_to_trimesh(metal_man)
     bodies = [stone_body(s) for s in stones]
     mans = [seats.trimesh_to_manifold(b) for b in bodies]
@@ -156,6 +184,7 @@ def stone_checks(metal_man, stones, rules: dict = STONE) -> dict:
         if ov > rules["clash_mm3"]:
             clashes.append((i, j, round(ov, 4)))
             problems.append(f"stones {i} and {j} overlap ({ov:.3f} mm³)")
+    problems = missing + problems
     return {"pass": not problems, "stones": len(stones), "problems": problems, "rows": rows,
             "clashes": clashes}
 
@@ -173,7 +202,21 @@ def gauge_check(mesh: trimesh.Trimesh, kind=None, karat=None, report=None, solid
             "reason": report.get("reason")}
 
 
-def surface_check(mesh: trimesh.Trimesh, measured: dict | None = None) -> dict:
+def polish_check(mesh: trimesh.Trimesh, noise: dict | None = None, rules: dict = POLISH) -> dict:
+    """The plain-metal wobble against POLISH (the bar depends on how much plain metal there is to read it on)."""
+    import finish_surface as FS
+    n = noise or FS.curvature_noise(mesh, coarse=None)
+    v, plain = n.get("noise_um"), float(n.get("plain_frac") or 0.0)
+    if v is None or plain < rules["plain_min"]:
+        return {"pass": True, "graded": False, "noise_um": v, "plain_frac": round(plain, 4)}
+    bar = rules["noise_um_broad"] if plain >= rules["broad_plain"] else rules["noise_um_narrow"]
+    ok = v <= bar
+    return {"pass": ok, "graded": True, "noise_um": v, "plain_frac": round(plain, 4), "bar_um": bar,
+            "failing": [] if ok else [f"plain-metal wobble {v:g} um > {bar:g} um (plain {100 * plain:.0f} %): a lumpy "
+                                      f"skin, not a polished CAD surface"]}
+
+
+def surface_check(mesh: trimesh.Trimesh, measured: dict | None = None, polish: dict | None = None) -> dict:
     import finish_metrics as FM
     m = measured or FM.measure(mesh, parts=("surface",))
     h = FM.house_level(m)
@@ -182,7 +225,22 @@ def surface_check(mesh: trimesh.Trimesh, measured: dict | None = None) -> dict:
     # polish on: a crumpled mesh, not a CAD piece (designer files read edge on 4-40 % of the surface)
     if m.get("surface_noise_um") is None and (m.get("edge_share") or 0) > EDGE_SHARE_MAX:
         failing.append(f"edge_share {m.get('edge_share')} > {EDGE_SHARE_MAX}: no smooth surface to polish")
-    return {"pass": not failing, "failing": failing, "metrics": h["metrics"], "measured": m}
+    pol = polish if polish is not None else polish_check(mesh)
+    failing += pol.get("failing", [])
+    return {"pass": not failing, "failing": failing, "metrics": h["metrics"], "measured": m, "polish": pol}
+
+
+def provenance_check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None, rules: dict = PROVENANCE) -> dict:
+    """Raw reference (Tripo) surface in the delivered mesh: the share of its vertices on a reference vertex."""
+    if reference is None:
+        return {"pass": True, "graded": False}
+    d, _ = cKDTree(np.asarray(reference.vertices)).query(np.asarray(mesh.vertices),
+                                                         distance_upper_bound=rules["tol_mm"])
+    share = float(np.isfinite(d).mean()) if len(d) else 0.0
+    ok = share <= rules["max_share"]
+    return {"pass": ok, "graded": True, "share": round(share, 4),
+            "failing": [] if ok else [f"{100 * share:.1f} % of the vertices are the raw reference's (ledger #59: "
+                                      f"Tripo is a reference only)"]}
 
 
 def detail_check(mesh: trimesh.Trimesh, designer: trimesh.Trimesh | None = None, measured: dict | None = None,
@@ -224,15 +282,17 @@ def edge_check(mesh: trimesh.Trimesh, intent: trimesh.Trimesh | None = None,
 
 
 def gate(mesh: trimesh.Trimesh, stones=(), *, metal=None, kind=None, karat=None, intent=None, designer=None,
-         castability=None, regions=None, checks=CHECKS) -> dict:
+         castability=None, regions=None, reference=None, expected_stones=None, checks=CHECKS) -> dict:
     """Grade a delivered piece. mesh: the metal (trimesh, mm); stones: StonePlacements / export.Stones; metal: its
-    manifold3d Manifold when the caller has one. Returns {'verdict': 'pass' | 'escalate', 'failing', 'checks'}."""
+    manifold3d Manifold when the caller has one; reference: the Tripo sketch in the job's frame (provenance);
+    expected_stones: the intent's stone count (missing seats). Returns {'verdict': 'pass' | 'escalate', 'failing',
+    'checks'}."""
     import seats
     out = {}
     if metal is None and ("stones" in checks or "gauges" in checks):
         metal = seats.trimesh_to_manifold(mesh)
     if "stones" in checks:
-        out["stones"] = stone_checks(metal, stones)
+        out["stones"] = stone_checks(metal, stones, expected=expected_stones)
     if "gauges" in checks:
         out["gauges"] = gauge_check(mesh, kind, karat, castability, solid=metal)
     if "surface" in checks or "edges" in checks:
@@ -244,6 +304,8 @@ def gate(mesh: trimesh.Trimesh, stones=(), *, metal=None, kind=None, karat=None,
             out["edges"] = edge_check(mesh, intent, designer, measured=fm)
     if "detail" in checks:
         out["detail"] = detail_check(mesh, designer, regions=regions)
+    if "provenance" in checks:
+        out["provenance"] = provenance_check(mesh, reference)
     failing = [k for k, c in out.items() if not c["pass"]]
     return {"verdict": "escalate" if failing else "pass", "failing": failing, "checks": out}
 
@@ -257,6 +319,38 @@ def gate_assembly(asm, **kw) -> dict:
         return gate(union, asm.stones(), **kw)
     kw.setdefault("intent", union)
     return gate(mesh, asm.stones(), **kw)
+
+
+def step_quality(mesh, stones=(), kind="ring", karat=None, intent=None, designer=None, castability=None,
+                 reference=None, expected_stones=None, metal=None, checks=CHECKS):
+    """The job's hook (engine/job.py Steps convention): (gate report, step report). The step's verdict is 'fail'
+    when the gate escalates, so the job's escalation takes it and the piece is never delivered (ledger #50).
+
+    Track A (cad_geometry, after step_cad_build and any castfix / weigh, before export and renders):
+
+        q = steps.run('quality', Q.step_quality, mesh, gems, 'ring', karat, cad_mesh, None, cast_rep, sketch,
+                      len(d['stones']), required=False, module_name='cad.quality')
+
+    i.e. positional (mesh, stones, kind, karat, intent, designer, castability, reference, expected_stones). With
+    `intent` the build's own Assembly mesh (edges graded against it), `reference` the sketch in the job's frame
+    (step_cad_reference's repaired, canonicalised mesh), `castability` a report the job already holds. When the
+    record's verdict is 'fail', the job escalates as on any failed required step."""
+    karat = int(str(karat).lower().rstrip("k")) if karat is not None else None
+    rep = gate(mesh, stones, metal=metal, kind=kind, karat=karat, intent=intent, designer=designer,
+               castability=castability, reference=reference, expected_stones=expected_stones, checks=checks)
+    record = {"verdict": "pass" if rep["verdict"] == "pass" else "fail", "gate": rep["verdict"],
+              "failing": rep["failing"], "summary": summary(rep), "checks": _brief(rep["checks"])}
+    return rep, record
+
+
+def _brief(checks: dict) -> dict:
+    """The per-check verdicts and reasons, without the bulky measured dicts (for job reports)."""
+    out = {}
+    for k, c in checks.items():
+        why = c.get("problems") or c.get("failing") or []
+        out[k] = {"pass": c["pass"], **({"graded": c["graded"]} if "graded" in c else {}),
+                  **({"why": list(map(str, why[:5]))} if why else {})}
+    return out
 
 
 def summary(rep: dict) -> str:

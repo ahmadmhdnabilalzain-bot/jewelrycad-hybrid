@@ -8,6 +8,10 @@
 3. The gate: a clean CAD band passes gauges and surface; a band with a 0.2 mm wall fails gauges; a lumpy band (the
    CAD band with 40 um noise on every vertex) fails surface; a band whose edges are rounded off fails edges against
    its crisp intent; the verdict is 'escalate' with the failing checks named.
+4. The new checks (#294 done-criteria): a Tripo-like 6 um skin wobble at 0.25 mm (the AI skin, FINISH_RESULTS §1) on
+   the exact band fails the polish bar where the clean band passes; the plain-share bars (POLISH) on known numbers;
+   provenance: a mesh that is its own reference fails, a CAD build against a different sketch passes; missing
+   seats against the intent's stone count; the job hook step_quality's verdicts.
 
     uv run python engine/cad/test_quality.py
 """
@@ -125,13 +129,59 @@ def gate_checks():
     return {"soft_crispness": e["edge_crispness"], "intent_crispness": e["intent"]}
 
 
+def new_checks():
+    import trimesh
+    import cadquery as cq
+    wp = cq.Workplane("XZ").circle(5.0).circle(4.0).extrude(1.0, both=True)
+    man = seats.cq_to_manifold(wp, 0.005, np.radians(5))
+    clean = seats.manifold_to_trimesh(man)
+    pc = Q.polish_check(clean)
+    assert pc["graded"] and pc["pass"] and pc["bar_um"] == Q.POLISH["noise_um_broad"], pc
+    # the AI skin: 6 um at 0.25 mm along the normals (Tripo's wobble is 3-8 um RMS at 0.1-0.3 mm)
+    s = clean.subdivide_to_size(0.04)
+    v, n = s.vertices, s.vertex_normals
+    k = 2 * np.pi / 0.25
+    skin = trimesh.Trimesh(v + (0.006 * np.sin(k * v[:, 0]) * np.sin(k * v[:, 1]) * np.sin(k * v[:, 2] + 1))[:, None] * n,
+                           s.faces)
+    ps = Q.polish_check(skin)
+    assert not ps["pass"] and ps["noise_um"] > Q.POLISH["noise_um_broad"] > pc["noise_um"], (ps, pc)
+    rep = Q.gate(skin, [], checks=("surface",))
+    assert rep["failing"] == ["surface"] and "wobble" in Q.summary(rep), Q.summary(rep)
+    # the bars on known numbers: filigree-like (little plain metal) gets the narrow bar, under 5 % is not graded
+    assert Q.polish_check(None, {"noise_um": 0.95, "plain_frac": 0.20})["pass"]          # KOCANLı
+    assert not Q.polish_check(None, {"noise_um": 1.30, "plain_frac": 0.15})["pass"]      # CB02 raw Tripo
+    assert not Q.polish_check(None, {"noise_um": 0.935, "plain_frac": 0.31})["pass"]     # CB09 raw Tripo
+    assert Q.polish_check(None, {"noise_um": 0.345, "plain_frac": 0.68})["pass"]         # fivestone
+    assert Q.polish_check(None, {"noise_um": 0.74, "plain_frac": 0.003})["graded"] is False  # 1.stl
+    # provenance: the sketch delivered as the piece, against a CAD build that shares none of its vertices
+    pv = Q.provenance_check(clean, clean)
+    assert not pv["pass"] and pv["share"] == 1.0, pv
+    sketch = clean.copy()
+    sketch.apply_translation([0.0, 0.0, 0.37])
+    assert Q.provenance_check(clean, sketch)["share"] == 0.0
+    assert Q.provenance_check(clean, None)["graded"] is False
+    # missing seats: a claw head's one stone where the intent asks for three
+    claw = H.claw_head("round", 5.0, 5.0)
+    rep = Q.stone_checks(metal_of(claw), claw.stones, expected=3)
+    assert not rep["pass"] and rep["problems"][0].startswith("missing seats: 1 of"), rep["problems"]
+    assert Q.stone_checks(metal_of(claw), claw.stones, expected=1)["pass"]
+    assert not Q.stone_checks(metal_of(claw), [], expected=1)["pass"]
+    # the job hook: Steps convention (result, report with verdict), positional like steps.run calls it
+    rep, rec = Q.step_quality(clean, [], "ring", "18k", None, None, None, None, 0, man, ("stones", "gauges", "surface"))
+    assert rec["verdict"] == "pass" and rep["verdict"] == "pass", rec
+    rep, rec = Q.step_quality(clean, [], "ring", 18, None, None, None, clean, None, man, ("provenance",))
+    assert rec["verdict"] == "fail" and rec["failing"] == ["provenance"] and rec["checks"]["provenance"]["why"], rec
+    return {"clean_um": pc["noise_um"], "skin_um": ps["noise_um"]}
+
+
 def main():
     t = time.time()
     assert Q.max_angular_gap([]) == 360.0 and abs(Q.max_angular_gap(np.radians([0, 90, 180, 270])) - 90) < 1e-9
     g = good()
     d = defects()
     e = gate_checks()
-    print(f"test_quality OK {g} {d} {e} ({time.time() - t:.0f} s)")
+    n = new_checks()
+    print(f"test_quality OK {g} {d} {e} {n} ({time.time() - t:.0f} s)")
 
 
 if __name__ == "__main__":
