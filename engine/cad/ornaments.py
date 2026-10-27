@@ -497,12 +497,17 @@ def s_scroll(r0: float = 1.4, wire_d: float = GAUGE["infill"], turns: float = 1.
 
 
 def filigree_panel(outline, frame_d: float = GAUGE["outline"], infill_d: float = GAUGE["infill"],
-                   scroll_r: float | None = None, name: str = "filigree_panel") -> Part:
-    """An outline frame (Ø`frame_d`, closed, in the XY plane) filled with C-scrolls: as many as fit on a hex
-    packing, each turned to touch its neighbours / the frame so the panel casts as one piece."""
+                   scroll_r: float | None = None, fill: str = "graded", name: str = "filigree_panel") -> Part:
+    """An outline frame (Ø`frame_d`, closed, in the XY plane) filled with C-scrolls so the panel casts as one piece.
+    fill "graded" (default): a designer's fill, large scrolls first and smaller ones in the gaps, down to the
+    smallest scroll that keeps its webs, each turned so its tail runs into the frame or a scroll already placed
+    (graded_fill); "hex": equal scrolls on a hex packing, each stemmed to the frame (the first library version,
+    which read sparse: 4 scrolls in a 10 × 7 panel)."""
     from shapely.geometry import Point, Polygon
     O = _pts(outline)[:, :2]
     poly = Polygon(O)
+    if fill == "graded":
+        return graded_fill(O, frame_d, infill_d, scroll_r, name)
     inner = poly.buffer(-frame_d / 2)        # the scrolls' outer turns run into the frame's wire: joined, not tangent
     if inner.is_empty:
         raise ValueError("the outline is too small for a frame and infill")
@@ -535,6 +540,80 @@ def filigree_panel(outline, frame_d: float = GAUGE["outline"], infill_d: float =
     u, dropped = _attached(_union(shapes), name)
     return _part(name, u, frame_d=frame_d, infill_d=infill_d, scrolls=placed - dropped, scroll_r=round(r0, 3),
                  scrolls_dropped=dropped)
+
+
+FILIGREE_GRID = 0.15   # candidate centres for the graded fill, mm
+FILIGREE_SIZES = 5     # scroll radii from the largest to the smallest that keeps its webs
+
+
+def graded_fill(O: np.ndarray, frame_d: float, infill_d: float, scroll_r: float | None = None,
+                name: str = "filigree_panel") -> Part:
+    """Graded filigree: C-scrolls packed into the frame largest first (each size placed where it fits most
+    snugly, outer turns overlapping a wire Ø with whatever they touch), then each turned so its tail points at the
+    nearest frame or scroll already placed and joined to it by a short stem: every scroll hangs from the frame
+    through a chain of scrolls, and the panel casts as one piece. Webs between turns stay ≥ 0.35."""
+    from shapely.geometry import Point, Polygon
+    from shapely.ops import nearest_points
+    poly = Polygon(O)
+    inner = poly.buffer(-frame_d / 2)
+    if inner.is_empty:
+        raise ValueError("the outline is too small for a frame and infill")
+    sep = infill_d + GAUGE["web"]
+    r_min = 1.25 * sep + infill_d / 2
+    r_max = scroll_r or max(r_min, min(1.6, 0.15 * math.sqrt(inner.area)))  # a designer fills with ~1-1.5 mm scrolls
+    radii = np.geomspace(r_max, r_min, FILIGREE_SIZES) if r_max > r_min else np.array([r_min])
+    minx, miny, maxx, maxy = inner.bounds
+    gx, gy = np.meshgrid(np.arange(minx, maxx, FILIGREE_GRID), np.arange(miny, maxy, FILIGREE_GRID))
+    G = np.c_[gx.ravel(), gy.ravel()]
+    edge = inner.exterior
+    dist_edge = np.array([edge.distance(Point(p)) for p in G])
+    inside = np.array([inner.contains(Point(p)) for p in G])
+    placed = []   # (centre, r)
+    # a C-scroll's outer turn closes in by one turn spacing as it goes round, so its circles may overlap by half
+    # that: the turns of two neighbours then interleave without crossing
+    lap = infill_d + 0.5 * sep
+    for r in radii:
+        rc = r + infill_d / 2                      # the outer turn's outer edge
+        while True:
+            ok = inside & (dist_edge >= rc - lap)
+            slack = dist_edge - (rc - lap)
+            for c, rj in placed:
+                dd = np.linalg.norm(G - c, axis=1) - (rc + rj - lap)
+                ok &= dd >= 0
+                slack = np.minimum(slack, dd)
+            if not ok.any():
+                break
+            i = int(np.argmin(np.where(ok, slack, np.inf)))
+            placed.append((G[i].copy(), rc))
+    shapes = [frame_wire(np.c_[O, np.zeros(len(O))], frame_d).shape]
+    curves = []   # every curve placed so far (frame centreline first), for the stems
+    Ofine = resample(np.c_[O, np.zeros(len(O))], 0.05, closed=True)[:, :2]
+    targets = [Ofine]
+    # stems and turns: scrolls nearest the frame first, so each one hangs from something already held
+    order = sorted(range(len(placed)), key=lambda k: edge.distance(Point(placed[k][0])) - placed[k][1])
+    for k in order:
+        c, rc = placed[k]
+        r0 = rc - infill_d / 2
+        T = np.vstack(targets)
+        d_t = np.linalg.norm(T - c, axis=1)
+        hit = T[int(np.argmin(np.abs(d_t - r0)))]     # the nearest held metal at the outer turn's reach
+        u = hit - c
+        u /= max(np.linalg.norm(u), 1e-9)
+        ang = math.atan2(u[1], u[0])
+        P, _ = scroll_curve(r0, infill_d)
+        R = np.array([[math.cos(ang), -math.sin(ang), 0], [math.sin(ang), math.cos(ang), 0], [0, 0, 1]])
+        Q = P @ R.T + [c[0], c[1], 0]
+        shapes.append(wire(Q, infill_d, step=0.08).shape)
+        gap = np.linalg.norm(hit - Q[0, :2])
+        if gap > 0.5 * infill_d:   # a short stem from the tail into the metal it hangs from (crossing surfaces)
+            v = (hit - Q[0, :2]) / gap
+            stem = np.array([Q[0, :2] - v * infill_d, hit + v * infill_d / 2])
+            shapes.append(polywire(np.c_[stem, np.zeros(2)], infill_d).shape)
+        targets.append(Q[:, :2])
+    u, dropped = _attached(_union(shapes), name)
+    return _part(name, u, frame_d=frame_d, infill_d=infill_d, scrolls=len(placed) - dropped, fill="graded",
+                 scroll_r=[round(float(r), 3) for r in radii], scrolls_dropped=dropped,
+                 sizes_used=sorted({round(float(r - infill_d / 2), 3) for _, r in placed}, reverse=True))
 
 
 # --- Blades: leaves, petals, flowers -----------------------------------------------------------------------------
@@ -588,6 +667,9 @@ def petal(length_mm: float = 4.0, width: float = 2.6, thickness: float = GAUGE["
     return leaf(length_mm, width, thickness, cup, curl, midrib=False, name=name)
 
 
+FLOWER_INNER = 0.3   # an inner ring is this much shorter per layer (0.25 crowded the outer tips: ORNAMENTS.md §2)
+
+
 def flower(n_petals: int = 5, petal_l: float = 4.0, petal_w: float = 2.6, tilt_deg: float = 20.0,
            hub_d: float = 2.0, centre_bead: bool = True, layers: int = 1, name: str = "flower") -> Part:
     """A flower: `n_petals` petals round +Z on a hub, tilted up `tilt_deg`, in `layers` staggered rings (each
@@ -595,7 +677,7 @@ def flower(n_petals: int = 5, petal_l: float = 4.0, petal_w: float = 2.6, tilt_d
     False leaves the hub flat for track B's head)."""
     shapes = [cq.Solid.makeCylinder(hub_d / 2, 0.8, cq.Vector(0, 0, -0.4))]
     for L in range(layers):
-        k = 1 - 0.25 * L
+        k = 1 - FLOWER_INNER * L   # each inner ring shorter, so its tips stop well inside the outer ring's
         pt = petal(petal_l * k, petal_w * k).shape
         for i in range(n_petals):
             ang = 360.0 * (i + 0.5 * L) / n_petals
@@ -748,3 +830,205 @@ def textured_mesh(mesh, layers, ring: bool = True, **kw):
     if not isinstance(mesh, trimesh.Trimesh):
         mesh = to_mesh(mesh)
     return TX.apply_layers(mesh, layers, ring=ring, **kw)
+
+
+# --- Butterfly: plate-walled wings (H3) ---------------------------------------------------------------------------
+#
+# A designer's butterfly head is not a wire outline: each wing is a PLATE WALL, an outline strip standing on edge
+# (0.8-1.0 thick, a few mm tall, like a bezel wall bent to the wing's outline), the pavé wings wider to carry their
+# stones (stone + 2 × the 0.40 pavé plate floor), a slim body between the wing roots, and the whole bent round the
+# finger. The band's two ends rise into two diagonally opposite wings (a bypass), so no band crosses under it.
+
+BUTTERFLY = {
+    "wall": 0.9,            # a plain wing's wall (0.8-1.0; a bezel wall stood on its edge)
+    "pave_plate": 0.40,     # metal each side of a pavé stone's girdle (E2: pavé plate floor 0.40)
+    "pave_drop": 0.35,      # a pavé wall stands this much lower than a plain one: its stones bring it level
+    "body_w": 1.4,          # the body between the wing roots
+    "root_clear": 1.4,      # no stone within this arc length of a wing's root (where the wings meet the body)
+    "pitch_gap": 0.12,      # pavé pitch = stone + this (CONV §3: pitch ≥ 1.05 × the stone)
+    "girdle_below_top": 0.06,  # a pavé stone's girdle centre under the wall top (the crown stands proud)
+    "base_above_finger": 0.6,  # the wall's foot over the finger (inside the band's 1.0, so the band ends fuse)
+    "refine_mm": 0.25,      # edge length before bending: sagitta 0.25² / (8 R) < 0.001 mm on a ring
+}
+# a wing per (side, which): root on the body, axis angle from +X (deg), length and width as fractions of the
+# butterfly's half span; the -X side mirrors these
+WINGS = {
+    "fore": {"root": (0.35, 0.6), "angle": 38.0, "length": 1.07, "width": 0.70},
+    "hind": {"root": (0.35, -0.5), "angle": -50.0, "length": 0.78, "width": 0.56},
+}
+
+
+def wing_loop(length_mm: float, width: float, angle_deg: float = 0.0, root=(0.0, 0.0), n: int = 160) -> np.ndarray:
+    """A wing's centre line: a closed teardrop from its root (a point where the wings meet the body) out along
+    `angle_deg`, `length_mm` long, `width` at its widest (two thirds of the way out), round at the tip. (n, 2)."""
+    t = np.linspace(0.0, 2 * np.pi, n, endpoint=False)
+    s = (1 - np.cos(t)) / 2
+    across = np.sin(t) * np.sin(t / 2)
+    across = across / np.abs(across).max() * width / 2
+    a = math.radians(angle_deg)
+    u, v = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
+    return np.asarray(root, float) + np.outer(length_mm * s, u) + np.outer(across, v)
+
+
+def _loop_resample(xy: np.ndarray, step: float) -> np.ndarray:
+    seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[xy, xy[:1]], axis=0), axis=1))]
+    n = max(16, int(seg[-1] / step))
+    u = np.linspace(0, seg[-1], n, endpoint=False)
+    return np.c_[np.interp(u, seg, np.r_[xy[:, 0], xy[:1, 0]]), np.interp(u, seg, np.r_[xy[:, 1], xy[:1, 1]])]
+
+
+def _wall(xy: np.ndarray, t: float, h: float):
+    """A plate wall: the closed centre line offset ±t/2 (round joins) and extruded h (manifold3d)."""
+    import manifold3d as m3d
+    cs = m3d.CrossSection([xy[::-1] if _signed_area(xy) < 0 else xy])
+    ring = cs.offset(t / 2, m3d.JoinType.Round, 2.0, 96) - cs.offset(-t / 2, m3d.JoinType.Round, 2.0, 96)
+    return m3d.Manifold.extrude(ring, h)
+
+
+def _signed_area(xy: np.ndarray) -> float:
+    x, y = xy[:, 0], xy[:, 1]
+    return 0.5 * float(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
+
+
+def pave_on_loop(xy: np.ndarray, stone_d: float, z: float, root_clear: float = BUTTERFLY["root_clear"],
+                 gap: float = BUTTERFLY["pitch_gap"]) -> np.ndarray:
+    """Stones evenly round a closed loop that starts and ends at its root (xy[0]), leaving `root_clear` of arc free
+    at each end (where the wing meets the body): (n, 3) girdle centres at height z, pitch ≥ stone + gap."""
+    seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[xy, xy[:1]], axis=0), axis=1))]
+    L = seg[-1]
+    avail = L - 2 * root_clear
+    pitch = stone_d + gap
+    n = int(avail // pitch) + 1
+    if n < 1:
+        return np.zeros((0, 3))
+    pitch = avail / max(n - 1, 1) if n > 1 else 0.0   # spread evenly over the free arc (one size, one pitch)
+    pitch = max(pitch, stone_d + gap)
+    s = root_clear + (avail - pitch * (n - 1)) / 2 + pitch * np.arange(n)
+    x = np.interp(s, seg, np.r_[xy[:, 0], xy[:1, 0]])
+    y = np.interp(s, seg, np.r_[xy[:, 1], xy[:1, 1]])
+    return np.c_[x, y, np.full(n, z)]
+
+
+def butterfly(half_span: float = 7.5, wall_h: float = 2.8, wall_t: float = BUTTERFLY["wall"], stone_d: float = 1.0,
+              pave=("+fore", "+hind"), bend_r: float | None = None, name: str = "butterfly"):
+    """A butterfly of plate-walled wings in its own frame (x across the wings, y along the body, z up from the
+    walls' foot): four teardrop wings rooted on a slim body, the `pave` wings ("+fore", "-hind", ...) wider and
+    carrying stones on their wall tops. bend_r: the foot's radius round the finger (x → angle x / bend_r about the
+    Y axis, z → radius): the ring frame, head on +Z. Returns (Part with a manifold3d shape, stones: list of dicts
+    with position / direction in the same frame, wing loops: {key: (n, 2)} flat)."""
+    import manifold3d as m3d
+    if wall_t < 0.8 - 1e-9:
+        raise ValueError(f"a plate wall under 0.8 ({wall_t}) is a wire, not a wall")
+    t_pave = stone_d + 2 * BUTTERFLY["pave_plate"]
+    loops, solids, flat_stones = {}, [], []
+    for side in (1, -1):
+        for which, w in WINGS.items():
+            key = f"{'+' if side > 0 else '-'}{which}"
+            xy = wing_loop(w["length"] * half_span, w["width"] * half_span, w["angle"],
+                           (w["root"][0], w["root"][1]))
+            xy = _loop_resample(xy * [side, 1], 0.12)
+            if side < 0:   # keep the loop starting at its root, counter-clockwise
+                xy = np.r_[xy[:1], xy[1:][::-1]]
+            loops[key] = xy
+            if key in pave:
+                h = wall_h - BUTTERFLY["pave_drop"]
+                solids.append(_wall(xy, t_pave, h))
+                for p in pave_on_loop(xy, stone_d, h - BUTTERFLY["girdle_below_top"]):
+                    flat_stones.append((p, key))
+            else:
+                solids.append(_wall(xy, wall_t, wall_h))
+    # the body: a slim rounded slab along y between the roots, its head end fuller
+    bw = BUTTERFLY["body_w"] / 2
+    y0, y1 = -0.45 * half_span, 0.48 * half_span
+    body = m3d.Manifold.batch_hull([m3d.Manifold.sphere(r, 48).translate([0, y, z])
+                                    for y, z, r in ((y0, bw, bw * 0.8), (y1, bw, bw * 1.15),
+                                                    (y0, wall_h - bw * 0.6, bw * 0.8), (y1, wall_h - bw * 0.4, bw * 1.15))])
+    solids.append(body.trim_by_plane([0, 0, 1], 0.0))
+    shape = m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
+    stones = []
+    if bend_r:
+        shape = bend(shape.refine_to_length(BUTTERFLY["refine_mm"]), bend_r)
+    for p, key in flat_stones:
+        q, n = bend_point(p, bend_r) if bend_r else (p, np.array([0.0, 0.0, 1.0]))
+        stones.append({"shape": "round", "size_mm": [stone_d], "position": [float(v) for v in q],
+                       "direction": [float(v) for v in n], "setting": "pave", "part": name, "wing": key})
+    meta = {"half_span": half_span, "wall_h": wall_h, "wall_t": wall_t, "pave_wall_t": round(t_pave, 3),
+            "pave": list(pave), "stones": len(stones), "bend_r": bend_r,
+            "loops_mm": {k: round(float(np.sum(np.linalg.norm(np.diff(np.r_[v, v[:1]], axis=0), axis=1))), 2)
+                         for k, v in loops.items()},
+            "source": "plate-walled wings: H3 photo (judge 2026-10-27), wall 0.8-1.0 as a bezel wall (CONV §3), "
+                      "pavé plate 0.40 (track E bar E2)"}
+    return _part(name, shape, **meta), stones, loops
+
+
+def bend_point(p, R: float):
+    """(x, y, z) of the flat frame → the ring frame (finger Y, head +Z) on a foot of radius R; and the radial
+    direction there."""
+    a = p[0] / R
+    r = R + p[2]
+    return np.array([r * math.sin(a), p[1], r * math.cos(a)]), np.array([math.sin(a), 0.0, math.cos(a)])
+
+
+def bend(shape, R: float):
+    """A manifold3d solid of the flat frame bent round the finger (x → angle x / R about Y, z → radius R + z)."""
+    def f(v):
+        a = v[:, 0] / R
+        r = R + v[:, 2]
+        return np.c_[r * np.sin(a), v[:, 1], r * np.cos(a)]
+    return shape.warp_batch(lambda v: f(np.asarray(v)))
+
+
+def butterfly_open_deg(id_mm: float, half_span: float = 7.5) -> float:
+    """Where the band stops on each side of a butterfly head (degrees from the top): its end is under the outer
+    third of the wings, and rises into one of them."""
+    R = id_mm / 2 + BUTTERFLY["base_above_finger"]
+    return round(math.degrees(0.66 * half_span / R), 2)
+
+
+def butterfly_head(d: dict, e: dict):
+    """The plan's butterfly (template ornament.butterfly): the wings bent round the finger at the intent's height,
+    their pavé replacing the sketch's stones, and the band's two ends (it stops at head_open_deg each side) rising
+    into two diagonally opposite wings, so it reads as a bypass. Returns (Part, stones as intent dicts)."""
+    p = e.get("params") or {}
+    sh = next(x for x in d["elements"] if x["name"] == "shank")
+    path = sh["path"]
+    th = np.asarray(path["theta"], float)
+    r0 = d["id_mm"] / 2
+    R = r0 + BUTTERFLY["base_above_finger"]
+    top = float(p.get("top_above_finger") or 3.4)
+    half = float(p.get("half_span") or 7.5)
+    st = [s for s in d.get("stones", []) if s.get("part") == e["name"]]
+    stone_d = float(np.median([min(s["size_mm"]) for s in st])) if st else 1.0
+    pave = tuple(p.get("pave_wings") or ("+fore", "+hind"))
+    part, stones, loops = butterfly(half, top - BUTTERFLY["base_above_finger"], stone_d=stone_d, pave=pave,
+                                    bend_r=R, name=e["name"])
+    op = float(sh["params"].get("head_open_deg") or butterfly_open_deg(d["id_mm"], half))
+    risers = []
+    for sgn, wing in ((1, "+hind"), (-1, "-fore")):
+        a_end = math.radians(op + 4.0)     # 4° inside the band's end: the riser fuses into it
+        t_end = float(np.interp(op, th, path["t"]))
+        y_end = float(np.interp(op, th, path["y"])) * (1 if sgn > 0 or not path.get("mirror") else 1)
+        r_end = float(np.interp(op, th, path["r_in"])) + t_end / 2
+        A = np.array([sgn * r_end * math.sin(a_end), y_end, r_end * math.cos(a_end)])
+        xy = loops[wing]
+        x_e = sgn * R * math.radians(op)
+        k = int(np.argmin(np.hypot(xy[:, 0] - x_e, xy[:, 1] - y_end)))
+        B, _ = bend_point(np.r_[xy[k], 0.45 * (top - BUTTERFLY["base_above_finger"])], R)
+        tA = np.array([-sgn * math.cos(a_end), 0.0, math.sin(a_end)])   # along the band, toward the top
+        L = float(np.linalg.norm(B - A))
+        tB = (B - A) / L
+        s = np.linspace(0, 1, 24)[:, None]
+        h00, h10, h01, h11 = 2 * s**3 - 3 * s**2 + 1, s**3 - 2 * s**2 + s, -2 * s**3 + 3 * s**2, s**3 - s**2
+        P = h00 * A + h10 * L * tA + h01 * B + h11 * L * tB
+        wd = max(float(sh["params"].get("width_top") or 0.9), float(sh["params"].get("thickness_top") or 1.0))
+        risers.append(wire(P, wd, name=f"riser_{wing}").shape)
+    import seats
+    import manifold3d as m3d
+    shape = m3d.Manifold.batch_boolean([part.shape] + [seats.cq_to_manifold(r, 0.005, math.radians(5)) for r in risers],
+                                       m3d.OpType.Add)
+    out = _part(e["name"], shape, **dict(part.meta, open_deg=op, risers=["+hind", "-fore"]))
+    try:
+        out.role = "ornament"
+    except Exception:  # pragma: no cover
+        pass
+    return out, stones

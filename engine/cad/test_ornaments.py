@@ -117,8 +117,14 @@ one_solid(O.s_scroll(), "S-scroll")
 refused(lambda: O.scroll_curve(0.5, 0.28), "a scroll too tight for its webs")
 fp = O.filigree_panel([(0, 0), (10, 0), (10, 7), (0, 7)])
 one_solid(fp, "filigree panel")
-assert fp.meta["scrolls"] >= 1
-print(f"filigree panel: {fp.meta['scrolls']} scrolls Ø{fp.meta['infill_d']} in a Ø{fp.meta['frame_d']} frame")
+# the graded fill (ORNAMENTS.md §2 "filigree fill is sparse": 4 equal scrolls in this panel): large scrolls and
+# smaller ones in their gaps, every one held (none dropped), none under the smallest that keeps its webs
+assert fp.meta["fill"] == "graded" and fp.meta["scrolls"] >= 10 and fp.meta["scrolls_dropped"] == 0, fp.meta
+assert len(fp.meta["sizes_used"]) >= 2 and min(fp.meta["sizes_used"]) >= 1.2 * (G["infill"] + G["web"]), fp.meta
+hexp = O.filigree_panel([(0, 0), (10, 0), (10, 7), (0, 7)], fill="hex")
+assert fp.meta["scrolls"] >= 2 * hexp.meta["scrolls"], (fp.meta["scrolls"], hexp.meta["scrolls"])
+print(f"filigree panel: {fp.meta['scrolls']} scrolls (hex packing {hexp.meta['scrolls']}) Ø{fp.meta['infill_d']} in a "
+      f"Ø{fp.meta['frame_d']} frame, radii {fp.meta['sizes_used']}")
 oval = [(6 + 6 * math.cos(a), 4 + 4 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 48, endpoint=False)]
 fo = O.filigree_panel(oval)
 s = one_solid(fo, "oval filigree panel")
@@ -133,7 +139,13 @@ refused(lambda: O.leaf(thickness=0.4), "a 0.4 blade")
 fw = O.flower(5)
 one_solid(fw, "flower")
 fw2 = O.flower(6, layers=2)
-one_solid(fw2, "two-layer flower")
+s2 = one_solid(fw2, "two-layer flower")
+# the inner ring sits inside and above the outer one (its tips stop short of the outer ring's: no crowding)
+m1, m2 = O.to_mesh(fw.shape, chord=0.02), O.to_mesh(s2, chord=0.02)
+r1, r2 = (np.hypot(q.vertices[:, 0], q.vertices[:, 1]).max() for q in (m1, m2))
+assert abs(r2 - r1) < 0.1, "the outer ring is the one-layer flower's (the inner ring stops inside it)"
+assert m2.bounds[1, 2] > m1.bounds[1, 2] + 0.3, "the inner ring stands above the outer"
+assert 1 - O.FLOWER_INNER <= 0.72
 
 # --- lattice --------------------------------------------------------------------------------------------------
 lp = O.lattice_panel([(0, 0), (10, 0), (10, 7), (0, 7)], "diamond", 2.0)
@@ -159,11 +171,52 @@ band = (cq.Workplane("XY").circle(10.46).circle(8.66).extrude(4).translate((0, 0
 m = O.to_mesh(band, chord=0.01)
 assert m.is_watertight and abs(m.volume / band.Volume() - 1) < 0.01
 import importlib.util  # noqa: E402
-if importlib.util.find_spec("texture") is not None:
-    tx, rep = O.textured_mesh(m, [{"kind": "hammered", "region": "outer"}], ring=True, bore_r=8.66, max_faces=900_000)
-    import texture as TX  # noqa: E402
-    assert TX.solid_ok(tx) and rep["depth_mm"]["max"] > 0.1
-    print(f"textured band: hammered {rep['depth_mm']}")
-else:  # engine/texture.py lands with PR #233; this check runs from then on (the guard goes with that merge)
-    print("textured_mesh: engine/texture.py is not on this base yet (PR #233); checked once it is")
+assert importlib.util.find_spec("texture") is not None, "engine/texture.py (PR #233) is on main"
+tx, rep = O.textured_mesh(m, [{"kind": "hammered", "region": "outer"}], ring=True, bore_r=8.66, max_faces=900_000)
+import texture as TX  # noqa: E402
+assert TX.solid_ok(tx) and rep["depth_mm"]["max"] > 0.1
+# the texture is a surface layer: the bore stays exact and the band keeps its volume within the hammer's depth
+bore_r = np.hypot(tx.vertices[:, 0], tx.vertices[:, 2]).min()
+assert abs(bore_r - 8.66) < 0.01, bore_r
+assert abs(tx.volume / m.volume - 1) < 0.08, (tx.volume, m.volume)
+print(f"textured band: hammered {rep['depth_mm']}, bore r {bore_r:.3f}")
+
+# --- butterfly: plate-walled wings (H3) ------------------------------------------------------------------------
+import seats  # noqa: E402
+bp, bst, loops = O.butterfly(stone_d=1.0)
+bm = seats.manifold_to_trimesh(bp.shape)
+assert bm.is_watertight and len(bm.split(only_watertight=False)) == 1, "four wings and the body are one piece"
+assert bp.meta["wall_t"] >= 0.8 and abs(bp.meta["pave_wall_t"] - (1.0 + 2 * 0.40)) < 1e-9, bp.meta
+assert {s_["wing"] for s_ in bst} == {"+fore", "+hind"} and len(bst) >= 16, len(bst)
+for k in ("+fore", "+hind"):   # even pavé: one pitch along each wing, never under 1.05 × the stone
+    Q = np.array([s_["position"] for s_ in bst if s_["wing"] == k])
+    g = np.linalg.norm(np.diff(Q, axis=0), axis=1)
+    assert g.min() >= 1.05 - 1e-6 and g.std() / g.mean() < 0.05, (k, g)
+ext = bm.bounds
+assert ext[1, 2] - ext[0, 2] >= 2.5, "the wings are walls standing on edge, not a flat wire"
+refused(lambda: O.butterfly(wall_t=0.6), "a 0.6 'wall'")
+# bent round the finger: the stones' tables face outward (radial), the foot follows the radius
+bb, bst2, _ = O.butterfly(stone_d=1.0, bend_r=9.26)
+for s_ in bst2:
+    q, n = np.asarray(s_["position"]), np.asarray(s_["direction"])
+    assert abs(n @ (q * [1, 0, 1]) / np.linalg.norm(q * [1, 0, 1]) - 1) < 1e-6
+# in a ring: the intent's butterfly opens the band; the plan seats every stone on one cast body with the bore exact
+import design_spec as D  # noqa: E402
+from cad import intent as I, plan as PL  # noqa: E402
+sb = D.from_dict({"piece": {"category": "ring", "type": "ring.fashion.motif"}, "motifs": ["custom:butterfly"],
+                  "shank": {"style": "shank.plain", "width_class": "thin"}, "head": {"style": "head.none_openwork"},
+                  "openwork": True, "symmetry": "none",
+                  "stones": [{"role": "accent", "shape": "round", "count": 22, "arrangement": "outline",
+                              "setting": "pave", "size_rel": 0.06}]})
+it = I.design_intent(sb, None, id_mm=17.32)
+assert it.element("motif").template == "ornament.butterfly"
+assert it.element("shank").params.get("head_open_deg") == O.butterfly_open_deg(17.32)
+asm, rep = PL.build(it)
+ring = PL.to_mesh(asm)
+assert ring.is_watertight and len(ring.split(only_watertight=False)) == 1, "band, risers, wings and beads: one body"
+assert abs(2 * np.hypot(ring.vertices[:, 0], ring.vertices[:, 2]).min() - 17.32) < 0.01
+top = ring.vertices[np.abs(ring.vertices[:, 0]) < 0.5]
+assert not ((top[:, 2] > 8.66) & (top[:, 2] < 8.66 + 0.5)).any(), "no band crosses under the butterfly (a bypass)"
+assert len(asm.stones()) == len([s_ for s_ in asm.stones() if s_.setting == "pave"]) >= 16
+print(f"butterfly: {len(bst)} pavé on two wings, ring {len(ring.faces)} faces, {ring.volume:.0f} mm³")
 print("ornaments: all checks passed")
