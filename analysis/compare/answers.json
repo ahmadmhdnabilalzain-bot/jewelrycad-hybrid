@@ -736,6 +736,51 @@
     "stones_per_petal": 0
    }
   },
+  "ab93c5814ea6a4fa": {
+   "cad": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_stones": 0,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "high",
+    "head_outline": "irregular",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motifs": 1,
+    "pave": "motif_only",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "round 8 (upright 50 deg, ends into diagonal wings): the butterfly stands up as in the photo; one band end rises in front into a lower wing, the other behind into an upper wing (they pass each other, subtly from the top). Not structural: ours stands on the ring's top like a pendant, the photo's sits down into the band with the band beside its lower wings",
+   "photo": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_stones": 0,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "high",
+    "head_outline": "irregular",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motifs": 1,
+    "pave": "motif_only",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "d9f538285642cb2a": {
    "cad": {
     "band_layout": "bypass",
