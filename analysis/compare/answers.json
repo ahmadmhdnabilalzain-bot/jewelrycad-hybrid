@@ -404,6 +404,51 @@
     "stones_per_petal": 0
    }
   },
+  "0c28b8aa720d70fc": {
+   "cad": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_stones": 0,
+    "defects": "a jagged sliver seam on each band side where the two band sweeps overlap (80-100 deg); the band-to-riser joints are now seamless",
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "high",
+    "head_outline": "irregular",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motifs": 1,
+    "pave": "motif_only",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "round 5 (risers in the band's own section): structure matches the photo; the band flows into the wings without a step; one defect left: sliver seams where the band sweeps overlap",
+   "photo": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_stones": 0,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "high",
+    "head_outline": "irregular",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motifs": 1,
+    "pave": "motif_only",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "25a1c87911814d63": {
    "cad": {
     "band_layout": "single",
