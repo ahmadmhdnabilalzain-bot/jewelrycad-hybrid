@@ -42,6 +42,13 @@ def add_mesh(name: str, npz: str, smooth_angle: float):
         me.shade_flat()
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
+    if smooth_angle > 0:
+        # vertex normals weighted by face area: a CAD band's flat face is tessellated as long strips from edge to
+        # edge, and plain smoothing let the edge round's tilt run across them (W1's zigzag reflections inside the
+        # spiral passes); the large faces now keep their own normal and only the round turns
+        wn = ob.modifiers.new("weighted_normal", "WEIGHTED_NORMAL")
+        wn.mode = "FACE_AREA"
+        wn.keep_sharp = True
     return ob
 
 

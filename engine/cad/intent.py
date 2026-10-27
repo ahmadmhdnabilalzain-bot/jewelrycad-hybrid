@@ -1024,6 +1024,8 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                                                      "sketch" if outline else "designer",
                                                      "a motif's outline is what the photo shows; its gauges are the designer's",
                                                      "grammar.yaml heads.head.none_openwork; CONV §4")}))
+        if hs == "ornament.butterfly" and (overrides or {}).get("motif_tilt") is not None:
+            elements[-1].params["tilt_deg"] = float(overrides["motif_tilt"])  # the judge's motif_pose (compare.py)
         joints.append(Joint("shank", "motif", "weld", None, {"sink": 0.1}, "grammar.yaml joints.weld"))
         report.append({"element": "motif", "photo": motif, "sketch": "top silhouette traced" if outline else "no sketch",
                        "intent": f"{motif}: outline wire 0.6-0.65, infill 0.25-0.30, top {top:.2f} above the finger",

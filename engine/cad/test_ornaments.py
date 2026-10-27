@@ -200,6 +200,10 @@ for k in ("+fore", "+hind"):   # even pavé: one pitch along each wing, never un
 ext = bm.bounds
 assert bp.meta["wall_h"] >= 2 * bp.meta["wall_t"] and ext[1, 2] - ext[0, 2] >= bp.meta["wall_h"], \
     "the wings are walls standing on edge, not a flat wire"
+Pb = np.array([s_["position"] for s_ in bst])
+by0, by1 = -0.45 * bp.meta["half_span"], 0.48 * bp.meta["half_span"]
+gap = np.hypot(Pb[:, 0], np.maximum(0, np.abs(Pb[:, 1] - (by0 + by1) / 2) - (by1 - by0) / 2))
+assert gap.min() >= O.BUTTERFLY["body_w"] / 2 * 1.15 + 0.5, "no stone cuts into the body (H3's 100 % crop)"
 refused(lambda: O.butterfly(wall_t=0.6), "a 0.6 'wall'")
 # bent round the finger: the stones' tables face outward (radial), the foot follows the radius
 bb, bst2, _ = O.butterfly(stone_d=1.0, bend_r=9.26)
@@ -218,6 +222,8 @@ it = I.design_intent(sb, None, id_mm=17.32)
 assert it.element("motif").template == "ornament.butterfly"
 assert it.element("shank").params.get("head_open_deg") == O.butterfly_open_deg(17.32)
 asm, rep = PL.build(it)
+mo = next(p_ for p_ in asm.parts if p_.name == "motif")
+assert len(mo.retainers) == 8, "two beads past each end of both pavé runs (the end stones held by four)"
 ring = PL.to_mesh(asm)
 assert ring.is_watertight and len(ring.split(only_watertight=False)) == 1, "band, risers, wings and beads: one body"
 assert abs(2 * np.hypot(ring.vertices[:, 0], ring.vertices[:, 2]).min() - 17.32) < 0.01
