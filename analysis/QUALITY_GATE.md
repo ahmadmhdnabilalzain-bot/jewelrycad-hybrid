@@ -15,7 +15,7 @@ credits.** The blind holdout was not touched.
 | # | Bar | Result | |
 |---|---|---|---|
 | G1 | passes 47/47 proven designer files | **47/47 pass** | ✅ |
-| G2 | rejects 7/7 raw Tripo meshes | **15/15 repaired, 14/15 raw** (see §3: raw CB18 needs the provenance check) | ✅ on 7, open on CB18 raw |
+| G2 | rejects 7/7 raw Tripo meshes | **15/15 repaired, 14/15 raw** (see §3: raw CB18 needs the provenance check) | ✅ (raw CB18 by provenance only, accepted by the coordinator: the job always knows a mesh's provenance) |
 | G3 | 100 % of a seeded defect set | **6/6 caught**, plus the earlier 5 stone defects and the clash (§4) | ✅ |
 | G4 | every reject names check, place and number | every reject is `{check, what, where (x, y, z mm), value, bar}` | ✅ |
 | G5 | a reject escalates and is never delivered | `step_quality` returns verdict `fail`; `verify.undeliverable_steps` refuses the job (tested in `test_quality.delivery` and `test_verify`) | ✅ in the gate and verify; the `job.py` call is track A's (§6) |
@@ -75,7 +75,8 @@ What the calibration changed:
 **Raw CB18 passes every reference-free check.** It is castable (WARN), has no plain metal to read a polish on, and
 is dense enough for the printer. In the job it can only reach the gate through the mesh path, where the sketch is
 known and provenance rejects it (100 % of its vertices are the sketch's; `test_quality` proves the check). A
-reference-free detector that rejects it without rejecting a designer file was not found. That case stays open.
+reference-free detector that rejects it without rejecting a designer file was not found. The coordinator accepted
+provenance as its check (2026-10-27): the job always knows where a mesh came from.
 
 The repaired wobble includes the job's own repair remesh: the raw GLBs read 0.07–0.22 µm at the nominal size.
 That remesh is part of what the mesh path would deliver.
@@ -170,7 +171,7 @@ narrowed H1's miss to 5.86°.
 
 ## 8. Open
 
-- **Raw CB18 without its sketch** passes every reference-free check (§3).
+- **Raw CB18 without its sketch** passes every reference-free check (§3); accepted, since the job always knows the sketch.
 - **Castability's time and memory on big pieces** (§5): up to 755 s and 14 GB. It is computed once per job and
   reused by the gate.
 - **Proof sheets on full-CAD output** (H1–H3, H6, W1–W3 beside their photos, both render options) need track A's
