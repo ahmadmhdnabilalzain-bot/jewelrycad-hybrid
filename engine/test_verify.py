@@ -177,10 +177,18 @@ def test_partial_job(tmp):
                                  'report': 'skipped: module not merged (engine/lighten.py, #41)'})):
         v = job(name, s)
         assert v.failing == ['job'], (name, V.summary(v))
+    # the CAD quality gate (engine/cad/quality.step_quality, #294) rejected the piece: never delivered (bar G5)
+    q = {'step': 'quality', 'status': 'ok', 'verdict': 'fail', 'module': 'cad.quality',
+         'report': {'verdict': 'fail', 'failing': ['stones'], 'summary': 'quality gate: escalate (stones: stone 0 '
+                    '(round 5 pave) floating, nearest metal 8.0 mm vs bar 0.06 mm at (0, 0, 9) mm)'}}
+    v = job('quality', q, status='ok')
+    assert v.failing == ['job'] and 'quality gate rejected' in v.get('job').reason, V.summary(v)
+    v = job('quality-pass', {**q, 'verdict': 'pass', 'report': {'verdict': 'pass', 'failing': []}}, status='ok')
+    assert v.passed, V.summary(v)
     v = job('band', {'step': 'gallery', 'status': 'skipped', 'report': 'skipped: no centre seat cut'},
             {'step': 'regions', 'status': 'failed', 'report': 'NoRegion: no pavé region could be packed'})
     assert v.passed, V.summary(v)
-    print('partial jobs: a failed reading, a stub or a missing module never delivers; an n/a skip does')
+    print('partial jobs: a failed reading, a stub, a missing module or a quality reject never delivers; an n/a skip does')
 
 
 def test_render_quality_real(tmp):
