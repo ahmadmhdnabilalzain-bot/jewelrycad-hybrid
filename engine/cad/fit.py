@@ -869,6 +869,7 @@ def _packed(stones: list[StoneFit]) -> list[StoneFit]:
 APEX_PLANE_MM = 0.12     # samples within this of the table plane belong to it
 APEX_PLANE_DEG = 14.0    # and their normals within this of its normal
 APEX_SEED_MM = 0.5       # one plane seed per cell of this size
+APEX_REFIT = 2           # plane refits to each seed's patch
 APEX_SEEDS = 300         # and at most this many (highest first)
 APEX_CROWN = 0.45        # share of the ring just outside a table that slopes down and out like a crown: a real table
 
@@ -907,17 +908,28 @@ def apex_stone(pts, nrm, prof: Profile, head: Head, e: dict) -> StoneFit | None:
         n = UN[nb].mean(0)
         n /= np.linalg.norm(n)
         d0 = float(U[nb].mean(0) @ n)
-        on = (np.abs(U @ n - d0) < APEX_PLANE_MM) & (UN @ n > math.cos(math.radians(APEX_PLANE_DEG)))
-        tried |= on
-        # the connected patch (on a top-down grid) that holds the seed
-        img = np.zeros(ij.max(0) + 2, bool)
-        img[ij[on, 0], ij[on, 1]] = True
-        img = ndimage.binary_closing(img, iterations=2) | img
-        lab, _ = ndimage.label(img)
-        k = lab[ij[i, 0], ij[i, 1]]
+        k = 0
+        for it in range(1 + APEX_REFIT):
+            if it:  # refit the plane to the patch so far: a seed's own neighbourhood tilts with the sketch's crumple
+                c0 = U[sel].mean(0)
+                n = np.linalg.svd(U[sel] - c0, full_matrices=False)[2][2]
+                n = n if n[2] > 0 else -n
+                d0 = float(c0 @ n)
+            on = (np.abs(U @ n - d0) < APEX_PLANE_MM) & (UN @ n > math.cos(math.radians(APEX_PLANE_DEG)))
+            tried |= on
+            # the connected patch (on a top-down grid) that holds the seed
+            img = np.zeros(ij.max(0) + 2, bool)
+            img[ij[on, 0], ij[on, 1]] = True
+            img = ndimage.binary_closing(img, iterations=2) | img
+            lab, _ = ndimage.label(img)
+            k = lab[ij[i, 0], ij[i, 1]]
+            if k == 0:
+                break
+            sel = on & (lab[ij[:, 0], ij[:, 1]] == k)
+            if sel.sum() < 30:
+                break
         if k == 0:
             continue
-        sel = on & (lab[ij[:, 0], ij[:, 1]] == k)
         area = float((lab == k).sum() * px * px)
         if sel.sum() < 30:
             continue
