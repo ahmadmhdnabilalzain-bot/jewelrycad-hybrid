@@ -1628,5 +1628,88 @@
     ]
    }
   ]
+ },
+ "W3": {
+  "key": "W3",
+  "status": "partial",
+  "faces": 482638,
+  "stones": 1,
+  "castability_reused": true,
+  "verdict": "escalate",
+  "failing": [
+   "stones",
+   "surface",
+   "detail"
+  ],
+  "rejects": [
+   {
+    "check": "stones",
+    "what": "stone 0 (cushion 8\u00d76 prong) not retained, metal points over the girdle",
+    "where": [
+     -0.01,
+     -0.15,
+     14.66
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "surface",
+    "what": "lumpy skin: plain-metal wobble (worst 2 mm cell 1.90 um)",
+    "where": [
+     -2.82,
+     -0.42,
+     8.38
+    ],
+    "value": 0.401,
+    "bar": 0.4,
+    "unit": " um"
+   },
+   {
+    "check": "detail",
+    "what": "less detail: turn p95 6.12 deg > 5.0 (coarsest 2 mm cell: chord 0.9 um)",
+    "where": [
+     2.08,
+     6.01,
+     12.87
+    ],
+    "value": 6.12,
+    "bar": 5.0,
+    "unit": ""
+   }
+  ],
+  "summary": "quality gate: escalate (stones: stone 0 (cushion 8\u00d76 prong) not retained, metal points over the girdle 0 vs bar >= 1 at (-0.01, -0.15, 14.66) mm | surface: lumpy skin: plain-metal wobble (worst 2 mm cell 1.90 um) 0.401 um vs bar 0.4 um at (-2.82, -0.42, 8.38) mm | detail: less detail: turn p95 6.12 deg > 5.0 (coarsest 2 mm cell: chord 0.9 um) 6.12 vs bar 5.0 at (2.08, 6.01, 12.87) mm)",
+  "seconds": {
+   "stones": 11.46,
+   "gauges": 0.0,
+   "finish_measure": 4.11,
+   "surface": 14.08,
+   "detail": 1.63,
+   "total": 31.59
+  },
+  "wall_seconds": 31.6,
+  "polish": {
+   "noise_um": 0.401,
+   "plain_frac": 0.4585,
+   "bar_um": 0.4
+  },
+  "stone_rows": [
+   {
+    "stone": 0,
+    "shape": "cushion",
+    "size_mm": [
+     8.0,
+     6.0
+    ],
+    "setting": "prong",
+    "metal_share": 0.0349,
+    "max_gap_deg": 0.0,
+    "retained": false,
+    "problems": [
+     "not retained: no metal over the girdle"
+    ]
+   }
+  ]
  }
 }

@@ -119,7 +119,8 @@ oval bezel, pavé field, and the princess claw head, which added the square gird
 - **Stones:** one boolean for all stones, a KD-tree for the metal near each, and a half-space test for points inside
   a (convex) gem.
   - A 161-stone pavé field: 87 s before, 35 s after.
-  - H1's 33 stones on its 345 k faces: 156 s before (ray casting), see §7 for after.
+  - H1's 33 stones on its 345 k faces: 156 s before (ray casting), 29 s after.
+- **Per real engine piece** (§7, castability reused from the job): **16–52 s** for the whole gate.
 - **Castability:** 15–755 s, the slowest on big files (TAKIM 6 at 1.5 M faces, 91's 198 mm bracelet), and it needs
   10–14 GB on a raw 2 M-face GLB. The job already runs it (`step_castability`), and `step_quality` takes that report,
   so the gate never runs it twice. Castability's own speed and memory belong to castability, not this track.
@@ -152,7 +153,19 @@ With `required=False` a rejected piece goes on to the escalation path, and verif
 `analysis/quality/proof.py`: the mesh-path deliverables from before full CAD, with their manifests' stones and the
 jobs' own castability reports. Results are in `analysis/quality/proof.json`.
 
-PROOF_TABLE
+| Piece | Faces | Stones | Verdict | Failing | First reject | Gate s (castability reused) | Note |
+|---|---|---|---|---|---|---|---|
+| H1 | 344,820 | 33 | escalate | detail | detail: less detail: turn p95 6.15 deg > 5.0 (coarsest 2 mm cell: chord 2.2 um 6.15 vs 5.0 at (-5.1, 1.53, 8.83) | 51.84 | stones pass; centre collet wall now read as retaining. Fails the printer bar on facet turn only |
+| H2 | 409,128 | 10 | escalate | stones | stones: stone 1 (round 1.4 leaf_cluster) not retained, metal points over the g 0 vs >= 1 at (-1.9, -1.49, 10.63) | 15.76 | the beads sit between the seats without reaching over the girdles, and the edge stones have none (render checked): plausibly real |
+| H3 | 280,756 | 19 | escalate | detail | detail: less detail: turn p95 18.52 deg > 5.0 (coarsest 2 mm cell: chord 1.0 u 18.52 vs 5.0 at (-8.35, -0.33, -4.57) | 18.52 | stones pass; facet turn 18.5° against the 5° printer bar (#57) |
+| H6 | 136,348 | 21 | escalate | stones, detail | stones: stone 1 (round 1.2 pave) sunk, share inside metal 9.1 % vs 8.0 at (5.55, 0, 8.48) | 22.56 | princess claws pass (square outline). The 1.2 mm pavé reads 9.1 % in metal against the 8 % bar: seats a touch small, borderline |
+| W1 | | | n/a | | nothing delivered: the job failed (IndexError: boolean index did not match indexed array along axis 0; size of axis is 305 but size of corresponding boolea) | | the job itself failed; nothing to grade |
+| W2 | 523,666 | 1 | escalate | stones, surface, detail | stones: stone 0 (round 4 surface_pave) not retained, metal points over the gir 0 vs >= 1 at (0.18, 0.29, 14.66) | 35.05 | the founder's "horrible" sample: rejected on surface (0.442 µm wobble), detail and its 4 mm stone |
+| W3 | 482,638 | 1 | escalate | stones, surface, detail | stones: stone 0 (cushion 8×6 prong) not retained, metal points over the girdle 0 vs >= 1 at (-0.01, -0.15, 14.66) | 31.59 | rejected on surface (0.401 µm, just over 0.40), detail and its centre. The metal-only render shows a solid metal block where the centre stone should be (melted stone). The manifest stone sits on top of it (3.5 % in metal), so the gate reads "not retained", not "sunk" |
+
+Every delivered piece of the last mesh-path round would have been stopped. Most were stopped for something the
+founder saw: a lumpy skin, a melted centre, loose pavé. Detail fails on all but H2: the post-#199 deliverables miss
+the printer's 5° facet turn.
 
 ## 8. Open
 
