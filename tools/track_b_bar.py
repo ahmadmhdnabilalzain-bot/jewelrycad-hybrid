@@ -186,6 +186,21 @@ def _crop(mt, c, reach):
     return mt.submesh([np.flatnonzero(keep)], append=True) if keep.any() else None
 
 
+def _distances(mesh, P, near=0.3, chunk=1000):
+    """Distance from each point to the mesh surface, exact where it matters (B1 reads ≤ 0.15 mm). A KD-tree on a
+    dense sampling of the surface bounds every distance from above; only points within `near` of a sample get
+    trimesh's exact query, in chunks (one 8000-point query on a production-chord crop took 8.6 GB and 49 s)."""
+    from scipy.spatial import cKDTree
+    n = int(min(3e6, max(2e5, mesh.area / 0.03 ** 2)))
+    S = np.vstack([np.asarray(mesh.sample(n)), mesh.vertices])
+    dist, _ = cKDTree(S).query(P)
+    idx = np.flatnonzero(dist < near)
+    for k in range(0, len(idx), chunk):
+        sel = idx[k:k + chunk]
+        dist[sel] = trimesh.proximity.closest_point(mesh, P[sel])[1]
+    return dist
+
+
 def measure_stone(s, metal, mt, others=(), part_kind=None):
     """B1, B2, B3 of one stone."""
     import seats
@@ -200,7 +215,7 @@ def measure_stone(s, metal, mt, others=(), part_kind=None):
     local = _crop(mt, c, Lm / 2 + 2.0)
     P = np.asarray(g.sample(8000))
     h = (P - c) @ d
-    _cl, dist, _t = trimesh.proximity.closest_point(local, P)
+    dist = _distances(local, P)
     gap = float(dist.min())
     ring = P[np.abs(h) < 0.12 * Lm]
     held = _sectors(ring[dist[np.abs(h) < 0.12 * Lm] < 0.15], c, R)
