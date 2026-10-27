@@ -21,6 +21,8 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[2]
 for p in (ROOT / 'engine', ROOT / 'analysis' / 'finish'):
     sys.path.insert(0, str(p))
@@ -28,10 +30,17 @@ for p in (ROOT / 'engine', ROOT / 'analysis' / 'finish'):
 CHECKS = ('gauges', 'surface')
 
 
+CAST_POINTS = None  # --cast-points: castability's sample cap (its default 3 M needs 10-14 GB on a raw 2 M-face GLB)
+
+
 def grade(m, kind=None):
     import detail_metrics as DM
     from cad import quality as Q
-    rep = Q.gate(m, [], kind=kind, checks=CHECKS)
+    cast = None
+    if CAST_POINTS:
+        import castability as CA
+        cast, _ = CA.analyse(np.asarray(m.triangles), kind=kind, max_points=CAST_POINTS)
+    rep = Q.gate(m, [], kind=kind, castability=cast, checks=CHECKS)
     g, s = rep['checks']['gauges'], rep['checks']['surface']
     row = {'verdict': rep['verdict'], 'failing': rep['failing'], 'gate_seconds': rep.get('seconds'),
            'rejects': rep.get('rejects'),
@@ -75,7 +84,8 @@ def tripo_rows(spec):
                 m, info = J.load_glb(glb), {}
             else:
                 m, info = prep.prepare(glb)
-            row = {'kind': 'tripo', 'file': name, 'state': state, 'faces': len(m.faces), 'prep': info, **grade(m)}
+            row = {'kind': 'tripo', 'file': name, 'state': state, 'faces': len(m.faces), 'prep': info,
+                   'cast_points': CAST_POINTS, **grade(m)}
         except Exception as e:
             row = {'kind': 'tripo', 'file': name, 'state': state, 'error': f'{type(e).__name__}: {e}'}
         row['seconds'] = round(time.time() - t, 1)
@@ -92,8 +102,11 @@ def main(argv=None):
     ap.add_argument('--designer', action='append', default=[])
     ap.add_argument('--tripo', action='append', default=[])
     ap.add_argument('--jobs', type=int, default=1)
+    ap.add_argument('--cast-points', type=int)
     ap.add_argument('--out', required=True)
     a = ap.parse_args(argv)
+    global CAST_POINTS
+    CAST_POINTS = a.cast_points
     done = set()
     if Path(a.out).exists():
         for line in open(a.out):
