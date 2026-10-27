@@ -565,46 +565,15 @@ def build_rope(d: dict, e: dict) -> Part:
 
 
 def build_flower(d: dict, e: dict) -> Part:
-    """A flower of stones (W1: five petals, each a line of stones, round a centre stone): a cup per stone under its
-    girdle, each petal's last cup drawn out to a point away from the centre; the cups overlap and fuse, and the
-    seats (seat_stones) cut each stone's bearing and light hole through its cup. Built in manifold3d: OCC's union of
-    the tangent cups and cones does not always close (W1's flowers at -35 deg)."""
-    import manifold3d as m3d
-
-    from cad import heads as H
+    """A flower of stones (W1): cad.ornaments.stone_flower under the flower's stones (track E's library)."""
+    from cad import ornaments as O
     st = _stones_of(d, e["name"])
     if not st:
         raise PlanGap(f"{e['name']}: a flower without its stones")
-    c = np.asarray(e["params"]["centre"], float)
-    far = max(float(np.linalg.norm(np.asarray(s_["position"], float) - c)) for s_ in st)
-    seg = 48
-    shapes = []
-    for s_ in st:
-        q = np.asarray(s_["position"], float)
-        n = np.asarray(s_.get("direction") or [0, 0, 1], float)
-        n /= np.linalg.norm(n)
-        dd = min(s_["size_mm"])
-        zl = H.girdle_z(s_["shape"], dd) + H.proportions(s_["shape"], dd)["girdle"] / 2
-        M = stone_frame(q, n, None, (0.0, 0.0, zl))  # the stone's seat frame: girdle at z = zl, table +z
-        z_top = zl + 0.12  # the cup's rim just over the girdle: the beads close it over the crown
-        h = FLOWER_CUP_DEPTH
-        cup = m3d.Manifold.cylinder(h, dd / 2 + FLOWER_CUP_WALL, dd / 2 + FLOWER_CUP_WALL, seg).translate([0, 0, z_top - h])
-        shapes.append(cup.transform(M[:3].tolist()))
-        v = q - c
-        v -= n * float(v @ n)
-        if np.linalg.norm(v) > far - 0.1:  # a petal's last stone: its cup drawn out to a point (the photo's star)
-            v /= np.linalg.norm(v)
-            base = q - n * (h * 0.5 - (z_top - zl))
-            cone = m3d.Manifold.cylinder(dd / 2 + FLOWER_TIP_MM, 0.42 * dd, PETAL_TIP_R, seg)
-            shapes.append(cone.transform(stone_frame(base, v)[:3].tolist()))
-    out = m3d.Manifold.batch_boolean(shapes, m3d.OpType.Add)
-    return Part(e["name"], "ornament", out, meta={"cups": len(st), "stone_mm": min(st[0]["size_mm"])})
+    part = O.stone_flower(st, e["params"]["centre"], name=e["name"])
+    return Part(e["name"], "ornament", part.shape, meta={"cups": len(st), "stone_mm": min(st[0]["size_mm"])})
 
 
-FLOWER_CUP_WALL = 0.3   # a flower stone's cup wall at the girdle (CONV §4: 0.25-0.35 for melee cups)
-FLOWER_TIP_MM = 0.35    # a petal's point beyond its last cup: W1's star flowers, ~6 mm across
-PETAL_TIP_R = 0.12      # the point's radius (castable tip, CONV §4 floor 0.2 Ø)
-FLOWER_CUP_DEPTH = 1.2  # the cup under the girdle: deep enough to reach the row it sits on (stone 0.3 above it)
 MOTIF_OPEN_MM = 1.3   # the motif outline's opening radius: strips the sketch's thin bars (a band seen from above)
 
 
