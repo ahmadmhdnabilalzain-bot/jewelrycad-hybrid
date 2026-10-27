@@ -182,7 +182,7 @@ def photo(path):
 def check_report(d):
     r = json.loads((d / 'job_report.json').read_text())
     names = [s['step'] for s in r['steps']]
-    assert names == ['photo_gate', 'preprocess', 'understand', 'recommend', 'stone_options', 'image_to_3d', 'repair',
+    assert names == ['photo_gate', 'preprocess', 'understand', 'photo_detail', 'recommend', 'stone_options', 'image_to_3d', 'repair',
                      'canonicalise', 'symmetry', 'shank', 'seat_detect', 'seats', 'gallery', 'inlays', 'finish', 'texture',
                      'lighten', 'castfix', 'castability', 'render', 'export', 'judge'], names
     assert all({'step', 'status', 'verdict', 'seconds'} <= set(s) for s in r['steps'])
