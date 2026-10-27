@@ -193,7 +193,8 @@ for k in ("+fore", "+hind"):   # even pavé: one pitch along each wing, never un
     g = np.linalg.norm(np.diff(Q, axis=0), axis=1)
     assert g.min() >= 1.05 - 1e-6 and g.std() / g.mean() < 0.05, (k, g)
 ext = bm.bounds
-assert ext[1, 2] - ext[0, 2] >= 2.5, "the wings are walls standing on edge, not a flat wire"
+assert bp.meta["wall_h"] >= 2 * bp.meta["wall_t"] and ext[1, 2] - ext[0, 2] >= bp.meta["wall_h"], \
+    "the wings are walls standing on edge, not a flat wire"
 refused(lambda: O.butterfly(wall_t=0.6), "a 0.6 'wall'")
 # bent round the finger: the stones' tables face outward (radial), the foot follows the radius
 bb, bst2, _ = O.butterfly(stone_d=1.0, bend_r=9.26)

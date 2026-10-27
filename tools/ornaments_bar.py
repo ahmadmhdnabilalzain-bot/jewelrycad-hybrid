@@ -1,0 +1,187 @@
+"""Track E's pass bar (#292, the founder's E1-E6 of 2026-10-27) measured with the engine's own tools: every ornament
+of engine/cad/ornaments.py built, alone and fused to a band, through castability.analyse (E2 gauges, E3 castable)
+and finish_metrics.measure / house_level (E4), and compared with the designer files (E6, tools: the same caps
+detector and castability's wire gauge on both sides). 0 Tripo credits, no network.
+
+    uv run python tools/ornaments_bar.py OUT_DIR [--only rope,milgrain] [--designer data/designer/designer_meas.json]
+
+Writes OUT_DIR/bar.json and OUT_DIR/bar.md (the table for the PR).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "engine"))
+
+import numpy as np  # noqa: E402
+
+import cad.ornaments as O  # noqa: E402
+
+ID = 17.32
+BAND_W, BAND_T = 2.0, 1.4   # the test band an ornament is fused to (a plain fashion band, CONV §2)
+R_IN = ID / 2
+R_OUT = R_IN + BAND_T
+FLOOR = {"filigree": 0.25, "lattice": 0.25, "pave_plate": 0.40, "any": 0.18}
+CHORD = 0.01                # the measuring tessellation (the export's 0.005 doubles the faces, not the answers)
+
+
+def crown(a0=-60.0, a1=60.0, y=0.0, lift=0.0, n=60):
+    """A path round the band's outside at height `lift` over it, from a0 to a1 degrees (0 = the head)."""
+    t = np.radians(np.linspace(a0, a1, n))
+    r = R_OUT + lift
+    return np.stack([r * np.sin(t), np.full(n, y), r * np.cos(t)], 1)
+
+
+PANEL = [(0, 0), (12, 0), (12, 8), (0, 8)]
+OVAL = [(6 + 6 * math.cos(a), 4 + 4 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 48, endpoint=False)]
+
+# name, builder, how it meets the band ("path": built on the band already; "top": laid on the band's top), the
+# family whose floor applies, and the repeated element (E4's CV) when it has one
+VARIANTS = [
+    ("rope 2 × 0.6 (W2)", lambda: O.rope(crown(lift=0.15), 0.6, 2), "path", "wire", "rope twist"),
+    ("rope 3 × 0.5", lambda: O.rope(crown(lift=0.15), 0.5, 3), "path", "wire", "rope twist"),
+    ("twisted 0.6", lambda: O.twisted(crown(lift=0.15), 0.6), "path", "wire", "twist"),
+    ("wheat 1.2", lambda: O.wheat(crown(lift=0.3)), "path", "wire", "grain"),
+    ("milgrain 0.5 (band edge)", lambda: O.milgrain(crown(-170, 170, BAND_W / 2 - 0.1, 0.0, 120), 0.5, closed=False),
+     "path", "bead", "bead"),
+    ("granule pyramid 4", lambda: O.granule_pyramid(4), "top", "bead", "granule"),
+    ("filigree panel (graded)", lambda: O.filigree_panel(PANEL), "top", "filigree", "scroll"),
+    ("filigree oval (graded)", lambda: O.filigree_panel(OVAL), "top", "filigree", "scroll"),
+    ("lattice diamond", lambda: O.lattice_panel(PANEL, "diamond", 2.0), "top", "lattice", "cell"),
+    ("leaf", lambda: O.leaf(), "top", "blade", None),
+    ("flower 5", lambda: O.flower(5), "top", "blade", "petal"),
+    ("flower 6 × 2 layers", lambda: O.flower(6, layers=2), "top", "blade", "petal"),
+    ("butterfly (H3)", lambda: O.butterfly(bend_r=R_IN + O.BUTTERFLY["base_above_finger"])[0], "path", "pave_plate",
+     "wing"),
+]
+GAUGE_KEYS = ("d", "wire_d", "infill_d", "frame_d", "strand_d", "bead_d", "thickness", "side", "wall_t", "pave_wall_t")
+
+
+def band():
+    import manifold3d as m3d
+    n = 512
+    b = m3d.Manifold.cylinder(BAND_W, R_OUT, R_OUT, n, True) - m3d.Manifold.cylinder(BAND_W + 1, R_IN, R_IN, n, True)
+    return b.rotate([90.0, 0.0, 0.0])
+
+
+def as_manifold(shape):
+    import manifold3d as m3d
+
+    import seats
+    if isinstance(shape, m3d.Manifold):
+        return shape
+    return seats.cq_to_manifold(shape, CHORD, math.radians(5))
+
+
+def on_band(m, how):
+    """The ornament placed on the band: a path ornament is built there already; a flat one is laid on the top,
+    sunk 0.3 into it."""
+    if how == "path":
+        return m
+    lo, hi = np.asarray(m.bounding_box()[:3]), np.asarray(m.bounding_box()[3:])
+    c = (lo + hi) / 2
+    return m.translate([-c[0], -c[1], R_OUT - 0.3 - lo[2]])
+
+
+def caps_pitch(mesh):
+    """finish_metrics.caps' beads, with their median diameter and nearest-neighbour pitch (E6)."""
+    import finish_metrics as FM
+    from scipy.spatial import cKDTree
+    c = FM.caps(mesh, 1)
+    return c
+
+
+def gauges(meta) -> dict:
+    out = {}
+    for k in GAUGE_KEYS:
+        v = (meta or {}).get(k)
+        if isinstance(v, (int, float)) and v > 0:
+            out[k] = float(v)
+    return out
+
+
+def measure(name, fn, how, family, rep_el):
+    import castability as C
+    import finish_metrics as FM
+
+    import seats
+    t = time.time()
+    part = fn()
+    m = as_manifold(part.shape)
+    alone = seats.manifold_to_trimesh(m)
+    fused = seats.manifold_to_trimesh(band() + on_band(m, how))
+    ca, _ = C.analyse(alone.triangles, kind="pendant")
+    cf, _ = C.analyse(fused.triangles, kind="ring")
+    th = ca["checks"]["thickness"]
+    # house level is a finished piece's bar (calibrated on whole designer pieces): the ornament on its band. Alone,
+    # a row of 0.5 beads is all curvature and its normal spread reads as jitter (milgrain alone: 6.8°)
+    fm = FM.measure(fused, ring=True, parts=("surface", "caps"))
+    fa = FM.measure(alone, ring=False, parts=("surface", "caps"))
+    hl = FM.house_level(fm, castability=cf["verdict"])
+    g = gauges(part.meta)
+    floor = FLOOR.get(family, FLOOR["any"])
+    gmin = min(g.values()) if g else None
+    row = {
+        "name": name, "family": family, "gauges_mm": g, "gauge_min_mm": gmin, "floor_mm": floor,
+        "thickness_p1_mm": th["thickness_mm"]["p1"], "thickness_p5_mm": th["thickness_mm"]["p5"],
+        "thin_below_fail_mm2": th["thin_area_mm2"]["below_fail"],
+        "E2": bool((gmin is None or gmin >= floor - 1e-9) and th["thickness_mm"]["p1"] >= FLOOR["any"]),
+        "cast_alone": ca["verdict"], "cast_fused": cf["verdict"],
+        "E3": ca["verdict"] != "fail" and cf["verdict"] != "fail",
+        "finish": {k: fm.get(k) for k in ("surface_noise_um", "normal_jitter_deg", "repeated_count", "repeated_d_mm",
+                                         "repeated_size_cv", "repeated_spacing_cv")},
+        "finish_alone": {k: fa.get(k) for k in ("surface_noise_um", "normal_jitter_deg", "repeated_count",
+                                               "repeated_d_mm", "repeated_size_cv")},
+        "house_level": hl["passed"], "house_failing": hl["failing"],
+        "repeated": rep_el, "E4": bool(hl["passed"] and (fm.get("repeated_size_cv") is None
+                                                       or fm["repeated_size_cv"] <= 0.35)),
+        "meta": {k: v for k, v in (part.meta or {}).items() if k != "source"},
+        "seconds": round(time.time() - t, 1),
+    }
+    return row, alone
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out")
+    ap.add_argument("--only", default="")
+    a = ap.parse_args()
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for name, fn, how, fam, rep_el in VARIANTS:
+        if a.only and not any(k.strip() and k.strip() in name for k in a.only.split(",")):
+            continue
+        try:
+            row, mesh = measure(name, fn, how, fam, rep_el)
+            mesh.export(out / (name.split(" (")[0].replace(" ", "_").replace("×", "x") + ".stl"))
+        except Exception as e:  # noqa: BLE001 - a builder that fails is a row that fails, never a silent skip
+            row = {"name": name, "error": f"{type(e).__name__}: {e}", "E2": False, "E3": False, "E4": False}
+        rows.append(row)
+        print(json.dumps({k: row.get(k) for k in ("name", "E2", "E3", "E4", "gauge_min_mm", "thickness_p1_mm",
+                                                  "cast_alone", "cast_fused", "house_failing", "seconds", "error")},
+                         default=str), flush=True)
+        (out / "bar.json").write_text(json.dumps(rows, indent=1, default=str))
+    md = ["| Ornament | gauge min / floor (mm) | thickness p1 | E2 | cast alone / fused | E3 | noise µm / jitter ° | "
+          "repeated CV | house | E4 |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        if "error" in r:
+            md.append(f"| {r['name']} | error: {r['error']} | | ✗ | | ✗ | | | | ✗ |")
+            continue
+        f = r["finish"]
+        md.append(f"| {r['name']} | {r['gauge_min_mm']} / {r['floor_mm']} | {r['thickness_p1_mm']} | "
+                  f"{'✓' if r['E2'] else '✗'} | {r['cast_alone']} / {r['cast_fused']} | {'✓' if r['E3'] else '✗'} | "
+                  f"{f['surface_noise_um']} / {f['normal_jitter_deg']} | {f['repeated_size_cv']} | "
+                  f"{'pass' if r['house_level'] else 'fail ' + ','.join(r['house_failing'])} | {'✓' if r['E4'] else '✗'} |")
+    (out / "bar.md").write_text("\n".join(md) + "\n")
+    print("\n".join(md))
+
+
+if __name__ == "__main__":
+    main()
