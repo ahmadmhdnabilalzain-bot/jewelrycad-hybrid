@@ -8,6 +8,7 @@
 name: inlays-hidden
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
     inputs:
       stage:
@@ -19,10 +20,6 @@ on:
         description: optional ids, comma-separated, e.g. CB05,CB13
         required: false
         default: ''
-  push:
-    branches-ignore: [main]
-    paths:
-      - analysis/inlays_hidden/run.json
 
 permissions:
   contents: write

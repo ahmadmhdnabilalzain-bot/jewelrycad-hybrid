@@ -8,15 +8,13 @@
 name: multipart
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
     inputs:
       stages:
         description: comma-separated stages (probe, generate, run, judge)
         required: false
         default: run
-  push:
-    branches: ['claude/**']
-    paths: [analysis/multipart/RUN]
 
 permissions:
   contents: write

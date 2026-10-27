@@ -4,10 +4,8 @@
 name: non-ring-jobs
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
-  push:
-    branches-ignore: [main]
-    paths: [analysis/non_ring/RUN]
 
 permissions:
   contents: write

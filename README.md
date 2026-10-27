@@ -1,5 +1,7 @@
 # JewelryCAD Hybrid: an AI jewelry designer
 
+> **▶ RESUMED 2026-10-27** (ledger #63), after a hold from 2026-10-26 ([CHECKPOINT.md](CHECKPOINT.md)). GitHub Actions now run only when Claude dispatches them by hand.
+
 **One photo of any jewelry + the main size → design variations → photoreal renders → after approval, a
 factory-ready metal STL + 3DM file and a spec sheet.** For anyone: factories, wholesalers, or a private buyer
 with a screenshot of a ring they liked. The user never enters dimensions: the engine recommends the stones and

@@ -85,13 +85,15 @@ def shape(man):
     return {'bodies': len(bodies), 'genus': int(man.genus()), 'volume_mm3': round(man.volume(), 2)}
 
 
-def fix(man, cfg, out_dir, name, kind):
-    """The engine fix chain; castability decides whether the neck widening is needed."""
+def fix(man, cfg, out_dir, name, kind, keep_out=None):
+    """The engine fix chain; castability decides whether the neck widening is needed. keep_out (k, 4: xyz, radius):
+    the seat cups no gauge wire or pad may reach (lattice.kept_out; regen's pavé seats, #279)."""
     steps = {}
     t = time.time()
-    man, steps['enforce_gauges'] = L.enforce_gauges(man, pitch=cfg['pitch'], max_class=cfg['max_class'])
+    region = None if keep_out is None else (lambda p: ~L.kept_out(p, keep_out))
+    man, steps['enforce_gauges'] = L.enforce_gauges(man, pitch=cfg['pitch'], max_class=cfg['max_class'], region=region)
     steps['enforce_gauges']['seconds'] = round(time.time() - t, 1)
-    man, steps['pad_thin'] = L.pad_thin(man)
+    man, steps['pad_thin'] = L.pad_thin(man, keep_out=keep_out)
     if len(man.decompose()) > 1 and cfg.get('bridge', True):
         man, steps['bridge_bodies'] = L.bridge_bodies(man, max_gap=cfg.get('max_gap', 1.0))
     path = out_dir / f'{name}_fixed.stl'
@@ -103,7 +105,7 @@ def fix(man, cfg, out_dir, name, kind):
     for i in range(2):
         if not after['thin_locations']:
             break
-        man2, rep = L.pad_locations(man, after['thin_locations'])
+        man2, rep = L.pad_locations(man, after['thin_locations'], keep_out=keep_out)
         if not rep['balls']:
             break
         seats.manifold_to_trimesh(man2).export(path)

@@ -1336,6 +1336,8 @@ def step_lighten(mesh, karat, version, spec):
     L, W = _need('lighten', 'PR #41'), _need('weight', 'PR #41')
     v = L.versions(mesh, karat=karat, category=spec.piece.category if spec else 'ring',
                    piece_type=spec.piece.type if spec else None, spec=spec)
+    if hasattr(L, 'printer_guard'):  # a scoop may not fail a printer grade the input passed (#351)
+        v = L.printer_guard(mesh, v)
     rec_m, light_m = L.to_trimesh(v['recommended'].manifold), L.to_trimesh(v['lightest'].manifold)
     grams = W.exact(rec_m, light_m)
     chosen = rec_m if version == 'recommended' else light_m

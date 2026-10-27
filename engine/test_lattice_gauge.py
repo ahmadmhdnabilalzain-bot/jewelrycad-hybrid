@@ -117,6 +117,16 @@ def main():
     assert len(out6.decompose()) == 1 and 0 < out6.volume() - pin.volume() < 1.0
     assert L.pad_locations(out6, t6b["locations"])[1]["balls"] == 0  # nothing reported, nothing padded
 
+    # 7. keep-outs (a pavé seat's cup, #279): no pad inside one, the rest padded as before
+    ko = np.array([[0.0, 0.0, 1.6, 1.0], [9.0, 9.0, 9.0, 0.1]])
+    assert L.kept_out([[0, 0, 2.0], [0, 1.2, 1.6], [9, 9, 9.05]], ko).tolist() == [True, False, True]
+    assert not L.kept_out([[0, 0, 0]], None).any()
+    out7, rep7 = L.pad_thin(fin, keep_out=ko)
+    assert 0 < rep7["balls"] < rep5["balls"] and rep7["kept_out_samples"] > 0, (rep7, rep5)
+    rep7b = L.pad_thin(fin, keep_out=[[0.0, 0.0, 1.6, 3.0]])[1]  # the whole fin kept out (2 block-corner samples stay)
+    assert rep7b["balls"] < 0.01 * rep5["balls"] and rep7b["kept_out_samples"] > 0.99 * rep5["thin_samples"], rep7b
+    assert L.pad_locations(pin, t6["locations"], keep_out=[[0.0, 0.0, 1.5, 1.0]])[1]["balls"] == 0
+
     print(f"lattice gauge OK: planted 0.14 → p5 {np.percentile(t, 5):.3f} / p50 {np.median(t):.3f} "
           f"(genus {g0} kept, thickness {rep0['checks']['thickness']['verdict']} → pass); 0.48 bar → "
           f"{np.median(t2):.3f}; tiles on a 0.5 neck: feeders {f3['extremes']['hot_feeders']} → "
