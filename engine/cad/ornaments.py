@@ -1048,7 +1048,9 @@ def butterfly(half_span: float = BUTTERFLY["half_span"], wall_h: float = BUTTERF
     solids.append(body.trim_by_plane([0, 0, 1], 0.0))
     shape = m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
     stones = []
-    y_pivot = float(min(v[:, 1].min() for v in loops.values()))
+    # the pivot is the hindmost wall's outer face, not its centre line: pivoting on the line dipped half the wall
+    # (0.9) below the foot when stood up, into the finger's clearance
+    y_pivot = float(min(v[:, 1].min() for v in loops.values())) - max(t_pave, wall_t) / 2
     y_top = float(max(v[:, 1].max() for v in loops.values()))
     # stood up, its footprint centred over the band's centre line
     y_shift = -(y_top - y_pivot) * math.cos(math.radians(tilt_deg)) / 2 - y_pivot if tilt_deg else 0.0
@@ -1161,7 +1163,8 @@ def run_end_beads(stones: list) -> list:
             off = 0.5 * np.sqrt(max((dm / 2 + bd / 2) ** 2 - (np.linalg.norm(v) / 2) ** 2, 0.0))
             for sgn in (1, -1):
                 M = PL.stone_frame(mid + sgn * (off + 0.05) * side, n)
-                bead = cq.Workplane("XY").sphere(bd / 2).union(cq.Workplane("XY").circle(0.6 * bd / 2).extrude(-1.2))
+                # a short stem: near a wing's root the wall under the end bead is shallow (a 1.2 stem poked out)
+                bead = cq.Workplane("XY").sphere(bd / 2).union(cq.Workplane("XY").circle(0.6 * bd / 2).extrude(-0.6))
                 out.append(PL._moved(bead.translate((0, 0, PL.BEAD_LIFT * dm)), M))
     return out
 
