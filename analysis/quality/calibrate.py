@@ -33,8 +33,10 @@ def grade(m, kind=None):
     from cad import quality as Q
     rep = Q.gate(m, [], kind=kind, checks=CHECKS)
     g, s = rep['checks']['gauges'], rep['checks']['surface']
-    row = {'verdict': rep['verdict'], 'failing': rep['failing'],
-           'castability': {'verdict': g['verdict'], 'reason': g['reason'], 'failing': g['failing']},
+    row = {'verdict': rep['verdict'], 'failing': rep['failing'], 'gate_seconds': rep.get('seconds'),
+           'rejects': rep.get('rejects'),
+           'castability': {'verdict': g['verdict'], 'reason': g['reason'], 'failing': g['failing'],
+                           'sub_floor_walls': g.get('sub_floor_walls')},
            'house_failing': [f for f in s['failing'] if 'wobble' not in f], 'polish': s['polish']}
     try:
         dm = DM.measure(m)

@@ -12,7 +12,9 @@ measures; it adds the stone geometry checks no other module made:
                 - not retained: no metal over the girdle (prong tip, bead, bezel lip, channel lip, tension notch);
                 - clash: two stone bodies overlap.
     gauges      engine/castability.py: a FAIL (thickness under the designer floors, open shells, debris, a nested
-                shell) is not a castable piece. Flow WARNs stay warnings, as everywhere in the engine.
+                shell) is not a castable piece. Flow WARNs stay warnings, as everywhere in the engine. Plus #194's
+                wall gate: a structural patch (not a tip) whose thinnest point is under its class's fail floor fails
+                even when castability graded the patch 'warn' by its median.
     surface     lumpy surfaces: engine/finish_metrics.house_level (polish residual and normal jitter at the house
                 bar) and engine/finish_surface's plain-metal wobble (`polish`, POLISH): the RMS residual of a local
                 quadric within 0.12 mm on plain metal, at the bar of the designer set. That second number is what
@@ -314,6 +316,22 @@ def gauge_check(mesh: trimesh.Trimesh, kind=None, karat=None, report=None, solid
     if report.get("verdict") == "fail" and not fails:
         fails = [report.get("reason") or "fail"]
     rejects = []
+    # the wall gate of #194 (job.step_wall_gate, dropped from PR #199 into this track): castability grades a thin
+    # patch by its median and reports its minimum, so a structural patch (a web or bridge the piece depends on)
+    # whose minimum is under its class's fail floor fails even when the patch was graded 'warn' (run 4: a 0.11 mm
+    # skin over H3's finger). Tips (dead ends, seat lips, bead tips) are reported, not gated: designer files ship
+    # them far thinner (p1 0.08-0.38 mm, analysis/D_classic_rings_sizing).
+    import castability as CA
+    floor = {c: v["fail"] for c, v in CA.THRESHOLDS.items() if isinstance(v, dict) and "fail" in v}
+    t = checks.get("thickness") or {}
+    walls = [x for x in (t.get("locations") or []) if x.get("kind") != "tip" and x.get("level") != "fail"
+             and x.get("class") in floor and x.get("thickness_mm") is not None
+             and float(x["thickness_mm"]) < floor[x["class"]]]
+    if walls and "thickness" not in fails:
+        fails.append("thickness")
+    for x in walls[:5]:
+        rejects.append(reject("gauges", f"wall: {x.get('class')} {x.get('kind') or 'patch'} under its fail floor",
+                              x.get("centre"), x["thickness_mm"], floor[x["class"]], " mm"))
     for k in fails:
         c = checks.get(k) or {}
         locs = [x for x in (c.get("locations") or []) if x.get("level") == "fail"]
@@ -331,8 +349,9 @@ def gauge_check(mesh: trimesh.Trimesh, kind=None, karat=None, report=None, solid
             ex = {e: v for e, v in (report.get("extremes") or {}).items() if e.startswith(k)}
             rejects.append(reject("gauges", f"{k}: {reasons[0]}", None, next(iter(ex.values()), report.get("reason")),
                                   "not fail"))
-    return {"pass": report.get("verdict") != "fail", "verdict": report.get("verdict"), "failing": fails,
-            "reason": report.get("reason"), "rejects": rejects}
+    return {"pass": not fails, "verdict": report.get("verdict"), "failing": fails,
+            "reason": report.get("reason"), "rejects": rejects,
+            "sub_floor_walls": [{k: x.get(k) for k in ("class", "kind", "thickness_mm", "centre")} for x in walls]}
 
 
 def polish_check(mesh: trimesh.Trimesh, noise: dict | None = None, rules: dict = POLISH) -> dict:
