@@ -758,6 +758,7 @@ CAP_BASE = 1.2       # the head's own shape: a Gaussian this x the stone wide, t
 CAP_PEAK = 0.45      # one stone per peak: peaks closer than this x the stone width are one
 CAP_SOLID = 0.8      # a stone region is a filled oval
 CAP_UNROLL_MM = 1.5  # the band's outer surface is unrolled at the bore radius + this
+CAP_SHIFT_R = 0.35    # the mean shift's window, x the stone's width
 CAP_STABLE_MM = 0.08  # a cap found again within this on CAP_QUORUM grid phases is kept (the readings averaged)
 CAP_PHASES = (0.0, 0.2, 0.4, 0.6, 0.8)
 CAP_QUORUM = 3
@@ -881,16 +882,16 @@ def _caps_on(pts, nrm, idx, U, V, H, w, px, phase):
     return found
 
 
-def _mean_shift(P, c, n, w, steps: int = 20):
-    """A cap's centre settled on the bump itself, whatever the segmentation's border did: the points within half the
-    stone's width of the centre line (and a stone's width along it), weighted by their height above the lowest of
+def _mean_shift(P, c, n, w, steps: int = 6):
+    """A cap's centre settled on the bump itself, whatever the segmentation's border did: the points within
+    CAP_SHIFT_R x the stone's width of the centre line (inside its own girdle: a packed neighbour stays out) (and a stone's width along it), weighted by their height above the lowest of
     them, give the next centre; repeated until it stops moving."""
     c = np.asarray(c, float)
     for _ in range(steps):
         q = P - c
         h = q @ n
         lat = q - np.outer(h, n)
-        sel = (np.linalg.norm(lat, axis=1) <= 0.5 * w) & (np.abs(h) <= w)
+        sel = (np.linalg.norm(lat, axis=1) <= CAP_SHIFT_R * w) & (np.abs(h) <= w)
         if sel.sum() < 10:
             break
         wt = h[sel] - h[sel].min()
