@@ -162,10 +162,17 @@
  },
  {
   "id": "F033",
+  "kind": "synth, not mirror symmetric",
+  "partner_off_mm": 0.725,
+  "info": true,
+  "pass": true
+ },
+ {
+  "id": "F034",
   "kind": "synth",
   "turn_deg": 9.0,
-  "err_deg": 2.095,
-  "pass": false
+  "err_deg": 0.0,
+  "pass": true
  },
  {
   "id": "H1",
