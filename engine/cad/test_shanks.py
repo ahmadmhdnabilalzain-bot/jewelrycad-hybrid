@@ -129,16 +129,17 @@ assert p.style == 'bypass' and p.id_mm == us7
 check(p, gap_min=C.SIDE_CLEARANCE_MM)
 
 # shoulders that rise into the head: up to the head's underside + the sink where the head is over the band, bridged
-# between claws, falling back past the head over the blend arc, the notch under the culet left alone, never thinner
+# between claws, falling back past the head and inward under the stone, one slope, never thinner than the band
 th = np.arange(0.0, 181.0)
 gap = np.full(len(th), np.nan)
-gap[6:21] = 1.0
-gap[12:15] = np.nan                  # between two claws: bridged
+gap[10:21] = 1.0
+gap[14:16] = np.nan                  # between two claws: bridged
 t_new, reach = C.shoulder_rise(th, np.full(len(th), 1.7), gap)
-assert reach == 20.0 and abs(t_new[13] - (1.7 + 1.0 + C.RISE_SINK_MM)) < 1e-9, (reach, t_new[13])
-assert np.all(t_new[:6] == 1.7), 'the notch under the culet stays the band'
-assert np.all(t_new >= 1.7) and np.all(t_new[int(20 + C.RISE_BLEND_DEG) + 1:] == 1.7), 'falls back past the head'
-assert np.all(np.diff(t_new[20:40]) <= 1e-12), 'the fall is monotone'
+lift = t_new - 1.7
+assert reach == 20.0 and abs(lift[15] - (1.0 + C.RISE_SINK_MM)) < 0.02, (reach, lift[15])
+assert lift[0] < 0.01, 'under the stone (inward of the head metal) the band stays the band'
+assert np.all(lift >= 0) and np.all(lift[int(20 + C.RISE_BLEND_DEG + 3 * C.RISE_SMOOTH_DEG) + 1:] < 1e-3), 'falls back past the head'
+assert np.all(np.diff(lift[int(np.argmax(lift)):]) <= 1e-12), 'one slope down, away from the head'
 far = np.where(np.isfinite(gap), 3.0, np.nan)
 assert C.shoulder_rise(th, np.full(len(th), 1.7), far)[1] is None, 'a high head is not reached by a shoulder'
 print('shoulder_rise OK')

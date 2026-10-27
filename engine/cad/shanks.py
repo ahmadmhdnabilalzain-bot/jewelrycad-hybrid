@@ -500,14 +500,19 @@ def _eye(p):
 RISE_SINK_MM = 0.25    # the risen shoulder sinks this far into the head's underside, so the two fuse as one body
 RISE_MAX_MM = 2.5      # a head higher than this over the band is a cathedral's job (arches), not a shoulder's
 RISE_BLEND_DEG = 14.0  # past the head's edge the shoulder falls back to the band's own thickness over this arc
+RISE_INNER_DEG = 4.0   # ... and inward of it (under the stone) over this arc
+RISE_SMOOTH_DEG = 1.5  # the lift is smoothed over this (claws and rails give a ragged underside)
 
 
-def shoulder_rise(theta, t, gap, sink=RISE_SINK_MM, max_rise=RISE_MAX_MM, blend_deg=RISE_BLEND_DEG):
-    """The band's thickness with its shoulders risen to the head. theta: degrees from the head (0..180, ascending);
-    t: the band's thickness there; gap: the measured height from the band's top up to the head's metal (NaN where
-    none is over the band: the notch, the basket's opening, past the head). Where the head is within max_rise the
-    shoulder rises to it plus sink; the gaps between those angles (between two claws) are bridged; past the head's
-    last reach the rise falls back to t over blend_deg (smoothstep, tangent both ends). Never thinner than t.
+def shoulder_rise(theta, t, gap, sink=RISE_SINK_MM, max_rise=RISE_MAX_MM, blend_deg=RISE_BLEND_DEG,
+                  inner_deg=RISE_INNER_DEG):
+    """The band's thickness with its shoulders risen to the head. theta: degrees from the head (0..180, ascending,
+    evenly spaced); t: the band's thickness there; gap: the measured height from the band's top up to the head's
+    metal (NaN where none is over the band: the notch, the open basket under the stone, past the head).
+    The shoulder rises where the head's metal is within max_rise, to it plus sink. Short holes between hits (two
+    claws) are bridged; outward of the head's last reach the rise falls back to t over blend_deg, inward of its first
+    reach over inner_deg (the space under the stone stays open: a seat cutter would carve whatever filled it). The
+    lift is smoothed and never rises again away from the head: one clean slope. Never thinner than t.
     Returns (t_new, reach_deg) with reach_deg None when the head is nowhere within reach."""
     th = np.asarray(theta, float)
     t = np.asarray(t, float)
@@ -515,18 +520,22 @@ def shoulder_rise(theta, t, gap, sink=RISE_SINK_MM, max_rise=RISE_MAX_MM, blend_
     ok = np.isfinite(g) & (g <= max_rise)
     if not ok.any():
         return t.copy(), None
-    a_h = float(th[ok].max())
-    lift = np.full(len(th), np.nan)
-    lift[ok] = g[ok] + sink
-    inside = th <= a_h
-    first = float(th[ok].min())
-    lift[inside & (th >= first)] = np.interp(th[inside & (th >= first)], th[ok], lift[ok])
-    lift[inside & (th < first)] = np.nan  # under the head's centre (the notch, the stone): left to the band
-    edge = float(lift[np.nonzero(ok)[0][-1]])
+    step = float(np.median(np.diff(th))) if len(th) > 1 else 1.0
+    a_h, a_0 = float(th[ok].max()), float(th[ok].min())
+    lift = np.zeros(len(th))
+    run = (th >= a_0) & (th <= a_h)
+    lift[run] = np.interp(th[run], th[ok], g[ok] + sink)
+    edge_hi = float(lift[np.nonzero(ok)[0][-1]])
+    edge_lo = float(lift[np.nonzero(ok)[0][0]])
     out = th > a_h
-    lift[out] = edge * (1.0 - _smooth((th[out] - a_h) / blend_deg))
-    lift = np.where(np.isfinite(lift), np.maximum(lift, 0.0), 0.0)
-    return t + lift, a_h
+    lift[out] = edge_hi * (1.0 - _smooth((th[out] - a_h) / blend_deg))
+    inn = th < a_0
+    lift[inn] = edge_lo * (1.0 - _smooth((a_0 - th[inn]) / inner_deg))
+    from scipy.ndimage import gaussian_filter1d
+    lift = gaussian_filter1d(lift, RISE_SMOOTH_DEG / step, mode="nearest")
+    k = int(np.argmax(lift))
+    lift[k:] = np.minimum.accumulate(lift[k:])  # one slope down from the highest point, away from the head
+    return t + np.maximum(lift, 0.0), a_h
 
 
 BUILDERS = {'plain': _plain, 'open': _plain, 'split': _split, 'bypass': _bypass, 'crossover': _crossover,
