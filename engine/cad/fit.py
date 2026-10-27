@@ -907,14 +907,15 @@ def _mean_shift(P, c, n, w, steps: int = 6):
 
 def _surface_top(P, c, n, w):
     """The stone's top on the sketch's surface: on the centre line (through c along n), at the median height of the
-    upper half of the surface points P within a tenth of the stone's width of it; the nearest point when too few are."""
+    surface points P within a tenth of the stone's width of it and of the highest of them; the nearest point when
+    too few are."""
     q = P - c
     h = q @ n
     lat = np.linalg.norm(q - np.outer(h, n), axis=1)
     near = lat <= 0.1 * w
-    if near.sum() >= 5:  # the top sheet on the centre line: its upper half's median height (not one vertex)
+    if near.sum() >= 5:  # the top sheet on the centre line (a gallery under it is not): its median height
         hn = h[near]
-        return np.asarray(c, float) + n * float(np.median(hn[hn >= np.median(hn)]))
+        return np.asarray(c, float) + n * float(np.median(hn[hn >= hn.max() - 0.1 * w]))
     i = int(np.argmax(np.where(near, h, -np.inf))) if near.any() else int(np.argmin(lat))
     return np.asarray(P[i], float)
 
