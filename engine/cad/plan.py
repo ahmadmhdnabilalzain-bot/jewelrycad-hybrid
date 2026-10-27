@@ -671,14 +671,15 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
 
 
 def culet_pockets(d: dict, asm: Assembly, heads: list, report: list):
-    """A low head over a band that bridges on under it (shank param culet_pocket): the head's own cutters no longer
-    cut the band; each of its stones whose pavilion dips into the band gets a closed pocket instead, the pavilion's
-    cone + POCKET_CLEAR_MM, kept POCKET_WALL_MM inside the band's sides (never a slot). Where under it less than
-    POCKET_FLOOR_MM of metal would stay over the bore, the pocket opens to the bore as a round light hole."""
+    """The band bridges on under every head: the head's own cutters (a claw head's deep seat cutter slotted W3's band
+    even with no notch asked for) no longer cut the band; each head stone whose pavilion dips into the band gets a
+    closed pocket instead, the pavilion's cone + POCKET_CLEAR_MM, kept POCKET_WALL_MM inside the band's sides
+    (never a slot). Where under it less than POCKET_FLOOR_MM of metal would stay over the bore, the pocket opens to
+    the bore as a round light hole. (intent's shank param culet_pocket says a low head is expected to need one.)"""
     import manifold3d as m3d
     sh = next(e for e in d["elements"] if e["name"] == "shank")
-    if not sh["params"].get("culet_pocket"):
-        return
+    if sh["params"].get("head_open_deg") and not sh["params"].get("culet_pocket"):
+        return  # a band that stops at the head by design (the butterfly's bypass ends)
     bands = [p for p in asm.parts if p.role == "shank"]
     band = m3d.Manifold.batch_boolean([robust_manifold(p.shape, 0.005, 5.0) for p in bands], m3d.OpType.Add)
     for p in heads:
