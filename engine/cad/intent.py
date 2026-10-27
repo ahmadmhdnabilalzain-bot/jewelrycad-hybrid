@@ -54,6 +54,7 @@ OUTLINE_POWER = {"round": 2.0, "oval": 2.0, "cushion": 3.5, "princess": 8.0, "as
                  "radiant": 6.0}
 SKETCH_BAND_W = (0.6, 1.7)   # a sketch's bottom W this far from the designer's is still the photo's band
 SKETCH_BAND_T = (0.7, 1.6)   # T is where Tripo lumps (W2's rope read 1.96x): a tighter window
+THIN_STOCK_W_MAX = 1.62      # CONV §2 / recommend.FAMILY['thin']: the widest designer stock half-shank
 SKETCH_TOP_MAX = 0.85        # x ID: a sketch head top above this is a Tripo spike, not the photo's head
 SOLITAIRE_STONE_MM = 5.0  # a centre this wide is solitaire-class: its shank is the classic one
 SOLITAIRE_T = (1.7, 2.1)  # CONV §2 classic/solitaire shank bottom T
@@ -535,6 +536,10 @@ def band(spec, rec, fit, archetype: str, report: list, overrides: dict | None = 
             sv = fit.profile.bottom(key) * k_id
             if not math.isfinite(sv):
                 continue
+            if key == "w" and S["family"].value == "thin":
+                # a thin fashion band is a stock half-shank (CONV §2: 1.28-1.62 on 9/9 rose-gold files); a wider
+                # sketch wire is Tripo thickening a wire it cannot resolve (H2: sketch 1.80, designer 1.23)
+                sv = min(sv, THIN_STOCK_W_MAX)
             if lo <= sv / cur_v <= hi and max(sv, vmin) != cur_v:
                 f_ = max(sv, vmin, floor) / cur_v
                 if key == "w":
