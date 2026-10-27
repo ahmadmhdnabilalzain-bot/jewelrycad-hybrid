@@ -978,19 +978,27 @@ def _signed_area(xy: np.ndarray) -> float:
 
 
 def pave_on_loop(xy: np.ndarray, stone_d: float, z: float, root_clear: float = BUTTERFLY["root_clear"],
-                 gap: float = BUTTERFLY["pitch_gap"]) -> np.ndarray:
+                 gap: float = BUTTERFLY["pitch_gap"], clear=None) -> np.ndarray:
     """Stones evenly round a closed loop that starts and ends at its root (xy[0]), leaving `root_clear` of arc free
-    at each end (where the wing meets the body): (n, 3) girdle centres at height z, pitch ≥ stone + gap."""
+    at each end (where the wing meets the body), and more where clear(xy) < 0 (a stone there would cut into the body:
+    H3's 100 % crop): (n, 3) girdle centres at height z, pitch ≥ stone + gap."""
     seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[xy, xy[:1]], axis=0), axis=1))]
     L = seg[-1]
-    avail = L - 2 * root_clear
+    a0 = a1 = root_clear
+    if clear is not None:
+        ok = np.asarray(clear(xy)) >= 0
+        n = len(xy)
+        i = next((k for k in range(n) if ok[k]), 0)                      # from the root forward
+        j = next((k for k in range(n - 1, -1, -1) if ok[k]), n - 1)      # and back from the root
+        a0, a1 = max(a0, seg[i]), max(a1, L - seg[j])
+    avail = L - a0 - a1
     pitch = stone_d + gap
     n = int(avail // pitch) + 1
     if n < 1:
         return np.zeros((0, 3))
     pitch = avail / max(n - 1, 1) if n > 1 else 0.0   # spread evenly over the free arc (one size, one pitch)
     pitch = max(pitch, stone_d + gap)
-    s = root_clear + (avail - pitch * (n - 1)) / 2 + pitch * np.arange(n)
+    s = a0 + (avail - pitch * (n - 1)) / 2 + pitch * np.arange(n)
     x = np.interp(s, seg, np.r_[xy[:, 0], xy[:1, 0]])
     y = np.interp(s, seg, np.r_[xy[:, 1], xy[:1, 1]])
     return np.c_[x, y, np.full(n, z)]
@@ -1012,6 +1020,8 @@ def butterfly(half_span: float = BUTTERFLY["half_span"], wall_h: float = BUTTERF
         raise ValueError(f"a plate wall under 0.8 ({wall_t}) is a wire, not a wall")
     t_pave = stone_d + 2 * BUTTERFLY["pave_plate"]
     loops, solids, flat_stones = {}, [], []
+    y0, y1 = -0.45 * half_span, 0.48 * half_span      # the body's axis (its spheres' centres) ...
+    by, bh = (y0 + y1) / 2, (y1 - y0) / 2             # ... as a centre and half length
     for side in (1, -1):
         for which, w in WINGS.items():
             key = f"{'+' if side > 0 else '-'}{which}"
@@ -1024,13 +1034,14 @@ def butterfly(half_span: float = BUTTERFLY["half_span"], wall_h: float = BUTTERF
             if key in pave:
                 h = wall_h - BUTTERFLY["pave_drop"]
                 solids.append(_wall(xy, t_pave, h))
-                for p in pave_on_loop(xy, stone_d, h - BUTTERFLY["girdle_below_top"]):
+                body_clear = lambda q: (np.hypot(q[:, 0], np.maximum(0, np.abs(q[:, 1] - by) - bh))  # noqa: E731
+                                        - BUTTERFLY["body_w"] / 2 * 1.15 - stone_d / 2 - 0.1)
+                for p in pave_on_loop(xy, stone_d, h - BUTTERFLY["girdle_below_top"], clear=body_clear):
                     flat_stones.append((p, key))
             else:
                 solids.append(_wall(xy, wall_t, wall_h))
     # the body: a slim rounded slab along y between the roots, its head end fuller
     bw = BUTTERFLY["body_w"] / 2
-    y0, y1 = -0.45 * half_span, 0.48 * half_span
     body = m3d.Manifold.batch_hull([m3d.Manifold.sphere(r, 48).translate([0, y, z])
                                     for y, z, r in ((y0, bw, bw * 0.8), (y1, bw, bw * 1.15),
                                                     (y0, wall_h - bw * 0.6, bw * 0.8), (y1, wall_h - bw * 0.4, bw * 1.15))])

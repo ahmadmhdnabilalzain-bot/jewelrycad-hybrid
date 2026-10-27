@@ -200,6 +200,10 @@ for k in ("+fore", "+hind"):   # even pavé: one pitch along each wing, never un
 ext = bm.bounds
 assert bp.meta["wall_h"] >= 2 * bp.meta["wall_t"] and ext[1, 2] - ext[0, 2] >= bp.meta["wall_h"], \
     "the wings are walls standing on edge, not a flat wire"
+Pb = np.array([s_["position"] for s_ in bst])
+by0, by1 = -0.45 * bp.meta["half_span"], 0.48 * bp.meta["half_span"]
+gap = np.hypot(Pb[:, 0], np.maximum(0, np.abs(Pb[:, 1] - (by0 + by1) / 2) - (by1 - by0) / 2))
+assert gap.min() >= O.BUTTERFLY["body_w"] / 2 * 1.15 + 0.5, "no stone cuts into the body (H3's 100 % crop)"
 refused(lambda: O.butterfly(wall_t=0.6), "a 0.6 'wall'")
 # bent round the finger: the stones' tables face outward (radial), the foot follows the radius
 bb, bst2, _ = O.butterfly(stone_d=1.0, bend_r=9.26)
