@@ -862,14 +862,35 @@ def fill_length(t):
     return np.maximum(6.0, 22.0 * t)
 
 
+def _graph_edges(F, g):
+    """The sample graph's edges (i < j, each once: g is symmetric), computed once per graph for the 9 flow grids."""
+    c = F.get('_edges')
+    if c is None or c[0] is not g:
+        gi, gj = sp_triu_nonzero(g)
+        F['_edges'] = c = (g, gi, gj)
+    return c[1], c[2]
+
+
+def sp_triu_nonzero(g):
+    from scipy.sparse import triu
+    u = triu(g, k=1).tocoo()
+    nz = u.data != 0          # as g.nonzero(): an explicit zero (two samples at one point) is no edge
+    return u.row[nz].astype(np.int64), u.col[nz].astype(np.int64)
+
+
 def cell_graph(F, g, cell=0.3, offset=(0, 0, 0)):
     """Coarse graph of the surface: cells of ≈ 0.3 mm per body, value = median local thickness. offset (mm)
     shifts the cell grid."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     P, T, A, L = F['P'], F['T'], F['A'], F['L']
-    key = np.column_stack([L, np.floor((P + np.asarray(offset, float)) / cell).astype(np.int64)])
-    _, cid, counts = np.unique(key, axis=0, return_inverse=True, return_counts=True)
+    # one int64 code per (body, cell), ordered as the rows (L, ix, iy, iz): a 1-D unique, not a row-wise one
+    # (np.unique(axis=0) on 2.8 M rows x 9 grids was most of 91.stl's flow time, #368)
+    ijk = np.floor((P + np.asarray(offset, float)) / cell).astype(np.int64)
+    ijk -= ijk.min(0)
+    dims = ijk.max(0) + 1
+    key = ((L.astype(np.int64) * dims[0] + ijk[:, 0]) * dims[1] + ijk[:, 1]) * dims[2] + ijk[:, 2]
+    _, cid, counts = np.unique(key, return_inverse=True, return_counts=True)
     cid = cid.ravel()
     nc = len(counts)
     order = np.lexsort((T, cid))
@@ -880,17 +901,15 @@ def cell_graph(F, g, cell=0.3, offset=(0, 0, 0)):
     o2 = np.lexsort((Mi, cid))
     Mc = Mi[o2][starts + counts // 2]
     Kc = CLASS_SHAPE[F['cls']][o2][starts + counts // 2]
-    Pc = np.zeros((nc, 3))
-    np.add.at(Pc, cid, P)
-    Pc /= counts[:, None]
+    Pc = np.column_stack([np.bincount(cid, weights=P[:, a], minlength=nc) for a in range(3)]) / counts[:, None]
     Ac = np.bincount(cid, weights=A, minlength=nc)
     Vc = np.bincount(cid, weights=A * T / 2, minlength=nc)   # half-thickness slab under each surface patch
     Lc = L[order][starts]
-    gi, gj = g.nonzero()
+    gi, gj = _graph_edges(F, g)
     ci, cj = cid[gi], cid[gj]
     m = ci != cj
-    e = np.unique(np.column_stack([np.minimum(ci[m], cj[m]), np.maximum(ci[m], cj[m])]), axis=0)
-    ci, cj = e[:, 0], e[:, 1]
+    e = np.unique(np.minimum(ci[m], cj[m]).astype(np.int64) * nc + np.maximum(ci[m], cj[m]))
+    ci, cj = e // nc, e % nc
     length = np.linalg.norm(Pc[ci] - Pc[cj], axis=1) + 1e-6
     G_len = coo_matrix((length, (ci, cj)), shape=(nc, nc)).tocsr()
     G_len = G_len.maximum(G_len.T).tocsr()
