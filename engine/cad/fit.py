@@ -744,8 +744,8 @@ CAP_PEAK = 0.45      # one stone per peak: peaks closer than this x the stone wi
 CAP_SOLID = 0.8      # a stone region is a filled oval
 CAP_UNROLL_MM = 1.5  # the band's outer surface is unrolled at the bore radius + this
 CAP_STABLE_MM = 0.08  # a cap found again within this on CAP_QUORUM grid phases is kept (the readings averaged)
-CAP_PHASES = tuple(i / 9 for i in range(9))
-CAP_QUORUM = 5
+CAP_PHASES = (0.0, 0.2, 0.4, 0.6, 0.8)
+CAP_QUORUM = 3
 CAP_MAX = 3.0        # a sketch's stones run up to this x the reading's width (W2: 2.5x, its head came out oversized)
 CAP_HALF = 0.5       # a cap's proud part: above half its prominence over its valley
 CAP_HALF_WIDTH = 0.8  # the proud part's width over the stone's (a melted dome, between a paraboloid's 0.71 and a sphere's 0.87)
@@ -812,7 +812,7 @@ def cap_stones(pts, nrm, prof: Profile, head: Head, exp: list[dict]) -> list[Sto
         for idx, U, V, H in maps:
             if len(idx) < 100:
                 continue
-            # the same map on grids moved by a ninth of a pixel: a stone must be found (within CAP_STABLE_MM) on most
+            # the same map on grids moved by a fifth of a pixel: a stone must be found (within CAP_STABLE_MM) on most
             # of them, and its readings are averaged; a bump that comes and goes with the grid is not reported
             phases = [_caps_on(pts, nrm, idx, U, V, H, w, px, ph) for ph in CAP_PHASES]
             found, taken = [], [set() for _ in phases]
@@ -889,12 +889,16 @@ def _mean_shift(P, c, n, w, steps: int = 6):
 
 
 def _surface_top(P, c, n, w):
-    """The stone's top as a point of the sketch itself: of the surface points P within a tenth of the stone's width
-    of the centre line (through c along n), the highest; the nearest to that line when none are."""
+    """The stone's top on the sketch's surface: on the centre line (through c along n), at the median height of the
+    upper half of the surface points P within a tenth of the stone's width of it; the nearest point when too few are."""
     q = P - c
-    lat = np.linalg.norm(q - np.outer(q @ n, n), axis=1)
+    h = q @ n
+    lat = np.linalg.norm(q - np.outer(h, n), axis=1)
     near = lat <= 0.1 * w
-    i = int(np.argmax(np.where(near, q @ n, -np.inf))) if near.any() else int(np.argmin(lat))
+    if near.sum() >= 5:  # the top sheet on the centre line: its upper half's median height (not one vertex)
+        hn = h[near]
+        return np.asarray(c, float) + n * float(np.median(hn[hn >= np.median(hn)]))
+    i = int(np.argmax(np.where(near, h, -np.inf))) if near.any() else int(np.argmin(lat))
     return np.asarray(P[i], float)
 
 
