@@ -652,6 +652,8 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
         p.cutters = [robust_manifold(c, 0.005, 5.0) - rise for c in p.cutters]
     for p in bands:
         asm.parts.remove(p)
+    for p in rebuilt:
+        p.meta = {**(p.meta or {}), "risen": round(float(np.max(t_new - fine["t"])), 3)}
     asm.add(*rebuilt)
     lift = t_new - fine["t"]
     for s in d2["stones"]:  # the band's pave rides up with the shoulder (its seats were placed on the old top)
@@ -718,6 +720,27 @@ def culet_pockets(d: dict, asm: Assembly, heads: list, report: list):
         asm.add(Part("culet_pocket", "setting", _empty(), cutters=cuts, meta={"pockets": len(cuts)}))
     report.append({"element": "shank", "pocket": f"the band bridges under the head; {len(cuts)} culet pocket(s)"
                                                  + (f"; {'; '.join(notes)}" if notes else "")})
+
+
+HEAD_SEATED_MM3 = 0.5   # head metal at least this deep in the (risen) band carries the head without posts
+
+
+def _head_seated(asm: Assembly, heads: list) -> float:
+    """How much of the heads' metal lies inside the band (mm3) when the shoulders were risen into them and band and
+    heads are one body without posts, else 0."""
+    import manifold3d as m3d
+    bands = [p for p in asm.parts if p.role == "shank"]
+    if not any((p.meta or {}).get("risen") for p in bands):
+        return 0.0
+    band = m3d.Manifold.batch_boolean([robust_manifold(p.shape, 0.02, 8.0) for p in bands], m3d.OpType.Add)
+    head = m3d.Manifold.batch_boolean([robust_manifold(p.shape, 0.02, 8.0) for p in heads], m3d.OpType.Add)
+    v = (band ^ head).volume()
+    if v < HEAD_SEATED_MM3:
+        return 0.0
+    # every piece of the head must hang on the band without them (H6's free V claws stand on their posts alone)
+    if sum(1 for q in (band + head).decompose() if q.volume() >= DEBRIS_MM3) > 1:
+        return 0.0
+    return round(v, 2)
 
 
 def build_posts(d: dict, feet: np.ndarray, name: str, diameter: float) -> Part:
@@ -1051,7 +1074,12 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
                            report)
         culet_pockets(d, asm, [p for p in asm.parts if p.role in ("head", "setting", "gallery") and p.role != "shank"],
                       report)
+    carried = _head_seated(asm, list(heads_built.values())) if heads_built else 0.0
+    if carried:  # the risen shoulders already carry the head: posts would only show as stubs beside it
+        report.append({"element": "head", "built": f"no posts: the head sits {carried:.1f} mm3 deep in the shoulders"})
     for name, part in heads_built.items():
+        if carried:
+            break
         if (part.meta or {}).get("kind") == "halo" and any(n in frames for n in heads_built if n != name):
             continue  # a halo rides on its centre's posts, joined by its plate
         feet = head_feet(part, frames.get(name, np.eye(4)))
