@@ -282,12 +282,17 @@ def rope_section(strands: int, strand_d: float, fuse: float, n: int = 12):
     return c, rho
 
 
+ROPE_CAP = 0.5   # a rope's end collar, mm long
+
+
 def rope(path, strand_d: float = 0.6, strands: int = 2, pitch: float | None = None, closed: bool = False,
-         up=None, name: str = "rope") -> Part:
+         up=None, ends: str = "cap", name: str = "rope") -> Part:
     """Strands of Ø`strand_d` twisted round the path at a helix pitch of 3.5 strand Ø (3–4), each strand sunk
     0.12 strand Ø into its neighbours so the rope casts as one wire (techniques.yaml twisted_wire.rope). Built as
     the fused strands' section lofted as it turns along the path: one exact solid (fusing k helical sweeps in OCC
-    took 11 min for 8 mm and left 16 pieces)."""
+    took 11 min for 8 mm and left 16 pieces). An open rope's ends: "cap" (default), a collar a jeweller crimps on
+    a cut rope (the square cut through the helices leaves acute wedges of 0.15 mm, under the 0.18 floor: E2);
+    "cut": square, as cut."""
     lo, hi = GAUGE["rope_strand"]
     if strand_d < GAUGE["floor"]:
         raise ValueError(f"rope strand Ø{strand_d} under the floor {GAUGE['floor']}")
@@ -298,11 +303,11 @@ def rope(path, strand_d: float = 0.6, strands: int = 2, pitch: float | None = No
     xy, rho = rope_section(strands, strand_d, fuse)
     P = resample(path, pitch / 6, closed)
     if not closed:   # a smooth loft overshoots near its free ends (to 2.5× the radius): loft a pitch further, trim
-        ends = [(P[0], P[0] - P[1]), (P[-1], P[-1] - P[-2])]
-        ends = [(e, t / np.linalg.norm(t)) for e, t in ends]
+        ends_ = [(P[0], P[0] - P[1]), (P[-1], P[-1] - P[-2])]
+        ends_ = [(e, t / np.linalg.norm(t)) for e, t in ends_]
         k = 6
-        P = np.vstack([ends[0][0] + np.outer(np.arange(k, 0, -1) * pitch / 6, ends[0][1]), P,
-                       ends[1][0] + np.outer(np.arange(1, k + 1) * pitch / 6, ends[1][1])])
+        P = np.vstack([ends_[0][0] + np.outer(np.arange(k, 0, -1) * pitch / 6, ends_[0][1]), P,
+                       ends_[1][0] + np.outer(np.arange(1, k + 1) * pitch / 6, ends_[1][1])])
     T, N, B = frames(P, closed, up)
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
     twists = None
@@ -322,9 +327,14 @@ def rope(path, strand_d: float = 0.6, strands: int = 2, pitch: float | None = No
     shape = cq.Solid.makeLoft(secs, ruled=False)
     if not closed:   # cut square at the true ends, as a cut rope is
         R = 4 * (rho + strand_d) + 2 * pitch
-        for e, t in ends:
+        for e, t in ends_:
             shape = shape.cut(cq.Solid.makeCylinder(R, 2 * pitch + 1.0, _vec(e), _vec(t))).clean()
-    # an open rope ends flat, as a cut rope does (balls fused onto the lofted end caps make an invalid solid)
+    # an open rope ends flat, as a cut rope does (balls fused onto the lofted end caps make an invalid solid), or in
+    # a collar over the cut: the overall Ø + 0.1, ROPE_CAP long, flush with the end
+    if not closed and ends == "cap":
+        rc = rho + strand_d / 2 + 0.05
+        shape = _union([shape] + [cq.Solid.makeCylinder(rc, ROPE_CAP, _vec(e - t * ROPE_CAP), _vec(t))
+                                  for e, t in ends_])
     return _part(name, _solid(shape), strand_d=strand_d, strands=strands, pitch_mm=round(pitch, 4),
                  overall_d=round(2 * rho + strand_d, 4), fuse_mm=round(fuse, 3), in_designer_range=lo <= strand_d <= hi,
                  twists=twists)
@@ -1038,25 +1048,21 @@ def butterfly_open_deg(id_mm: float, half_span: float = BUTTERFLY["half_span"]) 
     return round(math.degrees(BUTTERFLY["open_k"] * half_span / R), 2)
 
 
-def band_riser(P: np.ndarray, w: float, t: float, radial) -> cq.Solid:
-    """The band carried on past its end along P: its own section (w along the finger, t radial, corners rounded
-    like the band's D / court edge) swept rotation-minimising from the band's end, so the joint shows no step (a
-    round riser left the band's square end face proud, H3 round 3)."""
-    P = resample(P, 0.15)
-    spine = _spline(P, False)
-    t0, p0 = spine.tangentAt(0), spine.positionAt(0)
-    n = np.asarray(radial, float)
-    n -= n @ np.asarray(t0.toTuple()) * np.asarray(t0.toTuple())
-    u = n / np.linalg.norm(n)
-    v = np.cross(np.asarray(t0.toTuple()), u)
-    r = min(0.35 * t, 0.45 * w)
-    pts = []   # the rounded rectangle, its corners as fine arcs (chord ≪ 0.005 mm)
-    for cx, cy, a0 in ((t / 2 - r, w / 2 - r, 0), (-t / 2 + r, w / 2 - r, 90), (-t / 2 + r, -w / 2 + r, 180),
-                       (t / 2 - r, -w / 2 + r, 270)):
-        for a in np.radians(np.linspace(a0, a0 + 90, 17)):
-            pts.append(np.asarray(p0.toTuple()) + (cx + r * math.cos(a)) * u + (cy + r * math.sin(a)) * v)
-    prof = cq.Wire.makePolygon([_vec(q) for q in pts], close=True)
-    return cq.Solid.sweep(prof, [], spine, makeSolid=True, isFrenet=False, transitionMode="right")
+def band_riser(P: np.ndarray, w: float, t: float, profile: str = "d", edge: float = 0.1):
+    """The band carried on past its end along P (the section's centre line, ring frame): the shank library's own
+    sweep (cad.shanks._sweep: the same section, its inner edge on the line P - t/2 radially, binormal the finger
+    axis), so where it leaves the band's end there is no step (a round riser, then a rounded rectangle, left the
+    band's end face proud: H3 rounds 3 and 4)."""
+    from cad import shanks as SH
+    from cad.plan import SHANK_TO_RING, _moved
+    P = resample(P, 0.2)
+    rad = P * [1, 0, 1]
+    rad /= np.linalg.norm(rad, axis=1, keepdims=True)
+    inner = P - rad * t / 2
+    L = np.c_[inner[:, 0], inner[:, 2], -inner[:, 1]]          # ring → the shank library's frame (finger Z, head +Y)
+    n = len(L)
+    solid = SH._sweep(L, np.full(n, w), np.full(n, t), profile=profile, edge=edge, n_sections=min(n, 24))
+    return _moved(solid, SHANK_TO_RING)
 
 
 def butterfly_head(d: dict, e: dict):
@@ -1065,7 +1071,8 @@ def butterfly_head(d: dict, e: dict):
     into two diagonally opposite wings, so it reads as a bypass. Returns (Part, stones as intent dicts)."""
     p = e.get("params") or {}
     sh = next(x for x in d["elements"] if x["name"] == "shank")
-    path = sh["path"]
+    from cad.plan import _head_end
+    path = _head_end(sh["path"], sh["params"])   # the band's section as the plan sweeps it (smoothed, head end)
     th = np.asarray(path["theta"], float)
     r0 = d["id_mm"] / 2
     R = r0 + BUTTERFLY["base_above_finger"]
@@ -1079,9 +1086,9 @@ def butterfly_head(d: dict, e: dict):
     op = float(sh["params"].get("head_open_deg") or butterfly_open_deg(d["id_mm"], half))
     risers = []
     for sgn, wing in ((1, "+hind"), (-1, "-fore")):
-        a_end = math.radians(op + 4.0)     # 4° inside the band's end: the riser fuses into it
+        a_end = math.radians(op + 0.3)     # just inside the band's end (0.05 mm): same section, same tangent
         t_end = float(np.interp(op, th, path["t"]))
-        y_end = float(np.interp(op, th, path["y"])) * (1 if sgn > 0 or not path.get("mirror") else 1)
+        y_end = float(np.interp(op, th, path["y"]))
         r_end = float(np.interp(op, th, path["r_in"])) + t_end / 2
         A = np.array([sgn * r_end * math.sin(a_end), y_end, r_end * math.cos(a_end)])
         xy = loops[wing]
@@ -1095,7 +1102,9 @@ def butterfly_head(d: dict, e: dict):
         h00, h10, h01, h11 = 2 * s**3 - 3 * s**2 + 1, s**3 - 2 * s**2 + s, -2 * s**3 + 3 * s**2, s**3 - s**2
         P = h00 * A + h10 * L * tA + h01 * B + h11 * L * tB
         w_end = float(np.interp(op, th, path["w"]))
-        risers.append(band_riser(P, w_end, t_end, np.array([math.sin(a_end) * sgn, 0.0, math.cos(a_end)])))
+        prof = {"profile.d_shape": "d", "profile.comfort": "comfort", "profile.knife": "knife",
+                "profile.flat": "flat", "profile.euro": "euro"}.get(sh["params"].get("profile"), "flat")
+        risers.append(band_riser(P, w_end, t_end, prof, float(sh["params"].get("edge_round") or 0.12)))
     import seats
     import manifold3d as m3d
     shape = m3d.Manifold.batch_boolean([part.shape] + [seats.cq_to_manifold(r, 0.005, math.radians(5)) for r in risers],

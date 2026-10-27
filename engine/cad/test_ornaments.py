@@ -62,7 +62,7 @@ pw = O.polywire([(0, 0, 0), (2, 2, 0), (4, 0, 0), (6, 2, 0)], 0.3)
 one_solid(pw, "polywire (sharp corners)")
 
 for k in (2, 3):
-    r = O.rope(LINE, 0.6, strands=k)
+    r = O.rope(LINE, 0.6, strands=k, ends="cut")
     s = one_solid(r, f"rope {k}")
     m = r.meta
     area = O.rope_section(k, 0.6, m["fuse_mm"])[0]
@@ -73,6 +73,10 @@ for k in (2, 3):
     assert abs(s.Volume() / (a * L_LINE) - 1) < 0.08, "rope volume = its section × its length"
     assert 3.0 <= m["pitch_mm"] / 0.6 <= 4.0 and m["in_designer_range"]
     assert m["overall_d"] > 0.6 * 1.5, "the strands sit side by side, fused"
+# an open rope ends in collars by default: the square cut's 0.15 wedges (castability p1) are covered
+rcap = O.rope(LINE, 0.6, strands=2)
+s_ = one_solid(rcap, "capped rope")
+assert s_.Volume() > O.rope(LINE, 0.6, strands=2, ends="cut").shape.Volume() + 0.5, "two collars added"
 rc = O.rope(ring, 0.5, closed=True)
 s = one_solid(rc, "closed rope")
 assert isinstance(rc.meta["twists"], int) and rc.meta["twists"] >= 1, "a whole number of twists (it meets itself)"

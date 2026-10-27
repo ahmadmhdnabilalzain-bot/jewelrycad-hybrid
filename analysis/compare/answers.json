@@ -511,6 +511,51 @@
     "stones_per_petal": 0
    }
   },
+  "d9f538285642cb2a": {
+   "cad": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_stones": 0,
+    "defects": "the band-to-riser joints still show a small ledge (rounded-rectangle riser against the D band); a jagged seam on each band side where the two band sweeps overlap (80-100 deg)",
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "high",
+    "head_outline": "irregular",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motifs": 1,
+    "pave": "motif_only",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "round 4 (riser as a rounded rectangle): structure matches the photo (bypass ends rising into an upright plate-walled butterfly, pave on two loops); defects: a ledge at the band-to-riser joints, a jagged seam where the band sweeps overlap",
+   "photo": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_stones": 0,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "high",
+    "head_outline": "irregular",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motifs": 1,
+    "pave": "motif_only",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "dcb7a94999311e7d": {
    "cad": {
     "band_layout": "single",
