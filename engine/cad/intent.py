@@ -136,6 +136,7 @@ class DesignIntent:
     report: list = field(default_factory=list)   # per element: photo shows / sketch gave / intent decided
     notes: list = field(default_factory=list)
     sides: dict = field(default_factory=dict)    # the hidden sides: back, underside, gallery, joins (complete_sides)
+    archetype: str = ""                          # recommend.archetype after statement_archetype: the designer family
 
     def element(self, name: str) -> Element:
         return next(e for e in self.elements if e.name == name)
@@ -1319,6 +1320,54 @@ def ornaments(spec, bandinfo, elements, joints, report):
 # Expectations (in fit's terms) and the entry point
 # ---------------------------------------------------------------------------------------------------------
 
+def reimagine(spec, report: list):
+    """Where the photo is unclear the reading leaves a field empty; a designer still completes the piece from what
+    the rest of the reading shows (track H bar H6: 20 % of the photo masked). Returns a filled copy (the reading
+    itself is never changed) and reports every field it filled."""
+    import copy
+    s = copy.deepcopy(spec)
+    filled = []
+    subs = set(s.piece.subtypes or []) | {s.piece.type}
+    roles = {g.role for g in s.stones}
+    centre = next((g for g in s.stones if g.role == "centre" and g.arrangement == "single"), None)
+    cluster = any(g.arrangement in ("cluster", "cluster_hex") for g in s.stones)
+    if s.shank is not None:
+        if not s.shank.style:
+            if s.shank.open or "ring.bypass" in subs:
+                st, why = "shank.bypass", "the band's ends are open (or the type is a bypass)"
+            elif any(g.setting == "pave" and g.role in ("accent", "melee") and g.arrangement == "row"
+                     for g in s.stones):
+                st, why = "shank.pave", "a pave row runs on the band"
+            else:
+                st, why = "shank.plain", "nothing else shows on the band"
+            s.shank.style = st
+            filled.append(("shank style", st, why))
+        if not s.shank.profile:
+            pf = "profile.flat" if s.shank.width_class == "thin" and not centre else "profile.d_shape"
+            s.shank.profile = pf
+            filled.append(("shank profile", pf, "designer default (CONV §2: D on classic, flat on stock fashion)"))
+    if s.head is not None:
+        if not s.head.style:
+            if "halo" in roles:
+                hs = "head.halo"
+            elif centre is not None:
+                hs = "head.bezel" if centre.setting == "bezel" else ("head.prong_6" if (centre.prongs or 4) >= 6
+                                                                      else "head.prong_4")
+            elif cluster:
+                hs = "head.cluster"
+            else:
+                hs = "head.none_openwork"
+            s.head.style = hs
+            filled.append(("head style", hs, "from the stones the reading still shows"))
+        if not s.head.gallery and s.head.style in ("head.prong_4", "head.prong_6", "head.halo", "head.cluster"):
+            s.head.gallery = "gallery.open"
+            filled.append(("gallery", "gallery.open", "designer default: an open gallery for light and weight"))
+    for k, v, why in filled:
+        report.append({"element": "reading", "photo": f"{k}: not readable", "sketch": "-", "intent": v,
+                       "why": f"reimagined: {why}"})
+    return s
+
+
 # Hidden sides and joins (track H bar H2): a designer specifies what the photo never shows (the back of the band,
 # the underside of the head, the gallery) and how every part meets the next. complete_sides() fills them from the
 # elements the intent already has; nothing here changes an element's geometry.
@@ -1329,6 +1378,30 @@ CRISP_EDGE_MM = 0.05    # a crisp edge's radius: a polished break, not a roll (h
 
 def _theta(p) -> float:
     return math.degrees(math.atan2(abs(p[0]), p[2]))
+
+
+def motif_outlines(it: DesignIntent, spec, report: list):
+    """A motif the reading names but no ornament builds is the outline of the stones that the reading says carry it
+    (H2: custom:leaf, 'leaf-shaped cluster': the cluster's navette outline is the leaf). In place: the head element
+    records the motif, so the builder and the report know what the outline stands for."""
+    built = " ".join(e.template + " " + " ".join(e.params.get("motifs") or []) for e in it.elements)
+    for m in spec.motifs:
+        w = m.split(":", 1)[-1].split(".")[-1]
+        if w in built or w.replace("_", " ") in built:
+            continue
+        for i, g in enumerate(spec.stones):
+            if w.replace("_", " ") not in (g.setting_detail or "").replace("_", " ").lower():
+                continue
+            part = next((s.part for s in it.stones if s.group == i), None)
+            el = next((e for e in it.elements if e.name == part), None)
+            if el is None:
+                continue
+            el.params["motif"] = m
+            el.decisions["motif"] = Decision(m, "reading", f"the reading's '{g.setting_detail}': the {el.name}'s "
+                                             "outline is the motif", "DesignSpec stones[%d].setting_detail" % i, photo=m)
+            report.append({"element": el.name, "photo": m, "sketch": "-", "intent": f"{m} as the {el.name}'s outline",
+                           "why": g.setting_detail})
+            break
 
 
 def complete_sides(it: DesignIntent, spec, report: list):
@@ -1654,6 +1727,8 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     import recommend as R
     if spec.piece.category != "ring":
         raise NotImplementedError("design intent covers rings first (FULL_CAD.md order of delivery)")
+    filled: list = []
+    spec = reimagine(spec, filled)
     if id_mm is None and us_size is None:
         id_mm = fit.id_mm if fit is not None else 17.32
     rec = R.recommend(spec, us_size=us_size, id_mm=id_mm, karat=karat)
@@ -1663,7 +1738,7 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     if main is not None and main.role == "centre":
         c_mm = float(rec.stones[spec.stones.index(main)]["size"]["width"])
     arch = R.archetype(spec, c_mm)
-    report = []
+    report = list(filled)
     arch, why = statement_archetype(spec, rec, arch, id_mm)
     if why:
         report.append({"element": "archetype", "photo": spec.piece.type + (f" {spec.piece.subtypes}" if spec.piece.subtypes else ""),
@@ -1712,6 +1787,8 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
         if i not in used and not any(s.group == i for s in stones):
             it.notes.append(f"stones[{i}] ({g.role} {g.arrangement}) has no layout rule yet: left to the builder")
     it.elements, it.joints, it.stones = els, jts, stones
+    it.archetype = arch
+    motif_outlines(it, spec, report)
     complete_sides(it, spec, report)
     it.notes += [w for w in rec.warnings]
     if fit is not None:
