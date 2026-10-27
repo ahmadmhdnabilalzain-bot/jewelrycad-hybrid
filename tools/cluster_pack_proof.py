@@ -24,9 +24,11 @@ def one(key: str, packed: bool) -> dict:
     orig = PL.pack_cluster
     if not packed:
         PL.pack_cluster = lambda st, **kw: ([dict(s) for s in st], {})
+    t = time.time()
     try:
-        t = time.time()
         asm, rep = PL.build(d, karat=d.get("karat", 18))
+    except Exception as e:  # noqa: BLE001 - the build itself failing is a result (H2's intent layout: claws collide)
+        return {"key": key, "packed": packed, "build_s": round(time.time() - t, 1), "error": f"{type(e).__name__}: {e}"}
     finally:
         PL.pack_cluster = orig
     cl = next((p for p in asm.parts if p.meta.get("kind") == "cluster"), None)
