@@ -557,6 +557,7 @@ CORNERED = ("princess", "emerald", "asscher", "cushion", "radiant", "baguette", 
 POCKET_CLEAR_MM = 0.3     # a culet pocket clears the pavilion by this much
 POCKET_FLOOR_MM = 0.6     # ... and keeps this much metal under it to the bore; else it opens as a round light hole
 POCKET_WALL_MM = 0.3      # ... and never comes nearer than this to the band's side faces (no slot)
+RISE_PAVE_SLOPE = 0.2      # no band pave where the risen shoulder climbs steeper than this (rise / arc)
 RISE_STONE_CLEAR_MM = 0.1  # a risen shoulder stops this short of any of the head's stones (a pavilion below its plate)
 
 
@@ -574,10 +575,11 @@ def stone_envelope(st):
     return body.transform(M[:3, :4].tolist())
 
 
-def head_gap(d: dict, path: dict, heads: list, theta: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def head_gap(d: dict, path: dict, heads: list, theta: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Per theta (degrees from the head, both sides): the height from the band's top up to the nearest head metal,
     and up to the nearest of the head's stones, radially, from three points across the band (its centre line and
-    +-w/3; the least of them and of the two sides). NaN where nothing is above the band within RISE_SECTOR_DEG."""
+    +-w/3; the least of them and of the two sides); and the head's stones' lowest height over the bore there (rays
+    from the bore: a pavilion that dips below the band's top). NaN where nothing is above within RISE_SECTOR_DEG."""
     import seats
     import trimesh
     metal, gems = [], []
@@ -602,17 +604,22 @@ def head_gap(d: dict, path: dict, heads: list, theta: np.ndarray) -> tuple[np.nd
                 D.append(u)
                 idx.append(i)
     out = []
-    for ms in (metal, gems):
+    O = np.array(O)
+    D = np.array(D)
+    rin = np.array([float(np.interp(theta[i], th_p, path["r_in"])) for i in idx]) if idx else np.zeros(0)
+    tt = np.array([float(np.interp(theta[i], th_p, path["t"])) for i in idx]) if idx else np.zeros(0)
+    bore = O - D * (tt - 0.02 - 0.01)[:, None] if len(O) else O  # the same rays, started just over the bore
+    for ms, org, off in ((metal, O, 0.02), (gems, O, 0.02), (gems, bore, -0.01)):
         gap = np.full(len(theta), np.nan)
-        if O and ms:
+        if len(org) and ms:
             mesh = trimesh.util.concatenate(ms)
-            loc, ray, _ = mesh.ray.intersects_location(np.array(O), np.array(D), multiple_hits=False)
+            loc, ray, _ = mesh.ray.intersects_location(org, D, multiple_hits=False)
             for L, k in zip(loc, ray):
-                g = float(np.linalg.norm(L - O[k])) - 0.02
+                g = float(np.linalg.norm(L - org[k])) - off
                 i = idx[k]
                 gap[i] = g if not np.isfinite(gap[i]) else min(gap[i], g)
         out.append(gap)
-    return out[0], out[1]
+    return out[0], out[1], out[2]
 
 
 def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: list) -> dict:
@@ -628,9 +635,20 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
     th = np.arange(0.0, 180.0 + 1e-9, RISE_STEP_DEG)
     fine = {k: np.interp(th, base["theta"], base[k]) for k in ("w", "t", "y", "r_in")}
     fine["theta"] = th
-    gap, gem = head_gap(d, {**fine, "mirror": sh["path"].get("mirror", True)}, heads, th)
+    gap, gem, gem_h = head_gap(d, {**fine, "mirror": sh["path"].get("mirror", True)}, heads, th)
     t_new, reach = SH.shoulder_rise(th, fine["t"], gap, cap=gem - RISE_STONE_CLEAR_MM)
-    if reach is None:
+    # under a low stone the band dips: its top stays POCKET_CLEAR_MM under the pavilion (a smooth saddle, the
+    # designer's seat dip: a pocket cut into a curved band top left ragged rims, H6), never under POCKET_FLOOR_MM
+    room = np.where(np.isfinite(gem_h), np.maximum(POCKET_FLOOR_MM, gem_h - POCKET_CLEAR_MM), np.inf)
+    cut = np.maximum(t_new - room, 0.0)
+    if cut.any():
+        from scipy.ndimage import gaussian_filter1d, maximum_filter1d
+        sig = SH.RISE_SMOOTH_DEG / RISE_STEP_DEG
+        cut = np.maximum(cut, gaussian_filter1d(maximum_filter1d(cut, int(4 * sig) + 1), sig, mode="nearest"))
+        t_new = t_new - cut
+        report.append({"element": "shank", "dip": f"the band dips up to {float(cut.max()):.2f} mm under the head's "
+                                                  f"stones, {POCKET_CLEAR_MM} clear of their pavilions"})
+    if reach is None and not cut.any():
         report.append({"element": "shank", "rise": "no head metal within reach over the band"})
         return d
     d2 = copy.deepcopy(d)
@@ -656,6 +674,20 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
         p.meta = {**(p.meta or {}), "risen": round(float(np.max(t_new - fine["t"])), 3)}
     asm.add(*rebuilt)
     lift = t_new - fine["t"]
+    # a seat on the steep part of the rise breaks out of the slope's side (its beads hang on their pins, H1): the
+    # band's pave stops where the shoulder starts to climb
+    slope = np.abs(np.gradient(lift, np.radians(th) * (fine["r_in"] + fine["t"])))
+    keep, dropped = [], 0
+    for s in d2["stones"]:
+        if (s.get("part") or "shank") == "shank":
+            P = np.asarray(s["position"], float)
+            if float(np.interp(abs(math.degrees(math.atan2(P[0], P[2]))), th, slope)) > RISE_PAVE_SLOPE:
+                dropped += 1
+                continue
+        keep.append(s)
+    d2["stones"] = keep
+    if dropped:
+        report.append({"element": "shank", "pave": f"{dropped} pave stone(s) on the shoulder's climb left out"})
     for s in d2["stones"]:  # the band's pave rides up with the shoulder (its seats were placed on the old top)
         if (s.get("part") or "shank") != "shank":
             continue
@@ -665,8 +697,9 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
         if dl > 1e-4:
             s["position"] = [round(float(v), 4) for v in P + dl * np.array([math.sin(math.radians(a)), 0.0,
                                                                              math.cos(math.radians(a))])]
-    report.append({"element": "shank", "rise": f"shoulders risen up to {float(np.max(lift)):.2f} mm into the head "
-                                               f"to {reach:.0f} deg, falling back over {SH.RISE_BLEND_DEG:.0f} deg"})
+    if reach is not None:
+        report.append({"element": "shank", "rise": f"shoulders risen up to {float(np.max(lift)):.2f} mm into the "
+                                                   f"head to {reach:.0f} deg, falling back over {SH.RISE_BLEND_DEG:.0f} deg"})
     return d2
 
 
