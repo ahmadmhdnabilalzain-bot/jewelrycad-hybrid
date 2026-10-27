@@ -446,10 +446,74 @@ def fancy_mesh(shape: str, L: float, W: float, n: int = 32) -> trimesh.Trimesh:
     return m
 
 
+# the fancy cuts rendered as brilliants (chevron pavilion mains) rather than steps: a princess is a square brilliant,
+# its pavilion a fan of V-shaped mains from each side's centre, never the emerald's parallel steps (H6, #289 B5)
+BRILLIANT_FANCY = ("princess",)
+
+
+def _stitch(ua, ia, ub, ib) -> list:
+    """Triangles joining two closed rings of vertex indices ia, ib whose points sit at outline parameters ua, ub
+    (increasing in [0, 1)): walk both rings in parameter order, always advancing the one whose next point is
+    nearer, so every facet spans neighbours of the two rings."""
+    na, nb = len(ia), len(ib)
+    F, a, b = [], 0, 0
+    while a < na or b < nb:
+        ua_next = ua[(a + 1) % na] + (1.0 if a + 1 >= na else 0.0)
+        ub_next = ub[(b + 1) % nb] + (1.0 if b + 1 >= nb else 0.0)
+        if b >= nb or (a < na and ua_next <= ub_next):
+            F.append((ia[a % na], ia[(a + 1) % na], ib[b % nb]))
+            a += 1
+        else:
+            F.append((ia[a % na], ib[(b + 1) % nb], ib[b % nb]))
+            b += 1
+    return F
+
+
+def brilliant_fancy_mesh(shape: str, L: float, W: float, n: int = 16) -> trimesh.Trimesh:
+    """A fancy shape cut as a brilliant from the export.CUTS proportions: table, a zigzag crown (star and bezel
+    facets), girdle on the outline (n points), and a pavilion of two offset tiers to the culet, so its facets are
+    nested V's pointing down each side (the chevron mains of a princess). Every pavilion point lies on or inside
+    the straight cone from the girdle outline to the culet, the pavilion each seat cutter cuts (heads.gem_solid),
+    so no facet pokes into the metal. Girdle centre at the origin, table up."""
+    table, crown, girdle, pav = (f * W for f in CUTS.get(shape, CUTS["round"]))
+    dense = 4 * n
+    o = _outline(shape, L, W, dense)
+    zg, tw = girdle / 2, table / W
+
+    def ring(m, off, scale, z):
+        idx = (np.round((np.arange(m) + off) * dense / m).astype(int)) % dense
+        return np.c_[o[idx] * scale, np.full(m, z)], (np.arange(m) + off) / m
+
+    h = n // 2
+    rings = [ring(h, 0.0, tw, zg + crown),  # table corners and side centres
+             ring(h, 0.5, 0.5 * (1 + tw), zg + 0.5 * crown),  # star / bezel points, between them
+             ring(n, 0.0, 1.0, zg), ring(n, 0.0, 1.0, -zg),  # girdle
+             ring(h, 0.0, 0.60, -zg - 0.40 * pav),  # pavilion mains (on the cone: 1 - 0.40 = 0.60)
+             ring(h, 0.5, 0.26, -zg - 0.74 * pav)]  # inner chevrons, offset half a step (cone 0.26)
+    V, U, I, k = [], [], [], 0
+    for pts, u in rings:
+        V.append(pts)
+        U.append(u % 1.0)
+        I.append(np.arange(k, k + len(pts)))
+        k += len(pts)
+    top, bot = k, k + 1
+    V = np.vstack(V + [[(0, 0, zg + crown)], [(0, 0, -zg - pav)]])
+    F = [(top, I[0][i], I[0][(i + 1) % h]) for i in range(h)]
+    for r in range(len(rings) - 1):
+        order_a, order_b = np.argsort(U[r]), np.argsort(U[r + 1])
+        F += _stitch(U[r][order_a], I[r][order_a], U[r + 1][order_b], I[r + 1][order_b])
+    last = I[-1][np.argsort(U[-1])]
+    F += [(bot, last[(i + 1) % h], last[i]) for i in range(h)]
+    m = trimesh.Trimesh(V, np.array(F), process=True)
+    trimesh.repair.fix_normals(m)
+    return m
+
+
 def stone_render_mesh(stone: Stone) -> trimesh.Trimesh:
     """The faceted render solid of one placed stone, in the stone's own file coordinates."""
     L, W = stone.dims
-    m = brilliant_mesh(L) if stone.shape == "round" else fancy_mesh(stone.shape, L, W)
+    m = (brilliant_mesh(L) if stone.shape == "round" else brilliant_fancy_mesh(stone.shape, L, W)
+         if stone.shape in BRILLIANT_FANCY else fancy_mesh(stone.shape, L, W))
     x, y, d = _frame(stone)
     T = np.eye(4)
     T[:3, 0], T[:3, 1], T[:3, 2], T[:3, 3] = x, y, d, np.asarray(stone.position, float)
@@ -848,6 +912,8 @@ class RenderJob:
     reframe: bool = False  # frame the piece smaller (retry ladder, for fill / edge_touch / center_offset)
     show_stones: bool = True  # False: the metal-only option, framed and lit exactly as the stones option
     studio: str | None = None  # None = STUDIO
+    conventional: bool = False  # the mesh is in the export convention already (a CAD ring, engine/cad FRAME): no
+    #                             pose guess (a spiral or an eternity ring has no head for the guess to find)
 
 
 def _rig_args(mk: str) -> dict:
@@ -910,7 +976,13 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
     studio = job.studio or STUDIO
     mx = studio == "matrix"  # the #296 library studio: light tent, measured gold, a real sweep
     cat = studio == "catalogue" or mx
-    M = pose_matrix(job.metal_mesh, kind)
+    if job.conventional:  # already in the FRAME: no pose guess, but it still stands on the floor (z = 0), or the
+        # sweep hides everything under the bore's centre (H3's band bottom, 2026-10-27)
+        lo, hi = job.metal_mesh.bounds
+        M = np.eye(4)
+        M[:3, 3] = -np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]])
+    else:
+        M = pose_matrix(job.metal_mesh, kind)
     metal = job.metal_mesh.copy().apply_transform(M)
     work.mkdir(parents=True, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1971,7 +2043,8 @@ OPTIONS = ("with_stones", "metal_only")  # founder, ledger #53: "the render shou
 def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: str | None = None,
                exposure: float = 0.0, reframe: bool = False, turntable: int = 0, name: str = "design",
                kind: str | None = None, vision=None, stone_material: str | None = None, seats=None,
-               options=OPTIONS, views: list | None = None, invent_stones: bool = True) -> list[Path]:
+               options=OPTIONS, views: list | None = None, invent_stones: bool = True,
+               conventional: bool = False) -> list[Path]:
     """engine/job.py step 12: the cast mesh + its `export.Stone` gems → two sets of approval renders from the same
     cameras (ledger #53): out_dir/with_stones/render_01.png … (a gem in every seat) and out_dir/metal_only/render_01.png
     … (the metal with its seats, prongs and holes empty by design), hero first, plus render_report.json with every
@@ -1982,7 +2055,8 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
     render key or an export alloy key; `karat` picks the karat alloy. preset defaults to $JOB_RENDER_PRESET or
     "final". `exposure` and `reframe` come from the retry ladder. `vision`: see `vision_provider` (default
     $JOB_RENDER_VISION); a view the render judge REJECTs is never offered. invent_stones=False (engine/job.py, #285):
-    only the job's own placements, a seat without one stays empty and fails the gate."""
+    only the job's own placements, a seat without one stays empty and fails the gate. conventional=True: the mesh
+    is already in the engine/cad FRAME, so no pose guess (RenderJob.conventional)."""
     import seat_stones as SS
     out_dir = Path(out_dir)
     material = stone_material or (gems[0].material if gems else "diamond")
@@ -1995,7 +2069,7 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
         job = RenderJob(mesh, stones, metal_key(metal, karat), kind=kind, preset=preset,
                         turntable=turntable if opt == options[0] else 0, name=f"{name}/{opt}",
                         exposure=float(exposure), reframe=bool(reframe), show_stones=opt == "with_stones",
-                        views=views)
+                        views=views, conventional=bool(conventional))
         if approval is not None:
             job.views = approval  # the second option: exactly the first one's approval views, same cameras
         rep = render(job, d, vision=vision)

@@ -260,6 +260,24 @@ for shape in ("oval", "pear", "marquise", "cushion", "princess", "emerald", "bag
     f = R.fancy_mesh(shape, 6.0, 4.0)
     assert f.is_watertight and f.is_volume, shape
     assert np.isclose(f.extents[0], 6.0, rtol=0.02) and np.isclose(f.extents[1], 4.0, rtol=0.02), (shape, f.extents)
+# a princess is a brilliant (chevron pavilion mains), not a step cut (#289 B5): no pavilion point outside the straight
+# girdle-to-culet cone the seat cutter cuts, and the pavilion's facets are not the step cut's horizontal bands
+for shape in R.BRILLIANT_FANCY:
+    f = R.brilliant_fancy_mesh(shape, 6.0, 6.0)
+    assert f.is_watertight and f.is_volume, shape
+    assert np.isclose(f.extents[0], 6.0, rtol=0.02) and np.isclose(f.extents[1], 6.0, rtol=0.02), (shape, f.extents)
+    table, crown, girdle, pav = (k * 6.0 for k in R.CUTS[shape])
+    assert np.isclose(f.bounds[1, 2], girdle / 2 + crown) and np.isclose(f.bounds[0, 2], -girdle / 2 - pav), shape
+    low = f.vertices[f.vertices[:, 2] < -girdle / 2 - 1e-6]
+    frac = 1 + (low[:, 2] + girdle / 2) / pav  # the cone's scale at each point's depth
+    assert (np.abs(low[:, 0]) <= 3.0 * frac + 1e-6).all() and (np.abs(low[:, 1]) <= 3.0 * frac + 1e-6).all(), shape
+    # chevrons: pavilion facets mid-side lean sideways (a step cut's side facets face straight out of the side)
+    c = f.triangles_center
+    side = (c[:, 2] < -girdle / 2) & (np.abs(c[:, 1]) < 0.6) & (c[:, 0] > 0)
+    n = f.face_normals[side]
+    assert (np.abs(n[:, 1]) > 0.15).any(), shape
+    s = Stone(shape, (6.0, 6.0), (0, 0, 0))
+    assert len(R.stone_render_mesh(s).faces) == len(f.faces), "the princess renders as the brilliant"
 # placed: the table normal and girdle centre come out where the Stone says
 s = Stone("round", (2.0,), (1, 2, 3), (0, 1, 1))
 g = R.stone_render_mesh(s)

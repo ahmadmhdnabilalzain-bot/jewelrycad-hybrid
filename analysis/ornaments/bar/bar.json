@@ -1,0 +1,600 @@
+[
+ {
+  "name": "rope 2 \u00d7 0.6 (W2)",
+  "family": "wire",
+  "gauges_mm": {
+   "strand_d": 0.6
+  },
+  "gauge_min_mm": 0.6,
+  "floor_mm": 0.18,
+  "thickness_p1_mm": 0.451,
+  "thickness_p5_mm": 0.456,
+  "thin_below_fail_mm2": 0,
+  "E2": true,
+  "cast_alone": "warn",
+  "cast_fused": "warn",
+  "E3": true,
+  "finish": {
+   "surface_noise_um": 0.05,
+   "normal_jitter_deg": 0.0,
+   "repeated_count": 0,
+   "repeated_d_mm": null,
+   "repeated_size_cv": null,
+   "repeated_spacing_cv": null
+  },
+  "finish_alone": {
+   "surface_noise_um": 11.47,
+   "normal_jitter_deg": 3.08,
+   "repeated_count": 0,
+   "repeated_d_mm": null,
+   "repeated_size_cv": null
+  },
+  "house_level": true,
+  "house_failing": [],
+  "repeated": "rope twist",
+  "E4": true,
+  "meta": {
+   "ends": "cap",
+   "note": null,
+   "strand_d": 0.6,
+   "strands": 2,
+   "pitch_mm": 2.1,
+   "overall_d": 1.128,
+   "fuse_mm": 0.072,
+   "in_designer_range": true,
+   "twists": null
+  },
+  "seconds": 61.8
+ },
+ {
+  "name": "rope 3 \u00d7 0.5",
+  "family": "wire",
+  "gauges_mm": {
+   "strand_d": 0.5
+  },
+  "gauge_min_mm": 0.5,
+  "floor_mm": 0.18,
+  "thickness_p1_mm": 0.383,
+  "thickness_p5_mm": 0.406,
+  "thin_below_fail_mm2": 0,
+  "E2": true,
+  "cast_alone": "warn",
+  "cast_fused": "warn",
+  "E3": true,
+  "finish": {
+   "surface_noise_um": 0.05,
+   "normal_jitter_deg": 0.0,
+   "repeated_count": 0,
+   "repeated_d_mm": null,
+   "repeated_size_cv": null,
+   "repeated_spacing_cv": null
+  },
+  "finish_alone": {
+   "surface_noise_um": 24.17,
+   "normal_jitter_deg": 4.95,
+   "repeated_count": 0,
+   "repeated_d_mm": null,
+   "repeated_size_cv": null
+  },
+  "house_level": true,
+  "house_failing": [],
+  "repeated": "rope twist",
+  "E4": true,
+  "meta": {
+   "ends": "cap",
+   "note": null,
+   "strand_d": 0.5,
+   "strands": 3,
+   "pitch_mm": 1.75,
+   "overall_d": 1.0081,
+   "fuse_mm": 0.06,
+   "in_designer_range": true,
+   "twists": null
+  },
+  "seconds": 94.5
+ },
+ {
+  "name": "twisted 0.6",
+  "family": "wire",
+  "gauges_mm": {
+   "side": 0.6
+  },
+  "gauge_min_mm": 0.6,
+  "floor_mm": 0.18,
+  "thickness_p1_mm": 0.414,
+  "thickness_p5_mm": 0.591,
+  "thin_below_fail_mm2": 0,
+  "E2": true,
+  "cast_alone": "pass",
+  "cast_fused": "pass",
+  "E3": true,
+  "finish": {
+   "surface_noise_um": 0.05,
+   "normal_jitter_deg": 0.0,
+   "repeated_count": 0,
+   "repeated_d_mm": null,
+   "repeated_size_cv": null,
+   "repeated_spacing_cv": null
+  },
+  "finish_alone": {
+   "surface_noise_um": 21.87,
+   "normal_jitter_deg": 4.65,
+   "repeated_count": 0,
+   "repeated_d_mm": null,
+   "repeated_size_cv": null
+  },
+  "house_level": true,
+  "house_failing": [],
+  "repeated": "twist",
+  "E4": true,
+  "meta": {
+   "side": 0.6,
+   "pitch_mm": 2.4
+  },
+  "seconds": 34.9
+ },
+ {
+  "name": "wheat 1.2",
+  "family": "wire",
+  "gauges_mm": {},
+  "gauge_min_mm": null,
+  "floor_mm": 0.18,
+  "thickness_p1_mm": 0.334,
+  "thickness_p5_mm": 0.477,
+  "thin_below_fail_mm2": 0,
+  "E2": true,
+  "cast_alone": "pass",
+  "cast_fused": "warn",
+  "E3": true,
+  "finish": {
+   "surface_noise_um": 0.05,
+   "normal_jitter_deg": 0.0,
+   "repeated_count": 67,
+   "repeated_d_mm": 0.335,
+   "repeated_size_cv": 0.076,
+   "repeated_spacing_cv": 0.09
+  },
+  "finish_alone": {
+   "surface_noise_um": 6.02,
+   "normal_jitter_deg": 4.43,
+   "repeated_count": 61,
+   "repeated_d_mm": 0.337,
+   "repeated_size_cv": 0.084
+  },
+  "house_level": true,
+  "house_failing": [],
+  "repeated": "grain",
+  "E4": true,
+  "meta": {
+   "grain_l": 1.2,
+   "grain_w": 0.55,
+   "angle_deg": 35.0,
+   "grains": 68
+  },
+  "seconds": 65.8
+ },
+ {
+  "name": "milgrain 0.5 (band edge)",
+  "family": "bead",
+  "gauges_mm": {
+   "bead_d": 0.5
+  },
+  "gauge_min_mm": 0.5,
+  "floor_mm": 0.18,
+  "thickness_p1_mm": 0.491,
+  "thickness_p5_mm": 0.494,
+  "thin_below_fail_mm2": 0,
+  "E2": true,
+  "cast_alone": "pass",
+  "cast_fused": "pass",
+  "E3": true,
+  "finish": {
+   "surface_noise_um": 0.05,
+   "normal_jitter_deg": 0.0,
+   "repeated_count": 134,
+   "repeated_d_mm": 0.588,
+   "repeated_size_cv": 0.043,
+   "repeated_spacing_cv": 0.024
+  },
+  "finish_alone": {
+   "surface_noise_um": 11.88,
+   "normal_jitter_deg": 6.84,
+   "repeated_count": 134,
+   "repeated_d_mm": 0.787,
+   "repeated_size_cv": 0.033
+  },
+  "house_level": true,
+  "house_failing": [],
+  "repeated": "bead",
+  "E4": true,
+  "meta": {
+   "bead_d": 0.5,
+   "pitch_mm": 0.45,
+   "beads": 134,
+   "pitch_cv": 0.0
+  },
+  "seconds": 49.4
+ },
+ {
+  "name": "granule pyramid 4",
+  "family": "bead",
+  "gauges_mm": {
+   "d": 0.48
+  },
+  "gauge_min_mm": 0.48,
+  "floor_mm": 0.18,
+  "thickness_p1_mm": 1.371,
+  "thickness_p5_mm": 2.136,
+  "thin_below_fail_mm2": 0,
+  "E2": true,
+  "cast_alone": "warn",
+  "cast_fused": "warn",
+  "E3": true,
+  "finish": {
+   "surface_noise_um": 0.05,
+   "normal_jitter_deg": 0.0,
+   "repeated_count": 10,
+   "repeated_d_mm": 0.556,
+   "repeated_size_cv": 0.061,
+   "repeated_spacing_cv": 0.043
+  },
+  "finish_alone": {
+   "surface_noise_um": 3.52,
+   "normal_jitter_deg": 0.0,
+   "repeated_count": 10,
+   "repeated_d_mm": 0.705,
+   "repeated_size_cv": 0.033
+  },
+  "house_level": true,
+  "house_failing": [],
+  "repeated": "granule",
+  "E4": true,
+  "meta": {
+   "d": 0.48,
+   "granules": 10,
+   "plate_mm": 0.4
+  },
+  "seconds": 37.7
+ },
+ {
+  "name": "filigree panel (graded)",
+  "family": "filigree",
+  "gauges_mm": {
+   "infill_d": 0.27,
+   "frame_d": 0.62
+  },
+  "gauge_min_mm": 0.27,
+  "floor_mm": 0.25,
+  "thickness_p1_mm": 0.269,
+  "thickness_p5_mm": 0.269,
+  "thin_below_fail_mm2": 0,
+  "E2": true,
+  "cast_alone": "pass",
+  "cast_fused": "warn",
+  "E3": true,
+  "finish": {
+   "surface_noise_um": 0.05,
+   "normal_jitter_deg": 0.0,
+   "repeated_count": 4,
+   "repeated_d_mm": 0.6,
+   "repeated_size_cv": 0.035,
+   "repeated_spacing_cv": 0.001
+  },
+  "finish_alone": {
+   "surface_noise_um": 1.19,
+   "normal_jitter_deg": 3.01,
+   "repeated_count": 4,
+   "repeated_d_mm": 0.583,
+   "repeated_size_cv": 0.037
+  },
+  "house_level": true,
+  "house_failing": [],
+  "repeated": "scroll",
+  "E4": true,
+  "meta": {
+   "frame_d": 0.62,
+   "infill_d": 0.27,
+   "scrolls": 14,
+   "fill": "graded",
+   "scroll_r": [
+    1.375,
+    1.24,
+    1.118,
+    1.009,
+    0.91
+   ],
+   "scrolls_dropped": 0,
+   "sizes_used": [
+    1.375,
+    1.009,
+    0.91
+   ]
+  },
+  "seconds": 47.7
+ },
+ {
+  "name": "filigree oval (graded)",
+  "family": "filigree",
+  "gauges_mm": {
+   "infill_d": 0.27,
+   "frame_d": 0.62
+  },
+  "gauge_min_mm": 0.27,
+  "floor_mm": 0.25,
+  "thickness_p1_mm": 0.269,
+  "thickness_p5_mm": 0.269,
+  "thin_below_fail_mm2": 0,
+  "E2": true,
+  "cast_alone": "warn",
+  "cast_fused": "warn",
+  "E3": true,
+  "finish": {
+   "surface_noise_um": 0.05,
+   "normal_jitter_deg": 0.0,
+   "repeated_count": 0,
+   "repeated_d_mm": null,
+   "repeated_size_cv": null,
+   "repeated_spacing_cv": null
+  },
+  "finish_alone": {
+   "surface_noise_um": 1.26,
+   "normal_jitter_deg": 3.19,
+   "repeated_count": 0,
+   "repeated_d_mm": null,
+   "repeated_size_cv": null
+  },
+  "house_level": true,
+  "house_failing": [],
+  "repeated": "scroll",
+  "E4": true,
+  "meta": {
+   "frame_d": 0.62,
+   "infill_d": 0.27,
+   "scrolls": 13,
+   "fill": "graded",
+   "scroll_r": [
+    1.215,
+    1.131,
+    1.052,
+    0.978,
+    0.91
+   ],
+   "scrolls_dropped": 0,
+   "sizes_used": [
+    1.215,
+    1.131,
+    1.052,
+    0.978,
+    0.91
+   ]
+  },
+  "seconds": 47.2
+ },
+ {
+  "name": "lattice diamond",
+  "family": "lattice",
+  "gauges_mm": {
+   "wire_d": 0.27,
+   "frame_d": 0.62
+  },
+  "gauge_min_mm": 0.27,
+  "floor_mm": 0.25,
+  "thickness_p1_mm": 0.27,
+  "thickness_p5_mm": 0.27,
+  "thin_below_fail_mm2": 0,
+  "E2": true,
+  "cast_alone": "warn",
+  "cast_fused": "warn",
+  "E3": true,
+  "finish": {
+   "surface_noise_um": 0.05,
+   "normal_jitter_deg": 0.0,
+   "repeated_count": 4,
+   "repeated_d_mm": 0.597,
+   "repeated_size_cv": 0.074,
+   "repeated_spacing_cv": 0.001
+  },
+  "finish_alone": {
+   "surface_noise_um": 1.2,
+   "normal_jitter_deg": 3.08,
+   "repeated_count": 4,
+   "repeated_d_mm": 0.614,
+   "repeated_size_cv": 0.021
+  },
+  "house_level": true,
+  "house_failing": [],
+  "repeated": "cell",
+  "E4": true,
+  "meta": {
+   "pattern": "diamond",
+   "cell": 2.0,
+   "wire_d": 0.27,
+   "frame_d": 0.62,
+   "wires": 36,
+   "nodes": 13,
+   "fragments_dropped": 0
+  },
+  "seconds": 23.6
+ },
+ {
+  "name": "leaf",
+  "family": "blade",
+  "gauges_mm": {
+   "thickness": 0.6
+  },
+  "gauge_min_mm": 0.6,
+  "floor_mm": 0.18,
+  "thickness_p1_mm": 0.577,
+  "thickness_p5_mm": 0.581,
+  "thin_below_fail_mm2": 0,
+  "E2": true,
+  "cast_alone": "pass",
+  "cast_fused": "warn",
+  "E3": true,
+  "finish": {
+   "surface_noise_um": 0.05,
+   "normal_jitter_deg": 0.0,
+   "repeated_count": 0,
+   "repeated_d_mm": null,
+   "repeated_size_cv": null,
+   "repeated_spacing_cv": null
+  },
+  "finish_alone": {
+   "surface_noise_um": 2.23,
+   "normal_jitter_deg": 0.59,
+   "repeated_count": 0,
+   "repeated_d_mm": null,
+   "repeated_size_cv": null
+  },
+  "house_level": true,
+  "house_failing": [],
+  "repeated": null,
+  "E4": true,
+  "meta": {
+   "length_mm": 6.0,
+   "width": 3.0,
+   "thickness": 0.6,
+   "cup": 0.35,
+   "curl": 0.5,
+   "midrib": true
+  },
+  "seconds": 14.4
+ },
+ {
+  "name": "flower 5",
+  "family": "blade",
+  "gauges_mm": {},
+  "gauge_min_mm": null,
+  "floor_mm": 0.18,
+  "thickness_p1_mm": 0.531,
+  "thickness_p5_mm": 0.552,
+  "thin_below_fail_mm2": 0,
+  "E2": true,
+  "cast_alone": "warn",
+  "cast_fused": "warn",
+  "E3": true,
+  "finish": {
+   "surface_noise_um": 0.05,
+   "normal_jitter_deg": 0.0,
+   "repeated_count": 0,
+   "repeated_d_mm": null,
+   "repeated_size_cv": null,
+   "repeated_spacing_cv": null
+  },
+  "finish_alone": {
+   "surface_noise_um": 1.94,
+   "normal_jitter_deg": 0.86,
+   "repeated_count": 0,
+   "repeated_d_mm": null,
+   "repeated_size_cv": null
+  },
+  "house_level": true,
+  "house_failing": [],
+  "repeated": "petal",
+  "E4": true,
+  "meta": {
+   "petals": 5,
+   "layers": 1,
+   "petal_l": 4.0,
+   "petal_w": 2.6,
+   "hub_d": 2.0
+  },
+  "seconds": 24.8
+ },
+ {
+  "name": "flower 6 \u00d7 2 layers",
+  "family": "blade",
+  "gauges_mm": {},
+  "gauge_min_mm": null,
+  "floor_mm": 0.18,
+  "thickness_p1_mm": 0.207,
+  "thickness_p5_mm": 0.538,
+  "thin_below_fail_mm2": 0,
+  "E2": true,
+  "cast_alone": "warn",
+  "cast_fused": "warn",
+  "E3": true,
+  "finish": {
+   "surface_noise_um": 0.05,
+   "normal_jitter_deg": 0.05,
+   "repeated_count": 0,
+   "repeated_d_mm": null,
+   "repeated_size_cv": null,
+   "repeated_spacing_cv": null
+  },
+  "finish_alone": {
+   "surface_noise_um": 2.55,
+   "normal_jitter_deg": 0.97,
+   "repeated_count": 0,
+   "repeated_d_mm": null,
+   "repeated_size_cv": null
+  },
+  "house_level": true,
+  "house_failing": [],
+  "repeated": "petal",
+  "E4": true,
+  "meta": {
+   "petals": 6,
+   "layers": 2,
+   "petal_l": 4.0,
+   "petal_w": 2.6,
+   "hub_d": 2.0
+  },
+  "seconds": 92.4
+ },
+ {
+  "name": "butterfly (H3)",
+  "family": "pave_plate",
+  "gauges_mm": {
+   "wall_t": 0.9,
+   "pave_wall_t": 1.8
+  },
+  "gauge_min_mm": 0.9,
+  "floor_mm": 0.4,
+  "thickness_p1_mm": 0.912,
+  "thickness_p5_mm": 0.924,
+  "thin_below_fail_mm2": 0,
+  "E2": true,
+  "cast_alone": "pass",
+  "cast_fused": "pass",
+  "E3": true,
+  "finish": {
+   "surface_noise_um": 0.06,
+   "normal_jitter_deg": 0.1,
+   "repeated_count": 0,
+   "repeated_d_mm": null,
+   "repeated_size_cv": null,
+   "repeated_spacing_cv": null
+  },
+  "finish_alone": {
+   "surface_noise_um": 0.21,
+   "normal_jitter_deg": 0.22,
+   "repeated_count": 0,
+   "repeated_d_mm": null,
+   "repeated_size_cv": null
+  },
+  "house_level": true,
+  "house_failing": [],
+  "repeated": "wing",
+  "E4": true,
+  "meta": {
+   "half_span": 5.6,
+   "wall_h": 2.2,
+   "wall_t": 0.9,
+   "pave_wall_t": 1.8,
+   "pave": [
+    "+fore",
+    "+hind"
+   ],
+   "stones": 20,
+   "bend_r": 9.26,
+   "loops_mm": {
+    "+fore": 15.34,
+    "+hind": 11.55,
+    "-fore": 15.34,
+    "-hind": 11.55
+   }
+  },
+  "seconds": 25.0
+ }
+]
