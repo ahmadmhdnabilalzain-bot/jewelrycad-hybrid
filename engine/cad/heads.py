@@ -514,7 +514,10 @@ def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double
     metal = m3d.Manifold.batch_boolean([x if isinstance(x, m3d.Manifold) else
                                         seats.cq_to_manifold(x, CHORD_MM, math.radians(ANGLE_DEG)) for x in pieces],
                                        m3d.OpType.Add) if len(pieces) > 1 else pieces[0]
-    cut = seat_cutter(shape, L, W, depth=abs(base_z) + 2.0)
+    # the light hole opens through the basket foot and stops 0.3 under it: 2 mm under it, it cut a slot right across
+    # a 2.2 mm shank top wherever the head stood (the band held only by the posts; plan.py re-adds its posts after
+    # the cuts for the same reason). The stone's own pavilion in the cutter still clears a culet below the foot.
+    cut = seat_cutter(shape, L, W, depth=abs(base_z) + 0.3)
     return Part(name, "head", metal, _placements(shape, L, W, "claw" if shape != "round" else "prong", material, name),
                 cutters=[cut], meta={"kind": "claw", "shape": shape, "size": (L, W), "claws": len(layout),
                                      "prong_d": round(pd, 3), "basket_z": round(base_z, 3)})
