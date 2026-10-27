@@ -229,14 +229,14 @@ def _smooth(x):
     return x * x * (3 - 2 * x)
 
 
-def _fuse(solids, tol=0.005):
-    """Union, fuzzy by tol: an arm starting inside the band shares its bore to within a spline's deviation."""
-    out = solids[0]
-    for s in solids[1:]:
-        out = out.fuse(s, tol=tol)
-    out = out.clean()
-    if not out.isValid():
-        raise RuntimeError('the shank parts did not fuse into a valid solid')
+def _fuse(solids):
+    """Union in manifold3d (a Manifold, as the twist / eye strands): OCC's fuzzy fuse of the arms into the band left
+    open seams once the sections carried their sampled corner rounds (_round_corners), and took minutes."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import seats
+    out = _union([seats.cq_to_manifold(s, 0.005, math.radians(5.0)) for s in solids])
+    if out.status().name != 'NoError' or len(out.decompose()) != 1:
+        raise RuntimeError('the shank parts did not fuse into one solid')
     return out
 
 
