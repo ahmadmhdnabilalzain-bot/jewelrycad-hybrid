@@ -1,0 +1,182 @@
+{
+ "faces_in": 609852,
+ "id_in": 17.31638243577974,
+ "detail_before": {
+  "faces": 609852,
+  "stl_mb": 29.08,
+  "area_mm2": 881.34,
+  "faces_per_mm2": 691.962,
+  "chord_um": {
+   "p95": 6.02,
+   "max": 304.4
+  },
+  "turn_deg": 25.27,
+  "turn_wide_deg": 18.57,
+  "detail_edge_mm": {
+   "p95": 0.0706,
+   "max": 1.4596,
+   "n": 669152
+  },
+  "resolvable_mm": 0.212
+ },
+ "printer_before": {
+  "pass": false,
+  "fails": [
+   "turn p95 18.57 deg > 5.0"
+  ]
+ },
+ "seconds": 1609.0,
+ "peak_rss_gb": 8.71,
+ "report": {
+  "steps": {
+   "polish": {
+    "guidance": {
+     "scale_mm": 0.3,
+     "sigma_r": 0.3,
+     "rolls": 4,
+     "samples": 156682
+    },
+    "iters": 10,
+    "sigma_r": 0.25,
+    "sigma_s_mm": 0.0399,
+    "max_move_mm": 0.0615,
+    "mean_move_mm": 0.00422
+   },
+   "sharpen": {
+    "edge_faces": 70377,
+    "edge_frac": 0.0289,
+    "radius_mm": 0.2,
+    "passes": 2,
+    "max_move_mm": 0.0352,
+    "mean_move_mm": 0.00179
+   },
+   "unsharp": {
+    "feature_faces": 1672654,
+    "scale_mm": 0.15,
+    "amount": 1.5,
+    "passes": 2,
+    "max_move_mm": 0.0725
+   },
+   "regularise": {
+    "beads": {
+     "applied": false,
+     "elements": 15,
+     "in_rows": 0,
+     "before": {
+      "n": 0,
+      "cv_size": null,
+      "cv_spacing": null
+     }
+    },
+    "scales": {
+     "applied": false,
+     "elements": 16,
+     "in_rows": 10,
+     "before": {
+      "n": 10,
+      "clusters": 2,
+      "diameter_mm": 1.3845,
+      "cv_size": 0.162,
+      "cv_spacing": null,
+      "rows": 0
+     }
+    }
+   }
+  },
+  "ring": true,
+  "spec_symmetry": "mirror",
+  "faces_in": 609850,
+  "subdivided": 1,
+  "protected_faces": 11824,
+  "wall_mm": {
+   "thin_vertices_frac": 0.0477,
+   "p1": 0.3098
+  },
+  "castability_input": {
+   "verdict": "warn",
+   "p1": 0.107,
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "ladder": [
+   {
+    "up_to": "crisp detail",
+    "problems": [
+     "thinnest wall p1 0.107 \u2192 0.083 mm"
+    ],
+    "volume_change": -1e-05,
+    "castability": {
+     "verdict": "warn",
+     "p1": 0.083,
+     "checks": {
+      "thickness": "warn",
+      "flow": "warn",
+      "print": "pass",
+      "clearance": "pass",
+      "weight": "pass"
+     }
+    }
+   },
+   {
+    "up_to": "polish",
+    "problems": [
+     "thinnest wall p1 0.107 \u2192 0.082 mm"
+    ],
+    "volume_change": -0.0,
+    "castability": {
+     "verdict": "warn",
+     "p1": 0.082,
+     "checks": {
+      "thickness": "warn",
+      "flow": "warn",
+      "print": "pass",
+      "clearance": "pass",
+      "weight": "pass"
+     }
+    }
+   }
+  ],
+  "seconds": 1360.4,
+  "applied": false,
+  "why": "thinnest wall p1 0.107 \u2192 0.082 mm",
+  "verdict": "warn",
+  "tries": [
+   {
+    "bore_protected_mm": null,
+    "applied": false,
+    "id_moved_mm": null
+   }
+  ],
+  "skin_share": 0.8944
+ },
+ "id_out": 17.316382570478936,
+ "detail_after": {
+  "faces": 609850,
+  "stl_mb": 29.08,
+  "area_mm2": 881.34,
+  "faces_per_mm2": 691.96,
+  "chord_um": {
+   "p95": 6.02,
+   "max": 304.4
+  },
+  "turn_deg": 25.27,
+  "turn_wide_deg": 18.57,
+  "detail_edge_mm": {
+   "p95": 0.0706,
+   "max": 1.4596,
+   "n": 669151
+  },
+  "resolvable_mm": 0.212
+ },
+ "printer_after": {
+  "pass": false,
+  "fails": [
+   "turn p95 18.57 deg > 5.0"
+  ]
+ }
+}

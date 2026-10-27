@@ -1,0 +1,76 @@
+{
+  "what": "finish polish + sharpen + unsharp on H6's delivered STL (phase3-jobs-v3) subdivided to 0.06 mm, 2,181,568 faces, lowest 15 % frozen; this container, 4 cores (timings vary ~10 % run to run)",
+  "script": "analysis/finish_job/bench_stages.py",
+  "runs": [
+    {
+      "code": "branch head 3bc0691",
+      "polish_s": 165.2,
+      "sharpen_s": 225.7,
+      "unsharp_s": 171.2,
+      "total_s": 562.1
+    },
+    {
+      "code": "+ _norm (column sqrt for np.linalg.norm in _normals/_unit)",
+      "polish_s": 147.5,
+      "sharpen_s": 209.0,
+      "unsharp_s": 161.6,
+      "total_s": 518.1,
+      "identical": true
+    },
+    {
+      "code": "+ np.take gathers (_corners, two_flanks, _spread, unsharp, wall_thickness) + one KD query per chunk across guidance rolls",
+      "polish_s": 113.7,
+      "sharpen_s": 182.6,
+      "unsharp_s": 130.3,
+      "total_s": 426.6,
+      "identical": true
+    },
+    {
+      "code": "2026-10-26 re-bench on this container: branch head 36570c7 (original, 1 core for the chunk loops)",
+      "polish_s": 118.8,
+      "sharpen_s": 160.5,
+      "unsharp_s": 109.6,
+      "total_s": 388.9
+    },
+    {
+      "code": "+ _pmap: the chunk loops (guidance rolls, feature_faces, sharpen's two_flanks, unsharp, wall_thickness), bilateral's row blocks and vertex_update's face/vertex blocks on 4 threads",
+      "polish_s": 46.9,
+      "sharpen_s": 79.7,
+      "unsharp_s": 58.2,
+      "total_s": 184.8,
+      "identical": true
+    },
+    {
+      "code": "the same with FINISH_THREADS=1",
+      "polish_s": 98.9,
+      "sharpen_s": 153.4,
+      "unsharp_s": 113.4,
+      "total_s": 365.7,
+      "identical": true
+    }
+  ],
+  "identical": "vertices after each of polish, sharpen and unsharp equal the head's bit for bit (np.array_equal, max diff 0.0)",
+  "not_kept": {
+    "polish early stop (max step < tol)": "never fires: on this mesh some vertex still steps > 0.1 um at iteration 40 (it is then clipped by the 0.08 mm cap), so no saving",
+    "_cross on transposed contiguous copies": "no faster"
+  },
+  "threads": "FINISH_THREADS (default os.cpu_count()): every block is computed by the arithmetic it had alone, so 1 and 4 threads give the same vertices bit for bit (engine/test_finish_threads.py); polish+sharpen+unsharp 389 -> 185 s (-52 %) on 4 cores",
+  "apply_end_to_end": {
+    "script": "analysis/finish_job/bench_apply.py (finish.apply as job.step_finish calls it: refine local, measure off, bore protected, reading with no repeated elements)",
+    "mesh": "H6's delivered STL (phase3-jobs-v3), 136,348 faces in, 1,224,608 after refine_local",
+    "runs": [
+      {
+        "threads": 1,
+        "apply_s": 452.5,
+        "peak_gb": 3.51
+      },
+      {
+        "threads": 4,
+        "apply_s": 304.4,
+        "peak_gb": 3.91
+      }
+    ],
+    "identical": "the finished STL on 4 threads equals the 1-thread one bit for bit (vertices and faces)",
+    "ladder": "both kept up to polish: crisp detail dropped by a guard, so 2 ladder rungs (castability ~65 s each on ~1.2-2 M faces) ran; standalone has no stone guard zones (run_step.py note)"
+  }
+}

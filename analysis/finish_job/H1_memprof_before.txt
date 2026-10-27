@@ -1,0 +1,36 @@
+job.on_skin: start 0.64 peak 1.21 end 0.92 GB  6s
+job.bore_radius: start 1.14 peak 1.14 end 1.14 GB  0s
+  finish.refine_local: start 1.14 peak 1.79 end 1.34 GB  16s
+  finish.protect_mask: start 1.34 peak 1.93 end 1.49 GB  8s
+  finish.wall_thickness: start 1.49 peak 1.90 end 1.59 GB  71s
+    finish.guidance_normals: start 1.64 peak 2.29 end 1.74 GB  22s
+    finish.bilateral: start 1.74 peak 4.53 end 1.76 GB  47s
+    finish.vertex_update: start 1.76 peak 2.99 end 1.86 GB  64s
+  finish.polish: start 1.64 peak 4.53 end 1.76 GB  133s
+    finish.feature_faces: start 2.15 peak 2.78 end 2.45 GB  21s
+    finish.vertex_update: start 2.50 peak 3.09 end 2.65 GB  9s
+    finish.feature_faces: start 2.57 peak 3.08 end 2.95 GB  23s
+    finish.vertex_update: start 2.94 peak 3.42 end 2.26 GB  9s
+  finish.sharpen: start 1.76 peak 3.42 end 1.92 GB  152s
+    finish.feature_faces: start 1.97 peak 2.22 end 1.95 GB  22s
+    finish.vertex_update: start 2.19 peak 3.20 end 2.31 GB  34s
+    finish.feature_faces: start 2.63 peak 2.89 end 2.64 GB  21s
+    finish.vertex_update: start 2.64 peak 3.59 end 2.75 GB  31s
+  finish.unsharp: start 1.92 peak 3.59 end 2.54 GB  138s
+  finish.regularise: start 2.54 peak 3.33 end 2.56 GB  173s
+  finish.castability: start 2.56 peak 3.08 end 2.85 GB  23s
+  finish.restore_volume: start 2.85 peak 3.47 end 3.16 GB  5s
+  finish.exact_mirror: start 3.16 peak 5.91 end 5.62 GB  55s
+  finish.castability: start 5.62 peak 7.26 end 6.51 GB  70s
+  finish.restore_volume: start 6.51 peak 6.76 end 6.51 GB  2s
+  finish.exact_mirror: start 6.51 peak 9.05 end 8.69 GB  49s
+/home/user/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/trimesh/triangles.py:302: RuntimeWarning: invalid value encountered in divide
+  center_mass = integrated[1:4] / volume
+  finish.castability: start 8.69 peak 9.75 end 5.75 GB  59s
+  finish.restore_volume: start 5.75 peak 5.90 end 5.75 GB  2s
+  finish.exact_mirror: start 5.75 peak 6.61 end 6.35 GB  41s
+  finish.castability: start 6.35 peak 8.71 end 7.78 GB  57s
+finish.apply: start 1.14 peak 9.75 end 7.78 GB  1056s
+job.bore_radius: start 7.78 peak 7.78 end 7.78 GB  0s
+{"seconds": 1068.9, "peak_rss_gb": 9.75, "id_in": 17.340030762897545, "id_out": 17.3396191805915, "faces_in": 786258} {'applied': True, 'kept_up_to': 'polish', 'skin_share': 0.8823, 'tries': [{'bore_protected_mm': 8.71, 'applied': True, 'id_moved_mm': 0.0, 'id_check': 'bound'}], 'faces_out': 2286482, 'volume_change': 0.0002}
+PEAK 9.752662658691406

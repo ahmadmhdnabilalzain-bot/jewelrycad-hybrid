@@ -119,6 +119,16 @@ assert before["n"] >= 10 and before["cv_size"] > 0.05 and before["cv_spacing"] >
 assert after["n"] >= 10
 assert after["cv_size"] < 0.6 * before["cv_size"] and after["cv_spacing"] < 0.6 * before["cv_spacing"]
 assert reg.is_watertight
+assert rr["beads"]["clipped_share"] <= Fi.MAX_CLIPPED and rr["beads"]["flipped_share"] <= Fi.MAX_FLIPPED
+# a family the cap model cannot reach (here a cap far below the beads' moves) is left as it is, not folded (#312)
+stuck, rs = Fi.regularise(plate, cap=0.01)
+print(f"regularise, cap 0.01 mm: {rs['beads'].get('why')}")
+assert not rs["beads"]["applied"] and rs["beads"]["clipped_share"] > Fi.MAX_CLIPPED
+assert np.array_equal(np.asarray(stuck.vertices), np.asarray(plate.vertices))
+T0 = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0]], float)
+T1 = T0.copy()
+T1[2] = [0, -1, 0]  # the first triangle's apex pulled across its base: turned over; the second only stretched
+assert Fi._flipped(T0, T1, np.array([[0, 1, 2], [1, 3, 2]]), np.arange(4)) == 0.5
 
 # --- 4. exact mirror symmetry -----------------------------------------------------------------------------------
 def ring(head_x=0.0, lump=0.0):
@@ -155,10 +165,48 @@ assert FM.curvature_noise(out)["noise_um"] < 0.5 * n_noisy
 broken = trimesh.Trimesh(noisy.vertices, noisy.faces[:-10], process=False)
 same, rb = Fi.apply(broken, {"ring": False}, check_castability=False, measure=False)
 assert same is broken and not rb["applied"], "a non-watertight input is returned unchanged"
+# a reading that names no repeated elements skips regularise (H1, H6: ~1-2 min refused every time, #312);
+# no reading (no `techniques`) runs it, and one that names milgrain does
+assert Fi.names_repeated({"ring": False}) is None
+assert Fi.names_repeated({"techniques": []}) is False and Fi.names_repeated({"techniques": ["milgrain"]}) is True
+_, rsk = Fi.apply(noisy, {"ring": False, "symmetry": None, "techniques": ["engraving.hand"]}, check_castability=False,
+                  measure=False)
+assert rsk["applied"] and rsk["steps"]["regularise"] == {
+    "applied": False, "why": "the reading names no beads, milgrain, granulation or scales"}
 keep = noisy.triangles_center[:, 0] > 0.5
 prot, rpr = Fi.apply(noisy, {"ring": False, "symmetry": None}, protect=keep, check_castability=False, measure=False,
                      steps=("polish", "sharpen"))
 fv = np.unique(noisy.faces[keep].ravel())
 if rpr["subdivided"] == 0:
     assert np.allclose(prot.vertices[fv], noisy.vertices[fv], atol=0.002), "protected faces stay where they were"
+# the printer bar no worse (#312): CB08's clean skin read turn 4.49 deg before the finish and 7.71 after
+ok_m = {"chord_um": {"p95": 3.8}, "detail_edge_mm": {"p95": 0.04}, "turn_deg": 24.0, "turn_surface_deg": 4.49}
+rough = ok_m | {"turn_surface_deg": 7.71}
+assert Fi.printer_not_worse(ok_m, ok_m) == (True, [])
+okp, why = Fi.printer_not_worse(ok_m, rough)
+assert not okp and why == ["printer turn p95 7.71 deg > 5.0 (passed before)"], why
+assert Fi.printer_not_worse(rough, rough | {"turn_surface_deg": 9.0})[0], "a grade failed before may stay failed"
+real = Fi.D.measure
+try:  # every rung roughens a passing turn: the ladder refuses each and the input comes back
+    Fi.D.measure = lambda m, *a, **k: ok_m if m is noisy else rough
+    same2, rpt = Fi.apply(noisy, {"ring": False, "symmetry": None}, check_castability=False, measure=False,
+                          check_printer=True)
+finally:
+    Fi.D.measure = real
+assert same2 is noisy and not rpt["applied"] and rpt["printer_input"]["turn"], rpt.get("why")
+assert all("printer turn" in p for t in rpt["ladder"] for p in t["problems"]), rpt["ladder"]
+# baseline (#312): step_finish's two tries share the input's castability and printer measure, measured once
+calls = []
+real_c = Fi.castability
+try:
+    Fi.D.measure = lambda m, *a, **k: calls.append(("printer", m is noisy)) or ok_m
+    Fi.castability = lambda m, ring=True: calls.append(("cast", m is noisy)) or {"verdict": "warn", "checks": {}}
+    base = {}
+    for _ in range(2):
+        _, rbl = Fi.apply(noisy, {"ring": False, "symmetry": None}, measure=False, steps=("polish",), baseline=base)
+        assert rbl["applied"] and rbl["castability_input"]["verdict"] == "warn", rbl.get("why")
+finally:
+    Fi.D.measure, Fi.castability = real, real_c
+assert calls.count(("cast", True)) == 1 and calls.count(("printer", True)) == 1, calls
+assert set(base) == {"castability", "printer"} and calls.count(("cast", False)) == 2, calls
 print("ok")

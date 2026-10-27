@@ -1,0 +1,227 @@
+{
+ "dome.stl": {
+  "faces": 831688,
+  "turn_deg": 7.83,
+  "turn_wide_deg": 39.8,
+  "turn_surface_deg": 5.0,
+  "features": {
+   "lines": 581,
+   "length_mm": 3591.7,
+   "share": 0.2473,
+   "used": true
+  },
+  "printer": [],
+  "s": 3.4
+ },
+ "H6_ring_US7_18W_v1_mm.stl": {
+  "faces": 336106,
+  "turn_deg": 28.81,
+  "turn_wide_deg": 24.01,
+  "turn_surface_deg": 24.05,
+  "features": {
+   "lines": 708,
+   "length_mm": 463.63,
+   "share": 0.0454,
+   "used": true
+  },
+  "printer": [
+   "detail edge p95 0.1226 mm > 0.1",
+   "turn p95 24.05 deg > 5.0"
+  ],
+  "s": 0.7
+ },
+ "011.stl": {
+  "faces": 2276534,
+  "turn_deg": 27.87,
+  "turn_wide_deg": 34.84,
+  "turn_surface_deg": 35.01,
+  "features": {
+   "lines": 1182,
+   "length_mm": 3951.33,
+   "share": 0.0184,
+   "used": true
+  },
+  "printer": [
+   "chord p95 19.25 um > 10.0",
+   "detail edge p95 0.2622 mm > 0.1",
+   "turn p95 35.01 deg > 5.0"
+  ],
+  "s": 12.0
+ },
+ "1 KOCANLi.stl": {
+  "faces": 192000,
+  "turn_deg": 25.16,
+  "turn_wide_deg": 33.63,
+  "turn_surface_deg": 33.88,
+  "features": {
+   "lines": 214,
+   "length_mm": 469.64,
+   "share": 0.0238,
+   "used": true
+  },
+  "printer": [
+   "chord p95 20.4 um > 10.0",
+   "detail edge p95 0.2567 mm > 0.1",
+   "turn p95 33.88 deg > 5.0"
+  ],
+  "s": 0.4
+ },
+ "20.stl": {
+  "faces": 966830,
+  "turn_deg": 31.14,
+  "turn_wide_deg": 29.02,
+  "turn_surface_deg": 29.88,
+  "features": {
+   "lines": 685,
+   "length_mm": 2342.35,
+   "share": 0.1516,
+   "used": true
+  },
+  "printer": [
+   "chord p95 10.83 um > 10.0",
+   "detail edge p95 0.1739 mm > 0.1",
+   "turn p95 29.88 deg > 5.0"
+  ],
+  "s": 4.9
+ },
+ "5 (7).stl": {
+  "faces": 1629982,
+  "turn_deg": 13.57,
+  "turn_wide_deg": 24.37,
+  "turn_surface_deg": 24.37,
+  "features": {
+   "lines": 2822,
+   "length_mm": 40440.57,
+   "share": 0.85,
+   "used": false
+  },
+  "printer": [
+   "turn p95 24.37 deg > 5.0"
+  ],
+  "s": 6.9
+ },
+ "50.stl": {
+  "faces": 647500,
+  "turn_deg": 25.98,
+  "turn_wide_deg": 27.82,
+  "turn_surface_deg": 27.84,
+  "features": {
+   "lines": 1743,
+   "length_mm": 3350.26,
+   "share": 0.1377,
+   "used": true
+  },
+  "printer": [
+   "chord p95 18.46 um > 10.0",
+   "detail edge p95 0.4052 mm > 0.1",
+   "turn p95 27.84 deg > 5.0"
+  ],
+  "s": 2.3
+ },
+ "51.stl": {
+  "faces": 647176,
+  "turn_deg": 25.77,
+  "turn_wide_deg": 27.8,
+  "turn_surface_deg": 27.82,
+  "features": {
+   "lines": 2008,
+   "length_mm": 2920.29,
+   "share": 0.1515,
+   "used": true
+  },
+  "printer": [
+   "chord p95 16.41 um > 10.0",
+   "detail edge p95 0.3923 mm > 0.1",
+   "turn p95 27.82 deg > 5.0"
+  ],
+  "s": 2.4
+ },
+ "91.stl": {
+  "faces": 200004,
+  "turn_deg": 26.44,
+  "turn_wide_deg": 28.2,
+  "turn_surface_deg": 28.71,
+  "features": {
+   "lines": 435,
+   "length_mm": 1831.62,
+   "share": 0.1575,
+   "used": true
+  },
+  "printer": [
+   "chord p95 56.31 um > 10.0",
+   "detail edge p95 0.5566 mm > 0.1",
+   "turn p95 28.71 deg > 5.0"
+  ],
+  "s": 0.4
+ },
+ "EE1.stl": {
+  "faces": 1650130,
+  "turn_deg": 26.06,
+  "turn_wide_deg": 23.72,
+  "turn_surface_deg": 25.44,
+  "features": {
+   "lines": 7433,
+   "length_mm": 14989.6,
+   "share": 0.1075,
+   "used": true
+  },
+  "printer": [
+   "detail edge p95 0.1337 mm > 0.1",
+   "turn p95 25.44 deg > 5.0"
+  ],
+  "s": 7.0
+ },
+ "EE2.stl": {
+  "faces": 1636788,
+  "turn_deg": 26.15,
+  "turn_wide_deg": 23.49,
+  "turn_surface_deg": 25.34,
+  "features": {
+   "lines": 7421,
+   "length_mm": 15760.57,
+   "share": 0.1073,
+   "used": true
+  },
+  "printer": [
+   "detail edge p95 0.1315 mm > 0.1",
+   "turn p95 25.34 deg > 5.0"
+  ],
+  "s": 7.0
+ },
+ "TAKIM 6 R.stl": {
+  "faces": 314884,
+  "turn_deg": 35.84,
+  "turn_wide_deg": 35.95,
+  "turn_surface_deg": 35.97,
+  "features": {
+   "lines": 132,
+   "length_mm": 263.7,
+   "share": 0.0084,
+   "used": true
+  },
+  "printer": [
+   "chord p95 30.62 um > 10.0",
+   "detail edge p95 0.326 mm > 0.1",
+   "turn p95 35.97 deg > 5.0"
+  ],
+  "s": 0.8
+ },
+ "TAKIM 6.stl": {
+  "faces": 1536484,
+  "turn_deg": 36.26,
+  "turn_wide_deg": 36.27,
+  "turn_surface_deg": 36.28,
+  "features": {
+   "lines": 339,
+   "length_mm": 416.63,
+   "share": 0.0034,
+   "used": true
+  },
+  "printer": [
+   "chord p95 28.41 um > 10.0",
+   "detail edge p95 0.2979 mm > 0.1",
+   "turn p95 36.28 deg > 5.0"
+  ],
+  "s": 6.7
+ }
+}
