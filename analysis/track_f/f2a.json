@@ -1,0 +1,24 @@
+[
+ {
+  "key": "H6",
+  "path": {
+   "bins": 56,
+   "from_deg": 40.0,
+   "r_mid": 0.057843655627534574,
+   "y_mid": 0.026937102063478435,
+   "max": 0.057843655627534574
+  },
+  "stones_read": 7,
+  "table_off_surface": 0.02015268165330617,
+  "repeat_matched": 5,
+  "repeat_unmatched": 3,
+  "repeat_max": 0.014409371950227425,
+  "repeat_p50": 0.006868769904429918,
+  "turn_deg": [
+   0.849,
+   0.849
+  ],
+  "centre_max": 0.02015268165330617,
+  "pass": false
+ }
+]

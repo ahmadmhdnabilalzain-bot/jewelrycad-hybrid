@@ -425,6 +425,119 @@ def run_f2():
 
 
 # ---------------------------------------------------------------------------------------------------------
+# F2 as amended on #293 (comment 6446864185): F2a the fit against the sketch's own geometry, F2b centre-class
+# stones (>= 2.5 mm) against the designer
+# ---------------------------------------------------------------------------------------------------------
+
+F2A_TOL = 0.1
+F2B_MIN = 2.5
+F2A_SHIFT = (0.0, 0.3, 0.0)  # the sketch moved along the finger axis (the frame's free direction)
+
+
+def _sections(mesh, theta_deg, head_reach):
+    """The band per 5 deg bin from exact cross-sections of the mesh (a plane through the finger axis at the bin
+    centre): bore radius, outer radius and axial centre of the band's own run (the material within 0.5 mm of the
+    bore, split where it gaps by > 0.4 mm as fit.profile's strands), only outside the head."""
+    out = {}
+    for c in theta_deg:
+        if abs(c) <= head_reach:
+            continue
+        a = math.radians(c)
+        d = np.array([math.sin(a), 0.0, math.cos(a)])
+        sec = mesh.section(plane_origin=[0, 0, 0], plane_normal=[math.cos(a), 0.0, -math.sin(a)])
+        if sec is None:
+            continue
+        P = np.concatenate([np.asarray(e) for e in sec.discrete])
+        P = P[P @ d > 0]
+        if len(P) < 4:
+            continue
+        r, y = P @ d, P[:, 1]
+        out[float(c)] = {"r_in": float(r.min()), "r_out": float(r.max()), "y_mid": float((y.min() + y.max()) / 2)}
+    return out
+
+
+def run_f2a(keys=SAMPLES):
+    """The fit against the sketch itself.
+    path: fit.profile's band (sampled, 5 deg bins) vs exact cross-sections of the same sketch at the bin centres,
+          outside the head (+10 deg): the centre line (mean radius) and the axial centre.
+    centres: every stone the fit read off the sketch (not mirrored or laid out) (1) has its table on the sketch's
+          surface, and (2) moves with the sketch: the fit rerun on the sketch shifted 0.3 mm along the finger
+          axis, with other surface samples (seed 1), finds each again where the shift puts it."""
+    from scipy.optimize import linear_sum_assignment
+    from cad import fit as F
+    from cad.fit import _turn_y
+    from cad.types import Ref
+    import trimesh
+    rows = []
+    for k in keys:
+        f, rep = fit_sample(k)
+        mesh, _ = load_sketch(k)
+        if f.symmetry.get("frame_turn_deg"):
+            mesh = _turn_y(mesh, f.symmetry["frame_turn_deg"])
+        prof = f.profile
+        reach = max(f.head.left_deg, f.head.right_deg) + 10
+        ex = _sections(mesh, prof.theta, reach)
+        dr, dy = [], []
+        for c, v in ex.items():
+            i = prof.theta.index(c)
+            if not np.isfinite(prof.r_out[i]):
+                continue
+            dr.append(abs((prof.r_in[i] + prof.r_out[i]) / 2 - (v["r_in"] + v["r_out"]) / 2))
+            dy.append(abs(prof.y_mid[i] - v["y_mid"]))
+        path = {"bins": len(dr), "from_deg": reach, "r_mid": max(dr, default=0.0), "y_mid": max(dy, default=0.0),
+                "max": max(dr + dy, default=0.0)}
+        own = [s for s in f.stones if s.source not in ("mirror", "layout")]
+        tops = np.array([s.table or s.position for s in own]).reshape(-1, 3)
+        on_surface = float(trimesh.proximity.closest_point(mesh, tops)[1].max()) if len(tops) else 0.0
+        # rerun on the shifted sketch (in the fit's own frame: the turn is undone first so the rerun finds it again)
+        moved, _ = load_sketch(k)
+        moved = moved.copy()
+        moved.apply_translation(F2A_SHIFT)
+        f2 = F.fit(Ref(spec=_spec(k), mesh=moved, id_mm=f.id_mm), use_photo=False, seed=1)
+        own2 = [s for s in f2.stones if s.source not in ("mirror", "layout")]
+        rep_err, unmatched = [], 0
+        if own and own2:
+            A = np.array([s.position for s in own]) + F2A_SHIFT
+            B = np.array([s.position for s in own2])
+            Dm = np.linalg.norm(A[:, None] - B[None], axis=2)
+            ri, ci = linear_sum_assignment(Dm)
+            for i, j in zip(ri, ci):
+                if Dm[i, j] < 0.5 * min(own[i].size_mm):
+                    rep_err.append(float(Dm[i, j]))
+                else:
+                    unmatched += 1
+            unmatched += abs(len(own) - len(own2))
+        row = {"key": k, "path": path, "stones_read": len(own), "table_off_surface": on_surface,
+               "repeat_matched": len(rep_err), "repeat_unmatched": unmatched,
+               "repeat_max": max(rep_err, default=0.0), "repeat_p50": float(np.median(rep_err)) if rep_err else 0.0,
+               "turn_deg": (f.symmetry.get("frame_turn_deg"), f2.symmetry.get("frame_turn_deg"))}
+        row["centre_max"] = max(on_surface, row["repeat_max"])
+        row["pass"] = path["max"] <= F2A_TOL and row["centre_max"] <= F2A_TOL and unmatched == 0
+        print(k, json.dumps(row, default=float), flush=True)
+        rows.append(row)
+    _dump("f2a", rows)
+    return rows
+
+
+def run_f2b():
+    """Centre-class stones (>= 2.5 mm) against the designer: count exact, centres within 0.5 mm (the comparison of
+    run_f2, the sketch brought to the designer's finger size with the head rigid)."""
+    rows = []
+    for r in json.loads((OUT / "f2.json").read_text()):
+        truth = [c for c in json.loads((OUT / "designer_truth.json").read_text())[r["key"]]["stones"]
+                 if min(c["size"]) >= F2B_MIN]
+        fit_big = [s for s in r["fit_stones"] if min(s["size"]) >= F2B_MIN]
+        cen = [c for c in r["centres"] if min(c["size_truth"]) >= F2B_MIN]
+        row = {"key": r["key"], "count_truth": len(truth), "count_fit": len(fit_big),
+               "centre_max": max((c["err"] for c in cen), default=0.0), "centres": cen}
+        row["pass"] = row["count_truth"] == row["count_fit"] and row["centre_max"] <= F2_CENTRE
+        print(row, flush=True)
+        rows.append(row)
+    _dump("f2b", rows)
+    return rows
+
+
+# ---------------------------------------------------------------------------------------------------------
 # F3: melted stones
 # ---------------------------------------------------------------------------------------------------------
 
@@ -629,8 +742,21 @@ def table() -> str:
     if f2:
         cells = "; ".join(f"{r['key']} count {r['count_fit']}/{r['count_truth']}, centre {r['centre_max']:.2f}, "
                           f"path {r['path'].get('max', float('nan')):.2f}" for r in f2)
-        out.append(f"| F2 | Tripo sketch vs designer (H1, H2, H3, H6) | count exact (>= 1.5 mm), centres <= 0.5, "
-                   f"path <= 0.3 mm | {cells} | {'✅' if all(r['pass'] for r in f2) else '❌'} |")
+        out.append(f"| F2 (superseded by F2a/F2b, #293) | Tripo sketch vs designer (H1, H2, H3, H6) | count exact "
+                   f"(>= 1.5 mm), centres <= 0.5, path <= 0.3 mm | {cells} | for the record "
+                   f"({'✅' if all(r['pass'] for r in f2) else '❌'}) |")
+    f2a = load("f2a")
+    if f2a:
+        out.append("| F2a | the fit vs the sketch itself (7 samples) | centres, band path <= 0.1 mm | "
+                   + "; ".join(f"{r['key']} path {r['path']['max']:.3f}, centres {r['centre_max']:.3f}"
+                               + (f" ({r['repeat_unmatched']} unmatched)" if r['repeat_unmatched'] else "") for r in f2a)
+                   + f" | {'✅' if all(r['pass'] for r in f2a) else '❌'} |")
+    f2b = load("f2b")
+    if f2b:
+        out.append("| F2b | centre-class stones (>= 2.5 mm) vs the designer (H1, H2, H3, H6) | count exact, centres "
+                   "<= 0.5 mm | " + "; ".join(f"{r['key']} {r['count_fit']}/{r['count_truth']}"
+                                              + (f", {r['centre_max']:.2f}" if r['count_truth'] else "") for r in f2b)
+                   + f" | {'✅' if all(r['pass'] for r in f2b) else '❌'} |")
     f3 = load("f3")
     if f3:
         syn = f3["synthetic"]
@@ -661,7 +787,7 @@ def table() -> str:
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["prep", "f1", "f2", "f3", "f4", "f5", "table"])
+    ap.add_argument("stage", choices=["prep", "f1", "f2", "f2a", "f2b", "f3", "f4", "f5", "table"])
     ap.add_argument("--n", type=int, default=140)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--only")
@@ -671,8 +797,8 @@ def main(argv=None):
     elif a.stage == "f1":
         rows = run_f1(a.n, a.jobs, a.only.split(",") if a.only else None)
         print(json.dumps(summary_f1(rows), indent=1))
-    elif a.stage in ("f2", "f3", "f4", "f5"):
-        {"f2": run_f2, "f3": run_f3, "f4": run_f4, "f5": run_f5}[a.stage]()
+    elif a.stage in ("f2", "f2a", "f2b", "f3", "f4", "f5"):
+        {"f2": run_f2, "f2a": run_f2a, "f2b": run_f2b, "f3": run_f3, "f4": run_f4, "f5": run_f5}[a.stage]()
     if a.stage != "prep":
         t = table()
         (OUT / "TABLE.md").write_text(t + "\n")

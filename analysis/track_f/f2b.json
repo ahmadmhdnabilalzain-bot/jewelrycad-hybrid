@@ -1,0 +1,82 @@
+[
+ {
+  "key": "H1",
+  "count_truth": 1,
+  "count_fit": 1,
+  "centre_max": 0.13540462510564344,
+  "centres": [
+   {
+    "truth": [
+     0.0,
+     0.0,
+     18.4
+    ],
+    "fit": [
+     -0.0,
+     0.008,
+     18.265
+    ],
+    "err": 0.13540462510564344,
+    "size_truth": [
+     7.8,
+     7.8
+    ],
+    "size_fit": [
+     6.607,
+     3.15
+    ],
+    "source": "apex-plate",
+    "tol": 0.3
+   }
+  ],
+  "pass": true
+ },
+ {
+  "key": "H2",
+  "count_truth": 0,
+  "count_fit": 0,
+  "centre_max": 0.0,
+  "centres": [],
+  "pass": true
+ },
+ {
+  "key": "H3",
+  "count_truth": 0,
+  "count_fit": 0,
+  "centre_max": 0.0,
+  "centres": [],
+  "pass": true
+ },
+ {
+  "key": "H6",
+  "count_truth": 1,
+  "count_fit": 1,
+  "centre_max": 0.4910026069177227,
+  "centres": [
+   {
+    "truth": [
+     0.0,
+     0.0,
+     17.7
+    ],
+    "fit": [
+     -0.0,
+     -0.002,
+     17.209
+    ],
+    "err": 0.4910026069177227,
+    "size_truth": [
+     7.3,
+     7.3
+    ],
+    "size_fit": [
+     5.666,
+     5.606
+    ],
+    "source": "apex-plate",
+    "tol": 0.25
+   }
+  ],
+  "pass": true
+ }
+]

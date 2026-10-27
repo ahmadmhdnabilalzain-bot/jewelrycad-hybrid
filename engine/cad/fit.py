@@ -755,7 +755,8 @@ def _cap_regions(U, V, H, w, px):
     [(sample indices on the region's top sheet, solidity)]."""
     from scipy import ndimage
     from skimage import measure, morphology, segmentation
-    u0, v0 = U.min() - 2 * px, V.min() - 2 * px
+    # a grid fixed to the frame, not to the data: where the sketch sits on the pixels does not move its stones
+    u0, v0 = (math.floor(U.min() / px) - 2) * px, (math.floor(V.min() / px) - 2) * px
     iu = ((U - u0) / px).astype(int)
     iv = ((V - v0) / px).astype(int)
     img = np.full((iu.max() + 3, iv.max() + 3), -np.inf)
@@ -890,7 +891,7 @@ def apex_stone(pts, nrm, prof: Profile, head: Head, e: dict) -> StoneFit | None:
         on = (np.abs(U @ n - d0) < APEX_PLANE_MM) & (UN @ n > math.cos(math.radians(APEX_PLANE_DEG)))
         tried |= on
         # the connected patch (on a top-down grid) that holds the seed
-        lo = U[:, :2].min(0) - px
+        lo = (np.floor(U[:, :2].min(0) / px) - 1) * px
         ij = ((U[:, :2] - lo) / px).astype(int)
         img = np.zeros(ij.max(0) + 2, bool)
         img[ij[on, 0], ij[on, 1]] = True
@@ -1280,6 +1281,8 @@ def fit(ref, use_photo: bool = True, seed: int = 0) -> Fit:
     sym["frame_turn_deg"] = round(turn, 3)
     exp = expected_stones(ref.spec, id_mm) if ref.spec is not None else []
     WHY.clear()
+    # the stones are read off the mesh's own vertices (not random samples): the answer depends on the sketch alone
+    V, VN = np.asarray(mesh.vertices, float), np.asarray(mesh.vertex_normals, float)
     apex = []
     centres = [e for e in exp if e["count"] == 1 and e["role"] == "centre"]
     if centres and not any(t.source == "table" and min(t.size_mm) >= 0.7 * centres[0]["w"] for t in tables):
@@ -1287,7 +1290,7 @@ def fit(ref, use_photo: bool = True, seed: int = 0) -> Fit:
         if a is not None:
             a.source, a.group = "apex-" + a.source, centres[0]["group"]
             apex.append(a)
-    geo = _dedupe(tables + apex + plate_stones(pts, nrm, app, prof, head, exp) + cap_stones(pts, nrm, prof, head, exp))
+    geo = _dedupe(tables + apex + plate_stones(pts, nrm, app, prof, head, exp) + cap_stones(V, VN, prof, head, exp))
     photo = {}
     pho = []
     if use_photo and ref.photo:
