@@ -114,14 +114,40 @@ class ShankParams:
 # ---------------------------------------------------------------------------------------------------------------
 # Sections and sweeps
 # ---------------------------------------------------------------------------------------------------------------
+PROFILE_STEP_DEG = 3.0   # a section's facets turn at most this (the quality gate's printer bar is 5 deg)
+
+
+def _round_corners(poly, r, step_deg=PROFILE_STEP_DEG):
+    """A closed polygon's corners rounded to radius r, each arc sampled every step_deg. OCC's fillet on the section
+    wire swept into approximated surfaces that kink at every section: H1's flat band tessellated with 6.25 deg turns
+    along its top, at any angular tolerance (the quality gate's detail check, 5 deg)."""
+    if r <= 0:
+        return poly
+    P = np.asarray(poly, float)
+    out = []
+    for i in range(len(P)):
+        p, a, b = P[i], P[i - 1], P[(i + 1) % len(P)]
+        u1, u2 = (a - p) / np.linalg.norm(a - p), (b - p) / np.linalg.norm(b - p)
+        phi = math.acos(float(np.clip(u1 @ u2, -1.0, 1.0))) / 2  # half the corner's inside angle
+        d = r / math.tan(phi)
+        c = p + (u1 + u2) / np.linalg.norm(u1 + u2) * r / math.sin(phi)
+        t1, t2 = p + u1 * d - c, p + u2 * d - c
+        a1, turn = math.atan2(t1[1], t1[0]), math.pi - 2 * phi
+        sgn = 1.0 if t1[0] * t2[1] - t1[1] * t2[0] > 0 else -1.0
+        n = max(1, math.ceil(math.degrees(turn) / step_deg))
+        out += [tuple(c + r * np.array([math.cos(a1 + sgn * turn * k / n), math.sin(a1 + sgn * turn * k / n)]))
+                for k in range(n + 1)]
+    return out
+
+
 def _profile_points(w, t, profile, edge):
     """The section as (dr, da) points: dr radial from the bore (0 = the bore, innermost), da along the finger axis.
-    Corner rounds for 'flat' / 'euro' are left to OCC's fillet (returned as edge)."""
+    Corner rounds are sampled into the polygon (_round_corners), so the second value (an OCC fillet radius) is 0."""
     if profile in ('flat', 'euro'):
-        return [(0, -w / 2), (t, -w / 2), (t, w / 2), (0, w / 2)], min(edge, 0.3 * min(w, t))
+        return _round_corners([(0, -w / 2), (t, -w / 2), (t, w / 2), (0, w / 2)], min(edge, 0.3 * min(w, t))), 0.0
     if profile == 'knife':
         ts = S.PROFILE['knife_side'] * t
-        return [(0, -w / 2), (ts, -w / 2), (t, 0), (ts, w / 2), (0, w / 2)], min(edge, 0.3 * ts)
+        return _round_corners([(0, -w / 2), (ts, -w / 2), (t, 0), (ts, w / 2), (0, w / 2)], min(edge, 0.3 * ts)), 0.0
     if profile in ('d', 'comfort'):
         ts = S.PROFILE['d_side'] * t
         dome = S.PROFILE['comfort_dome'] if profile == 'comfort' else 0.0
