@@ -1,0 +1,162 @@
+{
+ "engine_sha": "8c96046",
+ "note": "seed: the workflow launch-gate run 5 wall times (16-core runner); designs without one cost 1800 s. Replace with a merge timings.json after the first in-session run.",
+ "designs": {
+  "CB01": {
+   "seconds": 1829.5,
+   "peak_rss_gb": null,
+   "outcome": "escalated",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "CB02": {
+   "seconds": 3042.8,
+   "peak_rss_gb": null,
+   "outcome": "escalated",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "CB03": {
+   "seconds": 4806.4,
+   "peak_rss_gb": null,
+   "outcome": "escalated",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "CB04": {
+   "seconds": 3632.0,
+   "peak_rss_gb": null,
+   "outcome": "escalated",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "CB05": {
+   "seconds": 4925.4,
+   "peak_rss_gb": null,
+   "outcome": "escalated",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "CB07": {
+   "seconds": 880.8,
+   "peak_rss_gb": null,
+   "outcome": "escalated",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "CB08": {
+   "seconds": 11409.2,
+   "peak_rss_gb": null,
+   "outcome": "escalated",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "CB09": {
+   "seconds": 6195.5,
+   "peak_rss_gb": null,
+   "outcome": "escalated",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "CB11": {
+   "seconds": 4897.3,
+   "peak_rss_gb": null,
+   "outcome": "escalated",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "CB13": {
+   "seconds": 2514.0,
+   "peak_rss_gb": null,
+   "outcome": "escalated",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "CB14": {
+   "seconds": 1787.7,
+   "peak_rss_gb": null,
+   "outcome": "escalated",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "H1": {
+   "seconds": 787.5,
+   "peak_rss_gb": null,
+   "outcome": "pass",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "H2": {
+   "seconds": 1095.0,
+   "peak_rss_gb": null,
+   "outcome": "escalated",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "H3": {
+   "seconds": 382.4,
+   "peak_rss_gb": null,
+   "outcome": "pass",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "H6": {
+   "seconds": 3498.7,
+   "peak_rss_gb": null,
+   "outcome": "escalated",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "fivestone": {
+   "seconds": 227.1,
+   "peak_rss_gb": null,
+   "outcome": "pass",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "mermaid": {
+   "seconds": 4166.8,
+   "peak_rss_gb": null,
+   "outcome": "escalated",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "pavedome": {
+   "seconds": 5580.6,
+   "peak_rss_gb": null,
+   "outcome": "escalated",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "rg112": {
+   "seconds": 316.9,
+   "peak_rss_gb": null,
+   "outcome": "pass",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "rg154": {
+   "seconds": 429.3,
+   "peak_rss_gb": null,
+   "outcome": "pass",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "rg168": {
+   "seconds": 260.0,
+   "peak_rss_gb": null,
+   "outcome": "pass",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "rg173": {
+   "seconds": 293.2,
+   "peak_rss_gb": null,
+   "outcome": "pass",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "rg193": {
+   "seconds": 357.6,
+   "peak_rss_gb": null,
+   "outcome": "pass",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "rg230": {
+   "seconds": 395.2,
+   "peak_rss_gb": null,
+   "outcome": "pass",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "ring008": {
+   "seconds": 313.0,
+   "peak_rss_gb": null,
+   "outcome": "pass",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  },
+  "scrollband": {
+   "seconds": 970.6,
+   "peak_rss_gb": null,
+   "outcome": "pass",
+   "source": "workflow run 5 (39500670191, 16 cores, 64 GB)"
+  }
+ }
+}
