@@ -825,6 +825,7 @@ def cap_stones(pts, nrm, prof: Profile, head: Head, exp: list[dict]) -> list[Sto
                 if nz @ radial < TABLE_RADIAL or not 0.4 * w <= W <= CAP_MAX * w:
                     _why(f"cap at {np.round(c, 1)}: n.radial {nz @ radial:.2f}, W {W:.2f} at scale {w}")
                     continue
+                c = _mean_shift(pts, c, nz, W)
                 top = _surface_top(pts[g], c, nz, W)
                 gc = top - nz * (0.5 * (1 - TABLE_RATIO) * math.tan(math.radians(34.5)) + GIRDLE_REL / 2) * W
                 flat = float((nrm[g] @ nz > FLAT_DOT).mean())
@@ -833,6 +834,28 @@ def cap_stones(pts, nrm, prof: Profile, head: Head, exp: list[dict]) -> list[Sto
                                       round(solid, 3), table=tuple(np.round(top, 4))))
             out += _packed(found)
     return out
+
+
+def _mean_shift(P, c, n, w, steps: int = 6):
+    """A cap's centre settled on the bump itself, whatever the segmentation's border did: the points within half the
+    stone's width of the centre line (and a stone's width along it), weighted by their height above the lowest of
+    them, give the next centre; repeated until it stops moving."""
+    c = np.asarray(c, float)
+    for _ in range(steps):
+        q = P - c
+        h = q @ n
+        lat = q - np.outer(h, n)
+        sel = (np.linalg.norm(lat, axis=1) <= 0.5 * w) & (np.abs(h) <= w)
+        if sel.sum() < 10:
+            break
+        wt = h[sel] - h[sel].min()
+        if wt.sum() <= 0:
+            break
+        step = (lat[sel] * wt[:, None]).sum(0) / wt.sum()
+        c = c + step
+        if np.linalg.norm(step) < 0.005:
+            break
+    return c
 
 
 def _surface_top(P, c, n, w):
@@ -1045,6 +1068,12 @@ def _split_twins(cands: list[StoneFit], exp: list[dict]):
             continue
         P = np.array([c.position for c in mine], float)
         _, lab = kmeans2(P, len(twins), seed=0, minit="++")
+        for i in range(len(twins)):  # each twin keeps at least two (a layout needs two to lay out the rest)
+            while (lab == i).sum() < 2:
+                big = int(np.argmax(np.bincount(lab, minlength=len(twins))))
+                cand = np.flatnonzero(lab == big)
+                own = P[lab == i].mean(0) if (lab == i).any() else P[cand].mean(0)
+                lab[cand[int(np.argmin(np.linalg.norm(P[cand] - own, axis=1)))]] = i
         clusters = sorted(range(len(twins)), key=lambda i: -(lab == i).sum())
         for g, i in zip(sorted(twins, key=lambda x: -x["count"]), clusters):
             for c, li in zip(mine, lab):
@@ -1306,7 +1335,11 @@ def fit(ref, use_photo: bool = True, seed: int = 0) -> Fit:
     above = (r > prof.r0 + 1.2 * head.bottom_t_mm) & (th <= max(head.left_deg, 10)) & (th >= -max(head.right_deg, 10))
     if above.sum() > 200:  # the head alone from above (a motif's outline), without the band under it
         sil["head_top"] = silhouette(pts[above], [0, 1])
-    sym = {"x": round(mirror_score(pts, 0, id_mm), 3), "y": round(mirror_score(pts, 1, id_mm), 3)}
+    # front-back about the band's own axial centre (the frame leaves the finger axis' origin free)
+    y_axis = prof.bottom("y_mid")
+    y_axis = y_axis if math.isfinite(y_axis) else 0.0
+    sym = {"x": round(mirror_score(pts, 0, id_mm), 3),
+           "y": round(mirror_score(pts - np.array([0.0, y_axis, 0.0]), 1, id_mm), 3)}
     sym.update(plane)
     sym["frame_turn_deg"] = round(turn, 3)
     exp = expected_stones(ref.spec, id_mm) if ref.spec is not None else []

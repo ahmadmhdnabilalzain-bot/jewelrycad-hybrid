@@ -435,23 +435,27 @@ F2A_SHIFT = (0.0, 0.3, 0.0)  # the sketch moved along the finger axis (the frame
 
 
 def _sections(mesh, theta_deg, head_reach):
-    """The band per 5 deg bin from exact cross-sections of the mesh (a plane through the finger axis at the bin
-    centre): bore radius, outer radius and axial centre of the band's own run (the material within 0.5 mm of the
+    """The band per 5 deg bin from exact cross-sections of the mesh (9 planes through the finger axis across the
+    bin): bore radius, outer radius and axial centre of the band's own run (the material within 0.5 mm of the
     bore, split where it gaps by > 0.4 mm as fit.profile's strands), only outside the head."""
     out = {}
     for c in theta_deg:
         if abs(c) <= head_reach:
             continue
-        a = math.radians(c)
-        d = np.array([math.sin(a), 0.0, math.cos(a)])
-        sec = mesh.section(plane_origin=[0, 0, 0], plane_normal=[math.cos(a), 0.0, -math.sin(a)])
-        if sec is None:
+        rs, ys = [], []
+        for off in np.linspace(-2.4, 2.4, 9):  # the bin's own extent, as fit.profile takes its extremes over it
+            a = math.radians(c + off)
+            d = np.array([math.sin(a), 0.0, math.cos(a)])
+            sec = mesh.section(plane_origin=[0, 0, 0], plane_normal=[math.cos(a), 0.0, -math.sin(a)])
+            if sec is None:
+                continue
+            P = np.concatenate([np.asarray(e) for e in sec.discrete])
+            P = P[P @ d > 0]
+            rs.append(P @ d)
+            ys.append(P[:, 1])
+        if not rs or sum(len(r) for r in rs) < 4:
             continue
-        P = np.concatenate([np.asarray(e) for e in sec.discrete])
-        P = P[P @ d > 0]
-        if len(P) < 4:
-            continue
-        r, y = P @ d, P[:, 1]
+        r, y = np.concatenate(rs), np.concatenate(ys)
         out[float(c)] = {"r_in": float(r.min()), "r_out": float(r.max()), "y_mid": float((y.min() + y.max()) / 2)}
     return out
 
