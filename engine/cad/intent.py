@@ -360,6 +360,7 @@ PAVE_MIN_MM = 0.8      # the smallest melee a fill correction sets
 PAVE_WALL_MM = 0.25
 PAVE_CLAW_GAP_MM = 0.25
 PAVE_ROW_GAP_MM = 0.1
+LOW_CULET_MM = {"flush": 0.3, "low": 0.5}  # a pocketed low head: its culet over the finger (designers run flush heads ~0.3)
 DOME_OVER_T = 0.55       # a D / court band's dome height over its thickness (H6's built section: 0.15 mm down at
 #                          0.6 of a 1.36 half width, 0.6 at 1.2, on T 2.3)    # between two pave rows across a band: their shared beads  # between French-set stones: the V claw they share    # metal each side of a band's pave row (CONV §3 seat wall)
 SPREAD_MAX_ID = 0.25  # a split's shoulders at most this x ID off centre at the head (W2's rope shoulders ~4 mm)
@@ -729,6 +730,10 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
         # top, so the floor drops by half the shank thickness (cad.plan notches the band under it: head_open_deg)
         judged_low = ((overrides or {}).get("head_height") or height_class) in ("flush", "low")
         if judged_low:
+            # the band is pocketed under the culet (plan.culet_pockets, a light hole when the floor runs out), so the
+            # culet only clears the finger: designers' flush heads run it ~0.3 mm over, low ones ~0.5
+            culet = min(culet, LOW_CULET_MM["flush" if ((overrides or {}).get("head_height") or height_class) == "flush"
+                                             else "low"])
             girdle_min = culet + pav
             floor_top = girdle_min + above
         des_top = float(rec.head["height_above_finger"]) if "height_above_finger" in rec.head else None
