@@ -1,5 +1,7 @@
 # JewelryCAD Hybrid: an AI jewelry designer
 
+> **▶ RESUMED 2026-10-27** (ledger #63), after a hold from 2026-10-26 ([CHECKPOINT.md](CHECKPOINT.md)). GitHub Actions now run only when Claude dispatches them by hand.
+
 **One photo of any jewelry + the main size → design variations → photoreal renders → after approval, a
 factory-ready metal STL + 3DM file and a spec sheet.** For anyone: factories, wholesalers, or a private buyer
 with a screenshot of a ring they liked. The user never enters dimensions: the engine recommends the stones and
@@ -47,7 +49,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-26, 06:10 UTC)
+## Status (2026-10-26, 10:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -275,6 +277,12 @@ live here. Nothing important exists only on someone's laptop.
     contact shadow; `agx_gold` keeps 18k chroma (saturation 0.34 → 0.55). Studio `matrix` is now the default.
     Proof run: all 6 designs pass in both options, no empty seat (mermaid 101/101 stones). The Matrix bar is
     **not calibrated** yet (0 of 9 reference pages gave a usable render), so its look bounds are advisories; #340.
+  - **The job's render step reads both render options** (#347, #346, ledger #53): since #302 every
+    Blender-rendered job crashed in `step_render` (`KeyError: 'metal'`). The step now passes only when both the
+    with-stones and metal-only sets are catalogue; `verify` judges all of them (matrix renders by `render_job`'s own
+    per-view bar), and the contract publishes the metal-only set as `renders_metal_only`. Pavedome's render step
+    runs (2 × 2 options × 8 views, every matrix look metric passes); it still escalates on preview size and 3 seat
+    misreads, #348 (draft #349).
   - **Off-centre open backs by a side wall** (#336, #67, ledger #43, `analysis/COMPLEX_SEATS.md` §7): CB21
     field 1 open seats 29 → 41, skin median 1.55 → 0.88 mm, no measured seat problems on either field; the
     castability guard re-runs after the plate rounds. CB21 still FAILs flow at 33 feeders (limit 21.85).

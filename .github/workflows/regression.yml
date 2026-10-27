@@ -11,16 +11,13 @@
 name: regression
 
 on:
-  # cost guard (ledger #56): no longer on every engine merge (32 GB for 20+ min each); the coordinator dispatches it
-  # once a day
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
     inputs:
       stage:
         type: choice
         options: [suite, demo]
         default: suite
-  pull_request:
-    paths: [analysis/self_verification/run.json]
 
 permissions:
   contents: write

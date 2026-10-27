@@ -10,14 +10,13 @@
 name: complex-multiview
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
     inputs:
       stages:
         description: comma-separated stages (docs, probe, generate, score)
         required: false
         default: probe
-  # The push trigger used for the 2026-10-20 runs (branch claude/wonderful-cerf-8zpzp2, path
-  # analysis/multiview/request.json) is removed, so merging cannot spend credits; dispatch by hand only.
 
 permissions:
   contents: write

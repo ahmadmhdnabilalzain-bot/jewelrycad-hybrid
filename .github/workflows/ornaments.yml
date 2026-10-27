@@ -5,10 +5,8 @@
 name: ornaments
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
-  push:
-    branches: [claude/ornaments-292]
-    paths: [.github/workflows/ornaments.yml, analysis/ornaments/rerun.txt]
 
 permissions:
   contents: write   # the publish job commits analysis/ornaments/ to the branch
