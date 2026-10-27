@@ -1,7 +1,7 @@
 | Ornament | gauge min / floor (mm) | thickness p1 | E2 | cast alone / fused | E3 | noise µm / jitter ° | repeated CV | house | E4 |
 |---|---|---|---|---|---|---|---|---|---|
-| rope 2 × 0.6 (W2) | 0.6 / 0.18 | 0.453 | ✓ | pass / warn | ✓ | 0.05 / 0.0 | None | pass | ✓ |
-| rope 3 × 0.5 | 0.5 / 0.18 | 0.388 | ✓ | pass / warn | ✓ | 0.05 / 0.0 | None | pass | ✓ |
+| rope 2 × 0.6 (W2) | 0.6 / 0.18 | 0.451 | ✓ | warn / warn | ✓ | 0.05 / 0.0 | None | pass | ✓ |
+| rope 3 × 0.5 | 0.5 / 0.18 | 0.383 | ✓ | warn / warn | ✓ | 0.05 / 0.0 | None | pass | ✓ |
 | twisted 0.6 | 0.6 / 0.18 | 0.414 | ✓ | pass / pass | ✓ | 0.05 / 0.0 | None | pass | ✓ |
 | wheat 1.2 | None / 0.18 | 0.334 | ✓ | pass / warn | ✓ | 0.05 / 0.0 | 0.076 | pass | ✓ |
 | milgrain 0.5 (band edge) | 0.5 / 0.18 | 0.491 | ✓ | pass / pass | ✓ | 0.05 / 0.0 | 0.043 | pass | ✓ |

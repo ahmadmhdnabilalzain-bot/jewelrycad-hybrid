@@ -7,11 +7,11 @@
   },
   "gauge_min_mm": 0.6,
   "floor_mm": 0.18,
-  "thickness_p1_mm": 0.453,
-  "thickness_p5_mm": 0.457,
+  "thickness_p1_mm": 0.451,
+  "thickness_p5_mm": 0.456,
   "thin_below_fail_mm2": 0,
   "E2": true,
-  "cast_alone": "pass",
+  "cast_alone": "warn",
   "cast_fused": "warn",
   "E3": true,
   "finish": {
@@ -23,8 +23,8 @@
    "repeated_spacing_cv": null
   },
   "finish_alone": {
-   "surface_noise_um": 11.56,
-   "normal_jitter_deg": 3.1,
+   "surface_noise_um": 11.47,
+   "normal_jitter_deg": 3.08,
    "repeated_count": 0,
    "repeated_d_mm": null,
    "repeated_size_cv": null
@@ -34,6 +34,8 @@
   "repeated": "rope twist",
   "E4": true,
   "meta": {
+   "ends": "cap",
+   "note": null,
    "strand_d": 0.6,
    "strands": 2,
    "pitch_mm": 2.1,
@@ -42,7 +44,7 @@
    "in_designer_range": true,
    "twists": null
   },
-  "seconds": 43.6
+  "seconds": 61.8
  },
  {
   "name": "rope 3 \u00d7 0.5",
@@ -52,11 +54,11 @@
   },
   "gauge_min_mm": 0.5,
   "floor_mm": 0.18,
-  "thickness_p1_mm": 0.388,
-  "thickness_p5_mm": 0.407,
+  "thickness_p1_mm": 0.383,
+  "thickness_p5_mm": 0.406,
   "thin_below_fail_mm2": 0,
   "E2": true,
-  "cast_alone": "pass",
+  "cast_alone": "warn",
   "cast_fused": "warn",
   "E3": true,
   "finish": {
@@ -68,8 +70,8 @@
    "repeated_spacing_cv": null
   },
   "finish_alone": {
-   "surface_noise_um": 24.19,
-   "normal_jitter_deg": 5.01,
+   "surface_noise_um": 24.17,
+   "normal_jitter_deg": 4.95,
    "repeated_count": 0,
    "repeated_d_mm": null,
    "repeated_size_cv": null
@@ -79,6 +81,8 @@
   "repeated": "rope twist",
   "E4": true,
   "meta": {
+   "ends": "cap",
+   "note": null,
    "strand_d": 0.5,
    "strands": 3,
    "pitch_mm": 1.75,
@@ -87,7 +91,7 @@
    "in_designer_range": true,
    "twists": null
   },
-  "seconds": 79.4
+  "seconds": 94.5
  },
  {
   "name": "twisted 0.6",
