@@ -222,6 +222,8 @@ it = I.design_intent(sb, None, id_mm=17.32)
 assert it.element("motif").template == "ornament.butterfly"
 assert it.element("shank").params.get("head_open_deg") == O.butterfly_open_deg(17.32)
 asm, rep = PL.build(it)
+mo = next(p_ for p_ in asm.parts if p_.name == "motif")
+assert len(mo.retainers) == 8, "two beads past each end of both pavé runs (the end stones held by four)"
 ring = PL.to_mesh(asm)
 assert ring.is_watertight and len(ring.split(only_watertight=False)) == 1, "band, risers, wings and beads: one body"
 assert abs(2 * np.hypot(ring.vertices[:, 0], ring.vertices[:, 2]).min() - 17.32) < 0.01

@@ -1134,6 +1134,38 @@ def band_riser(P: np.ndarray, w: float, t: float, profile: str = "d", edge: floa
     return _moved(solid, SHANK_TO_RING)
 
 
+def run_end_beads(stones: list) -> list:
+    """The two beads beyond each end of a pavé run (one run per wing): the shared-bead pair the plan's seat_stones
+    puts between neighbours, placed for a virtual neighbour one pitch past the end stone, so the end stone is held
+    by four beads like the rest (its outer side was bare: H3's 100 % crop). cad.plan's bead geometry and lift."""
+    import cadquery as cq
+
+    from cad import plan as PL
+    out = []
+    runs = {}
+    for s_ in stones:
+        runs.setdefault(s_.get("wing"), []).append(s_)
+    for run in runs.values():
+        if len(run) < 2:
+            continue
+        P = np.array([s_["position"] for s_ in run], float)
+        Nn = np.array([s_["direction"] for s_ in run], float)
+        for i, j in ((0, 1), (len(run) - 1, len(run) - 2)):
+            dm = min(run[i]["size_mm"])
+            bd = PL.bead_d(dm)
+            v = P[i] - P[j]
+            mid = P[i] + v / 2                       # half a pitch past the end stone
+            n = Nn[i] / np.linalg.norm(Nn[i])
+            side = np.cross(n, v)
+            side /= np.linalg.norm(side)
+            off = 0.5 * np.sqrt(max((dm / 2 + bd / 2) ** 2 - (np.linalg.norm(v) / 2) ** 2, 0.0))
+            for sgn in (1, -1):
+                M = PL.stone_frame(mid + sgn * (off + 0.05) * side, n)
+                bead = cq.Workplane("XY").sphere(bd / 2).union(cq.Workplane("XY").circle(0.6 * bd / 2).extrude(-1.2))
+                out.append(PL._moved(bead.translate((0, 0, PL.BEAD_LIFT * dm)), M))
+    return out
+
+
 def butterfly_head(d: dict, e: dict):
     """The plan's butterfly (template ornament.butterfly): the wings bent round the finger at the intent's height,
     their pavé replacing the sketch's stones, and the band's two ends (it stops at head_open_deg each side) rising
@@ -1184,6 +1216,7 @@ def butterfly_head(d: dict, e: dict):
     shape = m3d.Manifold.batch_boolean([part.shape] + [seats.cq_to_manifold(r, 0.005, math.radians(5)) for r in risers],
                                        m3d.OpType.Add)
     out = _part(e["name"], shape, **dict(part.meta, open_deg=op, risers=[w for _, w in targets]))
+    out.retainers = run_end_beads(stones)
     try:
         out.role = "ornament"
     except Exception:  # pragma: no cover
