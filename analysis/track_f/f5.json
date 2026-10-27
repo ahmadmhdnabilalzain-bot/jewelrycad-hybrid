@@ -33,13 +33,11 @@
  },
  {
   "key": "W1",
-  "params": 467,
-  "missing": [
-   "group1: 0 of 30 stones placed"
-  ],
+  "params": 617,
+  "missing": [],
   "filled": [],
-  "stones": 90,
-  "pass": false
+  "stones": 120,
+  "pass": true
  },
  {
   "key": "W2",
