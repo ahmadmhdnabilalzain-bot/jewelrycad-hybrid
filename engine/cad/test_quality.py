@@ -158,6 +158,7 @@ def new_checks():
     assert not Q.polish_check(None, {"noise_um": 1.30, "plain_frac": 0.15})["pass"]      # CB02 raw Tripo
     assert not Q.polish_check(None, {"noise_um": 0.935, "plain_frac": 0.31})["pass"]     # CB09 raw Tripo
     assert Q.polish_check(None, {"noise_um": 0.345, "plain_frac": 0.68})["pass"]         # fivestone
+    assert not Q.polish_check(None, {"noise_um": 0.442, "plain_frac": 0.45})["pass"]     # W2, the finished Tripo skin
     assert Q.polish_check(None, {"noise_um": 0.74, "plain_frac": 0.003})["graded"] is False  # 1.stl
     # provenance: the sketch delivered as the piece, against a CAD build that shares none of its vertices
     pv = Q.provenance_check(clean, clean)

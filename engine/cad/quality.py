@@ -75,12 +75,13 @@ EDGE_SHARE_MAX = 0.9
 CHECKS = ("stones", "gauges", "surface", "detail", "edges", "provenance")
 # lumpy surfaces: engine/finish_surface.curvature_noise's plain-metal wobble (µm), calibrated on 49 designer STLs and
 # 15 raw Tripo GLBs (repaired, the mesh the job holds; analysis/finish/calibration.jsonl, analysis/QUALITY_GATE.md):
-# - broad plain metal (plain_frac >= 0.25): designer max 0.345 (fivestone), raw Tripo min 0.935 (CB09) -> 0.6, the
-#   finish's house bar (finish_surface.HOUSE);
+# - broad plain metal (plain_frac >= 0.25): designer max 0.345 (fivestone; 47 files), raw Tripo min 0.935 (CB09)
+#   -> 0.40, the roughest designer file + 16 %. The finish's house bar (finish_surface.HOUSE, 0.6) let the engine's
+#   finished-Tripo W2 (0.442, the founder's "horrible" sample) and W3 (0.401) through;
 # - little plain metal (0.05 <= plain_frac < 0.25: filigree, pavé, figures): the plain points sit beside features and
 #   read more residual; designer max 0.946 (KOCANLı filigree), raw Tripo min 1.30 (CB02) -> 1.1;
 # - under 0.05 nothing plain to read (1.stl's 0.3 %, CB18's 0.03 %): not graded.
-POLISH = {"plain_min": 0.05, "broad_plain": 0.25, "noise_um_broad": 0.6, "noise_um_narrow": 1.1}
+POLISH = {"plain_min": 0.05, "broad_plain": 0.25, "noise_um_broad": 0.40, "noise_um_narrow": 1.1}
 PROVENANCE = {"tol_mm": 1e-3, "max_share": 0.01}
 # #194's wall gate (gauge_check): the classes where a warn patch's minimum under the class fail floor fails. Empty:
 # calibrated on the designer set it rejects proven files in every class (wire: 03; plate: 1 (154), 1 (158); shank:

@@ -1631,5 +1631,86 @@
     ]
    }
   ]
+ },
+ "W2": {
+  "key": "W2",
+  "status": "escalated",
+  "faces": 523666,
+  "stones": 1,
+  "castability_reused": true,
+  "verdict": "escalate",
+  "failing": [
+   "stones",
+   "detail"
+  ],
+  "rejects": [
+   {
+    "check": "stones",
+    "what": "stone 0 (round 4 surface_pave) not retained, metal points over the girdle",
+    "where": [
+     0.18,
+     0.29,
+     14.66
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "detail",
+    "what": "less detail: detail edge p95 0.126 mm > 0.1 (coarsest 2 mm cell: chord 4.4 um)",
+    "where": [
+     10.31,
+     -8.05,
+     10.03
+    ],
+    "value": 0.126,
+    "bar": 0.1,
+    "unit": ""
+   },
+   {
+    "check": "detail",
+    "what": "less detail: turn p95 13.63 deg > 5.0 (coarsest 2 mm cell: chord 4.4 um)",
+    "where": [
+     10.31,
+     -8.05,
+     10.03
+    ],
+    "value": 13.63,
+    "bar": 5.0,
+    "unit": ""
+   }
+  ],
+  "summary": "quality gate: escalate (stones: stone 0 (round 4 surface_pave) not retained, metal points over the girdle 0 vs bar >= 1 at (0.18, 0.29, 14.66) mm | detail: less detail: detail edge p95 0.126 mm > 0.1 (coarsest 2 mm cell: chord 4.4 um) 0.126 vs bar 0.1 at (10.31, -8.05, 10.03) mm | detail: less detail: turn p95 13.63 deg > 5.0 (coarsest 2 mm cell: chord 4.4 um) 13.63 vs bar 5.0 at (10.31, -8.05, 10.03) mm)",
+  "seconds": {
+   "stones": 32.81,
+   "gauges": 0.0,
+   "finish_measure": 4.77,
+   "surface": 8.33,
+   "detail": 2.01,
+   "total": 48.27
+  },
+  "wall_seconds": 48.3,
+  "polish": {
+   "noise_um": 0.442,
+   "plain_frac": 0.4513,
+   "bar_um": 0.6
+  },
+  "stone_rows": [
+   {
+    "stone": 0,
+    "shape": "round",
+    "size_mm": [
+     4.0
+    ],
+    "setting": "surface_pave",
+    "metal_share": 0.0226,
+    "max_gap_deg": 0.2,
+    "retained": false,
+    "problems": [
+     "not retained: no metal over the girdle"
+    ]
+   }
+  ]
  }
 }
