@@ -730,10 +730,12 @@ STONE_FLOWER = {
     "cup_wall": 0.3,    # a stone's cup wall at the girdle (CONV §4: 0.25-0.35 for melee cups)
     "tip_mm": 0.35,     # a petal's point beyond its last cup: W1's star flowers, ~6 mm across
     "tip_r": 0.12,      # the point's radius (castable tip, CONV §4 floor 0.2 Ø)
-    "cup_depth": 1.2,   # the cup under the girdle: deep enough to reach the row it sits on (stone 0.3 above it)
-    "taper_deg": 25.0,  # a petal's sides slope in under its girdles (a lofted blade, not a stack of tubes)
+    "cup_depth": 0.75,  # the blade under the girdles, reaching ~0.3 into the row it sits on (stone 0.3 above it);
+    #                     1.2 stood the flower on blocky posts (track H's judge, #374)
+    "taper_deg": 35.0,  # a petal's sides slope in under its girdles: the flower sits down onto the wire
     "petal_gap_deg": 20.0,  # stones whose directions from the centre differ more than this are different petals
     "smooth_sharp_deg": 60.0,  # a petal hull's edges sharper than this (its rim) stay sharp when it is smoothed
+    "smooth_refine": 3,        # each hull triangle into 9 (refining to the 0.005 chord took W1 past 14 GB in castfix)
 }
 
 
@@ -803,7 +805,7 @@ def stone_flower(stones: list, centre, name: str = "flower"):
         if key != "centre":   # the hull's long flat facets showed as fan-like reflections at 100 % (W1's proof):
             # smoothed between its sharp rim edges and refined to the export chord, the blade's sides read as one surface
             hull = m3d.Manifold.batch_hull(pieces)
-            shapes.append(hull.smooth_out(STONE_FLOWER["smooth_sharp_deg"], 0.0).refine_to_tolerance(0.005))
+            shapes.append(hull.smooth_out(STONE_FLOWER["smooth_sharp_deg"], 0.0).refine(STONE_FLOWER["smooth_refine"]))
         else:
             shapes.append(m3d.Manifold.batch_boolean(pieces, m3d.OpType.Add))
     out = m3d.Manifold.batch_boolean(shapes, m3d.OpType.Add)
