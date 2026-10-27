@@ -217,7 +217,15 @@ class SurfaceRegion:
 
     def project(self, q, n_hint=None):
         """Foot point and unit normal of S near q, or None off the region. Weighted quadric fit in the
-        local frame, iteratively reweighted (Tukey) so pits (seat holes) and bumps (beads) drop out."""
+        local frame, iteratively reweighted (Tukey) so pits (seat holes) and bumps (beads) drop out.
+        Compiled (engine/surface_fit.py, the same fit to rounding, #361) when numba is there; `_project_py` is
+        the reference and decides an ill-conditioned fit."""
+        import surface_fit
+        r = surface_fit.project_one(self, q, n_hint)
+        return self._project_py(q, n_hint) if r is False else r
+
+    def _project_py(self, q, n_hint=None):
+        """project, in numpy (the reference)."""
         q = np.asarray(q, float)
         for _ in range(2):
             idx = self.tree.query_ball_point(q, self.smooth)

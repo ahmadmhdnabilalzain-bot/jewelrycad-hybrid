@@ -32,7 +32,7 @@ def loop_project_many(region, Q, hints=None, **_):
     """The old per-vertex loop (the reference)."""
     P, N, ok = np.array(Q, float), np.zeros((len(Q), 3)), np.zeros(len(Q), bool)
     for i, q in enumerate(P.copy()):
-        pr = region.project(q, None if hints is None else hints[i])
+        pr = region._project_py(q, None if hints is None else hints[i])
         if pr is not None:
             P[i], N[i], ok[i] = pr[0], pr[1], True
     return P, N, ok
@@ -56,6 +56,13 @@ def same_projection(region, Q, H, what):
         dps.append(dp)
     if not surface_fit.available():
         t_batch = time.time() - t
+    for i in range(0, len(Q), max(1, len(Q) // 300)):  # single points: project (compiled) vs the reference
+        h = None if H is None else H[i]
+        r, ref = region.project(Q[i], h), region._project_py(Q[i], h)
+        assert (r is None) == (ref is None), (what, i)
+        if r is not None:
+            dps.append(1000 * np.abs(r[0] - ref[0]).max())
+            assert dps[-1] <= TOL_UM and np.abs(r[1] - ref[1]).max() <= 1e-6, (what, i, dps[-1])
     return max(dps), t_loop, t_batch
 
 
@@ -63,20 +70,25 @@ def patch_and_seats(host, mask, smooth, d, region_kw=None):
     """_shell_patch and surface_pave with the old loop, then with the batch."""
     out, region_kw = {}, region_kw or {}
     for name in ('loop', 'batch'):
-        orig = sp.SurfaceRegion.project_many
-        if name == 'loop':
+        orig, orig1 = sp.SurfaceRegion.project_many, sp.SurfaceRegion.project
+        if name == 'loop':  # everything on the numpy reference, as before #361
             sp.SurfaceRegion.project_many = loop_project_many
+            sp.SurfaceRegion.project = sp.SurfaceRegion._project_py
         try:
             region = sp.SurfaceRegion(host, mask, smooth=smooth, **region_kw)
             t = time.time()
             patch = sp._shell_patch(region)
             tp = time.time() - t
             region._patch = None
+            t = time.time()
             st = sp.surface_pave(sp.SurfaceRegion(host, mask, smooth=smooth, **region_kw), d, skin=0.8, seat_depth=0.0)
+            ts = time.time() - t
         finally:
-            sp.SurfaceRegion.project_many = orig
-        out[name] = (patch, st, tp)
-    (pa, sa, ta), (pb, sb, tb) = out['loop'], out['batch']
+            sp.SurfaceRegion.project_many, sp.SurfaceRegion.project = orig, orig1
+        out[name] = (patch, st, tp, ts)
+    (pa, sa, ta, _), (pb, sb, tb, _) = out['loop'], out['batch']
+    print(f"  surface_pave: {sa.meta['report']['stones']} stones in {out['loop'][3]:.1f} s (numpy) → "
+          f"{out['batch'][3]:.1f} s (compiled)")
     assert (pa is None) == (pb is None)
     if pa is not None:
         assert pa[2].shape == pb[2].shape and (pa[2] == pb[2]).all(), 'patch faces differ'

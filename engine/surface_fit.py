@@ -225,6 +225,26 @@ if nb is not None:
                 out[3 + k] = n0[k]
         return 0
 
+    @nb.njit(cache=True, fastmath=False)
+    def _project_pt(q0, h0, hinted, pts, nrm, lo, dims, order, starts, cell, smooth, res):
+        """SurfaceRegion.project at q0, both passes, into res = [foot, normal]: 0 ok, 1 None, 2 re-do."""
+        q = q0.copy()
+        h = h0.copy()
+        hint = hinted
+        out = np.empty(6)
+        for pas in range(2):
+            code = _fit_one(q, h, hint, pts, nrm, lo, dims, order, starts, cell, smooth, out)
+            if code != 0:
+                return code
+            d = math.sqrt((out[0] - q[0]) ** 2 + (out[1] - q[1]) ** 2 + (out[2] - q[2]) ** 2)
+            if d < 1e-4 or pas == 1:
+                res[:] = out
+                return 0
+            q = out[:3].copy()
+            h = out[3:].copy()
+            hint = True
+        return 1
+
     @nb.njit(parallel=True, cache=True, fastmath=False)
     def _project_all(Q, H, hinted, pts, nrm, lo, dims, order, starts, cell, smooth):
         """SurfaceRegion.project (both passes) for every row of Q. → (P, N, status): status 0 ok, 1 None,
@@ -234,24 +254,38 @@ if nb is not None:
         Nout = np.zeros((n, 3))
         st = np.zeros(n, np.int64)
         for i in nb.prange(n):
-            q = Q[i].copy()
-            h = H[i].copy()
-            hint = hinted
-            out = np.empty(6)
-            for pas in range(2):
-                code = _fit_one(q, h, hint, pts, nrm, lo, dims, order, starts, cell, smooth, out)
-                if code != 0:
-                    st[i] = code
-                    break
-                d = math.sqrt((out[0] - q[0]) ** 2 + (out[1] - q[1]) ** 2 + (out[2] - q[2]) ** 2)
-                if d < 1e-4 or pas == 1:
-                    P[i] = out[:3]
-                    Nout[i] = out[3:]
-                    break
-                q = out[:3].copy()
-                h = out[3:].copy()
-                hint = True
+            res = np.empty(6)
+            st[i] = _project_pt(Q[i], H[i], hinted, pts, nrm, lo, dims, order, starts, cell, smooth, res)
+            if st[i] == 0:
+                P[i] = res[:3]
+                Nout[i] = res[3:]
         return P, Nout, st
+
+
+def _grid_of(region):
+    cell = region.smooth / 2
+    g = getattr(region, "_grid", None)
+    if g is None:
+        g = region._grid = grid(region.rpts, cell)
+        region._rpts_c, region._rnrm_c = np.ascontiguousarray(region.rpts), np.ascontiguousarray(region.rnrm)
+    return g, cell
+
+
+def project_one(region, q, hint=None):
+    """region.project(q, hint) compiled: (foot, normal), None (off the region), or False when the reference must
+    decide (numba missing, or an ill-conditioned fit)."""
+    if nb is None:
+        return False
+    (lo, dims, order, starts), cell = _grid_of(region)
+    q = np.asarray(q, float).reshape(3)
+    hinted = hint is not None
+    h = np.asarray(hint, float).reshape(3) if hinted else np.zeros(3)
+    res = np.empty(6)
+    code = _project_pt(q, h, hinted, region._rpts_c, region._rnrm_c, lo, dims, order, starts, float(cell),
+                       float(region.smooth), res)
+    if code == 0:
+        return res[:3].copy(), res[3:].copy()
+    return None if code == 1 else False
 
 
 def project_all(region, Q, hints=None):
@@ -261,23 +295,18 @@ def project_all(region, Q, hints=None):
     Q = np.ascontiguousarray(Q, float).reshape(-1, 3)
     hinted = hints is not None
     H = np.ascontiguousarray(hints, float).reshape(-1, 3) if hinted else np.zeros_like(Q)
-    cell = region.smooth / 2
-    g = getattr(region, "_grid", None)
-    if g is None:
-        g = region._grid = grid(region.rpts, cell)
-    lo, dims, order, starts = g
+    (lo, dims, order, starts), cell = _grid_of(region)
     # prange gives each thread one contiguous block: shuffled (fixed seed), neighbouring vertices of similar cost
     # spread over all threads instead of leaving the ones with the cheap blocks idle
     perm = np.random.default_rng(0).permutation(len(Q))
-    P, N, st = _project_all(Q[perm], H[perm], hinted, np.ascontiguousarray(region.rpts),
-                            np.ascontiguousarray(region.rnrm), lo, dims, order, starts, float(cell),
-                            float(region.smooth))
+    P, N, st = _project_all(Q[perm], H[perm], hinted, region._rpts_c, region._rnrm_c, lo, dims, order, starts,
+                            float(cell), float(region.smooth))
     inv = np.empty_like(perm)
     inv[perm] = np.arange(len(perm))
     P, N, st = P[inv], N[inv], st[inv]
     ok = st == 0
     for i in np.nonzero(st == 2)[0]:  # ill conditioned: the reference itself
-        pr = region.project(Q[i], H[i] if hinted else None)
+        pr = region._project_py(Q[i], H[i] if hinted else None)
         if pr is not None:
             P[i], N[i], ok[i] = pr[0], pr[1], True
     return P, N, ok
