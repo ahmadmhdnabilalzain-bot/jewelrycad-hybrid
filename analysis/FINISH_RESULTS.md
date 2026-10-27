@@ -408,6 +408,33 @@ bench reading. Driver: `analysis/finish_job/run_cb.py`. `--budget 0`, 0 credits,
 - **Launch-gate run 18** (partial: CB07, CB08, CB14, CB05, guarded jobs on 64 GB runners, run 40254923983) had sat
   queued since 01:36Z as of 07:15Z, because the `jc-16` runners were not taking jobs.
 
+## 8. Scope after full CAD (ledger #59, 2026-10-27)
+
+**Still needed, on the mesh path only.** In the full-CAD job (PR #334, `cad_geometry`) a ring is built by `cad.plan`,
+its organic figures by `cad.sculpt` as subdivision surfaces, and the job never calls `ring_geometry`, so
+`step_finish` never runs on it (`test_job_cad.py` passes on #334 merged with this branch). The Tripo skin is
+still delivered, and finish is its only polish, in three cases:
+- a ring built without CAD (`run_job(cad=False)`, the default on #334);
+- a PlanGap or any CAD failure, escalated to the mesh path (`report['cad_escalation']`);
+- pendants, earrings and bracelets (`non_ring_geometry`; no CAD path yet, FULL_CAD order 3).
+
+So the step stays as the escalation's safety net, already scoped to the skin (`on_skin`, CAD and seats frozen,
+`FINISH_MIN_SKIN` skips a piece that is CAD). When the mesh path is retired for a category, its finish call goes
+with it.
+
+**In-session check after merging main** (CB13 cached GLB from `bench-complex-v1`, 0 credits, `run_cb.py`, 4 cores,
+15 GB, peak 8.2 GB used): the job delivers (`partial` only because the render step had no Blender at that point);
+finish applied, kept up to crisp detail, skin share 62.6 %, one try, ID moved 0.0 (bound), volume unchanged,
+**251 s** (722 s in §7). `before_after.py` reproduces §7 exactly: house noise **1.79 → 0.574 µm** (fail → pass),
+edge radius 0.130 → 0.106 mm, chord p95 4.73 → 4.70 µm (`finish_job/CB13_job_after_merge.json`).
+
+![CB13 before | after](finish_job/img/CB13_hero_before_after.jpg)
+![CB13 shoulder 3x](finish_job/img/CB13_hero_before_after_2x.jpg)
+
+Looked at (preview preset, 1024 px): the ringed terracing Tripo leaves on the bezel shoulder and the shank is gone;
+reflections still break into a fine speckle on the shoulder, and the form (soft bezel, lumpy shoulder) is Tripo's.
+A finished mesh-path piece is better than raw Tripo but is not CAD quality, which is why it is only the fallback.
+
 ## Run it
 
 ```bash
