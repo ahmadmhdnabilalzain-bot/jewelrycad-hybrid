@@ -35,6 +35,23 @@
    "status": "crashed",
    "failing": [],
    "reason": "the run was killed before it finished (memory or time)"
+  },
+  "rg154": {
+   "id": "rg154",
+   "part": "A",
+   "piece": "ring",
+   "blocks": [
+    "piece.ring",
+    "head.prong",
+    "pave.cylindrical",
+    "openwork.pierced",
+    "shank.split",
+    "head.bar"
+   ],
+   "outcome": "crashed",
+   "status": "crashed",
+   "failing": [],
+   "reason": "killed in-session: wall time > 18000 s"
   }
  },
  "metrics": {
@@ -44,8 +61,15 @@
    "peak_rss_gb": 12.01,
    "killed": null,
    "fetch_seconds": 0.0
+  },
+  "rg154": {
+   "exit": -9,
+   "seconds": 18000.4,
+   "peak_rss_gb": 8.63,
+   "killed": "wall time > 18000 s",
+   "fetch_seconds": 0.0
   }
  },
  "started": "2026-10-27T14:15:54Z",
- "finished": "2026-10-27T14:22:23Z"
+ "finished": "2026-10-27T19:22:24Z"
 }
