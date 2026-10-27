@@ -171,13 +171,12 @@ def _head_end(path: dict, params: dict) -> dict:
     """The band under the head takes the template's head-end section: the sketch's width there is the head's bulk
     (H6 read 10 mm under a 7 mm princess), not the band."""
     p = {k: list(v) if isinstance(v, list) else v for k, v in path.items()}
-    if params.get("flare"):  # a band that widens into its head (cad.shanks.flare_w): its width there is designed
-        return p
+    flare = bool(params.get("flare"))  # a band that widens into its head (cad.shanks.flare_w): its width is designed
     wt = float(params.get("width_top") or params.get("wire_w") or max(p["w"]))
     tt = float(params.get("thickness_top") or params.get("wire_t") or max(p["t"]))
     for i, th in enumerate(p["theta"]):
         if th <= HEAD_SECTOR_DEG:
-            p["w"][i] = min(p["w"][i], max(wt, p["w"][-1]))
+            p["w"][i] = p["w"][i] if flare else min(p["w"][i], max(wt, p["w"][-1]))
             p["t"][i] = min(p["t"][i], max(tt, p["t"][-1]) + 0.3)
     # a designer's band tapers smoothly: the sketch's 5° samples carry Tripo's lumps (a kink where the head sector
     # ends, wobbling W and T): Gaussian over 12°, mirrored at the head and the bottom so the ends stay symmetric
