@@ -84,5 +84,22 @@
   },
   "verdict": "partial",
   "reason": "the spiral wrap of five pave passes with five 5-petal flowers and back bars, as the photo; the flowers stand on blocky posts and their petals are thin star arms"
+ },
+ "W2": {
+  "sheet": "data/h/compare/W2/compare/round_0/sheet.jpg",
+  "sheet_sha": "30fd45134f7891a9",
+  "round": 0,
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 3,
+   "stone_layout": 2,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 3
+  },
+  "verdict": "partial",
+  "reason": "a ten-oval cluster on rope split shoulders, but flat and sparse with gaps where the photo's is a dense domed navette raised on the ropes"
  }
 }

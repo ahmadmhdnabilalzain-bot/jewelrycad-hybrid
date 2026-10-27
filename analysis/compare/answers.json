@@ -2101,6 +2101,51 @@
     "stones_per_petal": 0
    }
   },
+  "30fd45134f7891a9": {
+   "cad": {
+    "band_layout": "split",
+    "band_width": "medium",
+    "centre_stones": 10,
+    "defects": "the ten ovals spread flat with gaps between them where the photo's pack into a dense domed navette; the rope shoulders stay low beside the band instead of rising into the cluster",
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "low",
+    "head_outline": "cross",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track H session, round 0 (2026-10-27): sparse flat cluster vs the photo's dense domed navette",
+   "photo": {
+    "band_layout": "split",
+    "band_width": "medium",
+    "centre_stones": 10,
+    "defects": "none",
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "medium",
+    "head_outline": "marquise",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "36683ec775d6c5ba": {
    "cad": {
     "band_layout": "single",
