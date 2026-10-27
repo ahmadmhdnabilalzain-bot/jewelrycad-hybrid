@@ -940,9 +940,11 @@ BUTTERFLY = {
 # a wing per (side, which): root on the body, axis angle from +X (deg), length and width as fractions of the
 # butterfly's half span; the -X side mirrors these
 WINGS = {
-    "fore": {"root": (0.35, 0.6), "angle": 38.0, "length": 1.07, "width": 0.70},
-    "hind": {"root": (0.35, -0.5), "angle": -50.0, "length": 0.78, "width": 0.56},
+    "fore": {"root": (0.35, 0.6), "angle": 38.0, "length": 1.07, "width": 0.80},
+    "hind": {"root": (0.35, -0.5), "angle": -50.0, "length": 0.85, "width": 0.68},
 }
+# widths: a pavé wall (stone + 0.8) in a narrower wing left a 1 x 1.75 opening that read as an empty seat, not
+# openwork (H3's render gate); the photo's loops are open hearts and teardrops
 
 
 def wing_loop(length_mm: float, width: float, angle_deg: float = 0.0, root=(0.0, 0.0), n: int = 160) -> np.ndarray:
