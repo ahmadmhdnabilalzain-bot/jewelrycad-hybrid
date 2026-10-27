@@ -743,7 +743,8 @@ CAP_BASE = 1.2       # the head's own shape: a Gaussian this x the stone wide, t
 CAP_PEAK = 0.45      # one stone per peak: peaks closer than this x the stone width are one
 CAP_SOLID = 0.8      # a stone region is a filled oval
 CAP_UNROLL_MM = 1.5  # the band's outer surface is unrolled at the bore radius + this
-CAP_STABLE_MM = 0.08  # a cap found again within this on the half-pixel grid is kept (both readings averaged)
+CAP_STABLE_MM = 0.08  # a cap found again within this on every grid phase is kept (the readings averaged)
+CAP_PHASES = (0.0, 1 / 3, 2 / 3)
 CAP_MAX = 3.0        # a sketch's stones run up to this x the reading's width (W2: 2.5x, its head came out oversized)
 CAP_HALF = 0.5       # a cap's proud part: above half its prominence over its valley
 CAP_HALF_WIDTH = 0.8  # the proud part's width over the stone's (a melted dome, between a paraboloid's 0.71 and a sphere's 0.87)
@@ -810,19 +811,23 @@ def cap_stones(pts, nrm, prof: Profile, head: Head, exp: list[dict]) -> list[Sto
         for idx, U, V, H in maps:
             if len(idx) < 100:
                 continue
-            phases = []
-            for phase in (0.0, 0.5):  # the same map on a grid moved half a pixel: a stone must be found on both
-                phases.append(_caps_on(pts, nrm, idx, U, V, H, w, px, phase))
+            # the same map on grids moved by a third of a pixel: a stone must be found on every one (within
+            # CAP_STABLE_MM), and its readings are averaged; a bump that comes and goes with the grid is not reported
+            phases = [_caps_on(pts, nrm, idx, U, V, H, w, px, ph) for ph in CAP_PHASES]
             found = []
             for s0 in phases[0]:
-                d = [np.linalg.norm(np.subtract(s0.table, s1.table)) for s1 in phases[1]]
-                if d and min(d) <= CAP_STABLE_MM:
-                    s1 = phases[1][int(np.argmin(d))]
-                    s0.table = tuple(np.round((np.asarray(s0.table) + s1.table) / 2, 4))
-                    s0.position = tuple(np.round((np.asarray(s0.position) + s1.position) / 2, 4))
-                    found.append(s0)
-                else:
-                    _why(f"cap at {np.round(s0.table, 1)}: not found again on the half-pixel grid")
+                same = [s0]
+                for other in phases[1:]:
+                    d = [np.linalg.norm(np.subtract(s0.table, s1.table)) for s1 in other]
+                    if not d or min(d) > CAP_STABLE_MM:
+                        break
+                    same.append(other[int(np.argmin(d))])
+                if len(same) < len(phases):
+                    _why(f"cap at {np.round(s0.table, 1)}: not found again on every grid phase")
+                    continue
+                s0.table = tuple(np.round(np.mean([x.table for x in same], axis=0), 4))
+                s0.position = tuple(np.round(np.mean([x.position for x in same], axis=0), 4))
+                found.append(s0)
             out += _packed(found)
     return out
 
@@ -912,6 +917,7 @@ APEX_PLANE_DEG = 14.0    # and their normals within this of its normal
 APEX_SEED_MM = 0.5       # one plane seed per cell of this size
 APEX_REFIT = 2           # plane refits to each seed's patch
 APEX_SEEDS = 300         # and at most this many (highest first)
+APEX_CROWN_BAND = 0.2    # crown shares within half this of APEX_CROWN blend the two readings
 APEX_CROWN = 0.45        # share of the ring just outside a table that slopes down and out like a crown: a real table
 
 
@@ -1020,13 +1026,14 @@ def apex_stone(pts, nrm, prof: Profile, head: Head, e: dict) -> StoneFit | None:
     outward = np.einsum("ij,ij->i", nrm[ring] - np.outer(nrm[ring] @ nz, nz), pts[ring] - c) > 0
     slope = np.degrees(np.arccos(np.clip(nrm[ring] @ nz, -1, 1)))
     crown = float(((slope > 18) & (slope < 50) & outward).mean()) if ring.any() else 0.0
-    table = crown >= APEX_CROWN
-    k = 1 / TABLE_RATIO if table else 1.0
+    # table or melted plate, blended across the band where the crown reading is unsure: a hard switch there would move
+    # the girdle a whole crown for a few percent of crown share (W3: 0.45-0.49 between two readings)
+    t = float(np.clip((crown - APEX_CROWN) / APEX_CROWN_BAND + 0.5, 0.0, 1.0))
+    table = t >= 0.5
+    k = 1 + t * (1 / TABLE_RATIO - 1)
     Ls, Ws = Lx * k, Wx * k
     shape = _shape_of(Ls, Ws, e["shape"])
-    if shape in ("princess", "asscher", "cushion", "emerald", "radiant") and not table:
-        pass  # the plate's own extent is the stone's
-    crown_h = (Ws - Wx) / 2 * math.tan(math.radians(34.5)) if table else 0.0
+    crown_h = (Ws - Wx) / 2 * math.tan(math.radians(34.5))
     c = _surface_top(P, c, nz, Wx)  # the table's own surface point on the outline's centre line
     gc = c - nz * (crown_h + GIRDLE_REL * Ws / 2)
     size = (round(Ws, 3),) * 2 if shape in ("round",) else (round(Ls, 3), round(Ws, 3))
