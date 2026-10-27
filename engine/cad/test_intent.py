@@ -151,6 +151,30 @@ fork = it.element("shank").params["fork_deg"]
 y = dict(zip(arm.path["theta"], arm.path["y"]))
 assert y[180] == 0.0 and abs(y[0]) > 0.5 and all(v == 0.0 for a, v in y.items() if a >= fork)
 
+# 3b. a packed cluster (W2, H2): the stones touch, edge to edge, in a marquise outline, mirror symmetric across the
+#     finger; the reading's "along the finger" lays it along the finger whatever the sketch says
+import manifold3d as m3d  # noqa: E402
+import seats  # noqa: E402
+
+for n, shape, L_, W_, ax in ((10, "oval", 5.0, 4.0, "v"), (8, "round", 1.4, 1.4, "u"), (9, "round", 1.4, 1.4, "u"),
+                             (12, "oval", 5.0, 4.0, "v"), (14, "oval", 4.0, 3.0, "u")):
+    sl, how = I.cluster_slots(n, L_, W_, long_axis=ax, mirror=True)
+    o = seats.stone_outline(shape, L_, W_, 240)[:, ::-1]  # L along v
+    polys = [m3d.CrossSection([(o + p).tolist()]) for p in sl]
+    assert len(sl) == n, how
+    assert max((polys[a] ^ polys[b]).area() for a in range(n) for b in range(a + 1, n)) < 1e-6, how  # no overlap
+    near = [min(np.linalg.norm((o + sl[a])[:, None] - (o + sl[b])[None], axis=2).min() for b in range(n) if b != a)
+            for a in range(n)]
+    assert max(near) < 0.08, (how, near)  # every stone touches a neighbour (0.06 gap): no gaps in the cluster
+    span = np.ptp(sl, axis=0) + [W_, L_]
+    assert (span[1] > span[0]) if ax == "v" else (span[0] > span[1]), (how, span)  # long along the asked axis
+    assert sorted(np.round(sl[:, 0], 6).tolist()) == sorted(np.round(-sl[:, 0], 6).tolist()), how  # mirror (u = 0)
+s3w = D.from_dict({**s3.to_dict(), "notes": "ovals tightly packed in an elongated diamond outline along the finger"})
+it = I.design_intent(s3w, fake, id_mm=ID)
+P = np.array([s.position[:2] for s in it.stones if s.part == "cluster"])
+assert np.ptp(P[:, 1]) > np.ptp(P[:, 0]), np.ptp(P, axis=0)  # the reading's words over the sketch's turn
+assert "along the finger" in it.element("cluster").decisions["layout"].decided
+
 # 4. the reader's words carry what the spec has no field for
 s4 = D.from_dict({"piece": {"category": "ring", "type": "ring.fashion.motif", "subtypes": ["ring.bypass"]},
                   "notes": "Wide open wrap ring: four thin pave bands spiralling around the finger",

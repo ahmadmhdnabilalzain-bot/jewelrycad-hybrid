@@ -1,6 +1,7 @@
 """Design intent from a photo's reading and its cached Tripo sketch (tracks F + H, #293 / #295): 0 credits.
 
-usage: uv run python tools/design_intent_run.py --key W2 --readings readings.json [--glb W2.glb] [--photo W2.jpg]
+usage: uv run python tools/design_intent_run.py --key W2 --readings readings.json [--glb W2.glb | --fit W2.fit.json]
+                                               [--photo W2.jpg]
                                                [--us 7] --out analysis/design_intent
 
 The sketch goes through the job's own steps (job.load_glb → step_repair → step_canonicalise: the frame and the
@@ -45,6 +46,7 @@ def main():
     ap.add_argument("--key", required=True)
     ap.add_argument("--readings", default=str(ROOT / "analysis" / "understanding" / "readings.json"))
     ap.add_argument("--glb")
+    ap.add_argument("--fit", help="a stored <key>.fit.json in place of --glb: what the sketch gave, re-designed")
     ap.add_argument("--photo")
     ap.add_argument("--us", type=float, default=7.0)
     ap.add_argument("--karat", type=int, default=18)
@@ -62,9 +64,12 @@ def main():
         bore = (prep.get("canonicalise") or {}).get("id_after_scale_mm") or id_mm
         f = F.fit(Ref(spec=spec, mesh=mesh, photo=a.photo, id_mm=float(bore)))
         (out / f"{a.key}.fit.json").write_text(json.dumps({"prep": prep, "fit": f.to_dict()}, indent=1))
+    elif a.fit:  # the sketch's measurements kept from an earlier run (the sketch itself need not be at hand)
+        f = F.Fit.from_dict(json.loads(Path(a.fit).read_text())["fit"])
     it = I.design_intent(spec, f, id_mm=id_mm, karat=a.karat)
     d = it.to_dict()
     d["inputs"] = {"key": a.key, "glb": Path(a.glb).name if a.glb else None,
+                   "fit": Path(a.fit).name if a.fit and not a.glb else None,
                    "photo": Path(a.photo).name if a.photo else None, "us": a.us,
                    "sketch_used": f is not None, "seconds": round(time.time() - t, 1)}
     (out / f"{a.key}.intent.json").write_text(json.dumps(d, indent=1, ensure_ascii=False))
