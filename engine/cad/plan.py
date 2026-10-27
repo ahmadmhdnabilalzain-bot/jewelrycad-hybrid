@@ -240,7 +240,7 @@ def build_bands(d: dict, report: list) -> list[Part]:
         # a closed band as two open sweeps (OCC's periodic pipe shell is not reliable), one through the head and
         # one through the bottom, overlapping 20° on each side: the assembly's union fuses them
         path = _head_end(shank["path"], shank["params"])
-        op = float(shank["params"].get("head_open_deg") or 0.0)
+        op = 0.0 if shank["params"].get("culet_pocket") else float(shank["params"].get("head_open_deg") or 0.0)
         if op > 0.0:  # open at the head (a low head's culet notch, a butterfly's bypass ends: head_open_deg): one
             # open sweep from +op through the bottom to -op; two overlapping sweeps left sliver seams where their
             # near-coincident surfaces met (H3's band sides, 80-100°)
@@ -553,6 +553,10 @@ RISE_STEP_DEG = 1.0   # the risen band is resampled this fine (the intent's 5 de
 RISE_SECTOR_DEG = 60.0  # the head's metal is looked for over the band within this arc of the head
 
 
+CORNERED = ("princess", "emerald", "asscher", "cushion", "radiant", "baguette", "square")
+POCKET_CLEAR_MM = 0.3     # a culet pocket clears the pavilion by this much
+POCKET_FLOOR_MM = 0.6     # ... and keeps this much metal under it to the bore; else it opens as a round light hole
+POCKET_WALL_MM = 0.3      # ... and never comes nearer than this to the band's side faces (no slot)
 RISE_STONE_CLEAR_MM = 0.1  # a risen shoulder stops this short of any of the head's stones (a pavilion below its plate)
 
 
@@ -561,6 +565,8 @@ def stone_envelope(st):
     (0.45 x its width) and a crown cylinder 0.2 x its width up, placed by its frame."""
     import manifold3d as m3d
     D, W = max(st.size_mm), min(st.size_mm)
+    if st.shape in CORNERED:  # a princess / emerald / cushion reaches its corners, not its sides
+        D = float(np.hypot(*(list(st.size_mm) * 2)[:2]))
     pav, crown = 0.45 * W, 0.2 * W
     body = (m3d.Manifold.cylinder(pav, 0.0, D / 2, 48).translate([0.0, 0.0, -pav])
             + m3d.Manifold.cylinder(crown, D / 2, D / 2, 48))
@@ -660,6 +666,58 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
     report.append({"element": "shank", "rise": f"shoulders risen up to {float(np.max(lift)):.2f} mm into the head "
                                                f"to {reach:.0f} deg, falling back over {SH.RISE_BLEND_DEG:.0f} deg"})
     return d2
+
+
+def culet_pockets(d: dict, asm: Assembly, heads: list, report: list):
+    """A low head over a band that bridges on under it (shank param culet_pocket): the head's own cutters no longer
+    cut the band; each of its stones whose pavilion dips into the band gets a closed pocket instead, the pavilion's
+    cone + POCKET_CLEAR_MM, kept POCKET_WALL_MM inside the band's sides (never a slot). Where under it less than
+    POCKET_FLOOR_MM of metal would stay over the bore, the pocket opens to the bore as a round light hole."""
+    import manifold3d as m3d
+    sh = next(e for e in d["elements"] if e["name"] == "shank")
+    if not sh["params"].get("culet_pocket"):
+        return
+    bands = [p for p in asm.parts if p.role == "shank"]
+    band = m3d.Manifold.batch_boolean([robust_manifold(p.shape, 0.005, 5.0) for p in bands], m3d.OpType.Add)
+    for p in heads:
+        p.cutters = [robust_manifold(c, 0.005, 5.0) - band for c in p.cutters]
+    r0 = d["id_mm"] / 2
+    path = _head_end(sh["path"], sh["params"])
+    w0 = float(path["w"][0])
+    cuts, notes = [], []
+    for p in heads:
+        for st in p.stones:
+            D, W = max(st.size_mm), min(st.size_mm)
+            if st.shape in CORNERED:
+                D = float(np.hypot(*(list(st.size_mm) * 2)[:2]))
+            pav = 0.45 * W + POCKET_CLEAR_MM
+            cone = m3d.Manifold.cylinder(pav, POCKET_CLEAR_MM, D / 2 + POCKET_CLEAR_MM, 48).translate([0.0, 0.0, -pav])
+            cone = cone.transform(stone_frame(st.position, st.direction, st.x_axis)[:3, :4].tolist())
+            if (cone ^ band).is_empty():
+                continue  # this stone's pavilion stays above the band
+            half = w0 / 2 - POCKET_WALL_MM
+            slab = m3d.Manifold.cube([60.0, 2 * half, 60.0], True)
+            if not ((cone - slab) ^ band).is_empty():
+                notes.append(f"{st.shape} {D:.1f}: its pavilion is wider than the band at the top (pocket kept "
+                             f"{POCKET_WALL_MM} inside the sides; raise the head)")
+            cut = cone ^ slab
+            P = np.asarray(st.position, float)
+            n = np.asarray(st.direction, float) / np.linalg.norm(st.direction)
+            culet = P - n * 0.45 * W
+            floor = float(np.hypot(culet[0], culet[2])) - POCKET_CLEAR_MM - r0
+            if floor < POCKET_FLOOR_MM:  # the light hole a designer drills instead
+                hole_r = min(0.5, half * 0.6)
+                a = math.atan2(culet[0], culet[2])
+                hole = m3d.Manifold.cylinder(float(np.hypot(culet[0], culet[2])) - r0 + 1.0, hole_r, hole_r, 32)
+                hole = hole.rotate([0.0, math.degrees(a) + 180.0, 0.0]).translate(list(culet))
+                cut = cut + hole
+                notes.append(f"{st.shape} {D:.1f}: {max(floor, 0):.2f} under the pocket, opened as a Ø{2 * hole_r:.1f} "
+                             "light hole")
+            cuts.append(cut)
+    if cuts:
+        asm.add(Part("culet_pocket", "setting", _empty(), cutters=cuts, meta={"pockets": len(cuts)}))
+    report.append({"element": "shank", "pocket": f"the band bridges under the head; {len(cuts)} culet pocket(s)"
+                                                 + (f"; {'; '.join(notes)}" if notes else "")})
 
 
 def build_posts(d: dict, feet: np.ndarray, name: str, diameter: float) -> Part:
@@ -991,6 +1049,8 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     if heads_built:
         d = rise_shoulders(d, asm, bands, [p for p in asm.parts if p.role in ("head", "setting", "gallery") and p not in bands],
                            report)
+        culet_pockets(d, asm, [p for p in asm.parts if p.role in ("head", "setting", "gallery") and p.role != "shank"],
+                      report)
     for name, part in heads_built.items():
         if (part.meta or {}).get("kind") == "halo" and any(n in frames for n in heads_built if n != name):
             continue  # a halo rides on its centre's posts, joined by its plate
