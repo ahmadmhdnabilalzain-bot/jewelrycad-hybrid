@@ -825,14 +825,24 @@ def cap_stones(pts, nrm, prof: Profile, head: Head, exp: list[dict]) -> list[Sto
                 if nz @ radial < TABLE_RADIAL or not 0.4 * w <= W <= CAP_MAX * w:
                     _why(f"cap at {np.round(c, 1)}: n.radial {nz @ radial:.2f}, W {W:.2f} at scale {w}")
                     continue
-                tip = float(np.max((pts[g] - c) @ nz))
-                gc = c + nz * (tip - (0.5 * (1 - TABLE_RATIO) * math.tan(math.radians(34.5)) + GIRDLE_REL / 2) * W)
+                top = _surface_top(pts[g], c, nz, W)
+                gc = top - nz * (0.5 * (1 - TABLE_RATIO) * math.tan(math.radians(34.5)) + GIRDLE_REL / 2) * W
                 flat = float((nrm[g] @ nz > FLAT_DOT).mean())
                 found.append(StoneFit("round", (round(L, 3), round(W, 3)), tuple(np.round(gc, 4)),
                                       tuple(np.round(nz, 4)), tuple(np.round(ax, 4)), "plate" if flat > 0.6 else "cap",
-                                      round(solid, 3), table=tuple(np.round(c + nz * tip, 4))))
+                                      round(solid, 3), table=tuple(np.round(top, 4))))
             out += _packed(found)
     return out
+
+
+def _surface_top(P, c, n, w):
+    """The stone's top as a point of the sketch itself: of the surface points P within a tenth of the stone's width
+    of the centre line (through c along n), the highest; the nearest to that line when none are."""
+    q = P - c
+    lat = np.linalg.norm(q - np.outer(q @ n, n), axis=1)
+    near = lat <= 0.1 * w
+    i = int(np.argmax(np.where(near, q @ n, -np.inf))) if near.any() else int(np.argmin(lat))
+    return np.asarray(P[i], float)
 
 
 def _packed(stones: list[StoneFit]) -> list[StoneFit]:
@@ -941,6 +951,7 @@ def apex_stone(pts, nrm, prof: Profile, head: Head, e: dict) -> StoneFit | None:
     if shape in ("princess", "asscher", "cushion", "emerald", "radiant") and not table:
         pass  # the plate's own extent is the stone's
     crown_h = (Ws - Wx) / 2 * math.tan(math.radians(34.5)) if table else 0.0
+    c = _surface_top(P, c, nz, Wx)  # the table's own surface point on the outline's centre line
     gc = c - nz * (crown_h + GIRDLE_REL * Ws / 2)
     size = (round(Ws, 3),) * 2 if shape in ("round",) else (round(Ls, 3), round(Ws, 3))
     _why(f"apex: patch {Lx:.2f} x {Wx:.2f} at {np.round(c, 2)}, crown share {crown:.2f} -> {'table' if table else 'plate'}")

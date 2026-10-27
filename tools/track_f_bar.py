@@ -495,7 +495,7 @@ def run_f2a(keys=SAMPLES):
         moved.apply_translation(F2A_SHIFT)
         f2 = F.fit(Ref(spec=_spec(k), mesh=moved, id_mm=f.id_mm), use_photo=False, seed=1)
         own2 = [s for s in f2.stones if s.source not in ("mirror", "layout")]
-        rep_err, unmatched = [], 0
+        rep_err, unmatched, per = [], 0, []
         if own and own2:
             A = np.array([s.position for s in own]) + F2A_SHIFT
             B = np.array([s.position for s in own2])
@@ -504,13 +504,16 @@ def run_f2a(keys=SAMPLES):
             for i, j in zip(ri, ci):
                 if Dm[i, j] < 0.5 * min(own[i].size_mm):
                     rep_err.append(float(Dm[i, j]))
+                    per.append((own[i].source, round(float(Dm[i, j]), 3), np.round(own[i].position, 2).tolist()))
                 else:
                     unmatched += 1
+                    per.append((own[i].source, "unmatched", np.round(own[i].position, 2).tolist()))
             unmatched += abs(len(own) - len(own2))
         row = {"key": k, "path": path, "stones_read": len(own), "table_off_surface": on_surface,
                "repeat_matched": len(rep_err), "repeat_unmatched": unmatched,
                "repeat_max": max(rep_err, default=0.0), "repeat_p50": float(np.median(rep_err)) if rep_err else 0.0,
-               "turn_deg": (f.symmetry.get("frame_turn_deg"), f2.symmetry.get("frame_turn_deg"))}
+               "turn_deg": (f.symmetry.get("frame_turn_deg"), f2.symmetry.get("frame_turn_deg")),
+               "per_stone": per}
         row["centre_max"] = max(on_surface, row["repeat_max"])
         row["pass"] = path["max"] <= F2A_TOL and row["centre_max"] <= F2A_TOL and unmatched == 0
         print(k, json.dumps(row, default=float), flush=True)
