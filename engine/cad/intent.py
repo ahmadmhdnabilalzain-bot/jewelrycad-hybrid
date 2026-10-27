@@ -360,6 +360,7 @@ PAVE_MIN_MM = 0.8      # the smallest melee a fill correction sets
 PAVE_WALL_MM = 0.25
 PAVE_CLAW_GAP_MM = 0.25
 PAVE_ROW_GAP_MM = 0.1
+CULET_NOTCH_MM = 0.4      # a low head: the band's notch clears the pavilion by this much each side
 DOME_OVER_T = 0.55       # a D / court band's dome height over its thickness (H6's built section: 0.15 mm down at
 #                          0.6 of a 1.36 half width, 0.6 at 1.2, on T 2.3)    # between two pave rows across a band: their shared beads  # between French-set stones: the V claw they share    # metal each side of a band's pave row (CONV §3 seat wall)
 SPREAD_MAX_ID = 0.25  # a split's shoulders at most this x ID off centre at the head (W2's rope shoulders ~4 mm)
@@ -724,6 +725,13 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
         over = 0.8 if setting == "prong" else 0.5
         above = (crown + 0.6) if setting == "prong" else over  # the head's top over the girdle
         floor_top = girdle_min + above  # the physical minimum: the culet clears the finger
+        # a head the photo shows flush or low is SET INTO the band (H1, W3, H6; how designers build it): the band stops
+        # at the gallery's sides and the culet drops between the shoulders, clear of the finger but not of the shank
+        # top, so the floor drops by half the shank thickness (cad.plan notches the band under it: head_open_deg)
+        judged_low = ((overrides or {}).get("head_height") or height_class) in ("flush", "low")
+        if judged_low:
+            girdle_min = culet + pav
+            floor_top = girdle_min + above
         des_top = float(rec.head["height_above_finger"]) if "height_above_finger" in rec.head else None
         designer_top = max([v for v in (des_top, hp["top_id"] * id_mm if hp else None) if v] or [floor_top])
         sk_top = fit.head.top_mm * id_mm / fit.id_mm if fit is not None and fit.id_mm else None
@@ -734,6 +742,9 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
             top = {"flush": floor_top, "low": floor_top + 0.3, "medium": floor_top + HEAD_MEDIUM_MM}.get(
                 judged, max(floor_top + lift, designer_top, sk_top or 0.0))
             by, why = "compare", f"the photo-vs-CAD judge: the head sits {judged}"
+        elif judged_low:  # the reading sees a low head: set into the band, never the sketch's or designers' height
+            top = floor_top + (0.0 if height_class == "flush" else 0.3)
+            by, why = "photo", f"the photo reads the head {height_class}: set into the band"
         elif sk_top is not None and floor_top <= sk_top <= SKETCH_TOP_MAX * id_mm:
             top, by, why = sk_top, "sketch", f"the sketch's head top over its own bore ({sk_top / id_mm:.2f} x ID)"
         else:
@@ -741,6 +752,7 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
             by, why = "designer", f"the designers' head height ({designer_top / id_mm:.2f} x ID)"
         why += f"; floor: culet {culet} above the shank top + pavilion {PAVILION.get(g.shape, 0.44)} W + {'crown + prong tips 0.6' if setting == 'prong' else 'bezel lip'} = {floor_top:.2f}"
         girdle = top - above
+        culet_above = girdle - pav  # the culet over the finger
         dec["height"] = Decision(round(top, 3), by, why, f"{CUT}; recommend head_params; rings.json; DESIGN_INTENT.md round 1",
                                  photo=height_class, sketch=round(sk_top, 2) if sk_top else None,
                                  designer=round(designer_top, 2))
@@ -954,6 +966,11 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
         top = float(rec.head["height_above_finger"]) if "height_above_finger" in rec.head else 0.1 * id_mm
         footprint = (bandinfo["wt"], bandinfo["wt"])
     info = {"top": top if top is not None else bandinfo["tt"], "footprint": footprint}
+    if centre is not None and judged_low and culet_above < bandinfo["tt"]:
+        # the culet dips below the band's top: a notch just wide enough for the pavilion where it crosses the band
+        # top, plus CULET_NOTCH_MM; the head's posts still land on the band beside it
+        half = W / 2 * (bandinfo["tt"] - culet_above) / max(pav, 0.1) + CULET_NOTCH_MM
+        info["open_deg"] = round(float(np.degrees(np.arcsin(min(0.9, half / (r0 + bandinfo["tt"]))))), 2)
     return elements, joints, stones, info
 
 
@@ -1401,6 +1418,13 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
             spec.head.height_class = overrides["head_height"]
     els, jts, binfo = band(spec, rec, fit, arch, report, overrides)
     hels, hjts, hst, hinfo = head(spec, rec, fit, arch, binfo, report, overrides)
+    if hinfo.get("open_deg") and not any(e.template.endswith(".arm") for e in els):
+        for e in els:
+            if e.name == "shank":
+                e.params["head_open_deg"] = hinfo["open_deg"]
+                report.append({"element": "shank", "photo": "the head sits low", "sketch": "-",
+                               "intent": f"band notched ±{hinfo['open_deg']}° under the culet, the posts land beside it",
+                               "why": "a low head's pavilion dips below the band's top"})
     if (overrides or {}).get("spread") and hst:
         spread_arms(els, hst, report)
     fit_bypass(els, hst, hinfo, report)

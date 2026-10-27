@@ -52,3 +52,15 @@ if __name__ == '__main__':
     test_stone_rows()
     test_plan_gap_escalates()
     print('PASS')
+
+# gem colours (W3: a pink cushion ordered in CZ rendered white): the ordered type in the photo's colour
+assert job.gem_material('cz', 'pink') == 'pink_cz'
+assert job.gem_material('cz', 'colourless') == 'cubic_zirconia'
+assert job.gem_material('diamond', 'pink') == 'pink_sapphire'
+assert job.gem_material('moissanite', None) == 'moissanite'
+assert job.gem_material('cz', 'blue') == 'sapphire'
+from types import SimpleNamespace as NS  # noqa: E402
+dd = {'stones': [{'group': 0}, {'group': 1}, {'group': None}]}
+job.colour_stones(dd, NS(stones=[NS(colour='pink'), NS(colour='colourless')]), 'cz')
+assert [s.get('material') for s in dd['stones']] == ['pink_cz', 'cubic_zirconia', None], dd
+print('gem colours: OK')

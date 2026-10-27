@@ -1604,6 +1604,35 @@ def cad_stone_rows(gems, stones):
     return rows
 
 
+COLOURED_GEMS = {'pink': 'pink_sapphire', 'red': 'ruby', 'blue': 'sapphire', 'green': 'emerald', 'purple': 'amethyst',
+                 'violet': 'amethyst', 'yellow': 'citrine', 'orange': 'citrine', 'light_blue': 'aquamarine',
+                 'aqua': 'aquamarine', 'peach': 'morganite'}
+ORDERED_GEMS = {'cz': 'cubic_zirconia', 'diamond': 'diamond', 'lab_diamond': 'lab_diamond', 'moissanite': 'moissanite'}
+
+
+def gem_material(stone_type, colour):
+    """The render material of one stone group: the ordered stone type in the colour the photo shows (W3: a pink
+    cushion ordered in CZ renders pink CZ, never white). Colourless keeps the ordered type; a colour with no matching
+    stone of that type renders as the coloured gem the photo reads (render/library.py GEMS)."""
+    c = str(colour or 'colourless').lower().replace(' ', '_').replace('-', '_')
+    base = ORDERED_GEMS.get(str(stone_type or 'cz').lower(), str(stone_type or 'diamond'))
+    if c in ('colourless', 'white', 'clear', 'none', ''):
+        return base
+    if c == 'pink' and base == 'cubic_zirconia':
+        return 'pink_cz'
+    return COLOURED_GEMS.get(c, base)
+
+
+def colour_stones(d, spec, stone_type):
+    """Every intent stone gets its group's material (cad.plan reads s['material'])."""
+    groups = getattr(spec, 'stones', None) or []
+    for s in d.get('stones', []):
+        g = s.get('group')
+        if isinstance(g, int) and 0 <= g < len(groups):
+            s['material'] = gem_material(stone_type, getattr(groups[g], 'colour', None))
+    return d
+
+
 def step_cad_build(d, karat, stones):
     """Every element built and unioned (cad.plan.build → to_mesh): (mesh, gems, stone rows)."""
     P = _need('cad.plan', '#288')
@@ -1660,7 +1689,7 @@ def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat):
 
 
 def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo, job_dir, intent=None,
-                 judge=None, design='design', colour='yellow'):
+                 judge=None, design='design', colour='yellow', stone_type='cz'):
     """The full-CAD steps for a ring: (mesh, gems, stone_rows, inlay_solids, seat_settings), or None to escalate to
     the mesh path (the failed step's record says why). With a judge, the build is compared with the photo and
     rebuilt with the judge's corrections, at most cad.compare.ROUNDS times; what still differs is reported in the
@@ -1673,6 +1702,7 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
                   required=False, module_name='cad.intent')
     if d is None:
         return None
+    colour_stones(d, spec, stone_type)
     built = steps.run('cad_build', step_cad_build, d, karat, stones, required=False, module_name='cad.plan')
     if built is None:
         return None
@@ -1690,6 +1720,8 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
             overrides.update(ov)
             d2 = steps.run(f'cad_intent_{rnd + 1}', step_cad_intent, spec, fit, target_id, karat, job_dir, None,
                            dict(overrides), required=False, module_name='cad.intent')
+            if d2:
+                colour_stones(d2, spec, stone_type)
             b2 = d2 and steps.run(f'cad_build_{rnd + 1}', step_cad_build, d2, karat, stones, required=False,
                                   module_name='cad.plan')
             if not b2:
@@ -1824,7 +1856,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                                                                               ring_size, (pre, mask))
         else:
             built = cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, pre or photo, job_dir,
-                                 intent, judge, design, colour) if cad else None
+                                 intent, judge, design, colour, stone_type) if cad else None
             if cad and built is None:
                 failed = next((r for r in reversed(steps.records) if r['step'].startswith('cad_')), None)
                 report['cad_escalation'] = {'step': failed and failed['step'], 'why': failed and failed['report'],
