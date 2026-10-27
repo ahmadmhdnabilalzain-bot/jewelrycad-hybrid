@@ -670,5 +670,275 @@
     ]
    }
   ]
+ },
+ "H3": {
+  "key": "H3",
+  "status": "ok",
+  "faces": 280756,
+  "stones": 19,
+  "castability_reused": true,
+  "verdict": "escalate",
+  "failing": [
+   "detail"
+  ],
+  "rejects": [
+   {
+    "check": "detail",
+    "what": "less detail: turn p95 18.52 deg > 5.0 (coarsest 2 mm cell: chord 1.0 um)",
+    "where": [
+     -8.35,
+     -0.33,
+     -4.57
+    ],
+    "value": 18.52,
+    "bar": 5.0,
+    "unit": ""
+   }
+  ],
+  "summary": "quality gate: escalate (detail: less detail: turn p95 18.52 deg > 5.0 (coarsest 2 mm cell: chord 1.0 um) 18.52 vs bar 5.0 at (-8.35, -0.33, -4.57) mm)",
+  "seconds": {
+   "stones": 9.31,
+   "gauges": 0.0,
+   "finish_measure": 3.27,
+   "surface": 5.05,
+   "detail": 0.74,
+   "total": 18.52
+  },
+  "wall_seconds": 18.5,
+  "polish": {
+   "noise_um": 0.162,
+   "plain_frac": 0.3712,
+   "bar_um": 0.4
+  },
+  "stone_rows": [
+   {
+    "stone": 0,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.0463,
+    "max_gap_deg": 0.9,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 1,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.061,
+    "max_gap_deg": 0.9,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 2,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.0538,
+    "max_gap_deg": 0.8,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 3,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.0604,
+    "max_gap_deg": 0.9,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 4,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.0648,
+    "max_gap_deg": 1.0,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 5,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.0679,
+    "max_gap_deg": 0.7,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 6,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.0623,
+    "max_gap_deg": 0.9,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 7,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.0563,
+    "max_gap_deg": 0.8,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 8,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.051,
+    "max_gap_deg": 1.0,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 9,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.0499,
+    "max_gap_deg": 0.8,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 10,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.054,
+    "max_gap_deg": 0.8,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 11,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.0612,
+    "max_gap_deg": 1.0,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 12,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.0629,
+    "max_gap_deg": 1.2,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 13,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.0547,
+    "max_gap_deg": 1.1,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 14,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.0595,
+    "max_gap_deg": 0.8,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 15,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.0636,
+    "max_gap_deg": 1.0,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 16,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.0682,
+    "max_gap_deg": 1.0,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 17,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.0666,
+    "max_gap_deg": 1.1,
+    "retained": true,
+    "problems": []
+   },
+   {
+    "stone": 18,
+    "shape": "round",
+    "size_mm": [
+     1.0
+    ],
+    "setting": "butterfly",
+    "metal_share": 0.0611,
+    "max_gap_deg": 0.8,
+    "retained": true,
+    "problems": []
+   }
+  ]
  }
 }
