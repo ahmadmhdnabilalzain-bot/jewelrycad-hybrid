@@ -1,6 +1,6 @@
 # Checkpoint: project ON HOLD (2026-10-26), RESUMED 2026-10-27
 
-> **Resumed 2026-10-27 (ledger #63).** One Claude session does the work. The routines below stay paused, and no other agents run. Every workflow is `workflow_dispatch` only, so nothing runs on Namespace unless Claude dispatches it by hand. Tests, CAD builds and renders run in the Claude session. This replaces resume steps 1–2.
+> **Resumed 2026-10-27 (ledger #63).** A coordinator session runs 5 parallel Claude agents (ledger #64). The routines below stay paused. Every workflow is `workflow_dispatch` only, so nothing runs on Namespace unless Claude dispatches it by hand. Tests, CAD builds and renders run in the Claude session. This replaces resume steps 1–2.
 
 The founder paused the project on 2026-10-26 to start a different one (ledger #62). This file is the single place to
 resume from. Read it first, then FOUNDER_INSTRUCTIONS.md (rows #1–#62), PLAN.md and `analysis/FULL_CAD.md`.
