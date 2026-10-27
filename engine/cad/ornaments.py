@@ -731,14 +731,17 @@ STONE_FLOWER = {
     "tip_mm": 0.35,     # a petal's point beyond its last cup: W1's star flowers, ~6 mm across
     "tip_r": 0.12,      # the point's radius (castable tip, CONV §4 floor 0.2 Ø)
     "cup_depth": 1.2,   # the cup under the girdle: deep enough to reach the row it sits on (stone 0.3 above it)
+    "taper_deg": 25.0,  # a petal's sides slope in under its girdles (a lofted blade, not a stack of tubes)
+    "petal_gap_deg": 20.0,  # stones whose directions from the centre differ more than this are different petals
 }
 
 
 def stone_flower(stones: list, centre, name: str = "flower"):
-    """A flower of stones: a cup under each stone's girdle, each petal's last cup drawn out to a point away from the
-    centre (the photo's star); the cups overlap and fuse, and the plan's seats cut each stone's bearing and light
-    hole through its cup. stones: intent dicts (shape, size_mm, position = girdle centre, direction). Built in
-    manifold3d: OCC's union of the tangent cups and cones does not always close (W1's flowers at -35 deg).
+    """A flower of stones: each petal one smooth lofted blade under its line of stones (the hull of a tapered cup
+    under each girdle and the point the petal is drawn out to, away from the centre: the photo's star), the centre
+    stone in its own tapered cup; the plan's seats cut each stone's bearing and light hole through the metal.
+    Separate vertical cups read as stacked tubes at 100 % (W1's proof). stones: intent dicts (shape, size_mm,
+    position = girdle centre, direction). Built in manifold3d (OCC's union of tangent cups did not always close).
     Returns a Part (role ornament, manifold3d shape)."""
     import manifold3d as m3d
 
@@ -747,30 +750,60 @@ def stone_flower(stones: list, centre, name: str = "flower"):
     if not stones:
         raise ValueError(f"{name}: a flower without its stones")
     c = np.asarray(centre, float)
-    far = max(float(np.linalg.norm(np.asarray(s_["position"], float) - c)) for s_ in stones)
-    seg = 48
+    P = np.array([s_["position"] for s_ in stones], float)
+    far = float(np.linalg.norm(P - c, axis=1).max())
+    seg = 64
     F = STONE_FLOWER
+    nf = np.mean([np.asarray(s_.get("direction") or [0, 0, 1], float) for s_ in stones], axis=0)
+    nf /= np.linalg.norm(nf)
+    e1 = np.cross(nf, [1.0, 0, 0] if abs(nf[0]) < 0.9 else [0, 1.0, 0])
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(nf, e1)
+    groups: dict = {}
+    ang = {}
+    for k, q in enumerate(P):
+        v = q - c - nf * float((q - c) @ nf)
+        if np.linalg.norm(v) < 0.35 * far:
+            groups.setdefault("centre", []).append(k)
+        else:
+            ang[k] = math.degrees(math.atan2(v @ e2, v @ e1)) % 360
+    order = sorted(ang, key=ang.get)   # petals: runs of stones whose directions from the centre are close
+    g = 0
+    for a, b in zip(order, order[1:] + order[:1]):
+        groups.setdefault(g, []).append(a)
+        if (ang[b] - ang[a]) % 360 > STONE_FLOWER["petal_gap_deg"]:
+            g += 1
+    if len(order) > 1 and g > 0 and (ang[order[0]] - ang[order[-1]]) % 360 <= STONE_FLOWER["petal_gap_deg"]:
+        groups.setdefault(0, []).extend(groups.pop(g, []))   # the run that wraps past 0°
     shapes = []
-    for s_ in stones:
-        q = np.asarray(s_["position"], float)
-        n = np.asarray(s_.get("direction") or [0, 0, 1], float)
-        n /= np.linalg.norm(n)
-        dd = min(s_["size_mm"])
-        zl = H.girdle_z(s_["shape"], dd) + H.proportions(s_["shape"], dd)["girdle"] / 2
-        M = stone_frame(q, n, None, (0.0, 0.0, zl))  # the stone's seat frame: girdle at z = zl, table +z
-        z_top = zl + 0.12  # the cup's rim just over the girdle: the beads close it over the crown
-        h = F["cup_depth"]
-        cup = m3d.Manifold.cylinder(h, dd / 2 + F["cup_wall"], dd / 2 + F["cup_wall"], seg).translate([0, 0, z_top - h])
-        shapes.append(cup.transform(M[:3].tolist()))
-        v = q - c
-        v -= n * float(v @ n)
-        if np.linalg.norm(v) > far - 0.1:  # a petal's last stone: its cup drawn out to a point (the photo's star)
-            v /= np.linalg.norm(v)
-            base = q - n * (h * 0.5 - (z_top - zl))
-            cone = m3d.Manifold.cylinder(dd / 2 + F["tip_mm"], 0.42 * dd, F["tip_r"], seg)
-            shapes.append(cone.transform(stone_frame(base, v)[:3].tolist()))
+    for key, idx in groups.items():
+        pieces = []
+        for k in idx:
+            s_ = stones[k]
+            q = P[k]
+            n = np.asarray(s_.get("direction") or [0, 0, 1], float)
+            n /= np.linalg.norm(n)
+            dd = min(s_["size_mm"])
+            zl = H.girdle_z(s_["shape"], dd) + H.proportions(s_["shape"], dd)["girdle"] / 2
+            M = stone_frame(q, n, None, (0.0, 0.0, zl))  # the stone's seat frame: girdle at z = zl, table +z
+            z_top = zl + 0.12  # the rim just over the girdle: the beads close it over the crown
+            h = F["cup_depth"]
+            r_top = dd / 2 + F["cup_wall"]
+            r_bot = max(0.35 * dd, r_top - h * math.tan(math.radians(F["taper_deg"])))
+            cup = m3d.Manifold.cylinder(h, r_bot, r_top, seg).translate([0, 0, z_top - h])
+            pieces.append(cup.transform(M[:3].tolist()))
+            v = q - c
+            v -= n * float(v @ n)
+            if key != "centre" and np.linalg.norm(v) > far - 0.1:   # the petal's point beyond its last stone
+                v /= np.linalg.norm(v)
+                base = q - n * (h * 0.5 - (z_top - zl))
+                cone = m3d.Manifold.cylinder(dd / 2 + F["tip_mm"], 0.42 * dd, F["tip_r"], seg)
+                pieces.append(cone.transform(stone_frame(base, v)[:3].tolist()))
+        shapes.append(m3d.Manifold.batch_hull(pieces) if key != "centre" else
+                      m3d.Manifold.batch_boolean(pieces, m3d.OpType.Add))
     out = m3d.Manifold.batch_boolean(shapes, m3d.OpType.Add)
-    return _part(name, out, cups=len(stones), stone_mm=min(stones[0]["size_mm"]), cup_wall=F["cup_wall"],
+    return _part(name, out, cups=len(stones), petals=len([k for k in groups if k != "centre"]),
+                 stone_mm=min(stones[0]["size_mm"]), cup_wall=F["cup_wall"],
                  source="W1's star flowers; CONV §4 melee cups 0.25-0.35")
 
 
