@@ -569,9 +569,9 @@ def graded_fill(O: np.ndarray, frame_d: float, infill_d: float, scroll_r: float 
     dist_edge = np.array([edge.distance(Point(p)) for p in G])
     inside = np.array([inner.contains(Point(p)) for p in G])
     placed = []   # (centre, r)
-    # a C-scroll's outer turn closes in by one turn spacing as it goes round, so its circles may overlap by half
-    # that: the turns of two neighbours then interleave without crossing
-    lap = infill_d + 0.5 * sep
+    # a C-scroll's outer turn closes in by one turn spacing as it goes round, so its circles may overlap by part of
+    # that (0.35 of it: at 0.5 some turns crossed and OCC's fuse over-counted the volume 3.5 %)
+    lap = infill_d + 0.35 * sep
     for r in radii:
         rc = r + infill_d / 2                      # the outer turn's outer edge
         while True:
@@ -690,6 +690,55 @@ def flower(n_petals: int = 5, petal_l: float = 4.0, petal_w: float = 2.6, tilt_d
                                           angleDegrees2=90))
     return _part(name, _solid(_union(shapes)), petals=n_petals, layers=layers, petal_l=petal_l, petal_w=petal_w,
                  hub_d=hub_d)
+
+
+# a flower of stones (W1: five petals, each a line of stones, round a centre stone): the metal under them
+STONE_FLOWER = {
+    "cup_wall": 0.3,    # a stone's cup wall at the girdle (CONV §4: 0.25-0.35 for melee cups)
+    "tip_mm": 0.35,     # a petal's point beyond its last cup: W1's star flowers, ~6 mm across
+    "tip_r": 0.12,      # the point's radius (castable tip, CONV §4 floor 0.2 Ø)
+    "cup_depth": 1.2,   # the cup under the girdle: deep enough to reach the row it sits on (stone 0.3 above it)
+}
+
+
+def stone_flower(stones: list, centre, name: str = "flower"):
+    """A flower of stones: a cup under each stone's girdle, each petal's last cup drawn out to a point away from the
+    centre (the photo's star); the cups overlap and fuse, and the plan's seats cut each stone's bearing and light
+    hole through its cup. stones: intent dicts (shape, size_mm, position = girdle centre, direction). Built in
+    manifold3d: OCC's union of the tangent cups and cones does not always close (W1's flowers at -35 deg).
+    Returns a Part (role ornament, manifold3d shape)."""
+    import manifold3d as m3d
+
+    from cad import heads as H
+    from cad.plan import stone_frame
+    if not stones:
+        raise ValueError(f"{name}: a flower without its stones")
+    c = np.asarray(centre, float)
+    far = max(float(np.linalg.norm(np.asarray(s_["position"], float) - c)) for s_ in stones)
+    seg = 48
+    F = STONE_FLOWER
+    shapes = []
+    for s_ in stones:
+        q = np.asarray(s_["position"], float)
+        n = np.asarray(s_.get("direction") or [0, 0, 1], float)
+        n /= np.linalg.norm(n)
+        dd = min(s_["size_mm"])
+        zl = H.girdle_z(s_["shape"], dd) + H.proportions(s_["shape"], dd)["girdle"] / 2
+        M = stone_frame(q, n, None, (0.0, 0.0, zl))  # the stone's seat frame: girdle at z = zl, table +z
+        z_top = zl + 0.12  # the cup's rim just over the girdle: the beads close it over the crown
+        h = F["cup_depth"]
+        cup = m3d.Manifold.cylinder(h, dd / 2 + F["cup_wall"], dd / 2 + F["cup_wall"], seg).translate([0, 0, z_top - h])
+        shapes.append(cup.transform(M[:3].tolist()))
+        v = q - c
+        v -= n * float(v @ n)
+        if np.linalg.norm(v) > far - 0.1:  # a petal's last stone: its cup drawn out to a point (the photo's star)
+            v /= np.linalg.norm(v)
+            base = q - n * (h * 0.5 - (z_top - zl))
+            cone = m3d.Manifold.cylinder(dd / 2 + F["tip_mm"], 0.42 * dd, F["tip_r"], seg)
+            shapes.append(cone.transform(stone_frame(base, v)[:3].tolist()))
+    out = m3d.Manifold.batch_boolean(shapes, m3d.OpType.Add)
+    return _part(name, out, cups=len(stones), stone_mm=min(stones[0]["size_mm"]), cup_wall=F["cup_wall"],
+                 source="W1's star flowers; CONV §4 melee cups 0.25-0.35")
 
 
 # --- Lattice ---------------------------------------------------------------------------------------------------
@@ -849,6 +898,9 @@ BUTTERFLY = {
     "girdle_below_top": 0.06,  # a pavé stone's girdle centre under the wall top (the crown stands proud)
     "base_above_finger": 0.6,  # the wall's foot over the finger (inside the band's 1.0, so the band ends fuse)
     "refine_mm": 0.25,      # edge length before bending: sagitta 0.25² / (8 R) < 0.001 mm on a ring
+    "half_span": 5.6,       # H3: the butterfly ~0.6 of the ring's outside across (7.5 spanned the whole top)
+    "wall_h_max": 2.2,      # a wing's wall stands at most this tall (2.8 read as a slab; the photo ~2 × the wall)
+    "open_k": 1.15,         # the band stops this many half spans (as arc) from the top: its ends rise visibly
 }
 # a wing per (side, which): root on the body, axis angle from +X (deg), length and width as fractions of the
 # butterfly's half span; the -X side mirrors these
@@ -909,7 +961,8 @@ def pave_on_loop(xy: np.ndarray, stone_d: float, z: float, root_clear: float = B
     return np.c_[x, y, np.full(n, z)]
 
 
-def butterfly(half_span: float = 7.5, wall_h: float = 2.8, wall_t: float = BUTTERFLY["wall"], stone_d: float = 1.0,
+def butterfly(half_span: float = BUTTERFLY["half_span"], wall_h: float = BUTTERFLY["wall_h_max"],
+              wall_t: float = BUTTERFLY["wall"], stone_d: float = 1.0,
               pave=("+fore", "+hind"), bend_r: float | None = None, name: str = "butterfly"):
     """A butterfly of plate-walled wings in its own frame (x across the wings, y along the body, z up from the
     walls' foot): four teardrop wings rooted on a slim body, the `pave` wings ("+fore", "-hind", ...) wider and
@@ -978,11 +1031,11 @@ def bend(shape, R: float):
     return shape.warp_batch(lambda v: f(np.asarray(v)))
 
 
-def butterfly_open_deg(id_mm: float, half_span: float = 7.5) -> float:
-    """Where the band stops on each side of a butterfly head (degrees from the top): its end is under the outer
-    third of the wings, and rises into one of them."""
+def butterfly_open_deg(id_mm: float, half_span: float = BUTTERFLY["half_span"]) -> float:
+    """Where the band stops on each side of a butterfly head (degrees from the top): just past the wing tips, so
+    each end visibly curves up into its wing and the two pass each other (a bypass, H3)."""
     R = id_mm / 2 + BUTTERFLY["base_above_finger"]
-    return round(math.degrees(0.66 * half_span / R), 2)
+    return round(math.degrees(BUTTERFLY["open_k"] * half_span / R), 2)
 
 
 def butterfly_head(d: dict, e: dict):
@@ -996,12 +1049,12 @@ def butterfly_head(d: dict, e: dict):
     r0 = d["id_mm"] / 2
     R = r0 + BUTTERFLY["base_above_finger"]
     top = float(p.get("top_above_finger") or 3.4)
-    half = float(p.get("half_span") or 7.5)
+    half = float(p.get("half_span") or BUTTERFLY["half_span"])
     st = [s for s in d.get("stones", []) if s.get("part") == e["name"]]
     stone_d = float(np.median([min(s["size_mm"]) for s in st])) if st else 1.0
     pave = tuple(p.get("pave_wings") or ("+fore", "+hind"))
-    part, stones, loops = butterfly(half, top - BUTTERFLY["base_above_finger"], stone_d=stone_d, pave=pave,
-                                    bend_r=R, name=e["name"])
+    wall_h = min(top - BUTTERFLY["base_above_finger"], BUTTERFLY["wall_h_max"])
+    part, stones, loops = butterfly(half, wall_h, stone_d=stone_d, pave=pave, bend_r=R, name=e["name"])
     op = float(sh["params"].get("head_open_deg") or butterfly_open_deg(d["id_mm"], half))
     risers = []
     for sgn, wing in ((1, "+hind"), (-1, "-fore")):
@@ -1013,7 +1066,7 @@ def butterfly_head(d: dict, e: dict):
         xy = loops[wing]
         x_e = sgn * R * math.radians(op)
         k = int(np.argmin(np.hypot(xy[:, 0] - x_e, xy[:, 1] - y_end)))
-        B, _ = bend_point(np.r_[xy[k], 0.45 * (top - BUTTERFLY["base_above_finger"])], R)
+        B, _ = bend_point(np.r_[xy[k], 0.45 * wall_h], R)
         tA = np.array([-sgn * math.cos(a_end), 0.0, math.sin(a_end)])   # along the band, toward the top
         L = float(np.linalg.norm(B - A))
         tB = (B - A) / L
