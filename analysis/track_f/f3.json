@@ -38,16 +38,16 @@
    "mirrored": 0,
    "centre_max": 3.7416702754850605e-05,
    "size_max": 2.8401767000474365e-05,
-   "shapes_ok": 0,
+   "shapes_ok": 6,
    "shapes": [
-    "oval",
-    "oval",
-    "oval",
-    "oval",
-    "oval",
-    "oval"
+    "pear",
+    "pear",
+    "pear",
+    "pear",
+    "pear",
+    "pear"
    ],
-   "pass": false
+   "pass": true
   },
   {
    "id": "M04",
@@ -103,14 +103,14 @@
    "mirrored": 0,
    "centre_max": 3.253993748886815e-05,
    "size_max": 3.5073963834619803e-05,
-   "shapes_ok": 0,
+   "shapes_ok": 4,
    "shapes": [
-    "oval",
-    "oval",
-    "oval",
-    "oval"
+    "pear",
+    "pear",
+    "pear",
+    "pear"
    ],
-   "pass": false
+   "pass": true
   },
   {
    "id": "M08",
@@ -167,16 +167,16 @@
    "mirrored": 0,
    "centre_max": 3.45063608897878e-05,
    "size_max": 3.335939971638169e-05,
-   "shapes_ok": 0,
+   "shapes_ok": 6,
    "shapes": [
-    "oval",
-    "oval",
-    "oval",
-    "oval",
-    "oval",
-    "oval"
+    "pear",
+    "pear",
+    "pear",
+    "pear",
+    "pear",
+    "pear"
    ],
-   "pass": false
+   "pass": true
   },
   {
    "id": "M12",
@@ -239,14 +239,14 @@
    "mirrored": 0,
    "centre_max": 4.5250129318632383e-05,
    "size_max": 2.9876002124229473e-05,
-   "shapes_ok": 0,
+   "shapes_ok": 4,
    "shapes": [
-    "oval",
-    "oval",
-    "oval",
-    "oval"
+    "pear",
+    "pear",
+    "pear",
+    "pear"
    ],
-   "pass": false
+   "pass": true
   },
   {
    "id": "M16",
@@ -309,14 +309,14 @@
    "mirrored": 0,
    "centre_max": 6.617226538288421e-05,
    "size_max": 2.9873407723979284e-05,
-   "shapes_ok": 0,
+   "shapes_ok": 4,
    "shapes": [
-    "oval",
-    "oval",
-    "oval",
-    "oval"
+    "pear",
+    "pear",
+    "pear",
+    "pear"
    ],
-   "pass": false
+   "pass": true
   },
   {
    "id": "M20",
@@ -373,16 +373,16 @@
    "mirrored": 0,
    "centre_max": 4.0746211347258256e-05,
    "size_max": 4.794031043431346e-05,
-   "shapes_ok": 0,
+   "shapes_ok": 6,
    "shapes": [
-    "oval",
-    "oval",
-    "oval",
-    "oval",
-    "oval",
-    "oval"
+    "pear",
+    "pear",
+    "pear",
+    "pear",
+    "pear",
+    "pear"
    ],
-   "pass": false
+   "pass": true
   },
   {
    "id": "M24",
@@ -408,6 +408,7 @@
   "placed": 10,
   "from_mesh": 10,
   "ovals": 10,
+  "ovals_by_outline": 8.0,
   "stones": [
    {
     "shape": "oval",
