@@ -1164,29 +1164,47 @@ def butterfly_open_deg(id_mm: float, half_span: float = BUTTERFLY["half_span"]) 
 
 
 def band_riser(P: np.ndarray, w: float, t: float, profile: str = "d", edge: float = 0.1):
-    """The band carried on past its end along P (the section's centre line, ring frame): the shank library's own
-    section (cad.shanks._profile_points: the same polygon and corner round, its inner edge on the line P - t/2
-    radially), set at the band's end exactly as the band's sweep sets it, then swept rotation-minimising, so it
-    leaves the band's end without a step (a round riser, then a rounded rectangle, left the band's end face proud:
-    H3 rounds 3 and 4). The library's own binormal-mode sweep tessellated a riser that leans along the finger into
-    850 k slivers (the D dome's finer sampling, after the track C merge)."""
+    """The band carried on past its end along P (the section's centre line, ring frame), as a manifold3d tube: the
+    shank library's own section (cad.shanks._profile_points, sampled every 0.05; its inner edge on the line
+    P - t/2 radially), set at the band's end exactly as the band's sweep sets it (cad.shanks._frames), carried
+    along P on rotation-minimising frames every 0.1 and capped. No step at the band's end (a round riser, then a
+    rounded rectangle, left the end face proud: H3 rounds 3 and 4); built as a mesh because OCC tessellated swept
+    risers of the new 3°-facet D section into 0.9-1.7 M slivers (a crumpled joint on H3's sheet)."""
+    import manifold3d as m3d
+
     from cad import shanks as SH
-    from cad.plan import SHANK_TO_RING, _moved
-    P = resample(P, 0.2)
+    from cad.plan import SHANK_TO_RING
+    P = resample(P, 0.1)
     rad = P * [1, 0, 1]
     rad /= np.linalg.norm(rad, axis=1, keepdims=True)
     inner = P - rad * t / 2
     L = np.c_[inner[:, 0], inner[:, 2], -inner[:, 1]]          # ring → the shank library's frame (finger Z, head +Y)
-    _, r0, s0 = SH._frames(L)
-    poly, rnd = SH._profile_points(w, t, profile, edge)
-    # the section as one closed spline through the polygon resampled every 0.05 (its corners rounded by the spline
-    # within the band's own corner round): a polygon of 3° dome facets swept into a face per facet and tessellated
-    # into slivers
+    _, r0, _ = SH._frames(L)
+    T, N, B = frames(L, up=r0[0])                              # N starts radial, B = T x N along the finger
+    poly, _ = SH._profile_points(w, t, profile, edge)
     Q = resample(np.c_[np.asarray(poly, float), np.zeros(len(poly))], 0.05, closed=True)[:, :2]
-    prof = _spline(np.array([L[0] + r0[0] * dr + s0[0] * da for dr, da in Q]), True)
-    spine = _spline(L, False)
-    solid = cq.Solid.sweep(prof, [], spine, makeSolid=True, isFrenet=False, transitionMode="right")
-    return _moved(solid, SHANK_TO_RING)
+    k, n = len(Q), len(L)
+    V = (L[:, None, :] + N[:, None, :] * Q[None, :, 0:1] + B[:, None, :] * Q[None, :, 1:2]).reshape(-1, 3)
+    faces = []
+    for i in range(n - 1):
+        for j in range(k):
+            a, b, c, d = i * k + j, i * k + (j + 1) % k, (i + 1) * k + j, (i + 1) * k + (j + 1) % k
+            faces += [(a, c, b), (b, c, d)]
+    c0, c1 = len(V), len(V) + 1
+    V = np.vstack([V, L[0] + N[0] * Q[:, 0].mean() + B[0] * Q[:, 1].mean(),
+                   L[-1] + N[-1] * Q[:, 0].mean() + B[-1] * Q[:, 1].mean()])
+    faces += [(c0, (j + 1) % k, j) for j in range(k)] + [(c1, (n - 1) * k + j, (n - 1) * k + (j + 1) % k) for j in range(k)]
+    F = np.asarray(faces, np.int64)
+    V = (np.c_[V, np.ones(len(V))] @ SHANK_TO_RING.T)[:, :3]
+    tm = trimesh.Trimesh(V, F, process=False)
+    trimesh.repair.fix_winding(tm)       # the caps' fans wound to agree with the tube's quads
+    if tm.volume < 0:
+        tm.invert()
+    out = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(tm.vertices, np.float32),
+                                tri_verts=np.asarray(tm.faces, np.uint32)))
+    if out.status().name != "NoError" or out.volume() <= 0:
+        raise ValueError(f"band_riser: not a solid ({out.status()})")
+    return out
 
 
 def run_end_beads(stones: list) -> list:
@@ -1275,7 +1293,8 @@ def butterfly_head(d: dict, e: dict):
         risers.append(band_riser(P, w_end, t_end, prof, float(sh["params"].get("edge_round") or 0.12)))
     import seats
     import manifold3d as m3d
-    shape = m3d.Manifold.batch_boolean([part.shape] + [seats.cq_to_manifold(r, 0.005, math.radians(5)) for r in risers],
+    shape = m3d.Manifold.batch_boolean([part.shape] + [r if isinstance(r, m3d.Manifold) else
+                                                       seats.cq_to_manifold(r, 0.005, math.radians(5)) for r in risers],
                                        m3d.OpType.Add)
     out = _part(e["name"], shape, **dict(part.meta, open_deg=op, risers=[w for _, w in targets]))
     out.retainers = run_end_beads(stones)
