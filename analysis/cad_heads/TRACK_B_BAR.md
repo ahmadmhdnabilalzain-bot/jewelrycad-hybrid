@@ -2,6 +2,20 @@
 
 Built by `engine/cad/heads.py`, measured by `uv run python tools/track_b_bar.py --jobs 4 --json out.json` (114 variants: head family x cut x 3 sizes; B1-B6 on the built solid; B5 on the cut table). Full run in-session; the 18 claw / halo emerald, radiant and asscher rows were re-run after the tab-tip change (the only rows it touches). Raw numbers: `track_b_bar.json`.
 
+## B7: catalogue sheets
+
+Every head family × cut of the bar at the medium size (38 variants), each mounted on a plain US 7 band, 18k yellow,
+rendered in-session by the job's Blender scene (preview preset, hero view), in both render options:
+
+| option | whole ring | the heads at detail scale |
+|---|---|---|
+| with stones | `catalogue_bar.jpg` | `catalogue_bar_heads.jpg` |
+| metal only (empty seats) | `catalogue_bar_metal.jpg` | `catalogue_bar_metal_heads.jpg` |
+
+`uv run python analysis/cad_heads/catalogue.py OUT --bar [--metal-only]`. All 76 renders: one watertight body each, no
+error (`report_bar.json`, `report_bar_metal.json`). The princess renders as a brilliant (chevron pavilion mains,
+`render.brilliant_fancy_mesh`), not a step cut.
+
 **Summary:** {'B1': '114/114', 'B2': '114/114', 'B3': '114/114', 'B4': '51/51', 'B6': '114/114', 'B5': '9/9', 'errors': 0}
 
 | head | cut | size | W×L | stones | B1 seated / floating | B2 max in metal | B3 prong / bead / top | B4 vs designer | B6 body / cast / finish |
