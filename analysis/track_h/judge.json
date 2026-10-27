@@ -33,5 +33,22 @@
   },
   "verdict": "match",
   "reason": "a thin bypass whose passes frame an eye with an 8-stone leaf cluster, as the photo; the cluster stands higher than the photo's and the upper pass waves less"
+ },
+ "H3": {
+  "sheet": "data/h/compare/H3/compare/round_0/sheet.jpg",
+  "sheet_sha": "a6f61146573b49cb",
+  "round": 0,
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 2,
+   "details": 2,
+   "legibility": 4,
+   "signature": 3
+  },
+  "verdict": "partial",
+  "reason": "a butterfly on a thin band with stone-set wing outlines, but flat, oversized and heavy-walled where the photo's wings are open, raised wire loops"
  }
 }
