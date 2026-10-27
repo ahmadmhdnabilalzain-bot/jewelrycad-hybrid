@@ -59,6 +59,9 @@ CUT_STANDARDS = {
     "radiant": {"table": (0.61, 0.69), "depth": (0.61, 0.67)}, "asscher": {"table": (0.61, 0.68), "depth": (0.60, 0.68)},
 }
 GIRDLE = (0.02, 0.045)
+# the faceting each cut is rendered with: a princess is a square brilliant (chevron pavilion mains), the emerald and
+# asscher step cuts (render.stone_render_mesh)
+FACETING = {"round": "brilliant", "princess": "brilliant", "emerald": "step", "asscher": "step"}
 
 # B4: the designer seats (analysis/seats/results.json, SEATS_RESULTS.md) as ratios of the stone
 DESIGNER = {"cup": {"file": "1 (180).stl", "D": 1.5, "rim": 0.729, "bore": 0.411, "depth": 0.184 / 1.5},
@@ -74,6 +77,7 @@ BEZEL_LIP = (0.15, 0.5)  # the wall over the girdle top that the setter burnishe
 
 def b5() -> list[dict]:
     import export
+    import render
     from cad import heads as H
     rows = []
     for sh, std in CUT_STANDARDS.items():  # the cuts the heads build, and the renderer's stone of the same cut
@@ -92,6 +96,9 @@ def b5() -> list[dict]:
             for k in ("crown_deg", "pavilion_deg"):
                 if not std[k][0] <= r[k] <= std[k][1]:
                     r["fails"].append(f"{k} {r[k]} not in {std[k]}")
+        r["faceting"] = ("brilliant" if sh == "round" or sh in render.BRILLIANT_FANCY else "step")
+        if sh in FACETING and r["faceting"] != FACETING[sh]:
+            r["fails"].append(f"rendered as a {r['faceting']} cut, the standard {sh} is a {FACETING[sh]}")
         if export.CUTS.get(sh, export.CUTS["round"]) != H.CUTS[sh]:
             r["fails"].append(f"the rendered stone (export.CUTS {export.CUTS.get(sh)}) is not the seated one")
         r["ok"] = not r["fails"]
@@ -368,10 +375,11 @@ def table(rows, b5_rows) -> str:
             f"{ok_cell(r, 'B3')} {b3['prong_d']} / {b3['bead_d'] and round(b3['bead_d'], 3)} / "
             f"{b3['top_min']}–{b3['top_max']} | {b4s} | {ok_cell(r, 'B6')} {b6['bodies']} / {b6['castability']} / "
             f"{'pass' if b6['house_level'] else 'FAIL ' + ','.join(b6['failing'])} |")
-    lines += ["", "| cut | table | crown | girdle | pavilion | depth | crown° | pavilion° | B5 |", "|---|---|---|---|---|---|---|---|---|"]
+    lines += ["", "| cut | table | crown | girdle | pavilion | depth | crown° | pavilion° | faceting | B5 |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
     for r in b5_rows:
         lines.append(f"| {r['cut']} | {r['table']} | {r['crown']} | {r['girdle']} | {r['pavilion']} | {r['depth']} | "
-                     f"{r.get('crown_deg', '')} | {r.get('pavilion_deg', '')} | {'✅' if r['ok'] else '❌ ' + '; '.join(r['fails'])} |")
+                     f"{r.get('crown_deg', '')} | {r.get('pavilion_deg', '')} | {r['faceting']} | {'✅' if r['ok'] else '❌ ' + '; '.join(r['fails'])} |")
     return "\n".join(lines)
 
 
