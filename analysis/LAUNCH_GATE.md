@@ -107,9 +107,30 @@ with `tools/launch_gate_local.py`. Each design runs the same `tools/launch_gate.
    to balance the next run). The coordinator copies RESULTS.md over `analysis/launch_gate/RESULTS.md`, writes the
    "what it means" column, and opens the follow-up issues from `issues.json` by hand.
 
-Not covered in-session: the live judge (`--vision anthropic`, it needs the API secret: the launch run itself),
-publishing to the `launch-gate` and `regression-suite` releases (escalated jobs' regression items stay in
-`jobs/launch_gate/<run>/regression_items`), and part C (`tools/launch_gate_c.py`).
+**Part C in-session, with the real judge as one dispatched step.** Every part C judgment is applied at report time
+(`launch_gate_c.refresh` re-reads `part_c/judgments.json`, `render_judgments.json`, `ab_judgments.json`), so only the
+judging needs the secret:
+
+1. Sessions: `launch_gate_local.py c-plan --shards n`, `c-run --shard i/n --run r18` (the training pairs' designer
+   STLs are fetched once over REST from `training_originals.zip` and extracted with unzip + unar; holdouts run their
+   engine side only, their designer side stays phase0 `score-c`), bundles `local/<run>/c-shard-i-of-n.json`.
+2. The coordinator gathers the bundles **and** the part C folders (`jobs/launch_gate/<run>/c_out`; they hold the
+   renders, so for several sessions each one runs `c-pack` on its own shard and the coordinator dispatches once per
+   zip, or one session runs all pairs) and runs `launch_gate_local.py c-pack --run r18 --out c_judge_inputs.zip`:
+   the photo, each side's metal-only views and the A/B sheet, sides named only x/y (blind).
+3. The coordinator puts the zip on a release and dispatches **`launch-gate-judge`** (`release: <tag>`; 2 cores, no CAD,
+   0 Tripo credits, about 6 Anthropic requests per compared pair: 2 fidelity, 2 render, 1 A/B, 1 house).
+   `tools/launch_gate_judge.py` writes the three judgment files in the recorded format (`judge: anthropic:<model>`)
+   to `c_judgments.zip` on the same release.
+4. `launch_gate_local.py c-merge --judgments <unzipped c_judgments> --out jobs/launch_gate/r18/c_report
+   analysis/launch_gate/local/r18` → `PART_C_REPORT.md`, `part_c.json`. Without `--judgments` the recorded
+   (session) judgments apply.
+
+The live judge of parts A/B is **not** separable this way: `design_match` runs inside every guarded-job attempt and
+steers the retry ladder, so a part A/B launch run with `--vision anthropic` stays the dispatched `launch-gate` run.
+
+Not covered in-session: publishing to the `launch-gate` and `regression-suite` releases (escalated jobs' regression
+items stay in `jobs/launch_gate/<run>/regression_items`) and the follow-up issues (from the merged `issues.json`).
 
 **Dry run** (3 pieces on `main` `911cecb`, one 15 GB / 4-core session): see the table in `analysis/launch_gate/local/dry3/README.md`.
 

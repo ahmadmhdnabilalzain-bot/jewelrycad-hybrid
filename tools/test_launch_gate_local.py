@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parents[1] / 'engine'))
 import launch_gate as G  # noqa: E402
 import launch_gate_local as L  # noqa: E402
 
@@ -98,6 +99,77 @@ def test_fetch_refuses_unknown_and_targets():
     print('fetch: unknown designs and holdout targets refused')
 
 
+def test_part_c_pack_judge_merge(tmp):
+    """c-pack → the real-judge step (fake API judges) → c-merge --judgments: the judgments land on the right side,
+    the sheet names never say which side is the engine, and the report applies them."""
+    import zipfile
+    from PIL import Image
+    import ab_judge as A
+    import judge as J
+    import launch_gate_c as C
+    import launch_gate_judge as LJ
+    import render_judge as RJ
+    pid = next(r['id'] for r in C.plan()['pairs'] if r['runnable'] and r['kind'] == 'training')
+    row = next(r for r in C.plan()['pairs'] if r['id'] == pid)
+    cdir, c_in = tmp / 'c_out', tmp / 'c_in'
+    d = cdir / pid
+    img = Image.new('RGB', (64, 64), (200, 160, 60))
+    for sub in ('render_engine', 'render_designer', 'sheets'):
+        (d / sub).mkdir(parents=True)
+    for side in ('engine', 'designer'):
+        for v in ('hero', 'top'):
+            img.save(d / f'render_{side}' / f'{pid}-{side}-{v}.png')
+    img.save(d / 'sheets' / f'{pid}_ab.jpg')
+    (c_in / pid).mkdir(parents=True)
+    img.save(c_in / pid / row['source']['photo'])
+    res = {'id': pid, 'kind': 'training', 'piece': row['piece'], 'outcome': 'worse',
+           'engine': {'render': {'files': [f'{pid}-engine-hero.png', f'{pid}-engine-top.png']}},
+           'designer': {'render': {'files': [f'{pid}-designer-hero.png', f'{pid}-designer-top.png']}},
+           'ab': {'sheet': f'{pid}_ab.jpg', 'key': A.order(pid)}}
+    (d / 'result.json').write_text(json.dumps(res))
+    man = L.c_pack('t', tmp / 'c_judge_inputs.zip', cdir=cdir, c_in=c_in)
+    ent = man['pairs'][pid]
+    assert set(ent['sides']) == {'x', 'y'} and ent['ab']
+    with zipfile.ZipFile(tmp / 'c_judge_inputs.zip') as z:
+        names = z.namelist()
+        z.extractall(tmp / 'in')
+    assert not any('engine' in n or 'designer' in n for n in names if n != 'manifest.json'), names
+
+    class Fake:  # one fake for the three Anthropic providers
+        name = 'anthropic:fake'
+
+        def judge(self, cands, ref, key=None):
+            s = {k: 3 for k in J.RUBRIC_CRITERIA}
+            return J.parse_judgment(s | {'verdict': J.MATCH, 'reason': key}, self.name)
+
+        def judge_render(self, im, metal, stones, key=None):
+            return RJ.parse_render_judgment({k: 4 for k in RJ.RENDER_CRITERIA} | {'gem_realism': None,
+                                                                                    'verdict': 'CATALOGUE'}, self.name)
+
+        def judge_ab(self, sheet, key):
+            return A.parse_ab({'factory': 'A', 'buyer': 'A', 'finish': 'tie', 'reason': 'x'}, self.name)
+
+        def judge_house(self, ours, refs, key):
+            return A.parse_house({'finish': 4, 'render': 4, 'indistinguishable': False}, self.name)
+
+    house = tmp / 'house'
+    house.mkdir()
+    img.save(house / 'ref_00.png')
+    (house / 'house.json').write_text(json.dumps([{'file': 'ref_00.png'}]))
+    f = Fake()
+    out = LJ.judge_all(tmp / 'in', house, tmp / 'judged', vision=f, render=f, ab=f)
+    assert not out['errors'], out['errors']
+    assert set(out['judgments']) == {f'{pid}:engine', f'{pid}:designer'} == set(out['render'])
+    assert set(out['ab']) == {pid} == set(out['house'])
+    rec = json.loads((tmp / 'judged' / 'judgments.json').read_text())['judgments'][f'{pid}:engine']
+    assert J.parse_judgment(rec, rec['judge']).weighted == 3 and rec['judge'] == 'anthropic:fake'
+    # the recorded format round-trips through the report's own decode
+    C.AB_JUDGMENTS = tmp / 'judged' / 'ab_judgments.json'
+    dec = C.decode_ab(pid, res['ab'])
+    assert dec['preferred']['factory'] == A.order(pid)['A'] and dec['house']['finish'] == 4
+    print(f'part C: c-pack → judge (6 calls on {pid}) → recorded format, blind file names')
+
+
 if __name__ == '__main__':
     test_shards_cover_every_design_once()
     with tempfile.TemporaryDirectory() as t:
@@ -105,4 +177,6 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as t:
         test_bundle_and_merge(Path(t))
     test_fetch_refuses_unknown_and_targets()
+    with tempfile.TemporaryDirectory() as t:
+        test_part_c_pack_judge_merge(Path(t))
     print('ok')
