@@ -63,4 +63,12 @@ from types import SimpleNamespace as NS  # noqa: E402
 dd = {'stones': [{'group': 0}, {'group': 1}, {'group': None}]}
 job.colour_stones(dd, NS(stones=[NS(colour='pink'), NS(colour='colourless')]), 'cz')
 assert [s.get('material') for s in dd['stones']] == ['pink_cz', 'cubic_zirconia', None], dd
+# a pale pink / peach / champagne read renders the pale peach-pink CZ (W2: 'pale pink oval stones')
+assert job.gem_material('cz', 'champagne') == job.gem_material('cz', 'peach') == 'peach_cz'
+assert job.gem_material('diamond', 'champagne') == 'morganite'
+dd = {'stones': [{'group': 0}]}
+job.colour_stones(dd, NS(stones=[NS(colour='pink', setting_detail=None)], notes='~10 pale pink oval stones'), 'cz')
+assert dd['stones'][0]['material'] == 'peach_cz', dd
+import render as _R  # noqa: E402
+assert _R.gem_key('peach_cz') == 'peach_cz'
 print('gem colours: OK')
