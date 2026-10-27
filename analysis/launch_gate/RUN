@@ -1,6 +1,5 @@
 recorded
-only: pavedome
-# run 19 (#348, partial): pavedome at the final preset after #346/#347 (two-option render report, the matrix bar in verify) and #348 (seat match: set pavé stones, own-seat pits, tile-slit bead gaps). Locally on preview: 0 empty seats, metal-only 8/8 catalogue, every other check passes.
+only: fivestone
 # run 17 (#241, partial): fivestone with the bar ring rebuilt on the main path, the band's waist outside the bar ends (engine/bar_ring.py WAIST; fivestone+bar_ring judged MATCH).
 # run 16 local: H6 DELIVERED at attempt 0 (MATCH 3.70, ID 17.315, 5.46 g, 1 watertight body, castability WARN,
 # 6 catalogue renders). Both designs verified locally (gate runners congested); the only: line is removed.
