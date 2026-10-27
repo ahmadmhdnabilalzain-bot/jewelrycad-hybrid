@@ -16,6 +16,24 @@ rendered in-session by the job's Blender scene (preview preset, hero view), in b
 error (`report_bar.json`, `report_bar_metal.json`). The princess renders as a brilliant (chevron pavilion mains,
 `render.brilliant_fancy_mesh`), not a step cut.
 
+## B8: packed clusters (W2, H2; the coordinator's addition)
+
+`engine/cad/intent.py cluster_slots` packs a cluster's stones edge to edge (0.06 mm) in a marquise outline. Rows
+run across the long axis; each row is a run of touching stones; a row one stone wider or narrower nests half a
+stone over, and equal rows nest or stack. Row widths rise then fall a stone at a time, or end in a tip stone set on
+a 3-row. The outline is mirror-symmetric about the finger's mid-plane when the reading is, and lies the way the
+reading's words say, else the way the sketch's stones fit, else along the sketch envelope. The stones are never
+pulled toward the sketch. `plan.build_cluster_open` gives the claws `heads.retainer_top` and domed tips, keeps the
+ordered stone material, and stands the cluster on posts from its outermost basket wires over the band.
+
+| sample | layout | no overlap / every stone touching | seated (B1) | in metal (B2) | claw tops (B3) | bodies | compare head_outline (photo / CAD) |
+|---|---|---|---|---|---|---|---|
+| W2 (10 ovals 5 x 4) | rows 1-2-3-3-1, 13.1 x 24.9 mm along the finger | yes / yes (0.06) | 10/10, 0 floating | 0.0 % | 0.73-0.75 over the girdle | 1 | marquise / marquise (was cross) |
+| H2 (8 rounds 1.4) | rows 1-2-2-2-1 along the band | yes / yes (0.06) | 8/8, 0 floating | 0.72 % | 0.80 over the seat | 1 | marquise / marquise (was oval) |
+
+Open (not track B): H2's cluster should turn with the bypass eye's diagonal (the head frame knows only along / across
+the band); W2's band shows a torn groove (track C's rope arms); W2's pink CZ reads more saturated than the photo.
+
 **Summary:** {'B1': '114/114', 'B2': '114/114', 'B3': '114/114', 'B4': '51/51', 'B6': '114/114', 'B5': '9/9', 'errors': 0}
 
 | head | cut | size | W×L | stones | B1 seated / floating | B2 max in metal | B3 prong / bead / top | B4 vs designer | B6 body / cast / finish |
