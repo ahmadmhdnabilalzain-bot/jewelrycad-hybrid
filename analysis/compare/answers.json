@@ -2888,6 +2888,51 @@
     "stones_per_petal": 0
    }
   },
+  "1be6be42e9cea2b9": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "thin",
+    "centre_stones": 1,
+    "defects": "short posts show under the halo; otherwise none",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "medium",
+    "head_outline": "rectangle",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 14,
+    "pave_rows": 1,
+    "pave_size": "most",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track H session, round 1 (2026-10-27): the halo head now sits on the shoulders, a little higher than the photo's",
+   "photo": {
+    "band_layout": "single",
+    "band_width": "thin",
+    "centre_stones": 1,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "low",
+    "head_outline": "rectangle",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 14,
+    "pave_rows": 1,
+    "pave_size": "most",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "2716abaa913ca005": {
    "cad": {
     "band_layout": "single",
