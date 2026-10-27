@@ -644,7 +644,6 @@ def table_stones(mesh, d_range=(0.6, 25.0), plates: bool = True) -> list[StoneFi
         sel = on_a ^ on_b
         if sel.sum() < 6:
             continue
-        inner = np.where(on_a[sel], a[sel], b[sel])
         outer = np.where(on_a[sel], b[sel], a[sel])
         faces = np.flatnonzero(lab == c)
         nz = (fn[faces] * area[faces, None]).sum(0)
@@ -744,12 +743,13 @@ CAP_BASE = 1.2       # the head's own shape: a Gaussian this x the stone wide, t
 CAP_PEAK = 0.45      # one stone per peak: peaks closer than this x the stone width are one
 CAP_SOLID = 0.8      # a stone region is a filled oval
 CAP_UNROLL_MM = 1.5  # the band's outer surface is unrolled at the bore radius + this
+CAP_STABLE_MM = 0.08  # a cap found again within this on the half-pixel grid is kept (both readings averaged)
 CAP_MAX = 3.0        # a sketch's stones run up to this x the reading's width (W2: 2.5x, its head came out oversized)
 CAP_HALF = 0.5       # a cap's proud part: above half its prominence over its valley
 CAP_HALF_WIDTH = 0.8  # the proud part's width over the stone's (a melted dome, between a paraboloid's 0.71 and a sphere's 0.87)
 
 
-def _cap_regions(U, V, H, w, px):
+def _cap_regions(U, V, H, w, px, phase: float = 0.0):
     """Stones as the peaks of a height map H over (U, V) at the scale of a stone `w` wide: prongs and beads opened
     away, the piece's own large-scale shape taken off, one marker per peak, regions grown out to the valleys
     between stones (watershed on the height, so touching stones split along however shallow a valley). Returns
@@ -757,7 +757,7 @@ def _cap_regions(U, V, H, w, px):
     from scipy import ndimage
     from skimage import measure, morphology, segmentation
     # a grid fixed to the frame, not to the data: where the sketch sits on the pixels does not move its stones
-    u0, v0 = (math.floor(U.min() / px) - 2) * px, (math.floor(V.min() / px) - 2) * px
+    u0, v0 = (math.floor(U.min() / px) - 2 + phase) * px, (math.floor(V.min() / px) - 2 + phase) * px
     iu = ((U - u0) / px).astype(int)
     iv = ((V - v0) / px).astype(int)
     img = np.full((iu.max() + 3, iv.max() + 3), -np.inf)
@@ -810,30 +810,48 @@ def cap_stones(pts, nrm, prof: Profile, head: Head, exp: list[dict]) -> list[Sto
         for idx, U, V, H in maps:
             if len(idx) < 100:
                 continue
+            phases = []
+            for phase in (0.0, 0.5):  # the same map on a grid moved half a pixel: a stone must be found on both
+                phases.append(_caps_on(pts, nrm, idx, U, V, H, w, px, phase))
             found = []
-            for sel, solid, area, proud in _cap_regions(U, V, H, w, px):
-                g = idx[sel]
-                if solid < CAP_SOLID:
-                    _why(f"cap at {np.round(pts[g].mean(0), 1)}: solidity {solid:.2f}")
-                    continue
-                c, nz, _, ax = _ellipse(pts[g], nrm[g])
-                gp = idx[proud]
-                _, npr, (L, W), ax = _ellipse(pts[gp], nrm[gp])
-                if float((nrm[gp] @ npr > FLAT_DOT).mean()) < 0.6:  # a dome: its proud part is narrower than it
-                    L, W = L / CAP_HALF_WIDTH, W / CAP_HALF_WIDTH
-                radial = np.array([c[0], 0.0, c[2]]) / max(math.hypot(c[0], c[2]), 1e-9)
-                if nz @ radial < TABLE_RADIAL or not 0.4 * w <= W <= CAP_MAX * w:
-                    _why(f"cap at {np.round(c, 1)}: n.radial {nz @ radial:.2f}, W {W:.2f} at scale {w}")
-                    continue
-                c = _mean_shift(pts, c, nz, W)
-                top = _surface_top(pts[g], c, nz, W)
-                gc = top - nz * (0.5 * (1 - TABLE_RATIO) * math.tan(math.radians(34.5)) + GIRDLE_REL / 2) * W
-                flat = float((nrm[g] @ nz > FLAT_DOT).mean())
-                found.append(StoneFit("round", (round(L, 3), round(W, 3)), tuple(np.round(gc, 4)),
-                                      tuple(np.round(nz, 4)), tuple(np.round(ax, 4)), "plate" if flat > 0.6 else "cap",
-                                      round(solid, 3), table=tuple(np.round(top, 4))))
+            for s0 in phases[0]:
+                d = [np.linalg.norm(np.subtract(s0.table, s1.table)) for s1 in phases[1]]
+                if d and min(d) <= CAP_STABLE_MM:
+                    s1 = phases[1][int(np.argmin(d))]
+                    s0.table = tuple(np.round((np.asarray(s0.table) + s1.table) / 2, 4))
+                    s0.position = tuple(np.round((np.asarray(s0.position) + s1.position) / 2, 4))
+                    found.append(s0)
+                else:
+                    _why(f"cap at {np.round(s0.table, 1)}: not found again on the half-pixel grid")
             out += _packed(found)
     return out
+
+
+def _caps_on(pts, nrm, idx, U, V, H, w, px, phase):
+    """The stones of one height map (cap_stones) on a grid moved by `phase` pixels."""
+    found = []
+    for sel, solid, area, proud in _cap_regions(U, V, H, w, px, phase):
+        g = idx[sel]
+        if solid < CAP_SOLID:
+            _why(f"cap at {np.round(pts[g].mean(0), 1)}: solidity {solid:.2f}")
+            continue
+        c, nz, _, ax = _ellipse(pts[g], nrm[g])
+        gp = idx[proud]
+        _, npr, (L, W), ax = _ellipse(pts[gp], nrm[gp])
+        if float((nrm[gp] @ npr > FLAT_DOT).mean()) < 0.6:  # a dome: its proud part is narrower than it
+            L, W = L / CAP_HALF_WIDTH, W / CAP_HALF_WIDTH
+        radial = np.array([c[0], 0.0, c[2]]) / max(math.hypot(c[0], c[2]), 1e-9)
+        if nz @ radial < TABLE_RADIAL or not 0.4 * w <= W <= CAP_MAX * w:
+            _why(f"cap at {np.round(c, 1)}: n.radial {nz @ radial:.2f}, W {W:.2f} at scale {w}")
+            continue
+        c = _mean_shift(pts, c, nz, W)
+        top = _surface_top(pts[g], c, nz, W)
+        gc = top - nz * (0.5 * (1 - TABLE_RATIO) * math.tan(math.radians(34.5)) + GIRDLE_REL / 2) * W
+        flat = float((nrm[g] @ nz > FLAT_DOT).mean())
+        found.append(StoneFit("round", (round(L, 3), round(W, 3)), tuple(np.round(gc, 4)),
+                              tuple(np.round(nz, 4)), tuple(np.round(ax, 4)), "plate" if flat > 0.6 else "cap",
+                              round(solid, 3), table=tuple(np.round(top, 4))))
+    return found
 
 
 def _mean_shift(P, c, n, w, steps: int = 6):
@@ -931,7 +949,7 @@ def apex_stone(pts, nrm, prof: Profile, head: Head, e: dict) -> StoneFit | None:
         n = UN[nb].mean(0)
         n /= np.linalg.norm(n)
         d0 = float(U[nb].mean(0) @ n)
-        k = 0
+        k, sel = 0, None
         for it in range(1 + APEX_REFIT):
             if it:  # refit the plane to the patch so far: a seed's own neighbourhood tilts with the sketch's crumple
                 c0 = U[sel].mean(0)
@@ -965,12 +983,29 @@ def apex_stone(pts, nrm, prof: Profile, head: Head, e: dict) -> StoneFit | None:
         off = math.hypot(cxy[0], cxy[1] - y_axis)
         sc = area * min(fill, 1.0) * math.exp(-(off / (0.35 * e["w"])) ** 2)
         if best is None or sc > best[3]:
-            best = (area, sel, n, sc)
+            best = (area, sel, n, sc, on)
         if tried.mean() > 0.6:
             break
     if best is None or best[0] < (0.25 * e["w"]) ** 2:
         return None
-    area, sel, n, _ = best
+    area, sel, n, _, on = best
+    # re-centred on the plane's own points (a flat-kernel mean shift): which seed's patch won moves its border, not
+    # the middle of the flat it lies in
+    r_eq = math.sqrt(area / math.pi)
+    c = U[sel].mean(0)
+    Q = U[on]
+    for _ in range(10):
+        lat = (Q - c) - np.outer((Q - c) @ n, n)
+        m = np.linalg.norm(lat, axis=1) <= r_eq
+        if m.sum() < 30:
+            break
+        step = lat[m].mean(0)
+        c = c + step
+        if np.linalg.norm(step) < 0.005:
+            break
+    lat = (Q - c) - np.outer((Q - c) @ n, n)
+    near = np.linalg.norm(lat, axis=1) <= r_eq
+    sel = np.flatnonzero(on)[near] if near.sum() >= 30 else np.flatnonzero(sel)
     P = U[sel]
     c, nz, (L, W), ax = _ellipse(P, np.tile(n, (len(P), 1)))
     # the outline's real extent along its axes (an ellipse fit of a square or a cushion understates it)
