@@ -884,8 +884,9 @@ def _caps_on(pts, nrm, idx, U, V, H, w, px, phase):
 
 def _mean_shift(P, c, n, w, steps: int = 6):
     """A cap's centre settled on the bump itself, whatever the segmentation's border did: the points within
-    CAP_SHIFT_R x the stone's width of the centre line (inside its own girdle: a packed neighbour stays out) (and a stone's width along it), weighted by their height above the lowest of
-    them, give the next centre; repeated until it stops moving."""
+    CAP_SHIFT_R x the stone's width of the centre line (inside its own girdle: a packed neighbour stays out) and a
+    stone's width along it, weighted by their height above the lowest of them, give the next centre; repeated until
+    it stops moving."""
     c = np.asarray(c, float)
     for _ in range(steps):
         q = P - c
