@@ -1317,10 +1317,10 @@ ROPE_ARM_OD = 1.3       # a rope shoulder wire: Ø of the 2-strand rope (strands
 ROPE_OPEN_FRAC = 0.6    # ... the two wires of a side are fully apart this fraction of the way from the fork to the head
 TWIST_OVER_W = 0.5      # a bypass twist: each shoulder meets the head this x the band's head width off centre
 TWIST_FADE_DEG = 90.0   # ... and is back on the centre line this far from the head (the bottom stays plain)
-EYE_CLAW_MM = 0.30      # an eye bypass: the opening is the head's stones + this each side (their claws sink into the
+EYE_CLAW_MM = 0.50      # an eye bypass: the opening is the head's stones + this each side (their claws sink into the
 #                         passes' inner edges, so the passes carry the head and frame it, as H2's photo)
 EYE_GIRDLE_MM = 0.15    # ... and the passes rise to this under the head's lowest girdle (the stones sit in the eye)
-EYE_TIP_PAST_MM = 2.8   # ... and each tip meets the other pass this far beyond the head's last stone (H2: the eye open past both ends)
+EYE_TIP_PAST_MM = 4.5   # ... and each tip meets the other pass this far beyond the head's last stone (H2: the eye open past both ends)
 
 
 def _smooth01(x):
