@@ -101,5 +101,22 @@
   },
   "verdict": "partial",
   "reason": "a ten-oval cluster on rope split shoulders, but flat and sparse with gaps where the photo's is a dense domed navette raised on the ropes"
+ },
+ "W3": {
+  "sheet": "data/h/compare/W3/compare/round_0/sheet.jpg",
+  "sheet_sha": "16e6ac9744d2be4a",
+  "round": 0,
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 2,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4
+  },
+  "verdict": "match",
+  "reason": "an elongated cushion in four claws inside a pave halo on a thin pave band, as the photo; the head stands high on an open post basket where the photo's sits low"
  }
 }

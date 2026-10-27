@@ -2753,6 +2753,51 @@
   }
  },
  "W3": {
+  "16e6ac9744d2be4a": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "thin",
+    "centre_stones": 1,
+    "defects": "the halo head stands high on an open post basket where the photo's sits low on the band",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "high",
+    "head_outline": "rectangle",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 14,
+    "pave_rows": 1,
+    "pave_size": "most",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track H session, round 0 (2026-10-27): cushion halo on a pave band as the photo; the head stands high on posts",
+   "photo": {
+    "band_layout": "single",
+    "band_width": "thin",
+    "centre_stones": 1,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "low",
+    "head_outline": "rectangle",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 14,
+    "pave_rows": 1,
+    "pave_size": "most",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "2716abaa913ca005": {
    "cad": {
     "band_layout": "single",
