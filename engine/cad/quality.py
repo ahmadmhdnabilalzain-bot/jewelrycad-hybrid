@@ -162,6 +162,22 @@ def inside_convex(body: trimesh.Trimesh, pts, tol: float = 1e-6) -> np.ndarray:
     return out
 
 
+SQUARE_CUTS = ("princess", "emerald", "asscher", "radiant", "baguette", "square", "trillion")
+
+
+def girdle_rho(shape, u, v):
+    """Where (u, v) = (x / half-length, y / half-width) sits against the cut's girdle outline: < 1 inside it, 1 on
+    it. Rounds and ovals are ellipses; square cuts are rectangles, so a corner claw over a princess's corner (an
+    ellipse would put it outside, at 1.41) holds it; a cushion is a rounded square (the 4-norm); pears and marquises
+    use the ellipse, an envelope of their outline."""
+    u, v = np.abs(np.asarray(u, float)), np.abs(np.asarray(v, float))
+    if shape in SQUARE_CUTS:
+        return np.maximum(u, v)
+    if shape == "cushion":
+        return (u ** 4 + v ** 4) ** 0.25
+    return np.hypot(u, v)
+
+
 def max_angular_gap(angles_rad) -> float:
     """The widest gap (degrees) between angles on the circle; 360 for none or one."""
     a = np.sort(np.mod(np.asarray(angles_rad, float), 2 * math.pi))
@@ -308,8 +324,7 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
         rel = T - np.asarray(se.position, float)
         h = rel @ d
         L, W = se.dims
-        rho = np.hypot((rel @ x) / (L / 2), (rel @ y) / (W / 2))  # 1 on the girdle outline (an ellipse: rounds, ovals;
-        #                                                            an envelope for fancies)
+        rho = girdle_rho(se.shape, (rel @ x) / (L / 2), (rel @ y) / (W / 2))  # 1 on the girdle outline
         gap = max_angular_gap(np.arctan2(rel @ y, rel @ x)[rho > 0.3]) if len(T) else 360.0
         # retained: metal over the crown, inside the girdle outline (prong tip, bead, a lip over the crown). A seat
         # wall standing beside the girdle (rho >= 1) holds nothing up, except in a wall setting (bezel, flush,

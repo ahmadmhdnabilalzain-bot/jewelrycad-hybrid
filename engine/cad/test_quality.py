@@ -49,7 +49,9 @@ def moved(s: StonePlacement, dz=0.0, dx=0.0) -> StonePlacement:
 def good():
     out = {}
     for name, part in (("claw", H.claw_head("round", 5.0, 5.0)), ("bezel", H.bezel_head("oval", 7.0, 5.0)),
-                       ("pave", H.pave_field(3.0, 4.0, 1.0))):
+                       ("pave", H.pave_field(3.0, 4.0, 1.0)),
+                       # corner claws over a square cut (H6's princess): its outline is a square, not an ellipse
+                       ("princess", H.claw_head("princess", 6.0, 6.0))):
         rep = Q.stone_checks(metal_of(part), part.stones)
         assert rep["pass"], (name, rep["problems"][:3])
         for r in rep["rows"]:

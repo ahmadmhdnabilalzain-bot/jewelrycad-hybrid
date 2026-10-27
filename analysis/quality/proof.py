@@ -32,6 +32,9 @@ def grade(zpath):
     key = Path(zpath).name.split('_')[0]
     with zipfile.ZipFile(zpath) as z, tempfile.TemporaryDirectory() as tmp:
         rep = json.loads(z.read('job_report.json'))
+        if rep.get('status') == 'failed' or not any(n.endswith('.stl') for n in z.namelist()):
+            return {'key': key, 'status': rep.get('status'), 'verdict': 'n/a',
+                    'summary': f"nothing delivered: the job {rep.get('status')} ({str(rep.get('error'))[:120]})"}
         files = (rep.get('output') or {}).get('files') or {}
         stl = files.get('stl') or next(n for n in z.namelist() if n.endswith('.stl'))
         man = files.get('manifest') or next((n for n in z.namelist() if n.endswith('_manifest.json')), None)
