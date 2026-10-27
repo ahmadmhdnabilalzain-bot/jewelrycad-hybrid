@@ -1606,6 +1606,51 @@
   }
  },
  "W2": {
+  "00f1671aa6c01ec7": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "medium",
+    "centre_stones": 10,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "cluster",
+    "head_height": "medium",
+    "head_outline": "marquise",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "CAD: 10 pale peach-pink ovals packed edge to edge in a marquise pointed at both ends along the finger (rows 1-2-3-3-1), domed shared claws, clean band sides; the shoulders are one band with the rope beside it where the photo splits each into two wires",
+   "photo": {
+    "band_layout": "split",
+    "band_width": "medium",
+    "centre_stones": 10,
+    "defects": "none",
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "medium",
+    "head_outline": "marquise",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "186a66291aa840fe": {
    "cad": {
     "band_layout": "single",
