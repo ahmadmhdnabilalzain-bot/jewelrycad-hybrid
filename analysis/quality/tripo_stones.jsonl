@@ -1,0 +1,4 @@
+{"key": "CB05", "expected": 15, "fitted": 1, "pass": false, "stones_failing": 1, "reasons": {"sunk": 1, "not retained": 1}, "missing": ["missing seats: 1 of the intent's 15 stones placed"], "metal_share_median": 0.575, "seconds": 242.6}
+{"key": "CB03", "expected": 27, "fitted": 8, "pass": false, "stones_failing": 8, "reasons": {"sunk": 8, "not retained": 3}, "missing": ["missing seats: 8 of the intent's 27 stones placed"], "metal_share_median": 0.6161, "seconds": 219.5}
+{"key": "CB09", "expected": 127, "fitted": 1, "pass": false, "stones_failing": 1, "reasons": {"sunk": 1}, "missing": ["missing seats: 1 of the intent's 127 stones placed"], "metal_share_median": 0.7178, "seconds": 790.4}
+{"key": "CB01", "expected": 143, "fitted": 13, "pass": false, "stones_failing": 13, "reasons": {"sunk": 12, "not retained": 9, "not cradled": 1}, "missing": ["missing seats: 13 of the intent's 143 stones placed"], "metal_share_median": 0.6123, "seconds": 131.9}
