@@ -227,6 +227,13 @@ def _smooth_theta(x: np.ndarray, sigma: float) -> np.ndarray:
     return gaussian_filter1d(x, sigma, mode="mirror")
 
 
+def _edge_radius(e: dict, default: float = 0.12) -> float:
+    """An element's edge round: its surface's edge_radius (a flowing part), or its edge_radius_max (a crisp one: the
+    halo's 0.05; the intent's word on the finish), else the template's edge_round, else default."""
+    sf = e.get("surface") or {}
+    return float(sf.get("edge_radius") or sf.get("edge_radius_max") or e["params"].get("edge_round") or default)
+
+
 def build_bands(d: dict, report: list) -> list[Part]:
     els = {e["name"]: e for e in d["elements"]}
     shank = els.get("shank")
@@ -234,7 +241,7 @@ def build_bands(d: dict, report: list) -> list[Part]:
         raise PlanGap("no shank element with a path")
     arms = [e for e in d["elements"] if e["template"].endswith(".arm")]
     prof = PROFILES.get(shank["params"].get("profile"), "flat")
-    edge = float(shank["params"].get("edge_round") or 0.12)
+    edge = _edge_radius(shank)
     parts = []
     if not arms:
         # a closed band as two open sweeps (OCC's periodic pipe shell is not reliable), one through the head and
@@ -336,7 +343,7 @@ def build_bands(d: dict, report: list) -> list[Part]:
         for a in arms:
             ap = _head_end(a["path"], {**shank["params"], **a["params"]})
             seg = _loop(ap, lo=0.0, hi=min(180.0, fork + FORK_OVERLAP_DEG))
-            parts.append(Part(a["name"], "shank", _sweep_band(seg, prof, min(edge, 0.3 * float(a["params"].get("wire_w", 1))),
+            parts.append(Part(a["name"], "shank", _sweep_band(seg, prof, min(_edge_radius(a, edge), 0.3 * float(a["params"].get("wire_w", 1))),
                                                              closed=False),
                               meta={"template": a["template"], "how": f"arm from the head to {fork + FORK_OVERLAP_DEG:.0f}°"}))
     report.append({"element": "bands", "built": [p.name for p in parts], "profile": prof})
@@ -381,7 +388,8 @@ def build_halo(d: dict, e: dict, centre_el: dict, centre_frame: np.ndarray, kara
     L, W = max(L, W), min(L, W)
     own = _stones_of(d, e["name"])
     part = H.halo_head(c.get("shape") or p.get("outline") or "round", L, W, melee_d=float(p["stone"]), karat=karat,
-                       material=(own[0].get("material") if own else None) or "diamond", name=e["name"])
+                       material=(own[0].get("material") if own else None) or "diamond", name=e["name"],
+                       edge=_edge_radius(e, H.HALO_EDGE_MM))
     return H.place(part, centre_frame)
 
 
