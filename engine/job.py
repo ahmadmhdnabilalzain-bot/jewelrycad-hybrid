@@ -1765,6 +1765,14 @@ def colour_stones(d, spec, stone_type):
     return d
 
 
+def step_quality(mesh, gems, karat, cad_info, cast_rep):
+    """The CAD quality gate (engine/cad/quality.py): the delivered mesh graded against its own exact build; a fail is
+    undeliverable (verify.undeliverable_steps)."""
+    Q = _need('cad.quality', '#357')
+    return Q.step_quality(mesh, gems, 'ring', karat, cad_info['cad_mesh'], None, cast_rep, None,
+                          cad_info['expected_stones'])
+
+
 def step_cad_build(d, karat, stones):
     """Every element built and unioned (cad.plan.build → to_mesh): (mesh, gems, stone rows)."""
     P = _need('cad.plan', '#288')
@@ -1863,7 +1871,8 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
                 break
             built = b2
     m, gems, rows = built
-    return keep('cad', m), gems, rows, [], []
+    # the exact build and the intent's stone count, for the quality gate (engine/cad/quality.py, track G)
+    return keep('cad', m), gems, rows, [], [], {'cad_mesh': m, 'expected_stones': len(d.get('stones') or [])}
 
 
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
@@ -1998,7 +2007,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             cad = built is not None
             report['construction'] = 'full_cad' if cad else 'mesh'
             if cad:
-                mesh, gems, stone_rows, inlay_solids, seat_settings = built
+                mesh, gems, stone_rows, inlay_solids, seat_settings, cad_info = built
             else:
                 mesh, gems, stone_rows, inlay_solids, seat_settings = ring_geometry(
                     steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, target_id, shank_mode,
@@ -2025,6 +2034,9 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             keep('castfix', mesh)
         cast = steps.run('castability', step_castability, mesh, None if non_ring else 'ring',
                          module_name='castability')
+        if cad:  # track G: lumpy or soft surfaces, floating or missing stones, sub-floor gauges -> escalate, never deliver
+            steps.run('quality', step_quality, mesh, gems, karat, cad_info, cast, required=False,
+                      module_name='cad.quality')
         if cad:  # a CAD ring is in the export convention already: no pose guess (a spiral has no head to find)
             render_kwargs = {**(render_kwargs or {}), 'conventional': True}
         renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs,
