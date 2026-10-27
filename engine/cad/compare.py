@@ -293,6 +293,8 @@ def corrections(found: list[dict], photo: dict) -> tuple[dict, list[dict]]:
             ov.update(layout="split", arms=n, spread=True)  # the arms pass along the head's sides (W2's shoulders)
         elif lay == "single":
             ov.update(layout="single", arms=1)
+        elif lay == "bypass" and n >= 1:
+            ov.update(layout="bypass", arms=n)  # two lines: an eye (H2); one: a twist past the head (H6)
         else:
             open_ += [m for m in found if m["key"] in ("band_layout", "front_lines")]
     if "motifs" in keys and isinstance(photo.get("motifs"), int):
@@ -315,6 +317,8 @@ def corrections(found: list[dict], photo: dict) -> tuple[dict, list[dict]]:
         ov["head_rails"] = photo["head_rails"]
     if "band_width" in keys and _norm(photo.get("band_width")) == "thin":
         ov["band_section"] = "designer"  # the sketch's blobby section loses to the designers' thin band
+    elif "band_width" in keys and _norm(photo.get("band_width")) == "wide":
+        ov["band_width"] = "wide"  # a wide shank that widens into its head (H1; cad.shanks.flare_w)
     handled = {"band_layout", "front_lines", "motifs", "petals", "stones_per_petal", "head_height", "pave_size",
                "pave_extent", "band_width", "pave_per_side", "pave_rows", "head_rails"}
     open_ += [m for m in found if m["key"] not in handled]
