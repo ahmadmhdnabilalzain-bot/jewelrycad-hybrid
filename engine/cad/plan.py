@@ -331,10 +331,11 @@ def build_centre(d: dict, e: dict, karat: int) -> tuple[Part, np.ndarray]:
     L, W = max(L, W), min(L, W)
     shape = p.get("shape") or s["shape"]
     if e["template"] == "head.bezel":
-        part = H.bezel_head(shape, L, W, karat=karat, name=e["name"])
+        part = H.bezel_head(shape, L, W, karat=karat, material=s.get("material") or "diamond", name=e["name"])
     else:
         rails = int(p.get("rails", 1))
         part = H.claw_head(shape, L, W, n_claws=int(p.get("prongs") or 4), karat=karat, name=e["name"],
+                           material=s.get("material") or "diamond",
                            rails=rails, gallery_rail=bool(p.get("gallery_rail", True)),
                            basket="rails" if rails else "none")
     M = stone_frame(s["position"], s.get("direction") or (0, 0, 1), s.get("x_axis"), _local_stone(part))
@@ -346,8 +347,9 @@ def build_halo(d: dict, e: dict, centre_el: dict, centre_frame: np.ndarray, kara
     p, c = e["params"], centre_el["params"]
     L, W = (list(c["stone"]) + [c["stone"][-1]])[:2]
     L, W = max(L, W), min(L, W)
+    own = _stones_of(d, e["name"])
     part = H.halo_head(c.get("shape") or p.get("outline") or "round", L, W, melee_d=float(p["stone"]), karat=karat,
-                       name=e["name"])
+                       material=(own[0].get("material") if own else None) or "diamond", name=e["name"])
     return H.place(part, centre_frame)
 
 
@@ -365,7 +367,7 @@ def build_cluster(d: dict, e: dict, karat: int) -> tuple[Part, np.ndarray]:
         xa = s.get("x_axis") or (1.0, 0.0, 0.0)
         ang = math.degrees(math.atan2(xa[1], xa[0]))
         spec.append({"shape": s["shape"], "L": L, "W": W, "x": float(q[0]), "y": float(q[1]), "angle": ang})
-    part = H.cluster_head(spec, karat=karat, name=e["name"])
+    part = H.cluster_head(spec, karat=karat, material=st[0].get("material") or "diamond", name=e["name"])
     # the library seats every stone on z = 0 of the head frame; the intent's girdles sit on a gentle dome: the
     # frame goes to the highest girdle so no stone sinks below the intent's height
     z0 = float(P[:, 2].max()) - float(np.mean([s.position[2] for s in part.stones]) if part.stones else 0.0)
