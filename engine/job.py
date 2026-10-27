@@ -1299,14 +1299,16 @@ def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None
     out_dir.mkdir(parents=True, exist_ok=True)
     R = module('render')
     if R is not None and hasattr(R, 'render_job') and R.find_blender() is not None:  # Phase 3b Blender (Cycles)
+        # only the job's own stones (#285, #194): a detected seat the job did not fill stays empty and fails the
+        # with-stones gate, so a render never shows a stone the spec sheet and the STL do not have
         files = R.render_job(mesh, gems, out_dir, metal=gold_colour, karat=karat, name=job_dir.name,
-                             **(render_kwargs or {}))
+                             invent_stones=False, **(render_kwargs or {}))
         # render_job's two-option summary (#302, ledger #53): renders/with_stones/ and renders/metal_only/, one
         # gate per option; the verdict is catalogue only when both options are (#346)
         rep = json.loads((out_dir / 'render_report.json').read_text())
         options = rep.get('options') or {}
         return files, {'renderer': 'blender', 'metal': rep.get('metal'), 'preset': rep.get('preset'),
-                       'render_s': rep.get('render_s'), 'verdict_renders': rep.get('verdict'),
+                       'render_s': rep.get('render_s'), 'verdict_renders': rep.get('verdict'), 'seats': rep.get('seats'),
                        'gate': {opt: {k: o.get(k) for k in ('gate', 'catalogue_views')} for opt, o in options.items()},
                        'files': [str(Path(f).relative_to(job_dir)) for f in files],
                        'verdict': 'pass' if rep.get('verdict') == 'catalogue' else 'fail'}
