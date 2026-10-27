@@ -414,6 +414,7 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
     import cadquery as cq
     from cad import heads as H
     from cad import ornaments as O
+    import seats
     st = _stones_of(d, e["name"])
     if not st:
         raise PlanGap(f"{e['name']}: no stones")
@@ -433,7 +434,7 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
     Wmin = min(i[2] for i in info)
     pd = H.prong_d(Wmin, karat)
     shapes, cutters, stones, rings = [], [], [], []
-    for (shape, L, W, pr, zg), M in zip(info, frames):
+    for (shape, L, W, pr, zg), M, s in zip(info, frames, st):
         R, t = M[:3, :3], M[:3, 3]
         # the basket ring: under the girdle, at 0.8 of the outline (it bears on the pavilion)
         zb = zg - 0.45 * pr["pavilion"]
@@ -442,8 +443,8 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
         shapes.append(O.frame_wire(ring, max(0.7, 0.8 * pd), name="basket").shape)
         cutters.append(_moved(H.seat_cutter(shape, L, W, depth=3.0), M))
         stones.append(StonePlacement(shape, (W,) if shape == "round" else (L, W), tuple(t + R @ [0, 0, zg + pr["girdle"] / 2]),
-                                     tuple(R[:, 2]), "cluster", tuple(R[:, 0]) if shape != "round" else None, "diamond",
-                                     e["name"]))
+                                     tuple(R[:, 2]), "cluster", tuple(R[:, 0]) if shape != "round" else None,
+                                     s.get("material") or "diamond", e["name"]))  # job.colour_stones' material
     # claws: shared where two girdles come within 0.6 mm, single on the open sides
     claws = []
     for i in range(len(outlines)):
@@ -467,11 +468,17 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
             if all(np.linalg.norm(q - cp) > 1.6 * pd for cp, _, _ in claws):
                 claws.append((q, n, (i,)))
     for q, n, owners in claws:
-        crown = max(info[i][3]["crown"] for i in owners)
         dd = pd * (1.15 if len(owners) == 2 else 1.0)
-        tip = q + n * (0.5 * info[owners[0]][3]["girdle"] + 0.35 * crown) + 0.0
+        # the claw's top where the head library puts it (heads.retainer_top, CONVENTIONS §3): 0.6-1.0 over the girdle
+        # top for stones of 3 mm and up, over the seat below that (0.35 x crown left W2's tops 0.23 over the girdle)
+        W_ = min(info[i][2] for i in owners)
+        zt = max(info[i][4] + info[i][3]["girdle"] for i in owners)  # girdle top over the seat
+        zc = max(info[i][4] + info[i][3]["girdle"] / 2 for i in owners)  # q: the girdle centre over the seat
+        tip = q + n * (H.retainer_top(W_, zt, dd, seats.RULES["prong_height"]) - dd / 2 - zc)
         base = q - n * (0.55 * max(info[i][3]["pavilion"] for i in owners))
         shapes.append(O.polywire([tuple(base), tuple(tip)], dd, name="claw").shape)
+        # a domed tip: the polywire's end is cut flat (W2's claws read as flat-topped posts)
+        shapes.append(cq.Workplane("XY").sphere(dd / 2).translate(tuple(tip)).val())
     # the gallery: every basket tied to the cluster along a minimum spanning tree of the stone centres (a bridge
     # wire at basket level wherever the tree's edge is not already a shared claw): no stone hangs on its own
     from scipy.sparse.csgraph import minimum_spanning_tree
@@ -492,8 +499,30 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
     body = cq.Workplane("XY").add(shapes[0])
     for sh_ in shapes[1:]:
         body = body.union(cq.Workplane("XY").add(sh_))
+    # where the cluster stands: over the band (|y| <= 1 mm of the head's middle, where the band runs round the finger),
+    # on the outside of the outermost basket wire on each side (+x / -x, two each), so every post drops radially
+    # into the band clear of every stone. Feet under a culet met no metal once the cluster ended in a single tip
+    # stone (W2's 2nd body); feet at the far ends slanted under the end stones toward the band (6 % of a stone in
+    # metal); feet on a ring's inner side ran through the neighbours' pavilions (H2: 20 %)
+    wire = max(0.7, 0.8 * pd)
+    pts = np.vstack([np.c_[r_, np.full(len(r_), k)] for k, r_ in enumerate(rings)])
+    feet = []
+    for sx in (1.0, -1.0):
+        for lo, hi in ((0.0, 1.0), (-1.0, 0.0)):
+            sel = pts[(pts[:, 1] >= lo) & (pts[:, 1] <= hi)]
+            if not len(sel):
+                continue
+            q = sel[int(np.argmax(sx * sel[:, 0]))]
+            out = np.r_[q[:2] - C[int(q[3])][:2], 0.0]
+            out /= np.linalg.norm(out) + 1e-12
+            feet.append((q[:3] + out * 0.5 * wire).tolist())  # on the wire's outside: the post clears the pavilion
+    if not feet:  # no basket over the band's middle: the outermost stones' outer sides
+        mid = C.mean(0)
+        for k in sorted({int(np.argmax(C[:, 0])), int(np.argmin(C[:, 0]))}):
+            q = rings[k][int(np.argmax(np.linalg.norm(rings[k][:, :2] - mid[:2], axis=1)))]
+            feet.append(q.tolist())
     return Part(e["name"], "head", body, stones, cutters=cutters,
-                meta={"kind": "cluster", "bridges": bridges, "stones": len(stones), "claws": len(claws),
+                meta={"kind": "cluster", "feet": feet, "bridges": bridges, "stones": len(stones), "claws": len(claws),
                       "shared_claws": sum(1 for c in claws if len(c[2]) == 2), "prong_d": round(pd, 3)})
 
 
@@ -520,7 +549,9 @@ def head_feet(part: Part, frame: np.ndarray) -> np.ndarray:
     elif kind == "halo":
         o = np.asarray([st.position for st in part.stones], float)
         return _corners(o, part.meta.get("seat_z", 0.0))
-    else:  # cluster and anything else: the outermost stones, under their pavilions
+    elif m.get("feet"):  # a cluster's own feet, on its outermost baskets (already in the ring frame)
+        return np.asarray(m["feet"], float)
+    else:  # anything else: the outermost stones, under their pavilions
         P = np.asarray([st.position for st in part.stones], float)
         return _corners(P, None) - [0, 0, 0.6 * float(np.mean([min(st.size_mm) for st in part.stones]))]
     R, t = frame[:3, :3], frame[:3, 3]

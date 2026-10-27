@@ -125,10 +125,14 @@ def _profile_points(w, t, profile, edge):
     if profile in ('d', 'comfort'):
         ts = S.PROFILE['d_side'] * t
         dome = S.PROFILE['comfort_dome'] if profile == 'comfort' else 0.0
-        # sampled by angle (dense where the dome turns into the side wall): evenly spaced x left a faceted crease
-        # there that renders as a groove along the whole band (W2)
-        xs = -np.cos(np.linspace(0.0, math.pi, 41))
-        outer = [(ts + (t - ts) * math.sqrt(max(0.0, 1 - x * x)), x * w / 2) for x in xs]
+        # sampled by the normal's angle, 3 deg a facet: evenly spaced x left a faceted crease where the dome turns
+        # into the side wall (W2's groove along the band); an even parameter angle still turned up to (w/2) / (t - ts)
+        # x 4.5 deg there (the quality gate's detail check: H1's shank turn p95 6.1 > 5 deg)
+        A, B = w / 2, max(t - ts, 1e-6)
+        psi = np.linspace(math.pi, 0.0, 61)
+        sc = np.sqrt((A * np.cos(psi)) ** 2 + (B * np.sin(psi)) ** 2)
+        outer = [(ts + B * B * math.sin(p_) / s_, A * A * math.cos(p_) / s_) for p_, s_ in zip(psi, sc)]
+        xs = np.array([da for _, da in outer]) / (w / 2)
         inner = [(dome * x * x, x * w / 2) for x in xs[::-1]] if dome else [(0, w / 2), (0, -w / 2)]
         return outer + inner, 0.0
     raise ValueError(f'unknown profile {profile!r}; one of {S.SECTIONS}')

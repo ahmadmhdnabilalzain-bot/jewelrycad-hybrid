@@ -28,7 +28,9 @@ Output contract for track A (engine/cad/plan.py): `DesignIntent.regions()` lists
 from __future__ import annotations
 
 import json
+import itertools
 import math
+import re
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -270,33 +272,89 @@ CLUSTER_ROWS = {3: [1, 2], 4: [1, 2, 1], 5: [1, 3, 1], 6: [2, 2, 2], 7: [2, 3, 2
                 13: [1, 2, 3, 1, 3, 2, 1], 14: [1, 2, 3, 2, 3, 2, 1], 15: [1, 2, 3, 3, 3, 2, 1]}
 
 
-def cluster_slots(n: int, L: float, W: float, gap: float = 0.06) -> tuple[np.ndarray, str]:
+CLUSTER_ASPECT = 1.6  # length / width of a packed cluster's marquise outline when nothing says otherwise
+
+
+def _diamond_rows(n: int, max_rows: int = 9):
+    """Every row-count sequence of n stones whose widths rise then fall a stone at a time (a row as wide as its
+    neighbour nests half a stone over), or end in a single tip stone set on the middle of a row of 3."""
+    out = []
+
+    def grow(seq, left, falling):
+        if left == 0:
+            out.append(tuple(seq))
+            return
+        if len(seq) >= max_rows:
+            return
+        last = seq[-1]
+        tip_out = [1] if last == 3 and left == 1 else []  # a last single stone set on the middle of a row of 3
+        tip_in = [3] if seq == [1] else []  # a first single stone on the middle of a row of 3
+        for c in (last + 1, last, last - 1, *tip_out, *tip_in):
+            if c < 1 or c > left or (falling and c > last):
+                continue
+            grow(seq + [c], left - c, falling or c < last)
+
+    for first in range(1, n + 1):
+        grow([first], n - first, False)
+    return out
+
+
+def cluster_slots(n: int, L: float, W: float, gap: float = 0.06, aspect: float = CLUSTER_ASPECT,
+                  long_axis: str = "v", mirror: bool = False) -> tuple[np.ndarray, str]:
     """Designer packing of n stones (L along v, W along u), centred, as (u, v) points. 7 is the rose-gold hex
-    rosette (1 + 6, pitch = stone + 0.05-0.07); otherwise staggered rows (a navette / diamond outline), rows along
-    v at the stone length's pitch with the neighbours of a row offset by half a width."""
+    rosette (1 + 6, pitch = stone + 0.05-0.07); otherwise the stones are packed edge to edge in a marquise (navette)
+    outline about `aspect` long along `long_axis` (v: along the finger; u: along the band): rows across the long
+    axis, each row a run of touching stones (pitch stone + gap), a row one stone wider or narrower than its
+    neighbour nested half a stone over at 0.866 x (stone + gap); two rows of the same count either nest half a stone
+    over or stack straight (pitch stone + gap). Every neighbour pair is `gap` apart. Among the row sequences whose
+    widths rise then fall a stone at a time: mirror symmetric about the finger's mid-plane first when `mirror`, then
+    the length / width within 0.6 of the aspect, the narrowest tips (a marquise, not a triangle), the fewest equal
+    rows, symmetric end to end, and the nearest the aspect. (grammar.yaml's 1-2-4-2-1 stacks its 2-rows onto the
+    4-row: the old fix opened the cluster x1.15 and left gaps between every stone, W2's ovals reading as a cross.)"""
     if n == 7 and abs(L - W) < 0.15 * W:
         p = W + gap
         ang = np.radians(np.arange(6) * 60 + 30)
         return np.r_[[[0.0, 0.0]], np.c_[p * np.cos(ang), p * np.sin(ang)]], "hex_1_6 (pairs/rg173)"
-    rows = CLUSTER_ROWS.get(n)
-    if rows is None:
-        k = int(math.ceil(math.sqrt(n)))
-        rows = [k] * (n // k) + ([n % k] if n % k else [])
-    du, dv = W + gap, 0.87 * (L + gap)
-    pts = []
-    for i, m in enumerate(rows):
-        v = (i - (len(rows) - 1) / 2) * dv
-        for j in range(m):
-            pts.append([(j - (m - 1) / 2) * du, v])
-    return np.array(pts), f"rows {rows} (grammar.yaml heads.head.cluster.layouts)"
+    sa, sb = (L, W) if long_axis == "v" else (W, L)  # a stone's size along / across the cluster's long axis
+    da, db = math.sqrt(3) / 2 * (sa + gap), sb + gap
+    best = None
+    for rows in _diamond_rows(n):
+        eq = [t for t in range(len(rows) - 1) if rows[t] == rows[t + 1]]
+        for stack in itertools.product((False, True), repeat=len(eq)):
+            stacked = {t for t, st in zip(eq, stack) if st}
+            offs, a = [0.0], [0.0]
+            for t, (c0, c1) in enumerate(zip(rows, rows[1:])):
+                o = offs[-1]
+                nest = c1 == c0 and t not in stacked  # equal rows nest half a stone over, toward the axis
+                offs.append((o - 0.5 if o > 0 else o + 0.5) if nest else o)
+                tip = abs(c1 - c0) == 2  # a single tip stone straight on the middle stone of a row of 3
+                a.append(a[-1] + ((sa + gap) if t in stacked or tip else da))
+            ab = np.array([(a[r], (offs[r] + j - (c - 1) / 2) * db) for r, c in enumerate(rows) for j in range(c)])
+            ab -= (ab.max(0) + ab.min(0)) / 2
+            ratio = (np.ptp(ab[:, 0]) + sa) / (np.ptp(ab[:, 1]) + sb)
+            uu = ab[:, 1] if long_axis == "v" else ab[:, 0]  # the finger's mid-plane is u = 0
+            other = ab[:, 0] if long_axis == "v" else ab[:, 1]
+            key = lambda x, y: sorted(zip(np.round(x, 6), np.round(y, 6)))  # noqa: E731
+            mirrored = key(uu, other) == key(-uu, other)
+            score = (mirror and not mirrored, int(abs(ratio - aspect) / 0.6), max(rows[0], rows[-1]), len(eq),
+                     len(stacked), rows[0] + rows[-1], rows != rows[::-1], not mirrored, abs(ratio - aspect))
+            if best is None or score < best[0]:
+                best = (score, ab, list(rows), len(stacked))
+    score, ab, rows, n_stacked = best
+    sel = np.c_[ab[:, 1], ab[:, 0]] if long_axis == "v" else ab.copy()  # back to (u, v)
+    return sel, (f"packed edge to edge ({gap:.2f} mm) in a marquise outline about {aspect:.2f} long along "
+                 f"{'the finger' if long_axis == 'v' else 'the band'}: rows {rows}"
+                 + (f", {n_stacked} pair(s) of rows stacked straight" if n_stacked else "")
+                 + ("" if not score[7] else ", a row nested half a stone off the axis")
+                 + (" (no mirror packing of this count)" if score[0] else ""))
 
 
-def align(slots: np.ndarray, P: np.ndarray) -> tuple[np.ndarray, float, float]:
-    """The designer layout turned (0/90/180/270 deg) and shifted onto the sketch's stones: per turn, a few
+def align(slots: np.ndarray, P: np.ndarray, turns=(0, 90, 180, 270)) -> tuple[np.ndarray, float, float]:
+    """The designer layout turned (by each of `turns`, deg) and shifted onto the sketch's stones: per turn, a few
     match-then-translate rounds (the sketch may show only part of the cluster, so its centroid is not the
     cluster's). Returns (slots in the sketch's frame, mean misfit mm, the turn)."""
     best = None
-    for ang in (0, 90, 180, 270):
+    for ang in turns:
         c, s_ = math.cos(math.radians(ang)), math.sin(math.radians(ang))
         S = slots @ np.array([[c, -s_], [s_, c]]).T
         b0 = int(np.argmin(np.linalg.norm(P - P.mean(0), axis=1)))
@@ -854,7 +912,6 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
     elif cluster:
         i, g = max(cluster, key=lambda x: x[1].count)
         L, W = stone_dims(rec, i, g)
-        slots, how = cluster_slots(g.count, L, W)
         src = "designer"
         # the sketch's layout in head-local (u = X, v = Y), divided by its consensus scale
         sk = [s for s in (fit.stones if fit else []) if s.group == i]
@@ -862,46 +919,40 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
         env = None
         if fit is not None and fit.head.width_y_mm > 0:
             env = fit.head.width_x_mm / fit.head.width_y_mm
-        aligned, P, tried = None, None, []
-        geo = [s for s in sk if s.source != "photo"]  # stones the mesh itself shows (domes, plates, their mirrors)
-        for cand, label in ((geo, "mesh"), (sk, "mesh + photo")):
-            if not cand or len(cand) / max(1, g.count) < SKETCH_MIN_SHARE or (tried and len(cand) == tried[-1][0]):
-                continue
-            Pc = np.array([[s.position[0], s.position[1]] for s in cand]) / k_scale
-            al = align(slots, Pc)
-            tried.append((len(cand), label, al[1]))
-            if al[1] <= SKETCH_MISFIT * W:  # the sketch's stones are a cluster a designer would draw
-                aligned, P, sk = al, Pc, cand
-                break
-        if aligned is None and tried:
+        # which way the packed cluster lies: the reading's own words first (W2: "an elongated diamond outline along
+        # the finger"), else the sketch's stones (the orientation they fit best), else the sketch head's envelope,
+        # else along the finger. The stones stay packed edge to edge: the sketch turns the layout, never moves a
+        # stone (pulling each toward a sketch stone, then opening the cluster to undo the overlaps, left gaps
+        # between every stone)
+        words = " ".join([spec.notes or ""] + [x.setting_detail or "" for x in spec.stones]).lower()
+        said = ("v" if re.search(r"along the (finger|hand)|north.south", words) else
+                "u" if re.search(r"across the (finger|hand)|along the band|east.west", words) else None)
+        layouts = {ax: cluster_slots(g.count, L, W, long_axis=ax, mirror=spec.symmetry == "mirror") for ax in ("v", "u")}
+        axis, how_axis, tried = said, (f"the reading: '{re.search(r'(along|across) the (finger|hand|band)', words).group(0)}'"
+                                       if said else None), []
+        if axis is None:
+            geo = [s for s in sk if s.source != "photo"]  # stones the mesh itself shows (domes, plates, mirrors)
+            for cand, label in ((geo, "mesh"), (sk, "mesh + photo")):
+                if not cand or len(cand) / max(1, g.count) < SKETCH_MIN_SHARE or (tried and len(cand) == tried[-1][0]):
+                    continue
+                Pc = np.array([[s.position[0], s.position[1]] for s in cand]) / k_scale
+                fits = {ax: align(sl, Pc, turns=(0, 180)) for ax, (sl, _) in layouts.items()}
+                ax = min(fits, key=lambda a: fits[a][1])
+                tried.append((len(cand), label, fits[ax][1]))
+                if fits[ax][1] <= SKETCH_MISFIT * W:  # the sketch's stones are a cluster a designer would draw
+                    axis, sk, src = ax, cand, "sketch+designer"
+                    how_axis = f"the sketch's {len(cand)} stones ({label}, mean misfit {fits[ax][1]:.2f} mm)"
+                    break
+        if axis is None and env is not None:
+            axis = "u" if env > ENVELOPE_ASPECT else "v"
+            how_axis = f"the sketch head's envelope ({fit.head.width_x_mm:.1f} x {fit.head.width_y_mm:.1f})"
+        if axis is None:
+            axis, how_axis = "v", "no sketch: along the finger"
+        slots, how = layouts[axis]
+        how += f"; laid by {how_axis}"
+        if tried and src == "designer":
             how += "; the sketch's stones misfit any " + f"{g.count}-stone layout (" + ", ".join(
                 f"{n} {lab}: {m:.1f} mm" for n, lab, m in tried) + "): not used"
-        if aligned is None and env is not None and (env > ENVELOPE_ASPECT) == (np.ptp(slots[:, 1]) > np.ptp(slots[:, 0])):
-            slots = slots[:, ::-1].copy()  # lay the cluster along the sketch head's long axis
-            how += f"; laid along the sketch head's long axis (envelope {fit.head.width_x_mm:.1f} x {fit.head.width_y_mm:.1f})"
-        packed = None
-        if aligned is not None:
-            slots, cost, ang = aligned
-            packed = slots - slots.mean(0)  # the designer's packing in the sketch's frame (neighbour distances)
-            pairs = _match(slots, P)
-            for a, b in pairs:
-                slots[a] = (1 - SKETCH_PULL) * slots[a] + SKETCH_PULL * P[b]
-            slots -= slots.mean(0)  # the cluster stays centred on the head
-            if spec.symmetry == "mirror":  # a designer mirrors the cluster exactly about the finger's mid-plane
-                m = _match(slots * [-1, 1], slots)
-                slots = 0.5 * (slots + np.array([slots[b] * [-1, 1] for _, b in sorted(m)]))
-            # the pull may crowd neighbours: open the layout until every designer neighbour pair is back at its
-            # packing distance (stones never overlap; the sketch moves stones, never into each other)
-            D0 = np.linalg.norm(packed[:, None] - packed[None], axis=2)
-            D1 = np.linalg.norm(slots[:, None] - slots[None], axis=2)
-            nb = (D0 > 0) & (D0 < 1.3 * max(L, W))
-            grow = float(np.max(D0[nb] / np.maximum(D1[nb], 1e-9))) if nb.any() else 1.0
-            if grow > 1.0:
-                slots = slots * grow
-                how += f"; opened x{grow:.2f} so no stones overlap"
-            src = "sketch+designer"
-            how += (f"; turned {ang:.0f} deg and pulled {SKETCH_PULL:.0%} toward the sketch's {len(sk)} stones "
-                    f"(mean misfit {cost:.2f} mm)")
         R_dome = 0.9 * id_mm
         girdle = bandinfo["tt"] * 0.5 + culet + PAVILION.get(g.shape, 0.44) * W + lift
         zc = r0 + girdle

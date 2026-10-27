@@ -139,6 +139,21 @@ class Fit:
     def to_dict(self) -> dict:
         return _jsonable(asdict(self))
 
+    @classmethod
+    def from_dict(cls, d: dict) -> "Fit":
+        """A Fit back from to_dict's JSON (a stored <key>.fit.json): what the sketch gave, without the sketch
+        (to_dict wrote NaN as null; the profile reads them back as NaN)."""
+        nan = lambda xs: [float("nan") if x is None else x for x in xs]  # noqa: E731
+        pr = d["profile"]
+        prof = Profile(**{k: (nan(v) if isinstance(v, list) else v) for k, v in pr.items()})
+        return cls(id_mm=d["id_mm"], profile=prof, head=Head(**d["head"]), arms=[Arm(**a) for a in d["arms"]],
+                   silhouettes=d.get("silhouettes") or {}, symmetry=d.get("symmetry") or {},
+                   stones=[StoneFit(**{**s, "size_mm": tuple(s["size_mm"]), "position": tuple(s["position"]),
+                                       "direction": tuple(s["direction"]),
+                                       "x_axis": tuple(s["x_axis"]) if s.get("x_axis") else None})
+                           for s in d["stones"]],
+                   photo=d.get("photo") or {}, notes=d.get("notes") or [], stone_scale=d.get("stone_scale", 1.0))
+
     def arms_at(self, theta_deg: float) -> int:
         """How many arms cross this angle (θ > 0 the +X side)."""
         return sum(1 for a in self.arms if min(a.theta) - BIN_DEG / 2 <= theta_deg <= max(a.theta) + BIN_DEG / 2)
