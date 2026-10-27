@@ -3,7 +3,7 @@ of engine/cad/ornaments.py built, alone and fused to a band, through castability
 and finish_metrics.measure / house_level (E4), and compared with the designer files (E6, tools: the same caps
 detector and castability's wire gauge on both sides). 0 Tripo credits, no network.
 
-    uv run python tools/ornaments_bar.py OUT_DIR [--only rope,milgrain] [--designer data/designer/designer_meas.json]
+    uv run python tools/ornaments_bar.py OUT_DIR [--only rope,milgrain] [--meshes jobs/ebar/meshes]
 
 Writes OUT_DIR/bar.json and OUT_DIR/bar.md (the table for the PR).
 """
@@ -181,6 +181,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
     ap.add_argument("--only", default="")
+    ap.add_argument("--meshes", default="", help="also write each ornament's STL here (keep it out of the repo)")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -190,7 +191,9 @@ def main():
             continue
         try:
             row, mesh = measure(name, fn, how, fam, rep_el)
-            mesh.export(out / (name.split(" (")[0].replace(" ", "_").replace("×", "x") + ".stl"))
+            if a.meshes:
+                Path(a.meshes).mkdir(parents=True, exist_ok=True)
+                mesh.export(Path(a.meshes) / (name.split(" (")[0].replace(" ", "_").replace("×", "x") + ".stl"))
         except Exception as e:  # noqa: BLE001 - a builder that fails is a row that fails, never a silent skip
             row = {"name": name, "error": f"{type(e).__name__}: {e}", "E2": False, "E3": False, "E4": False}
         rows.append(row)
