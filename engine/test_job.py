@@ -352,7 +352,7 @@ with tempfile.TemporaryDirectory() as tmp:
     del spec.view
     r = json.loads((d / 'job_report.json').read_text())
     s = {x['step']: x for x in r['steps']}
-    assert [x['step'] for x in r['steps']][:4] == ['photo_gate', 'preprocess', 'understand', 'one_copy'], r['steps']
+    assert [x['step'] for x in r['steps']][:5] == ['photo_gate', 'preprocess', 'understand', 'photo_detail', 'one_copy'], r['steps']
     oc = s['one_copy']['report']
     assert s['one_copy']['status'] == 'ok' and oc['copies']['found'] == 3, oc
     x0, y0, x1, y1 = oc['copies']['kept_xyxy']
