@@ -9,15 +9,13 @@
 name: synth
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
     inputs:
       only:
         description: optional case ids, comma-separated (default all)
         required: false
         default: ''
-  push:
-    branches-ignore: [main]
-    paths: [analysis/synth/RUN]
 
 permissions:
   contents: write

@@ -2,14 +2,8 @@
 name: status
 
 on:
-  schedule:
-    - cron: '*/10 * * * *'
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
-  pull_request:
-    types: [opened, reopened, synchronize, closed]
-  workflow_run:
-    workflows: [coordinator, ci]
-    types: [completed]
 
 permissions:
   contents: read

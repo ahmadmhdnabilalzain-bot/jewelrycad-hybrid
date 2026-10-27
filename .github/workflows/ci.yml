@@ -2,12 +2,8 @@
 name: ci
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:   # the coordinator re-runs CI after merging main into a PR branch
-  pull_request:
-    # cost guard (ledger #56): ready_for_review starts CI when a draft becomes ready; drafts themselves skip CI
-    types: [opened, synchronize, reopened, ready_for_review]
-  push:
-    branches: [main]
 
 permissions:
   contents: read

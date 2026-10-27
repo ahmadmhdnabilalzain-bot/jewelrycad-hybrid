@@ -8,10 +8,8 @@
 name: symmetry-calibration
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
-  push:
-    branches: [claude/builder-d-symmetry]
-    paths: [.github/workflows/symmetry-calibration.yml, analysis/symmetry/rerun.txt]
 
 permissions:
   contents: write   # the publish job commits analysis/symmetry/calibration.json to the branch

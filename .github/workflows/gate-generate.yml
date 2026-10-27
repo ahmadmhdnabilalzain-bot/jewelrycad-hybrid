@@ -14,6 +14,7 @@
 name: gate-generate
 
 on:
+  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
   workflow_dispatch:
     inputs:
       stage:
@@ -33,9 +34,6 @@ on:
         description: optional ids to generate again from a one-copy upload (#228), comma-separated
         required: false
         default: ''
-  push:
-    branches-ignore: [main]
-    paths: [analysis/launch_gate/generate.json]
 
 permissions:
   contents: write
