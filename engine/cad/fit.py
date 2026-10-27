@@ -989,15 +989,48 @@ def assign(cands: list[StoneFit], exp: list[dict]) -> float:
         c.score, c.group = round(float(sc), 3), e["group"]
         if not c.exact:
             c.shape = _shape_of(L, W, e["shape"], sketch=True)
-    # exact stones fill their groups by count: a group holding more exact stones than its count passes the worst
-    # fitting ones on to their next best group with room (a cluster's petals as large as its centre)
-    exact = [c for c in cands if c.exact and c.source == "table"]
+    # groups fill by count: a group holding more stones than its count passes the worst fitting ones on to their next
+    # best group with room (a cluster's petals as large as its centre; W1's two accent groups of one size). Exact
+    # tables first; then the sketch's candidates, which only move to a group that fits them at least half as well
+    _overflow([c for c in cands if c.exact and c.source == "table"], exp, k, 0.0)
+    _overflow(cands, exp, k, 0.5)
+    _split_twins(cands, exp)
+    return k
+
+
+def _split_twins(cands: list[StoneFit], exp: list[dict]):
+    """Reading groups of one cut and size (W1: 90 and 30 accents) cannot be told apart by size: their candidates are
+    split by place (k-means on position), the largest cluster to the largest group."""
+    from scipy.cluster.vq import kmeans2
+    done = set()
+    for e in exp:
+        twins = [x for x in exp if x["shape"] == e["shape"] and abs(x["w"] / e["w"] - 1) < 0.1]
+        key = tuple(sorted(x["group"] for x in twins))
+        if len(twins) < 2 or key in done:
+            continue
+        done.add(key)
+        mine = [c for c in cands if c.group in key and not c.exact]
+        if len(mine) < 2 * len(twins):
+            continue
+        P = np.array([c.position for c in mine], float)
+        _, lab = kmeans2(P, len(twins), seed=0, minit="++")
+        clusters = sorted(range(len(twins)), key=lambda i: -(lab == i).sum())
+        for g, i in zip(sorted(twins, key=lambda x: -x["count"]), clusters):
+            for c, li in zip(mine, lab):
+                if li == i:
+                    c.group = g["group"]
+
+
+def _overflow(cands: list[StoneFit], exp: list[dict], k: float, keep: float):
+    """Move each group's candidates beyond its count (the lowest placed first) to the best fitting group with room,
+    when that group fits them at least `keep` times as well as their own."""
+    exact = cands
     for _ in range(len(exp)):
         moved = False
         for e in exp:
             # equal sizes (a cluster's petals as large as its centre): a centre is the stone on the head's axis
             mine = sorted([c for c in exact if c.group == e["group"]],
-                          key=lambda c: (-round(_size_score(*(np.resize(c.size_mm, 2) / k), e), 3),
+                          key=lambda c: (_priority(c), -round(c.score, 3),
                                          math.hypot(c.position[0], c.position[1]) if e["role"] == "centre" else 0.0))
             for c in mine[e["count"]:]:
                 room = [x for x in exp if x["group"] != e["group"]
@@ -1005,11 +1038,15 @@ def assign(cands: list[StoneFit], exp: list[dict]) -> float:
                 if room:
                     L, W = np.resize(c.size_mm, 2)
                     best = max(room, key=lambda x: _size_score(L / k, W / k, x))
-                    c.group, c.score = best["group"], round(float(_size_score(L / k, W / k, best)), 3)
+                    now = _size_score(L / k, W / k, e)
+                    if _size_score(L / k, W / k, best) < keep * now:
+                        continue
+                    c.group = best["group"]
+                    if c.exact:
+                        c.score = round(float(_size_score(L / k, W / k, best)), 3)
                     moved = True
         if not moved:
             break
-    return k
 
 
 def reconcile(cands: list[StoneFit], exp: list[dict], symmetric: bool, id_mm: float) -> tuple[list, list]:
