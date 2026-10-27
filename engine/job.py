@@ -2060,8 +2060,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         if cad:  # track G: lumpy or soft surfaces, floating or missing stones, sub-floor gauges -> escalate, never deliver
             steps.run('quality', step_quality, mesh, gems, karat, cad_info, cast, required=False,
                       module_name='cad.quality')
-        if cad:  # a CAD ring is in the export convention already: no pose guess (a spiral has no head to find)
-            render_kwargs = {**(render_kwargs or {}), 'conventional': True}
+        if cad:  # a CAD ring is in the export convention already: no pose guess (a spiral has no head to find);
+            # its seats are exactly its placements (graded by the quality gate: floating, missing seats), so the
+            # render does not guess seats off the mesh (W1's spiral back bars read as 3 empty seats)
+            render_kwargs = {**(render_kwargs or {}), 'conventional': True, 'seats': []}
         doomed = attempt_failed(steps.records)
         renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs,
                             required=False, module_name='render') if not doomed else \
