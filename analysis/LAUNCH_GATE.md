@@ -112,7 +112,8 @@ with `tools/launch_gate_local.py`. Each design runs the same `tools/launch_gate.
    attempt whose other checks all passed is rendered (`retry._verify_then_render`, #361; `job.attempt_failed`,
    #334), so a failing attempt costs its geometry only (rg154 about 17 min, CB04 about 1.5 h). Plan **5–5.5 h per
    piece** that passes, and up to `--max-seconds` + one attempt for one that never does: the 49 part-A pieces are
-   about 250 session-hours, **about 50 h of wall time on 5 sessions, about 25 h on 10** (`plan --shards 10`). The session commits only its bundle and pushes it on its own branch (small JSON; the job folders stay
+   about 250 session-hours, **about 50 h of wall time on 5 sessions, about 25 h on 10** (`plan --shards 10`).
+4. **Hand in.** The session commits only its bundle and pushes it on its own branch (small JSON; the job folders stay
    in the container).
 5. **Merge.** The coordinator gathers the bundles in one checkout (`git checkout <branch> -- analysis/launch_gate/local/<run>`
    per session) and runs `uv run python tools/launch_gate_local.py merge --out jobs/launch_gate/<run>/report
