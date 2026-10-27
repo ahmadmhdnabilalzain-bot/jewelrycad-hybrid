@@ -11,6 +11,10 @@ is swept along, so the innermost metal sits exactly on r = ID / 2):
     spiral     a coil of `turns` turns, pitch = width + row_gap (>= 0.4), ends at the head
     multirow   `rows` parallel bands joined at the head and the bottom by bars (W1)
     cuff       a wrist piece: an oval (aspect) with an opening (cuff_gap_mm), sized on the inner minor axis
+    twist      a bypass twist (H6): one closed band whose shoulders meet the head offset along the finger, +-twist_mm,
+               crossing over under the head (twist_y)
+    eye        a wavy bypass framing an eye (H2): one strand over 360 deg + its two tips; at the head its passes stand
+               eye_open apart and each tip sweeps across the opening into the other pass (eye_strand)
 
 Profiles (sections): flat (rounded rectangle; every designer file), d, knife, euro, comfort, as in shank.py. Gauges
 come from shank.FAMILIES (thin, classic, wide, openwork, pave) and are floors (CONVENTIONS §2, §4): T >= 1.0 for any
@@ -56,7 +60,7 @@ except Exception:  # until it lands: the same fields, so callers do not change w
         shape: object
         stones: list = field(default_factory=list)
 
-STYLES = ('plain', 'open', 'split', 'bypass', 'crossover', 'spiral', 'multirow', 'cuff')
+STYLES = ('plain', 'open', 'split', 'bypass', 'crossover', 'spiral', 'multirow', 'cuff', 'twist', 'eye')
 SIDE_CLEARANCE_MM = 1.0   # bypass: the ends pass side by side at least this far apart (shank.GAP_CONVENTIONS)
 COIL_GAP_MM = 0.4         # coil / multirow: casting fill needs >= 0.4 between turns (CONVENTIONS §4)
 CUFF_GAP_MM = (25.0, 35.0)
@@ -86,6 +90,15 @@ class ShankParams:
     cuff_gap_mm: float = 27.8      # cuff: the opening (TAKIM 6)
     pave_mm: float | None = None   # pavé stone diameter (None: no pavé)
     pave_deg: float = 120.0        # pavé: the arc of the head side that carries stones
+    twist_mm: float = 1.2          # twist: each shoulder's offset along the finger where it meets the head
+    twist_deg: float = 15.0        # twist: the cross-over under the head runs +-this from the head
+    fade_deg: float = 90.0         # twist: the offset fades back to the centre line by this angle from the head
+    eye_open: float = 3.0          # eye: the opening between the two passes at the head (the head sits in it)
+    eye_deg: float = 35.0          # eye: the opening's half length, from the head to where a tip meets the other pass
+    wave_mm: float = 0.0           # eye: an extra S wave of the strand over the back (0: the bypass's own S)
+    section: tuple | None = None   # plain / twist: measured (deg from the bottom, W, T) samples (a designer file's
+    #                                profile, shank.FAMILIES aside): the band follows them (monotone cubic), not the
+    #                                cosine taper; e.g. Stark's linear flare from 4.5 to 7.5 mm over 75 deg
     name: str = 'shank'
 
     def gauges(self):
@@ -321,8 +334,153 @@ def _cuff(p):
     return _sweep(P, w, t, p.profile, edge, n_sections=30)
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Bypass paths (the plan's ring frame: theta from the head, y along the finger; FULL_CAD types.FRAME). These are the
+# curves cad.intent writes into the design intent's elements and cad.plan sweeps, and the library's own 'twist' /
+# 'eye' styles below sweep the same curves, so the catalogue and a job build one shape.
+# ---------------------------------------------------------------------------------------------------------------
+EYE_TIP_END = 0.92     # eye: a tip ends this fraction of the way across (its centre within 0.02 x the opening of the
+#                        other pass's centre line, so its end face lies inside that pass)
+EYE_TIP_W = 0.65       # eye: the tip tapers to this fraction of the pass's width (inside the other pass's width)
+EYE_TIP_T = 0.06       # eye: and this much under its thickness (no coplanar top faces where they merge)
+EYE_SHOULDER = 0.45    # eye: the shoulders meet the eye this fraction of h off the centre line (the S over the back)
+EYE_BULGE = 1.6        # eye: each pass bows out to h over this x eye_deg each side of the head (a lens, not a rhomb)
+
+
+def head_angle(theta):
+    """The angle from the head, 0..180, of any theta (degrees, any turn)."""
+    return np.abs(((np.asarray(theta, float) + 180.0) % 360.0) - 180.0)
+
+
+def twist_y(theta, offset, twist_deg=15.0, fade_deg=90.0):
+    """A bypass twist's axial offset (antisymmetric: y(-theta) = -y(theta)). Under the head the band crosses over on
+    a half sine (steepest at the head, flat where it reaches +-offset at twist_deg, so the shoulders run straight
+    off the head's sides), then fades back to the centre line by fade_deg (smoothstep): the bottom stays a plain
+    band."""
+    th = np.asarray(theta, float)
+    a = head_angle(th)
+    up = np.sin(0.5 * math.pi * np.clip(a / twist_deg, 0, 1))
+    down = 1.0 - _smooth((a - twist_deg) / max(fade_deg - twist_deg, 1e-6))
+    sgn = np.sign(((th + 180.0) % 360.0) - 180.0)
+    return sgn * offset * np.where(a <= twist_deg, up, down)
+
+
+def eye_strand(id_mm, wb, tb, wt, tt, eye_open=3.0, eye_deg=35.0, wave_mm=0.0, step_deg=2.5):
+    """The eye bypass as one strand (H2): s from -(180 + E) to 180 + E (E = eye_deg x EYE_TIP_END), theta = s + 180,
+    so it starts at its tip beside the head (theta -E), passes the head (theta 0) at y = +h, runs round the bottom,
+    passes the head again (theta 360) at y = -h and ends at its other tip (theta 360 + E). h = (eye_open + wt) / 2.
+    The S over the back: y = EYE_SHOULDER h sin(pi s / 360) (+ wave_mm sin(pi s / 180), zero at the bottom and the
+    head), so each shoulder meets the eye off the centre line on its own side, and each pass bows out to h at the head
+    (cos^2 over EYE_BULGE x eye_deg). Past the head each pass bends across the opening onto the other pass's centre
+    line (smoothstep over eye_deg, tangent at both ends), tapering to EYE_TIP_W x its width: the opening between the
+    passes is a lens, the eye, and its ends read as the two arms passing each other. Width and
+    thickness loft from (wb, tb) at the bottom to (wt, tt) at the head (cosine). Returns the path dict (theta, w, t,
+    y, r_in; mirror False)."""
+    h = (eye_open + wt) / 2.0
+    E = float(eye_deg)
+    s_end = 180.0 + E * EYE_TIP_END
+    n = int(round(2 * s_end / step_deg)) + 1
+    s = np.linspace(-s_end, s_end, n)
+    o, Eb = EYE_SHOULDER * h, EYE_BULGE * E
+
+    def centre(s_):
+        bump = np.cos(0.5 * math.pi * np.clip(head_angle(s_ + 180.0) / Eb, 0, 1)) ** 2
+        return o * np.sin(math.pi * s_ / 360.0) + (h - o) * np.sign(s_) * bump + wave_mm * np.sin(math.pi * s_ / 180.0)
+    base = centre(s)
+    other = centre(s - 360.0 * np.sign(s))  # the other pass at the same theta (one turn away)
+    k = _smooth(np.clip((np.abs(s) - 180.0) / E, 0.0, 1.0))
+    y = base + k * (other - base)
+    th = s + 180.0
+    w = _taper(th, wb, wt) * (1.0 - (1.0 - EYE_TIP_W) * k)
+    t = _taper(th, tb, tt) - EYE_TIP_T * k
+    return {"theta": th.round(4).tolist(), "w": w.round(4).tolist(), "t": t.round(4).tolist(),
+            "y": y.round(4).tolist(), "r_in": [id_mm / 2.0] * n, "mirror": False}
+
+
+def flare_w(theta, w, head_w, start_deg, head_deg):
+    """A shank that widens into its head (H1): from start_deg toward the head the width grows smoothly (smoothstep)
+    to head_w at head_deg, where it meets the head's underside; inside head_deg it stays head_w. Narrower widths
+    are never reduced."""
+    a = head_angle(theta)
+    k = 1.0 - _smooth((a - head_deg) / max(start_deg - head_deg, 1e-6))
+    return np.maximum(np.asarray(w, float), np.asarray(w, float) + (head_w - np.asarray(w, float)) * k)
+
+
+def path_points(path):
+    """A ring-frame path dict -> points in this library's frame (finger axis Z, head +Y), as cad.plan's sweep maps
+    them: (r sin theta, r cos theta, -y)."""
+    th = np.radians(np.asarray(path["theta"], float))
+    r = np.asarray(path["r_in"], float)
+    return np.c_[r * np.sin(th), r * np.cos(th), -np.asarray(path["y"], float)]
+
+
+def sweep_path(path, profile="flat", edge=0.12, piece_deg=200.0, overlap_deg=10.0):
+    """Sweep a (long) ring-frame path in pieces of <= piece_deg overlapping overlap_deg (OCC's pipe shell is reliable
+    on gentle spines and never self-overlaps a piece), unioned in manifold3d. Returns a manifold3d Manifold."""
+    import manifold3d as m3d
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import seats
+    th = np.asarray(path["theta"], float)
+    P = path_points(path)
+    w, t = np.asarray(path["w"], float), np.asarray(path["t"], float)
+    out, lo = [], th[0]
+    while lo < th[-1] - 1e-6:
+        hi = min(th[-1], lo + piece_deg)
+        sel = (th >= lo - (overlap_deg if out else 0) - 1e-6) & (th <= hi + 1e-6)
+        so = _sweep(P[sel], w[sel], t[sel], profile, edge, n_sections=min(int(sel.sum()), 48))
+        out.append(seats.cq_to_manifold(so, 0.005, math.radians(5.0)))
+        lo = hi
+    man = m3d.Manifold.batch_boolean(out, m3d.OpType.Add) if len(out) > 1 else out[0]
+    if man.status().name != "NoError" or len(man.decompose()) != 1:
+        raise RuntimeError("the swept strand is not one solid")
+    return man
+
+
+def section_wt(p, theta):
+    """W and T at theta (from the head): the measured section samples when given (symmetric about the head-bottom
+    line; monotone cubic, so no overshoot between samples), else the cosine taper between the gauges."""
+    wb, tb, wt, tt, _ = p.gauges()
+    if not p.section:
+        return _taper(theta, wb, wt), _taper(theta, tb, tt)
+    from scipy.interpolate import PchipInterpolator
+    sec = np.asarray(sorted(p.section), float)
+    b = 180.0 - head_angle(theta)  # degrees from the bottom, 0..180
+    return PchipInterpolator(sec[:, 0], sec[:, 1], extrapolate=True)(b), \
+        PchipInterpolator(sec[:, 0], sec[:, 2], extrapolate=True)(b)
+
+
+def _twist(p):
+    """A closed band (a bypass twist, or a plain band on measured sections): two open sweeps, through the head
+    (-100..100) and through the bottom (80..280), overlapping 20 deg each side, as cad.plan builds a closed band;
+    unioned."""
+    import manifold3d as m3d
+    edge = p.gauges()[4]
+    halves = []
+    for lo, hi in ((-100.0, 100.0), (80.0, 280.0)):
+        th = np.arange(lo, hi + 1e-9, 2.5)
+        w, t = section_wt(p, th)
+        y = twist_y(th, p.twist_mm, p.twist_deg, p.fade_deg) if p.style == 'twist' else np.zeros(len(th))
+        seg = {"theta": th, "w": w, "t": t, "y": y, "r_in": np.full(len(th), p.id_mm / 2)}
+        halves.append(sweep_path(seg, p.profile, edge, piece_deg=400.0))
+    return m3d.Manifold.batch_boolean(halves, m3d.OpType.Add)
+
+
+def _eye(p):
+    """The eye bypass: the strand swept in two halves (each holds one tip and the pass that tip does NOT run into,
+    so no piece overlaps itself), unioned."""
+    import manifold3d as m3d
+    wb, tb, wt, tt, edge = p.gauges()
+    path = eye_strand(p.id_mm, wb, tb, wt, tt, p.eye_open, p.eye_deg, p.wave_mm)
+    th = np.asarray(path["theta"], float)
+    halves = []
+    for sel in (th <= 190.0, th >= 170.0):
+        seg = {k: (np.asarray(v)[sel] if isinstance(v, list) else v) for k, v in path.items()}
+        halves.append(sweep_path(seg, p.profile, edge, piece_deg=130.0))
+    return m3d.Manifold.batch_boolean(halves, m3d.OpType.Add)
+
+
 BUILDERS = {'plain': _plain, 'open': _plain, 'split': _split, 'bypass': _bypass, 'crossover': _crossover,
-            'spiral': _spiral, 'multirow': _multirow, 'cuff': _cuff}
+            'spiral': _spiral, 'multirow': _multirow, 'cuff': _cuff, 'twist': _twist, 'eye': _eye}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -363,13 +521,17 @@ def build(params: ShankParams) -> list:
     if p.style not in STYLES:
         raise ValueError(f'unknown shank style {p.style!r}; one of {STYLES}')
     wb, tb, wt, tt, _ = p.gauges()
+    if p.section:
+        tb = min(tb, min(v[2] for v in p.section))
     if min(tb, tt) < S.MIN_T - 1e-9:
         raise ValueError(f'shank thickness below the designer floor {S.MIN_T} mm')
     if p.style == 'open' and p.head_gap_deg <= 0:
         raise ValueError('an open shank needs head_gap_deg > 0')
     if p.style == 'cuff' and not CUFF_GAP_MM[0] <= p.cuff_gap_mm <= CUFF_GAP_MM[1]:
         raise ValueError(f'cuff opening {p.cuff_gap_mm} mm outside the brand range {CUFF_GAP_MM}')
-    solid = BUILDERS[p.style](p)
+    if p.section and p.style not in ('plain', 'twist'):
+        raise ValueError('measured sections are built on plain and twist bands')
+    solid = (_twist if p.section else BUILDERS[p.style])(p)
     stones = []
     if p.pave_mm:
         if p.style not in ('plain', 'open'):
@@ -389,22 +551,26 @@ def to_mesh(solid, chord=0.005, angle_deg=5.0, bore_r=None):
     shank.make_shank does, edges are split to <= 0.3 and every vertex inside the bore goes back onto it: no metal is
     ever inside the finger hole."""
     import trimesh
-    for k in range(4):
-        verts, tris = solid.tessellate(chord * (1 - 0.13 * k), math.radians(angle_deg * (1 - 0.1 * k)))
-        m = trimesh.Trimesh(np.array([v.toTuple() for v in verts]), np.array(tris), process=True)
-        m.merge_vertices()
-        if not m.is_watertight:
-            trimesh.repair.fill_holes(m)
-        if m.is_watertight:
-            break
+    if not hasattr(solid, 'tessellate'):  # a manifold3d solid (the swept 'twist' / 'eye' strands, unioned)
+        import seats
+        m = seats.manifold_to_trimesh(solid)  # already watertight and merged (merging again pinches slivers)
     else:
+        for k in range(4):
+            verts, tris = solid.tessellate(chord * (1 - 0.13 * k), math.radians(angle_deg * (1 - 0.1 * k)))
+            m = trimesh.Trimesh(np.array([v.toTuple() for v in verts]), np.array(tris), process=True)
+            m.merge_vertices()
+            if not m.is_watertight:
+                trimesh.repair.fill_holes(m)
+            if m.is_watertight:
+                break
+    if not m.is_watertight:
         raise RuntimeError('the shank mesh is not watertight')
     if bore_r is not None:
         v, f = trimesh.remesh.subdivide_to_size(m.vertices, m.faces, max_edge=0.3)
         r = np.hypot(v[:, 0], v[:, 1])
         inside = r < bore_r
         v[inside, :2] *= (bore_r / r[inside])[:, None]
-        m = trimesh.Trimesh(v, f, process=True)
+        m = trimesh.Trimesh(v, f, process=hasattr(solid, 'tessellate'))
     trimesh.repair.fix_normals(m)
     if not m.is_watertight:
         raise RuntimeError('the shank mesh is not watertight')
