@@ -1430,6 +1430,51 @@
     "stones_per_petal": 0
    }
   },
+  "527c09b7ac03a46d": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "medium",
+    "centre_stones": 1,
+    "defects": "the princess sits square to the band where the photo's is turned 45 deg (its corners on claws along and across the finger); a tall two-rail basket where the photo's claws rise from a low gallery",
+    "front_lines": 1,
+    "head": "prong",
+    "head_height": "high",
+    "head_outline": "square",
+    "head_rails": 2,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "shoulders",
+    "pave_per_side": 10,
+    "pave_rows": 1,
+    "pave_size": "tiny",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track H session, round 0 (2026-10-27): princess orientation, tall basket, short tiny pave",
+   "photo": {
+    "band_layout": "single",
+    "band_width": "thin",
+    "centre_stones": 1,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "prong",
+    "head_height": "medium",
+    "head_outline": "square",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 10,
+    "pave_rows": 1,
+    "pave_size": "most",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "5c973277188b5bf8": {
    "cad": {
     "band_layout": "single",
