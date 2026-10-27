@@ -744,8 +744,8 @@ CAP_PEAK = 0.45      # one stone per peak: peaks closer than this x the stone wi
 CAP_SOLID = 0.8      # a stone region is a filled oval
 CAP_UNROLL_MM = 1.5  # the band's outer surface is unrolled at the bore radius + this
 CAP_STABLE_MM = 0.08  # a cap found again within this on CAP_QUORUM grid phases is kept (the readings averaged)
-CAP_PHASES = (0.0, 0.2, 0.4, 0.6, 0.8)
-CAP_QUORUM = 3
+CAP_PHASES = tuple(i / 9 for i in range(9))
+CAP_QUORUM = 5
 CAP_MAX = 3.0        # a sketch's stones run up to this x the reading's width (W2: 2.5x, its head came out oversized)
 CAP_HALF = 0.5       # a cap's proud part: above half its prominence over its valley
 CAP_HALF_WIDTH = 0.8  # the proud part's width over the stone's (a melted dome, between a paraboloid's 0.71 and a sphere's 0.87)
@@ -812,7 +812,7 @@ def cap_stones(pts, nrm, prof: Profile, head: Head, exp: list[dict]) -> list[Sto
         for idx, U, V, H in maps:
             if len(idx) < 100:
                 continue
-            # the same map on grids moved by a fifth of a pixel: a stone must be found (within CAP_STABLE_MM) on most
+            # the same map on grids moved by a ninth of a pixel: a stone must be found (within CAP_STABLE_MM) on most
             # of them, and its readings are averaged; a bump that comes and goes with the grid is not reported
             phases = [_caps_on(pts, nrm, idx, U, V, H, w, px, ph) for ph in CAP_PHASES]
             found, taken = [], [set() for _ in phases]
