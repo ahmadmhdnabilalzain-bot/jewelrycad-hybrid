@@ -626,6 +626,10 @@ POCKET_CLEAR_MM = 0.3     # a culet pocket clears the pavilion by this much
 POCKET_FLOOR_MM = 0.6     # ... and keeps this much metal under it to the bore; else it opens as a round light hole
 POCKET_WALL_MM = 0.3      # ... and never comes nearer than this to the band's side faces (no slot)
 RISE_PAVE_SLOPE = 0.2      # no band pave where the risen shoulder climbs steeper than this (rise / arc)
+# heads whose own metal wraps their stones' pavilions (a bezel's cup, a halo's plate): the band does not dip under them
+# but runs on into the cup's wall, the culet in its closed pocket (H1: a saddle under its bezel left two lobes either
+# side of the cup)
+DIP_ENCLOSED = ("bezel", "halo")
 RISE_STONE_CLEAR_MM = 0.1  # a risen shoulder stops this short of any of the head's stones (a pavilion below its plate)
 
 
@@ -650,13 +654,15 @@ def head_gap(d: dict, path: dict, heads: list, theta: np.ndarray) -> tuple[np.nd
     from the bore: a pavilion that dips below the band's top). NaN where nothing is above within RISE_SECTOR_DEG."""
     import seats
     import trimesh
-    metal, gems = [], []
+    metal, gems, open_gems = [], [], []
     for p in heads:
         for sh in [p.shape, *p.retainers]:
             m = robust_manifold(sh, 0.02, 8.0)
             if not m.is_empty():
                 metal.append(seats.manifold_to_trimesh(m))
         gems += [seats.manifold_to_trimesh(stone_envelope(st)) for st in p.stones]
+        if (p.meta or {}).get("kind") not in DIP_ENCLOSED:
+            open_gems += gems[len(gems) - len(p.stones):]
     th_p = np.asarray(path["theta"], float)
     O, D, idx = [], [], []
     for i, a in enumerate(theta):
@@ -677,7 +683,7 @@ def head_gap(d: dict, path: dict, heads: list, theta: np.ndarray) -> tuple[np.nd
     rin = np.array([float(np.interp(theta[i], th_p, path["r_in"])) for i in idx]) if idx else np.zeros(0)
     tt = np.array([float(np.interp(theta[i], th_p, path["t"])) for i in idx]) if idx else np.zeros(0)
     bore = O - D * (tt - 0.02 - 0.01)[:, None] if len(O) else O  # the same rays, started just over the bore
-    for ms, org, off in ((metal, O, 0.02), (gems, O, 0.02), (gems, bore, -0.01)):
+    for ms, org, off in ((metal, O, 0.02), (gems, O, 0.02), (open_gems, bore, -0.01)):
         gap = np.full(len(theta), np.nan)
         if len(org) and ms:
             mesh = trimesh.util.concatenate(ms)
