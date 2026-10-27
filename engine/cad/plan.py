@@ -145,6 +145,8 @@ def _loop(path: dict, lo: float = 0.0, hi: float = 180.0):
         sign = np.r_[np.ones(len(th)), -np.ones(len(th) - 1)]
     out = {k: v[order] for k, v in cols.items()}
     out["theta"] = th[order] * sign
+    if path.get("mirror") == "anti":  # a bypass twist (cad.shanks.twist_y): the mirrored side runs on -y
+        out["y"] = out["y"] * sign
     return out
 
 
@@ -169,6 +171,8 @@ def _head_end(path: dict, params: dict) -> dict:
     """The band under the head takes the template's head-end section: the sketch's width there is the head's bulk
     (H6 read 10 mm under a 7 mm princess), not the band."""
     p = {k: list(v) if isinstance(v, list) else v for k, v in path.items()}
+    if params.get("flare"):  # a band that widens into its head (cad.shanks.flare_w): its width there is designed
+        return p
     wt = float(params.get("width_top") or params.get("wire_w") or max(p["w"]))
     tt = float(params.get("thickness_top") or params.get("wire_t") or max(p["t"]))
     for i, th in enumerate(p["theta"]):
@@ -204,7 +208,7 @@ def build_bands(d: dict, report: list) -> list[Part]:
                           meta={"template": shank["template"], "how": "band through the head, ±100°"}))
         parts.append(Part("shank_bottom", "shank", _sweep_band(_loop(path, 80.0, 180.0), prof, edge, closed=False),
                           meta={"template": shank["template"], "how": "band through the bottom, 80-180°"}))
-    elif shank["params"].get("layout") == "spiral":
+    elif shank["params"].get("layout") in ("spiral", "eye"):
         # one wire coiling round the finger: each pass swept along its helix in pieces of <= SPIRAL_PIECE_DEG
         # overlapping SPIRAL_OVERLAP_DEG (OCC's pipe shell is reliable on short, gently curved spines), fused by the
         # union; bars between successive turns at the back
@@ -226,7 +230,8 @@ def build_bands(d: dict, report: list) -> list[Part]:
         bar_d = min(t, float(shank["params"].get("row_w") or t))
         rr = r0 + t / 2
         bars = []
-        for deg in shank["params"].get("bars_deg") or [180.0]:
+        # an eye bypass (cad.shanks.eye_strand) is one strand: no piece holds both a tip and the pass it runs into
+        for deg in (shank["params"].get("bars_deg") or [180.0]) if shank["params"]["layout"] == "spiral" else []:
             pts = []
             for a in arms:
                 th = np.asarray(a["path"]["theta"], float)
@@ -477,6 +482,29 @@ def _corners(P: np.ndarray, z=None) -> np.ndarray:
     return P[sorted(idx)]
 
 
+def _carrier_at(d: dict, theta: float, y: float, path: dict, w: float) -> tuple[float, float]:
+    """The band's centre line (y) and width at the signed angle theta nearest y: the shank's own (a bypass twist's
+    side runs on -y), or an eye bypass's pass nearest the foot (its strand runs past 360 deg)."""
+    th = np.asarray(path["theta"], float)
+    yv = np.asarray(path["y"], float)
+    sgn = -1.0 if (path.get("mirror") == "anti" and theta < 0) else 1.0
+    best = (sgn * float(np.interp(abs(theta), th, yv)), w)
+    sh = next(e for e in d["elements"] if e["name"] == "shank")
+    if sh["params"].get("layout") != "eye":
+        return best
+    best = None
+    for a in d["elements"]:
+        if not a["template"].endswith(".arm"):
+            continue
+        at = np.asarray(a["path"]["theta"], float)
+        for k in (-360.0, 0.0, 360.0):
+            if at.min() <= theta + k <= at.max():
+                c = (float(np.interp(theta + k, at, a["path"]["y"])), float(np.interp(theta + k, at, a["path"]["w"])))
+                if best is None or abs(c[0] - y) < abs(best[0] - y):
+                    best = c
+    return best or (0.0, w)
+
+
 def build_posts(d: dict, feet: np.ndarray, name: str, diameter: float) -> Part:
     """Round posts from a head's feet radially down into the band top (the classic solitaire construction: the claws
     run down into the shoulders), each sunk POST_SINK_MM into the band and kept inside its width."""
@@ -493,7 +521,8 @@ def build_posts(d: dict, feet: np.ndarray, name: str, diameter: float) -> Part:
         # into the band's body, whatever its section: a D or court profile's dome falls away from the centre line
         # (H6's posts at 1.35 of a 1.8 half width ended above the dome), so the post ends POST_DEPTH of the
         # thickness in and within the middle half of the width
-        y = float(np.clip(f[1], -max(0.0, POST_Y_FRAC * w / 2), max(0.0, POST_Y_FRAC * w / 2)))
+        yc, w = _carrier_at(d, math.degrees(math.atan2(f[0], f[2])), float(f[1]), path, w)
+        y = float(np.clip(f[1], yc - max(0.0, POST_Y_FRAC * w / 2), yc + max(0.0, POST_Y_FRAC * w / 2)))
         a = math.atan2(f[0], f[2])
         rr = r_in + max(diameter / 2 + 0.1, min(t - POST_SINK_MM, POST_DEPTH * t))
         end = np.array([rr * math.sin(a), y, rr * math.cos(a)])
