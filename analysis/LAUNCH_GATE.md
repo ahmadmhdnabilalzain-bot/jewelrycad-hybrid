@@ -84,7 +84,7 @@ with `tools/launch_gate_local.py`. Each design runs the same `tools/launch_gate.
 2. **Split.** `uv run python tools/launch_gate_local.py plan --shards 5` prints the split, deterministic, so every
    session computes the same one. The **pavé-heavy** designs (`heavy` in `analysis/launch_gate/local_timings.json`:
    CB03, CB04, CB05, CB08, CB09, CB11, mermaid, pavedome, about an hour or more of `step_seats` per attempt) go first,
-   one per shard; `--solo` gives each its own shard (e.g. `--shards 10 --solo`: 8 heavy shards + 2 for the other
+   one per shard (so use ≥ 8 shards; with fewer, two share a shard); `--solo` gives each its own shard (e.g. `--shards 10 --solo`: 8 heavy shards + 2 for the other
    41). The rest is balanced greedy longest-first on the last measured wall time per design (refreshed from every
    merge's `timings.json`). Each session takes one shard; pass the same `--solo` to `fetch` and `run`.
 3. **Run a shard.** `uv run python tools/launch_gate_local.py run --shard 2/5 --run r18` fetches each cached mesh and
@@ -149,7 +149,7 @@ steers the retry ladder, so a part A/B launch run with `--vision anthropic` stay
 Not covered in-session: publishing to the `launch-gate` and `regression-suite` releases (escalated jobs' regression
 items stay in `jobs/launch_gate/<run>/regression_items`) and the follow-up issues (from the merged `issues.json`).
 
-**Dry run** (3 pieces on `main` `911cecb`, one 15 GB / 4-core session): see the table in `analysis/launch_gate/local/dry3/README.md`.
+**Dry run** (3 pieces, one 15 GB / 4-core session, 27 Oct): `analysis/launch_gate/local/dry3/README.md` (CB04 one attempt 78 min, 9.8 GB; rg154 one attempt ≈ 5.1 h, 8.6 GB; CB18 crashes in `lighten`, issue #376).
 
 ## 4. Current numbers
 

@@ -491,7 +491,7 @@ def results_md(res: dict, metrics: dict, meta: dict) -> str:
     peak = max((m.get('peak_rss_gb') or 0 for m in metrics.values()), default=0)
     L = ['# Launch gate: current numbers', '',
          f"**Verdict: {res['verdict']} ({'partial ' if meta['partial'] else ''}in-session run "
-         f"{', '.join(meta['run'])}: {len(meta['shards']) or 1} shard bundle(s)"
+         f"{', '.join(meta['run'])}: {len(meta['bundles'])} bundle(s)"
          f"{' of ' + '/'.join(map(str, meta['n'])) if meta['n'] else ''}, {len(metrics)} designs reported).** "
          f"`tools/launch_gate_local.py` in Claude sessions ({meta['host']['cpus']} cores, {meta['host']['mem_gb']} GB; "
          f"address-space cap {meta['limits']['mem_cap_gb']} GB, kill at {meta['limits']['kill_gb']} GB), engine {sha}, "
