@@ -649,7 +649,7 @@ def cluster_head(stones_spec: list[dict], karat: int = 18, material: str = "diam
                 claw_pts.append((q, 1))
     import manifold3d as m3d
     cs = m3d.CrossSection.batch_hull([m3d.CrossSection([o[3].tolist()]) for o in outlines]).offset(
-        -0.1, m3d.JoinType.Round, 2.0, 48)
+        -0.1, m3d.JoinType.Round, 2.0, 48).simplify(0.01)
     poly = [tuple(p) for p in cs.to_polygons()[0]]
     plate = HEAD_RULES["plate"]
     base = (cq.Workplane("XY").polyline(poly).close().extrude(plate).translate((0, 0, -plate))

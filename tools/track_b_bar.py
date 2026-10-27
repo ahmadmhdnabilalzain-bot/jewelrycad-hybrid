@@ -274,9 +274,9 @@ def measure_stone(s, metal, mt, owners=None, part_kind=None, own_mt=None):
     if owners is not None:  # only this stone's own retainers: metal whose nearest gem is this one
         near &= owners.of(np.asarray(local.vertices)) == owners.index[id(s)]
     tip = float(q[near, 2].max()) if near.any() else None
-    ref = seat_h if Lm < 3.0 and part_kind != "bezel" else top_h
+    ref = seat_h if W < H.SMALL_STONE and part_kind != "bezel" else top_h  # heads.retainer_top's rule
     return {"overlap": float(overlap), "gap": gap, "held": held, "bearing": bearing,
-            "tip_above": None if tip is None else tip - ref, "tip_ref": "seat" if Lm < 3.0 else "girdle_top",
+            "tip_above": None if tip is None else tip - ref, "tip_ref": "seat" if W < H.SMALL_STONE else "girdle_top",
             "W": W, "L": Lm}
 
 
