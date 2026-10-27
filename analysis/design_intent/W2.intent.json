@@ -766,7 +766,7 @@
    ],
    "decisions": {
     "layout": {
-     "decided": "packed edge to edge (0.06 mm) in a marquise outline about 1.60 long along the finger: rows [1, 2, 3, 2, 2], 1 pair(s) of rows stacked straight; laid by the reading: 'along the finger'",
+     "decided": "packed edge to edge (0.06 mm) in a marquise outline about 1.60 long along the finger: rows [1, 2, 3, 3, 1], 1 pair(s) of rows stacked straight; laid by the reading: 'along the finger'",
      "by": "designer",
      "why": "10 stones (reading); the sketch shows 10 (100%)",
      "source": "grammar.yaml heads.head.cluster",
@@ -1334,13 +1334,13 @@
    ],
    "position": [
     0.0,
-    -9.1031,
-    10.257
+    -9.4421,
+    10.0553
    ],
    "direction": [
     0.0,
-    -0.5043,
-    0.8635
+    -0.5181,
+    0.8553
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1360,13 +1360,13 @@
    ],
    "position": [
     -2.03,
-    -4.721,
-    12.0679
+    -5.06,
+    11.9616
    ],
    "direction": [
-    -0.1237,
-    -0.2876,
-    0.9497
+    -0.1229,
+    -0.3064,
+    0.9439
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1386,13 +1386,13 @@
    ],
    "position": [
     2.03,
-    -4.721,
-    12.0679
+    -5.06,
+    11.9616
    ],
    "direction": [
-    0.1237,
-    -0.2876,
-    0.9497
+    0.1229,
+    -0.3064,
+    0.9439
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1412,13 +1412,13 @@
    ],
    "position": [
     -4.06,
-    -0.339,
-    12.3826
+    -0.6779,
+    12.3715
    ],
    "direction": [
-    -0.252,
-    -0.021,
-    0.9675
+    -0.2518,
+    -0.042,
+    0.9669
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1438,13 +1438,13 @@
    ],
    "position": [
     0.0,
-    -0.339,
-    12.9113
+    -0.6779,
+    12.9003
    ],
    "direction": [
     0.0,
-    -0.0217,
-    0.9998
+    -0.0434,
+    0.9991
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1464,13 +1464,13 @@
    ],
    "position": [
     4.06,
-    -0.339,
-    12.3826
+    -0.6779,
+    12.3715
    ],
    "direction": [
-    0.252,
-    -0.021,
-    0.9675
+    0.2518,
+    -0.042,
+    0.9669
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1489,14 +1489,14 @@
     4.0
    ],
    "position": [
-    -2.03,
-    4.0431,
-    12.2585
+    -4.06,
+    4.3821,
+    11.7703
    ],
    "direction": [
-    -0.1251,
-    0.2491,
-    0.9604
+    -0.2432,
+    0.2625,
+    0.9338
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1515,14 +1515,14 @@
     4.0
    ],
    "position": [
-    2.03,
-    4.0431,
-    12.2585
+    0.0,
+    4.3821,
+    12.2991
    ],
    "direction": [
-    0.1251,
-    0.2491,
-    0.9604
+    0.0,
+    0.2706,
+    0.9627
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1541,14 +1541,14 @@
     4.0
    ],
    "position": [
-    -2.03,
-    9.1031,
-    10.1248
+    4.06,
+    4.3821,
+    11.7703
    ],
    "direction": [
-    -0.1118,
-    0.5011,
-    0.8581
+    0.2432,
+    0.2625,
+    0.9338
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1567,14 +1567,14 @@
     4.0
    ],
    "position": [
-    2.03,
-    9.1031,
-    10.1248
+    0.0,
+    9.4421,
+    10.0553
    ],
    "direction": [
-    0.1118,
-    0.5011,
-    0.8581
+    0.0,
+    0.5181,
+    0.8553
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1593,7 +1593,7 @@
   "bottom_t": 1.9,
   "head_top": 5.555,
   "head_x": 13.12,
-  "head_y": 24.206,
+  "head_y": 24.884,
   "arms": 2,
   "stones": 10,
   "main_stone_mm": 5.0
@@ -1617,7 +1617,7 @@
    "element": "cluster",
    "photo": "10 x oval prong, ovals in a dense elongated cluster, shared claw prongs",
    "sketch": "10 stones found (dome, dome+photo+photo, dome+photo+photo+photo, mirror, photo), sizes x1.18 the reading's",
-   "intent": "10 x 5.00 x 4.00 oval, packed edge to edge (0.06 mm) in a marquise outline about 1.60 long along the finger: rows [1, 2, 3, 2, 2], 1 pair(s) of rows stacked straight; laid by the reading: 'along the finger', footprint 13.1 x 24.2",
+   "intent": "10 x 5.00 x 4.00 oval, packed edge to edge (0.06 mm) in a marquise outline about 1.60 long along the finger: rows [1, 2, 3, 3, 1], 1 pair(s) of rows stacked straight; laid by the reading: 'along the finger', footprint 13.1 x 24.9",
    "why": "10 stones (reading); the sketch shows 10 (100%)"
   },
   {
@@ -1641,6 +1641,6 @@
   "photo": "W2_photo.jpg",
   "us": 7.0,
   "sketch_used": true,
-  "seconds": 2.7
+  "seconds": 2.5
  }
 }

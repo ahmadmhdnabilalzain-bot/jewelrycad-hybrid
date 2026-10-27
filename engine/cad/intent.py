@@ -277,7 +277,7 @@ CLUSTER_ASPECT = 1.6  # length / width of a packed cluster's marquise outline wh
 
 def _diamond_rows(n: int, max_rows: int = 9):
     """Every row-count sequence of n stones whose widths rise then fall a stone at a time (a row as wide as its
-    neighbour nests half a stone over)."""
+    neighbour nests half a stone over), or end in a single tip stone set on the middle of a row of 3."""
     out = []
 
     def grow(seq, left, falling):
@@ -287,7 +287,9 @@ def _diamond_rows(n: int, max_rows: int = 9):
         if len(seq) >= max_rows:
             return
         last = seq[-1]
-        for c in (last + 1, last, last - 1):
+        tip_out = [1] if last == 3 and left == 1 else []  # a last single stone set on the middle of a row of 3
+        tip_in = [3] if seq == [1] else []  # a first single stone on the middle of a row of 3
+        for c in (last + 1, last, last - 1, *tip_out, *tip_in):
             if c < 1 or c > left or (falling and c > last):
                 continue
             grow(seq + [c], left - c, falling or c < last)
@@ -325,7 +327,8 @@ def cluster_slots(n: int, L: float, W: float, gap: float = 0.06, aspect: float =
                 o = offs[-1]
                 nest = c1 == c0 and t not in stacked  # equal rows nest half a stone over, toward the axis
                 offs.append((o - 0.5 if o > 0 else o + 0.5) if nest else o)
-                a.append(a[-1] + ((sa + gap) if t in stacked else da))
+                tip = abs(c1 - c0) == 2  # a single tip stone straight on the middle stone of a row of 3
+                a.append(a[-1] + ((sa + gap) if t in stacked or tip else da))
             ab = np.array([(a[r], (offs[r] + j - (c - 1) / 2) * db) for r, c in enumerate(rows) for j in range(c)])
             ab -= (ab.max(0) + ab.min(0)) / 2
             ratio = (np.ptp(ab[:, 0]) + sa) / (np.ptp(ab[:, 1]) + sb)
