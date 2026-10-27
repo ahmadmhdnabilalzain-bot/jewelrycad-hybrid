@@ -237,6 +237,204 @@ mesh = keep('finish', steps.run('finish', lambda m: module('finish').apply(m, sp
 - **Separation:** the metrics separate 12/15 raw Tripo GLBs from 46/49 designer files. CB16, CB17 and CB18 are smooth Tripo outputs at this scale, so for them form and the judge are the gate, not finish.
 - **Render judge `sharpness` floor:** see §4, for the render owners.
 
+## 7. In the ring job: `job.step_finish` (#312)
+
+The finish now runs inside every job, as the `finish` step after `gallery` and `inlays` and before `lighten`. It
+touches only the metal that is still the Tripo skin. Protected:
+- every CAD face (seats, prongs, gallery, inlay cells, a rebuilt band or liner);
+- the metal within `SEAT_GUARD_MM` of a stone;
+- the finger hole.
+
+The step keeps a ladder stage only when all of these hold: watertight, volume within 1 %, castability no worse, and
+the ID within ±0.01 mm. A cheap bore bound (`job.bore_radius`) checks the ID; the exact `measure_id` runs only when
+the bound exceeds 0.01. Data is in `analysis/finish_job/`. Every run below used the cached Phase 0/0b GLBs, at
+0 credits.
+
+| Job | Kept up to | Turn p95 | Chord p95 | Detail edge p95 | Castability p1 | ID moved | Finish s | Finish peak |
+|---|---|---|---|---|---|---|---|---|
+| H6 (`H6_job_fast.json`) | crisp detail | 25.3 → **20.1°** | 6.02 → **2.45 µm** | 0.071 → **0.050 mm** | 0.107 → 0.102 | 0.0 | 456 | 9.55 GB |
+| H1 (`H1_job_fast.json`) | crisp detail | 25.0 → **19.6°** | 6.15 → **2.59 µm** | 0.079 → **0.061 mm** | 0.232 → 0.214 | 0.0 | 662 | 10.27 GB |
+| H1 after the first two memory fixes (`H1_job_mem.json`) | crisp detail | **19.8°** | **2.61 µm** | **0.061 mm** | 0.221 → 0.220 | 0.0 | 877 | **8.83 GB** |
+
+*Repeated elements* is dropped on both rings, because castability fails it: on H1 the thinnest wall p1 goes
+0.22 → 0.02 mm. The turn bar (≤ 5°) still fails on the whole mesh. Boolean seams and facets dominate it
+(`DETAIL_RESULTS.md` §4), so a turn bar that leaves out seams and designed features is still to come.
+
+**Memory.** Per-function RSS on H1's work meshes, from `memprof.py`: `H1_memprof_before.txt` / `H1_memprof_after.txt`.
+The baseline standalone is 1.1 GB; in the job it is 3.0 GB.
+
+| Peak inside `finish.apply` | Before | After |
+|---|---|---|
+| `bilateral` (27 M face pairs as int64 lists and whole-length temporaries) | 4.53 GB | 2.51 GB (in blocks, int32; the same normals, 47 → 29 s) |
+| The ladder: each rung's mirror and castability left ~2.5 GB of glibc arenas, three rungs | 9.75 GB | 6.19 GB (each rung freed: gc + `malloc_trim`; the mirror's caches and the kept stages' caches dropped) |
+| **`step_finish` standalone** | **9.75 GB** | **6.19 GB**, the delivered STL the same byte for byte |
+
+The H1 job above ran before the stage-cache drop (−0.35 GB standalone). What remains is castability itself, about
++3.7 GB on 2.3 M faces, and the mirror, about +2.5 GB. `job.release_memory`
+runs between steps, so the job's peak is now the larger of `seats` (9.5 GB in the earlier run) and `finish`.
+
+**Time.** On H1 the finish takes 11–15 min, against the 5 min target:
+- polish 2 min, sharpen 2.7, unsharp 2.3, regularise 2.9;
+- the wall map 1.2;
+- each ladder rung about 2 min (mirror 50 s + castability 65 s).
+
+The *repeated elements* rung always fails on these rings, so its regularise and its rung (about 5 min) are the next
+saving.
+
+**Why it failed, and the guard (`bda8a97`).** On H6's crisp-detail stage (`regularise_stages.py`,
+`regularise_thin.py`, `H6_regularise_fit.json`) the only family found is a coarse "scale" row of 15 bumps (1.35 mm,
+0.51 mm high): the seats, prongs and shoulders, not domes on a fair base. Its cap model asks for moves far past the
+0.3 mm cap, so **60 % of the moved vertices sit at the cap and 16 % of the faces round them turn over**. Castability
+reads those folds as walls: p1 0.102 → 0.014 mm, 143 → 35,748 samples under 0.06 mm, 99.4 % of them within 0.1 mm
+of a folded face. It was a fold, not a thinned wall, so the wall map could not catch it.
+- `regularise` now leaves a family as it is when more than `MAX_CLIPPED` (10 %) of its moves hit the cap or more
+  than `MAX_FLIPPED` (2 %) of the faces round it fold. The synthetic bead plate in `test_finish` (0 % at the cap,
+  0.2 % folded) is still evened.
+- With no family applied there is no *repeated elements* stage, so the ladder's failing rung (mirror + castability,
+  about 2 min) no longer runs. H6 `step_finish` (`H6_step_guard.json`): one rung, kept up to *crisp detail*,
+  castability warn → warn, p1 0.107 → 0.134, ID 0.0, peak 3.6 GB standalone. The step took 935 s on this
+  container, so the regularise pass itself (about 2 min) is the next saving, along with polish and sharpen.
+
+**The regularise gate (`3dc9c4e`).** `regularise` evens beads, milgrain, granulation and domed scales. On H1 and
+H6 it spent 1–2 min finding element families, then refused them (the seats and prongs are not domes on a fair
+base). `finish.apply` now runs it only when the reading's `techniques` name one of those (`finish.REPEATED`). A spec
+without `techniques` (no reading) still runs it. Full H6 job (`H6_job_gate.json`; cached GLBs, 0 credits): regularise
+skipped, kept up to *crisp detail*, one ladder rung, castability warn → warn (p1 0.107 → 0.102), ID 0.0, finish
+714 s on this container. The status is `partial` only because there is no Blender here (render stub).
+
+**Exact-arithmetic speed-ups (`4dc2bab`).** `_cross` and `_centres` replace `np.cross` and `V[F].mean(1)`: the same
+STL to the last bit, 767 → 721 s standalone (`H6_profile_gate.txt`). This container runs about 2× slower than the
+one behind the 390 s profile, so the timings only compare within one container. What is left, in order:
+- `sharpen` 186 s (`feature_faces`, called 4 times, 104 s; `two_flanks` 92 s);
+- `vertex_update` 151 s, castability ×2 88 s, the mirror 59 s (refused on H6: 8 % of the metal lost);
+- the wall map 53 s.
+
+**The chunk loops on all cores (`finish._pmap`).** The finish's numpy work ran on one core of a 4-core runner. The
+independent chunk loops now run on `FINISH_THREADS` threads (default: every core): the guidance rolls,
+`feature_faces`, sharpen's `two_flanks`, unsharp, the wall map, `bilateral`'s row blocks and `vertex_update`'s
+face and vertex blocks. numpy and cKDTree release the GIL. Each block is computed by the arithmetic it had alone, so
+the result is the same bit for bit on 1 thread or many (`engine/test_finish_threads.py`). Bench: H6's delivered STL
+subdivided to 0.06 mm, 2.18 M faces, `bench_stages.py`, `bench_exact_speedups.json`, this container:
+
+| polish + sharpen + unsharp | polish | sharpen | unsharp | total |
+|---|---|---|---|---|
+| head `36570c7` | 119 s | 161 s | 110 s | 389 s |
+| + threads (4 cores) | 47 | 80 | 58 | **185 s (−52 %)**, vertices identical after every stage |
+
+End to end, `finish.apply` as `step_finish` calls it (`bench_apply.py`: refine local, no scoring, the bore protected)
+on H6's delivered STL (136 k faces in, 1.22 M after `refine_local`): **452 s on 1 thread, 304 s on 4 (−33 %)**, the
+same finished STL bit for bit, peak 3.5 → 3.9 GB. Both kept up to *polish* (a guard dropped *crisp detail*, so two
+ladder rungs ran). What remains is mostly serial: castability (about 65 s per call on 1.2–2 M faces: `prepare` 28 s,
+`check_print` 18 s, library calls) and the mirror.
+
+**Castability inside the finish: the exact weld first (11:30Z run).** A profile of one guard call on H6's refined
+skin (1.22 M faces) gave 93.5 s. Most of it, 56 s, was spent in repair-lite's 1e-5 mm weld. That weld pinched the
+fine, full-precision skin into 12 open shells, and repair-lite then threw the result away for the exact-duplicate
+weld, which closed it in 20 s.
+
+The fix is in two parts:
+- `castability.analyse(..., closed=True)` runs the exact weld first. The 1e-5 weld runs only if the exact one leaves
+  an open shell. `finish.castability` passes `closed=True` for a watertight mesh, which is every input and rung the
+  guard measures.
+- `finish.apply(baseline=...)` keeps the input's castability and printer measure. `step_finish`'s second try, with
+  a wider bore protected, reuses them instead of measuring the same mesh again.
+
+Results:
+- One castability call on the refined H6 skin: **93.5 → 41.2 s, the same report** (`cast_closed.py`,
+  `cast_closed.json`). H6 and H1 as delivered (136 k / 345 k faces) give the same reports either way.
+- End to end, `bench_apply.py` on H6 in this session, the old and new heads back to back: **448 → 350 s (−22 %)**.
+  The finished STL is the same bit for bit (`--compare`: identical, max diff 0.0). Peak memory 3.93 → 3.08 GB.
+
+**H2 and H3, full blind jobs on this branch** (head `4dc2bab`). Cached Phase 0/0b GLBs, `--budget 0` (0 credits),
+4 cores. RSS was sampled every 0.5 s over the whole job. `before_after.py` measures `work/inlays.stl` against
+`work/finish.stl`; data in `H2_job.json` and `H3_job.json`.
+
+| Job | Kept up to | House noise µm (≤ 0.6) | Edge radius mm | House level | Chord p95 | Castability p1 | ID moved | Finish s | Finish peak | Job |
+|---|---|---|---|---|---|---|---|---|---|---|
+| H2 | crisp detail | 1.07 → **0.38** | 0.152 → 0.115 | fail → **pass** | 4.53 → **3.67 µm** | 0.134 → 0.133 | 0.0 (bound) | **189** | **3.2 GB** | 14.9 min, peak 4.9 GB (repair) |
+| H3 | crisp detail | 2.07 → **0.40** | 0.141 → 0.110 | fail → **pass** | 4.27 → **3.67 µm** | 0.064 → 0.067 | 0.0 (bound) | **238** | **3.4 GB** | 12.2 min, peak 5.2 GB (repair) |
+
+- **Both meet the ≤ 5 min and ≤ 8 GB targets.** Their marching-cubes skins are already dense (1,600–1,800 faces/mm²),
+  so `refine_local` splits nothing. The finish runs on the input's 0.75–0.84 M faces. On H1 and H6 the refined mesh
+  reaches 1.6–2.1 M faces, and the time and memory scale with that face count.
+- `regularise` did not run: the readings name no beads, milgrain, granulation or scales (`3dc9c4e`). The symmetry
+  mirror is not applied either, because both readings are asymmetric.
+- The detail edge p95 is unchanged (H2 0.052 → 0.051, H3 0.046 → 0.046), and the designer floor passes on both.
+- **Fixed: a few stretched facets failed the printer turn bar.** After the finish, H2 had **3 facet pairs in 997 k**
+  wider than the 0.1 mm detail edge. `turn_wide_deg` / `turn_surface_deg` took their p95 (20.5°), so the delivered
+  manifest read `printer_ready: fail` on a skin that passed before.
+  - `detail_metrics.WIDE_MIN_SHARE` (0.1 % of the smooth pairs) now marks such a set as too few to be a surface:
+    both numbers read 0, the same as when there are no wide pairs. H2 after the finish passes the printer bar.
+  - New check: `test_detail_metrics` §12.
+- The render step is the offline stub here, so both jobs read `partial`, as on main.
+
+**The CB gate subset (complex benchmark).** CB designs run through `job.run_job` with finish, each on its cached
+`bench-complex-v1` mesh, with the gate's order (US 7, 18k, recommended, the policy's first stone) and its recorded
+bench reading. Driver: `analysis/finish_job/run_cb.py`. `--budget 0`, 0 credits, 4 cores and 16 GB in a cloud session.
+`before_after.py` compares `work/inlays.stl` with `work/finish.stl`; the data is in `CB13_job.json` and `CB11_job.json`.
+
+| Job | Kept up to | House noise µm (≤ 0.6) | Edge radius mm | House level | Chord p95 | Castability p1 | ID moved | Finish s | Finish peak | Job |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CB13 | crisp detail | 1.79 → **0.57** | 0.130 → 0.106 | fail → **pass** | 4.73 → 4.70 µm | 0.485 → 0.468 (warn → warn) | 0.0 (bound) | 722 | 5.7 GB | 36 min, peak 5.9 GB |
+| CB11 | crisp detail | 1.86 → **0.47** | 0.108 → 0.087 | fail → **pass** | 4.96 → 4.92 µm | 0.121 → 0.115 (warn → warn) | 0.0 (bound) | 787 | 5.8 GB | 110 min, peak 7.5 GB (lighten) |
+
+- **Both deliver the finished skin with every guard passing:** watertight, volume change 0.0 %, castability no worse,
+  ID unchanged, and no stage dropped. `refine_local` split nothing (1.85 M faces in and out), and neither the mirror
+  (readings `symmetry: none`) nor `regularise` (no repeated elements read) ran.
+- **Finish time is 12–13 min on these 1.85 M-face skins, against the 5 min target.** The memory target (≤ 8 GB) is
+  met. Like H1/H6, the time scales with the face count.
+- **CB11's `lighten` took 61 min** (3642 s) and saved 0 % (`open_back`). The finish left the face count unchanged, so
+  this is lighten on a 1.85 M-face ring, not a cost of the finish. It belongs with the job-speed work.
+- **The printer bar** is unchanged by the finish on both. CB11 passes it before and after. CB13 fails before and
+  after on `turn_surface_deg` 38.5° (its designed facets are not read as feature lines), not on chord or edge.
+- **CB01** was OOM-killed in `seats` at 13.9 GB on a 1.77 M-face ring, before the finish step, so it cannot be run in
+  a 16 GB session.
+- **CB03** spent more than 2 h (5.5 CPU-hours) in `seats`, still before the finish step. It was stopped, so this is a
+  seats cost and is not measured here.
+- **CB07 and CB08**, local runs by the parallel session (`CB07_job.json`, `CB08_job.json`):
+  - **CB07:** applied, noise 1.56 → 0.39 µm, house level fail → pass, castability p1 0.173 → 0.167, ID 0.0, finish
+    641 s. The job peaked at 12.9 GB.
+  - **CB08:** the skin was already house level (noise 0.08 µm). The finish raised `turn_surface_deg` from 4.49° to
+    7.71°, which would turn a passing printer grade into a failing one. That is why the ladder now refuses a rung
+    that fails a printer grade the input passed (`e8349ed`).
+- **CB14** (`CB14_job.json`, local, on the guarded head): delivers with the finish applied, kept up to *crisp
+  detail*, nothing dropped. Noise 1.34 → 0.32 µm, house level fail → **pass**, edge radius 0.160 → 0.115 mm, chord p95
+  5.45 → 3.70 µm, castability p1 0.719 → 0.726 (warn → warn), ID 0.0 (bound), volume 0.0 %, watertight. The printer
+  turn failed before and after (6.69 → 8.52°), so the guard leaves it. **The finish took 1334 s on 2.95 M faces** (the
+  first, interrupted run 1445 s), the slowest so far: the time scales with the face count. The finish step peaked at
+  8.2 GB (system-wide sample), the job at 8.9 GB.
+- **CB05** was OOM-killed in `seats` at 14.3 GB after about 2 h on 1.39 M faces, before the finish step, as CB01 was.
+  Like CB01 and CB03, it can only be verified on a 64 GB gate runner.
+- **Launch-gate run 18** (partial: CB07, CB08, CB14, CB05, guarded jobs on 64 GB runners, run 40254923983) had sat
+  queued since 01:36Z as of 07:15Z, because the `jc-16` runners were not taking jobs.
+
+## 8. Scope after full CAD (ledger #59, 2026-10-27)
+
+**Still needed, on the mesh path only.** In the full-CAD job (PR #334, `cad_geometry`) a ring is built by `cad.plan`,
+its organic figures by `cad.sculpt` as subdivision surfaces, and the job never calls `ring_geometry`, so
+`step_finish` never runs on it (`test_job_cad.py` passes on #334 merged with this branch). The Tripo skin is
+still delivered, and finish is its only polish, in three cases:
+- a ring built without CAD (`run_job(cad=False)`, the default on #334);
+- a PlanGap or any CAD failure, escalated to the mesh path (`report['cad_escalation']`);
+- pendants, earrings and bracelets (`non_ring_geometry`; no CAD path yet, FULL_CAD order 3).
+
+So the step stays as the escalation's safety net, already scoped to the skin (`on_skin`, CAD and seats frozen,
+`FINISH_MIN_SKIN` skips a piece that is CAD). When the mesh path is retired for a category, its finish call goes
+with it.
+
+**In-session check after merging main** (CB13 cached GLB from `bench-complex-v1`, 0 credits, `run_cb.py`, 4 cores,
+15 GB, peak 8.2 GB used): the job delivers (`partial` only because the render step had no Blender at that point);
+finish applied, kept up to crisp detail, skin share 62.6 %, one try, ID moved 0.0 (bound), volume unchanged,
+**251 s** (722 s in §7). `before_after.py` reproduces §7 exactly: house noise **1.79 → 0.574 µm** (fail → pass),
+edge radius 0.130 → 0.106 mm, chord p95 4.73 → 4.70 µm (`finish_job/CB13_job_after_merge.json`).
+
+![CB13 before | after](finish_job/img/CB13_hero_before_after.jpg)
+![CB13 shoulder 3x](finish_job/img/CB13_hero_before_after_2x.jpg)
+
+Looked at (preview preset, 1024 px): the ringed terracing Tripo leaves on the bezel shoulder and the shank is gone;
+reflections still break into a fine speckle on the shoulder, and the form (soft bezel, lumpy shoulder) is Tripo's.
+A finished mesh-path piece is better than raw Tripo but is not CAD quality, which is why it is only the fallback.
+
 ## Run it
 
 ```bash
@@ -244,6 +442,7 @@ uv run python engine/test_finish.py                                   # self-che
 uv run python analysis/finish/verify.py CB05 CB05.glb CB05.input.png none out --render
 uv run python analysis/finish/calibrate.py --designer <flat STL dir> --out rows.jsonl
 uv run python analysis/finish/report.py                               # the tables above
+uv run python analysis/finish_job/before_after.py <job_dir> <out.json> inlays [rss.txt]   # a JOB_KEEP_WORK=1 job
 ```
 Workflow `finish` (Ubicloud): `analysis/finish/rerun.txt` selects the run. Empty means calibrate + verify; `calibrate` or `verify` runs one half; `publish <run id>` re-publishes a run's artifacts.
 

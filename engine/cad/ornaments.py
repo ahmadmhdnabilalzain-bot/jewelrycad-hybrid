@@ -1111,7 +1111,7 @@ def butterfly_head(d: dict, e: dict):
     for sgn, wing in ((1, "+hind"), (-1, "-fore")):
         a_end = math.radians(op + 0.3)     # just inside the band's end (0.05 mm): same section, same tangent
         t_end = float(np.interp(op, th, path["t"]))
-        y_end = float(np.interp(op, th, path["y"]))
+        y_end = float(np.interp(op, th, path["y"])) * (-1 if sgn < 0 and path.get("mirror") == "anti" else 1)
         r_end = float(np.interp(op, th, path["r_in"])) + t_end / 2
         A = np.array([sgn * r_end * math.sin(a_end), y_end, r_end * math.cos(a_end)])
         xy = loops[wing]

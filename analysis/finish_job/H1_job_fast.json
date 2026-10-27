@@ -1,0 +1,538 @@
+{
+ "what": "full H1 job on claude/builder-a-finish-step (finish speed-ups + job.release_memory after every step), 3 cached GLBs, --budget 0, 4 cores 15 GB, #312. The run before release_memory was OOM-killed at 13.9 GB in lighten.",
+ "job_seconds": 1593.9,
+ "peak_rss_gb": 10.78,
+ "peak_rss_gb_by_step": {
+  "photo_gate": 7.57,
+  "recommend": 1.46,
+  "image_to_3d": 3.44,
+  "repair": 6.22,
+  "canonicalise": 3.21,
+  "symmetry": 5.9,
+  "shank": 4.35,
+  "seat_detect": 5.46,
+  "seats": 9.51,
+  "gallery": 5.13,
+  "finish": 10.27,
+  "lighten": 7.54,
+  "castfix": 6.19,
+  "castability": 5.51,
+  "render": 2.9,
+  "export": 5.99,
+  "judge:": 3.49
+ },
+ "before_finish_detail_ref": "analysis/DETAIL_RESULTS.md \u00a76, H1 finish at 1 um: turn 25.0 (wide 16.8), chord 6.15 um, edge 0.079 mm",
+ "steps": [
+  {
+   "step": "photo_gate",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 34.43
+  },
+  {
+   "step": "preprocess",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.05
+  },
+  {
+   "step": "understand",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.09
+  },
+  {
+   "step": "recommend",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 1.95
+  },
+  {
+   "step": "stone_options",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.0
+  },
+  {
+   "step": "image_to_3d",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 12.75,
+   "faces": 1887178
+  },
+  {
+   "step": "repair",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 46.84,
+   "faces": 1688264
+  },
+  {
+   "step": "canonicalise",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 24.4,
+   "faces": 1688264
+  },
+  {
+   "step": "symmetry",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 46.19,
+   "faces": 1217096
+  },
+  {
+   "step": "shank",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 209.48,
+   "faces": 1176560
+  },
+  {
+   "step": "seat_detect",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 68.55
+  },
+  {
+   "step": "seats",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 137.78,
+   "faces": 786008
+  },
+  {
+   "step": "gallery",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 56.54,
+   "faces": 786008
+  },
+  {
+   "step": "inlays",
+   "status": "ok",
+   "verdict": "n/a",
+   "seconds": 0.0,
+   "faces": 786008
+  },
+  {
+   "step": "finish",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 671.01,
+   "faces": 2059830
+  },
+  {
+   "step": "texture",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.03,
+   "faces": 2059830
+  },
+  {
+   "step": "lighten",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 81.72,
+   "faces": 2059830
+  },
+  {
+   "step": "castfix",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 29.79,
+   "faces": 2059830
+  },
+  {
+   "step": "castability",
+   "status": "ok",
+   "verdict": "warn",
+   "seconds": 28.72
+  },
+  {
+   "step": "render",
+   "status": "stub",
+   "verdict": "warn",
+   "seconds": 5.25
+  },
+  {
+   "step": "export",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 130.3
+  },
+  {
+   "step": "judge",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 1.73
+  }
+ ],
+ "finish": {
+  "steps": {
+   "polish": {
+    "guidance": {
+     "scale_mm": 0.3,
+     "sigma_r": 0.3,
+     "rolls": 4,
+     "samples": 251141
+    },
+    "iters": 10,
+    "sigma_r": 0.25,
+    "sigma_s_mm": 0.0507,
+    "max_move_mm": 0.08,
+    "mean_move_mm": 0.00534
+   },
+   "sharpen": {
+    "edge_faces": 217892,
+    "edge_frac": 0.1071,
+    "radius_mm": 0.2,
+    "passes": 2,
+    "max_move_mm": 0.1014,
+    "mean_move_mm": 0.0028
+   },
+   "unsharp": {
+    "feature_faces": 1174025,
+    "scale_mm": 0.15,
+    "amount": 1.5,
+    "passes": 2,
+    "max_move_mm": 0.104
+   },
+   "regularise": {
+    "beads": {
+     "applied": true,
+     "elements": 81,
+     "in_rows": 32,
+     "rows": 2,
+     "diameter_mm": 0.955,
+     "height_mm": 0.2134,
+     "pitch_mm": 1.4974,
+     "before": {
+      "n": 32,
+      "clusters": 5,
+      "diameter_mm": 0.955,
+      "cv_size": 0.2539,
+      "cv_spacing": null,
+      "rows": 0
+     },
+     "target": {
+      "n": 31,
+      "clusters": 3,
+      "diameter_mm": 0.955,
+      "cv_size": 0.0,
+      "cv_spacing": null,
+      "rows": 0
+     },
+     "vertices_moved": 85790,
+     "max_move_mm": 0.3
+    },
+    "scales": {
+     "applied": true,
+     "elements": 37,
+     "in_rows": 32,
+     "rows": 2,
+     "diameter_mm": 1.3439,
+     "height_mm": 0.6173,
+     "pitch_mm": 1.8433,
+     "before": {
+      "n": 32,
+      "clusters": 5,
+      "diameter_mm": 1.3439,
+      "cv_size": 0.1323,
+      "cv_spacing": 0.1146,
+      "rows": 2,
+      "pitch_mm": 1.8393
+     },
+     "target": {
+      "n": 31,
+      "clusters": 5,
+      "diameter_mm": 1.3439,
+      "cv_size": 0.0,
+      "cv_spacing": 0.0905,
+      "rows": 2,
+      "pitch_mm": 1.6789
+     },
+     "vertices_moved": 189710,
+     "max_move_mm": 0.3
+    }
+   },
+   "symmetry": {
+    "plane": "x",
+    "normal": [
+     0.99999,
+     0.0,
+     0.00367
+    ],
+    "offset": 0.0,
+    "score": 1.0,
+    "rms_mm": 0.0279,
+    "tol_mm": 0.2681,
+    "match": 1.0,
+    "coarse_mm": 1.0725,
+    "spec_symmetry": "mirror",
+    "keep_side": -1,
+    "half_noise_um": {
+     "1": 0.277,
+     "-1": 0.238
+    },
+    "harm": {
+     "volume_change": 0.00024,
+     "lost_frac": 0.0,
+     "bodies": [
+      1,
+      1
+     ],
+     "ok": true
+    },
+    "applied": true,
+    "rms_after_mm": 0.0127
+   }
+  },
+  "ring": true,
+  "spec_symmetry": "mirror",
+  "faces_in": 786008,
+  "subdivided": 1,
+  "protected_faces": 213623,
+  "wall_mm": {
+   "thin_vertices_frac": 0.0738,
+   "p1": 0.227
+  },
+  "castability_input": {
+   "verdict": "warn",
+   "p1": 0.232,
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "ladder": [
+   {
+    "up_to": "repeated elements",
+    "problems": [
+     "verdict warn \u2192 fail",
+     "thickness warn \u2192 fail",
+     "print pass \u2192 warn",
+     "thinnest wall p1 0.232 \u2192 0.028 mm"
+    ],
+    "volume_change": 0.00119,
+    "castability": {
+     "verdict": "fail",
+     "p1": 0.028,
+     "checks": {
+      "thickness": "fail",
+      "flow": "warn",
+      "print": "warn",
+      "clearance": "pass",
+      "weight": "pass"
+     }
+    }
+   },
+   {
+    "up_to": "crisp detail",
+    "problems": [],
+    "volume_change": 0.00024,
+    "castability": {
+     "verdict": "warn",
+     "p1": 0.214,
+     "checks": {
+      "thickness": "warn",
+      "flow": "warn",
+      "print": "pass",
+      "clearance": "pass",
+      "weight": "pass"
+     }
+    }
+   }
+  ],
+  "volume_offset_mm": -9e-05,
+  "kept_up_to": "crisp detail",
+  "dropped": [
+   "repeated elements"
+  ],
+  "volume_change": 0.00024,
+  "watertight": true,
+  "castability": {
+   "before": "warn",
+   "after": "warn",
+   "not_worse": true,
+   "why": [],
+   "p1_before": 0.232,
+   "p1_after": 0.214,
+   "checks_before": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "checks_after": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "faces_out": 2059830,
+  "seconds": 661.5,
+  "applied": true,
+  "verdict": "pass",
+  "tries": [
+   {
+    "bore_protected_mm": 8.71,
+    "applied": true,
+    "id_moved_mm": 0.0,
+    "id_check": "bound"
+   }
+  ],
+  "skin_share": 0.7747
+ },
+ "delivered_detail": {
+  "faces": 2044738,
+  "stl_mb": 97.5,
+  "area_mm2": 1418.97,
+  "faces_per_mm2": 1440.999,
+  "chord_um": {
+   "p95": 2.59,
+   "max": 556.43
+  },
+  "turn_deg": 19.62,
+  "turn_wide_deg": 19.79,
+  "detail_edge_mm": {
+   "p95": 0.0607,
+   "max": 1.7045,
+   "n": 1837502
+  },
+  "resolvable_mm": 0.182,
+  "finest": [
+   {
+    "centre": [
+     -9.3307,
+     0.9906,
+     2.8898
+    ],
+    "normal": [
+     -0.9053,
+     0.3552,
+     0.2331
+    ],
+    "radius_mm": 0.2916,
+    "pairs": 15089,
+    "detail_edge_mm": 0.0495
+   },
+   {
+    "centre": [
+     9.315,
+     -0.9928,
+     2.8333
+    ],
+    "normal": [
+     0.9185,
+     -0.3495,
+     0.1848
+    ],
+    "radius_mm": 0.2924,
+    "pairs": 14997,
+    "detail_edge_mm": 0.0495
+   },
+   {
+    "centre": [
+     -9.0858,
+     -0.8373,
+     -2.9239
+    ],
+    "normal": [
+     -0.7845,
+     -0.4916,
+     -0.378
+    ],
+    "radius_mm": 0.2968,
+    "pairs": 14929,
+    "detail_edge_mm": 0.0513
+   }
+  ],
+  "printer_ready": {
+   "pass": false,
+   "fails": [
+    "turn p95 19.79 deg > 5.0"
+   ]
+  },
+  "designer_floor": {
+   "pass": true,
+   "worse": {}
+  }
+ },
+ "output": {
+  "solid": true,
+  "volume_mm3": 877.771,
+  "extents_mm": [
+   20.285,
+   13.581,
+   26.846
+  ],
+  "faces": 2059830,
+  "grams": {
+   "18k": {
+    "recommended": 13.61,
+    "lightest": 12.88,
+    "volume_mm3": {
+     "recommended": 877.8,
+     "lightest": 831.3
+    }
+   },
+   "21k": {
+    "recommended": 14.97,
+    "lightest": 14.18,
+    "volume_mm3": {
+     "recommended": 877.8,
+     "lightest": 831.3
+    }
+   },
+   "22k": {
+    "recommended": 15.62,
+    "lightest": 14.8,
+    "volume_mm3": {
+     "recommended": 877.8,
+     "lightest": 831.3
+    }
+   },
+   "14k": {
+    "recommended": 11.47,
+    "lightest": 10.86,
+    "volume_mm3": {
+     "recommended": 877.8,
+     "lightest": 831.3
+    }
+   }
+  },
+  "castability": "warn",
+  "renders": [
+   "renders/front.png",
+   "renders/three_quarter.png",
+   "renders/side.png",
+   "renders/top.png",
+   "renders/back.png",
+   "renders/low.png"
+  ],
+  "files": {
+   "stl": "H1_ring_US7_18Y_v1_mm.stl",
+   "3dm": "H1.3dm",
+   "pdf": "H1_spec.pdf",
+   "previews": [
+    "previews/top.png",
+    "previews/front.png",
+    "previews/side.png",
+    "previews/iso.png"
+   ],
+   "detail_crops": [
+    "previews/detail_1.png",
+    "previews/detail_2.png",
+    "previews/detail_3.png"
+   ],
+   "manifest": "H1_manifest.json"
+  }
+ }
+}

@@ -182,8 +182,8 @@ def photo(path):
 def check_report(d):
     r = json.loads((d / 'job_report.json').read_text())
     names = [s['step'] for s in r['steps']]
-    assert names == ['photo_gate', 'preprocess', 'understand', 'recommend', 'stone_options', 'image_to_3d', 'repair',
-                     'canonicalise', 'symmetry', 'shank', 'seat_detect', 'seats', 'gallery', 'inlays', 'texture',
+    assert names == ['photo_gate', 'preprocess', 'understand', 'photo_detail', 'recommend', 'stone_options', 'image_to_3d', 'repair',
+                     'canonicalise', 'symmetry', 'shank', 'seat_detect', 'seats', 'gallery', 'inlays', 'finish', 'texture',
                      'lighten', 'castfix', 'castability', 'render', 'export', 'judge'], names
     assert all({'step', 'status', 'verdict', 'seconds'} <= set(s) for s in r['steps'])
     return r, {s['step']: s for s in r['steps']}
@@ -352,7 +352,7 @@ with tempfile.TemporaryDirectory() as tmp:
     del spec.view
     r = json.loads((d / 'job_report.json').read_text())
     s = {x['step']: x for x in r['steps']}
-    assert [x['step'] for x in r['steps']][:4] == ['photo_gate', 'preprocess', 'understand', 'one_copy'], r['steps']
+    assert [x['step'] for x in r['steps']][:5] == ['photo_gate', 'preprocess', 'understand', 'photo_detail', 'one_copy'], r['steps']
     oc = s['one_copy']['report']
     assert s['one_copy']['status'] == 'ok' and oc['copies']['found'] == 3, oc
     x0, y0, x1, y1 = oc['copies']['kept_xyxy']

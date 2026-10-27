@@ -112,6 +112,12 @@ delivery = tmp / 'delivery'
 shutil.copytree(job_dir / 'renders', delivery / 'renders')
 (delivery / 'job_report.json').write_text(json.dumps(report))
 res, published = C.build_result({'attempts': []}, delivery, '18k')
+# the preview draft is graded but never a customer deliverable (#348): stage_build answers `finalizing`
+assert C.LOOK_DEV_PRESETS == R.LOOK_DEV_PRESETS and res['checks']['renders_deliverable'] is False, res['checks']
+report['steps'][0]['report'] = rep | {'preset': 'final'}
+(delivery / 'job_report.json').write_text(json.dumps(report))
+res, published = C.build_result({'attempts': []}, delivery, '18k')
+assert res['checks']['renders_deliverable'] is True, res['checks']
 names = [f['name'] for f in published]
 assert len(names) == len(set(names)), names
 assert res['renders'][0] == 'with_stones_render_01.png' and len(res['renders']) == 6, res['renders']
@@ -127,5 +133,10 @@ assert out['renderer'] == 'blender' and out['files'][0] == 'with_stones/render_0
 assert len(out['views']) == 12 and out['gate'] == {o: 'catalogue' for o in R.OPTIONS}, out
 assert all((tmp / 'gate_c' / f).exists() for f in out['files'])
 print('launch_gate_c.render_piece:', len(out['files']), 'files')
+
+# --- the Matrix bar's pixel floors: catalogue sizes for deliverables, scaled for the preview look-dev preset ------------
+assert R.pixel_floors('final') == R.pixel_floors('final_2k') == R.pixel_floors(None) == (3000, 2500)
+assert R.pixel_floors('preview') == (768, 640), R.pixel_floors('preview')
+print('pixel floors: final', R.pixel_floors('final'), 'preview', R.pixel_floors('preview'))
 
 print('test_render_step: OK')

@@ -12,7 +12,15 @@ STL. Every length is in mm; lower is better unless stated.
     turn_deg               p95 turning angle between smooth neighbours: the tessellation's angular tolerance.
     turn_wide_deg          the same over facets wider across the curve than the printer's detail edge (PRINTER, 0.1 mm):
                            the CAD standard lets a small radius (a bead) turn more between facets narrower than the
-                           printer resolves, so the printer bar grades this one.
+                           printer resolves. Under WIDE_MIN_SHARE of the pairs wide, it reads 0.
+    turn_surface_deg       turn_wide_deg away from designed edges and boolean seams (#312): the printer bar grades this
+                           one. A feature line is a chain of edges that turn more than SEAM_DEG and SEAM_RATIO x the
+                           lower other edge of each face beside them (a ridge on two smooth sides), at least SEAM_MIN_MM
+                           long, with few branches (SEAM_BRANCH) and smooth along its length (SEAM_BEND_DEG): a seat
+                           rim, a bead's foot, a boolean seam. Pairs touching such a line are left out. Noise (a
+                           Tripo skin's terracing) has no smooth sides and zigzags, so it stays in.
+    features               the feature lines found: count, total length (mm) and the share of smooth pairs they leave
+                           out of turn_surface_deg.
     detail_edge_mm         p95 / max facet size across the curvature on fine curved detail (local radius <= DETAIL_R_MM:
                            beads, prong tips, milgrain, scroll ends). A printer at 25-50 um resolves facets longer than
                            0.1 mm there. A long side along a straight ruling (a sweep's length) is not counted.
@@ -43,12 +51,27 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from scipy import sparse
 
 CREASE_DEG = 40.0      # adjacent facets turning more than this meet on a designed edge, not on a curve
 FLAT_DEG = 0.05        # below this the pair is flat (planar regions say nothing about chord error)
 DETAIL_R_MM = 1.0      # local radius at or below this: fine curved detail (bead Ø0.35-0.65, prong tips, milgrain)
 FEATURE_EDGES = 3      # edges across a feature for it to read as its shape and not a facet
+# feature lines (designed edges, boolean seams) left out of turn_surface_deg, calibrated in DETAIL_RESULTS.md §9: the
+# designer pave dome's seat rims and the seam of two unioned spheres are found; a jittered or marching-cubes skin keeps
+# its turn within 0.5 deg
+SEAM_DEG = 8.0         # a feature edge turns more than this (the CAD standard's 5 deg, plus margin)
+SEAM_RATIO = 2.5       # ... and this many times the lower other edge of each face beside it: smooth on both sides
+SEAM_MIN_MM = 0.3      # a feature line is at least this long
+SEAM_BRANCH = 0.15     # at most this share of its vertices are branch points (3+ feature edges)
+SEAM_BEND_DEG = 30.0   # 80 % of its vertices bend the line less than this: a curve, not a zigzag
+SEAM_MAX_SHARE = 0.5   # lines touching more than half the smooth pairs are a regular tessellation's rows, not
+                       # features (designer file 5 (7).stl: 85 %; the pave dome 25 %); turn_surface_deg then reads
+                       # turn_wide_deg
 PRINTER = {'chord_um': 10.0, 'detail_edge_mm': 0.10, 'turn_deg': 5.0}   # issue #280 item 2
+WIDE_MIN_SHARE = 1e-3  # fewer wide pairs than this share of the smooth pairs are a few stretched facets, not a
+                       # surface the printer sees: turn_wide_deg / turn_surface_deg read 0, as with none (#312: H2's
+                       # finished skin has 3 wide pairs in 997 k, and their p95 of 20.5 deg failed the bar)
 # tolerance on not_worse: two measurements of the same quality differ by sampling, not by detail
 SLACK = {'faces_per_mm2': 0.9, 'chord_um': 1.25, 'detail_edge_mm': 1.15, 'resolvable_mm': 1.15}
 # calibration on the 11 designer STLs of training-data-v1 (analysis/DETAIL_RESULTS.md): the MEDIAN designer file per
@@ -116,7 +139,7 @@ def measure(mesh: trimesh.Trimesh, spots: int = 0, regions: dict | None = None) 
            'faces_per_mm2': round(F / area, 3) if area > 0 else 0.0}
     adj = m.face_adjacency
     if len(adj) == 0:
-        return out | _stats(np.zeros(0), np.zeros(0), np.zeros(0)) | ({'finest': []} if spots else {}) | (
+        return out | _stats(*_EMPTY) | {'features': _NO_FEATURES} | ({'finest': []} if spots else {}) | (
             {'regions': {k: _region(m, np.asarray(v, bool), adj, None) for k, v in regions.items()}}
             if regions is not None else {})
     t = m.face_adjacency_angles                                   # radians
@@ -132,8 +155,13 @@ def measure(mesh: trimesh.Trimesh, spots: int = 0, regions: dict | None = None) 
     kappa[smooth] = t[smooth] / dperp[smooth]                     # curvature across the shared edge (1/mm)
     fa = m.area_faces
     h = np.maximum(2 * fa[adj[:, 0]], 2 * fa[adj[:, 1]]) / np.maximum(elen, 1e-12)   # facet extent across the edge
-    pairs = (t, kappa, h, smooth)
+    band, feat = feature_band(m, t)
+    share = float((smooth & band).sum() / max(smooth.sum(), 1))
+    if share > SEAM_MAX_SHARE:
+        band[:] = False
+    pairs = (t, kappa, h, smooth, band)
     out |= _stats(*_pair_view(pairs, np.ones(len(t), bool)))
+    out['features'] = feat | {'share': round(share, 4), 'used': share <= SEAM_MAX_SHARE}
     if spots:
         radius = np.full(len(t), np.inf)
         radius[smooth] = 1.0 / kappa[smooth]
@@ -147,21 +175,30 @@ def measure(mesh: trimesh.Trimesh, spots: int = 0, regions: dict | None = None) 
 
 
 def _pair_view(pairs, sel):
-    """The smooth pairs among `sel`: their turn (rad), curvature (1/mm) and facet extent across the edge (mm)."""
-    t, kappa, h, smooth = pairs
+    """The smooth pairs among `sel`: their turn (rad), curvature (1/mm), facet extent across the edge (mm) and
+    whether they lie off the feature lines."""
+    t, kappa, h, smooth, band = pairs
     s = smooth & sel
-    return t[s], kappa[s], h[s]
+    return t[s], kappa[s], h[s], ~band[s]
 
 
-def _stats(t, kappa, h) -> dict:
-    """chord_um, turn_deg, turn_wide_deg, detail_edge_mm, resolvable_mm over smooth facet pairs (module docstring)."""
+_EMPTY = (np.zeros(0), np.zeros(0), np.zeros(0), np.zeros(0, bool))
+_NO_FEATURES = {'lines': 0, 'length_mm': 0.0, 'share': 0.0, 'used': True}
+
+
+def _stats(t, kappa, h, off) -> dict:
+    """chord_um, turn_deg, turn_wide_deg, turn_surface_deg, detail_edge_mm, resolvable_mm over smooth facet pairs
+    (module docstring); `off` marks the pairs off the feature lines."""
     sag = kappa * h ** 2 / 8.0
     fine = kappa >= 1.0 / DETAIL_R_MM
     de = h[fine]   # facet size across the curvature: a long side along a straight ruling is not a print problem
     wide = h > PRINTER['detail_edge_mm']
+    if wide.sum() < WIDE_MIN_SHARE * len(h):
+        wide = np.zeros(len(h), bool)
     return {'chord_um': {'p95': round(_pct(sag, 95) * 1e3, 2), 'max': round(float(sag.max(initial=0)) * 1e3, 2)},
             'turn_deg': round(math.degrees(_pct(t, 95)), 2),
             'turn_wide_deg': round(math.degrees(_pct(t[wide], 95)), 2),
+            'turn_surface_deg': round(math.degrees(_pct(t[wide & off], 95)), 2),
             'detail_edge_mm': {'p95': round(_pct(de, 95), 4), 'max': round(float(de.max(initial=0)), 4),
                                'n': int(fine.sum())},
             'resolvable_mm': round(FEATURE_EDGES * _pct(de, 95), 3)}
@@ -173,8 +210,64 @@ def _region(m: trimesh.Trimesh, mask: np.ndarray, adj: np.ndarray, pairs) -> dic
     area = float(m.area_faces[mask].sum())
     out = {'faces': F, 'area_mm2': round(area, 2), 'faces_per_mm2': round(F / area, 3) if area > 0 else 0.0}
     if pairs is None or not F:
-        return out | _stats(np.zeros(0), np.zeros(0), np.zeros(0))
+        return out | _stats(*_EMPTY)
     return out | _stats(*_pair_view(pairs, mask[adj[:, 0]] & mask[adj[:, 1]]))
+
+
+def _lower_wing(m: trimesh.Trimesh, t: np.ndarray) -> np.ndarray:
+    """Per adjacent pair: the larger, over its two faces, of the face's lower other edge turn (rad). A ridge on two
+    smooth sides reads low; a sliver with a second edge on the same seam still reads its smooth edge."""
+    adj = m.face_adjacency
+    P, F = len(t), len(m.faces)
+    slots = np.full((F, 3), P)                       # each face's pairs; P = no neighbour there (open edge)
+    fill = np.zeros(F, int)
+    for k in (0, 1):
+        order = np.argsort(adj[:, k], kind='stable')
+        f = adj[order, k]
+        pos = np.arange(len(f)) - np.searchsorted(f, f) + fill[f]
+        ok = pos < 3
+        slots[f[ok], pos[ok]] = order[ok]
+        np.add.at(fill, f, 1)
+    tt = np.append(t, np.inf)
+    out = np.zeros(P)
+    for k in (0, 1):
+        s = slots[adj[:, k]]
+        w = np.where(s == np.arange(P)[:, None], np.inf, tt[s]).min(axis=1)
+        out = np.maximum(out, np.where(np.isfinite(w), w, 0.0))
+    return out
+
+
+def feature_band(m: trimesh.Trimesh, t: np.ndarray | None = None) -> tuple[np.ndarray, dict]:
+    """Pairs touching a feature line (a designed edge or a boolean seam; module docstring, `turn_surface_deg`), and
+    {'lines', 'length_mm'} of the lines found. `t`: m.face_adjacency_angles (rad), when already computed."""
+    t = m.face_adjacency_angles if t is None else t
+    E = m.face_adjacency_edges
+    nv = len(m.vertices)
+    cand = (t > math.radians(SEAM_DEG)) & (t >= SEAM_RATIO * _lower_wing(m, t))
+    ce = E[cand]
+    if not len(ce):
+        return np.zeros(len(t), bool), {'lines': 0, 'length_mm': 0.0}
+    g = sparse.coo_matrix((np.ones(len(ce)), (ce[:, 0], ce[:, 1])), shape=(nv, nv))
+    g = ((g + g.T) > 0).tocsr()
+    deg = np.diff(g.indptr)
+    nc, lab = sparse.csgraph.connected_components(g, directed=False)
+    V = m.vertices
+    length = np.bincount(lab[ce[:, 0]], weights=np.linalg.norm(V[ce[:, 0]] - V[ce[:, 1]], axis=1), minlength=nc)
+    vs = np.unique(ce)
+    nvert = np.bincount(lab[vs], minlength=nc)
+    branch = np.bincount(lab[vs], weights=deg[vs] >= 3, minlength=nc)
+    d2 = np.where(deg == 2)[0]                       # where the line runs on: how sharply does it bend there
+    nb = g.indices[g.indptr[d2][:, None] + np.arange(2)]
+    a, b = V[nb[:, 0]] - V[d2], V[nb[:, 1]] - V[d2]
+    cosab = (a * b).sum(axis=1) / np.maximum(np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1), 1e-15)
+    straight = 180.0 - np.degrees(np.arccos(np.clip(cosab, -1, 1))) <= SEAM_BEND_DEG
+    # (a line runs on through at least one vertex: a lone edge is a facet, not a feature)
+    smooth_run = np.bincount(lab[d2], weights=straight, minlength=nc) >= 0.8 * np.maximum(
+        np.bincount(lab[d2], minlength=nc), 1)
+    line = (length >= SEAM_MIN_MM) & (branch <= SEAM_BRANCH * np.maximum(nvert, 1)) & smooth_run
+    on = np.zeros(nv, bool)
+    on[vs] = line[lab[vs]]
+    return on[E].any(axis=1), {'lines': int(line[np.unique(lab[vs])].sum()), 'length_mm': round(float(length[line].sum()), 2)}
 
 
 def kept_mask(mesh: trimesh.Trimesh, reference: trimesh.Trimesh, tol: float = 1e-4) -> np.ndarray:
@@ -240,7 +333,8 @@ def printer_ready(m: dict, bar: dict = PRINTER) -> dict:
         fails.append(f"chord p95 {m['chord_um']['p95']} um > {bar['chord_um']}")
     if m['detail_edge_mm']['p95'] > bar['detail_edge_mm']:
         fails.append(f"detail edge p95 {m['detail_edge_mm']['p95']} mm > {bar['detail_edge_mm']}")
-    turn = m.get('turn_wide_deg', m['turn_deg'])  # measurements stored before turn_wide_deg: the stricter number
+    # measurements stored before turn_surface_deg / turn_wide_deg: the stricter number they have
+    turn = m.get('turn_surface_deg', m.get('turn_wide_deg', m['turn_deg']))
     if turn > bar['turn_deg']:
         fails.append(f"turn p95 {turn} deg > {bar['turn_deg']}")
     for name, r in (m.get('regions') or {}).items():   # every region on its own: dense beads can't buy a coarse sculpt
