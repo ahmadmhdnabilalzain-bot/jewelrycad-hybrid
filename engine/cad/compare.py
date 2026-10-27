@@ -76,21 +76,100 @@ class Pending(Exception):
         self.request = request
 
 
+ZOOM_GRID = 2            # the sheet's zoom rows: the subject split 2 x 2, each quarter enlarged
+DETAIL_MIN_PX = 12.0     # below this many pixels across, a stone cannot be counted reliably: ask for a closer photo
+#                          (H6: ~11 px, the founder could see its two pave rows, the session could not count them)
+MELEE_MM = 0.8           # the smallest melee assumed when the reading's size is larger (readings overestimate it)
+
+
+def subject_box(im, pad: float = 0.04):
+    """The jewellery's box in a photo or render: pixels away from the border colour (a product photo's plain
+    background, a render's black), padded."""
+    import numpy as np
+    a = np.asarray(im.convert("RGB"), float)
+    border = np.median(np.r_[a[0], a[-1], a[:, 0], a[:, -1]], axis=0)
+    m = np.abs(a - border).sum(axis=2) > 40
+    if not m.any():
+        return (0, 0, im.width, im.height)
+    ys, xs = np.nonzero(m)
+    x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+    px, py = pad * (x1 - x0), pad * (y1 - y0)
+    return (max(0, int(x0 - px)), max(0, int(y0 - py)), min(im.width, int(x1 + px)), min(im.height, int(y1 + py)))
+
+
+def zooms(im, n: int = ZOOM_GRID, overlap: float = 0.15):
+    """The subject in n x n overlapping crops at the photo's own pixels (a plain resize to show them: nothing is
+    invented, unlike an AI upscaler, which draws stones and claws that may not be there)."""
+    x0, y0, x1, y1 = subject_box(im)
+    w, h = (x1 - x0) / n, (y1 - y0) / n
+    out = []
+    for j in range(n):
+        for i in range(n):
+            out.append(im.crop((int(max(x0, x0 + i * w - overlap * w)), int(max(y0, y0 + j * h - overlap * h)),
+                                int(min(x1, x0 + (i + 1) * w + overlap * w)), int(min(y1, y0 + (j + 1) * h + overlap * h)))))
+    return out
+
+
 def sheet(photo, renders, out, size: int = 640):
-    """The judge's sheet: the photo first, then the CAD renders, one row, labelled. Returns (path, sha256)."""
+    """The judge's sheet. Row 1: the photo, then the CAD renders. Row 2: the photo's subject in quarters at its own
+    pixels (the founder saw H6's two pave rows that the whole photo hid). Row 3: the CAD hero in the same quarters.
+    Returns (path, sha256)."""
     from PIL import Image, ImageDraw
-    tiles = [("photo", Image.open(photo).convert("RGB"))] + [(f"CAD {Path(r).stem}", Image.open(r).convert("RGB"))
-                                                             for r in renders]
-    W = Image.new("RGB", (size * len(tiles), size + 28), "white")
+    ph = Image.open(photo).convert("RGB")
+    rs = [(f"CAD {Path(r).stem}", Image.open(r).convert("RGB")) for r in renders]
+    hero = next((im for lab, im in rs if lab.endswith("hero")), rs[0][1] if rs else ph)
+    rows = [[("photo", ph)] + rs,
+            [(f"photo zoom {k + 1} (own pixels)", z) for k, z in enumerate(zooms(ph))],
+            [(f"CAD hero zoom {k + 1}", z) for k, z in enumerate(zooms(hero))]]
+    cols = max(len(r) for r in rows)
+    W = Image.new("RGB", (size * cols, (size + 28) * len(rows)), "white")
     d = ImageDraw.Draw(W)
-    for i, (label, im) in enumerate(tiles):
-        im.thumbnail((size, size))
-        W.paste(im, (size * i + (size - im.width) // 2, 28 + (size - im.height) // 2))
-        d.text((size * i + 8, 8), label, fill="black")
+    for ri, row in enumerate(rows):
+        for i, (label, im) in enumerate(row):
+            im = im.copy()
+            k = min(size / im.width, size / im.height)
+            im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
+            y = ri * (size + 28)
+            W.paste(im, (size * i + (size - im.width) // 2, y + 28 + (size - im.height) // 2))
+            d.text((size * i + 8, y + 8), label, fill="black")
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     W.save(out, quality=90)
     return out, hashlib.sha256(out.read_bytes()).hexdigest()[:16]
+
+
+def detail(photo, spec, id_mm: float, mask=None) -> dict:
+    """How many pixels the photo gives its smallest stone: the subject's width spans about the ring's outside
+    diameter (ID + 2 x a 1.8 mm band), and the reading sizes the stones against the finger. Under DETAIL_MIN_PX the
+    counts the judge makes are uncertain and the customer is asked for a closer photo (never invented by upscaling)."""
+    import numpy as np
+    from PIL import Image
+    im = Image.open(photo)
+    if mask is not None and np.asarray(mask).any():  # the job's own matte of the piece (engine/preprocess.py)
+        ys, xs = np.nonzero(np.asarray(mask))
+        x0, y0, x1, y1 = int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())
+    else:
+        x0, y0, x1, y1 = subject_box(im)
+    # the width: in a three-quarter view it spans the ring's outside diameter; the height adds the head (H6's
+    # princess made a height-based scale 1.5 x too fine)
+    px_per_mm = (x1 - x0) / (id_mm + 2 * 1.8)
+    sizes = []
+    for g in getattr(spec, "stones", []) or []:
+        if getattr(g, "size_mm_est", None):
+            sizes.append(float(g.size_mm_est))
+        elif getattr(g, "size_rel", None) and getattr(g, "size_ref", None) == "finger_id":
+            sizes.append(float(g.size_rel) * id_mm)
+    # melee no larger than MELEE_MM: readings overestimate it (H6's "0.07 x ID" pave is two rows of ~0.6 mm)
+    d = min(min(sizes), MELEE_MM) if sizes else None
+    px = round(d * px_per_mm, 1) if d else None
+    coarse = px is not None and px < DETAIL_MIN_PX
+    rep = {"photo_px": [im.width, im.height], "subject_px": [x1 - x0, y1 - y0], "px_per_mm": round(px_per_mm, 1),
+           "smallest_stone_mm": round(d, 2) if d else None, "smallest_stone_px": px,
+           "verdict": "warn" if coarse else "pass"}
+    if coarse:
+        rep["request"] = (f"The small stones are only about {px:.0f} pixels across in this photo, too few to count "
+                          "them reliably. Please send a closer, sharper photo of the band and the small stones.")
+    return rep
 
 
 def build_digest(mesh, gems=()) -> str:

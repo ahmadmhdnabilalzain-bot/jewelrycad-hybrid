@@ -35,7 +35,10 @@ def run(a):
         colour = spec.metal.colour if spec.metal.colour in job.GOLD_COLOURS else "yellow"
         glb = Path(a.inputs) / f"{key}.glb"  # the cached Tripo sketch (0 credits): designed live from it, as a job
         mesh = job.load_glb(glb) if glb.exists() else None
-        job.cad_geometry(steps, lambda n, m: m, mesh, spec, None, f"{d['karat']}k", True, d["id_mm"], photo, jd,
+        (pre, mask), _ = job.step_preprocess(photo, jd)  # the piece on a clean background at its own pixels
+        det, _ = job.step_photo_detail(pre, mask, spec, d["id_mm"])
+        steps.records.append({"step": "photo_detail", "status": "ok", "verdict": det["verdict"], "report": det})
+        job.cad_geometry(steps, lambda n, m: m, mesh, spec, None, f"{d['karat']}k", True, d["id_mm"], pre, jd,
                          None if mesh is not None else intent, a.judge, key, colour)
         rounds = [r for r in steps.records if r["step"].startswith("compare_")]
         last = rounds[-1] if rounds else None
