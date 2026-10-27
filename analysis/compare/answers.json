@@ -1097,6 +1097,51 @@
     "stones_per_petal": 0
    }
   },
+  "767fb7184c3b51e9": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "medium",
+    "centre_stones": 10,
+    "defects": "the rope wires barely show (they run on the band's crown under the cluster); sliver seams on the band",
+    "front_lines": 1,
+    "head": "cluster",
+    "head_height": "medium",
+    "head_outline": "cross",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "W2 (rope from ornaments.rope): photo: two rope wires each side rising to a tightly packed cluster of ovals; CAD: one band, the stones spread in a cross, the rope hidden under them (tracks A/B layout)",
+   "photo": {
+    "band_layout": "split",
+    "band_width": "thin",
+    "centre_stones": 10,
+    "defects": "none",
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "medium",
+    "head_outline": "marquise",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "783be5d9be376b88": {
    "cad": {
     "band_layout": "single",
