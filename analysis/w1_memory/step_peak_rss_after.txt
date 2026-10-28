@@ -1,14 +1,15 @@
-photo_gate 7.72 GB
-understand 1.16 GB
-recommend 1.51 GB
-image_to_3d 1.99 GB
-cad_reference 6.13 GB
-cad_build 4.29 GB
-compare_0 3.23 GB
-weigh 3.21 GB
-castfix 7.30 GB
-castability 7.96 GB
-quality 4.29 GB
-render 2.46 GB
-export 6.06 GB
-judge 3.66 GB
+photo_gate 6.63 GB /home/user/jewelrycad-hybrid/.venv/bin/python
+understand 0.11 GB /home/user/jewelrycad-hybrid/.venv/bin/python
+recommend 0.51 GB /home/user/jewelrycad-hybrid/.venv/bin/python
+image_to_3d 0.92 GB /home/user/jewelrycad-hybrid/.venv/bin/python
+cad_reference 4.87 GB /home/user/jewelrycad-hybrid/.venv/bin/python
+cad_intent 0.89 GB /home/user/jewelrycad-hybrid/.venv/bin/python
+cad_build 3.00 GB /home/user/jewelrycad-hybrid/.venv/bin/python
+compare_0 2.96 GB /tmp/claude-0/headwt/render/.venv/bin/python
+weigh 2.11 GB /home/user/jewelrycad-hybrid/.venv/bin/python
+castfix 6.33 GB /home/user/jewelrycad-hybrid/.venv/bin/python
+castability 7.27 GB /home/user/jewelrycad-hybrid/.venv/bin/python
+quality 3.10 GB /home/user/jewelrycad-hybrid/.venv/bin/python
+render 3.01 GB /tmp/claude-0/headwt/render/.venv/bin/python
+export 5.25 GB /home/user/jewelrycad-hybrid/.venv/bin/python
+judge 2.64 GB /home/user/jewelrycad-hybrid/.venv/bin/python

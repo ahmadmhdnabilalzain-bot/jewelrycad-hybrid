@@ -1390,7 +1390,9 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, l
     beads = []
     # neighbours: stones whose girdles are within BEAD_REACH_MM (a counted French row spaces them wider than 1.6 x
     # the stone: H6's 1.06 mm stones at 1.8 mm got no bead along the row and sat bare in their holes)
+    paired = set()
     for i, j in sorted(tree.query_pairs(float(D.max()) + BEAD_REACH_MM)):
+        paired |= {i, j}
         dm = 0.5 * (D[i] + D[j])
         bd = bead_d(dm)
         mid = 0.5 * (P[i] + P[j])
@@ -1405,22 +1407,36 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, l
         reach = dm / 2 + bd / 2 - BEAD_BITE_MM  # a bead's centre this near a stone's closes over its crown
         if math.hypot(h, off + 0.05) <= reach:
             for sgn in (1, -1):  # one bead on each side of the gap: four per stone in a row
-                beads.append((mid + sgn * (off + 0.05) * side, n, dm))
+                beads.append((mid + sgn * (off + 0.05) * side, n, dm, (i, j)))
         else:  # a wide pitch (H1's 1.2 mm stones at 1.8): the shared bead stood off both girdles, holding neither;
             # each stone gets its own pair, 45 deg either side of the row
             t = (P[j] - P[i]) / (2 * h)
-            for q, tt in ((P[i], t), (P[j], -t)):
+            for k, tt in ((i, t), (j, -t)):
                 for sgn in (1, -1):
-                    beads.append((q + reach * (math.sqrt(0.5) * tt + sgn * math.sqrt(0.5) * side), n, dm))
-    if len(stones) == 1 or not beads:  # a lone stone: four beads round it
-        for q, n, dd in zip(P, Nn, D):
+                    beads.append((P[k] + reach * (math.sqrt(0.5) * tt + sgn * math.sqrt(0.5) * side), n, dm, (k,)))
+    # a stone with no neighbour in reach (alone, or its row's neighbours given way to a flower: W1's stone 38 sat
+    # with no metal over its girdle) gets four beads of its own, on the diagonals of its row
+    for k in sorted(set(range(len(P))) - paired):
+        q, n, dd = P[k], Nn[k], D[k]
+        far = np.linalg.norm(P - q, axis=1)
+        far[k] = np.inf
+        row = P[int(np.argmin(far))] - q if len(P) > 1 else np.array([1.0, 0, 0])
+        u = row - (row @ n) * n
+        if np.linalg.norm(u) < 1e-9:
             u = np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])
-            u /= np.linalg.norm(u)
-            v = np.cross(n, u)
-            for a in np.radians([45, 135, 225, 315]):
-                beads.append((q + (dd / 2 + bead_d(dd) / 2) * (math.cos(a) * u + math.sin(a) * v), n, dd))
+        u /= np.linalg.norm(u)
+        v = np.cross(n, u)
+        for a in np.radians([45, 135, 225, 315]):
+            # over the crown's edge as a wide row's own pair is (touching the girdle, it held nothing over it)
+            beads.append((q + (dd / 2 + bead_d(dd) / 2 - BEAD_BITE_MM) * (math.cos(a) * u + math.sin(a) * v), n, dd,
+                          (k,)))
     kept = []
-    for b, n, dm in beads:  # shared: one bead where two would nearly coincide
+    for b, n, dm, own in beads:  # shared: one bead where two would nearly coincide
+        # never over a third stone: a bead lies no deeper over any other girdle than over its own stones' (the beads
+        # between two petals' inner stones fell on W1's flower centres: 22.6 % of the stone inside metal)
+        gap = np.linalg.norm(P - b, axis=1) - D / 2
+        if np.delete(gap, own).min(initial=np.inf) < gap[list(own)].min() - 1e-6:
+            continue
         if all(np.linalg.norm(b - k) > BEAD_SHARE_MM for k, _, _ in kept):
             kept.append((b, n, dm))
     import seats
