@@ -48,10 +48,10 @@ GAUGE = {
     "milgrain": 0.42,     # beaded edges
     "sheet": 0.25,        # a solid strip in a lattice petal (011's plate class p50 0.246)
 }
-CHORD_MM = 0.004      # tube facets: the sagitta of a facet across the wire
+CHORD_MM = 0.0025     # tube facets: the sagitta of a facet across the wire (the sunflower file's chord p95 is 4 um)
 MIN_SIDES = 16        # never fewer facets round a wire (16: a 22.5 deg turn, under the designers' 25-35 deg p95)
-STEP_MM = 0.35        # a bar mapped onto a curved chart is split this fine
-MAX_EDGE_MM = 0.6     # plan.to_mesh's edge split for a wire solid: a tube's facets are 0.35 long and stay as built
+STEP_MM = 0.25        # a bar mapped onto a curved chart is split this fine (chord ~13 um, detail edge ~0.18)
+MAX_EDGE_MM = 0.6     # plan.to_mesh's edge split for a wire solid: a tube's facets are 0.25 long and stay as built
 NODE_OVER_WIRE = 1.12  # a bead at every lattice node of degree >= 3: the bars meet in it, not in knife seams
 
 
@@ -281,6 +281,66 @@ def pattern(name: str, lo, hi, cell: float, rot_deg: float = 0.0):
     return curves_pattern(name, lo, hi, cell)
 
 
+def chains(E, tol_deg: float = 2.0) -> list[np.ndarray]:
+    """Bars that continue each other straight through a node joined into one polyline (a triangle grid's lines, the
+    collinear medians of opposite triangles): no end caps meet face to face inside a node, and one tube runs through
+    it. E: (k, 2, 2) segments. Returns polylines (m, 2)."""
+    key = lambda p: (round(float(p[0]), 4), round(float(p[1]), 4))  # noqa: E731
+    ends: dict = {}
+    for i, (a, b) in enumerate(E):
+        ends.setdefault(key(a), []).append((i, 0))
+        ends.setdefault(key(b), []).append((i, 1))
+    cos_t = -math.cos(math.radians(tol_deg))
+    nxt: dict = {}   # (edge, end) -> (edge, end) continuing straight through that end's node
+    for k, lst in ends.items():
+        used = set()
+        dirs = []
+        for i, e in lst:
+            p, q = E[i][e], E[i][1 - e]
+            v = q - p
+            dirs.append(v / max(np.linalg.norm(v), 1e-12))
+        for x in range(len(lst)):
+            if x in used:
+                continue
+            best, bc = None, cos_t
+            for y in range(len(lst)):
+                if y == x or y in used:
+                    continue
+                c = float(dirs[x] @ dirs[y])
+                if c < bc:
+                    best, bc = y, c
+            if best is not None:
+                used |= {x, best}
+                nxt[lst[x]] = lst[best]
+                nxt[lst[best]] = lst[x]
+    seen = set()
+    out = []
+    for i in range(len(E)):
+        if i in seen:
+            continue
+        # walk back to a chain end from edge i's end 0, then forward
+        e, side = i, 0
+        guard = 0
+        while (e, side) in nxt and guard < len(E):
+            e2, s2 = nxt[(e, side)]
+            if e2 == i:
+                break
+            e, side = e2, 1 - s2
+            guard += 1
+        start = (e, side)
+        pts = [E[e][side]]
+        cur, cs = start
+        while True:
+            seen.add(cur)
+            pts.append(E[cur][1 - cs])
+            nx = nxt.get((cur, 1 - cs))
+            if nx is None or nx[0] in seen:
+                break
+            cur, cs = nx
+        out.append(np.array(pts))
+    return out
+
+
 def clip(S, poly, reach: float = 0.0, min_len: float = 0.0):
     """A segment set noded (shared bars once, crossings split) and cut to the shapely polygon `poly`. A bar ending
     on the outline runs `reach` on past it (into the rail). Returns (edges (k, 2, 2), nodes (m, 2), degree (m,))."""
@@ -501,7 +561,7 @@ def lattice_sheet(net: Net, chart: Chart, outline, kind: str = "asanoha", cell: 
     S = pattern(kind, lo, hi, cell, rot_deg)
     inner = poly.buffer(-rail_d * 0.25)
     E, Nd, D = clip(S, inner, reach=rail_d * 0.25, min_len=wire_d * 0.6)
-    for e in E:
+    for e in chains(E):
         if strip:   # a pierced-sheet web: a squircle section, its faces parallel to the sheet
             q = _uv_path(e, bar_step)
             net.wire(chart.xyz(q[:, 0], q[:, 1]), wire_d, up=chart.normal(q[:, 0], q[:, 1]), square=True)
@@ -552,7 +612,7 @@ def helix(P: np.ndarray, radius: float, pitch: float, phase: float = 0.0, closed
           step: float | None = None) -> np.ndarray:
     """A strand wound round the centreline P at `radius`, one turn per `pitch` (rotation-minimising frames)."""
     P = np.asarray(P, float)
-    step = step or min(pitch / 12, 0.1)
+    step = step or pitch / 24   # 24 stations a turn: chord ~3 um, detail edge ~0.08 on a 0.3 strand
     Q = np.vstack([P, P[:1]]) if closed else P
     seg = np.linalg.norm(np.diff(Q, axis=0), axis=1)
     L = np.r_[0, np.cumsum(seg)]
@@ -599,7 +659,7 @@ def wire_petal(net: Net, chart: Chart, outline, d: float = GAUGE["ornament"], ro
     optional midrib, an optional inner echo `inner` mm inside, an optional granule fill."""
     from shapely.geometry import Polygon
     O = np.asarray(outline, float)
-    P = chart.path(O, step=0.12 if rope_strand else STEP_MM, closed=True)
+    P = chart.path(O, step=0.12 if rope_strand else 0.1, closed=True)
     if rope_strand:
         rope(net, P, rope_strand, closed=True)
     else:
@@ -883,7 +943,7 @@ def cage_shank(net: Net, p: dict) -> dict:
             if abs(a) < keep_from:
                 continue
             hw = W(np.array([a]))[0] / 2 - rd / 2
-            net.wire(ch.path(np.array([[u, -hw - rd * 0.3], [u, hw + rd * 0.3]]), step=0.5), cd)
+            net.wire(ch.path(np.array([[u, -hw - rd * 0.3], [u, hw + rd * 0.3]]), step=0.12), cd)
             bars += 1
         # longitudinal wires (round the finger) every pv across, inside the rails, stopping at the plate
         wmax = float(np.max(W(th)))
@@ -1101,6 +1161,7 @@ def gallery(net: Net, p: dict, g: dict) -> dict:
             if h < 0.6:
                 continue
             ex = np.array([1.0, 0.0, 0.0])
+            tt = np.linspace(0, 2 * np.pi, max(48, int((2 * h + lw) * 1.6 / 0.08)), endpoint=False)
             P = c + (h / 2) * (1 - np.cos(tt))[:, None] * np.array([0, 0, 1.0]) + (lw / 2) * np.sin(tt)[:, None] * ex
             net.wire(P, d, closed=True)
             tops.append(c + [0, 0, h])
@@ -1179,7 +1240,7 @@ LATTICE_FLOWER = {
     "centre": {"kind": "lattice_dome", "R": 3.4, "z": 11.6, "cap_deg": 90, "cell": 0.9},
     "rings": [{"kind": "lattice", "n": 10, "length": 17.0, "width": 21.0, "base_w": 2.0, "rise": 36, "rise_alt": 16,
                "alt": 0.6, "curl": 0.07, "cup": 5.5, "cup_tip": 10.0, "twist": 25, "yaw": 20, "cell": 1.55,
-               "pattern": "asanoha", "rail_d": 0.55, "rib": True, "strip": 1.8, "echo": 2.2, "bar_step": 0.5},
+               "pattern": "asanoha", "rail_d": 0.55, "rib": True, "strip": 1.8, "echo": 2.2},
               {"kind": "lattice", "n": 5, "length": 9.5, "width": 9.0, "base_w": 1.5, "rise": 72, "curl": 0.05,
                "cup": 2.8, "cup_tip": 4.0, "twist": 20, "yaw": 15, "cell": 1.4, "alt": 0.0, "rail_d": 0.5,
                "phase": 18, "pattern": "asanoha"}],
@@ -1189,7 +1250,8 @@ LATTICE_FLOWER = {
 GRANULE_FLOWER = {
     "exemplar": "1.stl (sunflower)", "id_mm": 18.93, "span": 15.3, "top_over_finger": 7.76,
     "hub_r": 2.6, "hub_z": 13.5, "posts": 4, "post_land": 0.5,
-    "centre": {"kind": "granule_dome", "R": 2.6, "z": 14.4, "cap_deg": 100, "d": 0.48, "collar": True},
+    "centre": {"kind": "granule_dome", "R": 2.6, "z": 14.4, "cap_deg": 100, "d": 0.48, "collar": True, "shell_t": 0.25,
+               "skirt_t": 0.25},
     "rings": [{"kind": "wire", "n": 24, "length": 5.2, "width": 2.0, "base_w": 0.5, "shape": "pointed", "rise": 58,
                "rise_alt": 14, "alt": 0.5, "curl": 0.12, "cup": None, "wire_d": 0.4, "rib": True},
               {"kind": "rope", "n": 24, "length": 5.8, "width": 1.6, "base_w": 0.6, "shape": "round", "rise": 14,
@@ -1199,7 +1261,7 @@ GRANULE_FLOWER = {
     "rim": {"a": 7.6, "b": 7.5, "z": 13.5, "rope": True, "strand_d": 0.32},
     "gallery": {"from_deg": 122, "z_top": 13.5, "loop_w": 1.1, "d": 0.45, "rope_top": True},
     "shank": {"w_table": [[0, 3.2], [40, 4.0], [80, 5.4], [115, 6.1], [150, 14.6], [180, 15.3]], "t": 1.06,
-              "rail_d": 0.45, "grid_u": 1.2, "grid_v": 1.2, "inner_lift": 0.55, "mid_rails": 2, "mid_rope": True,
+              "rail_d": 0.45, "grid_u": 1.4, "grid_v": 1.3, "inner_lift": 0.55, "mid_rails": 2, "mid_rope": True,
               "strand_d": 0.3, "plate_deg": 20, "plate_w": 3.05, "plate_t": 1.06},
 }
 FLOWER_WORDS = ("flower", "sunflower", "daisy", "rose", "lotus", "blossom", "floral", "petal", "chrysanthemum")
