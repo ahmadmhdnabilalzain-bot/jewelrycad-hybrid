@@ -39,12 +39,14 @@ import numpy as np
 # --- Designer gauges -------------------------------------------------------------------------------------------
 # EE1/EE2 (A1 notes; analysis/track_k/measure.py on both files with the same tool as the engine's builds)
 GAUGE = {
-    # the plait skin: one fused sheet, strands as crease-free ridges 0.25 apart (EE: strands 0.22-0.27 across).
-    # Its thickness stays 0.26-0.29 everywhere: a fused skin 0.20-0.25 thick reads as a lumpy surface to the quality
-    # gate's polish read (finish_metrics: both faces inside its 0.25 quadric ball, 40-70 µm against the 20 µm bar),
-    # so the engine's strands read 0.27 local thickness where the designer's separate round wires read 0.234
-    "strand": 0.29,
-    "strand_pitch": 0.86,  # x strand: 0.25 centre to centre
+    # the plait skin: one fused sheet, its strands crease-free ridges 0.25 apart standing 0.04 proud (EE: strands
+    # 0.22-0.27 across, separate round wires). The sheet keeps 0.26-0.34 thick everywhere and its ridges read as
+    # features, not plain metal, because the quality gate's two polish reads demand it: a fused skin 0.20-0.25 thick
+    # reads 40-70 µm against finish_metrics' 20 µm bar (both faces inside its 0.25 quadric ball), and a 0.015 ripple
+    # reads as wobbly plain metal (1.0 µm against finish_surface's 0.4). So the engine's strands are ~25 % heavier
+    # in local thickness than the designer's (0.30 against 0.234) and the skin is one castable body
+    "strand": 0.34,
+    "strand_pitch": 0.735,  # x strand: 0.25 centre to centre
     "strand_profile": "cos",
     "web": 0.26,           # the sheet between two strands (castability wire fail 0.18)
     "bundle_strands": 21,  # strands per plaited bundle: a bundle ≈ 5 mm wide, two lobes across the crown
