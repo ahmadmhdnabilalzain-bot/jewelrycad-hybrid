@@ -190,8 +190,8 @@ def model_path(name: str, download: bool = True) -> Path:
 def model_matte(rgb: np.ndarray, name: str, download: bool = True) -> np.ndarray:
     """Soft matte from an open segmentation model on CPU. The model sees the whole frame resized to its
     input size; the matte is resized back to full resolution. The model runs in a subprocess (image and matte
-    through temp .npy files), so its memory is returned when it finishes: BiRefNet peaks at 7.4-7.8 GB, and kept
-    in the job's process it stood under every later step (W1's full CAD job peaked at 8.4 GB). JEWELRY_MATTE_INPROC=1
+    through temp .npy files), so its memory is returned when it finishes: BiRefNet peaks near 7-8 GB, and kept in
+    the job's process it stood under every later step (W1's full CAD job peaked at 8.4 GB). JEWELRY_MATTE_INPROC=1
     runs it here instead."""
     if os.environ.get("JEWELRY_MATTE_INPROC") == "1":
         return _model_matte_here(rgb, name, download)
@@ -201,8 +201,11 @@ def model_matte(rgb: np.ndarray, name: str, download: bool = True) -> np.ndarray
     with tempfile.TemporaryDirectory(prefix="matte_") as td:
         src, dst = Path(td) / "rgb.npy", Path(td) / "matte.npy"
         np.save(src, np.asarray(rgb, np.float32))
+        # glibc hands freed heap back at once: onnxruntime's per-layer buffers otherwise pile up (BiRefNet 7.4-8.1 GB
+        # from run to run, 6.7 GB with this; the matte is bit-identical)
+        env = {"MALLOC_TRIM_THRESHOLD_": "0", **os.environ}
         r = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--matte-worker", name, str(src), str(dst)],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, env=env)
         if r.returncode != 0:
             raise RuntimeError(f"{name} matte worker failed ({r.returncode}): {r.stderr.strip()[-600:]}")
         return np.load(dst)
