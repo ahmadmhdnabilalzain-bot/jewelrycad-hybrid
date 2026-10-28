@@ -1,0 +1,135 @@
+{
+ "kind": "launch-gate-local-shard",
+ "run": "sb1",
+ "shard": null,
+ "only": "fivestone",
+ "engine_sha": "446387eada166c931be492cf02e4b86bc4f310ff",
+ "engine_tree": "ce84a8cd9261 6fa24852a656 27d918ef4389 6bb93e0c08f5",
+ "dirty": false,
+ "vision": "recorded",
+ "cad": true,
+ "cad_only": true,
+ "final_render": false,
+ "cad_judge": "none",
+ "tripo_calls": 0,
+ "host": {
+  "cpus": 4,
+  "mem_gb": 15.7
+ },
+ "limits": {
+  "mem_cap_gb": 13.0,
+  "kill_gb": 14.0,
+  "max_seconds": 2700.0,
+  "kill_after": 3600.0
+ },
+ "ids": [
+  "fivestone"
+ ],
+ "results": {
+  "fivestone": {
+   "id": "fivestone",
+   "part": "A",
+   "piece": "ring",
+   "blocks": [
+    "piece.ring",
+    "head.bar",
+    "shank.classic",
+    "shank.resize"
+   ],
+   "outcome": "escalated",
+   "status": "escalated",
+   "failing": [
+    "stone_seats"
+   ],
+   "stone_type": "cz",
+   "vision": "recorded (gate: the Tripo form)",
+   "attempts": 6,
+   "escalation": [
+    "recipe_solitaire",
+    "recipe_halo",
+    "recipe_eternity_band"
+   ],
+   "first_failing": [
+    "stone_seats"
+   ],
+   "requests": null,
+   "follow_up": {
+    "title": "escalation: building block head.bar fails stone_seats",
+    "labels": [
+     "follow-up",
+     "escalation"
+    ],
+    "block": "head.bar",
+    "body": "An escalated job (ledger #50: never a customer failure) ended with failing checks stone_seats.\n\nBuilding block: `head.bar`\nDesign: fivestone (photo sha256 `3be3993e8392`)\nStrategies tried: rebuild_region, switch_holder, region_pave_dome, region_channel_band, region_bypass, region_bar_ring, region_surface_pave, recipe_solitaire, recipe_halo, recipe_eternity_band\nReasons: stone_seats: could not verify: stones were chosen but the seats step did not run\n\nRegression item: `3be3993e8392-eb9636` (release `regression-suite`). The customer sees \"your design is being finalized\" and is not charged; fix the block, and the next `regression` run delivers the job."
+   },
+   "regression_item": "3be3993e8392-eb9636",
+   "reasons": {
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run"
+   },
+   "stopped": null,
+   "job_kwargs": {
+    "cad": true,
+    "cad_only": true,
+    "final_render": false,
+    "judge": null
+   },
+   "pending": null,
+   "cad": [
+    {
+     "attempt": "00",
+     "construction": "full_cad",
+     "cad_escalation": null,
+     "error": null,
+     "compare": []
+    },
+    {
+     "attempt": "01",
+     "construction": "full_cad",
+     "cad_escalation": null,
+     "error": null,
+     "compare": []
+    },
+    {
+     "attempt": "02",
+     "construction": "full_cad",
+     "cad_escalation": null,
+     "error": null,
+     "compare": []
+    },
+    {
+     "attempt": "08",
+     "construction": "full_cad",
+     "cad_escalation": null,
+     "error": null,
+     "compare": []
+    },
+    {
+     "attempt": "09",
+     "construction": "full_cad",
+     "cad_escalation": null,
+     "error": null,
+     "compare": []
+    },
+    {
+     "attempt": "10",
+     "construction": "full_cad",
+     "cad_escalation": null,
+     "error": null,
+     "compare": []
+    }
+   ],
+   "seconds": 979.6
+  }
+ },
+ "metrics": {
+  "fivestone": {
+   "exit": 0,
+   "seconds": 981.0,
+   "peak_rss_gb": 4.42,
+   "killed": null,
+   "fetch_seconds": 0.0
+  }
+ },
+ "started": "2026-10-28T12:57:27Z",
+ "finished": "2026-10-28T13:13:48Z"
+}
