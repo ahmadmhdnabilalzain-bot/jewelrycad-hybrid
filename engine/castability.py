@@ -1446,8 +1446,8 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
         prep = _solid_fallback(prep, solid)
     rep = {'file': str(src) if isinstance(src, (str, Path)) else None, 'units': prep['units'],
            'input_faces': prep['n_input_faces'], 'degenerate_faces': prep.get('n_degenerate', 0)}
-    parts = prep['solid'].decompose() if prep['ok'] else []
-    if prep['ok'] and not any(b.volume() > MIN_SOLID_MM3 for b in parts):
+    pieces = prep['solid'].decompose() if prep['ok'] else []
+    if prep['ok'] and not any(b.volume() > MIN_SOLID_MM3 for b in pieces):
         prep['ok'], prep['reason'] = False, 'no closed solid larger than 0.01 mm3'
     if not prep['ok']:
         rep.update({'verdict': 'fail', 'reason': prep['reason'],
@@ -1457,8 +1457,8 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
                                          'open_surface_area_mm2': round(sum(o['area_mm2'] for o in prep['open_shells']), 2)}}})
         return rep, None
     U = prep['solid']
-    bodies = [b for b in parts if b.volume() > 1e-4]       # zero-volume slivers drop out
-    del parts
+    bodies = [b for b in pieces if b.volume() > 1e-4]       # zero-volume slivers drop out
+    del pieces
     bodies.sort(key=lambda b: -b.volume())
     rep['repair'] = {'shells_in': prep['n_shells'], 'closed_shells': prep['n_solid_shells'],
                      'holes_capped': prep['n_capped_holes'], 'open_shells': len(prep['open_shells']),
