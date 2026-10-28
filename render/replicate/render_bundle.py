@@ -80,6 +80,7 @@ def timing_of(out: pathlib.Path, passes: list[dict], wall: float) -> dict:
 def run(bundle, work) -> tuple[pathlib.Path, pathlib.Path]:
     """Render a bundle into work/out; returns (renders.zip, timing.json)."""
     import remote
+    pin_bpy_libs()  # idempotent; setup() already did it on Replicate
     work = pathlib.Path(work)
     t0 = time.time()
     mesh, stones, spec = remote.read_bundle(bundle, work / "in")
@@ -150,10 +151,29 @@ def self_check() -> str:
         return f"self-check failed: {e}"
 
 
+def pin_bpy_libs() -> list[str]:
+    """Put bpy's own lib/ first on LD_LIBRARY_PATH for the Blender subprocesses. bpy finds its bundled TBB, OpenVDB …
+    through RUNPATH ($ORIGIN), which LD_LIBRARY_PATH outranks: in the Replicate image an older libtbb.so.12 on it won
+    and `import bpy` failed (libopenvdb: undefined symbol tbb::detail::r1::get_thread_reference_vertex, prediction
+    dxa6cxttrdrmt0d1g8j9cs0nsg). Returns the other libtbb.so.12 it now shadows, for the logs."""
+    import importlib.util
+    spec = importlib.util.find_spec("bpy")
+    if spec is None or not spec.origin:
+        return []
+    lib = str(pathlib.Path(spec.origin).parent / "lib")
+    dirs = [d for d in os.environ.get("LD_LIBRARY_PATH", "").split(":") if d and d != lib]
+    shadowed = [str(pathlib.Path(d) / "libtbb.so.12") for d in dirs if (pathlib.Path(d) / "libtbb.so.12").exists()]
+    os.environ["LD_LIBRARY_PATH"] = ":".join([lib] + dirs)
+    return shadowed
+
+
 def setup() -> None:
     """The model's one-time setup: Cycles on the GPU unless $JEWELRY_CYCLES_DEVICE says otherwise, and the bpy
     self-check printed to the logs."""
     os.environ.setdefault("JEWELRY_CYCLES_DEVICE", "GPU")
+    shadowed = pin_bpy_libs()
+    print(f"[predict] LD_LIBRARY_PATH {os.environ.get('LD_LIBRARY_PATH')} (bpy's lib/ first; shadows {shadowed})",
+          flush=True)
     print(f"[predict] bpy {bpy_version()}, GPUs {gpu_names()}, Cycles device {os.environ['JEWELRY_CYCLES_DEVICE']}",
           flush=True)
     print(f"[predict] self-check:\n{self_check()}", flush=True)
