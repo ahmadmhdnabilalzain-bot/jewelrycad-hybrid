@@ -1391,6 +1391,20 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     els = {e["name"]: e for e in d["elements"]}
     report: list = []
     asm = Assembly(meta={"intent": {k: d.get(k) for k in ("piece", "id_mm", "karat", "symmetry")}})
+    from cad import filigree as FG
+    fd = FG.route(d, ref)
+    if fd is not None:
+        # sculptural filigree (track M): lattice petals, granulated domes, rope petals, a caged shank, one wire solid
+        if fd is not d:
+            report += fd.pop("report_rows", [])
+            report.append({"element": "head", "built": "a figurative head read as filigree: built as wire from the "
+                                                       "reading, no sketch needed"})
+        asm.add(*FG.build_from_intent(fd, report))
+        asm.meta["max_edge_mm"] = FG.MAX_EDGE_MM  # round wires: no long flat side to streak, facets kept as built
+        asm.meta["report"] = report
+        asm.meta["seconds"] = round(time.time() - t0, 1)
+        return asm, {"report": report, "parts": [p.name for p in asm.parts], "stones": 0,
+                     "seconds": asm.meta["seconds"]}
     bands = build_bands(d, report)
     asm.add(*bands)
     frames, seated = {}, set()
@@ -1592,7 +1606,7 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
         raise PlanGap(f"the assembly is not a solid: {man.status()}")
     # long thin triangles (a swept band's flat side, up to 2 mm) take their smooth-shading normal from the edge round
     # they end on: the render streaked every flat side like a comb (H2, H1). Splitting edges keeps the shape exact
-    man = man.refine_to_length(MAX_EDGE_MM)
+    man = man.refine_to_length(float(asm.meta.get("max_edge_mm") or MAX_EDGE_MM))
     parts = sorted(man.decompose(), key=lambda q: -q.volume())
     # a loose piece under DEBRIS_MM3 holds nothing (a post's end a seat cut through): dropped, recorded; a larger one
     # is a real second body and stays, for the job's one-body check to flag

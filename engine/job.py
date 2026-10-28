@@ -1931,6 +1931,15 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
     return keep('cad', m), gems, rows, [], [], {'cad_mesh': m, 'expected_stones': len(d.get('stones') or [])}
 
 
+def _filigree(spec) -> bool:
+    """A reading cad.filigree builds without a Tripo sketch (filigree / granulation / lattice petals, no stone)."""
+    F = module('cad.filigree')
+    try:
+        return bool(F and F.is_filigree(spec))
+    except Exception:  # noqa: BLE001 - a reading the predicate cannot read is not filigree
+        return False
+
+
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
             design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
@@ -2045,7 +2054,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         report['order']['gold_colour'] = colour
         cad = cad and not non_ring
         mesh = None
-        if not (cad and intent is not None and not glbs):  # a recorded intent needs no sketch: 0 credits
+        sketch_free = cad and spec is not None and _filigree(spec)  # wire work is built from the reading alone
+        if sketch_free:
+            report['sketch'] = 'not generated: a filigree reading is built as wire from the reading (cad.filigree)'
+        if not (cad and (intent is not None or sketch_free) and not glbs):  # a recorded intent needs no sketch: 0 credits
             mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
                              module_name='tripo_generate')
         gems, stone_rows, bought, inlay_solids = [], [], [], []

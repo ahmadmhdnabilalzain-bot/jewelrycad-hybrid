@@ -1879,6 +1879,9 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
         c_mm = float(rec.stones[spec.stones.index(main)]["size"]["width"])
     arch = R.archetype(spec, c_mm)
     report = list(filled)
+    from cad import filigree as FG
+    if FG.is_filigree(spec):  # filigree / granulation / lattice petals (track M): built as wire, no sketch needed
+        return FG.filigree_intent(spec, rec, id_mm, int(rec.metal["karat"].value), report, overrides)
     arch, why = statement_archetype(spec, rec, arch, id_mm)
     if why:
         report.append({"element": "archetype", "photo": spec.piece.type + (f" {spec.piece.subtypes}" if spec.piece.subtypes else ""),
