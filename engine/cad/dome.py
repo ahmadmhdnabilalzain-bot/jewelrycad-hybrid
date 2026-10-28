@@ -189,9 +189,20 @@ def fan_geometry(p, side: float):
         A = p["xb"] + (a_in - p["xb"]) * np.sin(0.5 * np.pi * ta) ** 1.3
         return side * A * np.sqrt(np.clip(1 - (y / (b - rim_r)) ** 2, 0.02, None))
 
+    r0, T = 0.5 * p["id_mm"], p["t_shoulder"]
+    ths = math.radians(p["shoulder_deg"])
+    z_end = (r0 + T) * math.cos(ths)
+
+    def band_half_width(z):
+        """The shank's half width where its outside reaches height z (its taper: W grows to the shoulders)."""
+        th = np.arccos(np.clip(z / (r0 + T), -1, 1))
+        tt = np.clip((math.pi - th) / (math.pi - ths), 0, 1)
+        return 0.5 * (p["w_bottom"] + (p["w_shoulder"] - p["w_bottom"]) * tt ** 2)
+
     def outline(y, z):
         ta = np.clip(tau(y, z), 0, 1)
         y_edge = p["yb"] + ((b - rim_r) * 0.985 - p["yb"]) * ta ** 1.5
+        y_edge = np.where(z < z_end, np.minimum(y_edge, band_half_width(z)), y_edge)   # the foot never overhangs
         return np.maximum.reduce([(zb - 0.6) - z, z - top(y), np.abs(y) - y_edge])
     return f, top, outline, RL.GraphXChart(f, side=side)
 
