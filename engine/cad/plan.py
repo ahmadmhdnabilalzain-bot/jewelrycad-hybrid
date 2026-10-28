@@ -817,6 +817,7 @@ SHOULDER_FLARE_DEG = 18.0       # past a cup wider than the band, the shoulders 
 SHOULDER_FLARE_MARGIN_MM = 0.6  # ... from the cup's width plus this much each side: the wall that hides the cup from the
 #                                 front (0.1 left a skin round the socket whose top broke into jagged teeth, H1)
 RISE_STONE_CLEAR_MM = 0.1  # a risen shoulder stops this short of any of the head's stones (a pavilion below its plate)
+RISE_CAP_SMOOTH_DEG = 8.0  # ... that cap smoothed from below over this many degrees (more than a melee pitch)
 
 
 def stone_envelope(st):
@@ -906,7 +907,15 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
         """The band's thickness risen into the head (and dipped under it) for a band w wide: the gap is measured
         across that width, so a flared shoulder's edges stop short of the head's stones too."""
         gap, gem, gem_h, wrap_h = head_gap(d, {**fine, "w": w, "mirror": sh["path"].get("mirror", True)}, heads, th)
-        t_new, reach = SH.shoulder_rise(th, fine["t"], gap, cap=gem - RISE_STONE_CLEAR_MM)
+        # the stones' cap smoothed from below over more than a melee pitch: rays near a flared band's edge pass
+        # between and under a halo's melee, and the cap waved with them (H1: the wall in front of the cup broke into
+        # a row of teeth)
+        from scipy.ndimage import gaussian_filter1d, minimum_filter1d
+        cap = np.where(np.isfinite(gem), gem - RISE_STONE_CLEAR_MM, 1e3)
+        cap = np.minimum(cap, gaussian_filter1d(minimum_filter1d(cap, int(RISE_CAP_SMOOTH_DEG / RISE_STEP_DEG) + 1,
+                                                                 mode="mirror"), RISE_CAP_SMOOTH_DEG / 4 / RISE_STEP_DEG,
+                                                mode="mirror"))
+        t_new, reach = SH.shoulder_rise(th, fine["t"], gap, cap=np.where(cap < 1e3 - 1, cap, np.inf))
         # under a low stone the band dips: its top stays POCKET_CLEAR_MM under the pavilion (a smooth saddle, the
         # designer's seat dip: a pocket cut into a curved band top left ragged rims, H6), never under POCKET_FLOOR_MM
         room = np.where(np.isfinite(gem_h), np.maximum(POCKET_FLOOR_MM, gem_h - POCKET_CLEAR_MM), np.inf)
