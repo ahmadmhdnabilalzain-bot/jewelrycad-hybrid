@@ -1229,14 +1229,19 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, l
     for b, n, dm in beads:  # shared: one bead where two would nearly coincide
         if all(np.linalg.norm(b - k) > BEAD_SHARE_MM for k, _, _ in kept):
             kept.append((b, n, dm))
+    import seats
+    made = {}
     for b, n, dm in kept:
         bd = bead_d(dm)
-        M = stone_frame(b, n)
-        bead = cq.Workplane("XY").sphere(bd / 2).union(
-            cq.Workplane("XY").circle(0.6 * bd / 2).extrude(-BEAD_STEM_MM))  # a domed bead on a stem into the metal
-        # raised over the crown's edge, as a setter raises it (at the girdle it sank under the band surface: the
-        # founder saw H6's pave as drilled holes)
-        retainers.append(_moved(bead.translate((0, 0, BEAD_LIFT * dm)), M))
+        key = (round(bd, 6), round(BEAD_LIFT * dm, 6))
+        if key not in made:
+            bead = cq.Workplane("XY").sphere(bd / 2).union(
+                cq.Workplane("XY").circle(0.6 * bd / 2).extrude(-BEAD_STEM_MM))  # a domed bead on a stem into the metal
+            # raised over the crown's edge, as a setter raises it (at the girdle it sank under the band surface: the
+            # founder saw H6's pave as drilled holes); tessellated once per size at the bead standard (seats.bead_tess:
+            # facets <= 0.05 mm wide on its small radius, #280), not at 5 deg: W1's 98 stones' beads were 2.3 M faces
+            made[key] = seats.cq_to_manifold(bead.translate((0, 0, key[1])), *seats.bead_tess(bd))
+        retainers.append(seats.place(made[key], stone_frame(b, n)))
     return cutters, retainers, placed
 
 
