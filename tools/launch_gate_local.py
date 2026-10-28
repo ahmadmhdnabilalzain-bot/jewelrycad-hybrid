@@ -287,10 +287,12 @@ def watch(cmd: list[str], env: dict, log: Path, mem_cap_gb: float, kill_gb: floa
 
 
 def child(design_id: str, src: Path, out: Path, vision: str, max_seconds: float, part: str = 'ab',
-          cad: bool = False, cad_only: bool = False, no_render: bool = False) -> int:
+          cad: bool = False, cad_only: bool = False, no_render: bool = False, cad_judge: str = 'session') -> int:
     """In the child process: the workflow's `launch_gate.py run` (or part C's `c-run`) for one design."""
+    import faulthandler
+    faulthandler.enable()  # a native crash (an OCC segfault) leaves its Python stack in the design's log
     kw = ({'cad': True} if cad else {}) | ({'cad_only': True} if cad_only else {}) \
-        | ({'final_render': False} if no_render else {}) or None
+        | ({'final_render': False} if no_render else {}) | ({'judge': None} if cad_judge == 'none' else {}) or None
     if part == 'c':
         import launch_gate_c as C
         C.MAX_SECONDS = min(C.MAX_SECONDS, max_seconds)
@@ -327,7 +329,7 @@ def run_one(design_id: str, run_dir: Path, a, part: str = 'ab') -> dict:
     cmd = [sys.executable, str(Path(__file__).resolve()), '_child', '--id', design_id, '--src', str(src),
            '--out', str(out), '--vision', a.vision, '--max-seconds', str(a.max_seconds), '--part', part] \
         + (['--cad'] if a.cad else []) + (['--cad-only'] if a.cad_only else []) \
-        + (['--no-render'] if a.no_render else [])
+        + (['--no-render'] if a.no_render else []) + ['--cad-judge', a.cad_judge]
     m = watch(cmd, env, run_dir / 'logs' / f"{'c-' if part == 'c' else ''}{design_id}.log", a.mem_cap_gb, a.kill_gb,
               a.kill_after if a.kill_after else a.max_seconds + KILL_AFTER_EXTRA)
     m['fetch_seconds'] = fetch_s
@@ -398,7 +400,7 @@ def run_shard(a, part: str = 'ab') -> Path:
                          "needs the same engine")
     b = b or {'kind': KIND_C if part == 'c' else KIND, 'run': a.run, 'shard': list(shard) if shard else None, 'only': a.only or None,
               'engine_sha': sha, 'engine_tree': engine_tree(), 'dirty': dirty, 'vision': a.vision, 'cad': a.cad,
-              'cad_only': a.cad_only, 'final_render': not a.no_render,
+              'cad_only': a.cad_only, 'final_render': not a.no_render, 'cad_judge': a.cad_judge,
               'tripo_calls': 0,
               'host': {'cpus': os.cpu_count(), 'mem_gb': round(os.sysconf('SC_PHYS_PAGES')
                                                                * os.sysconf('SC_PAGE_SIZE') / GB, 1)},
@@ -665,6 +667,9 @@ def main(argv=None) -> int:
     r.add_argument('--no-render', action='store_true',
                    help='no catalogue render: an attempt that passes the other checks ends render_pending '
                         '(guarded_job final_render=False; the scoreboard before GPU renders)')
+    r.add_argument('--cad-judge', choices=('session', 'none'), default='session',
+                   help="the CAD path's photo-vs-CAD judge (run_job judge): none = no compare loop in the job (the "
+                        "scoreboard renders the compare sheets afterwards for the independent judge, R2)")
     sub.add_parser('run', parents=[run_args], help='the guarded jobs of one shard (or --only) → a shard bundle')
     m = sub.add_parser('merge', help='shard bundles → launch_gate.json, LAUNCH_GATE_REPORT.md, RESULTS.md')
     m.add_argument('bundles', nargs='+')
@@ -699,6 +704,7 @@ def main(argv=None) -> int:
     c.add_argument('--cad', action='store_true')
     c.add_argument('--cad-only', action='store_true')
     c.add_argument('--no-render', action='store_true')
+    c.add_argument('--cad-judge', default='session')
     a = ap.parse_args(argv)
     if a.cmd == 'plan':
         ids = G.runnable_ids(G.plan(), a.only)
@@ -739,7 +745,7 @@ def main(argv=None) -> int:
         return 0 if res['verdict'] == 'PASS' else 1
     else:
         return child(a.id, Path(a.src), Path(a.out), a.vision, a.max_seconds, a.part, a.cad, a.cad_only,
-                     a.no_render)
+                     a.no_render, a.cad_judge)
     return 0
 
 

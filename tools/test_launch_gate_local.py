@@ -236,9 +236,11 @@ def test_cad_only_and_no_render_reach_the_job(tmp):
     try:
         L.child('rg154', tmp, tmp, 'recorded', 10, 'ab', True, True, True)
         L.child('rg154', tmp, tmp, 'recorded', 10, 'ab')
+        L.child('rg154', tmp, tmp, 'recorded', 10, 'ab', True, True, True, 'none')
     finally:
         G.run = orig
-    assert seen == [{'cad': True, 'cad_only': True, 'final_render': False}, None], seen
+    assert seen == [{'cad': True, 'cad_only': True, 'final_render': False}, None,
+                    {'cad': True, 'cad_only': True, 'final_render': False, 'judge': None}], seen
     try:
         L.run_shard(argparse.Namespace(cad=False, cad_only=True, shard=None, only='rg154', solo=False), 'ab')
         raise AssertionError('--cad-only without --cad')
