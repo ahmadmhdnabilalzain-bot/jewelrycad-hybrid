@@ -916,7 +916,7 @@ def cage_shank(net: Net, p: dict) -> dict:
     # side rails: closed loops round the finger, the plate sits on them
     # each side rail one oval wire rd wide spanning the band's depth (011: 0.60 x 0.88-1.09), just off the bore
     depth = max(rd, min(t - 0.06, float(p.get("rail_depth", 99.0))))
-    rc = r0 + 0.03 + depth / 2
+    rc = max(r0 + 0.03 + depth / 2, r0 + t - depth / 2)   # flush with the band's outside: the cross grid ends in it
     radial = np.c_[np.sin(th), np.zeros_like(th), -np.cos(th)]
     for side in (-1, 1):
         y = side * (W(th) / 2 - rd / 2)
