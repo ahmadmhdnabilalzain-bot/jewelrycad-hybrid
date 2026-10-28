@@ -2,7 +2,7 @@
 
 On the CPU sessions the Cycles views are the slow part of a job (~17 min a preview view, 45-60 min the 4000 px final
 hero). With $JEWELRYCAD_RENDER=replicate, render.render_job sends its call here: the inputs go up as one zip (the
-bundle), the Cog model render/replicate/predict.py runs the SAME render_job on them (same bpy, samples, denoiser and
+bundle), the Cog model render/replicate/predict.py (render_bundle.py) runs the SAME render_job on them (same bpy, samples, denoiser and
 resolution; only the Cycles device differs), and its output tree comes back into out_dir at the paths render_job
 writes. Unset (the default), nothing here runs.
 
@@ -94,7 +94,7 @@ def make_bundle(path, mesh, gems, render_job: dict | None = None, proof: dict | 
 
 
 def read_bundle(path, dest) -> tuple:
-    """(mesh, stones, spec) from a bundle, unpacked into dest (the renderer's side, render/replicate/predict.py)."""
+    """(mesh, stones, spec) from a bundle, unpacked into dest (the renderer's side, render/replicate/render_bundle.py)."""
     import trimesh
     dest = Path(dest)
     safe_extract(path, dest)
@@ -237,7 +237,7 @@ class Replicate:
 
 
 def outputs(pred: dict) -> dict:
-    """The prediction's output URLs by file name (predict.py returns [timing.json, renders.zip])."""
+    """The prediction's output URLs by file name (the model returns [timing.json, renders.zip])."""
     out = pred.get("output") or []
     out = [out] if isinstance(out, str) else list(out.values()) if isinstance(out, dict) else out
     return {u.split("?")[0].rsplit("/", 1)[-1]: u for u in out}

@@ -1,4 +1,4 @@
-"""Lay out the Cog build context for jewelrycad-render: this folder's cog.yaml, predict.py and requirements.txt at
+"""Lay out the Cog build context for jewelrycad-render: this folder's cog.yaml, predict.py, render_bundle.py and requirements.txt at
 the top, and the render code it imports at its repo paths (engine/, render/, tools/proof_sheets.py, the knowledge
 YAMLs export.py and printers.py read), so engine/render.py's ROOT and render/scene.py resolve as in the repo.
 
@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-TOP = ("cog.yaml", "predict.py", "requirements.txt", ".dockerignore")
+TOP = ("cog.yaml", "predict.py", "render_bundle.py", "requirements.txt", ".dockerignore")
 TREES = ("engine", "knowledge/expert/gold_production")
 FILES = ("render/scene.py", "render/library.py", "render/remote.py", "render/requirements.txt",
          "tools/proof_sheets.py")

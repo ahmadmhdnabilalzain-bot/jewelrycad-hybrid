@@ -2,7 +2,7 @@
 
 render/remote.py (render_job on a Replicate GPU, $JEWELRYCAD_RENDER=replicate): the bundle zip round trip, the
 result zip round trip, the HTTP calls against a fake Replicate (one prediction, never retried; a timeout cancels it),
-and render/replicate/predict.py on a bundle writing the same paths as a local render_job, with Blender's render()
+and render/replicate/render_bundle.py (the Cog model's renderer) on a bundle writing the same paths as a local render_job, with Blender's render()
 stubbed as engine/test_render_step.py stubs it."""
 import io
 import json
@@ -17,7 +17,7 @@ import trimesh
 
 HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE), str(HERE.parent / 'render'), str(HERE.parent / 'render' / 'replicate')]
-import predict as P  # noqa: E402
+import render_bundle as P  # noqa: E402
 import remote as RM  # noqa: E402
 import render as R  # noqa: E402
 import seat_stones as SS  # noqa: E402
@@ -99,7 +99,7 @@ except ValueError:
 print('bundle round trip: OK')
 
 
-# --- predict.py on the bundle = render_job here: same paths, same report shape ---------------------------------
+# --- render_bundle.run on the bundle = render_job here: same paths, same report shape ---------------------------------
 def local_and_remote():
     local = R.render_job(mesh, gems, tmp / 'local', metal='yellow', karat=22, preset='preview', name='t',
                          views=['hero', 'top'], seats=[], invent_stones=False, conventional=True)
@@ -120,7 +120,7 @@ want = {f'render_job/{o}/{v["view"]}': 1.5 for o in ('metal_only', 'with_stones'
 assert timing['seconds_per_view'] == want and 'render_job/with_stones/top' in want, timing['seconds_per_view']
 assert timing['passes'][0]['cycles']['samples'] == R.PRESETS['preview']['samples'] and timing['device'] == 'CPU'
 assert json.loads(tj.read_text()) == timing
-print('predict.run == render_job paths:', rel(remote_out)[:3], '…')
+print('render_bundle.run == render_job paths:', rel(remote_out)[:3], '…')
 
 # the proof set (the benchmark's input): preview views × both options, then the final hero with stones
 pb = RM.make_bundle(tmp / 'p.zip', mesh, gems, proof={'metal': 'gold_18k_yellow', 'final_hero': True,
@@ -250,7 +250,7 @@ finally:
 assert not R.remote_render()
 print('test_remote: OK')
 
-# --- real Cycles on the CPU, only with Blender: predict.run's images are render_job's ------------------------------
+# --- real Cycles on the CPU, only with Blender: render_bundle.run's images are render_job's ------------------------------
 if R.find_blender() is None:
     print('Blender not available: real render skipped (run render/setup.sh to enable)')
 else:
@@ -275,5 +275,5 @@ else:
             worst = max(worst, float(np.abs(a - b2).mean()))
     assert worst < 1.0, f'mean |diff| {worst:.3f} / 255'
     assert timing['device'] == 'CPU' and timing['passes'][0]['cycles']['samples'] == 4, timing
-    print(f'CPU render: predict.run == render_job, {len(rel(tmp / "cpu_local"))} files, worst mean |diff| '
+    print(f'CPU render: render_bundle.run == render_job, {len(rel(tmp / "cpu_local"))} files, worst mean |diff| '
           f'{worst:.4f}/255, {timing["render_s"]} s of views, bpy {timing["bpy"]}')

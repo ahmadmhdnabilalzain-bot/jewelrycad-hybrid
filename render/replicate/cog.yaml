@@ -19,4 +19,4 @@ build:
     - libgl1
     - libegl1
     - libgomp1
-predict: "predict.py:Predictor"
+run: "predict.py:Runner"
