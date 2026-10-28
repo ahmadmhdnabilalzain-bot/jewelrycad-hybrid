@@ -1,0 +1,14 @@
+photo_gate 7.68 GB
+understand 1.16 GB
+recommend 1.56 GB
+image_to_3d 1.87 GB
+cad_reference 6.13 GB
+cad_build 4.06 GB
+compare_0 3.14 GB
+weigh 3.03 GB
+castfix 5.56 GB
+castability 7.33 GB
+quality 3.90 GB
+render 2.35 GB
+export 5.59 GB
+judge 3.37 GB

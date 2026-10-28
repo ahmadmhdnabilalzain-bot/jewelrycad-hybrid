@@ -1,0 +1,92 @@
+{
+ "status": null,
+ "construction": "full_cad",
+ "output": {
+  "solid": null,
+  "volume_mm3": null,
+  "castability": null,
+  "faces": null
+ },
+ "steps": [
+  {
+   "step": "photo_gate",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 60.65
+  },
+  {
+   "step": "preprocess",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.05
+  },
+  {
+   "step": "understand",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.09
+  },
+  {
+   "step": "reading_check",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.0
+  },
+  {
+   "step": "photo_detail",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.01
+  },
+  {
+   "step": "recommend",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 2.0
+  },
+  {
+   "step": "stone_options",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.01
+  },
+  {
+   "step": "image_to_3d",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 1.54
+  },
+  {
+   "step": "cad_reference",
+   "status": "failed",
+   "verdict": "fail",
+   "seconds": 308.5
+  },
+  {
+   "step": "cad_intent",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.22
+  },
+  {
+   "step": "cad_build",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 190.34,
+   "faces": 5195692
+  },
+  {
+   "step": "compare_0",
+   "status": "skipped",
+   "verdict": "n/a",
+   "seconds": 0.06
+  },
+  {
+   "step": "weigh",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 7.99
+  }
+ ],
+ "quality": null
+}
