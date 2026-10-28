@@ -978,8 +978,12 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
     cat = studio == "catalogue" or mx
     if job.conventional:  # already in the FRAME: no pose guess, but it still stands on the floor (z = 0), or the
         # sweep hides everything under the bore's centre (H3's band bottom, 2026-10-27)
-        lo, hi = job.metal_mesh.bounds
         M = np.eye(4)
+        if kind in ("pendant", "earring"):  # the hanging FRAME (findings.py: bail +Y, front +Z): stood up, bail on
+            M[:3, :3] = [[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]]  # top, its front to the camera (-Y); a crossrod
+            # pendant is wider than tall, so the long-axis-up guess (pose_matrix) stood it on its end
+        q = np.asarray(job.metal_mesh.vertices, float) @ M[:3, :3].T
+        lo, hi = q.min(0), q.max(0)
         M[:3, 3] = -np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]])
     else:
         M = pose_matrix(job.metal_mesh, kind)

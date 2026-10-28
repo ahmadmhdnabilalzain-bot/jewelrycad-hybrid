@@ -89,6 +89,7 @@ FIGURE_GOAL_MIN_MM = 11.0  # the scaled bore stays inside shank.RING_ID_RANGE (1
 PHOTO_BORE_ROUND, PHOTO_BORE_FILL, PHOTO_BORE_MIN = 0.7, 0.8, 0.3
 TRIPO_CREDITS = 40      # one v3.1 detailed-geometry generation (Phase 0)
 GOLD_COLOURS = ('yellow', 'rose', 'white')
+CAD_NON_RING = ('pendant', 'necklace', 'earring')  # track L: built as CAD from the reading alone (cad.pendant_intent)
 NON_RING_SIZE_KEYS = ('length_mm', 'wrist_mm')  # bracelets: the ordered length or the wrist; pendants, earrings: none
 
 
@@ -1821,11 +1822,11 @@ def colour_stones(d, spec, stone_type):
     return d
 
 
-def step_quality(mesh, gems, karat, cad_info, cast_rep):
+def step_quality(mesh, gems, karat, cad_info, cast_rep, kind='ring'):
     """The CAD quality gate (engine/cad/quality.py): the delivered mesh graded against its own exact build; a fail is
-    undeliverable (verify.undeliverable_steps)."""
+    undeliverable (verify.undeliverable_steps). kind: 'ring', or a pendant's / earring's category (track L)."""
     Q = _need('cad.quality', '#357')
-    return Q.step_quality(mesh, gems, 'ring', karat, cad_info['cad_mesh'], None, cast_rep, None,
+    return Q.step_quality(mesh, gems, kind, karat, cad_info['cad_mesh'], None, cast_rep, None,
                           cad_info['expected_stones'])
 
 
@@ -1837,14 +1838,18 @@ def step_cad_build(d, karat, stones):
     gems = [s.to_export() for s in asm.stones()]
     bodies = len(mesh.split(only_watertight=False))
     solid = bool(mesh.is_watertight)
+    # an earring pair is two bodies by design, a pair of interlocked hoops four (cast in place, ≥ 0.3 apart)
+    expected = int((d.get('expect') or {}).get('bodies') or 1)
     return (mesh, gems, cad_stone_rows(gems, stones)), {
-        **rep, 'faces': len(mesh.faces), 'watertight': solid, 'bodies': bodies,
+        **rep, 'faces': len(mesh.faces), 'watertight': solid, 'bodies': bodies, 'expected_bodies': expected,
         'debris_dropped_mm3': asm.meta.get('debris_mm3', []),
         'volume_mm3': round(float(mesh.volume), 2) if solid else None,
-        'verdict': 'pass' if solid and bodies == 1 else 'warn'}
+        'bought': [{k: v for k, v in b.items() if k != 'solid'} for b in asm.meta.get('bought', [])],
+        'verdict': 'pass' if solid and bodies == expected else 'warn'}
 
 
 COMPARE_VIEWS = ('hero', 'front', 'top')
+COMPARE_VIEWS_HUNG = ('front', 'hero', 'side')  # a pendant or earring (render.VIEWS['pendant'])
 
 
 def step_photo_detail(pre, mask, spec, target_id):
@@ -1855,7 +1860,7 @@ def step_photo_detail(pre, mask, spec, target_id):
     return rep, rep
 
 
-def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat):
+def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat, kind='ring'):
     """Photo vs CAD (engine/cad/compare.py): the ring rendered beside the photo, the judge's structural answers for
     both, the mismatches and the corrections they call for. A missing answer (development: the session judges)
     leaves the request in compare/ and stops the loop."""
@@ -1864,10 +1869,11 @@ def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat):
     if R is None or R.find_blender() is None:
         raise Skip('skipped: no renderer for the compare sheet')
     out = job_dir / 'compare' / f'round_{rnd}'
-    job = R.RenderJob(mesh, list(gems), R.metal_key(colour, karat), kind='ring', preset='preview',
-                      views=list(COMPARE_VIEWS), name=f'{design}_compare_{rnd}', conventional=True)
+    views = COMPARE_VIEWS if kind == 'ring' else COMPARE_VIEWS_HUNG
+    job = R.RenderJob(mesh, list(gems), R.metal_key(colour, karat), kind=kind, preset='preview',
+                      views=list(views), name=f'{design}_compare_{rnd}', conventional=True)
     R.render(job, out, judge=False)
-    sheet, _ = C.sheet(photo, [out / f'{v}.png' for v in COMPARE_VIEWS], out / 'sheet.jpg')
+    sheet, _ = C.sheet(photo, [out / f'{v}.png' for v in views], out / 'sheet.jpg')
     digest = C.build_digest(mesh, gems)  # the build, not the image: Cycles' noise differs run to run
     try:
         ans = C.provider(judge).answer(design, rnd, sheet, digest)
@@ -1886,8 +1892,8 @@ def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat):
 
 def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo, job_dir, intent=None,
                  judge=None, design='design', colour='yellow', stone_type='cz'):
-    """The full-CAD steps for a ring: (mesh, gems, stone_rows, inlay_solids, seat_settings), or None to escalate to
-    the mesh path (the failed step's record says why). With a judge, the build is compared with the photo and
+    """The full-CAD steps for a ring, a pendant or an earring (target_id None): (mesh, gems, stone_rows, inlay_solids,
+    seat_settings, cad_info), or None to escalate to the mesh path (the failed step's record says why). With a judge, the build is compared with the photo and
     rebuilt with the judge's corrections, at most cad.compare.ROUNDS times; what still differs is reported in the
     last compare step (verdict fail), never dropped."""
     fit = None
@@ -1907,7 +1913,7 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
         overrides = {}
         for rnd in range(C.ROUNDS if C else 0):
             res = steps.run(f'compare_{rnd}', step_compare, built[0], built[1], photo, job_dir, design, rnd, judge,
-                            colour, karat, required=False, module_name='cad.compare')
+                            colour, karat, render_kind(spec), required=False, module_name='cad.compare')
             if not res:
                 break  # pending (the session answers), skipped or failed: the build stands as it is
             ov, open_, found = res
@@ -1927,8 +1933,33 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
                 break
             built = b2
     m, gems, rows = built
-    # the exact build and the intent's stone count, for the quality gate (engine/cad/quality.py, track G)
-    return keep('cad', m), gems, rows, [], [], {'cad_mesh': m, 'expected_stones': len(d.get('stones') or [])}
+    # the exact build and the intent's stone count, for the quality gate (engine/cad/quality.py, track G); a pendant's
+    # or earring's bought findings (chain, ear wires, a loose jump ring) for the spec sheet
+    build_rec = next((r for r in reversed(steps.records) if r['step'].startswith('cad_build')), {})
+    return keep('cad', m), gems, rows, [], [], {'cad_mesh': m, 'expected_stones': len(d.get('stones') or []),
+                                               'bought': cad_bought(d, spec) + ((build_rec.get('report') or {}).get('bought') or [])}
+
+
+def render_kind(spec) -> str:
+    """The render pose of a piece: ring, or a pendant / earring hung bail up (render.pose_matrix)."""
+    cat = getattr(getattr(spec, 'piece', None), 'category', 'ring')
+    return 'earring' if cat == 'earring' else 'pendant' if cat in CAD_NON_RING else 'ring'
+
+
+def cad_bought(d, spec) -> list:
+    """What a CAD pendant or earring needs that is bought, never cast (CONVENTIONS §1): the chain, the ear wires."""
+    out = []
+    tps = {e['template']: e for e in d.get('elements') or []}
+    if any(t.startswith('bail.') for t in tps):
+        cw = (tps.get('bail.loop') or tps.get('bail.jump_ring') or tps.get('bail.tube'))['params'].get('chain_width')
+        out.append({'item': 'chain (bought)', 'spec': f"457 mm (18 in), ≤ {cw} mm wide", 'qty': 1})
+    if 'earring.loop' in tps:
+        f = tps['earring.loop']['params'].get('finding', 'french_hook')
+        out.append({'item': 'French ear wire' if f == 'french_hook' else 'lever-back ear wire',
+                    'spec': '0.76 mm wire', 'qty': 2})
+    if 'earring.post' in tps:
+        out.append({'item': 'friction ear back', 'spec': '5 mm', 'qty': 2})
+    return out
 
 
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
@@ -2043,13 +2074,28 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         colour = gold_colour or (spec.metal.colour if spec is not None and spec.metal.colour in GOLD_COLOURS
                                  else 'yellow')
         report['order']['gold_colour'] = colour
-        cad = cad and not non_ring
+        # track L: a pendant or an earring is designed from its reading alone, so it needs no sketch: 0 credits
+        cad_non_ring = cad and non_ring and spec.piece.category in CAD_NON_RING
+        cad = cad and (not non_ring or cad_non_ring)
         mesh = None
-        if not (cad and intent is not None and not glbs):  # a recorded intent needs no sketch: 0 credits
+        if not (cad and ((intent is not None and not glbs) or cad_non_ring)):  # a recorded intent needs no sketch
             mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
                              module_name='tripo_generate')
         gems, stone_rows, bought, inlay_solids = [], [], [], []
-        if non_ring:
+        built = cad_geometry(steps, keep, mesh, spec, stones, karat, floor, None, pre or photo, job_dir, intent,
+                             judge, design, colour, stone_type) if cad_non_ring else None
+        if cad_non_ring and built is None:  # a PlanGap: the mesh path, on a sketch generated only now
+            failed = next((r for r in reversed(steps.records) if r['step'].startswith('cad_')), None)
+            report['cad_escalation'] = {'step': failed and failed['step'], 'why': failed and failed['report'],
+                                        'to': 'mesh path (non_ring_geometry)'}
+            cad = cad_non_ring = False
+            mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
+                             module_name='tripo_generate')
+        if built is not None:
+            report['construction'] = 'full_cad'
+            mesh, gems, stone_rows, inlay_solids, seat_settings, cad_info = built
+            bought = cad_info.get('bought', [])
+        elif non_ring:
             mesh, gems, stone_rows, bought, seat_settings = non_ring_geometry(steps, keep, mesh, spec, rec, stones,
                                                                               stone_type, cut_seats, karat, floor,
                                                                               ring_size, (pre, mask))
@@ -2090,12 +2136,17 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         if fixed is not None:
             mesh, grams = fixed
             keep('castfix', mesh)
-        cast = steps.run('castability', step_castability, mesh, None if non_ring else 'ring',
+        # a pendant or earring is graded as one (castability's 'pendant' / 'earring' kind: no shank rule)
+        piece_kind = spec.piece.category if non_ring else 'ring'
+        cast = steps.run('castability', step_castability, mesh, piece_kind if cad_non_ring else (None if non_ring else 'ring'),
                          module_name='castability')
         if cad:  # track G: lumpy or soft surfaces, floating or missing stones, sub-floor gauges -> escalate, never deliver
-            steps.run('quality', step_quality, mesh, gems, karat, cad_info, cast, required=False,
+            steps.run('quality', step_quality, mesh, gems, karat, cad_info, cast, piece_kind, required=False,
                       module_name='cad.quality')
-        if cad:  # a CAD ring is in the export convention already: no pose guess (a spiral has no head to find);
+        if cad_non_ring:  # its seats are its placements; the render poses it as a pendant / earring (bail on top)
+            render_kwargs = {**(render_kwargs or {}), 'kind': 'earring' if piece_kind == 'earring' else 'pendant',
+                             'conventional': True, 'seats': []}
+        elif cad:  # a CAD ring is in the export convention already: no pose guess (a spiral has no head to find);
             # its seats are exactly its placements (graded by the quality gate: floating, missing seats), so the
             # render does not guess seats off the mesh (W1's spiral back bars read as 3 empty seats)
             render_kwargs = {**(render_kwargs or {}), 'conventional': True, 'seats': []}

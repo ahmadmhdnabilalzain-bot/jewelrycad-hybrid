@@ -1388,6 +1388,8 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     t0 = time.time()
     d = as_dict(intent)
     karat = int(karat or d.get("karat") or 18)
+    if is_nonring(d):  # track L: pendants and earrings (cad.pendants), no finger hole
+        return build_nonring(d, karat, t0)
     els = {e["name"]: e for e in d["elements"]}
     report: list = []
     asm = Assembly(meta={"intent": {k: d.get(k) for k in ("piece", "id_mm", "karat", "symmetry")}})
@@ -1506,7 +1508,178 @@ def _empty():
     return m3d.Manifold()
 
 
+# =================================================================================================================
+# Pendants and earrings (track L, ledger #65)
+# =================================================================================================================
+
+NONRING_TEMPLATES = ("pendant.", "bail.", "earring.")
+AXES = {"X": (1.0, 0.0, 0.0), "Y": (0.0, 1.0, 0.0), "Z": (0.0, 0.0, 1.0)}
+SETTING_SINK_MM = 0.3  # a pendant's head stands this deep in the face it sits on
+
+
+def is_nonring(d: dict) -> bool:
+    return any(e["template"].startswith(NONRING_TEMPLATES) for e in d["elements"])
+
+
+def _outline_of(p: dict):
+    from cad import pendants as PD
+    return PD.outline(p.get("outline", "teardrop"), float(p["length"]), float(p["width"]),
+                      points=p.get("points"), asym=float(p.get("asym", 0.0)), curl=float(p.get("curl", 0.0)))
+
+
+def build_nonring(d: dict, karat: int, t0: float) -> tuple[Assembly, dict]:
+    """A pendant or an earring from its intent (cad.pendant_intent): the body (rods, plate or openwork on an outline,
+    an outer rail), bent when the intent says so, then its findings on the body (bail, ear loop or post), a centre
+    stone's head, and an earring's mirrored mate. Frame: hanging along +Y, face XY, front +Z (findings.py)."""
+    import manifold3d as m3d
+    from cad import pendants as PD
+    report: list = []
+    asm = Assembly(meta={"intent": {"piece": d.get("piece"), "id_mm": None, "karat": karat,
+                                    "symmetry": d.get("symmetry")}, "kind": "nonring"})
+    els = d["elements"]
+    body_parts, outline, bend_r, bend_x0 = [], None, None, 0.0
+    for e in els:  # the body first; its findings, head and mate below, on the finished body
+        tp, p, name = e["template"], dict(e.get("params") or {}), e["name"]
+        if tp == "pendant.rods":
+            if p.get("structure", "hyperboloid") != "hyperboloid":
+                raise PlanGap(f"no builder for rod structure {p.get('structure')!r}")
+            man, dims = PD.hyperboloid(int(p.get("n", 15)), float(p.get("d", 2.0)), p.get("length"),
+                                       float(p.get("tilt_deg", 33.0)), p.get("waist_r"),
+                                       axis=AXES[p.get("axis", "X")])
+        elif tp == "pendant.plate":
+            outline = _outline_of(p)
+            man = PD.plate(outline, float(p.get("thickness", 1.2)))
+            dims = {"outline": p.get("outline"), "thickness": p.get("thickness", 1.2)}
+            bend_r = p.get("bend_r") or bend_r
+        elif tp == "pendant.openwork":
+            outline = _outline_of(p)
+            man, dims = PD.openwork(outline, float(p.get("rim_d", 0.65)), p.get("fill"), p.get("vein"))
+            bend_r, bend_x0 = p.get("bend_r") or bend_r, float(p.get("bend_x0", 0.0))
+        elif tp == "pendant.rail":
+            if outline is None:
+                raise PlanGap("a rail needs the body's outline")
+            man, dims = PD.rail(outline, p["start"], p["end"], float(p.get("gap", 3.4)), float(p.get("d", 1.6)),
+                                int(p.get("spokes", 6)), float(p.get("spoke_d", 0.9)), p.get("side", "left"))
+        elif tp == "earring.hoops":
+            big, bd = PD.lattice_hoop(float(p["big_od"]), float(p.get("height", 3.0)), float(p.get("depth", 2.1)),
+                                      float(p.get("rail_d", 0.55)), float(p.get("wire_d", 0.42)))
+            small, sd = PD.interlock(big, bd, float(p["small_od"]), float(p.get("tilt_deg", 60.0)),
+                                     height=float(p.get("height", 3.0)) * 0.85, depth=float(p.get("depth", 2.1)) * 0.85,
+                                     rail_d=float(p.get("rail_d", 0.55)), wire_d=float(p.get("wire_d", 0.42)))
+            asm.add(Part(f"{name}_big", "ornament", big, meta=bd), Part(f"{name}_small", "ornament", small, meta=sd))
+            body_parts += [big, small]
+            report.append({"element": name, "built": f"{tp}: big OD {bd['od']}, small OD {sd['od']} turned "
+                                                      f"{sd['tilt_deg']}°, clear {sd['gap']} mm"})
+            asm.meta["top_body"] = small
+            continue
+        elif tp in ("bail.loop", "bail.jump_ring", "bail.tube", "earring.loop", "earring.post", "pendant.setting",
+                    "earring.pair"):
+            continue
+        else:
+            raise PlanGap(f"no builder for {tp} ({name})")
+        asm.add(Part(name, "ornament", man, meta=dims))
+        body_parts.append(man)
+        report.append({"element": name, "built": f"{tp}: {dims}"})
+    if not body_parts:
+        raise PlanGap("a pendant or earring needs a body")
+    if any(e["template"] in ("pendant.openwork", "earring.hoops") for e in els):
+        asm.meta["max_edge_mm"] = MAX_EDGE_WIRE_MM  # wire work: see to_mesh
+    if bend_r:  # the face curved onto a cylinder (KOCANLi is cupped about its long axis)
+        for part in asm.parts:
+            part.shape = PD.bend(part.shape, float(bend_r), bend_x0)
+        body_parts = [p_.shape for p_ in asm.parts]
+        report.append({"element": "body", "built": f"bent onto R {bend_r} about the vertical axis"})
+    body = PD.union(body_parts)
+    top_body = asm.meta.pop("top_body", None)
+    for e in els:
+        tp, p, name = e["template"], dict(e.get("params") or {}), e["name"]
+        if tp.startswith("bail.") or tp in ("earring.loop",):
+            # on the body itself: a rail beside it (KOCANLi) may stand higher than the leaf's stem
+            ref = top_body if top_body is not None else next((q.shape for q in asm.parts if q.name == "body"), body)
+            anchor = _anchor(ref, p.get("anchor", "top"), PD)
+            if tp == "earring.loop":
+                man, dims = PD.ear_loop(anchor, p.get("finding", "french_hook"), p.get("plane", "side"))
+                asm.add(Part(name, "finding", man, meta=dims))
+            elif tp == "bail.tube":
+                man, dims = PD.tube_bail(anchor, p.get("chain_width"), float(p.get("wall", 0.8)),
+                                         float(p.get("length", 4.0)), p.get("where", "top"))
+                asm.add(Part(name, "finding", man, meta=dims))
+            else:
+                idd, wire = PD.bail_size(p.get("chain_width"), p.get("inner_d"), p.get("wire"))
+                man, dims = PD.loop_bail(anchor, idd, wire, p.get("plane", "face"), p.get("post"))
+                asm.add(Part(name, "finding", man, meta=dims))
+                jr = p.get("jump_ring")
+                if tp == "bail.jump_ring" and jr:
+                    jman, jd = PD.jump_ring(dims, float(jr.get("inner_d", 2.2)), max(PD.BAIL_WIRE_MIN, float(jr.get("wire", 0.8))))
+                    jd["gap_to_loop"] = round(float(man.min_gap(jman, 2.0)), 3)
+                    jd["cast"] = bool(jr.get("cast", False))
+                    if jd["cast"]:
+                        asm.add(Part(f"{name}_jump_ring", "finding", jman, meta=jd))
+                    else:
+                        asm.meta.setdefault("bought", []).append({"item": "jump ring", "spec": f"ID {jd['id']} × wire "
+                                                                  f"{jd['wire']} mm", "qty": 1, "solid": jman})
+                    dims["jump_ring"] = {k: v for k, v in jd.items() if k != "solid"}
+            report.append({"element": name, "built": f"{tp}: {dims}"})
+        elif tp == "earring.post":
+            bb = np.asarray(body.bounding_box())
+            at = ((bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2, bb[2])
+            man, dims = PD.stud_post(at, float(p.get("d", PD.POST_D)), float(p.get("length", PD.POST_LEN)),
+                                     int(p.get("notches", 1)))
+            asm.add(Part(name, "finding", man, meta=dims))
+            report.append({"element": name, "built": f"{tp}: {dims}"})
+        elif tp == "pendant.setting":
+            asm.add(_pendant_setting(p, body, karat, name))
+            report.append({"element": name, "built": f"{tp}: {p.get('setting')} {p.get('shape')} {p.get('size_mm')}"})
+    pair = next((e for e in els if e["template"] == "earring.pair"), None)
+    if pair is not None:
+        p = pair.get("params") or {}
+        one = union(asm)
+        _, two = PD.pair(one, p.get("mode", "mirror"), float(p.get("gap", PD.PAIR_GAP)))
+        mirror = p.get("mode", "mirror") == "mirror"
+        shift = float(np.asarray(two.bounding_box())[0] - np.asarray((one.mirror([1, 0, 0]) if mirror else one).bounding_box())[0])
+        st = [StonePlacement(s.shape, s.size_mm, ((-1 if mirror else 1) * s.position[0] + shift,) + tuple(s.position[1:]),
+                             ((-1 if mirror else 1) * s.direction[0],) + tuple(s.direction[1:]), s.setting,
+                             None if s.x_axis is None else ((-1 if mirror else 1) * s.x_axis[0],) + tuple(s.x_axis[1:]),
+                             s.material, "earring_2") for s in asm.stones()]
+        asm.add(Part("earring_2", "connector", two, st, meta={"mode": p.get("mode", "mirror")}))
+        report.append({"element": "pair", "built": f"{p.get('mode', 'mirror')} mate {p.get('gap', PD.PAIR_GAP)} mm beside"})
+    asm.meta["report"] = report
+    asm.meta["seconds"] = round(time.time() - t0, 1)
+    asm.meta["expected_bodies"] = (d.get("expect") or {}).get("bodies", 1)
+    return asm, {"report": report, "parts": [q.name for q in asm.parts], "stones": len(asm.stones()),
+                 "seconds": asm.meta["seconds"]}
+
+
+def _anchor(man, how: str, PD) -> np.ndarray:
+    """Where a finding meets the body: 'top_centre' (on the vertical centre line of the bounding box: the crossrod's
+    waist between its splayed rods) or 'top' (the highest point: a leaf's stem, a hoop's crown)."""
+    bb = np.asarray(man.bounding_box())
+    if how == "top_centre":
+        return PD.top_on_line(man, float((bb[0] + bb[3]) / 2))
+    v = np.asarray(man.to_mesh().vert_properties)[:, :3]
+    top = v[v[:, 1] >= v[:, 1].max() - 0.05]
+    x = float(top[:, 0].mean())
+    return PD.top_on_line(man, x)
+
+
+def _pendant_setting(p: dict, body, karat: int, name: str) -> Part:
+    """The centre stone's head on the pendant's face: its basket foot SETTING_SINK_MM into the body at the body's
+    centre (cad.heads bezel / claw head)."""
+    from cad import heads as H
+    size = p.get("size_mm", 6.0)
+    L, W = (size, size) if not isinstance(size, (list, tuple)) else (max(size), min(size))
+    shape = p.get("shape", "round")
+    part = (H.bezel_head(shape, L, W, karat=karat, name=name) if p.get("setting") == "bezel"
+            else H.claw_head(shape, L, W, n_claws=int(p.get("prongs", 4)), karat=karat, name=name))
+    lo = np.asarray(robust_manifold(part.shape).bounding_box())[2]
+    bb = np.asarray(body.bounding_box())
+    M = np.eye(4)
+    M[:3, 3] = [(bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2, bb[5] - SETTING_SINK_MM - lo]
+    return H.place(part, M)
+
+
 MAX_EDGE_MM = 0.25  # no delivered edge longer than this (to_mesh)
+MAX_EDGE_WIRE_MM = 0.095  # ... on a pendant or an earring (to_mesh): under detail_metrics.PRINTER's 0.1 detail edge
 DEBRIS_MM3 = 1.0  # loose pieces smaller than this are cut-off ends, not designed bodies (to_mesh)
 SPECK_MM3 = 0.1   # union slivers (a claw tip's zero-volume shard) are not metal anyone designed
 
@@ -1592,7 +1765,9 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
         raise PlanGap(f"the assembly is not a solid: {man.status()}")
     # long thin triangles (a swept band's flat side, up to 2 mm) take their smooth-shading normal from the edge round
     # they end on: the render streaked every flat side like a comb (H2, H1). Splitting edges keeps the shape exact
-    man = man.refine_to_length(MAX_EDGE_MM)
+    # a pendant's or earring's wire work (0.3 mm infill, 20 facets round) meets in union seams whose cut facets run
+    # wider than the printer's 0.1 mm detail edge: no edge longer than that there (asm.meta max_edge_mm, PRINTER)
+    man = man.refine_to_length(asm.meta.get("max_edge_mm") or MAX_EDGE_MM)
     parts = sorted(man.decompose(), key=lambda q: -q.volume())
     # a loose piece under DEBRIS_MM3 holds nothing (a post's end a seat cut through): dropped, recorded; a larger one
     # is a real second body and stays, for the job's one-body check to flag

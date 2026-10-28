@@ -5107,5 +5107,56 @@
     "stones_per_petal": 0
    }
   }
+ },
+ "crossrod": {
+  "45982e1cde9628e9": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "wide",
+    "centre_orientation": "none",
+    "centre_stones": 0,
+    "defects": "none",
+    "front_lines": 16,
+    "head": "none",
+    "head_height": "flush",
+    "head_outline": "none",
+    "head_rails": 0,
+    "head_vs_band": "same",
+    "motif_kind": "crossed rods (a ruled hyperboloid bundle, bow-tie)",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "none",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "Pendant, not a ring: the ring questions are answered as not applicable on both sides; front_lines counts the rods (photo about 15-16 with the back ones hidden, CAD 16). Same design: straight round rods with flat cut ends crossing in a bow-tie (one-sheet hyperboloid), the bundle across the face, a small round loop bail on top of the waist at the crossing. Differences a designer would note but that do not change the design: the photo's rod ends splay a little more on one side; the photo's loop is seen at an angle (3/4 view), ours faces front as in the designer file. No defects on the CAD.",
+   "photo": {
+    "band_layout": "single",
+    "band_width": "wide",
+    "centre_orientation": "none",
+    "centre_stones": 0,
+    "defects": "none",
+    "front_lines": 16,
+    "head": "none",
+    "head_height": "flush",
+    "head_outline": "none",
+    "head_rails": 0,
+    "head_vs_band": "same",
+    "motif_kind": "crossed rods (a ruled hyperboloid bundle, bow-tie)",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "none",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  }
  }
 }
