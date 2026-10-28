@@ -1133,7 +1133,9 @@ def clear_band_pave(stones: list, motif: list, elements: list, report: list) -> 
             kept.append(s)
     if dropped:
         parts = sorted({s.part for s in dropped})
-        report.append({"element": ", ".join(parts), "intent": f"{len(dropped)} pave stones left out",
+        report.append({"element": ", ".join(parts), "photo": "a motif's stones over the band's pave",
+                       "sketch": "melee rows are below the sketch's resolution",
+                       "intent": f"{len(dropped)} pave stones left out",
                        "why": f"closer than {STONE_GAP_MM} mm girdle to girdle to a motif's stone (the flower is read)"})
     return kept
 
