@@ -801,6 +801,55 @@
     "stones_per_petal": 0
    }
   },
+  "ea88908b0fd7e5a2": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "wide",
+    "centre_orientation": "north_south",
+    "centre_stones": 1,
+    "defects": "seam lines across the band on both sides; a small step where the shoulders meet the halo's collar; the shoulder stones are bead-set where the photo's are claw-set",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "low",
+    "head_outline": "round",
+    "head_rails": 0,
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 8,
+    "pave_rows": 1,
+    "pave_size": "half",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track H session, proof pass on the merged head, round 1 (2026-10-28): head flush on wide flared shoulders; seams and bead-set stones remain",
+   "photo": {
+    "band_layout": "single",
+    "band_width": "wide",
+    "centre_orientation": "north_south",
+    "centre_stones": 1,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "flush",
+    "head_outline": "round",
+    "head_rails": 0,
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 6,
+    "pave_rows": 1,
+    "pave_size": "half",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "eba45406bf5ba372": {
    "cad": {
     "band_layout": "single",

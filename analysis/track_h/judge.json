@@ -1,9 +1,9 @@
 {
  "about": "H5 (track H bar): the session's judge.py rubric v3 scores of each sample's latest photo-vs-CAD sheet (tools/cad_compare.py); tools/track_h_bar.py takes the verdict from judge.rubric_verdict",
  "H1": {
-  "sheet": "data/h/compare/H1/compare/round_2/sheet.jpg",
-  "sheet_sha": "e5272dbfb1d5f124",
-  "round": 2,
+  "sheet": "data/proof2/H1/compare/round_1/sheet.jpg",
+  "sheet_sha": "ea88908b0fd7e5a2",
+  "round": 1,
   "scores": {
    "piece_type": 4,
    "silhouette": 3,
@@ -15,7 +15,7 @@
    "signature": 4
   },
   "verdict": "match",
-  "reason": "a bezel halo solitaire flush on wide flared shoulders with a stone row down each shoulder, as the photo; details: a stub under the halo at the shoulder joint and bead-set (not claw-set) shoulder stones"
+  "reason": "a bezel halo solitaire flush on wide flared shoulders with a stone row down each shoulder, as the photo; details: seam lines across the band and bead-set (not claw-set) shoulder stones"
  },
  "H2": {
   "sheet": "data/proof2/H2/compare/round_0/sheet.jpg",
