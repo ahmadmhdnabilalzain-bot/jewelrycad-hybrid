@@ -814,7 +814,8 @@ SOCKET = ("bezel",)
 # to them, H6's twisted shoulders climbed two claws and curled round them like hooks)
 RISE_IGNORE = ("claw",)
 SHOULDER_FLARE_DEG = 18.0       # past a cup wider than the band, the shoulders taper back to the band over this
-SHOULDER_FLARE_MARGIN_MM = 0.1  # ... from the cup's width plus this much each side (no bare cup wall from the front)
+SHOULDER_FLARE_MARGIN_MM = 0.6  # ... from the cup's width plus this much each side: the wall that hides the cup from the
+#                                 front (0.1 left a skin round the socket whose top broke into jagged teeth, H1)
 RISE_STONE_CLEAR_MM = 0.1  # a risen shoulder stops this short of any of the head's stones (a pavilion below its plate)
 
 
