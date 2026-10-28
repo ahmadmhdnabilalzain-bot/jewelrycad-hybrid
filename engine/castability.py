@@ -963,8 +963,12 @@ def cell_graph(F, g, cell=0.3, offset=(0, 0, 0)):
     gi, gj = _graph_edges(F, g)
     ci, cj = cid[gi], cid[gj]
     m = ci != cj
-    e = np.unique(np.minimum(ci[m], cj[m]).astype(np.int64) * nc + np.maximum(ci[m], cj[m]))
-    ci, cj = e // nc, e % nc
+    # unique (min, max) cell pairs in row-major order, as np.unique would give them, by CSR's counting sort
+    E = coo_matrix((np.ones(int(m.sum()), np.int32), (np.minimum(ci[m], cj[m]), np.maximum(ci[m], cj[m]))),
+                   shape=(nc, nc)).tocsr()
+    E.sum_duplicates()
+    ci, cj = np.repeat(np.arange(nc), np.diff(E.indptr)), E.indices.astype(np.int64)
+    del E
     length = np.linalg.norm(Pc[ci] - Pc[cj], axis=1) + 1e-6
     G_len = coo_matrix((length, (ci, cj)), shape=(nc, nc)).tocsr()
     G_len = G_len.maximum(G_len.T).tocsr()
