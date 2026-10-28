@@ -1348,7 +1348,7 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, l
                 cq.Workplane("XY").circle(0.6 * bd / 2).extrude(-BEAD_STEM_MM))  # a domed bead on a stem into the metal
             # raised over the crown's edge, as a setter raises it (at the girdle it sank under the band surface: the
             # founder saw H6's pave as drilled holes); tessellated once per size at the bead standard (seats.bead_tess:
-            # facets <= 0.05 mm wide on its small radius, #280), not at 5 deg: W1's pavé beads were 2.3 M of its
+            # facets <= 0.05 mm wide on its small radius, #280), not at 5 deg: W1's pavé beads were 2.4 M of its
             # 3.9 M faces and its job ran out of memory in castfix
             made[key] = seats.cq_to_manifold(bead.translate((0, 0, key[1])), *seats.bead_tess(bd))
         retainers.append(seats.place(made[key], stone_frame(b, n)))
