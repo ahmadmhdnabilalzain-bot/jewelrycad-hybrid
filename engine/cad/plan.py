@@ -43,8 +43,9 @@ from cad.types import Assembly, Part, StonePlacement
 
 PROFILES = {"profile.d_shape": "d", "profile.comfort": "comfort", "profile.knife": "knife", "profile.flat": "flat",
             "profile.euro": "euro"}
-SPIRAL_PIECE_DEG = 120.0   # a spiral pass is swept in pieces this long ...
+SPIRAL_PIECE_DEG = 120.0   # an eye bypass's strand is swept in pieces this long ...
 SPIRAL_OVERLAP_DEG = 10.0  # ... overlapping this much (fused by the union)
+TUBE_STEP_MM = 0.1          # a band tube (_tube_band) has a section ring this often along its path
 HEAD_SECTOR_DEG = 35.0      # under the head the band takes the template's head-end section, not the sketch's bulk
 SMOOTH_DEG = 12.0          # the band's W and T are smoothed over this arc
 POST_SINK_MM = 0.3         # a head's post sinks at least this far into the band top
@@ -208,6 +209,55 @@ def _sweep_band(seg: dict, profile: str, edge: float, closed: bool):
     return _moved(solid, SHANK_TO_RING)
 
 
+def _tube_band(seg: dict, profile: str, edge: float):
+    """_sweep_band's band as a manifold3d tube, in the ring frame: the same path (a cubic spline through the samples,
+    chord-length parameter), the same sections (cad.shanks._profile_points, its corner rounds sampled in; W and T
+    interpolated along the path) on the same frames (cad.shanks._frames: binormal along the finger),
+    a ring every TUBE_STEP_MM, flat end caps. OCC's swept pieces tessellated into slivers (73-138 k faces each before
+    the sections were pre-rounded) and facets turning 5-40 deg along W1's bore, which failed the quality gate's detail
+    check (turn p95 7.5 deg > 5); their 10 deg overlaps left seams where the union fused them."""
+    import manifold3d as m3d
+    import trimesh
+    from scipy.interpolate import CubicSpline
+
+    from cad import shanks as SH
+    th = np.radians(seg["theta"])
+    r = np.asarray(seg["r_in"], float)
+    P = np.c_[r * np.sin(th), r * np.cos(th), -np.asarray(seg["y"], float)]
+    u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    spl = CubicSpline(u, P, axis=0)
+    s = np.linspace(0, u[-1], max(2, math.ceil(u[-1] / TUBE_STEP_MM) + 1))
+    L = spl(s)
+    w, t = np.interp(s, u, seg["w"]), np.interp(s, u, seg["t"])
+    _, rad, side = SH._frames(L)
+    secs = [np.asarray(SH._profile_points(float(w[i]), float(t[i]), profile, edge)[0], float) for i in range(len(L))]
+    k = len(secs[0])
+    if any(len(q) != k for q in secs):
+        raise PlanGap("a band's sections do not share one point count")
+    Q = np.asarray(secs)                                                        # (n, k, 2): (dr, da)
+    V = (L[:, None, :] + rad[:, None, :] * Q[..., 0:1] + side[:, None, :] * Q[..., 1:2]).reshape(-1, 3)
+    n = len(L)
+    i, j = np.meshgrid(np.arange(n - 1), np.arange(k), indexing="ij")
+    a, b = i * k + j, i * k + (j + 1) % k
+    c, d_ = a + k, b + k
+    F = np.r_[np.c_[a.ravel(), c.ravel(), b.ravel()], np.c_[b.ravel(), c.ravel(), d_.ravel()]]
+    c0, c1 = len(V), len(V) + 1
+    V = np.vstack([V, V[:k].mean(0), V[-k:].mean(0)])
+    jj = np.arange(k)
+    F = np.r_[F, np.c_[np.full(k, c0), (jj + 1) % k, jj],
+              np.c_[np.full(k, c1), (n - 1) * k + jj, (n - 1) * k + (jj + 1) % k]]
+    V = (np.c_[V, np.ones(len(V))] @ SHANK_TO_RING.T)[:, :3]
+    tm = trimesh.Trimesh(V, F, process=False)
+    trimesh.repair.fix_winding(tm)       # the caps' fans wound to agree with the tube's quads
+    if tm.volume < 0:
+        tm.invert()
+    out = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(tm.vertices, np.float32),
+                                tri_verts=np.asarray(tm.faces, np.uint32)))
+    if out.status().name != "NoError" or out.volume() <= 0:
+        raise PlanGap(f"a band tube is not a solid ({out.status()})")
+    return out
+
+
 def _head_end(path: dict, params: dict) -> dict:
     """The band under the head takes the template's head-end section: the sketch's width there is the head's bulk
     (H6 read 10 mm under a 7 mm princess), not the band."""
@@ -265,13 +315,19 @@ def build_bands(d: dict, report: list) -> list[Part]:
             parts.append(Part("shank_bottom", "shank", _sweep_band(_loop(path, 80.0, 180.0), prof, edge, closed=False),
                               meta={"template": shank["template"], "how": "band through the bottom, 80-180°"}))
     elif shank["params"].get("layout") in ("spiral", "eye"):
-        # one wire coiling round the finger: each pass swept along its helix in pieces of <= SPIRAL_PIECE_DEG
-        # overlapping SPIRAL_OVERLAP_DEG (OCC's pipe shell is reliable on short, gently curved spines), fused by the
-        # union; bars between successive turns at the back
+        # one wire coiling round the finger. A spiral pass (one turn at most, so it never meets itself) is one
+        # manifold3d tube along its helix (_tube_band: OCC's swept pieces failed W1's detail check along the bore and
+        # left seams at their overlaps); an eye bypass's strand, whose tips cross onto the other pass, is
+        # swept in pieces of <= SPIRAL_PIECE_DEG overlapping SPIRAL_OVERLAP_DEG (OCC's pipe shell is reliable on
+        # short, gently curved spines), fused by the union; bars between successive turns at the back
         from cad import ornaments as O
         for a in arms:
             ap = {k: np.asarray(a["path"][k], float) for k in ("theta", "w", "t", "y", "r_in")}
             th = ap["theta"]
+            if shank["params"]["layout"] == "spiral" and th.max() - th.min() <= 360.0 + 1e-6:
+                parts.append(Part(a["name"], "shank", _tube_band(ap, prof, edge),
+                                  meta={"template": a["template"], "how": f"spiral pass {th[0]:.0f}..{th[-1]:.0f} deg, one tube"}))
+                continue
             lo = th.min()
             k = 0
             while lo < th.max() - 1e-6:
