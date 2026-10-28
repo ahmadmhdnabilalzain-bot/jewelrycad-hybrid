@@ -167,6 +167,118 @@ ruled hyperboloid, plus a bail. A CAD builder would reproduce it exactly with a 
 can only reach it through a 40-credit Tripo sketch and the mesh path. The designer file is also an example of what
 clean geometry looks like: zero facet turn on the rods and printer-ready.
 
+## Priority pieces under 100 MB (added at the founder's request): KOCANLi, TAKIM 6 R, 91
+
+All three are in `training_designer_stl.zip`, and none has a training photo (they are not in analysis/pairs or
+the recorded readings). **No job path can build any of them in CAD**: `cad.intent` covers rings only, the ring
+`cad.plan` has no dome or relief head, and `bracelet.py` builds only stone line links, station bars and bangles.
+So for each piece "ours" is a **hand assembly from the engine library**, i.e. the best case:
+`scripts/build_kocanli.py`, `build_takim.py` and `build_91.py`, with reports in `json/build_*.json`. The
+measurements and renders are the same as above. Where I copied a designer number into ours (gauges, ladder pitch,
+ring size), the match is not to the engine's credit, and the tables say so.
+
+### 1 KOCANLi: filigree leaf drop (9.6 MB)
+
+Ours: `cad.ornaments.lattice_panel(pattern='hex', cell 2.0, wire 0.30, frame 0.65)` on a leaf outline, a 0.65
+midrib with 5 veins a side, a 1.70 frame arc with 6 bars, and `pendant.make_pendant(bail='drop_eye')`.
+
+| | designer | ours (library) | verdict |
+|---|---|---|---|
+| file / triangles | 9.6 MB / 192,000 | 145 MB / 2,905,480 | ours 15× the file |
+| surface area | 1,350 mm² | 878 mm² (65 %) | |
+| gauge p10 / p50 / p90 | 0.297 / 0.641 / 1.675 | 0.300 / 0.650 / 1.696 | the same, because I gave ours the designer's gauges |
+| smallest feature | 0.293 mm | 0.300 mm | same |
+| size | 24.4 × 45.4 × 8.1 (leaf bows 8 mm) | 21.4 × 41.2 × 1.7 (**flat**) | the library cannot bend a pendant |
+| turn p95 / chord p95 | 33.9° / 20.4 µm | 7.0° / 0.28 µm | ours smoother per facet |
+| printer_ready | fail (chord, edge, turn) | fail (turn) | |
+| watertight / bodies | yes / 1 | yes / 1 | |
+| weight 18k | 4.12 g | 2.75 g | |
+| castability | WARN (6 feeders) | WARN (3 feeders, 1 thin tip, 1 thin-prong clearance) | |
+| quality gate | pass | pass | |
+
+![koc front](img/koc_front_sbs.jpg)
+![koc crop](img/koc_crop100_designer_busiest.jpg)
+
+**Verdict.** **Our engine cannot make an organic, irregular lattice.** The library has only regular patterns: hex,
+diamond, grid, flower-of-life, scales, hatch and C-scroll filigree. The designer's lattice is a flowing vein
+network: curved, tapering veins with cells of varying size, on a curved, asymmetric paisley leaf. Ours is a
+regular honeycomb on a flat, symmetric leaf.
+
+At 100 % our lattice also has build defects: broken hex cells, dangling stubs, and chains of solder beads where the
+clipped wires overlap near the veins. The gauges, the bail and the overall layout are fine.
+
+### TAKIM 6 R: oval filigree dome ring (15.7 MB; TAKIM 6.stl, 77 MB, is its set-mate cuff)
+
+Ours (best case, on a clean CAD dome with no Tripo):
+- the `cad.plan` shank, 4.0 × 1.25 → 5.7 × 1.46, ID 18.84 (designer numbers);
+- an oval bombé plate 24 × 31 mm with a 0.6 mm skin;
+- `engine/lattice.lattice('flower_of_life', infill 0.28, openwork)`, the mesh path's regeneration step;
+- `cad.ornaments.flower`, 10 petals;
+- `texture` 'hammered' on the outer region.
+
+| | designer | ours (library on a clean dome) | verdict |
+|---|---|---|---|
+| file / triangles | 15.7 MB / 314,884 | 151 MB / 3,027,704 | |
+| surface area | 2,908 mm² | 2,567 mm² | close |
+| gauge p10 / p50 / p90 | 0.252 / 0.282 / 0.476 | 0.283 / 1.143 / 1.604 | ours 4× thicker at the median |
+| smallest feature p1 / min | 0.239 / 0.077 | 0.157 / 0.004 | ours worse |
+| turn p95 / chord p95 | 36.0° / 30.6 µm | 26.7° / 4.9 µm | both rough; both fail printer_ready |
+| watertight / bodies | yes / 1 | **no: 2,070 non-manifold edges, 3,316 degenerate faces / 3 bodies** | **ours broken** |
+| weight 18k | 4.76 g | **10.33 g (2.2×)** | |
+| inner Ø / bottom band | 18.84 (A2; castability 18.31, openwork) / 3.98 × 1.25 | 18.84 / 4.22 × 1.42 | copied |
+| castability | WARN (306 thin patches above the fail floor, 3 feeders) | **FAIL: 37 hot-spot feeders (more than any proven file), 4,326 thick-to-thin steps** | |
+| quality gate | pass | **escalate** (gauges / flow) | the gate catches this one |
+
+![tak top](img/tak_top_sbs.jpg)
+![tak front](img/tak_front_sbs.jpg)
+![tak crop](img/tak_crop100_ours_busiest.jpg)
+
+**Verdict.** This is the closest look of any piece. From the top it reads as the right idea: a flower-of-life oval
+dome with a centre flower. Elsewhere it falls short:
+- The designer's head is a deep 3D saddle whose lattice flanks run down into the shank. Ours is a flat lid on a
+  plain band.
+- The designer's centre flower is ~15 mm of ribbed openwork petals. Ours is a small solid one.
+- At 100 % our lattice wires are lumpy and pitted: the hammered layer's "outer" region took the dome wires too. The
+  designer's strips are crisp, flat and bright-cut.
+- Ours is uncastable, non-manifold, three bodies, and twice the gold.
+
+The flower-of-life lattice exists only in the mesh path's region regeneration, not in the CAD ring path. There is
+also no builder for an openwork 3D petal flower or for a saddle head flowing into the shank.
+
+*Note on the brief:* I find no "pebbled" texture on the designer's ring. The sides under the plate are flower-of-life
+lattice flanks, and the shank is plain.
+
+### 91: flat bracelet strip (10 MB)
+
+What it is: a chunky curb (Cuban) chain of hollow interlocking links (0.25 mm wall, 6.0 mm pitch), inside a
+Ø 2.0 rail ladder with Ø 1.4 rungs (probably a casting-runner frame, A2), plus a small box clasp with tongue.
+
+Ours:
+- I **copied** the designer's rail ladder;
+- a 3-strand `cad.ornaments.rope` (0.8 strand, the library maximum) in place of the links;
+- `findings.box_clasp` sized for the 17.5 mm width.
+
+| | designer | ours (library) | verdict |
+|---|---|---|---|
+| file / triangles | 10.0 MB / 200,004 | 222 MB / 4,449,344 | |
+| surface area | 13,222 mm² | 8,522 mm² (64 %) | |
+| gauge p10 / p50 / p90 | 0.267 / 0.534 / 1.973 | 0.655 / 1.399 / 2.000 | the designer's links are hollow, ours solid |
+| length | 197.6 mm | 238.5 mm | the engine's box clasp is 27.8 × 15.8 × 4.7, against the designer's ~17 mm |
+| turn p95 / chord p95 | 28.7° / 56.3 µm | 0° / 0.85 µm | ours |
+| watertight | no (150 non-manifold edges, 183 mm slivers) | yes | ours |
+| printer_ready | fail | pass | ours |
+| weight 18k | 55.2 g | 53.6 g | similar |
+| castability / gate | WARN / pass | WARN / pass | |
+
+![91 hero](img/91_hero_stack.jpg)
+![91 middle](img/91_crop100_middle.jpg)
+![91 clasp](img/91_crop100_designer_clasp_end.jpg)
+
+**Verdict.** It is not the same bracelet. The designer's piece is a bold curb chain; ours is an empty ladder with a
+thread-thin rope and two plain slabs as the clasp. The engine can make a box clasp (oversized and plain) and straight
+rails. It **cannot make curb, woven or hollow interlocking links**: there is no builder, and the rope tops out at a
+0.8 mm strand.
+
 ## Plain-language summary for the founder
 
 - **Where we are as good or better:** per-facet smoothness (turn, chord, polish noise), watertightness on the
@@ -183,7 +295,10 @@ clean geometry looks like: zero facet turn on the rods and printer-ready.
     degenerate faces) even though the job reports a solid.
   - **Coverage.** Sunflower: the CAD path refuses without a Tripo sketch (`PlanGap`), and even with one it would
     sculpt, not build filigree. Crossrod pendant: no CAD path at all.
-- **The quality gate passes all of this.** It checks finish, gauges, stones, edges and provenance; it never checks
+- **The three priority pieces under 100 MB** (KOCANLi, TAKIM 6 R, 91) need library hand assemblies, because no
+  job path builds them. Even then the results fall short: a regular hex in place of organic veins, and a flat leaf;
+  an uncastable, non-manifold dome ring at 2.2× the gold; and an empty ladder in place of a curb chain.
+- **The quality gate passes all of this** (TAKIM excepted: it escalates on flow). It checks finish, gauges, stones, edges and provenance; it never checks
   whether the design was built. Any claim of "passes the quality gate" must not be read as "matches designer
   quality". Fidelity to the design is only graded by the photo-vs-CAD judge. That judge was a stub here
   (`compare_0: PENDING`) for the sunflower and not run for 011.
@@ -193,6 +308,8 @@ clean geometry looks like: zero facet turn on the rods and printer-ready.
 
 ## Files
 
+- `json/build_*.json`: the library builds of the priority pieces; `scripts/build_kocanli.py`, `build_takim.py`,
+  `build_91.py` and `assemble_strip.py` make them and their images.
 - `json/d_*.json`: designer measurements; `json/o_*.json`: ours (`not_worse_than_designer` inside);
   `json/job_*.json`: our job reports (j011, sunflower, the 24-lobe first try, the crossrod attempt that stopped at the cache miss).
 - `intents/`: the engine-designed sunflower intent (the one that hits PlanGap) and the two hand-written intents.

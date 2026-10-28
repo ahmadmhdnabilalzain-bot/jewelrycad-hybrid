@@ -20,7 +20,13 @@ meshes = []
 for p, sh, sc in zip(a.mesh, a.shift, scales):
     m = trimesh.load(p, force='mesh')
     m.apply_scale(sc)
-    m.apply_translation([float(v) for v in sh.split(',')])
+    if a.kind in ('pendant', 'earring'):  # the pendant frame (hangs along +Y, front +Z) stood up: bail up, face -Y
+        m.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    if sh == 'auto':  # centre the bounding box in x, y and stand it on z = 0
+        lo_, hi_ = m.bounds
+        m.apply_translation([-(lo_[0] + hi_[0]) / 2, -(lo_[1] + hi_[1]) / 2, -lo_[2]])
+    else:
+        m.apply_translation([float(v) for v in sh.split(',')])
     meshes.append(m)
 pts = np.vstack([trimesh.convex.convex_hull(m.vertices[::max(1, len(m.vertices) // 200000)]).vertices for m in meshes])
 lo, hi = pts.min(0), pts.max(0)

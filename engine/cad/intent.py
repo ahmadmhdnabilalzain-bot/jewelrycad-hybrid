@@ -1116,6 +1116,30 @@ def sh_profile_domed(spec) -> bool:
     return any(k in prof for k in ("d_shape", "court", "half_round", "round"))
 
 
+def clear_band_pave(stones: list, motif: list, elements: list, report: list) -> list:
+    """The band's pavé gives way where a motif's stones lie (a flower on a spiral pass, W1): a band stone whose girdle
+    comes closer than cad.plan.STONE_GAP_MM to another part's stone is not designed, the same rule the builder's
+    clear_collisions applies, so the intent counts only the stones the piece carries (W1 laid 159, 16 of them under
+    its flowers, and the quality gate read 143 placed as missing seats)."""
+    from cad.plan import STONE_GAP_MM
+    band = {e.name for e in elements if e.role == "shank"}
+    kept, dropped = [], []
+    for s in stones:
+        q, r = np.asarray(s.position, float), max(s.size_mm) / 2
+        if s.part in band and any(m.part != s.part and np.linalg.norm(q - np.asarray(m.position, float))
+                                  < r + max(m.size_mm) / 2 + STONE_GAP_MM for m in motif):
+            dropped.append(s)
+        else:
+            kept.append(s)
+    if dropped:
+        parts = sorted({s.part for s in dropped})
+        report.append({"element": ", ".join(parts), "photo": "a motif's stones over the band's pave",
+                       "sketch": "melee rows are below the sketch's resolution",
+                       "intent": f"{len(dropped)} pave stones left out",
+                       "why": f"closer than {STONE_GAP_MM} mm girdle to girdle to a motif's stone (the flower is read)"})
+    return kept
+
+
 def band_stones(spec, rec, bandinfo: dict, headinfo: dict, elements: list, report: list, used: set,
                 overrides: dict | None = None) -> list:
     ov = overrides or {}
@@ -1923,7 +1947,7 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     stones = list(hst)
     stones += band_stones(spec, rec, binfo, hinfo, els, report, used, overrides)
     ms, extra = motif_stones(spec, rec, binfo, els, report, used, fit, overrides)
-    stones += ms
+    stones = clear_band_pave(stones, ms, els, report) + ms
     els += extra
     els += ornaments(spec, binfo, els, jts, report)
     for i, g in enumerate(spec.stones):

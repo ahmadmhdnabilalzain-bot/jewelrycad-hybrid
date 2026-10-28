@@ -1,0 +1,26 @@
+{
+ "faces": 4449344,
+ "extents": [
+  238.52,
+  17.52,
+  4.7
+ ],
+ "volume_mm3": 3455.3,
+ "bodies": 1,
+ "clasp": {
+  "box": [
+   27.808,
+   15.8,
+   4.7
+  ],
+  "wall": 0.8,
+  "tongue_thick": 1.56,
+  "tongue_designer_thick": 1.56,
+  "blade": [
+   26.708,
+   13.6
+  ],
+  "stations": 2
+ },
+ "seconds": 946
+}

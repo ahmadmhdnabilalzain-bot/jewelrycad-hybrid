@@ -1,0 +1,80 @@
+{
+ "parts": [
+  "leaf",
+  "midrib",
+  "vein01",
+  "vein0-1",
+  "vein11",
+  "vein1-1",
+  "vein21",
+  "vein2-1",
+  "vein31",
+  "vein3-1",
+  "vein41",
+  "vein4-1",
+  "frame",
+  "bar25",
+  "bar53",
+  "bar81",
+  "bar109",
+  "bar137",
+  "bar165"
+ ],
+ "pendant_dims": {
+  "bail": "drop_eye",
+  "attachment": [
+   -0.007,
+   19.184,
+   -0.0
+  ],
+  "volume_mm3": 177.38,
+  "weight_g": 2.75,
+  "karat": 18,
+  "bodies": 1,
+  "drop_eye": {
+   "id": 1.6,
+   "wire": 0.8,
+   "od": 3.2
+  },
+  "jump_ring": {
+   "id": 1.6,
+   "wire": 0.7,
+   "od": 3.0,
+   "aspect_ratio": 2.29
+  }
+ },
+ "pendant_notes": [],
+ "bought": [
+  {
+   "item": "jump ring",
+   "spec": "ID 1.6 \u00d7 wire 0.70 mm (OD 3.0)",
+   "karat": 18,
+   "qty": 1
+  },
+  {
+   "item": "chain (bought)",
+   "spec": "457 mm (18 in)",
+   "karat": 18,
+   "qty": 1
+  }
+ ],
+ "faces": 2905480,
+ "extents": [
+  21.37,
+  41.16,
+  1.7
+ ],
+ "volume_mm3": 177.38,
+ "genus": 145,
+ "lattice_meta": {
+  "pattern": "hex",
+  "cell": 2.0,
+  "wire_d": 0.3,
+  "frame_d": 0.65,
+  "wires": 309,
+  "nodes": 494,
+  "fragments_dropped": 13,
+  "source": "CONVENTIONS \u00a73\u2013\u00a74; techniques.yaml milgrain / filigree / granulation / twisted_wire.rope"
+ },
+ "seconds": 404
+}

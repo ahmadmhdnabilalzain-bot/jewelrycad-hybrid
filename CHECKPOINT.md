@@ -1,3 +1,40 @@
+# Checkpoint: PAUSED 2026-10-28 14:45 UTC (Phase 0 of the approved plan in progress)
+
+> Founder: "lets pause after 1 hour and we continue later". Every agent committed its work and stands by. Nothing runs.
+> Read first: FOUNDER_INSTRUCTIONS.md #63–#66, and the audit/plan page https://claude.ai/artifact/6aniJmFumQRyjZ5oYeLFst (ledger #66: rules R1–R6, CAD-only delivery, phases 0–3, founder approves each phase). The founder wants updates only as "Phase N done" (+ blockers).
+
+## Phase 0 status (consolidate and measure)
+
+| Step | State | Where |
+|---|---|---|
+| 0.1 everything on main | track C (#378 @9571cbb), W1 memory (#380 @b73c761), designer comparison (#383 + c45909f) merged into `claude/elegant-tesla-0rm92x` with the full suite green and pushed. Left: agent 13's fit fix (branch `claude/melted-caps`, F1–F5 re-run in progress), agent 22's PR #386, then merge #334 → main and close the superseded PRs #363/#369 | PR #334 |
+| 0.2 render verify ($0) | **done**: run 40686131452 passed (exact image on CPU = local renderer, 7/7 views SSIM ≥ 0.9998). Paid mode only pushes the verified image. Billing: private model pays setup + idle + active, ≈ $0.52 max per full proof set. Phase 0 render budget ≤ $10 | PR #381, release `replicate-verify-40686131452` |
+| 0.3 scoreboard v1 | agent 21: CAD-only gate run (`--cad-only --no-render`, 45-min cap, identical-input rungs skipped), resumable lanes; stone_seats now reads the CAD quality gate for full-CAD builds; rg154 = builder crash (heads._rail offset2D). Partial results committed | PR #385, `analysis/scoreboard/README.md` (resume commands) |
+| 0.4 measurement fixes | agent 22: design-content check (47/47 designer files pass, plain-band builds fail, 7/7 samples pass), judge.yml + R2 judge-id refusal (123 answers now `unverified-self`), export read-back + cleaner (topology bar for our deliverables only). Open: make clean_for_stl incremental (011 OOM), re-run 011 + suite | PR #386 |
+
+## Agents (all on hold)
+
+| # | Session | Branch / PR | Next step on resume |
+|---|---|---|---|
+| 21 scoreboard | session_01CnH9wqbLDGzMQSQbvPF3Ga | claude/scoreboard-v1, #385 (held at 6b26d67) | 4/49 done (H2, H6 render_pending; H4, CB01 escalated); H1, CB03 re-run. Resume: `nohup setsid tools/scoreboard_lanes/sb2_lane.sh 1 "<lane-1 ids>"` and lane 2, ids in `analysis/scoreboard/README.md` ("Resumable"), `--resume` skips done designs; then compare sheets → judge pending |
+| 22 measurement | session_01CnH9wsaadkB19fyGLWaPKv | claude/measurement-fixes, #386 | incremental clean_for_stl, 011 end to end, full suite |
+| 13 fit | session_01CnH9wrtoivUbFKiPddL4SY | claude/melted-caps (held at d42e290) | on 93b0ecd: F2a 7/7 (0 melted), F2b/F3/F4 pass, F046 regression fixed. Left: F1 (140) + F5 on 93b0ecd, quality gate on 7, TABLE.md, draft PR into claude/elegant-tesla-0rm92x (~2 h) |
+| 14 Replicate | session_01CnH9wt1gErnjKrVEXKsnrT | claude/replicate-render, #381 | done for Phase 0 (merge #381 in 0.1) |
+| 6, 12, 15 | track C, W1, designer comparison | merged | done |
+| 10 proof sheets | claude/track-h-bar | parked: redo on GPU after Phase 0 |
+| 16–20 tracks I/J/K/L/M | #384 (I) + branches | parked until Phase 1's order; #384 needs independent judging |
+| 17 track J | session_01CnH9wsu9qJaKb1irtXViJJ | claude/track-j-relief @0e03343, draft #388 | on hold. relief.py/rosette.py/dome.py, tests green; TAKIM 6 R via intent+plan: 1 watertight body, +12.4 % mass; J1 self-recorded fail (~0.2 mm shoulder notch), needs separate judge (R2). Not done: final quality gate (OOM/1 h at 3.9M faces), J6 STL check 5/8. Risk: 3–4M faces vs designer 315k. Proposal (needs Phase 1 approval): port lattice.py patterns + texture.py no-texture zones into relief.py, cut face counts |
+| 20 track L | session_01CnH9wrYS7ZNewhECjjN63G | claude/track-l-pendants, draft #389 | on hold. Non-ring routing to CAD (pendant_intent.py → plan.build_nonring → pendants.py), 0 credits. Crossrod: 1 watertight body, cast+quality PASS, +11 % weight (16 vs 15 rods). KOCANLi: −11 %, cast WARN, generic lattice (wire track I's organic). earring122: +5 %, cast WARN. L1 answers self-recorded (needs judge, R2); last regression batch stopped mid-run (re-run test_escalate/verify/render). Fix if approved: wrap findings.py (karat-scaled bails, rings, posts) instead of pendants.py copies; pair mode from earring.mirror_score |
+
+## Resume steps
+
+1. Tell agents 21, 22, 13 to resume their "next step" above (≤ 5 agents, R5).
+2. Merge 13's fit PR and #386 into #334 after the full suite, then #381; merge #334 → main.
+3. When the scoreboard run ends: dispatch `judge.yml` (independent judge, capped) on its compare sheets, finish the scoreboard, report "Phase 0 done" with the ranked Phase 1 order for approval.
+4. Namespace is cancelled (founder, 28 Oct): any workflow needed must move to `ubuntu-latest` first.
+
+---
+
 # Checkpoint: project ON HOLD (2026-10-26), RESUMED 2026-10-27
 
 > **Resumed 2026-10-27 (ledger #63).** A coordinator session runs 5 parallel Claude agents (ledger #64). The routines below stay paused. Every workflow is `workflow_dispatch` only, so nothing runs on Namespace unless Claude dispatches it by hand. Tests, CAD builds and renders run in the Claude session. This replaces resume steps 1–2.
