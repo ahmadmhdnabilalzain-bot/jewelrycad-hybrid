@@ -508,7 +508,8 @@ def crown_sheet(curve: Curve, arch: Arch, u0: float, u1: float, surface: str = "
     mid_z = A[None, :, 1] + hc * An[None, :, 1]
 
     # the underside: the strands' own relief (mirror) or a smooth inner face at the sheet's mean half thickness
-    tau_in = tau if g.get("inner", "mirror") == "mirror" else np.full_like(tau, g["web"] / 2)
+    smooth_in = g.get("inner", "mirror") == "smooth" and surface in ("braid", "rope")
+    tau_in = np.full_like(tau, g["web"] / 2) if smooth_in else tau
 
     # offset along the mid-surface's own normal, not the arch's: where a lobe climbs steeply off the arch an offset
     # along the arch normal thins the sheet to cos(slope) of its gauge (0.06 webs at the creases)
