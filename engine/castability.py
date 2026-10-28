@@ -17,6 +17,7 @@ Pipeline
 Thresholds are the designer minimums from analysis/CONVENTIONS.md; see THRESHOLDS for each source.
 Calibration on the production-proven designer files: analysis/CASTABILITY_CALIBRATION.md.
 """
+import gc
 import json
 import math
 import os
@@ -442,6 +443,10 @@ def thickness_field(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap
         S.append(si)
         L.append(np.full(len(p), i, np.int32))
     P, N, S, L = np.concatenate(P), np.concatenate(N), np.concatenate(S), np.concatenate(L)
+    # the per-body meshes (with trimesh's cached triangles, normals, centres: 1-2 GB on CB18's 4.2 M faces) are
+    # not needed past sampling; their caches hold reference cycles, so they go only when collected (#376)
+    del meshes, budget, m
+    gc.collect()
     tree = cKDTree(P)
     # each ball starts at 3 x its nearest coarse ball + 0.5 mm instead of r_cap: the coarse (sparser) balls are
     # never smaller, so the shrink ends at the same ball (TAKIM 6 R: every radius equal), but the first k-NN query is
@@ -449,8 +454,7 @@ def thickness_field(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap
     R, C = shrinking_ball(P, N, tree, np.minimum(r_cap, 3 * Rc[tc.query(P, workers=-1)[1]] + 0.5))
     T, owner = local_thickness(P, C, R, S, tree, return_owner=True)
     A = S ** 2 * (area / float((S ** 2).sum()))   # area represented by each sample
-    return {'P': P, 'N': N, 'L': L, 'S': S, 'A': A, 'T': T, 'R': R, 'C': C, 'owner': owner, 'tree': tree, 'meshes': meshes,
-            'area': area}
+    return {'P': P, 'N': N, 'L': L, 'S': S, 'A': A, 'T': T, 'R': R, 'C': C, 'owner': owner, 'tree': tree, 'area': area}
 
 
 def shrinking_ball(P, N, tree, r0, max_iter=40, k=8):
@@ -1487,6 +1491,8 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     flow = check_flow(F, g, ring)
     U_mesh = _to_trimesh(U)
     prn = check_print(F, g, prep, binfo, U_mesh)
+    del U_mesh
+    gc.collect()
     clr = check_clearance(pairs, thick)
     wt = check_weight(U, prep, len(bodies))
     checks = {'thickness': thick, 'flow': flow, 'print': prn, 'clearance': clr, 'weight': wt}
