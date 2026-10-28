@@ -58,7 +58,7 @@ def pending(jd: Path) -> dict | None:
     """The compare round the job stopped at for want of the session's answer, if any."""
     rep = json.loads((jd / "job_report.json").read_text()) if (jd / "job_report.json").exists() else {}
     for s in rep.get("steps", []):
-        r = s.get("report") or {}
+        r = s.get("report") if isinstance(s.get("report"), dict) else {}  # a skipped step's report is its reason
         if s["step"].startswith("compare_") and "PENDING" in str(r.get("stub", "")):
             return {"step": s["step"], "sheet": str(jd / r["sheet"]), "sheet_sha": r["sheet_sha"]}
     return None
