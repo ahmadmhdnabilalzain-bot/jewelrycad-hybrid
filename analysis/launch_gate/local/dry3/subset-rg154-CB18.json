@@ -1,0 +1,75 @@
+{
+ "kind": "launch-gate-local-shard",
+ "run": "dry3",
+ "shard": null,
+ "only": "rg154,CB18",
+ "engine_sha": "893708e03238c984f7f5ca9cafd11f6b1f3a2120",
+ "dirty": false,
+ "vision": "recorded",
+ "cad": false,
+ "tripo_calls": 0,
+ "host": {
+  "cpus": 4,
+  "mem_gb": 15.7
+ },
+ "limits": {
+  "mem_cap_gb": 13.0,
+  "kill_gb": 14.0,
+  "max_seconds": 16200
+ },
+ "ids": [
+  "CB18",
+  "rg154"
+ ],
+ "results": {
+  "CB18": {
+   "id": "CB18",
+   "part": "A",
+   "piece": "other",
+   "blocks": [
+    "link.chain_clasp",
+    "finding.ear_hook",
+    "texture.surface"
+   ],
+   "outcome": "crashed",
+   "status": "crashed",
+   "failing": [],
+   "reason": "the run was killed before it finished (memory or time)"
+  },
+  "rg154": {
+   "id": "rg154",
+   "part": "A",
+   "piece": "ring",
+   "blocks": [
+    "piece.ring",
+    "head.prong",
+    "pave.cylindrical",
+    "openwork.pierced",
+    "shank.split",
+    "head.bar"
+   ],
+   "outcome": "crashed",
+   "status": "crashed",
+   "failing": [],
+   "reason": "killed in-session: wall time > 18000 s"
+  }
+ },
+ "metrics": {
+  "CB18": {
+   "exit": -11,
+   "seconds": 389.3,
+   "peak_rss_gb": 12.01,
+   "killed": null,
+   "fetch_seconds": 0.0
+  },
+  "rg154": {
+   "exit": -9,
+   "seconds": 18000.4,
+   "peak_rss_gb": 8.63,
+   "killed": "wall time > 18000 s",
+   "fetch_seconds": 0.0
+  }
+ },
+ "started": "2026-10-27T14:15:54Z",
+ "finished": "2026-10-27T19:22:24Z"
+}

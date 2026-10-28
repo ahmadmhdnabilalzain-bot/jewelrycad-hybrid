@@ -72,6 +72,85 @@ If the escalation ladder is also spent, the job is **`escalated`**:
 The workflow exits non-zero when the gate fails; it is not a required PR check (the gate is expected to fail
 until launch).
 
+## 3b. In-session procedure (ledger #63, #64): no GitHub Actions
+
+Since ledger #63 agents never dispatch a workflow, so parts A and B run inside Claude cloud sessions (15 GB, 4 cores)
+with `tools/launch_gate_local.py`. Each design runs the same `tools/launch_gate.py run` (photo gate →
+`retry.guarded_job`, 0 Tripo calls, recorded judge) and the same `report`, so the numbers are the workflow's.
+
+1. **One engine commit.** Every session checks out the same commit (the freeze; for development runs, current
+   `main`), then `uv sync` and `bash render/setup.sh`, and the self-checks
+   `cd tools && uv run python test_launch_gate.py && uv run python test_launch_gate_local.py`.
+2. **Split.** `uv run python tools/launch_gate_local.py plan --shards 5` prints the split, deterministic, so every
+   session computes the same one. The **pavé-heavy** designs (`heavy` in `analysis/launch_gate/local_timings.json`:
+   CB03, CB04, CB05, CB08, CB09, CB11, mermaid, pavedome, about an hour or more of `step_seats` per attempt) go first,
+   one per shard (so use ≥ 8 shards; with fewer, two share a shard); `--solo` gives each its own shard (e.g. `--shards 10 --solo`: 8 heavy shards + 2 for the other
+   41). The rest is balanced greedy longest-first on the last measured wall time per design (refreshed from every
+   merge's `timings.json`). Each session takes one shard; pass the same `--solo` to `fetch` and `run`.
+3. **Run a shard.** `uv run python tools/launch_gate_local.py run --shard 2/5 --run r18` fetches each cached mesh and
+   photo over REST (`gh api`, asset ids; `gh release download` and GraphQL are blocked by the session proxy) into
+   `data/launch_gate/in/`, then runs each design in its own child process:
+   - an address-space cap (`--mem-cap-gb`, default 13): a runaway step raises MemoryError inside its attempt and the
+     ladder goes on, as the workflow's `ulimit -v`;
+   - a watchdog on the child's whole process tree (`--kill-gb`, default 14) that kills it before the container runs
+     out of memory; that design is `crashed` (a failure, never a skip), and the session goes on with the next one;
+   - `MALLOC_ARENA_MAX=2`, 4 BLAS threads; `--max-seconds` (default 4.5 h) as in the workflow: no new attempt after
+     it; a design is killed (`crashed`) at `--kill-after` (default `--max-seconds` + 3 h, an attempt can run 1.5 h).
+   Job folders and logs go to `jobs/launch_gate/<run>/` (gitignored). The shard bundle
+   `analysis/launch_gate/local/<run>/shard-<i>-of-<n>.json` (every result.json + wall time + peak memory) is
+   rewritten after every design; an interrupted session re-runs the same command with `--resume`.
+   A sub-set: `--only CB04,CB18` (writes `subset.json`). **`--cad`** runs every job on the full-CAD path
+   (`run_job(cad=True)`, #334; refused on an engine without it; a merge never mixes CAD and mesh-path shards).
+   **Known limit (mesh path):** a pavé-heavy ring's `step_seats` costs about 65 min per attempt on 4 cores (CB04
+   3885 s, mostly the castability guard re-running `surface_pave` for the fields it closes), so about 3–4 attempts
+   of its ladder fit in `--max-seconds` (4.5 h). Since #361 the surface fit is compiled (`engine/surface_fit.py`):
+   before, CB04's first attempt did not leave `step_seats` in 86 min. Rings move to the full-CAD path with #334.
+   **Time per piece (plan the run on this).** The catalogue render dominates in-session: two options (with stones,
+   metal only) × 8 views = 16 Cycles renders at the `final` preset (4000 px, needed by the render check's 3000 px),
+   about 1,040 s (about 17 min) each on 4 cores (rg154: 907–1,391 s per view): 16 × 17 min ≈ **4.6 h per rendered
+   attempt**, plus its geometry. Only an
+   attempt whose other checks all passed is rendered (`retry._verify_then_render`, #361; `job.attempt_failed`,
+   #334), so a failing attempt costs its geometry only (rg154 about 17 min, CB04 about 1.5 h). Plan **5–5.5 h per
+   piece** that passes, and up to `--max-seconds` + one attempt for one that never does: the 49 part-A pieces are
+   about 250 session-hours, **about 50 h of wall time on 5 sessions, about 25 h on 10** (`plan --shards 10`).
+4. **Hand in.** The session commits only its bundle and pushes it on its own branch (small JSON; the job folders stay
+   in the container).
+5. **Merge.** The coordinator gathers the bundles in one checkout (`git checkout <branch> -- analysis/launch_gate/local/<run>`
+   per session) and runs `uv run python tools/launch_gate_local.py merge --out jobs/launch_gate/<run>/report
+   analysis/launch_gate/local/<run>`. It refuses shards from different engine commits, counts a design without a
+   result as `crashed`, and writes the workflow's `launch_gate.json`, `LAUNCH_GATE_REPORT.md`, `issues.json`, plus
+   `RESULTS.md` in the format of `analysis/launch_gate/RESULTS.md` (verdict, part table, blockers largest first,
+   per design with wall time and peak memory) and `timings.json` (copy it to `analysis/launch_gate/local_timings.json`
+   to balance the next run). The coordinator copies RESULTS.md over `analysis/launch_gate/RESULTS.md`, writes the
+   "what it means" column, and opens the follow-up issues from `issues.json` by hand.
+
+**Part C in-session, with the real judge as one dispatched step.** Every part C judgment is applied at report time
+(`launch_gate_c.refresh` re-reads `part_c/judgments.json`, `render_judgments.json`, `ab_judgments.json`), so only the
+judging needs the secret:
+
+1. Sessions: `launch_gate_local.py c-plan --shards n`, `c-run --shard i/n --run r18` (the training pairs' designer
+   STLs are fetched once over REST from `training_originals.zip` and extracted with unzip + unar; holdouts run their
+   engine side only, their designer side stays phase0 `score-c`), bundles `local/<run>/c-shard-i-of-n.json`.
+2. The coordinator gathers the bundles **and** the part C folders (`jobs/launch_gate/<run>/c_out`; they hold the
+   renders, so for several sessions each one runs `c-pack` on its own shard and the coordinator dispatches once per
+   zip, or one session runs all pairs) and runs `launch_gate_local.py c-pack --run r18 --out c_judge_inputs.zip`:
+   the photo, each side's metal-only views and the A/B sheet, sides named only x/y (blind).
+3. The coordinator puts the zip on a release and dispatches **`launch-gate-judge`** (`release: <tag>`; 2 cores, no CAD,
+   0 Tripo credits, about 6 Anthropic requests per compared pair: 2 fidelity, 2 render, 1 A/B, 1 house).
+   `tools/launch_gate_judge.py` writes the three judgment files in the recorded format (`judge: anthropic:<model>`)
+   to `c_judgments.zip` on the same release.
+4. `launch_gate_local.py c-merge --judgments <unzipped c_judgments> --out jobs/launch_gate/r18/c_report
+   analysis/launch_gate/local/r18` → `PART_C_REPORT.md`, `part_c.json`. Without `--judgments` the recorded
+   (session) judgments apply.
+
+The live judge of parts A/B is **not** separable this way: `design_match` runs inside every guarded-job attempt and
+steers the retry ladder, so a part A/B launch run with `--vision anthropic` stays the dispatched `launch-gate` run.
+
+Not covered in-session: publishing to the `launch-gate` and `regression-suite` releases (escalated jobs' regression
+items stay in `jobs/launch_gate/<run>/regression_items`) and the follow-up issues (from the merged `issues.json`).
+
+**Dry run** (3 pieces, one 15 GB / 4-core session, 27 Oct): `analysis/launch_gate/local/dry3/README.md` (CB04 one attempt 78 min, 9.8 GB; rg154 one attempt ≈ 5.1 h, 8.6 GB; CB18 crashes in `lighten`, issue #376).
+
 ## 4. Current numbers
 
 See `analysis/launch_gate/RESULTS.md` (parts A and B) and `analysis/launch_gate/PART_C.md` (part C): the latest
