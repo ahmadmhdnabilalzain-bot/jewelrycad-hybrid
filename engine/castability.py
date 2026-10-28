@@ -1505,7 +1505,9 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     bodies = [b for b in pieces if b.volume() > 1e-4]       # zero-volume slivers drop out
     # sealed cavities for the print check, from the same decompose: no trimesh split of the whole union (12 of
     # 011.stl's 14 s print check; a full-size copy of CB18's 4.2 M faces, #368, #376)
-    inner = [b for b in pieces if b.volume() < 0]
+    # (a flat, double-sided sliver decomposes as a shell of ±1e-18 mm3: noise, not a cavity; trimesh's split of the
+    # union, which this replaces, read those signs as >= 0)
+    inner = [b for b in pieces if b.volume() < -1e-15]
     del pieces
     bodies.sort(key=lambda b: -b.volume())
     rep['repair'] = {'shells_in': prep['n_shells'], 'closed_shells': prep['n_solid_shells'],
