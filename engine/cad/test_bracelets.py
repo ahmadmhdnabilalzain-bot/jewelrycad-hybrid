@@ -102,7 +102,8 @@ def test_strips_and_links():
     assert all(b.volume() > 0 for b in s.part("strip").decompose()), "a sealed cavity in the hollow links"
     s = K.flat_strip(None, "M", surface="braid", ends="lobster", step=COARSE)
     one_body(s.part("strip"), "braid strip")
-    assert abs(s.dims["length"] - K.neutral_length(179.0, K.GAUGE["depth"])) < 0.01
+    # the bend allowance: the flat band is exactly as long as the rigid bangle's neutral layer, so bent it closes
+    assert abs(s.dims["length"] - K.oval_curve(K.wrist_oval("M"), K.GAUGE["depth"] / 2).L) < 0.05, s.dims
     link = K.oval_link()
     tm = one_body(link.part("link"), "oval link")
     assert np.allclose(tm.extents[:2], (17.7, 12.8), atol=0.05) and link.stones

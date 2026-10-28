@@ -1094,8 +1094,11 @@ def flat_strip(length_mm: float | None = None, size: str | None = "M", surface: 
     w = w or (2 * CURB["rail_y"] + CURB["rail_d"] if curb else GAUGE["band_w"])
     depth = depth or (4.7 if curb else GAUGE["depth"])
     if length_mm is None:
-        wrist = {"S": 158.65, "M": 165.0, "L": 171.35}[size or "M"]
-        inner = wrist + 14.0  # a link / strip bracelet's ease: the M wrist 165 → 179 (recommend.bracelet_params)
+        if curb:  # a flexible link strip: the wrist plus a link bracelet's ease, M 165 → 179 (bracelet_params)
+            inner = {"S": 158.65, "M": 165.0, "L": 171.35}[size or "M"] + 14.0
+        else:     # a band laid flat to be bent into the size's oval: exactly the bangle's neutral length
+            o = wrist_oval(size or "M")
+            inner = ellipse_perimeter(o[0] / 2, o[1] / 2)
         length_mm = neutral_length(inner, depth)
     dims = {"length": round(length_mm, 2), "surface": surface, "width": w, "depth": depth, "ends": ends,
             "size": size}
