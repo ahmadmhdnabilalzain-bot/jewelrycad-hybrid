@@ -1,0 +1,87 @@
+{
+ "kind": "launch-gate-local-shard",
+ "run": "dry3",
+ "shard": null,
+ "only": "CB04",
+ "engine_sha": "6b5770443710a98ede7e892ce402de7eebed7d67",
+ "engine_tree": "b7179f6653c4 4358a2ee770e 3118025cd2de 6bb93e0c08f5",
+ "dirty": false,
+ "vision": "recorded",
+ "cad": false,
+ "tripo_calls": 0,
+ "host": {
+  "cpus": 4,
+  "mem_gb": 15.7
+ },
+ "limits": {
+  "mem_cap_gb": 13.0,
+  "kill_gb": 14.0,
+  "max_seconds": 60.0,
+  "kill_after": 10860.0
+ },
+ "ids": [
+  "CB04"
+ ],
+ "results": {
+  "CB04": {
+   "id": "CB04",
+   "part": "A",
+   "piece": "ring",
+   "blocks": [
+    "piece.ring",
+    "sculpted.organic",
+    "texture.surface",
+    "shank.split"
+   ],
+   "outcome": "escalated",
+   "status": "escalated",
+   "failing": [
+    "castability",
+    "ring_id",
+    "stone_seats",
+    "watertight"
+   ],
+   "stone_type": "cz",
+   "vision": "recorded (gate: the Tripo form)",
+   "attempts": 1,
+   "escalation": [],
+   "first_failing": [
+    "castability",
+    "ring_id",
+    "stone_seats",
+    "watertight"
+   ],
+   "requests": null,
+   "follow_up": {
+    "title": "escalation: building block sculpted.organic fails castability",
+    "labels": [
+     "follow-up",
+     "escalation"
+    ],
+    "block": "sculpted.organic",
+    "body": "An escalated job (ledger #50: never a customer failure) ended with failing checks castability, ring_id, stone_seats, watertight.\n\nBuilding block: `sculpted.organic`\nDesign: CB04 (photo sha256 `e5f14dda3043`)\nStrategies tried: none\nReasons: castability: castability FAIL (flow); ring_id: ID 17.058 mm is -0.262 mm off the ordered 17.320 (\u00b10.05); stone_seats: accent seats: median skin 1.73 outside 0.55-0.95; plate \u2265 0.4 under only 0% of the seats; median skin nan outside 0.55-0.95; pitch p50 nan outside stone + (0.05, 0.25); watertight: the delivered STL is not watertight\n\nRegression item: `e5f14dda3043-eb9636` (release `regression-suite`). The customer sees \"your design is being finalized\" and is not charged; fix the block, and the next `regression` run delivers the job."
+   },
+   "regression_item": "e5f14dda3043-eb9636",
+   "reasons": {
+    "castability": "castability FAIL (flow)",
+    "ring_id": "ID 17.058 mm is -0.262 mm off the ordered 17.320 (\u00b10.05)",
+    "stone_seats": "accent seats: median skin 1.73 outside 0.55-0.95; plate \u2265 0.4 under only 0% of the seats; median skin nan outside 0.55-0.95; pitch p50 nan outside stone + (0.05, 0.25)",
+    "watertight": "the delivered STL is not watertight"
+   },
+   "stopped": "time budget 60.0 s spent",
+   "job_kwargs": null,
+   "seconds": 4682.5
+  }
+ },
+ "metrics": {
+  "CB04": {
+   "exit": 0,
+   "seconds": 4683.9,
+   "peak_rss_gb": 9.77,
+   "killed": null,
+   "fetch_seconds": 0.0
+  }
+ },
+ "started": "2026-10-27T19:22:24Z",
+ "finished": "2026-10-27T20:40:28Z"
+}

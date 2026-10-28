@@ -1,0 +1,52 @@
+{
+ "kind": "launch-gate-local-shard",
+ "run": "dry3",
+ "shard": null,
+ "only": "CB18",
+ "engine_sha": "0a25e733c2e22576488fd13a0a1560c97c0ef854",
+ "engine_tree": "b7179f6653c4 4358a2ee770e 3118025cd2de 6bb93e0c08f5",
+ "dirty": false,
+ "vision": "recorded",
+ "cad": false,
+ "tripo_calls": 0,
+ "host": {
+  "cpus": 4,
+  "mem_gb": 15.7
+ },
+ "limits": {
+  "mem_cap_gb": 0.0,
+  "kill_gb": 14.0,
+  "max_seconds": 16200,
+  "kill_after": 27000
+ },
+ "ids": [
+  "CB18"
+ ],
+ "results": {
+  "CB18": {
+   "id": "CB18",
+   "part": "A",
+   "piece": "other",
+   "blocks": [
+    "link.chain_clasp",
+    "finding.ear_hook",
+    "texture.surface"
+   ],
+   "outcome": "crashed",
+   "status": "crashed",
+   "failing": [],
+   "reason": "the run was killed before it finished (memory or time)"
+  }
+ },
+ "metrics": {
+  "CB18": {
+   "exit": -9,
+   "seconds": 400.4,
+   "peak_rss_gb": 13.28,
+   "killed": null,
+   "fetch_seconds": 0.0
+  }
+ },
+ "started": "2026-10-27T20:40:39Z",
+ "finished": "2026-10-27T20:47:20Z"
+}
