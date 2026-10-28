@@ -5,7 +5,7 @@
 
 - **All 47 proven designer files pass**, each graded against its own reading.
 - **Agent 15's plain-band builds of the 011 and sunflower designs fail**: on the 011 build the head region is nearly empty, and neither build carries fine metal where the reading asks for filigree.
-- **Of the 7 CAD samples, 5 have passed so far** (H1, H2, H3, H6, W2). W1 is being re-run after a sketch-scale fix, and W3 is still to run (§3).
+- **All 7 CAD samples pass** (H1, H2, H3, H6, W1, W2, W3) (§3, `analysis/content/samples.jsonl`).
 
 The check is in the gate's `CHECKS` as `content`. The job passes it the reading and the Tripo sketch (`job.cad_geometry` → `cad_info`); without a reading it grades nothing. 0 Tripo credits were spent and no holdout STL was opened.
 
@@ -35,7 +35,7 @@ Measured by `analysis/content/calibrate.py` (rows: `analysis/content/designer.js
   - Agent 15's 011: 0.44 (an outline wire 40 mm across on four posts).
   - **Limitation:** a plain band with no head reads about 2. So this part catches an empty or outline-only head, not a relief motif replaced by a plain band. On a CAD build with a sketch, the sketch part covers that case.
 - **sketch: 0.35.**
-  - The CAD samples read 0.50 (H6, a prong solitaire against Tripo's solid blob) to 1.88 (H3).
+  - The CAD samples read 0.50 (H6, a prong solitaire against Tripo's solid blob) to 1.88 (H3); W1 0.76, W3 0.97.
   - No agent-15 build had a sketch (the Tripo cache missed), so no known failure sets this bar. It is the least calibrated of the four: a backstop.
   - For scale: our 011 head against the designer's own head is 0.087, and our sunflower 0.215.
 - **stones: 0.75–1.34×.** H1 places 40 melee against the reading's 32 (1.25×). The reader counts melee by eye.
@@ -56,9 +56,9 @@ Built as the job builds them (`analysis/content/samples.py`, the same path as `t
 | H2 | stones, motif, sketch | 2.56 | 0.75 | 8 / 8 + 0 | pass |
 | H3 | stones, motif, sketch | 3.51 | 1.88 | 22 / 0 + 22 | pass |
 | H6 | stones, sketch | 2.59 | 0.50 | 21 / 1 + 20 | pass |
-| W1 | stones, motif, sketch | 1.86 | (re-run) | 143 / 0 + 120 | first run failed on the sketch scale (its open spiral sketch read a 5.2 mm bore); fixed, re-running |
+| W1 | stones, motif, sketch | 1.86 | 0.76 | 143 / 0 + 120 | pass (a first run failed only because its open spiral sketch read a 5.2 mm bore, inflating the sketch 13×; the sketch is now scaled by its overall size when its bore-to-size ratio is off the build's) |
 | W2 | stones, motif | 2.03 | no sketch | 10 / 10 + 0 | pass |
-| W3 | still to run | | | | |
+| W3 | stones, motif, sketch | 2.69 | 0.97 | 49 / 1 + 50 | pass |
 
 ## 4. All 47 designer files
 
