@@ -1,7 +1,7 @@
 [
  {
   "key": "H1",
-  "params": 180,
+  "params": 182,
   "missing": [],
   "filled": [],
   "stones": 33,
@@ -17,7 +17,7 @@
  },
  {
   "key": "H3",
-  "params": 126,
+  "params": 125,
   "missing": [],
   "filled": [],
   "stones": 22,
@@ -33,7 +33,7 @@
  },
  {
   "key": "W1",
-  "params": 509,
+  "params": 510,
   "missing": [],
   "filled": [],
   "stones": 120,
@@ -49,7 +49,7 @@
  },
  {
   "key": "W3",
-  "params": 222,
+  "params": 248,
   "missing": [],
   "filled": [],
   "stones": 51,

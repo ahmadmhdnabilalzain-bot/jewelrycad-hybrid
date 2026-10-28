@@ -178,23 +178,23 @@
   "id": "H1",
   "kind": "sketch, turned",
   "turn_deg": -6.0,
-  "err_deg": 0.0,
-  "base_plane_deg": 7.318,
+  "err_deg": 0.062,
+  "base_plane_deg": 7.319,
   "pass": true
  },
  {
   "id": "H1",
   "kind": "sketch, turned",
   "turn_deg": 4.0,
-  "err_deg": 0.194,
-  "base_plane_deg": 7.318,
+  "err_deg": 0.148,
+  "base_plane_deg": 7.319,
   "pass": true
  },
  {
   "id": "H1",
   "kind": "sketch vs designer",
   "err_deg": 7.399,
-  "sketch_deg": 7.318,
+  "sketch_deg": 7.319,
   "designer_deg": -0.08,
   "info": true,
   "pass": true
@@ -245,15 +245,15 @@
   "kind": "sketch, turned",
   "turn_deg": -6.0,
   "err_deg": 0.0,
-  "base_plane_deg": 0.581,
+  "base_plane_deg": 0.573,
   "pass": true
  },
  {
   "id": "W3",
   "kind": "sketch, turned",
   "turn_deg": 4.0,
-  "err_deg": 0.0,
-  "base_plane_deg": 0.581,
+  "err_deg": 0.05,
+  "base_plane_deg": 0.573,
   "pass": true
  }
 ]
