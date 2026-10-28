@@ -1,17 +1,17 @@
 {
  "old exact vertices -> new surface": {
-  "max": 0.017,
-  "p99": 0.0002,
-  "mean": 9e-05
+  "max": 0.0021,
+  "p99": 0.0013,
+  "mean": 0.00017
  },
  "old facet samples -> new": {
   "max": 0.0365,
-  "p99": 0.0198,
-  "mean": 0.00338
+  "p99": 0.0096,
+  "mean": 0.00084
  },
  "new samples -> old facets": {
   "max": 0.0379,
-  "p99": 0.0204,
-  "mean": 0.00344
+  "p99": 0.0112,
+  "mean": 0.00086
  }
 }

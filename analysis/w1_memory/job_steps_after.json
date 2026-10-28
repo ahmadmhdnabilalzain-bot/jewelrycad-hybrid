@@ -3,28 +3,28 @@
  "construction": "full_cad",
  "output": {
   "solid": true,
-  "volume_mm3": 399.084,
+  "volume_mm3": 399.09,
   "castability": "warn",
-  "faces": 1816060
+  "faces": 2072598
  },
  "steps": [
   {
    "step": "photo_gate",
    "status": "ok",
    "verdict": "pass",
-   "seconds": 42.74
+   "seconds": 58.77
   },
   {
    "step": "preprocess",
    "status": "ok",
    "verdict": "pass",
-   "seconds": 0.04
+   "seconds": 0.05
   },
   {
    "step": "understand",
    "status": "ok",
    "verdict": "pass",
-   "seconds": 0.08
+   "seconds": 0.09
   },
   {
    "step": "reading_check",
@@ -42,7 +42,7 @@
    "step": "recommend",
    "status": "ok",
    "verdict": "pass",
-   "seconds": 1.93
+   "seconds": 2.41
   },
   {
    "step": "stone_options",
@@ -54,56 +54,55 @@
    "step": "image_to_3d",
    "status": "ok",
    "verdict": "pass",
-   "seconds": 1.58
+   "seconds": 1.2
   },
   {
    "step": "cad_reference",
    "status": "failed",
    "verdict": "fail",
-   "seconds": 309.09
+   "seconds": 370.2
   },
   {
    "step": "cad_intent",
    "status": "ok",
    "verdict": "pass",
-   "seconds": 0.25
+   "seconds": 0.19
   },
   {
    "step": "cad_build",
    "status": "ok",
    "verdict": "pass",
-   "seconds": 78.75,
-   "faces": 1816060
+   "seconds": 119.97
   },
   {
    "step": "compare_0",
    "status": "stub",
    "verdict": "warn",
-   "seconds": 280.91
+   "seconds": 346.16
   },
   {
    "step": "weigh",
    "status": "ok",
    "verdict": "pass",
-   "seconds": 2.51
+   "seconds": 3.66
   },
   {
    "step": "castfix",
    "status": "ok",
    "verdict": "pass",
-   "seconds": 81.7
+   "seconds": 128.21
   },
   {
    "step": "castability",
    "status": "ok",
    "verdict": "warn",
-   "seconds": 163.76
+   "seconds": 222.51
   },
   {
    "step": "quality",
    "status": "ok",
    "verdict": "fail",
-   "seconds": 145.31
+   "seconds": 176.86
   },
   {
    "step": "render",
@@ -115,13 +114,13 @@
    "step": "export",
    "status": "ok",
    "verdict": "pass",
-   "seconds": 192.08
+   "seconds": 222.22
   },
   {
    "step": "judge",
    "status": "ok",
    "verdict": "pass",
-   "seconds": 3.46
+   "seconds": 4.57
   }
  ],
  "quality": {
@@ -129,6 +128,14 @@
   "failing": [
    "stones"
   ],
-  "summary": "quality gate: escalate (stones: missing seats: stones placed 143 vs bar 159 on the whole piece | stones: stone 38 (round 1.2 pave) not retained, metal points over the girdle 0 vs bar >= 1 at (7.08, -0.56, 6.3) mm | stones: stone 63 (round 0.804 pave) sunk, share inside metal 22.6 % vs bar 8.0 % at (-2.58, 8.49, 9.62) mm | stones: stone 79 (round 0.804 pave) sunk, share inside metal 22.6 % vs bar 8.0 % at (-5.71, 4.56, 8.16) mm | +3 more)"
+  "summary": "quality gate: escalate (stones: missing seats: stones placed 143 vs bar 159 on the whole piece | stones: stone 38 (round 1.2 pave) not retained, metal points over the girdle 0 vs bar >= 1 at (7.08, -0.56, 6.3) mm | stones: stone 63 (round 0.804 pave) sunk, share inside metal 22.6 % vs bar 8.0 % at (-2.58, 8.49, 9.62) mm | stones: stone 79 (round 0.804 pave) sunk, share inside metal 22.6 % vs bar 8.0 % at (-5.71, 4.56, 8.16) mm | +3 more)",
+  "checks": {
+   "stones": false,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": true,
+   "provenance": true
+  }
  }
 }

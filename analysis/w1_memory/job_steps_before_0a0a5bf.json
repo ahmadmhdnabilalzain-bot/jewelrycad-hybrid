@@ -72,8 +72,7 @@
    "step": "cad_build",
    "status": "ok",
    "verdict": "pass",
-   "seconds": 190.34,
-   "faces": 5195692
+   "seconds": 190.34
   },
   {
    "step": "compare_0",

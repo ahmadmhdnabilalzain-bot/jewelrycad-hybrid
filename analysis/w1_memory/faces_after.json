@@ -3,42 +3,42 @@
   [
    "arm_1",
    "shank",
-   45144,
+   73656,
    0,
    0,
-   49.718
+   49.719
   ],
   [
    "arm_2",
    "shank",
-   83144,
+   135656,
    0,
    0,
-   91.795
+   91.797
   ],
   [
    "arm_3",
    "shank",
-   83144,
+   135656,
    0,
    0,
-   91.795
+   91.797
   ],
   [
    "arm_4",
    "shank",
-   83144,
+   135656,
    0,
    0,
-   91.795
+   91.797
   ],
   [
    "arm_5",
    "shank",
-   42864,
+   69936,
    0,
    0,
-   47.168
+   47.169
   ],
   [
    "turn_bars",
@@ -169,13 +169,13 @@
    0.0
   ]
  ],
- "parts_total": 1182530,
- "arm_parts_total": 337440,
- "arms_union_faces": 337482,
- "arms_union_vol": 372.273,
- "union_faces": 1197054,
- "to_mesh_faces": 1816060,
- "volume": 399.062,
- "maxrss_gb": 2.59,
- "seconds": 78.1
+ "parts_total": 1395650,
+ "arm_parts_total": 550560,
+ "arms_union_faces": 550598,
+ "arms_union_vol": 372.279,
+ "union_faces": 1409318,
+ "to_mesh_faces": 2072598,
+ "volume": 399.067,
+ "maxrss_gb": 2.82,
+ "seconds": 113.5
 }
