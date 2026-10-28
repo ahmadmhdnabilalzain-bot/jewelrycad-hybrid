@@ -1824,12 +1824,21 @@ def nest_in_eye(elements: list, head_stones: list, headinfo: dict, report: list)
         gal = next((e for e in elements if e.name == "cluster_gallery"), None)
         if gal is not None:
             gal.params["above_finger"] = round(max(0.3, float(gal.params.get("above_finger", 0.55)) - dz), 3)
+    def long_axis() -> float:  # the cluster's long axis in the top view, deg from the band's direction
+        xy = np.array([s.position[:2] for s in st], float)
+        xy -= xy.mean(0)
+        w_, v_ = np.linalg.eigh(xy.T @ xy)
+        return float(np.degrees(np.arctan2(v_[1, -1], v_[0, -1])))
+
     turned = 0.0
-    for _ in range(2):  # the eye is fitted to the turned cluster, which moves the tilt a little: twice
+    for _ in range(3):  # the eye is fitted to the turned cluster, which moves the tilt a little
         tilt = eye_tilt(elements)
         if tilt is None:
             break
-        d = math.radians(tilt - turned)
+        delta = (tilt - long_axis() + 90.0) % 180.0 - 90.0  # the long axis onto the eye's axis, the short way round
+        if abs(delta) < 0.5:
+            break
+        d = math.radians(delta)
         c_, s_ = math.cos(d), math.sin(d)
         for s in st:
             x, y, z = s.position
@@ -1839,14 +1848,14 @@ def nest_in_eye(elements: list, head_stones: list, headinfo: dict, report: list)
             if s.x_axis is not None:
                 ax, ay, az = s.x_axis
                 s.x_axis = (round(c_ * ax - s_ * ay, 6), round(s_ * ax + c_ * ay, 6), az)
-        turned = tilt
+        turned += delta
         fit_bypass(elements, head_stones, headinfo, [])
     cl.params["turn_deg"] = round(turned, 1)
     cl.decisions["eye"] = Decision(round(turned, 1), "rule", f"the cluster lies along the eye's diagonal "
                                    f"({turned:.0f} deg from the band) and {max(dz, 0):.2f} mm lower, its culets "
                                    f"{EYE_CULET_MM} over the finger between the passes", "VS-15; cad.shanks.eye_strand")
     report.append({"element": "cluster", "photo": "a leaf lying diagonally inside the eye, low between the arms",
-                   "sketch": "-", "intent": f"turned {turned:.0f} deg onto the eye's axis, lowered {max(dz, 0):.2f} mm "
+                   "sketch": "-", "intent": f"turned {turned:.0f} deg (its long axis onto the eye's, {eye_tilt(elements) or 0:.0f} deg from the band), lowered {max(dz, 0):.2f} mm "
                    f"(girdle {cl.params['girdle_above_finger']:.2f} over the finger), eye refitted "
                    f"{sh.params.get('eye_open')} mm open", "why": "the bypass's S tilts the eye; no band under it"})
 
