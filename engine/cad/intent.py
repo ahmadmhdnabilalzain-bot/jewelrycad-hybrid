@@ -1803,6 +1803,87 @@ def fit_bypass(elements: list, head_stones: list, headinfo: dict, report: list):
                    "why": "cad.shanks.eye_strand"})
 
 
+EYE_CULET_MM = 0.8   # under an open eye no band runs below the head: the culet clears only the finger (VS-15 0.8)
+
+
+def eye_tilt(elements: list) -> float | None:
+    """The eye's axis in the top view, in degrees from the band's direction: the line through the midpoints of the
+    two passes over the head (the bypass's S tilts the lens; H2's photo shows its leaf lying along that diagonal)."""
+    arm = next((e for e in elements if e.name == "arm_1"), None)
+    if arm is None or not arm.path:
+        return None
+    th, y = np.array(arm.path["theta"], float), np.array(arm.path["y"], float)
+    r = float(arm.path["r_in"][0]) + float(arm.params.get("wire_t", 1.0))
+    a_, b_ = (th > -60) & (th < 60), (th > 300) & (th < 420)
+    if a_.sum() < 3 or b_.sum() < 3:
+        return None
+    tb, yb = th[b_] - 360.0, y[b_]
+    o = np.argsort(tb)
+    g = np.linspace(-30.0, 30.0, 13)
+    mid = (np.interp(g, th[a_], y[a_]) + np.interp(g, tb[o], yb[o])) / 2.0
+    return float(np.degrees(np.arctan(np.polyfit(np.radians(g) * r, mid, 1)[0])))
+
+
+def nest_in_eye(elements: list, head_stones: list, headinfo: dict, report: list):
+    """A cluster in an eye bypass lies along the eye's diagonal and low between the passes (H2's photo: the two-row
+    leaf lies diagonally inside the eye, between the arms): its culets clear only the finger (no band runs under an
+    open eye), its gallery drops with it, and the eye is fitted again to the turned cluster. In place."""
+    sh = next((e for e in elements if e.name == "shank"), None)
+    cl = next((e for e in elements if e.name == "cluster"), None)
+    st = [s for s in head_stones if s.part == "cluster"]
+    if sh is None or cl is None or not st or sh.params.get("layout") != "eye":
+        return
+    r0 = float(sh.path["r_in"][0])
+    W = min(float(v) for v in st[0].size_mm)
+    pav = PAVILION.get(st[0].shape, 0.44) * W
+    girdle = float(cl.params["girdle_above_finger"])
+    dz = round(girdle - (EYE_CULET_MM + pav), 3)
+    if dz > 0:
+        for s in st:
+            s.position = (s.position[0], s.position[1], round(s.position[2] - dz, 4))
+        cl.params["girdle_above_finger"] = round(girdle - dz, 3)
+        headinfo["top"] = float(headinfo["top"]) - dz
+        if "height" in cl.decisions:
+            cl.decisions["height"].decided = round(float(cl.decisions["height"].decided) - dz, 3)
+        gal = next((e for e in elements if e.name == "cluster_gallery"), None)
+        if gal is not None:
+            gal.params["above_finger"] = round(max(0.3, float(gal.params.get("above_finger", 0.55)) - dz), 3)
+    def long_axis() -> float:  # the cluster's long axis in the top view, deg from the band's direction
+        xy = np.array([s.position[:2] for s in st], float)
+        xy -= xy.mean(0)
+        w_, v_ = np.linalg.eigh(xy.T @ xy)
+        return float(np.degrees(np.arctan2(v_[1, -1], v_[0, -1])))
+
+    turned = 0.0
+    for _ in range(3):  # the eye is fitted to the turned cluster, which moves the tilt a little
+        tilt = eye_tilt(elements)
+        if tilt is None:
+            break
+        delta = (tilt - long_axis() + 90.0) % 180.0 - 90.0  # the long axis onto the eye's axis, the short way round
+        if abs(delta) < 0.5:
+            break
+        d = math.radians(delta)
+        c_, s_ = math.cos(d), math.sin(d)
+        for s in st:
+            x, y, z = s.position
+            nx, ny, nz = s.direction
+            s.position = (round(c_ * x - s_ * y, 4), round(s_ * x + c_ * y, 4), z)
+            s.direction = (round(c_ * nx - s_ * ny, 4), round(s_ * nx + c_ * ny, 4), nz)
+            if s.x_axis is not None:
+                ax, ay, az = s.x_axis
+                s.x_axis = (round(c_ * ax - s_ * ay, 6), round(s_ * ax + c_ * ay, 6), az)
+        turned += delta
+        fit_bypass(elements, head_stones, headinfo, [])
+    cl.params["turn_deg"] = round(turned, 1)
+    cl.decisions["eye"] = Decision(round(turned, 1), "rule", f"the cluster lies along the eye's diagonal "
+                                   f"({turned:.0f} deg from the band) and {max(dz, 0):.2f} mm lower, its culets "
+                                   f"{EYE_CULET_MM} over the finger between the passes", "VS-15; cad.shanks.eye_strand")
+    report.append({"element": "cluster", "photo": "a leaf lying diagonally inside the eye, low between the arms",
+                   "sketch": "-", "intent": f"turned {turned:.0f} deg (its long axis onto the eye's, {eye_tilt(elements) or 0:.0f} deg from the band), lowered {max(dz, 0):.2f} mm "
+                   f"(girdle {cl.params['girdle_above_finger']:.2f} over the finger), eye refitted "
+                   f"{sh.params.get('eye_open')} mm open", "why": "the bypass's S tilts the eye; no band under it"})
+
+
 def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, karat: int = 18,
                   overrides: dict | None = None) -> DesignIntent:
     """The complete design intent of a ring from its reading and (optionally) the fit of its sketch. `overrides`:
@@ -1855,6 +1936,7 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     if (overrides or {}).get("spread") and hst:
         spread_arms(els, hst, report)
     fit_bypass(els, hst, hinfo, report)
+    nest_in_eye(els + hels, hst, hinfo, report)
     if (overrides or {}).get("band_width") == "wide":
         fit_flare(els, hinfo, report)
     els += hels
