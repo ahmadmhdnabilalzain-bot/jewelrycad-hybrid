@@ -730,9 +730,12 @@ STONE_FLOWER = {
     "cup_wall": 0.3,    # a stone's cup wall at the girdle (CONV §4: 0.25-0.35 for melee cups)
     "tip_mm": 0.35,     # a petal's point beyond its last cup: W1's star flowers, ~6 mm across
     "tip_r": 0.12,      # the point's radius (castable tip, CONV §4 floor 0.2 Ø)
-    "cup_depth": 1.2,   # the cup under the girdle: deep enough to reach the row it sits on (stone 0.3 above it)
-    "taper_deg": 25.0,  # a petal's sides slope in under its girdles (a lofted blade, not a stack of tubes)
+    "cup_depth": 0.75,  # the blade under the girdles, reaching ~0.3 into the row it sits on (stone 0.3 above it);
+    #                     1.2 stood the flower on blocky posts (track H's judge, #374)
+    "taper_deg": 35.0,  # a petal's sides slope in under its girdles: the flower sits down onto the wire
     "petal_gap_deg": 20.0,  # stones whose directions from the centre differ more than this are different petals
+    "smooth_sharp_deg": 60.0,  # a petal hull's edges sharper than this (its rim) stay sharp when it is smoothed
+    "smooth_refine": 3,        # each hull triangle into 9 (refining to the 0.005 chord took W1 past 14 GB in castfix)
 }
 
 
@@ -799,8 +802,12 @@ def stone_flower(stones: list, centre, name: str = "flower"):
                 base = q - n * (h * 0.5 - (z_top - zl))
                 cone = m3d.Manifold.cylinder(dd / 2 + F["tip_mm"], 0.42 * dd, F["tip_r"], seg)
                 pieces.append(cone.transform(stone_frame(base, v)[:3].tolist()))
-        shapes.append(m3d.Manifold.batch_hull(pieces) if key != "centre" else
-                      m3d.Manifold.batch_boolean(pieces, m3d.OpType.Add))
+        if key != "centre":   # the hull's long flat facets showed as fan-like reflections at 100 % (W1's proof):
+            # smoothed between its sharp rim edges and refined to the export chord, the blade's sides read as one surface
+            hull = m3d.Manifold.batch_hull(pieces)
+            shapes.append(hull.smooth_out(STONE_FLOWER["smooth_sharp_deg"], 0.0).refine(STONE_FLOWER["smooth_refine"]))
+        else:
+            shapes.append(m3d.Manifold.batch_boolean(pieces, m3d.OpType.Add))
     out = m3d.Manifold.batch_boolean(shapes, m3d.OpType.Add)
     return _part(name, out, cups=len(stones), petals=len([k for k in groups if k != "centre"]),
                  stone_mm=min(stones[0]["size_mm"]), cup_wall=F["cup_wall"],
@@ -962,6 +969,7 @@ BUTTERFLY = {
     "root_clear": 1.4,      # no stone within this arc length of a wing's root (where the wings meet the body)
     "pitch_gap": 0.12,      # pavé pitch = stone + this (CONV §3: pitch ≥ 1.05 × the stone)
     "girdle_below_top": 0.06,  # a pavé stone's girdle centre under the wall top (the crown stands proud)
+    "pave_min_mm": 0.8,     # the smallest pavé stone the head steps down to, to carry the reading's count
     "base_above_finger": 0.6,  # the wall's foot over the finger (inside the band's 1.0, so the band ends fuse)
     "refine_mm": 0.25,      # edge length before bending: sagitta 0.25² / (8 R) < 0.001 mm on a ring
     "half_span": 5.6,       # H3: the butterfly ~0.6 of the ring's outside across (7.5 spanned the whole top)
@@ -1157,20 +1165,47 @@ def butterfly_open_deg(id_mm: float, half_span: float = BUTTERFLY["half_span"]) 
 
 
 def band_riser(P: np.ndarray, w: float, t: float, profile: str = "d", edge: float = 0.1):
-    """The band carried on past its end along P (the section's centre line, ring frame): the shank library's own
-    sweep (cad.shanks._sweep: the same section, its inner edge on the line P - t/2 radially, binormal the finger
-    axis), so where it leaves the band's end there is no step (a round riser, then a rounded rectangle, left the
-    band's end face proud: H3 rounds 3 and 4)."""
+    """The band carried on past its end along P (the section's centre line, ring frame), as a manifold3d tube: the
+    shank library's own section (cad.shanks._profile_points, sampled every 0.05; its inner edge on the line
+    P - t/2 radially), set at the band's end exactly as the band's sweep sets it (cad.shanks._frames), carried
+    along P on rotation-minimising frames every 0.1 and capped. No step at the band's end (a round riser, then a
+    rounded rectangle, left the end face proud: H3 rounds 3 and 4); built as a mesh because OCC tessellated swept
+    risers of the new 3°-facet D section into 0.9-1.7 M slivers (a crumpled joint on H3's sheet)."""
+    import manifold3d as m3d
+
     from cad import shanks as SH
-    from cad.plan import SHANK_TO_RING, _moved
-    P = resample(P, 0.2)
+    from cad.plan import SHANK_TO_RING
+    P = resample(P, 0.1)
     rad = P * [1, 0, 1]
     rad /= np.linalg.norm(rad, axis=1, keepdims=True)
     inner = P - rad * t / 2
     L = np.c_[inner[:, 0], inner[:, 2], -inner[:, 1]]          # ring → the shank library's frame (finger Z, head +Y)
-    n = len(L)
-    solid = SH._sweep(L, np.full(n, w), np.full(n, t), profile=profile, edge=edge, n_sections=min(n, 24))
-    return _moved(solid, SHANK_TO_RING)
+    _, r0, _ = SH._frames(L)
+    T, N, B = frames(L, up=r0[0])                              # N starts radial, B = T x N along the finger
+    poly, _ = SH._profile_points(w, t, profile, edge)
+    Q = resample(np.c_[np.asarray(poly, float), np.zeros(len(poly))], 0.05, closed=True)[:, :2]
+    k, n = len(Q), len(L)
+    V = (L[:, None, :] + N[:, None, :] * Q[None, :, 0:1] + B[:, None, :] * Q[None, :, 1:2]).reshape(-1, 3)
+    faces = []
+    for i in range(n - 1):
+        for j in range(k):
+            a, b, c, d = i * k + j, i * k + (j + 1) % k, (i + 1) * k + j, (i + 1) * k + (j + 1) % k
+            faces += [(a, c, b), (b, c, d)]
+    c0, c1 = len(V), len(V) + 1
+    V = np.vstack([V, L[0] + N[0] * Q[:, 0].mean() + B[0] * Q[:, 1].mean(),
+                   L[-1] + N[-1] * Q[:, 0].mean() + B[-1] * Q[:, 1].mean()])
+    faces += [(c0, (j + 1) % k, j) for j in range(k)] + [(c1, (n - 1) * k + j, (n - 1) * k + (j + 1) % k) for j in range(k)]
+    F = np.asarray(faces, np.int64)
+    V = (np.c_[V, np.ones(len(V))] @ SHANK_TO_RING.T)[:, :3]
+    tm = trimesh.Trimesh(V, F, process=False)
+    trimesh.repair.fix_winding(tm)       # the caps' fans wound to agree with the tube's quads
+    if tm.volume < 0:
+        tm.invert()
+    out = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(tm.vertices, np.float32),
+                                tri_verts=np.asarray(tm.faces, np.uint32)))
+    if out.status().name != "NoError" or out.volume() <= 0:
+        raise ValueError(f"band_riser: not a solid ({out.status()})")
+    return out
 
 
 def run_end_beads(stones: list) -> list:
@@ -1184,13 +1219,19 @@ def run_end_beads(stones: list) -> list:
     runs = {}
     for s_ in stones:
         runs.setdefault(s_.get("wing"), []).append(s_)
-    for run in runs.values():
+    allP = np.array([s_["position"] for s_ in stones], float)
+    for wing, run in runs.items():
         if len(run) < 2:
             continue
         P = np.array([s_["position"] for s_ in run], float)
         Nn = np.array([s_["direction"] for s_ in run], float)
+        others = allP[[s_.get("wing") != wing for s_ in stones]]
         for i, j in ((0, 1), (len(run) - 1, len(run) - 2)):
             dm = min(run[i]["size_mm"])
+            # another run's stone within bead reach: seat_stones already shares beads between the two (more here
+            # crowded the corner where the two runs meet beside the body: H3's final crop)
+            if len(others) and np.linalg.norm(others - P[i], axis=1).min() < dm + PL.BEAD_REACH_MM:
+                continue
             bd = PL.bead_d(dm)
             v = P[i] - P[j]
             mid = P[i] + v / 2                       # half a pitch past the end stone
@@ -1224,7 +1265,15 @@ def butterfly_head(d: dict, e: dict):
     pave = tuple(p.get("pave_wings") or ("+fore", "+hind"))
     wall_h = min(top - BUTTERFLY["base_above_finger"], BUTTERFLY["wall_h_max"])
     tilt = float(p.get("tilt_deg", BUTTERFLY["tilt_deg"]))
-    part, stones, loops = butterfly(half, wall_h, stone_d=stone_d, pave=pave, bend_r=R, tilt_deg=tilt, name=e["name"])
+    # the reading's count holds: when the loops cannot carry it at the read size, the stones step down (not under
+    # PAVE_MIN_MM); 19 of 22 at 1.0 failed the quality gate's seat count (track G), the photo's run is ~24 smaller
+    want = len(st)
+    while True:
+        part, stones, loops = butterfly(half, wall_h, stone_d=stone_d, pave=pave, bend_r=R, tilt_deg=tilt,
+                                        name=e["name"])
+        if len(stones) >= want or stone_d - 0.025 < BUTTERFLY["pave_min_mm"] - 1e-9:
+            break
+        stone_d = round(stone_d - 0.025, 3)
     place = butterfly_placer(R, tilt, part.meta["y_pivot"], part.meta["y_shift"])
     op = float(sh["params"].get("head_open_deg") or butterfly_open_deg(d["id_mm"], half))
     risers = []
@@ -1253,7 +1302,8 @@ def butterfly_head(d: dict, e: dict):
         risers.append(band_riser(P, w_end, t_end, prof, float(sh["params"].get("edge_round") or 0.12)))
     import seats
     import manifold3d as m3d
-    shape = m3d.Manifold.batch_boolean([part.shape] + [seats.cq_to_manifold(r, 0.005, math.radians(5)) for r in risers],
+    shape = m3d.Manifold.batch_boolean([part.shape] + [r if isinstance(r, m3d.Manifold) else
+                                                       seats.cq_to_manifold(r, 0.005, math.radians(5)) for r in risers],
                                        m3d.OpType.Add)
     out = _part(e["name"], shape, **dict(part.meta, open_deg=op, risers=[w for _, w in targets]))
     out.retainers = run_end_beads(stones)

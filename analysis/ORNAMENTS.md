@@ -164,9 +164,11 @@ note's "about 0.6" was read off the photo), filigree infill 0.28 → 0.27 (insid
 ### H3: the butterfly (`butterfly`, `butterfly_head`)
 
 The judge's reading: "the band's two ends rise into an UPRIGHT butterfly of PLATE-WALLED wings, pavé on two loops".
-Built: four teardrop wings as plate walls (0.9; the pavé wings stone + 2 × 0.40), a slim body, bent round the
-finger, pavé evenly on the two wings of one side; the band stops just past the wing tips (1.15 half spans) and its
-ends rise, in the band's own section (`cad.shanks._sweep`), into two diagonally opposite wings: a bypass.
+Built: four teardrop wings as plate walls (0.9; the pavé wings stone + 2 × 0.40), a slim body, pavé evenly on the
+two wings of one side (the reading's count: 22 at 0.85, stepping down from 1.0 to fit), each run clear of the body
+with beads past its ends; the butterfly sits into the band at 25° on its hindmost wall's outer face; the band stops
+under the wings (0.85 half spans) and its ends rise, as tubes of the band's own section on rotation-minimising
+frames, into two diagonally opposite wings: a bypass.
 
 | Round | What changed | Judge |
 |---|---|---|
@@ -174,7 +176,22 @@ ends rise, in the band's own section (`cad.shanks._sweep`), into two diagonally 
 | 3 | 0.6 of the ring, walls 2.2, band ends from 40° | structure matches; a step at the band-to-riser joints |
 | 4 | riser as a rounded rectangle | ledge left; sliver seams where two band sweeps overlap |
 | 5 | riser in the band's own section | joint seamless; seams left |
-| 6 | an open band is one sweep (plan.py) | **0 mismatches** |
+| 6 | an open band is one sweep (plan.py) | 0 mismatches, but it lies flat on the top |
+| 7 | stood up 50°, both ends into the lower wings | the band reads single: a pendant on a bail |
+| 8 | 50°, ends into diagonal wings | 0 mismatches, but a pendant on a stem (the coordinator) |
+| 9 | 25°, the band running on under the wings; `motif_pose` judge question | **0 mismatches** (motif_pose tilted both) |
+| proof | 22 pavé at 0.85, mesh-tube band ends, thinned beads | **0 mismatches**; quality gate pass; render gate catalogue both options; final hero catalogue |
 
-Sheets: `analysis/ornaments/h3/`. Not structural, left: the photo's plain wings are a little larger than its pavé
-wings (ours equal), about 24 pavé against our 20.
+The proof runs' 100 % crops found and fixed: end stones cutting into the body; end stones held on one side; a 1 mm
+loop opening read as an empty seat (render gate reject); 19 of the reading's 22 stones (track G's seat count); the
+band-to-riser joint crumpled after the track C merge (OCC tessellated the swept D section into 0.9-1.7 M slivers:
+the riser is now a mesh tube, 8-9 k faces). Sheets: `analysis/ornaments/h3/H3_proof.jpg` and its crops.
+
+### W1: stone flowers (`stone_flower`)
+
+Each petal is a lofted blade (the hull of tapered cups under its line of stones, and its point), smoothed between
+its rim edges; the blade is 0.75 deep with 35° sides, so the flower sits down onto its wire (1.2 stood it on
+blocky posts: track H's judge). The streaks inside the spiral passes were the renderer's smoothing across long
+strips (fixed with face-area weighted normals, `render/scene.py`). Compare: 0 mismatches. Proof
+`analysis/ornaments/w1/W1_proof.jpg`: both render options catalogue, final hero catalogue. W1's job runs out of 15 GB
+in castfix on 5.2 M faces (track A's arms, not the flowers): its proof is rendered straight from the plan.
