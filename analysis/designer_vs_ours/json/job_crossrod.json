@@ -1,0 +1,306 @@
+{
+ "design": "crossrod",
+ "photo": "present.png",
+ "order": {
+  "ring_size": null,
+  "target_id_mm": null,
+  "karat": "18k",
+  "weight_version": "recommended",
+  "stone_type": "cz",
+  "category": "pendant",
+  "gold_colour": "rose"
+ },
+ "steps": [
+  {
+   "step": "photo_gate",
+   "module": "photo_gate",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "ok": true,
+    "primary": 0,
+    "extra_views": [],
+    "requests": [],
+    "results": [
+     {
+      "ok": true,
+      "reasons": [],
+      "requests": [],
+      "info": {
+       "size": [
+        708,
+        708
+       ],
+       "crop_xyxy": [
+        37,
+        0,
+        498,
+        601
+       ],
+       "method": "birefnet",
+       "objects": [
+        79357
+       ],
+       "view": {}
+      },
+      "checks": [
+       {
+        "name": "resolution",
+        "ok": true,
+        "value": 601,
+        "limit": "piece \u2265 240\u00d7110 px (short side 461)",
+        "reason": "resolution"
+       },
+       {
+        "name": "sharpness",
+        "ok": true,
+        "value": 0.35,
+        "limit": "edge blur \u03c3 \u2264 2.6 px",
+        "reason": "sharpness"
+       },
+       {
+        "name": "exposure_dark",
+        "ok": true,
+        "value": 0.426,
+        "limit": "mean lum \u2265 0.1, black \u2264 0.45 (black 0.000)",
+        "reason": "exposure_dark"
+       },
+       {
+        "name": "exposure_bright",
+        "ok": true,
+        "value": 0.0,
+        "limit": "white \u2264 0.3, mean lum \u2264 0.94 (lum 0.426)",
+        "reason": "exposure_bright"
+       },
+       {
+        "name": "single",
+        "ok": true,
+        "value": 1,
+        "limit": "\u2264 4 separate objects, distinct_items \u2264 1 (reading 1)",
+        "reason": "single"
+       },
+       {
+        "name": "framing",
+        "ok": true,
+        "value": 0.0259,
+        "limit": "outline on photo edge \u2264 0.04",
+        "reason": "framing"
+       },
+       {
+        "name": "framing_run",
+        "ok": true,
+        "value": 0.0456,
+        "limit": "widest cut by one edge \u2264 0.2",
+        "reason": "framing"
+       },
+       {
+        "name": "framing_cut",
+        "ok": true,
+        "value": 0.809,
+        "limit": "thickness cut by the frame \u2264 1.8 strokes",
+        "reason": "framing"
+       },
+       {
+        "name": "visibility",
+        "ok": true,
+        "value": 0.0,
+        "limit": "skin over piece \u2264 0.5, occluded \u2264 0.25 (reading 0.00), no hidden key sides ([])",
+        "reason": "visibility"
+       }
+      ]
+     }
+    ],
+    "verdict": "pass"
+   },
+   "seconds": 44.23
+  },
+  {
+   "step": "preprocess",
+   "module": "preprocess",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "method": "birefnet",
+    "requested": "auto",
+    "source_size": [
+     708,
+     708
+    ],
+    "crop_xyxy": [
+     37,
+     0,
+     498,
+     601
+    ],
+    "square_side": 697,
+    "output_size": [
+     697,
+     697
+    ],
+    "background": "transparent",
+    "had_alpha": false,
+    "mask_fraction": 0.1599,
+    "removed_halo_fraction": 0.0155,
+    "file": "input/preprocessed.png",
+    "from": "photo_gate"
+   },
+   "seconds": 0.03
+  },
+  {
+   "step": "understand",
+   "module": "understand",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "provider": "recorded",
+    "key": "crossrod",
+    "piece": "pendant.geometric",
+    "stones": [],
+    "spec": {
+     "piece": {
+      "category": "pendant",
+      "type": "pendant.geometric",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "front",
+      "copies": 1,
+      "photo_kind": "product_photo"
+     },
+     "styles": [
+      "style.contemporary"
+     ],
+     "motifs": [
+      "custom:crossed_rods"
+     ],
+     "techniques": [],
+     "stones": [],
+     "shank": null,
+     "head": null,
+     "symmetry": "mirror",
+     "openwork": false,
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [
+      {
+       "type": "jump_ring",
+       "detail": "bail ring at the crossing"
+      },
+      {
+       "type": "chain.rolo",
+       "detail": ""
+      }
+     ],
+     "parts": [],
+     "net": null,
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "field_confidence": {},
+     "notes": "Bundle of ~16 round rods crossed in an X; jump ring at the crossing; rolo chain.",
+     "schema_version": 1
+    }
+   },
+   "seconds": 0.09
+  },
+  {
+   "step": "reading_check",
+   "module": "understand",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "threshold": 0.6,
+    "first": {
+     "piece": "pendant.geometric",
+     "metal": "rose",
+     "stones": [],
+     "confidence": {
+      "piece": 0.8,
+      "metal": 0.8
+     },
+     "low": {}
+    },
+    "rereads": [],
+    "accepted": "first",
+    "verdict": "pass"
+   },
+   "seconds": 0.0
+  },
+  {
+   "step": "photo_detail",
+   "module": "cad.compare",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "photo_px": [
+     697,
+     697
+    ],
+    "subject_px": [
+     460,
+     600
+    ],
+    "px_per_mm": 22.0,
+    "smallest_stone_mm": null,
+    "smallest_stone_px": null,
+    "verdict": "pass"
+   },
+   "seconds": 0.0
+  },
+  {
+   "step": "recommend",
+   "module": "recommend",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "piece": "pendant.geometric",
+    "id_mm": null,
+    "shank": {},
+    "settings": [],
+    "warnings": []
+   },
+   "seconds": 0.02
+  },
+  {
+   "step": "stone_options",
+   "module": "stone_policy",
+   "status": "skipped",
+   "verdict": "n/a",
+   "report": "skipped: no stones in the design",
+   "seconds": 0.0
+  },
+  {
+   "step": "image_to_3d",
+   "module": "tripo_generate",
+   "status": "failed",
+   "verdict": "fail",
+   "report": "RuntimeError: tripo cache miss a70ad9a7fdb8: not generating (0-credit rule)",
+   "traceback": "Traceback (most recent call last):\n  File \"/home/user/jewelrycad-hybrid/engine/job.py\", line 155, in run\n    result, rep = fn(*args)\n                  ~~^^^^^^^\n  File \"/home/user/jewelrycad-hybrid/engine/job.py\", line 402, in step_image_to_3d\n    g, rep['tripo'] = generate(preprocessed, job_dir / 'tripo', budget)\n                      ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-jewelrycad-hybrid/0b6e38d3-b580-57bc-9a7d-a30d38613b02/scratchpad/scripts/run_ours.py\", line 15, in cache_only\n    raise RuntimeError(f'tripo cache miss {key[:12]}: not generating (0-credit rule)')\nRuntimeError: tripo cache miss a70ad9a7fdb8: not generating (0-credit rule)\n",
+   "seconds": 0.03
+  }
+ ],
+ "extra_views": [],
+ "status": "failed",
+ "error": "RuntimeError: tripo cache miss a70ad9a7fdb8: not generating (0-credit rule)",
+ "seconds": 44.6
+}
