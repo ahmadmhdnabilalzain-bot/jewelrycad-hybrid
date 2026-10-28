@@ -760,14 +760,16 @@ CAP_SOLID = 0.8      # a stone region is a filled oval
 CAP_UNROLL_MM = 1.5  # the band's outer surface is unrolled at the bore radius + this
 CAP_SHIFT_R = 0.5     # the mean shift's window, x the stone's width (0.35 lost W3's halo, 0.5 settles best)
 CAP_STABLE_MM = 0.08  # a cap found again within this on CAP_QUORUM grid phases is kept (the readings averaged)
-CAP_PHASES = (0.0, 0.2, 0.4, 0.6, 0.8)
+# grid offsets (u, v) in pixels, a Latin square: each axis takes every fifth of a pixel on its own, so a sketch moved
+# along one map axis only (along the finger, round it) meets offsets the quorum has tried (the diagonal alone did not)
+CAP_PHASES = ((0.0, 0.0), (0.2, 0.6), (0.4, 0.2), (0.6, 0.8), (0.8, 0.4))
 CAP_QUORUM = 3
 CAP_MAX = 3.0        # a sketch's stones run up to this x the reading's width (W2: 2.5x, its head came out oversized)
 CAP_HALF = 0.5       # a cap's proud part: above half its prominence over its valley
 CAP_HALF_WIDTH = 0.8  # the proud part's width over the stone's (a melted dome, between a paraboloid's 0.71 and a sphere's 0.87)
 
 
-def _cap_regions(U, V, H, w, px, phase: float = 0.0):
+def _cap_regions(U, V, H, w, px, phase=(0.0, 0.0)):
     """Stones as the peaks of a height map H over (U, V) at the scale of a stone `w` wide: prongs and beads opened
     away, the piece's own large-scale shape taken off, one marker per peak, regions grown out to the valleys
     between stones (watershed on the height, so touching stones split along however shallow a valley). Returns
@@ -775,7 +777,7 @@ def _cap_regions(U, V, H, w, px, phase: float = 0.0):
     from scipy import ndimage
     from skimage import measure, morphology, segmentation
     # a grid fixed to the frame, not to the data: where the sketch sits on the pixels does not move its stones
-    u0, v0 = (math.floor(U.min() / px) - 2 + phase) * px, (math.floor(V.min() / px) - 2 + phase) * px
+    u0, v0 = (math.floor(U.min() / px) - 2 + phase[0]) * px, (math.floor(V.min() / px) - 2 + phase[1]) * px
     iu = ((U - u0) / px).astype(int)
     iv = ((V - v0) / px).astype(int)
     img = np.full((iu.max() + 3, iv.max() + 3), -np.inf)
@@ -817,7 +819,7 @@ def cap_stones(pts, nrm, prof: Profile, head: Head, exp: list[dict]) -> list[Sto
     size (L, W); the girdle sits a crown below the cap's top."""
     th, r, y = polar(pts)
     r_ref = prof.r0 + CAP_UNROLL_MM  # fixed, so the unrolled map does not move with a sampled thickness
-    out = []
+    runs, raw = [], []
     for w in sorted({round(e["w"], 2) for e in exp}):
         px = float(np.clip(w / 20, 0.03, 0.15))
         up = (pts[:, 2] > 0) & (nrm[:, 2] > 0.2)
@@ -831,6 +833,7 @@ def cap_stones(pts, nrm, prof: Profile, head: Head, exp: list[dict]) -> list[Sto
             # the same map on grids moved by a fifth of a pixel: a stone must be found (within CAP_STABLE_MM) on most
             # of them, and its readings are averaged; a bump that comes and goes with the grid is not reported
             phases = [_caps_on(pts, nrm, idx, U, V, H, w, px, ph) for ph in CAP_PHASES]
+            raw += [(np.array(x.table), np.array(x.position), np.array(x.direction)) for ph in phases for x in ph]
             found, taken = [], [set() for _ in phases]
             for p0, ph in enumerate(phases):
                 for i0, s0 in enumerate(ph):
@@ -851,12 +854,61 @@ def cap_stones(pts, nrm, prof: Profile, head: Head, exp: list[dict]) -> list[Sto
                     s0.table = tuple(np.round(np.mean([x.table for x in same], axis=0), 4))
                     s0.position = tuple(np.round(np.mean([x.position for x in same], axis=0), 4))
                     found.append(s0)
-            out += _packed(found)
+            runs.append((w, found))
+    out = []
+    for w, found in runs:
+        for x in _packed([_consensus(s0, w, raw) for s0 in found]):
+            h = _proud(pts, x)
+            if h < CAP_PROUD * min(x.size_mm):  # no stone top on the sketch: the reading's layout places this stone
+                _why(f"cap at {np.round(x.table, 1)}: stands {h:.2f} mm proud, under {CAP_PROUD} x its width (melted)")
+                continue
+            out.append(x)
     return out
 
 
+CAP_PROUD = 0.1  # a cap whose top stands less than this x its width over the metal round it is a melted stone
+
+
+def _proud(P, s) -> float:
+    """How far a cap's top stands above the metal round it: its table over the median height (along its normal) of
+    the surface points 0.6-1.0 of its width from its centre line. A melted stone (a lump on a petal's flank, a
+    cell of a pavé field run together) has no top standing out of its surroundings, so its place is not measured."""
+    n = np.asarray(s.direction, float)
+    q = P - np.asarray(s.table if s.table is not None else s.position, float)
+    h = q @ n
+    lat = np.linalg.norm(q - np.outer(h, n), axis=1)
+    w = min(s.size_mm)
+    ring = (lat >= 0.6 * w) & (lat <= w) & (np.abs(h) <= w)
+    return float(-np.median(h[ring])) if ring.sum() >= 10 else float("inf")
+
+
+CAP_POOL = 0.3  # every reading of a cap (any grid phase, map or scale) within this x its width of it is averaged
+
+
+def _consensus(s, w, raw, rounds: int = 3):
+    """A cap's place from every reading of it, not only those of its own scale and map agreeing with the first:
+    the tables (and girdle centres, normals) of all readings within CAP_POOL x the stone's width of it, averaged,
+    the pool re-gathered round the new mean. A cap read at two of the reading's sizes (W3's halo at 1.21 and 1.39)
+    then has one place, whichever reading scores best; a broad flat top (whose readings spread over a fifth of its
+    width) is placed by all of them, so where the grid falls does not move it."""
+    if not raw:
+        return s
+    T, P, N = (np.array([x[i] for x in raw]) for i in range(3))
+    c = np.asarray(s.table, float)
+    rad = CAP_POOL * min(w, min(s.size_mm))
+    for _ in range(rounds):
+        near = np.linalg.norm(T - c, axis=1) <= rad
+        if not near.any():
+            return s
+        c = T[near].mean(0)
+    n = N[near].mean(0)
+    s.table, s.position = tuple(np.round(c, 4)), tuple(np.round(P[near].mean(0), 4))
+    s.direction = tuple(np.round(n / (np.linalg.norm(n) or 1.0), 4))
+    return s
+
+
 def _caps_on(pts, nrm, idx, U, V, H, w, px, phase):
-    """The stones of one height map (cap_stones) on a grid moved by `phase` pixels."""
+    """The stones of one height map (cap_stones) on a grid moved by `phase` (u, v) pixels."""
     found = []
     for sel, solid, area, proud in _cap_regions(U, V, H, w, px, phase):
         g = idx[sel]
@@ -1083,14 +1135,34 @@ def _why(msg):
         WHY.append(msg)
 
 
-def _dedupe(stones: list[StoneFit]) -> list[StoneFit]:
-    """Keep the best of candidates whose centres fall within half the smaller stone's width."""
+INSIDE_BIG = 2.0  # a candidate under 1/this the width of a kept stone cannot lie inside that stone's body
+
+
+def _inside(s: StoneFit, k: StoneFit, wk: float | None = None) -> bool:
+    """Small `s` read within big `k` (`wk` wide, else as measured): its centre inside k's girdle circle less a
+    quarter of s (k's table, crown facets and bezel lip make caps and plates a melee's size: H1's bezel table, H6's
+    princess table)."""
+    ws, wk = min(s.size_mm), max(min(k.size_mm), wk or 0.0)
+    if wk < INSIDE_BIG * ws:
+        return False
+    q = np.subtract(s.position, k.position)
+    n = np.asarray(k.direction, float)
+    lat = float(np.linalg.norm(q - (q @ n) * n))
+    return lat < 0.5 * wk - 0.25 * ws and abs(float(q @ n)) < 0.5 * wk
+
+
+def _dedupe(stones: list[StoneFit], centre_w: dict | None = None) -> list[StoneFit]:
+    """Keep the best of candidates whose centres fall within half the smaller stone's width, and no small one inside
+    a bigger kept one (`_inside`). `centre_w` (group: the reading's width) sizes a centre stone for that test: the
+    sketch's apex read can be its table or a facet alone (H1's 8.1 mm bezel stone read 2.6 mm wide)."""
+    centre_w = centre_w or {}
     keep = []
     for s in sorted(stones, key=lambda s: (_priority(s), -s.score)):  # a measured table wins
         if all(np.linalg.norm(np.subtract(s.position, k.position)) > 0.5 * min(min(s.size_mm), min(k.size_mm))
                for k in keep):
             keep.append(s)
-    return keep
+    # whichever came first (an exact-looking plate ranks before the apex read): a small one inside a big one goes
+    return [s for s in keep if not any(k is not s and _inside(s, k, centre_w.get(k.group)) for k in keep)]
 
 
 def assign(cands: list[StoneFit], exp: list[dict]) -> float:
@@ -1452,7 +1524,7 @@ def fit(ref, use_photo: bool = True, seed: int = 0) -> Fit:
             a.source, a.group = "apex-" + a.source, centres[0]["group"]
             apex.append(a)
     # plate_stones (random samples) is left out: exact plates come from table_stones, a sketch's plates from the caps
-    geo = _dedupe(tables + apex + cap_stones(V, VN, prof, head, exp))
+    geo = _dedupe(tables + apex + cap_stones(V, VN, prof, head, exp), {e["group"]: e["w"] for e in centres})
     photo = {}
     pho = []
     if use_photo and ref.photo:
