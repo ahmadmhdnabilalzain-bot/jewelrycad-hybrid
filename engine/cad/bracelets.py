@@ -265,13 +265,23 @@ def _cap(ring_idx: np.ndarray, pts2d: np.ndarray, flip: bool) -> np.ndarray:
 def sweep(curve: Curve, section, u0: float, u1: float, step: float = 0.25, closed: bool | None = None) -> m3d.Manifold:
     """A section (a CCW polygon in strip (y, z)) swept along the curve from u0 to u1 (closed: the whole loop)."""
     closed = curve.closed and closed is not False and u1 - u0 >= curve.L - 1e-9
-    sec = np.asarray(section, float)
     n = max(2, int(math.ceil((u1 - u0) / step)) + (0 if closed else 1))
     us = np.linspace(u0, u1, n, endpoint=not closed)
+    # off the crown sheet's rows: two sweeps sampled at the same u leave seams their union cannot weld
+    if closed:
+        us = us + 0.371 * (u1 - u0) / n
+    elif n > 2:
+        us[1:-1] += 0.371 * (u1 - u0) / (n - 1)
+    if callable(section):  # a section that changes along the sweep (same vertex count)
+        secs = np.stack([np.asarray(section(u), float) for u in us])
+        sec = secs[0]
+    else:
+        sec = np.asarray(section, float)
+        secs = np.broadcast_to(sec, (n,) + sec.shape)
     X = np.empty((n, len(sec), 3))
     X[:, :, 0] = us[:, None]
-    X[:, :, 1] = sec[None, :, 0]
-    X[:, :, 2] = sec[None, :, 1]
+    X[:, :, 1] = secs[:, :, 0]
+    X[:, :, 2] = secs[:, :, 1]
     V = curve.map(X).reshape(-1, 3)
     m = len(sec)
     # strip frame (x, y, z) is right-handed; a CCW (y, z) section seen from +x faces out with this winding
@@ -467,15 +477,17 @@ def channel(curve: Curve, arch: Arch, u0: float, u1: float, g: dict | None = Non
     for sgn in (-1, 1):
         y0, y1 = sorted((sgn * (py - t / 2), sgn * (py + t / 2)))
         for x in np.arange(u0 + pp / 2, u1 - pl, pp):
-            # in slices, each up into the sheet over it (the sheet rises and falls with the plait)
-            k = 4
-            for j in range(k):
-                xa = x + j * pl / k
-                top = skin_underside(curve, arch, xa, sgn * py, surface, g, pl / k, 0.25) + 0.15
-                out.append(strip_box(curve, xa - 0.02, xa + pl / k + 0.02, y0, y1, 0.0, top))
+            # its top follows the sheet over it (the sheet rises and falls with the plait), 0.15 into it
+            tops = {}
+
+            def sec(u, y0=y0, y1=y1, sgn=sgn):
+                if u not in tops:
+                    tops[u] = skin_underside(curve, arch, u - 0.1, sgn * py, surface, g, 0.2, 0.25) + 0.15
+                return _rect(y0, y1, 0.0, tops[u])
+            out.append(sweep(curve, sec, x, x + pl, pl / 6, closed=False))
             # and a tie from its foot to the nearest wrist rail
             yr = sgn * max(g["rail_y"])
-            out.append(strip_box(curve, x, x + pl, *sorted((yr, sgn * py)), 0.0, g["tie"]))
+            out.append(strip_box(curve, x + 0.1, x + pl - 0.1, *sorted((yr, sgn * (py - 0.05))), 0.0, g["tie"]))
         y0, y1 = sorted((sgn * (w2 - er + 0.05), sgn * (w2 + 0.05)))
         out.append(sweep(curve, _rect(y0, y1, arch.z_foot - er + 0.25, arch.z_foot + 0.25), u0, u1, step))
     ys = sorted({s * y for y in g["rail_y"] for s in (-1, 1)})
@@ -501,14 +513,24 @@ def channel(curve: Curve, arch: Arch, u0: float, u1: float, g: dict | None = Non
 
 
 def envelope_section(arch: Arch, grow: float = 0.0, n: int = 96) -> np.ndarray:
-    """The band's filled cross-section (the arch closed by the wrist face), grown by `grow` along the arch normal."""
+    """The band's filled cross-section (the arch closed by the wrist face), grown by `grow` along the arch normal;
+    a negative grow is an exact inset (a cavity keeps a wall of -grow everywhere, its floor included)."""
     ss = np.linspace(0, arch.S, n)
     P, N = arch.at(ss)
+    if grow < 0:
+        poly = np.r_[P, [[P[-1, 0], 0.0], [P[0, 0], 0.0]]][::-1]
+        cs = m3d.CrossSection([poly]).offset(grow, m3d.JoinType.Round, 2.0, 24)
+        pts = max(cs.to_polygons(), key=lambda q: Polygon_area(q))
+        return np.asarray(pts, float)
     P = P + grow * N
-    # the feet down to the wrist face (grown) or to a floor `-grow` above it (shrunk: a cavity keeps its floor)
-    P[0, 1] = P[-1, 1] = min(P[0, 1], 0.0) if grow >= 0 else max(P[0, 1], -grow)
+    P[0, 1] = P[-1, 1] = min(P[0, 1], 0.0)
     pts = np.r_[P, [[P[-1, 0], -grow], [P[0, 0], -grow]]][::-1]
     return np.r_[[p for p in pts]]
+
+
+def Polygon_area(q) -> float:
+    q = np.asarray(q, float)
+    return abs(0.5 * np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1]))
 
 
 def end_cap(curve: Curve, arch: Arch, u: float, inward: int, g: dict | None = None) -> m3d.Manifold:
@@ -687,7 +709,7 @@ def runner(curve: Curve, u0: float, u1: float, g: dict | None = None, gate_y: fl
     r, zr = g["runner"] / 2, -g["runner_in"]
     circ = [(r * math.cos(t), zr + r * math.sin(t)) for t in np.linspace(0, 2 * np.pi, 24, endpoint=False)]
     rod = sweep(curve, circ, u0, u1, 0.4, closed=False)
-    ends = [m3d.Manifold.sphere(r, 24).translate(list(curve.map(np.array([[u, 0.0, zr]]))[0])) for u in (u0, u1)]
+    ends = [m3d.Manifold.sphere(r * 1.04, 24).translate(list(curve.map(np.array([[u, 0.0, zr]]))[0])) for u in (u0, u1)]
     gates = []
     ga, gb = g["gate"]
     for u in np.arange(u0 + g["gate_pitch"] / 2, u1, g["gate_pitch"]):
@@ -956,7 +978,7 @@ def curb_strip(length: float, g: dict | None = None, rails: bool = True, hollow:
         rs = []
         for s in (-1, 1):
             rod = m3d.Manifold.cylinder(length, r, r, 32).rotate([0.0, 90.0, 0.0]).translate([0.0, s * g["rail_y"], 0.0])
-            rs += [rod] + [m3d.Manifold.sphere(r, 32).translate([x, s * g["rail_y"], 0.0]) for x in (0.0, length)]
+            rs += [rod] + [m3d.Manifold.sphere(r * 1.04, 32).translate([x, s * g["rail_y"], 0.0]) for x in (0.0, length)]
             for i in range(n):
                 x = x0 + i * p + p / 4
                 if x > length - 1:
@@ -1141,6 +1163,19 @@ def read_spec(spec, size: str | None = None, wrist_mm: float | None = None) -> d
     size = size or "M"
     return {"piece": "bracelet", "type": typ, "body": body, "surface": surface, "size": size, "wrist_mm": wrist_mm,
             "ends": ends, "clasp": "box" if body == "bangle_hinged" else None, "report": rep}
+
+
+def engineered(spec) -> bool:
+    """A bracelet track K builds from its reading alone (no sketch, no Tripo credit): bangles, cuffs and banded
+    strips (braid / rope / curb). Tennis, line and station bracelets stay with engine/bracelet.py's links."""
+    if spec is None or spec.piece.category != "bracelet":
+        return False
+    typ = spec.piece.type
+    if typ.startswith(("bracelet.tennis", "bracelet.line", "bracelet.station", "bracelet.charm", "bracelet.bolo")):
+        return False
+    if "bangle" in typ or "cuff" in typ:
+        return True
+    return read_spec(spec)["surface"] in ("braid", "rope", "curb")
 
 
 def build_intent(it: dict, step: float = 0.06) -> Bracelet:

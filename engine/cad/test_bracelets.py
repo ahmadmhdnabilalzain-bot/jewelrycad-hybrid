@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import trimesh
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent)]
@@ -26,6 +27,7 @@ def one_body(m, name):
     assert m.status().name == "NoError" and not m.is_empty(), f"{name}: not a solid"
     assert len([b for b in bodies if b.volume() > 0]) == 1, f"{name}: {len(bodies)} bodies"
     tm = seats.manifold_to_trimesh(m)
+    tm = trimesh.Trimesh(tm.vertices, tm.faces, process=True)  # welded as an STL reader welds it: no touching seams
     assert tm.is_watertight, f"{name}: not watertight"
     return tm
 
