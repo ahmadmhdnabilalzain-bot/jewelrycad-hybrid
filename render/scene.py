@@ -442,6 +442,30 @@ def setup_device(c) -> dict:
     return {"device": "CPU", "requested": want}
 
 
+FALLBACKS = []  # what render_still gave up on this run (the timings record it)
+
+
+def render_still() -> None:
+    """bpy.ops.render.render(write_still=True), falling back when the GPU path errors: first the denoiser (OIDN on
+    the CPU, same denoiser and quality), then the Cycles device (CPU), for this view and the ones after it. A render
+    that fails on the CPU raises as before."""
+    c = bpy.context.scene.cycles
+    while True:
+        try:
+            bpy.ops.render.render(write_still=True)
+            return
+        except RuntimeError as e:
+            if getattr(c, "denoising_use_gpu", False) and c.use_denoising:
+                c.denoising_use_gpu = False
+                FALLBACKS.append(f"denoiser on the CPU: {e}")
+            elif c.device == "GPU":
+                c.device = "CPU"
+                FALLBACKS.append(f"Cycles on the CPU: {e}")
+            else:
+                raise
+            print(f"[scene] render failed ({e}): {FALLBACKS[-1].split(':')[0]}, retrying", flush=True)
+
+
 def set_format(sc, fmt: str):
     st = sc.render.image_settings
     st.file_format = fmt
@@ -634,7 +658,7 @@ def render_gem_mask(path: str, pieces, cyc):
     c.samples, c.use_adaptive_sampling, c.use_denoising, c.max_bounces = 1, False, False, 0
     set_format(sc, "PNG")
     sc.render.filepath = path
-    bpy.ops.render.render(write_still=True)
+    render_still()
     for ob, mats in saved:
         ob.data.materials.clear()
         for m in mats:
@@ -728,12 +752,12 @@ def main():
             exr = str(Path(c["linear_out"]).with_suffix(".exr"))
             set_format(sc, "OPEN_EXR")
             sc.render.filepath = exr
-            bpy.ops.render.render(write_still=True)
+            render_still()
             dump_linear(exr, c["linear_out"])
         else:
             set_format(sc, "PNG")
             sc.render.filepath = c["out"]
-            bpy.ops.render.render(write_still=True)
+            render_still()
         if c.get("gem_mask_out"):
             render_gem_mask(c["gem_mask_out"], pieces, cyc)
         if floor is not None and c.get("shadow_out"):
@@ -743,11 +767,13 @@ def main():
             sc.cycles.samples = cfg["floor"]["shadow_samples"]
             set_format(sc, "PNG")
             sc.render.filepath = c["shadow_out"]
-            bpy.ops.render.render(write_still=True)
+            render_still()
             sc.render.resolution_percentage = 100
             sc.cycles.samples = r["samples"]
         timings["views"][c["name"]] = round(time.time() - t, 2)
         print(f"[scene] {c['name']}: {timings['views'][c['name']]} s", flush=True)
+    if FALLBACKS:
+        timings["device"] = {**device, "device": bpy.context.scene.cycles.device, "fallbacks": FALLBACKS}
     Path(cfg["timings_out"]).write_text(json.dumps(timings))
 
 

@@ -120,11 +120,43 @@ def run(bundle, work) -> tuple[pathlib.Path, pathlib.Path]:
     return z, tj
 
 
+SELF_CHECK = r"""
+import bpy
+print("bpy", bpy.app.version_string)
+prefs = bpy.context.preferences.addons["cycles"].preferences
+for kind in ("OPTIX", "CUDA"):
+    try:
+        prefs.compute_device_type = kind
+        prefs.get_devices()
+        print(kind, [(d.name, d.type) for d in prefs.devices if d.type == kind])
+    except Exception as e:
+        print(kind, "error:", type(e).__name__, e)
+"""
+
+
+def self_check() -> str:
+    """Import bpy and list Cycles' OptiX/CUDA devices in a subprocess (as render/scene.py runs): its output, for the
+    logs, whatever goes wrong (a missing library shows as the import's traceback)."""
+    import render as R
+    cmd = R.find_blender()
+    if cmd is None:
+        return "no Blender (bpy) found"
+    if "-b" in cmd:  # a Blender binary, not a python with the bpy wheel
+        return f"Blender binary {cmd[0]}: self-check skipped"
+    try:
+        p = subprocess.run([cmd[0], "-c", SELF_CHECK], capture_output=True, text=True, timeout=300)
+        return (p.stdout + p.stderr).strip() + (f"\nexit {p.returncode}" if p.returncode else "")
+    except (OSError, subprocess.SubprocessError) as e:
+        return f"self-check failed: {e}"
+
+
 def setup() -> None:
-    """The model's one-time setup: Cycles on the GPU unless $JEWELRY_CYCLES_DEVICE says otherwise."""
+    """The model's one-time setup: Cycles on the GPU unless $JEWELRY_CYCLES_DEVICE says otherwise, and the bpy
+    self-check printed to the logs."""
     os.environ.setdefault("JEWELRY_CYCLES_DEVICE", "GPU")
     print(f"[predict] bpy {bpy_version()}, GPUs {gpu_names()}, Cycles device {os.environ['JEWELRY_CYCLES_DEVICE']}",
           flush=True)
+    print(f"[predict] self-check:\n{self_check()}", flush=True)
 
 
 def main(argv=None):
