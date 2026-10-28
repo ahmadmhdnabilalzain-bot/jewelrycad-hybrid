@@ -52,6 +52,7 @@ CHORD_MM = 0.0025     # tube facets: the sagitta of a facet across the wire (the
 MIN_SIDES = 16        # never fewer facets round a wire (16: a 22.5 deg turn, under the designers' 25-35 deg p95)
 STEP_MM = 0.25        # a bar mapped onto a curved chart is split this fine (chord ~13 um, detail edge ~0.18)
 MAX_EDGE_MM = 0.6     # plan.to_mesh's edge split for a wire solid: a tube's facets are 0.25 long and stay as built
+NODE_SHIFT = 0.08     # x the wire: alternate lattice chains' offset along the sheet normal (20 um at 0.25)
 NODE_OVER_WIRE = 1.12  # a bead at every lattice node of degree >= 3: the bars meet in it, not in knife seams
 
 
@@ -100,7 +101,8 @@ def section(n: int, square: bool = False) -> tuple[np.ndarray, np.ndarray]:
     return np.sign(c) * np.abs(c) ** k, np.sign(s) * np.abs(s) ** k
 
 
-def tube_mesh(P, d: float, closed: bool = False, n: int | None = None, up=None, square: bool = False):
+def tube_mesh(P, d: float, closed: bool = False, n: int | None = None, up=None, square: bool = False,
+              stretch: float = 1.0):
     """A wire of Ø d along the polyline P as a closed triangle mesh (V, F), outward-facing: rings of n
     vertices on rotation-minimising frames (or, with `up` per point, frames whose N follows it: a strip's faces
     stay parallel to the sheet it lies in), flat end caps on an open wire."""
@@ -122,6 +124,7 @@ def tube_mesh(P, d: float, closed: bool = False, n: int | None = None, up=None, 
             N = U / np.linalg.norm(U, axis=1, keepdims=True)
             B = np.cross(T, N)
     c, s = section(n, square)
+    c = c * stretch   # an oval: `stretch` x d along N (a shank rail 0.6 wide, 1.0 deep)
     V = (P[:, None, :] + (d / 2) * (c[None, :, None] * N[:, None, :] +
                                     s[None, :, None] * B[:, None, :])).reshape(-1, 3)
     rings = m if closed else m - 1
@@ -178,12 +181,13 @@ class Net:
         self.counts[key] = self.counts.get(key, 0) + k
 
     def wire(self, P, d: float, closed: bool = False, ends: bool = False, key: str | None = None, up=None,
-             square: bool = False):
+             square: bool = False, stretch: float = 1.0):
         P = np.asarray(P, float)
         if len(P) < 2:
             return
         try:
-            V, F = tube_mesh(P, d, closed, up=up, square=square)
+            V, F = tube_mesh(P, d, closed, n=sides(d * stretch) if stretch > 1 else None, up=up, square=square,
+                             stretch=stretch)
         except ValueError:
             return
         s = mesh_solid(V, F)
@@ -561,12 +565,13 @@ def lattice_sheet(net: Net, chart: Chart, outline, kind: str = "asanoha", cell: 
     S = pattern(kind, lo, hi, cell, rot_deg)
     inner = poly.buffer(-rail_d * 0.25)
     E, Nd, D = clip(S, inner, reach=rail_d * 0.25, min_len=wire_d * 0.6)
-    for e in chains(E):
+    for k, e in enumerate(chains(E)):
+        q = _uv_path(e, bar_step)
+        nq = chart.normal(q[:, 0], q[:, 1])
         if strip:   # a pierced-sheet web: a squircle section, its faces parallel to the sheet
-            q = _uv_path(e, bar_step)
-            net.wire(chart.xyz(q[:, 0], q[:, 1]), wire_d, up=chart.normal(q[:, 0], q[:, 1]), square=True)
-        else:
-            net.wire(chart.path(e, step=bar_step), wire_d)
+            net.wire(chart.xyz(q[:, 0], q[:, 1]), wire_d, up=nq, square=True)
+        else:   # chains crossing in a node sit a hair apart along the normal: equal tubes axis to axis touch tangentially
+            net.wire(chart.xyz(q[:, 0], q[:, 1]) + nq * (NODE_SHIFT * wire_d * (1 if k % 2 else -1)), wire_d)
     if nodes and len(Nd) and not strip:
         X = chart.xyz(Nd[D >= 3, 0], Nd[D >= 3, 1])
         for c in X:
@@ -884,7 +889,7 @@ def shank_width(p: dict):
 
 def sizing_plate(r0: float, w: float, t: float, deg: float, edge: float = 0.2) -> m3d.Manifold:
     """The solid sizing segment (A1 C9): a w x t rounded section revolved over `deg` at the bottom of the ring."""
-    cs = m3d.CrossSection.square([t, w]).translate([r0, -w / 2])
+    cs = m3d.CrossSection.square([t + 0.1, w]).translate([r0 - 0.1, -w / 2])   # into the bore: the bore cut makes its inside
     e = min(edge, t / 2 - 0.01, w / 2 - 0.01)
     cs = cs.offset(-e, m3d.JoinType.Round).offset(e, m3d.JoinType.Round)
     n = max(96, int(360 / 1.0))
@@ -908,12 +913,14 @@ def cage_shank(net: Net, p: dict) -> dict:
     th = np.linspace(-math.pi, math.pi, 1441)[:-1]
     out = []
     # side rails: closed loops round the finger, the plate sits on them
-    r_in, r_out = r0 + rd / 2, r0 + t - rd / 2
-    radii = [r_in] if r_out - r_in < 0.1 else list(np.linspace(r_in, r_out, max(2, int(math.ceil((r_out - r_in) / rd)))))
+    # each side rail one oval wire rd wide spanning the band's depth (011: 0.60 x 0.88-1.09), just off the bore
+    depth = max(rd, t - 0.06)
+    rc = r0 + 0.03 + depth / 2
+    radial = np.c_[np.sin(th), np.zeros_like(th), -np.cos(th)]
     for side in (-1, 1):
         y = side * (W(th) / 2 - rd / 2)
-        for r in radii:
-            net.wire(np.c_[r * np.sin(th), y, -r * np.cos(th)], rd, closed=True, key="shank_rails")
+        net.wire(np.c_[rc * np.sin(th), y, -rc * np.cos(th)], rd, closed=True, key="shank_rails", up=radial,
+                 stretch=depth / rd)
         out.append(float(np.max(np.abs(y))))
     # middle rails (a wire bundle shank: parallel wires across the width)
     mids = int(p.get("mid_rails", 0))
@@ -961,7 +968,8 @@ def cage_shank(net: Net, p: dict) -> dict:
                 if len(rr) < 4:
                     continue
                 aa = ang[rr]
-                net.wire(np.c_[rl * np.sin(aa), np.full(len(aa), v), -rl * np.cos(aa)], cd)
+                rv = rl - 0.2 * cd   # just under the cross wires: equal tubes crossing axis to axis touch tangentially
+                net.wire(np.c_[rv * np.sin(aa), np.full(len(aa), v), -rv * np.cos(aa)], cd)
                 bars += 1
     # rope wires along the outside edges, milgrain beside them
     if p.get("rope_edges"):
