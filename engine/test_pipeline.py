@@ -140,4 +140,21 @@ assert rep3['source'] == 'shank (bore cleared)' and abs(rep3['id_mm'] - 9.6) < 0
 assert 0.5 < rep3['bore_cleared']['removed_mm3'] < 3.5, rep3  # the rod's span inside the bore, not the band
 assert pipeline.clear_bore(trimesh.creation.box([10.0, 10.0, 10.0])) is None  # no band, nothing cleared
 
+# a coiled wrap longer along the finger than across it (W1, demo-web-inputs: 22 mm along the finger, 17 across): the
+# smallest bounding-box extent is not the finger axis; rough_frame takes the axis whose projection encloses the bore
+from pipeline import rough_frame  # noqa: E402
+balls = []
+for t in np.linspace(0, 3 * 2 * np.pi, 360):
+    b = trimesh.creation.icosphere(subdivisions=1, radius=0.9)
+    b.apply_translation([(r_in + 0.9) * np.sin(t), 22.0 * t / (6 * np.pi) - 11.0, (r_in + 0.9) * np.cos(t)])
+    balls.append(b)
+coil = trimesh.util.concatenate(balls)
+coil.apply_transform(R)
+want = R[:3, :3] @ [0, 1, 0]
+to_box, ext = trimesh.bounds.oriented_bounds(coil)
+assert abs(np.linalg.inv(to_box)[:3, np.argmin(ext)] @ want) < 0.5  # the smallest extent is NOT the finger axis here
+centre, axis, head, id_rough = rough_frame(coil)
+assert abs(abs(axis @ want) - 1) < 1e-3, (axis, want)
+assert abs(id_rough - 17.32) < 0.6, id_rough
+
 print('pipeline self-check OK')
