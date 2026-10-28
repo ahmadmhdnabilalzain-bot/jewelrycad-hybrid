@@ -834,8 +834,8 @@ def stone_envelope(st):
 
 def head_gap(d: dict, path: dict, heads: list, theta: np.ndarray) -> tuple[np.ndarray, ...]:
     """Per theta (degrees from the head, both sides): the height from the band's top up to the nearest head metal,
-    and up to the nearest of the head's stones, radially, from three points across the band (its centre line and
-    +-w/3; the least of them and of the two sides); and the head's stones' lowest height over the bore there (rays
+    and up to the nearest of the head's stones, radially, from five points across the band (its centre line,
+    +-w/3 and +-0.45 w; the least of them and of the two sides); and the head's stones' lowest height over the bore there (rays
     from the bore: a pavilion that dips below the band's top), and the same for the metal of the heads that wrap their
     stones in a plate (WRAP_PLATE: a halo's underside, its hull). NaN where nothing is above within RISE_SECTOR_DEG."""
     import seats
@@ -865,7 +865,7 @@ def head_gap(d: dict, path: dict, heads: list, theta: np.ndarray) -> tuple[np.nd
         for sgn in (1.0, -1.0):
             yc = float(np.interp(a, th_p, path["y"])) * (sgn if path.get("mirror") == "anti" else 1.0)
             u = np.array([math.sin(math.radians(sgn * a)), 0.0, math.cos(math.radians(sgn * a))])
-            for dy in (0.0, w / 3, -w / 3):
+            for dy in (0.0, w / 3, -w / 3, 0.45 * w, -0.45 * w):
                 O.append(u * (r - 0.02) + [0.0, yc + dy, 0.0])
                 D.append(u)
                 idx.append(i)
@@ -901,27 +901,31 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
     th = np.arange(0.0, 180.0 + 1e-9, RISE_STEP_DEG)
     fine = {k: np.interp(th, base["theta"], base[k]) for k in ("w", "t", "y", "r_in")}
     fine["theta"] = th
-    gap, gem, gem_h, wrap_h = head_gap(d, {**fine, "mirror": sh["path"].get("mirror", True)}, heads, th)
-    t_new, reach = SH.shoulder_rise(th, fine["t"], gap, cap=gem - RISE_STONE_CLEAR_MM)
-    # under a low stone the band dips: its top stays POCKET_CLEAR_MM under the pavilion (a smooth saddle, the
-    # designer's seat dip: a pocket cut into a curved band top left ragged rims, H6), never under POCKET_FLOOR_MM
-    room = np.where(np.isfinite(gem_h), np.maximum(POCKET_FLOOR_MM, gem_h - POCKET_CLEAR_MM), np.inf)
-    # under a halo's plate the band's top follows its underside, sunk into it (WRAP_PLATE)
-    room = np.minimum(room, np.where(np.isfinite(wrap_h), np.maximum(POCKET_FLOOR_MM, wrap_h + SH.RISE_SINK_MM), np.inf))
-    cut = np.maximum(t_new - room, 0.0)
-    if cut.any():
-        # the bound smoothed from below (min filter, then gaussian, never over the bound): a smoothed cut spread a
-        # deep spot's cut onto its neighbours, under H1's cup
-        from scipy.ndimage import gaussian_filter1d, minimum_filter1d
-        sig = SH.RISE_SMOOTH_DEG / RISE_STEP_DEG
-        top = np.minimum(room, float(t_new.max()) + 1.0)
-        top = np.minimum(top, gaussian_filter1d(minimum_filter1d(top, int(4 * sig) + 1, mode="mirror"), sig,
-                                                mode="mirror"))
-        cut = np.maximum(t_new - top, 0.0)
-        t_new = t_new - cut
-        report.append({"element": "shank", "dip": f"the band dips up to {float(cut.max()):.2f} mm under the head: "
-                                                  f"{POCKET_CLEAR_MM} clear of open pavilions, into a halo's "
-                                                  f"underside"})
+    def risen(w):
+        """The band's thickness risen into the head (and dipped under it) for a band w wide: the gap is measured
+        across that width, so a flared shoulder's edges stop short of the head's stones too."""
+        gap, gem, gem_h, wrap_h = head_gap(d, {**fine, "w": w, "mirror": sh["path"].get("mirror", True)}, heads, th)
+        t_new, reach = SH.shoulder_rise(th, fine["t"], gap, cap=gem - RISE_STONE_CLEAR_MM)
+        # under a low stone the band dips: its top stays POCKET_CLEAR_MM under the pavilion (a smooth saddle, the
+        # designer's seat dip: a pocket cut into a curved band top left ragged rims, H6), never under POCKET_FLOOR_MM
+        room = np.where(np.isfinite(gem_h), np.maximum(POCKET_FLOOR_MM, gem_h - POCKET_CLEAR_MM), np.inf)
+        # under a halo's plate the band's top follows its underside, sunk into it (WRAP_PLATE)
+        room = np.minimum(room, np.where(np.isfinite(wrap_h), np.maximum(POCKET_FLOOR_MM, wrap_h + SH.RISE_SINK_MM),
+                                         np.inf))
+        cut = np.maximum(t_new - room, 0.0)
+        if cut.any():
+            # the bound smoothed from below (min filter, then gaussian, never over the bound): a smoothed cut spread
+            # a deep spot's cut onto its neighbours, under H1's cup
+            from scipy.ndimage import gaussian_filter1d, minimum_filter1d
+            sig = SH.RISE_SMOOTH_DEG / RISE_STEP_DEG
+            top = np.minimum(room, float(t_new.max()) + 1.0)
+            top = np.minimum(top, gaussian_filter1d(minimum_filter1d(top, int(4 * sig) + 1, mode="mirror"), sig,
+                                                    mode="mirror"))
+            cut = np.maximum(t_new - top, 0.0)
+            t_new = t_new - cut
+        return t_new, reach, cut
+
+    t_new, reach, cut = risen(fine["w"])
     import manifold3d as m3d
     cups = [robust_manifold(p.shape, 0.005, 5.0).hull() for p in heads if (p.meta or {}).get("kind") in SOCKET]
     w_new = np.asarray(fine["w"], float)
@@ -935,9 +939,14 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
         k = k * k * (3 - 2 * k)
         w_new = np.maximum(w_new, k * (y1 - y0 + 2 * SHOULDER_FLARE_MARGIN_MM) + (1 - k) * fine["w"])
     flared = bool(np.any(w_new > np.asarray(fine["w"]) + 1e-6))
-    if flared:
+    if flared:  # measured again across the flared width (its edges rose into H1's halo melee: a crown of teeth)
+        t_new, reach, cut = risen(w_new)
         report.append({"element": "shank", "flare": f"the shoulders flare to {float(w_new.max()):.2f} mm at the head "
                                                     f"(a cup wider than the band), back over {SHOULDER_FLARE_DEG:.0f} deg"})
+    if cut.any():
+        report.append({"element": "shank", "dip": f"the band dips up to {float(cut.max()):.2f} mm under the head: "
+                                                  f"{POCKET_CLEAR_MM} clear of open pavilions, into a halo's "
+                                                  f"underside"})
     if reach is None and not cut.any() and not flared:
         report.append({"element": "shank", "rise": "no head metal within reach over the band"})
         return d
