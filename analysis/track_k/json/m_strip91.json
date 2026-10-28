@@ -1,0 +1,107 @@
+{
+ "mesh": "strip91.stl",
+ "kind": "strip",
+ "metal": {
+  "faces": 759560,
+  "volume_mm3": 3209.49,
+  "bodies": 1,
+  "sealed_voids": 0,
+  "weight_18k_g": 49.75,
+  "open_edges": 0,
+  "non_manifold_edges": 0,
+  "watertight": true,
+  "edge_median_mm": 0.2514,
+  "edge_max_mm": 1.07,
+  "slivers": 0,
+  "degenerate_faces": 0,
+  "extents_mm": [
+   197.6,
+   17.52,
+   4.7
+  ]
+ },
+ "sections": {
+  "rail_d": {
+   "p10": 1.994,
+   "p25": 1.994,
+   "p50": 1.994,
+   "p75": 1.994,
+   "p90": 1.994,
+   "n": 32
+  },
+  "rung_d": {
+   "p10": 1.551,
+   "p25": 1.551,
+   "p50": 1.551,
+   "p75": 1.551,
+   "p90": 1.551,
+   "n": 48
+  }
+ },
+ "smoothness": {
+  "noise_um": 0.034,
+  "noise_p90_um": 0.77,
+  "plain_frac": 0.6967,
+  "noise_coarse_um": 1.628,
+  "surface_noise_um": 1.47,
+  "edge_share": 0.16
+ },
+ "castability": {
+  "verdict": "warn",
+  "reason": null,
+  "seconds": 570.3,
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "flow": [
+    "18 masses need their own feeder (0 severe)",
+    "173 abrupt thick-to-thin steps",
+    "18 hot-spot feeders on one part, within the proven range of dragon 19"
+   ]
+  },
+  "local_thickness": {
+   "links": {
+    "p10": 0.267,
+    "p25": 0.271,
+    "p50": 0.277,
+    "p75": 0.285,
+    "p90": 0.419,
+    "n": 2358928
+   },
+   "rails": {
+    "p10": 1.99,
+    "p25": 1.99,
+    "p50": 1.991,
+    "p75": 1.991,
+    "p90": 1.991,
+    "n": 103585
+   }
+  },
+  "extremes": {
+   "flow.hot_feeders": 18
+  }
+ },
+ "quality_gate": {
+  "verdict": "pass",
+  "failing": [],
+  "summary": "quality gate: pass",
+  "checks": {
+   "gauges": {
+    "pass": true
+   },
+   "surface": {
+    "pass": true
+   },
+   "edges": {
+    "pass": true,
+    "graded": false
+   }
+  }
+ },
+ "seconds": 622.1
+}

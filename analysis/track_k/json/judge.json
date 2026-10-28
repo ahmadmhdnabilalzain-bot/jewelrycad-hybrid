@@ -1,0 +1,66 @@
+{
+ "link20": {
+  "verdict": "match",
+  "score": 0.922,
+  "scores": {
+   "silhouette": 0.8785,
+   "d2": 0.9363,
+   "proportions": 0.8909,
+   "symmetry": 0.7482,
+   "openwork": 1.0
+  },
+  "notes": [],
+  "piece_class": [
+   "ring",
+   "ring"
+  ]
+ },
+ "strip91": {
+  "verdict": "match",
+  "score": 0.9674,
+  "scores": {
+   "silhouette": 0.9375,
+   "d2": 0.9871,
+   "proportions": 0.9996,
+   "symmetry": 1.0,
+   "openwork": 1.0
+  },
+  "notes": [],
+  "piece_class": [
+   "other",
+   "other"
+  ]
+ },
+ "EE1": {
+  "verdict": "match",
+  "score": 0.9311,
+  "scores": {
+   "silhouette": 0.9342,
+   "d2": 0.9837,
+   "proportions": 0.9503,
+   "symmetry": 0.8622,
+   "openwork": 0.9022
+  },
+  "notes": [],
+  "piece_class": [
+   "other",
+   "other"
+  ]
+ },
+ "EE2": {
+  "verdict": "match",
+  "score": 0.9494,
+  "scores": {
+   "silhouette": 0.9644,
+   "d2": 0.987,
+   "proportions": 0.9757,
+   "symmetry": 0.6378,
+   "openwork": 0.9031
+  },
+  "notes": [],
+  "piece_class": [
+   "other",
+   "other"
+  ]
+ }
+}

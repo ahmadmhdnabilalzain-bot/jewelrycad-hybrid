@@ -1,0 +1,79 @@
+{
+ "mesh": "link20.stl",
+ "kind": "link",
+ "metal": {
+  "faces": 111790,
+  "volume_mm3": 79.25,
+  "bodies": 1,
+  "sealed_voids": 0,
+  "weight_18k_g": 1.23,
+  "open_edges": 0,
+  "non_manifold_edges": 0,
+  "watertight": true,
+  "edge_median_mm": 0.0731,
+  "edge_max_mm": 0.67,
+  "slivers": 0,
+  "degenerate_faces": 0,
+  "extents_mm": [
+   12.01,
+   17.7,
+   1.93
+  ]
+ },
+ "smoothness": {
+  "noise_um": 0.134,
+  "noise_p90_um": 0.223,
+  "plain_frac": 0.3897,
+  "noise_coarse_um": 0.37,
+  "surface_noise_um": 0.41,
+  "edge_share": 0.312
+ },
+ "castability": {
+  "verdict": "warn",
+  "reason": null,
+  "seconds": 8.9,
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "flow": [
+    "3 masses need their own feeder (0 severe)"
+   ]
+  },
+  "local_thickness": {
+   "all": {
+    "p10": 0.332,
+    "p25": 0.353,
+    "p50": 0.395,
+    "p75": 0.658,
+    "p90": 0.672,
+    "n": 60213
+   }
+  },
+  "extremes": {
+   "flow.hot_feeders": 4
+  }
+ },
+ "quality_gate": {
+  "verdict": "pass",
+  "failing": [],
+  "summary": "quality gate: pass",
+  "checks": {
+   "gauges": {
+    "pass": true
+   },
+   "surface": {
+    "pass": true
+   },
+   "edges": {
+    "pass": true,
+    "graded": false
+   }
+  }
+ },
+ "seconds": 29.1
+}

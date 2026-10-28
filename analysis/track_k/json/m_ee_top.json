@@ -1,0 +1,133 @@
+{
+ "mesh": "ee_bangle_top_cast.stl",
+ "kind": "bangle_half",
+ "metal": {
+  "faces": 1903476,
+  "volume_mm3": 1054.5,
+  "bodies": 1,
+  "sealed_voids": 0,
+  "weight_18k_g": 16.34,
+  "open_edges": 0,
+  "non_manifold_edges": 0,
+  "watertight": true,
+  "edge_median_mm": 0.0764,
+  "edge_max_mm": 0.75,
+  "slivers": 0,
+  "degenerate_faces": 3,
+  "extents_mm": [
+   73.47,
+   10.62,
+   37.48
+  ]
+ },
+ "sections": {
+  "plate": {
+   "n": 0
+  },
+  "wrist_rail": {
+   "p10": 0.4,
+   "p25": 0.4,
+   "p50": 0.4,
+   "p75": 0.406,
+   "p90": 0.408,
+   "n": 215
+  },
+  "runner_d": {
+   "p10": 1.999,
+   "p25": 1.999,
+   "p50": 1.999,
+   "p75": 1.999,
+   "p90": 1.999,
+   "n": 49
+  },
+  "skin_member_short_side": {
+   "p10": 6.22,
+   "p25": 6.343,
+   "p50": 6.491,
+   "p75": 6.618,
+   "p90": 6.677,
+   "n": 57
+  }
+ },
+ "smoothness": {
+  "noise_um": 0.1,
+  "noise_p90_um": 0.382,
+  "plain_frac": 0.3574,
+  "noise_coarse_um": 0.288,
+  "surface_noise_um": 7.54,
+  "edge_share": 0.255
+ },
+ "castability": {
+  "verdict": "warn",
+  "reason": null,
+  "seconds": 452.1,
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "thickness": [
+    "24 small thin tips/rims (cosmetic)",
+    "66 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "8 masses need their own feeder (2 severe)",
+    "247 abrupt thick-to-thin steps"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "22 debris triangles/fragments dropped"
+   ]
+  },
+  "local_thickness": {
+   "skin (strands)": {
+    "p10": 0.27,
+    "p25": 0.28,
+    "p50": 0.286,
+    "p75": 0.292,
+    "p90": 0.296,
+    "n": 1882792
+   },
+   "wrist (rails, lattice)": {
+    "p10": 0.255,
+    "p25": 0.291,
+    "p50": 0.387,
+    "p75": 0.407,
+    "p90": 0.701,
+    "n": 453677
+   },
+   "runner": {
+    "p10": 0.841,
+    "p25": 1.998,
+    "p50": 1.998,
+    "p75": 1.998,
+    "p90": 1.998,
+    "n": 32727
+   }
+  },
+  "extremes": {
+   "flow.hot_feeders": 7
+  }
+ },
+ "quality_gate": {
+  "verdict": "pass",
+  "failing": [],
+  "summary": "quality gate: pass",
+  "checks": {
+   "gauges": {
+    "pass": true
+   },
+   "surface": {
+    "pass": true
+   },
+   "edges": {
+    "pass": true,
+    "graded": false
+   }
+  }
+ },
+ "seconds": 521.3
+}

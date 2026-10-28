@@ -1,0 +1,137 @@
+{
+ "mesh": "ee_bangle_bottom_cast.stl",
+ "kind": "bangle_half",
+ "metal": {
+  "faces": 1897882,
+  "volume_mm3": 1119.65,
+  "bodies": 1,
+  "sealed_voids": 0,
+  "weight_18k_g": 17.35,
+  "open_edges": 0,
+  "non_manifold_edges": 0,
+  "watertight": true,
+  "edge_median_mm": 0.0811,
+  "edge_max_mm": 0.75,
+  "slivers": 0,
+  "degenerate_faces": 4,
+  "extents_mm": [
+   73.65,
+   10.5,
+   33.6
+  ]
+ },
+ "sections": {
+  "plate": {
+   "n": 0
+  },
+  "wrist_rail": {
+   "p10": 0.4,
+   "p25": 0.4,
+   "p50": 0.4,
+   "p75": 0.406,
+   "p90": 0.408,
+   "n": 215
+  },
+  "runner_d": {
+   "p10": 1.999,
+   "p25": 1.999,
+   "p50": 1.999,
+   "p75": 1.999,
+   "p90": 1.999,
+   "n": 49
+  },
+  "skin_member_short_side": {
+   "p10": 6.219,
+   "p25": 6.412,
+   "p50": 6.513,
+   "p75": 6.586,
+   "p90": 6.697,
+   "n": 56
+  }
+ },
+ "smoothness": {
+  "noise_um": 0.127,
+  "noise_p90_um": 0.29,
+  "plain_frac": 0.2332,
+  "noise_coarse_um": 0.305,
+  "surface_noise_um": 8.16,
+  "edge_share": 0.331
+ },
+ "castability": {
+  "verdict": "warn",
+  "reason": null,
+  "seconds": 478.9,
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "thickness": [
+    "8 wire webs below 0.18 (min 0.163 mm), within the proven range of dragon 0.135",
+    "10 plate webs below 0.18 (min 0.158 mm), within the proven range of dragon 0.117",
+    "30 small thin tips/rims (cosmetic)",
+    "67 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "8 masses need their own feeder (2 severe)",
+    "203 abrupt thick-to-thin steps"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "17 debris triangles/fragments dropped"
+   ]
+  },
+  "local_thickness": {
+   "skin (strands)": {
+    "p10": 0.216,
+    "p25": 0.273,
+    "p50": 0.279,
+    "p75": 0.285,
+    "p90": 0.29,
+    "n": 2273003
+   },
+   "wrist (rails, lattice)": {
+    "p10": 0.255,
+    "p25": 0.29,
+    "p50": 0.373,
+    "p75": 0.407,
+    "p90": 0.7,
+    "n": 441270
+   },
+   "runner": {
+    "p10": 0.843,
+    "p25": 1.998,
+    "p50": 1.998,
+    "p75": 1.998,
+    "p90": 1.998,
+    "n": 31255
+   }
+  },
+  "extremes": {
+   "thickness.web_t.wire": 0.163,
+   "thickness.web_t.plate": 0.158,
+   "flow.hot_feeders": 7
+  }
+ },
+ "quality_gate": {
+  "verdict": "pass",
+  "failing": [],
+  "summary": "quality gate: pass",
+  "checks": {
+   "gauges": {
+    "pass": true
+   },
+   "surface": {
+    "pass": true
+   },
+   "edges": {
+    "pass": true,
+    "graded": false
+   }
+  }
+ },
+ "seconds": 548.3
+}
