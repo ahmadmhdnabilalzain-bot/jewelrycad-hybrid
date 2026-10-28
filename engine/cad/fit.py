@@ -1167,10 +1167,14 @@ def _dedupe(stones: list[StoneFit], centre_w: dict | None = None) -> list[StoneF
             keep.append(s)
     if centre_w is None:
         return keep
-    # whichever came first (an exact-looking plate ranks before the apex read): a small one inside a big one goes;
-    # the apex read (the reading's centre) stays, and only it is sized by the reading
-    return [s for s in keep if s.source.startswith("apex") or not any(
-        k is not s and _inside(s, k, centre_w.get(k.group) if k.source.startswith("apex") else None) for k in keep)]
+    # whichever came first (an exact-looking plate ranks before the apex read): a small one inside a big one goes.
+    # Only a stone the piece certainly has holds others (an exact faceted table, the apex read, which alone is sized
+    # by the reading): a cap can be a whole pavé patch read as one bump (synth F046: 8.0 x 3.7 over five exact
+    # tables). An exact faceted table and the apex read are never dropped.
+    sure = lambda k: (k.exact and k.source == "table") or k.source.startswith("apex")  # noqa: E731
+    return [s for s in keep if sure(s) or not any(
+        k is not s and sure(k) and _inside(s, k, centre_w.get(k.group) if k.source.startswith("apex") else None)
+        for k in keep)]
 
 
 def assign(cands: list[StoneFit], exp: list[dict]) -> float:

@@ -138,6 +138,9 @@ kept = F._dedupe([mel0, cen, halo], {0: 8.1})  # not sized as the centre itself:
 assert cen in kept and mel0 not in kept, kept
 blob = F.StoneFit("round", (19.9, 16.9), (0.0, 0.0, 15.7), (0.0, 0.0, 1.0), None, "cap", 0.9, None)
 assert cen in F._dedupe([blob, cen], {0: 8.1})  # a whole head read as one cap never takes the apex read's place
+patch = F.StoneFit("round", (8.0, 3.7), (-9.0, 0.0, 7.2), (-0.74, 0.0, 0.68), None, "cap", 0.9, None)
+pave = F.StoneFit("round", (1.2, 1.2), (-8.9, -0.5, 7.0), (-0.74, 0.0, 0.68), None, "table", 1.0, None, exact=True)
+assert pave in F._dedupe([patch, pave], {})  # a pavé patch read as one cap holds no stone; an exact table stays
 raw = [(np.array([x, 0.0, 10.0]), np.array([x, 0.0, 9.5]), np.array([0.0, 0.0, 1.0])) for x in (-0.1, 0.0, 0.1, 0.05)]
 raw.append((np.array([1.5, 0.0, 10.0]), np.array([1.5, 0.0, 9.5]), np.array([0.0, 0.0, 1.0])))  # the next stone
 one = F._consensus(F.StoneFit("round", (1.2, 1.2), (0.1, 0.0, 9.5), (0.0, 0.0, 1.0), None, "cap", 0.9, 0,
