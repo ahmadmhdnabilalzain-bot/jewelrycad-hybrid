@@ -380,10 +380,13 @@ def prepare_solid(tris, solid, scale=None):
     inverted = [(M, _to_trimesh(M)) for M in comps if M.volume() < 0]
     if not solids:
         return None
-    return _assemble(solids, inverted, {'units': 'mm' if scale is None else f'scaled ×{scale:g}', 'scale': 1.0, 'n_input_faces': len(tris),
+    out = _assemble(solids, inverted, {'units': 'mm' if scale is None else f'scaled ×{scale:g}', 'scale': 1.0, 'n_input_faces': len(tris),
                                         'n_degenerate': n_degen, 'n_shells': len(comps), 'debris': [],
                                         'open_shells': [], 'n_capped_holes': 0,
                                         'from_solid': "the caller's valid solid (no weld)"}, t0, whole=solid)
+    if out['solid'] is solid:
+        out['_pieces'] = comps    # analyse's own decompose of the union: these parts (no second copy)
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1491,7 +1494,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
         prep = _solid_fallback(prep, solid)
     rep = {'file': str(src) if isinstance(src, (str, Path)) else None, 'units': prep['units'],
            'input_faces': prep['n_input_faces'], 'degenerate_faces': prep.get('n_degenerate', 0)}
-    pieces = prep['solid'].decompose() if prep['ok'] else []
+    pieces = prep.pop('_pieces', None) or (prep['solid'].decompose() if prep['ok'] else [])
     if prep['ok'] and not any(b.volume() > MIN_SOLID_MM3 for b in pieces):
         prep['ok'], prep['reason'] = False, 'no closed solid larger than 0.01 mm3'
     if not prep['ok']:

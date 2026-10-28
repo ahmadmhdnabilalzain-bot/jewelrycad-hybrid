@@ -97,6 +97,6 @@ seed, 0.7 mm² clear of the line.
 
 Data: `castability/speed_376/seeds.json`. `analyse(..., seed=k)` runs a seed directly.
 
-**Still open:** a single check can still move between pass and warn with the seed on a feature that sits on its
-threshold. Main's engine already does this on 1 (188) and Ring008A1. On this branch the mermaid's thickness and
+**Accepted as is (coordinator, 28 Oct):** a single check can still move between pass and warn with the seed on a
+feature that sits on its threshold. Main's engine already does this on 1 (188) and Ring008A1. On this branch the mermaid's thickness and
 ADCAD-323's print check flip at seeds 0–1. No check moved to or from FAIL in any of these runs.
