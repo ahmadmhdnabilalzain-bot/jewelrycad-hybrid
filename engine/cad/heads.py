@@ -335,24 +335,25 @@ def _claw_solid(base, girdle_pt, tip, d_base: float, d_tip: float, kind: str, no
     import manifold3d as m3d
     from cad.types import ANGLE_DEG, CHORD_MM
     base, mid, tip = (np.asarray(v, float) for v in (base, girdle_pt, tip))
+    strict = kind != "tab"  # see _segments
     tm = lambda w: seats.cq_to_manifold(w, CHORD_MM, math.radians(ANGLE_DEG))  # noqa: E731
     pts, _tans = _claw_path(base, mid, tip)
     arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
     radii = d_base / 2 + (d_tip / 2 - d_base / 2) * arc / arc[-1]
-    balls = [m3d.Manifold.sphere(float(r_), _segments(r_)).translate(p_.tolist()) for p_, r_ in zip(pts, radii)]
+    balls = [m3d.Manifold.sphere(float(r_), _segments(r_, strict)).translate(p_.tolist()) for p_, r_ in zip(pts, radii)]
     # the foot is cut flat across the post (a disc, not a sphere): a post meets the shank or the gallery square, and
     # a domed foot read as a second, larger population of caps under the basket (radiant 3 mm: size CV 0.36, B6)
     t1 = (pts[1] - pts[0]) / np.linalg.norm(pts[1] - pts[0])
     u = np.cross(t1, [1.0, 0, 0] if abs(t1[0]) < 0.9 else [0, 1.0, 0])
     u /= np.linalg.norm(u)
     w = np.cross(t1, u)
-    a = np.linspace(0, 2 * math.pi, _segments(radii[0]), endpoint=False)[:, None]
+    a = np.linspace(0, 2 * math.pi, _segments(radii[0], strict), endpoint=False)[:, None]
     ring = pts[0] + radii[0] * (np.cos(a) * u + np.sin(a) * w)
     balls[0] = m3d.Manifold.hull_points(np.vstack([ring, ring + 0.01 * t1]).tolist())
     pieces = [m3d.Manifold.batch_hull([balls[i], balls[i + 1]]) for i in range(len(balls) - 1)]
     if kind == "tab":  # a flattened dome over the step cut's corner: the same 1.6 d footprint and 0.35 d rise as the
         # filleted box it replaces, whose eight rounded corners read as small caps beside a halo's beads (B6 size CV)
-        pieces.append(m3d.Manifold.sphere(1.0, _segments(0.8 * d_tip)).scale([0.8 * d_tip, 0.8 * d_tip, 0.35 * d_tip])
+        pieces.append(m3d.Manifold.sphere(1.0, _segments(0.8 * d_tip, strict)).scale([0.8 * d_tip, 0.8 * d_tip, 0.35 * d_tip])
                       .translate(tip.tolist()))
     elif kind == "v":
         n = np.r_[np.asarray(normal, float), 0.0]
@@ -365,15 +366,17 @@ def _claw_solid(base, girdle_pt, tip, d_base: float, d_tip: float, kind: str, no
     return m3d.Manifold.batch_boolean(pieces, m3d.OpType.Add)
 
 
-def _segments(r: float) -> int:
-    """Circle segments of a claw sphere of radius r: within cad.types.CHORD_MM of the surface, and either turning at
-    most ANGLE_DEG between facets or facets narrower than 0.095 mm (the quality gate's printer detail edge, 0.1 mm:
-    a narrower facet may turn more). 24 segments on a Ø1.08 claw left 0.14 mm facets turning 15 deg (graded); 72 on
-    every claw smoothed the notch beside each seat into a second cap population (B6 size CV on 9 mm step cuts)."""
+def _segments(r: float, strict: bool = True) -> int:
+    """Circle segments of a claw sphere of radius r: within cad.types.CHORD_MM of the surface and turning at most
+    ANGLE_DEG between facets (the gate's printer bar), narrow facets included. 24 segments on a Ø1.08 claw left
+    0.14 mm facets turning 15 deg (graded). strict=False lets facets narrower than 0.095 mm turn more, for a step cut's
+    tab claws: at 5 deg the smoother notch beside each seat read as a second cap population on 9 mm emerald and
+    asscher cuts (track B, B6 size CV)."""
     from cad.types import ANGLE_DEG, CHORD_MM
     by_chord = math.ceil(math.pi / math.acos(max(-1.0, 1 - CHORD_MM / max(r, 1e-3))))
-    narrow = min(math.ceil(360.0 / ANGLE_DEG), math.ceil(2 * math.pi * r / 0.095))
-    return int(min(256, max(24, by_chord, narrow)))
+    if not strict:
+        return int(min(256, max(24, by_chord, min(math.ceil(360.0 / ANGLE_DEG), math.ceil(2 * math.pi * r / 0.095)))))
+    return int(min(256, max(24, by_chord, math.ceil(360.0 / ANGLE_DEG))))
 
 
 def _claw_path(base, mid, tip, n_post: int = 3, n_arc: int = 5):
@@ -573,14 +576,16 @@ def bezel_head(shape: str, L: float, W: float, wall: float | None = None, height
 
 def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows: int = 1,
               retention: str = "beads", karat: int = 18, material: str = "diamond", name: str = "halo",
-              edge: float | None = None, gap: float | None = None) -> Part:
+              edge: float | None = None, gap: float | None = None, count: int | None = None) -> Part:
     """A halo of melee around ANY centre outline: the melee girdles on the centre outline grown by
     halo_gap + melee/2 (row 2 further out), evenly spaced at melee + melee_gap along it, each in its own seat on a
     halo plate that follows the outline, held by shared beads between neighbours (retention='beads', 2 per gap:
     inner and outer edge) or shared claws ('claws'). The halo plate's top is the melee seat plane, set so the melee
     girdles sit about level with the centre's (halo_melee_drop under it; seated by their tables under the centre's
     girdle, on a 0.6 plate, W3's halo hung 1.2 under it and read medium, not low). edge: the plate's top edge round;
-    gap: the centre's girdle to the melee girdles (a bezel's wall is wider than halo_gap)."""
+    gap: the centre's girdle to the melee girdles (a bezel's wall is wider than halo_gap); count: the design's melee
+    count in the first row, spread evenly round it (never more than fit at melee + melee_gap: W3's intent asks 26
+    where 28 fit)."""
     L, W = dims(shape, L, W)
     melee_d = float(seats.snap_stone(melee_d or max(0.9, min(1.5, 0.18 * W))))
     gap, mg = gap or HEAD_RULES["halo_gap"], HEAD_RULES["melee_gap"]
@@ -596,7 +601,8 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
     top_b = retainer_top(melee_d, zt_m - z_m, bd, seats.RULES["bead_height"])  # bead top over the melee seat
     for r in range(rows):
         g = gap + melee_d / 2 + r * (melee_d + mg)
-        pts, nrm = points_along(shape, L, W, g, melee_d + mg)
+        n_fit = max(3, int(outline_wire(shape, L, W, grow=g).Length() // (melee_d + mg)))
+        pts, nrm = points_along(shape, L, W, g, melee_d + mg, n=min(count, n_fit) if count and r == 0 else None)
         for (x, y) in pts:
             stones.append(stone("round", melee_d, melee_d, "halo", material, name, (x, y), z_m))
             cutters.append(seat_cutter("round", melee_d, melee_d, depth=plate + 0.5,
@@ -608,11 +614,19 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
             nm = (nrm[i] + nrm[(i + 1) % n])
             nm = nm / np.linalg.norm(nm)
             h = np.linalg.norm(q - p) / 2
-            if retention == "beads":  # one bead on the inner and one on the outer edge of every gap
+            reach = melee_d / 2 + bd / 2 - seats.RULES["halo_bead_overlap"] * bd
+            if retention == "beads" and h <= reach:  # one bead on the inner and one on the outer edge of every gap
                 off = _hold_offset(h, melee_d / 2, bd / 2, seats.RULES["halo_bead_overlap"] * bd)
                 for sgn in (1, -1):
                     c = mid + sgn * nm * off
                     beads.append(_bead(c, bd, z_m + top_b, z_m - plate / 2))
+            elif retention == "beads":  # melee spread wider than a bead spans (H1's 18 where 26 fit): a shared bead
+                # stood off both girdles, holding neither; each stone gets its own pair, 45 deg off the gap's line
+                t = (q - p) / (2 * h)
+                for c0, tt in ((p, t), (q, -t)):
+                    for sgn in (1, -1):
+                        c = c0 + reach * math.sqrt(0.5) * (tt + sgn * nm)
+                        beads.append(_bead(c, bd, z_m + top_b, z_m - plate / 2))
             else:  # a shared claw in every gap, leaning over both girdles
                 cd = max(seats.RULES["prong_min_d"], 0.4 * melee_d)
                 beads.append(_bead(mid, cd, z_m + retainer_top(melee_d, zt_m - z_m, cd, seats.RULES["prong_height"]),
