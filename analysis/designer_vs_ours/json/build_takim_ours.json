@@ -1,0 +1,58 @@
+{
+ "band": {
+  "faces": 60108,
+  "extents": [
+   21.74,
+   5.7,
+   21.57
+  ]
+ },
+ "plate": {
+  "top_z": 12.98,
+  "skin": 0.6
+ },
+ "lattice": {
+  "pattern": "flower_of_life",
+  "cell": 2.4,
+  "mode": "openwork",
+  "infill": 0.28,
+  "outline": null,
+  "frame": 1.2,
+  "border": "frame",
+  "depth": 1.697,
+  "curves": 265,
+  "stones": 0,
+  "profile": "round",
+  "chart_pieces": 2,
+  "chart_flipped_faces": 0,
+  "region_area_mm2": 626.71,
+  "chips_dropped": 19
+ },
+ "texture": {
+  "layers": [
+   {
+    "kind": "hammered",
+    "region": "outer",
+    "build": "modelled",
+    "gauges": {
+     "pitch": 2.5,
+     "depth": 0.15
+    },
+    "pitch_used_mm": 2.5321,
+    "vertices": 1029630,
+    "source": "techniques.yaml texture.hammered: dimple 1.5\u20134, depth 0.05\u20130.15",
+    "capped_share_if_cut": 0.639,
+    "mode": "raised"
+   }
+  ],
+  "notes": []
+ },
+ "faces": 3027704,
+ "extents": [
+  24.19,
+  31.0,
+  25.36
+ ],
+ "watertight": true,
+ "seconds": 171
+}
