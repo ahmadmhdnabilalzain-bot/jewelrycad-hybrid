@@ -857,7 +857,11 @@ def cap_stones(pts, nrm, prof: Profile, head: Head, exp: list[dict]) -> list[Sto
             runs.append((w, found))
     out = []
     for w, found in runs:
-        for x in _packed([_consensus(s0, w, raw) for s0 in found]):
+        one = []  # two caps of a scale the consensus brought to one place (both readings of one stone) are one
+        for s0 in sorted((_consensus(s0, w, raw) for s0 in found), key=lambda s0: -s0.score):
+            if all(np.linalg.norm(np.subtract(s0.table, k.table)) > CAP_POOL * w for k in one):
+                one.append(s0)
+        for x in _packed(one):
             h = _proud(pts, x)
             if h < CAP_PROUD * min(x.size_mm):  # no stone top on the sketch: the reading's layout places this stone
                 _why(f"cap at {np.round(x.table, 1)}: stands {h:.2f} mm proud, under {CAP_PROUD} x its width (melted)")
