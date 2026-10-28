@@ -61,7 +61,9 @@ HEAD_RULES = {
     "bezel_ledge": 0.3,       # seat ledge width under the girdle
     "halo_gap": 0.25,         # centre girdle to halo melee girdle
     "melee_gap": 0.08,        # melee girdle to girdle along the halo / in the cluster
-    "plate": 0.6,             # halo / cluster / pavé plate under the seats
+    "plate": 0.6,             # cluster / pavé plate under the seats
+    "halo_plate": 0.4,        # a halo's plate: the pavé-plate gauge (castability PAVE_PLATE), so the halo hangs less
+    "halo_melee_drop": 0.2,   # a halo's melee girdles sit this far under the centre's (designers: level, <= 0.3)
     # the designer seats (analysis/SEATS_RESULTS.md, bar B4): rg180's cups (halo, cluster) and rg154's pavé
     "cup_hole_ratio": 0.411,  # rg180 bore / D
     "pave_hole_ratio": 0.443,  # rg154 hole / D
@@ -529,6 +531,17 @@ def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double
 
 
 HALO_EDGE_MM = 0.12  # a halo plate's top edges: the intent's surface.edge_radius when it gives one
+def bezel_wall(karat: int = 18, wall: float | None = None) -> float:
+    """A bezel's wall at the girdle: `wall` or the head rules', never under the karat floor."""
+    wall = wall or HEAD_RULES["bezel_wall"]
+    if _karat is not None:
+        try:
+            wall = max(wall, float(_karat.part_minimum("bezel_wall", karat)))
+        except Exception:  # noqa: BLE001
+            pass
+    return wall
+
+
 BEZEL_RIM_STEP = 0.1  # a bezel's open back stays this far inside its seat cone's rim: a flat step under the bearing
 
 
@@ -538,12 +551,7 @@ def bezel_head(shape: str, L: float, W: float, wall: float | None = None, height
     (burnished over the crown), down to the seat ledge and an open back; the seat cutter shapes the bearing."""
     L, W = dims(shape, L, W)
     pr = proportions(shape, W)
-    wall = wall or HEAD_RULES["bezel_wall"]
-    if _karat is not None:
-        try:
-            wall = max(wall, float(_karat.part_minimum("bezel_wall", karat)))
-        except Exception:  # noqa: BLE001
-            pass
+    wall = bezel_wall(karat, wall)
     zg = girdle_z(shape, W)
     top = zg + pr["girdle"] + HEAD_RULES["bezel_lip"]
     height = height or (top + 0.6 * pr["pavilion"])
@@ -565,20 +573,22 @@ def bezel_head(shape: str, L: float, W: float, wall: float | None = None, height
 
 def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows: int = 1,
               retention: str = "beads", karat: int = 18, material: str = "diamond", name: str = "halo",
-              edge: float | None = None) -> Part:
+              edge: float | None = None, gap: float | None = None) -> Part:
     """A halo of melee around ANY centre outline: the melee girdles on the centre outline grown by
     halo_gap + melee/2 (row 2 further out), evenly spaced at melee + melee_gap along it, each in its own seat on a
     halo plate that follows the outline, held by shared beads between neighbours (retention='beads', 2 per gap:
     inner and outer edge) or shared claws ('claws'). The halo plate's top is the melee seat plane, set so the melee
-    tables sit just under the centre's girdle (CONVENTIONS §3 halo tiers). edge: the plate's top edge round."""
+    girdles sit about level with the centre's (halo_melee_drop under it; seated by their tables under the centre's
+    girdle, on a 0.6 plate, W3's halo hung 1.2 under it and read medium, not low). edge: the plate's top edge round;
+    gap: the centre's girdle to the melee girdles (a bezel's wall is wider than halo_gap)."""
     L, W = dims(shape, L, W)
     melee_d = float(seats.snap_stone(melee_d or max(0.9, min(1.5, 0.18 * W))))
-    gap, mg = HEAD_RULES["halo_gap"], HEAD_RULES["melee_gap"]
-    plate = HEAD_RULES["plate"]
+    gap, mg = gap or HEAD_RULES["halo_gap"], HEAD_RULES["melee_gap"]
+    plate = HEAD_RULES["halo_plate"]
     zg_c = girdle_z(shape, W)
     pr_m = proportions("round", melee_d)
-    # melee seat plane: the melee table just under the centre's girdle
-    z_m = zg_c - (girdle_z("round", melee_d) + pr_m["girdle"] + pr_m["crown"]) - 0.1
+    # melee seat plane: the melee girdles just under the centre's
+    z_m = zg_c - girdle_z("round", melee_d) - HEAD_RULES["halo_melee_drop"]
     stones, cutters, beads = [], [], []
     bd = seats.bead_diameter(melee_d)
     grow_in = gap - 0.1

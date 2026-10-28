@@ -131,6 +131,15 @@ def stone_frame(position, direction, x_axis=None, local_point=(0.0, 0.0, 0.0)) -
 # Bands and arms
 # =================================================================================================================
 
+def _sink_ends(seg: dict, ramp) -> dict:
+    """seg sunk FORK_INSET_MM on every side where ramp(|theta|) runs 0 -> 1 (smoothstep): an end that overlaps another
+    sweep lies just inside it, its bore too (left on the other's bore, its end face showed as a hairline there, H6)."""
+    k = np.clip(ramp(np.abs(np.asarray(seg["theta"], float))), 0.0, 1.0)
+    k = k * k * (3 - 2 * k)
+    return {**seg, "w": seg["w"] - FORK_INSET_MM * 2 * k, "t": seg["t"] - FORK_INSET_MM * 2 * k,
+            "r_in": seg["r_in"] + FORK_INSET_MM * k}
+
+
 def _loop(path: dict, lo: float = 0.0, hi: float = 180.0):
     """The element's samples from theta lo to hi on the +X side and mirrored to -theta, in sweep order (from -hi
     through 0 to hi when the range holds the head, from lo through 180 to -lo when it holds the bottom)."""
@@ -260,9 +269,13 @@ def build_bands(d: dict, report: list) -> list[Part]:
             parts.append(Part("shank", "shank", _sweep_band(_open_loop(path, op), prof, edge, closed=False),
                               meta={"template": shank["template"], "how": f"band from {op}° round the bottom to -{op}°"}))
         else:
-            parts.append(Part("shank", "shank", _sweep_band(_loop(path, 0.0, 100.0), prof, edge, closed=False),
+            # each piece sinks FORK_INSET_MM over its last 10° so its end face lies inside the other (flush end faces
+            # on near-coincident walls showed as a seam line across H6's band at 90°)
+            head = _sink_ends(_loop(path, 0.0, 100.0), lambda a: (a - 90.0) / 10.0)
+            bottom = _sink_ends(_loop(path, 80.0, 180.0), lambda a: (90.0 - a) / 10.0)
+            parts.append(Part("shank", "shank", _sweep_band(head, prof, edge, closed=False),
                               meta={"template": shank["template"], "how": "band through the head, ±100°"}))
-            parts.append(Part("shank_bottom", "shank", _sweep_band(_loop(path, 80.0, 180.0), prof, edge, closed=False),
+            parts.append(Part("shank_bottom", "shank", _sweep_band(bottom, prof, edge, closed=False),
                               meta={"template": shank["template"], "how": "band through the bottom, 80-180°"}))
     elif shank["params"].get("layout") in ("spiral", "eye"):
         # one wire coiling round the finger: each pass swept along its helix in pieces of <= SPIRAL_PIECE_DEG
@@ -394,6 +407,15 @@ def build_centre(d: dict, e: dict, karat: int) -> tuple[Part, np.ndarray]:
     return H.place(part, M), M
 
 
+def _halo_gap(centre_el: dict, karat: int) -> float | None:
+    """The centre's girdle to the halo's melee girdles: past a bezel's wall (its seats cut that wall to a knife edge
+    once the melee sit at the centre's girdle), else the head library's halo_gap."""
+    from cad import heads as H
+    if centre_el["template"] != "head.bezel":
+        return None
+    return max(H.HEAD_RULES["halo_gap"], H.HEAD_RULES["fit"] + H.bezel_wall(karat) + HALO_BEZEL_CLEAR_MM)
+
+
 def build_halo(d: dict, e: dict, centre_el: dict, centre_frame: np.ndarray, karat: int) -> Part:
     from cad import heads as H
     p, c = e["params"], centre_el["params"]
@@ -402,26 +424,25 @@ def build_halo(d: dict, e: dict, centre_el: dict, centre_frame: np.ndarray, kara
     own = _stones_of(d, e["name"])
     part = H.halo_head(c.get("shape") or p.get("outline") or "round", L, W, melee_d=float(p["stone"]), karat=karat,
                        material=(own[0].get("material") if own else None) or "diamond", name=e["name"],
-                       edge=_edge_radius(e, H.HALO_EDGE_MM))
+                       edge=_edge_radius(e, H.HALO_EDGE_MM),
+                       gap=_halo_gap(centre_el, karat))
     return H.place(part, centre_frame)
 
 
+HALO_BEZEL_CLEAR_MM = 0.1  # a halo round a bezel: its melee girdles this far outside the bezel's wall
 HALO_SKIRT_MM = 0.5  # the wall that carries a halo's outline down to the finger curve
-HALO_SKIRT_SINK_MM = 0.2  # ... into the band's top, so they fuse
 
 
-def halo_skirt(halo: Part, r_band: float | None = None) -> Part | None:
+def halo_skirt(halo: Part) -> Part | None:
     """A halo's underside that follows the finger curve: a wall HALO_SKIRT_MM thick round the halo's outline, from its
-    plate down to a cylinder concentric with the band: the band's top at the head, sunk HALO_SKIRT_SINK_MM (a gallery
-    down to the band all round), else the plate's own underside. A flat plate over the band's curve stood 1.4 mm
-    over the band at the centre but 2.5-2.7 mm at its long ends (W3); down to the plate's radius only, the claws and
-    the pavilion still showed under the long sides. Ring frame: finger axis Y, head +Z."""
+    plate down to a cylinder concentric with the band through the plate's underside at the head. A flat plate over
+    the band's curve stood 1.4 mm over the band at the centre but 2.5-2.7 mm at its long ends (W3). Carried down to
+    the band all round, the wall made W3's halo a solid box. Ring frame: finger axis Y, head +Z."""
     import manifold3d as m3d
     hm = robust_manifold(halo.shape, 0.005, 5.0)
     if hm.is_empty():
         return None
-    zt = float(hm.bounding_box()[2])  # the plate's underside at the head: the wall's top
-    rb = zt if r_band is None else min(zt, r_band - HALO_SKIRT_SINK_MM)  # the wall's bottom, concentric with the band
+    zt = rb = float(hm.bounding_box()[2])  # the plate's underside at the head: the wall's top and its radius
     foot = hm.project().hull()
     wall = foot - foot.offset(-HALO_SKIRT_MM, m3d.JoinType.Round)
     slab = m3d.Manifold.extrude(wall, zt - rb + 4.0 + 0.1).translate([0.0, 0.0, rb - 4.0])
@@ -906,8 +927,9 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
     w_new = np.asarray(fine["w"], float)
     for cup in cups:  # the shoulders flare to a cup wider than the band: its wall would stand bare beside them
         x0, y0, z0, x1, y1, _ = cup.bounding_box()
-        if z0 > float(fine["r_in"][0] + fine["t"][0]) + SH.RISE_MAX_MM:
-            continue  # a cup the shoulders cannot reach stands on its posts over the band as it is
+        if z0 > float(fine["r_in"][0] + t_new[0]) + SH.RISE_SINK_MM:
+            continue  # a cup the band does not meet stands on its posts over the band as it is (flared under it, the
+            # shoulders were blocky wings under a floating cup: H1 before its head was lowered)
         a_h = math.degrees(math.atan2(max(abs(x0), abs(x1)), float(fine["r_in"][0] + t_new[0])))
         k = np.clip((a_h + SHOULDER_FLARE_DEG - th) / SHOULDER_FLARE_DEG, 0.0, 1.0)
         k = k * k * (3 - 2 * k)
@@ -1328,8 +1350,7 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
             asm.add(part)
             seated.add(e["name"])
             report.append({"element": e["name"], "built": tp, "stones": len(part.stones)})
-            bp = (els.get("shank") or {}).get("path") or {}
-            skirt = halo_skirt(part, float(bp["r_in"][0]) + float(bp["t"][0]) if bp.get("t") else None)
+            skirt = halo_skirt(part)
             if skirt is not None:
                 asm.add(skirt)
                 report.append({"element": e["name"], "built": f"a skirt down to the finger curve (r {skirt.meta['radius']})"})
