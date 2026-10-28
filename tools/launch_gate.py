@@ -215,7 +215,7 @@ def run(design_id: str, src_dir: Path, out_dir: Path, vision_mode: str = 'record
         res.update(outcome={'delivered': 'pass', 'declined': 'declined_photo',
                             'render_pending': 'render_pending'}.get(status, 'escalated'),
                    status=status, failing=rep.get('failing', []), stone_type=stone, vision=vsrc,
-                   attempts=len([a for a in rep.get('attempts', []) if a.get('status') != 'unavailable']),
+                   attempts=len([a for a in rep.get('attempts', []) if a.get('status') not in ('unavailable', 'skipped')]),
                    escalation=[a['strategy'] for a in rep.get('attempts', []) if a.get('phase') == 'escalation'
                                and a.get('status') != 'unavailable'],
                    first_failing=next((a['verify']['failing'] for a in rep.get('attempts', []) if a.get('verify')),

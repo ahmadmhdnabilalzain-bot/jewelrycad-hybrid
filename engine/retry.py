@@ -473,6 +473,36 @@ def _params(fn) -> set:
 RENDER_CHECKS = ('design_match', 'render_quality')  # the checks that read the catalogue renders
 
 
+# What a full-CAD attempt is built from (run_job(cad=True): engine/job.py cad_geometry and the steps around it). The
+# ladder's mesh-path knobs (regions, parts, holder, cut_seats, lighten_walls, shank_mode) and the render's never reach
+# the CAD build, so a rung that changes only those would build the identical ring again.
+CAD_INPUTS = ('photo', 'ring_size', 'karat', 'weight_version', 'stone_type', 'glb', 'spec_key', 'recipe', 'intent',
+              'judge', 'floor', 'extra_photos', 'views', 'multiview_views', 'detail_reading', 'gold_colour',
+              'design', 'cad_only', 'tripo_budget')
+
+
+def cad_inputs_key(kw: dict) -> str | None:
+    """A full-CAD attempt's inputs as one key (None for a mesh-path attempt): files by path, size and mtime, the
+    understanding provider by its type, everything else by value."""
+    if not kw.get('cad') or (kw.get('glb') is None and kw.get('intent') is None):
+        return None  # a mesh-path attempt, or a fresh generation (a new sketch): always run
+
+    def norm(v):
+        if isinstance(v, (str, Path)) and Path(v).exists():
+            st = Path(v).stat()
+            return f'{v}:{st.st_size}:{int(st.st_mtime)}'
+        if isinstance(v, (list, tuple)):
+            return [norm(x) for x in v]
+        if isinstance(v, dict):
+            return {k: norm(x) for k, x in sorted(v.items())}
+        if callable(v):
+            return getattr(v, '__name__', type(v).__name__)
+        return v if isinstance(v, (int, float, bool, type(None), str)) else repr(v)
+    keyed = {k: norm(kw.get(k)) for k in CAD_INPUTS}
+    keyed['understand'] = type(kw.get('understand_provider')).__name__
+    return json.dumps(keyed, sort_keys=True, default=str)
+
+
 RENDER_PENDING = 'not rendered: the other checks passed, the render checks are pending (final_render=False)'
 
 
@@ -543,6 +573,7 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
     tried = set()
     phase = {'name': 'base', 'ladder': ladder, 'cap': max_attempts, 'runs': 1}  # attempt 0 counts
     best = {'failing': None}
+    cad_seen = {}  # full-CAD attempts: their inputs -> the attempt that built them
 
     def pick():
         """The next strategy of the current phase; at the end of the base ladder, the escalation ladder."""
@@ -585,6 +616,17 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
         kw = {k: v for k, v in kw.items() if k in ctx.run_params}
         if defer:
             kw['render'] = False
+        key = cad_inputs_key(kw)
+        if key is not None and key in cad_seen:  # the CAD build would be identical: never re-run it (#66)
+            rec.update(status='skipped', reason=f'identical CAD inputs (attempt {cad_seen[key]})', tripo_calls=0)
+            report['attempts'].append(rec)
+            write()
+            strategy = pick()
+            if strategy is None:
+                break
+            continue
+        if key is not None:
+            cad_seen[key] = n
         calls0, ta = budget.calls, time.time()
         try:
             runner(job_dir=adir, **kw)
