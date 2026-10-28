@@ -14,9 +14,9 @@ gallery openwork or textured. One closed solid per part (manifold3d), unioned by
     rosette   cad.rosette.ribbed_rosette on the plate (n petals, ribbed cages, star cone, bead or seat)
 
 The defaults are the TAKIM 6 R designer ring's, measured on its sections (analysis/track_j/README.md): ID 18.6, plate
-24.2 x 30.8 (semi-axes 12.1 x 15.4) at z 10.9-11.2 twisted k 0.013, sheet 0.28 (reads 0.30 on sections), rim Ø 0.65
+24.2 x 30.8 (semi-axes 12.1 x 15.4) at z 10.9-11.2 twisted k 0.013, sheet 0.26 (reads ~0.29 on sections: the edge rounding), rim Ø 0.65
 (TAKIM's fans meet the rim directly: no skirt; skirt_h > 0 adds a wall with a foot bead), gallery from z 1 on the
-shank's skin (y ± 2.7) to the rim, shank W 4.4 bottom → 5.4 shoulders, T 1.2 bottom → 1.3, skin 0.28 and lips 0.45
+shank's skin (y ± 2.7) to the rim, shank W 4.4 bottom → 5.4 shoulders, T 1.2 bottom → 1.25, skin 0.26 and lips 0.42
 (the designer's 0.3-0.45 / 0.6, thinned so the ring weighs within 15 % of the designer's), sizing bar ± 20°, a
 10-petal rosette at (0.37, 0.68).
 
@@ -33,17 +33,17 @@ from cad import relief as RL
 DOME = {
     "id_mm": 18.6,
     # plate
-    "a": 12.1, "b": 15.4, "z0": 10.9, "k": 0.013, "rx": None, "ry": None, "sheet": 0.28,
+    "a": 12.1, "b": 15.4, "z0": 10.9, "k": 0.013, "rx": None, "ry": None, "sheet": 0.26,
     "plate": "pierce",            # pierce | relief | texture | plain
     "motif": "flower_of_life",    # flower_of_life | petals | scales | hex | diamond
     "relief_depth": 0.30, "texture": "pebble", "texture_scale": 1.0, "plate_t": 0.5,
     "rim_d": 0.65, "skirt_h": 0.0, "skirt_t": 0.30, "foot_d": 0.70,
     # gallery
     "gallery": "openwork",        # openwork | pebble | hammered | bark | plain
-    "zb": 1.0, "xb": 10.35, "yb": 2.7, "a_in": 11.85, "fan_t": 0.30, "fan_foot": 0.9,
+    "zb": 1.0, "xb": 10.35, "yb": 2.7, "a_in": 11.85, "fan_t": 0.28, "fan_foot": 0.7,
     # shank
-    "w_bottom": 4.4, "w_shoulder": 5.4, "t_bottom": 1.2, "t_shoulder": 1.3, "skin": 0.28, "lip": 0.45,
-    "bar_deg": 20.0, "shoulder_deg": 84.0, "hollow": True,
+    "w_bottom": 4.4, "w_shoulder": 5.4, "t_bottom": 1.2, "t_shoulder": 1.25, "skin": 0.26, "lip": 0.42,
+    "bar_deg": 20.0, "shoulder_deg": 80.0, "hollow": True,
     # rosette
     "rosette": True, "n_petals": 10, "centre": "bead", "stone_d": None, "rosette_at": (0.37, 0.68),
     "rosette_scale": 1.0,
@@ -52,7 +52,8 @@ DOME = {
 }
 SOURCE = "TAKIM 6 R designer ring (sections, track J)"
 MAX_EDGE_MM = 0.09     # delivered facets: none wider than the printer's 0.1 mm detail edge (detail_metrics.PRINTER)
-END_TAPER_DEG = 14.0   # the shank's channel walls thin away over this much arc before the shoulder: it ends as a skin
+END_SOLID_DEG = 10.0   # the shank is solid over this much arc below each shoulder (it runs on into the fan's foot)
+FOOT_INSET = 0.0       # a fan's foot is as wide as the band where it stands on it   # the shank's channel walls thin away over this much arc before the shoulder: it ends as a skin
 
 
 def plate_chart(p) -> RL.SaddleChart:
@@ -165,7 +166,10 @@ def fan_geometry(p, side: float):
     """The fan of one side: (f(y, z) -> x, top(y) -> z, outline sdf(y, z), chart). At its foot it lies on the middle
     of the shank's skin, so the band's skin runs on as the fan."""
     a, b, ch = p["a"], p["b"], plate_chart(p)
-    p = dict(p, xb=0.5 * p["id_mm"] + p["t_shoulder"] - 0.5 * p["skin"])
+    # its foot lies inside the band's rounded outer corners (half width less FOOT_INSET) and its outer face
+    # just inside the band's outer face, so the band runs on into the fan without a ledge
+    p = dict(p, xb=0.5 * p["id_mm"] + p["t_shoulder"] - 0.5 * p["fan_t"],
+             yb=min(p["yb"], 0.5 * p["w_shoulder"] - FOOT_INSET))
     rim_r = 0.5 * p["rim_d"]
     a_in = min(p["a_in"], a - rim_r)
 
@@ -209,7 +213,8 @@ def build_fan(p, side: float):
         P -= P[np.argmin(np.abs(u))][None, :]
         M = RL.FlowerOfLife(R=p["R"], line_w=p["line_w"], rot_deg=30.0, triangles="all")
         holes = M.holes(P, V2)
-        foot = (V2 - p["zb"]) - p["fan_foot"]
+        z_end = (0.5 * p["id_mm"] + p["t_shoulder"]) * math.cos(math.radians(p["shoulder_deg"]))
+        foot = (V2 - z_end) - p["fan_foot"]
         holes = np.maximum.reduce([holes, d_out + 0.35 + 0.5 * p["line_w"], -foot])
         d2 = np.maximum(d_out, -holes)
         H = None
@@ -223,14 +228,22 @@ def build_fan(p, side: float):
     tt = t if H is None else 0.40   # a textured fan is a solid wall that carries its texture
     # the foot: as thick as the band where it stands on the shank (down to the bore), thinning into the sheet over
     # fan_foot, so the band's end and its channel's mouth sit inside one smooth foot (no step at the shoulder)
-    band_in = p["t_shoulder"] - 0.5 * p["skin"] - 0.5 * tt          # the band's depth inside the fan's mid-surface
-    s_ = np.clip((p["zb"] + p["fan_foot"] - V2) / p["fan_foot"], 0, 1)
-    W_LO = -0.5 * tt - band_in * (s_ * s_ * (3 - 2 * s_))           # smoothstep: tangent into the sheet
+    band_in = p["t_shoulder"] - tt + 0.05                           # from the sheet's inner face down past the bore
+    z_end = (0.5 * p["id_mm"] + p["t_shoulder"]) * math.cos(math.radians(p["shoulder_deg"]))  # the band's end
+    s_ = np.clip((z_end + p["fan_foot"] - V2) / p["fan_foot"], 0, 1)
+    # its inner face follows the bore's circle where it stands on the band (no jog where the band's inside ends)
+    r0 = 0.5 * p["id_mm"]
+    xb = r0 + p["t_shoulder"] - 0.5 * tt
+    w_in = np.sqrt(np.clip(r0 * r0 - V2 * V2, 0, None)) - xb - 0.03
+    W_LO = -0.5 * tt + (w_in + 0.5 * tt) * (s_ * s_ * (3 - 2 * s_))  # smoothstep: tangent into the sheet
+    band_in = max(band_in, float(-W_LO.min()) - 0.5 * tt)
+
+    R_FOOT = 0.06 + (0.45 * p["t_shoulder"] - 0.06) * s_            # the foot rounds like the band it stands on
 
     def field(U, V, W, sl):
         w0 = W_LO[sl][:, :, None]
         w1 = 0.5 * tt + (0 if H is None else 0.35)
-        r = 0.06
+        r = np.minimum(R_FOOT[sl][:, :, None], 0.49 * (w1 - w0))
         qx = d2[sl][:, :, None] + r
         qw = np.abs(W - 0.5 * (w0 + w1)) - (0.5 * (w1 - w0) - r)
         base = np.hypot(np.maximum(qx, 0), np.maximum(qw, 0)) + np.minimum(np.maximum(qx, qw), 0) - r
@@ -266,16 +279,17 @@ def build_shank(p):
         body = np.maximum(outer, ends)
         if not p["hollow"]:
             return body
-        # the U channel from the finger side: skin over it, lips each side, solid over the sizing bar; over the
-        # last END_TAPER_DEG the lips and walls thin away, so the band ends as its skin and runs on as the fans
-        fade = np.clip(r0 * ((math.pi - ths) - np.abs(th - math.pi)) / (r0 * math.radians(END_TAPER_DEG)), 0, 1)
-        cw = hw - p["lip"] * fade - 0.02 * (1 - fade)
+        # the U channel from the finger side: skin over it, lips each side, solid over the sizing bar and over the
+        # last END_SOLID_DEG before the shoulders, where the band runs on solid into the fans' feet
+        cw = hw - p["lip"]
         rcc = 0.25
         cx = np.abs(V) - (cw - rcc)
         cz = W - (T - p["skin"] - rcc)
         chan = np.hypot(np.maximum(cx, 0), np.maximum(cz, 0)) + np.minimum(np.maximum(cx, cz), 0) - rcc
         bar = r0 * (math.radians(p["bar_deg"]) - np.abs(th - math.pi))
         chan = -RL.smooth_union(-chan, -bar, 0.3)                    # the channel ends round over the bar
+        end = r0 * (np.abs(th - math.pi) - ((math.pi - ths) - math.radians(END_SOLID_DEG)))
+        chan = -RL.smooth_union(-chan, -end, 0.3)                    # ... and before the shoulders
         return -RL.smooth_union(-body, chan, 0.12)                    # body minus channel, its edges rounded
     return RL.chart_solid(ch, field, lo, hi, vox)
 
@@ -304,19 +318,30 @@ KISS_MM = 2e-4   # separate_kisses: how far two touching sheets' shared position
 def separate_kisses(mesh, d: float = KISS_MM):
     """Where two parts of the union only touch (a wire tangent to a plate), manifold3d keeps two vertices at one
     position: right in memory, but an STL reader welds them into an edge of four faces. Every such vertex moves d
-    inward along its own normal, so the touching sheets sit 2 d apart and the delivered STL stays watertight."""
+    inward along its own normal (or, where the copies share a normal, towards its own faces' centroid), so the
+    touching sheets sit apart and the delivered STL stays watertight."""
     import trimesh
-    V = np.asarray(mesh.vertices, np.float64)
-    key = np.ascontiguousarray(V.astype(np.float32)).view(np.dtype((np.void, 12))).ravel()
-    _, inv, cnt = np.unique(key, return_inverse=True, return_counts=True)
-    dup = cnt[inv] > 1
-    if not dup.any():
-        return mesh
-    m = trimesh.Trimesh(V, mesh.faces, process=False)
-    N = m.vertex_normals
-    V = V.copy()
-    V[dup] -= d * N[dup]
-    return trimesh.Trimesh(V, mesh.faces, process=False)
+    V = np.asarray(mesh.vertices, np.float64).copy()
+    F = np.asarray(mesh.faces)
+    for it in range(4):
+        key = np.ascontiguousarray(V.astype(np.float32)).view(np.dtype((np.void, 12))).ravel()
+        _, inv, cnt = np.unique(key, return_inverse=True, return_counts=True)
+        dup = np.nonzero(cnt[inv] > 1)[0]
+        if not len(dup):
+            break
+        m = trimesh.Trimesh(V, F, process=False)
+        if it == 0:
+            V[dup] -= d * m.vertex_normals[dup]
+        else:  # towards the centroid of its own faces: two copies never share their faces
+            cen = m.triangles_center
+            acc = np.zeros((len(V), 3))
+            n = np.zeros(len(V))
+            for k in range(3):
+                np.add.at(acc, F[:, k], cen)
+                np.add.at(n, F[:, k], 1)
+            to = acc[dup] / n[dup, None] - V[dup]
+            V[dup] += d * to / np.maximum(np.linalg.norm(to, axis=1, keepdims=True), 1e-12)
+    return trimesh.Trimesh(V, F, process=False)
 
 
 def finish_mesh(mesh):

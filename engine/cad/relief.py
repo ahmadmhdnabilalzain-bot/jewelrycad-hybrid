@@ -45,8 +45,8 @@ SQ3 = math.sqrt(3.0)
 # the flower-of-life sheet of the TAKIM 6 R designer ring (sections, analysis/track_j/README.md §J2): circles of
 # radius 2.52 on a triangular lattice of the same spacing, so the pattern repeats every R x sqrt 3 = 4.37 mm (the
 # crescents pierce one lattice class in three); sheet 0.30, webs >= 0.27, crescent holes ~0.64 mm2, outlines
-# engraved 0.07 deep
-FOL = {"R": 2.52, "line_w": 0.24, "crescent": 0.62, "tri_margin": 0.04, "engrave": 0.07, "engrave_w": 0.12,
+# engraved 0.07 deep and ~0.2 wide
+FOL = {"R": 2.52, "line_w": 0.24, "crescent": 0.62, "tri_margin": 0.04, "engrave": 0.07, "engrave_w": 0.20,
        "sheet": 0.30, "edge_r": 0.06}
 
 
@@ -627,7 +627,8 @@ def pierced_plate(chart, outline, motif: FlowerOfLife, lo, hi, thickness: float 
         if engrave else None
     top = w0 + thickness
     if engrave:
-        g = engrave * np.clip(1 - (lines / (0.5 * engrave_w)) ** 2, 0, None)
+        # a graver's round-bottomed line, C1 at its edges (cos^2): no kink for the tessellation to bead along
+        g = engrave * np.cos(0.5 * np.pi * np.clip(lines / (0.5 * engrave_w), 0, 1)) ** 2
         g = np.where(d_out < -0.3, g, 0.0)
 
     def field(U, V, W, sl):
