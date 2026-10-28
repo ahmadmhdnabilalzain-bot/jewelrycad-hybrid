@@ -34,7 +34,10 @@ numbers (R6). Everything below the "generated" marker is written by one command 
     design that runs out of time ends `escalated` (its failing checks are those of its closest attempt) or
     `crashed`: both are failures.
 - **Resumable.** Each lane's bundle (`analysis/launch_gate/local/sb2/lane-<n>.json`) is rewritten after every
-  design. After a pause, `jobs/sb2_lane.sh <n> "<ids>"` runs `launch_gate_local.py run ... --resume`, which skips
+  design. After a pause, `tools/scoreboard_lanes/sb2_lane.sh 1 "H2 H4 H6 CB01 CB03 CB05 CB07 CB09
+  CB12 CB14 CB17 CB19 CB21 CB23 fivestone rg154 rg173 rg230 scrollband mermaid neck10010 N1 N3 N5 N7"` and
+  `... sb2_lane.sh 2 "H1 H3 H5 H7 CB02 CB04 CB08 CB10 CB11 CB13 CB16 CB18 CB20 CB22 ring008 rg112 rg168 rg193 pavedome
+  glbr0031 N2 N4 N6 N8"` (one each, `nohup setsid`) run `launch_gate_local.py run ... --resume`, which skips
   the designs that the bundle already holds (it refuses a different engine) and re-fetches the cached inputs if
   the container is new.
 - **Part C / designer-file comparison**: agent 15's `analysis/designer_vs_ours/scripts/measure.py` (the same calls on
