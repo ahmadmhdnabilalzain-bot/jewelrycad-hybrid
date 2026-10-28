@@ -627,6 +627,55 @@
     "stones_per_petal": 0
    }
   },
+  "d17b9bf33d711be0": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "wide",
+    "centre_orientation": "north_south",
+    "centre_stones": 1,
+    "defects": "the halo now sits on the risen shoulders, but in the front view the bezel cup's lower wall still shows as a rectangle between them (the cup is wider than the band); the shoulders climb to the halo in lumpy facets (hero zoom 2)",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "low",
+    "head_outline": "round",
+    "head_rails": 0,
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 4,
+    "pave_rows": 1,
+    "pave_size": "half",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track C session, round 1 with the socket (shoulders wrap the cup), halo skirt and bezel rim step: halo sits on the shoulders (head low, photo flush); cup wall still visible from the front",
+   "photo": {
+    "band_layout": "single",
+    "band_width": "wide",
+    "centre_orientation": "north_south",
+    "centre_stones": 1,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "flush",
+    "head_outline": "round",
+    "head_rails": 0,
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 6,
+    "pave_rows": 1,
+    "pave_size": "half",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "e02bf28959a4126a": {
    "cad": {
     "band_layout": "single",
