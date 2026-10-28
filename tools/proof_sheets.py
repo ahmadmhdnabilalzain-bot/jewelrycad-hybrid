@@ -68,9 +68,16 @@ def delivered(jd: Path):
 
 
 def render(mesh, gems, metal: str, out: Path, preset: str, views, options):
+    """The named views in each option folder, as render_job lays them out, but without its alternate-angle re-shoot
+    (a proof shows the fixed views; the re-shoot of a non-catalogue set doubled the time)."""
     import render as R
-    return R.render_job(mesh, gems, out, metal=metal, preset=preset, views=list(views), options=options,
-                        conventional=True, seats=[], invent_stones=False, name=out.name)
+    import seat_stones as SS
+    stones, _ = SS.fill(mesh, list(gems), material=R.gem_key(gems[0].material if gems else "diamond"), seats=[],
+                        invent=False)
+    for opt in options:
+        job = R.RenderJob(mesh, stones, R.metal_key(metal), preset=preset, views=list(views), name=f"{out.name}/{opt}",
+                          show_stones=opt == "with_stones", conventional=True)
+        R.render(job, out / opt, vision=R.vision_provider(None))
 
 
 def view_png(d: Path, view: str) -> Path | None:
@@ -85,23 +92,30 @@ def view_png(d: Path, view: str) -> Path | None:
 
 
 def crops(hero: Path, n: int = 3) -> list:
-    """n crops of CELL px at the render's own pixels (100 %): the head, and the two shoulders."""
+    """n crops of CELL px at the render's own pixels (100 %): the n busiest windows on the piece (most edge
+    detail, at least a quarter metal or stone), never overlapping."""
     import numpy as np
     from PIL import Image
     im = Image.open(hero).convert("RGB")
-    a = np.asarray(im).astype(int)
+    a = np.asarray(im).astype(float)
     bg = np.median(np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3)]), 0)
-    ys, xs = np.nonzero(np.abs(a - bg).sum(2) > 45)
-    if len(xs) == 0:
-        return []
-    x0, x1, y0, y1 = np.percentile(xs, 2), np.percentile(xs, 98), np.percentile(ys, 2), np.percentile(ys, 98)
-    w, h = x1 - x0, y1 - y0
-    centres = [((x0 + x1) / 2, y0 + 0.18 * h), (x0 + 0.22 * w, y0 + 0.5 * h), (x1 - 0.22 * w, y0 + 0.5 * h)][:n]
-    out = []
-    for cx, cy in centres:
-        l = int(min(max(cx - CELL / 2, 0), im.width - CELL))
-        t = int(min(max(cy - CELL / 2, 0), im.height - CELL))
-        out.append(im.crop((l, t, l + CELL, t + CELL)))
+    fg = np.abs(a - bg).sum(2) > 45
+    g = np.asarray(im.convert("L"), float)
+    edge = np.abs(np.diff(g, axis=0))[:, :-1] + np.abs(np.diff(g, axis=1))[:-1, :]
+    step = CELL // 2
+    cand = []
+    for t in range(0, im.height - CELL + 1, step):
+        for l in range(0, im.width - CELL + 1, step):
+            f = fg[t:t + CELL, l:l + CELL].mean()
+            if f >= 0.25:
+                cand.append((edge[t:t + CELL - 1, l:l + CELL - 1].mean() * f, l, t))
+    out, taken = [], []
+    for _, l, t in sorted(cand, reverse=True):
+        if all(abs(l - l2) >= CELL or abs(t - t2) >= CELL for l2, t2 in taken):
+            taken.append((l, t))
+            out.append(im.crop((l, t, l + CELL, t + CELL)))
+        if len(out) == n:
+            break
     return out
 
 
@@ -113,7 +127,7 @@ def verdicts(key: str, jd: Path) -> list[str]:
         lines.append(f"judge (rubric v3, session): {j['verdict']}, weighted {j['weighted']}, min axis {j['min_axis']}")
         lines.append("  " + ", ".join(f"{k} {v}" for k, v in j["axes"].items()))
         if j.get("reason"):
-            lines.append("  " + j["reason"][:150])
+            lines.append("  " + j["reason"][:240])
     else:
         lines.append("judge: not judged")
     rep = json.loads((jd / "job_report.json").read_text()) if (jd / "job_report.json").exists() else {}
@@ -166,11 +180,11 @@ def sheet(key: str, photo: Path, pre: Path, final: Path | None, lines: list, out
     for c, im in enumerate(crops(hero) if hero else []):
         put(im, c, 2, f"final hero, 100 % crop {c + 1}", fit=False)
     x, y = 3 * CELL + 8, 60 + 2 * (CELL + PAD) + PAD
+    import textwrap
     for ln in lines:
-        d.text((x, y), ln[:62], fill="black", font=font)
-        y += 24
-        if len(ln) > 62:
-            d.text((x + 16, y), ln[62:122], fill="black", font=font)
+        indent = len(ln) - len(ln.lstrip())
+        for k, part in enumerate(textwrap.wrap(ln.strip(), 52 - indent) or [""]):
+            d.text((x + 10 * indent + (16 if k else 0), y), part, fill="black", font=font)
             y += 24
     S.save(out, quality=90)
     return S
