@@ -9,6 +9,7 @@ without Blender; this file only turns the config into Blender data. Units: 1 Ble
 """
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
@@ -408,6 +409,38 @@ def setup_render(r: dict):
     sc.view_settings.exposure = r["exposure"]
 
 
+def setup_device(c) -> dict:
+    """Cycles' compute device. $JEWELRY_CYCLES_DEVICE: unset or CPU (the default: nothing changes), GPU (OptiX, else
+    CUDA, else the CPU), or OPTIX / CUDA alone. Samples, denoiser and resolution stay as setup_render set them; the
+    remote renderer (render/replicate) sets GPU. Returns what was used, for the timings."""
+    want = os.environ.get("JEWELRY_CYCLES_DEVICE", "CPU").upper()
+    if want == "CPU":
+        return {"device": "CPU"}
+    try:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+    except (KeyError, AttributeError) as e:
+        print(f"[scene] no Cycles preferences ({e}): CPU", flush=True)
+        return {"device": "CPU", "requested": want}
+    for kind in (("OPTIX", "CUDA") if want == "GPU" else (want,)):
+        try:
+            prefs.compute_device_type = kind
+            prefs.get_devices()
+        except (TypeError, ValueError, RuntimeError) as e:
+            print(f"[scene] {kind}: {e}", flush=True)
+            continue
+        gpus = [d for d in prefs.devices if d.type == kind]
+        if not gpus:
+            continue
+        for d in prefs.devices:
+            d.use = d.type == kind  # the GPUs alone: a CPU thread beside them only slows the tiles down
+        c.device = "GPU"
+        names = [d.name for d in gpus]
+        print(f"[scene] Cycles on {kind}: {names}", flush=True)
+        return {"device": "GPU", "compute": kind, "gpus": names, "requested": want}
+    print(f"[scene] no {want} device: CPU", flush=True)
+    return {"device": "CPU", "requested": want}
+
+
 def set_format(sc, fmt: str):
     st = sc.render.image_settings
     st.file_format = fmt
@@ -620,6 +653,7 @@ def main():
     t0 = time.time()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     setup_render(cfg["render"])
+    device = setup_device(bpy.context.scene.cycles)
     mapping = setup_world(cfg["world"])
     pieces = []
     for o in cfg["objects"]:
@@ -642,7 +676,7 @@ def main():
     cam_data.clip_end = cfg["render"]["clip_end"]
     cam_data.sensor_fit = "HORIZONTAL"
     lights = {}
-    timings = {"build_s": round(time.time() - t0, 2), "views": {}}
+    timings = {"build_s": round(time.time() - t0, 2), "views": {}, "device": device}
     for c in cfg["cameras"]:
         t = time.time()
         cam_data.lens = c["lens_mm"]

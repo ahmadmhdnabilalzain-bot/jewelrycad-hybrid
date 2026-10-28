@@ -1,0 +1,15 @@
+# The renderer's environment: the same bpy as render/requirements.txt and the engine packages render_job imports,
+# at the uv.lock versions (stage.py checks bpy against render/requirements.txt).
+bpy==5.1.2
+numpy==2.5.4
+trimesh==5.1.1
+scipy==1.18.1
+pillow==13.0.0
+manifold3d==3.5.4
+rhino3dm==8.35.0
+pyyaml==6.0.3
+rtree==1.4.1
+shapely==2.2.0
+networkx==3.7
+scikit-image==0.26.0
+requests==2.34.2

@@ -1948,7 +1948,8 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
         report = {"name": job.name, "kind": cfg["kind"], "studio": cfg.get("studio"), "metal": cfg["metal"],
                   "metal_label": METALS[cfg["metal"]]["label"],
                   "preset": job.preset, "stones": len(job.stones), "faces": int(len(job.metal_mesh.faces)),
-                  "prepare_s": round(t1 - t0, 2), "scene_build_s": timings.get("build_s"), "views": []}
+                  "prepare_s": round(t1 - t0, 2), "scene_build_s": timings.get("build_s"),
+                  "device": timings.get("device"), "views": []}
         for c in cfg["cameras"]:
             if c["name"].startswith("turn_"):
                 continue
@@ -2040,6 +2041,11 @@ def job_renders(report: dict, out_dir) -> list[Path]:
 OPTIONS = ("with_stones", "metal_only")  # founder, ledger #53: "the render should be in 2 options"
 
 
+def remote_render() -> bool:
+    """render_job on Replicate (render/remote.py) instead of the local Blender: $JEWELRYCAD_RENDER=replicate."""
+    return os.environ.get("JEWELRYCAD_RENDER", "local").strip().lower() == "replicate"
+
+
 def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: str | None = None,
                exposure: float = 0.0, reframe: bool = False, turntable: int = 0, name: str = "design",
                kind: str | None = None, vision=None, stone_material: str | None = None, seats=None,
@@ -2056,7 +2062,15 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
     "final". `exposure` and `reframe` come from the retry ladder. `vision`: see `vision_provider` (default
     $JOB_RENDER_VISION); a view the render judge REJECTs is never offered. invent_stones=False (engine/job.py, #285):
     only the job's own placements, a seat without one stays empty and fails the gate. conventional=True: the mesh
-    is already in the engine/cad FRAME, so no pose guess (RenderJob.conventional)."""
+    is already in the engine/cad FRAME, so no pose guess (RenderJob.conventional).
+    $JEWELRYCAD_RENDER=replicate: the same call runs on a Replicate GPU (render/remote.py) and its files land here
+    exactly as a local render writes them; unset (the default), Blender runs here."""
+    if remote_render():
+        import remote
+        return remote.render_job_remote(mesh, gems, out_dir, metal=metal, karat=karat, preset=preset,
+                                        exposure=exposure, reframe=reframe, turntable=turntable, name=name, kind=kind,
+                                        vision=vision, stone_material=stone_material, seats=seats, options=options,
+                                        views=views, invent_stones=invent_stones, conventional=conventional)
     import seat_stones as SS
     out_dir = Path(out_dir)
     material = stone_material or (gems[0].material if gems else "diamond")

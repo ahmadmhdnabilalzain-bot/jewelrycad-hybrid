@@ -12,3 +12,4 @@ data/
 jobs/
 regression/
 .cache/
+/build/
