@@ -2638,6 +2638,55 @@
     "stones_per_petal": 0
    }
   },
+  "6afc99629962444b": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "thin",
+    "centre_orientation": "kite",
+    "centre_stones": 1,
+    "defects": "the band's pave is smaller against the band than the photo's",
+    "front_lines": 1,
+    "head": "prong",
+    "head_height": "medium",
+    "head_outline": "square",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 10,
+    "pave_rows": 1,
+    "pave_size": "half",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track H session, round 1 (2026-10-27): kite-set princess, no rails, thin band, pave half way round, as the photo",
+   "photo": {
+    "band_layout": "single",
+    "band_width": "thin",
+    "centre_orientation": "kite",
+    "centre_stones": 1,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "prong",
+    "head_height": "medium",
+    "head_outline": "square",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 10,
+    "pave_rows": 1,
+    "pave_size": "most",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "6cbe7e329d97c316": {
    "cad": {
     "band_layout": "single",
