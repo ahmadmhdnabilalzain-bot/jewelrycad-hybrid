@@ -51,6 +51,7 @@ GAUGE = {
 CHORD_MM = 0.0025     # tube facets: the sagitta of a facet across the wire (the sunflower file's chord p95 is 4 um)
 MIN_SIDES = 16        # never fewer facets round a wire (16: a 22.5 deg turn, under the designers' 25-35 deg p95)
 STEP_MM = 0.25        # a bar mapped onto a curved chart is split this fine (chord ~13 um, detail edge ~0.18)
+SIMPLIFY_MM = 1e-4    # collapse tolerance on the finished wire solid (0.1 um: lossless at any printer resolution)
 MAX_EDGE_MM = 0.6     # plan.to_mesh's edge split for a wire solid: a tube's facets are 0.25 long and stay as built
 NODE_SHIFT = 0.08     # x the wire: alternate lattice chains' offset along the sheet normal (20 um at 0.25)
 NODE_OVER_WIRE = 1.12  # a bead at every lattice node of degree >= 3: the bars meet in it, not in knife seams
@@ -914,7 +915,7 @@ def cage_shank(net: Net, p: dict) -> dict:
     out = []
     # side rails: closed loops round the finger, the plate sits on them
     # each side rail one oval wire rd wide spanning the band's depth (011: 0.60 x 0.88-1.09), just off the bore
-    depth = max(rd, t - 0.06)
+    depth = max(rd, min(t - 0.06, float(p.get("rail_depth", 99.0))))
     rc = r0 + 0.03 + depth / 2
     radial = np.c_[np.sin(th), np.zeros_like(th), -np.cos(th)]
     for side in (-1, 1):
@@ -1248,10 +1249,10 @@ LATTICE_FLOWER = {
     "centre": {"kind": "lattice_dome", "R": 3.4, "z": 11.6, "cap_deg": 90, "cell": 0.9},
     "rings": [{"kind": "lattice", "n": 10, "length": 17.0, "width": 21.0, "base_w": 2.0, "rise": 36, "rise_alt": 16,
                "alt": 0.6, "curl": 0.07, "cup": 5.5, "cup_tip": 10.0, "twist": 25, "yaw": 20, "cell": 1.55,
-               "pattern": "asanoha", "rail_d": 0.55, "rib": True, "strip": 1.8, "echo": 2.2},
+               "pattern": "asanoha", "rail_d": 0.55, "rib": True, "strip": 1.8, "echo": 2.2, "bar_step": 0.3},
               {"kind": "lattice", "n": 5, "length": 9.5, "width": 9.0, "base_w": 1.5, "rise": 72, "curl": 0.05,
                "cup": 2.8, "cup_tip": 4.0, "twist": 20, "yaw": 15, "cell": 1.4, "alt": 0.0, "rail_d": 0.5,
-               "phase": 18, "pattern": "asanoha"}],
+               "phase": 18, "pattern": "asanoha", "bar_step": 0.3}],
     "shank": {"w_bottom": 3.6, "w_top": 4.6, "t": 1.0, "rail_d": 0.6, "grid_u": 0.65, "grid_v": 0.65,
               "plate_deg": 40, "plate_w": 3.34, "plate_t": 1.4},
 }
@@ -1269,7 +1270,8 @@ GRANULE_FLOWER = {
     "rim": {"a": 7.6, "b": 7.5, "z": 13.5, "rope": True, "strand_d": 0.32},
     "gallery": {"from_deg": 122, "z_top": 13.5, "loop_w": 1.1, "d": 0.45, "rope_top": True},
     "shank": {"w_table": [[0, 3.2], [40, 4.0], [80, 5.4], [115, 6.1], [150, 14.6], [180, 15.3]], "t": 1.06,
-              "rail_d": 0.45, "grid_u": 1.4, "grid_v": 1.3, "inner_lift": 0.55, "mid_rails": 2, "mid_rope": True,
+              "rail_d": 0.45, "rail_depth": 0.7, "grid_u": 1.4, "grid_v": 1.3, "inner_lift": 0.55, "mid_rails": 2,
+              "mid_rope": True,
               "strand_d": 0.3, "plate_deg": 20, "plate_w": 3.05, "plate_t": 1.06},
 }
 FLOWER_WORDS = ("flower", "sunflower", "daisy", "rose", "lotus", "blossom", "floral", "petal", "chrysanthemum")
@@ -1495,9 +1497,14 @@ def build_from_intent(d: dict, report: list):
     from cad.types import Part
     p = params_of(d)
     he, sh, rep = head_and_shank(p)
-    bore = m3d.Manifold.cylinder(200.0, p["id_mm"] / 2, p["id_mm"] / 2, 512, True).rotate([90.0, 0.0, 0.0])
+    r0 = p["id_mm"] / 2
+    n = max(256, int(math.pi / math.acos(1 - 0.005 / r0)))   # plan.union's own bore, so its cut is a no-op
+    bore = m3d.Manifold.cylinder(200.0, r0, r0, n, True).rotate([90.0, 0.0, 0.0])
     solid = (he + sh) - bore
     solid, cr = connect(solid)
+    # the booleans of thousands of wires leave edges a fraction of a micron long: collapsed (the surface moves
+    # under SIMPLIFY_MM), so a float32 STL welded at 1e-5 (castability, any slicer) stays one closed solid
+    solid = solid.simplify(SIMPLIFY_MM)
     c = rep["counts"]
     report.append({"element": "shank", "built": f"shank.cage: {c.get('shank_rails', 0)} rails, {c.get('shank_bars', 0)} "
                                                 f"cross wires, {c.get('ropes', 0)} ropes, sizing plate"})
