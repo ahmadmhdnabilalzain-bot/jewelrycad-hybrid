@@ -824,16 +824,21 @@ def versions(mesh, karat: str = "18k", category: str | None = None, piece_type: 
         rec = _unchanged(f, karat, "recommended", "recommended scoop failed castability: metal as built")
         rec.checks["rejected_castability"] = bad
         _cast_ok(f, rec)
-    cands = [lighten(f, s, karat, "lightest") for s in strategies or default_strategies(f, category, piece_type,
-                                                                                      openwork)]
-    cands = sorted((r for r in cands if r.checks["passed"] and r.volume_mm3 < rec.volume_mm3),
-                   key=lambda r: r.volume_mm3)
+    cands = []
+    for s in strategies or default_strategies(f, category, piece_type, openwork):
+        r = lighten(f, s, karat, "lightest")
+        if r.checks["passed"] and r.volume_mm3 < rec.volume_mm3:  # a dropped one frees its solid now, not at the end
+            cands.append(r)                                       # (CB18: 4.2 M faces a candidate, #376)
+        del r
+    cands.sort(key=lambda r: r.volume_mm3)
     best, rejected = None, []
-    for r in cands:
+    while cands:
+        r = cands.pop(0)                                         # tried candidates are released as they fail
         if not castability or _cast_ok(f, r):
             best = r
             break
         rejected.append({"strategy": r.strategy, "castability": r.checks["castability"]})
+    del cands
     if best is None:
         best = LightenResult(rec.strategy, karat, "lightest", rec.manifold, rec.volume_in_mm3, rec.volume_mm3,
                              rec.params, {**rec.checks, "note": "no lighter safe option than recommended"})
