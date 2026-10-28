@@ -408,6 +408,7 @@ def build_halo(d: dict, e: dict, centre_el: dict, centre_frame: np.ndarray, kara
 
 HALO_SKIRT_MM = 0.5  # the wall that carries a halo's outline down to the finger curve
 HALO_SKIRT_SINK_MM = 0.2  # ... into the band's top, so they fuse
+HALO_SKIRT_DROP_MM = 1.5  # ... when the band's top is at most this far under the plate (H1 on posts: a solid drum)
 
 
 def halo_skirt(halo: Part, r_band: float | None = None) -> Part | None:
@@ -422,6 +423,8 @@ def halo_skirt(halo: Part, r_band: float | None = None) -> Part | None:
         return None
     zt = float(hm.bounding_box()[2])  # the plate's underside at the head: the wall's top
     rb = zt if r_band is None else min(zt, r_band - HALO_SKIRT_SINK_MM)  # the wall's bottom, concentric with the band
+    if zt - rb > HALO_SKIRT_DROP_MM:  # a halo standing higher keeps its own curve: a gallery that deep read as a drum
+        rb = zt
     foot = hm.project().hull()
     wall = foot - foot.offset(-HALO_SKIRT_MM, m3d.JoinType.Round)
     slab = m3d.Manifold.extrude(wall, zt - rb + 4.0 + 0.1).translate([0.0, 0.0, rb - 4.0])
@@ -906,8 +909,9 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
     w_new = np.asarray(fine["w"], float)
     for cup in cups:  # the shoulders flare to a cup wider than the band: its wall would stand bare beside them
         x0, y0, z0, x1, y1, _ = cup.bounding_box()
-        if z0 > float(fine["r_in"][0] + fine["t"][0]) + SH.RISE_MAX_MM:
-            continue  # a cup the shoulders cannot reach stands on its posts over the band as it is
+        if z0 > float(fine["r_in"][0] + t_new[0]) + SH.RISE_SINK_MM:
+            continue  # a cup the band does not meet stands on its posts over the band as it is (flared under it, the
+            # shoulders were blocky wings under a floating cup: H1 before its head was lowered)
         a_h = math.degrees(math.atan2(max(abs(x0), abs(x1)), float(fine["r_in"][0] + t_new[0])))
         k = np.clip((a_h + SHOULDER_FLARE_DEG - th) / SHOULDER_FLARE_DEG, 0.0, 1.0)
         k = k * k * (3 - 2 * k)
