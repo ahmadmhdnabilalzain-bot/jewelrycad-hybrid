@@ -90,6 +90,12 @@ def main(argv=None):
     else:
         rec = run(c, Path(a.bundle), Path(a.out), a.timeout, a.model)
         print(json.dumps({k: rec.get(k) for k in ("id", "status", "error", "metrics", "cost_estimate_usd")}, indent=1))
+        t = json.loads((Path(a.out) / "timing.json").read_text()) if (Path(a.out) / "timing.json").exists() else {}
+        if t:  # the job log is readable where the artifact is not
+            print(json.dumps({k: t.get(k) for k in ("device", "compute", "gpu", "bpy", "wall_s", "render_s",
+                                                    "seconds_per_view")}, indent=1))
+            print(json.dumps({p["pass"]: p.get("cycles") for p in t.get("passes", [])}))
+            print("fallbacks:", (t.get("cycles_device") or {}).get("fallbacks"))
         if rec.get("status") != "succeeded":
             logs = (rec.get("logs") or "").splitlines()
             print(f"--- prediction logs (last {min(LOG_TAIL, len(logs))} of {len(logs)} lines) ---")
