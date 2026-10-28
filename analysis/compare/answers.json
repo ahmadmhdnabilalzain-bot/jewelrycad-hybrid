@@ -1647,6 +1647,55 @@
     "stones_per_petal": 0
    }
   },
+  "2195c9d669f8a9fd": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "thin",
+    "centre_orientation": "none",
+    "centre_stones": 0,
+    "defects": "the butterfly is larger and its wing walls heavier than the photo's; both wing pairs about the same size where the photo's stone-set pair is smaller",
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "medium",
+    "head_outline": "irregular",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motif_pose": "tilted",
+    "motifs": 1,
+    "pave": "motif_only",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track H session, proof pass on the merged head (track E butterfly), round 0 (2026-10-28): open tilted wire-loop wings as the photo, a little large and heavy",
+   "photo": {
+    "band_layout": "single",
+    "band_width": "thin",
+    "centre_orientation": "none",
+    "centre_stones": 0,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "medium",
+    "head_outline": "irregular",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motif_pose": "tilted",
+    "motifs": 1,
+    "pave": "motif_only",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "25a1c87911814d63": {
    "cad": {
     "band_layout": "single",
