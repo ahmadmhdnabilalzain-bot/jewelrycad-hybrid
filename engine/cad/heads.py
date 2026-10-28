@@ -528,6 +528,10 @@ def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double
                                      "prong_d": round(pd, 3), "basket_z": round(base_z, 3)})
 
 
+HALO_EDGE_MM = 0.12  # a halo plate's top edges: the intent's surface.edge_radius when it gives one
+BEZEL_RIM_STEP = 0.1  # a bezel's open back stays this far inside its seat cone's rim: a flat step under the bearing
+
+
 def bezel_head(shape: str, L: float, W: float, wall: float | None = None, height: float | None = None,
                karat: int = 18, material: str = "diamond", name: str = "bezel") -> Part:
     """A full bezel: a wall of `wall` mm around the girdle (karat floor), rising `bezel_lip` above the girdle top
@@ -546,8 +550,11 @@ def bezel_head(shape: str, L: float, W: float, wall: float | None = None, height
     bottom = top - height
     outer = outline_wire(shape, L, W, bottom, HEAD_RULES["fit"] + wall)
     body = cq.Solid.extrudeLinear(cq.Face.makeFromWires(outer), cq.Vector(0, 0, height))
-    inner = outline_wire(shape, L, W, bottom - 0.1, -HEAD_RULES["bezel_ledge"])
-    back = cq.Solid.extrudeLinear(cq.Face.makeFromWires(inner), cq.Vector(0, 0, -bottom + 0.1))  # open back to z = 0
+    # the open back to z = 0, inside the seat cone's rim (cone_rim_ratio x the outline, less BEZEL_RIM_STEP): cut at the
+    # ledge (outline - 0.3) it ran under the rim and left a 41 deg knife-edge ring of metal round the bearing (H1:
+    # castability 'wire' patches of 0.04-0.08 mm at r 3.0 on an 8.1 mm round, a gauges FAIL at some sample seeds)
+    inner = _scaled(outline_wire(shape, L, W), seats.RULES["cone_rim_ratio"] - 2 * BEZEL_RIM_STEP / W, bottom - 0.1)
+    back = cq.Solid.extrudeLinear(cq.Face.makeFromWires(inner), cq.Vector(0, 0, -bottom + 0.1))
     metal = cq.Workplane("XY").add(body).cut(cq.Workplane("XY").add(back))
     metal = metal.faces(">Z").edges().fillet(min(0.12, wall * 0.25))
     cut = seat_cutter(shape, L, W, depth=height + 1.0, hole_ratio=None, clear_above=HEAD_RULES["bezel_lip"] + 1.0)
@@ -557,12 +564,13 @@ def bezel_head(shape: str, L: float, W: float, wall: float | None = None, height
 
 
 def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows: int = 1,
-              retention: str = "beads", karat: int = 18, material: str = "diamond", name: str = "halo") -> Part:
+              retention: str = "beads", karat: int = 18, material: str = "diamond", name: str = "halo",
+              edge: float | None = None) -> Part:
     """A halo of melee around ANY centre outline: the melee girdles on the centre outline grown by
     halo_gap + melee/2 (row 2 further out), evenly spaced at melee + melee_gap along it, each in its own seat on a
     halo plate that follows the outline, held by shared beads between neighbours (retention='beads', 2 per gap:
     inner and outer edge) or shared claws ('claws'). The halo plate's top is the melee seat plane, set so the melee
-    tables sit just under the centre's girdle (CONVENTIONS §3 halo tiers)."""
+    tables sit just under the centre's girdle (CONVENTIONS §3 halo tiers). edge: the plate's top edge round."""
     L, W = dims(shape, L, W)
     melee_d = float(seats.snap_stone(melee_d or max(0.9, min(1.5, 0.18 * W))))
     gap, mg = HEAD_RULES["halo_gap"], HEAD_RULES["melee_gap"]
@@ -605,7 +613,7 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
     ring = (cq.Workplane("XY").add(cq.Solid.extrudeLinear(cq.Face.makeFromWires(outer), cq.Vector(0, 0, plate)))
             .cut(cq.Workplane("XY").add(cq.Solid.extrudeLinear(cq.Face.makeFromWires(inner),
                                                              cq.Vector(0, 0, plate + 0.2)))))
-    ring = ring.faces(">Z").edges().fillet(0.12)
+    ring = ring.faces(">Z").edges().fillet(min(HALO_EDGE_MM if edge is None else edge, 0.4 * plate))
     for bdz in beads:
         ring = ring.union(bdz)
     return Part(name, "setting", ring, stones, cutters=cutters,

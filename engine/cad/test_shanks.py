@@ -89,6 +89,19 @@ print(f'taper: bottom W {np.ptp(bot[:, 2]):.3f} T {-bot[:, 1].min() - us7 / 2:.3
 assert abs(np.ptp(bot[:, 2]) - 2.0) < 0.05 and abs(np.ptp(head[:, 2]) - 3.6) < 0.05, 'taper widths'
 assert abs(head[:, 1].max() - (us7 / 2 + 2.3)) < 0.02 and abs(-bot[:, 1].min() - (us7 / 2 + 1.7)) < 0.02, 'taper T'
 
+# every profile's sweep (as cad.plan sweeps a band) meets the quality gate's printer bar: facets turn <= 5 deg (H1's
+# flat band read 6.25 deg along its top while its corners were OCC fillets on the section wire)
+import detail_metrics as DM  # noqa: E402
+import seats  # noqa: E402
+
+th = np.arange(80.0, 280.01, 5.0)
+for prof in ('flat', 'knife', 'd', 'comfort'):
+    seg = {"theta": th, "w": np.full(len(th), 4.0), "t": np.full(len(th), 1.87), "y": np.zeros(len(th)),
+           "r_in": np.full(len(th), us7 / 2)}
+    turn = DM.measure(seats.manifold_to_trimesh(C.sweep_path(seg, prof, 0.1)))['turn_surface_deg']
+    print(f'{prof} sweep: turn p95 {turn} deg')
+    assert turn <= DM.PRINTER['turn_deg'], f'{prof} sweep turns {turn} deg > the printer bar'
+
 # 3. pavé shank: a row of real seats over 120 deg of the head side, one StonePlacement per seat, each on the band's
 #    top and facing out; the band carries the stone + 2 x 0.3
 part, m = check(C.ShankParams('plain', us7, family='pave', pave_mm=1.3, width_top=2.2), stones=15)
