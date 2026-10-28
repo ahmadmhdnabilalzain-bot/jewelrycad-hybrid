@@ -39,14 +39,14 @@ import numpy as np
 # --- Designer gauges -------------------------------------------------------------------------------------------
 # EE1/EE2 (A1 notes; analysis/track_k/measure.py on both files with the same tool as the engine's builds)
 GAUGE = {
-    # the plait skin: one fused sheet, its strands crease-free ridges 0.25 apart standing 0.04 proud (EE: strands
-    # 0.22-0.27 across, separate round wires). The sheet keeps 0.26-0.34 thick everywhere and its ridges read as
+    # the plait skin: one fused sheet, its strands crease-free ridges 0.25 apart standing 0.05 proud (EE: strands
+    # 0.22-0.27 across, separate round wires). The sheet keeps 0.26-0.36 thick everywhere and its ridges read as
     # features, not plain metal, because the quality gate's two polish reads demand it: a fused skin 0.20-0.25 thick
-    # reads 40-70 µm against finish_metrics' 20 µm bar (both faces inside its 0.25 quadric ball), and a 0.015 ripple
-    # reads as wobbly plain metal (1.0 µm against finish_surface's 0.4). So the engine's strands are ~25 % heavier
-    # in local thickness than the designer's (0.30 against 0.234) and the skin is one castable body
-    "strand": 0.34,
-    "strand_pitch": 0.735,  # x strand: 0.25 centre to centre
+    # reads 40-70 µm against finish_metrics' 20 µm bar (both faces inside its 0.25 quadric ball), and a shallower
+    # ripple reads as wobbly plain metal on the bent band (finish_surface: plain share 0.20 at 0.04 proud, 0.04 at
+    # 0.055). So the engine's strands read ~30 % thicker than the designer's separate wires (0.30 against 0.234)
+    "strand": 0.36,
+    "strand_pitch": 0.694,  # x strand: 0.25 centre to centre
     "strand_profile": "cos",
     "web": 0.26,           # the sheet between two strands (castability wire fail 0.18)
     "bundle_strands": 21,  # strands per plaited bundle: a bundle ≈ 5 mm wide, two lobes across the crown
@@ -444,7 +444,7 @@ def braid_field(U, s, g: dict, families: int = 2):
     fa, fb = qa / Wb - ia - 0.5, qb / Wb - ib - 0.5
     a_top = (np.mod(ia + ib, 2) == 0)
     edge = np.minimum(0.5 - np.abs(fa), 0.5 - np.abs(fb)) * Wb  # distance to the crossing crease
-    w = 0.5 + 0.5 * _smooth(edge / 0.25)
+    w = 0.5 + 0.5 * _smooth(edge / g.get("blend", 0.25))
     wa = np.where(a_top, w, 1 - w)
     tau = np.maximum(g["web"] / 2, wa * ra + (1 - wa) * rb)
     # each bundle a rounded lobe, the crossings creased (the EE sections: lobes 6.3 over a 4.5 crease)
@@ -554,10 +554,11 @@ def channel(curve: Curve, arch: Arch, u0: float, u1: float, g: dict | None = Non
             # its top follows the sheet over it (the sheet rises and falls with the plait), 0.15 into it
             tops = {}
 
-            def sec(u, y0=y0, y1=y1, sgn=sgn):
+            def sec(u, y0=y0, y1=y1):
+                # each top corner under the sheet at its own y (the arch slopes across the plate): 0.15 into it
                 if u not in tops:
-                    tops[u] = skin_underside(curve, arch, u - 0.1, sgn * py, surface, g, 0.2, 0.25) + 0.15
-                return _rect(y0, y1, 0.0, tops[u])
+                    tops[u] = [skin_underside(curve, arch, u - 0.1, y, surface, g, 0.2, 0.05) + 0.15 for y in (y0, y1)]
+                return [(y0, 0.0), (y1, 0.0), (y1, tops[u][1]), (y0, tops[u][0])]
             out.append(sweep(curve, sec, x, x + pl, pl / 6, closed=False))
             # and a tie from its foot to the nearest wrist rail
             yr = sgn * max(g["rail_y"])
@@ -781,14 +782,14 @@ def runner(curve: Curve, u0: float, u1: float, g: dict | None = None, gate_y: fl
     by gates every 7.5 mm that taper 1.2 → 0.65 where they meet it (they snap off clean). Sacrificial."""
     g = {**GAUGE, **(g or {})}
     r, zr = g["runner"] / 2, -g["runner_in"]
-    circ = [(r * math.cos(t), zr + r * math.sin(t)) for t in np.linspace(0, 2 * np.pi, 24, endpoint=False)]
+    circ = [(r * math.cos(t), zr + r * math.sin(t)) for t in np.linspace(0, 2 * np.pi, 72, endpoint=False)]
     rod = sweep(curve, circ, u0, u1, 0.4, closed=False)
-    ends = [m3d.Manifold.sphere(r * 1.04, 24).translate(list(curve.map(np.array([[u, 0.0, zr]]))[0])) for u in (u0, u1)]
+    ends = [m3d.Manifold.sphere(r * 1.04, 72).translate(list(curve.map(np.array([[u, 0.0, zr]]))[0])) for u in (u0, u1)]
     gates = []
     ga, gb = g["gate"]
     for u in np.arange(u0 + g["gate_pitch"] / 2, u1, g["gate_pitch"]):
         ring = lambda rr, z: [[u + rr * math.cos(t), gate_y + rr * math.sin(t), z]  # noqa: E731
-                              for t in np.linspace(0, 2 * np.pi, 16, endpoint=False)]
+                              for t in np.linspace(0, 2 * np.pi, 40, endpoint=False)]
         gates.append(prism(curve, ring(ga / 2, zr) + ring(gb / 2, 0.2)))
     return _union([rod] + ends + gates)
 
