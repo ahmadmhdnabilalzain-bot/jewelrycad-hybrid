@@ -1345,6 +1345,39 @@ def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None
                        'verdict': 'warn'})
 
 
+RENDER_INPUT = 'render_input.pkl'
+DEFERRED = 'deferred until the other checks pass (retry.guarded_job)'
+
+
+def step_defer_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None):
+    """run_job(render=False): keep what step_render needs, render later with render_deferred."""
+    import pickle
+    (job_dir / RENDER_INPUT).write_bytes(pickle.dumps({'mesh': mesh, 'gems': gems, 'gold_colour': gold_colour,
+                                                       'karat': karat, 'render_kwargs': render_kwargs}))
+    raise Skip(DEFERRED)
+
+
+def render_deferred(job_dir) -> dict:
+    """The catalogue render of a run_job(render=False) job: step_render on the saved inputs; its record replaces the
+    deferred one in job_report.json, with the renders in output and the status summarised again."""
+    import pickle
+    job_dir = Path(job_dir)
+    f = job_dir / RENDER_INPUT
+    a = pickle.loads(f.read_bytes())
+    report = json.loads((job_dir / 'job_report.json').read_text())
+    steps = Steps()
+    renders = steps.run('render', step_render, a['mesh'], a['gems'], job_dir, a['gold_colour'], a['karat'],
+                        a['render_kwargs'], required=False, module_name='render')
+    rec = steps.records[0]
+    report['steps'] = [rec if s.get('step') == 'render' else s for s in report.get('steps', [])]
+    report.setdefault('output', {})['renders'] = [str(Path(p).relative_to(job_dir)) for p in renders or []]
+    if report.get('status') in ('ok', 'partial'):
+        report['status'] = summarise(report['steps'])
+    (job_dir / 'job_report.json').write_text(json.dumps(report, indent=1, default=_jsonable))
+    f.unlink()
+    return rec
+
+
 def step_export(job_dir, mesh, gems, meta, inlays=()):
     E = _need('export', 'main')
     out = E.deliver(job_dir, mesh, gems, meta, inlays=inlays)
@@ -1676,7 +1709,8 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
             design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
-            render_kwargs=None, regions=None, recipe=None, parts=False, detail_reading=None, multiview_views=None):
+            render_kwargs=None, regions=None, recipe=None, parts=False, detail_reading=None, multiview_views=None,
+            render=True):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
@@ -1686,7 +1720,9 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
     (surface_pave, envelope, lattice, shank, findings); recipe = an alternative construction recipe (recipes.yaml);
     parts = repair the Tripo mesh part by part. detail_reading: the photo's fine-detail reading (lettering, intaglio;
     engine/fine_detail.py), recorded in development like spec_key. multiview_views: generated views of the hidden
-    sides (image paths, or a callable → paths) for the multiview re-read of an unsure reading (#337)."""
+    sides (image paths, or a callable → paths) for the multiview re-read of an unsure reading (#337).
+    render=False: the catalogue render is deferred (its inputs saved to RENDER_INPUT): retry.guarded_job renders
+    with render_deferred only once every other check passed, so a failing attempt costs no Cycles time (#361)."""
     photos = [Path(photo)] + [Path(p) for p in extra_photos]
     photo = photos[0]
     karat = karat_key(karat)
@@ -1804,8 +1840,12 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             keep('castfix', mesh)
         cast = steps.run('castability', step_castability, mesh, None if non_ring else 'ring',
                          module_name='castability')
-        renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs,
-                            required=False, module_name='render')
+        if render:
+            renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs,
+                                required=False, module_name='render')
+        else:
+            renders = steps.run('render', step_defer_render, mesh, gems, job_dir, colour, karat, render_kwargs,
+                                required=False, module_name='render')
         weights = grams[karat] if grams else None
         metal, metal_note = metal_key(karat, colour)
         meta = {'design': design, 'metal': metal, 'inner_diameter_mm': target_id,
