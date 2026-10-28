@@ -366,14 +366,13 @@ def _claw_solid(base, girdle_pt, tip, d_base: float, d_tip: float, kind: str, no
 
 
 def _segments(r: float) -> int:
-    """Circle segments of a claw sphere of radius r: within cad.types.CHORD_MM of the surface, and either turning at
-    most ANGLE_DEG between facets or facets narrower than 0.095 mm (the quality gate's printer detail edge, 0.1 mm:
-    a narrower facet may turn more). 24 segments on a Ø1.08 claw left 0.14 mm facets turning 15 deg (graded); 72 on
-    every claw smoothed the notch beside each seat into a second cap population (B6 size CV on 9 mm step cuts)."""
+    """Circle segments of a claw sphere of radius r: within cad.types.CHORD_MM of the surface and turning at most
+    ANGLE_DEG between facets. 24 segments on a Ø1.08 claw left 0.14 mm facets turning 15 deg (graded); facets
+    narrower than 0.095 mm were let turn more, and W3's cushion claw tips turned 7.6 deg against the gate's 5 (detail
+    p95)."""
     from cad.types import ANGLE_DEG, CHORD_MM
     by_chord = math.ceil(math.pi / math.acos(max(-1.0, 1 - CHORD_MM / max(r, 1e-3))))
-    narrow = min(math.ceil(360.0 / ANGLE_DEG), math.ceil(2 * math.pi * r / 0.095))
-    return int(min(256, max(24, by_chord, narrow)))
+    return int(min(256, max(24, by_chord, math.ceil(360.0 / ANGLE_DEG))))
 
 
 def _claw_path(base, mid, tip, n_post: int = 3, n_arc: int = 5):
