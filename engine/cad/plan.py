@@ -56,6 +56,7 @@ BEAD_REACH_MM = 0.9        # stones closer than this girdle to girdle share bead
 BEAD_LIFT = 0.18            # a bead's centre over the girdle, x the stone: it closes over the crown's edge
 BEAD_STEM_MM = 0.6          # a bead's stem into the metal under it (1.2 hung out under W1's thinner flower blades)
 BEAD_SHARE_MM = 0.35        # two beads closer than this are one shared bead
+BEAD_BITE_MM = 0.1          # a bead overlaps the stone's girdle outline by this much (it closes over the crown)
 
 
 class PlanGap(RuntimeError):
@@ -425,7 +426,7 @@ def build_halo(d: dict, e: dict, centre_el: dict, centre_frame: np.ndarray, kara
     part = H.halo_head(c.get("shape") or p.get("outline") or "round", L, W, melee_d=float(p["stone"]), karat=karat,
                        material=(own[0].get("material") if own else None) or "diamond", name=e["name"],
                        edge=_edge_radius(e, H.HALO_EDGE_MM),
-                       gap=_halo_gap(centre_el, karat))
+                       gap=_halo_gap(centre_el, karat), count=len(own) or None)
     return H.place(part, centre_frame)
 
 
@@ -989,19 +990,47 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
     asm.add(*rebuilt)
     lift = t_new - fine["t"]
     # a seat on the steep part of the rise breaks out of the slope's side (its beads hang on their pins, H1): the
-    # band's pave stops where the shoulder starts to climb
+    # band's pave starts where the shoulder stops climbing. Each run (a side of a row) slides on along the band at
+    # its own pitch to keep the intent's count (dropping the stones on the climb is a missing seat); a stone the
+    # run then pushes past the bottom, where the mirrored run comes back, is left out
     slope = np.abs(np.gradient(lift, np.radians(th) * (fine["r_in"] + fine["t"])))
-    keep, dropped = [], 0
+    steep = np.nonzero(slope > RISE_PAVE_SLOPE)[0]
+    a_ok = float(th[steep.max()]) + RISE_STEP_DEG if len(steep) else 0.0
+    r_top = fine["r_in"] + fine["t"]  # the band's top before the rise, where the intent placed its pave
+    runs = {}
     for s in d2["stones"]:
         if (s.get("part") or "shank") == "shank":
             P = np.asarray(s["position"], float)
-            if float(np.interp(abs(math.degrees(math.atan2(P[0], P[2]))), th, slope)) > RISE_PAVE_SLOPE:
-                dropped += 1
+            a = math.degrees(math.atan2(P[0], P[2]))
+            runs.setdefault((a >= 0, s.get("group"), round(float(P[1]), 2)), []).append((abs(a), s))
+    out, moved = [], 0
+    for (pos, _g, _y), run in runs.items():
+        run.sort(key=lambda r: r[0])
+        if run[0][0] >= a_ok:
+            continue
+        pitch = min((b[0] - a for (a, _), b in zip(run, run[1:])), default=0.0)
+        shift = a_ok - run[0][0]
+        sg = 1.0 if pos else -1.0
+        for a, st in run:
+            a_new = a + shift
+            if a_new > 180.0 - pitch / 2:
+                out.append(st)
                 continue
-        keep.append(s)
-    d2["stones"] = keep
-    if dropped:
-        report.append({"element": "shank", "pave": f"{dropped} pave stone(s) on the shoulder's climb left out"})
+            P = np.asarray(st["position"], float)
+            r = float(np.hypot(P[0], P[2])) + float(np.interp(a_new, th, r_top) - np.interp(a, th, r_top))
+            u = np.array([sg * math.sin(math.radians(a_new)), 0.0, math.cos(math.radians(a_new))])
+            st["position"] = [round(float(v), 4) for v in (r * u + [0.0, P[1], 0.0])]
+            if st.get("direction") is not None:
+                n = np.asarray(st["direction"], float)
+                rot = np.radians(sg * shift)  # about the finger axis, as the run slides
+                c, si = math.cos(rot), math.sin(rot)
+                st["direction"] = [round(float(v), 4) for v in (c * n[0] + si * n[2], n[1], -si * n[0] + c * n[2])]
+            moved += 1
+    d2["stones"] = [s for s in d2["stones"] if not any(s is o for o in out)]
+    if moved or out:
+        report.append({"element": "shank", "pave": f"the band's pave slid on past the shoulder's climb (to "
+                                                   f"{a_ok:.0f} deg) at its own pitch"
+                                                   + (f"; {len(out)} stone(s) past the bottom left out" if out else "")})
     for s in d2["stones"]:  # the band's pave rides up with the shoulder (its seats were placed on the old top)
         if (s.get("part") or "shank") != "shank":
             continue
@@ -1035,7 +1064,12 @@ def culet_pockets(d: dict, asm: Assembly, heads: list, report: list):
     path = _head_end(sh["path"], sh["params"])
     w0 = float(path["w"][0])
     cuts, notes = [], []
+    metal = {id(p): robust_manifold(p.shape, 0.005, 5.0) for p in heads}
     for p in heads:
+        # the pocket is in the band: a cushion's cone (its diagonal, 6.7 mm across at the girdle) took the halo
+        # plate from under W3's melee at the halo's sides, which then floated
+        others = [m for q, m in metal.items() if q != id(p) and not m.is_empty()]
+        keep = m3d.Manifold.batch_boolean(others, m3d.OpType.Add) if others else None
         for st in p.stones:
             D, W = max(st.size_mm), min(st.size_mm)
             if st.shape in CORNERED:
@@ -1063,7 +1097,8 @@ def culet_pockets(d: dict, asm: Assembly, heads: list, report: list):
                 cut = cut + hole
                 notes.append(f"{st.shape} {D:.1f}: {max(floor, 0):.2f} under the pocket, opened as a Ø{2 * hole_r:.1f} "
                              "light hole")
-            cuts.append(cut)
+            cut = cut ^ band
+            cuts.append(cut - keep if keep is not None else cut)
     if cuts:
         asm.add(Part("culet_pocket", "setting", _empty(), cutters=cuts, meta={"pockets": len(cuts)}))
     report.append({"element": "shank", "pocket": f"the band bridges under the head; {len(cuts)} culet pocket(s)"
@@ -1309,9 +1344,18 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, l
         if np.linalg.norm(side) < 1e-9:
             continue
         side /= np.linalg.norm(side)
-        off = 0.5 * np.sqrt(max((dm / 2 + bd / 2) ** 2 - (np.linalg.norm(P[j] - P[i]) / 2) ** 2, 0.0))
-        for sgn in (1, -1):  # one bead on each side of the gap: four per stone in a row
-            beads.append((mid + sgn * (off + 0.05) * side, n, dm))
+        h = np.linalg.norm(P[j] - P[i]) / 2
+        off = 0.5 * np.sqrt(max((dm / 2 + bd / 2) ** 2 - h ** 2, 0.0))
+        reach = dm / 2 + bd / 2 - BEAD_BITE_MM  # a bead's centre this near a stone's closes over its crown
+        if math.hypot(h, off + 0.05) <= reach:
+            for sgn in (1, -1):  # one bead on each side of the gap: four per stone in a row
+                beads.append((mid + sgn * (off + 0.05) * side, n, dm))
+        else:  # a wide pitch (H1's 1.2 mm stones at 1.8): the shared bead stood off both girdles, holding neither;
+            # each stone gets its own pair, 45 deg either side of the row
+            t = (P[j] - P[i]) / (2 * h)
+            for q, tt in ((P[i], t), (P[j], -t)):
+                for sgn in (1, -1):
+                    beads.append((q + reach * (math.sqrt(0.5) * tt + sgn * math.sqrt(0.5) * side), n, dm))
     if len(stones) == 1 or not beads:  # a lone stone: four beads round it
         for q, n, dd in zip(P, Nn, D):
             u = np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])
