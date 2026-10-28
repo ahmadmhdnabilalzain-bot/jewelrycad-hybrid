@@ -45,8 +45,7 @@ PROFILES = {"profile.d_shape": "d", "profile.comfort": "comfort", "profile.knife
             "profile.euro": "euro"}
 SPIRAL_PIECE_DEG = 120.0   # an eye bypass's strand is swept in pieces this long ...
 SPIRAL_OVERLAP_DEG = 10.0  # ... overlapping this much (fused by the union)
-TUBE_STEP_MM = 0.1          # a band tube (_tube_band) has a section ring this often along its path ...
-TUBE_ANGLE_RAD = math.radians(5.0)  # ... and its corner rounds a point per 5° (the production tessellation's angle)
+TUBE_STEP_MM = 0.1          # a band tube (_tube_band) has a section ring this often along its path
 HEAD_SECTOR_DEG = 35.0      # under the head the band takes the template's head-end section, not the sketch's bulk
 SMOOTH_DEG = 12.0          # the band's W and T are smoothed over this arc
 POST_SINK_MM = 0.3         # a head's post sinks at least this far into the band top
@@ -210,31 +209,10 @@ def _sweep_band(seg: dict, profile: str, edge: float, closed: bool):
     return _moved(solid, SHANK_TO_RING)
 
 
-def _fillet_polygon(poly, r: float, step_rad: float = TUBE_ANGLE_RAD) -> np.ndarray:
-    """A convex section polygon (dr, da) with each corner rounded by radius r (OCC's wire fillet), its arcs sampled
-    every step_rad at most; corners with the same angle get the same count, so equal polygons give equal rings."""
-    P = np.asarray(poly, float)
-    if r <= 0:
-        return P
-    out = []
-    for i in range(len(P)):
-        a, b, c = P[i - 1], P[i], P[(i + 1) % len(P)]
-        u, v = (a - b) / np.linalg.norm(a - b), (c - b) / np.linalg.norm(c - b)
-        half = math.acos(float(np.clip(u @ v, -1.0, 1.0))) / 2
-        m = (u + v) / np.linalg.norm(u + v)
-        ctr = b + m * r / math.sin(half)
-        p0, p1 = b + u * r / math.tan(half), b + v * r / math.tan(half)
-        a0, a1 = math.atan2(*(p0 - ctr)[::-1]), math.atan2(*(p1 - ctr)[::-1])
-        da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
-        n = max(1, math.ceil(abs(da) / step_rad))
-        out += [ctr + r * np.array([math.cos(a0 + da * k / n), math.sin(a0 + da * k / n)]) for k in range(n + 1)]
-    return np.asarray(out)
-
-
 def _tube_band(seg: dict, profile: str, edge: float):
     """_sweep_band's band as a manifold3d tube, in the ring frame: the same path (a cubic spline through the samples,
-    chord-length parameter), the same sections (cad.shanks._profile_points, corners rounded as OCC's fillet rounds
-    them, W and T interpolated along the path) on the same frames (cad.shanks._frames: binormal along the finger),
+    chord-length parameter), the same sections (cad.shanks._profile_points, its corner rounds sampled in; W and T
+    interpolated along the path) on the same frames (cad.shanks._frames: binormal along the finger),
     a ring every TUBE_STEP_MM, flat end caps. OCC tessellated W1's swept spiral passes into 73-138 k slivers each
     (5.2 M faces at the castability step, 14 GB)."""
     import manifold3d as m3d
@@ -251,10 +229,7 @@ def _tube_band(seg: dict, profile: str, edge: float):
     L = spl(s)
     w, t = np.interp(s, u, seg["w"]), np.interp(s, u, seg["t"])
     _, rad, side = SH._frames(L)
-    secs = []
-    for i in range(len(L)):
-        poly, rnd = SH._profile_points(float(w[i]), float(t[i]), profile, edge)
-        secs.append(_fillet_polygon(poly, rnd))
+    secs = [np.asarray(SH._profile_points(float(w[i]), float(t[i]), profile, edge)[0], float) for i in range(len(L))]
     k = len(secs[0])
     if any(len(q) != k for q in secs):
         raise PlanGap("a band's sections do not share one point count")
