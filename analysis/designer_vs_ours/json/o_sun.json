@@ -1,0 +1,219 @@
+{
+ "file": "sunflower_ring_US8.98_18Y_v1_mm.stl",
+ "file_mb": 60.1,
+ "triangles": 1202224,
+ "extents_mm": [
+  24.3,
+  15.82,
+  28.53
+ ],
+ "watertight_trimesh": true,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 0,
+ "degenerate_faces": 0,
+ "edge_len_mm": {
+  "p5": 0.0014,
+  "p50": 0.0458,
+  "p95": 0.2478,
+  "max": 0.56
+ },
+ "detail": {
+  "faces_per_mm2": 1235.066,
+  "chord_um": {
+   "p95": 1.14,
+   "max": 62.31
+  },
+  "turn_deg": 6.67,
+  "turn_wide_deg": 4.75,
+  "turn_surface_deg": 4.68,
+  "detail_edge_mm": {
+   "p95": 0.0492,
+   "max": 0.2485,
+   "n": 832285
+  },
+  "resolvable_mm": 0.148,
+  "area_mm2": 973.41,
+  "printer_ready": {
+   "pass": true,
+   "fails": []
+  },
+  "floor_check": {
+   "pass": true,
+   "worse": {}
+  },
+  "not_worse_than_designer": {
+   "pass": true,
+   "worse": {}
+  }
+ },
+ "detail_raw": {
+  "faces": 1202224,
+  "stl_mb": 57.33,
+  "area_mm2": 973.41,
+  "faces_per_mm2": 1235.066,
+  "chord_um": {
+   "p95": 1.14,
+   "max": 62.31
+  },
+  "turn_deg": 6.67,
+  "turn_wide_deg": 4.75,
+  "turn_surface_deg": 4.68,
+  "detail_edge_mm": {
+   "p95": 0.0492,
+   "max": 0.2485,
+   "n": 832285
+  },
+  "resolvable_mm": 0.148,
+  "features": {
+   "lines": 393,
+   "length_mm": 448.91,
+   "share": 0.0367,
+   "used": true
+  }
+ },
+ "ring": {
+  "id_mm": 18.93,
+  "id_rays_ok": 360,
+  "ring_centre_xz": [
+   0.0,
+   -0.0
+  ],
+  "band_bottom_w_mm": 3.6,
+  "band_bottom_t_mm": 1.4
+ },
+ "castability": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "thickness": [],
+   "flow": [
+    "5 masses need their own feeder (0 severe)"
+   ],
+   "print": [
+    "457 debris triangles/fragments dropped"
+   ],
+   "clearance": [],
+   "weight": []
+  },
+  "bodies": 1,
+  "repair": {
+   "shells_in": 457,
+   "closed_shells": 1,
+   "holes_capped": 0,
+   "open_shells": 0,
+   "debris_dropped": 457,
+   "inverted_placeholders": 0,
+   "enclosed_inverted_shells": 0,
+   "bodies": 1,
+   "seconds": 9.5
+  }
+ },
+ "thickness_mm": {
+  "area_weighted_p10_p50_p90": [
+   0.62,
+   1.409,
+   1.463
+  ],
+  "p1": 0.618,
+  "min": 0.471,
+  "castability": {
+   "p1": 0.618,
+   "p5": 0.619,
+   "p50": 1.407,
+   "p95": 1.479,
+   "max": 1.574
+  },
+  "class_p5_p50": {
+   "wire": [
+    0.619,
+    1.0
+   ],
+   "plate": [
+    1.0,
+    1.442
+   ],
+   "shank": [
+    1.404,
+    1.413
+   ]
+  },
+  "shank": {
+   "axis": 1,
+   "bore_diameter_mm": 18.77,
+   "inner_coverage": 1.0,
+   "construction": "solid",
+   "bottom_direction_deg": 302.5,
+   "thickness_mm": 1.415,
+   "width_mm": 3.56,
+   "verdict": "pass",
+   "fail_floor_mm": 0.7897,
+   "proven_ref": "Ring008A1 0.929"
+  }
+ },
+ "weight": {
+  "volume_mm3": 401.55,
+  "grams_18k": {
+   "gold_18k_yellow": 6.22,
+   "gold_18k_white": 5.9
+  },
+  "surface_mm2": 973.4
+ },
+ "print": {
+  "verdict": "pass",
+  "n_min_feature_locations": 0,
+  "n_sealed_cavities": 0,
+  "sealed_cavity_volume_mm3": 0,
+  "n_islands": 0,
+  "open_surface_area_mm2": 0,
+  "debris_dropped": 457
+ },
+ "extremes": {
+  "thickness.shank_solid": 1.415,
+  "flow.hot_feeders": 6
+ },
+ "quality_gate": {
+  "verdict": "pass",
+  "failing": [],
+  "checks": {
+   "gauges": {
+    "pass": true
+   },
+   "surface": {
+    "pass": true
+   }
+  },
+  "surface": {
+   "pass": true,
+   "measured": {
+    "faces": 1202224,
+    "area_mm2": 973.4,
+    "extent_mm": 28.53,
+    "spacing_mm": 0.03,
+    "surface_noise_um": 0.28,
+    "surface_noise_p90_um": 11.55,
+    "normal_jitter_deg": 0.34,
+    "edge_crispness": 0.544,
+    "crisp_edge_share": 0.0168,
+    "edge_share": 0.123,
+    "smooth_share": 0.487,
+    "sharp_edge_share": 0.002
+   },
+   "polish": {
+    "pass": true,
+    "graded": true,
+    "noise_um": 0.098,
+    "plain_frac": 0.4296,
+    "bar_um": 0.4,
+    "failing": []
+   }
+  },
+  "rejects": []
+ },
+ "seconds": 48
+}
