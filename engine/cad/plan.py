@@ -1577,8 +1577,10 @@ def union(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
         metal = metal + keep
     id_mm = (asm.meta.get("intent") or {}).get("id_mm")
     if id_mm:  # the finger hole is the order's: nothing a part adds (a bead's stem through a 1 mm arm) stands in it
+        # a chord inside the bore: the band's own bore facets sag up to a chord inside it, and a cylinder on the bore
+        # itself shaved them into slivers all round (W3: 1 190 facet pairs turning 5-15 deg, the gate's DETAIL)
         n = max(256, int(math.pi / math.acos(1 - chord / (id_mm / 2))))
-        bore = m3d.Manifold.cylinder(200.0, id_mm / 2, id_mm / 2, n, True).rotate([90.0, 0.0, 0.0])
+        bore = m3d.Manifold.cylinder(200.0, id_mm / 2 - chord, id_mm / 2 - chord, n, True).rotate([90.0, 0.0, 0.0])
         metal = metal - bore
     return metal
 
