@@ -39,10 +39,13 @@ parallel, so the speed-ups below are partly overstated.
 
 | | main | this branch |
 |---|---|---|
-| lighten | SIGSEGV under a 13 GB cap / OOM-killed above 13.3 GB (#376); in this session OOM-killed at 13.9 GB in the lightest candidates | passes, 222 s |
-| castability in lighten (4.2 M faces) | 43.6 s, process peak 11.4 GB | 41 s, 9.9 GB |
-| job castability step (4.2 M faces, 3 M samples) | not reached | 38 s, verdict WARN |
-| process tree peak, whole job up to export | > 13.9 GB | **CB18_PEAK** |
+| lighten | SIGSEGV under a 13 GB cap / OOM-killed above 13.3 GB (#376); in this session OOM-killed at 13.9 GB in the lightest candidates | passes, 183 s (`versions` 115 s, process peak 8.5 GB) |
+| castability in lighten (4.2 M faces, 1.5 M samples) | 43.6 s, process peak 11.4 GB | 17–20 s, 8.3–8.5 GB |
+| job castability step (4.2 M faces, 3 M samples) | not reached | 19 s, process peak 5.7 GB, verdict WARN |
+| process tree peak, the job through lighten and castability | > 13.9 GB, killed | **10.9 GiB (11.7 GB)** |
+
+The job's peak is now set in lighten's `printer_guard` (`detail_metrics.measure` of the input and of both
+versions), outside castability. CB18 was stopped at its render step; the brief covers lighten and castability.
 
 ### Big designer files (one file at a time, `max_points` 3 M)
 
