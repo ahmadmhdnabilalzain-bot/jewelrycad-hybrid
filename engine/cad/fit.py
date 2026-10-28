@@ -1153,16 +1153,20 @@ def _inside(s: StoneFit, k: StoneFit, wk: float | None = None) -> bool:
 
 def _dedupe(stones: list[StoneFit], centre_w: dict | None = None) -> list[StoneFit]:
     """Keep the best of candidates whose centres fall within half the smaller stone's width, and no small one inside
-    a bigger kept one (`_inside`). `centre_w` (group: the reading's width) sizes a centre stone for that test: the
-    sketch's apex read can be its table or a facet alone (H1's 8.1 mm bezel stone read 2.6 mm wide)."""
-    centre_w = centre_w or {}
+    a bigger kept one (`_inside`) when `centre_w` is given (group: the reading's width), on candidates already scored
+    (a whole head read as one cap is gone by then). It sizes the apex read for that test: the sketch's apex read can
+    be its table or a facet alone (H1's 8.1 mm bezel stone read 2.6 mm wide)."""
     keep = []
     for s in sorted(stones, key=lambda s: (_priority(s), -s.score)):  # a measured table wins
         if all(np.linalg.norm(np.subtract(s.position, k.position)) > 0.5 * min(min(s.size_mm), min(k.size_mm))
                for k in keep):
             keep.append(s)
-    # whichever came first (an exact-looking plate ranks before the apex read): a small one inside a big one goes
-    return [s for s in keep if not any(k is not s and _inside(s, k, centre_w.get(k.group)) for k in keep)]
+    if centre_w is None:
+        return keep
+    # whichever came first (an exact-looking plate ranks before the apex read): a small one inside a big one goes;
+    # the apex read (the reading's centre) stays, and only it is sized by the reading
+    return [s for s in keep if s.source.startswith("apex") or not any(
+        k is not s and _inside(s, k, centre_w.get(k.group) if k.source.startswith("apex") else None) for k in keep)]
 
 
 def assign(cands: list[StoneFit], exp: list[dict]) -> float:
@@ -1524,7 +1528,7 @@ def fit(ref, use_photo: bool = True, seed: int = 0) -> Fit:
             a.source, a.group = "apex-" + a.source, centres[0]["group"]
             apex.append(a)
     # plate_stones (random samples) is left out: exact plates come from table_stones, a sketch's plates from the caps
-    geo = _dedupe(tables + apex + cap_stones(V, VN, prof, head, exp), {e["group"]: e["w"] for e in centres})
+    geo = _dedupe(tables + apex + cap_stones(V, VN, prof, head, exp))
     photo = {}
     pho = []
     if use_photo and ref.photo:
@@ -1543,7 +1547,7 @@ def fit(ref, use_photo: bool = True, seed: int = 0) -> Fit:
     k = assign(cands, exp)
     for a in apex:  # the apex stone is the centre group's by construction (assign may size-match it elsewhere)
         a.group, a.score = centres[0]["group"], max(a.score, 0.9)
-    cands = _dedupe([c for c in cands if c.score >= MIN_STONE_SCORE])
+    cands = _dedupe([c for c in cands if c.score >= MIN_STONE_SCORE], {e["group"]: e["w"] for e in centres})
     if exp:
         notes.append(f"stone scale vs the reading: x{k:.2f} (the sketch's stones over the photo's proportion to the finger)")
     mirror = sym_spec == "mirror" or (sym_spec is None and sym["x"] > 0.8)

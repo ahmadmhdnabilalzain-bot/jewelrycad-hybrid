@@ -130,9 +130,14 @@ for ax in (0, 1):
 cen = F.StoneFit("round", (2.6, 2.6), (0.0, 0.0, 18.4), (0.0, 0.0, 1.0), None, "apex-plate", 0.9, 0)
 mel = F.StoneFit("round", (1.6, 1.6), (2.5, 1.0, 18.1), (0.0, 0.0, 1.0), None, "plate", 0.9, 1)
 halo = F.StoneFit("round", (1.6, 1.6), (4.9, 0.0, 17.6), (0.0, 0.0, 1.0), None, "cap", 0.9, 1)
-assert len(F._dedupe([mel, cen, halo])) == 3  # the apex read alone (2.6 mm) is too small to hold the melee
+assert len(F._dedupe([mel, cen, halo], {})) == 3  # the apex read alone (2.6 mm) is too small to hold the melee
 kept = F._dedupe([mel, cen, halo], {0: 8.1})  # the reading's 8.1 mm centre: the melee on its table goes, the halo stays
 assert mel not in kept and cen in kept and halo in kept, kept
+mel0 = F.StoneFit("round", (1.6, 1.6), (2.5, 1.0, 18.1), (0.0, 0.0, 1.0), None, "cap", 0.9, 0)  # a cap, group 0
+kept = F._dedupe([mel0, cen, halo], {0: 8.1})  # not sized as the centre itself: the apex read stays
+assert cen in kept and mel0 not in kept, kept
+blob = F.StoneFit("round", (19.9, 16.9), (0.0, 0.0, 15.7), (0.0, 0.0, 1.0), None, "cap", 0.9, None)
+assert cen in F._dedupe([blob, cen], {0: 8.1})  # a whole head read as one cap never takes the apex read's place
 raw = [(np.array([x, 0.0, 10.0]), np.array([x, 0.0, 9.5]), np.array([0.0, 0.0, 1.0])) for x in (-0.1, 0.0, 0.1, 0.05)]
 raw.append((np.array([1.5, 0.0, 10.0]), np.array([1.5, 0.0, 9.5]), np.array([0.0, 0.0, 1.0])))  # the next stone
 one = F._consensus(F.StoneFit("round", (1.2, 1.2), (0.1, 0.0, 9.5), (0.0, 0.0, 1.0), None, "cap", 0.9, 0,
