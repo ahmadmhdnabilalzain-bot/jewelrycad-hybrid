@@ -1,8 +1,13 @@
 """The Replicate render benchmark's API steps (.github/workflows/replicate_render.yml). Token: $REPLICATE_API_TOKEN.
 
     python render/replicate/bench.py owner                    → the token's account name (stdout)
+    python render/replicate/bench.py model                    → read-only: the model's visibility, hardware, latest version
     python render/replicate/bench.py ensure-model             → creates <owner>/jewelrycad-render (private, L40S) once
     python render/replicate/bench.py run --bundle B --out DIR → ONE prediction on the model's latest version
+    python render/replicate/bench.py push-check --verified ID.json --pushed IMAGE
+                                                              → the pushed image is the verified one (its layers) and
+                                                                Replicate's newest version is that push; prints the version
+    python render/replicate/bench.py estimate --out cost.json  → the paid run's cost estimate (no API call)
 
 `run` creates exactly one prediction and never retries it; past --timeout (30 min) it is cancelled. DIR gets
 prediction.json (id, status, metrics: predict_time, total_time; cost when the API reports one, else a list-price
@@ -24,6 +29,11 @@ HARDWARE = "gpu-l40s"
 # account's dashboard (a private model is also billed for its boot/setup time)
 L40S_USD_PER_S = 0.000975
 LOG_TAIL = 150  # lines of a failed prediction's logs printed to the job log (the artifact keeps them all)
+# the H6 proof set as measured on run 6 (40676165086, prediction x1ds1z03m9rmt0d1g8sv9zr394): predict 170.9 s, total
+# 234.8 s (the difference is queue + boot/setup, which a private model is billed for); idle after the run is billed
+# too and its timeout is not published ("a few minutes": render/replicate/README.md), budgeted at IDLE_BUDGET_S
+MEASURED = {"predict_s": 170.9, "total_s": 234.8, "run": 40676165086}
+IDLE_BUDGET_S = 300
 
 
 def ensure_model(c: RM.Replicate, owner: str) -> dict:
@@ -71,18 +81,75 @@ def run(c: RM.Replicate, bundle: Path, out: Path, timeout: float, model: str | N
     return rec
 
 
+def estimate() -> dict:
+    """The paid run's cost: active (predict) + setup (total - predict, upper bound: includes queueing) + idle budget,
+    at the L40S list price. Billed amounts are on the account's dashboard."""
+    setup = MEASURED["total_s"] - MEASURED["predict_s"]
+    parts = {"predict_s": MEASURED["predict_s"], "setup_s_upper": round(setup, 1), "idle_s_budget": IDLE_BUDGET_S}
+    usd = {k.replace("_s", "_usd").replace("_upper", "").replace("_budget", ""): round(v * L40S_USD_PER_S, 3)
+           for k, v in parts.items()}
+    return {**parts, **usd, "total_usd_upper": round(sum(usd.values()), 3), "usd_per_s": L40S_USD_PER_S,
+            "basis": f"run {MEASURED['run']} (H6 proof set) at the gpu-l40s list price; README.md for the rules"}
+
+
+def push_check(c: RM.Replicate, owner: str, verified: dict, pushed: str) -> str:
+    """The image cog push just sent is the verified one, and the model's newest version is that push. Returns the
+    version id (the pushed manifest digest) for `run --model owner/name:version`; raises otherwise, before any
+    prediction exists."""
+    import subprocess
+    d = json.loads(subprocess.run(["docker", "image", "inspect", pushed], capture_output=True, text=True,
+                                  check=True).stdout)[0]
+    layers, vlayers = d["RootFS"]["Layers"], verified["layers"]
+    if layers != vlayers:
+        raise RM.ReplicateError(f"pushed image {pushed} is not the verified one: {len(layers)} layers vs "
+                                f"{len(vlayers)}, first differing at {next((i for i, (a, b) in enumerate(zip(layers, vlayers)) if a != b), min(len(layers), len(vlayers)))}")
+    digests = [r.split("@sha256:", 1)[1] for r in d.get("RepoDigests", []) if r.startswith("r8.im/") and "@sha256:" in r]
+    if not digests:
+        raise RM.ReplicateError(f"pushed image {pushed} has no r8.im digest: {d.get('RepoDigests')}")
+    latest = (c._json(c.s.get(f"{c.api}/models/{owner}/{RM.MODEL_NAME}", headers=c._h(), timeout=60), "model")
+              .get("latest_version") or {}).get("id")
+    if latest not in digests:
+        raise RM.ReplicateError(f"the model's newest version {latest} is not the pushed image {digests}")
+    print(f"pushed = verified: same {len(layers)} layers (image id {d['Id']}, verified {verified['id']}); "
+          f"version {latest}")
+    return latest
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("owner")
+    sub.add_parser("model")
     sub.add_parser("ensure-model")
     r = sub.add_parser("run")
     r.add_argument("--bundle", required=True)
     r.add_argument("--out", required=True)
     r.add_argument("--timeout", type=float, default=RM.TIMEOUT_S)
     r.add_argument("--model", help="owner/name[:version] (default: <account>/jewelrycad-render, latest version)")
+    pc = sub.add_parser("push-check")
+    pc.add_argument("--verified", required=True, help="verify.py's image identity JSON (report.json's image)")
+    pc.add_argument("--pushed", required=True, help="the local tag cog push sent, r8.im/<owner>/jewelrycad-render")
+    e = sub.add_parser("estimate")
+    e.add_argument("--out", required=True)
     a = ap.parse_args(argv)
+    if a.cmd == "estimate":
+        est = estimate()
+        Path(a.out).write_text(json.dumps(est, indent=1))
+        print(json.dumps(est))
+        return
     c = RM.Replicate()
+    if a.cmd == "push-check":
+        v = json.loads(Path(a.verified).read_text())
+        print(push_check(c, c.account(), v.get("image", v), a.pushed))
+        return
+    if a.cmd == "model":  # GET only (verify mode creates nothing)
+        owner = c.account()
+        r = c.s.get(f"{c.api}/models/{owner}/{RM.MODEL_NAME}", headers=c._h(), timeout=60)
+        m = r.json() if r.status_code == 200 else {}
+        print(json.dumps({"model": f"{owner}/{RM.MODEL_NAME}", "http": r.status_code,
+                          "visibility": m.get("visibility"), "hardware": m.get("hardware"),
+                          "latest_version": (m.get("latest_version") or {}).get("id")}))
+        return
     if a.cmd == "owner":
         print(c.account())
     elif a.cmd == "ensure-model":

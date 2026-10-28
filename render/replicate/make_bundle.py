@@ -3,7 +3,7 @@ options, then the final-preset hero with stones (on by default). The input of th
 (.github/workflows/replicate_render.yml).
 
     uv run python render/replicate/make_bundle.py --sample H6 --inputs data/inputs --work data/proof --out H6.zip
-    uv run python render/replicate/make_bundle.py --job-dir data/proof/H6 --out H6.zip [--no-final]
+    uv run python render/replicate/make_bundle.py --job-dir data/proof/H6 --out H6.zip [--no-final] [--tiny]
 
 --sample builds the job first, as tools/proof_sheets.py does (the cached Tripo sketch and the recorded reading: 0
 credits, no render); --job-dir takes a job already built (its delivered STL and *_manifest.json).
@@ -18,6 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "engine"), str(ROOT / "render"), str(ROOT / "tools")]
 
+# --tiny (the $0 verify, render/replicate/verify.py): the same scene, views, options and final hero at a few samples
+TINY = {"preview": {"size": 256, "samples": 4}, "final": {"size": 384, "samples": 4}}
+
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -27,6 +30,7 @@ def main(argv=None):
     ap.add_argument("--job-dir", help="a built job folder (delivered STL + *_manifest.json)")
     ap.add_argument("--views", default=",".join(("hero", "front", "top")))
     ap.add_argument("--no-final", action="store_true", help="no final-preset hero")
+    ap.add_argument("--tiny", action="store_true", help=f"the verify bundle: presets overridden with {TINY}")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     import proof_sheets as PS
@@ -46,9 +50,9 @@ def main(argv=None):
     mesh, gems, metal = PS.delivered(jd)
     proof = {"metal": metal, "preview": {"views": a.views.split(","), "options": ["with_stones", "metal_only"]},
              "final_hero": not a.no_final, "sample": a.sample or jd.name}
-    out = remote.make_bundle(a.out, mesh, gems, proof=proof)
+    out = remote.make_bundle(a.out, mesh, gems, proof=proof, presets=TINY if a.tiny else None)
     print(json.dumps({"bundle": str(out), "faces": len(mesh.faces), "stones": len(gems), "metal": metal,
-                      "views": proof["preview"]["views"], "final_hero": proof["final_hero"]}))
+                      "views": proof["preview"]["views"], "final_hero": proof["final_hero"], "tiny": a.tiny}))
     return out
 
 

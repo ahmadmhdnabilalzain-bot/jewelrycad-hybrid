@@ -250,6 +250,41 @@ finally:
 assert not R.remote_render()
 print('test_remote: OK')
 
+# --- bench.py: the paid path proves the pushed image is the verified one before any prediction -------------------
+import subprocess  # noqa: E402
+
+import bench as BE  # noqa: E402
+
+est = BE.estimate()
+assert est['predict_usd'] == round(BE.MEASURED['predict_s'] * BE.L40S_USD_PER_S, 3) and est['total_usd_upper'] > \
+    est['predict_usd'], est
+verified = {'id': 'sha256:cfg', 'layers': ['sha256:l1', 'sha256:l2']}
+
+
+def inspect(layers, digest='abc123'):
+    doc = [{'Id': 'sha256:cfg2', 'RootFS': {'Layers': layers},
+            'RepoDigests': [f'r8.im/founder/{RM.MODEL_NAME}@sha256:{digest}']}]
+    return lambda *a, **k: type('P', (), {'stdout': json.dumps(doc), 'returncode': 0})()
+
+
+saved_run = subprocess.run
+try:
+    for layers, latest, ok in ((verified['layers'], 'abc123', True), (['sha256:l1', 'sha256:XX'], 'abc123', False),
+                               (verified['layers'], 'older', False)):
+        subprocess.run = inspect(layers)
+        fk = FakeReplicate(b'')
+        fk.get = (lambda latest: lambda url, headers=None, timeout=None, stream=False: Resp(
+            body={'latest_version': {'id': latest}}))(latest)
+        try:
+            v = BE.push_check(RM.Replicate('r8_test', session=fk), 'founder', verified, f'r8.im/founder/{RM.MODEL_NAME}')
+            assert ok and v == 'abc123', (layers, latest)
+        except RM.ReplicateError as e:
+            assert not ok, e
+        assert not [c for c in fk.calls if c[0] == 'POST'], 'push-check never creates anything'
+finally:
+    subprocess.run = saved_run
+print('bench push-check (same layers + newest version = the push) and estimate: OK')
+
 # --- real Cycles on the CPU, only with Blender: render_bundle.run's images are render_job's ------------------------------
 if R.find_blender() is None:
     print('Blender not available: real render skipped (run render/setup.sh to enable)')

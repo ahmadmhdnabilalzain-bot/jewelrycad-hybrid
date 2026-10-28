@@ -136,6 +136,7 @@ for kind in ("OPTIX", "CUDA"):
 
 
 SELF_CHECK_FAILED = "self-check exit"
+SELF_CHECK_PASSED = "self-check passed: bpy imports"  # render/replicate/verify.py looks for this line
 
 
 def self_check() -> str:
@@ -180,9 +181,11 @@ def setup() -> None:
     print(f"[predict] bpy {bpy_version()}, GPUs {gpu_names()}, Cycles device {os.environ['JEWELRY_CYCLES_DEVICE']}",
           flush=True)
     check = self_check()
-    print(f"[predict] self-check:\n{check}", flush=True)
-    if SELF_CHECK_FAILED in check:  # fail the setup, before any prediction renders: bpy cannot load in this image
+    for line in check.splitlines():  # one line per print: Cog files single lines under the setup's logs
+        print(f"[predict] self-check | {line}", flush=True)
+    if SELF_CHECK_FAILED in check or "bpy " not in check:  # bpy cannot load: fail the setup before any render
         raise RuntimeError(f"bpy does not import in the renderer's environment:\n{check[-3000:]}")
+    print(f"[predict] {SELF_CHECK_PASSED}", flush=True)
 
 
 def main(argv=None):
