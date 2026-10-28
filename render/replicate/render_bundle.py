@@ -135,6 +135,9 @@ for kind in ("OPTIX", "CUDA"):
 """
 
 
+SELF_CHECK_FAILED = "self-check exit"
+
+
 def self_check() -> str:
     """Import bpy and list Cycles' OptiX/CUDA devices in a subprocess (as render/scene.py runs): its output, for the
     logs, whatever goes wrong (a missing library shows as the import's traceback)."""
@@ -146,7 +149,7 @@ def self_check() -> str:
         return f"Blender binary {cmd[0]}: self-check skipped"
     try:
         p = subprocess.run([cmd[0], "-c", SELF_CHECK], capture_output=True, text=True, timeout=300)
-        return (p.stdout + p.stderr).strip() + (f"\nexit {p.returncode}" if p.returncode else "")
+        return (p.stdout + p.stderr).strip() + (f"\n{SELF_CHECK_FAILED} {p.returncode}" if p.returncode else "")
     except (OSError, subprocess.SubprocessError) as e:
         return f"self-check failed: {e}"
 
@@ -176,7 +179,10 @@ def setup() -> None:
           flush=True)
     print(f"[predict] bpy {bpy_version()}, GPUs {gpu_names()}, Cycles device {os.environ['JEWELRY_CYCLES_DEVICE']}",
           flush=True)
-    print(f"[predict] self-check:\n{self_check()}", flush=True)
+    check = self_check()
+    print(f"[predict] self-check:\n{check}", flush=True)
+    if SELF_CHECK_FAILED in check:  # fail the setup, before any prediction renders: bpy cannot load in this image
+        raise RuntimeError(f"bpy does not import in the renderer's environment:\n{check[-3000:]}")
 
 
 def main(argv=None):
