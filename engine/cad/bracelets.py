@@ -39,17 +39,17 @@ import numpy as np
 # --- Designer gauges -------------------------------------------------------------------------------------------
 # EE1/EE2 (A1 notes; analysis/track_k/measure.py on both files with the same tool as the engine's builds)
 GAUGE = {
-    # the plait skin: one fused sheet, its strands crease-free ridges 0.25 apart standing 0.05 proud (EE: strands
-    # 0.22-0.27 across, separate round wires). The sheet keeps 0.26-0.36 thick everywhere and its ridges read as
-    # features, not plain metal, because the quality gate's two polish reads demand it: a fused skin 0.20-0.25 thick
-    # reads 40-70 µm against finish_metrics' 20 µm bar (both faces inside its 0.25 quadric ball), and a shallower
-    # ripple reads as wobbly plain metal on the bent band (finish_surface: plain share 0.20 at 0.04 proud, 0.04 at
-    # 0.055). So the engine's strands read ~30 % thicker than the designer's separate wires (0.30 against 0.234)
-    "strand": 0.36,
-    "strand_pitch": 0.694,  # x strand: 0.25 centre to centre
+    # the plait skin: one fused sheet, 0.24-0.29 thick, its strands crease-free ridges 0.25 apart standing 0.05
+    # proud on the outside, the hidden underside plain (EE: strands 0.22-0.27 across, separate round wires that only
+    # touch where they cross). The quality gate's two polish reads set that: a fused skin thinner than about 0.24
+    # puts both its faces inside finish_metrics' 0.25 quadric ball (40-70 µm against the 20 µm bar), and a ripple
+    # shallower than 0.05 reads as wobbly plain metal on the bent band (finish_surface). So the engine's strands read
+    # thicker in local thickness than the designer's (analysis/track_k/README.md, K2)
+    "strand": 0.34,
+    "strand_pitch": 0.735,  # x strand: 0.25 centre to centre
     "strand_profile": "cos",
     "inner": "smooth",      # the hidden underside plain at half the web: the strands stand on the outside only
-    "web": 0.26,           # the sheet between two strands (castability wire fail 0.18)
+    "web": 0.24,           # the sheet between two strands (castability wire fail 0.18)
     "bundle_strands": 21,  # strands per plaited bundle: a bundle ≈ 5 mm wide, two lobes across the crown
     "braid_angle": 37.0,   # strands run 37° to the band (oblique section widths 0.34 across, 0.45 along)
     "pillow": 1.10,        # a bundle's rise over the crossing creases (EE sections: crown 6.3, crease 4.5)
@@ -72,7 +72,7 @@ GAUGE = {
     "pin": 1.0,            # K5: a 0.8–1.0 pin (the EE hinge took a 2.0 pin in a 2.21 hole)
     "pin_clear": 0.105,    # hole = pin + 2 × this (0.1 radial for 1.0; 0.2 for 0.8)
     "knuckle_wall": 0.9,   # C13: ≥ 0.9 wall round the pin
-    "split_gap": 0.20,     # between the halves (K5 ≥ 0.1)
+    "split_gap": 0.30,     # between the halves (K5 ≥ 0.1: the plait sheet bulges up to 0.05 past its end)
     "open_deg": 40.0,      # the hinge opens this far
     "pave_plate": 0.80,    # a pavé crown skin
     "pave_stone": 1.2,     # 20.stl's bead-set melee 1.1–1.3
@@ -139,12 +139,13 @@ def touching_points(m: m3d.Manifold, decimals: int = 6) -> np.ndarray:
 def fuse_contacts(m: m3d.Manifold, r: float = 0.12, rounds: int = 3) -> m3d.Manifold:
     """A last weld: a Ø0.24 bead of metal at every touching contact a union left (invisible at the bench, never a
     bridge under the 0.2 print floor, and the delivered STL is one closed 2-manifold)."""
-    for _ in range(rounds):
+    for k in range(rounds):
         P = touching_points(m)
         if not len(P):
             break
-        P = np.unique(np.round(P / (r / 2)) * (r / 2), axis=0)
-        m = solid([m] + [m3d.Manifold.sphere(r, 8).translate(list(map(float, p))) for p in P])
+        rk = r * (1 + 0.25 * k)  # a contact a bead only moved: a larger bead next round
+        P = np.unique(np.round(P / (rk / 2)) * (rk / 2), axis=0)
+        m = solid([m] + [m3d.Manifold.sphere(rk, 12).translate(list(map(float, p))) for p in P])
     return m
 
 
@@ -518,6 +519,12 @@ def crown_sheet(curve: Curve, arch: Arch, u0: float, u1: float, surface: str = "
     Ms = np.gradient(M, axis=1) / (arch.S / (nv - 1))
     Nm = np.cross(Mu, Ms)
     Nm /= np.linalg.norm(Nm, axis=-1, keepdims=True)
+    if not closed:  # square to the band at its two ends, so the end faces stay planar under the end caps
+        Na = np.zeros_like(Nm)
+        Na[..., 1], Na[..., 2] = An[None, :, 0], An[None, :, 1]
+        wend = _smooth(np.minimum(U - u0, u1 - U) / 0.4)[..., None]
+        Nm = wend * Nm + (1 - wend) * Na
+        Nm /= np.linalg.norm(Nm, axis=-1, keepdims=True)
 
     def layer(sign):
         t = tau if sign > 0 else tau_in
@@ -981,9 +988,9 @@ def box_clasp_arc(curve, arch, top, bot, H, C, gp, g):
     g0 = math.degrees(gp / rho)
     # the box: outer tube from the split down into the bottom half, closed at its far end; the slot opens at the split
     outer = _revolve_about_y(sec(rc - st / 2 - wall, rc + st / 2 + wall, -sw / 2 - wall, sw / 2 + wall), H,
-                             -g0, -dphi)
+                             -g0 - math.degrees(0.025 / rho), -dphi)  # inside the end cap, never flush
     slot = _revolve_about_y(sec(rc - st / 2, rc + st / 2, -sw / 2, sw / 2), H, 0.5, -(dphi - math.degrees(wall / rho)) - 0.5)
-    bot = solid([bot - slot, outer - slot])
+    bot = solid([solid([bot, outer]) - slot])  # one cut through both: no coincident slot faces
     # the tongue: from inside the top half's end cap down into the slot, short of its floor by the play
     t_end = dphi - math.degrees((wall + cl) / rho)
     blade = _revolve_about_y(sec(rc - bt / 2, rc + bt / 2, -bw / 2, bw / 2), H, g0 + math.degrees(0.5 / rho),
