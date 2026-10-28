@@ -32,6 +32,7 @@ All dimensions are mm.
 from __future__ import annotations
 
 import math
+import os
 
 import manifold3d as m3d
 import numpy as np
@@ -108,6 +109,46 @@ def grow_region(mesh: trimesh.Trimesh, seed_point, radius: float, crease_deg: fl
 
 # --- Reference surface ----------------------------------------------------------------------------
 
+def _masked_median(r, m, cnt):
+    """Row medians of r over the mask m (cnt = m.sum(1) >= 1), exactly np.median of each row's masked values.
+    The unmasked slots of a row are split between -inf and +inf, so every row's middle values sit at one of a
+    few common positions, and one np.partition finds them all."""
+    K = r.shape[1]
+    lo = (K - cnt) // 2
+    pad = np.cumsum(~m, axis=1)
+    v = np.where(m, r, np.where(pad <= lo[:, None], -np.inf, np.inf))
+    i1, i2 = lo + (cnt - 1) // 2, lo + cnt // 2
+    part = np.partition(v, np.unique(np.concatenate([i1, i2])), axis=1)
+    rows = np.arange(len(r))
+    return 0.5 * (part[rows, i1] + part[rows, i2])
+
+
+# the quadric basis 1, x, y, x², xy, y² as powers (i, j) of x^i y^j, and the moments its normal matrix needs
+_BASIS = ((0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2))
+_MOMENTS = tuple(sorted({(a[0] + b[0], a[1] + b[1]) for a in _BASIS for b in _BASIS}))
+_M_IDX = np.array([[_MOMENTS.index((a[0] + b[0], a[1] + b[1])) for b in _BASIS] for a in _BASIS])
+
+
+def _wls(A, Mon, z, w, rcond, cond_max: float = 1e8):
+    """Batched weighted least squares min ||sqrt(w) (A^T c - z)|| (A: n x 6 x K, the basis per sample): the 6 x 6
+    normal equations (built from the 15 weighted moments sum w x^i y^j, Mon: n x 15 x K) where they are well conditioned, else the SVD minimum-norm solution with
+    lstsq's cutoff (np.linalg.lstsq(..., rcond=None))."""
+    M = (Mon @ w[..., None])[:, _M_IDX, 0]
+    b = (A @ (w * z)[..., None])[..., 0]
+    coef = np.zeros(b.shape)
+    with np.errstate(all="ignore"):
+        cond = np.linalg.cond(M)
+    fine = np.isfinite(cond) & (cond < cond_max)
+    if fine.any():
+        coef[fine] = np.linalg.solve(M[fine], b[fine][..., None])[..., 0]
+    if (~fine).any():
+        sw = np.sqrt(w[~fine])
+        At = A[~fine].transpose(0, 2, 1)
+        coef[~fine] = np.einsum("ijk,ik->ij", np.linalg.pinv(At * sw[..., None], rcond=rcond[~fine]),
+                                z[~fine] * sw)
+    return coef
+
+
 class SurfaceRegion:
     """Dense samples of a host mesh, a region on it, and a smooth reference surface S over that region.
 
@@ -176,7 +217,15 @@ class SurfaceRegion:
 
     def project(self, q, n_hint=None):
         """Foot point and unit normal of S near q, or None off the region. Weighted quadric fit in the
-        local frame, iteratively reweighted (Tukey) so pits (seat holes) and bumps (beads) drop out."""
+        local frame, iteratively reweighted (Tukey) so pits (seat holes) and bumps (beads) drop out.
+        Compiled (engine/surface_fit.py, the same fit to rounding, #361) when numba is there; `_project_py` is
+        the reference and decides an ill-conditioned fit."""
+        import surface_fit
+        r = surface_fit.project_one(self, q, n_hint)
+        return self._project_py(q, n_hint) if r is False else r
+
+    def _project_py(self, q, n_hint=None):
+        """project, in numpy (the reference)."""
         q = np.asarray(q, float)
         for _ in range(2):
             idx = self.tree.query_ball_point(q, self.smooth)
@@ -218,6 +267,107 @@ class SurfaceRegion:
                 return foot, nn
             q, n_hint = foot, nn  # second pass centred on the foot point
         return foot, nn
+
+    def project_many(self, Q, hints=None, max_rows: int = 600_000, workers: int | None = None, jit: bool = True):
+        """`project` for many points at once (the same fit, batched; #361): → (feet, normals, ok). Each item
+        follows project's steps exactly: the weighted least squares is the 6 x 6 normal equations (the SVD
+        minimum-norm solution of lstsq where they are ill conditioned) and the Tukey scale the same medians, so the
+        result matches project to rounding (engine/test_surface_pave_batch.py). Chunks of about max_rows samples
+        run on `workers` threads (numpy releases the GIL). With numba (jit), the compiled parallel fit of
+        engine/surface_fit.py does the same in one call."""
+        from concurrent.futures import ThreadPoolExecutor
+        if jit:
+            import surface_fit
+            res = surface_fit.project_all(self, Q, hints)
+            if res is not None:
+                return res
+        Q = np.asarray(Q, float).reshape(-1, 3)
+        H = None if hints is None else np.asarray(hints, float).reshape(-1, 3)
+        n = len(Q)
+        P, N, ok = Q.copy(), np.zeros_like(Q), np.zeros(n, bool)
+        act, q = np.arange(n), Q.copy()
+        h = np.zeros_like(Q) if H is None else H.copy()
+        workers = workers or min(4, os.cpu_count() or 1)
+        for pas in range(2):
+            if len(act) == 0:
+                break
+            hinted = H is not None or pas == 1  # the second pass is hinted by the first pass's normal
+            balls = self.tree.query_ball_point(q[act], self.smooth, workers=workers)
+            lens = np.fromiter((len(b) for b in balls), int, len(balls))
+            order = np.argsort(lens, kind="stable")  # ascending ball sizes: little padding per chunk
+            chunks, lo = [], 0
+            while lo < len(order):
+                hi = min(len(order), lo + max(1, max_rows // max(int(lens[order[lo]]), 1)))
+                hi = min(hi, lo + max(1, max_rows // max(int(lens[order[hi - 1]]), 1)))
+                chunks.append(order[lo:hi])
+                lo = hi
+
+            def fit(sel, hinted=hinted, last=pas == 1, act=act, balls=balls, lens=lens):
+                return sel, self._fit_batch(q[act[sel]], h[act[sel]] if hinted else None,
+                                            [balls[s] for s in sel], lens[sel], last)
+
+            with ThreadPoolExecutor(workers) as ex:
+                results = list(ex.map(fit, chunks))
+            nxt = []
+            for sel, (foot, nn, good, done) in results:
+                ii = act[sel]
+                P[ii[done]], N[ii[done]], ok[ii[done]] = foot[done], nn[done], True
+                go = good & ~done  # second pass centred on the foot point, hinted by its normal
+                q[ii[go]], h[ii[go]] = foot[go], nn[go]
+                nxt.append(ii[go])
+            act = np.concatenate(nxt) if nxt else np.zeros(0, int)
+        return P, N, ok
+
+    def _fit_batch(self, qq, hh, balls, ls, last: bool):
+        """One pass of project's fit for a batch of centres qq (hints hh or None) with their sample balls."""
+        K = max(int(ls.max()), 1)
+        m = np.arange(K)[None] < ls[:, None]
+        idx = np.zeros((len(qq), K), int)
+        idx[m] = np.concatenate(balls)
+        if getattr(self, "_rpn", None) is None:
+            self._rpn = np.hstack([self.rpts, self.rnrm])
+        XN = np.take(self._rpn, idx, axis=0)
+        X, Nr = XN[..., :3], XN[..., 3:]
+        if hh is not None:
+            m &= np.einsum("ijk,ik->ij", Nr, hh) > 0.35
+        cnt = m.sum(1)
+        n0 = (Nr * m[..., None]).sum(1) / np.maximum(cnt, 1)[:, None]
+        ln = np.linalg.norm(n0, axis=1)
+        good = (ls >= 12) & (cnt >= 12) & (ln >= 1e-6)
+        n0 = n0 / np.where(ln > 0, ln, 1)[:, None]
+        ref = np.where((np.abs(n0[:, 0]) < 0.9)[:, None], [1.0, 0, 0], [0, 1.0, 0])
+        e1 = np.cross(n0, ref)
+        e1 /= np.maximum(np.linalg.norm(e1, axis=1), 1e-300)[:, None]
+        e2 = np.cross(n0, e1)
+        x, y, z = ((X - qq[:, None]) @ np.stack([e1, e2, n0], 2)).transpose(2, 0, 1)
+        Mon = np.empty((len(qq), len(_MOMENTS), K))  # x^i y^j per sample, i + j <= 4: (n, 15, K)
+        for k, (i, j) in enumerate(_MOMENTS):
+            if i + j == 0:
+                Mon[:, k] = 1.0
+            elif j == 0:
+                np.multiply(Mon[:, _MOMENTS.index((i - 1, 0))], x, out=Mon[:, k])
+            else:
+                np.multiply(Mon[:, _MOMENTS.index((i, j - 1))], y, out=Mon[:, k])
+        A = Mon[:, [_MOMENTS.index(p) for p in _BASIS]]  # (n, 6, K): the basis, transposed
+        g = np.exp(-(x * x + y * y) / (0.5 * self.smooth) ** 2) * m
+        w = g
+        rcond = np.finfo(float).eps * np.maximum(cnt, 6)
+        c1 = np.maximum(cnt, 1)
+        coef = None
+        for _it in range(4):
+            coef = _wls(A, Mon, z, w, rcond)
+            r = z - (coef[:, None, :] @ A)[:, 0, :]
+            med = _masked_median(r, m, c1)
+            mad = _masked_median(np.abs(r - med[:, None]), m, c1)
+            s = np.maximum(0.04, 1.4826 * mad)
+            u = np.clip(r / (4.0 * s[:, None]), -1, 1)
+            w = g * (1 - u * u) ** 2
+        foot = qq + coef[:, :1] * n0
+        nn = n0 - coef[:, 1:2] * e1 - coef[:, 2:3] * e2
+        nn /= np.maximum(np.linalg.norm(nn, axis=1), 1e-300)[:, None]
+        nn = np.where((np.einsum("ij,ij->i", nn, n0) < math.cos(math.radians(20)))[:, None], n0, nn)
+        done = good & ((np.linalg.norm(foot - qq, axis=1) < 1e-4) | last)
+        return foot, nn, good, done
 
     def normal_at(self, p, radius: float, hint):
         """Normal at p of a least-squares quadric through the region samples within `radius` whose
@@ -408,11 +558,8 @@ def _shell_patch(region: SurfaceRegion, faces=None, max_hole: float = 20.0):
     Fl = Fl.reshape(-1, 3)
     V = m.vertices[used].astype(float)
     vn = trimesh.Trimesh(V, Fl, process=False).vertex_normals
-    P, Nn, ok = V.copy(), vn.copy(), np.zeros(len(V), bool)
-    for i, (v, n) in enumerate(zip(V, vn)):
-        pr = region.project(v, n)
-        if pr is not None:
-            P[i], Nn[i], ok[i] = pr[0], pr[1], True
+    P, Nn, ok = region.project_many(V, vn)  # region.project on every vertex, batched (#361)
+    Nn = np.where(ok[:, None], Nn, vn)
     fsn = Nn[Fl].sum(1)
     fsn /= np.linalg.norm(fsn, axis=1, keepdims=True)
     # after projection a melted bump's sides lie flat on S; only triangles that fold over (steep

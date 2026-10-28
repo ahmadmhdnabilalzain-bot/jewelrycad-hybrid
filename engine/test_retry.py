@@ -247,6 +247,79 @@ def test_signature_matches_job(tmp):
             'cut_seats', 'regions', 'recipe', 'parts', 'render_kwargs'} <= params, params
 
 
+def test_render_after_the_checks(tmp):
+    """#361: the catalogue render runs only on an attempt whose other checks all passed. A failing attempt is not
+    rendered and its verdict lists only the checks that ran (the render checks pick no strategy); a passing one is
+    rendered (job.render_deferred) and verified in full; render_deferred replaces the deferred step record."""
+    import pickle
+    import trimesh
+    J = R.module('job')
+    assert 'render' in inspect.signature(J.run_job).parameters
+    calls, rendered = [], []
+    orig = J.render_deferred
+    J.render_deferred = lambda d: rendered.append(Path(d))
+    try:
+        for geometry_ok in (False, True):
+            adir = tmp / f'defer_{geometry_ok}'
+            adir.mkdir()
+            (adir / J.RENDER_INPUT).write_bytes(b'x')
+
+            def verifier(d, checks=V.CHECKS, **kw):
+                calls.append(tuple(checks))
+                return V.Verdict([V.Check(c, V.PASS if geometry_ok or c != 'watertight' else V.FAIL, '')
+                                  for c in checks])
+            calls.clear()
+            verdict, what = R._verify_then_render(adir, verifier, None, None, None)
+            assert not set(R.RENDER_CHECKS) & set(calls[0]), calls
+            if geometry_ok:
+                assert rendered == [adir] and calls[1] == V.CHECKS and verdict.passed, (rendered, calls)
+                assert what.startswith('rendered')
+            else:
+                assert not rendered and len(calls) == 1 and verdict.failing == ['watertight'], (calls, verdict)
+                assert what.startswith('not rendered') and not (adir / J.RENDER_INPUT).exists()
+    finally:
+        J.render_deferred = orig
+    # render_deferred on a real deferred record: step_render's record replaces it, the status is summarised again
+    jd = tmp / 'defer_job'
+    jd.mkdir()
+    (jd / 'renders').mkdir()
+    (jd / J.RENDER_INPUT).write_bytes(pickle.dumps({'mesh': trimesh.creation.box(), 'gems': [], 'gold_colour': 'yellow',
+                                                    'karat': '18k', 'render_kwargs': None}))
+    (jd / 'job_report.json').write_text(json.dumps({'status': 'partial', 'output': {}, 'steps': [
+        {'step': 'castability', 'status': 'ok', 'verdict': 'warn'},
+        {'step': 'render', 'status': 'skipped', 'verdict': 'n/a', 'report': J.DEFERRED}]}))
+    orig = J.step_render
+    J.step_render = lambda mesh, gems, job_dir, *a: ([job_dir / 'renders' / 'hero.png'],
+                                                     {'renderer': 'blender', 'verdict': 'pass'})
+    try:
+        rec = J.render_deferred(jd)
+    finally:
+        J.step_render = orig
+    rep = json.loads((jd / 'job_report.json').read_text())
+    assert rec['status'] == 'ok' and [s['status'] for s in rep['steps']] == ['ok', 'ok'], rep
+    assert rep['status'] == 'ok' and rep['output']['renders'] == ['renders/hero.png'] and \
+        not (jd / J.RENDER_INPUT).exists(), rep
+    # guarded_job with the default job and verifier: every attempt runs render=False, the render checks wait
+    photo, cache = setup(tmp)
+    seen = []
+
+    def job_with_render(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
+                        glb=None, generate=None, render=True):
+        seen.append(render)
+        write_job(job_dir, photo, glb, generate, weight_version=weight_version)
+
+    real_runner, real_verify = R.default_runner, V.verify
+    R.default_runner = lambda: job_with_render
+    V.verify = lambda adir, checks=V.CHECKS, **kw: V.Verdict([V.Check(c, V.PASS, 'mock') for c in checks])
+    try:
+        rep = R.guarded_job(photo, 7, job_dir=tmp / 'jdefer', cache=cache)
+    finally:
+        R.default_runner, V.verify = real_runner, real_verify
+    assert rep['status'] == 'delivered' and seen == [False], (rep['status'], seen)
+    assert rep['attempts'][0]['render'].startswith('rendered'), rep['attempts'][0]
+    print('render after the checks: a failing attempt is not rendered; a passing one is, then verified in full')
+
+
 def test_regression_loop(tmp):
     """record → pack → unpack → re-run (cached mesh, 0 Tripo) → outcomes → follow-up issues."""
     photo, cache = setup(tmp)
@@ -424,6 +497,6 @@ if __name__ == '__main__':
         for f in (test_first_pass, test_design_retry, test_budget_and_fallback, test_ladder_targets,
                   test_rerender_direction, test_attempt_cap, test_crash_is_a_failed_attempt, test_signature_matches_job,
                   test_regression_loop, test_guarded_records_regression, test_photo_declined, test_reading_failed,
-                  test_escalation_ladder, test_escalate_helpers):
+                  test_escalation_ladder, test_escalate_helpers, test_render_after_the_checks):
             f(t)
     print('test_retry: OK')
