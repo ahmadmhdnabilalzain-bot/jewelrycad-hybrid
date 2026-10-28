@@ -1,0 +1,1266 @@
+[
+ {
+  "file": "01",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 7.9,
+  "seconds_after": 9.1,
+  "samples_before": 44404,
+  "samples_after": 44427
+ },
+ {
+  "file": "011",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 333.9,
+  "seconds_after": 118.2,
+  "samples_before": 3000000,
+  "samples_after": 3000000
+ },
+ {
+  "file": "02",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 6.4,
+  "seconds_after": 7.6,
+  "samples_before": 48190,
+  "samples_after": 48198
+ },
+ {
+  "file": "03",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 19.6,
+  "seconds_after": 14.6,
+  "samples_before": 145050,
+  "samples_after": 145127
+ },
+ {
+  "file": "1 (154) (1)",
+  "group": "designer",
+  "verdict_before": "pass",
+  "verdict_after": "pass",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 4.3,
+  "seconds_after": 4.5,
+  "samples_before": 44543,
+  "samples_after": 44909
+ },
+ {
+  "file": "1 (158)",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "pass",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "pass",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 3.5,
+  "seconds_after": 3.2,
+  "samples_before": 31098,
+  "samples_after": 31075
+ },
+ {
+  "file": "1 (168)",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 4.0,
+  "seconds_after": 3.8,
+  "samples_before": 35284,
+  "samples_after": 35493
+ },
+ {
+  "file": "1 (173)",
+  "group": "designer",
+  "verdict_before": "pass",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 3.7,
+  "seconds_after": 3.8,
+  "samples_before": 36467,
+  "samples_after": 36786
+ },
+ {
+  "file": "1 (180)",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 4.4,
+  "seconds_after": 4.5,
+  "samples_before": 42699,
+  "samples_after": 43168
+ },
+ {
+  "file": "1 (188)",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 5.8,
+  "seconds_after": 4.4,
+  "samples_before": 36249,
+  "samples_after": 36638
+ },
+ {
+  "file": "1 (190)",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 3.0,
+  "seconds_after": 3.3,
+  "samples_before": 28817,
+  "samples_after": 29086
+ },
+ {
+  "file": "1 (193)",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "warn",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "warn",
+   "weight": "pass"
+  },
+  "seconds_before": 4.7,
+  "seconds_after": 4.6,
+  "samples_before": 56883,
+  "samples_after": 57708
+ },
+ {
+  "file": "1 (230)",
+  "group": "designer",
+  "verdict_before": "pass",
+  "verdict_after": "pass",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 3.6,
+  "seconds_after": 3.5,
+  "samples_before": 30184,
+  "samples_after": 30488
+ },
+ {
+  "file": "1 KOCANLi",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 26.6,
+  "seconds_after": 15.8,
+  "samples_before": 333999,
+  "samples_after": 335991
+ },
+ {
+  "file": "1",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 146.4,
+  "seconds_after": 70.8,
+  "samples_before": 1321789,
+  "samples_after": 1353527
+ },
+ {
+  "file": "12#10010P",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "warn",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "warn",
+   "weight": "pass"
+  },
+  "seconds_before": 5.2,
+  "seconds_after": 4.4,
+  "samples_before": 52921,
+  "samples_after": 53317
+ },
+ {
+  "file": "122 with casting supports, printing supports",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 43.0,
+  "seconds_after": 19.0,
+  "samples_before": 551129,
+  "samples_after": 557298
+ },
+ {
+  "file": "122",
+  "group": "designer",
+  "verdict_before": "pass",
+  "verdict_after": "pass",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 17.3,
+  "seconds_after": 9.8,
+  "samples_before": 307849,
+  "samples_after": 314950
+ },
+ {
+  "file": "20",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "warn",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "warn",
+   "weight": "pass"
+  },
+  "seconds_before": 76.2,
+  "seconds_after": 57.2,
+  "samples_before": 888483,
+  "samples_after": 916881
+ },
+ {
+  "file": "3alola-earning1-without",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 29.1,
+  "seconds_after": 25.6,
+  "samples_before": 194380,
+  "samples_after": 194468
+ },
+ {
+  "file": "3alola-earning1",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 30.9,
+  "seconds_after": 25.3,
+  "samples_before": 196455,
+  "samples_after": 196865
+ },
+ {
+  "file": "5 (7)",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 99.4,
+  "seconds_after": 47.7,
+  "samples_before": 1120622,
+  "samples_after": 1139166
+ },
+ {
+  "file": "50",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 61.0,
+  "seconds_after": 38.3,
+  "samples_before": 877223,
+  "samples_after": 891883
+ },
+ {
+  "file": "51",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 73.7,
+  "seconds_after": 33.0,
+  "samples_before": 898376,
+  "samples_after": 914780
+ },
+ {
+  "file": "91",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 277.3,
+  "seconds_after": 115.5,
+  "samples_before": 2779173,
+  "samples_after": 2962847
+ },
+ {
+  "file": "ADCAD-323",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 8.0,
+  "seconds_after": 6.1,
+  "samples_before": 61082,
+  "samples_after": 61858
+ },
+ {
+  "file": "EE1",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 320.0,
+  "seconds_after": 113.7,
+  "samples_before": 3000000,
+  "samples_after": 3000000
+ },
+ {
+  "file": "EE2",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 342.8,
+  "seconds_after": 112.3,
+  "samples_before": 3000000,
+  "samples_after": 3000000
+ },
+ {
+  "file": "Five-Stone Bar Ring - Ready for printable - 3D Model",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 6.6,
+  "seconds_after": 6.1,
+  "samples_before": 36695,
+  "samples_after": 36601
+ },
+ {
+  "file": "GLBR-0013",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "warn",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "warn",
+   "weight": "pass"
+  },
+  "seconds_before": 25.6,
+  "seconds_after": 72.4,
+  "samples_before": 275238,
+  "samples_after": 1091681
+ },
+ {
+  "file": "GLBR-0020",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "warn",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "warn",
+   "weight": "pass"
+  },
+  "seconds_before": 10.3,
+  "seconds_after": 6.5,
+  "samples_before": 106603,
+  "samples_after": 107032
+ },
+ {
+  "file": "GLBR-0031",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "warn",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "warn",
+   "weight": "pass"
+  },
+  "seconds_before": 49.3,
+  "seconds_after": 29.1,
+  "samples_before": 572928,
+  "samples_after": 575100
+ },
+ {
+  "file": "GPD-0006",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 2.2,
+  "seconds_after": 1.9,
+  "samples_before": 21030,
+  "samples_after": 21068
+ },
+ {
+  "file": "H1",
+  "group": "tripo",
+  "verdict_before": "fail",
+  "verdict_after": "fail",
+  "checks_before": {
+   "print": "fail"
+  },
+  "checks_after": {
+   "print": "fail"
+  },
+  "seconds_before": null,
+  "seconds_after": null,
+  "samples_before": null,
+  "samples_after": null
+ },
+ {
+  "file": "H2",
+  "group": "tripo",
+  "verdict_before": "fail",
+  "verdict_after": "fail",
+  "checks_before": {
+   "print": "fail"
+  },
+  "checks_after": {
+   "print": "fail"
+  },
+  "seconds_before": null,
+  "seconds_after": null,
+  "samples_before": null,
+  "samples_after": null
+ },
+ {
+  "file": "H3",
+  "group": "tripo",
+  "verdict_before": "fail",
+  "verdict_after": "fail",
+  "checks_before": {
+   "thickness": "fail",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "fail",
+   "flow": "warn",
+   "print": "fail",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 17.6,
+  "seconds_after": 14.7,
+  "samples_before": 94875,
+  "samples_after": 100189
+ },
+ {
+  "file": "H4",
+  "group": "tripo",
+  "verdict_before": "fail",
+  "verdict_after": "fail",
+  "checks_before": {
+   "thickness": "fail",
+   "flow": "pass",
+   "print": "fail",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "fail",
+   "flow": "pass",
+   "print": "fail",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 26.5,
+  "seconds_after": 88.7,
+  "samples_before": 23956,
+  "samples_after": 33144
+ },
+ {
+  "file": "H5",
+  "group": "tripo",
+  "verdict_before": "fail",
+  "verdict_after": "fail",
+  "checks_before": {
+   "print": "fail"
+  },
+  "checks_after": {
+   "print": "fail"
+  },
+  "seconds_before": null,
+  "seconds_after": null,
+  "samples_before": null,
+  "samples_after": null
+ },
+ {
+  "file": "H6",
+  "group": "tripo",
+  "verdict_before": "fail",
+  "verdict_after": "fail",
+  "checks_before": {
+   "print": "fail"
+  },
+  "checks_after": {
+   "print": "fail"
+  },
+  "seconds_before": null,
+  "seconds_after": null,
+  "samples_before": null,
+  "samples_after": null
+ },
+ {
+  "file": "H7",
+  "group": "tripo",
+  "verdict_before": "fail",
+  "verdict_after": "fail",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "pass",
+   "print": "fail",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "pass",
+   "print": "fail",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 24.4,
+  "seconds_after": 62.1,
+  "samples_before": 19079,
+  "samples_after": 19418
+ },
+ {
+  "file": "Rg112Nf",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 13.3,
+  "seconds_after": 13.3,
+  "samples_before": 77707,
+  "samples_after": 78028
+ },
+ {
+  "file": "Ring008A1",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 4.7,
+  "seconds_after": 3.0,
+  "samples_before": 33957,
+  "samples_after": 34214
+ },
+ {
+  "file": "Ring021",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 9.4,
+  "seconds_after": 11.4,
+  "samples_before": 70172,
+  "samples_after": 70206
+ },
+ {
+  "file": "Ring_StarkHouse_175",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 14.5,
+  "seconds_after": 13.9,
+  "samples_before": 96517,
+  "samples_after": 97535
+ },
+ {
+  "file": "Ring_StarkHouse_185",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 17.2,
+  "seconds_after": 15.4,
+  "samples_before": 107063,
+  "samples_after": 107988
+ },
+ {
+  "file": "Ring_StarkHouse_195",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 15.5,
+  "seconds_after": 16.1,
+  "samples_before": 118343,
+  "samples_after": 118344
+ },
+ {
+  "file": "Ring_StarkHouse_205",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 17.0,
+  "seconds_after": 17.4,
+  "samples_before": 130153,
+  "samples_after": 130610
+ },
+ {
+  "file": "Ring_StarkHouse_215",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 19.5,
+  "seconds_after": 18.2,
+  "samples_before": 142236,
+  "samples_after": 143027
+ },
+ {
+  "file": "STL...",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 24.2,
+  "seconds_after": 17.1,
+  "samples_before": 285722,
+  "samples_after": 289825
+ },
+ {
+  "file": "TAKIM 6 R",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 207.6,
+  "seconds_after": 39.5,
+  "samples_before": 1515142,
+  "samples_after": 1567141
+ },
+ {
+  "file": "TAKIM 6",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 450.9,
+  "seconds_after": 100.3,
+  "samples_before": 3000000,
+  "samples_after": 3000000
+ },
+ {
+  "file": "a1",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 18.6,
+  "seconds_after": 11.7,
+  "samples_before": 219223,
+  "samples_after": 221682
+ },
+ {
+  "file": "dragon",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 65.9,
+  "seconds_after": 43.6,
+  "samples_before": 652266,
+  "samples_after": 674970
+ },
+ {
+  "file": "drnGNf",
+  "group": "designer",
+  "verdict_before": "warn",
+  "verdict_after": "warn",
+  "checks_before": {
+   "thickness": "warn",
+   "flow": "pass",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "checks_after": {
+   "thickness": "warn",
+   "flow": "pass",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "seconds_before": 20.0,
+  "seconds_after": 14.4,
+  "samples_before": 129777,
+  "samples_after": 131449
+ }
+]
