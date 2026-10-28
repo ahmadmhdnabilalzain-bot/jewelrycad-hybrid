@@ -1,0 +1,18 @@
+{
+ "_meta": {
+  "what": "content readings for the 11 training designer files that have no photo, hence no recorded reading (analysis/understanding/readings.json covers the 29 training pairs). Only the fields the content check reads: piece type, techniques, motifs, head style. No stone counts: a designer STL carries no stones, so the stone count is not graded on it.",
+  "source": "written from the construction notes of analysis/A1_designer_large/notes.md (011, 20, 5 (7), EE1, EE2) and analysis/A2_designer_sets/notes.md (1 KOCANLi, 50, 51, 91, TAKIM 6, TAKIM 6 R), plus founder ledger #65's description of these files; the content gate's thresholds were set after these were written",
+  "date": "2026-10-28"
+ },
+ "011.stl": {"spec": {"piece": {"category": "ring", "type": "ring.figurative"}, "techniques": ["filigree", "openwork.lattice"], "motifs": ["custom:flower"], "head": {"style": "head.figurative"}, "stones": []}},
+ "5 (7).stl": {"spec": {"piece": {"category": "ring", "type": "ring.cocktail.dome"}, "techniques": ["openwork.lattice", "setting.bezel_tube"], "motifs": ["custom:flower_lattice"], "head": {"style": "head.dome_pave"}, "stones": []}},
+ "1 KOCANLi.stl": {"spec": {"piece": {"category": "earring", "type": "earring.drop"}, "techniques": ["filigree", "openwork.lattice"], "motifs": ["custom:leaf"], "head": null, "stones": []}},
+ "TAKIM 6.stl": {"spec": {"piece": {"category": "bracelet", "type": "bracelet.cuff"}, "techniques": ["filigree"], "motifs": ["custom:flower_of_life", "custom:flower"], "head": null, "stones": []}},
+ "TAKIM 6 R.stl": {"spec": {"piece": {"category": "ring", "type": "ring.fashion.motif"}, "techniques": ["filigree"], "motifs": ["custom:flower"], "head": {"style": "head.none_openwork"}, "stones": []}},
+ "EE1.stl": {"spec": {"piece": {"category": "bracelet", "type": "bracelet.bangle.hinged"}, "techniques": ["twisted_wire.rope"], "motifs": [], "head": null, "stones": []}},
+ "EE2.stl": {"spec": {"piece": {"category": "bracelet", "type": "bracelet.bangle.hinged"}, "techniques": ["twisted_wire.rope"], "motifs": [], "head": null, "stones": []}},
+ "20.stl": {"spec": {"piece": {"category": "bracelet", "type": "bracelet.station"}, "techniques": ["pave.bead_set", "relief.figurative"], "motifs": ["custom:panther"], "head": null, "stones": []}},
+ "50.stl": {"spec": {"piece": {"category": "necklace", "type": "necklace.station"}, "techniques": ["pave.bead_set"], "motifs": ["custom:leaf"], "head": null, "stones": []}},
+ "51.stl": {"spec": {"piece": {"category": "necklace", "type": "necklace.station"}, "techniques": ["pave.bead_set"], "motifs": ["custom:flower", "custom:leaf"], "head": null, "stones": []}},
+ "91.stl": {"spec": {"piece": {"category": "bracelet", "type": "bracelet.link.curb"}, "techniques": [], "motifs": [], "head": null, "stones": []}}
+}

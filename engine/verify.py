@@ -25,7 +25,9 @@ Every check below must pass. A check that cannot run (a missing file, module or 
                     supported cuts); a row whose seats were re-measured on the metal (complex_seats.measure: skin,
                     pitch, beads, girdle overlaps) passes those checks; every stone group was placed. A design
                     without stones passes with the reason.
-    watertight      the delivered STL is one closed, consistently wound solid with a positive volume.
+    watertight      the delivered STL is one closed, consistently wound solid with a positive volume, read back as a
+                    reader welds it (export.stl_topology: no non-manifold or open edge, no degenerate face past the
+                    tolerance, one body), and it agrees with the job's `output.solid`.
     render_quality  judge.judge_render_quality on every render: all must be "catalogue".
 
 Before the checks, 'job': a job that stopped, or a `partial` one whose reading or recommendation failed, that ran a
@@ -432,11 +434,25 @@ def inlay_stone_rows(v: JobView, karat: int, problems: list) -> list:
 
 
 def check_watertight(v: JobView, **_):
+    import export as E
     m = v.mesh
     bodies = m.split(only_watertight=False) if len(m.faces) < 2_000_000 else [m]
     data = {'watertight': bool(m.is_watertight), 'winding_consistent': bool(m.is_winding_consistent),
             'volume_mm3': round(float(m.volume), 3) if m.is_watertight else None, 'bodies': len(bodies),
             'faces': len(m.faces)}
+    # the file as a reader welds it, against what the job claimed (011 claimed a solid over 24 non-manifold edges)
+    try:
+        topo = E.stl_topology(v.stl_path())
+    except Unverifiable:  # a caller's mesh with no file written (tests, in-memory checks)
+        topo = E.stl_topology(m)
+    why = E.stl_ok(topo)
+    data['stl_topology'] = topo
+    claimed = v.output.get('solid')
+    if claimed is not None and bool(claimed) != (not why):
+        return FAIL, (f"the job reported solid={claimed} but the delivered STL reads "
+                      f"{'clean' if not why else '; '.join(why)}"), data
+    if why:
+        return FAIL, 'the delivered STL is not one clean closed solid: ' + '; '.join(why), data
     if not m.is_watertight:
         return FAIL, 'the delivered STL is not watertight', data
     if not m.is_winding_consistent or m.volume <= 0:
@@ -514,6 +530,9 @@ def undeliverable_steps(steps) -> list[str]:
             why.append(f'{name}: module missing ({rep})')
         elif name in READING_STEPS and st in ('failed', 'skipped'):
             why.append(f'{name} {st}: {rep}')
+        elif name == 'export' and s.get('verdict') == 'fail' and isinstance(s.get('report'), dict):
+            integ = s['report'].get('stl_integrity') or {}  # the written STL read back (Phase 0 step 0.4)
+            why.append(f"the delivered STL is not one clean closed solid: {'; '.join(integ.get('why') or ['?'])}")
         elif name == 'quality' and (st == 'failed' or s.get('verdict') == 'fail'):  # cad.quality's gate (#294)
             why.append(f'quality gate rejected the piece: {(s.get("report") or {}).get("summary", rep)}'
                        if isinstance(s.get('report'), dict) else f'quality {st}: {rep}')

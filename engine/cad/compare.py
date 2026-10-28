@@ -13,6 +13,14 @@ Judges (the founder: "use the session always for vision; when we launch then onl
   (compare/request.json + the sheet) and the session answers it.
 - AnthropicProvider (launch only): the same questions through the API, ANTHROPIC_API_KEY.
 
+No agent grades its own build (ledger #66 rule R2). Every answer records who judged it: `judge` (JUDGES) and
+`judge_id` (the judging session's id, or the API run's id). `accepted` refuses an answer with no judge id, one
+marked unverified, and one whose judge id is the building session's own; the job then stops with a request, as if
+there were no answer. The answers recorded before R2 are migrated as judge "unverified-self" (judge_id null), so
+none of them decides a build until a separate session or the API judge answers its sheet again. The format stays
+backward compatible: `photo`, `cad`, `notes` as before, plus `judge`, `judge_id` and, from the API judge
+(tools/judge_sheets.py, workflow judge.yml), `rubric` (engine/judge.py rubric v3 on the same sheet).
+
     sheet(photo, renders, out); m = mismatches(answers); corrections(m) -> overrides
 """
 from __future__ import annotations
@@ -26,6 +34,43 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ANSWERS = ROOT / "analysis" / "compare" / "answers.json"
 ROUNDS = 3
+# who judged an answer: a separate Claude session (daily checks), the calibrated API judge (scoreboard numbers), or
+# an answer recorded before rule R2 by the session that built the ring (never accepted)
+JUDGES = ("session", "anthropic-v3", "unverified-self")
+SESSION_ENV = ("JC_SESSION_ID", "CLAUDE_CODE_REMOTE_SESSION_ID", "CLAUDE_CODE_SESSION_ID")
+
+
+def session_id() -> str | None:
+    """This Claude session's id (JC_SESSION_ID overrides), normalised: cse_X and session_X are the same session."""
+    import os
+    for k in SESSION_ENV:
+        if os.environ.get(k):
+            return norm_id(os.environ[k])
+    return None
+
+
+def norm_id(i) -> str | None:
+    if not i:
+        return None
+    i = str(i).strip()
+    for p in ("cse_", "session_"):
+        if i.startswith(p):
+            return "session_" + i[len(p):]
+    return i
+
+
+def accepted(rec: dict, builder_id: str | None) -> tuple[bool, str]:
+    """May this answer decide a build made by `builder_id`? (rule R2: no agent grades its own build)."""
+    judge, jid = rec.get("judge"), norm_id(rec.get("judge_id"))
+    if judge == "unverified-self":
+        return False, "unverified: recorded by the building session before rule R2"
+    if judge not in JUDGES:
+        return False, f"no judge recorded ({judge!r})"
+    if not jid:
+        return False, "no judge id"
+    if builder_id and jid == norm_id(builder_id):
+        return False, f"judged by the building session itself ({jid})"
+    return True, "ok"
 
 LAYOUTS = ("single", "split", "parallel", "spiral", "bypass")
 # key: (type or allowed values, the question). Asked of the photo and of the CAD, the same words for both.
@@ -190,8 +235,11 @@ def build_digest(mesh, gems=()) -> str:
     return hashlib.sha256(repr((key, st)).encode()).hexdigest()[:16]
 
 
-def request(design: str, rnd: int, sheet_path, digest: str) -> dict:
+def request(design: str, rnd: int, sheet_path, digest: str, builder_id: str | None = None,
+            refused: str | None = None) -> dict:
     return {"design": design, "round": rnd, "sheet": str(sheet_path), "sheet_sha": digest,
+            "builder_id": builder_id, **({"refused": refused} if refused else {}),
+            "judge_rule": "answer from a different session than builder_id, or through judge.yml (rule R2)",
             "answer_into": str(ANSWERS), "questions": {k: {"values": v[0] if isinstance(v[0], tuple) else v[0],
                                                            "ask": v[1]} for k, v in QUESTIONS.items()},
             "format": {"photo": {k: "..." for k in QUESTIONS}, "cad": {k: "..." for k in QUESTIONS},
@@ -199,25 +247,41 @@ def request(design: str, rnd: int, sheet_path, digest: str) -> dict:
 
 
 class SessionProvider:
-    """Development judge: the answers the Claude session recorded, by design and sheet digest (a new build is a new
-    sheet: never judged by an older build's answers)."""
+    """Development judge: the answers recorded by a separate judging session or by the API judge, by design and
+    sheet digest (a new build is a new sheet: never judged by an older build's answers). An answer `accepted`
+    refuses (no judge id, unverified, the builder's own) is no answer: the job stops with a request.
+    builder_id: the session building the ring (default: this session)."""
     name = "session"
 
-    def __init__(self, path=ANSWERS):
+    def __init__(self, path=ANSWERS, builder_id: str | None = None):
         self.path = Path(path)
+        self.builder_id = norm_id(builder_id) or session_id()
 
     def answer(self, design: str, rnd: int, sheet_path, digest: str) -> dict:
         data = json.loads(self.path.read_text()) if self.path.exists() else {}
         rec = (data.get(design) or {}).get(digest)
         if rec is None:
-            raise Pending(request(design, rnd, sheet_path, digest))
+            raise Pending(request(design, rnd, sheet_path, digest, self.builder_id))
+        ok, why = accepted(rec, self.builder_id)
+        if not ok:
+            raise Pending(request(design, rnd, sheet_path, digest, self.builder_id, refused=why))
         return rec
 
     @staticmethod
-    def record(design: str, digest: str, answers: dict, path=ANSWERS):
+    def record(design: str, digest: str, answers: dict, path=ANSWERS, judge_id: str | None = None,
+               judge: str = "session", builder_id: str | None = None):
+        """Record a judging session's answers. judge_id: that session's id (required); builder_id: the session that
+        built the ring (the request's builder_id): the same id is refused."""
+        if judge not in JUDGES:
+            raise ValueError(f"judge must be one of {JUDGES}, got {judge!r}")
+        rec = {**answers, "judge": judge, "judge_id": norm_id(judge_id)}
+        if judge != "unverified-self":
+            ok, why = accepted(rec, builder_id)
+            if not ok:
+                raise ValueError(f"refused: {why}")
         path = Path(path)
         data = json.loads(path.read_text()) if path.exists() else {}
-        data.setdefault(design, {})[digest] = answers
+        data.setdefault(design, {})[digest] = rec
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data, indent=1, sort_keys=True))
 
@@ -226,7 +290,7 @@ class AnthropicProvider:
     """Launch judge: the same questions through the API (ANTHROPIC_API_KEY). Not used in development."""
 
     def __init__(self, model: str = "claude-opus-5-5", client=None):
-        self.model, self.name, self._client = model, f"anthropic:{model}", client
+        self.model, self.name, self._client = model, f"anthropic-v3:{model}", client
 
     def answer(self, design: str, rnd: int, sheet_path, digest: str) -> dict:
         if self._client is None:
@@ -247,7 +311,24 @@ class AnthropicProvider:
             messages=[{"role": "user", "content": [
                 {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": img}},
                 {"type": "text", "text": text}]}])
-        return json.loads(next(b.text for b in resp.content if b.type == "text"))
+        if getattr(resp, "stop_reason", None) == "refusal":
+            raise RuntimeError("the API judge refused the sheet")
+        ans = json.loads(next(b.text for b in resp.content if b.type == "text"))
+        return {**ans, "judge": "anthropic-v3", "judge_id": f"anthropic-v3:{self.model}:{getattr(resp, 'id', '')}"}
+
+
+def migrate_unverified(path=ANSWERS) -> int:
+    """Mark every answer recorded without a judge as judge 'unverified-self' (rule R2). Returns how many."""
+    path = Path(path)
+    data = json.loads(path.read_text())
+    n = 0
+    for recs in data.values():
+        for rec in recs.values():
+            if "judge" not in rec:
+                rec["judge"], rec["judge_id"] = "unverified-self", None
+                n += 1
+    path.write_text(json.dumps(data, indent=1, sort_keys=True))
+    return n
 
 
 def provider(spec=None):

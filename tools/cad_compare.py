@@ -4,8 +4,10 @@ the photo, judge, correct, rebuild. 0 Tripo credits (recorded readings and inten
 usage:
   uv run python tools/cad_compare.py run --inputs DIR --out DIR [--keys W1,H3]
       each sample's rounds; a round the judge has not answered stops with <out>/<key>/compare/request.json
-  uv run python tools/cad_compare.py record KEY SHEET_SHA ANSWERS.json
-      the session's answers for one sheet into analysis/compare/answers.json (then `run` again)
+  uv run python tools/cad_compare.py record KEY SHEET_SHA ANSWERS.json --request REQUEST.json [--judge-id ID]
+      a JUDGING session's answers for one sheet into analysis/compare/answers.json (then `run` again). Rule R2: the
+      judging session is not the one that built the ring; the request's builder_id is checked against the judge id
+      (default: this session's id) and the same id is refused
 """
 from __future__ import annotations
 
@@ -56,7 +58,15 @@ def record(a):
         missing = set(C.QUESTIONS) - set(ans.get(side) or {})
         if missing:
             raise SystemExit(f"{side}: no answer for {sorted(missing)}")
-    C.SessionProvider.record(a.key, a.sha, ans)
+    req = json.loads(Path(a.request).read_text()) if a.request else {}
+    builder = a.builder_id or req.get("builder_id")
+    if not builder:
+        raise SystemExit("no builder id: pass --request (compare/request.json) or --builder-id")
+    judge_id = a.judge_id or C.session_id()
+    try:
+        C.SessionProvider.record(a.key, a.sha, ans, judge_id=judge_id, judge="session", builder_id=builder)
+    except ValueError as e:
+        raise SystemExit(str(e))
     print(f"recorded {a.key} {a.sha}: mismatches {C.mismatches(ans)}")
 
 
@@ -72,6 +82,9 @@ def main():
     w.add_argument("key")
     w.add_argument("sha")
     w.add_argument("answers")
+    w.add_argument("--request", help="the job's compare/request.json (carries the building session's id)")
+    w.add_argument("--builder-id")
+    w.add_argument("--judge-id", help="the judging session's id (default: this session)")
     a = ap.parse_args()
     run(a) if a.cmd == "run" else record(a)
 

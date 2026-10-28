@@ -1403,9 +1403,17 @@ def render_deferred(job_dir) -> dict:
 
 
 def step_export(job_dir, mesh, gems, meta, inlays=()):
+    """The factory package. Its STL is read back after writing (export.stl_topology): a file that is not one clean
+    closed solid (non-manifold or open edges, degenerate faces past the tolerance, a second body) fails the step,
+    and verify.undeliverable_steps refuses the job; the job's `output.solid` is that read-back, never the in-memory
+    mesh (011 reported a solid while its STL had 24 non-manifold edges)."""
     E = _need('export', 'main')
     out = E.deliver(job_dir, mesh, gems, meta, inlays=inlays)
-    return out, {k: [Path(p).name for p in v] if isinstance(v, list) else Path(v).name for k, v in out.items()}
+    rep = {k: [Path(p).name for p in v] if isinstance(v, list) else Path(v).name for k, v in out.items()}
+    integ = json.loads(Path(out['manifest']).read_text()).get('stl_integrity') or {}
+    rep['stl_integrity'] = integ
+    rep['verdict'] = 'pass' if integ.get('clean') else 'fail'
+    return out, rep
 
 
 def step_judge(mesh, mask):
@@ -1826,7 +1834,7 @@ def step_quality(mesh, gems, karat, cad_info, cast_rep):
     undeliverable (verify.undeliverable_steps)."""
     Q = _need('cad.quality', '#357')
     return Q.step_quality(mesh, gems, 'ring', karat, cad_info['cad_mesh'], None, cast_rep, None,
-                          cad_info['expected_stones'])
+                          cad_info['expected_stones'], reading=cad_info.get('reading'), sketch=cad_info.get('sketch'))
 
 
 def step_cad_build(d, karat, stones):
@@ -1873,13 +1881,16 @@ def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat):
         ans = C.provider(judge).answer(design, rnd, sheet, digest)
     except C.Pending as p:
         (job_dir / 'compare' / 'request.json').write_text(json.dumps(p.request, indent=1))
+        why = p.request.get('refused')  # an answer exists but may not decide this build (rule R2)
         raise Stub(None, {'stub': f'PENDING: the judge has not answered {sheet.relative_to(job_dir)} '
-                                  f'(compare/request.json)', 'sheet': str(sheet.relative_to(job_dir)),
+                                  f'(compare/request.json)' + (f'; the recorded answer was refused: {why}' if why else ''),
+                          'sheet': str(sheet.relative_to(job_dir)), 'builder_id': p.request.get('builder_id'),
                           'sheet_sha': digest, 'verdict': 'warn'})
     found = C.mismatches(ans)
     ov, open_ = C.corrections(found, ans.get('photo') or {})
     verdict = 'pass' if not found else 'warn' if ov else 'fail'
     return (ov, open_, found), {'judge': getattr(C.provider(judge), 'name', str(judge)), 'sheet_sha': digest,
+                                'answered_by': {'judge': ans.get('judge'), 'judge_id': ans.get('judge_id')},
                                 'sheet': str(sheet.relative_to(job_dir)), 'mismatches': found, 'corrections': ov,
                                 'open': open_, 'notes': ans.get('notes'), 'verdict': verdict}
 
@@ -1928,7 +1939,10 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
             built = b2
     m, gems, rows = built
     # the exact build and the intent's stone count, for the quality gate (engine/cad/quality.py, track G)
-    return keep('cad', m), gems, rows, [], [], {'cad_mesh': m, 'expected_stones': len(d.get('stones') or [])}
+    # and the reading and the sketch, for its design-content check (cad.content: is everything the reading asks for
+    # built, and as much head as the sketch shows?)
+    return keep('cad', m), gems, rows, [], [], {'cad_mesh': m, 'expected_stones': len(d.get('stones') or []),
+                                                'reading': spec, 'sketch': mesh}
 
 
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
@@ -2132,8 +2146,11 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             meta['min_wall_mm'] = p1
         files = steps.run('export', step_export, job_dir, mesh, gems, meta, inlay_solids, module_name='export')
         steps.run('judge', step_judge, mesh, mask, required=False, module_name='judge')
-        solid = solid_ok(mesh)
-        report['output'] = {'solid': solid, 'volume_mm3': round(float(_manifold(mesh).volume()), 3) if solid else None,
+        # the claim is the delivered file's (export read it back), not the in-memory mesh's index topology
+        integ = next((r['report'].get('stl_integrity') for r in reversed(steps.records)
+                      if r['step'] == 'export' and isinstance(r.get('report'), dict)), None)
+        solid = bool(integ.get('clean')) if isinstance(integ, dict) and integ else False
+        report['output'] = {'solid': solid, 'stl_integrity': integ, 'volume_mm3': round(float(_manifold(mesh).volume()), 3) if solid else None,
                             'extents_mm': np.round(mesh.extents, 3).tolist(), 'faces': len(mesh.faces),
                             'grams': grams, 'castability': cast.get('verdict') if cast else None,
                             'renders': [str(Path(p).relative_to(job_dir)) for p in renders or []],

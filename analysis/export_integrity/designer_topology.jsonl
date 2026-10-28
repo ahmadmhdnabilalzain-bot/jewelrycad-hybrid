@@ -1,0 +1,47 @@
+{"file": "GPD-0006.stl", "faces": 15972, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 9, "watertight": true, "clean": false, "seconds": 0.1}
+{"file": "fivestone.stl", "faces": 21780, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 1, "watertight": true, "clean": true, "seconds": 0.1}
+{"file": "1 (190).stl", "faces": 22144, "nonmanifold": 227, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 3, "watertight": false, "clean": false, "seconds": 0.1}
+{"file": "ADCAD-323.stl", "faces": 27598, "nonmanifold": 180, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 2, "watertight": false, "clean": false, "seconds": 0.1}
+{"file": "1 (158).stl", "faces": 39506, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 16, "watertight": true, "clean": false, "seconds": 0.2}
+{"file": "1 (230).stl", "faces": 40130, "nonmanifold": 227, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 7, "watertight": false, "clean": false, "seconds": 0.2}
+{"file": "1 (173).stl", "faces": 42098, "nonmanifold": 189, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 18, "watertight": false, "clean": false, "seconds": 0.2}
+{"file": "GLBR-0020.stl", "faces": 43330, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 5, "watertight": true, "clean": false, "seconds": 0.2}
+{"file": "R46__01.stl", "faces": 47648, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 1, "watertight": true, "clean": true, "seconds": 0.3}
+{"file": "1 (188).stl", "faces": 54018, "nonmanifold": 168, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 21, "watertight": false, "clean": false, "seconds": 0.3}
+{"file": "1 (180).stl", "faces": 59182, "nonmanifold": 24, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 33, "watertight": false, "clean": false, "seconds": 0.3}
+{"file": "1 (193).stl", "faces": 61372, "nonmanifold": 230, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 30, "watertight": false, "clean": false, "seconds": 0.3}
+{"file": "1 (168).stl", "faces": 67088, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 13, "watertight": true, "clean": false, "seconds": 0.4}
+{"file": "12#10010P.stl", "faces": 67594, "nonmanifold": 6, "boundary": 0, "degenerate": 6, "degenerate_share": 8.9e-05, "bodies": 42, "watertight": false, "clean": false, "seconds": 0.4}
+{"file": "122.stl", "faces": 67752, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 2, "watertight": true, "clean": false, "seconds": 0.4}
+{"file": "Ring008A1.stl", "faces": 73404, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 1, "watertight": true, "clean": true, "seconds": 0.5}
+{"file": "1 (154).stl", "faces": 74786, "nonmanifold": 881, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 37, "watertight": false, "clean": false, "seconds": 0.4}
+{"file": "GLBR-0031.stl", "faces": 87764, "nonmanifold": 18, "boundary": 0, "degenerate": 12, "degenerate_share": 0.000137, "bodies": 279, "watertight": false, "clean": false, "seconds": 0.6}
+{"file": "122_supports.stl", "faces": 104906, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 104, "watertight": true, "clean": false, "seconds": 0.6}
+{"file": "03.stl", "faces": 106920, "nonmanifold": 1832, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 14, "watertight": false, "clean": false, "seconds": 0.7}
+{"file": "1 KOCANLi.stl", "faces": 192000, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 1, "watertight": true, "clean": true, "seconds": 1.1}
+{"file": "91.stl", "faces": 200004, "nonmanifold": 150, "boundary": 0, "degenerate": 4, "degenerate_share": 2e-05, "bodies": 1, "watertight": false, "clean": false, "seconds": 1.3}
+{"file": "Ring021.stl", "faces": 200428, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 1, "watertight": true, "clean": true, "seconds": 1.5}
+{"file": "R46__02.stl", "faces": 205922, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 1, "watertight": true, "clean": true, "seconds": 1.3}
+{"file": "TAKIM 6 R.stl", "faces": 314884, "nonmanifold": 0, "boundary": 0, "degenerate": 16, "degenerate_share": 5.1e-05, "bodies": 1, "watertight": true, "clean": false, "seconds": 2.7}
+{"file": "GLBR-0013.stl", "faces": 333202, "nonmanifold": 5771, "boundary": 0, "degenerate": 33, "degenerate_share": 9.9e-05, "bodies": 211, "watertight": false, "clean": false, "seconds": 2.4}
+{"file": "stark_215.stl", "faces": 386420, "nonmanifold": 8, "boundary": 0, "degenerate": 8, "degenerate_share": 2.1e-05, "bodies": 27, "watertight": false, "clean": false, "seconds": 3.1}
+{"file": "stark_175.stl", "faces": 386420, "nonmanifold": 8, "boundary": 0, "degenerate": 8, "degenerate_share": 2.1e-05, "bodies": 27, "watertight": false, "clean": false, "seconds": 3.2}
+{"file": "stark_205.stl", "faces": 386420, "nonmanifold": 8, "boundary": 0, "degenerate": 8, "degenerate_share": 2.1e-05, "bodies": 27, "watertight": false, "clean": false, "seconds": 3.6}
+{"file": "stark_195.stl", "faces": 386420, "nonmanifold": 8, "boundary": 0, "degenerate": 8, "degenerate_share": 2.1e-05, "bodies": 27, "watertight": false, "clean": false, "seconds": 3.3}
+{"file": "stark_185.stl", "faces": 386420, "nonmanifold": 8, "boundary": 0, "degenerate": 8, "degenerate_share": 2.1e-05, "bodies": 27, "watertight": false, "clean": false, "seconds": 3.3}
+{"file": "mermaid.stl", "faces": 447628, "nonmanifold": 16, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 1, "watertight": false, "clean": false, "seconds": 4.7}
+{"file": "a1.stl", "faces": 482472, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 1, "watertight": true, "clean": true, "seconds": 3.4}
+{"file": "51.stl", "faces": 647176, "nonmanifold": 198, "boundary": 0, "degenerate": 428, "degenerate_share": 0.000661, "bodies": 5, "watertight": false, "clean": false, "seconds": 5.7}
+{"file": "50.stl", "faces": 647500, "nonmanifold": 147, "boundary": 0, "degenerate": 693, "degenerate_share": 0.00107, "bodies": 6, "watertight": false, "clean": false, "seconds": 5.3}
+{"file": "drnGNf.stl", "faces": 771392, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 1, "watertight": true, "clean": true, "seconds": 8.5}
+{"file": "Rg112Nf.stl", "faces": 879998, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 1, "watertight": true, "clean": true, "seconds": 10.1}
+{"file": "20.stl", "faces": 966830, "nonmanifold": 753, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 3, "watertight": false, "clean": false, "seconds": 9.9}
+{"file": "3alola-earning1__3alola-earning1-without.stl", "faces": 990264, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 15, "watertight": true, "clean": false, "seconds": 10.3}
+{"file": "3alola-earning1__3alola-earning1.stl", "faces": 995980, "nonmanifold": 0, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 16, "watertight": true, "clean": false, "seconds": 9.5}
+{"file": "dragon.stl", "faces": 1099629, "nonmanifold": 310, "boundary": 39, "degenerate": 0, "degenerate_share": 0.0, "bodies": 46, "watertight": false, "clean": false, "seconds": 15.2}
+{"file": "TAKIM 6.stl", "faces": 1536484, "nonmanifold": 19, "boundary": 0, "degenerate": 63, "degenerate_share": 4.1e-05, "bodies": 1, "watertight": false, "clean": false, "seconds": 18.8}
+{"file": "5 (7).stl", "faces": 1629982, "nonmanifold": 15, "boundary": 0, "degenerate": 31, "degenerate_share": 1.9e-05, "bodies": 1, "watertight": false, "clean": false, "seconds": 19.8}
+{"file": "EE2.stl", "faces": 1636788, "nonmanifold": 22, "boundary": 0, "degenerate": 3, "degenerate_share": 2e-06, "bodies": 1, "watertight": false, "clean": false, "seconds": 20.6}
+{"file": "EE1.stl", "faces": 1650130, "nonmanifold": 33, "boundary": 0, "degenerate": 24, "degenerate_share": 1.5e-05, "bodies": 1, "watertight": false, "clean": false, "seconds": 20.8}
+{"file": "011.stl", "faces": 2276534, "nonmanifold": 20, "boundary": 0, "degenerate": 40, "degenerate_share": 1.8e-05, "bodies": 1, "watertight": false, "clean": false, "seconds": 30.5}
+{"file": "1.stl", "faces": 2378586, "nonmanifold": 705, "boundary": 0, "degenerate": 0, "degenerate_share": 0.0, "bodies": 1, "watertight": false, "clean": false, "seconds": 29.7}
