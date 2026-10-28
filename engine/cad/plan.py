@@ -43,8 +43,9 @@ from cad.types import Assembly, Part, StonePlacement
 
 PROFILES = {"profile.d_shape": "d", "profile.comfort": "comfort", "profile.knife": "knife", "profile.flat": "flat",
             "profile.euro": "euro"}
-SPIRAL_PIECE_DEG = 120.0   # a spiral pass is swept in pieces this long ...
+SPIRAL_PIECE_DEG = 120.0   # an eye bypass's strand is swept in pieces this long ...
 SPIRAL_OVERLAP_DEG = 10.0  # ... overlapping this much (fused by the union)
+TUBE_STEP_MM = 0.1          # a band tube (_tube_band) has a section ring this often along its path
 HEAD_SECTOR_DEG = 35.0      # under the head the band takes the template's head-end section, not the sketch's bulk
 SMOOTH_DEG = 12.0          # the band's W and T are smoothed over this arc
 POST_SINK_MM = 0.3         # a head's post sinks at least this far into the band top
@@ -56,6 +57,7 @@ BEAD_REACH_MM = 0.9        # stones closer than this girdle to girdle share bead
 BEAD_LIFT = 0.18            # a bead's centre over the girdle, x the stone: it closes over the crown's edge
 BEAD_STEM_MM = 0.6          # a bead's stem into the metal under it (1.2 hung out under W1's thinner flower blades)
 BEAD_SHARE_MM = 0.35        # two beads closer than this are one shared bead
+BEAD_BITE_MM = 0.1          # a bead overlaps the stone's girdle outline by this much (it closes over the crown)
 
 
 class PlanGap(RuntimeError):
@@ -217,6 +219,55 @@ def _sweep_band(seg: dict, profile: str, edge: float, closed: bool):
     return _moved(solid, SHANK_TO_RING)
 
 
+def _tube_band(seg: dict, profile: str, edge: float):
+    """_sweep_band's band as a manifold3d tube, in the ring frame: the same path (a cubic spline through the samples,
+    chord-length parameter), the same sections (cad.shanks._profile_points, its corner rounds sampled in; W and T
+    interpolated along the path) on the same frames (cad.shanks._frames: binormal along the finger),
+    a ring every TUBE_STEP_MM, flat end caps. OCC's swept pieces tessellated into slivers (73-138 k faces each before
+    the sections were pre-rounded) and facets turning 5-40 deg along W1's bore, which failed the quality gate's detail
+    check (turn p95 7.5 deg > 5); their 10 deg overlaps left seams where the union fused them."""
+    import manifold3d as m3d
+    import trimesh
+    from scipy.interpolate import CubicSpline
+
+    from cad import shanks as SH
+    th = np.radians(seg["theta"])
+    r = np.asarray(seg["r_in"], float)
+    P = np.c_[r * np.sin(th), r * np.cos(th), -np.asarray(seg["y"], float)]
+    u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    spl = CubicSpline(u, P, axis=0)
+    s = np.linspace(0, u[-1], max(2, math.ceil(u[-1] / TUBE_STEP_MM) + 1))
+    L = spl(s)
+    w, t = np.interp(s, u, seg["w"]), np.interp(s, u, seg["t"])
+    _, rad, side = SH._frames(L)
+    secs = [np.asarray(SH._profile_points(float(w[i]), float(t[i]), profile, edge)[0], float) for i in range(len(L))]
+    k = len(secs[0])
+    if any(len(q) != k for q in secs):
+        raise PlanGap("a band's sections do not share one point count")
+    Q = np.asarray(secs)                                                        # (n, k, 2): (dr, da)
+    V = (L[:, None, :] + rad[:, None, :] * Q[..., 0:1] + side[:, None, :] * Q[..., 1:2]).reshape(-1, 3)
+    n = len(L)
+    i, j = np.meshgrid(np.arange(n - 1), np.arange(k), indexing="ij")
+    a, b = i * k + j, i * k + (j + 1) % k
+    c, d_ = a + k, b + k
+    F = np.r_[np.c_[a.ravel(), c.ravel(), b.ravel()], np.c_[b.ravel(), c.ravel(), d_.ravel()]]
+    c0, c1 = len(V), len(V) + 1
+    V = np.vstack([V, V[:k].mean(0), V[-k:].mean(0)])
+    jj = np.arange(k)
+    F = np.r_[F, np.c_[np.full(k, c0), (jj + 1) % k, jj],
+              np.c_[np.full(k, c1), (n - 1) * k + jj, (n - 1) * k + (jj + 1) % k]]
+    V = (np.c_[V, np.ones(len(V))] @ SHANK_TO_RING.T)[:, :3]
+    tm = trimesh.Trimesh(V, F, process=False)
+    trimesh.repair.fix_winding(tm)       # the caps' fans wound to agree with the tube's quads
+    if tm.volume < 0:
+        tm.invert()
+    out = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(tm.vertices, np.float32),
+                                tri_verts=np.asarray(tm.faces, np.uint32)))
+    if out.status().name != "NoError" or out.volume() <= 0:
+        raise PlanGap(f"a band tube is not a solid ({out.status()})")
+    return out
+
+
 def _head_end(path: dict, params: dict) -> dict:
     """The band under the head takes the template's head-end section: the sketch's width there is the head's bulk
     (H6 read 10 mm under a 7 mm princess), not the band."""
@@ -278,13 +329,19 @@ def build_bands(d: dict, report: list) -> list[Part]:
             parts.append(Part("shank_bottom", "shank", _sweep_band(bottom, prof, edge, closed=False),
                               meta={"template": shank["template"], "how": "band through the bottom, 80-180°"}))
     elif shank["params"].get("layout") in ("spiral", "eye"):
-        # one wire coiling round the finger: each pass swept along its helix in pieces of <= SPIRAL_PIECE_DEG
-        # overlapping SPIRAL_OVERLAP_DEG (OCC's pipe shell is reliable on short, gently curved spines), fused by the
-        # union; bars between successive turns at the back
+        # one wire coiling round the finger. A spiral pass (one turn at most, so it never meets itself) is one
+        # manifold3d tube along its helix (_tube_band: OCC's swept pieces failed W1's detail check along the bore and
+        # left seams at their overlaps); an eye bypass's strand, whose tips cross onto the other pass, is
+        # swept in pieces of <= SPIRAL_PIECE_DEG overlapping SPIRAL_OVERLAP_DEG (OCC's pipe shell is reliable on
+        # short, gently curved spines), fused by the union; bars between successive turns at the back
         from cad import ornaments as O
         for a in arms:
             ap = {k: np.asarray(a["path"][k], float) for k in ("theta", "w", "t", "y", "r_in")}
             th = ap["theta"]
+            if shank["params"]["layout"] == "spiral" and th.max() - th.min() <= 360.0 + 1e-6:
+                parts.append(Part(a["name"], "shank", _tube_band(ap, prof, edge),
+                                  meta={"template": a["template"], "how": f"spiral pass {th[0]:.0f}..{th[-1]:.0f} deg, one tube"}))
+                continue
             lo = th.min()
             k = 0
             while lo < th.max() - 1e-6:
@@ -425,7 +482,7 @@ def build_halo(d: dict, e: dict, centre_el: dict, centre_frame: np.ndarray, kara
     part = H.halo_head(c.get("shape") or p.get("outline") or "round", L, W, melee_d=float(p["stone"]), karat=karat,
                        material=(own[0].get("material") if own else None) or "diamond", name=e["name"],
                        edge=_edge_radius(e, H.HALO_EDGE_MM),
-                       gap=_halo_gap(centre_el, karat))
+                       gap=_halo_gap(centre_el, karat), count=len(own) or None)
     return H.place(part, centre_frame)
 
 
@@ -814,8 +871,10 @@ SOCKET = ("bezel",)
 # to them, H6's twisted shoulders climbed two claws and curled round them like hooks)
 RISE_IGNORE = ("claw",)
 SHOULDER_FLARE_DEG = 18.0       # past a cup wider than the band, the shoulders taper back to the band over this
-SHOULDER_FLARE_MARGIN_MM = 0.1  # ... from the cup's width plus this much each side (no bare cup wall from the front)
+SHOULDER_FLARE_MARGIN_MM = 0.6  # ... from the cup's width plus this much each side: the wall that hides the cup from the
+#                                 front (0.1 left a skin round the socket whose top broke into jagged teeth, H1)
 RISE_STONE_CLEAR_MM = 0.1  # a risen shoulder stops this short of any of the head's stones (a pavilion below its plate)
+RISE_CAP_SMOOTH_DEG = 8.0  # ... that cap smoothed from below over this many degrees (more than a melee pitch)
 
 
 def stone_envelope(st):
@@ -834,8 +893,8 @@ def stone_envelope(st):
 
 def head_gap(d: dict, path: dict, heads: list, theta: np.ndarray) -> tuple[np.ndarray, ...]:
     """Per theta (degrees from the head, both sides): the height from the band's top up to the nearest head metal,
-    and up to the nearest of the head's stones, radially, from three points across the band (its centre line and
-    +-w/3; the least of them and of the two sides); and the head's stones' lowest height over the bore there (rays
+    and up to the nearest of the head's stones, radially, from five points across the band (its centre line,
+    +-w/3 and +-0.45 w; the least of them and of the two sides); and the head's stones' lowest height over the bore there (rays
     from the bore: a pavilion that dips below the band's top), and the same for the metal of the heads that wrap their
     stones in a plate (WRAP_PLATE: a halo's underside, its hull). NaN where nothing is above within RISE_SECTOR_DEG."""
     import seats
@@ -865,7 +924,7 @@ def head_gap(d: dict, path: dict, heads: list, theta: np.ndarray) -> tuple[np.nd
         for sgn in (1.0, -1.0):
             yc = float(np.interp(a, th_p, path["y"])) * (sgn if path.get("mirror") == "anti" else 1.0)
             u = np.array([math.sin(math.radians(sgn * a)), 0.0, math.cos(math.radians(sgn * a))])
-            for dy in (0.0, w / 3, -w / 3):
+            for dy in (0.0, w / 3, -w / 3, 0.45 * w, -0.45 * w):
                 O.append(u * (r - 0.02) + [0.0, yc + dy, 0.0])
                 D.append(u)
                 idx.append(i)
@@ -901,27 +960,39 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
     th = np.arange(0.0, 180.0 + 1e-9, RISE_STEP_DEG)
     fine = {k: np.interp(th, base["theta"], base[k]) for k in ("w", "t", "y", "r_in")}
     fine["theta"] = th
-    gap, gem, gem_h, wrap_h = head_gap(d, {**fine, "mirror": sh["path"].get("mirror", True)}, heads, th)
-    t_new, reach = SH.shoulder_rise(th, fine["t"], gap, cap=gem - RISE_STONE_CLEAR_MM)
-    # under a low stone the band dips: its top stays POCKET_CLEAR_MM under the pavilion (a smooth saddle, the
-    # designer's seat dip: a pocket cut into a curved band top left ragged rims, H6), never under POCKET_FLOOR_MM
-    room = np.where(np.isfinite(gem_h), np.maximum(POCKET_FLOOR_MM, gem_h - POCKET_CLEAR_MM), np.inf)
-    # under a halo's plate the band's top follows its underside, sunk into it (WRAP_PLATE)
-    room = np.minimum(room, np.where(np.isfinite(wrap_h), np.maximum(POCKET_FLOOR_MM, wrap_h + SH.RISE_SINK_MM), np.inf))
-    cut = np.maximum(t_new - room, 0.0)
-    if cut.any():
-        # the bound smoothed from below (min filter, then gaussian, never over the bound): a smoothed cut spread a
-        # deep spot's cut onto its neighbours, under H1's cup
+    def risen(w):
+        """The band's thickness risen into the head (and dipped under it) for a band w wide: the gap is measured
+        across that width, so a flared shoulder's edges stop short of the head's stones too."""
+        gap, gem, gem_h, wrap_h = head_gap(d, {**fine, "w": w, "mirror": sh["path"].get("mirror", True)}, heads, th)
+        # the stones' cap smoothed from below over more than a melee pitch: rays near a flared band's edge pass
+        # between and under a halo's melee, and the cap waved with them (H1: the wall in front of the cup broke into
+        # a row of teeth)
         from scipy.ndimage import gaussian_filter1d, minimum_filter1d
-        sig = SH.RISE_SMOOTH_DEG / RISE_STEP_DEG
-        top = np.minimum(room, float(t_new.max()) + 1.0)
-        top = np.minimum(top, gaussian_filter1d(minimum_filter1d(top, int(4 * sig) + 1, mode="mirror"), sig,
+        cap = np.where(np.isfinite(gem), gem - RISE_STONE_CLEAR_MM, 1e3)
+        cap = np.minimum(cap, gaussian_filter1d(minimum_filter1d(cap, int(RISE_CAP_SMOOTH_DEG / RISE_STEP_DEG) + 1,
+                                                                 mode="mirror"), RISE_CAP_SMOOTH_DEG / 4 / RISE_STEP_DEG,
                                                 mode="mirror"))
-        cut = np.maximum(t_new - top, 0.0)
-        t_new = t_new - cut
-        report.append({"element": "shank", "dip": f"the band dips up to {float(cut.max()):.2f} mm under the head: "
-                                                  f"{POCKET_CLEAR_MM} clear of open pavilions, into a halo's "
-                                                  f"underside"})
+        t_new, reach = SH.shoulder_rise(th, fine["t"], gap, cap=np.where(cap < 1e3 - 1, cap, np.inf))
+        # under a low stone the band dips: its top stays POCKET_CLEAR_MM under the pavilion (a smooth saddle, the
+        # designer's seat dip: a pocket cut into a curved band top left ragged rims, H6), never under POCKET_FLOOR_MM
+        room = np.where(np.isfinite(gem_h), np.maximum(POCKET_FLOOR_MM, gem_h - POCKET_CLEAR_MM), np.inf)
+        # under a halo's plate the band's top follows its underside, sunk into it (WRAP_PLATE)
+        room = np.minimum(room, np.where(np.isfinite(wrap_h), np.maximum(POCKET_FLOOR_MM, wrap_h + SH.RISE_SINK_MM),
+                                         np.inf))
+        cut = np.maximum(t_new - room, 0.0)
+        if cut.any():
+            # the bound smoothed from below (min filter, then gaussian, never over the bound): a smoothed cut spread
+            # a deep spot's cut onto its neighbours, under H1's cup
+            from scipy.ndimage import gaussian_filter1d, minimum_filter1d
+            sig = SH.RISE_SMOOTH_DEG / RISE_STEP_DEG
+            top = np.minimum(room, float(t_new.max()) + 1.0)
+            top = np.minimum(top, gaussian_filter1d(minimum_filter1d(top, int(4 * sig) + 1, mode="mirror"), sig,
+                                                    mode="mirror"))
+            cut = np.maximum(t_new - top, 0.0)
+            t_new = t_new - cut
+        return t_new, reach, cut
+
+    t_new, reach, cut = risen(fine["w"])
     import manifold3d as m3d
     cups = [robust_manifold(p.shape, 0.005, 5.0).hull() for p in heads if (p.meta or {}).get("kind") in SOCKET]
     w_new = np.asarray(fine["w"], float)
@@ -935,9 +1006,14 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
         k = k * k * (3 - 2 * k)
         w_new = np.maximum(w_new, k * (y1 - y0 + 2 * SHOULDER_FLARE_MARGIN_MM) + (1 - k) * fine["w"])
     flared = bool(np.any(w_new > np.asarray(fine["w"]) + 1e-6))
-    if flared:
+    if flared:  # measured again across the flared width (its edges rose into H1's halo melee: a crown of teeth)
+        t_new, reach, cut = risen(w_new)
         report.append({"element": "shank", "flare": f"the shoulders flare to {float(w_new.max()):.2f} mm at the head "
                                                     f"(a cup wider than the band), back over {SHOULDER_FLARE_DEG:.0f} deg"})
+    if cut.any():
+        report.append({"element": "shank", "dip": f"the band dips up to {float(cut.max()):.2f} mm under the head: "
+                                                  f"{POCKET_CLEAR_MM} clear of open pavilions, into a halo's "
+                                                  f"underside"})
     if reach is None and not cut.any() and not flared:
         report.append({"element": "shank", "rise": "no head metal within reach over the band"})
         return d
@@ -970,19 +1046,47 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
     asm.add(*rebuilt)
     lift = t_new - fine["t"]
     # a seat on the steep part of the rise breaks out of the slope's side (its beads hang on their pins, H1): the
-    # band's pave stops where the shoulder starts to climb
+    # band's pave starts where the shoulder stops climbing. Each run (a side of a row) slides on along the band at
+    # its own pitch to keep the intent's count (dropping the stones on the climb is a missing seat); a stone the
+    # run then pushes past the bottom, where the mirrored run comes back, is left out
     slope = np.abs(np.gradient(lift, np.radians(th) * (fine["r_in"] + fine["t"])))
-    keep, dropped = [], 0
+    steep = np.nonzero(slope > RISE_PAVE_SLOPE)[0]
+    a_ok = float(th[steep.max()]) + RISE_STEP_DEG if len(steep) else 0.0
+    r_top = fine["r_in"] + fine["t"]  # the band's top before the rise, where the intent placed its pave
+    runs = {}
     for s in d2["stones"]:
         if (s.get("part") or "shank") == "shank":
             P = np.asarray(s["position"], float)
-            if float(np.interp(abs(math.degrees(math.atan2(P[0], P[2]))), th, slope)) > RISE_PAVE_SLOPE:
-                dropped += 1
+            a = math.degrees(math.atan2(P[0], P[2]))
+            runs.setdefault((a >= 0, s.get("group"), round(float(P[1]), 2)), []).append((abs(a), s))
+    out, moved = [], 0
+    for (pos, _g, _y), run in runs.items():
+        run.sort(key=lambda r: r[0])
+        if run[0][0] >= a_ok:
+            continue
+        pitch = min((b[0] - a for (a, _), b in zip(run, run[1:])), default=0.0)
+        shift = a_ok - run[0][0]
+        sg = 1.0 if pos else -1.0
+        for a, st in run:
+            a_new = a + shift
+            if a_new > 180.0 - pitch / 2:
+                out.append(st)
                 continue
-        keep.append(s)
-    d2["stones"] = keep
-    if dropped:
-        report.append({"element": "shank", "pave": f"{dropped} pave stone(s) on the shoulder's climb left out"})
+            P = np.asarray(st["position"], float)
+            r = float(np.hypot(P[0], P[2])) + float(np.interp(a_new, th, r_top) - np.interp(a, th, r_top))
+            u = np.array([sg * math.sin(math.radians(a_new)), 0.0, math.cos(math.radians(a_new))])
+            st["position"] = [round(float(v), 4) for v in (r * u + [0.0, P[1], 0.0])]
+            if st.get("direction") is not None:
+                n = np.asarray(st["direction"], float)
+                rot = np.radians(sg * shift)  # about the finger axis, as the run slides
+                c, si = math.cos(rot), math.sin(rot)
+                st["direction"] = [round(float(v), 4) for v in (c * n[0] + si * n[2], n[1], -si * n[0] + c * n[2])]
+            moved += 1
+    d2["stones"] = [s for s in d2["stones"] if not any(s is o for o in out)]
+    if moved or out:
+        report.append({"element": "shank", "pave": f"the band's pave slid on past the shoulder's climb (to "
+                                                   f"{a_ok:.0f} deg) at its own pitch"
+                                                   + (f"; {len(out)} stone(s) past the bottom left out" if out else "")})
     for s in d2["stones"]:  # the band's pave rides up with the shoulder (its seats were placed on the old top)
         if (s.get("part") or "shank") != "shank":
             continue
@@ -1016,7 +1120,12 @@ def culet_pockets(d: dict, asm: Assembly, heads: list, report: list):
     path = _head_end(sh["path"], sh["params"])
     w0 = float(path["w"][0])
     cuts, notes = [], []
+    metal = {id(p): robust_manifold(p.shape, 0.005, 5.0) for p in heads}
     for p in heads:
+        # the pocket is in the band: a cushion's cone (its diagonal, 6.7 mm across at the girdle) took the halo
+        # plate from under W3's melee at the halo's sides, which then floated
+        others = [m for q, m in metal.items() if q != id(p) and not m.is_empty()]
+        keep = m3d.Manifold.batch_boolean(others, m3d.OpType.Add) if others else None
         for st in p.stones:
             D, W = max(st.size_mm), min(st.size_mm)
             if st.shape in CORNERED:
@@ -1044,7 +1153,8 @@ def culet_pockets(d: dict, asm: Assembly, heads: list, report: list):
                 cut = cut + hole
                 notes.append(f"{st.shape} {D:.1f}: {max(floor, 0):.2f} under the pocket, opened as a Ø{2 * hole_r:.1f} "
                              "light hole")
-            cuts.append(cut)
+            cut = cut ^ band
+            cuts.append(cut - keep if keep is not None else cut)
     if cuts:
         asm.add(Part("culet_pocket", "setting", _empty(), cutters=cuts, meta={"pockets": len(cuts)}))
     report.append({"element": "shank", "pocket": f"the band bridges under the head; {len(cuts)} culet pocket(s)"
@@ -1290,9 +1400,18 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, l
         if np.linalg.norm(side) < 1e-9:
             continue
         side /= np.linalg.norm(side)
-        off = 0.5 * np.sqrt(max((dm / 2 + bd / 2) ** 2 - (np.linalg.norm(P[j] - P[i]) / 2) ** 2, 0.0))
-        for sgn in (1, -1):  # one bead on each side of the gap: four per stone in a row
-            beads.append((mid + sgn * (off + 0.05) * side, n, dm))
+        h = np.linalg.norm(P[j] - P[i]) / 2
+        off = 0.5 * np.sqrt(max((dm / 2 + bd / 2) ** 2 - h ** 2, 0.0))
+        reach = dm / 2 + bd / 2 - BEAD_BITE_MM  # a bead's centre this near a stone's closes over its crown
+        if math.hypot(h, off + 0.05) <= reach:
+            for sgn in (1, -1):  # one bead on each side of the gap: four per stone in a row
+                beads.append((mid + sgn * (off + 0.05) * side, n, dm))
+        else:  # a wide pitch (H1's 1.2 mm stones at 1.8): the shared bead stood off both girdles, holding neither;
+            # each stone gets its own pair, 45 deg either side of the row
+            t = (P[j] - P[i]) / (2 * h)
+            for q, tt in ((P[i], t), (P[j], -t)):
+                for sgn in (1, -1):
+                    beads.append((q + reach * (math.sqrt(0.5) * tt + sgn * math.sqrt(0.5) * side), n, dm))
     if len(stones) == 1 or not beads:  # a lone stone: four beads round it
         for q, n, dd in zip(P, Nn, D):
             u = np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])
@@ -1304,14 +1423,20 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, l
     for b, n, dm in beads:  # shared: one bead where two would nearly coincide
         if all(np.linalg.norm(b - k) > BEAD_SHARE_MM for k, _, _ in kept):
             kept.append((b, n, dm))
+    import seats
+    made = {}
     for b, n, dm in kept:
         bd = bead_d(dm)
-        M = stone_frame(b, n)
-        bead = cq.Workplane("XY").sphere(bd / 2).union(
-            cq.Workplane("XY").circle(0.6 * bd / 2).extrude(-BEAD_STEM_MM))  # a domed bead on a stem into the metal
-        # raised over the crown's edge, as a setter raises it (at the girdle it sank under the band surface: the
-        # founder saw H6's pave as drilled holes)
-        retainers.append(_moved(bead.translate((0, 0, BEAD_LIFT * dm)), M))
+        key = (round(bd, 6), round(BEAD_LIFT * dm, 6))
+        if key not in made:
+            bead = cq.Workplane("XY").sphere(bd / 2).union(
+                cq.Workplane("XY").circle(0.6 * bd / 2).extrude(-BEAD_STEM_MM))  # a domed bead on a stem into the metal
+            # raised over the crown's edge, as a setter raises it (at the girdle it sank under the band surface: the
+            # founder saw H6's pave as drilled holes); tessellated once per size at the bead standard (seats.bead_tess:
+            # facets <= 0.05 mm wide on its small radius, #280), not at 5 deg: W1's pavé beads were 2.4 M of its
+            # 3.9 M faces and its job ran out of memory in castfix
+            made[key] = seats.cq_to_manifold(bead.translate((0, 0, key[1])), *seats.bead_tess(bd))
+        retainers.append(seats.place(made[key], stone_frame(b, n)))
     return cutters, retainers, placed
 
 
@@ -1523,8 +1648,10 @@ def union(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
         metal = metal + keep
     id_mm = (asm.meta.get("intent") or {}).get("id_mm")
     if id_mm:  # the finger hole is the order's: nothing a part adds (a bead's stem through a 1 mm arm) stands in it
+        # a chord inside the bore: the band's own bore facets sag up to a chord inside it, and a cylinder on the bore
+        # itself shaved them into slivers all round (W3: 1 190 facet pairs turning 5-15 deg, the gate's DETAIL)
         n = max(256, int(math.pi / math.acos(1 - chord / (id_mm / 2))))
-        bore = m3d.Manifold.cylinder(200.0, id_mm / 2, id_mm / 2, n, True).rotate([90.0, 0.0, 0.0])
+        bore = m3d.Manifold.cylinder(200.0, id_mm / 2 - chord, id_mm / 2 - chord, n, True).rotate([90.0, 0.0, 0.0])
         metal = metal - bore
     return metal
 

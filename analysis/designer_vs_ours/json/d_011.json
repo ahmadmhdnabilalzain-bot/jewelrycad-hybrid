@@ -1,0 +1,418 @@
+{
+ "file": "011.stl",
+ "file_mb": 113.8,
+ "triangles": 2276534,
+ "extents_mm": [
+  41.37,
+  41.97,
+  33.86
+ ],
+ "watertight_trimesh": false,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 20,
+ "degenerate_faces": 40,
+ "edge_len_mm": {
+  "p5": 0.0027,
+  "p50": 0.0958,
+  "p95": 0.6743,
+  "max": 3.556
+ },
+ "detail": {
+  "faces_per_mm2": 229.632,
+  "chord_um": {
+   "p95": 19.25,
+   "max": 555.17
+  },
+  "turn_deg": 27.87,
+  "turn_wide_deg": 34.84,
+  "turn_surface_deg": 35.01,
+  "detail_edge_mm": {
+   "p95": 0.2622,
+   "max": 1.6849,
+   "n": 1754957
+  },
+  "resolvable_mm": 0.786,
+  "area_mm2": 9913.82,
+  "printer_ready": {
+   "pass": false,
+   "fails": [
+    "chord p95 19.25 um > 10.0",
+    "detail edge p95 0.2622 mm > 0.1",
+    "turn p95 35.01 deg > 5.0"
+   ]
+  },
+  "floor_check": {
+   "pass": false,
+   "worse": {
+    "chord_um": [
+     19.25,
+     18.46
+    ]
+   }
+  }
+ },
+ "detail_raw": {
+  "faces": 2276534,
+  "stl_mb": 108.55,
+  "area_mm2": 9913.82,
+  "faces_per_mm2": 229.632,
+  "chord_um": {
+   "p95": 19.25,
+   "max": 555.17
+  },
+  "turn_deg": 27.87,
+  "turn_wide_deg": 34.84,
+  "turn_surface_deg": 35.01,
+  "detail_edge_mm": {
+   "p95": 0.2622,
+   "max": 1.6849,
+   "n": 1754957
+  },
+  "resolvable_mm": 0.786,
+  "features": {
+   "lines": 1182,
+   "length_mm": 3951.33,
+   "share": 0.0184,
+   "used": true
+  }
+ },
+ "ring": {
+  "id_mm": 22.21,
+  "id_rays_ok": 202,
+  "ring_centre_xz": [
+   -0.02,
+   -7.28
+  ],
+  "band_bottom_w_mm": 3.33,
+  "band_bottom_t_mm": 0.86
+ },
+ "castability": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "thickness": [
+    "4 small thin tips/rims (cosmetic)",
+    "128 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "8 masses need their own feeder (0 severe)"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "1 sealed micro-cavities < 0.01 mm3"
+   ],
+   "clearance": [],
+   "weight": []
+  },
+  "bodies": 1,
+  "repair": {
+   "shells_in": 1,
+   "closed_shells": 1,
+   "holes_capped": 0,
+   "open_shells": 0,
+   "debris_dropped": 0,
+   "inverted_placeholders": 0,
+   "enclosed_inverted_shells": 0,
+   "bodies": 1,
+   "seconds": 15.8
+  }
+ },
+ "thickness_mm": {
+  "area_weighted_p10_p50_p90": [
+   0.244,
+   0.247,
+   0.495
+  ],
+  "p1": 0.241,
+  "min": 0.013,
+  "castability": {
+   "p1": 0.241,
+   "p5": 0.243,
+   "p50": 0.246,
+   "p95": 0.493,
+   "max": 1.484
+  },
+  "class_p5_p50": {
+   "wire": [
+    0.243,
+    0.396
+   ],
+   "plate": [
+    0.243,
+    0.246
+   ]
+  },
+  "shank": {
+   "axis": 1,
+   "bore_diameter_mm": 17.8,
+   "inner_coverage": 0.38,
+   "construction": "openwork",
+   "bottom_direction_deg": 237.5,
+   "thickness_mm": null,
+   "width_mm": 3.86
+  }
+ },
+ "weight": {
+  "volume_mm3": 891.06,
+  "grams_18k": {
+   "gold_18k_yellow": 13.81,
+   "gold_18k_white": 13.1
+  },
+  "surface_mm2": 9913.8
+ },
+ "print": {
+  "verdict": "warn",
+  "n_min_feature_locations": 4,
+  "n_sealed_cavities": 1,
+  "sealed_cavity_volume_mm3": 0.0,
+  "n_islands": 0,
+  "open_surface_area_mm2": 0,
+  "debris_dropped": 0
+ },
+ "extremes": {
+  "flow.hot_feeders": 11,
+  "print.cavity_mm3": 0.0
+ },
+ "quality_gate": {
+  "verdict": "pass",
+  "failing": [],
+  "checks": {
+   "gauges": {
+    "pass": true
+   },
+   "surface": {
+    "pass": true
+   }
+  },
+  "surface": {
+   "pass": true,
+   "measured": {
+    "faces": 2276534,
+    "area_mm2": 9913.8,
+    "extent_mm": 41.97,
+    "spacing_mm": 0.0813,
+    "surface_noise_um": 11.71,
+    "surface_noise_p90_um": 65.43,
+    "normal_jitter_deg": 1.3,
+    "edge_crispness": 0.037,
+    "crisp_edge_share": 0.0065,
+    "edge_share": 0.711,
+    "smooth_share": 0.088,
+    "sharp_edge_share": 0.0018
+   },
+   "polish": {
+    "pass": true,
+    "graded": true,
+    "noise_um": 0.174,
+    "plain_frac": 0.0654,
+    "bar_um": 1.1,
+    "failing": []
+   }
+  },
+  "rejects": []
+ },
+ "seconds": 422,
+ "ring_planes": [
+  {
+   "id_mm": 16.79,
+   "id_rays_ok": 70,
+   "ring_centre_xz": [
+    0.09,
+    -3.81
+   ],
+   "band_bottom_w_mm": 3.34,
+   "band_bottom_t_mm": 7.05,
+   "plane_y": -2.0
+  },
+  {
+   "id_mm": 20.11,
+   "id_rays_ok": 83,
+   "ring_centre_xz": [
+    -0.02,
+    -3.8
+   ],
+   "band_bottom_w_mm": 3.34,
+   "band_bottom_t_mm": 5.4,
+   "plane_y": -1.75
+  },
+  {
+   "id_mm": 17.98,
+   "id_rays_ok": 41,
+   "ring_centre_xz": [
+    0.25,
+    -3.34
+   ],
+   "band_bottom_w_mm": 3.34,
+   "band_bottom_t_mm": 6.92,
+   "plane_y": -1.5
+  },
+  {
+   "id_mm": 19.92,
+   "id_rays_ok": 59,
+   "ring_centre_xz": [
+    0.22,
+    -2.91
+   ],
+   "band_bottom_w_mm": 3.34,
+   "band_bottom_t_mm": 6.38,
+   "plane_y": -1.25
+  },
+  {
+   "id_mm": 15.01,
+   "id_rays_ok": 57,
+   "ring_centre_xz": [
+    -0.06,
+    -0.33
+   ],
+   "band_bottom_w_mm": 3.34,
+   "band_bottom_t_mm": 11.41,
+   "plane_y": -1.0
+  },
+  {
+   "id_mm": 19.17,
+   "id_rays_ok": 49,
+   "ring_centre_xz": [
+    0.06,
+    -2.24
+   ],
+   "band_bottom_w_mm": 3.34,
+   "band_bottom_t_mm": 7.43,
+   "plane_y": -0.75
+  },
+  {
+   "id_mm": 11.58,
+   "id_rays_ok": 94,
+   "ring_centre_xz": [
+    0.13,
+    1.48
+   ],
+   "band_bottom_w_mm": 3.34,
+   "band_bottom_t_mm": 14.95,
+   "plane_y": -0.5
+  },
+  {
+   "id_mm": 18.18,
+   "id_rays_ok": 70,
+   "ring_centre_xz": [
+    -0.02,
+    -2.02
+   ],
+   "band_bottom_w_mm": 3.34,
+   "band_bottom_t_mm": 8.14,
+   "plane_y": -0.25
+  },
+  {
+   "id_mm": 22.21,
+   "id_rays_ok": 202,
+   "ring_centre_xz": [
+    -0.02,
+    -7.28
+   ],
+   "band_bottom_w_mm": 3.33,
+   "band_bottom_t_mm": 0.86,
+   "plane_y": 0.0
+  },
+  {
+   "id_mm": 15.81,
+   "id_rays_ok": 67,
+   "ring_centre_xz": [
+    0.04,
+    -0.86
+   ],
+   "band_bottom_w_mm": 3.34,
+   "band_bottom_t_mm": 10.49,
+   "plane_y": 0.25
+  },
+  {
+   "id_mm": 19.94,
+   "id_rays_ok": 63,
+   "ring_centre_xz": [
+    -0.03,
+    -2.75
+   ],
+   "band_bottom_w_mm": 3.34,
+   "band_bottom_t_mm": 6.54,
+   "plane_y": 0.5
+  },
+  {
+   "id_mm": 21.24,
+   "id_rays_ok": 311,
+   "ring_centre_xz": [
+    0.0,
+    -7.61
+   ],
+   "band_bottom_w_mm": 3.34,
+   "band_bottom_t_mm": 1.02,
+   "plane_y": 0.75
+  },
+  {
+   "id_mm": 20.06,
+   "id_rays_ok": 67,
+   "ring_centre_xz": [
+    -0.12,
+    -3.03
+   ],
+   "band_bottom_w_mm": 3.34,
+   "band_bottom_t_mm": 6.19,
+   "plane_y": 1.0
+  },
+  {
+   "id_mm": 20.05,
+   "id_rays_ok": 57,
+   "ring_centre_xz": [
+    0.16,
+    -4.58
+   ],
+   "band_bottom_w_mm": 3.34,
+   "band_bottom_t_mm": 4.65,
+   "plane_y": 1.25
+  },
+  {
+   "id_mm": 18.94,
+   "id_rays_ok": 56,
+   "ring_centre_xz": [
+    0.06,
+    -2.65
+   ],
+   "band_bottom_w_mm": 3.34,
+   "band_bottom_t_mm": 7.14,
+   "plane_y": 1.5
+  },
+  {
+   "id_mm": 15.45,
+   "id_rays_ok": 59,
+   "ring_centre_xz": [
+    -0.27,
+    -1.02
+   ],
+   "band_bottom_w_mm": 3.34,
+   "band_bottom_t_mm": 10.51,
+   "plane_y": 1.75
+  },
+  {
+   "id_mm": 18.35,
+   "id_rays_ok": 214,
+   "ring_centre_xz": [
+    -0.0,
+    -6.46
+   ],
+   "band_bottom_w_mm": 3.34,
+   "band_bottom_t_mm": 3.62,
+   "plane_y": 2.0
+  }
+ ],
+ "ring_rails": {
+  "planes_with_300plus_rays": [
+   0.75
+  ],
+  "id_mm_median": 21.24,
+  "band_bottom_w_mm": 3.34,
+  "band_bottom_t_mm": 1.02
+ }
+}
