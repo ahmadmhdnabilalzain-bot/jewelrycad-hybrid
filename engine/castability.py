@@ -1450,6 +1450,19 @@ def _solid_fallback(prep, solid):
             'solid_fallback': f'repair-lite kept {v_rl:.3f} of {solid.volume():.3f} mm3 (weld broke the manifold)'}
 
 
+def solid_of(mesh):
+    """The manifold3d solid of a trimesh's own vertices and faces when they form a valid one (an engine mesh), else
+    None: a caller passes it to `analyse(solid=...)` so the triangles skip repair-lite (`prepare_solid`). texture's
+    guard on CB18's 4.2 M-face result spent 59 s and 4.2 GB in repair-lite on a mesh that was already a solid (#376)."""
+    import manifold3d as mf
+    try:
+        man = mf.Manifold(mf.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
+                                  tri_verts=np.asarray(mesh.faces, np.uint32)))
+    except Exception:
+        return None
+    return man if man.status() == mf.Error.NoError and man.volume() > 0 else None
+
+
 def exact_solid(tris):
     """The manifold3d solid of triangles (n,3,3) whose vertices are shared exactly (no weld tolerance), or None
     when they do not form a valid one. An engine mesh exported or passed as triangles keeps its exact vertex
