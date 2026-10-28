@@ -132,11 +132,12 @@ def stone_frame(position, direction, x_axis=None, local_point=(0.0, 0.0, 0.0)) -
 # =================================================================================================================
 
 def _sink_ends(seg: dict, ramp) -> dict:
-    """seg with its width and thickness sunk FORK_INSET_MM where ramp(|theta|) runs 0 -> 1 (smoothstep): an end that
-    overlaps another sweep lies just inside it."""
+    """seg sunk FORK_INSET_MM on every side where ramp(|theta|) runs 0 -> 1 (smoothstep): an end that overlaps another
+    sweep lies just inside it, its bore too (left on the other's bore, its end face showed as a hairline there, H6)."""
     k = np.clip(ramp(np.abs(np.asarray(seg["theta"], float))), 0.0, 1.0)
     k = k * k * (3 - 2 * k)
-    return {**seg, "w": seg["w"] - FORK_INSET_MM * 2 * k, "t": seg["t"] - FORK_INSET_MM * k}
+    return {**seg, "w": seg["w"] - FORK_INSET_MM * 2 * k, "t": seg["t"] - FORK_INSET_MM * 2 * k,
+            "r_in": seg["r_in"] + FORK_INSET_MM * k}
 
 
 def _loop(path: dict, lo: float = 0.0, hi: float = 180.0):
