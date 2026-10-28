@@ -473,10 +473,14 @@ def _params(fn) -> set:
 RENDER_CHECKS = ('design_match', 'render_quality')  # the checks that read the catalogue renders
 
 
-def _verify_then_render(adir: Path, verifier, photo, vision, vision_key):
+RENDER_PENDING = 'not rendered: the other checks passed, the render checks are pending (final_render=False)'
+
+
+def _verify_then_render(adir: Path, verifier, photo, vision, vision_key, render=True):
     """Verify a run_job(render=False) attempt without the render checks; render (job.render_deferred) and verify
     in full only when every other check passed. A failing attempt is not rendered: its verdict holds the checks that
-    ran, so the render checks never pick its next strategy. → (verdict, what happened to the render)."""
+    ran, so the render checks never pick its next strategy. render=False: a passing attempt is not rendered either
+    (RENDER_PENDING; its verdict holds only the checks that ran). → (verdict, what happened to the render)."""
     J = module('job')
     checks = tuple(c for c in V.CHECKS if c not in RENDER_CHECKS)
     first = verifier(adir, photo=photo, vision=vision, vision_key=vision_key, checks=checks)
@@ -484,6 +488,8 @@ def _verify_then_render(adir: Path, verifier, photo, vision, vision_key):
     if not first.passed:
         inp.unlink(missing_ok=True)
         return first, f"not rendered: {', '.join(first.failing)} failed first"
+    if not render:
+        return first, RENDER_PENDING
     if inp.exists():
         J.render_deferred(adir)
     return verifier(adir, photo=photo, vision=vision, vision_key=vision_key), 'rendered after the other checks passed'
@@ -498,11 +504,15 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
                 glb=None, vision=None, vision_key=None, runner=None, verifier=None, cache=None,
                 max_tripo_calls=MAX_TRIPO_CALLS, max_attempts=MAX_ATTEMPTS, ladder=LADDER, record_regression=True,
                 escalate=True, max_escalation_attempts=MAX_ESCALATION_ATTEMPTS,
-                escalation_tripo_calls=ESCALATION_TRIPO_CALLS, max_seconds=None, **job_kwargs) -> dict:
+                escalation_tripo_calls=ESCALATION_TRIPO_CALLS, max_seconds=None, final_render=True,
+                **job_kwargs) -> dict:
     """run_job → verify → (strategy → run_job → verify)* → (escalation strategy → run_job → verify)*
     → delivered | escalated. Returns the guarded report (also <job_dir>/job_report.json). The delivered files are
     in <job_dir>/delivery. max_tripo_calls=0 (regression and launch-gate runs) keeps the escalation at 0 too.
-    max_seconds: no new attempt starts after this much wall time (the launch gate's per-design budget)."""
+    max_seconds: no new attempt starts after this much wall time (the launch gate's per-design budget).
+    final_render=False (the scoreboard before GPU renders, Phase 0): the catalogue render never runs; an attempt
+    whose other checks all pass ends the job as `render_pending` (no delivery, no charge), with the render checks
+    (RENDER_CHECKS) listed as pending, never as passed."""
     # the catalogue render (about 2 h of Cycles on 4 cores) runs only on an attempt whose other checks all passed
     # (#361): the default job and verifier only, a test's own runner or verifier keeps the one-pass verify
     defer = runner is None and verifier is None
@@ -517,6 +527,8 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
                   photo=photo, job_dir=job_dir, cache=cache or default_cache(), budget=budget,
                   run_params=_params(runner), glb=Path(glb) if isinstance(glb, (str, Path)) else None)
     defer = defer and 'render' in ctx.run_params
+    if not final_render and not defer:
+        raise ValueError('final_render=False needs the deferred render (the default job and verifier)')
     report = {'design': job_kwargs.get('design', photo.stem), 'photo': photo.name,
               'photo_sha256': sha256_file(photo),
               'order': {'ring_size': ring_size, 'karat': karat, 'weight_version': weight_version,
@@ -591,7 +603,7 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
                           customer_message=' '.join(declined))
             break
         if defer:
-            verdict, rec['render'] = _verify_then_render(adir, verifier, photo, vision, vision_key)
+            verdict, rec['render'] = _verify_then_render(adir, verifier, photo, vision, vision_key, final_render)
         else:
             verdict = verifier(adir, photo=photo, vision=vision, vision_key=vision_key)
         ctx.verdicts.append(verdict)
@@ -613,6 +625,10 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
             rec['reading'] = unread
             report['reading'] = unread
             break
+        if verdict.passed and rec.get('render') == RENDER_PENDING:
+            report.update(status='render_pending', deliver=False, charge=False, pending_attempt=n,
+                          pending=list(RENDER_CHECKS))
+            break
         if verdict.passed:
             report['status'] = 'delivered'
             report['delivered_attempt'] = n
@@ -622,12 +638,12 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
         strategy = pick()
         if strategy is None:
             break
-    if report['status'] not in ('delivered', 'declined'):
+    if report['status'] not in ('delivered', 'declined', 'render_pending'):
         report.update(escalated(ctx, report))
     report['tripo'] = {'calls': budget.calls, 'credits': budget.credits, 'log': ctx.tripo_log}
     report['seconds'] = round(time.time() - t0, 1)
     write()
-    if record_regression and report['status'] != 'declined' and \
+    if record_regression and report['status'] not in ('declined', 'render_pending') and \
             (len(report['attempts']) > 1 or report['status'] != 'delivered'):
         R = module('regression')
         if R is not None:

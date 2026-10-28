@@ -311,12 +311,27 @@ def test_render_after_the_checks(tmp):
     real_runner, real_verify = R.default_runner, V.verify
     R.default_runner = lambda: job_with_render
     V.verify = lambda adir, checks=V.CHECKS, **kw: V.Verdict([V.Check(c, V.PASS, 'mock') for c in checks])
+    renders = []
+    J.render_deferred = lambda d: renders.append(Path(d))
     try:
         rep = R.guarded_job(photo, 7, job_dir=tmp / 'jdefer', cache=cache)
+        # final_render=False (the scoreboard before GPU renders): never rendered, never delivered; the render checks
+        # are pending, not passed
+        seen.clear()
+        nr = R.guarded_job(photo, 7, job_dir=tmp / 'jnorender', cache=cache, final_render=False)
     finally:
         R.default_runner, V.verify = real_runner, real_verify
-    assert rep['status'] == 'delivered' and seen == [False], (rep['status'], seen)
-    assert rep['attempts'][0]['render'].startswith('rendered'), rep['attempts'][0]
+        J.render_deferred = orig
+    assert rep['status'] == 'delivered' and rep['attempts'][0]['render'].startswith('rendered'), rep['attempts'][0]
+    assert nr['status'] == 'render_pending' and not nr['deliver'] and not nr['charge'] and seen == [False], nr
+    assert nr['pending'] == list(R.RENDER_CHECKS) and nr['attempts'][0]['render'] == R.RENDER_PENDING
+    assert not (tmp / 'jnorender' / 'delivery').exists() and (tmp / 'jdefer' / 'delivery').exists()
+    assert 'regression_item' not in nr
+    try:
+        R.guarded_job(photo, 7, job_dir=tmp / 'jbad', cache=cache, runner=job_with_render, final_render=False)
+        raise AssertionError('final_render=False without the deferred render')
+    except ValueError:
+        pass
     print('render after the checks: a failing attempt is not rendered; a passing one is, then verified in full')
 
 
