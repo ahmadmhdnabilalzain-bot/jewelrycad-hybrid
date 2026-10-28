@@ -1,0 +1,285 @@
+{
+ "rows": [
+  {
+   "label": "ours",
+   "file": "ours_leaf.stl",
+   "faces": 1450258,
+   "watertight": true,
+   "bodies": 1,
+   "bbox_mm": [
+    25.31,
+    46.5,
+    10.84
+   ],
+   "volume_mm3": 255.15,
+   "g_18k": 3.955,
+   "wire": {
+    "n": 1503,
+    "p10": 0.298,
+    "p50": 0.304,
+    "p90": 0.65,
+    "hist_edges": [
+     0,
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     1.0,
+     1.4
+    ],
+    "hist": [
+     1,
+     0,
+     580,
+     283,
+     90,
+     141,
+     90,
+     268,
+     42,
+     7,
+     1
+    ]
+   },
+   "smooth": {
+    "noise_um": 0.145,
+    "plain_frac": 0.2543
+   },
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": {
+      "verdict": "warn",
+      "reasons": [
+       "1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+      ]
+     },
+     "flow": {
+      "verdict": "warn",
+      "reasons": [
+       "3 masses need their own feeder (0 severe)"
+      ]
+     },
+     "print": {
+      "verdict": "pass",
+      "reasons": []
+     },
+     "clearance": {
+      "verdict": "warn",
+      "reasons": [
+       "1 thin prongs"
+      ]
+     },
+     "weight": {
+      "verdict": "pass",
+      "reasons": null
+     }
+    },
+    "thickness": {
+     "thickness_mm": {
+      "p1": 0.296,
+      "p5": 0.296,
+      "p50": 0.299,
+      "p95": 1.699,
+      "max": 1.7
+     },
+     "class_area_mm2": {
+      "wire": 993.3,
+      "plate": 268.1,
+      "prong": 2.4
+     },
+     "class_thickness_p5_p50": {
+      "wire": [
+       0.296,
+       0.299
+      ],
+      "plate": [
+       0.296,
+       0.3
+      ],
+      "prong": [
+       0.498,
+       0.498
+      ]
+     },
+     "thin_area_mm2": {
+      "below_fail": 0,
+      "below_warn": 2.43
+     },
+     "plate_below_pave_gauge_mm2": 150.9,
+     "tips_below_fail_floor": 0,
+     "prongs": {
+      "count": 1,
+      "thickness_min_p50": [
+       0.498,
+       0.498
+      ]
+     },
+     "verdict": "warn",
+     "reasons": [
+      "1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+     ],
+     "extremes": {},
+     "n_locations": 1
+    }
+   },
+   "quality": {
+    "verdict": "pass",
+    "failing": [],
+    "checks": {
+     "gauges": true,
+     "surface": true,
+     "edges": true,
+     "detail": true
+    }
+   },
+   "seconds": 183.9
+  },
+  {
+   "label": "KOCANLi",
+   "file": "1 KOCANLi.stl",
+   "faces": 192000,
+   "watertight": true,
+   "bodies": 1,
+   "bbox_mm": [
+    24.37,
+    45.37,
+    8.11
+   ],
+   "volume_mm3": 265.52,
+   "g_18k": 4.116,
+   "wire": {
+    "n": 1531,
+    "p10": 0.298,
+    "p50": 0.302,
+    "p90": 0.653,
+    "hist_edges": [
+     0,
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     1.0,
+     1.4
+    ],
+    "hist": [
+     1,
+     1,
+     570,
+     345,
+     23,
+     106,
+     111,
+     319,
+     41,
+     13,
+     1
+    ]
+   },
+   "smooth": {
+    "noise_um": 0.946,
+    "plain_frac": 0.203
+   },
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": {
+      "verdict": "pass",
+      "reasons": []
+     },
+     "flow": {
+      "verdict": "warn",
+      "reasons": [
+       "6 masses need their own feeder (0 severe)"
+      ]
+     },
+     "print": {
+      "verdict": "pass",
+      "reasons": []
+     },
+     "clearance": {
+      "verdict": "pass",
+      "reasons": []
+     },
+     "weight": {
+      "verdict": "pass",
+      "reasons": null
+     }
+    },
+    "thickness": {
+     "thickness_mm": {
+      "p1": 0.295,
+      "p5": 0.296,
+      "p50": 0.299,
+      "p95": 1.67,
+      "max": 1.685
+     },
+     "class_area_mm2": {
+      "wire": 971.4,
+      "plate": 378.5,
+      "structural": 0.1
+     },
+     "class_thickness_p5_p50": {
+      "wire": [
+       0.296,
+       0.299
+      ],
+      "plate": [
+       0.296,
+       0.299
+      ],
+      "structural": [
+       0.424,
+       0.505
+      ]
+     },
+     "thin_area_mm2": {
+      "below_fail": 0,
+      "below_warn": 0
+     },
+     "plate_below_pave_gauge_mm2": 171.9,
+     "tips_below_fail_floor": 0,
+     "verdict": "pass",
+     "reasons": [],
+     "extremes": {},
+     "n_locations": 0
+    }
+   },
+   "quality": {
+    "verdict": "escalate",
+    "failing": [
+     "detail"
+    ],
+    "checks": {
+     "gauges": true,
+     "surface": true,
+     "edges": true,
+     "detail": false
+    }
+   },
+   "seconds": 111.9
+  }
+ ],
+ "bar": {
+  "I2": {
+   "p10": 0.0,
+   "p50": 0.007,
+   "p90": -0.005
+  },
+  "I2_pass": true,
+  "I3_pass": true,
+  "I4_pass": true,
+  "I5": -0.039,
+  "I5_pass": true
+ }
+}
