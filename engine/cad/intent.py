@@ -1865,8 +1865,10 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     """The complete design intent of a ring from its reading and (optionally) the fit of its sketch. `overrides`:
     the photo-vs-CAD judge's corrections (engine/cad/compare.py: layout, turns, arms, motifs, petals, petal_line)."""
     import recommend as R
+    if spec.piece.category == "bracelet":
+        return bracelet_intent(spec, karat=karat, overrides=overrides)
     if spec.piece.category != "ring":
-        raise NotImplementedError("design intent covers rings first (FULL_CAD.md order of delivery)")
+        raise NotImplementedError("design intent covers rings and bracelets (FULL_CAD.md order of delivery)")
     filled: list = []
     spec = reimagine(spec, filled)
     if id_mm is None and us_size is None:
@@ -1936,4 +1938,25 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
         it.notes.append(f"sketch stone scale x{fit.stone_scale:.2f}: sketch layouts used in head-local coordinates ÷ that scale")
         it.notes += [f"fit: {n}" for n in fit.notes]
     it.expect = expectations(it, binfo, hinfo)
+    return it
+
+
+def bracelet_intent(spec, *, size: str | None = None, wrist_mm: float | None = None, karat: int = 18,
+                    overrides: dict | None = None) -> DesignIntent:
+    """Track K: a bracelet / bangle reading → one band element (cad.bracelets builds it: body, surface, closure,
+    size), the decisions in the report. overrides: any of the band's params (body, surface, size, ends, ...)."""
+    from cad import bracelets as K
+    p = K.read_spec(spec, size=size, wrist_mm=wrist_mm)
+    p.update({k: v for k, v in (overrides or {}).items() if k in ("body", "surface", "size", "ends", "clasp",
+                                                                   "wrist_mm", "length_mm", "runner")})
+    report = [{"element": r["element"], "photo": spec.piece.type, "sketch": "-", "intent": r["intent"],
+               "why": r["why"]} for r in p.pop("report")]
+    inner = K.wrist_oval(p.get("size"), p.get("wrist_mm"))
+    p["inner"] = inner
+    el = Element("band", "shank", f"bracelet.{p['body']}", "bracelets", params=p,
+                 surface={"kind": p["surface"]})
+    colour = getattr(spec.metal, "colour", None) or "yellow"
+    it = DesignIntent(spec.piece.type, float(inner[0]), int(karat), str(colour), spec.symmetry or "mirror",
+                      elements=[el], report=report)
+    it.archetype = "bracelet"
     return it

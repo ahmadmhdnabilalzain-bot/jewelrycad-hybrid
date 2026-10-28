@@ -1326,6 +1326,8 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     t0 = time.time()
     d = as_dict(intent)
     karat = int(karat or d.get("karat") or 18)
+    if any(e["template"].startswith("bracelet.") for e in d["elements"]):
+        return build_bracelet(d, t0)
     els = {e["name"]: e for e in d["elements"]}
     report: list = []
     asm = Assembly(meta={"intent": {k: d.get(k) for k in ("piece", "id_mm", "karat", "symmetry")}})
@@ -1434,6 +1436,24 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
                      meta={"seats": len(placed)}))
         report.append({"element": part_name, "seated": len(placed), "beads": len(ret)})
     asm.meta["report"] = report
+    asm.meta["seconds"] = round(time.time() - t0, 1)
+    return asm, {"report": report, "parts": [p.name for p in asm.parts], "stones": len(asm.stones()),
+                 "seconds": asm.meta["seconds"]}
+
+
+def build_bracelet(d: dict, t0: float | None = None) -> tuple[Assembly, dict]:
+    """Track K: a bracelet intent (intent.bracelet_intent) → cad.bracelets, one Part per cast part."""
+    from cad import bracelets as K
+    t0 = t0 or time.time()
+    e = next(x for x in d["elements"] if x["template"].startswith("bracelet."))
+    b = K.build_intent(e["params"])
+    asm = K.to_assembly(b)
+    report = [{"element": e["name"], "built": e["template"], "surface": e["params"]["surface"],
+               "parts": [n for n, _ in b.parts], "stones": len(b.stones)}]
+    if b.mech:
+        report.append({"element": "mechanism", "checks": b.checks()})
+    asm.meta["report"] = report
+    asm.meta["bracelet"] = b
     asm.meta["seconds"] = round(time.time() - t0, 1)
     return asm, {"report": report, "parts": [p.name for p in asm.parts], "stones": len(asm.stones()),
                  "seconds": asm.meta["seconds"]}
