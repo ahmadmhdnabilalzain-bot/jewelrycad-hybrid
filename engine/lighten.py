@@ -344,6 +344,7 @@ def prepare(mesh, category: str | None = None, frame: Frame | None = None, pitch
         ang = np.degrees(np.arctan2(q @ x, q @ -frame.up))  # 0 = bottom of the shank
         allowed = (np.abs(ang) > RULES["sizing_arc_deg"] / 2).reshape(shape)
     vis = np.concatenate([p_top, p_side])
+    tm._cache.clear()   # the Field keeps the mesh for its bounds; its triangle caches (0.7 GB on CB18) go (#376)
     return Field(man, tm, frame, pitch, origin, inside, d_top, d_side, d_con, allowed, concealed,
                  vis[:: max(1, len(vis) // 200000)])
 
