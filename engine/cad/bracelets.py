@@ -109,6 +109,36 @@ def _concat(bodies) -> m3d.Manifold:
     return _manifold(np.vstack(V), np.vstack(F))
 
 
+def touching_points(m: m3d.Manifold, decimals: int = 6) -> np.ndarray:
+    """Where the solid only touches itself (two surfaces meeting along an edge or at a point): the edges that turn
+    non-manifold once the mesh is welded, as an STL reader welds it."""
+    mesh = m.to_mesh()
+    V = np.round(np.asarray(mesh.vert_properties)[:, :3].astype(np.float64), decimals)
+    _, inv = np.unique(V, axis=0, return_inverse=True)
+    F = inv.reshape(-1)[np.asarray(mesh.tri_verts)]
+    E = np.sort(np.r_[F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], axis=1)
+    E = E[E[:, 0] != E[:, 1]]
+    u, c = np.unique(E, axis=0, return_counts=True)
+    bad = u[c != 2]
+    if not len(bad):
+        return np.zeros((0, 3))
+    Vu = np.zeros((inv.max() + 1, 3))
+    Vu[inv.reshape(-1)] = V
+    return (Vu[bad[:, 0]] + Vu[bad[:, 1]]) / 2
+
+
+def fuse_contacts(m: m3d.Manifold, r: float = 0.06, rounds: int = 3) -> m3d.Manifold:
+    """A last weld: a 0.06 bead of metal at every touching contact a union left (invisible at the bench, and the
+    delivered STL is one closed 2-manifold)."""
+    for _ in range(rounds):
+        P = touching_points(m)
+        if not len(P):
+            break
+        P = np.unique(np.round(P / (r / 2)) * (r / 2), axis=0)
+        m = solid([m] + [m3d.Manifold.sphere(r, 8).translate(list(map(float, p))) for p in P])
+    return m
+
+
 def fill_sealed(m: m3d.Manifold) -> m3d.Manifold:
     """Fill every sealed cavity (a closed void with no way out: trapped investment and resin, castability FAIL);
     a designed hollow is vented and so is never one."""
@@ -669,7 +699,7 @@ def knuckles(axis_xz, length: float, n: int = 3, g: dict | None = None, axial_ga
     leaves, ranges = ([], []), ([], [])
     y = -length / 2
     for i in range(n):
-        k = _cyl_y(axis_xz, od / 2, y, y + seg) - _cyl_y(axis_xz, hole / 2, y - 1, y + seg + 1, 48)
+        k = _cyl_y(axis_xz, od / 2, y, y + seg)  # solid: the pin hole is drilled once, through the assembled half
         leaves[i % 2].append(k)
         ranges[i % 2].append((y, y + seg))
         y += seg + axial_gap
@@ -738,7 +768,7 @@ class Bracelet:
     def cast(self, name: str) -> m3d.Manifold:
         """A part as it goes into the flask: with its runner when it has one."""
         extra = [m for n, m in self.sacrificial if n.startswith(name)]
-        return solid([self.part(name)] + extra) if extra else self.part(name)
+        return fuse_contacts(solid([self.part(name)] + extra)) if extra else self.part(name)
 
     def volume(self, gross: bool = False) -> float:
         return float(sum((self.cast(n) if gross else m).volume() for n, m in self.parts))
@@ -788,7 +818,7 @@ def bangle(size: str | None = "M", inner: tuple | None = None, kind: str = "hing
             "size": size}
     if kind == "rigid":
         body, stones = apply_surface(solid(band_body(curve, spec, 0.0, L, step)), curve, spec, 0.0, L)
-        return Bracelet("bangle_rigid", [("bangle", body)], dims, stones=stones)
+        return Bracelet("bangle_rigid", [("bangle", fuse_contacts(body))], dims, stones=stones)
     if kind == "cuff":
         import bracelet as BR
         gap = BR.CUFF_GAP
@@ -797,7 +827,7 @@ def bangle(size: str | None = "M", inner: tuple | None = None, kind: str = "hing
         u0, u1 = ub + du, ub - du + L
         body, stones = apply_surface(solid(band_body(curve, spec, u0, u1, step)), curve, spec, u0, u1)
         dims["gap"] = gap
-        return Bracelet("cuff", [("cuff", body)], dims, stones=stones)
+        return Bracelet("cuff", [("cuff", fuse_contacts(body))], dims, stones=stones)
     if kind != "hinged":
         raise ValueError(f"kind {kind!r}")
     gp = g["split_gap"] / 2
@@ -829,8 +859,20 @@ def bangle(size: str | None = "M", inner: tuple | None = None, kind: str = "hing
     top = top - wedge(0.0)
     plate = (wedge(g["end_cap"]) - wedge(0.0)) ^ env ^ _box([-big * 2, -big, gp], [H[0], big, big])
     top = solid([top, plate])
-    top = solid([top - _clear_cutter(H, rb, od, 0.3), ka])
-    bot = solid([bot - _clear_cutter(H, ra, od, 0.3), kb])
+    # each leaf's knuckles carried by a solid block filling the band's end over their width (the hollow band
+    # alone would hold them on its 0.52 end cap), then the other leaf's clearance, then the pin hole drilled
+    # through everything (a block or a cap must never close it)
+    blk = 2.4
+    ya = [(a_ + 0.02, b_ - 0.02) for a_, b_ in ra]   # never flush with a knuckle's end face
+    yb = [(a_ + 0.02, b_ - 0.02) for a_, b_ in rb]
+    block_a = _union([env ^ _box([-big * 2, y0, gp], [big, y1, gp + blk]) for y0, y1 in ya]) - wedge(0.0)
+    block_b = _union([env ^ _box([-big * 2, y0, -gp - blk], [big, y1, -gp]) for y0, y1 in yb])
+    hole = _cyl_y(H, hd["hole"] / 2, -w, w, 48)
+    top = solid([top, block_a]) - _clear_cutter(H, rb, od, 0.3)
+    bot = solid([bot, block_b]) - _clear_cutter(H, ra, od, 0.3)
+    top = solid([top, ka]) - hole
+    bot = solid([bot, kb]) - hole
+    top, bot = solid([top]), solid([bot])
     mech = {"H": H, "C": C, "hinge": hd, "rho": rho}
     notes = [f"hinge: {knuckle_n} knuckles Ø{od:.2f}, hole Ø{hd['hole']:.2f} for a 0.8–1.0 pin (bought, riveted "
              f"1.25 per side, FCW-077); opens {g['open_deg']:.0f}°"]
@@ -840,7 +882,7 @@ def bangle(size: str | None = "M", inner: tuple | None = None, kind: str = "hing
         mech["clasp"] = cd
         notes.append(f"arc box clasp: blade {cd['blade']} in a slot {cd['slot']}, swept about the pin axis "
                      f"(r {rho:.1f}) so it slides in on the closing arc; spring split {cd['split']}")
-    parts = [("bangle_top", top), ("bangle_bottom", bot)]
+    parts = [("bangle_top", fuse_contacts(top)), ("bangle_bottom", fuse_contacts(bot))]
     sac = []
     if runner_on:
         sac = [("bangle_top_runner", runner(curve, gp + 6.0, L / 2 - gp - 6.0, g)),
@@ -900,7 +942,7 @@ CURB = {
     "row_y": 2.15,             # the two rows' centres at ±row_y
     "rail_d": 2.0,
     "rail_y": 7.76,
-    "rung_d": 1.4,
+    "rung_d": 1.55,            # Ø1.4 by the A2 notes; 1.57 by the same section tool as the engine (track K)
 }
 
 
@@ -978,7 +1020,7 @@ def curb_strip(length: float, g: dict | None = None, rails: bool = True, hollow:
         rs = []
         for s in (-1, 1):
             rod = m3d.Manifold.cylinder(length, r, r, 32).rotate([0.0, 90.0, 0.0]).translate([0.0, s * g["rail_y"], 0.0])
-            rs += [rod] + [m3d.Manifold.sphere(r * 1.04, 32).translate([x, s * g["rail_y"], 0.0]) for x in (0.0, length)]
+            rs += [rod] + [m3d.Manifold.sphere(r * 0.98, 32).translate([x, s * g["rail_y"], 0.0]) for x in (0.0, length)]
             for i in range(n):
                 x = x0 + i * p + p / 4
                 if x > length - 1:
@@ -997,10 +1039,11 @@ def curb_strip(length: float, g: dict | None = None, rails: bool = True, hollow:
 def end_loop(at, axis, inner_d: float = 1.6, wire: float = 1.0, plate: tuple = (6.0, 3.0, 0.8)) -> m3d.Manifold:
     """An end cap with a loop (the strip's or link's end → a jump ring): a plate closing the end and a round-wire
     loop standing off it, ID 1.6 (CONVENTIONS §5 jump-ring ID 1.0–2.1)."""
-    import findings as F
     pw, ph, pt = plate
     cap = _box([-pt / 2, -pw / 2, -ph / 2], [pt / 2, pw / 2, ph / 2])
-    ring = F.to_manifold(F.torus(inner_d, wire, "Y")).translate([pt / 2 + inner_d / 2 + wire / 2 - 0.25, 0, 0])
+    R = inner_d / 2 + wire / 2
+    ring = m3d.Manifold.revolve(m3d.CrossSection.circle(wire / 2, 32).translate([R, 0.0]), 96)  # in XY, about Z
+    ring = ring.rotate([90.0, 0.0, 0.0]).translate([pt / 2 + R + wire / 2 - 0.3, 0.0, 0.0])  # stands in XZ
     m = solid([cap, ring])
     ang = math.degrees(math.atan2(axis[1], axis[0]))
     return m.rotate([0.0, 0.0, ang]).translate(list(map(float, at)))
@@ -1062,7 +1105,7 @@ def flat_strip(length_mm: float | None = None, size: str | None = "M", surface: 
         dims.update(cd)
         parts = [body] + ([rl] if rl is not None else [])
         if rl is not None:
-            notes.append("rail ladder Ø2.0 / rungs Ø1.4 (91's frame; it feeds the hollow links in the flask)")
+            notes.append("rail ladder Ø2.0 / rungs Ø1.55 (91's frame; it feeds the hollow links in the flask)")
     else:
         spec = BandSpec(w, depth, surface, True, gauges or {})
         parts = band_body(Flat(body_len), spec, 0.0, body_len, step)
@@ -1083,10 +1126,10 @@ def flat_strip(length_mm: float | None = None, size: str | None = "M", surface: 
         body, stones = apply_surface(body, Flat(body_len), spec, 0.0, body_len)
     bb = body.bounding_box()
     dims["extent"] = tuple(round(bb[i + 3] - bb[i], 2) for i in range(3))
-    return Bracelet("strip_" + surface, [("strip", body)], dims, [], stones, bought, notes)
+    return Bracelet("strip_" + surface, [("strip", fuse_contacts(body))], dims, [], stones, bought, notes)
 
 
-def oval_link(outer: tuple = (17.7, 12.8), w: float = 2.6, depth: float = 1.95, wall: float = 0.30,
+def oval_link(outer: tuple = (17.7, 12.8), w: float = 2.3, depth: float = 1.8, wall: float = 0.34,
               surface: str = "pave", gauges: dict | None = None, step: float = 0.05) -> Bracelet:
     """20.stl's centre link: an oval ring (outer 17.7 × 12.8, 2.29 deep) of hollow channel (walls 0.3–0.4) with a
     row of bead-set pavé along its crown, lying flat (XY). The cavity drains through the seats' light holes."""
@@ -1104,7 +1147,7 @@ def oval_link(outer: tuple = (17.7, 12.8), w: float = 2.6, depth: float = 1.95, 
     body, stones = apply_surface(body, curve, spec, 0.0, L)
     body = solid([body])
     dims = {"outer": outer, "w": w, "depth": depth, "wall": wall, "stones": len(stones)}
-    return Bracelet("oval_link", [("link", body)], dims, stones=stones)
+    return Bracelet("oval_link", [("link", fuse_contacts(body))], dims, stones=stones)
 
 
 # --- Intent and plan (ledger #65: a reading of "bracelet / bangle, braided, hinged" builds it) ---------------------
