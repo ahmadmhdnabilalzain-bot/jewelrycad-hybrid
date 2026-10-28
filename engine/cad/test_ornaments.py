@@ -224,8 +224,14 @@ assert it.element("shank").params.get("head_open_deg") == O.butterfly_open_deg(1
 asm, rep = PL.build(it)
 mo = next(p_ for p_ in asm.parts if p_.name == "motif")
 seats_part = next(p_ for p_ in asm.parts if p_.name == "motif_seats")
-B = np.array([r.val().Center().toTuple() if hasattr(r, "val") else r.Center().toTuple()
-              for r in mo.retainers + seats_part.retainers])
+def _centre(r):  # CadQuery workplane or shape, or a manifold3d bead (seats.bead_tess, #380)
+    if hasattr(r, "val"):
+        return r.val().Center().toTuple()
+    if hasattr(r, "Center"):
+        return r.Center().toTuple()
+    lo_hi = np.asarray(r.bounding_box()).reshape(2, 3)
+    return tuple(lo_hi.mean(axis=0))
+B = np.array([_centre(r) for r in mo.retainers + seats_part.retainers])
 S = np.array([s_.position for s_ in asm.stones()])
 held = [(np.linalg.norm(B - q, axis=1) < 0.5 + PL.bead_d(1.0) + 0.25).sum() for q in S]
 assert min(held) >= 3, f"every pavé stone held by three or more beads (the end stones had one side bare): {held}"
