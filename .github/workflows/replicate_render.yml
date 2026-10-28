@@ -44,6 +44,8 @@ jobs:
   benchmark:
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    permissions:
+      contents: write  # the results release below (artifacts do not download through the sessions' proxy)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
@@ -157,3 +159,25 @@ jobs:
             bench/bundle.zip
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Results release replicate-bench-<run_id> (images, timing.json, prediction.json)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: replicate-bench-${{ github.run_id }}
+        run: |
+          [ -d bench/out ] || { echo "no bench/out: nothing to publish"; exit 0; }
+          mkdir -p bench/release
+          for f in prediction.json timing.json; do [ -f "bench/out/$f" ] && cp "bench/out/$f" bench/release/; done
+          if [ -d bench/out/renders ]; then
+            (cd bench/out && zip -qr ../release/renders.zip renders)
+            # each image as its own asset, its path flattened: proof_preview/with_stones/hero.png → proof_preview__with_stones__hero.png
+            (cd bench/out/renders && find . -name '*.png' -printf '%P\n') | while read -r p; do
+              cp "bench/out/renders/$p" "bench/release/${p//\//__}"
+            done
+          fi
+          ls bench/release | head -50
+          gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
+            --title "Replicate render benchmark: $SAMPLE (run ${{ github.run_id }})" \
+            --notes "render/replicate benchmark, sample $SAMPLE, commit $GITHUB_SHA. timing.json: seconds per view, device, GPU; prediction.json: the prediction's metrics." \
+            bench/release/*
