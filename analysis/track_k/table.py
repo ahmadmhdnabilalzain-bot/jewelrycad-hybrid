@@ -22,16 +22,18 @@ def g(d, *keys, default=None):
     return d
 
 
-PAIRS = [("EE1 (top half)", "m_designer_EE1.json", "m_ee_top.json", "skin (strands)"),
-         ("EE2 (bottom half)", "m_designer_EE2.json", "m_ee_bottom.json", "skin (strands)"),
-         ("91 (curb strip)", "m_designer_91.json", "m_strip91.json", "links"),
-         ("20 (oval link)", "m_designer_link20.json", "m_link20.json", "all")]
+# the gauge: a solid strand's median local thickness; a hollow wall's p25 (its p50 is where two walls overlap,
+# 0.48-0.51 on 91: the A2 notes' "double-wall" mode)
+PAIRS = [("EE1 (top half)", "m_designer_EE1.json", "m_ee_top.json", "skin (strands)", "p50", "strand"),
+         ("EE2 (bottom half)", "m_designer_EE2.json", "m_ee_bottom.json", "skin (strands)", "p50", "strand"),
+         ("91 (curb strip)", "m_designer_91.json", "m_strip91.json", "links", "p25", "link wall"),
+         ("20 (oval link)", "m_designer_link20.json", "m_link20.json", "all", "p25", "link wall")]
 
 
 def main():
     judge = J("judge.json")
     rows = ["| piece | metric | designer | engine | Δ | bar | pass |", "|---|---|---|---|---|---|---|"]
-    for name, fd, fe, zone in PAIRS:
+    for name, fd, fe, zone, q, what in PAIRS:
         d, e = J(fd), J(fe)
         if not d or not e:
             continue
@@ -41,7 +43,7 @@ def main():
         if jk in judge:
             add("K1 geometry judge", "", f"{judge[jk]['verdict'].upper()} {judge[jk]['score']}", "", "MATCH",
                 judge[jk]["verdict"] == "match")
-        for label, path in (("strand / wall local thickness p50", ("castability", "local_thickness", zone, "p50")),):
+        for label, path in ((f"{what} local thickness {q}", ("castability", "local_thickness", zone, q)),):
             a, b = g(d, *path), g(e, *path)
             if a and b:
                 add(f"K2 {label}", a, b, pct(b, a), "±10 %", abs(b - a) / a <= 0.10)

@@ -147,10 +147,32 @@ def finish(m: m3d.Manifold) -> m3d.Manifold:
     return fuse_contacts(m).refine_to_length(MAX_EDGE)
 
 
-def fill_sealed(m: m3d.Manifold) -> m3d.Manifold:
+def vent_sealed(m: m3d.Manifold, vent: float = 0.5, fill_below: float = 0.3) -> m3d.Manifold:
+    """Every sealed cavity drained: a Ø0.5 vent drilled from it straight down through the underside (resin and
+    investment out, castability's sealed-cavity check); slivers of void under fill_below mm³ are filled instead
+    (a filled pocket that size is not a hot spot)."""
+    voids = [b for b in m.decompose() if b.volume() < 0]
+    small = [b for b in voids if -b.volume() < fill_below]
+    if small:
+        m = fill_sealed(m, small)
+    drills = []
+    for v in voids:
+        if -v.volume() < fill_below:
+            continue
+        mesh = v.to_mesh()
+        P = np.asarray(mesh.vert_properties)[:, :3]
+        c = P.mean(0)
+        z0 = float(m.bounding_box()[2]) - 1.0
+        drills.append(m3d.Manifold.cylinder(float(c[2]) - z0, vent / 2, vent / 2, 16).translate([float(c[0]), float(c[1]), z0]))
+    if drills:
+        m = solid([m - _union(drills)])
+    return m
+
+
+def fill_sealed(m: m3d.Manifold, voids=None) -> m3d.Manifold:
     """Fill every sealed cavity (a closed void with no way out: trapped investment and resin, castability FAIL);
     a designed hollow is vented and so is never one."""
-    voids = [b for b in m.decompose() if b.volume() < 0]
+    voids = [b for b in m.decompose() if b.volume() < 0] if voids is None else voids
     if not voids:
         return m
     fills = []
@@ -1021,7 +1043,8 @@ def curb_strip(length: float, g: dict | None = None, rails: bool = True, hollow:
     body = _union(links)
     if vents:
         body = body - _union(vents)
-    body = fill_sealed(solid([body]))   # the pockets a neighbour's wall closes off: filled, never sealed
+    # the pockets a neighbour's wall closes off: drained by their own vents (filled, they cast as hot spots)
+    body = fill_sealed(vent_sealed(solid([body])))
     rl = None
     if rails:
         r = g["rail_d"] / 2
