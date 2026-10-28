@@ -131,6 +131,14 @@ def stone_frame(position, direction, x_axis=None, local_point=(0.0, 0.0, 0.0)) -
 # Bands and arms
 # =================================================================================================================
 
+def _sink_ends(seg: dict, ramp) -> dict:
+    """seg with its width and thickness sunk FORK_INSET_MM where ramp(|theta|) runs 0 -> 1 (smoothstep): an end that
+    overlaps another sweep lies just inside it."""
+    k = np.clip(ramp(np.abs(np.asarray(seg["theta"], float))), 0.0, 1.0)
+    k = k * k * (3 - 2 * k)
+    return {**seg, "w": seg["w"] - FORK_INSET_MM * 2 * k, "t": seg["t"] - FORK_INSET_MM * k}
+
+
 def _loop(path: dict, lo: float = 0.0, hi: float = 180.0):
     """The element's samples from theta lo to hi on the +X side and mirrored to -theta, in sweep order (from -hi
     through 0 to hi when the range holds the head, from lo through 180 to -lo when it holds the bottom)."""
@@ -260,9 +268,13 @@ def build_bands(d: dict, report: list) -> list[Part]:
             parts.append(Part("shank", "shank", _sweep_band(_open_loop(path, op), prof, edge, closed=False),
                               meta={"template": shank["template"], "how": f"band from {op}° round the bottom to -{op}°"}))
         else:
-            parts.append(Part("shank", "shank", _sweep_band(_loop(path, 0.0, 100.0), prof, edge, closed=False),
+            # each piece sinks FORK_INSET_MM over its last 10° so its end face lies inside the other (flush end faces
+            # on near-coincident walls showed as a seam line across H6's band at 90°)
+            head = _sink_ends(_loop(path, 0.0, 100.0), lambda a: (a - 90.0) / 10.0)
+            bottom = _sink_ends(_loop(path, 80.0, 180.0), lambda a: (90.0 - a) / 10.0)
+            parts.append(Part("shank", "shank", _sweep_band(head, prof, edge, closed=False),
                               meta={"template": shank["template"], "how": "band through the head, ±100°"}))
-            parts.append(Part("shank_bottom", "shank", _sweep_band(_loop(path, 80.0, 180.0), prof, edge, closed=False),
+            parts.append(Part("shank_bottom", "shank", _sweep_band(bottom, prof, edge, closed=False),
                               meta={"template": shank["template"], "how": "band through the bottom, 80-180°"}))
     elif shank["params"].get("layout") in ("spiral", "eye"):
         # one wire coiling round the finger: each pass swept along its helix in pieces of <= SPIRAL_PIECE_DEG
