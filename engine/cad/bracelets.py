@@ -48,6 +48,7 @@ GAUGE = {
     "strand": 0.36,
     "strand_pitch": 0.694,  # x strand: 0.25 centre to centre
     "strand_profile": "cos",
+    "inner": "smooth",      # the hidden underside plain at half the web: the strands stand on the outside only
     "web": 0.26,           # the sheet between two strands (castability wire fail 0.18)
     "bundle_strands": 21,  # strands per plaited bundle: a bundle ≈ 5 mm wide, two lobes across the crown
     "braid_angle": 37.0,   # strands run 37° to the band (oblique section widths 0.34 across, 0.45 along)
@@ -507,14 +508,19 @@ def crown_sheet(curve: Curve, arch: Arch, u0: float, u1: float, surface: str = "
     mid_z = A[None, :, 1] + hc * An[None, :, 1]
 
     # the underside: the strands' own relief (mirror) or a smooth inner face at the sheet's mean half thickness
-    tau_in = tau if g.get("inner", "mirror") == "mirror" else np.full_like(tau, float(np.mean(tau)))
+    tau_in = tau if g.get("inner", "mirror") == "mirror" else np.full_like(tau, g["web"] / 2)
+
+    # offset along the mid-surface's own normal, not the arch's: where a lobe climbs steeply off the arch an offset
+    # along the arch normal thins the sheet to cos(slope) of its gauge (0.06 webs at the creases)
+    M = np.stack([U, mid_y, mid_z], -1)
+    Mu = np.gradient(M, axis=0) / max(span / max(nu - 1, 1), 1e-9)
+    Ms = np.gradient(M, axis=1) / (arch.S / (nv - 1))
+    Nm = np.cross(Mu, Ms)
+    Nm /= np.linalg.norm(Nm, axis=-1, keepdims=True)
 
     def layer(sign):
         t = tau if sign > 0 else tau_in
-        X = np.empty(U.shape + (3,))
-        X[..., 0] = U
-        X[..., 1] = mid_y + sign * t * An[None, :, 0]
-        X[..., 2] = mid_z + sign * t * An[None, :, 1]
+        X = M + sign * t[..., None] * Nm
         return curve.map(X.reshape(-1, 3))
 
     Vo, Vi = layer(+1.0), layer(-1.0)
