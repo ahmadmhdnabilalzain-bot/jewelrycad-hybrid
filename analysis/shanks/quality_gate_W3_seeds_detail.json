@@ -1,0 +1,67 @@
+{
+ "0": {
+  "verdict": "pass",
+  "castability": "warn",
+  "checks": {
+   "stones": true,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": true,
+   "provenance": true
+  },
+  "rejects": []
+ },
+ "1": {
+  "verdict": "pass",
+  "castability": "warn",
+  "checks": {
+   "stones": true,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": true,
+   "provenance": true
+  },
+  "rejects": []
+ },
+ "2": {
+  "verdict": "pass",
+  "castability": "warn",
+  "checks": {
+   "stones": true,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": true,
+   "provenance": true
+  },
+  "rejects": []
+ },
+ "3": {
+  "verdict": "pass",
+  "castability": "warn",
+  "checks": {
+   "stones": true,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": true,
+   "provenance": true
+  },
+  "rejects": []
+ },
+ "4": {
+  "verdict": "pass",
+  "castability": "warn",
+  "checks": {
+   "stones": true,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": true,
+   "provenance": true
+  },
+  "rejects": []
+ }
+}
