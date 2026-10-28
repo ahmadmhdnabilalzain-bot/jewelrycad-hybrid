@@ -448,7 +448,10 @@ def braid_field(U, s, g: dict, families: int = 2):
     wa = np.where(a_top, w, 1 - w)
     tau = np.maximum(g["web"] / 2, wa * ra + (1 - wa) * rb)
     # each bundle a rounded lobe, the crossings creased (the EE sections: lobes 6.3 over a 4.5 crease)
-    hc = g["pillow"] * (np.cos(np.pi * fa) * np.cos(np.pi * fb)) ** 0.6
+    # (c + e)^0.6 - e^0.6: a crease with a finite slope (a bare power 0.6 folds the sheet into 0.05 fins there)
+    c = np.cos(np.pi * fa) * np.cos(np.pi * fb)
+    e = 0.05
+    hc = g["pillow"] * ((c + e) ** 0.6 - e ** 0.6) / ((1 + e) ** 0.6 - e ** 0.6)
     return hc, tau
 
 
