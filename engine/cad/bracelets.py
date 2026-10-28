@@ -501,6 +501,8 @@ def crown_sheet(curve: Curve, arch: Arch, u0: float, u1: float, surface: str = "
     hc, tau = surface_field(Ul, S, surface, g)
     foot = _smooth(np.minimum(S, arch.S - S) / FOOT_RAMP)
     hc = hc * foot
+    if surface in ("braid", "rope"):  # the strands die into plain metal at the feet, as the lobes do
+        tau = g["web"] / 2 + (tau - g["web"] / 2) * foot
     mid_y = A[None, :, 0] + hc * An[None, :, 0]
     mid_z = A[None, :, 1] + hc * An[None, :, 1]
 
@@ -611,12 +613,25 @@ def Polygon_area(q) -> float:
     return abs(0.5 * np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1]))
 
 
-def end_cap(curve: Curve, arch: Arch, u: float, inward: int, g: dict | None = None) -> m3d.Manifold:
-    """A 0.52 plate closing the hollow band at u (inward = +1: the band runs to +u from here)."""
+def end_cap(curve: Curve, arch: Arch, u: float, inward: int, g: dict | None = None, surface: str = "plain",
+            n: int = 96) -> m3d.Manifold:
+    """A 0.52 plate closing the hollow band at u (inward = +1: the band runs to +u from here). Its outline follows
+    the crown sheet's mid-surface there (the plait's lobes rise up to 1.1 off the arch), so it seals the band and
+    never stands proud of the sheet."""
     g = {**GAUGE, **(g or {})}
     t = g["end_cap"]
     a, b = (u, u + t) if inward > 0 else (u - t, u)
-    return sweep(curve, envelope_section(arch, 0.02), a, b, step=t)
+    ss = np.linspace(0, arch.S, n)
+    P, N = arch.at(ss)
+
+    def section(uu):
+        h = P[:, 1] - curve.zn
+        hc, _ = surface_field(np.full(n, uu) + h * curve.turning(np.full(n, uu)), ss, surface, g)
+        hc = hc * _smooth(np.minimum(ss, arch.S - ss) / FOOT_RAMP)
+        Q = P + (hc - 0.03)[:, None] * N
+        Q[0, 1] = Q[-1, 1] = min(Q[0, 1], 0.0)
+        return np.r_[Q, [[Q[-1, 0], 0.0], [Q[0, 0], 0.0]]][::-1]
+    return sweep(curve, section, a, b, step=t / 4, closed=False)
 
 
 # --- Pavé on the crown ------------------------------------------------------------------------------------------
@@ -725,7 +740,8 @@ def band_body(curve: Curve, spec: BandSpec, u0: float, u1: float, step: float = 
     else:
         parts.append(sweep(curve, envelope_section(arch, -0.02), u0 + e, u1 - e, 0.3, closed=None if periodic else False))
     if caps and not periodic:
-        parts += [end_cap(curve, arch, u0 + 0.01, +1, spec.gauges), end_cap(curve, arch, u1 - 0.01, -1, spec.gauges)]
+        parts += [end_cap(curve, arch, u0 + 0.01, +1, spec.gauges, spec.surface),
+                  end_cap(curve, arch, u1 - 0.01, -1, spec.gauges, spec.surface)]
     return parts
 
 

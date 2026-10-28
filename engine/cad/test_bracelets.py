@@ -50,10 +50,11 @@ def test_curves():
 def test_flat_band():
     f = K.Flat(24.0)
     for surface in ("braid", "rope", "plain"):
-        b = K.solid(K.band_body(f, K.BandSpec(surface=surface), 0.0, 24.0, COARSE))
+        b = K.finish(K.solid(K.band_body(f, K.BandSpec(surface=surface), 0.0, 24.0, COARSE)))
         tm = one_body(b, surface)
         ext = tm.extents
-        assert abs(ext[0] - 24.0) < 0.05 and ext[1] <= K.GAUGE["band_w"] + 0.05 and ext[2] <= K.GAUGE["depth"] + 0.05, \
+        # (+0.15: a weld bead may sit on an end face)
+        assert abs(ext[0] - 24.0) < 0.15 and ext[1] <= K.GAUGE["band_w"] + 0.15 and ext[2] <= K.GAUGE["depth"] + 0.15, \
             (surface, ext)
     # the braid: fused strands at the designer's gauge, crossing at the braid angle
     U, S = np.meshgrid(np.linspace(0, 10, 400), np.linspace(0, 10, 400), indexing="ij")
