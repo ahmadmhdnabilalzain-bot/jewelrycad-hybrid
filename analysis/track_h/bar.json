@@ -43,7 +43,7 @@
     },
     {
      "item": "head height medium",
-     "carried_by": "centre_setting top 8.984 mm"
+     "carried_by": "centre_setting top 7.176 mm"
     },
     {
      "item": "metal yellow",
@@ -71,8 +71,6 @@
   "H3": {
    "archetype": "solitaire_flat_band",
    "exemplars": [
-    "holdout:H1",
-    "holdout:H6",
     "pavedome",
     "rg168",
     "ring008",
@@ -80,61 +78,38 @@
    ],
    "axes": {
     "head_height": {
-     "intent": 0.519,
+     "intent": 0.414,
      "range": [
       0.07,
-      0.706
+      0.414
      ],
-     "from": "6 designer rings (solitaire_flat_band)",
+     "from": "4 designer rings (solitaire_flat_band)",
      "pass": true,
      "own_designer": 0.591
     },
     "band_width": {
-     "intent": 0.231,
+     "intent": 0.171,
      "range": [
       0.054,
-      0.231
+      0.171
      ],
-     "from": "6 designer rings (solitaire_flat_band)",
+     "from": "4 designer rings (solitaire_flat_band)",
      "pass": true,
      "own_designer": 0.231
     },
     "shoulder_taper": {
-     "intent": 1.0,
+     "intent": 0.999,
      "range": [
-      0.837,
+      0.996,
       1.0
      ],
-     "from": "5 designer rings (solitaire_flat_band)",
+     "from": "3 designer rings (solitaire_flat_band)",
      "pass": true,
      "own_designer": 1.0
     }
    },
    "failing": [],
-   "pass": true,
-   "leave_one_out": {
-    "head_height": {
-     "range": [
-      0.07,
-      0.706
-     ],
-     "pass": true
-    },
-    "band_width": {
-     "range": [
-      0.054,
-      0.171
-     ],
-     "pass": false
-    },
-    "shoulder_taper": {
-     "range": [
-      0.837,
-      1.0
-     ],
-     "pass": true
-    }
-   }
+   "pass": true
   },
   "H5": {
    "verdict": "MATCH",
@@ -157,24 +132,24 @@
   "H4": {
    "unmarked": [],
    "elements": {
-    "shank": {
-     "turn_r_mm": 0.1085,
-     "points": 6251,
-     "character": "flowing"
-    },
     "centre_setting": {
-     "turn_r_mm": 0.084,
-     "points": 2458,
+     "turn_r_mm": 0.0874,
+     "points": 2511,
      "character": "crisp"
     },
     "halo": {
-     "turn_r_mm": 0.0994,
-     "points": 4250,
+     "turn_r_mm": 0.0967,
+     "points": 4681,
      "character": "crisp"
+    },
+    "shank": {
+     "turn_r_mm": 0.1113,
+     "points": 7048,
+     "character": "flowing"
     }
    },
-   "crisp_max": 0.0994,
-   "flowing_min": 0.1085,
+   "crisp_max": 0.0967,
+   "flowing_min": 0.1113,
    "flowing_too_sharp": [],
    "pass": false
   },
@@ -208,8 +183,8 @@
      "lost_vs_full": [],
      "built": {
       "watertight": true,
-      "bodies": 2,
-      "seconds": 33
+      "bodies": 1,
+      "seconds": 702
      },
      "buildable": true,
      "pass": true
@@ -245,8 +220,8 @@
      "lost_vs_full": [],
      "built": {
       "watertight": true,
-      "bodies": 4,
-      "seconds": 31
+      "bodies": 1,
+      "seconds": 52
      },
      "buildable": true,
      "pass": true
@@ -286,7 +261,7 @@
     "pass": true
    }
   },
-  "seconds": 113
+  "seconds": 1396
  },
  "H2": {
   "H1": {
@@ -359,8 +334,6 @@
   "H3": {
    "archetype": "fashion_thin",
    "exemplars": [
-    "holdout:H2",
-    "holdout:H3",
     "rg154",
     "rg158",
     "rg168",
@@ -376,17 +349,17 @@
       0.139,
       0.275
      ],
-     "from": "9 designer rings (fashion_thin)",
+     "from": "7 designer rings (fashion_thin)",
      "pass": true,
      "own_designer": 0.163
     },
     "band_width": {
      "intent": 0.094,
      "range": [
-      0.071,
+      0.073,
       0.096
      ],
-     "from": "9 designer rings (fashion_thin)",
+     "from": "7 designer rings (fashion_thin)",
      "pass": true,
      "own_designer": 0.071
     },
@@ -394,38 +367,15 @@
      "intent": 0.998,
      "range": [
       0.848,
-      1.324
+      1.282
      ],
-     "from": "9 designer rings (fashion_thin)",
+     "from": "7 designer rings (fashion_thin)",
      "pass": true,
      "own_designer": 1.324
     }
    },
    "failing": [],
-   "pass": true,
-   "leave_one_out": {
-    "head_height": {
-     "range": [
-      0.139,
-      0.275
-     ],
-     "pass": true
-    },
-    "band_width": {
-     "range": [
-      0.073,
-      0.096
-     ],
-     "pass": true
-    },
-    "shoulder_taper": {
-     "range": [
-      0.848,
-      1.282
-     ],
-     "pass": true
-    }
-   }
+   "pass": true
   },
   "H5": {
    "verdict": "MATCH",
@@ -497,7 +447,7 @@
      "built": {
       "watertight": true,
       "bodies": 1,
-      "seconds": 31
+      "seconds": 57
      },
      "buildable": true,
      "pass": true
@@ -531,7 +481,7 @@
      "built": {
       "watertight": true,
       "bodies": 1,
-      "seconds": 19
+      "seconds": 35
      },
      "buildable": true,
      "pass": true
@@ -540,7 +490,7 @@
    "pass": true
   },
   "melee": null,
-  "seconds": 95
+  "seconds": 170
  },
  "H3": {
   "H1": {
@@ -617,8 +567,6 @@
   "H3": {
    "archetype": "fashion_thin",
    "exemplars": [
-    "holdout:H2",
-    "holdout:H3",
     "rg154",
     "rg158",
     "rg168",
@@ -636,17 +584,17 @@
       0.12,
       0.38
      ],
-     "from": "11 designer rings (fashion_thin)",
+     "from": "9 designer rings (fashion_thin)",
      "pass": true,
      "own_designer": 0.156
     },
     "band_width": {
      "intent": 0.082,
      "range": [
-      0.071,
+      0.073,
       0.096
      ],
-     "from": "11 designer rings (fashion_thin)",
+     "from": "9 designer rings (fashion_thin)",
      "pass": true,
      "own_designer": 0.083
     },
@@ -654,38 +602,15 @@
      "intent": 0.996,
      "range": [
       0.843,
-      1.324
+      1.282
      ],
-     "from": "11 designer rings (fashion_thin)",
+     "from": "9 designer rings (fashion_thin)",
      "pass": true,
      "own_designer": 0.851
     }
    },
    "failing": [],
-   "pass": true,
-   "leave_one_out": {
-    "head_height": {
-     "range": [
-      0.12,
-      0.38
-     ],
-     "pass": true
-    },
-    "band_width": {
-     "range": [
-      0.071,
-      0.096
-     ],
-     "pass": true
-    },
-    "shoulder_taper": {
-     "range": [
-      0.843,
-      1.324
-     ],
-     "pass": true
-    }
-   }
+   "pass": true
   },
   "H5": {
    "verdict": "PARTIAL",
@@ -754,7 +679,7 @@
      "built": {
       "watertight": true,
       "bodies": 1,
-      "seconds": 52
+      "seconds": 88
      },
      "buildable": true,
      "pass": true
@@ -799,7 +724,7 @@
      "built": {
       "watertight": true,
       "bodies": 1,
-      "seconds": 13
+      "seconds": 23
      },
      "buildable": true,
      "pass": true
@@ -808,7 +733,7 @@
    "pass": true
   },
   "melee": null,
-  "seconds": 127
+  "seconds": 205
  },
  "H6": {
   "H1": {
@@ -850,7 +775,7 @@
     },
     {
      "item": "head height high",
-     "carried_by": "centre_setting top 10.782 mm"
+     "carried_by": "centre_setting top 7.176 mm"
     },
     {
      "item": "metal white",
@@ -877,20 +802,18 @@
   "H3": {
    "archetype": "solitaire_flat_band",
    "exemplars": [
-    "holdout:H1",
-    "holdout:H6",
     "pavedome",
     "ring008",
     "ring021"
    ],
    "axes": {
     "head_height": {
-     "intent": 0.623,
+     "intent": 0.414,
      "range": [
       0.07,
-      0.706
+      0.414
      ],
-     "from": "5 designer rings (solitaire_flat_band)",
+     "from": "3 designer rings (solitaire_flat_band)",
      "pass": true,
      "own_designer": 0.706
     },
@@ -898,83 +821,60 @@
      "intent": 0.17,
      "range": [
       0.054,
-      0.231
+      0.171
      ],
-     "from": "5 designer rings (solitaire_flat_band)",
+     "from": "3 designer rings (solitaire_flat_band)",
      "pass": true,
      "own_designer": 0.157
     },
     "shoulder_taper": {
      "intent": 1.0,
      "range": [
-      0.837,
+      0.999,
       1.0
      ],
-     "from": "4 designer rings (solitaire_flat_band)",
+     "from": "2 designer rings (solitaire_flat_band)",
      "pass": true,
      "own_designer": 0.837
     }
    },
    "failing": [],
-   "pass": true,
-   "leave_one_out": {
-    "head_height": {
-     "range": [
-      0.07,
-      0.591
-     ],
-     "pass": false
-    },
-    "band_width": {
-     "range": [
-      0.054,
-      0.231
-     ],
-     "pass": true
-    },
-    "shoulder_taper": {
-     "range": [
-      0.999,
-      1.0
-     ],
-     "pass": true
-    }
-   }
+   "pass": true
   },
   "H5": {
-   "verdict": "PARTIAL",
-   "weighted": 2.8,
+   "verdict": "MATCH",
+   "weighted": 3.3,
    "axes": {
     "piece_type": 4,
     "silhouette": 3,
-    "motif": 3,
-    "stone_layout": 2,
+    "motif": 4,
+    "stone_layout": 3,
     "proportions": 3,
     "details": 3,
     "legibility": 4,
-    "signature": 3
+    "signature": 4
    },
-   "min_axis": 2,
-   "sheet": "data/h/compare/H6/compare/round_1/sheet.jpg",
-   "reason": "a 4-claw princess solitaire on a thin pave band; the princess is square to the band where the photo's is kite-set, and the pave stops at the shoulders where the photo's runs half way round",
-   "pass": false
+   "min_axis": 3,
+   "sheet": "data/h/compare6/H6/compare/round_1/sheet.jpg",
+   "reason": "a kite-set princess in four claws on the axes over a thin pave band running half way round, as the photo; the pave a little small, the head a little tall",
+   "pass": true
   },
   "H4": {
    "unmarked": [],
    "elements": {
-    "centre_setting": {
-     "turn_r_mm": 0.2135,
-     "points": 4482,
+    "shank": {
+     "turn_r_mm": 0.0987,
+     "points": 8652,
      "character": "flowing"
     },
-    "shank": {
-     "turn_r_mm": 0.0982,
-     "points": 8099,
+    "centre_setting": {
+     "turn_r_mm": 0.2075,
+     "points": 3839,
      "character": "flowing"
     }
    },
    "crisp_max": null,
-   "flowing_min": 0.0982,
+   "flowing_min": 0.0987,
    "flowing_too_sharp": [],
    "pass": true
   },
@@ -1008,7 +908,7 @@
      "built": {
       "watertight": true,
       "bodies": 1,
-      "seconds": 19
+      "seconds": 20
      },
      "buildable": true,
      "pass": true
@@ -1044,7 +944,7 @@
      "built": {
       "watertight": true,
       "bodies": 1,
-      "seconds": 15
+      "seconds": 35
      },
      "buildable": true,
      "pass": true
@@ -1069,7 +969,7 @@
     "pass": true
    }
   },
-  "seconds": 61
+  "seconds": 90
  },
  "W1": {
   "H1": {
@@ -1154,8 +1054,6 @@
   "H3": {
    "archetype": "fashion_thin",
    "exemplars": [
-    "holdout:H2",
-    "holdout:H3",
     "rg154",
     "rg158",
     "rg168",
@@ -1173,53 +1071,30 @@
       0.12,
       0.38
      ],
-     "from": "11 designer rings (fashion_thin)",
+     "from": "9 designer rings (fashion_thin)",
      "pass": true
     },
     "band_width": {
      "intent": 0.092,
      "range": [
-      0.071,
+      0.073,
       0.096
      ],
-     "from": "11 designer rings (fashion_thin)",
+     "from": "9 designer rings (fashion_thin)",
      "pass": true
     },
     "shoulder_taper": {
      "intent": 0.996,
      "range": [
       0.843,
-      1.324
+      1.282
      ],
-     "from": "11 designer rings (fashion_thin)",
+     "from": "9 designer rings (fashion_thin)",
      "pass": true
     }
    },
    "failing": [],
-   "pass": true,
-   "leave_one_out": {
-    "head_height": {
-     "range": [
-      0.12,
-      0.38
-     ],
-     "pass": true
-    },
-    "band_width": {
-     "range": [
-      0.071,
-      0.096
-     ],
-     "pass": true
-    },
-    "shoulder_taper": {
-     "range": [
-      0.843,
-      1.324
-     ],
-     "pass": true
-    }
-   }
+   "pass": true
   },
   "H5": {
    "verdict": "PARTIAL",
@@ -1341,7 +1216,7 @@
      "built": {
       "watertight": true,
       "bodies": 1,
-      "seconds": 115
+      "seconds": 216
      },
      "buildable": true,
      "pass": true
@@ -1377,7 +1252,7 @@
      "built": {
       "watertight": true,
       "bodies": 1,
-      "seconds": 119
+      "seconds": 203
      },
      "buildable": true,
      "pass": true
@@ -1386,7 +1261,7 @@
    "pass": true
   },
   "melee": null,
-  "seconds": 395
+  "seconds": 697
  },
  "W2": {
   "H1": {
@@ -1463,7 +1338,6 @@
   "H3": {
    "archetype": "split_pear_cocktail",
    "exemplars": [
-    "holdout:H2",
     "r46",
     "rg173",
     "rg188",
@@ -1473,56 +1347,33 @@
     "head_height": {
      "intent": 0.321,
      "range": [
-      0.163,
+      0.19,
       0.444
      ],
-     "from": "5 designer rings (split_pear_cocktail)",
+     "from": "4 designer rings (split_pear_cocktail)",
      "pass": true
     },
     "band_width": {
      "intent": 0.22,
      "range": [
-      0.071,
+      0.083,
       0.224
      ],
-     "from": "5 designer rings (split_pear_cocktail)",
+     "from": "4 designer rings (split_pear_cocktail)",
      "pass": true
     },
     "shoulder_taper": {
      "intent": 0.9,
      "range": [
       0.848,
-      1.324
+      1.242
      ],
-     "from": "5 designer rings (split_pear_cocktail)",
+     "from": "4 designer rings (split_pear_cocktail)",
      "pass": true
     }
    },
    "failing": [],
-   "pass": true,
-   "leave_one_out": {
-    "head_height": {
-     "range": [
-      0.163,
-      0.444
-     ],
-     "pass": true
-    },
-    "band_width": {
-     "range": [
-      0.071,
-      0.224
-     ],
-     "pass": true
-    },
-    "shoulder_taper": {
-     "range": [
-      0.848,
-      1.324
-     ],
-     "pass": true
-    }
-   }
+   "pass": true
   },
   "H5": {
    "verdict": "PARTIAL",
@@ -1616,7 +1467,7 @@
      "built": {
       "watertight": true,
       "bodies": 1,
-      "seconds": 74
+      "seconds": 122
      },
      "buildable": true,
      "pass": true
@@ -1652,7 +1503,7 @@
      "built": {
       "watertight": true,
       "bodies": 1,
-      "seconds": 69
+      "seconds": 123
      },
      "buildable": true,
      "pass": true
@@ -1661,7 +1512,7 @@
    "pass": true
   },
   "melee": null,
-  "seconds": 243
+  "seconds": 426
  },
  "W3": {
   "H1": {
@@ -1707,7 +1558,7 @@
     },
     {
      "item": "head height medium",
-     "carried_by": "centre_setting top 7.885 mm"
+     "carried_by": "centre_setting top 6.28 mm"
     },
     {
      "item": "technique pave.bead_set",
@@ -1739,8 +1590,6 @@
   "H3": {
    "archetype": "solitaire_flat_band",
    "exemplars": [
-    "holdout:H1",
-    "holdout:H6",
     "pavedome",
     "rg168",
     "ring008",
@@ -1748,58 +1597,35 @@
    ],
    "axes": {
     "head_height": {
-     "intent": 0.455,
+     "intent": 0.363,
      "range": [
       0.07,
-      0.706
+      0.414
      ],
-     "from": "6 designer rings (solitaire_flat_band)",
+     "from": "4 designer rings (solitaire_flat_band)",
      "pass": true
     },
     "band_width": {
      "intent": 0.115,
      "range": [
       0.054,
-      0.231
+      0.171
      ],
-     "from": "6 designer rings (solitaire_flat_band)",
+     "from": "4 designer rings (solitaire_flat_band)",
      "pass": true
     },
     "shoulder_taper": {
      "intent": 1.0,
      "range": [
-      0.837,
+      0.996,
       1.0
      ],
-     "from": "5 designer rings (solitaire_flat_band)",
+     "from": "3 designer rings (solitaire_flat_band)",
      "pass": true
     }
    },
    "failing": [],
-   "pass": true,
-   "leave_one_out": {
-    "head_height": {
-     "range": [
-      0.07,
-      0.706
-     ],
-     "pass": true
-    },
-    "band_width": {
-     "range": [
-      0.054,
-      0.231
-     ],
-     "pass": true
-    },
-    "shoulder_taper": {
-     "range": [
-      0.837,
-      1.0
-     ],
-     "pass": true
-    }
-   }
+   "pass": true
   },
   "H5": {
    "verdict": "MATCH",
@@ -1823,23 +1649,23 @@
    "unmarked": [],
    "elements": {
     "centre_setting": {
-     "turn_r_mm": 0.1984,
-     "points": 4106,
+     "turn_r_mm": 0.1983,
+     "points": 3445,
      "character": "flowing"
     },
     "halo": {
-     "turn_r_mm": 0.1054,
-     "points": 8140,
+     "turn_r_mm": 0.1013,
+     "points": 7550,
      "character": "crisp"
     },
     "shank": {
-     "turn_r_mm": 0.0942,
-     "points": 8006,
+     "turn_r_mm": 0.0959,
+     "points": 8620,
      "character": "flowing"
     }
    },
-   "crisp_max": 0.1054,
-   "flowing_min": 0.0942,
+   "crisp_max": 0.1013,
+   "flowing_min": 0.0959,
    "flowing_too_sharp": [],
    "pass": false
   },
@@ -1877,7 +1703,7 @@
      "built": {
       "watertight": true,
       "bodies": 1,
-      "seconds": 101
+      "seconds": 146
      },
      "buildable": true,
      "pass": true
@@ -1913,8 +1739,8 @@
      "lost_vs_full": [],
      "built": {
       "watertight": true,
-      "bodies": 1,
-      "seconds": 103
+      "bodies": 9,
+      "seconds": 186
      },
      "buildable": true,
      "pass": true
@@ -1923,6 +1749,6 @@
    "pass": true
   },
   "melee": null,
-  "seconds": 340
+  "seconds": 565
  }
 }
