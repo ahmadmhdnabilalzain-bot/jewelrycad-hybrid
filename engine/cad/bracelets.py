@@ -45,7 +45,7 @@ GAUGE = {
     "bundle_strands": 21,  # strands per plaited bundle: a bundle ≈ 5 mm wide, two lobes across the crown
     "braid_angle": 37.0,   # strands run 37° to the band (oblique section widths 0.34 across, 0.45 along)
     "pillow": 1.10,        # a bundle's rise over the crossing creases (EE sections: crown 6.3, crease 4.5)
-    "plate": 0.42,         # the stiffener plates under the crown 0.40–0.50 (EE1 at its centre: 2 × 0.4 × 5.3)
+    "plate": 0.38,         # the stiffener plates under the crown (EE1 sections: p50 0.376, the A1 notes 0.4–0.5)
     "plate_h": 5.0,        # plate height over the wrist face
     "plate_y": 3.3,        # plates at ±3.3 of the centre
     "plate_len": 1.0,      # each plate's length along the band; one pair per gate pitch (the designer: local)
@@ -137,6 +137,14 @@ def fuse_contacts(m: m3d.Manifold, r: float = 0.06, rounds: int = 3) -> m3d.Mani
         P = np.unique(np.round(P / (r / 2)) * (r / 2), axis=0)
         m = solid([m] + [m3d.Manifold.sphere(r, 8).translate(list(map(float, p))) for p in P])
     return m
+
+
+MAX_EDGE = 0.5  # no delivered edge longer (K6: 91 ships 183 mm slivers along its rails)
+
+
+def finish(m: m3d.Manifold) -> m3d.Manifold:
+    """A delivered part: contacts welded, no long sliver triangles."""
+    return fuse_contacts(m).refine_to_length(MAX_EDGE)
 
 
 def fill_sealed(m: m3d.Manifold) -> m3d.Manifold:
@@ -768,7 +776,7 @@ class Bracelet:
     def cast(self, name: str) -> m3d.Manifold:
         """A part as it goes into the flask: with its runner when it has one."""
         extra = [m for n, m in self.sacrificial if n.startswith(name)]
-        return fuse_contacts(solid([self.part(name)] + extra)) if extra else self.part(name)
+        return finish(solid([self.part(name)] + extra)) if extra else self.part(name)
 
     def volume(self, gross: bool = False) -> float:
         return float(sum((self.cast(n) if gross else m).volume() for n, m in self.parts))
@@ -818,7 +826,7 @@ def bangle(size: str | None = "M", inner: tuple | None = None, kind: str = "hing
             "size": size}
     if kind == "rigid":
         body, stones = apply_surface(solid(band_body(curve, spec, 0.0, L, step)), curve, spec, 0.0, L)
-        return Bracelet("bangle_rigid", [("bangle", fuse_contacts(body))], dims, stones=stones)
+        return Bracelet("bangle_rigid", [("bangle", finish(body))], dims, stones=stones)
     if kind == "cuff":
         import bracelet as BR
         gap = BR.CUFF_GAP
@@ -827,7 +835,7 @@ def bangle(size: str | None = "M", inner: tuple | None = None, kind: str = "hing
         u0, u1 = ub + du, ub - du + L
         body, stones = apply_surface(solid(band_body(curve, spec, u0, u1, step)), curve, spec, u0, u1)
         dims["gap"] = gap
-        return Bracelet("cuff", [("cuff", fuse_contacts(body))], dims, stones=stones)
+        return Bracelet("cuff", [("cuff", finish(body))], dims, stones=stones)
     if kind != "hinged":
         raise ValueError(f"kind {kind!r}")
     gp = g["split_gap"] / 2
@@ -882,7 +890,7 @@ def bangle(size: str | None = "M", inner: tuple | None = None, kind: str = "hing
         mech["clasp"] = cd
         notes.append(f"arc box clasp: blade {cd['blade']} in a slot {cd['slot']}, swept about the pin axis "
                      f"(r {rho:.1f}) so it slides in on the closing arc; spring split {cd['split']}")
-    parts = [("bangle_top", fuse_contacts(top)), ("bangle_bottom", fuse_contacts(bot))]
+    parts = [("bangle_top", finish(top)), ("bangle_bottom", finish(bot))]
     sac = []
     if runner_on:
         sac = [("bangle_top_runner", runner(curve, gp + 6.0, L / 2 - gp - 6.0, g)),
@@ -927,22 +935,24 @@ def box_clasp_arc(curve, arch, top, bot, H, C, gp, g):
 
 # --- Flat strips (91) -------------------------------------------------------------------------------------------
 
-# 91.stl (A2 notes; analysis/track_k sections): a flat curb strip. Two mirrored rows of hollow twisted links at a
-# 6.0 pitch, the link wire a flat oval tube 3.1 × 1.6 with a 0.25 wall (vents at each link), two Ø2.0 rails at
-# y = ±7.76 tied by Ø1.4 rungs every 6.0 (a ladder that feeds the hollow links: the designer's runner cage), a box
-# clasp at one end, its tongue at the other. 197.6 × 17.5 × 4.7, 3,560 mm³.
+# 91.stl (A2 notes; analysis/track_k sections): a flat curb strip. Hollow twisted links at a 6.0 pitch, each spanning
+# ±4.45 across, its two sides slid apart into the curb's S (two leaning almonds) and passing through its neighbours, the link wire a flat oval tube 3.1 × 1.6 with
+# a 0.25 wall (vents at each link), two Ø2.0 rails at y = ±7.76 tied by rungs every 6.0 that taper Ø1.42 → 1.60 from
+# the links to the rails (a ladder that feeds the hollow links: the designer's runner cage, its gates), a box clasp
+# at one end, its tongue at the other. 197.6 × 17.5 × 4.7, 3,560 mm³.
 CURB = {
     "pitch": 6.0,
     "tube": (3.1, 1.6),        # in-plane width × thickness of the link wire
     "wall": 0.27,              # 0.25 (the designer) → the engine floor for a hollow wall (castability plate warn 0.25)
     "vent": 0.5,               # a drain / vent per link end (resin and investment; ≥ 0.5)
-    "link": (7.6, 3.2),        # a link loop's centreline semi-axes ... (along its long axis, across)
-    "link_angle": 32.0,        # the long axis turned off the strip axis (the curb's lean)
+    "link": (5.2, 2.9),        # a link loop's centreline semi-axes (along the strip, across): outer ±4.45 across
+    "link_angle": 0.0,         # the long axis turned off the strip axis
+    "shear": 1.8,              # the link's two sides slid apart along the strip: the curb's S, two leaning almonds
+    "per_pitch": 1,
     "tilt": 0.55,              # z rise of a link's far end (they climb over their neighbour: a curb's twist)
-    "row_y": 2.15,             # the two rows' centres at ±row_y
     "rail_d": 2.0,
     "rail_y": 7.76,
-    "rung_d": 1.55,            # Ø1.4 by the A2 notes; 1.57 by the same section tool as the engine (track K)
+    "rung_d": (1.42, 1.60),    # a gate: Ø1.42 at y = 5.5 → 1.60 at 6.5 (91, the same section tool as the engine)
 }
 
 
@@ -972,7 +982,7 @@ def curb_link(c, sign: float, g: dict) -> tuple:
     A, Bm = g["link"]
     t = np.linspace(0, 2 * np.pi, 160, endpoint=False)
     ang = math.radians(g["link_angle"]) * sign
-    lx, ly = A * np.cos(t), Bm * np.sin(t)
+    lx, ly = A * np.cos(t) + g.get("shear", 0.0) * np.sin(t) * sign, Bm * np.sin(t)
     z = g["tilt"] * np.cos(t)                                # one end up, the other down
     x = c[0] + lx * math.cos(ang) - ly * math.sin(ang)
     y = c[1] + lx * math.sin(ang) + ly * math.cos(ang)
@@ -991,16 +1001,16 @@ def curb_strip(length: float, g: dict | None = None, rails: bool = True, hollow:
     n = int(math.floor((length - 2 * g["link"][0] * 0.6) / p)) + 1
     x0 = (length - (n - 1) * p) / 2
     links, cavs, vents = [], [], []
-    for row in (-1, 1):
-        for i in range(n):
-            c = (x0 + i * p + (p / 2 if row > 0 else 0.0), row * g["row_y"])
+    # one link per pitch (per_pitch 2: two, leaning opposite ways)
+    per = g.get("per_pitch", 1)
+    for i in range(per * (n - 1) + 1):
+        for row in ((1,) if i % 2 == 0 else (-1,)):
+            c = (x0 + i * p / per, 0.0)
             if c[0] > length - g["link"][0] * 0.6:
                 continue
             P, B = curb_link(c, row, g)
-            if hollow:  # the links' union is hollowed as one: one connected cavity, every wall the gauge
-                o, cv = tube_ring(P, B, g["tube"], g["wall"], inner=True)
-                links.append(o)
-                cavs.append(cv)
+            if hollow:  # each link hollow on its own (its walls cross its neighbours' cavities, as 91's do)
+                links.append(tube_ring(P, B, g["tube"], g["wall"]))
             else:
                 links.append(tube_ring(P, B, g["tube"]))
             if hollow:  # a vent through the underside at both ends
@@ -1009,28 +1019,30 @@ def curb_strip(length: float, g: dict | None = None, rails: bool = True, hollow:
                         [float(P[k, 0]), float(P[k, 1]), float(P[k, 2]) - 1.6])
                     vents.append(v)
     body = _union(links)
-    if cavs:
-        body = body - _union(cavs)
     if vents:
         body = body - _union(vents)
-    body = solid([body])
+    body = fill_sealed(solid([body]))   # the pockets a neighbour's wall closes off: filled, never sealed
     rl = None
     if rails:
         r = g["rail_d"] / 2
         rs = []
         for s in (-1, 1):
-            rod = m3d.Manifold.cylinder(length, r, r, 32).rotate([0.0, 90.0, 0.0]).translate([0.0, s * g["rail_y"], 0.0])
+            rod = m3d.Manifold.cylinder(length, r, r, 32).refine_to_length(0.5).rotate([0.0, 90.0, 0.0]).translate([0.0, s * g["rail_y"], 0.0])
             rs += [rod] + [m3d.Manifold.sphere(r * 0.98, 32).translate([x, s * g["rail_y"], 0.0]) for x in (0.0, length)]
             for i in range(n):
                 x = x0 + i * p + p / 4
                 if x > length - 1:
                     continue
-                rr = g["rung_d"] / 2
-                rung = (m3d.Manifold.cylinder(g["rail_y"] - g["row_y"] - 1.0, rr, rr, 20)
-                        .rotate([-90.0 * s, 0.0, 0.0]).translate([x, s * (g["row_y"] + 1.0), 0.0]))
+                y0 = 3.6                                     # inside the link's outer side
+                d0, d1 = g["rung_d"]
+                h = g["rail_y"] - y0
+                k = (d1 - d0) / 1.0                          # the measured taper per mm
+                r0, r1 = (d0 - k * (5.5 - y0)) / 2, (d0 + k * (g["rail_y"] - 5.5)) / 2
+                rung = (m3d.Manifold.cylinder(h, r0, r1, 20)
+                        .rotate([-90.0 * s, 0.0, 0.0]).translate([x, s * y0, 0.0]))
                 rs.append(rung)
         rl = _union(rs)
-    dims = {"links": len(links), "pitch": p, "tube": g["tube"], "wall": g["wall"], "rows": 2}
+    dims = {"links": len(links), "pitch": p, "tube": g["tube"], "wall": g["wall"], "rung": g["rung_d"]}
     return body, rl, dims
 
 
@@ -1105,7 +1117,7 @@ def flat_strip(length_mm: float | None = None, size: str | None = "M", surface: 
         dims.update(cd)
         parts = [body] + ([rl] if rl is not None else [])
         if rl is not None:
-            notes.append("rail ladder Ø2.0 / rungs Ø1.55 (91's frame; it feeds the hollow links in the flask)")
+            notes.append("rail ladder Ø2.0 / rungs Ø1.42 → 1.60 (91's frame; it feeds the hollow links in the flask)")
     else:
         spec = BandSpec(w, depth, surface, True, gauges or {})
         parts = band_body(Flat(body_len), spec, 0.0, body_len, step)
@@ -1126,7 +1138,7 @@ def flat_strip(length_mm: float | None = None, size: str | None = "M", surface: 
         body, stones = apply_surface(body, Flat(body_len), spec, 0.0, body_len)
     bb = body.bounding_box()
     dims["extent"] = tuple(round(bb[i + 3] - bb[i], 2) for i in range(3))
-    return Bracelet("strip_" + surface, [("strip", fuse_contacts(body))], dims, [], stones, bought, notes)
+    return Bracelet("strip_" + surface, [("strip", finish(body))], dims, [], stones, bought, notes)
 
 
 def oval_link(outer: tuple = (17.7, 12.8), w: float = 2.3, depth: float = 1.8, wall: float = 0.34,
@@ -1147,7 +1159,7 @@ def oval_link(outer: tuple = (17.7, 12.8), w: float = 2.3, depth: float = 1.8, w
     body, stones = apply_surface(body, curve, spec, 0.0, L)
     body = solid([body])
     dims = {"outer": outer, "w": w, "depth": depth, "wall": wall, "stones": len(stones)}
-    return Bracelet("oval_link", [("link", fuse_contacts(body))], dims, stones=stones)
+    return Bracelet("oval_link", [("link", finish(body))], dims, stones=stones)
 
 
 # --- Intent and plan (ledger #65: a reading of "bracelet / bangle, braided, hinged" builds it) ---------------------
