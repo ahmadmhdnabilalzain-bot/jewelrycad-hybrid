@@ -54,6 +54,16 @@ def run_job(inputs: Path, key: str, jd: Path):
     return photo
 
 
+def pending(jd: Path) -> dict | None:
+    """The compare round the job stopped at for want of the session's answer, if any."""
+    rep = json.loads((jd / "job_report.json").read_text()) if (jd / "job_report.json").exists() else {}
+    for s in rep.get("steps", []):
+        r = s.get("report") or {}
+        if s["step"].startswith("compare_") and "PENDING" in str(r.get("stub", "")):
+            return {"step": s["step"], "sheet": str(jd / r["sheet"]), "sheet_sha": r["sheet_sha"]}
+    return None
+
+
 def delivered(jd: Path):
     """The job's delivered STL and stone placements (manifest), as export.Stone."""
     import trimesh
@@ -197,6 +207,7 @@ def main(argv=None):
     ap.add_argument("--keys", default=",".join(KEYS))
     ap.add_argument("--reuse", action="store_true")
     ap.add_argument("--no-final", action="store_true")
+    ap.add_argument("--force", action="store_true", help="render even when a compare round awaits an answer")
     ap.add_argument("--publish", help="also write a 2400 px copy of each sheet here")
     a = ap.parse_args(argv)
     inputs, out = Path(a.inputs), Path(a.out)
@@ -212,6 +223,13 @@ def main(argv=None):
         if not (a.reuse and (jd / "job_report.json").exists()):
             run_job(inputs, key, jd)
         rec = {"job_s": round(time.time() - t)}
+        pend = pending(jd)
+        if pend and not a.force:  # the judge has not answered a round yet: the build is not the final one
+            print(f"[proof] {key}: PENDING {pend['sheet']} {pend['sheet_sha']} (answer it, then run again)",
+                  file=sys.stderr, flush=True)
+            summary[key] = {**rec, "pending": pend}
+            sumf.write_text(json.dumps(summary, indent=1))
+            continue
         try:
             mesh, gems, metal = delivered(jd)
         except StopIteration:
