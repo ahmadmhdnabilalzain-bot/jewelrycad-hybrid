@@ -719,7 +719,7 @@ def band_body(curve: Curve, spec: BandSpec, u0: float, u1: float, step: float = 
     if spec.hollow:
         parts += channel(curve, arch, u0 + e, u1 - e, spec.gauges, surface=spec.surface)
     else:
-        parts.append(sweep(curve, envelope_section(arch, -0.02), u0, u1, 0.3, closed=None if periodic else False))
+        parts.append(sweep(curve, envelope_section(arch, -0.02), u0 + e, u1 - e, 0.3, closed=None if periodic else False))
     if caps and not periodic:
         parts += [end_cap(curve, arch, u0 + 0.01, +1, spec.gauges), end_cap(curve, arch, u1 - 0.01, -1, spec.gauges)]
     return parts
@@ -1199,7 +1199,7 @@ def oval_link(outer: tuple = (12.8, 17.7), w: float = 2.3, depth: float = 1.8, w
     for tc in (np.pi / 2, 3 * np.pi / 2):
         u0, u1 = u_at(tc - block_rad), u_at(tc + block_rad)
         uc = u_at(tc)
-        blk = solid(band_body(curve, spec, u0, u1, step))
+        blk = solid(band_body(curve, spec, u0, u1, step, caps=False))  # solid fill: no caps on its faces
         cav = sweep(curve, envelope_section(arch, -wall), u0 + wall + 0.53, u1 - wall - 0.53, 0.2, closed=False)
         parts.append(blk - cav)
         if surface == "pave":  # one stone at the block's crown, four beads round it (20: bead prongs)
