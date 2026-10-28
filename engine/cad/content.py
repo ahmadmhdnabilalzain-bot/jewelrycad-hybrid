@@ -155,7 +155,7 @@ def measures(mesh: trimesh.Trimesh, frame: dict | None = None, seed: int = 0, ri
     n = int(np.clip(area * SAMPLES_PER_MM2, 20_000, MAX_SAMPLES))
     P = _samples(mesh, n, seed)
     fr = frame if frame is not None else None if ring is False else ring_frame(mesh, P[:: max(1, len(P) // 120_000)])
-    out = {"area_mm2": round(area, 1), "volume_mm3": round(vol, 1),
+    out = {"area_mm2": round(area, 1), "volume_mm3": round(vol, 1), "extent_mm": round(float(max(mesh.extents)), 3),
            "specific_surface": round(area / vol, 3) if vol > 1e-6 else None, "ring": fr is not None}
     C = mesh.triangles_center
     if fr is not None:
@@ -259,8 +259,16 @@ def check(mesh: trimesh.Trimesh, stones=None, spec=None, *, sketch: trimesh.Trim
         sm = sketch_measured if sketch_measured is not None else measures(sketch)
         if sm.get("head_area_mm2"):
             graded.append("sketch")
-            # the sketch at the build's size: a Tripo sketch comes at its nominal scale, the job sizes it by its bore
-            k = (m["bore_mm"] / sm["bore_mm"]) ** 2 if m.get("bore_mm") and sm.get("bore_mm") else 1.0
+            # the sketch at the build's size: a Tripo sketch comes at its nominal scale, the job sizes it by its bore.
+            # A bore found on an open sketch can be a small gap (W1's spiral: 5.2 mm in a 22 mm sketch, against the
+            # build's 17 mm in 25): when the sketch's bore-to-size ratio is off the build's by over a third, the
+            # overall size scales it instead
+            k_ext = (m["extent_mm"] / sm["extent_mm"]) ** 2 if m.get("extent_mm") and sm.get("extent_mm") else 1.0
+            k = k_ext
+            if m.get("bore_mm") and sm.get("bore_mm") and m.get("extent_mm") and sm.get("extent_mm"):
+                rel = (sm["bore_mm"] / sm["extent_mm"]) / (m["bore_mm"] / m["extent_mm"])
+                if abs(rel - 1) <= 1 / 3:
+                    k = (m["bore_mm"] / sm["bore_mm"]) ** 2
             ratio = round(m["head_area_mm2"] / (k * sm["head_area_mm2"]), 3)
             m = m | {"vs_sketch_head_area": ratio, "sketch_head_area_mm2": round(k * sm["head_area_mm2"], 1)}
             if ratio < rules["sketch_area"]:
