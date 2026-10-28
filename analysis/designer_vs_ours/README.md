@@ -392,13 +392,13 @@ renders (self-judged, so per R2 it is `unverified-self`; it still needs an indep
 | | designer 1.stl | before | **after** (f1.jpg's recorded reading → intent → plan) | bar |
 |---|---|---|---|---|
 | construction | granulated dome, crown of pointed petals, rope-wire loops, granule leaves, loop gallery, lattice shank | band + rope + outline on posts (and `PlanGap` from its own intent) | a granulated dome (≈ 250 Ø0.48 granules on a 0.25 shell, rope collar), 24 pointed wire petals with midribs in two staggered layers, 24 rope-wire loop petals, a mirrored pair of rope-edged granule leaves, a rope rim, a row of upright oval loops on each side down to the band (the wavy gallery), and a caged shank (oval edge rails, 2 rope wires, an outer 0.25 cross grid and an inner grid lifted 0.55 off the finger, 3.2 → 15.3 wide) with a solid 3.05 × 1.06 sizing plate | |
-| triangles / STL | 2,378,586 / 118.9 MB | 1,202,224 | 2,375,066 / 119 MB | |
-| metal surface area | 2,968 mm² | 973 mm² (33 %) | **2,959 mm² (100 %)** | M1: **pass** |
-| gauge p10 / p50 / p90 | 0.227 / **0.349** / 0.492 | 0.620 / 1.409 / 1.463 | 0.246 / **0.321** / 0.472 | M2: **pass** (−8 %) |
-| weight 18k yellow | **4.21 g** | 6.22 g | **4.62 g** | M3: **pass** (+9.7 %) |
+| triangles / STL | 2,378,586 / 118.9 MB | 1,202,224 | 2,370,056 / 118.5 MB | |
+| metal surface area | 2,968 mm² | 973 mm² (33 %) | **2,910 mm² (98 %)** | M1: **pass** |
+| gauge p10 / p50 / p90 | 0.227 / **0.349** / 0.492 | 0.620 / 1.409 / 1.463 | 0.246 / **0.324** / 0.472 | M2: **pass** (−7 %) |
+| weight 18k yellow | **4.21 g** | 6.22 g | **4.59 g** | M3: **pass** (+9.0 %) |
 | bodies / castability / gate | 1 / WARN / pass | 1 / WARN / pass | **1 / WARN / pass** (wire patches under the engine floor, 1 feeder) | M4: **pass** |
-| chord p95 / turn p95 (surface) / detail edge p95 | 3.97 µm / 25.7° / 0.090 mm | 1.1 µm / 4.7° / 0.049 | **3.67 µm / 15.3° / 0.077 mm**; `not_worse_than_designer`: pass | M6: **pass** |
-| surface noise (finish) | 19.3 µm | 0.28 µm | 5.2 µm | better |
+| chord p95 / turn p95 (surface) / detail edge p95 | 3.97 µm / 25.7° / 0.090 mm | 1.1 µm / 4.7° / 0.049 | **3.70 µm / 19.9° / 0.077 mm**; `not_worse_than_designer`: pass | M6: **pass** |
+| surface noise (finish) | 19.3 µm | 0.28 µm | 5.7 µm | better |
 | extents | 22.8 × 15.5 × 27.8 | | 25.0 × 17.1 × 28.3 | leaves 1 mm wider each side |
 
 ![sunflower hero after](img/after_sun_hero_sbs.jpg)
