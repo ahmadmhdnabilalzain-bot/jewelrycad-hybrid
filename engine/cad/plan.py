@@ -423,24 +423,13 @@ def build_halo(d: dict, e: dict, centre_el: dict, centre_frame: np.ndarray, kara
     L, W = (list(c["stone"]) + [c["stone"][-1]])[:2]
     L, W = max(L, W), min(L, W)
     own = _stones_of(d, e["name"])
-    seat_z = None
-    sh = next((x for x in d["elements"] if x["name"] == "shank"), None)
-    if sh is not None and sh["params"].get("culet_pocket") and not sh["params"].get("head_open_deg"):
-        # a centre set low into the band (the intent pockets its culet): the halo is seated on the band, its plate
-        # HALO_SEAT_SINK_MM into the band's top at the head, and the centre rises through it (W3: hung under the
-        # centre's girdle it stood 1.4 mm over the band and the head read medium)
-        base = _head_end(sh["path"], sh["params"])
-        top = float(base["r_in"][0]) + float(base["t"][0])
-        F = np.asarray(centre_frame, float)
-        seat_z = top - HALO_SEAT_SINK_MM + H.HEAD_RULES["halo_plate"] - float(F[2, 3])
     part = H.halo_head(c.get("shape") or p.get("outline") or "round", L, W, melee_d=float(p["stone"]), karat=karat,
                        material=(own[0].get("material") if own else None) or "diamond", name=e["name"],
                        edge=_edge_radius(e, H.HALO_EDGE_MM),
-                       gap=_halo_gap(centre_el, karat), count=len(own) or None, seat_z=seat_z)
+                       gap=_halo_gap(centre_el, karat), count=len(own) or None)
     return H.place(part, centre_frame)
 
 
-HALO_SEAT_SINK_MM = 0.1  # a halo seated on the band sinks this far into its top (one body)
 HALO_BEZEL_CLEAR_MM = 0.1  # a halo round a bezel: its melee girdles this far outside the bezel's wall
 HALO_SKIRT_MM = 0.5  # the wall that carries a halo's outline down to the finger curve
 
