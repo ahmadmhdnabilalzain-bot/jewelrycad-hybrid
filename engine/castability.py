@@ -18,6 +18,7 @@ Thresholds are the designer minimums from analysis/CONVENTIONS.md; see THRESHOLD
 Calibration on the production-proven designer files: analysis/CASTABILITY_CALIBRATION.md.
 """
 import gc
+import itertools
 import json
 import math
 import os
@@ -68,6 +69,7 @@ MAX_FEEDERS = 16        # hot-spot feeders one part may need (2 x the 7-8 of des
 FLOW_GRID_OFFSETS = ((0, 0, 0), (0.1, 0, 0), (0, 0.1, 0), (0, 0, 0.1), (0.2, 0.2, 0), (0.2, 0, 0.2),
                      (0, 0.2, 0.2), (0.1, 0.1, 0.1), (0.2, 0.2, 0.2))
 MIN_SOLID_MM3 = 0.01
+FLOW_GRID_THREADS = 3   # shifted flow grids measured at once (memory: each holds its own cell graph)
 
 # Founder rule #23 (CONVENTIONS §4): the designer training files are production-proven, so their extremes are
 # floors too. PROVEN holds, per feature class, the most extreme value any proven file reaches, as measured by
@@ -457,30 +459,54 @@ def thickness_field(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap
     return {'P': P, 'N': N, 'L': L, 'S': S, 'A': A, 'T': T, 'R': R, 'C': C, 'owner': owner, 'tree': tree, 'area': area}
 
 
-def shrinking_ball(P, N, tree, r0, max_iter=40, k=8):
+def _shrink_step(P, N, tree, r, act, k):
+    """One shrinking-ball step for the samples act: their new radius (inf where no sample is inside)."""
+    n = len(P)
+    p, nn = P[act], N[act]
+    c = p - nn * r[act, None]
+    d, j = tree.query(c, k=k, workers=1)
+    j = np.minimum(j, n - 1)
+    q = P[j]                                   # (m,k,3)
+    pq = p[:, None, :] - q
+    den = 2 * np.einsum('mj,mkj->mk', nn, pq)
+    num = np.einsum('mkj,mkj->mk', pq, pq)
+    inside = (d < r[act, None] * (1 - 1e-9)) & (j != act[:, None]) & (den > 1e-15)
+    return np.where(inside, num / np.where(den > 1e-15, den, 1.0), np.inf).min(1)
+
+
+def shrinking_ball(P, N, tree, r0, max_iter=40, k=8, chunk=100_000):
     """Largest empty ball tangent at each sample (centre = p - r n), Ma et al. 2012, taking the tightest of the
     k nearest samples to the current centre each step. r0: the start radius, one or per sample. Returns radii and
-    centres."""
+    centres. Each step runs in chunks on every core: a sample's step reads only its own radius, so the result is
+    the same as one pass (the single-threaded numpy half of it was 19 of EE1's 31 s, #368)."""
+    from concurrent.futures import ThreadPoolExecutor
     n = len(P)
     r = np.broadcast_to(np.asarray(r0, float), (n,)).copy()
     active = np.arange(n)
-    for _ in range(max_iter):
-        if not len(active):
-            break
-        p, nn = P[active], N[active]
-        c = p - nn * r[active, None]
-        d, j = tree.query(c, k=k, workers=-1)
-        j = np.minimum(j, n - 1)
-        q = P[j]                                   # (m,k,3)
-        pq = p[:, None, :] - q
-        den = 2 * np.einsum('mj,mkj->mk', nn, pq)
-        num = np.einsum('mkj,mkj->mk', pq, pq)
-        inside = (d < r[active, None] * (1 - 1e-9)) & (j != active[:, None]) & (den > 1e-15)
-        rn = np.where(inside, num / np.where(den > 1e-15, den, 1.0), np.inf).min(1)
-        upd = rn < r[active]
-        r[active[upd]] = rn[upd]
-        active = active[upd]
+    with ThreadPoolExecutor(os.cpu_count() or 1) as ex:
+        for _ in range(max_iter):
+            if not len(active):
+                break
+            parts = [active[a:a + chunk] for a in range(0, len(active), chunk)]
+            rn = np.concatenate(list(ex.map(lambda act: _shrink_step(P, N, tree, r, act, k), parts)))
+            upd = rn < r[active]
+            r[active[upd]] = rn[upd]
+            active = active[upd]
     return r, P - N * r[:, None]
+
+
+def _unique_rows_first(K):
+    """np.unique(K, axis=0, return_index=True)[1] for an integer matrix: the first row of each distinct row, in the
+    rows' lexicographic order, through one mixed-radix int64 key (a row-wise unique on 3 M rows took 4 s, #368)."""
+    K = np.asarray(K, np.int64)
+    K = K - K.min(0)
+    dims = K.max(0) + 1
+    if float(np.prod(dims.astype(float))) >= 2.0 ** 62:
+        return np.unique(K, axis=0, return_index=True)[1]
+    key = K[:, 0].copy()
+    for c in range(1, K.shape[1]):
+        key = key * dims[c] + K[:, c]
+    return np.unique(key, return_index=True)[1]
 
 
 def local_thickness(P, C, R, spacing, tree=None, return_owner=False):
@@ -498,7 +524,7 @@ def local_thickness(P, C, R, spacing, tree=None, return_owner=False):
     cell = np.maximum(0.3 * R[order], spacing[order])
     key = np.floor(C[order] / cell[:, None]).astype(np.int64)
     k = np.column_stack([band, key])
-    _, first = np.unique(k, axis=0, return_index=True)
+    first = _unique_rows_first(k)
     sel = order[np.sort(first)]
     sel = sel[R[sel] > 0.6 * spacing[sel]]
     rad = R[sel] + np.minimum(0.5 * R[sel], 0.25)
@@ -507,7 +533,7 @@ def local_thickness(P, C, R, spacing, tree=None, return_owner=False):
         lens = np.fromiter((len(j) for j in idx), int, len(idx))
         if not lens.sum():
             continue
-        js = np.fromiter((x for j in idx for x in j), np.int64, int(lens.sum()))
+        js = np.fromiter(itertools.chain.from_iterable(idx), np.int64, int(lens.sum()))
         bi = np.repeat(sel[a:a + 20000], lens)
         np.maximum.at(T, js, 2 * R[bi])
         win = 2 * R[bi] >= T[js]
@@ -531,7 +557,7 @@ def medial_class(P, C, R, T, owner=None, n_sub=40_000, seed=1):
     good = np.flatnonzero(2 * R >= 0.85 * T)
     if len(good) < 8:
         return out, kf
-    _, first = np.unique(np.floor(C[good] / 0.08).astype(np.int64), axis=0, return_index=True)
+    first = _unique_rows_first(np.floor(C[good] / 0.08).astype(np.int64))
     cen = C[good[first]]
     ct = cKDTree(cen)
     sub = rng.choice(n, size=min(n, n_sub), replace=False)
@@ -577,7 +603,14 @@ def sample_graph(F, k=10):
     j, d = j[:, 1:].ravel(), d[:, 1:].ravel()
     ok = (j < len(P))
     i, j, d = i[ok], j[ok], d[ok]
-    ok = (L[i] == L[j]) & (d <= 3 * np.maximum(S[i], S[j])) & (np.einsum('ij,ij->i', N[i], N[j]) > -0.3)
+
+    def keep(a):    # in 2 M-edge chunks on every core: 11 s single-threaded on 33 M edges, 1.3 s so (#368)
+        b = slice(a, a + 2_000_000)
+        ib, jb = i[b], j[b]
+        return (L[ib] == L[jb]) & (d[b] <= 3 * np.maximum(S[ib], S[jb])) & (np.einsum('ij,ij->i', N[ib], N[jb]) > -0.3)
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(os.cpu_count() or 1) as ex:
+        ok = np.concatenate(list(ex.map(keep, range(0, len(i), 2_000_000)))) if len(i) else np.zeros(0, bool)
     i, j, d = i[ok], j[ok], d[ok]
     g = coo_matrix((d, (i, j)), shape=(len(P), len(P))).tocsr()
     return g.maximum(g.T)
@@ -1130,8 +1163,13 @@ def check_flow(F, g, ring=None, G=None, hot_only=False):
                            'reason': 'fill length', 'concealed': bool(concealed[s]), 'body': int(G['Lc'][s])})
     if hot_only:
         return max_hot
-    counts = [max_hot] + [check_flow(F, g, ring, cell_graph(F, g, G['cell'], o), hot_only=True)
-                          for o in FLOW_GRID_OFFSETS[1:]]
+    # the shifted grids are independent; numpy's sorts and scipy's graph code release the GIL, so they run on
+    # FLOW_GRID_THREADS threads (91.stl: 9 x 3 s; each grid's temporaries are ~0.5 GB at 3 M samples, #368)
+    from concurrent.futures import ThreadPoolExecutor
+    _graph_edges(F, g)               # cached once, before the threads read it
+    with ThreadPoolExecutor(FLOW_GRID_THREADS) as ex:
+        counts = [max_hot] + list(ex.map(lambda o: check_flow(F, g, ring, cell_graph(F, g, G['cell'], o), hot_only=True),
+                                         FLOW_GRID_OFFSETS[1:]))
     hot_grid = {'median': float(np.median(counts)), 'min': int(min(counts)), 'max': int(max(counts)),
                 'counts': [int(c) for c in counts]}
     max_hot = int(np.ceil(np.median(counts)))
@@ -1175,7 +1213,7 @@ def _print_patch_reasons(locs):
     return []
 
 
-def check_print(F, g, prep, bodies_info, U_mesh):
+def check_print(F, g, prep, bodies_info, inner):
     """Castable-resin print: minimum feature, sealed (trapped-resin) cavities, loose islands, open skins."""
     thr = np.full(len(F['T']), THRESHOLDS['print_min_feature']['fail'])
     fails = thin_patches(F, g, thr)
@@ -1195,11 +1233,10 @@ def check_print(F, g, prep, bodies_info, U_mesh):
     locs += [_loc(F, sel, {'level': 'warn', 'thickness_mm': round(v_, 3)}) for sel, v_ in warns if not in_fail[sel].any()]
     # sealed cavities: inner (negative-volume) shells of the union solid, plus enclosed inverted input shells
     cav = []
-    for c in U_mesh.split(only_watertight=False):
-        vol = float(c.volume)
-        if vol < 0:
-            cav.append({'volume_mm3': round(-vol, 4), 'centre': np.round(c.vertices.mean(0), 2).tolist(),
-                        'extent_mm': round(float(np.ptp(c.vertices, 0).max()), 3)})
+    for c in inner:     # the negative-volume parts of the union's decompose: its inner shells
+        v = np.asarray(c.to_mesh().vert_properties, np.float64)[:, :3]
+        cav.append({'volume_mm3': round(-float(c.volume()), 4), 'centre': np.round(v.mean(0), 2).tolist(),
+                    'extent_mm': round(float(np.ptp(v, 0).max()), 3)})
     cav.sort(key=lambda d: -d['volume_mm3'])
     big_cav = [c for c in cav if c['volume_mm3'] >= 0.01]
     islands = [b for b in bodies_info if b['volume_mm3'] < THRESHOLDS['island_volume_mm3'] and not b['touching']]
@@ -1466,6 +1503,9 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
         return rep, None
     U = prep['solid']
     bodies = [b for b in pieces if b.volume() > 1e-4]       # zero-volume slivers drop out
+    # sealed cavities for the print check, from the same decompose: no trimesh split of the whole union (12 of
+    # 011.stl's 14 s print check; a full-size copy of CB18's 4.2 M faces, #368, #376)
+    inner = [b for b in pieces if b.volume() < 0]
     del pieces
     bodies.sort(key=lambda b: -b.volume())
     rep['repair'] = {'shells_in': prep['n_shells'], 'closed_shells': prep['n_solid_shells'],
@@ -1493,10 +1533,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     F['cells'] = cell_graph(F, g)
     thick = check_thickness(F, g, cls, prongs, shank)
     flow = check_flow(F, g, ring)
-    U_mesh = _to_trimesh(U)
-    prn = check_print(F, g, prep, binfo, U_mesh)
-    del U_mesh
-    gc.collect()
+    prn = check_print(F, g, prep, binfo, inner)
     clr = check_clearance(pairs, thick)
     wt = check_weight(U, prep, len(bodies))
     checks = {'thickness': thick, 'flow': flow, 'print': prn, 'clearance': clr, 'weight': wt}
