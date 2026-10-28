@@ -1,0 +1,1071 @@
+{
+ "design": "sunflower",
+ "photo": "f1.jpg",
+ "order": {
+  "ring_size": {
+   "id_mm": 20.0
+  },
+  "target_id_mm": 20.0,
+  "karat": "18k",
+  "weight_version": "recommended",
+  "stone_type": "cz",
+  "gold_colour": "yellow"
+ },
+ "steps": [
+  {
+   "step": "photo_gate",
+   "module": "photo_gate",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "ok": true,
+    "primary": 0,
+    "extra_views": [],
+    "requests": [],
+    "results": [
+     {
+      "ok": true,
+      "reasons": [],
+      "requests": [],
+      "info": {
+       "size": [
+        1920,
+        1080
+       ],
+       "crop_xyxy": [
+        508,
+        61,
+        1418,
+        1029
+       ],
+       "method": "birefnet",
+       "objects": [
+        545172
+       ],
+       "view": {}
+      },
+      "checks": [
+       {
+        "name": "resolution",
+        "ok": true,
+        "value": 968,
+        "limit": "piece \u2265 240\u00d7110 px (short side 910)",
+        "reason": "resolution"
+       },
+       {
+        "name": "sharpness",
+        "ok": true,
+        "value": 0.261,
+        "limit": "edge blur \u03c3 \u2264 2.6 px",
+        "reason": "sharpness"
+       },
+       {
+        "name": "exposure_dark",
+        "ok": true,
+        "value": 0.518,
+        "limit": "mean lum \u2265 0.1, black \u2264 0.45 (black 0.000)",
+        "reason": "exposure_dark"
+       },
+       {
+        "name": "exposure_bright",
+        "ok": true,
+        "value": 0.043,
+        "limit": "white \u2264 0.3, mean lum \u2264 0.94 (lum 0.518)",
+        "reason": "exposure_bright"
+       },
+       {
+        "name": "single",
+        "ok": true,
+        "value": 1,
+        "limit": "\u2264 4 separate objects, distinct_items \u2264 1 (reading 1)",
+        "reason": "single"
+       },
+       {
+        "name": "framing",
+        "ok": true,
+        "value": 0.0,
+        "limit": "outline on photo edge \u2264 0.04",
+        "reason": "framing"
+       },
+       {
+        "name": "framing_run",
+        "ok": true,
+        "value": 0.0,
+        "limit": "widest cut by one edge \u2264 0.2",
+        "reason": "framing"
+       },
+       {
+        "name": "framing_cut",
+        "ok": true,
+        "value": 0.0,
+        "limit": "thickness cut by the frame \u2264 1.8 strokes",
+        "reason": "framing"
+       },
+       {
+        "name": "visibility",
+        "ok": true,
+        "value": 0.0,
+        "limit": "skin over piece \u2264 0.5, occluded \u2264 0.25 (reading 0.00), no hidden key sides ([])",
+        "reason": "visibility"
+       }
+      ]
+     }
+    ],
+    "verdict": "pass"
+   },
+   "seconds": 33.41
+  },
+  {
+   "step": "preprocess",
+   "module": "preprocess",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "method": "birefnet",
+    "requested": "auto",
+    "source_size": [
+     1920,
+     1080
+    ],
+    "crop_xyxy": [
+     508,
+     61,
+     1418,
+     1029
+    ],
+    "square_side": 1123,
+    "output_size": [
+     1123,
+     1123
+    ],
+    "background": "transparent",
+    "had_alpha": false,
+    "mask_fraction": 0.2611,
+    "removed_halo_fraction": -0.0013,
+    "file": "input/preprocessed.png",
+    "from": "photo_gate"
+   },
+   "seconds": 0.14
+  },
+  {
+   "step": "understand",
+   "module": "understand",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "provider": "recorded",
+    "key": "sunflower",
+    "piece": "ring.figurative",
+    "stones": [],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.figurative",
+      "subtypes": [
+       "ring.cocktail"
+      ]
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.ethnic_filigree",
+      "style.botanical"
+     ],
+     "motifs": [
+      "custom:sunflower",
+      "custom:leaf"
+     ],
+     "techniques": [
+      "filigree",
+      "granulation",
+      "openwork.lattice",
+      "twisted_wire.rope"
+     ],
+     "stones": [],
+     "shank": {
+      "style": "shank.wire_bundle",
+      "profile": "profile.flat",
+      "width_class": "very_wide",
+      "taper": "none",
+      "open": false
+     },
+     "head": {
+      "style": "head.figurative",
+      "gallery": null,
+      "height_class": "high"
+     },
+     "symmetry": "mirror",
+     "openwork": true,
+     "metal": {
+      "colour": "yellow",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "parts": [],
+     "net": null,
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry",
+      "shank_style"
+     ],
+     "variable": [
+      "metal_colour",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "field_confidence": {},
+     "notes": "Sunflower head of granulated petals and seed beads; leaves of granulation; wire-loop and lattice shank.",
+     "schema_version": 1
+    }
+   },
+   "seconds": 0.09
+  },
+  {
+   "step": "reading_check",
+   "module": "understand",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "threshold": 0.6,
+    "first": {
+     "piece": "ring.figurative",
+     "metal": "yellow",
+     "stones": [],
+     "confidence": {
+      "piece": 0.8,
+      "metal": 0.8
+     },
+     "low": {}
+    },
+    "rereads": [],
+    "accepted": "first",
+    "verdict": "pass"
+   },
+   "seconds": 0.0
+  },
+  {
+   "step": "photo_detail",
+   "module": "cad.compare",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "photo_px": [
+     1123,
+     1123
+    ],
+    "subject_px": [
+     909,
+     967
+    ],
+    "px_per_mm": 38.5,
+    "smallest_stone_mm": null,
+    "smallest_stone_px": null,
+    "verdict": "pass"
+   },
+   "seconds": 0.01
+  },
+  {
+   "step": "recommend",
+   "module": "recommend",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "piece": "ring.figurative",
+    "id_mm": 20.0,
+    "shank": {
+     "id_mm": 20.0,
+     "profile_family": "openwork",
+     "width_bottom": 3.6,
+     "thickness_bottom": 1.4,
+     "width_top": 3.6,
+     "thickness_top": 1.4,
+     "edge_round": 0.15
+    },
+    "settings": [],
+    "warnings": []
+   },
+   "seconds": 0.02
+  },
+  {
+   "step": "stone_options",
+   "module": "stone_policy",
+   "status": "skipped",
+   "verdict": "n/a",
+   "report": "skipped: no stones in the design",
+   "seconds": 0.0
+  },
+  {
+   "step": "cad_intent",
+   "module": "cad.intent",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "source": "recorded: 011_hand.intent.json",
+    "elements": [
+     "shank: shank.wire_bundle",
+     "motif: head.none_openwork"
+    ],
+    "stones": 0,
+    "decisions": 4,
+    "file": "cad/intent.json"
+   },
+   "seconds": 0.01
+  },
+  {
+   "step": "cad_build",
+   "module": "cad.plan",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "report": [
+     {
+      "element": "bands",
+      "built": [
+       "shank",
+       "shank_bottom"
+      ],
+      "profile": "flat"
+     },
+     {
+      "element": "motif",
+      "built": "head.none_openwork: outline wire \u00d8 0.5 on 4 posts"
+     }
+    ],
+    "parts": [
+     "shank",
+     "shank_bottom",
+     "motif",
+     "motif_posts"
+    ],
+    "stones": 0,
+    "seconds": 3.7,
+    "faces": 1346594,
+    "watertight": true,
+    "bodies": 1,
+    "debris_dropped_mm3": [],
+    "volume_mm3": 406.19,
+    "verdict": "pass"
+   },
+   "seconds": 35.18,
+   "faces": 1346594
+  },
+  {
+   "step": "weigh",
+   "module": "weight",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "version": "recommended",
+    "karat": "18k",
+    "grams": {
+     "18k": {
+      "recommended": 6.3,
+      "lightest": 6.3,
+      "volume_mm3": {
+       "recommended": 406.2,
+       "lightest": 406.2
+      }
+     },
+     "21k": {
+      "recommended": 6.93,
+      "lightest": 6.93,
+      "volume_mm3": {
+       "recommended": 406.2,
+       "lightest": 406.2
+      }
+     },
+     "22k": {
+      "recommended": 7.23,
+      "lightest": 7.23,
+      "volume_mm3": {
+       "recommended": 406.2,
+       "lightest": 406.2
+      }
+     },
+     "14k": {
+      "recommended": 5.31,
+      "lightest": 5.31,
+      "volume_mm3": {
+       "recommended": 406.2,
+       "lightest": 406.2
+      }
+     }
+    },
+    "note": "CAD: built at the designers' gauges, no lighter version"
+   },
+   "seconds": 1.3,
+   "faces": 1346594
+  },
+  {
+   "step": "castfix",
+   "module": "castfix",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "before": {
+     "verdict": "warn",
+     "checks": {
+      "thickness": "pass",
+      "flow": "warn",
+      "print": "warn",
+      "clearance": "pass",
+      "weight": "pass"
+     },
+     "shank_mm": 1.414,
+     "hot_feeders": 4,
+     "hot_feeder_limit": 21.849999999999998
+    },
+    "steps": [],
+    "changed": false,
+    "after": {
+     "verdict": "warn",
+     "checks": {
+      "thickness": "pass",
+      "flow": "warn",
+      "print": "warn",
+      "clearance": "pass",
+      "weight": "pass"
+     },
+     "shank_mm": 1.414,
+     "hot_feeders": 4,
+     "hot_feeder_limit": 21.849999999999998
+    },
+    "verdict": "pass",
+    "reason": "castability does not fail",
+    "keep_out_settings": 0,
+    "grams": {
+     "18k": {
+      "recommended": 6.3,
+      "lightest": 6.3,
+      "volume_mm3": {
+       "recommended": 406.2,
+       "lightest": 406.2
+      }
+     },
+     "21k": {
+      "recommended": 6.93,
+      "lightest": 6.93,
+      "volume_mm3": {
+       "recommended": 406.2,
+       "lightest": 406.2
+      }
+     },
+     "22k": {
+      "recommended": 7.23,
+      "lightest": 7.23,
+      "volume_mm3": {
+       "recommended": 406.2,
+       "lightest": 406.2
+      }
+     },
+     "14k": {
+      "recommended": 5.31,
+      "lightest": 5.31,
+      "volume_mm3": {
+       "recommended": 406.2,
+       "lightest": 406.2
+      }
+     }
+    }
+   },
+   "seconds": 111.52,
+   "faces": 1346594
+  },
+  {
+   "step": "castability",
+   "module": "castability",
+   "status": "ok",
+   "verdict": "warn",
+   "report": {
+    "file": null,
+    "units": "scaled \u00d71",
+    "input_faces": 1346594,
+    "degenerate_faces": 1956,
+    "repair": {
+     "shells_in": 577,
+     "closed_shells": 10,
+     "holes_capped": 0,
+     "open_shells": 0,
+     "debris_dropped": 560,
+     "inverted_placeholders": 0,
+     "enclosed_inverted_shells": 0,
+     "bodies": 1,
+     "seconds": 50.1
+    },
+    "kind": "ring",
+    "bbox_mm": [
+     41.45,
+     39.53,
+     33.48
+    ],
+    "samples": 115382,
+    "checks": {
+     "thickness": {
+      "thickness_mm": {
+       "p1": 0.494,
+       "p5": 0.499,
+       "p50": 1.0,
+       "p95": 1.42,
+       "max": 1.566
+      },
+      "class_area_mm2": {
+       "wire": 840.3,
+       "plate": 193.6,
+       "shank": 102.3
+      },
+      "class_thickness_p5_p50": {
+       "wire": [
+        0.499,
+        0.499
+       ],
+       "plate": [
+        1.0,
+        1.415
+       ],
+       "shank": [
+        1.402,
+        1.414
+       ]
+      },
+      "thin_area_mm2": {
+       "below_fail": 0,
+       "below_warn": 0
+      },
+      "plate_below_pave_gauge_mm2": 0.0,
+      "tips_below_fail_floor": 0,
+      "shank": {
+       "axis": 1,
+       "bore_diameter_mm": 19.77,
+       "inner_coverage": 1.0,
+       "construction": "solid",
+       "bottom_direction_deg": 312.5,
+       "thickness_mm": 1.416,
+       "width_mm": 3.3,
+       "verdict": "pass",
+       "fail_floor_mm": 0.7897,
+       "proven_ref": "Ring008A1 0.929"
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "extremes": {
+       "shank_solid": 1.416
+      },
+      "locations": [],
+      "n_locations": 0
+     },
+     "flow": {
+      "verdict": "warn",
+      "reasons": [
+       "1 masses need their own feeder (0 severe)"
+      ],
+      "hot_feeder_limit": 21.849999999999998,
+      "extremes": {
+       "hot_feeders": 2
+      },
+      "cells": 15274,
+      "cell_mm": 0.3,
+      "parts": 1,
+      "hot_spot_sprues_max_per_part": 2,
+      "hot_spot_grid": {
+       "median": 2.0,
+       "min": 1,
+       "max": 2,
+       "counts": [
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2
+       ]
+      },
+      "isolated_masses": [
+       {
+        "centre": [
+         -20.73,
+         0.06,
+         21.42
+        ],
+        "mass_thickness_mm": 0.996,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.352,
+        "modulus_neck_mm": 0.26,
+        "mass_volume_mm3": 0.08,
+        "porosity_risk": false,
+        "severe": false
+       },
+       {
+        "centre": [
+         20.68,
+         -0.18,
+         21.4
+        ],
+        "mass_thickness_mm": 1.0,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.351,
+        "modulus_neck_mm": 0.26,
+        "mass_volume_mm3": 0.4,
+        "porosity_risk": false,
+        "severe": false
+       },
+       {
+        "centre": [
+         -19.18,
+         1.68,
+         21.94
+        ],
+        "mass_thickness_mm": 1.0,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.35,
+        "modulus_neck_mm": 0.26,
+        "mass_volume_mm3": 0.57,
+        "porosity_risk": true,
+        "severe": false
+       },
+       {
+        "centre": [
+         19.3,
+         1.67,
+         21.98
+        ],
+        "mass_thickness_mm": 1.0,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.341,
+        "modulus_neck_mm": 0.248,
+        "mass_volume_mm3": 0.34,
+        "porosity_risk": false,
+        "severe": false
+       }
+      ],
+      "n_isolated_masses": 4,
+      "n_porosity_risk": 1,
+      "n_severe": 0,
+      "transitions": {
+       "ratio_p99": 1.06,
+       "ratio_max": 2.01,
+       "gradient_p99": 0.27,
+       "abrupt_count": 0,
+       "abrupt_locations": []
+      },
+      "suggested_sprues": [
+       {
+        "point": [
+         -6.922,
+         0.139,
+         7.217
+        ],
+        "thickness_mm": 1.544,
+        "reason": "hot spot",
+        "concealed": true,
+        "body": 0
+       },
+       {
+        "point": [
+         -19.181,
+         1.682,
+         21.942
+        ],
+        "thickness_mm": 1.0,
+        "reason": "hot spot",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         8.365,
+         -14.292,
+         21.772
+        ],
+        "thickness_mm": 0.5,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         7.786,
+         11.441,
+         21.705
+        ],
+        "thickness_mm": 0.5,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         -8.544,
+         -12.438,
+         21.764
+        ],
+        "thickness_mm": 0.499,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         -8.718,
+         16.024,
+         21.565
+        ],
+        "thickness_mm": 0.5,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         18.536,
+         -0.602,
+         19.893
+        ],
+        "thickness_mm": 1.0,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         -1.014,
+         -15.789,
+         21.513
+        ],
+        "thickness_mm": 0.5,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         14.906,
+         -6.128,
+         21.964
+        ],
+        "thickness_mm": 0.5,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         0.841,
+         15.769,
+         21.532
+        ],
+        "thickness_mm": 0.499,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         -16.811,
+         8.361,
+         21.759
+        ],
+        "thickness_mm": 0.5,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         16.377,
+         8.549,
+         21.74
+        ],
+        "thickness_mm": 0.499,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         -17.115,
+         -9.236,
+         21.77
+        ],
+        "thickness_mm": 0.5,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         6.914,
+         -0.11,
+         -7.224
+        ],
+        "thickness_mm": 1.425,
+        "reason": "fill length",
+        "concealed": true,
+        "body": 0
+       }
+      ],
+      "n_suggested_sprues": 14
+     },
+     "print": {
+      "verdict": "warn",
+      "reasons": [
+       "2 closed shells nested inside the solid (even-odd slicers print them as sealed cavities)",
+       "560 debris triangles/fragments dropped"
+      ],
+      "extremes": {},
+      "min_feature_locations": [],
+      "n_min_feature_locations": 0,
+      "sealed_cavities": [],
+      "n_sealed_cavities": 0,
+      "sealed_cavity_volume_mm3": 0,
+      "islands": [],
+      "n_islands": 0,
+      "nested_shells": [
+       {
+        "volume_mm3": 0.0,
+        "centre": [
+         -8.063,
+         11.054,
+         21.518
+        ]
+       },
+       {
+        "volume_mm3": 0.0,
+        "centre": [
+         -8.063,
+         11.054,
+         21.982
+        ]
+       }
+      ],
+      "open_surfaces": [],
+      "open_surface_area_mm2": 0,
+      "debris_dropped": 560,
+      "inverted_placeholders_removed": []
+     },
+     "clearance": {
+      "verdict": "pass",
+      "reasons": [],
+      "fail_floor_mm": 0.0314,
+      "extremes": {
+       "gap": null
+      },
+      "fusing_pairs": [],
+      "n_fusing_pairs": 0,
+      "min_gap_mm": null,
+      "touching_pairs": 0,
+      "prongs": null,
+      "thin_prongs": [],
+      "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 0.0 mm2 (only a problem where stones are set in it)"
+     },
+     "weight": {
+      "verdict": "pass",
+      "volume_mm3": 406.19,
+      "surface_mm2": 1136.2,
+      "summed_shell_volume_mm3": 406.19,
+      "shell_overlap_pct": 0.0,
+      "bodies": 1,
+      "grams": {
+       "gold_24k": 7.85,
+       "gold_22k_yellow": 7.23,
+       "gold_18k_yellow": 6.3,
+       "gold_18k_white": 5.97,
+       "gold_14k_yellow": 5.32,
+       "gold_10k_yellow": 4.67,
+       "silver_925": 4.21,
+       "platinum_950": 8.41,
+       "palladium_950": 4.87,
+       "brass": 3.45
+      },
+      "note": "union volume; sacrificial sprues/supports in the file are included"
+     }
+    },
+    "verdict": "warn",
+    "extremes": {
+     "thickness.shank_solid": 1.416,
+     "flow.hot_feeders": 2
+    },
+    "seconds": 101.4
+   },
+   "seconds": 102.58
+  },
+  {
+   "step": "quality",
+   "module": "cad.quality",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "verdict": "pass",
+    "gate": "pass",
+    "failing": [],
+    "summary": "quality gate: pass",
+    "rejects": [],
+    "seconds": {
+     "stones": 0.0,
+     "gauges": 0.0,
+     "finish_measure": 3.19,
+     "surface": 7.52,
+     "edges": 2.87,
+     "detail": 1.47,
+     "provenance": 0.0,
+     "total": 15.62
+    },
+    "checks": {
+     "stones": {
+      "pass": true
+     },
+     "gauges": {
+      "pass": true
+     },
+     "surface": {
+      "pass": true
+     },
+     "edges": {
+      "pass": true,
+      "graded": true
+     },
+     "detail": {
+      "pass": true
+     },
+     "provenance": {
+      "pass": true,
+      "graded": false
+     }
+    }
+   },
+   "seconds": 15.63
+  },
+  {
+   "step": "render",
+   "module": "render",
+   "status": "skipped",
+   "verdict": "n/a",
+   "report": "deferred until the other checks pass (retry.guarded_job)",
+   "seconds": 1.66
+  },
+  {
+   "step": "export",
+   "module": "export",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "stl": "sunflower_ring_US10.3_18Y_v1_mm.stl",
+    "3dm": "sunflower.3dm",
+    "pdf": "sunflower_spec.pdf",
+    "previews": [
+     "top.png",
+     "front.png",
+     "side.png",
+     "iso.png"
+    ],
+    "detail_crops": [
+     "detail_1.png",
+     "detail_2.png",
+     "detail_3.png"
+    ],
+    "manifest": "sunflower_manifest.json"
+   },
+   "seconds": 93.47
+  },
+  {
+   "step": "judge",
+   "module": "judge",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "silhouette": {
+     "iou": 0.3431,
+     "azim": 0,
+     "elev": 30,
+     "roll": -40
+    },
+    "note": "automatic signal only; the design verdict is the vision rubric"
+   },
+   "seconds": 2.26
+  }
+ ],
+ "extra_views": [],
+ "construction": "full_cad",
+ "output": {
+  "solid": true,
+  "volume_mm3": 406.19,
+  "extents_mm": [
+   41.508,
+   39.533,
+   33.492
+  ],
+  "faces": 1346594,
+  "grams": {
+   "18k": {
+    "recommended": 6.3,
+    "lightest": 6.3,
+    "volume_mm3": {
+     "recommended": 406.2,
+     "lightest": 406.2
+    }
+   },
+   "21k": {
+    "recommended": 6.93,
+    "lightest": 6.93,
+    "volume_mm3": {
+     "recommended": 406.2,
+     "lightest": 406.2
+    }
+   },
+   "22k": {
+    "recommended": 7.23,
+    "lightest": 7.23,
+    "volume_mm3": {
+     "recommended": 406.2,
+     "lightest": 406.2
+    }
+   },
+   "14k": {
+    "recommended": 5.31,
+    "lightest": 5.31,
+    "volume_mm3": {
+     "recommended": 406.2,
+     "lightest": 406.2
+    }
+   }
+  },
+  "castability": "warn",
+  "renders": [],
+  "files": {
+   "stl": "sunflower_ring_US10.3_18Y_v1_mm.stl",
+   "3dm": "sunflower.3dm",
+   "pdf": "sunflower_spec.pdf",
+   "previews": [
+    "previews/top.png",
+    "previews/front.png",
+    "previews/side.png",
+    "previews/iso.png"
+   ],
+   "detail_crops": [
+    "previews/detail_1.png",
+    "previews/detail_2.png",
+    "previews/detail_3.png"
+   ],
+   "manifest": "sunflower_manifest.json"
+  }
+ },
+ "status": "partial",
+ "seconds": 400.5
+}
