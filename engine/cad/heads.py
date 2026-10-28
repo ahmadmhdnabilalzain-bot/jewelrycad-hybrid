@@ -573,8 +573,7 @@ def bezel_head(shape: str, L: float, W: float, wall: float | None = None, height
 
 def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows: int = 1,
               retention: str = "beads", karat: int = 18, material: str = "diamond", name: str = "halo",
-              edge: float | None = None, gap: float | None = None, count: int | None = None,
-              seat_z: float | None = None) -> Part:
+              edge: float | None = None, gap: float | None = None, count: int | None = None) -> Part:
     """A halo of melee around ANY centre outline: the melee girdles on the centre outline grown by
     halo_gap + melee/2 (row 2 further out), evenly spaced at melee + melee_gap along it, each in its own seat on a
     halo plate that follows the outline, held by shared beads between neighbours (retention='beads', 2 per gap:
@@ -583,8 +582,7 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
     girdle, on a 0.6 plate, W3's halo hung 1.2 under it and read medium, not low). edge: the plate's top edge round;
     gap: the centre's girdle to the melee girdles (a bezel's wall is wider than halo_gap); count: the design's melee
     count in the first row, spread evenly round it (never more than fit at melee + melee_gap: W3's intent asks 26
-    where 28 fit); seat_z: the melee seat plane in the head's frame instead (a halo seated on the band, under a
-    centre set low into it)."""
+    where 28 fit)."""
     L, W = dims(shape, L, W)
     melee_d = float(seats.snap_stone(melee_d or max(0.9, min(1.5, 0.18 * W))))
     gap, mg = gap or HEAD_RULES["halo_gap"], HEAD_RULES["melee_gap"]
@@ -592,7 +590,7 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
     zg_c = girdle_z(shape, W)
     pr_m = proportions("round", melee_d)
     # melee seat plane: the melee girdles just under the centre's
-    z_m = zg_c - girdle_z("round", melee_d) - HEAD_RULES["halo_melee_drop"] if seat_z is None else float(seat_z)
+    z_m = zg_c - girdle_z("round", melee_d) - HEAD_RULES["halo_melee_drop"]
     stones, cutters, beads = [], [], []
     bd = seats.bead_diameter(melee_d)
     grow_in = gap - 0.1
