@@ -1403,6 +1403,55 @@
     "stones_per_petal": 0
    }
   },
+  "940b81a6e02d5a56": {
+   "cad": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_orientation": "none",
+    "centre_stones": 8,
+    "defects": "faint streaks on the band's flat sides",
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "low",
+    "head_outline": "marquise",
+    "head_rails": 0,
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "none",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track H session, round 0 after the long-axis fix (2026-10-28): the leaf lies along the eye's diagonal, nested low, the eye fitted close round it, as the photo",
+   "photo": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_orientation": "none",
+    "centre_stones": 8,
+    "defects": "none",
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "low",
+    "head_outline": "marquise",
+    "head_rails": 0,
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "none",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "b3236fecc9b04f13": {
    "cad": {
     "band_layout": "split",
