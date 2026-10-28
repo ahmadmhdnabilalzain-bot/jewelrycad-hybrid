@@ -33,6 +33,10 @@ numbers (R6). Everything below the "generated" marker is written by one command 
   - Time budget per design: no new attempt after 45 min (`--max-seconds 2700`), hard kill at 60 min (`crashed`). A
     design that runs out of time ends `escalated` (its failing checks are those of its closest attempt) or
     `crashed`: both are failures.
+- **Resumable.** Each lane's bundle (`analysis/launch_gate/local/sb2/lane-<n>.json`) is rewritten after every
+  design. After a pause, `jobs/sb2_lane.sh <n> "<ids>"` runs `launch_gate_local.py run ... --resume`, which skips
+  the designs that the bundle already holds (it refuses a different engine) and re-fetches the cached inputs if
+  the container is new.
 - **Part C / designer-file comparison**: agent 15's `analysis/designer_vs_ours/scripts/measure.py` (the same calls on
   both sides) on every runnable training pair (13; all are part A designs): the designer STL from
   `training_originals.zip`, and our best full-CAD attempt's exported STL. The blind holdouts' designer files

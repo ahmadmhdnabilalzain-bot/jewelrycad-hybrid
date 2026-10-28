@@ -1,0 +1,256 @@
+{
+ "kind": "launch-gate-local-shard",
+ "run": "sb2",
+ "shard": null,
+ "only": "H2 H4 H6 CB01 CB03 CB05 CB07 CB09 CB12 CB14 CB17 CB19 CB21 CB23 fivestone rg154 rg173 rg230 scrollband mermaid neck10010 N1 N3 N5 N7",
+ "engine_sha": "0ede9514a1d51fd5289a211b8b46c15007ae549d",
+ "engine_tree": "468e1c88df2d 6fa24852a656 cd79c2b0ecbd 6bb93e0c08f5",
+ "dirty": false,
+ "vision": "recorded",
+ "cad": true,
+ "cad_only": true,
+ "final_render": false,
+ "cad_judge": "none",
+ "tripo_calls": 0,
+ "host": {
+  "cpus": 4,
+  "mem_gb": 15.7
+ },
+ "limits": {
+  "mem_cap_gb": 13.0,
+  "kill_gb": 14.0,
+  "max_seconds": 2700.0,
+  "kill_after": 3600.0
+ },
+ "ids": [
+  "H2",
+  "H4",
+  "H6",
+  "CB01",
+  "CB03",
+  "CB05",
+  "CB07",
+  "CB09",
+  "CB12",
+  "CB14",
+  "CB17",
+  "CB19",
+  "CB21",
+  "CB23",
+  "fivestone",
+  "rg154",
+  "rg173",
+  "rg230",
+  "scrollband",
+  "mermaid",
+  "neck10010",
+  "N1",
+  "N3",
+  "N5",
+  "N7"
+ ],
+ "results": {
+  "H2": {
+   "id": "H2",
+   "part": "A",
+   "piece": "ring",
+   "blocks": [
+    "piece.ring",
+    "shank.thin",
+    "shank.resize",
+    "head.cluster",
+    "pave.freeform",
+    "sculpted.organic"
+   ],
+   "outcome": "render_pending",
+   "status": "render_pending",
+   "failing": [],
+   "stone_type": "cz",
+   "vision": "recorded (phase0b: the Tripo form)",
+   "attempts": 1,
+   "escalation": [],
+   "first_failing": [],
+   "requests": null,
+   "follow_up": null,
+   "regression_item": null,
+   "reasons": {},
+   "stopped": null,
+   "job_kwargs": {
+    "cad": true,
+    "cad_only": true,
+    "final_render": false,
+    "judge": null
+   },
+   "pending": [
+    "design_match",
+    "render_quality"
+   ],
+   "cad": [
+    {
+     "attempt": "00",
+     "construction": "full_cad",
+     "cad_escalation": null,
+     "error": null,
+     "compare": []
+    }
+   ],
+   "seconds": 254.7
+  },
+  "H4": {
+   "id": "H4",
+   "part": "A",
+   "piece": "other",
+   "blocks": [
+    "link.chain_clasp",
+    "head.halo",
+    "finding.jump_ring"
+   ],
+   "outcome": "escalated",
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "stone_type": "cz",
+   "vision": "recorded (gate: the Tripo form)",
+   "attempts": 2,
+   "escalation": [
+    "region_surface_pave",
+    "region_findings",
+    "recipe_tennis_bracelet",
+    "split_parts"
+   ],
+   "first_failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "requests": null,
+   "follow_up": {
+    "title": "escalation: building block lattice.* fails job",
+    "labels": [
+     "follow-up",
+     "escalation"
+    ],
+    "block": "lattice.*",
+    "body": "An escalated job (ledger #50: never a customer failure) ended with failing checks job, castability, weight, stone_seats, watertight.\n\nBuilding block: `lattice.*`\nDesign: H4 (photo sha256 `04cdc47049e0`)\nStrategies tried: rebuild_region, conservative_walls, switch_holder, region_pave_dome, region_channel_band, region_bypass, region_bar_ring, region_surface_pave, region_envelope, region_lattice, region_shank, region_findings, recipe_tennis_bracelet, split_parts\nReasons: job: the job stopped: RuntimeError: full CAD failed (cad_only: no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a bracelet', 'to': 'none (cad_only)'}; castability: could not verify: no delivered metal STL in the job folder; weight: could not verify: no delivered metal STL in the job folder; stone_seats: could not verify: stones were chosen but the seats step did not run; watertight: could not verify: no delivered metal STL in the job folder\n\nRegression item: `04cdc47049e0-eb9636` (release `regression-suite`). The customer sees \"your design is being finalized\" and is not charged; fix the block, and the next `regression` run delivers the job."
+   },
+   "regression_item": "04cdc47049e0-eb9636",
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (cad_only: no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a bracelet', 'to': 'none (cad_only)'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stopped": null,
+   "job_kwargs": {
+    "cad": true,
+    "cad_only": true,
+    "final_render": false,
+    "judge": null
+   },
+   "pending": null,
+   "cad": [
+    {
+     "attempt": "00",
+     "construction": null,
+     "cad_escalation": {
+      "step": "cad_intent",
+      "why": "no CAD path for a bracelet",
+      "to": "none (cad_only)"
+     },
+     "error": "RuntimeError: full CAD failed (cad_only: no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a bracelet', 'to': 'none (cad_only)'}",
+     "compare": []
+    },
+    {
+     "attempt": "13",
+     "construction": null,
+     "cad_escalation": {
+      "step": "cad_intent",
+      "why": "no CAD path for a bracelet",
+      "to": "none (cad_only)"
+     },
+     "error": "RuntimeError: full CAD failed (cad_only: no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a bracelet', 'to': 'none (cad_only)'}",
+     "compare": []
+    }
+   ],
+   "seconds": 36.6
+  },
+  "H6": {
+   "id": "H6",
+   "part": "A",
+   "piece": "ring",
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "shank.resize",
+    "head.prong",
+    "pave.cylindrical"
+   ],
+   "outcome": "render_pending",
+   "status": "render_pending",
+   "failing": [],
+   "stone_type": "cz",
+   "vision": "recorded (phase0b: the Tripo form)",
+   "attempts": 1,
+   "escalation": [],
+   "first_failing": [],
+   "requests": null,
+   "follow_up": null,
+   "regression_item": null,
+   "reasons": {},
+   "stopped": null,
+   "job_kwargs": {
+    "cad": true,
+    "cad_only": true,
+    "final_render": false,
+    "judge": null
+   },
+   "pending": [
+    "design_match",
+    "render_quality"
+   ],
+   "cad": [
+    {
+     "attempt": "00",
+     "construction": "full_cad",
+     "cad_escalation": null,
+     "error": null,
+     "compare": []
+    }
+   ],
+   "seconds": 294.7
+  }
+ },
+ "metrics": {
+  "H2": {
+   "exit": 0,
+   "seconds": 256.2,
+   "peak_rss_gb": 4.38,
+   "killed": null,
+   "fetch_seconds": 0.0
+  },
+  "H4": {
+   "exit": 0,
+   "seconds": 38.0,
+   "peak_rss_gb": 2.08,
+   "killed": null,
+   "fetch_seconds": 0.0
+  },
+  "H6": {
+   "exit": 0,
+   "seconds": 296.1,
+   "peak_rss_gb": 4.52,
+   "killed": null,
+   "fetch_seconds": 0.0
+  }
+ },
+ "started": "2026-10-28T13:23:41Z",
+ "finished": "2026-10-28T13:33:31Z"
+}
