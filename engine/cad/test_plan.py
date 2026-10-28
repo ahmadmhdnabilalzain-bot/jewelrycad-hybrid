@@ -59,7 +59,36 @@ def test_h3_motif():
     print(f"H3 {len(m.faces)} faces, {m.volume:.1f} mm3, {time.time() - t:.0f} s")
 
 
+def test_shoulder_flare():
+    """A bezel wider than a thin band: the shoulders flare to the cup's width at the head (no bare cup wall seen from
+    the front) and taper back to the band's own width; one cast body."""
+    d = json.loads((ROOT / "analysis" / "design_intent" / "H1.intent.json").read_text())
+    d["elements"] = [e for e in d["elements"] if e["role"] == "shank" or e["template"] == "head.bezel"]
+    keep = {e["name"] for e in d["elements"]}
+    d["stones"] = [s for s in d["stones"] if (s.get("part") or "shank") in keep]
+    sh = next(e for e in d["elements"] if e["name"] == "shank")
+    sh["path"]["w"] = [2.0] * len(sh["path"]["w"])
+    sh["params"].update(width_top=2.0, width_bottom=2.0)
+    asm, rep = plan.build(d)
+    assert any("flare" in r for r in rep["report"]), rep["report"]
+    import manifold3d as m3d
+    cup = next(plan.robust_manifold(p.shape, 0.005, 5.0).hull() for p in asm.parts if (p.meta or {}).get("kind") == "bezel")
+    cb = cup.bounding_box()
+    band = m3d.Manifold.batch_boolean([plan.robust_manifold(p.shape, 0.005, 5.0) for p in asm.parts if p.role == "shank"],
+                                      m3d.OpType.Add)
+    at_head = (band ^ m3d.Manifold.cube([0.4, 40.0, 20.0], True).translate([0.0, 0.0, 10.0])).bounding_box()  # the head side
+    assert at_head[4] - at_head[1] >= cb[4] - cb[1], (at_head[4] - at_head[1], cb[4] - cb[1])
+    # a half-plane out along 60 deg from the head (ring frame: (sin, 0, cos)); the box's +x edge turned there
+    far = (band ^ m3d.Manifold.cube([20.0, 40.0, 0.4]).translate([0.0, -20.0, -0.2]).rotate([0.0, -30.0, 0.0])).bounding_box()
+    assert far[4] - far[1] < 2.1, f"the band past the flare is {far[4] - far[1]:.2f} wide, the intent's 2.0"
+    m = plan.to_mesh(asm)
+    assert len(m.split(only_watertight=False)) == 1
+    print(f"flare: cup {cb[4] - cb[1]:.2f} wide, shoulders {at_head[4] - at_head[1]:.2f} at the head, "
+          f"{far[4] - far[1]:.2f} at 60 deg")
+
+
 if __name__ == "__main__":
     test_settle_on_loop()
+    test_shoulder_flare()
     test_h3_motif()
     print("PASS")

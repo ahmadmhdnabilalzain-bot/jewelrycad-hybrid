@@ -114,14 +114,46 @@ class ShankParams:
 # ---------------------------------------------------------------------------------------------------------------
 # Sections and sweeps
 # ---------------------------------------------------------------------------------------------------------------
+PROFILE_STEP_DEG = 3.0   # a section's facets turn at most this (the quality gate's printer bar is 5 deg)
+
+
+def _round_corners(poly, r, step_deg=PROFILE_STEP_DEG, only=None):
+    """A closed polygon's corners rounded to radius r, each arc sampled every step_deg. OCC's fillet on the section
+    wire swept into approximated surfaces that kink at every section: H1's flat band tessellated with 6.25 deg turns
+    along its top, at any angular tolerance (the quality gate's detail check, 5 deg). only: the indices of the corners
+    to round (default all)."""
+    if r <= 0:
+        return poly
+    P = np.asarray(poly, float)
+    out = []
+    for i in range(len(P)):
+        p, a, b = P[i], P[i - 1], P[(i + 1) % len(P)]
+        if only is not None and i not in only:
+            out.append(tuple(p))
+            continue
+        u1, u2 = (a - p) / np.linalg.norm(a - p), (b - p) / np.linalg.norm(b - p)
+        phi = math.acos(float(np.clip(u1 @ u2, -1.0, 1.0))) / 2  # half the corner's inside angle
+        # never past the middle of a neighbouring segment (a short one beside a comfort fit's inner dome)
+        rl = min(r, 0.5 * min(np.linalg.norm(a - p), np.linalg.norm(b - p)) * math.tan(phi))
+        d = rl / math.tan(phi)
+        c = p + (u1 + u2) / np.linalg.norm(u1 + u2) * rl / math.sin(phi)
+        t1, t2 = p + u1 * d - c, p + u2 * d - c
+        a1, turn = math.atan2(t1[1], t1[0]), math.pi - 2 * phi
+        sgn = 1.0 if t1[0] * t2[1] - t1[1] * t2[0] > 0 else -1.0
+        n = max(1, math.ceil(round(math.degrees(turn) / step_deg, 6)))  # one count for every section of a sweep
+        out += [tuple(c + rl * np.array([math.cos(a1 + sgn * turn * k / n), math.sin(a1 + sgn * turn * k / n)]))
+                for k in range(n + 1)]
+    return out
+
+
 def _profile_points(w, t, profile, edge):
     """The section as (dr, da) points: dr radial from the bore (0 = the bore, innermost), da along the finger axis.
-    Corner rounds for 'flat' / 'euro' are left to OCC's fillet (returned as edge)."""
+    Corner rounds are sampled into the polygon (_round_corners), so the second value (an OCC fillet radius) is 0."""
     if profile in ('flat', 'euro'):
-        return [(0, -w / 2), (t, -w / 2), (t, w / 2), (0, w / 2)], min(edge, 0.3 * min(w, t))
+        return _round_corners([(0, -w / 2), (t, -w / 2), (t, w / 2), (0, w / 2)], min(edge, 0.3 * min(w, t))), 0.0
     if profile == 'knife':
         ts = S.PROFILE['knife_side'] * t
-        return [(0, -w / 2), (ts, -w / 2), (t, 0), (ts, w / 2), (0, w / 2)], min(edge, 0.3 * ts)
+        return _round_corners([(0, -w / 2), (ts, -w / 2), (t, 0), (ts, w / 2), (0, w / 2)], min(edge, 0.3 * ts)), 0.0
     if profile in ('d', 'comfort'):
         ts = S.PROFILE['d_side'] * t
         dome = S.PROFILE['comfort_dome'] if profile == 'comfort' else 0.0
@@ -132,9 +164,11 @@ def _profile_points(w, t, profile, edge):
         psi = np.linspace(math.pi, 0.0, 61)
         sc = np.sqrt((A * np.cos(psi)) ** 2 + (B * np.sin(psi)) ** 2)
         outer = [(ts + B * B * math.sin(p_) / s_, A * A * math.cos(p_) / s_) for p_, s_ in zip(psi, sc)]
-        xs = np.array([da for _, da in outer]) / (w / 2)
-        inner = [(dome * x * x, x * w / 2) for x in xs[::-1]] if dome else [(0, w / 2), (0, -w / 2)]
-        return outer + inner, 0.0
+        inner = [(dome * x * x, x * w / 2) for x in np.linspace(1.0, -1.0, 21)] if dome else [(0, w / 2), (0, -w / 2)]
+        # the two corners at the bore rounded to the edge radius (the dome already meets the side walls tangentially):
+        # left sharp, W1's and W2's D bands came out sharper than their intent's surface.edge_radius
+        poly = outer + inner
+        return _round_corners(poly, min(edge, 0.3 * min(w, ts)), only={len(outer), len(poly) - 1}), 0.0
     raise ValueError(f'unknown profile {profile!r}; one of {S.SECTIONS}')
 
 
@@ -203,14 +237,14 @@ def _smooth(x):
     return x * x * (3 - 2 * x)
 
 
-def _fuse(solids, tol=0.005):
-    """Union, fuzzy by tol: an arm starting inside the band shares its bore to within a spline's deviation."""
-    out = solids[0]
-    for s in solids[1:]:
-        out = out.fuse(s, tol=tol)
-    out = out.clean()
-    if not out.isValid():
-        raise RuntimeError('the shank parts did not fuse into a valid solid')
+def _fuse(solids):
+    """Union in manifold3d (a Manifold, as the twist / eye strands): OCC's fuzzy fuse of the arms into the band left
+    open seams once the sections carried their sampled corner rounds (_round_corners), and took minutes."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import seats
+    out = _union([seats.cq_to_manifold(s, 0.005, math.radians(5.0)) for s in solids])
+    if out.status().name != 'NoError' or len(out.decompose()) != 1:
+        raise RuntimeError('the shank parts did not fuse into one solid')
     return out
 
 
