@@ -24,6 +24,7 @@
 | 10 proof sheets | claude/track-h-bar | parked: redo on GPU after Phase 0 |
 | 16–20 tracks I/J/K/L/M | #384 (I) + branches | parked until Phase 1's order; #384 needs independent judging |
 | 17 track J | session_01CnH9wsu9qJaKb1irtXViJJ | claude/track-j-relief @0e03343, draft #388 | on hold. relief.py/rosette.py/dome.py, tests green; TAKIM 6 R via intent+plan: 1 watertight body, +12.4 % mass; J1 self-recorded fail (~0.2 mm shoulder notch), needs separate judge (R2). Not done: final quality gate (OOM/1 h at 3.9M faces), J6 STL check 5/8. Risk: 3–4M faces vs designer 315k. Proposal (needs Phase 1 approval): port lattice.py patterns + texture.py no-texture zones into relief.py, cut face counts |
+| 20 track L | session_01CnH9wrYS7ZNewhECjjN63G | claude/track-l-pendants, draft #389 | on hold. Non-ring routing to CAD (pendant_intent.py → plan.build_nonring → pendants.py), 0 credits. Crossrod: 1 watertight body, cast+quality PASS, +11 % weight (16 vs 15 rods). KOCANLi: −11 %, cast WARN, generic lattice (wire track I's organic). earring122: +5 %, cast WARN. L1 answers self-recorded (needs judge, R2); last regression batch stopped mid-run (re-run test_escalate/verify/render). Fix if approved: wrap findings.py (karat-scaled bails, rings, posts) instead of pendants.py copies; pair mode from earring.mirror_score |
 
 ## Resume steps
 
