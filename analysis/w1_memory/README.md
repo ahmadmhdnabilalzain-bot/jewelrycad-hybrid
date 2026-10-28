@@ -32,11 +32,22 @@ Source: `faces_0a0a5bf.json`, `faces_before.json` (15c233c) and `faces_after.jso
 | run | peak RSS | result |
 |---|---|---|
 | before, 0a0a5bf (`time_before_0a0a5bf.txt`) | ≥ 13.0 GB | killed in castfix |
-| before, 15c233c (`time_before_15c233c.txt`) | see file | see `job_steps_before_15c233c.json` |
-| after (`time_after.txt`) | 8.38 GB | end to end |
+| before, 15c233c (`time_before_15c233c.txt`) | 11.52 GB | end to end; quality fails stones + detail |
+| after (`time_after.txt`) | 8.38 GB | end to end; quality fails stones only |
 
-Per step, the job's process tree was sampled every second (`step_peak_rss_after.txt`): photo_gate 7.72 GB,
-castability 7.96, castfix 7.30, cad_reference 6.13, export 6.06, cad_build 4.29.
+Per step, the job's process tree was sampled every second:
+
+| step | before, 15c233c | after |
+|---|---|---|
+| photo_gate | 7.68 GB | 7.72 GB |
+| cad_reference | 6.17 | 6.13 |
+| cad_build | 5.77 | 4.29 |
+| castfix | 10.98 | 7.30 |
+| castability | 10.65 | 7.96 |
+| quality | 6.15 | 4.29 |
+| export | 9.72 | 6.06 |
+
+(`step_peak_rss_before_15c233c.txt`, `step_peak_rss_after.txt`.)
 
 - **photo_gate.** This is BiRefNet background removal. It peaks at 7.4–7.8 GB on any photo, whatever session
   options are set (default 7.74, basic graph optimisation 7.79, none 7.42), and RSS falls back to 1.2 GB once it
