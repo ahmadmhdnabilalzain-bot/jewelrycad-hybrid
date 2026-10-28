@@ -913,9 +913,12 @@ def _surface_top(P, c, n, w):
     h = q @ n
     lat = np.linalg.norm(q - np.outer(h, n), axis=1)
     near = lat <= 0.1 * w
-    if near.sum() >= 5:  # the top sheet on the centre line (a gallery under it is not): its median height
-        hn = h[near]
-        return np.asarray(c, float) + n * float(np.median(hn[hn >= hn.max() - 0.1 * w]))
+    if near.sum() >= 5:  # the top sheet on the centre line (a gallery under it is not): its median height, snapped
+        hn = h[near]  # to the sheet's own point nearest it (a wavy plate's median lies off its surface)
+        top = hn >= hn.max() - 0.1 * w
+        m = np.asarray(c, float) + n * float(np.median(hn[top]))
+        Q = P[near][top]
+        return np.asarray(Q[int(np.argmin(np.linalg.norm(Q - m, axis=1)))], float)
     i = int(np.argmax(np.where(near, h, -np.inf))) if near.any() else int(np.argmin(lat))
     return np.asarray(P[i], float)
 
