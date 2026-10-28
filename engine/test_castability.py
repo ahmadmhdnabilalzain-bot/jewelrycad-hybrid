@@ -145,9 +145,10 @@ rep, _ = analyse(web(0.07), kind='pendant', scale=1.0, max_points=600_000)
 assert rep['checks']['thickness']['verdict'] == 'fail' and rep['verdict'] == 'fail', rep['checks']['thickness']['reasons']
 print('ok 0.07 web: fail,', rep['checks']['thickness']['reasons'][0])
 
-# 6b. a caller's own valid manifold (engine/lighten.py) replaces repair-lite's solid only when repair-lite lost metal.
-# The 10 µm weld fused the pinch points of the full 2.38 M-face sunflower and dropped its 271.9 mm3 body as
-# NotManifold: a false 'no closed solid' FAIL on every weight version (analysis/WEIGHT_VARIANTS.md §6)
+# 6b. a caller's own valid manifold (engine/lighten.py, job.py) is the union itself (prepare_solid): no weld, so
+# neither the false 'no closed solid' of the 2.38 M-face sunflower (the 10 µm weld fused its pinch points,
+# analysis/WEIGHT_VARIANTS.md §6) nor repair-lite's 6.7 GB on a 4.4 M-face mesh (CB18, #376).
+# _solid_fallback still covers an invalid caller solid.
 import manifold3d as mf  # noqa: E402
 
 from castability import _solid_fallback  # noqa: E402
@@ -163,10 +164,19 @@ assert _solid_fallback({**prep, 'scale': 10.0}, man.scale([0.5, 0.5, 0.5]))['sol
 speck = trimesh.creation.icosphere(subdivisions=1, radius=0.1)        # repair-lite sees only a speck of the metal
 rep, _ = analyse(speck.triangles, kind='pendant', scale=1.0, max_points=200_000, solid=man)
 assert rep['verdict'] != 'fail' and abs(rep['checks']['weight']['volume_mm3'] - man.volume()) < 0.5, rep['checks']['weight']
-assert 'solid_fallback' in rep['repair'], rep['repair']
+assert 'from_solid' in rep['repair'], rep['repair']
+strip = lambda r: {k: v for k, v in r.items() if k != 'seconds'} | {'repair': {k: v for k, v in r['repair'].items()
+                                                                              if k not in ('seconds', 'from_solid')}}
 rep, _ = analyse(ball.triangles, kind='pendant', scale=1.0, max_points=200_000, solid=man)
-assert 'solid_fallback' not in rep['repair'], rep['repair']
-print('ok solid fallback: used only when repair-lite lost metal,', rep['checks']['weight']['volume_mm3'], 'mm3')
+ref, _ = analyse(ball.triangles, kind='pendant', scale=1.0, max_points=200_000)
+assert 'from_solid' in rep['repair'] and strip(rep) == strip(ref), (rep['repair'], ref['repair'])
+hollow = mf.Manifold.cube((6, 6, 6), True) - mf.Manifold.cube((2, 2, 2), True)     # a sealed cavity
+ht = trimesh.Trimesh(np.asarray(hollow.to_mesh().vert_properties)[:, :3], np.asarray(hollow.to_mesh().tri_verts))
+rep, _ = analyse(ht.triangles, kind='pendant', scale=1.0, max_points=200_000, solid=hollow)
+ref, _ = analyse(ht.triangles, kind='pendant', scale=1.0, max_points=200_000)
+assert rep['checks']['print']['verdict'] == 'fail' and strip(rep) == strip(ref), (rep['checks']['print'], ref['repair'])
+print('ok caller solid: the union itself, the same report as repair-lite (ball, sealed cavity),',
+      rep['checks']['weight']['volume_mm3'], 'mm3')
 
 # 6c. no caller solid (job.py, verify.py pass bare triangles): the triangles' own exactly shared vertices give it.
 # On CB02's whole-figure pavé (#136) the weld kept 0.012 of a valid 412.7 mm3 manifold: a false 'no closed solid'
