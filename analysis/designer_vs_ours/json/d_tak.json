@@ -1,0 +1,232 @@
+{
+ "file": "takim_designer.stl",
+ "file_mb": 15.7,
+ "triangles": 314884,
+ "extents_mm": [
+  24.25,
+  30.84,
+  23.65
+ ],
+ "watertight_trimesh": true,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 0,
+ "degenerate_faces": 16,
+ "edge_len_mm": {
+  "p5": 0.004,
+  "p50": 0.0906,
+  "p95": 0.6853,
+  "max": 5.645
+ },
+ "detail": {
+  "faces_per_mm2": 108.277,
+  "chord_um": {
+   "p95": 30.62,
+   "max": 773.42
+  },
+  "turn_deg": 35.84,
+  "turn_wide_deg": 35.95,
+  "turn_surface_deg": 35.97,
+  "detail_edge_mm": {
+   "p95": 0.326,
+   "max": 1.8411,
+   "n": 198544
+  },
+  "resolvable_mm": 0.978,
+  "area_mm2": 2908.13,
+  "printer_ready": {
+   "pass": false,
+   "fails": [
+    "chord p95 30.62 um > 10.0",
+    "detail edge p95 0.326 mm > 0.1",
+    "turn p95 35.97 deg > 5.0"
+   ]
+  },
+  "floor_check": {
+   "pass": false,
+   "worse": {
+    "faces_per_mm2": [
+     108.277,
+     142.2
+    ],
+    "chord_um": [
+     30.62,
+     18.46
+    ],
+    "detail_edge_mm": [
+     0.326,
+     0.2622
+    ],
+    "resolvable_mm": [
+     0.978,
+     0.786
+    ]
+   }
+  }
+ },
+ "detail_raw": {
+  "faces": 314884,
+  "stl_mb": 15.01,
+  "area_mm2": 2908.13,
+  "faces_per_mm2": 108.277,
+  "chord_um": {
+   "p95": 30.62,
+   "max": 773.42
+  },
+  "turn_deg": 35.84,
+  "turn_wide_deg": 35.95,
+  "turn_surface_deg": 35.97,
+  "detail_edge_mm": {
+   "p95": 0.326,
+   "max": 1.8411,
+   "n": 198544
+  },
+  "resolvable_mm": 0.978,
+  "features": {
+   "lines": 132,
+   "length_mm": 263.7,
+   "share": 0.0084,
+   "used": true
+  }
+ },
+ "ring": {
+  "id_mm": 21.53,
+  "id_rays_ok": 269,
+  "ring_centre_xz": [
+   0.01,
+   0.95
+  ],
+  "band_bottom_w_mm": 3.98,
+  "band_bottom_t_mm": 0.71
+ },
+ "castability": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "thickness": [
+    "306 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "3 masses need their own feeder (0 severe)"
+   ],
+   "print": [],
+   "clearance": [],
+   "weight": []
+  },
+  "bodies": 1,
+  "repair": {
+   "shells_in": 1,
+   "closed_shells": 1,
+   "holes_capped": 0,
+   "open_shells": 0,
+   "debris_dropped": 0,
+   "inverted_placeholders": 0,
+   "enclosed_inverted_shells": 0,
+   "bodies": 1,
+   "seconds": 1.0
+  }
+ },
+ "thickness_mm": {
+  "area_weighted_p10_p50_p90": [
+   0.252,
+   0.282,
+   0.476
+  ],
+  "p1": 0.239,
+  "min": 0.077,
+  "castability": {
+   "p1": 0.239,
+   "p5": 0.246,
+   "p50": 0.269,
+   "p95": 0.457,
+   "max": 1.293
+  },
+  "class_p5_p50": {
+   "wire": [
+    0.256,
+    0.291
+   ],
+   "plate": [
+    0.245,
+    0.266
+   ],
+   "structural": [
+    0.539,
+    0.716
+   ]
+  },
+  "shank": {
+   "axis": 1,
+   "bore_diameter_mm": 18.31,
+   "inner_coverage": 0.43,
+   "construction": "openwork",
+   "bottom_direction_deg": 217.5,
+   "thickness_mm": null,
+   "width_mm": 4.87
+  }
+ },
+ "weight": {
+  "volume_mm3": 306.9,
+  "grams_18k": {
+   "gold_18k_yellow": 4.76,
+   "gold_18k_white": 4.51
+  },
+  "surface_mm2": 2908.1
+ },
+ "print": {
+  "verdict": "pass",
+  "n_min_feature_locations": 0,
+  "n_sealed_cavities": 0,
+  "sealed_cavity_volume_mm3": 0,
+  "n_islands": 0,
+  "open_surface_area_mm2": 0,
+  "debris_dropped": 0
+ },
+ "extremes": {
+  "flow.hot_feeders": 4
+ },
+ "quality_gate": {
+  "verdict": "pass",
+  "failing": [],
+  "checks": {
+   "gauges": {
+    "pass": true
+   },
+   "surface": {
+    "pass": true
+   }
+  },
+  "surface": {
+   "pass": true,
+   "measured": {
+    "faces": 314884,
+    "area_mm2": 2908.1,
+    "extent_mm": 30.84,
+    "spacing_mm": 0.044,
+    "surface_noise_um": 4.74,
+    "surface_noise_p90_um": 17.98,
+    "normal_jitter_deg": 0.0,
+    "edge_crispness": 0.375,
+    "crisp_edge_share": 0.065,
+    "edge_share": 0.693,
+    "smooth_share": 0.16,
+    "sharp_edge_share": 0.0238
+   },
+   "polish": {
+    "pass": true,
+    "graded": true,
+    "noise_um": 0.042,
+    "plain_frac": 0.1129,
+    "bar_um": 1.1,
+    "failing": []
+   }
+  },
+  "rejects": []
+ },
+ "seconds": 167
+}

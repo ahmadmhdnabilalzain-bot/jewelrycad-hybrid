@@ -1,0 +1,238 @@
+{
+ "file": "takim_ours.stl",
+ "file_mb": 151.4,
+ "triangles": 3027704,
+ "extents_mm": [
+  24.19,
+  31.0,
+  25.36
+ ],
+ "watertight_trimesh": false,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 2070,
+ "degenerate_faces": 3316,
+ "edge_len_mm": {
+  "p5": 0.0031,
+  "p50": 0.0455,
+  "p95": 0.0942,
+  "max": 5.406
+ },
+ "detail": {
+  "faces_per_mm2": 1179.627,
+  "chord_um": {
+   "p95": 4.89,
+   "max": 287.35
+  },
+  "turn_deg": 26.72,
+  "turn_wide_deg": 26.8,
+  "turn_surface_deg": 26.69,
+  "detail_edge_mm": {
+   "p95": 0.0756,
+   "max": 1.4611,
+   "n": 1608386
+  },
+  "resolvable_mm": 0.227,
+  "area_mm2": 2566.66,
+  "printer_ready": {
+   "pass": false,
+   "fails": [
+    "turn p95 26.69 deg > 5.0"
+   ]
+  },
+  "floor_check": {
+   "pass": true,
+   "worse": {}
+  },
+  "not_worse_than_designer": {
+   "pass": true,
+   "worse": {}
+  }
+ },
+ "detail_raw": {
+  "faces": 3027704,
+  "stl_mb": 144.37,
+  "area_mm2": 2566.66,
+  "faces_per_mm2": 1179.627,
+  "chord_um": {
+   "p95": 4.89,
+   "max": 287.35
+  },
+  "turn_deg": 26.72,
+  "turn_wide_deg": 26.8,
+  "turn_surface_deg": 26.69,
+  "detail_edge_mm": {
+   "p95": 0.0756,
+   "max": 1.4611,
+   "n": 1608386
+  },
+  "resolvable_mm": 0.227,
+  "features": {
+   "lines": 1098,
+   "length_mm": 1415.62,
+   "share": 0.0368,
+   "used": true
+  }
+ },
+ "ring": {
+  "id_mm": 18.84,
+  "id_rays_ok": 312,
+  "ring_centre_xz": [
+   0.0,
+   -0.0
+  ],
+  "band_bottom_w_mm": 4.22,
+  "band_bottom_t_mm": 1.42
+ },
+ "castability": {
+  "verdict": "fail",
+  "checks": {
+   "thickness": "warn",
+   "flow": "fail",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "thickness": [
+    "5 small thin tips/rims (cosmetic)",
+    "1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "44 masses need their own feeder (1 severe)",
+    "4326 abrupt thick-to-thin steps",
+    "one part needs 37 hot-spot feeders, more than any proven file (most proven: dragon 19)"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)"
+   ],
+   "clearance": [],
+   "weight": []
+  },
+  "bodies": 3,
+  "repair": {
+   "shells_in": 4,
+   "closed_shells": 4,
+   "holes_capped": 0,
+   "open_shells": 0,
+   "debris_dropped": 0,
+   "inverted_placeholders": 0,
+   "enclosed_inverted_shells": 0,
+   "bodies": 3,
+   "seconds": 63.3,
+   "solid_fallback": "repair-lite kept 226.832 of 666.571 mm3 (weld broke the manifold)"
+  }
+ },
+ "thickness_mm": {
+  "area_weighted_p10_p50_p90": [
+   0.283,
+   1.143,
+   1.604
+  ],
+  "p1": 0.157,
+  "min": 0.004,
+  "castability": {
+   "p1": 0.157,
+   "p5": 0.27,
+   "p50": 0.302,
+   "p95": 1.911,
+   "max": 6.0
+  },
+  "class_p5_p50": {
+   "wire": [
+    0.121,
+    0.676
+   ],
+   "plate": [
+    0.27,
+    0.295
+   ],
+   "structural": [
+    0.288,
+    3.78
+   ],
+   "shank": [
+    1.36,
+    1.461
+   ]
+  },
+  "shank": {
+   "axis": 1,
+   "bore_diameter_mm": 18.63,
+   "inner_coverage": 0.95,
+   "construction": "solid",
+   "bottom_direction_deg": 227.5,
+   "thickness_mm": 1.46,
+   "width_mm": 5.24,
+   "verdict": "pass",
+   "fail_floor_mm": 0.7897,
+   "proven_ref": "Ring008A1 0.929"
+  }
+ },
+ "weight": {
+  "volume_mm3": 666.57,
+  "grams_18k": {
+   "gold_18k_yellow": 10.33,
+   "gold_18k_white": 9.8
+  },
+  "surface_mm2": 2566.7
+ },
+ "print": {
+  "verdict": "warn",
+  "n_min_feature_locations": 5,
+  "n_sealed_cavities": 0,
+  "sealed_cavity_volume_mm3": 0,
+  "n_islands": 0,
+  "open_surface_area_mm2": 0,
+  "debris_dropped": 0
+ },
+ "extremes": {
+  "thickness.shank_solid": 1.46,
+  "flow.hot_feeders": 37
+ },
+ "quality_gate": {
+  "verdict": "escalate",
+  "failing": [
+   "gauges"
+  ],
+  "checks": {
+   "gauges": {
+    "pass": false,
+    "why": [
+     "flow"
+    ]
+   },
+   "surface": {
+    "pass": true
+   }
+  },
+  "surface": {
+   "pass": true,
+   "measured": {
+    "faces": 3027704,
+    "area_mm2": 2566.7,
+    "extent_mm": 31.0,
+    "spacing_mm": 0.0414,
+    "surface_noise_um": 1.2,
+    "surface_noise_p90_um": 12.27,
+    "normal_jitter_deg": 0.22,
+    "edge_crispness": 0.86,
+    "crisp_edge_share": 0.1269,
+    "edge_share": 0.59,
+    "smooth_share": 0.271,
+    "sharp_edge_share": 0.0779
+   },
+   "polish": {
+    "pass": true,
+    "graded": true,
+    "noise_um": 0.111,
+    "plain_frac": 0.247,
+    "bar_um": 1.1,
+    "failing": []
+   }
+  },
+  "rejects": [
+   "gauges: flow: 44 masses need their own feeder (1 severe) 37 vs bar not fail on the whole piece"
+  ]
+ },
+ "seconds": 268
+}
