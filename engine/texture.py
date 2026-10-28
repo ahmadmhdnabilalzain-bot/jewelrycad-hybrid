@@ -1133,7 +1133,8 @@ _RANK = {"pass": 0, "warn": 1, "fail": 2}
 def castability_of(mesh: trimesh.Trimesh, ring: bool) -> tuple[str, list]:
     """engine/castability.py's verdict and failing checks (the same call finish.py guards with)."""
     import castability as C
-    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind="ring" if ring else None, scale=1.0)
+    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind="ring" if ring else None, scale=1.0,
+                       solid=C.solid_of(mesh))   # a valid engine solid skips repair-lite (CB18: 4.2 M faces, #376)
     failing = [k for k, v in (rep.get("checks") or {}).items() if isinstance(v, dict) and v.get("verdict") == "fail"]
     return str(rep.get("verdict")), failing
 

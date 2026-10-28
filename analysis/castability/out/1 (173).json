@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 0.2
+  "seconds": 0.4
  },
  "kind": "ring",
  "bbox_mm": [
@@ -20,38 +20,38 @@
   6.89,
   21.48
  ],
- "samples": 36467,
+ "samples": 36786,
  "checks": {
   "thickness": {
    "thickness_mm": {
-    "p1": 0.405,
-    "p5": 0.411,
-    "p50": 0.595,
-    "p95": 1.023,
-    "max": 1.037
+    "p1": 0.404,
+    "p5": 0.407,
+    "p50": 0.59,
+    "p95": 1.016,
+    "max": 1.021
    },
    "class_area_mm2": {
-    "wire": 227.9,
-    "plate": 72.8,
-    "structural": 1.0,
-    "shank": 44.2
+    "wire": 229.3,
+    "plate": 71.5,
+    "structural": 1.1,
+    "shank": 44.0
    },
    "class_thickness_p5_p50": {
     "wire": [
-     0.41,
-     0.803
+     0.406,
+     0.816
     ],
     "plate": [
-     0.411,
-     0.513
+     0.408,
+     0.509
     ],
     "structural": [
-     0.53,
-     0.536
+     0.536,
+     0.539
     ],
     "shank": [
-     1.007,
-     1.015
+     1.006,
+     1.014
     ]
    },
    "thin_area_mm2": {
@@ -66,98 +66,125 @@
     "inner_coverage": 1.0,
     "construction": "solid",
     "bottom_direction_deg": 262.5,
-    "thickness_mm": 1.017,
+    "thickness_mm": 1.015,
     "width_mm": 1.34,
     "verdict": "pass",
-    "fail_floor_mm": 0.7897,
-    "proven_ref": "Ring008A1 0.929"
+    "fail_floor_mm": 0.8,
+    "proven_ref": "1 (190) 1.013"
    },
    "verdict": "pass",
    "reasons": [],
    "extremes": {
-    "shank_solid": 1.017
+    "shank_solid": 1.015
    },
    "locations": [],
    "n_locations": 0
   },
   "flow": {
-   "verdict": "pass",
-   "reasons": [],
-   "hot_feeder_limit": 21.849999999999998,
+   "verdict": "warn",
+   "reasons": [
+    "2 masses need their own feeder (0 severe)"
+   ],
+   "hot_feeder_limit": 16,
    "extremes": {
     "hot_feeders": 2
    },
-   "cells": 4414,
+   "cells": 4508,
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 2,
    "hot_spot_grid": {
     "median": 2.0,
     "min": 1,
-    "max": 2,
+    "max": 3,
     "counts": [
-     1,
-     2,
-     2,
-     2,
-     2,
-     2,
+     3,
      2,
      1,
+     3,
+     2,
+     3,
+     2,
+     2,
      2
     ]
    },
    "isolated_masses": [
     {
      "centre": [
-      1.43,
-      3.45,
-      10.31
+      -0.09,
+      1.34,
+      8.67
      ],
-     "mass_thickness_mm": 0.882,
+     "mass_thickness_mm": 0.831,
      "mass_shape": "plate",
-     "modulus_mass_mm": 0.305,
-     "modulus_neck_mm": 0.224,
-     "mass_volume_mm3": 0.47,
-     "porosity_risk": false,
+     "modulus_mass_mm": 0.28,
+     "modulus_neck_mm": 0.21,
+     "mass_volume_mm3": 1.96,
+     "porosity_risk": true,
+     "severe": false
+    },
+    {
+     "centre": [
+      1.09,
+      3.72,
+      10.06
+     ],
+     "mass_thickness_mm": 0.903,
+     "mass_shape": "plate",
+     "modulus_mass_mm": 0.307,
+     "modulus_neck_mm": 0.22,
+     "mass_volume_mm3": 1.22,
+     "porosity_risk": true,
      "severe": false
     }
    ],
-   "n_isolated_masses": 1,
-   "n_porosity_risk": 0,
+   "n_isolated_masses": 2,
+   "n_porosity_risk": 2,
    "n_severe": 0,
    "transitions": {
-    "ratio_p99": 1.62,
-    "ratio_max": 2.67,
-    "gradient_p99": 1.03,
+    "ratio_p99": 1.7,
+    "ratio_max": 2.66,
+    "gradient_p99": 1.11,
     "abrupt_count": 0,
     "abrupt_locations": []
    },
    "suggested_sprues": [
     {
      "point": [
-      -2.533,
-      0.694,
-      -8.541
+      -1.324,
+      0.704,
+      -8.851
      ],
-     "thickness_mm": 1.037,
+     "thickness_mm": 1.019,
      "reason": "hot spot",
      "concealed": true,
      "body": 0
     },
     {
      "point": [
-      1.075,
-      3.733,
-      10.956
+      -0.089,
+      1.339,
+      8.67
      ],
-     "thickness_mm": 0.882,
-     "reason": "fill length",
+     "thickness_mm": 0.831,
+     "reason": "hot spot",
+     "concealed": true,
+     "body": 0
+    },
+    {
+     "point": [
+      1.085,
+      3.717,
+      10.061
+     ],
+     "thickness_mm": 0.903,
+     "reason": "hot spot",
      "concealed": false,
      "body": 0
     }
    ],
-   "n_suggested_sprues": 2
+   "n_suggested_sprues": 3
   },
   "print": {
    "verdict": "pass",
@@ -215,10 +242,10 @@
    "note": "union volume; sacrificial sprues/supports in the file are included"
   }
  },
- "verdict": "pass",
+ "verdict": "warn",
  "extremes": {
-  "thickness.shank_solid": 1.017,
+  "thickness.shank_solid": 1.015,
   "flow.hot_feeders": 2
  },
- "seconds": 3.7
+ "seconds": 3.8
 }

@@ -12,65 +12,65 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 2,
-  "seconds": 0.4
+  "seconds": 0.5
  },
  "kind": "ring",
  "bbox_mm": [
   19.3,
-  11.65,
-  23.06
+  11.64,
+  23.05
  ],
- "samples": 56883,
+ "samples": 57708,
  "checks": {
   "thickness": {
    "thickness_mm": {
-    "p1": 0.403,
-    "p5": 0.416,
-    "p50": 0.585,
-    "p95": 1.02,
-    "max": 1.031
+    "p1": 0.402,
+    "p5": 0.411,
+    "p50": 0.584,
+    "p95": 1.014,
+    "max": 1.02
    },
    "class_area_mm2": {
-    "wire": 344.5,
-    "plate": 96.8,
-    "shank": 40.8
+    "wire": 338.5,
+    "plate": 102.4,
+    "shank": 41.3
    },
    "class_thickness_p5_p50": {
     "wire": [
-     0.449,
-     0.559
+     0.437,
+     0.557
     ],
     "plate": [
-     0.412,
-     0.596
+     0.41,
+     0.599
     ],
     "shank": [
      1.009,
-     1.014
+     1.013
     ]
    },
    "thin_area_mm2": {
     "below_fail": 0,
     "below_warn": 0
    },
-   "plate_below_pave_gauge_mm2": 0.7,
+   "plate_below_pave_gauge_mm2": 0.6,
    "tips_below_fail_floor": 0,
    "shank": {
     "axis": 1,
-    "bore_diameter_mm": 17.18,
+    "bore_diameter_mm": 17.16,
     "inner_coverage": 1.0,
     "construction": "solid",
     "bottom_direction_deg": 262.5,
-    "thickness_mm": 1.015,
+    "thickness_mm": 1.013,
     "width_mm": 1.33,
     "verdict": "pass",
-    "fail_floor_mm": 0.7897,
-    "proven_ref": "Ring008A1 0.929"
+    "fail_floor_mm": 0.8,
+    "proven_ref": "1 (190) 1.013"
    },
    "verdict": "pass",
    "reasons": [],
    "extremes": {
-    "shank_solid": 1.015
+    "shank_solid": 1.013
    },
    "locations": [],
    "n_locations": 0
@@ -78,13 +78,13 @@
   "flow": {
    "verdict": "pass",
    "reasons": [],
-   "hot_feeder_limit": 21.849999999999998,
+   "hot_feeder_limit": 16,
    "extremes": {
     "hot_feeders": 1
    },
-   "cells": 6375,
+   "cells": 6445,
    "cell_mm": 0.3,
-   "parts": 5,
+   "parts": 2,
    "hot_spot_sprues_max_per_part": 1,
    "hot_spot_grid": {
     "median": 1.0,
@@ -102,47 +102,76 @@
      1
     ]
    },
-   "isolated_masses": [],
-   "n_isolated_masses": 0,
+   "isolated_masses": [
+    {
+     "centre": [
+      -2.95,
+      -1.43,
+      11.76
+     ],
+     "mass_thickness_mm": 0.679,
+     "mass_shape": "plate",
+     "modulus_mass_mm": 0.242,
+     "modulus_neck_mm": 0.184,
+     "mass_volume_mm3": 0.14,
+     "porosity_risk": false,
+     "severe": false
+    },
+    {
+     "centre": [
+      -2.3,
+      -1.17,
+      13.21
+     ],
+     "mass_thickness_mm": 0.506,
+     "mass_shape": "rod",
+     "modulus_mass_mm": 0.137,
+     "modulus_neck_mm": 0.0,
+     "mass_volume_mm3": 0.0,
+     "porosity_risk": false,
+     "severe": false
+    }
+   ],
+   "n_isolated_masses": 2,
    "n_porosity_risk": 0,
    "n_severe": 0,
    "transitions": {
-    "ratio_p99": 1.48,
-    "ratio_max": 2.51,
-    "gradient_p99": 0.74,
+    "ratio_p99": 1.45,
+    "ratio_max": 2.07,
+    "gradient_p99": 0.7,
     "abrupt_count": 0,
     "abrupt_locations": []
    },
    "suggested_sprues": [
     {
      "point": [
-      -2.523,
-      0.44,
-      -8.277
+      2.146,
+      0.588,
+      -8.435
      ],
-     "thickness_mm": 1.031,
+     "thickness_mm": 1.02,
      "reason": "hot spot",
      "concealed": true,
      "body": 0
     },
     {
      "point": [
-      3.817,
-      1.149,
-      12.105
+      0.468,
+      3.447,
+      11.811
      ],
-     "thickness_mm": 0.71,
+     "thickness_mm": 0.663,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      -1.024,
-      1.671,
-      11.468
+      0.746,
+      0.138,
+      11.555
      ],
-     "thickness_mm": 0.727,
+     "thickness_mm": 0.691,
      "reason": "hot spot",
      "concealed": false,
      "body": 1
@@ -186,9 +215,9 @@
      ],
      "gap_mm": 0.2687,
      "location": [
-      1.128,
-      1.79,
-      11.294
+      1.091,
+      1.814,
+      11.287
      ],
      "level": "warn"
     }
@@ -198,7 +227,7 @@
    "touching_pairs": 0,
    "prongs": null,
    "thin_prongs": [],
-   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 0.7 mm2 (only a problem where stones are set in it)"
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 0.6 mm2 (only a problem where stones are set in it)"
   },
   "weight": {
    "verdict": "pass",
@@ -224,9 +253,9 @@
  },
  "verdict": "warn",
  "extremes": {
-  "thickness.shank_solid": 1.015,
+  "thickness.shank_solid": 1.013,
   "flow.hot_feeders": 1,
   "clearance.gap": 0.2687
  },
- "seconds": 4.7
+ "seconds": 4.6
 }

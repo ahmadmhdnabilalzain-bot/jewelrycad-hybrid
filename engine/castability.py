@@ -17,6 +17,8 @@ Pipeline
 Thresholds are the designer minimums from analysis/CONVENTIONS.md; see THRESHOLDS for each source.
 Calibration on the production-proven designer files: analysis/CASTABILITY_CALIBRATION.md.
 """
+import gc
+import itertools
 import json
 import math
 import os
@@ -67,6 +69,7 @@ MAX_FEEDERS = 16        # hot-spot feeders one part may need (2 x the 7-8 of des
 FLOW_GRID_OFFSETS = ((0, 0, 0), (0.1, 0, 0), (0, 0.1, 0), (0, 0, 0.1), (0.2, 0.2, 0), (0.2, 0, 0.2),
                      (0, 0.2, 0.2), (0.1, 0.1, 0.1), (0.2, 0.2, 0.2))
 MIN_SOLID_MM3 = 0.01
+FLOW_GRID_THREADS = 3   # shifted flow grids measured at once (memory: each holds its own cell graph)
 
 # Founder rule #23 (CONVENTIONS §4): the designer training files are production-proven, so their extremes are
 # floors too. PROVEN holds, per feature class, the most extreme value any proven file reaches, as measured by
@@ -292,7 +295,27 @@ def _prepare(tris, scale, weld_digits):
     if not solids:
         return {'ok': False, 'units': units, 'scale': scale or 1.0, 'reason': 'no closed solid shell',
                 'open_shells': open_shells, 'n_input_faces': len(tris), 'n_degenerate': n_degen, 'debris': debris}
-    U = mf.Manifold.batch_boolean([s[0] for s in solids], mf.OpType.Add) if len(solids) > 1 else solids[0][0]
+    return _assemble(solids, inverted, {'units': units, 'scale': scale or 1.0, 'n_input_faces': len(tris),
+                                        'n_degenerate': n_degen, 'n_shells': len(comps), 'debris': debris,
+                                        'open_shells': open_shells, 'n_capped_holes': n_capped_holes[0]}, t0)
+
+
+def _vertex_mean(c):
+    """Mean vertex of a shell held as a trimesh or as a manifold3d Manifold."""
+    v = c.vertices if hasattr(c, 'vertices') else np.asarray(c.to_mesh().vert_properties)[:, :3]
+    return np.asarray(v, np.float64).mean(0)
+
+
+def _assemble(solids, inverted, base, t0, whole=None):
+    """The union solid from the closed shells: solids [(Manifold, shell)] of positive volume, inverted
+    [(Manifold, trimesh)] of negative volume; nested shells, enclosed cavities and stone placeholders as below.
+    whole: the valid solid the shells were decomposed from. It is the union with its cavities already cut, so no
+    boolean runs on it (every negative shell of a valid solid lies inside its metal); a stone placeholder is filled."""
+    import manifold3d as mf
+    if whole is not None:
+        U = whole
+    else:
+        U = mf.Manifold.batch_boolean([s[0] for s in solids], mf.OpType.Add) if len(solids) > 1 else solids[0][0]
     summed = sum(s[0].volume() for s in solids)
     # a closed shell wholly inside another, not touching it: the union reads it as solid, but even-odd
     # slicers print it as a sealed cavity (an inner wall exported with outward normals)
@@ -305,7 +328,7 @@ def _prepare(tris, scale, weld_digits):
                     continue
                 if mf.Manifold.batch_boolean([Mi, Mj], mf.OpType.Intersect).volume() > 0.99 * Mi.volume() and any(
                         sh.volume < 0 for sh in _to_trimesh(Mj - Mi).split(only_watertight=False)):
-                    nested.append({'volume_mm3': round(Mi.volume(), 4), 'centre': ci_.vertices.mean(0).round(3).tolist()})
+                    nested.append({'volume_mm3': round(Mi.volume(), 4), 'centre': _vertex_mean(ci_).round(3).tolist()})
                     break
     # inverted shells: enclosed by the solid → sealed cavity in the design; else a stray placeholder (03.stl disc)
     cavities_in, placeholders = [], []
@@ -313,7 +336,8 @@ def _prepare(tris, scale, weld_digits):
         flipped = _manifold(c.vertices, c.faces[:, ::-1])
         if not _ok(flipped):
             continue
-        inside = mf.Manifold.batch_boolean([U, flipped], mf.OpType.Intersect).volume()
+        inside = flipped.volume() if whole is not None else \
+            mf.Manifold.batch_boolean([U, flipped], mf.OpType.Intersect).volume()
         ext = np.sort(np.ptp(c.vertices, 0))
         rec = {'volume_mm3': round(flipped.volume(), 4), 'centre': c.vertices.mean(0).round(3).tolist(),
                'extent_mm': ext.round(3).tolist()}
@@ -324,27 +348,67 @@ def _prepare(tris, scale, weld_digits):
         if convex and ext[0] <= 0.65 * ext[2] and 0.8 <= ext[2] <= 12:
             rec['why'] = 'stone placeholder (inverted, convex, flat): removed'
             placeholders.append(rec)
+            if whole is not None:
+                U = U + flipped
         elif inside > 0.9 * flipped.volume():
-            U = U - flipped
+            if whole is None:
+                U = U - flipped
             cavities_in.append(rec)
         else:
             placeholders.append(rec)
-    return {'ok': True, 'solid': U, 'units': units, 'scale': scale or 1.0,
-            'n_input_faces': len(tris), 'n_degenerate': n_degen, 'n_shells': len(comps),
-            'n_solid_shells': len(solids), 'summed_shell_volume_mm3': summed,
-            'debris': debris, 'open_shells': open_shells, 'n_capped_holes': n_capped_holes[0], 'inverted_placeholders': placeholders,
-            'inverted_enclosed': cavities_in, 'nested_shells': nested, 'prepare_s': round(time.time() - t0, 1)}
+    return {'ok': True, 'solid': U, **base, 'n_solid_shells': len(solids), 'summed_shell_volume_mm3': summed,
+            'inverted_placeholders': placeholders, 'inverted_enclosed': cavities_in, 'nested_shells': nested,
+            'prepare_s': round(time.time() - t0, 1)}
+
+
+def prepare_solid(tris, solid, scale=None):
+    """Repair-lite for a caller's valid solid (lighten's versions, the job's own mesh: `analyse(solid=...)` with
+    the triangles of that solid, in mm): its shells come from manifold3d's decompose, not from welding and splitting
+    the triangles again, and go through the same nested-shell, cavity and placeholder rules (`_assemble`). On a closed
+    4.4 M-face mesh this is 26 s and 1.5 GB instead of 94 s and 6.7 GB; CB18's 4.2 M-face textured earring crashed
+    a 15 GB session in the full repair-lite (#376). None when the solid is not valid."""
+    import manifold3d as mf
+    t0 = time.time()
+    if solid is None or solid.status() != mf.Error.NoError or solid.is_empty() or solid.volume() <= 0:
+        return None
+    tris = np.asarray(tris)
+    area2 = np.linalg.norm(np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]), axis=1)
+    n_degen = int((area2 <= 1e-12).sum())
+    del area2
+    comps = solid.decompose()
+    solids = [(M, M) for M in comps if M.volume() > 0]
+    inverted = [(M, _to_trimesh(M)) for M in comps if M.volume() < 0]
+    if not solids:
+        return None
+    out = _assemble(solids, inverted, {'units': 'mm' if scale is None else f'scaled ×{scale:g}', 'scale': 1.0, 'n_input_faces': len(tris),
+                                        'n_degenerate': n_degen, 'n_shells': len(comps), 'debris': [],
+                                        'open_shells': [], 'n_capped_holes': 0,
+                                        'from_solid': "the caller's valid solid (no weld)"}, t0, whole=solid)
+    if out['solid'] is solid:
+        out['_pieces'] = comps    # analyse's own decompose of the union: these parts (no second copy)
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # 2. surface samples, medial balls, local thickness
 
+R2 = np.array([0.7548776662466927, 0.5698402909980532])   # the plastic-number (R2) low-discrepancy steps
+
+
 def _sample_mesh(m, face_spacing, rng):
+    """Surface samples at the given per-face spacing, stratified so that counts and positions carry almost no
+    sampling noise: systematic sampling along the cumulative face weights (every face gets the floor or the ceiling
+    of its expected count, never a Poisson draw) and R2 low-discrepancy points inside each face. The rng only
+    shifts both patterns (one offset each), so a seed moves the samples, not how many fall in a patch: the area of a
+    thin patch, graded against LARGE_WEB_MM2, no longer flips with the seed (H1's 0.076 knife edge: 2.017 mm2 at
+    seed 0, under 2.0 at seed 1, so FAIL / WARN)."""
     fa = m.area_faces
     w = fa / face_spacing ** 2
     n = max(int(round(w.sum())), 20)
-    f = rng.choice(len(fa), size=n, p=w / w.sum())
-    u, v = rng.random((2, n))
+    cw = np.cumsum(w)
+    f = np.minimum(np.searchsorted(cw, (np.arange(n) + rng.random()) * (cw[-1] / n), side='right'), len(fa) - 1)
+    uv = (rng.random(2) + np.arange(1, n + 1)[:, None] * R2) % 1.0
+    u, v = uv[:, 0], uv[:, 1]
     flip = u + v > 1
     u[flip], v[flip] = 1 - u[flip], 1 - v[flip]
     t = m.triangles[f]
@@ -384,37 +448,68 @@ def thickness_field(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap
         S.append(si)
         L.append(np.full(len(p), i, np.int32))
     P, N, S, L = np.concatenate(P), np.concatenate(N), np.concatenate(S), np.concatenate(L)
+    # the per-body meshes (with trimesh's cached triangles, normals, centres: 1-2 GB on CB18's 4.2 M faces) are
+    # not needed past sampling; their caches hold reference cycles, so they go only when collected (#376)
+    del meshes, budget, m
+    gc.collect()
     tree = cKDTree(P)
-    R, C = shrinking_ball(P, N, tree, r_cap)
+    # each ball starts at 3 x its nearest coarse ball + 0.5 mm instead of r_cap: the coarse (sparser) balls are
+    # never smaller, so the shrink ends at the same ball (TAKIM 6 R: every radius equal), but the first k-NN query is
+    # no longer from 3 mm out past a 0.25 mm sheet (2.7x faster, #368)
+    R, C = shrinking_ball(P, N, tree, np.minimum(r_cap, 3 * Rc[tc.query(P, workers=-1)[1]] + 0.5))
     T, owner = local_thickness(P, C, R, S, tree, return_owner=True)
     A = S ** 2 * (area / float((S ** 2).sum()))   # area represented by each sample
-    return {'P': P, 'N': N, 'L': L, 'S': S, 'A': A, 'T': T, 'R': R, 'C': C, 'owner': owner, 'tree': tree, 'meshes': meshes,
-            'area': area}
+    return {'P': P, 'N': N, 'L': L, 'S': S, 'A': A, 'T': T, 'R': R, 'C': C, 'owner': owner, 'tree': tree, 'area': area}
 
 
-def shrinking_ball(P, N, tree, r0, max_iter=40, k=8):
-    """Largest empty ball tangent at each sample (centre = p - r n), Ma et al. 2012, taking the tightest of the
-    k nearest samples to the current centre each step. Returns radii and centres."""
+def _shrink_step(P, N, tree, r, act, k):
+    """One shrinking-ball step for the samples act: their new radius (inf where no sample is inside)."""
     n = len(P)
-    r = np.full(n, float(r0))
+    p, nn = P[act], N[act]
+    c = p - nn * r[act, None]
+    d, j = tree.query(c, k=k, workers=1)
+    j = np.minimum(j, n - 1)
+    q = P[j]                                   # (m,k,3)
+    pq = p[:, None, :] - q
+    den = 2 * np.einsum('mj,mkj->mk', nn, pq)
+    num = np.einsum('mkj,mkj->mk', pq, pq)
+    inside = (d < r[act, None] * (1 - 1e-9)) & (j != act[:, None]) & (den > 1e-15)
+    return np.where(inside, num / np.where(den > 1e-15, den, 1.0), np.inf).min(1)
+
+
+def shrinking_ball(P, N, tree, r0, max_iter=40, k=8, chunk=100_000):
+    """Largest empty ball tangent at each sample (centre = p - r n), Ma et al. 2012, taking the tightest of the
+    k nearest samples to the current centre each step. r0: the start radius, one or per sample. Returns radii and
+    centres. Each step runs in chunks on every core: a sample's step reads only its own radius, so the result is
+    the same as one pass (the single-threaded numpy half of it was 19 of EE1's 31 s, #368)."""
+    from concurrent.futures import ThreadPoolExecutor
+    n = len(P)
+    r = np.broadcast_to(np.asarray(r0, float), (n,)).copy()
     active = np.arange(n)
-    for _ in range(max_iter):
-        if not len(active):
-            break
-        p, nn = P[active], N[active]
-        c = p - nn * r[active, None]
-        d, j = tree.query(c, k=k, workers=-1)
-        j = np.minimum(j, n - 1)
-        q = P[j]                                   # (m,k,3)
-        pq = p[:, None, :] - q
-        den = 2 * np.einsum('mj,mkj->mk', nn, pq)
-        num = np.einsum('mkj,mkj->mk', pq, pq)
-        inside = (d < r[active, None] * (1 - 1e-9)) & (j != active[:, None]) & (den > 1e-15)
-        rn = np.where(inside, num / np.where(den > 1e-15, den, 1.0), np.inf).min(1)
-        upd = rn < r[active]
-        r[active[upd]] = rn[upd]
-        active = active[upd]
+    with ThreadPoolExecutor(os.cpu_count() or 1) as ex:
+        for _ in range(max_iter):
+            if not len(active):
+                break
+            parts = [active[a:a + chunk] for a in range(0, len(active), chunk)]
+            rn = np.concatenate(list(ex.map(lambda act: _shrink_step(P, N, tree, r, act, k), parts)))
+            upd = rn < r[active]
+            r[active[upd]] = rn[upd]
+            active = active[upd]
     return r, P - N * r[:, None]
+
+
+def _unique_rows_first(K):
+    """np.unique(K, axis=0, return_index=True)[1] for an integer matrix: the first row of each distinct row, in the
+    rows' lexicographic order, through one mixed-radix int64 key (a row-wise unique on 3 M rows took 4 s, #368)."""
+    K = np.asarray(K, np.int64)
+    K = K - K.min(0)
+    dims = K.max(0) + 1
+    if float(np.prod(dims.astype(float))) >= 2.0 ** 62:
+        return np.unique(K, axis=0, return_index=True)[1]
+    key = K[:, 0].copy()
+    for c in range(1, K.shape[1]):
+        key = key * dims[c] + K[:, c]
+    return np.unique(key, return_index=True)[1]
 
 
 def local_thickness(P, C, R, spacing, tree=None, return_owner=False):
@@ -432,7 +527,7 @@ def local_thickness(P, C, R, spacing, tree=None, return_owner=False):
     cell = np.maximum(0.3 * R[order], spacing[order])
     key = np.floor(C[order] / cell[:, None]).astype(np.int64)
     k = np.column_stack([band, key])
-    _, first = np.unique(k, axis=0, return_index=True)
+    first = _unique_rows_first(k)
     sel = order[np.sort(first)]
     sel = sel[R[sel] > 0.6 * spacing[sel]]
     rad = R[sel] + np.minimum(0.5 * R[sel], 0.25)
@@ -441,7 +536,7 @@ def local_thickness(P, C, R, spacing, tree=None, return_owner=False):
         lens = np.fromiter((len(j) for j in idx), int, len(idx))
         if not lens.sum():
             continue
-        js = np.fromiter((x for j in idx for x in j), np.int64, int(lens.sum()))
+        js = np.fromiter(itertools.chain.from_iterable(idx), np.int64, int(lens.sum()))
         bi = np.repeat(sel[a:a + 20000], lens)
         np.maximum.at(T, js, 2 * R[bi])
         win = 2 * R[bi] >= T[js]
@@ -465,7 +560,7 @@ def medial_class(P, C, R, T, owner=None, n_sub=40_000, seed=1):
     good = np.flatnonzero(2 * R >= 0.85 * T)
     if len(good) < 8:
         return out, kf
-    _, first = np.unique(np.floor(C[good] / 0.08).astype(np.int64), axis=0, return_index=True)
+    first = _unique_rows_first(np.floor(C[good] / 0.08).astype(np.int64))
     cen = C[good[first]]
     ct = cKDTree(cen)
     sub = rng.choice(n, size=min(n, n_sub), replace=False)
@@ -511,7 +606,14 @@ def sample_graph(F, k=10):
     j, d = j[:, 1:].ravel(), d[:, 1:].ravel()
     ok = (j < len(P))
     i, j, d = i[ok], j[ok], d[ok]
-    ok = (L[i] == L[j]) & (d <= 3 * np.maximum(S[i], S[j])) & (np.einsum('ij,ij->i', N[i], N[j]) > -0.3)
+
+    def keep(a):    # in 2 M-edge chunks on every core: 11 s single-threaded on 33 M edges, 1.3 s so (#368)
+        b = slice(a, a + 2_000_000)
+        ib, jb = i[b], j[b]
+        return (L[ib] == L[jb]) & (d[b] <= 3 * np.maximum(S[ib], S[jb])) & (np.einsum('ij,ij->i', N[ib], N[jb]) > -0.3)
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(os.cpu_count() or 1) as ex:
+        ok = np.concatenate(list(ex.map(keep, range(0, len(i), 2_000_000)))) if len(i) else np.zeros(0, bool)
     i, j, d = i[ok], j[ok], d[ok]
     g = coo_matrix((d, (i, j)), shape=(len(P), len(P))).tocsr()
     return g.maximum(g.T)
@@ -851,14 +953,35 @@ def fill_length(t):
     return np.maximum(6.0, 22.0 * t)
 
 
+def _graph_edges(F, g):
+    """The sample graph's edges (i < j, each once: g is symmetric), computed once per graph for the 9 flow grids."""
+    c = F.get('_edges')
+    if c is None or c[0] is not g:
+        gi, gj = sp_triu_nonzero(g)
+        F['_edges'] = c = (g, gi, gj)
+    return c[1], c[2]
+
+
+def sp_triu_nonzero(g):
+    from scipy.sparse import triu
+    u = triu(g, k=1).tocoo()
+    nz = u.data != 0          # as g.nonzero(): an explicit zero (two samples at one point) is no edge
+    return u.row[nz].astype(np.int64), u.col[nz].astype(np.int64)
+
+
 def cell_graph(F, g, cell=0.3, offset=(0, 0, 0)):
     """Coarse graph of the surface: cells of ≈ 0.3 mm per body, value = median local thickness. offset (mm)
     shifts the cell grid."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     P, T, A, L = F['P'], F['T'], F['A'], F['L']
-    key = np.column_stack([L, np.floor((P + np.asarray(offset, float)) / cell).astype(np.int64)])
-    _, cid, counts = np.unique(key, axis=0, return_inverse=True, return_counts=True)
+    # one int64 code per (body, cell), ordered as the rows (L, ix, iy, iz): a 1-D unique, not a row-wise one
+    # (np.unique(axis=0) on 2.8 M rows x 9 grids was most of 91.stl's flow time, #368)
+    ijk = np.floor((P + np.asarray(offset, float)) / cell).astype(np.int64)
+    ijk -= ijk.min(0)
+    dims = ijk.max(0) + 1
+    key = ((L.astype(np.int64) * dims[0] + ijk[:, 0]) * dims[1] + ijk[:, 1]) * dims[2] + ijk[:, 2]
+    _, cid, counts = np.unique(key, return_inverse=True, return_counts=True)
     cid = cid.ravel()
     nc = len(counts)
     order = np.lexsort((T, cid))
@@ -869,17 +992,19 @@ def cell_graph(F, g, cell=0.3, offset=(0, 0, 0)):
     o2 = np.lexsort((Mi, cid))
     Mc = Mi[o2][starts + counts // 2]
     Kc = CLASS_SHAPE[F['cls']][o2][starts + counts // 2]
-    Pc = np.zeros((nc, 3))
-    np.add.at(Pc, cid, P)
-    Pc /= counts[:, None]
+    Pc = np.column_stack([np.bincount(cid, weights=P[:, a], minlength=nc) for a in range(3)]) / counts[:, None]
     Ac = np.bincount(cid, weights=A, minlength=nc)
     Vc = np.bincount(cid, weights=A * T / 2, minlength=nc)   # half-thickness slab under each surface patch
     Lc = L[order][starts]
-    gi, gj = g.nonzero()
+    gi, gj = _graph_edges(F, g)
     ci, cj = cid[gi], cid[gj]
     m = ci != cj
-    e = np.unique(np.column_stack([np.minimum(ci[m], cj[m]), np.maximum(ci[m], cj[m])]), axis=0)
-    ci, cj = e[:, 0], e[:, 1]
+    # unique (min, max) cell pairs in row-major order, as np.unique would give them, by CSR's counting sort
+    E = coo_matrix((np.ones(int(m.sum()), np.int32), (np.minimum(ci[m], cj[m]), np.maximum(ci[m], cj[m]))),
+                   shape=(nc, nc)).tocsr()
+    E.sum_duplicates()
+    ci, cj = np.repeat(np.arange(nc), np.diff(E.indptr)), E.indices.astype(np.int64)
+    del E
     length = np.linalg.norm(Pc[ci] - Pc[cj], axis=1) + 1e-6
     G_len = coo_matrix((length, (ci, cj)), shape=(nc, nc)).tocsr()
     G_len = G_len.maximum(G_len.T).tocsr()
@@ -1041,8 +1166,13 @@ def check_flow(F, g, ring=None, G=None, hot_only=False):
                            'reason': 'fill length', 'concealed': bool(concealed[s]), 'body': int(G['Lc'][s])})
     if hot_only:
         return max_hot
-    counts = [max_hot] + [check_flow(F, g, ring, cell_graph(F, g, G['cell'], o), hot_only=True)
-                          for o in FLOW_GRID_OFFSETS[1:]]
+    # the shifted grids are independent; numpy's sorts and scipy's graph code release the GIL, so they run on
+    # FLOW_GRID_THREADS threads (91.stl: 9 x 3 s; each grid's temporaries are ~0.5 GB at 3 M samples, #368)
+    from concurrent.futures import ThreadPoolExecutor
+    _graph_edges(F, g)               # cached once, before the threads read it
+    with ThreadPoolExecutor(FLOW_GRID_THREADS) as ex:
+        counts = [max_hot] + list(ex.map(lambda o: check_flow(F, g, ring, cell_graph(F, g, G['cell'], o), hot_only=True),
+                                         FLOW_GRID_OFFSETS[1:]))
     hot_grid = {'median': float(np.median(counts)), 'min': int(min(counts)), 'max': int(max(counts)),
                 'counts': [int(c) for c in counts]}
     max_hot = int(np.ceil(np.median(counts)))
@@ -1086,7 +1216,7 @@ def _print_patch_reasons(locs):
     return []
 
 
-def check_print(F, g, prep, bodies_info, U_mesh):
+def check_print(F, g, prep, bodies_info, inner):
     """Castable-resin print: minimum feature, sealed (trapped-resin) cavities, loose islands, open skins."""
     thr = np.full(len(F['T']), THRESHOLDS['print_min_feature']['fail'])
     fails = thin_patches(F, g, thr)
@@ -1106,11 +1236,10 @@ def check_print(F, g, prep, bodies_info, U_mesh):
     locs += [_loc(F, sel, {'level': 'warn', 'thickness_mm': round(v_, 3)}) for sel, v_ in warns if not in_fail[sel].any()]
     # sealed cavities: inner (negative-volume) shells of the union solid, plus enclosed inverted input shells
     cav = []
-    for c in U_mesh.split(only_watertight=False):
-        vol = float(c.volume)
-        if vol < 0:
-            cav.append({'volume_mm3': round(-vol, 4), 'centre': np.round(c.vertices.mean(0), 2).tolist(),
-                        'extent_mm': round(float(np.ptp(c.vertices, 0).max()), 3)})
+    for c in inner:     # the negative-volume parts of the union's decompose: its inner shells
+        v = np.asarray(c.to_mesh().vert_properties, np.float64)[:, :3]
+        cav.append({'volume_mm3': round(-float(c.volume()), 4), 'centre': np.round(v.mean(0), 2).tolist(),
+                    'extent_mm': round(float(np.ptp(v, 0).max()), 3)})
     cav.sort(key=lambda d: -d['volume_mm3'])
     big_cav = [c for c in cav if c['volume_mm3'] >= 0.01]
     islands = [b for b in bodies_info if b['volume_mm3'] < THRESHOLDS['island_volume_mm3'] and not b['touching']]
@@ -1321,6 +1450,19 @@ def _solid_fallback(prep, solid):
             'solid_fallback': f'repair-lite kept {v_rl:.3f} of {solid.volume():.3f} mm3 (weld broke the manifold)'}
 
 
+def solid_of(mesh):
+    """The manifold3d solid of a trimesh's own vertices and faces when they form a valid one (an engine mesh), else
+    None: a caller passes it to `analyse(solid=...)` so the triangles skip repair-lite (`prepare_solid`). texture's
+    guard on CB18's 4.2 M-face result spent 59 s and 4.2 GB in repair-lite on a mesh that was already a solid (#376)."""
+    import manifold3d as mf
+    try:
+        man = mf.Manifold(mf.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
+                                  tri_verts=np.asarray(mesh.faces, np.uint32)))
+    except Exception:
+        return None
+    return man if man.status() == mf.Error.NoError and man.volume() > 0 else None
+
+
 def exact_solid(tris):
     """The manifold3d solid of triangles (n,3,3) whose vertices are shared exactly (no weld tolerance), or None
     when they do not form a valid one. An engine mesh exported or passed as triangles keeps its exact vertex
@@ -1339,26 +1481,34 @@ def exact_solid(tris):
     return man if man.status() == mf.Error.NoError and man.volume() > 0 else None
 
 
-def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=None, solid=None, closed=False):
+def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=None, solid=None, closed=False, seed=0):
     """Run every check. src: path or (n,3,3) triangles. kind: 'ring' forces the shank rule, anything else
     (e.g. 'earring', 'pendant') disables it; None = auto (finger hole 12-26 mm found).
     karat: the ordered karat (18/21/22/14) → rep['karat_warnings'] (SOFT_KARAT etc., engine/karat.py); parts:
     extra known parts for those warnings, e.g. [{'part': 'bezel_wall', 'measured_mm': 0.5}]. They never change
     a verdict: the designer floors stay the floors.
-    solid: the manifold3d Manifold the triangles came from (in mm), when the caller has one (engine/lighten.py).
-    It is used only if repair-lite's solid differs from it by more than 1 % of the volume (`_solid_fallback`).
+    solid: the manifold3d Manifold the triangles came from (in mm), when the caller has one (engine/lighten.py, the
+    job). A valid one is the union itself (`prepare_solid`: no weld, no re-split of the triangles); an invalid one
+    sends the triangles through repair-lite, and is used only if that differs from it by more than 1 % of the volume
+    (`_solid_fallback`).
+    seed: the sample pattern's offset (`_sample_mesh`); the verdict does not depend on it.
     closed: the triangles are one watertight mesh at full precision; the exact weld runs first (`prepare`)."""
     import trimesh  # noqa: F401
     t0 = time.time()
     tris = read_triangles(src) if isinstance(src, (str, Path)) else np.asarray(src, np.float64)
-    prep = prepare(tris, scale=scale, closed=closed)
+    prep = prepare_solid(tris, solid, scale) if solid is not None and scale in (None, 1.0) else None
+    if prep is not None:
+        solid = None            # the solid itself is the union: nothing for _solid_fallback to recover
+    else:
+        prep = prepare(tris, scale=scale, closed=closed)
     if solid is None and prep.get('scale', 1.0) == 1.0 and not (prep.get('ok') and not prep.get('open_shells')):
         solid = exact_solid(tris)   # only when repair-lite lost something: the weld may have broken a valid solid
     if solid is not None:
         prep = _solid_fallback(prep, solid)
     rep = {'file': str(src) if isinstance(src, (str, Path)) else None, 'units': prep['units'],
            'input_faces': prep['n_input_faces'], 'degenerate_faces': prep.get('n_degenerate', 0)}
-    if prep['ok'] and not any(b.volume() > MIN_SOLID_MM3 for b in prep['solid'].decompose()):
+    pieces = prep.pop('_pieces', None) or (prep['solid'].decompose() if prep['ok'] else [])
+    if prep['ok'] and not any(b.volume() > MIN_SOLID_MM3 for b in pieces):
         prep['ok'], prep['reason'] = False, 'no closed solid larger than 0.01 mm3'
     if not prep['ok']:
         rep.update({'verdict': 'fail', 'reason': prep['reason'],
@@ -1368,16 +1518,23 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
                                          'open_surface_area_mm2': round(sum(o['area_mm2'] for o in prep['open_shells']), 2)}}})
         return rep, None
     U = prep['solid']
-    bodies = [b for b in U.decompose() if b.volume() > 1e-4]       # zero-volume slivers drop out
+    bodies = [b for b in pieces if b.volume() > 1e-4]       # zero-volume slivers drop out
+    # sealed cavities for the print check, from the same decompose: no trimesh split of the whole union (12 of
+    # 011.stl's 14 s print check; a full-size copy of CB18's 4.2 M faces, #368, #376)
+    # (a flat, double-sided sliver decomposes as a shell of ±1e-18 mm3: noise, not a cavity; trimesh's split of the
+    # union, which this replaces, read those signs as >= 0)
+    inner = [b for b in pieces if b.volume() < -1e-15]
+    del pieces
     bodies.sort(key=lambda b: -b.volume())
     rep['repair'] = {'shells_in': prep['n_shells'], 'closed_shells': prep['n_solid_shells'],
                      'holes_capped': prep['n_capped_holes'], 'open_shells': len(prep['open_shells']),
                      'debris_dropped': len(prep['debris']), 'inverted_placeholders': len(prep['inverted_placeholders']),
                      'enclosed_inverted_shells': len(prep['inverted_enclosed']), 'bodies': len(bodies),
                      'seconds': prep['prepare_s']}
-    if prep.get('solid_fallback'):
-        rep['repair']['solid_fallback'] = prep['solid_fallback']
-    F = thickness_field(bodies, max_points=max_points)
+    for k in ('solid_fallback', 'from_solid'):
+        if prep.get(k):
+            rep['repair'][k] = prep[k]
+    F = thickness_field(bodies, max_points=max_points, seed=seed)
     g = sample_graph(F)
     pairs = body_pairs(bodies, F)
     touching = {i for p in pairs if p['gap_mm'] < 0.005 for i in p['bodies']}
@@ -1394,8 +1551,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     F['cells'] = cell_graph(F, g)
     thick = check_thickness(F, g, cls, prongs, shank)
     flow = check_flow(F, g, ring)
-    U_mesh = _to_trimesh(U)
-    prn = check_print(F, g, prep, binfo, U_mesh)
+    prn = check_print(F, g, prep, binfo, inner)
     clr = check_clearance(pairs, thick)
     wt = check_weight(U, prep, len(bodies))
     checks = {'thickness': thick, 'flow': flow, 'print': prn, 'clearance': clr, 'weight': wt}

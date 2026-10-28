@@ -12,65 +12,65 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 2,
-  "seconds": 1.5
+  "seconds": 2.2
  },
  "kind": "ring",
  "bbox_mm": [
   19.29,
-  11.65,
-  23.04
+  11.66,
+  23.03
  ],
- "samples": 57016,
+ "samples": 57840,
  "checks": {
   "thickness": {
    "thickness_mm": {
     "p1": 0.402,
-    "p5": 0.418,
-    "p50": 0.585,
-    "p95": 1.021,
-    "max": 1.036
+    "p5": 0.412,
+    "p50": 0.582,
+    "p95": 1.015,
+    "max": 1.029
    },
    "class_area_mm2": {
-    "wire": 346.0,
-    "plate": 95.5,
+    "wire": 344.6,
+    "plate": 96.9,
     "shank": 41.8
    },
    "class_thickness_p5_p50": {
     "wire": [
-     0.435,
-     0.559
+     0.434,
+     0.557
     ],
     "plate": [
-     0.412,
-     0.594
+     0.411,
+     0.592
     ],
     "shank": [
-     1.008,
-     1.017
+     1.005,
+     1.011
     ]
    },
    "thin_area_mm2": {
     "below_fail": 0,
     "below_warn": 0
    },
-   "plate_below_pave_gauge_mm2": 0.7,
+   "plate_below_pave_gauge_mm2": 0.4,
    "tips_below_fail_floor": 0,
    "shank": {
     "axis": 1,
-    "bore_diameter_mm": 17.13,
+    "bore_diameter_mm": 17.12,
     "inner_coverage": 1.0,
     "construction": "solid",
     "bottom_direction_deg": 262.5,
-    "thickness_mm": 1.017,
-    "width_mm": 1.39,
+    "thickness_mm": 1.011,
+    "width_mm": 1.38,
     "verdict": "pass",
-    "fail_floor_mm": 0.7897,
-    "proven_ref": "Ring008A1 0.929"
+    "fail_floor_mm": 0.8,
+    "proven_ref": "1 (190) 1.013"
    },
    "verdict": "pass",
    "reasons": [],
    "extremes": {
-    "shank_solid": 1.017
+    "shank_solid": 1.011
    },
    "locations": [],
    "n_locations": 0
@@ -78,11 +78,11 @@
   "flow": {
    "verdict": "pass",
    "reasons": [],
-   "hot_feeder_limit": 21.849999999999998,
+   "hot_feeder_limit": 16,
    "extremes": {
     "hot_feeders": 1
    },
-   "cells": 6362,
+   "cells": 6475,
    "cell_mm": 0.3,
    "parts": 3,
    "hot_spot_sprues_max_per_part": 1,
@@ -107,42 +107,42 @@
    "n_porosity_risk": 0,
    "n_severe": 0,
    "transitions": {
-    "ratio_p99": 1.46,
-    "ratio_max": 2.13,
-    "gradient_p99": 0.76,
+    "ratio_p99": 1.42,
+    "ratio_max": 2.1,
+    "gradient_p99": 0.68,
     "abrupt_count": 0,
     "abrupt_locations": []
    },
    "suggested_sprues": [
     {
      "point": [
-      1.596,
-      0.097,
-      -8.499
+      -2.069,
+      -0.394,
+      -8.391
      ],
-     "thickness_mm": 1.03,
+     "thickness_mm": 1.022,
      "reason": "hot spot",
      "concealed": true,
      "body": 0
     },
     {
      "point": [
-      0.425,
-      3.243,
-      11.322
+      -0.992,
+      -3.647,
+      11.32
      ],
-     "thickness_mm": 0.696,
+     "thickness_mm": 0.661,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      0.935,
-      -1.816,
-      11.518
+      -0.454,
+      0.486,
+      11.591
      ],
-     "thickness_mm": 0.785,
+     "thickness_mm": 0.639,
      "reason": "hot spot",
      "concealed": false,
      "body": 1
@@ -186,9 +186,9 @@
      ],
      "gap_mm": 0.2687,
      "location": [
-      1.079,
-      1.853,
-      11.306
+      1.147,
+      1.8,
+      11.303
      ],
      "level": "warn"
     }
@@ -198,7 +198,7 @@
    "touching_pairs": 0,
    "prongs": null,
    "thin_prongs": [],
-   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 0.7 mm2 (only a problem where stones are set in it)"
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 0.4 mm2 (only a problem where stones are set in it)"
   },
   "weight": {
    "verdict": "pass",
@@ -224,9 +224,9 @@
  },
  "verdict": "warn",
  "extremes": {
-  "thickness.shank_solid": 1.017,
+  "thickness.shank_solid": 1.011,
   "flow.hot_feeders": 1,
   "clearance.gap": 0.2687
  },
- "seconds": 9.3
+ "seconds": 7.2
 }

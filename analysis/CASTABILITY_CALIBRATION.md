@@ -14,6 +14,11 @@ is its acceptance test: every check was run on **all 47 unique training STLs** (
   - The mermaid ring ships as a `.rar`; it was unpacked with `unar`.
   - `holdout_targets.zip` was never downloaded.
 
+Memory, time and seed stability (issues #376, #368): `CASTABILITY_SPEED.md`. The reports in `castability/out`,
+`out_22k` and `out_repaired` and the proven table were re-baselined on that engine (28 Oct, §5 there):
+47 designer files 0 FAIL (PASS 3, WARN 44; 1 (173) PASS → WARN, a seed-0 PASS on the old sampler), 7 raw Tripo
+GLBs all FAIL, every designer file ≤ 108 s and ≤ 4.3 GB. The per-file tables below are from the 2026-10-20 run.
+
 **Result (re-calibration 2026-10-20, issue #66): 0 of 47 proven designer files FAIL; all 7 raw Tripo GLBs
 still FAIL.**
 

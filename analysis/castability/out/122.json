@@ -20,19 +20,19 @@
   31.21,
   11.51
  ],
- "samples": 307849,
+ "samples": 314950,
  "checks": {
   "thickness": {
    "thickness_mm": {
-    "p1": 0.264,
+    "p1": 0.263,
     "p5": 0.266,
-    "p50": 0.275,
-    "p95": 0.567,
-    "max": 0.804
+    "p50": 0.274,
+    "p95": 0.562,
+    "max": 0.803
    },
    "class_area_mm2": {
-    "wire": 425.7,
-    "plate": 475.8
+    "wire": 438.2,
+    "plate": 463.3
    },
    "class_thickness_p5_p50": {
     "wire": [
@@ -40,7 +40,7 @@
      0.49
     ],
     "plate": [
-     0.266,
+     0.265,
      0.27
     ]
    },
@@ -48,7 +48,7 @@
     "below_fail": 0,
     "below_warn": 0
    },
-   "plate_below_pave_gauge_mm2": 249.9,
+   "plate_below_pave_gauge_mm2": 252.7,
    "tips_below_fail_floor": 0,
    "verdict": "pass",
    "reasons": [],
@@ -59,11 +59,11 @@
   "flow": {
    "verdict": "pass",
    "reasons": [],
-   "hot_feeder_limit": 21.849999999999998,
+   "hot_feeder_limit": 16,
    "extremes": {
     "hot_feeders": 1
    },
-   "cells": 11472,
+   "cells": 11511,
    "cell_mm": 0.3,
    "parts": 2,
    "hot_spot_sprues_max_per_part": 1,
@@ -88,73 +88,40 @@
    "n_porosity_risk": 0,
    "n_severe": 0,
    "transitions": {
-    "ratio_p99": 2.11,
-    "ratio_max": 5.89,
-    "gradient_p99": 1.22,
+    "ratio_p99": 2.1,
+    "ratio_max": 7.82,
+    "gradient_p99": 1.21,
     "abrupt_count": 0,
     "abrupt_locations": []
    },
    "suggested_sprues": [
     {
      "point": [
-      -9.441,
-      -1.9,
-      -1.311
+      8.187,
+      -5.44,
+      -1.209
      ],
-     "thickness_mm": 0.563,
+     "thickness_mm": 0.565,
      "reason": "hot spot",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      9.266,
-      3.795,
-      -0.178
+      -7.556,
+      5.188,
+      -0.905
      ],
-     "thickness_mm": 0.575,
+     "thickness_mm": 0.564,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      1.674,
-      -9.972,
-      -0.954
-     ],
-     "thickness_mm": 0.569,
-     "reason": "fill length",
-     "concealed": false,
-     "body": 0
-    },
-    {
-     "point": [
-      -2.856,
-      9.713,
-      -0.989
-     ],
-     "thickness_mm": 0.573,
-     "reason": "fill length",
-     "concealed": false,
-     "body": 0
-    },
-    {
-     "point": [
-      7.312,
-      -5.521,
-      -0.904
-     ],
-     "thickness_mm": 0.581,
-     "reason": "fill length",
-     "concealed": false,
-     "body": 0
-    },
-    {
-     "point": [
-      -4.571,
-      -9.338,
-      -0.664
+      -5.465,
+      -8.155,
+      -1.216
      ],
      "thickness_mm": 0.566,
      "reason": "fill length",
@@ -163,42 +130,97 @@
     },
     {
      "point": [
-      -9.874,
-      3.786,
-      -0.184
+      5.245,
+      7.957,
+      -0.743
      ],
-     "thickness_mm": 0.58,
+     "thickness_mm": 0.566,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      4.933,
-      7.961,
-      -0.831
+      -0.733,
+      -9.156,
+      0.874
      ],
-     "thickness_mm": 0.572,
+     "thickness_mm": 0.566,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      -0.235,
-      18.623,
-      -0.283
+      -9.404,
+      -4.664,
+      0.462
      ],
-     "thickness_mm": 0.8,
+     "thickness_mm": 0.564,
+     "reason": "fill length",
+     "concealed": false,
+     "body": 0
+    },
+    {
+     "point": [
+      9.157,
+      4.065,
+      0.167
+     ],
+     "thickness_mm": 0.569,
+     "reason": "fill length",
+     "concealed": false,
+     "body": 0
+    },
+    {
+     "point": [
+      -3.911,
+      9.507,
+      -0.606
+     ],
+     "thickness_mm": 0.565,
+     "reason": "fill length",
+     "concealed": false,
+     "body": 0
+    },
+    {
+     "point": [
+      4.444,
+      -8.971,
+      0.198
+     ],
+     "thickness_mm": 0.564,
+     "reason": "fill length",
+     "concealed": false,
+     "body": 0
+    },
+    {
+     "point": [
+      -9.435,
+      0.768,
+      1.379
+     ],
+     "thickness_mm": 0.571,
+     "reason": "fill length",
+     "concealed": false,
+     "body": 0
+    },
+    {
+     "point": [
+      -0.192,
+      18.607,
+      -0.257
+     ],
+     "thickness_mm": 0.802,
      "reason": "hot spot",
      "concealed": false,
      "body": 1
     },
     {
      "point": [
-      -1.528,
-      5.967,
-      0.816
+      -1.254,
+      5.927,
+      0.195
      ],
      "thickness_mm": 0.571,
      "reason": "fill length",
@@ -207,50 +229,50 @@
     },
     {
      "point": [
-      3.056,
-      10.151,
-      -4.877
+      3.04,
+      10.094,
+      -5.048
      ],
-     "thickness_mm": 0.583,
+     "thickness_mm": 0.58,
      "reason": "fill length",
      "concealed": false,
      "body": 1
     },
     {
      "point": [
-      -3.316,
-      15.122,
-      4.601
+      -3.919,
+      11.25,
+      4.085
      ],
-     "thickness_mm": 0.577,
+     "thickness_mm": 0.569,
      "reason": "fill length",
      "concealed": false,
      "body": 1
     },
     {
      "point": [
-      2.241,
-      16.016,
-      -4.078
+      2.351,
+      16.106,
+      -3.774
      ],
-     "thickness_mm": 0.59,
+     "thickness_mm": 0.574,
      "reason": "fill length",
      "concealed": false,
      "body": 1
     },
     {
      "point": [
-      -2.111,
-      7.499,
-      4.171
+      -3.321,
+      15.524,
+      4.045
      ],
-     "thickness_mm": 0.573,
+     "thickness_mm": 0.578,
      "reason": "fill length",
      "concealed": false,
      "body": 1
     }
    ],
-   "n_suggested_sprues": 14
+   "n_suggested_sprues": 16
   },
   "print": {
    "verdict": "pass",
@@ -282,7 +304,7 @@
    "touching_pairs": 0,
    "prongs": null,
    "thin_prongs": [],
-   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 249.9 mm2 (only a problem where stones are set in it)"
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 252.7 mm2 (only a problem where stones are set in it)"
   },
   "weight": {
    "verdict": "pass",
@@ -310,5 +332,5 @@
  "extremes": {
   "flow.hot_feeders": 1
  },
- "seconds": 17.3
+ "seconds": 9.8
 }

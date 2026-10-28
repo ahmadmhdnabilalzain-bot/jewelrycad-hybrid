@@ -49,6 +49,7 @@ All lengths are in mm.
 
 from __future__ import annotations
 
+import gc
 import math
 from dataclasses import asdict, dataclass, field, is_dataclass
 
@@ -343,6 +344,7 @@ def prepare(mesh, category: str | None = None, frame: Frame | None = None, pitch
         ang = np.degrees(np.arctan2(q @ x, q @ -frame.up))  # 0 = bottom of the shank
         allowed = (np.abs(ang) > RULES["sizing_arc_deg"] / 2).reshape(shape)
     vis = np.concatenate([p_top, p_side])
+    tm._cache.clear()   # the Field keeps the mesh for its bounds; its triangle caches (0.7 GB on CB18) go (#376)
     return Field(man, tm, frame, pitch, origin, inside, d_top, d_side, d_con, allowed, concealed,
                  vis[:: max(1, len(vis) // 200000)])
 
@@ -630,10 +632,12 @@ def castability_verdict(man: m3d.Manifold, kind: str | None = None, karat: str |
         import castability as C  # noqa: PLC0415  (heavy; imported only when a verdict is asked for)
     except ImportError:  # pragma: no cover
         from . import castability as C
-    tm = to_trimesh(man)
+    m = man.to_mesh()   # the triangles to_trimesh(man).triangles gives, without a trimesh and its caches (#376)
+    tris = np.asarray(m.vert_properties)[:, :3].astype(np.float64)[np.asarray(m.tri_verts)]
+    del m
     k = int(str(karat).rstrip("k")) if karat else None
-    rep, _ = C.analyse(np.asarray(tm.triangles, np.float64), kind=kind, karat=k, max_points=max_points,
-                       solid=man)
+    rep, _ = C.analyse(tris, kind=kind, karat=k, max_points=max_points, solid=man)
+    del tris
     checks = {n: c.get("verdict") for n, c in (rep.get("checks") or {}).items()}
     return {"source": "engine/castability.py", "verdict": rep["verdict"], "passed": rep["verdict"] != "fail",
             "checks": checks, "karat_warnings": [w["code"] for w in rep.get("karat_warnings") or []],
@@ -824,16 +828,21 @@ def versions(mesh, karat: str = "18k", category: str | None = None, piece_type: 
         rec = _unchanged(f, karat, "recommended", "recommended scoop failed castability: metal as built")
         rec.checks["rejected_castability"] = bad
         _cast_ok(f, rec)
-    cands = [lighten(f, s, karat, "lightest") for s in strategies or default_strategies(f, category, piece_type,
-                                                                                      openwork)]
-    cands = sorted((r for r in cands if r.checks["passed"] and r.volume_mm3 < rec.volume_mm3),
-                   key=lambda r: r.volume_mm3)
+    cands = []
+    for s in strategies or default_strategies(f, category, piece_type, openwork):
+        r = lighten(f, s, karat, "lightest")
+        if r.checks["passed"] and r.volume_mm3 < rec.volume_mm3:  # a dropped one frees its solid now, not at the end
+            cands.append(r)                                       # (CB18: 4.2 M faces a candidate, #376)
+        del r
+    cands.sort(key=lambda r: r.volume_mm3)
     best, rejected = None, []
-    for r in cands:
+    while cands:
+        r = cands.pop(0)                                         # tried candidates are released as they fail
         if not castability or _cast_ok(f, r):
             best = r
             break
         rejected.append({"strategy": r.strategy, "castability": r.checks["castability"]})
+    del cands
     if best is None:
         best = LightenResult(rec.strategy, karat, "lightest", rec.manifold, rec.volume_in_mm3, rec.volume_mm3,
                              rec.params, {**rec.checks, "note": "no lighter safe option than recommended"})
@@ -848,17 +857,25 @@ def printer_guard(mesh: trimesh.Trimesh, vs: dict[str, LightenResult], f_man: m3
     that the input passed is replaced by the metal as built, with the reason recorded. The cavity is smoothed
     (RULES smooth_vox), so this only fires on a surface the smoothing could not save."""
     import detail_metrics as D
-    m0, out, man = None, {}, f_man if f_man is not None else as_manifold(mesh)
+    m0, out, man, seen = None, {}, f_man, []
     for name, r in vs.items():
         if r.strategy == "none" or r.manifold is man:
             out[name] = r
             continue
-        m0 = m0 or D.measure(mesh)
-        m1 = D.measure(to_trimesh(r.manifold))
+        # each mesh is measured once, on a view of its own arrays so trimesh's caches (1.3 GB of face adjacency on
+        # CB18's 4.2 M faces, left on the job's mesh) go with it; the lightest version is often the recommended scoop
+        # again (CB18: open_back twice), the same metal, so its measure is reused (#376)
+        m0 = m0 or _measure(D, mesh.vertices, mesh.faces)
+        mesh_r = r.manifold.to_mesh()
+        m1 = next((m for mr, m in seen if _same_mesh(mr, mesh_r)), None)
+        if m1 is None:
+            m1 = _measure(D, np.asarray(mesh_r.vert_properties)[:, :3], np.asarray(mesh_r.tri_verts))
+            seen.append((mesh_r, m1))
         why = D.printer_regressions(m0, m1)
         r.checks["printer"] = {"turn_deg": m1.get("turn_wide_deg", m1["turn_deg"]), "chord_um": m1["chord_um"]["p95"],
                                "turn_in_deg": m0.get("turn_wide_deg", m0["turn_deg"]), "regressions": why}
         if why:
+            man = man if man is not None else as_manifold(mesh)
             u = LightenResult("none", r.karat, name, man, r.volume_in_mm3, r.volume_in_mm3, {},
                               {"passed": True, "note": "the scoop failed the printer bar: metal as built",
                                "rejected_printer": {"strategy": r.strategy, "saved_pct": round(100 * r.saved_frac, 1),
@@ -875,6 +892,19 @@ def printer_guard(mesh: trimesh.Trimesh, vs: dict[str, LightenResult], f_man: m3
                                         rec.volume_mm3, rec.params, {**rec.checks, "note": "no lighter safe option "
                                                                      "than recommended (printer bar)"})
     return out
+
+
+def _measure(D, vertices, faces) -> dict:
+    """detail_metrics.measure on a fresh view of the arrays: its trimesh caches are freed with the view."""
+    m = D.measure(trimesh.Trimesh(vertices, faces, process=False))
+    gc.collect()
+    return m
+
+
+def _same_mesh(a, b) -> bool:
+    """Two manifold3d meshes with the same vertices and triangles (the same metal, from two candidates)."""
+    ta, tb, va, vb = (np.asarray(x) for x in (a.tri_verts, b.tri_verts, a.vert_properties, b.vert_properties))
+    return ta.shape == tb.shape and va.shape == vb.shape and np.array_equal(ta, tb) and np.array_equal(va, vb)
 
 
 def _sculpt():

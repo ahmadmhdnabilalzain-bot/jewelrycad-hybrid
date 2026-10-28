@@ -12,106 +12,105 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 2,
-  "seconds": 24.3
+  "seconds": 42.6
  },
  "kind": "bracelet",
  "bbox_mm": [
-  8.11,
+  8.12,
   0.4,
-  17.4
+  17.41
  ],
- "samples": 23956,
+ "samples": 33144,
  "checks": {
   "thickness": {
    "thickness_mm": {
-    "p1": 0.045,
-    "p5": 0.051,
-    "p50": 0.071,
-    "p95": 0.141,
-    "max": 0.524
+    "p1": 0.044,
+    "p5": 0.048,
+    "p50": 0.06,
+    "p95": 0.074,
+    "max": 0.121
    },
    "class_area_mm2": {
-    "wire": 33.7,
+    "wire": 33.6,
     "plate": 8.8
    },
    "class_thickness_p5_p50": {
     "wire": [
-     0.051,
-     0.071
+     0.049,
+     0.06
     ],
     "plate": [
-     0.05,
-     0.072
+     0.047,
+     0.058
     ]
    },
    "thin_area_mm2": {
-    "below_fail": 39.51,
-    "below_warn": 41.2
+    "below_fail": 42.47,
+    "below_warn": 42.47
    },
    "plate_below_pave_gauge_mm2": 8.8,
    "tips_below_fail_floor": 0,
    "verdict": "fail",
    "reasons": [
-    "2 wire webs fail, thinnest 0.069 mm: beyond every proven file (thinnest proven web: dragon 0.135)"
+    "2 wire webs fail, thinnest 0.059 mm: beyond every proven file (thinnest proven web: dragon 0.135)"
    ],
    "extremes": {
-    "web_t.wire": 0.069,
-    "web_area.wire": 24.935
+    "web_t.wire": 0.059
    },
    "locations": [
     {
      "centre": [
-      -4.84,
-      -0.94,
-      6.1
-     ],
-     "bbox_min": [
-      -7.67,
-      -1.13,
-      2.57
-     ],
-     "bbox_max": [
-      -0.65,
-      -0.77,
-      8.67
-     ],
-     "area_mm2": 14.573,
-     "level": "fail",
-     "class": "wire",
-     "role": "tip",
-     "kind": "web",
-     "thickness_mm": 0.069,
-     "floor_mm": 0.18,
-     "below": "fail floor",
-     "area_beyond_mm2": 0.03,
-     "proven_ref": "dragon 0.135"
-    },
-    {
-     "centre": [
-      -5.88,
+      -5.8,
       -0.88,
-      -3.92
+      -3.97
      ],
      "bbox_min": [
-      -8.41,
+      -8.42,
       -1.13,
-      -8.7
+      -8.71
      ],
      "bbox_max": [
       -0.3,
       -0.74,
       1.82
      ],
-     "area_mm2": 24.935,
+     "area_mm2": 26.313,
      "level": "fail",
      "class": "wire",
      "role": "tip",
      "kind": "web",
-     "thickness_mm": 0.07,
+     "thickness_mm": 0.059,
      "floor_mm": 0.18,
      "below": "fail floor",
      "area_beyond_mm2": 0.0,
-     "proven_ref": "dragon 0.135"
+     "proven_ref": "dragon 0.132"
+    },
+    {
+     "centre": [
+      -4.59,
+      -0.95,
+      6.08
+     ],
+     "bbox_min": [
+      -7.67,
+      -1.14,
+      2.56
+     ],
+     "bbox_max": [
+      -0.3,
+      -0.77,
+      8.71
+     ],
+     "area_mm2": 16.154,
+     "level": "fail",
+     "class": "wire",
+     "role": "tip",
+     "kind": "web",
+     "thickness_mm": 0.06,
+     "floor_mm": 0.18,
+     "below": "fail floor",
+     "area_beyond_mm2": 0.0,
+     "proven_ref": "dragon 0.132"
     }
    ],
    "n_locations": 2
@@ -119,11 +118,11 @@
   "flow": {
    "verdict": "pass",
    "reasons": [],
-   "hot_feeder_limit": 21.849999999999998,
+   "hot_feeder_limit": 16,
    "extremes": {
     "hot_feeders": 1
    },
-   "cells": 369,
+   "cells": 371,
    "cell_mm": 0.3,
    "parts": 2,
    "hot_spot_sprues_max_per_part": 1,
@@ -148,53 +147,53 @@
    "n_porosity_risk": 0,
    "n_severe": 0,
    "transitions": {
-    "ratio_p99": 3.73,
-    "ratio_max": 7.71,
-    "gradient_p99": 0.85,
+    "ratio_p99": 1.32,
+    "ratio_max": 1.41,
+    "gradient_p99": 0.09,
     "abrupt_count": 0,
     "abrupt_locations": []
    },
    "suggested_sprues": [
     {
      "point": [
-      -4.027,
-      -0.999,
-      -7.513
+      -4.524,
+      -0.976,
+      -7.219
      ],
-     "thickness_mm": 0.082,
+     "thickness_mm": 0.054,
      "reason": "hot spot",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      -7.357,
+      -7.386,
       -0.781,
-      0.769
+      0.169
      ],
-     "thickness_mm": 0.186,
+     "thickness_mm": 0.068,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      -0.299,
-      -1.097,
-      8.073
+      -6.65,
+      -0.872,
+      5.157
      ],
-     "thickness_mm": 0.079,
+     "thickness_mm": 0.071,
      "reason": "hot spot",
      "concealed": false,
      "body": 1
     },
     {
      "point": [
-      -7.064,
-      -0.808,
-      2.876
+      -1.944,
+      -1.078,
+      8.258
      ],
-     "thickness_mm": 0.242,
+     "thickness_mm": 0.066,
      "reason": "fill length",
      "concealed": false,
      "body": 1
@@ -208,58 +207,57 @@
     "features below 0.20 mm (tips/rims below 0.15 print short)",
     "open (zero-thickness) surfaces 241.6 mm2 excluded",
     "652 debris triangles/fragments dropped",
-    "2 bridges/webs below 0.15 mm (thinnest 0.068) beyond every proven file (proven: EE1 (repaired) 0.093)"
+    "2 bridges/webs below 0.15 mm (thinnest 0.059) beyond every proven file (proven: EE2 0.097)"
    ],
    "extremes": {
-    "web_t.any": 0.068,
-    "web_area.any": 24.106
+    "web_t.any": 0.059
    },
    "min_feature_locations": [
     {
      "centre": [
-      -5.89,
+      -5.8,
       -0.88,
-      -3.91
+      -3.97
      ],
      "bbox_min": [
-      -8.41,
+      -8.42,
       -1.13,
-      -8.7
+      -8.71
      ],
      "bbox_max": [
       -0.3,
       -0.74,
       1.82
      ],
-     "area_mm2": 24.106,
+     "area_mm2": 26.313,
      "level": "fail",
      "role": "tip",
      "kind": "web",
-     "thickness_mm": 0.069,
-     "proven_ref": "EE2 0.097"
+     "thickness_mm": 0.059,
+     "proven_ref": "EE1 0.095"
     },
     {
      "centre": [
-      -4.87,
-      -0.94,
-      6.09
+      -4.59,
+      -0.95,
+      6.08
      ],
      "bbox_min": [
       -7.67,
-      -1.13,
-      2.57
+      -1.14,
+      2.56
      ],
      "bbox_max": [
-      -0.65,
+      -0.3,
       -0.77,
-      8.67
+      8.71
      ],
-     "area_mm2": 13.957,
+     "area_mm2": 16.154,
      "level": "fail",
      "role": "tip",
      "kind": "web",
-     "thickness_mm": 0.068,
-     "proven_ref": "EE2 0.097"
+     "thickness_mm": 0.06,
+     "proven_ref": "EE1 0.095"
     }
    ],
    "n_min_feature_locations": 2,
@@ -326,11 +324,9 @@
  },
  "verdict": "fail",
  "extremes": {
-  "thickness.web_t.wire": 0.069,
-  "thickness.web_area.wire": 24.935,
+  "thickness.web_t.wire": 0.059,
   "flow.hot_feeders": 1,
-  "print.web_t.any": 0.068,
-  "print.web_area.any": 24.106
+  "print.web_t.any": 0.059
  },
- "seconds": 26.5
+ "seconds": 88.7
 }
