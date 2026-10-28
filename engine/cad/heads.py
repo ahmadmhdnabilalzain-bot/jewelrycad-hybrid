@@ -335,24 +335,25 @@ def _claw_solid(base, girdle_pt, tip, d_base: float, d_tip: float, kind: str, no
     import manifold3d as m3d
     from cad.types import ANGLE_DEG, CHORD_MM
     base, mid, tip = (np.asarray(v, float) for v in (base, girdle_pt, tip))
+    strict = kind != "tab"  # see _segments
     tm = lambda w: seats.cq_to_manifold(w, CHORD_MM, math.radians(ANGLE_DEG))  # noqa: E731
     pts, _tans = _claw_path(base, mid, tip)
     arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
     radii = d_base / 2 + (d_tip / 2 - d_base / 2) * arc / arc[-1]
-    balls = [m3d.Manifold.sphere(float(r_), _segments(r_)).translate(p_.tolist()) for p_, r_ in zip(pts, radii)]
+    balls = [m3d.Manifold.sphere(float(r_), _segments(r_, strict)).translate(p_.tolist()) for p_, r_ in zip(pts, radii)]
     # the foot is cut flat across the post (a disc, not a sphere): a post meets the shank or the gallery square, and
     # a domed foot read as a second, larger population of caps under the basket (radiant 3 mm: size CV 0.36, B6)
     t1 = (pts[1] - pts[0]) / np.linalg.norm(pts[1] - pts[0])
     u = np.cross(t1, [1.0, 0, 0] if abs(t1[0]) < 0.9 else [0, 1.0, 0])
     u /= np.linalg.norm(u)
     w = np.cross(t1, u)
-    a = np.linspace(0, 2 * math.pi, _segments(radii[0]), endpoint=False)[:, None]
+    a = np.linspace(0, 2 * math.pi, _segments(radii[0], strict), endpoint=False)[:, None]
     ring = pts[0] + radii[0] * (np.cos(a) * u + np.sin(a) * w)
     balls[0] = m3d.Manifold.hull_points(np.vstack([ring, ring + 0.01 * t1]).tolist())
     pieces = [m3d.Manifold.batch_hull([balls[i], balls[i + 1]]) for i in range(len(balls) - 1)]
     if kind == "tab":  # a flattened dome over the step cut's corner: the same 1.6 d footprint and 0.35 d rise as the
         # filleted box it replaces, whose eight rounded corners read as small caps beside a halo's beads (B6 size CV)
-        pieces.append(m3d.Manifold.sphere(1.0, _segments(0.8 * d_tip)).scale([0.8 * d_tip, 0.8 * d_tip, 0.35 * d_tip])
+        pieces.append(m3d.Manifold.sphere(1.0, _segments(0.8 * d_tip, strict)).scale([0.8 * d_tip, 0.8 * d_tip, 0.35 * d_tip])
                       .translate(tip.tolist()))
     elif kind == "v":
         n = np.r_[np.asarray(normal, float), 0.0]
@@ -365,13 +366,16 @@ def _claw_solid(base, girdle_pt, tip, d_base: float, d_tip: float, kind: str, no
     return m3d.Manifold.batch_boolean(pieces, m3d.OpType.Add)
 
 
-def _segments(r: float) -> int:
+def _segments(r: float, strict: bool = True) -> int:
     """Circle segments of a claw sphere of radius r: within cad.types.CHORD_MM of the surface and turning at most
-    ANGLE_DEG between facets. 24 segments on a Ø1.08 claw left 0.14 mm facets turning 15 deg (graded); facets
-    narrower than 0.095 mm were let turn more, and W3's cushion claw tips turned 7.6 deg against the gate's 5 (detail
-    p95)."""
+    ANGLE_DEG between facets (the gate's printer bar), narrow facets included. 24 segments on a Ø1.08 claw left
+    0.14 mm facets turning 15 deg (graded). strict=False lets facets narrower than 0.095 mm turn more, for a step cut's
+    tab claws: at 5 deg the smoother notch beside each seat read as a second cap population on 9 mm emerald and
+    asscher cuts (track B, B6 size CV)."""
     from cad.types import ANGLE_DEG, CHORD_MM
     by_chord = math.ceil(math.pi / math.acos(max(-1.0, 1 - CHORD_MM / max(r, 1e-3))))
+    if not strict:
+        return int(min(256, max(24, by_chord, min(math.ceil(360.0 / ANGLE_DEG), math.ceil(2 * math.pi * r / 0.095)))))
     return int(min(256, max(24, by_chord, math.ceil(360.0 / ANGLE_DEG))))
 
 
