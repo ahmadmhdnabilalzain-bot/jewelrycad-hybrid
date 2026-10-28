@@ -108,16 +108,16 @@ jobs:
         env:
           REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
           # cog login takes only a CLI auth token (replicate.com/auth/token) and refuses an API token (run 40669846746)
-          REPLICATE_CLI_TOKEN: ${{ secrets.REPLICATE_CLI_TOKEN }}
+          REPLICATE_CLI_AUTH_TOKEN: ${{ secrets.REPLICATE_CLI_AUTH_TOKEN }}
         run: |
           uv run python render/replicate/stage.py build/cog
           # the registry directly with the API token; else cog login with the CLI token, when that secret exists
           if printf '%s' "$REPLICATE_API_TOKEN" | docker login r8.im --username "$OWNER" --password-stdin; then
             echo "r8.im: logged in with the API token"
-          elif [ -n "$REPLICATE_CLI_TOKEN" ]; then
-            printf '%s' "$REPLICATE_CLI_TOKEN" | cog login --token-stdin
+          elif [ -n "$REPLICATE_CLI_AUTH_TOKEN" ]; then
+            printf '%s' "$REPLICATE_CLI_AUTH_TOKEN" | cog login --token-stdin
           else
-            echo "::error::r8.im refused the API token and the secret REPLICATE_CLI_TOKEN (replicate.com/auth/token) is not set"
+            echo "::error::r8.im refused the API token and the secret REPLICATE_CLI_AUTH_TOKEN (replicate.com/auth/token) is not set"
             exit 1
           fi
           cd build/cog && cog push "r8.im/$OWNER/jewelrycad-render"
