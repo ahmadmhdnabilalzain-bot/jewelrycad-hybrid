@@ -50,8 +50,7 @@ SMOOTH_DEG = 12.0          # the band's W and T are smoothed over this arc
 POST_SINK_MM = 0.3         # a head's post sinks at least this far into the band top
 POST_DEPTH = 0.6           # a post ends this fraction of the band's thickness above the bore (inside any profile)
 POST_Y_FRAC = 0.5          # and within this fraction of the band's half width of its centre line
-FORK_OVERLAP_DEG = 12.0     # arms and the bottom band overlap this far past the fork, so they fuse into one solid
-FORK_INSET_MM = 0.06       # ... the band inset this far inside them over the overlap
+FORK_INSET_MM = 0.06       # where a split band's arms overlap the band, each end sinks this far inside the other
 BEAD_D = 0.45               # pavé beads (CONVENTIONS §3: Ø 0.43-0.65)
 BEAD_REACH_MM = 0.9        # stones closer than this girdle to girdle share beads
 BEAD_LIFT = 0.18            # a bead's centre over the girdle, x the stone: it closes over the crown's edge
@@ -329,23 +328,30 @@ def build_bands(d: dict, report: list) -> list[Part]:
             parts.append(Part("row_bars", "shank", sh, meta={"how": f"{len(bars)} bars Ø{bar_d:.2f} between the rows"}))
     else:
         fork = float(shank["params"].get("fork_deg") or 70.0)
-        # the band starts at the fork, where the arms still lie on it (they part toward the head and run on to
-        # fork + FORK_OVERLAP_DEG): started FORK_OVERLAP_DEG earlier its full end face stood 0.2 over the parting arms
-        # (W2's step where an arm leaves the band). Inside the overlap it ends just within the arms: walls that nearly
-        # coincide union into a wavy seam (W2's "torn groove" along the shoulder's side)
+        # the band starts at the fork, where the arms still lie on it (started before it, its full end face stood 0.2
+        # over the parting arms: W2's step where an arm leaves the band). It grows out of the arms over its first
+        # sample step and the arms sink into it over the next, so each end face lies inside the other: walls that
+        # nearly coincide union into a wavy seam (W2's "torn groove"), an arm ending flush with the full band left a
+        # seam line. On the intent's own samples: resampled finer, the parting arms' sweep no longer closed
+        th_s = np.asarray(shank["path"]["theta"], float)
+        b0 = float(th_s[th_s >= fork - 1e-9][0])
+        c = b0 + float(np.diff(th_s).min())
+        a_end = c + float(np.diff(th_s).min())
         bottom = _loop(shank["path"], lo=fork, hi=180.0)
-        k = np.clip((fork + FORK_OVERLAP_DEG - np.abs(bottom["theta"])) / FORK_OVERLAP_DEG, 0.0, 1.0)
-        k = k * k * (3 - 2 * k)
+        k = np.clip((c - np.abs(bottom["theta"])) / (c - b0), 0.0, 1.0)
         bottom["w"] = bottom["w"] - FORK_INSET_MM * 2 * k
         bottom["t"] = bottom["t"] - FORK_INSET_MM * k
         parts.append(Part("shank", "shank", _sweep_band(bottom, prof, edge, closed=False),
                           meta={"template": shank["template"], "how": f"band from {fork:.0f}° to the bottom"}))
         for a in arms:
             ap = _head_end(a["path"], {**shank["params"], **a["params"]})
-            seg = _loop(ap, lo=0.0, hi=min(180.0, fork + FORK_OVERLAP_DEG))
+            seg = _loop(ap, lo=0.0, hi=min(180.0, a_end))
+            ka = np.clip((np.abs(seg["theta"]) - c) / (a_end - c), 0.0, 1.0)
+            seg["w"] = seg["w"] - FORK_INSET_MM * 2 * ka
+            seg["t"] = seg["t"] - FORK_INSET_MM * ka
             parts.append(Part(a["name"], "shank", _sweep_band(seg, prof, min(_edge_radius(a, edge), 0.3 * float(a["params"].get("wire_w", 1))),
                                                              closed=False),
-                              meta={"template": a["template"], "how": f"arm from the head to {fork + FORK_OVERLAP_DEG:.0f}°"}))
+                              meta={"template": a["template"], "how": f"arm from the head to {a_end:.0f}°"}))
     report.append({"element": "bands", "built": [p.name for p in parts], "profile": prof})
     return parts
 
