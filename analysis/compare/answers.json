@@ -732,6 +732,55 @@
     "stones_per_petal": 0
    }
   },
+  "1da49897614517ab": {
+   "cad": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_orientation": "none",
+    "centre_stones": 8,
+    "defects": "the eye runs longer past the leaf than the photo's; faint streaks on the band's flat sides",
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "low",
+    "head_outline": "marquise",
+    "head_rails": 0,
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "none",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track H session, round 0 after nest_in_eye (2026-10-28): the leaf lies along the eye's diagonal, low between the passes, as the photo",
+   "photo": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_orientation": "none",
+    "centre_stones": 8,
+    "defects": "none",
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "low",
+    "head_outline": "marquise",
+    "head_rails": 0,
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "none",
+    "pave_extent": "none",
+    "pave_per_side": 0,
+    "pave_rows": 0,
+    "pave_size": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "2be0ffa42d64d294": {
    "cad": {
     "band_layout": "split",
