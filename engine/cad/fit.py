@@ -270,7 +270,7 @@ def profile(pts, id_mm: float, bin_deg: float = BIN_DEG) -> Profile:
             continue
         rb, yb = r[sel], y[sel]
         out["r_in"][b], out["r_out"][b] = rb.min(), rb.max()
-        lo, hi = np.percentile(yb, [0.5, 99.5])
+        lo, hi = float(yb.min()), float(yb.max())  # the true extent: a wrap's thin outer strands are few samples
         out["w"][b], out["y_mid"][b] = hi - lo, 0.5 * (hi + lo)
         strands[b] = len(_intervals(yb[rb < rb.min() + 0.5], STRAND_GAP_MM))
     centers = -180 + bin_deg * (np.arange(nb) + 0.5)

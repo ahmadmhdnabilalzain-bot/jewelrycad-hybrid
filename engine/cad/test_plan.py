@@ -60,8 +60,8 @@ def test_h3_motif():
 
 
 def test_shoulder_flare():
-    """A bezel wider than a thin band: the shoulders flare to the cup's width at the head (no bare cup wall seen from
-    the front) and taper back to the band's own width; one cast body."""
+    """A low bezel (its cup into the band) wider than a thin band: the shoulders flare to the cup's width at the head
+    (no bare cup wall seen from the front) and taper back to the band's own width; one cast body."""
     d = json.loads((ROOT / "analysis" / "design_intent" / "H1.intent.json").read_text())
     d["elements"] = [e for e in d["elements"] if e["role"] == "shank" or e["template"] == "head.bezel"]
     keep = {e["name"] for e in d["elements"]}
@@ -69,6 +69,11 @@ def test_shoulder_flare():
     sh = next(e for e in d["elements"] if e["name"] == "shank")
     sh["path"]["w"] = [2.0] * len(sh["path"]["w"])
     sh["params"].update(width_top=2.0, width_bottom=2.0)
+    cup = next(e for e in d["elements"] if e["template"] == "head.bezel")  # set low, its cup into the band
+    cup["params"]["collet_bottom_above_finger"] -= 1.5
+    for s in d["stones"]:
+        if s.get("part") == cup["name"]:
+            s["position"][2] -= 1.5
     asm, rep = plan.build(d)
     assert any("flare" in r for r in rep["report"]), rep["report"]
     import manifold3d as m3d

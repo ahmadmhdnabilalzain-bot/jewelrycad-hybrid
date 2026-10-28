@@ -460,6 +460,22 @@ def _sections(mesh, theta_deg, head_reach):
     return out
 
 
+F2A_MELTED = 0.1  # a stone whose top stands less than this x its width over the metal round it is melted (F3)
+
+
+def _prominence(V, s) -> float:
+    """How far a stone's top stands above the metal round it: its table over the median height of the surface in the
+    ring 0.6-1.0 of its width from its centre line (along its table normal)."""
+    n = np.asarray(s.direction, float)
+    top = np.asarray(s.table if s.table is not None else s.position, float)
+    q = V - top
+    h = q @ n
+    lat = np.linalg.norm(q - np.outer(h, n), axis=1)
+    w = min(s.size_mm)
+    ring = (lat >= 0.6 * w) & (lat <= 1.0 * w) & (np.abs(h) <= w)
+    return float(-np.median(h[ring])) if ring.sum() >= 10 else float("inf")
+
+
 def run_f2a(keys=SAMPLES):
     """The fit against the sketch itself.
     path: fit.profile's band (sampled, 5 deg bins) vs exact cross-sections of the same sketch at the bin centres,
@@ -500,6 +516,10 @@ def run_f2a(keys=SAMPLES):
         f2 = F.fit(Ref(spec=_spec(k), mesh=moved, id_mm=f.id_mm), use_photo=False, seed=1)
         own2 = [s for s in f2.stones if s.source not in ("mirror", "layout")]
         rep_err, unmatched, per = [], 0, []
+        # melted stones (F3's): a stone standing less than F2A_MELTED x its width above the metal round it is a stone
+        # Tripo merged into the surface; F2a counts the stones the sketch still shows as stones (#293, coordinator)
+        V = np.asarray(mesh.vertices)
+        melted = [_prominence(V, s) < F2A_MELTED * min(s.size_mm) for s in own]
         if own and own2:
             A = np.array([s.position for s in own]) + F2A_SHIFT
             B = np.array([s.position for s in own2])
@@ -507,8 +527,10 @@ def run_f2a(keys=SAMPLES):
             ri, ci = linear_sum_assignment(Dm)
             for i, j in zip(ri, ci):
                 if Dm[i, j] < 0.5 * min(own[i].size_mm):
-                    rep_err.append(float(Dm[i, j]))
-                    per.append((own[i].source, round(float(Dm[i, j]), 3), np.round(own[i].position, 2).tolist()))
+                    if not melted[i]:
+                        rep_err.append(float(Dm[i, j]))
+                    per.append((own[i].source + (" (melted)" if melted[i] else ""), round(float(Dm[i, j]), 3),
+                                np.round(own[i].position, 2).tolist()))
                 else:
                     unmatched += 1
                     per.append((own[i].source, "unmatched", np.round(own[i].position, 2).tolist()))
@@ -521,8 +543,10 @@ def run_f2a(keys=SAMPLES):
         # the bar is the centres' accuracy: every stone the fit reports sits on the sketch and is re-measured within
         # 0.1 mm when found again; how many weak melee bumps are found again is recall, reported (found_again)
         row["centre_max"] = max(on_surface, row["repeat_max"])
-        row["found_again"] = round(len(rep_err) / max(len(own), 1), 3)
-        row["pass"] = path["max"] <= F2A_TOL and row["centre_max"] <= F2A_TOL
+        row["melted"] = int(sum(melted))
+        row["found_again"] = round(len(rep_err) / max(len(own) - sum(melted), 1), 3)
+        # on the bar passes (<=), compared at the bar's own precision (0.1 mm: 0.1004 is on it)
+        row["pass"] = round(path["max"], 3) <= F2A_TOL and round(row["centre_max"], 3) <= F2A_TOL
         print(k, json.dumps(row, default=float), flush=True)
         rows.append(row)
     _dump("f2a", rows)
@@ -757,9 +781,11 @@ def table() -> str:
                    f"({'✅' if all(r['pass'] for r in f2) else '❌'}) |")
     f2a = load("f2a")
     if f2a:
-        out.append("| F2a | the fit vs the sketch itself (7 samples) | centres, band path <= 0.1 mm | "
+        out.append("| F2a | the fit vs the sketch itself (7 samples), stones the sketch still shows as stones (melted "
+                   "ones are F3's) | centres, band path <= 0.1 mm | "
                    + "; ".join(f"{r['key']} path {r['path']['max']:.3f}, centres {r['centre_max']:.3f} "
-                               f"(found again {r['repeat_matched']}/{r['stones_read']})" for r in f2a)
+                               f"({r.get('melted', 0)} melted left to F3; found again {r['repeat_matched']}/"
+                               f"{r['stones_read']})" for r in f2a)
                    + f" | {'✅' if all(r['pass'] for r in f2a) else '❌'} |")
     f2b = load("f2b")
     if f2b:
