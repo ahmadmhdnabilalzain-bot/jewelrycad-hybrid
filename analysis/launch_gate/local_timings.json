@@ -1,0 +1,257 @@
+{
+ "engine_sha": "8c96046",
+ "note": "Plan costs for plan --shards: in-session estimates per design (4 cores, 15 GB; analysis/LAUNCH_GATE.md \u00a73b), with the dry run measurements (analysis/launch_gate/local/dry3/README.md) and the 16-core workflow run 5 times kept for reference. Replace designs with a merge timings.json after the first full in-session run.",
+ "designs": {
+  "H1": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "H2": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "H3": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "H4": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "H5": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "H6": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "H7": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB01": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB02": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB03": {
+   "seconds": 21600.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB04": {
+   "seconds": 21600.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)",
+   "measured": {
+    "seconds": 18700,
+    "peak_rss_gb": 9.77,
+    "outcome": "escalated",
+    "source": "in-session dry3 (6b57704, 4 cores, 15 GB): one attempt 4,684 s, render skipped (castability failed first); planned at 4 attempts in --max-seconds"
+   }
+  },
+  "CB05": {
+   "seconds": 21600.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB07": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB08": {
+   "seconds": 21600.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB09": {
+   "seconds": 21600.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB10": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB11": {
+   "seconds": 21600.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB12": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB13": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB14": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB16": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB17": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB18": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)",
+   "measured": {
+    "seconds": 400,
+    "peak_rss_gb": 13.28,
+    "outcome": "crashed",
+    "source": "in-session dry3: crashes in lighten castability (manifold3d) at 4.2 M faces, issue #376"
+   }
+  },
+  "CB19": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB20": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB21": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB22": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "CB23": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "ring008": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "rg112": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "fivestone": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "rg154": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)",
+   "measured": {
+    "seconds": 18300,
+    "peak_rss_gb": 8.63,
+    "outcome": "crashed",
+    "source": "in-session dry3 (893708e): geometry 1,025 s + 16 renders 16,705 s; killed at the old 18,000 s limit after the renders"
+   }
+  },
+  "rg168": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "rg173": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "rg193": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "rg230": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "scrollband": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "pavedome": {
+   "seconds": 21600.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "mermaid": {
+   "seconds": 21600.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "glbr0031": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "neck10010": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "N1": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "N2": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "N3": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "N4": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "N5": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "N6": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "N7": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  },
+  "N8": {
+   "seconds": 18900.0,
+   "source": "in-session estimate: heavy 6 h (4.5 h budget + the attempt in flight), else 5.25 h (16 renders ~4.6 h + geometry)"
+  }
+ },
+ "heavy": [
+  "CB03",
+  "CB04",
+  "CB05",
+  "CB08",
+  "CB09",
+  "CB11",
+  "mermaid",
+  "pavedome"
+ ],
+ "heavy_rule": "pav\u00e9-heavy, one per shard: >= 4000 s on the 16-core workflow runner (run 5), or an hour or more per attempt in step_seats in-session (CB04: 3885 s on 1d1208b, dry run)",
+ "workflow_run5_seconds": {
+  "CB01": 1829.5,
+  "CB02": 3042.8,
+  "CB03": 4806.4,
+  "CB05": 4925.4,
+  "CB07": 880.8,
+  "CB08": 11409.2,
+  "CB09": 6195.5,
+  "CB11": 4897.3,
+  "CB13": 2514.0,
+  "CB14": 1787.7,
+  "H1": 787.5,
+  "H2": 1095.0,
+  "H3": 382.4,
+  "H6": 3498.7,
+  "fivestone": 227.1,
+  "mermaid": 4166.8,
+  "pavedome": 5580.6,
+  "rg112": 316.9,
+  "rg168": 260.0,
+  "rg173": 293.2,
+  "rg193": 357.6,
+  "rg230": 395.2,
+  "ring008": 313.0,
+  "scrollband": 970.6
+ }
+}
