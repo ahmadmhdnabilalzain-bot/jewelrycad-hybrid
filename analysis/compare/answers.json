@@ -4095,6 +4095,55 @@
     "stones_per_petal": 0
    }
   },
+  "67db4cea844aa637": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "thin",
+    "centre_orientation": "north_south",
+    "centre_stones": 1,
+    "defects": "the halo stands on the centre claws over the band; the claws and the pavilion show through the gap under its overhang; the halo skirt reads as a plain collar at its ends",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "medium",
+    "head_outline": "rectangle",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 14,
+    "pave_rows": 1,
+    "pave_size": "most",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track C session, round 0 on the merged base (track H intent) with the halo skirt: head medium (photo low)",
+   "photo": {
+    "band_layout": "single",
+    "band_width": "thin",
+    "centre_orientation": "north_south",
+    "centre_stones": 1,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "low",
+    "head_outline": "rectangle",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 14,
+    "pave_rows": 1,
+    "pave_size": "most",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "797a14c3b97c4e06": {
    "cad": {
     "band_layout": "single",
