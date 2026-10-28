@@ -82,7 +82,7 @@ def test_shoulder_flare():
     band = m3d.Manifold.batch_boolean([plan.robust_manifold(p.shape, 0.005, 5.0) for p in asm.parts if p.role == "shank"],
                                       m3d.OpType.Add)
     at_head = (band ^ m3d.Manifold.cube([0.4, 40.0, 20.0], True).translate([0.0, 0.0, 10.0])).bounding_box()  # the head side
-    assert at_head[4] - at_head[1] >= cb[4] - cb[1], (at_head[4] - at_head[1], cb[4] - cb[1])
+    assert at_head[4] - at_head[1] >= cb[4] - cb[1] + 1.0, (at_head[4] - at_head[1], cb[4] - cb[1])
     # a half-plane out along 60 deg from the head (ring frame: (sin, 0, cos)); the box's +x edge turned there
     far = (band ^ m3d.Manifold.cube([20.0, 40.0, 0.4]).translate([0.0, -20.0, -0.2]).rotate([0.0, -30.0, 0.0])).bounding_box()
     assert far[4] - far[1] < 2.1, f"the band past the flare is {far[4] - far[1]:.2f} wide, the intent's 2.0"
