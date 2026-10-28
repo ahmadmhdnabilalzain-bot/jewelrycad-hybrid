@@ -226,6 +226,121 @@
     }
    ],
    "seconds": 294.7
+  },
+  "CB01": {
+   "id": "CB01",
+   "part": "A",
+   "piece": "ring",
+   "blocks": [
+    "piece.ring",
+    "sculpted.organic",
+    "pave.freeform",
+    "shank.split",
+    "head.bezel"
+   ],
+   "outcome": "escalated",
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "stone_type": "cz",
+   "vision": "recorded (bench: the Tripo form)",
+   "attempts": 4,
+   "escalation": [
+    "region_surface_pave",
+    "region_shank",
+    "recipe_solitaire",
+    "recipe_halo",
+    "recipe_eternity_band",
+    "split_parts"
+   ],
+   "first_failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "requests": null,
+   "follow_up": {
+    "title": "escalation: building block sculpted.organic fails job",
+    "labels": [
+     "follow-up",
+     "escalation"
+    ],
+    "block": "sculpted.organic",
+    "body": "An escalated job (ledger #50: never a customer failure) ended with failing checks job, castability, ring_id, weight, stone_seats, watertight.\n\nBuilding block: `sculpted.organic`\nDesign: CB01 (photo sha256 `d4ab6fd17971`)\nStrategies tried: rebuild_region, conservative_walls, switch_holder, region_pave_dome, region_channel_band, region_bypass, region_bar_ring, region_surface_pave, region_envelope, region_lattice, region_shank, region_findings, recipe_solitaire, recipe_halo, recipe_eternity_band, split_parts\nReasons: job: the job stopped: RuntimeError: full CAD failed (cad_only: no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: a figurative head needs the reference sketch', 'to': 'none (cad_only)'}; castability: could not verify: no delivered metal STL in the job folder; ring_id: could not verify: no delivered metal STL in the job folder; weight: could not verify: no delivered metal STL in the job folder; stone_seats: could not verify: stones were chosen but the seats step did not run; watertight: could not verify: no delivered metal STL in the job folder\n\nRegression item: `d4ab6fd17971-eb9636` (release `regression-suite`). The customer sees \"your design is being finalized\" and is not charged; fix the block, and the next `regression` run delivers the job."
+   },
+   "regression_item": "d4ab6fd17971-eb9636",
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (cad_only: no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: a figurative head needs the reference sketch', 'to': 'none (cad_only)'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "ring_id": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stopped": null,
+   "job_kwargs": {
+    "cad": true,
+    "cad_only": true,
+    "final_render": false,
+    "judge": null
+   },
+   "pending": null,
+   "cad": [
+    {
+     "attempt": "00",
+     "construction": null,
+     "cad_escalation": {
+      "step": "cad_build",
+      "why": "PlanGap: a figurative head needs the reference sketch",
+      "to": "none (cad_only)"
+     },
+     "error": "RuntimeError: full CAD failed (cad_only: no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: a figurative head needs the reference sketch', 'to': 'none (cad_only)'}",
+     "compare": []
+    },
+    {
+     "attempt": "13",
+     "construction": null,
+     "cad_escalation": {
+      "step": "cad_build",
+      "why": "PlanGap: a figurative head needs the reference sketch",
+      "to": "none (cad_only)"
+     },
+     "error": "RuntimeError: full CAD failed (cad_only: no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: a figurative head needs the reference sketch', 'to': 'none (cad_only)'}",
+     "compare": []
+    },
+    {
+     "attempt": "14",
+     "construction": null,
+     "cad_escalation": {
+      "step": "cad_build",
+      "why": "PlanGap: a figurative head needs the reference sketch",
+      "to": "none (cad_only)"
+     },
+     "error": "RuntimeError: full CAD failed (cad_only: no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: a figurative head needs the reference sketch', 'to': 'none (cad_only)'}",
+     "compare": []
+    },
+    {
+     "attempt": "15",
+     "construction": null,
+     "cad_escalation": {
+      "step": "cad_build",
+      "why": "PlanGap: a figurative head needs the reference sketch",
+      "to": "none (cad_only)"
+     },
+     "error": "RuntimeError: full CAD failed (cad_only: no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: a figurative head needs the reference sketch', 'to': 'none (cad_only)'}",
+     "compare": []
+    }
+   ],
+   "seconds": 1319.5
   }
  },
  "metrics": {
@@ -249,8 +364,15 @@
    "peak_rss_gb": 4.52,
    "killed": null,
    "fetch_seconds": 0.0
+  },
+  "CB01": {
+   "exit": 0,
+   "seconds": 1320.9,
+   "peak_rss_gb": 5.45,
+   "killed": null,
+   "fetch_seconds": 0.0
   }
  },
  "started": "2026-10-28T13:23:41Z",
- "finished": "2026-10-28T13:33:31Z"
+ "finished": "2026-10-28T13:55:32Z"
 }
