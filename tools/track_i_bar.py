@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import sys
 import time
 from pathlib import Path
@@ -35,7 +34,7 @@ WIRE_AREA_MAX = 1.0            # mm^2: a wire's section (the 1.7 runner, 2.27 mm
 
 def load(path):
     import trimesh
-    return trimesh.load(path, force="mesh", process=False)
+    return trimesh.load(path, force="mesh")   # STL triangles welded into one mesh
 
 
 def wire_gauge(m, step: float = SECTION_STEP) -> dict:
@@ -146,18 +145,79 @@ def measure(a):
     print(json.dumps(bar, indent=1))
 
 
-def render(a):
-    """Both meshes through engine/render.py (metal_only, preview preset on CPU), the same pendant cameras; the
-    designer's mesh is posed exactly like ours (both are laid in the same frame first)."""
+FILE_TO_RENDER = np.array([[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]])   # file (bail +y, face +z) -> standing, face to camera
+
+
+def _standing(m, x_at):
+    """A flat pendant file (bail +y, face +z) stood up facing the camera (-Y), its box centred on x = x_at."""
+    m = m.copy()
+    m.vertices = m.vertices @ FILE_TO_RENDER.T
+    lo, hi = m.bounds
+    m.vertices -= [(lo[0] + hi[0]) / 2 - x_at, (lo[1] + hi[1]) / 2, 0.0]
+    return m
+
+
+def _flat_to_camera(m, x_at):
+    """A dome / head (crown +z) seen as it sits: crown up, centred on x = x_at."""
+    m = m.copy()
+    lo, hi = m.bounds
+    m.vertices -= [(lo[0] + hi[0]) / 2 - x_at, (lo[1] + hi[1]) / 2, 0.0]
+    return m
+
+
+def window(m, centre, half):
+    """The piece cut to a box (a 100 % crop of the same place on both pieces), through manifold3d."""
+    import manifold3d as m3d
+
+    import seats
+    M = seats.trimesh_to_manifold(m)
+    c = np.asarray(centre, float)
+    box = m3d.Manifold.cube([2 * half, 2 * half, 40.0], True).translate([c[0], c[1], 0.0])
+    return seats.manifold_to_trimesh(M ^ box)
+
+
+def _render(mesh, d, name, views, preset):
     import render as R
+    job = R.RenderJob(mesh, [], R.metal_key("yellow"), kind="pendant", preset=preset, views=views, name=name,
+                      show_stones=False, conventional=True)
+    return R.render(job, d, judge=False)
+
+
+def render(a):
+    """engine/render.py on both pieces in ONE scene (KOCANLi left, ours right: the same camera and light), metal
+    only, on CPU; then a 7 mm window round the same place on each (a 100 % crop of the nodes), side by side."""
     import trimesh
     out = Path(a.out)
-    for label, path in (("ours", out / "ours_leaf.stl"), ("KOCANLi", Path(a.designer) / DESIGNER)):
-        m = load(path)
-        d = out / "render" / label
-        R.render_job(m, [], d, metal="yellow", preset=a.preset, name=label, kind="pendant",
-                     options=("metal_only",), views=a.views.split(","), invent_stones=False)
-        print(label, "rendered", flush=True)
+    ours, des = load(out / "ours_leaf.stl"), load(Path(a.designer) / DESIGNER)
+    gap = 28.0
+    pair = trimesh.util.concatenate([_standing(des, -gap / 2), _standing(ours, gap / 2)])
+    _render(pair, out / "render" / "pair", "KOCANLi | ours", a.views.split(","), a.preset)
+    print("pair rendered", flush=True)
+    c, h = (-4.0, 4.0), 3.5
+    crop = trimesh.util.concatenate([_standing(window(des, c, h), -h - 0.5), _standing(window(ours, c, h), h + 0.5)])
+    _render(crop, out / "render" / "crop", "KOCANLi | ours (7 mm window)", ["front"], a.preset)
+    print("crop rendered", flush=True)
+    if (Path(a.designer) / "011.stl").exists() and (out / "ours_dome.stl").exists():
+        # I6: 011's lattice hemisphere (the head's centre, its top 4.6 mm) beside our dome, one camera
+        r11 = load(Path(a.designer) / "011.stl")
+        lo, hi = r11.bounds
+        c = (lo + hi) / 2
+        keep = (np.abs(r11.triangles_center[:, 0] - c[0]) < 4.2) & (np.abs(r11.triangles_center[:, 1] - c[1]) < 4.2) \
+            & (r11.triangles_center[:, 2] > hi[2] - 4.6)
+        d11 = r11.submesh([np.nonzero(keep)[0]], append=True)
+        del r11
+        dome = load(out / "ours_dome.stl")
+        dome.vertices[:, 2] -= dome.bounds[0][2]
+        d11.vertices -= [c[0], c[1], d11.bounds[0][2]]
+        pair = trimesh.util.concatenate([_flat_to_camera(d11, -5.0), _flat_to_camera(dome, 5.0)])
+        _render(pair, out / "render" / "dome_pair", "011 dome | ours", ["front", "high"], a.preset)
+        print("dome pair rendered", flush=True)
+    for nm in ("dome", "panel"):
+        if (out / f"ours_{nm}.stl").exists():
+            m = load(out / f"ours_{nm}.stl")
+            m.vertices = m.vertices @ FILE_TO_RENDER.T   # the dome's crown / the panel's outside to the camera
+            _render(m, out / "render" / nm, nm, ["front", "hero"], a.preset)
+            print(nm, "rendered", flush=True)
 
 
 def main():
@@ -165,7 +225,7 @@ def main():
     ap.add_argument("cmd", choices=("build", "measure", "render"))
     ap.add_argument("out")
     ap.add_argument("--designer", default=None)
-    ap.add_argument("--faces", type=int, default=800_000)
+    ap.add_argument("--faces", type=int, default=500_000)
     ap.add_argument("--preset", default="preview")
     ap.add_argument("--views", default="front,hero,side")
     a = ap.parse_args()

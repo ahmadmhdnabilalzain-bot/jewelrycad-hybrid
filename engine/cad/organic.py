@@ -9,16 +9,19 @@ How it is built (deterministic for a seed):
 
 1. the web, in a 2-D (u, v) domain: seeds Poisson-spread over the region (spacing `cell`, `irregularity` 0 = an
    even foam after Lloyd relaxation, 1 = raw dart throwing), their Voronoi edges noded against the rails (outline,
-   midrib, veins), short edges collapsed, and each edge drawn as a Hermite curve whose end tangents continue the
-   straightest neighbour through each node (so the cells read as long flowing strokes, not a polygon foam);
+   midrib, veins), short edges collapsed, dangling ends pruned; then the edges chained into strokes (at each node the
+   two edges that continue each other most straightly) and each stroke drawn as a smooth B-spline, every T-end run
+   onto the curve it meets: long flowing strokes crossing in irregular cells, as KOCANLı's net reads, not a foam;
 2. every curve is mapped onto the surface (a plane, a quadric leaf, a hemisphere dome, a cylinder panel);
 3. the solid is the level set of a signed distance field: each wire the exact distance to its polyline minus its
    radius, wires blended pairwise with a polynomial smooth-min (a fillet of k = BLEND x the thinner wire, so nodes
    fuse with no crease), meshed per block by marching cubes on a narrow band, every vertex Newton-projected onto the
-   exact field and checked as a manifold3d Manifold (one body, watertight).
+   exact field after a tangential relaxation (even triangles, no marching-cubes slivers), decimated, every edge
+   split to the printer's detail edge, and checked as a manifold3d Manifold (one body, watertight).
 
     w = leaf_web(length=39.5, width=19.0)              # the KOCANLı family: outline + midrib + veins + net
-    part = pendant(w, bail=True, runner=True)          # one Part, shape a manifold3d.Manifold
+    b = pendant(w, cupped(12.8), runner_side=-1)       # Built: watertight trimesh + manifold3d.Manifold
+    b = from_params({"kind": "leaf", "runner": True, "runner_side": -1})   # the same, from an intent element
     dome_lattice(r=3.5) / panel_lattice(...)           # the same generator on a dome and on a ring shank panel
 
 Gauges: CONVENTIONS §3-§4 (infill 0.25-0.30 -> outline/veins 0.6-0.65 -> frame/runner 1.2-1.7); KOCANLı measured
@@ -37,6 +40,7 @@ BLEND = 0.8          # smooth-min fillet width as a share of the thinner wire's 
 VOXEL = 0.035        # marching-cubes cell (mm): 27 cells round a 0.30 wire
 BLOCK = 32           # cells per block edge
 HOLE_MIN = 0.5       # castability.hole_min: no opening under this
+MAX_EDGE = 0.08      # after decimation no edge longer: every facet under the printer's 0.1 mm detail edge
 
 
 # --------------------------------------------------------------------------------------------------------------
@@ -144,7 +148,6 @@ def _area(O):
 def seeds(region, cell, irregularity, rng, lloyd=None):
     """Poisson-disc seeds over a shapely polygon: dart throwing at a minimum spacing of cell * (1 - 0.45 irr), then
     Lloyd relaxation (fewer passes the more irregular)."""
-    from shapely.geometry import Point
     import shapely
     lo = np.array(region.bounds[:2])
     hi = np.array(region.bounds[2:])
@@ -379,7 +382,7 @@ def stroke_curves(N, edges, anchor, passes=3, step=0.05):
     return curves, S
 
 
-def vein_curves(spine, n_per_side=4, reach=0.75, angle_deg=30.0, sway=1.2, t0=0.12, t1=0.75, half_w=None,
+def vein_curves(spine, n_per_side=5, reach=0.85, angle_deg=22.0, sway=1.5, t0=0.08, t1=0.70, half_w=None,
                 rng=None):
     """Secondary veins: from the midrib at stations t0..t1, leaving at `angle_deg` towards the tip, reaching
     `reach` of the half-width, with an S-sway; each ends free (a round cap) inside the net."""
@@ -432,12 +435,12 @@ def web(region, rails=(), cell=1.5, irregularity=0.6, smoothness=3, seed=7, net_
                           "rail_d": rail_d})
 
 
-def leaf_web(length=39.5, width=19.0, bend=2.5, curl=4.5, cell=1.5, irregularity=0.6, veins=4, midrib=True,
+def leaf_web(length=39.5, width=19.0, bend=2.5, curl=6.0, cell=1.8, irregularity=0.8, veins=5, midrib=True,
              midrib_wave=0.35, seed=7, net_d=GAUGE["net"], outline_d=GAUGE["outline"], vein_d=GAUGE["vein"],
-             cup_radius=12.8, **kw):
+             cup_radius=12.8, belly=0.40, vein_kw=None, smoothness=4, **kw):
     """KOCANLı's family: a leaf outline, a (wavy) midrib from stem to tip, `veins` S-veins a side, the net between.
     The leaf is cupped across its width (radius `cup_radius`, None = flat)."""
-    O, S = leaf_outline(length, width, bend, curl)
+    O, S = leaf_outline(length, width, bend, curl, belly=belly)
     rails = []
     if midrib:
         T = np.gradient(S, axis=0)
@@ -450,17 +453,17 @@ def leaf_web(length=39.5, width=19.0, bend=2.5, curl=4.5, cell=1.5, irregularity
         M = np.vstack([S[0] + (M[0] - S[0]) * -0.2, M, S[-1] + (M[-1] - S[-1]) * -0.2])
         rails.append((smooth(M, 2), GAUGE["midrib"]))
         if veins:
-            hw = 0.5 * width * np.sin(np.pi * t ** (math.log(0.5) / math.log(0.42))) ** (0.6 + 0.4 * t)
+            hw = 0.5 * width * np.sin(np.pi * t ** (math.log(0.5) / math.log(belly))) ** (0.6 + 0.4 * t)
             from shapely.geometry import LineString, Point, Polygon
             inner = Polygon(O).buffer(-(outline_d / 2 + vein_d + 0.4))   # a vein stops short of the outline
             for C in vein_curves(M, veins, half_w=np.interp(np.linspace(0, 1, len(M)), t, hw),
-                                 rng=np.random.default_rng(seed + 1)):
+                                 rng=np.random.default_rng(seed + 1), **(vein_kw or {})):
                 g = LineString(C).intersection(inner)
                 parts = [q for q in getattr(g, "geoms", [g]) if q.geom_type == "LineString" and not q.is_empty]
                 root = [q for q in parts if q.distance(Point(C[0])) < 1e-6]
                 if root and root[0].length > 4 * cell:
                     rails.append((np.asarray(root[0].coords), vein_d))
-    w = web(O, rails, cell, irregularity, seed=seed, net_d=net_d, rail_d=outline_d, **kw)
+    w = web(O, rails, cell, irregularity, smoothness, seed=seed, net_d=net_d, rail_d=outline_d, **kw)
     w.meta.update({"outline": "leaf", "length": length, "width": width, "bend": bend, "curl": curl,
                    "veins": veins, "midrib": midrib, "cup_radius": cup_radius})
     w.meta["spine"] = S
@@ -744,7 +747,7 @@ def bail_loop(at, direction, od=3.4, d=GAUGE["bail"], n=96):
     return Wire(np.c_[c[0] + Rc * np.cos(a), c[1] + Rc * np.sin(a)], d, "bail", closed=True)
 
 
-def runner(outline, side, gap=2.6, d=GAUGE["runner"], gates=6, gate_d=GAUGE["gate"], span=(0.05, 1.0), spine=None):
+def runner(outline, side, gap=3.8, d=GAUGE["runner"], gates=6, gate_d=GAUGE["gate"], span=(0.06, 1.0), spine=None):
     """A casting runner (CONVENTIONS C12): an arc of Ø`d` offset `gap` from one side of the outline, fed to it by
     `gates` straight gates. side +1 = left of the stem->tip spine. Returns [Wire] in (u, v)."""
     from shapely.geometry import LineString, Point, Polygon
@@ -794,9 +797,9 @@ class Built:
     meta: dict
 
 
-def build(w: Web, surface=None, voxel=VOXEL, blend=BLEND, faces=None, extras=()):
+def build(w: Web, surface=None, voxel=VOXEL, blend=BLEND, faces=None, extras=(), max_edge=MAX_EDGE):
     """The web on a surface -> one watertight solid. `extras`: wires already in 3-D. faces: decimate to about this
-    many triangles (then re-project onto the exact field)."""
+    many triangles, then split every edge over `max_edge` (each step re-projected onto the exact field)."""
     import time
     t0 = time.time()
     surface = surface or cupped(None)
@@ -807,8 +810,14 @@ def build(w: Web, surface=None, voxel=VOXEL, blend=BLEND, faces=None, extras=())
     W3 += list(w.extras) + list(extras)
     m, T = mesh_tubes(W3, voxel, blend)
     if faces:
-        m = decimate(m, faces)
         lo, nb, blocks = _blocks(T, voxel)
+        m = decimate(m, faces)
+        m.vertices = project_vertices(T, m.vertices, lo, voxel, nb, blocks, iters=2)
+        # no facet wider than the printer's detail edge (detail_metrics.PRINTER 0.1 mm): decimation coarsens the
+        # thicker wires most, where a wide facet turns the most; split them and put the new vertices on the surface
+        r = to_manifold(m).refine_to_length(max_edge).to_mesh()
+        import trimesh
+        m = trimesh.Trimesh(np.asarray(r.vert_properties)[:, :3].astype(float), np.asarray(r.tri_verts), process=False)
         m.vertices = project_vertices(T, m.vertices, lo, voxel, nb, blocks, iters=2)
     M = to_manifold(m)
     parts = M.decompose()
@@ -879,7 +888,7 @@ def panel_lattice(R=9.5, arc_deg=70.0, width=6.0, cell=1.6, net_d=0.3, rail_d=0.
 # From the design intent (cad.intent element "ornament.organic_lattice", built by cad.plan)
 # --------------------------------------------------------------------------------------------------------------
 
-LEAF_DEFAULT = {"length": 39.5, "width": 19.0, "bend": 2.5, "curl": 4.5, "cup_radius": 12.8}   # KOCANLı (A2)
+LEAF_DEFAULT = {"length": 39.5, "width": 19.0, "bend": 2.5, "curl": 6.0, "cup_radius": 12.8}   # KOCANLı (A2)
 
 
 def from_params(p: dict, faces: int | None = 600_000) -> Built:
@@ -896,8 +905,11 @@ def from_params(p: dict, faces: int | None = 600_000) -> Built:
     elif kind in ("leaf", "teardrop"):
         L, W = p.get("length", LEAF_DEFAULT["length"]), p.get("width", LEAF_DEFAULT["width"])
         if kind == "leaf":
+            common.setdefault("cell", 1.8)
+            common.setdefault("irregularity", 0.8)
+        if kind == "leaf":
             w = leaf_web(L, W, p.get("bend", LEAF_DEFAULT["bend"]), p.get("curl", LEAF_DEFAULT["curl"]),
-                         veins=p.get("veins", 4), midrib=p.get("midrib", True), net_d=p.get("net_d", GAUGE["net"]),
+                         veins=p.get("veins", 5), midrib=p.get("midrib", True), net_d=p.get("net_d", GAUGE["net"]),
                          outline_d=p.get("rail_d", GAUGE["outline"]), **common)
         else:
             O, S = teardrop_outline(L, W)
