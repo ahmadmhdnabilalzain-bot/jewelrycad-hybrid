@@ -189,7 +189,30 @@ def model_path(name: str, download: bool = True) -> Path:
 
 def model_matte(rgb: np.ndarray, name: str, download: bool = True) -> np.ndarray:
     """Soft matte from an open segmentation model on CPU. The model sees the whole frame resized to its
-    input size; the matte is resized back to full resolution."""
+    input size; the matte is resized back to full resolution. The model runs in a subprocess (image and matte
+    through temp .npy files), so its memory is returned when it finishes: BiRefNet peaks near 7-8 GB, and kept in
+    the job's process it stood under every later step (W1's full CAD job peaked at 8.4 GB). JEWELRY_MATTE_INPROC=1
+    runs it here instead."""
+    if os.environ.get("JEWELRY_MATTE_INPROC") == "1":
+        return _model_matte_here(rgb, name, download)
+    import subprocess
+    import tempfile
+    model_path(name, download)  # a missing model fails here, as in process
+    with tempfile.TemporaryDirectory(prefix="matte_") as td:
+        src, dst = Path(td) / "rgb.npy", Path(td) / "matte.npy"
+        np.save(src, np.asarray(rgb, np.float32))
+        # glibc hands freed heap back at once: onnxruntime's per-layer buffers otherwise pile up (BiRefNet 7.4-8.1 GB
+        # from run to run, 6.7 GB with this; the matte is bit-identical)
+        env = {"MALLOC_TRIM_THRESHOLD_": "0", **os.environ}
+        r = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--matte-worker", name, str(src), str(dst)],
+                           capture_output=True, text=True, env=env)
+        if r.returncode != 0:
+            raise RuntimeError(f"{name} matte worker failed ({r.returncode}): {r.stderr.strip()[-600:]}")
+        return np.load(dst)
+
+
+def _model_matte_here(rgb: np.ndarray, name: str, download: bool = True) -> np.ndarray:
+    """model_matte in this process (the worker's side)."""
     import onnxruntime as ort
     fn, size, mean, std, act, _ = MODELS[name]
     if name not in _SESSIONS:
@@ -374,6 +397,9 @@ def halo_leak(mask: np.ndarray, alpha: np.ndarray) -> float:
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if args[:1] == ["--matte-worker"]:  # model_matte's subprocess: name, rgb .npy in, matte .npy out
+        np.save(args[3], _model_matte_here(np.load(args[2]), args[1], download=False))
+        sys.exit(0)
     opt = {k: args[args.index(k) + 1] for k in ("--method", "--background", "--margin") if k in args}
     pos = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or not args[i - 1].startswith("--"))]
     r = preprocess(pos[0], opt.get("--method", "auto"), float(opt.get("--margin", 0.08)),

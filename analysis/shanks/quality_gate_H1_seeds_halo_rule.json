@@ -1,0 +1,792 @@
+{
+ "0": {
+  "verdict": "escalate",
+  "castability": "warn",
+  "checks": {
+   "stones": false,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": true,
+   "provenance": true
+  },
+  "rejects": [
+   {
+    "check": "stones",
+    "what": "stone 27 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     5.2,
+     0.0,
+     9.05
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 28 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     6.67,
+     0.0,
+     8.0
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 29 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     7.92,
+     0.0,
+     6.7
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 30 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     8.94,
+     0.0,
+     5.21
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 31 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     9.71,
+     0.0,
+     3.58
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 32 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     10.18,
+     0.0,
+     1.84
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 33 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     10.35,
+     0.0,
+     0.04
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 34 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -5.2,
+     0.0,
+     9.05
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 35 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -6.67,
+     0.0,
+     8.0
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 36 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -7.92,
+     0.0,
+     6.7
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 37 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -8.94,
+     0.0,
+     5.21
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 38 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -9.71,
+     0.0,
+     3.58
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   }
+  ]
+ },
+ "1": {
+  "verdict": "escalate",
+  "castability": "warn",
+  "checks": {
+   "stones": false,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": true,
+   "provenance": true
+  },
+  "rejects": [
+   {
+    "check": "stones",
+    "what": "stone 27 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     5.2,
+     0.0,
+     9.05
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 28 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     6.67,
+     0.0,
+     8.0
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 29 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     7.92,
+     0.0,
+     6.7
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 30 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     8.94,
+     0.0,
+     5.21
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 31 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     9.71,
+     0.0,
+     3.58
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 32 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     10.18,
+     0.0,
+     1.84
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 33 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     10.35,
+     0.0,
+     0.04
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 34 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -5.2,
+     0.0,
+     9.05
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 35 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -6.67,
+     0.0,
+     8.0
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 36 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -7.92,
+     0.0,
+     6.7
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 37 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -8.94,
+     0.0,
+     5.21
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 38 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -9.71,
+     0.0,
+     3.58
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   }
+  ]
+ },
+ "2": {
+  "verdict": "escalate",
+  "castability": "warn",
+  "checks": {
+   "stones": false,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": true,
+   "provenance": true
+  },
+  "rejects": [
+   {
+    "check": "stones",
+    "what": "stone 27 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     5.2,
+     0.0,
+     9.05
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 28 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     6.67,
+     0.0,
+     8.0
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 29 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     7.92,
+     0.0,
+     6.7
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 30 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     8.94,
+     0.0,
+     5.21
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 31 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     9.71,
+     0.0,
+     3.58
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 32 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     10.18,
+     0.0,
+     1.84
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 33 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     10.35,
+     0.0,
+     0.04
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 34 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -5.2,
+     0.0,
+     9.05
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 35 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -6.67,
+     0.0,
+     8.0
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 36 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -7.92,
+     0.0,
+     6.7
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 37 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -8.94,
+     0.0,
+     5.21
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 38 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -9.71,
+     0.0,
+     3.58
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   }
+  ]
+ },
+ "3": {
+  "verdict": "escalate",
+  "castability": "warn",
+  "checks": {
+   "stones": false,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": true,
+   "provenance": true
+  },
+  "rejects": [
+   {
+    "check": "stones",
+    "what": "stone 27 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     5.2,
+     0.0,
+     9.05
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 28 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     6.67,
+     0.0,
+     8.0
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 29 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     7.92,
+     0.0,
+     6.7
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 30 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     8.94,
+     0.0,
+     5.21
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 31 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     9.71,
+     0.0,
+     3.58
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 32 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     10.18,
+     0.0,
+     1.84
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 33 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     10.35,
+     0.0,
+     0.04
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 34 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -5.2,
+     0.0,
+     9.05
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 35 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -6.67,
+     0.0,
+     8.0
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 36 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -7.92,
+     0.0,
+     6.7
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 37 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -8.94,
+     0.0,
+     5.21
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 38 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -9.71,
+     0.0,
+     3.58
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   }
+  ]
+ },
+ "4": {
+  "verdict": "escalate",
+  "castability": "warn",
+  "checks": {
+   "stones": false,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": true,
+   "provenance": true
+  },
+  "rejects": [
+   {
+    "check": "stones",
+    "what": "stone 27 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     5.2,
+     0.0,
+     9.05
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 28 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     6.67,
+     0.0,
+     8.0
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 29 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     7.92,
+     0.0,
+     6.7
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 30 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     8.94,
+     0.0,
+     5.21
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 31 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     9.71,
+     0.0,
+     3.58
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 32 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     10.18,
+     0.0,
+     1.84
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 33 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     10.35,
+     0.0,
+     0.04
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 34 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -5.2,
+     0.0,
+     9.05
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 35 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -6.67,
+     0.0,
+     8.0
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 36 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -7.92,
+     0.0,
+     6.7
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 37 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -8.94,
+     0.0,
+     5.21
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   },
+   {
+    "check": "stones",
+    "what": "stone 38 (round 1.2 pave) not retained, metal points over the girdle",
+    "where": [
+     -9.71,
+     0.0,
+     3.58
+    ],
+    "value": 0,
+    "bar": ">= 1",
+    "unit": ""
+   }
+  ]
+ }
+}
