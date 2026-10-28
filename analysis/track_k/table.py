@@ -63,7 +63,12 @@ def main():
             f"{g(e, 'quality_gate', 'verdict')} · {g(e, 'castability', 'verdict')}", "", "pass · pass/warn",
             g(e, "quality_gate", "verdict") == "pass" and g(e, "castability", "verdict") in ("pass", "warn"))
         a, b = g(d, "smoothness", "noise_um"), g(e, "smoothness", "noise_um")
-        add("K3 surface noise (µm, finish_surface)", a, b, "", "≤ designer", b <= a)
+        add("K3 plain-metal wobble (µm, finish_surface)", a, b, "", "≤ designer", b <= a)
+        a, b = g(d, "smoothness", "surface_noise_um"), g(e, "smoothness", "surface_noise_um")
+        if a is not None and b is not None:
+            add("K3 quadric residual (µm, finish_metrics; edge share)",
+                f"{a} ({g(d, 'smoothness', 'edge_share')})", f"{b} ({g(e, 'smoothness', 'edge_share')})", "",
+                "≤ designer", b <= a)
         add("K6 slivers · longest edge (mm)", f"{g(d, 'metal', 'slivers')} · {g(d, 'metal', 'edge_max_mm')}",
             f"{g(e, 'metal', 'slivers')} · {g(e, 'metal', 'edge_max_mm')}", "", "0 · short",
             g(e, "metal", "slivers") == 0)

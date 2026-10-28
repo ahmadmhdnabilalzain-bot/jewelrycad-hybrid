@@ -39,9 +39,14 @@ import numpy as np
 # --- Designer gauges -------------------------------------------------------------------------------------------
 # EE1/EE2 (A1 notes; analysis/track_k/measure.py on both files with the same tool as the engine's builds)
 GAUGE = {
-    "strand": 0.26,        # EE braid strands, short side p25–p50 0.22–0.27
-    "strand_pitch": 0.92,  # x strand: neighbours fused (track E's rope fuses 0.10–0.15 d)
-    "web": 0.20,           # the thinnest metal between two fused strands (castability wire fail 0.18)
+    # the plait skin: one fused sheet, strands as crease-free ridges 0.25 apart (EE: strands 0.22-0.27 across).
+    # Its thickness stays 0.26-0.29 everywhere: a fused skin 0.20-0.25 thick reads as a lumpy surface to the quality
+    # gate's polish read (finish_metrics: both faces inside its 0.25 quadric ball, 40-70 µm against the 20 µm bar),
+    # so the engine's strands read 0.27 local thickness where the designer's separate round wires read 0.234
+    "strand": 0.29,
+    "strand_pitch": 0.86,  # x strand: 0.25 centre to centre
+    "strand_profile": "cos",
+    "web": 0.26,           # the sheet between two strands (castability wire fail 0.18)
     "bundle_strands": 21,  # strands per plaited bundle: a bundle ≈ 5 mm wide, two lobes across the crown
     "braid_angle": 37.0,   # strands run 37° to the band (oblique section widths 0.34 across, 0.45 along)
     "pillow": 1.10,        # a bundle's rise over the crossing creases (EE sections: crown 6.3, crease 4.5)
@@ -71,6 +76,7 @@ GAUGE = {
     "plain": 0.60,         # a plain crown skin
 }
 CLEAR = 0.10  # K5: every working clearance ≥ 0.1
+FOOT_RAMP = 2.5  # mm of arch over which the plait's lobes die into the sheet's feet (a 1.0 ramp folded the skin)
 
 
 def _manifold(V, F) -> m3d.Manifold:
@@ -127,9 +133,9 @@ def touching_points(m: m3d.Manifold, decimals: int = 6) -> np.ndarray:
     return (Vu[bad[:, 0]] + Vu[bad[:, 1]]) / 2
 
 
-def fuse_contacts(m: m3d.Manifold, r: float = 0.06, rounds: int = 3) -> m3d.Manifold:
-    """A last weld: a 0.06 bead of metal at every touching contact a union left (invisible at the bench, and the
-    delivered STL is one closed 2-manifold)."""
+def fuse_contacts(m: m3d.Manifold, r: float = 0.12, rounds: int = 3) -> m3d.Manifold:
+    """A last weld: a Ø0.24 bead of metal at every touching contact a union left (invisible at the bench, never a
+    bridge under the 0.2 print floor, and the delivered STL is one closed 2-manifold)."""
     for _ in range(rounds):
         P = touching_points(m)
         if not len(P):
@@ -421,6 +427,8 @@ def braid_field(U, s, g: dict, families: int = 2):
 
     def ridge(q):
         dl = q - p * np.round(q / p)
+        if g.get("strand_profile", "round") == "cos":  # a crease-free ridge between the web and the strand's crown
+            return g["web"] / 2 + (d / 2 - g["web"] / 2) * np.cos(np.pi * dl / p) ** 2
         return np.sqrt(np.clip((d / 2) ** 2 - dl ** 2, 0.0, None))
 
     ra = ridge(qa)
@@ -462,7 +470,7 @@ def skin_underside(curve: Curve, arch: Arch, u: float, y: float, surface: str, g
     Ug, Sg = np.meshgrid(us, ss, indexing="ij")
     A, An = arch.at(Sg)
     hc, tau = surface_field(Ug + (A[..., 1] - curve.zn) * curve.turning(Ug), Sg, surface, g)
-    hc = hc * _smooth(np.minimum(Sg, arch.S - Sg) / 1.0)
+    hc = hc * _smooth(np.minimum(Sg, arch.S - Sg) / FOOT_RAMP)
     return float((A[..., 1] + (hc - tau) * An[..., 1]).min())
 
 
@@ -486,16 +494,20 @@ def crown_sheet(curve: Curve, arch: Arch, u0: float, u1: float, surface: str = "
         Ll = curve.L + h * curve.turning(np.array([curve.L]))[0]
         Ul = (U - u0) * (Ll / span)
     hc, tau = surface_field(Ul, S, surface, g)
-    foot = _smooth(np.minimum(S, arch.S - S) / 1.0)
+    foot = _smooth(np.minimum(S, arch.S - S) / FOOT_RAMP)
     hc = hc * foot
     mid_y = A[None, :, 0] + hc * An[None, :, 0]
     mid_z = A[None, :, 1] + hc * An[None, :, 1]
 
+    # the underside: the strands' own relief (mirror) or a smooth inner face at the sheet's mean half thickness
+    tau_in = tau if g.get("inner", "mirror") == "mirror" else np.full_like(tau, float(np.mean(tau)))
+
     def layer(sign):
+        t = tau if sign > 0 else tau_in
         X = np.empty(U.shape + (3,))
         X[..., 0] = U
-        X[..., 1] = mid_y + sign * tau * An[None, :, 0]
-        X[..., 2] = mid_z + sign * tau * An[None, :, 1]
+        X[..., 1] = mid_y + sign * t * An[None, :, 0]
+        X[..., 2] = mid_z + sign * t * An[None, :, 1]
         return curve.map(X.reshape(-1, 3))
 
     Vo, Vi = layer(+1.0), layer(-1.0)
@@ -1167,24 +1179,49 @@ def flat_strip(length_mm: float | None = None, size: str | None = "M", surface: 
     return Bracelet("strip_" + surface, [("strip", finish(body))], dims, [], stones, bought, notes)
 
 
-def oval_link(outer: tuple = (17.7, 12.8), w: float = 2.3, depth: float = 1.8, wall: float = 0.34,
-              surface: str = "pave", gauges: dict | None = None, step: float = 0.05) -> Bracelet:
-    """20.stl's centre link: an oval ring (outer 17.7 × 12.8, 2.29 deep) of hollow channel (walls 0.3–0.4) with a
-    row of bead-set pavé along its crown, lying flat (XY). The cavity drains through the seats' light holes."""
+def oval_link(outer: tuple = (12.8, 17.7), w: float = 2.3, depth: float = 1.8, wall: float = 0.34,
+              surface: str = "pave", block_rad: float = 1.2, wire: float = 0.6, gauges: dict | None = None,
+              step: float = 0.05) -> Bracelet:
+    """20.stl's centre link, lying flat (XY), long along Y (outer 12.8 × 17.7, 2.29 deep): at each end of the long
+    axis a hollow channel block (walls 0.3–0.4) bent on the oval with one bead-set stone on its crown, the two blocks
+    joined along the sides by Ø0.6 wire. block_rad: each block's half span (rad of the oval's parameter)."""
     g = {**GAUGE, "pave_plate": 0.6, **(gauges or {})}
-    # the section's centreline: an oval in XY (outer less half the width), crown up (+Z), wrist face at z = 0
     a_, b_ = outer[0] / 2 - w / 2, outer[1] / 2 - w / 2
-    t = np.linspace(0, 2 * np.pi, 2000, endpoint=False)
+    n = 2000
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
     curve = Curve(np.c_[a_ * np.cos(t), b_ * np.sin(t), np.zeros_like(t)], True, 0.0, up=(0.0, 0.0, 1.0))
     spec = BandSpec(w, depth, surface, False, g)
     arch = spec.arch()
-    L = curve.L
-    body = solid(band_body(curve, spec, 0.0, L, step))
-    cav = sweep(curve, envelope_section(arch, -wall), 0.0, L, 0.2)
-    body = body - cav
-    body, stones = apply_surface(body, curve, spec, 0.0, L)
-    body = solid([body])
-    dims = {"outer": outer, "w": w, "depth": depth, "wall": wall, "stones": len(stones)}
+    u_at = lambda tt: float(np.interp(np.mod(tt, 2 * np.pi), np.r_[t, 2 * np.pi], curve.s))  # noqa: E731
+    parts, stones, cuts, beads = [], [], [], []
+    for tc in (np.pi / 2, 3 * np.pi / 2):
+        u0, u1 = u_at(tc - block_rad), u_at(tc + block_rad)
+        uc = u_at(tc)
+        blk = solid(band_body(curve, spec, u0, u1, step))
+        cav = sweep(curve, envelope_section(arch, -wall), u0 + wall + 0.53, u1 - wall - 0.53, 0.2, closed=False)
+        parts.append(blk - cav)
+        if surface == "pave":  # one stone at the block's crown, four beads round it (20: bead prongs)
+            c, bd, st = pave_crown(curve, arch, uc - 1.21, uc + 1.21, g, rows=1)
+            cuts += c
+            stones += st
+            d = g["pave_stone"]
+            for du, ds in ((-1, -1), (-1, 1), (1, -1), (1, 1)):
+                P, N = arch.at(np.array([arch.S / 2 + ds * 0.42 * d]))
+                X0 = np.array([uc + du * 0.42 * d, P[0, 0] + g["pave_plate"] / 2 * N[0, 0],
+                               P[0, 1] + g["pave_plate"] / 2 * N[0, 1]])
+                beads.append(m3d.Manifold.sphere(0.27, 16).translate(list(curve.map(X0[None])[0])))
+    # the side wires, from inside one block to inside the other
+    circ = [(wire / 2 * math.cos(q), depth * 0.5 + wire / 2 * math.sin(q)) for q in np.linspace(0, 2 * np.pi, 20, endpoint=False)]
+    for ta, tb in ((np.pi / 2 + block_rad, 3 * np.pi / 2 - block_rad), (3 * np.pi / 2 + block_rad, 2 * np.pi + np.pi / 2 - block_rad)):
+        ua, ub = u_at(ta) - 0.6, u_at(tb) + 0.6
+        if ub < ua:
+            ub += curve.L
+        parts.append(sweep(curve, circ, ua, ub, 0.15, closed=False))
+    body = solid(parts)
+    if cuts:
+        body = solid([body - _union(cuts), _union(beads)])
+    body = fill_sealed(body)
+    dims = {"outer": outer, "w": w, "depth": depth, "wall": wall, "wire": wire, "stones": len(stones)}
     return Bracelet("oval_link", [("link", finish(body))], dims, stones=stones)
 
 

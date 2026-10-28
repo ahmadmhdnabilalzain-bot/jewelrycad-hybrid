@@ -106,7 +106,7 @@ def test_strips_and_links():
     assert abs(s.dims["length"] - K.oval_curve(K.wrist_oval("M"), K.GAUGE["depth"] / 2).L) < 0.05, s.dims
     link = K.oval_link()
     tm = one_body(link.part("link"), "oval link")
-    assert np.allclose(tm.extents[:2], (17.7, 12.8), atol=0.05) and link.stones
+    assert abs(tm.extents[1] - 17.7) < 0.05 and 11.5 < tm.extents[0] <= 12.8 and len(link.stones) == 2, tm.extents
 
 
 def _spec(typ, notes="", techniques=(), findings=(), stones=()):

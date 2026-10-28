@@ -185,9 +185,15 @@ def quality_gate(m, cast_rep):
 
 
 def smoothness(m):
+    """Both of the quality gate's surface reads: finish_surface's plain-metal wobble (polish_check) and
+    finish_metrics' quadric residual (surface_check: house bar 20 µm)."""
+    import finish_metrics as FM
     import finish_surface as FS
     n = FS.curvature_noise(m)
-    return {k: n.get(k) for k in ("noise_um", "noise_p90_um", "plain_frac", "noise_coarse_um")}
+    out = {k: n.get(k) for k in ("noise_um", "noise_p90_um", "plain_frac", "noise_coarse_um")}
+    f = FM.measure(m, parts=("surface",))
+    out.update({"surface_noise_um": f.get("surface_noise_um"), "edge_share": f.get("edge_share")})
+    return out
 
 
 def main(argv=None):
