@@ -1,0 +1,949 @@
+{
+ "H1head_base": {
+  "what": "H1 CAD build at track C c2d0152 (bezel fixed), main's engine",
+  "by_seed": {
+   "0": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.63
+    },
+    "webs_bridges": [],
+    "samples": 136901,
+    "seconds": 31.2
+   },
+   "1": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.54
+    },
+    "webs_bridges": [],
+    "samples": 136959,
+    "seconds": 32.3
+   },
+   "2": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.26
+    },
+    "webs_bridges": [],
+    "samples": 136958,
+    "seconds": 32.8
+   },
+   "3": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.56
+    },
+    "webs_bridges": [],
+    "samples": 136950,
+    "seconds": 32.9
+   },
+   "4": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.55
+    },
+    "webs_bridges": [],
+    "samples": 136943,
+    "seconds": 29.8
+   }
+  }
+ },
+ "H1head_new": {
+  "what": "the same build, this branch",
+  "by_seed": {
+   "0": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.81
+    },
+    "webs_bridges": [],
+    "samples": 138612,
+    "seconds": 21.9
+   },
+   "1": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.82
+    },
+    "webs_bridges": [],
+    "samples": 138675,
+    "seconds": 20.1
+   },
+   "2": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.81
+    },
+    "webs_bridges": [],
+    "samples": 138584,
+    "seconds": 20.7
+   },
+   "3": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.83
+    },
+    "webs_bridges": [],
+    "samples": 138551,
+    "seconds": 22.0
+   },
+   "4": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.81
+    },
+    "webs_bridges": [],
+    "samples": 138570,
+    "seconds": 19.5
+   }
+  }
+ },
+ "H1old_base": {
+  "what": "H1 CAD build at track C edb16b2~1 (bezel knife edge), main's engine",
+  "by_seed": {
+   "0": {
+    "verdict": "fail",
+    "checks": {
+     "thickness": "fail",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 4.6,
+     "below_warn": 7.49
+    },
+    "webs_bridges": [
+     [
+      0.076,
+      2.017,
+      "web",
+      "fail"
+     ]
+    ],
+    "samples": 107671,
+    "seconds": 61.4
+   },
+   "1": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 4.94,
+     "below_warn": 7.29
+    },
+    "webs_bridges": [],
+    "samples": 107594,
+    "seconds": 56.3
+   },
+   "2": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 5.16,
+     "below_warn": 7.41
+    },
+    "webs_bridges": [],
+    "samples": 107573,
+    "seconds": 52.2
+   },
+   "3": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 5.22,
+     "below_warn": 7.6
+    },
+    "webs_bridges": [],
+    "samples": 107752,
+    "seconds": 54.7
+   },
+   "4": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 5.05,
+     "below_warn": 7.62
+    },
+    "webs_bridges": [],
+    "samples": 107426,
+    "seconds": 53.0
+   }
+  }
+ },
+ "H1old_final": {
+  "what": "the same build, this branch",
+  "by_seed": {
+   "0": {
+    "verdict": "fail",
+    "checks": {
+     "thickness": "fail",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 5.39,
+     "below_warn": 7.64
+    },
+    "webs_bridges": [
+     [
+      0.06,
+      2.717,
+      "web",
+      "fail"
+     ],
+     [
+      0.062,
+      2.673,
+      "web",
+      "fail"
+     ]
+    ],
+    "samples": 108447,
+    "seconds": 21.2
+   },
+   "1": {
+    "verdict": "fail",
+    "checks": {
+     "thickness": "fail",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 5.41,
+     "below_warn": 7.61
+    },
+    "webs_bridges": [
+     [
+      0.054,
+      2.723,
+      "web",
+      "fail"
+     ],
+     [
+      0.056,
+      2.688,
+      "web",
+      "fail"
+     ]
+    ],
+    "samples": 108470,
+    "seconds": 20.3
+   },
+   "2": {
+    "verdict": "fail",
+    "checks": {
+     "thickness": "fail",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 5.49,
+     "below_warn": 7.58
+    },
+    "webs_bridges": [
+     [
+      0.064,
+      2.764,
+      "web",
+      "fail"
+     ],
+     [
+      0.069,
+      2.724,
+      "web",
+      "fail"
+     ]
+    ],
+    "samples": 108398,
+    "seconds": 19.3
+   },
+   "3": {
+    "verdict": "fail",
+    "checks": {
+     "thickness": "fail",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 5.46,
+     "below_warn": 7.61
+    },
+    "webs_bridges": [
+     [
+      0.058,
+      2.755,
+      "web",
+      "fail"
+     ],
+     [
+      0.07,
+      2.708,
+      "web",
+      "fail"
+     ]
+    ],
+    "samples": 108336,
+    "seconds": 17.7
+   },
+   "4": {
+    "verdict": "fail",
+    "checks": {
+     "thickness": "fail",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 5.46,
+     "below_warn": 7.61
+    },
+    "webs_bridges": [
+     [
+      0.059,
+      2.75,
+      "web",
+      "fail"
+     ],
+     [
+      0.06,
+      2.71,
+      "web",
+      "fail"
+     ]
+    ],
+    "samples": 108460,
+    "seconds": 16.5
+   }
+  }
+ },
+ "H1old_strat": {
+  "what": "the same build, stratified sampler only",
+  "by_seed": {
+   "0": {
+    "verdict": "fail",
+    "checks": {
+     "thickness": "fail",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 5.39,
+     "below_warn": 7.64
+    },
+    "webs_bridges": [
+     [
+      0.06,
+      2.717,
+      "web",
+      "fail"
+     ],
+     [
+      0.062,
+      2.673,
+      "web",
+      "fail"
+     ]
+    ],
+    "samples": 108447,
+    "seconds": 49.4
+   },
+   "1": {
+    "verdict": "fail",
+    "checks": {
+     "thickness": "fail",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 5.41,
+     "below_warn": 7.61
+    },
+    "webs_bridges": [
+     [
+      0.054,
+      2.723,
+      "web",
+      "fail"
+     ],
+     [
+      0.056,
+      2.688,
+      "web",
+      "fail"
+     ]
+    ],
+    "samples": 108470,
+    "seconds": 46.8
+   },
+   "2": {
+    "verdict": "fail",
+    "checks": {
+     "thickness": "fail",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 5.49,
+     "below_warn": 7.58
+    },
+    "webs_bridges": [
+     [
+      0.064,
+      2.764,
+      "web",
+      "fail"
+     ],
+     [
+      0.069,
+      2.724,
+      "web",
+      "fail"
+     ]
+    ],
+    "samples": 108398,
+    "seconds": 50.4
+   },
+   "3": {
+    "verdict": "fail",
+    "checks": {
+     "thickness": "fail",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 5.46,
+     "below_warn": 7.61
+    },
+    "webs_bridges": [
+     [
+      0.058,
+      2.755,
+      "web",
+      "fail"
+     ],
+     [
+      0.07,
+      2.708,
+      "web",
+      "fail"
+     ]
+    ],
+    "samples": 108336,
+    "seconds": 47.3
+   },
+   "4": {
+    "verdict": "fail",
+    "checks": {
+     "thickness": "fail",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 5.46,
+     "below_warn": 7.61
+    },
+    "webs_bridges": [
+     [
+      0.059,
+      2.75,
+      "web",
+      "fail"
+     ],
+     [
+      0.06,
+      2.71,
+      "web",
+      "fail"
+     ]
+    ],
+    "samples": 108460,
+    "seconds": 45.3
+   }
+  }
+ },
+ "d0031": {
+  "what": "GLBR-0031.stl, this branch",
+  "by_seed": {
+   "0": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "warn",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.73
+    },
+    "webs_bridges": [],
+    "samples": 575100,
+    "seconds": 45.0
+   },
+   "1": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "warn",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.75
+    },
+    "webs_bridges": [],
+    "samples": 575199,
+    "seconds": 45.3
+   },
+   "2": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "warn",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.8
+    },
+    "webs_bridges": [],
+    "samples": 574994,
+    "seconds": 45.6
+   },
+   "3": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "warn",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.82
+    },
+    "webs_bridges": [],
+    "samples": 575144,
+    "seconds": 47.8
+   },
+   "4": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "warn",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.79
+    },
+    "webs_bridges": [],
+    "samples": 575606,
+    "seconds": 48.2
+   }
+  }
+ },
+ "d03": {
+  "what": "03.stl, this branch",
+  "by_seed": {
+   "0": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 1.06
+    },
+    "webs_bridges": [],
+    "samples": 145127,
+    "seconds": 17.3
+   },
+   "1": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0.36,
+     "below_warn": 2.51
+    },
+    "webs_bridges": [],
+    "samples": 145724,
+    "seconds": 18.6
+   },
+   "2": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 2.08
+    },
+    "webs_bridges": [],
+    "samples": 145661,
+    "seconds": 16.9
+   },
+   "3": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0.45,
+     "below_warn": 2.6
+    },
+    "webs_bridges": [],
+    "samples": 145896,
+    "seconds": 17.0
+   },
+   "4": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 2.35
+    },
+    "webs_bridges": [],
+    "samples": 146494,
+    "seconds": 17.2
+   }
+  }
+ },
+ "d12": {
+  "what": "12#10010P.stl, this branch",
+  "by_seed": {
+   "0": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "warn",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0
+    },
+    "webs_bridges": [],
+    "samples": 53317,
+    "seconds": 5.0
+   },
+   "1": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "warn",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0
+    },
+    "webs_bridges": [],
+    "samples": 53210,
+    "seconds": 4.6
+   },
+   "2": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "warn",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0
+    },
+    "webs_bridges": [],
+    "samples": 53412,
+    "seconds": 4.5
+   },
+   "3": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "warn",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.27
+    },
+    "webs_bridges": [],
+    "samples": 53284,
+    "seconds": 4.9
+   },
+   "4": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "warn",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0
+    },
+    "webs_bridges": [],
+    "samples": 53350,
+    "seconds": 5.0
+   }
+  }
+ },
+ "d158": {
+  "what": "1 (158).stl, this branch",
+  "by_seed": {
+   "0": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "pass",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0.27,
+     "below_warn": 0.75
+    },
+    "webs_bridges": [],
+    "samples": 31075,
+    "seconds": 4.4
+   },
+   "1": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "pass",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0.26,
+     "below_warn": 0.76
+    },
+    "webs_bridges": [],
+    "samples": 31173,
+    "seconds": 3.7
+   },
+   "2": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "pass",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0.29,
+     "below_warn": 0.74
+    },
+    "webs_bridges": [],
+    "samples": 31170,
+    "seconds": 3.6
+   },
+   "3": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "pass",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0,
+     "below_warn": 0.7
+    },
+    "webs_bridges": [],
+    "samples": 31222,
+    "seconds": 3.7
+   },
+   "4": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "pass",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "thin_area_mm2": {
+     "below_fail": 0.29,
+     "below_warn": 0.8
+    },
+    "webs_bridges": [],
+    "samples": 31058,
+    "seconds": 3.6
+   }
+  }
+ }
+}
