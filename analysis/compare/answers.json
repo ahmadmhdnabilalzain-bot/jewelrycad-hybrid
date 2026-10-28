@@ -336,6 +336,55 @@
     "stones_per_petal": 0
    }
   },
+  "8fedfcb6cf00556c": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "medium",
+    "centre_orientation": "north_south",
+    "centre_stones": 1,
+    "defects": "the halo stands on a collar (its skirt and the bezel cup) over short posts, about 2 mm above the band; the band is a flat medium strip",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "medium",
+    "head_outline": "round",
+    "head_rails": 0,
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "most",
+    "pave_per_side": 11,
+    "pave_rows": 1,
+    "pave_size": "tiny",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track C session, round 0 on the merged base (track H #374 intent): head medium on a collar and short posts, band flat medium, tiny pave",
+   "photo": {
+    "band_layout": "single",
+    "band_width": "wide",
+    "centre_orientation": "north_south",
+    "centre_stones": 1,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "flush",
+    "head_outline": "round",
+    "head_rails": 0,
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 6,
+    "pave_rows": 1,
+    "pave_size": "half",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "a635adb39d5a7b06": {
    "cad": {
     "band_layout": "single",
