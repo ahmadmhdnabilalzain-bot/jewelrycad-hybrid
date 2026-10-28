@@ -40,11 +40,15 @@ def build(name: str):
     else:
         man = RL.decorated_plate(9.0, 12.0, 0.9 if kind != "pierce" else 0.30, kind,
                                  depth if depth is not None else 0.0, pierce=kind == "pierce")
-    man = man.refine_to_length(0.09)
-    mesh = seats.manifold_to_trimesh(man)
+    from cad import dome as DM
+    mesh = DM.finish_mesh(seats.manifold_to_trimesh(man))
+    import io
+    import trimesh
+    back = trimesh.load(io.BytesIO(mesh.export(file_type="stl")), file_type="stl")   # what a factory reads
     return mesh, {"name": name, "piece": piece, "decoration": kind, "depth_mm": depth, "what": PROOFS[name][3],
                   "seconds": round(time.time() - t0, 1), "bodies": len(man.decompose()),
-                  "watertight": bool(mesh.is_watertight), "faces": int(len(mesh.faces)),
+                  "watertight": bool(mesh.is_watertight), "stl_watertight": bool(back.is_watertight),
+                  "faces": int(len(mesh.faces)),
                   "weight_18k_g": round(float(mesh.volume) * 15.5 / 1000, 2)}
 
 

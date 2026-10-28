@@ -23,10 +23,11 @@ import math
 
 import numpy as np
 
-ROSETTE = {"n_petals": 10, "r_root": 3.55, "r_tip": 8.15, "half_w": 2.05, "rise": 2.05, "rise_at": 0.58,
+ROSETTE = {"n_petals": 10, "r_root": 3.0, "r_tip": 8.15, "half_w": 2.1, "rise": 2.05, "rise_at": 0.62,
            "rib_pitch": 0.42, "rib_d": 0.30, "frame_d": 0.40, "spine_d": 0.32, "star_points": 8, "star_r": 3.6,
            "star_h": 1.4, "star_t": 0.30, "bead_d": 1.0, "seg": 18}
 SOURCE = "TAKIM 6 R designer ring, top height map and sections (track J)"
+OVERLAP = 1.25  # a petal may be this x wider than its angular half pitch: neighbours overlap at the foot, as drawn
 
 
 def _ball(c, r, seg):
@@ -58,9 +59,11 @@ def _beta(t, peak):
 
 
 def petal_half_width(r, p=ROSETTE):
-    """The petal outline's half width at radius r: a teardrop, widest near the tip, round at the tip."""
-    t = (r - p["r_root"]) / (p["r_tip"] - p["r_root"])
-    return p["half_w"] * np.clip(_beta(t, 0.66), 0, None) ** 0.75
+    """The petal outline's half width at radius r: an oval from its root (under the star) to its round tip,
+    widest at 55 % of its length."""
+    t = np.clip((r - p["r_root"]) / (p["r_tip"] - p["r_root"]), 0, 1)
+    q = np.where(t < 0.55, t / 0.55, (1 - t) / 0.45)
+    return p["half_w"] * np.sqrt(np.clip(1 - (1 - q) ** 2, 0, None))
 
 
 def pillow(r, s, p=ROSETTE):
@@ -181,8 +184,8 @@ def ribbed_rosette(n_petals: int | None = None, centre: str = "bead", stone_d: f
     widest = float(np.max(petal_half_width(np.linspace(p["r_root"], p["r_tip"], 200), p)
                           / np.linspace(p["r_root"], p["r_tip"], 200)))
     half_pitch = math.sin(math.pi / p["n_petals"])
-    if widest > 1.05 * half_pitch:
-        p["half_w"] *= 1.05 * half_pitch / widest
+    if widest > OVERLAP * half_pitch:
+        p["half_w"] *= OVERLAP * half_pitch / widest
     p["rib_pitch"] = max(p["rib_pitch"], p["rib_d"] + 0.1)   # a gap of 0.1 between ribs at least (no bridged pair)
     parts = []
     counts = {"frame": 0, "spine": 0, "rib": 0}
@@ -190,10 +193,7 @@ def ribbed_rosette(n_petals: int | None = None, centre: str = "bead", stone_d: f
         for kind, P, d in _petal_wires(p, k):
             parts.append(wire(P, d))
             counts[kind] += 1
-    # a collar wire round the petals' roots ties every petal and the star's points into one piece
-    th = np.linspace(0, 2 * np.pi, 121)
-    rc = p["r_root"] + 0.05
-    parts.append(wire(np.stack([rc * np.cos(th), rc * np.sin(th), np.full_like(th, 0.08)], 1), p["rib_d"]))
+    # the petals' roots run in under the star's sheet: star and petals are one piece
     parts.append(inner_star(p))
     c, stone, cutters = centre_piece(p, centre, stone_d)
     parts.append(c)

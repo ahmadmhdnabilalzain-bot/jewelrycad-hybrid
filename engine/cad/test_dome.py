@@ -72,6 +72,11 @@ def test_plan_builds_one_body():
     assert set(info["parts"]) == {"dome_plate", "dome_rim", "gallery_left", "gallery_right", "shank", "rosette"}
     m = P.to_mesh(asm)
     assert m.is_watertight and len(m.split(only_watertight=False)) == 1
+    # the STL a factory reads: welded by position, it is still closed (no touching sheets share a position)
+    import io
+    import trimesh
+    back = trimesh.load(io.BytesIO(m.export(file_type="stl")), file_type="stl")
+    assert back.is_watertight, "the delivered STL is not watertight"
     ext = m.extents
     assert abs(ext[0] - 24.25) < 0.6 and abs(ext[1] - 30.84) < 0.6 and abs(ext[2] - 23.65) < 1.0, ext
     g = m.volume * 15.5 / 1000

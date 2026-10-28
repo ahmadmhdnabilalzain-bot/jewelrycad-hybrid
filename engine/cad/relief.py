@@ -34,7 +34,7 @@ from dataclasses import dataclass
 import numpy as np
 
 VOXEL = 0.025          # chart-space marching-cubes cell (mm): a 0.25 web is 10 cells across
-SIMPLIFY_MM = 1e-4     # the simplified mesh stays this close to the marching-cubes surface: flat facets merge, curved ones stay
+SIMPLIFY_MM = 5e-4     # the simplified mesh stays this close to the marching-cubes surface (0.5 um: flats merge)
 STRIP = 64             # u columns per marching-cubes strip (memory)
 STROKE_MIN = 0.25      # the narrowest cast web / wire (designer filigree floor)
 WEB_MIN = 0.35         # metal between two sunk cuts
@@ -162,6 +162,27 @@ def loop_solid(curve, up, profile, vw_lo, vw_hi, voxel: float = VOXEL, outward: 
         return profile(V, W) + 0 * U
     return chart_solid(ch, field, [0.0, vw_lo[0], vw_lo[1]], [ch.length, vw_hi[0], vw_hi[1]], voxel, simplify,
                        periodic=True)
+
+
+def tube_loop(curve, up, r: float, n_along: int = 1200, n_around: int = 28, outward: float = 1.0):
+    """A round wire of radius r along a closed curve(t), t in [0, 1): an exact structured tube (rings of n_around
+    points on the curve's normal plane), one closed manifold3d solid with no marching-cubes facets."""
+    import manifold3d as m3d
+    t = np.arange(n_along) / n_along
+    ch = CurveChart(curve(t), up(t), outward, closed=True)
+    C, B, N = ch.C[:-1], ch.B[:-1], ch.N[:-1]
+    ph = 2 * np.pi * np.arange(n_around) / n_around
+    P = C[:, None, :] + r * (np.cos(ph)[None, :, None] * N[:, None, :] + np.sin(ph)[None, :, None] * B[:, None, :])
+    X = P.reshape(-1, 3)
+    i = np.arange(n_along)[:, None]
+    j = np.arange(n_around)[None, :]
+    a, b = i * n_around + j, ((i + 1) % n_along) * n_around + j
+    c, d = ((i + 1) % n_along) * n_around + (j + 1) % n_around, i * n_around + (j + 1) % n_around
+    F = np.concatenate([np.stack([a, b, c], -1).reshape(-1, 3), np.stack([a, c, d], -1).reshape(-1, 3)])
+    v0, v1, v2 = X[F[:, 0]], X[F[:, 1]], X[F[:, 2]]
+    if np.einsum("ij,ij->i", v0, np.cross(v1, v2)).sum() < 0:
+        F = F[:, ::-1]
+    return m3d.Manifold(m3d.Mesh(vert_properties=X.astype(np.float32), tri_verts=F.astype(np.uint32)))
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -414,6 +435,27 @@ class FlowerOfLife:
                 best = np.minimum(best, np.abs(np.hypot(x - cx, y - cy) - self.R))
         return best
 
+    def plain_petal_outlines(self, U, V):
+        """Distance to the outlines of the petals no crescent opens (both ends on non-primary points): the petals a
+        pierced sheet keeps whole, which a designer engraves so they read as petals."""
+        x, y, a, b = _lattice(U, V, self.R, self.rot_deg, self.offset)
+        i0, j0 = np.floor(a), np.floor(b)
+        best = np.full(np.broadcast(x, y).shape, np.inf)
+
+        def circle(ci, cj):
+            cx, cy = _pt(ci, cj, self.R)
+            return np.hypot(x - cx, y - cy) - self.R
+        for di in range(-2, 3):
+            for dj in range(-2, 3):
+                pi, pj = i0 + di, j0 + dj
+                for k in range(3):
+                    ei, ej = DIRS[k]
+                    keep = (np.mod(pi + 2 * pj, 3) != 0) & (np.mod(pi + ei + 2 * (pj + ej), 3) != 0)
+                    (c1i, c1j), (c2i, c2j) = DIRS[(k + 1) % 6], DIRS[(k - 1) % 6]
+                    L = np.maximum(circle(pi + c1i, pj + c1j), circle(pi + c2i, pj + c2j))
+                    best = np.where(keep, np.minimum(best, np.abs(L)), best)
+        return best
+
     def petals(self, U, V, inset: float = 0.0):
         """Signed distance-like field of every petal (vesica), shrunk by `inset` (negative inside a petal)."""
         x, y, a, b = _lattice(U, V, self.R, self.rot_deg, self.offset)
@@ -581,7 +623,8 @@ def pierced_plate(chart, outline, motif: FlowerOfLife, lo, hi, thickness: float 
     U2, V2 = np.meshgrid(u, v, indexing="ij")
     d_out = outline(U2, V2)
     d2 = np.maximum(d_out, -motif.holes(U2, V2))
-    lines = motif.lines(U2, V2) if engrave else None
+    lines = (motif.plain_petal_outlines(U2, V2) if hasattr(motif, "plain_petal_outlines") else motif.lines(U2, V2)) \
+        if engrave else None
     top = w0 + thickness
     if engrave:
         g = engrave * np.clip(1 - (lines / (0.5 * engrave_w)) ** 2, 0, None)
@@ -711,11 +754,9 @@ def decorated_plate(a: float, b: float, thickness: float, kind: str, depth: floa
         U2, V2 = np.meshgrid(u, v, indexing="ij")
         H = surface_height(kind, U2, V2, voxel, depth, scale, seed=seed) * np.clip(-outline(U2, V2) / 0.5, 0, 1)
         plate = relief_plate(ch, outline, H, lo, hi, thickness, 0.1, voxel)
-    rim = loop_solid(lambda t: ch.xyz((a - rim_r) * np.cos(2 * np.pi * t), (b - rim_r) * np.sin(2 * np.pi * t),
-                                      np.full_like(t, thickness - rim_r + 0.08)),
-                     lambda t: np.broadcast_to(ch.ez, (len(t), 3)),
-                     lambda V, W: np.hypot(V, W) - rim_r, (-rim_r - 0.1, -rim_r - 0.1), (rim_r + 0.1, rim_r + 0.1),
-                     voxel)
+    rim = tube_loop(lambda t: ch.xyz((a - rim_r) * np.cos(2 * np.pi * t), (b - rim_r) * np.sin(2 * np.pi * t),
+                                     np.full_like(t, thickness - rim_r + 0.08)),
+                    lambda t: np.broadcast_to(ch.ez, (len(t), 3)), rim_r)
     bail = m3d.Manifold.cylinder(1.0, 1.6, 1.6, 64, True).rotate([90.0, 0, 0]) - \
         m3d.Manifold.cylinder(2.0, 1.0, 1.0, 64, True).rotate([90.0, 0, 0])
     bail = bail.translate([0, -0.5 * thickness, b + 1.2])

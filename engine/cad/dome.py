@@ -14,9 +14,11 @@ gallery openwork or textured. One closed solid per part (manifold3d), unioned by
     rosette   cad.rosette.ribbed_rosette on the plate (n petals, ribbed cages, star cone, bead or seat)
 
 The defaults are the TAKIM 6 R designer ring's, measured on its sections (analysis/track_j/README.md): ID 18.6, plate
-24.2 x 30.8 (semi-axes 12.1 x 15.4) at z 10.9-11.2 twisted k 0.013, sheet 0.30, rim Ø 0.65, skirt 1.5 with a Ø 0.7
-foot bead, gallery from z 1 at x 10.35 (y ± 2.7) to the skirt, shank W 4.4 bottom → 5.4 shoulders, T 1.2 bottom
-→ 1.3, skin 0.35, lips 0.6, sizing bar ± 20°, a 10-petal rosette at (0.37, 0.68).
+24.2 x 30.8 (semi-axes 12.1 x 15.4) at z 10.9-11.2 twisted k 0.013, sheet 0.28 (reads 0.30 on sections), rim Ø 0.65
+(TAKIM's fans meet the rim directly: no skirt; skirt_h > 0 adds a wall with a foot bead), gallery from z 1 on the
+shank's skin (y ± 2.7) to the rim, shank W 4.4 bottom → 5.4 shoulders, T 1.2 bottom → 1.3, skin 0.28 and lips 0.45
+(the designer's 0.3-0.45 / 0.6, thinned so the ring weighs within 15 % of the designer's), sizing bar ± 20°, a
+10-petal rosette at (0.37, 0.68).
 
     parts, meta = dome_head(DOME)            # [(name, role, Manifold)], meta
 """
@@ -38,10 +40,10 @@ DOME = {
     "rim_d": 0.65, "skirt_h": 0.0, "skirt_t": 0.30, "foot_d": 0.70,
     # gallery
     "gallery": "openwork",        # openwork | pebble | hammered | bark | plain
-    "zb": 1.0, "xb": 10.35, "yb": 2.7, "a_in": 11.85, "fan_t": 0.30, "fan_foot": 1.2,
+    "zb": 1.0, "xb": 10.35, "yb": 2.7, "a_in": 11.85, "fan_t": 0.30, "fan_foot": 0.9,
     # shank
-    "w_bottom": 4.4, "w_shoulder": 5.4, "t_bottom": 1.2, "t_shoulder": 1.3, "skin": 0.30, "lip": 0.5,
-    "bar_deg": 20.0, "shoulder_deg": 76.0, "hollow": True,
+    "w_bottom": 4.4, "w_shoulder": 5.4, "t_bottom": 1.2, "t_shoulder": 1.3, "skin": 0.28, "lip": 0.45,
+    "bar_deg": 20.0, "shoulder_deg": 84.0, "hollow": True,
     # rosette
     "rosette": True, "n_petals": 10, "centre": "bead", "stone_d": None, "rosette_at": (0.37, 0.68),
     "rosette_scale": 1.0,
@@ -103,6 +105,8 @@ def build_rim(p, t: float):
         skirt = RL.rounded_slab(np.abs(W) - 0.5 * sk_t, V, -drop, 0.0, 0.08)
         foot = np.hypot(V + drop - foot_r, W) - foot_r
         return RL.smooth_union(RL.smooth_union(wire, skirt, 0.06), foot, 0.06)
+    if sk_h <= 0:  # the wire alone: an exact tube
+        return RL.tube_loop(curve, up, rim_r)
     r = max(rim_r, foot_r) + 0.1
     # the ellipse runs counter-clockwise seen from +Z: T x up points outward
     return RL.loop_solid(curve, up, profile, (-drop - 0.1, -r), (rim_r + 0.1, r), p["voxel"], outward=1.0)
@@ -148,6 +152,9 @@ class _Clipped:
 
     def lines(self, U, V):
         return self.m.lines(U, V)
+
+    def plain_petal_outlines(self, U, V):
+        return self.m.plain_petal_outlines(U, V)
 
     @property
     def line_w(self):
@@ -214,14 +221,24 @@ def build_fan(p, side: float):
             H = H - (H.max() if H.max() <= 0 else 0)
             H = H * np.clip(-d_out / 0.5, 0, 1)
     tt = t if H is None else 0.40   # a textured fan is a solid wall that carries its texture
+    # the foot: as thick as the band where it stands on the shank (down to the bore), thinning into the sheet over
+    # fan_foot, so the band's end and its channel's mouth sit inside one smooth foot (no step at the shoulder)
+    band_in = p["t_shoulder"] - 0.5 * p["skin"] - 0.5 * tt          # the band's depth inside the fan's mid-surface
+    s_ = np.clip((p["zb"] + p["fan_foot"] - V2) / p["fan_foot"], 0, 1)
+    W_LO = -0.5 * tt - band_in * (s_ * s_ * (3 - 2 * s_))           # smoothstep: tangent into the sheet
 
     def field(U, V, W, sl):
-        base = RL.rounded_slab(d2[sl][:, :, None], W, -0.5 * tt, 0.5 * tt + (0 if H is None else 0.35), 0.06)
+        w0 = W_LO[sl][:, :, None]
+        w1 = 0.5 * tt + (0 if H is None else 0.35)
+        r = 0.06
+        qx = d2[sl][:, :, None] + r
+        qw = np.abs(W - 0.5 * (w0 + w1)) - (0.5 * (w1 - w0) - r)
+        base = np.hypot(np.maximum(qx, 0), np.maximum(qw, 0)) + np.minimum(np.maximum(qx, qw), 0) - r
         if H is not None:
             base = np.maximum(base, W - (0.5 * tt + H[sl][:, :, None]))
         return base
     hi_w = 0.5 * tt + (0.4 if H is not None else 0.1)
-    return RL.chart_solid(ch, field, [lo[0], lo[1], -0.5 * tt - 0.1], [hi[0], hi[1], hi_w], vox)
+    return RL.chart_solid(ch, field, [lo[0], lo[1], -0.5 * tt - band_in - 0.1], [hi[0], hi[1], hi_w], vox)
 
 
 def build_shank(p):
@@ -276,6 +293,55 @@ def rosette_frame(p) -> np.ndarray:
     M = np.eye(4)
     M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = x, y, n, o
     return M
+
+
+TURN_REFINE_DEG = 1.0   # facets beside an edge turning more than this are split to MAX_EDGE_MM (refine_turning)
+
+
+KISS_MM = 2e-4   # separate_kisses: how far two touching sheets' shared positions are pulled apart (0.2 um)
+
+
+def separate_kisses(mesh, d: float = KISS_MM):
+    """Where two parts of the union only touch (a wire tangent to a plate), manifold3d keeps two vertices at one
+    position: right in memory, but an STL reader welds them into an edge of four faces. Every such vertex moves d
+    inward along its own normal, so the touching sheets sit 2 d apart and the delivered STL stays watertight."""
+    import trimesh
+    V = np.asarray(mesh.vertices, np.float64)
+    key = np.ascontiguousarray(V.astype(np.float32)).view(np.dtype((np.void, 12))).ravel()
+    _, inv, cnt = np.unique(key, return_inverse=True, return_counts=True)
+    dup = cnt[inv] > 1
+    if not dup.any():
+        return mesh
+    m = trimesh.Trimesh(V, mesh.faces, process=False)
+    N = m.vertex_normals
+    V = V.copy()
+    V[dup] -= d * N[dup]
+    return trimesh.Trimesh(V, mesh.faces, process=False)
+
+
+def finish_mesh(mesh):
+    """The dome's tessellation as delivered: refine_turning, then separate_kisses (cad.plan.to_mesh's mesh_post)."""
+    return separate_kisses(refine_turning(mesh))
+
+
+def refine_turning(mesh, max_edge: float = MAX_EDGE_MM, turn_deg: float = TURN_REFINE_DEG):
+    """Split (conforming longest-edge bisection, texture.bisect_local) every facet longer than max_edge that meets
+    a turning edge: a big flat facet beside a rounded edge then turns into it over facets the printer resolves
+    (detail_metrics' wide pairs), while flat fields keep their few big facets. Watertight in, watertight out."""
+    import texture as T
+    import trimesh
+    for _ in range(3):
+        adj = mesh.face_adjacency
+        turn = np.degrees(mesh.face_adjacency_angles) > turn_deg
+        e = np.asarray(mesh.edges_unique_length)[mesh.faces_unique_edges].max(1)
+        near = np.zeros(len(mesh.faces), bool)
+        near[adj[turn].ravel()] = True
+        mask = near & (e > max_edge)
+        if not mask.any():
+            break
+        mesh, _ = T.bisect_local(mesh, mask, max_edge)
+        mesh = trimesh.Trimesh(mesh.vertices, mesh.faces, process=False)
+    return mesh
 
 
 def dome_head(params: dict | None = None):

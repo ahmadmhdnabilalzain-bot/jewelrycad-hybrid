@@ -282,9 +282,42 @@ def bar(des: dict, eng: dict) -> dict:
     return J
 
 
+JUDGE_KEY = "TAKIM6R"
+VIEWS = ("hero", "top", "front", "side")
+
+
+def judge_sheet(designer_dir, engine_dir, engine_mesh, out) -> dict:
+    """J1's sheet (engine/cad/compare.sheet): the designer's hero render as the 'photo', the engine's renders from
+    the same cameras beside it, and both heroes in quarters at their own pixels. The answers are recorded against
+    the engine build's digest (compare.build_digest), so a new build is judged again."""
+    from cad import compare as C
+    path, sha = C.sheet(Path(designer_dir) / "hero.png", [Path(engine_dir) / f"{v}.png" for v in VIEWS], out)
+    digest = C.build_digest(load(engine_mesh))
+    return {"sheet": str(path), "sheet_sha": sha, "digest": digest}
+
+
+def judge_verdict(digest: str) -> dict:
+    """J1: the recorded answers for this build and their structural mismatches (compare.mismatches)."""
+    from cad import compare as C
+    data = json.loads(C.ANSWERS.read_text()) if C.ANSWERS.exists() else {}
+    ans = (data.get(JUDGE_KEY) or {}).get(digest)
+    if ans is None:
+        return {"answered": False, "pass": False}
+    mm = C.mismatches(ans)
+    return {"answered": True, "mismatches": mm, "pass": not mm, "notes": ans.get("notes")}
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
+    a3 = sub.add_parser("sheet")
+    a3.add_argument("designer_renders")
+    a3.add_argument("engine_renders")
+    a3.add_argument("engine_mesh")
+    a3.add_argument("out")
+    a4 = sub.add_parser("record")
+    a4.add_argument("digest")
+    a4.add_argument("answers")
     a1 = sub.add_parser("measure")
     a1.add_argument("mesh")
     a1.add_argument("--gate", action="store_true")
@@ -295,6 +328,14 @@ def main():
     a2.add_argument("--gate", action="store_true")
     a2.add_argument("--json")
     a = ap.parse_args()
+    if a.cmd == "sheet":
+        print(json.dumps(judge_sheet(a.designer_renders, a.engine_renders, a.engine_mesh, a.out)))
+        return
+    if a.cmd == "record":
+        from cad import compare as C
+        C.SessionProvider.record(JUDGE_KEY, a.digest, json.loads(Path(a.answers).read_text()))
+        print(json.dumps(judge_verdict(a.digest)))
+        return
     if a.cmd == "measure":
         out = measure(a.mesh, a.gate)
     else:
