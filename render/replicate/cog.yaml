@@ -6,7 +6,7 @@ build:
   gpu: true
   python_version: "3.13"  # the bpy 5.1.2 wheel is cp313 only (render/requirements.txt)
   python_requirements: requirements.txt
-  # headless bpy still links the X11/GL client libraries
+  # headless bpy still links the X11/GL client libraries (ldd of bpy 5.1.2's __init__.so, outside its own lib/)
   system_packages:
     - libx11-6
     - libxrender1
@@ -19,4 +19,10 @@ build:
     - libgl1
     - libegl1
     - libgomp1
+    - libxext6
+    - libxcb1
+    - libxau6
+    - libxdmcp6
+    - libuuid1
+    - libbsd0
 run: "predict.py:Runner"

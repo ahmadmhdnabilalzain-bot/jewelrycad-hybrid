@@ -23,6 +23,7 @@ HARDWARE = "gpu-l40s"
 # Replicate's public list price for the L40S (USD per second), for the estimate only: what is billed is on the
 # account's dashboard (a private model is also billed for its boot/setup time)
 L40S_USD_PER_S = 0.000975
+LOG_TAIL = 150  # lines of a failed prediction's logs printed to the job log (the artifact keeps them all)
 
 
 def ensure_model(c: RM.Replicate, owner: str) -> dict:
@@ -90,6 +91,9 @@ def main(argv=None):
         rec = run(c, Path(a.bundle), Path(a.out), a.timeout, a.model)
         print(json.dumps({k: rec.get(k) for k in ("id", "status", "error", "metrics", "cost_estimate_usd")}, indent=1))
         if rec.get("status") != "succeeded":
+            logs = (rec.get("logs") or "").splitlines()
+            print(f"--- prediction logs (last {min(LOG_TAIL, len(logs))} of {len(logs)} lines) ---")
+            print("\n".join(logs[-LOG_TAIL:]))
             sys.exit(1)
 
 

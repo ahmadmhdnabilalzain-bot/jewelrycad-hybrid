@@ -1876,6 +1876,24 @@ def design_verdict(views: list[dict]) -> dict:
     return {"verdict": "catalogue" if passed else "reject", "approval_views": ok}
 
 
+class BlenderError(subprocess.CalledProcessError):
+    """render/scene.py failed: the message carries the tail of its stderr (the Python traceback), so a remote
+    render's error says why without its logs (render/remote.py)."""
+
+    def __str__(self):
+        tail = "\n".join((self.stderr or "").strip().splitlines()[-40:])
+        return f"{super().__str__()}\n--- render/scene.py stderr (tail) ---\n{tail}"
+
+
+def run_scene(cmd: list[str]) -> None:
+    """Run Blender on a scene: stdout streams as before; stderr is kept, echoed, and put in the error on failure."""
+    p = subprocess.run(cmd, stderr=subprocess.PIPE, text=True, errors="replace")
+    if p.stderr:
+        sys.stderr.write(p.stderr)
+    if p.returncode:
+        raise BlenderError(p.returncode, cmd, stderr=p.stderr)
+
+
 def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True, vision=None) -> dict:
     """Render every view of `job` into out_dir (RGBA PNGs) and judge each one. Returns the report dict that is
     also written to out_dir/render_report.json. Each view goes through render_judge (pre-checks, gem containment
@@ -1893,7 +1911,7 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
         cfg["timings_out"] = str(work / "timings.json")
         (work / "scene.json").write_text(json.dumps(cfg))
         t1 = time.time()
-        subprocess.run(cmd + [str(work / "scene.json")], check=True)
+        run_scene(cmd + [str(work / "scene.json")])
         timings = json.loads((work / "timings.json").read_text())
         exposures, depths, turn = {}, {}, None
         mt = METALS[cfg["metal"]]

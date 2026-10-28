@@ -418,22 +418,23 @@ def setup_device(c) -> dict:
         return {"device": "CPU"}
     try:
         prefs = bpy.context.preferences.addons["cycles"].preferences
-    except (KeyError, AttributeError) as e:
+    except Exception as e:  # noqa: BLE001 — no GPU setup is ever a reason not to render
         print(f"[scene] no Cycles preferences ({e}): CPU", flush=True)
         return {"device": "CPU", "requested": want}
     for kind in (("OPTIX", "CUDA") if want == "GPU" else (want,)):
         try:
             prefs.compute_device_type = kind
             prefs.get_devices()
-        except (TypeError, ValueError, RuntimeError) as e:
-            print(f"[scene] {kind}: {e}", flush=True)
+            gpus = [d for d in prefs.devices if d.type == kind]
+            if not gpus:
+                continue
+            for d in prefs.devices:
+                d.use = d.type == kind  # the GPUs alone: a CPU thread beside them only slows the tiles down
+            c.device = "GPU"
+        except Exception as e:  # noqa: BLE001 — an enumeration that differs falls through to the next kind / the CPU
+            print(f"[scene] {kind}: {type(e).__name__}: {e}", flush=True)
+            c.device = "CPU"
             continue
-        gpus = [d for d in prefs.devices if d.type == kind]
-        if not gpus:
-            continue
-        for d in prefs.devices:
-            d.use = d.type == kind  # the GPUs alone: a CPU thread beside them only slows the tiles down
-        c.device = "GPU"
         names = [d.name for d in gpus]
         print(f"[scene] Cycles on {kind}: {names}", flush=True)
         return {"device": "GPU", "compute": kind, "gpus": names, "requested": want}
