@@ -19,7 +19,7 @@ How it is built (deterministic for a seed):
    exact field after a tangential relaxation (even triangles, no marching-cubes slivers), decimated, every edge
    split to the printer's detail edge, and checked as a manifold3d Manifold (one body, watertight).
 
-    w = leaf_web(length=39.5, width=19.0)              # the KOCANLı family: outline + midrib + veins + net
+    w = leaf_web(length=39.0, width=19.5)              # the KOCANLı family: outline + midrib + veins + net
     b = pendant(w, cupped(12.8), runner_side=-1)       # Built: watertight trimesh + manifold3d.Manifold
     b = from_params({"kind": "leaf", "runner": True, "runner_side": -1})   # the same, from an intent element
     dome_lattice(r=3.5) / panel_lattice(...)           # the same generator on a dome and on a ring shank panel
@@ -112,7 +112,7 @@ def leaf_spine(length, bend=2.5, curl=4.5, n=200):
     return np.c_[-bend * np.sin(np.pi * t) + curl * t ** 3, length / 2 - length * t], t
 
 
-def leaf_outline(length=39.5, width=19.0, bend=2.5, curl=4.5, belly=0.42, fullness=(0.6, 1.0), stem_w=0.6, n=200):
+def leaf_outline(length=39.0, width=19.5, bend=2.5, curl=6.0, belly=0.40, fullness=(0.85, 1.2), stem_w=0.6, n=200):
     """A closed leaf outline (CCW) round its spine: half-width W/2 * sin(pi t^q)^p, widest at t = `belly`, p running
     from fullness[0] at the stem (full shoulders) to fullness[1] at the tip (a point), a blunt stem of `stem_w`.
     Returns (outline, spine)."""
@@ -634,12 +634,12 @@ def web(region, rails=(), cell=1.5, irregularity=0.6, smoothness=3, seed=7, net_
                           "rail_d": rail_d})
 
 
-def leaf_web(length=39.5, width=19.0, bend=2.5, curl=6.0, cell=2.4, irregularity=0.8, veins=5, midrib=True,
+def leaf_web(length=39.0, width=19.5, bend=2.5, curl=6.0, cell=2.4, irregularity=0.8, veins=5, midrib=True,
              midrib_wave=0.35, seed=7, net_d=GAUGE["net"], outline_d=GAUGE["outline"], vein_d=GAUGE["vein"],
-             cup_radius=12.8, belly=0.40, vein_kw=None, smoothness=4, **kw):
+             cup_radius=12.8, belly=0.40, fullness=(0.85, 1.2), vein_kw=None, smoothness=4, **kw):
     """KOCANLı's family: a leaf outline, a (wavy) midrib from stem to tip, `veins` S-veins a side, the net between.
     The leaf is cupped across its width (radius `cup_radius`, None = flat)."""
-    O, S = leaf_outline(length, width, bend, curl, belly=belly)
+    O, S = leaf_outline(length, width, bend, curl, belly=belly, fullness=fullness)
     rails = []
     if midrib:
         T = np.gradient(S, axis=0)
@@ -652,7 +652,8 @@ def leaf_web(length=39.5, width=19.0, bend=2.5, curl=6.0, cell=2.4, irregularity
         M = np.vstack([S[0] + (M[0] - S[0]) * -0.2, M, S[-1] + (M[-1] - S[-1]) * -0.2])
         rails.append((smooth(M, 2), GAUGE["midrib"]))
         if veins:
-            hw = 0.5 * width * np.sin(np.pi * t ** (math.log(0.5) / math.log(belly))) ** (0.6 + 0.4 * t)
+            f = fullness[0] + (fullness[1] - fullness[0]) * t
+            hw = 0.5 * width * np.sin(np.pi * t ** (math.log(0.5) / math.log(belly))) ** f
             from shapely.geometry import LineString, Point, Polygon
             inner = Polygon(O).buffer(-(outline_d / 2 + vein_d + 0.4))   # a vein stops short of the outline
             for C in vein_curves(M, veins, half_w=np.interp(np.linspace(0, 1, len(M)), t, hw),
@@ -1071,13 +1072,17 @@ def as_part(b: Built, name="organic_lattice"):
 # The same generator on a dome and on a ring shank panel (I6)
 # --------------------------------------------------------------------------------------------------------------
 
-def dome_lattice(r=3.5, cell=1.3, net_d=0.25, rim_d=0.5, irregularity=0.6, seed=3, **kw):
-    """011's lattice hemisphere: a dome of radius r (0.25 wire, a 0.5 rim) filled with the organic net."""
+def dome_lattice(r=2.76, cell=1.1, net_d=0.25, rim_d=0.5, irregularity=0.6, seed=3, core=True, **kw):
+    """011's centre: a ball (radius r - net_d / 2, `core`) carrying a net of 0.25 wire over its upper half, a 0.5
+    rim at the equator; core=False: an open lattice dome of radius r. The ball is one more primitive of the same
+    field (a zero-length tube), so the net fuses onto it with the same fillet."""
     Rd = math.pi * r / 2
     a = np.linspace(0, 2 * np.pi, 180, endpoint=False)
     O = np.c_[Rd * np.cos(a), Rd * np.sin(a)]
     w = web(O, (), cell, irregularity, seed=seed, net_d=net_d, rail_d=rim_d)
-    w.meta.update({"outline": "dome", "r": r})
+    w.meta.update({"outline": "dome", "r": r, "core": core})
+    if core:   # 011 measured: ball R 2.63 under 0.25 wire (analysis/track_i)
+        w.extras.append(Wire(np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 1e-4]]), 2 * (r - net_d / 2), "core"))
     return build(w, hemisphere(r), **kw)
 
 
@@ -1096,7 +1101,7 @@ def panel_lattice(R=9.5, arc_deg=70.0, width=6.0, cell=1.6, net_d=0.3, rail_d=0.
 # From the design intent (cad.intent element "ornament.organic_lattice", built by cad.plan)
 # --------------------------------------------------------------------------------------------------------------
 
-LEAF_DEFAULT = {"length": 39.5, "width": 19.0, "bend": 2.5, "curl": 6.0, "cup_radius": 12.8}   # KOCANLı (A2)
+LEAF_DEFAULT = {"length": 39.0, "width": 19.5, "bend": 2.5, "curl": 6.0, "cup_radius": 12.8}   # KOCANLı (A2)
 
 
 def from_params(p: dict, faces: int | None = 600_000) -> Built:
@@ -1105,8 +1110,8 @@ def from_params(p: dict, faces: int | None = 600_000) -> Built:
     kind = p.get("kind", "leaf")
     common = {k: p[k] for k in ("cell", "irregularity", "seed") if k in p}
     if kind == "dome":
-        b = dome_lattice(r=p.get("r", 3.5), net_d=p.get("net_d", 0.25), rim_d=p.get("rail_d", 0.5), faces=faces,
-                         **common)
+        b = dome_lattice(r=p.get("r", 2.76), net_d=p.get("net_d", 0.25), rim_d=p.get("rail_d", 0.5),
+                         core=p.get("core", True), faces=faces, **common)
     elif kind == "shank_panel":
         b = panel_lattice(R=p["R"], arc_deg=p.get("arc_deg", 70.0), width=p.get("width", 6.0),
                           net_d=p.get("net_d", 0.3), rail_d=p.get("rail_d", 0.6), faces=faces, **common)

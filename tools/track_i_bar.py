@@ -188,22 +188,26 @@ def render(a):
     only, on CPU; then a 7 mm window round the same place on each (a 100 % crop of the nodes), side by side."""
     import trimesh
     out = Path(a.out)
-    ours, des = load(out / "ours_leaf.stl"), load(Path(a.designer) / DESIGNER)
-    gap = 28.0
-    pair = trimesh.util.concatenate([_standing(des, -gap / 2), _standing(ours, gap / 2)])
-    _render(pair, out / "render" / "pair", "KOCANLi | ours", a.views.split(","), a.preset)
-    print("pair rendered", flush=True)
-    c, h = (-4.0, 4.0), 3.5
-    crop = trimesh.util.concatenate([_standing(window(des, c, h), -h - 0.5), _standing(window(ours, c, h), h + 0.5)])
-    _render(crop, out / "render" / "crop", "KOCANLi | ours (7 mm window)", ["front"], a.preset)
-    print("crop rendered", flush=True)
-    if (Path(a.designer) / "011.stl").exists() and (out / "ours_dome.stl").exists():
+    parts = a.parts.split(",")
+    if "pair" in parts:
+        ours, des = load(out / "ours_leaf.stl"), load(Path(a.designer) / DESIGNER)
+        gap = 28.0
+        pair = trimesh.util.concatenate([_standing(des, -gap / 2), _standing(ours, gap / 2)])
+        _render(pair, out / "render" / "pair", "KOCANLi | ours", a.views.split(","), a.preset)
+        print("pair rendered", flush=True)
+        c, h = (-4.0, 4.0), 3.5
+        crop = trimesh.util.concatenate([_standing(window(des, c, h), -h - 0.5), _standing(window(ours, c, h), h + 0.5)])
+        _render(crop, out / "render" / "crop", "KOCANLi | ours (7 mm window)", ["front"], a.preset)
+        print("crop rendered", flush=True)
+    if "dome" in parts and (Path(a.designer) / "011.stl").exists() and (out / "ours_dome.stl").exists():
         # I6: 011's lattice hemisphere (the head's centre, its top 4.6 mm) beside our dome, one camera
         r11 = load(Path(a.designer) / "011.stl")
         lo, hi = r11.bounds
         c = (lo + hi) / 2
-        keep = (np.abs(r11.triangles_center[:, 0] - c[0]) < 4.2) & (np.abs(r11.triangles_center[:, 1] - c[1]) < 4.2) \
-            & (r11.triangles_center[:, 2] > hi[2] - 4.6)
+        T = r11.triangles_center
+        near = (np.abs(T[:, 0] - c[0]) < 4.2) & (np.abs(T[:, 1] - c[1]) < 4.2)
+        top = T[near, 2].max()                     # the dome's crown, under the petal tips
+        keep = near & (T[:, 2] > top - 4.6)
         d11 = r11.submesh([np.nonzero(keep)[0]], append=True)
         del r11
         dome = load(out / "ours_dome.stl")
@@ -213,7 +217,7 @@ def render(a):
         _render(pair, out / "render" / "dome_pair", "011 dome | ours", ["front", "high"], a.preset)
         print("dome pair rendered", flush=True)
     for nm in ("dome", "panel"):
-        if (out / f"ours_{nm}.stl").exists():
+        if "proofs" in parts and (out / f"ours_{nm}.stl").exists():
             m = load(out / f"ours_{nm}.stl")
             m.vertices = m.vertices @ FILE_TO_RENDER.T   # the dome's crown / the panel's outside to the camera
             _render(m, out / "render" / nm, nm, ["front", "hero"], a.preset)
@@ -228,6 +232,8 @@ def main():
     ap.add_argument("--faces", type=int, default=500_000)
     ap.add_argument("--preset", default="preview")
     ap.add_argument("--views", default="front,hero,side")
+    ap.add_argument("--parts", default="pair,dome,proofs", help="render: the KOCANLi pair (+ crop), the 011 dome pair, "
+                                                                "our dome / shank-panel proofs")
     a = ap.parse_args()
     {"build": build, "measure": measure, "render": render}[a.cmd](a)
 

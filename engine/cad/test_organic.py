@@ -108,13 +108,19 @@ print(f"solid: {len(m.faces)} faces, genus {b.meta['genus']}, wire Ø {dia:.3f},
       f"(hard union {p_hard:.1f}°)")
 
 # 3. surfaces: the same generator on a dome and a shank panel
-d = G.dome_lattice(r=2.5, cell=1.2, voxel=0.045)
-z = d.mesh.vertices[:, 2]
+d = G.dome_lattice(r=2.5, cell=1.2, voxel=0.045, core=False)
 assert d.mesh.is_watertight and abs(np.linalg.norm(d.mesh.vertices, axis=1).max() - 2.5 - 0.25) < 0.05
+assert d.meta["genus"] > 10, "an open lattice dome"
+# 011's centre: the net fused onto a ball (no opening through it: genus 0), the wires standing a wire proud
+db = G.dome_lattice(r=2.76, cell=1.1, voxel=0.045)
+rr = np.linalg.norm(db.mesh.vertices, axis=1)
+assert db.mesh.is_watertight and db.meta["genus"] == 0 and db.manifold.volume() > 4 / 3 * math.pi * 2.6 ** 3
+assert abs(np.percentile(rr[db.mesh.vertices[:, 2] > 0.5], 99) - (2.76 + 0.125)) < 0.03
 p = G.panel_lattice(R=9.5, arc_deg=40, width=4.0, cell=1.3, voxel=0.045)
 r = np.hypot(p.mesh.vertices[:, 0], p.mesh.vertices[:, 2])
 assert p.mesh.is_watertight and abs(r.min() - (9.5 - 0.3)) < 0.05 and abs(r.max() - (9.5 + 0.3)) < 0.05
-print(f"dome r 2.5: genus {d.meta['genus']}; shank panel: genus {p.meta['genus']}")
+print(f"open dome r 2.5: genus {d.meta['genus']}; 011's ball dome: genus {db.meta['genus']}; shank panel: genus "
+      f"{p.meta['genus']}")
 
 # 4. the reading -> intent -> plan: "vein filigree" on a leaf drop builds one pendant body with its bail
 import design_spec as D  # noqa: E402

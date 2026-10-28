@@ -1410,7 +1410,7 @@ def organic_ornaments(spec, bandinfo, elements, report):
     top = th <= 40
     w = float(np.median(np.asarray(sh.path["w"], float)[top]))
     r_out = float(np.median(np.asarray(sh.path["r_in"], float)[top] + np.asarray(sh.path["t"], float)[top]))
-    params = {"kind": "shank_panel", "R": round(r_out + 0.1, 3), "arc_deg": 70.0, "width": round(max(w, 3.0), 3),
+    params = {"kind": "shank_panel", "R": round(r_out + 0.1, 3), "arc_deg": 70.0, "width": round(w, 3),
               "cell": 1.4, "net_d": 0.30, "rail_d": 0.60, "seed": 5}
     report.append({"element": "organic_lattice", "photo": why, "sketch": "-",
                    "intent": f"an organic net panel (0.30 wire, 0.60 rails, cell 1.4) over the shank's top "
@@ -1423,7 +1423,7 @@ def organic_ornaments(spec, bandinfo, elements, report):
 def lattice_intent(spec, *, karat: int = 18, size_mm=None) -> DesignIntent:
     """A pendant / earring / necklace drop read as an organic lattice: the outline (a leaf when the reading names
     leaves, a drop otherwise) filled with the vein web, a bail loop at the top. Proportions: KOCANLı (the designer's
-    leaf drop, analysis/A2_designer_sets): 39.5 x 19 leaf, 0.30 net, 0.65 outline and midrib, 0.50 veins, cupped on
+    leaf drop, analysis/A2_designer_sets): 39 x 19.5 leaf, 0.30 net, 0.65 outline and midrib, 0.50 veins, cupped on
     R 12.8, a 3.4 OD bail of 0.65 wire."""
     from cad import organic as G
     why = organic_lattice_reading(spec)

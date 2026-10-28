@@ -1460,6 +1460,9 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
             if any(x["template"] == "ornament.flower" for x in d["elements"]):
                 report.append({"element": e["name"], "built": "the flowers are the motif"})
                 continue
+            if any(x["template"] == "ornament.organic_lattice" for x in d["elements"]):
+                report.append({"element": e["name"], "built": "the organic lattice is the openwork"})
+                continue
             part, feet = build_motif(d, e)
             asm.add(part)
             asm.add(build_posts(d, feet, e["name"], 1.0))
