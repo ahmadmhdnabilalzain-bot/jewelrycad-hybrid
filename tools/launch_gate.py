@@ -176,8 +176,10 @@ def pick_stone(spec, karat=KARAT) -> str:
         return 'cz'
 
 
-def run(design_id: str, src_dir: Path, out_dir: Path, vision_mode: str = 'recorded', guarded=None) -> dict:
-    """One gate design through the whole guarded job on its cached mesh (0 Tripo calls)."""
+def run(design_id: str, src_dir: Path, out_dir: Path, vision_mode: str = 'recorded', guarded=None,
+        job_kwargs: dict | None = None) -> dict:
+    """One gate design through the whole guarded job on its cached mesh (0 Tripo calls). job_kwargs go to run_job
+    (e.g. {'cad': True}: the full-CAD path, #334; tools/launch_gate_local.py --cad)."""
     import judge
     import retry
     import understand as U
@@ -208,7 +210,7 @@ def run(design_id: str, src_dir: Path, out_dir: Path, vision_mode: str = 'record
             photo, RING_SIZE, KARAT, WEIGHT, stone, out_dir / 'job', glb=glb, vision=vision, vision_key=design_id,
             max_tripo_calls=0, escalation_tripo_calls=0, max_seconds=MAX_SECONDS, record_regression=True,
             spec_key=design_id, detail_reading=detail_reading_for(design_id),
-            understand_provider=reader, design=design_id, blocks=p['blocks'])
+            understand_provider=reader, design=design_id, blocks=p['blocks'], **(job_kwargs or {}))
         status = rep['status']
         res.update(outcome={'delivered': 'pass', 'declined': 'declined_photo'}.get(status, 'escalated'),
                    status=status, failing=rep.get('failing', []), stone_type=stone, vision=vsrc,
@@ -219,7 +221,7 @@ def run(design_id: str, src_dir: Path, out_dir: Path, vision_mode: str = 'record
                                       []),
                    requests=rep.get('requests'), follow_up=rep.get('follow_up'),
                    regression_item=rep.get('regression_item'), reasons=rep.get('reasons', {}),
-                   stopped=rep.get('stopped'))
+                   stopped=rep.get('stopped'), job_kwargs=job_kwargs or None)
     except FileNotFoundError as e:
         res.update(outcome='not_runnable', status='not_runnable', failing=[], reason=str(e))
     except Exception as e:  # the runner crashed: a failure of the gate run, recorded as such

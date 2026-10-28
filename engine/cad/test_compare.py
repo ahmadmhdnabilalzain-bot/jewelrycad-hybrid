@@ -56,6 +56,10 @@ def test_mismatches_and_corrections():
     # a cluster outline no builder can redraw yet: escalated, never dropped
     ov3, open3 = C.corrections([{"key": "head_outline", "photo": "marquise", "cad": "cross"}], ANSWERS["photo"])
     assert not ov3 and open3 and open3[0]["key"] == "head_outline"
+    # a centre the photo shows kite-set: the intent turns it (DesignSpec orientation)
+    ov4, open4 = C.corrections([{"key": "centre_orientation", "photo": "kite", "cad": "north_south"}],
+                               {**ANSWERS["photo"], "centre_orientation": "kite"})
+    assert ov4 == {"orientation": "kite"} and not open4, (ov4, open4)
 
 
 def test_the_reading_alone_is_wrong_and_the_judge_fixes_it():

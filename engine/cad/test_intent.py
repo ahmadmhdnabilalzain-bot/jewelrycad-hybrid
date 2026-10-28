@@ -212,24 +212,69 @@ assert cur["w_rel"][0] > cur["w_rel"][-1] and abs(cur["w_rel"][-1] - 1) < 0.15, 
 cur = I.curve_template("fashion_thin")
 assert cur["w_rel"][0] < 1.0, cur
 
-# 7. round 1's lessons (DESIGN_INTENT.md): a sketch band inside the designer's range and a plausible sketch head height
-#    win; a Tripo spike (head 0.95 x ID) does not; the culet floor always holds
+# 7. round 1's lessons (DESIGN_INTENT.md): a sketch band inside the designer's range and a sketch head height inside
+#    the training rings' range win (above it, the training rings' highest: the blind files feed no rule); a Tripo spike (head 0.95 x ID) does not; the culet floor always holds
 import trimesh  # noqa: E402
 ann = trimesh.creation.annulus(ID / 2, ID / 2 + 2.3, 3.0, transform=trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
 pts7, _, _ = F.samples(ann)
 prof7 = F.profile(pts7, ID)
-for top, want in ((10.2, 10.2), (0.95 * ID, None)):
+cap7 = I.train_top_max("solitaire_flat_band", s1) * ID  # the training rings' highest head (rings.json)
+for top, want in ((6.9, 6.9), (10.2, cap7), (0.95 * ID, None)):
     f7 = F.Fit(ID, prof7, F.Head(40, 40, top, 12.0, 12.0, 2.3), [], {}, {"x": 1.0, "y": 1.0}, [], stone_scale=1.0)
     it = I.design_intent(s1, f7, id_mm=ID)
     check_common(it)
     assert abs(it.expect["bottom_w"] - 3.0) < 0.1 and it.element("shank").decisions["bottom_w_sketch"].by == "sketch"
     assert it.expect["bottom_t"] >= 1.7  # the solitaire floor is not undone by a thinner sketch
     h = it.element("centre_setting").decisions["height"]
-    if want:
-        assert abs(it.expect["head_top"] - want) < 0.05 and h.by == "sketch", (it.expect, h)
+    if want:  # a sketch head inside the training range wins; above it, the training rings' highest
+        assert abs(it.expect["head_top"] - want) < 0.05 and h.by == ("sketch" if top <= cap7 else "designer"), \
+            (it.expect, h)
     else:
         assert h.by == "designer" and it.expect["head_top"] < 0.85 * ID, (it.expect, h)
     c = next(s_ for s_ in it.stones if s_.group == 0)
     assert c.position[2] - ID / 2 - I.PAVILION["round"] * c.size_mm[0] >= 0.8 + 1.7 / 2 - 1e-6  # culet clears
+
+# 8. track H bar: the melee rule (a halo / pave row read too large is sized by the designers' caps) and the hidden
+#    sides (back, underside, gallery specified; every element joined to the band; every surface crisp or flowing)
+s8 = spec(stones=[
+    {"role": "centre", "shape": "round", "count": 1, "arrangement": "single", "setting": "bezel", "size_rel": 0.47},
+    {"role": "halo", "shape": "round", "count": 18, "arrangement": "halo", "setting": "pave", "size_rel": 0.09},
+    {"role": "accent", "shape": "round", "count": 14, "arrangement": "row", "setting": "pave", "size_rel": 0.10}])
+it = I.design_intent(s8, None, id_mm=ID)
+check_common(it)
+for part in ("halo", "shank"):
+    d = {s_.size_mm[0] for s_ in it.stones if s_.part == part}
+    assert d and max(d) <= I.MELEE_OVER_ID * ID + 0.05, (part, d)  # read 1.56 / 1.73, capped at 0.07 x ID
+s8b = spec(stones=[dict(s8.stones[0].__dict__), {**s8.stones[1].__dict__, "confidence": 0.9}])
+assert {s_.size_mm[0] for s_ in I.design_intent(s8b, None, id_mm=ID).stones if s_.part == "halo"} == {1.6}  # sure: kept
+assert {"back", "underside", "gallery", "joins"} <= set(it.sides) and it.sides["back"]["plain"]
+names = {e.name for e in it.elements}
+reach, todo = {"shank"}, ["shank"]
+while todo:
+    n = todo.pop()
+    for j in it.joints:
+        for a, b in ((j.a, j.b), (j.b, j.a)):
+            if a == n and b not in reach:
+                reach.add(b)
+                todo.append(b)
+assert reach == names, (names - reach)
+assert all(e.surface["character"] in ("crisp", "flowing") for e in it.elements)
+assert it.element("halo").surface["character"] == "crisp" and it.element("shank").surface["character"] == "flowing"
+
+# 9. a kite-set princess (DesignSpec orientation): the centre turned 45 deg about its table normal, its halo with it
+s9 = spec(stones=[
+    {"role": "centre", "shape": "princess", "count": 1, "arrangement": "single", "setting": "prong", "size_rel": 0.4,
+     "prongs": 4, "orientation": "kite"},
+    {"role": "halo", "shape": "round", "count": 24, "arrangement": "halo", "setting": "pave", "size_rel": 0.07}])
+it = I.design_intent(s9, None, id_mm=ID)
+check_common(it)
+c9 = next(s_ for s_ in it.stones if s_.group == 0)
+assert c9.x_axis and abs(abs(c9.x_axis[0]) - abs(c9.x_axis[1])) < 1e-6, c9.x_axis
+assert it.element("centre_setting").decisions["orientation"].decided == "kite"
+h9 = np.array([s_.position[:2] for s_ in it.stones if s_.part == "halo"])
+far = h9[np.argmax(np.linalg.norm(h9, axis=1))]  # the halo's corners now lie on the diagonals of the turned square
+assert abs(abs(far[0]) - abs(far[1])) > 0.5 * np.linalg.norm(far), far  # i.e. near the axes, not the 45 deg lines
+s9b = spec(stones=[dict(s9.stones[0].__dict__, orientation=None), dict(s9.stones[1].__dict__)])
+assert next(s_ for s_ in I.design_intent(s9b, None, id_mm=ID).stones if s_.group == 0).x_axis is None
 
 print("test_intent: all checks passed")

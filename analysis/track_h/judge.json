@@ -1,0 +1,122 @@
+{
+ "about": "H5 (track H bar): the session's judge.py rubric v3 scores of each sample's latest photo-vs-CAD sheet (tools/cad_compare.py); tools/track_h_bar.py takes the verdict from judge.rubric_verdict",
+ "H1": {
+  "sheet": "data/h/compare/H1/compare/round_2/sheet.jpg",
+  "sheet_sha": "e5272dbfb1d5f124",
+  "round": 2,
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 2,
+   "legibility": 4,
+   "signature": 4
+  },
+  "verdict": "match",
+  "reason": "a bezel halo solitaire flush on wide flared shoulders with a stone row down each shoulder, as the photo; details: a stub under the halo at the shoulder joint and bead-set (not claw-set) shoulder stones"
+ },
+ "H2": {
+  "sheet": "data/h/compare/H2/compare/round_0/sheet.jpg",
+  "sheet_sha": "4d7078801f2647ed",
+  "round": 0,
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4
+  },
+  "verdict": "match",
+  "reason": "a thin bypass whose passes frame an eye with an 8-stone leaf cluster, as the photo; the cluster stands higher than the photo's and the upper pass waves less"
+ },
+ "H3": {
+  "sheet": "data/h/compare/H3/compare/round_0/sheet.jpg",
+  "sheet_sha": "a6f61146573b49cb",
+  "round": 0,
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 2,
+   "details": 2,
+   "legibility": 4,
+   "signature": 3
+  },
+  "verdict": "partial",
+  "reason": "a butterfly on a thin band with stone-set wing outlines, but flat, oversized and heavy-walled where the photo's wings are open, raised wire loops"
+ },
+ "H6": {
+  "sheet": "data/h/compare6/H6/compare/round_1/sheet.jpg",
+  "sheet_sha": "da4b4e49139ed197",
+  "round": 1,
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4
+  },
+  "verdict": "match",
+  "reason": "a kite-set princess in four claws on the axes over a thin pave band running half way round, as the photo; the pave a little small, the head a little tall"
+ },
+ "W1": {
+  "sheet": "data/h/compare/W1/compare/round_0/sheet.jpg",
+  "sheet_sha": "321b22bba859e280",
+  "round": 0,
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 2,
+   "legibility": 4,
+   "signature": 3
+  },
+  "verdict": "partial",
+  "reason": "the spiral wrap of five pave passes with five 5-petal flowers and back bars, as the photo; the flowers stand on blocky posts and their petals are thin star arms"
+ },
+ "W2": {
+  "sheet": "data/h/compare/W2/compare/round_0/sheet.jpg",
+  "sheet_sha": "30fd45134f7891a9",
+  "round": 0,
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 3,
+   "stone_layout": 2,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 3
+  },
+  "verdict": "partial",
+  "reason": "a ten-oval cluster on rope split shoulders, but flat and sparse with gaps where the photo's is a dense domed navette raised on the ropes"
+ },
+ "W3": {
+  "sheet": "data/h/compare/W3/compare/round_1/sheet.jpg",
+  "sheet_sha": "1be6be42e9cea2b9",
+  "round": 1,
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4
+  },
+  "verdict": "match",
+  "reason": "an elongated cushion in four claws inside a pave halo, seated on the shoulders of a thin pave band, as the photo; the head a little higher, short posts under the halo"
+ }
+}

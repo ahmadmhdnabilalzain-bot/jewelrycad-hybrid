@@ -229,7 +229,8 @@
      "CONV §2",
      "recommend.shank_params"
     ],
-    "family": "classic"
+    "family": "classic",
+    "character": "flowing"
    },
    "hidden": [
     "the fork is a smooth Y, never a T: both wires' inner edges meet in a radius >= 0.5 (CONV §4 gauges)",
@@ -292,9 +293,10 @@
    "template": "shank.split.arm",
    "component": "shanks",
    "params": {
-    "wire_w": 2.096,
-    "wire_t": 1.9,
-    "offset_at_head": -2.953
+    "wire_w": 1.3,
+    "wire_t": 1.0,
+    "offset_at_head": -2.555,
+    "rope": true
    },
    "path": {
     "theta": [
@@ -337,18 +339,18 @@
      180
     ],
     "w": [
-     2.096,
-     2.182,
-     2.43,
-     2.811,
-     3.29,
-     2.212,
-     2.209,
-     2.221,
-     2.802,
-     2.894,
-     2.96,
-     3.013,
+     1.3,
+     1.3,
+     1.3,
+     1.3,
+     1.3,
+     1.311,
+     1.408,
+     1.574,
+     2.128,
+     2.488,
+     2.791,
+     2.991,
      3.037,
      3.082,
      3.127,
@@ -376,18 +378,18 @@
      3.812
     ],
     "t": [
-     2.47,
-     2.454,
-     2.438,
-     2.423,
-     2.407,
-     1.909,
-     1.91,
-     1.91,
-     1.951,
-     1.948,
-     1.946,
-     1.943,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.009,
+     1.098,
+     1.254,
+     1.465,
+     1.665,
+     1.831,
+     1.929,
      1.941,
      1.938,
      1.936,
@@ -415,18 +417,18 @@
      1.899
     ],
     "y": [
-     -2.953,
-     -2.898,
-     -2.738,
-     -2.484,
-     -2.156,
-     -1.777,
-     -1.376,
-     -0.982,
-     -0.625,
-     -0.331,
-     -0.122,
-     -0.014,
+     -2.555,
+     -2.555,
+     -2.555,
+     -2.555,
+     -2.555,
+     -2.53,
+     -2.282,
+     -1.843,
+     -1.305,
+     -0.763,
+     -0.31,
+     -0.038,
      -0.0,
      -0.0,
      -0.0,
@@ -502,7 +504,8 @@
      "CONV §2",
      "recommend.shank_params"
     ],
-    "family": "classic"
+    "family": "classic",
+    "character": "flowing"
    },
    "hidden": [],
    "decisions": {}
@@ -513,9 +516,10 @@
    "template": "shank.split.arm",
    "component": "shanks",
    "params": {
-    "wire_w": 2.096,
-    "wire_t": 1.9,
-    "offset_at_head": 2.953
+    "wire_w": 1.3,
+    "wire_t": 1.0,
+    "offset_at_head": 2.555,
+    "rope": true
    },
    "path": {
     "theta": [
@@ -558,18 +562,18 @@
      180
     ],
     "w": [
-     2.096,
-     2.182,
-     2.43,
-     2.811,
-     3.29,
-     2.212,
-     2.209,
-     2.221,
-     2.802,
-     2.894,
-     2.96,
-     3.013,
+     1.3,
+     1.3,
+     1.3,
+     1.3,
+     1.3,
+     1.311,
+     1.408,
+     1.574,
+     2.128,
+     2.488,
+     2.791,
+     2.991,
      3.037,
      3.082,
      3.127,
@@ -597,18 +601,18 @@
      3.812
     ],
     "t": [
-     2.47,
-     2.454,
-     2.438,
-     2.423,
-     2.407,
-     1.909,
-     1.91,
-     1.91,
-     1.951,
-     1.948,
-     1.946,
-     1.943,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.009,
+     1.098,
+     1.254,
+     1.465,
+     1.665,
+     1.831,
+     1.929,
      1.941,
      1.938,
      1.936,
@@ -636,18 +640,18 @@
      1.899
     ],
     "y": [
-     2.953,
-     2.898,
-     2.738,
-     2.484,
-     2.156,
-     1.777,
-     1.376,
-     0.982,
-     0.625,
-     0.331,
-     0.122,
-     0.014,
+     2.555,
+     2.555,
+     2.555,
+     2.555,
+     2.555,
+     2.53,
+     2.282,
+     1.843,
+     1.305,
+     0.763,
+     0.31,
+     0.038,
      0.0,
      0.0,
      0.0,
@@ -723,7 +727,8 @@
      "CONV §2",
      "recommend.shank_params"
     ],
-    "family": "classic"
+    "family": "classic",
+    "character": "flowing"
    },
    "hidden": [],
    "decisions": {}
@@ -758,7 +763,9 @@
     "edges": "crisp_claws_soft_basket",
     "source": [
      "GROUP_rosegold §2"
-    ]
+    ],
+    "character": "flowing",
+    "edge_radius": 0.15
    },
    "hidden": [
     "basket of rails under the cluster, open between them (light + weight)",
@@ -813,7 +820,8 @@
      "CONV §2",
      "recommend.shank_params"
     ],
-    "family": "classic"
+    "family": "classic",
+    "character": "flowing"
    },
    "hidden": [
     "open basket under the cluster"
@@ -828,8 +836,8 @@
    "params": {
     "carrier": "arm_1",
     "strands": 2,
-    "wire_d": 0.943,
-    "twist_pitch": 2.357,
+    "wire_d": 1.3,
+    "twist_pitch": 3.25,
     "from_deg": 0,
     "to_deg": 57.5
    },
@@ -874,18 +882,18 @@
      180
     ],
     "w": [
-     2.096,
-     2.182,
-     2.43,
-     2.811,
-     3.29,
-     2.212,
-     2.209,
-     2.221,
-     2.802,
-     2.894,
-     2.96,
-     3.013,
+     1.3,
+     1.3,
+     1.3,
+     1.3,
+     1.3,
+     1.311,
+     1.408,
+     1.574,
+     2.128,
+     2.488,
+     2.791,
+     2.991,
      3.037,
      3.082,
      3.127,
@@ -913,18 +921,18 @@
      3.812
     ],
     "t": [
-     2.47,
-     2.454,
-     2.438,
-     2.423,
-     2.407,
-     1.909,
-     1.91,
-     1.91,
-     1.951,
-     1.948,
-     1.946,
-     1.943,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.009,
+     1.098,
+     1.254,
+     1.465,
+     1.665,
+     1.831,
+     1.929,
      1.941,
      1.938,
      1.936,
@@ -952,18 +960,18 @@
      1.899
     ],
     "y": [
-     -2.953,
-     -2.898,
-     -2.738,
-     -2.484,
-     -2.156,
-     -1.777,
-     -1.376,
-     -0.982,
-     -0.625,
-     -0.331,
-     -0.122,
-     -0.014,
+     -2.555,
+     -2.555,
+     -2.555,
+     -2.555,
+     -2.555,
+     -2.53,
+     -2.282,
+     -1.843,
+     -1.305,
+     -0.763,
+     -0.31,
+     -0.038,
      -0.0,
      -0.0,
      -0.0,
@@ -1036,7 +1044,9 @@
     "note": "twisted 2-3 strand wire, pitch ~2.5 x wire",
     "source": [
      "knowledge/expert/design_vocabulary/techniques.yaml twisted_wire.rope"
-    ]
+    ],
+    "character": "flowing",
+    "edge_radius": 0.15
    },
    "hidden": [],
    "decisions": {}
@@ -1049,8 +1059,8 @@
    "params": {
     "carrier": "arm_2",
     "strands": 2,
-    "wire_d": 0.943,
-    "twist_pitch": 2.357,
+    "wire_d": 1.3,
+    "twist_pitch": 3.25,
     "from_deg": 0,
     "to_deg": 57.5
    },
@@ -1095,18 +1105,18 @@
      180
     ],
     "w": [
-     2.096,
-     2.182,
-     2.43,
-     2.811,
-     3.29,
-     2.212,
-     2.209,
-     2.221,
-     2.802,
-     2.894,
-     2.96,
-     3.013,
+     1.3,
+     1.3,
+     1.3,
+     1.3,
+     1.3,
+     1.311,
+     1.408,
+     1.574,
+     2.128,
+     2.488,
+     2.791,
+     2.991,
      3.037,
      3.082,
      3.127,
@@ -1134,18 +1144,18 @@
      3.812
     ],
     "t": [
-     2.47,
-     2.454,
-     2.438,
-     2.423,
-     2.407,
-     1.909,
-     1.91,
-     1.91,
-     1.951,
-     1.948,
-     1.946,
-     1.943,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.009,
+     1.098,
+     1.254,
+     1.465,
+     1.665,
+     1.831,
+     1.929,
      1.941,
      1.938,
      1.936,
@@ -1173,18 +1183,18 @@
      1.899
     ],
     "y": [
-     2.953,
-     2.898,
-     2.738,
-     2.484,
-     2.156,
-     1.777,
-     1.376,
-     0.982,
-     0.625,
-     0.331,
-     0.122,
-     0.014,
+     2.555,
+     2.555,
+     2.555,
+     2.555,
+     2.555,
+     2.53,
+     2.282,
+     1.843,
+     1.305,
+     0.763,
+     0.31,
+     0.038,
      0.0,
      0.0,
      0.0,
@@ -1257,7 +1267,9 @@
     "note": "twisted 2-3 strand wire, pitch ~2.5 x wire",
     "source": [
      "knowledge/expert/design_vocabulary/techniques.yaml twisted_wire.rope"
-    ]
+    ],
+    "character": "flowing",
+    "edge_radius": 0.15
    },
    "hidden": [],
    "decisions": {}
@@ -1323,6 +1335,22 @@
     "sink": 0.1
    },
    "source": "grammar.yaml joints.weld"
+  },
+  {
+   "a": "cluster_gallery",
+   "b": "arm_1",
+   "kind": "shoulder_blend",
+   "theta_deg": null,
+   "params": {},
+   "source": "grammar.yaml joints.shoulder_blend"
+  },
+  {
+   "a": "cluster_gallery",
+   "b": "arm_2",
+   "kind": "shoulder_blend",
+   "theta_deg": null,
+   "params": {},
+   "source": "grammar.yaml joints.shoulder_blend"
   }
  ],
  "stones": [
@@ -1626,6 +1654,20 @@
    "sketch": "a lumpy band (texture not resolvable)",
    "intent": "a 2-strand rope wire on each of 2 wire(s), pitch 2.5 x wire",
    "why": "grammar.yaml surfaces.rope"
+  },
+  {
+   "element": "arm_1 joint",
+   "photo": "hidden",
+   "sketch": "-",
+   "intent": "shoulder_blend to cluster_gallery",
+   "why": "the wire flows into the head's underside"
+  },
+  {
+   "element": "arm_2 joint",
+   "photo": "hidden",
+   "sketch": "-",
+   "intent": "shoulder_blend to cluster_gallery",
+   "why": "the wire flows into the head's underside"
   }
  ],
  "notes": [
@@ -1634,13 +1676,53 @@
   "fit: stone scale vs the reading: x1.18 (the sketch's stones over the photo's proportion to the finger)",
   "fit: group 0 (side oval x10): 8 candidates, 10 placed (2 mirrored)"
  ],
+ "sides": {
+  "back": {
+   "section": "3.81 W x 1.9 T, profile.d_shape",
+   "from_deg": 135.0,
+   "plain": true,
+   "spec": "plain solid sizing segment, flat bore, edges rounded 0.15 (CONV §2 resize rule)",
+   "source": "CONV §2"
+  },
+  "underside": {
+   "parts": [
+    {
+     "element": "cluster",
+     "above_finger_mm": 4.255,
+     "spec": "basket of rails under the cluster, open between them (light + weight); cups OD = stone, bores 0.41-0.5 x stone, cone to 0.74 x stone over 0.19 (GROUP_rosegold §2 cluster of 7)"
+    }
+   ],
+   "bore": "flat bore, comfort edges (CONV §2)",
+   "source": "grammar.yaml heads.*.hidden"
+  },
+  "gallery": {
+   "element": "cluster_gallery",
+   "spec": "open basket under the cluster",
+   "params": {
+    "rails": "under every row",
+    "above_finger": 0.55,
+    "wire": 0.8
+   }
+  },
+  "joins": [
+   "shank - arm_1: fork",
+   "shank - arm_2: fork",
+   "cluster_gallery - cluster: weld",
+   "shank - cluster_gallery: shoulder_blend",
+   "arm_1 - rope_arm_1: weld",
+   "arm_2 - rope_arm_2: weld",
+   "cluster_gallery - arm_1: shoulder_blend",
+   "cluster_gallery - arm_2: shoulder_blend"
+  ]
+ },
+ "archetype": "split_pear_cocktail",
  "inputs": {
   "key": "W2",
   "glb": null,
   "fit": "W2.fit.json",
-  "photo": "W2_photo.jpg",
+  "photo": null,
   "us": 7.0,
   "sketch_used": true,
-  "seconds": 2.5
+  "seconds": 2.3
  }
 }

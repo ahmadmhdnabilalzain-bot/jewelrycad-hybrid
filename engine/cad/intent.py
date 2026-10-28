@@ -54,6 +54,8 @@ OUTLINE_POWER = {"round": 2.0, "oval": 2.0, "cushion": 3.5, "princess": 8.0, "as
                  "radiant": 6.0}
 SKETCH_BAND_W = (0.6, 1.7)   # a sketch's bottom W this far from the designer's is still the photo's band
 SKETCH_BAND_T = (0.7, 1.6)   # T is where Tripo lumps (W2's rope read 1.96x): a tighter window
+ORIENT_TURN_DEG = {"kite": 45.0}  # a stone's turn about its table normal by DesignSpec orientation
+THIN_STOCK_W_MAX = 1.62      # CONV §2 / recommend.FAMILY['thin']: the widest designer stock half-shank
 SKETCH_TOP_MAX = 0.85        # x ID: a sketch head top above this is a Tripo spike, not the photo's head
 SOLITAIRE_STONE_MM = 5.0  # a centre this wide is solitaire-class: its shank is the classic one
 SOLITAIRE_T = (1.7, 2.1)  # CONV §2 classic/solitaire shank bottom T
@@ -135,6 +137,8 @@ class DesignIntent:
     expect: dict = field(default_factory=dict)   # the measurements the built piece must show (fit's terms)
     report: list = field(default_factory=list)   # per element: photo shows / sketch gave / intent decided
     notes: list = field(default_factory=list)
+    sides: dict = field(default_factory=dict)    # the hidden sides: back, underside, gallery, joins (complete_sides)
+    archetype: str = ""                          # recommend.archetype after statement_archetype: the designer family
 
     def element(self, name: str) -> Element:
         return next(e for e in self.elements if e.name == name)
@@ -230,6 +234,20 @@ def curve_template(archetype: str, spec=None) -> dict:
         t = [float(np.clip(m, 0.4, 3.0)) if np.isfinite(m) else d for m, d in zip(mt, t)]
         src = f"rings.json median of {sorted(ex)} outside their heads; {src} under the head"
     return {"name": name, "w_rel": w, "t_rel": t, "source": src}
+
+
+def train_top_max(archetype: str, spec=None) -> float:
+    """The highest head top over the ID among the training rings of this archetype (rings.json, never the blind
+    designer files); with fewer than two such rings, no cap (SKETCH_TOP_MAX)."""
+    tops = [r["head"]["top_id"] for r in exemplars(archetype, spec).values()]
+    return max(tops) if len(tops) >= 2 else SKETCH_TOP_MAX
+
+
+def train_w_max(archetype: str, spec=None) -> float | None:
+    """The widest bottom band over the ID among the training rings of this archetype (rings.json); None with fewer
+    than two."""
+    ws = [r["bottom"]["w_id"] for r in exemplars(archetype, spec).values()]
+    return max(ws) if len(ws) >= 2 else None
 
 
 def head_proportions(archetype: str, spec=None) -> dict:
@@ -533,6 +551,13 @@ def band(spec, rec, fit, archetype: str, report: list, overrides: dict | None = 
             sv = fit.profile.bottom(key) * k_id
             if not math.isfinite(sv):
                 continue
+            if key == "w" and S["family"].value == "thin":
+                # a thin fashion band is a stock half-shank (CONV §2: 1.28-1.62 on 9/9 rose-gold files); a wider
+                # sketch wire is Tripo thickening a wire it cannot resolve (H2: sketch 1.80, designer 1.23)
+                sv = min(sv, THIN_STOCK_W_MAX)
+            if key == "w" and train_w_max(archetype, spec):
+                # never wider than every training ring of the archetype (rings.json; the blind files feed no rule)
+                sv = min(sv, max(train_w_max(archetype, spec) * id_mm, cur_v))
             if lo <= sv / cur_v <= hi and max(sv, vmin) != cur_v:
                 f_ = max(sv, vmin, floor) / cur_v
                 if key == "w":
@@ -791,6 +816,11 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
         # at the gallery's sides and the culet drops between the shoulders, clear of the finger but not of the shank
         # top, so the floor drops by half the shank thickness (cad.plan notches the band under it: head_open_deg)
         judged_low = ((overrides or {}).get("head_height") or height_class) in ("flush", "low")
+        # a centre so deep that even its physical minimum stands above every training ring of the archetype
+        # (rings.json) is set into the band as those designers do: the culet pocketed between the shoulders
+        deep = not judged_low and not (overrides or {}).get("head_height") and \
+            floor_top > train_top_max(archetype, spec) * id_mm
+        judged_low = judged_low or deep
         if judged_low:
             # the band is pocketed under the culet (plan.culet_pockets, a light hole when the floor runs out), so the
             # culet only clears the finger: designers' flush heads run it ~0.3 mm over, low ones ~0.5
@@ -810,9 +840,18 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
             by, why = "compare", f"the photo-vs-CAD judge: the head sits {judged}"
         elif judged_low:  # the reading sees a low head: set into the band, never the sketch's or designers' height
             top = floor_top + (0.0 if height_class == "flush" else 0.3)
-            by, why = "photo", f"the photo reads the head {height_class}: set into the band"
-        elif sk_top is not None and floor_top <= sk_top <= SKETCH_TOP_MAX * id_mm:
+            by, why = ("designer", f"the {W:.1f} mm centre's physical minimum is above every training ring of "
+                       f"'{archetype}' (max {train_top_max(archetype, spec):.2f} x ID): set into the band") if deep \
+                else ("photo", f"the photo reads the head {height_class}: set into the band")
+        elif sk_top is not None and floor_top <= sk_top <= min(SKETCH_TOP_MAX, train_top_max(archetype, spec)) * id_mm:
             top, by, why = sk_top, "sketch", f"the sketch's head top over its own bore ({sk_top / id_mm:.2f} x ID)"
+        elif sk_top is not None and floor_top <= sk_top <= SKETCH_TOP_MAX * id_mm:
+            # higher than every training ring of the archetype (rings.json; the blind designer files never feed a
+            # rule): the training designers' highest head, never under the physical floor
+            hi = train_top_max(archetype, spec)
+            top, by, why = max(floor_top, hi * id_mm), "designer", (f"the sketch's head top {sk_top / id_mm:.2f} x ID is "
+                                                                     f"above every training ring of '{archetype}' (max "
+                                                                     f"{hi:.2f} x ID): capped there")
         else:
             top = max(floor_top + lift, designer_top)
             by, why = "designer", f"the designers' head height ({designer_top / id_mm:.2f} x ID)"
@@ -823,10 +862,21 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                                  photo=height_class, sketch=round(sk_top, 2) if sk_top else None,
                                  designer=round(designer_top, 2))
         x_axis = (0.0, 1.0, 0.0)  # a fancy solitaire lies along the finger (GROUP_classic §1.5, R46)
+        orient = (overrides or {}).get("orientation") or g.orientation
+        if orient == "east_west":
+            x_axis = (1.0, 0.0, 0.0) if L != W else (0.0, 1.0, 0.0)
+        turn = ORIENT_TURN_DEG.get(orient or "", 0.0)
+        if turn:  # kite: a square turned 45 deg about its table normal, its corners along and across the finger
+            a_ = math.radians(turn)
+            x_axis = (round(math.sin(a_), 6), round(math.cos(a_), 6), 0.0)
+            dec["orientation"] = Decision(orient, "compare" if (overrides or {}).get("orientation") else "reading",
+                                          f"the stone is turned {turn:.0f} deg about its table normal (kite set)",
+                                          "DesignSpec stones[].orientation", photo=orient)
         pos = (0.0, 0.0, r0 + girdle)
         sname = "centre_setting"
         stones.append(StoneIntent(g.shape, (round(L, 3), round(W, 3)) if L != W else (round(W, 3),), pos, (0, 0, 1),
-                                  "bezel" if setting == "bezel" else "prong", sname, i, x_axis if L != W else None))
+                                  "bezel" if setting == "bezel" else "prong", sname, i,
+                                  x_axis if L != W or turn else None))
         if setting == "bezel":
             t = tmpl if hs == "head.bezel" else G["heads"]["head.bezel"]
             params = {"stone": [L, W], "shape": g.shape, **{k: rec.stones[i]["setting"][k].value for k in rec.stones[i]["setting"]
@@ -879,13 +929,15 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
             for u, v in pts:
                 stones.append(StoneIntent(hg.shape, (round(hW, 3),), (round(float(u), 4), round(float(v), 4), round(z, 4)),
                                           (0, 0, 1), "pave", "halo", hi))
+            photo_hW = rec.stones[hi]["size"].get("read_mm", read_hW)  # before the melee rule (melee_rule)
             hdec = {"count": Decision(hg.count, "reading", "the stones counted on the photo", "DesignSpec",
                                       designer=int(per // (hW + 0.05))),
-                    "melee": Decision(hW, "rule" if hW != read_hW else "reading",
+                    "melee": Decision(hW, "rule" if hW != photo_hW else "reading",
                                       (f"read {read_hW} mm, but {hg.count} of them do not fit the outline at stone + 0.05:"
                                        f" the count is what the photo shows, so the melee is {hW}") if hW != read_hW else
-                                      "the reading's melee fits", "CONV §3 pave pitch; UNDERSTANDING_CALIBRATION §3 (melee "
-                                      "sizes read off a photo are the weak number)", photo=read_hW),
+                                      f"read {photo_hW} mm; the melee rule sets {hW} (grammar.yaml melee)"
+                                      if hW != photo_hW else "the reading's melee fits", "CONV §3 pave pitch; UNDERSTANDING_CALIBRATION §3 (melee "
+                                      "sizes read off a photo are the weak number)", photo=photo_hW),
                     "pitch": Decision(round(pitch, 3), "rule", "the outline's length over the count; a designer "
                                       "keeps pitch >= stone + 0.05", "CONV §3 pave pitch",
                                       designer=round(hW + 0.05, 3))}
@@ -1024,6 +1076,8 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                                                      "sketch" if outline else "designer",
                                                      "a motif's outline is what the photo shows; its gauges are the designer's",
                                                      "grammar.yaml heads.head.none_openwork; CONV §4")}))
+        if hs == "ornament.butterfly" and (overrides or {}).get("motif_tilt") is not None:
+            elements[-1].params["tilt_deg"] = float(overrides["motif_tilt"])  # the judge's motif_pose (compare.py)
         joints.append(Joint("shank", "motif", "weld", None, {"sink": 0.1}, "grammar.yaml joints.weld"))
         report.append({"element": "motif", "photo": motif, "sketch": "top silhouette traced" if outline else "no sketch",
                        "intent": f"{motif}: outline wire 0.6-0.65, infill 0.25-0.30, top {top:.2f} above the finger",
@@ -1040,6 +1094,15 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
         # pocket cut from above (cad.plan.culet_pockets), never a slot through the band (the coordinator, after H1 /
         # W3 read "on stilts" over the notch)
         info["culet_pocket"] = round(float(bandinfo["tt"] - culet_above), 3)
+    turn = ORIENT_TURN_DEG.get(((overrides or {}).get("orientation") or (centre[1].orientation if centre else None))
+                               or "", 0.0)
+    if turn and centre is not None:  # the halo follows its turned centre (plan builds it in the centre's frame)
+        a_ = math.radians(turn)
+        c_, s_ = math.cos(a_), math.sin(a_)
+        for st in stones:
+            if st.part == "halo":
+                u, v, z = st.position
+                st.position = (round(c_ * u + s_ * v, 4), round(-s_ * u + c_ * v, 4), z)
     return elements, joints, stones, info
 
 
@@ -1316,6 +1379,267 @@ def ornaments(spec, bandinfo, elements, joints, report):
 # Expectations (in fit's terms) and the entry point
 # ---------------------------------------------------------------------------------------------------------
 
+def reimagine(spec, report: list):
+    """Where the photo is unclear the reading leaves a field empty; a designer still completes the piece from what
+    the rest of the reading shows (track H bar H6: 20 % of the photo masked). Returns a filled copy (the reading
+    itself is never changed) and reports every field it filled."""
+    import copy
+    s = copy.deepcopy(spec)
+    filled = []
+    subs = set(s.piece.subtypes or []) | {s.piece.type}
+    roles = {g.role for g in s.stones}
+    centre = next((g for g in s.stones if g.role == "centre" and g.arrangement == "single"), None)
+    cluster = any(g.arrangement in ("cluster", "cluster_hex") for g in s.stones)
+    if s.shank is not None:
+        if not s.shank.style:
+            if s.shank.open or "ring.bypass" in subs:
+                st, why = "shank.bypass", "the band's ends are open (or the type is a bypass)"
+            elif any(g.setting == "pave" and g.role in ("accent", "melee") and g.arrangement == "row"
+                     for g in s.stones):
+                st, why = "shank.pave", "a pave row runs on the band"
+            else:
+                st, why = "shank.plain", "nothing else shows on the band"
+            s.shank.style = st
+            filled.append(("shank style", st, why))
+        if not s.shank.profile:
+            pf = "profile.flat" if s.shank.width_class == "thin" and not centre else "profile.d_shape"
+            s.shank.profile = pf
+            filled.append(("shank profile", pf, "designer default (CONV §2: D on classic, flat on stock fashion)"))
+    if s.head is not None:
+        if not s.head.style:
+            if "halo" in roles:
+                hs = "head.halo"
+            elif centre is not None:
+                hs = "head.bezel" if centre.setting == "bezel" else ("head.prong_6" if (centre.prongs or 4) >= 6
+                                                                      else "head.prong_4")
+            elif cluster:
+                hs = "head.cluster"
+            else:
+                hs = "head.none_openwork"
+            s.head.style = hs
+            filled.append(("head style", hs, "from the stones the reading still shows"))
+        if not s.head.gallery and s.head.style in ("head.prong_4", "head.prong_6", "head.halo", "head.cluster"):
+            s.head.gallery = "gallery.open"
+            filled.append(("gallery", "gallery.open", "designer default: an open gallery for light and weight"))
+    for k, v, why in filled:
+        report.append({"element": "reading", "photo": f"{k}: not readable", "sketch": "-", "intent": v,
+                       "why": f"reimagined: {why}"})
+    return s
+
+
+# Hidden sides and joins (track H bar H2): a designer specifies what the photo never shows (the back of the band,
+# the underside of the head, the gallery) and how every part meets the next. complete_sides() fills them from the
+# elements the intent already has; nothing here changes an element's geometry.
+BACK_FREE_DEG = 135.0   # the back from here to 180 deg stays a plain sizing segment (CONV §2 resize rule)
+CRISP_EDGES = ("crisp",)  # grammar surfaces with flat walls and sharp breaks; claws and rope strands are round wires
+CRISP_EDGE_MM = 0.05    # a crisp edge's radius: a polished break, not a roll (halo frame, collet lip, bright cut)
+
+
+def _theta(p) -> float:
+    return math.degrees(math.atan2(abs(p[0]), p[2]))
+
+
+def motif_outlines(it: DesignIntent, spec, report: list):
+    """A motif the reading names but no ornament builds is the outline of the stones that the reading says carry it
+    (H2: custom:leaf, 'leaf-shaped cluster': the cluster's navette outline is the leaf). In place: the head element
+    records the motif, so the builder and the report know what the outline stands for."""
+    built = " ".join(e.template + " " + " ".join(e.params.get("motifs") or []) for e in it.elements)
+    for m in spec.motifs:
+        w = m.split(":", 1)[-1].split(".")[-1]
+        if w in built or w.replace("_", " ") in built:
+            continue
+        for i, g in enumerate(spec.stones):
+            if w.replace("_", " ") not in (g.setting_detail or "").replace("_", " ").lower():
+                continue
+            part = next((s.part for s in it.stones if s.group == i), None)
+            el = next((e for e in it.elements if e.name == part), None)
+            if el is None:
+                continue
+            el.params["motif"] = m
+            el.decisions["motif"] = Decision(m, "reading", f"the reading's '{g.setting_detail}': the {el.name}'s "
+                                             "outline is the motif", "DesignSpec stones[%d].setting_detail" % i, photo=m)
+            report.append({"element": el.name, "photo": m, "sketch": "-", "intent": f"{m} as the {el.name}'s outline",
+                           "why": g.setting_detail})
+            break
+
+
+def complete_sides(it: DesignIntent, spec, report: list):
+    """Specify the back, the underside and the gallery, join every element to the piece, and mark every surface
+    crisp or flowing. In place."""
+    by = {e.name: e for e in it.elements}
+    shank = by.get("shank")
+    heads = [e for e in it.elements if e.role in ("head", "setting") and not e.template.endswith(".gallery")]
+    galleries = [e for e in it.elements if e.role == "gallery" or e.template.endswith(".gallery")]
+    joined = {n for j in it.joints for n in (j.a, j.b)}
+
+    def join(a, b, kind, why):
+        it.joints.append(Joint(a, b, kind, None, dict(grammar()["joints"].get(kind) or {}).get("sink") and
+                               {"sink": grammar()["joints"][kind]["sink"]} or {}, f"grammar.yaml joints.{kind}"))
+        joined.update((a, b))
+        report.append({"element": f"{b} joint", "photo": "hidden", "sketch": "-", "intent": f"{kind} to {a}",
+                       "why": why})
+
+    # joins: every element meets the piece through a shaped joint (grammar.yaml joints: never a butt)
+    for e in it.elements:
+        if e.name == "shank" or e.name in joined and not e.template.endswith((".arm", ".gallery")):
+            continue
+        if e.template.endswith(".arm"):
+            chain = sum(e.name in (j.a, j.b) and j.kind == "continuous" for j in it.joints)
+            if shank is not None and not any({j.a, j.b} == {"shank", e.name} for j in it.joints) and chain < 2:
+                join("shank", e.name, "fork", "a split / bypass wire (or a spiral's first / last pass) leaves the "
+                     "band in a Y with a radius")
+            head = (galleries or heads or [None])[0]
+            if head is not None and not any({j.a, j.b} == {head.name, e.name} for j in it.joints):
+                join(head.name, e.name, "shoulder_blend", "the wire flows into the head's underside")
+        elif e.template.endswith(".gallery"):
+            head = next((h for h in heads if h.name in e.name or e.name.startswith(h.name)), heads[0] if heads else None)
+            if head is not None and not any({j.a, j.b} & {h.name for h in heads} and e.name in (j.a, j.b)
+                                            for j in it.joints):
+                join(head.name, e.name, "weld", "the gallery carries the head's settings from below")
+        elif e.template.startswith("ornament."):
+            carrier = e.params.get("carrier")
+            join(carrier if carrier in by else "shank", e.name, "weld", "an ornament sits on its carrier, sunk 0.1")
+        elif shank is not None:
+            join("shank", e.name, "weld", "the part sits on the band")
+    # one piece: anything not reached from the shank is welded to it
+    if shank is not None:
+        seen, todo = {"shank"}, ["shank"]
+        while todo:
+            n = todo.pop()
+            for j in it.joints:
+                for a, b in ((j.a, j.b), (j.b, j.a)):
+                    if a == n and b not in seen:
+                        seen.add(b)
+                        todo.append(b)
+        for e in it.elements:
+            if e.name in seen:
+                continue
+            join("shank", e.name, "weld", "an island would cast loose: welded to the band")
+            todo = [e.name]
+            while todo:  # the rest of its island is now on the piece too
+                n = todo.pop()
+                seen.add(n)
+                todo += [b for j in it.joints for a, b in ((j.a, j.b), (j.b, j.a)) if a == n and b not in seen]
+
+    # the back: a plain sizing segment, unless the design carries stones or bars there
+    back_stones = [s for s in it.stones if _theta(s.position) > BACK_FREE_DEG]
+    sides = {}
+    if shank is not None:
+        p = shank.params
+        bars = p.get("bars_deg")
+        sides["back"] = {
+            "section": f"{p.get('width_bottom')} W x {p.get('thickness_bottom')} T, {p.get('profile') or 'profile.d_shape'}",
+            "from_deg": BACK_FREE_DEG, "plain": not back_stones and not bars,
+            "spec": ("plain solid sizing segment, flat bore, edges rounded "
+                     f"{shank.surface.get('edge_radius')} (CONV §2 resize rule)" if not back_stones and not bars else
+                     f"carries {len(back_stones)} stones / bars {bars} past {BACK_FREE_DEG:.0f} deg: sized by the "
+                     "solid band under the fork (CONV §2)"),
+            "source": "CONV §2"}
+    # the underside: what is under the head, how far it clears the finger, how light gets in
+    under = []
+    for h in heads:
+        hp = h.params
+        clear = next((hp[k] for k in ("girdle_above_finger", "collet_bottom_above_finger", "top_above_finger")
+                      if k in hp), None)
+        under.append({"element": h.name, "above_finger_mm": clear,
+                      "spec": "; ".join(h.hidden) or "closed underside, polished"})
+    if not heads:
+        under.append({"element": "shank", "spec": "the band's own underside: flat bore, comfort edges"})
+    sides["underside"] = {"parts": under, "bore": "flat bore, comfort edges (CONV §2)",
+                          "source": "grammar.yaml heads.*.hidden"}
+    # the gallery: its own element, or what plays its part (a basket rail, a collet, an openwork frame)
+    if galleries:
+        g = galleries[0]
+        sides["gallery"] = {"element": g.name, "spec": "; ".join(g.hidden) or g.template, "params": g.params}
+    else:
+        rail = next((h for h in heads if "gallery_rail" in h.params), None)
+        motif = next((e for e in it.elements if e.template.startswith("ornament.") or
+                      e.template == "head.none_openwork"), None)
+        if rail is not None:
+            sides["gallery"] = {"element": rail.name, "spec": f"gallery rail {rail.params['gallery_rail']} under "
+                                "the basket; open between the prongs (grammar.yaml heads.head.prong_4)"}
+        elif any(h.template == "head.bezel" for h in heads):
+            sides["gallery"] = {"element": heads[0].name, "spec": "the collet is the gallery: open at the bottom"}
+        elif motif is not None:
+            sides["gallery"] = {"element": motif.name, "spec": "openwork: the motif's frame is the gallery, through-"
+                                "openings between its wires (infill >= 0.25, outline 0.6, CONV §4)"}
+        else:
+            sides["gallery"] = {"element": "shank", "spec": "no head: the band's top is closed and polished"}
+    sides["joins"] = [f"{j.a} - {j.b}: {j.kind}" for j in it.joints]
+    it.sides = sides
+
+    # every surface crisp or flowing (grammar.yaml surfaces), with the edge radius the build must show
+    for e in it.elements:
+        s = e.surface
+        if "character" in s:
+            continue
+        crisp = s.get("edges") in CRISP_EDGES
+        s["character"] = "crisp" if crisp else "flowing"
+        if crisp:
+            s.setdefault("edge_radius_max", CRISP_EDGE_MM)
+        else:
+            s.setdefault("edge_radius", 0.15)
+
+
+# Melee sizing from the designer files (grammar.yaml melee): the photo ratio reads melee 0.2-0.5 mm large
+# (UNDERSTANDING_CALIBRATION §3), and Tripo melts them into lumps, so a melee read from the photo is a guess. The
+# designers' pavé / halo melee sit at 0.048-0.078 x ID (rg154 0.052, rg158 0.054-0.078, rg168 halo 0.055, pavedome
+# 0.048-0.054, mermaid 0.066), a halo's at 15-20 % of its centre (proportions.yaml head_vs_band), a single row's at
+# <= 0.75 x the band (proportions.yaml, rg154). Claw clusters are larger (0.058-0.092 x ID) and are not capped.
+MELEE_MAX_MM = 2.0          # a round pavé / halo stone read under this is melee
+MELEE_OVER_ID = 0.07        # the designers' pavé melee ceiling over the finger ID
+MELEE_HALO_OVER_C = (0.15, 0.20)  # a halo's melee over its centre's width (centres >= 5 mm)
+MELEE_ROW_OVER_W = 0.75     # a single pavé row's stone over its band width
+MELEE_SURE = 0.85           # a reading confident at least this much (a scale cue in the photo) is kept
+
+
+def melee_rule(spec, rec, id_mm: float, report: list) -> dict:
+    """Size the melee by the designers' rule when the reading's size is uncertain: the reading's size capped at
+    0.07 x ID, a halo's at 15-20 % of its centre, a row's at 0.75 x its band, snapped to a calibrated melee step.
+    `rec.stones` is changed in place (every later step reads the size there). Returns {group: (read, decided)}."""
+    import recommend as R
+    import seats
+    centre = next((i for i, g in enumerate(spec.stones) if g.role == "centre"), None)
+    c_w = float(rec.stones[centre]["size"]["width"]) if centre is not None else None
+    band_w = float(rec.shank["width_bottom"].value) if rec.shank and "width_bottom" in rec.shank else None
+    out = {}
+    for i, g in enumerate(spec.stones):
+        sz = rec.stones[i]["size"]
+        read = float(sz["width"])
+        if g.shape != "round" or read > MELEE_MAX_MM or g.setting not in ("pave", "channel") or \
+                g.role not in ("halo", "accent", "melee"):
+            continue
+        if (g.confidence or 0.0) >= MELEE_SURE or str(sz.get("how", "")).startswith("seat measured"):
+            continue
+        caps = [(MELEE_OVER_ID * id_mm, f"{MELEE_OVER_ID} x ID {id_mm:.2f}")]
+        if g.role == "halo" and c_w and c_w >= 5.0:
+            caps.append((MELEE_HALO_OVER_C[1] * c_w, f"{MELEE_HALO_OVER_C[1]:.0%} of the {c_w} centre"))
+        if g.arrangement == "row" and band_w and (g.rows or 1) == 1:
+            caps.append((MELEE_ROW_OVER_W * band_w, f"{MELEE_ROW_OVER_W} x the {band_w:.2f} band"))
+        cap, why = min(caps)
+        want = min(read, cap)
+        if g.role == "halo" and c_w and c_w >= 5.0:
+            want = max(want, MELEE_HALO_OVER_C[0] * c_w - 0.05)  # never a halo too fine to frame its centre
+        d = seats.snap_stone(want)
+        if d >= read:
+            continue
+        rec.stones[i]["size"] = {**sz, "length": d, "width": d, "read_mm": read,
+                                 "rule": f"melee rule: the reading's {read} capped at {why}, snapped to {d}",
+                                 "source": "grammar.yaml melee; " + str(sz.get("source", ""))}
+        out[i] = (read, d)
+        report.append({"element": f"stones[{i}] {g.role}", "photo": f"{g.count} x {read} (size_rel {g.size_rel})",
+                       "sketch": "melee are below the sketch's resolution",
+                       "intent": f"{d} mm", "why": f"melee rule: the photo ratio reads melee large; designers' "
+                       f"pavé melee <= {why} (grammar.yaml melee)"})
+    if centre is not None and out:
+        halo = next((i for i, g in enumerate(spec.stones) if g.role == "halo"), None)
+        if halo is not None and "halo_od" in rec.construction:
+            h = float(rec.stones[halo]["size"]["width"])
+            rec.construction["halo_od"] = R.V(c_w + 2 * h + 0.2, "mm", "halo OD = centre + 2 x halo stone + 0.2",
+                                              rec.construction["halo_od"].source)
+    return out
+
+
 def expectations(it: DesignIntent, bandinfo: dict, headinfo: dict) -> dict:
     """What the built piece must measure, in the terms of engine/cad/fit.py (so the score stage can measure the
     designer's file the same way and compare)."""
@@ -1462,6 +1786,8 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     import recommend as R
     if spec.piece.category != "ring":
         raise NotImplementedError("design intent covers rings first (FULL_CAD.md order of delivery)")
+    filled: list = []
+    spec = reimagine(spec, filled)
     if id_mm is None and us_size is None:
         id_mm = fit.id_mm if fit is not None else 17.32
     rec = R.recommend(spec, us_size=us_size, id_mm=id_mm, karat=karat)
@@ -1471,11 +1797,12 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     if main is not None and main.role == "centre":
         c_mm = float(rec.stones[spec.stones.index(main)]["size"]["width"])
     arch = R.archetype(spec, c_mm)
-    report = []
+    report = list(filled)
     arch, why = statement_archetype(spec, rec, arch, id_mm)
     if why:
         report.append({"element": "archetype", "photo": spec.piece.type + (f" {spec.piece.subtypes}" if spec.piece.subtypes else ""),
                        "sketch": "-", "intent": arch, "why": why})
+    melee_rule(spec, rec, id_mm, report)
     it = DesignIntent(spec.piece.type, id_mm, int(rec.metal["karat"].value), str(rec.metal["colour"].value),
                       spec.symmetry, report=report)
     if overrides:
@@ -1519,6 +1846,9 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
         if i not in used and not any(s.group == i for s in stones):
             it.notes.append(f"stones[{i}] ({g.role} {g.arrangement}) has no layout rule yet: left to the builder")
     it.elements, it.joints, it.stones = els, jts, stones
+    it.archetype = arch
+    motif_outlines(it, spec, report)
+    complete_sides(it, spec, report)
     it.notes += [w for w in rec.warnings]
     if fit is not None:
         it.notes.append(f"sketch stone scale x{fit.stone_scale:.2f}: sketch layouts used in head-local coordinates ÷ that scale")

@@ -46,6 +46,10 @@ QUESTIONS = {
     "head_vs_band": (("narrower", "same", "wider", "much_wider"), "How wide is the head against the band?"),
     "head_outline": (("none", "round", "oval", "marquise", "square", "rectangle", "cross", "irregular"),
                      "Seen from above, what outline do the head's stones make together?"),
+    "centre_orientation": (("none", "north_south", "east_west", "kite"),
+                           "Seen from above, how does the main stone lie: its long side (or a square's sides) along the "
+                           "finger (north_south), across it (east_west), or a square turned 45 degrees so its corners "
+                           "point along and across the finger (kite); 'none' if there is no single main stone?"),
     "pave_size": (("none", "tiny", "half", "most"), "How wide are the band's pave stones against the band they sit "
                                                      "on: tiny (a third or less), half, or most of its width?"),
     "pave_extent": (("none", "shoulders", "half", "most", "full"), "How far round the band does its pave run: the "
@@ -57,6 +61,9 @@ QUESTIONS = {
                              "(0 if none)."),
     "band_width": (("thin", "medium", "wide"), "How wide is the band against the finger: thin (a wire, 2 mm or less), "
                                                "medium, or wide?"),
+    "motif_pose": (("none", "lies", "tilted", "upright"), "How does the main motif sit: lies (flat on the band), "
+                                                           "tilted (sits into the band at an angle), upright (stands "
+                                                           "on top, pendant-like), or none (no motif)?"),
     "defects": ("str", "Look closely at every part: is anything broken, sliced, malformed, floating, missing or "
                        "asymmetric where it should match (claw tips, beads, seats without stones, gaps)? List each, "
                        "or 'none'. (For the photo: 'none'.)"),
@@ -65,7 +72,8 @@ PAVE_FILL = {"tiny": 0.33, "half": 0.5, "most": 0.75}             # a band's pav
 PAVE_TO_DEG = {"shoulders": 60.0, "half": 95.0, "most": 135.0, "full": 175.0}  # how far round from the head
 # the answers that decide "the same ring"; motif_kind is free text, compared loosely
 STRUCTURAL = ("front_lines", "band_layout", "head", "centre_stones", "motifs", "petals", "stones_per_petal", "pave",
-              "head_height", "head_vs_band", "head_outline", "pave_size", "pave_extent", "band_width", "pave_per_side", "pave_rows", "head_rails")
+              "head_height", "head_vs_band", "head_outline", "pave_size", "pave_extent", "band_width", "pave_per_side", "pave_rows", "head_rails",
+              "motif_pose", "centre_orientation")
 
 
 class Pending(Exception):
@@ -313,13 +321,18 @@ def corrections(found: list[dict], photo: dict) -> tuple[dict, list[dict]]:
         ov["pave_per_side"] = photo["pave_per_side"]
     if "pave_rows" in keys and isinstance(photo.get("pave_rows"), int) and photo["pave_rows"] > 0:
         ov["pave_rows"] = photo["pave_rows"]
+    if "centre_orientation" in keys and _norm(photo.get("centre_orientation")) in ("north_south", "east_west", "kite"):
+        ov["orientation"] = _norm(photo["centre_orientation"])  # cad.intent turns the centre (DesignSpec orientation)
     if "head_rails" in keys and isinstance(photo.get("head_rails"), int):
         ov["head_rails"] = photo["head_rails"]
     if "band_width" in keys and _norm(photo.get("band_width")) == "thin":
         ov["band_section"] = "designer"  # the sketch's blobby section loses to the designers' thin band
     elif "band_width" in keys and _norm(photo.get("band_width")) == "wide":
         ov["band_width"] = "wide"  # a wide shank that widens into its head (H1; cad.shanks.flare_w)
+    if "motif_pose" in keys and _norm(photo.get("motif_pose")) in ("lies", "tilted", "upright"):
+        from cad.ornaments import POSE_TILT
+        ov["motif_tilt"] = POSE_TILT[_norm(photo["motif_pose"])]  # how far a motif stands up from the band (H3)
     handled = {"band_layout", "front_lines", "motifs", "petals", "stones_per_petal", "head_height", "pave_size",
-               "pave_extent", "band_width", "pave_per_side", "pave_rows", "head_rails"}
+               "pave_extent", "band_width", "pave_per_side", "pave_rows", "head_rails", "motif_pose", "centre_orientation"}
     open_ += [m for m in found if m["key"] not in handled]
     return ov, open_
