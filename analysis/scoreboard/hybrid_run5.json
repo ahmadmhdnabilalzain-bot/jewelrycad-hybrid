@@ -1,0 +1,512 @@
+{
+ "run": "39500670191",
+ "engine_sha": "8c96046",
+ "source": "release launch-gate, result-<run>-<id>.json",
+ "note": "mesh path (hybrid), recorded judge, catalogue renders on the 16-core workflow runner",
+ "designs": {
+  "H1": {
+   "outcome": "delivered",
+   "failing": [],
+   "attempts": 2,
+   "seconds": 787.5,
+   "inputs_changed": null
+  },
+  "H2": {
+   "outcome": "escalated",
+   "failing": [
+    "watertight"
+   ],
+   "attempts": 3,
+   "seconds": 1095.0,
+   "inputs_changed": null
+  },
+  "H3": {
+   "outcome": "delivered",
+   "failing": [],
+   "attempts": 1,
+   "seconds": 382.4,
+   "inputs_changed": null
+  },
+  "H4": {
+   "outcome": "escalated",
+   "failing": [
+    "job",
+    "design_match",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight",
+    "render_quality"
+   ],
+   "attempts": 8,
+   "seconds": 40.1,
+   "inputs_changed": null
+  },
+  "H5": {
+   "outcome": "escalated",
+   "failing": [
+    "job",
+    "design_match",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight",
+    "render_quality"
+   ],
+   "attempts": 8,
+   "seconds": 23.4,
+   "inputs_changed": null
+  },
+  "H6": {
+   "outcome": "escalated",
+   "failing": [
+    "stone_seats"
+   ],
+   "attempts": 8,
+   "seconds": 3498.7,
+   "inputs_changed": null
+  },
+  "H7": {
+   "outcome": "escalated",
+   "failing": [
+    "job",
+    "design_match",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight",
+    "render_quality"
+   ],
+   "attempts": 9,
+   "seconds": 2.0,
+   "inputs_changed": null
+  },
+  "CB01": {
+   "outcome": "escalated",
+   "failing": [
+    "design_match"
+   ],
+   "attempts": 7,
+   "seconds": 1829.5,
+   "inputs_changed": null
+  },
+  "CB02": {
+   "outcome": "escalated",
+   "failing": [
+    "castability"
+   ],
+   "attempts": 9,
+   "seconds": 3042.8,
+   "inputs_changed": null
+  },
+  "CB03": {
+   "outcome": "escalated",
+   "failing": [
+    "weight"
+   ],
+   "attempts": 5,
+   "seconds": 4806.4,
+   "inputs_changed": null
+  },
+  "CB04": {
+   "outcome": "escalated",
+   "failing": [
+    "job",
+    "design_match",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight",
+    "render_quality"
+   ],
+   "attempts": 10,
+   "seconds": 3632.0,
+   "inputs_changed": null
+  },
+  "CB05": {
+   "outcome": "escalated",
+   "failing": [
+    "job",
+    "design_match",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight",
+    "render_quality"
+   ],
+   "attempts": 10,
+   "seconds": 4925.4,
+   "inputs_changed": null
+  },
+  "CB07": {
+   "outcome": "escalated",
+   "failing": [
+    "watertight"
+   ],
+   "attempts": 3,
+   "seconds": 880.8,
+   "inputs_changed": null
+  },
+  "CB08": {
+   "outcome": "escalated",
+   "failing": [
+    "job",
+    "design_match",
+    "castability",
+    "ring_id",
+    "weight",
+    "watertight",
+    "render_quality"
+   ],
+   "attempts": 9,
+   "seconds": 11409.2,
+   "inputs_changed": null
+  },
+  "CB09": {
+   "outcome": "escalated",
+   "failing": [
+    "job",
+    "design_match",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight",
+    "render_quality"
+   ],
+   "attempts": 10,
+   "seconds": 6195.5,
+   "inputs_changed": null
+  },
+  "CB10": {
+   "outcome": "escalated",
+   "failing": [
+    "job",
+    "design_match",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight",
+    "render_quality"
+   ],
+   "attempts": 8,
+   "seconds": 4.0,
+   "inputs_changed": null
+  },
+  "CB11": {
+   "outcome": "escalated",
+   "failing": [
+    "design_match"
+   ],
+   "attempts": 7,
+   "seconds": 4897.3,
+   "inputs_changed": null
+  },
+  "CB12": {
+   "outcome": "not_runnable",
+   "failing": [],
+   "attempts": null,
+   "seconds": null,
+   "inputs_changed": "no cached input at run 5"
+  },
+  "CB13": {
+   "outcome": "escalated",
+   "failing": [
+    "design_match",
+    "watertight"
+   ],
+   "attempts": 6,
+   "seconds": 2514.0,
+   "inputs_changed": null
+  },
+  "CB14": {
+   "outcome": "escalated",
+   "failing": [
+    "watertight"
+   ],
+   "attempts": 4,
+   "seconds": 1787.7,
+   "inputs_changed": null
+  },
+  "CB16": {
+   "outcome": "escalated",
+   "failing": [
+    "job",
+    "design_match",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight",
+    "render_quality"
+   ],
+   "attempts": 8,
+   "seconds": 16.6,
+   "inputs_changed": null
+  },
+  "CB17": {
+   "outcome": "escalated",
+   "failing": [
+    "job",
+    "design_match",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight",
+    "render_quality"
+   ],
+   "attempts": 9,
+   "seconds": 3.7,
+   "inputs_changed": null
+  },
+  "CB18": {
+   "outcome": "escalated",
+   "failing": [
+    "job",
+    "design_match",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight",
+    "render_quality"
+   ],
+   "attempts": 9,
+   "seconds": 4.8,
+   "inputs_changed": null
+  },
+  "CB19": {
+   "outcome": "not_runnable",
+   "failing": [],
+   "attempts": null,
+   "seconds": null,
+   "inputs_changed": "no cached input at run 5"
+  },
+  "CB20": {
+   "outcome": "not_runnable",
+   "failing": [],
+   "attempts": null,
+   "seconds": null,
+   "inputs_changed": "no cached input at run 5"
+  },
+  "CB21": {
+   "outcome": "escalated",
+   "failing": [
+    "job",
+    "design_match",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight",
+    "render_quality"
+   ],
+   "attempts": 7,
+   "seconds": 3.3,
+   "inputs_changed": null
+  },
+  "CB22": {
+   "outcome": "escalated",
+   "failing": [
+    "job",
+    "design_match",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight",
+    "render_quality"
+   ],
+   "attempts": 7,
+   "seconds": 9.7,
+   "inputs_changed": null
+  },
+  "CB23": {
+   "outcome": "escalated",
+   "failing": [
+    "job",
+    "design_match",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight",
+    "render_quality"
+   ],
+   "attempts": 8,
+   "seconds": 3.4,
+   "inputs_changed": null
+  },
+  "ring008": {
+   "outcome": "delivered",
+   "failing": [],
+   "attempts": 1,
+   "seconds": 313.0,
+   "inputs_changed": null
+  },
+  "rg112": {
+   "outcome": "delivered",
+   "failing": [],
+   "attempts": 1,
+   "seconds": 316.9,
+   "inputs_changed": null
+  },
+  "fivestone": {
+   "outcome": "delivered",
+   "failing": [],
+   "attempts": 1,
+   "seconds": 227.1,
+   "inputs_changed": null
+  },
+  "rg154": {
+   "outcome": "delivered",
+   "failing": [],
+   "attempts": 1,
+   "seconds": 429.3,
+   "inputs_changed": null
+  },
+  "rg168": {
+   "outcome": "delivered",
+   "failing": [],
+   "attempts": 1,
+   "seconds": 260.0,
+   "inputs_changed": null
+  },
+  "rg173": {
+   "outcome": "delivered",
+   "failing": [],
+   "attempts": 1,
+   "seconds": 293.2,
+   "inputs_changed": null
+  },
+  "rg193": {
+   "outcome": "delivered",
+   "failing": [],
+   "attempts": 1,
+   "seconds": 357.6,
+   "inputs_changed": null
+  },
+  "rg230": {
+   "outcome": "delivered",
+   "failing": [],
+   "attempts": 1,
+   "seconds": 395.2,
+   "inputs_changed": null
+  },
+  "scrollband": {
+   "outcome": "delivered",
+   "failing": [],
+   "attempts": 3,
+   "seconds": 970.6,
+   "inputs_changed": null
+  },
+  "pavedome": {
+   "outcome": "escalated",
+   "failing": [
+    "design_match",
+    "weight"
+   ],
+   "attempts": 9,
+   "seconds": 5580.6,
+   "inputs_changed": [
+    "glb",
+    "photo"
+   ]
+  },
+  "mermaid": {
+   "outcome": "escalated",
+   "failing": [
+    "design_match",
+    "watertight"
+   ],
+   "attempts": 8,
+   "seconds": 4166.8,
+   "inputs_changed": [
+    "judgment"
+   ]
+  },
+  "glbr0031": {
+   "outcome": "escalated",
+   "failing": [
+    "job",
+    "design_match",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight",
+    "render_quality"
+   ],
+   "attempts": 7,
+   "seconds": 43.1,
+   "inputs_changed": null
+  },
+  "neck10010": {
+   "outcome": "escalated",
+   "failing": [
+    "job",
+    "design_match",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight",
+    "render_quality"
+   ],
+   "attempts": 8,
+   "seconds": 20.8,
+   "inputs_changed": null
+  },
+  "N1": {
+   "outcome": "not_runnable",
+   "failing": [],
+   "attempts": null,
+   "seconds": null,
+   "inputs_changed": "no cached input at run 5"
+  },
+  "N2": {
+   "outcome": "not_runnable",
+   "failing": [],
+   "attempts": null,
+   "seconds": null,
+   "inputs_changed": "no cached input at run 5"
+  },
+  "N3": {
+   "outcome": "not_runnable",
+   "failing": [],
+   "attempts": null,
+   "seconds": null,
+   "inputs_changed": "no cached input at run 5"
+  },
+  "N4": {
+   "outcome": "not_runnable",
+   "failing": [],
+   "attempts": null,
+   "seconds": null,
+   "inputs_changed": "no cached input at run 5"
+  },
+  "N5": {
+   "outcome": "not_runnable",
+   "failing": [],
+   "attempts": null,
+   "seconds": null,
+   "inputs_changed": "no cached input at run 5"
+  },
+  "N6": {
+   "outcome": "not_runnable",
+   "failing": [],
+   "attempts": null,
+   "seconds": null,
+   "inputs_changed": "no cached input at run 5"
+  },
+  "N7": {
+   "outcome": "not_runnable",
+   "failing": [],
+   "attempts": null,
+   "seconds": null,
+   "inputs_changed": "no cached input at run 5"
+  },
+  "N8": {
+   "outcome": "not_runnable",
+   "failing": [],
+   "attempts": null,
+   "seconds": null,
+   "inputs_changed": "no cached input at run 5"
+  }
+ }
+}

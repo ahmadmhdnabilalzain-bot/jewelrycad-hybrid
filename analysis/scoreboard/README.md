@@ -1,0 +1,40 @@
+# Scoreboard v1: where the full-CAD engine stands against the launch gate
+
+Phase 0, step 0.3 (ledger #66, rule R1: one scoreboard decides). The founder approves Phase 1's order from these
+numbers (R6). Everything below the "generated" marker is written by one command from the run folders:
+
+    uv run python tools/scoreboard.py --run sb1
+
+## What was run
+
+- **Part A, all 49 designs** of `analysis/benchmark/benchmark.yaml`, each through the customer job as the launch gate
+  runs it (`tools/launch_gate.py run` → photo gate → `retry.guarded_job`, cached sketches only: **0 Tripo calls,
+  0 Replicate calls**, the recorded readings), on the **full-CAD path only**:
+  `tools/launch_gate_local.py run --cad --cad-only --no-render --cad-judge none --max-seconds 2700 --kill-after 3600`.
+  - `--cad`: `run_job(cad=True)`: the Tripo mesh is only the sketch; every element is built by its CAD builder.
+  - `--cad-only` (new, `run_job(cad_only=True)`): a CAD failure (a `PlanGap`, a CAD step error, a piece type with no
+    CAD path) fails the attempt instead of falling back to the mesh path. CAD-only delivery (#59, #66): a mesh-path
+    delivery would not count, and it would hide the missing builder.
+  - `--no-render` (new, `guarded_job(final_render=False)`): no catalogue render. GPU renders come after step 0.2, so
+    an attempt that passes every other check ends **`pending_gpu`**: the render check and the design match are
+    recorded as pending, never as passed, and the design is not counted as delivered.
+  - `--cad-judge none`: no photo-vs-CAD compare loop inside the job. In the job, an unanswered compare sheet is a
+    `stub`, which verify counts as a `job` failure, so every CAD build would fail for want of a judge. The sheets
+    are made afterwards (`tools/scoreboard.py --sheets`) from each design's best CAD attempt and listed as **judge
+    pending** for the independent judging path (R2, agent 22; the coordinator runs it). No agent judged any build.
+  - Time budget per design: no new attempt after 45 min (`--max-seconds 2700`), hard kill at 60 min (`crashed`). A
+    design that runs out of time ends `escalated` (its failing checks are those of its closest attempt) or
+    `crashed`: both are failures.
+- **Part C / designer-file comparison**: agent 15's `analysis/designer_vs_ours/scripts/measure.py` (the same calls on
+  both sides) on every runnable training pair (13; all are part A designs): the designer STL from
+  `training_originals.zip`, and our best full-CAD attempt's exported STL. The blind holdouts' designer files
+  (`holdout_targets`) were never fetched or opened.
+- **Hybrid engine, once, for comparison (D2)**: launch-gate run 5's per-design results (workflow run 39500670191,
+  engine `8c96046`, 20–21 Oct; `result-39500670191-<id>.json` on the release `launch-gate`), not re-run. The
+  `launch_gate.json` dated 22 Oct on that release is a lost run (49/49 `crashed`, "no result: the design job
+  died"), so it is not used. Inputs changed since run 5 (`analysis/launch_gate/sources.yaml` then vs now): pavedome
+  (new one-copy mesh `pavedome_1c.glb` + photo), mermaid (recorded judgment added); CB12, CB19, CB20 and N1–N8 had no
+  cached input at run 5 (not runnable then). Their hybrid numbers are therefore stale or missing (see the table).
+
+<!-- scoreboard:begin (tools/scoreboard.py writes this section) -->
+<!-- scoreboard:end -->
