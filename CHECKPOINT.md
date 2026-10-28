@@ -23,6 +23,7 @@
 | 6, 12, 15 | track C, W1, designer comparison | merged | done |
 | 10 proof sheets | claude/track-h-bar | parked: redo on GPU after Phase 0 |
 | 16–20 tracks I/J/K/L/M | #384 (I) + branches | parked until Phase 1's order; #384 needs independent judging |
+| 17 track J | session_01CnH9wsu9qJaKb1irtXViJJ | claude/track-j-relief @0e03343, draft #388 | on hold. relief.py/rosette.py/dome.py, tests green; TAKIM 6 R via intent+plan: 1 watertight body, +12.4 % mass; J1 self-recorded fail (~0.2 mm shoulder notch), needs separate judge (R2). Not done: final quality gate (OOM/1 h at 3.9M faces), J6 STL check 5/8. Risk: 3–4M faces vs designer 315k. Proposal (needs Phase 1 approval): port lattice.py patterns + texture.py no-texture zones into relief.py, cut face counts |
 
 ## Resume steps
 
