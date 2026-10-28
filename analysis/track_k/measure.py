@@ -172,7 +172,16 @@ def castability(m, kind):
         zones = {"all": np.ones(len(P), bool)}
     out["local_thickness"] = {k: _pct(T[z]) for k, z in zones.items() if z.any()}
     out["extremes"] = {k: v for k, v in (rep.get("extremes") or {}).items()}
+    out["_report"] = rep
     return out
+
+
+def quality_gate(m, cast_rep):
+    """engine/cad/quality.py's gate (gauges on the castability report above, surface, edges)."""
+    from cad import quality as Q
+    rep = Q.gate(m, (), kind=None, karat=18, castability=cast_rep, checks=("gauges", "surface", "edges"))
+    return {"verdict": rep["verdict"], "failing": rep["failing"], "summary": Q.summary(rep),
+            "checks": Q._brief(rep["checks"])}
 
 
 def smoothness(m):
@@ -189,6 +198,7 @@ def main(argv=None):
     ap.add_argument("--shift-x", type=float, default=0.0)
     ap.add_argument("--bottom", action="store_true", help="a bangle's bottom half (z < 0)")
     ap.add_argument("--castability", action="store_true")
+    ap.add_argument("--gate", action="store_true", help="also the quality gate (engine pieces)")
     a = ap.parse_args(argv)
     t = time.time()
     m = load(a.mesh, a.shift_x)
@@ -198,8 +208,11 @@ def main(argv=None):
     elif a.kind == "strip":
         rep["sections"] = strip_sections(m)
     rep["smoothness"] = smoothness(m)
-    if a.castability:
+    if a.castability or a.gate:
         rep["castability"] = castability(m, a.kind)
+        cr = rep["castability"].pop("_report", None)
+        if a.gate and cr is not None:
+            rep["quality_gate"] = quality_gate(m, cr)
     rep["seconds"] = round(time.time() - t, 1)
     Path(a.out).write_text(json.dumps(rep, indent=1, default=str))
     print(json.dumps(rep, indent=1, default=str)[:3000])

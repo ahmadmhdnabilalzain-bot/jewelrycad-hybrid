@@ -18,13 +18,13 @@ trimesh.Trimesh(np.asarray(b.vert_properties)[:, :3], np.asarray(b.tri_verts)).e
 EOF
 M="$PY analysis/track_k/measure.py"
 $M link "$W/designer_link20.stl" "$W/m_designer_link20.json" --castability
-$M link "$W/link20.stl" "$W/m_link20.json" --castability
+$M link "$W/link20.stl" "$W/m_link20.json" --castability --gate
 $M strip "$D/91.stl" "$W/m_designer_91.json" --castability
-$M strip "$W/strip91.stl" "$W/m_strip91.json" --castability --shift-x -103.09
+$M strip "$W/strip91.stl" "$W/m_strip91.json" --castability --gate --shift-x -103.09
 $M bangle_half "$D/EE1.stl" "$W/m_designer_EE1.json" --castability
-$M bangle_half "$W/ee_bangle_top_cast.stl" "$W/m_ee_top.json" --castability
+$M bangle_half "$W/ee_bangle_top_cast.stl" "$W/m_ee_top.json" --castability --gate
 $M bangle_half "$D/EE2.stl" "$W/m_designer_EE2.json" --castability --bottom
-$M bangle_half "$W/ee_bangle_bottom_cast.stl" "$W/m_ee_bottom.json" --castability --bottom
+$M bangle_half "$W/ee_bangle_bottom_cast.stl" "$W/m_ee_bottom.json" --castability --gate --bottom
 $PY analysis/track_k/judge_pairs.py "$W/judge.json" link20 "$W/designer_link20.stl" "$W/link20.stl" \
-    EE1 "$D/EE1.stl" "$W/ee_bangle_top_cast.stl" EE2 "$D/EE2.stl" "$W/ee_bangle_bottom_cast.stl"
+    strip91 "$D/91.stl" "$W/strip91.stl" EE1 "$D/EE1.stl" "$W/ee_bangle_top_cast.stl" EE2 "$D/EE2.stl" "$W/ee_bangle_bottom_cast.stl"
 $PY analysis/track_k/sections.py analysis/track_k
