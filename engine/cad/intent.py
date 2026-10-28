@@ -1436,7 +1436,7 @@ def lattice_intent(spec, *, karat: int = 18, size_mm=None) -> DesignIntent:
     report = [{"element": "lattice", "photo": why, "sketch": "-",
                "intent": f"a {kind} {L:g} x {W:g} filled with the organic net", "why": "track I, cad.organic"}]
     leaf = kind == "leaf"
-    params = {"kind": kind, "length": L, "width": W, "cell": 1.8 if leaf else 1.5, "irregularity": 0.8 if leaf else 0.6,
+    params = {"kind": kind, "length": L, "width": W, "cell": 2.4 if leaf else 1.5, "irregularity": 0.8 if leaf else 0.6,
               "net_d": G.GAUGE["net"], "rail_d": G.GAUGE["outline"], "veins": 5 if kind == "leaf" else 0, "midrib": kind == "leaf",
               "bail": True, "runner": False, "seed": 7}
     it = DesignIntent(spec.piece.type, 0.0, int(karat), str(spec.metal.colour), spec.symmetry, report=report)

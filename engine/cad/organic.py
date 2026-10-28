@@ -36,10 +36,11 @@ import numpy as np
 
 # KOCANLı's gauges (A2 notes: section area against pi r^2) and the CONVENTIONS hierarchy
 GAUGE = {"net": 0.30, "outline": 0.65, "midrib": 0.65, "vein": 0.50, "bail": 0.65, "runner": 1.70, "gate": 0.80}
-BLEND = 0.8          # smooth-min fillet width as a share of the thinner wire's radius
+BLEND = 0.6          # smooth-min fillet width as a share of the thinner wire's radius
 VOXEL = 0.035        # marching-cubes cell (mm): 27 cells round a 0.30 wire
 BLOCK = 32           # cells per block edge
 HOLE_MIN = 0.5       # castability.hole_min: no opening under this
+EMPTY = 0.3           # arc_net stops when no point is farther than this x cell from a wire (cells ~ cell across)
 MAX_EDGE = 0.08      # after decimation no edge longer: every facet under the printer's 0.1 mm detail edge
 
 
@@ -382,7 +383,7 @@ def stroke_curves(N, edges, anchor, passes=3, step=0.05):
     return curves, S
 
 
-def vein_curves(spine, n_per_side=5, reach=0.85, angle_deg=22.0, sway=1.5, t0=0.08, t1=0.70, half_w=None,
+def vein_curves(spine, n_per_side=5, reach=0.85, angle_deg=32.0, sway=1.5, t0=0.08, t1=0.70, half_w=None,
                 rng=None):
     """Secondary veins: from the midrib at stations t0..t1, leaving at `angle_deg` towards the tip, reaching
     `reach` of the half-width, with an S-sway; each ends free (a round cap) inside the net."""
@@ -412,10 +413,199 @@ def vein_curves(spine, n_per_side=5, reach=0.85, angle_deg=22.0, sway=1.5, t0=0.
     return out
 
 
+TRIES = 24            # arc_net: candidate arcs tried through each empty point
+TINY = 0.2            # clean_net: an opening narrower than this is a pinhole (it casts as a blob): merged away
+
+
+def _close_run(P, tree, near):
+    """The longest stretch (mm) of P closer than `near` to the wires already laid (`tree`: a KD-tree of their
+    samples; a crossing at 30 deg or more is shorter than 4 x near, a near-parallel run, a sliver of an opening,
+    is longer)."""
+    d = tree.query(P, distance_upper_bound=near)[0]
+    close = d < near
+    S = _arclen(P)
+    best, start = 0.0, None
+    for k, c in enumerate(close):
+        if c and start is None:
+            start = S[k]
+        if (not c or k == len(close) - 1) and start is not None:
+            best = max(best, S[k] - start)
+            start = None
+    return best
+
+
+def _arc_through(p0, R, th, poly, outline, net, rng, stop, step, cell):
+    """One arc of radius R through p0 heading th, each end run out until it stops on a wire (T, probability
+    `stop`), meets the outline or leaves the region; a loose end is trimmed back to its last wire. None if what is
+    left is shorter than a cell."""
+    import shapely
+    from shapely.geometry import LineString, Point
+    c = p0 + R * np.array([-math.sin(th), math.cos(th)])
+    a0 = math.atan2(p0[1] - c[1], p0[0] - c[0])
+    ends = []
+    for sgn in (1, -1):
+        t = a0 + sgn * np.arange(0, math.pi, step / R)
+        Q = c + R * np.c_[np.cos(t), np.sin(t)]
+        inside = shapely.contains_xy(poly, Q[:, 0], Q[:, 1])
+        n = int(np.argmin(inside)) if not inside.all() else len(Q)
+        Q = Q[:max(n + 1, 2)]                     # one point past the outline: the arc meets it and stops on it
+        L = LineString(Q)
+        hits = L.intersection(net)
+        pts = [h for h in getattr(hits, "geoms", [hits]) if h.geom_type == "Point"] if not hits.is_empty else []
+        s_end = L.length
+        for h in sorted(pts, key=lambda h: L.project(h)):
+            sh = L.project(h)
+            if sh < 2 * step:
+                continue
+            if outline.distance(h) < 1e-6 or rng.random() < stop:
+                s_end = sh
+                break
+        k = int(np.searchsorted(_arclen(Q), s_end))
+        ends.append(np.vstack([Q[:k], np.asarray(L.interpolate(s_end).coords)]))
+    P = np.vstack([ends[1][::-1], ends[0][1:]])
+    Lp = LineString(P)
+    on = [Lp.project(h) for h in getattr(Lp.intersection(net), "geoms", []) if h.geom_type == "Point"]
+    if not on:
+        return None
+    okL = outline.distance(Point(P[0])) < 0.01 or any(abs(x) < 1e-6 for x in on)
+    okR = outline.distance(Point(P[-1])) < 0.01 or any(abs(x - Lp.length) < 1e-6 for x in on)
+    s0 = 0.0 if okL else min(on)
+    s1 = Lp.length if okR else max(on)
+    if s1 - s0 < cell:
+        return None
+    S = _arclen(P)
+    keep = (S > s0) & (S < s1)
+    return np.vstack([np.asarray(Lp.interpolate(s0).coords), P[keep], np.asarray(Lp.interpolate(s1).coords)])
+
+
+def _meets_steeply(P, metal, min_deg=30.0):
+    """Both ends of P meet the wire they end on at min_deg or more (a shallow T leaves a slim wedge of an opening
+    too narrow to cast open)."""
+    from shapely.geometry import Point
+    for end, nxt in ((P[0], P[min(4, len(P) - 1)]), (P[-1], P[max(-5, -len(P))])):
+        e = Point(end)
+        line = min(metal, key=lambda g: g.distance(e))
+        s = line.project(e)
+        a = np.asarray(line.interpolate(max(s - 0.1, 0)).coords[0])
+        b = np.asarray(line.interpolate(min(s + 0.1, line.length)).coords[0])
+        t, u = b - a, nxt - end
+        c = abs(float(t @ u)) / max(np.linalg.norm(t) * np.linalg.norm(u), 1e-12)
+        if c > math.cos(math.radians(min_deg)):
+            return False
+    return True
+
+
+def arc_net(region_xy, rails, cell, irregularity, rng, step=0.05, stop=0.45, radius=(5.0, 15.0), near=0.8,
+            near_run=3.0, heading=None, spread_deg=45.0):
+    """KOCANLı's net: overlapping circular arcs. Each arc is laid through the emptiest point of the region (radius
+    `radius` mm, a random heading); from there each end runs out along the arc and, at every wire it meets, stops ON
+    it with probability `stop` (a T-junction) or crosses (an X), else runs to the outline. Arcs are added until no
+    point is farther than EMPTY x cell from a wire. An arc that runs within `near` of a wire for more than `near_run`
+    mm (a sliver of an opening beside a near-parallel wire) is refused and another tried. `irregularity` widens the
+    radius range. `heading`: a function point -> preferred direction (rad) the arcs scatter about by `spread_deg`
+    (a leaf's net runs across its spine); None = any direction. Returns [polyline (M, 2)]."""
+    import shapely
+    from shapely.geometry import LineString, Polygon
+    from shapely.ops import unary_union
+    from scipy.spatial import cKDTree
+    poly = Polygon(region_xy)
+    lo, hi = np.array(poly.bounds[:2]), np.array(poly.bounds[2:])
+    g = min(0.15, cell / 8)
+    gx, gy = np.meshgrid(np.arange(lo[0], hi[0], g), np.arange(lo[1], hi[1], g))
+    G = np.c_[gx.ravel(), gy.ravel()]
+    G = G[shapely.contains_xy(poly, G[:, 0], G[:, 1])]
+    samples = [resample(r, step) for r in rails]
+    tree = cKDTree(np.vstack(samples))
+    dist = tree.query(G)[0]
+    metal = [LineString(r) for r in rails]
+    outline = LineString(np.vstack([region_xy, region_xy[:1]]))
+    r0, r1 = radius[0] * (1 - 0.4 * irregularity), radius[1]   # more irregular: tighter arcs too
+    arcs = []
+    while True:
+        i = int(np.argmax(dist + rng.uniform(0, 0.05 * cell, len(dist))))
+        if dist[i] < EMPTY * cell:
+            break
+        p0 = G[i]
+        net = unary_union(metal)
+        P = None
+        for _ in range(TRIES):
+            th = rng.uniform(0, 2 * np.pi) if heading is None else \
+                heading(p0) + rng.normal(0, math.radians(spread_deg)) + rng.choice([0, np.pi])
+            P = _arc_through(p0, rng.uniform(r0, r1), th, poly, outline, net, rng, stop, step, cell)
+            if P is None or _close_run(P, tree, near) > near_run or not _meets_steeply(P, metal):
+                P = None
+                continue
+            break
+        if P is None:   # no arc fits through here: leave this pocket (a disc of EMPTY x cell) as it is
+            dist[np.linalg.norm(G - p0, axis=1) < EMPTY * cell] = 0.0
+            continue
+        arcs.append(P)
+        metal.append(LineString(P))
+        samples.append(P)
+        tree = cKDTree(np.vstack(samples))
+        dist = np.minimum(dist, cKDTree(P).query(G, distance_upper_bound=4 * cell)[0])
+    return arcs
+
+
+def clean_net(net_lines, rails, region_xy, net_d, rail_d, gap=TINY):
+    """The arcs as a planar graph, cleaned for casting: while an opening (a cell less half its wires) is narrower than
+    `gap` (a pinhole the metal would bridge: a blob, not an opening), the shortest net edge on its border is taken
+    out (two cells become one); then dangling net ends are pruned back to the wire they hang from. Returns the net as
+    merged polylines."""
+    from shapely.geometry import LineString, Polygon
+    from shapely.ops import linemerge, polygonize, unary_union
+    rail_u = unary_union([LineString(r) for r in rails])
+    rail_buf = rail_u.buffer(1e-5)
+    def overshoot(p, e=0.01):   # a T-end lies on its wire only to rounding: run it 0.01 past so it is noded there
+        p = np.asarray(p, float).copy()
+        for i, j in ((0, 1), (-1, -2)):
+            v = p[i] - p[j]
+            p[i] = p[i] + v / max(np.linalg.norm(v), 1e-12) * e
+        return p
+    noded = unary_union([LineString(overshoot(p)) for p in net_lines] + [rail_u])
+    segs = [g for g in getattr(noded, "geoms", [noded]) if g.length > 1e-9]
+    net = [g for g in segs if not rail_buf.contains(g)]
+    rail_segs = [g for g in segs if rail_buf.contains(g)]
+    region = Polygon(region_xy).buffer(1e-4)
+    for _ in range(200):
+        faces = [f for f in polygonize(unary_union(net + rail_segs)) if region.contains(f.representative_point())]
+        bad = None
+        for f in faces:
+            wall = rail_d / 2 if f.boundary.buffer(1e-4).intersection(rail_u).length > 1e-3 else net_d / 2
+            if f.buffer(-(wall + gap / 2)).is_empty:
+                bad = f
+                break
+        if bad is None:
+            break
+        edge = bad.boundary.buffer(1e-6)
+        border = [g for g in net if edge.contains(g)]
+        if not border:
+            break
+        net.remove(min(border, key=lambda g: g.length))
+    # dangling ends: a net end that meets nothing (degree 1, off the rails) is pruned back
+    while True:
+        ends = {}
+        for g in net:
+            for c in (g.coords[0], g.coords[-1]):
+                k = (round(c[0], 6), round(c[1], 6))
+                ends[k] = ends.get(k, 0) + 1
+        from shapely.geometry import Point
+        loose = [g for g in net if any(ends[(round(c[0], 6), round(c[1], 6))] == 1 and
+                                         (rail_u.distance(Point(c)) > 1e-5 or g.length < 0.02)
+                                         for c in (g.coords[0], g.coords[-1]))]
+        if not loose:
+            break
+        net = [g for g in net if g not in loose]
+    merged = linemerge(net) if net else None
+    return [np.asarray(g.coords) for g in getattr(merged, "geoms", [merged])] if merged is not None else []
+
+
 def web(region, rails=(), cell=1.5, irregularity=0.6, smoothness=3, seed=7, net_d=GAUGE["net"],
-        rail_d=GAUGE["outline"], step=0.05):
+        rail_d=GAUGE["outline"], step=0.05, style="voronoi", stop=0.45, heading=None):
     """The generic web: any closed outline (u, v) filled with a net of Ø`net_d`, the outline itself as a rail of
-    Ø`rail_d` and any extra rails [(polyline, d)] (midrib, veins) the net is noded against."""
+    Ø`rail_d` and any extra rails [(polyline, d)] (midrib, veins) the net is noded against. style "voronoi": a
+    seeded Voronoi foam chained into strokes (even cells); "arcs": overlapping circular arcs laid through the
+    emptiest point, each end stopping on a wire it meets (a T) or crossing it (an X): arc_net, KOCANLı's net."""
     rng = np.random.default_rng(seed)
     O = np.asarray(region, float)
     if _area(O) < 0:
@@ -423,6 +613,15 @@ def web(region, rails=(), cell=1.5, irregularity=0.6, smoothness=3, seed=7, net_
     if cell - net_d < HOLE_MIN:
         raise ValueError(f"cell {cell} leaves openings under {HOLE_MIN} mm")
     rails = [(np.asarray(p, float), float(d)) for p, d in rails]
+    if style == "arcs":
+        R = [np.vstack([O, O[:1]])] + [p for p, _ in rails]
+        C = arc_net(O, R, cell, irregularity, rng, step, stop, heading=heading)
+        C = clean_net(C, R, O, net_d, max([rail_d] + [d for _, d in rails]))
+        wires = [Wire(resample(O, step, closed=True), rail_d, "outline", closed=True)]
+        wires += [Wire(resample(p, step), d, "rail") for p, d in rails]
+        wires += [Wire(resample(c, step), net_d, "net") for c in C]
+        return Web(wires, O, {"style": style, "cell": cell, "irregularity": irregularity, "stop": stop,
+                              "seed": seed, "strokes": len(C), "net_d": net_d, "rail_d": rail_d})
     N, E, anchor, n_seeds = web_graph(O, [np.vstack([O, O[:1]])] + [p for p, _ in rails], cell, irregularity, rng)
     N, E = collapse(N, E, anchor, 0.38 * cell)
     E = prune(N, E, anchor)
@@ -430,12 +629,12 @@ def web(region, rails=(), cell=1.5, irregularity=0.6, smoothness=3, seed=7, net_
     wires = [Wire(resample(O, step, closed=True), rail_d, "outline", closed=True)]
     wires += [Wire(resample(p, step), d, "rail") for p, d in rails]
     wires += [Wire(c, net_d, "net", closed=sc[1]) for c, sc in zip(curves, S)]
-    return Web(wires, O, {"cell": cell, "irregularity": irregularity, "smoothness": smoothness, "seed": seed,
+    return Web(wires, O, {"style": style, "cell": cell, "irregularity": irregularity, "smoothness": smoothness, "seed": seed,
                           "seeds": n_seeds, "net_edges": len(E), "strokes": len(S), "net_d": net_d,
                           "rail_d": rail_d})
 
 
-def leaf_web(length=39.5, width=19.0, bend=2.5, curl=6.0, cell=1.8, irregularity=0.8, veins=5, midrib=True,
+def leaf_web(length=39.5, width=19.0, bend=2.5, curl=6.0, cell=2.4, irregularity=0.8, veins=5, midrib=True,
              midrib_wave=0.35, seed=7, net_d=GAUGE["net"], outline_d=GAUGE["outline"], vein_d=GAUGE["vein"],
              cup_radius=12.8, belly=0.40, vein_kw=None, smoothness=4, **kw):
     """KOCANLı's family: a leaf outline, a (wavy) midrib from stem to tip, `veins` S-veins a side, the net between.
@@ -463,7 +662,16 @@ def leaf_web(length=39.5, width=19.0, bend=2.5, curl=6.0, cell=1.8, irregularity
                 root = [q for q in parts if q.distance(Point(C[0])) < 1e-6]
                 if root and root[0].length > 4 * cell:
                     rails.append((np.asarray(root[0].coords), vein_d))
-    w = web(O, rails, cell, irregularity, smoothness, seed=seed, net_d=net_d, rail_d=outline_d, **kw)
+    from scipy.spatial import cKDTree
+    Ts = np.gradient(S, axis=0)
+    tree = cKDTree(S)
+
+    def across(p):   # the net runs across the leaf: normal to the spine's nearest stretch
+        t = Ts[tree.query(p)[1]]
+        return math.atan2(t[1], t[0]) + math.pi / 2
+    kw.setdefault("style", "arcs")
+    w = web(O, rails, cell, irregularity, smoothness, seed=seed, net_d=net_d, rail_d=outline_d,
+            heading=across if kw["style"] == "arcs" else None, **kw)
     w.meta.update({"outline": "leaf", "length": length, "width": width, "bend": bend, "curl": curl,
                    "veins": veins, "midrib": midrib, "cup_radius": cup_radius})
     w.meta["spine"] = S
@@ -905,7 +1113,7 @@ def from_params(p: dict, faces: int | None = 600_000) -> Built:
     elif kind in ("leaf", "teardrop"):
         L, W = p.get("length", LEAF_DEFAULT["length"]), p.get("width", LEAF_DEFAULT["width"])
         if kind == "leaf":
-            common.setdefault("cell", 1.8)
+            common.setdefault("cell", 2.4)
             common.setdefault("irregularity", 0.8)
         if kind == "leaf":
             w = leaf_web(L, W, p.get("bend", LEAF_DEFAULT["bend"]), p.get("curl", LEAF_DEFAULT["curl"]),
