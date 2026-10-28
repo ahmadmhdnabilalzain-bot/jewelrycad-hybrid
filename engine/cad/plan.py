@@ -1329,7 +1329,9 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     els = {e["name"]: e for e in d["elements"]}
     report: list = []
     asm = Assembly(meta={"intent": {k: d.get(k) for k in ("piece", "id_mm", "karat", "symmetry")}})
-    bands = build_bands(d, report)
+    lattice_only = not any(e["name"] == "shank" for e in d["elements"]) and \
+        any(e["template"] == "ornament.organic_lattice" for e in d["elements"])
+    bands = [] if lattice_only else build_bands(d, report)   # a pendant / drop of organic lattice has no band
     asm.add(*bands)
     frames, seated = {}, set()
     for e in d["elements"]:
@@ -1363,6 +1365,15 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
         elif tp == "ornament.rope":
             asm.add(build_rope(d, e))
             report.append({"element": e["name"], "built": tp})
+        elif tp == "ornament.organic_lattice":
+            from cad import organic as G
+            b = G.from_params(e["params"])
+            asm.add(G.as_part(b, e["name"]))
+            report.append({"element": e["name"], "built": f"{tp}: {e['params'].get('kind')}, "
+                                                          f"{b.meta.get('net_edges')} net edges, one body "
+                                                          f"({b.meta['volume_mm3']} mm3)"})
+        elif tp == "finding.bail_loop":
+            report.append({"element": e["name"], "built": "with the lattice (one field, one solid)"})
         elif tp == "ornament.flower":
             asm.add(build_flower(d, e))
             report.append({"element": e["name"], "built": tp})

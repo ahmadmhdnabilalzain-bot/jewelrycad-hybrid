@@ -15,6 +15,8 @@ closed, valid OCC solid; `meta` records the gauges used, where they come from an
     filigree_panel(outline, ...)           an outline frame filled with C-scrolls touching the frame
     leaf(...) / petal(...) / flower(...)   lofted blades (cupped, curled, blunted tip, optional midrib); flowers
     lattice_panel(outline, pattern, ...)   lattice / openwork wires clipped to an outline, in a frame
+    organic_lattice(outline, ...)          the irregular vein-filigree web (track I, engine/cad/organic.py): one
+                                           smooth-noded watertight solid (a Manifold); leaves, domes, shank panels
     engrave(solid, curves, normal, ...)    a V graver cut along curves into a solid (no undercut)
     textured_mesh(mesh, layers)            textures (hammered, florentine, …) on the tessellation: engine/texture.py
 
@@ -873,6 +875,21 @@ def lattice_panel(outline, pattern: str = "diamond", cell: float = 2.0, wire_d: 
     u, dropped = _attached(_union(shapes), name)
     return _part(name, u, pattern=pattern, cell=cell, wire_d=wire_d, frame_d=frame_d,
                  wires=len(edges), nodes=len(inner), fragments_dropped=dropped)
+
+
+def organic_lattice(outline=None, kind: str = "leaf", cell: float = 1.5, wire_d: float = 0.30,
+                    frame_d: float = GAUGE["outline"], irregularity: float = 0.6, seed: int = 7,
+                    name: str = "organic_lattice", **params) -> Part:
+    """The organic lattice (track I): a closed XY `outline` (or a built-in kind: leaf, teardrop, dome, shank_panel)
+    filled with an irregular web of Ø`wire_d` round wire noded into a Ø`frame_d` outline wire, nodes fused smooth.
+    Shape: a manifold3d Manifold (engine/cad/organic.py)."""
+    from cad import organic as G
+    if outline is not None:
+        w = G.web(_pts(outline)[:, :2], (), cell, irregularity, seed=seed, net_d=wire_d, rail_d=frame_d)
+        return G.as_part(G.build(w, faces=params.get("faces", 600_000)), name)
+    p = {"kind": kind, "cell": cell, "net_d": wire_d, "rail_d": frame_d, "irregularity": irregularity,
+         "seed": seed} | params
+    return G.as_part(G.from_params(p), name)
 
 
 # --- Engraving -------------------------------------------------------------------------------------------------

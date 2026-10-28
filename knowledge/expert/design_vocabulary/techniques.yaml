@@ -184,6 +184,20 @@ techniques:
     dims: {web_bridge_proxy: [0.5, 0.8], web_hole_min: 0.5}
     cad_default: {bridge: 0.6, cross_wire: 0.25, hole_min: 0.4}
     sources: [repo.conventions, repo.group_classic, cooksongold.casting, stuller.cadcam]
+  openwork.organic_lattice:
+    name: Organic lattice / vein filigree
+    definition: "An irregular, Voronoi-like web of fine round wire (leaf veins, a skeleton leaf) inside an outline wire or on a curved panel, with a midrib and branching veins; nodes fused smooth."
+    build: modelled
+    designer_measured:
+      net_wire: 0.30
+      outline_and_midrib: 0.65
+      veins: [0.45, 0.6]
+      runner_frame: 1.70
+      cell: [1.2, 2.0]
+      piece: "KOCANLI leaf drop 45.4 x 24.4 x 8.1, 4.12 g 18k (runner included), cupped across on R ~11.5"
+    cad_default: {net: 0.30, outline: 0.65, vein: 0.50, cell: 1.5, irregularity: 0.6}
+    engine: engine/cad/organic.py
+    sources: [repo.conventions, repo.group_classic]
   openwork.motif_frame:
     name: Open motif frame
     definition: "A motif (leaf, rhombus, heart) drawn as an outline wire with an open centre."
