@@ -55,6 +55,7 @@ FORK_INSET_MM = 0.06       # ... the band inset this far inside them over the ov
 BEAD_D = 0.45               # pavé beads (CONVENTIONS §3: Ø 0.43-0.65)
 BEAD_REACH_MM = 0.9        # stones closer than this girdle to girdle share beads
 BEAD_LIFT = 0.18            # a bead's centre over the girdle, x the stone: it closes over the crown's edge
+BEAD_STEM_MM = 0.6          # a bead's stem into the metal under it (1.2 hung out under W1's thinner flower blades)
 BEAD_SHARE_MM = 0.35        # two beads closer than this are one shared bead
 
 
@@ -1153,7 +1154,7 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, l
         bd = bead_d(dm)
         M = stone_frame(b, n)
         bead = cq.Workplane("XY").sphere(bd / 2).union(
-            cq.Workplane("XY").circle(0.6 * bd / 2).extrude(-1.2))  # a domed bead on a stem into the metal
+            cq.Workplane("XY").circle(0.6 * bd / 2).extrude(-BEAD_STEM_MM))  # a domed bead on a stem into the metal
         # raised over the crown's edge, as a setter raises it (at the girdle it sank under the band surface: the
         # founder saw H6's pave as drilled holes)
         retainers.append(_moved(bead.translate((0, 0, BEAD_LIFT * dm)), M))
