@@ -414,6 +414,7 @@ def vein_curves(spine, n_per_side=5, reach=0.85, angle_deg=32.0, sway=1.5, t0=0.
 
 
 TRIES = 24            # arc_net: candidate arcs tried through each empty point
+VEIN_MIN = 3.0        # a vein clipped shorter than this (mm) is a stub: dropped
 TINY = 0.2            # clean_net: an opening narrower than this is a pinhole (it casts as a blob): merged away
 
 
@@ -661,7 +662,7 @@ def leaf_web(length=39.0, width=19.5, bend=2.5, curl=6.0, cell=2.4, irregularity
                 g = LineString(C).intersection(inner)
                 parts = [q for q in getattr(g, "geoms", [g]) if q.geom_type == "LineString" and not q.is_empty]
                 root = [q for q in parts if q.distance(Point(C[0])) < 1e-6]
-                if root and root[0].length > 4 * cell:
+                if root and root[0].length > VEIN_MIN:
                     rails.append((np.asarray(root[0].coords), vein_d))
     from scipy.spatial import cKDTree
     Ts = np.gradient(S, axis=0)
