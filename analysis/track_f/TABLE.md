@@ -6,4 +6,4 @@
 | F2b | centre-class stones (>= 2.5 mm) vs the designer (H1, H2, H3, H6) | count exact, centres <= 0.5 mm | H1 1/1, 0.01; H2 0/0; H3 0/0; H6 1/1, 0.41 | ✅ |
 | F3 | melted stones | found, shape right | synthetic plates 24/24 (centre max 0.000, size max 0.000 mm); W2 10/10 ovals (4.0 by outline alone), 6 read off the mesh | ✅ |
 | F4 | mirror plane | <= 2 deg | synth 24/24 (1 not mirror symmetric left out) (max 0.18); sketches turned 8/8 (max 0.19); sketch vs designer H1 7.4, H6 0.7 deg (canonical frames, for the record) | ✅ |
-| F5 | builder parameters on the 7 samples | all measured, none hand-filled | H1 ok; H2 ok; H3 ok; H6 ok; W1 ['group1: 1 of 30 stones placed']; W2 ok; W3 ok | ❌ |
+| F5 | builder parameters on the 7 samples | all measured, none hand-filled | H1 ok; H2 ok; H3 ok; H6 ok; W1 ok; W2 ok; W3 ok | ✅ |
