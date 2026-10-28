@@ -18,7 +18,7 @@
 |---|---|---|---|
 | 21 scoreboard | session_01CnH9wqbLDGzMQSQbvPF3Ga | claude/scoreboard-v1, #385 (held at 6b26d67) | 4/49 done (H2, H6 render_pending; H4, CB01 escalated); H1, CB03 re-run. Resume: `nohup setsid tools/scoreboard_lanes/sb2_lane.sh 1 "<lane-1 ids>"` and lane 2, ids in `analysis/scoreboard/README.md` ("Resumable"), `--resume` skips done designs; then compare sheets → judge pending |
 | 22 measurement | session_01CnH9wsaadkB19fyGLWaPKv | claude/measurement-fixes, #386 | incremental clean_for_stl, 011 end to end, full suite |
-| 13 fit | session_01CnH9wrtoivUbFKiPddL4SY | claude/melted-caps | finish F1–F5 + gate on a276a2f, TABLE.md, draft PR |
+| 13 fit | session_01CnH9wrtoivUbFKiPddL4SY | claude/melted-caps (held at d42e290) | on 93b0ecd: F2a 7/7 (0 melted), F2b/F3/F4 pass, F046 regression fixed. Left: F1 (140) + F5 on 93b0ecd, quality gate on 7, TABLE.md, draft PR into claude/elegant-tesla-0rm92x (~2 h) |
 | 14 Replicate | session_01CnH9wt1gErnjKrVEXKsnrT | claude/replicate-render, #381 | done for Phase 0 (merge #381 in 0.1) |
 | 6, 12, 15 | track C, W1, designer comparison | merged | done |
 | 10 proof sheets | claude/track-h-bar | parked: redo on GPU after Phase 0 |
