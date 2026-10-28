@@ -2045,6 +2045,55 @@
     "stones_per_petal": 0
    }
   },
+  "09ce9fa4bd7f16d8": {
+   "cad": {
+    "band_layout": "single",
+    "band_width": "medium",
+    "centre_orientation": "north_south",
+    "centre_stones": 1,
+    "defects": "a thin seam line across the band near the bottom (hero zooms 3-4); the band runs straight",
+    "front_lines": 1,
+    "head": "prong",
+    "head_height": "medium",
+    "head_outline": "square",
+    "head_rails": 1,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 14,
+    "pave_rows": 1,
+    "pave_size": "half",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "track C session, round 0 on the merged base: straight band, claws on one rail ~2 mm over the band (medium), the square set north-south (photo kite)",
+   "photo": {
+    "band_layout": "bypass",
+    "band_width": "thin",
+    "centre_orientation": "kite",
+    "centre_stones": 1,
+    "defects": "none",
+    "front_lines": 1,
+    "head": "prong",
+    "head_height": "low",
+    "head_outline": "square",
+    "head_rails": 0,
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motif_pose": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "pave_extent": "half",
+    "pave_per_side": 12,
+    "pave_rows": 1,
+    "pave_size": "most",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "3c4dc68be4813999": {
    "cad": {
     "band_layout": "bypass",
