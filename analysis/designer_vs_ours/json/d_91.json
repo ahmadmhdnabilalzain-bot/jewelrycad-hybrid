@@ -1,0 +1,224 @@
+{
+ "file": "91_designer.stl",
+ "file_mb": 10.0,
+ "triangles": 200004,
+ "extents_mm": [
+  197.56,
+  17.52,
+  4.72
+ ],
+ "watertight_trimesh": false,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 150,
+ "degenerate_faces": 3,
+ "edge_len_mm": {
+  "p5": 0.0005,
+  "p50": 0.1476,
+  "p95": 1.6243,
+  "max": 183.134
+ },
+ "detail": {
+  "faces_per_mm2": 15.126,
+  "chord_um": {
+   "p95": 56.31,
+   "max": 18788.38
+  },
+  "turn_deg": 26.44,
+  "turn_wide_deg": 28.2,
+  "turn_surface_deg": 28.71,
+  "detail_edge_mm": {
+   "p95": 0.5566,
+   "max": 1.7758,
+   "n": 86617
+  },
+  "resolvable_mm": 1.67,
+  "area_mm2": 13222.14,
+  "printer_ready": {
+   "pass": false,
+   "fails": [
+    "chord p95 56.31 um > 10.0",
+    "detail edge p95 0.5566 mm > 0.1",
+    "turn p95 28.71 deg > 5.0"
+   ]
+  },
+  "floor_check": {
+   "pass": false,
+   "worse": {
+    "faces_per_mm2": [
+     15.126,
+     142.2
+    ],
+    "chord_um": [
+     56.31,
+     18.46
+    ],
+    "detail_edge_mm": [
+     0.5566,
+     0.2622
+    ],
+    "resolvable_mm": [
+     1.67,
+     0.786
+    ]
+   }
+  }
+ },
+ "detail_raw": {
+  "faces": 200004,
+  "stl_mb": 9.54,
+  "area_mm2": 13222.14,
+  "faces_per_mm2": 15.126,
+  "chord_um": {
+   "p95": 56.31,
+   "max": 18788.38
+  },
+  "turn_deg": 26.44,
+  "turn_wide_deg": 28.2,
+  "turn_surface_deg": 28.71,
+  "detail_edge_mm": {
+   "p95": 0.5566,
+   "max": 1.7758,
+   "n": 86617
+  },
+  "resolvable_mm": 1.67,
+  "features": {
+   "lines": 435,
+   "length_mm": 1831.62,
+   "share": 0.1575,
+   "used": true
+  }
+ },
+ "castability": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "thickness": [
+    "1 small thin tips/rims (cosmetic)",
+    "44 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "8 masses need their own feeder (0 severe)",
+    "191 abrupt thick-to-thin steps"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "6 sealed micro-cavities < 0.01 mm3"
+   ],
+   "clearance": [],
+   "weight": []
+  },
+  "bodies": 1,
+  "repair": {
+   "shells_in": 1,
+   "closed_shells": 1,
+   "holes_capped": 0,
+   "open_shells": 0,
+   "debris_dropped": 0,
+   "inverted_placeholders": 0,
+   "enclosed_inverted_shells": 0,
+   "bodies": 1,
+   "seconds": 0.7
+  }
+ },
+ "thickness_mm": {
+  "area_weighted_p10_p50_p90": [
+   0.267,
+   0.534,
+   1.973
+  ],
+  "p1": 0.248,
+  "min": 0.01,
+  "castability": {
+   "p1": 0.248,
+   "p5": 0.257,
+   "p50": 0.515,
+   "p95": 1.967,
+   "max": 6.0
+  },
+  "class_p5_p50": {
+   "wire": [
+    0.283,
+    1.965
+   ],
+   "plate": [
+    0.257,
+    0.508
+   ],
+   "structural": [
+    0.377,
+    5.188
+   ],
+   "prong": [
+    0.594,
+    0.685
+   ]
+  },
+  "shank": null
+ },
+ "weight": {
+  "volume_mm3": 3560.34,
+  "grams_18k": {
+   "gold_18k_yellow": 55.19,
+   "gold_18k_white": 52.34
+  },
+  "surface_mm2": 13220.6
+ },
+ "print": {
+  "verdict": "warn",
+  "n_min_feature_locations": 1,
+  "n_sealed_cavities": 6,
+  "sealed_cavity_volume_mm3": 0.0,
+  "n_islands": 0,
+  "open_surface_area_mm2": 0,
+  "debris_dropped": 0
+ },
+ "extremes": {
+  "flow.hot_feeders": 10,
+  "print.cavity_mm3": 0.0
+ },
+ "quality_gate": {
+  "verdict": "pass",
+  "failing": [],
+  "checks": {
+   "gauges": {
+    "pass": true
+   },
+   "surface": {
+    "pass": true
+   }
+  },
+  "surface": {
+   "pass": true,
+   "measured": {
+    "faces": 200004,
+    "area_mm2": 13222.1,
+    "extent_mm": 197.56,
+    "spacing_mm": 0.0939,
+    "surface_noise_um": 2.85,
+    "surface_noise_p90_um": 10.55,
+    "normal_jitter_deg": 0.0,
+    "edge_crispness": 0.164,
+    "crisp_edge_share": 0.0049,
+    "edge_share": 0.119,
+    "smooth_share": 0.541,
+    "sharp_edge_share": 0.0014
+   },
+   "polish": {
+    "pass": true,
+    "graded": true,
+    "noise_um": 0.055,
+    "plain_frac": 0.5091,
+    "bar_um": 0.4,
+    "failing": []
+   }
+  },
+  "rejects": []
+ },
+ "seconds": 314
+}

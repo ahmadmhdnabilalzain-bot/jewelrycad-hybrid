@@ -1,0 +1,3903 @@
+[
+ {
+  "id": "F001",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.bar",
+   "pave": null,
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 5,
+   "found": 5,
+   "matched": 5,
+   "centre_max": 6.492380767748189e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 52,
+   "r_in": 0.0007486062595152276,
+   "r_out": 0.0014685055502976496,
+   "w": 8.583068922263237e-08,
+   "y_mid": 1.1102230246251565e-16,
+   "max": 0.0014685055502976496
+  },
+  "seconds": 30.4,
+  "pass": true
+ },
+ {
+  "id": "F002",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.bar",
+   "pave": null,
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 6,
+   "found": 6,
+   "matched": 6,
+   "centre_max": 7.182129875997007e-06,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 50,
+   "r_in": 0.0008407772689071891,
+   "r_out": 0.003058857008506166,
+   "w": 0.000413493498581996,
+   "y_mid": 0.00016348186085957117,
+   "max": 0.003058857008506166
+  },
+  "seconds": 35.5,
+  "pass": true
+ },
+ {
+  "id": "F003",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.bar",
+   "pave": null,
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 5,
+   "found": 5,
+   "matched": 5,
+   "centre_max": 3.7561437250393426e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 40,
+   "r_in": 0.0008530714537826611,
+   "r_out": 0.0010882523825213042,
+   "w": 2.2888183703884124e-07,
+   "y_mid": 0.0,
+   "max": 0.0010882523825213042
+  },
+  "seconds": 28.9,
+  "pass": true
+ },
+ {
+  "id": "F004",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.bar",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 5,
+   "found": 5,
+   "matched": 5,
+   "centre_max": 7.0592725064081355e-06,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 60,
+   "r_in": 0.0012929995811585826,
+   "r_out": 0.0006722649523531743,
+   "w": 2.8610229740877458e-08,
+   "y_mid": 1.1102230246251565e-16,
+   "max": 0.0012929995811585826
+  },
+  "seconds": 22.2,
+  "pass": true
+ },
+ {
+  "id": "F005",
+  "config": {
+   "shank": "shank.euro_knife",
+   "head": "head.bar",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 3,
+   "found": 3,
+   "matched": 3,
+   "centre_max": 6.475215281800056e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.0010326030075429316,
+   "r_out": 0.0040763874743010575,
+   "w": 2.8610229740877458e-08,
+   "y_mid": 0.0,
+   "max": 0.0040763874743010575
+  },
+  "seconds": 17.9,
+  "pass": true
+ },
+ {
+  "id": "F006",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.bar",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 3,
+   "found": 3,
+   "matched": 3,
+   "centre_max": 6.225552695759973e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 60,
+   "r_in": 0.0008572394153212315,
+   "r_out": 0.0034272079433161906,
+   "w": 0.001492921504725686,
+   "y_mid": 0.0004769199541886371,
+   "max": 0.0034272079433161906
+  },
+  "seconds": 24.1,
+  "pass": true
+ },
+ {
+  "id": "F007",
+  "config": {
+   "shank": "shank.thin",
+   "head": "head.bar",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 4,
+   "found": 4,
+   "matched": 4,
+   "centre_max": 3.4508286674935935e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 60,
+   "r_in": 0.0008802904029074909,
+   "r_out": 0.0001551878071950341,
+   "w": 1.9073486123843963e-08,
+   "y_mid": 5.551115123125783e-17,
+   "max": 0.0008802904029074909
+  },
+  "seconds": 32.3,
+  "pass": true
+ },
+ {
+  "id": "F008",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.bar",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 3,
+   "found": 3,
+   "matched": 3,
+   "centre_max": 3.62694949359475e-06,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 60,
+   "r_in": 0.0010019651297810128,
+   "r_out": 0.0017165354853752035,
+   "w": 2.0980834847250662e-07,
+   "y_mid": 0.0,
+   "max": 0.0017165354853752035
+  },
+  "seconds": 40.5,
+  "pass": true
+ },
+ {
+  "id": "F009",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.bar",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 4,
+   "found": 4,
+   "matched": 4,
+   "centre_max": 5.339429180013432e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 47.0,
+  "pass": true
+ },
+ {
+  "id": "F010",
+  "config": {
+   "shank": "shank.euro_knife",
+   "head": "head.bar",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 5,
+   "found": 5,
+   "matched": 5,
+   "centre_max": 3.353768043845357e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 29.1,
+  "pass": true
+ },
+ {
+  "id": "F011",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.bar",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 6,
+   "found": 6,
+   "matched": 6,
+   "centre_max": 4.4225173940995035e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 70.8,
+  "pass": true
+ },
+ {
+  "id": "F012",
+  "config": {
+   "shank": "shank.thin",
+   "head": "head.bar",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 6,
+   "found": 6,
+   "matched": 6,
+   "centre_max": 4.0428297452553636e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 48.0,
+  "pass": true
+ },
+ {
+  "id": "F013",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.bar",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 5,
+   "found": 5,
+   "matched": 5,
+   "centre_max": 4.381135360029781e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 62.4,
+  "pass": true
+ },
+ {
+  "id": "F014",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 4.2051114590435645e-07,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 50,
+   "r_in": 0.0008507461334117394,
+   "r_out": 0.005027653625502282,
+   "w": 0.0005433617043024697,
+   "y_mid": 0.00013657774750963636,
+   "max": 0.005027653625502282
+  },
+  "seconds": 26.1,
+  "pass": true
+ },
+ {
+  "id": "F015",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 0.00010026489549908035,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 44,
+   "r_in": 0.0008072365850599894,
+   "r_out": 0.0020016151518849057,
+   "w": 0.00022023802943138548,
+   "y_mid": 8.898450132110991e-05,
+   "max": 0.0020016151518849057
+  },
+  "seconds": 22.2,
+  "pass": true
+ },
+ {
+  "id": "F016",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 4.21096309821678e-07,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 58,
+   "r_in": 0.0009788923794964433,
+   "r_out": 0.0009939905686611183,
+   "w": 1.3351440308895235e-07,
+   "y_mid": 0.0,
+   "max": 0.0009939905686611183
+  },
+  "seconds": 24.9,
+  "pass": true
+ },
+ {
+  "id": "F017",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "lattice.grid",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 1.3749017568898125e-07,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.0008351936274273442,
+   "r_out": 0.0033404798214213827,
+   "w": 0.00152768481801413,
+   "y_mid": 0.0002680041563012381,
+   "max": 0.0033404798214213827
+  },
+  "seconds": 21.5,
+  "pass": true
+ },
+ {
+  "id": "F018",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "lattice.grid",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 0.00010037029594833768,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 60,
+   "r_in": 0.0008585627800208329,
+   "r_out": 0.004572783474010578,
+   "w": 0.0023138545285368295,
+   "y_mid": 0.0003505796257251559,
+   "max": 0.004572783474010578
+  },
+  "seconds": 25.7,
+  "pass": true
+ },
+ {
+  "id": "F019",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "lattice.grid",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 0.00010023102801426376,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 58,
+   "r_in": 0.000990127855089895,
+   "r_out": 0.0017620922088248392,
+   "w": 1.907348501362094e-08,
+   "y_mid": 0.0,
+   "max": 0.0017620922088248392
+  },
+  "seconds": 24.6,
+  "pass": true
+ },
+ {
+  "id": "F020",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "openwork.pierced",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 9.998466154037544e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 60,
+   "r_in": 0.0007325926366572588,
+   "r_out": 0.004783269564368808,
+   "w": 0.0009709617212960708,
+   "y_mid": 0.0001767095469533686,
+   "max": 0.004783269564368808
+  },
+  "seconds": 22.6,
+  "pass": true
+ },
+ {
+  "id": "F021",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "openwork.pierced",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 1.4963980632387575e-07,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 60,
+   "r_in": 0.0010521758392894043,
+   "r_out": 0.006386214548305347,
+   "w": 0.002438053200277679,
+   "y_mid": 0.0003820420762281618,
+   "max": 0.006386214548305347
+  },
+  "seconds": 21.0,
+  "pass": true
+ },
+ {
+  "id": "F022",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "openwork.pierced",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 3.562186208228013e-07,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.0008903909309374569,
+   "r_out": 0.0010321431438420348,
+   "w": 9.536743128535363e-08,
+   "y_mid": 2.220446049250313e-16,
+   "max": 0.0010321431438420348
+  },
+  "seconds": 25.1,
+  "pass": true
+ },
+ {
+  "id": "F023",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 9.102819525708128e-06,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 61,
+   "r_in": 0.0011796533169210477,
+   "r_out": 0.00463877211896957,
+   "w": 0.002021827569456569,
+   "y_mid": 0.00031769661762048873,
+   "max": 0.00463877211896957
+  },
+  "seconds": 24.4,
+  "pass": true
+ },
+ {
+  "id": "F024",
+  "config": {
+   "shank": "shank.openwork",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 9.79980246071932e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 13.7,
+  "pass": true
+ },
+ {
+  "id": "F025",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 6.788398961532494e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 65,
+   "r_in": 0.0008100360332576884,
+   "r_out": 0.0033387748500430803,
+   "w": 0.00023038781546169673,
+   "y_mid": 5.9432878791954025e-05,
+   "max": 0.0033387748500430803
+  },
+  "seconds": 21.7,
+  "pass": true
+ },
+ {
+  "id": "F026",
+  "config": {
+   "shank": "shank.thin",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 2.969784439699197e-06,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 59,
+   "r_in": 0.001074831143308863,
+   "r_out": 0.0002468336881698008,
+   "w": 3.33786014383719e-08,
+   "y_mid": 5.551115123125783e-17,
+   "max": 0.001074831143308863
+  },
+  "seconds": 26.8,
+  "pass": true
+ },
+ {
+  "id": "F027",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 8.018092178119218e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 63,
+   "r_in": 0.0010198301138739652,
+   "r_out": 0.001115026879826786,
+   "w": 2.0980834847250662e-07,
+   "y_mid": 0.0,
+   "max": 0.001115026879826786
+  },
+  "seconds": 38.0,
+  "pass": true
+ },
+ {
+  "id": "F028",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 9.525931043548997e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 37.2,
+  "pass": true
+ },
+ {
+  "id": "F029",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 4.279738674517891e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 43.8,
+  "pass": true
+ },
+ {
+  "id": "F030",
+  "config": {
+   "shank": "shank.thin",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 2.196775479573585e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 39.7,
+  "pass": true
+ },
+ {
+  "id": "F031",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 3.5094031781835715e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 34.6,
+  "pass": true
+ },
+ {
+  "id": "F032",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.bezel",
+   "pave": "pave.cylindrical",
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 27,
+   "found": 27,
+   "matched": 27,
+   "centre_max": 7.211298321527382e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 14,
+   "r_in": 0.0008803378728261535,
+   "r_out": 0.00013586993176595286,
+   "w": 2.8610229740877458e-08,
+   "y_mid": 0.0,
+   "max": 0.0008803378728261535
+  },
+  "seconds": 67.9,
+  "pass": true
+ },
+ {
+  "id": "F033",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.bezel",
+   "pave": "pave.cylindrical",
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 121,
+   "found": 121,
+   "matched": 121,
+   "centre_max": 0.00010043010337490443,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 6,
+   "r_in": 0.0008674402107597956,
+   "r_out": 0.0001060858463848291,
+   "w": 1.7166137578072949e-07,
+   "y_mid": 0.0,
+   "max": 0.0008674402107597956
+  },
+  "seconds": 458.1,
+  "pass": true
+ },
+ {
+  "id": "F034",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 9.987069097938672e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 64,
+   "r_in": 0.0009269569134335853,
+   "r_out": 0.003742193978075292,
+   "w": 0.0008883882687111821,
+   "y_mid": 0.00018320515217629119,
+   "max": 0.003742193978075292
+  },
+  "seconds": 20.9,
+  "pass": true
+ },
+ {
+  "id": "F035",
+  "config": {
+   "shank": "shank.euro_knife",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 9.985566180326089e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.0009427794272056644,
+   "r_out": 0.0022783128194419078,
+   "w": 0.001780873544174888,
+   "y_mid": 0.00034681000200842416,
+   "max": 0.0022783128194419078
+  },
+  "seconds": 14.5,
+  "pass": true
+ },
+ {
+  "id": "F036",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 3.161328141487729e-07,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 66,
+   "r_in": 0.0008862116210348603,
+   "r_out": 0.003236870197884656,
+   "w": 0.0008614515791713906,
+   "y_mid": 0.00018663783048888938,
+   "max": 0.003236870197884656
+  },
+  "seconds": 23.3,
+  "pass": true
+ },
+ {
+  "id": "F037",
+  "config": {
+   "shank": "shank.thin",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 2.709750130946986e-07,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 64,
+   "r_in": 0.0008745498821465247,
+   "r_out": 0.00015085312759843816,
+   "w": 5.2452087118126656e-08,
+   "y_mid": 0.0,
+   "max": 0.0008745498821465247
+  },
+  "seconds": 19.7,
+  "pass": true
+ },
+ {
+  "id": "F038",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 2.715953115739467e-07,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 66,
+   "r_in": 0.000911723383186569,
+   "r_out": 0.0010386658572318908,
+   "w": 1.9073486257070726e-07,
+   "y_mid": 0.0,
+   "max": 0.0010386658572318908
+  },
+  "seconds": 30.3,
+  "pass": true
+ },
+ {
+  "id": "F039",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 7.323467493872959e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 33.7,
+  "pass": true
+ },
+ {
+  "id": "F040",
+  "config": {
+   "shank": "shank.euro_knife",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 8.627783900169004e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 22.2,
+  "pass": true
+ },
+ {
+  "id": "F041",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 6.89798473882862e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 33.5,
+  "pass": true
+ },
+ {
+  "id": "F042",
+  "config": {
+   "shank": "shank.thin",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 7.826518433379843e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 27.6,
+  "pass": true
+ },
+ {
+  "id": "F043",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 5.248069636069847e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 36.0,
+  "pass": true
+ },
+ {
+  "id": "F044",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.channel",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 9,
+   "found": 9,
+   "matched": 9,
+   "centre_max": 7.767552027523711e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 48,
+   "r_in": 0.000747432510806334,
+   "r_out": 0.0010303203738875055,
+   "w": 6.67572028767438e-08,
+   "y_mid": 1.1102230246251565e-16,
+   "max": 0.0010303203738875055
+  },
+  "seconds": 27.1,
+  "pass": true
+ },
+ {
+  "id": "F045",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.channel",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 8,
+   "found": 8,
+   "matched": 8,
+   "centre_max": 6.181143162412207e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 46,
+   "r_in": 0.0009364314606052915,
+   "r_out": 0.0014882583005793038,
+   "w": 2.2888183615066282e-07,
+   "y_mid": 2.220446049250313e-16,
+   "max": 0.0014882583005793038
+  },
+  "seconds": 24.2,
+  "pass": true
+ },
+ {
+  "id": "F046",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.cluster",
+   "pave": "pave.cylindrical",
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 44,
+   "found": 44,
+   "matched": 44,
+   "centre_max": 8.49995921533981e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 30,
+   "r_in": 0.0006878956127049918,
+   "r_out": 0.0013230680286238083,
+   "w": 1.907348590179936e-08,
+   "y_mid": 0.0,
+   "max": 0.0013230680286238083
+  },
+  "seconds": 207.6,
+  "pass": true
+ },
+ {
+  "id": "F047",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.cluster",
+   "pave": "pave.cylindrical",
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 73,
+   "found": 73,
+   "matched": 73,
+   "centre_max": 7.852077267258667e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 20,
+   "r_in": 0.0009927657142831947,
+   "r_out": 0.0006728469651235969,
+   "w": 1.335144048653092e-07,
+   "y_mid": 0.0,
+   "max": 0.0009927657142831947
+  },
+  "seconds": 314.7,
+  "pass": true
+ },
+ {
+  "id": "F048",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.cluster",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 7,
+   "found": 7,
+   "matched": 7,
+   "centre_max": 5.929640053636831e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 60,
+   "r_in": 0.000973887552587982,
+   "r_out": 0.003704866764797643,
+   "w": 0.0006849051126165406,
+   "y_mid": 0.0001345904188259084,
+   "max": 0.003704866764797643
+  },
+  "seconds": 50.9,
+  "pass": true
+ },
+ {
+  "id": "F049",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.cluster",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 7,
+   "found": 7,
+   "matched": 7,
+   "centre_max": 4.713026147404097e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.0008385131578005911,
+   "r_out": 0.004126485043208561,
+   "w": 0.00048760199375275093,
+   "y_mid": 0.00013430693575300356,
+   "max": 0.004126485043208561
+  },
+  "seconds": 56.6,
+  "pass": true
+ },
+ {
+  "id": "F050",
+  "config": {
+   "shank": "shank.thin",
+   "head": "head.cluster",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 9,
+   "found": 9,
+   "matched": 9,
+   "centre_max": 3.780454956826037e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.000889706037600746,
+   "r_out": 0.00011630583660249272,
+   "w": 4.7683716974944446e-09,
+   "y_mid": 5.551115123125783e-17,
+   "max": 0.000889706037600746
+  },
+  "seconds": 52.0,
+  "pass": true
+ },
+ {
+  "id": "F051",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.cluster",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 8,
+   "found": 8,
+   "matched": 8,
+   "centre_max": 6.734081908780961e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 58,
+   "r_in": 0.0014068802434232808,
+   "r_out": 0.001441390029530254,
+   "w": 1.3351440397713077e-07,
+   "y_mid": 2.220446049250313e-16,
+   "max": 0.001441390029530254
+  },
+  "seconds": 46.2,
+  "pass": true
+ },
+ {
+  "id": "F052",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.cluster",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 9,
+   "found": 9,
+   "matched": 9,
+   "centre_max": 6.266015405510918e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 72.9,
+  "pass": true
+ },
+ {
+  "id": "F053",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.cluster",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 7,
+   "found": 7,
+   "matched": 7,
+   "centre_max": 5.063655904330679e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 49.3,
+  "pass": true
+ },
+ {
+  "id": "F054",
+  "config": {
+   "shank": "shank.thin",
+   "head": "head.cluster",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 6,
+   "found": 6,
+   "matched": 6,
+   "centre_max": 5.485876017680336e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 53.5,
+  "pass": true
+ },
+ {
+  "id": "F055",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.cluster",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 7,
+   "found": 7,
+   "matched": 7,
+   "centre_max": 8.020598007908341e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 52.6,
+  "pass": true
+ },
+ {
+  "id": "F056",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.halo",
+   "pave": "pave.cylindrical",
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 34,
+   "found": 34,
+   "matched": 34,
+   "centre_max": 8.07332325436505e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 28,
+   "r_in": 0.0010403390610251861,
+   "r_out": 0.00012217959386084942,
+   "w": 1.0490417468034252e-07,
+   "y_mid": 1.1102230246251565e-16,
+   "max": 0.0010403390610251861
+  },
+  "seconds": 155.3,
+  "pass": true
+ },
+ {
+  "id": "F057",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.halo",
+   "pave": "pave.cylindrical",
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 187,
+   "found": 187,
+   "matched": 187,
+   "centre_max": 8.271987993556366e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 16,
+   "r_in": 0.0008367883898738881,
+   "r_out": 0.0005186733703226309,
+   "w": 1.7166137844526475e-07,
+   "y_mid": 2.220446049250313e-16,
+   "max": 0.0008367883898738881
+  },
+  "seconds": 1752.3,
+  "pass": true
+ },
+ {
+  "id": "F058",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.halo",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 21,
+   "found": 21,
+   "matched": 21,
+   "centre_max": 8.727373469952227e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.0008662875836673578,
+   "r_out": 0.004078069088873093,
+   "w": 0.0014997695405898348,
+   "y_mid": 0.00018047589755698645,
+   "max": 0.004078069088873093
+  },
+  "seconds": 75.4,
+  "pass": true
+ },
+ {
+  "id": "F059",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.halo",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 19,
+   "found": 19,
+   "matched": 19,
+   "centre_max": 6.258572510020599e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 64,
+   "r_in": 0.0007961416415991351,
+   "r_out": 0.004936100639325147,
+   "w": 0.00029758479012453876,
+   "y_mid": 9.312202082267795e-05,
+   "max": 0.004936100639325147
+  },
+  "seconds": 90.8,
+  "pass": true
+ },
+ {
+  "id": "F060",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.halo",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 23,
+   "found": 23,
+   "matched": 23,
+   "centre_max": 0.00010503824653795846,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 60,
+   "r_in": 0.0008475528707343472,
+   "r_out": 0.0010267590870505217,
+   "w": 7.629394538355427e-08,
+   "y_mid": 2.220446049250313e-16,
+   "max": 0.0010267590870505217
+  },
+  "seconds": 131.0,
+  "pass": true
+ },
+ {
+  "id": "F061",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.halo",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 19,
+   "found": 19,
+   "matched": 19,
+   "centre_max": 7.696133883346551e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 87.9,
+  "pass": true
+ },
+ {
+  "id": "F062",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.halo",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 19,
+   "found": 19,
+   "matched": 19,
+   "centre_max": 8.330603492830027e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 94.8,
+  "pass": true
+ },
+ {
+  "id": "F063",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.halo",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 21,
+   "found": 21,
+   "matched": 21,
+   "centre_max": 6.135048658182916e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 108.1,
+  "pass": true
+ },
+ {
+  "id": "F064",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 0.00011060523795158872,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 50,
+   "r_in": 0.0007808819669357092,
+   "r_out": 0.003445105606248333,
+   "w": 0.0008074275479592607,
+   "y_mid": 0.0001683554871777515,
+   "max": 0.003445105606248333
+  },
+  "seconds": 32.2,
+  "pass": true
+ },
+ {
+  "id": "F065",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 7.438651701008325e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 50,
+   "r_in": 0.0008051871954410927,
+   "r_out": 0.003596606204203212,
+   "w": 0.0007013279586636223,
+   "y_mid": 0.0003120155773411737,
+   "max": 0.003596606204203212
+  },
+  "seconds": 34.3,
+  "pass": true
+ },
+ {
+  "id": "F066",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 7.51931106535153e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 52,
+   "r_in": 0.0008725461703722459,
+   "r_out": 0.0012035344581686758,
+   "w": 1.716613766689079e-07,
+   "y_mid": 2.220446049250313e-16,
+   "max": 0.0012035344581686758
+  },
+  "seconds": 33.3,
+  "pass": true
+ },
+ {
+  "id": "F067",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "lattice.grid",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 7.107430426067651e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.00082822759410206,
+   "r_out": 0.003915082657357516,
+   "w": 0.0003884786502137416,
+   "y_mid": 5.403142380089321e-05,
+   "max": 0.003915082657357516
+  },
+  "seconds": 24.6,
+  "pass": true
+ },
+ {
+  "id": "F068",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "lattice.grid",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 9.210372660106714e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 60,
+   "r_in": 0.0009555094310726986,
+   "r_out": 0.0019954290277368614,
+   "w": 5.660572034460465e-05,
+   "y_mid": 1.3004785217596293e-05,
+   "max": 0.0019954290277368614
+  },
+  "seconds": 27.6,
+  "pass": true
+ },
+ {
+  "id": "F069",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "lattice.grid",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 7.146492926146664e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 58,
+   "r_in": 0.0010393742589300814,
+   "r_out": 0.0013523722322510423,
+   "w": 1.5258788987893013e-07,
+   "y_mid": 0.0,
+   "max": 0.0013523722322510423
+  },
+  "seconds": 26.7,
+  "pass": true
+ },
+ {
+  "id": "F070",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "openwork.pierced",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 8.33999985143663e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 58,
+   "r_in": 0.0009107537816603894,
+   "r_out": 0.0041801486166175295,
+   "w": 0.001156729497059139,
+   "y_mid": 0.0003598793586137017,
+   "max": 0.0041801486166175295
+  },
+  "seconds": 23.8,
+  "pass": true
+ },
+ {
+  "id": "F071",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "openwork.pierced",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 6.197995117318555e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 58,
+   "r_in": 0.000874400812095999,
+   "r_out": 0.0040116889468002626,
+   "w": 0.002778588642207147,
+   "y_mid": 0.0004833171221438892,
+   "max": 0.0040116889468002626
+  },
+  "seconds": 20.0,
+  "pass": true
+ },
+ {
+  "id": "F072",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "openwork.pierced",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 9.728414289078557e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 60,
+   "r_in": 0.0009848765169877538,
+   "r_out": 0.0009558962710638497,
+   "w": 1.907348643470641e-07,
+   "y_mid": 2.220446049250313e-16,
+   "max": 0.0009848765169877538
+  },
+  "seconds": 25.8,
+  "pass": true
+ },
+ {
+  "id": "F073",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 8.347365365679593e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 64,
+   "r_in": 0.0008102676721630786,
+   "r_out": 0.0041264673294136855,
+   "w": 0.0004471195394439853,
+   "y_mid": 0.00010891368690546521,
+   "max": 0.0041264673294136855
+  },
+  "seconds": 32.4,
+  "pass": true
+ },
+ {
+  "id": "F074",
+  "config": {
+   "shank": "shank.openwork",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 8.035112024984414e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 16.0,
+  "pass": true
+ },
+ {
+  "id": "F075",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 8.710119557875373e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 64,
+   "r_in": 0.0008706271775587027,
+   "r_out": 0.004279916371968895,
+   "w": 0.0020589143286580125,
+   "y_mid": 0.0004294617679159174,
+   "max": 0.004279916371968895
+  },
+  "seconds": 25.0,
+  "pass": true
+ },
+ {
+  "id": "F076",
+  "config": {
+   "shank": "shank.thin",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 2.7196187836864283e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 60,
+   "r_in": 0.0008508354579532806,
+   "r_out": 0.00016480264820373236,
+   "w": 3.33786012163273e-08,
+   "y_mid": 5.551115123125783e-17,
+   "max": 0.0008508354579532806
+  },
+  "seconds": 27.9,
+  "pass": true
+ },
+ {
+  "id": "F077",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 6.719358124662733e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 59,
+   "r_in": 0.0012620191724650454,
+   "r_out": 0.001212122433789986,
+   "w": 9.536743217353205e-08,
+   "y_mid": 2.220446049250313e-16,
+   "max": 0.0012620191724650454
+  },
+  "seconds": 18.5,
+  "pass": true
+ },
+ {
+  "id": "F078",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 5.712204370502527e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 25.3,
+  "pass": true
+ },
+ {
+  "id": "F079",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 2.386255712639335e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 30.3,
+  "pass": true
+ },
+ {
+  "id": "F080",
+  "config": {
+   "shank": "shank.thin",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 3.044177516856777e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 30.6,
+  "pass": true
+ },
+ {
+  "id": "F081",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 4.693405784577857e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 28.7,
+  "pass": true
+ },
+ {
+  "id": "F082",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.prong",
+   "pave": "pave.cylindrical",
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 37,
+   "found": 37,
+   "matched": 37,
+   "centre_max": 7.185016844385313e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 12,
+   "r_in": 0.0007893907769425113,
+   "r_out": 4.7162123379962395e-05,
+   "w": 4.7683715198587606e-08,
+   "y_mid": 0.0,
+   "max": 0.0007893907769425113
+  },
+  "seconds": 112.2,
+  "pass": true
+ },
+ {
+  "id": "F083",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.prong",
+   "pave": "pave.cylindrical",
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 121,
+   "found": 121,
+   "matched": 121,
+   "centre_max": 7.996571545376696e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 32,
+   "r_in": 0.001009821382423226,
+   "r_out": 0.0008774949267547072,
+   "w": 1.335144048653092e-07,
+   "y_mid": 0.0,
+   "max": 0.001009821382423226
+  },
+  "seconds": 501.4,
+  "pass": true
+ },
+ {
+  "id": "F084",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 7.616011605904305e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 64,
+   "r_in": 0.0007557139444962502,
+   "r_out": 0.003315425289326157,
+   "w": 0.0006170843473669585,
+   "y_mid": 7.426988176639782e-05,
+   "max": 0.003315425289326157
+  },
+  "seconds": 36.2,
+  "pass": true
+ },
+ {
+  "id": "F085",
+  "config": {
+   "shank": "shank.euro_knife",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 0.00011180205477501204,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.000526047323589296,
+   "r_out": 0.004412224292549283,
+   "w": 0.0017752941185338322,
+   "y_mid": 0.000578334638271949,
+   "max": 0.004412224292549283
+  },
+  "seconds": 24.7,
+  "pass": true
+ },
+ {
+  "id": "F086",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 5.860886058250969e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 61,
+   "r_in": 0.0012487553960394138,
+   "r_out": 0.00312213233651093,
+   "w": 0.0002761221650775525,
+   "y_mid": 7.502282041382813e-05,
+   "max": 0.00312213233651093
+  },
+  "seconds": 22.7,
+  "pass": true
+ },
+ {
+  "id": "F087",
+  "config": {
+   "shank": "shank.thin",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 5.349900140672048e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 65,
+   "r_in": 0.000973807711610597,
+   "r_out": 0.00015417114947524624,
+   "w": 5.2452087562215866e-08,
+   "y_mid": 5.551115123125783e-17,
+   "max": 0.000973807711610597
+  },
+  "seconds": 16.7,
+  "pass": true
+ },
+ {
+  "id": "F088",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 8.602650646949428e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 64,
+   "r_in": 0.0009505984602409256,
+   "r_out": 0.0009872744997760918,
+   "w": 1.1444091896350983e-07,
+   "y_mid": 2.220446049250313e-16,
+   "max": 0.0009872744997760918
+  },
+  "seconds": 21.3,
+  "pass": true
+ },
+ {
+  "id": "F089",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 3.888012707421893e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 34.8,
+  "pass": true
+ },
+ {
+  "id": "F090",
+  "config": {
+   "shank": "shank.euro_knife",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 9.346905721654636e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 35.5,
+  "pass": true
+ },
+ {
+  "id": "F091",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 2.492348610538452e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 30.5,
+  "pass": true
+ },
+ {
+  "id": "F092",
+  "config": {
+   "shank": "shank.thin",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 3.2293122817302285e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 30.9,
+  "pass": true
+ },
+ {
+  "id": "F093",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 1.972944144183978e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 29.7,
+  "pass": true
+ },
+ {
+  "id": "F094",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.signet",
+   "pave": "pave.flat",
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 49,
+   "found": 49,
+   "matched": 49,
+   "centre_max": 4.268005523145208e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 60,
+   "r_in": 0.0007793970742095979,
+   "r_out": 0.0012444176671149165,
+   "w": 8.881784197001252e-16,
+   "y_mid": 1.1102230246251565e-16,
+   "max": 0.0012444176671149165
+  },
+  "seconds": 135.6,
+  "pass": true
+ },
+ {
+  "id": "F095",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.signet",
+   "pave": "pave.flat",
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 64,
+   "found": 64,
+   "matched": 64,
+   "centre_max": 4.696246969194081e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 58,
+   "r_in": 0.0009409351640137231,
+   "r_out": 0.004293330884953761,
+   "w": 0.0022637896836941174,
+   "y_mid": 0.00030201465409684936,
+   "max": 0.004293330884953761
+  },
+  "seconds": 198.9,
+  "pass": true
+ },
+ {
+  "id": "F096",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.signet",
+   "pave": "pave.flat",
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 108,
+   "found": 108,
+   "matched": 108,
+   "centre_max": 5.007643866129394e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 58,
+   "r_in": 0.0009670231361162962,
+   "r_out": 0.0012798929410173798,
+   "w": 2.0980834847250662e-07,
+   "y_mid": 0.0,
+   "max": 0.0012798929410173798
+  },
+  "seconds": 328.7,
+  "pass": true
+ },
+ {
+  "id": "F097",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.signet",
+   "pave": null,
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.0008101726054068337,
+   "r_out": 0.0015360448778611868,
+   "w": 1.144409176312422e-07,
+   "y_mid": 1.1102230246251565e-16,
+   "max": 0.0015360448778611868
+  },
+  "seconds": 16.3,
+  "pass": true
+ },
+ {
+  "id": "F098",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.signet",
+   "pave": null,
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 60,
+   "r_in": 0.0007486340074098763,
+   "r_out": 0.00195750935415262,
+   "w": 0.0004583938482443095,
+   "y_mid": 0.0001045288100177677,
+   "max": 0.00195750935415262
+  },
+  "seconds": 20.6,
+  "pass": true
+ },
+ {
+  "id": "F099",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.signet",
+   "pave": null,
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 58,
+   "r_in": 0.0008447630381098747,
+   "r_out": 0.001246453401865466,
+   "w": 1.7166137755708633e-07,
+   "y_mid": 0.0,
+   "max": 0.001246453401865466
+  },
+  "seconds": 17.5,
+  "pass": true
+ },
+ {
+  "id": "F100",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.signet",
+   "pave": "pave.flat",
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 60,
+   "found": 60,
+   "matched": 60,
+   "centre_max": 4.893447485688586e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.0008362201772964539,
+   "r_out": 0.00022239769169196677,
+   "w": 6.675720154447617e-08,
+   "y_mid": 0.0,
+   "max": 0.0008362201772964539
+  },
+  "seconds": 186.9,
+  "pass": true
+ },
+ {
+  "id": "F101",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.signet",
+   "pave": "pave.flat",
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 36,
+   "found": 36,
+   "matched": 36,
+   "centre_max": 5.294117141212288e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.0008102687608992909,
+   "r_out": 0.004494723632875619,
+   "w": 0.00038107049875568677,
+   "y_mid": 7.279799402426512e-05,
+   "max": 0.004494723632875619
+  },
+  "seconds": 85.2,
+  "pass": true
+ },
+ {
+  "id": "F102",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.signet",
+   "pave": "pave.flat",
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 25,
+   "found": 25,
+   "matched": 25,
+   "centre_max": 4.229977202553899e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.0008083252490163062,
+   "r_out": 0.001223878943880763,
+   "w": 2.0980835024886346e-07,
+   "y_mid": 0.0,
+   "max": 0.001223878943880763
+  },
+  "seconds": 70.4,
+  "pass": true
+ },
+ {
+  "id": "F103",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.signet",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 56,
+   "r_in": 0.0010739887672608361,
+   "r_out": 0.0016143962061860861,
+   "w": 9.536743394988889e-09,
+   "y_mid": 0.0,
+   "max": 0.0016143962061860861
+  },
+  "seconds": 10.6,
+  "pass": true
+ },
+ {
+  "id": "F104",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.signet",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 58,
+   "r_in": 0.0009070156831345599,
+   "r_out": 0.003872696718467239,
+   "w": 0.0026884055406974916,
+   "y_mid": 0.00038212041790175455,
+   "max": 0.003872696718467239
+  },
+  "seconds": 11.7,
+  "pass": true
+ },
+ {
+  "id": "F105",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.signet",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 58,
+   "r_in": 0.0009256206412224799,
+   "r_out": 0.0012013076607004791,
+   "w": 1.1444091896350983e-07,
+   "y_mid": 2.220446049250313e-16,
+   "max": 0.0012013076607004791
+  },
+  "seconds": 11.2,
+  "pass": true
+ },
+ {
+  "id": "F106",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.signet",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 15.7,
+  "pass": true
+ },
+ {
+  "id": "F107",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.signet",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 15.7,
+  "pass": true
+ },
+ {
+  "id": "F108",
+  "config": {
+   "shank": "shank.wide",
+   "head": "head.signet",
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 17.2,
+  "pass": true
+ },
+ {
+  "id": "F109",
+  "config": {
+   "shank": "shank.classic",
+   "head": "head.tension",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 9.976839969105811e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 66,
+   "r_in": 0.0007350395345468996,
+   "r_out": 0.0055867406853948864,
+   "w": 0.00027568742970895954,
+   "y_mid": 5.168533193700142e-05,
+   "max": 0.0055867406853948864
+  },
+  "seconds": 9.5,
+  "pass": true
+ },
+ {
+  "id": "F110",
+  "config": {
+   "shank": "shank.tapered",
+   "head": "head.tension",
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 1,
+   "found": 1,
+   "matched": 1,
+   "centre_max": 0.00010030650718384493,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 66,
+   "r_in": 0.0007729997128009813,
+   "r_out": 0.005103029976204709,
+   "w": 0.0005239426204606268,
+   "y_mid": 0.00013239005049947572,
+   "max": 0.005103029976204709
+  },
+  "seconds": 11.1,
+  "pass": true
+ },
+ {
+  "id": "F111",
+  "config": {
+   "shank": "shank.classic",
+   "head": null,
+   "pave": "pave.cylindrical",
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 11,
+   "found": 11,
+   "matched": 11,
+   "centre_max": 6.270010825985305e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 50,
+   "r_in": 0.0008697864397380073,
+   "r_out": 0.001329326743485737,
+   "w": 7.629394493946506e-08,
+   "y_mid": 0.0,
+   "max": 0.001329326743485737
+  },
+  "seconds": 16.8,
+  "pass": true
+ },
+ {
+  "id": "F112",
+  "config": {
+   "shank": "shank.wide",
+   "head": null,
+   "pave": "pave.cylindrical",
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 56,
+   "found": 56,
+   "matched": 56,
+   "centre_max": 7.645437621648849e-05,
+   "size_max": 0.0,
+   "sources": [
+    "table"
+   ]
+  },
+  "path": {
+   "bins": 42,
+   "r_in": 0.0008534468690388763,
+   "r_out": 0.0010493266867950268,
+   "w": 5.7220460369933335e-08,
+   "y_mid": 2.220446049250313e-16,
+   "max": 0.0010493266867950268
+  },
+  "seconds": 122.6,
+  "pass": true
+ },
+ {
+  "id": "F113",
+  "config": {
+   "shank": "shank.classic",
+   "head": null,
+   "pave": null,
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.001325389981856162,
+   "r_out": 0.00037977275292711,
+   "w": 1.9073486789977778e-08,
+   "y_mid": 1.1102230246251565e-16,
+   "max": 0.001325389981856162
+  },
+  "seconds": 7.9,
+  "pass": true
+ },
+ {
+  "id": "F114",
+  "config": {
+   "shank": "shank.tapered",
+   "head": null,
+   "pave": null,
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 58,
+   "r_in": 0.001013791743542214,
+   "r_out": 0.0028818595153872195,
+   "w": 0.0002717873618278688,
+   "y_mid": 0.0001335339236030464,
+   "max": 0.0028818595153872195
+  },
+  "seconds": 10.7,
+  "pass": true
+ },
+ {
+  "id": "F115",
+  "config": {
+   "shank": "shank.wide",
+   "head": null,
+   "pave": null,
+   "ornament": "engraving.groove",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.0008831884292757053,
+   "r_out": 0.0011566580899362577,
+   "w": 1.907348643470641e-07,
+   "y_mid": 2.220446049250313e-16,
+   "max": 0.0011566580899362577
+  },
+  "seconds": 19.0,
+  "pass": true
+ },
+ {
+  "id": "F116",
+  "config": {
+   "shank": "shank.classic",
+   "head": null,
+   "pave": null,
+   "ornament": "lattice.grid",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.0007433095550055668,
+   "r_out": 0.0013010314177481774,
+   "w": 1.0490417512443173e-07,
+   "y_mid": 0.0,
+   "max": 0.0013010314177481774
+  },
+  "seconds": 17.7,
+  "pass": true
+ },
+ {
+  "id": "F117",
+  "config": {
+   "shank": "shank.tapered",
+   "head": null,
+   "pave": null,
+   "ornament": "lattice.grid",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 58,
+   "r_in": 0.0008133008351016713,
+   "r_out": 0.004286396866158171,
+   "w": 0.00034295736568790147,
+   "y_mid": 6.055866863929893e-05,
+   "max": 0.004286396866158171
+  },
+  "seconds": 16.8,
+  "pass": true
+ },
+ {
+  "id": "F118",
+  "config": {
+   "shank": "shank.wide",
+   "head": null,
+   "pave": null,
+   "ornament": "lattice.grid",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 58,
+   "r_in": 0.0008919209871489642,
+   "r_out": 0.0010140314644342396,
+   "w": 1.1444091896350983e-07,
+   "y_mid": 2.220446049250313e-16,
+   "max": 0.0010140314644342396
+  },
+  "seconds": 17.0,
+  "pass": true
+ },
+ {
+  "id": "F119",
+  "config": {
+   "shank": "shank.classic",
+   "head": null,
+   "pave": null,
+   "ornament": "openwork.pierced",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 60,
+   "r_in": 0.0007828930019737612,
+   "r_out": 0.0008908916297514224,
+   "w": 4.7683715198587606e-08,
+   "y_mid": 0.0,
+   "max": 0.0008908916297514224
+  },
+  "seconds": 14.7,
+  "pass": true
+ },
+ {
+  "id": "F120",
+  "config": {
+   "shank": "shank.tapered",
+   "head": null,
+   "pave": null,
+   "ornament": "openwork.pierced",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 60,
+   "r_in": 0.0008941959363752972,
+   "r_out": 0.0028352613425113304,
+   "w": 0.0002659272677196789,
+   "y_mid": 8.493396440556467e-05,
+   "max": 0.0028352613425113304
+  },
+  "seconds": 13.5,
+  "pass": true
+ },
+ {
+  "id": "F121",
+  "config": {
+   "shank": "shank.wide",
+   "head": null,
+   "pave": null,
+   "ornament": "openwork.pierced",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 58,
+   "r_in": 0.0009362761482520909,
+   "r_out": 0.001286331716981337,
+   "w": 2.0980834847250662e-07,
+   "y_mid": 0.0,
+   "max": 0.001286331716981337
+  },
+  "seconds": 12.7,
+  "pass": true
+ },
+ {
+  "id": "F122",
+  "config": {
+   "shank": "shank.classic",
+   "head": null,
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 64,
+   "r_in": 0.0007486212430496408,
+   "r_out": 0.0017031161809555329,
+   "w": 1.1444091896350983e-07,
+   "y_mid": 1.1102230246251565e-16,
+   "max": 0.0017031161809555329
+  },
+  "seconds": 12.6,
+  "pass": true
+ },
+ {
+  "id": "F123",
+  "config": {
+   "shank": "shank.openwork",
+   "head": null,
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 7.5,
+  "pass": true
+ },
+ {
+  "id": "F124",
+  "config": {
+   "shank": "shank.tapered",
+   "head": null,
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.0009434105012253724,
+   "r_out": 0.002888735312334134,
+   "w": 0.0012432340718273593,
+   "y_mid": 0.00038399689319867925,
+   "max": 0.002888735312334134
+  },
+  "seconds": 13.6,
+  "pass": true
+ },
+ {
+  "id": "F125",
+  "config": {
+   "shank": "shank.thin",
+   "head": null,
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 64,
+   "r_in": 0.0009632682869096243,
+   "r_out": 0.00015371934493479955,
+   "w": 5.2452087118126656e-08,
+   "y_mid": 5.551115123125783e-17,
+   "max": 0.0009632682869096243
+  },
+  "seconds": 12.7,
+  "pass": true
+ },
+ {
+  "id": "F126",
+  "config": {
+   "shank": "shank.wide",
+   "head": null,
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 62,
+   "r_in": 0.0008115647940654114,
+   "r_out": 0.001096851963463763,
+   "w": 8.881784197001252e-16,
+   "y_mid": 0.0,
+   "max": 0.001096851963463763
+  },
+  "seconds": 12.2,
+  "pass": true
+ },
+ {
+  "id": "F127",
+  "config": {
+   "shank": "shank.classic",
+   "head": null,
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": true
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 18.5,
+  "pass": true
+ },
+ {
+  "id": "F128",
+  "config": {
+   "shank": "shank.tapered",
+   "head": null,
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": true
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 19.3,
+  "pass": true
+ },
+ {
+  "id": "F129",
+  "config": {
+   "shank": "shank.thin",
+   "head": null,
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": true
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 19.3,
+  "pass": true
+ },
+ {
+  "id": "F130",
+  "config": {
+   "shank": "shank.wide",
+   "head": null,
+   "pave": null,
+   "ornament": "sculpted.organic",
+   "resize": true
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 22.0,
+  "pass": true
+ },
+ {
+  "id": "F131",
+  "config": {
+   "shank": "shank.classic",
+   "head": null,
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 72,
+   "r_in": 0.0010346161646808127,
+   "r_out": 0.0013582314332136747,
+   "w": 8.583068789036474e-08,
+   "y_mid": 1.1102230246251565e-16,
+   "max": 0.0013582314332136747
+  },
+  "seconds": 9.6,
+  "pass": true
+ },
+ {
+  "id": "F132",
+  "config": {
+   "shank": "shank.euro_knife",
+   "head": null,
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 72,
+   "r_in": 0.001144025445444008,
+   "r_out": 0.0041870316337941915,
+   "w": 1.0490417468034252e-07,
+   "y_mid": 1.1102230246251565e-16,
+   "max": 0.0041870316337941915
+  },
+  "seconds": 10.1,
+  "pass": true
+ },
+ {
+  "id": "F133",
+  "config": {
+   "shank": "shank.tapered",
+   "head": null,
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 72,
+   "r_in": 0.000909371469273168,
+   "r_out": 0.002450457086890623,
+   "w": 0.0014907648894695313,
+   "y_mid": 0.0005610774631512605,
+   "max": 0.002450457086890623
+  },
+  "seconds": 12.7,
+  "pass": true
+ },
+ {
+  "id": "F134",
+  "config": {
+   "shank": "shank.thin",
+   "head": null,
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 72,
+   "r_in": 0.0008291534463200634,
+   "r_out": 0.0001391043788423474,
+   "w": 2.3841858043383013e-08,
+   "y_mid": 0.0,
+   "max": 0.0008291534463200634
+  },
+  "seconds": 12.6,
+  "pass": true
+ },
+ {
+  "id": "F135",
+  "config": {
+   "shank": "shank.wide",
+   "head": null,
+   "pave": null,
+   "ornament": null,
+   "resize": false
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 72,
+   "r_in": 0.000873771074886065,
+   "r_out": 0.0010349500368320719,
+   "w": 5.7220459481754915e-08,
+   "y_mid": 2.220446049250313e-16,
+   "max": 0.0010349500368320719
+  },
+  "seconds": 11.7,
+  "pass": true
+ },
+ {
+  "id": "F136",
+  "config": {
+   "shank": "shank.classic",
+   "head": null,
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 13.7,
+  "pass": true
+ },
+ {
+  "id": "F137",
+  "config": {
+   "shank": "shank.euro_knife",
+   "head": null,
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 17.3,
+  "pass": true
+ },
+ {
+  "id": "F138",
+  "config": {
+   "shank": "shank.tapered",
+   "head": null,
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 17.6,
+  "pass": true
+ },
+ {
+  "id": "F139",
+  "config": {
+   "shank": "shank.thin",
+   "head": null,
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 21.1,
+  "pass": true
+ },
+ {
+  "id": "F140",
+  "config": {
+   "shank": "shank.wide",
+   "head": null,
+   "pave": null,
+   "ornament": null,
+   "resize": true
+  },
+  "stones": {
+   "truth": 0,
+   "found": 0,
+   "matched": 0,
+   "centre_max": 0.0,
+   "size_max": 0.0,
+   "sources": []
+  },
+  "path": {
+   "bins": 0
+  },
+  "seconds": 18.7,
+  "pass": true
+ }
+]

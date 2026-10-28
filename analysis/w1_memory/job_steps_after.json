@@ -1,0 +1,168 @@
+{
+ "commit": "cc5caee",
+ "status": "partial",
+ "construction": "full_cad",
+ "output": {
+  "solid": true,
+  "volume_mm3": 401.492,
+  "castability": "warn",
+  "faces": 2160220
+ },
+ "steps": [
+  {
+   "step": "photo_gate",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 143.39
+  },
+  {
+   "step": "preprocess",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.05
+  },
+  {
+   "step": "understand",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.17
+  },
+  {
+   "step": "reading_check",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.0
+  },
+  {
+   "step": "photo_detail",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.01
+  },
+  {
+   "step": "recommend",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 36.68
+  },
+  {
+   "step": "stone_options",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.0
+  },
+  {
+   "step": "image_to_3d",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 6.27
+  },
+  {
+   "step": "cad_reference",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 382.99
+  },
+  {
+   "step": "cad_intent",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 0.65
+  },
+  {
+   "step": "cad_build",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 118.16
+  },
+  {
+   "step": "compare_0",
+   "status": "stub",
+   "verdict": "warn",
+   "seconds": 364.39
+  },
+  {
+   "step": "weigh",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 3.23
+  },
+  {
+   "step": "castfix",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 117.34
+  },
+  {
+   "step": "castability",
+   "status": "ok",
+   "verdict": "warn",
+   "seconds": 214.15
+  },
+  {
+   "step": "quality",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 145.72
+  },
+  {
+   "step": "render",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 1878.96
+  },
+  {
+   "step": "export",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 212.49
+  },
+  {
+   "step": "judge",
+   "status": "ok",
+   "verdict": "pass",
+   "seconds": 2.78
+  }
+ ],
+ "quality": {
+  "verdict": "pass",
+  "failing": [],
+  "summary": "quality gate: pass",
+  "checks": {
+   "stones": true,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": true,
+   "provenance": true
+  }
+ },
+ "render": {
+  "preset": "preview",
+  "verdict_renders": "catalogue",
+  "gate": {
+   "with_stones": {
+    "gate": "catalogue",
+    "catalogue_views": 8
+   },
+   "metal_only": {
+    "gate": "catalogue",
+    "catalogue_views": 8
+   }
+  },
+  "seats": {
+   "source": "placements",
+   "seats_found": 0,
+   "stones_placed": 143,
+   "seats_covered": 0,
+   "empty_seats": 0,
+   "openings": 0,
+   "empty": [],
+   "kinds": {
+    "cut": 0,
+    "claw": 0
+   },
+   "sizes_mm": []
+  }
+ }
+}
