@@ -15,6 +15,7 @@ sys.path[:0] = [str(ENGINE.parent), str(ENGINE)]
 
 import cadquery as cq  # noqa: E402
 import numpy as np  # noqa: E402
+import trimesh  # noqa: E402
 
 import design_spec as D  # noqa: E402
 import seats  # noqa: E402
@@ -93,5 +94,31 @@ f = F.fit(Ref(spec=None, mesh=mesh_of(split), id_mm=ID))
 assert f.arms_at(45) >= 3, [(a.side, min(a.theta), max(a.theta), np.mean(a.y)) for a in f.arms]  # 2 wires + band
 assert f.arms_at(170) == 1
 assert max(f.profile.strands) >= 2
+
+# 5. exact CAD (track F bar, F1): a modelled brilliant on the band is read off its table, girdle centre and width
+#    to 0.01 mm; the same piece turned 6 deg about the finger axis is measured back in its own mirror frame
+d = 3.0
+gem = seats.manifold_to_trimesh(seats.place(seats.round_brilliant(d), seats.frame_at([0, 0, R_out + 0.4], [0, 0, 1])))
+ring = mesh_of(band().union(cq.Workplane("XY").workplane(offset=R_out - 0.5).circle(1.2).extrude(1.0)))
+both = seats.manifold_to_trimesh(seats.trimesh_to_manifold(ring) + seats.trimesh_to_manifold(gem))
+tb = F.table_stones(both)
+girdle = R_out + 0.4 + seats.GEM["girdle"] * d / 2
+assert len(tb) == 1 and abs(tb[0].size_mm[0] - d) < 0.01 and np.linalg.norm(np.subtract(tb[0].position, (0, 0, girdle))) < 0.01, tb
+sp1 = spec([{"role": "centre", "shape": "round", "count": 1, "arrangement": "single", "setting": "prong",
+             "size_rel": d / ID}])
+f = F.fit(Ref(spec=sp1, mesh=both, id_mm=ID), use_photo=False)
+assert len(f.stones) == 1 and f.stones[0].exact and abs(f.symmetry["frame_turn_deg"]) < 0.3, (f.stones, f.symmetry)
+assert not f.missing_params(sp1) and not f.filled, f.missing_params(sp1)
+turned = F._turn_y(both, 6.0)  # exact CAD stays in its own frame: the plane is reported, the stone read where it is
+f = F.fit(Ref(spec=sp1, mesh=turned, id_mm=ID), use_photo=False)
+assert abs(abs(f.symmetry["plane_deg"]) - 6.0) < 0.3 and f.symmetry["frame_turn_deg"] == 0, f.symmetry
+want = F._turn_y(trimesh.Trimesh([[0, 0, girdle]], []), 6.0).vertices[0]
+assert np.linalg.norm(np.subtract(f.stones[0].position, want)) < 0.01, (f.stones[0].position, want)
+
+# 6. a stone melted into an exact flat plate (F3): its own outline, not a table's
+plate = band().union(head).union(cq.Workplane("XY").workplane(offset=R_out + 2.0).ellipse(W_ / 2, L_ / 2).extrude(0.35))
+pl = [s for s in F.table_stones(mesh_of(plate)) if s.source == "plate"]
+assert len(pl) == 1 and abs(max(pl[0].size_mm) - L_) < 0.02 and abs(min(pl[0].size_mm) - W_) < 0.02, pl
+assert np.linalg.norm(np.subtract(pl[0].table, (0, 0, R_out + 2.35))) < 0.01, pl[0].table
 
 print("test_fit: all checks passed")
