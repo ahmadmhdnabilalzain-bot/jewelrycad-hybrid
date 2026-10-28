@@ -573,14 +573,16 @@ def bezel_head(shape: str, L: float, W: float, wall: float | None = None, height
 
 def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows: int = 1,
               retention: str = "beads", karat: int = 18, material: str = "diamond", name: str = "halo",
-              edge: float | None = None, gap: float | None = None) -> Part:
+              edge: float | None = None, gap: float | None = None, count: int | None = None) -> Part:
     """A halo of melee around ANY centre outline: the melee girdles on the centre outline grown by
     halo_gap + melee/2 (row 2 further out), evenly spaced at melee + melee_gap along it, each in its own seat on a
     halo plate that follows the outline, held by shared beads between neighbours (retention='beads', 2 per gap:
     inner and outer edge) or shared claws ('claws'). The halo plate's top is the melee seat plane, set so the melee
     girdles sit about level with the centre's (halo_melee_drop under it; seated by their tables under the centre's
     girdle, on a 0.6 plate, W3's halo hung 1.2 under it and read medium, not low). edge: the plate's top edge round;
-    gap: the centre's girdle to the melee girdles (a bezel's wall is wider than halo_gap)."""
+    gap: the centre's girdle to the melee girdles (a bezel's wall is wider than halo_gap); count: the design's melee
+    count in the first row, spread evenly round it (never more than fit at melee + melee_gap: W3's intent asks 26
+    where 28 fit)."""
     L, W = dims(shape, L, W)
     melee_d = float(seats.snap_stone(melee_d or max(0.9, min(1.5, 0.18 * W))))
     gap, mg = gap or HEAD_RULES["halo_gap"], HEAD_RULES["melee_gap"]
@@ -596,7 +598,8 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
     top_b = retainer_top(melee_d, zt_m - z_m, bd, seats.RULES["bead_height"])  # bead top over the melee seat
     for r in range(rows):
         g = gap + melee_d / 2 + r * (melee_d + mg)
-        pts, nrm = points_along(shape, L, W, g, melee_d + mg)
+        n_fit = max(3, int(outline_wire(shape, L, W, grow=g).Length() // (melee_d + mg)))
+        pts, nrm = points_along(shape, L, W, g, melee_d + mg, n=min(count, n_fit) if count and r == 0 else None)
         for (x, y) in pts:
             stones.append(stone("round", melee_d, melee_d, "halo", material, name, (x, y), z_m))
             cutters.append(seat_cutter("round", melee_d, melee_d, depth=plate + 0.5,
@@ -608,11 +611,19 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
             nm = (nrm[i] + nrm[(i + 1) % n])
             nm = nm / np.linalg.norm(nm)
             h = np.linalg.norm(q - p) / 2
-            if retention == "beads":  # one bead on the inner and one on the outer edge of every gap
+            reach = melee_d / 2 + bd / 2 - seats.RULES["halo_bead_overlap"] * bd
+            if retention == "beads" and h <= reach:  # one bead on the inner and one on the outer edge of every gap
                 off = _hold_offset(h, melee_d / 2, bd / 2, seats.RULES["halo_bead_overlap"] * bd)
                 for sgn in (1, -1):
                     c = mid + sgn * nm * off
                     beads.append(_bead(c, bd, z_m + top_b, z_m - plate / 2))
+            elif retention == "beads":  # melee spread wider than a bead spans (H1's 18 where 26 fit): a shared bead
+                # stood off both girdles, holding neither; each stone gets its own pair, 45 deg off the gap's line
+                t = (q - p) / (2 * h)
+                for c0, tt in ((p, t), (q, -t)):
+                    for sgn in (1, -1):
+                        c = c0 + reach * math.sqrt(0.5) * (tt + sgn * nm)
+                        beads.append(_bead(c, bd, z_m + top_b, z_m - plate / 2))
             else:  # a shared claw in every gap, leaning over both girdles
                 cd = max(seats.RULES["prong_min_d"], 0.4 * melee_d)
                 beads.append(_bead(mid, cd, z_m + retainer_top(melee_d, zt_m - z_m, cd, seats.RULES["prong_height"]),
