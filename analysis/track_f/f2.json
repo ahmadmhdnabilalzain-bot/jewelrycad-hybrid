@@ -16,9 +16,9 @@
     "fit": [
      -0.0,
      0.008,
-     18.384
+     18.397
     ],
-    "err": 0.017714753738054468,
+    "err": 0.008808660511110124,
     "size_truth": [
      7.8,
      7.8
@@ -31,7 +31,7 @@
     "tol": 0.3
    }
   ],
-  "centre_max": 0.017714753738054468,
+  "centre_max": 0.008808660511110124,
   "path": {
    "bins": 10,
    "from_deg": 155.0,
@@ -58,8 +58,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.965,
-     1.723
+     1.975,
+     1.744
     ],
     "source": "plate"
    },
@@ -76,8 +76,8 @@
     "g": 1,
     "shape": "oval",
     "size": [
-     2.338,
-     1.571
+     2.306,
+     1.55
     ],
     "source": "cap"
    },
@@ -85,8 +85,8 @@
     "g": 1,
     "shape": "oval",
     "size": [
-     2.194,
-     1.533
+     2.195,
+     1.534
     ],
     "source": "cap"
    },
@@ -94,8 +94,8 @@
     "g": 1,
     "shape": "oval",
     "size": [
-     2.283,
-     1.589
+     2.289,
+     1.594
     ],
     "source": "cap"
    },
@@ -121,8 +121,17 @@
     "g": 1,
     "shape": "oval",
     "size": [
-     3.051,
-     2.099
+     2.903,
+     1.714
+    ],
+    "source": "plate"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     3.061,
+     2.106
     ],
     "source": "cap"
    },
@@ -166,8 +175,8 @@
     "g": 1,
     "shape": "marquise",
     "size": [
-     3.377,
-     1.746
+     3.4,
+     1.88
     ],
     "source": "cap"
    },
@@ -175,8 +184,8 @@
     "g": 1,
     "shape": "marquise",
     "size": [
-     3.4,
-     1.88
+     3.377,
+     1.746
     ],
     "source": "cap"
    },
@@ -208,15 +217,6 @@
     "source": "cap"
    },
    {
-    "g": 1,
-    "shape": "marquise",
-    "size": [
-     3.543,
-     1.82
-    ],
-    "source": "cap"
-   },
-   {
     "g": 2,
     "shape": "round",
     "size": [
@@ -229,8 +229,8 @@
     "g": 2,
     "shape": "oval",
     "size": [
-     2.444,
-     1.642
+     2.437,
+     1.637
     ],
     "source": "cap"
    },
@@ -256,10 +256,19 @@
     "g": 2,
     "shape": "oval",
     "size": [
-     2.519,
-     1.589
+     2.505,
+     1.58
     ],
     "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "oval",
+    "size": [
+     2.548,
+     1.666
+    ],
+    "source": "plate"
    },
    {
     "g": 2,
@@ -292,8 +301,8 @@
     "g": 2,
     "shape": "oval",
     "size": [
-     2.715,
-     1.599
+     2.706,
+     1.594
     ],
     "source": "cap"
    },
@@ -326,19 +335,10 @@
    },
    {
     "g": 2,
-    "shape": "oval",
-    "size": [
-     2.903,
-     1.714
-    ],
-    "source": "plate"
-   },
-   {
-    "g": 2,
     "shape": "marquise",
     "size": [
-     3.534,
-     1.745
+     3.543,
+     1.82
     ],
     "source": "cap"
    }
@@ -350,7 +350,7 @@
   "flip": 1,
   "lift_mm": 0.1922,
   "count_truth": 0,
-  "count_fit": 1,
+  "count_fit": 2,
   "count_ok": false,
   "centres": [],
   "centre_max": 0.0,
@@ -398,6 +398,15 @@
     "g": 0,
     "shape": "oval",
     "size": [
+     1.99,
+     1.47
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
      1.972,
      1.27
     ],
@@ -407,8 +416,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.996,
-     1.475
+     2.472,
+     1.512
     ],
     "source": "cap"
    },
@@ -416,17 +425,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     2.522,
-     1.488
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 0,
-    "shape": "oval",
-    "size": [
-     2.455,
-     1.502
+     2.558,
+     1.509
     ],
     "source": "cap"
    },
@@ -477,8 +477,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -486,8 +486,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -495,8 +495,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -504,8 +504,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -513,8 +513,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -522,8 +522,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -531,8 +531,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.628,
-     1.235
+     1.617,
+     1.227
     ],
     "source": "cap"
    },
@@ -540,8 +540,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.526,
-     1.2
+     1.535,
+     1.207
     ],
     "source": "cap"
    },
@@ -549,8 +549,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "cap"
    },
@@ -558,8 +558,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -567,8 +567,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -576,8 +576,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -585,8 +585,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -594,8 +594,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -603,8 +603,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -612,8 +612,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -621,8 +621,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -630,8 +630,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -639,8 +639,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -648,8 +648,8 @@
     "g": 0,
     "shape": "oval",
     "size": [
-     1.705,
-     1.34
+     1.696,
+     1.333
     ],
     "source": "layout"
    },
@@ -682,9 +682,9 @@
     "fit": [
      -0.0,
      -0.002,
-     17.28
+     17.292
     ],
-    "err": 0.42050304398422667,
+    "err": 0.4075031410921908,
     "size_truth": [
      7.3,
      7.3
@@ -697,7 +697,7 @@
     "tol": 0.25
    }
   ],
-  "centre_max": 0.42050304398422667,
+  "centre_max": 0.4075031410921908,
   "path": {
    "bins": 56,
    "from_deg": 40.0,
@@ -724,8 +724,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.954,
-     1.769
+     1.979,
+     1.792
     ],
     "source": "cap"
    },
@@ -733,8 +733,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.85,
-     1.701
+     1.833,
+     1.685
     ],
     "source": "cap"
    },
@@ -742,8 +742,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.812,
-     1.701
+     1.913,
+     1.772
     ],
     "source": "cap"
    },
@@ -751,8 +751,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.896,
-     1.746
+     1.929,
+     1.755
     ],
     "source": "layout"
    },
@@ -760,8 +760,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.896,
-     1.746
+     1.929,
+     1.755
     ],
     "source": "layout"
    },
@@ -769,8 +769,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.896,
-     1.746
+     1.929,
+     1.755
     ],
     "source": "layout"
    },
@@ -778,8 +778,8 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.896,
-     1.746
+     1.929,
+     1.755
     ],
     "source": "layout"
    },
@@ -787,19 +787,19 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.896,
-     1.746
+     1.929,
+     1.755
     ],
     "source": "layout"
    },
    {
     "g": 1,
-    "shape": "round",
+    "shape": "oval",
     "size": [
-     1.896,
-     1.746
+     2.506,
+     1.798
     ],
-    "source": "layout"
+    "source": "mirror"
    },
    {
     "g": 1,
@@ -821,64 +821,10 @@
    },
    {
     "g": 1,
-    "shape": "round",
+    "shape": "oval",
     "size": [
-     1.896,
-     1.746
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 1,
-    "shape": "round",
-    "size": [
-     1.896,
-     1.746
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 1,
-    "shape": "round",
-    "size": [
-     1.896,
-     1.746
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 1,
-    "shape": "round",
-    "size": [
-     1.896,
-     1.746
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 1,
-    "shape": "round",
-    "size": [
-     1.896,
-     1.746
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 1,
-    "shape": "round",
-    "size": [
-     1.896,
-     1.746
-    ],
-    "source": "layout"
-   },
-   {
-    "g": 1,
-    "shape": "round",
-    "size": [
-     1.867,
-     1.746
+     2.506,
+     1.798
     ],
     "source": "cap"
    },
@@ -886,17 +832,71 @@
     "g": 1,
     "shape": "round",
     "size": [
-     1.847,
-     1.746
-    ],
-    "source": "cap"
-   },
-   {
-    "g": 1,
-    "shape": "round",
-    "size": [
-     1.928,
+     1.929,
      1.755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.929,
+     1.755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.929,
+     1.755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.929,
+     1.755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.929,
+     1.755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.857,
+     1.786
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.841,
+     1.74
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.945,
+     1.77
     ],
     "source": "cap"
    }

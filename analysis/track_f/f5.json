@@ -25,7 +25,7 @@
  },
  {
   "key": "H6",
-  "params": 103,
+  "params": 105,
   "missing": [],
   "filled": [],
   "stones": 21,
@@ -33,11 +33,13 @@
  },
  {
   "key": "W1",
-  "params": 528,
-  "missing": [],
+  "params": 471,
+  "missing": [
+   "group1: 1 of 30 stones placed"
+  ],
   "filled": [],
-  "stones": 120,
-  "pass": true
+  "stones": 91,
+  "pass": false
  },
  {
   "key": "W2",

@@ -1203,7 +1203,7 @@ def reconcile(cands: list[StoneFit], exp: list[dict], symmetric: bool, id_mm: fl
                     add.append(StoneFit(s.shape, s.size_mm, m, (-s.direction[0], s.direction[1], s.direction[2]),
                                         ax, "mirror", round(0.8 * s.score, 3), s.group, None, table=tb))
             kept += add[: e["count"] - len(kept)]
-        if 2 <= len(kept) < e["count"]:
+        if 1 <= len(kept) < e["count"]:
             centre = next((c for c in out if c.group is not None and c.group != e["group"]
                            and next((x["count"] for x in exp if x["group"] == c.group), 0) == 1), None)
             kept = _complete(kept, e, centre)
@@ -1220,6 +1220,21 @@ def _complete(kept: list[StoneFit], e: dict, centre: StoneFit | None) -> list[St
     along the path through its found stones (ordered round the finger). Found stones keep their place where one
     falls within half a pitch of a laid-out place; the rest are `layout`, sized as the found ones' median."""
     n = int(e["count"])
+    if len(kept) == 1 and not (e["role"] == "halo" and centre is not None):
+        # one stone found: a row along the band through it (round the finger axis at its radius and axial place),
+        # packed at its width + 0.05 mm (CONVENTIONS §3), centred on it
+        k0 = kept[0]
+        p0 = np.asarray(k0.position, float)
+        r0, th0 = math.hypot(p0[0], p0[2]), math.atan2(p0[0], p0[2])
+        step = (min(np.resize(k0.size_mm, 2)) + 0.05) / max(r0, 1e-9)
+        out = [k0]
+        for i in range(1, n):
+            a = th0 + step * ((i + 1) // 2) * (1 if i % 2 else -1)
+            q = np.array([r0 * math.sin(a), p0[1], r0 * math.cos(a)])
+            out.append(StoneFit(k0.shape, k0.size_mm, tuple(np.round(q, 4)),
+                                tuple(np.round([math.sin(a), 0.0, math.cos(a)], 4)), k0.x_axis, "layout",
+                                round(0.5 * k0.score, 3), e["group"], None))
+        return out
     P = np.array([k.position for k in kept], float)
     Dn = np.array([k.direction for k in kept], float)
     size = tuple(float(v) for v in np.median(np.array([np.resize(k.size_mm, 2) for k in kept]), axis=0))
