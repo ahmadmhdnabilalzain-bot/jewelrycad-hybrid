@@ -3,7 +3,7 @@
 Phase 0, step 0.3 (ledger #66, rule R1: one scoreboard decides). The founder approves Phase 1's order from these
 numbers (R6). Everything below the "generated" marker is written by one command from the run folders:
 
-    uv run python tools/scoreboard.py --run sb1
+    uv run python tools/scoreboard.py --run sb2 --sheets --measure
 
 ## What was run
 
@@ -22,6 +22,14 @@ numbers (R6). Everything below the "generated" marker is written by one command 
     `stub`, which verify counts as a `job` failure, so every CAD build would fail for want of a judge. The sheets
     are made afterwards (`tools/scoreboard.py --sheets`) from each design's best CAD attempt and listed as **judge
     pending** for the independent judging path (R2, agent 22; the coordinator runs it). No agent judged any build.
+  - The retry ladder stays gate-faithful, except that a rung which leaves the CAD inputs unchanged (it moves only
+    mesh-path knobs: regions, holder, walls, cut_seats, the render) is recorded **"skipped: identical CAD inputs"**
+    instead of building the identical ring again (`retry.cad_inputs_key`). Rungs that change a CAD input (an
+    alternative recipe, a new sketch) still run.
+  - `verify.stone_seats` on a full-CAD ring reads the CAD quality gate's grading of every placed stone (seated,
+    cradled, retained, no clash, as many as the intent holds). Before this fix, the check could only read the
+    mesh path's `seats` step, so every CAD ring with stones failed "could not verify" (found in this step's timing
+    runs; fixed first, on the coordinator's decision, so that the scoreboard measures capability rather than that bug).
   - Time budget per design: no new attempt after 45 min (`--max-seconds 2700`), hard kill at 60 min (`crashed`). A
     design that runs out of time ends `escalated` (its failing checks are those of its closest attempt) or
     `crashed`: both are failures.
