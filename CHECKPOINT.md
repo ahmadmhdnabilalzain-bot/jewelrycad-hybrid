@@ -16,7 +16,7 @@
 
 | # | Session | Branch / PR | Next step on resume |
 |---|---|---|---|
-| 21 scoreboard | session_01CnH9wqbLDGzMQSQbvPF3Ga | claude/scoreboard-v1, #385 | resume the A run lanes; then compare sheets → judge pending |
+| 21 scoreboard | session_01CnH9wqbLDGzMQSQbvPF3Ga | claude/scoreboard-v1, #385 (held at 6b26d67) | 4/49 done (H2, H6 render_pending; H4, CB01 escalated); H1, CB03 re-run. Resume: `nohup setsid tools/scoreboard_lanes/sb2_lane.sh 1 "<lane-1 ids>"` and lane 2, ids in `analysis/scoreboard/README.md` ("Resumable"), `--resume` skips done designs; then compare sheets → judge pending |
 | 22 measurement | session_01CnH9wsaadkB19fyGLWaPKv | claude/measurement-fixes, #386 | incremental clean_for_stl, 011 end to end, full suite |
 | 13 fit | session_01CnH9wrtoivUbFKiPddL4SY | claude/melted-caps | finish F1–F5 + gate on a276a2f, TABLE.md, draft PR |
 | 14 Replicate | session_01CnH9wt1gErnjKrVEXKsnrT | claude/replicate-render, #381 | done for Phase 0 (merge #381 in 0.1) |
