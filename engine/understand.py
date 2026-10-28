@@ -82,6 +82,10 @@ Work in this order and fill the JSON schema exactly (ids come from the controlle
      the surface, incl. bead-set rows), channel (stones between two rails, no metal between stones), flush,
      tension, bar, invisible. Use setting_detail for the head type or a short description, prongs for prongs
      per stone.
+   - orientation (a single fancy or square main stone only, else null), seen from above: north_south when its
+     long side (or a square's sides) runs along the finger, east_west when the long side runs across the
+     finger, kite when a square is turned 45 degrees so its corners point along and across the finger (its
+     claws then sit on those axes). Round stones: null.
 4. SHANK (rings): taxonomy shank style (plain, split, bypass, crossover, reverse_tapered, pave, wire_bundle...),
    profile (flat, d_shape, court, flat_court, knife_edge; designer bores are flat inside), width class (thin:
    wire-like fashion band ~1.2-1.6 mm; medium ~2-3.5; wide ~4-6; very_wide > 6), taper, open (ends do not
