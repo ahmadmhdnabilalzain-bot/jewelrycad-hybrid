@@ -12,163 +12,163 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 3.4
+  "seconds": 3.6
  },
  "kind": "ring",
  "bbox_mm": [
-  21.97,
+  21.95,
   9.0,
   22.01
  ],
- "samples": 129777,
+ "samples": 131449,
  "checks": {
   "thickness": {
    "thickness_mm": {
-    "p1": 0.135,
-    "p5": 0.237,
-    "p50": 1.003,
-    "p95": 1.093,
-    "max": 1.17
+    "p1": 0.134,
+    "p5": 0.234,
+    "p50": 0.998,
+    "p95": 1.087,
+    "max": 1.151
    },
    "class_area_mm2": {
-    "wire": 267.8,
-    "plate": 989.9,
-    "structural": 2.2,
-    "shank": 242.7
+    "wire": 267.7,
+    "plate": 989.3,
+    "structural": 2.3,
+    "shank": 243.3
    },
    "class_thickness_p5_p50": {
     "wire": [
-     0.169,
-     0.484
+     0.165,
+     0.461
     ],
     "plate": [
-     0.542,
-     1.037
+     0.581,
+     1.038
     ],
     "structural": [
-     0.114,
-     0.251
+     0.117,
+     0.25
     ],
     "shank": [
-     0.334,
-     1.026
+     0.312,
+     1.019
     ]
    },
    "thin_area_mm2": {
     "below_fail": 0,
-    "below_warn": 1.28
+    "below_warn": 1.37
    },
-   "plate_below_pave_gauge_mm2": 5.5,
+   "plate_below_pave_gauge_mm2": 4.9,
    "tips_below_fail_floor": 0,
    "shank": {
     "axis": 1,
-    "bore_diameter_mm": 18.82,
-    "inner_coverage": 0.97,
+    "bore_diameter_mm": 18.83,
+    "inner_coverage": 0.98,
     "construction": "solid",
     "bottom_direction_deg": 262.5,
-    "thickness_mm": 1.036,
-    "width_mm": 8.06,
+    "thickness_mm": 1.035,
+    "width_mm": 8.07,
     "verdict": "pass",
-    "fail_floor_mm": 0.7897,
-    "proven_ref": "Ring008A1 0.929"
+    "fail_floor_mm": 0.8,
+    "proven_ref": "1 (190) 1.013"
    },
    "verdict": "warn",
    "reasons": [
     "4 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
    ],
    "extremes": {
-    "shank_solid": 1.036
+    "shank_solid": 1.035
    },
    "locations": [
     {
      "centre": [
-      9.54,
-      -1.18,
-      5.17
-     ],
-     "bbox_min": [
-      9.36,
-      -1.5,
-      4.89
-     ],
-     "bbox_max": [
-      9.78,
-      -0.82,
-      5.38
-     ],
-     "area_mm2": 0.295,
-     "level": "warn",
-     "class": "wire",
-     "thickness_mm": 0.089,
-     "floor_mm": 0.25,
-     "below": "engine floor"
-    },
-    {
-     "centre": [
       9.13,
-      -1.18,
+      -1.17,
       5.87
      ],
      "bbox_min": [
-      8.96,
-      -1.51,
-      5.6
+      8.97,
+      -1.54,
+      5.61
      ],
      "bbox_max": [
-      9.27,
-      -0.84,
-      6.24
+      9.28,
+      -0.82,
+      6.25
      ],
-     "area_mm2": 0.311,
+     "area_mm2": 0.308,
      "level": "warn",
      "class": "wire",
-     "thickness_mm": 0.104,
+     "thickness_mm": 0.099,
      "floor_mm": 0.25,
      "below": "engine floor"
     },
     {
      "centre": [
-      9.6,
-      0.17,
-      5.1
+      9.53,
+      -1.17,
+      5.19
      ],
      "bbox_min": [
-      9.36,
-      -0.2,
-      4.67
+      9.31,
+      -1.52,
+      4.88
      ],
      "bbox_max": [
-      9.88,
-      0.43,
+      9.8,
+      -0.81,
       5.38
      ],
-     "area_mm2": 0.305,
+     "area_mm2": 0.309,
      "level": "warn",
-     "class": "plate",
-     "thickness_mm": 0.115,
+     "class": "wire",
+     "thickness_mm": 0.103,
      "floor_mm": 0.25,
      "below": "engine floor"
     },
     {
      "centre": [
       9.07,
-      0.19,
-      5.98
+      0.18,
+      5.99
      ],
      "bbox_min": [
-      8.82,
-      -0.21,
+      8.77,
+      -0.22,
       5.62
      ],
      "bbox_max": [
-      9.27,
+      9.28,
       0.43,
-      6.41
+      6.56
      ],
-     "area_mm2": 0.37,
+     "area_mm2": 0.384,
      "level": "warn",
      "class": "wire",
-     "thickness_mm": 0.122,
+     "thickness_mm": 0.105,
+     "floor_mm": 0.25,
+     "below": "engine floor"
+    },
+    {
+     "centre": [
+      9.61,
+      0.18,
+      5.07
+     ],
+     "bbox_min": [
+      9.33,
+      -0.21,
+      4.6
+     ],
+     "bbox_max": [
+      9.92,
+      0.45,
+      5.38
+     ],
+     "area_mm2": 0.372,
+     "level": "warn",
+     "class": "wire",
+     "thickness_mm": 0.113,
      "floor_mm": 0.25,
      "below": "engine floor"
     }
@@ -178,11 +178,11 @@
   "flow": {
    "verdict": "pass",
    "reasons": [],
-   "hot_feeder_limit": 21.849999999999998,
+   "hot_feeder_limit": 16,
    "extremes": {
     "hot_feeders": 1
    },
-   "cells": 18739,
+   "cells": 19160,
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 1,
@@ -207,62 +207,62 @@
    "n_porosity_risk": 0,
    "n_severe": 0,
    "transitions": {
-    "ratio_p99": 4.04,
-    "ratio_max": 11.82,
-    "gradient_p99": 2.8,
+    "ratio_p99": 4.08,
+    "ratio_max": 12.74,
+    "gradient_p99": 2.79,
     "abrupt_count": 0,
     "abrupt_locations": []
    },
    "suggested_sprues": [
     {
      "point": [
-      7.601,
-      1.055,
-      5.758
+      7.713,
+      1.053,
+      5.607
      ],
-     "thickness_mm": 1.17,
+     "thickness_mm": 1.151,
      "reason": "hot spot",
      "concealed": true,
      "body": 0
     },
     {
      "point": [
-      -7.952,
-      0.546,
-      -7.108
+      -8.859,
+      0.361,
+      -4.738
      ],
-     "thickness_mm": 1.13,
+     "thickness_mm": 1.082,
+     "reason": "fill length",
+     "concealed": true,
+     "body": 0
+    },
+    {
+     "point": [
+      -8.274,
+      0.19,
+      6.482
+     ],
+     "thickness_mm": 1.103,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      7.404,
-      0.4,
-      -7.445
+      8.238,
+      -1.341,
+      -6.466
      ],
-     "thickness_mm": 1.102,
+     "thickness_mm": 1.117,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      -9.938,
-      1.131,
-      4.236
-     ],
-     "thickness_mm": 1.126,
-     "reason": "fill length",
-     "concealed": false,
-     "body": 0
-    },
-    {
-     "point": [
-      0.457,
-      -1.297,
-      10.473
+      1.96,
+      0.165,
+      10.318
      ],
      "thickness_mm": 1.11,
      "reason": "fill length",
@@ -271,55 +271,55 @@
     },
     {
      "point": [
-      10.1,
-      -0.112,
-      2.889
+      -1.614,
+      0.827,
+      -10.563
      ],
-     "thickness_mm": 1.123,
+     "thickness_mm": 1.147,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      -1.618,
-      1.368,
-      -10.359
+      9.557,
+      0.538,
+      4.359
      ],
-     "thickness_mm": 1.115,
+     "thickness_mm": 1.148,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      8.012,
-      1.354,
-      6.785
+      10.167,
+      1.137,
+      -2.552
      ],
-     "thickness_mm": 1.17,
+     "thickness_mm": 1.09,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      -9.92,
-      -1.276,
-      -3.318
+      -3.128,
+      0.138,
+      10.021
      ],
-     "thickness_mm": 1.1,
+     "thickness_mm": 1.108,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      9.888,
-      -0.781,
-      -3.531
+      -7.616,
+      -1.094,
+      -7.337
      ],
-     "thickness_mm": 1.143,
+     "thickness_mm": 1.088,
      "reason": "fill length",
      "concealed": false,
      "body": 0
@@ -339,46 +339,26 @@
    "min_feature_locations": [
     {
      "centre": [
-      9.09,
-      0.17,
-      5.96
+      9.57,
+      0.12,
+      5.15
      ],
      "bbox_min": [
-      8.82,
+      9.33,
       -0.21,
-      5.62
+      4.6
      ],
      "bbox_max": [
-      9.27,
-      0.43,
-      6.41
+      9.92,
+      0.42,
+      5.38
      ],
-     "area_mm2": 0.269,
+     "area_mm2": 0.27,
      "level": "warn",
-     "thickness_mm": 0.084
-    },
-    {
-     "centre": [
-      9.15,
-      -1.14,
-      5.84
-     ],
-     "bbox_min": [
-      9.01,
-      -1.45,
-      5.6
-     ],
-     "bbox_max": [
-      9.27,
-      -0.84,
-      6.15
-     ],
-     "area_mm2": 0.26,
-     "level": "warn",
-     "thickness_mm": 0.094
+     "thickness_mm": 0.105
     }
    ],
-   "n_min_feature_locations": 2,
+   "n_min_feature_locations": 1,
    "sealed_cavities": [
     {
      "volume_mm3": 0.0,
@@ -458,7 +438,7 @@
    "touching_pairs": 0,
    "prongs": null,
    "thin_prongs": [],
-   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 5.5 mm2 (only a problem where stones are set in it)"
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 4.9 mm2 (only a problem where stones are set in it)"
   },
   "weight": {
    "verdict": "pass",
@@ -484,9 +464,9 @@
  },
  "verdict": "warn",
  "extremes": {
-  "thickness.shank_solid": 1.036,
+  "thickness.shank_solid": 1.035,
   "flow.hot_feeders": 1,
   "print.cavity_mm3": 0.0
  },
- "seconds": 20.0
+ "seconds": 14.4
 }

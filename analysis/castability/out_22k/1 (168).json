@@ -1,6 +1,6 @@
 {
- "file": "/tmp/claude-0/-home-user-jewelrycad-hybrid/c02f8570-a05e-5a76-a648-820d2fbea9dc/scratchpad/td/originals/1 (168).stl",
- "units": "mm",
+ "file": "release:originals/1 (168).stl",
+ "units": "mm (max extent 20.7 \u2265 8)",
  "input_faces": 67088,
  "degenerate_faces": 0,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 0.7
+  "seconds": 0.3
  },
  "kind": "ring",
  "bbox_mm": [
@@ -20,40 +20,40 @@
   5.56,
   20.7
  ],
- "samples": 35284,
+ "samples": 35493,
  "checks": {
   "thickness": {
    "thickness_mm": {
-    "p1": 0.164,
-    "p5": 0.305,
-    "p50": 0.945,
-    "p95": 1.229,
-    "max": 1.318
+    "p1": 0.161,
+    "p5": 0.3,
+    "p50": 0.941,
+    "p95": 1.23,
+    "max": 1.307
    },
    "class_area_mm2": {
-    "wire": 334.4,
-    "plate": 32.7,
-    "shank": 46.6
+    "wire": 331.7,
+    "plate": 34.9,
+    "shank": 47.0
    },
    "class_thickness_p5_p50": {
     "wire": [
-     0.279,
-     0.945
+     0.267,
+     0.947
     ],
     "plate": [
-     0.339,
-     0.634
+     0.326,
+     0.633
     ],
     "shank": [
-     1.024,
-     1.036
+     1.02,
+     1.029
     ]
    },
    "thin_area_mm2": {
     "below_fail": 0,
     "below_warn": 0
    },
-   "plate_below_pave_gauge_mm2": 1.3,
+   "plate_below_pave_gauge_mm2": 2.3,
    "tips_below_fail_floor": 0,
    "shank": {
     "axis": 1,
@@ -61,48 +61,75 @@
     "inner_coverage": 1.0,
     "construction": "solid",
     "bottom_direction_deg": 262.5,
-    "thickness_mm": 1.037,
+    "thickness_mm": 1.029,
     "width_mm": 1.6,
     "verdict": "pass",
-    "fail_floor_mm": 0.7897,
-    "proven_ref": "Ring008A1 0.929"
+    "fail_floor_mm": 0.8,
+    "proven_ref": "1 (190) 1.013"
    },
    "verdict": "pass",
+   "reasons": [],
+   "extremes": {
+    "shank_solid": 1.029
+   },
    "locations": [],
    "n_locations": 0
   },
   "flow": {
    "verdict": "warn",
-   "cells": 5246,
+   "reasons": [
+    "2 masses need their own feeder (0 severe)"
+   ],
+   "hot_feeder_limit": 16,
+   "extremes": {
+    "hot_feeders": 3
+   },
+   "cells": 5333,
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 3,
+   "hot_spot_grid": {
+    "median": 3.0,
+    "min": 3,
+    "max": 3,
+    "counts": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
-      -4.23,
-      0.15,
-      7.54
+      -4.76,
+      -0.59,
+      7.62
      ],
-     "mass_thickness_mm": 1.316,
+     "mass_thickness_mm": 1.294,
      "mass_shape": "rod",
-     "modulus_mass_mm": 0.455,
-     "modulus_neck_mm": 0.277,
-     "mass_volume_mm3": 15.93,
+     "modulus_mass_mm": 0.439,
+     "modulus_neck_mm": 0.276,
+     "mass_volume_mm3": 8.65,
      "porosity_risk": true,
      "severe": false
     },
     {
      "centre": [
-      8.54,
-      0.48,
-      1.36
+      8.83,
+      0.9,
+      1.52
      ],
-     "mass_thickness_mm": 1.205,
+     "mass_thickness_mm": 1.208,
      "mass_shape": "rod",
-     "modulus_mass_mm": 0.391,
-     "modulus_neck_mm": 0.291,
-     "mass_volume_mm3": 4.2,
+     "modulus_mass_mm": 0.385,
+     "modulus_neck_mm": 0.276,
+     "mass_volume_mm3": 11.65,
      "porosity_risk": true,
      "severe": false
     }
@@ -111,65 +138,64 @@
    "n_porosity_risk": 2,
    "n_severe": 0,
    "transitions": {
-    "ratio_p99": 1.88,
-    "ratio_max": 4.84,
-    "gradient_p99": 0.98,
+    "ratio_p99": 1.9,
+    "ratio_max": 4.34,
+    "gradient_p99": 1.0,
     "abrupt_count": 0,
     "abrupt_locations": []
    },
    "suggested_sprues": [
     {
      "point": [
-      4.235,
-      -0.127,
-      7.54
+      4.253,
+      -0.155,
+      7.53
      ],
-     "thickness_mm": 1.318,
+     "thickness_mm": 1.307,
      "reason": "hot spot",
      "concealed": true,
      "body": 0
     },
     {
      "point": [
-      -4.233,
-      0.145,
-      7.541
+      -4.764,
+      -0.589,
+      7.618
      ],
-     "thickness_mm": 1.316,
+     "thickness_mm": 1.294,
      "reason": "hot spot",
      "concealed": true,
      "body": 0
     },
     {
      "point": [
-      8.541,
-      0.484,
-      1.356
+      8.831,
+      0.898,
+      1.523
      ],
-     "thickness_mm": 1.205,
+     "thickness_mm": 1.208,
      "reason": "hot spot",
      "concealed": true,
      "body": 0
     },
     {
      "point": [
-      -1.958,
-      -1.25,
-      8.885
+      -1.908,
+      1.319,
+      8.796
      ],
-     "thickness_mm": 0.89,
+     "thickness_mm": 0.884,
      "reason": "fill length",
      "concealed": true,
      "body": 0
     }
    ],
-   "n_suggested_sprues": 4,
-   "hot_feeder_limit": 21.849999999999998,
-   "reasons": []
+   "n_suggested_sprues": 4
   },
   "print": {
    "verdict": "pass",
    "reasons": [],
+   "extremes": {},
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [],
@@ -185,14 +211,18 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
    "touching_pairs": 0,
    "prongs": null,
    "thin_prongs": [],
-   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 1.3 mm2 (only a problem where stones are set in it)",
-   "fail_floor_mm": 0.0314
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 2.3 mm2 (only a problem where stones are set in it)"
   },
   "weight": {
    "verdict": "pass",
@@ -217,18 +247,22 @@
   }
  },
  "verdict": "warn",
+ "extremes": {
+  "thickness.shank_solid": 1.029,
+  "flow.hot_feeders": 3
+ },
  "karat": 22,
  "karat_warnings": [
   {
    "code": "SOFT_KARAT",
    "part": "shank_fashion",
-   "measured_mm": 1.037,
+   "measured_mm": 1.029,
    "karat": 22,
    "karat_minimum_mm": 1.4,
    "designer_floor_mm": 1.0,
    "source": "solid shank bottom",
-   "text": "shank_fashion 1.04 mm is below the 22k minimum 1.40 mm (designer floor 1.0 x 1.36): it may bend in soft 22k gold"
+   "text": "shank_fashion 1.03 mm is below the 22k minimum 1.40 mm (designer floor 1.0 x 1.36): it may bend in soft 22k gold"
   }
  ],
- "seconds": 11.5
+ "seconds": 4.2
 }

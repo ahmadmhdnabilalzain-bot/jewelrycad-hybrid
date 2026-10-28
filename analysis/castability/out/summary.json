@@ -160,10 +160,10 @@
   }
  },
  "1 (173)": {
-  "verdict": "pass",
+  "verdict": "warn",
   "checks": {
    "thickness": "pass",
-   "flow": "pass",
+   "flow": "warn",
    "print": "pass",
    "clearance": "pass",
    "weight": "pass"
@@ -182,7 +182,7 @@
  "1 (188)": {
   "verdict": "warn",
   "checks": {
-   "thickness": "warn",
+   "thickness": "pass",
    "flow": "warn",
    "print": "pass",
    "clearance": "pass",
@@ -312,7 +312,7 @@
  "Ring008A1": {
   "verdict": "warn",
   "checks": {
-   "thickness": "warn",
+   "thickness": "pass",
    "flow": "warn",
    "print": "pass",
    "clearance": "pass",
@@ -394,7 +394,7 @@
   "checks": {
    "thickness": "warn",
    "flow": "warn",
-   "print": "pass",
+   "print": "warn",
    "clearance": "pass",
    "weight": "pass"
   }
@@ -462,7 +462,7 @@
  "STL...": {
   "verdict": "warn",
   "checks": {
-   "thickness": "pass",
+   "thickness": "warn",
    "flow": "warn",
    "print": "pass",
    "clearance": "pass",
@@ -486,7 +486,7 @@
   "checks": {
    "thickness": "fail",
    "flow": "warn",
-   "print": "warn",
+   "print": "fail",
    "clearance": "pass",
    "weight": "pass"
   }

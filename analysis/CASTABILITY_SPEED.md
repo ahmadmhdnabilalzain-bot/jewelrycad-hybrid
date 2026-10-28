@@ -100,3 +100,43 @@ Data: `castability/speed_376/seeds.json`. `analyse(..., seed=k)` runs a seed dir
 **Accepted as is (coordinator, 28 Oct):** a single check can still move between pass and warn with the seed on a
 feature that sits on its threshold. Main's engine already does this on 1 (188) and Ring008A1. On this branch the mermaid's thickness and
 ADCAD-323's print check flip at seeds 0–1. No check moved to or from FAIL in any of these runs.
+
+## 5. Re-baseline (coordinator, option A)
+
+The committed reports were re-measured on this engine: `castability/out`, `out_22k` and `out_repaired`, all 47
+designer files each, plus the 7 raw Tripo GLBs in `out`. `castability_proven.json` was then regenerated from `out`
+by `proven_floors.py`, which regrades every report. A floor is now measured with the same instrument it is applied
+with.
+
+| Proven extreme | before (main's sampler) | after | FAIL floor |
+|---|---|---|---|
+| flow.hot_feeders | 19 (dragon) | 13 (dragon) | > 21.85 → > 16 feeders on one part |
+| thickness.web_t.plate | 0.117 (dragon) | 0.132 (EE1) | < 0.099 → < 0.112 mm |
+| thickness.shank_solid | 0.929 (Ring008A1) | 1.013 (1 (190)) | < 0.79 → < 0.80 mm |
+| thickness.web_t.wire | 0.135 (dragon) | 0.132 (dragon) | slightly lower (relaxed) |
+| print.web_t.any | 0.097 (EE2) | 0.095 (EE1) | slightly lower (relaxed) |
+
+Dragon's 9 flow grids read 16–22 hot spots with random samples and 12–18 with stratified ones. Regrading the old
+`out_22k` / `out_repaired` measurements against the new table failed dragon and EE2, because the scales were mixed.
+Re-measured, all three sets are 0 designer FAIL. The only verdict change in any set is 1 (173), PASS → WARN (§3).
+Check-level changes, all within WARN: out and out_22k as in §3; out_repaired: 12#10010P, 51 and ADCAD-323
+thickness, 50, 51 and GLBR-0031 print pass → warn; Ring008A1 thickness and TAKIM 6 print warn → pass.
+
+**Jobs under the new table** (seed 0; old engine graded with the old table, the new engine with both tables).
+These are track C's CAD builds at `c2d0152` (H1, H3, H6, W3), W3's delivered job STL (`demo-web-v1`), and the
+repaired Tripo forms of CB11, CB16 and CB21 (`bench-complex-v1`):
+
+| mesh | hot feeders old → new (9-grid range) | web_t.plate | web_t.wire | print web | shank | verdict old engine + old table | new engine + old table | new engine + new table |
+|---|---|---|---|---|---|---|---|---|
+| CB11rep | 3 (2–4) → 3 (3–4) | – → – | 0.121 → 0.115 | – → – | 1.207 → 1.202 | warn () | warn () | warn () |
+| CB16rep | 13 (12–14) → 13 (12–14) | – → – | – → – | – → – | – → – | warn () | warn () | warn () |
+| CB21rep | 7 (6–7) → 7 (5–9) | – → – | – → – | – → – | – → – | warn () | warn () | warn () |
+| H1cad | 2 (2–2) → 2 (2–2) | – → – | – → – | – → – | 1.875 → 1.872 | warn () | warn () | warn () |
+| H3cad | 3 (3–4) → 2 (2–2) | – → – | – → – | – → – | 1.112 → 1.106 | warn () | warn () | warn () |
+| H6cad | 2 (2–2) → 2 (2–2) | – → – | – → – | – → – | 2.129 → 2.129 | warn () | warn () | warn () |
+| W3cad | 7 (7–7) → 7 (7–7) | – → – | – → – | – → – | 1.707 → 1.705 | warn () | warn () | warn () |
+| W3job | 5 (4–7) → 5 (4–7) | – → – | – → – | – → – | 1.124 → 1.116 | warn () | warn () | warn () |
+
+No job crosses WARN → FAIL. Their own feeder counts stay about where they were (2–13; dragon fell by 30 %), so a
+job between 16 and 21.85 feeders would now FAIL. None of these is in that range. The post-pavé CB21 bodies of
+CASTFIX.md / COMPLEX_SEATS.md (27–41 feeders) already failed against 21.85.
