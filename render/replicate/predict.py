@@ -19,17 +19,17 @@ import subprocess
 import sys
 import tempfile
 import time
-from pathlib import Path
+import pathlib
 
-HERE = Path(__file__).resolve().parent
+HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE if (HERE / "engine").is_dir() else HERE.parents[1]  # the staged build context, or the repo
 sys.path[:0] = [str(ROOT / "engine"), str(ROOT / "render"), str(ROOT / "tools")]
 
 try:
     from cog import BasePredictor, Input
-    from cog import Path as CogPath
+    from cog import Path  # Cog reads the predict() signature statically: the name must be cog's Path
 except ImportError:  # local runs and tests: no Cog SDK needed
-    BasePredictor, CogPath = object, Path
+    BasePredictor, Path = object, pathlib.Path
 
     def Input(default=None, **_):  # noqa: N802
         return default
@@ -59,7 +59,7 @@ def bpy_version() -> str | None:
         return None
 
 
-def timing_of(out: Path, passes: list[dict], wall: float) -> dict:
+def timing_of(out: pathlib.Path, passes: list[dict], wall: float) -> dict:
     """timing.json: seconds per view (option/view, per pass), device, GPU and each preset's Cycles settings."""
     import render as R
     views, device = {}, None
@@ -85,10 +85,10 @@ def timing_of(out: Path, passes: list[dict], wall: float) -> dict:
             "seconds_per_view": views, "passes": passes}
 
 
-def run(bundle, work) -> tuple[Path, Path]:
+def run(bundle, work) -> tuple[pathlib.Path, pathlib.Path]:
     """Render a bundle into work/out; returns (renders.zip, timing.json)."""
     import remote
-    work = Path(work)
+    work = pathlib.Path(work)
     t0 = time.time()
     mesh, stones, spec = remote.read_bundle(bundle, work / "in")
     os.environ.update(spec.get("env") or {})
@@ -103,7 +103,7 @@ def run(bundle, work) -> tuple[Path, Path]:
     if kw is not None:
         kw = {k: v for k, v in kw.items() if not (k == "options" and v is None)}
         files = R.render_job(mesh, stones, out, **kw)
-        result["render_job"] = {"files": [Path(f).relative_to(out).as_posix() for f in files]}
+        result["render_job"] = {"files": [pathlib.Path(f).relative_to(out).as_posix() for f in files]}
         passes.append({"pass": "render_job", "dir": ".", "preset": kw.get("preset") or "final"})
     pf = spec.get("proof")
     if pf is not None:
@@ -134,10 +134,10 @@ class Predictor(BasePredictor):
         print(f"[predict] bpy {bpy_version()}, GPUs {gpu_names()}, Cycles device {os.environ['JEWELRY_CYCLES_DEVICE']}",
               flush=True)
 
-    def predict(self, bundle: CogPath = Input(description="bundle zip from render/remote.py make_bundle")) -> list[CogPath]:
-        work = Path(tempfile.mkdtemp(prefix="jc_render_"))
+    def predict(self, bundle: Path = Input(description="bundle zip from render/remote.py make_bundle")) -> list[Path]:
+        work = pathlib.Path(tempfile.mkdtemp(prefix="jc_render_"))
         z, tj = run(bundle, work)
-        return [CogPath(tj), CogPath(z)]
+        return [Path(tj), Path(z)]
 
 
 def main(argv=None):
@@ -147,7 +147,7 @@ def main(argv=None):
     ap.add_argument("bundle")
     ap.add_argument("--out", required=True, help="work dir: out/ (the render tree), renders.zip, timing.json")
     a = ap.parse_args(argv)
-    work = Path(a.out)
+    work = pathlib.Path(a.out)
     if work.exists():
         shutil.rmtree(work)
     z, tj = run(a.bundle, work)
