@@ -1,0 +1,89 @@
+{
+ "source": "kocanli_hand.json",
+ "seconds": 115.0,
+ "build": {
+  "report": [
+   {
+    "element": "body",
+    "built": "pendant.openwork: {'rim_d': 0.65, 'vein_d': 0.6, 'veins': 13, 'fill': 'cells', 'fill_wire_d': 0.3, 'bars': 268, 'cell': 2.4}"
+   },
+   {
+    "element": "rail",
+    "built": "pendant.rail: {'rail_d': 1.7, 'gap': 3.4, 'spokes': 6, 'spoke_d': 0.9, 'length_mm': 54.03}"
+   },
+   {
+    "element": "body",
+    "built": "bent onto R 15.3 about the vertical axis"
+   },
+   {
+    "element": "bail",
+    "built": "bail.loop: {'kind': 'loop', 'id': 2.1, 'wire': 0.8, 'od': 3.7, 'plane': 'face', 'post': None, 'post_d': None, 'centre': [0.214, 19.922, -0.459], 'ring_top_y': 21.772}"
+   }
+  ],
+  "parts": [
+   "body",
+   "rail",
+   "bail"
+  ],
+  "stones": 0,
+  "seconds": 7.0,
+  "faces": 1271400,
+  "watertight": true,
+  "bodies": 1,
+  "expected_bodies": 1,
+  "debris_dropped_mm3": [],
+  "volume_mm3": 235.78,
+  "bought": [],
+  "verdict": "pass"
+ },
+ "castability": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": null
+ },
+ "quality": {
+  "verdict": "pass",
+  "gate": "pass",
+  "failing": [],
+  "summary": "quality gate: pass",
+  "rejects": [],
+  "seconds": {
+   "stones": 0.0,
+   "gauges": 0.0,
+   "finish_measure": 6.5,
+   "surface": 9.68,
+   "edges": 5.8,
+   "detail": 2.41,
+   "provenance": 0.0,
+   "total": 25.26
+  },
+  "checks": {
+   "stones": {
+    "pass": true
+   },
+   "gauges": {
+    "pass": true
+   },
+   "surface": {
+    "pass": true
+   },
+   "edges": {
+    "pass": true,
+    "graded": true
+   },
+   "detail": {
+    "pass": true
+   },
+   "provenance": {
+    "pass": true,
+    "graded": false
+   }
+  }
+ }
+}

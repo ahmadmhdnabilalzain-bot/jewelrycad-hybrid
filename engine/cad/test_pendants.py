@@ -54,6 +54,9 @@ def test_plate_and_openwork_are_one_body():
     ow, info = PD.openwork(PD.outline("leaf", 24.0, 13.0), 0.65, {"cell": 2.6, "wire_d": 0.3, "source": "cells"},
                            {"d": 0.55, "pairs": 3})
     assert len(ow.decompose()) == 1, f"{len(ow.decompose())} bodies"
+    import export as E
+    import seats
+    assert len(E.pinch_edges(seats.manifold_to_trimesh(ow))) == 0
     assert info["fill"] == "cells" and info["bars"] > 20
 
 
@@ -135,6 +138,23 @@ def test_reading_routes_a_stud_pair():
     assert len(m.split(only_watertight=False)) == 2 and it.expect["bodies"] == 2
 
 
+def test_interlocked_hoops():
+    """earring122's construction: a small lattice hoop hung through a big one, ≥ 0.3 clear everywhere (cast in place),
+    really linked: each hoop's band passes through the other's opening."""
+    import export as E
+    import seats
+    big, bd = PD.lattice_hoop(20.67)
+    small, sd = PD.interlock(big, bd, 13.17, 60.0, height=2.55, depth=1.785)
+    assert len(big.decompose()) == 1 and len(small.decompose()) == 1
+    for m in (big, small):  # the delivered STL reads back closed: no pinch edges where the wires meet
+        assert len(E.pinch_edges(seats.manifold_to_trimesh(m))) == 0
+    assert (big ^ small).is_empty() and sd["gap"] >= PD.INTERLOCK_MIN, sd
+    sb = np.asarray(small.bounding_box())
+    # the small hoop's lowest wire hangs inside the big hoop's opening, under its top band (y = Rb - depth)
+    assert sb[1] < bd["od"] / 2 - bd["depth"] < sb[4], (sb, bd)
+    assert sd["centre_y"] > bd["od"] / 2 - bd["depth"] / 2  # hung: higher than the loose, centred position
+
+
 def test_rules():
     spec = U.understand(None, key="crossrod")
     assert PI.count_of(spec) == 16
@@ -150,6 +170,7 @@ if __name__ == "__main__":
     test_bails_meet_the_mechanical_minimums()
     test_stud_post()
     test_rules()
+    test_interlocked_hoops()
     test_reading_routes_a_stud_pair()
     test_reading_routes_crossrod_to_cad()
     print("PASS")

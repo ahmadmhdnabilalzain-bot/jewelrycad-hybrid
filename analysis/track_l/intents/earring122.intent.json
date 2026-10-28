@@ -1,0 +1,91 @@
+{
+ "piece": "earring.drop",
+ "id_mm": 0.0,
+ "karat": 18,
+ "metal": "two_tone",
+ "symmetry": "mirror",
+ "elements": [
+  {
+   "name": "hoops",
+   "role": "ornament",
+   "template": "earring.hoops",
+   "component": "pendants",
+   "params": {
+    "big_od": 20.67,
+    "small_od": 13.17,
+    "height": 3.0,
+    "depth": 2.1,
+    "rail_d": 0.55,
+    "wire_d": 0.42,
+    "tilt_deg": 60.0
+   },
+   "path": null,
+   "surface": {},
+   "hidden": [],
+   "decisions": {}
+  },
+  {
+   "name": "loop",
+   "role": "finding",
+   "template": "earring.loop",
+   "component": "pendants",
+   "params": {
+    "finding": "french_hook",
+    "inner_d": 1.6,
+    "wire": 0.8
+   },
+   "path": null,
+   "surface": {},
+   "hidden": [],
+   "decisions": {}
+  },
+  {
+   "name": "pair",
+   "role": "connector",
+   "template": "earring.pair",
+   "component": "pendants",
+   "params": {
+    "mode": "mirror",
+    "gap": 3.0
+   },
+   "path": null,
+   "surface": {},
+   "hidden": [],
+   "decisions": {}
+  }
+ ],
+ "joints": [],
+ "stones": [],
+ "expect": {
+  "bodies": 4,
+  "pair": true
+ },
+ "report": [
+  {
+   "element": "hoops",
+   "photo": "French hook, small white 5-petal flower, then two interlocked hoops of lattice with white twisted ribbon.",
+   "sketch": "- (no sketch: 0 credits)",
+   "intent": "earring.hoops {'big_od': 20.67, 'small_od': 13.17, 'height': 3.0, 'depth': 2.1, 'rail_d': 0.55, 'wire_d': 0.42, 'tilt_deg': 60.0}",
+   "why": "interlocked lattice hoops (earring122 \u00a76: big 20.67, small = big / 1.57, band 3.0 x 2.1, diamond mesh between rails, small hoop turned 60\u00b0 through the big one, \u2265 0.3 clear)"
+  },
+  {
+   "element": "loop",
+   "photo": "-",
+   "sketch": "- (no sketch: 0 credits)",
+   "intent": "earring.loop {'finding': 'french_hook', 'inner_d': 1.6, 'wire': 0.8}",
+   "why": "french hook: cast eye ID 1.6 / wire 0.8 (earring122 \u00a73); the ear wire is bought (CONVENTIONS \u00a71)"
+  },
+  {
+   "element": "pair",
+   "photo": "-",
+   "sketch": "- (no sketch: 0 credits)",
+   "intent": "earring.pair {'mode': 'mirror', 'gap': 3.0}",
+   "why": "designer sets ship mirrored pairs (50/51, EE); laid flat 3 mm apart (earring.PAIR_GAP)"
+  }
+ ],
+ "notes": [
+  "built from the reading alone: no Tripo sketch, 0 credits (track L)"
+ ],
+ "sides": {},
+ "archetype": "earring.cad"
+}

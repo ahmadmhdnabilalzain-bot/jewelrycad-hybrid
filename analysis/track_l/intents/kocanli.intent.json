@@ -1,0 +1,182 @@
+{
+ "piece": "pendant.drop",
+ "id_mm": 0.0,
+ "karat": 18,
+ "metal": "yellow",
+ "symmetry": "none",
+ "elements": [
+  {
+   "name": "body",
+   "role": "ornament",
+   "template": "pendant.openwork",
+   "component": "pendants",
+   "params": {
+    "outline": "free",
+    "length": 45.4,
+    "width": 24.4,
+    "rim_d": 0.65,
+    "fill": {
+     "cell": 2.4,
+     "wire_d": 0.3,
+     "source": "track_i",
+     "seed": 7,
+     "waviness": 0.1
+    },
+    "vein": {
+     "d": 0.6,
+     "pairs": 6,
+     "angle_deg": 38.0
+    },
+    "bend_r": 15.3,
+    "points": [
+     [
+      0.5,
+      18.3
+     ],
+     [
+      -4.2,
+      16.0
+     ],
+     [
+      -8.3,
+      10.0
+     ],
+     [
+      -10.6,
+      0.0
+     ],
+     [
+      -9.7,
+      -10.0
+     ],
+     [
+      -7.5,
+      -15.0
+     ],
+     [
+      -3.6,
+      -18.3
+     ],
+     [
+      1.5,
+      -20.5
+     ],
+     [
+      6.3,
+      -21.6
+     ],
+     [
+      5.0,
+      -18.0
+     ],
+     [
+      4.5,
+      -12.0
+     ],
+     [
+      5.6,
+      -5.0
+     ],
+     [
+      8.1,
+      1.0
+     ],
+     [
+      6.5,
+      10.0
+     ],
+     [
+      3.6,
+      14.5
+     ],
+     [
+      1.7,
+      16.6
+     ]
+    ],
+    "bend_x0": -3.5
+   },
+   "path": null,
+   "surface": {},
+   "hidden": [],
+   "decisions": {}
+  },
+  {
+   "name": "rail",
+   "role": "ornament",
+   "template": "pendant.rail",
+   "component": "pendants",
+   "params": {
+    "start": [
+     -7.5,
+     17.5
+    ],
+    "end": [
+     3.0,
+     -24.5
+    ],
+    "gap": 3.4,
+    "d": 1.7,
+    "spokes": 6,
+    "spoke_d": 0.9,
+    "side": "left"
+   },
+   "path": null,
+   "surface": {},
+   "hidden": [],
+   "decisions": {}
+  },
+  {
+   "name": "bail",
+   "role": "finding",
+   "template": "bail.loop",
+   "component": "pendants",
+   "params": {
+    "chain_width": 1.5,
+    "anchor": "top",
+    "inner_d": 2.1,
+    "wire": 0.8,
+    "plane": "face",
+    "post": null
+   },
+   "path": null,
+   "surface": {},
+   "hidden": [],
+   "decisions": {}
+  }
+ ],
+ "joints": [],
+ "stones": [],
+ "expect": {
+  "bodies": 1,
+  "pair": false
+ },
+ "report": [
+  {
+   "element": "body",
+   "photo": "Curved paisley leaf, cupped about its long axis; rim wire, a midrib and branch veins, an organic cell lattice between them; an outer rail on spokes round the left side and the bottom; loop at the stem.",
+   "sketch": "- (no sketch: 0 credits)",
+   "intent": "pendant.openwork {'outline': 'free', 'length': 45.4, 'width': 24.4, 'rim_d': 0.65, 'fill': {'cell': 2.4, 'wire_d': 0.3, 'source': 'track_i', 'seed': 7, 'waviness': 0.1}, 'vein': {'d': 0.6, 'pairs': 6, 'angle_deg': 38.0}, 'bend_r': 15.3, 'points': [[0.5, 18.3], [-4.2, 16.0], [-8.3, 10.0], [-10.6, 0.0], [-9.7, -10.0], [-7.5, -15.0], [-3.6, -18.3], [1.5, -20.5], [6.3, -21.6], [5.0, -18.0], [4.5, -12.0], [5.6, -5.0], [8.1, 1.0], [6.5, 10.0], [3.6, 14.5], [1.7, 16.6]], 'bend_x0': -3.5}",
+   "why": "openwork free: rim 0.65, veins 0.55, cell lattice 0.3 (CONVENTIONS \u00a74 gauge hierarchy, KOCANLi); drop length 45.4 (proportions.yaml 40-60)"
+  },
+  {
+   "element": "rail",
+   "photo": "-",
+   "sketch": "- (no sketch: 0 credits)",
+   "intent": "pendant.rail {'start': [-7.5, 17.5], 'end': [3.0, -24.5], 'gap': 3.4, 'd': 1.7, 'spokes': 6, 'spoke_d': 0.9, 'side': 'left'}",
+   "why": "the hand intent's outer rail"
+  },
+  {
+   "element": "bail",
+   "photo": "-",
+   "sketch": "- (no sketch: 0 credits)",
+   "intent": "bail.loop {'chain_width': 1.5, 'anchor': 'top', 'inner_d': 2.1, 'wire': 0.8, 'plane': 'face', 'post': None}",
+   "why": "reading findings ['bail.fixed']; sized to a 1.5 mm chain (opening = chain + 0.5, ID \u2265 1.5, wire \u2265 0.8)"
+  }
+ ],
+ "notes": [
+  "built from the reading alone: no Tripo sketch, 0 credits (track L)"
+ ],
+ "sides": {},
+ "archetype": "pendant.cad"
+}

@@ -45,6 +45,7 @@ EYE_ID, EYE_WIRE = 1.6, 0.8     # earring122 top eye (ID 1.6 / wire 0.8) for a F
 LEVER_EYE_ID = 1.6              # a lever-back's open ring (ID 1.25) passes a 0.8 wire with room
 INTERLOCK_MIN = 0.3             # CONVENTIONS §5: parts cast in place, interlocked, clear by this
 PAIR_GAP = 3.0                  # earring.PAIR_GAP
+FAMILY_OFF_MM = 0.06            # lattice_hoop: each wire family this far off the band's surface (crossings not singular)
 EMBED = 0.3                     # pendant.EMBED: a finding overlaps the piece by this
 POST_SINK = 0.8                 # a bail's post runs this deep into the body (crossrod: from 4.77 into a 5.6 waist top)
 FUSE_MM = 0.12                  # tangent_waist: neighbouring rods overlap at least this much (one cast body)
@@ -252,7 +253,9 @@ def _frame_z_to(z, origin) -> np.ndarray:
 
 
 def ball(p, d: float) -> m3d.Manifold:
-    return m3d.Manifold.sphere(d / 2, segments(d / 2)).translate(list(map(float, p)))
+    """A sphere at p, its facets turned off the axes: a ball on a wire's axis with its poles and equator lined up
+    with the wire's section rings meets them in coincident vertices, which the union leaves as pinch edges."""
+    return m3d.Manifold.sphere(d / 2, segments(d / 2)).rotate([17.3, 29.1, 11.7]).translate(list(map(float, p)))
 
 
 def union(parts) -> m3d.Manifold:
@@ -764,7 +767,7 @@ def lattice_hoop(od: float, height: float = 3.0, depth: float = 2.1, rail_d: flo
     diamonds. od: the hoop's outside diameter. → (solid, dims)."""
     Ro = od / 2
     Ri = Ro - depth
-    cells = cells or max(12, int(round(2 * math.pi * (Ro - depth / 2) / 2.2)))
+    cells = cells or max(12, int(round(2 * math.pi * (Ro - depth / 2) / 2.8)))
     # band section: a half-ellipse from (Ri, -h/2) over (Ro, 0) to (Ri, +h/2), parametrised by s ∈ [-1, 1]
     hz = height / 2 - rail_d / 2
     a_r = depth - rail_d / 2
@@ -773,8 +776,10 @@ def lattice_hoop(od: float, height: float = 3.0, depth: float = 2.1, rail_d: flo
         ang = s * math.pi / 2
         return Ri + rail_d / 2 + a_r * math.cos(ang) - 0.0, hz * math.sin(ang)
 
-    def pt(theta, s):
+    def pt(theta, s, off=0.0):  # off: out along the section's normal
         rr, z = sec(s)
+        ang = s * math.pi / 2
+        rr, z = rr + off * math.cos(ang), z + off * math.sin(ang)
         return (rr * math.cos(theta), rr * math.sin(theta), z)
     parts = []
     th = np.linspace(0, 2 * math.pi, 361)[:-1]
@@ -789,10 +794,18 @@ def lattice_hoop(od: float, height: float = 3.0, depth: float = 2.1, rail_d: flo
                      - m3d.Manifold.cylinder(2 * hz + 1, Ri + rail_d / 2 - inner_wall / 2, Ri + rail_d / 2 - inner_wall / 2,
                                              4 * segments(Ri), True))
     dth = 2 * math.pi / cells
+    # Two equal wires whose axes meet (a Steinmetz crossing) intersect in a curve with singular points, and a Y of
+    # two tubes from one point meets in near-tangent seams: the union leaves both as pinch edges (export.pinch_edges;
+    # earring122's delivered STL read back open with 4,038). So the two wires that would leave one rail point start
+    # `half` apart, each in its own T on the rail, and the two families run FAMILY_OFF in and out of the band's
+    # surface, so where they cross over the crown their axes pass 2 x FAMILY_OFF apart (still fused)
+    half = (wire_d + 0.15) / 2 / (Ri + rail_d / 2)
+    off = FAMILY_OFF_MM
     S = np.linspace(-1, 1, 13)
     for k in range(cells):
         for sgn in (1, -1):
-            P = [pt(k * dth + sgn * dth * (s + 1) / 2, s) for s in S]
+            P = [pt(k * dth + sgn * (half + (dth - 2 * half) * (s + 1) / 2), s, sgn * off * math.cos(s * math.pi / 2))
+                 for s in S]
             parts.append(sweep(np.asarray(P), wire_d, smooth=True, step=0.15))
     man = union(parts)
     return man, {"kind": "lattice_hoop", "od": round(od, 3), "id": round(2 * Ri, 3), "height": height,
