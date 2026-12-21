@@ -10,9 +10,9 @@ numbers (R6). Everything below the "generated" marker is written by one command 
 - **Part A, all 49 designs** of `analysis/benchmark/benchmark.yaml`, each through the customer job as the launch gate
   runs it (`tools/launch_gate.py run` → photo gate → `retry.guarded_job`, cached sketches only: **0 Tripo calls,
   0 Replicate calls**, the recorded readings), on the **full-CAD path only**:
-  `tools/launch_gate_local.py run --cad --cad-only --no-render --cad-judge none --max-seconds 2700 --kill-after 3600`.
-  - `--cad`: `run_job(cad=True)`: the Tripo mesh is only the sketch; every element is built by its CAD builder.
-  - `--cad-only` (new, `run_job(cad_only=True)`): a CAD failure (a `PlanGap`, a CAD step error, a piece type with no
+  `tools/launch_gate_local.py run --no-render --cad-judge none`.
+  - The default job is `run_job(cad=True, cad_only=True)`: the Tripo mesh is only the sketch, every element is built
+    by its CAD builder, and a CAD failure (a `PlanGap`, a CAD step error, a piece type with no
     CAD path) fails the attempt instead of falling back to the mesh path. CAD-only delivery (#59, #66): a mesh-path
     delivery would not count, and it would hide the missing builder.
   - `--no-render` (new, `guarded_job(final_render=False)`): no catalogue render. GPU renders come after step 0.2, so
@@ -30,16 +30,14 @@ numbers (R6). Everything below the "generated" marker is written by one command 
     cradled, retained, no clash, as many as the intent holds). Before this fix, the check could only read the
     mesh path's `seats` step, so every CAD ring with stones failed "could not verify" (found in this step's timing
     runs; fixed first, on the coordinator's decision, so that the scoreboard measures capability rather than that bug).
-  - Time budget per design: no new attempt after 45 min (`--max-seconds 2700`), hard kill at 60 min (`crashed`). A
-    design that runs out of time ends `escalated` (its failing checks are those of its closest attempt) or
-    `crashed`: both are failures.
-- **Resumable.** Each lane's bundle (`analysis/launch_gate/local/sb2/lane-<n>.json`) is rewritten after every
-  design. After a pause, `tools/scoreboard_lanes/sb2_lane.sh 1 "H2 H4 H6 CB01 CB03 CB05 CB07 CB09
-  CB12 CB14 CB17 CB19 CB21 CB23 fivestone rg154 rg173 rg230 scrollband mermaid neck10010 N1 N3 N5 N7"` and
-  `... sb2_lane.sh 2 "H1 H3 H5 H7 CB02 CB04 CB08 CB10 CB11 CB13 CB16 CB18 CB20 CB22 ring008 rg112 rg168 rg193 pavedome
-  glbr0031 N2 N4 N6 N8"` (one each, `nohup setsid`) run `launch_gate_local.py run ... --resume`, which skips
-  the designs that the bundle already holds (it refuses a different engine) and re-fetches the cached inputs if
-  the container is new.
+  - Time per design: the launch gate's own limit (`tools/gate_rules.py`): no new attempt after 50 minutes, a hard kill
+    just after 60. A design that runs out of time ends `escalated` or `over_time`: both are failures.
+- **Resumable.** A bundle (`analysis/launch_gate/local/<run>/`) is rewritten after every design; `run ... --resume`
+  skips the designs that it already holds and refuses a different engine. Bundles of one run may be made in several
+  sessions (`--shard i/n`, or `--only` with `--bundle`). The unfinished bundle of run `sb2` was made before results
+  carried the identity of their run, so the scoreboard refuses it: run it again under a new name.
+- **Which result counts.** The gate's rules: the worst result of a design, one engine for all bundles, and a
+  designer-file measurement only of exactly the STL that this run built (its sha256).
 - **Part C / designer-file comparison**: agent 15's `analysis/designer_vs_ours/scripts/measure.py` (the same calls on
   both sides) on every runnable training pair (13; all are part A designs): the designer STL from
   `training_originals.zip`, and our best full-CAD attempt's exported STL. The blind holdouts' designer files

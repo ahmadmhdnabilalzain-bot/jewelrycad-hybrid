@@ -5,8 +5,8 @@ One command reproduces every table of analysis/scoreboard/README.md:
     uv run python tools/scoreboard.py --run sb1
 
 Inputs (all written by the run, nothing judged here; R2: no agent grades its own build):
-  analysis/launch_gate/local/<run>/*.json       the shard bundles of `launch_gate_local.py run --cad --cad-only
-                                                --no-render` (part A, every design's result.json)
+  analysis/launch_gate/local/<run>/*.json       the shard bundles of `launch_gate_local.py run
+                                                --no-render --cad-judge none` (part A, every design's result.json)
   jobs/launch_gate/<run>/                       the job folders (gitignored, in the session that ran them): when
                                                 present, `collect` re-reads them into analysis/scoreboard/<run>/
                                                 details.json (each attempt's intent templates, CAD failure, compare
@@ -23,8 +23,8 @@ pending: GPU renders come after Phase 0 step 0.2, the judge is the independent p
 not_runnable. Only `delivered` passes the gate; pending_gpu is not a pass.
 
 Missing builders: a design's missing pieces are every element of its CAD intent that no `cad.plan` builder covers
-(read statically from the saved intent, so all of them, not only the first one the build stopped at), plus the CAD
-failure the run hit (a PlanGap, a CAD step error, no CAD path for the piece type, a crash). A design counts toward a
+(read statically from the saved intent, so all of them, not only the first one the build stopped at), every element
+of its photo reading that the intent dropped (a signet table, an engraving: `dropped_elements`), plus the CAD failure the run hit (a PlanGap, a CAD step error, no CAD path for the piece type, a crash). A design counts toward a
 builder in the ranked list only when that builder is its LAST missing piece; the full counts are shown beside it.
 """
 from __future__ import annotations
@@ -38,6 +38,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
+import gate_rules as GR  # noqa: E402
+
 OUT = ROOT / 'analysis' / 'scoreboard'
 BUNDLES = ROOT / 'analysis' / 'launch_gate' / 'local'
 JOBS = ROOT / 'jobs' / 'launch_gate'
@@ -76,6 +78,32 @@ def block_of(piece: str, blocks: list[str]) -> str:
             own = [x for x in blocks if x == b] or [x for x in blocks if x.startswith(fam + '.')]
             return own[0] if own else b
     return 'cad.assembly'
+
+
+# a technique family of the reading -> the intent templates that carry it; a family that is not here has no builder.
+# setting.* and pave.* are stone settings: their carrier is the head and the seats, judged by verify.stone_seats.
+TECHNIQUE_CARRIERS = {'relief': ('head.figurative', 'ornament.flower', 'ornament.butterfly'),
+                      'openwork': ('head.none_openwork', 'shank.openwork'), 'milgrain': ('ornament.milgrain',),
+                      'twisted_wire': ('ornament.rope', 'shank.twisted'), 'setting': ('head.', 'shank.'),
+                      'pave': ('head.', 'shank.')}
+
+
+def dropped_elements(spec: dict | None, templates: list[str]) -> list[str]:
+    """What the photo reading saw and the intent does not carry at all. Without this a signet built as a plain band
+    lists nothing as missing."""
+    if not spec or not templates:
+        return []
+    out = []
+    head = (spec.get('head') or {}).get('style')
+    if head and not head.startswith('head.none'):
+        family = head.split('_')[0]                       # head.signet_table -> head.signet
+        if not any(t.startswith(family) for t in templates):
+            out.append(f'dropped from the reading: {head}')
+    for technique in spec.get('techniques') or []:
+        carriers = TECHNIQUE_CARRIERS.get(technique.split('.')[0], ())
+        if not any(t.startswith(carriers) for t in templates if carriers):
+            out.append(f'dropped from the reading: {technique}')
+    return out
 
 
 def built(template: str) -> bool:
@@ -146,13 +174,15 @@ def gap_of(esc: dict | None) -> str | None:
     return f"{esc.get('step')}: {why}"[:240]
 
 
-def missing_pieces(det: dict, res: dict, piece: str) -> list[str]:
-    """Every missing piece of the design: unbuilt intent templates (all of them) + the CAD failure the run hit."""
+def missing_pieces(det: dict, spec: dict | None = None) -> list[str]:
+    """Every missing piece of the design: unbuilt intent templates (all of them) + what the intent dropped from the
+    reading + the CAD failure the run hit."""
     miss = []
     for a in det.get('attempts', []):
         for t in a.get('templates') or []:
             if not built(t) and f'builder: {t}' not in miss:
                 miss.append(f'builder: {t}')
+    miss += dropped_elements(spec, next((a['templates'] for a in det.get('attempts', []) if a.get('templates')), []))
     if det.get('crash'):
         c = det['crash']
         miss.append(f"crash: {c.get('where') or c.get('step')} ({c.get('error')})")
@@ -175,7 +205,7 @@ def missing_pieces(det: dict, res: dict, piece: str) -> list[str]:
     return miss
 
 
-def row(d: dict, res: dict | None, det: dict, hybrid: dict, measure: dict) -> dict:
+def row(d: dict, res: dict | None, det: dict, hybrid: dict, measure: dict, spec: dict | None = None) -> dict:
     blocks = d['blocks']
     r = {'id': d['id'], 'piece': d['piece'], 'group': d['group'], 'desc': d.get('desc'), 'blocks': blocks}
     if res is None:
@@ -197,7 +227,7 @@ def row(d: dict, res: dict | None, det: dict, hybrid: dict, measure: dict) -> di
         check = ', '.join(f for f in failing if f not in PENDING_CHECKS) or ', '.join(failing)
     else:
         check = res.get('reason') or '—'
-    miss = missing_pieces(det, res, d['piece']) if o not in ('delivered', 'pending_gpu') else []
+    miss = missing_pieces(det, spec) if o != 'delivered' else []
     sheets = [s for s in [det.get('sheet')] if s] or \
         [c['sheet'] for a in atts for c in a.get('compare', []) if c.get('sheet')]
     answered = [c for a in atts for c in a.get('compare', []) if c.get('status') == 'ok']
@@ -220,16 +250,14 @@ def row(d: dict, res: dict | None, det: dict, hybrid: dict, measure: dict) -> di
 # -------------------------------------------------------------------------------------------------------------
 # the scoreboard
 # -------------------------------------------------------------------------------------------------------------
-def load_results(run: str) -> tuple[dict, list[dict]]:
-    res, bs = {}, []
-    for f in sorted((BUNDLES / run).glob('*.json')):
-        b = json.loads(f.read_text())
-        if not str(b.get('kind', '')).startswith('launch-gate-local-shard'):
-            continue
-        bs.append(b | {'_file': str(f.relative_to(ROOT))})
-    for b in sorted(bs, key=lambda b: b.get('finished') or ''):  # a later re-run of a design wins
-        res.update(b['results'])
-    return res, bs
+def load_results(run: str) -> tuple[dict, list[dict], dict]:
+    """(the worst result per design, the bundles, the one engine they ran on): the launch gate's own rules."""
+    import launch_gate_local as L
+    bs = L.load_bundles([BUNDLES / run])
+    if any(not b.get('identity') for b in bs):
+        raise SystemExit(f'run {run}: a bundle does not say which run and engine made it; run it again')
+    engine, _ = L.merged_identity(bs, allow_mixed=False)
+    return L.gather(bs, GR.AB_OUTCOMES)[0], bs, engine
 
 
 def ranked(rows: list[dict]) -> list[dict]:
@@ -248,6 +276,13 @@ def ranked(rows: list[dict]) -> list[dict]:
     return sorted(out, key=lambda x: (-x['unblocks_last'], -x['in_designs'], x['missing']))
 
 
+def reading_of(d: dict) -> dict | None:
+    import launch_gate as G
+    if not d['source']:
+        return None
+    return G.readings_for(d['id'], d['source']['reading'])[d['id']]['spec']
+
+
 def scoreboard(run: str, jobs: Path | None = None) -> dict:
     import launch_gate as G
     jobs = jobs or JOBS / run
@@ -256,23 +291,23 @@ def scoreboard(run: str, jobs: Path | None = None) -> dict:
     sj = OUT / run / 'sheets' / 'sheets.json'
     for k, v in (json.loads(sj.read_text()) if sj.exists() else {}).items():
         details.setdefault(k, {})['sheet'] = v.get('sheet')
-    res, bs = load_results(run)
+    res, bs, engine = load_results(run)
     hyb = OUT / 'hybrid_run5.json'
     hybrid = json.loads(hyb.read_text())['designs'] if hyb.exists() else {}
     mfile = OUT / run / 'measure' / 'summary.json'
     measure = json.loads(mfile.read_text())['pairs'] if mfile.exists() else {}
     pl = G.plan()
-    rows = [row(d, res.get(d['id']), details.get(d['id'], {}), hybrid, measure)
+    rows = [row(d, res.get(d['id']), details.get(d['id'], {}), hybrid, measure, reading_of(d))
             for d in pl['designs'] if d['part'] == 'A']
     tot = Counter(r['outcome'] for r in rows)
-    meta = {'run': run, 'engine_sha': sorted({b['engine_sha'] for b in bs}),
-            'dirty': any(b.get('dirty') for b in bs), 'flags': sorted({f for b in bs for f, on in (
-                ('cad', b.get('cad')), ('cad_only', b.get('cad_only')),
-                ('no_render', b.get('final_render') is False)) if on}),
-            'limits': bs[0].get('limits') if bs else None, 'host': bs[0].get('host') if bs else None,
+    meta = {'run': run, 'engine_sha': engine['engine_sha'], 'dirty': engine['dirty'],
+            'options': [json.loads(o) for o in sorted({json.dumps(b['options'], sort_keys=True) for b in bs})],
+            'limits': bs[0].get('limits'), 'host': bs[0].get('host'),
             'bundles': [b['_file'] for b in bs], 'tripo_calls': sum(b.get('tripo_calls', 0) for b in bs)}
     out = {'meta': meta, 'totals': {'designs': len(rows), **{k: tot.get(k, 0) for k in (
         'delivered', 'pending_gpu', 'escalated', 'crashed', 'not_runnable')},
+        'other': sum(n for k, n in tot.items() if k not in (
+            'delivered', 'pending_gpu', 'escalated', 'crashed', 'not_runnable')),
         'failures': len(rows) - tot.get('delivered', 0)},
         'hybrid_run5_totals': Counter(v['outcome'] for v in hybrid.values()) if hybrid else None,
         'missing_builders': ranked(rows), 'designs': rows}
@@ -291,14 +326,14 @@ def esc(s) -> str:
 
 def tables(sb: dict) -> str:
     t, m = sb['totals'], sb['meta']
-    L = [f"Run `{m['run']}`, engine `{', '.join(s[:9] for s in m['engine_sha']) or '—'}`"
-         f"{' (dirty)' if m['dirty'] else ''}, flags {', '.join('--' + f.replace('_', '-') for f in m['flags'])}; "
+    L = [f"Run `{m['run']}`, engine `{m['engine_sha'][:9]}`"
+         f"{' (dirty)' if m['dirty'] else ''}, options {json.dumps(m['options'])}; "
          f"Tripo calls {m['tripo_calls']}. Generated by `uv run python tools/scoreboard.py --run {m['run']}`.", '',
          '### Totals (part A, 49 designs)', '',
-         '| Designs | Delivered | Pending GPU render + judge | Escalated | Crashed | Not runnable | Failures |',
-         '|---|---|---|---|---|---|---|',
+         '| Designs | Delivered | Pending GPU render + judge | Escalated | Crashed | Not runnable | Other '
+         '(over time, bad delivery, stale, declined) | Failures |', '|---|---|---|---|---|---|---|---|',
          f"| {t['designs']} | {t['delivered']} | {t['pending_gpu']} | {t['escalated']} | {t['crashed']} | "
-         f"{t['not_runnable']} | **{t['failures']}** |", '']
+         f"{t['not_runnable']} | {t['other']} | **{t['failures']}** |", '']
     h = sb.get('hybrid_run5_totals')
     if h:
         L += [f"Hybrid engine (mesh path), launch-gate run 5 for comparison: "
@@ -428,14 +463,21 @@ def training_pairs() -> dict:
 def _m(path: Path, out: Path, kind: str, designer: Path | None = None) -> dict:
     import subprocess
     import trimesh
-    if out.exists() and json.loads(out.read_text()).get('seconds') is not None:
-        return json.loads(out.read_text())
+    sha = GR.file_sha256(path)
+    old = json.loads(out.read_text()) if out.exists() else {}
+    if old.get('seconds') is not None and old.get('stl_sha256') == sha:
+        return old
+    out.unlink(missing_ok=True)  # numbers of another file must not survive a failed measurement
     ext = float(max(trimesh.load(path, force='mesh', process=False).extents))
     scale = ['--scale', '10'] if ext < 8 else []  # a file in cm (analysis/units/report.md: max extent < 8 mm)
     cmd = [sys.executable, str(MEASURE), str(path), str(out), '--kind', kind] + scale + \
         (['--designer', str(designer)] if designer else [])
-    subprocess.run(cmd, check=False, cwd=ROOT)
-    return json.loads(out.read_text()) if out.exists() else {'error': 'measure.py wrote nothing'}
+    done = subprocess.run(cmd, check=False, cwd=ROOT)
+    if done.returncode or not out.exists():
+        return {'error': f'measure.py exited {done.returncode} on {path.name}'}
+    res = json.loads(out.read_text()) | {'stl_sha256': sha}
+    GR.write_json(out, res)
+    return res
 
 
 def measure(run: str, only: str = '', jobs: Path | None = None) -> dict:
