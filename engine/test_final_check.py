@@ -1,0 +1,308 @@
+"""Self-checks for engine/final_check.py: the final gate on the delivered files. Offline, synthetic only.
+
+Good pieces, written with export.deliver as a job does, must pass: a plain band, a thin rounded band, a solitaire, a pavé
+ring, an openwork band, an earring pair. Then one thing is broken at a time, in the files or in the metal, and the gate
+must fail on that thing, by name, with its number and place: floating head, 0.30 mm side, notch, sealed void, missing
+stone, missing centre, unseated stone, sunk stone, buried culet, wrong size, wrong alloy weight, an STL that is not the
+3DM, overlapping shells, an open band. A missing input fails as "not measured".
+
+    uv run python engine/test_final_check.py
+"""
+import json
+import math
+import shutil
+import sys
+import tempfile
+import time
+from dataclasses import replace
+from functools import lru_cache
+from pathlib import Path
+
+import manifold3d as m3d
+import numpy as np
+import trimesh
+
+ENGINE = Path(__file__).resolve().parent
+sys.path.insert(0, str(ENGINE))
+import export as E  # noqa: E402
+import final_check as FC  # noqa: E402
+import seats  # noqa: E402
+import weight as W  # noqa: E402
+from cad import heads as H  # noqa: E402
+from cad.types import Assembly, Part  # noqa: E402
+
+ID7 = 17.32
+R = ID7 / 2
+
+
+# ---------------------------------------------------------------- pieces
+
+def turned(section, sections=360):
+    """A solid of revolution about the finger axis (+Y) from an (r, y) polygon."""
+    return m3d.CrossSection([np.asarray(section, float)]).revolve(sections).rotate([-90, 0, 0])
+
+
+def band(t=1.7, w=2.6, r=R):
+    return turned([(r, -w / 2), (r + t, -w / 2), (r + t, w / 2), (r, w / 2)])
+
+
+def domed_band(t=1.05, w=2.0):
+    a = np.linspace(0, math.pi, 48)
+    return turned([(R, -w / 2), *zip(R + t * np.sin(a), -w / 2 * np.cos(a)), (R, w / 2)][:-1])
+
+
+def with_head(ring, part, z):
+    """The head on the ring at height z, its seats cut through both (cad.types.Assembly), the bore cleared."""
+    shank = Part('shank', 'shank', ring.translate([0, 0, -z]))
+    bore = m3d.Manifold.cylinder(60, R, R, 360, True).rotate([90, 0, 0])
+    man = Assembly([shank, part]).union().translate([0, 0, z]) - bore
+    return man, [replace(s.to_export(), position=tuple(np.add(s.position, (0, 0, z)))) for s in part.stones]
+
+
+@lru_cache(None)
+def solitaire():
+    return with_head(band(), H.claw_head('round', 5.0, 5.0), R + 1.7 + 1.6)
+
+
+@lru_cache(None)
+def pave_ring():
+    signet = band(t=1.7, w=5.0) + m3d.Manifold.cube([8, 5, 2.4], True).translate([0, 0, R + 1.6])
+    return with_head(signet, H.pave_field(3.0, 4.0, 1.0), R + 2.8)
+
+
+@lru_cache(None)
+def openwork():
+    """Two 0.7 x 1.0 rails joined by posts."""
+    rail = band(t=0.75, w=1.0)
+    man = rail.translate([0, 2, 0]) + rail.translate([0, -2, 0])
+    for a in range(0, 360, 15):
+        post = m3d.Manifold.cylinder(3.4, 0.4, 0.4, 24, True).rotate([90, 0, 0]).translate([R + 0.4, 0, 0])
+        man = man + post.rotate([0, a, 0])
+    return man
+
+
+def mesh_of(man):
+    return seats.manifold_to_trimesh(man)
+
+
+def expected(man, reading=(), category='ring', bodies=1, karat='18k', colour='yellow', **kw):
+    return FC.Expected(category=category, bodies=bodies, inner_diameter_mm=ID7 if category == 'ring' else None,
+                       karat=karat, colour=colour, stones=list(reading),
+                       grams=round(W.weight_g(man.volume(), karat, colour), 2), **kw)
+
+
+SOLITAIRE = (FC.ReadStones('centre', 'round', 1, 0.29),)
+PAVE = (FC.ReadStones('accent', 'round', 5, 0.06),)
+
+
+def deliver(tmp, man, gems=(), name='piece'):
+    d = Path(tmp) / name
+    shutil.rmtree(d, ignore_errors=True)
+    out = E.deliver(d, mesh_of(man), list(gems), {'design': name, 'metal': 'gold_18k_yellow',
+                                                  'inner_diameter_mm': ID7, 'min_wall_mm': 1.0})
+    return {k: Path(out[k]) for k in ('stl', '3dm', 'manifest')}
+
+
+def gate(files, exp):
+    return FC.check_files(files['stl'], files['3dm'], exp, manifest=files['manifest'])
+
+
+def fails(rep, *names):
+    """Exactly these results fail, each with a number, a limit or a reason."""
+    got = {r.name for r in rep.failing}
+    assert got == set(names), f'failing {sorted(got)}, wanted {sorted(names)}\n{rep.text()}'
+    for r in rep.failing:
+        assert r.reason or r.limit is not None, r
+    return rep
+
+
+# ---------------------------------------------------------------- good pieces pass
+
+def test_good_pieces_pass(tmp):
+    earring = m3d.Manifold.sphere(4.0, 96)
+    pair = earring + earring.translate([12, 0, 0])
+    man, gems = solitaire()
+    pave, melee = pave_ring()
+    cases = {'plain': (band(), (), expected(band())),
+             'domed': (domed_band(), (), expected(domed_band())),
+             'solitaire': (man, gems, expected(man, SOLITAIRE)),
+             'pave': (pave, melee, expected(pave, PAVE)),
+             'openwork': (openwork(), (), expected(openwork())),
+             'earrings': (pair, (), expected(pair, category='earring', bodies=2))}
+    for name, (m, g, exp) in cases.items():
+        rep = gate(deliver(tmp, m, g, name), exp)
+        assert rep.passed, f'{name}:\n{rep.text()}'
+        print(f'{name}: pass in {rep.seconds:.1f} s, warnings: {[r.line() for r in rep.results if r.status == "warn"]}')
+
+
+# ---------------------------------------------------------------- one defect at a time: the metal
+
+def test_floating_head(tmp):
+    man, gems = solitaire()
+    lump = m3d.Manifold.cube([3, 3, 3], True).translate([0, 0, R + 12])
+    broken = man + lump
+    rep = fails(gate(deliver(tmp, broken, gems), expected(broken, SOLITAIRE)), 'bodies')
+    assert '27.000 mm3' in rep.failing[0].where, rep.failing[0]
+
+
+def test_one_earring_of_a_pair_missing(tmp):
+    one = m3d.Manifold.sphere(4.0, 96)
+    fails(gate(deliver(tmp, one), expected(one, category='earring', bodies=2)), 'bodies')
+
+
+def wedge(a0, a1, r=40.0):
+    """A sector of space round the finger axis, a0..a1 degrees (0 = +X, 90 = the head)."""
+    t = np.radians(np.linspace(a0, a1, 9))
+    pts = np.array([(0.0, 0.0), *zip(r * np.cos(t), r * np.sin(t))])
+    return m3d.CrossSection([pts]).extrude(20).translate([0, 0, -10]).rotate([90, 0, 0])
+
+
+def thinned(t, a0, a1):
+    """The plain band with only t mm of metal left between two angles, cut from outside."""
+    full = band()
+    ring_cut = turned([(R + t, -5), (R + 5, -5), (R + 5, 5), (R + t, 5)])
+    return full - (ring_cut ^ wedge(a0, a1))
+
+
+def test_thin_side_and_notch(tmp):
+    for name, a0, a1 in (('side', -30, 30), ('notch at the bottom', 263, 277)):
+        man = thinned(0.30, a0, a1)
+        rep = fails(gate(deliver(tmp, man), expected(man)), 'band.thickness')
+        r = rep.failing[0]
+        assert abs(r.value - 0.30) < 0.01 and r.limit == 0.80 and 'deg from the head' in r.where, r
+        turned_man = man.rotate([0, 77, 0])     # the answer does not depend on where the band is thin
+        again = {r.name: r for r in FC.check_band(mesh_of(turned_man), expected(man))}
+        worst = min(v.value for k, v in again.items() if k.startswith('band.thickness'))
+        assert abs(worst - 0.30) < 0.01, worst
+
+
+def test_narrow_and_open_band(tmp):
+    keep = m3d.Manifold.cube([60, 0.4, 60], True)
+    man = (band() - wedge(-30, 30)) + (band() ^ wedge(-31, 31) ^ keep)
+    fails(gate(deliver(tmp, man), expected(man)), 'band.width')
+    gap = band() - wedge(265, 275)
+    fails(gate(deliver(tmp, gap), expected(gap)), 'band.closed')
+    assert gate(deliver(tmp, gap), expected(gap, open_shank=True)).passed
+
+
+def test_sealed_void(tmp):
+    man = band() - m3d.Manifold.cube([2, 1, 0.8], True).translate([0, 0, -R - 0.85])
+    exp = expected(man)
+    rep = fails(gate(deliver(tmp, man), exp), 'voids')
+    assert abs(rep.failing[0].value - 1.6) < 0.01, rep.text()
+    assert gate(deliver(tmp, man), replace(exp, declared_voids_mm3=[1.6])).passed
+
+
+def test_overlapping_shells():
+    a = mesh_of(band())
+    b = mesh_of(m3d.Manifold.cube([3, 2, 3], True).translate([0, 0, R + 1.5]))
+    both = trimesh.util.concatenate([a, b])
+    rep = {r.name: r for r in FC.check_bodies(both, expected(band()))}
+    assert rep['overlap'].status == 'fail' and rep['overlap'].value > 1, rep['overlap']
+    inside_out = trimesh.Trimesh(a.vertices, a.faces[:, ::-1], process=False)
+    assert {r.name: r for r in FC.check_bodies(inside_out, expected(band()))}['overlap'].status == 'fail'
+
+
+def test_wrong_size(tmp):
+    man = band(r=R + 0.05)
+    rep = fails(gate(deliver(tmp, man), expected(man)), 'ring.size')
+    assert abs(rep.failing[0].value - (ID7 + 0.10)) < 0.01, rep.failing[0]
+    oval = band().scale([1.02, 1, 1])       # opened sideways: the finger still meets the narrow way
+    assert abs(FC.measure_band(mesh_of(oval)).id_mm - ID7) < 0.01
+
+
+# ---------------------------------------------------------------- one defect at a time: the stones
+
+def test_stones(tmp):
+    man, gems = solitaire()
+    exp = expected(man, SOLITAIRE)
+    fails(gate(deliver(tmp, man, []), exp), 'stones.count')                                     # missing
+    up = [replace(gems[0], position=tuple(np.add(gems[0].position, (0, 0, 6))))]
+    rep = fails(gate(deliver(tmp, man, up), exp), 'stones.seated')                              # not in its seat
+    assert 'floating' in rep.failing[0].reason, rep.failing[0]
+    plug = m3d.Manifold.cylinder(3.0, 2.4, 2.4, 96).translate([0, 0, R + 1.7])
+    solid = man + plug
+    rep = fails(gate(deliver(tmp, solid, gems), expected(solid, SOLITAIRE)), 'stones.seated')    # no seat cut: sunk
+    assert any('sunk' in r.reason for r in rep.failing), rep.text()
+    tip = float(np.asarray(E.gem_mesh(gems[0]).vertices)[:, 2].min())
+    peg = man + m3d.Manifold.cylinder(tip + 0.25 - (R + 1.0), 0.5, 0.5, 32).translate([0, 0, R + 1.0])
+    rep = fails(gate(deliver(tmp, peg, gems), expected(peg, SOLITAIRE)), 'stones.seated')
+    assert any('culet' in r.reason for r in rep.failing), rep.text()
+
+
+def test_missing_centre_is_seen_among_many_small_stones():
+    small = [E.Stone('round', (1.0,), (i, 0, 0)) for i in range(40)]
+    reading = [FC.ReadStones('centre', 'round', 1, 0.35), FC.ReadStones('accent', 'round', 40, 0.06)]
+    none = trimesh.Trimesh()
+    assert [r.status for r in FC._main_stone(small, reading)] == ['fail'], 'the count alone (40 of 41) would pass'
+    assert [r.status for r in FC._main_stone(small + [E.Stone('round', (6.0,), (0, 0, 0))], reading)] == ['pass']
+    assert FC.check_stones(none, None, reading)[0].reason.startswith('not measured')
+
+
+def test_count_tolerance_is_the_plans():
+    assert [FC.count_tolerance(n) for n in (1, 9, 10, 20, 21, 60)] == [0, 0, 1, 2, 4, 12]
+
+
+# ---------------------------------------------------------------- one defect at a time: the papers and the files
+
+def test_wrong_alloy_weight(tmp):
+    man = band()
+    files = deliver(tmp, man)
+    yellow = expected(man)
+    rep = fails(gate(files, replace(yellow, colour='white')), 'weight.claim')       # quoted in the yellow density
+    assert 'white' in rep.failing[0].source, rep.failing[0]
+    fails(gate(files, replace(yellow, karat='21k')), 'weight.claim')
+    fails(gate(files, replace(yellow, volume_mm3=man.volume() * 1.3)), 'weight.volume')
+
+
+def test_stl_differs_from_3dm(tmp):
+    man, gems = solitaire()
+    good = deliver(tmp, man, gems, 'good')
+    other = deliver(tmp, band(t=1.75), gems, 'other')
+    rep = gate({**good, '3dm': other['3dm']}, expected(man, SOLITAIRE))
+    assert {'3dm.volume', '3dm.size'} <= {r.name for r in rep.failing}, rep.text()
+    fewer = deliver(tmp, man, [], 'fewer')
+    fails(gate({**good, '3dm': fewer['3dm']}, expected(man, SOLITAIRE)), 'stones.files')
+
+
+def test_shrink_scaled_stl(tmp):
+    man = band()
+    files = deliver(tmp, man)
+    m = trimesh.load(files['stl'])
+    m.apply_scale(1.02)
+    m.export(files['stl'])
+    assert gate(files, expected(man, scale=1.02)).passed
+    assert {'ring.size', '3dm.volume'} <= {r.name for r in gate(files, expected(man)).failing}
+
+
+def test_missing_input_never_passes(tmp):
+    man = band()
+    files = deliver(tmp, man)
+    rep = gate(files, FC.Expected(category=None, bodies=None))
+    assert {'bodies', 'ring.size', 'weight.claim', 'stones.count'} == {r.name for r in rep.failing}, rep.text()
+    assert all(r.reason.startswith('not measured') for r in rep.failing)
+    assert not gate({**files, '3dm': Path(tmp) / 'none.3dm'}, expected(man)).passed
+    assert not gate({**files, 'manifest': Path(tmp) / 'none.json'}, expected(man)).passed
+    assert not gate({**files, 'stl': Path(tmp) / 'none.stl'}, expected(man)).passed
+    assert not FC.Report([]).passed
+    json.dumps(rep.to_dict())
+
+
+def test_open_stl(tmp):
+    files = deliver(tmp, band())
+    m = trimesh.load(files['stl'])
+    trimesh.Trimesh(m.vertices, m.faces[1:], process=False).export(files['stl'])
+    assert 'stl.closed' in {r.name for r in gate(files, expected(band())).failing}
+
+
+def main():
+    tests = [(n, f) for n, f in globals().items() if n.startswith('test_') and callable(f)]
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, fn in tests:
+            t = time.time()
+            fn(tmp) if fn.__code__.co_argcount else fn()
+            print(f'ok {name} ({time.time() - t:.1f} s)', flush=True)
+
+
+if __name__ == '__main__':
+    main()
