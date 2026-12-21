@@ -1876,6 +1876,24 @@ def design_verdict(views: list[dict]) -> dict:
     return {"verdict": "catalogue" if passed else "reject", "approval_views": ok}
 
 
+class BlenderError(subprocess.CalledProcessError):
+    """render/scene.py failed: the message carries the tail of its stderr (the Python traceback), so a remote
+    render's error says why without its logs (render/remote.py)."""
+
+    def __str__(self):
+        tail = "\n".join((self.stderr or "").strip().splitlines()[-40:])
+        return f"{super().__str__()}\n--- render/scene.py stderr (tail) ---\n{tail}"
+
+
+def run_scene(cmd: list[str]) -> None:
+    """Run Blender on a scene: stdout streams as before; stderr is kept, echoed, and put in the error on failure."""
+    p = subprocess.run(cmd, stderr=subprocess.PIPE, text=True, errors="replace")
+    if p.stderr:
+        sys.stderr.write(p.stderr)
+    if p.returncode:
+        raise BlenderError(p.returncode, cmd, stderr=p.stderr)
+
+
 def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True, vision=None) -> dict:
     """Render every view of `job` into out_dir (RGBA PNGs) and judge each one. Returns the report dict that is
     also written to out_dir/render_report.json. Each view goes through render_judge (pre-checks, gem containment
@@ -1893,7 +1911,7 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
         cfg["timings_out"] = str(work / "timings.json")
         (work / "scene.json").write_text(json.dumps(cfg))
         t1 = time.time()
-        subprocess.run(cmd + [str(work / "scene.json")], check=True)
+        run_scene(cmd + [str(work / "scene.json")])
         timings = json.loads((work / "timings.json").read_text())
         exposures, depths, turn = {}, {}, None
         mt = METALS[cfg["metal"]]
@@ -1948,7 +1966,8 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
         report = {"name": job.name, "kind": cfg["kind"], "studio": cfg.get("studio"), "metal": cfg["metal"],
                   "metal_label": METALS[cfg["metal"]]["label"],
                   "preset": job.preset, "stones": len(job.stones), "faces": int(len(job.metal_mesh.faces)),
-                  "prepare_s": round(t1 - t0, 2), "scene_build_s": timings.get("build_s"), "views": []}
+                  "prepare_s": round(t1 - t0, 2), "scene_build_s": timings.get("build_s"),
+                  "device": timings.get("device"), "views": []}
         for c in cfg["cameras"]:
             if c["name"].startswith("turn_"):
                 continue
@@ -2040,6 +2059,11 @@ def job_renders(report: dict, out_dir) -> list[Path]:
 OPTIONS = ("with_stones", "metal_only")  # founder, ledger #53: "the render should be in 2 options"
 
 
+def remote_render() -> bool:
+    """render_job on Replicate (render/remote.py) instead of the local Blender: $JEWELRYCAD_RENDER=replicate."""
+    return os.environ.get("JEWELRYCAD_RENDER", "local").strip().lower() == "replicate"
+
+
 def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: str | None = None,
                exposure: float = 0.0, reframe: bool = False, turntable: int = 0, name: str = "design",
                kind: str | None = None, vision=None, stone_material: str | None = None, seats=None,
@@ -2056,7 +2080,15 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
     "final". `exposure` and `reframe` come from the retry ladder. `vision`: see `vision_provider` (default
     $JOB_RENDER_VISION); a view the render judge REJECTs is never offered. invent_stones=False (engine/job.py, #285):
     only the job's own placements, a seat without one stays empty and fails the gate. conventional=True: the mesh
-    is already in the engine/cad FRAME, so no pose guess (RenderJob.conventional)."""
+    is already in the engine/cad FRAME, so no pose guess (RenderJob.conventional).
+    $JEWELRYCAD_RENDER=replicate: the same call runs on a Replicate GPU (render/remote.py) and its files land here
+    exactly as a local render writes them; unset (the default), Blender runs here."""
+    if remote_render():
+        import remote
+        return remote.render_job_remote(mesh, gems, out_dir, metal=metal, karat=karat, preset=preset,
+                                        exposure=exposure, reframe=reframe, turntable=turntable, name=name, kind=kind,
+                                        vision=vision, stone_material=stone_material, seats=seats, options=options,
+                                        views=views, invent_stones=invent_stones, conventional=conventional)
     import seat_stones as SS
     out_dir = Path(out_dir)
     material = stone_material or (gems[0].material if gems else "diamond")

@@ -1342,7 +1342,8 @@ def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None
     out_dir = job_dir / sub
     out_dir.mkdir(parents=True, exist_ok=True)
     R = module('render')
-    if R is not None and hasattr(R, 'render_job') and R.find_blender() is not None:  # Phase 3b Blender (Cycles)
+    remote = R is not None and getattr(R, 'remote_render', lambda: False)()  # $JEWELRYCAD_RENDER=replicate
+    if R is not None and hasattr(R, 'render_job') and (remote or R.find_blender() is not None):  # Phase 3b Blender (Cycles)
         # only the job's own stones (#285, #194): a detected seat the job did not fill stays empty and fails the
         # with-stones gate, so a render never shows a stone the spec sheet and the STL do not have
         files = R.render_job(mesh, gems, out_dir, metal=gold_colour, karat=karat, name=job_dir.name,

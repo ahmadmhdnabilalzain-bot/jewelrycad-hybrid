@@ -9,6 +9,7 @@ without Blender; this file only turns the config into Blender data. Units: 1 Ble
 """
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
@@ -408,6 +409,63 @@ def setup_render(r: dict):
     sc.view_settings.exposure = r["exposure"]
 
 
+def setup_device(c) -> dict:
+    """Cycles' compute device. $JEWELRY_CYCLES_DEVICE: unset or CPU (the default: nothing changes), GPU (OptiX, else
+    CUDA, else the CPU), or OPTIX / CUDA alone. Samples, denoiser and resolution stay as setup_render set them; the
+    remote renderer (render/replicate) sets GPU. Returns what was used, for the timings."""
+    want = os.environ.get("JEWELRY_CYCLES_DEVICE", "CPU").upper()
+    if want == "CPU":
+        return {"device": "CPU"}
+    try:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+    except Exception as e:  # noqa: BLE001 — no GPU setup is ever a reason not to render
+        print(f"[scene] no Cycles preferences ({e}): CPU", flush=True)
+        return {"device": "CPU", "requested": want}
+    for kind in (("OPTIX", "CUDA") if want == "GPU" else (want,)):
+        try:
+            prefs.compute_device_type = kind
+            prefs.get_devices()
+            gpus = [d for d in prefs.devices if d.type == kind]
+            if not gpus:
+                continue
+            for d in prefs.devices:
+                d.use = d.type == kind  # the GPUs alone: a CPU thread beside them only slows the tiles down
+            c.device = "GPU"
+        except Exception as e:  # noqa: BLE001 — an enumeration that differs falls through to the next kind / the CPU
+            print(f"[scene] {kind}: {type(e).__name__}: {e}", flush=True)
+            c.device = "CPU"
+            continue
+        names = [d.name for d in gpus]
+        print(f"[scene] Cycles on {kind}: {names}", flush=True)
+        return {"device": "GPU", "compute": kind, "gpus": names, "requested": want}
+    print(f"[scene] no {want} device: CPU", flush=True)
+    return {"device": "CPU", "requested": want}
+
+
+FALLBACKS = []  # what render_still gave up on this run (the timings record it)
+
+
+def render_still() -> None:
+    """bpy.ops.render.render(write_still=True), falling back when the GPU path errors: first the denoiser (OIDN on
+    the CPU, same denoiser and quality), then the Cycles device (CPU), for this view and the ones after it. A render
+    that fails on the CPU raises as before."""
+    c = bpy.context.scene.cycles
+    while True:
+        try:
+            bpy.ops.render.render(write_still=True)
+            return
+        except RuntimeError as e:
+            if getattr(c, "denoising_use_gpu", False) and c.use_denoising:
+                c.denoising_use_gpu = False
+                FALLBACKS.append(f"denoiser on the CPU: {e}")
+            elif c.device == "GPU":
+                c.device = "CPU"
+                FALLBACKS.append(f"Cycles on the CPU: {e}")
+            else:
+                raise
+            print(f"[scene] render failed ({e}): {FALLBACKS[-1].split(':')[0]}, retrying", flush=True)
+
+
 def set_format(sc, fmt: str):
     st = sc.render.image_settings
     st.file_format = fmt
@@ -600,7 +658,7 @@ def render_gem_mask(path: str, pieces, cyc):
     c.samples, c.use_adaptive_sampling, c.use_denoising, c.max_bounces = 1, False, False, 0
     set_format(sc, "PNG")
     sc.render.filepath = path
-    bpy.ops.render.render(write_still=True)
+    render_still()
     for ob, mats in saved:
         ob.data.materials.clear()
         for m in mats:
@@ -620,6 +678,7 @@ def main():
     t0 = time.time()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     setup_render(cfg["render"])
+    device = setup_device(bpy.context.scene.cycles)
     mapping = setup_world(cfg["world"])
     pieces = []
     for o in cfg["objects"]:
@@ -642,7 +701,7 @@ def main():
     cam_data.clip_end = cfg["render"]["clip_end"]
     cam_data.sensor_fit = "HORIZONTAL"
     lights = {}
-    timings = {"build_s": round(time.time() - t0, 2), "views": {}}
+    timings = {"build_s": round(time.time() - t0, 2), "views": {}, "device": device}
     for c in cfg["cameras"]:
         t = time.time()
         cam_data.lens = c["lens_mm"]
@@ -693,12 +752,12 @@ def main():
             exr = str(Path(c["linear_out"]).with_suffix(".exr"))
             set_format(sc, "OPEN_EXR")
             sc.render.filepath = exr
-            bpy.ops.render.render(write_still=True)
+            render_still()
             dump_linear(exr, c["linear_out"])
         else:
             set_format(sc, "PNG")
             sc.render.filepath = c["out"]
-            bpy.ops.render.render(write_still=True)
+            render_still()
         if c.get("gem_mask_out"):
             render_gem_mask(c["gem_mask_out"], pieces, cyc)
         if floor is not None and c.get("shadow_out"):
@@ -708,11 +767,13 @@ def main():
             sc.cycles.samples = cfg["floor"]["shadow_samples"]
             set_format(sc, "PNG")
             sc.render.filepath = c["shadow_out"]
-            bpy.ops.render.render(write_still=True)
+            render_still()
             sc.render.resolution_percentage = 100
             sc.cycles.samples = r["samples"]
         timings["views"][c["name"]] = round(time.time() - t, 2)
         print(f"[scene] {c['name']}: {timings['views'][c['name']]} s", flush=True)
+    if FALLBACKS:
+        timings["device"] = {**device, "device": bpy.context.scene.cycles.device, "fallbacks": FALLBACKS}
     Path(cfg["timings_out"]).write_text(json.dumps(timings))
 
 

@@ -1,0 +1,28 @@
+# Cog model jewelrycad-render: engine/render.py render_job on a Replicate GPU (render/remote.py is the client).
+# Build from the context render/replicate/stage.py writes (this file, predict.py, engine/, render/, tools/, knowledge/):
+#     python render/replicate/stage.py build/cog && cd build/cog && cog push r8.im/<account>/jewelrycad-render
+# The hardware (L40S) is the model's setting on Replicate (.github/workflows/replicate_render.yml creates it).
+build:
+  gpu: true
+  python_version: "3.13"  # the bpy 5.1.2 wheel is cp313 only (render/requirements.txt)
+  python_requirements: requirements.txt
+  # headless bpy still links the X11/GL client libraries (ldd of bpy 5.1.2's __init__.so, outside its own lib/)
+  system_packages:
+    - libx11-6
+    - libxrender1
+    - libxi6
+    - libxxf86vm1
+    - libxfixes3
+    - libxkbcommon0
+    - libsm6
+    - libice6
+    - libgl1
+    - libegl1
+    - libgomp1
+    - libxext6
+    - libxcb1
+    - libxau6
+    - libxdmcp6
+    - libuuid1
+    - libbsd0
+run: "predict.py:Runner"
