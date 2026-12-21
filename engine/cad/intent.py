@@ -1399,6 +1399,81 @@ def ornaments(spec, bandinfo, elements, joints, report):
     return out
 
 
+# Track I (ledger #65): the organic lattice / vein filigree reading. The technique id is techniques.yaml
+# openwork.organic_lattice; a reading may also say it in words (notes, a custom motif).
+ORGANIC_TECH = "openwork.organic_lattice"
+ORGANIC_WORDS = ("organic lattice", "organic filigree", "vein filigree", "veined filigree", "leaf vein", "leaf-vein",
+                 "skeleton leaf", "voronoi", "irregular lattice", "irregular web", "vein web", "veined leaf")
+LEAF_WORDS = ("leaf", "leaves", "foliage")
+
+
+def organic_lattice_reading(spec) -> str | None:
+    """Why the reading asks for the organic lattice (the evidence), or None."""
+    if ORGANIC_TECH in set(spec.techniques):
+        return f"technique {ORGANIC_TECH}"
+    text = " ".join([spec.notes or ""] + list(spec.motifs) + list(spec.concept) + [p.detail for p in spec.parts]).lower()
+    for w in ORGANIC_WORDS:
+        if w in text:
+            return f"the reading says '{w}'"
+    return None
+
+
+def _leafy(spec) -> bool:
+    text = " ".join([spec.notes or ""] + list(spec.motifs) + list(spec.concept)).lower()
+    return any(w in text for w in LEAF_WORDS) or "motif.ginkgo" in spec.motifs
+
+
+def organic_ornaments(spec, bandinfo, elements, report):
+    """A ring whose reading names the organic lattice: an organic net panel over the top of the shank (the band's
+    outside, ±arc/2 about the head), its rails the band's edges (CONVENTIONS C10)."""
+    why = organic_lattice_reading(spec)
+    sh = next((e for e in elements if e.name == "shank"), None)
+    if why is None or sh is None or not sh.path:
+        return []
+    th = np.asarray(sh.path["theta"], float)
+    top = th <= 40
+    w = float(np.median(np.asarray(sh.path["w"], float)[top]))
+    r_out = float(np.median(np.asarray(sh.path["r_in"], float)[top] + np.asarray(sh.path["t"], float)[top]))
+    params = {"kind": "shank_panel", "R": round(r_out + 0.1, 3), "arc_deg": 70.0, "width": round(w, 3),
+              "cell": 1.4, "net_d": 0.30, "rail_d": 0.60, "seed": 5}
+    report.append({"element": "organic_lattice", "photo": why, "sketch": "-",
+                   "intent": f"an organic net panel (0.30 wire, 0.60 rails, cell 1.4) over the shank's top "
+                             f"±35°, {params['width']} wide on R {params['R']}",
+                   "why": "cad.organic (track I): KOCANLı's vein filigree on a shank panel"})
+    return [Element("organic_lattice", "ornament", "ornament.organic_lattice", "ornaments", params, None,
+                    {"edges": "soft", "nodes": "fused"})]
+
+
+def lattice_intent(spec, *, karat: int = 18, size_mm=None) -> DesignIntent:
+    """A pendant / earring / necklace drop read as an organic lattice: the outline (a leaf when the reading names
+    leaves, a drop otherwise) filled with the vein web, a bail loop at the top. Proportions: KOCANLı (the designer's
+    leaf drop, analysis/A2_designer_sets): 39 x 19.5 leaf, 0.30 net, 0.65 outline and midrib, 0.50 veins, cupped on
+    R 12.8, a 3.4 OD bail of 0.65 wire."""
+    from cad import organic as G
+    why = organic_lattice_reading(spec)
+    if why is None:
+        raise NotImplementedError("design intent covers rings first (FULL_CAD.md order of delivery)")
+    kind = "leaf" if _leafy(spec) else "teardrop"
+    L = float(size_mm or next((p.size_mm_est for p in spec.parts if p.size_mm_est), None)
+              or (G.LEAF_DEFAULT["length"] if kind == "leaf" else 30.0))
+    W = round(L * (G.LEAF_DEFAULT["width"] / G.LEAF_DEFAULT["length"] if kind == "leaf" else 0.6), 2)
+    report = [{"element": "lattice", "photo": why, "sketch": "-",
+               "intent": f"a {kind} {L:g} x {W:g} filled with the organic net", "why": "track I, cad.organic"}]
+    leaf = kind == "leaf"
+    params = {"kind": kind, "length": L, "width": W, "cell": 2.4 if leaf else 1.5, "irregularity": 0.8 if leaf else 0.6,
+              "net_d": G.GAUGE["net"], "rail_d": G.GAUGE["outline"], "veins": 5 if kind == "leaf" else 0, "midrib": kind == "leaf",
+              "bail": True, "runner": False, "seed": 7}
+    it = DesignIntent(spec.piece.type, 0.0, int(karat), str(spec.metal.colour), spec.symmetry, report=report)
+    it.elements = [Element("lattice", "ornament", "ornament.organic_lattice", "ornaments", params, None,
+                           {"edges": "soft", "nodes": "fused"}),
+                   Element("bail", "finding", "finding.bail_loop", "ornaments", {"od": 3.4, "wire_d": G.GAUGE["bail"]},
+                           None, {"edges": "soft"})]
+    it.joints = [Joint("lattice", "bail", "weld", None, {"sink": 0.15}, "KOCANLı: the loop fused into the stem")]
+    it.archetype = "pendant.organic_lattice"
+    it.notes.append("the bail loop is built with the lattice (one field, one solid); a jump ring is bought, not modelled")
+    return it
+
+
 # ---------------------------------------------------------------------------------------------------------
 # Expectations (in fit's terms) and the entry point
 # ---------------------------------------------------------------------------------------------------------
@@ -1890,6 +1965,8 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     the photo-vs-CAD judge's corrections (engine/cad/compare.py: layout, turns, arms, motifs, petals, petal_line)."""
     import recommend as R
     if spec.piece.category != "ring":
+        if organic_lattice_reading(spec):   # track I: a vein-filigree pendant / drop
+            return lattice_intent(spec, karat=karat)
         raise NotImplementedError("design intent covers rings first (FULL_CAD.md order of delivery)")
     filled: list = []
     spec = reimagine(spec, filled)
@@ -1948,6 +2025,7 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     stones = clear_band_pave(stones, ms, els, report) + ms
     els += extra
     els += ornaments(spec, binfo, els, jts, report)
+    els += organic_ornaments(spec, binfo, els, report)
     for i, g in enumerate(spec.stones):
         if i not in used and not any(s.group == i for s in stones):
             it.notes.append(f"stones[{i}] ({g.role} {g.arrangement}) has no layout rule yet: left to the builder")
