@@ -24,24 +24,27 @@ derived from the cited numbers.
     rules = construction_rules("moissanite", "round", 6.5, 18)
     head = seats.prong_head(6.5, frame, **rules["seats_kwargs"]["prong_head"])
 
-This module has no geometry and no heavy imports; `seats` is imported lazily only to reuse its
-prong-diameter rule, so the policy and the geometry can never drift apart.
+This module has no geometry and no heavy imports; prong and bezel sizes come from `seat_rules`, which the
+geometry uses too.
 """
 
 from __future__ import annotations
 
+import csv
 import math
+from functools import lru_cache
 from pathlib import Path
+
+import karat as K
+import seat_rules
 
 KNOWLEDGE = Path(__file__).resolve().parent.parent / "knowledge" / "expert" / "stone_types"
 
 KARATS = (14, 18, 21, 22)
 
 # --- Gold: karat-dependent numbers ----------------------------------------------------------------
-# Annealed hardness (HV), yellow-gold pour range and liquidus (°C). Prongs and bezel walls in a softer
-# alloy are scaled by the cube root of the hardness ratio to 18k (ST-E01: bending strength of a round
-# prong grows with yield stress × Ø³; HV is the yield proxy). Floor 1.0, so nothing goes below the
-# designer gauges (CONVENTIONS §3, measured on 18k files).
+# Annealed hardness (HV), yellow-gold pour range and liquidus (°C). How much a softer alloy thickens prongs and
+# bezel walls is karat.py's rule (gold_production karat_multipliers).
 GOLD = {
     14: {"hv": 140, "pour_c": (905, 960), "liquidus_c": 850, "src": ["CIP-048", "alloy.au14y.hv_cast.upmr"]},
     18: {"hv": 135, "pour_c": (930, 1000), "liquidus_c": 870, "src": ["CIP-043", "CIP-042", "alloy.au18y.hv_annealed"]},
@@ -52,11 +55,11 @@ GOLD = {
 
 
 def karat_scale(karat: int) -> float:
-    """Prong/bezel scale for the alloy: (HV18 / HVk)^(1/3), never below 1.0 (ST-E01).
-    22k → 1.216, 21k → 1.145, 18k and 14k → 1.0."""
+    """Prong scale for the alloy: gold_production karat_multipliers.round (22k 1.23, 21k 1.15, 18k and 14k 1.0),
+    the cube root of the hardness ratio to 18k (ST-E01)."""
     if karat not in GOLD:
         raise ValueError(f"karat {karat} not in {KARATS}")
-    return round(max(1.0, (GOLD[18]["hv"] / GOLD[karat]["hv"]) ** (1 / 3)), 3)
+    return K.multiplier("prong", karat)
 
 
 # --- Stone types ----------------------------------------------------------------------------------
@@ -170,6 +173,7 @@ STONE_TYPES: dict[str, dict] = {
         "name": "Garnet", "family": "garnet", "colours": ["red", "orange", "green", "purple"],
         "mohs": (6.5, 7.5), "toughness": "fair", "cleavage": False, "sg": 3.8, "ri": 1.76,
         "cip": "care", "flask_max_c": 600, "boric_acid": True, "cip_max_mm": 3.0,
+        "cip_no_colours": ("green",),  # tsavorite and demantoid are heat-sensitive (CIP-075)
         **_MID_RI_CUT, "tolerance_mm": 0.2, "price_tier": "budget", "usd_per_ct": "low",
         "pros": ["affordable natural coloured stone", "red garnets (almandine, pyrope, rhodolite) cast in place"],
         "cons": ["green tsavorite and demantoid are heat-sensitive: set after casting",
@@ -326,35 +330,21 @@ def crown_height(stone_type: str, d: float) -> float:
 
 
 def _prong_d_rule(stone_d: float) -> float:
-    """Designer prong Ø, from seats.prong_diameter (CONVENTIONS §3), so the policy and the geometry
-    cannot drift apart. seats needs CadQuery; the same table is the fallback when it cannot load."""
-    try:
-        import seats  # noqa: PLC0415
-        return seats.prong_diameter(stone_d)
-    except ImportError:  # pragma: no cover
-        if stone_d <= 1.6:
-            return max(0.53, 0.37 * stone_d)
-        if stone_d <= 3.0:
-            return 0.60
-        if stone_d < 5.0:
-            return 0.70
-        return min(1.08, max(0.85, 0.17 * stone_d))
+    """18k prong Ø of a round stone (the shared rule)."""
+    return seat_rules.prong_diameter(stone_d)
 
 
 def _bezel_walls(stone_d: float) -> tuple[float, float]:
-    """bench_setting engine_defaults bezel_tube_flush.wall_thickness (BZ-007/009/017/018/010)."""
-    if stone_d <= 5.0:
-        return 0.45, 0.25
-    if stone_d <= 8.0:
-        t = (stone_d - 5.0) / 3.0
-        return 0.45 + t * (0.8 - 0.45), 0.3
-    return 0.8, 0.4
+    """18k bezel walls (base, lip) (the shared rule)."""
+    return seat_rules.bezel_walls(stone_d)
 
 
-def _cip_decision(stone_type: str, d: float, setting: str) -> tuple[bool, list[str]]:
+def _cip_decision(stone_type: str, d: float, setting: str, stone_colour: str | None) -> tuple[bool, list[str]]:
     st = STONE_TYPES[stone_type]
     if st["cip"] == "no":
         return False, [f"{st['name']}: not heat safe, set after casting ({st['cons'][0]})"]
+    if stone_colour in st.get("cip_no_colours", ()):
+        return False, [f"{stone_colour} {st['name'].lower()}: not heat safe, set after casting ({st['cons'][0]})"]
     if setting in NO_CIP_SETTINGS:
         return False, [f"{setting} settings are not cast in place (CIP-037/CIP-031): set after casting"]
     if d > st["cip_max_mm"]:
@@ -368,12 +358,15 @@ def _cip_decision(stone_type: str, d: float, setting: str) -> tuple[bool, list[s
 
 
 def construction_rules(stone_type: str, cut: str, size: float, karat: int, setting: str | None = None,
-                       cast_in_place: bool | None = None, gold_colour: str = "yellow") -> dict:
+                       cast_in_place: bool | None = None, gold_colour: str = "yellow",
+                       stone_colour: str | None = None, section_mm: float | None = None) -> dict:
     """What the chosen stone type does to the construction.
 
     size: girdle Ø (round) or width (fancy) in mm. setting: the photo's setting ("prong", "bezel",
     "collet", "pave", "cluster", "channel", "tension", "flush") or None. cast_in_place: None lets the
     policy decide; False forces setter-set; True asks for it (refused, with the reason, when unsafe).
+    stone_colour: the colour read from the photo (some colours of a heat-safe gem are not heat safe).
+    section_mm: the piece's heaviest section, for the caster's flask temperature.
 
     Returns {cast_in_place, setting, seat_params, holder_params, seats_kwargs, seats_gaps, casting,
     deliverables, export_stone, notes, src}. `seats_kwargs` holds the engine/seats.py arguments for
@@ -410,34 +403,34 @@ def construction_rules(stone_type: str, cut: str, size: float, karat: int, setti
         setting = "bezel" if fragile and d >= 4.0 else "prong"
 
     k = karat_scale(karat)
-    s_stone = 1.15 if fragile else 1.0  # ST-E03
-    prong_designer = _prong_d_rule(d)
-    if d >= 5.0:
-        n_prongs = 6 if (fragile or karat >= 21) else 4  # soft_gems rule: 6 prongs on fragile stones
-    else:
-        n_prongs = 4 if (d > 2.0 or fragile) else 3
-    base_wall, lip_wall = _bezel_walls(d)
+    s_stone = seat_rules.FRAGILE_SCALE if fragile else 1.0  # ST-E03
+    # what the metal and the stone need at least (soft_gems rule: 6 on large fragile stones), which a photo's count
+    # is raised to; unseen, the count is the shared rule's
+    min_prongs = 6 if d >= 5.0 and (fragile or karat >= 21) and cut not in seat_rules.CORNERED else 4
+    n_prongs = max(min_prongs, seat_rules.prong_count(d, cut))
+    base_wall, lip_wall = seat_rules.bezel_walls(d, karat, fragile)
     holder = {
         "setting": setting, "forbidden": sorted(set(forbidden)), "durability": dur,
-        "prong_count": n_prongs, "prong_d": round(prong_designer * k * s_stone, 3),
-        "prong_d_designer": round(prong_designer, 3), "prong_scale_karat": k, "prong_scale_stone": s_stone,
+        "prong_count": n_prongs, "prong_min": min_prongs,
+        "prong_d": seat_rules.prong_diameter(d, cut, karat, fragile),
+        "prong_d_designer": seat_rules.prong_diameter(d, cut), "prong_scale_karat": k, "prong_scale_stone": s_stone,
         "prong_style": "waisted",
-        "bezel_wall_base": round(base_wall * k * s_stone, 3), "bezel_wall_lip": round(lip_wall * k * s_stone, 3),
+        "bezel_wall_base": base_wall, "bezel_wall_lip": lip_wall,
         # V-prongs / corner guards (BZ-061, engine_defaults v_prong; BZ-053 emerald corners)
         "guard_points": cut in POINTED_CUTS or (fragile and cut in CORNERED_CUTS),
     }
     if k > 1.0:
-        notes.append(f"{karat}k is soft (≈ {GOLD[karat]['hv']} HV annealed vs 135 for 18k): prongs and bezel "
-                     f"walls ×{k} (ST-E01; BZ-009 asks for a thicker bezel in 22k)")
+        notes.append(f"{karat}k is soft (≈ {GOLD[karat]['hv']} HV annealed vs 135 for 18k): prongs ×{k}, bezel "
+                     f"walls ×{K.multiplier('bezel_wall', karat)} (ST-E01; BZ-009 asks for a thicker bezel in 22k)")
     if fragile:
-        notes.append(f"{st['name']} is fragile: prongs ×{s_stone}, ≥ {n_prongs} prongs, no tension or thin "
+        notes.append(f"{st['name']} is fragile: prongs ×{s_stone}, ≥ {min_prongs} prongs, no tension or thin "
                      "claws; occasional-wear advice on rings (ST-E03, BZ-060)")
 
     # 2. Cast in place?
     if cast_in_place is False:
         cip, why = False, ["setter-set by choice"]
     else:
-        cip, why = _cip_decision(stone_type, d, setting)
+        cip, why = _cip_decision(stone_type, d, setting, stone_colour)
         if cast_in_place and not cip:
             notes.append("cast in place was requested but refused: " + "; ".join(why))
     notes += why
@@ -476,12 +469,7 @@ def construction_rules(stone_type: str, cut: str, size: float, karat: int, setti
 
     # 4. seats.py arguments (issue #37 added prong Ø, cone angle, cast in place, hex pitch, collet
     # walls and gem proportions).
-    # Prong tip above the seat plane: the girdle sits ≈ 0.37 D × tan(pavilion) above the rim; the
-    # tip must clear the girdle by the crown contact (setter-set: left long, 0.6–1.0 range of
-    # seats.py) or by girdle + overhang (cast in place; seats.py raises the tip to its own girdle
-    # top + overhang when that is higher). Clamped to seats.py's measured range.
-    tip = (seat["girdle_mm"] + SEAT["cip_prong_overhang_mm"] + 0.3) if cip else (0.6 * seat["crown_height_mm"] + 0.3)
-    prong_height = round(max(0.6, min(1.0, tip)), 3)
+    # The prong height is left to seats.py, which has the shared rule and the stone's own angles.
     pitch = round(d + seat["girdle_gap_mm"], 3)
     gem = {"stone_type": stone_type}
     if pav is not None:
@@ -490,9 +478,8 @@ def construction_rules(stone_type: str, cut: str, size: float, karat: int, setti
     retain = {"prong_overhang": SEAT["cip_prong_overhang_mm"]}
     seats_kwargs = {
         "prong_head": {"n_prongs": n_prongs, "style": "waisted", "hole_ratio": seat["hole_ratio"],
-                       "prong_height": prong_height, "prong_d": holder["prong_d"], **mode, **retain, **gem},
-        "cluster_head": {"hole_ratio": seat["hole_ratio"], "prong_height": prong_height,
-                         "prong_d": holder["prong_d"], **mode, **retain, **gem},
+                       "prong_d": holder["prong_d"], **mode, **retain, **gem},
+        "cluster_head": {"hole_ratio": seat["hole_ratio"], "prong_d": holder["prong_d"], **mode, **retain, **gem},
         "seat_only": {"hole_ratio": seat["hole_ratio"], **mode, **gem},
         # seats.py's 0.5 → 0.25 collet is the designer default; only ever thickened (CONVENTIONS §3).
         "collet_setting": {"base_wall": max(0.5, holder["bezel_wall_base"]),
@@ -529,7 +516,8 @@ def construction_rules(stone_type: str, cut: str, size: float, karat: int, setti
             notes.append("rose gold wants an early quench that cracks stones: cast in place in rose gold is "
                          "high risk (CIP-050)")
     else:
-        casting.update({"flask_c": (600, 650), "src": ["alloy.au18y.flask"]})
+        row, flask = flask_range(karat, gold_colour, section_mm)
+        casting.update({"flask_c": flask, "section_mm": section_mm, "src": [row]})
 
     deliver = _deliverables(cip, st, cut, d)
     export_stone = {"material": stone_type, "extra": {"density": st["sg"], "stone_type": st["name"],
@@ -539,6 +527,68 @@ def construction_rules(stone_type: str, cut: str, size: float, karat: int, setti
             "cast_in_place": cip, "setting": setting, "seat_params": seat, "holder_params": holder,
             "seats_kwargs": seats_kwargs, "seats_gaps": gaps, "casting": casting, "deliverables": deliver,
             "export_stone": export_stone, "notes": notes, "src": src}
+
+
+SECTION_THIN, SECTION_THICK = 0.5, 1.2  # mm: the section classes of the flask rows (cast.flask.wg_*)
+FLASK_ROWS = {"white": ("cast.flask.wg_thin", "cast.flask.wg_medium", "cast.flask.wg_thick"),
+              "yellow": ("cast.flask.au_fine", "alloy.au18y.flask", "cast.flask.au_heavy")}
+# one supplier range for every section; the Argen rose rows give the flask in their condition text
+FLASK_ALLOY = {(14, "white"): ("cast.flask.argen_14w", None), (18, "rose"): ("alloy.au18r.argen", (480, 510)),
+               (14, "rose"): ("alloy.au14r.argen", (480, 510))}
+
+
+@lru_cache(maxsize=None)
+def _metal_rows() -> dict[str, dict]:
+    out = {}
+    for name in ("casting_rules.csv", "alloys.csv"):
+        with open(KNOWLEDGE.parent / "metals_casting" / name, newline="", encoding="utf-8") as f:
+            out.update({r["id"]: r for r in csv.DictReader(f)})
+    return out
+
+
+def flask_range(karat: int, gold_colour: str, section_mm: float | None) -> tuple[str, tuple[int, int]]:
+    """(knowledge row, (low, high) °C) of the flask at the pour for a piece cast without stones, by alloy colour and
+    heaviest section; an unknown section is taken as medium (0.5–1.2 mm). 21k/22k rose uses the yellow rows (no
+    rose sheet for them)."""
+    row, given = FLASK_ALLOY.get((karat, gold_colour), (None, None))
+    if row is None:
+        s = SECTION_THIN if section_mm is None else section_mm
+        rows = FLASK_ROWS.get(gold_colour, FLASK_ROWS["yellow"])
+        row = rows[0] if s < SECTION_THIN else rows[1] if s <= SECTION_THICK else rows[2]
+    r = _metal_rows()[row]
+    return row, given or (int(float(r["value_min"])), int(float(r["value_max"])))
+
+
+def casting_sheet(stone_type: str, rows: list[dict], karat: int, gold_colour: str = "yellow",
+                  section_mm: float | None = None) -> dict:
+    """The caster's instructions for the piece as built (DOCS-01). rows: the delivered stone rows ({shape, size_mm,
+    setting, cast_in_place, colour}). One stone set in the resin puts the whole flask on the stone-in-place
+    schedule; the lowest limit of every row counts. `lines` is the text for the spec sheet."""
+    rules = [construction_rules(stone_type, r["shape"] if r["shape"] != "mixed" else "round",
+                                float(min(r["size_mm"])), karat, r["setting"], bool(r["cast_in_place"]),
+                                gold_colour, r.get("colour"), section_mm) for r in rows]
+    refused = [f"{r['shape']} {min(r['size_mm'])} mm" for r, k in zip(rows, rules)
+               if r["cast_in_place"] and not k["cast_in_place"]]
+    if refused:
+        raise ValueError(f"built cast in place against the stone policy for {stone_type}: {', '.join(refused)}")
+    hot = [k for k in rules if k["cast_in_place"]]
+    if not hot:
+        row, (lo, hi) = flask_range(karat, gold_colour, section_mm)
+        return {"process": "standard", "pour_c": GOLD[karat]["pour_c"], "flask_c": (lo, hi), "src": [row],
+                "lines": [f"Casting: standard burnout, flask {lo}-{hi} C at the pour."
+                          + (" All stones are set after casting." if rows else "")]}
+    first = hot[0]["casting"]
+    burnout = min(k["casting"]["burnout_max_c"] for k in hot)
+    flask = min(k["casting"]["flask_max_c"] for k in hot)
+    sheet = {**first, "burnout_max_c": burnout, "flask_max_c": flask,
+             "factory_steps": hot[0]["deliverables"]["factory_steps"],
+             "src": sorted({i for k in hot for i in k["casting"]["src"]})}
+    sheet["lines"] = [
+        f"STONE-IN-PLACE CASTING (stone-in-place, stones in the resin): burnout never above {burnout} C, flask "
+        f"{flask} C or lower at the pour.",
+        f"Investment: {first['investment']}.", f"Resin: {first['resin']}.", f"Cooling: {first['cooling']}.",
+        "Steps: " + "; ".join(sheet["factory_steps"]) + "."]
+    return sheet
 
 
 def _deliverables(cip: bool, st: dict, cut: str, d: float) -> dict:
@@ -610,7 +660,8 @@ def options_for(design_spec: dict, karat: int = 18) -> list[dict]:
             continue
         changes, per = [], []
         for s in stones:
-            r = construction_rules(key, s.get("cut", "round"), float(s.get("size_mm", 1.0)), karat, s.get("setting"))
+            r = construction_rules(key, s.get("cut", "round"), float(s.get("size_mm", 1.0)), karat, s.get("setting"),
+                                   stone_colour=_colour_of(s))
             per.append({"role": s.get("role", "stone"), "size_mm": r["size_mm"], "count": int(s.get("count", 1)),
                         "setting": r["setting"], "cast_in_place": r["cast_in_place"],
                         "prong_d": r["holder_params"]["prong_d"], "prong_count": r["holder_params"]["prong_count"]})
@@ -619,8 +670,8 @@ def options_for(design_spec: dict, karat: int = 18) -> list[dict]:
                 changes.append(f"{role}: {s['setting']} → {r['setting']}")
             elif r["setting"] == "prong" and h["prong_scale_stone"] > 1.0:  # karat scaling is common to all
                 changes.append(f"{role}: thicker prongs (Ø {h['prong_d']} mm)")
-            if r["setting"] == "prong" and s.get("prong_count") and int(s["prong_count"]) < h["prong_count"]:
-                changes.append(f"{role}: {s['prong_count']} → {h['prong_count']} prongs")
+            if r["setting"] == "prong" and s.get("prong_count") and int(s["prong_count"]) < h["prong_min"]:
+                changes.append(f"{role}: {s['prong_count']} → {h['prong_min']} prongs")
         n_cip = sum(p["cast_in_place"] for p in per)
         cip = "all" if n_cip == len(per) else ("some" if n_cip else "none")
         dur = durability(key)
@@ -655,5 +706,6 @@ def cited_ids() -> set[str]:
             "CIP-034", "CIP-035", "CIP-037", "CIP-038", "CIP-040", "CIP-049", "CIP-050", "ST-E01", "ST-E03",
             "ST-E04", "ST-E05", "ST-E06", "ST-E07", "ST-E08", "ST-015", "ST-016", "ST-090", "ST-103", "ST-105",
             "ST-114", "PR-002", "PR-023", "SPB-116", "SPB-118", "BZ-009", "BZ-053", "BZ-060", "BZ-061", "CD-068",
-            "CD-069", "CD-070", "alloy.au18y.flask"}
+            "CD-069", "CD-070"}
+    ids |= {r for rows in FLASK_ROWS.values() for r in rows} | {r for r, _ in FLASK_ALLOY.values()}
     return ids
