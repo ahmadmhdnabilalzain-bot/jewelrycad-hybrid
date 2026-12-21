@@ -93,7 +93,7 @@ The 3DM limit: the AI-made visible surfaces are mesh in the 3DM, not editable NU
 - **trimesh:** measuring and checks.
 - **Blender (headless):** photo-matched QA renders, previews, and voxel remeshing of AI output.
 
-Everything runs on Ubicloud.
+Everything runs on GitHub Actions.
 
 What deliberately stays out (the factory does it): sprue trees and print supports. Optional later: we
 already measured the designer sprue rules from file 122.
@@ -192,14 +192,14 @@ AI quality:
 ### Phase 3b: photoreal renders + approval (≈1–2 weeks, alongside Phase 3)
 - Blender Cycles scene: studio HDRI; yellow, rose and white gold, platinum and silver materials;
   diamond and colour gem materials on the placed gem solids; 6–8 fixed camera angles plus a turntable.
-- Runs headless on Ubicloud (CPU first; GPU runner if render time exceeds about 3 min per design).
+- Runs headless on GitHub Actions (CPU first; GPU runner if render time exceeds about 3 min per design).
 - **Exit:** the automated render judge scores 5/5 test designs at "catalogue quality", calibrated against the designers' own studio renders, and the renders match
   the cast geometry (they are made from the same mesh, by construction).
 - **Status (2026-10-20):** `engine/render.py` works. 6 designer designs (4 rings, a bangle, a pendant; rose and
-  yellow gold, silver, platinum) pass the render-quality gate on Ubicloud at 22–139 s per 2048 px view (CPU). The
+  yellow gold, silver, platinum) pass the render-quality gate on GitHub Actions at 22–139 s per 2048 px view (CPU). The
   judge's limits for white metals, plain pieces and cast layouts are in `analysis/RENDER_RESULTS.md`.
   Karat gold (14/18/21/22k) and `render_job` (job.py step 12, web contract names): **9/9 complex designs pass** in
-  karat gold on Ubicloud: mermaid, crouched panther, dragon, the panther bracelet centre, the EE bangle, a pendant,
+  karat gold on GitHub Actions: mermaid, crouched panther, dragon, the panther bracelet centre, the EE bangle, a pendant,
   a drop earring, and two rings (release `renders-gold-v1`). That gate is metric-only.
   **Calibrated render judge (#63, `analysis/RENDER_JUDGE_CALIBRATION.md`):** `engine/render_judge.py` (pre-checks
   + a 1–5 vision rubric) rates 18/18 designer studio renders CATALOGUE and 0/36 degraded copies CATALOGUE. On 5
@@ -243,7 +243,7 @@ AI quality:
 - Before launch (deferred by the founder until the engine works):
   - brand/iconic-design flag with a logged user acknowledgment (never a refusal)
   - Terms of Service, Privacy Policy, and IP and takedown policy, reviewed by a lawyer
-- Hosting: the heavy jobs run on Ubicloud (GitHub Actions now, a worker later); the API and front-end
+- Hosting: the heavy jobs run on GitHub Actions now, on a worker later; the API and front-end
   on Vercel.
 - Keys live only as GitHub/host secrets. Nothing stays on the laptop.
 - **Status:** the app is in `web/` (flow, Stripe test mode, Vercel Blob, Playwright smoke tests in CI). It talks

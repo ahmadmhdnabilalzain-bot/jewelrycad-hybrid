@@ -6,7 +6,7 @@
 - even beads;
 - exact symmetry, applied only when the design is symmetric.
 
-It was tested on the cached CB05 tiger, the mermaid, the panther and the dragon (0 Tripo credits; Ubicloud runs 39544471515 and 39549144706, which reproduce each other exactly):
+It was tested on the cached CB05 tiger, the mermaid, the panther and the dragon (0 Tripo credits; runs 39544471515 and 39549144706, which reproduce each other exactly):
 - **Surface noise** falls 3.5–5× on all four: 1.5–1.9 µm → 0.33–0.48 µm. That is inside the designer range (house bound 0.6; designer p90 0.35, max 0.95).
 - **Edge radius:** crisper on the three pieces with soft edges: CB05 0.182 → 0.139 mm, mermaid 0.128 → 0.108, panther 0.155 → 0.111. The dragon was already at 0.101 and stays there. All are under the designer p90 of 0.165.
 - **Castability is no worse** on all four: verdict and every check unchanged, thinnest wall within 0.01 mm. The volume is restored to 0.001 %.
@@ -24,7 +24,7 @@ The metrics are calibrated on the 49 designer STLs:
 | Module | `engine/finish.py`: `finish.apply(mesh, spec) -> (mesh, report)` |
 | Metrics | `engine/finish_surface.py`: `score`, `grade`, `HOUSE`, calibrated against the whole designer set. The launch gate's own `engine/finish_metrics.py` (#196, part C: engine vs the designer file of the same design) is reported by `apply` too (`report["gate_metrics"]`) |
 | Self-check | `engine/test_finish.py`: synthetic known-answer shapes, plain asserts, about 2 min |
-| Calibration and verification | `analysis/finish/calibrate.py`, `prep.py`, `verify.py`, `report.py`; workflow `finish` (Ubicloud `ubicloud-standard-8`) |
+| Calibration and verification | `analysis/finish/calibrate.py`, `prep.py`, `verify.py`, `report.py`; workflow `finish` (8 vCPU runner) |
 | Raw results | `analysis/finish/calibration.jsonl`, `analysis/finish/verify/*.json`, renders in `analysis/finish/img/` |
 | Inputs | Designer STLs from release `training-data-v1`. Cached Tripo meshes (0 credits) from `bench-complex-v1` (CB05 and 11 more bench GLBs) and `complex-multiview` (the single-image mermaid, panther and dragon). The blind holdout was never touched |
 
@@ -189,7 +189,7 @@ Inputs and settings:
   
   So `regularise` did not fire on these meshes. Its known-answer test is in `test_finish.py` (12 uneven beads: size cv 0.125 → 0.068, pitch cv 0.089 → 0.014).
 - **Exact symmetry:** tried on the dragon only and refused by `symmetry.harm` (lost surface 5.1 %, bodies 4 → 7). In the self-check, a lopsided symmetric ring goes from 0.041 to 0.0008 mm rms.
-- **Time:** 11–16 min per piece on `ubicloud-standard-8`, the two castability analyses included. Meshes are subdivided to ≤ 0.06 mm edges first, so CB05 and the panther come out at 2 M faces.
+- **Time:** 11–16 min per piece on an 8 vCPU runner, the two castability analyses included. Meshes are subdivided to ≤ 0.06 mm edges first, so CB05 and the panther come out at 2 M faces.
 
 ### Renders (Blender Cycles, `engine/render.py` final preset; before | after; looked at)
 
@@ -406,7 +406,7 @@ bench reading. Driver: `analysis/finish_job/run_cb.py`. `--budget 0`, 0 credits,
 - **CB05** was OOM-killed in `seats` at 14.3 GB after about 2 h on 1.39 M faces, before the finish step, as CB01 was.
   Like CB01 and CB03, it can only be verified on a 64 GB gate runner.
 - **Launch-gate run 18** (partial: CB07, CB08, CB14, CB05, guarded jobs on 64 GB runners, run 40254923983) had sat
-  queued since 01:36Z as of 07:15Z, because the `jc-16` runners were not taking jobs.
+  queued since 01:36Z as of 07:15Z, because the 64 GB runners were not taking jobs.
 
 ## 8. Scope after full CAD (ledger #59, 2026-10-27)
 
@@ -444,5 +444,5 @@ uv run python analysis/finish/calibrate.py --designer <flat STL dir> --out rows.
 uv run python analysis/finish/report.py                               # the tables above
 uv run python analysis/finish_job/before_after.py <job_dir> <out.json> inlays [rss.txt]   # a JOB_KEEP_WORK=1 job
 ```
-Workflow `finish` (Ubicloud): `analysis/finish/rerun.txt` selects the run. Empty means calibrate + verify; `calibrate` or `verify` runs one half; `publish <run id>` re-publishes a run's artifacts.
+Workflow `finish` (GitHub Actions): `analysis/finish/rerun.txt` selects the run. Empty means calibrate + verify; `calibrate` or `verify` runs one half; `publish <run id>` re-publishes a run's artifacts.
 

@@ -1,5 +1,5 @@
 # Symmetry calibration (analysis/SYMMETRY.md, issue #129): tools/symmetry_calibration.py on every training STL
-# (release training-data-v1: the designer folder + the STLs inside the training originals). Sharded over Ubicloud
+# (release training-data-v1: the designer folder + the STLs inside the training originals). Sharded over GitHub runners
 # runners; the publish job commits the merged calibration.json back to the branch that ran it, so cloud sessions can
 # read it. Training data only: never touches the blind holdout. No paid APIs.
 # A push that changes this file (or analysis/symmetry/rerun.txt) runs it on that branch (workflow_dispatch only reaches it
@@ -21,7 +21,7 @@ defaults:
 
 jobs:
   shard:
-    runs-on: namespace-profile-jc-4
+    runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
       fail-fast: false
@@ -76,7 +76,7 @@ jobs:
   publish:
     needs: shard
     if: always()
-    runs-on: namespace-profile-jc-2
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

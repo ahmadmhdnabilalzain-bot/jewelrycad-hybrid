@@ -3,7 +3,7 @@
 The customer-facing app: **one photo + main size → choices (karat, weight version, stone type, optional
 variations) → job progress → photoreal renders from 6–8 angles → approve or ask for changes → pay $20 →
 download the metal STL, 3DM and spec sheet PDF.** Next.js App Router on Vercel (Node runtime); the heavy
-engine job runs on Ubicloud through `.github/workflows/engine.yml` (`engine/contract.py`).
+engine job runs on GitHub Actions through `.github/workflows/engine.yml` (`engine/contract.py`).
 
 | File | What |
 |---|---|
@@ -27,7 +27,7 @@ npx playwright install chromium  # once
 npm test                         # builds, starts the app with the mock engine, runs the smoke tests
 ```
 
-CI runs the same three on Ubicloud (`ci.yml`, job `web`). The coordinator only merges a PR when `web` is green.
+CI runs the same three on GitHub Actions (`ci.yml`, job `web`). The coordinator only merges a PR when `web` is green.
 
 ## How a design moves
 

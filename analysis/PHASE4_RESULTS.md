@@ -6,7 +6,7 @@ Run 2026-10-20 in a Claude Code cloud session (4 vCPU, 15 GB). Everything below 
 |---|---|---|
 | calibration | `uv run python analysis/phase4/calibrate.py --orig <training_originals> --designer <training_designer_stl>` | `analysis/phase4/calibration.json` |
 | blind, generate | `uv run python analysis/phase4/holdout_generate.py --tripo <phase0-tripo GLBs> --out <dir> --repair-dir <engine/repair.py>` | release `phase4-nonring`: `H*_cast.stl`, `H*_manifest.json`, packages |
-| blind, reveal + score | Actions → `phase0` → stage `score-parts` (Ubicloud) → `tools/score_parts.py` | release `phase4-nonring`: `H*.json`, `H*_parts_overlay.png` |
+| blind, reveal + score | Actions → `phase0` → stage `score-parts` (GitHub Actions) → `tools/score_parts.py` | release `phase4-nonring`: `H*.json`, `H*_parts_overlay.png` |
 | self-checks | `engine/test_findings.py`, `test_bracelet.py`, `test_pendant.py`, `test_earring.py`, `tools/test_score_parts.py` | CI |
 
 ## 1. What was built
@@ -139,7 +139,7 @@ reads the files correctly:
 **Protocol** (BLIND_HOLDOUT.md, PHASE0_RESULTS.md §4):
 1. The photo readings were written first (`analysis/phase4/holdout_specs.json`: class, cast vs bought parts,
    a scale anchor per photo), from the photos and the Phase 0 Tripo GLBs only.
-2. Generation ran on Ubicloud: phase0 workflow, stage `generate-parts`, run 39407344458. Uploaded to release
+2. Generation ran on GitHub Actions: phase0 workflow, stage `generate-parts`, run 39407344458. Uploaded to release
    `phase4-nonring` at 10:25 UTC.
 3. Only then were the targets revealed: stage `score-parts`, run 39407879613. That stage verifies the target
    SHA-256s and refuses to run unless all three cast-part sets are on the release.

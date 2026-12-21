@@ -1,4 +1,4 @@
-# Phase 3: the end-to-end ring job (engine/job.py) on Ubicloud.
+# Phase 3: the end-to-end ring job (engine/job.py) on GitHub Actions.
 # probe:  Tripo balance and region (no credits)
 # job:    one job from inputs: a photo (holdout id, or a release asset "<tag>/<file>"), ring size, karat, weight
 #         version, stone type. Reuses a GLB when given (no credits); otherwise ONE Tripo generation (≈40 credits),
@@ -6,7 +6,7 @@
 # blind:  the Phase 3 blind test: H1, H2, H3, H6 from blind-holdout-v1/holdout_photos.zip, reusing their Phase 0b
 #         GLBs (candidates: base, pre, pre-autofix; the job picks by silhouette vs the photo). Photos only.
 # A push that changes analysis/phase3/run.json runs the stage it names, on that branch (a dispatch needs the
-# workflow on main; this lets a PR branch run its blind test on Ubicloud). Same inputs, as JSON; bump "rev" to rerun.
+# workflow on main; this lets a PR branch run its blind test on GitHub Actions). Same inputs, as JSON; bump "rev" to rerun.
 # results: the release the jobs and scores go to (default phase3-jobs; a re-run such as #81's uses phase3-jobs-v2,
 #          so the first blind round's evidence is kept).
 # score:  ONLY after all four blind jobs are on the release: reveals the sealed targets and compares
@@ -66,7 +66,7 @@ defaults:
 
 jobs:
   setup:
-    runs-on: namespace-profile-jc-2
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       stage: ${{ steps.cfg.outputs.stage }}
@@ -100,7 +100,7 @@ jobs:
   probe:
     needs: setup
     if: needs.setup.outputs.stage == 'probe'
-    runs-on: namespace-profile-jc-2
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -129,7 +129,7 @@ jobs:
   job:
     needs: setup
     if: needs.setup.outputs.stage == 'job' || needs.setup.outputs.stage == 'blind'
-    runs-on: namespace-profile-jc-8
+    runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:
       fail-fast: false
@@ -216,8 +216,7 @@ jobs:
   score:
     needs: setup
     if: needs.setup.outputs.stage == 'score'
-    # the intent-only score measures four files: the smallest profile that holds them (ledger #56)
-    runs-on: ${{ fromJSON(needs.setup.outputs.params).intent_only == '1' && 'namespace-profile-jc-4' || 'namespace-profile-jc-8' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
       RESULTS: ${{ fromJSON(needs.setup.outputs.params).results }}

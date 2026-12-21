@@ -58,7 +58,7 @@ If the escalation ladder is also spent, the job is **`escalated`**:
 
 ## 3. The workflow
 
-`.github/workflows/launch-gate.yml` (Ubicloud, every action pinned by commit SHA):
+`.github/workflows/launch-gate.yml` (every action pinned by commit SHA):
 
 1. Downloads **only** cached Tripo meshes and photos (releases `tripo-cache`, `bench-complex-v1`,
    `phase0b-tripo-pre-autofix`) and the fresh set when it exists. It **never downloads `holdout_targets.zip`**:

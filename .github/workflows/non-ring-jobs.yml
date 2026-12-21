@@ -25,7 +25,7 @@ defaults:
 jobs:
   design:
     # the launch gate's runner size: a 1.9 M-face mesh through repair needs > 32 GB
-    runs-on: namespace-profile-jc-16
+    runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
       fail-fast: false
@@ -49,7 +49,7 @@ jobs:
         run: uv run python tools/launch_gate.py fetch --id "$ID" --dir "gate/in/$ID"
       - name: Guarded job (0 Tripo calls)
         run: |
-          ulimit -v 54000000
+          ulimit -v 13600000  # 13 GB of the runner's 16: a runaway step raises MemoryError inside its attempt, not the runner
           uv run python tools/launch_gate.py run --id "$ID" --dir "gate/in/$ID" --out "gate/out/$ID" --vision recorded
       - name: Upload the result
         if: always()

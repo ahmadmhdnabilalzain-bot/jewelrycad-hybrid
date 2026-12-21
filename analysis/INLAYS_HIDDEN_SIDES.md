@@ -1,6 +1,6 @@
 # Set stones, colour inlays (#69) and hidden sides (#75) on complex pieces
 
-Agent `gap-inlays-hidden`. Cloud only: Ubicloud workflow `inlays-hidden` and this cloud session. The blind
+Agent `gap-inlays-hidden`. Cloud only: workflow `inlays-hidden` and this cloud session. The blind
 holdout was never touched.
 
 ## Answer

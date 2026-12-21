@@ -1,5 +1,5 @@
 # Phase 3c: concept images for the variation calibration (analysis/variations/calibrate.py) via Tripo V3 image-to-image.
-# Runs on Ubicloud (never the founder's laptop). Triggered by editing analysis/variations/RUN_GENERATE on a branch, or by hand.
+# Runs on GitHub Actions (never the founder's laptop). Triggered by editing analysis/variations/RUN_GENERATE on a branch, or by hand.
 # Spending is capped by the committed ledgers analysis/variations/credits.json (round 1, 100 credits) and
 # credits_r2.json (round 2, issue #121, 150 credits); existing images and started tasks are never paid for twice.
 # Round 2: RUN_GENERATE `stage=` picks probe2 | generate2 | image3d2 | castability2 | all2 (generate2 + grids2 +
@@ -23,7 +23,7 @@ defaults:
 
 jobs:
   generate:
-    runs-on: namespace-profile-jc-2
+    runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

@@ -1,6 +1,6 @@
 # Web app ⇄ engine job contract
 
-How the web app (`web/`, on Vercel) runs the heavy engine job (`.github/workflows/engine.yml`, on Ubicloud) and
+How the web app (`web/`, on Vercel) runs the heavy engine job (`.github/workflows/engine.yml`, on GitHub Actions) and
 gets the results back. The engine side is `engine/contract.py` (issue #132; self-check `engine/test_contract.py`).
 `.github/workflows/job.yml` stays the operator workflow (probe, single jobs, the Phase 3 blind test). If you need
 to change this contract, change this file, `web/lib/engine.ts` and `engine/contract.py` in the same PR.
@@ -146,7 +146,7 @@ on:
 concurrency: job-${{ inputs.job_id }}
 jobs:
   run:
-    runs-on: ubicloud-standard-4-ubuntu-2204
+    runs-on: ubuntu-latest
     steps:
       # … checkout, uv sync, then e.g.:
       # uv run python engine/job.py --stage "$STAGE" --params "$PARAMS" --photo-url "$PHOTO_URL" \

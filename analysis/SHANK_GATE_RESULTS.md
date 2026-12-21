@@ -2,7 +2,7 @@
 
 **Status: the shank blocks are done; the designs' remaining gate failures belong to other blocks (§5). PR #265; the section-fit floor (§6) PR #342.** Every number here is measured on the gate's own CACHED Tripo meshes
 (releases `bench-complex-v1`, `gate-meshes`, `tripo-cache`): 0 Tripo calls, 0 credits. Workflow
-`.github/workflows/shank-gate.yml` (probe runs 1-2 on Ubicloud standard-16; after ledger #56 on Namespace jc-16; every action pinned by SHA), probe
+`.github/workflows/shank-gate.yml` (probe runs 1-2 on 16 vCPU runners; after ledger #56 on 16 vCPU / 64 GB; every action pinned by SHA), probe
 `analysis/shank_gate/probe.py`.
 
 ## 1. What the probe measures
@@ -60,7 +60,7 @@ shank step, so on N4 the shank alone takes up to 15 × 294–810 s.
 Every ID is within ±0.005 mm, well inside ±0.05, at every size. Every resized piece keeps the number of bodies it came
 in with (N4 is 3 bodies before and after, its jaws are left apart by `attach_parts`).
 
-## 3. After: this branch (`84b1b37`), probe run 5 (39639234343, Namespace jc-8)
+## 3. After: this branch (`84b1b37`), probe run 5 (39639234343, 8 vCPU / 32 GB runner)
 
 | design | gate attempt 0 | shank step (s) before → after | rigid head at US 7 / 9 / 12, before | after | ID error at US 5–12 |
 |---|---|---|---|---|---|
@@ -158,7 +158,7 @@ The result is castability's `solid shank 0.874 mm < 1.0`. H2 has the same warnin
   fits as before, asks `thin_wall_flag`, and only on a flag fits again with `fit_section(..., wall_floor=True)`. The
   report records the reason (`wall_floor`) and `layer_floor_bins`.
 
-**Measured locally** (this cloud session, the gate's cached meshes; 0 Tripo credits, 0 Namespace minutes):
+**Measured locally** (this cloud session, the gate's cached meshes; 0 Tripo credits, 0 runner minutes):
 - The mesh `step_shank` receives comes from the job's own repair → canonicalise → symmetry.
 - `step_shank` runs at the gate's US 7 on main (before) and on this branch (after).
 - Then `castability.analyse` and 18k grams.

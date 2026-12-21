@@ -182,7 +182,7 @@ live here. Nothing important exists only on someone's laptop.
   word). Stark: P 0.869 / R 0.796 (Dice 0.831 / 0.779), WINTER / FELL read back. CB13: SECRET 1.16 / DOORS 1.10 inside
   their ribbons (Dice ran SECRET into the crowns), worst glyph IoU 0.809 (Dice 0.675), castability unchanged. #76 done.
 - ✅ **Phase 3b renders** (#79, `analysis/RENDER_RESULTS.md`): `engine/render.py` + `render/scene.py`, Blender
-  Cycles on Ubicloud, rendered from the same mesh that goes into the STL and scored by the render-quality gate.
+  Cycles on GitHub Actions, rendered from the same mesh that goes into the STL and scored by the render-quality gate.
   6/11 designer designs pass at catalogue quality, 48/83 views; release `renders-examples-v1`.
   Calibrated render judge (#63, `engine/render_judge.py`, `analysis/RENDER_JUDGE_CALIBRATION.md`): 18/18 designer
   renders CATALOGUE, 0/36 degraded copies CATALOGUE. **The Phase 3b exit is met** (#166, #162): **5/5** complex gold
@@ -430,10 +430,9 @@ live here. Nothing important exists only on someone's laptop.
     section from the mesh's own bore (`shank.nominal_scale_id`), not from the order, so the band is thinned and the
     shoulders are no longer compressed as band; `resize_shank` keeps the rigid head. New `engine/test_fit_section.py`:
     a synthetic split shank at US 5/9/12 keeps the recommended gauge (main had kt 1.0 at US 9).
-  - **CI moved from Ubicloud to Namespace + a cost guard** (#272, ledger #56): Ubicloud suspended the account, so every
-    workflow now runs on `namespace-profile-jc-2/4/8/16`. The smallest runner that works is used; a full launch-gate run
-    at most once per 20 h; gate jobs time out at 150 min; render/export run only via request files; never 32 vCPU.
-    `self-checks` and `web` are green on jc-4, and the mechanical coordinator runs again.
+  - **All workflows run on GitHub's own runners** (ledger #68): `ubuntu-latest`, 4 vCPU / 16 GB while the repo is
+    public, 6 h per job, 20 jobs at once. Heavy steps run under a 13 GB memory cap, so a runaway step fails its attempt
+    and not the runner.
   - **Bypass / toi-et-moi rings with jaw heads rebuilt as clean CAD** (#258, #245): escalation region `bypass`
     builds the ring from primitives at the exact ID (court wire at the karat floor, jaw heads with a girdle
     groove, a light hole, the culet 0.45 over the bore), instead of Tripo's melted jaws and broken shank. N4's
@@ -473,7 +472,7 @@ live here. Nothing important exists only on someone's laptop.
 | What | Where |
 |---|---|
 | Code: Phase 0 Tripo client, scorer, measuring tool, self-checks | `tools/` |
-| Workflows (on Namespace runners since #272; Ubicloud before) | `.github/workflows/phase0.yml`: stages `probe` / `generate` / `score`; `.github/workflows/bench.yml`: the complex benchmark, stages `fetch` / `probe` / `generate` / `evaluate` |
+| Workflows (GitHub's own `ubuntu-latest` runners only, ledger #68) | `.github/workflows/phase0.yml`: stages `probe` / `generate` / `score`; `.github/workflows/bench.yml`: the complex benchmark, stages `fetch` / `probe` / `generate` / `evaluate` |
 | Complex benchmark: 20 photos at mermaid level or harder + manifest, Tripo GLBs, evaluation | release **`bench-complex-v1`** (internal evaluation only; do not redistribute the photos) |
 | Training data: designer STLs + photo/STL originals | release **`training-data-v1`** |
 | Blind holdout: 7 photos + sealed targets | release **`blind-holdout-v1`** (targets are downloaded only by the `score` stage, after all 7 are generated) |
@@ -495,7 +494,7 @@ Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Local
 | 2026-10-20 | **Users are anyone.** Outputs are a **metal STL + 3DM**, plus **variations** and **photoreal renders with approval** before production files |
 | 2026-10-20 | **The training STLs are valid, production-proven designer work.** Their minimum gauges are the engine's floors, not stricter numbers of our own |
 | 2026-10-20 | **Branded designs:** the engine never refuses. A flag plus a logged user acknowledgment, and legal docs; deferred until the engine works |
-| 2026-10-20 | **GitHub is the source of truth;** CI runs on **Ubicloud**; nothing stays on the laptop |
+| 2026-10-20 | **GitHub is the source of truth;** CI runs on GitHub Actions; nothing stays on the laptop |
 | 2026-10-20 | **AI models:** Claude through the Anthropic API reads the photo; Tripo makes the 3D and (via its image-to-image models) the variation concept images. No OpenRouter for now (only later, for model fallback). All geometry is deterministic code. Keys are GitHub secrets |
 | 2026-10-20 | **Expert knowledge to the level of a 20-year designer:** researched per domain (gems and settings, sizing and findings, metals and casting, design vocabulary, CAD workflow) into `knowledge/expert/`. Every rule has numbers and a cited source, and is checked against the designers' STLs, which win conflicts |
 | 2026-10-20 | **Work runs as parallel cloud agents** (one branch and PR each). Live progress: the pinned **📊 Live project status** issue |
@@ -503,7 +502,6 @@ Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Local
 | 2026-10-20 | **No human judges.** Same-design, render-quality and castability verdicts come from automated judges, calibrated on the training pairs where the answer is known |
 | 2026-10-20 | **AI during development runs on Claude sessions (founder's Max plan), not the API.** Their judgments and readings are recorded as data and replayed by the engine (`RecordedVisionProvider`). The Anthropic API (`AnthropicVisionProvider`) is switched on only at launch (Phase 5) |
 | 2026-10-20 | **Tripo input is preprocessed** (`engine/preprocess.py`: floor/background cut, crop, square, transparent) and sent with `enable_image_autofix`. The floor sheets disappeared; mean ring chamfer 0.60 → 0.39 mm; judge 4/4 rings MATCH (`analysis/PHASE0B_RESULTS.md`) |
-| 2026-10-21 | **CI runs on Namespace, not Ubicloud** (ledger #56, #272), with a cost guard: the smallest runner that works, a full launch gate at most once per 20 h, render/export only via request files |
 
 ## Ground rules for contributors
 

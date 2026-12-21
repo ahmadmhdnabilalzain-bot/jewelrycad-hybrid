@@ -8,17 +8,16 @@ on:
 permissions:
   contents: read
 
-# Cost guard (ledger #56): a newer push to the same PR or branch cancels the older CI run, so stale runs do not
-# hold Namespace capacity (64 vCPU / 128 GB at once).
+# A newer run for the same PR or branch cancels the older one, so stale runs do not hold runner capacity.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   self-checks:
-    # cost guard (ledger #56): a 40-min suite on every draft push was most of the Namespace bill; drafts skip it
+    # drafts skip the long suite
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: namespace-profile-jc-4
+    runs-on: ubuntu-latest
     # the offline suite reached 15-18 min on 2 cores (2026-10-20, 20 cancelled PR #110), then 28+ min that
     # evening, so 30 cancelled PRs #163 and others one test before the end; 4 cores and 45 min left headroom
     # until 2026-10-21, when the suite passed in 43 min and then ran 45+ (PR #213 cancelled in test_surface_pave);
@@ -49,7 +48,7 @@ jobs:
   # mock engine and mock payments (no secrets needed).
   web:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: namespace-profile-jc-2
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
       run:

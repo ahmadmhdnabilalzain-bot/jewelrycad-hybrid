@@ -126,7 +126,7 @@ Reading the table:
 
 ## 5. Runs and reproduction
 
-- Workflow `fine-detail` (Ubicloud). A push that changes `analysis/fine_detail/request.json`, or a dispatch, runs
+- Workflow `fine-detail` (GitHub Actions). A push that changes `analysis/fine_detail/request.json`, or a dispatch, runs
   the stages `generate` / `inspect` / `build` / `calibrate`.
 - Results are committed to `analysis/fine_detail/out/`; STLs and the CB14 GLB go to the release `fine-detail`.
 - Readings: `analysis/fine_detail/readings.json`. Judge scores: `analysis/fine_detail/judgments.json`. Spend:

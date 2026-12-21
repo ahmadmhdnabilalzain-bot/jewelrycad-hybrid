@@ -17,7 +17,7 @@ problem on a delivered order. This loop turns each report into:
 
    The API route opens an issue labelled `field-report`. The body carries one ```json block with the job id, the
    category, signed photo links and no customer PII beyond the order id.
-2. **Re-check.** `.github/workflows/field-report.yml` runs on Ubicloud, on the label or on dispatch, and calls
+2. **Re-check.** `.github/workflows/field-report.yml` runs on GitHub Actions, on the label or on dispatch, and calls
    `engine/field_report.py`:
    - It fetches the delivered STL and its `job_report.json` from the job's release `job-<job_id>`.
    - It re-runs `castability.analyse` on it, then `verify` (castability, ring_id, watertight) on that same report.

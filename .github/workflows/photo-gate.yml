@@ -1,6 +1,6 @@
 # Photo-quality gate calibration (engine/photo_gate.py, analysis/PHOTO_GATE.md) on every training photo and the 7
 # holdout PHOTOS (never the targets), plus degraded copies that must fail with the right reason. No Tripo credits.
-# Runs on Ubicloud. Triggered by editing analysis/photo_gate/RUN on a branch, or by hand. The joined report is
+# Runs on GitHub Actions. Triggered by editing analysis/photo_gate/RUN on a branch, or by hand. The joined report is
 # committed back to the same branch (analysis/photo_gate/report.md, results.json).
 name: photo-gate
 
@@ -25,7 +25,7 @@ defaults:
 
 jobs:
   shard:
-    runs-on: namespace-profile-jc-4
+    runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -66,7 +66,7 @@ jobs:
   report:
     needs: shard
     if: always()
-    runs-on: namespace-profile-jc-2
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

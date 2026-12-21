@@ -185,7 +185,7 @@ Notes: sketch stone scale x0.74: sketch layouts used in head-local coordinates Ã
 
 ## Blind score: intent vs the designer file (H1, H2, H3, H6)
 
-The four H intents and their sketch fits were committed in a78dbc8, before any reveal. The designer files are opened only by `.github/workflows/job.yml` stage `score` (`run.json`: `"intent": "analysis/design_intent", "intent_only": "1"`; jc-4 runner, no job zips). That stage measures each target with fit's own measurement, compares every length over its own ring's ID, and scores the raw sketch the same way (`tools/score_intent.py`). Results are on release `phase3-jobs-intent` (`INTENT_TABLE.md`, `intent_scores.json`).
+The four H intents and their sketch fits were committed in a78dbc8, before any reveal. The designer files are opened only by `.github/workflows/job.yml` stage `score` (`run.json`: `"intent": "analysis/design_intent", "intent_only": "1"`; no job zips). That stage measures each target with fit's own measurement, compares every length over its own ring's ID, and scores the raw sketch the same way (`tools/score_intent.py`). Results are on release `phase3-jobs-intent` (`INTENT_TABLE.md`, `intent_scores.json`).
 
 ### Round 1 (blind; job.yml run 39687223996, release `phase3-jobs-intent`)
 

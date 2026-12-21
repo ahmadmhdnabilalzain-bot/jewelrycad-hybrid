@@ -1,6 +1,6 @@
 # Castability calibration (analysis/CASTABILITY_CALIBRATION.md, issue #66): engine/castability.py on every training
 # STL (release training-data-v1) and the 7 raw Tripo GLBs (release phase0-tripo), as shipped (out/) and after
-# engine/repair.py as the Phase 1 pipeline sees them (out_repaired/). Sharded over Ubicloud runners; each shard
+# engine/repair.py as the Phase 1 pipeline sees them (out_repaired/). Sharded over GitHub runners; each shard
 # uploads its reports as an artifact. Training data only: never touches the blind holdout. No paid APIs.
 # A push that changes this file runs it on that branch (workflow_dispatch only reaches it once it is on main).
 name: castability-calibration
@@ -19,7 +19,7 @@ defaults:
 
 jobs:
   shard:
-    runs-on: namespace-profile-jc-4
+    runs-on: ubuntu-latest
     timeout-minutes: 240
     strategy:
       fail-fast: false
@@ -70,7 +70,7 @@ jobs:
   publish:
     needs: shard
     if: always()
-    runs-on: namespace-profile-jc-2
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Artifacts → release castability-calibration (reachable from cloud sessions)

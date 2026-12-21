@@ -1,6 +1,6 @@
 """Driver for issues #69 (set stones and colour inlays) and #75 (hidden sides) on the complex benchmark.
 
-Stages (all on Ubicloud, workflow `inlays-hidden`; the blind holdout is never touched):
+Stages (all on GitHub Actions, workflow `inlays-hidden`; the blind holdout is never touched):
   probe     Tripo balance vs what the plan still needs (no credits)
   generate  the off-angle photos the benchmark never generated or that need a second route:
             PLAN below, hard cap BUDGET credits / MAX_TASKS paid tasks, each paid output cached

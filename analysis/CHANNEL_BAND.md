@@ -30,7 +30,7 @@ Run on 2026-10-21 with engine `4cbc860` (branch `claude/builder-c-channel-main-p
 | total time, 2 attempts | 507 s | 450 s |
 
 `render_quality` fails here because the box has no Blender: the job falls back to preview renders (object_luma
-0.42, fill 0.09). The second attempt was `rerender`. The Ubicloud gate runner renders with Cycles. Every other check
+0.42, fill 0.09). The second attempt was `rerender`. The gate runner renders with Cycles. Every other check
 passes on attempt 1. Before #254, attempt 1 delivered Tripo's metal blocks: 0 seat pits for N1, and an open C for N3.
 
 ## No regression

@@ -16,18 +16,18 @@ only: CB07 CB08 CB14 CB05
 # castability WARN). rebuild_region now names surface_pave when the pavé-seat signal vetoes design_match.
 # run 16, local on d55412c (only the cover fix, not plan_regions): mermaid delivered at attempt 2 via the
 # escalation's region_surface_pave rung (attempt 1 failed design_match only).
-# run 16b (#275, partial): run 16 sat queued on the suspended Ubicloud runners; re-run on Namespace (main #272 merged in).
+# run 16b (#275, partial): run 16 sat queued on the suspended runners; re-run on GitHub Actions (main #272 merged in).
 # run 16 (#275, partial): CB05 with the photo guard (the photo shows its bore; the tiger stands 1.13 x ID there, so it is
 # not shrunk) on the current lighten (locally 29.8 g recommended, accepted 3.2-31.4); CB04 re-checked under the guard.
 # run 15 (#135, partial; #270 is run 14): CB04 with the figure envelope (job.FIGURE_RISE_MAX): the lions stood 1.46 x ID on Tripo's invented bore (48 g).
 # run 14 (#142, partial): mermaid with its first recorded judgment (Tripo form, MATCH 3.70) and H6 after #225's seat rule.
-# run 14 first try = 39625553238: both design jobs lost their Ubicloud runners (account suspended, ledger #56); re-run on Namespace.
+# run 14 first try = 39625553238: both design jobs lost their runners (account suspended, ledger #56); re-run on GitHub Actions.
 # run (#141/#143, partial): local gate jobs on 3aee44f (main 47ebb90 in): CB07 delivered attempt 1 with the rigato rails;
 # CB13 fails only design_match (recorded Tripo-form judgment, predates #233); the only: line is removed.
-# run 14 (#141/#143, partial): the texture step in the job (job.step_texture, seats guarded; a pinch the input had no longer vetoes it), on Namespace.
+# run 14 (#141/#143, partial): the texture step in the job (job.step_texture, seats guarded; a pinch the input had no longer vetoes it), on GitHub Actions.
 # run (#260, partial): local guarded job on 2f43201 (main 47ebb90 merged in; CI runners cancelled): pass, delivered at
 # attempt 3 region_pave_dome (MATCH 3.00, 6.93 g, castability WARN flow only, 8/8 catalogue); the only: line is removed.
-# run (#260, partial): pavedome re-run on Namespace after main (#272) merged in; run 39646425573 on 1acf6a8 was cancelled before it started.
+# run (#260, partial): pavedome re-run on GitHub Actions after main (#272) merged in; run 39646425573 on 1acf6a8 was cancelled before it started.
 # run (#260, partial): pavedome after the phased lattice and the count as seen (a1 0.8, 278 stones); local attempt on 844f6e9: pass.
 # (run 39641036770 on 844f6e9 was cancelled with its plan job still waiting for a runner)
 # run (#260, partial) = 39618854075: pavedome after the low beads and the crown field to the tile sides: pass,

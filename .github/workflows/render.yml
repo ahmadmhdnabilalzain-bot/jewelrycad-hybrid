@@ -1,4 +1,4 @@
-# Photoreal catalogue renders (engine/render.py, PLAN Phase 3b) on Ubicloud, never on the founder's laptop.
+# Photoreal catalogue renders (engine/render.py, PLAN Phase 3b) on GitHub Actions, never on the founder's laptop.
 # - examples: the analysis/RENDER_RESULTS.md set from training-data-v1 (never the blind holdout), one runner per
 #   design, scored by the render-quality judge → release "renders-examples-v1".
 # - gold: the karat-gold gate set (analysis/render/gold_gate.py: mermaid, panthers, dragon, bracelets, pendant,
@@ -6,7 +6,7 @@
 #   main; a branch publishes to its own release "renders-gold-<branch>" (two branches' runs used to overwrite each
 #   other's assets on the shared release, so a round rendered on one branch could not be scored, #162).
 # - single job: any mesh in the repo or on a release → release "renders-jobs-v1" (one zip per run).
-# - library (#296, a push of analysis/render/RUN): ONLY the designs the RUN file lists (cost guard, ledger #56), in
+# - library (#296, a push of analysis/render/RUN): ONLY the designs the RUN file lists (load guard), in
 #   both options, through the render library (render/library.py, studio "matrix"), plus the reference calibration
 #   of the Matrix Gold / Rhino bar (analysis/render_library/calibrate_refs.py) → release "renders-library-<branch>".
 #   RUN is JSON: {"rev": N, "designs": [...gold_gate ids...], "preset": "final", "views": [...], "calibrate": true,
@@ -68,7 +68,7 @@ defaults:
 
 jobs:
   plan:
-    runs-on: namespace-profile-jc-2
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
       designs: ${{ steps.p.outputs.designs }}
@@ -111,7 +111,7 @@ jobs:
       fail-fast: false
       matrix:
         design: ${{ fromJSON(needs.plan.outputs.designs) }}
-    runs-on: namespace-profile-jc-8
+    runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
       DESIGN: ${{ matrix.design }}
@@ -162,7 +162,7 @@ jobs:
   summary:
     needs: [plan, examples]
     if: always() && needs.plan.outputs.examples == 'true'
-    runs-on: namespace-profile-jc-2
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -196,7 +196,7 @@ jobs:
       fail-fast: false
       matrix:
         design: ${{ fromJSON(needs.plan.outputs.gold) }}
-    runs-on: namespace-profile-jc-8
+    runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
       DESIGN: ${{ matrix.design }}
@@ -248,7 +248,7 @@ jobs:
   gold-summary:
     needs: [plan, gold]
     if: always() && needs.plan.outputs.examples == 'true'
-    runs-on: namespace-profile-jc-2
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -283,7 +283,7 @@ jobs:
   single:
     needs: plan
     if: needs.plan.outputs.examples == 'false'
-    runs-on: namespace-profile-jc-8
+    runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -338,7 +338,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.library) }}
-    runs-on: namespace-profile-jc-8
+    runs-on: ubuntu-latest
     timeout-minutes: 240
     env:
       DESIGN: ${{ matrix.design }}
@@ -409,7 +409,7 @@ jobs:
   calibrate:
     needs: [plan, library]
     if: always() && needs.plan.outputs.calibrate == 'true'
-    runs-on: namespace-profile-jc-2
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

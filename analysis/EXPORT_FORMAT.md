@@ -2,7 +2,7 @@
 
 Code: `engine/export.py` (self-check: `engine/test_export.py`). Example package from the training five-stone bar
 ring: release **`export-examples-v1`**. It is made by `analysis/export/fivestone_example.py` and published by the
-Ubicloud workflow `.github/workflows/export-examples.yml`, which re-runs whenever the export code changes.
+workflow `.github/workflows/export-examples.yml`, which re-runs whenever the export code changes.
 
 `deliver(job_dir, metal_mesh, stones, meta, findings=(), brep_parts=())` writes one folder:
 

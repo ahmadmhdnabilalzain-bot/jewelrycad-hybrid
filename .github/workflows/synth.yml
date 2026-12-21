@@ -2,7 +2,7 @@
 # (knowledge/coverage/building_blocks.yaml) with known answers, through understand / recommend / build / repair /
 # castability / render / judge. Zero Tripo credits: engine/synth.py never calls Tripo.
 # The fixed case plan is analysis/synth/plan.json (engine/synth.py plan); the run is split into parallel shards on
-# Ubicloud, then one job writes analysis/SYNTH_RESULTS.md + analysis/COVERAGE.md.
+# GitHub Actions, then one job writes analysis/SYNTH_RESULTS.md + analysis/COVERAGE.md.
 # Triggers: by hand (Actions → synth), or a push that changes analysis/synth/RUN on a branch (so a branch can run
 # it before this file is on main). On a branch the report is committed back to that branch; on main it is an
 # artifact only (main is protected).
@@ -31,7 +31,7 @@ defaults:
 
 jobs:
   shard:
-    runs-on: namespace-profile-jc-2
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -61,7 +61,7 @@ jobs:
   report:
     needs: shard
     if: ${{ !cancelled() }}  # a failed shard still reports (its cases are missing); a cancelled run never does
-    runs-on: namespace-profile-jc-2
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

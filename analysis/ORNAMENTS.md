@@ -30,7 +30,7 @@ tessellation.
 It then renders each variant in karat gold with the job's own Blender scene (`engine/render.py`, preview preset,
 hero view) and assembles the sheet (second run, after the fixes in §2) [ornaments/catalogue.jpg](ornaments/catalogue.jpg).
 
-Run of 2026-10-22, local. The Namespace jc-8 run (39687946187) stayed queued for over an hour and was cancelled.
+Run of 2026-10-22, local. The workflow run (39687946187) stayed queued for over an hour and was cancelled.
 Rendering locally with the `render/setup.sh` bpy wheel uses the same scene.
 
 **25 of 25 variants are one valid solid with a watertight tessellation.**

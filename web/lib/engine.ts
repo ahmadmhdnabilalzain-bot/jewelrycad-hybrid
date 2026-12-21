@@ -1,5 +1,5 @@
 // The bridge to the heavy engine job. Two modes:
-// - github: workflow_dispatch of .github/workflows/engine.yml on Ubicloud; the job reports back by POSTing
+// - github: workflow_dispatch of .github/workflows/engine.yml on GitHub Actions; the job reports back by POSTing
 //   to /api/engine/callback (contract: web/ENGINE_CONTRACT.md)
 // - mock:   a built-in fake engine that advances with time, used in dev, the tests and until engine.yml is merged
 import "server-only";

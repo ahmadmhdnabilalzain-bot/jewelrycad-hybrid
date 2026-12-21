@@ -9,7 +9,7 @@ A job that needed a retry, or escalated (internal, ledger #50), is saved by engi
     <suite>/<id>/judgment.json    the recorded vision judgment, when the job was judged from recordings
 
 The suite lives on the release `regression-suite` (one <id>.zip per item + suite.json) and is listed in
-analysis/REGRESSION_SUITE.md. `.github/workflows/regression.yml` re-runs every item on Ubicloud on every engine
+analysis/REGRESSION_SUITE.md. `.github/workflows/regression.yml` re-runs every item on GitHub Actions on every engine
 change, for free (cached meshes, max 0 Tripo calls), and opens a `follow-up` issue for each item that fails.
 
 usage:

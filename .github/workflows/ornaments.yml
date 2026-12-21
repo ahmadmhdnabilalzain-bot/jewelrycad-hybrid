@@ -22,7 +22,7 @@ defaults:
 
 jobs:
   catalogue:
-    runs-on: namespace-profile-jc-8
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -55,7 +55,7 @@ jobs:
   publish:
     needs: catalogue
     if: ${{ always() && !cancelled() }}
-    runs-on: namespace-profile-jc-2
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

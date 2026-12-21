@@ -1,6 +1,6 @@
 # Checkpoint: project ON HOLD (2026-10-26), RESUMED 2026-10-27
 
-> **Resumed 2026-10-27 (ledger #63).** A coordinator session runs 5 parallel Claude agents (ledger #64). The routines below stay paused. Every workflow is `workflow_dispatch` only, so nothing runs on Namespace unless Claude dispatches it by hand. Tests, CAD builds and renders run in the Claude session. This replaces resume steps 1–2.
+> **Resumed 2026-10-27 (ledger #63).** A coordinator session runs 5 parallel Claude agents (ledger #64). The routines below stay paused. Every workflow is `workflow_dispatch` only, so nothing runs unless Claude dispatches it by hand, and every job runs on GitHub's own runners (ledger #68). Tests, CAD builds and renders run in the Claude session. This replaces resume steps 1–2.
 
 The founder paused the project on 2026-10-26 to start a different one (ledger #62). This file is the single place to
 resume from. Read it first, then FOUNDER_INSTRUCTIONS.md (rows #1–#62), PLAN.md and `analysis/FULL_CAD.md`.
@@ -19,25 +19,13 @@ resume from. Read it first, then FOUNDER_INSTRUCTIONS.md (rows #1–#62), PLAN.m
 
 ## Money (read before restarting anything)
 
-- **Namespace** (runners, Team plan $100/month incl. 100,000 unit-minutes, period 21 Oct – 20 Nov):
-  - **253,024 unit-minutes** were used by 26 Oct, so the upcoming invoice is **$325.21**.
-  - The overage came from agents' heavy workflows: the shank-gate jobs ran ~3.7 h each on the 64 GB `jc-16`
-    profile, and the CI suite grew to 70+ min per run.
-  - Namespace has no spending cap.
-  - **Decision (founder, 26 Oct, ledger #62):** at resume time, stay on Namespace for at most 10 days, then move
-    ALL processing into the Claude Code cloud sessions and cancel Namespace.
-  - The daily brake level was not chosen yet: 3,300/day (plan only) vs 15,000/day (≈ +$225 per 10 days).
-  - **Cancel or downgrade the Namespace plan before 20 Nov if the project is still on hold** (founder's call).
-- **Ubicloud:** left on 21 Oct. Its account was suspended over a 758 USD charge (ledger #56); unresolved with them.
+- **Runners:** GitHub's own only (ledger #68). Standard runners are free while the repo is public; a private repo gets
+  2 vCPU / 8 GB and a monthly allowance instead.
 - **Tripo:** balance 1,700 credits (21 Oct). The key was rotated on 21 Oct. Up to 400 credits are approved for the
   settings A/B test (#298, ledger #61), not run yet.
 
-### Drafted, not merged: the automatic budget brake
-
-`scripts/budget_brake.py` (in the repo, self-checked, NOT wired to any workflow yet; the trigger workflow `budget-brake.yml` still has to be written: run it on `ubuntu-latest` after coordinator/CI runs, throttled to every 20 min, with `actions: write`). It sums today's
-unit-minutes from job records and, over the daily budget, disables every heavy workflow and cancels its runs. Build
-it first if Namespace is used again. Rule for every agent: run tests, CAD builds and renders inside the Claude
-session; Namespace only for the small merge check, Tripo calls and rare approved heavy jobs.
+Rule for every agent: run tests, CAD builds and renders inside the Claude session; workflows only for the merge check,
+Tripo calls and rare approved heavy jobs.
 
 ## Where the engine stands
 
@@ -75,7 +63,6 @@ zero-failure launch gate (#50).
 
 ## How to resume
 
-1. Decide the Namespace daily brake (or move straight to Claude-session compute), and land the budget brake.
-2. Re-enable the coordinator routine, then builders as needed (≤ 8 agents, #55).
-3. Restart the track agents on their PRs (A first: plan + job integration).
-4. Prove on H1–H6 and W1–W3 with before/after sheets, then rerun the launch gate.
+1. Re-enable the coordinator routine, then builders as needed (≤ 8 agents, #55).
+2. Restart the track agents on their PRs (A first: plan + job integration).
+3. Prove on H1–H6 and W1–W3 with before/after sheets, then rerun the launch gate.

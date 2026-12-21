@@ -108,7 +108,7 @@ artifact that expires. Reference images are never committed, published or reused
 ## 4. Proof: the designer files, before and after
 
 ### Runner proof: 4000 px, `final`, both options (render.yml run 39710889488, RUN rev 5, release `renders-library-claude-render-296`)
-Each design ran on its own `namespace-profile-jc-8` (8 vCPU, CPU only). The view set was the six of
+Each design ran on its own runner (8 vCPU, CPU only). The view set was the six of
 `analysis/render/RUN`. A design whose gate needed more angles re-shot the alternates, so H1 and the dragon have
 8–10 views.
 
@@ -200,7 +200,7 @@ catalogue's sparkling melee remains.
 ![rev 6 mermaid at 100 %](render_library/img/rev6_mermaid_100.jpg)
 
 ### Earlier: local proofs (2000 px, rev 3)
-The local proofs were rendered while the runner queue was saturated, at no Namespace cost. The table below measures
+The local proofs were rendered while the runner queue was saturated, at no runner cost. The table below measures
 the with-stones hero with `render_judge.look_metrics`, using the piece mask from the posed meshes.
 
 | Design | Gold | Stones in seats | Gold mid-tone hue / sat | Contrast | Dark / white bands | Contact shadow | s / view (4 vCPU, 2000 px) |

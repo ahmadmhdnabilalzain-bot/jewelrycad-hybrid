@@ -31,7 +31,7 @@ n_prs=$(printf '%s\n' "$open_prs" | sed '/^$/d' | wc -l)
   echo "|---|---|---|"
   gh pr list -R "$R" --state merged --limit 12 --json number,title,mergedAt --jq '.[] | "| #\(.number) | \(.title) | \(.mergedAt[0:16]|sub("T";" ")) |"'
   echo
-  echo "## Recent runs on Ubicloud"
+  echo "## Recent runs on GitHub Actions"
   echo "| Workflow | Branch | Result | Started (UTC) |"
   echo "|---|---|---|---|"
   gh run list -R "$R" --limit 12 --json workflowName,headBranch,status,conclusion,createdAt,url --jq '.[] | select(.workflowName!="status") | "| [\(.workflowName)](\(.url)) | `\(.headBranch)` | \(if .status!="completed" then "🔄 \(.status)" elif .conclusion=="success" then "✅ success" else "❌ \(.conclusion)" end) | \(.createdAt[0:16]|sub("T";" ")) |"'

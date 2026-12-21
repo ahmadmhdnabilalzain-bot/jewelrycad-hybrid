@@ -4,7 +4,7 @@ usage: uv run python tools/bench_complex.py <stage> [--only CB01,CB02] [--budget
 stages
   fetch     candidates.json → resolve each product page to its photo (og:image / JSON-LD), download, check
             size, perceptual-hash it against the training photos (--training DIR) → <work>/photos/<id>.<ext>,
-            <work>/manifest.csv, <work>/fetch_log.json. No credits. Runs on Ubicloud (the cloud session's
+            <work>/manifest.csv, <work>/fetch_log.json. No credits. Runs on GitHub Actions (the cloud session's
             network policy does not reach the brand sites).
   probe     Tripo balance vs the credits the selected designs still need (no credits; exit 1 if short)
   generate  selected photos → engine/preprocess.py → Tripo v3.1 Ultra (detailed geometry, autofix) → <work>/tripo/

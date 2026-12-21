@@ -21,7 +21,7 @@ defaults:
 
 jobs:
   bench:
-    runs-on: namespace-profile-jc-8
+    runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:
       fail-fast: false
@@ -77,7 +77,7 @@ jobs:
   publish:
     needs: bench
     if: ${{ always() && !cancelled() }}   # a cancelled run publishes nothing
-    runs-on: namespace-profile-jc-2
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

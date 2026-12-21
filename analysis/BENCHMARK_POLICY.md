@@ -96,7 +96,7 @@ An engine change (repair, shank, seats, castability, judge, renders) **never** r
 ## 4. How it runs
 
 - **Synthetic** (free, every engine change): Actions → `synth`, or push a change to `analysis/synth/RUN` on a
-  branch. 320 cases in 16 parallel shards on Ubicloud → `analysis/SYNTH_RESULTS.md`, `analysis/COVERAGE.md`.
+  branch. 320 cases in 16 parallel shards on GitHub Actions → `analysis/SYNTH_RESULTS.md`, `analysis/COVERAGE.md`.
 - **Benchmark generation** (once): the `bench` workflow (complex designs) and `phase0` (holdouts). Both call
   `tools/tripo_generate.py`, which looks the cache up before any paid task and stores every new result.
 - **Benchmark evaluation** (free, every engine change): the `evaluate` stage reads the GLBs from the cache and

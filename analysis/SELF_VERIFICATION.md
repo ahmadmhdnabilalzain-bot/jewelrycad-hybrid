@@ -145,11 +145,11 @@ The Playwright tests in `web/tests/api.spec.ts` and `web/tests/flow.spec.ts` cov
 - **Budget:** `--max-tripo 0`. **0 Tripo calls, 0 credits.**
 - **Where it ran:** this cloud session.
 
-The `regression.yml` demo stage ran H1, H2, H3 and H6 the same way on Ubicloud (run 39403343438). The results
+The `regression.yml` demo stage ran H1, H2, H3 and H6 the same way on GitHub Actions (run 39403343438). The results
 are on the release `self-verification-demo` (`DEMO.md`, per-job reports and zips). The four items are on
 `regression-suite`.
 
-**Ubicloud, four designs, 0 Tripo calls:**
+**GitHub Actions, four designs, 0 Tripo calls:**
 
 | Design | Attempts (strategy → verdict) | Final | Failing checks | s |
 |---|---|---|---|---|

@@ -25,7 +25,7 @@ Outputs:
 
 Stages (run from engine/):  python ../analysis/variations/calibrate.py <stage> [--zip training_originals.zip]
   plan      write plans.json
-  generate  needs TRIPO_API_KEY (Ubicloud workflow .github/workflows/variations.yml): concept images
+  generate  needs TRIPO_API_KEY (workflow .github/workflows/variations.yml): concept images
   grids     image grids
   report    verdicts from judgments.json → results.json, printed as a table
 """
