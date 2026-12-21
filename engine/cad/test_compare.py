@@ -83,21 +83,69 @@ def test_the_reading_alone_is_wrong_and_the_judge_fixes_it():
 def test_session_provider_waits_then_answers():
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "answers.json"
-        P = C.SessionProvider(path)
+        P = C.SessionProvider(path, builder_id="cse_builder")
         try:
             P.answer("W1", 0, "sheet.jpg", "abc")
         except C.Pending as p:
             assert p.request["sheet_sha"] == "abc" and set(p.request["questions"]) == set(C.QUESTIONS)
+            assert p.request["builder_id"] == "session_builder"  # the judging session must differ from it
         else:
             raise AssertionError("no answer recorded: the session must be asked")
-        C.SessionProvider.record("W1", "abc", ANSWERS, path)
-        assert P.answer("W1", 0, "sheet.jpg", "abc") == ANSWERS
+        C.SessionProvider.record("W1", "abc", ANSWERS, path, judge_id="session_judge", builder_id="session_builder")
+        got = P.answer("W1", 0, "sheet.jpg", "abc")
+        assert {k: got[k] for k in ANSWERS} == ANSWERS and got["judge"] == "session" \
+            and got["judge_id"] == "session_judge"
         try:
             P.answer("W1", 1, "sheet2.jpg", "def")  # a rebuilt ring is a new sheet: never judged by old answers
         except C.Pending:
             pass
         else:
             raise AssertionError("an older build's answers judged a new sheet")
+
+
+def test_no_agent_grades_its_own_build():
+    """Rule R2 (ledger #66): an answer with no judge id, an unverified one, or one judged by the building session is
+    refused (the job stops with a request); a separate session's or the API judge's answer is accepted."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "answers.json"
+        # the building session cannot record its own answers ...
+        try:
+            C.SessionProvider.record("W1", "abc", ANSWERS, path, judge_id="session_X", builder_id="cse_X")
+        except ValueError as e:
+            assert "building session" in str(e)
+        else:
+            raise AssertionError("the builder judged its own build")
+        try:  # ... nor answers with no judge id
+            C.SessionProvider.record("W1", "abc", ANSWERS, path, judge_id=None, builder_id="session_X")
+        except ValueError as e:
+            assert "no judge id" in str(e)
+        else:
+            raise AssertionError("an answer without a judge id was recorded")
+        # answers already on file: pre-R2 (no judge), migrated, the builder's own, another session's, the API's
+        recs = {"a": dict(ANSWERS), "b": {**ANSWERS, "judge": "session", "judge_id": "session_X"},
+                "c": {**ANSWERS, "judge": "session", "judge_id": "session_Y"},
+                "d": {**ANSWERS, "judge": "anthropic-v3", "judge_id": "anthropic-v3:claude-opus-5-5:run1"},
+                "e": {**ANSWERS, "judge": "session", "judge_id": ""}}
+        path.write_text(json.dumps({"W1": recs}))
+        assert C.migrate_unverified(path) == 1  # only the one without a judge
+        data = json.loads(path.read_text())["W1"]
+        assert data["a"]["judge"] == "unverified-self" and data["a"]["judge_id"] is None
+        assert data["a"]["photo"] == ANSWERS["photo"]  # backward compatible: the answers themselves untouched
+        P = C.SessionProvider(path, builder_id="cse_X")  # the building session, as the job runs it
+        for sha, why in (("a", "unverified"), ("b", "building session"), ("e", "no judge id")):
+            try:
+                P.answer("W1", 0, "sheet.jpg", sha)
+            except C.Pending as p:
+                assert why in p.request["refused"], p.request
+            else:
+                raise AssertionError(f"{sha}: refused answer accepted")
+        assert P.answer("W1", 0, "sheet.jpg", "c")["judge_id"] == "session_Y"
+        assert P.answer("W1", 0, "sheet.jpg", "d")["judge"] == "anthropic-v3"
+        assert C.norm_id("cse_01AB") == C.norm_id("session_01AB") == "session_01AB"
+    # every answer in the repository is either migrated or carries its judge (none decides a build unverified)
+    for design, recs in json.loads(C.ANSWERS.read_text()).items():
+        for sha, rec in recs.items():
+            assert rec.get("judge") in C.JUDGES and "judge_id" in rec, (design, sha)
 
 
 def test_zooms_and_detail():
@@ -135,5 +183,6 @@ if __name__ == "__main__":
     test_zooms_and_detail()
     test_mismatches_and_corrections()
     test_session_provider_waits_then_answers()
+    test_no_agent_grades_its_own_build()
     test_the_reading_alone_is_wrong_and_the_judge_fixes_it()
     print("PASS")
