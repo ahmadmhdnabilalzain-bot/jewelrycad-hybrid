@@ -1701,6 +1701,27 @@ def step_line_bracelet(spec, rec, karat):
     return (S.manifold_to_trimesh(metal), bought), rep
 
 
+def engineered_bracelet(spec) -> bool:
+    K = module('cad.bracelets')
+    return K is not None and K.engineered(spec)
+
+
+def step_cad_bracelet(spec, karat, wrist_mm=None):
+    """Track K (ledger #65): a bangle, cuff or banded strip built by engine/cad/bracelets.py from the reading
+    (body, surface, closure, size), every cast part one watertight body; hinged bangles carry the designer's runner
+    (C12). Returns ((metal mesh, gems, bought), report)."""
+    K, S = _need('cad.bracelets', 'track K'), _need('seats', 'main')
+    it = K.read_spec(spec, wrist_mm=wrist_mm)
+    b = K.build_intent(it)
+    metal = K.solid([b.cast(n) for n, _ in b.parts])
+    gems = [st.to_export() for st in b.stones]
+    rep = {'builder': 'cad.bracelets', 'body': it['body'], 'surface': it['surface'], 'size': it['size'],
+           'parts': [n for n, _ in b.parts], 'net_g': round(b.volume() * 15.5e-3, 2),
+           'gross_g': round(b.volume(True) * 15.5e-3, 2), 'stones': len(gems), 'mechanism': b.checks(),
+           'notes': b.notes, 'reading': it['report']}
+    return (S.manifold_to_trimesh(metal), gems, b.bought), rep
+
+
 def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, ring_size=None,
                       pre=None):
     """Steps 6-9 for pendants, necklaces, earrings and bracelets (#208): the cast part out of the whole-photo AI
@@ -1709,6 +1730,10 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
     links. No bore, no shank. Returns (mesh, gems, stone_rows, bought, seat_settings)."""
     N = _need('nonring', '#208')
     ai_form = None  # what finish polishes (#312): the cast part's Tripo skin; a line bracelet is all standard links
+    if engineered_bracelet(spec):
+        mesh, gems, bought = steps.run('findings', step_cad_bracelet, spec, karat, module_name='cad.bracelets')
+        keep('findings', mesh)
+        return mesh, gems, [], bought, []
     if N.is_line_bracelet(spec):
         mesh, bought = steps.run('findings', step_line_bracelet, spec, rec, karat, module_name='bracelet')
         keep('findings', mesh)
@@ -2045,7 +2070,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         report['order']['gold_colour'] = colour
         cad = cad and not non_ring
         mesh = None
-        if not (cad and intent is not None and not glbs):  # a recorded intent needs no sketch: 0 credits
+        if not (cad and intent is not None and not glbs) and not (non_ring and engineered_bracelet(spec)):
+            # a recorded intent needs no sketch, nor does a bangle track K builds from its reading: 0 credits
             mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
                              module_name='tripo_generate')
         gems, stone_rows, bought, inlay_solids = [], [], [], []

@@ -1,0 +1,98 @@
+{
+ "mesh": "91.stl",
+ "kind": "strip",
+ "metal": {
+  "faces": 200004,
+  "volume_mm3": 3560.34,
+  "bodies": 1,
+  "sealed_voids": 0,
+  "weight_18k_g": 55.19,
+  "open_edges": 0,
+  "non_manifold_edges": 150,
+  "watertight": false,
+  "edge_median_mm": 0.1476,
+  "edge_max_mm": 183.13,
+  "slivers": 3420,
+  "degenerate_faces": 3,
+  "extents_mm": [
+   197.56,
+   17.52,
+   4.72
+  ]
+ },
+ "sections": {
+  "rail_d": {
+   "p10": 1.989,
+   "p25": 1.989,
+   "p50": 1.99,
+   "p75": 1.991,
+   "p90": 1.991,
+   "n": 36
+  },
+  "rung_d": {
+   "p10": 1.558,
+   "p25": 1.559,
+   "p50": 1.566,
+   "p75": 1.57,
+   "p90": 1.574,
+   "n": 54
+  }
+ },
+ "smoothness": {
+  "noise_um": 0.055,
+  "noise_p90_um": 1.041,
+  "plain_frac": 0.5091,
+  "noise_coarse_um": 3.144,
+  "surface_noise_um": 2.85,
+  "edge_share": 0.119
+ },
+ "castability": {
+  "verdict": "warn",
+  "reason": null,
+  "seconds": 488.0,
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "thickness": [
+    "1 small thin tips/rims (cosmetic)",
+    "44 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "8 masses need their own feeder (0 severe)",
+    "191 abrupt thick-to-thin steps"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "6 sealed micro-cavities < 0.01 mm3"
+   ]
+  },
+  "local_thickness": {
+   "links": {
+    "p10": 0.259,
+    "p25": 0.265,
+    "p50": 0.509,
+    "p75": 0.531,
+    "p90": 0.544,
+    "n": 2121378
+   },
+   "rails": {
+    "p10": 1.966,
+    "p25": 1.97,
+    "p50": 1.974,
+    "p75": 1.977,
+    "p90": 1.978,
+    "n": 144641
+   }
+  },
+  "extremes": {
+   "flow.hot_feeders": 10,
+   "print.cavity_mm3": 0.0
+  }
+ },
+ "seconds": 516.2
+}

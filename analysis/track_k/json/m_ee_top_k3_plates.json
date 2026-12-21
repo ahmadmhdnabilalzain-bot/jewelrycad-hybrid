@@ -1,0 +1,148 @@
+{
+ "mesh": "ee_bangle_top_cast.stl",
+ "kind": "bangle_half",
+ "metal": {
+  "faces": 1837152,
+  "volume_mm3": 944.95,
+  "bodies": 1,
+  "sealed_voids": 0,
+  "weight_18k_g": 14.65,
+  "open_edges": 0,
+  "non_manifold_edges": 0,
+  "watertight": true,
+  "edge_median_mm": 0.0778,
+  "edge_max_mm": 0.74,
+  "slivers": 0,
+  "degenerate_faces": 2,
+  "extents_mm": [
+   73.49,
+   10.8,
+   37.57
+  ]
+ },
+ "sections": {
+  "plate": {
+   "p10": 0.38,
+   "p25": 0.38,
+   "p50": 0.38,
+   "p75": 0.38,
+   "p90": 0.38,
+   "n": 4
+  },
+  "wrist_rail": {
+   "p10": 0.4,
+   "p25": 0.4,
+   "p50": 0.4,
+   "p75": 0.406,
+   "p90": 0.408,
+   "n": 218
+  },
+  "runner_d": {
+   "p10": 1.989,
+   "p25": 1.989,
+   "p50": 1.989,
+   "p75": 1.989,
+   "p90": 1.989,
+   "n": 48
+  },
+  "skin_member_short_side": {
+   "p10": 5.452,
+   "p25": 6.392,
+   "p50": 6.536,
+   "p75": 6.625,
+   "p90": 6.653,
+   "n": 59
+  }
+ },
+ "smoothness": {
+  "noise_um": 0.762,
+  "noise_p90_um": 1.935,
+  "plain_frac": 0.2389,
+  "noise_coarse_um": 4.216
+ },
+ "castability": {
+  "verdict": "fail",
+  "reason": null,
+  "seconds": 889.5,
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "fail",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "thickness": [
+    "87 plate webs below 0.18 (min 0.136 mm), within the proven range of dragon 0.117",
+    "70 small thin tips/rims (cosmetic)"
+   ],
+   "flow": [
+    "7 masses need their own feeder (2 severe)",
+    "252 abrupt thick-to-thin steps"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "16 debris triangles/fragments dropped",
+    "4 bridges/webs below 0.15 mm (thinnest 0.067) beyond every proven file (proven: EE2 0.097)"
+   ]
+  },
+  "local_thickness": {
+   "skin (strands)": {
+    "p10": 0.176,
+    "p25": 0.204,
+    "p50": 0.226,
+    "p75": 0.241,
+    "p90": 0.254,
+    "n": 2216159
+   },
+   "wrist (rails, lattice)": {
+    "p10": 0.163,
+    "p25": 0.208,
+    "p50": 0.3,
+    "p75": 0.405,
+    "p90": 0.588,
+    "n": 476737
+   },
+   "runner": {
+    "p10": 0.837,
+    "p25": 1.983,
+    "p50": 1.983,
+    "p75": 1.983,
+    "p90": 1.984,
+    "n": 28117
+   }
+  },
+  "extremes": {
+   "thickness.web_t.plate": 0.136,
+   "flow.hot_feeders": 7,
+   "print.web_t.any": 0.067
+  }
+ },
+ "quality_gate": {
+  "verdict": "escalate",
+  "failing": [
+   "gauges",
+   "surface"
+  ],
+  "summary": "quality gate: escalate (gauges: print: features below 0.20 mm (tips/rims below 0.15 print short) 0.067 vs bar not fail on the whole piece | surface: lumpy surface: surface_noise_um 66.82 um vs bar 20.0 um at (-15.31, 4.87, 22.93) mm)",
+  "checks": {
+   "gauges": {
+    "pass": false,
+    "why": [
+     "print"
+    ]
+   },
+   "surface": {
+    "pass": false,
+    "why": [
+     "surface_noise_um"
+    ]
+   },
+   "edges": {
+    "pass": true,
+    "graded": false
+   }
+  }
+ },
+ "seconds": 972.8
+}

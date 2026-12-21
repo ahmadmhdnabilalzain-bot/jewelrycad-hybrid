@@ -1,0 +1,70 @@
+{
+ "mesh": "designer_link20.stl",
+ "kind": "link",
+ "metal": {
+  "faces": 9860,
+  "volume_mm3": 83.04,
+  "bodies": 1,
+  "sealed_voids": 0,
+  "weight_18k_g": 1.29,
+  "open_edges": 0,
+  "non_manifold_edges": 0,
+  "watertight": true,
+  "edge_median_mm": 0.2936,
+  "edge_max_mm": 2.87,
+  "slivers": 0,
+  "degenerate_faces": 0,
+  "extents_mm": [
+   12.81,
+   17.67,
+   2.29
+  ]
+ },
+ "smoothness": {
+  "noise_um": 0.376,
+  "noise_p90_um": 1.278,
+  "plain_frac": 0.4208,
+  "noise_coarse_um": 2.021,
+  "surface_noise_um": 2.28,
+  "edge_share": 0.291
+ },
+ "castability": {
+  "verdict": "warn",
+  "reason": null,
+  "seconds": 10.6,
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "thickness": [
+    "6 small thin tips/rims (cosmetic)",
+    "2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "4 masses need their own feeder (0 severe)",
+    "148 abrupt thick-to-thin steps"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)"
+   ]
+  },
+  "local_thickness": {
+   "all": {
+    "p10": 0.356,
+    "p25": 0.362,
+    "p50": 0.375,
+    "p75": 0.486,
+    "p90": 0.76,
+    "n": 85425
+   }
+  },
+  "extremes": {
+   "flow.hot_feeders": 6
+  }
+ },
+ "seconds": 18.0
+}
