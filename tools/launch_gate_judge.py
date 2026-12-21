@@ -4,7 +4,7 @@ Every part C judgment is applied at report time (launch_gate_c.refresh): the fid
 render rubric (render_judgments.json) and the blind A/B + house judgments (ab_judgments.json). So the CAD, the
 measuring and the renders run in Claude sessions with the recorded judge (`launch_gate_local.py c-run`), the
 session packs what the judge reads (`c-pack`: photo, each side's metal-only views, the A/B sheet; sides named x/y
-only), and this script, on a small runner with ANTHROPIC_API_KEY (workflow `launch-gate-judge`), asks the Anthropic
+only), and this script, on a small runner with ANTHROPIC_API_KEY (workflow `launch-gate`, stage `judge`), asks the Anthropic
 judges and writes the three files in the recorded format, `judge: anthropic:<model>`. The session then reports with
 `launch_gate_local.py c-merge --judgments <them>`. No CAD, no Blender, no Tripo.
 
@@ -22,6 +22,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
+sys.path.insert(0, str(ROOT / 'tools'))
+import gate_rules as GR  # noqa: E402
+
 METAL = '18k yellow gold'      # the benchmark order (launch_gate_c.KARAT); both sides rendered metal-only
 MAX_REFS = 4                   # house reference images shown next to the engine piece
 
@@ -64,23 +67,26 @@ def judge_all(inputs: Path, house: Path | None, out: Path, vision=None, render=N
         photo = Image.open(inputs / ent['photo']).convert('RGB')
         for slot, side in sorted(ent['sides'].items()):
             key = side['record_as']
+            sha = [GR.file_sha256(inputs / v) for v in side['views']]  # what was judged: launch_gate_c.bound_judgment
             views = [Image.open(inputs / v).convert('RGB') for v in side['views']]
             j = call(f'{key} fidelity', lambda: vision.judge(views, photo, key=key))
             if j is not None:
-                res['judgments'][key] = _vision_record(j) | meta
+                res['judgments'][key] = _vision_record(j) | meta | {'inputs_sha256': sha}
             j = call(f'{key} render', lambda: render.judge_render(views[0], METAL, False, key=key))
             if j is not None:
-                res['render'][key] = _render_record(j) | meta
+                res['render'][key] = _render_record(j) | meta | {'inputs_sha256': sha[:1]}
             if side.get('house') and refs:
                 h = call(f'{pid} house', lambda: ab.judge_house(inputs / side['hero'], refs, pid))
                 if h is not None:
                     res['house'][pid] = {'finish': h.finish, 'render': h.render,
                                          'indistinguishable': h.indistinguishable, 'reason': h.reason,
-                                         'judge': h.provider, 'refs': [r.name for r in refs]} | meta
+                                         'judge': h.provider, 'refs': [r.name for r in refs],
+                                         'inputs_sha256': sha[:1]} | meta
         if ent.get('ab'):
             j = call(f'{pid} ab', lambda: ab.judge_ab(inputs / ent['ab'], pid))
             if j is not None:
-                res['ab'][pid] = {**j.choices, 'reason': j.reason, 'judge': j.provider} | meta
+                res['ab'][pid] = {**j.choices, 'reason': j.reason, 'judge': j.provider,
+                                  'inputs_sha256': [GR.file_sha256(inputs / ent['ab'])]} | meta
     out.mkdir(parents=True, exist_ok=True)
     (out / 'judgments.json').write_text(json.dumps({'judgments': res['judgments']}, indent=1))
     (out / 'render_judgments.json').write_text(json.dumps({'judgments': res['render']}, indent=1))

@@ -88,16 +88,18 @@ def test_bundle_and_merge(tmp):
     outcomes = {want[0]: ('pass', []), want[1]: ('escalated', ['watertight', 'weight']),
                 want[2]: ('escalated', ['watertight']), want[3]: ('crashed', [])}
     bundles = tmp / 'bundles'
+    ident = {'engine_sha': 'abc1234def', 'engine_tree': 't1', 'dirty': False}
     for i, d in enumerate(want):  # two "sessions", two designs each
         f = bundles / ('shard-1-of-2.json' if i < 2 else 'shard-2-of-2.json')
         b = json.loads(f.read_text()) if f.exists() else {
-            'kind': L.KIND, 'run': 't', 'shard': [1 if i < 2 else 2, 2], 'engine_sha': 'abc1234def',
-            'dirty': False, 'vision': 'recorded', 'host': {'cpus': 4, 'mem_gb': 15.0},
+            'kind': L.KIND, 'run': 't', 'shard': [1 if i < 2 else 2, 2],
+            'identity': ident | {'nonce': f's{i // 2}'}, 'options': {'cad': True, 'vision': 'recorded'}, 'host': {'cpus': 4, 'mem_gb': 15.0},
             'limits': {'mem_cap_gb': 13, 'kill_gb': 14, 'max_seconds': 100}, 'results': {}, 'metrics': {},
             'finished': f'2026-10-27T0{i}'}
         o, fail = outcomes[d]
         b['results'][d] = {'id': d, 'part': 'A', 'piece': 'ring', 'blocks': ['piece.ring'], 'outcome': o,
-                           'status': o, 'failing': fail, 'reasons': {'watertight': '2 bodies'}, 'seconds': 10.0 * i}
+                           'status': o, 'failing': fail, 'reasons': {'watertight': '2 bodies'}, 'seconds': 10.0 * i,
+                           'run': b['identity']}
         b['metrics'][d] = {'seconds': 10.0 * i + 1, 'peak_rss_gb': 1.5 + i, 'killed': None, 'exit': 0}
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(b))
@@ -107,7 +109,7 @@ def test_bundle_and_merge(tmp):
     assert res['engine_sha'] == 'abc1234def'
     md = (tmp / 'rep' / 'RESULTS.md').read_text()
     assert md.startswith('# Launch gate: current numbers') and '**`watertight`** | 2:' in md, md
-    assert '| Part | Designs | Pass | Escalated | Not runnable | Failures | Verdict |' in md
+    assert '| Part | Designs | Pass |' in md and 'partial run' in md
     for f in ('launch_gate.json', 'LAUNCH_GATE_REPORT.md', 'issues.json', 'timings.json'):
         assert (tmp / 'rep' / f).exists(), f
     t = json.loads((tmp / 'rep' / 'timings.json').read_text())
@@ -116,30 +118,30 @@ def test_bundle_and_merge(tmp):
     # a full merge with a shard missing: the missing designs are crashed, never skipped
     res = L.merge([bundles / 'shard-1-of-2.json'], tmp / 'rep2')
     assert len(res['merge']['missing']) == len(ids) - 2 and res['parts']['A']['crashed'] >= len(ids) - 2
-    # --cad needs run_job(cad=...) (#334); shards of both construction paths never merge
-    import argparse
-    if not L.cad_supported():
-        try:
-            L.run_shard(argparse.Namespace(cad=True, shard=None, only=want[0], solo=False), 'ab')
-            raise AssertionError('--cad must stop before any design runs on an engine without the CAD path')
-        except SystemExit as e:
-            assert 'cad' in str(e)
-    b2 = json.loads((bundles / 'shard-2-of-2.json').read_text())
-    (bundles / 'shard-2-of-2.json').write_text(json.dumps(b2 | {'cad': True}))
-    try:
-        L.merge([bundles], tmp / 'rep4')
-        raise AssertionError('CAD and mesh-path shards must not merge')
-    except SystemExit as e:
-        assert 'cad' in str(e)
-    (bundles / 'shard-2-of-2.json').write_text(json.dumps(b2))
-    # shards from two engine commits are refused
-    b = json.loads((bundles / 'shard-2-of-2.json').read_text()) | {'engine_sha': 'other'}
-    (bundles / 'shard-2-of-2.json').write_text(json.dumps(b))
+    # a later pass never erases the failure of an earlier run
+    f1, f2 = bundles / 'shard-1-of-2.json', bundles / 'rerun.json'
+    b1, run2 = json.loads(f1.read_text()), ident | {'nonce': 'later'}
+    again = {want[1]: b1['results'][want[1]] | {'outcome': 'pass', 'run': run2}}
+    f2.write_text(json.dumps(b1 | {'identity': run2, 'results': again, 'finished': '2026-10-28'}))
+    row = next(r for r in L.merge([bundles], tmp / 'rep', only=','.join(want))['results'] if r['id'] == want[1])
+    assert row['outcome'] == 'escalated' and sorted(row['all_outcomes']) == ['escalated', 'pass'], row
+    f2.unlink()
+    # the report of an earlier merge into the same folder adds nothing
+    res = L.merge([f1], tmp / 'rep', only=want[0])
+    assert [r['id'] for r in res['results']] == [want[0]]
+    # a result of another run inside a bundle, and a bundle without an identity, count as stale
+    f1.write_text(json.dumps(b1 | {'identity': run2}))
+    assert L.merge([f1], tmp / 'rep5', only=want[0])['results'][0]['outcome'] == 'stale'
+    f1.write_text(json.dumps({k: v for k, v in b1.items() if k != 'identity'}))
+    assert L.merge([f1], tmp / 'rep6', only=want[0])['results'][0]['outcome'] == 'stale'
+    # shards from two engines are refused; merged for a look they can never pass
+    f1.write_text(json.dumps(b1 | {'identity': ident | {'nonce': 's0', 'engine_tree': 't2'}}))
     try:
         L.merge([bundles], tmp / 'rep3')
         raise AssertionError('mixed engine commits must not merge')
     except SystemExit:
         pass
+    assert any('different engines' in x for x in L.merge([bundles], tmp / 'rep4', allow_mixed=True)['incomplete'])
     print('merge: 2 shard bundles → the workflow report + RESULTS.md; missing = crashed; one commit only')
 
 
@@ -218,41 +220,50 @@ def test_part_c_pack_judge_merge(tmp):
     assert set(out['ab']) == {pid} == set(out['house'])
     rec = json.loads((tmp / 'judged' / 'judgments.json').read_text())['judgments'][f'{pid}:engine']
     assert J.parse_judgment(rec, rec['judge']).weighted == 3 and rec['judge'] == 'anthropic:fake'
-    # the recorded format round-trips through the report's own decode
-    C.AB_JUDGMENTS = tmp / 'judged' / 'ab_judgments.json'
-    dec = C.decode_ab(pid, res['ab'])
+    # the recorded format round-trips through the report's own decode, for exactly the images that were judged
+    try:
+        (tmp / 'half').mkdir()
+        L.use_judgments(tmp / 'half')
+        raise AssertionError('a judge step that left no files must stop the merge')
+    except SystemExit as e:
+        assert 'render_judgments.json' in str(e)
+    L.use_judgments(tmp / 'judged')
+    sha = C.GR.file_sha256
+    hero = [sha(d / 'render_engine' / f'{pid}-engine-hero.png')]
+    seen = res['ab'] | {'sheet_sha256': sha(d / 'sheets' / f'{pid}_ab.jpg')}
+    views = [sha(d / 'render_engine' / f'{pid}-engine-{v}.png') for v in ('hero', 'top')]
+    assert C.fidelity_score(f'{pid}:engine', {'render_judge': {'views_sha256': views}})[:2] == (3, 'anthropic:fake')
+    score, _, why = C.fidelity_score(f'{pid}:engine', {'render_judge': {'views_sha256': ['a rebuilt view']}})
+    assert score is None and 'other images' in why, why
+    other = C.decode_ab(pid, seen | {'sheet_sha256': 'a rebuilt sheet'}, ['a rebuilt view'])
+    assert 'preferred' not in other and 'house' not in other and 'other images' in other['unjudged'], other
+    dec = C.decode_ab(pid, seen, hero)
     assert dec['preferred']['factory'] == A.order(pid)['A'] and dec['house']['finish'] == 4
     print(f'part C: c-pack → judge (6 calls on {pid}) → recorded format, blind file names')
 
 
-def test_cad_only_and_no_render_reach_the_job(tmp):
-    """--cad --cad-only --no-render (the scoreboard, Phase 0): run_job(cad=True, cad_only=True) and
-    guarded_job(final_render=False) through launch_gate.run; --cad-only alone is refused."""
+def test_options_reach_the_job(tmp):
+    """The default job is the product's full-CAD path; --no-render, --cad-judge none and --mesh-path change it."""
     import argparse
     import inspect
     seen = []
     orig = G.run
-    G.run = lambda d, src, out, vision, job_kwargs=None: seen.append(job_kwargs) or {'id': d}
+    G.run = lambda d, src, out, vision, job_kwargs=None, nonce=None: seen.append((job_kwargs, nonce)) or {'id': d}
+
+    def opts(**kw):
+        return L.run_options(argparse.Namespace(**({'mesh_path': False, 'no_render': False, 'cad_judge': 'session'} | kw)))
     try:
-        L.child('rg154', tmp, tmp, 'recorded', 10, 'ab', True, True, True)
-        L.child('rg154', tmp, tmp, 'recorded', 10, 'ab')
-        L.child('rg154', tmp, tmp, 'recorded', 10, 'ab', True, True, True, 'none')
+        L.main(['_child', '--id', 'rg154', '--src', str(tmp), '--out', str(tmp), '--nonce', 'n', '--job-kwargs',
+                json.dumps(opts(no_render=True, cad_judge='none'))])
     finally:
         G.run = orig
-    assert seen == [{'cad': True, 'cad_only': True, 'final_render': False}, None,
-                    {'cad': True, 'cad_only': True, 'final_render': False, 'judge': None}], seen
-    try:
-        L.run_shard(argparse.Namespace(cad=False, cad_only=True, shard=None, only='rg154', solo=False), 'ab')
-        raise AssertionError('--cad-only without --cad')
-    except SystemExit as e:
-        assert 'needs --cad' in str(e)
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'engine'))
+    assert seen == [({'cad': True, 'cad_only': True, 'final_render': False, 'judge': None}, 'n')], seen
+    assert opts() == {'cad': True, 'cad_only': True} and opts(mesh_path=True) == {}
     import job
     import retry
     assert 'cad_only' in inspect.signature(job.run_job).parameters
     assert 'final_render' in inspect.signature(retry.guarded_job).parameters
-    assert 'render_pending' in G.FAILURES
-    print('--cad --cad-only --no-render reach run_job and guarded_job')
+    print('options: full CAD by default; they reach run_job and guarded_job')
 
 
 if __name__ == '__main__':
@@ -265,7 +276,7 @@ if __name__ == '__main__':
         test_bundle_and_merge(Path(t))
     test_fetch_refuses_unknown_and_targets()
     with tempfile.TemporaryDirectory() as t:
-        test_cad_only_and_no_render_reach_the_job(Path(t))
+        test_options_reach_the_job(Path(t))
     with tempfile.TemporaryDirectory() as t:
         test_part_c_pack_judge_merge(Path(t))
     print('ok')

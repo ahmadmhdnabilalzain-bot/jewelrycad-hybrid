@@ -79,11 +79,12 @@ def test_run_and_report(tmp):
             {'status': 'failed', 'verify': {'failing': ['stone_seats', 'design_match']}},
             {'status': 'failed', 'phase': 'escalation', 'strategy': 'region_surface_pave'}],
             'follow_up': {'title': 't'}}
-    r = G.run('CB01', src, tmp / 'out' / 'CB01', guarded=fake)
+    nonce = 'run-1'
+    r = G.run('CB01', src, tmp / 'out' / 'CB01', guarded=fake, nonce=nonce)
     assert r['outcome'] == 'escalated' and r['escalation'] == ['region_surface_pave'], r
     assert seen['max_tripo_calls'] == 0 and seen['escalation_tripo_calls'] == 0 and seen['vision'] is not None
     assert seen['blocks'] and seen['spec_key'] == 'CB01'
-    r2 = G.run('H1', tmp / 'in' / 'H1', tmp / 'out' / 'H1', guarded=fake)
+    r2 = G.run('H1', tmp / 'in' / 'H1', tmp / 'out' / 'H1', guarded=fake, nonce=nonce)
     assert r2['outcome'] == 'not_runnable', r2
 
     def ok(*a, **kw):
@@ -91,9 +92,21 @@ def test_run_and_report(tmp):
     (tmp / 'in' / 'CB02').mkdir()
     for n in ('CB02.glb', 'CB02.input.png'):
         (tmp / 'in' / 'CB02' / n).write_bytes(b'x')
-    assert G.run('CB02', tmp / 'in' / 'CB02', tmp / 'out' / 'CB02', guarded=ok)['outcome'] == 'pass'
+    cb02 = tmp / 'in' / 'CB02'
+    clean = {'problems': [], 'stl_sha256': 'x'}
+    r3 = G.run('CB02', cb02, tmp / 'out' / 'CB02', guarded=ok, nonce=nonce, recheck=lambda d: clean)
+    assert r3['outcome'] == 'pass' and r3['delivery'] == clean and r3['run']['nonce'] == nonce, r3
+    # "delivered" is believed only when the files on disk pass again
+    bad = G.run('CB02', cb02, tmp / 'x', guarded=ok, recheck=lambda d: {'problems': ['watertight: open edges']})
+    assert bad['outcome'] == 'bad_delivery' and 'open edges' in bad['reason'], bad
+    assert G.run('CB02', cb02, tmp / 'x', guarded=ok)['outcome'] == 'bad_delivery'  # the job wrote no files at all
 
-    res = G.report(G.plan(), tmp / 'out', tmp / 'rep')
+    def lost_file(*a, **kw):
+        raise FileNotFoundError('delivery/ring.stl')
+    r4 = G.run('CB02', cb02, tmp / 'x', guarded=lost_file)
+    assert r4['outcome'] == 'crashed', r4  # a file the engine lost is a crash, not a missing input
+
+    res = G.report(G.plan() | {'run': G.GR.identity(nonce).as_dict()}, tmp / 'out', tmp / 'rep')
     a = res['parts']['A']
     assert res['verdict'] == 'FAIL' and a['pass'] == 1 and a['escalated'] == 1 and a['failures'] == 48, a
     # CB01 escalated, CB02 passed, H1 ran with no files (not_runnable); the other runnable designs left no result
@@ -104,6 +117,7 @@ def test_run_and_report(tmp):
     unrunnable = {d['id'] for d in G.plan()['designs'] if d['part'] == 'A' and not d['runnable']}
     assert all(r['outcome'] == 'not_runnable' for r in res['results'] if r['id'] in unrunnable)
     assert not res['parts']['B']['passed'] and res['parts']['B']['assembled'] == '0/15'
+    assert any('part B: 0 of 15' in x for x in res['incomplete']), res['incomplete']
     assert 'pave.freeform' in res['failing_blocks'] and 'CB02' not in sum(res['failing_blocks'].values(), [])
     iss = json.loads((tmp / 'rep' / 'issues.json').read_text())
     assert all(i['labels'] == ['follow-up', 'launch-gate'] for i in iss) and len({i['title'] for i in iss}) == len(iss)
@@ -114,11 +128,62 @@ def test_run_and_report(tmp):
     print(f"report: {res['verdict']}, part A {a['pass']}/{a['designs']} pass, {len(iss)} follow-up issues")
 
 
+def test_fresh_set_rules():
+    known = next(iter(G.benchmark_photo_hashes()))
+    kinds = ['piece.ring', 'piece.pendant', 'piece.earring']
+    good = {'min_designs': 15, 'frozen_at': 'HEAD', 'designs': [
+        {'id': f'F{i:02d}', 'blocks': [kinds[i % 3]], 'photo_sha256': f'{i:064d}'} for i in range(15)]}
+    assert G.fresh_problems(good, {'CB01'}) == []
+
+    def problems(**change):
+        d0 = change.pop('first', {})
+        f = good | change
+        return ' | '.join(G.fresh_problems(f | {'designs': [f['designs'][0] | d0] + f['designs'][1:]}, {'CB01'}))
+    assert '14 of 15' in problems(designs=good['designs'][:14])
+    assert '14 of 15' in problems(designs=good['designs'][:14], min_designs=3)  # the file cannot lower the minimum
+    assert 'piece types' in problems(designs=[d | {'blocks': ['piece.ring']} for d in good['designs']])
+    assert 'frozen_at is empty' in problems(frozen_at=None)
+    assert 'not in the history' in problems(frozen_at='0' * 40)
+    assert 'ids already used: CB01' in problems(first={'id': 'CB01'})
+    assert 'photos already used: F00' in problems(first={'photo_sha256': known})
+    assert 'no photo_sha256: F00' in problems(first={'photo_sha256': None})
+    print('fresh set: size, piece types, freeze commit, new ids and new photos are checked')
+
+
+def test_delivery_is_opened_again(tmp):
+    """The files on disk decide: a sound ring passes, the same ring with a hole, a wrong size, or no 3DM does not."""
+    import export as E
+    import trimesh
+    ring = trimesh.creation.torus(9.7, 1.0, major_sections=192, minor_sections=48)  # inner diameter 17.4 mm
+    job = tmp / 'job'
+    d = job / 'delivery'
+    d.mkdir(parents=True)
+
+    def deliver(mesh, target=17.4):
+        mesh.export(d / 'ring.stl')
+        (d / 'job_report.json').write_text(json.dumps({'output': {'files': {'stl': 'ring.stl'}}, 'steps': [],
+                                                       'order': {'category': 'ring', 'target_id_mm': target}}))
+        return ' | '.join(G.recheck_delivery(job)['problems'])
+    assert '3dm: no file delivered' in deliver(ring)
+    E.export_3dm(ring, [], [], {}, str(d / 'ring.3dm'))
+    assert deliver(ring) == '', deliver(ring)
+    assert 'ring_id' in deliver(ring, target=18.0)
+    torn = ring.copy()
+    torn.update_faces([i > 40 for i in range(len(ring.faces))])
+    assert 'watertight' in deliver(torn)
+    (d / 'ring.3dm').write_bytes(b'cut off')
+    assert '3dm: ring.3dm' in deliver(ring)
+    print('delivery: opened again from disk (castability, ring ID, closed solid, 3DM)')
+
+
 if __name__ == '__main__':
     test_plan()
+    test_fresh_set_rules()
     test_fetch_refuses_targets()
     test_rebuilt_form_judgments()
     test_every_runnable_design_has_a_judgment()
     with tempfile.TemporaryDirectory() as t:
         test_run_and_report(Path(t))
+    with tempfile.TemporaryDirectory() as t:
+        test_delivery_is_opened_again(Path(t))
     print('test_launch_gate: OK')

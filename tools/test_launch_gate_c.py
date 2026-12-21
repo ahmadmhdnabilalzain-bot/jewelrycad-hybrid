@@ -111,7 +111,7 @@ def test_run_compare_report(tmp, _):
         (out / 'job' / 'job_report.json').write_text(json.dumps({'status': 'delivered', 'attempts': [],
                                                                  'order': {'target_id_mm': 17.35}}))
         return {'status': 'delivered'}
-    r = C.run('rg154', src, designer, tmp / 'out' / 'rg154', engine_runner=fake_engine)
+    r = C.run('rg154', src, designer, tmp / 'out' / 'rg154', engine_runner=fake_engine, nonce='n')
     assert r['outcome'] in ('pass', 'worse'), r
     ax = r['axes']
     assert set(ax) == set(C.AXES), ax.keys()
@@ -123,15 +123,45 @@ def test_run_compare_report(tmp, _):
     assert not ax['detail']['ok'] and 'faces_per_mm2' in ax['detail']['why'], ax['detail']
     assert r['ab']['sheet'] and set(r['ab']['key'].values()) == {'engine', 'designer'}
     assert (tmp / 'out' / 'rg154' / 'sheets' / 'rg154_ab.jpg').exists()
-    nr = C.run('rg158', tmp / 'in' / 'rg158', designer, tmp / 'out' / 'rg158', engine_runner=fake_engine)
+    # a job that ended without a delivery fails, even when its closest attempt measures as well as the designer
+    good = r | {'axes': {k: v | {'ok': True} for k, v in ax.items()}}
+    assert C.pair_outcome(good) == 'pass'
+    for status in ('escalated', 'declined', 'render_pending', None):
+        assert C.pair_outcome(good | {'job': r['job'] | {'status': status}}) == 'not_delivered', status
+        assert C.pair_outcome({'job': r['job'] | {'status': status}}) == 'not_delivered', status   # a holdout
+    assert C.pair_outcome(good | {'job': r['job'] | {'seconds': 3601}}) == 'over_time'
+    assert C.pair_outcome({'job': r['job']}) == 'engine_only'
+    nr = C.run('rg158', tmp / 'in' / 'rg158', designer, tmp / 'out' / 'rg158', engine_runner=fake_engine, nonce='n')
     assert nr['outcome'] == 'not_runnable', nr
-    rep = C.report(C.plan(), tmp / 'out', tmp / 'report')
+    rep = C.report(C.plan() | {'run': r['run']}, tmp / 'out', tmp / 'report')
     assert rep['verdict'] == 'FAIL' and rep['counts']['worse'] == 1, rep['counts']
     assert rep['counts']['not_runnable'] >= 16 and rep['failures'] == len(rep['results']), rep['counts']
     md = (tmp / 'report' / 'PART_C_REPORT.md').read_text()
     assert 'Launch gate part C: **FAIL**' in md and '| rg154 |' in md
     print(f"run: rg154 {r['outcome']} (failing axes: {[k for k, v in ax.items() if not v['ok']]}); "
           f"report {rep['verdict']}, {rep['failures']} failures")
+
+
+def test_verdict_needs_live_judgments_of_every_pair(tmp):
+    """PASS only when every pair passed and the live judge judged every one of these outputs."""
+    run = {'nonce': 'n', 'engine_sha': 'abc', 'engine_tree': 't', 'dirty': False}
+    live = 'anthropic:x'
+
+    def verdict(judge=live, preferred='engine', house=True, drop=(), **row):
+        axes = {a: {'ok': True, 'why': '', 'engine': 1, 'designer': 1, 'judges': [judge, judge]} for a in C.AXES}
+        ab = {'preferred': dict.fromkeys(('factory', 'buyer', 'finish'), preferred), 'judge': judge,
+              'house': {'indistinguishable': house, 'judge': judge}}
+        got = {p['id']: {'id': p['id'], 'kind': p['kind'], 'piece': p['piece'], 'outcome': 'pass', 'run': run,
+                         'conditions': C.GR.LAUNCH_CONDITIONS, 'axes': axes,
+                         'ab': {k: v for k, v in ab.items() if k not in drop}} | row for p in C.plan()['pairs']}
+        res = C.build_report(C.plan() | {'run': run}, got, tmp / 'v')
+        return res['verdict'], ' '.join(res['incomplete'] + res['broken_rules'])
+    assert verdict() == ('PASS', '')
+    assert verdict(judge='session')[0] == 'INCOMPLETE' and 'live judge' in verdict(judge='session')[1]
+    assert verdict(drop=('house',))[0] == 'INCOMPLETE' and verdict(drop=('preferred',))[0] == 'INCOMPLETE'
+    assert verdict(preferred='designer')[0] == 'FAIL' and verdict(house=False)[0] == 'FAIL'
+    assert verdict(outcome='engine_only')[0] == 'INCOMPLETE' and verdict(outcome='not_delivered')[0] == 'FAIL'
+    print('part C verdict: PASS only on live judgments of every compared pair')
 
 
 def test_recorded_judgments_decode(tmp):
@@ -150,5 +180,6 @@ if __name__ == '__main__':
     test_ab_order_and_sheet(tmp)
     test_house_reference()
     test_recorded_judgments_decode(tmp)
+    test_verdict_needs_live_judgments_of_every_pair(tmp)
     test_run_compare_report(tmp, None)
     print('launch_gate part C: all checks passed')
