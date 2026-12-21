@@ -1470,6 +1470,15 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     els = {e["name"]: e for e in d["elements"]}
     report: list = []
     asm = Assembly(meta={"intent": {k: d.get(k) for k in ("piece", "id_mm", "karat", "symmetry")}})
+    if any(e["template"] == "head.dome_plate" for e in d["elements"]):
+        # an oval dome ring (track J): plate, rim, gallery fans, shank and rosette from cad.dome, one chart solid each
+        from cad import dome as DM
+        asm.add(*DM.build_from_intent(d, report))
+        asm.meta["mesh_post"] = "cad.dome.finish_mesh"  # chart solids: no wide facet beside a turning edge
+        asm.meta["report"] = report
+        asm.meta["seconds"] = round(time.time() - t0, 1)
+        return asm, {"report": report, "parts": [p.name for p in asm.parts], "stones": len(asm.stones()),
+                     "seconds": asm.meta["seconds"]}
     bands = build_bands(d, report)
     asm.add(*bands)
     frames, seated = {}, set()
@@ -1673,11 +1682,17 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
         raise PlanGap(f"the assembly is not a solid: {man.status()}")
     # long thin triangles (a swept band's flat side, up to 2 mm) take their smooth-shading normal from the edge round
     # they end on: the render streaked every flat side like a comb (H2, H1). Splitting edges keeps the shape exact
-    man = man.refine_to_length(MAX_EDGE_MM)
+    man = man.refine_to_length(float(asm.meta.get("max_edge_mm") or MAX_EDGE_MM))
     parts = sorted(man.decompose(), key=lambda q: -q.volume())
     # a loose piece under DEBRIS_MM3 holds nothing (a post's end a seat cut through): dropped, recorded; a larger one
     # is a real second body and stays, for the job's one-body check to flag
     keep = [parts[0]] + [q for q in parts[1:] if q.volume() >= DEBRIS_MM3]
     asm.meta["debris_mm3"] = [round(q.volume(), 3) for q in parts[1:] if SPECK_MM3 <= q.volume() < DEBRIS_MM3]
     man = m3d.Manifold.batch_boolean(keep, m3d.OpType.Add) if len(keep) > 1 else keep[0]
-    return seats.manifold_to_trimesh(man)
+    mesh = seats.manifold_to_trimesh(man)
+    post = asm.meta.get("mesh_post")
+    if post:  # a builder's own finishing of its tessellation (named, so the meta stays plain data)
+        import importlib
+        mod, fn = post.rsplit(".", 1)
+        mesh = getattr(importlib.import_module(mod), fn)(mesh)
+    return mesh

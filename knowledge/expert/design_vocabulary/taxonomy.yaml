@@ -324,6 +324,7 @@ heads:
   head.shared_prong: {name: Shared-prong row, definition: "Row of stones with U-prong bars between neighbours.", sources: [repo.group_classic]}
   head.bar: {name: Bar, definition: "Straight bar carrying a row of bead-set stones.", sources: [repo.group_classic]}
   head.signet_table: {name: Signet table, definition: "Flat or domed plate for engraving/relief.", sources: [repo.group_classic]}
+  head.dome_plate: {name: Oval dome plate, definition: "Bombe or saddle oval plate over a flared gallery onto a tapered shank, pierced or carved with a motif, often a rosette centrepiece (cocktail / signet).", sources: [repo.takim6, repo.group_classic]}
   head.dome_pave: {name: Pave dome, definition: "Dome of pave tiles.", sources: [repo.group_figurative]}
   head.figurative: {name: Figurative head, definition: "Sculpted figure replaces the head.", sources: [repo.group_figurative]}
   head.none_band: {name: No head (band), definition: "Band ornament only.", sources: [repo.group_figurative]}
