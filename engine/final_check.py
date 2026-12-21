@@ -1,0 +1,578 @@
+"""The final gate: the files the customer receives, read back from disk and measured.
+
+    rep = check_files('ring.stl', 'ring.3dm', expected, manifest='ring_manifest.json', spec_pdf='ring_spec.pdf')
+    rep.passed, rep.failing, rep.text(), rep.to_dict()
+
+engine/verify.py runs it on every finished job; nothing is delivered without it. It trusts no step report: every number
+is measured on the written STL and 3DM, after the last export step. A check whose input is missing FAILS with "not
+measured"; it is never skipped and never passes. Builders call check_mesh (or one of its parts: check_bodies,
+check_band, check_stones) on their own metal before export and get the same rules.
+
+What is measured, and the verify check each result counts under (Result.group):
+
+    watertight    stl.closed        the STL as a reader welds it: no open, non-manifold or degenerate geometry
+                  bodies            loose solids against the number the order asks for (ring 1, earring pair 2, ...)
+                  voids             sealed hollows (trapped resin, weight that is not there)
+                  overlap           metal covered twice by overlapping shells, or a shell turned inside out
+                  3dm.*             the 3DM's metal is the STL's: volume, bounding box, bodies
+    ring_id       ring.size         largest circle that fits through the hole over the full width, against the order
+    castability   band.closed       metal at every angle round the finger (an open shank must be declared)
+                  band.thickness    the band's radial thickness at every degree: the thinnest place, not a median
+                  band.width        the band's width there, at half its thickness
+    weight        weight.claim      the grams quoted, against the STL's volume x the ordered alloy AND colour
+                  weight.volume     the delivered volume against the builder's intended one, when it declares one
+    stone_seats   stones.count      stones in the files against the photo READING (not the plan)
+                  stones.main       the centre stone is among them, not only the small ones
+                  stones.files      the gems in the 3DM are the ones in the manifest
+                  stones.seated     every stone: girdle supported all round, held, not sunk, culet free, no clash
+
+Frame: mm, finger axis +Y, head +Z (the delivery convention; pipeline.canonicalise).
+"""
+from __future__ import annotations
+
+import json
+import math
+import sys
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+import numpy as np
+import trimesh
+
+ENGINE = Path(__file__).resolve().parent
+sys.path.insert(0, str(ENGINE))
+
+import castability as CA  # noqa: E402
+import export as E  # noqa: E402
+import mesh_rays as MR  # noqa: E402
+import shank as S  # noqa: E402
+import weight as W  # noqa: E402
+
+PASS, WARN, FAIL = 'pass', 'warn', 'fail'
+GROUPS = ('watertight', 'ring_id', 'castability', 'weight', 'stone_seats')
+
+ID_TOL_MM = 0.05            # PLAN §2 step 7: ring size +-0.05 mm
+OVERLAP_MM3 = 0.02          # two rays' worth of doubled metal: above the lattice's own noise (0 on a clean solid)
+VOLUME_REL = 0.002          # STL against 3DM: the same mesh written twice (float32 in the STL)
+BBOX_MM = 0.01
+CLAIM_REL, CLAIM_G = 0.01, 0.02     # the quoted grams are rounded to 0.01 g
+INTENT_REL = 0.15           # delivered volume against the builder's intent (JUDGE-19)
+GEM_BBOX_MM = 0.05          # a gem in the 3DM against its place in the manifest (a round gem's B-Rep is exact)
+HEAD_HALF_DEG = 35.0        # the sector under the head: the band may narrow there
+HEAD_BAND = {'warn': 0.90, 'fail': 0.60}      # CONVENTIONS §2: 0.9 under the head; openwork rails 0.6
+RAIL_BAND = {'warn': 0.60, 'fail': 0.51}      # CONVENTIONS §2: openwork rails 0.6; less castability.PROVEN_MARGIN
+BAND_REACH_MM = 2.5         # metal starting this close to the finger hole belongs to the band
+SOLID_COVER = 0.70          # castability.classify_regions: a shank whose bottom 60 deg is 70 % metal is solid
+RAY_STEP_MM = 0.10
+RAY_DEG = 0.5
+COUNT_EYE_MAX = 20          # PLAN Phase 2: counts up to 20 are read within 10 %
+CULET_R_MM = 0.05
+
+
+# ---------------------------------------------------------------- what is asked, what is found
+
+@dataclass
+class ReadStones:
+    """One stone group of the photo reading (design_spec.StoneGroup). size: any unit, the same for all groups."""
+    role: str
+    shape: str
+    count: int
+    size: float | None = None
+
+
+@dataclass
+class Expected:
+    """What the order and the reading ask for. None = nobody said: the check that needs it fails."""
+    category: str | None
+    bodies: int | None
+    inner_diameter_mm: float | None = None
+    karat: str | None = None
+    colour: str | None = None
+    stones: list[ReadStones] | None = None
+    grams: float | None = None                   # the weight quoted for this file, in the ordered alloy
+    volume_mm3: float | None = None              # the builder's intended volume, when it has one
+    declared_voids_mm3: list[float] = field(default_factory=list)
+    open_shank: bool = False
+    scale: float = 1.0                           # shrink factor written into the STL
+
+
+@dataclass
+class Result:
+    name: str
+    group: str
+    status: str
+    value: object = None
+    limit: object = None
+    unit: str = ''
+    source: str = ''
+    where: str = ''
+    reason: str = ''
+
+    @property
+    def ok(self) -> bool:
+        return self.status in (PASS, WARN)
+
+    def line(self) -> str:
+        got = '' if self.value is None else f' {_num(self.value)}{self.unit and " " + self.unit}'
+        lim = '' if self.limit is None else f' (limit {_num(self.limit)}{self.unit and " " + self.unit}'
+        lim += f'; {self.source})' if lim and self.source else ')' if lim else ''
+        return f'{self.name}:{got}{lim}{" at " + self.where if self.where else ""}{": " + self.reason if self.reason else ""}'
+
+
+@dataclass
+class Report:
+    results: list[Result]
+    seconds: float = 0.0
+    files: dict = field(default_factory=dict)
+
+    @property
+    def passed(self) -> bool:
+        return bool(self.results) and all(r.ok for r in self.results)
+
+    @property
+    def failing(self) -> list[Result]:
+        return [r for r in self.results if not r.ok]
+
+    def group(self, name) -> list[Result]:
+        return [r for r in self.results if r.group == name]
+
+    def to_dict(self) -> dict:
+        return {'passed': self.passed, 'seconds': round(self.seconds, 1), 'files': self.files,
+                'results': [_plain(asdict(r)) for r in self.results]}
+
+    def text(self) -> str:
+        return '\n'.join(f'{r.status.upper():4s} {r.line()}' for r in self.results)
+
+
+def _num(x):
+    return f'{x:.3f}'.rstrip('0').rstrip('.') if isinstance(x, (float, np.floating)) else str(x)
+
+
+def _plain(o):
+    if isinstance(o, dict):
+        return {k: _plain(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_plain(v) for v in o]
+    return o.item() if isinstance(o, np.generic) else o
+
+
+def _xyz(p) -> str:
+    return '(' + ', '.join(f'{float(v):.2f}' for v in p) + ')'
+
+
+def not_measured(name, group, why) -> Result:
+    return Result(name, group, FAIL, reason=f'not measured: {why}')
+
+
+# ---------------------------------------------------------------- reading the files
+
+def read_stl(path, scale: float = 1.0) -> trimesh.Trimesh:
+    """The STL as the factory's software welds it (export.snap_weld), at true size."""
+    m = E.snap_weld(trimesh.load(path, file_type='stl', force='mesh', process=False), drop=False)
+    if scale != 1.0:
+        m.apply_scale(1.0 / scale)
+    return m
+
+
+@dataclass
+class ThreeDM:
+    metal: trimesh.Trimesh | None
+    gems: list[np.ndarray]      # each gem's bounding box, 2 x 3
+
+
+def read_3dm(path) -> ThreeDM:
+    import rhino3dm
+    f = rhino3dm.File3dm.Read(str(path))
+    if f is None:
+        raise OSError(f'{path} does not open as a 3DM')
+    layers = {lay.Index: lay.FullPath for lay in f.Layers}
+    metal, gems = [], []
+    for o in f.Objects:
+        layer = layers.get(o.Attributes.LayerIndex)
+        if layer == 'Metal':
+            metal.append(_from_rhino(o.Geometry))
+        elif layer == 'Stones':
+            b = o.Geometry.GetBoundingBox()
+            gems.append(np.array([[b.Min.X, b.Min.Y, b.Min.Z], [b.Max.X, b.Max.Y, b.Max.Z]]))
+    whole = None if not metal else metal[0] if len(metal) == 1 else trimesh.util.concatenate(metal)
+    return ThreeDM(None if whole is None else E.snap_weld(whole, drop=False), gems)
+
+
+def _from_rhino(g) -> trimesh.Trimesh:
+    v = np.array([(p.X, p.Y, p.Z) for p in g.Vertices])
+    f = np.array([g.Faces[i] for i in range(len(g.Faces))])
+    quad = f[:, 2] != f[:, 3]
+    return trimesh.Trimesh(v, np.vstack([f[:, :3], f[quad][:, [0, 2, 3]]]), process=False)
+
+
+# ---------------------------------------------------------------- bodies, voids, overlaps
+
+@dataclass
+class Shells:
+    volume: np.ndarray      # signed, per connected shell
+    centre: np.ndarray
+
+    @classmethod
+    def of(cls, m: trimesh.Trimesh) -> 'Shells':
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import connected_components
+        f = np.asarray(m.faces)
+        e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]]])
+        n = len(m.vertices)
+        lab = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)), directed=False)[1]
+        _, k = np.unique(lab[f[:, 0]], return_inverse=True)
+        t = np.asarray(m.triangles)
+        t0 = t - np.asarray(m.vertices).mean(0)     # volumes about the middle: no cancellation of large terms
+        vol = np.bincount(k, np.einsum('ij,ij->i', t0[:, 0], np.cross(t0[:, 1], t0[:, 2])) / 6)
+        cnt = np.bincount(k)
+        return cls(vol, np.column_stack([np.bincount(k, t[:, :, i].mean(1)) / cnt for i in range(3)]))
+
+    @property
+    def bodies(self) -> int:
+        return int((self.volume > 0).sum())
+
+
+def check_bodies(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
+    """Loose solids, sealed voids and metal counted twice."""
+    sh = Shells.of(metal)
+    out = [_bodies(sh, expected), _voids(sh, expected)]
+    cross, xy = MR.lattice(np.asarray(metal.triangles), RAY_STEP_MM)
+    ray, lo, hi, wind = cross.spans()
+    odd = (wind > 1) | (wind < 0)
+    doubled = float((hi - lo)[odd].sum()) * RAY_STEP_MM ** 2
+    where = ''
+    if odd.any():
+        i = np.flatnonzero(odd)[np.argmax((hi - lo)[odd])]
+        where = _xyz([*xy[ray[i]], (lo[i] + hi[i]) / 2])
+    out.append(Result('overlap', 'watertight', PASS if doubled <= OVERLAP_MM3 else FAIL, doubled, OVERLAP_MM3, 'mm3',
+                      'one closed shell per cast part (engine_defaults.yaml)', where,
+                      '' if doubled <= OVERLAP_MM3 else 'shells overlap or are inside out: the metal must be one union'))
+    return out
+
+
+def _bodies(sh: Shells, expected: Expected) -> Result:
+    if expected.bodies is None:
+        return not_measured('bodies', 'watertight', f'nobody declared how many cast solids this {expected.category} has '
+                            f'(the file holds {sh.bodies})')
+    ok = sh.bodies == expected.bodies
+    order = np.argsort(-sh.volume)[:sh.bodies]
+    loose = [f'{sh.volume[i]:.3f} mm3 at {_xyz(sh.centre[i])}' for i in order[expected.bodies:]]
+    return Result('bodies', 'watertight', PASS if ok else FAIL, sh.bodies, expected.bodies, '',
+                  f'the order: {expected.category}', '; '.join(loose[:4]),
+                  '' if ok else 'loose parts in the file' if loose else 'parts are missing or fused together')
+
+
+def _voids(sh: Shells, expected: Expected) -> Result:
+    limit, _ = CA.proven_max('print.cavity_mm3', 1e-3)
+    left = sorted(expected.declared_voids_mm3)
+    bad = []
+    for i in np.flatnonzero(sh.volume < -limit):
+        hit = next((d for d in left if abs(d + sh.volume[i]) <= max(0.05 * d, limit)), None)
+        if hit is None:
+            bad.append(i)
+        else:
+            left.remove(hit)
+    worst = float(-sh.volume[bad].min()) if bad else 0.0
+    return Result('voids', 'watertight', FAIL if bad else PASS, worst, limit, 'mm3',
+                  'castability_proven.json print.cavity_mm3',
+                  '; '.join(f'{-sh.volume[i]:.3f} mm3 at {_xyz(sh.centre[i])}' for i in bad[:4]),
+                  'sealed hollow: resin stays trapped in it' if bad else '')
+
+
+def check_closed(topo: dict) -> Result:
+    """The written STL's topology (export.stl_topology); the number of bodies is judged by `bodies`."""
+    why = E.stl_ok(topo, E.STL_INTEGRITY | {'bodies': topo['bodies']})
+    return Result('stl.closed', 'watertight', FAIL if why else PASS, topo['nonmanifold'] + topo['boundary'], 0,
+                  'bad edges', 'export.STL_INTEGRITY', '', '; '.join(why))
+
+
+# ---------------------------------------------------------------- the finger hole and the band
+
+@dataclass
+class Band:
+    """The band as rays from the finger axis see it: thickness[angle, width position], 0 where there is no metal."""
+    id_mm: float
+    centre: np.ndarray      # x, z of the finger hole
+    theta: np.ndarray
+    thickness: np.ndarray
+    y: np.ndarray
+
+    @property
+    def per_angle(self) -> np.ndarray:
+        return self.thickness.max(1)
+
+    @property
+    def width(self) -> np.ndarray:
+        half = 0.5 * self.per_angle[:, None]
+        return ((self.thickness >= half) & (self.thickness > 0)).sum(1) * RAY_STEP_MM
+
+    @property
+    def solid(self) -> bool:
+        """Solid shank, or openwork: castability's rule on the bottom 60 degrees."""
+        bottom = self.thickness[_off(self.theta, -math.pi / 2) <= math.radians(30)] > 0
+        used = bottom.any(0)
+        return bool(used.any()) and bottom[:, np.flatnonzero(used)[0]:np.flatnonzero(used)[-1] + 1].mean() >= SOLID_COVER
+
+    def at(self, i) -> str:
+        r = self.id_mm / 2 + 0.5 * self.per_angle[i]
+        c, s = math.cos(self.theta[i]), math.sin(self.theta[i])
+        row = self.thickness[i]
+        y = float(self.y[row.argmax()]) if row.any() else 0.0
+        return (f'{math.degrees(_off(self.theta[i], math.pi / 2)):.0f} deg from the head, '
+                f'{_xyz([self.centre[0] + r * c, y, self.centre[1] + r * s])}')
+
+
+def _off(theta, ref):
+    return np.abs((theta - ref + math.pi) % (2 * math.pi) - math.pi)
+
+
+def _inner_wall(grid: MR.RadialGrid) -> np.ndarray:
+    """The nearest metal at each angle over the full width, as x, z points."""
+    ray, start, _ = grid.crossings.runs()
+    r = np.full(len(grid.theta), np.inf)
+    np.minimum.at(r, ray // len(grid.y), start)
+    ok = np.isfinite(r)
+    return np.column_stack([r * np.cos(grid.theta), r * np.sin(grid.theta)])[ok]
+
+
+def measure_band(metal: trimesh.Trimesh) -> Band | None:
+    """None when there is no finger hole on the +Y axis."""
+    tri = np.asarray(metal.triangles, float)
+    centre = np.zeros(2)
+    for deg in (2.0, RAY_DEG):      # find the hole's middle, then measure from there
+        grid = MR.radial(tri - [centre[0], 0.0, centre[1]], math.radians(deg), RAY_STEP_MM)
+        wall = _inner_wall(grid)
+        if len(wall) < 3 or np.hypot(*wall.T).min() <= 0:
+            return None
+        hole = S._mic_2d(wall, start=np.zeros(2))
+        if hole is None:
+            return None
+        if deg != RAY_DEG:
+            centre = np.asarray(hole[0], float)
+    ray, start, end = grid.crossings.runs()
+    near = start <= hole[1] + BAND_REACH_MM
+    t = np.zeros(grid.shape)
+    np.maximum.at(t, (ray[near] // len(grid.y), ray[near] % len(grid.y)), (end - start)[near])
+    return Band(2 * float(hole[1]), centre + hole[0], grid.theta, t, grid.y)
+
+
+def check_band(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
+    """Ring size, and the band's thinnest and narrowest place over the full 360 degrees."""
+    band = measure_band(metal)
+    if band is None:
+        why = 'no finger hole on the +Y axis'
+        return [not_measured('ring.size', 'ring_id', why), not_measured('band.thickness', 'castability', why)]
+    return [_ring_size(band, expected), *_band_section(band, expected)]
+
+
+def _ring_size(band: Band, expected: Expected) -> Result:
+    target = expected.inner_diameter_mm
+    if target is None:
+        return not_measured('ring.size', 'ring_id', 'the order has no inner diameter')
+    err = band.id_mm - target
+    ok = abs(err) <= ID_TOL_MM
+    return Result('ring.size', 'ring_id', PASS if ok else FAIL, band.id_mm, target, 'mm', f'the order, +-{ID_TOL_MM} mm',
+                  '', f'inner diameter {err:+.3f} mm off')
+
+
+def _band_section(band: Band, expected: Expected) -> list[Result]:
+    t, w = band.per_angle, band.width
+    gap = t <= 0
+    out = [Result('band.closed', 'castability', PASS if not gap.any() or expected.open_shank else FAIL,
+                  float(gap.mean() * 360), 0.0, 'deg', 'the reading: closed shank' if not expected.open_shank
+                  else 'the reading: open shank', band.at(int(np.flatnonzero(gap).mean())) if gap.any() else '',
+                  'no metal round the finger there' if gap.any() else '')]
+    floor, _ = CA.proven_min('thickness.shank_solid', CA.THRESHOLDS['shank']['fail'])
+    solid = band.solid
+    shank = {'warn': CA.THRESHOLDS['shank']['warn'], 'fail': floor} if solid else RAIL_BAND
+    source = "castability.THRESHOLDS['shank']" if solid else 'CONVENTIONS §2, openwork rails'
+    head = _off(band.theta, math.pi / 2) <= math.radians(HEAD_HALF_DEG)
+    zones = [(~head & ~gap, shank, source, ''),
+             (head & ~gap, HEAD_BAND if solid else RAIL_BAND, 'CONVENTIONS §2, under the head', '.head')]
+    for name, val in (('band.thickness', t), ('band.width', w)):
+        for zone, limits, src, tag in zones:
+            if zone.any():
+                out.append(_thinnest(name + tag, band, val, zone, limits, src))
+    return out
+
+
+def _thinnest(name, band: Band, val, zone, limits, source) -> Result:
+    i = np.flatnonzero(zone)[np.argmin(val[zone])]
+    v = float(val[i])
+    status = FAIL if v < limits['fail'] - CA_TOL_MM else WARN if v < limits['warn'] - CA_TOL_MM else PASS
+    under = int((val[zone] < limits['warn'] - CA_TOL_MM).sum() * RAY_DEG)
+    return Result(name, 'castability', status, v, limits['fail'] if status == FAIL else limits['warn'], 'mm', source,
+                  band.at(i), '' if status == PASS else f'under {limits["warn"]} mm over {under} deg of the band')
+
+
+CA_TOL_MM = 0.005           # karat.TOL_MM: a wall at the floor is not under it (tessellation)
+
+
+# ---------------------------------------------------------------- weight
+
+def check_weight(volume_mm3: float, expected: Expected) -> list[Result]:
+    out = []
+    if not expected.karat or not expected.colour or expected.grams is None:
+        missing = [n for n, v in (('karat', expected.karat), ('gold colour', expected.colour),
+                                  ('quoted grams', expected.grams)) if not v]
+        out.append(not_measured('weight.claim', 'weight', f'no {", ".join(missing)}'))
+    else:
+        g = W.weight_g(volume_mm3, expected.karat, expected.colour)
+        tol = max(CLAIM_G, CLAIM_REL * g)
+        ok = abs(g - expected.grams) <= tol
+        rho = W.density(expected.karat, expected.colour)
+        out.append(Result('weight.claim', 'weight', PASS if ok else FAIL, expected.grams, g, 'g',
+                          f'{volume_mm3:.1f} mm3 x {rho} g/cm3 ({expected.karat} {expected.colour}, weight.density)', '',
+                          '' if ok else f'the quoted weight is {expected.grams - g:+.2f} g off the file'))
+    if expected.volume_mm3:
+        rel = volume_mm3 / expected.volume_mm3 - 1
+        ok = abs(rel) <= INTENT_REL
+        out.append(Result('weight.volume', 'weight', PASS if ok else FAIL, volume_mm3, expected.volume_mm3, 'mm3',
+                          f"the builder's intended volume, +-{INTENT_REL:.0%}", '', f'{rel:+.1%}'))
+    return out
+
+
+# ---------------------------------------------------------------- stones
+
+def count_tolerance(n: int) -> int:
+    """How far the number of stones may be from the reading: PLAN Phase 2 (10 % up to 20), then stone_count.COUNT_TOL."""
+    import stone_count
+    return math.floor(0.10 * n) if n <= COUNT_EYE_MAX else math.floor(stone_count.COUNT_TOL * n)
+
+
+def check_stones(metal: trimesh.Trimesh, stones: list | None, reading: list[ReadStones] | None) -> list[Result]:
+    """The stones placed (export.Stone) against the reading, and each one's seat in the metal."""
+    if reading is None:
+        return [not_measured('stones.count', 'stone_seats', 'no photo reading to count against')]
+    if stones is None:
+        return [not_measured('stones.count', 'stone_seats', 'no stone placements delivered')]
+    read = sum(g.count for g in reading)
+    tol = count_tolerance(read)
+    ok = abs(len(stones) - read) <= tol
+    out = [Result('stones.count', 'stone_seats', PASS if ok else FAIL, len(stones), read, 'stones',
+                  f'the photo reading, +-{tol}', '', '' if ok else f'{len(stones) - read:+d} stones')]
+    out += _main_stone(stones, reading)
+    if stones:
+        out += _seated(metal, stones)
+    return out
+
+
+def _main_stone(stones, reading) -> list[Result]:
+    """Among many small stones the total cannot show that the centre is missing: the reading's centre must stand out
+    of the delivered sizes as it does in the photo."""
+    centre = [g for g in reading if g.role == 'centre' and g.size]
+    others = [g.size for g in reading if g.role != 'centre' and g.size]
+    if not centre or not others or not stones:
+        return []
+    ratio = min(g.size for g in centre) / max(others)
+    want = sum(g.count for g in centre)
+    if ratio < 1.5 or want >= sum(g.count for g in reading) / 2:
+        return []
+    width = np.array([min(s.dims) for s in stones])
+    big = int((width >= np.median(width) * math.sqrt(ratio)).sum())
+    return [Result('stones.main', 'stone_seats', PASS if big >= want else FAIL, big, want, 'stones',
+                   f'the photo reading: the centre is {ratio:.1f}x the others', '',
+                   '' if big >= want else 'the centre stone is missing or far too small')]
+
+
+def _seated(metal, stones) -> list[Result]:
+    from cad import quality as Q
+    man = E._manifold(metal)
+    if man.status() != E.manifold3d.Error.NoError:
+        return [not_measured('stones.seated', 'stone_seats', f'the metal is no closed solid ({man.status()})')]
+    rejects = Q.stone_checks(man, stones)['rejects'] + _buried_culets(man, stones)
+    if not rejects:
+        return [Result('stones.seated', 'stone_seats', PASS, len(stones), len(stones), 'stones', 'cad.quality.STONE')]
+    return [Result('stones.seated', 'stone_seats', FAIL, r['value'], r['bar'], r['unit'].strip(), 'cad.quality.STONE',
+                   _xyz(r['where']) if isinstance(r['where'], list) else r['where'], r['what']) for r in rejects]
+
+
+def _buried_culets(man, stones) -> list[dict]:
+    import manifold3d as m3d
+    from cad import quality as Q
+    out = []
+    for k, s in enumerate(stones):
+        if 'cabochon' in s.shape:   # a flat back rests on its metal
+            continue
+        d = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
+        v = np.asarray(E.gem_mesh(s).vertices)
+        tip = v[np.argmin(v @ d)]
+        ball = m3d.Manifold.sphere(CULET_R_MM, 12).translate(tip.tolist())
+        share = (man ^ ball).volume() / ball.volume()
+        if share > 0.5:
+            out.append(Q.reject('stones', f'stone {k} ({s.name}) culet buried in metal', tip, round(100 * share), 50, ' %'))
+    return out
+
+
+# ---------------------------------------------------------------- the two files against each other
+
+def check_3dm(metal: trimesh.Trimesh, three: ThreeDM, stones: list | None) -> list[Result]:
+    if three.metal is None:
+        return [not_measured('3dm.metal', 'watertight', 'no metal on the 3DM\'s Metal layer')]
+    a, b = Shells.of(metal), Shells.of(three.metal)
+    va, vb = float(a.volume.sum()), float(b.volume.sum())
+    rel = abs(vb / va - 1) if va else math.inf
+    box = np.abs(np.asarray(metal.bounds) - three.metal.bounds)
+    same = 'the STL of the same delivery'
+    out = [Result('3dm.volume', 'watertight', PASS if rel <= VOLUME_REL else FAIL, vb, va, 'mm3', same, '',
+                  '' if rel <= VOLUME_REL else f'{rel:.2%} apart'),
+           Result('3dm.size', 'watertight', PASS if box.max() <= BBOX_MM else FAIL, float(box.max()), BBOX_MM, 'mm', same,
+                  '', '' if box.max() <= BBOX_MM else 'the bounding boxes differ'),
+           Result('3dm.bodies', 'watertight', PASS if a.bodies == b.bodies else FAIL, b.bodies, a.bodies, '', same)]
+    if stones is not None:
+        out.append(_gems_match(three.gems, stones))
+    return out
+
+
+def _gems_match(gems, stones) -> Result:
+    src = 'the manifest\'s stone_placements'
+    if len(gems) != len(stones):
+        return Result('stones.files', 'stone_seats', FAIL, len(gems), len(stones), 'gems in the 3DM', src)
+    worst, where = 0.0, ''
+    for box, s in zip(gems, stones):
+        off = float(np.abs(box - E.gem_mesh(s).bounds).max())
+        if off > worst:
+            worst, where = off, f'{s.name} {_xyz(s.position)}'
+    ok = worst <= GEM_BBOX_MM
+    return Result('stones.files', 'stone_seats', PASS if ok else FAIL, worst, GEM_BBOX_MM, 'mm', src, '' if ok else where)
+
+
+# ---------------------------------------------------------------- the gate
+
+def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) -> list[Result]:
+    """Every measurement that needs the metal and the stones only (a builder's own metal before export)."""
+    out = check_bodies(metal, expected)
+    if expected.category is None:
+        out.append(not_measured('ring.size', 'ring_id', 'the kind of piece is unknown'))
+    elif expected.category == 'ring':
+        out += check_band(metal, expected)
+    out += check_weight(float(Shells.of(metal).volume.sum()), expected)
+    return out + check_stones(metal, stones, expected.stones)
+
+
+def placements(manifest: dict | None) -> list | None:
+    """The delivered stones (export.Stone) of a manifest, or None when it lists none at all."""
+    rows = (manifest or {}).get('stone_placements')
+    if rows is None:
+        return None
+    return [E.Stone(r['shape'], tuple(r['size_mm']), tuple(r['position']), tuple(r['direction']), r['setting'],
+                    r['x_axis'] and tuple(r['x_axis']), r['material']) for r in rows]
+
+
+def check_files(stl, threedm, expected: Expected, *, manifest=None) -> Report:
+    """The gate on the files on disk. A file that is missing or does not open is a failed result, not an exception."""
+    t0 = time.time()
+    out, files = [], {'stl': stl and Path(stl).name, '3dm': threedm and Path(threedm).name}
+    if not stl or not Path(stl).exists():
+        return Report([not_measured('stl.closed', 'watertight', 'no STL delivered')], time.time() - t0, files)
+    out.append(check_closed(E.stl_topology(stl)))
+    metal = read_stl(stl, expected.scale)
+    man = json.loads(Path(manifest).read_text()) if manifest and Path(manifest).exists() else None
+    stones = placements(man)
+    out += check_mesh(metal, expected, stones)
+    if not threedm or not Path(threedm).exists():
+        out.append(not_measured('3dm.metal', 'watertight', 'no 3DM delivered'))
+    else:
+        out += check_3dm(metal, read_3dm(threedm), stones)
+    return Report(out, time.time() - t0, files)
