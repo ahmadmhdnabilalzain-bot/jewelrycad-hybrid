@@ -1,0 +1,906 @@
+[
+ {
+  "key": "H1",
+  "flip": -1,
+  "lift_mm": 0.0084,
+  "count_truth": 1,
+  "count_fit": 33,
+  "count_ok": false,
+  "centres": [
+   {
+    "truth": [
+     0.0,
+     0.0,
+     18.4
+    ],
+    "fit": [
+     -0.0,
+     0.008,
+     18.397
+    ],
+    "err": 0.008902948949645328,
+    "size_truth": [
+     7.8,
+     7.8
+    ],
+    "size_fit": [
+     4.189,
+     2.583
+    ],
+    "source": "apex-plate",
+    "tol": 0.3
+   }
+  ],
+  "centre_max": 0.008902948949645328,
+  "path": {
+   "bins": 10,
+   "from_deg": 155.0,
+   "r_mid": 0.3332932758839604,
+   "y_mid": 0.0827669700732292,
+   "max": 0.3332932758839604,
+   "t_max": 0.6604718229525268,
+   "w_max": 0.3234867151784391,
+   "r_mid_p50": 0.255750598420029,
+   "y_mid_p50": 0.04170723706356333,
+   "worst_deg": -177.5
+  },
+  "fit_stones": [
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     4.189,
+     2.583
+    ],
+    "source": "apex-plate"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.975,
+     1.744
+    ],
+    "source": "plate"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     1.965,
+     1.537
+    ],
+    "source": "plate"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     2.306,
+     1.55
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     2.195,
+     1.534
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     2.289,
+     1.594
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     2.384,
+     1.601
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     2.521,
+     1.529
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     2.903,
+     1.714
+    ],
+    "source": "plate"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     3.061,
+     2.106
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     2.987,
+     1.58
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.021,
+     1.624
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.308,
+     1.723
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.31,
+     1.735
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.4,
+     1.88
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.377,
+     1.746
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.447,
+     1.83
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.46,
+     1.837
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "marquise",
+    "size": [
+     3.466,
+     1.72
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "round",
+    "size": [
+     2.014,
+     1.776
+    ],
+    "source": "plate"
+   },
+   {
+    "g": 2,
+    "shape": "oval",
+    "size": [
+     2.437,
+     1.637
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "oval",
+    "size": [
+     2.618,
+     1.698
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "oval",
+    "size": [
+     2.534,
+     1.605
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "oval",
+    "size": [
+     2.505,
+     1.58
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "oval",
+    "size": [
+     2.548,
+     1.666
+    ],
+    "source": "plate"
+   },
+   {
+    "g": 2,
+    "shape": "oval",
+    "size": [
+     2.668,
+     1.655
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "oval",
+    "size": [
+     2.911,
+     1.768
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "oval",
+    "size": [
+     2.839,
+     1.648
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "oval",
+    "size": [
+     2.706,
+     1.594
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "marquise",
+    "size": [
+     3.013,
+     1.701
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "marquise",
+    "size": [
+     2.899,
+     1.616
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 2,
+    "shape": "oval",
+    "size": [
+     2.731,
+     1.579
+    ],
+    "source": "plate"
+   },
+   {
+    "g": 2,
+    "shape": "marquise",
+    "size": [
+     3.543,
+     1.82
+    ],
+    "source": "cap"
+   }
+  ],
+  "pass": false
+ },
+ {
+  "key": "H2",
+  "flip": 1,
+  "lift_mm": 0.1922,
+  "count_truth": 0,
+  "count_fit": 2,
+  "count_ok": false,
+  "centres": [],
+  "centre_max": 0.0,
+  "path": {
+   "bins": 8,
+   "from_deg": 160.0,
+   "r_mid": 1.128498097763618,
+   "y_mid": 2.527553602659165,
+   "max": 2.527553602659165,
+   "t_max": 1.0875398521731672,
+   "w_max": 1.094978442208597,
+   "r_mid_p50": 0.7328702626250143,
+   "y_mid_p50": 1.0617625110054838,
+   "worst_deg": 162.5
+  },
+  "fit_stones": [
+   {
+    "g": 0,
+    "shape": "round",
+    "size": [
+     1.503,
+     1.408
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
+    "shape": "round",
+    "size": [
+     1.292,
+     1.194
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.594,
+     1.138
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.99,
+     1.47
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.972,
+     1.27
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     2.472,
+     1.512
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     2.558,
+     1.509
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
+    "shape": "marquise",
+    "size": [
+     2.665,
+     1.459
+    ],
+    "source": "cap"
+   }
+  ],
+  "pass": false
+ },
+ {
+  "key": "H3",
+  "flip": 1,
+  "lift_mm": -0.0115,
+  "count_truth": 0,
+  "count_fit": 1,
+  "count_ok": false,
+  "centres": [],
+  "centre_max": 0.0,
+  "path": {
+   "bins": 52,
+   "from_deg": 50.0,
+   "r_mid": 0.75073895142895,
+   "y_mid": 0.42151915258627387,
+   "max": 0.75073895142895,
+   "t_max": 0.172729596495099,
+   "w_max": 0.09170389155045644,
+   "r_mid_p50": 0.5117993537141006,
+   "y_mid_p50": 0.35181937433834665,
+   "worst_deg": 67.5
+  },
+  "fit_stones": [
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     2.172,
+     1.471
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.617,
+     1.227
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.535,
+     1.207
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "oval",
+    "size": [
+     1.696,
+     1.333
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 0,
+    "shape": "round",
+    "size": [
+     1.839,
+     1.687
+    ],
+    "source": "cap"
+   }
+  ],
+  "pass": false
+ },
+ {
+  "key": "H6",
+  "flip": -1,
+  "lift_mm": -0.8178,
+  "count_truth": 1,
+  "count_fit": 19,
+  "count_ok": false,
+  "centres": [
+   {
+    "truth": [
+     0.0,
+     0.0,
+     17.7
+    ],
+    "fit": [
+     -0.0,
+     0.0,
+     17.292
+    ],
+    "err": 0.4075001104294353,
+    "size_truth": [
+     7.3,
+     7.3
+    ],
+    "size_fit": [
+     5.702,
+     5.549
+    ],
+    "source": "apex-plate",
+    "tol": 0.25
+   }
+  ],
+  "centre_max": 0.4075001104294353,
+  "path": {
+   "bins": 56,
+   "from_deg": 40.0,
+   "r_mid": 1.152578170611931,
+   "y_mid": 0.03435033554134881,
+   "max": 1.152578170611931,
+   "t_max": 0.6422441548568019,
+   "w_max": 0.47978834242763346,
+   "r_mid_p50": 0.7487766417783286,
+   "y_mid_p50": 0.010035544975625477,
+   "worst_deg": 87.5
+  },
+  "fit_stones": [
+   {
+    "g": 0,
+    "shape": "princess",
+    "size": [
+     5.702,
+     5.549
+    ],
+    "source": "apex-plate"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.979,
+     1.792
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.833,
+     1.685
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.913,
+     1.772
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.929,
+     1.755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.929,
+     1.755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.929,
+     1.755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.929,
+     1.755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.929,
+     1.755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     2.506,
+     1.798
+    ],
+    "source": "mirror"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     2.229,
+     1.474
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     2.229,
+     1.474
+    ],
+    "source": "mirror"
+   },
+   {
+    "g": 1,
+    "shape": "oval",
+    "size": [
+     2.506,
+     1.798
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.929,
+     1.755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.929,
+     1.755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.929,
+     1.755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.929,
+     1.755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.929,
+     1.755
+    ],
+    "source": "layout"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.857,
+     1.786
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.841,
+     1.74
+    ],
+    "source": "cap"
+   },
+   {
+    "g": 1,
+    "shape": "round",
+    "size": [
+     1.945,
+     1.77
+    ],
+    "source": "cap"
+   }
+  ],
+  "pass": false
+ }
+]

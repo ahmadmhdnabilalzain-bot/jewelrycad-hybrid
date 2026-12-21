@@ -225,4 +225,46 @@ with tempfile.TemporaryDirectory() as d:
     assert not trimesh.load(raw).is_watertight        # the defect: the sliver's edge on 3 faces
     back = trimesh.load(X.export_stl(split, Path(d) / 's.stl'))
     assert back.is_watertight and back.is_winding_consistent and abs(back.volume - 1.0) < 1e-6, back.volume
+
+# Phase 0 step 0.4 (EXPORT_INTEGRITY.md): 011's STL read back with 677 zero-area needles and 24 non-manifold edges
+# while the job reported a solid. A needle (three distinct collinear corners) is flipped away, a corner a reader's
+# tolerance weld merges (3e-6 mm off: distinct in float32) is welded, and the file read back is the claim.
+box = trimesh.creation.box([1.0, 1.0, 1.0])
+fa = box.face_adjacency[0]
+shared = box.face_adjacency_edges[0]
+t1, t2 = box.faces[fa[0]], box.faces[fa[1]]
+i1 = list(t1).index(shared[0])
+rot = lambda t, a: [int(x) for x in np.roll(t, -list(t).index(a))]  # noqa: E731
+# t1 = (a, b, c) with edge c -> a; t2 holds a -> c; m on a-c: needle (a, c, m), t2 split at m
+for a_ in shared:
+    T1 = rot(t1, a_)
+    if T1[2] in shared:
+        break
+a_, b_, c_ = T1
+T2 = rot(t2, a_)
+assert T2[1] == c_, (T1, T2)
+d_ = T2[2]
+V = np.r_[box.vertices, [(box.vertices[a_] + box.vertices[c_]) / 2]]
+m_ = len(box.vertices)
+keep = [k for k in range(len(box.faces)) if k not in fa]
+F = np.r_[box.faces[keep], [[a_, b_, c_], [a_, c_, m_], [a_, m_, d_], [m_, c_, d_]]]
+needle = trimesh.Trimesh(V, F, process=False)
+topo = X.stl_topology(needle)
+assert topo['degenerate'] == 1 and topo['watertight'] and X.stl_ok(topo), topo  # degenerate share over the 0 bar
+fixed, flips = X.flip_needles(needle)
+assert flips == 1 and X.stl_topology(fixed)['degenerate'] == 0 and abs(fixed.volume - 1.0) < 1e-9
+assert X.stl_topology(fixed)['watertight'] and not X.stl_ok(X.stl_topology(fixed))
+near = trimesh.Trimesh(np.r_[box.vertices, [box.vertices[f0[1]] + 3e-6]], np.r_[box.faces[1:], [[f0[0], n, f0[2]],
+                       [f0[0], f0[1], n]]], process=False)
+assert X.collapsed_faces(near).sum() == 0  # float32 keeps the two corners apart ...
+assert X.stl_ok(X.stl_topology(near)) and len(X.pinch_edges(near)) == 1  # ... the reader's weld does not
+with tempfile.TemporaryDirectory() as d:
+    clean, rep = X.clean_for_stl(near)
+    assert not X.stl_ok(rep['topology']) and abs(clean.volume - 1.0) < 1e-6, rep
+    out = deliver(d, needle, [], {'design': 'needle', 'metal': 'gold_18k_yellow', 'ring_size_us': 7})
+    man = json.loads(Path(out['manifest']).read_text())
+    si = man['stl_integrity']
+    assert si['clean'] and si['degenerate'] == 0 and si['nonmanifold'] == 0 and si['bodies'] == 1, si
+    assert si['cleaning']['flips'] == 1 and man['metal']['watertight'] is True
+    assert X.stl_topology(out['stl']) == {k: si[k] for k in X.stl_topology(out['stl'])}  # the file is the claim
 print('ok', count, f'{w14:.2f} g 14k', f'{ct:.4f} ct')

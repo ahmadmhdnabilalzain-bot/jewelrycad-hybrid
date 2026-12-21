@@ -1,0 +1,17 @@
+{
+ "about": "H6 (track H bar, #295): two masks per sample, each a grey box over 20 % of the piece's bounding box (data/h/mask.py: 'side' = the right-hand fifth, 'head' = a square over the top centre). The session looked at every masked photo and wrote down what the reader could no longer see there; tools/track_h_bar.py drops exactly that from the recorded reading (masked_reading) and designs the ring again. size = the group's size ratio is gone; count = only ~80 % of the group is visible; style / profile / gallery = not readable; open = the open ends are hidden; height_class = the head's height cannot be judged.",
+ "H1": [{"name": "side", "hidden": {"stones": {"2": ["count"]}}, "seen": "right shoulder's pave rows and the halo's right edge hidden; the left shoulder still shows the rows"},
+        {"name": "head", "hidden": {"stones": {"0": ["size"], "1": ["count"]}}, "seen": "the centre stone and the halo's top hidden; the bezel rim, half the halo and both shoulders show"}],
+ "H2": [{"name": "side", "hidden": {"stones": {"0": ["count"]}, "shank": ["style"]}, "seen": "the leaf cluster's right end and where the two wires cross on the right are hidden"},
+        {"name": "head", "hidden": {"shank": ["style", "profile"]}, "seen": "the upper wire hidden; the cluster and the lower wire show"}],
+ "H3": [{"name": "side", "hidden": {"stones": {"0": ["count"]}}, "seen": "the butterfly's right wing hidden; the stone-set wing and the shank show"},
+        {"name": "head", "hidden": {"stones": {"0": ["count", "size"]}, "head": ["style"], "motifs": ["custom:butterfly"], "techniques": ["openwork.motif_frame"]}, "seen": "the butterfly is hidden except a few outline stones; the shank shows"}],
+ "H6": [{"name": "side", "hidden": {"stones": {"1": ["count"]}}, "seen": "the right shoulder's pave and one prong hidden"},
+        {"name": "head", "hidden": {"stones": {"0": ["size"]}, "head": ["height_class"]}, "seen": "the princess hidden but for two corner prongs; both shoulders show"}],
+ "W1": [{"name": "side", "hidden": {"stones": {"0": ["count"]}, "shank": ["open"]}, "seen": "the right ends of the four rows hidden; the flowers show"},
+        {"name": "head", "hidden": {"stones": {"0": ["count"], "1": ["count"]}}, "seen": "the top row and the top flower hidden; four flowers and three rows show"}],
+ "W2": [{"name": "side", "hidden": {"stones": {"0": ["count", "size"]}}, "seen": "the cluster's right half hidden; the rope shoulders show"},
+        {"name": "head", "hidden": {"stones": {"0": ["count"]}, "head": ["gallery"]}, "seen": "the cluster's left part and the gallery under it hidden"}],
+ "W3": [{"name": "side", "hidden": {"stones": {"0": ["size"], "1": ["count"]}}, "seen": "half the cushion and the halo's right side hidden"},
+        {"name": "head", "hidden": {"stones": {"1": ["count"], "2": ["count"]}}, "seen": "the halo's top-left and the near shoulder's pave hidden"}]
+}

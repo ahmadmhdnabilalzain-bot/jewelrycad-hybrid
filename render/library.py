@@ -144,13 +144,16 @@ GEMS = {
     "pink_sapphire": {"n": 1.766, "abbe": 71.0, "absorb": (0.95, 0.42, 0.66), "density": 0.7, "fire": 0.10},
     "morganite": {"n": 1.585, "abbe": 69.0, "absorb": (0.98, 0.70, 0.68), "density": 0.6, "fire": 0.08},
     "pink_cz": {"n": 2.17, "abbe": 33.0, "absorb": (0.97, 0.55, 0.72), "density": 0.6, "fire": 0.30},
+    # a pale peach-pink CZ (morganite's colour in CZ's optics): W2's "pale pink" ovals, champagne / peach CZ
+    "peach_cz": {"n": 2.17, "abbe": 33.0, "absorb": (0.98, 0.72, 0.66), "density": 0.45, "fire": 0.30},
     "amethyst": {"n": 1.544, "abbe": 69.0, "absorb": (0.60, 0.25, 0.80), "density": 0.7, "fire": 0.06},
     "citrine": {"n": 1.544, "abbe": 69.0, "absorb": (0.95, 0.65, 0.15), "density": 0.6, "fire": 0.06},
     "aquamarine": {"n": 1.577, "abbe": 69.0, "absorb": (0.55, 0.85, 0.95), "density": 0.5, "fire": 0.06},
     "peridot": {"n": 1.654, "abbe": 55.0, "absorb": (0.55, 0.85, 0.15), "density": 0.6, "fire": 0.06},
 }
 GEM_ALIASES = {"cz": "cubic_zirconia", "zirconia": "cubic_zirconia", "lab_grown_diamond": "lab_diamond",
-               "lab_grown": "lab_diamond", "pink": "pink_sapphire", "pink_zirconia": "pink_cz"}
+               "lab_grown": "lab_diamond", "pink": "pink_sapphire", "pink_zirconia": "pink_cz",
+               "champagne_cz": "peach_cz"}
 # wavelengths of the three render channels (nm) and of the Abbe lines
 _WL = (610.0, 550.0, 465.0)
 _C, _D, _F = 656.3, 589.3, 486.1

@@ -723,9 +723,9 @@ def collet_setting(stone_d: float, surface_frame: np.ndarray, height: float = RU
 FANCY_SHAPES = ("round", "oval", "pear", "marquise", "cushion", "princess", "emerald", "radiant", "asscher",
                 "heart")
 # Pavilion depth / W, relative to the round brilliant's 0.431 (engine/export.py CUTS: princess 0.60, cushion
-# 0.50, emerald 0.45, oval/pear/marquise 0.43). Asscher and heart follow emerald and pear; radiant princess.
+# 0.50, emerald and asscher 0.47, radiant 0.49, oval/pear/marquise 0.43). Heart follows pear.
 PAVILION_REL = {"round": 1.0, "oval": 0.998, "pear": 0.998, "marquise": 0.998, "heart": 0.998,
-                "cushion": 1.16, "princess": 1.392, "radiant": 1.392, "emerald": 1.044, "asscher": 1.044}
+                "cushion": 1.16, "princess": 1.392, "radiant": 1.137, "emerald": 1.090, "asscher": 1.090}
 CORNER_CUT = {"princess": 0.02, "radiant": 0.10, "emerald": 0.15, "asscher": 0.20}  # corner chamfer / W
 GALLERY = {
     # Openings in the basket wall, as a fraction of the stone width; the corner posts between them

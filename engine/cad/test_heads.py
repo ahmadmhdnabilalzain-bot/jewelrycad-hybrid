@@ -121,6 +121,10 @@ def main():
             L = 9.0
         p = H.claw_head(sh, L, W)
         check(p.meta["claws"] == want[sh], f"{sh}: {p.meta['claws']} claws (standard {want[sh]})")
+        if sh in ("round", "princess", "cushion", "asscher", "oval", "emerald", "radiant"):  # symmetric layouts
+            vols = sorted(round(q.volume(), 2) for q in H.claws(sh, L, W, H.claw_layout(sh, L, W, None),
+                                                               -H.HEAD_RULES["basket_depth"] * H.proportions(sh, W)["pavilion"]).decompose())
+            check(vols[-1] - vols[0] <= 0.02 * vols[-1], f"{sh}: every claw whole ({vols}; H6's princess lost a tip)")
         check(p.meta["prong_d"] >= seats.RULES["prong_min_d"], f"{sh}: claw Ø {p.meta['prong_d']} ≥ the 0.53 floor")
         seat_checks(Assembly([p]), f"claw {sh}")
     seat_checks(Assembly([H.claw_head("round", 6.5, 6.5, n_claws=6, rails=2)]), "round 6 claws, 2 rails")

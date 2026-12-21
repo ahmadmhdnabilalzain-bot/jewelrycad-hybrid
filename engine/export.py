@@ -56,10 +56,13 @@ SOLDER_TEXT = 'All findings and solder at the ordered karat; alloy at or above t
 NO_875 = {'eu', 'uk', 'gb', 'india', 'in'}  # Vienna Convention / UK / BIS have no 875 grade
 DIAMOND_DENSITY = 3.52  # g/cm3; carat estimates assume diamond
 
-# gem proportions as a fraction of the girdle width: table, crown height, girdle thickness, pavilion depth
-CUTS = {'round': (0.57, 0.162, 0.03, 0.431), 'oval': (0.55, 0.14, 0.03, 0.43), 'pear': (0.55, 0.14, 0.03, 0.43),
+# gem proportions as a fraction of the girdle width: table, crown height, girdle thickness, pavilion depth. Inside the
+# published ranges (track B bar B5, tools/track_b_bar.py): the round is GIA Excellent (table 56 %, crown 34.3°, pavilion
+# 40.76°, depth 61.1 %), the fancy cuts the trade's ideal table and depth ranges (#289)
+CUTS = {'round': (0.56, 0.15, 0.03, 0.431), 'oval': (0.55, 0.14, 0.03, 0.43), 'pear': (0.55, 0.14, 0.03, 0.43),
         'marquise': (0.55, 0.14, 0.03, 0.43), 'cushion': (0.60, 0.15, 0.03, 0.50),
-        'princess': (0.70, 0.10, 0.03, 0.60), 'emerald': (0.65, 0.12, 0.03, 0.45),
+        'princess': (0.70, 0.10, 0.03, 0.60), 'emerald': (0.65, 0.12, 0.03, 0.47),
+        'asscher': (0.65, 0.12, 0.03, 0.47), 'radiant': (0.65, 0.12, 0.03, 0.49),
         'baguette': (0.65, 0.10, 0.03, 0.45)}
 LAYERS = [('Metal', (212, 175, 55)), ('Stones', (185, 225, 255)), ('Findings', (160, 160, 160)),
           ('Reference', (255, 90, 90)), ('Inlays', (20, 20, 20))]
@@ -212,9 +215,13 @@ PINCH_ROD_R = 0.12  # mm: a rod this thick fuses two sheets that meet along a ba
 
 def pinch_edges(mesh):
     """Edges shared by more than two faces once the mesh is written as a float32 STL and read back (a
-    reader welds equal vertices): where two sheets meet along a bare edge, e.g. after quadric decimation."""
+    reader welds equal vertices, and a tolerance weld those within WELD_MM): where two sheets meet along a bare edge,
+    e.g. after quadric decimation, or where two swept parts touch (011's outline cusps and posts)."""
     v = np.asarray(mesh.vertices, np.float32)
-    _, inv = np.unique(v, axis=0, return_inverse=True)
+    if not len(v):
+        return np.zeros((0, 2, 3))
+    # welded as a reader welds (WELD_MM): float32-equal corners, and the ones a tolerance weld merges
+    _, inv = np.unique(np.round(v.astype(float) / _grid(v)).astype(np.int64), axis=0, return_inverse=True)
     f = inv.reshape(-1)[np.asarray(mesh.faces)]
     e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), axis=1)
     u, c = np.unique(e, axis=0, return_counts=True)
@@ -478,6 +485,165 @@ def collapsed_faces(mesh):
     _, inv = np.unique(np.asarray(mesh.vertices, np.float32), axis=0, return_inverse=True)
     f = inv.reshape(-1)[np.asarray(mesh.faces)]
     return (f[:, 0] == f[:, 1]) | (f[:, 1] == f[:, 2]) | (f[:, 0] == f[:, 2])
+
+
+# ---------------------------------------------------------------- STL integrity (Phase 0 step 0.4)
+# 011's job reported a solid while its STL read back with 24 non-manifold edges and 677 degenerate faces
+# (analysis/designer_vs_ours, analysis/EXPORT_INTEGRITY.md). The claim was made on the in-memory mesh's index
+# topology (manifold3d accepts two coincident vertices with different indices); a file is welded by position.
+# Two things survived seal_pinches: zero-area "needle" triangles (three distinct, collinear corners) and vertices
+# on the symmetry plane a reader's tolerance weld merges (distinct in float32, 1e-9 mm apart). So the delivered
+# mesh is cleaned the way a reader will weld it (snap to WELD_MM), and the written file is read back and graded.
+WELD_MM = 1e-5      # a reader's weld: corners closer than this are one point (float32 holds 1e-5 mm to ±128 mm)
+DEGENERATE_MM2 = 1e-12  # a face with less area than this has none (the measure analysis/designer_vs_ours used)
+STL_INTEGRITY = {"nonmanifold": 0, "boundary": 0, "bodies": 1,
+                 # degenerate faces left after cleaning, as a share of the faces: calibrated in
+                 # analysis/EXPORT_INTEGRITY.md (0 on every engine build cleaned; the designer files ship 0-4.6 %)
+                 "degenerate_share": 0.0}
+
+
+def _grid(v):
+    """The weld grid: WELD_MM, coarser only where float32 cannot hold it (a 200 mm bracelet)."""
+    big = float(np.abs(v).max()) if len(v) else 1.0
+    return max(WELD_MM, 4 * float(np.spacing(np.float32(big))))
+
+
+def snap_weld(mesh, drop=True):
+    """The mesh as an STL reader sees it: corners snapped to the weld grid and welded; with drop, collapsed faces
+    dropped, and a face with its exact reverse twin (a zero-thickness double sheet) dropped with it (a reader keeps
+    them: stl_topology reads them as they are)."""
+    v = np.asarray(mesh.vertices, float)
+    g = _grid(v)
+    q = np.round(v / g).astype(np.int64)
+    uq, inv = np.unique(q, axis=0, return_inverse=True)
+    inv = inv.reshape(-1)
+    f = inv[np.asarray(mesh.faces)]
+    if drop:
+        f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
+        key = np.sort(f, axis=1)
+        _, first, cnt = np.unique(key, axis=0, return_index=True, return_counts=True)
+        if (cnt > 1).any():  # the same three corners twice: a sheet with no thickness, or a duplicate
+            dup = np.isin(np.arange(len(f)), first[cnt == 1], invert=True)
+            f = f[~dup]
+    used = np.unique(f)
+    remap = np.full(len(uq), -1, np.int64)
+    remap[used] = np.arange(len(used))
+    verts = (uq[used] * g).astype(np.float32).astype(float)
+    return trimesh.Trimesh(verts, remap[f], process=False)
+
+
+def _areas(v, f):
+    t = v[f]
+    return 0.5 * np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1)
+
+
+def flip_needles(mesh, passes=12):
+    """Zero-area needles (three distinct collinear corners) removed by flipping their long edge: needle (b, c, a)
+    with b on c-a and its neighbour (a, c, d) become (b, c, d) and (b, d, a), the same surface without a face of no
+    area. A flip that would make a degenerate face or an edge already in the mesh is skipped. Returns (mesh, flips)."""
+    v = np.asarray(mesh.vertices, float)
+    f = np.asarray(mesh.faces).copy()
+    n = len(v)
+    flips = 0
+    for _ in range(passes):
+        bad = np.nonzero(_areas(v, f) < DEGENERATE_MM2)[0]
+        if not len(bad):
+            break
+        e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+        keys = e[:, 0] * n + e[:, 1]
+        order = np.argsort(keys)
+        sk = keys[order]
+        und = np.unique(np.sort(e, axis=1)[:, 0] * n + np.sort(e, axis=1)[:, 1])
+        busy, changed = set(), 0
+        for i in bad:
+            if i in busy:
+                continue
+            tri = f[i]
+            L = [np.linalg.norm(v[tri[(k + 1) % 3]] - v[tri[(k + 2) % 3]]) for k in range(3)]
+            k = int(np.argmax(L))  # b = tri[k] is opposite the long edge c -> a
+            b, c, a = tri[k], tri[(k + 1) % 3], tri[(k + 2) % 3]
+            j = np.searchsorted(sk, a * n + c)  # the neighbour holds a -> c
+            if j >= len(sk) or sk[j] != a * n + c:
+                continue
+            nb = int(order[j] % len(f))
+            if nb in busy or nb == i:
+                continue
+            t2 = f[nb]
+            d = int(t2[(list(t2).index(a) + 2) % 3])
+            if d in (b, c, a):
+                continue
+            lo, hi = min(b, d), max(b, d)
+            if np.searchsorted(und, lo * n + hi) < len(und) and und[np.searchsorted(und, lo * n + hi)] == lo * n + hi:
+                continue  # b-d is already an edge: the flip would make it non-manifold
+            new = np.array([[b, c, d], [b, d, a]])
+            if (_areas(v, new) < DEGENERATE_MM2).any():
+                continue
+            f[i], f[nb] = new
+            busy.update((i, nb))
+            changed += 1
+        flips += changed
+        if not changed:
+            break
+    return trimesh.Trimesh(v, f, process=False), flips
+
+
+def stl_topology(mesh_or_path) -> dict:
+    """What a reader finds in an STL (or a mesh about to be written as one): welded at WELD_MM in float32; edges on
+    more than two faces (non-manifold) or one (boundary), faces of no area, bodies, watertight."""
+    if isinstance(mesh_or_path, (str, Path)):
+        mesh_or_path = trimesh.load(mesh_or_path, force='mesh', process=False)
+    m = snap_weld(trimesh.Trimesh(np.asarray(mesh_or_path.vertices, np.float32).astype(float),
+                                  np.asarray(mesh_or_path.faces), process=False), drop=False)
+    f = np.asarray(m.faces)
+    e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), axis=1)
+    e = e[e[:, 0] != e[:, 1]]  # a collapsed face's own zero-length edge is no edge; its other edges count
+    _, c = np.unique(e, axis=0, return_counts=True)
+    deg = int((_areas(np.asarray(m.vertices), f) < DEGENERATE_MM2).sum())
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    nv = len(m.vertices)
+    g = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(nv, nv))
+    bodies = connected_components(g, directed=False)[0] - (nv - len(np.unique(f)))
+    nm, bd = int((c > 2).sum()), int((c == 1).sum())
+    return {'faces': int(len(mesh_or_path.faces)), 'nonmanifold': nm, 'boundary': bd, 'degenerate': deg,
+            'degenerate_share': round(deg / max(1, len(f)), 6), 'bodies': int(bodies),
+            'watertight': nm == 0 and bd == 0}
+
+
+def stl_ok(topo: dict, rules: dict = STL_INTEGRITY) -> list:
+    """Why an STL is not a clean closed solid (an empty list: it is one)."""
+    why = []
+    if topo['nonmanifold'] > rules['nonmanifold']:
+        why.append(f"{topo['nonmanifold']} non-manifold edges")
+    if topo['boundary'] > rules['boundary']:
+        why.append(f"{topo['boundary']} open (boundary) edges")
+    if topo['degenerate_share'] > rules['degenerate_share']:
+        why.append(f"{topo['degenerate']} degenerate faces ({100 * topo['degenerate_share']:.3f} %)")
+    if topo['bodies'] != rules['bodies']:
+        why.append(f"{topo['bodies']} bodies")
+    return why
+
+
+def clean_for_stl(mesh, bore=None, rounds=4):
+    """The delivered mesh made clean as a reader welds it. Each round snap-welds and flips the needles; when the
+    welded mesh still pinches, the unwelded one (index-manifold, as manifold3d needs it) is sealed (seal_pinches)
+    and the round repeats. Returns (mesh, report); the volume changes only by the seal's rods."""
+    rep = {'rounds': 0, 'flips': 0, 'rods': 0}
+    out = mesh
+    for _ in range(rounds):
+        rep['rounds'] += 1
+        out, fl = flip_needles(snap_weld(mesh))
+        rep['flips'] += fl
+        if not stl_ok(stl_topology(out)) or not len(pinch_edges(mesh)) or _manifold(mesh).status() != \
+                manifold3d.Error.NoError:
+            break
+        sealed, rods = seal_pinches(mesh, bore=bore)
+        if not len(sealed.faces):
+            break
+        mesh = sealed
+        rep['rods'] += rods
+    rep['topology'] = stl_topology(out)
+    return out, rep
 
 
 def _rhino_mesh(m):
@@ -819,11 +985,12 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     if len(metal_mesh.faces) > MESH['face_cap']:
         raise ValueError(f"metal mesh {len(metal_mesh.faces):,} faces over the {MESH['face_cap']:,} cap")
     # an upstream decimation can leave two sheets meeting on a bare edge (#209); on the finger hole's wall they are
-    # opened
-    metal_mesh, rods = seal_pinches(metal_mesh, bore=meta.get('finger_hole'))
-    if rods:
-        meta['pinch_rods'] = rods
-        report = metal_report(metal_mesh, meta)
+    # opened. Then the mesh is cleaned as a reader will weld it (needles flipped, near-coincident corners welded),
+    # so the STL reads back as the closed solid the job reports (Phase 0 step 0.4, EXPORT_INTEGRITY.md)
+    metal_mesh, cleaning = clean_for_stl(metal_mesh, bore=meta.get('finger_hole'))
+    if cleaning['rods']:
+        meta['pinch_rods'] = cleaning['rods']
+    report = metal_report(metal_mesh, meta)
     f = shrink_factor(meta)
     cast = metal_mesh.copy()
     if f != 1.0:  # on request only, metal STL only: the 3DM, weights and spec sheet stay true size
@@ -846,7 +1013,15 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
         out[x] = (printers.export_step if x == 'step' else printers.export_iges)(cast, stl.with_suffix('.' + x))
     mb = Path(out['stl']).stat().st_size / 2**20
     assert mb <= MESH['file_size_cap_mb'], f'metal STL {mb:.1f} MB over the cap'
+    # the delivered file, read back: what the job reports about the metal is what the factory opens
+    integ = stl_topology(out['stl'])
+    why = stl_ok(integ)
+    report['watertight'] = not why
+    report['watertight_source'] = 'the written STL read back (export.stl_topology)'
+    report['bodies'] = integ['bodies']
     manifest = {'meta': meta, 'ring_size': ring_sizes(meta), 'metal': report, 'scale_applied': round(f, 3),
+                'stl_integrity': {**integ, 'clean': not why, 'why': why,
+                                  'cleaning': {k: v for k, v in cleaning.items() if k != 'topology'}},
                 'detail': detail | {'printer_ready': detail_metrics.printer_ready(detail),
                                     'designer_floor': detail_metrics.floor_check(detail)},
                 'spec_notes': spec_notes(meta), 'stones': stone_table(stones),

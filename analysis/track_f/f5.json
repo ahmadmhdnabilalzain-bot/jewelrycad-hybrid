@@ -1,0 +1,58 @@
+[
+ {
+  "key": "H1",
+  "params": 180,
+  "missing": [],
+  "filled": [],
+  "stones": 33,
+  "pass": true
+ },
+ {
+  "key": "H2",
+  "params": 55,
+  "missing": [],
+  "filled": [],
+  "stones": 8,
+  "pass": true
+ },
+ {
+  "key": "H3",
+  "params": 126,
+  "missing": [],
+  "filled": [],
+  "stones": 22,
+  "pass": true
+ },
+ {
+  "key": "H6",
+  "params": 105,
+  "missing": [],
+  "filled": [],
+  "stones": 21,
+  "pass": true
+ },
+ {
+  "key": "W1",
+  "params": 509,
+  "missing": [],
+  "filled": [],
+  "stones": 120,
+  "pass": true
+ },
+ {
+  "key": "W2",
+  "params": 67,
+  "missing": [],
+  "filled": [],
+  "stones": 10,
+  "pass": true
+ },
+ {
+  "key": "W3",
+  "params": 222,
+  "missing": [],
+  "filled": [],
+  "stones": 51,
+  "pass": true
+ }
+]

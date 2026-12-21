@@ -1,0 +1,10 @@
+{"judgments": {
+ "W1": {"piece_type": 4, "silhouette": 3, "motif": 4, "stone_layout": 3, "proportions": 3, "details": 3,
+        "legibility": 4, "signature": 4, "signature_elements": [], "extraneous_geometry": false, "parts": [],
+        "verdict": "match", "judge": "session (rubric v3, sheet d64725c2c4bd8c17)",
+        "reason": "one wire spiralling in five passes with a five-petal star flower of stones on each and pave rows along the passes, bars at the back; the passes read a little thicker than the photo's (proportions 3); details: pave beads, star points and centre stones present, the photo's flowers sit a little proud of the wire (3). Not design: sliver streaks inside the passes (track A's band sweeps)"},
+ "W2": {"piece_type": 4, "silhouette": 2, "motif": 2, "stone_layout": 2, "proportions": 2, "details": 1,
+        "legibility": 4, "signature": 4, "signature_elements": [], "extraneous_geometry": false, "parts": [],
+        "verdict": "partial", "judge": "session (rubric v3, sheet 7e5f49d14a17259d)",
+        "reason": "the photo's two rope wires on each side rising to a tightly packed marquise cluster of ovals are, in the CAD, one wide band with the ten ovals spread in a cross; the library's rope is built but runs on the band's crown under the cluster and barely shows (details 1): the layout is tracks A/B's (split arms, cluster packing)"}
+}}
