@@ -152,6 +152,64 @@ def test_karat_and_metal():
         pass
 
 
+def test_soft_karat_keeps_each_shank_family():
+    """JUDGE-03: 21k/22k scales every family's own 18k thickness by the karat multiplier; only the classic family has
+    the classic 1.7 mm floor (a 1.20 pave band became 2.35 in 22k)."""
+    melee = {"role": "melee", "shape": "round", "count": 22, "arrangement": "row", "setting": "pave", "size_rel": 0.07}
+    pave = dict(SOLITAIRE, stones=SOLITAIRE["stones"] + [melee], shank={"style": "shank.pave", "taper": "none"})
+    openwork = dict(SOLITAIRE, shank={"style": "shank.wire_bundle", "taper": "none"})
+    seen = {}
+    for design in (SOLITAIRE, pave, openwork):
+        by_karat = {k: R.recommend(spec(design), us_size=7, karat=k).shank for k in (18, 21, 22)}
+        fam = by_karat[18]["family"].value
+        t18 = float(by_karat[18]["thickness_bottom"])
+        seen[fam] = [float(by_karat[k]["thickness_bottom"]) for k in (18, 21, 22)]
+        for k, mult in ((21, 1.24), (22, 1.36)):
+            t = float(by_karat[k]["thickness_bottom"])
+            floor = 1.0 if fam != "classic" else {21: 2.15, 22: 2.35}[k]
+            assert t >= t18 * mult - 1e-9, (fam, k, t)
+            assert t <= max(floor, t18 * mult + 0.051), (fam, k, t18, t)
+    assert {"classic", "pave", "openwork"} <= set(seen), seen
+
+
+def test_small_fancy_stones_are_not_enlarged():
+    """DOCS-02: a width the calibrated table does not reach is kept, never pulled to the smallest listed size."""
+    shapes = ("princess", "cushion", "emerald", "marquise", "heart", "oval", "pear", "asscher", "radiant", "trillion",
+              "baguette", "tapered_baguette")
+    for shape in shapes:
+        smallest = min(w for _, w, _ in R.calibrated_table()[shape])
+        for w in (1.0, 1.5, 2.0):
+            s = R.snap_stone(shape, w)
+            if w < 0.9 * smallest:
+                assert s["width"] == w and not s["calibrated"], (shape, w, s)
+            assert s["width"] <= w / 0.9 + 1e-9 and s["length"] >= s["width"] - 1e-9, (shape, w, s)
+        big = 1.2 * max(w for _, w, _ in R.calibrated_table()[shape])
+        assert abs(R.snap_stone(shape, big)["width"] - big) <= 0.051, shape
+    assert R.snap_stone("round", 14.0)["width"] == 14.0  # above the 5 ct standard weight
+    small = dict(SOLITAIRE, stones=[{**SOLITAIRE["stones"][0], "shape": "princess", "size_rel": 0.08}])
+    rec = R.recommend(spec(small), us_size=7)
+    assert any("not a calibrated size" in w for w in rec.warnings), rec.warnings
+
+
+def test_shape_names_find_their_own_table():
+    """NOTESB-01/05: square, octagon, radiant and tapered baguette rows are found by the DesignSpec's names, in the
+    recommendation and in the inlays' lookup."""
+    import inlays
+
+    assert [R.snap_stone(s, 5.0)["length"] for s in ("princess", "asscher")] == [5.0, 5.0]
+    assert [R.snap_stone(s, 5.0)["length"] for s in ("emerald", "radiant")] == [7.0, 7.0]
+    assert R.snap_stone("tapered_baguette", 2.2)["width"] == 2.25
+    assert inlays.snap_size("princess", 4, 4) == (4.0, 4.0)
+    assert inlays.snap_size("emerald", 7, 5) == (7.0, 5.0)
+    assert inlays.snap_size("tapered_baguette", 7, 2.2) == (7.0, 2.25)
+    assert inlays.snap_size("marquise", 2.0, 1.2) == (2.0, 1.2)  # a figurative eye: custom cut
+    try:
+        R.snap_stone("hexagon", 4.0)
+    except ValueError:
+        return
+    raise AssertionError("a shape without a table must be refused, not sized as a round")
+
+
 def test_shank_kwargs_build_a_real_shank():
     import shank
 
