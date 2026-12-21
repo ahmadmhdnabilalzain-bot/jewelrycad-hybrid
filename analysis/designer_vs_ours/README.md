@@ -321,3 +321,130 @@ Reproduce (the data comes from release `training-data-v1`; the scripts expect it
 `python -I scripts/measure.py <stl> out.json --kind ring [--designer d.json]`, then
 `python -I scripts/render_pair.py OUT --mesh A --shift x,y,z --mesh B --shift 0,0,0 --names designer,ours`.
 Designer shifts used: 011 (0, 0, 7.85) to put the ring centre at the origin; 1.stl (0, 0, 0.02).
+
+## After track M (sculptural filigree, `engine/cad/filigree.py`)
+
+Both rings are now built by the engine from a **reading**, through `cad.intent.design_intent` → `cad.plan.build` →
+`plan.to_mesh`. No hand constants are involved, no Tripo sketch is needed (0 credits), and no intent is written by
+hand (`tools/track_m_build.py --key 011|sunflower`):
+- the sunflower uses its recorded photo reading (`analysis/understanding/readings.json`);
+- 011 has no photo, so it uses a reading written from the designer file's construction, the way the photo reader
+  writes one (`analysis/track_m/readings.json`).
+
+`cad.filigree.is_filigree` routes any ring read as filigree / granulation / lattice, with no centre stone and a
+figurative or openwork head, to the new builder. `reading_params` picks the construction from what the reading says:
+- **lattice petals:** "lattice / star" said of the petals, or a lattice flower without granulation;
+- **granulated dome:** granulation with seed beads;
+- **rope petals:** twisted_wire.rope;
+- **granule leaves:** a leaf motif;
+- **loop gallery:** "wire-loop";
+- **caged shank:** "lattice shank" or "caged"; it always gets a solid sizing plate.
+
+Counts come from the notes ("Ten ... petals"). Every length comes from the designer exemplar's proportions, scaled
+by the finger; gauges stay fixed. The old `PlanGap: a figurative head needs the reference sketch` is gone for these
+readings. A recorded figurative intent with filigree techniques is routed to the same builder (`cad.filigree.route`).
+
+Same tools as above: `scripts/measure.py` on our exported STL, and `scripts/render_pair.py` with the same pose and
+camera (designer shifts as above, ours at 0, 0, 0).
+
+### 011 (after)
+
+| | designer 011.stl | before (README above) | **after** (reading → intent → plan) | bar |
+|---|---|---|---|---|
+| construction | 10 star-lattice petals, lattice dome, caged shank, sizing plate | band + one outline wire on posts | 10 cupped, curled, twisted asanoha-lattice petals (0.25 wire, 0.55 rim rail, inner echo rail, midrib, 0.25 polished rim strip) + 5 inner lattice cones, a geodesic lattice dome R 3.4, a hub ring on 6 posts, a caged shank (oval rails 0.6 × 0.94, 0.25 cross-wire grid), a solid 3.34 × 1.40 sizing plate over 40° | |
+| triangles / STL | 2,276,534 / 113.8 MB | 1,169,584 | 3,605,156 / 180 MB | |
+| metal surface area | 9,914 mm² | 1,164 mm² (12 %) | **8,729 mm² (88 %)** | M1 ≥ 85 %: **pass** |
+| gauge p10 / p50 / p90 | 0.244 / **0.247** / 0.495 | 0.499 / 1.407 / 1.423 | 0.245 / **0.263** / 0.547 | M2 within 15 %: **pass** (+6.5 %) |
+| weight 18k yellow | **13.81 g** | 6.66 g | **14.19 g** | M3 within 15 %: **pass** (+2.8 %) |
+| bodies / castability / gate (gauges + surface) | 1 / WARN / pass | 1 / WARN / pass | **1 / WARN / pass** (thin 0.25 wire patches, 2 feeders, sub-0.20 print features: the designer's own warnings) | M4: **pass** |
+| watertight | no (20 non-manifold edges) | no (24) | the build is one watertight manifold3d solid (plan.to_mesh). The float32 STL, re-welded by trimesh, shows 155 non-manifold edges where wires touch within a micron | M4: pass (job check) |
+| chord p95 / turn p95 (surface) / detail edge p95 | 19.25 µm / 35.0° / 0.262 mm | 1.2 µm / 7.7° / 0.043 | **17.9 µm / 34.8° / 0.211 mm**; `not_worse_than_designer`: pass | M6: **pass** (narrow on turn) |
+| surface noise (finish) | 11.7 µm | 0.33 µm | 5.4 µm | better |
+| extents | 41.4 × 42.0 × 33.9 | | 40.8 × 40.6 × 34.9 | |
+
+![011 hero after](img/after_011_hero_sbs.jpg)
+![011 front after](img/after_011_front_sbs.jpg)
+![011 top after](img/after_011_top_sbs.jpg)
+
+100 % crops (3000 px hero, same camera):
+![011 designer busiest after](img/after_011_crop100_designer_busiest.jpg)
+![011 ours busiest after](img/after_011_crop100_ours_busiest.jpg)
+
+**Written comparison, 011 (M5).** There is no photo, so the judge here is a careful side-by-side reading of the two
+renders (self-judged, so per R2 it is `unverified-self`; it still needs an independent judge).
+- **Same:**
+  - ten overlapping, cupped petals in a pinwheel swirl, each an open star (asanoha) lattice of fine round wire in a
+    heavier rim rail, with polished solid strips along the rims;
+  - a lattice dome at the centre;
+  - a caged shank of fine cross wires between side rails;
+  - a plain sizing plate at the bottom;
+  - the same footprint (41 mm) and height.
+- **Different:**
+  - the designer's petals roll into narrower funnels; ours open wider and read as cups;
+  - the designer's star cells are about 2.2 mm, ours 1.55 mm (finer, to reach the surface area with the same petal
+    count);
+  - our five inner cones are not in the designer file (it fills the centre with the roots of the ten petals);
+  - our dome is a geodesic triangle net where the designer's is a finer square-ish mesh.
+- **Judgement:** the same design, built the same way. It is not yet a copy of the petal roll.
+
+### Sunflower 1.stl (after)
+
+| | designer 1.stl | before | **after** (f1.jpg's recorded reading → intent → plan) | bar |
+|---|---|---|---|---|
+| construction | granulated dome, crown of pointed petals, rope-wire loops, granule leaves, loop gallery, lattice shank | band + rope + outline on posts (and `PlanGap` from its own intent) | a granulated dome (≈ 250 Ø0.48 granules on a 0.25 shell, rope collar), 24 pointed wire petals with midribs in two staggered layers, 24 rope-wire loop petals, a mirrored pair of rope-edged granule leaves, a rope rim, a row of upright oval loops on each side down to the band (the wavy gallery), and a caged shank (oval edge rails, 2 rope wires, an outer 0.25 cross grid and an inner grid lifted 0.55 off the finger, 3.2 → 15.3 wide) with a solid 3.05 × 1.06 sizing plate | |
+| triangles / STL | 2,378,586 / 118.9 MB | 1,202,224 | 2,370,056 / 118.5 MB | |
+| metal surface area | 2,968 mm² | 973 mm² (33 %) | **2,910 mm² (98 %)** | M1: **pass** |
+| gauge p10 / p50 / p90 | 0.227 / **0.349** / 0.492 | 0.620 / 1.409 / 1.463 | 0.246 / **0.324** / 0.472 | M2: **pass** (−7 %) |
+| weight 18k yellow | **4.21 g** | 6.22 g | **4.59 g** | M3: **pass** (+9.0 %) |
+| bodies / castability / gate | 1 / WARN / pass | 1 / WARN / pass | **1 / WARN / pass** (wire patches under the engine floor, 1 feeder) | M4: **pass** |
+| chord p95 / turn p95 (surface) / detail edge p95 | 3.97 µm / 25.7° / 0.090 mm | 1.1 µm / 4.7° / 0.049 | **3.70 µm / 19.9° / 0.077 mm**; `not_worse_than_designer`: pass | M6: **pass** |
+| surface noise (finish) | 19.3 µm | 0.28 µm | 5.7 µm | better |
+| extents | 22.8 × 15.5 × 27.8 | | 25.0 × 17.1 × 28.3 | leaves 1 mm wider each side |
+
+![sunflower hero after](img/after_sun_hero_sbs.jpg)
+![sunflower front after](img/after_sun_front_sbs.jpg)
+![sunflower top after](img/after_sun_top_sbs.jpg)
+
+100 % crops:
+![sun designer busiest after](img/after_sun_crop100_designer_busiest.jpg)
+![sun ours busiest after](img/after_sun_crop100_ours_busiest.jpg)
+
+**Sunflower M5 (the judge through the job): not run yet.** The founder paused the project (CHECKPOINT 28 Oct 14:45)
+before this step. The job path is ready:
+- `job.run_job(f1.jpg, {'id_mm': 18.93}, cad=True, spec_key='sunflower', judge='session')` skips the Tripo sketch
+  for a filigree reading (`job._filigree`), builds from the reading and renders the compare sheet;
+- the compare answers need the independent judge (R2), not this session.
+
+What a reader can already see side by side:
+- **The same:** a granulated dome in a crown of pointed petals, a ring of rope-wire loops, granulated leaves on the
+  shoulders, an oval-loop gallery on the sides and a lattice shank widening to the head.
+- **Missing:** the photo's small 8-petal rosettes (the reading does not mention them) and the granules on the rope
+  petals.
+- **Different:** our gallery loops are taller and straight where the photo's run along a wavy band.
+
+### What changed in the engine
+
+- `engine/cad/filigree.py` (new):
+  - wires as tube meshes straight into manifold3d: thousands of bars in one batch union, about 10 s for 011's
+    17.6 m of wire;
+  - patterns: asanoha, grid, and any `lattice.PATTERNS` curve set, noded and clipped into rails, with collinear
+    bars chained through nodes;
+  - charts: petal, spherical cap, band;
+  - builders: lattice sheet, granule field / dome, rope, wire / rope / granule petals, leaves, loop gallery,
+    rosette, milgrain, caged shank with a sizing plate;
+  - the reading → construction rules, `filigree_intent`, `build_from_intent` (with `connect`: loose pieces bridged)
+    and `route`.
+- `engine/cad/intent.py`: a filigree reading returns the filigree intent (head.filigree + shank.cage).
+- `engine/cad/plan.py`: head.filigree builds through cad.filigree. A sketch-less figurative head read as filigree no
+  longer hits PlanGap. `to_mesh` reads `asm.meta["max_edge_mm"]` (the same line as track J).
+- `engine/job.py`: no Tripo sketch for a filigree reading (0 credits).
+- Tests: `engine/cad/test_filigree.py` (25 s).
+
+Not changed: no engine floor, rule or calibration; the quality gate and castability are untouched.
+
+Open:
+- the sunflower job + independent judge (M5);
+- 011's petal roll (narrower funnels);
+- the sunflower's rosettes and granulated rope petals;
+- face counts are 1.6× the designer's on 011 (3.6 M vs 2.3 M): castability needs ≈ 13 GB on it, and two earlier
+  builds were OOM-killed at 15 GB until the boolean slivers were collapsed (`SIMPLIFY_MM`).

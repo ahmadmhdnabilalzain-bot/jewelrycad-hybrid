@@ -1,0 +1,29 @@
+{
+ "about": "Track M readings. 011 has no photo in the training set: its reading is written from the designer file's construction (analysis/A1_designer_large/notes.md) and agent 15's renders, the way the photo reader writes one (motifs, techniques, notes). The sunflower's reading is the recorded one (analysis/understanding/readings.json, key sunflower).",
+ "readings": {
+  "011": {
+   "photo": null,
+   "split": "training",
+   "spec": {
+    "piece": {"category": "ring", "type": "ring.cocktail", "subtypes": ["ring.figurative"]},
+    "view": {"angle": "three_quarter", "copies": 1, "photo_kind": "cad_render"},
+    "styles": ["style.ethnic_filigree", "style.botanical"],
+    "motifs": ["custom:flower"],
+    "techniques": ["filigree", "openwork.lattice"],
+    "stones": [],
+    "shank": {"style": "shank.plain", "profile": "profile.flat", "width_class": "medium", "taper": "none", "open": false},
+    "head": {"style": "head.none_openwork", "gallery": null, "height_class": "high"},
+    "symmetry": "radial",
+    "openwork": true,
+    "metal": {"colour": "yellow", "secondary": null, "finish": ["high_polish"]},
+    "findings": [],
+    "brand_markers": [],
+    "concept": ["piece_type", "layout_topology", "silhouette", "signature_motif", "construction_logic"],
+    "variable": ["metal_colour", "proportions"],
+    "confidence": 0.8,
+    "notes": "Ten cupped, folded petals of star-lattice filigree in heavier rim wires, overlapping in a swirl round a lattice dome centre; caged lattice shank of side rails and fine cross wires with a plain sizing plate at the bottom.",
+    "schema_version": 1
+   }
+  }
+ }
+}
