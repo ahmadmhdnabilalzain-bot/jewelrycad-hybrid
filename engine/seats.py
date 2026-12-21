@@ -37,6 +37,7 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 
+import seat_rules
 from detail_metrics import CAD_ANG_DEG, CAD_CHORD_MM, DELIVER_FACES, cad_tess
 
 TESS_TOL = 0.002  # mm chord tolerance when tessellating CadQuery solids
@@ -57,6 +58,9 @@ MAX_FACES = DELIVER_FACES  # face budget of a set metal mesh: a deliverable, nev
 
 # --- Measured rules -------------------------------------------------------------------------------
 
+_PRONG_SEAT = seat_rules.bench()["prong_head"]["prong_length_above_girdle"]["above_seat"]
+_BEAD = seat_rules.bench()["pave"]["beads"]["diameter"]
+
 RULES = {
     # CONVENTIONS §3 "Seat cup": cup OD = stone; cone opens to 0.74 × stone at the rim, ≈ 0.2 deep.
     # B notes C9: cone ≈ 50° from the axis (matches a ~40° pavilion); cup height 1.0–1.36.
@@ -67,8 +71,9 @@ RULES = {
     "hole_ratio": 0.45,
     "hole_ratio_range": (0.30, 0.50),
     # CONVENTIONS §3 "Prong height above the cup/seat": 0.6–1.0. Waist: mid 0.51–0.55 on 0.55–0.62 prongs.
-    "prong_height": 0.8,
-    "prong_height_range": (0.6, 1.0),
+    # (bench_setting/engine_defaults.yaml; from 3 mm stones up the height follows the crown: _prong_height)
+    "prong_height": _PRONG_SEAT["value"],
+    "prong_height_range": (_PRONG_SEAT["min"], _PRONG_SEAT["max"]),
     "prong_waist_ratio": 0.89,
     # analysis/SEATS_RESULTS.md: rg180 prongs taper 0.585 → 0.51 and rg154 bead pins 0.45 → 0.39,
     # both 0.87 tip/base. style="tapered" builds that shape.
@@ -81,8 +86,8 @@ RULES = {
     # CONVENTIONS §3 pavé: plate 0.40; beads Ø0.43–0.65 domed, 0.65–0.86 tall; pitch ≈ stone + 0.05.
     "pave_plate": 0.40,
     "pave_gap": 0.05,
-    "bead_ratio": 0.5,  # rg154 rule "beads 0.5 × stone"; 50/51 Ø0.60 on ~1.2 stones
-    "bead_d_range": (0.43, 0.65),
+    "bead_ratio": _BEAD["value"],  # rg154 rule "beads 0.5 × stone"; 50/51 Ø0.60 on ~1.2 stones
+    "bead_d_range": (_BEAD["min_mm"], _BEAD["max_mm"]),
     "bead_height": 0.75,
     "bead_height_range": (0.65, 0.86),
     # Figurative/curved pavé on small melee (CONVENTIONS §3 "beads Ø0.35–0.45", a1): measured on a1's crown tiles
@@ -123,21 +128,17 @@ def _check_prong_d(prong_d: float) -> float:
 
 
 def prong_diameter(stone_d: float) -> float:
-    """Prong Ø from CONVENTIONS §3: ≤ 1.6 → 0.37 × stone (0.35–0.38, floor 0.53 from B C14);
-    ≤ 3 → 0.60; < 5 → 0.70; ≥ 5 (princess, 0.85–1.08) → 0.17 × stone clamped to that range."""
-    d = float(stone_d)
-    if d <= 1.6:
-        return max(RULES["prong_min_d"], 0.37 * d)
-    if d <= 3.0:
-        return 0.60
-    if d < 5.0:
-        return 0.70
-    return min(1.08, max(0.85, 0.17 * d))
+    """Prong Ø of a round stone in 18k: the shared rule (seat_rules.prong_diameter)."""
+    return seat_rules.prong_diameter(stone_d)
 
 
 def bead_diameter(stone_d: float) -> float:
-    lo, hi = RULES["bead_d_range"]
-    return min(hi, max(lo, RULES["bead_ratio"] * stone_d))
+    return seat_rules.bead_diameter(stone_d)
+
+
+def crown_height(stone_d: float, crown_deg: float = GEM["crown_deg"]) -> float:
+    """Table above the girdle top."""
+    return stone_d / 2 * (1 - GEM["table"]) * math.tan(math.radians(crown_deg))
 
 
 def pave_bead_height(stone_d: float) -> float:
@@ -172,6 +173,13 @@ def girdle_height(stone_d: float, kind: str = "seat", pavilion_deg: float = GEM[
 def girdle_top(stone_d: float, pavilion_deg: float = GEM["pavilion_deg"]) -> float:
     """Height of the girdle top above the seat plane of a seat/prong/pavé stone."""
     return girdle_height(stone_d, "seat", pavilion_deg) + GEM["girdle"] * stone_d
+
+
+def open_depth(depth: float, culet: float) -> float:
+    """Depth a seat's hole is cut to: `depth` as asked, but never less than the culet's own depth below the seat
+    plane plus the culet clearance. A shorter hole leaves the lower pavilion in solid metal, and the stone rides
+    up out of its seat (STONES-01: seats asked for a girdle height of depth buried 20 % of the gem)."""
+    return max(depth, culet + seat_rules.culet_clearance())
 
 
 # --- Stone sizes ----------------------------------------------------------------------------------
@@ -276,7 +284,8 @@ def round_seat_cutter(stone_d: float, depth: float, hole_ratio: float | None = R
                       clearance: float = 1.0,
                       cone_half_angle_deg: float = RULES["cone_half_angle_deg"]) -> cq.Workplane:
     """Cutter for a round stone: a Ø stone clearance above the seat plane, the seat cone from
-    0.74 × D at z = 0 down to the through-hole, and the hole (hole_ratio × D) down to −depth.
+    0.74 × D at z = 0 down to the through-hole, and the hole (hole_ratio × D) down to −depth, or as deep as the
+    culet needs (open_depth).
     hole_ratio=None gives a blind seat (Five-Stone): the cone runs to its apex."""
     d = stone_d
     r_rim = RULES["cone_rim_ratio"] * d / 2
@@ -289,7 +298,9 @@ def round_seat_cutter(stone_d: float, depth: float, hole_ratio: float | None = R
         pts += [(0, -cd)]
     else:
         r_h = hole_ratio * d / 2
-        pts += [(r_h, -cd), (r_h, -max(depth, cd + 0.01)), (0, -max(depth, cd + 0.01))]
+        pavilion = max(GEM["pavilion_deg"], 90 - cone_half_angle_deg)
+        bottom = -open_depth(depth, r_rim * math.tan(math.radians(pavilion)))
+        pts += [(r_h, -cd), (r_h, bottom), (0, bottom)]
     return _revolve(pts)
 
 
@@ -308,10 +319,10 @@ def stone_cutter(stone_d: float, depth: float, hole_ratio: float, fit: float = R
     rt = GEM["table"] * d / 2 + fit / 2
     zg = girdle_height(d, "seat", pavilion_deg)
     zc = zg + GEM["girdle"] * d
-    crown = (d / 2) * (1 - GEM["table"]) * math.tan(math.radians(crown_deg))
+    crown = crown_height(d, crown_deg)
     r_h = hole_ratio * d / 2
     z_h = zg - (r - r_h) * math.tan(math.radians(pavilion_deg))
-    bottom = min(-depth, z_h - 0.01)
+    bottom = -open_depth(depth, r * math.tan(math.radians(pavilion_deg)) - zg)
     return _revolve([(0, bottom), (r_h, bottom), (r_h, z_h), (r, zg), (r, zc), (rt, zc + crown),
                      (rt, zc + crown + clearance), (0, zc + crown + clearance)])
 
@@ -361,7 +372,7 @@ def prong_set(stone_d: float, n_prongs: int = 4, style: str = "waisted",
     """n prongs around a stone, Ø from prong_diameter() (or `prong_d`, e.g. scaled up for soft gold
     or a fragile stone; never below the 0.53 floor), tips `height` above the seat plane, centres
     overlapping the girdle by 1/3 of their Ø. base_depth defaults to cup height + 0.2 embed.
-    check_range=False lets cast-in-place tips rise past the measured setter-set range."""
+    check_range=False: the caller has set the height by the stone (_prong_height)."""
     lo, hi = RULES["prong_height_range"]
     if check_range and not lo <= height <= hi:
         raise ValueError(f"prong height {height} outside the measured {lo}–{hi}")
@@ -380,19 +391,26 @@ def _collet_bore_r(stone_d: float) -> float:
     return (stone_d + RULES["collet_od_add"]) / 2 - RULES["collet_base_wall"]
 
 
+def collet_lip(stone_d: float, crown_deg: float = GEM["crown_deg"]) -> float:
+    """Collet lip above its ledge: over the girdle and half the crown (BZ-001), never under the measured 0.15."""
+    return seat_rules.bezel_lip_height(crown_height(stone_d, crown_deg), girdle=GEM["girdle"] * stone_d)
+
+
 def collet(stone_d: float, height: float = RULES["collet_height"],
-           base_wall: float = RULES["collet_base_wall"], lip_wall: float = RULES["collet_lip_wall"]) -> cq.Workplane:
+           base_wall: float = RULES["collet_base_wall"], lip_wall: float = RULES["collet_lip_wall"],
+           lip: float = RULES["collet_seat_below_lip"]) -> cq.Workplane:
     """Tube/collet body (solid frustum; its bore and seat come from collet_cutter). Base OD =
     stone + 0.8, lip OD = stone + 0.5 so the wall is 0.5 at the base and 0.25 at the lip. The walls
-    can be thickened (large stones, soft karat, fragile stones); the bore and the ledge stay."""
-    below = RULES["collet_seat_below_lip"]
+    can be thickened (large stones, soft karat, fragile stones); the bore and the ledge stay.
+    `height` is the melee tube's (lip 0.15 over the ledge); a taller `lip` adds to it, the ledge stays."""
+    bottom = RULES["collet_seat_below_lip"] - height
     r0 = _collet_bore_r(stone_d) + base_wall
     r1 = stone_d / 2 + lip_wall
-    return _revolve([(0, below - height), (r0, below - height), (r1, below), (0, below)])
+    return _revolve([(0, bottom), (r0, bottom), (r1, lip), (0, lip)])
 
 
 def collet_cutter(stone_d: float, bore_depth: float, clearance: float = 1.0) -> cq.Workplane:
-    """Seat inside a collet: Ø stone above the ledge (z = 0, 0.15 below the lip), a 50° cone to the
+    """Seat inside a collet: Ø stone above the ledge (z = 0, the girdle), a 50° cone to the
     bore (stone − 0.2, i.e. 0.5 base wall), the bore down to −bore_depth (open bottom)."""
     d = stone_d
     r_bore = _collet_bore_r(d)
@@ -455,13 +473,31 @@ def _cip_tip(stone_d: float, pavilion_deg: float, overhang: float) -> float:
     return girdle_top(stone_d, pavilion_deg) + overhang
 
 
+def _prong_height(stone_d: float, asked: float | None, prong_d: float, cast_in_place: bool, overhang: float,
+                  pavilion_deg: float, crown_deg: float) -> float:
+    """Prong tip above the seat plane. None: the shared rule (seat_rules: left long for the setter, or the set
+    position when cast in place). An asked height outside the measured range is refused, and one that would not
+    reach over the girdle is raised to the lowest tip that holds the stone (STONES-04)."""
+    gt, crown = girdle_top(stone_d, pavilion_deg), crown_height(stone_d, crown_deg)
+    least = seat_rules.prong_tip_set(stone_d, gt, prong_d)
+    if cast_in_place:
+        least = max(least, _cip_tip(stone_d, pavilion_deg, overhang))
+    rule = max(least, RULES["prong_height"]) if cast_in_place else seat_rules.prong_tip(stone_d, gt, crown)
+    if asked is None:
+        return max(least, rule)
+    lo, hi = RULES["prong_height_range"]
+    if not lo <= asked <= max(hi, rule):
+        raise ValueError(f"prong height {asked} on a {stone_d} mm stone is outside {lo}–{max(hi, rule):.2f}")
+    return max(least, asked)
+
+
 def _gem(stone_type, pavilion_deg, crown_deg):
     return {"stone_type": stone_type, "pavilion_deg": pavilion_deg, "crown_deg": crown_deg}
 
 
 def prong_head(stone_d: float, surface_frame: np.ndarray, n_prongs: int = 4, style: str = "waisted",
                cup_height: float = RULES["cup_height"], sink: float = RULES["sink"],
-               hole_ratio: float | None = RULES["hole_ratio"], prong_height: float = RULES["prong_height"],
+               hole_ratio: float | None = RULES["hole_ratio"], prong_height: float | None = None,
                start_deg: float | None = None, prong_d: float | None = None,
                cone_half_angle_deg: float = RULES["cone_half_angle_deg"], cast_in_place: bool = False,
                seat_fit: float = 0.0, prong_overhang: float = RULES["cip_prong_overhang"],
@@ -470,15 +506,13 @@ def prong_head(stone_d: float, surface_frame: np.ndarray, n_prongs: int = 4, sty
     """Cup + seat + prongs standing on a metal surface. surface_frame: origin on the surface, z out.
     The cup sinks `sink` into the surface (0.06–0.21 measured); the bore runs through the cup.
     cast_in_place: the seat is the stone body + seat_fit, cut after the prongs, and the tips rise to
-    at least girdle top + prong_overhang so they close over the crown."""
-    lo, hi = RULES["prong_height_range"]
-    if not lo <= prong_height <= hi:
-        raise ValueError(f"prong height {prong_height} outside the measured {lo}–{hi}")
+    at least girdle top + prong_overhang so they close over the crown. prong_height None: by the stone
+    (_prong_height). A stone deeper than the cup has its hole run on into the host (open_depth)."""
     pd = prong_diameter(stone_d) if prong_d is None else _check_prong_d(prong_d)
+    prong_height = _prong_height(stone_d, prong_height, pd, cast_in_place, prong_overhang, pavilion_deg, crown_deg)
     seat = offset_frame(surface_frame, dz=cup_height - sink)
     base_depth = cup_height + RULES["prong_embed"]
     if cast_in_place:
-        prong_height = max(prong_height, _cip_tip(stone_d, pavilion_deg, prong_overhang))
         cutters, post = [], [place(_cached("stone_cutter", stone_d, cup_height, hole_ratio, seat_fit,
                                            pavilion_deg, crown_deg, 1.0), seat)]
     else:
@@ -501,7 +535,7 @@ def prong_head(stone_d: float, surface_frame: np.ndarray, n_prongs: int = 4, sty
 
 
 def cluster_head(stones: list, cup_height: float = RULES["cup_height"],
-                 hole_ratio: float | None = RULES["hole_ratio"], prong_height: float = RULES["prong_height"],
+                 hole_ratio: float | None = RULES["hole_ratio"], prong_height: float | None = None,
                  style: str = "waisted", prong_d: float | None = None,
                  cone_half_angle_deg: float = RULES["cone_half_angle_deg"], cast_in_place: bool = False,
                  seat_fit: float = 0.0, prong_overhang: float = RULES["cip_prong_overhang"],
@@ -516,8 +550,8 @@ def cluster_head(stones: list, cup_height: float = RULES["cup_height"],
     if hole_ratio is None and cast_in_place:
         raise ValueError("cast in place needs a through-hole (CD-068, CIP-031/032)")
     pd_of = (lambda d: _check_prong_d(prong_d)) if prong_d is not None else prong_diameter
-    if cast_in_place:
-        prong_height = max(prong_height, max(_cip_tip(d, pavilion_deg, prong_overhang) for d, _ in stones))
+    prong_height = max(_prong_height(d, prong_height, pd_of(d), cast_in_place, prong_overhang, pavilion_deg,
+                                     crown_deg) for d, _ in stones)
     ref = stones[0][1]
     inv = np.linalg.inv(ref)
     loc = np.array([(inv @ f[:, 3])[:3] for _, f in stones])
@@ -592,7 +626,7 @@ def _ring_beads(R, n, stone_d, bd, overlap=RULES["halo_bead_overlap"]):
 
 def halo_head(centre_d: float, halo_d: float, surface_frame: np.ndarray, n_halo: int | None = None,
               centre_prongs: int = 4, plate: float = 0.95, sink: float = RULES["sink"],
-              cup_height: float = RULES["cup_height"], prong_height: float = RULES["prong_height"],
+              cup_height: float = RULES["cup_height"], prong_height: float | None = None,
               bead_height: float = RULES["bead_height"], hole_ratio: float | None = RULES["hole_ratio"],
               prong_d: float | None = None, style: str = "waisted",
               cone_half_angle_deg: float = RULES["cone_half_angle_deg"], stone_type: str = "diamond",
@@ -692,24 +726,31 @@ def seat_only(stone_d: float, seat_frame: np.ndarray, depth: float,
 
 def collet_setting(stone_d: float, surface_frame: np.ndarray, height: float = RULES["collet_height"],
                    sink: float = RULES["sink"], host_depth: float = 0.5,
-                   base_wall: float = RULES["collet_base_wall"], lip_wall: float = RULES["collet_lip_wall"],
+                   base_wall: float | None = None, lip_wall: float | None = None,
                    cast_in_place: bool = False, stone_type: str = "diamond",
                    pavilion_deg: float = GEM["pavilion_deg"], crown_deg: float = GEM["crown_deg"]) -> Setting:
     """Tube/collet standing on a surface (bottom sunk `sink`). The bore continues `host_depth` into
     the host below; pass the host thickness for a through light hole (the rg tube posts are flush
-    with the finger hole and open both ends). Walls 0.5 → 0.25 unless the policy thickens them.
+    with the finger hole and open both ends); it is cut deeper when the culet needs it. Walls by the
+    stone's size (seat_rules.bezel_walls, never under the designers' 0.5 → 0.25) unless the policy sets them.
     Never cast in place: a closed bezel hides the stone from the investment (CIP-031/037)."""
     if cast_in_place:
         raise ValueError("collets are never cast in place (CIP-031, CIP-037)")
+    rule_base, rule_lip = seat_rules.bezel_walls(stone_d)
+    base_wall = max(RULES["collet_base_wall"], rule_base) if base_wall is None else base_wall
+    lip_wall = max(RULES["collet_lip_wall"], rule_lip) if lip_wall is None else lip_wall
     if base_wall < RULES["collet_base_wall_min"] - 1e-9 or lip_wall < RULES["collet_lip_wall"] - 1e-9:
         raise ValueError(f"collet walls {base_wall}/{lip_wall} below the designer floors 0.4/0.25")
     ledge = height - RULES["collet_seat_below_lip"] - sink
     seat = offset_frame(surface_frame, dz=ledge)
+    lip = collet_lip(stone_d, crown_deg)
+    bore = open_depth(ledge + host_depth, stone_d / 2 * math.tan(math.radians(pavilion_deg)))
     return Setting(kind="collet", stone_d=stone_d,
-                   bases=[place(_cached("collet", stone_d, height, base_wall, lip_wall), seat)],
-                   cutters=[place(_cached("collet_cutter", stone_d, ledge + host_depth, 1.0), seat)],
+                   bases=[place(_cached("collet", stone_d, height, base_wall, lip_wall, lip), seat)],
+                   cutters=[place(_cached("collet_cutter", stone_d, bore, lip + 1.0), seat)],
                    stones=[StoneSlot(stone_d, seat, "collet", stone_type, pavilion_deg, crown_deg)],
                    meta={"seat_frame": seat, "height": height, "base_wall": base_wall, "lip_wall": lip_wall,
+                         "lip": lip, "bore_depth": bore,
                          **_gem(stone_type, pavilion_deg, crown_deg)})
 
 
@@ -801,6 +842,13 @@ def fancy_girdle_height(shape: str, W: float, pavilion_deg: float = GEM["pavilio
     return (1 - RULES["cone_rim_ratio"]) * pavilion_depth(shape, W, pavilion_deg)
 
 
+def seat_levels(shape: str, w: float) -> tuple[float, float]:
+    """(girdle top above the seat plane, crown height) of a stone `w` wide; a cut without a pavilion of its own
+    (a cabochon, a trillion) counts as round."""
+    zg = fancy_girdle_height(shape, w) if shape in PAVILION_REL else girdle_height(w)
+    return zg + GEM["girdle"] * w, crown_height(w)
+
+
 def _body(cs: m3d.CrossSection, pav: float, girdle: float, crown: float, table: float) -> m3d.Manifold:
     """Pavilion to a culet point (z −pav … 0), girdle (0 … girdle), crown to the table: girdle bottom at z = 0."""
     p = m3d.Manifold.extrude(cs, pav, scale_top=(0.0, 0.0)).mirror((0, 0, 1))
@@ -813,7 +861,7 @@ def fancy_body(shape: str, L: float, W: float, pavilion_deg: float = GEM["pavili
                crown_deg: float = GEM["crown_deg"], grow: float = 0.0) -> m3d.Manifold:
     """Gem body of any cut (girdle bottom at z = 0), grown by `grow` all round. 3DM body and CIP cutter."""
     cs = _section(shape, L, W, grow / 2)
-    crown = W / 2 * (1 - GEM["table"]) * math.tan(math.radians(crown_deg))
+    crown = crown_height(W, crown_deg)
     return _body(cs, pavilion_depth(shape, W, pavilion_deg) + grow / 2, GEM["girdle"] * W, crown, GEM["table"])
 
 
@@ -826,7 +874,7 @@ def fancy_seat_cutter(shape: str, L: float, W: float, depth: float, hole_ratio: 
     (setter-set: the opening is the stone's, so it drops in) or only the table (cast in place: the crown
     stays covered by the retainers, as stone_cutter)."""
     zg = fancy_girdle_height(shape, W, pavilion_deg)
-    crown = W / 2 * (1 - GEM["table"]) * math.tan(math.radians(crown_deg))
+    crown = crown_height(W, crown_deg)
     top = GEM["girdle"] * W + crown + clearance
     parts = [fancy_body(shape, L, W, pavilion_deg, crown_deg, fit).translate((0, 0, zg))]
     cs = _section(shape, L, W, fit / 2)
@@ -837,7 +885,7 @@ def fancy_seat_cutter(shape: str, L: float, W: float, depth: float, hole_ratio: 
         parts.append(m3d.Manifold.extrude(cs, top).translate((0, 0, zg)))
     if hole_ratio is not None:
         h = cs.scale((hole_ratio, hole_ratio))
-        bottom = -max(depth, 0.01)
+        bottom = -open_depth(depth, pavilion_depth(shape, W, pavilion_deg) + fit / 2 - zg)
         parts.append(m3d.Manifold.extrude(h, zg - bottom).translate((0, 0, bottom)))
     return m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
 
@@ -1149,7 +1197,7 @@ def channel_head(stone_d: float, count: int, patch: SurfacePatch, rail_w: float 
     half_open = ROW["channel_open_ratio"] * d / 2
     seat_z = girdle_z - girdle_height(d, "seat", pavilion_deg)
     zc = girdle_top(d, pavilion_deg)
-    crown = (d / 2) * (1 - GEM["table"]) * math.tan(math.radians(crown_deg))
+    crown = crown_height(d, crown_deg)
     rail_top = seat_z + zc + crown            # table flush with the rail top (BZ-037)
     length = n * pitch - gap
     u0, u1 = -length / 2 - 0.05, length / 2 + 0.05
