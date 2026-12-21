@@ -474,7 +474,7 @@ function Downloads({ job }: { job: PublicJob }) {
       <div className="downloads">
         {(["stl", "3dm", "pdf"] as const).map((k) =>
           d[k] ? (
-            <a key={k} className="download" href={fileUrl(job, d[k]!)} download data-testid={`download-${k}`}>
+            <a key={k} className="download" href={fileUrl(job, d[k]!.name)} download data-testid={`download-${k}`}>
               <span>
                 <strong>{FILE_INFO[k].title}</strong>
                 <small>{FILE_INFO[k].sub}</small>

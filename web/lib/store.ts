@@ -1,112 +1,69 @@
-// Storage for jobs and their files. Vercel Blob (private) when BLOB_READ_WRITE_TOKEN is set; otherwise a
-// local folder (web/.data), which is what dev and the Playwright tests use.
+// Jobs and their files. Every change to a job goes through updateJob(): read, change, write only if nobody else
+// wrote in between, otherwise do it again on the new version. There is no way to save a whole job blindly.
 import "server-only";
-import { promises as fs } from "node:fs";
-import path from "node:path";
-import { del, get, list, put } from "@vercel/blob";
-import type { Job } from "./types";
-
-export type FileBody = { body: ReadableStream<Uint8Array>; contentType: string; size?: number };
-
-interface Backend {
-  write(p: string, data: Buffer | string, contentType: string): Promise<void>;
-  read(p: string): Promise<FileBody | null>;
-  remove(prefix: string): Promise<void>;
-}
-
-const ROOT = path.join(process.cwd(), ".data");
-
-const local: Backend = {
-  async write(p, data, contentType) {
-    const f = path.join(ROOT, p);
-    await fs.mkdir(path.dirname(f), { recursive: true });
-    const tmp = `${f}.${process.pid}.${Date.now()}.tmp`;
-    await fs.writeFile(tmp, data);
-    await fs.rename(tmp, f);
-    await fs.writeFile(`${f}.type`, contentType);
-  },
-  async read(p) {
-    const f = path.join(ROOT, p);
-    try {
-      const buf = await fs.readFile(f);
-      const contentType = await fs.readFile(`${f}.type`, "utf8").catch(() => "application/octet-stream");
-      return { body: new Blob([new Uint8Array(buf)]).stream(), contentType, size: buf.length };
-    } catch {
-      return null;
-    }
-  },
-  async remove(prefix) {
-    await fs.rm(path.join(ROOT, prefix), { recursive: true, force: true });
-  },
-};
-
-const blob: Backend = {
-  async write(p, data, contentType) {
-    await put(p, data, {
-      access: "private",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType,
-      cacheControlMaxAge: 60,
-    });
-  },
-  async read(p) {
-    const r = await get(p, { access: "private", useCache: false }).catch(() => null);
-    if (!r || !r.stream) return null;
-    return {
-      body: r.stream,
-      contentType: r.blob?.contentType ?? "application/octet-stream",
-      size: r.blob?.size ?? undefined,
-    };
-  },
-  async remove(prefix) {
-    let cursor: string | undefined;
-    do {
-      const page = await list({ prefix, cursor });
-      if (page.blobs.length) await del(page.blobs.map((b) => b.url));
-      cursor = page.hasMore ? page.cursor : undefined;
-    } while (cursor);
-  },
-};
-
-export const usingBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
-const backend = () => (usingBlob() ? blob : local);
+import { createHash } from "node:crypto";
+import { ConflictError, readJson, storage, updateJson } from "./blobstore";
+import type { Job, StoredFile } from "./types";
 
 const ID_RE = /^[a-f0-9-]{36}$/;
-export const validId = (id: string) => ID_RE.test(id);
-const jobPath = (id: string) => `jobs/${id}/job.json`;
 
-export async function saveJob(job: Job): Promise<void> {
-  job.updatedAt = Date.now();
-  await backend().write(jobPath(job.id), JSON.stringify(job), "application/json");
+/**
+ * The internal name of a job, used for storage paths, logs, Stripe and the engine. The customer's link key cannot
+ * be worked out from it, so a storage URL or a log line never opens an order.
+ */
+export const refOf = (id: string) => createHash("sha256").update(`job:${id}`).digest("hex").slice(0, 32);
+
+const jobPath = (ref: string) => `jobs/${ref}/job.json`;
+
+export const loadJob = (id: string): Promise<Job | null> => (ID_RE.test(id) ? loadByRef(refOf(id)) : Promise.resolve(null));
+export const loadByRef = (ref: string): Promise<Job | null> => readJson<Job>(jobPath(ref));
+
+export async function createJob(job: Job): Promise<void> {
+  await storage().write(jobPath(job.ref), JSON.stringify(job), "application/json", null);
 }
 
-export async function loadJob(id: string): Promise<Job | null> {
-  if (!validId(id)) return null;
-  const f = await backend().read(jobPath(id));
-  if (!f) return null;
+export async function deleteJob(job: Job): Promise<void> {
+  await storage().remove(`jobs/${job.ref}/`);
+}
+
+/** What no change may do, whatever the caller intended: undo a payment or go back to an older attempt. */
+function assertForward(before: Job, after: Job): void {
+  if (before.payment?.paid_at && !after.payment?.paid_at) throw new Error("a paid job cannot become unpaid");
+  if (before.status === "paid" && after.status !== "paid") throw new Error("a paid job cannot be reopened");
+  if (after.attempt < before.attempt) throw new Error("an older attempt cannot replace a newer one");
+}
+
+/**
+ * Change a job atomically. `change` edits the job it is given and may run more than once, so it must not have
+ * effects outside it; it returns false to leave the job as it is, or throws to stop. Returns the job as stored.
+ */
+export async function updateJob(ref: string, change: (job: Job) => boolean | void): Promise<Job | null> {
+  return updateJson<Job>(jobPath(ref), (now) => {
+    if (!now) return undefined;
+    const next = structuredClone(now);
+    if (change(next) === false) return undefined;
+    assertForward(now, next);
+    next.updatedAt = Date.now();
+    return next;
+  });
+}
+
+/** Where a file of one engine run (or the customer's upload) lives: runs never overwrite each other's files. */
+export const filePath = (ref: string, run: string, name: string) => `jobs/${ref}/files/${run}/${name}`;
+
+export async function saveFile(ref: string, run: string, name: string, data: Buffer, contentType: string): Promise<StoredFile> {
+  const path = filePath(ref, run, name);
+  await storage().write(path, data, contentType);
+  return { name, path, contentType, size: data.byteLength, sha256: createHash("sha256").update(data).digest("hex") };
+}
+
+/** Write a small record once. False when it was already there. */
+export async function createRecord(path: string, value: unknown): Promise<boolean> {
   try {
-    return JSON.parse(await new Response(f.body).text()) as Job;
-  } catch {
-    return null;
+    await storage().write(path, JSON.stringify(value), "application/json", null);
+    return true;
+  } catch (e) {
+    if (e instanceof ConflictError) return false;
+    throw e;
   }
-}
-
-/** Store a job file under jobs/<id>/files/<name>; returns the internal path. */
-export async function saveFile(job: Job, name: string, data: Buffer | string, contentType: string): Promise<string> {
-  const p = `jobs/${job.id}/files/${name}`;
-  await backend().write(p, data, contentType);
-  job.files[name] = { name, path: p, contentType, size: typeof data === "string" ? data.length : data.byteLength };
-  return p;
-}
-
-export async function readFile(job: Job, name: string): Promise<FileBody | null> {
-  const f = job.files[name];
-  if (!f) return null;
-  const r = await backend().read(f.path);
-  return r ? { ...r, contentType: f.contentType || r.contentType } : null;
-}
-
-export async function deleteJob(id: string): Promise<void> {
-  if (validId(id)) await backend().remove(`jobs/${id}/`);
 }

@@ -1,0 +1,49 @@
+import { spawn } from "node:child_process";
+import { expect, test } from "@playwright/test";
+import { createJob } from "../helpers";
+
+const PORT = 3190;
+
+/** The same build with other settings, for as long as one test needs it. */
+async function withApp(env: Record<string, string>, run: () => Promise<void>) {
+  const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], {
+    env: { ...process.env, ENGINE_MODE: "mock", BLOB_READ_WRITE_TOKEN: "", GITHUB_TOKEN: "", STRIPE_SECRET_KEY: "", ENGINE_CALLBACK_SECRET: "", ...env },
+  });
+  try {
+    await expect.poll(() => fetch(`http://localhost:${PORT}/api/health`).then((r) => r.status, () => 0), { timeout: 30_000 }).toBeGreaterThan(0);
+    await run();
+  } finally {
+    app.kill();
+  }
+}
+const at = (path: string) => `http://localhost:${PORT}${path}`;
+
+test("WEB-12: with the mock engine nothing real can be sold, and health says so", async ({ request }) => {
+  await withApp({ STRIPE_SECRET_KEY: "sk_test_x" }, async () => {
+    const res = await request.get(at("/api/health"));
+    expect(res.status()).toBe(503);
+    expect(await res.json()).toMatchObject({ ok: false, engine: "mock", payments: "off" });
+    // and there is no secret anyone could know
+    for (const secret of ["mock-secret", "", "undefined"])
+      expect((await request.get(at("/api/engine/runs/x"), { headers: { Authorization: `Bearer ${secret}` } })).status()).toBe(401);
+  });
+});
+
+test("WEB-07: when the day's engine runs are used up, new designs wait until tomorrow", async ({ playwright }) => {
+  await withApp({ MAX_RUNS_PER_DAY: "0" }, async () => {
+    const request = await playwright.request.newContext({ baseURL: at("") });
+    const res = await createJob(request);
+    expect(res.status()).toBe(503);
+    expect((await res.json()).error).toContain("fully booked for today");
+    await request.dispose();
+  });
+});
+
+test("WEB-12: production without storage, secrets or alerts is not healthy", async ({ request }) => {
+  await withApp({ ENGINE_MODE: "github", VERCEL_ENV: "production", STRIPE_SECRET_KEY: "sk_test_x", STRIPE_WEBHOOK_SECRET: "", ALERT_WEBHOOK_URL: "" }, async () => {
+    const { ok, problems } = await (await request.get(at("/api/health"))).json();
+    expect(ok).toBe(false);
+    for (const name of ["GITHUB_TOKEN", "ENGINE_CALLBACK_SECRET", "STRIPE_WEBHOOK_SECRET", "BLOB_READ_WRITE_TOKEN", "alerts"])
+      expect(problems.join("\n")).toContain(name);
+  });
+});

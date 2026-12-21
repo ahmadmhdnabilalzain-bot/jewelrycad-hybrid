@@ -6,8 +6,9 @@ export const PNG = Buffer.from(
   "base64",
 );
 
-export async function createJob(request: APIRequestContext, piece = "ring", size: unknown = { kind: "ring", system: "US", value: "7" }) {
+export async function createJob(request: APIRequestContext, piece = "ring", size: unknown = { kind: "ring", system: "US", value: "7" }, headers: Record<string, string> = {}) {
   const res = await request.post("/api/jobs", {
+    headers,
     multipart: {
       photo: { name: "ring.png", mimeType: "image/png", buffer: PNG },
       piece_type: piece,

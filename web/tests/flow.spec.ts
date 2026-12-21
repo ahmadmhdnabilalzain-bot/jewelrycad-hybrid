@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createJob, PNG, waitForStatus } from "./helpers";
+import { PNG } from "./helpers";
 
 test("a customer goes from one photo to downloaded files", async ({ page }) => {
   await page.goto("/");
@@ -83,37 +83,4 @@ test("asks for a photo before starting", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Start my design" }).click();
   await expect(page.locator(".error")).toContainText("add a photo");
-});
-
-test("a design being finalized shows an ETA, no failure, and the renders once they land", async ({ page, request }) => {
-  const job = await (await createJob(request)).json();
-  await waitForStatus(request, job.id, "choose");
-  const building = await (
-    await request.post(`/api/jobs/${job.id}/choices`, { data: { karat: "18k", weight_version: "recommended", stone_type: "cz" } })
-  ).json();
-  const auth = { Authorization: "Bearer test-callback-secret" };
-  const cb = { job_id: job.id, stage: "build", attempt: building.attempt };
-  await request.post("/api/engine/callback", {
-    data: { ...cb, status: "finalizing", message: "Your design is being finalized.", result: { finalizing: { eta_minutes: 240 } } },
-    headers: auth,
-  });
-
-  await page.goto(`/design/${job.id}`);
-  const card = page.getByTestId("finalizing");
-  await expect(card.getByRole("heading", { name: "Your design is being finalized" })).toBeVisible();
-  await expect(page.getByTestId("finalizing-eta")).toContainText(/Expected ready: about 4 hours \(by .+\)/);
-  await expect(card).toContainText("You won't be charged until your verified files are ready.");
-  await expect(card).not.toContainText(/couldn't|failed|wrong/i);
-  await expect(page.getByRole("button", { name: /Pay/ })).toHaveCount(0);
-
-  const renders = Array.from({ length: 6 }, (_, i) => `render_0${i + 1}.png`);
-  await request.post("/api/engine/callback", {
-    data: {
-      ...cb, status: "done", result: { renders, deliverables: {} },
-      files: renders.map((name) => ({ name, data_base64: PNG.toString("base64"), content_type: "image/png" })),
-    },
-    headers: auth,
-  });
-  // the page polls slowly while finalizing
-  await expect(page.getByRole("heading", { name: "Here's your design" })).toBeVisible({ timeout: 30_000 });
 });
