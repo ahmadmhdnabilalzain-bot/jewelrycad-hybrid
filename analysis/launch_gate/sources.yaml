@@ -10,59 +10,61 @@
 #            pre-autofix GLB, bench = analysis/bench_complex/judgments.json, gate = analysis/launch_gate/judgments.json
 #            (the gate-meshes designs, #177). All judged the Tripo FORM, not the
 #            rebuilt piece (the launch run uses the live judge, --vision anthropic). none = "could not verify".
+# glb_sha256, photo_sha256: the release assets' own digests. The gate hashes the files before a job starts and refuses
+#            other files; the photo hashes are also what a fresh (part B) photo is compared with.
 schema_version: 1
 sources:
-  H1: {release: phase0b-tripo-pre-autofix, glb: H1.glb, photo: H1.input.png, reading: understanding, judgment: phase0b}
-  H2: {release: phase0b-tripo-pre-autofix, glb: H2.glb, photo: H2.input.png, reading: understanding, judgment: phase0b}
-  H3: {release: phase0b-tripo-pre-autofix, glb: H3.glb, photo: H3.input.png, reading: understanding, judgment: phase0b}
-  H6: {release: phase0b-tripo-pre-autofix, glb: H6.glb, photo: H6.input.png, reading: understanding, judgment: phase0b}
-  CB01: {release: bench-complex-v1, glb: CB01.glb, photo: CB01.input.png, reading: bench, judgment: bench}
-  CB02: {release: bench-complex-v1, glb: CB02.glb, photo: CB02.input.png, reading: bench, judgment: bench}
-  CB03: {release: bench-complex-v1, glb: CB03.glb, photo: CB03.input.png, reading: bench, judgment: bench}
-  CB05: {release: bench-complex-v1, glb: CB05.glb, photo: CB05.input.png, reading: bench, judgment: bench}
-  CB08: {release: bench-complex-v1, glb: CB08.glb, photo: CB08.input.png, reading: bench, judgment: bench}
-  CB09: {release: bench-complex-v1, glb: CB09.glb, photo: CB09.input.png, reading: bench, judgment: bench}
-  CB11: {release: bench-complex-v1, glb: CB11.glb, photo: CB11.input.png, reading: bench, judgment: bench}
-  CB13: {release: bench-complex-v1, glb: CB13.glb, photo: CB13.input.png, reading: bench, judgment: bench}
-  CB16: {release: bench-complex-v1, glb: CB16.glb, photo: CB16.input.png, reading: bench, judgment: bench}
-  CB17: {release: bench-complex-v1, glb: CB17.glb, photo: CB17.input.png, reading: bench, judgment: bench}
-  CB18: {release: bench-complex-v1, glb: CB18.glb, photo: CB18.input.png, reading: bench, judgment: bench}
-  CB21: {release: bench-complex-v1, glb: CB21.glb, photo: CB21.input.png, reading: bench, judgment: bench}
+  H1: {release: phase0b-tripo-pre-autofix, glb: H1.glb, photo: H1.input.png, glb_sha256: 24d5688568a6a30598ba8fb42560039fc4b5d23ec8557a43626ca82a3568d848, photo_sha256: 93c04d8280a57726148b29a6063641d5d88f432d52a8f9cb946547c0e0d4e6ce, reading: understanding, judgment: phase0b}
+  H2: {release: phase0b-tripo-pre-autofix, glb: H2.glb, photo: H2.input.png, glb_sha256: e4c5f3c5106b7341d2cfc588925ef5280ecf149b6973e0fc92bccefba598948c, photo_sha256: 757fe83fa565fafb0d44c127a6271082f89ab5773d4b68f2251c8640c86109ec, reading: understanding, judgment: phase0b}
+  H3: {release: phase0b-tripo-pre-autofix, glb: H3.glb, photo: H3.input.png, glb_sha256: 84601d5d6d72d253e72192c89f4b857f687eb2646bf57a4c9c90eadb329dd19b, photo_sha256: b629cb1d32448b2d3b8e36cf0362af2f36cf5a3da6683ca62755194b423e6280, reading: understanding, judgment: phase0b}
+  H6: {release: phase0b-tripo-pre-autofix, glb: H6.glb, photo: H6.input.png, glb_sha256: 5b93c28e3810f2f41d55329bb388f927f5e0d5684a3e0261b9f0ee25e802c485, photo_sha256: 1ce3a261d206c93d3af587deb7f9084cce0ca39a6f5b7cf9b8a6dc7e3884a6e9, reading: understanding, judgment: phase0b}
+  CB01: {release: bench-complex-v1, glb: CB01.glb, photo: CB01.input.png, glb_sha256: 35d4762ef4d35180cc2fe419c2527dcf2b6fd27d1feb627f411425bb4066eae0, photo_sha256: d4ab6fd179717d5c7f6438ab0f836bc6fbe82c6aa3d101b8826e1401ab8d3ac9, reading: bench, judgment: bench}
+  CB02: {release: bench-complex-v1, glb: CB02.glb, photo: CB02.input.png, glb_sha256: 89f35aaa4caad8af5da7d1ad125d6703ec6168a6939e1ed20f288fd8d8c2011a, photo_sha256: 236fecca274109ef771c9a150f5acf21ee8abd2466d11d451e1a4bc4c5db99d2, reading: bench, judgment: bench}
+  CB03: {release: bench-complex-v1, glb: CB03.glb, photo: CB03.input.png, glb_sha256: d8ce19ea277110c7f4beea65f8a93d1fd04eb12c8f5c6098680b1c27d5183fce, photo_sha256: 0ef18f2f0188ef4bc0c5837a4d6f63c5fc19a1153e5b1a33bc008cf37d15bd9c, reading: bench, judgment: bench}
+  CB05: {release: bench-complex-v1, glb: CB05.glb, photo: CB05.input.png, glb_sha256: 540c57807dc709f11a4137432dba788a802793406287dabee9395726b9b2783f, photo_sha256: 1cb5a2645e213b66e54342b02cab1f6f5b689c586dc6aa30f30a1c5525c4b36c, reading: bench, judgment: bench}
+  CB08: {release: bench-complex-v1, glb: CB08.glb, photo: CB08.input.png, glb_sha256: d6ad3a143199313602638c28c59ef962a1d869caefcf4ec7c7923a88824150e1, photo_sha256: 328077a9463c28adc634a4702000edf210be3c75e2f2e39d11d238bdd21774fa, reading: bench, judgment: bench}
+  CB09: {release: bench-complex-v1, glb: CB09.glb, photo: CB09.input.png, glb_sha256: c8d2a6c3d6722f70e2a0451ddda4764a97ed1da493e07507229b8097fe9196a1, photo_sha256: 3a9b0f048191c3dd0a9844eafac5ae3b060b4682a925411d4bed7e4f509f3a39, reading: bench, judgment: bench}
+  CB11: {release: bench-complex-v1, glb: CB11.glb, photo: CB11.input.png, glb_sha256: 8ab149983ec8ca578546198d34a5c8f85411781cd87311c85c01cf84bcfb9739, photo_sha256: 72cf2a874aaadf8a8602f723601e78caefa3e3b5f3e781b59084f6188a9524eb, reading: bench, judgment: bench}
+  CB13: {release: bench-complex-v1, glb: CB13.glb, photo: CB13.input.png, glb_sha256: 0abc9e3adb013a8396d661aa797dddcd51f11ba2948034938c46966dc54d4207, photo_sha256: e3533bebe4d81c2c5b1b029a8d16edda2fdbcea85ae2795a62fa9e5b492c3ecb, reading: bench, judgment: bench}
+  CB16: {release: bench-complex-v1, glb: CB16.glb, photo: CB16.input.png, glb_sha256: 9f405ddfd94a0bad73064b8a3cbfff440df02ef12c5ed12c91daf73d1d26da5e, photo_sha256: 9269d3b164c8034b9a9bf38a6fc81a4d9ace2ac883f64622cddbf0e32b7410be, reading: bench, judgment: bench}
+  CB17: {release: bench-complex-v1, glb: CB17.glb, photo: CB17.input.png, glb_sha256: 242e887212347006ab8505ac851f97b9033ae47c86ad1ae687f3e6758e8621c3, photo_sha256: b3d43eb4850316e96e6e2d71c1c804bd80df6f2fea08a51526409edd72e22d90, reading: bench, judgment: bench}
+  CB18: {release: bench-complex-v1, glb: CB18.glb, photo: CB18.input.png, glb_sha256: 640dd2653a73f65da0d93efc61deda52729e2b301f14170dedda16815f1d5cd0, photo_sha256: da19a9424a400759947ebcccfb6e817b11865abc0cc49ac82db3d44449f48cfc, reading: bench, judgment: bench}
+  CB21: {release: bench-complex-v1, glb: CB21.glb, photo: CB21.input.png, glb_sha256: 643599b93689c6a3e1de0589efd0ebafddbf060da17621ba2d369920cfa6f191, photo_sha256: 7fc68e0cf25119bb9164595505793da2afde6c38e239f6b3de081b89e71aef05, reading: bench, judgment: bench}
   # training pair: the single-image route of #95 is the benchmark setting (preprocess + autofix, v3.1 detailed)
   # judgment: its Tripo form, judged by builder-a in analysis/launch_gate/judgments.json (#142)
-  mermaid: {release: complex-multiview, glb: mermaid-single.glb, photo: mermaid.input.png, reading: understanding,
+  mermaid: {release: complex-multiview, glb: mermaid-single.glb, photo: mermaid.input.png, glb_sha256: 96a0bf3c3b6c6271374b062b8dfad652c3324dd0d3ce2a97a2412b2a0093ff28, photo_sha256: abfadd428ecae24c0e43a43208da334b4cb30387fa1ec966a752f95ff10e08c7, reading: understanding,
             judgment: gate}
   # launch-gate meshes generated once by tools/gate_generate.py (#177, release gate-meshes, batch 1: 12 designs, 400 credits)
-  H4: {release: gate-meshes, glb: H4.glb, photo: H4.input.png, reading: understanding, judgment: gate}
-  H5: {release: gate-meshes, glb: H5.glb, photo: H5.input.png, reading: understanding, judgment: gate}
-  H7: {release: gate-meshes, glb: H7.glb, photo: H7.input.png, reading: understanding, judgment: gate}
-  CB04: {release: gate-meshes, glb: CB04.glb, photo: CB04.input.png, reading: bench, judgment: gate}
-  CB07: {release: gate-meshes, glb: CB07.glb, photo: CB07.input.png, reading: bench, judgment: gate}
-  CB10: {release: gate-meshes, glb: CB10.glb, photo: CB10.input.png, reading: bench, judgment: gate}
-  CB14: {release: gate-meshes, glb: CB14.glb, photo: CB14.input.png, reading: bench, judgment: gate}
-  CB22: {release: gate-meshes, glb: CB22.glb, photo: CB22.input.png, reading: bench, judgment: gate}
-  CB23: {release: gate-meshes, glb: CB23.glb, photo: CB23.input.png, reading: bench, judgment: gate}
-  ring008: {release: gate-meshes, glb: ring008.glb, photo: ring008.input.png, reading: understanding, judgment: gate}
-  rg112: {release: gate-meshes, glb: rg112.glb, photo: rg112.input.png, reading: understanding, judgment: gate}
-  fivestone: {release: gate-meshes, glb: fivestone.glb, photo: fivestone.input.png, reading: understanding, judgment: gate}
+  H4: {release: gate-meshes, glb: H4.glb, photo: H4.input.png, glb_sha256: df4127b3bc26b025d64fcc82cfd7560efc6ed2edb20d84c536716ef5639e9d61, photo_sha256: 04cdc47049e09668e058fc647c0568ee722951c44b11d47efaa3fbd08ae87a1a, reading: understanding, judgment: gate}
+  H5: {release: gate-meshes, glb: H5.glb, photo: H5.input.png, glb_sha256: b0ba9a556d9d220dc0144b1cbe88a7b5278f928b0768eb6c26a83bb09b919aac, photo_sha256: fd9ef7461e141a0fdddf90ee535d35b631a19e8320f10c1c02e775ad35ea1e62, reading: understanding, judgment: gate}
+  H7: {release: gate-meshes, glb: H7.glb, photo: H7.input.png, glb_sha256: 41d0a5a6f03b1c8c83b4c5ce944fc6ec2ae27f035550eab1dd333545a1a66be4, photo_sha256: a172a9a69c5762d6c01c40a779734939cf2ea1968ab8a6090646aac38fdfd1f9, reading: understanding, judgment: gate}
+  CB04: {release: gate-meshes, glb: CB04.glb, photo: CB04.input.png, glb_sha256: f64cb267a2e1f13999230ebf6cbf7aa1b016906669f798f7010335083b3d6a9a, photo_sha256: e5f14dda3043804fa473280c725a45465fd0ab57e6a56b323c74029da520e082, reading: bench, judgment: gate}
+  CB07: {release: gate-meshes, glb: CB07.glb, photo: CB07.input.png, glb_sha256: 318f3b92951c210aa5439e1f9aed1290408317cd570514277e61dd9cddbaf1de, photo_sha256: 9355eb8274f359ad36adfd69d10fd60c214da8967fa2add5ab7304b5eeda1791, reading: bench, judgment: gate}
+  CB10: {release: gate-meshes, glb: CB10.glb, photo: CB10.input.png, glb_sha256: 964356aba70cc348ab51c80e231f4ce069f6c73730f98a5f6345eb50619a7532, photo_sha256: 9aeabf1e75e50c791f3c5d30b2174ed354a14ca8d07e00540cc019d360e8bbbf, reading: bench, judgment: gate}
+  CB14: {release: gate-meshes, glb: CB14.glb, photo: CB14.input.png, glb_sha256: 6c987928ee2ead04965f5eeec5e47f1e97347950411fd149280ee7ed2e0d90db, photo_sha256: 89acc5fff3248c1409e7e0530c602d678332e76f045341f929a1171289afb09a, reading: bench, judgment: gate}
+  CB22: {release: gate-meshes, glb: CB22.glb, photo: CB22.input.png, glb_sha256: 61e7a5faa3a77e894fc05817380b2a5704ff9ac054c386753cba662b3eaae773, photo_sha256: 2826d5d63987ecd8fd83be9e63d7ca153a627143c8a83f23eda2f64ddc843882, reading: bench, judgment: gate}
+  CB23: {release: gate-meshes, glb: CB23.glb, photo: CB23.input.png, glb_sha256: 8b793f69c8d19d2b1681e12fd0e81102f42578f4dbd975faa10188dd34b4b74b, photo_sha256: da502df4a451a8f86dc92633b6d77157a1e1391ddfd1542c9b1ab135c29c12ea, reading: bench, judgment: gate}
+  ring008: {release: gate-meshes, glb: ring008.glb, photo: ring008.input.png, glb_sha256: d708e4cbe3114c6fb515b63d707a160b4900afe43f7949066b72712387cffd1c, photo_sha256: d3d2568b2291dba7518b3767388216b3ae094d1055751e8f1dfd3047184532b1, reading: understanding, judgment: gate}
+  rg112: {release: gate-meshes, glb: rg112.glb, photo: rg112.input.png, glb_sha256: 0575de492fcdc2f3fe563650ac6dec29331a9053a96360d1b11a09c213aeda39, photo_sha256: b3945427540b5b95109ebd265010e72d88f70ea20c6595d9cba42faf526b4f23, reading: understanding, judgment: gate}
+  fivestone: {release: gate-meshes, glb: fivestone.glb, photo: fivestone.input.png, glb_sha256: 528a9611c0eb5cffee363e1092934f56542d076484869edae4f8e9caeddcd2b4, photo_sha256: 3be3993e83926c11bc9224e97292e90107182e684c73aae976fadce24d3ece46, reading: understanding, judgment: gate}
   # batch 2: 9 training pairs, 360 credits (gate-generate run 39496219604); gate-meshes total 760 of 1,300
-  rg154: {release: gate-meshes, glb: rg154.glb, photo: rg154.input.png, reading: understanding, judgment: gate}
-  rg168: {release: gate-meshes, glb: rg168.glb, photo: rg168.input.png, reading: understanding, judgment: gate}
-  rg173: {release: gate-meshes, glb: rg173.glb, photo: rg173.input.png, reading: understanding, judgment: gate}
-  rg193: {release: gate-meshes, glb: rg193.glb, photo: rg193.input.png, reading: understanding, judgment: gate}
-  rg230: {release: gate-meshes, glb: rg230.glb, photo: rg230.input.png, reading: understanding, judgment: gate}
-  scrollband: {release: gate-meshes, glb: scrollband.glb, photo: scrollband.input.png, reading: understanding, judgment: gate}
-  pavedome: {release: gate-meshes, glb: pavedome_1c.glb, photo: pavedome_1c.input.png, reading: understanding, judgment: gate}  # one-copy upload (#228); was pavedome.glb (3 views → 3 rings)
-  glbr0031: {release: gate-meshes, glb: glbr0031.glb, photo: glbr0031.input.png, reading: understanding, judgment: gate}
-  neck10010: {release: gate-meshes, glb: neck10010.glb, photo: neck10010.input.png, reading: understanding, judgment: gate}
-  CB12: {release: gate-meshes, glb: CB12.glb, photo: CB12.input.png, reading: bench, judgment: gate}
-  CB19: {release: gate-meshes, glb: CB19.glb, photo: CB19.input.png, reading: bench, judgment: gate}
-  CB20: {release: gate-meshes, glb: CB20.glb, photo: CB20.input.png, reading: bench, judgment: gate}
-  N1: {release: gate-meshes, glb: N1.glb, photo: N1.input.png, reading: bench, judgment: gate}
-  N2: {release: gate-meshes, glb: N2.glb, photo: N2.input.png, reading: bench, judgment: gate}
-  N3: {release: gate-meshes, glb: N3.glb, photo: N3.input.png, reading: bench, judgment: gate}
-  N4: {release: gate-meshes, glb: N4.glb, photo: N4.input.png, reading: bench, judgment: gate}
-  N6: {release: gate-meshes, glb: N6.glb, photo: N6.input.png, reading: bench, judgment: gate}
-  N7: {release: gate-meshes, glb: N7.glb, photo: N7.input.png, reading: bench, judgment: gate}
-  N8: {release: gate-meshes, glb: N8.glb, photo: N8.input.png, reading: bench, judgment: gate}
-  N5: {release: gate-meshes, glb: N5.glb, photo: N5.input.png, reading: bench, judgment: gate}
+  rg154: {release: gate-meshes, glb: rg154.glb, photo: rg154.input.png, glb_sha256: 9de1cefe54963b930e930a0443f4d59eb86780817d49b499ee77d011ca932e2b, photo_sha256: 01668e317cc0742581fe26b5fd8bb2208ef1ba3df7e0e5f572dab05d33c4f360, reading: understanding, judgment: gate}
+  rg168: {release: gate-meshes, glb: rg168.glb, photo: rg168.input.png, glb_sha256: 5a9580656128cba88de6a7881af989f2ef938a3e63915ac877c04cc5a0a2cdd0, photo_sha256: a4128c1fcad5c9dc8edf2276ad84e62c0ddac49479ba1c3f82032f8b12c69323, reading: understanding, judgment: gate}
+  rg173: {release: gate-meshes, glb: rg173.glb, photo: rg173.input.png, glb_sha256: b1a72bba685018eedccb12c558e1f77fa72587c4799de37f3dacebe7a84eedfd, photo_sha256: fed8db4e44f318f5494c379bb69f6c5eb50ad9d731cf9fd45a978be429847ef3, reading: understanding, judgment: gate}
+  rg193: {release: gate-meshes, glb: rg193.glb, photo: rg193.input.png, glb_sha256: ff9795f6fc0065d15bf2425022aa5d0c80d54eed8b840eb767be7555ec8c5453, photo_sha256: 9989e8e8b81b177a67507e12e2895998b9871b0690df5741d452363fe030fa2e, reading: understanding, judgment: gate}
+  rg230: {release: gate-meshes, glb: rg230.glb, photo: rg230.input.png, glb_sha256: b18f694c41a1f47d5c020383b3aca89020c89ded2fe5e9d09c649f8fed459ff1, photo_sha256: 936fc8202753aae7ac0819e6ed3320ae2b578f0905d7dc67b2d0b4589bce57ab, reading: understanding, judgment: gate}
+  scrollband: {release: gate-meshes, glb: scrollband.glb, photo: scrollband.input.png, glb_sha256: e5debb65bffd7fe08474375ace4aefea91c8521b052cf522f3bda4a32591bd19, photo_sha256: bb7edfd81d50b80aa3b66d601408e8a69cd5301056a12c749ac60cd3f7726c96, reading: understanding, judgment: gate}
+  pavedome: {release: gate-meshes, glb: pavedome_1c.glb, photo: pavedome_1c.input.png, glb_sha256: b8a3e181def6d9690c33f8ce0ca8858a34c05dedf61041994e1e69a74c8d0e97, photo_sha256: 4c432c5072a9ea20bf27493ce20f5d3d1c671bf49c01989ce92b902629edd1f0, reading: understanding, judgment: gate}  # one-copy upload (#228); was pavedome.glb (3 views → 3 rings)
+  glbr0031: {release: gate-meshes, glb: glbr0031.glb, photo: glbr0031.input.png, glb_sha256: 2411368b335d6b1ef03d33edaacb08917173cf09a0f09c208b5652c4080e7d52, photo_sha256: 4d07655fb259dfc53a9809f96d5dcba7396180208cbc44a6d8dbd9a0b941d42a, reading: understanding, judgment: gate}
+  neck10010: {release: gate-meshes, glb: neck10010.glb, photo: neck10010.input.png, glb_sha256: 2a3bdddceb516db5086694118f0d54633efb42646d5646ae0a411f2f9b7730d9, photo_sha256: 3489334aa808b01350cd8b66cda50dc635edea90db954b3b8a73877675bb8e12, reading: understanding, judgment: gate}
+  CB12: {release: gate-meshes, glb: CB12.glb, photo: CB12.input.png, glb_sha256: 9615cc806f50ddfe91b1ae0ede2eb985d3257daa1bbab5fe82e05e58b0d7b0ab, photo_sha256: c514c5e7808856f4d7a747059d9deff30cd0a11bc40010c913dbf19877cdba14, reading: bench, judgment: gate}
+  CB19: {release: gate-meshes, glb: CB19.glb, photo: CB19.input.png, glb_sha256: 3889a554b64a57a9809888e58a223544e71cf7b3ea244f59beb7bd74bb9cd49c, photo_sha256: afcbde400781ff3bb3b7bb9227720676377601b98512ce820f94ade9c8698fb5, reading: bench, judgment: gate}
+  CB20: {release: gate-meshes, glb: CB20.glb, photo: CB20.input.png, glb_sha256: 0eed0b7992fc13ac57377f08944493b81927f863db45323a0f08777ef4e01191, photo_sha256: 3cd7cb66f4ba257ae5f427cd8e9691aafbaa96dafc9477dfec3ada38a38c9583, reading: bench, judgment: gate}
+  N1: {release: gate-meshes, glb: N1.glb, photo: N1.input.png, glb_sha256: 13b949d3d86903e26125a6c8aab2c1d2b4416a25adb325d468f82c86e55a6d79, photo_sha256: b2260fce7f2c02c2faba8261fb315999a5f6a681e2da8032a34eefcc60dabed8, reading: bench, judgment: gate}
+  N2: {release: gate-meshes, glb: N2.glb, photo: N2.input.png, glb_sha256: 695a54a8e5529c739bf0766ff64b4941f5e9a3cb5cbba5e7dca1b2d18ba1e4a0, photo_sha256: ea10b58900f2b857cf73f52272c6ab07372518a239448856ee475ca3a5ff70a0, reading: bench, judgment: gate}
+  N3: {release: gate-meshes, glb: N3.glb, photo: N3.input.png, glb_sha256: 989f5d203e5bb7fb0f699fc998b0ca0290c1bcef7290b87d460c679f2b07d1c6, photo_sha256: 1ad724d3cf4cca7a31fa69f9a853a5d0cfc0e8a5a211e619a198171fce29c6e5, reading: bench, judgment: gate}
+  N4: {release: gate-meshes, glb: N4.glb, photo: N4.input.png, glb_sha256: 5633f0a70b16a93da4d25b36ef438db806c4c6e45f1f493ba14fb85cad3daf96, photo_sha256: 9efacf685a415599b1d08b6938f062bbee2c53a1ea8f0c30aaff7606bdeff8e5, reading: bench, judgment: gate}
+  N6: {release: gate-meshes, glb: N6.glb, photo: N6.input.png, glb_sha256: 6d50b111601fefa309da7a47a7205f1cdaaee06bb78fb0ae0ab2123615d59ca6, photo_sha256: e417e93fd6d95a3484a0aa83bf951e4d5d25839db5108fc3ade4f83f3c34540e, reading: bench, judgment: gate}
+  N7: {release: gate-meshes, glb: N7.glb, photo: N7.input.png, glb_sha256: 0fcd45f2e94797db704b91ce1e3d5f4bb29657f64eb260f0e0ea7bba9ff3d46d, photo_sha256: 42ee2f57e59cbffcebcedb1c1e2dfab857dda403d363e9f64e1c3d08955e1568, reading: bench, judgment: gate}
+  N8: {release: gate-meshes, glb: N8.glb, photo: N8.input.png, glb_sha256: 612cf5bee29f857094f4f82004ee81f8ffdb1dc6f0a82d22455718fd65d2ed16, photo_sha256: 827c8c03349384c74ab000132ddaeb538a9f58ac688849c319197a4e0df9b974, reading: bench, judgment: gate}
+  N5: {release: gate-meshes, glb: N5.glb, photo: N5.input.png, glb_sha256: d7d288bef64cd06a1ff0c0842868f844abf70c9dc2f17bc871c9adc2c300cb01, photo_sha256: f332b67595377d695e2ceaa9000f976d1234169e91e8ea03011dd09deae21f34, reading: bench, judgment: gate}

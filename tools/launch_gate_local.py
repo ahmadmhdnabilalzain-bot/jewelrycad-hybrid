@@ -44,8 +44,8 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import gate_rules as GR  # noqa: E402
 import launch_gate as G  # noqa: E402
 from gate_rules import Outcome, Verdict  # noqa: E402
+from gate_workflow import REPO  # noqa: E402
 
-REPO = 'ahmadmhdnabilalzain-bot/jewelrycad-hybrid'
 DATA = ROOT / 'data' / 'launch_gate'
 BUNDLES = ROOT / 'analysis' / 'launch_gate' / 'local'
 TIMINGS = ROOT / 'analysis' / 'launch_gate' / 'local_timings.json'
@@ -157,7 +157,15 @@ def release_assets(tag: str, cache: Path = DATA / 'releases') -> dict[str, dict]
 def fetch(design_id: str, dest: Path) -> list[Path]:
     """The cached mesh and its photo (as launch_gate.fetch, over REST). Holdout targets are refused."""
     s = G.source_of(design_id)
-    return [download(s['release'], name, dest) for name in (s['glb'], s['photo'])]
+    return checked_inputs(design_id, s, dest)
+
+
+def checked_inputs(design_id: str, source: dict, dest: Path) -> list[Path]:
+    files = [download(source['release'], source[k], dest) for k in ('glb', 'photo')]
+    wrong = GR.input_problem(source, dest)
+    if wrong:
+        raise SystemExit(f'{design_id}: {wrong}')
+    return files
 
 
 def download(release: str, name: str, dest: Path) -> Path:
@@ -186,7 +194,7 @@ def c_fetch(pair_id: str, dest: Path) -> list[Path]:
     if row is None or not row['runnable']:
         raise SystemExit(f'{pair_id}: not runnable')
     s = row['source']
-    return [download(s['release'], n, dest) for n in (s['glb'], s['photo'])]
+    return checked_inputs(pair_id, s, dest)
 
 
 def c_designer(dest: Path = DATA / 'designer') -> dict:
@@ -425,6 +433,10 @@ def load_bundles(paths: list[Path], kind: str = KIND) -> list[dict]:
     return out
 
 
+# bundles are files in the repository, written by the session that ran them (tools/gate_workflow.py says why)
+IN_SESSION = 'in-session run: evidence for the work, the launch decision needs the launch-gate workflow'
+
+
 def merged_identity(bs: list[dict], allow_mixed: bool) -> tuple[dict, list[str]]:
     """(the one engine the bundles ran on, why the merge cannot decide a launch). A bundle without an identity is from
     before results were bound to their run: all its results count as `stale`."""
@@ -463,7 +475,8 @@ def merge(paths: list[Path], out: Path, allow_mixed: bool = False, only: str = '
     bs = load_bundles(paths)
     run, mixed = merged_identity(bs, allow_mixed)
     results, metrics = gather(bs, GR.AB_OUTCOMES)
-    pl = G.restrict(G.plan(), only) | {'run': run, 'incomplete': mixed}
+    pl = G.restrict(G.plan(), only) | {'run': run}
+    pl['incomplete'] = pl['incomplete'] + mixed + [IN_SESSION]
     want = {d['id'] for d in pl['designs'] if d['runnable']}
     missing = sorted(want - set(results))
     res = G.build_report(pl, results, out)
@@ -533,34 +546,24 @@ def results_md(res: dict, metrics: dict, meta: dict) -> str:
 # ---------------------------------------------------------------------------------------------------------------
 # part C: merge, and the judge inputs for the one dispatched real-judge step (tools/launch_gate_judge.py)
 # ---------------------------------------------------------------------------------------------------------------
-JUDGMENT_FILES = {'judgments.json': 'JUDGMENTS', 'render_judgments.json': 'RENDER_JUDGMENTS',
-                  'ab_judgments.json': 'AB_JUDGMENTS'}
-
-
-def use_judgments(folder: Path) -> None:
-    """The real-judge step's three files replace the committed ones for this report. A missing file is an error: the
-    old judgments must never stand in for it."""
-    import launch_gate_c as C
-    missing = [n for n in JUDGMENT_FILES if not (folder / n).exists()]
-    if missing:
-        raise SystemExit(f'{folder}: the judge step left no {", ".join(missing)}')
-    for name, attr in JUDGMENT_FILES.items():
-        setattr(C, attr, folder / name)
-
-
 def c_merge(paths: list[Path], out: Path, judgments: Path | None = None, allow_mixed: bool = False,
-            only: str = '') -> dict:
-    """Part C shard bundles → PART_C_REPORT.md + part_c.json (launch_gate_c.report). With `judgments`, the three
-    judgment files there (the dispatched real-judge step's output) replace the recorded ones of
-    analysis/launch_gate/part_c for this report."""
+            only: str = '', judging_run: str = '') -> dict:
+    """Part C shard bundles → PART_C_REPORT.md + part_c.json (launch_gate_c.report). `judging_run`: the
+    launch-gate run whose judge job judged these outputs (its files are downloaded and bound to that run).
+    `judgments`: a local folder of the same three files, for a look only (such a report is INCOMPLETE)."""
     import launch_gate_c as C
     bs = load_bundles(paths, KIND_C)
     run, mixed = merged_identity(bs, allow_mixed)
     results, metrics = gather(bs, GR.C_OUTCOMES)
-    if judgments:
-        use_judgments(Path(judgments))
+    judging = None
+    if judging_run:
+        import gate_workflow
+        folder, judging = gate_workflow.judgments_of(judging_run, out / 'judgments')
+        judging['sha256'] = C.use_judgments(folder)
+    elif judgments:
+        judging = {'folder': str(judgments), 'sha256': C.use_judgments(Path(judgments))}
     want = c_runnable_ids(only) if only else []
-    pl = C.plan() | {'run': run, 'incomplete': mixed, 'only': want}
+    pl = C.plan() | {'run': run, 'incomplete': mixed + [IN_SESSION], 'only': want, 'judging': judging}
     if want:
         pl['pairs'] = [r for r in pl['pairs'] if r['id'] in want]
     res = C.build_report(pl, results, out)
@@ -669,7 +672,8 @@ def main(argv=None) -> int:
     cm = sub.add_parser('c-merge', help='part C shard bundles → PART_C_REPORT.md, part_c.json')
     cm.add_argument('bundles', nargs='+')
     cm.add_argument('--out', required=True)
-    cm.add_argument('--judgments', help='a folder with the real-judge step output (judgments.json, ...)')
+    cm.add_argument('--judging-run', default='', help='the launch-gate run whose judge job judged these outputs')
+    cm.add_argument('--judgments', help='a local folder with the three judgment files (for a look only)')
     cm.add_argument('--only', default='')
     cm.add_argument('--allow-mixed', action='store_true')
     ck = sub.add_parser('c-pack', help='part C: the judge inputs (zip + manifest) for the dispatched judge step')
@@ -712,7 +716,7 @@ def main(argv=None) -> int:
         print(run_shard(a, 'c'))
     elif a.cmd == 'c-merge':
         res = c_merge([Path(x) for x in a.bundles], Path(a.out), Path(a.judgments) if a.judgments else None,
-                      a.allow_mixed, a.only)
+                      a.allow_mixed, a.only, a.judging_run)
         print((Path(a.out) / 'PART_C_REPORT.md').read_text())
         return 0 if res['verdict'] == Verdict.PASS else 1
     elif a.cmd == 'c-pack':

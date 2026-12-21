@@ -109,7 +109,7 @@ def test_bundle_and_merge(tmp):
     assert res['engine_sha'] == 'abc1234def'
     md = (tmp / 'rep' / 'RESULTS.md').read_text()
     assert md.startswith('# Launch gate: current numbers') and '**`watertight`** | 2:' in md, md
-    assert '| Part | Designs | Pass |' in md and 'partial run' in md
+    assert '| Part | Designs | Pass |' in md and 'partial run' in md and L.IN_SESSION in md
     for f in ('launch_gate.json', 'LAUNCH_GATE_REPORT.md', 'issues.json', 'timings.json'):
         assert (tmp / 'rep' / f).exists(), f
     t = json.loads((tmp / 'rep' / 'timings.json').read_text())
@@ -223,11 +223,12 @@ def test_part_c_pack_judge_merge(tmp):
     # the recorded format round-trips through the report's own decode, for exactly the images that were judged
     try:
         (tmp / 'half').mkdir()
-        L.use_judgments(tmp / 'half')
+        C.use_judgments(tmp / 'half')
         raise AssertionError('a judge step that left no files must stop the merge')
     except SystemExit as e:
         assert 'render_judgments.json' in str(e)
-    L.use_judgments(tmp / 'judged')
+    shas = C.use_judgments(tmp / 'judged')
+    assert set(shas) == {'judgments.json', 'render_judgments.json', 'ab_judgments.json'}
     sha = C.GR.file_sha256
     hero = [sha(d / 'render_engine' / f'{pid}-engine-hero.png')]
     seen = res['ab'] | {'sheet_sha256': sha(d / 'sheets' / f'{pid}_ab.jpg')}

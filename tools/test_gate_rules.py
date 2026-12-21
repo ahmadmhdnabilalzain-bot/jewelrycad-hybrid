@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / 'engine'))
 import gate_rules as GR  # noqa: E402
 import launch_gate as G  # noqa: E402
 import launch_gate_local as L  # noqa: E402
+import gate_workflow as W  # noqa: E402
 from gate_rules import Outcome, Verdict  # noqa: E402
 
 RUN = {'nonce': 'n1', 'engine_sha': 'abc', 'engine_tree': 't1', 'dirty': False}
@@ -25,6 +26,7 @@ def result(design, outcome, run=RUN, conditions=GR.LAUNCH_CONDITIONS, **extra):
 def ready_plan(n_fresh=15):
     """A plan whose sets are complete: every part A design plus n_fresh part B ones."""
     pl = G.plan() | {'run': RUN}
+    assert pl['incomplete'] == []
     row = next(d for d in pl['designs'] if d['runnable'])
     pl['designs'] = [d | {'runnable': True} for d in pl['designs'] if d['part'] == 'A'] \
         + [row | {'id': f'F{i:02d}', 'part': 'B', 'group': 'fresh'} for i in range(n_fresh)]
@@ -55,6 +57,9 @@ def test_only_a_full_clean_live_run_passes(tmp):
                                                    conditions=GR.LAUNCH_CONDITIONS | {'reading': 'recorded'})}),
         'construction = mesh': (pl, {'CB01': result('CB01', 'pass',
                                                     conditions=GR.LAUNCH_CONDITIONS | {'construction': 'mesh'})}),
+        '48 of 49 benchmark': (pl | {'incomplete': ['part A: 48 of 49 benchmark designs']}, {}),
+        'overrides = JOB_RENDER_PRESET': (pl, {'CB01': result('CB01', 'pass', conditions=GR.LAUNCH_CONDITIONS
+                                                              | {'overrides': 'JOB_RENDER_PRESET'})}),
         'part B: 3 of 15': (pl | {'fresh': pl['fresh'] | {'problems': ['3 of 15 designs']}}, {}),
         'which run and engine': (pl | {'run': None}, {}),
     }
@@ -92,7 +97,8 @@ def test_justified_declines(tmp):
     keep, G.JUSTIFIED_DECLINES = G.JUSTIFIED_DECLINES, f
     try:
         pl = ready_plan()
-        assert report(tmp, pl, {'CB01': result('CB01', 'declined_photo')})['verdict'] == Verdict.PASS
+        res = report(tmp, pl, {'CB01': result('CB01', 'declined_photo')})
+        assert res['verdict'] == Verdict.PASS and 'reviewer A. Person' in G.markdown(res)  # and the report shows it
         # part B needs 15 delivered designs: declining is never a way to reach the minimum
         f.write_text('declines:\n- {id: F00, reason: out of focus, reviewer: A. Person}\n')
         res = report(tmp, pl, {'F00': result('F00', 'declined_photo')})
@@ -114,6 +120,12 @@ def test_one_hour_limit():
     assert ok == Outcome.PASS and t['total_seconds'] == 3550
     assert GR.timed_outcome(Outcome.PASS, 3300, None)[0] == Outcome.PASS  # 3300 + the 300 s allowance = 3600
     assert GR.timed_outcome(Outcome.PASS, 3301, None)[0] == Outcome.OVER_TIME
+    for impossible in (0, -600):
+        try:
+            GR.timed_outcome(Outcome.PASS, 3700, impossible)
+            raise AssertionError('a free generation must be refused')
+        except ValueError:
+            pass
     assert GR.timed_outcome(Outcome.ESCALATED, 9999, None)[0] == Outcome.ESCALATED
     print('limit: 60 minutes, the generation of the mesh included')
 
@@ -217,13 +229,65 @@ def test_live_conditions():
     assert GR.job_conditions('anthropic', 'anthropic', GR.CAD_JOB)[0]['judge'] == 'anthropic'
 
 
-def test_final_needs_all_parts_on_one_engine():
-    ab, c = ({'verdict': 'PASS', 'run': RUN} for _ in range(2))
-    assert G.final(ab, c)['verdict'] == Verdict.PASS
-    assert G.final(ab | {'verdict': 'FAIL'}, c)['verdict'] == Verdict.FAIL
-    assert G.final(ab, c | {'verdict': 'INCOMPLETE'})['verdict'] == Verdict.INCOMPLETE
-    assert G.final(ab, c | {'run': RUN | {'engine_tree': 't2'}})['verdict'] == Verdict.INCOMPLETE
-    assert G.final(ab, {'verdict': 'PASS'})['verdict'] == Verdict.INCOMPLETE
+def test_final_reads_the_runs_themselves():
+    """The launch decision comes from artifacts of first-attempt runs on main of one engine that never failed."""
+    here = GR.identity()
+    good = {'id': 1, 'path': W.WORKFLOW, 'head_branch': 'main', 'run_attempt': 1, 'conclusion': 'success',
+            'status': 'completed', 'head_sha': here.engine_sha}
+    ok = {'verdict': 'PASS', 'run': {'engine_tree': here.engine_tree}}
+
+    def final(ab=ok, c=ok, info=None, history=(), other=None):
+        reports = {('1', 'ab'): ab, ('1', 'c'): c} | (other or {})
+        return W.final('1', '1', info=lambda rid: good | (info or {}), read=lambda rid, p: reports.get((str(rid), p)),
+                       runs=lambda: [good, *history])
+    assert final() == {'verdict': 'PASS', 'reasons': []}, final()
+    assert final(ab=ok | {'verdict': 'FAIL'})['verdict'] == 'FAIL'
+    assert final(c=ok | {'verdict': 'INCOMPLETE'})['verdict'] == 'INCOMPLETE' and final(c=None)['verdict'] == 'INCOMPLETE'
+    assert final(c={'verdict': 'PASS', 'run': {'engine_tree': 'other'}})['verdict'] == 'INCOMPLETE'
+    for change, why in (({'path': '.github/workflows/other.yml'}, 'other.yml'), ({'head_branch': 'fix/x'}, 'not on main'),
+                        ({'run_attempt': 2}, 're-run'), ({'conclusion': 'failure'}, 'ended failure'),
+                        ({'head_sha': '0' * 40}, 'another engine')):
+        res = final(info=change)
+        assert res['verdict'] == 'INCOMPLETE' and why in ' '.join(res['reasons']), (change, res)
+    # an earlier failure of the same engine is not undone by starting again
+    before = good | {'id': 2, 'conclusion': 'failure'}
+    failed = final(history=[before], other={('2', 'ab'): {'verdict': 'FAIL'}})
+    assert failed['verdict'] == 'INCOMPLETE' and 'run 2 of the same engine says FAIL' in failed['reasons']
+    assert 'without a report' in ' '.join(final(history=[before])['reasons'])
+    partial = final(history=[before], other={('2', 'ab'): {'verdict': 'INCOMPLETE'}})
+    assert partial['verdict'] == 'PASS', partial
+    assert final(history=[before | {'head_sha': '0' * 40}])['verdict'] == 'PASS'  # another engine
+    print('launch decision: read from GitHub, one engine, first attempts on main, no earlier failure')
+
+
+def test_inputs_are_the_planned_files(tmp):
+    (tmp / 'a.glb').write_bytes(b'mesh')
+    (tmp / 'a.png').write_bytes(b'photo')
+    src = {'glb': 'a.glb', 'photo': 'a.png', 'glb_sha256': GR.file_sha256(tmp / 'a.glb'),
+           'photo_sha256': GR.file_sha256(tmp / 'a.png')}
+    assert GR.input_problem(src, tmp) is None
+    for change, why in (({'photo_sha256': 'a' * 64}, 'another file'), ({'glb_sha256': None}, 'no glb_sha256'),
+                        ({'glb_sha256': 'ABC'}, 'no glb_sha256'), ({'photo': 'b.png'}, 'missing')):
+        assert why in GR.input_problem(src | change, tmp), change
+    print('inputs: a job starts only on exactly the files the plan names')
+
+
+def test_the_judged_files_are_part_of_the_engine():
+    part_c = {p.name for p in (GR.ROOT / 'analysis/launch_gate/part_c').iterdir() if p.suffix in ('.json', '.yaml')}
+    listed = {Path(p).name for p in GR.ENGINE_PATHS if 'part_c' in p}
+    import launch_gate_c as C
+    read = {p.name for p in (C.PAIRS, C.JUDGMENTS, C.RENDER_JUDGMENTS, C.AB_JUDGMENTS, C.HOUSE_REFERENCE)}
+    assert read <= listed <= part_c, (read - listed, listed - part_c)
+
+
+def test_settings_from_the_environment_are_reported():
+    import os
+    assert GR.overrides() == 'none', GR.overrides()
+    os.environ['JOB_RENDER_PRESET'] = 'preview'
+    try:
+        assert GR.job_conditions('anthropic', 'anthropic', GR.CAD_JOB)[1]['overrides'] == 'JOB_RENDER_PRESET'
+    finally:
+        del os.environ['JOB_RENDER_PRESET']
 
 
 if __name__ == '__main__':

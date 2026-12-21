@@ -12,6 +12,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).parent))
 import launch_gate as G  # noqa: E402,F401  (puts engine/ on the path)
 import launch_gate_c as C  # noqa: E402
+import gate_workflow as W  # noqa: E402
 
 import ab_judge as A  # noqa: E402
 
@@ -99,6 +100,14 @@ def test_run_compare_report(tmp, _):
     (src / 'rg154.glb').write_bytes(b'glTF')
     from PIL import Image
     Image.new('RGB', (64, 64), 'white').save(src / 'rg154.input.png')
+    committed = C.PAIRS
+    unpinned = C.run('rg154', src, tmp, tmp / 'x', engine_runner=lambda *a: {})
+    assert unpinned['outcome'] == 'not_runnable' and 'another file' in unpinned['reason'], unpinned
+    pairs = yaml.safe_load(C.PAIRS.read_text())
+    mesh = pairs['pairs']['rg154']['mesh']
+    mesh |= {f'{k}_sha256': C.GR.file_sha256(src / mesh[k]) for k in ('glb', 'photo')}
+    C.PAIRS = tmp / 'pairs.yaml'
+    C.PAIRS.write_text(yaml.safe_dump(pairs))
     designer = tmp / 'designer'
     designer.mkdir()
     ring().export(designer / 'rg154.stl')
@@ -133,6 +142,7 @@ def test_run_compare_report(tmp, _):
     assert C.pair_outcome({'job': r['job']}) == 'engine_only'
     nr = C.run('rg158', tmp / 'in' / 'rg158', designer, tmp / 'out' / 'rg158', engine_runner=fake_engine, nonce='n')
     assert nr['outcome'] == 'not_runnable', nr
+    C.PAIRS = committed
     rep = C.report(C.plan() | {'run': r['run']}, tmp / 'out', tmp / 'report')
     assert rep['verdict'] == 'FAIL' and rep['counts']['worse'] == 1, rep['counts']
     assert rep['counts']['not_runnable'] >= 16 and rep['failures'] == len(rep['results']), rep['counts']
@@ -147,20 +157,34 @@ def test_verdict_needs_live_judgments_of_every_pair(tmp):
     run = {'nonce': 'n', 'engine_sha': 'abc', 'engine_tree': 't', 'dirty': False}
     live = 'anthropic:x'
 
-    def verdict(judge=live, preferred='engine', house=True, drop=(), **row):
+    proven = {'run_id': '9', 'info': {'id': 9, 'path': W.WORKFLOW, 'head_branch': 'main', 'run_attempt': 1,
+                                      'head_sha': C.GR.identity().engine_sha}}
+    run['engine_tree'] = C.GR.identity().engine_tree
+
+    def verdict(judge=live, preferred='engine', house=True, drop=(), judging=proven, pairs=None, **row):
         axes = {a: {'ok': True, 'why': '', 'engine': 1, 'designer': 1, 'judges': [judge, judge]} for a in C.AXES}
         ab = {'preferred': dict.fromkeys(('factory', 'buyer', 'finish'), preferred), 'judge': judge,
               'house': {'indistinguishable': house, 'judge': judge}}
         got = {p['id']: {'id': p['id'], 'kind': p['kind'], 'piece': p['piece'], 'outcome': 'pass', 'run': run,
                          'conditions': C.GR.LAUNCH_CONDITIONS, 'axes': axes,
                          'ab': {k: v for k, v in ab.items() if k not in drop}} | row for p in C.plan()['pairs']}
-        res = C.build_report(C.plan() | {'run': run}, got, tmp / 'v')
+        pl = C.plan() | {'run': run, 'judging': judging}
+        pl['pairs'] = pl['pairs'][pairs:]
+        res = C.build_report(pl, got, tmp / 'v')
         return res['verdict'], ' '.join(res['incomplete'] + res['broken_rules'])
     assert verdict() == ('PASS', '')
     assert verdict(judge='session')[0] == 'INCOMPLETE' and 'live judge' in verdict(judge='session')[1]
     assert verdict(drop=('house',))[0] == 'INCOMPLETE' and verdict(drop=('preferred',))[0] == 'INCOMPLETE'
     assert verdict(preferred='designer')[0] == 'FAIL' and verdict(house=False)[0] == 'FAIL'
     assert verdict(outcome='engine_only')[0] == 'INCOMPLETE' and verdict(outcome='not_delivered')[0] == 'FAIL'
+    # a file that says "anthropic" is not enough: the judgments must come from a judging run of this engine
+    for judging, why in ((None, 'not read from a judging run'), ({'folder': 'x'}, 'not read from a judging run'),
+                         (proven | {'info': proven['info'] | {'path': '.github/workflows/x.yml'}}, 'x.yml'),
+                         (proven | {'info': proven['info'] | {'head_branch': 'fix/x'}}, 'not on main'),
+                         (proven | {'info': proven['info'] | {'head_sha': '0' * 40}}, 'another engine')):
+        got = verdict(judging=judging)
+        assert got[0] == 'INCOMPLETE' and why in got[1], got
+    assert verdict(pairs=1)[0] == 'INCOMPLETE' and '28 of 29' in verdict(pairs=1)[1]
     print('part C verdict: PASS only on live judgments of every compared pair')
 
 

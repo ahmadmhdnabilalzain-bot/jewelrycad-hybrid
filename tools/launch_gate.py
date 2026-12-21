@@ -20,7 +20,8 @@ usage (run by .github/workflows/launch-gate.yml):
     uv run python tools/launch_gate.py run    --id CB01 --dir gate/in/CB01 --out gate/out/CB01 --nonce <plan's>
                                               [--vision anthropic] [--reading anthropic] [--mesh-path]
     uv run python tools/launch_gate.py report --plan gate/plan.json --results gate/out --out gate/report
-    uv run python tools/launch_gate.py final  --ab launch_gate.json --c part_c.json   # the launch decision: A + B + C
+    uv run python tools/launch_gate.py final  --run <run id> [--c-run <run id>]   # the launch decision, A + B + C,
+                                              read from the workflow runs' own artifacts (tools/gate_workflow.py)
 
 part C (tools/launch_gate_c.py):
     uv run python tools/launch_gate.py c-plan     --out gate/c_plan.json            # prints the runnable pair ids
@@ -59,6 +60,7 @@ READINGS = {'understanding': ROOT / 'analysis' / 'understanding' / 'readings.jso
             'fresh': ROOT / 'analysis' / 'launch_gate' / 'fresh_readings.json'}
 RING_SIZE = {'us': 7}           # the benchmark order: US 7, 18k, recommended weight (the most common order)
 KARAT, WEIGHT = 18, 'recommended'
+BENCHMARK_SIZE = 49             # part A is the whole benchmark (LAUNCH_GATE.md §1): removing a design is not a pass
 MIN_FRESH = 15                  # part B (LAUNCH_GATE.md §1): the set file can ask for more, never for fewer
 MIN_FRESH_PIECES = 3            # and at least this many piece types
 JOB_FILES = ('result.json', 'job')  # what marks a folder as the output of an earlier `run`
@@ -76,9 +78,20 @@ def piece_of(blocks) -> str:
     return next((b.split('.', 1)[1] for b in blocks if b.startswith('piece.')), 'other')
 
 
-def benchmark_photo_hashes() -> set[str]:
-    data = json.loads(READINGS['understanding'].read_text())['readings']
-    return {r['photo_sha256'] for r in data.values()}
+def known_input_hashes() -> set[str]:
+    """Every photo and mesh that development has seen: the uploads and meshes of the benchmark (the spent holdouts
+    included) and the original photos of the recorded readings."""
+    sources = _yaml(SOURCES)['sources'].values()
+    readings = json.loads(READINGS['understanding'].read_text())['readings'].values()
+    return {s.get(k) for s in sources for k in ('photo_sha256', 'glb_sha256')} | {r['photo_sha256'] for r in readings}
+
+
+def benchmark_problems(designs: list[dict]) -> list[str]:
+    """Why the benchmark cannot decide part A, or cannot tell whether a fresh photo is new; [] when it can."""
+    out = [] if len(designs) >= BENCHMARK_SIZE else [f'{len(designs)} of {BENCHMARK_SIZE} benchmark designs']
+    bare = [d['id'] for d in designs if not all(
+        GR.is_sha256((d['source'] or {}).get(k)) for k in ('photo_sha256', 'glb_sha256'))]
+    return out + ([f'no recorded photo and mesh sha256: {", ".join(bare)}'] if bare else [])
 
 
 def fresh_problems(fresh: dict, benchmark_ids: set[str]) -> list[str]:
@@ -94,21 +107,25 @@ def fresh_problems(fresh: dict, benchmark_ids: set[str]) -> list[str]:
     frozen = fresh.get('frozen_at')
     if not frozen:
         out.append('frozen_at is empty: the set is assembled only after the engine freeze')
-    elif not GR.is_ancestor(str(frozen)):
+    elif not GR.is_commit_id(frozen):
+        out.append(f'frozen_at {frozen!r} is not a full 40-character commit id')
+    elif not GR.is_ancestor(frozen):
         out.append(f'frozen_at {frozen} is not in the history of the tested commit')
-    elif GR.engine_tree(str(frozen), GR.CODE_PATHS) != GR.engine_tree('HEAD', GR.CODE_PATHS):
+    elif GR.engine_tree(frozen, GR.CODE_PATHS) != GR.engine_tree('HEAD', GR.CODE_PATHS):
         out.append(f'the engine changed after the freeze at {frozen}: the gate needs a new fresh set')
-    ids, hashes = [d['id'] for d in designs], [d.get('photo_sha256') for d in designs]
+    ids = [d['id'] for d in designs]
     seen = sorted({i for i in ids if i in benchmark_ids or ids.count(i) > 1})
     if seen:
         out.append(f'ids already used: {", ".join(seen)}')
-    known = benchmark_photo_hashes()
-    unhashed = [d['id'] for d in designs if not d.get('photo_sha256')]
-    if unhashed:
-        out.append(f'no photo_sha256: {", ".join(unhashed)}')
-    reused = [i for i, h in zip(ids, hashes) if h and (h in known or hashes.count(h) > 1)]
-    if reused:
-        out.append(f'photos already used: {", ".join(reused)}')
+    for kind in ('photo_sha256', 'glb_sha256'):
+        hashes = [d.get(kind) for d in designs]
+        bad = [i for i, h in zip(ids, hashes) if not GR.is_sha256(h)]
+        if bad:
+            out.append(f'no {kind} of 64 hex digits: {", ".join(bad)}')
+        reused = [i for i, h in zip(ids, hashes) if GR.is_sha256(h)
+                  and (h in known_input_hashes() or hashes.count(h) > 1)]
+        if reused:
+            out.append(f'{kind} already used: {", ".join(reused)}')
     return out
 
 
@@ -124,13 +141,14 @@ def plan() -> dict:
                      'runnable': s is not None,
                      'reason': None if s else f"no cached Tripo mesh (benchmark status: {d.get('status')})"})
     for d in fresh.get('designs') or []:
-        s = {k: d[k] for k in ('glb', 'photo', 'reading') if k in d} | {'release': fresh.get('release'),
+        s = {k: d[k] for k in ('glb', 'photo', 'reading', 'glb_sha256', 'photo_sha256', 'tripo_seconds') if k in d} | {'release': fresh.get('release'),
                                                                            'judgment': 'none'}
         rows.append({'id': d['id'], 'part': 'B', 'group': 'fresh', 'desc': d.get('desc'),
                      'blocks': d.get('blocks', []), 'piece': d.get('piece') or piece_of(d.get('blocks', [])),
                      'source': s, 'runnable': bool(d.get('glb') and d.get('photo')),
                      'reason': None if d.get('glb') and d.get('photo') else 'no mesh or no photo on the release'})
-    return {'designs': rows, 'only': [],
+    return {'designs': rows, 'only': [], 'incomplete': [f'part A: {x}' for x in benchmark_problems(
+                [r for r in rows if r['part'] == 'A'])],
             'fresh': {'min': max(MIN_FRESH, fresh.get('min_designs') or 0), 'n': len(fresh.get('designs') or []),
                       'frozen_at': fresh.get('frozen_at'),
                       'problems': fresh_problems(fresh, {r['id'] for r in rows if r['part'] == 'A'})}}
@@ -174,6 +192,9 @@ def fetch(design_id: str, dest: Path) -> list[Path]:
         subprocess.run(['gh', 'release', 'download', s['release'], '-p', name, '-D', str(dest), '--clobber'],
                        check=True)
         out.append(dest / name)
+    wrong = GR.input_problem(s, dest)
+    if wrong:
+        raise SystemExit(f'{design_id}: {wrong}')
     return out
 
 
@@ -346,8 +367,9 @@ def _guarded_run(design_id: str, row: dict, src_dir: Path, out_dir: Path, vision
     if s is None:
         raise InputMissing(row['reason'])
     glb, photo = src_dir / s['glb'], src_dir / s['photo']
-    if not (glb.exists() and photo.exists()):
-        raise InputMissing(f'cached mesh or photo missing in {src_dir}')
+    wrong = GR.input_problem(s, src_dir)
+    if wrong:
+        raise InputMissing(wrong)
     reader = photo_reader(design_id, s, photo, reading_mode)
     vision, vision_words = design_judge(design_id, s, vision_mode)
     stone = pick_stone(reader.read(None, key=design_id))
@@ -444,24 +466,14 @@ def build_report(pl: dict, got: dict[str, dict], out: Path) -> dict:
     run_id = pl.get('run') or {}
     res = {'verdict': GR.verdict(failures, incomplete), 'incomplete': incomplete, 'parts': parts,
            'failing_blocks': dict(sorted(blocks.items(), key=lambda kv: -len(kv[1]))), 'results': rows,
+           'justified_declines': [declines[r['id']] for r in rows
+                                  if r['outcome'] == Outcome.DECLINED_PHOTO and r['id'] in declines],
            'run': run_id, 'engine_sha': run_id.get('engine_sha'),
            'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
     GR.write_json(out / 'launch_gate.json', res)
     (out / 'LAUNCH_GATE_REPORT.md').write_text(markdown(res))
     GR.write_json(out / 'issues.json', issues(res))
     return res
-
-
-def final(ab: dict, c: dict) -> dict:
-    """The launch decision from the two reports: PASS only when both say PASS, on one engine."""
-    reasons = [f'parts A and B: {ab.get("verdict")}'] if ab.get('verdict') != Verdict.PASS else []
-    if c.get('verdict') != Verdict.PASS:
-        reasons.append(f'part C: {c.get("verdict")}')
-    trees = [(x.get('run') or {}).get('engine_tree') for x in (ab, c)]
-    if None in trees or trees[0] != trees[1]:
-        reasons.append(f'parts A/B and C did not run on the same engine ({trees[0]}, {trees[1]})')
-    failed = Verdict.FAIL in (ab.get('verdict'), c.get('verdict'))
-    return {'verdict': GR.verdict(int(failed), reasons), 'reasons': reasons}
 
 
 def part_table(parts: dict) -> list[str]:
@@ -484,11 +496,18 @@ def why_incomplete(res: dict) -> list[str]:
         if res['incomplete'] else []
 
 
+def accepted_declines(res: dict) -> list[str]:
+    """The declines that did not count as failures, with who accepted each: a reader must see them."""
+    rows = res.get('justified_declines') or []
+    return ['', '**Accepted declines (not counted as failures):**', ''] + [
+        f"- {d['id']}: {d['reason']} (reviewer {d['reviewer']})" for d in rows] if rows else []
+
+
 def markdown(res: dict) -> str:
     L = [f"# Launch gate: **{res['verdict']}**", '',
          f"Engine `{res.get('engine_sha') or 'unknown'}`, {res['at']}. Rule: zero failures on part A and on part B, every "
          f"design inside {GR.LIMIT_SECONDS // 60} minutes (analysis/LAUNCH_GATE.md). Cached meshes only, 0 Tripo "
-         "credits.", '', *part_table(res['parts']), *why_incomplete(res), '']
+         "credits.", '', *part_table(res['parts']), *why_incomplete(res), *accepted_declines(res), '']
     L += ['## Failing building blocks', '', '| Block | Failing designs |', '|---|---|']
     L += [f"| `{k}` | {len(v)}: {', '.join(v)} |" for k, v in res['failing_blocks'].items()] or ['| — | — |']
     L += ['', '## Per design', '',
@@ -559,8 +578,8 @@ def main(argv=None):
     g.add_argument('--results', required=True)
     g.add_argument('--out', required=True)
     fi = sub.add_parser('final')
-    fi.add_argument('--ab', required=True, help='launch_gate.json of parts A and B')
-    fi.add_argument('--c', required=True, help='part_c.json')
+    fi.add_argument('--run', required=True, help='the launch-gate workflow run of parts A and B')
+    fi.add_argument('--c-run', help='the run of part C (default: the same run)')
     cp = sub.add_parser('c-plan')
     cp.add_argument('--out', required=True)
     cp.add_argument('--nonce', help='name of this run (default: random)')
@@ -590,6 +609,7 @@ def main(argv=None):
     cg.add_argument('--plan', required=True)
     cg.add_argument('--results', required=True)
     cg.add_argument('--out', required=True)
+    cg.add_argument('--judging-run', default='', help='the workflow run whose judge job judged these outputs')
     a = ap.parse_args(argv)
     if a.cmd.startswith('c-'):
         return main_c(a)
@@ -606,7 +626,8 @@ def main(argv=None):
                   job_kwargs=None if a.mesh_path else GR.CAD_JOB)
         print(json.dumps({k: res.get(k) for k in ('id', 'outcome', 'failing', 'attempts', 'seconds')}))
     elif a.cmd == 'final':
-        res = final(*(json.loads(Path(f).read_text()) for f in (a.ab, a.c)))
+        import gate_workflow
+        res = gate_workflow.final(a.run, a.c_run or a.run)
         print(f"LAUNCH: {res['verdict']}" + ''.join(f'\n- {x}' for x in res['reasons']))
         return 0 if res['verdict'] == Verdict.PASS else 1
     else:
@@ -638,7 +659,12 @@ def main_c(a) -> int:
         res = C.score_holdout(a.id, Path(a.engine), Path(a.designer_stl), Path(a.out))
         print(json.dumps({k: res.get(k) for k in ('id', 'outcome', 'reason')}))
     else:
-        res = C.report(json.loads(Path(a.plan).read_text()), Path(a.results), Path(a.out))
+        pl = json.loads(Path(a.plan).read_text())
+        if a.judging_run:
+            import gate_workflow
+            folder, pl['judging'] = gate_workflow.judgments_of(a.judging_run, Path(a.out) / 'judgments')
+            pl['judging']['sha256'] = C.use_judgments(folder)
+        res = C.report(pl, Path(a.results), Path(a.out))
         print((Path(a.out) / 'PART_C_REPORT.md').read_text())
         return 0 if res['verdict'] == Verdict.PASS else 1
     return 0

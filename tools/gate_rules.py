@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -88,7 +89,7 @@ def worst(results: list[dict]) -> dict:
 CODE_PATHS = (
     'engine', 'knowledge', 'render', 'pyproject.toml', 'uv.lock',
     'tools/gate_rules.py', 'tools/launch_gate.py', 'tools/launch_gate_c.py', 'tools/launch_gate_local.py',
-    'tools/launch_gate_judge.py',
+    'tools/launch_gate_judge.py', 'tools/gate_workflow.py', '.github/workflows/launch-gate.yml',
 )
 INPUT_PATHS = (
     'analysis/benchmark', 'analysis/understanding', 'analysis/design_intent',
@@ -96,7 +97,9 @@ INPUT_PATHS = (
     'analysis/fine_detail/readings.json', 'analysis/phase0b/judge_key.json', 'analysis/phase0b/judgments.json',
     'analysis/launch_gate/sources.yaml', 'analysis/launch_gate/fresh_set.yaml',
     'analysis/launch_gate/fresh_readings.json', 'analysis/launch_gate/justified_declines.yaml', 'analysis/launch_gate/judgments.json',
-    'analysis/launch_gate/part_c/pairs.yaml',
+    'analysis/launch_gate/part_c/pairs.yaml', 'analysis/launch_gate/part_c/judgments.json',
+    'analysis/launch_gate/part_c/render_judgments.json', 'analysis/launch_gate/part_c/ab_judgments.json',
+    'analysis/launch_gate/part_c/house_reference.yaml',
 )
 ENGINE_PATHS = CODE_PATHS + INPUT_PATHS
 
@@ -126,6 +129,11 @@ class RunIdentity:
         return asdict(self)
 
 
+def is_commit_id(rev) -> bool:
+    """A full commit id. A branch, a tag or HEAD moves, so it can never say what was frozen."""
+    return isinstance(rev, str) and re.fullmatch(r'[0-9a-f]{40}', rev) is not None
+
+
 def is_ancestor(rev: str) -> bool:
     return _git('merge-base', '--is-ancestor', rev, 'HEAD').returncode == 0
 
@@ -134,16 +142,21 @@ def new_nonce() -> str:
     return secrets.token_hex(8)
 
 
+def uncommitted(paths: tuple[str, ...]) -> list[str]:
+    """Changed, new and git-ignored files under `paths` (an ignored module is still imported), without bytecode."""
+    status = _git('status', '--porcelain', '--ignored', '--untracked-files=all', '--', *paths)
+    if status.returncode:
+        raise RuntimeError(f'git status failed, cannot tell whether the engine is committed: {status.stderr.strip()}')
+    return [line for line in status.stdout.splitlines() if '__pycache__' not in line]
+
+
 def identity(nonce: str | None = None) -> RunIdentity:
     """This checkout's identity. dirty: a tracked or a new file under ENGINE_PATHS is not committed."""
     sha = _git('rev-parse', 'HEAD')
     tree = engine_tree()
     if sha.returncode or tree is None:
         raise RuntimeError(f'the launch gate needs a git checkout that has every ENGINE_PATHS entry: {sha.stderr.strip()}')
-    status = _git('status', '--porcelain', '--', *ENGINE_PATHS)
-    if status.returncode:
-        raise RuntimeError(f'git status failed, cannot tell whether the engine is committed: {status.stderr.strip()}')
-    return RunIdentity(nonce or new_nonce(), sha.stdout.strip(), tree, bool(status.stdout.strip()))
+    return RunIdentity(nonce or new_nonce(), sha.stdout.strip(), tree, bool(uncommitted(ENGINE_PATHS)))
 
 
 def mismatch(run: dict | None, expected: dict) -> str | None:
@@ -178,7 +191,13 @@ def load_results(results_dir: Path, run: dict | None, allowed: tuple[Outcome, ..
 # How a job was run, and what a launch run needs
 # ---------------------------------------------------------------------------------------------------------------
 CAD_JOB = {'cad': True, 'cad_only': True}   # run_job arguments of the product's path: full CAD (ledger #59, #66)
-LAUNCH_CONDITIONS = {'reading': 'anthropic', 'judge': 'anthropic', 'construction': 'cad'}
+LAUNCH_CONDITIONS = {'reading': 'anthropic', 'judge': 'anthropic', 'construction': 'cad', 'overrides': 'none'}
+# engine settings that the environment can change without a commit (engine/render.py, engine/job.py)
+OVERRIDE_PREFIXES = ('JOB_RENDER_', 'JEWELRY_HDRI', 'JEWELRY_STUDIO_HDRI', 'FINISH_')
+
+
+def overrides() -> str:
+    return ', '.join(sorted(k for k in os.environ if k.startswith(OVERRIDE_PREFIXES))) or 'none'
 
 
 def job_conditions(vision: str, reading: str, job_kwargs: dict) -> tuple[dict, dict]:
@@ -190,7 +209,8 @@ def job_conditions(vision: str, reading: str, job_kwargs: dict) -> tuple[dict, d
     judge = vision if not kw.get('cad') or kw.get('judge') == vision else str(kw.get('judge', 'session') or 'none')
     construction = 'cad' if kw.get('cad') and kw.get('cad_only') else 'cad with a mesh fallback' if kw.get('cad') \
         else 'mesh'
-    return kw, {'reading': reading, 'judge': judge, 'construction': construction}
+    return kw, {'reading': reading, 'judge': judge, 'construction': construction,
+                'overrides': overrides()}
 
 
 def run_problems(plan: dict, rows: list[dict], good: tuple[Outcome, ...] = (Outcome.PASS,)) -> list[str]:
@@ -213,7 +233,9 @@ def run_problems(plan: dict, rows: list[dict], good: tuple[Outcome, ...] = (Outc
 
 def timed_outcome(outcome: Outcome, job_seconds: float, tripo_seconds: float | None) -> tuple[Outcome, dict]:
     """The one-hour limit on a delivered design: the measured job plus the generation of its cached mesh."""
-    tripo = TRIPO_ALLOWANCE_SECONDS if tripo_seconds is None else tripo_seconds
+    tripo = TRIPO_ALLOWANCE_SECONDS if tripo_seconds is None else float(tripo_seconds)
+    if tripo <= 0:
+        raise ValueError(f'tripo_seconds {tripo_seconds}: a generation takes time')
     total = round(job_seconds + tripo, 1)
     times = {'job_seconds': round(job_seconds, 1), 'tripo_seconds': tripo, 'total_seconds': total,
              'limit_seconds': LIMIT_SECONDS}
@@ -246,6 +268,24 @@ def write_json(path: Path, data) -> None:
 def file_sha256(path: Path) -> str:
     with open(path, 'rb') as f:
         return hashlib.file_digest(f, 'sha256').hexdigest()
+
+
+def is_sha256(value) -> bool:
+    return isinstance(value, str) and re.fullmatch(r'[0-9a-f]{64}', value) is not None
+
+
+def input_problem(source: dict, folder: Path) -> str | None:
+    """Why the mesh and the photo in `folder` are not the ones the committed plan names (None = they are)."""
+    for kind in ('glb', 'photo'):
+        want, f = source.get(f'{kind}_sha256'), folder / source[kind]
+        if not is_sha256(want):
+            return f'{f.name}: the plan has no {kind}_sha256 of 64 hex digits'
+        if not f.exists():
+            return f'cached {f.name} missing in {folder}'
+        got = file_sha256(f)
+        if got != want:
+            return f'{f.name} is another file than the plan names (sha256 {got[:12]}, expected {want[:12]})'
+    return None
 
 
 def is_live(judge: str | None) -> bool:

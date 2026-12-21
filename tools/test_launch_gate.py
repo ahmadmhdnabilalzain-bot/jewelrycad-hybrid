@@ -9,6 +9,18 @@ sys.path.insert(0, str(Path(__file__).parent))
 import launch_gate as G  # noqa: E402
 
 
+def pinned_sources(tmp, folders):
+    """sources.yaml with the hashes of the stand-in files in `folders` ({design id: folder}), used from now on."""
+    import yaml
+    d = yaml.safe_load(G.SOURCES.read_text())
+    for i, folder in folders.items():
+        for k in ('glb', 'photo'):
+            d['sources'][i][f'{k}_sha256'] = G.GR.file_sha256(folder / d['sources'][i][k])
+    f = tmp / 'sources.yaml'
+    f.write_text(yaml.safe_dump(d))
+    G.SOURCES = f
+
+
 def test_plan():
     pl = G.plan()
     every = G.runnable_ids(pl)
@@ -71,6 +83,10 @@ def test_run_and_report(tmp):
     src.mkdir(parents=True)
     (src / 'CB01.glb').write_bytes(b'glTF')
     (src / 'CB01.input.png').write_bytes(b'png')
+    committed = G.SOURCES
+    wrong = G.run('CB01', src, tmp / 'x')  # other bytes than the plan names: the job never starts
+    assert wrong['outcome'] == 'not_runnable' and 'another file' in wrong['reason'], wrong
+    pinned_sources(tmp, {'CB01': src})
     seen = {}
 
     def fake(photo, size, karat, weight, stone, job_dir, **kw):
@@ -93,6 +109,7 @@ def test_run_and_report(tmp):
     for n in ('CB02.glb', 'CB02.input.png'):
         (tmp / 'in' / 'CB02' / n).write_bytes(b'x')
     cb02 = tmp / 'in' / 'CB02'
+    pinned_sources(tmp, {'CB02': cb02})
     clean = {'problems': [], 'stl_sha256': 'x'}
     r3 = G.run('CB02', cb02, tmp / 'out' / 'CB02', guarded=ok, nonce=nonce, recheck=lambda d: clean)
     assert r3['outcome'] == 'pass' and r3['delivery'] == clean and r3['run']['nonce'] == nonce, r3
@@ -106,6 +123,7 @@ def test_run_and_report(tmp):
     r4 = G.run('CB02', cb02, tmp / 'x', guarded=lost_file)
     assert r4['outcome'] == 'crashed', r4  # a file the engine lost is a crash, not a missing input
 
+    G.SOURCES = committed
     res = G.report(G.plan() | {'run': G.GR.identity(nonce).as_dict()}, tmp / 'out', tmp / 'rep')
     a = res['parts']['A']
     assert res['verdict'] == 'FAIL' and a['pass'] == 1 and a['escalated'] == 1 and a['failures'] == 48, a
@@ -129,10 +147,12 @@ def test_run_and_report(tmp):
 
 
 def test_fresh_set_rules():
-    known = next(iter(G.benchmark_photo_hashes()))
+    head = G.GR.identity().engine_sha
+    sources = G._yaml(G.SOURCES)['sources']
     kinds = ['piece.ring', 'piece.pendant', 'piece.earring']
-    good = {'min_designs': 15, 'frozen_at': 'HEAD', 'designs': [
-        {'id': f'F{i:02d}', 'blocks': [kinds[i % 3]], 'photo_sha256': f'{i:064d}'} for i in range(15)]}
+    good = {'min_designs': 15, 'frozen_at': head, 'designs': [
+        {'id': f'F{i:02d}', 'blocks': [kinds[i % 3]], 'photo_sha256': f'{i:064d}',
+         'glb_sha256': f'{i:063d}a'} for i in range(15)]}
     assert G.fresh_problems(good, {'CB01'}) == []
 
     def problems(**change):
@@ -145,8 +165,15 @@ def test_fresh_set_rules():
     assert 'frozen_at is empty' in problems(frozen_at=None)
     assert 'not in the history' in problems(frozen_at='0' * 40)
     assert 'ids already used: CB01' in problems(first={'id': 'CB01'})
-    assert 'photos already used: F00' in problems(first={'photo_sha256': known})
-    assert 'no photo_sha256: F00' in problems(first={'photo_sha256': None})
+    for moving in ('HEAD', 'main', head[:12], head.upper(), f'{head}~0', 7):  # a name that moves is no freeze
+        assert 'full 40-character commit id' in problems(frozen_at=moving), moving
+    for seen_in in ('H1', 'CB01', 'N1', 'rg154', 'mermaid'):  # every release of the benchmark, spent holdouts included
+        for k in ('photo_sha256', 'glb_sha256'):
+            assert f'{k} already used: F00' in problems(first={k: sources[seen_in][k]}), (seen_in, k)
+    original = json.loads(G.READINGS['understanding'].read_text())['readings']['rg158']['photo_sha256']
+    assert 'photo_sha256 already used: F00' in problems(first={'photo_sha256': original})
+    for bad in (None, 'abc', 'x' * 64):
+        assert 'no photo_sha256 of 64 hex digits: F00' in problems(first={'photo_sha256': bad}), bad
     print('fresh set: size, piece types, freeze commit, new ids and new photos are checked')
 
 
@@ -176,8 +203,31 @@ def test_delivery_is_opened_again(tmp):
     print('delivery: opened again from disk (castability, ring ID, closed solid, 3DM)')
 
 
+def test_benchmark_is_whole_and_pinned():
+    part_a = [d for d in G.plan()['designs'] if d['part'] == 'A']
+    assert G.benchmark_problems(part_a) == [] and G.plan()['incomplete'] == []
+    assert '48 of 49' in G.benchmark_problems(part_a[:-1])[0]
+    bare = part_a[0] | {'source': {k: v for k, v in part_a[0]['source'].items() if k != 'photo_sha256'}}
+    assert G.benchmark_problems([bare] + part_a[1:]) == [f'no recorded photo and mesh sha256: {bare["id"]}']
+
+
+def test_fetch_checks_the_files(tmp):
+    keep, G.subprocess = G.subprocess, type('S', (), {'run': staticmethod(
+        lambda cmd, check: (tmp / cmd[cmd.index('-p') + 1]).write_bytes(b'swapped on the release'))})
+    try:
+        G.fetch('CB01', tmp)
+        raise AssertionError('a release asset that is not the pinned file must be refused')
+    except SystemExit as e:
+        assert 'another file' in str(e), e
+    finally:
+        G.subprocess = keep
+
+
 if __name__ == '__main__':
     test_plan()
+    test_benchmark_is_whole_and_pinned()
+    with tempfile.TemporaryDirectory() as t:
+        test_fetch_checks_the_files(Path(t))
     test_fresh_set_rules()
     test_fetch_refuses_targets()
     test_rebuilt_form_judgments()
