@@ -1889,8 +1889,11 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     """The complete design intent of a ring from its reading and (optionally) the fit of its sketch. `overrides`:
     the photo-vs-CAD judge's corrections (engine/cad/compare.py: layout, turns, arms, motifs, petals, petal_line)."""
     import recommend as R
+    if spec.piece.category in ("pendant", "necklace", "earring"):  # track L: no finger hole, no sketch needed
+        from cad.pendant_intent import pendant_intent
+        return pendant_intent(spec, karat=karat, overrides=overrides)
     if spec.piece.category != "ring":
-        raise NotImplementedError("design intent covers rings first (FULL_CAD.md order of delivery)")
+        raise NotImplementedError("design intent covers rings, pendants and earrings (FULL_CAD.md order of delivery)")
     filled: list = []
     spec = reimagine(spec, filled)
     if id_mm is None and us_size is None:

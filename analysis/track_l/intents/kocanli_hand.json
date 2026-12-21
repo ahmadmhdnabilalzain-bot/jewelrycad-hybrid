@@ -1,0 +1,36 @@
+{
+ "about": "KOCANLi has no photo in the training set, so no recorded reading. This is the reading a designer would write from the piece (careful written comparison, track L), plus the measurements a hand intent gives (sizes and the outline's control points in mm, read off sections of the designer file at y = 16, 10, 0, -10, -18 and unbent from its R 15.3 cup). The engine designs the rest (gauges, veins, lattice, bail) from its own rules.",
+ "spec": {
+  "piece": {"category": "pendant", "type": "pendant.drop", "subtypes": []},
+  "view": {"angle": "front", "copies": 1, "photo_kind": "studio_render"},
+  "styles": ["style.botanical"],
+  "motifs": ["custom:leaf", "custom:voronoi_lattice"],
+  "techniques": [],
+  "stones": [],
+  "shank": null, "head": null,
+  "symmetry": "none",
+  "openwork": true,
+  "metal": {"colour": "yellow", "secondary": null, "finish": ["high_polish"]},
+  "findings": [{"type": "bail.fixed", "detail": "small loop at the stem, in the face plane"}],
+  "parts": [], "net": null, "brand_markers": [],
+  "concept": ["piece_type", "silhouette", "signature_motif"], "variable": ["metal_colour"],
+  "confidence": 0.9, "field_confidence": {},
+  "notes": "Curved paisley leaf, cupped about its long axis; rim wire, a midrib and branch veins, an organic cell lattice between them; an outer rail on spokes round the left side and the bottom; loop at the stem.",
+  "schema_version": 1
+ },
+ "overrides": {
+  "body": {
+   "outline": "free",
+   "length": 45.4, "width": 24.4,
+   "points": [[0.5, 18.3], [-4.2, 16.0], [-8.3, 10.0], [-10.6, 0.0], [-9.7, -10.0], [-7.5, -15.0], [-3.6, -18.3],
+              [1.5, -20.5], [6.3, -21.6], [5.0, -18.0], [4.5, -12.0], [5.6, -5.0], [8.1, 1.0], [6.5, 10.0],
+              [3.6, 14.5], [1.7, 16.6]],
+   "rim_d": 0.65,
+   "vein": {"d": 0.6, "pairs": 6, "angle_deg": 38.0},
+   "fill": {"cell": 2.4, "wire_d": 0.30, "source": "track_i", "seed": 7, "waviness": 0.1},
+   "bend_r": 15.3, "bend_x0": -3.5
+  },
+  "rail": {"start": [-7.5, 17.5], "end": [3.0, -24.5], "gap": 3.4, "d": 1.7, "spokes": 6, "spoke_d": 0.9, "side": "left"},
+  "bail": {"inner_d": 2.1, "wire": 0.8, "plane": "face", "anchor": "top"}
+ }
+}

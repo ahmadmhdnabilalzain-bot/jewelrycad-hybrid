@@ -1,0 +1,785 @@
+{
+ "design": "crossrod",
+ "photo": "present.png",
+ "order": {
+  "ring_size": null,
+  "target_id_mm": null,
+  "karat": "18k",
+  "weight_version": "recommended",
+  "stone_type": "cz",
+  "category": "pendant",
+  "gold_colour": "rose"
+ },
+ "steps": [
+  {
+   "step": "photo_gate",
+   "module": "photo_gate",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "ok": true,
+    "primary": 0,
+    "extra_views": [],
+    "requests": [],
+    "results": [
+     {
+      "ok": true,
+      "reasons": [],
+      "requests": [],
+      "info": {
+       "size": [
+        708,
+        708
+       ],
+       "crop_xyxy": [
+        37,
+        0,
+        498,
+        601
+       ],
+       "method": "birefnet",
+       "objects": [
+        79357
+       ],
+       "view": {}
+      },
+      "checks": [
+       {
+        "name": "resolution",
+        "ok": true,
+        "value": 601,
+        "limit": "piece \u2265 240\u00d7110 px (short side 461)",
+        "reason": "resolution"
+       },
+       {
+        "name": "sharpness",
+        "ok": true,
+        "value": 0.35,
+        "limit": "edge blur \u03c3 \u2264 2.6 px",
+        "reason": "sharpness"
+       },
+       {
+        "name": "exposure_dark",
+        "ok": true,
+        "value": 0.426,
+        "limit": "mean lum \u2265 0.1, black \u2264 0.45 (black 0.000)",
+        "reason": "exposure_dark"
+       },
+       {
+        "name": "exposure_bright",
+        "ok": true,
+        "value": 0.0,
+        "limit": "white \u2264 0.3, mean lum \u2264 0.94 (lum 0.426)",
+        "reason": "exposure_bright"
+       },
+       {
+        "name": "single",
+        "ok": true,
+        "value": 1,
+        "limit": "\u2264 4 separate objects, distinct_items \u2264 1 (reading 1)",
+        "reason": "single"
+       },
+       {
+        "name": "framing",
+        "ok": true,
+        "value": 0.0259,
+        "limit": "outline on photo edge \u2264 0.04",
+        "reason": "framing"
+       },
+       {
+        "name": "framing_run",
+        "ok": true,
+        "value": 0.0456,
+        "limit": "widest cut by one edge \u2264 0.2",
+        "reason": "framing"
+       },
+       {
+        "name": "framing_cut",
+        "ok": true,
+        "value": 0.809,
+        "limit": "thickness cut by the frame \u2264 1.8 strokes",
+        "reason": "framing"
+       },
+       {
+        "name": "visibility",
+        "ok": true,
+        "value": 0.0,
+        "limit": "skin over piece \u2264 0.5, occluded \u2264 0.25 (reading 0.00), no hidden key sides ([])",
+        "reason": "visibility"
+       }
+      ]
+     }
+    ],
+    "verdict": "pass"
+   },
+   "seconds": 83.75
+  },
+  {
+   "step": "preprocess",
+   "module": "preprocess",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "method": "birefnet",
+    "requested": "auto",
+    "source_size": [
+     708,
+     708
+    ],
+    "crop_xyxy": [
+     37,
+     0,
+     498,
+     601
+    ],
+    "square_side": 697,
+    "output_size": [
+     697,
+     697
+    ],
+    "background": "transparent",
+    "had_alpha": false,
+    "mask_fraction": 0.1599,
+    "removed_halo_fraction": 0.0155,
+    "file": "input/preprocessed.png",
+    "from": "photo_gate"
+   },
+   "seconds": 0.05
+  },
+  {
+   "step": "understand",
+   "module": "understand",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "provider": "recorded",
+    "key": "crossrod",
+    "piece": "pendant.geometric",
+    "stones": [],
+    "spec": {
+     "piece": {
+      "category": "pendant",
+      "type": "pendant.geometric",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "front",
+      "copies": 1,
+      "photo_kind": "product_photo"
+     },
+     "styles": [
+      "style.contemporary"
+     ],
+     "motifs": [
+      "custom:crossed_rods"
+     ],
+     "techniques": [],
+     "stones": [],
+     "shank": null,
+     "head": null,
+     "symmetry": "mirror",
+     "openwork": false,
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [
+      {
+       "type": "jump_ring",
+       "detail": "bail ring at the crossing"
+      },
+      {
+       "type": "chain.rolo",
+       "detail": ""
+      }
+     ],
+     "parts": [],
+     "net": null,
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "field_confidence": {},
+     "notes": "Bundle of ~16 round rods crossed in an X; jump ring at the crossing; rolo chain.",
+     "schema_version": 1
+    }
+   },
+   "seconds": 0.2
+  },
+  {
+   "step": "reading_check",
+   "module": "understand",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "threshold": 0.6,
+    "first": {
+     "piece": "pendant.geometric",
+     "metal": "rose",
+     "stones": [],
+     "confidence": {
+      "piece": 0.8,
+      "metal": 0.8
+     },
+     "low": {}
+    },
+    "rereads": [],
+    "accepted": "first",
+    "verdict": "pass"
+   },
+   "seconds": 0.0
+  },
+  {
+   "step": "photo_detail",
+   "module": "cad.compare",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "photo_px": [
+     697,
+     697
+    ],
+    "subject_px": [
+     460,
+     600
+    ],
+    "px_per_mm": 22.0,
+    "smallest_stone_mm": null,
+    "smallest_stone_px": null,
+    "verdict": "pass"
+   },
+   "seconds": 0.01
+  },
+  {
+   "step": "recommend",
+   "module": "recommend",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "piece": "pendant.geometric",
+    "id_mm": null,
+    "shank": {},
+    "settings": [],
+    "warnings": []
+   },
+   "seconds": 0.06
+  },
+  {
+   "step": "stone_options",
+   "module": "stone_policy",
+   "status": "skipped",
+   "verdict": "n/a",
+   "report": "skipped: no stones in the design",
+   "seconds": 0.0
+  },
+  {
+   "step": "cad_intent",
+   "module": "cad.intent",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "source": "designed",
+    "elements": [
+     "body: pendant.rods",
+     "bail: bail.loop"
+    ],
+    "stones": 0,
+    "decisions": 2,
+    "file": "cad/intent.json"
+   },
+   "seconds": 0.01
+  },
+  {
+   "step": "cad_build",
+   "module": "cad.plan",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "report": [
+     {
+      "element": "body",
+      "built": "pendant.rods: {'structure': 'hyperboloid', 'rods': 16, 'rod_d': 1.9, 'rod_len': 33.82, 'tilt_deg': 33.0, 'waist_r': 4.957, 'len_over_d': 17.8, 'neighbour_axis_gap': 1.631, 'extent_mm': [29.4, 22.45, 22.45], 'bodies': 1}"
+     },
+     {
+      "element": "bail",
+      "built": "bail.loop: {'kind': 'loop', 'id': 2.0, 'wire': 1.0, 'od': 4.0, 'plane': 'face', 'post': 0.4, 'post_d': 1.6, 'centre': [0.0, 8.307, 0.0], 'ring_top_y': 10.307}"
+     }
+    ],
+    "parts": [
+     "body",
+     "bail"
+    ],
+    "stones": 0,
+    "seconds": 1.1,
+    "faces": 817760,
+    "watertight": true,
+    "bodies": 1,
+    "expected_bodies": 1,
+    "debris_dropped_mm3": [],
+    "volume_mm3": 1526.15,
+    "bought": [],
+    "verdict": "pass"
+   },
+   "seconds": 10.93,
+   "faces": 817760
+  },
+  {
+   "step": "compare_0",
+   "module": "cad.compare",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "judge": "session",
+    "sheet_sha": "45982e1cde9628e9",
+    "sheet": "compare/round_0/sheet.jpg",
+    "mismatches": [],
+    "corrections": {},
+    "open": [],
+    "notes": "Pendant, not a ring: the ring questions are answered as not applicable on both sides; front_lines counts the rods (photo about 15-16 with the back ones hidden, CAD 16). Same design: straight round rods with flat cut ends crossing in a bow-tie (one-sheet hyperboloid), the bundle across the face, a small round loop bail on top of the waist at the crossing. Differences a designer would note but that do not change the design: the photo's rod ends splay a little more on one side; the photo's loop is seen at an angle (3/4 view), ours faces front as in the designer file. No defects on the CAD.",
+    "verdict": "pass"
+   },
+   "seconds": 559.5
+  },
+  {
+   "step": "weigh",
+   "module": "weight",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "version": "recommended",
+    "karat": "18k",
+    "grams": {
+     "18k": {
+      "recommended": 23.66,
+      "lightest": 23.66,
+      "volume_mm3": {
+       "recommended": 1526.1,
+       "lightest": 1526.1
+      }
+     },
+     "21k": {
+      "recommended": 26.04,
+      "lightest": 26.04,
+      "volume_mm3": {
+       "recommended": 1526.1,
+       "lightest": 1526.1
+      }
+     },
+     "22k": {
+      "recommended": 27.17,
+      "lightest": 27.17,
+      "volume_mm3": {
+       "recommended": 1526.1,
+       "lightest": 1526.1
+      }
+     },
+     "14k": {
+      "recommended": 19.95,
+      "lightest": 19.95,
+      "volume_mm3": {
+       "recommended": 1526.1,
+       "lightest": 1526.1
+      }
+     }
+    },
+    "note": "CAD: built at the designers' gauges, no lighter version"
+   },
+   "seconds": 2.0,
+   "faces": 817760
+  },
+  {
+   "step": "castability",
+   "module": "castability",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "file": null,
+    "units": "scaled \u00d71",
+    "input_faces": 817760,
+    "degenerate_faces": 0,
+    "repair": {
+     "shells_in": 1,
+     "closed_shells": 1,
+     "holes_capped": 0,
+     "open_shells": 0,
+     "debris_dropped": 0,
+     "inverted_placeholders": 0,
+     "enclosed_inverted_shells": 0,
+     "bodies": 1,
+     "seconds": 7.4
+    },
+    "kind": "pendant",
+    "bbox_mm": [
+     29.39,
+     22.42,
+     22.43
+    ],
+    "samples": 216490,
+    "checks": {
+     "thickness": {
+      "thickness_mm": {
+       "p1": 1.225,
+       "p5": 1.893,
+       "p50": 1.898,
+       "p95": 1.899,
+       "max": 1.899
+      },
+      "class_area_mm2": {
+       "wire": 2301.4,
+       "plate": 813.7,
+       "structural": 2.4
+      },
+      "class_thickness_p5_p50": {
+       "wire": [
+        1.87,
+        1.898
+       ],
+       "plate": [
+        1.898,
+        1.898
+       ],
+       "structural": [
+        1.1,
+        1.296
+       ]
+      },
+      "thin_area_mm2": {
+       "below_fail": 0,
+       "below_warn": 0
+      },
+      "plate_below_pave_gauge_mm2": 0.0,
+      "tips_below_fail_floor": 0,
+      "verdict": "pass",
+      "reasons": [],
+      "extremes": {},
+      "locations": [],
+      "n_locations": 0
+     },
+     "flow": {
+      "verdict": "pass",
+      "reasons": [],
+      "hot_feeder_limit": 21.849999999999998,
+      "extremes": {
+       "hot_feeders": 1
+      },
+      "cells": 41182,
+      "cell_mm": 0.3,
+      "parts": 1,
+      "hot_spot_sprues_max_per_part": 1,
+      "hot_spot_grid": {
+       "median": 1.0,
+       "min": 1,
+       "max": 1,
+       "counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "isolated_masses": [],
+      "n_isolated_masses": 0,
+      "n_porosity_risk": 0,
+      "n_severe": 0,
+      "transitions": {
+       "ratio_p99": 1.28,
+       "ratio_max": 1.73,
+       "gradient_p99": 1.32,
+       "abrupt_count": 0,
+       "abrupt_locations": []
+      },
+      "suggested_sprues": [
+       {
+        "point": [
+         4.112,
+         -4.269,
+         -1.894
+        ],
+        "thickness_mm": 1.898,
+        "reason": "hot spot",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         -14.132,
+         9.274,
+         1.274
+        ],
+        "thickness_mm": 1.898,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         11.339,
+         8.129,
+         5.738
+        ],
+        "thickness_mm": 1.898,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         -14.221,
+         4.595,
+         -8.195
+        ],
+        "thickness_mm": 1.898,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       }
+      ],
+      "n_suggested_sprues": 4
+     },
+     "print": {
+      "verdict": "pass",
+      "reasons": [],
+      "extremes": {},
+      "min_feature_locations": [],
+      "n_min_feature_locations": 0,
+      "sealed_cavities": [],
+      "n_sealed_cavities": 0,
+      "sealed_cavity_volume_mm3": 0,
+      "islands": [],
+      "n_islands": 0,
+      "nested_shells": [],
+      "open_surfaces": [],
+      "open_surface_area_mm2": 0,
+      "debris_dropped": 0,
+      "inverted_placeholders_removed": []
+     },
+     "clearance": {
+      "verdict": "pass",
+      "reasons": [],
+      "fail_floor_mm": 0.0314,
+      "extremes": {
+       "gap": null
+      },
+      "fusing_pairs": [],
+      "n_fusing_pairs": 0,
+      "min_gap_mm": null,
+      "touching_pairs": 0,
+      "prongs": null,
+      "thin_prongs": [],
+      "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 0.0 mm2 (only a problem where stones are set in it)"
+     },
+     "weight": {
+      "verdict": "pass",
+      "volume_mm3": 1526.15,
+      "surface_mm2": 3117.5,
+      "summed_shell_volume_mm3": 1526.15,
+      "shell_overlap_pct": 0.0,
+      "bodies": 1,
+      "grams": {
+       "gold_24k": 29.49,
+       "gold_22k_yellow": 27.17,
+       "gold_18k_yellow": 23.66,
+       "gold_18k_white": 22.43,
+       "gold_14k_yellow": 19.99,
+       "gold_10k_yellow": 17.55,
+       "silver_925": 15.81,
+       "platinum_950": 31.59,
+       "palladium_950": 18.31,
+       "brass": 12.97
+      },
+      "note": "union volume; sacrificial sprues/supports in the file are included"
+     }
+    },
+    "verdict": "pass",
+    "extremes": {
+     "flow.hot_feeders": 1
+    },
+    "seconds": 100.1
+   },
+   "seconds": 101.96
+  },
+  {
+   "step": "quality",
+   "module": "cad.quality",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "verdict": "pass",
+    "gate": "pass",
+    "failing": [],
+    "summary": "quality gate: pass",
+    "rejects": [],
+    "seconds": {
+     "stones": 0.0,
+     "gauges": 0.0,
+     "finish_measure": 4.95,
+     "surface": 14.51,
+     "edges": 5.82,
+     "detail": 2.76,
+     "provenance": 0.0,
+     "total": 28.91
+    },
+    "checks": {
+     "stones": {
+      "pass": true
+     },
+     "gauges": {
+      "pass": true
+     },
+     "surface": {
+      "pass": true
+     },
+     "edges": {
+      "pass": true,
+      "graded": true
+     },
+     "detail": {
+      "pass": true
+     },
+     "provenance": {
+      "pass": true,
+      "graded": false
+     }
+    }
+   },
+   "seconds": 28.92
+  },
+  {
+   "step": "render",
+   "module": "render",
+   "status": "skipped",
+   "verdict": "n/a",
+   "report": "deferred until the other checks pass (retry.guarded_job)",
+   "seconds": 0.66
+  },
+  {
+   "step": "export",
+   "module": "export",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "stl": "crossrod_piece_18R_v1_mm.stl",
+    "3dm": "crossrod.3dm",
+    "pdf": "crossrod_spec.pdf",
+    "previews": [
+     "top.png",
+     "front.png",
+     "side.png",
+     "iso.png"
+    ],
+    "detail_crops": [
+     "detail_1.png",
+     "detail_2.png",
+     "detail_3.png"
+    ],
+    "manifest": "crossrod_manifest.json"
+   },
+   "seconds": 69.69
+  },
+  {
+   "step": "judge",
+   "module": "judge",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "silhouette": {
+     "iou": 0.3582,
+     "azim": 100,
+     "elev": -60,
+     "roll": 10
+    },
+    "note": "automatic signal only; the design verdict is the vision rubric"
+   },
+   "seconds": 3.23
+  }
+ ],
+ "extra_views": [],
+ "construction": "full_cad",
+ "output": {
+  "solid": true,
+  "volume_mm3": 1526.146,
+  "extents_mm": [
+   29.399,
+   22.453,
+   22.453
+  ],
+  "faces": 817760,
+  "grams": {
+   "18k": {
+    "recommended": 23.66,
+    "lightest": 23.66,
+    "volume_mm3": {
+     "recommended": 1526.1,
+     "lightest": 1526.1
+    }
+   },
+   "21k": {
+    "recommended": 26.04,
+    "lightest": 26.04,
+    "volume_mm3": {
+     "recommended": 1526.1,
+     "lightest": 1526.1
+    }
+   },
+   "22k": {
+    "recommended": 27.17,
+    "lightest": 27.17,
+    "volume_mm3": {
+     "recommended": 1526.1,
+     "lightest": 1526.1
+    }
+   },
+   "14k": {
+    "recommended": 19.95,
+    "lightest": 19.95,
+    "volume_mm3": {
+     "recommended": 1526.1,
+     "lightest": 1526.1
+    }
+   }
+  },
+  "castability": "pass",
+  "renders": [],
+  "files": {
+   "stl": "crossrod_piece_18R_v1_mm.stl",
+   "3dm": "crossrod.3dm",
+   "pdf": "crossrod_spec.pdf",
+   "previews": [
+    "previews/top.png",
+    "previews/front.png",
+    "previews/side.png",
+    "previews/iso.png"
+   ],
+   "detail_crops": [
+    "previews/detail_1.png",
+    "previews/detail_2.png",
+    "previews/detail_3.png"
+   ],
+   "manifest": "crossrod_manifest.json"
+  }
+ },
+ "status": "partial",
+ "seconds": 864.6
+}

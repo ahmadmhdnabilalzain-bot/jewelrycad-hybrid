@@ -1,0 +1,192 @@
+{
+ "file": "122.stl",
+ "file_mb": 3.4,
+ "triangles": 67752,
+ "extents_mm": [
+  20.67,
+  31.22,
+  11.52
+ ],
+ "watertight_trimesh": true,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 0,
+ "degenerate_faces": 0,
+ "edge_len_mm": {
+  "p5": 0.0518,
+  "p50": 0.1973,
+  "p95": 0.5507,
+  "max": 1.038
+ },
+ "detail": {
+  "faces_per_mm2": 75.154,
+  "chord_um": {
+   "p95": 16.41,
+   "max": 118.28
+  },
+  "turn_deg": 34.49,
+  "turn_wide_deg": 34.64,
+  "turn_surface_deg": 35.32,
+  "detail_edge_mm": {
+   "p95": 0.2373,
+   "max": 0.5763,
+   "n": 50221
+  },
+  "resolvable_mm": 0.712,
+  "area_mm2": 901.51,
+  "printer_ready": {
+   "pass": false,
+   "fails": [
+    "chord p95 16.41 um > 10.0",
+    "detail edge p95 0.2373 mm > 0.1",
+    "turn p95 35.32 deg > 5.0"
+   ]
+  },
+  "floor_check": {
+   "pass": false,
+   "worse": {
+    "faces_per_mm2": [
+     75.154,
+     142.2
+    ]
+   }
+  }
+ },
+ "detail_raw": {
+  "faces": 67752,
+  "stl_mb": 3.23,
+  "area_mm2": 901.51,
+  "faces_per_mm2": 75.154,
+  "chord_um": {
+   "p95": 16.41,
+   "max": 118.28
+  },
+  "turn_deg": 34.49,
+  "turn_wide_deg": 34.64,
+  "turn_surface_deg": 35.32,
+  "detail_edge_mm": {
+   "p95": 0.2373,
+   "max": 0.5763,
+   "n": 50221
+  },
+  "resolvable_mm": 0.712,
+  "features": {
+   "lines": 214,
+   "length_mm": 1730.67,
+   "share": 0.1423,
+   "used": true
+  }
+ },
+ "castability": {
+  "verdict": "pass",
+  "checks": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "thickness": [],
+   "flow": [],
+   "print": [],
+   "clearance": [],
+   "weight": []
+  },
+  "bodies": 2,
+  "repair": {
+   "shells_in": 2,
+   "closed_shells": 2,
+   "holes_capped": 0,
+   "open_shells": 0,
+   "debris_dropped": 0,
+   "inverted_placeholders": 0,
+   "enclosed_inverted_shells": 0,
+   "bodies": 2,
+   "seconds": 0.4
+  }
+ },
+ "thickness_mm": {
+  "area_weighted_p10_p50_p90": [
+   0.268,
+   0.491,
+   0.568
+  ],
+  "p1": 0.264,
+  "min": 0.023,
+  "castability": {
+   "p1": 0.264,
+   "p5": 0.266,
+   "p50": 0.275,
+   "p95": 0.567,
+   "max": 0.804
+  },
+  "class_p5_p50": {
+   "wire": [
+    0.269,
+    0.49
+   ],
+   "plate": [
+    0.266,
+    0.27
+   ]
+  },
+  "shank": null
+ },
+ "weight": {
+  "volume_mm3": 108.03,
+  "grams_18k": {
+   "gold_18k_yellow": 1.67,
+   "gold_18k_white": 1.59
+  },
+  "surface_mm2": 901.5
+ },
+ "print": {
+  "verdict": "pass",
+  "n_min_feature_locations": 0,
+  "n_sealed_cavities": 0,
+  "sealed_cavity_volume_mm3": 0,
+  "n_islands": 0,
+  "open_surface_area_mm2": 0,
+  "debris_dropped": 0
+ },
+ "extremes": {
+  "flow.hot_feeders": 1
+ },
+ "quality_gate": {
+  "verdict": "pass",
+  "failing": [],
+  "checks": {
+   "gauges": {
+    "pass": true
+   },
+   "surface": {
+    "pass": true
+   }
+  },
+  "surface": {
+   "pass": true,
+   "measured": {
+    "faces": 67752,
+    "area_mm2": 901.5,
+    "extent_mm": 31.22,
+    "spacing_mm": 0.03,
+    "surface_noise_um": 3.23,
+    "surface_noise_p90_um": 19.95,
+    "normal_jitter_deg": 2.18,
+    "edge_crispness": 0.529,
+    "crisp_edge_share": 0.0907,
+    "edge_share": 0.686,
+    "smooth_share": 0.087,
+    "sharp_edge_share": 0.0384
+   },
+   "polish": {
+    "pass": true,
+    "graded": false,
+    "noise_um": 0.582,
+    "plain_frac": 0.0384
+   }
+  },
+  "rejects": []
+ },
+ "seconds": 60
+}

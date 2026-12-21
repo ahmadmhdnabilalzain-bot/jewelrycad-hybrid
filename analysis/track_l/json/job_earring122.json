@@ -1,0 +1,1339 @@
+{
+ "design": "earring122",
+ "photo": "122-3.jpg",
+ "order": {
+  "ring_size": null,
+  "target_id_mm": null,
+  "karat": "18k",
+  "weight_version": "recommended",
+  "stone_type": "cz",
+  "category": "earring",
+  "gold_colour": "yellow"
+ },
+ "steps": [
+  {
+   "step": "photo_gate",
+   "module": "photo_gate",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "ok": true,
+    "primary": 0,
+    "extra_views": [],
+    "requests": [],
+    "results": [
+     {
+      "ok": true,
+      "reasons": [],
+      "requests": [],
+      "info": {
+       "size": [
+        1024,
+        768
+       ],
+       "crop_xyxy": [
+        245,
+        39,
+        943,
+        693
+       ],
+       "method": "birefnet",
+       "objects": [
+        41610,
+        39910
+       ],
+       "view": {}
+      },
+      "checks": [
+       {
+        "name": "resolution",
+        "ok": true,
+        "value": 698,
+        "limit": "piece \u2265 240\u00d7110 px (short side 654)",
+        "reason": "resolution"
+       },
+       {
+        "name": "sharpness",
+        "ok": true,
+        "value": 0.397,
+        "limit": "edge blur \u03c3 \u2264 2.6 px",
+        "reason": "sharpness"
+       },
+       {
+        "name": "exposure_dark",
+        "ok": true,
+        "value": 0.654,
+        "limit": "mean lum \u2265 0.1, black \u2264 0.45 (black 0.000)",
+        "reason": "exposure_dark"
+       },
+       {
+        "name": "exposure_bright",
+        "ok": true,
+        "value": 0.015,
+        "limit": "white \u2264 0.3, mean lum \u2264 0.94 (lum 0.654)",
+        "reason": "exposure_bright"
+       },
+       {
+        "name": "single",
+        "ok": true,
+        "value": 2,
+        "limit": "\u2264 4 separate objects, distinct_items \u2264 1 (reading 1)",
+        "reason": "single"
+       },
+       {
+        "name": "framing",
+        "ok": true,
+        "value": 0.0,
+        "limit": "outline on photo edge \u2264 0.04",
+        "reason": "framing"
+       },
+       {
+        "name": "framing_run",
+        "ok": true,
+        "value": 0.0,
+        "limit": "widest cut by one edge \u2264 0.2",
+        "reason": "framing"
+       },
+       {
+        "name": "framing_cut",
+        "ok": true,
+        "value": 0.0,
+        "limit": "thickness cut by the frame \u2264 1.8 strokes",
+        "reason": "framing"
+       },
+       {
+        "name": "visibility",
+        "ok": true,
+        "value": 0.0045,
+        "limit": "skin over piece \u2264 0.5, occluded \u2264 0.25 (reading 0.00), no hidden key sides ([])",
+        "reason": "visibility"
+       }
+      ]
+     }
+    ],
+    "verdict": "pass"
+   },
+   "seconds": 54.12
+  },
+  {
+   "step": "preprocess",
+   "module": "preprocess",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "method": "birefnet",
+    "requested": "auto",
+    "source_size": [
+     1024,
+     768
+    ],
+    "crop_xyxy": [
+     245,
+     39,
+     943,
+     693
+    ],
+    "square_side": 810,
+    "output_size": [
+     810,
+     810
+    ],
+    "background": "transparent",
+    "had_alpha": false,
+    "mask_fraction": 0.0968,
+    "removed_halo_fraction": 0.0094,
+    "file": "input/preprocessed.png",
+    "from": "photo_gate"
+   },
+   "seconds": 0.05
+  },
+  {
+   "step": "understand",
+   "module": "understand",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "provider": "recorded",
+    "key": "earring122",
+    "piece": "earring.drop",
+    "stones": [],
+    "spec": {
+     "piece": {
+      "category": "earring",
+      "type": "earring.drop",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "front",
+      "copies": 2,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.ethnic_filigree"
+     ],
+     "motifs": [
+      "custom:interlocked_hoops",
+      "custom:flower"
+     ],
+     "techniques": [
+      "openwork.lattice",
+      "filigree"
+     ],
+     "stones": [],
+     "shank": null,
+     "head": null,
+     "symmetry": "mirror",
+     "openwork": true,
+     "metal": {
+      "colour": "two_tone",
+      "secondary": "white",
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [
+      {
+       "type": "finding.french_hook",
+       "detail": ""
+      },
+      {
+       "type": "jump_ring",
+       "detail": ""
+      }
+     ],
+     "parts": [],
+     "net": null,
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "field_confidence": {},
+     "notes": "French hook, small white 5-petal flower, then two interlocked hoops of lattice with white twisted ribbon.",
+     "schema_version": 1
+    }
+   },
+   "seconds": 0.26
+  },
+  {
+   "step": "reading_check",
+   "module": "understand",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "threshold": 0.6,
+    "first": {
+     "piece": "earring.drop",
+     "metal": "two_tone",
+     "stones": [],
+     "confidence": {
+      "piece": 0.8,
+      "metal": 0.8
+     },
+     "low": {}
+    },
+    "rereads": [],
+    "accepted": "first",
+    "verdict": "pass"
+   },
+   "seconds": 0.0
+  },
+  {
+   "step": "photo_detail",
+   "module": "cad.compare",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "photo_px": [
+     810,
+     810
+    ],
+    "subject_px": [
+     697,
+     653
+    ],
+    "px_per_mm": 33.3,
+    "smallest_stone_mm": null,
+    "smallest_stone_px": null,
+    "verdict": "pass"
+   },
+   "seconds": 0.01
+  },
+  {
+   "step": "one_copy",
+   "module": "preprocess",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "method": "birefnet",
+    "requested": "auto",
+    "source_size": [
+     1024,
+     768
+    ],
+    "crop_xyxy": [
+     245,
+     39,
+     390,
+     693
+    ],
+    "square_side": 759,
+    "output_size": [
+     759,
+     759
+    ],
+    "background": "transparent",
+    "had_alpha": false,
+    "mask_fraction": 0.0457,
+    "removed_halo_fraction": 0.0094,
+    "copies": {
+     "found": 2,
+     "kept_xyxy": [
+      245,
+      39,
+      390,
+      693
+     ],
+     "expected": 2
+    },
+    "file": "input/one_copy.png"
+   },
+   "seconds": 51.69
+  },
+  {
+   "step": "recommend",
+   "module": "recommend",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "piece": "earring.drop",
+    "id_mm": null,
+    "shank": {},
+    "settings": [],
+    "warnings": []
+   },
+   "seconds": 0.03
+  },
+  {
+   "step": "stone_options",
+   "module": "stone_policy",
+   "status": "skipped",
+   "verdict": "n/a",
+   "report": "skipped: no stones in the design",
+   "seconds": 0.0
+  },
+  {
+   "step": "cad_intent",
+   "module": "cad.intent",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "source": "designed",
+    "elements": [
+     "hoops: earring.hoops",
+     "loop: earring.loop",
+     "pair: earring.pair"
+    ],
+    "stones": 0,
+    "decisions": 3,
+    "file": "cad/intent.json"
+   },
+   "seconds": 0.01
+  },
+  {
+   "step": "cad_build",
+   "module": "cad.plan",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "report": [
+     {
+      "element": "hoops",
+      "built": "earring.hoops: big OD 20.67, small OD 13.17 turned 60.0\u00b0, clear 0.986 mm"
+     },
+     {
+      "element": "loop",
+      "built": "earring.loop: {'kind': 'french_hook_loop', 'id': 1.6, 'wire': 0.8, 'od': 3.2, 'plane': 'side', 'post': None, 'post_d': None, 'centre': [0.002, 19.094, -0.003], 'ring_top_y': 20.694}"
+     },
+     {
+      "element": "pair",
+      "built": "mirror mate 3.0 mm beside"
+     }
+    ],
+    "parts": [
+     "hoops_big",
+     "hoops_small",
+     "loop",
+     "earring_2"
+    ],
+    "stones": 0,
+    "seconds": 7.1,
+    "faces": 2037420,
+    "watertight": true,
+    "bodies": 4,
+    "expected_bodies": 4,
+    "debris_dropped_mm3": [],
+    "volume_mm3": 225.83,
+    "bought": [],
+    "verdict": "pass"
+   },
+   "seconds": 23.7,
+   "faces": 2037420
+  },
+  {
+   "step": "compare_0",
+   "module": "cad.compare",
+   "status": "ok",
+   "verdict": "warn",
+   "report": {
+    "judge": "session",
+    "sheet_sha": "9f8b45faca73d504",
+    "sheet": "compare/round_0/sheet.jpg",
+    "mismatches": [
+     {
+      "key": "motifs",
+      "photo": 1,
+      "cad": 0
+     },
+     {
+      "key": "petals",
+      "photo": 5,
+      "cad": 0
+     }
+    ],
+    "corrections": {
+     "motifs": 1,
+     "petals": 5
+    },
+    "open": [],
+    "notes": "Earring, not a ring: the ring questions are answered as not applicable; front_lines counts the hoops. Same construction: a small lattice hoop through a large one (about 1:1.6), turned about 60 deg, an eye on top for a French hook, the pair mirrored. Differences: (1) the photo's white flower bead under the hook is not built (earring122.md: a bought bead, also absent from the designer STL; the reading lists custom:flower); (2) the photo's lattice is a finer diamond mesh with diagonal white (plated) ribbons, ours a coarser zigzag of 0.42 wire between rails and no ribbons; (3) the French hook is bought, so not built. No defects on the CAD. Rebuilt (pinch-free lattice: separate T joints on the rails, the two wire families 0.06 off the band so their crossings are not singular); same construction, no beads, no defects seen.",
+    "verdict": "warn"
+   },
+   "seconds": 538.16
+  },
+  {
+   "step": "cad_intent_1",
+   "module": "cad.intent",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "source": "designed with corrections {'motifs': 1, 'petals': 5}",
+    "elements": [
+     "hoops: earring.hoops",
+     "loop: earring.loop",
+     "pair: earring.pair"
+    ],
+    "stones": 0,
+    "decisions": 3,
+    "file": "cad/intent.json"
+   },
+   "seconds": 0.0
+  },
+  {
+   "step": "cad_build_1",
+   "module": "cad.plan",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "report": [
+     {
+      "element": "hoops",
+      "built": "earring.hoops: big OD 20.67, small OD 13.17 turned 60.0\u00b0, clear 0.986 mm"
+     },
+     {
+      "element": "loop",
+      "built": "earring.loop: {'kind': 'french_hook_loop', 'id': 1.6, 'wire': 0.8, 'od': 3.2, 'plane': 'side', 'post': None, 'post_d': None, 'centre': [0.002, 19.094, -0.003], 'ring_top_y': 20.694}"
+     },
+     {
+      "element": "pair",
+      "built": "mirror mate 3.0 mm beside"
+     }
+    ],
+    "parts": [
+     "hoops_big",
+     "hoops_small",
+     "loop",
+     "earring_2"
+    ],
+    "stones": 0,
+    "seconds": 5.9,
+    "faces": 2037420,
+    "watertight": true,
+    "bodies": 4,
+    "expected_bodies": 4,
+    "debris_dropped_mm3": [],
+    "volume_mm3": 225.83,
+    "bought": [],
+    "verdict": "pass",
+    "no_effect": [
+     "motifs",
+     "petals"
+    ]
+   },
+   "seconds": 25.78,
+   "faces": 2037420
+  },
+  {
+   "step": "weigh",
+   "module": "weight",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "version": "recommended",
+    "karat": "18k",
+    "grams": {
+     "18k": {
+      "recommended": 3.5,
+      "lightest": 3.5,
+      "volume_mm3": {
+       "recommended": 225.8,
+       "lightest": 225.8
+      }
+     },
+     "21k": {
+      "recommended": 3.85,
+      "lightest": 3.85,
+      "volume_mm3": {
+       "recommended": 225.8,
+       "lightest": 225.8
+      }
+     },
+     "22k": {
+      "recommended": 4.02,
+      "lightest": 4.02,
+      "volume_mm3": {
+       "recommended": 225.8,
+       "lightest": 225.8
+      }
+     },
+     "14k": {
+      "recommended": 2.95,
+      "lightest": 2.95,
+      "volume_mm3": {
+       "recommended": 225.8,
+       "lightest": 225.8
+      }
+     }
+    },
+    "note": "CAD: built at the designers' gauges, no lighter version"
+   },
+   "seconds": 13.01,
+   "faces": 2037420
+  },
+  {
+   "step": "castability",
+   "module": "castability",
+   "status": "ok",
+   "verdict": "warn",
+   "report": {
+    "file": null,
+    "units": "scaled \u00d71",
+    "input_faces": 2037420,
+    "degenerate_faces": 0,
+    "repair": {
+     "shells_in": 26,
+     "closed_shells": 4,
+     "holes_capped": 0,
+     "open_shells": 0,
+     "debris_dropped": 22,
+     "inverted_placeholders": 0,
+     "enclosed_inverted_shells": 0,
+     "bodies": 4,
+     "seconds": 21.7
+    },
+    "kind": "earring",
+    "bbox_mm": [
+     45.6,
+     31.34,
+     12.07
+    ],
+    "samples": 313794,
+    "checks": {
+     "thickness": {
+      "thickness_mm": {
+       "p1": 0.417,
+       "p5": 0.417,
+       "p50": 0.547,
+       "p95": 0.631,
+       "max": 0.8
+      },
+      "class_area_mm2": {
+       "wire": 1300.7,
+       "plate": 352.3
+      },
+      "class_thickness_p5_p50": {
+       "wire": [
+        0.417,
+        0.547
+       ],
+       "plate": [
+        0.417,
+        0.446
+       ]
+      },
+      "thin_area_mm2": {
+       "below_fail": 0,
+       "below_warn": 0
+      },
+      "plate_below_pave_gauge_mm2": 0.0,
+      "tips_below_fail_floor": 0,
+      "verdict": "pass",
+      "reasons": [],
+      "extremes": {},
+      "locations": [],
+      "n_locations": 0
+     },
+     "flow": {
+      "verdict": "warn",
+      "reasons": [
+       "4 masses need their own feeder (0 severe)"
+      ],
+      "hot_feeder_limit": 21.849999999999998,
+      "extremes": {
+       "hot_feeders": 3
+      },
+      "cells": 22133,
+      "cell_mm": 0.3,
+      "parts": 4,
+      "hot_spot_sprues_max_per_part": 3,
+      "hot_spot_grid": {
+       "median": 3.0,
+       "min": 3,
+       "max": 4,
+       "counts": [
+        3,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+       ]
+      },
+      "isolated_masses": [
+       {
+        "centre": [
+         -8.71,
+         -6.07,
+         -0.11
+        ],
+        "mass_thickness_mm": 0.631,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.221,
+        "modulus_neck_mm": 0.168,
+        "mass_volume_mm3": 0.03,
+        "porosity_risk": false,
+        "severe": false
+       },
+       {
+        "centre": [
+         7.5,
+         -7.55,
+         -0.07
+        ],
+        "mass_thickness_mm": 0.632,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.221,
+        "modulus_neck_mm": 0.168,
+        "mass_volume_mm3": 0.0,
+        "porosity_risk": false,
+        "severe": false
+       },
+       {
+        "centre": [
+         1.65,
+         -10.51,
+         0.06
+        ],
+        "mass_thickness_mm": 0.631,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.22,
+        "modulus_neck_mm": 0.168,
+        "mass_volume_mm3": 0.01,
+        "porosity_risk": false,
+        "severe": false
+       },
+       {
+        "centre": [
+         8.29,
+         0.13,
+         1.37
+        ],
+        "mass_thickness_mm": 0.548,
+        "mass_shape": "rod",
+        "modulus_mass_mm": 0.194,
+        "modulus_neck_mm": 0.139,
+        "mass_volume_mm3": 8.47,
+        "porosity_risk": true,
+        "severe": false
+       },
+       {
+        "centre": [
+         -1.97,
+         8.05,
+         -1.07
+        ],
+        "mass_thickness_mm": 0.548,
+        "mass_shape": "rod",
+        "modulus_mass_mm": 0.194,
+        "modulus_neck_mm": 0.139,
+        "mass_volume_mm3": 7.8,
+        "porosity_risk": true,
+        "severe": false
+       },
+       {
+        "centre": [
+         13.78,
+         -1.55,
+         -0.09
+        ],
+        "mass_thickness_mm": 0.631,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.222,
+        "modulus_neck_mm": 0.168,
+        "mass_volume_mm3": 0.01,
+        "porosity_risk": false,
+        "severe": false
+       },
+       {
+        "centre": [
+         34.5,
+         3.04,
+         0.06
+        ],
+        "mass_thickness_mm": 0.631,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.22,
+        "modulus_neck_mm": 0.168,
+        "mass_volume_mm3": 0.01,
+        "porosity_risk": false,
+        "severe": false
+       },
+       {
+        "centre": [
+         34.55,
+         -2.87,
+         0.08
+        ],
+        "mass_thickness_mm": 0.633,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.22,
+        "modulus_neck_mm": 0.168,
+        "mass_volume_mm3": 0.01,
+        "porosity_risk": false,
+        "severe": false
+       },
+       {
+        "centre": [
+         28.42,
+         7.16,
+         1.32
+        ],
+        "mass_thickness_mm": 0.549,
+        "mass_shape": "rod",
+        "modulus_mass_mm": 0.195,
+        "modulus_neck_mm": 0.139,
+        "mass_volume_mm3": 6.64,
+        "porosity_risk": true,
+        "severe": false
+       },
+       {
+        "centre": [
+         16.01,
+         -0.16,
+         -1.37
+        ],
+        "mass_thickness_mm": 0.55,
+        "mass_shape": "rod",
+        "modulus_mass_mm": 0.194,
+        "modulus_neck_mm": 0.139,
+        "mass_volume_mm3": 7.09,
+        "porosity_risk": true,
+        "severe": false
+       },
+       {
+        "centre": [
+         1.3,
+         4.44,
+         -1.91
+        ],
+        "mass_thickness_mm": 0.634,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.222,
+        "modulus_neck_mm": 0.168,
+        "mass_volume_mm3": 0.02,
+        "porosity_risk": false,
+        "severe": false
+       },
+       {
+        "centre": [
+         2.54,
+         6.67,
+         -4.74
+        ],
+        "mass_thickness_mm": 0.631,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.221,
+        "modulus_neck_mm": 0.168,
+        "mass_volume_mm3": 0.06,
+        "porosity_risk": false,
+        "severe": false
+       },
+       {
+        "centre": [
+         -2.96,
+         7.25,
+         5.06
+        ],
+        "mass_thickness_mm": 0.632,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.221,
+        "modulus_neck_mm": 0.168,
+        "mass_volume_mm3": 0.06,
+        "porosity_risk": false,
+        "severe": false
+       },
+       {
+        "centre": [
+         -2.86,
+         14.47,
+         5.14
+        ],
+        "mass_thickness_mm": 0.631,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.219,
+        "modulus_neck_mm": 0.168,
+        "mass_volume_mm3": 0.01,
+        "porosity_risk": false,
+        "severe": false
+       },
+       {
+        "centre": [
+         22.99,
+         4.47,
+         -2.14
+        ],
+        "mass_thickness_mm": 0.631,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.225,
+        "modulus_neck_mm": 0.168,
+        "mass_volume_mm3": 0.24,
+        "porosity_risk": false,
+        "severe": false
+       },
+       {
+        "centre": [
+         20.96,
+         12.71,
+         -5.75
+        ],
+        "mass_thickness_mm": 0.631,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.223,
+        "modulus_neck_mm": 0.168,
+        "mass_volume_mm3": 0.02,
+        "porosity_risk": false,
+        "severe": false
+       },
+       {
+        "centre": [
+         27.64,
+         10.75,
+         6.01
+        ],
+        "mass_thickness_mm": 0.631,
+        "mass_shape": "plate",
+        "modulus_mass_mm": 0.221,
+        "modulus_neck_mm": 0.168,
+        "mass_volume_mm3": 0.02,
+        "porosity_risk": false,
+        "severe": false
+       }
+      ],
+      "n_isolated_masses": 17,
+      "n_porosity_risk": 4,
+      "n_severe": 0,
+      "transitions": {
+       "ratio_p99": 1.51,
+       "ratio_max": 1.92,
+       "gradient_p99": 0.81,
+       "abrupt_count": 0,
+       "abrupt_locations": []
+      },
+      "suggested_sprues": [
+       {
+        "point": [
+         10.549,
+         1.345,
+         0.09
+        ],
+        "thickness_mm": 0.632,
+        "reason": "hot spot",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         8.292,
+         0.132,
+         1.37
+        ],
+        "thickness_mm": 0.548,
+        "reason": "hot spot",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         -1.968,
+         8.054,
+         -1.066
+        ],
+        "thickness_mm": 0.548,
+        "reason": "hot spot",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         -6.619,
+         -8.158,
+         -0.389
+        ],
+        "thickness_mm": 0.631,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         2.539,
+         -9.704,
+         -0.131
+        ],
+        "thickness_mm": 0.632,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         -10.298,
+         2.573,
+         -0.125
+        ],
+        "thickness_mm": 0.631,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 0
+       },
+       {
+        "point": [
+         13.77,
+         1.571,
+         0.02
+        ],
+        "thickness_mm": 0.632,
+        "reason": "hot spot",
+        "concealed": false,
+        "body": 1
+       },
+       {
+        "point": [
+         28.422,
+         7.16,
+         1.317
+        ],
+        "thickness_mm": 0.549,
+        "reason": "hot spot",
+        "concealed": false,
+        "body": 1
+       },
+       {
+        "point": [
+         16.014,
+         -0.157,
+         -1.369
+        ],
+        "thickness_mm": 0.55,
+        "reason": "hot spot",
+        "concealed": false,
+        "body": 1
+       },
+       {
+        "point": [
+         30.279,
+         -8.079,
+         -0.186
+        ],
+        "thickness_mm": 0.631,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 1
+       },
+       {
+        "point": [
+         19.107,
+         -9.086,
+         -0.376
+        ],
+        "thickness_mm": 0.632,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 1
+       },
+       {
+        "point": [
+         34.388,
+         0.163,
+         -0.18
+        ],
+        "thickness_mm": 0.633,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 1
+       },
+       {
+        "point": [
+         19.154,
+         8.737,
+         -0.258
+        ],
+        "thickness_mm": 0.634,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 1
+       },
+       {
+        "point": [
+         -0.055,
+         18.307,
+         0.16
+        ],
+        "thickness_mm": 0.8,
+        "reason": "hot spot",
+        "concealed": false,
+        "body": 2
+       },
+       {
+        "point": [
+         1.269,
+         4.465,
+         -1.687
+        ],
+        "thickness_mm": 0.634,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 2
+       },
+       {
+        "point": [
+         -3.607,
+         10.781,
+         5.733
+        ],
+        "thickness_mm": 0.632,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 2
+       },
+       {
+        "point": [
+         2.572,
+         14.266,
+         -4.652
+        ],
+        "thickness_mm": 0.632,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 2
+       },
+       {
+        "point": [
+         24.544,
+         18.287,
+         -0.361
+        ],
+        "thickness_mm": 0.8,
+        "reason": "hot spot",
+        "concealed": false,
+        "body": 3
+       },
+       {
+        "point": [
+         24.239,
+         4.115,
+         0.388
+        ],
+        "thickness_mm": 0.632,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 3
+       },
+       {
+        "point": [
+         27.247,
+         12.474,
+         5.335
+        ],
+        "thickness_mm": 0.632,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 3
+       },
+       {
+        "point": [
+         20.876,
+         9.763,
+         -5.864
+        ],
+        "thickness_mm": 0.631,
+        "reason": "fill length",
+        "concealed": false,
+        "body": 3
+       }
+      ],
+      "n_suggested_sprues": 21
+     },
+     "print": {
+      "verdict": "pass",
+      "reasons": [
+       "22 debris triangles/fragments dropped"
+      ],
+      "extremes": {},
+      "min_feature_locations": [],
+      "n_min_feature_locations": 0,
+      "sealed_cavities": [],
+      "n_sealed_cavities": 0,
+      "sealed_cavity_volume_mm3": 0,
+      "islands": [],
+      "n_islands": 0,
+      "nested_shells": [],
+      "open_surfaces": [],
+      "open_surface_area_mm2": 0,
+      "debris_dropped": 22,
+      "inverted_placeholders_removed": []
+     },
+     "clearance": {
+      "verdict": "pass",
+      "reasons": [],
+      "fail_floor_mm": 0.0314,
+      "extremes": {
+       "gap": null
+      },
+      "fusing_pairs": [],
+      "n_fusing_pairs": 0,
+      "min_gap_mm": null,
+      "touching_pairs": 0,
+      "prongs": null,
+      "thin_prongs": [],
+      "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 0.0 mm2 (only a problem where stones are set in it)"
+     },
+     "weight": {
+      "verdict": "pass",
+      "volume_mm3": 225.83,
+      "surface_mm2": 1653.1,
+      "summed_shell_volume_mm3": 225.83,
+      "shell_overlap_pct": -0.0,
+      "bodies": 4,
+      "grams": {
+       "gold_24k": 4.36,
+       "gold_22k_yellow": 4.02,
+       "gold_18k_yellow": 3.5,
+       "gold_18k_white": 3.32,
+       "gold_14k_yellow": 2.96,
+       "gold_10k_yellow": 2.6,
+       "silver_925": 2.34,
+       "platinum_950": 4.67,
+       "palladium_950": 2.71,
+       "brass": 1.92
+      },
+      "note": "union volume; sacrificial sprues/supports in the file are included"
+     }
+    },
+    "verdict": "warn",
+    "extremes": {
+     "flow.hot_feeders": 3
+    },
+    "seconds": 94.7
+   },
+   "seconds": 100.17
+  },
+  {
+   "step": "quality",
+   "module": "cad.quality",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "verdict": "pass",
+    "gate": "pass",
+    "failing": [],
+    "summary": "quality gate: pass",
+    "rejects": [],
+    "seconds": {
+     "stones": 0.0,
+     "gauges": 0.0,
+     "finish_measure": 6.46,
+     "surface": 13.97,
+     "edges": 7.18,
+     "detail": 7.46,
+     "provenance": 0.0,
+     "total": 37.48
+    },
+    "checks": {
+     "stones": {
+      "pass": true
+     },
+     "gauges": {
+      "pass": true
+     },
+     "surface": {
+      "pass": true
+     },
+     "edges": {
+      "pass": true,
+      "graded": true
+     },
+     "detail": {
+      "pass": true
+     },
+     "provenance": {
+      "pass": true,
+      "graded": false
+     }
+    }
+   },
+   "seconds": 37.48
+  },
+  {
+   "step": "render",
+   "module": "render",
+   "status": "skipped",
+   "verdict": "n/a",
+   "report": "deferred until the other checks pass (retry.guarded_job)",
+   "seconds": 5.09
+  },
+  {
+   "step": "export",
+   "module": "export",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "stl": "earring122_piece_18Y_v1_mm.stl",
+    "3dm": "earring122.3dm",
+    "pdf": "earring122_spec.pdf",
+    "previews": [
+     "top.png",
+     "front.png",
+     "side.png",
+     "iso.png"
+    ],
+    "detail_crops": [
+     "detail_1.png",
+     "detail_2.png",
+     "detail_3.png"
+    ],
+    "manifest": "earring122_manifest.json"
+   },
+   "seconds": 107.82
+  },
+  {
+   "step": "judge",
+   "module": "judge",
+   "status": "ok",
+   "verdict": "pass",
+   "report": {
+    "silhouette": {
+     "iou": 0.3207,
+     "azim": 80,
+     "elev": -60,
+     "roll": 20
+    },
+    "note": "automatic signal only; the design verdict is the vision rubric"
+   },
+   "seconds": 4.64
+  }
+ ],
+ "extra_views": [],
+ "construction": "full_cad",
+ "output": {
+  "solid": true,
+  "volume_mm3": 225.825,
+  "extents_mm": [
+   45.605,
+   31.345,
+   12.074
+  ],
+  "faces": 2037420,
+  "grams": {
+   "18k": {
+    "recommended": 3.5,
+    "lightest": 3.5,
+    "volume_mm3": {
+     "recommended": 225.8,
+     "lightest": 225.8
+    }
+   },
+   "21k": {
+    "recommended": 3.85,
+    "lightest": 3.85,
+    "volume_mm3": {
+     "recommended": 225.8,
+     "lightest": 225.8
+    }
+   },
+   "22k": {
+    "recommended": 4.02,
+    "lightest": 4.02,
+    "volume_mm3": {
+     "recommended": 225.8,
+     "lightest": 225.8
+    }
+   },
+   "14k": {
+    "recommended": 2.95,
+    "lightest": 2.95,
+    "volume_mm3": {
+     "recommended": 225.8,
+     "lightest": 225.8
+    }
+   }
+  },
+  "castability": "warn",
+  "renders": [],
+  "files": {
+   "stl": "earring122_piece_18Y_v1_mm.stl",
+   "3dm": "earring122.3dm",
+   "pdf": "earring122_spec.pdf",
+   "previews": [
+    "previews/top.png",
+    "previews/front.png",
+    "previews/side.png",
+    "previews/iso.png"
+   ],
+   "detail_crops": [
+    "previews/detail_1.png",
+    "previews/detail_2.png",
+    "previews/detail_3.png"
+   ],
+   "manifest": "earring122_manifest.json"
+  }
+ },
+ "status": "partial",
+ "seconds": 969.7
+}

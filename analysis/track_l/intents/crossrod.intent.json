@@ -1,0 +1,72 @@
+{
+ "piece": "pendant.geometric",
+ "id_mm": 0.0,
+ "karat": 18,
+ "metal": "rose",
+ "symmetry": "mirror",
+ "elements": [
+  {
+   "name": "body",
+   "role": "ornament",
+   "template": "pendant.rods",
+   "component": "pendants",
+   "params": {
+    "structure": "hyperboloid",
+    "n": 16,
+    "d": 1.9,
+    "length": 33.82,
+    "tilt_deg": 33.0,
+    "axis": "X"
+   },
+   "path": null,
+   "surface": {},
+   "hidden": [],
+   "decisions": {}
+  },
+  {
+   "name": "bail",
+   "role": "finding",
+   "template": "bail.loop",
+   "component": "pendants",
+   "params": {
+    "chain_width": 1.5,
+    "anchor": "top_centre",
+    "inner_d": 2.0,
+    "wire": 1.0,
+    "plane": "face",
+    "post": 0.4
+   },
+   "path": null,
+   "surface": {},
+   "hidden": [],
+   "decisions": {}
+  }
+ ],
+ "joints": [],
+ "stones": [],
+ "expect": {
+  "bodies": 1,
+  "pair": false
+ },
+ "report": [
+  {
+   "element": "body",
+   "photo": "Bundle of ~16 round rods crossed in an X; jump ring at the crossing; rolo chain.",
+   "sketch": "- (no sketch: 0 credits)",
+   "intent": "pendant.rods {'structure': 'hyperboloid', 'n': 16, 'd': 1.9, 'length': 33.82, 'tilt_deg': 33.0, 'axis': 'X'}",
+   "why": "crossed-rod reading: 16 rods (notes); \u00d8 1.9, L = 17.8 d, tilt 33.0\u00b0, waist 1.018 d / (2 sin \u03c0/N), axis across the face (crossrod \u00a76, measured on 3alola-earning1)"
+  },
+  {
+   "element": "bail",
+   "photo": "-",
+   "sketch": "- (no sketch: 0 credits)",
+   "intent": "bail.loop {'chain_width': 1.5, 'anchor': 'top_centre', 'inner_d': 2.0, 'wire': 1.0, 'plane': 'face', 'post': 0.4}",
+   "why": "reading findings ['jump_ring', 'chain.rolo']; sized to a 1.5 mm chain (opening = chain + 0.5, ID \u2265 1.5, wire \u2265 0.8)"
+  }
+ ],
+ "notes": [
+  "built from the reading alone: no Tripo sketch, 0 credits (track L)"
+ ],
+ "sides": {},
+ "archetype": "pendant.cad"
+}
