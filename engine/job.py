@@ -1949,7 +1949,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
             design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
             render_kwargs=None, regions=None, recipe=None, parts=False, detail_reading=None, multiview_views=None,
-            cad=False, intent=None, judge='session', render=True):
+            cad=False, intent=None, judge='session', render=True, cad_only=False):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
@@ -1966,7 +1966,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
     stones (renders/with_stones/, renders/metal_only/: render.render_job). judge: the photo-vs-CAD judge of the CAD
     path (engine/cad/compare.py): 'session' (development: the Claude session's recorded answers), 'anthropic' (launch), None (no comparison).
     render=False: the catalogue render is deferred (its inputs saved to RENDER_INPUT): retry.guarded_job renders
-    with render_deferred only once every other check passed, so a failing attempt costs no Cycles time (#361)."""
+    with render_deferred only once every other check passed, so a failing attempt costs no Cycles time (#361).
+    cad_only (with cad; CAD-only delivery, ledger #59/#66): a ring whose CAD steps fail stops there (the attempt
+    fails with report['cad_escalation']) instead of falling back to the mesh path; so does a non-ring piece, which
+    has no CAD path yet."""
     photos = [Path(photo)] + [Path(p) for p in extra_photos]
     photo = photos[0]
     karat = karat_key(karat)
@@ -2057,6 +2060,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         colour = gold_colour or (spec.metal.colour if spec is not None and spec.metal.colour in GOLD_COLOURS
                                  else 'yellow')
         report['order']['gold_colour'] = colour
+        if cad and cad_only and non_ring:  # the CAD path builds rings only: no mesh-path piece under cad_only
+            report['cad_escalation'] = {'step': 'cad_intent', 'why': f'no CAD path for a {spec.piece.category}',
+                                        'to': 'none (cad_only)'}
+            raise RuntimeError(f'full CAD failed (cad_only: no mesh fallback): {report["cad_escalation"]}')
         cad = cad and not non_ring
         mesh = None
         if not (cad and intent is not None and not glbs):  # a recorded intent needs no sketch: 0 credits
@@ -2073,7 +2080,9 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             if cad and built is None:
                 failed = next((r for r in reversed(steps.records) if r['step'].startswith('cad_')), None)
                 report['cad_escalation'] = {'step': failed and failed['step'], 'why': failed and failed['report'],
-                                            'to': 'mesh path (ring_geometry)'}
+                                            'to': 'none (cad_only)' if cad_only else 'mesh path (ring_geometry)'}
+                if cad_only:
+                    raise RuntimeError(f"full CAD failed (cad_only: no mesh fallback): {report['cad_escalation']}")
                 if mesh is None:
                     raise RuntimeError(f"full CAD failed and there is no sketch to fall back on: {report['cad_escalation']}")
             cad = built is not None

@@ -658,6 +658,12 @@ def step_quality(mesh, stones=(), kind="ring", karat=None, intent=None, designer
               "failing": rep["failing"], "summary": summary(rep), "rejects": rep["rejects"][:20],
               "seconds": rep["seconds"],
               "checks": _brief(rep["checks"])}
+    st = rep["checks"].get("stones")
+    if st is not None:  # what verify.stone_seats reads for a full-CAD ring (it has no mesh-path seats step)
+        record["stones"] = {"pass": st["pass"], "placed": st.get("stones"), "expected": expected_stones,
+                            "problems": list(st.get("problems") or [])[:10],
+                            "rows": [{k: r.get(k) for k in ("stone", "shape", "size_mm", "setting", "metal_share",
+                                                            "max_gap_deg", "retained")} for r in st.get("rows") or []]}
     return rep, record
 
 

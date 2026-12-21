@@ -225,6 +225,36 @@ def test_part_c_pack_judge_merge(tmp):
     print(f'part C: c-pack → judge (6 calls on {pid}) → recorded format, blind file names')
 
 
+def test_cad_only_and_no_render_reach_the_job(tmp):
+    """--cad --cad-only --no-render (the scoreboard, Phase 0): run_job(cad=True, cad_only=True) and
+    guarded_job(final_render=False) through launch_gate.run; --cad-only alone is refused."""
+    import argparse
+    import inspect
+    seen = []
+    orig = G.run
+    G.run = lambda d, src, out, vision, job_kwargs=None: seen.append(job_kwargs) or {'id': d}
+    try:
+        L.child('rg154', tmp, tmp, 'recorded', 10, 'ab', True, True, True)
+        L.child('rg154', tmp, tmp, 'recorded', 10, 'ab')
+        L.child('rg154', tmp, tmp, 'recorded', 10, 'ab', True, True, True, 'none')
+    finally:
+        G.run = orig
+    assert seen == [{'cad': True, 'cad_only': True, 'final_render': False}, None,
+                    {'cad': True, 'cad_only': True, 'final_render': False, 'judge': None}], seen
+    try:
+        L.run_shard(argparse.Namespace(cad=False, cad_only=True, shard=None, only='rg154', solo=False), 'ab')
+        raise AssertionError('--cad-only without --cad')
+    except SystemExit as e:
+        assert 'needs --cad' in str(e)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'engine'))
+    import job
+    import retry
+    assert 'cad_only' in inspect.signature(job.run_job).parameters
+    assert 'final_render' in inspect.signature(retry.guarded_job).parameters
+    assert 'render_pending' in G.FAILURES
+    print('--cad --cad-only --no-render reach run_job and guarded_job')
+
+
 if __name__ == '__main__':
     test_shards_cover_every_design_once()
     with tempfile.TemporaryDirectory() as t:
@@ -234,6 +264,8 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as t:
         test_bundle_and_merge(Path(t))
     test_fetch_refuses_unknown_and_targets()
+    with tempfile.TemporaryDirectory() as t:
+        test_cad_only_and_no_render_reach_the_job(Path(t))
     with tempfile.TemporaryDirectory() as t:
         test_part_c_pack_judge_merge(Path(t))
     print('ok')

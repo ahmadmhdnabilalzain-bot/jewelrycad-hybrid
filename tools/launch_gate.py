@@ -51,7 +51,7 @@ SOURCES = ROOT / 'analysis' / 'launch_gate' / 'sources.yaml'
 FRESH = ROOT / 'analysis' / 'launch_gate' / 'fresh_set.yaml'
 READINGS = {'understanding': ROOT / 'analysis' / 'understanding' / 'readings.json',
             'bench': ROOT / 'analysis' / 'bench_complex' / 'readings.json'}
-FAILURES = ('escalated', 'not_runnable', 'crashed')
+FAILURES = ('escalated', 'not_runnable', 'crashed', 'render_pending')  # render_pending: final_render=False
 RING_SIZE = {'us': 7}           # the benchmark order: US 7, 18k, recommended weight (the most common order)
 KARAT, WEIGHT = 18, 'recommended'
 MIN_FRESH = 15
@@ -212,16 +212,18 @@ def run(design_id: str, src_dir: Path, out_dir: Path, vision_mode: str = 'record
             spec_key=design_id, detail_reading=detail_reading_for(design_id),
             understand_provider=reader, design=design_id, blocks=p['blocks'], **(job_kwargs or {}))
         status = rep['status']
-        res.update(outcome={'delivered': 'pass', 'declined': 'declined_photo'}.get(status, 'escalated'),
+        res.update(outcome={'delivered': 'pass', 'declined': 'declined_photo',
+                            'render_pending': 'render_pending'}.get(status, 'escalated'),
                    status=status, failing=rep.get('failing', []), stone_type=stone, vision=vsrc,
-                   attempts=len([a for a in rep.get('attempts', []) if a.get('status') != 'unavailable']),
+                   attempts=len([a for a in rep.get('attempts', []) if a.get('status') not in ('unavailable', 'skipped')]),
                    escalation=[a['strategy'] for a in rep.get('attempts', []) if a.get('phase') == 'escalation'
                                and a.get('status') != 'unavailable'],
                    first_failing=next((a['verify']['failing'] for a in rep.get('attempts', []) if a.get('verify')),
                                       []),
                    requests=rep.get('requests'), follow_up=rep.get('follow_up'),
                    regression_item=rep.get('regression_item'), reasons=rep.get('reasons', {}),
-                   stopped=rep.get('stopped'), job_kwargs=job_kwargs or None)
+                   stopped=rep.get('stopped'), job_kwargs=job_kwargs or None, pending=rep.get('pending'),
+                   cad=attempt_construction(out_dir / 'job'))
     except FileNotFoundError as e:
         res.update(outcome='not_runnable', status='not_runnable', failing=[], reason=str(e))
     except Exception as e:  # the runner crashed: a failure of the gate run, recorded as such
@@ -229,6 +231,26 @@ def run(design_id: str, src_dir: Path, out_dir: Path, vision_mode: str = 'record
     res['seconds'] = round(time.time() - t0, 1)
     (out_dir / 'result.json').write_text(json.dumps(res, indent=1, default=str))
     return res
+
+
+def attempt_construction(job_dir: Path) -> list[dict]:
+    """Per attempt of a guarded job: how the piece was built (full_cad | mesh), why the CAD path stopped
+    (cad_escalation: the failed cad_* step and its report, e.g. a PlanGap) and the photo-vs-CAD compare steps
+    (status + sheet; a 'stub' is a sheet waiting for its judge)."""
+    out = []
+    for f in sorted(Path(job_dir).glob('attempts/*/job_report.json')):
+        try:
+            r = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        cmp = [{'step': s['step'], 'status': s.get('status'), 'verdict': s.get('verdict'),
+                'sheet': (s.get('report') or {}).get('sheet') if isinstance(s.get('report'), dict) else None,
+                'report': s.get('report') if not isinstance(s.get('report'), dict) else
+                (s['report'].get('stub') or s['report'].get('judge'))}
+               for s in r.get('steps', []) if str(s.get('step', '')).startswith('compare_')]
+        out.append({'attempt': f.parent.name, 'construction': r.get('construction'),
+                    'cad_escalation': r.get('cad_escalation'), 'error': r.get('error'), 'compare': cmp})
+    return out
 
 
 def report(pl: dict, results_dir: Path, out: Path) -> dict:

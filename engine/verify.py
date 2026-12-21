@@ -348,7 +348,36 @@ def check_weight(v: JobView, weight_range=None, **_):
     return FAIL, f"{g:.2f} g is {side} the predicted {rng['lo']}–{rng['hi']} g (accepted {lo:.1f}–{hi:.1f})", data
 
 
+def cad_stone_seats(v: JobView):
+    """A full-CAD ring (construction 'full_cad') has no mesh-path `seats` step: every stone is placed and seated by
+    cad.plan.build, and the CAD quality gate (engine/cad/quality.py stone_checks) grades each placed stone against
+    the metal: seated (not sunk, not floating), cradled, retained (metal over the girdle), no clashes, and as many
+    placed as the design intent holds. This check reads that grading; a quality gate that did not grade the stones
+    is unverifiable, never a pass."""
+    q = v.step('quality')
+    rep = (q or {}).get('report')
+    if q is None or q.get('status') != 'ok' or not isinstance(rep, dict):
+        raise Unverifiable(f"full CAD: the CAD quality gate did not run ({(q or {}).get('status', 'no quality step')})")
+    st = rep.get('stones')
+    if st is None:
+        raise Unverifiable('full CAD: the CAD quality gate did not grade the stones')
+    build = v.step_report('cad_build') or {}
+    seated = [e for e in build.get('report') or [] if isinstance(e, dict) and ('stones' in e or 'seated' in e)]
+    data = {'construction': 'full_cad', 'placed': st.get('placed'), 'expected': st.get('expected'),
+            'rows': st.get('rows'), 'build_seats': seated}
+    if not st.get('pass'):
+        return FAIL, 'CAD stones: ' + '; '.join((st.get('problems') or ['the quality gate failed them'])[:4]), data
+    n, exp = st.get('placed') or 0, st.get('expected')
+    if exp is not None and n < exp:
+        return FAIL, f'CAD stones: {n} of the intent\'s {exp} stones placed', data
+    if n == 0:
+        return PASS, 'no stones in the design', data
+    return PASS, f'{n} stones seated, cradled and retained (CAD quality gate)', data
+
+
 def check_stone_seats(v: JobView, **_):
+    if v.report.get('construction') == 'full_cad':
+        return cad_stone_seats(v)
     seats = v.step(name='seats')
     stones = v.step_report('stone_options')
     rows = (seats or {}).get('report', {}).get('stones') if isinstance((seats or {}).get('report'), dict) else None

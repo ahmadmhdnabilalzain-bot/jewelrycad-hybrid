@@ -311,12 +311,27 @@ def test_render_after_the_checks(tmp):
     real_runner, real_verify = R.default_runner, V.verify
     R.default_runner = lambda: job_with_render
     V.verify = lambda adir, checks=V.CHECKS, **kw: V.Verdict([V.Check(c, V.PASS, 'mock') for c in checks])
+    renders = []
+    J.render_deferred = lambda d: renders.append(Path(d))
     try:
         rep = R.guarded_job(photo, 7, job_dir=tmp / 'jdefer', cache=cache)
+        # final_render=False (the scoreboard before GPU renders): never rendered, never delivered; the render checks
+        # are pending, not passed
+        seen.clear()
+        nr = R.guarded_job(photo, 7, job_dir=tmp / 'jnorender', cache=cache, final_render=False)
     finally:
         R.default_runner, V.verify = real_runner, real_verify
-    assert rep['status'] == 'delivered' and seen == [False], (rep['status'], seen)
-    assert rep['attempts'][0]['render'].startswith('rendered'), rep['attempts'][0]
+        J.render_deferred = orig
+    assert rep['status'] == 'delivered' and rep['attempts'][0]['render'].startswith('rendered'), rep['attempts'][0]
+    assert nr['status'] == 'render_pending' and not nr['deliver'] and not nr['charge'] and seen == [False], nr
+    assert nr['pending'] == list(R.RENDER_CHECKS) and nr['attempts'][0]['render'] == R.RENDER_PENDING
+    assert not (tmp / 'jnorender' / 'delivery').exists() and (tmp / 'jdefer' / 'delivery').exists()
+    assert 'regression_item' not in nr
+    try:
+        R.guarded_job(photo, 7, job_dir=tmp / 'jbad', cache=cache, runner=job_with_render, final_render=False)
+        raise AssertionError('final_render=False without the deferred render')
+    except ValueError:
+        pass
     print('render after the checks: a failing attempt is not rendered; a passing one is, then verified in full')
 
 
@@ -491,12 +506,45 @@ def test_escalate_helpers(tmp):
     print('escalate helpers: recipes, follow-up block, split in parts')
 
 
+def test_identical_cad_inputs_skipped(tmp):
+    """#66: on the full-CAD path a rung that changes only mesh-path knobs (regions, holder, walls, cut_seats) would
+    build the identical ring again: it is recorded 'skipped: identical CAD inputs', never re-run. A rung that changes
+    a CAD input (an alternative recipe) still runs; the mesh path skips nothing."""
+    photo, cache = setup(tmp)
+    glb = tmp / 'sketch.glb'
+    glb.write_bytes(b'glTF{}')
+    runs = []
+
+    def cad_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
+                glb=None, generate=None, cut_seats=True, regions=None, lighten_walls=None, holder=None,
+                render_kwargs=None, recipe=None, parts=False, cad=False):
+        runs.append({'recipe': recipe, 'regions': regions, 'holder': holder, 'cut_seats': cut_seats})
+        write_job(job_dir, photo, glb, generate, weight_version=weight_version, recipe=recipe or '')
+    always = gate(lambda rep: (['stone_seats'], {}))
+    for cad in (True, False):
+        runs.clear()
+        rep = R.guarded_job(photo, 7, job_dir=tmp / f'cad_{cad}', runner=cad_job, cache=cache, verifier=always,
+                            glb=glb, max_tripo_calls=0, record_regression=False, cad=cad)
+        skipped = [a for a in rep['attempts'] if a.get('status') == 'skipped']
+        if cad:
+            n_skipped = len(skipped)
+            assert skipped and all(a['reason'].startswith('identical CAD inputs') for a in skipped), rep['attempts']
+            keys = [json.dumps({k: r[k] for k in ('recipe',)}) for r in runs]
+            assert len(keys) == len(set(keys)), runs  # every CAD build that ran had different CAD inputs
+        else:
+            assert not skipped, rep['attempts']
+    assert R.cad_inputs_key({'cad': True, 'glb': None}) is None and R.cad_inputs_key({'glb': glb}) is None
+    print(f'identical CAD inputs: {n_skipped} rungs skipped on the CAD path; '
+          'the mesh path skips none')
+
+
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
         for f in (test_first_pass, test_design_retry, test_budget_and_fallback, test_ladder_targets,
                   test_rerender_direction, test_attempt_cap, test_crash_is_a_failed_attempt, test_signature_matches_job,
                   test_regression_loop, test_guarded_records_regression, test_photo_declined, test_reading_failed,
-                  test_escalation_ladder, test_escalate_helpers, test_render_after_the_checks):
+                  test_escalation_ladder, test_escalate_helpers, test_render_after_the_checks,
+                  test_identical_cad_inputs_skipped):
             f(t)
     print('test_retry: OK')

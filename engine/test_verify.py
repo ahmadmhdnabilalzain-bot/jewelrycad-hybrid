@@ -237,10 +237,48 @@ def test_region_judgment_key(tmp):
     print("region judgment key: 'K+envelope' replays only on the attempt that rebuilt the envelope")
 
 
+def test_cad_stone_seats(tmp):
+    """A full-CAD ring has no mesh-path seats step: stone_seats reads the CAD quality gate's grading of every placed
+    stone (engine/cad/quality.py stone_checks). A real CAD ring (H3's recorded intent, cad.plan.build) passes; the
+    same ring with one stone lifted off its seat fails; a CAD job whose quality gate never graded the stones is
+    unverifiable, never a pass (scoreboard v1: before this, every CAD ring with stones failed 'seats step did not
+    run')."""
+    import copy
+    from cad import plan as P, quality as Q
+    d = json.loads((Path(__file__).resolve().parents[1] / 'analysis' / 'design_intent' / 'H3.intent.json').read_text())
+    asm, rep = P.build(d, karat=18)
+    mesh = P.to_mesh(asm)
+    gems = [st.to_export() for st in asm.stones()]
+
+    def cad_job(name, stones, quality=True):
+        _, rec = Q.step_quality(mesh, stones, 'ring', 18, None, None, None, None, len(d['stones']),
+                                checks=('stones',))
+        j = make_job(tmp / name)
+        r = json.loads((j / 'job_report.json').read_text())
+        r['construction'] = 'full_cad'
+        r['steps'] = [s for s in r['steps'] if s['step'] != 'seats'] + \
+            [{'step': 'cad_build', 'status': 'ok', 'report': rep}] + \
+            ([{'step': 'quality', 'status': 'ok', 'verdict': rec['verdict'], 'report': rec}] if quality else [])
+        (j / 'job_report.json').write_text(json.dumps(r, default=str))
+        return V.verify(j, checks=('stone_seats',))
+    v = cad_job('cad-ok', gems)
+    assert v.passed and 'seated' in v.get('stone_seats').reason, V.summary(v)
+    assert v.get('stone_seats').data['placed'] == len(gems) == len(d['stones']), v.get('stone_seats').data
+    lifted = copy.deepcopy(gems)
+    lifted[0].position = tuple(float(x) for x in (np.asarray(lifted[0].position, float) + [0, 0, 3.0]))
+    v = cad_job('cad-lifted', lifted)
+    assert 'stone_seats' in v.failing and 'stone 0' in v.get('stone_seats').reason, V.summary(v)  # 'job' too: the gate rejects it
+    v = cad_job('cad-no-gate', gems, quality=False)
+    assert v.failing == ['stone_seats'] and 'could not verify' in v.get('stone_seats').reason, V.summary(v)
+    print(f'CAD stone seats: {len(gems)} placed and graded by the quality gate pass; a lifted stone fails; '
+          'no quality gate is unverifiable')
+
+
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
         for f in (test_all_pass, test_each_check_fails, test_castability_warn, test_never_silent,
-                  test_partial_job, test_render_quality_real, test_no_stones, test_fancy_seat_cut, test_region_judgment_key):
+                  test_partial_job, test_render_quality_real, test_no_stones, test_fancy_seat_cut, test_region_judgment_key,
+                  test_cad_stone_seats):
             f(t)
     print('test_verify: OK')
