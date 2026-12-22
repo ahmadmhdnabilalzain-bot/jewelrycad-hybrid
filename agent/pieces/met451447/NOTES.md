@@ -41,11 +41,11 @@ The sign-off alone peaked at 13.5 GB and took 32 minutes before base fca4d8e.
 - weak: domes about 15 % small, thin plain beaded rims, flat ribs, buds too alike (all pointed drops, grid-like grains),
   shallow ornament on the pin, narrow finials, groove wires that do not read as twisted
 
-**Round 1 fixes, in the code, not yet signed or judged:**
+**Round 1 fixes, in the code:**
 
 - cups: round bowls 6.4 mm wide and 3.4 deep on 1.2 mm stems, mouths turned to the photo's lens, clear of the collar
-- rear pin: granulated dome 5.6 mm wide, off the pin's middle (57.88e), under a flat lid with two drains, the pin leaning 14 degrees so that it shows inside
-  the oval; the lean is a guess, no picture measures it
+- rear pin: granulated dome 5.6 mm wide, off the pin's middle (57.88e), under a flat lid with two drains; the
+  pin leans 14 degrees so that it shows inside the oval; the lean is a guess, no picture measures it
 - the two strips (`HEM_Y`) end behind the discs: 39 mm tall, were 53
 - apex bosses, buds and finials without a point, one 1.6 mm ball on top
 - domes 4 % larger (radius 9.9, was 9.5), rim beads closer (1.2 mm at 1.3), groove ropes 0.6 mm (were 0.52)
@@ -54,9 +54,17 @@ Quick checks on this shape (all but the rear pin's lid, added after them): walls
 count, no patch too thin for the wax printers; hot spots 11 feeders in the median of nine grids (limit 16); chord p95 7.33 of
 10 um, edge p95 0.0986 of 0.10 mm, turn p95 4.90 of 5 degrees; 4.26 M faces. With the lid: parts hold.
 
-**Running, 2026-12-22 from about 20:30 UTC:** the full standard sign-off of this shape. It may be tight in 15 GB (13.5 GB at
-3.93 M faces). **Next:** the lightweight version, and round 2 with three fresh readers on new judge pictures. Stop only
-after two rounds without gain.
+**Judge round 2, 2026-12-22: 2 of 3, passed.** Still weak for the readers: dome size and seating (the left two), narrow beaded
+rims, flat ribs on the domes, the band's ribbing, the pin's ornament.
+
+**Sign-off of the round 2 shape: failed on one line**, `overlap: 0.06 mm3 (limit 0.02)` in the left half: the ridges round the
+rear collar are loops whose ends overlap, and leaning the pin had moved the ball that covers them. 304.5 g, 3 wax printers and
+7 casters yes, 37 minutes, 13.9 GB. Fixed after the judging: the loops now start under the ball. The judge pictures made
+before and after differ in 2, 16 and 31 pixels (A, B, C; more than 24 of 255), so the look is the one judged, but the
+scripts are not the same bytes: round 2 does not carry over (judged digest d8c9a4aac2c9). Round 3 judges the fixed shape
+(digest 33aaabdbcaad).
+
+**Running, 2026-12-22 from about 21:10 UTC:** the sign-off with that fix, then the lightweight version.
 
 **Tried, and what it showed**
 
