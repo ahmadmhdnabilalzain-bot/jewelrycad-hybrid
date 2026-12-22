@@ -26,3 +26,4 @@
 | 75 | trap | closer disc beads left a 0.07 mm V cut: castable, but 5 of 10 printers. Raised the slit limit to 0.13 mm (another 13 min a casting) |
 | 90 | trap, tool | `crevices.close` left one zero-area face (STL gate FAIL). It drops the `simplify_mm` that `close_solid` has; calling `close_solid` |
 | 107 | root fix | the needle forms at the STL's weld grid and `flip_needles` must skip it when the new edge exists. New `engine/needles.py` (collapse its very short edge) + test, one call line in `export.clean_for_stl`; on the failing file: 1 flat face to 0, volume unchanged. Lightweight had passed |
+| 120 | final build signed off, both weights | castable; 13.46 g / 8.90 g the pair; 635 to 703 s and up to 6.2 GB a weight; 5 of 10 printers (a 0.07 mm V cut, see NOTES Next), 10 of 10 casters |
