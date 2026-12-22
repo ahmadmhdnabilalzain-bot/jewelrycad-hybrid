@@ -1,5 +1,22 @@
 """Multi-part, articulated and paired pieces (issue #68): tassels, drops, links, earring pairs, hinged parts.
 
+JOINTS THAT HOLD (briefs 03-06: bracelets, pendants, earrings, necklaces)
+    Use `import joints` (engine/joints/). It does not import this module or bracelet.py, so anyone may import it.
+
+        j = joints.hinge(length=9.0, karat=18)      # built closed, in the joint's own frame
+        j = j.placed(matrix_3x4)                    # rigid move onto the piece
+        body_a = j.fuse(host_a, "a")                # clears j.keepout["a"], joins the cast half, raises if apart
+        body_b = j.fuse(host_b, "b")
+        j.body("pin").solid, j.bought               # bought bodies (3DM Findings layer) and spec-sheet lines
+        j.clearance, j.motion                       # designed gap (mm); Motion(kind, axis, lo, hi, origin) of b
+        joints.verify(j)                            # raises JointError unless free, moving and holding
+
+    Frame: origin = joint centre, side a at -Y, side b at +Y (the pull when worn), +Z = front, X = across.
+    Joint fields: kind, bodies (name, solid, side, cast, bought), anchors (point, outward, width, thick: where the
+    host must reach), clearance, motion, release (how a clasp opens), keepout, dims, notes (types: joints/base.py).
+    Test your finished piece with joints.escape_offset(rest_of_piece, part): None means the part cannot come out.
+
+
 Tripo returns one rigid blob for whatever the photo shows (analysis/COMPLEX_BENCHMARK.md: CB17's pair came back
 fused, its tassels as rigid bars; CB16's drops fused into a row of cups). Designers build these pieces as separate
 cast parts joined by findings and ship the cast parts laid out flat (H4/H5/H7, CONVENTIONS §5). This module:
@@ -269,7 +286,7 @@ def pave_link(length: float, width: float, thick: float = 1.3, melee: float = 1.
     body, centres, nb = _pave_plate(outer, thick, melee, karat)
     man, bottom = _with_eyes(body.translate([0, -length / 2, 0]), karat)
     dy = -eye_offset(karat) - length / 2
-    stones = [Stone("round", (melee,), (float(p[0]), float(p[1] + dy), thick / 2 + S.girdle_height(melee)),
+    stones = [Stone("round", (melee,), (float(p[0]), float(p[1] + dy), thick / 2 + S.girdle_level("round", melee)),
                     (0, 0, 1), "pave") for p in centres]
     return Part("pavé link", "link", man, stones=stones, bottom=bottom,
                 dims={"length": length, "width": width, "thick": thick, "melee": melee, "stones": len(stones),
@@ -285,7 +302,7 @@ def pave_drop(shape: str = "pear", length: float = 5.0, width: float | None = No
     body, centres, nb = _pave_plate(outer, thick, melee, karat)
     man, bottom = _with_eyes(body.translate([0, -length / 2, 0]), karat, () if last else (0.0,))
     dy = -eye_offset(karat) - length / 2
-    stones = [Stone("round", (melee,), (float(p[0]), float(p[1] + dy), thick / 2 + S.girdle_height(melee)),
+    stones = [Stone("round", (melee,), (float(p[0]), float(p[1] + dy), thick / 2 + S.girdle_level("round", melee)),
                     (0, 0, 1), "pave") for p in centres]
     return Part(f"pavé {shape} drop", "drop", man, stones=stones, bottom=bottom,
                 dims={"shape": shape, "length": length, "width": round(width, 2), "melee": melee,
@@ -948,7 +965,7 @@ def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, f
     stones = []
     for d, fr, kind in st.stones:
         n = fr[:3, 2]
-        stones.append(Stone("round", (float(d),), tuple(fr[:3, 3] + n * S.girdle_height(d, kind)), tuple(n), "pave"))
+        stones.append(Stone("round", (float(d),), tuple(fr[:3, 3] + n * S.girdle_level("round", d, kind=kind)), tuple(n), "pave"))
     rep = dict(st.meta.get("report", {}), chips_dropped=chips, stones=len(stones), faces=paved.num_tri(),
                decimated=str(dec.get("decimated", False)))
     return paved, stones, rep
@@ -1059,7 +1076,7 @@ def face_features(man: m3d.Manifold, features: list, karat: int = 18, pave_stone
             out["bases"].append(S.place(rim, seat))
             out["cutters"].append(S.place(S.fancy_seat_cutter(shape, L, W, pav + 0.5, S.RULES["hole_ratio"],
                                                              clearance=2.0), seat))
-            girdle = seat[:3, 3] + n * zg
+            girdle = seat[:3, 3] + n * S.girdle_level(shape, W)
             out["stones"].append(Stone(shape, (L, W), tuple(girdle), tuple(n), "bezel", tuple(frame[:3, 0]),
                                        f.get("stone_type", "diamond")))
         elif f["kind"] == "inlay":

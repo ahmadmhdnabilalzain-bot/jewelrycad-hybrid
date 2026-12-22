@@ -52,6 +52,7 @@ sys.path.insert(0, str(ENGINE))
 sys.path.insert(0, str(ROOT / 'tools'))
 
 import gate_rules  # noqa: E402
+import judge  # noqa: E402
 import verify as V  # noqa: E402
 from deadline import ChildFailed, Deadline, OutOfTime, StepClock, Stopped, step_limit, watched  # noqa: E402
 
@@ -612,7 +613,7 @@ RENDER_CHECKS = ('design_match', 'render_quality')  # the checks that read the c
 # ladder's mesh-path knobs (regions, parts, holder, cut_seats, lighten_walls, shank_mode) and the render's never reach
 # the CAD build, so a rung that changes only those would build the identical ring again.
 CAD_INPUTS = ('photo', 'ring_size', 'karat', 'weight_version', 'stone_type', 'glb', 'spec_key', 'recipe', 'intent',
-              'judge', 'floor', 'extra_photos', 'views', 'multiview_views', 'detail_reading', 'gold_colour',
+              'judge', 'floor', 'changes', 'extra_photos', 'views', 'multiview_views', 'detail_reading', 'gold_colour',
               'design', 'cad_only', 'tripo_budget')
 
 
@@ -669,7 +670,7 @@ def _verify_then_render(adir: Path, verifier, photo, vision, vision_key, render=
     return full, CHECK_RENDERED + (f', again with {kw}' if kw else '')
 
 
-JUDGE_WAITS = (15, 45, 120)  # seconds before a live judge that gave no answer is asked again
+JUDGE_WAITS = judge.WAITS
 
 
 def _judged(adir: Path, verifier, photo, vision, vision_key):

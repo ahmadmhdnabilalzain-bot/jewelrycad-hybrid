@@ -6,7 +6,8 @@ reading says three pink ovals in prongs. From that alone:
 - the photo pass finds nothing (the failure this fixes), and the mesh pass finds the three plates
 - each becomes a prong seat at its plate (within 0.3 mm), an oval of a calibrated size near the plate's
 - the piece stays one watertight body, with 3 gems for the 3DM; job.step_inlays reports them
-- verify.check_stone_seats passes on the job's stone rows, the inlay stones included
+- the job's stone rows pass the stone policy, the inlay stones included, and the final gate finds the reading's three
+  stones, each seated and held in the metal
 - a design whose photo shows all its stones adds nothing from the mesh
 - plates far off the reading's stone size (W2's melted-cluster facets) seat nothing
 Run: uv run python engine/test_baked_stones.py"""
@@ -20,6 +21,7 @@ from PIL import Image
 
 import baked_stones as B
 import design_spec as DS
+import final_check
 import inlays
 import job
 import judge as J
@@ -100,9 +102,11 @@ def main():
                                                     "size_mm": [5.0, 4.0], "setting": "prong",
                                                     "cast_in_place": True}]}},
                             {"step": "inlays", "status": "ok", "verdict": "pass", "report": rep}]}
-        verdict, msg, data = verify.check_stone_seats(verify.JobView(d, report=report, mesh=m2))
+        verdict, msg, data = verify.stone_rows_answer(verify.JobView(d, report=report, mesh=m2))
         assert verdict == verify.PASS, msg
         assert len(data["inlay_stones"]) == 3, data
+        measured = final_check.check_stones(m2, gems, [final_check.ReadStones("side", "oval", 3, None)])
+        assert all(r.ok for r in measured), [r.line() for r in measured if not r.ok]
 
     # every stone shown by the photo: the mesh adds none
     plan_full = inlays.Plan()
@@ -115,7 +119,7 @@ def main():
     assert B.complete(mesh, big, plan_big) == 0 and not plan_big.stones, plan_big.notes
     assert plan_big.missing and "not found" in plan_big.missing[-1]["why"], (plan_big.notes, plan_big.missing)
     print(f"baked stones: photo 0/3, mesh plates 3/3 at {[round(float(s.centre[0]), 2) for s in got]}, "
-          f"sizes {[s.size for s in got]}, one watertight body, check_stone_seats pass")
+          f"sizes {[s.size for s in got]}, one watertight body, three seated stones measured")
 
 
 if __name__ == "__main__":

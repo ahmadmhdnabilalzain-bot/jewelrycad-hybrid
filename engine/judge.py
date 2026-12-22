@@ -1357,6 +1357,9 @@ def _png_b64(im: Image.Image, max_side: int = 1024) -> str:
     return base64.standard_b64encode(buf.getvalue()).decode()
 
 
+WAITS = (15, 45, 120)  # seconds before a live judge that gave no answer (an outage, not a "no") is asked again
+
+
 class AnthropicVisionProvider:
     """Production provider: Claude through the Anthropic API, following RUBRIC exactly with a JSON schema
     output. Needs ANTHROPIC_API_KEY (a GitHub secret). The `anthropic` package is imported lazily so the

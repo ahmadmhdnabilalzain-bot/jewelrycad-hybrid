@@ -26,7 +26,7 @@ designer STL and a 2 M-face Tripo mesh are measured the same way). All lengths a
 
 `score(mesh, ring, symmetric)` runs all four and `grade(metrics)` compares them with `HOUSE`, the house-level
 bounds calibrated on the designer STLs of training-data-v1 (`analysis/FINISH_RESULTS.md` §2: every designer file
-inside, every raw Tripo GLB outside). `grade` returns {metric: pass|fail|n/a} and `house_level` (no fail).
+inside, every raw Tripo GLB outside). `grade` returns {metric: pass|fail|n/a} and `house_level` (no fail; None: nothing measured).
 
     m = finish_surface.score(mesh, ring=True, symmetric=True)
     finish_surface.grade(m)["house_level"]
@@ -436,5 +436,6 @@ def flat(m: dict) -> dict:
 def grade(m: dict, house: dict = HOUSE) -> dict:
     f = flat(m)
     g = {k: ("n/a" if v is None else ("pass" if v <= house[k] else "fail")) for k, v in f.items()}
-    g["house_level"] = all(v != "fail" for v in g.values())
+    graded = [v for v in g.values() if v != "n/a"]
+    g["house_level"] = all(v == "pass" for v in graded) if graded else None  # None: nothing could be measured
     return g
