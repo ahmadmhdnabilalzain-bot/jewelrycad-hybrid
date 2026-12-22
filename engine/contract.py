@@ -50,6 +50,7 @@ HEARTBEAT_S = 240                 # the app calls a run lost after 45 silent min
 RETRY_WAITS = (2, 5, 10, 20, 30, 60, 60, 60, 120, 120, 120)  # about 10 minutes: an app redeploy or a short outage
 MULTIPART_OVER = 100 * 1024 ** 2  # above this a file goes up in parts
 PART_BYTES = 8 * 1024 ** 2
+WORK_FOLDER = {'build': 'build', 'variations': 'variations'}  # stage -> the part of the work folder it saves
 MIN_RENDERS = 6                   # the pictures the app needs to sell a design (web/lib/engineReports.ts)
 ETA_MINUTES = 240
 PREVIEW_SIDE = 1200
@@ -627,15 +628,17 @@ def stage_analyze(photo: Path, params: dict, progress: Progress, *, provider=Non
 
 
 def stage_variations(photo: Path, params: dict, progress: Progress, work: Path, *, provider=None, client=None,
-                     vrun=None, judge=None, **_):
+                     vrun=None, judge=None, saved_files=(), **_):
     VA = _module('variations')
     progress.step(STEP_PLAIN['understand'], 0.1)
     spec, _how = read_spec(photo, params, provider)
     progress.step('Designing variations of your piece', 0.3)
     if judge is None and os.environ.get('ANTHROPIC_API_KEY'):
         judge = VA.AnthropicVariationJudge()
-    res = (vrun or VA.run_job)({'spec': spec.to_dict(), 'photo': str(photo), 'out_dir': str(work / 'variations'),
-                                'n': int(params.get('n') or 4), 'budget_path': str(work / 'variation_credits.json'),
+    out = work / WORK_FOLDER['variations']
+    restored(saved_files, out)  # an image that is paid for is fetched, not bought again
+    res = (vrun or VA.run_job)({'spec': spec.to_dict(), 'photo': str(photo), 'out_dir': str(out),
+                                'n': int(params.get('n') or 4), 'budget_path': str(out / 'credits.json'),
                                 'budget_cap': float(params.get('variation_credit_cap') or 100)},
                                client=client, judge=judge)
     (work / 'variations.json').write_text(json.dumps(res, indent=1, default=str))
@@ -745,16 +748,16 @@ def finalizing(report: dict) -> dict:
         'eta_minutes': int(report.get('eta_minutes') or ETA_MINUTES), 'attempts': len(report.get('attempts', []))}}}
 
 
-def restored(saved_files: list[dict], job_dir: Path) -> bool:
-    """Put back what the last run of this build left (`saved_work`) -> whether there was anything."""
+def restored(saved_files: list[dict], folder: Path) -> bool:
+    """Put back what the last run of this stage left (`saved_work`) -> whether there was anything."""
     saved = next((f for f in saved_files if f['name'] == 'work.zip'), None)
     if saved is None:
         return False
-    archive = download(saved['url'], job_dir.parent / 'input' / 'work.zip')
+    archive = download(saved['url'], folder.parent / 'input' / 'work.zip')
     if sha256_file(archive) != saved['sha256']:
         raise RuntimeError('the saved work is not the file that was uploaded')
     with zipfile.ZipFile(archive) as z:
-        z.extractall(job_dir)
+        z.extractall(folder)
     return True
 
 
@@ -796,7 +799,7 @@ def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, de
         elif os.environ.get('ANTHROPIC_API_KEY'):
             vision = J.AnthropicVisionProvider()
     calls = params.get('max_tripo_calls')
-    job_dir = work / 'build'
+    job_dir = work / WORK_FOLDER['build']
     if restored(saved_files, job_dir):  # nothing that is built, judged or paid for is done twice
         kw['resume'] = True
     progress.step('Starting your design', 0.02)
@@ -837,18 +840,19 @@ def mask(value):
 
 
 def saved_work(work: Path) -> list[dict]:
-    """An unfinished stage's log and build folder, for the person who picks it up."""
+    """An unfinished stage's log and its folder (`WORK_FOLDER`), for the person or the run that picks it up: the records
+    of its paid requests are in there, those without an answer included."""
     files = [{'name': 'engine.log', 'path': str(work / 'engine.log')}] if (work / 'engine.log').exists() else []
-    build = work / 'build'
-    if build.exists():
+    folder = next((work / f for f in WORK_FOLDER.values() if (work / f).exists()), None)
+    if folder is not None:
         room = SAVED_WORK_BYTES
         with zipfile.ZipFile(work / 'work.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-            for p in sorted((p for p in build.rglob('*') if p.is_file()), key=lambda p: p.stat().st_size):
+            for p in sorted((p for p in folder.rglob('*') if p.is_file()), key=lambda p: p.stat().st_size):
                 room -= p.stat().st_size
                 if room < 0:
                     say('work_not_all_saved', bytes_over=-room)
                     break
-                z.write(p, p.relative_to(build))
+                z.write(p, p.relative_to(folder))
         files.append({'name': 'work.zip', 'path': str(work / 'work.zip')})
     return files
 

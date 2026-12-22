@@ -247,14 +247,116 @@ def test_paid_request_is_sent_once():
             same = R.Strategy('same_again', ('ring_id',), 0, 'the same request', lambda ctx, adir: {'glb': None})
             rep = job.go(job.runner(), lambda r: (['job', 'ring_id'], {}), ladder=(same,), escalate=False)
             assert rep['attempts'][0]['run'] == 'image_to_3d ran past its 2 s limit', rep['attempts']
-            assert rep['tripo']['calls'] == 1 and rep['tripo']['log'][0]['state'] == 'sent', rep['tripo']
+            assert rep['tripo']['calls'] == 1 and rep['stopped'] == R.LOST_REQUEST, rep
             later = job.go(job.runner(), lambda r: (['job'], {}), ladder=(), escalate=False)
     finally:
         R.tripo_call = kept
         for k, v in real.items():
             setattr(G, k, v)
     assert job.count('paid') == 1 and later['tripo']['calls'] == 1, later['tripo']
-    assert all('may have been charged' in a['run'] for a in (rep['attempts'][1], later['attempts'][0])), rep['attempts']
+    assert 'may have been charged' in later['attempts'][0]['run'], later['attempts']
+
+
+class Answer:
+    def __init__(self, status, body=None, content=b''):
+        self.status_code, self.body, self.content = status, body, content
+
+    def json(self):
+        return self.body
+
+    def raise_for_status(self):
+        assert self.status_code == 200
+
+
+@contextlib.contextmanager
+def tripo_server(job, buy=None, ask=None):
+    """The real client against a Tripo that answers `buy(n)` to the n-th paid request and `ask(n)` to the n-th question
+    about a task (None: all is well). Every paid request leaves the note `paid`."""
+    G = R.module('tripo_generate')
+    good = lambda data: Answer(200, {'code': 0, 'data': data})  # noqa: E731
+
+    def request(method, url, **kw):
+        if '/generation/' in url:
+            job.note('paid')
+            answer = buy(job.count('paid')) if buy else None
+            if isinstance(answer, Exception):
+                raise answer
+            return answer or good({'task_id': f"t{job.count('paid')}"})
+        if '/tasks/' in url:
+            job.note('ask')
+            views = {f'{v}_view_url': 'u' for v in G.VIEWS}
+            return (ask(job.count('ask')) if ask else None) or \
+                good({'status': 'success', 'output': {'model_url': 'u', **views}, 'credits_consumed': 40})
+        return good({'balance': 1000, 'file_token': 'f', 'items': []})
+    kept = G.requests.request, G.requests.get, R.tripo_call, os.environ.get('TRIPO_API_KEY')
+    G.requests.request, R.tripo_call = request, REAL_TRIPO_CALL
+    G.requests.get = lambda url, timeout=None: Answer(200, content=b'glTF{}')
+    os.environ['TRIPO_API_KEY'] = 'k'
+    try:
+        yield
+    finally:
+        G.requests.request, G.requests.get, R.tripo_call = kept[:3]
+        os.environ.pop('TRIPO_API_KEY')
+        if kept[3] is not None:
+            os.environ['TRIPO_API_KEY'] = kept[3]
+
+
+def needs_a_mesh(r):
+    """The gate: without a mesh nothing holds."""
+    made = any(s['step'] == 'image_to_3d' and s['status'] == 'ok' for s in r['steps'])
+    return ([] if made else ['job', 'design_match', 'watertight', 'castability']), {}
+
+
+def lost(_n=0):
+    return R.module('tripo_generate').requests.ReadTimeout('no answer')
+
+
+def test_lost_paid_request_stops_every_other_purchase():
+    """ORCH-02: not the next strategy, not the escalation and not the resumed job pays beside a request that may have
+    been charged. When a person has found its task, the job goes on with that mesh."""
+    job = Job('lost')
+    with tripo_server(job, buy=lost):
+        rep = job.go(job.runner(), needs_a_mesh)
+    assert job.count('paid') == 1 and rep['tripo']['calls'] == 1, rep['tripo']
+    assert rep['status'] == 'escalated' and rep['stopped'] == R.LOST_REQUEST, rep.get('stopped')
+    with tripo_server(job):
+        rep = job.go(job.runner(), needs_a_mesh, resume=True)
+        assert job.count('paid') == 1 and rep['status'] == 'escalated' and rep['tripo']['calls'] == 1, rep['tripo']
+        marker = next((job.dir / 'job/tripo').glob('*/tripo.started.json'))
+        marker.with_name('tripo.task.json').write_text('{"task_id": "found"}')
+        marker.unlink()
+        rep = job.go(job.runner(), needs_a_mesh, resume=True)
+    assert rep['status'] == 'delivered' and job.count('paid') == 1 and rep['tripo']['calls'] == 1, rep['tripo']
+
+
+def test_lost_paid_request_beside_a_good_mesh():
+    """The free strategies go on with the mesh there is; no other sample and no multiview is bought."""
+    job = Job('lost_later')
+    with tripo_server(job, buy=lambda n: lost() if n == 2 else None):
+        rep = job.go(job.runner(), lambda r: (['design_match', 'watertight'], {}))
+    assert job.count('paid') == 2 and rep['tripo']['calls'] == 2, rep['tripo']
+    refused = [a['strategy'] for a in rep['attempts'] if a.get('reason') == R.LOST_REQUEST]
+    assert 'tripo_seed' in refused and 'tripo_multiview' in refused, rep['attempts']
+
+
+def test_paid_mesh_is_fetched_before_another_is_bought():
+    """A question about the task is refused, twice: the task is paid for, so the next attempt asks again."""
+    job = Job('fetch')
+    with tripo_server(job, ask=lambda n: Answer(403, {'code': 2010}) if n <= 2 else None):
+        rep = job.go(job.runner(), needs_a_mesh)
+    assert rep['status'] == 'delivered' and len([a for a in rep['attempts'] if 'run' in a]) == 3, rep['attempts']
+    assert job.count('paid') == 1 and rep['tripo']['calls'] == 1, rep['tripo']
+
+
+def test_failed_task_or_refused_purchase_leads_to_another():
+    failed = Answer(200, {'code': 0, 'data': {'status': 'failed'}})
+    for name, how, calls in (('failed', {'ask': lambda n: failed if n == 1 else None}, 2),
+                             ('refused', {'buy': lambda n: Answer(400, {'code': 2008}) if n == 1 else None}, 1)):
+        job = Job(name)
+        with tripo_server(job, **how):
+            rep = job.go(job.runner(), needs_a_mesh)
+        assert rep['status'] == 'delivered' and job.count('paid') == 2, rep['attempts']
+        assert rep['tripo']['calls'] == calls, rep['tripo']  # a refusal costs nothing
 
 
 def test_cache_key_names_the_whole_request():

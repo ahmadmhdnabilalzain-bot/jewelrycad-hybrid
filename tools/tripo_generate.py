@@ -61,12 +61,21 @@ class TripoError(Exception):
     pass
 
 
-class TripoRefused(TripoError):
-    """Tripo answered no: nothing started, nothing charged. `code` is the body code of the answer."""
+class TripoAnswer(TripoError):
+    """Tripo answered no to a request. `code` is the body code of the answer."""
 
     def __init__(self, message, code=None):
         super().__init__(message)
         self.code = code
+
+
+class TripoRefused(TripoAnswer):
+    """Tripo said no to a PAID request: nothing started, nothing charged, so another one may be sent. A free request
+    (balance, upload, task status) that is refused says nothing about what was paid for: that is a TripoAnswer."""
+
+
+class TripoTaskFailed(TripoError):
+    """The paid task ended without a result: there is nothing more to wait for."""
 
 
 class TripoUnknownCharge(TripoError):
@@ -99,6 +108,7 @@ def call(method, url, hdr, tries=5, send=None, pause=None, **kw):
     send, pause = send or requests.request, pause or time.sleep
     timeout = kw.pop('timeout', 120)
     paid = method == 'POST' and '/generation/' in url
+    refusal = TripoRefused if paid else TripoAnswer
     for attempt in range(tries):
         last = attempt == tries - 1
         try:
@@ -118,14 +128,14 @@ def call(method, url, hdr, tries=5, send=None, pause=None, **kw):
         if r.status_code == 200 and code == 0:
             return body['data']
         if r.status_code == 401:  # auth failure is detected by HTTP status, not body code (§1)
-            raise TripoRefused(f'401 unauthorized at {url} (wrong key or wrong region)', code)
+            raise refusal(f'401 unauthorized at {url} (wrong key or wrong region)', code)
         message = (f'HTTP {r.status_code} code {code}: {body.get("message")} '
                    f'| suggestion: {body.get("suggestion")} | request_id: {body.get("request_id")}')
         refused = r.status_code == 429 or code in RETRY_CODES
         if paid and not refused and (r.status_code >= 500 or code is None):
             raise TripoUnknownCharge(f'unclear answer from {url}: {message}')
         if last or not (refused or r.status_code >= 500):
-            raise TripoRefused(message, code)
+            raise refusal(message, code)
         pause(2 ** attempt * 3)
 
 
@@ -148,8 +158,11 @@ def paid_task(base, route, body, hdr, meta, info, ask=None):
     started = started_path(meta)
     if started.exists():
         record = json.loads(started.read_text())
-        found = [f"{t['task_id']} ({t['type']}, {t['created_at']}, {t['credits_consumed']} credits)"
-                 for t in find_started(base, hdr, record, ask)]
+        try:
+            found = [f"{t['task_id']} ({t['type']}, {t['created_at']}, {t['credits_consumed']} credits)"
+                     for t in find_started(base, hdr, record, ask)]
+        except TripoError as e:
+            found = [f'not known, the history did not answer ({e})']
         raise TripoUnknownCharge(
             f"{started}: a paid {record['route']} was sent at {record['started_at']} and may have been charged. Tasks "
             f"around that time: {'; '.join(found) or 'none listed'}. Write the right one as {{\"task_id\": ...}} to "
@@ -243,9 +256,11 @@ def wait(base, tid, hdr, label, limit=1800):
         d = call('GET', f'{base}/tasks/{tid}', hdr, timeout=60)
         if d['status'] == 'success':
             return d, time.time() - t0
-        if d['status'] not in ('queued', 'running') or time.time() - t0 > limit:
-            # 2008 = moderation, 2018 = queue timeout
-            raise TripoError(f'{label}: task {tid} {d["status"]} error {d.get("error_code")}: {d.get("error_message")}')
+        if d['status'] not in ('queued', 'running'):  # 2008 = moderation, 2018 = queue timeout
+            raise TripoTaskFailed(
+                f'{label}: task {tid} {d["status"]} error {d.get("error_code")}: {d.get("error_message")}')
+        if time.time() - t0 > limit:
+            raise TripoError(f'{label}: task {tid} is still {d["status"]} after {limit} s')
         time.sleep(5)
 
 

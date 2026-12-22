@@ -237,6 +237,27 @@ for saved, status in ((SAVED, "done"), ([{**SAVED[0], "sha256": "0" * 64}], "fin
 del os.environ["ENGINE_STARTED_AT"]
 print("an unfinished build goes on where it was")
 
+
+# ORCH-02: a variations run that ends without enough pictures saves the records of its paid requests, those without an
+# answer too, and a run that is given them back finds them
+def lost_variations(job, client=None, judge=None):
+    record = Path(job["out_dir"]) / "v2.c1.started.json"
+    seen.append(record.exists())
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text("{}")
+    return {"stage": "variations", "variations": []}
+
+
+seen, saved = [], []
+for _ in range(2):
+    work = Path(tempfile.mkdtemp(dir=TMP))
+    app = C.App(APP.offer("variations", PHOTO, {"spec": SPEC}, saved_files=saved), APP.url, APP.secret, work, waits=NO_WAIT)
+    assert C.run_stage(app, work, vrun=lost_variations, judge=object())["report"]["status"] == "failed"
+    APP.public["work"] = APP.files["work.zip"]
+    saved = [{"name": "work.zip", "url": f"{APP.url}/work", "sha256": hashlib.sha256(APP.public["work"]).hexdigest()}]
+assert seen == [False, True], seen
+print("a paid request without an answer is kept between runs")
+
 # ORCH-12: the person's finished build is delivered to the waiting run, with the same checks
 work = Path(tempfile.mkdtemp(dir=TMP))
 fake_guard("delivered")(TMP, RING, 21, "lightest", "cz", work / "fixed", design="design")

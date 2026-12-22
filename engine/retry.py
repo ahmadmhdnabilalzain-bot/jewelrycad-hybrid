@@ -127,6 +127,9 @@ class TripoCache:
         module('tripo_cache').keep(self.store, key, glb, task, meta)
 
 
+LOST_REQUEST = 'a paid request of this job has no clear answer: nothing more is bought until it is found'
+
+
 def default_cache() -> TripoCache:
     return TripoCache(module('tripo_cache').default_store())
 
@@ -171,8 +174,8 @@ class Budget:
 
     def write(self, entry: dict):
         """Add an entry, or replace the one of the same paid request."""
-        paid = entry.get('tripo_calls')
-        same = [i for i, e in enumerate(self.log) if paid and e.get('tripo_calls') and e['cache_key'] == entry['cache_key']]
+        same = [i for i, e in enumerate(self.log) if entry['cache'] == e['cache'] == 'miss'
+                and e['cache_key'] == entry['cache_key']]
         if same:
             self.log[same[0]] = entry
         else:
@@ -182,6 +185,28 @@ class Budget:
             part = self.folder / 'ledger.part'
             part.write_text(json.dumps(self.log, indent=1, default=str))
             part.replace(self.folder / 'ledger.json')
+
+    def folder_of(self, entry: dict) -> Path:
+        return self.folder / entry['cache_key'][:16]
+
+    def state(self, entry: dict, folder: Path | None = None) -> str:
+        """Where a request stands, read from its records (a killed attempt could not write it down): 'done' | 'failed'
+        | 'refused' | 'unanswered' (sent, perhaps charged) | 'waiting' (paid for, its mesh not here yet) | 'sent' (no
+        record: it never left)."""
+        folder = folder or self.folder_of(entry)
+        if (folder / 'tripo.glb').exists():
+            return 'done'
+        if entry.get('state') in ('failed', 'refused'):
+            return entry['state']
+        if any(folder.glob('*.started.json')):
+            return 'unanswered'
+        return 'waiting' if any(folder.glob('*.task.json')) else 'sent'
+
+    def pending(self, *states) -> list[dict]:
+        """The paid requests that have not brought their mesh: until they do, nothing more is bought."""
+        if self.folder is None:
+            return []
+        return [e for e in self.log if e.get('tripo_calls') and self.state(e) in (states or ('unanswered', 'waiting'))]
 
     def paid(self, key: str) -> bool:
         return any(e.get('tripo_calls') and e['cache_key'] == key for e in self.log)
@@ -202,26 +227,45 @@ class Budget:
 def cached_generate(options: dict, cache, budget: Budget, call=None):
     """A `generate` for run_job (signature generate(image, out_dir, credit_budget) → (glb, report)) that looks the
     upload up in the job's folder and in the cache first and pays (and counts) only on a miss. The paid task's records
-    go to <budget folder>/<key>, the same for every attempt, so one request is never sent by two of them."""
+    go to <budget folder>/<key>, the same for every attempt, so one request is never sent by two of them. While another
+    paid request of the job has not brought its mesh, that one is fetched and used, and nothing more is bought."""
     def generate(image_path, out_dir, _credit_budget=None):
         key = cache.key(image_path, options)
-        folder = budget.folder / key[:16] if budget.folder is not None else Path(out_dir)
+        entry = {'cache_key': key, 'options': options, 'image_sha256': sha256_file(image_path)}
+        folder = budget.folder_of(entry) if budget.folder is not None else Path(out_dir)
         folder.mkdir(parents=True, exist_ok=True)
         glb = folder / 'tripo.glb'
-        entry = {'cache_key': key, 'options': options}
         if glb.exists() or cache.get(key, glb):
             hit = {**entry, 'cache': 'hit', 'tripo_calls': 0}
             budget.write(hit)
             return glb, hit
+        others = [e for e in budget.pending() if e['cache_key'] != key]
+        if any(budget.state(e) == 'unanswered' for e in others):
+            raise RuntimeError(f'{LOST_REQUEST} ({budget.folder_of(others[0])})')
+        if others:
+            return fetch(others[0], image_path, budget.folder_of(others[0]))
         if budget.left <= 0 and not budget.paid(key):
             raise RuntimeError(f'Tripo budget spent: {budget.calls}/{budget.max_calls} calls this job')
-        budget.write({**entry, 'cache': 'miss', 'tripo_calls': 1, 'state': 'sent'})
-        made, rep = (call or tripo_call)(image_path, folder, options)
+        return fetch(entry, image_path, folder)
+
+    def fetch(entry, image_path, folder):
+        """Send the paid request, or go on with it when `folder` holds its records."""
+        entry = {**entry, 'cache': 'miss', 'tripo_calls': 1}
+        T, glb = module('tripo_generate'), folder / 'tripo.glb'
+        budget.write({**entry, 'state': 'sent'})
+        try:
+            made, rep = (call or tripo_call)(image_path, folder, entry['options'])
+        except Exception as e:
+            state = 'failed' if isinstance(e, T.TripoTaskFailed) else 'refused' if isinstance(e, T.TripoRefused) \
+                else budget.state(entry, folder)
+            charged = any(folder.glob('*.task.json')) or state == 'unanswered'
+            budget.write({**entry, 'state': state, 'tripo_calls': int(charged)})
+            raise
         if Path(made) != glb:
             shutil.copy(made, glb)
-        done = {**entry, **rep, 'cache': 'miss', 'tripo_calls': 1, 'state': 'done'}
+        done = {**entry, **rep, 'state': 'done'}
         budget.write(done)
-        cache.put(key, glb, {'options': options, 'image_sha256': sha256_file(image_path), **rep})
+        cache.put(entry['cache_key'], glb, {k: entry[k] for k in ('options', 'image_sha256')} | rep)
         return glb, done
     return generate
 
@@ -294,6 +338,8 @@ def _need_params(ctx, *names):
 
 def _tripo(ctx, attempt_dir, **opts):
     _need_params(ctx, 'generate', 'glb')
+    if ctx.budget.pending('unanswered'):
+        raise Unavailable(LOST_REQUEST)
     options = {**ctx.tripo_options, **opts}
     return {'glb': None, 'generate': cached_generate(options, ctx.cache, ctx.budget)}, options
 
@@ -773,6 +819,9 @@ class GuardedRun:
         if why := self.no_time():
             self.report['stopped'] = why
             return None
+        if self.ctx.glb is None and self.ctx.budget.pending('unanswered'):  # no mesh, and none may be bought
+            self.report['stopped'] = LOST_REQUEST
+            return None
         s = next_strategy(self.ctx, self.ladder, self.tried, self.ctx.budget) if self.runs < self.cap else None
         if s is None and self.phase == 'base' and self.escalation_cap > 0 and self.ctx.best:
             self.escalate()
@@ -984,7 +1033,8 @@ class GuardedRun:
             going = self.settle(rec, self.judged(self.folder(todo['attempt'])))
             strategy = self.pick() if going else None
             return strategy is not None, strategy, None
-        if same and 'initial' in self.tried and self.ctx.best:
+        fetch = self.ctx.glb is None and self.ctx.budget.pending()  # its first mesh is paid for: go and get it
+        if same and 'initial' in self.tried and self.ctx.best and not fetch:
             strategy = self.pick()
             return strategy is not None, strategy, None
         return True, None, {'glb': self.ctx.glb or self.first_glb}

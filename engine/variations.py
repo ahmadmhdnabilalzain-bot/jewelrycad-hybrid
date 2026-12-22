@@ -34,6 +34,7 @@ import re
 import sys
 import time
 from dataclasses import asdict, dataclass, field
+from enum import Enum
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -47,7 +48,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import tripo_generate  # noqa: E402
-from tripo_generate import TripoError, TripoUnknownCharge  # noqa: E402
+from tripo_generate import TripoError, TripoRefused, TripoTaskFailed, TripoUnknownCharge, started_path  # noqa: E402
 
 GRAMMAR_PATH = ROOT / "knowledge" / "expert" / "design_vocabulary" / "variation_grammar.yaml"
 
@@ -848,8 +849,23 @@ class CreditBudget:
             self.path.write_text(json.dumps(self.data, indent=1), encoding="utf-8")
 
 
-class TaskFailed(TripoError):
-    """The task ended without an image: another one may be started."""
+class PaidPending(TripoError):
+    """Another paid request of this set has not delivered its image: nothing more is bought beside it."""
+
+
+class ImageStatus(str, Enum):
+    """What became of a variation's image. `why` in the result says the rest in words."""
+    OK = "ok"
+    EXISTS = "exists"
+    WITHHELD = "withheld"   # no candidate may be shown: the slot goes to another variation
+    PENDING = "pending"     # waits for the judge
+    WAITING = "waiting"     # waits for an image that is, or may be, paid for
+    BUDGET = "budget"       # the cap does not allow it
+    SKIPPED = "skipped"     # nothing was asked for: no image client, or it could not be reached
+
+
+# a slot that is filled, or that something already paid for will fill: no replacement is bought for it
+OCCUPIED = (ImageStatus.OK, ImageStatus.EXISTS, ImageStatus.PENDING, ImageStatus.WAITING)
 
 
 class TripoImageClient:
@@ -908,7 +924,7 @@ class TripoImageClient:
             if d["status"] == "success":
                 return d
             if d["status"] not in ("queued", "running"):
-                raise TaskFailed(f"task {task_id} {d['status']} error {d.get('error_code')}: {d.get('error_message')}")
+                raise TripoTaskFailed(f"task {task_id} {d['status']} error {d.get('error_code')}: {d.get('error_message')}")
             if time.time() - t0 > timeout_s:
                 raise TripoError(f"task {task_id} is still {d['status']} after {timeout_s} s")
             self.sleep(poll_s)
@@ -942,13 +958,20 @@ class TripoImageClient:
         return None
 
 
+def unfinished(out: Path) -> list[Path]:
+    """The records of paid candidates in `out` whose image has not arrived."""
+    images = lambda f: f.name.removesuffix(".task.json") + ".png"  # noqa: E731
+    return [*out.glob("*.c[0-9]*.started.json"),
+            *(f for f in out.glob("*.c[0-9]*.task.json") if not (out / images(f)).exists())]
+
+
 def _paid_edit(client, budget, src_png: Path, prompt: str, model: str, meta: Path, key: str) -> Image.Image:
     """One paid image-to-image task, resumable from `meta`. Only a task that ended without an image is ever started
     again; one that may have been charged is booked at once, so the cap holds."""
     budget = budget or CreditBudget()
+    lost = started_path(meta)  # a request that nobody knows the answer of
 
-    def book(task_id, task=None, **more):
-        credits = client.credits_of(task_id, task) if not more.get("unknown") else None
+    def book(task_id, credits=None, **more):
         budget.measured(model, credits)
         budget.record(task_id=task_id, key=key, model=model, measured=credits is not None,
                       credits=credits if credits is not None else budget.estimate_for(model), **more)
@@ -956,23 +979,26 @@ def _paid_edit(client, budget, src_png: Path, prompt: str, model: str, meta: Pat
     if meta.exists():
         tid = json.loads(meta.read_text())["task_id"]
     else:
-        budget.reserve(key, model)
+        if not lost.exists():
+            if others := unfinished(meta.parent):
+                raise PaidPending(f"{others[0].name}: its image has not arrived, nothing more is bought beside it")
+            budget.reserve(key, model)
         try:
-            tid = client.image_to_image(client.upload(src_png), prompt, model, meta)
-        except TripoUnknownCharge:
-            book(f"unknown:{key}", unknown=True)
+            tid = client.image_to_image("" if lost.exists() else client.upload(src_png), prompt, model, meta)
+        except TripoUnknownCharge:  # one charge per request sent, however often its answer is asked for
+            book(f"unknown:{key}:{json.loads(lost.read_text())['started_at']}", unknown=True)
             raise
     try:
         task = client.wait(tid)
         img = Image.open(io.BytesIO(client.download(client.image_url(task)))).convert("RGB")
-    except TaskFailed:
-        book(tid, failed=True)
+    except TripoTaskFailed:
+        book(tid, credits=client.credits_of(tid), failed=True)
         meta.unlink()
         raise
     except TripoError:
-        book(tid)
+        book(tid, credits=client.credits_of(tid))
         raise
-    book(tid, task)
+    book(tid, credits=client.credits_of(tid, task))
     return img
 
 
@@ -987,7 +1013,7 @@ def generate_concept_images(plan: VariationPlan, photo, out_dir, client: TripoIm
     `judge(variation, source_image, candidate_image, key)` (a dict from `variation_verdict`, or None when the
     judge has no opinion). The first candidate that passes is copied to `out_dir/<id>.png` and presented; a
     rejected candidate's reason is passed to the next attempt's prompt, which uses the next model of
-    `model_ladder`. A candidate the judge has no verdict for yet (None) is held back as `pending` and stops the
+    `model_ladder`. Status: `ImageStatus`. A candidate the judge has no verdict for yet (None) is held back as `pending` and stops the
     loop (a recorded judge fills it in on the next run). When no candidate passes, the variation is `withheld`: it has no image and is never shown
     (`run_job` fills the slot with the next attribute). Without a judge, the first screened candidate is shown
     with `judged: false`. Existing files are reused: reruns never pay twice."""
@@ -1000,14 +1026,14 @@ def generate_concept_images(plan: VariationPlan, photo, out_dir, client: TripoIm
         if only and v.id not in only:
             continue
         dst = out / f"{v.id}.png"
-        rec = {"id": v.id, "attribute": v.attribute, "method": v.method, "image": str(dst), "credits": 0.0,
+        rec = {"id": v.id, "attribute": v.attribute, "method": v.method, "image": str(dst), "credits": 0.0, "why": "",
                "route": build_route(v), "candidates": []}
         if dst.exists():
-            results.append({**rec, "status": "exists"})
+            results.append({**rec, "status": ImageStatus.EXISTS.value})
             continue
         ladder = model_ladder(v.attribute, model)
         n_cand = 1 if v.method == "recolour" else max(1, int(max_candidates))
-        hint, status = "", "withheld: no candidate passed the judge"
+        hint, status, why = "", ImageStatus.WITHHELD, "no candidate passed the judge"
         for k in range(1, n_cand + 1):
             cpath = out / f"{v.id}.c{k}.png"
             m = "local" if v.method == "recolour" else ladder[(k - 1) % len(ladder)]
@@ -1018,7 +1044,7 @@ def generate_concept_images(plan: VariationPlan, photo, out_dir, client: TripoIm
                     if v.method == "recolour":
                         recolour_metal(src, v.recolour["to"]).save(cpath)
                     elif client is None:
-                        status = "skipped: no image client"
+                        status, why = ImageStatus.SKIPPED, "no image client"
                         break
                     else:
                         if not up.exists():
@@ -1031,16 +1057,18 @@ def generate_concept_images(plan: VariationPlan, photo, out_dir, client: TripoIm
                 # after a rejected candidate the variation cannot be shown within budget: withheld (back-filled)
                 rejected = any(c.get("verdict") or (c.get("screen") or {}).get("ok") is False
                                for c in rec["candidates"])
-                status = f"withheld: budget reached after a rejected candidate ({e})" if rejected else f"budget: {e}"
+                status = ImageStatus.WITHHELD if rejected else ImageStatus.BUDGET
+                why = f"budget reached after a rejected candidate ({e})" if rejected else str(e)
                 break
             except TripoError as e:
                 crec["error"] = str(e)[:200]
                 rec["candidates"].append(crec)
                 hint = ""
-                if isinstance(e, (TaskFailed, tripo_generate.TripoRefused)):
+                if isinstance(e, (TripoRefused, TripoTaskFailed)):  # nothing is on its way: another may be bought
                     continue
-                # paid for, or perhaps paid for: no second candidate is bought beside it
-                status = "withheld: the paid image has not arrived"
+                meta = out / f"{v.id}.c{k}.task.json"
+                bought = isinstance(e, PaidPending) or meta.exists() or started_path(meta).exists()
+                status, why = (ImageStatus.WAITING if bought else ImageStatus.SKIPPED), str(e)[:200]
                 break
             cand = Image.open(cpath).convert("RGB")
             crec["screen"] = screen_candidate(src, cand, v.attribute)
@@ -1052,16 +1080,16 @@ def generate_concept_images(plan: VariationPlan, photo, out_dir, client: TripoIm
             crec["verdict"] = verdict
             rec["candidates"].append(crec)
             if judge is not None and verdict is None:  # not judged yet: held back, no further candidate
-                status = "pending: awaiting the judge"
+                status, why = ImageStatus.PENDING, "awaiting the judge"
                 break
             if verdict is None or verdict.get("passed"):
                 cand.save(dst)
-                status, rec["judged"] = "ok", verdict is not None
+                status, why, rec["judged"] = ImageStatus.OK, "", verdict is not None
                 break
             hint = verdict.get("reason") or "the edit was not visible or the design changed"
         if not dst.exists():
             rec["image"] = None
-        results.append({**rec, "status": status})
+        results.append({**rec, "status": status.value, "why": why})
     return results
 
 
@@ -1335,10 +1363,10 @@ def run_job(job: dict, client: TripoImageClient | None = None, budget: CreditBud
             images[r["id"]] = r
         # back-fill: a withheld variation's slot goes to the next attribute (new ids, never re-used)
         while True:
-            withheld = [r["attribute"] for r in images.values() if r.get("status", "").startswith("withheld")]
-            # a slot is filled by a shown variation AND by one still awaiting the judge (round 2: counting only
-            # shown ones made the back-fill pay for a new variation every pass while judgments were pending)
-            filled = sum(1 for r in images.values() if r.get("image") or r.get("status", "").startswith("pending"))
+            withheld = [r["attribute"] for r in images.values() if r["status"] == ImageStatus.WITHHELD]
+            # a slot is filled by a shown variation AND by one still awaiting the judge or its paid image (round 2:
+            # counting only shown ones made the back-fill pay for a new variation every pass meanwhile)
+            filled = sum(1 for r in images.values() if r["status"] in OCCUPIED)
             if not withheld or filled >= n or len(plan.variations) >= n + MAX_VARIATIONS:
                 break
             bigger = plan_variations(job["spec"], len(plan.variations) + 1, req, exclude=withheld)
@@ -1373,7 +1401,7 @@ def run_job(job: dict, client: TripoImageClient | None = None, budget: CreditBud
     pd = plan.to_dict()
     for v in pd["variations"]:
         r = images.get(v["id"], {})
-        v["image"], v["image_status"] = r.get("image"), r.get("status", "not generated")
+        v["image"], v["image_status"], v["image_why"] = r.get("image"), r.get("status", "not generated"), r.get("why", "")
         v["route"], v["candidates"] = build_route(v), r.get("candidates", [])
     return {"stage": "variations", **pd, "withheld": withheld,
             "credits_spent": budget.spent if budget else None}
