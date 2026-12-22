@@ -17,10 +17,14 @@ from scipy.spatial import Delaunay
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
+import trimesh
 from bench import camera, checklist, look
+from bench.piece import Piece
+from cad import chains
 from cad import contour as K
 from cad import heads
 from cad.bracelets.chain import evenly
+from final_check import ReadStones
 
 MM = 14.0 / 337          # mm per px: the big butterfly is 14 mm across (the order's decision; the photo gives no scale)
 ORIGIN = (1578, 1860)    # px: the big butterfly's body
@@ -47,10 +51,14 @@ BODIES = {'big': [((1577, 1845), (1577, 1925), 0.62)], 'small_right': [((1619, 2
           'small_left': [((1508, 2500), (1562, 2545), 0.55)]}
 LOOPS = {'big': [(1515, 1984), (1612, 1976)], 'small_right': [(1618, 2268)], 'small_left': [(1522, 2440)]}
 STONE = {'big': 1.1, 'small_right': 0.8, 'small_left': 0.8}
-CHAIN_PX = {  # the bought chain's middle line (cable, 2.9 x 1.9 links, 0.55 wire at the drops)
+# the bought cable chain, (wire, width, length) mm, read on the photo: the drops' links are the larger ones
+LINKS = {'left': (0.48, 1.7, 2.8), 'right': (0.48, 1.7, 2.8), 'drop_left': (0.6, 2.2, 2.9), 'drop_right': (0.6, 2.2, 2.9)}
+# pavé stones per butterfly as they can be made out on the photo: beads and stones blur, so these are estimates
+SEEN = 50
+CHAIN_PX = {  # the bought chain's middle lines
     'left': [(1430, 1728), (1305, 1620), (1125, 1485), (900, 1305), (675, 1050), (495, 795), (345, 570), (225, 330)],
     'right': [(1725, 1728), (1845, 1620), (2100, 1425), (2340, 1185), (2550, 930), (2745, 690)],
-    'drop_left': [(1515, 2000), (1515, 2420)], 'drop_right': [(1612, 1992), (1612, 2250)]}
+    'drop_left': [(1515, 1984), (1522, 2440)], 'drop_right': [(1612, 1976), (1618, 2268)]}  # ring middle to ring middle
 
 
 def mm(px) -> np.ndarray:
@@ -201,7 +209,7 @@ def butterfly(name: str, outlines: list, eyes: list) -> tuple[m3d.Manifold, list
     return pieces[0], gems
 
 
-def build():
+def build_cast():
     mirrored = [(2 * BIG_AXIS - x, y) for x, y in BIG_LEFT][::-1]
     parts = [butterfly('big', [BIG_LEFT, mirrored], EYES), butterfly('small_right', SMALL_RIGHT, []),
              butterfly('small_left', SMALL_LEFT, [])]
@@ -213,19 +221,48 @@ def photo_camera() -> camera.Camera:
     return camera.facing((2906, 2906), MM, ORIGIN)
 
 
+def fitted(path: np.ndarray, link: tuple) -> tuple:
+    """A drop's link with its length trimmed so that whole links run from one soldered ring to the other: an open end
+    of a short drop would show as a gap (n links of length L span n (L - 2 wire) + 2 wire)."""
+    wire, width, length = link
+    run = float(np.linalg.norm(np.diff(path, axis=0), axis=1).sum()) - 2 * wire
+    return wire, width, run / round(run / (length - 2 * wire)) + 2 * wire
+
+
+def chain() -> list[tuple[str, trimesh.Trimesh]]:
+    """The bought chain where the photo shows it (3DM only, never in the STL). The clasp is out of the picture."""
+    out = []
+    for name, px in CHAIN_PX.items():
+        path = np.c_[mm(px), np.zeros(len(px))]
+        link = fitted(path, LINKS[name]) if name.startswith('drop') else LINKS[name]
+        links = chains.drape('cable', path, *link, up=(0.0, 0.0, 1.0)).links
+        out.append((f'chain_{name}', seats.manifold_to_trimesh(m3d.Manifold.compose(links))))
+    return out
+
+
+def build(photo) -> Piece:
+    """The exam's contract: everything is read on the photo already, so `photo` only names what it came from."""
+    metal, gems = build_cast()
+    order = checklist.Order('necklace', '18k', 'rose', bodies=3, design='H5')
+    return Piece(metal, gems, order, photo_camera(), [ReadStones('accent', 'round', SEEN, STONE['big'])], tuple(chain()))
+
+
 def main(photo: str, out: str) -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    cam = photo_camera()
-    cam.save(out / 'camera.json')
-    metal, gems = build()
-    over = look.outline(photo, cam, metal, width=1500)
-    over['image'].save(out / 'outline.png')
-    order = checklist.Order('necklace', '18k', 'rose', bodies=3, design='H5_butterflies')
-    rep = checklist.sign_off(metal, gems, order, out)
-    print('stones', len(gems), '| castable', rep['castable'], '| grams', rep['grams'], '| size', rep['size_mm'])
+    piece = build(photo)
+    piece.camera.save(out / 'camera.json')
+    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones,
+                             findings=piece.findings)
+    print('stones', len(piece.stones), '| castable', rep['castable'], '| grams', rep['grams'], '| size', rep['size_mm'])
     print('failing', rep['failing'], '| notes', rep['notes'])
-    views = look.render(metal, [export.gem_mesh(g) for g in gems], cam, out / 'views', 'rose')
+    shown = trimesh.util.concatenate([piece.metal, *[m for _, m in piece.findings]])
+    over = look.outline(photo, piece.camera, shown, width=1500)
+    over['image'].save(out / 'outline.png')
+    print('outline', over['overlap'])
+    gems = [export.gem_mesh(g) for g in piece.stones]
+    views = look.render(shown, gems, piece.camera, out / 'views', 'rose', views=('photo',), size=1800)
+    views |= look.render(piece.metal, gems, piece.camera, out / 'views', 'rose', views=look.VIEWS[1:])
     look.sheet(photo, views).save(out / 'sheet.png')
     return 0 if rep['castable'] else 1
 

@@ -1,0 +1,20 @@
+{
+ "castable": true,
+ "failing": [],
+ "notes": [
+  "casting: flow: 3 masses need their own feeder (0 severe); 30 abrupt thick-to-thin steps"
+ ],
+ "grams": 0.82,
+ "faces": 65608,
+ "size_mm": [
+  8.81,
+  6.62,
+  4.54
+ ],
+ "files": {
+  "stl": "N5_piece_18R_v1_mm.stl",
+  "3dm": "N5.3dm",
+  "pdf": "N5_spec.pdf",
+  "manifest": "N5_manifest.json"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "castable": true,
+ "failing": [],
+ "notes": [
+  "stones.count: 47 stones (limit 50 stones; the photo reading, +-10): -3 stones"
+ ],
+ "grams": 2.687,
+ "faces": 546428,
+ "size_mm": [
+  14.5,
+  36.94,
+  1.96
+ ],
+ "files": {
+  "stl": "H5_piece_18R_v1_mm.stl",
+  "3dm": "H5.3dm",
+  "pdf": "H5_spec.pdf",
+  "manifest": "H5_manifest.json"
+ }
+}
