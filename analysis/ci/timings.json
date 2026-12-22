@@ -18,6 +18,7 @@
   "engine/cad/test_types.py": 4,
   "engine/test_baked_stones.py": 30,
   "engine/test_bar_ring.py": 107,
+  "engine/test_bench_patterns.py": 50,
   "engine/test_bilateral_blocks.py": 60,
   "engine/test_bracelet.py": 28,
   "engine/test_bypass.py": 13,
