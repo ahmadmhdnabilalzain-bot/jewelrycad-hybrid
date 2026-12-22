@@ -21,6 +21,12 @@ Judge pictures: `bench.judging.pack(photo, build.build(photo), folder)`; rules i
 
 ## Next
 
+**Judge round 2, 2026-12-22: 2 of 3 "same piece" (passes; `agent/JUDGE.md`).** Readers: fresh agent sessions by hand, same
+camera and card as round 1. The one "no" graded the domes' openwork ribs WRONG (flat cross-hatched strips, not separate
+beaded and twisted wires round clean teardrop openings). WEAK in several readings: dome rims narrow and faint, ornament on
+the pin shallow, groove wires faint, corner cups read as thick rings. These readings hold only for this shape: a geometry
+change after them needs a new judging. Open now: the sign-off of this shape, then the lightweight step.
+
 **Last full sign-off (standard).** One failing line: `bangle.inside` 250.42 mm against an order of 256.397 (the bare hoop's
 ellipse). The order now says 250.4, read off the metal (`INSIDE_MM`), so that line only guards against later changes. 3 wax
 printers and 7 casters said yes; 303.4 g in 18k. No run has passed since, and the lightweight step has not run.
