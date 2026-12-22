@@ -59,7 +59,8 @@ def _linked(assembly, metal):
 
 def _signed(piece: Piece, metal, out_dir: Path) -> dict:
     rep = checklist.sign_off(metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
-                             findings=piece.findings, assembly=_linked(piece.assembly, metal), fills=piece.fills)
+                             findings=piece.findings, assembly=_linked(piece.assembly, metal), fills=piece.fills,
+                             plated=piece.plated)
     rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, piece.order.stone))
     return rep
 

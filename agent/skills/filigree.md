@@ -39,3 +39,11 @@ What the opening check does not see: a plate close behind an opening, and openin
 - A blade tip under 0.45 mm fails the finish check.
 - Exact bands and rails are CAD (`manifold3d` revolve) joined to the field's wires, never a distance field: its rails
   came out faceted.
+
+## Pierced sheet (CB19)
+
+- A honeycomb cut through a sheet is `bench.pierced` (exact CAD), not a distance field: its plates alone failed the
+  finish check from the field. Press it into a `Pillow` when the rim turns dark on the photo.
+- A collet needs a solid disc wider than the collet itself, or its wall crosses the cell walls at shallow angles.
+- Read `machines` in `sign_off.json`, not only `castable`: CB19 is castable with a 0.15 mm spot at the rim.
+- A judge read the plain cut sheet as laser-cut. Hand-textured lace (tulle) needs relief on the webs: not built yet.

@@ -1,11 +1,11 @@
-# rg193: castable yes, same piece NO (judged by hand, not the product's judge)
-1. Counted on the photo: thin band; short round post; curved four-cornered rim; pierced sheet with about ten windows; 7 rounds (1 + 6) on bead prongs; scalloped seat wall.
-2. Camera: fitted to the band's outline (overlap 0.97), head turned 7.6 deg round the band. US 7 assumed (no size given).
-3. Stones: placed by `bench/cluster.fit_flower` from their seven centres; the middle one stands 0.39 mm higher (2 px rms).
-4. Hidden sides decided: flat grille at 11.5 mm; a square-cornered post under the head; a plain back.
-5. Cast changes: band 1.05 x 1.08 (photo 0.92 x 1.06, 1.0 floor); post 2.2 x 1.2 to carry the inner prongs; seat cone 47 deg.
-6. Differs: the grille is bars, not a filleted sheet; windows differ in number, size and place.
-7. Differs: rim corners rounded off, lower-right ends merged, head flat where the photo's is dished.
-8. Differs: band flat-sided; prongs heavier than the photo's; stones read small; seat wall reads as cups.
-9. Grams 1.6. No STL or 3DM in git: `python agent/pieces/rg193/build.py <photo> <out>` rebuilds them.
-10. Next try: cut windows from a sheet whose outlines are read on several heights, since one plane loses them to parallax.
+# rg193: castable yes; same piece NOT YET JUDGED (the builder finds it close; the last judged version was refused)
+1. Counted on the photo: tapering band, round post, pointed rim, one wavy pierced sheet, 7 rounds (1 + 6), 18 prongs, one scalloped wall.
+2. Camera: solved once on the band's outline (overlap 0.97) with the seven stones upright (3 px rms), stored as CAMERA. US 7 assumed.
+3. The head is the same after half a turn: its rim lands on itself within 0.4 px, so one photo gives the rim and window corners in space.
+4. The sheet is not flat and not a plain dome: high on two sides (rim 12.2 mm), low on two (10.8). Windows cut straight down, not along the view: the photo shows their inner walls.
+5. Changed for trade rules: stones 1.6 (read 1.55); prongs 0.53, tips 0.6 over the seat (read 0.42 and 0.45); middle stone 0.25 up (read 0.39), or its prongs would tower.
+6. Changed for casting: webs 0.64 (read 0.35 and up), sheet 0.55, slots 0.40 (read 0.25), solid sheet in the two tips, band 1.03 wide at the head (read 0.70), 1.02 thick (read 0.94).
+7. Hidden, decided: the core between wall and sheet, the two windows under the stones, the plain back.
+8. Differs: webs and prongs heavier; long window's notch blunter and lower; tip and right-hand windows smaller; post 0.1 mm short to the eye; rim's lower-left bend 0.1 mm tight.
+9. Outline overlap 0.844 before, 0.898 now. 1.67 g. Caster: feed the mass under the middle stone (one warning, not severe); the sheet measures 0.48 to 0.55; a few edge spots by the tips are under 0.45 (0.3 % of the head).
+10. No STL or 3DM in git: `python agent/pieces/rg193/build.py <photo> <out>` rebuilds them in about 7 minutes (`--look` after them skips the sign-off).

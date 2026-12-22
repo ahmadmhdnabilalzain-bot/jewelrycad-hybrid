@@ -17,6 +17,7 @@ Format description: analysis/EXPORT_FORMAT.md.
 """
 import json
 import math
+import re
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -889,6 +890,13 @@ def _preview_meshes(mesh, stones, meta):
     return out
 
 
+def _plain(value) -> str:
+    """Text for a PDF paragraph. A paragraph reads markup, and an <img> in it fetches files and addresses: names, notes and
+    stone kinds come from the order and from the agent's sandbox, so nothing but this module's own <b> stays markup."""
+    from xml.sax.saxutils import escape
+    return re.sub(r'&lt;(/?b)&gt;', r'<\1>', escape(str(value)))
+
+
 def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None, crops=()):
     """One-page A4 PDF (fields from engine_defaults.yaml spec_sheet_fields): style, size, karat + stamp, finish,
     units/scale, part list, weights per karat, stone list, dimensions, wall, watertight, hallmark notes, previews, and
@@ -914,7 +922,7 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
     cell = st['Normal'].clone('cell', fontSize=8.5, leading=10)
 
     def table(rows, widths):
-        rows = [[Paragraph(str(v), cell) for v in r] for r in rows]
+        rows = [[Paragraph(_plain(v), cell) for v in r] for r in rows]
         t = Table(rows, colWidths=[w * MM for w in widths], hAlign='LEFT')
         t.setStyle(grid)
         return t
@@ -956,8 +964,8 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
 
     w_img = 43
     imgs = [RLImage(str(p), width=w_img * MM, height=w_img * MM) for p in previews[:4]]
-    caps = [Paragraph(f'<font size=7>{Path(p).stem}</font>', st['Normal']) for p in previews[:4]]
-    story = [Paragraph(f"Factory spec sheet: {meta.get('design', 'design')}", st['Title']),
+    caps = [Paragraph(f'<font size=7>{_plain(Path(p).stem)}</font>', st['Normal']) for p in previews[:4]]
+    story = [Paragraph(f"Factory spec sheet: {_plain(meta.get('design', 'design'))}", st['Title']),
              Paragraph(f"Units mm · finger axis Y · generated {date.today().isoformat()} by jewelrycad-hybrid. "
                        'Files: metal STL (cast), 3DM (metal + gem solids on layers). Stones are not part of the '
                        'cast STL.', st['Normal']),
@@ -977,19 +985,19 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
                   colWidths=[(w_crop + 2) * MM] * len(crops[:3]), hAlign='LEFT')]
     if meta.get('casting'):  # boxed, above the general notes: a standard burnout destroys the stones (CIP-024)
         box = Table([[Paragraph(f'<b>{factory_notes.TITLE}</b>', cell)]]
-                    + [[Paragraph(f'• {x}', cell)] for x in factory_notes.schedule_lines(meta['casting'])],
+                    + [[Paragraph(f'• {_plain(x)}', cell)] for x in factory_notes.schedule_lines(meta['casting'])],
                     colWidths=[180 * MM], hAlign='LEFT')
         box.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 1.2, colors.black), ('TOPPADDING', (0, 0), (-1, -1), 1),
                                  ('BOTTOMPADDING', (0, 0), (-1, -1), 1)]))
         story += [Spacer(1, 3 * MM), box]
     story += [Spacer(1, 3 * MM), Paragraph('<b>Casting and hallmark</b>', st['Normal'])]
-    story += [Paragraph(f'• {n}', cell) for n in spec_notes(meta) + inlay_lines(meta) + list(meta.get('warnings') or ())
+    story += [Paragraph(f'• {_plain(n)}', cell) for n in spec_notes(meta) + inlay_lines(meta) + list(meta.get('warnings') or ())
                                                       + ([f"WARNING: {check['warning']}"] if check['warning'] else [])]
     if meta.get('handwork'):
         story += [Spacer(1, 3 * MM), Paragraph('<b>Finish and handwork after casting</b>', st['Normal'])]
-        story += [Paragraph(f'• {n}', cell) for n in meta['handwork']]
+        story += [Paragraph(f'• {_plain(n)}', cell) for n in meta['handwork']]
     if meta.get('notes'):
-        story += [Spacer(1, 3 * MM), Paragraph(f"Notes: {meta['notes']}", st['Normal'])]
+        story += [Spacer(1, 3 * MM), Paragraph(f"Notes: {_plain(meta['notes'])}", st['Normal'])]
     story += [Spacer(1, 3 * MM), Paragraph(
         '<font size=7>Weights are estimates: metal volume × alloy density (casting loss and sprues not included). '
         'Carats are the trade formulas for the cut at the density of the stone listed (about 10 % either way). Previews are simple renders of the delivered mesh.</font>',

@@ -11,6 +11,7 @@ import numpy as np
 import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import repair
 from bench import clay as C
 from bench import wires
 from bench.camera import Camera
@@ -129,6 +130,18 @@ def test_true_hole():
     band = pose.place(C.true_hole(s, pose, BORE).mesh.vertices)[:128 * 48]
     inside = np.array([np.hypot(q[:, 0], q[:, 2]).min() for q in band.reshape(128, 48, 3)])
     assert np.abs(inside - (BORE / 2 - C.HOLE_SKIN)).max() < .06, (inside.min(), inside.max())
+
+
+def test_hole_open_to_one_side():
+    """A hole that widens towards the head, as under an animal lying on the band, does not tilt the axis."""
+    m = trimesh.creation.annulus(BORE / 2, BORE / 2 + 1.8, 6.0, sections=256).subdivide_to_size(1.0)
+    x, y, z = np.array(m.vertices).T
+    turn, r = np.arctan2(y, x), np.hypot(x, y)
+    r += .25 * (z + 3) * np.clip(np.sin(turn), 0, 1)
+    m.vertices = np.c_[r * np.cos(turn), r * np.sin(turn), z]
+    hole = C.find_hole(C.Sketch(m), [.05, .1, 1])
+    assert np.degrees(np.arccos(min(abs(hole.axis[2]), 1))) < 3, hole                    # 10 degrees read off the walls
+    assert abs(hole.radius - BORE / 2) < .02, hole.radius
 
 
 def test_tune_camera(clay):
@@ -265,6 +278,66 @@ def test_join_and_finish(clay):
     assert trimmed.distance([[0, 0, -9.4]]) > 1 and trimmed.distance([HEAD]) < 0
 
 
+def test_crisp():
+    """Melted pyramids get their facets back, tips and valleys too; what is spared keeps every point of its skin."""
+    pitch, high = 2.0, .9
+    axes = [np.arange(-2.5, 2.5, .05), np.arange(-2.5, 2.5, .05), np.arange(-1.5, 1.6, .05)]
+    p = np.stack(np.meshgrid(*axes, indexing='ij'), -1)
+    up = np.abs(((p[..., :2] / pitch) % 1) - .5).max(-1)                                 # the same pyramids as a formula
+    slope = 2 * high / pitch
+    solid = np.maximum.reduce([(p[..., 2] - high * (1 - 2 * up)) / np.hypot(1, slope), np.abs(p[..., 0]) - 2.1,
+                               np.abs(p[..., 1]) - 2.1, -1.1 - p[..., 2]])
+    melted = C.Clay(C.ndimage.gaussian_filter(solid, 4.5).astype(np.float32), np.array([a[0] for a in axes]), .05)
+    tips = np.array([[1, 1, high], [-1, 1, high], [1, -1, high], [-1, -1, high]], float)
+    valley = np.array([[0, y, 0.] for y in (-.9, -.5, .5, .9)])
+    part = C.Ball((0, 0, 0), 5)
+    sharp = C.crisp(melted, part, .3)
+
+    def height(clay):
+        v = clay.mesh().vertices
+        return np.array([v[np.linalg.norm(v[:, :2] - q[:2], axis=1) < .3, 2].max() for q in tips])
+    assert height(melted).max() < high - .2 and height(sharp).min() > high - .15, (height(melted), height(sharp))
+
+    def bottom(clay):
+        v = clay.mesh().vertices
+        v = v[v[:, 2] > -.9]
+        return np.array([v[np.linalg.norm(v[:, :2] - q[:2], axis=1) < .1, 2].min() for q in valley])
+    assert bottom(melted).min() > .13 and bottom(sharp).max() < .1, (bottom(melted), bottom(sharp))
+    half = C.crisp(melted, part, .3, spare=(C.Ball((1, 1, .5), 1.2, .1),))
+    assert abs(height(half)[0] - height(melted)[0]) < .01 and height(half)[3] > high - .15, height(half)
+    raises('grid steps', C.crisp, melted, part, .1)
+    raises('no skin', C.crisp, melted, C.Ball((9, 9, 9), 1), .3)
+
+
+def test_morph(clay):
+    """A generated shank runs over into an exact band, and the head keeps every point."""
+    band = wires.RingBand(BORE, 3.0, 1.5)
+    out = C.morph(clay, band, C.Box((-14, -5, -14), (14, 5, 2), 2.0))
+    outer = BORE / 2 + 1.5
+    p = np.array([[0, 0, -outer], [0, 1.5, .75 - outer], [np.sqrt(outer ** 2 - 4), 0, -2]])
+    assert np.abs(out.distance(p)).max() < .06, out.distance(p)
+    assert np.array_equal(out.field[:, :, -40:], clay.field[:, :, -40:])
+
+
+def test_engrave_and_inlay(clay):
+    metal, _ = C.finish(clay)
+    line = C.trace_line(clay, CAM, on_head(clay, [(-1, -.4), (1, -.4)]))
+    cut = C.engrave(metal, [line], width=.1, depth=.08)
+    assert cut.is_watertight and cut.body_count == 1
+    middle, n = line.points[len(line.points) // 2], line.normals[len(line.points) // 2]
+    hit = cut.ray.intersects_location([middle + n], [-n], multiple_hits=False)[0][0]
+    assert abs((middle - hit) @ n - .08) < .02, (middle - hit) @ n
+    assert 0 < metal.volume - cut.volume < .1 * .08 * line.at_mm[-1]
+    raises('no deeper than it is wide', C.engrave, metal, [line], .1, .2)
+    eye = C.trace_line(clay, CAM, on_head(clay, [(-.6, 0), (0, -.4), (.6, 0), (0, .4)]), closed=True)
+    bed, stone = C.inlay(metal, eye, depth=.4, dome=.2)
+    assert bed.is_watertight and bed.body_count == 1 and stone.is_watertight
+    clash = (repair.to_manifold(bed) ^ repair.to_manifold(stone)).volume()
+    assert clash < 1e-3 * stone.volume, clash
+    assert metal.volume - bed.volume > .3 * stone.volume
+    raises('closed line', C.inlay, metal, line, .4, .2)
+
+
 def _band_field(band):
     lo, hi = band.bounds
     axes = [np.arange(a, b, .08) for a, b in zip(lo, hi)]
@@ -275,6 +348,8 @@ if __name__ == '__main__':
     test_fit()
     test_camera_and_bend()
     test_true_hole()
+    test_hole_open_to_one_side()
+    test_crisp()
     CLAY = true_clay()
     test_look_and_pick(CLAY)
     test_tune_camera(CLAY)
@@ -283,5 +358,7 @@ if __name__ == '__main__':
     test_carve_over_lumps(CLAY)
     test_patch(CLAY)
     test_sharpen()
+    test_morph(CLAY)
     test_join_and_finish(CLAY)
+    test_engrave_and_inlay(CLAY)
     print('ok')

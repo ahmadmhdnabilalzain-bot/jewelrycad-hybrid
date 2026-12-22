@@ -23,9 +23,14 @@ set, its readings, the gaps found), `analysis/pairs/GROUP_figurative.md` (how de
 
 | Session | Pieces, hardest question first | Tool and page the agent gets from it |
 |---|---|---|
-| 01 | the clay tools for everyone | `bench/clay.py`: load, fit to the camera, mirror, carve and raise along traced lines, sharpen an edge, blend into a shank; `sculpting.md` |
-| 02 | CB01 Panthère ring, CB03 hedgehog, CB05 tiger | `figures.md` |
-| 03 | CB21 panther cuff, CB22 double snake cuff, CB23 floral cluster bracelet | `bracelets.md` |
+| 01 | the clay tools for everyone; pavé on a sculpted surface (`bench/pave.py`) | `bench/clay.py`: load, fit to the camera, mirror, carve and raise along traced lines, sharpen an edge, blend into a shank; `sculpting.md` |
+| 02 | CB01 Panthère ring | `figures.md` |
+| coordinator | CB03 hedgehog | `sculpting.md` |
+| 10 | CB05 tiger | `figures.md` |
+| 03 | CB21 panther cuff, CB22 double snake cuff | `bracelets.md` |
+| 09 | CB23 floral cluster bracelet | `bracelets.md` |
+| 11 | CB04 double lion ring | `figures.md` |
+| 12 | the photo bank: luxury, Turkish and museum pieces nobody has built | none |
 | 04 | CB16 Panthère pendant, CB15 Lalique head | `pendants.md` |
 | 05 | CB17 Panthère tassels, CB18 chandeliers | `earrings.md` |
 | 06 | necklaces: a collar with a sculpted centre | `necklaces.md` |
