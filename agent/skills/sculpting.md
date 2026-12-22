@@ -46,7 +46,8 @@ exact CAD, cut after `finish`.
    a figure: iron the melted stones flat first (0.35 to 0.4 mm, everything polished `spare`d), then seat one stone per
    stone clicked on the photo (`pick`), mirrored; give every stone 3 beads or more spread round it, or leave it out.
    Seat depth: `seats.girdle_level(shape, d) + 0.02`, so the girdle lies level with the skin, with beads of
-   `seats.pave_bead_height(d)`; stones that stand higher on tall beads look like bristles. Then `bench.machines.too_fine`.
+   `seats.pave_bead_height(d)`; stones that stand higher on tall beads look like bristles. Then
+   `bench.crevices.close(metal, stones, order, limit_mm=.13)` fills the chance slits between beads, seats and walls.
 9. **Look again** with `picture`, then `look.render`, from the photo's camera and from the free side.
 
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
