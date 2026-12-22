@@ -86,8 +86,19 @@ Mistakes already made:
   pointed ovals (half width .30 of the length) round a small sunk heart, clicked on the photo with the way each petal
   points. A few whole flowers lie a layer higher than the rest. Curls: `rows` along the traced middle, half width .235.
 - **Judge relief on the matt view, not on the coloured one.** A painted flower can look right while its form is a pebble.
-- **A face:** a thin-plate skin through about a hundred height points, then only the few features that have an edge (lid,
-  nostril, lips, brow folds). Lay a pixel grid over the enlarged photo first; guessed places were off by 10 px and more.
+- **A face in a height map:** few height points for the broad form, a formula for a plane (the cheek), then only the
+  features with an edge. A hundred points set on the photo's highlights gave a rippled cheek and a crumpled eye, and readers
+  failed the piece for the eye alone: a highlight is a slope, not a height. Trace on a pixel grid over the enlarged photo.
+- **An eye of 3 mm:** crest of the brow, crease, upper lid, ball, lower lid, each standing 0.08 to 0.17 mm proud in a shallow socket.
+  The matt view's lamp stands 15 degrees high: a step hides 3.7 times its height, so a deep socket is one black patch. The
+  photo's dark socket is patina: paint it. Preview the height map with cast shadows from both sides before meshing.
+- **Check the face with `bench.face`** (mesh the face's part of the map, `figure.see`, traced creases and the cheek's
+  plane; landmarks say nothing when the build stands on the photo's own pixels). A brow found 93 % beside a chance of 85 %
+  proves little: folds lie close together there, so look at the overlay. `bench.warp` is for clay, not for height maps.
+- **Straps that meet:** take the highest of all their fillets first, then lay the straps. One after another, each fillet
+  lifts the strap before it into a lump at the joint. A strap has a flat top and a changing width; a tube reads as wire.
+- **A pool of clear enamel** lies level and sunk, with a scalloped edge where petals reach in; its bank carries the petals'
+  colour. Rippled, or following the slope of the lock, or swelling, it mirrors a lamp and turns grey in the picture.
 - **Enamel that runs:** one body with a colour at every vertex, named `enamel_painted`. Nine tones in nine bodies show steps.
 - **Even wall:** `under` measures it square to the skin. A back that is only "front minus 0.6" is too thin on slopes.
 - **Ring beside the centre of mass:** let the wall grow towards the ring's side, late and steep (thin for most of the way,
