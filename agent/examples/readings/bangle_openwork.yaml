@@ -1,0 +1,9 @@
+kind: bracelet.bangle.hinged
+worn: round the wrist
+metal: 21k yellow
+size: not given
+elements:
+  - {name: openwork.pierced_sheet, count: 1, technique: openwork.pierced_sheet, role: main}
+  - {name: twisted_wire.rope, count: 2, technique: twisted_wire.rope, role: minor}
+  - {name: granulation, count: 40, technique: granulation, role: minor}
+  - {name: not in the vocabulary, words: hinge with a screw pin and a tongue catch, count: 1, technique: plain, role: minor}

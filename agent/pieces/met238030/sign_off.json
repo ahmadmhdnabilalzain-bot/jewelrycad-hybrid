@@ -1003,9 +1003,12 @@
   }
  },
  "judged": {
-  "same_piece": true,
+  "card": "agent/JUDGE.md",
+  "date": null,
+  "round": 3,
   "yes": 3,
   "of": 3,
+  "same_piece": true,
   "wrong": [
    [],
    [],

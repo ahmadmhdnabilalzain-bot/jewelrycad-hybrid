@@ -666,9 +666,12 @@
   }
  },
  "judged": {
-  "same_piece": true,
+  "card": "agent/JUDGE.md",
+  "date": null,
+  "round": 5,
   "yes": 3,
   "of": 3,
+  "same_piece": true,
   "wrong": [
    [
     "Lumps on the rim (EXTRA, minor)",
