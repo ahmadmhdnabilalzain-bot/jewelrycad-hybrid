@@ -16,7 +16,6 @@ from dataclasses import dataclass
 
 import manifold3d as m3d
 import numpy as np
-
 import seats
 
 

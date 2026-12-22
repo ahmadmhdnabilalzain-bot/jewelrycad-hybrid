@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import manifold3d as m3d
 import numpy as np
-
 import seats
 from bench import coil, wires
 
