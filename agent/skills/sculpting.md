@@ -15,7 +15,8 @@ exact CAD, cut after `finish`.
    hole), `find_camera` (7 clicks or more), `tune_camera` (onto the outline). One part leans the wrong way: `bend` it.
 3. **Choose the step.** 0.05 mm draws a 0.15 mm line. A piece too large for one grid: `box` round the sculpted part.
 4. **Iron, then mirror, then carve.** `smooth` takes melted stones off (0.1 to 0.2 mm; it rounds edges too, so it never
-   comes after carving). A face with its own outline is a `patch`: iron it alone, `spare` it, or `press` it in or out. Where
+   comes after carving). After carving it is `polish`: points and ridges are worn round, metal only comes off, valleys stay
+   sharp (0.10 mm; 0.17 for points as worn as a coat hook). A face with its own outline is a `patch`: iron it alone, `spare` it, or `press` it in or out. Where
    the photo's lines will replace a melted detail, iron that detail away first: an old edge 0.1 mm beside the new one reads
    as damage. `find_mirror` on a ball that holds the head and no neck; `mirror` keeps the half the photo shows.
 5. **Trace each line on the enlarged photo** and carve it:
@@ -42,7 +43,10 @@ exact CAD, cut after `finish`.
 7. **Fur, mane, hatching**: dozens of short cuts are not traced by hand. `bench.chase.dark_lines(photo,
    chase.gold_mask(photo))` reads them off the photo's grooves; look at `chase.overlay` first, leave stones, white metal
    and eyes out, then `chase.on_clay(clay, cam, paths)` and `engrave` them (0.28 wide, 0.18 deep). Single lines that
-   carry the face (brow, lip, eyelid) stay hand-traced.
+   carry the face (brow, lip, eyelid) stay hand-traced. Many cuts 0.3 mm or wider go into the clay instead (`carve`,
+   'v'): cut into the solid they failed the sign-off's facet-turn bar (31 degrees against 5 on CB04; 2.6 in the clay).
+   Do not `simplify` the finished mesh by microns either: facets over 0.1 mm are refused.
+   Hollowing by a voxel distance leaves terraces that fail the plain-metal wobble bar: smooth the distance first.
 8. **On the finished solid**, never in the clay: lines under 0.15 mm (lashes, hatching) with `engrave`; an eye, nose or
    enamel field with its own outline with `inlay`, which also returns the stone cut to fit; then the stone seats. Pave on
    a figure: iron the melted stones flat first (0.35 to 0.4 mm, everything polished `spare`d), then seat one stone per
@@ -54,6 +58,20 @@ exact CAD, cut after `finish`.
 
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
 (CD-050), so a line the customer must see is deeper than that.
+
+## When the judges say "not the same piece": rebuild what reads first
+
+A figural ring with paved forehead plates and gem eyes (CB04) failed three blind judgements while the chasing was being
+improved, and passed the next one 3 of 3 after its **stones** were rebuilt. Judges named the stone fields and the eyes
+first; fragmented hair and a flattened shoulder were named too but did not decide the verdict.
+
+- A plate the photo shows packed with stones is a `bench.pave` field, not a few drilled stones on a raised rim:
+  `pave.Field(lay='centres', at=clicked stones, seen_mm=, sizes=clicked + fillers)` over the plate's outline, on a plate
+  ironed with `pave.IRON_MM`, then `pave.pave(..., grains=True, bead_over_mm=.22)`.
+- A round dome-shaped eye is a cabochon in a collar (`seats.stone_rim('cabochon', ...)` + `seats.cabochon_seat`), with
+  no carved lid ring round it. A faceted stone there reads as a different jewel.
+- Eyes and plates changed in the same round, so which of the two turned the verdict is not known.
+- A judge sees only the side-by-side sheet: no earlier verdicts, and not how many must agree.
 
 ## A thick body (body as the shank, a head with no open back)
 
@@ -72,3 +90,5 @@ in a shell of wall w leaves ridges (w + d) / w thick beside it, so keep d under 
 solid 41 hot spots (fail), open back 41, shell 0.9 with 0.5 cells 20, shell 1.1 with 0.35 cells 13 (pass). 0.35 mm is
 shallower than the 0.5 to 0.7 of `techniques.yaml` for champleve: tell the enameller, or thicken the wall and check again.
 
+Two traps found on the same piece: keep enamel cells off an exact liner (a cell cut into it leaves too little to read as
+band), and deliver the mesh at `clay.SIMPLIFY_MM`; more merging makes facets over 0.1 mm, which the sign-off refuses.
