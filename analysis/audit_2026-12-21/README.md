@@ -76,6 +76,8 @@ Security and payment items are listed by id only while they are open, because th
 
 ## Order of work
 
+**Since 2026-12-22 the plan of record is [`analysis/proof_plan/`](../proof_plan/README.md)** (ledger #74-#77). The list below is the order the audit proposed.
+
 1. **Base:** GitHub-runner change, full CAD (#334), scoreboard (#385) and measurement fixes (#386) merged into one branch. Done; #363 and #369 are already inside it. The measurements of the sealed holdout files are removed from the tree.
 2. **A final check on the delivered files (A)** before other engine work, so every later fix is measured by it: the exported STL and 3DM are read back; one body (two for a pair), no sealed void, wall thickness all the way round, finger size, weight by alloy and colour, and every stone in the reading seated in the delivered metal.
 3. **Nothing dropped silently (C):** every element of the reading is built or the job stops with the reason. The silent fallback to the mesh path goes.
