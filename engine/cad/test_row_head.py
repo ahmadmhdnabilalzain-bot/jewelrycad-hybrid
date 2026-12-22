@@ -52,6 +52,19 @@ def test_every_cut():
         assert bodies(metal) == 1, (what, bodies(metal))
 
 
+def test_no_stone_stands_on_its_culet():
+    """Every culet hangs over an open hole down to the finger, a bar's end stones included."""
+    import final_check as FC
+    for template, n in ((RH.SHARED, 5), (RH.BAR, 5)):
+        asm, metal = ring(RH.layout(template, "round", n, 2.1, 2.1, ID))
+        stones = [g.to_export() for g in asm.stones()]
+        assert not FC._buried_culets(metal, stones), template
+        for g in stones:
+            up = np.asarray(g.direction, float)
+            seen = metal.ray_cast(np.asarray(g.position) - 1.2 * up, np.asarray(g.position) - 8.0 * up)
+            assert not seen, (template, g.position, "the light hole is closed")
+
+
 def test_claws_hold():
     lay = RH.layout(RH.SHARED, "emerald", 6, 3.6, 2.6, ID)
     part = RH.build("row", lay, band(lay), 18)
@@ -91,6 +104,7 @@ def test_too_large_for_the_count():
 if __name__ == "__main__":
     test_too_large_for_the_count()
     test_every_cut()
+    test_no_stone_stands_on_its_culet()
     test_claws_hold()
     test_recorded_rings()
     print("row head: every cut seated and held in one body; fivestone and adcad323 build at US 4, 7, 12: OK")
