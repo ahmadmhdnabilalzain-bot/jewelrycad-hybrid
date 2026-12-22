@@ -1649,7 +1649,9 @@ MATRIX_CLIP_MAX = 0.03  # share of the piece's metal allowed to render pure whit
 LOOK_CHROMA = {"yellow": CATALOGUE_CHROMA, "rose": 2.3, "white": 1.0}  # per gold colour (rose 2.3: rg188 at 1.9 read pastel next to the old render, #296), white neutral
 
 
-SWEEP_RADIANCE = 1.6  # the lit sweep's linear radiance (render/library.py SWEEP_WHITE), for views without the sweep
+# the lit sweep's linear radiance, for views without the sweep: measured 6.3 to 9.2 on eight views of the tent. At the
+# paper's nominal 1.6 a view from below came out 2.5 stops brighter than its neighbours, white gold burnt to paper white
+SWEEP_RADIANCE = 8.0
 
 
 def sweep_exposure(radiance: float) -> float:

@@ -23,7 +23,7 @@ saw metal, whatever their colour. Before, black or grey pixels dropped out of th
 |---|---|---|---|
 | hue, yellow / rose | 34–50° / 8–34° | yellow 37–40, rose 25–31 (14k to 22k) | the other gold |
 | saturation, white | ≤ 0.12 | 0.02–0.05 | yellow or rose for white: ≥ 0.41 |
-| metal contrast | ≥ 0.12 | ≥ 0.24 (a flat pendant that faces the lens) | flat colour: 0 |
+| metal contrast | ≥ 0.12 | ≥ 0.129 (white solitaire from the front: little margin), next 0.24 (a flat pendant that faces the lens) | flat colour: 0 |
 | dark share | ≤ 0.70 | ≤ 0.13 | black: 1.0 |
 | noise | ≤ 0.02 | ≤ 0.004 | grain: ≥ 0.08 |
 | outline seen in the picture | ≥ 0.60 | ≥ 0.97 | empty frame: 0 |

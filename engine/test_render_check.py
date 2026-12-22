@@ -36,9 +36,8 @@ def torus(colour: str, karat: str = "18k") -> tuple[np.ndarray, np.ndarray]:
     row = ((np.arcsin(np.clip(out[..., 2], -1, 1)) / np.pi + 0.5) * env.shape[0]).astype(int).clip(0, env.shape[0] - 1)
     col = ((0.5 - np.arctan2(out[..., 1], out[..., 0]) / (2 * np.pi)) * env.shape[1]).astype(int) % env.shape[1]
     linear = env[row, col][..., None] * np.array(LIB.gold(karat, colour)["f0"])
-    sweep = R.SWEEP_RADIANCE * LIB.SWEEP_WHITE
     img = np.full((SIZE, SIZE, 3), LIB.BACKGROUND_DISPLAY)
-    img[piece] = R.agx_gold(linear[piece] * 2.0 ** R.sweep_exposure(sweep))
+    img[piece] = R.agx_gold(linear[piece] * 2.0 ** R.sweep_exposure(R.SWEEP_RADIANCE))
     return img, piece
 
 
