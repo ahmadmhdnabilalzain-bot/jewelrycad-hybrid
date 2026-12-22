@@ -580,10 +580,14 @@ def _ring(frame, radius: float, count: int) -> np.ndarray:
     return frame[:3, 3] + radius * (np.cos(a)[:, None] * frame[:3, 0] + np.sin(a)[:, None] * frame[:3, 1])
 
 
-def _refuse_thin(clay: C.Clay, laid: _Seats, fields) -> None:
-    """Straight down from each seat's rim."""
+def _behind(clay: C.Clay, laid: _Seats) -> np.ndarray:
+    """The least metal straight down from each seat's rim, mm."""
     rims = np.array([_ring(f, d / 2, RIM) for f, d in zip(laid.frames, laid.d)])
-    behind = _first_exit(clay, rims, np.broadcast_to(-laid.n[:, None], rims.shape))[0].min(1)
+    return _first_exit(clay, rims, np.broadcast_to(-laid.n[:, None], rims.shape))[0].min(1)
+
+
+def _refuse_thin(clay: C.Clay, laid: _Seats, fields) -> None:
+    behind = _behind(clay, laid)
     thin = sorted((mm, fields[f].name, p) for mm, f, p in zip(behind, laid.field, laid.p.round(2).tolist()) if mm < BEHIND_MM)
     if thin:
         where = '; '.join(f'{name}: {mm:.2f} mm at {p}' for mm, name, p in thin[:12])
@@ -910,7 +914,7 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     laid = _seats(skin, bed, normal_mm)
     thin = 0
     if leave_out:
-        thick = np.array([_behind(clay, fr, d) >= BEHIND_MM for fr, d in zip(laid.frames, laid.d)])
+        thick = _behind(clay, laid) >= BEHIND_MM
         laid, thin = laid.keep(thick), int((~thick).sum())
     _refuse_thin(clay, laid, fields)
     square = 0.9 if normal_mm else 0.0

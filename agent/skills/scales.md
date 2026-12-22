@@ -20,3 +20,6 @@ Tool: `bench.scales` (with `bench.coil` when the band coils). Tests: `engine/tes
    so the two sides do not look through; end walls short (0.25 and 0.1 mm). The roof over an opening needs about
    0.2 + 0.35 x stone + 0.3 mm, else pave refuses the seats (0.35 mm of metal behind each).
 8. Count the stones against the photo by their size on the photo. Too many small stones reads as grain, not pavé.
+- Curved edges in equal turns (4 degrees) and fine steps along the length: unequal flats fail the quality gate's detail line.
+- A middle wall under the roof (`opening(web=)`) makes each scale its own hot spot (casting flow fails). Use it only where
+  the photo shows solid; keep the roof skin no thicker than the seats need.

@@ -89,7 +89,8 @@ class Scale:
 
     def solid(self, place) -> m3d.Manifold:
         def samples(span, edges):
-            marks = [0.0, 0.02, 0.06, 0.12, self.round_r]
+            r = self.round_r          # the rounded edge in equal turns of 4 degrees: a polished curve, not flats
+            marks = list(r * (1 - np.cos(np.radians(np.arange(0.0, 90.1, 4.0)))))
             out = list(marks)
             for w in edges:
                 out += [w - self.bevel, w]
@@ -97,13 +98,13 @@ class Scale:
 
         hw = min(self.width, self.width_back) / 2
         near = [1 - m / hw for m in samples(hw * 0.9, (self.frame,))]
-        half = np.unique(np.round(np.concatenate([near, np.linspace(0, 1, 13)]), 4))
+        half = np.unique(np.round(np.concatenate([near, np.linspace(0, 1, 25)]), 4))
         xi = np.unique(np.concatenate([-half, half]))
         total = self.length + self.overlap
         v = np.unique(np.round(np.concatenate([
             [m / total for m in samples(total / 2, (self.front,))],
             [1 - m / total for m in samples(total / 2, (self.back,))],
-            np.linspace(0, 1, max(12, int(total / 0.3)))]), 4))
+            np.linspace(0, 1, max(12, int(total / 0.12)))]), 4))
         nu, nx = len(v), len(xi)
         u, x = np.zeros((nu, nx)), np.zeros((nu, nx))
         x_u0 = xi * self.width / 2
@@ -131,7 +132,7 @@ class Scale:
         if b - a < 0.8:
             return None
         rings = []
-        for f in (1 - np.cos(np.linspace(0, np.pi, max(8, int((b - a) / 0.25))))) / 2:
+        for f in (1 - np.cos(np.linspace(0, np.pi, max(24, int((b - a) / 0.08))))) / 2:
             u = a + (b - a) * f
             top, hw = side_ceiling(u), float(self.half(u))
             r = (top - floor) / 2
