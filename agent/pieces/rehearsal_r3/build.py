@@ -37,22 +37,22 @@ SIZE_X, SIZE_Z = 14.0, 17.0            # the order: over all
 # --- ornament (counted and sized on the photo) -----------------------------------------------------------------------
 # A row of touching domes: phi, (first, last) theta, dome diameter at given thetas (graded as the photo's).
 ROWS = (
-    (80, (-27, 212), ((-27, 2.20), (40, 1.95), (100, 1.70), (212, 1.60))),     # front face, round the opening
-    (15, (-22, 36), ((-22, 1.95), (36, 1.75))),                                 # outer side, front
-    (-52, (-14, 26), ((-14, 1.60), (26, 1.50))),                               # outer side, far
-    (-80, (-27, 212), ((-27, 2.20), (40, 1.95), (100, 1.70), (212, 1.60))),    # back face, never seen: mirrored
+    (84, (-24, 212), ((-24, 1.85), (40, 1.70), (100, 1.55), (212, 1.50))),     # front face, round the opening
+    (4, (-18, 34), ((-18, 1.70), (34, 1.60))),                                 # outer side, front
+    (-62, (-12, 24), ((-12, 1.30), (24, 1.20))),                               # outer side, far
+    (-84, (-24, 212), ((-24, 1.85), (40, 1.70), (100, 1.55), (212, 1.50))),    # back face, never seen: mirrored
 )
-COLLARS = ((-40, 2.00, 10), (-82, 1.90, 10))     # theta, dome diameter, domes round the tube
-DOME_RISE, DOME_DEEP = 0.19, 0.36      # of the diameter: how proud a dome stands, its half depth (low, broad domes)
-DOME_PITCH = 1.04                      # of the diameter, along a row: a hair of skin shows between two
+COLLARS = ((-40, 1.65, 10), (-82, 1.70, 10))     # theta, dome diameter, domes round the tube
+DOME_RISE, DOME_DEEP = 0.19, 0.32      # of the diameter: how proud a dome stands, its half depth (low, broad domes)
+DOME_PITCH = 1.08                      # of the diameter, along a row: a hair of skin shows between two
 DOME_JITTER = 0.06                     # of the diameter: hand-made domes differ
 GRANULE_D = 0.35                       # smallest bead the designers cast on a skin (gems_settings/README.md)
-GRANULE_PITCH = 0.90                   # of the diameter, closest two middles: packed, they cast as one texture
+GRANULE_PITCH = 0.95                   # of the diameter, along a row and between rows: packed, they cast as one texture
 GRANULE_ZONE = (-77.0, -45.0)          # theta, between the two collars
 GRANULE_SINK = 0.30                    # of the diameter, into the skin so that they cast as one with it
-BEADS, BEAD_D = 36, 0.68               # the disc's beaded rim
+BEADS, BEAD_D = 46, 0.50               # the disc's beaded rim
 WIRE_D = 0.50                          # the plain wire inside it
-RIDGE_H = 0.25                         # the soft ridge along the crown
+RIDGE_H = 0.15                         # the soft ridge along the crown
 
 # --- hidden side and weight (decisions) ------------------------------------------------------------------------------
 POST_D = 0.90                          # hinged post across the gap, drawn wire (earring_findings.csv posts 0.76-0.90)
@@ -152,25 +152,23 @@ def domes(hoop: Hoop) -> list[tuple[float, float, float]]:
 
 
 def granules(hoop: Hoop) -> list[np.ndarray]:
-    """Middles of the granules: darts thrown on the bulb's skin with a fixed seed, none closer than GRANULE_PITCH."""
-    rng = np.random.default_rng(7)
-    deg = rng.uniform(*GRANULE_ZONE, 150000)
-    phi = rng.uniform(0, 360, len(deg))
-    point, n = hoop.frame(deg, phi)
-    at = point + n * GRANULE_D * (0.5 - GRANULE_SINK)
-    all_domes = domes(hoop)
-    free = np.ones(len(deg), bool)
-    for t, p, d in all_domes:
-        free &= np.linalg.norm(point - hoop.frame(np.float64(t), np.float64(p))[0], axis=1) > d / 2
-    near = GRANULE_PITCH * GRANULE_D
-    cells: dict[tuple, list[np.ndarray]] = {}
+    """Middles of the granules: close rows round the bulb, each row shifted half a step; none where a dome sits."""
+    step = GRANULE_PITCH * GRANULE_D
+    along = np.linspace(*GRANULE_ZONE, 200)
+    crest = hoop.frame(along, np.zeros_like(along))[0]
+    run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(crest, axis=0), axis=1))]
+    taken = [(hoop.frame(np.float64(t), np.float64(p))[0], d) for t, p, d in domes(hoop)]
     out: list[np.ndarray] = []
-    for q in at[free]:
-        key = tuple((q // near).astype(int))
-        around = (c for off in np.ndindex(3, 3, 3) for c in cells.get(tuple(np.add(key, off) - 1), ()))
-        if all(np.sum((c - q) ** 2) >= near * near for c in around):
-            cells.setdefault(key, []).append(q)
-            out.append(q)
+    for i, at in enumerate(np.arange(0, run[-1], step * 0.87)):
+        deg = np.full(721, np.interp(at, run, along))
+        phi = np.linspace(0, 360, 721)
+        point, normal = hoop.frame(deg, phi)
+        round_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(point, axis=0), axis=1))]
+        count = int(round_[-1] / step)
+        marks = (np.arange(count) + 0.5 * (i % 2)) * round_[-1] / count
+        for k in np.searchsorted(round_, marks).clip(0, 720):
+            if all(np.linalg.norm(point[k] - c) > d / 2 for c, d in taken):
+                out.append(point[k] + normal[k] * GRANULE_D * (0.5 - GRANULE_SINK))
     return out
 
 
@@ -210,7 +208,7 @@ def disc(hoop: Hoop) -> list[m3d.Manifold]:
     wire = [_capsule(at(a, DISC_R - 0.85, DISC_T / 2), at(b, DISC_R - 0.85, DISC_T / 2), WIRE_D / 2,
                      SEG_DISC)
             for a, b in zip(round_, np.roll(round_, -1))]
-    beads = [_sphere(at(a, DISC_R - 0.20, DISC_T * 0.25), BEAD_D / 2, SEG_BEAD)
+    beads = [_capsule(at(a, DISC_R - 0.38, DISC_T * 0.30), at(a, DISC_R - 0.10, DISC_T * 0.18), BEAD_D / 2, SEG_BEAD)
              for a in np.linspace(0, 2 * np.pi, BEADS, endpoint=False)]
     return [plate, *wire, *beads]
 
@@ -251,7 +249,7 @@ def closure_cuts(hoop: Hoop) -> list[m3d.Manifold]:
 
 def body(hoop: Hoop, light: bool) -> list[forms.Stroke]:
     work = [forms.Stroke(tube(hoop, END_DEG, LEFT_END_DEG), 'add', 0.0)]
-    work += [forms.Stroke(dome(hoop, *q), 'add', 0.14) for q in domes(hoop)]
+    work += [forms.Stroke(dome(hoop, *q), 'add', 0.07) for q in domes(hoop)]
     crown = np.linspace(35, 150, 40)
     ridge = hoop.frame(crown, np.zeros_like(crown))[0]
     work.append(forms.Stroke(forms.Limb(ridge - hoop.frame(crown, np.zeros_like(crown))[1] * (0.45 - RIDGE_H), 0.45,

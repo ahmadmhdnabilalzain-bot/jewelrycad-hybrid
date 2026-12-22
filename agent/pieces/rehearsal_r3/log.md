@@ -20,3 +20,5 @@
 | 44 | round 2 build signed off, both weights | standard 13.65 g, light 9.08 g the pair; `bench.crevices.close` took about 8 minutes a casting of 1.4 M faces |
 | 47 | tool's own trap | first cut-out closed the narrow opening of the far earring and the size floor hid it; fixed, with a test |
 | 51 | packed for the judges (round 2), three fresh readers | |
+| 55 | judges round 2: 0 of 3 | one main WRONG, the same from all three: dome rows of the lower right pack into one cluster instead of single files. WEAK: granules irregular, disc beads far apart. Outline, opening, disc: SAME/WEAK |
+| 55 | round 3 edit | rows apart with smooth gold between, granules in even rows, closer ridged disc beads; preview shows the single files |
