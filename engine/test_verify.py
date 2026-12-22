@@ -222,6 +222,9 @@ def test_partial_job(tmp):
                     '(round 5 pave) floating, nearest metal 8.0 mm vs bar 0.06 mm at (0, 0, 9) mm)'}}
     v = job('quality', q, status='ok')
     assert v.failing == ['job'] and 'quality gate rejected' in v.get('job').reason, V.summary(v)
+    v = job('other-piece', {'step': 'photo_match', 'status': 'failed', 'verdict': 'fail',
+                            'report': 'RuntimeError: the build still differs from the photo: petals (photo 5, CAD 6)'})
+    assert v.failing == ['job'] and 'petals (photo 5' in v.get('job').reason, V.summary(v)
     v = job('quality-pass', {**q, 'verdict': 'pass', 'report': {'verdict': 'pass', 'failing': []}}, status='ok')
     assert v.passed, V.summary(v)
     v = job('band', {'step': 'gallery', 'status': 'skipped', 'report': 'skipped: no centre seat cut'},

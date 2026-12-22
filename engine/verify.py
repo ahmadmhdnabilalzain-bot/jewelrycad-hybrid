@@ -735,6 +735,8 @@ def undeliverable_steps(steps) -> list[str]:
         elif name == 'export' and s.get('verdict') == 'fail' and isinstance(s.get('report'), dict):
             integ = s['report'].get('stl_integrity') or {}  # the written STL read back (Phase 0 step 0.4)
             why.append(f"the delivered STL is not one clean closed solid: {'; '.join(integ.get('why') or ['?'])}")
+        elif name == 'photo_match' and st == 'failed':  # the judge still sees another piece than the photo's
+            why.append(rep)
         elif name == 'quality' and (st == 'failed' or s.get('verdict') == 'fail'):  # cad.quality's gate (#294)
             why.append(f'quality gate rejected the piece: {(s.get("report") or {}).get("summary", rep)}'
                        if isinstance(s.get('report'), dict) else f'quality {st}: {rep}')
