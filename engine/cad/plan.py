@@ -1649,6 +1649,13 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
     """The ring's parts (cad.categories): bands, heads, what joins them, and the loose stones' seats."""
     report: list = []
     asm = Assembly(meta={"report": report})
+    if any(e["template"] == "head.dome_plate" for e in d["elements"]):
+        # an oval dome ring (track J): plate, rim, gallery fans, shank and rosette from cad.dome, one chart solid each
+        from cad import dome as DM
+        log.info("the oval dome head")
+        asm.add(*DM.build_from_intent(d, report))
+        asm.meta["mesh_post"] = "cad.dome.finish_mesh"  # chart solids: no wide facet beside a turning edge
+        return asm
     dome = next((e for e in d["elements"] if e["template"] == "head.dome_pave"), None)
     whole = next((e for e in d["elements"] if SD.builder_for(e["template"])), None)
     if whole is not None:
@@ -1915,7 +1922,7 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
         raise PlanGap(f"the assembly is not a solid: {man.status()}")
     # long thin triangles (a swept band's flat side, up to 2 mm) take their smooth-shading normal from the edge round
     # they end on: the render streaked every flat side like a comb (H2, H1). Splitting edges keeps the shape exact
-    man = man.refine_to_length(asm.meta.get("max_edge_mm") or MAX_EDGE_MM)
+    man = man.refine_to_length(float(asm.meta.get("max_edge_mm") or MAX_EDGE_MM))
     parts = sorted(man.decompose(), key=lambda q: -q.volume())
     # a loose piece under DEBRIS_MM3 holds nothing (a post's end a seat cut through): dropped, recorded; a larger one
     # is a real second body and stays, for the job's one-body check to flag
@@ -1929,4 +1936,11 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
                       + "; ".join(_where(q) for q in keep[designed:][:4]))
     asm.meta["debris_mm3"] = [round(q.volume(), 3) for q in parts[1:] if SPECK_MM3 <= q.volume() < DEBRIS_MM3]
     man = m3d.Manifold.batch_boolean(keep, m3d.OpType.Add) if len(keep) > 1 else keep[0]
-    return seats.manifold_to_trimesh(man)
+    mesh = seats.manifold_to_trimesh(man)
+    del man, parts, keep  # a builder's finishing below is the memory peak: not beside the solids
+    post = asm.meta.get("mesh_post")
+    if post:  # a builder's own finishing of its tessellation (named, so the meta stays plain data)
+        import importlib
+        mod, fn = post.rsplit(".", 1)
+        mesh = getattr(importlib.import_module(mod), fn)(mesh)
+    return mesh

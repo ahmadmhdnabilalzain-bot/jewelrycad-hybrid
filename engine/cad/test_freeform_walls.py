@@ -145,6 +145,21 @@ def test_thick_solid_is_unchanged():
     assert abs(out.volume / ring.volume - 1) < 0.005 and info["thickened_mm3"] < 0.01, info
 
 
+def test_a_stair_stepped_corner_grows_no_beads():
+    """A 3D sketch comes off a voxel grid: its facets point along the stairs, so two of them across a corner of 70
+    degrees can face each other. That is a corner, not a thin section (rg112: beads along the edges of the bore)."""
+    from skimage.measure import marching_cubes
+    pitch = 0.07
+    x, y, z = np.meshgrid(*[np.arange(-3.0, 3.0, pitch)] * 3, indexing="ij")
+    wedge = (x >= -1.0) & (z >= -1.0) & (z <= 1.0 - np.tan(np.radians(20)) * (x + 1.0)) & (x <= 1.5) & (abs(y) <= 2.0)
+    v, f, _, _ = marching_cubes(wedge.astype(np.float32), 0.5, spacing=(pitch,) * 3)
+    sketch = trimesh.Trimesh(v - 3.0, f)
+    sketch.fix_normals()
+    out, info = W.solidify(sketch, WALL)
+    assert info["thickened_mm3"] < 0.03, info                     # 0.19 with the facets' own normals
+    assert np.abs(trimesh.proximity.signed_distance(sketch, out.vertices[::11])).max() < 0.07
+
+
 def test_inner_junk_and_cavities_are_metal():
     outer, cavity = icosphere(subdivisions=4, radius=3), icosphere(subdivisions=3, radius=1)
     cavity.invert()

@@ -9,11 +9,17 @@ import time
 from dataclasses import replace
 from pathlib import Path
 
+import manifold3d as m3d
+
 ENGINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE))
+import detail_metrics  # noqa: E402
+import export  # noqa: E402
 import joints as J  # noqa: E402
 import design_spec as D  # noqa: E402
+import seats  # noqa: E402
 from cad import bracelets as K  # noqa: E402
+from cad import plan  # noqa: E402
 from cad.bracelets import check, line, seat  # noqa: E402
 
 READINGS = ENGINE.parent / "analysis" / "understanding"
@@ -89,6 +95,22 @@ def links_curl():
                 assert hit < 1e-4, f"{design.kind} joint {i}: {hit:.4f} mm3 collide at {deg} deg"
 
 
+def prints_fine():
+    """The delivery gates on the mesh the job delivers: claws and seats as fine as the printer resolves (GLBR-0031 read
+    detail edge 0.167 mm and turn 14.5 deg, GLBR-0013 0.14 and 18), and an STL with no face of no area and no pinch."""
+    for name, design in (("tennis", read("readings.json", "glbr0031", SHORT_MM)),
+                         ("line", read("readings_r2.json", "glbr0013", 200.0))):
+        piece = K.build(design)
+        solid = m3d.Manifold.batch_boolean([m for _, m in piece.parts], m3d.OpType.Add)
+        mesh = seats.manifold_to_trimesh(solid.refine_to_length(plan.MAX_EDGE_MM))
+        grade = detail_metrics.printer_ready(detail_metrics.measure(mesh))
+        assert grade["pass"], (name, grade["fails"])
+        _, rep = export.clean_for_stl(mesh, bodies=len(piece.parts))
+        bad = export.stl_ok(rep["topology"], export.STL_INTEGRITY | {"bodies": len(piece.parts)})
+        assert bad == [] and rep["rods"] == 0, (name, bad, f"{rep['rods']} pinches sealed")
+        print(f"  {name}: printer ready, {rep['topology']['faces']} faces", flush=True)
+
+
 def loose_joints(piece: K.Piece, pins: dict) -> list:
     """check.link_failures of the piece with these pins: {name: solid}."""
     hardware = [*((n, pins[n]) for n, _ in piece.hardware if n in pins),
@@ -131,6 +153,7 @@ def main():
     refuses_what_it_cannot_build()
     needs_its_joint()
     links_curl()
+    prints_fine()
     checks_the_readings("--full" in sys.argv)
     seats_every_stone()
     print("test_bracelet_line: OK")
