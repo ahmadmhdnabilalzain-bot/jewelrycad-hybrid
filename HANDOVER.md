@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-22 21:12 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-22 21:20 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -62,7 +62,7 @@ says why no lighter one is safe. Print the score from the records:
 | **Done, but signed before the machine table was last changed (16:52 UTC): 1** | CB18 chandelier earrings; to be signed again, does not count until then |
 | **Castable and the same piece, only the lightweight version is missing: 4** | CB06 skull and snake ring (3 of 3 readers, 30.58 g), CB21 panther cuff, CB22 double snake cuff, Met 446732 kada (being made, in the order kada, CB22, CB21) |
 | **Castable, not yet the same piece: 9** | CB02, CB04, CB05, CB10, CB15, CB16 (light version fails its stone count), CB17, CB23, Met 450957 |
-| **Not signed for casting: 2** | CB01; Met 451447 (2 of 3 readers already say the same piece) |
+| **Not signed for casting: 2** | CB01; Met 451447 (3 of 3 readers already say the same piece) |
 | Dropped | CB19 |
 | Withdrawn, being signed again | N5, N6, N7, glbr0031 (claws had been drawn closed, so no stone could go in; `bench.claws` hands them over open) |
 
@@ -90,9 +90,9 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 
 | Piece | Readers | The main fault |
 |---|---|---|
-| CB01 panther ring | 1 of 3 | jaw, lip and tail end; its first full sign-off refused: chin tip 0.30 mm, 8 enamel fills sunk, 1 bad face; the jaw is being rebuilt |
+| CB01 panther ring | 1 of 3 | 13.45 g, 179 stones; refused for a stone reaching into the finger hole and a stone hole cutting the lip; both changed, signing again |
 | CB02 coiled serpent ring | 0 of 3 | stones too few and loose, head too angular, scales flat |
-| CB04 double lion ring | 0 of 3 | the lions' manes, the line texture of the band; the paved plates are only WEAK now |
+| CB04 double lion ring | 0 of 3 | castable at 27.45 g; the manes and the line texture of the band, being carved again |
 | CB05 tiger ring | 0 of 3 | muzzle, eye, collar |
 | CB10 openwork pendant | 0 of 3 | stopped after round 7: the photo is too small, a larger one is needed |
 | CB15 enamel head pendant | 1 of 3 | the eye reads frontal, the brow is weak; castable 36.30 / 31.90 g |
@@ -100,13 +100,15 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 | CB17 panther tassel earrings | 1 of 3 | muzzle and mouth, the plain top links |
 | CB23 floral bracelet | 0 of 3 | the loop's opening (partly the photo's lens blur); third build of 45.1 g waits for that blur in the comparison picture |
 | Met 450957 ring | 0 of 3 | castable 32.72 / 29.43 g; scrollwork of the face, shoulder beasts, corner knobs (smooth domes in the photo), quatrefoil frame |
-| Met 451447 armlet | 2 of 3 | its sign-off is still running |
+| Met 451447 armlet | 3 of 3 | its sign-off is still running, the light version after it |
 
 **Not proven, say so when asked:**
 - No photo the builders had never seen has been finished within the hour. The rehearsals (brief 22) started at 20:04 UTC today
   and are the first try. First full result: ring after 21 minutes and figure pendant after 26, **both not castable and 0 of 3 readers**. The ring
   after its full hour: still not castable, 1 of 3 (its log: [rehearsal_r1](agent/pieces/rehearsal_r1/log.md)), so rehearsal 1 is a failure.
-  What was missing goes into the tools, then the same photo again, then new photos. Earrings started at 20:27.
+  What was missing goes into the tools, then the same photo again, then new photos. The
+  pendant after its hour: not castable, 0 of 3 (plumage, tail, feet). The earrings started at 20:27: **castable in both weights after
+  23 minutes** (17.86 / 11.20 g the pair), their readers are still out.
 - The API agent has only run on recorded answers, never live. `agent/machine/setup.sh` was never tried on a rented machine.
 - No physical piece was cast. "Castable" means our checks against published machine limits.
 - No GitHub workflow, real payment or real delivery has run on this code.
@@ -145,7 +147,7 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | `proof-13-proof-runner` | signing N5, N6, N7, glbr0031 again; the scoreboard |
 | `proof-16-ring-bands` | CB02, Met 450957 |
 | `proof-17-ring-heads` | lightweight version of CB06 |
-| `proof-18-design-brief` | tools the rehearsals missed. In: drilled pearl on a peg, tapered wire, plate with holes, figure-eight link, photo cut-out from a plain background (`bench.cutout`). To come: swivel ring size, hinged hoop closure, a bought pearl on a bought pin, the ring checks for an oval opening |
+| `proof-18-design-brief` | all seven tools the first rehearsals missed are in. Now two checks that refuse right designs: a swivel ring (`Order.swivel`, already named in skills/shanks.md but not in the engine yet) and a bought pearl on a bought pin |
 | `rehearsal-r1` | its hour is over; now a detail report per casting, all relief refusals at once, tracing engraved signs from the photo, then the ring again |
 | `rehearsal-r2`, `-r3` | a fresh session plays the agent on a never-seen figure pendant and pair of earrings; each keeps a minute by minute `log.md` |
 
