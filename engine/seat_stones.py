@@ -1000,7 +1000,7 @@ def _in_sight(seat: Seat, tree: cKDTree) -> bool:
 _SIGHT: dict = {}
 
 
-_BORE_CACHE: dict = {}
+_LAST_BORE: list = []  # [points, their bore]: every seat of one piece asks for the same
 HEAD_CONE_DEG = 35.0
 
 
@@ -1019,13 +1019,11 @@ def _on_head(pos, normal, pts) -> bool:
 
 
 def _bore_of(pts: np.ndarray):
-    key = id(pts)
-    if key not in _BORE_CACHE:
-        _BORE_CACHE.clear()
+    if not _LAST_BORE or _LAST_BORE[0] is not pts:  # holding pts keeps its identity from being reused
         sub = pts[:: max(1, len(pts) // 120_000)]
         bore = J.find_bore(sub)
-        _BORE_CACHE[key] = bore if bore is not None and J.classify_bore(sub, bore) != "other" else None
-    return _BORE_CACHE[key]
+        _LAST_BORE[:] = [pts, bore if bore is not None and J.classify_bore(sub, bore) != "other" else None]
+    return _LAST_BORE[1]
 
 
 def _in_bore(seat: Seat, pts: np.ndarray) -> bool:
