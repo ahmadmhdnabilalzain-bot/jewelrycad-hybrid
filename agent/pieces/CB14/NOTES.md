@@ -11,3 +11,4 @@
 - Still differs: the curl ends are plainer and rounder, the leaf row over the top scroll more even, the graver's bright facets and the finest lines are missing, the frame is cleaner. The dark recesses in the comparison picture are painted in: ask for darkening after plating.
 - Independent judge, NOT the same piece three times: first no leaf overlap and unreadable flowers, second cords and pods, third merged lumpy leaves and an unreadable top-left flower (head, two-tone and shoulders same); fourth not judged yet.
 - Fourth round, independent judge: NOT the same piece (swollen leaves, ball and snail curl ends); head, frame, two-tone, panel borders and shoulders judged same.
+- Fourth round re-read on the workshop card (agent/JUDGE.md), three fresh readers: not the same piece, 1 of 3. The only main element named wrong (by 2): the upper right scroll. Earlier yes/no verdicts no longer count.

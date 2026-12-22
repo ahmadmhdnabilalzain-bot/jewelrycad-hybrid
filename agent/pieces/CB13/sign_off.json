@@ -666,9 +666,47 @@
   }
  },
  "judged": {
-  "same_piece": false,
-  "worst_difference": "The shoulder is a smooth generic flare into an upright collar, not a sharp ridge sweeping up to the rim with a deep scooped hollow behind it.",
-  "by": "by hand, not the product's judge"
+  "same_piece": true,
+  "yes": 3,
+  "of": 3,
+  "wrong": [
+   [
+    "Lumps on the rim (EXTRA, minor)",
+    "Fine border line at the medallion edge outside the lettering (WRONG, minor)"
+   ],
+   [
+    "Lumps on the bezel face (EXTRA, minor)",
+    "Outer banner edge lines, outside the lettering near the plaque edge (WRONG, minor)"
+   ],
+   [
+    "bumps and nicks on the rim (EXTRA, minor)",
+    "outer banner outline along the plate edge (WRONG, minor)"
+   ]
+  ],
+  "weak": [
+   [
+    "Bezel rim around the medallion (WEAK, main)",
+    "Scroll lines framing the lettering (WEAK, minor)",
+    "Small crowned emblem below the skull (WEAK, minor)",
+    "Shoulders where the band meets the head (WEAK, main)",
+    "Band surface and edges (WEAK, minor)"
+   ],
+   [
+    "Shoulders, where the band meets the head (WEAK, main)",
+    "Outer oval bezel (rim) (WEAK, main)",
+    "Small crowned emblem at the bottom of the plaque (WEAK, minor)"
+   ],
+   [
+    "shoulders, where band meets head (WEAK, main)",
+    "outer rim of the head (WEAK, main)"
+   ]
+  ],
+  "worst": [
+   "The fine border line at the medallion edge outside \"SECRET\" and \"DOORS\": replace the separate stitch-like dashes with one thin, shallow, nearly continuous line following the oval.",
+   "Smooth the outer bezel: remove the raised pimples, ripples and thin stepped ridge (worst at lower left), and make it one clean, full rounded rim rolling into the groove as in the photo.",
+   "replace the row of separate dashes outside SECRET and DOORS with one fine continuous banner line following the plate edge; then restore the scooped hollow and crease at the shoulders and clean the pimples off the rim."
+  ],
+  "by": "agent/JUDGE.md, three fresh readers, run by hand"
  },
  "karat": "18k",
  "colour": "yellow"

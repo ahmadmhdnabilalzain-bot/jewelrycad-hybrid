@@ -620,7 +620,52 @@
  },
  "judged": {
   "same_piece": false,
-  "worst_difference": "Crisp slim overlapping hand-cut acanthus leaves have become soft swollen lobes with ball and snail-shell centres.",
-  "by": "by hand, not the product's judge"
+  "yes": 1,
+  "of": 3,
+  "wrong": [
+   [],
+   [
+    "Upper right scroll (WRONG, main)"
+   ],
+   [
+    "Upper right scroll (WRONG, main)"
+   ]
+  ],
+  "weak": [
+   [
+    "Overall scroll engraving, character of the cut (WEAK, main)",
+    "Large C-shaped scroll down the left side and along the bottom (WEAK, main)",
+    "Central lower scroll (WEAK, main)",
+    "Upper middle scroll (WEAK, main)",
+    "Upper right scroll (WEAK, main)",
+    "Leaf sprays at lower right (WEAK, minor)",
+    "Small flower filling the upper left corner (WEAK, minor)"
+   ],
+   [
+    "Shoulders / band beside the head (WEAK, minor)",
+    "Large main scroll stem with outer leaves (left side and bottom) (WEAK, main)",
+    "Lower centre scroll (WEAK, main)",
+    "Upper centre scroll (WEAK, main)",
+    "Two leaf sprays at lower right (WEAK, main)",
+    "Upper left corner filler (WEAK, minor)",
+    "Cut character of the engraving (WEAK, main)"
+   ],
+   [
+    "Shoulders where they meet the head (WEAK, minor)",
+    "Large sweeping stem and overall scroll layout (WEAK, main)",
+    "Upper middle scroll (WEAK, main)",
+    "Large lower centre scroll (WEAK, main)",
+    "Leaf lobes down the left side (WEAK, main)",
+    "Leaf sprays at lower right (WEAK, main)",
+    "Small flower in the upper left corner (WEAK, minor)",
+    "Lower left corner filler (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "the scroll engraving, first inside the upper right and central lower scrolls: replace the smooth balls and wire-like spirals with full, overlapping acanthus leaves that run into the curl, with crisp tapered edges and fine shading cuts on each leaf.",
+   "the upper right scroll of the engraved panel: replace the three loose balls and slivers with one large curl at the right, wrapped by overlapping leaves with fine tapering shade cuts and a layered leaf crown rising to the corner.",
+   "the upper right scroll of the engraved panel. Replace the separate balls and plain teardrops with one continuous scroll ending in a single strong curl at the right, with small overlapping shaded leaflets inside. Then recut the other scrolls the same way: tapering, bevelled leaves with crisp shading cuts instead of round cords and balls."
+  ],
+  "by": "agent/JUDGE.md, three fresh readers, run by hand"
  }
 }
