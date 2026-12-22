@@ -3,8 +3,9 @@
   F1  known-answer meshes (engine/synth.py rings, metal + their gems, 100+): every stone found, its girdle centre
       and size within 0.05 mm; the band path (bore, outer radius, width, axial centre per 5 deg where only the
       shank is) within 0.05 mm.
-  F2  real Tripo sketch vs the designer's file (H1, H2, H3, H6): stone count exact for stones >= 1.5 mm, centres
-      within 0.5 mm, band path within 0.3 mm.
+  F2  removed (TOOLS-12): it compared the sketch with sealed holdout files, and failed on all four rings. A Tripo
+      sketch is not accurate enough to set a dimension; a designer comparison is part C of the launch gate.
+  F2a the fit against the sketch's own geometry (7 samples): centres and band path within 0.1 mm.
   F3  melted stones: W2's ten pink ovals (flat plates on the sketch) found as ovals; known-answer melted plates
       (flat ovals / rounds of known size on a band) found with the right shape and size.
   F4  the mirror plane found within 2 deg (synth pieces and the mirror-read samples turned by known angles).
@@ -12,14 +13,13 @@
       (H1, H2, H3, H6, W1, W2, W3).
 
 usage:
-  uv run python tools/track_f_bar.py prep              # canonical sketches + designer files into data/track_f/
+  uv run python tools/track_f_bar.py prep              # canonical sketches into data/track_f/
   uv run python tools/track_f_bar.py f1 [--n 140] [--jobs 4]
-  uv run python tools/track_f_bar.py f2 | f3 | f4 | f5
+  uv run python tools/track_f_bar.py f2a | f3 | f4 | f5
   uv run python tools/track_f_bar.py table             # the F1-F5 table from analysis/track_f/*.json
 
 Data (gitignored, 0 Tripo credits): data/track_f/<K>.glb from releases phase0b-tripo-pre (H*), demo-web-inputs (W2)
-and demo-web-v1 (W1_job.zip, W3_job.zip: tripo/tripo.glb); designer files from blind-holdout-v1 into
-data/holdout/targets (tools/score_phase0.py TARGET). Readings: analysis/understanding/readings.json (H*) and
+and demo-web-v1 (W1_job.zip, W3_job.zip: tripo/tripo.glb). Readings: analysis/understanding/readings.json (H*) and
 branch claude/demo-web's copy (W*), saved as data/track_f/readings.json.
 """
 from __future__ import annotations
@@ -41,14 +41,10 @@ warnings.filterwarnings("ignore")
 DATA = ROOT / "data" / "track_f"
 OUT = ROOT / "analysis" / "track_f"
 SAMPLES = ("H1", "H2", "H3", "H6", "W1", "W2", "W3")
-DESIGNER = ("H1", "H2", "H3", "H6")
 US = 7.0
 ID_US7 = 11.63 + 0.8128 * US
 
 F1_TOL = 0.05
-F2_COUNT_MIN = 1.5
-F2_CENTRE = 0.5
-F2_PATH = 0.3
 F4_DEG = 2.0
 
 
@@ -249,10 +245,8 @@ def _glb(key):
 
 def prep(keys=SAMPLES):
     """job.load_glb -> step_repair -> step_canonicalise (tools/design_intent_run.sketch) at US 7, cached as
-    data/track_f/canon/<K>.ply; the designer files through pipeline.canonicalise as <K>.designer.ply."""
+    data/track_f/canon/<K>.ply."""
     import design_intent_run as R
-    import pipeline
-    import score_phase0 as S0
     (DATA / "canon").mkdir(parents=True, exist_ok=True)
     for k in keys:
         if not (DATA / "canon" / f"{k}.ply").exists():
@@ -265,10 +259,6 @@ def prep(keys=SAMPLES):
                 except Exception as e2:  # noqa: BLE001
                     rep["fallback_error"] = f"{type(e2).__name__}: {e2}"
             (DATA / "canon" / f"{k}.prep.json").write_text(json.dumps(rep, indent=1, default=str))
-        if k in DESIGNER and not (DATA / "canon" / f"{k}.designer.ply").exists():
-            m, rep = pipeline.canonicalise(S0.load_target(S0.TARGET[k]))
-            m.export(DATA / "canon" / f"{k}.designer.ply")
-            (DATA / "canon" / f"{k}.designer.json").write_text(json.dumps(rep, default=str))
         print(k, "ready", flush=True)
 
 
@@ -346,91 +336,10 @@ def fit_sample(key, use_photo=False):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# F2: the sketch vs the designer's file
-# ---------------------------------------------------------------------------------------------------------
-
-def _path_err(pa, pb, heads):
-    """Band path difference between two profiles (same bins): the centre line, as its height over each piece's own
-    bore (mean radius - r0) and its axial centre, per 5 deg bin outside both heads (plus 10 deg); T and W for the
-    record."""
-    th = np.asarray(pa.theta)
-    reach = max(heads) + 10
-    ok = np.abs(th) > reach
-    ra = (np.asarray(pa.r_in) + np.asarray(pa.r_out)) / 2 - pa.r0
-    rb = (np.asarray(pb.r_in) + np.asarray(pb.r_out)) / 2 - pb.r0
-    ok &= np.isfinite(ra) & np.isfinite(rb)
-    if not ok.any():
-        return {"bins": 0}
-    dr = np.abs(ra - rb)[ok]
-    dy = np.abs(np.asarray(pa.y_mid) - np.asarray(pb.y_mid))[ok]
-    dt = np.abs(np.asarray(pa.t) - np.asarray(pb.t))[ok]
-    dw = np.abs(np.asarray(pa.w) - np.asarray(pb.w))[ok]
-    return {"bins": int(ok.sum()), "from_deg": reach, "r_mid": float(dr.max()), "y_mid": float(dy.max()),
-            "max": float(max(dr.max(), dy.max())), "t_max": float(dt.max()), "w_max": float(dw.max()),
-            "r_mid_p50": float(np.median(dr)), "y_mid_p50": float(np.median(dy)),
-            "worst_deg": float(th[ok][int(np.argmax(np.maximum(np.abs(ra - rb)[ok], dy)))])}
-
-
-def run_f2():
-    """The sketch is brought to the designer's finger size the way the engine resizes a ring (shank.resize_ring:
-    the head rigid, lifted with the bore; the band's section unchanged): stones move by the change of the bore radius
-    along +Z, sizes stay in mm, the band is compared as its height over the bore."""
-    import trimesh
-    from cad import fit as F
-    truth = json.loads((OUT / "designer_truth.json").read_text())
-    rows = []
-    for k in DESIGNER:
-        f, rep = fit_sample(k)
-        t = truth[k]
-        lift = (t["id_mm"] - f.id_mm) / 2
-        dm = trimesh.load(DATA / "canon" / f"{k}.designer.ply", force="mesh")
-        dp, _, _ = F.samples(dm)
-        dprof = F.profile(dp, t["id_mm"])
-        dhead = F.head_sector(dprof, dp)
-        sm, _ = load_sketch(k)
-        if f.symmetry.get("frame_turn_deg"):  # the fit's own mirror frame
-            from cad.fit import _turn_y
-            sm = _turn_y(sm, f.symmetry["frame_turn_deg"])
-        spts, _, _ = F.samples(sm)
-        best = None
-        for flip in (1, -1):  # the canonical frame leaves the finger axis' sign open: front/back
-            q = spts * [flip, flip, 1]
-            sprof = F.profile(q, f.id_mm)
-            e = _path_err(sprof, dprof, (f.head.left_deg, f.head.right_deg, dhead.left_deg, dhead.right_deg))
-            if best is None or e.get("max", 9) < best[1].get("max", 9):
-                best = (flip, e)
-        flip, path = best
-        big = [s for s in f.stones if min(s.size_mm) >= F2_COUNT_MIN]
-        T = [s for s in t["stones"]]
-        cerr = []
-        if T and big:
-            from scipy.optimize import linear_sum_assignment
-            A = np.array([s["position"] for s in T])
-            B = np.array([(np.asarray(s.position) + [0, 0, lift]) * [flip, flip, 1] for s in big])
-            Dm = np.linalg.norm(A[:, None] - B[None], axis=2)
-            ri, ci = linear_sum_assignment(Dm)
-            cerr = [{"truth": T[i]["position"], "fit": B[j].round(3).tolist(), "err": float(Dm[i, j]),
-                     "size_truth": T[i]["size"], "size_fit": list(big[j].size_mm), "source": big[j].source,
-                     "tol": T[i]["tol_mm"]} for i, j in zip(ri, ci)]
-        row = {"key": k, "flip": flip, "lift_mm": round(lift, 4), "count_truth": len(T),
-               "count_fit": len(big), "count_ok": len(big) == len(T), "centres": cerr,
-               "centre_max": max((c["err"] for c in cerr), default=0.0), "path": path,
-               "fit_stones": [{"g": s.group, "shape": s.shape, "size": list(s.size_mm), "source": s.source}
-                              for s in f.stones]}
-        row["pass"] = (row["count_ok"] and row["centre_max"] <= F2_CENTRE and path.get("max", 9) <= F2_PATH)
-        print(k, json.dumps({kk: v for kk, v in row.items() if kk != "fit_stones"}, default=float), flush=True)
-        rows.append(row)
-    _dump("f2", rows)
-    return rows
-
-
-# ---------------------------------------------------------------------------------------------------------
-# F2 as amended on #293 (comment 6446864185): F2a the fit against the sketch's own geometry, F2b centre-class
-# stones (>= 2.5 mm) against the designer
+# F2a: the fit against the sketch's own geometry (#293, comment 6446864185)
 # ---------------------------------------------------------------------------------------------------------
 
 F2A_TOL = 0.1
-F2B_MIN = 2.5
 F2A_SHIFT = (0.0, 0.3, 0.0)  # the sketch moved along the finger axis (the frame's free direction)
 
 
@@ -550,24 +459,6 @@ def run_f2a(keys=SAMPLES):
         print(k, json.dumps(row, default=float), flush=True)
         rows.append(row)
     _dump("f2a", rows)
-    return rows
-
-
-def run_f2b():
-    """Centre-class stones (>= 2.5 mm) against the designer: count exact, centres within 0.5 mm (the comparison of
-    run_f2, the sketch brought to the designer's finger size with the head rigid)."""
-    rows = []
-    for r in json.loads((OUT / "f2.json").read_text()):
-        truth = [c for c in json.loads((OUT / "designer_truth.json").read_text())[r["key"]]["stones"]
-                 if min(c["size"]) >= F2B_MIN]
-        fit_big = [s for s in r["fit_stones"] if min(s["size"]) >= F2B_MIN]
-        cen = [c for c in r["centres"] if min(c["size_truth"]) >= F2B_MIN]
-        row = {"key": r["key"], "count_truth": len(truth), "count_fit": len(fit_big),
-               "centre_max": max((c["err"] for c in cen), default=0.0), "centres": cen}
-        row["pass"] = row["count_truth"] == row["count_fit"] and row["centre_max"] <= F2_CENTRE
-        print(row, flush=True)
-        rows.append(row)
-    _dump("f2b", rows)
     return rows
 
 
@@ -722,17 +613,6 @@ def run_f4(n_synth=24):
             rows.append({"id": key, "kind": "sketch, turned", "turn_deg": deg, "err_deg": round(e, 3),
                          "base_plane_deg": base["plane_deg"], "pass": e <= F4_DEG})
             print(rows[-1], flush=True)
-        if key in DESIGNER:  # the sketch's plane vs the designer's own
-            dm = trimesh.load(DATA / "canon" / f"{key}.designer.ply", force="mesh")
-            dn = np.asarray(F.mirror_plane(dm)["plane_normal"])
-            e = math.degrees(math.acos(min(1.0, abs(float(dn @ np.asarray(base["plane_normal"]))))))
-            # for the record, not the bar: each file's canonical frame comes from its own head direction, so this
-            # is the job's frame difference (H1's sketch sits 7.3 deg turned, band and head alike); fit measures the
-            # sketch in its own mirror frame (symmetry.frame_turn_deg), the frame the designer's file is built in
-            rows.append({"id": key, "kind": "sketch vs designer", "err_deg": round(e, 3),
-                         "sketch_deg": base["plane_deg"], "designer_deg": round(math.degrees(math.atan2(dn[2], dn[0])), 3),
-                         "info": True, "pass": True})
-            print(rows[-1], flush=True)
     _dump("f4", rows)
     return rows
 
@@ -772,13 +652,6 @@ def table() -> str:
                    f"{s['pass']}/{s['pieces']} pieces; {s['stones']} stones, count exact on {s['found_exact_count']}; "
                    f"centre max {s['centre_max']:.4f}, size max {s['size_max']:.4f}; path max {s['path_max']:.4f} mm "
                    f"on {s['path_pieces']} bands | {'✅' if s['pass'] == s['pieces'] and s['pieces'] >= 100 else '❌'} |")
-    f2 = load("f2")
-    if f2:
-        cells = "; ".join(f"{r['key']} count {r['count_fit']}/{r['count_truth']}, centre {r['centre_max']:.2f}, "
-                          f"path {r['path'].get('max', float('nan')):.2f}" for r in f2)
-        out.append(f"| F2 (superseded by F2a/F2b, #293) | Tripo sketch vs designer (H1, H2, H3, H6) | count exact "
-                   f"(>= 1.5 mm), centres <= 0.5, path <= 0.3 mm | {cells} | for the record "
-                   f"({'✅' if all(r['pass'] for r in f2) else '❌'}) |")
     f2a = load("f2a")
     if f2a:
         out.append("| F2a | the fit vs the sketch itself (7 samples), stones the sketch still shows as stones (melted "
@@ -787,12 +660,6 @@ def table() -> str:
                                f"({r.get('melted', 0)} melted left to F3; found again {r['repeat_matched']}/"
                                f"{r['stones_read']})" for r in f2a)
                    + f" | {'✅' if all(r['pass'] for r in f2a) else '❌'} |")
-    f2b = load("f2b")
-    if f2b:
-        out.append("| F2b | centre-class stones (>= 2.5 mm) vs the designer (H1, H2, H3, H6) | count exact, centres "
-                   "<= 0.5 mm | " + "; ".join(f"{r['key']} {r['count_fit']}/{r['count_truth']}"
-                                              + (f", {r['centre_max']:.2f}" if r['count_truth'] else "") for r in f2b)
-                   + f" | {'✅' if all(r['pass'] for r in f2b) else '❌'} |")
     f3 = load("f3")
     if f3:
         syn = f3["synthetic"]
@@ -805,14 +672,11 @@ def table() -> str:
     if f4:
         sy = [r for r in f4 if r["kind"] == "synth"]
         tu = [r for r in f4 if r["kind"] == "sketch, turned"]
-        vd = [r for r in f4 if r["kind"] == "sketch vs designer"]
         asym = [r for r in f4 if r["kind"] == "synth, not mirror symmetric"]
         out.append(f"| F4 | mirror plane | <= 2 deg | synth {sum(r['pass'] for r in sy)}/{len(sy)} ({len(asym)} not mirror "
                    f"symmetric left out) (max "
                    f"{max(r['err_deg'] for r in sy):.2f}); sketches turned {sum(r['pass'] for r in tu)}/{len(tu)} (max "
-                   f"{max(r['err_deg'] for r in tu):.2f}); sketch vs designer "
-                   + ", ".join(f"{r['id']} {r['err_deg']:.1f}" for r in vd)
-                   + f" deg (canonical frames, for the record) | {'✅' if all(r['pass'] for r in f4) else '❌'} |")
+                   f"{max(r['err_deg'] for r in tu):.2f}) | {'✅' if all(r['pass'] for r in f4) else '❌'} |")
     f5 = load("f5")
     if f5:
         out.append("| F5 | builder parameters on the 7 samples | all measured, none hand-filled | "
@@ -823,7 +687,7 @@ def table() -> str:
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["prep", "f1", "f2", "f2a", "f2b", "f3", "f4", "f5", "table"])
+    ap.add_argument("stage", choices=["prep", "f1", "f2a", "f3", "f4", "f5", "table"])
     ap.add_argument("--n", type=int, default=140)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--only")
@@ -833,8 +697,8 @@ def main(argv=None):
     elif a.stage == "f1":
         rows = run_f1(a.n, a.jobs, a.only.split(",") if a.only else None)
         print(json.dumps(summary_f1(rows), indent=1))
-    elif a.stage in ("f2", "f2a", "f2b", "f3", "f4", "f5"):
-        {"f2": run_f2, "f2a": run_f2a, "f2b": run_f2b, "f3": run_f3, "f4": run_f4, "f5": run_f5}[a.stage]()
+    elif a.stage in ("f2a", "f3", "f4", "f5"):
+        {"f2a": run_f2a, "f3": run_f3, "f4": run_f4, "f5": run_f5}[a.stage]()
     if a.stage != "prep":
         t = table()
         (OUT / "TABLE.md").write_text(t + "\n")

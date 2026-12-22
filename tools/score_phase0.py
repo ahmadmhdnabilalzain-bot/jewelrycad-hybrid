@@ -1,16 +1,8 @@
-"""Phase 0 reveal + score: AI mesh vs sealed designer target.
-
-usage: uv run python tools/score_phase0.py [--only H1,H2] [--provider tripo] [--variant pre]
-Run ONLY after every design of the run is generated (blind protocol): all 7 for the Phase 0 baseline, or every
-id in --only (Phase 0b ran the 4 rings).
-Meshes come from phase0/<provider>/ (baseline) or phase0b/<variant>/; scores go to phase0/scores_<provider>/ or
-phase0b/scores_<variant>/.
-Scale is matched to the target (bbox diagonal), so scores measure shape, not size: in the real pipeline
-size comes from the ring size / spec, not from the AI mesh.
+"""Shape comparison of two meshes (Phase 0, analysis/PHASE0_RESULTS.md): `align`, `score`, `overlay`, `planar_sheet`,
+and `load_target`, the one function that reads a holdout designer file (launch gate part C, after the engine's side is
+finished). H1-H7 are spent (tools/holdout.py): what they score is a development number, never a blind test.
 """
 import itertools
-import json
-import sys
 import zipfile
 from pathlib import Path
 
@@ -23,7 +15,6 @@ TARGETS = ROOT / 'data' / 'holdout' / 'targets'  # from release blind-holdout-v1
 TARGET = {'H1': 'Rng083A.stl', 'H2': '1 (165).stl', 'H3': '1 (240).stl', 'H4': 'GLBR-0023.stl',
           'H5': '12#10013P.stl', 'H6': 'princess-cut-diamond-engagement-ring-cad-model20260909-1-cvllzt.zip',
           'H7': '001.stl'}
-N = 100000  # sampling floor: identical shapes score chamfer ≈0.11 mm at 20k points, lower at 100k
 
 
 def load_target(name):
@@ -120,44 +111,3 @@ def planar_sheet(mesh, n=60000, seed=0, iters=400):
     c = pts[best_inl] - pts[best_inl].mean(0)
     span = np.ptp(c @ np.linalg.svd(c, full_matrices=False)[2][0]) / diag
     return {'sheet_area_frac': round(best / len(pts), 3), 'sheet_span': round(float(span), 3)}
-
-
-def mesh_dir(provider, variant):
-    return ROOT / 'phase0' / provider if variant == 'base' else ROOT / 'phase0b' / variant
-
-
-def run(hid, provider, variant='base'):
-    ai = trimesh.load(mesh_dir(provider, variant) / f'{hid}.glb', force='mesh')
-    tg = load_target(TARGET[hid])
-    a = trimesh.sample.sample_surface(ai, N, seed=0)[0]
-    b = trimesh.sample.sample_surface(tg, N, seed=0)[0]
-    rms = lambda p: np.sqrt(((p - p.mean(0)) ** 2).sum(1).mean())  # rotation-independent size
-    scale = rms(b) / rms(a)
-    a, _ = align(a * scale, b)
-    res = {'id': hid, 'provider': provider, 'variant': variant, 'target_extents_mm': np.round(tg.extents, 2).tolist(),
-           'ai_scale_factor': round(float(scale), 5),
-           'ai_triangles': len(ai.faces), 'ai_watertight': bool(ai.is_watertight),
-           'ai_components': len(ai.split(only_watertight=False)), **planar_sheet(ai), **score(a, b)}
-    out = ROOT / 'phase0' / f'scores_{provider}' if variant == 'base' else ROOT / 'phase0b' / f'scores_{variant}'
-    out.mkdir(parents=True, exist_ok=True)
-    overlay(a, b, out / f'{hid}_overlay.png',
-            f'{hid} {provider} {variant}: chamfer {res["chamfer_mm"]} mm, F@0.5 {res["f@0.5"]}')
-    (out / f'{hid}.json').write_text(json.dumps(res, indent=1))
-    print(json.dumps(res))
-    return res
-
-
-if __name__ == '__main__':
-    args = sys.argv[1:]
-    provider = args[args.index('--provider') + 1] if '--provider' in args else 'tripo'
-    variant = args[args.index('--variant') + 1] if '--variant' in args else 'base'
-    only = args[args.index('--only') + 1] if '--only' in args else None
-    ids = only.split(',') if only else list(TARGET)
-    # the run's own set must be complete: all 7 for the baseline (no target revealed until all exist), or every
-    # requested id for a variant run on a subset
-    need = list(TARGET) if variant == 'base' else ids
-    missing = [h for h in need if not (mesh_dir(provider, variant) / f'{h}.glb').exists()]
-    if missing:
-        sys.exit(f'blind protocol: generate all first; missing {missing}')
-    for h in ids:
-        run(h, provider, variant)

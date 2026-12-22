@@ -37,7 +37,6 @@ usage (tools/launch_gate.py c-* subcommands, .github/workflows/launch-gate.yml p
 from __future__ import annotations
 
 import json
-import os
 import shutil
 import subprocess
 import sys

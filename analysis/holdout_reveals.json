@@ -1,0 +1,13 @@
+{
+ "about": "Every reveal of a sealed holdout set (tools/holdout.py). Rows are only added.",
+ "reveals": [
+  {
+   "set": "blind-holdout-v1",
+   "ids": ["H1", "H2", "H3", "H4", "H5", "H6", "H7"],
+   "date": "2026-10-20",
+   "engine_sha": null,
+   "archive_sha256": null,
+   "why": "scored in phases 0, 0b, 3 and 4 and in the design-intent rounds; rules were changed after those scores"
+  }
+ ]
+}
