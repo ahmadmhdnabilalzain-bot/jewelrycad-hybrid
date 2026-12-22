@@ -1,5 +1,5 @@
 # CB13: intaglio signet ring with a sunk trench, 18k yellow, US 8 (third round, drawing traced as areas)
-1. Both versions sign off castable: standard 12.97 g, lightweight 11.97 g as cast. Not yet judged; round 2 was judged NOT the same piece.
+1. Both versions sign off castable: standard 12.97 g, lightweight 11.97 g as cast. All three rounds were judged NOT the same piece.
 2. Every letter, the skull, both crowns and the banners are closed areas with the photo's own widths, taken from the straightened photo.
 3. Depth, mm from the rim's lip, asked / measured in the STL: trench -0.80 / -0.80; medallion +0.34 / +0.34; medallion over trench floor 1.14 / 1.14; letters, skull, crowns 0.38 / 0.38 deep; banner lines 0.27 / 0.27 deep.
 4. Read on the photo: the trench floor lies about 1.0 or more under the medallion. The exact 1.14 and all engraving depths are decided.
