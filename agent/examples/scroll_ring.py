@@ -2,6 +2,8 @@
 
     python agent/examples/scroll_ring.py photo.png out/          # from the repository's root, engine environment
 
+`build(photo)` is the contract every agent/pieces/<id>/build.py follows (engine/bench/piece.py).
+
 It shows the method of agent/METHOD.md: find the camera, trace on the photo, build in casting gauges, compare, sign off.
 """
 from __future__ import annotations
@@ -15,6 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'engine'))
 import export
 import seats
 from bench import camera, checklist, look, trace, wires
+from bench.piece import Piece
+from final_check import ReadStones
 
 BORE = 17.35                                    # US 7
 SCROLL = trace.Finger(9.66)                     # the wires' middle: they ride on the band, as the photo shows
@@ -57,7 +61,7 @@ def tube(cam) -> tuple[np.ndarray, float, float]:
     return np.array([s, v]), BORE / 2 + h, float(np.abs(miss([s, v, h])).max())
 
 
-def build(cam, step: float = 0.04):
+def solid(cam, step: float = 0.04):
     band = wires.RingBand(BORE, width=1.05, thickness=1.0, back_width=1.25, back_thickness=1.10)
     metal = wires.solid(SCROLL, curves(cam), band, fillet=0.12, step=step)
     (s, v), rim, _ = tube(cam)
@@ -72,19 +76,25 @@ def build(cam, step: float = 0.04):
     return seats.manifold_to_trimesh(man), [gem]
 
 
+def build(photo) -> Piece:
+    cam = camera.fit_ring(camera.photo_mask(photo), BORE, FOOT, TOP, ignore=[(400, 0, 2212, 760)])[0]
+    metal, gems = solid(cam)
+    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg230')
+    return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)])   # one diamond on the photo
+
+
 def main(photo: str, out: str) -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    cam = camera.fit_ring(camera.photo_mask(photo), BORE, FOOT, TOP, ignore=[(400, 0, 2212, 760)])[0]
+    piece = build(photo)
+    cam = piece.camera
     print('camera', cam.overlap, cam.band)
     look.wires_over(photo, cam, SCROLL, curves(cam)).save(out / 'wires.png')
-    metal, gems = build(cam)
-    over = look.outline(photo, cam, metal)
+    over = look.outline(photo, cam, piece.metal)
     over['image'].save(out / 'outline.png')
-    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='scroll_ring')
-    rep = checklist.sign_off(metal, gems, order, out)
+    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones)
     print('outline', over['overlap'], '| castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'])
-    views = look.render(metal, [export.gem_mesh(g) for g in gems], cam, out / 'views', 'rose')
+    views = look.render(piece.metal, look.gems(piece.stones), cam, out / 'views', 'rose')
     look.sheet(photo, views).save(out / 'sheet.png')
     return 0 if rep['castable'] else 1
 

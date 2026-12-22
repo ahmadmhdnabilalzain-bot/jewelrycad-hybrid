@@ -265,12 +265,9 @@ def _base_judgment(design_id: str, kind: str) -> dict | None:
 
 
 def detail_reading_for(design_id: str) -> dict | None:
-    """The design's recorded fine-detail reading (analysis/fine_detail/readings.json, #76) when it is marked for the
-    job ("job": true: its rebuild was judged better than the AI's form, CB13); else None and the job keeps the
-    AI's own fine detail."""
-    import fine_detail
-    rd = fine_detail.recorded_reading(design_id)
-    return rd if rd and rd.get('job') else None
+    """The design's recorded fine-detail reading, by the customer job's own rule (engine/detail_reading.py)."""
+    import detail_reading
+    return detail_reading.recorded(design_id)
 
 
 def pick_stone(spec, karat=KARAT) -> str:

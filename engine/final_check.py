@@ -317,7 +317,12 @@ class Band:
 
     @property
     def width(self) -> np.ndarray:
-        half = 0.5 * self.per_angle[:, None]
+        """The extent along the finger of the metal at least half as deep as the band. A claw leg or post running
+        far deeper than the band must not raise that bar, or the width read is the leg's (H6: 0.3 mm), so the depth
+        is the angle's own, never more than the band's usual (median) depth."""
+        solid = self.per_angle[self.per_angle > 0]
+        usual = float(np.median(solid)) if len(solid) else 0.0
+        half = 0.5 * np.minimum(self.per_angle, usual)[:, None]
         return ((self.thickness >= half) & (self.thickness > 0)).sum(1) * RAY_STEP_MM
 
     @property

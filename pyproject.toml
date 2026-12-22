@@ -12,6 +12,7 @@ dependencies = [
     "numpy>=2.4.6",
     "onnxruntime>=1.31.0",
     "pillow>=13.0.0",
+    "python-bidi>=0.6.12",
     "pyyaml>=6.0",
     "reportlab>=5.0.1",
     "requests>=2.34.2",
@@ -21,4 +22,5 @@ dependencies = [
     "scipy>=1.17.1",
     "shapely>=2.2.0",
     "trimesh>=5.1.1",
+    "uharfbuzz>=0.57.0",
 ]

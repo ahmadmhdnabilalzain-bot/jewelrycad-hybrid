@@ -65,10 +65,12 @@ def assembly_failures(order: Order, assembly) -> list[str]:
     return [f'assembly: {f}' for f in failures]
 
 
-def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, assembly=None) -> dict:
+def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
+             assembly=None) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO (None:
-    the stones as built, which cannot find a stone that was left out, so the report says so). assembly: the separate
-    bodies of a bracelet and how they hold each other (cad.bracelets.model.Piece); `metal` is its parts together."""
+    the stones as built, which cannot find a stone that was left out, so the report says so). findings: bought parts in
+    place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
+    and how they hold each other (cad.bracelets.model.Piece); `metal` is its parts together."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
@@ -79,7 +81,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         meta['inner_diameter_mm'] = order.inner_diameter_mm
     if order.length_mm:
         meta['length_mm'] = order.length_mm
-    files = export.deliver(out_dir, metal, list(stones), meta)
+    files = export.deliver(out_dir, metal, list(stones), meta, findings=findings)
     grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
     exp = final_check.Expected(
         order.kind, order.bodies, order.inner_diameter_mm, order.karat, order.colour,
