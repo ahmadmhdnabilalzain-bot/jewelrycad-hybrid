@@ -15,7 +15,10 @@ cut-out photo (with alpha), save it, and measure everything through it. A number
 4. Accept only with `overlap` >= 0.95, a small `head_lean_deg` and `click_miss_mm` under about 0.3, then look at
    `camera.band_over(photo, cam, bore)`. A low overlap is not raised as an error: check it.
 5. Flared shanks and signets usually fail. Do not trace through such a camera.
-6. The fitted band width reads low (8 to 13 % on two photos). It is not the width to build.
+6. **Then `camera.refine` on the first coarse build** (or the clay): it turns, shifts and also finds how far away the lens
+   was, in seconds. It is needed for every piece with a tall head: from a lens taken too far away a head looks up to 14 % too
+   small on its band, and a true build is read as "wrong proportions". Trace again through the result, or measure what moved.
+7. The fitted band width reads low (8 to 13 % on two photos). It is not the width to build.
 
 ## 2. Camera of a flat piece
 

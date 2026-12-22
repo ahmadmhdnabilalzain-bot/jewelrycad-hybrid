@@ -21,6 +21,7 @@ from skimage import measure
 
 from .camera import Camera
 from .clay import Clay, Line, _from_mesh, _moved, _near_surface, _unit
+from .even_skin import smooth
 
 LEAVE_MM = 0.6           # metal under a cell's floor (bench.clay.LEFT_MM)
 LEAST_WEB = 0.45         # mm: a cell that leaves less metal than this somewhere is not cut there
@@ -148,8 +149,8 @@ def webs(before: trimesh.Trimesh, after: trimesh.Trimesh,
     if not real.any():
         return [], None
     found = [b.lo + np.array(c) * b.step for c in ndimage.center_of_mass(new, lab, np.flatnonzero(real))]
-    reach = ndimage.distance_transform_edt(~real[lab]) * b.step - least
-    return found, Clay(reach.astype(np.float32), b.lo, b.step).mesh()
+    reach = ndimage.gaussian_filter(ndimage.distance_transform_edt(~real[lab]) * b.step, 2.0) - least   # no grid steps
+    return found, smooth(Clay(reach.astype(np.float32), b.lo, b.step).mesh())
 
 
 def exact_cells(metal: trimesh.Trimesh, clay: Clay, cam: Camera, mm: np.ndarray, depth: float, spare=(),

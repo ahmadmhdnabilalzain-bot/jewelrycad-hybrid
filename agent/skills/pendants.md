@@ -72,3 +72,28 @@ Mistakes already made:
 - Merge facets at 0.0005 mm: at 0.002 mm the skin's facets grew past the printer's 0.1 mm.
 - Size: a piece over a million facets takes its sign-off a quarter of an hour and several GB. Check stones, links and
   `quality.gate` on their own first.
+
+## CB15: a flat figure, one enamelled relief over a hollow back
+
+- **Tool:** `bench.heightmap`. One front height map and one back height map on the photo's own pixels, closed into one skin.
+  Good for a cameo, a plaque, a profile. Not for undercuts: rings, pins and loose parts are exact CAD, added afterwards.
+- **Outline and openings come from the photo's black cloth**, then every opening is confirmed on the back photo. Dark shadows
+  inside the gold look the same as cloth.
+- **`belly` gives each lock its own roundness.** Heights at the seams decide which lock lies over which; one photo does not
+  tell them, so write them down as decisions.
+- **`scales` reads a hundred petals or leaves**: place, size and direction from the photo, a clean dome as form. Clicked
+  flower hearts turn the petals round them into flowers. Never carve the photo's brightness itself: that is noise in gold.
+- **Even wall:** `under` measures it square to the skin. A back that is only "front minus 0.6" is too thin on slopes.
+- **Ring beside the centre of mass:** the wall may grow towards the ring's side. `pendant.tilt` turns the whole casting about
+  the ring's crest; a ring that is loose in a hook lets the body turn about the hook instead, which hangs further off. Work
+  that angle out yourself and report it.
+- **Bail of a leaning ring:** give the point under the ring's crest, not its middle, or the chain is tested against its flank.
+- **A loose ring cast in place:** scan its clearance to every body (0.3 mm or more) before the long run. A squarer oval clears
+  more than an ellipse of the same size.
+- **Enamel over relief:** lower the gold by the cell depth, divided by the slope, and let `tiles` fill between the two maps,
+  one body per tone. Cells of 0.25 mm are encrusted enamel, not champleve: say that a test firing comes first.
+- **Lightweight version** is the same build with a thinner wall: `versions.two_versions(piece, out, lighter=...)`.
+- **No switch in a height map.** A rim that was turned off inside a circle round an opening left a 0.14 mm fin on the circle;
+  the machines table refused the light version. Measure the distance with that opening filled instead.
+- Round the edge between side and back (0.16 mm): the sharp one failed the detail gate.
+- Run one heavy job at a time: a render beside other builds of this size ran the machine out of memory.

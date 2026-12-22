@@ -93,3 +93,4 @@ Rules for all: [RULES.md](RULES.md). Shared files (`engine/job.py`, `engine/cad/
 | [19](19_changes_and_reports.md) | Customer changes, casting reports, job-flow leftovers | new `engine/changes.py`, `engine/field_report.py`, `engine/escalate.py` |
 | [20](20_agent.md) | The jeweller agent: method, standard, tools, skills, exam | `agent/`, `engine/bench/`, `render/bench_look.py` |
 | [21](21_luxury.md) | Luxury and sculptural pieces: the hard set, two weights, machines, stone plan (ledger #80 to #84) | `agent/`, `engine/bench/` |
+| [22](22_rehearsal.md) | Dress rehearsal: a fresh session plays the agent on one never-seen photo, only the repo, one hour | `agent/pieces/<its name>/`; then the page or tool that failed it |
