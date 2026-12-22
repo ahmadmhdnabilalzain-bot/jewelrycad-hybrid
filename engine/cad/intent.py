@@ -41,6 +41,7 @@ import yaml
 import seat_rules as SR
 
 from cad import categories, coverage, end_heads as EH, row_head as RH, rows as RW
+from cad import shank_designs as SD
 from cad.types import PlanGap
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -2250,6 +2251,19 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     return it
 
 
+def designed_intent(it: DesignIntent, spec, rec, module, arch: str, report: list) -> DesignIntent:
+    """The intent of a ring a design module draws whole (cad.shank_designs): its elements and stones, graded as any."""
+    made = module.design(SD.Context(spec, rec, it.id_mm, it.karat, report))
+    it.elements, it.joints, it.stones, it.archetype = made.elements, made.joints, made.stones, arch
+    it.counts = coverage.counts(spec, made.stones)
+    it.missing = coverage.gaps(spec, made.elements, it.counts, made.stones)
+    complete_sides(it, spec, report)
+    it.notes += [w for w in rec.warnings]
+    it.expect = expectations(it, {"wb": made.band_w, "tb": made.band_t, "arms_fit": 1},
+                             {"top": made.top, "footprint": made.footprint})
+    return it
+
+
 def ring_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, karat: int = 18,
                 overrides: dict | None = None, stone_type: str | None = None) -> DesignIntent:
     """design_intent of a ring."""
@@ -2280,6 +2294,9 @@ def ring_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, kar
             import copy
             spec = copy.deepcopy(spec)
             spec.head.height_class = overrides["head_height"]
+    whole = SD.designer_for(spec)
+    if whole is not None:
+        return designed_intent(it, spec, rec, whole, arch, report)
     els, jts, binfo = band(spec, rec, fit, arch, report, overrides)
     hels, hjts, hst, hinfo = head(spec, rec, fit, arch, binfo, report, overrides)
     if hinfo.get("culet_pocket") and not any(e.template.endswith(".arm") for e in els):

@@ -43,6 +43,7 @@ import numpy as np
 from shank import PROFILE as S_PROFILE
 
 from cad import blend, categories, contour as K, coverage, end_heads as EH, row_head as RH
+from cad import shank_designs as SD
 from cad.types import Assembly, Part, PlanGap, StonePlacement
 
 log = logging.getLogger("cad.plan")  # each element as its build starts: cad.isolate names a crash by the last one
@@ -1597,6 +1598,13 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
     report: list = []
     asm = Assembly(meta={"report": report})
     dome = next((e for e in d["elements"] if e["template"] == "head.dome_pave"), None)
+    whole = next((e for e in d["elements"] if SD.builder_for(e["template"])), None)
+    if whole is not None:
+        for e in d["elements"]:
+            log.info("%s (%s)", e["name"], e["template"])
+            asm.add(*SD.builder_for(e["template"]).build(d, e, karat))
+            report.append({"element": e["name"], "built": e["template"]})
+        return asm
     log.info("the bands")
     bands = [build_dome(d, dome, karat, report)] if dome else build_bands(d, report)
     asm.add(*bands)
