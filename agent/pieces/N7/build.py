@@ -197,7 +197,8 @@ def main(photo: str, out: str) -> int:
     over['image'].save(out / 'outline.png')
     print('faces', len(piece.metal.faces), 'outline', over['overlap'], flush=True)
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones,
-                             findings=piece.findings, assembly=piece.assembly)
+                             findings=piece.findings, assembly=piece.assembly,
+                             as_set=piece.as_set)
     print(json.dumps({k: rep[k] for k in ('castable', 'failing', 'notes', 'grams')}, indent=1), flush=True)
     views = look.render(piece.shown().metal, look.gems(piece.stones), piece.camera, out / 'views', 'yellow')
     look.sheet(photo, views).save(out / 'sheet.png')

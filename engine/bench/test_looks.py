@@ -108,6 +108,19 @@ def test_the_picture_shows_the_colours():
     assert stone[1] > 1.15 * stone[0], stone
 
 
+def test_a_painted_mesh_keeps_its_own_colours():
+    """Red left, blue right, running into each other: the picture shows it, with a plain metal beside it."""
+    p, plate = plaque(), box((12, 8, 1), (0, 0, 2)).subdivide_to_size(.5)
+    k = np.clip(plate.vertices[:, 0] / 12 + .5, 0, 1)[:, None]
+    plate.visual.vertex_colors = np.c_[(1 - k) * (200, 30, 30) + k * (30, 30, 200), np.full(len(k), 255)].astype(np.uint8)
+    with tempfile.TemporaryDirectory() as d:
+        views = look.render(p.metal, [], p.camera, d, views=('photo',), size=240, extras=[('enamel_painted', plate)])
+        im = np.asarray(Image.open(views['photo']).convert('RGB').resize((240, 160)), float)
+    left, middle, right = (im[76:84, x - 4:x + 4].mean((0, 1)) for x in (20, 120, 220))
+    assert left[0] > 2 * left[2] and right[2] > 2 * right[0], (left, right)
+    assert left[0] > middle[0] > right[0] and left[2] < middle[2] < right[2], (left, middle, right)
+
+
 def test_the_photo_tells_its_room():
     """Bright metal all over: a light tent. Black reflections or a dark stone over a good part of it: a studio."""
     im = np.zeros((200, 300, 4), np.uint8)
