@@ -22,17 +22,19 @@ import library  # noqa: E402
 
 GOLD = {'yellow': (1.0, .72, .33), 'rose': (.93, .62, .48), 'white': (.88, .88, .87)}       # as the pictures draw it
 PLATING = {'rhodium': GOLD['white'], 'black_rhodium': (.075, .075, .08), 'yellow_gold': GOLD['yellow'],
-           'rose_gold': GOLD['rose'], 'oxidised': (.022, .021, .020), 'antiqued': (.095, .055, .030)}
-ROUGH = {'oxidised': .42, 'antiqued': .40}                     # soft black, never a mirror; every other metal is polished
+           'rose_gold': GOLD['rose'], 'oxidised': (.022, .021, .020), 'antiqued': (.095, .055, .030),
+           'satin_yellow': GOLD['yellow']}
+ROUGH = {'oxidised': .42, 'antiqued': .40, 'satin_yellow': .30}   # soft, never a mirror; every other metal is polished
 POLISHED = .08
 AFTER = {'oxidised': 'blackened in the recesses, the raised parts rubbed bright again',
+         'satin_yellow': 'brushed to a satin, not mirror polished',
          'antiqued': 'brown patina left in the recesses, the raised parts rubbed bright again'}   # what the workshop does, where it
 #                                                                                           is not a plating
 ENAMEL = {'black': (.006, .006, .007), 'white': (.80, .79, .76), 'red': (.36, .012, .012), 'green': (.01, .12, .045),
           'blue': (.012, .03, .22), 'light_blue': (.12, .38, .60), 'turquoise': (.03, .42, .43), 'pink': (.72, .22, .30),
           'orange': (.68, .15, .02), 'yellow': (.76, .48, .03), 'brown': (.09, .032, .012), 'grey': (.20, .20, .21),
           # painted and encrusted enamel runs through a scale of tones: pale on the raised parts, dark in the hollows
-          'ice_blue': (.47, .61, .80), 'sky_blue': (.31, .46, .70), 'cornflower': (.19, .33, .58), 'denim_blue': (.10, .19, .42),
+          'ice_blue': (.53, .69, .88), 'sky_blue': (.33, .50, .76), 'cornflower': (.19, .33, .58), 'denim_blue': (.10, .19, .42),
           'navy': (.030, .065, .21), 'midnight': (.007, .012, .035), 'forest_green': (.009, .035, .013), 'moss_green': (.045, .075, .040),
           'clear_flux': (.26, .23, .11)}                                  # clear over gold: the metal shows through
 SEEN_THROUGH = library.GEM_COLOUR_MM          # mm of stone behind a facet's colour: its own depth, matched by eye

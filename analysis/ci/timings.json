@@ -25,6 +25,7 @@
   "engine/test_bench_facets.py": 5,
   "engine/test_rays.py": 5,
   "engine/test_bench_even_skin.py": 8,
+  "engine/test_bench_heightmap.py": 10,
   "engine/test_bench_prism_views.py": 4,
   "engine/test_gem_box.py": 4,
   "engine/test_bilateral_blocks.py": 60,

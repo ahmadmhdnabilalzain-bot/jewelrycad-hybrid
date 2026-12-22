@@ -55,6 +55,8 @@ def test_enamel_runs_from_pale_to_dark_and_old_gold_is_brown():
     assert light('enamel_moss_green') > light('enamel_forest_green')
     red, green, blue = finish.material('antiqued')['Base Color'][:3]
     assert red > green > blue and finish.material('antiqued')['Roughness'] > finish.POLISHED and 'patina' in finish.AFTER['antiqued']
+    assert finish.material('satin_yellow')['Base Color'] == finish.material('yellow')['Base Color']
+    assert finish.material('satin_yellow')['Roughness'] > finish.POLISHED and 'satin' in finish.AFTER['satin_yellow']
 
 
 def test_a_plated_area_is_cut_out_exactly():
