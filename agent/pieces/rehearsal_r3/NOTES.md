@@ -1,19 +1,18 @@
 # rehearsal_r3: pair of granulated hoop earrings with domed rows (18k yellow, 14 x 17 mm)
 
 ## Next
-1. **The card is not passed on the delivered files: 1 of 3.** Two WRONG things to correct:
-   the arm's blunt end above the disc (the ear gap; it shows from the photo's camera), and the crosswise band of big domes
-   missing above the granules, with the bulb reading narrower for it.
-2. Granules: break the regular grid. Disc rim: round beads, not radial ribs.
-3. Hinge: the post, pin and seat are drawn by hand, **not proven to move or hold**. `bench.hoop_closure` was tried (commit
-   `da2e72e`, reverted): gap 203 to 265 degrees, hinge at the far end, disc relieved along the arm's sweep, swings free;
-   but its knuckles show in the photo's view. Hinge at the disc end: the gap's relief cuts the end in 5 pieces. A thicker
-   end, or a hinge hidden under the disc, is needed.
-4. Printers: five refuse a 0.07 mm V cut that slit filling does not touch. Likely cause, not tested: dome blend 0.07 mm.
-5. `bench.repeats` with `rows.json` (marks of the left earring, in `bench.cutout`'s pixels) names the missing neck row:
-   run it on every change to the domes, before a reader.
-6. `bench.crevices.close` takes about 9 minutes a casting of 1.4 M faces. Here it added 0.37 mm3 (5.8 mg) and castability did
-   not need it (round 1 was castable without). Still missing in the base: a fast, local version of it.
+1. **Round 4 passes the card, 2 of 3**, on the exact delivered files; standard 14.63 g, lightweight 10.04 g the pair. The
+   same design has moved between 2 of 3 and 1 of 3 before, so it is near the edge.
+2. All three readers: domes too small and too round (make them broader and flatter), granules in ruled rows, disc rim
+   smoother than the photo's teeth, hoop a little slim.
+3. `bench.repeats` passed those domes as large enough: its size figure overstates what a reader sees. Trust its rows and
+   places (`rows.json`), not its sizes, until it measures the rendered bump.
+4. Wearing: a soldered ear post on the back, leaning 50 degrees from the face so the front view does not show it. **Not
+   tried on an ear**; 5 to 7 g on a post needs a wide friction back. No hinge any more.
+5. Printers 4 of 10 accept it (casters 10 of 10). No slit filling (METHOD step 6): castable without.
+
+The text below describes rounds 1 to 3 (hinged post across a gap, slit filling); round 4 closed the hoop, added the
+crosswise dome row, round rim beads and shaken granules, and dropped both.
 
 ## What it is (read on the photo)
 Per earring: a thick oval hoop (superellipse section); single rows of low domes round both faces and two shorter rows on the
