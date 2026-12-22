@@ -213,7 +213,10 @@ def _manifold(mesh):
                                                tri_verts=np.asarray(mesh.faces, np.uint32)))
 
 
-def min_wall_estimate(mesh, samples=3000, seed=0, chunk=100):
+RAY_FACES = 12_000_000    # rays x faces in one go: session peaks of 7 GB on dense sculpted pieces came down to about 3
+
+
+def min_wall_estimate(mesh, samples=3000, seed=0):
     """Wall thickness between opposing walls, in mm: inward rays from area-weighted surface samples, kept only
     when the hit face faces back (normals within ~45° of anti-parallel), so rays that cross a fillet or run into
     an adjacent face at a concave corner do not count. Returns the 1st percentile (a robust minimum).
@@ -223,6 +226,7 @@ def min_wall_estimate(mesh, samples=3000, seed=0, chunk=100):
     n = mesh.face_normals[fi]
     o = pts - n * 1e-4
     out = []
+    chunk = int(np.clip(RAY_FACES // max(len(mesh.faces), 1), 8, 100))
     for i in range(0, len(o), chunk):
         loc, ri, ti = mesh.ray.intersects_location(o[i:i + chunk], -n[i:i + chunk], multiple_hits=False)
         keep = np.einsum('ij,ij->i', mesh.face_normals[ti], n[i:i + chunk][ri]) < -0.7
