@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-22 23:39 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-22 23:44 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -63,7 +63,7 @@ says why no lighter one is safe. Print the score from the records:
 | **Castable, not yet the same piece: 6** | CB01 (13.67 g; its record is not in git yet), CB04, CB10, CB16 (light version 18.40 g is castable), CB17, Met 450957 |
 | **Not castable today: 1** | CB02 (only the stone count: 365 built, 286 +-57 read from the photo) |
 | Dropped | CB19 |
-| Simple public pieces, signed and read again: 15 | 6 castable and the same piece: H5, N6, neck10010, rg154, rg173, ring008 (no lightweight versions yet); table with every fault: [SCOREBOARD.md](analysis/bench_complex/SCOREBOARD.md). N7 and glbr0031 have no room beside the stones for a claw that a setter can close: they are tried with the zirconia cast in place |
+| Public pieces outside the 24, read from their records: 19 | 7 done: H5, N6, neck10010 (4.03 / 3.84 g), rg154, rg173, ring008, rehearsal_r3 (14.63 / 10.04 g the pair); castable only 7; not signed 5. rehearsal_r1 is also castable in both weights with 3 of 3 readers: its light record only moves into the right file. Every fault: [SCOREBOARD.md](analysis/bench_complex/SCOREBOARD.md), or `python -m bench.finished --public` |
 
 The finished ones, as cast (18k, read from their records). A printer counts only when casting can also fill its kind of pattern: a
 wax printer is no use to a piece that fills from resin alone (`machines.usable_printers`). The DWS printer was
@@ -115,7 +115,7 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
   0 of 3 after 81 minutes. Earrings: castable in both weights after 23 minutes, but the
   first delivered files were the same piece for only 1 of 3; the fourth round (14.63 / 10.04 g the pair, 4 of 10 printers, all 10
   casters) has 2 of 3 on the delivered files, after about 225 minutes. The post behind the ear was never tried on an ear.
-  What was missing went into the tools (`bench.quick_check`, `openings`, `repeats`, `detail_report`); two more photos started at 23:45 UTC: R4 a bangle, R5 a bracelet.
+  What was missing went into the tools (`bench.quick_check`, `openings`, `repeats`, `detail_report`); two more photos started at 23:40 UTC: R4 a bangle, R5 a bracelet.
 - The API agent has only run on recorded answers, never live. `agent/machine/setup.sh` was never tried on a rented machine.
 - No physical piece was cast. "Castable" means our checks against published machine limits.
 - No GitHub workflow, real payment or real delivery has run on this code.
@@ -132,7 +132,10 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
    the agent's own API costs. Exact numbers first.
 4. **A rented machine** for the agent: ask with the price of that day.
 5. **Save `sealed_exam_lists.zip` somewhere private** (see section 5); nobody who builds may open it.
-6. At the end: merge #391 into `main`; close the old [#334](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/334),
+6. **The session "Jewelry 08"** asks for a yes to commit and push its memory fix; only the owner can give it, in that session.
+   Good to know: the account's weekly usage showed a warning at 23:40 UTC; it starts again on 2026-12-28 00:00 UTC. If it runs out, the
+   work stops where the branches stand: every session pushes its notes with a section "Next".
+7. At the end: merge #391 into `main`; close the old [#334](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/334),
    [#363](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/363), [#369](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/369),
    [#385](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/385), [#386](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/386)
    (already inside it); whether the designers' originals stay in public releases; a licence for `render/`.
@@ -144,24 +147,25 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | Branch `claude/…` | Work now |
 |---|---|
 | `proof-01-general-body` | CB01 |
-| `proof-02-figures` | memory and time of `bench.pave` and `crevices.close` on heavy pave (were 8 to 10 GB and 30 minutes). Its change to `castability.py` is marked untested and is held out of the base until it shows equal numbers on five signed pieces |
+| `proof-02-figures` | the search for slits reads the metal once in place of three times: `crevices.close` 958 to 467 s, mending pave 941 to 410 s, 5.2 to 3.0 GB (PR 485). It changes `castability.py`, so old and new are being compared on three other files before it goes into the base. Then: the slowest step of a sign-off |
 | `proof-03-bracelets` | the kada and CB22 are done; the lightweight version of CB21 |
 | `proof-04-pendants` | CB15 is done; CB16 round 3 |
 | `proof-05-earrings` | CB17 next round, then CB18 signed again |
 | `proof-06-necklaces` | Met 451447 done, tidying its record |
-| `proof-10-reader-judges` | CB05 done; now the command that scores the proof of 60 photos (nothing does yet) |
+| `proof-10-reader-judges` | `tools/proof_score.py`, the command that scores the proof of 60 photos, is in the base; its own test is slow (over 9 minutes) and one full dry run with spoiled deliveries is still to be shown. It is not an operating system sandbox |
 | `proof-11-lions` | CB23 done, `bench/lens.py` calibrated and in the base; CB04 |
-| `proof-13-proof-runner` | `tools/sign_record.py` writes the records of the public pieces, `bench.finished --public` prints them; signing them now, glbr0031 and N7 with the zirconia cast in place, then the light versions |
+| `proof-13-proof-runner` | records and table of the public pieces are in; now glbr0031 with claws cast open, the panther ring's head, light versions from the tool's own answer |
 | `proof-16-ring-bands` | CB02, Met 450957 |
 | `proof-17-ring-heads` | CB06 done. Now `bench.versions`: a lighter version could show its hollow through an openwork head and still pass; it must leave that metal in. Then every lightweight version already signed is checked with it |
 | `proof-18-design-brief` | swivel rings, hoop closures (cut or buy) and `bench.pin_catch` are in; now the check for holes that break through the metal |
-| `rehearsal-r1` | done: castable in both weights and the same piece (3 of 3), 155 minutes, so the hour is missed. Now: where the minutes of all three rehearsals went, and a faster sign-off |
-| `rehearsal-r2` | its hour is over (failed); building a quick check to run between sign-offs (`bench.quick_check`), better plumage, then the parrot again |
+| `rehearsal-r1` | done: castable in both weights and the same piece (3 of 3), 155 minutes, so the hour is missed. Now: where the minutes of all three rehearsals went, a faster sign-off and a time plan in METHOD.md |
+| `rehearsal-r2` | its hour is over (failed). `bench.quick_check` and `bench.feathering` came out of it and are in the base; now the parrot pendant again with them |
 | `rehearsal-r3` | pair of earrings: castable in both weights, 2 of 3 readers on the delivered files in round 4, 225 minutes. `openings`, `needles`, `repeats` came out of it; now mending the size reading of `repeats` |
-| `rehearsal-r4`, `rehearsal-r5` | never-seen bangle and bracelet, started 23:45 UTC with all new tools |
+| `rehearsal-r4`, `rehearsal-r5` | never-seen bangle and bracelet, started 23:40 UTC with all new tools |
 
 A branch disappears when its pull request is merged and comes back with the next one, so a missing name means "merged, new work not
-pushed yet". `proof-08-relief` now lowers the memory a sign-off needs (2.8 GB in place of 4.6 GB on CB08, same answers).
+pushed yet". `proof-08-relief` has a fix, not committed: its permission check refused, and it waits for the owner's
+yes in that session. It lowers the memory a sign-off needs (2.8 GB in place of 4.6 GB on CB08, same answers).
 Finished: 07, 09, 12 (photo bank: 159 unused
 never-seen photos, 60 of them sealed for the proof), 14, 15.
 

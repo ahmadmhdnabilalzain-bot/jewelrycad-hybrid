@@ -1,10 +1,8 @@
 {
- "castable": false,
- "failing": [
-  "quality gate: escalate (detail: less detail: turn p95 5.07 deg > 5.0 (coarsest 2 mm cell: chord 0.5 um) 5.07 vs bar 5.0 at (-1.52, -1.53, -0.6) mm)"
- ],
+ "castable": true,
+ "failing": [],
  "notes": [
-  "casting: flow: 3 masses need their own feeder (0 severe); 20 abrupt thick-to-thin steps"
+  "casting: flow: 3 masses need their own feeder (0 severe); 23 abrupt thick-to-thin steps"
  ],
  "grams": 0.909,
  "findings": [
@@ -12,7 +10,7 @@
   "chain_right"
  ],
  "remarks": [],
- "faces": 82988,
+ "faces": 214908,
  "size_mm": [
   8.81,
   6.62,
@@ -67,45 +65,45 @@
    "wall": {
     "mm": 0.803,
     "at": [
-     1.04,
-     2.89,
+     0.98,
+     -2.84,
      -2.21
     ]
    },
    "wire": {
     "mm": 0.549,
     "at": [
-     -3.98,
-     2.51,
-     0.0
+     4.03,
+     2.31,
+     -0.0
     ]
    },
    "gap": {
-    "mm": 1.171,
+    "mm": 1.166,
     "at": [
-     -2.34,
-     0.37,
+     -0.54,
+     2.32,
      -0.67
     ]
    },
    "detail": {
-    "mm": 0.615,
+    "mm": 0.604,
     "at": [
      -3.87,
-     2.55,
-     -0.01
+     2.53,
+     0.0
     ]
    },
    "spot": {
     "mm": 0.549,
     "at": [
-     -3.98,
-     2.51,
-     0.0
+     4.03,
+     2.31,
+     -0.0
     ]
    },
    "size_mm": [
-    8.81,
+    8.8,
     6.62,
     5.38
    ],
@@ -337,14 +335,11 @@
    2.0
   ]
  },
- "lightweight_reason": "the standard version does not pass the sign-off; it is fixed before gold comes out",
+ "lightweight_reason": "no lighter safe option than recommended",
  "hand_verdict": {
   "same_piece": false,
   "worst_difference": "claws read as faceted pyramids where the photo's are smooth and rounded; the two chain eyes stand proud of the head",
   "by": "a fresh agent session by hand, not the product's judge"
- },
- "withdrawn": {
-  "reason": "signed with the claws drawn already closed over the stone, so no setter could put the stone in; bench.claws now hands claws over open: session 13 is signing this piece again"
  },
  "judged": {
   "card": "agent/JUDGE.md",
