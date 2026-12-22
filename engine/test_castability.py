@@ -1,6 +1,7 @@
 """Run: uv run python engine/test_castability.py  (offline, synthetic shapes, ~1 min)"""
 import numpy as np
 import trimesh
+from shapely.geometry import Polygon
 
 import castability
 from castability import analyse, fill_length, prepare, read_triangles, solid_of  # noqa: F401
@@ -19,6 +20,22 @@ def dumbbell(neck_d):
     neck.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [0, 1, 0]))
     return tris(a, b, neck)
 
+
+def steps(m):
+    f = analyse(m.triangles, kind='pendant', scale=1.0, max_points=400_000)[0]['checks']['flow']
+    return f['transitions']['abrupt_count'], f['reasons']
+
+
+# 0. an abrupt step is a thin section on a thick one, never the thick one's own corner (a bevel along a bar)
+for deg in (60, 70, 80):
+    bevel = trimesh.creation.extrude_polygon(Polygon([(0, 0), (6, 0), (6 - 3 / np.tan(np.radians(deg)), 3), (0, 3)]), 8.0)
+    assert steps(bevel)[0] == 0, (deg, steps(bevel))
+for web in (0.4, 0.7):
+    block, sheet = trimesh.creation.box((4, 4, 4)), trimesh.creation.box((5, 4, web))
+    sheet.apply_translation((4, 0, 0))
+    n, why = steps(trimesh.boolean.union([block, sheet], engine='manifold'))
+    assert n >= 4 and any('abrupt' in r for r in why), (web, n, why)
+print('ok abrupt steps: a bevel has none, a thin web on a block is one')
 
 # 1. thin-neck dumbbell: the second ball is a mass fed only through the neck → flow flags it
 rep, _ = analyse(dumbbell(0.8), kind='pendant', scale=1.0, max_points=400_000)

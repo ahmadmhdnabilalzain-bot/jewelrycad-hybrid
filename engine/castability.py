@@ -59,6 +59,7 @@ SHAPE_K = np.array([0.25, 0.5, 1 / 6])   # modulus/thickness for rod, plate, lum
 CLASS_SHAPE = np.array([0, 1, 2, 0, 1])   # wire→rod, plate, structural→lump, prong→rod, shank→plate
 MASS_MIN_MM3 = 0.5      # a starved mass smaller than this is a bead/tip, not a porosity risk
 SEVERE_RATIO, SEVERE_MM3 = 3.0, 20.0   # a big lump on a far thinner neck: reported as severe (needs a feeder)
+STEP_RATIO = 3.0        # a section this many times thinner than its neighbour is an abrupt step (CD-018)
 MAX_FEEDERS = 16        # hot-spot feeders one part may need (2 x the 7-8 of designer sprue tree 122)
 # the greedy hot-spot count depends on where the 0.3 mm cell grid falls (91.stl: 9-18 for one mesh, issue #66), so
 # it is counted on grids shifted by these offsets (mm) and judged on the median, independent of pose
@@ -1051,6 +1052,24 @@ def _feeder_reasons(max_hot):
     return []
 
 
+def _thin_sections(F, g, G, pairs):
+    """Per abrupt cell pair: is its thin side a section, and not the corner of the thick side? An inscribed ball is small
+    near any corner however thick the metal is (a dimple across a band's edge), but in a corner over 53 degrees no
+    point thinner than t lies t away from metal thicker than t; a thin section reaches further than that. t is a
+    third of the pair's thick side, in steps of 1.25."""
+    T = G['Tc'][pairs]
+    step = np.floor(np.log(T.max(1) / 1.5) / np.log(1.25)).astype(int)
+    out = np.zeros(len(pairs), bool)
+    for k in np.unique(step):
+        t = 1.5 * 1.25 ** (k + 1) / STEP_RATIO
+        section = np.zeros(len(G['Tc']), bool)
+        for sel, _ in thin_patches(F, g, np.full(len(F['T']), t), min_area=0.0, core_width=t):
+            section[G['cid'][sel]] = True
+        m = step == k
+        out[m] = section[np.where(T[m, 0] <= T[m, 1], pairs[m, 0], pairs[m, 1])]
+    return out
+
+
 def check_flow(F, g, ring=None, G=None, hot_only=False):
     """Metal flow on a coarse cell graph of the surface (cells ≈ 0.3 mm, value = median local thickness).
     - feed paths: widest-path bottleneck B(v) from a sprue (maximum spanning tree); v is fed if T(v) ≤ 1.3 B(v)
@@ -1089,7 +1108,9 @@ def check_flow(F, g, ring=None, G=None, hot_only=False):
     # transitions
     ratio = np.maximum(Tc[ci], Tc[cj]) / np.maximum(np.minimum(Tc[ci], Tc[cj]), 1e-3)
     grad = np.abs(Tc[ci] - Tc[cj]) / length
-    abrupt = (ratio >= 3.0) & (np.maximum(Tc[ci], Tc[cj]) >= 1.5)
+    abrupt = (ratio >= STEP_RATIO) & (np.maximum(Tc[ci], Tc[cj]) >= 1.5)
+    if abrupt.any() and not hot_only:
+        abrupt[abrupt] = _thin_sections(F, g, G, e[abrupt])
     trans = {'ratio_p99': round(float(np.percentile(ratio, 99)), 2) if len(ratio) else 0,
              'ratio_max': round(float(ratio.max()), 2) if len(ratio) else 0,
              'gradient_p99': round(float(np.percentile(grad, 99)), 2) if len(grad) else 0,
