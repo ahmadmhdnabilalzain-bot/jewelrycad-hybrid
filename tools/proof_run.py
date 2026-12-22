@@ -21,6 +21,7 @@ Where things are, for debugging (<key> = engine tree + run options):
     <out>/inputs/<key>/<id>.<run>.json   its photo or sketch could not be fetched: tried again on the next run
     <out>/jobs/<key>/<id>.<run>/         its whole job folder (result.json, job/attempts/NN/job_report.json)
     <out>/logs/<key>/<id>.<run>.log      its output; the last "[job] <step> ..." line is the step that was running
+One run per machine: a design may use up to --kill-gb, so two runs side by side can get each other's designs killed.
 To run one design again after a fix: commit the fix (a new engine gets a new key), then `run --only <id>`.
 <key> also changes with this file, with a reading file and with the environment's engine overrides.
 
@@ -389,6 +390,8 @@ def diagnose(row: dict, res: dict, job_dir: Path, log: Path) -> dict:
         step, cause = 'inputs', one_line(reason)
     elif outcome == Outcome.CRASHED or (outcome == Outcome.OVER_TIME and reason):  # the process did not finish
         step, cause = running_step(log) or 'job', one_line(reason)
+        if str(reason).endswith('exited -9 before writing its result'):  # a kill this runner did not make
+            cause += ' (killed by the system, most likely out of memory: check what else ran on the machine)'
     elif outcome == Outcome.BAD_DELIVERY:
         step, cause = 'delivery', one_line(reason)
     elif outcome == Outcome.OVER_TIME:

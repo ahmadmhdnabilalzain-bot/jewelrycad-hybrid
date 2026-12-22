@@ -113,6 +113,8 @@ def test_killed_crashed_and_unknown_children_are_failures(tmp):
     assert (slow['outcome'], slow['failing_step']) == (Outcome.OVER_TIME, 'cad_build'), slow
     dead = go('dead', "print('[job] repair ...',flush=True);sys.exit(3)")
     assert (dead['outcome'], dead['failing_step']) == (Outcome.CRASHED, 'repair') and '3' in dead['cause'], dead
+    shot = go('shot', 'import os;os.kill(os.getpid(), 9)')
+    assert shot['outcome'] == Outcome.CRASHED and 'killed by the system' in shot['cause'], shot
     silent = go('silent', 'pass')
     assert silent['outcome'] == Outcome.CRASHED, silent
     big = go('big', 'x=bytearray(600*2**20);time.sleep(30)', kill_gb=0.3)
