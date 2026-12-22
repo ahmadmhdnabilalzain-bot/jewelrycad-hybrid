@@ -242,7 +242,8 @@ def test_the_public_table_is_read_from_the_records():
     light = {'castable': True, 'grams': 0.8}
     signed = {'castable': True, 'grams': 1.0, 'judged': card(True), 'lightweight': light,
               'machines': {'printers': {'a': {'answer': 'yes'}, 'b': {'answer': 'no'}}, 'casters': {}}}
-    files = {'ringx': signed, 'ringy': {'castable': False, 'failing': ['flow: thin'], 'withdrawn': {'reason': 'x'}},
+    files = {'ringx': signed, 'ringy': {'castable': False, 'failing': ['flow: thin'], 'withdrawn': {'reason': 'x'},
+                       'lightweight_reason': 'the standard does not pass'},
              'CB02': signed, 'met1': signed}
     with pieces_in({name: {'sign_off.json': json.dumps(data)} for name, data in files.items()}):
         lines = finished.public_table().splitlines()
