@@ -1,0 +1,12 @@
+SAME | main | signet outline and proportions | Both have a wide signet with a clipped-corner square head tapering into the band, at matching size and stance.
+SAME | minor | band, shoulders and bevelled edges | Photo has a broad flat band with chamfered edges flaring to the head; the build has the same.
+WEAK | minor | stepped grooved rim under the head | Photo has two distinct grooves around the head's side; the build's lines are finer and shallower, and fade in C.
+SAME | main | crenellated border | Both have a ring of small square battlement blocks around the top face, matching in place and apparent count.
+WEAK | minor | sunburst rays | Photo has clear raised rays from behind the wolf to the border; the build has thinner, fainter lines in the same layout.
+WEAK | main | wolf head (ears, eye, open jaws, teeth) | Same left-facing-neck, right-facing snarling profile; the build's ears, eye, jaw and teeth are softer and merge together more, especially in C.
+SAME | main | wolf's scaled fur mane | Both have overlapping pointed leaf-like scales with wispy tips at the left, in the same shape and spread.
+SAME | main | shield plaque on the shoulder | Both have a pointed-bottom shield with a raised border in the same place and at the same size.
+WEAK | main | "WINTER / FELL" lettering | Same two lines of serif capitals; the build's strokes are less crisp and the letters, mostly in FELL, partly fill in.
+SAME | minor | two rivet dots on the shield | Both have two small domed dots in matching positions.
+EXTRA | minor | notched relief on the far shoulder | Photo's far side of the head reads smooth; the build shows a strip of toothed or textured detail poking past the upper right edge (A, C).
+WORST: sharpen the wolf head, deepening the separation of ears, eye, jaws and teeth so they read at first sight.
