@@ -143,5 +143,16 @@
    }
   }
  },
- "judged": "not judged: the maker does not judge the piece"
+ "judged": {
+  "by": "by hand, not the product's judge",
+  "same_piece": false,
+  "worst_difference": "face pave: bare polished gaps on muzzle and chin and clustered stones where the photo is solidly paved",
+  "other": [
+   "ears rounded hoops, not pointed and paved",
+   "mouth thin wavy wires, not broad angled whisker bars",
+   "eyes dark and small",
+   "side spikes stubby",
+   "hinge is a large crossbar; bare post below the jump ring"
+  ]
+ }
 }
