@@ -26,6 +26,11 @@ exact CAD, cut after `finish`.
    | One surface lying over another: lid over eye, lip, petal over petal, scale | `carve`, `step`: the line is the crisp edge, `lower` says which side sinks |
    | Whisker, vein, brow, rim | `raise_` |
    | An edge that is there but melted: nose ridge, ear rim, petal rim | `sharpen` |
+   | Many flat faces with melted edges: spikes, pyramids, crocodile scales, rock, cut planes | `crisp`: all its edges, tips and valleys at once |
+
+   `crisp` lays one plane through every flat. `reach` is the width of the melted edges (0.3 mm on a hedgehog's 2 mm spikes),
+   and under half of the smallest flat; larger loses the small facets. Always `spare` the face, the paws and the plain shank:
+   round forms come out faceted. Look at every tip afterwards.
 
    A line that belongs to a mirror pair is carved twice: `line` and `line.mirrored(plane)`.
 6. **Into the shank.** `trim` the clay's own shank off, `join` the exact one with a fillet, `finish` cuts the finger hole.

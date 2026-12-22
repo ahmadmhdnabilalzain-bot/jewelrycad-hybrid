@@ -9,6 +9,7 @@
     clay = mirror(clay, find_mirror(clay, part, across), keep=good_side, part=part)
     clay = carve(clay, trace_line(clay, cam, line_px), width=.35, depth=.2, profile='v')
     clay = sharpen(clay, trace_line(clay, cam, edge_px), reach=.6)
+    clay = crisp(clay, spikes, reach=.35, spare=(face,))           # a faceted part: all its edges at once
     clay = join(clay, RingBand(bore_mm, width, thickness), fillet=.4)
     metal, report = finish(clay, bore_mm)                          # one closed solid, finger hole cut exactly
 
@@ -49,9 +50,17 @@ TUNE_PX = 400                # the outlines are compared at this size
 MISS_MM = 1.0                # a click further off than this after the fit is a wrong click, or clay of another shape
 HOLE_WEIGHT = 10.0           # 0.1 mm off the finger hole costs as much as 1 mm at a click: the hole is ordered, not seen
 LUMPS = 0.5                  # percent of the hole's rim that may reach further in: noise that the exact cut takes away
+THICKER = 0.004              # another axis is taken only if the finger through it is this much thicker
+TILT_DEG = 14                # how far from the axis read off the walls a thicker finger is looked for
 HOLE_SKIN = 0.1              # mm that `true_hole` leaves inside the finger hole, so that the exact cut is seen all round
 HOLE_TURN_DEG = 12.0         # a hole is made round over arcs this long: shorter bumps are detail or noise
 MIN_EDGE_DEG = 15.0          # flanks closer to one plane than this have no edge between them
+FLATS_NEAR = 48              # flats that a facet of the skin may choose from (`crisp`)
+FLAT_COS = 0.985             # skin turned further than 10 degrees from a flat is not part of it
+FLAT_OFF = 0.25              # nor is skin that lies this share of `reach` off its plane
+FLAT_SHARE = 0.85            # of the discs round one of a flat's own, how many must be on it too
+NO_FLAT = 1.6                # skin further from every flat than this (1 = `reach` off it, or square to it) is left alone
+HOLD = 0.02                  # what keeps a corner from sliding along its flats
 SIMPLIFY_MM = 0.003          # facets merged on the finished mesh, under any printer's layer
 PATCH_DEEP = 1.0             # mm in front of and behind the skin seen that belong to a patch
 PATCH_PAD = 20               # px round a patch's outline
@@ -318,7 +327,22 @@ def find_hole(sketch: Sketch, axis) -> Hole:
             raise ValueError(f'no finger hole along {np.round(z, 2).tolist()}: give the axis the finger goes through')
         x = least_squares(past, x, args=(use,), loss='soft_l1', f_scale=.005 * size).x
         radius = _widest_circle(pts, frame(x)[1])[1]
-    a = frame(x)[1]
+    return _thickest_finger(pts, frame(x)[1])
+
+
+def _thickest_finger(pts: np.ndarray, a: np.ndarray) -> Hole:
+    """The hole along `a`, or along an axis near it that lets a clearly thicker finger through: a head or paws that hang
+    over one end of the hole tilt the axis read off its walls (8.6 degrees on a hedgehog ring). A hole that widens to its
+    ends lets the same finger through over a few degrees: the middle of them is taken."""
+    c, radius = _widest_circle(pts, a)
+    _, u, v = symmetry._basis(a)
+    steps = np.tan(np.radians(np.arange(-TILT_DEG, TILT_DEG + 1, 2)))
+    tilts = [x for x in np.stack(np.meshgrid(steps, steps), -1).reshape(-1, 2) if np.linalg.norm(x) <= steps[-1] + 1e-9]
+    radii = np.array([_widest_circle(pts, _unit(a + x[0] * u + x[1] * v))[1] for x in tilts])
+    if radii.max() < (1 + THICKER) * radius:
+        return Hole(c, a, radius)
+    x = np.mean([t for t, r in zip(tilts, radii) if r > (1 - THICKER) * radii.max()], axis=0)
+    a = _unit(a + x[0] * u + x[1] * v)
     c, radius = _widest_circle(pts, a)
     return Hole(c, a, radius)
 
@@ -836,6 +860,101 @@ def sharpen(clay: Clay, line: Line, reach: float, radius: float = 0.0) -> Clay:
     keep = _fade(2 * (1 - d / reach))
     old = clay.field[at]
     return _moved(clay, at, (old + keep * (crisp - old)).astype(np.float32))
+
+
+def crisp(clay: Clay, part: Ball | Patch, reach: float, spare=()) -> Clay:
+    """Every melted edge, valley and tip of a faceted part made sharp at once: spikes, pyramids, rock faces, cut planes.
+    One plane is laid through each flat and the planes are run on until they meet, so every edge comes out straight.
+    reach: the width of the melted edges, and under half of the smallest flat's width. Round forms come out faceted and
+    small ones flattened: `spare` faces, paws, lettering and a plain shank. One edge alone: `sharpen`."""
+    if reach < 3 * clay.step:
+        raise ValueError(f'reach {reach} mm is under 3 grid steps of {clay.step} mm: model the clay finer')
+    clay = _grown(clay, clay.bounds + reach * np.array([[-1], [1]]))
+    skin = clay.mesh()
+    corners, tri = np.array(skin.vertices), np.array(skin.faces)
+    weight = part.weight(corners)
+    for keep in spare:
+        weight = weight * (1 - keep.weight(corners))
+    use = (weight[tri] > 0).any(1)
+    if not use.any():
+        raise ValueError('no skin inside the part: give a larger ball, centred on the metal')
+    tri, mid, turn = tri[use], skin.triangles_center[use], np.array(skin.face_normals)[use]
+    place, normal, flat = _flats(mid, turn, skin.area_faces[use], reach)
+    # each facet of the skin takes the flat that it lies on and is turned like, among those near it
+    far, near = cKDTree(place).query(mid, k=min(FLATS_NEAR, len(place)), distance_upper_bound=2.5 * reach, workers=-1)
+    lost = ~np.isfinite(far)
+    lost[:, 0] = False
+    near = flat[np.where(np.isfinite(far), near, near[:, :1] % len(place))]
+    n = normal[near]
+    away = np.abs((n * mid[:, None]).sum(2) - (normal * _middles(place, flat, len(normal))).sum(1)[near])
+    cost = 1 - np.einsum('ijk,ik->ij', n, turn) + away / reach
+    cost[lost] = np.inf
+    mine = near[np.arange(len(mid)), cost.argmin(1)]
+    n = normal[mine]
+    off = (n * _middles(place, flat, len(normal))[mine]).sum(1)
+    round_ = cost.min(1) > NO_FLAT                                         # no flat of its own here: the skin stays as it is
+    n[round_], off[round_] = turn[round_], (turn * mid).sum(1)[round_]
+    # every corner goes where the flats of the facets round it meet; HOLD keeps it still along them
+    pull, push = np.zeros((len(corners), 3, 3)), np.zeros((len(corners), 3))
+    for k in tri.T:
+        miss = off - (n * corners[k]).sum(1)
+        for a in range(3):
+            push[:, a] += np.bincount(k, n[:, a] * miss, len(corners))
+            for b in range(3):
+                pull[:, a, b] += np.bincount(k, n[:, a] * n[:, b], len(corners))
+    move = np.linalg.solve(pull + HOLD * np.eye(3), push[..., None])[..., 0]
+    move *= np.minimum(1, reach / np.maximum(np.linalg.norm(move, axis=1), 1e-9))[:, None]
+    new = trimesh.Trimesh(corners + weight[:, None] * move, skin.faces, process=False)
+    return replace(clay, field=_field(new, _Grid(clay.lo, clay.step, clay.field.shape)))
+
+
+def _middles(place: np.ndarray, flat: np.ndarray, n: int) -> np.ndarray:
+    count = np.maximum(np.bincount(flat, minlength=n), 1)
+    return np.stack([np.bincount(flat, place[:, k], n) for k in range(3)], 1) / count[:, None]
+
+
+def _flats(mid: np.ndarray, turn: np.ndarray, area: np.ndarray, reach: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The flats of a skin: (places of small discs of skin that lie on one, the normal of each flat, the flat of each disc).
+    Grown from the flattest disc outwards, until the skin turns away or leaves the plane."""
+    _, first = np.unique(np.floor(mid / (reach / 4)).astype(np.int64), axis=0, return_index=True)
+    hits = cKDTree(mid).query_ball_point(mid[first], .4 * reach, workers=-1)
+    disc, facet = np.repeat(np.arange(len(first)), [len(h) for h in hits]), np.concatenate(hits).astype(np.int64)
+    same = (turn[facet] * turn[first][disc]).sum(1) > 0                    # not the far side of a thin wall
+    disc, facet = disc[same], facet[same]
+    total = np.bincount(disc, area[facet], len(first))[:, None]
+
+    def mean(v):
+        return np.stack([np.bincount(disc, area[facet] * v[facet, k], len(first)) for k in range(3)], 1) / total
+    place, normal = mean(mid), mean(turn)
+    even = np.linalg.norm(normal, axis=1)
+    normal = _unit(normal)
+    beside = cKDTree(place).query_ball_point(place, .45 * reach, workers=-1)
+    flat, planes = np.full(len(place), -1), []
+    for seed in np.argsort(-even):
+        if flat[seed] >= 0:
+            continue
+        members, edge, n, c = [seed], [seed], normal[seed], place[seed]
+        flat[seed] = len(planes)
+        while edge:
+            ring = [j for i in edge for j in beside[i] if flat[j] < 0]
+            edge = []
+            for j in dict.fromkeys(ring):
+                if normal[j] @ n > FLAT_COS and abs((place[j] - c) @ n) < FLAT_OFF * reach:
+                    flat[j] = len(planes)
+                    edge.append(j)
+            members += edge
+            n, c = _unit(normal[members].mean(0)), place[members].mean(0)
+        planes.append(n)
+    # a melted edge is a flat too, only a narrow one: a true flat holds a round disc of radius `reach`
+    tree = cKDTree(place)
+    wide = np.zeros(len(planes), bool)
+    hits = tree.query_ball_point(place, reach, workers=-1)
+    for f, h in zip(flat, hits):
+        wide[f] = wide[f] or (flat[h] == f).mean() > FLAT_SHARE
+    if not wide.any():
+        raise ValueError('no flats found: this part is round, or `reach` is larger than its flats')
+    on = wide[flat]
+    return place[on], np.array(planes)[wide], (np.cumsum(wide) - 1)[flat[on]]
 
 
 # ---------------------------------------------------------------- into the shank, and out as one solid
