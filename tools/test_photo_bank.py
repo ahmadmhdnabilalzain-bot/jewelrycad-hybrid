@@ -92,7 +92,7 @@ def stock():
             for _ in range(count):
                 n += 1
                 rows.append(photo(n, kind, difficulty))
-    return rows + [photo(10_000 + i, refusal='no jewelry') for i in range(20)]
+    return rows + [photo(10_000 + i, refusal=B.REFUSAL_REASONS[i % 5]) for i in range(20)]
 
 
 def test_splits_have_the_sizes_and_the_mix():
@@ -107,6 +107,13 @@ def test_splits_have_the_sizes_and_the_mix():
         hard = Counter(r['difficulty'] for r in rows)
         assert hard['very_complex'] >= 0.6 * len(rows) and hard['simple'] <= 0.1 * len(rows), (name, hard)
     assert B.split_bank(list(reversed(stock()))) == splits, 'the split depends only on the photos'
+
+
+def test_every_refusal_reason_is_in():
+    rows = [photo(i, refusal='no jewelry') for i in range(30)] + [photo(100 + i, refusal=reason) for i, reason
+                                                                  in enumerate(B.REFUSAL_REASONS[1:])]
+    assert {r['refusal'] for r in B.pick_refusals(rows)} == set(B.REFUSAL_REASONS)
+    assert 'watch' in refused(B.pick_refusals, [r for r in rows if r['refusal'] != 'watch'])
 
 
 def test_two_views_of_one_object_give_one_photo():

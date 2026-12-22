@@ -42,6 +42,7 @@ PER_KIND = 25                 # 10 sealed and 5 in each of 3 rounds
 MIN_VERY_PER_KIND = 15        # coordinator 2026-12-22: at least 60 % sculptural or luxury work
 MAX_SIMPLE_PER_KIND = 2       # and at most 10 % plain
 REFUSALS = 15
+REFUSAL_REASONS = ('no jewelry', 'too blurred', 'drawing', 'watch', 'pile of pieces')  # brief 12, point 5
 NEAR_DUPLICATE_BITS = 40      # of 256, the rule of tools/bench_complex.py
 BEING_BUILT = frozenset({'met:451447', 'met:450957', 'met:446732', 'met:238030'})  # coordinator: not blind
 PICTURE_PX = 1280
@@ -208,6 +209,8 @@ def records(bank: Path) -> list[dict]:
 def check_record(record: dict) -> None:
     if not licence_allowed(record['licence']):
         raise SystemExit(f'photo_bank: {record["id"]}: licence {record["licence"]!r} does not allow reuse')
+    if record.get('refusal') not in (None, *REFUSAL_REASONS):
+        raise SystemExit(f'photo_bank: {record["id"]}: refusal {record["refusal"]!r} is not one of {REFUSAL_REASONS}')
     if record.get('refusal') is None and (record['kind'] not in KINDS or record['difficulty'] not in DIFFICULTIES):
         raise SystemExit(f'photo_bank: {record["id"]}: kind {record["kind"]!r} / difficulty '
                          f'{record["difficulty"]!r} is not one of {KINDS} / {DIFFICULTIES}')
@@ -247,6 +250,19 @@ def deal(chosen: list[dict], start: int) -> dict[str, list[dict]]:
     return out
 
 
+def pick_refusals(rows: list[dict]) -> list[dict]:
+    """REFUSALS photos, taking the reasons in turn so that every reason is in; ties by hash."""
+    by = {reason: sorted((r for r in rows if r['refusal'] == reason), key=lambda r: r['sha256'])
+          for reason in REFUSAL_REASONS}
+    missing = [reason for reason, found in by.items() if not found]
+    if missing:
+        raise SystemExit(f'photo_bank: no refusal photo for: {", ".join(missing)}')
+    turns = [found[n] for n in range(max(map(len, by.values()))) for found in by.values() if n < len(found)]
+    if len(turns) < REFUSALS:
+        raise SystemExit(f'photo_bank: {len(turns)} refusal photos, {REFUSALS} needed')
+    return turns[:REFUSALS]
+
+
 def split_bank(rows: list[dict]) -> dict[str, list[dict]]:
     for row in rows:
         check_record(row)
@@ -256,10 +272,7 @@ def split_bank(rows: list[dict]) -> dict[str, list[dict]]:
     for start, kind in enumerate(KINDS):
         for name, part in deal(pick_kind([r for r in jewelry if r['kind'] == kind], kind), start).items():
             out[name] += part
-    refusals = sorted((r for r in rows if r.get('refusal')), key=lambda r: r['sha256'])
-    if len(refusals) < REFUSALS:
-        raise SystemExit(f'photo_bank: {len(refusals)} refusal photos, {REFUSALS} needed')
-    out['refusals'] = refusals[:REFUSALS]
+    out['refusals'] = pick_refusals([r for r in rows if r.get('refusal')])
     return out
 
 
