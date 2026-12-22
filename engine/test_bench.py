@@ -239,13 +239,18 @@ def test_a_strap_keeps_its_corners_and_its_section():
     assert domed.status() == manifold3d.Error.NoError and domed.bounding_box()[5] > .6
 
 
-def test_a_cable_chain_hangs_together_and_no_link_cuts_another():
-    length, width, wire = 2.9, 1.75, .5
-    links = straps.cable([(1.85 * i, .1 * i, 0) for i in range(5)], length, width, wire)
-    assert np.allclose(np.ptp(np.reshape(links[0].bounding_box(), (2, 3)), 0)[2], wire, atol=.01), 'the first link lies flat'
-    for a, b in zip(links[:-1], links[1:]):
-        assert (a ^ b).volume() < 1e-4, 'two links cut each other'
-        assert (a.hull() ^ b.hull()).volume() > .01, 'the links do not reach into each other'
+def test_layered_wires_on_a_dome_keep_their_height_and_their_shadow_line():
+    side, rise, over, crown = 3.0, .6, .5, .22
+    square = [(-side, -side), (side, -side), (side, side), (-side, side)]
+    laid = wires.layered('square', square, .95, .9, over, crown, closed=True)
+    got = wires.solid(trace.Dome(1.0, straps.dome(6, rise)), laid, fillet=.04, step=.05)
+    x = np.array([0, .19, .30, -.30])                      # across the middle of one side, whose top is 1 + rise * (1 - 9/36)
+    down = np.tile([0.0, 0, -1], (len(x), 1))
+    at, ray, _ = got.ray.intersects_location(np.column_stack([x + side, 0 * x, 0 * x + 9]), down, multiple_hits=False)
+    z = at[np.argsort(ray), 2]
+    assert abs(z[0] - (1 + rise * .75)) < .03, f'the top lies at {z[0]:.3f}'
+    assert z[0] - z[2] > crown and z[0] - z[3] > .8 * crown, f'no step beside the upper wire: {z.round(3)}'
+    assert z[0] - z[1] < crown, f'the upper wire is not {over} wide: {z.round(3)}'
 
 
 def test_a_turned_stem_is_read_back_from_its_photo_without_pixel_rings():
