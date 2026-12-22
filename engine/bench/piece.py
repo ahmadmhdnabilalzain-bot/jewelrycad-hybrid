@@ -28,3 +28,4 @@ class Piece:
     # counted on the PHOTO, never taken from `stones`: [final_check.ReadStones(role, shape, count, size)], [] for none
     photo_stones: list[final_check.ReadStones]
     findings: tuple = ()                    # bought parts in place, (name, trimesh): 3DM only, never in the STL
+    assembly: object = None                 # a bracelet's linked bodies (cad.bracelets.model.Piece); metal = its parts
