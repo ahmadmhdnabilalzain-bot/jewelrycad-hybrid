@@ -1,0 +1,54 @@
+# Casting machines behind resin and wax patterns, for engine/bench/machines.py. Read 2026-12-22 on makers' own pages
+# and data sheets; `null` = no maker statement found (nothing is estimated or carried from another machine).
+# No fetched source gives a minimum section per karat or colour, so none is split that way.
+accessed: '2026-12-22'
+
+# The thinnest sections reported for investment casting as a process, by pattern. [low, high]: under low = too thin;
+# between = depends on how large the thin area is.
+process_floor:
+  resin:
+    wall_mm: [0.2, 0.4]
+    filigree_mm: [0.2, 0.3]
+    source: Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin
+    url: https://old.progold.com/PG_Resources/PG_Documents/Innovation/SFS2017_GB.pdf
+  wax:
+    wall_mm: [0.4, 0.6]
+    filigree_mm: [0.3, 0.4]
+    source: Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns)
+    url: https://old.progold.com/PG_Resources/PG_Documents/Innovation/SFS2017_GB.pdf
+
+# flask_dia_mm / flask_h_mm: the largest standard flask. min_section_mm: a maker's claim where one is made.
+machines:
+  - {id: indutherm_vc500, maker: Indutherm (Germany), model: VC500, method: vacuum-pressure,
+     flask_dia_mm: 130, flask_h_mm: 240, max_melt_c: 1600, min_section_mm: null,
+     stone_in_place: 'maker: optional HSC for treated stones at low mould temperature; no limits given',
+     url: 'https://indutherm.de/en/VC-Series/VC-SERIE'}
+  - {id: schultheiss_vpc100, maker: Schultheiss (Germany), model: VPC 100, method: vacuum-pressure,
+     flask_dia_mm: 150, flask_h_mm: 400, max_melt_c: 1600, min_section_mm: null,
+     stone_in_place: 'no source for this model (VPC pure page: low casting temperature supports stone casting)',
+     url: 'https://www.schultheiss-gmbh.de/portfolio-item/vpc-100/'}
+  - {id: topcast_tvc5d, maker: Topcast (Italy), model: TVC5d, method: vacuum-pressure,
+     flask_dia_mm: 150, flask_h_mm: 300, max_melt_c: 1250, min_section_mm: null, stone_in_place: no source,
+     url: 'https://www.topcast.it/download/topcast-precious.pdf'}
+  - {id: galloni_g5, maker: Aseg Galloni (Italy), model: G5, method: vacuum-pressure,
+     flask_dia_mm: null, flask_h_mm: null, max_melt_c: null, min_section_mm: null, stone_in_place: no source,
+     url: 'https://www.galloni-aseg.com/en/goldsmith/products/g-series'}
+  - {id: yasui_k2, maker: Yasui (Japan), model: K2, method: vacuum-pressure,
+     flask_dia_mm: 125, flask_h_mm: 230, max_melt_c: 1450, min_section_mm: null,
+     stone_in_place: 'maker: mentions stone-set flasks without metal leakage; no limits given',
+     url: 'https://romanoff.com/cdn/shop/files/K_BR.pdf'}
+  - {id: italimpianti_fim10, maker: Italimpianti Orafi (Italy), model: FIM10/MCE, method: vacuum-pressure,
+     flask_dia_mm: null, flask_h_mm: 400, max_melt_c: null, min_section_mm: null, stone_in_place: no source,
+     url: 'https://www.italimpianti.it/en/catalogue/casting/casting-furnaces/vacuum-pressure-casting-furnace-model-fim-mce'}
+  - {id: neutec_j2r, maker: Neutec (USA), model: J-2R, method: vacuum,
+     flask_dia_mm: 102, flask_h_mm: 229, max_melt_c: null, min_section_mm: null, stone_in_place: no source,
+     url: 'https://products.riogrande.com/content/Instruction-Sheets/Neutec-J-2R-English-IS.pdf'}
+  - {id: alexmakina_vacuum, maker: Alex Makina (Turkey), model: automatic vacuum casting, method: vacuum-pressure,
+     flask_dia_mm: 110, flask_h_mm: 270, max_melt_c: 1300, min_section_mm: null, stone_in_place: no source,
+     url: 'https://alexmakina.com/automatic-vacuum-casting-machine'}
+  - {id: hasung_vpc, maker: Hasung (China), model: vacuum pressure caster, method: vacuum-pressure,
+     flask_dia_mm: 127, flask_h_mm: 305, max_melt_c: null, min_section_mm: null, stone_in_place: no source,
+     url: 'https://www.hasungmachinery.com/video/products-detail-1096710.html'}
+  - {id: superbmelt_dm2, maker: SuperbMelt (China), model: SPB DM2, method: vacuum-pressure,
+     flask_dia_mm: 101, flask_h_mm: 254, max_melt_c: 1600, min_section_mm: null, stone_in_place: no source,
+     url: 'https://www.superbmelt.com/jewelry-casting-machine/'}

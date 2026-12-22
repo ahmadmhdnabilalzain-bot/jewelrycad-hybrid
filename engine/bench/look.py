@@ -120,3 +120,17 @@ def sheet(photo, views: dict, width: int = 2000) -> Image.Image:
     for i, v in enumerate(free):
         put(views[v], (i * small, half + 50, small), v)
     return out
+
+
+def beside_photo(photo, piece, out_dir, views=VIEWS, size: int = 900) -> tuple[Image.Image, dict]:
+    """The side-by-side sheet of a finished piece (bench.piece.Piece) and its pictures by name. First the piece as it lies
+    in the photo, then the delivered metal from the free views; bought parts are drawn, they are part of the piece."""
+    from .piece import as_photographed
+    colour, out_dir = piece.order.colour, Path(out_dir)
+
+    def draw(p, which):
+        metal = trimesh.util.concatenate([p.metal, *(f for _, f in p.findings)]) if p.findings else p.metal
+        return render(metal, gems(p.stones), p.camera, out_dir, colour, views=which, size=size) if which else {}
+    made = draw(as_photographed(piece), [v for v in views if v == 'photo'])
+    made |= draw(piece, [v for v in views if v != 'photo'])
+    return sheet(photo, made), made

@@ -1,0 +1,32 @@
+# Skill: sculpted parts from clay (animal, figure, petal, drapery)
+
+Tool: `bench.clay` (its first page shows the whole run in ten lines). Clay is a generated form. It gives the volume, never
+the piece: its stones are melted, its eyes are dents, its edges are round. Seats, finger hole, hinges and lettering are
+exact CAD, cut after `finish`.
+
+1. **Look at the clay** before anything: `look_from` and `picture` from the front, the sides and the back. Find the ring's
+   finger direction, what is good, what is melted, and which half is better.
+2. **Fit it to the photo.** The camera comes first (`bench.camera`). `pick` 5 to 8 places on the clay's picture and give the
+   same places on the photo: tips, corners of eyes, end of the shank. Spread them over the whole piece and over its depth,
+   not all on the face. A ring or bangle also gives its finger hole (`find_hole`), which fixes scale and axis. Then lay
+   `picture(clay, cam, box)` beside `trace.zoom(photo, box)`: same box, same pixel numbers.
+   No camera from the band (open, flared or hidden shank)? Clay that is true to the photo gives it: `stand` (from the finger
+   hole), `find_camera` (7 clicks or more), `tune_camera` (onto the outline). One part leans the wrong way: `bend` it.
+3. **Choose the step.** 0.05 mm draws a 0.15 mm line. A piece too large for one grid: `box` round the sculpted part.
+4. **Iron, then mirror, then carve.** `smooth` takes melted stones off (0.1 to 0.2 mm; it rounds edges too, so it never
+   comes after carving). `find_mirror` on a ball that holds the head and no neck; `mirror` keeps the half the photo shows.
+5. **Trace each line on the enlarged photo** and carve it:
+
+   | In the photo | Tool |
+   |---|---|
+   | Groove: mouth, eyelid fold, claw parting, hair | `carve`, `round` or `v` |
+   | One surface lying over another: lid over eye, lip, petal over petal, scale | `carve`, `step`: the line is the crisp edge, `lower` says which side sinks |
+   | Whisker, vein, brow, rim | `raise_` |
+   | An edge that is there but melted: nose ridge, ear rim, petal rim | `sharpen` |
+
+   A line that belongs to a mirror pair is carved twice: `line` and `line.mirrored(plane)`.
+6. **Into the shank.** `trim` the clay's own shank off, `join` the exact one with a fillet, `finish` cuts the finger hole.
+7. **Look again** with `picture`, then `look.render`, from the photo's camera and from the free side.
+
+Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
+(CD-050), so a line the customer must see is deeper than that.

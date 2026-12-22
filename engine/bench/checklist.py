@@ -21,7 +21,9 @@ import castability
 import export
 import final_check
 import weight
+from bench import machines
 from cad import pendant_hang, quality
+from cad.bracelets import check as bracelet_check
 from seats import trimesh_to_manifold
 
 BAIL_RAYS = 72
@@ -98,14 +100,28 @@ def check_bail(metal: trimesh.Trimesh, bail: Bail | None) -> list[str]:
     return bad
 
 
-def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(), remarks=()) -> dict:
+def assembly_failures(order: Order, assembly) -> list[str]:
+    """CHECKLIST "Worn": a bracelet's links move freely and cannot come apart. A single-body bangle has no links."""
+    if assembly is None:
+        needed = order.kind == 'bracelet' and (not order.bangle or order.bodies > 1)
+        return ['links: not measured (give sign_off the assembly: parts, hardware, links)'] if needed else []
+    failures = bracelet_check.assembly_failures(assembly)
+    if len(assembly.parts) != order.bodies:
+        failures.append(f'links: the order says {order.bodies} castings, the assembly has {len(assembly.parts)}')
+    return [f'assembly: {f}' for f in failures]
+
+
+def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(), remarks=(),
+             assembly=None) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO (None:
-    the stones as built, which cannot find a stone that was left out, so the report says so). findings: bought parts in place, (name, trimesh):
-    on their own layer of the 3DM, never in the STL. remarks: lines for the bench on the spec sheet."""
+    the stones as built, which cannot find a stone that was left out, so the report says so). findings: bought parts in
+    place, (name, trimesh): on their own layer of the 3DM, never in the STL. remarks: lines for the bench on the spec
+    sheet. assembly: the separate bodies of a bracelet and how they hold each other (cad.bracelets.model.Piece);
+    `metal` is its parts together."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
-    cast = castability.analyse(metal.triangles, kind=order.kind, karat=karat)[0]
+    cast, field = castability.analyse(metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
     qual = quality.gate(metal, list(stones), kind=order.kind, karat=karat)
     meta = {'design': order.design, 'metal': order.metal, 'cast_bodies': order.bodies}
     if order.inner_diameter_mm:
@@ -128,6 +144,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [r.line() for r in gate.results if r.status == 'fail']
     if order.kind == 'pendant':
         failing += check_bail(trimesh.load(files['stl']), order.bail)
+    failing += assembly_failures(order, assembly)
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
@@ -137,5 +154,6 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),
            'files': {k: str(v) for k, v in files.items() if isinstance(v, (str, Path))}}
+    rep['machines'] = machines.table(metal, order, field)       # advice per machine: `castable` does not depend on it
     (out_dir / 'sign_off.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
     return rep

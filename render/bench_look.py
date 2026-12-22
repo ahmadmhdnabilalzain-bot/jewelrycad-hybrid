@@ -16,6 +16,7 @@ FREE = {  # eye direction, up
     'back': ((.5, 1, .8), (0, 0, 1)), 'under': ((0, .35, -1), (0, 1, 0)), 'end': ((1, 0, 0), (0, 0, 1))}
 STUDIO = 'datafiles/studiolights/world/interior.exr'      # ships with Blender (CC0)
 SMOOTH_DEG = 28
+LAMP = 0.6
 
 
 def material(name, **inputs):
@@ -45,7 +46,13 @@ def studio(scene):
     grey = tree.nodes.new('ShaderNodeHueSaturation')       # neutral light: the room's own colours tint white gold
     grey.inputs['Saturation'].default_value = 0.1
     tree.links.new(env.outputs[0], grey.inputs['Color'])
-    tree.links.new(grey.outputs[0], tree.nodes['Background'].inputs[0])
+    cap = tree.nodes.new('ShaderNodeMix')                  # lamps no brighter than paper: a facet that mirrors one would
+    cap.data_type, cap.blend_type = 'RGBA', 'DARKEN'       # melt into a white page and look like a missing piece
+    cap.inputs['Factor'].default_value = 1
+    a, b = (i for i in cap.inputs if i.type == 'RGBA')
+    b.default_value = (LAMP, LAMP, LAMP, 1)
+    tree.links.new(grey.outputs[0], a)
+    tree.links.new(next(o for o in cap.outputs if o.type == 'RGBA'), tree.nodes['Background'].inputs[0])
     tree.nodes['Background'].inputs[1].default_value = 1.6
 
 
