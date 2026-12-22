@@ -41,6 +41,7 @@ def raises(word, f, *a) -> None:
 def test_every_colour_of_the_trade_has_a_look():
     assert finish.material('rhodium') == finish.material('white') and finish.material('Black Onyx')['Base Color'][0] < .01
     assert 'Transmission Weight' in finish.material('emerald') and finish.material('cz')['Base Color'][:3] == (1, 1, 1)
+    assert finish.material('emerald_cz')['IOR'] == 2.17 and finish.material('emerald_cz')['Base Color'][0] < .2
     raises('no enamel', finish.material, 'enamel_plaid')
     raises('no render material', finish.material, 'kryptonite')
 

@@ -39,7 +39,11 @@ def material(name: str) -> dict:
         if colour is None:
             raise ValueError(f'no enamel {key[7:]!r}; known: {sorted(ENAMEL)}')
         return {'Base Color': (*colour, 1), 'Roughness': .04, 'IOR': 1.52, 'Coat Weight': .5}
-    stone = library.gem(key)
+    if key.endswith('_cz') and key not in library.GEMS:            # zirconia in another stone's colour
+        cz, colour = library.gem('cubic_zirconia'), library.gem(key[:-3])
+        stone = cz | {k: colour[k] for k in ('absorb', 'density') if k in colour}
+    else:
+        stone = library.gem(key)
     if 'body' in stone:
         return {'Base Color': (*stone['body'], 1), 'Roughness': stone['roughness'], 'IOR': stone['n']}
     through = tuple(round(a ** (stone['density'] * SEEN_THROUGH), 4) for a in stone['absorb'])

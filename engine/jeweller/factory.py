@@ -7,6 +7,7 @@ it was found there.
 """
 from __future__ import annotations
 
+import stone_policy
 from bench import finish, machines
 
 
@@ -38,6 +39,16 @@ def machines_said(table: dict) -> list[str]:
     return [*out, *(['', 'Not published by the maker: ' + '; '.join(unknown) + '.'] if unknown else [])]
 
 
+def _stones(plan: dict, order) -> list[str]:
+    if not plan['stone_type']:
+        return []
+    way = 'BEFORE casting, in the printed pattern' if plan['cast_in_place'] else 'AFTER casting, by the setter'
+    schedule = [f'- {k.replace("_", " ")}: {v}' for k, v in (plan['casting'] or {}).items()]
+    return ['', '## Stones', '', f'{stone_policy.STONE_TYPES[order.stone]["name"]} unless the stone table names another '
+            f'kind. Set {way}.', '', *(f'{i}. {step}' for i, step in enumerate(plan['steps'], 1)),
+            *(['', *schedule] if schedule else []), '', *(f'- {n}' for n in plan['notes'])]
+
+
 def _after_casting(piece) -> list[str]:
     """What the workshop lays in or plates once the casting is polished."""
     rows = [f'- {name.replace("_", " ")}: {len(m)} area(s), {sum(i["area_mm2"] for i in m):.0f} mm2, about '
@@ -62,6 +73,7 @@ def page(piece, standard: dict, lightweight: dict | None, why_not: str | None, n
            + (f', inside {order.inner_diameter_mm:g} mm' if order.inner_diameter_mm else ''), '', '## Weight', '',
            *_weights(versions)]
     out += [] if lightweight else ['', f'No lightweight version: {why_not}']
+    out += _stones(standard['stone_plan'], order)
     for name, rep in versions.items():
         out += ['', f'## Machines, {name}', '', *machines_said(rep['machines'])]
         if rep['notes']:
