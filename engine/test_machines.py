@@ -128,6 +128,17 @@ def test_a_raised_v_on_solid_metal_is_not_a_thin_wall():
     assert all(found[q] is None or found[q]['mm'] >= 0.4 for q in ('wall', 'wire')), found
 
 
+def test_castable_names_a_printer_and_a_casting_machine():
+    good, thin = machines.table(box(4, 4, 4), PENDANT), machines.table(joined(box(6, 6, .15), box(2, 6, 1.5, (-4, 0, 0))), PENDANT)
+    assert machines.no_route(good) == []
+    assert machines.no_route(thin)[0].startswith('machines: no casting machine fills it: wall 0.1'), machines.no_route(thin)
+    # a printer that prints it, and a casting that fills only the other kind of pattern: still nobody
+    pattern = machines.pattern_machines()
+    good['printers'] = {n: a | {'answer': 'yes' if pattern[n]['pattern'] == 'resin' else 'no'} for n, a in good['printers'].items()}
+    good['casting_process']['resin'] = good['casting_process']['resin'] | {'answer': 'no'}
+    assert machines.no_route(good), 'a pattern that no casting fills counts as a route'
+
+
 def test_every_limit_has_a_source():
     for name, p in machines.pattern_machines().items():
         assert p['build_mm'] and p['castable'] and p['pattern'] in ('resin', 'wax'), name

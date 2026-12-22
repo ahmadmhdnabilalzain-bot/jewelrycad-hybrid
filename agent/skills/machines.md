@@ -2,6 +2,7 @@
 
 Every `bench.checklist.sign_off` writes `rep['machines']`. Read it before saying "castable": castable without a machine
 is not an answer.
+A piece that no printer and casting machine can make between them fails the sign-off (`machines.no_route`).
 
 ```python
 rep = sign_off(metal, stones, order, out_dir)

@@ -69,6 +69,15 @@ def areas(metal: trimesh.Trimesh, plated) -> tuple[trimesh.Trimesh, list[tuple[s
     return (seats.manifold_to_trimesh(left) if out else metal), out
 
 
+def plating_lines(plated) -> list[str]:
+    """What the workshop does after casting, one line per plating: for the factory page and the spec sheet."""
+    count: dict = {}
+    for name, _ in plated:
+        count[name] = count.get(name, 0) + 1
+    return [f'{name.replace("_", " ")}: {AFTER[name]}: {n} area(s), see the picture' if name in AFTER else
+            f'{name.replace("_", " ")} plate: {n} area(s), mask the rest; see the picture' for name, n in count.items()]
+
+
 def fill_problems(metal: trimesh.Trimesh, fills) -> list[str]:
     import seats
     if not len(fills):
