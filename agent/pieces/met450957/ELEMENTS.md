@@ -76,3 +76,13 @@ This replaces rows 9 to 14 where they differ. Read from sf48-154-10b enlarged 4 
 | C8 | Near tip | the strands converge to a point at the near lobe's tip, a fan of long cuts between them | .1 W |
 
 **Overall look.** One flat, nearly flush pierced plate, engraved all over: no part is a round wire except the U bars and X bars; hardly any metal is left plain; openings are small compared with the metal between them (openings about a third of the area inside the frame ?).
+
+### The fresh reader's corrections (they govern where the table above differs)
+
+- The 14 cells are not separate holes: **four windows, each with a bar across it** (2 almond windows round the X's; 2 rounded-oval windows round the U's, these with their own engraved rim).
+- 9 plain holes confirmed: the near pair round, the far pair drop-shaped, the upper side pair half-round, the outer tip pair narrow drops; the far-tip slot uncertain.
+- The lace is visibly **sunk below the quatrefoil frame**, inside a wall. Smooth dished surfaces round the two near holes.
+- Far cross: two back-to-back chevrons `> <` with a short upright neck (incised line). Near cross: a true X.
+- The right U mirrors the left: both bends low and outward, both mouths up and in. The left U has a lengthwise line on its upper arm, the right one is smooth.
+- Middle: a crossing knot with both curls, together about .2 W; the curls level with the crossing, flanking it; combs of 4 to 6 short cuts, about .07 W.
+- A small pointed leaf wedge above the middle crossing between the curls; a small three-point mark right of the near almond, with matting to match on the left.
