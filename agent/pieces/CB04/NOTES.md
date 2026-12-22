@@ -82,3 +82,6 @@ re-carved one that is still running. Lightweight: not run for this build.
 
 **22:33 UTC:** the mane and band re-carving is on its trial build of about the fourth number and has reached judge pictures;
 not yet signed off or read. **Next:** check it against the photo, sign off (standard, then lightweight), three fresh readers.
+
+**23:03 UTC:** a re-carved build (the fourth trial) is written; its last checks are running. Not signed off or read yet.
+**Next:** sign off standard and lightweight, three fresh readers, record the verdict.
