@@ -11,10 +11,10 @@ from matplotlib.path import Path as Outline
 from scipy.interpolate import PchipInterpolator
 
 from bench.forms import Limb
-from bench.wires import blend, skin, surface
+from bench.wires import _without_pinholes, blend, one_body, skin
 
-from . import frame
-from .frame import PX_PER_MM, mm
+import frame
+from frame import PX_PER_MM, mm
 
 STEP = 0.05
 CELL_DEPTH = 0.28                       # champleve cell
@@ -22,7 +22,7 @@ FILL_UNDER = 0.02                       # enamel is stoned just under the gold
 
 # ---- perch: middle line and size read on the photo (dia. about 3.3 mm), z = +1 by order
 PERCH_Z, PERCH_R = 1.0, 1.65
-PERCH_LINE = [(497, 1690), (522, 1707), (580, 1741), (650, 1753), (730, 1759), (850, 1770), (950, 1779),
+PERCH_LINE = [(505, 1716), (530, 1727), (580, 1743), (650, 1753), (730, 1759), (850, 1770), (950, 1779),
               (1003, 1783), (1048, 1788)]
 LEFT_END = ((537, 1722), (-.92, -.39, 0.0))         # oblique plane: (pixel on it, outward direction)
 RIGHT_END = ((1001, 1783), (.72, .22, .66))         # the face that looks at the viewer
@@ -158,7 +158,7 @@ def bore_field(g: Grid, raw):
     hole = np.maximum(raw + (PERCH_R - BORE_R), depth - BORE_DEPTH).astype(np.float32)
     across = q @ unit(np.cross(n, (.5, 1, 0))).astype(np.float32)
     ridge = np.abs((across + HATCH_PITCH / 2) % HATCH_PITCH - HATCH_PITCH / 2) - HATCH_W / 2
-    groove = np.maximum.reduce([raw + (PERCH_R - BORE_R) + .05, BORE_DEPTH - .02 - depth,
+    groove = np.maximum.reduce([raw + (PERCH_R - BORE_R), BORE_DEPTH - .02 - depth,
                                 depth - BORE_DEPTH - HATCH_DEPTH, ridge])
     return np.minimum(hole, groove)
 
@@ -267,7 +267,7 @@ def build() -> frame.Parts:
     metal = np.minimum(metal, eye)
 
     parts = frame.Parts()
-    parts.metal = [surface(metal, g.lo, g.step)]
+    parts.metal = [one_body(_without_pinholes(skin(metal, g.lo, g.step)))]
 
     others = np.minimum.reduce([feet, eye, slab])
     along = np.maximum(ends + .35, stripe)

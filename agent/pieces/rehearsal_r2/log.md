@@ -18,3 +18,4 @@
 - min 9: guessed all depths of the cartouche, chain wire 0.32 / width 1.7, jump ring sizes (not readable from one view).
 - min 12: `exact_cells` stops at two webs on the collar's side and only names points: spared two 0.9 mm balls there by hand.
 - min 13: trial build without the perch: 4 closed bodies, 168 fills, 55 s. The perch agent is still at work.
+- min 14: all parts in; perch agent named: stripe cells on a rod, flat fan slab, oblique tube end, turned pearl: by hand.
