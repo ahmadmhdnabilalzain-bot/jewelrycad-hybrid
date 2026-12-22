@@ -67,6 +67,9 @@ from scipy.spatial import cKDTree
 STONE = {
     "sunk": 0.08,          # share of the stone's volume inside metal: prongs and beads bite the crown edge (≈ 1-4 %
     #                        on a designer pavé seat), a stone with no seat cut is ≈ 40-60 % in metal
+    "culet": 0.005,        # ... and of its volume below the girdle: the pavilion's lower part stands free, a band or post
+    #                        in it chips the culet as the stone is pressed home (STONES-02)
+    "culet_below": 0.15,   # ... from this far under the girdle, x the stone's width (above it the seat bears on it)
     "contact_mm": 0.06,    # metal this close to the stone's surface touches it (a seat's fit tolerance)
     "max_gap_deg": 150.0,  # the contacts must surround the stone: their widest angular gap about its axis
     "spacing_mm": 0.02,    # sampling of the stone surface and of the metal near it
@@ -132,6 +135,15 @@ def _metal_near(metal: trimesh.Trimesh, lo, hi, spacing: float, centres: cKDTree
     sub = metal.submesh([idx], append=True)
     n = int(np.clip(sub.area / spacing ** 2, 200, 400_000))
     return np.asarray(trimesh.sample.sample_surface(sub, n, seed=0)[0]) if sub.area > 0 else np.zeros((0, 3))
+
+
+def culet_in_metal(metal_man, stone_man, stone, rules: dict = STONE) -> float:
+    """The volume (mm3) of the stone's lower pavilion inside the metal."""
+    d = np.asarray(stone.direction, float)
+    d /= np.linalg.norm(d)
+    W = min(stone.dims)
+    level = float(np.asarray(stone.position, float) @ d) - (0.5 * GIRDLE + rules["culet_below"]) * W
+    return float((stone_man.trim_by_plane((-d).tolist(), -level) ^ metal_man).volume())
 
 
 def inside_volumes(metal_man, mans, centres) -> np.ndarray:
@@ -363,6 +375,11 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
             why.append(f"sunk: {100 * inside / vol:.0f} % of the stone inside metal (no seat cut)")
             rejects.append(reject("stones", f"{tag} sunk, share inside metal", pos, round(100 * inside / vol, 1),
                                   round(100 * rules["sunk"], 1), " %"))
+        deep = culet_in_metal(metal_man, sm, se, rules) / vol if vol > 0 and inside / vol > rules["culet"] else 0.0
+        if deep > rules["culet"]:
+            why.append(f"culet buried: {100 * deep:.1f} % of the stone, below its girdle, inside metal")
+            rejects.append(reject("stones", f"{tag} culet buried, share inside metal", pos, round(100 * deep, 2),
+                                  round(100 * rules["culet"], 2), " %"))
         if not touch.any():
             why.append("floating: no metal touches it")
             # the gap to the nearest metal: its surface points near the stone, else the nearest vertex of the piece
