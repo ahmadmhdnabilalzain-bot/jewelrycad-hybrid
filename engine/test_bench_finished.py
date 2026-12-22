@@ -190,7 +190,8 @@ def test_a_withdrawn_piece_is_neither_castable_nor_offered():
         assert [(p.castable, p.withdrawn) for p in finished.index()] == [(None, 'the claws changed'), (True, None)]
         assert ranked('ring', {'milgrain'}) == ['kept']
     found = by_id()
-    assert all(found[i].withdrawn and found[i].castable is not True for i in ('N5', 'N6', 'N7', 'glbr0031'))
+    assert all(found[i].withdrawn and found[i].castable is not True for i in ('N7', 'glbr0031'))
+    assert all(not found[i].withdrawn and found[i].castable for i in ('N5', 'N6'))      # signed again, claws open
 
 
 def test_the_score_of_the_hard_set_comes_from_the_blocks():
