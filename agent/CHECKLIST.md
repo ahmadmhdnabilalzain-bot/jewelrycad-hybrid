@@ -23,7 +23,7 @@ the file that owns them, and that file wins.
 
 ## Stones
 - [ ] M As many stones as the PHOTO shows, right cut and size (count them yourself, before building)
-- [ ] E Every element of small stones: `stones_compare.compare` says PASS (layout only: beads, ground and light are not measured), and its picture was looked at
+- [ ] E Every element of small stones: `stones_compare.compare` says PASS, or each FAIL was looked at and explained; what its line calls NOT READ (bare metal, bead size), and light, were judged by eye on its picture
 - [ ] M Each one held: girdle supported all round, enough metal over it, culet free, none touching (`cad/quality` stones)
 - [ ] E The setter can reach every prong and bead with a tool; the stone goes in from above (`bench.claws` opens them)
 - [ ] E Soft or treated stones: the setting and the casting schedule suit them (`stone_policy`)
