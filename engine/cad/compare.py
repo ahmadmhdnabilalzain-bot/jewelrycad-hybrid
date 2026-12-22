@@ -163,6 +163,12 @@ def zooms(im, n: int = ZOOM_GRID, overlap: float = 0.15):
     return out
 
 
+# what the judge is told of the sheet's tiles: the photo's own zooms are the photo, never our CAD
+SHEET_LAYOUT = ("One sheet of labelled tiles. Row 1: 'photo' is a customer's photo of a ring, the tiles 'CAD ...' after it "
+                "are renders of our CAD model of it. Row 2, 'photo zoom ...': the customer's photo again, enlarged. "
+                "Row 3, 'CAD hero zoom ...': our CAD render, enlarged.")
+
+
 def sheet(photo, renders, out, size: int = 640):
     """The judge's sheet. Row 1: the photo, then the CAD renders. Row 2: the photo's subject in quarters at its own
     pixels (the founder saw H6's two pave rows that the whole photo hid). Row 3: the CAD hero in the same quarters.
@@ -302,8 +308,7 @@ class AnthropicProvider:
         schema = {"type": "object", "properties": {"photo": side, "cad": side, "notes": {"type": "string"}},
                   "required": ["photo", "cad", "notes"], "additionalProperties": False}
         img = base64.standard_b64encode(Path(sheet_path).read_bytes()).decode()
-        text = ("The first image on this sheet is a customer's photo of a ring; the others are renders of our CAD "
-                "model of it. Answer every question for the photo and, separately, for the CAD:\n"
+        text = (SHEET_LAYOUT + " Answer every question for the photo and, separately, for the CAD:\n"
                 + "\n".join(f"- {k}: {v[1]}" for k, v in QUESTIONS.items()))
         resp = self._client.messages.create(
             model=self.model, max_tokens=4000,
@@ -413,7 +418,15 @@ def corrections(found: list[dict], photo: dict) -> tuple[dict, list[dict]]:
     if "motif_pose" in keys and _norm(photo.get("motif_pose")) in ("lies", "tilted", "upright"):
         from cad.ornaments import POSE_TILT
         ov["motif_tilt"] = POSE_TILT[_norm(photo["motif_pose"])]  # how far a motif stands up from the band (H3)
-    handled = {"band_layout", "front_lines", "motifs", "petals", "stones_per_petal", "head_height", "pave_size",
-               "pave_extent", "band_width", "pave_per_side", "pave_rows", "head_rails", "motif_pose", "centre_orientation"}
-    open_ += [m for m in found if m["key"] not in handled]
+    # a mismatch is handled only when an override came of it; every other one stays open, by name
+    answered = {k for k, made in CORRECTED_BY.items() if any(o in ov for o in made)}
+    open_ += [m for m in found if m["key"] not in answered and m not in open_]
     return ov, open_
+
+
+# the judge's question -> the overrides that answer it
+CORRECTED_BY = {"band_layout": ("layout",), "front_lines": ("layout",), "motifs": ("motifs",), "petals": ("petals",),
+                "stones_per_petal": ("petal_line",), "head_height": ("head_height",), "pave_size": ("pave_fill",),
+                "pave_extent": ("pave_to_deg",), "pave_per_side": ("pave_per_side",), "pave_rows": ("pave_rows",),
+                "centre_orientation": ("orientation",), "head_rails": ("head_rails",),
+                "band_width": ("band_section", "band_width"), "motif_pose": ("motif_tilt",)}
