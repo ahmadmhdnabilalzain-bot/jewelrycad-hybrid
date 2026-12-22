@@ -11,7 +11,7 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).parent))
 import render as R
-from export import Stone
+from export import CUTS, Stone
 
 # --- synthetic pieces in the export convention -------------------------------------------------------
 # US 7 band (ID 17.32), finger axis Y, a bar on top (+Z) with 3 round stones
@@ -250,40 +250,13 @@ for kind in R.ALT_VIEWS:
     assert not set(R.ALT_VIEWS[kind]) & set(R.VIEWS[kind]) and set(R.HERO_VIEWS[kind]) <= set(R.VIEWS[kind]), kind
 
 # --- gem facet meshes --------------------------------------------------------------------------------
-b = R.brilliant_mesh(1.5)
-assert b.is_watertight and b.is_volume, "brilliant must be a closed solid"
-assert len(b.faces) >= 57, len(b.faces)
-assert np.isclose(b.extents[0], 1.5, rtol=0.01) and np.isclose(b.extents[1], 1.5, rtol=0.03)
-table, crown, girdle, pav = (f * 1.5 for f in R.CUTS["round"])
-assert np.isclose(b.bounds[1, 2], girdle / 2 + crown) and np.isclose(b.bounds[0, 2], -girdle / 2 - pav)
-for shape in ("oval", "pear", "marquise", "cushion", "princess", "emerald", "baguette"):
-    f = R.fancy_mesh(shape, 6.0, 4.0)
-    assert f.is_watertight and f.is_volume, shape
-    assert np.isclose(f.extents[0], 6.0, rtol=0.02) and np.isclose(f.extents[1], 4.0, rtol=0.02), (shape, f.extents)
-# a princess is a brilliant (chevron pavilion mains), not a step cut (#289 B5): no pavilion point outside the straight
-# girdle-to-culet cone the seat cutter cuts, and the pavilion's facets are not the step cut's horizontal bands
-for shape in R.BRILLIANT_FANCY:
-    f = R.brilliant_fancy_mesh(shape, 6.0, 6.0)
-    assert f.is_watertight and f.is_volume, shape
-    assert np.isclose(f.extents[0], 6.0, rtol=0.02) and np.isclose(f.extents[1], 6.0, rtol=0.02), (shape, f.extents)
-    table, crown, girdle, pav = (k * 6.0 for k in R.CUTS[shape])
-    assert np.isclose(f.bounds[1, 2], girdle / 2 + crown) and np.isclose(f.bounds[0, 2], -girdle / 2 - pav), shape
-    low = f.vertices[f.vertices[:, 2] < -girdle / 2 - 1e-6]
-    frac = 1 + (low[:, 2] + girdle / 2) / pav  # the cone's scale at each point's depth
-    assert (np.abs(low[:, 0]) <= 3.0 * frac + 1e-6).all() and (np.abs(low[:, 1]) <= 3.0 * frac + 1e-6).all(), shape
-    # chevrons: pavilion facets mid-side lean sideways (a step cut's side facets face straight out of the side)
-    c = f.triangles_center
-    side = (c[:, 2] < -girdle / 2) & (np.abs(c[:, 1]) < 0.6) & (c[:, 0] > 0)
-    n = f.face_normals[side]
-    assert (np.abs(n[:, 1]) > 0.15).any(), shape
-    s = Stone(shape, (6.0, 6.0), (0, 0, 0))
-    assert len(R.stone_render_mesh(s).faces) == len(f.faces), "the princess renders as the brilliant"
+# (their facets: test_render_gems.py)
 # placed: the table normal and girdle centre come out where the Stone says
 s = Stone("round", (2.0,), (1, 2, 3), (0, 1, 1))
 g = R.stone_render_mesh(s)
 d = np.array([0, 1, 1]) / math.sqrt(2)
 h = (g.vertices - [1, 2, 3]) @ d
-assert np.isclose(h.max(), 2.0 * (R.CUTS["round"][2] / 2 + R.CUTS["round"][1]), atol=1e-6)
+assert np.isclose(h.max(), 2.0 * (CUTS["round"][2] / 2 + CUTS["round"][1]), atol=1e-6)
 
 # --- stone placement recovered from a gem solid (seats.stone_solids / 3DM) ----------------------------
 from export import gem_mesh  # noqa: E402
@@ -429,7 +402,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert set(objs) == {"metal", "gem_diamond", "gem_ruby"}
     assert objs["metal"]["material"]["type"] == "metal" and objs["gem_ruby"]["material"]["density"] > 0
     d = np.load(objs["gem_diamond"]["mesh"])
-    assert len(d["F"]) == 3 * len(R.brilliant_mesh(1.5).faces)
+    assert len(d["F"]) == 3 * len(R.cut_mesh("round", 1.5).faces)
     m = np.load(objs["metal"]["mesh"])
     assert abs(m["V"][:, 2].min()) < 1e-4, "metal rests on the floor"
     assert d["V"][:, 2].min() > 0, "stones sit above the floor"

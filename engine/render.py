@@ -38,7 +38,8 @@ import trimesh
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import judge as J  # noqa: E402
 import render_judge as RJ  # noqa: E402
-from export import CUTS, Stone, _frame, _outline  # noqa: E402
+from export import Stone, _frame  # noqa: E402
+from render_gems import cut_mesh  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "render"))
@@ -371,149 +372,9 @@ def pose_matrix(mesh: trimesh.Trimesh, kind: str) -> np.ndarray:
 # Gem solids for rendering: faceted, so the stones sparkle (the 3DM placement solids are smooth revolves)
 # ---------------------------------------------------------------------------------------------------------
 
-def brilliant_mesh(d: float) -> trimesh.Trimesh:
-    """Round brilliant with the classic 57-facet layout (8 bezel, 8 star, 16 upper girdle on the crown;
-    8 main, 16 lower girdle on the pavilion; table), proportions from export.CUTS['round'] (Tolkowsky
-    family). Girdle centre at the origin, table up (+Z). Closed and flat-shaded."""
-    table, crown, girdle, pav = (f * d for f in CUTS["round"])
-    r, rt = d / 2, table / 2
-    zg, zt = girdle / 2, girdle / 2 + crown
-    a8 = np.arange(8) * np.pi / 4
-    a16 = np.arange(16) * np.pi / 8
-    pol = lambda rad, ang, z: np.c_[rad * np.cos(ang), rad * np.sin(ang), np.full(len(ang), z)]
-    T = pol(rt, a8 + np.pi / 8, zt)  # table corners
-    # bezel-facet tips: where the kite (bezel) meets the girdle, halfway between table corners
-    rs = rt + 0.55 * (r - rt)
-    S = pol(rs, a8, zt - 0.55 * crown)  # star-facet points (lower star tips)
-    G = pol(r, a16, zg)  # upper girdle (16)
-    Gl = pol(r, a16, -zg)  # lower girdle
-    # lower-girdle facet tips, on the pavilion cone (0.45 r at 0.55 of the depth): a fuller pavilion pokes through
-    # the 40.75° seat every seats.py cutter cuts, and a stone buried in its seat renders black (#194)
-    P = pol(0.45 * r, a8 + np.pi / 8, -zg - 0.55 * pav)
-    culet = np.array([[0, 0, -zg - pav]])
-    top = np.array([[0, 0, zt]])
-    V = np.vstack([T, S, G, Gl, P, culet, top])
-    iT, iS, iG, iGl, iP, iC, iTop = 0, 8, 16, 32, 48, 56, 57
-    F = []
-    for k in range(8):
-        k1 = (k + 1) % 8
-        F.append((iTop, iT + k, iT + k1))  # table
-        g0 = 2 * k  # girdle vertex under star point k (angle k*45°)
-        # star facet: table edge (T[k-1]..T[k]) to star point S[k]
-        F.append((iT + (k - 1) % 8, iS + k, iT + k))
-        # bezel (kite) between S[k], T[k], S[k+1] and the girdle point between them
-        F.append((iS + k, iG + g0 + 1, iT + k))
-        F.append((iT + k, iG + g0 + 1, iS + k1))
-        # upper girdle facets: S[k] to girdle g0..g0+1 and g0-1..g0
-        F.append((iS + k, iG + g0, iG + g0 + 1))
-        F.append((iS + k, iG + (g0 - 1) % 16, iG + g0))
-    for j in range(16):  # girdle band
-        j1 = (j + 1) % 16
-        F.append((iG + j, iGl + j, iG + j1))
-        F.append((iG + j1, iGl + j, iGl + j1))
-    for k in range(8):  # pavilion: lower girdle facets from girdle to P[k] (between girdle verts 2k+1)
-        g = 2 * k + 1
-        F.append((iGl + g - 1, iP + k, iGl + g))
-        F.append((iGl + g, iP + k, iGl + (g + 1) % 16))
-        F.append((iGl + (g + 1) % 16, iP + k, iP + (k + 1) % 8))  # between two lower-girdle pairs
-        F.append((iP + k, iC, iP + (k + 1) % 8))
-    m = trimesh.Trimesh(V, np.array(F), process=True)
-    trimesh.repair.fix_normals(m)
-    return m
-
-
-def fancy_mesh(shape: str, L: float, W: float, n: int = 32) -> trimesh.Trimesh:
-    """Fancy cut as a step-faceted solid from the export.CUTS proportions: table, two crown steps, girdle,
-    three pavilion steps to a culet. Girdle centre at the origin, table up."""
-    table, crown, girdle, pav = (f * W for f in CUTS.get(shape, CUTS["round"]))
-    o = _outline(shape, L, W, n)
-    zg = girdle / 2
-    rings = [(table / W, zg + crown), (0.5 * (1 + table / W), zg + 0.55 * crown), (1.0, zg), (1.0, -zg),
-             (0.72, -zg - 0.35 * pav), (0.40, -zg - 0.70 * pav)]
-    V = [np.c_[o * s, np.full(n, z)] for s, z in rings] + [[(0, 0, rings[0][1])], [(0, 0, -zg - pav)]]
-    V = np.vstack(V)
-    top, bot = len(rings) * n, len(rings) * n + 1
-    i = np.arange(n)
-    j = (i + 1) % n
-    F = [np.c_[np.full(n, top), i, j]]
-    for r in range(len(rings) - 1):
-        a, b = r * n + i, r * n + j
-        F += [np.c_[a, a + n, b], np.c_[b, a + n, b + n]]
-    last = (len(rings) - 1) * n
-    F.append(np.c_[np.full(n, bot), last + j, last + i])
-    m = trimesh.Trimesh(V, np.vstack(F), process=True)
-    trimesh.repair.fix_normals(m)
-    return m
-
-
-# the fancy cuts rendered as brilliants (chevron pavilion mains) rather than steps: a princess is a square brilliant,
-# its pavilion a fan of V-shaped mains from each side's centre, never the emerald's parallel steps (H6, #289 B5)
-BRILLIANT_FANCY = ("princess",)
-
-
-def _stitch(ua, ia, ub, ib) -> list:
-    """Triangles joining two closed rings of vertex indices ia, ib whose points sit at outline parameters ua, ub
-    (increasing in [0, 1)): walk both rings in parameter order, always advancing the one whose next point is
-    nearer, so every facet spans neighbours of the two rings."""
-    na, nb = len(ia), len(ib)
-    F, a, b = [], 0, 0
-    while a < na or b < nb:
-        ua_next = ua[(a + 1) % na] + (1.0 if a + 1 >= na else 0.0)
-        ub_next = ub[(b + 1) % nb] + (1.0 if b + 1 >= nb else 0.0)
-        if b >= nb or (a < na and ua_next <= ub_next):
-            F.append((ia[a % na], ia[(a + 1) % na], ib[b % nb]))
-            a += 1
-        else:
-            F.append((ia[a % na], ib[(b + 1) % nb], ib[b % nb]))
-            b += 1
-    return F
-
-
-def brilliant_fancy_mesh(shape: str, L: float, W: float, n: int = 16) -> trimesh.Trimesh:
-    """A fancy shape cut as a brilliant from the export.CUTS proportions: table, a zigzag crown (star and bezel
-    facets), girdle on the outline (n points), and a pavilion of two offset tiers to the culet, so its facets are
-    nested V's pointing down each side (the chevron mains of a princess). Every pavilion point lies on or inside
-    the straight cone from the girdle outline to the culet, the pavilion each seat cutter cuts (heads.gem_solid),
-    so no facet pokes into the metal. Girdle centre at the origin, table up."""
-    table, crown, girdle, pav = (f * W for f in CUTS.get(shape, CUTS["round"]))
-    dense = 4 * n
-    o = _outline(shape, L, W, dense)
-    zg, tw = girdle / 2, table / W
-
-    def ring(m, off, scale, z):
-        idx = (np.round((np.arange(m) + off) * dense / m).astype(int)) % dense
-        return np.c_[o[idx] * scale, np.full(m, z)], (np.arange(m) + off) / m
-
-    h = n // 2
-    rings = [ring(h, 0.0, tw, zg + crown),  # table corners and side centres
-             ring(h, 0.5, 0.5 * (1 + tw), zg + 0.5 * crown),  # star / bezel points, between them
-             ring(n, 0.0, 1.0, zg), ring(n, 0.0, 1.0, -zg),  # girdle
-             ring(h, 0.0, 0.60, -zg - 0.40 * pav),  # pavilion mains (on the cone: 1 - 0.40 = 0.60)
-             ring(h, 0.5, 0.26, -zg - 0.74 * pav)]  # inner chevrons, offset half a step (cone 0.26)
-    V, U, I, k = [], [], [], 0
-    for pts, u in rings:
-        V.append(pts)
-        U.append(u % 1.0)
-        I.append(np.arange(k, k + len(pts)))
-        k += len(pts)
-    top, bot = k, k + 1
-    V = np.vstack(V + [[(0, 0, zg + crown)], [(0, 0, -zg - pav)]])
-    F = [(top, I[0][i], I[0][(i + 1) % h]) for i in range(h)]
-    for r in range(len(rings) - 1):
-        order_a, order_b = np.argsort(U[r]), np.argsort(U[r + 1])
-        F += _stitch(U[r][order_a], I[r][order_a], U[r + 1][order_b], I[r + 1][order_b])
-    last = I[-1][np.argsort(U[-1])]
-    F += [(bot, last[(i + 1) % h], last[i]) for i in range(h)]
-    m = trimesh.Trimesh(V, np.array(F), process=True)
-    trimesh.repair.fix_normals(m)
-    return m
-
-
 def stone_render_mesh(stone: Stone) -> trimesh.Trimesh:
     """The faceted render solid of one placed stone, in the stone's own file coordinates."""
-    L, W = stone.dims
-    m = (brilliant_mesh(L) if stone.shape == "round" else brilliant_fancy_mesh(stone.shape, L, W)
-         if stone.shape in BRILLIANT_FANCY else fancy_mesh(stone.shape, L, W))
+    m = cut_mesh(stone.shape, *stone.dims)
     x, y, d = _frame(stone)
     T = np.eye(4)
     T[:3, 0], T[:3, 1], T[:3, 2], T[:3, 3] = x, y, d, np.asarray(stone.position, float)
