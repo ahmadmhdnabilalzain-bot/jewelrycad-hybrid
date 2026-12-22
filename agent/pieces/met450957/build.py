@@ -437,7 +437,7 @@ def band_distance(p):
 # casting change: the museum ring's finger hole is open in the two upper corners, between table and shoulder. A liner
 # behind each head carries the hoop round (final_check band.closed) and holds the table; the head hides it from the front
 LINER_R, LINER_T, LINER_W = BORE_MM / 2, 1.35, 5.8
-LINER_DEG = (47, 70)                  # from the top of the ring
+LINER_DEG = (22, 70)                  # from the top of the ring
 
 
 def liner(sx):
