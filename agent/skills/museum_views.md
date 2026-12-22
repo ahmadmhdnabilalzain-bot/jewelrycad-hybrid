@@ -21,3 +21,5 @@ Tools: `bench.views` (cameras and sizes solved together), `bench.prism` (a trace
    corners. Carry the hoop round with a liner where something already hides it (behind a head), and say so in NOTES.
 8. **Detail:** hand the fine field over as it is (`forms.mesh`, then `simplify(0.0004)`); decimating to a few hundred
    thousand faces fails the detail bar. A groove under 0.2 mm wide is refused by the coarser printers: say which.
+   Where the field's skin must become lighter, `bench.even_skin.even` thins it and keeps the detail bar; run it before
+   any exact seat or bore is cut.
