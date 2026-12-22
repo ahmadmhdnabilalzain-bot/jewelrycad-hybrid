@@ -13,6 +13,11 @@ bracelets carry the same heads, so nothing here may assume a finger.
 4. STONES-03's rest: a stone beside an arm must not sit in metal (`plan.seat_stones`, `plan.clear_collisions`).
 5. Pave beads read as computer-made in the renders: balls as large as the stones. Build them as a setter raises them.
 6. `test_vocabulary.py` (CADLIB-26): heads x cuts x sizes x whole pieces, not only the head on its own.
+7. The pave dome (`plan.build_dome`, reading `pavedome`, 290 stones of 0.8 mm) builds in 32 s and fails the stone gate:
+   every stone has 0.6 % of itself under the girdle in metal (limit 0.5 %; the same on all, so the seat and the exported
+   stone probably differ by a hair: `seats.GEM` against `export.CUTS`), and 126 have 8 to 12 % in metal (limit 8 %; beads).
+8. H2 with a pave row added: one stone sits 40 % in metal. H2's fillets are lumpy and one strand has a crease.
+9. The stone gate takes about 90 s for 290 stones; most of it is one point search per stone (`quality.stone_checks`).
 
 Owns: `engine/cad/heads.py`, `engine/cad/rows.py` (with 16), new `engine/cad/clusters.py`, `engine/complex_seats.py`.
 

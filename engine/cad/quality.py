@@ -156,20 +156,45 @@ def inside_volumes(metal_man, mans, centres) -> np.ndarray:
     if inter.volume() <= 0:
         return out
     boxes = np.array([np.r_[m.bounding_box()] for m in mans])  # (n, 6): min xyz, max xyz
-    for piece in inter.decompose():
-        v = float(piece.volume())
-        if v <= 0:
-            continue
-        b = np.r_[piece.bounding_box()]
-        near = np.nonzero(np.all(boxes[:, :3] <= b[3:], axis=1) & np.all(boxes[:, 3:] >= b[:3], axis=1))[0]
-        if len(near) == 1:
+    nearest = cKDTree(np.asarray(centres, float))
+    V, F, piece_of, volumes, lo, hi = _pieces(inter)
+    order = np.argsort(piece_of, kind="stable")
+    ends = np.cumsum(np.bincount(piece_of, minlength=len(volumes)))
+    for p, v in enumerate(volumes):
+        near = np.nonzero(np.all(boxes[:, :3] <= hi[p], axis=1) & np.all(boxes[:, 3:] >= lo[p], axis=1))[0]
+        if len(near) == 1 or (len(near) and v < SLIVER_MM3):  # a sliver at a seat's wall is not worth a split
             out[near[0]] += v
         elif len(near):  # a bead or wall touching several stones: split it exactly (a small piece, cheap booleans)
+            f = F[order[ends[p - 1] if p else 0:ends[p]]]
+            used, f = np.unique(f, return_inverse=True)
+            piece = m3d.Manifold(m3d.Mesh64(V[used], f.reshape(-1, 3).astype(np.uint64)))
+            if piece.status() != m3d.Error.NoError:
+                raise ValueError(f"a piece of metal inside the stones is not a solid: {piece.status()}")
             for k in near:
                 out[k] += float((piece ^ mans[k]).volume())
         else:
-            out[cKDTree(np.asarray(centres, float)).query((b[:3] + b[3:]) / 2)[1]] += v
+            out[nearest.query((lo[p] + hi[p]) / 2)[1]] += v
     return out
+
+
+def _pieces(man):
+    """A manifold's separate shells: vertices, faces, the shell of each face, and per shell its signed volume and its
+    box. Manifold.decompose() rebuilds a whole solid per shell: on the thousands of slivers of 290 pavé seats it did
+    not finish in 7 minutes."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    mesh = man.to_mesh64()
+    V, F = np.asarray(mesh.vert_properties, float)[:, :3], np.asarray(mesh.tri_verts, np.int64)
+    n = len(V)
+    a, b = np.r_[F[:, 0], F[:, 1]], np.r_[F[:, 1], F[:, 2]]
+    count, shell = connected_components(coo_matrix((np.ones(len(a), np.int8), (a, b)), shape=(n, n)), directed=False)
+    piece_of = shell[F[:, 0]]
+    T = V[F] - V.mean(axis=0)
+    volumes = np.bincount(piece_of, np.einsum("ij,ij->i", T[:, 0], np.cross(T[:, 1], T[:, 2])) / 6, minlength=count)
+    lo, hi = np.full((count, 3), np.inf), np.full((count, 3), -np.inf)
+    np.minimum.at(lo, shell, V)
+    np.maximum.at(hi, shell, V)
+    return V, F, piece_of, volumes, lo, hi
 
 
 def inside_convex(body: trimesh.Trimesh, pts, tol: float = 1e-6) -> np.ndarray:
@@ -186,6 +211,7 @@ def inside_convex(body: trimesh.Trimesh, pts, tol: float = 1e-6) -> np.ndarray:
     return out
 
 
+SLIVER_MM3 = 1e-6  # a shell of metal inside a stone smaller than this is the boolean's dust
 SQUARE_CUTS = ("princess", "emerald", "asscher", "radiant", "baguette", "square", "trillion")
 
 

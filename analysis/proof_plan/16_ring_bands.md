@@ -14,6 +14,9 @@ of the gaps are bands nobody wrote a builder for. Brief 17 has the heads and sto
 4. `engine/cad/intent.py` still has rules taken from the sealed designer rings (`THIN_STOCK_W_MAX`, the head-height rule):
    replace them with a published source or a training design.
 5. A band no builder covers goes to the general body (brief 01), named in the report. It never stops the ring.
+6. H6 fails the final check `band.width.head` (0.30 mm, limit 0.6, at 78 deg). It may be a claw leg that is measured, not
+   the band: find out which, and fix the ring or the measurement. H3's band ends meet the wings at a hard corner.
+7. A ring builds in 11 to 111 s, against 7 to 38 s before the leg fillets: profile it (`plan.build_ring`).
 
 Owns: `engine/cad/shanks.py`, `engine/cad/rows.py` (with 17), new `engine/cad/shank_*.py`.
 
