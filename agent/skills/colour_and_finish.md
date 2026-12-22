@@ -31,3 +31,8 @@ that is white on the photo and rose in the build is judged a different piece.
      plated (orchid.ganoksin.com/t/30351; stuller.com bench article "bath plating vs pen plating").
    - Diamond and zirconia usually stay in during plating; pearl, coral, shell, lapis, malachite and turquoise are at risk
      from the bath and are set or glued in after it (finishing.com/227/09, a workshop's answer, not a standard).
+
+Cells cut in the clay grid have rounded borders and raised rims, and fail the sign-off's facet-turn check. Cut them last,
+as exact solids, with `bench.photo_cells.exact_cells` (run `bench.even_skin.even` on the skin before any exact cut).
+Run stripes past the piece's outline, or the wall leaves a flange on skin seen edge-on.
+

@@ -79,6 +79,17 @@ def test_field_gives_place_and_normal_in_the_piece():
     assert abs(lifted[2] - 0.1 + PROUD) < 0.01, lifted
 
 
+def test_a_dished_petal_is_a_bowl_and_keeps_its_thickness():
+    tray = petal(back=0.0, wall=1.0, dome=-0.2, belly=0.3)
+    (low, high), = spans(tray.solid(), 0.01, 0.01)
+    assert abs(high + PROUD + 0.2) < 0.01 and abs(low + 1.3) < 0.01, (low, high)
+    assert abs(tray.middle - (high - low)) < 0.02, tray.middle
+    (low, _), = spans(tray.solid(), 0.01, WIDE / 2 - RIM / 2)
+    assert abs(low + 1.0) < 0.01, f'the wall is {-low:.2f} mm high at the rim'
+    behind = trays.m3.Manifold.cube([30, 30, 6], True).translate([0, 0, -2]) - tray.room(0.25, 4)
+    assert tray.solid().min_gap(behind, 1.0) > 0.2
+
+
 def test_above_is_empty_over_a_clean_field_and_clears_what_comes_through():
     tray = petal()
     solid, post = tray.solid(), trays.m3.Manifold.cylinder(6, 0.8, 0.8, 40, True)
@@ -96,6 +107,7 @@ def test_room_leaves_the_gap_it_was_asked_for():
 
 def test_petals_that_cannot_be_made_are_refused():
     raises(lambda: petal(wall=0.9), 'at least 0.5')
+    raises(lambda: petal(back=0.0, wall=1.0, dome=-0.2), 'at least 0.5')
     raises(lambda: petal(rim=0.2), 'no top left')
     raises(lambda: petal(sides=almond(wide=0.6)).solid(), 'leaves nothing')
     raises(lambda: petal(sides=almond()[::-1]).solid(), 'leaves nothing')

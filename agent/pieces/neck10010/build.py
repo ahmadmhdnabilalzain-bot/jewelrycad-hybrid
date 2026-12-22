@@ -21,6 +21,7 @@ import export
 import final_check
 import seats
 from bench import camera, checklist, look, straps, trace, wires
+from bench.piece import Piece
 from cad import chains, pendant_hang
 from cad import pendants as PD
 
@@ -169,7 +170,7 @@ def stem(photo: Image.Image, cam) -> m3d.Manifold:
     return straps.turned(np.vstack([[-5.95, prof[0, 1] - .12], [-6.45, prof[0, 1] - .12], prof, [end - .10, r * .8], [end - .18, r * .35]]))
 
 
-def build(photo: Image.Image, cam):
+def castings(photo: Image.Image, cam):
     head = rim() + lattice()
     body = head + (stem(photo, cam) - m3d.Manifold.cylinder(20, R - RIM_WALL + .05, R - RIM_WALL + .05, 256, True)) + bit(cam)
     foot = DEEP / 2 + RISE - DEPTH
@@ -247,11 +248,21 @@ def bezel_zone() -> m3d.Manifold:
     return m3d.Manifold.cylinder(5, 1.45, 1.45, 96).translate([0, 0, foot])
 
 
+def build(photo) -> Piece:
+    """The exam's contract: the whole photo, seen by the camera of `front_camera` set on the uncropped picture."""
+    hung, solid, gems = castings(key_photo(photo), front_camera())
+    order = checklist.Order('pendant', '18k', 'rose', design='neck10010',
+                            bail=checklist.Bail(tuple(hung.dims['centre']), 'Z', CHAIN))
+    wide = camera.facing(Image.open(photo).size, MM_PER_PX, HEAD_PX, TILT, LENS)
+    return Piece(seats.manifold_to_trimesh(solid), gems, order, wide,
+                 [final_check.ReadStones('centre', 'round', 1, STONE)], tuple(chain(photo, hung.dims)),
+                 plated=(('rhodium', seats.manifold_to_trimesh(solid ^ bezel_zone())),))
+
 def main(photo: str, out: str, draft: bool = False) -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     cam, seen = front_camera(), key_photo(photo)
-    hung, solid, gems = build(seen, cam)
+    hung, solid, gems = castings(seen, cam)
     print('\n'.join(hung.report), '\nbodies', len(solid.decompose()), 'tris', solid.num_tri())
     metal, bought = seats.manifold_to_trimesh(solid), chain(photo, hung.dims)
     print('jump ring in the loop', (seats.trimesh_to_manifold(bought[0][1]) ^ solid).volume(), 'mm3')

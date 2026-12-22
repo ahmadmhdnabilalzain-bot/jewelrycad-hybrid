@@ -39,6 +39,7 @@ import trimesh
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import judge as J  # noqa: E402
 import render_judge as RJ  # noqa: E402
+import export  # noqa: E402
 from export import Stone, _frame  # noqa: E402
 from render_gems import cut_mesh  # noqa: E402
 from render_normals import corner_normals  # noqa: E402
@@ -367,7 +368,10 @@ def pose_matrix(mesh: trimesh.Trimesh, kind: str) -> np.ndarray:
 # ---------------------------------------------------------------------------------------------------------
 
 def stone_render_mesh(stone: Stone) -> trimesh.Trimesh:
-    """The faceted render solid of one placed stone, in the stone's own file coordinates."""
+    """The render solid of one placed stone, in the stone's own file coordinates. A cabochon is the very body the files
+    hold (`export.cabochon_mesh`), so a dome measured off a photo (`extra['dome_mm']`) is drawn at its height."""
+    if stone.shape == 'cabochon':
+        return export.cabochon_mesh(stone, 96, 24)
     m = cut_mesh(stone.shape, *stone.dims)
     x, y, d = _frame(stone)
     T = np.eye(4)
