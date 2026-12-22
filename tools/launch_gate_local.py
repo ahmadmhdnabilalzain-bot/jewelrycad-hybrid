@@ -18,7 +18,7 @@ issues.json) plus RESULTS.md in the format of analysis/launch_gate/RESULTS.md an
 that balances the next run's shards, analysis/launch_gate/local_timings.json).
 
 Memory (a 15 GB container): every design runs in its own child process under an address-space cap (`--mem-cap-gb`,
-default 13: a runaway step raises MemoryError inside its attempt and the ladder goes on, as the workflow's 52 GB
+default 13: a runaway step raises MemoryError inside its attempt and the ladder goes on, as the workflow's
 `ulimit -v`), and a watchdog samples the child's whole process tree and kills it above `--kill-gb` (default 14), so
 the session itself survives; that design is then `crashed`, a failure, as on a lost runner.
 

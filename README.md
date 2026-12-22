@@ -28,7 +28,7 @@ live here. Nothing important exists only on someone's laptop.
 | Phase 3c: concept-preserving variations (plan, concept images, pass rate, image grids) | [`analysis/VARIATIONS_RESULTS.md`](analysis/VARIATIONS_RESULTS.md), code `engine/variations.py` |
 | Self-verification: every job checks itself, retries, then escalates internally (never a customer failure); the regression suite | [`analysis/SELF_VERIFICATION.md`](analysis/SELF_VERIFICATION.md), [`analysis/REGRESSION_SUITE.md`](analysis/REGRESSION_SUITE.md) |
 | **What the engine can and cannot build, per building block** (ledger #49) | [`analysis/COVERAGE.md`](analysis/COVERAGE.md), blocks in [`knowledge/coverage/building_blocks.yaml`](knowledge/coverage/building_blocks.yaml) |
-| Free synthetic tests: hundreds of known-answer pieces, per-block accuracy | [`analysis/SYNTH_RESULTS.md`](analysis/SYNTH_RESULTS.md), code `engine/synth.py`, workflow `synth` |
+| Free synthetic tests: hundreds of known-answer pieces, per-block accuracy | [`analysis/SYNTH_RESULTS.md`](analysis/SYNTH_RESULTS.md), code `engine/synth.py` |
 | The fixed hard benchmark and its one-time Tripo budget; the Tripo cache | [`analysis/BENCHMARK_POLICY.md`](analysis/BENCHMARK_POLICY.md), `engine/tripo_cache.py` (release `tripo-cache`) |
 | The web app (Phase 5): run, deploy, secrets, engine contract | [`web/README.md`](web/README.md), [`web/ENV.md`](web/ENV.md), [`web/ENGINE_CONTRACT.md`](web/ENGINE_CONTRACT.md) |
 | **The LAUNCH GATE** (ledger #50, #54): zero failures on the stratified hard benchmark + a fresh set, and part C: at least as good as the designer at high-jewelry house level (blind A/B); current numbers | [`analysis/LAUNCH_GATE.md`](analysis/LAUNCH_GATE.md), [`analysis/launch_gate/RESULTS.md`](analysis/launch_gate/RESULTS.md), [`analysis/launch_gate/PART_C.md`](analysis/launch_gate/PART_C.md), workflow `launch-gate` |
@@ -154,7 +154,7 @@ live here. Nothing important exists only on someone's laptop.
   (#194).
 - ✅ **Generalisation without Tripo spend** (ledger #49, merged in #61):
   - 36 building blocks (`knowledge/coverage/building_blocks.yaml`).
-  - 320 free synthetic cases covering all 140 block pairs (`engine/synth.py`, workflow `synth`). Results:
+  - 320 free synthetic cases covering all 140 block pairs (`engine/synth.py`). Results:
     build 286/320, recommend 293/293, repair 320/320, castability 319/320 with 0 planted defects missed,
     judge 259/320 (`analysis/SYNTH_RESULTS.md`, `analysis/COVERAGE.md`).
   - Tripo cache: 15 paid outputs backfilled (`engine/tripo_cache.py`, release `tripo-cache`).
@@ -472,16 +472,16 @@ live here. Nothing important exists only on someone's laptop.
 | What | Where |
 |---|---|
 | Code: Phase 0 Tripo client, scorer, measuring tool, self-checks | `tools/` |
-| Workflows (GitHub's own `ubuntu-latest` runners only, ledger #68) | `.github/workflows/phase0.yml`: stages `probe` / `generate` / `score`; `.github/workflows/bench.yml`: the complex benchmark, stages `fetch` / `probe` / `generate` / `evaluate` |
+| Workflows (GitHub's own `ubuntu-latest` runners only, ledger #68) | started by hand only (ledger #63). `ci`: every test, the required check `self-checks`; `launch-gate`: the launch decision; `engine`: customer jobs (web contract); `regression`: the hard jobs of the regression suite; `field-report`: one casting report; `tripo`: the only one that spends Tripo credits outside customer jobs; `render`: catalogue renders; `judge`: the independent photo-vs-CAD judge. About 30 older experiment workflows (phase0, bench, synth, job, …) were removed on 2026-12-22: result pages in `analysis/` that name them are records, their code is in the git history |
 | Complex benchmark: 20 photos at mermaid level or harder + manifest, Tripo GLBs, evaluation | release **`bench-complex-v1`** (internal evaluation only; do not redistribute the photos) |
 | Training data: designer STLs + photo/STL originals | release **`training-data-v1`** |
-| Blind holdout: 7 photos + sealed targets | release **`blind-holdout-v1`** (targets are downloaded only by the `score` stage, after all 7 are generated) |
+| Blind holdout: 7 photos + sealed targets | release **`blind-holdout-v1`**. H1–H7 are spent: no longer blind (`analysis/BLIND_HOLDOUT.md`) |
 | Phase 0 outputs: Tripo GLBs, task logs, scores, overlays | release **`phase0-tripo`** |
 | Photoreal renders (Blender Cycles via the `bpy` wheel): code, results, examples; karat-gold gate on complex designs (9/9) | `engine/render.py`, `render/`, `analysis/RENDER_RESULTS.md`, `analysis/render/gold_gate.py`, workflow `render.yml`, releases **`renders-examples-v1`**, **`renders-gold-v1`** |
 | Every paid Tripo output, content-addressed (sha256 of photo + model + settings): never paid twice | release **`tripo-cache`** (`engine/tripo_cache.py`) |
 | Secrets | GitHub repo secrets: `TRIPO_API_KEY` |
 
-Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Locally: `uv sync`, then
+Locally: `uv sync`, then
 `uv run python tools/<script>.py`. Python 3.13 is pinned, because manifold3d has no wheel for 3.15.
 
 ## Founder decisions (log)
@@ -505,8 +505,8 @@ Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Local
 
 ## Ground rules for contributors
 
-- **Blind protocol:** never open `blind-holdout-v1/holdout_targets.zip` except through the `score` stage.
-  New test designs go into the holdout **before** anyone looks at their STLs.
-- **Agents: keep your PR as a draft while working; mark it ready (`gh pr ready`) only when its done-criteria are met.** The coordinator (every 15 min) merges ready PRs whose `self-checks` pass.
-- Every module ships with one runnable self-check (`tools/test_*.py`); CI runs them before every stage.
+- **Blind protocol:** `analysis/BLIND_HOLDOUT.md`. Nothing measured from a sealed designer file enters this repo, and
+  `blind-holdout-v1/holdout_targets.zip` is opened only by the launch gate's `c_score` job.
+- **Agents: keep your PR as a draft while working; mark it ready (`gh pr ready`) only when its done-criteria are met.** A person merges it when `self-checks` is green; nothing merges by itself.
+- Every module ships with one runnable self-check (`tools/test_*.py`); the workflow `ci` finds and runs all of them (`tools/ci_shards.py`).
 - Accept work only by measured numbers on real files, not by reports or receipts.

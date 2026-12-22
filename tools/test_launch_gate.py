@@ -30,6 +30,15 @@ def test_plan():
         raise AssertionError('an unknown id must stop a partial run')
     except SystemExit:
         pass
+    assert G.restrict(pl, '') is pl
+    part = G.restrict(pl, f'{every[0]},dragon', pairs=['dragon'])     # dragon is a pair of part C only
+    assert [d['id'] for d in part['designs']] == every[:1] and part['only'] == [every[0], 'dragon']
+    for bad in ('no-such-design', 'dragon'):        # unknown, or a pair that part C cannot run
+        try:
+            G.restrict(pl, bad)
+            raise AssertionError(f'{bad} must stop a partial run')
+        except SystemExit:
+            pass
     ids = [d['id'] for d in pl['designs']]
     assert len([d for d in pl['designs'] if d['part'] == 'A']) == 49 and len(set(ids)) == len(ids)
     run = {d['id'] for d in pl['designs'] if d['runnable']}

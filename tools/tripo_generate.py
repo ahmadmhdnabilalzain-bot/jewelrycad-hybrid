@@ -270,7 +270,7 @@ def generate(base, hid, photo, model, hdr, out=None, autofix=False, before_paid=
              cache=DEFAULT_CACHE):
     """Single-image route: image-to-model. before_paid(step), if given, runs right before the paid request
     (budget checks) and may raise to stop. cache: a tripo_cache store, None for no cache, or (default)
-    tripo_cache.default_store(), so every caller (phase0, bench, jobs) looks the content key up before paying."""
+    tripo_cache.default_store(), so every caller (tools, jobs) looks the content key up before paying."""
     out = out or OUT
     if cache is DEFAULT_CACHE:
         import tripo_cache

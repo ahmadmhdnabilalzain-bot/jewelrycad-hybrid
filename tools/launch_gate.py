@@ -15,7 +15,7 @@ nothing failed, but the run cannot decide a launch, because it is partial, ran o
 reading or judgment, or the fresh set is not ready. The report lists the reasons.
 
 usage (run by .github/workflows/launch-gate.yml):
-    uv run python tools/launch_gate.py plan   --out gate/plan.json              # prints the runnable ids (matrix)
+    uv run python tools/launch_gate.py plan   --out gate/plan.json [--only CB01,rg154]   # prints the runnable ids
     uv run python tools/launch_gate.py fetch  --id CB01 --dir gate/in/CB01      # cached mesh + photo (gh)
     uv run python tools/launch_gate.py run    --id CB01 --dir gate/in/CB01 --out gate/out/CB01 --nonce <plan's>
                                               [--vision anthropic] [--reading anthropic] [--mesh-path]
@@ -30,10 +30,10 @@ part C (tools/launch_gate_c.py):
     uv run python tools/launch_gate.py c-run      --id rg154 --dir gate/c_in/rg154 --designer gate/designer --out gate/c_out/rg154
     uv run python tools/launch_gate.py c-score    --id H1 --engine gate/c_out/H1 --designer-stl T.stl --out gate/c_scored/H1
     uv run python tools/launch_gate.py c-house    --dir gate/house                  # reference images (run time only)
-    uv run python tools/launch_gate.py c-report   --plan gate/c_plan.json --results gate/c_out --out gate/c_report
+    uv run python tools/launch_gate.py c-report   --plan gate/c_plan.json --results gate/c_out --judgments gate/judged --out gate/c_report
 
 Never downloads holdout targets: `fetch` and `c-fetch` refuse any asset whose name contains "target"; `c-score` runs
-only in the phase0 `score-c` stage, after the engine side of every holdout is on the release.
+only in the workflow's c_score job, after the engine side of every pair is finished.
 """
 from __future__ import annotations
 
@@ -157,17 +157,27 @@ def plan() -> dict:
                       'problems': fresh_problems(fresh, {r['id'] for r in rows if r['part'] == 'A'})}}
 
 
-def restrict(pl: dict, only: str) -> dict:
-    """The plan of a partial run: these designs only. Its report can never say PASS (`only` is not empty)."""
-    ids = runnable_ids(pl, only)
-    return pl if not only.strip(' ,') else pl | {'only': ids, 'designs': [d for d in pl['designs'] if d['id'] in ids]}
+def restrict(pl: dict, only: str, pairs=()) -> dict:
+    """The plan of a partial run: the designs among `only`, whose names are gate designs or part C `pairs`. Its report
+    can never say PASS (`only` is not empty)."""
+    want = names(only)
+    if not want:
+        return pl
+    bad = sorted(set(want) - set(runnable_ids(pl)) - set(pairs))
+    if bad:
+        raise SystemExit(f'not runnable in part A, B or C: {bad}')
+    return pl | {'only': want, 'designs': [d for d in pl['designs'] if d['id'] in want]}
+
+
+def names(only: str) -> list[str]:
+    return only.replace(',', ' ').split()
 
 
 def runnable_ids(pl: dict, only: str = '') -> list[str]:
     """The design matrix: every runnable design, or for a partial run the runnable ones among `only`. A name that is
     not a runnable design is an error."""
     ids = [d['id'] for d in pl['designs'] if d['runnable']]
-    want = [w for w in only.replace(',', ' ').split() if w]
+    want = names(only)
     if not want:
         return ids
     bad = [w for w in want if w not in ids]
@@ -586,6 +596,7 @@ def main(argv=None):
     cp.add_argument('--out', required=True)
     cp.add_argument('--nonce', help='name of this run (default: random)')
     cp.add_argument('--kind', choices=('training', 'holdout', 'all'), default='all')
+    cp.add_argument('--only', default='', help='a partial run: the pairs among these ids')
     cf = sub.add_parser('c-fetch')
     cf.add_argument('--id', required=True)
     cf.add_argument('--dir', required=True)
@@ -616,7 +627,9 @@ def main(argv=None):
     if a.cmd.startswith('c-'):
         return main_c(a)
     if a.cmd == 'plan':
-        pl = restrict(plan(), a.only) | {'run': GR.identity(a.nonce).as_dict()}
+        import launch_gate_c as C
+        pairs = [r['id'] for r in C.plan()['pairs'] if r['runnable']]
+        pl = restrict(plan(), a.only, pairs) | {'run': GR.identity(a.nonce).as_dict()}
         GR.write_json(Path(a.out), pl)
         for problem in pl['fresh']['problems']:
             print(f'part B is not ready: {problem}', file=sys.stderr)
@@ -643,7 +656,7 @@ def main_c(a) -> int:
     """Part C subcommands (tools/launch_gate_c.py)."""
     import launch_gate_c as C
     if a.cmd == 'c-plan':
-        pl = C.plan() | {'run': GR.identity(a.nonce).as_dict()}
+        pl = C.restrict(C.plan(), names(a.only)) | {'run': GR.identity(a.nonce).as_dict()}
         GR.write_json(Path(a.out), pl)
         print(json.dumps([r['id'] for r in pl['pairs'] if r['runnable'] and a.kind in ('all', r['kind'])]))
     elif a.cmd == 'c-fetch':

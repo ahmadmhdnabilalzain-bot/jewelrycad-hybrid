@@ -96,6 +96,14 @@ def judge_all(inputs: Path, house: Path | None, out: Path, vision=None, render=N
             res['errors'].append({'what': what, 'error': f'{type(e).__name__}: {e}'[:300]})
             return None
 
+    def save():
+        for name, content in (('judgments.json', {'judgments': res['judgments']}),
+                              ('render_judgments.json', {'judgments': res['render']}),
+                              ('ab_judgments.json', {'ab': res['ab'], 'house': res['house']}),
+                              ('errors.json', res['errors'])):
+            GR.write_json(out / name, content)
+
+    save()
     for pid, ent in man['pairs'].items():
         photo = Image.open(inputs / ent['photo']).convert('RGB')
         for slot, side in sorted(ent['sides'].items()):
@@ -120,11 +128,7 @@ def judge_all(inputs: Path, house: Path | None, out: Path, vision=None, render=N
             if j is not None:
                 res['ab'][pid] = {**j.choices, 'reason': j.reason, 'judge': j.provider,
                                   'inputs_sha256': [GR.file_sha256(inputs / ent['ab'])]} | meta
-    out.mkdir(parents=True, exist_ok=True)
-    (out / 'judgments.json').write_text(json.dumps({'judgments': res['judgments']}, indent=1))
-    (out / 'render_judgments.json').write_text(json.dumps({'judgments': res['render']}, indent=1))
-    (out / 'ab_judgments.json').write_text(json.dumps({'ab': res['ab'], 'house': res['house']}, indent=1))
-    (out / 'errors.json').write_text(json.dumps(res['errors'], indent=1))
+        save()  # after every pair: a run that is cut keeps the answers already paid for
     return res
 
 

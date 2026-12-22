@@ -179,7 +179,7 @@ def resolve_photos(rows: list[dict], work: Path, src: Path, bench_ok: set | None
                         if p.suffix.lower() in PHOTO_EXT), None)
         elif r['group'] == 'fresh':
             hit = next((p for p in sorted((src / 'fresh').glob(f"{r['id']}.*"))
-                        if p.suffix.lower() in PHOTO_EXT), None)
+                        if p.suffix.lower() in PHOTO_EXT and '.input.' not in p.name), None)
         if hit is None or 'target' in str(hit).lower():
             r['blocked'] = f"photo {r['photo']} not found in the {r['group']} data"
             continue
@@ -307,7 +307,7 @@ def source_lines(work: Path, which: str = 'benchmark', sources=SOURCES, judgment
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('stage', choices=['plan', 'photos', 'probe', 'generate', 'sources'])
+    ap.add_argument('stage', choices=['release', 'plan', 'photos', 'probe', 'generate', 'sources'])
     ap.add_argument('--set', dest='which', choices=tuple(SETS), default='benchmark')
     ap.add_argument('--work', default='gategen')
     ap.add_argument('--src', default='gategen/src')
@@ -318,6 +318,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     work, only = Path(a.work), [x for x in a.only.split(',') if x] or None
     regen = [x for x in a.regen.split(',') if x]
+    if a.stage == 'release':    # where the set's meshes are kept, for the workflow
+        print(SETS[a.which].release)
+        return 0
     if a.stage == 'plan':
         rows = plan(regen=regen, which=a.which)
         for r in rows:

@@ -35,6 +35,14 @@ def test_plan():
     print(f"plan: {len(tr)} training pairs ({len(run)} runnable), {len(ho)} holdouts")
 
 
+def test_a_partial_plan_says_so():
+    pl = C.plan()
+    assert C.restrict(pl, []) is pl
+    part = C.restrict(pl, ['dragon', 'CB02'])       # CB02 is a design of part A only
+    assert [r['id'] for r in part['pairs']] == ['dragon']
+    assert part['incomplete'][-1] == 'a partial run: only dragon, CB02'
+
+
 def test_refuses_targets():
     try:
         C._gh_download('blind-holdout-v1', 'holdout_targets.zip', Path(tempfile.mkdtemp()))
@@ -190,6 +198,7 @@ def test_recorded_judgments_decode(tmp):
 if __name__ == '__main__':
     tmp = Path(tempfile.mkdtemp())
     test_plan()
+    test_a_partial_plan_says_so()
     test_refuses_targets()
     test_ab_order_and_sheet(tmp)
     test_house_reference()

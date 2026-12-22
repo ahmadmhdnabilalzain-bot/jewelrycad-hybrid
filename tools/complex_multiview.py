@@ -1,7 +1,7 @@
 """Complex designs, hidden sides: Tripo single-image vs multiview on figurative TRAINING pairs.
 
 usage: uv run python tools/complex_multiview.py probe|generate|score
-Run by .github/workflows/complex-multiview.yml, which extracts the 3 training pairs into data/multiview/ and
+Ran in the retired workflow complex-multiview (git history), which extracts the 3 training pairs into data/multiview/ and
 fetches earlier outputs from the release `complex-multiview` into multiview/ first.
 
 Both routes get the same input: the Phase 0b winner, engine/preprocess.py output (<name>.input.png) with

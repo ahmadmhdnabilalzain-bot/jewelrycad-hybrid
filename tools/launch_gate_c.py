@@ -1,9 +1,9 @@
 """LAUNCH GATE part C (founder ledger #54, issue #196, analysis/LAUNCH_GATE.md §5): the engine must be at least as
 good as the designer, at high-jewelry house level, on every axis.
 
-For every photo whose designer STL we have (29 training pairs; the 7 blind holdouts only through the phase0
-`score-c` stage), the engine's job output from the photo (cached Tripo mesh, 0 credits) is measured against the
-designer file, both rendered the same way and both measured the same way:
+For every photo whose designer STL we have (29 training pairs; the 7 spent holdouts H1-H7, whose designer files are read
+only by the workflow's c_score job), the engine's job output from the photo (cached Tripo mesh, 0 credits) is measured
+against the designer file, both rendered the same way and both measured the same way:
 
     axis                   metric (engine vs designer)                                         not worse when
     fidelity               vision rubric vs the photo (judge.py weighted 0-4), recorded         eng >= des - 0.25
@@ -31,7 +31,7 @@ usage (tools/launch_gate.py c-* subcommands, .github/workflows/launch-gate.yml p
     launch_gate.py c-fetch   --id rg154 --dir gate/c_in/rg154                    # cached mesh + photo
     launch_gate.py c-designer --dir gate/designer                               # training designer STLs
     launch_gate.py c-run     --id rg154 --dir gate/c_in/rg154 --designer gate/designer --out gate/c_out/rg154
-    launch_gate.py c-score   --id H1 --engine gate/c_out/H1 --designer-stl T.stl --out ...  # phase0 score-c only
+    launch_gate.py c-score   --id H1 --engine gate/c_out/H1 --designer-stl T.stl --out ...  # the c_score job only
     launch_gate.py c-report  --plan gate/c_plan.json --results gate/c_out --out gate/c_report
 """
 from __future__ import annotations
@@ -122,9 +122,17 @@ def plan() -> dict:
             + GR.set_problems('holdout pairs', list(d['holdouts']), GR.HOLDOUT_IDS)}
 
 
+def restrict(pl: dict, only: list[str]) -> dict:
+    """The plan of a partial run: the pairs among `only`. It can never pass."""
+    if not only:
+        return pl
+    return pl | {'pairs': [r for r in pl['pairs'] if r['id'] in only],
+                 'incomplete': [*pl['incomplete'], f'a partial run: only {", ".join(only)}']}
+
+
 def _gh_download(release: str, pattern: str, dest: Path):
     if 'target' in pattern.lower():
-        raise SystemExit(f'{pattern}: part C never downloads holdout targets outside the phase0 score-c stage')
+        raise SystemExit(f'{pattern}: part C never downloads holdout targets outside the workflow\'s c_score job')
     subprocess.run(['gh', 'release', 'download', release, '-p', pattern, '-D', str(dest), '--clobber'], check=True)
 
 
@@ -639,7 +647,7 @@ def run(pair_id: str, src: Path, designer_dir: Path | None, out: Path, vision_mo
 
 
 def score_holdout(pair_id: str, engine_out: Path, designer_stl: Path, out: Path) -> dict:
-    """phase0 score-c: the holdout's designer side, against the engine result made BEFORE the target was opened."""
+    """c-score: the holdout's designer side, against the engine result made BEFORE the target was opened."""
     res = json.loads((engine_out / 'result.json').read_text())
     try:
         res['designer'] = measure_designer(pair_id, designer_stl, engine_out, None)
@@ -647,7 +655,7 @@ def score_holdout(pair_id: str, engine_out: Path, designer_stl: Path, out: Path)
         res['ab'] = ab(pair_id, engine_out, res['engine'], res['designer'])
         res['outcome'] = pair_outcome(res)
     except Exception as e:
-        res |= {'outcome': Outcome.CRASHED, 'reason': f'score-c: {type(e).__name__}: {e}'[:400]}
+        res |= {'outcome': Outcome.CRASHED, 'reason': f'c-score: {type(e).__name__}: {e}'[:400]}
     GR.write_json(out / 'result.json', res)
     return res
 

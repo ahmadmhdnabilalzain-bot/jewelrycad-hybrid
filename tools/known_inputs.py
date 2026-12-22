@@ -69,6 +69,8 @@ def main(argv=None) -> int:
         return 0
     found = {r['tag_name']: {x['name']: x.get('digest') for x in pages(f"releases/{r['id']}/assets")}
              for r in pages('releases')}
+    if a.cmd == 'check' and not fresh['designs']:
+        return 0  # nothing to compare
     seen, committed = collect(found, fresh['release']), json.loads(KNOWN.read_text())
     new = {h: where for h, where in seen.items() if h not in committed}
     if a.cmd == 'check':

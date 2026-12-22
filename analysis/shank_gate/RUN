@@ -1,7 +1,0 @@
-ids: scrollband H6 H2 N2 CB13 rg230
-# probe 6 (#138 section-fit floor, 8 vCPU / 32 GB runner, ledger #56 cost guard: 6 designs whose band goes through
-# job.fit_section, no renders): scrollband's thin wall, and no regression in weight / castability / ID on the rest
-# probe 5 (after, 8 vCPU / 32 GB runner, ledger #56 cost guard: failing designs only): the head rule + the memoised hole on
-# the designs it targets (H2, N2) and the two whose probe-1 runners were lost (CB09, CB11)
-# probes 3-4 never got a runner (the runner service of the time was down)
-# A push changing this file runs .github/workflows/shank-gate.yml (#138, #139).
