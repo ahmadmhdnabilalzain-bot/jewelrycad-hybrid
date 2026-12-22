@@ -95,7 +95,7 @@
     "answer": "no",
     "why": [
      "wire 0.26 mm at [-3.0, 6.38, 11.22] is under 0.3 mm (Formlabs filigree figure, Castable Wax)",
-     "detail 0.13 mm at [10.79, -6.17, 3.08] is under 0.17 mm (2 x the 85 µm pixel)"
+     "detail 0.13 mm at [10.79, -6.17, 3.08] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
     ],
     "risks": [
      "a small spot 0.14 mm at [-6.65, 3.84, 9.12] is under 0.3 mm: a short pin, a tip or a sharp edge"
@@ -312,8 +312,9 @@
   }
  },
  "judged": {
-  "same_piece": null,
-  "worst_difference": "the head and the tile frames: the photo has a faceted, pointed head with a small pavé side face and thick rounded polished frames round each scale; the build has plain side walls and thin straight rails",
-  "by": "the builder, by hand; no independent judge has seen it yet; not the product's judge"
- }
+  "by": "by hand, not the product's judge",
+  "same_piece": false,
+  "worst": "the sculpted, overlapping, peaked scales are lost, most at the head; flat segments with patchy pave"
+ },
+ "same_piece": false
 }

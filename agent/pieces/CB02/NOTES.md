@@ -8,4 +8,4 @@
 7. Differs most: the head lacks the faceted point and its small pavé side faces; tile frames are thin and straight, not thick and rounded.
 8. Also differs: more bare metal at tile sides; the see-through gap under the lower coil does not match exactly.
 9. Resizing: a coiled stone-set band cannot be stretched; another size is a rebuild.
-10. The build script and pictures are kept out of the public repository. Judged: not yet by anyone but the builder.
+10. The build script and pictures are kept out of the public repository. Independent judge: NOT the same piece (the overlapping peaked scales are lost; pave patchy).
