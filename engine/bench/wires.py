@@ -98,7 +98,6 @@ def solid(chart, wires, base=None, fillet: float = 0.12, step: float = 0.05) -> 
     """One closed mesh of the wires and the base, facets about `step` mm. Raises when it is not one closed body: a wire
     that touches nothing falls off in the flask."""
     from scipy.spatial import cKDTree
-    from skimage.measure import marching_cubes
     curves = [w.curve() for w in wires]
     lo, hi = _bounds(chart, curves, base, 3 * step + fillet)
     axes = [np.arange(a, b + step, step, dtype=np.float32) for a, b in zip(lo, hi)]
@@ -121,13 +120,19 @@ def solid(chart, wires, base=None, fillet: float = 0.12, step: float = 0.05) -> 
             w[ok] = blend(w[ok], dw, fillet)
         d[near] = blend(d[near], w, fillet) if base is not None else w
         field[i:i + SLAB] = d
+    return surface(field, lo, step, [w.name for w in wires])
+
+
+def surface(field: np.ndarray, lo, step: float, names=()) -> trimesh.Trimesh:
+    """The closed skin where a distance field is zero; `lo` is the place of its first grid point."""
+    from skimage.measure import marching_cubes
     tiny = 1e-3 * step
     field[np.abs(field) < tiny] = tiny        # a surface through a grid point makes slivers that weld into bare edges
     v, f, _, _ = marching_cubes(field, 0, spacing=(step,) * 3)
     m = trimesh.Trimesh(v + lo, f[:, ::-1], process=False)
     if m.volume < 0:
         m.invert()
-    return one_body(m, [w.name for w in wires])
+    return one_body(m, names)
 
 
 def one_body(m: trimesh.Trimesh, names=()) -> trimesh.Trimesh:

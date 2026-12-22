@@ -13,7 +13,7 @@ from PIL import Image
 
 import export
 import seats
-from bench import camera, checklist, look, straps, trace, wires
+from bench import camera, checklist, look, rods, straps, trace, wires
 from cad import pendant_hang
 
 BORE = 17.35
@@ -122,6 +122,32 @@ def test_a_wire_that_touches_nothing_is_refused_by_place():
 def test_a_long_scroll_is_never_cut_by_the_grid():
     m = wires.solid(CHART, [wires.Wire('tall', [(0, 0), (.3, 4), (0, 9)])], BAND, step=.12)
     assert m.is_watertight and m.bounds[1][1] > 9.2, m.bounds
+
+
+def test_bars_in_space_keep_their_gauge_and_join():
+    claws = [rods.Rod(f'claw {i}', [(2 * c, 2 * s, -3), (3 * c, 3 * s, -1), (2.8 * c, 2.8 * s, 1)], [.9, 1.0, 1.1])
+             for i, (c, s) in enumerate([(1, 0), (0, 1), (-1, 0), (0, -1)])]
+    m = rods.solid([*claws, rods.ring('rail', 2.95, -1, .8)], step=.05)
+    side = m.section([1, 1, 0], [0, 0, 0]).vertices          # between the claws only the rail is cut
+    assert abs(np.ptp(side[:, 2]) - .8) < .03, f'rail {np.ptp(side[:, 2]):.3f} mm, asked .8'
+    top = m.vertices[m.vertices[:, 2] > 1]
+    assert abs(top[:, 2].max() - 1.55) < .02, 'a claw does not end in a round tip of its own size'
+    try:
+        rods.solid([*claws], step=.08)
+    except ValueError as e:
+        assert '4 separate bodies' in str(e), e
+    else:
+        raise AssertionError('claws that hold on to nothing were accepted')
+
+
+def test_a_screw_post_is_a_closed_part_with_a_thread():
+    post = rods.threaded_post(.9, -4, -14, pitch=.25)
+    assert post.is_watertight and post.volume > 0
+    assert np.allclose(post.bounds[:, 2], [-14, -4]) and abs(np.ptp(post.bounds[:, 0]) - .9) < .01
+    r = np.hypot(post.vertices[:, 0], post.vertices[:, 1])
+    z = post.vertices[:, 2]
+    assert r[(z > -12) & (z < -6) & (r > .1)].min() < .40, 'no thread'
+    assert r[(z > -4.9) & (z < -4.1)].min() > .44, 'the end that is soldered in must be smooth'
 
 
 def test_outline_names_missing_and_extra_metal():

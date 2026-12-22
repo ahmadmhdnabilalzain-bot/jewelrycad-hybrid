@@ -65,7 +65,7 @@ def test_offline_removes_keys_and_paid_needs_a_budget():
     assert off['PATH'] == '/bin' and not {'ANTHROPIC_API_KEY', 'TRIPO_API_KEY', 'GH_TOKEN'} & set(off)
     assert P.child_env(True, env)['TRIPO_API_KEY'] == 'k'
     import argparse
-    base = dict(render=False, time_limit=1, mem_cap_gb=1, kill_gb=1)
+    base = dict(attempts=None, render=False, time_limit=1, mem_cap_gb=1, kill_gb=1)
     for paid, budget in ((True, None), (False, 80)):
         refused(P.options_of, argparse.Namespace(paid=paid, budget_credits=budget, **base), [], word='--budget-credits')
 
@@ -124,7 +124,7 @@ def test_the_hour_is_the_jobs_clock_not_the_pictures(tmp):
 
     assert run('in', 2999.0)['outcome'] == Outcome.PASS
     assert run('late', 3001.0)['outcome'] == Outcome.OVER_TIME  # + 600 s of sketch generation
-    ns = __import__('argparse').Namespace(paid=False, budget_credits=None, render=False, time_limit=None,
+    ns = __import__('argparse').Namespace(attempts=None, paid=False, budget_credits=None, render=False, time_limit=None,
                                           mem_cap_gb=1, kill_gb=1)
     assert P.options_of(ns, [])['time_limit'] == P.GR.LIMIT_SECONDS + P.KILL_SPARE_SECONDS
 
@@ -218,6 +218,16 @@ def test_a_pending_judge_does_not_hide_the_defect(tmp):
     assert verdict('job', 'stone_seats') == ('verify:stone_seats', 'stone_seats why')
     assert verdict('job') == ('compare', P.JUDGE_PENDING)
     assert not P.judge_pending({'steps': [stub, {'step': 'render', 'status': 'stub', 'report': 'STUB'}]})
+
+
+def test_one_attempt_and_a_sketchless_ring(tmp):
+    assert P.ladder_limits({'attempts': 1}) == {'max_attempts': 1, 'escalate': False} and P.ladder_limits({}) == {}
+    (tmp / 'attempts' / '00').mkdir(parents=True)
+    steps = [{'step': 'image_to_3d', 'status': 'failed', 'report': 'budget'},
+             {'step': 'cad_build', 'status': 'failed', 'report': 'PlanGap: x'}]
+    (tmp / 'attempts' / '00' / 'job_report.json').write_text(json.dumps(
+        {'sketch': 'none: designed from the reading alone', 'steps': steps}))
+    assert P.first_failure(tmp) == ('cad_build', 'PlanGap: x')
 
 
 def test_refusal_photos():

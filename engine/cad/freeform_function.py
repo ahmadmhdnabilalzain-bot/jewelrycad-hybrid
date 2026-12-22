@@ -36,7 +36,8 @@ MAX_LIFT_MM = 3.0        # a head raised further than this is a different design
 STONE_OVERLAP_MAX = 0.02  # metal inside the stone, as a share of the stone (brief: <= 2 %)
 BORE_SEGMENTS = 720      # facet sag of an 18 mm bore 0.0001 mm
 BAND_SECTORS = 180
-BAND_MARGIN_MM = 0.1     # the fill under the surface fit stands this much over min_band: the fit moves it less
+BAND_MARGIN_MM = 0.2     # the fill under the surface fit stands this much over min_band: the fit moves it less
+BAND_SMOOTH = 7          # sectors the band's width is taken over (median), so the fill's flanks do not step
 TUCK_MM = 0.01           # how far inside the body's outline the fill of the band runs
 BAND_GAP_MAX_DEG = 30.0  # a longer arc without metal is not a band that can be completed
 SCOOP_PITCH_MM = 0.1
@@ -437,6 +438,7 @@ def _band_filled(body, hole, band: float) -> tuple[m3d.Manifold, m3d.Manifold, n
         raise _fail("finger_hole", f"the body has no band over {gap:.0f} degrees around the {hole.id_mm} mm hole")
     idx = np.arange(BAND_SECTORS)
     extent = np.stack([np.interp(idx, idx[~empty], extent[~empty, k], period=BAND_SECTORS) for k in (0, 1)], 1)
+    extent = ndimage.median_filter(extent, size=(BAND_SMOOTH, 1), mode="wrap")
     step = 2 * math.pi / BAND_SECTORS
     reaches: dict[int, float] = {}
     for i in range(BAND_SECTORS):

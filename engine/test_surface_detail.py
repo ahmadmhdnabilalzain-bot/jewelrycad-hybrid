@@ -38,8 +38,9 @@ def slab():
     return seats.manifold_to_trimesh(body + lug)
 
 
-def photo(mesh):
-    """Top view (camera on +y): column = S·x + 500, row = S·z + 500 (judge.view_rotation(0, 90))."""
+def photo(mesh, ink=55, text=TEXT, step_mm=1.12):
+    """Top view (camera on +y): column = S·x + 500, row = S·z + 500 (judge.view_rotation(0, 90)). `ink`: the grey of
+    the strokes (55 = dark intaglio, 250 = polished raised letters); step_mm: from one letter's middle to the next."""
     W = 1000
     pts, _ = J.sample_surface(mesh, 300_000, 0)
     col, row = S_PX * pts[:, 0] + W / 2, S_PX * pts[:, 2] + W / 2
@@ -55,19 +56,19 @@ def photo(mesh):
     # star emblem, 2.4 mm across, dark
     star = [(cx + S_PX * (1.2 if k % 2 == 0 else 0.5) * math.cos(math.pi / 2 + k * math.pi / 5),
              cy - S_PX * (1.2 if k % 2 == 0 else 0.5) * math.sin(math.pi / 2 + k * math.pi / 5)) for k in range(10)]
-    d.polygon(star, fill=55)
+    d.polygon(star, fill=ink)
     # the lettering: PIL TrueType glyphs, each rotated onto an arc of radius 4.3 mm, caps 1.25 mm
     from matplotlib.font_manager import findfont, FontProperties
     font = ImageFont.truetype(findfont(FontProperties(family="DejaVu Serif", weight="bold")), int(1.75 * S_PX))
-    r, step = 4.3 * S_PX, 1.12 * S_PX
-    a = math.pi / 2 + (len(TEXT) - 1) / 2 * step / r
-    for ch in TEXT:
+    r, step = 4.3 * S_PX, step_mm * S_PX
+    a = math.pi / 2 + (len(text) - 1) / 2 * step / r
+    for ch in text:
         if ch != " ":
             tile = Image.new("L", (160, 160), 0)
             ImageDraw.Draw(tile).text((80, 80), ch, font=font, fill=255, anchor="ms")
             tile = tile.rotate(math.degrees(a - math.pi / 2), resample=Image.BICUBIC)
             x, y = cx + r * math.cos(a), cy - r * math.sin(a)
-            img.paste(Image.new("L", tile.size, 55), (int(x - 80), int(y - 80)), tile)
+            img.paste(Image.new("L", tile.size, ink), (int(x - 80), int(y - 80)), tile)
         a -= step / r
     img = img.filter(ImageFilter.GaussianBlur(1.2))
     g = np.asarray(img, float) / 255 + np.random.default_rng(0).normal(0, 0.02, (W, W))

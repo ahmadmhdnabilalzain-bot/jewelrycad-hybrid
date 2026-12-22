@@ -41,6 +41,8 @@ from surface_fit import grid
 MAX_VOXELS = 60_000_000   # as cad/sculpt.py and symmetry.py: one float32 field is 240 MB
 PITCH_PER_WALL = 0.5      # a pitch above this share of the wall cannot hold the wall at all
 SAMPLE_PER_PITCH = 0.6    # surface sample spacing / pitch
+NORMAL_PITCHES = 2.0      # the sketch's normals are averaged over this many pitches before thin places are read
+NORMAL_SAME = 0.3         # ... with the neighbours this much on their side (cosine): never across a section
 OPPOSITE = -0.5           # normals more than 120 degrees apart face each other across a section
 SURFACE_REACH = 0.5       # castability.local_thickness: a ball speaks for the surface within half its radius
 RELIEF_MM = castability.THRESHOLDS['wire']['warn']   # 0.25, CONVENTIONS §4: designers ship and cast this
@@ -439,6 +441,23 @@ def _face_out(P: np.ndarray, N: np.ndarray, inside: np.ndarray, g: Grid):
     return ~(behind.any(0) & ahead.any(0)), _edt(inside)[g.index(P)] > 2
 
 
+def _averaged_normals(P: np.ndarray, N: np.ndarray, radius: float) -> np.ndarray:
+    """Each sample's normal averaged with its side of the surface around it. A voxel sketch's facets point along the
+    stairs: at a corner of 70 degrees some pair of them faces each other, and the corner reads as a thin section and
+    grows a bead (rg112: 716 of them along the edges of the bore)."""
+    tree = cKDTree(P)
+    _, near = tree.query(P, k=48, distance_upper_bound=radius, workers=-1)
+    used = near < len(P)
+    near = np.where(used, near, 0)
+    out = np.empty_like(N)
+    for i in range(0, len(P), 100_000):
+        around = N[near[i:i + 100_000]]
+        same = used[i:i + 100_000] & (np.einsum("nkj,nj->nk", around, N[i:i + 100_000]) > NORMAL_SAME)
+        total = np.einsum("nkj,nk->nj", around, same.astype(float)) + 1e-9 * N[i:i + 100_000]
+        out[i:i + 100_000] = total / np.linalg.norm(total, axis=1, keepdims=True)
+    return out
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # parts
 
@@ -550,6 +569,7 @@ def solidify(mesh: trimesh.Trimesh, min_wall_mm: float, bodies: int = 1, plane=N
     if specks is not None:
         keep &= ~specks[g.index(P)]
     P, N, sheet = P[keep], N[keep], sheet[keep]
+    N = _averaged_normals(P, N, NORMAL_PITCHES * g.pitch)
     field = _signed(inside, near, g.pitch)
     del near, specks
     volume_in = _volume(field, g.pitch)

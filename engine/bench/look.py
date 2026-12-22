@@ -61,6 +61,12 @@ def wires_over(photo, cam, chart, wires) -> Image.Image:
     return im
 
 
+def gems(stones) -> list[trimesh.Trimesh]:
+    """The stones as cut (table, stars, mains), for `render`: a smooth cone in place of a brilliant looks like glass."""
+    from render import stone_render_mesh
+    return [stone_render_mesh(s) for s in stones]
+
+
 def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', views=VIEWS, size: int = 900,
            samples: int = 24, parts=()) -> dict[str, Path]:
     """gems: trimeshes in place; parts: (trimesh, colour) shown beside the metal: a chain, a part of another colour. Raises with Blender's own words when it fails."""

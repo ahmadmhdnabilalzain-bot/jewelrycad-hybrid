@@ -100,8 +100,8 @@ def check_bail(metal: trimesh.Trimesh, bail: Bail | None) -> list[str]:
 
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(), remarks=()) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO (None:
-    the stones as built, which cannot find a stone that was left out, so the report says so). findings: (name, trimesh)
-    that are not cast (a chain, a jump ring): in the 3DM only. remarks: lines for the bench on the spec sheet."""
+    the stones as built, which cannot find a stone that was left out, so the report says so). findings: bought parts in place, (name, trimesh):
+    on their own layer of the 3DM, never in the STL. remarks: lines for the bench on the spec sheet."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))

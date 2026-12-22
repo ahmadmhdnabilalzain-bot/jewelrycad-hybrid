@@ -38,6 +38,9 @@ it asks for more, build what the photo shows.
 | Leaves, petals, animals, faces, drapery | sculpted surface: `engine/cad/sculpt.py`, `freeform*.py` |
 | Relief, engraving, lettering, texture | `engine/cad/ornaments.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
+| Round bars free in space: prong baskets, galleries, cages, hooks, posts | `bench.rods` |
+
+Not in this table, or not sure which: ask the knowledge ([KNOWLEDGE.md](KNOWLEDGE.md)), first the recipe, then the tool.
 
 Rules of construction: the finger hole, stone seats and moving parts are always exact CAD, cut or added last. Settings
 are placed whole, never scaled or bent. All metal is added before anything is cut. Stones are never in the cast STL.
