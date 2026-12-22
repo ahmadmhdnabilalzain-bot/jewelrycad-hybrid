@@ -1793,7 +1793,7 @@ def thin_wall_flag(mesh):
     warning, analysis/SHANK_GATE_RESULTS.md §6). A cheaper radial proxy could not tell H6 and rg230 (clean) from
     scrollband and H2 (flagged): all read 0.91-0.93 mm."""
     import castability as C
-    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring')
+    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring', scale=1.0)
     sh = ((rep.get('checks') or {}).get('thickness') or {}).get('shank') or {}
     t, warn = sh.get('thickness_mm'), C.THRESHOLDS['shank']['warn']
     if t is not None and t < warn:
