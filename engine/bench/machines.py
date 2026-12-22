@@ -24,6 +24,8 @@ TOLERANCE_MM = 0.01          # the measurement's own noise (sample spacing): a s
 GAP_REACH_MM = 1.0           # gaps wider than twice this are not looked for: every machine resolves them
 FACING = {'gap': -0.8, 'detail': -0.5}   # cosine between the two walls: parallel slots; steep grooves too
 ROD_CLASSES, WALL_CLASSES = (0, 3), (1, 2, 4)   # castability.classify_regions: wire, prong / plate, structural, shank
+SPOT_AREA_MM2 = 0.05         # a thin spot this small (a short pin, a prong tip) is reported as a risk, not a refusal
+OPEN_GROOVES = 'engraved lines with walls open wider than 60 degrees are not measured'
 
 
 # ---------------------------------------------------------------------------------------------------- measuring
@@ -34,8 +36,8 @@ def _patch_area(graph, mask, area) -> np.ndarray:
     return labels, np.bincount(labels[mask], weights=area[mask], minlength=n)
 
 
-def _thinnest(F, graph, mask, value) -> dict | None:
-    """The smallest value that a connected patch of at least MIN_PATCH_AREA reaches, and where: one stray sample at a
+def _thinnest(F, graph, mask, value, min_area=castability.MIN_PATCH_AREA) -> dict | None:
+    """The smallest value that a connected patch of at least min_area reaches, and where: one stray sample at a
     sharp edge is not a thin spot. Binary search, because the patch area only grows with the threshold."""
     if not mask.any():
         return None
@@ -45,7 +47,7 @@ def _thinnest(F, graph, mask, value) -> dict | None:
         mid = (lo + hi) // 2
         thin = mask & (value <= steps[mid] + 5e-4)
         labels, areas = _patch_area(graph, thin, F['A'])
-        if len(areas) and areas.max() >= castability.MIN_PATCH_AREA:
+        if len(areas) and areas.max() >= min_area:
             here = labels == int(areas.argmax())
             found = {'mm': round(float(steps[mid]), 3), 'at': np.round(F['P'][here].mean(0), 2).tolist()}
             hi = mid - 1
@@ -74,7 +76,7 @@ def _outside_widths(F) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _narrowest_groove(F, graph, width, mask) -> dict | None:
-    """The narrowest groove: per connected patch the area-median width (a groove's floor closes to nothing, so its
+    """The narrowest engraved groove: per connected patch the area-median width (a groove's floor closes to nothing, so its
     smallest width says nothing), then the narrowest patch."""
     if not mask.any():
         return None
@@ -91,16 +93,18 @@ def _narrowest_groove(F, graph, width, mask) -> dict | None:
 
 
 def measure(field) -> dict:
-    """field: the thickness field of castability.analyse. Returns {wall, wire, gap, detail} (each {mm, at} or None:
-    the piece has none) and size_mm."""
+    """field: the thickness field of castability.analyse. Returns {wall, wire, gap, detail, spot} (each {mm, at} or
+    None: the piece has none) and size_mm. gap: the narrowest place a slot reaches, because where it closes it fuses.
+    spot: the thinnest patch of at least SPOT_AREA_MM2, any shape."""
     graph = castability.sample_graph(field)
     thickness, classes = field['T'], field['cls']
     width, cosine = _outside_widths(field)
     open_space = width < 2 * GAP_REACH_MM - 1e-6
     out = {'wall': _thinnest(field, graph, np.isin(classes, WALL_CLASSES), thickness),
            'wire': _thinnest(field, graph, np.isin(classes, ROD_CLASSES), thickness)}
-    for name, facing in FACING.items():
-        out[name] = _narrowest_groove(field, graph, width, open_space & (cosine < facing))
+    out['gap'] = _thinnest(field, graph, open_space & (cosine < FACING['gap']), width)
+    out['detail'] = _narrowest_groove(field, graph, width, open_space & (cosine < FACING['detail']))
+    out['spot'] = _thinnest(field, graph, np.ones(len(thickness), bool), thickness, SPOT_AREA_MM2)
     out['size_mm'] = np.ptp(field['P'], 0).round(2).tolist()
     return out
 
@@ -120,6 +124,13 @@ def _short(quantity, found, limit, basis) -> str:
     return f"{quantity} {found['mm']:.2f} mm at {found['at']} is under {limit:g} mm ({basis})"
 
 
+def _spot_risk(measures: dict, limit: float | None) -> list:
+    spot = measures['spot']
+    if limit is None or spot is None or spot['mm'] >= limit - TOLERANCE_MM:
+        return []
+    return [f"a small spot {spot['mm']:.2f} mm at {spot['at']} is under {limit:g} mm: a short pin, a tip or a sharp edge"]
+
+
 def printer_limits(profile: dict) -> dict:
     """{quantity: (mm, basis)} for one machine: the maker's figures, and for pixel machines the 2 x pixel rule."""
     limits = {q: (float(v['mm']), v['basis']) for q, v in (profile.get('minimums') or {}).items()}
@@ -132,7 +143,7 @@ def printer_limits(profile: dict) -> dict:
 
 
 def judge_printer(measures: dict, profile: dict) -> dict:
-    why, unknown = [], []
+    why, unknown = [], [OPEN_GROOVES]
     size, room = sorted(measures['size_mm']), sorted(profile['build_mm'])
     if any(s > r for s, r in zip(size, room)):
         why.append(f"size {measures['size_mm']} mm does not fit the build volume {profile['build_mm']} mm")
@@ -145,7 +156,8 @@ def judge_printer(measures: dict, profile: dict) -> dict:
             unknown.append(f'no maker figure for the smallest {q}')
         elif found['mm'] < limits[q][0] - TOLERANCE_MM:
             why.append(_short(q, found, *limits[q]))
-    return {'answer': 'no' if why else 'yes', 'why': why, 'unknown': unknown}
+    risks = _spot_risk(measures, limits.get('wire', (None,))[0])
+    return {'answer': 'no' if why else 'yes', 'why': why, 'risks': risks, 'unknown': unknown}
 
 
 def judge_section(measures: dict, pattern: str, data: dict) -> dict:
@@ -162,22 +174,34 @@ def judge_section(measures: dict, pattern: str, data: dict) -> dict:
         elif found['mm'] < high - TOLERANCE_MM:
             risks.append(f"{q} {found['mm']:.2f} mm at {found['at']}: inside the {low:g}-{high:g} mm range where the "
                          f"fill depends on the thin area")
+    risks += _spot_risk(measures, floor['filigree_mm'][0])
     return {'answer': 'no' if why else 'yes', 'why': why, 'risks': risks}
 
 
-def judge_caster(measures: dict, machine: dict) -> dict:
-    why, unknown = [], []
+def judge_caster(measures: dict, machine: dict, sections: dict) -> dict:
+    """sections: judge_section per pattern. A piece that no pattern's casting can fill is refused by every caster."""
+    why, risks, unknown = [], [], []
+    filled = [p for p, s in sections.items() if s['answer'] == 'yes']
+    if not filled:
+        why += [w for s in sections.values() for w in s['why']]
+    elif len(filled) < len(sections):
+        risks.append(f"fills only from {' / '.join(filled)} patterns")
     a, b, c = measures['size_mm']
     height, diameter = machine.get('flask_h_mm'), machine.get('flask_dia_mm')
     if height is None or diameter is None:
         unknown.append('flask size not fully published')
     # the best of the three ways to stand the piece: two extents across the flask, the third along it
-    across = min(float(np.hypot(x, y)) for x, y, z in ((a, b, c), (a, c, b), (b, c, a)) if height is None or z <= height)
+    stood = [float(np.hypot(x, y)) for x, y, z in ((a, b, c), (a, c, b), (b, c, a)) if height is None or z <= height]
+    across = min(stood, default=float('inf'))      # no way to stand it inside the flask's height
     if diameter is not None and across > diameter:
         why.append(f"size {measures['size_mm']} mm does not fit a {diameter:g} mm flask")
-    if machine.get('min_section_mm') is None:
+    claim = machine.get('min_section_mm')
+    if claim is None:
         unknown.append('no maker figure for the thinnest section it fills')
-    return {'answer': 'no' if why else 'yes', 'why': why, 'unknown': unknown, 'method': machine['method'],
+    else:
+        why += [_short(q, measures[q], claim, 'maker claim') for q in ('wall', 'wire')
+                if measures[q] and measures[q]['mm'] < claim - TOLERANCE_MM]
+    return {'answer': 'no' if why else 'yes', 'why': why, 'risks': risks, 'unknown': unknown, 'method': machine['method'],
             'stone_in_place': machine['stone_in_place']}
 
 
@@ -185,7 +209,8 @@ def table(metal, order, field=None) -> dict:
     """field: the thickness field of a castability.analyse run already made on this metal (it is measured once).
     None: analyse it here. A piece that cannot be measured gets `no` from every machine."""
     if field is None:
-        field = castability.analyse(metal.triangles, kind=order.kind, karat=int(order.karat.rstrip('k')))[1]
+        field = castability.analyse(metal.triangles, kind=order.kind, karat=int(order.karat.rstrip('k')),
+                                    scale=1.0)[1]          # the written piece is in mm; never guess cm
     data = casting_data()
     machines, casters = pattern_machines(), {m['id']: m for m in data['machines']}
     if field is None:
@@ -194,7 +219,8 @@ def table(metal, order, field=None) -> dict:
                 'casting_process': {p: dict(refused) for p in data['process_floor']},
                 'casters': {n: dict(refused) for n in casters}}
     measures = measure(field)
+    sections = {p: judge_section(measures, p, data) for p in data['process_floor']}
     return {'measures': measures,
             'printers': {n: judge_printer(measures, p) for n, p in machines.items()},
-            'casting_process': {p: judge_section(measures, p, data) for p in data['process_floor']},
-            'casters': {n: judge_caster(measures, m) for n, m in casters.items()}}
+            'casting_process': sections,
+            'casters': {n: judge_caster(measures, m, sections) for n, m in casters.items()}}
