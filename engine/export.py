@@ -1094,7 +1094,8 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
                                       'direction': [round(float(v), 4) for v in s.direction],
                                       'x_axis': None if s.x_axis is None else [round(float(v), 4) for v in s.x_axis],
                                       'material': s.material, 'setting': s.setting,
-                                      'cast_in_place': bool(s.extra.get('cast_in_place'))} for s in stones],
+                                      'cast_in_place': bool(s.extra.get('cast_in_place')),
+                                      **({'dome_mm': s.extra['dome_mm']} if 'dome_mm' in s.extra else {})} for s in stones],
                 **({'casting': meta['casting']} if meta.get('casting') else {}),
                 **({'inlays': inlay_table(inlays)} if inlays else {}),
                 'files': {k: (Path(v).name if not isinstance(v, list) else [f'previews/{Path(p).name}' for p in v])

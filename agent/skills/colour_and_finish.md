@@ -18,6 +18,10 @@ that is white on the photo and rose in the build is judged a different piece.
    cells: `knowledge/expert/design_vocabulary/techniques.yaml`, enamel.champleve), then give what fills it as
    `fills=(('enamel_black', mesh),)`. It goes on the 3DM's Inlays layer and never into the STL. The sign-off fails a fill
    that lies in solid metal or touches none.
+   - **Cells whose outline is on the photo** (stripes, spots, rosettes): `bench.photo_cells`. `stripe_mask` reads the
+     black off the photo's cut-out, `signed_mm` leaves the metal walls, `cut_cells` sinks them along the camera's rays with
+     a flat floor and returns the fill. Edit the mask by hand where it took an eye or the finger hole for enamel.
+   - **A tall cabochon:** `extra={'dome_mm': h}` on the stone, read off the photo; the default is 0.4 x its width.
 6. **Order at the bench** (practice, low confidence; the workshop decides):
    - Enamel is fired in a kiln, so stones that do not stand that heat go in afterwards. Some makers fire a zirconia or
      diamond together with the enamel on purpose (ganoksin.com/article/setting-cz-enamel).
