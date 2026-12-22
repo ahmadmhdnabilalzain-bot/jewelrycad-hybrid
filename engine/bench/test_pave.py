@@ -122,6 +122,19 @@ def test_eye_and_grains():
     print('eye and grains', laid.report, 'eye drift', round(drift, 3))
 
 
+def test_grains_round_the_stones():
+    """The field of a photo with no bare gold: small grains bite every stone's edge, and the piece still keeps every rule."""
+    clay = dome(1.6)
+    field = P.Field('coat', (C.patch(clay, FROM_ABOVE, circle(3.4)),), P.fillers(1.2))
+    laid = {g: P.pave(clay, [field], ORDER, bead_over_mm=.2, grains=g) for g in (True, 'round')}
+    holds_every_rule(laid['round'])
+    at, stones = laid['round'].grains, np.array([s.position for s in laid['round'].stones])
+    over = [s.dims[0] / 2 for s in laid['round'].stones] - np.linalg.norm(at[:, None] - stones[None], axis=2) + .15
+    print('round', laid['round'].report, 'against', laid[True].report['grains'], 'over', over.max().round(3))
+    assert len(at) > 1.5 * laid[True].report['grains']
+    assert .02 < over.max() <= P.HOLD_MM[1] + .01, 'grains bite an edge, never more than a holding bead'
+
+
 def test_rows():
     clay = dome(1.6)
     x = np.linspace(-3, 3, 61)

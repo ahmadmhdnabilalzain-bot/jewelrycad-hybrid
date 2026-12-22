@@ -96,6 +96,18 @@ def test_the_picture_shows_the_colours():
     assert stone[1] > 1.15 * stone[0], stone
 
 
+def test_the_photo_tells_its_room():
+    """Bright metal all over: a light tent. Black reflections or a dark stone over a good part of it: a studio."""
+    im = np.zeros((200, 300, 4), np.uint8)
+    im[60:140, 80:220] = (205, 200, 195, 255)
+    im[90:110, 100:200] = (150, 146, 140, 255)
+    bright = Image.fromarray(im)
+    im = im.copy()
+    im[70:130, 90:120] = (30, 28, 26, 255)
+    assert (look.photo_room(bright), look.photo_room(Image.fromarray(im))) == ('tent', 'studio')
+    assert look.photo_room(bright.convert('RGB')) == 'studio', 'not cut out: it cannot tell'
+
+
 def test_the_factory_reads_what_comes_after_casting():
     said = '\n'.join(factory._after_casting(plaque()))
     assert 'enamel red: 1 area(s), 2' in said and 'rhodium plate' in said, said

@@ -1,12 +1,14 @@
-# CB07, two-colour openwork band ring. Not judged by its maker
-1. Built: two engraved yellow rims, pierced white openwork of trefoil flowers in two rows, 32 small round stones, one centre round in a fluted bezel with an engraved yellow wire round its foot. One closed casting, exact CAD.
-2. Sizes: none given; finger size US 7 decided, the rest read through the camera fitted to the photo.
-3. Two colours: cast in one piece in 18k yellow; openwork and bezel are then rhodium plated white. The original is probably two alloys soldered together.
-4. Hidden sides decided: the flowers run on all round the band; the back is closed the same way as the sides, two scallops to a flower along each rim.
-5. Stones: cubic zirconia, set after casting (bezels cannot be cast round stones); the setter burnishes the lips.
-6. Changed for casting: scallop cusps are blunt, the middle leaves of the two rows meet, collars are a little wider than in the photo.
-7. Weight: about 8.2 g cast, 8.0 g polished. No lightweight version: the tool finds no lighter safe option.
-8. Machines: every casting machine in the table takes it, from printed resin only; wax-jet patterns are refused (webs are too thin for that process). Five resin printers refuse the finest engraving or wire. The solid rims sit a hair under the 1 mm advice (a warning, not a failure).
-9. Differs: leaves are crisper and more regular, stems straight instead of curved, openings less dark, bezel flutes read as teeth.
-10. Budget: 430 s, peak 3.4 GB. build.py, traces and pictures stay out of git (brief 21).
-Judged by hand: NOT the same piece (the openwork reads as a mechanical grid).
+# CB07, two-colour openwork band ring, round 3. Not judged by its maker
+1. Built: two chased yellow rims, white openwork of leaves and petals in two rows, 32 small round stones, one centre round in a reeded bezel with a granular yellow wire round its foot. One closed casting, exact CAD.
+2. New in round 3: every leaf and petal is a solid cupped blade of chiselled planes with creases, nicked edges and light graver lines. They overlap and hide the collets; the petal's inner bevel is a crescent, not a ring. Bezel: broad uneven reeds. Rims: short leaning chisel cuts, no herringbone.
+3. Openings measured through the fitted camera: 19.0 % of the lace is dark, golden or open in the photo, 19.9 % in the build.
+4. Decided: finger size US 7 (none given); centre stone 6.2 mm; the hidden flowers are the eight traced ones again, each varied a little.
+5. Colours: cast in one piece in 18k yellow; openwork and bezel rhodium plated white, the pierced gallery under the leaves black rhodium for the dark depth. The original is probably two alloys soldered together. In the pictures the yellow is drawn deeper than the tool's own tone, to match the photo; the alloy is plain 18k.
+6. Stones: cubic zirconia, set after casting (bezels cannot be cast round stones). For casting, leaves closer than 0.2 mm are joined.
+7. Weight: about 8.9 g cast, 8.7 g polished, 9.6 g cast with stones. No lightweight version: the tool finds no lighter safe option.
+8. Machines: all ten casting machines take it, from resin patterns; wax-jet patterns print but are refused for casting (webs too thin). Two resin printers take it, five refuse the finest gaps or grooves. Warnings, not failures: shank a hair under the 1 mm advice, three masses want their own feeder.
+9. Differs: recesses blacker and colder, right-hand petals flatter white, rim cuts more grain than stroke.
+10. Budget: 430 s, peak 3.6 GB. build.py, traces and pictures stay out of git (brief 21).
+Judged by hand, round 1: NOT the same piece (the openwork read as a mechanical grid).
+Judged by hand, round 2: NOT the same piece (0 of 3; the lace reads as wire loops and round collets). Round 3 awaits its judges.
+Judged by hand, round 3: NOT the same piece (0 of 3; the leaf work and engraving). Bezel, colours and stones now pass.
