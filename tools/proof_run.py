@@ -1,0 +1,589 @@
+"""The proof runner: every design of a set from photo to verdict, on one or many machines (analysis/proof_plan brief 13).
+
+    uv run python tools/proof_run.py known-set --out analysis/proof_plan/sets/known.yaml  # benchmark + recorded readings
+    uv run python tools/proof_run.py run   --set <set.yaml> --shard 1/2 --out jobs/proof/m1 [--only id,id]
+    uv run python tools/proof_run.py merge --out jobs/proof/merged jobs/proof/m1 jobs/proof/m2
+    uv run python tools/proof_run.py report jobs/proof/merged/merged.json
+
+Each design is a customer job: engine/retry.guarded_job (photo gate, full CAD, every check, retry and escalation), run
+with the helpers of the launch gate (tools/launch_gate.py, launch_gate_local.py, gate_rules.py), never a private copy.
+
+Failure rules: only a delivered piece that passes again from its files, inside one hour, is a pass (a photo labelled
+`expect: refusal` passes only when it is declined). No result, a crash, a time-out, a memory kill, a pending render and
+an unknown outcome word are failures.
+
+Offline by default: recorded readings, cached 3D sketches, recorded judgments; API keys are removed from the design's
+process. The one paid step is a Tripo sketch for a design that has none: --paid AND --budget-credits N.
+
+Where things are, for debugging (<key> = engine tree + run options):
+    <out>/results/<key>/<id>.json        the verdict of one design (never overwritten)
+    <out>/jobs/<key>/<id>.<run>/         its whole job folder (result.json, job/attempts/NN/job_report.json)
+    <out>/logs/<key>/<id>.<run>.log      its output; the last "[job] <step> ..." line is the step that was running
+To run one design again after a fix: commit the fix (a new engine gets a new key), then `run --only <id>`.
+
+Set file (YAML):
+    designs:
+      - id: CB01
+        kind: ring                       # ring | bracelet | bangle | necklace | pendant | earrings
+        photo: {release: r, name: n, sha256: ...} | {release: r, zip: z, sha256: ...} | {path: p, sha256: ...}
+        glb:   {release: r, name: n, sha256: ...} | {path: p, sha256: ...} | null      # the cached 3D sketch
+        reading: {file: analysis/understanding/readings.json, key: CB01} | null
+        judgment: gate | bench | phase0b | none
+        tripo_seconds: 300               # optional: generation time of the cached sketch
+        expect: piece | refusal          # refusal: a person labelled the photo as one that must be asked again
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import statistics
+import sys
+import time
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'engine'))
+sys.path.insert(0, str(ROOT / 'tools'))
+import gate_rules as GR  # noqa: E402
+import launch_gate as G  # noqa: E402
+import launch_gate_local as GL  # noqa: E402
+from gate_rules import Outcome  # noqa: E402
+
+DATA = ROOT / 'data' / 'proof'                 # downloaded inputs (gitignored)
+UNDERSTANDING = 'analysis/understanding/readings.json'
+KINDS = ('ring', 'bracelet', 'bangle', 'necklace', 'pendant', 'earrings')
+CREDITS_PER_SKETCH = 40                         # one Tripo generation (analysis/benchmark/benchmark.yaml)
+ALLOWED = GR.AB_OUTCOMES                        # every other outcome word is a crash (gate_rules.checked)
+SECRET_ENV = re.compile(r'(API_KEY|APIKEY|TOKEN|SECRET|TRIPO_KEY)', re.I)
+CAUSE_CHARS = 150
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# the set
+# ---------------------------------------------------------------------------------------------------------------
+def load_set(path: Path) -> list[dict]:
+    """The designs of a set file, checked: a wrong row stops the run here, not an hour into it."""
+    rows = (yaml.safe_load(Path(path).read_text()) or {}).get('designs') or []
+    ids = [r.get('id') for r in rows]
+    bad = [f'row {n}: no id' for n, i in enumerate(ids) if not i]
+    bad += [f'{i}: listed twice' for i in sorted({i for i in ids if i and ids.count(i) > 1})]
+    for r in rows:
+        i = r.get('id')
+        if i and not re.fullmatch(r'[\w.+-]+', str(i)):
+            bad.append(f'{i}: an id holds only letters, digits, _ . + -')
+        if r.get('kind') not in KINDS:
+            bad.append(f"{i}: kind {r.get('kind')!r}, one of {', '.join(KINDS)}")
+        if r.get('expect', 'piece') not in ('piece', 'refusal'):
+            bad.append(f"{i}: expect {r.get('expect')!r}, piece or refusal")
+        if not r.get('photo'):
+            bad.append(f'{i}: no photo')
+        for kind in ('photo', 'glb'):
+            s = r.get(kind)
+            if s and not GR.is_sha256(s.get('sha256')):
+                bad.append(f'{i}: {kind} has no sha256 of 64 hex digits')
+    if not rows:
+        bad.append('no designs')
+    if bad:
+        raise SystemExit(f'{path}: ' + '; '.join(bad))
+    return rows
+
+
+def set_sha(rows: list[dict]) -> str:
+    return hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def shard_of(design_id: str, n: int) -> int:
+    """1..n, fixed by the hash of the id: adding a design never moves another one to a different machine."""
+    return int(hashlib.sha256(design_id.encode()).hexdigest(), 16) % n + 1
+
+
+def _kind(reading_file: str, key: str, blocks: list[str]) -> str:
+    """The kind the recorded reading names; a bracelet the benchmark marks as a bangle is one."""
+    if 'piece.bangle' in blocks:
+        return 'bangle'
+    data = json.loads((ROOT / reading_file).read_text())
+    rec = data.get('readings', data)[key]
+    category = rec.get('design_spec', rec.get('spec', rec))['piece']['category']
+    return 'earrings' if category.startswith('earring') else category
+
+
+def known_set() -> list[dict]:
+    """The 49 benchmark designs (analysis/launch_gate/sources.yaml) plus every recorded reading of
+    analysis/understanding/readings.json that is not one of them (part C pairs; their sketch when one is cached)."""
+    import launch_gate_c as C
+    readings = json.loads((ROOT / UNDERSTANDING).read_text())['readings']
+    pair_mesh = {r['id']: r['source'] for r in C.plan()['pairs'] if r['runnable']}
+    rows = []
+
+    def files(release, s):
+        return ({'release': release, 'name': s['photo'], 'sha256': s['photo_sha256']},
+                {'release': release, 'name': s['glb'], 'sha256': s['glb_sha256']})
+
+    for d in G.plan()['designs']:
+        if d['part'] != 'A':
+            continue
+        s = d['source']
+        if s is None:
+            raise SystemExit(f"{d['id']}: no entry in sources.yaml ({d['reason']})")
+        reading = str(G.READINGS[s['reading']].relative_to(ROOT))
+        row = {'id': d['id'], 'kind': _kind(reading, d['id'], d['blocks']), 'from': 'benchmark', 'blocks': d['blocks']}
+        row['photo'], row['glb'] = files(s['release'], s)
+        row['reading'] = {'file': reading, 'key': d['id']}
+        row['judgment'] = s.get('judgment', 'none')
+        if 'tripo_seconds' in s:
+            row['tripo_seconds'] = s['tripo_seconds']
+        rows.append(row)
+    seen = {r['id'] for r in rows}
+    for key, rec in readings.items():
+        if key in seen:
+            continue
+        row = {'id': key, 'kind': _kind(UNDERSTANDING, key, []), 'from': 'recorded reading', 'blocks': []}
+        if key in pair_mesh:
+            row['photo'], row['glb'] = files(pair_mesh[key]['release'], pair_mesh[key])
+        else:  # the original photo, found in the training archive by its recorded hash
+            row['photo'] = {'release': 'training-data-v1', 'zip': 'training_originals.zip',
+                            'sha256': rec['photo_sha256']}
+            row['glb'] = None
+        row['reading'] = {'file': UNDERSTANDING, 'key': key}
+        row['judgment'] = 'gate' if key in pair_mesh else 'none'
+        rows.append(row)
+    return rows
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# inputs
+# ---------------------------------------------------------------------------------------------------------------
+class InputProblem(Exception):
+    """A design's photo or sketch could not be had: the design fails with this reason."""
+
+
+def _zip_index(release: str, name: str) -> dict[str, Path]:
+    """{sha256: file} of a release archive, downloaded and extracted once. Archive content is data, never run."""
+    import launch_gate_c as C
+    work = DATA / 'archives' / Path(name).stem
+    index = work / 'index.json'
+    if not index.exists():
+        z = GL.download(release, name, work)
+        C.extract_training(z, work / 'x')
+        found = {GR.file_sha256(p): str(p) for p in sorted((work / 'x').rglob('*'))
+                 if p.is_file() and not p.is_symlink() and p.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp')}
+        GR.write_json(index, found)
+    return {k: Path(v) for k, v in json.loads(index.read_text()).items()}
+
+
+def fetch_file(source: dict, dest: Path) -> Path:
+    """One input file, checked against its sha256. Holdout targets are refused by GL.download."""
+    want = source['sha256']
+    try:
+        if 'path' in source:
+            f = ROOT / source['path']
+        elif 'zip' in source:
+            f = _zip_index(source['release'], source['zip']).get(want)
+            if f is None:
+                raise InputProblem(f"no file with sha256 {want[:12]} in {source['zip']}")
+        else:
+            f = GL.download(source['release'], source['name'], dest)
+        got = GR.file_sha256(f)
+    except InputProblem:
+        raise
+    except (SystemExit, Exception) as e:  # gh, disk, archive: the reason goes into the design's result
+        raise InputProblem(f'{type(e).__name__}: {getattr(e, "stderr", None) or e}'.strip()[:300]) from e
+    if got != want:
+        raise InputProblem(f'{f.name} is another file than the set names (sha256 {got[:12]}, expected {want[:12]})')
+    return f
+
+
+def fetch_inputs(row: dict, data: Path = DATA / 'in') -> dict:
+    """{'photo': path, 'glb': path | None}."""
+    dest = data / row['id']
+    return {k: str(fetch_file(row[k], dest)) if row.get(k) else None for k in ('photo', 'glb')}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# one design, in its own process
+# ---------------------------------------------------------------------------------------------------------------
+def recorded_spec(row: dict) -> dict:
+    r = row.get('reading')
+    if not r:
+        raise InputProblem('no recorded reading of the photo (offline: the live reader is not used)')
+    data = json.loads((ROOT / r['file']).read_text())
+    data = data.get('readings', data)
+    if r['key'] not in data:
+        raise InputProblem(f"no recorded reading {r['key']} in {r['file']}")
+    rec = data[r['key']]
+    return {r['key']: {'spec': rec.get('design_spec', rec.get('spec', rec))}}
+
+
+def run_design(row: dict, inputs: dict, out: Path, run: dict, options: dict, guarded=None,
+               recheck=G.recheck_delivery) -> dict:
+    """The customer job of one design → its result (also <out>/result.json, written first as `crashed`)."""
+    import retry
+    import understand as U
+    out.mkdir(parents=True, exist_ok=True)
+    res = {'id': row['id'], 'kind': row['kind'], 'run': run}
+    GR.write_json(out / 'result.json', res | {'outcome': Outcome.CRASHED, 'reason': 'the run ended before a verdict'})
+    t0 = time.time()
+    try:
+        key = (row.get('reading') or {}).get('key', row['id'])
+        reader = U.RecordedProvider(recorded_spec(row))
+        vision, vision_words = G.design_judge(row['id'], {'judgment': row.get('judgment', 'none')}, 'recorded')
+        job_kwargs, conditions = GR.job_conditions('recorded', 'recorded', dict(GR.CAD_JOB))
+        calls = 1 if options['paid'] and not inputs['glb'] else 0
+        stone = G.pick_stone(reader.read(None, key=key))
+        rep = (guarded or retry.guarded_job)(
+            Path(inputs['photo']), G.RING_SIZE, G.KARAT, G.WEIGHT, stone, out / 'job',
+            glb=Path(inputs['glb']) if inputs['glb'] else None, vision=vision, vision_key=row['id'],
+            max_tripo_calls=calls, escalation_tripo_calls=0, max_seconds=GR.NEW_ATTEMPT_SECONDS,
+            record_regression=False, final_render=options['render'], spec_key=key,
+            detail_reading=G.detail_reading_for(row['id']), understand_provider=reader, design=row['id'],
+            blocks=row.get('blocks') or [], **job_kwargs)
+        outcome = G.DELIVERED_AS.get(rep['status'], Outcome.ESCALATED)
+        res |= {'status': rep['status'], 'failing': rep.get('failing', []), 'reasons': rep.get('reasons', {}),
+                'stone_type': stone, 'conditions': conditions | {'judge_words': vision_words},
+                'tripo_credits': (rep.get('tripo') or {}).get('credits', 0)}
+        outcome, res['times'] = GR.timed_outcome(outcome, time.time() - t0, row.get('tripo_seconds'))
+        if outcome in (Outcome.PASS, Outcome.OVER_TIME):
+            res['delivery'] = recheck(out / 'job')
+            if res['delivery']['problems']:
+                outcome = Outcome.BAD_DELIVERY
+                res['reason'] = '; '.join(res['delivery']['problems'])
+        res['outcome'] = outcome
+    except InputProblem as e:
+        res |= {'outcome': Outcome.NOT_RUNNABLE, 'reason': str(e)}
+    except Exception as e:  # the engine or this runner broke: a failure of the design, named
+        res |= {'outcome': Outcome.CRASHED, 'reason': f'{type(e).__name__}: {e}'[:400]}
+    res['seconds'] = round(time.time() - t0, 1)
+    GR.write_json(out / 'result.json', res)
+    return res
+
+
+def child_env(paid: bool, env: dict | None = None) -> dict:
+    """The design process's environment. Offline: no API key or token reaches it, so no paid call can be made."""
+    env = dict(os.environ if env is None else env)
+    if not paid:
+        env = {k: v for k, v in env.items() if not SECRET_ENV.search(k)}
+    return env | {'PYTHONUNBUFFERED': '1', 'MALLOC_ARENA_MAX': env.get('MALLOC_ARENA_MAX', '2'),
+                  'JEWELRY_MODELS': env.get('JEWELRY_MODELS', str(DATA / 'models'))}
+
+
+def child_command(spec_file: Path) -> list[str]:
+    return [sys.executable, str(Path(__file__).resolve()), '_child', str(spec_file)]
+
+
+def launch(row: dict, inputs: dict, out: Path, log: Path, run: dict, options: dict, command=child_command) -> dict:
+    """run_design in a child process under the time and memory limits; a killed or broken child is still a result."""
+    out.mkdir(parents=True, exist_ok=True)
+    log.parent.mkdir(parents=True, exist_ok=True)
+    spec = out / 'child.json'
+    GR.write_json(spec, {'row': row, 'inputs': inputs, 'out': str(out), 'run': run, 'options': options})
+    m = GL.watch(command(spec), child_env(options['paid']), log, options['mem_cap_gb'], options['kill_gb'],
+                 options['time_limit'])
+    res = GL.child_result(row['id'], out, m, run)
+    res = GR.checked(res, ALLOWED) | {'kind': row['kind'], 'seconds': m['seconds'], 'peak_rss_gb': m['peak_rss_gb']}
+    res.update(diagnose(row, res, out / 'job', log))
+    return res
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# why it failed, and where the time went
+# ---------------------------------------------------------------------------------------------------------------
+def _read_json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def running_step(log: Path) -> str | None:
+    """The step a killed job was in: the last '[job] <step> ...' without a '[job] <step>: ...' after it."""
+    try:
+        text = log.read_text(errors='replace')
+    except OSError:
+        return None
+    step = None
+    for line in text.splitlines():
+        if m := re.match(r'\[job\] (\w+) \.\.\.$', line):
+            step = m[1]
+        elif (m := re.match(r'\[job\] (\w+):', line)) and m[1] == step:
+            step = None
+    return step
+
+
+def one_line(cause) -> str:
+    if isinstance(cause, dict):
+        cause = cause.get('why') or cause.get('error') or cause.get('reason') or json.dumps(cause, default=str)
+    if isinstance(cause, list):
+        cause = '; '.join(map(str, cause))
+    text = ' '.join(str(cause).replace(str(ROOT) + '/', '').split())
+    return text[:CAUSE_CHARS] + ('…' if len(text) > CAUSE_CHARS else '')
+
+
+def first_failure(job_dir: Path) -> tuple[str, str] | None:
+    """(step, cause) of the first attempt: its first failed step, else why the CAD path stopped, else its first
+    failing check."""
+    a0 = _read_json(job_dir / 'attempts' / '00' / 'job_report.json')
+    for s in a0.get('steps', []):
+        if s.get('status') == 'failed' or s.get('verdict') == 'fail':
+            return s['step'], one_line(s.get('report'))
+    if a0.get('status') == 'declined':
+        return 'photo_gate', one_line(a0.get('requests'))
+    if esc := a0.get('cad_escalation'):
+        return esc.get('step') or 'cad_intent', one_line(esc.get('why'))
+    if a0.get('error'):
+        return 'job', one_line(a0['error'])
+    for attempt in _read_json(job_dir / 'job_report.json').get('attempts', []):
+        v = attempt.get('verify') or {}
+        if v.get('failing'):
+            check = v['failing'][0]
+            return f'verify:{check}', one_line((v.get('checks') or {}).get(check, {}).get('reason'))
+    return None
+
+
+def step_seconds(job_dir: Path) -> dict[str, float]:
+    """Seconds per step, summed over every attempt."""
+    total: dict[str, float] = {}
+    for f in sorted(job_dir.glob('attempts/*/job_report.json')):
+        for s in _read_json(f).get('steps', []):
+            total[s['step']] = round(total.get(s['step'], 0) + float(s.get('seconds') or 0), 2)
+    return total
+
+
+def diagnose(row: dict, res: dict, job_dir: Path, log: Path) -> dict:
+    """{'step_seconds', 'failing_step', 'cause'} (the last two None for a pass)."""
+    out = {'step_seconds': step_seconds(job_dir), 'failing_step': None, 'cause': None}
+    if not is_failure(row, res):
+        return out
+    outcome, reason = res.get('outcome'), res.get('reason')
+    if outcome == Outcome.NOT_RUNNABLE:
+        step, cause = 'inputs', one_line(reason)
+    elif outcome == Outcome.CRASHED or (outcome == Outcome.OVER_TIME and reason):  # the process did not finish
+        step, cause = running_step(log) or 'job', one_line(reason)
+    elif outcome == Outcome.BAD_DELIVERY:
+        step, cause = 'delivery', one_line(reason)
+    elif outcome == Outcome.OVER_TIME:
+        step, cause = 'time', 'delivered after the one-hour limit'
+    elif row.get('expect') == 'refusal':
+        step, cause = 'photo_gate', f'a photo that must be refused was accepted ({outcome})'
+    else:
+        step, cause = first_failure(job_dir) or (
+            ('render', 'render checks pending: the piece was not rendered') if outcome == Outcome.RENDER_PENDING
+            else ('job', one_line(reason or f'{outcome} without a failing step')))
+        if step == 'image_to_3d' and not row.get('glb'):
+            cause = 'no cached 3D sketch of this photo (offline: none is generated)'
+    return out | {'failing_step': step, 'cause': cause}
+
+
+def is_failure(row: dict, res: dict | None) -> bool:
+    want = Outcome.DECLINED_PHOTO if row.get('expect') == 'refusal' else Outcome.PASS
+    return res is None or res.get('outcome') != want
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# run one shard
+# ---------------------------------------------------------------------------------------------------------------
+def options_of(a) -> dict:
+    """Everything besides the engine and the set that can change a verdict."""
+    if a.paid != (a.budget_credits is not None):
+        raise SystemExit('a paid step needs both --paid and --budget-credits N')
+    return {'render': a.render, 'paid': a.paid, 'time_limit': a.time_limit, 'mem_cap_gb': a.mem_cap_gb,
+            'kill_gb': a.kill_gb}
+
+
+def result_key(identity: GR.RunIdentity, options: dict) -> str:
+    digest = hashlib.sha256(json.dumps(options, sort_keys=True).encode()).hexdigest()[:8]
+    return f'{identity.engine_tree}-{digest}' + (f'-dirty-{identity.nonce}' if identity.dirty else '')
+
+
+def run_shard(rows: list[dict], shard: tuple[int, int], out: Path, options: dict, *, identity: GR.RunIdentity,
+              budget_credits: int = 0, only: str = '', fetch=fetch_inputs, launcher=launch) -> dict[str, dict]:
+    """Every design of the shard that has no result for this engine and these options yet → {id: result}."""
+    i, n = shard
+    mine = [r for r in rows if shard_of(r['id'], n) == i]
+    if only:
+        want = only.replace(',', ' ').split()
+        unknown = sorted(set(want) - {r['id'] for r in rows})
+        if unknown:
+            raise SystemExit(f"--only: not in the set: {', '.join(unknown)}")
+        mine = [r for r in mine if r['id'] in want]
+    key, sha = result_key(identity, options), set_sha(rows)
+    results_dir = out / 'results' / key
+    done = {f.stem: _read_json(f) for f in results_dir.glob('*.json')}
+    other = sorted({d.get('set_sha') for d in done.values()} - {sha})
+    if other:
+        raise SystemExit(f'{results_dir}: results of another set file ({other}): choose another --out')
+    spent = sum(d.get('tripo_credits') or 0 for d in done.values())
+    GR.write_json(out / 'sets' / f'{sha}.json', rows)  # merge and report need the rows of designs without a result
+    print(f"shard {i}/{n}: {len(mine)} designs, {sum(r['id'] in done for r in mine)} done, engine "
+          f"{identity.engine_sha[:9]}{' (dirty: nothing is resumed)' if identity.dirty else ''}", flush=True)
+    for row in mine:
+        d = row['id']
+        if d in done:
+            continue
+        opts = dict(options)
+        opts['paid'] = options['paid'] and not row.get('glb') and budget_credits - spent >= CREDITS_PER_SKETCH
+        run = identity.as_dict()
+        try:
+            inputs = fetch(row)
+        except InputProblem as e:
+            res = {'id': d, 'kind': row['kind'], 'outcome': Outcome.NOT_RUNNABLE, 'run': run, 'seconds': 0.0,
+                   'peak_rss_gb': 0.0, 'reason': str(e), 'step_seconds': {}, 'failing_step': 'inputs',
+                   'cause': one_line(e)}
+        else:
+            res = launcher(row, inputs, out / 'jobs' / key / f'{d}.{identity.nonce}',
+                           out / 'logs' / key / f'{d}.{identity.nonce}.log', run, opts)
+        res |= {'set_sha': sha, 'options': options}
+        GR.write_json(results_dir / f'{d}.json', res)
+        done[d], spent = res, spent + (res.get('tripo_credits') or 0)
+        print(f"{d}: {res['outcome']} {res.get('failing_step') or ''} {res.get('cause') or ''} | "
+              f"{res['seconds']:.0f} s, peak {res['peak_rss_gb']:.2f} GB", flush=True)
+    return {r['id']: done[r['id']] for r in mine if r['id'] in done}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# merge and report
+# ---------------------------------------------------------------------------------------------------------------
+def merge(dirs: list[Path], engine: str | None = None) -> dict:
+    """The results of several --out folders of one set, engine and options. A design with two results keeps the worse
+    one; a design with none stays in the set and counts as a failure."""
+    files = [f for d in dirs for f in sorted(Path(d).glob('results/*/*.json'))]
+    if engine:
+        files = [f for f in files if f.parent.name.startswith(engine)]
+    if not files:
+        raise SystemExit(f'no results in {", ".join(map(str, dirs))}')
+    found: dict[tuple, list[dict]] = {}
+    for f in files:
+        r = GR.checked(json.loads(f.read_text()), ALLOWED)
+        group = (r.get('set_sha'), (r.get('run') or {}).get('engine_tree'), json.dumps(r.get('options'), sort_keys=True))
+        found.setdefault(group, []).append(r)
+    if len(found) > 1:
+        lines = [f'set {s}, engine {t}, options {o}: {len(rs)} results' for (s, t, o), rs in found.items()]
+        raise SystemExit('results of different sets, engines or options; pick one with --engine <key>:\n  '
+                         + '\n  '.join(lines))
+    (sha, tree, options), results = next(iter(found.items()))
+    rows_file = next((f for d in dirs if (f := Path(d) / 'sets' / f'{sha}.json').exists()), None)
+    if rows_file is None:
+        raise SystemExit(f'no set {sha} under {", ".join(map(str, dirs))}')
+    by_id: dict[str, list[dict]] = {}
+    for r in results:
+        by_id.setdefault(r['id'], []).append(r)
+    return {'set_sha': sha, 'engine_tree': tree, 'engine_sha': sorted({r['run']['engine_sha'] for r in results}),
+            'dirty': any(r['run']['dirty'] for r in results), 'options': json.loads(options),
+            'designs': json.loads(rows_file.read_text()),
+            'results': {i: GR.worst(rs) for i, rs in sorted(by_id.items())}}
+
+
+def _cell(text) -> str:
+    return str(text or '').replace('|', '/')
+
+
+def cause_group(cause: str) -> str:
+    """The cause without its numbers, so that one cause on many designs is one line."""
+    return re.sub(r'-?\d+(\.\d+)?', 'N', cause)
+
+
+def report_md(m: dict) -> str:
+    rows, results = m['designs'], m['results']
+    none = {'outcome': 'no result', 'failing_step': 'no result', 'cause': 'no result: not run or the run was lost'}
+    got = {r['id']: results.get(r['id'], none) for r in rows}
+    failed = [r for r in rows if is_failure(r, results.get(r['id']))]
+    o = m['options']
+    L = ['# Proof run', '',
+         f"**{len(rows) - len(failed)} of {len(rows)} designs pass, {len(failed)} fail.** Engine "
+         f"{', '.join(s[:9] for s in m['engine_sha'])} (tree {m['engine_tree']}{', DIRTY' if m['dirty'] else ''}), "
+         f"set {m['set_sha']}.", '',
+         f"Conditions: recorded readings and judgments, cached 3D sketches, {'PAID sketches allowed' if o['paid'] else 'no paid call'}; "
+         f"catalogue render {'on' if o['render'] else 'OFF (render checks stay pending: nothing can pass)'}; "
+         f"limits per design {o['time_limit']:.0f} s, {o['kill_gb']} GB.", '',
+         '## By kind', '', '| Kind | Designs | Pass | Fail |', '|---|---|---|---|']
+    for k in KINDS:
+        of = [r for r in rows if r['kind'] == k]
+        bad = sum(r in failed for r in of)
+        L.append(f'| {k} | {len(of)} | {len(of) - bad} | {bad} |')
+    groups: dict[tuple[str, str], list[str]] = {}
+    for r in failed:
+        g = got[r['id']]
+        groups.setdefault((g.get('failing_step') or 'job', cause_group(g.get('cause') or str(g['outcome']))),
+                          []).append(r['id'])
+    L += ['', '## Failures by cause (most designs blocked first)', '', '| Designs | First failing step | Cause | Ids |',
+          '|---|---|---|---|']
+    for (step, cause), ids in sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        L.append(f"| {len(ids)} | {step} | {_cell(cause)} | {', '.join(ids)} |")
+    for k in KINDS:
+        of = [r for r in rows if r['kind'] == k]
+        if not of:
+            continue
+        L += ['', f'## {k.capitalize()}', '', '| Design | Outcome | First failing step | Cause | Seconds | Peak GB |',
+              '|---|---|---|---|---|---|']
+        for r in of:
+            g = got[r['id']]
+            L.append(f"| {r['id']} | {g['outcome']} | {g.get('failing_step') or ''} | {_cell(g.get('cause'))} | "
+                     f"{g.get('seconds', '')} | {g.get('peak_rss_gb', '')} |")
+    times: dict[str, list[float]] = {}
+    for res in results.values():
+        for step, s in (res.get('step_seconds') or {}).items():
+            times.setdefault(step, []).append(s)
+    L += ['', '## Seconds per step (all attempts of a design summed)', '', '| Step | Designs | Median | Max |',
+          '|---|---|---|---|']
+    for step, ss in sorted(times.items(), key=lambda kv: -max(kv[1])):
+        L.append(f'| {step} | {len(ss)} | {statistics.median(ss):.1f} | {max(ss):.1f} |')
+    return '\n'.join(L) + '\n'
+
+
+# ---------------------------------------------------------------------------------------------------------------
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    k = sub.add_parser('known-set', help='write the set of the benchmark designs and the recorded readings')
+    k.add_argument('--out', type=Path, required=True)
+    r = sub.add_parser('run', help='one shard of a set')
+    r.add_argument('--set', type=Path, required=True)
+    r.add_argument('--shard', default='1/1')
+    r.add_argument('--out', type=Path, required=True)
+    r.add_argument('--only', default='')
+    r.add_argument('--render', action='store_true', help='run the catalogue render and its checks (needs a GPU)')
+    r.add_argument('--paid', action='store_true', help='allow Tripo sketches; needs --budget-credits')
+    r.add_argument('--budget-credits', type=int, help='Tripo credits this --out may spend in total')
+    r.add_argument('--time-limit', type=float, default=GR.LIMIT_SECONDS)
+    r.add_argument('--mem-cap-gb', type=float, default=13.0)
+    r.add_argument('--kill-gb', type=float, default=14.0)
+    g = sub.add_parser('merge', help='join the results of several --out folders and write the report')
+    g.add_argument('dirs', type=Path, nargs='+')
+    g.add_argument('--out', type=Path, required=True)
+    g.add_argument('--engine', help='which results when the folders hold several engines or options (results/<key>)')
+    p = sub.add_parser('report', help='print the report of a merged.json')
+    p.add_argument('merged', type=Path)
+    c = sub.add_parser('_child')
+    c.add_argument('spec', type=Path)
+    a = ap.parse_args(argv)
+
+    if a.cmd == '_child':
+        import faulthandler
+        faulthandler.enable()  # a native crash (OCC) leaves its Python stack in the design's log
+        s = json.loads(a.spec.read_text())
+        run_design(s['row'], s['inputs'], Path(s['out']), s['run'], s['options'])
+    elif a.cmd == 'known-set':
+        rows = known_set()
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text('# Written by `tools/proof_run.py known-set`: do not edit by hand.\n'
+                         + yaml.safe_dump({'schema_version': 1, 'designs': rows}, sort_keys=False, width=200))
+        print(f'{a.out}: {len(rows)} designs')
+    elif a.cmd == 'run':
+        run_shard(load_set(a.set), GL.parse_shard(a.shard), a.out.resolve(), options_of(a), identity=GR.identity(),
+                  budget_credits=a.budget_credits or 0, only=a.only)
+    elif a.cmd == 'merge':
+        merged = merge(a.dirs, a.engine)
+        GR.write_json(a.out / 'merged.json', merged)
+        (a.out / 'REPORT.md').write_text(report_md(merged))
+        print(f"{a.out / 'REPORT.md'}: {len(merged['results'])} of {len(merged['designs'])} designs have a result")
+    else:
+        print(report_md(json.loads(a.merged.read_text())), end='')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
