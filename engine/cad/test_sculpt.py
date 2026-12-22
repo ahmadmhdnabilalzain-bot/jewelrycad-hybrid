@@ -50,6 +50,18 @@ def test_split_pinches():
     assert S.is_closed_manifold(np.c_[F2, -np.ones(len(F2), int)]) and len(V2) == len(V) + 2
 
 
+def test_touching_sheets_stay_apart_in_the_stl():
+    """The pinch repair leaves two vertices on one spot; an STL welds them back into a four-face edge."""
+    V = np.array([[0, 0, 0], [0, 0, 1], [1, 0, 0.5], [0, 1, 0.5], [-1, 0, 0.5], [0, -1, 0.5]], float)
+    F = np.array([[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2], [0, 4, 1], [0, 5, 4], [1, 4, 5], [0, 1, 5]])
+    V = np.vstack([V, V[:2]])                       # the second tetrahedron gets its own copy of the shared edge
+    F[4:] = np.where(F[4:] < 2, F[4:] + 6, F[4:])
+    touching = trimesh.Trimesh(V, F, process=False)
+    welded = lambda m: trimesh.Trimesh(np.asarray(m.vertices, np.float32), m.faces, process=True)
+    assert not welded(touching).is_watertight
+    assert welded(S.separate_touches(touching)).is_watertight
+
+
 def test_cage_closes_between_thin_walls():
     """A comb of 0.5 walls 0.1 apart: the decimation presses neighbouring sheets onto shared edges; the pinch repair
     must still give every edge two faces."""
@@ -248,6 +260,17 @@ def test_region_of_a_figure_is_a_closed_solid():
     half = 0.5 * 4 / 3 * np.pi * 27
     assert m.is_watertight and abs(m.volume - half) < 0.05 * half, (m.is_watertight, m.volume, half)
     assert part.meta["guards"]["bodies"] == 1 and m.bounds[0, 2] > -0.15, m.bounds
+
+
+def test_engraved_lines_on_a_slab_get_no_beads():
+    """Raised lines narrower than the floor, standing on metal, are relief and not walls: nothing is added on top."""
+    slab = trimesh.creation.box((4, 4, 2))
+    ridges = [trimesh.creation.box((0.2, 3, 0.3)) for _ in range(5)]
+    for i, r in enumerate(ridges):
+        r.apply_translation((-0.8 + 0.4 * i, 0, 1.1))           # 0.2 proud of the top face at z = 1
+    ref = trimesh.boolean.union([slab] + ridges, engine="manifold")
+    clean, _ = S.clean_volume(ref, floor=0.5)
+    assert clean.bounds[1][2] < ref.bounds[1][2] + 0.04, clean.bounds[1][2] - ref.bounds[1][2]
 
 
 def test_thin_sheet_is_thickened_to_the_floor():
