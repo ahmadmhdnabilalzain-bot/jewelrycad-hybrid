@@ -1129,18 +1129,34 @@ def head_reading(spec, rec, stones, parts: list, copies: int = 1) -> tuple:
     return spec, rec, stones
 
 
-def stone_rows(piece: Piece, head_rows: list, cast_in_place: bool) -> list:
+def cast_in_place(stone, option: dict | None, karat: int) -> bool:
+    """Whether a part's stone stays in the resin: the chosen option asks for it, it is a stone of that option (not an
+    inlay) and the stone policy of its own cut, size and setting allows it (small CZ and thin settings do not)."""
+    if not (option or {}).get("cast_in_place") or stone.material != "diamond":
+        return False
+    import factory_notes as FN
+    import stone_policy as SP
+    cut = FN.POLICY_CUT.get(stone.shape, stone.shape)
+    return SP.construction_rules(option["stone_type"], cut, float(stone.dims[-1]), karat, stone.setting)["cast_in_place"]
+
+
+def stone_rows(piece: Piece, head_rows: list, option: dict | None, karat: int) -> list:
     """Spec-sheet rows of the whole order: the root's rows (`head_rows`, one copy's) and the stones the engineered
-    parts carry, grouped by cut, size and setting; both counted over every copy."""
+    parts carry, grouped by cut, size and setting; both counted over every copy. Marks each part stone with its row's
+    cast-in-place answer, so the manifest and the sheet agree."""
     groups, copies = {}, len(piece.sides)
+    for side in piece.sides:
+        for p in side.parts:
+            for s in p.stones if p.build == "engineered" else ():
+                s.extra["cast_in_place"] = cast_in_place(s, option, karat)
     for p in piece.sides[0].parts:
         for s in p.stones if p.build == "engineered" else ():
-            key = (s.shape, tuple(round(float(v), 3) for v in s.dims), s.setting, s.material)
+            key = (s.shape, tuple(round(float(v), 3) for v in s.dims), s.setting, s.material, s.extra["cast_in_place"])
             groups[key] = groups.get(key, 0) + copies
     return [dict(r, count=r["count"] * copies) for r in head_rows] + [
         {"role": "side", "shape": shape, "count": n, "size_mm": [L, W], "setting": setting, "material": material,
-         "cast_in_place": cast_in_place, "seat": "built with its part (engine/parts.py)"}
-        for (shape, (L, W), setting, material), n in groups.items()]
+         "cast_in_place": cast, "seat": "built with its part (engine/parts.py)"}
+        for (shape, (L, W), setting, material, cast), n in groups.items()]
 
 
 def attach_to_wear(head: m3d.Manifold, parts: list, spec, karat: int) -> tuple[m3d.Manifold, list, list]:
@@ -1189,9 +1205,10 @@ def step_sculpted_part(mesh, cp, parts, karat):
 
 def step_assemble(head, gems, head_rows, parts, spec, stones, karat):
     """((castings laid out flat, gems in them, stone rows, bought, the hang), report)."""
-    piece = build_from_reading(S.trimesh_to_manifold(head), parts, spec, int(karat.rstrip("k")), gems)
-    cast_in_place = bool(((stones or {}).get("option") or {}).get("cast_in_place", False))
-    return (S.manifold_to_trimesh(piece.flat), piece.stones, stone_rows(piece, head_rows, cast_in_place), piece.bought,
+    k = int(karat.rstrip("k"))
+    piece = build_from_reading(S.trimesh_to_manifold(head), parts, spec, k, gems)
+    rows = stone_rows(piece, head_rows, (stones or {}).get("option"), k)
+    return (S.manifold_to_trimesh(piece.flat), piece.stones, rows, piece.bought,
             S.manifold_to_trimesh(piece.hang())), piece.report() | {"bought": piece.bought}
 
 

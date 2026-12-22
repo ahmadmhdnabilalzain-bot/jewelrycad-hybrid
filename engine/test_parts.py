@@ -243,7 +243,7 @@ def test_recorded_pair():
         for s in p.stones:
             q = np.asarray(s.position)
             assert (q[:2] > bb[:2]).all() and (q[:2] < bb[3:5]).all(), (p.name, s)
-    rows = PT.stone_rows(piece, [], False)
+    rows = PT.stone_rows(piece, [], None, 18)
     assert sum(r['count'] for r in rows) == len(piece.stones) > 40, rows
 
 
