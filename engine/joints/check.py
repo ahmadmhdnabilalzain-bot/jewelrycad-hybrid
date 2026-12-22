@@ -18,6 +18,7 @@ from .base import Joint, JointError, rotation_about, union
 
 OVERLAP_MM3 = 1e-5  # boolean noise between touching facets
 GAP_TOL = 0.01  # facet allowance on a designed clearance
+SOLDER_GAP = 0.05  # a soldered pair must sit this close (the capillary fit of a solder joint; inferred)
 MOTION_STEPS = 25
 # The escape search. Step 0.15 is under the thinnest wall of any joint (0.5), so a body cannot jump through metal.
 # A body that gets REACH mm away from where it started is out.
@@ -78,6 +79,10 @@ def sound_failures(joint: Joint) -> list[str]:
             out.append(f"{b.name}: not a closed solid")
         elif len(b.solid.decompose()) != 1:
             out.append(f"{b.name}: {len(b.solid.decompose())} loose pieces, expected 1")
+    for p, q in joint.soldered:
+        gap = joint.body(p).solid.min_gap(joint.body(q).solid, 1.0)
+        if gap > SOLDER_GAP:
+            out.append(f"{p} and {q} are {gap:.3f} mm apart, solder cannot bridge more than {SOLDER_GAP}")
     return out
 
 
@@ -108,14 +113,24 @@ def motion_failures(joint: Joint, steps: int = MOTION_STEPS) -> list[str]:
     return out
 
 
+def _units(joint: Joint) -> list[tuple]:
+    """The bodies that move as one: each soldered group, and every other body alone."""
+    groups = [{b.name} for b in joint.bodies]
+    for pair in joint.soldered:
+        touched = [g for g in groups if g & set(pair)]
+        groups = [g for g in groups if g not in touched] + [set().union(*touched)]
+    return [tuple(b for b in joint.bodies if b.name in g) for g in groups]
+
+
 def pull_failures(joint: Joint, reach: float = REACH) -> list[str]:
-    """Every body against all the others: nothing may come out."""
+    """Every body (a soldered group as one) against all the others: nothing may come out."""
     out = []
-    for b in joint.bodies:
-        rest = union(o.solid for o in joint.bodies if o.name != b.name)
-        off = escape_offset(rest, b.solid, reach)
+    units = _units(joint)
+    for unit in units:
+        rest = union(b.solid for other in units if other is not unit for b in other)
+        off = escape_offset(rest, union(b.solid for b in unit), reach)
         if off is not None:
-            out.append(f"{b.name} comes out: free at offset {off} mm")
+            out.append(f"{' + '.join(b.name for b in unit)} comes out: free at offset {off} mm")
     return out
 
 

@@ -8,14 +8,12 @@ from __future__ import annotations
 
 import findings as F
 
-from .base import Anchor, Body, CLEARANCE, Joint, JointError, Motion, box, cylinder_x, union
+from .base import (Anchor, Body, CLEARANCE, Joint, JointError, Motion, RIVET_HEAD_OVER, box, cylinder_x, rivet,
+                   union)
 
 SCALES = {"rivet": {"pin": 0.8, "wall": 0.74}, "bangle": {"pin": None, "wall": None}}  # None: findings defaults
 BANGLE_FROM_MM = 12.0  # hinges at least this long take the bangle pin by default
 FIVE_KNUCKLES_FROM_MM = 12.0  # FCW-073: 5-7 knuckles for long hinges
-RIVET_HEAD_OVER = 0.6  # the peened head is this much wider than the bore: 0.3 of bearing per side
-HEAD_T = 0.5
-HEAD_PLAY = 0.05  # end play of the riveted pin (the designers' radial play, GLBR-0020)
 ROOT_EMBED = 0.1  # overlap that fuses a web into its knuckle
 RANGE_DEG = 120.0  # each way from flat
 
@@ -49,13 +47,9 @@ def hinge(length: float, karat: int = 18, scale: str | None = None, leaf_len: fl
             webs.append(box((bb[0], bb[3]), wy, (-t / 2, t / 2)))
         halves[name] = union([plate, *webs]) - bore + knuckles
     head_d = hole + RIVET_HEAD_OVER
-    reach_x = length / 2 + HEAD_PLAY
-    rivet = union([cylinder_x(-reach_x - 0.01, reach_x + 0.01, d_pin / 2),
-                   cylinder_x(-reach_x - HEAD_T, -reach_x, head_d / 2),
-                   cylinder_x(reach_x, reach_x + HEAD_T, head_d / 2)])
     bought = dict(pin.bought, note="riveted at the bench: peen both ends to the head shown in the 3DM")
     bodies = (Body("a", halves["a"], "a"), Body("b", halves["b"], "b"),
-              Body("pin", rivet, "a", cast=False, bought=bought))
+              Body("pin", rivet(length / 2, hole, d_pin), "a", cast=False, bought=bought))
     anchors = {"a": Anchor((0, -end, 0), (0, -1, 0), length, t), "b": Anchor((0, end, 0), (0, 1, 0), length, t)}
     keepout = {"a": cylinder_x(-length / 2 - 1, length / 2 + 1, start - 0.05),
                "b": cylinder_x(-length / 2 - 1, length / 2 + 1, start - 0.05)}
