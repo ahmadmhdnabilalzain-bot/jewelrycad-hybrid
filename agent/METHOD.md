@@ -67,8 +67,10 @@ each layer:
    both: 'studio' shows every bump, 'tent' shows the likeness.
 4. The free views: does every wire end where a jeweller would end it? Does anything float, or cross through?
 5. Every element of small stones: `stones_compare.compare` lays the built stones beside the photo's inside the same outline
-   (count, cover, size, spacing, rows, widest bare place), `beside` draws it. A FAIL goes back to the lay. A PASS says that the
-   stones lie as in the photo, not that beads, ground or light look right: hold the picture beside the photo for those.
+   (count, cover, size, spacing, rows, widest bare place) and measures the metal between them: how much is bare, and the size
+   of the beads when you give 6 measured on the photo (`beads_px`). `beside` draws it. A FAIL means look, and go back to the lay
+   or the beads when you see it too. A PASS speaks only of the numbers in its line: read what it says is NOT READ, and hold the
+   picture beside the photo for that, for light and for the shape of the beads.
 
 Correct the trace or the construction, never the picture. Stop looking for more only when two rounds change nothing.
 
