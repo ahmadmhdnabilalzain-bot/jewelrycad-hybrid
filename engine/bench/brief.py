@@ -21,15 +21,38 @@ from .know import SEALED
 from .reading import BRIEF_MAP, OUTSIDE, Element, Reading, ReadingError, load
 from .refs import Line, follow, rank
 
-LONGEST = 240                               # characters of one quoted line
+LONGEST = 400                               # characters of one quoted line
 SIMILAR = 3                                 # finished pieces shown
-KIND_PARTS = (('recipe', 'How it is put together'), ('sizes', 'Sizes'), ('floors', 'Floors'), ('weight', 'Weight'),
+KIND_PARTS = (('recipe', 'How it is put together'), ('sizes', 'Sizes'), ('shank', 'Shank'), ('floors', 'Floors'), ('weight', 'Weight'),
               ('hangs', 'How it hangs'), ('closes', 'How it closes'), ('comfort', 'Comfort'), ('bought', 'Bought, not cast'),
               ('skills', 'Pages'), ('tools', 'Tools'))
 
 
 def brief_map() -> dict:
     return yaml.safe_load(BRIEF_MAP.read_text(encoding='utf-8'))
+
+
+KARAT = re.compile(r'\b(14|18|21|22)\s*(?:k|kt|ct|carat|karat)\b', re.IGNORECASE)
+US_SIZE = re.compile(r'\bUS\s*(\d+(?:\.5)?)\b', re.IGNORECASE)
+DEFAULT_KARAT = '18'                        # engine_defaults default_metal
+SOFT_KARATS = ('21', '22')
+NEEDED = {'ring': ('shank', 'weight'), 'bracelet': ('weight',), 'necklace': (), 'pendant': (), 'earring': (),
+          'brooch': ()}                     # what a family's brief says it lacks when no row is for this kind
+
+
+def filled(refs: list[str], reading: Reading) -> list[str]:
+    """Pointers with the order's own karat and US size put in; a pointer whose value the order does not give is dropped."""
+    karat = KARAT.search(reading.metal)
+    us = US_SIZE.search(reading.size)
+    values = {'{karat}': karat.group(1) if karat else DEFAULT_KARAT, '{us}': us.group(1) if us else None}
+    out = []
+    for ref in refs:
+        for name, value in values.items():
+            if name in ref:
+                ref = ref.replace(name, value) if value else ''
+        if ref:
+            out.append(ref)
+    return out
 
 
 def covers(prefix: str, name: str) -> bool:
@@ -41,6 +64,7 @@ def covers(prefix: str, name: str) -> bool:
 class Page:
     """The brief being written: it quotes each place once, keeps the gaps, and never hands out what is closed."""
     closed: re.Pattern | None = None            # lines naming a piece left out of this brief
+    without: tuple[str, ...] = ()               # those pieces
     text: list[str] = field(default_factory=list)
     gaps: list[str] = field(default_factory=list)
     said: set[tuple[str, str]] = field(default_factory=set)
@@ -51,9 +75,12 @@ class Page:
     def add(self, line: str) -> None:
         self.text.append(line)
 
+    def is_closed(self, line: Line) -> bool:
+        return self._closed(f'{line.where} {line.text}')
+
     def quote(self, lines: list[Line]) -> None:
-        lines = [l for l in lines if not self._closed(f'{l.where} {l.text}')]
-        fresh = [l for l in lines if (l.where, l.text) not in self.said]
+        lines = [l for l in lines if not self.is_closed(l)]
+        fresh = list({(l.where, l.text): l for l in lines if (l.where, l.text) not in self.said}.values())
         if lines and not fresh:
             self.add(f'- (said above: {", ".join(dict.fromkeys(l.where for l in lines))})')
         for l in sorted(fresh, key=rank):
@@ -64,8 +91,12 @@ class Page:
         return bool(SEALED.search(said) or (self.closed and self.closed.search(said)))
 
     def refs(self, label: str, refs: list[str]) -> None:
+        lines = [l for r in refs for l in follow(r)]
+        if lines and all(self.is_closed(l) for l in lines):
+            self.gaps.append(f'{label}: every line names a sealed or left-out piece, so none is quoted')
+            return
         self.add(f'{label}:')
-        self.quote([l for r in refs for l in follow(r)])
+        self.quote(lines)
 
 
 def _short(text: str) -> str:
@@ -89,10 +120,17 @@ def _kind(page: Page, reading: Reading, book: dict) -> None:
     if not entries:
         page.gaps.append(f'kind {reading.kind!r}: no standards (sizes, weight, how it is worn) for this family')
     for key, label in KIND_PARTS:
-        refs = [r for body in entries for r in body.get(key, [])]
+        refs = filled([r for body in entries for r in body.get(key, [])], reading)
         if refs:
             page.refs(label, refs)
+        elif key in NEEDED.get(reading.family, ()):
+            page.gaps.append(f'kind {reading.kind!r}: no {label.lower()} row is for this kind; rows of other kinds '
+                             'are not its standard')
+    _own_weights(page, reading)
     page.refs('Floors for every piece', book['everything']['floors'])
+    karat = KARAT.search(reading.metal)
+    if karat and karat.group(1) in SOFT_KARATS:
+        page.refs(f'{karat.group(1)}k is soft', book['everything']['soft_gold'])
 
 
 def _entries(element: Element, book: dict) -> list[dict]:
@@ -101,7 +139,7 @@ def _entries(element: Element, book: dict) -> list[dict]:
     return found + [book['constructions'][n] for n in names if n in book['constructions']]
 
 
-def _element(page: Page, number: int, element: Element, book: dict) -> None:
+def _element(page: Page, number: int, element: Element, book: dict, reading: Reading) -> None:
     stones = f', {element.stones} stones' if element.stones else ''
     page.head(f'### {number}. {element.said} x{element.count}, {element.role}; {element.technique}{stones}')
     for name in dict.fromkeys((element.name, element.technique)):
@@ -110,7 +148,7 @@ def _element(page: Page, number: int, element: Element, book: dict) -> None:
     entries = _entries(element, book)
     for key, label, missing in (('rules', 'Rule', 'no rule'), ('skills', 'Skill page', 'no skill page'),
                                 ('tools', 'Tool', 'no tool')):
-        refs = list(dict.fromkeys(r for e in entries for r in e.get(key, [])))
+        refs = filled(list(dict.fromkeys(r for e in entries for r in e.get(key, []))), reading)
         if refs:
             page.refs(label, refs)
         else:
@@ -123,9 +161,10 @@ def _stage(element: Element, book: dict) -> int:
 
 def _elements(page: Page, reading: Reading, book: dict) -> None:
     page.head('## Elements, in the order of building')
+    page.add('Only the first line of a skill page is quoted: read each page named below whole before building it.')
     page.refs('Order', book['everything']['order_of_building'])
     for number, element in enumerate(sorted(reading.elements, key=lambda e: _stage(e, book)), 1):
-        _element(page, number, element, book)
+        _element(page, number, element, book, reading)
 
 
 def _conditional(page: Page, reading: Reading, book: dict) -> None:
@@ -145,6 +184,23 @@ def _names(reading: Reading) -> set[str]:
     return {n for e in reading.elements for n in (e.name, e.technique) if n in vocabulary.parts()}
 
 
+def _photo(page: Page, book: dict) -> None:
+    page.head('## Tools for every piece')
+    for key, label in (('photo', 'Read the photo'), ('compare', 'Compare and sign off'), ('clean', 'Make it castable'),
+                       ('versions', 'Lightweight version')):
+        page.refs(label, book['everything'][key])
+
+
+def _own_weights(page: Page, reading: Reading) -> None:
+    """Grams of our own delivered pieces that the readers passed and that share an element: a measure, not a rule."""
+    found = [p for p, shared in finished.most_like(reading.family, _names(reading), page.without, SIMILAR)
+             if shared and p.family == reading.family and p.grams and p.judged == 'same piece']
+    if found:
+        page.add('Weight of our own passed pieces of this family with a shared element (measured, not a rule):')
+        for p in found:
+            page.add(f'  {p.id}: {p.grams:g} g, from agent/pieces/{p.id}/sign_off.json')
+
+
 def _similar(page: Page, reading: Reading, without: tuple[str, ...]) -> None:
     page.head('## Finished pieces most like it')
     found = finished.most_like(reading.family, _names(reading), without, SIMILAR)
@@ -161,18 +217,43 @@ def _similar(page: Page, reading: Reading, without: tuple[str, ...]) -> None:
         page.add(f'  read: agent/pieces/{piece.id}/')
 
 
-def _wrong(page: Page, reading: Reading, book: dict) -> None:
+def _taught_by_closed(pieces: tuple[str, ...], without: tuple[str, ...]) -> bool:
+    """A lesson from a sealed design, or from a piece left out of this brief, would give that piece away."""
+    hidden = {w.lower() for w in without}
+    return any(SEALED.search(p) or p.lower() in hidden for p in pieces)
+
+
+def _wrong(page: Page, reading: Reading, book: dict, without: tuple[str, ...]) -> None:
     page.head('## What goes wrong')
-    page.refs('Always', book['everything']['usually_wrong'])
     seen: dict = {}
     for name in sorted(_names(reading) | {reading.kind}):
         for lesson in lessons.for_element(name):
-            seen[lesson.where] = lesson
+            if not _taught_by_closed(lesson.pieces, without):
+                seen[lesson.where] = lesson
     for lesson in seen.values():
         page.quote([Line(f'({lesson.status}; {lesson.element}) {lesson.what} Cure: {lesson.cure} '
                          f'Proof: {lesson.proof}', lesson.where, 'lesson')])
     if not seen:
         page.gaps.append('no lesson of an earlier job belongs to these elements yet')
+    page.refs('On every piece', book['everything']['usually_wrong'])
+
+
+def _conflicts(page: Page, reading: Reading, book: dict) -> None:
+    """Numbers the repository gives twice for something this piece has: both, and which one rules."""
+    here = _names(reading) | {reading.kind}
+    live = []
+    for c in book['conflicts']:
+        if not any(covers(prefix, name) for prefix in c['for'] for name in here):
+            continue
+        winner, loser = ([l for r in filled(c[side], reading) for l in follow(r)] for side in ('rules', 'over'))
+        if not any(page.is_closed(l) for l in winner + loser):
+            live.append((c, winner[0], loser[0]))
+    if live:
+        page.head('## Where two lines differ')
+    for c, winner, loser in live:
+        page.add(f'{c["about"]}: {c["why"]}.')
+        page.add(f'  rules:     {_short(winner.text)}  ({winner.where})')
+        page.add(f'  overruled: {_short(loser.text)}  ({loser.where})')
 
 
 def _questions(page: Page, reading: Reading, book: dict) -> None:
@@ -186,14 +267,16 @@ def _questions(page: Page, reading: Reading, book: dict) -> None:
 
 def brief(reading: Reading, without: tuple[str, ...] = ()) -> str:
     hidden = '|'.join(rf'\b{re.escape(w)}\b' for w in without)
-    book, page = brief_map(), Page(re.compile(hidden, re.IGNORECASE) if hidden else None)
+    book, page = brief_map(), Page(re.compile(hidden, re.IGNORECASE) if hidden else None, without)
     page.add(f'# Design brief: {reading.kind}, {reading.worn}, {reading.metal}, size {reading.size}')
     page.add('Quoted lines, each with its place. The photo and the order come first; then rule, recipe, research, lesson.')
     _kind(page, reading, book)
     _elements(page, reading, book)
     _conditional(page, reading, book)
+    _photo(page, book)
     _similar(page, reading, without)
-    _wrong(page, reading, book)
+    _wrong(page, reading, book, without)
+    _conflicts(page, reading, book)
     _questions(page, reading, book)
     page.head('## Gaps: what the repository does not answer')
     page.text += [f'- {g}' for g in page.gaps] or ['- none found']

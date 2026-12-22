@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -50,6 +51,8 @@ def test_every_pointer_of_the_map_leads_somewhere():
                 walk(v)
     book = brief.brief_map()
     walk(book)
+    order = Reading('ring', 'w', '18k', 'US 7', ())
+    found = brief.filled(found, order)
     assert len(found) > 150
     broken = []
     for ref in dict.fromkeys(found):
@@ -151,6 +154,57 @@ def _names_tool(text: str, tool: str) -> bool:
     """The tool as a module path (cad.chains, `bench.wires`, engine/cad/chains.py), not as a part of a longer word."""
     path = tool.replace('.', '/') + '.py'
     return path in text or bool(re.search(rf'(?<![\w.]){re.escape(tool)}(?![\w])', text))
+
+
+def test_every_bench_module_is_in_the_map_or_left_out_on_purpose():
+    """A new tool cannot be forgotten: name it in agent/brief_map.yaml, under an element or under left_out."""
+    book = brief.brief_map()
+    said = (ROOT / 'agent/brief_map.yaml').read_text(encoding='utf-8')
+    modules = {p.stem for p in (ROOT / 'engine/bench').glob('*.py') if not p.stem.startswith(('test_', '__'))}
+    forgotten = sorted(m for m in modules - set(book['left_out']) if f'engine/bench/{m}.py' not in said)
+    assert not forgotten, f'engine/bench modules no brief can name: {forgotten}'
+    assert set(book['left_out']) <= modules, 'left_out names a module that is gone'
+
+
+def test_numbers_are_the_orders_own():
+    refs_ = ['a.yaml#x.by_karat.{karat}', 'b.csv#{us}', 'c.md']
+    order = Reading('ring.band', 'w', '22k yellow', 'US 7.5', ())
+    assert brief.filled(refs_, order) == ['a.yaml#x.by_karat.22', 'b.csv#7.5', 'c.md']
+    assert brief.filled(refs_, Reading('ring.band', 'w', 'gold', 'not given', ())) == ['a.yaml#x.by_karat.18', 'c.md']
+
+
+def test_a_kind_without_its_own_row_is_a_gap_not_another_kinds_row():
+    text = brief.brief(load(ROOT / 'agent/examples/readings/ring_sculpted.yaml'))
+    assert 'no weight row is for this kind' in text and 'no shank row is for this kind' in text
+    assert 'Thin fashion rings' not in text
+
+
+def test_rivals_are_printed_with_the_one_that_rules():
+    text = brief.brief(load(ROOT / 'agent/examples/readings/earrings_pave_huggie.yaml'))
+    part = text[text.index('## Where two lines differ'):]
+    gap = part[part.index('gap between pavé stones'):].splitlines()
+    assert gap[1].strip().startswith('rules:') and 'engine_defaults.yaml' in gap[1], gap[1]
+    assert gap[2].strip().startswith('overruled:') and 'stones.md' in gap[2], gap[2]
+
+
+def test_a_hostile_reading_is_refused_and_not_crashed_on():
+    bomb = 'a: &a [x, x]\nb: *a\n'
+    for text in (bomb, 'kind: !!bool maybe\n', 'kind: !!int ""\n', 'kind: ' + '[' * 5000, 'x' * 200_000):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'reading.yaml'
+            path.write_text(text, encoding='utf-8')
+            try:
+                load(path)
+            except ReadingError as e:
+                assert len(str(e)) < 600, len(str(e))
+            else:
+                raise AssertionError(f'{text[:20]!r} was read')
+    for field in ('worn', 'metal', 'size'):
+        try:
+            parse(reading_of(**{field: {'nested': ['list']}}), 'x')
+        except ReadingError:
+            continue
+        raise AssertionError(f'{field} took a structure')
 
 
 def test_a_piece_is_held_to_its_reading():
