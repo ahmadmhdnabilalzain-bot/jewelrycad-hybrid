@@ -18,7 +18,7 @@ import findings as F  # noqa: E402
 import seats  # noqa: E402
 import understand as U  # noqa: E402
 from cad.types import Assembly, Part
-from cad import intent as I, pendant_intent as PI, pendants as PD, plan  # noqa: E402
+from cad import intent as I, pendant_build as PB, pendant_intent as PI, pendants as PD, plan  # noqa: E402
 
 DESIGNER_CROSSROD_G = 21.32  # 3alola-earning1.stl, castability weight at 18k yellow (designer_vs_ours/json/d_ala.json)
 
@@ -66,6 +66,18 @@ def test_plate_and_openwork_are_one_body():
     assert len(ow.decompose()) == 1, f"{len(ow.decompose())} bodies"
     assert_clean_stl(seats.manifold_to_trimesh(ow))
     assert info["fill"] == "cells" and info["bars"] > 20
+
+
+def test_a_head_on_a_lattice_exports_clean():
+    """A centre head on an openwork of 0.3 wires (V02): sunk 0.3, its flat foot lay tangent to the wires' undersides and
+    the STL pinched there."""
+    square = PB._outline_of({"outline": "square", "width": 12.0, "length": 12.0})
+    body, _ = PD.openwork(square, 0.65, {"cell": 2.4, "wire_d": 0.3, "source": "cells"})
+    asm = Assembly([Part("body", "ornament", body)], meta={"max_edge_mm": PB.MAX_EDGE_WIRE_MM})
+    asm.add(*PB._setting({"setting": "bezel", "shape": "round", "size_mm": 8.0}, asm, 18, "setting"))
+    mesh = plan.to_mesh(asm)
+    assert len(mesh.split(only_watertight=False)) == 1
+    assert_clean_stl(mesh)
 
 
 def test_hyperboloid_matches_the_designer_recipe():
@@ -133,6 +145,7 @@ if __name__ == "__main__":
     test_plate_and_openwork_are_one_body()
     test_hyperboloid_matches_the_designer_recipe()
     test_a_plate_exports_clean()
+    test_a_head_on_a_lattice_exports_clean()
     test_bails_meet_the_mechanical_minimums()
     test_rules()
     test_reading_routes_crossrod_to_cad()

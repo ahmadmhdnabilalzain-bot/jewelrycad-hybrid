@@ -10,7 +10,7 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
-GOLD = {'yellow': (1.0, .72, .33), 'rose': (.93, .62, .48), 'white': (.86, .85, .82)}
+GOLD = {'yellow': (1.0, .72, .33), 'rose': (.93, .62, .48), 'white': (.88, .88, .87)}
 FREE = {  # eye direction, up
     'front': ((.35, -1, .55), (0, 0, 1)), 'top': ((0, 0, 1), (0, 1, 0)), 'side': ((0, -1, 0), (0, 0, 1)),
     'back': ((.5, 1, .8), (0, 0, 1)), 'under': ((0, .35, -1), (0, 1, 0)), 'end': ((1, 0, 0), (0, 0, 1))}
@@ -42,7 +42,10 @@ def studio(scene):
     tree = w.node_tree
     env = tree.nodes.new('ShaderNodeTexEnvironment')
     env.image = bpy.data.images.load(os.path.join(bpy.utils.resource_path('LOCAL'), STUDIO))
-    tree.links.new(env.outputs[0], tree.nodes['Background'].inputs[0])
+    grey = tree.nodes.new('ShaderNodeHueSaturation')       # neutral light: the room's own colours tint white gold
+    grey.inputs['Saturation'].default_value = 0.1
+    tree.links.new(env.outputs[0], grey.inputs['Color'])
+    tree.links.new(grey.outputs[0], tree.nodes['Background'].inputs[0])
     tree.nodes['Background'].inputs[1].default_value = 1.6
 
 

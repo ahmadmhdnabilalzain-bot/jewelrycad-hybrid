@@ -45,7 +45,7 @@ played by hand in the work sessions until it passes [the exam](../../agent/EXAM.
 |---|---|---|
 | 1. Foundations | audit packages A, B, C, F, G (final check, stones, CAD builder, renderer, job flow) | merged, reviewed, own tests pass |
 | 2. All kinds of pieces | briefs 01-19 below, in parallel, one cloud session each | every recorded reading of every kind gets a built piece that passes the final check offline |
-| 3a. Known designs by hand | the agent's method on the known photos, every kind (brief 20) | exam part 1: every STL signed off and judged the same piece by someone else |
+| 3a. Known designs by hand | the agent's method on the hard luxury set first (brief 21), then the known photos of every kind (brief 20) | exam part 1: every STL signed off and judged the same piece by someone else |
 | 3. Known designs | the 49 benchmark designs and the designer pairs, run in the sessions, no paid calls | zero failures in the final check; every photo-match failure has a cause and a fix |
 | 4. Learning rounds | 30 never-seen photos a round, 5 of each kind (ring, bracelet, bangle, necklace, pendant, earrings), full path from photo to STL. Each failure is fixed at its cause; the next round uses new photos | one round with zero failures |
 | 5. Proof | 60 never-seen photos, 10 of each kind, engine frozen, judged by someone who did not build it | **zero failures**, each within one hour |
@@ -92,3 +92,4 @@ Rules for all: [RULES.md](RULES.md). Shared files (`engine/job.py`, `engine/cad/
 | [18](18_pictures.md) | Pictures that look photographed, in time | `engine/render*.py`, `render/library.py` |
 | [19](19_changes_and_reports.md) | Customer changes, casting reports, job-flow leftovers | new `engine/changes.py`, `engine/field_report.py`, `engine/escalate.py` |
 | [20](20_agent.md) | The jeweller agent: method, standard, tools, skills, exam | `agent/`, `engine/bench/`, `render/bench_look.py` |
+| [21](21_luxury.md) | Luxury and sculptural pieces: the hard set, two weights, machines, stone plan (ledger #80 to #84) | `agent/`, `engine/bench/` |

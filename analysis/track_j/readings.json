@@ -1,0 +1,37 @@
+{
+ "note": "Track J readings. TAKIM6R: the session's reading of the TAKIM 6 R designer render (training file, A2 set), as a photo reading. TAKIM6R_brief: the coordinator's words for it ('oval dome, relief pattern, rosette, pebbled sides'), which the engine must also build.",
+ "readings": {
+  "TAKIM6R": {"spec": {
+   "piece": {"category": "ring", "type": "ring.cocktail.dome", "subtypes": []},
+   "view": {"angle": "three_quarter", "copies": 1, "photo_kind": "cad_render"},
+   "styles": ["style.ethnic_filigree"],
+   "motifs": ["motif.flower_of_life", "motif.ribbed_rosette"],
+   "techniques": ["openwork.pierced_sheet", "openwork.lattice"],
+   "stones": [],
+   "shank": {"style": "shank.tapered", "profile": "profile.court", "width_class": "medium", "taper": "tapered", "open": false},
+   "head": {"style": "head.dome_plate", "gallery": "gallery.filigree_scroll", "height_class": "high"},
+   "symmetry": "mirror", "openwork": true,
+   "metal": {"colour": "yellow", "secondary": null, "finish": ["high_polish"]},
+   "findings": [], "brand_markers": [], "concept": ["piece_type", "silhouette", "signature_motif", "construction_logic"],
+   "variable": ["metal_colour", "proportions", "pattern_swap", "texture_finish"],
+   "confidence": 0.9,
+   "notes": "Oval saddle-twisted dome plate pierced with a flower-of-life lattice, a 10-petal ribbed rosette with an 8-point star cone and a centre bead; openwork flower-of-life fans flare from the shoulders to the plate; plain tapered shank.",
+   "schema_version": 1}},
+  "TAKIM6R_brief": {"spec": {
+   "piece": {"category": "ring", "type": "ring.cocktail.dome", "subtypes": []},
+   "view": {"angle": "three_quarter", "copies": 1, "photo_kind": "cad_render"},
+   "styles": ["style.ethnic_filigree"],
+   "motifs": ["motif.flower_of_life", "motif.ribbed_rosette"],
+   "techniques": ["relief.repousse_style", "texture.pebble"],
+   "stones": [],
+   "shank": {"style": "shank.tapered", "profile": "profile.court", "width_class": "medium", "taper": "tapered", "open": false},
+   "head": {"style": "head.dome_plate", "gallery": null, "height_class": "high"},
+   "symmetry": "mirror", "openwork": false,
+   "metal": {"colour": "yellow", "secondary": null, "finish": ["high_polish"]},
+   "findings": [], "brand_markers": [], "concept": ["piece_type", "silhouette", "signature_motif"],
+   "variable": ["metal_colour", "proportions"],
+   "confidence": 0.7,
+   "notes": "Oval dome with a repeating petal relief, a 10-petal ribbed rosette with a small centre seat, pebbled sides, plain tapered shank.",
+   "schema_version": 1}}
+ }
+}

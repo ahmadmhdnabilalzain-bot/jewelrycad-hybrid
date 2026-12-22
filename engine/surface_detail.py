@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import copy
 import math
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -58,6 +59,7 @@ import judge as J
 import lattice as L
 import seats
 import surface_pave as sp
+import text_shape
 from seats import Setting
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -715,11 +717,20 @@ def _font(font=None):
     return FontProperties(family=f["family"], weight=f["weight"])
 
 
+def _need_glyph(ch: str, fp) -> None:
+    """Raises when the font would draw its empty box for `ch`."""
+    from matplotlib.font_manager import findfont, get_font
+    path = findfont(fp)
+    if not get_font(path).get_char_index(ord(ch)):
+        raise text_shape.LetteringError(f"lettering, glyph: the font {Path(path).name} has no {ch!r} (U+{ord(ch):04X})")
+
+
 _GLYPH_CACHE: dict = {}
 
 
 def glyph(ch: str, font=None):
-    """Glyph outline rings at cap height 1 (baseline y = 0, left bearing x = 0) and its advance."""
+    """Glyph outline rings at cap height 1 (baseline y = 0, left bearing x = 0) and its advance. `ch` is one part of
+    text_shape.units: a character, or a joined piece of Arabic (shaped by HarfBuzz in its own font)."""
     from matplotlib.textpath import TextPath
     key = (ch, tuple(sorted((font or {}).items())))
     if key in _GLYPH_CACHE:
@@ -728,7 +739,12 @@ def glyph(ch: str, font=None):
     cap = TextPath((0, 0), "H", size=1.0, prop=fp).get_extents().height
     if ch == " ":
         out = ([], 0.38)
+    elif text_shape.is_arabic(ch):
+        cs = text_shape.shape(ch).outline
+        x0, _, x1, _ = cs.bounds()
+        out = ([np.asarray(p) - [x0, 0] for p in cs.to_polygons()], float(x1 - x0))
     else:
+        _need_glyph(ch, fp)
         tp = TextPath((0, 0), ch, size=1.0 / cap, prop=fp)
         rings = [np.asarray(p, float) for p in tp.to_polygons() if len(p) >= 3]
         ext = tp.get_extents()
@@ -737,6 +753,14 @@ def glyph(ch: str, font=None):
         out = (rings, float(ext.width))
     _GLYPH_CACHE[key] = out
     return out
+
+
+def _glyph_grid(rings, adv: float, margin: float, res: int) -> Grid:
+    """The raster a glyph's centre line is found on: -0.4 to 1.4 cap heights, more for deep tails and high accents."""
+    y = np.concatenate([r[:, 1] for r in rings])
+    down = max(0, math.ceil((-0.4 - (y.min() - margin)) * res)) / res
+    up = max(0, math.ceil((y.max() + margin - 1.4) * res)) / res
+    return Grid([-margin, -0.4 - down], [adv + margin, 1.4 + up], 1.0 / res)
 
 
 def _prune(sk: np.ndarray, length: int) -> np.ndarray:
@@ -772,7 +796,8 @@ def _prune(sk: np.ndarray, length: int) -> np.ndarray:
 def glyph_monoline(ch: str, font=None, width: float = 0.26, res: int = 160):
     """Single-stroke version of a glyph at cap height 1: the outline's centre line (skeleton, spurs
     pruned) swept to a uniform stroke `width` (fraction of cap height), as CNC engraving fonts are.
-    Uniform strokes are what survive casting: an outline font's hairlines would be 0.05–0.1 mm."""
+    Uniform strokes are what survive casting: an outline font's hairlines would be 0.05–0.1 mm. Arabic keeps its
+    outline (thick and thin are part of the letter forms, a dot has no centre line) with every stroke at least `width`."""
     from skimage.morphology import skeletonize
     key = ("mono", ch, tuple(sorted((font or {}).items())), round(width, 4), res)
     if key in _GLYPH_CACHE:
@@ -781,9 +806,12 @@ def glyph_monoline(ch: str, font=None, width: float = 0.26, res: int = 160):
     if not rings:
         out = ([], adv)
     else:
-        g = Grid([-width, -0.4], [adv + width, 1.4], 1.0 / res)
-        sk = _prune(skeletonize(_raster(rings, g)), int(0.12 * res))
+        g = _glyph_grid(rings, adv, width, res)
+        full = _raster(rings, g)
+        sk = _prune(skeletonize(full), int(0.12 * res))
         m = ndi.distance_transform_edt(~sk) <= width / 2 * res
+        if text_shape.is_arabic(ch):
+            m |= full
         out = (mask_to_rings(m, g, simplify=0.004), adv)
     _GLYPH_CACHE[key] = out
     return out
@@ -800,7 +828,7 @@ def glyph_centreline(ch: str, font=None, res: int = 160, spacing: float = 0.02) 
     rings, adv = glyph(ch, font)
     out = np.zeros((0, 2))
     if rings:
-        g = Grid([-0.1, -0.4], [adv + 0.1, 1.4], 1.0 / res)
+        g = _glyph_grid(rings, adv, 0.1, res)
         sk = _prune(skeletonize(_raster(rings, g)), int(0.12 * res))
         i, j = np.nonzero(sk)
         P = g.lo + (np.stack([j, i], 1) + 0.5) * g.pitch
@@ -820,7 +848,8 @@ def _rings_closer(ra, rb, gap: float) -> bool:
 class TextLayout:
     """Text set on an arc around (cx, cy) (baseline radius r, centred at angle theta, glyph tops
     outward = 'outer' or inward = 'inner'), or on a line (cx, cy = centre, theta = direction).
-    stroke: uniform stroke width in mm (monoline engraving lettering); None draws the font outline."""
+    stroke: uniform stroke width in mm (monoline engraving lettering); None draws the font outline.
+    The text is set from its text_shape.units: Latin letter by letter, Arabic in joined pieces from right to left."""
     text: str
     kind: str  # "arc" | "line"
     cx: float
@@ -833,9 +862,14 @@ class TextLayout:
     font: dict = field(default_factory=dict)
     score: float = 0.0
     stroke: float | None = None
-    offsets: list | None = None  # per-glyph shift along the path (mm): hand-spaced lettering
+    offsets: list | None = None  # per-unit shift along the path (mm): hand-spaced lettering
     space_max: float | None = None  # cap on how much space() may lengthen the word in total (mm)
     spaced: float = 0.0  # how much space() has lengthened it so far, over all its calls
+
+    @property
+    def units(self) -> list[str]:
+        """The parts the line is set from, in the order they stand on the piece (left to right)."""
+        return [u for u, _ in text_shape.units(self.text)]
 
     def _glyph(self, ch):
         if self.stroke:
@@ -847,11 +881,12 @@ class TextLayout:
         # the same spacing for the outline (fit) and the monoline (build) version, so the letters stay where
         # the photo has them; the monoline's thinner strokes widen the gaps (measured after the build)
         trk = self.tracking * self.height
-        adv = [glyph(ch, self.font)[1] * self.height + trk for ch in self.text]
+        units = self.units
+        adv = [glyph(ch, self.font)[1] * self.height + trk for ch in units]
         total = sum(adv) - trk
         out, s = [], -total / 2
-        offs = self.offsets or [0.0] * len(self.text)
-        for ch, a, off in zip(self.text, adv, offs):
+        offs = self.offsets or [0.0] * len(units)
+        for ch, a, off in zip(units, adv, offs):
             mid = s + (a - trk) / 2 + off
             s += a
             if self.kind == "line":
@@ -911,8 +946,9 @@ class TextLayout:
         the largest shift (mm); the text stays centred. With `max_shift` (or the layout's `space_max`) the
         word is lengthened by at most that much in total, so a crowded arc word stays in its sector;
         min_gap() then tells how wide the webs really are. Without either, each pass is capped at 0.6."""
-        self.offsets = list(self.offsets or [0.0] * len(self.text))
-        idx = [k for k, ch in enumerate(self.text) if ch != " "]
+        units = self.units
+        self.offsets = list(self.offsets or [0.0] * len(units))
+        idx = [k for k, ch in enumerate(units) if ch != " "]
         total = max_shift if max_shift is not None else self.space_max
         for _ in range(int(0.6 / step) if total is None else 100_000):
             gr = self.glyph_rings()
@@ -920,7 +956,7 @@ class TextLayout:
             if not crowded or (total is not None and self.spaced + step * len(crowded) > total + 1e-9):
                 break
             for b in crowded:
-                for k in range(b, len(self.text)):
+                for k in range(b, len(units)):
                     self.offsets[k] += step
             self.spaced += step * len(crowded)
         mean = float(np.mean(self.offsets))
@@ -930,7 +966,7 @@ class TextLayout:
     def min_gap(self, upto: float, tol: float = 0.01) -> float:
         """The narrowest web between neighbouring glyphs (mm), searched up to `upto`."""
         gr = self.glyph_rings()
-        idx = [k for k, ch in enumerate(self.text) if ch != " "]
+        idx = [k for k, ch in enumerate(self.units) if ch != " "]
         pairs = list(zip(idx[:-1], idx[1:]))
 
         def closer(g):
@@ -952,9 +988,14 @@ class TextLayout:
                 "offsets": None if not self.offsets else [round(float(o), 3) for o in self.offsets]}
 
 
-def letter_stroke(height: float) -> float:
-    """Monoline stroke for a cap height: 0.2 × cap (a bold engraving face) within the floor 0.25 – 0.4."""
-    return float(min(0.4, max(RULES["stroke_min"], 0.2 * height)))
+X_HEIGHT = 0.73  # DejaVu Serif's x-height over its cap height: small letters stack the same three strokes in less
+
+
+def letter_stroke(height: float, text: str = "") -> float:
+    """Monoline stroke for a cap height: 0.2 × the letters' height (a bold engraving face) within 0.25 (the floor) and
+    0.4. A text with small letters or Arabic counts by its small letters' height, or their eyes would close."""
+    small = any(c.islower() or text_shape.is_arabic(c) for c in text)
+    return float(min(0.4, max(RULES["stroke_min"], 0.2 * height * (X_HEIGHT if small else 1.0))))
 
 
 def letter_web(height: float, stroke: float) -> float:
@@ -1040,7 +1081,8 @@ def split_thin(target: np.ndarray, thin: float = 0.5):
 
 def word_length(text: str, font=None, tracking: float = 0.12) -> float:
     """The word's length in caps as TextLayout sets it (advances plus tracking between letters)."""
-    return float(sum(glyph(ch, font)[1] for ch in text) + tracking * max(0, len(text) - 1))
+    units = [u for u, _ in text_shape.units(text)]
+    return float(sum(glyph(u, font)[1] for u in units) + tracking * max(0, len(units) - 1))
 
 
 def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None, direction_deg: float | None = None,
@@ -1201,7 +1243,7 @@ def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centr
     font = font or {}
 
     def stroke_for(h):
-        return stroke or letter_stroke(h)
+        return stroke or letter_stroke(h, text)
 
     U, V = grid.centres()
     tgt = target & (~exclude if exclude is not None else True)
@@ -1300,10 +1342,11 @@ def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centr
 def _refine_glyphs(lay: TextLayout, score, span: float = 0.35, steps: int = 7, passes: int = 2) -> float:
     """Shift each glyph along the path (±span × cap height) where it best matches: hand-cut lettering is
     not evenly spaced. Changes lay.offsets in place; returns the final score."""
-    lay.offsets = list(lay.offsets or [0.0] * len(lay.text))
+    units = lay.units
+    lay.offsets = list(lay.offsets or [0.0] * len(units))
     best = score(lay)
     for _ in range(passes):
-        for k, ch in enumerate(lay.text):
+        for k, ch in enumerate(units):
             if ch == " ":
                 continue
             base = lay.offsets[k]
@@ -1350,21 +1393,52 @@ def fit_words(words: list[dict], grid: Grid, shared: bool = True, metric: str = 
     return lays, rep
 
 
+INK_TOL = 0.08       # mm a stroke's edge may be off its place in a reading (two 0.025 cells and the edge rounding)
+INK_SPOT = 0.02      # mm² of missing or extra metal that makes another letter (a 0.25 dot is 0.05)
+
+
+def ink_match(built: np.ndarray, target: np.ndarray, pitch: float, allowed: np.ndarray | None = None) -> dict:
+    """Compares strokes measured on a piece with the strokes that should be there. `allowed`: cells where extra metal
+    is no fault (joints, bail eyes). iou: overlap; missing / extra: the largest spot (mm²) of target without metal and
+    of metal without target, more than INK_TOL from the other. ok: no such spot of INK_SPOT, so an absent dot, a cut
+    bar (F for E) or a closed eye is a fault even where the overlap stays high."""
+    extra_ok = target if allowed is None else target | allowed
+
+    def spot(m):
+        lab, n = ndi.label(m)
+        return float(ndi.sum(m, lab, range(1, n + 1)).max() * pitch ** 2) if n else 0.0
+
+    def far(m, other):
+        return m & (ndi.distance_transform_edt(~other) * pitch > INK_TOL) if other.any() else m
+    seen = built if allowed is None else built & (target | ~allowed)
+    out = {"iou": round(float((seen & target).sum() / max(1, (seen | target).sum())), 3),
+           "missing_mm2": round(spot(far(target, built)), 3), "extra_mm2": round(spot(far(built, extra_ok)), 3)}
+    return out | {"ok": max(out["missing_mm2"], out["extra_mm2"]) < INK_SPOT}
+
+
 def _alphabet(text: str) -> str:
+    """What a letter could be misread as: capitals and digits, the small letters when the text has any, and the text's
+    own signs with and without their accents."""
     base = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&"
-    return "".join(sorted(set(base + text.upper().replace(" ", ""))))
+    if any(c.islower() for c in text):
+        base += "abcdefghijklmnopqrstuvwxyz"
+    own = {c for c in text if c != " " and not text_shape.is_arabic(c)}
+    bare = {unicodedata.normalize("NFD", c)[0] for c in own}
+    return "".join(sorted(set(base) | own | bare))
 
 
 def read_text(stroke: np.ndarray, grid: Grid, layout: TextLayout, alphabet: str | None = None) -> dict:
-    """Read the lettering back from a stroke mask measured on the built mesh: each glyph slot of the
-    layout is compared (IoU in the slot's box) with every glyph of the alphabet set the same way; the
-    best match is the reading. A blobbed, broken or missing letter reads as another glyph or '?'."""
-    alphabet = alphabet or _alphabet(layout.text)
+    """Read the lettering back from a stroke mask measured on the built mesh. Each Latin slot of the layout is
+    compared (IoU in the slot's box) with every glyph of the alphabet set the same way; the best match is the
+    reading. A joined piece of Arabic has no alphabet to compare with: it reads as itself only when its strokes are
+    all there and no others are (ink_match). A blobbed, broken or missing letter reads as another glyph or '?'."""
+    text = text_shape.normal(layout.text)
+    alphabet = alphabet or _alphabet(text)
     U, V = grid.centres()
-    out, scores = [], []
-    for k, (ch, o, x, y, a) in enumerate(layout.glyph_frames()):
+    out, scores = {}, []
+    for (ch, start), (_, o, x, y, a) in zip(text_shape.units(text), layout.glyph_frames()):
         if ch == " ":
-            out.append(" ")
+            out[start] = " "
             continue
         # the slot: glyph box in its local frame, sampled from the stroke mask
         rel = np.stack([U - o[0], V - o[1]], -1)
@@ -1379,26 +1453,40 @@ def read_text(stroke: np.ndarray, grid: Grid, layout: TextLayout, alphabet: str 
         else:
             lx, ly = rel @ x, rel @ y
         h = layout.height
-        box = (np.abs(lx) < 0.5 * a + 0.1 * h) & (ly > -0.25 * h) & (ly < 1.25 * h)
+        high = np.concatenate([r[:, 1] for r in layout._glyph(ch)[0]])     # tails and accents leave the plain box
+        lo_y, hi_y = min(-0.25, high.min() - 0.05), max(1.25, high.max() + 0.05)
+        box = (np.abs(lx) < 0.5 * a + 0.1 * h) & (ly > lo_y * h) & (ly < hi_y * h)
         obs = stroke & box
-        best, best_s = "?", 0.0
-        for g in alphabet:
+
+        def placed(g, o=o, y=y, box=box):
+            """The candidate g set in this slot."""
             one = TextLayout(g, layout.kind, layout.cx, layout.cy, layout.r, layout.theta, h, layout.side,
                              layout.tracking, layout.font, stroke=layout.stroke)
-            # place the candidate glyph in this slot
             if layout.kind == "arc":
-                sgn = -1.0 if layout.side == "outer" else 1.0
                 one.theta = math.atan2(o[1] - layout.cy, o[0] - layout.cx)
             else:
                 one.cx, one.cy = (o + 0.5 * h * y).tolist()
-            m = _raster(one.rings(), grid) & box
-            s = (m & obs).sum() / max(1, (m | obs).sum())
-            if s > best_s:
-                best, best_s = g, s
-        out.append(best if best_s >= 0.35 else "?")
+            return _raster(one.rings(), grid) & box
+
+        if text_shape.is_arabic(ch):
+            others = np.zeros(grid.shape, bool)     # the neighbours reach into the box: not this piece's strokes
+            for g, rings in zip(layout.units, layout.glyph_rings()):
+                others ^= _raster(rings, grid)
+            own = placed(ch)
+            m = ink_match(obs, own, grid.pitch, ndi.binary_dilation(others & ~own, _disk(3)))
+            best, best_s = (ch if m["ok"] else "?"), m["iou"]
+        else:
+            best, best_s = "?", 0.0
+            for g in alphabet:
+                m = placed(g)
+                s = (m & obs).sum() / max(1, (m | obs).sum())
+                if s > best_s:
+                    best, best_s = g, s
+            best = best if best_s >= 0.35 else "?"
+        out[start] = best
         scores.append(round(float(best_s), 3))
-    return {"read": "".join(out), "expected": layout.text, "ok": "".join(out) == layout.text,
-            "glyph_iou": scores}
+    read = "".join(out[k] for k in sorted(out))
+    return {"read": read, "expected": layout.text, "ok": read == text, "glyph_iou": scores}
 
 
 # --- Texture layers and borders -------------------------------------------------------------------
@@ -1760,7 +1848,8 @@ def build_detail(mesh: trimesh.Trimesh, face: Face, layers: list[dict], flatten_
                  under_min: float = RULES["metal_under_min"]) -> tuple[Setting, dict]:
     """Turn detail layers (each with uv `rings` or a generator: lettering layout, groove, texture,
     milgrain) into one seats.Setting: flatten the face, cut intaglio strokes, emboss relief, add beads.
-    Depths are capped so ≥ `under_min` of metal stays under every cut."""
+    Depths are capped so ≥ `under_min` of metal stays under every cut; a layer with no room there for a
+    legible cut (RULES['depth_min']) is not cut and fails the report."""
     # order (seats.apply_settings): clear the soft face (cutters) → exact slab, reliefs, beads (retainers)
     # → engraving (post_cutters), so the cuts go into the new face and nothing fills them back
     bases, cutters, retainers, post, notes, rep = [], [], [], [], [], {"layers": []}
@@ -1776,8 +1865,9 @@ def build_detail(mesh: trimesh.Trimesh, face: Face, layers: list[dict], flatten_
     th_ok = th[np.isfinite(th)]
     plate = float(np.percentile(th_ok, 5)) if len(th_ok) else float("nan")
     rep["plate_p5_mm"] = round(plate, 3) if np.isfinite(plate) else None
-    cap = plate - under_min if np.isfinite(plate) else RULES["intaglio_depth"]
+    face_cap = plate - under_min if np.isfinite(plate) else RULES["intaglio_depth"]
     for layer in layers:
+        cap = face_cap  # each layer's own: a reading under one layer's strokes says nothing about the next
         lay = dict(LAYER_DEFAULTS.get(layer.get("kind", "motif"), {}), **layer)
         kind, tech = lay.get("kind", "motif"), lay.get("technique", "")
         build = technique_build(tech) if tech else "modelled"
@@ -1837,10 +1927,17 @@ def build_detail(mesh: trimesh.Trimesh, face: Face, layers: list[dict], flatten_
                 depth = min(depth, max(RULES["depth_min"], web_between))
             rings = L.rings()
         if mode == "intaglio":
-            d = min(depth, cap) if np.isfinite(cap) else depth
+            if cap < RULES["depth_min"] - 1e-6:  # the shallowest legible cut would break the metal-under rule
+                notes.append(f"build_detail: {kind} not cut: {cap + under_min:.2f} mm of metal under it, needs "
+                             f"{under_min + RULES['depth_min']:.2f} ({under_min:.2f} left under a "
+                             f"{RULES['depth_min']:.2f} cut)")
+                lr.update({"mode": mode, "verdict": "fail", "note": notes[-1]})
+                rep["verdict"] = "fail"
+                rep["layers"].append(lr)
+                continue
+            d = min(max(depth, RULES["depth_min"]), cap)
             if d < depth - 1e-6:
                 lr["depth_capped_by_plate"] = True
-            d = max(d, 0.15)
             post += engrave(face, rings, d)
         else:
             d = depth

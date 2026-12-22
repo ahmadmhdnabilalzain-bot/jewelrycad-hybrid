@@ -42,7 +42,8 @@ class Basket:
     top: float  # highest z
 
 
-def _outline(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
+def _outline(shape: str, L: float, W: float, n: int = 197) -> np.ndarray:
+    """197 points: a count coprime with the gem cutter's 64, so no wall edge lands on a seat edge (needle faces)."""
     return np.asarray(E._outline(shape, L, W, n), float)
 
 
