@@ -1187,6 +1187,8 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                       "prong_d": rec.stones[i]["setting"].get("prong_d").value if "prong_d" in rec.stones[i]["setting"] else None,
                       "tip_above_girdle": float(np.mean(pt.get("tip_above_girdle", [0.6, 1.0]))),
                       "gallery_rail": {"wire": 1.1, "above_finger": 0.55}, "girdle_above_finger": round(girdle, 3)}
+            if hs == "head.crown":  # opens like a tulip from a small ring on the band (cad.heads.Stance.crown)
+                params["crown"] = True
             hr = (overrides or {}).get("head_rails")
             if hr is not None:  # the judge counted the basket's rails (H6's photo: the claws stand alone)
                 params["rails"] = max(0, int(hr) - 1)           # under-girdle rails ...
@@ -2073,6 +2075,7 @@ def spread_arms(elements: list, head_stones: list, report: list):
 
 
 WIDE_OVER_ID = 0.27     # a wide band (the judge): bottom W this x ID (shank.FAMILIES['wide'] 4.0-6.1 at US 5-12)
+CROWN_WIRE_MM = 1.1  # the wire of a crown's foot ring (pairs/ring021)
 FLARE_FROM_DEG = 65.0   # a wide band widens into its head from this far from the head ...
 FLARE_HEAD_FRAC = 0.8   # ... to this x the head's width where it meets the head's underside
 ROPE_ARM_OD = 1.3       # a rope shoulder wire: Ø of the 2-strand rope (strands 0.65, ornaments GAUGE rope_strand 0.5-0.8)
@@ -2108,6 +2111,24 @@ def fit_flare(elements: list, headinfo: dict, report: list):
     report.append({"element": "shank", "photo": "the judge: a wide band", "sketch": "-",
                    "intent": f"widens from {FLARE_FROM_DEG:.0f} deg to {head_w:.1f} mm at {head_deg:.0f} deg "
                              f"(the head's edge), D-domed", "why": "cad.shanks.flare_w"})
+
+
+def pull_up(elements: list, heads: list, report: list):
+    """The shoulders under a crown are pulled up into it (cad.shanks.pulled_up): a crown stands on the band by its small
+    foot ring alone, and a round band under it left the head standing on a stalk."""
+    from cad import heads as H
+    from cad import shanks as SH
+    sh = next((e for e in elements if e.name == "shank"), None)
+    crown = next((e for e in heads if e.params.get("crown")), None)
+    if sh is None or crown is None or any(e.name.startswith("arm_") for e in elements):
+        return
+    foot = 0.5 * (H.CROWN_FOOT * float(crown.params["stone"][1]) + CROWN_WIRE_MM)
+    foot_deg = math.degrees(math.atan2(foot, float(sh.path["r_in"][0]) + float(sh.path["t"][0])))
+    r = SH.pulled_up(sh.path["theta"], sh.path["r_in"], foot_deg)
+    sh.path = {**sh.path, "r_in": [round(float(v), 4) for v in r]}
+    report.append({"element": "shank", "photo": "a high crown head", "sketch": "-",
+                   "intent": f"shoulders pulled up into the head from {SH.PULL_UP_DEG:.0f} deg, {max(r) - min(r):.2f} mm "
+                             "off the finger under it", "why": "cad.shanks.pulled_up (pairs/ring021)"})
 
 
 def fit_bypass(elements: list, head_stones: list, headinfo: dict, report: list):
@@ -2307,6 +2328,7 @@ def ring_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, kar
     nest_in_eye(els + hels, hst, hinfo, report)
     if (overrides or {}).get("band_width") == "wide":
         fit_flare(els, hinfo, report)
+    pull_up(els, hels, report)
     if hinfo["row"] is not None:
         shank_el = next(e for e in els if e.name == "shank")
         shank_el.path = RH.carry(hinfo["row"], shank_el.path, binfo["floor"])

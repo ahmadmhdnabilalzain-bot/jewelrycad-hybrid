@@ -422,6 +422,20 @@ def _room_over_finger(id_mm: float, s: dict, shape: str, W: float) -> float:
     return girdle + H.seat_rules.bezel_lip_height(H.proportions(shape, W)["crown"]) - BEZEL_FOOT_MM
 
 
+CROWN_SINK_MM = 0.3  # a crown's foot ring is sunk this deep into the band it stands on
+
+
+def _crown_depth(d: dict, s: dict, shape: str, W: float) -> float:
+    """How far under its seat plane a crown's foot is: on the band's top, and never up against the stone's culet."""
+    from cad import heads as H
+    sh = next(e for e in d["elements"] if e["name"] == "shank")
+    path = _head_end(sh["path"], sh["params"])
+    band = float(np.interp(0.0, path["theta"], np.asarray(path["r_in"], float) + np.asarray(path["t"], float)))
+    pr = H.proportions(shape, W)
+    seat = float(np.dot(s["position"], s.get("direction") or (0, 0, 1))) - H.girdle_z(shape, W) - pr["girdle"] / 2
+    return max(seat - band + CROWN_SINK_MM, pr["pavilion"] - H.girdle_z(shape, W) + H.HEAD_RULES["culet_clear"])
+
+
 def build_centre(d: dict, e: dict, karat: int) -> tuple[Part, np.ndarray]:
     """A claw or bezel head on the intent's centre stone. Returns the placed part and its frame."""
     from cad import heads as H
@@ -444,7 +458,8 @@ def build_centre(d: dict, e: dict, karat: int) -> tuple[Part, np.ndarray]:
         part = H.claw_head(shape, L, W, n_claws=p.get("prongs"), karat=karat, name=e["name"],
                            material=s.get("material") or "diamond", double=p.get("double", False),
                            compass=bool(p.get("compass")), v_tips=bool(p.get("v_tips")), claw_d=p.get("prong_d"),
-                           rails=int(p.get("rails", 1)), gallery_rail=bool(p.get("gallery_rail", True)))
+                           rails=int(p.get("rails", 1)), gallery_rail=bool(p.get("gallery_rail", True)),
+                           crown_depth=_crown_depth(d, s, shape, W) if p.get("crown") and d.get("id_mm") else None)
     M = stone_frame(s["position"], s.get("direction") or (0, 0, 1), s.get("x_axis"), _local_stone(part))
     return H.place(part, M), M
 
