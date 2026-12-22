@@ -25,3 +25,8 @@ spaced 0.095 mm round a 0.26 mm turn facets at 20 deg, space it 0.02 mm; a rim o
    pyramids, and a squashed sphere reads as beads. N5 still fails on this: model claws as a swept rounded section.
 9. **Two-tone pieces** (white-plated pavé field on rose or yellow): the renderer draws one metal, so write the plating in
    the notes and expect the judge to see it missing.
+
+## A figure-eight link (`bench.links.figure_eight`)
+`link, eyes = figure_eight(length, width, wire, turn=90, upper=.5)`: along Y, waist at `at`; `eyes` are where the
+neighbours pass. Cast wire 0.6 mm or more; a finer bought link takes `floor=` and goes into `Piece.findings`. The function
+does not place or check the neighbour. Test: `engine/bench/test_links.py`.
