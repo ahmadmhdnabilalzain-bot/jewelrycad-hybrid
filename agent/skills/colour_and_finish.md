@@ -16,5 +16,10 @@ that is white on the photo and rose in the build is judged a different piece.
    cells: `knowledge/expert/design_vocabulary/techniques.yaml`, enamel.champleve), then give what fills it as
    `fills=(('enamel_black', mesh),)`. It goes on the 3DM's Inlays layer and never into the STL. The sign-off fails a fill
    that lies in solid metal or touches none.
-6. **Order at the bench:** cast, clean, polish, enamel (it is fired, before any stone is set), stones, plating last with
-   the rest masked. Onyx and shell are glued in at the end.
+6. **Order at the bench** (practice, low confidence; the workshop decides):
+   - Enamel is fired in a kiln, so stones that do not stand that heat go in afterwards. Some makers fire a zirconia or
+     diamond together with the enamel on purpose (ganoksin.com/article/setting-cz-enamel).
+   - Two-tone rhodium: the parts that stay yellow are painted with stop-off, then the piece is dipped, or the field is pen
+     plated (orchid.ganoksin.com/t/30351; stuller.com bench article "bath plating vs pen plating").
+   - Diamond and zirconia usually stay in during plating; pearl, coral, shell, lapis, malachite and turquoise are at risk
+     from the bath and are set or glued in after it (finishing.com/227/09, a workshop's answer, not a standard).
