@@ -1,14 +1,17 @@
 # rehearsal_r3: pair of granulated hoop earrings with domed rows (18k yellow, 14 x 17 mm)
 
 ## Next
-1. Neck above the granules: add the crosswise row of big domes from the disc to the front row (the one WRONG left, 1 reader of 3).
-2. Granules: break the regular grid; all three round-3 readers call it too regular. Domes slightly larger on the lower right.
-3. Hinge: the post, pin and seat are drawn by hand and **not proven to move or hold**. `bench.hoop_closure` landed on the
-   base while this piece was being built; use it and drop `closure*` / `hinge_parts` from `build.py`.
-4. Printers: five refuse a 0.07 mm V cut (0.04 to 0.07 mm deep) that slit filling does not touch. Likely cause, not
-   tested: the dome blend went from 0.14 to 0.07 mm for crisper domes. Try 0.10 to 0.14.
-5. `openings.compare` still names the far earring's narrow opening (about 2 times the photo's; no reader named it).
-6. `bench.crevices.close` takes about 9 minutes a casting of 1.4 M faces; it is most of the build time.
+1. **The card is not passed on the delivered files: 1 of 3.** Two WRONG things to correct:
+   the arm's blunt end above the disc (the ear gap; it shows from the photo's camera), and the crosswise band of big domes
+   missing above the granules, with the bulb reading narrower for it.
+2. Granules: break the regular grid. Disc rim: round beads, not radial ribs.
+3. Hinge: the post, pin and seat are drawn by hand, **not proven to move or hold**. `bench.hoop_closure` was tried (commit
+   `da2e72e`, reverted): gap 203 to 265 degrees, hinge at the far end, disc relieved along the arm's sweep, swings free;
+   but its knuckles show in the photo's view. Hinge at the disc end: the gap's relief cuts the end in 5 pieces. A thicker
+   end, or a hinge hidden under the disc, is needed.
+4. Printers: five refuse a 0.07 mm V cut that slit filling does not touch. Likely cause, not tested: dome blend 0.07 mm.
+5. `bench.crevices.close` takes about 9 minutes a casting of 1.4 M faces. Here it added 0.37 mm3 (5.8 mg) and castability did
+   not need it (round 1 was castable without). Still missing in the base: a fast, local version of it.
 
 ## What it is (read on the photo)
 Per earring: a thick oval hoop (superellipse section); single rows of low domes round both faces and two shorter rows on the
@@ -27,11 +30,13 @@ No stones. The two of the photo are one shape (solved as two views of it, mean m
 | grams the pair, standard / light | 17.86 / 11.20 | 13.46 / 8.90 |
 | printers that accept it, of 10 (standard / light) | 4 / not recorded | 5 / 5 (round 2: 9 / 7) |
 | casters that accept it, of 10 | not recorded | 10 / 10 |
-| readers (card, 2 of 3 passes) | 0 of 3 | 2 of 3 |
-| main WRONG | see-through opening, granules, front domes, domes beside disc (EXTRA: hinge slot) | neck dome row (1 reader) |
+| readers (card, 2 of 3 passes) | 0 of 3 | 2 of 3 before the last slit filling, **1 of 3 on the delivered files** |
+| main WRONG | see-through opening, granules, front domes, domes beside disc (EXTRA: hinge slot) | arm end at the disc, neck dome band, bulb shape |
 
-Round 2 in between: 0 of 3, all on one element (dome rows packed into a cluster). The readers saw round 3 as built with
-slits under 0.10 mm filled; the final build fills to 0.13 mm (microns of difference, not read again).
+Round 2 in between: 0 of 3, all on one element (dome rows packed into a cluster). Round 3 (slits filled to 0.10 mm) passed
+2 of 3; three fresh readers on the delivered files (0.13 mm) passed it 1 of 3. The shape differs by microns, so this is
+mostly readers differing: take the piece as on the edge, not as passed. `sign_off.json` holds the reading of the delivered
+files.
 
 Root fixes, each with its test: `engine/bench/openings.py` (see-through openings against the photo, line in METHOD),
 `engine/needles.py` (a zero-area face the STL repair could not flip, one call in `export.clean_for_stl`).
