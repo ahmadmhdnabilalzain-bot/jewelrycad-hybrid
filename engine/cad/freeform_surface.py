@@ -25,6 +25,7 @@ CAGE_PER_EDGE = 8.0        # cage edge / delivered edge (sculpt: 0.40 / 0.05, th
 CAGE_LADDER = (1.0, 0.9, 1.15, 0.8, 1.3, 0.65)  # factors on the cage edge tried until the decimation closes
 PRESIMPLIFY_MM = (0.01, 0.02, 0.04)  # ... and then on the body simplified this far first
 SEAL_TOL_MM = (1e-4, 5e-4, 2e-3, 5e-3)  # edge collapse that closes a pinched surface, smallest first
+PLUG_MM = (0.01, 0.02)
 SLIVER_MM3 = 0.01
 SIMPLIFY_TOL_MM = 0.02     # last rung: manifold3d simplification within this, then long edges split
 
@@ -51,9 +52,15 @@ def sealed(mesh: trimesh.Trimesh, part: str, step: str = "surface") -> tuple[tri
     man = _manifold_of(mesh)
     if man.status().name != "NoError" or man.is_empty():
         raise FreeformError(step, part, f"the surface is not a solid: {man.status().name}")
-    pinches = None
-    for tol in SEAL_TOL_MM:
-        pieces = man.simplify(tol).decompose()
+    pinches, solid = 0, man
+    # Where two sheets only touch (a seat cutter grazing the surface) no small collapse parts them, and a large one
+    # coarsens the whole body past the detail gate (rg168: 2 µm took 562k faces to 136k). The contact is filled with
+    # a bead of PLUG_MM there instead, and everything else stays as fitted.
+    for plug, tol in [(0.0, t) for t in SEAL_TOL_MM[:1]] + [(r, SEAL_TOL_MM[0]) for r in PLUG_MM] + \
+                     [(0.0, t) for t in SEAL_TOL_MM[1:]]:
+        if plug:
+            solid = solid + _beads(bad, plug)
+        pieces = (solid if plug else man).simplify(tol).decompose()
         real = [p for p in pieces if abs(p.volume()) > SLIVER_MM3]
         if not real:
             break
@@ -61,11 +68,24 @@ def sealed(mesh: trimesh.Trimesh, part: str, step: str = "surface") -> tuple[tri
         sealed_mesh = trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
         welded = sealed_mesh.copy()
         welded.merge_vertices()
-        pinches = len(E.pinch_edges(welded))
+        pinched = E.pinch_edges(welded)
+        pinches = len(pinched)
         if welded.is_watertight and not pinches:
-            return sealed_mesh, {"tol_mm": tol, "slivers_dropped": len(pieces) - len(real)}
+            info = {"tol_mm": tol, "slivers_dropped": len(pieces) - len(real)}
+            return sealed_mesh, {**info, "plugged_mm": plug} if plug else info
+        edges, count = np.unique(np.sort(welded.edges, axis=1), axis=0, return_counts=True)
+        bad = welded.vertices[edges[count != 2]]
     raise FreeformError(step, part, f"the surface does not weld closed within {SEAL_TOL_MM[-1]} mm: "
                                          f"{pinches} pinch edges stay")
+
+
+def _beads(edges: np.ndarray, radius_mm: float):
+    """One small rounded bar over each edge (n, 2, 3)."""
+    import manifold3d as m3d
+    ball = m3d.Manifold.sphere(radius_mm, 8)
+    return m3d.Manifold.batch_boolean([m3d.Manifold.batch_hull([ball.translate(tuple(map(float, a))),
+                                                                ball.translate(tuple(map(float, b)))])
+                                       for a, b in edges], m3d.OpType.Add)
 
 
 def _simplified(body: trimesh.Trimesh, tol_mm: float) -> trimesh.Trimesh:
