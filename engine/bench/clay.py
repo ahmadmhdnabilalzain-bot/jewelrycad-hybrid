@@ -43,6 +43,7 @@ MARGIN = 6                   # empty cells round the clay
 LEFT_MM = 0.6                # metal left under a cut: designers' skin on figures 0.6 to 0.9 (bench.know "skin figures")
 MAX_ASPECT = 1.0             # depth / width of a cut or a ridge that casts: rules_casting_design.csv CD-039
 MIN_CELLS_WIDE = 3           # a stroke narrower than this many steps is not drawn by the grid
+STEEP = 2                    # grid steps that a crisp drop takes: a steeper one comes out as a saw
 JUMP_MM = 0.5                # neighbouring points of a traced line further apart than this lie on two surfaces
 TUNE_PX = 400                # the outlines are compared at this size
 MISS_MM = 1.0                # a click further off than this after the fit is a wrong click, or clay of another shape
@@ -50,6 +51,8 @@ HOLE_WEIGHT = 10.0           # 0.1 mm off the finger hole costs as much as 1 mm 
 NARROWEST = 5                # percentile of the hole's skin that the finger touches: lumps of noise reach further in
 MIN_EDGE_DEG = 15.0          # flanks closer to one plane than this have no edge between them
 SIMPLIFY_MM = 0.003          # facets merged on the finished mesh, under any printer's layer
+PATCH_DEEP = 1.0             # mm in front of and behind the skin seen that belong to a patch
+PATCH_PAD = 20               # px round a patch's outline
 PROFILES = ('round', 'v', 'flat', 'step')
 
 
@@ -242,7 +245,7 @@ def look_from(sketch: Sketch, towards, up=(0, 1, 0), size: int = 900) -> Camera:
 
 
 def picture(clay: Clay, cam: Camera, box=None, scale: float = 1.0, every: int = 100) -> Image.Image:
-    """The clay as the camera sees it, lit from the upper left, with the photo's own pixel numbers: `trace.zoom` of the
+    """The clay as the camera sees it, lit from the upper left with a weak light from the lower right, and with the photo's own pixel numbers: `trace.zoom` of the
     photo with the same box lies exactly over it. No Blender; about a second."""
     x0, y0, x1, y1 = box or (0, 0, cam.width, cam.height)
     w, h = round((x1 - x0) * scale), round((y1 - y0) * scale)
@@ -252,7 +255,8 @@ def picture(clay: Clay, cam: Camera, box=None, scale: float = 1.0, every: int = 
     img = np.full((len(u), 3), (120, 170, 255), float)
     n = clay.normal(p[seen]) @ cam.rot.T
     light = np.clip(n @ _unit(np.array([-.5, .7, .6])), 0, 1)
-    img[seen] = (45 + 150 * light + 60 * np.clip(n[:, 2], 0, 1) ** 8)[:, None] * [1, .97, .9]
+    fill = np.clip(n @ _unit(np.array([.6, -.5, .6])), 0, 1)
+    img[seen] = (40 + 130 * light + 50 * fill + 45 * np.clip(n[:, 2], 0, 1) ** 8)[:, None] * [1, .97, .9]
     im = Image.fromarray(np.clip(img, 0, 255).reshape(h, w, 3).astype(np.uint8))
     lines = [[(m, (m - a) * scale) for m in range(int(-(-a // every) * every), int(b), every)] for a, b in ((x0, x1), (y0, y1))]
     return _ruler(im, *lines, str)
@@ -501,6 +505,61 @@ class Ball:
         return _fade((self.radius - np.linalg.norm(points - np.asarray(self.centre, float), axis=-1)) / self.soft)
 
 
+@dataclass(frozen=True)
+class Patch:
+    """The skin inside an outline drawn on the photo (`patch`): an eye plate, a nose, a cheek, a petal's face."""
+    cam: Camera
+    corner: np.ndarray       # photo pixel of inside[0, 0]
+    inside: np.ndarray       # mm in from the outline, negative outside it
+    height: np.ndarray       # towards the viewer, of the skin seen at that pixel
+    bounds: np.ndarray
+    soft: float
+    skin: Line               # places on it, for the wall check
+
+    def weight(self, points) -> np.ndarray:
+        px, z = self.cam.project(points)
+        at = np.moveaxis(px - .5 - self.corner, -1, 0)[::-1]
+        inside = ndimage.map_coordinates(self.inside, at, order=1, mode='constant', cval=-1e3)
+        height = ndimage.map_coordinates(self.height, at, order=0, mode='nearest')
+        return _fade(inside / self.soft + .5) * _fade(2 * (1 - np.abs(z - height) / PATCH_DEEP))
+
+
+def patch(clay: Clay, cam: Camera, outline_px, soft: float = 0.1) -> Patch:
+    """The part of the clay inside a closed outline traced on the photo. soft: mm over which it begins, centred on the
+    outline."""
+    from shapely import contains_xy, distance, points
+    from shapely.geometry import Polygon
+    poly = Polygon(np.asarray(outline_px, float))
+    if not poly.is_valid or poly.area < 16:
+        raise ValueError('the outline crosses itself or is only a line: trace its corners in order, once round')
+    pad = PATCH_PAD
+    x0, y0, x1, y1 = np.array(poly.bounds) + [-pad, -pad, pad, pad]
+    corner = np.floor([x0, y0])
+    xy = np.stack(np.meshgrid(np.arange(corner[0], x1), np.arange(corner[1], y1)), -1) + .5
+    p = _hits(clay, cam, xy).reshape(xy.shape[:2] + (3,))
+    seen, inner = np.isfinite(p[..., 0]), contains_xy(poly, xy[..., 0], xy[..., 1])
+    if not (seen & inner).any():
+        raise ValueError('no clay inside this outline: look at `picture` with the same camera')
+    hollow = ndimage.distance_transform_edt(~(seen & inner), return_indices=True)[1]
+    height = (p @ cam.towards_viewer)[tuple(hollow)]                       # beside the clay: the nearest skin seen
+    far = distance(points(xy), poly.exterior) * np.where(inner, 1, -1) / cam.px_per_mm
+    q = p[seen & inner]
+    q = q[:: max(len(q) // 2000, 1)]
+    box = np.stack([q.min(0), q.max(0)]) + PATCH_DEEP * np.array([[-1], [1]])
+    return Patch(cam, corner, far, height, box, soft, Line(q, clay.normal(q)))
+
+
+def press(clay: Clay, part: Patch, depth: float, leave: float = LEFT_MM) -> Clay:
+    """A patch sunk by `depth` mm with its form kept (eye plate, bed of a pave field), or raised where depth is negative.
+    The wall round it is as steep as the patch's `soft`."""
+    if abs(depth) > PATCH_DEEP / 2:
+        raise ValueError(f'{depth} mm: a patch moves by {PATCH_DEEP / 2} mm at most; build a taller part in CAD and join it')
+    if depth > 0:
+        _wall_under(clay, part.skin, np.full(len(part.skin.points), float(depth)), leave)
+    at, p = _near_surface(clay, part.bounds, abs(depth) + 4 * clay.step)
+    return _moved(clay, at, (clay.field[at] + depth * part.weight(p)).astype(np.float32))
+
+
 def _fade(t) -> np.ndarray:
     t = np.clip(t, 0, 1)
     return t * t * (3 - 2 * t)
@@ -528,11 +587,15 @@ def _moved(clay: Clay, at: tuple, new: np.ndarray) -> Clay:
     return replace(clay, field=field)
 
 
-def smooth(clay: Clay, part: Ball, radius_mm: float) -> Clay:
-    """Bumps and pits smaller than `radius_mm` ironed out of a part: melted pave, noise. Before carving, never after."""
+def smooth(clay: Clay, part: Ball | Patch, radius_mm: float, spare=()) -> Clay:
+    """Bumps and pits smaller than about 2 x `radius_mm` ironed out of a part: melted pave, noise. Before carving, never
+    after. spare: patches inside it that stay as they are (an eye)."""
     win = _window(clay, part.bounds)
     old = clay.field[win]
-    w = part.weight(_places(clay, win)).astype(np.float32)
+    p = _places(clay, win)
+    w = part.weight(p).astype(np.float32)
+    for keep in spare:
+        w *= 1 - keep.weight(p).astype(np.float32)
     field = clay.field.copy()
     field[win] = old + w * (ndimage.gaussian_filter(old, radius_mm / clay.step) - old)
     return replace(clay, field=field)
@@ -651,31 +714,34 @@ def _stroke(clay, line, width, depth, profile, sharp, taper, lower, leave) -> Cl
         raise ValueError(f'a stroke {w.min():.2f} mm wide on a {clay.step} mm grid: model the clay with step={w.min() / MIN_CELLS_WIDE:.3f}')
     if (np.abs(h) > MAX_ASPECT * w + 1e-9).any():
         raise ValueError(f'{np.abs(h).max():.2f} mm deep or high and {w[np.abs(h).argmax()]:.2f} wide: more than its width does not cast')
-    if h.max() > 0:
-        _wall_under(clay, line, h, leave)
     s = line.at_mm
+    mode = 'wrap' if line.closed else 'nearest'                           # the tool does not wobble over bumps it is wider than
+    line = replace(line, normals=_unit(ndimage.gaussian_filter1d(line.normals, w.mean() / s[1], axis=0, mode=mode)))
     if taper and not line.closed:
         run = _fade(np.minimum(s, s[-1] - s) / taper)
         w, h = np.maximum(w * run, clay.step), h * run
+    if h.max() > 0:
+        _wall_under(clay, line, h, leave)
     most = np.abs(h).max()
     full, reach = most + 4 * clay.step, 3 * most + 8 * clay.step          # moved whole near the skin, fading out behind it
     pad = w.max() * (1 if profile == 'step' else .5) + clay.step
     at, p = _near_surface(clay, np.stack([line.points.min(0) - pad - reach, line.points.max(0) + pad + reach]), reach)
     d, i = cKDTree(line.points).query(p, distance_upper_bound=float(np.hypot(pad, reach)), workers=-1)
     ok = np.isfinite(d)
-    at, p, i = tuple(k[ok] for k in at), p[ok], i[ok]
-    same = (clay.normal(p) * line.normals[i]).sum(1) > 0                  # not the far side of a thin wall
+    at, p, i, d = tuple(k[ok] for k in at), p[ok], i[ok], d[ok]
+    same = (clay.normal(p) * line.normals[i]).sum(1) > -.5                # not the far side of a thin wall
     at, p, i = tuple(k[same] for k in at), p[same], i[same]
+    old = clay.field[at]
     off = p - line.points[i]
-    off -= (off * line.normals[i]).sum(1)[:, None] * line.normals[i]
-    across = np.linalg.norm(off, axis=1)
+    flat = np.linalg.norm(off - (off * line.normals[i]).sum(1)[:, None] * line.normals[i], axis=1)
+    round_ = np.sqrt(np.maximum(d[same] ** 2 - old ** 2, 0))              # along the skin where it turns a corner;
+    across = np.maximum(flat, round_ - 1.5 * clay.step)                   # the field is that uncertain deep in the metal
     if profile == 'step':
         right = np.cross(np.gradient(line.points, axis=0), line.normals)
-        across = across * np.sign((off * right[i]).sum(1)) * (1 if lower == 'right' else -1)
-        amount = _step_section(across, w[i], sharp, clay.step)
+        past = (off * _unit(right)[i]).sum(1) * (1 if lower == 'right' else -1)
+        amount = _step_section(past, across, w[i], sharp, clay.step)
     else:
-        amount = _section(2 * across / w[i], profile, sharp)
-    old = clay.field[at]
+        amount = _section(across, w[i], profile, sharp, clay.step)
     amount = amount * h[i] * np.clip((reach - np.abs(old)) / (reach - full), 0, 1)
     return _moved(clay, at, old + amount.astype(np.float32))
 
@@ -685,23 +751,24 @@ def _along(line: Line, value) -> np.ndarray:
     return np.interp(np.linspace(0, 1, len(line.points)), np.linspace(0, 1, len(v)), v)
 
 
-def _section(u: np.ndarray, profile: str, sharp: float) -> np.ndarray:
-    """Depth across a stroke, 1 on the line (u = 0), 0 at its edge (u = 1)."""
-    inside = np.clip(u, 0, 1)
-    crisp = {'round': np.sqrt(1 - inside ** 2), 'v': 1 - inside, 'flat': (u < 1).astype(float)}[profile]
-    return sharp * crisp + (1 - sharp) * (1 + np.cos(np.pi * inside)) / 2
+def _section(across: np.ndarray, width: np.ndarray, profile: str, sharp: float, step: float) -> np.ndarray:
+    """Depth across a stroke, 1 on the line, 0 half a width away."""
+    u = np.clip(2 * across / width, 0, 1)
+    crisp = {'round': np.sqrt(1 - u ** 2), 'v': 1 - u, 'flat': np.clip((width / 2 - across) / (STEEP * step) + .5, 0, 1)}[profile]
+    return sharp * crisp + (1 - sharp) * (1 + np.cos(np.pi * u)) / 2
 
 
-def _step_section(across: np.ndarray, width: np.ndarray, sharp: float, step: float) -> np.ndarray:
-    """0 on the high side, 1 just past the line, back to 0 a width away. The drop itself takes `ramp` mm."""
-    ramp = np.maximum((1 - sharp) * width / 2, step)
-    return np.clip(across / ramp + .5, 0, 1) * (1 + np.cos(np.pi * np.clip(across / width, 0, 1))) / 2
+def _step_section(past: np.ndarray, across: np.ndarray, width: np.ndarray, sharp: float, step: float) -> np.ndarray:
+    """0 on the high side, 1 just past the line, back to 0 a width away. past: mm beyond the line towards the low side."""
+    ramp = np.maximum((1 - sharp) * width / 2, STEEP * step)
+    return np.clip(past / ramp + .5, 0, 1) * (1 + np.cos(np.pi * np.clip(across / width, 0, 1))) / 2
 
 
 def _wall_under(clay: Clay, line: Line, depth: np.ndarray, leave: float) -> None:
     deep = np.arange(1.5 * clay.step, depth.max() + leave + clay.step, clay.step)
-    open_ = clay.distance(line.points[:, None] - deep[:, None] * line.normals[:, None]) > 0
-    wall = np.where(open_.any(1), deep[open_.argmax(1)], np.inf)
+    metal = clay.distance(line.points[:, None] - deep[:, None] * line.normals[:, None]) < 0
+    out = ~metal & np.logical_or.accumulate(metal, 1)       # past the first metal: in a fold a line lies a little off the skin
+    wall = np.where(out.any(1), deep[out.argmax(1)], np.where(metal.any(1), np.inf, 0))
     short = wall - depth - leave
     if short.min() < 0:
         i = int(short.argmin())
