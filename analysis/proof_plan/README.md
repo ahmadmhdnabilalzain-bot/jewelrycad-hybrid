@@ -32,12 +32,20 @@ A plan that is accepted is not a piece that is built, and a piece that is built 
 A missing exact builder may lower a design to layer 2. It may never stop a design, and never hide a lost element: the
 report names every element built by the general path.
 
+## Who converts the photo (ledger #79)
+
+An agent does, working as a senior jewelry designer: it looks at the photo, finds the camera, builds, lays the build over the
+photo, corrects, and signs off against the casting standard. Layers 1 to 5 are the tools in its hand, not a fixed pipeline
+that guesses the shape from words. Pages and tools: [`agent/`](../../agent/README.md), work: [brief 20](20_agent.md). It is
+played by hand in the work sessions until it passes [the exam](../../agent/EXAM.md); before that no API agent runs.
+
 ## Stages, and what ends each one
 
 | Stage | Work | Ends when |
 |---|---|---|
 | 1. Foundations | audit packages A, B, C, F, G (final check, stones, CAD builder, renderer, job flow) | merged, reviewed, own tests pass |
 | 2. All kinds of pieces | briefs 01-19 below, in parallel, one cloud session each | every recorded reading of every kind gets a built piece that passes the final check offline |
+| 3a. Known designs by hand | the agent's method on the known photos, every kind (brief 20) | exam part 1: every STL signed off and judged the same piece by someone else |
 | 3. Known designs | the 49 benchmark designs and the designer pairs, run in the sessions, no paid calls | zero failures in the final check; every photo-match failure has a cause and a fix |
 | 4. Learning rounds | 30 never-seen photos a round, 5 of each kind (ring, bracelet, bangle, necklace, pendant, earrings), full path from photo to STL. Each failure is fixed at its cause; the next round uses new photos | one round with zero failures |
 | 5. Proof | 60 never-seen photos, 10 of each kind, engine frozen, judged by someone who did not build it | **zero failures**, each within one hour |
@@ -83,3 +91,4 @@ Rules for all: [RULES.md](RULES.md). Shared files (`engine/job.py`, `engine/cad/
 | [17](17_ring_heads.md) | Heads, clusters and stone rows | `engine/cad/heads.py`, `engine/cad/rows.py`, `engine/complex_seats.py` |
 | [18](18_pictures.md) | Pictures that look photographed, in time | `engine/render*.py`, `render/library.py` |
 | [19](19_changes_and_reports.md) | Customer changes, casting reports, job-flow leftovers | new `engine/changes.py`, `engine/field_report.py`, `engine/escalate.py` |
+| [20](20_agent.md) | The jeweller agent: method, standard, tools, skills, exam | `agent/`, `engine/bench/`, `render/bench_look.py` |

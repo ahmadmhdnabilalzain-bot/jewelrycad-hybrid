@@ -223,7 +223,7 @@ def read_stones(v: JobView):
             for g in groups]
 
 
-BODY_STEPS = ('findings', 'cad_build', 'general_body')  # the steps that build the castings and declare how many there are
+BODY_STEPS = ('findings', 'assemble', 'cad_build', 'general_body')  # the steps that build the castings and declare how many there are
 
 
 def cast_bodies(v: JobView) -> int | None:
@@ -246,14 +246,37 @@ def expected_delivery(v: JobView):
         stones=read_stones(v), grams=grams.get(v.order.get('weight_version', 'recommended')),
         volume_mm3=(v.step_report('cad_build') or {}).get('volume_mm3'),
         cast_in_place=stones_cast_in_place(v), scale=scale or 1.0,
-        open_shank=bool(sh.get('open')) or S.STYLE_FAMILY.get(sh.get('style')) in OPEN_FAMILIES)
+        open_shank=bool(sh.get('open')) or S.STYLE_FAMILY.get(sh.get('style')) in OPEN_FAMILIES,
+        **bracelet_size(v))
+
+
+def bracelet_size(v: JobView) -> dict:
+    """final_check.Expected's bracelet fields: what was ordered, and the builder's length of a flexible bracelet."""
+    if v.category != 'bracelet':
+        return {}
+    kind = str((v.spec.get('piece') or {}).get('type'))
+    checked = next((r['checked'] for r in (v.step_report('cad_build') or {}).get('report') or [] if 'checked' in r), {})
+    bangle = kind.startswith(('bracelet.bangle', 'bracelet.cuff'))
+    ordered = v.order.get('ring_size')
+    built = checked.get('size_mm', (v.step_report('findings') or {}).get('length_mm'))
+    return {'bangle': bangle, 'length_mm': ordered.get('length_mm') if isinstance(ordered, dict) else None,
+            'built_length_mm': None if bangle else built}
+
+
+def delivered_stone_rows(v: JobView) -> list | None:
+    """The stone rows of the whole order: a jointed piece's assembly adds its parts' stones to the seats step's, a CAD
+    piece's build brings its own. []: that step placed none; None: no step said."""
+    rows = [(v.step_report(step) or {}).get(key)
+            for step, key in (('assemble', 'stones'), ('seats', 'stones'), ('cad_build', 'stone_rows'),
+                              ('general_body', 'stone_rows'))]
+    return next((r for r in rows if r), next((r for r in rows if r is not None), None))
 
 
 def stones_cast_in_place(v: JobView) -> bool | None:
-    """Whether the job says it casts any stone with the metal, from the rows of the stones it placed: the seats step's
-    or, for a CAD piece, the build's. None: it did not say (stone_options only answers what the policy would allow)."""
-    rows = (v.step_report('seats') or {}).get('stones') or next(
-        (r['stone_rows'] for r in map(v.step_report, BODY_STEPS) if r and r.get('stone_rows')), None)
+    """Whether the job says it casts any stone with the metal, from the rows of the stones it placed: the seats step's,
+    a joined piece's assembly or a CAD piece's build. None: it did not say (stone_options only answers what the policy
+    would allow)."""
+    rows = delivered_stone_rows(v)
     return any(r.get('cast_in_place') for r in rows) if rows else None
 
 
@@ -446,6 +469,8 @@ def castability_answer(v: JobView, rerun_castability):
 
 
 def check_ring_id(v: JobView, **_):
+    if v.category == 'bracelet':  # its size is the ordered length (a bangle's: around the hand)
+        return gate_verdict(v, 'ring_id', PASS, '; '.join(r.line() for r in v.final_gate.group('ring_id')), {})
     if v.category not in ('ring', 'unknown'):
         return PASS, f'n/a: a {v.category} has no finger size', {'n/a': True}
     target = v.order.get('target_id_mm')
@@ -559,7 +584,7 @@ def stone_rows_answer(v: JobView):
         return cad_stone_seats(v)
     seats = v.step(name='seats')
     stones = v.step_report('stone_options')
-    rows = (seats or {}).get('report', {}).get('stones') if isinstance((seats or {}).get('report'), dict) else None
+    rows = delivered_stone_rows(v)
     if seats is None or seats.get('status') == 'skipped':
         if stones is None and (v.step('stone_options') or {}).get('status') == 'skipped':
             return PASS, 'no stones in the design', {'stones': 0}
