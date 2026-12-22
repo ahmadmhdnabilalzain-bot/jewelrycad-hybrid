@@ -85,3 +85,12 @@ not yet signed off or read. **Next:** check it against the photo, sign off (stan
 
 **23:03 UTC:** a re-carved build (the fourth trial) is written; its last checks are running. Not signed off or read yet.
 **Next:** sign off standard and lightweight, three fresh readers, record the verdict.
+
+**23:33 UTC, fourth card reading (manes and band re-carved, 27.64 g): 0 of 3.** Sign-off of this build still running; the
+verdict goes into sign_off.json with it. Manes are now only WEAK (gain). Main WRONG: upper forehead diamond plate (3 of 3:
+readers count 12-14 small stones where the photo has 8-9 large ones; our beads and grains read as stones), right shoulder of
+the band (2 of 3, the third says WEAK: flat notched slabs where the photo has one rounded coil with fine chasing), lower
+plate (1 of 3: tiny filler stones). Also named: round collars round the eyes, band lines too regular.
+What worked: lock outlines and groove paths drawn by hand as continuous paths, not read off highlights.
+**Next (running):** 8 upper stones as large as the plate takes, no fillers, fewer beads; one rounded right shoulder; no eye
+collars; broken, irregular chasing.
