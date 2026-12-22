@@ -41,6 +41,25 @@ def test_an_open_mesh_goes_the_slow_way():
     assert np.array_equal(far, want) and np.isfinite(far).sum() >= 2, far
 
 
+def test_metal_along_an_axis_as_one_ray_at_a_time():
+    ring = trimesh.creation.torus(9.0, 1.3, major_sections=90, minor_sections=40)
+    ball = trimesh.creation.icosphere(subdivisions=4, radius=2.0)
+    ball.apply_translation([9.5, 1.0, 2.5])
+    mesh = trimesh.util.concatenate([ring, ball])
+    solid = rays._solid(mesh)
+    points = np.random.default_rng(3).uniform(mesh.bounds[0] - .5, mesh.bounds[1] + .5, (4000, 3))
+    for axis in (np.array([0., 0, 1]), np.array([.3, -.5, .8]) / np.linalg.norm([.3, -.5, .8])):
+        above, below = rays.metal_along(mesh, points, axis)
+        for sign, got in ((1, above), (-1, below)):
+            want = np.array([len(solid.ray_cast(tuple(p), tuple(p + sign * 60 * axis))) > 0 for p in points])
+            assert (got != want).sum() == 0 and 200 < want.sum() < 3800, ((got != want).sum(), want.sum())
+
+
+def test_metal_along_with_nothing_to_ask():
+    above, below = rays.metal_along(trimesh.creation.box((2, 2, 2)), np.zeros((0, 3)), [0, 0, 1.])
+    assert len(above) == len(below) == 0
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
