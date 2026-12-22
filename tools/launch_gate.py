@@ -169,6 +169,17 @@ def restrict(pl: dict, only: str, pairs=()) -> dict:
     return pl | {'only': want, 'designs': [d for d in pl['designs'] if d['id'] in want]}
 
 
+def development(pl: dict) -> dict:
+    """The plan of a development run. It leaves part B out: a fresh set can be built once, and a run that can never say
+    PASS must not use it up."""
+    return pl | {'designs': [d for d in pl['designs'] if d['part'] != 'B'],
+                 'incomplete': [*pl['incomplete'], 'development run: recorded judges, part B left for the launch run']}
+
+
+def uses_fresh_set(pl: dict) -> bool:
+    return any(d['part'] == 'B' and d['runnable'] for d in pl['designs'])
+
+
 def names(only: str) -> list[str]:
     return only.replace(',', ' ').split()
 
@@ -574,6 +585,7 @@ def main(argv=None):
     p.add_argument('--out', required=True)
     p.add_argument('--only', default='', help='a partial run: these ids only (space or comma separated)')
     p.add_argument('--nonce', help='name of this run (default: random)')
+    p.add_argument('--development', action='store_true', help='a run on recorded judges: without the fresh set')
     f = sub.add_parser('fetch')
     f.add_argument('--id', required=True)
     f.add_argument('--dir', required=True)
@@ -629,7 +641,8 @@ def main(argv=None):
     if a.cmd == 'plan':
         import launch_gate_c as C
         pairs = [r['id'] for r in C.plan()['pairs'] if r['runnable']]
-        pl = restrict(plan(), a.only, pairs) | {'run': GR.identity(a.nonce).as_dict()}
+        pl = restrict(development(plan()) if a.development else plan(), a.only, pairs)
+        pl |= {'run': GR.identity(a.nonce).as_dict(), 'uses_fresh_set': uses_fresh_set(pl)}
         GR.write_json(Path(a.out), pl)
         for problem in pl['fresh']['problems']:
             print(f'part B is not ready: {problem}', file=sys.stderr)

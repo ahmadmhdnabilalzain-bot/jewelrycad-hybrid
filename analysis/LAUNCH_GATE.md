@@ -65,14 +65,15 @@ the whole gate:
 | Job | What |
 |---|---|
 | `plan` | the designs and pairs; the name of the run, written into every result; stops when a mesh or photo of a release is missing from `known_inputs.json` |
-| `mark_fresh_set` | marks the fresh set as used: it can never be a fresh set again |
+| `mark_fresh_set` | launch mode: marks the fresh set as used, it can never be a fresh set again |
 | `design` | one runner per design of parts A and B: photo gate → `guarded_job` on the cached mesh |
 | `c_pair`, `c_score` | part C: the engine side of each pair, then the designer side. The designer files of H1–H7 are opened only in `c_score` (one runner each), after every engine side is finished |
 | `c_judge` | part C's live judges, on the outputs of this run only (launch mode) |
 | `report` | both reports, always published as artifacts of the run |
 | `publish` | full runs only: the release `launch-gate`, regression items, one `follow-up` issue per failing building block |
 
-- **`mode: development`** (default): recorded judges, no API cost. It can say FAIL or INCOMPLETE, never PASS.
+- **`mode: development`** (default): recorded judges, no API cost, parts A and C only (a fresh set can be built once).
+  It can say FAIL or INCOMPLETE, never PASS.
 - **`mode: launch`**: live reader and judges.
 - **`only: CB01,rg154`**: a partial run. Never PASS.
 
@@ -82,7 +83,8 @@ the whole gate:
 
 It reads the two reports from the artifacts of that run and says PASS only when the run was the first attempt, on
 `main`, and ended well, both reports say PASS for this engine, and **no other run of the same engine failed, was
-re-run or left no report**. So a failure is never erased by trying again: fix the engine, commit, run once more. A
+re-run or left no report**. So a failure is never erased by trying again: fix the engine, commit, run once more. Of a
+development run only the failures that no judge decides count (crashed, over time, a broken delivery, no output). A
 green run only means that the gate ran.
 
 **Before a launch run**

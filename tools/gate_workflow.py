@@ -16,6 +16,9 @@ import gate_rules as GR
 
 REPORTS = {'A and B': ('launch-gate-report', 'launch_gate.json'), 'C': ('launch-gate-c-report', 'part_c.json')}
 PAGE = 100
+DEVELOPMENT_TITLE = 'launch-gate development'  # the workflow's run-name, with its input `mode`
+# failures that no judge decides: in a development run only these count, its judges are recordings
+JUDGE_FREE_FAILURES = (GR.Outcome.CRASHED, GR.Outcome.NO_OUTPUT, GR.Outcome.BAD_DELIVERY, GR.Outcome.OVER_TIME)
 
 
 def _api(path: str):
@@ -78,6 +81,10 @@ def other_run_reasons(info: dict, engine_tree: str, tree=tree_of, read=read_repo
         return [f"{name}: its commit {info['head_sha']} cannot be read, so it may have tested this engine"]
     if its_tree != engine_tree:
         return []
+    if info['display_title'] == DEVELOPMENT_TITLE:
+        rows = [r for part in REPORTS for r in (read(str(info['id']), part) or {}).get('results', [])]
+        broken = [f"{r['id']} {r['outcome']}" for r in rows if r['outcome'] in JUDGE_FREE_FAILURES]
+        return [f"{name}, a development run of the same engine: {', '.join(broken)}"] if broken else []
     if info['run_attempt'] != 1:
         return [f"{name} of the same engine was re-run (attempt {info['run_attempt']}), which can hide a failure"]
     if info['status'] != 'completed':

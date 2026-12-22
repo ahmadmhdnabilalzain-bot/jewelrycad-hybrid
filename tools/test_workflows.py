@@ -83,6 +83,18 @@ def test_one_writer_and_one_spender():
     assert spenders == {'tripo'} and OURS['tripo']['concurrency'] == {'group': 'tripo-paid', 'cancel-in-progress': False}
 
 
+def test_only_a_launch_run_uses_up_the_fresh_set():
+    gate = OURS['launch-gate']
+    assert gate['run-name'] == 'launch-gate ${{ inputs.mode }}' and gate_workflow.DEVELOPMENT_TITLE == 'launch-gate development'
+    jobs = gate['jobs']
+    assert jobs['mark_fresh_set']['if'] == "needs.plan.outputs.fresh == 'true'"
+    plan = next(s for s in jobs['plan']['steps'] if s.get('id') == 'plan')
+    assert plan['env']['DEVELOPMENT'] == "${{ inputs.mode == 'development' && '--development' || '' }}"
+    assert '--nonce "$nonce" $DEVELOPMENT' in plan['run']
+    # no design starts when the marking failed; a run without fresh designs skips it
+    assert "contains(fromJSON('[\"success\", \"skipped\"]'), needs.mark_fresh_set.result)" in jobs['design']['if']
+
+
 def test_the_gate_run_has_both_reports():
     jobs = OURS['launch-gate']['jobs']
     uploads = [s['with']['name'] for s in jobs['report']['steps'] if 'upload-artifact' in s.get('uses', '')]

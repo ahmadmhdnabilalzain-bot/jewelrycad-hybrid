@@ -117,11 +117,12 @@ CODE_PATHS = (
     'engine', 'knowledge', 'render', 'pyproject.toml', 'uv.lock',
     'tools/gate_rules.py', 'tools/launch_gate.py', 'tools/launch_gate_c.py', 'tools/launch_gate_local.py',
     'tools/launch_gate_judge.py', 'tools/gate_workflow.py', 'tools/known_inputs.py', WORKFLOW,
+    'tools/score_phase0.py', 'tools/tripo_generate.py',  # imported by engine/inlays.py and engine/tripo_cache.py
 )
 INPUT_PATHS = (
     'analysis/benchmark', 'analysis/understanding', 'analysis/design_intent',
     'analysis/bench_complex/readings.json', 'analysis/bench_complex/judgments.json',
-    'analysis/fine_detail/readings.json', 'analysis/phase0b/judge_key.json', 'analysis/phase0b/judgments.json',
+    'analysis/compare/answers.json', 'analysis/fine_detail/readings.json', 'analysis/phase0b/judge_key.json', 'analysis/phase0b/judgments.json',
     'analysis/launch_gate/sources.yaml', 'analysis/launch_gate/fresh_set.yaml',
     'analysis/launch_gate/fresh_readings.json', 'analysis/launch_gate/justified_declines.yaml',
     'analysis/launch_gate/known_inputs.json', 'analysis/launch_gate/judgments.json',

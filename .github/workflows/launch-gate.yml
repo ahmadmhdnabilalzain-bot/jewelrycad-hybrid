@@ -4,10 +4,12 @@
 #     uv run python tools/launch_gate.py final --run <this run's id>
 # Only the first attempt of a run on main can pass: never press "Re-run".
 #   mode development: recorded readings and judgments, no API cost. The report can say FAIL or INCOMPLETE, never PASS.
+#                     Part B is left out: a fresh set can be built only once.
 #   mode launch:      live readings and judges (ANTHROPIC_API_KEY).
 #   only:             a partial run of these design or pair ids. Never PASS.
 # A green run means that the gate ran, not that the engine passed.
 name: launch-gate
+run-name: launch-gate ${{ inputs.mode }}  # tools/gate_workflow.py DEVELOPMENT_TITLE
 
 on:
   # ledger #63: dispatched by hand only
@@ -47,6 +49,7 @@ jobs:
       c_ids: ${{ steps.plan.outputs.c_ids }}
       c_holdouts: ${{ steps.plan.outputs.c_holdouts }}
       nonce: ${{ steps.plan.outputs.nonce }}
+      fresh: ${{ steps.plan.outputs.fresh }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -62,12 +65,14 @@ jobs:
         id: plan
         env:
           ONLY: ${{ inputs.only }}  # passed via env, never interpolated into shell
+          DEVELOPMENT: ${{ inputs.mode == 'development' && '--development' || '' }}
         run: |
           nonce="run-$GITHUB_RUN_ID"
-          ids=$(uv run python tools/launch_gate.py plan --out gate/plan.json --only "$ONLY" --nonce "$nonce" | tail -1)
+          ids=$(uv run python tools/launch_gate.py plan --out gate/plan.json --only "$ONLY" --nonce "$nonce" $DEVELOPMENT | tail -1)
           c_ids=$(uv run python tools/launch_gate.py c-plan --out gate/c_plan.json --only "$ONLY" --nonce "$nonce" | tail -1)
           holdouts=$(jq -c '[.pairs[] | select(.runnable and .kind == "holdout") | .id]' gate/c_plan.json)
-          { echo "ids=$ids"; echo "c_ids=$c_ids"; echo "c_holdouts=$holdouts"; echo "nonce=$nonce"; } >> "$GITHUB_OUTPUT"
+          { echo "ids=$ids"; echo "c_ids=$c_ids"; echo "c_holdouts=$holdouts"; echo "nonce=$nonce"
+            echo "fresh=$(jq .uses_fresh_set gate/plan.json)"; } >> "$GITHUB_OUTPUT"
           echo "mode $JUDGE; designs: $(jq length <<< "$ids"); part C pairs: $(jq length <<< "$c_ids"); only: '$ONLY'" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -78,6 +83,7 @@ jobs:
   # a fresh set is used once: from here on its meshes and photos count as seen (tools/known_inputs.py)
   mark_fresh_set:
     needs: plan
+    if: needs.plan.outputs.fresh == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -94,7 +100,10 @@ jobs:
 
   design:
     needs: [plan, mark_fresh_set]
-    if: needs.plan.outputs.ids != '[]'
+    # without fresh designs the marking is skipped; when it failed, no design starts
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.ids != '[]'
+      && contains(fromJSON('["success", "skipped"]'), needs.mark_fresh_set.result)
     runs-on: ubuntu-latest
     timeout-minutes: 90  # the one-hour limit of a design (tools/gate_rules.py) and the installation
     strategy:

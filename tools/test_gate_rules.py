@@ -227,6 +227,34 @@ def test_engine_identity():
     assert not any('local' in Path(p).parts for p in GR.ENGINE_PATHS), 'a committed shard bundle must not change the engine'
 
 
+def test_every_module_the_engine_uses_is_in_its_identity():
+    """A script under tools/ that the engine or the gate imports changes what a run builds, so it changes the tree."""
+    import ast
+    todo = [p for d in ('engine', 'render') for p in (GR.ROOT / d).rglob('*.py') if not p.name.startswith('test_')] \
+        + [GR.ROOT / p for p in GR.CODE_PATHS if p.startswith('tools/')]
+    used = set()
+    while todo:
+        path = todo.pop()
+        for node in ast.walk(ast.parse(path.read_text())):
+            names = [a.name for a in node.names] if isinstance(node, ast.Import) else \
+                [node.module] if isinstance(node, ast.ImportFrom) and node.module else []
+            for tool in (GR.ROOT / 'tools' / f'{n}.py' for n in names):
+                if tool.exists() and tool not in used:
+                    used.add(tool)
+                    todo.append(tool)
+    missing = sorted({str(p.relative_to(GR.ROOT)) for p in used} - set(GR.CODE_PATHS))
+    assert not missing, f'imported by the engine or the gate, missing in gate_rules.CODE_PATHS: {missing}'
+
+
+def test_a_development_run_does_not_use_up_the_fresh_set(tmp):
+    pl = ready_plan()
+    dev = G.development(pl)
+    assert G.uses_fresh_set(pl) and not G.uses_fresh_set(dev)
+    assert [d['id'] for d in dev['designs']] == [d['id'] for d in pl['designs'] if d['part'] == 'A']
+    res = report(tmp, dev)
+    assert res['verdict'] == Verdict.INCOMPLETE and 'development run' in ' '.join(res['incomplete']), res['incomplete']
+
+
 def test_live_conditions():
     for vision, kw, want in (('anthropic', GR.CAD_JOB, GR.LAUNCH_CONDITIONS),
                              ('anthropic', GR.CAD_JOB | {'judge': None}, GR.LAUNCH_CONDITIONS | {'judge': 'none'}),
@@ -242,7 +270,7 @@ def test_live_conditions():
 def test_final_reads_the_run_itself():
     """PASS only when everything about the run, and about every other run of the workflow, is proven."""
     here = GR.identity()
-    good = {'id': 1, 'path': GR.WORKFLOW, 'head_branch': 'main', 'run_attempt': 1, 'conclusion': 'success',
+    good = {'id': 1, 'display_title': 'launch-gate launch', 'path': GR.WORKFLOW, 'head_branch': 'main', 'run_attempt': 1, 'conclusion': 'success',
             'status': 'completed', 'head_sha': here.engine_sha}
     ok = {'verdict': 'PASS', 'run': {'engine_tree': here.engine_tree}}
     trees = {here.engine_sha: here.engine_tree, 'old': 'older engine'}
@@ -271,6 +299,14 @@ def test_final_reads_the_run_itself():
     for why, res in unproven.items():
         assert res['verdict'] == 'INCOMPLETE' and why in ' '.join(res['reasons']), (why, res)
     assert final(others=[other], r2_ab={'verdict': 'INCOMPLETE'}, r2_c=ok)['verdict'] == 'PASS'
+    # a development run: a recorded judge's no says nothing about a live one, but a crash is a crash
+    dev = other | {'display_title': W.DEVELOPMENT_TITLE}
+    judged_bad = {'verdict': 'FAIL', 'results': [{'id': 'CB01', 'outcome': 'escalated'}, {'id': 'H1', 'outcome': 'worse'}]}
+    assert final(others=[dev], r2_ab=judged_bad, r2_c=judged_bad)['verdict'] == 'PASS'
+    assert final(others=[dev])['verdict'] == 'PASS'  # cancelled before its report
+    for word in ('crashed', 'over_time', 'bad_delivery', 'no_output'):
+        res = final(others=[dev], r2_ab={'verdict': 'FAIL', 'results': [{'id': 'CB07', 'outcome': word}]})
+        assert res['verdict'] == 'INCOMPLETE' and f'CB07 {word}' in ' '.join(res['reasons']), res
     assert final(others=[other | {'head_sha': 'old'}])['verdict'] == 'PASS'  # proven to be another engine
     print(f'launch decision: read from GitHub; {len(unproven)} unproven or failed facts each stop it')
 
