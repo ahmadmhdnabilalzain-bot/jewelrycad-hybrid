@@ -9,5 +9,5 @@
 - Standard 26.75 g, lightweight 21.52 g as cast (19.5 percent less), hollowed from the finger side; at least 1.13 and 1.06 mm of metal under the carving.
 - Both pass the sign-off on engine base ae659df. No machine refuses the standard; the Formlabs Form 3 refuses the lightweight (a 0.14 mm crevice, it needs 0.17). Casters: several heavy places need their own feeder.
 - Still differs: leaves are more even and rounder than the hand work, the graver's bright facets and tiny cuts are missing, the frame is cleaner. The dark recesses are colour, not only depth: ask for darkening after plating, the comparison picture has it painted in.
-- Independent judge: first carving NOT the same piece (no leaf overlap, corner flowers unreadable, fine line cuts missing); this second carving not judged yet.
+- Independent judge: first carving NOT the same piece (no leaf overlap, corner flowers unreadable, fine line cuts missing).
 - Second round, independent judge: NOT the same piece (leaves read as cords and pods, right scroll cluttered).
