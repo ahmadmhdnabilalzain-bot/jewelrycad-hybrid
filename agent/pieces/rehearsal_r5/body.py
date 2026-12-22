@@ -1,0 +1,368 @@
+"""The rigid part of the bangle: the crown arc, two hinged arms, their collars, pins and the outer-face stones.
+
+Frame (mm): X right and Y up in the photo, Z towards the viewer, origin mid-way between the hinges' x and the piece's
+height; the photo plane is z = 0. A section is (u, w): u radial, away from the wrist; w along the wrist (= Z).
+Everything is built as exact manifold solids: lofts along the centre line, beads and leaf wires on their skin.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+import manifold3d as m3d
+import numpy as np
+from scipy.interpolate import CubicSpline
+
+import export
+import seats
+
+# The centre line of the right half, read on the photo: crown, hinge, arm, arm's end (mm)
+PATH = ((0.0, 36.0), (8.0, 35.1), (15.5, 32.9), (21.5, 29.2), (26.0, 24.6), (27.6, 22.2), (29.7, 17.3),
+        (30.9, 11.0), (30.8, 5.5), (29.3, 1.3), (27.0, -1.7))
+HINGE_POINT = 5                      # index of the hinge in PATH
+ARM_END = {'right': (26.5, -1.7), 'left': (-27.6, -1.7)}  # where the chains' end bar passes (photo)
+
+HALF_H, HALF_W = 3.75, 6.5           # section of the plain tube: radial and along the wrist (photo; 20 mm over the pins)
+DOME_FROM = 0.7                      # u where the flat side face turns into the domed outer face
+CORNER = 1.1                         # radius of the inner corners
+RAILS_U = (-2.45, 0.7)               # beaded rails on both side faces (photo: two dotted lines)
+BEAD_D, BEAD_PITCH, BEAD_SINK = 0.75, 0.9, 0.08
+COLLAR = 7.6                         # length of a collar along the path (photo)
+HINGE_GAP = 2.05                     # from the hinge axis to each end face
+KNUCKLE_R, PIN_D, PIN_HOLE = 1.75, 1.2, 1.5
+KNUCKLE_Z = 6.0                      # the knuckles fill |z| < this
+FLOWER_Z = 8.9                       # middle of a pin's flower head: 20 mm over both heads
+LUG_R, LUG_Z, LUG_HOLE = 1.9, 3.0, 1.5
+END_STOP = 2.2                       # the arm's last collar stops this far short of the end bar
+STONE_D = 3.0                        # outer-face cabochons (read as red domes on the outer edge)
+BEZEL = 0.55
+ARC_STONES_S = (0.0, 4.9, 9.8, 14.7)     # along the crown from its middle, mirrored (decided: barely seen)
+
+
+@dataclass(frozen=True)
+class Walls:
+    side: float
+    outer: float
+
+
+WALLS = {'standard': Walls(0.9, 1.0), 'light': Walls(0.6, 0.7)}
+
+
+def segments(diameter: float) -> int:
+    """Round enough for the detail bar: no facet wider than 0.095 mm."""
+    return max(24, 4 * math.ceil(math.pi * diameter / 0.095 / 4))
+
+
+def ball(p, diameter: float) -> m3d.Manifold:
+    return m3d.Manifold.sphere(diameter / 2, segments(diameter)).translate(tuple(float(v) for v in p))
+
+
+def wire(points, diameters) -> m3d.Manifold:
+    """A round wire through points, tapering: hulls of neighbouring balls."""
+    ends = [ball(p, d) for p, d in zip(points, np.broadcast_to(diameters, len(points)))]
+    return union([m3d.Manifold.batch_hull([a, b]) for a, b in zip(ends, ends[1:])])
+
+
+def union(parts) -> m3d.Manifold:
+    return m3d.Manifold.batch_boolean(list(parts), m3d.OpType.Add)
+
+
+def cylinder_z(x: float, y: float, r: float, z0: float, z1: float) -> m3d.Manifold:
+    return m3d.Manifold.cylinder(z1 - z0, r, r, segments(2 * r)).translate((float(x), float(y), float(z0)))
+
+
+# ------------------------------------------------------------------------------------------------ the centre line
+
+class Line:
+    """The centre line by arc length s from the crown; s runs down the right half."""
+
+    def __init__(self):
+        pts = np.array(PATH)
+        chord = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+        spline = CubicSpline(chord, pts, bc_type=((1, (1.0, 0.0)), (2, (0.0, 0.0))))
+        t = np.linspace(0, chord[-1], 3000)
+        fine = spline(t)
+        self._s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(fine, axis=0), axis=1))]
+        self._p = fine
+        self.length = float(self._s[-1])
+        self.hinge = float(np.interp(chord[HINGE_POINT], t, self._s))
+
+    def frame(self, s: float):
+        """(point, tangent, outward normal) at s; all 3-vectors."""
+        p = np.array([np.interp(s, self._s, self._p[:, i]) for i in (0, 1)])
+        a, b = (np.array([np.interp(v, self._s, self._p[:, i]) for i in (0, 1)]) for v in (s - .05, s + .05))
+        if s < .05:                                     # past the crown the line goes on mirrored: level there
+            t = np.array([1.0, 0.0])
+        else:
+            t = (b - a) / np.linalg.norm(b - a)
+        return np.r_[p, 0.0], np.r_[t, 0.0], np.array([-t[1], t[0], 0.0])
+
+
+# ------------------------------------------------------------------------------------------------ the section
+
+def _arc(cu, cw, r, a0, a1, n):
+    a = np.linspace(a0, a1, n)
+    return np.c_[cu + r * np.cos(a), cw + r * np.sin(a)]
+
+
+def section(half_h: float = HALF_H, half_w: float = HALF_W, corner: float = CORNER, dome_from: float = DOME_FROM):
+    """Closed outline (n, 2) of (u, w), counter-clockwise: flat inner face, flat side faces, domed outer face."""
+    lo = -half_h + corner
+    dome = half_h - dome_from
+    a = np.linspace(-math.pi / 2, math.pi / 2, 121)
+    crown = np.c_[dome_from + dome * np.cos(a) ** .8, half_w * np.sin(a)]
+    return np.concatenate([
+        _arc(lo, -half_w + corner, corner, math.pi, 1.5 * math.pi, 24),     # inner corner at -w
+        crown,
+        _arc(lo, half_w - corner, corner, .5 * math.pi, math.pi, 24),       # inner corner at +w
+    ])
+
+
+def loft(line: Line, stations, outline_at) -> m3d.Manifold:
+    """outline_at(s) -> (n, 2) section (same n everywhere); ends capped flat."""
+    rings = []
+    for s in stations:
+        p, _, out = line.frame(s)
+        uw = outline_at(s)
+        rings.append(p + uw[:, :1] * out + uw[:, 1:] * np.array([0.0, 0.0, 1.0]))
+    m, n = len(rings), len(rings[0])
+    verts = np.concatenate(rings + [rings[0].mean(0)[None], rings[-1].mean(0)[None]])
+    tri = []
+    for i in range(m - 1):
+        for j in range(n):
+            a, b, c, d = i * n + j, i * n + (j + 1) % n, (i + 1) * n + j, (i + 1) * n + (j + 1) % n
+            tri += [(a, b, d), (a, d, c)]
+    for j in range(n):
+        tri += [(m * n, (j + 1) % n, j), (m * n + 1, (m - 1) * n + j, (m - 1) * n + (j + 1) % n)]
+    tri = np.array(tri, np.uint32)
+    for faces in (tri, tri[:, ::-1]):
+        solid = m3d.Manifold(m3d.Mesh(np.asarray(verts, np.float32), np.ascontiguousarray(faces)))
+        if solid.status() == m3d.Error.NoError and solid.volume() > 0:
+            return solid
+    raise ValueError(f'loft from s={stations[0]:.1f} to {stations[-1]:.1f} is not a closed solid')
+
+
+def stations(s0: float, s1: float, step: float = .25):
+    return np.linspace(s0, s1, max(2, int(math.ceil(abs(s1 - s0) / step)) + 1))
+
+
+# ------------------------------------------------------------------------------------------------ collars
+
+class Collar:
+    """A lotus collar: rope ring against the plain tube (t = 0), a bulb, a waist and a flared, scalloped lip (t = 1)."""
+
+    KNOTS_T = (0.0, .12, .34, .60, .84, .95, 1.0)
+    KNOTS_K = (1.02, 1.10, 1.20, 1.05, 1.22, 1.27, 1.12)
+
+    def __init__(self, line: Line, s_ring: float, s_lip: float):
+        self.line, self.s_ring, self.s_lip = line, s_ring, s_lip
+        self._k = CubicSpline(self.KNOTS_T, self.KNOTS_K, bc_type='natural')
+        base = section()
+        self.base = base
+        steps = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[base, base[:1]], axis=0), axis=1))]
+        self._q = steps / steps[-1]
+
+    def s(self, t: float) -> float:
+        return self.s_ring + (self.s_lip - self.s_ring) * t
+
+    def outline(self, t: float, points: np.ndarray | None = None) -> np.ndarray:
+        uw = self.base if points is None else points
+        phi = np.arctan2(uw[:, 1], uw[:, 0])
+        lobes = 1 + .07 * np.clip((t - .55) / .35, 0, 1) * np.cos(8 * phi)
+        return uw * (float(self._k(t)) * lobes)[:, None]
+
+    def skin(self, t: float, q: float, lift: float = 0.0) -> np.ndarray:
+        """The point on the collar's skin at t and a fraction q round the section."""
+        closed = np.r_[self.base, self.base[:1]]
+        uw = np.array([np.interp(q % 1, self._q, closed[:, i]) for i in (0, 1)])[None]
+        uw = self.outline(t, uw)[0]
+        uw = uw * (1 + lift / np.linalg.norm(uw))
+        p, _, out = self.line.frame(self.s(t))
+        return p + uw[0] * out + uw[1] * np.array([0.0, 0.0, 1.0])
+
+    def q_near(self, u: float, w: float) -> float:
+        return float(self._q[np.argmin(np.linalg.norm(self.base - (u, w), axis=1))])
+
+    def body(self) -> m3d.Manifold:
+        ss = stations(self.s_ring, self.s_lip, .2)
+        ss = np.sort(ss)
+        return loft(self.line, ss, lambda s: self.outline((s - self.s_ring) / (self.s_lip - self.s_ring)))
+
+    def ornament(self) -> list[m3d.Manifold]:
+        out = [rope(lambda q: self.skin(.04, q, .1), 58, 1.15), rope(lambda q: self.skin(.14, q, 0), 64, .7)]
+        for u, w in ((-1.6, -9), (-1.6, 9), (2.6, -5.6), (2.6, 5.6), (9, 0)):       # sides, shoulders, outer face
+            out += self.leaf(self.q_near(u, w), .17, .76, .058)
+        for u, w in ((1.0, -9), (1.0, 9), (4.0, -3.4), (4.0, 3.4)):                  # short leaves between
+            out += self.leaf(self.q_near(u, w), .62, .97, .030)
+        return out
+
+    def leaf(self, q: float, t0: float, t1: float, half: float) -> list[m3d.Manifold]:
+        """A pointed leaf standing on the skin: two rim wires and a midrib meeting at the tip."""
+        f = np.linspace(0, 1, 12)
+        t = t0 + (t1 - t0) * f
+        wide = half * np.sin(math.pi * np.clip(f * .85 + .12, 0, 1)) ** .8 * (1 - f ** 3)
+        sides = [[self.skin(a, q + side * b, .14) for a, b in zip(t, wide)] for side in (-1, 1)]
+        rims = [wire(edge, np.linspace(.62, .5, 12)) for edge in sides]
+        mid = [self.skin(a, q, .05 + .5 * b) for a, b in zip(t, f)]
+        deep = [self.skin(a, q, -.35) for a in t]
+        blade = [m3d.Manifold.batch_hull([ball(v, .3) for k in (i, i + 1) for v in (sides[0][k], sides[1][k], mid[k], deep[k])])
+                 for i in range(11)]
+        return [*rims, *blade, wire(mid, np.linspace(.5, .9, 12))]
+
+
+def rope(point_at, count: int, diameter: float) -> m3d.Manifold:
+    """A rope ring: beads touching along a closed path."""
+    return union([ball(point_at(i / count), diameter) for i in range(count)])
+
+
+def rails(line: Line, s0: float, s1: float) -> list[m3d.Manifold]:
+    """Beaded rails on both side faces from s0 to s1."""
+    out = []
+    for s in np.arange(s0, s1, BEAD_PITCH):
+        p, _, n = line.frame(s)
+        for u in RAILS_U:
+            for w in (-HALF_W, HALF_W):
+                at = p + u * n + np.array([0, 0, w - math.copysign(BEAD_SINK, w)])
+                out.append(ball(at, BEAD_D))
+    for u in (RAILS_U[0] + .65, RAILS_U[1] - .65):                  # the raised edge of the sunk panel
+        for w in (-HALF_W, HALF_W):
+            pts = [line.frame(s)[0] + u * line.frame(s)[2] + np.array([0, 0, w]) for s in stations(s0, s1, .8)]
+            out.append(wire(pts, .45))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ hollow and stones
+
+def cavity(line: Line, s0: float, s1: float, walls: Walls) -> m3d.Manifold:
+    """The open back: the tube hollowed from the wrist side."""
+    inner = section(HALF_H - walls.outer, HALF_W - walls.side, .6, DOME_FROM)
+    inner[inner[:, 0] < -HALF_H + walls.outer + .7, 0] = -HALF_H - 3.0
+    return loft(line, stations(s0, s1, .4), lambda s: inner)
+
+
+@dataclass(frozen=True)
+class Seat:
+    boss: m3d.Manifold
+    cut: m3d.Manifold
+    stone: export.Stone
+
+
+def seat_at(line: Line, s: float, mirror: bool = False) -> Seat:
+    """A bezel boss on the outer face at s with its cabochon seat."""
+    p, t, n = line.frame(abs(s))
+    if mirror:
+        p, t, n = (v * np.array([-1.0, 1, 1]) for v in (p, t, n))
+    top = p + n * (HALF_H + BEZEL - .35)
+    frame = seats.frame_at(top, n, t)
+    boss = m3d.Manifold.cylinder(2.0, STONE_D / 2 + BEZEL + .15, STONE_D / 2 + .5, segments(STONE_D + 2))
+    boss = seats.place(boss.translate((0, 0, -1.6)), frame)
+    cut = seats.cabochon_seat(STONE_D, STONE_D, frame, .55, 'cz')
+    stone = export.Stone('cabochon', (STONE_D, STONE_D), tuple(float(v) for v in top), tuple(float(v) for v in n),
+                         'bezel', tuple(float(v) for v in t), material='ruby')
+    return Seat(boss, union(cut.cutters), stone)
+
+
+# ------------------------------------------------------------------------------------------------ the three castings
+
+def hinge_at(line: Line):
+    return line.frame(line.hinge)[0]
+
+
+def knuckle(line: Line, towards: float, z0: float, z1: float) -> m3d.Manifold:
+    """A knuckle on the hinge axis with its web into the end that lies `towards` along the line."""
+    h = hinge_at(line)
+    p, _, n = line.frame(line.hinge + towards * (HINGE_GAP + .8))
+    barrel = cylinder_z(h[0], h[1], KNUCKLE_R, z0, z1)
+    foot = union([cylinder_z(*(p + u * n)[:2], 1.3, z0, z1) for u in (-1.2, 1.2)])
+    return m3d.Manifold.batch_hull([barrel, foot])
+
+
+def pin_hole(line: Line) -> m3d.Manifold:
+    h = hinge_at(line)
+    return cylinder_z(h[0], h[1], PIN_HOLE / 2, -12, 12)
+
+
+def mirrored(m: m3d.Manifold) -> m3d.Manifold:
+    return m.mirror((1, 0, 0))
+
+
+def plain_span(line: Line):
+    """(end of the arc's plain tube, start and end of the arm's plain tube)."""
+    return (line.hinge - HINGE_GAP - COLLAR,
+            line.hinge + HINGE_GAP + COLLAR,
+            line.length - END_STOP - COLLAR)
+
+
+def arc_casting(line: Line, walls: Walls) -> tuple[m3d.Manifold, list]:
+    """The crown between the two hinges: (casting, stones)."""
+    s_plain, _, _ = plain_span(line)
+    end = line.hinge - HINGE_GAP
+    collar = Collar(line, s_plain, end)
+    half = [loft(line, stations(0, s_plain + .3), lambda s: section()), collar.body(), *collar.ornament(),
+            *rails(line, BEAD_PITCH / 2, s_plain - .3)]
+    half = union(half)
+    hollow = cavity(line, 0, end - 1.0, walls)
+    # the collar's inner face and lip must stay clear of the arm and its knuckle
+    half = half - hollow
+    offsets = [s for s in ARC_STONES_S if s < s_plain - 1.5]
+    both = [seat_at(line, s) for s in offsets] + [seat_at(line, s, mirror=True) for s in offsets if s > 0]
+    knuckles = union([knuckle(line, -1, 2.3, KNUCKLE_Z), knuckle(line, -1, -KNUCKLE_Z, -2.3)])
+    half = (half + knuckles) - cylinder_z(*hinge_at(line)[:2], KNUCKLE_R + .35, -2.3, 2.3) - pin_hole(line)
+    metal = union([half, mirrored(half)])
+    metal = union([metal, *(x.boss - hollow - mirrored(hollow) for x in both)]) - union([x.cut for x in both])
+    return metal, [x.stone for x in both]
+
+
+def arm_casting(line: Line, walls: Walls, side: str) -> tuple[m3d.Manifold, list]:
+    """One arm from its hinge to the lug of the chains: (casting, stones). side: 'right' | 'left'."""
+    _, s0, s1 = plain_span(line)
+    start, stop = line.hinge + HINGE_GAP, line.length - END_STOP
+    top = Collar(line, s0, start)
+    bottom = Collar(line, s1, stop)
+    metal = union([loft(line, stations(s0 - .3, s1 + .3), lambda s: section()), top.body(), bottom.body(),
+                   *top.ornament(), *bottom.ornament(), *rails(line, s0 + .6, s1 - .4)])
+    hollow = cavity(line, start + 1.0, stop - 1.2, walls)
+    metal = metal - hollow
+    metal = (metal + knuckle(line, 1, -2.0, 2.0)) - pin_hole(line)
+    seats_ = [seat_at(line, s) for s in np.linspace(s0 + 2.1, s1 - 2.1, 2)]
+    metal = union([metal, *(x.boss - hollow for x in seats_)]) - union([x.cut for x in seats_])
+    stones = [x.stone for x in seats_]
+    if side == 'left':
+        metal = mirrored(metal)
+        stones = [_mirror_stone(s) for s in stones]
+    return metal + lug(line, side), stones
+
+
+def _mirror_stone(s: export.Stone) -> export.Stone:
+    flip = lambda v: (-v[0], v[1], v[2])
+    return export.Stone(s.shape, s.size_mm, flip(s.position), flip(s.direction), s.setting, flip(s.x_axis),
+                        material=s.material)
+
+
+def lug(line: Line, side: str) -> m3d.Manifold:
+    """The pierced eye at an arm's end for the chains' bar, tied to the capped end of the arm."""
+    x, y = ARM_END[side]
+    p, _, n = line.frame(line.length - END_STOP - .6)
+    if side == 'left':
+        p, n = (v * np.array([-1.0, 1, 1]) for v in (p, n))
+    eye = cylinder_z(x, y, LUG_R, -LUG_Z, LUG_Z)
+    foot = union([cylinder_z(*(p + u * n)[:2], 1.0, -LUG_Z, LUG_Z) for u in (-2.0, 2.0)])
+    return m3d.Manifold.batch_hull([eye, foot]) - cylinder_z(x, y, LUG_HOLE / 2, -10, 10)
+
+
+def hinge_pin(line: Line, side: str) -> m3d.Manifold:
+    """Bought pin with a six-petal flower head at each end (soldered on after the arm is threaded)."""
+    h = hinge_at(line).copy()
+    if side == 'left':
+        h[0] = -h[0]
+    parts = [cylinder_z(h[0], h[1], PIN_D / 2, -FLOWER_Z, FLOWER_Z)]
+    for z in (-FLOWER_Z, FLOWER_Z):
+        neck = math.copysign(KNUCKLE_Z + .2, z)
+        parts.append(cylinder_z(h[0], h[1], 1.0, min(neck, z), max(neck, z)))
+        out = math.copysign(.5, z)
+        parts.append(ball((h[0], h[1], z + out), 1.3))
+        for k in range(6):
+            a = k * math.pi / 3
+            tip = (h[0] + 1.45 * math.cos(a), h[1] + 1.45 * math.sin(a), z)
+            parts.append(wire([(h[0], h[1], z), tip], (.9, 1.2)))
+    return union(parts)

@@ -1,0 +1,88 @@
+"""rehearsal_r5: a hinged hollow bangle with four-strand chains and a box clasp, from one photo.
+
+    PYTHONPATH=engine uv run python agent/pieces/rehearsal_r5/build.py <photo cut out, RGBA> <out> standard|light [pictures]
+
+Modules: body.py (crown, arms, hinges; frame and section), chains.py (bought end bars and chains), clasp.py (cast clasp).
+Frame: mm, X = (px - 1733) / 27.2, Y = (1190 - py) / 27.2 of the original photo (27.2 px/mm: 80 mm over all), Z to the
+viewer. Delivered as photographed: clasp open, hinges closed.
+"""
+from __future__ import annotations
+
+import sys
+import time
+from pathlib import Path
+
+import trimesh
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+import body
+import chains
+import clasp
+import final_check
+import seats
+from bench import camera, checklist
+from bench.piece import Piece
+from cad.bracelets import model
+
+PX_PER_MM, CENTRE_PX, LENS_MM = 27.2, (1733, 1190), 160.0
+# Closed, the two arms swing in on their hinges and the chains close the loop: the inside the wrist gets (mm), decided
+INNER_MM = 55.0
+
+
+def castings(version: str) -> tuple[list, list, list, list]:
+    """(cast parts, bought hardware, links, stones), each part named."""
+    walls, line = body.WALLS[version], body.Line()
+    arc, arc_stones = body.arc_casting(line, walls)
+    right, right_stones = body.arm_casting(line, walls, 'right')
+    left, left_stones = body.arm_casting(line, walls, 'left')
+    lock = clasp.build_clasp()
+    strands, strand_links = chains.build_chains()
+    parts = [('arc', arc), ('arm_left', left), ('arm_right', right), *lock.parts]
+    pins = [(f'pin_{side}', body.hinge_pin(line, side)) for side in ('left', 'right')]
+    links = [(a, b) for side in ('left', 'right')
+             for a, b in (('arc', f'pin_{side}'), (f'pin_{side}', f'arm_{side}'))]
+    hardware = [*pins, *strands, *lock.hardware]
+    return parts, hardware, [*links, *strand_links, *lock.links], [*arc_stones, *left_stones, *right_stones, *lock.stones]
+
+
+def build(photo: Path, version: str = 'standard') -> Piece:
+    image = Image.open(photo)
+    parts, hardware, links, stones = castings(version)
+    assembly = model.Piece('bangle_hinged', parts, size_mm=INNER_MM, target_mm=INNER_MM, stones=stones,
+                           hardware=hardware, links=links)
+    metal = trimesh.util.concatenate([seats.manifold_to_trimesh(m) for _, m in parts])
+    order = checklist.Order('bracelet', '18k', 'yellow', bodies=len(parts), bangle=True, design='rehearsal_r5',
+                            stone='cz')
+    return Piece(metal, stones, order,
+                 camera.facing(image.size, 1 / PX_PER_MM, CENTRE_PX, dist=LENS_MM),
+                 # three on the clasp, clear in the photo; the others show as red domes along the outer edge only
+                 [final_check.ReadStones('centre', 'cabochon', len(stones), body.STONE_D)],
+                 findings=tuple((name, seats.manifold_to_trimesh(m)) for name, m in hardware),
+                 assembly=assembly,
+                 remarks=('Hinge pins: thread the arm, then solder the second flower head.',
+                          'Chains and end bars are bought; assemble after casting.',
+                          'Cubic zirconia cabochons, bezel set after casting.'),
+                 built=())
+
+
+def main(photo: str, out: str, version: str, pictures: bool) -> None:
+    start = time.time()
+    piece = build(Path(photo), version)
+    print(f'built in {time.time() - start:.0f} s, {len(piece.metal.faces)} faces')
+    folder = Path(out) / version
+    report = checklist.sign_off(piece.metal, piece.stones, piece.order, folder, piece.photo_stones,
+                                findings=piece.findings, assembly=piece.assembly, remarks=piece.remarks)
+    print(f'castable {report["castable"]}  {report["grams"]} g  size {report["size_mm"]}  {time.time() - start:.0f} s')
+    for line in report['failing']:
+        print('FAIL', line)
+    for line in report['notes']:
+        print('note', line)
+    if pictures:
+        from bench import judging
+        print(judging.pack(Image.open(photo), piece, folder / 'judge'))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1], sys.argv[2], sys.argv[3], 'pictures' in sys.argv[4:])
