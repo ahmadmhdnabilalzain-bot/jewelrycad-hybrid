@@ -11,6 +11,14 @@ The engine can build good simple rings, but **a "pass" does not yet prove that a
 3. **The finished work sits on separate branches.** Full CAD, filigree, bracelets, pendants and relief are not on main, and customer jobs still use the old mesh path.
 4. **The launch gate can say PASS without proof.** Stale results, declined photos and replayed judgments count as passes, and the blind set is no longer blind.
 
+## Status of the fixes
+
+| Package | State |
+|---|---|
+| H. Web app and payments | merged into the fix branch; reviewed independently, 58 browser and contract tests pass against stand-ins. Not proven: real Vercel, Stripe, GitHub dispatch and email. Open: free-text design changes need the engine side (G) |
+| A, B, C, F, I | being fixed |
+| D, E, G, J | waiting |
+
 ## Findings
 
 313 reported, 291 left after merging duplicates and removing two already fixed on the combined branch: 29 P0, 106 P1, 125 P2, 31 P3. P0 = a wrong, unsafe or falsely passed product; P1 = blocks the target; P2 = should be fixed; P3 = minor.
