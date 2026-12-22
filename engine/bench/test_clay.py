@@ -11,6 +11,7 @@ import numpy as np
 import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import repair
 from bench import clay as C
 from bench import wires
 from bench.camera import Camera
@@ -265,6 +266,25 @@ def test_join_and_finish(clay):
     assert trimmed.distance([[0, 0, -9.4]]) > 1 and trimmed.distance([HEAD]) < 0
 
 
+def test_engrave_and_inlay(clay):
+    metal, _ = C.finish(clay)
+    line = C.trace_line(clay, CAM, on_head(clay, [(-1, -.4), (1, -.4)]))
+    cut = C.engrave(metal, [line], width=.1, depth=.08)
+    assert cut.is_watertight and cut.body_count == 1
+    middle, n = line.points[len(line.points) // 2], line.normals[len(line.points) // 2]
+    hit = cut.ray.intersects_location([middle + n], [-n], multiple_hits=False)[0][0]
+    assert abs((middle - hit) @ n - .08) < .02, (middle - hit) @ n
+    assert 0 < metal.volume - cut.volume < .1 * .08 * line.at_mm[-1]
+    raises('no deeper than it is wide', C.engrave, metal, [line], .1, .2)
+    eye = C.trace_line(clay, CAM, on_head(clay, [(-.6, 0), (0, -.4), (.6, 0), (0, .4)]), closed=True)
+    bed, stone = C.inlay(metal, eye, depth=.4, dome=.2)
+    assert bed.is_watertight and bed.body_count == 1 and stone.is_watertight
+    clash = (repair.to_manifold(bed) ^ repair.to_manifold(stone)).volume()
+    assert clash < 1e-3 * stone.volume, clash
+    assert metal.volume - bed.volume > .3 * stone.volume
+    raises('closed line', C.inlay, metal, line, .4, .2)
+
+
 def _band_field(band):
     lo, hi = band.bounds
     axes = [np.arange(a, b, .08) for a, b in zip(lo, hi)]
@@ -284,4 +304,5 @@ if __name__ == '__main__':
     test_patch(CLAY)
     test_sharpen()
     test_join_and_finish(CLAY)
+    test_engrave_and_inlay(CLAY)
     print('ok')
