@@ -14,10 +14,7 @@ import hashlib
 import json
 from pathlib import Path
 
-try:
-    import fine_detail as FD
-except ImportError:  # pragma: no cover
-    from . import fine_detail as FD
+import fine_detail as FD
 
 CACHE = 'detail_reading.json'
 # words in the design reading that mean the photo carries lettering or cut detail the AI mesh will have melted
