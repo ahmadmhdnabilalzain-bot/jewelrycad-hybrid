@@ -1,0 +1,128 @@
+"""Run: uv run python tools/test_bench_exam.py (offline: tiny fake pieces in real child processes: the contract, the
+designer-file guard, the match with sign_off.json, broken and endless builds, the table)."""
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parents[1] / 'engine'))
+import bench_exam as B  # noqa: E402
+
+PHOTO = {'path': 'x.png', 'sha256': 'a' * 64}
+ROW = {'id': 'p1', 'kind': 'ring', 'photo': PHOTO}
+# a plain 1.6 x 3 mm band, US 7: seconds to build and sign off
+BUILD = """
+import numpy as np
+import trimesh
+from bench.camera import facing
+from bench.checklist import Order
+from bench.piece import Piece
+
+def build(photo):
+    {extra}
+    metal = trimesh.creation.annulus(r_min=8.675, r_max=10.3, height=3.0, sections=128)
+    metal.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    order = Order('{kind}', '18k', inner_diameter_mm=17.35, design='p1')
+    return Piece(metal, [], order, facing((100, 100), 0.1, (50, 50)), {stones})
+"""
+
+
+def make(tmp: Path, extra='pass', kind='ring', stones='[]', sign_off=None, source=None) -> Path:
+    folder = tmp / 'pieces' / 'p1'
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / 'build.py').write_text(source or BUILD.format(extra=extra, kind=kind, stones=stones))
+    if sign_off is not None:
+        (folder / 'sign_off.json').write_text(json.dumps(sign_off))
+    return folder
+
+
+def exam(tmp: Path, folder: Path, row=ROW, **more) -> dict:
+    photo = tmp / 'photo.png'
+    Image.new('RGB', (100, 100), 'white').save(photo)
+    return B.exam_piece(folder, row, tmp / 'run', fetch=lambda ref, cache: photo, **more)
+
+
+def has(res: dict, word: str) -> bool:
+    return any(word in p for p in res['problems'])
+
+
+def test_rerun_matches_its_own_sign_off_and_passes_when_judged(tmp):
+    folder = make(tmp, sign_off={})
+    first = exam(tmp, folder)
+    assert has(first, 'sign_off.json: grams') and first['same'] == 'not judged' and not B.passes(first), first
+    signed = json.loads((tmp / 'run' / 'rerun' / 'sign_off.json').read_text())
+    signed['judged'] = {'same_piece': True, 'worst_difference': 'none'}
+    make(tmp, sign_off=signed)
+    res = exam(tmp, folder)
+    assert not any(p.startswith(('sign_off', 'read ', 'order')) for p in res['problems']), res
+    assert res['castable'] == signed['castable'] and res['same'] == 'yes' and res['worst'] == 'none'
+    assert B.passes(res) == signed['castable'], res
+    make(tmp, sign_off=signed | {'grams': signed['grams'] + 1})
+    assert has(exam(tmp, folder), 'sign_off.json: grams')
+
+
+def test_mismatches_and_judgement():
+    rerun = {'castable': True, 'failing': [], 'grams': 2.0, 'size_mm': [20.6, 3.0, 20.6]}
+    assert B.mismatches(dict(rerun), rerun) == []
+    assert B.mismatches(rerun | {'grams': 2.01}, rerun) == []
+    for change in ({'castable': False}, {'failing': ['casting: wall: 0.2']}, {'grams': None}, {'size_mm': [20, 3, 20]}):
+        assert B.mismatches(rerun | change, rerun), change
+    assert B.judgement({}) == ('not judged', '') and B.judgement({'judged': {'same_piece': 'yes'}})[0] == 'not judged'
+    assert B.judgement({'judged': {'same_piece': False, 'worst_difference': 'one leaf'}}) == ('no', 'one leaf')
+
+
+def test_stone_count_comes_from_the_photo(tmp):
+    res = exam(tmp, make(tmp, stones="[__import__('final_check').ReadStones('centre', 'round', 3, 2.0)]"))
+    assert has(res, 'check: ') and has(res, 'stone') and not res['castable'], res
+
+
+def test_a_designer_file_read_is_noticed_however_the_name_is_made(tmp):
+    theirs = tmp / 'theirs.3dm'
+    theirs.write_bytes(b'x')
+    hidden = f"open({str(tmp / 'theirs')!r} + '.' + '3' + 'dm', 'rb').read()"
+    res = exam(tmp, make(tmp, extra=hidden))
+    assert has(res, 'read ') and has(res, 'theirs.3dm') and not B.passes(res), res
+    own = f"p = {str(tmp / 'own.stl')!r}; open(p, 'w').write('x'); open(p).read()"
+    assert not has(exam(tmp, make(tmp, extra=own)), 'own.stl read'), 'a file the build wrote itself is its own'
+
+
+def test_source_signs_skip_comments(tmp):
+    folder = make(tmp, source="x = 1  # holdout .3dm\nm = trimesh.load('ref')\ny = 'a/b.STL'\n")
+    assert [s.split()[0] for s in B.source_signs(folder)] == ['build.py:2', 'build.py:3']
+    assert B.source_signs(make(tmp)) == []
+
+
+def test_broken_pieces_say_what_is_wrong(tmp):
+    for source, word in (('def build(photo):\n    raise ValueError("no camera")\n', 'no camera'),
+                         ('def build(photo):\n    return 1\n', 'not bench.piece.Piece'),
+                         ('x = 1\n', 'no build(photo)')):
+        assert has(exam(tmp, make(tmp, source=source)), word), word
+    assert has(exam(tmp, make(tmp, stones='None')), 'photo_stones is None')
+    assert has(exam(tmp, make(tmp, kind='pendant')), 'order kind pendant')
+    assert has(exam(tmp, make(tmp), row=None), 'not in the set')
+    (tmp / 'pieces' / 'p1' / 'build.py').unlink()
+    assert has(exam(tmp, tmp / 'pieces' / 'p1'), 'no build.py')
+
+
+def test_an_endless_build_is_stopped(tmp):
+    res = exam(tmp, make(tmp, source='import time\ndef build(photo):\n    time.sleep(60)\n'), limit=2)
+    assert has(res, 'killed: wall time'), res
+
+
+def test_table_counts_passes_and_keeps_its_columns():
+    r = {'id': 'p1', 'kind': 'ring', 'castable': True, 'notes': ['a | b'], 'minutes': 1.0, 'same': 'yes', 'worst': '',
+         'problems': []}
+    text = B.table([r, r | {'id': 'p2', 'problems': ['check: x']}], 'abc')
+    assert '**1 of 2 pieces pass.**' in text and 'a / b' in text
+    assert {line.count('|') for line in text.splitlines() if line.startswith('|')} == {10}
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            with tempfile.TemporaryDirectory() as t:
+                test(*([Path(t)] if test.__code__.co_argcount else []))
+            print(f'{name}: ok', flush=True)
