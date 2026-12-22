@@ -39,10 +39,13 @@ import time
 
 import numpy as np
 
-from cad.types import Assembly, Part, StonePlacement
+from cad import coverage
+from cad.types import Assembly, Part, PlanGap, StonePlacement
 
-PROFILES = {"profile.d_shape": "d", "profile.comfort": "comfort", "profile.knife": "knife", "profile.flat": "flat",
-            "profile.euro": "euro"}
+# the taxonomy's shank profiles (design_spec.vocabulary) -> the shank library's sections (cad.shanks._profile_points)
+PROFILES = {"profile.d_shape": "d", "profile.court": "comfort", "profile.flat": "flat", "profile.flat_court": "flat_court",
+            "profile.knife_edge": "knife"}
+DEFAULT_PROFILE = "flat"   # a reading that names none (every stock fashion file is flat, CONV §2)
 SPIRAL_PIECE_DEG = 120.0   # an eye bypass's strand is swept in pieces this long ...
 SPIRAL_OVERLAP_DEG = 10.0  # ... overlapping this much (fused by the union)
 TUBE_STEP_MM = 0.1          # a band tube (_tube_band) has a section ring this often along its path
@@ -58,10 +61,6 @@ BEAD_LIFT = 0.18            # a bead's centre over the girdle, x the stone: it c
 BEAD_STEM_MM = 0.6          # a bead's stem into the metal under it (1.2 hung out under W1's thinner flower blades)
 BEAD_SHARE_MM = 0.35        # two beads closer than this are one shared bead
 BEAD_BITE_MM = 0.1          # a bead overlaps the stone's girdle outline by this much (it closes over the crown)
-
-
-class PlanGap(RuntimeError):
-    """An element the libraries cannot build yet: the job escalates instead of improvising it."""
 
 
 # =================================================================================================================
@@ -300,13 +299,22 @@ def _edge_radius(e: dict, default: float = 0.12) -> float:
     return float(sf.get("edge_radius") or sf.get("edge_radius_max") or e["params"].get("edge_round") or default)
 
 
+def band_section(profile: str | None) -> str:
+    """The shank library's section for a reading's profile id. An id with no section is a gap, never a flat band."""
+    if profile is None:
+        return DEFAULT_PROFILE
+    if profile not in PROFILES:
+        raise PlanGap(f"shank.profile = {profile}: no band section for it (known: {', '.join(PROFILES)})")
+    return PROFILES[profile]
+
+
 def build_bands(d: dict, report: list) -> list[Part]:
     els = {e["name"]: e for e in d["elements"]}
     shank = els.get("shank")
     if shank is None or not shank.get("path"):
         raise PlanGap("no shank element with a path")
     arms = [e for e in d["elements"] if e["template"].endswith(".arm")]
-    prof = PROFILES.get(shank["params"].get("profile"), "flat")
+    prof = band_section(shank["params"].get("profile"))
     edge = _edge_radius(shank)
     parts = []
     if not arms:
@@ -1444,19 +1452,57 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, l
 # The plan
 # =================================================================================================================
 
+def build_dome(d: dict, e: dict, karat: int, report: list) -> Part:
+    """A pave dome of tiles with its own band (engine/pave_dome.py): one body, every melee seated and beaded."""
+    import pave_dome as PD
+    import seats
+    p = PD.replace(PD.params_for(float(d["id_mm"])), stone_d=float(e["params"]["stone"]))
+    metal, rep = PD.build(p, karat)
+    material = next((s.get("material") for s in _stones_of(d, e["name"])), None) or "diamond"
+    metal, laid, _ = PD.pave(metal, p, rep, stone_type=material)
+    stones = []
+    for size, seat in laid:
+        f = seats.offset_frame(seat, dz=seats.girdle_top(size) - seats.GEM["girdle"] * size / 2)
+        stones.append(StonePlacement("round", (size,), tuple(f[:3, 3]), tuple(f[:3, 2]), "pave", None, material, e["name"]))
+    report.append({"element": e["name"], "built": e["template"], "stones": len(stones), "tiles": len(rep["tiles"])})
+    return Part(e["name"], "head", metal, stones, meta={"template": e["template"], "tiles": len(rep["tiles"])})
+
+
+def check_counts(counts: list[dict], stones: list[dict], asm: Assembly) -> None:
+    """Every stone the intent laid is in the built piece: PlanGap naming the part that came out short. Only a melee
+    group may lose stones, within coverage.MELEE_LOSS of what the reading counted, the intent's own loss included."""
+    rows = {r["group"]: r for r in counts}
+    got: dict[str, int] = {}
+    for p in asm.parts:
+        name = p.name.removesuffix("_seats")
+        got[name] = got.get(name, 0) + len(p.stones)
+    laid: dict[str, list[dict]] = {}
+    for s in stones:
+        laid.setdefault(s.get("part") or "shank", []).append(s)
+    for part, st in laid.items():
+        short = len(st) - got.get(part, 0)
+        groups = [rows[g] for g in {s.get("group") for s in st} if g in rows]
+        budget = sum(coverage.allowed_loss(r) - (r["asked"] - r["laid"]) for r in groups)
+        if short > max(0, budget):
+            raise PlanGap(f"{part}: {got.get(part, 0)} of its {len(st)} stones got a seat")
+
+
 def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     """The design intent → an Assembly of exact parts (and the report of what was built from what). ref: the
     reference (cad.types.Ref, the Tripo sketch) for a figurative head. Raises PlanGap when an element has no
     builder: the job escalates (never improvises)."""
     t0 = time.time()
     d = as_dict(intent)
+    if d.get("missing"):
+        raise PlanGap(f"the reading asks for more than the design carries: {coverage.sentence(d['missing'])}")
     karat = int(karat or d.get("karat") or 18)
-    els = {e["name"]: e for e in d["elements"]}
+    intent_stones = list(d["stones"])  # a builder may replace a part's stones (the butterfly's own pave)
     report: list = []
     asm = Assembly(meta={"intent": {k: d.get(k) for k in ("piece", "id_mm", "karat", "symmetry")}})
-    bands = build_bands(d, report)
+    dome = next((e for e in d["elements"] if e["template"] == "head.dome_pave"), None)
+    bands = [build_dome(d, dome, karat, report)] if dome else build_bands(d, report)
     asm.add(*bands)
-    frames, seated = {}, set()
+    frames, seated = {}, {"dome"} if dome else set()
     for e in d["elements"]:
         tp = e["template"]
         if tp in ("head.prong_4", "head.prong_6", "head.bezel"):
@@ -1519,6 +1565,8 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
                                                           f"{len(feet)} posts"})
         elif tp in ("head.prong_4", "head.prong_6", "head.bezel") or tp.startswith("shank"):
             continue
+        elif tp == "head.dome_pave":
+            continue  # built with its band (build_dome)
         elif tp in ("head.halo.gallery", "head.cluster.gallery"):
             continue  # the connection below carries the head (grammar.yaml joints)
         elif tp == "ornament.milgrain":
@@ -1558,6 +1606,7 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
         asm.add(Part(f"{part_name}_seats", "setting", _empty(), placed, cutters=cut, retainers=ret,
                      meta={"seats": len(placed)}))
         report.append({"element": part_name, "seated": len(placed), "beads": len(ret)})
+    check_counts(d.get("counts") or [], intent_stones, asm)
     asm.meta["report"] = report
     asm.meta["seconds"] = round(time.time() - t0, 1)
     return asm, {"report": report, "parts": [p.name for p in asm.parts], "stones": len(asm.stones()),

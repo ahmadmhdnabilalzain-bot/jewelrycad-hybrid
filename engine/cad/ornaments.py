@@ -1023,7 +1023,7 @@ def _signed_area(xy: np.ndarray) -> float:
 
 
 def pave_on_loop(xy: np.ndarray, stone_d: float, z: float, root_clear: float = BUTTERFLY["root_clear"],
-                 gap: float = BUTTERFLY["pitch_gap"], clear=None) -> np.ndarray:
+                 gap: float = BUTTERFLY["pitch_gap"], clear=None, most: int | None = None) -> np.ndarray:
     """Stones evenly round a closed loop that starts and ends at its root (xy[0]), leaving `root_clear` of arc free
     at each end (where the wing meets the body), and more where clear(xy) < 0 (a stone there would cut into the body:
     H3's 100 % crop): (n, 3) girdle centres at height z, pitch ≥ stone + gap."""
@@ -1038,7 +1038,7 @@ def pave_on_loop(xy: np.ndarray, stone_d: float, z: float, root_clear: float = B
         a0, a1 = max(a0, seg[i]), max(a1, L - seg[j])
     avail = L - a0 - a1
     pitch = stone_d + gap
-    n = int(avail // pitch) + 1
+    n = min(int(avail // pitch) + 1, most if most is not None else 10 ** 6)
     if n < 1:
         return np.zeros((0, 3))
     pitch = avail / max(n - 1, 1) if n > 1 else 0.0   # spread evenly over the free arc (one size, one pitch)
@@ -1049,13 +1049,62 @@ def pave_on_loop(xy: np.ndarray, stone_d: float, z: float, root_clear: float = B
     return np.c_[x, y, np.full(n, z)]
 
 
+PAVE_WINGS = ("+fore", "+hind")  # one side's two wings carry the stones (H3: "one wing outlined with micro-pave")
+
+
+def _butterfly_body(half_span: float) -> tuple[float, float]:
+    """The body's axis along y (its end spheres' centres)."""
+    return -0.45 * half_span, 0.48 * half_span
+
+
+def butterfly_loops(half_span: float) -> dict[str, np.ndarray]:
+    """The four wings' centre lines, flat: {"+fore": (n, 2), ...}, each from its root, counter-clockwise."""
+    loops = {}
+    for side in (1, -1):
+        for which, w in WINGS.items():
+            xy = wing_loop(w["length"] * half_span, w["width"] * half_span, w["angle"], (w["root"][0], w["root"][1]))
+            xy = _loop_resample(xy * [side, 1], 0.12)
+            if side < 0:
+                xy = np.r_[xy[:1], xy[1:][::-1]]
+            loops[f"{'+' if side > 0 else '-'}{which}"] = xy
+    return loops
+
+
+def wing_pave(xy: np.ndarray, half_span: float, stone_d: float, z: float, most: int | None = None) -> np.ndarray:
+    """The stones along one wing's wall top, clear of the body (at most `most`, spread over the same run)."""
+    y0, y1 = _butterfly_body(half_span)
+    by, bh = (y0 + y1) / 2, (y1 - y0) / 2
+
+    def clear(q):
+        return (np.hypot(q[:, 0], np.maximum(0, np.abs(q[:, 1] - by) - bh)) - BUTTERFLY["body_w"] / 2 * 1.15
+                - stone_d / 2 - 0.1)
+    return pave_on_loop(xy, stone_d, z, clear=clear, most=most)
+
+
+def butterfly_pave(count: int, stone_d: float, half_span: float = BUTTERFLY["half_span"],
+                   wings=PAVE_WINGS) -> tuple[float, dict[str, int], np.ndarray]:
+    """The melee size that carries `count` stones on the pave wings, stepping down from `stone_d` to pave_min_mm (the
+    count is what the photo shows), how many each wing carries, and the stones' flat (x, y): fewer than `count` when
+    even the smallest do not fit."""
+    loops = butterfly_loops(half_span)
+    while True:
+        share = {w: len(wing_pave(loops[w], half_span, stone_d, 0.0)) for w in wings}
+        if sum(share.values()) >= count or stone_d - 0.025 < BUTTERFLY["pave_min_mm"] - 1e-9:
+            break
+        stone_d = round(stone_d - 0.025, 3)
+    while sum(share.values()) > count:
+        share[max(share, key=share.get)] -= 1
+    pts = [wing_pave(loops[w], half_span, stone_d, 0.0, n)[:, :2] for w, n in share.items() if n]
+    return stone_d, share, np.vstack(pts) if pts else np.zeros((0, 2))
+
+
 def butterfly(half_span: float = BUTTERFLY["half_span"], wall_h: float = BUTTERFLY["wall_h_max"],
               wall_t: float = BUTTERFLY["wall"], stone_d: float = 1.0,
-              pave=("+fore", "+hind"), bend_r: float | None = None, tilt_deg: float = 0.0,
+              pave: dict[str, int] | None = None, bend_r: float | None = None, tilt_deg: float = 0.0,
               name: str = "butterfly"):
     """A butterfly of plate-walled wings in its own frame (x across the wings, y along the body, z up from the
-    walls' foot): four teardrop wings rooted on a slim body, the `pave` wings ("+fore", "-hind", ...) wider and
-    carrying stones on their wall tops. bend_r: the foot's radius round the finger (x → angle x / bend_r about the
+    walls' foot): four teardrop wings rooted on a slim body, the `pave` wings ({"+fore": stones, ...}; default: as
+    many as the PAVE_WINGS hold) wider and carrying stones on their wall tops. bend_r: the foot's radius round the finger (x → angle x / bend_r about the
     Y axis, z → radius): the ring frame, head on +Z. tilt_deg (with bend_r): the butterfly stands up instead of
     bending, turned about the band's direction (X) on its hindmost point by this angle, so its fore wings rise over
     the band and its hind wings sit on it (H3: "an UPRIGHT butterfly"). Returns (Part with a manifold3d shape,
@@ -1065,26 +1114,17 @@ def butterfly(half_span: float = BUTTERFLY["half_span"], wall_h: float = BUTTERF
         raise ValueError(f"a plate wall under 0.8 ({wall_t}) is a wire, not a wall")
     t_pave = stone_d + 2 * BUTTERFLY["pave_plate"]
     loops, solids, flat_stones = {}, [], []
-    y0, y1 = -0.45 * half_span, 0.48 * half_span      # the body's axis (its spheres' centres) ...
-    by, bh = (y0 + y1) / 2, (y1 - y0) / 2             # ... as a centre and half length
-    for side in (1, -1):
-        for which, w in WINGS.items():
-            key = f"{'+' if side > 0 else '-'}{which}"
-            xy = wing_loop(w["length"] * half_span, w["width"] * half_span, w["angle"],
-                           (w["root"][0], w["root"][1]))
-            xy = _loop_resample(xy * [side, 1], 0.12)
-            if side < 0:   # keep the loop starting at its root, counter-clockwise
-                xy = np.r_[xy[:1], xy[1:][::-1]]
-            loops[key] = xy
-            if key in pave:
-                h = wall_h - BUTTERFLY["pave_drop"]
-                solids.append(_wall(xy, t_pave, h))
-                body_clear = lambda q: (np.hypot(q[:, 0], np.maximum(0, np.abs(q[:, 1] - by) - bh))  # noqa: E731
-                                        - BUTTERFLY["body_w"] / 2 * 1.15 - stone_d / 2 - 0.1)
-                for p in pave_on_loop(xy, stone_d, h - BUTTERFLY["girdle_below_top"], clear=body_clear):
-                    flat_stones.append((p, key))
-            else:
-                solids.append(_wall(xy, wall_t, wall_h))
+    pave = dict.fromkeys(PAVE_WINGS) if pave is None else pave
+    y0, y1 = _butterfly_body(half_span)
+    for key, xy in butterfly_loops(half_span).items():
+        loops[key] = xy
+        if key in pave:
+            h = wall_h - BUTTERFLY["pave_drop"]
+            solids.append(_wall(xy, t_pave, h))
+            flat_stones += [(p, key) for p in wing_pave(xy, half_span, stone_d, h - BUTTERFLY["girdle_below_top"],
+                                                             pave[key])]
+        else:
+            solids.append(_wall(xy, wall_t, wall_h))
     # the body: a slim rounded slab along y between the roots, its head end fuller
     bw = BUTTERFLY["body_w"] / 2
     body = m3d.Manifold.batch_hull([m3d.Manifold.sphere(r, 48).translate([0, y, z])
@@ -1253,7 +1293,7 @@ def butterfly_head(d: dict, e: dict):
     into two diagonally opposite wings, so it reads as a bypass. Returns (Part, stones as intent dicts)."""
     p = e.get("params") or {}
     sh = next(x for x in d["elements"] if x["name"] == "shank")
-    from cad.plan import _head_end
+    from cad.plan import _head_end, band_section
     path = _head_end(sh["path"], sh["params"])   # the band's section as the plan sweeps it (smoothed, head end)
     th = np.asarray(path["theta"], float)
     r0 = d["id_mm"] / 2
@@ -1262,18 +1302,10 @@ def butterfly_head(d: dict, e: dict):
     half = float(p.get("half_span") or BUTTERFLY["half_span"])
     st = [s for s in d.get("stones", []) if s.get("part") == e["name"]]
     stone_d = float(np.median([min(s["size_mm"]) for s in st])) if st else 1.0
-    pave = tuple(p.get("pave_wings") or ("+fore", "+hind"))
     wall_h = min(top - BUTTERFLY["base_above_finger"], BUTTERFLY["wall_h_max"])
     tilt = float(p.get("tilt_deg", BUTTERFLY["tilt_deg"]))
-    # the reading's count holds: when the loops cannot carry it at the read size, the stones step down (not under
-    # PAVE_MIN_MM); 19 of 22 at 1.0 failed the quality gate's seat count (track G), the photo's run is ~24 smaller
-    want = len(st)
-    while True:
-        part, stones, loops = butterfly(half, wall_h, stone_d=stone_d, pave=pave, bend_r=R, tilt_deg=tilt,
-                                        name=e["name"])
-        if len(stones) >= want or stone_d - 0.025 < BUTTERFLY["pave_min_mm"] - 1e-9:
-            break
-        stone_d = round(stone_d - 0.025, 3)
+    stone_d, share, _ = butterfly_pave(len(st), stone_d, half, tuple(p.get("pave_wings") or PAVE_WINGS))
+    part, stones, loops = butterfly(half, wall_h, stone_d=stone_d, pave=share, bend_r=R, tilt_deg=tilt, name=e["name"])
     place = butterfly_placer(R, tilt, part.meta["y_pivot"], part.meta["y_shift"])
     op = float(sh["params"].get("head_open_deg") or butterfly_open_deg(d["id_mm"], half))
     risers = []
@@ -1297,8 +1329,7 @@ def butterfly_head(d: dict, e: dict):
         h00, h10, h01, h11 = 2 * s**3 - 3 * s**2 + 1, s**3 - 2 * s**2 + s, -2 * s**3 + 3 * s**2, s**3 - s**2
         P = h00 * A + h10 * L * tA + h01 * B + h11 * L * tB
         w_end = float(np.interp(op, th, path["w"]))
-        prof = {"profile.d_shape": "d", "profile.comfort": "comfort", "profile.knife": "knife",
-                "profile.flat": "flat", "profile.euro": "euro"}.get(sh["params"].get("profile"), "flat")
+        prof = band_section(sh["params"].get("profile"))
         risers.append(band_riser(P, w_end, t_end, prof, float(sh["params"].get("edge_round") or 0.12)))
     import seats
     import manifold3d as m3d

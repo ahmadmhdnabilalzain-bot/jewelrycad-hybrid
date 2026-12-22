@@ -38,6 +38,9 @@ from pathlib import Path
 import numpy as np
 import yaml
 
+from cad import coverage, rows as RW
+from cad.types import PlanGap
+
 ROOT = Path(__file__).resolve().parents[2]
 GRAMMAR = ROOT / "knowledge" / "design_grammar" / "grammar.yaml"
 RINGS = ROOT / "knowledge" / "design_grammar" / "rings.json"
@@ -93,6 +96,7 @@ class Element:
     surface: dict = field(default_factory=dict)
     hidden: list = field(default_factory=list)
     decisions: dict = field(default_factory=dict)
+    covers: list = field(default_factory=list)   # the reading's fields this element answers (cad.coverage keys)
 
 
 @dataclass
@@ -139,6 +143,13 @@ class DesignIntent:
     notes: list = field(default_factory=list)
     sides: dict = field(default_factory=dict)    # the hidden sides: back, underside, gallery, joins (complete_sides)
     archetype: str = ""                          # recommend.archetype after statement_archetype: the designer family
+    counts: list = field(default_factory=list)   # per stone group: read, asked, laid (cad.coverage.counts)
+    missing: list = field(default_factory=list)  # what the reading names and nothing here builds: cad.plan refuses it
+
+    @property
+    def expected_stones(self) -> int:
+        """The stones the finished piece is graded on: the reading's own counts, never the number laid."""
+        return sum(c["asked"] for c in self.counts)
 
     def element(self, name: str) -> Element:
         return next(e for e in self.elements if e.name == name)
@@ -157,7 +168,7 @@ class DesignIntent:
         return [s.placement() for s in self.stones]
 
     def to_dict(self) -> dict:
-        return _jsonable(asdict(self))
+        return _jsonable({**asdict(self), "expected_stones": self.expected_stones})
 
     def to_json(self, **kw) -> str:
         return json.dumps(self.to_dict(), ensure_ascii=False, **kw)
@@ -437,12 +448,13 @@ def reading_count(spec, nouns=("band", "bands", "wire", "wires", "strands", "row
 
 
 PAVE_MIN_MM = 0.8      # the smallest melee a fill correction sets
-PAVE_WALL_MM = 0.25
-PAVE_CLAW_GAP_MM = 0.25
-PAVE_ROW_GAP_MM = 0.1
+PAVE_WALL_MM = 0.25     # metal each side of a band's pave row (CONV §3 seat wall)
+PAVE_CLAW_GAP_MM = 0.25  # between French-set stones: the V claw they share
+PAVE_ROW_GAP_MM = 0.1   # between two pave rows across a band: their shared beads
+PAVE_PITCH_ADD_MM = 0.05  # pave pitch = stone + 0.05 (CONV §3)
+PAVE_SEAT_DROP = 0.15   # a pave stone's girdle under the band's top, x its size: the table just under the surface
+GRADE_END = 0.65        # a graduated row's end stones over its largest (rg158: 0.9-1.3 mm in one row)
 LOW_CULET_MM = {"flush": 0.3, "low": 0.5}  # a pocketed low head: its culet over the finger (designers run flush heads ~0.3)
-DOME_OVER_T = 0.55       # a D / court band's dome height over its thickness (H6's built section: 0.15 mm down at
-#                          0.6 of a 1.36 half width, 0.6 at 1.2, on T 2.3)    # between two pave rows across a band: their shared beads  # between French-set stones: the V claw they share    # metal each side of a band's pave row (CONV §3 seat wall)
 SPREAD_MAX_ID = 0.25  # a split's shoulders at most this x ID off centre at the head (W2's rope shoulders ~4 mm)
 HEAD_MEDIUM_MM = 1.5  # a "medium" head's top over the physical minimum (the culet just clearing the finger)
 PETAL_LINE_STONES = 3      # a flower petal of melee is a line of stones (W1, the founder: "each line is one petal";
@@ -644,7 +656,9 @@ def band(spec, rec, fit, archetype: str, report: list, overrides: dict | None = 
                                     path=SH.eye_strand(id_mm, wb, tb, wt, tt, 3.0, 35.0), surface=_surface("shank", S)))
     elif arms_n == 1:
         elements.append(Element("shank", "shank", style, "shanks",
-                                params={**rec.shank_kwargs(), "thickness_bottom": round(tb, 3), "thickness_top": round(tt, 3), "style": style, "profile": sh.profile if sh else None},
+                                params={**rec.shank_kwargs(), "thickness_bottom": round(tb, 3), "thickness_top": round(tt, 3), "style": style,
+                                        "profile": "profile.knife_edge" if style == "shank.knife_edge" else
+                                        sh.profile if sh else None},
                                 path=path, surface=_surface("shank", S), hidden=hidden, decisions=dec))
     elif spiral:
         # one wire coiling arms_n turns: arms_n + 1 passes across the front, each its own element from -180 to
@@ -748,10 +762,31 @@ def band(spec, rec, fit, archetype: str, report: list, overrides: dict | None = 
                    "why": dec["curve"].source})
     # the wires fit counts outside the head: a bypass's two ends overlap inside the head sector (H2: 1)
     arms_fit = 1 if style == "shank.bypass" else arms_n
+    layout = "spiral" if spiral else "rows" if rows else (elements[0].params.get("layout") if bypass else None)
+    elements[0].covers += shank_covers(spec, style, layout, arms_n, bool(said or sk_arms >= 2))
     info = {"r0": r0, "wb": wb, "tb": tb, "wt": wt, "tt": tt, "w": w, "t": t, "arms": arms_n, "arms_fit": arms_fit,
-            "fork": fork, "floor": floor, "layout": "spiral" if spiral else "rows" if rows else
-            (elements[0].params.get("layout") if bypass else None)}
+            "fork": fork, "floor": floor, "layout": layout, "open_bands": arms_n > 1 or layout is not None}
     return elements, joints, info
+
+
+ONE_BAND_STYLES = ("shank.plain", "shank.tapered", "shank.reverse_tapered", "shank.knife_edge")
+
+
+def shank_covers(spec, style: str, layout: str | None, arms: int, counted: bool) -> list[str]:
+    """What the built band answers of the reading: its section, and its style only when the band has that shape.
+    shank.pave is claimed by the pave set on it (band_stones). counted: the arms come from the photo."""
+    from cad.plan import PROFILES
+    sh = spec.shank
+    out = []
+    if sh and sh.profile in PROFILES:
+        out.append("shank.profile")
+    several = arms > 1 or layout is not None
+    if style in ONE_BAND_STYLES or (style in ("shank.split", "shank.bypass") and several) or \
+            (style == "shank.wire_bundle" and several and counted):
+        out.append("shank.style")
+    if several:
+        out += ["shank.open", "openwork"]
+    return out
 
 
 def _surface(kind: str, S=None) -> dict:
@@ -774,6 +809,141 @@ def stone_dims(rec, i: int, g) -> tuple[float, float]:
     if L <= W * 1.02 and g.shape in LENGTH_RATIO:
         L = W * LENGTH_RATIO[g.shape]
     return L, W
+
+
+BUILT_WITHOUT_MOTIF = ("head.dome_pave", "head.signet_table")  # their builder makes the opening the reading saw
+# the claw heads cad.heads.claw_head builds as the reading names them (count, tips, doubled claws); a trellis's crossed
+# claws, a tulip's petals, a peg and an illusion plate are their own shapes and stay unclaimed
+CLAW_HEADS = {"head.prong_3": {"prongs": 3}, "head.prong_4": {"prongs": 4}, "head.prong_4_claw": {"prongs": 4},
+              "head.prong_6": {"prongs": 6}, "head.basket": {}, "head.v_prong": {}, "head.double_claw": {"double": True},
+              "head.crown": {"double": True}, "head.compass": {"prongs": 4, "compass": True}}
+
+
+def open_gallery(spec) -> list[str]:
+    """Every claw, halo and cluster head here stands on posts with an open basket under it."""
+    return ["head.gallery"] if spec.head and spec.head.gallery == "gallery.open" else []
+
+
+def claw_covers(spec, hs: str | None, claws: int, rail: bool) -> list[str]:
+    """A claw head claims the reading's head style only when it builds that style's claws."""
+    want = CLAW_HEADS.get(hs or "")
+    out = open_gallery(spec)
+    if want is not None and want.get("prongs", claws) == claws and not want.get("double") and not want.get("compass"):
+        out.append("head.style")
+    if rail and spec.head and spec.head.gallery == "gallery.rail":
+        out.append("head.gallery")
+    return out
+
+
+def bead_set(g) -> list[str]:
+    """A pave group its head sets in shared beads is the reading's bead-set technique."""
+    return ["technique:pave.bead_set"] if g.setting == "pave" else []
+
+
+def cluster_covers(spec, hs: str | None) -> list[str]:
+    """A cluster is its own head style, and the leaf or berry motif its stones draw (H2's two rows of four)."""
+    drawn = [f"motif:{m}" for m in spec.motifs if "leaf" in m]
+    return (["head.style"] if hs == "head.cluster" else []) + drawn
+
+
+def motif_element(spec, fit, hs, hp, id_mm: float, k_scale: float, overrides, report: list):
+    """The openwork motif or the figure of the head: (element, its template, top over the finger, footprint)."""
+    hidden = grammar()["heads"]["head.none_openwork"]
+    hp = hp or {"top_id": 0.12, "x_id": 0.6, "y_id": 0.5}
+    top = hp["top_id"] * id_mm
+    outline = None
+    if fit is not None and fit.silhouettes.get("head_top", {}).get("outline"):
+        outline = np.round(np.asarray(fit.silhouettes["head_top"]["outline"], float) / k_scale, 3).tolist()
+    figure = hs == "head.figurative"
+    template = hs or "head.none_openwork"
+    if not figure and any("butterfly" in m for m in spec.motifs):
+        template = "ornament.butterfly"  # plate-walled wings, the band's ends rising into them (cad.ornaments, track E)
+    el = Element("motif", "figure" if figure else "ornament", template, "sculpt" if figure else "ornaments",
+                 {"motifs": spec.motifs, "techniques": spec.techniques, "frame": hidden["frame"],
+                  "outline_top": outline, "top_above_finger": round(top, 3)},
+                 None, _surface("motif"), list(hidden["hidden"]),
+                 {"outline": Decision("sketch top silhouette" if outline else "designer proportions",
+                                      "sketch" if outline else "designer",
+                                      "a motif's outline is what the photo shows; its gauges are the designer's",
+                                      "grammar.yaml heads.head.none_openwork; CONV §4")})
+    # the traced outline alone is one bent wire, not the motif: only a builder that draws the motif claims it
+    if figure:
+        el.covers += ["head.style"] + [f"motif:{m}" for m in spec.motifs]
+    if template == "ornament.butterfly":
+        el.covers += ["head.style", "openwork", "technique:openwork.motif_frame"] + [f"motif:{m}" for m in spec.motifs if "butterfly" in m]
+        if (overrides or {}).get("motif_tilt") is not None:
+            el.params["tilt_deg"] = float(overrides["motif_tilt"])  # the judge's motif_pose (compare.py)
+    motif = ", ".join(spec.motifs) or "openwork"
+    report.append({"element": "motif", "photo": motif, "sketch": "top silhouette traced" if outline else "no sketch",
+                   "intent": f"{motif}: outline wire 0.6-0.65, infill 0.25-0.30, top {top:.2f} above the finger",
+                   "why": "CONV §4 gauge hierarchy"})
+    return el, template, top, (hp["x_id"] * id_mm, hp["y_id"] * id_mm)
+
+
+SIGNET_WORDS = {"octagon": "octagon", "oval": "oval", "round": "round", "circular": "round", "square": "square",
+                "rectang": "rectangle", "cushion": "cushion", "shield": None, "heart": None}
+SIGNET_OVER_ID = {"x_id": 0.62, "y_id": 0.56}  # a table's length across and along the finger when no training ring says
+
+
+def signet_element(spec, bandinfo: dict, hp: dict, id_mm: float, report: list):
+    """A signet's table (rg112, stark): its outline from the reading's words, its size from the training signets."""
+    words = " ".join([spec.notes or "", spec.piece.type, *(spec.piece.subtypes or [])]).lower()
+    said = next((k for k in SIGNET_WORDS if re.search(rf"\b{k}\w*", words)), None)
+    shape = SIGNET_WORDS[said] if said else "cushion"
+    if shape is None:
+        raise PlanGap(f"head.style = head.signet_table: no builder for a {said} table")
+    x = (hp or SIGNET_OVER_ID).get("x_id", SIGNET_OVER_ID["x_id"]) * id_mm
+    y = (hp or SIGNET_OVER_ID).get("y_id", SIGNET_OVER_ID["y_id"]) * id_mm
+    if shape in ("round", "square"):
+        x = y = math.sqrt(x * y)
+    top = max(bandinfo["tt"], (hp or {}).get("top_id", 0.0) * id_mm, SIGNET_PLATE_MM)
+    el = Element("signet", "head", "head.signet_table", "heads",
+                 {"outline": shape, "x": round(x, 3), "y": round(y, 3), "top_above_finger": round(top, 3)},
+                 None, _surface("signet_table"), ["hollowed from the finger side to a 1.4 plate, walls 0.8"],
+                 {"outline": Decision(shape, "reading" if said else "designer", f"the reading says '{said}'" if said else
+                                      "no outline in the reading: the cushion table", "DesignSpec notes")},
+                 covers=["head.style"])
+    report.append({"element": "signet", "photo": "a signet table", "sketch": "-",
+                   "intent": f"{shape} table {x:.1f} x {y:.1f}, top {top:.2f} over the finger", "why": "pairs/rg112, stark"})
+    return el, top, (x, y)
+
+
+SIGNET_PLATE_MM = 1.4  # a hollowed signet's plate under its table (seats.ROW signet_plate; rg112, stark 1.25-1.4)
+
+
+DOME_COUNT_TOL = 0.25  # a pave dome's counted melee are the ones one photo shows (its crown and one side of each
+#                        tile), a wide estimate: the dome is the reading's when it shows this near that count
+
+
+def dome_element(spec, id_mm: float, karat: int, report: list):
+    """A pave dome of tiles (engine/pave_dome.py, pairs/pavedome): the tiles are the designer's, the melee the size
+    whose visible count is nearest the reading's. Returns (element, stones, top over the finger, footprint, count
+    set or None when the dome cannot show the reading's count)."""
+    import pave_dome as PD
+    i, g = next((i, g) for i, g in enumerate(spec.stones) if g.arrangement == "pave_field")
+    p = PD.params_for(id_mm)
+    _, rep = PD.build(p, karat)
+    p = PD.replace(p, stone_d=PD.size_for_count(p, rep, g.count, hi=DOME_MELEE_MAX_MM))
+    frames, _ = PD.pave_layout(p, rep)
+    crown, _ = PD.pave_layout(p, rep, sides=False)
+    seen = len(crown) + (len(frames) - len(crown)) // 2
+    stones = [StoneIntent("round", (p.stone_d,), tuple(np.round(f[:3, 3], 4)), tuple(np.round(f[:3, 2], 4)), "pave",
+                          "dome", i) for f in frames]
+    el = Element("dome", "head", "head.dome_pave", "heads", {"stone": p.stone_d, "count": len(stones)}, None,
+                 _surface("motif"), ["tiles hollow and vented into the slits between them (engine/pave_dome.py)"],
+                 {"melee": Decision(p.stone_d, "rule", f"shows {seen} stones from one side; the photo was counted at "
+                                    f"{g.count}", "engine/pave_dome.size_for_count", photo=g.count)},
+                 covers=["head.style", "openwork", "shank.style", "technique:pave.bead_set"]
+                 + [f"motif:{m}" for m in spec.motifs if "rib" in m])
+    report.append({"element": "dome", "photo": f"a pave dome, {g.count} melee counted", "sketch": "-",
+                   "intent": f"{p.n_tiles} pave tiles over {p.arc_deg:.0f} deg, {len(stones)} x {p.stone_d}, "
+                             f"{seen} of them in view", "why": "engine/pave_dome.py (pairs/pavedome)"})
+    half = math.radians(min(90.0, p.arc_deg / 2))
+    counted = len(stones) if abs(seen - g.count) <= DOME_COUNT_TOL * g.count else None
+    return el, stones, p.height, (2 * (id_mm / 2 + p.height) * math.sin(half), p.head_width), counted
+
+
+DOME_MELEE_MAX_MM = 1.2  # the largest melee on a pave dome's tiles (three rows across the narrowest tile's crown)
 
 
 def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides: dict | None = None) -> tuple[list, list, list, dict]:
@@ -882,7 +1052,8 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
             params = {"stone": [L, W], "shape": g.shape, **{k: rec.stones[i]["setting"][k].value for k in rec.stones[i]["setting"]
                                                           if k != "builder"}, "collet_bottom_above_finger": round(girdle - pav - 0.1, 3)}
             elements.append(Element(sname, "setting", "head.bezel", "heads", params, None, _surface("collet"),
-                                    list(t.get("hidden", [])), dec))
+                                    list(t.get("hidden", [])), dec,
+                                    covers=["technique:setting.bezel_tube"] + (["head.style"] if hs == "head.bezel" else [])))
         else:
             n = g.prongs or 4  # the reading counts claws; 4 is the solitaire default (taxonomy head.prong_4)
             pt = tmpl.get("prongs", {}) if tmpl else {}
@@ -896,7 +1067,8 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                 params["rails"] = max(0, int(hr) - 1)           # under-girdle rails ...
                 params["gallery_rail"] = params["gallery_rail"] if int(hr) >= 1 else False  # ... over the foot rail
             elements.append(Element(sname, "head", "head.prong_4" if n == 4 else "head.prong_6", "heads", params, None,
-                                    _surface("prongs"), list(G["heads"]["head.prong_4"]["hidden"]), dec))
+                                    _surface("prongs"), list(G["heads"]["head.prong_4"]["hidden"]), dec,
+                                    covers=claw_covers(spec, hs, n, bool(params["gallery_rail"]))))
         footprint = (W + 2 * 0.5, L + 2 * 0.5)
         report.append({"element": sname, "photo": f"{g.shape} centre, {setting}" + (f", {g.prongs} prongs" if g.prongs else ""),
                        "sketch": (f"head top {fit.head.top_mm:.2f} above the finger (÷ scale {k_scale:.2f} = "
@@ -948,11 +1120,13 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                                      "frame_t": G["heads"]["head.halo"]["halo"]["frame_t"],
                                      "od": rec.construction["halo_od"].value if "halo_od" in rec.construction else None,
                                      "beads_per_gap": 1, "z_table": round(z, 3)},
-                                    None, _surface("halo_frame"), list(G["heads"]["head.halo"]["hidden"]), hdec))
+                                    None, _surface("halo_frame"), list(G["heads"]["head.halo"]["hidden"]), hdec,
+                                    covers=(["head.style"] if hs == "head.halo" else []) + bead_set(hg)))
             elements.append(Element("under_gallery", "gallery", "head.halo.gallery", "heads",
                                     {"frames": 2, "frame_t": float(np.mean(G["heads"]["head.halo"]["under_gallery"]["frame_t"])),
                                      "between_z": [round(r0 + bandinfo["tt"], 3), round(z - 0.6, 3)]},
-                                    None, _surface("shank"), ["open between the frames for light and weight"]))
+                                    None, _surface("shank"), ["open between the frames for light and weight"],
+                                    covers=open_gallery(spec)))
             joints.append(Joint("halo", sname, "weld", None, {"sink": 0.1}, "grammar.yaml joints.weld"))
             footprint = (2 * a + hW + 0.4, 2 * b + hW + 0.4)
             report.append({"element": "halo", "photo": f"{hg.count} x {hg.shape} {hg.setting} halo",
@@ -1042,10 +1216,11 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
         elements.append(Element("cluster", "head", "head.cluster", "heads",
                                 {"stone": [L, W], "shape": g.shape, "count": g.count, "dome_radius": round(R_dome, 3),
                                  "claws": cl["claws"], "pitch_gap": 0.06, "girdle_above_finger": round(girdle, 3)},
-                                None, _surface("cluster"), list(cl["hidden"]), dec))
+                                None, _surface("cluster"), list(cl["hidden"]), dec,
+                                covers=cluster_covers(spec, hs) + bead_set(g)))
         elements.append(Element("cluster_gallery", "gallery", "head.cluster.gallery", "heads",
                                 {"rails": "under every row", "above_finger": 0.55, "wire": 0.8}, None, _surface("shank"),
-                                ["open basket under the cluster"]))
+                                ["open basket under the cluster"], covers=open_gallery(spec)))
         joints.append(Joint("cluster_gallery", "cluster", "weld", None, {"sink": 0.1}, "grammar.yaml joints.weld"))
         joints.append(Joint("shank", "cluster_gallery", "shoulder_blend",
                             round(math.degrees(math.atan2(ext_u / 2, r0 + bandinfo["tt"])), 1),
@@ -1055,37 +1230,28 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                                   "the reading's" if fit else "no sketch"),
                        "intent": f"{g.count} x {L:.2f} x {W:.2f} {g.shape}, {how}, footprint {ext_u:.1f} x {ext_v:.1f}",
                        "why": dec["layout"].why})
-    elif hs in ("head.none_openwork", "head.figurative") or spec.openwork:
-        hp_ = hp or {"top_id": 0.12, "x_id": 0.6, "y_id": 0.5}
-        top = hp_["top_id"] * id_mm
-        footprint = (hp_["x_id"] * id_mm, hp_["y_id"] * id_mm)
-        outline = None
-        if fit is not None and fit.silhouettes.get("head_top", {}).get("outline"):
-            o = np.asarray(fit.silhouettes["head_top"]["outline"], float) / k_scale
-            outline = np.round(o, 3).tolist()
-        motif = ", ".join(spec.motifs) or "openwork"
-        if hs != "head.figurative" and any("butterfly" in m for m in spec.motifs):
-            hs = "ornament.butterfly"  # plate-walled wings, the band's ends rising into them (cad.ornaments, track E)
-        elements.append(Element("motif", "ornament" if hs != "head.figurative" else "figure",
-                                hs or "head.none_openwork", "ornaments" if hs != "head.figurative" else "sculpt",
-                                {"motifs": spec.motifs, "techniques": spec.techniques,
-                                 "frame": G["heads"]["head.none_openwork"]["frame"], "outline_top": outline,
-                                 "top_above_finger": round(top, 3)},
-                                None, _surface("motif"), list(G["heads"]["head.none_openwork"]["hidden"]),
-                                {"outline": Decision("sketch top silhouette" if outline else "designer proportions",
-                                                     "sketch" if outline else "designer",
-                                                     "a motif's outline is what the photo shows; its gauges are the designer's",
-                                                     "grammar.yaml heads.head.none_openwork; CONV §4")}))
-        if hs == "ornament.butterfly" and (overrides or {}).get("motif_tilt") is not None:
-            elements[-1].params["tilt_deg"] = float(overrides["motif_tilt"])  # the judge's motif_pose (compare.py)
+    # a figure or an openwork motif stands beside the stones, never instead of them, and never dropped for them
+    if hs in ("head.none_openwork", "head.figurative") or (spec.openwork and centre is None and not cluster and
+                                                           hs not in BUILT_WITHOUT_MOTIF and not bandinfo["open_bands"]):
+        el, hs, m_top, m_foot = motif_element(spec, fit, hs, hp, id_mm, k_scale, overrides, report)
+        elements.append(el)
         joints.append(Joint("shank", "motif", "weld", None, {"sink": 0.1}, "grammar.yaml joints.weld"))
-        report.append({"element": "motif", "photo": motif, "sketch": "top silhouette traced" if outline else "no sketch",
-                       "intent": f"{motif}: outline wire 0.6-0.65, infill 0.25-0.30, top {top:.2f} above the finger",
-                       "why": "CONV §4 gauge hierarchy"})
-    else:
+        if top is None:
+            top, footprint = m_top, m_foot
+    if hs == "head.signet_table":
+        el, top, footprint = signet_element(spec, bandinfo, hp, id_mm, report)
+        elements.append(el)
+        joints.append(Joint("shank", el.name, "shoulder_blend", None, {}, "pairs/rg112, pairs/stark"))
+    dome_count = None
+    if hs == "head.dome_pave" and not bandinfo["open_bands"] and any(g.arrangement == "pave_field" for _, g in groups):
+        el, st, top, footprint, dome_count = dome_element(spec, id_mm, int(rec.metal["karat"].value), report)
+        elements.append(el)
+        stones += st
+        joints.append(Joint("shank", el.name, "continuous", None, {}, "engine/pave_dome.py"))
+    if top is None:
         top = float(rec.head["height_above_finger"]) if "height_above_finger" in rec.head else 0.1 * id_mm
         footprint = (bandinfo["wt"], bandinfo["wt"])
-    info = {"top": top if top is not None else bandinfo["tt"], "footprint": footprint}
+    info = {"top": top, "footprint": footprint, "on_band": bool(elements), "dome_count": dome_count}
     if hs == "ornament.butterfly":  # the band stops under the wings, its two ends rise into them (a bypass)
         from cad import ornaments as O
         info["open_deg"] = O.butterfly_open_deg(id_mm)
@@ -1116,129 +1282,164 @@ def sh_profile_domed(spec) -> bool:
     return any(k in prof for k in ("d_shape", "court", "half_round", "round"))
 
 
+ROW_ARRANGEMENTS = ("row", "graduated_row", "eternity", "line", "pave_field")
+ONE_CARRIER = re.compile(r"\b(upper|top|lower|bottom|one) (band|strand|arm|wire)\b")
+
+
+def row_carriers(g, elements: list) -> list:
+    """The bands a row runs on: every arm of a split shank, or the one the reading names ("along the upper band"),
+    else the shank."""
+    arms = [e for e in elements if e.name.startswith("arm_")]
+    if not arms:
+        return [e for e in elements if e.name == "shank"]
+    said = ONE_CARRIER.search((g.setting_detail or "").lower())
+    if not said:
+        return arms
+    by_y = sorted(arms, key=lambda e: float(e.path["y"][0]))
+    return [by_y[0] if said.group(1) in ("lower", "bottom") else by_y[-1]]
+
+
+def is_half_eternity(spec) -> bool:
+    return "ring.eternity.half" in {spec.piece.type, *(spec.piece.subtypes or [])}
+
+
+def is_full_round(spec, g) -> bool:
+    """A row that runs all the way round: a full eternity (the reading's arrangement, or its piece type)."""
+    if is_half_eternity(spec):
+        return False
+    return g.arrangement == "eternity" or (g.arrangement in ("row", "line") and
+                                           "ring.eternity.full" in {spec.piece.type, *(spec.piece.subtypes or [])})
+
+
+def field_rows(count: int, d: float, w_band: float, arc_mm: float) -> int:
+    """A pave field on a band: the fewest rows side by side that hold the count over `arc_mm`, as many as the width
+    takes at most."""
+    most = max(1, int((w_band - 2 * PAVE_WALL_MM + PAVE_ROW_GAP_MM) // (d + PAVE_ROW_GAP_MM)))
+    return min(most, max(1, math.ceil(count * (d + PAVE_PITCH_ADD_MM) / arc_mm)))
+
+
+def _spiral_row(g, i: int, d: float, pitch: float, carriers: list, r0: float) -> list:
+    """Pave along each pass of a spiral across the visible front, on the helix."""
+    out = []
+    for c, n in zip(carriers, RW.split(g.count, len(carriers))):
+        th = np.asarray(c.path["theta"], float)
+        track = RW.Track(c.path, lift=-PAVE_SEAT_DROP * d)
+        prev, k = None, 0
+        for a in np.arange(max(th.min(), -SPIRAL_PAVE_DEG), min(th.max(), SPIRAL_PAVE_DEG), 0.05):
+            if k >= n:
+                break
+            p = track.point(a)
+            if prev is None or np.linalg.norm(p - prev) >= pitch:
+                out.append(StoneIntent(g.shape, (round(d, 3),), tuple(np.round(p, 4)), tuple(np.round(_radial(a), 4)),
+                                       "pave", c.name, i))
+                k, prev = k + 1, p
+    return out
+
+
+def _judged_row(g, d: float, pitch: float, start: float, bandinfo: dict, ov: dict) -> tuple[float, float, int]:
+    """The photo judge's corrections to a pave row on the band: (stone, pitch, how many per side)."""
+    w_band, r_top = float(bandinfo["wb"]), bandinfo["r0"] + bandinfo["tt"]
+    n_side = max(1, math.ceil(g.count / 2))
+    if ov.get("pave_fill"):  # the photo's pave fills the band (H6), not a 0.07 x ID guess
+        d = round(max(PAVE_MIN_MM, min(ov["pave_fill"] * w_band, w_band - 2 * PAVE_WALL_MM)), 2)
+        pitch = round(d + PAVE_PITCH_ADD_MM, 3)
+    if not (ov.get("pave_to_deg") or ov.get("pave_per_side")):
+        return d, pitch, n_side
+    to = float(ov.get("pave_to_deg") or (start + math.degrees(n_side * pitch / r_top)))
+    arc = math.radians(max(0.0, to - start)) * r_top
+    if not ov.get("pave_per_side"):
+        return d, pitch, max(1, int(arc // pitch) + 1)
+    n_side = int(ov["pave_per_side"])  # the judge counted them: that many over the arc, stones sized to fit
+    caps = [arc / n_side - PAVE_CLAW_GAP_MM, w_band - 2 * PAVE_WALL_MM]
+    if ov.get("pave_fill"):
+        caps.append(ov["pave_fill"] * w_band)
+    return round(max(PAVE_MIN_MM, min(caps)), 2), round(arc / n_side, 3), n_side
+
+
+def grade(angles: list, d: float, graduated: bool) -> list[float]:
+    """Each stone's size along a row: one size, or falling evenly from the middle to GRADE_END x at the ends."""
+    if not graduated or len(angles) < 3:
+        return [round(d, 3)] * len(angles)
+    far = max(abs(a) for a in angles)
+    return [round(d * (1 - (1 - GRADE_END) * abs(a) / far), 3) for a in angles]
+
+
 def band_stones(spec, rec, bandinfo: dict, headinfo: dict, elements: list, report: list, used: set,
-                overrides: dict | None = None) -> list:
+                overrides: dict | None = None, corrected: dict | None = None) -> list:
+    """The melee rows and fields set straight into the band (cad.rows lays them): the reading's count, exactly.
+    corrected: {group: count} of the groups the photo judge recounted (written here)."""
     ov = overrides or {}
     out = []
     r0 = bandinfo["r0"]
-    arms = [e for e in elements if e.name.startswith("arm_")]
+    split_arms = any(e.name.startswith("arm_") for e in elements)
+    shank = next(e for e in elements if e.name == "shank")
     for i, g in enumerate(spec.stones):
-        if i in used or g.arrangement not in ("row", "graduated_row", "eternity", "line", "pave_field"):
+        if i in used or g.arrangement not in ROW_ARRANGEMENTS:
             continue
         L, W = stone_dims(rec, i, g)
         d = min(L, W)
         pitch = float(rec.stones[i]["setting"]["pitch"].value) if "pitch" in rec.stones[i]["setting"] else d + 0.1
-        carriers = arms or [e for e in elements if e.name == "shank"]
-        per = g.count / (len(carriers) * (2 if spec.symmetry == "mirror" or g.arrangement != "eternity" else 1))
-        n_side = max(1, int(round(per)))
-        start = math.degrees(math.atan2(headinfo["footprint"][0] / 2 + 0.3, r0 + bandinfo["tt"])) + 2
-        if ov.get("pave_fill") and not arms:  # the judge: the photo's pave fills the band (H6), not a 0.07 x ID guess
-            wband = float(bandinfo["wb"])
-            d = round(max(PAVE_MIN_MM, min(ov["pave_fill"] * wband, wband - 2 * PAVE_WALL_MM)), 2)
-            L = W = d
-            pitch = round(d + 0.05, 3)
-        if (ov.get("pave_to_deg") or ov.get("pave_per_side")) and not arms:  # ... runs this far round, this many
-            import dataclasses
-            to = float(ov.get("pave_to_deg") or (start + math.degrees(n_side * pitch / (r0 + bandinfo["tt"]))))
-            arc = math.radians(max(0.0, to - start)) * (r0 + bandinfo["tt"])
-            if ov.get("pave_per_side"):  # the judge counted them: that many over the arc, stones sized to fit
-                n_side = int(ov["pave_per_side"])
-                wband = float(bandinfo["wb"])
-                d_fit = arc / max(1, n_side) - PAVE_CLAW_GAP_MM  # French pave: a V claw between neighbours
-                caps = [d_fit, wband - 2 * PAVE_WALL_MM] + ([ov["pave_fill"] * wband] if ov.get("pave_fill") else [])
-                d = round(max(PAVE_MIN_MM, min(caps)), 2)
-                L = W = d
-                pitch = round(arc / max(1, n_side), 3)
-            else:
-                n_side = max(1, int(arc // pitch) + 1)
-            g = dataclasses.replace(g, count=n_side * 2)
-        if bandinfo.get("layout") == "rows":  # stacked rows have no head between them: pave from the top of each row
-            start = math.degrees(math.atan2(pitch / 2, r0 + bandinfo["tt"]))
-        placed = 0
-        if bandinfo.get("layout") == "spiral":  # pave along each pass across the visible front, on the helix
-            per_pass = int(math.ceil(g.count / len(carriers)))
-            a = start = -SPIRAL_PAVE_DEG
-            for c in carriers:
-                th = np.asarray(c.path["theta"], float)
-                def at(a_):
-                    r_ = r0 + float(np.interp(a_, th, c.path["t"])) - 0.15 * d
-                    return _radial(a_) * r_ + np.array([0, float(np.interp(a_, th, c.path["y"])), 0])
-                lo, hi = max(th.min(), -SPIRAL_PAVE_DEG), min(th.max(), SPIRAL_PAVE_DEG)
-                span = np.arange(lo, hi, 0.05)
-                prev, k = None, 0
-                for a in span:
-                    if placed >= g.count or k >= per_pass:
-                        break
-                    p = at(a)
-                    if prev is None or np.linalg.norm(p - prev) >= pitch:
-                        out.append(StoneIntent(g.shape, (round(d, 3),), tuple(np.round(p, 4)), tuple(np.round(_radial(a), 4)),
-                                               "pave", c.name, i))
-                        placed, k, prev = placed + 1, k + 1, p
-            end = SPIRAL_PAVE_DEG
-            used.add(i)
-            report.append({"element": f"stones[{i}] {g.role}", "photo": f"{g.count} x {g.shape} {g.setting} {g.arrangement}",
+        carriers = row_carriers(g, elements)
+        used.add(i)
+        photo = f"{g.count} x {g.shape} {g.setting} {g.arrangement}" + (f" ({g.setting_detail})" if g.setting_detail else "")
+        if bandinfo.get("layout") == "spiral":
+            laid = _spiral_row(g, i, d, pitch, carriers, r0)
+            out += laid
+            report.append({"element": f"stones[{i}] {g.role}", "photo": photo,
                            "sketch": "melee rows are below the sketch's resolution",
-                           "intent": f"{placed} x {d:.2f} at pitch {pitch:.2f} along {len(carriers)} spiral passes, "
+                           "intent": f"{len(laid)} x {d:.2f} at pitch {pitch:.2f} along {len(carriers)} spiral passes, "
                                      f"-{SPIRAL_PAVE_DEG:.0f}..{SPIRAL_PAVE_DEG:.0f} deg across the front",
                            "why": "CONV §3 pave pitch; the front of every pass, as the photo"})
             continue
-        rows = int(ov.get("pave_rows") or 1) if not arms else 1
-        offs = [0.0]
-        if rows > 1:  # the judge: rows side by side across the band (H6's two), staggered by half a pitch
-            wband = float(bandinfo["wb"])
-            d = round(max(PAVE_MIN_MM, min(d, (wband - 2 * PAVE_WALL_MM - (rows - 1) * PAVE_ROW_GAP_MM) / rows)), 2)
-            L = W = d
-            pitch = max(pitch, d + 0.05)
-            offs = [(k - (rows - 1) / 2) * (d + PAVE_ROW_GAP_MM) for k in range(rows)]
-            import dataclasses
-            g = dataclasses.replace(g, count=n_side * 2 * rows)
-        domed = sh_profile_domed(spec)
-        for c in carriers:
-            th = np.asarray(c.path["theta"], float)
-            for k, oy in enumerate(offs):
-                for side in ((+1, -1) if g.arrangement != "eternity" else (+1,)):
-                    def dome(a_):
-                        """The band surface off centre: (drop, tilt) on a D / court dome (an ellipse over the width)."""
-                        t_ = float(np.interp(a_, th, c.path["t"]))
-                        w_ = max(float(np.interp(a_, th, c.path["w"])), 1e-6)
-                        if not domed or abs(oy) < 1e-9:
-                            return 0.0, 0.0
-                        u = min(0.95, abs(2 * oy / w_))
-                        z = math.sqrt(1 - u * u)
-                        hd = DOME_OVER_T * t_  # the dome's own height (the built D section, measured on H6)
-                        slope = hd * (4 * abs(oy) / w_ ** 2) / z  # dz/dy of z = hd sqrt(1 - (2y/w)^2)
-                        return hd * (1 - z), math.copysign(math.atan(slope), oy)
-
-                    def at(a_):
-                        t_ = float(np.interp(a_, th, c.path["t"]))
-                        drop, _ = dome(a_)
-                        r_ = r0 + t_ - drop - 0.15 * d  # seat: table just under the surface, on the dome off centre
-                        y_ = float(np.interp(a_, th, c.path["y"])) * (side if c.path.get("mirror") == "anti" else 1)
-                        return _radial(side * a_) * r_ + np.array([0, y_ + oy, 0])
-
-                    def normal(a_):  # the stone faces the dome's own surface (radial seats cut into the side wall)
-                        _, tilt = dome(a_)
-                        n_ = _radial(side * a_) * math.cos(tilt) + np.array([0, math.sin(tilt), 0])
-                        return n_ / np.linalg.norm(n_)
-                    a, prev = start + (k % 2) * math.degrees(0.5 * pitch / (r0 + bandinfo["tt"])), None
-                    for _ in range(n_side):
-                        if placed >= g.count:
-                            break
-                        while prev is not None and np.linalg.norm(at(a) - prev) < pitch and a < 360:
-                            a += 0.05  # the next seat one pitch (chord) from the last, on the band's own curve
-                        p = at(a)
-                        out.append(StoneIntent(g.shape, (round(d, 3),), tuple(np.round(p, 4)), tuple(np.round(normal(a), 4)),
-                                               "pave", c.name, i))
-                        placed += 1
-                        prev = p
-        end = a if placed else start
-        used.add(i)
-        report.append({"element": f"stones[{i}] {g.role}", "photo": f"{g.count} x {g.shape} {g.setting} {g.arrangement}"
-                       + (f" ({g.setting_detail})" if g.setting_detail else ""),
+        full = is_full_round(spec, g)
+        beside_head = headinfo.get("on_band") and bandinfo.get("layout") != "rows" and not full
+        start = (math.degrees(math.atan2(headinfo["footprint"][0] / 2 + 0.3, r0 + bandinfo["tt"])) + 2
+                 if beside_head else None)
+        count = g.count
+        if not split_arms and beside_head and any(ov.get(k) for k in ("pave_fill", "pave_to_deg", "pave_per_side")):
+            d, pitch, n_side = _judged_row(g, d, pitch, start, bandinfo, ov)
+            count = 2 * n_side
+        n_rows = int(ov.get("pave_rows") or g.rows or 1) if not split_arms else 1
+        if ov.get("pave_rows") and not split_arms:
+            count *= n_rows
+        w_band = float(bandinfo["wb"])
+        if g.arrangement == "pave_field" and not split_arms and n_rows == 1:
+            arc = 2 * math.radians(RW.CENTRED_END_DEG - (start or 0.0)) * (r0 + bandinfo["tt"])
+            n_rows = field_rows(count, d, w_band, arc)
+        if n_rows > 1:  # rows side by side across the band (H6's two), staggered by half a pitch
+            d = round(max(PAVE_MIN_MM, min(d, (w_band - 2 * PAVE_WALL_MM - (n_rows - 1) * PAVE_ROW_GAP_MM) / n_rows)), 2)
+            pitch = max(pitch, d + PAVE_PITCH_ADD_MM)
+        if count != g.count and corrected is not None:
+            corrected[i] = count
+        lines = [(c, (k - (n_rows - 1) / 2) * (d + PAVE_ROW_GAP_MM), k) for c in carriers for k in range(n_rows)]
+        shares = RW.split(count, len(lines))
+        where = {"start": start, "full": full}
+        tracks = [RW.Track(c.path, oy, sh_profile_domed(spec), -PAVE_SEAT_DROP * d) for c, oy, _ in lines]
+        fit = min(RW.fitting_pitch(t, n, pitch, PAVE_MIN_MM + PAVE_PITCH_ADD_MM, **where)
+                  for t, n in zip(tracks, shares) if n)
+        if fit < pitch:  # the count is what the photo shows: the stones step down until it fits
+            d, pitch = round(min(d, max(PAVE_MIN_MM, fit - PAVE_PITCH_ADD_MM)), 2), fit
+        ends = [0.0]
+        placed = 0
+        for (c, _oy, k), t, n in zip(lines, tracks, shares):
+            shift = (k % 2) * math.degrees(0.5 * pitch / (r0 + bandinfo["tt"]))
+            angles = RW.lay(t, n, pitch, **{**where, "start": None if start is None else start + shift})
+            if start is None and shift:  # a staggered row beside a centred one, or round the ring
+                angles = [a + shift for a in angles]
+            for a, size in zip(angles, grade(angles, d, g.arrangement == "graduated_row")):
+                out.append(StoneIntent(g.shape, (size,), tuple(np.round(t.point(a), 4)),
+                                       tuple(np.round(t.normal(a), 4)), "flush" if g.setting == "flush" else "pave",
+                                       c.name, i))
+            placed += len(angles)
+            ends += [abs(a) for a in angles]
+        if g.setting == "pave":  # the pave the reading's shank.pave and pave.bead_set name
+            shank.covers += ["technique:pave.bead_set"] + (["shank.style"] if shank.template == "shank.pave" else [])
+        report.append({"element": f"stones[{i}] {g.role}", "photo": photo,
                        "sketch": "melee rows are below the sketch's resolution",
-                       "intent": f"{placed} x {d:.2f} at pitch {pitch:.2f} on {len(carriers)} wire(s), "
-                                 f"{start:.0f}-{end:.0f} deg from the head, both sides",
-                       "why": "CONV §3 pave pitch = stone + 0.05; grammar.yaml shanks.shank.pave"})
+                       "intent": f"{placed} of {count} x {d:.2f} at pitch {pitch:.2f} in {len(lines)} row(s), "
+                                 + ("all the way round" if full else f"{start:.0f}-{max(ends):.0f} deg from the head, "
+                                    "both sides" if start is not None else f"through the top to {max(ends):.0f} deg"),
+                       "why": "the reading's count; CONV §3 pave pitch = stone + 0.05; grammar.yaml shanks.shank.pave"})
     return out
 
 
@@ -1291,7 +1492,10 @@ def motif_stones(spec, rec, bandinfo, elements, report, used, fit=None, override
                                      {"petals": per - 1, "petal_stone": dp, "petal_line": line,
                                       "centre": tuple(np.round(ctr, 3)),
                                       "carrier": c.name, "theta_deg": round(a, 1), "beads": "shared, 1 per petal gap"},
-                                     None, _surface("motif"), ["a through-hole under every petal stone (CONV §3)"]))
+                                     None, _surface("motif"), ["a through-hole under every petal stone (CONV §3)"],
+                                     covers=["technique:pave.bead_set", "openwork"]
+                                     + (["head.style"] if spec.head and spec.head.style == "head.none_openwork" else [])
+                                     + [f"motif:{m}" for m in spec.motifs if "flower" in m or "petal" in m]))
             used.add(i)
             report.append({"element": "flowers", "photo": f"{g.count} stones as {n_fl} flowers ({g.setting_detail})",
                            "sketch": "flower positions not resolved by the sketch",
@@ -1300,6 +1504,18 @@ def motif_stones(spec, rec, bandinfo, elements, report, used, fit=None, override
                                      "deg on alternating wires",
                            "why": "the reading's motif; a petal is a line of stones (founder's review of W1: the "
                                   "reading's '1 stone per petal' is each line); CONV §3 pitch"})
+        elif g.arrangement == "outline" and any(e.template == "ornament.butterfly" for e in elements):
+            from cad import ornaments as O
+            motif = next(e for e in elements if e.name == "motif")
+            motif.covers += bead_set(g)
+            size, _, pts = O.butterfly_pave(g.count, d)
+            z = r0 + motif.params["top_above_finger"] - PAVE_SEAT_DROP * size
+            out += [StoneIntent(g.shape, (size,), (round(float(x), 4), round(float(y), 4), round(z, 4)), (0, 0, 1),
+                                "pave", "motif", i) for x, y in pts]
+            used.add(i)
+            report.append({"element": f"stones[{i}] outline", "photo": f"{g.count} x {g.shape} on the outline",
+                           "sketch": "-", "intent": f"{len(pts)} x {size:.2f} along one side's two wings",
+                           "why": "the reading's count; cad.ornaments.butterfly_pave"})
         elif g.arrangement == "outline":
             motif = next((e for e in elements if e.name == "motif"), None)
             o = np.asarray(motif.params["outline_top"], float) if motif and motif.params.get("outline_top") else None
@@ -1311,6 +1527,8 @@ def motif_stones(spec, rec, bandinfo, elements, report, used, fit=None, override
             if fit is not None:
                 xs = [s_.position[0] for s_ in fit.stones if s_.group == i]
                 side = -1.0 if xs and float(np.mean(xs)) < 0 else 1.0
+            if motif is not None:
+                motif.covers += bead_set(g)
             o = o * [side, 1.0]
             on = o[:, 0] > 0.3 * float(np.max(o[:, 0]))
             closed = bool(on.all())
@@ -1321,8 +1539,11 @@ def motif_stones(spec, rec, bandinfo, elements, report, used, fit=None, override
             seg = np.linalg.norm(np.diff(half, axis=0), axis=1)
             cum = np.r_[0, np.cumsum(seg)]
             n = g.count
-            pitch = d + 0.05  # CONV §3: stone pitch = stone + 0.05; the outline holds what it holds
-            n = min(n, int(cum[-1] // pitch) + (0 if closed else 1)) if cum[-1] > 0 else n
+            pitch = d + PAVE_PITCH_ADD_MM
+            spaces = n if closed else max(1, n - 1)
+            if cum[-1] < spaces * pitch:  # the count is what the photo shows: the stones step down until it fits
+                pitch = max(PAVE_MIN_MM + PAVE_PITCH_ADD_MM, cum[-1] / spaces - 0.02)
+                d = round(min(d, pitch - PAVE_PITCH_ADD_MM), 3)
             fine = np.linspace(0, cum[-1], max(2, int(cum[-1] / 0.01)))
             xy = np.c_[np.interp(fine, cum, half[:, 0]), np.interp(fine, cum, half[:, 1])]
             picks = [0]
@@ -1354,7 +1575,7 @@ def ornaments(spec, bandinfo, elements, joints, report):
     out = []
     techs = set(spec.techniques)
     carriers = [e for e in elements if e.name.startswith("arm_")] or [e for e in elements if e.name == "shank"]
-    if any(t.startswith("twisted_wire") for t in techs):
+    if "twisted_wire.rope" in techs:
         for c in carriers:
             wire = round(max(0.5, 0.45 * float(np.min(c.path["w"]))), 3)
             if c.params.get("rope"):  # a rope shoulder: the rope is the wire's whole width (strands Ø wire / 2)
@@ -1362,7 +1583,7 @@ def ornaments(spec, bandinfo, elements, joints, report):
             out.append(Element(f"rope_{c.name}", "ornament", "ornament.rope", "ornaments",
                                {"carrier": c.name, "strands": 2, "wire_d": wire, "twist_pitch": round(2.5 * wire, 3),
                                 "from_deg": 0, "to_deg": bandinfo["fork"] or 90},
-                               c.path, _surface("rope")))
+                               c.path, _surface("rope"), covers=["technique:twisted_wire.rope"]))
             joints.append(Joint(c.name, f"rope_{c.name}", "weld", None, {"sink": G["joints"]["weld"]["sink"]},
                                 "grammar.yaml joints.weld"))
         report.append({"element": "rope", "photo": ", ".join(sorted(t for t in techs if t.startswith("twisted"))),
@@ -1866,7 +2087,7 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     the photo-vs-CAD judge's corrections (engine/cad/compare.py: layout, turns, arms, motifs, petals, petal_line)."""
     import recommend as R
     if spec.piece.category != "ring":
-        raise NotImplementedError("design intent covers rings first (FULL_CAD.md order of delivery)")
+        raise PlanGap(f"piece.category = {spec.piece.category}: the CAD library builds rings only")
     filled: list = []
     spec = reimagine(spec, filled)
     if id_mm is None and us_size is None:
@@ -1919,15 +2140,17 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     jts += hjts
     used = {s.group for s in hst}
     stones = list(hst)
-    stones += band_stones(spec, rec, binfo, hinfo, els, report, used, overrides)
+    corrected = {s.group: hinfo["dome_count"] for s in hst if hinfo["dome_count"] and s.part == "dome"}
+    stones += band_stones(spec, rec, binfo, hinfo, els, report, used, overrides, corrected)
     ms, extra = motif_stones(spec, rec, binfo, els, report, used, fit, overrides)
     stones += ms
     els += extra
     els += ornaments(spec, binfo, els, jts, report)
-    for i, g in enumerate(spec.stones):
-        if i not in used and not any(s.group == i for s in stones):
-            it.notes.append(f"stones[{i}] ({g.role} {g.arrangement}) has no layout rule yet: left to the builder")
     it.elements, it.joints, it.stones = els, jts, stones
+    flowers = {s.group for s in ms if s.part.startswith("flower_")}  # a read petal is a line of stones (PETAL_LINE_STONES)
+    corrected.update({i: sum(s.group == i for s in ms) for i in flowers})
+    it.counts = coverage.counts(spec, stones, corrected)
+    it.missing = coverage.gaps(spec, els, it.counts)
     it.archetype = arch
     motif_outlines(it, spec, report)
     complete_sides(it, spec, report)

@@ -169,6 +169,11 @@ def _profile_points(w, t, profile, edge):
         # left sharp, W1's and W2's D bands came out sharper than their intent's surface.edge_radius
         poly = outer + inner
         return _round_corners(poly, min(edge, 0.3 * min(w, ts)), only={len(outer), len(poly) - 1}), 0.0
+    if profile == 'flat_court':  # flat outside, the comfort dome inside
+        dome = S.PROFILE['comfort_dome']
+        inner = [(dome * x * x, x * w / 2) for x in np.linspace(1.0, -1.0, 21)]
+        poly = [(t, -w / 2), (t, w / 2)] + inner
+        return _round_corners(poly, min(edge, 0.3 * min(w, t - dome)), only={0, 1, 2, len(poly) - 1}), 0.0
     raise ValueError(f'unknown profile {profile!r}; one of {S.SECTIONS}')
 
 
