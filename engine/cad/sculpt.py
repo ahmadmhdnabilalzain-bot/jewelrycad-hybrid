@@ -1562,13 +1562,17 @@ def open_heavy_back(mesh: trimesh.Trimesh, karat: int, ring: bool) -> tuple[trim
     """Open a heavy figure from its concealed side to save gold (KNOWDATA-08; GROUP_figurative §4.5): the finger
     side of a ring, the flat back of anything else. lighten.open_back keeps the karat's recommended wall (1.25 mm in
     18k) under every visible face, leaves the sizing segment solid and never makes a sealed hollow. `mesh` must be
-    the whole piece: a cavity cut into one region of it could be sealed by the union. Returns (mesh, report)."""
+    the whole piece: a cavity cut into one region of it could be sealed by the union. An opening that castability
+    rates worse than the solid figure is not made: thick pads joined by the thin roof each need their own feeder
+    (CB05: 19 against 9). Returns (mesh, report)."""
     import lighten
     pitch = max(lighten.RULES["pitch"], (np.prod(mesh.extents) / OPEN_BACK_VOXELS) ** (1 / 3))
     field_ = lighten.prepare(mesh, "ring" if ring else None, pitch=pitch, classify=_classify_on_copy)
     res = lighten.lighten(field_, "open_back", karat=f"{karat}k", version="recommended")
     opened = not res.checks.get("fallback") and res.volume_mm3 < res.volume_in_mm3
-    report = {"opened": opened, "wall_floor_mm": res.params["wall"], "least_wall_mm": res.checks.get("min_wall_mm"),
+    rejected = opened and not lighten._cast_ok(field_, res)  # the gate lighten.versions() uses
+    opened = opened and not rejected
+    report = {"opened": opened, "rejected_for_castability": rejected, "wall_floor_mm": res.params["wall"], "least_wall_mm": res.checks.get("min_wall_mm"),
               "saved_frac": round(res.saved_frac, 3) if opened else 0.0, "checks": res.checks}
     return (lighten.to_trimesh(res.manifold) if opened else mesh), report
 
