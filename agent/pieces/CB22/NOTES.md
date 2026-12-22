@@ -1,4 +1,4 @@
-1. State: castable by the sign-off on the written files, nothing failing. This round has not been judged by fresh readers yet; the look still differs from the photo (lines 7 to 9).
+1. State: castable by the sign-off on the written files, nothing failing. Judged the same piece by 2 of 3 readers (agent/JUDGE.md), so it is closed; the look still differs in the ways of lines 7 to 9.
 2. Machines: four of ten pattern machines say yes (DWS XFAB, Solidscape S300, ProJet MJP 2500W, Flashforge WaxJet 530). All ten casting machines say yes, but only from printed resin; wax is refused for fine wire. So the one real route is XFAB resin. Form 4 said yes to the round before and says no now: detail under 0.1 mm on a neck scale and one narrow notch in the milgrain of the dark stone's collet.
 3. Heads: the scales are separate plates now, laid as a net traced on the enlarged photo; each plate has its own height so it overlaps the next, with a parting line between. About twenty plates per half head, a row of raised lip plates to the snout, a smooth muzzle with a small nostril.
 4. Stones: 56 in all. Behind the dark stones 24 on one head and 22 on the other, packed close and held by shared beads, at most 1.15 mm and smaller toward the point; 2 in each V, 2 eyes per head, 2 dark lozenges. The places are packed to fill the field, not read stone by stone from the photo.
@@ -11,9 +11,9 @@
 
 ## Next
 
-- Last tally (agent/JUDGE.md) is for the version before this one: 0 of 3. This round answers its two main points, the scales and the stone fields; it needs three fresh readers.
+- Closed: 2 of 3 readers say same piece. The one who did not named the lobed collar behind each dark stone (ragged outline, lobes and rim do not read); all three call that collar, the tail's rim and the scales weak. Nothing is running.
 - Tried and no good: scale lines cut into the clay (read as cracks); filling narrow crevices with small balls (ruined the scales); many fine scales (grooves too narrow); black floor under the small stones (read as dirt); deep parting lines with strongly tilted plates (notched outline); the V's second stone nearer the tip (sinks into the metal).
 - The photo stone finder from proof session 02 could not be used: its branch was not on the remote when fetched.
-- Next step if the readers still object: old rose cuts instead of brilliants for the small stones, a darker lozenge with facets meeting at the points, a cleaner and slightly wider rail round the collar.
+- If it is reopened: old rose cuts instead of brilliants for the small stones, a darker lozenge with facets meeting at the points, a cleaner and slightly wider rail round the collar.
 - To win Form 4 back: close the narrow notch in the collet's milgrain and thicken the finest edge on the neck scales.
 - Camera: fitted from the photo by bench.camera; look at picture A of bench.judging.pack before judging.

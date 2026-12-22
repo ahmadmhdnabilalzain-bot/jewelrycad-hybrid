@@ -906,5 +906,14 @@
     "stone_in_place": "no source"
    }
   }
+ },
+ "judged": {
+  "same_piece": true,
+  "yes": 2,
+  "of": 3,
+  "main_wrong": [
+   "white lobed collar behind each dark stone: ragged outline, separate lobes and rim do not read (1 of 3 readers)"
+  ],
+  "by": "agent/JUDGE.md card, three fresh readers"
  }
 }
