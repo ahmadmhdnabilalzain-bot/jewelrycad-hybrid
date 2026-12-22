@@ -11,7 +11,7 @@ import { engineMode, engineSecret, numberFromEnv, repo } from "./config";
 import { Refusal } from "./http";
 import { takeEngineRun } from "./limits";
 import { log, logError } from "./log";
-import { createRecord, filePath, loadByRef, updateJob } from "./store";
+import { createRecord, filePath, updateJob } from "./store";
 import type { Job, Stage } from "./types";
 
 export type EngineRun = { id: string; ref: string; stage: Stage; attempt: number };
@@ -93,13 +93,10 @@ const RUNNING = { analyze: "analyzing", variations: "varying", build: "building"
 /**
  * Start a stage. `prepare` checks that the job may move on (throwing a Refusal if not), records the customer's
  * choices and names the stage. The attempt is claimed in the same atomic write, so of two parallel requests one
- * starts the engine and the other is refused; the engine is only called after the claim.
+ * starts the engine and the other is refused. Only then is the run counted and the engine called; when either says no,
+ * the job goes back to where it was.
  */
 export async function startStage(ref: string, prepare: (job: Job) => Stage): Promise<Job> {
-  const seen = await loadByRef(ref);
-  if (!seen) throw new Refusal("We couldn't find this design.", 404);
-  await takeEngineRun(prepare(structuredClone(seen)));
-
   const id = randomUUID();
   let before!: Job;
   let stage!: Stage;
@@ -113,6 +110,7 @@ export async function startStage(ref: string, prepare: (job: Job) => Stage): Pro
   if (!job) throw new Refusal("We couldn't find this design.", 404);
 
   try {
+    await takeEngineRun(stage, job.client);
     await createRecord(runPath(id), { id, ref, stage, attempt: job.attempt } satisfies EngineRun);
     if (engineMode() === "github") await dispatchWorkflow(id);
     log("stage_started", { job: ref, stage, attempt: job.attempt, run: id });
@@ -126,6 +124,7 @@ export async function startStage(ref: string, prepare: (job: Job) => Stage): Pro
       Object.assign(j, before, { attempt: j.attempt, payment: j.payment });
       for (const k of Object.keys(j) as (keyof Job)[]) if (!(k in before) && k !== "payment") delete j[k];
     });
+    if (e instanceof Refusal) throw e;
     throw new Refusal("We couldn't start right now. Please try again in a minute.", 502);
   }
 }

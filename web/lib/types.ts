@@ -132,6 +132,8 @@ export type Job = {
   id: string;
   /** The internal name (store.ts refOf): storage, logs, Stripe. */
   ref: string;
+  /** Who started it, as a hash (limits.ts clientKey): the engine runs of this design count towards their daily share. */
+  client: string;
   createdAt: number;
   updatedAt: number;
   status: JobStatus;

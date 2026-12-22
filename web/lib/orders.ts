@@ -18,13 +18,14 @@ export const MAX_RETRIES = 3;
 
 export type Photo = { name: string; type: string; data: Buffer };
 
-export async function startDesign(photo: Photo, piece: PieceType, size: MainSize): Promise<Job> {
+export async function startDesign(client: string, photo: Photo, piece: PieceType, size: MainSize): Promise<Job> {
   const id = randomUUID();
   const ref = refOf(id);
   const now = Date.now();
   const job: Job = {
     id,
     ref,
+    client,
     createdAt: now,
     updatedAt: now,
     status: "analyzing",

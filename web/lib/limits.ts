@@ -10,7 +10,7 @@ import { Refusal } from "./http";
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** The caller's address, hashed: we count visitors, we don't keep their addresses. Vercel sets these headers itself. */
-function clientKey(req: Request): string {
+export function clientKey(req: Request): string {
   const h = req.headers;
   const ip = h.get("x-vercel-forwarded-for") ?? h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
   return createHmac("sha256", engineSecret()).update(`${today()}:${ip}`).digest("hex").slice(0, 24);
@@ -34,10 +34,15 @@ export async function takeClientTurn(req: Request, what: "designs" | "reports"):
     throw new Refusal("You've reached today's limit. Your designs are saved at their links; please come back tomorrow.", 429);
 }
 
-/** One more engine run today, over all customers. `build` is the expensive one and has its own, lower cap. */
-export async function takeEngineRun(stage: "analyze" | "variations" | "build"): Promise<void> {
-  const cap = stage === "build" ? numberFromEnv("MAX_BUILDS_PER_DAY", 40) : numberFromEnv("MAX_RUNS_PER_DAY", 200);
-  if (await take(stage === "build" ? "all-builds" : "all-runs", cap)) return;
-  await raiseAlert("daily_limit_reached", `${today()}-${stage === "build" ? "builds" : "runs"}`);
+/**
+ * One more engine run today for a job that has just claimed it. `build` is the expensive one: it has its own, lower
+ * cap, and the visitor who started the design (`client`) may use only a share of it.
+ */
+export async function takeEngineRun(stage: "analyze" | "variations" | "build", client: string): Promise<void> {
+  const build = stage === "build";
+  if (build && !(await take(`builds-${client}`, numberFromEnv("MAX_BUILDS_PER_CLIENT_PER_DAY", 12))))
+    throw new Refusal("You've reached today's limit. Everything you've entered is saved; please come back tomorrow.", 429);
+  if (await take(build ? "all-builds" : "all-runs", build ? numberFromEnv("MAX_BUILDS_PER_DAY", 40) : numberFromEnv("MAX_RUNS_PER_DAY", 200))) return;
+  await raiseAlert("daily_limit_reached", `${today()}-${build ? "builds" : "runs"}`);
   throw new Refusal("We're fully booked for today. Please try again tomorrow; everything you've entered is saved.", 503);
 }

@@ -1,7 +1,7 @@
 import { route, readForm, Refusal } from "@/lib/http";
 import { IMAGE_TYPES } from "@/lib/images";
 import { toPublic } from "@/lib/jobs";
-import { takeClientTurn } from "@/lib/limits";
+import { clientKey, takeClientTurn } from "@/lib/limits";
 import { startDesign } from "@/lib/orders";
 import { parseSize } from "@/lib/sizes";
 import { PIECE_TYPES, type PieceType } from "@/lib/types";
@@ -30,6 +30,6 @@ export const POST = route("jobs.create", async (req) => {
   if ("error" in size) throw new Refusal(size.error, 400);
 
   await takeClientTurn(req, "designs");
-  const job = await startDesign({ name: `photo.${ext}`, type: photo.type, data: Buffer.from(await photo.arrayBuffer()) }, piece, size);
+  const job = await startDesign(clientKey(req), { name: `photo.${ext}`, type: photo.type, data: Buffer.from(await photo.arrayBuffer()) }, piece, size);
   return Response.json(toPublic(job), { status: 201 });
 });

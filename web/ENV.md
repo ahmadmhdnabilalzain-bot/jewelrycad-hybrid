@@ -34,6 +34,7 @@ The engine also needs `ANTHROPIC_API_KEY` and `TRIPO_API_KEY` as GitHub Actions 
 | `ENGINE_MAX_SECONDS` | `2700` | No new build attempt starts after this many seconds |
 | `MAX_DESIGNS_PER_CLIENT_PER_DAY` | `10` | Designs one visitor (IP address) may start in a day |
 | `MAX_REPORTS_PER_CLIENT_PER_DAY` | `10` | Casting reports one visitor may send in a day |
+| `MAX_BUILDS_PER_CLIENT_PER_DAY` | `12` | Builds one visitor may use in a day, change rounds and retries included |
 | `MAX_RUNS_PER_DAY`, `MAX_BUILDS_PER_DAY` | `200`, `40` | Engine runs, and builds, for all visitors together: the most a day can cost |
 | `GITHUB_REPO`, `ENGINE_WORKFLOW`, `ENGINE_REF` | this repository, `engine.yml`, `main` | What the app starts |
 | `ALLOW_MOCK_PAYMENTS` | off | `1` = a pay button without Stripe. Development and tests only |

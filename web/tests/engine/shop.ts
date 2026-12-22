@@ -64,8 +64,8 @@ export const getJob = async (request: APIRequestContext, id: string) => (await r
 export const SPEC = { piece: { type: "ring.solitaire" }, marker: "read from the photo" };
 export const ANALYSIS = { piece_type: "ring", summary: "A yellow gold ring.", has_stones: true, stone_options: [{ stone_type: "cz", name: "CZ" }], weights: {}, spec: SPEC };
 
-export async function readPhoto(request: APIRequestContext): Promise<{ id: string }> {
-  const res = await createJob(request, "ring", undefined, newVisitor());
+export async function readPhoto(request: APIRequestContext, visitor = newVisitor()): Promise<{ id: string }> {
+  const res = await createJob(request, "ring", undefined, visitor);
   expect(res.status()).toBe(201);
   const job = await res.json();
   expect((await report(request, await lastRun(), { status: "done", result: ANALYSIS })).status()).toBe(200);
