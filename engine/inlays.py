@@ -1140,7 +1140,7 @@ def stone_setting(st: StonePlan, karat: int = 18) -> tuple[seats.Setting, export
         s = seats.prong_head(L, frame, **kw)
         s.cutters.insert(0, _place(_prism(_cs(outline, hold.get("prong_d", 0.6) + 0.3), 0.0, clear), st.centre, x, y, n))
         seat_frame = s.meta["seat_frame"]
-        girdle = seat_frame[:3, 3] + seat_frame[:3, 2] * seats.girdle_height(L, "seat")
+        girdle = seat_frame[:3, 3] + seat_frame[:3, 2] * seats.girdle_level("round", L)
         gem = export.Stone("round", (L,), tuple(girdle), tuple(n), "prong", tuple(x), **_gem_kw(rules))
         meta.update(seat_z=float(seat_frame[:3, 3] @ n - st.centre @ n), prong_d=s.meta["prong_d"])
         return s, gem, meta

@@ -27,8 +27,8 @@ from __future__ import annotations
 
 import base64
 import hashlib
-import io
 import json
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -292,6 +292,10 @@ class SessionProvider:
         path.write_text(json.dumps(data, indent=1, sort_keys=True))
 
 
+class Refused(RuntimeError):
+    """The live judge will not answer this sheet: asking again changes nothing."""
+
+
 class AnthropicProvider:
     """Launch judge: the same questions through the API (ANTHROPIC_API_KEY). Not used in development."""
 
@@ -317,9 +321,26 @@ class AnthropicProvider:
                 {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": img}},
                 {"type": "text", "text": text}]}])
         if getattr(resp, "stop_reason", None) == "refusal":
-            raise RuntimeError("the API judge refused the sheet")
+            raise Refused("the API judge refused the sheet")
         ans = json.loads(next(b.text for b in resp.content if b.type == "text"))
         return {**ans, "judge": "anthropic-v3", "judge_id": f"anthropic-v3:{self.model}:{getattr(resp, 'id', '')}"}
+
+
+def ask(judge, design: str, rnd: int, sheet_path, digest: str, waits=None, sleep=time.sleep) -> dict:
+    """The judge's answer. A live judge that cannot be reached or answers half is asked again after each of `waits`
+    (default judge.WAITS): an outage says nothing about the piece. A missing recorded answer and a refusal stand."""
+    if waits is None:
+        from judge import WAITS as waits
+    for wait in (*waits, None):
+        try:
+            return judge.answer(design, rnd, sheet_path, digest)
+        except (Pending, Refused):
+            raise
+        except Exception as e:  # noqa: BLE001 - whatever the client raises
+            if wait is None:
+                raise
+            print(f"compare: the judge gave no answer ({e!r:.200}); asked again in {wait} s")
+            sleep(wait)
 
 
 def migrate_unverified(path=ANSWERS) -> int:
