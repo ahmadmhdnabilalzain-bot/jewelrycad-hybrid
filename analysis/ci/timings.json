@@ -13,7 +13,7 @@
   "engine/cad/test_plan.py": 51,
   "engine/cad/test_quality.py": 553,
   "engine/cad/test_row_head.py": 132,
-  "engine/cad/test_sculpt.py": 30,
+  "engine/cad/test_sculpt.py": 420,
   "engine/cad/test_shanks.py": 230,
   "engine/cad/test_types.py": 4,
   "engine/test_baked_stones.py": 30,
