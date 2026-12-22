@@ -378,7 +378,8 @@ def _before_lip() -> m3d.Manifold:
 def _lip_trim() -> list[m3d.Manifold]:
     """Three ridges and a rope along the lip, on the collar's outside."""
     def line(back: float) -> tuple[np.ndarray, np.ndarray]:
-        psi = np.pi / 2 + np.linspace(0, 2 * np.pi + 0.02, 241)         # the ends overlap, under the ball on top
+        top = np.pi / 2 - np.radians(PIN_LEAN)                          # the ends overlap, under the ball on top
+        psi = top + np.linspace(0, 2 * np.pi + 0.02, 241)
         y, z = np.sin(psi), np.cos(psi)
         u = _lip(COLLAR_R * z) + back
         r = np.sqrt(COLLAR_R ** 2 - np.clip(u - SHOULDER, 0, None) ** 2)
