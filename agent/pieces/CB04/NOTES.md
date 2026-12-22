@@ -77,3 +77,5 @@ card verdict with `bench.judging.record`; done = card pass and a castable lightw
 **21:05 UTC:** the rebuilt-plate build (third card reading) is signed off: castable, 27.45 g cast, printers and casters
 say yes. Verdict recorded in sign_off.json: 0 of 3 (round 3). That sign-off and verdict are of this build, not of the
 re-carved one that is still running. Lightweight: not run for this build.
+
+**21:35 UTC:** the mane and band re-carving has a new build in work; not checked or judged yet.

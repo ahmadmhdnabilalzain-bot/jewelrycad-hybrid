@@ -10,3 +10,5 @@
 8. Why: the mesh is held to about 600,000 faces so the check fits in memory; this much filigree needs over 1.1 million to pass chord and edge, and the 5 degree turn limit failed even at 1.4 million.
 9. Still differs, worst first: ropes and grains sit denser and less crisp than in the photo, the bud and ribs do not stand clear of the grain plate, the wall's openings are narrower, the scroll by the shank is muddled, the bottom is plain; the front wall has a small kink on its middle line (seen from the top).
 10. Not judged by anyone but the builder. Rebuild with `build.py photo_cutout.png out/`; STL and 3DM stay out of git.
+
+**Scoreboard:** castable NO (5.49 g standard, - g lightweight, printers 4/10, casters 10/10); same piece 0/3 by the card; worst: inside of the band is a solid sheet; surface detail.

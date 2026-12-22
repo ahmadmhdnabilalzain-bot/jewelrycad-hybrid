@@ -63,3 +63,7 @@ width and loop length within 0.2 %. To be judged through the lens.
 **21:03 UTC:** nothing new judged. Running: CB04 full sign-off of the rebuilt-plate build, then CB23's; the mane and band
 re-carving (CB04); the depth-of-field work (its newest edits are not on this branch yet). From the coordinator: record each
 card verdict with `bench.judging.record`; done = card pass and a castable lightweight version, or the tool's reason.
+
+**21:35 UTC:** third geometry build signed off: castable, 45.1 g metal cast, 6.7 g stones, printers and casters say yes. Not
+judged (waiting for the depth of field). Lightweight run started. **Next:** judge through the fitted lens; it is 7 g heavier
+than the build before (closed link backs), so give that back if the readers gain nothing from it.

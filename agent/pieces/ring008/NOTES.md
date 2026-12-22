@@ -8,3 +8,5 @@
 - Outline overlap 0.848. The largest part missing from it is the wider band; then the lower cups, which let light through where the photo shows cup wall or its own grey backdrop.
 - Still differs, worst first: the gold rings round the holes lie 0.5 deeper than photographed, so the prongs read as separate posts; the band is heavier; prongs near the corners are up to 0.14 out, as the grid is built regular; the near rail runs over the far one at the shoulders, ours meet in an even Y.
 - Judged by hand: not the same piece. Worst: the photo's cluster reads as a near-solid plate with collars up to the prong tops; ours is an open lattice of pegs.
+
+**Scoreboard:** castable yes (1.98 g standard, - g lightweight, printers 10/10, casters 10/10); same piece 3/3 by the card; worst: shoulder rails end bluntly.

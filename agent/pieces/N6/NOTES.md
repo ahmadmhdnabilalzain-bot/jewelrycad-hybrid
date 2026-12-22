@@ -9,3 +9,5 @@
   basket. Left over: claws 0.15 to 0.2 mm slimmer than the photo's, rails rounder than its flatter ones.
 - At the bench: burnish the creases where the rails meet the claws; solder the post all round in its button.
 - Rebuild: `python agent/pieces/N6/build.py <photo> <out>`; places are at the top of build.py.
+
+**Scoreboard:** castable yes (1.41 g standard, - g lightweight, printers 10/10, casters 10/10); same piece 3/3 by the card; worst: upper gallery rail shows outside the stone.

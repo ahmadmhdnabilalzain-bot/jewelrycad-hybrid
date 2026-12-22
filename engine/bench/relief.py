@@ -10,13 +10,14 @@
     plated = (('oxidised', recess(Flat(9.8), motif, 'trench')),)                    # soft black in the trench only
 
 Lines and outlines are (s, v) mm on the chart (`trace.to_chart` reads them off the photo), heights are mm above the chart.
+`plaque`, `laid` and `dished` refuse before they build, with one ValueError that lists every fault they can see by then.
 Walls lean by `WALL_LEAN`, so nothing is undercut. Edges are true radii: the solid is a distance field meshed by
 cad/relief.py, not a blurred height map, so a ridge stays a ridge.
 """
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import manifold3d as m3d
@@ -99,6 +100,12 @@ class Motif:
     strokes: tuple = ()
 
 
+def _refuse(faults: list[str]) -> None:
+    """One ValueError for all of them; a lone fault keeps its own message as the whole text."""
+    if faults:
+        raise ValueError(faults[0] if len(faults) == 1 else '\n- '.join([f'{len(faults)} refusals:', *faults]))
+
+
 # ---------------------------------------------------------------- strokes on the ground
 
 @dataclass(frozen=True)
@@ -136,12 +143,16 @@ class _Line:
         return LineString(self.at).buffer(self.reach + FOOT)
 
 
+def _count_faults(stroke: Stroke) -> list[str]:
+    n = len(np.asarray(stroke.points, float))
+    return [f'stroke {stroke.name}: {np.size(getattr(stroke, what))} values of {what} for {n} points'
+            for what in ('width', 'height') if np.size(getattr(stroke, what)) not in (1, n)]
+
+
 def _curve(stroke: Stroke) -> np.ndarray:
     """Rows of s, v, width, height. A closed line runs on past its seam and is cut there, so the seam has no corner."""
+    _refuse(_count_faults(stroke))
     p = np.asarray(stroke.points, float)
-    for what in ('width', 'height'):
-        if np.size(getattr(stroke, what)) not in (1, len(p)):
-            raise ValueError(f'stroke {stroke.name}: {np.size(getattr(stroke, what))} values of {what} for {len(p)} points')
     values = [np.broadcast_to(np.asarray(q, float), len(p)) for q in (stroke.width, stroke.height)]
     closed = len(p) > 4 and np.allclose(p[0], p[-1]) and stroke.smooth is not None
     if closed:
@@ -155,28 +166,34 @@ def _curve(stroke: Stroke) -> np.ndarray:
     return c
 
 
-def _check(stroke: Stroke) -> None:
+def _shape_faults(stroke: Stroke) -> list[str]:
     height, width = np.asarray(stroke.height, float), np.asarray(stroke.width, float)
+    out = []
     if stroke.section not in SECTIONS or stroke.ends not in ENDS:
-        raise ValueError(f'stroke {stroke.name}: section {stroke.section!r} of {SECTIONS}, ends {stroke.ends!r} of {ENDS}')
-    if width.min() <= 0 or not (height.min() > 0 or height.max() < 0):
-        raise ValueError(f'stroke {stroke.name}: widths over 0, and heights all raised (> 0) or all sunk (< 0)')
-    if stroke.crown is not None and not 0 <= stroke.crown <= np.abs(height).min():
-        raise ValueError(f'stroke {stroke.name}: a crown of {stroke.crown} mm is part of the height {stroke.height}')
+        out.append(f'stroke {stroke.name}: section {stroke.section!r} of {SECTIONS}, ends {stroke.ends!r} of {ENDS}')
+    one_way = height.min() > 0 or height.max() < 0
+    if width.min() <= 0 or not one_way:
+        out.append(f'stroke {stroke.name}: widths over 0, and heights all raised (> 0) or all sunk (< 0)')
+    if one_way and stroke.crown is not None and not 0 <= stroke.crown <= np.abs(height).min():
+        out.append(f'stroke {stroke.name}: a crown of {stroke.crown} mm is part of the height {stroke.height}')
     if stroke.over and height.max() < 0:
-        raise ValueError(f'stroke {stroke.name}: a groove climbs over nothing')
+        out.append(f'stroke {stroke.name}: a groove climbs over nothing')
+    return out
 
 
-def _ground(stroke: Stroke, line: np.ndarray, levels) -> Level | None:
-    """The level that the stroke stands on; None: the chart itself."""
+def _ground(stroke: Stroke, middle: LineString, levels, sound, leaves: bool) -> Level | None:
+    """The level that the stroke stands on; None: the chart itself. sound: the levels whose outlines hold; leaves: the
+    stroke is already refused for running out of the field, so the field's edge is not named again."""
     if stroke.on is not None:
+        if sum(lv.name == stroke.on for lv in levels) > 1:         # the shared name is refused by itself
+            return None
         return _named(levels, stroke.on)
-    middle = LineString(line)
-    holding = [lv for lv in levels if Polygon(lv.outline).covers(middle)]
-    crossed = [lv.name for lv in levels if Polygon(lv.outline).exterior.intersects(middle)]
+    holding = [lv for lv in sound if Polygon(lv.outline).covers(middle)]
+    crossed = [lv.name for lv in sound
+               if not (leaves and lv is levels[0]) and Polygon(lv.outline).exterior.intersects(middle)]
     if crossed:
         raise ValueError(f'stroke {stroke.name} crosses the edge of {crossed}: say which level it stands on with `on`')
-    if levels and not holding:
+    if sound and sound[0] is levels[0] and not holding and not leaves:
         raise ValueError(f'stroke {stroke.name} lies outside the field {levels[0].name}')
     return holding[-1] if holding else None
 
@@ -190,29 +207,75 @@ def _named(things, name: str):
 
 def lines(motif: Motif) -> list[_Line]:
     """Every stroke worked out, in order, with its climb over the ones it crosses."""
+    worked, faults = _work(motif)
+    _refuse(faults)
+    return worked
+
+
+def _work(motif: Motif, contained: bool = False) -> tuple[list[_Line], list[str]]:
+    """The strokes that can be worked out, and every fault of the strokes. contained: they must stay in the field."""
     names = [t.name for t in (*motif.levels, *motif.strokes)]
-    if len(set(names)) < len(names):
-        raise ValueError(f'two levels or strokes share a name: {sorted(n for n in set(names) if names.count(n) > 1)}')
+    shared = sorted(n for n in set(names) if names.count(n) > 1)
+    faults = [f'two levels or strokes share a name: {shared}'] if shared else []
+    sound = [lv for lv in motif.levels if _outline(lv)[0] is not None]
+    drawn: dict[str, _Line] = {}
     out: list[_Line] = []
-    for stroke in motif.strokes:
-        _check(stroke)
-        c = _curve(stroke)
-        rise = np.abs(c[:, 3])
-        part = stroke.crown if stroke.crown is not None else (0.0 if stroke.section == 'flat' else np.inf)
-        level = _ground(stroke, c[:, :2], motif.levels)
-        line = _Line(stroke, c[:, :2], c[:, 2] / 2, rise, np.zeros(len(c)), np.minimum(rise, part),
-                     level.height if level else 0.0, level.name if level else None)
-        for name in stroke.over:
-            line.climb[:] = np.maximum(line.climb, _climb(line, _named([q.stroke for q in out], name), out))
-        out.append(line)
-    return out
+    for n, stroke in enumerate(motif.strokes):
+        line, found = _draw(stroke, motif.levels, sound, contained)
+        faults += found + _climb_faults(stroke, line, motif.strokes[:n], drawn)
+        if line:
+            drawn[stroke.name] = line
+            out.append(line)
+    return out, faults
 
 
-def _climb(upper: _Line, below: Stroke, done: list[_Line]) -> np.ndarray:
+def _draw(stroke: Stroke, levels, sound, contained: bool) -> tuple[_Line | None, list[str]]:
+    """One stroke on its ground, without its climb (None: it has no usable shape), and its faults."""
+    counts = _count_faults(stroke)
+    faults = counts + _shape_faults(stroke)
+    try:                                                    # the middle line holds whatever the widths and heights are
+        c = _curve(replace(stroke, width=1.0, height=1.0) if counts else stroke)
+    except ValueError as e:
+        return None, faults + [str(e) if stroke.name in str(e) else f'stroke {stroke.name}: {e}']
+    middle, level = LineString(c[:, :2]), None
+    field = sound[0] if sound and sound[0] is levels[0] else None
+    area = Polygon(field.outline) if contained and field else None
+    leaves = bool(area) and not area.covers(middle) and (stroke.on is not None or area.intersects(middle))
+    try:
+        level = _ground(stroke, middle, levels, sound, leaves)
+    except ValueError as e:
+        faults.append(str(e))
+    if leaves:
+        faults.append(f'stroke {stroke.name} runs out of the field {field.name}')
+    if counts or np.min(stroke.width) <= 0 or stroke.ends not in ENDS:
+        return None, faults
+    rise = np.abs(c[:, 3])
+    part = stroke.crown if stroke.crown is not None else (0.0 if stroke.section == 'flat' else np.inf)
+    return _Line(stroke, c[:, :2], c[:, 2] / 2, rise, np.zeros(len(c)), np.minimum(rise, part),
+                 level.height if level else 0.0, level.name if level else None), faults
+
+
+def _climb_faults(stroke: Stroke, line: _Line | None, earlier, drawn: dict) -> list[str]:
+    """Lifts `line` over the strokes it names, and says which of those it cannot climb."""
+    if np.max(stroke.height) < 0:                           # a groove: refused by its own shape
+        return []
+    faults = []
+    for name in stroke.over:
+        if sum(q.name == name for q in earlier) > 1:        # the shared name is refused by itself
+            continue
+        try:
+            below = _named(earlier, name)
+            if np.max(below.height) < 0:
+                raise ValueError(f'stroke {stroke.name}: {name} is a groove, there is nothing to climb')
+            if line and name in drawn:
+                line.climb[:] = np.maximum(line.climb, _climb(line, drawn[name]))
+        except ValueError as e:
+            faults.append(str(e))
+    return faults
+
+
+def _climb(upper: _Line, lower: _Line) -> np.ndarray:
     """mm that the upper stroke is lifted along its line, so that it stands `step` over the lower one where they cross."""
-    lower = next(q for q in done if q.stroke is below)
-    if lower.groove:
-        raise ValueError(f'stroke {upper.stroke.name}: {below.name} is a groove, there is nothing to climb')
     side = _across(upper.at) * upper.half[:, None]
     gap, top = np.full(len(upper.at), np.inf), np.zeros(len(upper.at))
     for k in (-1, -.5, 0, .5, 1):                          # over the whole width: an oblique crossing begins at one edge
@@ -220,7 +283,7 @@ def _climb(upper: _Line, below: Stroke, done: list[_Line]) -> np.ndarray:
         off = d - _at(lower.half, i)
         gap, top = np.minimum(gap, off), np.where(off < gap, _at(lower.top, i), top)
     if gap.min() > 0:
-        raise ValueError(f'stroke {upper.stroke.name} does not cross {below.name}: {gap.min():.2f} mm between them')
+        raise ValueError(f'stroke {upper.stroke.name} does not cross {lower.stroke.name}: {gap.min():.2f} mm between them')
     lift = np.maximum(top + upper.stroke.step - upper.ground - upper.rise, 0)
     t = np.clip(1 - gap / RAMP, 0, 1)
     return lift * t * t * (3 - 2 * t)
@@ -337,34 +400,80 @@ class _Window:
         return slice(a - rows.start, b - rows.start), out
 
 
+def _outline(level: Level) -> tuple[Polygon | None, str | None]:
+    """The level's outline as an area, or why it is none."""
+    try:
+        poly = Polygon(level.outline)
+    except ValueError as e:
+        return None, f'level {level.name}: {e}'
+    if not poly.is_valid or poly.is_empty:
+        return None, f'level {level.name}: its outline crosses itself'
+    return poly, None
+
+
+def _placement(levels, polys, k: int) -> tuple[Level | None, list[str]]:
+    """The level that the k-th lies on or in, and what is wrong with where it lies. polys: None for an unusable outline."""
+    own = polys[k]
+    holding = [j for j in range(k) if polys[j] is not None and polys[j].buffer(1e-6).covers(own)]
+    faults = []
+    if k and not holding and polys[0] is not None:
+        faults.append(f'level {levels[k].name} does not lie inside {levels[0].name}')
+    faults += [f'levels {levels[j].name} and {levels[k].name} overlap: one must lie inside the other'
+               for j in range(1, k)
+               if j not in holding and polys[j] is not None and polys[j].intersection(own).area > 1e-6]
+    return (levels[holding[-1]] if holding else None), faults
+
+
 def _holder(levels, k: int) -> Level | None:
     """The level that the k-th lies on or in."""
     if k == 0:
         return None
-    own = Polygon(levels[k].outline)
-    holding = [lv for lv in levels[:k] if Polygon(lv.outline).buffer(1e-6).covers(own)]
-    if not holding:
-        raise ValueError(f'level {levels[k].name} does not lie inside {levels[0].name}')
-    for lv in levels[1:k]:
-        if lv not in holding and Polygon(lv.outline).intersection(own).area > 1e-6:
-            raise ValueError(f'levels {lv.name} and {levels[k].name} overlap: one must lie inside the other')
-    return holding[-1]
+    under, faults = _placement(levels, [Polygon(lv.outline) for lv in levels[:k + 1]], k)
+    _refuse(faults)
+    return under
 
 
-def _check_levels(levels) -> None:
+def _level_faults(levels) -> list[str]:
+    outlines = [_outline(lv) for lv in levels]
+    polys = [poly for poly, _ in outlines]
+    faults = []
     for k, lv in enumerate(levels):
-        poly = Polygon(lv.outline)
-        if not poly.is_valid or poly.is_empty:
-            raise ValueError(f'level {lv.name}: its outline crosses itself')
-        under = _holder(levels, k)
-        wall = abs(lv.height - (under.height if under else 0))
+        if outlines[k][1]:
+            faults.append(outlines[k][1])
         if k == 0 and lv.height < 0:
-            raise ValueError(f'the first level {lv.name} is the field, at 0 or higher: sink a second level into it')
-        if under and wall == 0:
-            raise ValueError(f'level {lv.name} is as high as {under.name}: nothing would show')
-        if wall and lv.edge + lv.foot > wall:
-            raise ValueError(f'level {lv.name}: edge {lv.edge} and foot {lv.foot} mm need a wall of {lv.edge + lv.foot:.2f} mm, '
-                             f'it has {wall:.2f}')
+            faults.append(f'the first level {lv.name} is the field, at 0 or higher: sink a second level into it')
+        if polys[k] is None:
+            continue
+        under, misplaced = _placement(levels, polys, k)
+        faults += misplaced or _wall_faults(levels, polys, k, under)
+    return faults
+
+
+def _wall_faults(levels, polys, k: int, under: Level | None) -> list[str]:
+    """The wall of a well placed level. Nothing where an earlier fault leaves the wall unknown."""
+    lv, field = levels[k], levels[0]
+    if k == 0 and lv.height < 0:
+        return []
+    if k and (under is None or (under is field and field.height < 0) or _may_stand_on_unusable(levels, polys, k, under)):
+        return []
+    wall = abs(lv.height - (under.height if under else 0))
+    if under and wall == 0:
+        return [f'level {lv.name} is as high as {under.name}: nothing would show']
+    if wall and lv.edge + lv.foot > wall:
+        return [(f'level {lv.name}: edge {lv.edge} and foot {lv.foot} mm need a wall of {lv.edge + lv.foot:.2f} mm, '
+                 f'it has {wall:.2f}')]
+    return []
+
+
+def _may_stand_on_unusable(levels, polys, k: int, under: Level) -> bool:
+    """Whether a level with an unusable outline, later than `under`, may be what the k-th really stands on."""
+    own = np.asarray(levels[k].outline, float)
+    for j in range(levels.index(under) + 1, k):
+        if polys[j] is None:
+            other = np.asarray(levels[j].outline, float)
+            if (other.min(0) <= own.min(0)).all() and (other.max(0) >= own.max(0)).all():
+                return True
+    return False
 
 
 def _levels_field(motif: Motif, d: list, w, rows: slice):
@@ -406,10 +515,24 @@ def _highest(motif: Motif, worked: list[_Line]) -> float:
     return max([0.0, *(lv.height for lv in motif.levels), *(float(q.top.max()) for q in worked)])
 
 
+def _length_faults(chart, box) -> list[str]:
+    s0, _, s1, _ = box
+    if isinstance(chart, Finger) and s1 - s0 > math.pi * chart.r:
+        return [f'the relief is {s1 - s0:.1f} mm long: at most half the way round the finger']
+    return []
+
+
+def _field_box(field: Level, area: Polygon, below: float, step: float):
+    lean = (field.height + below) * WALL_LEAN if field.height else 0.0
+    return area.buffer(lean + step).bounds
+
+
+def _bare_box(worked: list[_Line]):
+    return shapely.union_all([q.footprint for q in worked]).buffer(SINK * WALL_LEAN + .1).bounds
+
+
 def _solid(chart, field, box, w0: float, w1: float, step: float) -> m3d.Manifold:
     s0, v0, s1, v1 = box
-    if isinstance(chart, Finger) and s1 - s0 > math.pi * chart.r:
-        raise ValueError(f'the relief is {s1 - s0:.1f} mm long: at most half the way round the finger')
     return chart_space.chart_solid(_Placed(chart), field, [s0, v0, w0], [s1, v1, w1], step)
 
 
@@ -429,16 +552,10 @@ def _union(windows, out, w, sl, sunk: bool):
     return out
 
 
-def _block(chart, motif: Motif, below: float, step: float) -> m3d.Manifold:
+def _block(chart, motif: Motif, worked: list[_Line], below: float, step: float) -> m3d.Manifold:
     """Levels and strokes as one body from `below` mm under the chart up to the relief."""
-    _check_levels(motif.levels)
-    worked = lines(motif)
     outline = Polygon(motif.levels[0].outline)
-    for q in worked:
-        if not outline.covers(LineString(q.at)):
-            raise ValueError(f'stroke {q.stroke.name} runs out of the field {motif.levels[0].name}')
-    lean = (motif.levels[0].height + below) * WALL_LEAN if motif.levels[0].height else 0.0
-    box = outline.buffer(lean + step).bounds
+    box = _field_box(motif.levels[0], outline, below, step)
     s, v = _grid(box, step)
     ss, vv = np.meshgrid(s, v, indexing='ij')
     d = [_signed(lv.outline, ss, vv) for lv in motif.levels]
@@ -459,7 +576,7 @@ def _bare_strokes(chart, worked: list[_Line], sunk: bool, step: float) -> m3d.Ma
     worked = [q for q in worked if q.groove == sunk]
     if not worked:
         return None
-    box = shapely.union_all([q.footprint for q in worked]).buffer(SINK * WALL_LEAN + .1).bounds
+    box = _bare_box(worked)
     s, v = _grid(box, step)
     windows = [_Window(q, s, v) for q in worked]
     low, high = (min(q.top.min() for q in worked), SINK) if sunk else (-SINK, max(q.top.max() for q in worked))
@@ -483,19 +600,39 @@ def _prism(chart, area, w0: float, w1: float) -> m3d.Manifold:
     return flat.warp_batch(lambda q: chart.place(q[:, 0], q[:, 1], q[:, 2] + w0))
 
 
-def _under(motif: Motif, below: float | None) -> float:
-    deep = -_deepest(motif, lines(motif))
-    below = deep + LEFT_MM if below is None else below
-    if below < deep + SHOWS_MIN:
-        raise ValueError(f'the relief goes {deep:.2f} mm deep: `below` {below} mm leaves no floor under it')
-    return below
+def _checked(chart, motif: Motif, below: float | None, step: float,
+             metal: trimesh.Trimesh | None = None) -> tuple[list[_Line], float | None]:
+    """Everything that can be refused before a solid is built, all at once: the worked strokes and how deep to reach.
+    metal: the piece that the relief is laid into; None: the relief stands alone."""
+    faults = _level_faults(motif.levels)
+    if metal is None and not motif.levels:
+        faults.append('strokes alone hold nothing together: give the motif a first level at height 0 to stand on')
+    worked, stroke_faults = _work(motif, contained=True)
+    faults += stroke_faults
+    if motif.levels:
+        field, area = motif.levels[0], _outline(motif.levels[0])[0]
+        unsure = stroke_faults or any(_outline(lv)[1] for lv in motif.levels)     # then only the levels' own depths count
+        deep = -_deepest(motif, [] if unsure else worked)
+        if below is None:
+            below = deep + LEFT_MM
+        elif field.height >= 0 and below < deep + SHOWS_MIN:
+            faults.append(f'the relief goes {deep:.2f} mm deep: `below` {below} mm leaves no floor under it')
+        if area is not None:
+            long = _length_faults(chart, _field_box(field, area, below, step))
+            faults += long
+            if metal is not None and not field.height and not long:
+                faults += _flush_faults(metal, chart, area)
+    else:
+        for group in ([q for q in worked if q.groove], [q for q in worked if not q.groove]):
+            faults += _length_faults(chart, _bare_box(group)) if group else []
+    _refuse(faults)
+    return worked, below
 
 
 def plaque(chart, motif: Motif, below: float | None = None, step: float = STEP) -> trimesh.Trimesh:
     """The relief alone as one closed body, `below` mm thick under the chart (None: LEFT_MM under the deepest place)."""
-    if not motif.levels:
-        raise ValueError('strokes alone hold nothing together: give the motif a first level at height 0 to stand on')
-    return one_body(seats.manifold_to_trimesh(_block(chart, motif, _under(motif, below), step)))
+    worked, below = _checked(chart, motif, below, step)
+    return one_body(seats.manifold_to_trimesh(_block(chart, motif, worked, below, step)))
 
 
 def laid(metal: trimesh.Trimesh, chart, motif: Motif, below: float | None = None, step: float = STEP) -> trimesh.Trimesh:
@@ -503,13 +640,11 @@ def laid(metal: trimesh.Trimesh, chart, motif: Motif, below: float | None = None
     how deep the relief reaches under the chart (None: 0.6 mm of metal stays under the deepest place, so it may show in a
     finger hole or a hollow back: cut those after this). Without levels the strokes stand on the metal or cut into it."""
     solid = seats.trimesh_to_manifold(metal)
-    before, worked = len(solid.decompose()), lines(motif)
+    before = len(solid.decompose())
+    worked, below = _checked(chart, motif, below, step, metal)
     if motif.levels:
-        below = _under(motif, below)
-        block = _block(chart, motif, below, step)
-        field, area = motif.levels[0], Polygon(motif.levels[0].outline)
-        if not field.height:
-            _flush(metal, chart, area)
+        block = _block(chart, motif, worked, below, step)
+        area = Polygon(motif.levels[0].outline)
         solid = solid - _prism(chart, area.buffer(-OVERLAP), OVERLAP - below, _highest(motif, worked) + CLEAR) + block
     else:
         for sunk in (True, False):
@@ -522,14 +657,15 @@ def laid(metal: trimesh.Trimesh, chart, motif: Motif, below: float | None = None
     return seats.manifold_to_trimesh(solid)
 
 
-def _flush(metal: trimesh.Trimesh, chart, area: Polygon) -> None:
+def _flush_faults(metal: trimesh.Trimesh, chart, area: Polygon) -> list[str]:
     edge = area.buffer(.1).exterior
     p = np.array([edge.interpolate(t, True).coords[0] for t in np.linspace(0, 1, 60, endpoint=False)])
     h = skin_height(metal, chart, p)
     off = np.abs(h[np.isfinite(h)])
     if len(off) and np.median(off) > FLUSH:
-        raise ValueError(f'the metal round the field lies {np.median(off):.2f} mm off the chart: give the chart the height of '
-                         'the metal\'s face, or raise the field')
+        return [(f'the metal round the field lies {np.median(off):.2f} mm off the chart: give the chart the height of '
+                 'the metal\'s face, or raise the field')]
+    return []
 
 
 def recess(chart, motif: Motif, level: str, share: float = KEEP) -> trimesh.Trimesh:
@@ -550,6 +686,43 @@ def recess(chart, motif: Motif, level: str, share: float = KEEP) -> trimesh.Trim
     area = area.difference(shapely.union_all([Polygon(lv.outline).buffer(-OVERLAP) for lv in inner]))
     deep = min([own.height, *(float(q.top.min()) for q in worked if q.groove and q.on == own.name)])
     return seats.manifold_to_trimesh(_prism(chart, area, deep - .1, own.height + share * min(walls)))
+
+
+# ---------------------------------------------------------------- dished hollows
+
+DISH_SINK = 0.25             # of the depth: how far the ellipsoid's middle stands over the face, so its mouth is crisp
+
+
+@dataclass(frozen=True)
+class Dish:
+    """A round or oval hollow that is deepest in the middle (a sun disc, a cabochon's bed, a dimple). A sunk Level has a
+    flat floor, and with a wide round edge it reads as a ring. centre, half (width, height): (s, v) mm; deep: mm."""
+    name: str
+    centre: tuple
+    half: tuple
+    deep: float
+
+
+def dished(metal: trimesh.Trimesh, chart, dishes) -> trimesh.Trimesh:
+    """`metal` with every Dish cut into the chart's face, after `laid` and before the finger hole."""
+    solid = seats.trimesh_to_manifold(metal)
+    before = len(solid.decompose())
+    keep = math.sqrt(1 - (DISH_SINK / (1 + DISH_SINK)) ** 2)        # the section at the face is this much of the middle's
+    dishes = list(dishes)
+    _refuse([f'dish {d.name}: half {d.half}, deep {d.deep} mm: sizes are positive and a hollow is no deeper than it is '
+             'wide (CD-039)' for d in dishes if not (min(d.half) > 0 and 0 < d.deep <= 2 * min(d.half))])
+    for d in dishes:
+        ball = trimesh.creation.icosphere(subdivisions=5)
+        s, v, h = (ball.vertices * (d.half[0] / keep, d.half[1] / keep, (1 + DISH_SINK) * d.deep)).T
+        placed = chart.place(s + d.centre[0], v + d.centre[1], h + DISH_SINK * d.deep)
+        tool = trimesh.Trimesh(placed, ball.faces, process=False)
+        if tool.volume < 0:                                       # a chart that mirrors
+            tool.invert()
+        solid = solid - seats.trimesh_to_manifold(tool)
+    after = len(solid.decompose())
+    if after != before:
+        raise ValueError(f'{after} bodies where there were {before}: a dish cuts the metal apart')
+    return seats.manifold_to_trimesh(solid)
 
 
 # ---------------------------------------------------------------- the depth check
