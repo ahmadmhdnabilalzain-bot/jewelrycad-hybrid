@@ -1,11 +1,11 @@
 # Brief 20: The jeweller agent, played by hand until it is strong enough
 
 **Why:** ledger #79. The product is an agent that converts the photo to the STL, with a workspace that has Blender and every
-tool installed. It is not run until it is proven strong. The first piece made this way (rg230, `agent/examples/`) went from
+tool installed. It is not run until it is proven strong. The first piece made this way (rg230, `agent/pieces/rg230/`) went from
 the photo to a signed-off STL and looks like the photo; the fixed builders had never produced that ring. What a work
 session cannot do with these pages and tools, the agent cannot do either.
 
-**Read first:** `agent/METHOD.md`, `agent/CHECKLIST.md`, `agent/skills/`, `agent/examples/scroll_ring.py`, `engine/bench/`.
+**Read first:** `agent/METHOD.md`, `agent/CHECKLIST.md`, `agent/skills/`, `agent/pieces/rg230/build.py`, `engine/bench/`.
 `render/setup.sh` installs Blender for the pictures.
 
 ## For every session, on the pieces listed for it
@@ -18,7 +18,7 @@ Deliver in `agent/pieces/<id>/`:
 - `sign_off.json` and `sheet.jpg` (at most 150 KB), nothing larger. STL and 3DM stay out of git.
 - `NOTES.md`, ten lines: elements counted on the photo, hidden sides decided, changes made for casting, what still differs.
 
-**The contract of `build.py`** (so that the exam can rerun it; `agent/examples/scroll_ring.py` shows it):
+**The contract of `build.py`** (so that the exam can rerun it; `agent/pieces/rg230/build.py` shows it):
 
 ```python
 from bench.piece import Piece          # engine/ is on sys.path when the exam imports the file
