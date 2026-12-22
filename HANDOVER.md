@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-22 22:30 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-22 22:37 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -58,9 +58,9 @@ says why no lighter one is safe. Print the score from the records:
 
 | State | Pieces |
 |---|---|
-| **Done: 13** | CB03 hedgehog ring, CB05 tiger ring (no lighter version: only 0.2 % could come out; patterns by wax-jet printers only), CB07 pierced leaf band, CB08 mermaid signet, CB09 flower ring, CB11 lattice bombé ring, CB13 intaglio signet, CB14 acanthus signet, CB15 enamel head pendant (every one of the 10 printers and 10 casting machines says yes, both weights), CB23 floral bracelet (read through the photo's fitted lens blur, `bench/lens.py`), Met 238030 owl brooch, Met 446732 kada, Met 451447 armlet (wax-jet printers only) |
+| **Done: 14** | CB03 hedgehog ring, CB05 tiger ring (no lighter version: only 0.2 % could come out; patterns by wax-jet printers only), CB06 skull and snake ring, CB07 pierced leaf band, CB08 mermaid signet, CB09 flower ring, CB11 lattice bombé ring, CB13 intaglio signet, CB14 acanthus signet, CB15 enamel head pendant (every one of the 10 printers and 10 casting machines says yes, both weights), CB23 floral bracelet (read through the photo's fitted lens blur, `bench/lens.py`), Met 238030 owl brooch, Met 446732 kada, Met 451447 armlet (wax-jet printers only) |
 | **Done, but signed before the machine table was last changed (16:52 UTC): 1** | CB18 chandelier earrings; to be signed again, does not count until then |
-| **Castable and the same piece, only the lightweight version is missing: 3** | CB06 skull and snake ring (3 of 3 readers, 30.6 g; the light one of 28.9 g is built and being verified), CB22 double snake cuff, CB21 panther cuff (being made in this order) |
+| **Castable and the same piece, only the lightweight version is missing: 2** | CB22 double snake cuff, CB21 panther cuff (being made in this order) |
 | **Castable, not yet the same piece: 6** | CB02, CB04, CB10, CB16 (light version 18.40 g is castable), CB17, Met 450957 |
 | **Not signed for casting: 1** | CB01 |
 | Dropped | CB19 |
@@ -73,6 +73,7 @@ Weights of the finished ones, 18k as cast, standard / lightweight in grams:
 | CB03 | 12.42 | 12.04 | CB14 | 26.67 | 21.46 |
 | CB07 | about 9.2 | none safe | CB18, one earring | 14.9 | 13.4 |
 | CB05 | 37.93 | none safe | CB23 | 45.10 | none safe |
+| CB06 (18k white) | 30.58 | 29.0 | | | |
 | CB08 | 10.39 | 8.51 | CB21 | 28.62 | being made |
 | CB09 | 20.05 | none safe | Met 238030 | 26.68 | 21.98 |
 | CB11 | 4.67 | none safe | Met 446732 | 53.40 | 42.53 |
@@ -143,7 +144,7 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | `proof-11-lions` | CB23 done, `bench/lens.py` calibrated and in the base; CB04 |
 | `proof-13-proof-runner` | `tools/sign_record.py` writes the records of the public pieces, `bench.finished --public` prints them; signing them now, glbr0031 and N7 with the zirconia cast in place, then the light versions |
 | `proof-16-ring-bands` | CB02, Met 450957 |
-| `proof-17-ring-heads` | lightweight version of CB06, being verified |
+| `proof-17-ring-heads` | CB06 done. Now `bench.versions`: a lighter version could show its hollow through an openwork head and still pass; it must leave that metal in. Then every lightweight version already signed is checked with it |
 | `proof-18-design-brief` | `Order(swivel=True)` and the rule that a floating finding holds nothing are in; next: when to buy a hoop closure, a check for holes that break through the metal, brooch pin and catch |
 | `rehearsal-r1` | its hour is over; the ring now has 3 of 3 readers; signing again with the swivel check and `bench.detail_report`, both in the base |
 | `rehearsal-r2` | its hour is over (failed); building a quick check to run between sign-offs (`bench.quick_check`), better plumage, then the parrot again |
@@ -166,7 +167,7 @@ A new account then opens its own sessions: one per open row above, on the model 
 
 ## 6. Next steps, in order
 
-1. The three missing lightweight versions and CB18's new sign-off, then the 7 other open pieces of the hard set. Each round: read what the readers named wrong, fix the cause, sign again, three
+1. The two missing lightweight versions and CB18's new sign-off, then the 7 other open pieces of the hard set. Each round: read what the readers named wrong, fix the cause, sign again, three
    new readers.
 2. Rehearsals on never-seen photos ([brief 22](analysis/proof_plan/22_rehearsal.md)). Every place where the player had to
    guess is a hole in the agent's pages or tools: fix the page or tool, not only the piece.
@@ -178,6 +179,7 @@ A new account then opens its own sessions: one per open row above, on the model 
 
 Known engineering debts, none hidden:
 - Signing a large piece needs 6 to 12 GB and up to 20 minutes; on 16 GB run one at a time.
+- `bench.versions` does not yet see when hollowed metal shows through an opening (found on CB06, corrected there by hand; the other lightweight versions are still to be checked for it).
 - `camera.fit_ring` takes the largest hole of a piece, which is not always the finger's.
 - `export.seal_pinches` can push metal into a stone seat.
 - `as_photographed` gave 8 stones of CB23 to the neighbouring link.
