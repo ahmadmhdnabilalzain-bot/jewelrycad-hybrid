@@ -162,6 +162,15 @@ def test_floors_are_named():
     assert say(Stroke('a', line, .5, .4)) == ''
 
 
+def test_a_trench_that_pinches_shut_is_named_not_a_crash():
+    waist = ((-4, -2), (-1, -2), (0, -.05), (1, -2), (4, -2), (4, 2), (1, 2), (0, .05), (-1, 2), (-4, 2))
+    trench, island = Level('trench', waist, -.8, .1), Level('island', disc(.6, at=(-2.5, 0)), 0)
+    field = Level('field', disc(5), 0)
+    for levels in ((field, trench), (field, trench, island)):
+        found = relief.floors(Motif(levels=levels))
+        assert any(f.startswith('trench: 0.00 mm wide on its floor') for f in found), found
+
+
 def test_a_wrong_order_is_refused():
     field, line = Level('field', disc(4), 0), [(-2, 0), (2, 0)]
     build = lambda levels, *s: relief.plaque(Flat(), Motif(levels, s), step=.05)
