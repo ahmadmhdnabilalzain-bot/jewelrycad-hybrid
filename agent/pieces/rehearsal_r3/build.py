@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / 'engine')]
 
 import seats
-from bench import checklist, crevices, forms, hoop_closure, look
+from bench import checklist, crevices, forms, look
 from bench.camera import Camera
 from bench.piece import Piece
 
@@ -30,7 +30,7 @@ TUBE_R, TUBE_W = 1.70, 2.15            # half section of the tube: radial, along
 SECTION_POWER = 1.7                    # opening in the photo; 2 = ellipse, lower pinches the sides and opens the hole)
 BULB_R, BULB_W = 1.80, 0.10           # what the granulated end adds to them at the bottom
 END_DEG = -95.0                        # where the tube stops at the disc
-LEFT_END_DEG = 203.0                   # the other end: the narrowest gap that leaves an ear lobe 3.6 mm of bare post
+LEFT_END_DEG = 212.0                   # the other end stops here, hidden behind the disc: the ear goes into this gap
 DISC_R, DISC_T = 3.90, 0.90            # radius and thickness of the end disc
 SIZE_X, SIZE_Z = 14.0, 17.0            # the order: over all
 
@@ -55,9 +55,10 @@ WIRE_D = 0.50                          # the plain wire inside it
 RIDGE_H = 0.15                         # the soft ridge along the crown
 
 # --- hidden side and weight (decisions) ------------------------------------------------------------------------------
-SWEEP_DEG = 92                         # the arm's way out, cleared from the back of the disc (the closure opens 90)
-SWEEP_PLAY = 0.2                       # and by this much round it
-SWEEP_STEP = 4                         # degrees between the places that are cleared
+POST_D = 0.90                          # hinged post across the gap, drawn wire (earring_findings.csv posts 0.76-0.90)
+PIN_D = 0.65                           # hinge pin through the far end (riveted wire)
+SLOT_W, SLOT_DEPTH = 1.00, 2.20        # the slot that takes the post's eye
+CATCH_DEPTH = 0.55                     # blind seat for the post's tip in the back of the disc
 WALL = 0.70                            # lightweight: wall of the hollow tube
 VENT_D = 1.6                           # holes that let the investment out, on the back face
 VENT_AT = (-10.0, 175.0)
@@ -197,8 +198,7 @@ def disc_frame(hoop: Hoop) -> DiscFrame:
 def disc(hoop: Hoop) -> list[m3d.Manifold]:
     """The end plate, square to the tube at its end, with a plain wire and a ring of beads on the face the photo shows."""
     frame = disc_frame(hoop)
-    ahead = frame.ahead
-    centre = frame.centre + ahead * DISC_T / 2       # its back face at the tube's end: the gap takes none of it
+    centre, ahead = frame.centre, frame.ahead
     e1 = np.array([0.0, 1.0, 0.0])
     e2 = np.cross(ahead, e1)
 
@@ -214,39 +214,38 @@ def disc(hoop: Hoop) -> list[m3d.Manifold]:
     return [plate, *wire, *beads]
 
 
-MIRROR = np.array([[-1.0, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]])
+@dataclass(frozen=True)
+class Closure:
+    """The hinged post: pivot in the far end's slot, tip seated in the back face of the disc."""
+    pivot: np.ndarray
+    tip: np.ndarray                    # on the disc's back face
+    along: np.ndarray                  # unit, pivot to tip
 
 
-def _circle(p, q, m) -> tuple[np.ndarray, float]:
-    """(centre, radius) of the circle in XZ through three points."""
-    a, b, c = (np.array([v[0], v[2]]) for v in (p, q, m))
-    o = np.linalg.solve(2 * np.array([b - a, c - a]), np.array([b @ b - a @ a, c @ c - a @ a]))
-    return np.array([o[0], 0.0, o[1]]), float(np.linalg.norm(a - o))
+def closure(hoop: Hoop) -> Closure:
+    end = hoop.middle(np.float64(LEFT_END_DEG))
+    t = np.radians(LEFT_END_DEG)
+    ahead = _unit(np.array([-hoop.a * np.sin(t), 0.0, hoop.b * np.cos(t)]))
+    pivot = end - ahead * (SLOT_DEPTH - 0.8)
+    face = disc_frame(hoop)
+    tip = face.centre - face.ahead * (DISC_T / 2) + face.up * 1.0
+    return Closure(pivot, tip, _unit(tip - pivot))
 
 
-def closure(hoop: Hoop) -> hoop_closure.HoopClosure:
-    """bench.hoop_closure across the gap, in the MIRRORED frame: the hinge at the far end, the slot at the disc."""
-    far, near, mid = (hoop.middle(np.float64(t)) for t in (LEFT_END_DEG, END_DEG + 360, (LEFT_END_DEG + END_DEG + 360) / 2))
-    centre, radius = _circle(far, near, mid)
-    tube_r = min(float(x) for t in (LEFT_END_DEG, END_DEG) for x in hoop.half(np.float64(t)))
-    turn = [np.arctan2(v[2], v[0]) for v in (far - centre, near - centre)]
-    gap = float(np.degrees((turn[1] - turn[0]) % (2 * np.pi)))
-    flip = np.array([-1.0, 1.0, 1.0])
-    return hoop_closure.closure(radius, tube_r, gap, centre=centre * flip, normal=(0, -1, 0), gap_at=(mid - centre) * flip)
+def _bar(p0, p1, diameter: float) -> m3d.Manifold:
+    return _capsule(p0, p1, diameter / 2)
 
 
-def arm_and_bought(cl: hoop_closure.HoopClosure) -> tuple[m3d.Manifold, tuple]:
-    """The cast arm and the bought wire and pin, shut, in the piece's frame."""
-    return cl.arm.transform(MIRROR), (('hinged post', cl.wire.transform(MIRROR)), ('hinge pin', cl.pin.transform(MIRROR)))
-
-
-def sweep(cl: hoop_closure.HoopClosure) -> m3d.Manifold:
-    """All the room the arm and its post pass through on the way open, in the mirrored frame."""
-    moving = (cl.arm + cl.wire).simplify(0.02)
-    shifts = [np.zeros(3), *(SWEEP_PLAY * sign * axis for axis in np.eye(3) for sign in (-1, 1))]
-    fat = m3d.Manifold.batch_boolean([moving.translate(v.tolist()) for v in shifts], m3d.OpType.Add).simplify(0.04)
-    steps = [cl.turned(float(d), fat) for d in range(0, SWEEP_DEG + 1, SWEEP_STEP)]
-    return m3d.Manifold.batch_boolean(steps, m3d.OpType.Add).simplify(0.02)
+def closure_cuts(hoop: Hoop) -> list[m3d.Manifold]:
+    """Slot and pin hole in the far end, the blind seat in the disc."""
+    c = closure(hoop)
+    y = np.array([0.0, 1.0, 0.0])
+    side = _unit(np.cross(c.along, y))
+    slot = m3d.Manifold.batch_hull([_sphere(c.pivot + c.along * u + side * v, SLOT_W / 2)
+                                    for u in (-0.3, 3.0) for v in (-2.6, 0.1)])      # -v: opens outward, unseen
+    pin = _bar(c.pivot - y * 4, c.pivot + y * 4, PIN_D)
+    seat = _bar(c.tip - c.along * 1.0, c.tip + c.along * CATCH_DEPTH, POST_D + 0.05)
+    return [slot, pin, seat]
 
 
 def body(hoop: Hoop, light: bool) -> list[forms.Stroke]:
@@ -257,9 +256,7 @@ def body(hoop: Hoop, light: bool) -> list[forms.Stroke]:
     work.append(forms.Stroke(forms.Limb(ridge - hoop.frame(crown, np.zeros_like(crown))[1] * (0.45 - RIDGE_H), 0.45,
                                         side=(0.0, 1.0, 0.0)), 'add', 0.6))
     if light:
-        cl = closure(hoop)                                   # both ends stay solid as far as the closure needs them
-        solid = float(np.degrees(cl.dims['solid_mm'] / min(hoop.a, hoop.b)))
-        work.append(forms.Stroke(tube(hoop, END_DEG + solid, LEFT_END_DEG - solid, WALL), 'cut', 0.1))
+        work.append(forms.Stroke(tube(hoop, END_DEG + 14, LEFT_END_DEG - 26, WALL), 'cut', 0.1))
         for deg in VENT_AT:
             start = hoop.middle(np.float64(deg))
             out = start + (0.0, float(hoop.half(np.float64(deg))[1]) + 1.5, 0.0)
@@ -268,21 +265,17 @@ def body(hoop: Hoop, light: bool) -> list[forms.Stroke]:
 
 
 def earring(light: bool = False, kx: float = 1.0, kz: float = 1.0, step: float = STEP) -> trimesh.Trimesh:
-    """The hoop's casting with the closure's leaf and slot on it; the arm is a casting of its own."""
+    """One casting, hinge slot, pin hole and post seat cut."""
     hoop = Hoop(kx, kz)
-    cl = closure(hoop)
     skin = seats.trimesh_to_manifold(forms.mesh(body(hoop, light), step)).simplify(0.0004)
-    end = m3d.Manifold.batch_boolean([*disc(hoop), *(_sphere(q, GRANULE_D / 2) for q in granules(hoop))], m3d.OpType.Add)
-    end = end - sweep(cl).transform(MIRROR)
-    metal = max((skin + end).decompose(), key=lambda m: m.volume())           # granules the sweep cut free go
-    return seats.manifold_to_trimesh(cl.fit(metal.transform(MIRROR)).transform(MIRROR))
-
-
-def check_swing(one: trimesh.Trimesh, cl: hoop_closure.HoopClosure) -> None:
-    """Raises unless the closure works on the finished hoop: shut, held, and the arm swings open touching nothing."""
-    wrong = cl.failures(seats.trimesh_to_manifold(one).transform(MIRROR))
-    if wrong:
-        raise ValueError(f'earring: the closure fails on the finished hoop: {wrong[:4]}')
+    extras = disc(hoop) + [_sphere(q, GRANULE_D / 2) for q in granules(hoop)]
+    metal = m3d.Manifold.batch_boolean([skin, *extras], m3d.OpType.Add)
+    for cut in closure_cuts(hoop):
+        metal = metal - cut
+    parts = sorted(metal.decompose(), key=lambda m: -m.volume())
+    if len(parts) > 1 and parts[1].volume() > 0.01:
+        raise ValueError(f'earring: {len(parts)} separate bodies, the second has {parts[1].volume():.3f} mm3')
+    return seats.manifold_to_trimesh(parts[0])
 
 
 def sized(light: bool) -> tuple[trimesh.Trimesh, float, float]:
@@ -298,9 +291,19 @@ def sized(light: bool) -> tuple[trimesh.Trimesh, float, float]:
     solid, closed, left = crevices.close_solid(seats.trimesh_to_manifold(fine), [], order, SLIT_MM,
                                                simplify_mm=NEEDLE_MM)
     print(f"slits under {SLIT_MM} mm: {len(closed)} closed, {len(left)} left")
-    done = seats.manifold_to_trimesh(solid)
-    check_swing(done, closure(Hoop(kx, kz)))
-    return done, kx, kz
+    return seats.manifold_to_trimesh(solid), kx, kz
+
+
+def hinge_parts(kx: float, kz: float) -> trimesh.Trimesh:
+    """The bought or bench-made post with its eye, and the hinge pin, shut."""
+    c = closure(Hoop(kx, kz))
+    y = np.array([0.0, 1.0, 0.0])
+    half = float(Hoop(kx, kz).half(np.float64(LEFT_END_DEG))[1])            # riveted flush
+    eye = m3d.Manifold.cylinder(SLOT_W - 0.1, 0.75, 0.75, 32, True).rotate([90, 0, 0]).translate([float(v) for v in c.pivot])
+    post = _bar(c.pivot, c.tip + c.along * (CATCH_DEPTH - 0.1), POST_D) + eye
+    post = post - _bar(c.pivot - y * 2, c.pivot + y * 2, PIN_D)
+    pin = _bar(c.pivot - y * half, c.pivot + y * half, PIN_D - 0.05)
+    return trimesh.util.concatenate([seats.manifold_to_trimesh(post), seats.manifold_to_trimesh(pin)])
 
 
 def cameras() -> dict[str, Camera]:
@@ -334,25 +337,17 @@ def poses(cams: dict, shift: float) -> tuple:
 
 def build(photo, light: bool = False) -> Piece:
     one, kx, kz = sized(light)
-    cl = closure(Hoop(kx, kz))
-    arm, bought = arm_and_bought(cl)
     shift = SIZE_X / 2 + 3
-    sides = (-shift, shift)
-    castings = [m.copy().apply_translation((x, 0, 0)) for x in sides for m in (one, seats.manifold_to_trimesh(arm))]
-    pair = trimesh.util.concatenate(castings)
-    parts = tuple((f'{name} {i}', seats.manifold_to_trimesh(s).apply_translation((x, 0, 0)))
-                  for i, x in enumerate(sides, 1) for name, s in bought)
+    pair = trimesh.util.concatenate([one.copy().apply_translation((x, 0, 0)) for x in (-shift, shift)])
+    posts = tuple((f'hinged post {i}', hinge_parts(kx, kz).apply_translation((x, 0, 0)))
+                  for i, x in enumerate((-shift, shift), 1))
     cams = cameras()
     name = 'rehearsal_r3_light' if light else 'rehearsal_r3'
-    order = checklist.Order('earrings', '18k', 'yellow', bodies=len(castings), design=name)
-    fit = (f'Fit after casting: solder the {cl.dims["post"]} mm drawn-wire post into the arm, rivet the {cl.dims["pin"]} mm '
-           'pin, break the sharp edges, fit the snap by hand and do not polish the slot\'s neck.')
+    order = checklist.Order('earrings', '18k', 'yellow', bodies=2, design=name)
+    fit = (f'Fit after casting: 18k hinged post, wire {POST_D} mm with an eye in the {SLOT_W} mm slot, riveted pin '
+           f'{PIN_D} mm; spring the tip into the seat in the disc.')
     remarks = (fit, 'The two earrings are identical: the form is its own mirror image.')
-    # one pose per casting, in the order bench.piece counts them: by the middle of each casting's box
-    by_middle = sorted(castings, key=lambda m: tuple(m.bounds.mean(0).round(3)))
-    of_side = dict(zip((-1, 1), poses(cams, shift)))
-    placed = tuple(of_side[int(np.sign(m.bounds.mean(0)[0]))] for m in by_middle)
-    return Piece(pair, [], order, cams['L'], [], parts, poses=placed, remarks=remarks)
+    return Piece(pair, [], order, cams['L'], [], posts, poses=poses(cams, shift), remarks=remarks)
 
 
 def main(photo: str, out: str, kind: str = 'standard') -> int:
