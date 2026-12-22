@@ -22,14 +22,18 @@ SPECIES = {                         # render material (render/library.py GEMS) -
 OTHER_SG = {'morganite': 2.765, 'onyx': 2.6}    # calibrated_sizes.csv SG-008; inlays.ONYX
 
 
+def species(material: str) -> str:
+    """The key of stone_policy.STONE_TYPES a stone's material belongs to; `emerald_cz` is zirconia in an emerald's colour."""
+    return SPECIES.get(material) or ('cz' if material.endswith('_cz') else material)
+
+
 def density(material: str) -> float:
     import stone_policy as S
     if material in OTHER_SG:
         return OTHER_SG[material]
-    species = SPECIES.get(material, material)
-    if species not in S.STONE_TYPES:
+    if species(material) not in S.STONE_TYPES:
         raise ValueError(f'no density for the stone material {material!r}: its carats cannot be estimated')
-    return S.STONE_TYPES[species]['sg']
+    return S.STONE_TYPES[species(material)]['sg']
 
 
 @cache

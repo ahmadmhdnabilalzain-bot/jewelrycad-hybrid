@@ -1,0 +1,335 @@
+{
+ "castable": true,
+ "failing": [],
+ "notes": [
+  "casting: flow: 2 masses need their own feeder (0 severe); 20 abrupt thick-to-thin steps"
+ ],
+ "grams": 4.016,
+ "findings": [
+  "bought: jump ring 1.9 x 0.6 mm, 18k rose",
+  "bought: cable chain 18k rose, links 2.9 x 1.8 mm, wire 0.48 mm (the part in the photo)",
+  "white rhodium plate: the bezel, a zone of the casting, not a separate part"
+ ],
+ "remarks": [
+  "Bezel: rhodium-plate white after setting, mask the rose key (3DM: Findings, white rhodium plate).",
+  "Chain and jump ring are bought in 18k rose; the 3DM shows the chain only as far as the photo does."
+ ],
+ "faces": 629864,
+ "size_mm": [
+  13.02,
+  39.07,
+  5.5
+ ],
+ "files": {
+  "stl": "neck10010_piece_18R_v1_mm.stl",
+  "3dm": "neck10010.3dm",
+  "pdf": "neck10010_spec.pdf",
+  "manifest": "neck10010_manifest.json"
+ },
+ "machines": {
+  "measures": {
+   "wall": {
+    "mm": 0.367,
+    "at": [
+     -1.29,
+     6.2,
+     1.79
+    ]
+   },
+   "wire": {
+    "mm": 0.356,
+    "at": [
+     2.3,
+     5.85,
+     1.8
+    ]
+   },
+   "gap": {
+    "mm": 0.423,
+    "at": [
+     -5.49,
+     1.56,
+     1.35
+    ]
+   },
+   "detail": {
+    "mm": 0.097,
+    "at": [
+     0.12,
+     -6.49,
+     1.21
+    ]
+   },
+   "spot": {
+    "mm": 0.284,
+    "at": [
+     5.66,
+     -23.56,
+     0.73
+    ]
+   },
+   "size_mm": [
+    13.02,
+    39.07,
+    5.5
+   ]
+  },
+  "printers": {
+   "asiga_max_x27": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "asiga_pro4k": {
+    "answer": "no",
+    "why": [
+     "detail 0.10 mm at [0.12, -6.49, 1.21] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+    ],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "formlabs_form4": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "formlabs_form3": {
+    "answer": "no",
+    "why": [
+     "detail 0.10 mm at [0.12, -6.49, 1.21] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+    ],
+    "risks": [
+     "a small spot 0.28 mm at [5.66, -23.56, 0.73] is under 0.3 mm: a short pin, a tip or a sharp edge"
+    ],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "dws_xfab": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "solidscape_s300": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured",
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail"
+    ]
+   },
+   "mjp_2500w": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured",
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail"
+    ]
+   },
+   "asiga_max2_62": {
+    "answer": "no",
+    "why": [
+     "detail 0.10 mm at [0.12, -6.49, 1.21] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+    ],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "b9_core_xl": {
+    "answer": "no",
+    "why": [
+     "detail 0.10 mm at [0.12, -6.49, 1.21] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+    ],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "flashforge_wj530": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured",
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail"
+    ]
+   }
+  },
+  "casting_process": {
+   "resin": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "wall 0.37 mm at [-1.29, 6.2, 1.79]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+    ]
+   },
+   "wax": {
+    "answer": "no",
+    "why": [
+     "wall 0.37 mm at [-1.29, 6.2, 1.79] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    ],
+    "risks": [
+     "wire 0.36 mm at [2.3, 5.85, 1.8]: inside the 0.3-0.4 mm range where the fill depends on the thin area",
+     "a small spot 0.28 mm at [5.66, -23.56, 0.73] is under 0.3 mm: a short pin, a tip or a sharp edge"
+    ]
+   }
+  },
+  "casters": {
+   "indutherm_vc500": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns"
+    ],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "maker: optional HSC for treated stones at low mould temperature; no limits given"
+   },
+   "schultheiss_vpc100": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns"
+    ],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source for this model (VPC pure page: low casting temperature supports stone casting)"
+   },
+   "topcast_tvc5d": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns"
+    ],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "galloni_g5": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns"
+    ],
+    "unknown": [
+     "flask size not fully published",
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "yasui_k2": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns"
+    ],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "maker: mentions stone-set flasks without metal leakage; no limits given"
+   },
+   "italimpianti_fim10": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns"
+    ],
+    "unknown": [
+     "flask size not fully published",
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "neutec_j2r": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns"
+    ],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum",
+    "stone_in_place": "no source"
+   },
+   "alexmakina_vacuum": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns"
+    ],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "hasung_vpc": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns"
+    ],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "superbmelt_dm2": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "fills only from resin patterns"
+    ],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   }
+  }
+ },
+ "judged": {
+  "by": "by hand, not the product's judge",
+  "same_piece": false,
+  "worst_difference": "black fill inside the openings and chain links: cut-out artifact or enamel/onyx, ask the customer; after that, the bit is flat with scored lines where the photo has raised rounded ribs",
+  "other": [
+   "stone does not read as a diamond",
+   "finial facets lost",
+   "chain looks finer"
+  ]
+ }
+}

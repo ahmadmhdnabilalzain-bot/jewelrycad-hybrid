@@ -28,6 +28,7 @@ stone, one identical link repeated to the ordered length, never from the AI loop
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, field
 
 import manifold3d as m3d
@@ -43,7 +44,11 @@ PAIR_RATIO = 0.4            # a second body ≥ 0.4 × the largest is the other 
 MAX_OPEN = 12               # largest opening radius tried (voxels)
 KEEP_FRAC = 0.05            # bodies below 5 % of the largest are debris
 BOX_MARGIN = 3              # voxels around the part's box when the raw triangles are cropped (past the hull's 2)
-BOUGHT_WIRE = ('finding.french_hook', 'finding.lever_back', 'finding.omega', 'post', 'finding.post', 'finding.hoop')
+BOUGHT_WIRE = ('finding.french_hook', 'finding.lever_back', 'finding.omega', 'post', 'finding.post')
+LETTER_WORDS = re.compile(r'(?<!no )(?<!without )\b(letters?|lettering|initials?|monogram)\b', re.I)
+BAIL_HOLE_MM = 2.5          # SURFACE-21: a modelled bail with no through hole this wide passes no chain
+BAIL_ZONE = 0.3             # SURFACE-21: the bail is in the top 30 % of the piece
+CHAIN_WIDTH_MM = 1.5        # SURFACE-21: the chain a bail must pass when none is ordered
 LINE_TYPES = ('bracelet.tennis', 'bracelet.line')
 
 
@@ -66,6 +71,16 @@ def is_line_bracelet(spec) -> bool:
 
 def is_bangle(spec) -> bool:
     return spec is not None and any(k in spec.piece.type for k in ('bangle', 'cuff'))
+
+
+def is_hoop(spec) -> bool:
+    return spec is not None and (spec.piece.type.startswith(('earring.hoop', 'earring.huggie'))
+                                 or 'finding.hoop' in finding_types(spec))
+
+
+def has_lettering(spec) -> bool:
+    """The reading names letters: a motif, or the reader's notes (it has no field of its own for them)."""
+    return bool(LETTER_WORDS.search(' '.join([*(getattr(spec, 'motifs', None) or []), getattr(spec, 'notes', '') or ''])))
 
 
 # ---------------------------------------------------------------- the analysis grid
@@ -376,7 +391,7 @@ def cast_part(mesh: trimesh.Trimesh, spec, rec=None, grid: Grid | None = None, o
     mask = grid.occ
     if cat == 'earring':
         mask, rep['pair'] = one_of_pair(mask)
-        if finding_types(spec) & set(BOUGHT_WIRE):
+        if finding_types(spec) & set(BOUGHT_WIRE) and not is_hoop(spec):  # a hoop's top is its own metal
             mask, rep['ear_wire'] = strip_wire(mask)  # a post behind the top stays: short, and not above the drop
     elif has_chain(spec):
         mask, rep['chain'] = strip_thin(mask)
@@ -465,6 +480,8 @@ def earring_finding(spec) -> str:
         return 'french_hook'
     if 'finding.lever_back' in t:
         return 'lever_back'
+    if is_hoop(spec):  # it is the earring, not a drop: kept as metal, a bought wire closes it
+        return 'hoop'
     if t & {'post', 'finding.post', 'finding.omega'} or (spec is not None and 'stud' in spec.piece.type):
         return 'post'
     return 'drop_eye'
@@ -477,8 +494,24 @@ def pendant_bail(spec) -> str:
     if 'bail.hidden' in t:
         return 'hidden'
     if any(x.startswith('bail.') for x in t):
-        return 'none'  # the AI modelled the piece's own bail
+        return 'none'  # the AI modelled the piece's own bail; build() checks that a chain passes it
     return 'drop_eye'
+
+
+def bail_opening_mm(man: m3d.Manifold) -> float:
+    """Ø of the largest round bar that passes through the top BAIL_ZONE of the piece, from the front (Z) or from the
+    side (X), in steps of 0.1 up to BAIL_HOLE_MM; 0 without a hole there."""
+    _, y0, _, _, y1, _ = man.bounding_box()
+    floor, best = y1 - BAIL_ZONE * (y1 - y0), 0.0
+    for view in (man, man.rotate([0.0, 90.0, 0.0])):
+        for loop in view.project().to_polygons():
+            hole = m3d.CrossSection([loop[::-1]])  # holes run clockwise: reversed they have an area
+            for d in np.arange(best + 0.1, BAIL_HOLE_MM + 1e-6, 0.1):
+                room = hole.offset(-d / 2, m3d.JoinType.Round)
+                if room.is_empty() or room.bounds()[3] < floor:
+                    break
+                best = float(d)
+    return round(best, 1)
 
 
 def build(man: m3d.Manifold, spec, karat: int, rec=None):
@@ -489,12 +522,18 @@ def build(man: m3d.Manifold, spec, karat: int, rec=None):
     import pendant as P
     cat = category_of(spec)
     if cat == 'earring':
-        e = E.make_earring(man, finding=earring_finding(spec), karat=karat)
+        e = E.make_earring(man, finding=earring_finding(spec), karat=karat, symmetry=getattr(spec, 'symmetry', None),
+                           lettered=has_lettering(spec))
         metal = e.left + e.right
         return metal, e.bought, {'builder': 'earring.make_earring', **e.dims, 'notes': e.notes}, e.paired(man)
     if cat in ('pendant', 'necklace'):
         chain_mm = P.CHAIN_DEFAULT_MM if cat == 'pendant' else 457.2
-        p = P.make_pendant(man, bail=pendant_bail(spec), chain_length=chain_mm, karat=karat)
+        bail, notes = pendant_bail(spec), []
+        if bail == 'none' and (hole := bail_opening_mm(man)) < BAIL_HOLE_MM:
+            bail = 'drop_eye'
+            notes = [f'the modelled bail has a {hole} mm opening (a chain needs {BAIL_HOLE_MM}): a drop eye was added']
+        p = P.make_pendant(man, bail=bail, chain_width=CHAIN_WIDTH_MM, chain_length=chain_mm, karat=karat)
+        p.notes += notes
         return p.metal, p.bought, {'builder': 'pendant.make_pendant', **p.dims, 'notes': p.notes}, man
     if cat == 'bracelet':
         bought = []
