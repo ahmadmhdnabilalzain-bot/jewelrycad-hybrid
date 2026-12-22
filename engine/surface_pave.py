@@ -985,7 +985,8 @@ def smooth_normals(region: SurfaceRegion, P, N, pitch: float, radius: float, out
 
 # --- Beads ----------------------------------------------------------------------------------------
 
-BEAD_HOLD = 0.075  # mm a bead must reach over a stone's girdle to hold it (0.08 to 0.1 on an even field)
+BEAD_HOLD = 0.06   # mm a bead must reach over a stone's girdle to hold it (cad.quality.stone_checks asks the same)
+BEAD_REACH = 0.075  # mm a bead laid for one border stone reaches over it, however wide the field's gaps are
 HELD_BY = 2        # beads without which a stone is not set at all
 
 
@@ -1046,14 +1047,14 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
         if far_from_sites(c, bead_d + 0.1):
             add(t, c)
     # pass 3: stones still short (border, defects): beads in the free directions around the stone,
-    # as far from the girdle as a triangle-centroid bead; they may touch a neighbour's bead
+    # as far from the girdle as a triangle-centroid bead but never out of reach; they may touch a neighbour's bead
     # pass 4: a stone still under HELD_BY beads takes them closer still
     for need, apart in ((min_beads, 0.8 * bead_d), (HELD_BY, 0.6 * bead_d)):
         for i in np.where(count < need)[0]:
             n = N[i]
             u = _tangent(np.array([1.0, 0.3, 0.1]), n)
             v = np.cross(n, u)
-            r = (sizes[i] + gap) / math.sqrt(3)
+            r = min((sizes[i] + gap) / math.sqrt(3), (sizes[i] + bead_d) / 2 - BEAD_REACH)
             for a in np.linspace(0, 2 * math.pi, 36, endpoint=False):
                 if count[i] >= need:
                     break
