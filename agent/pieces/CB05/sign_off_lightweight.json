@@ -140,6 +140,41 @@
     31.75,
     18.77,
     37.66
+   ],
+   "cut": {
+    "mm": 0.166,
+    "at": [
+     2.29,
+     5.8,
+     19.33
+    ],
+    "open_deg": 74,
+    "surface_mm": 0.349,
+    "depth_mm": 0.218
+   },
+   "unmeasured_cuts": [
+    {
+     "mm": 0.143,
+     "at": [
+      -15.91,
+      -0.25,
+      5.67
+     ],
+     "open_deg": 95,
+     "surface_mm": 0.202,
+     "depth_mm": 0.107
+    },
+    {
+     "mm": 0.16,
+     "at": [
+      -15.56,
+      2.35,
+      5.74
+     ],
+     "open_deg": 70,
+     "surface_mm": 0.225,
+     "depth_mm": 0.182
+    }
    ]
   },
   "printers": {
@@ -151,7 +186,7 @@
      "casting: a small spot 0.09 mm at [-10.26, -6.36, 20.58] is under 0.2 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_pro4k": {
@@ -166,7 +201,7 @@
      "casting: a small spot 0.09 mm at [-10.26, -6.36, 20.58] is under 0.2 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form4": {
@@ -181,7 +216,7 @@
      "casting: a small spot 0.09 mm at [-10.26, -6.36, 20.58] is under 0.2 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form3": {
@@ -197,7 +232,8 @@
      "casting: a small spot 0.09 mm at [-10.26, -6.36, 20.58] is under 0.2 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.14 mm wide at half its depth (0.20 mm at the surface, 95 degrees open) at [-15.91, -0.25, 5.67]"
     ]
    },
    "dws_xfab": {
@@ -208,7 +244,7 @@
      "casting: a small spot 0.09 mm at [-10.26, -6.36, 20.58] is under 0.2 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "solidscape_s300": {
@@ -220,11 +256,11 @@
      "casting: a small spot 0.09 mm at [-10.26, -6.36, 20.58] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "mjp_2500w": {
@@ -236,11 +272,11 @@
      "casting: a small spot 0.09 mm at [-10.26, -6.36, 20.58] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_max2_62": {
@@ -255,7 +291,7 @@
      "casting: a small spot 0.09 mm at [-10.26, -6.36, 20.58] is under 0.2 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "b9_core_xl": {
@@ -270,7 +306,7 @@
      "casting: a small spot 0.09 mm at [-10.26, -6.36, 20.58] is under 0.2 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "flashforge_wj530": {
@@ -282,11 +318,11 @@
      "casting: a small spot 0.09 mm at [-10.26, -6.36, 20.58] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    }
   },
@@ -456,9 +492,27 @@
   }
  },
  "judged": {
+  "card": "agent/JUDGE.md",
   "same_piece": false,
-  "judges": "0 of 3 fresh readers of the photo and one render said same piece",
-  "worst_difference": "The head is soft and blunt: little nose or mouth, the ear flattened into the neck, where the photo has a crisply modelled tiger.",
-  "by": "by hand (three fresh agents), not the product's judge"
+  "yes": 0,
+  "of": 3,
+  "main_wrong_by_reader": [
+   [
+    "muzzle, nose, mouth",
+    "white collar"
+   ],
+   [
+    "face",
+    "eye",
+    "ear",
+    "white collar"
+   ],
+   [
+    "face",
+    "ear",
+    "white collar"
+   ]
+  ],
+  "worst_difference": "The head: blunt muzzle with no nose pad, mouth line or separate chin; ear fused into the neck. Then the collar: separate beads on a plinth where the photo has one thin scalloped skirt."
  }
 }
