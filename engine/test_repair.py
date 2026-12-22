@@ -61,7 +61,8 @@ print(r, man.volume())
 assert not _ok(to_manifold(broken))  # never handed to manifold3d (#93)
 assert man.status().name == 'NoError' and abs(man.volume() - 216) / 216 < 0.02, man.volume()
 fixed, rep = repair(broken)
-assert rep['path'].startswith('voxel-remesh') and rep['watertight'], rep
+# its hole is small, so repair() caps it and keeps the exact faces instead of rebuilding them in voxels (GEOM-02)
+assert rep['union']['capped_components'] == 1 and abs(rep['volume_mm3'] - 216) < 0.1 and rep['watertight'], rep
 
 # 5. Weld drops degenerate and duplicate faces; debris keeps a big open shell (a half-shank to stitch).
 dirty = trimesh.Trimesh(np.vstack([a.vertices, [(a.vertices[0] + a.vertices[1]) / 2]]),  # zero-area sliver
@@ -112,6 +113,29 @@ finally:
 assert bored.genus() == 1 and dec.genus() == 1 and len(dec.decompose()) == 1, (r, dec.genus())
 assert r['decimated'] == 'manifold-simplify' and dec.num_tri() <= 500, r
 assert abs(dec.volume() - bored.volume()) <= 0.005 * bored.volume(), r
+
+# 9. GEOM-05: a thin flat plate on a ring's head (a coin, a name-plate) is no photo floor: the ring reaches past it.
+lying = trimesh.creation.annulus(r_min=8.5, r_max=10, height=3, sections=96)
+neck = trimesh.creation.box((3, 3, 3)).apply_translation([0, 11, 0])
+for w, d, t in ((14, 14, 0.5), (10, 8, 0.6)):
+    head = trimesh.creation.box((w, t, d)).apply_translation([0, 12.5, 0])
+    fixed, rep = repair(trimesh.util.concatenate([lying, neck, head]))
+    assert not rep['floor_sheets'] and fixed.bounds[1][1] > 12.5 + t / 2 - 1e-3, (rep, fixed.bounds)
+
+# 10. GEOM-02: one open hole in a closed ring. The ring comes back whole; an opening too wide to close raises, and
+#     never comes back as the dust its skin leaves ("watertight", 0.4 of 620 mm3).
+whole = lying.subdivide_to_size(0.4)
+for r in (0.45, 1.2, 1.4):
+    hole = np.linalg.norm(whole.triangles_center - [10, 0, 0], axis=1) < r
+    assert hole.any()
+    fixed, rep = repair(trimesh.Trimesh(whole.vertices, whole.faces[~hole], process=False), floor=False)
+    assert rep['watertight'] and rep['shells_out'] == 1 and abs(rep['volume_mm3'] / whole.volume - 1) < 0.01, (r, rep)
+gone = (np.linalg.norm(whole.triangles_center[:, :2], axis=1) > 9.9) & (whole.triangles_center[:, 1] > 0)  # half the outside
+try:
+    _, rep = repair(trimesh.Trimesh(whole.vertices, whole.faces[~gone], process=False), floor=False)
+    raise AssertionError(rep)
+except RuntimeError as e:
+    assert 'lost the piece' in str(e), e
 
 dt = time.time() - t0
 print(f'ok in {dt:.1f} s')

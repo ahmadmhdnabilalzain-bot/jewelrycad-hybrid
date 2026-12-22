@@ -144,7 +144,8 @@ def find_floor_sheets(mesh, slab_frac=0.03, min_side_frac=0.05, min_two_sided=0.
     A sheet is detected on an axis extreme when, within a slab of `slab_frac` × max extent, faces facing away
     from the piece AND faces facing into it (both |n·axis| > 0.9) each cover ≥ `min_side_frac` of the bbox
     face, with the smaller side ≥ `min_two_sided` × the larger. One-sided flat faces (a signet top, the
-    underside of a flat bracelet) do not qualify.
+    underside of a flat bracelet) do not qualify. Nor does a plate the piece reaches past on either axis: a photo
+    floor carries the whole piece, a disc or name-plate on a ring is narrower than the ring (GEOM-05).
     Returns a list of dicts {axis, side, cut, thickness}: everything beyond `cut` on that side is floor.
     """
     if not len(mesh.faces):
@@ -165,6 +166,8 @@ def find_floor_sheets(mesh, slab_frac=0.03, min_side_frac=0.05, min_two_sided=0.
             a_away, a_into = fa[away].sum() / bbox_face, fa[into].sum() / bbox_face
             if min(a_away, a_into) < min_side_frac or min(a_away, a_into) < min_two_sided * max(a_away, a_into):
                 continue
+            if not _carries(tri[away | into][:, :, other], tri[~in_slab][:, :, other]):
+                continue
             # cut just past the sheet's inner face (the face looking into the piece)
             depth = np.abs(tri[into][:, :, ax] - edge).ravel()
             thickness = float(np.percentile(depth, 99))
@@ -172,6 +175,15 @@ def find_floor_sheets(mesh, slab_frac=0.03, min_side_frac=0.05, min_two_sided=0.
             sheets.append({'axis': ax, 'side': side, 'cut': float(cut), 'thickness': thickness,
                            'area_frac': round(float(min(a_away, a_into)), 3)})
     return sheets
+
+
+def _carries(sheet, rest, tol=0.02):
+    """Whether the sheet reaches at least as far as the rest of the piece on both sides of both in-plane axes."""
+    if not len(rest):
+        return False
+    lo, hi = rest.min((0, 1)), rest.max((0, 1))
+    slack = tol * (hi - lo)
+    return bool((sheet.min((0, 1)) <= lo + slack).all() and (sheet.max((0, 1)) >= hi - slack).all())
 
 
 def _flat_component_sheets(mesh, comps, flat_frac=0.01, min_cover=0.25):
@@ -299,6 +311,32 @@ def drop_debris(mesh, min_volume_mm3=0.3, min_open_area_mm2=1.0, touch_mm=0.1):
 
 # ---------- union / remesh ----------
 
+CAP_AREA_SHARE = 0.10    # open holes up to this share of a shell's own surface are capped flat; a bigger opening is an
+#                          open sheet, and a cap would invent metal (the voxel remesh thickens it instead)
+KEPT_VOLUME = 0.70       # a remesh that keeps less than this of the capped shells' volume has lost the piece ...
+SKIN_VOXELS = 3.0        # ... when what is left is a skin no thicker than this many voxels
+
+
+def cap_small_holes(c):
+    """A shell with its small open holes closed (castability._cap_holes), or as it is when nothing small is open."""
+    import castability
+    v, f, n = castability._cap_holes(np.asarray(c.vertices, float), np.asarray(c.faces))
+    if not n:
+        return c
+    capped = trimesh.Trimesh(v, f, process=False)
+    return capped if capped.area - c.area <= CAP_AREA_SHARE * c.area else c
+
+
+def check_kept(shells, man, pitch):
+    """A hole wider than a voxel lets the fill leak out of a solid and leaves only its skin (GEOM-02: 619 mm3 of ring
+    came back as 0.4 mm3 of dust, watertight). Raises instead of handing that on."""
+    want = sum(abs(float(cap_small_holes(c).volume)) for c in shells)
+    got = man.volume()
+    skin = 2 * got / max(man.surface_area(), 1e-9)
+    if got < KEPT_VOLUME * want and skin <= SKIN_VOXELS * pitch:
+        raise RuntimeError(f'the remesh lost the piece: {got:.2f} of about {want:.1f} mm3 left, a {skin:.3f} mm skin '
+                           f'({len(shells)} open shells; an opening too wide to close)')
+
 def _try_manifold(c, fix_winding_below=100_000):
     man = to_manifold(c)
     if not _ok(man) and len(c.faces) < fix_winding_below:
@@ -317,12 +355,15 @@ def weld_and_union(mesh, welded=False):
     """
     if not welded:
         mesh, _ = weld(mesh)
-    solids, cavities, rejected, inverted = [], [], [], 0
+    solids, cavities, rejected, inverted, n_capped = [], [], [], 0, 0
     whole = to_manifold(mesh) if len(mesh.faces) else None
     if whole is not None and _ok(whole):  # the common designer case: accept as is, split manifold3d's way
         pieces = [(p, p) for p in whole.decompose()]
     else:
         pieces = [(c, _try_manifold(c)) for c in _components(mesh)]
+        capped = [(c, _try_manifold(cap_small_holes(c))) if man is None else (c, man) for c, man in pieces]
+        n_capped = sum(a is None and b is not None for (_, a), (_, b) in zip(pieces, capped))
+        pieces = capped
     n_empty = 0
     for c, man in pieces:
         if man is None:
@@ -343,7 +384,7 @@ def weld_and_union(mesh, welded=False):
         else:
             inverted += 1
     return drop_empty(union), rejected, {'manifold_components': len(solids), 'rejected_components': len(rejected),
-                                         'empty_dropped': n_empty,
+                                         'capped_components': n_capped, 'empty_dropped': n_empty,
                              'cavities': n_cav, 'inverted_dropped': inverted}
 
 
@@ -481,6 +522,7 @@ def repair(mesh, floor=True, min_volume_mm3=0.3, pitch=None, max_faces=DELIVER_F
         remeshed, rep['remesh'] = voxel_or_manifold_remesh(rest, pitch)
         if not _ok(remeshed):
             raise RuntimeError(f'remesh failed: {remeshed.status()}')
+        check_kept(rejected, remeshed, rep['remesh']['pitch_mm'])
         union = remeshed if union is None else union + remeshed
         rep['path'] = f'voxel-remesh ({len(rejected)} of {len(rejected) + rep["union"]["manifold_components"]} components)'
     if union is None or union.is_empty():
