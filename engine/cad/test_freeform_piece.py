@@ -76,6 +76,17 @@ def test_bead_stones_on_bare_wire_get_prong_heads_and_say_so():
     assert {s.setting for s in seats} == {"prong"} and "prong heads in place of bead" in places[0], places
 
 
+def test_a_measured_stone_facing_the_finger_is_laid_on_the_head():
+    """rg230: the sketch's one stone was read with its table looking into the finger."""
+    from types import SimpleNamespace
+    stone = StoneGroup(role="accent", shape="round", count=1, arrangement="single", setting="bezel")
+    read = SimpleNamespace(group=0, position=(0.0, -0.59, 8.78), direction=(0.0, -0.68, -0.73), x_axis=None)
+    seats, places = P.seats_for(_spec([stone]), [(1.2,)], None, [read], _ring(), ring=True)
+    assert seats[0].direction[2] > 0 and "faced the finger" in places[0], (seats, places)
+    out = SimpleNamespace(group=0, position=(0.0, -0.59, 8.78), direction=(0.0, -0.68, 0.73), x_axis=None)
+    assert P.seats_for(_spec([stone]), [(1.2,)], None, [out], _ring(), ring=True)[1] == {0: "sketch"}
+
+
 def test_whole_ring_with_a_stone():
     """The finished solid: closed, one body, the hole at the size, the stone seated, the report naming the path."""
     stone = StoneGroup(role="centre", shape="round", count=1, arrangement="solitaire", setting="bezel", size_rel=0.15)

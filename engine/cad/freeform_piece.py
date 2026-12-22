@@ -69,6 +69,13 @@ def stone_sizes(spec, id_mm: float | None, karat: int) -> list[tuple]:
     return sizes
 
 
+def _faces_finger(position, direction) -> bool:
+    """A stone on a ring whose table looks towards the finger axis (Y): no worn stone does. A measurement that says so
+    read a normal off the far side of a thin wire (rg230)."""
+    out = np.array([position[0], 0.0, position[2]])
+    return float(np.dot(out, direction)) < -0.1 * np.linalg.norm(out) * np.linalg.norm(direction)
+
+
 def _face_candidates(body: trimesh.Trimesh, ring: bool) -> tuple[np.ndarray, np.ndarray]:
     """(points, normals) on the face of the piece: surface looking towards +Z. On a ring only the head half, so the
     inside of the band under the finger (which also looks towards +Z) is never a place for a stone."""
@@ -116,6 +123,8 @@ def seats_for(spec, sizes: list[tuple], intent: dict | None, fit_stones: list, b
         size = (sizes[i][0],) if shape == "round" else sizes[i]
         laid = [s for s in (intent or {}).get("stones", []) if s.get("group") == i]
         read = [s for s in fit_stones if s.group == i]
+        inward = ring and any(_faces_finger(s.position, s.direction) for s in read[:g.count])
+        read = [] if inward else read
         if len(laid) >= g.count:
             rows, places[i] = [(s["position"], s["direction"], s.get("x_axis")) for s in laid], "design intent"
         elif len(read) >= g.count:
@@ -125,7 +134,7 @@ def seats_for(spec, sizes: list[tuple], intent: dict | None, fit_stones: list, b
             if not len(face[0]):
                 raise FreeformError("piece", "stones", f"no face to lay {g.count} stones on")
             rows = [(p, n, None) for p, n in _lay(*face, g.count, max(size), taken)]
-            places[i] = "laid on the face"
+            places[i] = "laid on the face" + (" (the place measured on the sketch faced the finger)" if inward else "")
             per_point = float(body.area) / CANDIDATES
             if setting in ("bead", "pave") and not all(_supported(face[0], p, max(size), per_point)
                                                        for p, _, _ in rows):
