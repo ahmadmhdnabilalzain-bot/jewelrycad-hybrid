@@ -34,6 +34,7 @@ from bench.piece import Piece  # noqa: E402
 
 PHOTO_PX = 1400
 CANDIDATES, APART_DEG = 5, 20       # outlines that are tried, and how far apart they lie
+COARSE, FINE = 2500, 40_000         # faces: to choose the outline; to find the lens distance (a signet's was 60 mm for 150)
 FAR = 300.0                         # mm, the first guess of the lens distance; `camera.refine` finds the real one
 PITCH = 0.07                        # mm, the grid of a blurred copy
 FACES = 600_000
@@ -62,13 +63,15 @@ def find_camera(mesh, mask: np.ndarray, other_side: bool = False) -> camera.Came
     for i in np.argsort(-likeness)[:60]:
         if all(np.abs(np.subtract(views[i], v)).max() > APART_DEG for v in chosen):
             chosen.append(views[i])
-    turn = _half_turn(points, bore) if other_side else np.eye(3)
-    coarse = mesh.simplify_quadric_decimation(face_count=2500) if len(mesh.faces) > 6000 else mesh
+    coarse, fine = (mesh.simplify_quadric_decimation(face_count=n) if len(mesh.faces) > 2 * n else mesh for n in (COARSE, FINE))
     fits = []
     for azimuth, elevation, roll in chosen[:CANDIDATES]:
         rot = Rotation.from_euler('z', roll, degrees=True).as_matrix() @ silhouettes.view_rotation(azimuth, elevation) @ frame
-        fits.append(camera.refine(framed(rot @ turn, mesh, mask), mask, coarse))
-    return max(fits, key=lambda c: c.overlap)
+        fits.append(camera.refine(framed(rot, mesh, mask), mask, coarse))
+    best = max(fits, key=lambda c: c.overlap)
+    if other_side:                                          # turned after the choice: both sides are among the outlines tried
+        best = camera.refine(framed(best.rot @ _half_turn(points, bore), mesh, mask), mask, coarse)
+    return camera.refine(best, mask, fine)
 
 
 def _half_turn(points: np.ndarray, bore: dict) -> np.ndarray:
@@ -111,8 +114,8 @@ def shallow(photo: Image.Image, cam: camera.Camera, mesh, far_px: float) -> tupl
     nearer ones than it shows, so that no seam opens where they meet."""
     ids, distance, _ = edges.raster(cam, [(mesh, 1)], photo.size[::-1], 1.0)
     limits = np.linspace(distance[ids > 0].min(), distance[ids > 0].max(), LAYERS + 1)
-    taken = lens.Lens(limits[0], 1.0)
-    taken = lens.Lens(limits[0], far_px / taken.blur_px(limits[-1], cam.focal))
+    focus = float(limits[0])
+    taken = lens.Lens(focus, float(far_px / lens.Lens(focus, 1.0).blur_px(limits[-1], cam.focal)))
     nearest = ndimage.distance_transform_edt(ids == 0, return_distances=False, return_indices=True)
     layer = np.clip(np.digitize(distance[tuple(nearest)], limits) - 1, 0, LAYERS - 1)
     pixels = np.asarray(photo.convert('RGBA'), float) / 255

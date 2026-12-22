@@ -20,13 +20,14 @@ from scipy.optimize import least_squares
 from scipy.signal import fftconvolve
 
 from .camera import Camera, photo_mask
-from .edges import raster
+from .edges import build_edges, raster
 
 WORK_PX = 1200               # long side at which blur is read: a judge's picture (judging.SIDE); finer blur is not seen there
 FINE, COARSE = 1.0, 2.0      # px: the slope of an edge at two smoothings; a soft edge keeps more of it at the coarse one
 FAINT = .01                  # of white per px: a flatter place is no edge
 STEPS = 10                   # the piece's depth in so many steps
 MIN_EDGE_PX, MIN_STEPS = 300, 4      # pixels on edges that make a step readable; steps that make a lens
+BESIDE_PX = 3                # round an edge of the build; what lies farther off is a reflection and has no depth of its own
 CLEAR_PX = 5                 # nearer than this to a jump in depth or to the outline an edge has no one depth,
 JUMP_SHARE = .12             # a jump: more than this share of the piece's depth
 MIN_DEPTH_SHARE = .02        # of the lens distance: a flatter piece shows no depth of field worth a lens
@@ -83,10 +84,11 @@ def fit(photo, sharp, cam: Camera, metal, gems=()) -> Fit:
                          f'{cam.width}x{cam.height}: pass that photo, or find the camera on this one')
     k = work_scale(cam)
     size = round(cam.width * k), round(cam.height * k)
-    ids, distance, _ = raster(cam, [*((m, 1) for m in metal), *((g, 2) for g in gems)], size[::-1], k)
+    ids, distance, normals = raster(cam, [*((m, 1) for m in metal), *((g, 2) for g in gems)], size[::-1], k)
     step, middles = _steps(ids, distance, cam)
     (seen, a), (drawn, b) = _grey(photo, size), _grey(sharp, size)
-    step[~ndi.binary_erosion(a & b, iterations=CLEAR_PX)] = -1
+    on_edge = ndi.binary_dilation(build_edges(ids, distance, normals), iterations=BESIDE_PX)
+    step[~(on_edge & ndi.binary_erosion(a & b, iterations=CLEAR_PX))] = -1
     blur = _read_blur(seen, drawn, step)
     use = np.isfinite(blur)
     if use.sum() < MIN_STEPS:

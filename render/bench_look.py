@@ -19,21 +19,32 @@ LAMP = 0.6
 TENT = [(-1.0, .30), (-.25, .50), (.10, .74), (.55, .95), (1.0, .86)]   # a light tent, floor to top: how white it is by height
 FLAGS = [((-.75, -.45, .48), 9), ((.85, -.2, .5), 7), ((.1, .75, .65), 8)]     # dark cards in it: (towards, half width deg)
 FLAG, FLAG_EDGE_DEG = .15, 9
+PAINT = 'paint'
+LENS_SAMPLES = 6                                           # times as many through a lens: the soft outline is not denoised
 SHADE, SUN = 0.12, 2.2                                     # light in the shadows and of the low lamp
 
 
-def material(inputs):
+def material(inputs, painted=False):
     m = bpy.data.materials.new('look')
     m.use_nodes = True
     b = m.node_tree.nodes['Principled BSDF']
     for k, v in inputs.items():
         b.inputs[k].default_value = v
+    if painted:                                            # its own colour at every vertex, smooth from one to the next
+        paint = m.node_tree.nodes.new('ShaderNodeVertexColor')
+        paint.layer_name = PAINT
+        m.node_tree.links.new(paint.outputs['Color'], b.inputs['Base Color'])
     return m
 
 
 def load(path, mat, smooth):
-    bpy.ops.wm.stl_import(filepath=path)
+    if path.endswith('.ply'):
+        bpy.ops.wm.ply_import(filepath=path, import_colors='SRGB')
+    else:
+        bpy.ops.wm.stl_import(filepath=path)
     o = bpy.context.selected_objects[0]
+    for layer in o.data.color_attributes:
+        layer.name = PAINT
     o.data.materials.append(mat)
     if smooth:
         bpy.context.view_layer.objects.active = o
@@ -151,7 +162,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     for body in job['bodies']:                             # {'stl', 'smooth', 'material': Principled BSDF inputs}
-        load(body['stl'], material(body['material']), body['smooth'])
+        load(body['stl'], material(body['material'], body.get('painted', False)), body['smooth'])
     light = job.get('light')
     if light:
         sun = low_sun(sc, light)
@@ -160,15 +171,16 @@ def main():
     cam = bpy.data.objects.new('camera', bpy.data.cameras.new('camera'))
     sc.collection.objects.link(cam)
     sc.camera, sc.render.engine = cam, 'CYCLES'
-    sc.cycles.samples, sc.cycles.use_denoising = job['samples'], True
+    sc.cycles.use_denoising = True
     sc.render.film_transparent, sc.view_settings.view_transform = True, 'Standard'
     for v in job['views']:
-        c, size = job['camera'], job['size']
+        c, size, lens = job['camera'], job['size'], job.get('lens') if v == 'photo' else None
+        sc.cycles.samples = job['samples'] * (LENS_SAMPLES if lens else 1)
         k = size / max(c['width'], c['height'])
         sc.render.resolution_x = round(c['width'] * k) if v == 'photo' else size
         sc.render.resolution_y = round(c['height'] * k) if v == 'photo' else size
         if v == 'photo':
-            photo_camera(cam, c, job.get('lens'))
+            photo_camera(cam, c, lens)
         else:
             cam.data.clip_end = 1e4
             free_camera(cam, v, job['bounds'])
