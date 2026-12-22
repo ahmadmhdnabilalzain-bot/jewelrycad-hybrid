@@ -61,7 +61,7 @@ def test_metal_inside_many_stones():
     stones = [m3d.Manifold.sphere(0.4, 32).translate([x, y, 0]) for x in range(12) for y in range(12)]
     centres = [np.array([x, y, 0.0]) for x in range(12) for y in range(12)]
     specks = [m3d.Manifold.tetrahedron().scale([0.004] * 3).translate((c + rng.uniform(-0.2, 0.2, 3)).tolist())
-              for c in centres for _ in range(40)]
+              for c in centres for _ in range(80)]
     bar = m3d.Manifold.cube([12, 0.1, 0.1]).translate([-0.5, 2.95, 0.21])
     neck = [m3d.Manifold.sphere(0.3, 32).translate([x + 0.5, 7, 0]) for x in range(11)]  # touches two stones each
     metal = m3d.Manifold.batch_boolean([bar, *neck, *specks], m3d.OpType.Add)
@@ -74,7 +74,7 @@ def test_metal_inside_many_stones():
     got = Q.inside_volumes(m3d.Manifold.cube([4, 0.2, 0.2], True).translate([1, 0, 0]), overlapping, np.eye(3))
     want = [(s ^ m3d.Manifold.cube([4, 0.2, 0.2], True).translate([1, 0, 0])).volume() for s in overlapping]
     assert np.allclose(got, want, atol=1e-6), (got, want)
-    assert took < 20, f"{took:.0f} s for {len(specks)} specks"
+    assert took < 10, f"{took:.0f} s for {len(specks)} specks"
 
 
 def moved(s: StonePlacement, dz=0.0, dx=0.0) -> StonePlacement:
