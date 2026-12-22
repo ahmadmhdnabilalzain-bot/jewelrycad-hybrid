@@ -13,6 +13,8 @@ BANK = [
     # casting floors and gauges
     ('minimum wall thickness for cast 18k gold', 'karat_min_dimensions|gold_production/engine_defaults'),
     ('thinnest filigree wire that casts', 'CONVENTIONS|techniques.yaml|gold_production/engine_defaults'),
+    ('how far over the girdle does a cast in place prong tip reach', 'bench_setting/engine_defaults|stones.md|stone_types'),
+    ('thinnest prong at the waist in 22k gold', 'gold_production|CHECKLIST'),
     ('how thick must a ring shank be', 'gold_production/engine_defaults|CONVENTIONS|CHECKLIST'),
     ('prong diameter for a 6.5 mm round stone', 'bench_setting/engine_defaults|seat_rules'),       # seat_rules.prong_diameter reads the table
     ('smallest gap between parts that stays open in casting', 'CHECKLIST|casting_rules|resin_printing|rules_casting'),

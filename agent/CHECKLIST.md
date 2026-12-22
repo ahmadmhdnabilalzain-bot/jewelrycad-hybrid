@@ -12,7 +12,8 @@ the file that owns them, and that file wins.
 
 ## Metal
 - [ ] M Every wall, wire and edge at or over its casting floor (`castability` thickness): shank 1.0, scrollwork 0.5 x 0.6,
-      filigree 0.25, prong 0.45
+      filigree 0.25, prong 0.50 at its waist in 18k and 14k, more in 21k and 22k (`gold_production/engine_defaults.yaml`
+      `prong_waist`, and `prong_diameter_small_stones` for the diameter to model; `castability` itself fails only under 0.33)
 - [ ] M Metal can reach every part: thick feeds thin, no heavy lump behind a thin neck (`castability` flow). A warning is
       answered with the feeder's place
 - [ ] M Openings 0.4 mm or more, or closed on purpose; no hole deeper than it can be invested (`castability` clearance)

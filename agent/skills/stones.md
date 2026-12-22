@@ -28,7 +28,7 @@ Shrinkage: about 1 % for gold (alloy.shrink.allowance.morris). Files are true si
 | What | Value | Row |
 |---|---|---|
 | Seat | the stone's own shape, girdle + 0.03 mm, cut after the prongs (they are notched by it) | CD-070, CIP-035 |
-| Prongs | tips close over the crown by 0.12 mm in the print: nobody sets them later | ST-E06 |
+| Prongs | modelled closed over the stone, nobody sets them later: `seats.*(cast_in_place=True)` stands each tip in its set position (`bench_setting/engine_defaults.yaml` `set_over_girdle`). 0.12 mm over the girdle is only the least overlap any retainer may have (a pavé bead is held to that one), not a prong height to model | ST-E06 |
 | Girdles | 0.10 mm apart, never touching | CIP-029/030 |
 | Under the stone | open through-hole, 0.4 mm or more, never blind | CIP-031/032/034 |
 | Resin | its maker's low-temperature schedule; the standard 740-750 °C burnout destroys stones | CIP-024 |

@@ -3,6 +3,8 @@
 # engine/test_bench_brief.py. To add a kind or an element, add pointers; write the fact in the file that owns the subject.
 
 everything:                    # said for every piece
+  size:                        # how far the sizes can be trusted, and what to ask
+    - 'agent/skills/measuring.md#7. How sure a size is from one front photo'
   soft_gold:                   # said when the order is 21k or 22k
     - 'knowledge/expert/gold_production/engine_defaults.yaml#functional_parts.springs_clasp_tongues_lever_backs'
     - 'knowledge/expert/gold_production/engine_defaults.yaml#karat_multipliers.not_scaled'
@@ -172,16 +174,6 @@ conflicts:
     rules: ['knowledge/expert/bench_setting/engine_defaults.yaml#pave.layout.field_pave_gap']
     over: ['agent/skills/stones.md#Pave on sculpted skin?Girdles stand']
     why: "both are rules; a flat or gently curved field takes the designers' measured gap, stones packed on a sculpted skin take the other"
-  - about: prong tip over the girdle of a stone cast in place
-    for: [head.prong, head.halo, pave]
-    rules: ['agent/skills/stones.md#Cubic zirconia cast in place, worked through?Prongs']
-    over: ['knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_length_above_girdle.set_over_girdle']
-    why: "tie by rank; the first is written for cast-in-place prongs and cites the stone's own research row"
-  - about: thinnest prong
-    for: [head.prong, head.double_claw, head.basket]
-    rules: ['knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.prong_diameter_small_stones.by_karat.{karat}']
-    over: ['agent/CHECKLIST.md#Metal?prong']
-    why: "the checklist line is the floor below which a casting fails; the engine generates to the karat's value"
   - about: bail opening
     for: [bail, pendant]
     rules: ['knowledge/expert/design_vocabulary/proportions.yaml#non_ring.bail_opening']
@@ -202,6 +194,8 @@ parts:
     stones: true
     rules:
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_diameter'
+      - 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.prong_diameter_small_stones.by_karat.{karat}'
+      - 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.prong_waist.by_karat.{karat}'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_count'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_length_above_girdle'
     skills: [agent/skills/prongs_and_studs.md, agent/skills/heads.md]
