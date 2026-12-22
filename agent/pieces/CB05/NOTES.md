@@ -11,3 +11,16 @@
 9. Readers (JUDGE.md), main elements WRONG: the face (3 of 3: blunt muzzle, no nose pad, mouth line or separate chin), the white collar (3 of 3: beads on a plinth, not one thin scalloped skirt lying on the skull), the ear (2 of 3), the eye (1 of 3: faces sideways, no brow). Weak: the cabochon is egg-shaped, whisker rows are loose dots without grooves. An earlier reading called the cabochon WRONG only because the renderer drew it at the default dome.
 10. Next: model the muzzle, mouth, nose, brow and ear from traced photo lines, measuring muzzle length and forehead angle first (figures.md); one scalloped skirt for the collar; a rounder dome; a slimmer liner.
 11. The build script and pictures are kept out of the public repository.
+
+## Next
+
+State on 2026-12-22 (supersedes points 1, 3, 9 and 10 above).
+
+- Last tally: round 7, 3 of 3 readers give "same piece" (agent/JUDGE.md). No main element WRONG, MISSING or EXTRA. Not yet written into sign_off.json: the committed sign-off files are still the round-2 build. Record it with `bench.judging.record` only together with the sign-off of the same build.
+- Named weak (none fails): face softer than the photo (brow, muzzle edge, mouth line, jaw, cheek folds, faint ripples); collar taller and stiffer, its beads standing above the rim; ear smaller (one reader WRONG, minor); whisker rows shallow; a small pit ring at the nostril; the roll behind the neck blends into the body; the bottom split does not reach the finger hole; the sprung strip is round, not flat.
+- What made it pass: one flared collar with a 16-wave outline and lower edge (separate discs or ellipsoid beads read as beads, 3 of 3); a round bar in the clay along the photo's line for the roll; the lower shank rebuilt from the photo's outline as one section from the finger hole out; the gap between the head and the finger hole filled so the jaw is the hole's upper edge (a liner arching there read as a second ring); the sprung sizing strip built (about 1 mm round, white, joined at one end) and the split at the bottom cut as a step, 0.35 mm; iron the muzzle, then cut whisker grooves 0.85 x 0.34 mm with 0.52 mm beads at 0.5 mm pitch.
+- Tried and did not work: a level flat disc or scalloped skirt for the collar; pulling clay where a part ends more than about 3 mm short (build it instead); a raised cheek ridge (read as a seam); a working box that stops at a fixed height (it silently cut the new shank under the chin; check the clay step by step from the photo's camera).
+- Camera and sizes: camera fitted to the single photo, 22.3 photo px per mm; US 6.5 (16.9 mm bore), 18k yellow. Stones: one 7.6 mm cabochon on a 4.2 mm dome, 14 round 1.6 mm, two oval eyes 2.5 x 1.7 mm.
+- Running: thin-place loop (walls and wires under 0.2 mm get a 0.8 mm no-cut ball, rebuild, repeat), then the sign-off of both weights.
+- Next step: if the loop changed the piece, three fresh readers again; then sign_off.json with the lightweight block under "lightweight" and the card verdict from `bench.judging.record`; a piece is done only with the card pass and a castable lightweight version (or the tool's reason why none is safe).
+
