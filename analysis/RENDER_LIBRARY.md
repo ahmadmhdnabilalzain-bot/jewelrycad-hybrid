@@ -12,7 +12,8 @@ Code:
 - `engine/render.py`: studio `matrix`, now the default; `JOB_RENDER_STUDIO=catalogue` / `legacy` keep the old ones.
 - `engine/render_judge.py`: `look_metrics`, `MATRIX_RANGES`, `matrix_check`.
 
-Proof run: `.github/workflows/render.yml`, library job, started by a push of `analysis/render/RUN`.
+Run it: workflow `render`, `what: library`, `mesh: <design id>` (two views per runner); `what: calibrate` measures the
+public references and our heroes.
 
 ## 1. Why our renders looked like "Windows 98" (measured, not guessed)
 

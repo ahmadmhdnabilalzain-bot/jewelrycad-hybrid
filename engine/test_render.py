@@ -2,6 +2,7 @@
 The real Cycles render at the end runs only when Blender (bpy wheel or binary) is available; otherwise skipped."""
 import json
 import math
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -498,6 +499,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # --- real render, only with Blender ------------------------------------------------------------------
     if R.find_blender() is None:
+        assert not os.environ.get("REQUIRE_BLENDER"), "CI installs Blender for this test, and it was not found"
         print("Blender not available: real render skipped (run render/setup.sh to enable)")
     else:
         R.PRESETS["smoke"] = {**R.PRESETS["preview"], "size": 256, "samples": 8}

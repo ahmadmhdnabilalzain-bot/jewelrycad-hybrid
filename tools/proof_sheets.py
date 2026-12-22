@@ -5,7 +5,7 @@ Each sheet shows:
 - both render options (with stones, metal only) from hero, front and top at the preview preset;
 - one final-preset hero (4000 px);
 - three 100 % crops of that hero;
-- the judge verdict line and the quality-gate verdict.
+- the quality-gate and castability verdicts of the job.
 
 0 Tripo credits. The ring is the job's own delivered build (engine/job.py, the full-CAD path with the recorded
 reading, the cached sketch and the session's recorded photo-vs-CAD answers: tools/cad_samples.py's job). The proof
@@ -130,16 +130,7 @@ def crops(hero: Path, n: int = 3) -> list:
 
 
 def verdicts(key: str, jd: Path) -> list[str]:
-    import track_h_bar as T
     lines = []
-    j = T.h5(key)
-    if j.get("verdict"):
-        lines.append(f"judge (rubric v3, session): {j['verdict']}, weighted {j['weighted']}, min axis {j['min_axis']}")
-        lines.append("  " + ", ".join(f"{k} {v}" for k, v in j["axes"].items()))
-        if j.get("reason"):
-            lines.append("  " + j["reason"][:240])
-    else:
-        lines.append("judge: not judged")
     rep = json.loads((jd / "job_report.json").read_text()) if (jd / "job_report.json").exists() else {}
     steps = {s["step"]: s for s in rep.get("steps", [])}
     q = steps.get("quality") or {}

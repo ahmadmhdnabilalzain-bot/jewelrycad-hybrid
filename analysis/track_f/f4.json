@@ -191,15 +191,6 @@
   "pass": true
  },
  {
-  "id": "H1",
-  "kind": "sketch vs designer",
-  "err_deg": 7.399,
-  "sketch_deg": 7.318,
-  "designer_deg": -0.08,
-  "info": true,
-  "pass": true
- },
- {
   "id": "H6",
   "kind": "sketch, turned",
   "turn_deg": -6.0,
@@ -213,15 +204,6 @@
   "turn_deg": 4.0,
   "err_deg": 0.0,
   "base_plane_deg": 0.849,
-  "pass": true
- },
- {
-  "id": "H6",
-  "kind": "sketch vs designer",
-  "err_deg": 0.671,
-  "sketch_deg": 0.849,
-  "designer_deg": 0.16,
-  "info": true,
   "pass": true
  },
  {

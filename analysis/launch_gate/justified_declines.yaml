@@ -1,0 +1,6 @@
+# Benchmark and fresh photos that the photo gate may decline without failing the launch gate (LAUNCH_GATE.md §1).
+# A decline that is not listed here is a failure: the gate must never hide a hard design behind its photo.
+# Every benchmark photo has passed the photo gate, so the list starts empty. An entry needs a person's name:
+#   - {id: CB01, reason: "the photo is out of focus: prongs cannot be counted", reviewer: "...", date: 2026-12-21}
+schema_version: 1
+declines: []

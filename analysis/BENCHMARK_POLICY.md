@@ -43,9 +43,7 @@ Rules:
 4. **Reused for every engine change, at zero credits.** After the one-time generation, every run of the benchmark
    reads the GLBs from the cache. It then re-runs everything downstream: repair, construction, castability,
    renders and judge.
-5. **The blind protocol is unchanged.** Holdout targets are downloaded only by the `score` stage, after every
-   holdout design is generated. `holdout_targets.zip` is never opened otherwise. The cache stores only Tripo
-   outputs, never targets.
+5. **Holdouts** follow `analysis/BLIND_HOLDOUT.md`. The cache stores only Tripo outputs, never targets.
 6. **Exit tests** (PLAN.md) are measured on this benchmark plus the synthetic suite. A phase is not passed on simple
    pieces alone (ledger #48).
 
@@ -95,11 +93,10 @@ An engine change (repair, shank, seats, castability, judge, renders) **never** r
 
 ## 4. How it runs
 
-- **Synthetic** (free, every engine change): Actions → `synth`, or push a change to `analysis/synth/RUN` on a
-  branch. 320 cases in 16 parallel shards on GitHub Actions → `analysis/SYNTH_RESULTS.md`, `analysis/COVERAGE.md`.
-- **Benchmark generation** (once): the `bench` workflow (complex designs) and `phase0` (holdouts). Both call
-  `tools/tripo_generate.py`, which looks the cache up before any paid task and stores every new result.
-- **Benchmark evaluation** (free, every engine change): the `evaluate` stage reads the GLBs from the cache and
-  re-runs everything downstream.
-- **Cache backfill**: Actions → `tripo-cache` → `backfill`, or push `analysis/tripo_cache/RUN` = `backfill`.
+- **Synthetic** (free, by hand on any machine): `uv run python engine/synth.py --help`: 320 known-answer cases →
+  `analysis/SYNTH_RESULTS.md`, `analysis/COVERAGE.md`. The self-check `engine/test_synth.py` runs in CI.
+- **Generation** (once, paid): workflow `tripo` (`tools/gate_generate.py`), the only workflow that holds the Tripo key.
+  It looks every design up before it pays, and keeps every result.
+- **Evaluation** (free): workflow `launch-gate`, on the cached meshes.
+- **The cache**: `uv run python engine/tripo_cache.py list` (or workflow `tripo`, stage `list`) and `backfill`.
   Results: `analysis/tripo_cache/index.json`.

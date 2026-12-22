@@ -52,6 +52,8 @@ with tempfile.TemporaryDirectory() as d:
     (d / 'CB02.task.json').write_text(json.dumps({'task_id': 'y'}))  # paid, still polling
     assert B.task_cost(d / 'CB01.task.json') == 40.0 and B.task_cost(d / 'CB02.task.json') is None
     assert B.spent_so_far(d) == 80
+    (d / 'CB03.started.json').write_text('{}')  # sent, no answer: maybe charged
+    assert B.spent_so_far(d) == 120
 
 # page parsing
 page = '''<html><head><meta property="og:image" content="/media/ring-front.jpg?w=1200&amp;h=1200">

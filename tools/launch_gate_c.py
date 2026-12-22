@@ -1,9 +1,9 @@
 """LAUNCH GATE part C (founder ledger #54, issue #196, analysis/LAUNCH_GATE.md §5): the engine must be at least as
 good as the designer, at high-jewelry house level, on every axis.
 
-For every photo whose designer STL we have (29 training pairs; the 7 blind holdouts only through the phase0
-`score-c` stage), the engine's job output from the photo (cached Tripo mesh, 0 credits) is measured against the
-designer file, both rendered the same way and both measured the same way:
+For every photo whose designer STL we have (29 training pairs; the 7 spent holdouts H1-H7, whose designer files are read
+only by the workflow's c_score job), the engine's job output from the photo (cached Tripo mesh, 0 credits) is measured
+against the designer file, both rendered the same way and both measured the same way:
 
     axis                   metric (engine vs designer)                                         not worse when
     fidelity               vision rubric vs the photo (judge.py weighted 0-4), recorded         eng >= des - 0.25
@@ -31,13 +31,12 @@ usage (tools/launch_gate.py c-* subcommands, .github/workflows/launch-gate.yml p
     launch_gate.py c-fetch   --id rg154 --dir gate/c_in/rg154                    # cached mesh + photo
     launch_gate.py c-designer --dir gate/designer                               # training designer STLs
     launch_gate.py c-run     --id rg154 --dir gate/c_in/rg154 --designer gate/designer --out gate/c_out/rg154
-    launch_gate.py c-score   --id H1 --engine gate/c_out/H1 --designer-stl T.stl --out ...  # phase0 score-c only
+    launch_gate.py c-score   --id H1 --engine gate/c_out/H1 --designer-stl T.stl --out ...  # the c_score job only
     launch_gate.py c-report  --plan gate/c_plan.json --results gate/c_out --out gate/c_report
 """
 from __future__ import annotations
 
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -50,6 +49,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 sys.path.insert(0, str(ROOT / 'tools'))
+import gate_rules as GR  # noqa: E402
+from gate_rules import Outcome  # noqa: E402
+
 PART_C = ROOT / 'analysis' / 'launch_gate' / 'part_c'
 PAIRS = PART_C / 'pairs.yaml'
 JUDGMENTS = PART_C / 'judgments.json'              # fidelity: judge.py rubric, keys "<id>:engine" / "<id>:designer"
@@ -58,9 +60,9 @@ AB_JUDGMENTS = PART_C / 'ab_judgments.json'        # {"ab": {id: ...}, "house": 
 HOUSE_REFERENCE = PART_C / 'house_reference.yaml'
 READINGS = ROOT / 'analysis' / 'understanding' / 'readings.json'
 RING_SIZE, KARAT, WEIGHT = {'us': 7}, 18, 'recommended'   # the benchmark order (part A)
-MAX_SECONDS = 100 * 60
 MAX_ATTEMPTS = 3
-FAILURES = ('not_runnable', 'crashed', 'no_output')
+JOB_FILES = ('result.json', 'job')  # what marks a folder as the output of an earlier `run`
+FIDELITY_VIEWS = 4                  # the views the fidelity judge sees next to the photo
 MAX_DESIGNER_PREFERRED = 0.50
 
 TOL = {
@@ -115,12 +117,22 @@ def plan() -> dict:
     for pid, r in d['holdouts'].items():
         rows.append({'id': pid, 'kind': 'holdout', 'piece': r['piece'], 'stl': None, 'source': r['mesh'],
                      'runnable': r['mesh'] is not None, 'reason': None if r['mesh'] else 'no cached Tripo mesh'})
-    return {'pairs': rows, 'tolerances': TOL}
+    return {'pairs': rows, 'tolerances': TOL,
+            'incomplete': GR.set_problems('training pairs', list(d['pairs']), GR.TRAINING_PAIR_IDS)
+            + GR.set_problems('holdout pairs', list(d['holdouts']), GR.HOLDOUT_IDS)}
+
+
+def restrict(pl: dict, only: list[str]) -> dict:
+    """The plan of a partial run: the pairs among `only`. It can never pass."""
+    if not only:
+        return pl
+    return pl | {'pairs': [r for r in pl['pairs'] if r['id'] in only],
+                 'incomplete': [*pl['incomplete'], f'a partial run: only {", ".join(only)}']}
 
 
 def _gh_download(release: str, pattern: str, dest: Path):
     if 'target' in pattern.lower():
-        raise SystemExit(f'{pattern}: part C never downloads holdout targets outside the phase0 score-c stage')
+        raise SystemExit(f'{pattern}: part C never downloads holdout targets outside the workflow\'s c_score job')
     subprocess.run(['gh', 'release', 'download', release, '-p', pattern, '-D', str(dest), '--clobber'], check=True)
 
 
@@ -133,6 +145,9 @@ def fetch(pair_id: str, dest: Path) -> list[Path]:
     s = row['source']
     for n in (s['glb'], s['photo']):
         _gh_download(s['release'], n, dest)
+    wrong = GR.input_problem(s, dest)
+    if wrong:
+        raise SystemExit(f'{pair_id}: {wrong}')
     return [dest / s['glb'], dest / s['photo']]
 
 
@@ -296,24 +311,38 @@ def render_piece(mesh, gems, out: Path, name: str) -> dict:
     return {'renderer': 'judge.render_mesh (no Blender)', 'files': files, 'views': [], 'gate': None}
 
 
+def bound_judgment(path: Path, section: str, key: str, inputs_sha256: list[str]) -> tuple[dict | None, str]:
+    """(the recorded judgment of `key`, '') only when it was made on exactly these images, else (None, why). A
+    judgment of an earlier build says nothing about this one."""
+    rec = json.loads(path.read_text()).get(section, {}).get(key) if path.exists() else None
+    if rec is None:
+        return None, 'no recorded judgment'
+    if not inputs_sha256 or rec.get('inputs_sha256') != inputs_sha256:
+        return None, 'the recorded judgment is of other images, not of this output'
+    return rec, ''
+
+
 def judge_render_files(out: Path, files: list, key: str) -> dict:
-    """render_judge on every view: recorded rubric when one exists for key (else metrics only, max ACCEPTABLE)."""
+    """render_judge's metrics on every view, with the recorded rubric when one was made on this hero view."""
     import render_judge as RJ
     from PIL import Image
-    vision = None
-    if RENDER_JUDGMENTS.exists():
-        d = json.loads(RENDER_JUDGMENTS.read_text())
-        d = d.get('judgments', d)
-        if key in d:
-            vision = RJ.parse_render_judgment(d[key], d[key].get('judge', 'recorded'))
+    sha = [GR.file_sha256(out / f) for f in files]
+    rec, _ = bound_judgment(RENDER_JUDGMENTS, 'judgments', key, sha[:1])
+    vision = RJ.parse_render_judgment(rec, rec.get('judge', 'recorded')) if rec else None
     vs = []
     for i, f in enumerate(files):
         v = RJ.judge_render(Image.open(out / f).convert('RGB'), vision if i == 0 else None)
         vs.append({'file': f, 'verdict': v.verdict, 'reasons': v.reasons[:5],
                    'object_noise': (v.signals.get('precheck', {}).get('values') or {}).get('object_noise')})
-    return {'views': vs, 'hero_verdict': vs[0]['verdict'] if vs else None,
-            'vision_mean': round(vision.mean, 3) if vision else None,
-            'vision_verdict': RJ.render_rubric_verdict(vision) if vision else None}
+    return {'views': vs, 'hero_verdict': vs[0]['verdict'] if vs else None, 'views_sha256': sha,
+            **_render_vision(vision)}
+
+
+def _render_vision(vision) -> dict:
+    import render_judge as RJ
+    return {'vision_mean': round(vision.mean, 3) if vision else None,
+            'vision_verdict': RJ.render_rubric_verdict(vision) if vision else None,
+            'judge': vision.provider if vision else None}
 
 
 def fidelity_sheet(photo: Path, render_dir: Path, files: list, out: Path) -> Path:
@@ -356,18 +385,16 @@ def engine_gems(stl: Path):
     return []
 
 
-def run_engine(pair_id: str, src: Path, out: Path, vision_mode: str = 'recorded', job_kwargs: dict | None = None) -> dict:
+def run_engine(pair_id: str, src: Path, out: Path, vision_mode: str = 'recorded', job_kwargs: dict | None = None,
+               reading_mode: str = 'recorded', new_attempt_seconds: float = GR.NEW_ATTEMPT_SECONDS) -> dict:
     """The guarded customer job on the cached mesh (0 Tripo calls), base ladder only (part A runs the escalation).
     job_kwargs go to run_job (e.g. {'cad': True}, #334)."""
     import launch_gate as G
     import retry
-    import understand as U
     row = next(r for r in plan()['pairs'] if r['id'] == pair_id)
     s = row['source']
     glb, photo = src / s['glb'], src / s['photo']
-    if not (glb.exists() and photo.exists()):
-        raise NotRunnable(f'cached mesh or photo missing in {src}')
-    reader = U.RecordedProvider({pair_id: {'spec': reading(pair_id)}})
+    reader = G.photo_reader(pair_id, {'reading': 'understanding'}, photo, reading_mode)
     vision = None
     if vision_mode == 'anthropic':
         import judge
@@ -375,7 +402,7 @@ def run_engine(pair_id: str, src: Path, out: Path, vision_mode: str = 'recorded'
     stone = G.pick_stone(reader.read(None, key=pair_id))
     rep = retry.guarded_job(photo, RING_SIZE, KARAT, WEIGHT, stone, out / 'job', glb=glb, vision=vision,
                             vision_key=pair_id, max_tripo_calls=0, escalation_tripo_calls=0, escalate=False,
-                            max_attempts=MAX_ATTEMPTS, max_seconds=MAX_SECONDS, record_regression=False,
+                            max_attempts=MAX_ATTEMPTS, max_seconds=new_attempt_seconds, record_regression=False,
                             spec_key=pair_id, understand_provider=reader, design=pair_id, **(job_kwargs or {}))
     return {'status': rep.get('status'), 'stone_type': stone, 'failing': rep.get('failing', []),
             'attempts': len(rep.get('attempts', []))}
@@ -386,10 +413,10 @@ def measure_engine(pair_id: str, out: Path, photo: Path | None) -> dict:
     spec = reading(pair_id)
     stl, where = engine_output(out / 'job')
     if stl is None:
-        return {'outcome': 'no_output', 'where': where}
+        return {'outcome': Outcome.NO_OUTPUT, 'where': where}
     mesh = trimesh.load(stl, force='mesh', process=True)
     gems = engine_gems(stl)
-    res = {'where': where, 'stl': stl.name, 'gems': len(gems)}
+    res = {'where': where, 'stl': stl.name, 'stl_sha256': GR.file_sha256(stl), 'gems': len(gems)}
     res['metrics'] = measure_piece(mesh, spec, None)
     jr = json.loads((out / 'job' / 'job_report.json').read_text())
     res['order_id_mm'] = (jr.get('order') or {}).get('target_id_mm') or _first_order_id(out / 'job')
@@ -422,7 +449,7 @@ def _first_order_id(job_dir: Path):
 def measure_designer(pair_id: str, stl: Path, out: Path, photo: Path | None) -> dict:
     import finish_metrics as F
     mesh = F.load(stl)
-    res = {'stl': stl.name, 'metrics': measure_piece(mesh, reading(pair_id), stl)}
+    res = {'stl': stl.name, 'stl_sha256': GR.file_sha256(stl), 'metrics': measure_piece(mesh, reading(pair_id), stl)}
     res['render'] = render_piece(mesh, [], out / 'render_designer', f'{pair_id}-designer')
     res['render_judge'] = judge_render_files(out / 'render_designer', res['render']['files'], f'{pair_id}:designer')
     if photo is not None and res['render']['files']:
@@ -431,16 +458,15 @@ def measure_designer(pair_id: str, stl: Path, out: Path, photo: Path | None) -> 
     return res
 
 
-def fidelity_score(key: str) -> float | None:
-    """The recorded vision rubric's weighted score (0-4) for key, None when nothing is recorded."""
+def fidelity_score(key: str, side: dict) -> tuple[float | None, str | None, str]:
+    """(weighted rubric score 0-4, the judge, why there is none) for the views of one measured side."""
     import judge as J
-    if not JUDGMENTS.exists():
-        return None
-    d = json.loads(JUDGMENTS.read_text())
-    d = d.get('judgments', d)
-    if key not in d:
-        return None
-    return round(J.parse_judgment(d[key], d[key].get('judge', 'recorded')).weighted, 3)
+    sha = (side.get('render_judge') or {}).get('views_sha256') or []
+    rec, why = bound_judgment(JUDGMENTS, 'judgments', key, sha[:FIDELITY_VIEWS])
+    if rec is None:
+        return None, None, f'{key}: {why}'
+    j = J.parse_judgment(rec, rec.get('judge', 'recorded'))
+    return round(j.weighted, 3), j.provider, ''
 
 
 def _axis(eng, des, ok, why, **extra):
@@ -453,10 +479,10 @@ def compare(pair_id: str, eng: dict, des: dict) -> dict:
     e, d = eng['metrics'], des['metrics']
     ef, df = e['finish'], d['finish']
     ax = {}
-    fe, fd = fidelity_score(f'{pair_id}:engine'), fidelity_score(f'{pair_id}:designer')
+    (fe, je, we), (fd, jd, wd) = (fidelity_score(f'{pair_id}:{s}', x) for s, x in (('engine', eng), ('designer', des)))
     ax['fidelity'] = _axis(fe, fd, fe is not None and fd is not None and fe >= fd - TOL['fidelity'],
-                           'no recorded vision judgment' if fe is None or fd is None else
-                           f"rubric {fe} vs {fd} (tol {TOL['fidelity']})")
+                           '; '.join(w for w in (we, wd) if w) if fe is None or fd is None else
+                           f"rubric {fe} vs {fd} (tol {TOL['fidelity']})", judges=[je, jd])
     n_e, n_d = ef.get('surface_noise_um'), df.get('surface_noise_um')
     c_e, c_d = ef.get('edge_crispness'), df.get('edge_crispness')
     ok_n = n_e is not None and n_d is not None and n_e <= n_d * TOL['noise_ratio'] + TOL['noise_abs_um']
@@ -505,7 +531,7 @@ def compare(pair_id: str, eng: dict, des: dict) -> dict:
         if re.get('hero_verdict') and rd.get('hero_verdict') and rank[re['hero_verdict']] < rank[rd['hero_verdict']]:
             why = f"metrics verdict {re['hero_verdict']} < {rd['hero_verdict']}"
     ax['render'] = _axis(re.get('vision_mean') or re.get('hero_verdict'), rd.get('vision_mean') or rd.get('hero_verdict'),
-                         ok_r, why)
+                         ok_r, why, judges=[re.get('judge'), rd.get('judge')])
     oks, why = [], []
     if (df.get('symmetry_score') or 0) >= TOL['symmetric_score']:
         oks.append(ef.get('symmetry_error_mm') is not None
@@ -539,81 +565,98 @@ def ab(pair_id: str, out: Path, eng: dict, des: dict) -> dict:
     side = {'engine': out / 'render_engine' / eng['render']['files'][0],
             'designer': out / 'render_designer' / des['render']['files'][0]}
     sheet = A.sheet(side[key['A']], side[key['B']], out / 'sheets' / f'{pair_id}_ab.jpg')
-    return decode_ab(pair_id, {'sheet': sheet.name, 'key': key})
+    return decode_ab(pair_id, {'sheet': sheet.name, 'sheet_sha256': GR.file_sha256(sheet), 'key': key},
+                     eng['render_judge']['views_sha256'][:1])
 
 
-def decode_ab(pair_id: str, res: dict) -> dict:
-    """Fold the recorded A/B and house judgments (if any) into an A/B record, decoded with its key."""
+def decode_ab(pair_id: str, res: dict, hero_sha256: list[str]) -> dict:
+    """Fold the A/B judgment of this sheet and the house judgment of this hero view (if any) into an A/B record,
+    decoded with its key."""
     import ab_judge as A
-    res = {k: v for k, v in res.items() if k in ('sheet', 'key')}
-    key = res['key']
-    sheet = res['sheet']
-    if AB_JUDGMENTS.exists():
-        prov = A.RecordedABProvider(AB_JUDGMENTS)
-        try:
-            j = prov.judge_ab(sheet, pair_id)
-            res |= {'choices': j.choices, 'preferred': j.preferred(key), 'reason': j.reason}
-        except KeyError:
-            pass
-        try:
-            h = prov.judge_house(None, [], pair_id)
-            res['house'] = {'finish': h.finish, 'render': h.render, 'indistinguishable': h.indistinguishable,
-                            'reason': h.reason}
-        except KeyError:
-            pass
+    res = {k: v for k, v in res.items() if k in ('sheet', 'sheet_sha256', 'key')}
+    rec, why = bound_judgment(AB_JUDGMENTS, 'ab', pair_id, [res['sheet_sha256']] if res.get('sheet_sha256') else [])
+    if rec:
+        j = A.parse_ab(rec, rec.get('judge', 'recorded'))
+        res |= {'choices': j.choices, 'preferred': j.preferred(res['key']), 'reason': j.reason, 'judge': j.provider}
+    else:
+        res['unjudged'] = why
+    rec, why = bound_judgment(AB_JUDGMENTS, 'house', pair_id, hero_sha256)
+    if rec:
+        h = A.parse_house(rec, rec.get('judge', 'recorded'))
+        res['house'] = {'finish': h.finish, 'render': h.render, 'indistinguishable': h.indistinguishable,
+                        'reason': h.reason, 'judge': h.provider}
+    else:
+        res['house_unjudged'] = why
     return res
 
 
+def pair_outcome(res: dict) -> Outcome:
+    """The outcome of a measured pair. What the customer never received, or received late, is no pass, however good
+    the closest attempt measures."""
+    if (res.get('job') or {}).get('status') != 'delivered':
+        return Outcome.NOT_DELIVERED
+    axes = res.get('axes')
+    if axes and not all(a['ok'] for a in axes.values()):
+        return Outcome.WORSE
+    timed, _ = GR.timed_outcome(Outcome.PASS, res['job']['seconds'], res['job'].get('tripo_seconds'))
+    return timed if axes or timed != Outcome.PASS else Outcome.ENGINE_ONLY
+
+
 def run(pair_id: str, src: Path, designer_dir: Path | None, out: Path, vision_mode: str = 'recorded',
-        engine_runner=None, job_kwargs: dict | None = None) -> dict:
+        engine_runner=None, job_kwargs: dict | None = None, *, nonce: str | None = None,
+        reading_mode: str = 'recorded', new_attempt_seconds: float = GR.NEW_ATTEMPT_SECONDS) -> dict:
     """One pair: the engine job, both sides measured and rendered, the comparison and the A/B sheet."""
     row = next((r for r in plan()['pairs'] if r['id'] == pair_id), None)
     if row is None:
         raise SystemExit(f'{pair_id}: not a part C pair')
-    out.mkdir(parents=True, exist_ok=True)
-    res = {'id': pair_id, 'kind': row['kind'], 'piece': row['piece']}
-    (out / 'result.json').write_text(json.dumps(res | {'outcome': 'crashed', 'reason': 'killed before it finished'}))
+    out = GR.fresh_dir(Path(out), JOB_FILES)
+    kw, conditions = GR.job_conditions(vision_mode, reading_mode, job_kwargs or {})
+    res = {'id': pair_id, 'kind': row['kind'], 'piece': row['piece'], 'run': GR.identity(nonce).as_dict(),
+           'conditions': conditions}
+    GR.write_json(out / 'result.json', res | {'outcome': Outcome.CRASHED, 'reason': 'killed before it finished'})
     t0 = time.time()
     try:
         if not row['runnable']:
             raise NotRunnable(row['reason'])
+        wrong = GR.input_problem(row['source'], src)
+        if wrong:
+            raise NotRunnable(wrong)
         photo = src / row['source']['photo']
-        res['job'] = engine_runner(pair_id, src, out, vision_mode) if engine_runner else \
-            run_engine(pair_id, src, out, vision_mode, job_kwargs)
-        res['engine'] = measure_engine(pair_id, out, photo if photo.exists() else None)
-        if res['engine'].get('outcome') == 'no_output':
-            res['outcome'] = 'no_output'
-        elif row['kind'] == 'holdout':
-            res['outcome'] = 'engine_only'   # the designer side: phase0 score-c (blind protocol)
+        job = engine_runner(pair_id, src, out, vision_mode) if engine_runner else \
+            run_engine(pair_id, src, out, vision_mode, kw, reading_mode, new_attempt_seconds)
+        res['job'] = job | {'seconds': time.time() - t0, 'tripo_seconds': row['source'].get('tripo_seconds')}
+        res['engine'] = measure_engine(pair_id, out, photo)
+        if res['engine'].get('outcome') == Outcome.NO_OUTPUT:
+            res['outcome'] = Outcome.NO_OUTPUT
         else:
-            stl = (designer_dir / f'{pair_id}.stl') if designer_dir else None
-            if stl is None or not stl.exists():
-                raise NotRunnable(f'designer STL for {pair_id} not found in {designer_dir}')
-            res['designer'] = measure_designer(pair_id, stl, out, photo if photo.exists() else None)
-            res['axes'] = compare(pair_id, res['engine'], res['designer'])
-            res['ab'] = ab(pair_id, out, res['engine'], res['designer'])
-            res['outcome'] = 'pass' if all(a['ok'] for a in res['axes'].values()) else 'worse'
+            if row['kind'] == 'training':  # a holdout's designer side is scored apart (LAUNCH_GATE.md §5)
+                stl = (designer_dir / f'{pair_id}.stl') if designer_dir else None
+                if stl is None or not stl.exists():
+                    raise NotRunnable(f'designer STL for {pair_id} not found in {designer_dir}')
+                res['designer'] = measure_designer(pair_id, stl, out, photo)
+                res['axes'] = compare(pair_id, res['engine'], res['designer'])
+                res['ab'] = ab(pair_id, out, res['engine'], res['designer'])
+            res['outcome'] = pair_outcome(res)
     except NotRunnable as e:
-        res |= {'outcome': 'not_runnable', 'reason': str(e)}
+        res |= {'outcome': Outcome.NOT_RUNNABLE, 'reason': str(e)}
     except Exception as e:
-        res |= {'outcome': 'crashed', 'reason': f'{type(e).__name__}: {e}'[:400]}
+        res |= {'outcome': Outcome.CRASHED, 'reason': f'{type(e).__name__}: {e}'[:400]}
     res['seconds'] = round(time.time() - t0, 1)
-    (out / 'result.json').write_text(json.dumps(res, indent=1, default=str))
+    GR.write_json(out / 'result.json', res)
     return res
 
 
 def score_holdout(pair_id: str, engine_out: Path, designer_stl: Path, out: Path) -> dict:
-    """phase0 score-c: the holdout's designer side, against the engine result made BEFORE the target was opened."""
+    """c-score: the holdout's designer side, against the engine result made BEFORE the target was opened."""
     res = json.loads((engine_out / 'result.json').read_text())
     try:
         res['designer'] = measure_designer(pair_id, designer_stl, engine_out, None)
         res['axes'] = compare(pair_id, res['engine'], res['designer'])
         res['ab'] = ab(pair_id, engine_out, res['engine'], res['designer'])
-        res['outcome'] = 'pass' if all(a['ok'] for a in res['axes'].values()) else 'worse'
+        res['outcome'] = pair_outcome(res)
     except Exception as e:
-        res |= {'outcome': 'crashed', 'reason': f'score-c: {type(e).__name__}: {e}'[:400]}
-    out.mkdir(parents=True, exist_ok=True)
-    (out / 'result.json').write_text(json.dumps(res, indent=1, default=str))
+        res |= {'outcome': Outcome.CRASHED, 'reason': f'c-score: {type(e).__name__}: {e}'[:400]}
+    GR.write_json(out / 'result.json', res)
     return res
 
 
@@ -684,69 +727,110 @@ def refresh(r: dict) -> dict:
     if (r.get('engine') or {}).get('metrics') and (r.get('designer') or {}).get('metrics'):
         r['axes'] = compare(r['id'], r['engine'], r['designer'])
         if r.get('ab'):
-            r['ab'] = decode_ab(r['id'], r['ab'])
-        if r.get('outcome') in ('pass', 'worse'):
-            r['outcome'] = 'pass' if all(a['ok'] for a in r['axes'].values()) else 'worse'
+            r['ab'] = decode_ab(r['id'], r['ab'], (r['engine'].get('render_judge') or {}).get('views_sha256', [])[:1])
+        if r['outcome'] in (Outcome.PASS, Outcome.WORSE):
+            r['outcome'] = pair_outcome(r)
     return r
 
 
 def _rejudge(rj: dict, key: str) -> dict:
-    """The stored render-judge summary with a recorded vision rubric applied when one exists now."""
+    """The stored render-judge summary with the vision rubric recorded now for this hero view (or none)."""
     import render_judge as RJ
-    if not RENDER_JUDGMENTS.exists():
-        return rj
-    d = json.loads(RENDER_JUDGMENTS.read_text())
-    d = d.get('judgments', d)
-    if key not in d:
-        return rj
-    v = RJ.parse_render_judgment(d[key], d[key].get('judge', 'recorded'))
-    return rj | {'vision_mean': round(v.mean, 3), 'vision_verdict': RJ.render_rubric_verdict(v)}
+    rec, _ = bound_judgment(RENDER_JUDGMENTS, 'judgments', key, (rj.get('views_sha256') or [])[:1])
+    return rj | _render_vision(RJ.parse_render_judgment(rec, rec.get('judge', 'recorded')) if rec else None)
 
 
+# what tools/launch_gate_judge.py writes: fidelity, render, and the blind A/B with the house check
+JUDGMENT_FILES = ('judgments.json', 'render_judgments.json', 'ab_judgments.json')
 AXES = ('fidelity', 'surface', 'stone_setting', 'castability', 'weight', 'wearability', 'render', 'house_finish',
         'detail')
 
 
-def report(pl: dict, results: Path, out: Path) -> dict:
-    out.mkdir(parents=True, exist_ok=True)
-    got = {json.loads(f.read_text())['id']: json.loads(f.read_text()) for f in Path(results).glob('*/result.json')}
-    rows = []
-    for p in pl['pairs']:
-        r = got.get(p['id'])
-        if r is None:
-            r = {'id': p['id'], 'kind': p['kind'], 'piece': p['piece'],
-                 'outcome': 'not_runnable' if not p['runnable'] else 'crashed',
-                 'reason': p['reason'] or 'no result: the pair job died (runner lost, memory or time)'}
-        rows.append(r)
-    for r in rows:  # re-judged at report time: the current bar, tolerances and recorded judgments apply
-        refresh(r)
-    compared = [r for r in rows if r.get('axes')]
-    axes = {a: {'ok': sum(r['axes'][a]['ok'] for r in compared), 'n': len(compared)} for a in AXES}
-    judged = [r for r in compared if (r.get('ab') or {}).get('preferred')]
+def use_judgments(folder: Path, nonce: str) -> dict[str, str]:
+    """The judge step's three files replace the committed ones for this report → their sha256. A missing file, or a
+    judgment of another run, is an error: old judgments must never stand in."""
+    global JUDGMENTS, RENDER_JUDGMENTS, AB_JUDGMENTS
+    missing = [n for n in JUDGMENT_FILES if not (folder / n).exists()]
+    if missing:
+        raise SystemExit(f'{folder}: the judge step left no {", ".join(missing)}')
+    JUDGMENTS, RENDER_JUDGMENTS, AB_JUDGMENTS = (folder / n for n in JUDGMENT_FILES)
+    for n in JUDGMENT_FILES:
+        for section, records in json.loads((folder / n).read_text()).items():
+            strange = [k for k, r in records.items() if r.get('run') != nonce]
+            if strange:
+                raise SystemExit(f'{folder / n}, {section}: not judged in this run ({nonce}): {", ".join(strange)}')
+    return {n: GR.file_sha256(folder / n) for n in JUDGMENT_FILES}
+
+
+def report(pl: dict, results: Path, out: Path, judgments: Path | None = None) -> dict:
+    if judgments:
+        pl = pl | {'judgments_sha256': use_judgments(judgments, pl['run']['nonce'])}
+    return build_report(pl, GR.load_results(results, pl.get('run'), GR.C_OUTCOMES), out)
+
+
+def _missing_pair(p: dict) -> dict:
+    return {'id': p['id'], 'kind': p['kind'], 'piece': p['piece'],
+            'outcome': Outcome.CRASHED if p['runnable'] else Outcome.NOT_RUNNABLE,
+            'reason': p['reason'] or 'no result: the pair job died (runner lost, memory or time)'}
+
+
+def ab_shares(judged: list[dict]) -> dict:
+    """{question: how often the blind judge preferred each side}."""
     pref = {}
     for q in ('factory', 'buyer', 'finish'):
         v = [r['ab']['preferred'][q] for r in judged]
         pref[q] = {'engine': v.count('engine'), 'designer': v.count('designer'), 'tie': v.count('tie'), 'n': len(v),
                    'designer_share': round(v.count('designer') / len(v), 3) if v else None}
+    return pref
+
+
+def not_live(compared: list[dict]) -> int:
+    """Compared pairs with at least one judgment that did not come from the live API judge."""
+    def judges(r):
+        a = r.get('ab') or {}
+        return [*r['axes']['fidelity']['judges'], *r['axes']['render']['judges'],
+                a.get('judge'), (a.get('house') or {}).get('judge')]
+    return sum(not all(GR.is_live(j) for j in judges(r)) for r in compared)
+
+
+def build_report(pl: dict, got: dict[str, dict], out: Path) -> dict:
+    """Aggregate → part_c.json, PART_C_REPORT.md. FAIL: a pair failed or a judged rule is broken. INCOMPLETE: nothing
+    failed, but something is unjudged, recorded, partial or still to be scored."""
+    out.mkdir(parents=True, exist_ok=True)
+    # re-judged at report time: the current bar, tolerances and recorded judgments apply
+    rows = [refresh(got.get(p['id']) or _missing_pair(p)) for p in pl['pairs']]
+    compared = [r for r in rows if r.get('axes')]
+    axes = {a: {'ok': sum(r['axes'][a]['ok'] for r in compared), 'n': len(compared)} for a in AXES}
+    judged = [r for r in compared if (r.get('ab') or {}).get('preferred')]
+    pref = ab_shares(judged)
     house_j = [r['ab']['house'] for r in compared if (r.get('ab') or {}).get('house')]
     eng_house = [r for r in rows if (r.get('engine') or {}).get('metrics')]
-    counts = {k: sum(r['outcome'] == k for r in rows) for k in
-              ('pass', 'worse', 'engine_only', 'not_runnable', 'crashed', 'no_output')}
-    failures = counts['worse'] + sum(counts[k] for k in FAILURES)
-    ab_ok = bool(judged) and len(judged) == len(compared) and all(
-        pref[q]['designer_share'] is not None and pref[q]['designer_share'] <= MAX_DESIGNER_PREFERRED
-        for q in ('factory', 'buyer'))
-    house_ok = bool(house_j) and len(house_j) == len(compared) and all(h['indistinguishable'] for h in house_j)
-    pending_holdouts = counts['engine_only']
-    verdict = 'PASS' if failures == 0 and pending_holdouts == 0 and ab_ok and house_ok and compared else 'FAIL'
-    res = {'verdict': verdict, 'counts': counts, 'failures': failures, 'axes': axes, 'ab': pref, 'ab_ok': ab_ok,
-           'house_judged': len(house_j), 'house_indistinguishable': sum(h['indistinguishable'] for h in house_j),
-           'house_ok': house_ok,
+    counts = {str(o): sum(r['outcome'] == o for r in rows) for o in GR.C_OUTCOMES}
+    failures = sum(r['outcome'] not in (Outcome.PASS, Outcome.ENGINE_ONLY) for r in rows)
+    designer_wins = [q for q in ('factory', 'buyer') if (pref[q]['designer_share'] or 0) > MAX_DESIGNER_PREFERRED]
+    told_apart = sum(not h['indistinguishable'] for h in house_j)
+    broken = [f'the blind judge prefers the designer on more than half of the pairs ({q})' for q in designer_wins] \
+        + ([f'{told_apart} engine finishes are told apart from the house reference'] if told_apart else [])
+    n = len(compared)
+    incomplete = GR.run_problems(pl, rows) + [w for w, bad in (
+        ('no pair was compared', not n),
+        ("the judgments are not this run's judge step (no judgments_sha256)", not pl.get('judgments_sha256')),
+        (f"{counts['engine_only']} holdouts still need their designer side scored", counts['engine_only']),
+        (f'{n - len(judged)} compared pairs have no blind A/B judgment of these outputs', n - len(judged)),
+        (f'{n - len(house_j)} compared pairs have no house judgment of these outputs', n - len(house_j)),
+        (f'{not_live(compared)} compared pairs were not judged by the live judge', not_live(compared))) if bad]
+    run_id = pl.get('run') or {}
+    res = {'verdict': GR.verdict(failures + len(broken), incomplete), 'incomplete': incomplete, 'broken_rules': broken,
+           'counts': counts, 'failures': failures, 'axes': axes, 'ab': pref,
+           'ab_ok': bool(n) and len(judged) == n and not designer_wins,
+           'house_judged': len(house_j), 'house_indistinguishable': len(house_j) - told_apart,
+           'house_ok': bool(n) and len(house_j) == n and not told_apart,
            'engine_house_level': {'passed': sum(r['engine']['metrics']['house']['passed'] for r in eng_house),
                                   'n': len(eng_house)},
-           'results': rows, 'tolerances': pl.get('tolerances', TOL), 'engine_sha': os.environ.get('GITHUB_SHA'),
+           'results': rows, 'tolerances': pl.get('tolerances', TOL), 'run': run_id,
+           'judgments_sha256': pl.get('judgments_sha256'), 'engine_sha': run_id.get('engine_sha'),
            'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
-    (out / 'part_c.json').write_text(json.dumps(res, indent=1, default=str))
+    GR.write_json(out / 'part_c.json', res)
     (out / 'PART_C_REPORT.md').write_text(markdown(res))
     return res
 
@@ -760,14 +844,15 @@ def _fmt(v):
 def markdown(res: dict) -> str:
     c = res['counts']
     L = [f"# Launch gate part C: **{res['verdict']}**", '',
-         f"Engine `{res.get('engine_sha') or 'local'}`, {res['at']}. Rule (analysis/LAUNCH_GATE.md §5): every pair "
+         f"Engine `{res.get('engine_sha') or 'unknown'}`, {res['at']}. Rule (analysis/LAUNCH_GATE.md §5): every pair "
          "with a designer STL runs, the engine is not worse than the designer on any axis beyond the tolerance, every "
          "engine output is at the house bar, the blind judge prefers the designer on ≤ 50 % of the pairs, and our "
          "finish is indistinguishable from the high-jewelry reference. Cached meshes only, 0 Tripo credits.", '',
-         '| Pairs | Not worse on every axis | Worse on an axis | Holdout awaiting score-c | Not runnable | Crashed | '
-         'No engine output | Failures |', '|---|---|---|---|---|---|---|---|',
-         f"| {len(res['results'])} | {c['pass']} | {c['worse']} | {c['engine_only']} | {c['not_runnable']} | "
-         f"{c['crashed']} | {c['no_output']} | **{res['failures']}** |", '',
+         '| Pairs | ' + ' | '.join(k.replace('_', ' ').capitalize() for k in c) + ' | Failures |',
+         '|---' * (len(c) + 2) + '|',
+         f"| {len(res['results'])} | " + ' | '.join(map(str, c.values())) + f" | **{res['failures']}** |", '',
+         *[f'- Broken rule: {x}.' for x in res['broken_rules']],
+         *[f'- Cannot decide a launch: {x}.' for x in res['incomplete']], '',
          '## Per axis (pairs where the engine is not worse)', '', '| Axis | Not worse | Compared |', '|---|---|---|']
     L += [f"| {a} | {v['ok']} | {v['n']} |" for a, v in res['axes'].items()]
     eh = res['engine_house_level']

@@ -150,58 +150,69 @@ def load_sheets(src) -> tuple[list[dict], Path]:
     return json.loads((src / "manifest.json").read_text()), src
 
 
+def ask(client, request: dict, model: str, run_id: str) -> tuple[dict | None, str, int, int]:
+    """One paid call → (the answer record or None, why there is none, input tokens, output tokens). Nothing that one
+    answer does may stop the run: the answers before it are paid for."""
+    try:
+        resp = client.messages.create(**request)
+    except Exception as ex:
+        return None, f"{type(ex).__name__}: {ex}", 0, 0
+    used = resp.usage.input_tokens, resp.usage.output_tokens
+    if resp.stop_reason != "end_turn":      # a refusal, or an answer cut off at max_tokens
+        return None, str(resp.stop_reason), *used
+    try:
+        raw = json.loads(next(b.text for b in resp.content if b.type == "text"))
+        return parse(raw, model, run_id, resp.id), "", *used
+    except (StopIteration, ValueError, KeyError, TypeError) as ex:
+        return None, f"unreadable answer: {type(ex).__name__}: {ex}", *used
+
+
 def run(sheets, out, max_calls: int = 10, dry_run: bool = False, model: str = MODEL, effort: str = EFFORT,
         client=None, run_id: str | None = None) -> dict:
-    """Judge every sheet, at most min(max_calls, HARD_CAP) API calls. Returns the run summary."""
+    """Judge every sheet, at most min(max_calls, HARD_CAP) API calls. Returns the run summary. The answers and the
+    summary are written after every call."""
     entries, base = load_sheets(sheets)
     cap = min(int(max_calls), HARD_CAP)
     run_id = run_id or time.strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:6]
     todo = entries[:cap]
-    skipped = [e["design"] + "/" + e["sheet_sha"] for e in entries[cap:]]
-    est_in = 0
-    reqs = []
-    for e in todo:
-        kw, n = build_request(base / e["sheet"], model, effort)
-        reqs.append((e, kw))
-        est_in += n
-    est = cost(model, est_in, OUT_TOKENS_EST * len(todo))
-    summary = {"run_id": run_id, "model": model, "effort": effort, "dry_run": dry_run, "sheets": len(entries),
-               "calls_planned": len(todo), "cap": cap, "over_cap_skipped": skipped,
-               "estimate": {"input_tokens": est_in, "output_tokens": OUT_TOKENS_EST * len(todo), "usd": round(est, 4)}}
+    requests = [(e, *build_request(base / e["sheet"], model, effort)) for e in todo]
+    est_in, est_out = sum(n for *_, n in requests), OUT_TOKENS_EST * len(todo)
+    est = cost(model, est_in, est_out)
     print(f"[judge] {len(entries)} sheets, {len(todo)} calls planned (cap {cap}), estimated "
-          f"{est_in:,} input + {OUT_TOKENS_EST * len(todo):,} output tokens = ${est:.2f} ({model}, effort {effort})",
-          flush=True)
-    answers, calls, used_in, used_out, failed = {}, 0, 0, 0, []
-    if not dry_run:
-        if client is None:
-            import anthropic
-            client = anthropic.Anthropic(max_retries=0)  # every HTTP call is counted against the cap
-        for e, kw in reqs:
-            if calls >= cap:
-                break
-            calls += 1
-            try:
-                resp = client.messages.create(**kw)
-            except Exception as ex:  # one failed sheet must not stop the run; it is reported
-                failed.append({"sheet": e["sheet_sha"], "design": e["design"], "error": f"{type(ex).__name__}: {ex}"})
-                continue
-            u = getattr(resp, "usage", None)
-            used_in += int(getattr(u, "input_tokens", 0) or 0)
-            used_out += int(getattr(u, "output_tokens", 0) or 0)
-            if getattr(resp, "stop_reason", None) == "refusal":
-                failed.append({"sheet": e["sheet_sha"], "design": e["design"], "error": "refusal"})
-                continue
-            raw = json.loads(next(b.text for b in resp.content if b.type == "text"))
-            answers.setdefault(e["design"], {})[e["sheet_sha"]] = parse(raw, model, run_id, getattr(resp, "id", ""))
-            print(f"[judge] {e['design']} {e['sheet_sha']}: {answers[e['design']][e['sheet_sha']]['rubric']['engine_verdict']}",
-                  flush=True)
-    spent = cost(model, used_in, used_out)
-    summary |= {"calls": calls, "judged": sum(len(v) for v in answers.values()), "failed": failed,
-                "usage": {"input_tokens": used_in, "output_tokens": used_out, "usd": round(spent, 4)}}
-    print(f"[judge] calls made: {calls}; tokens {used_in:,} in / {used_out:,} out; cost ${spent:.2f}", flush=True)
-    Path(out).parent.mkdir(parents=True, exist_ok=True)
-    Path(out).write_text(json.dumps(answers, indent=1, sort_keys=True))
-    Path(out).with_name(Path(out).stem + "_summary.json").write_text(json.dumps(summary, indent=1))
+          f"{est_in:,} input + {est_out:,} output tokens = ${est:.2f} ({model}, effort {effort})", flush=True)
+    summary = {"run_id": run_id, "model": model, "effort": effort, "dry_run": dry_run, "sheets": len(entries),
+               "calls_planned": len(todo), "cap": cap,
+               "over_cap_skipped": [e["design"] + "/" + e["sheet_sha"] for e in entries[cap:]],
+               "estimate": {"input_tokens": est_in, "output_tokens": est_out, "usd": round(est, 4)},
+               "calls": 0, "judged": 0, "failed": [], "usage": {"input_tokens": 0, "output_tokens": 0, "usd": 0}}
+    out, answers = Path(out), {}
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    def save():
+        out.write_text(json.dumps(answers, indent=1, sort_keys=True))
+        out.with_name(out.stem + "_summary.json").write_text(json.dumps(summary, indent=1))
+
+    save()
+    if not dry_run and client is None:
+        import anthropic
+        client = anthropic.Anthropic(max_retries=0)  # every HTTP call is counted against the cap
+    for e, request, _ in [] if dry_run else requests:
+        record, why, used_in, used_out = ask(client, request, model, run_id)
+        summary["calls"] += 1
+        usage = summary["usage"]
+        usage["input_tokens"] += used_in
+        usage["output_tokens"] += used_out
+        usage["usd"] = round(cost(model, usage["input_tokens"], usage["output_tokens"]), 4)
+        if record:
+            answers.setdefault(e["design"], {})[e["sheet_sha"]] = record
+            summary["judged"] += 1
+        else:
+            summary["failed"].append({"sheet": e["sheet_sha"], "design": e["design"], "error": why})
+        save()
+        print(f"[judge] {e['design']} {e['sheet_sha']}: {record['rubric']['engine_verdict'] if record else why}", flush=True)
+    usage = summary["usage"]
+    print(f"[judge] calls made: {summary['calls']}; tokens {usage['input_tokens']:,} in / {usage['output_tokens']:,} out; "
+          f"cost ${usage['usd']:.2f}", flush=True)
     return summary
 
 

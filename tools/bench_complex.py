@@ -274,8 +274,10 @@ def task_cost(path):
 def spent_so_far(out):
     """Credits already paid for this benchmark (all runs): each task's own credits_consumed, else the nominal
     price. The account balance is shared with other workflows (PR #46 job runs used the same key during the
-    first run), so balance deltas over-count and are not used for the budget."""
-    return sum(task_cost(p) or CREDITS_PER_RUN for p in out.glob('*.task.json'))
+    first run), so balance deltas over-count and are not used for the budget. A request without an answer
+    (<id>.started.json) counts at the nominal price: it may have been charged."""
+    return sum(task_cost(p) or CREDITS_PER_RUN for p in out.glob('*.task.json')) \
+        + CREDITS_PER_RUN * len(list(out.glob('*.started.json')))
 
 
 def stage_tripo(a, probe_only):
@@ -314,6 +316,8 @@ def stage_tripo(a, probe_only):
                 break
         try:
             T.generate(base, cid, photo, MODEL, hdr, out, autofix=True)
+        except T.TripoUnknownCharge as e:  # maybe charged: a person looks before anything else is paid
+            sys.exit(f'STOP at {cid}: {e}')
         except T.TripoError as e:  # moderation or a failed task: record it, keep going with the next design
             (out / f'{cid}.error.txt').write_text(str(e))
             print(f'{cid}: FAILED {e}')

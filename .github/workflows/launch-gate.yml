@@ -1,53 +1,40 @@
-# The LAUNCH GATE (founder ledger #50, analysis/LAUNCH_GATE.md, tools/launch_gate.py): the app launches only when the
-# stratified hard benchmark (part A) AND a fresh never-seen complex set of >= 15 designs (part B) pass with ZERO
-# failures. Every design runs as a customer job (photo gate → engine/retry.guarded_job: base ladder + escalation)
-# on its CACHED Tripo mesh: max 0 Tripo calls, 0 credits. A design without a cached mesh counts as a failure.
-# Never downloads holdout_targets.zip: holdouts are verified from the photo, like any customer job.
-#
-# Output: release `launch-gate` (launch_gate.json, LAUNCH_GATE_REPORT.md, per-design results) + the job summary,
-# and one `follow-up` issue per failing building block (an open duplicate is never re-opened).
-# The run is green when the gate RAN; the verdict (PASS/FAIL) is the report's first line and the `verdict` output.
-#
-# Part C (ledger #54, issue #196, tools/launch_gate_c.py): the engine vs the designer's own file on every photo with a
-# designer STL, both rendered and measured the same way, 8 axes, a blind A/B judge and the high-jewelry house check.
-# Holdouts H1-H7 run their engine side here; their designer side is scored only by phase0 `score-c` (blind protocol).
-# Release assets: c-result-<run>-<id>.json, c-<run>-<id>.zip (engine STL/3DM, renders, sheets), part_c.json,
-# PART_C_REPORT.md. House reference images are a workflow artifact only (never a release asset).
-#
-# Triggers: by hand (vision recorded | anthropic; parts ab | c | abc), or a push on a branch that changes
-# analysis/launch_gate/RUN (parts A and B) or analysis/launch_gate/RUN_C (part C).
+# The LAUNCH GATE (ledger #50, #54; analysis/LAUNCH_GATE.md, tools/launch_gate.py). One run is the whole gate: the
+# benchmark (A), the fresh set (B) and engine against designer (C). Every design is a customer job on its cached Tripo
+# mesh: 0 Tripo calls. The decision is read from this run's two reports:
+#     uv run python tools/launch_gate.py final --run <this run's id>
+# Only the first attempt of a run on main can pass: never press "Re-run".
+#   mode development: recorded readings and judgments, no API cost. The report can say FAIL or INCOMPLETE, never PASS.
+#                     Part B is left out: a fresh set can be built only once.
+#   mode launch:      live readings and judges (ANTHROPIC_API_KEY).
+#   only:             a partial run of these design or pair ids. Never PASS.
+# A green run means that the gate ran, not that the engine passed.
 name: launch-gate
+run-name: launch-gate ${{ inputs.mode }}  # tools/gate_workflow.py DEVELOPMENT_TITLE
 
 on:
-  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
+  # ledger #63: dispatched by hand only
   workflow_dispatch:
     inputs:
-      vision:
-        description: design_match judge (recorded = development judgments; anthropic = the launch run)
+      mode:
+        description: development (recorded judges, never PASS) or launch (live judges)
         type: choice
-        options: [recorded, anthropic]
-        default: recorded
-      parts:
-        description: which parts run (ab = the zero-failure benchmark and fresh set; c = engine vs designer)
-        type: choice
-        options: [ab, c, abc]
-        default: ab
+        options: [development, launch]
+        default: development
+      only:
+        description: a partial run, ids of designs or pairs (empty = everything)
+        type: string
+        default: ''
 
 permissions:
-  contents: write
-  issues: write
-  actions: read  # the load guard reads this workflow's recent runs; without it the Plan step 403s
+  contents: read
 
 concurrency:
-  group: launch-gate-${{ github.ref }}-${{ inputs.parts || github.sha }}  # a push run never waits on another push
+  group: launch-gate
   cancel-in-progress: false
 
 env:
-  RELEASE: launch-gate
-  # Per-run files (plans, per-design results, part C) go to their own release: one release holds at most 1,000
-  # assets, and the 21 Oct run lost 9 designs to that cap. `launch-gate` keeps only the latest report.
-  RUN_REL: launch-gate-run-${{ github.run_id }}
   JEWELRY_MODELS: /tmp/models
+  JUDGE: ${{ inputs.mode == 'launch' && 'anthropic' || 'recorded' }}
 
 defaults:
   run:
@@ -56,314 +43,334 @@ defaults:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     outputs:
       ids: ${{ steps.plan.outputs.ids }}
-      vision: ${{ steps.plan.outputs.vision }}
-      partial: ${{ steps.plan.outputs.partial }}
-      parts: ${{ steps.plan.outputs.parts }}
       c_ids: ${{ steps.plan.outputs.c_ids }}
+      c_holdouts: ${{ steps.plan.outputs.c_holdouts }}
+      nonce: ${{ steps.plan.outputs.nonce }}
+      fresh: ${{ steps.plan.outputs.fresh }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-          fetch-depth: 50  # a push: the trigger files it changed decide the parts (git diff against event.before)
+          fetch-depth: 0  # the fresh set names the commit the engine was frozen at
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
-      - name: Self-check (offline)
-        run: cd tools && uv run python test_launch_gate.py
+      - run: uv sync --locked
+      - name: Is every mesh and photo that development has seen on the committed list?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run python tools/known_inputs.py check
       - name: Plan
         id: plan
         env:
-          IN_VISION: ${{ inputs.vision }}  # passed via env, never interpolated into shell
-          IN_PARTS: ${{ inputs.parts }}
-          BEFORE: ${{ github.event.before }}
-          EVENT: ${{ github.event_name }}
-          GH_TOKEN: ${{ github.token }}
+          ONLY: ${{ inputs.only }}  # passed via env, never interpolated into shell
+          DEVELOPMENT: ${{ inputs.mode == 'development' && '--development' || '' }}
         run: |
-          v="${IN_VISION:-recorded}"
-          if [ -z "$IN_VISION" ] && [ -f analysis/launch_gate/RUN ]; then v=$(head -1 analysis/launch_gate/RUN | tr -d '[:space:]'); fi
-          case "$v" in recorded|anthropic) ;; *) echo "::error::unknown vision $v"; exit 1;; esac
-          parts="$IN_PARTS"
-          if [ -z "$parts" ]; then  # a push: the trigger files this push changed decide
-            # only this branch's own commits: a merge of main brings main's RUN edits, which must not start a run here
-            changed=$(git log --first-parent --no-merges --name-only --format= "$BEFORE..HEAD" 2>/dev/null \
-                      || git log -1 --no-merges --name-only --format= HEAD)
-            parts=""
-            printf '%s\n' "$changed" | grep -qx 'analysis/launch_gate/RUN' && parts="ab"
-            printf '%s\n' "$changed" | grep -qx 'analysis/launch_gate/RUN_C' && parts="${parts}c"
-            [ -n "$parts" ] || parts="ab"
-          fi
-          # a partial re-run (RUN line `only: CB05 CB09 ...`): those designs only; the gate's report and its
-          # follow-up issues are left as the last full run wrote them
-          only=$( { grep -m1 '^only:' analysis/launch_gate/RUN 2>/dev/null || true; } | sed 's/^only://')
-          ids=$(uv run python tools/launch_gate.py plan --out gate/plan.json --only "$only" | tail -1)
-          partial=false; [ -n "$(echo "$only" | tr -d '[:space:],')" ] && partial=true
-          c_ids=$(uv run python tools/launch_gate.py c-plan --out gate/c_plan.json | tail -1)
-          case "$parts" in *a*) ;; *) ids='[]';; esac
-          case "$parts" in *c*) ;; *) c_ids='[]';; esac
-          # Load guard: a push starts a FULL part A/B run at most once per 20 h. A hand dispatch and a
-          # partial `only:` re-run always run.
-          if [ "$EVENT" = push ] && [ "$partial" = false ] && [ "$ids" != '[]' ]; then
-            since=$(date -u -d '20 hours ago' +%Y-%m-%dT%H:%M:%SZ)
-            recent=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/launch-gate.yml/runs?created=>$since&status=success&per_page=1" --jq .total_count)
-            if [ "${recent:-0}" -gt 0 ]; then
-              echo "::notice::load guard: a full gate run already finished in the last 20 h; skipping parts A/B"; ids='[]'
-            fi
-          fi
-          { echo "ids=$ids"; echo "vision=$v"; echo "parts=$parts"; echo "c_ids=$c_ids"; echo "partial=$partial"; } >> "$GITHUB_OUTPUT"
-          echo "parts: $parts; runnable A/B: $ids; part C: $c_ids (vision: $v, partial: $partial)"
-      - name: Start the run on the release
-        env:
+          nonce="run-$GITHUB_RUN_ID"
+          ids=$(uv run python tools/launch_gate.py plan --out gate/plan.json --only "$ONLY" --nonce "$nonce" $DEVELOPMENT | tail -1)
+          c_ids=$(uv run python tools/launch_gate.py c-plan --out gate/c_plan.json --only "$ONLY" --nonce "$nonce" | tail -1)
+          holdouts=$(jq -c '[.pairs[] | select(.runnable and .kind == "holdout") | .id]' gate/c_plan.json)
+          { echo "ids=$ids"; echo "c_ids=$c_ids"; echo "c_holdouts=$holdouts"; echo "nonce=$nonce"
+            echo "fresh=$(jq .uses_fresh_set gate/plan.json)"; } >> "$GITHUB_OUTPUT"
+          echo "mode $JUDGE; designs: $(jq length <<< "$ids"); part C pairs: $(jq length <<< "$c_ids"); only: '$ONLY'" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gate-plan
+          path: gate/*.json
+          if-no-files-found: error
+
+  # a fresh set is used once: from here on its meshes and photos count as seen (tools/known_inputs.py)
+  mark_fresh_set:
+    needs: plan
+    if: needs.plan.outputs.fresh == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync --locked
+      - env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.sha }}
-          RUN_ID: ${{ github.run_id }}
-        run: |
-          gh release view "$RELEASE" >/dev/null 2>&1 || gh release create "$RELEASE" --target "$SHA" \
-            --title "Launch gate (ledger #50)" --notes "Generated by .github/workflows/launch-gate.yml. See analysis/LAUNCH_GATE.md."
-          cp gate/plan.json "gate/plan-$RUN_ID.json"
-          cp gate/c_plan.json "gate/c-plan-$RUN_ID.json"
-          gh release view "$RUN_REL" >/dev/null 2>&1 || gh release create "$RUN_REL" --target "$SHA" --prerelease \
-            --title "Launch gate run $RUN_ID" --notes "Per-design files of launch-gate run $RUN_ID. The report is on release launch-gate."
-          gh release upload "$RUN_REL" "gate/plan-$RUN_ID.json" "gate/c-plan-$RUN_ID.json" --clobber
+        run: uv run python tools/known_inputs.py mark --run "$GITHUB_RUN_ID"
 
   design:
-    needs: plan
-    if: needs.plan.outputs.ids != '[]'
-    # 16 GB: a design that needs more fails its attempt with MemoryError (counted as a failure, never a skip)
+    needs: [plan, mark_fresh_set]
+    # without fresh designs the marking is skipped; when it failed, no design starts
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.ids != '[]'
+      && contains(fromJSON('["success", "skipped"]'), needs.mark_fresh_set.result)
     runs-on: ubuntu-latest
-    timeout-minutes: 350  # above launch_gate.MAX_SECONDS (270 min) and under GitHub's 6 h job limit
+    timeout-minutes: 90  # the one-hour limit of a design (tools/gate_rules.py) and the installation
     strategy:
       fail-fast: false
-      max-parallel: 12  # GitHub runs 20 standard jobs at once; the rest stays free for CI and part C
+      max-parallel: 12  # GitHub runs 20 jobs at once; part C runs beside it
       matrix:
         id: ${{ fromJSON(needs.plan.outputs.ids) }}
     env:
       ID: ${{ matrix.id }}
-      VISION: ${{ needs.plan.outputs.vision }}
-      RUN_ID: ${{ github.run_id }}
+      NONCE: ${{ needs.plan.outputs.nonce }}
       REGRESSION_SUITE_DIR: ${{ github.workspace }}/gate/regression_items
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
-      - name: Blender (bpy wheel, for the renders the render-quality check needs)
+      - run: uv sync --locked
+      - name: Blender (bpy wheel, for the renders)
         run: bash render/setup.sh
-      - name: Cached mesh and photo (never a target)
+      - name: Cached mesh and photo
         env:
           GH_TOKEN: ${{ github.token }}
         run: uv run python tools/launch_gate.py fetch --id "$ID" --dir "gate/in/$ID"
-      - name: Guarded job (0 Tripo calls)
+      - name: Customer job (0 Tripo calls)
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ inputs.mode == 'launch' && secrets.ANTHROPIC_API_KEY || '' }}
         run: |
-          ulimit -v 13600000  # 13 GB of the runner's 16: a runaway step raises MemoryError inside its attempt, not the runner
-          uv run python tools/launch_gate.py run --id "$ID" --dir "gate/in/$ID" --out "gate/out/$ID" --vision "$VISION"
-      - name: Upload the result
+          ulimit -v 13600000  # 13 GB of the runner's 16: a runaway step fails its attempt, not the runner
+          uv run python tools/launch_gate.py run --id "$ID" --dir "gate/in/$ID" --out "gate/out/$ID" \
+            --vision "$JUDGE" --reading "$JUDGE" --nonce "$NONCE"
+      - name: Collect the result
         if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          [ -f "gate/out/$ID/result.json" ] || exit 0
-          cp "gate/out/$ID/result.json" "gate/result-$RUN_ID-$ID.json"
-          files=("gate/result-$RUN_ID-$ID.json")
-          if [ -f "gate/out/$ID/job/job_report.json" ]; then
-            cp "gate/out/$ID/job/job_report.json" "gate/job-$RUN_ID-$ID.json"; files+=("gate/job-$RUN_ID-$ID.json")
-          fi
-          gh release upload "$RUN_REL" "${files[@]}" --clobber
-          cat "gate/out/$ID/result.json" | head -c 4000 >> "$GITHUB_STEP_SUMMARY"
-      - name: Escalated jobs → regression suite items
+          mkdir -p gate/up/out
+          for f in result.json job/job_report.json; do
+            [ -f "gate/out/$ID/$f" ] && (cd gate/out && cp --parents "$ID/$f" ../up/out/)
+          done
+          [ -d gate/regression_items ] && cp -r gate/regression_items gate/up/
+          tar -cf gate/up.tar -C gate/up .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          [ -n "$(ls gate/regression_items 2>/dev/null)" ] || exit 0
-          gh release view regression-suite >/dev/null 2>&1 || gh release create regression-suite \
-            --title "Regression suite (ledger #49)" --notes "Hard customer jobs; re-run by .github/workflows/regression.yml"
-          uv run python engine/regression.py pack --suite gate/regression_items --out gate/suite_release
-          gh release upload regression-suite gate/suite_release/*.zip --clobber
-          # the suite index is merged by the report job (one writer), from these per-design index parts
-          cp gate/suite_release/suite.json "gate/suite-$RUN_ID-$ID.json"
-          gh release upload "$RUN_REL" "gate/suite-$RUN_ID-$ID.json" --clobber
-
-  report:
-    needs: [plan, design]
-    if: always() && needs.plan.result == 'success' && contains(needs.plan.outputs.parts, 'a')
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    outputs:
-      verdict: ${{ steps.report.outputs.verdict }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
-      - name: Collect this run's results
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.run_id }}
-        run: |
-          mkdir -p gate/dl gate/out
-          gh release download "$RUN_REL" -p "plan-$RUN_ID.json" -p "result-$RUN_ID-*.json" -p "suite-$RUN_ID-*.json" -D gate/dl --clobber
-          for f in gate/dl/result-"$RUN_ID"-*.json; do
-            [ -e "$f" ] || continue
-            id=$(jq -r .id "$f"); mkdir -p "gate/out/$id"; cp "$f" "gate/out/$id/result.json"
-          done
-      - name: Report
-        id: report
-        env:
-          RUN_ID: ${{ github.run_id }}
-        run: |
-          uv run python tools/launch_gate.py report --plan "gate/dl/plan-$RUN_ID.json" --results gate/out --out gate/report || true
-          verdict=$(jq -r .verdict gate/report/launch_gate.json)
-          echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
-          cat gate/report/LAUNCH_GATE_REPORT.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Publish
-        if: needs.plan.outputs.partial != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release upload "$RELEASE" gate/report/launch_gate.json gate/report/LAUNCH_GATE_REPORT.md --clobber
-          # the regression-suite index: merge this run's per-design parts into the release's suite.json
-          if ls gate/dl/suite-*.json >/dev/null 2>&1; then
-            gh release download regression-suite -p suite.json -D gate/old --clobber 2>/dev/null || true
-            uv run python - <<'PY'
-          import glob, json, os
-          old = json.load(open('gate/old/suite.json')) if os.path.exists('gate/old/suite.json') else {'release': 'regression-suite', 'items': []}
-          new = [i for f in sorted(glob.glob('gate/dl/suite-*.json')) for i in json.load(open(f))['items']]
-          ids = {i['id'] for i in new}
-          old['items'] = [i for i in old['items'] if i['id'] not in ids] + new
-          json.dump(old, open('gate/suite.json', 'w'), indent=1)
-          PY
-            gh release upload regression-suite gate/suite.json --clobber
-          fi
-      - name: Follow-up issues (one per failing building block)
-        if: needs.plan.outputs.partial != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh label create follow-up --color FBCA04 --description "Engine follow-up" 2>/dev/null || true
-          gh label create launch-gate --color B60205 --description "Launch gate failure (ledger #50)" 2>/dev/null || true
-          n=$(jq length gate/report/issues.json)
-          open=$(gh issue list --state open --label launch-gate --limit 300 --json title --jq '.[].title')
-          for i in $(seq 0 $((n - 1))); do
-            title=$(jq -r ".[$i].title" gate/report/issues.json)
-            jq -r ".[$i].body" gate/report/issues.json > /tmp/body.md
-            if printf '%s\n' "$open" | grep -Fxq "$title"; then echo "open already: $title"; continue; fi
-            gh issue create --title "$title" --body-file /tmp/body.md --label follow-up --label launch-gate
-          done
+          name: design-${{ matrix.id }}
+          path: gate/up.tar
+          retention-days: 14
 
-  # ---------------------------------------------------------------------------------------------------------------
-  # Part C: engine vs designer (ledger #54)
-  # ---------------------------------------------------------------------------------------------------------------
+  # part C: the engine's side of every pair, and the designer's side of the training pairs
   c_pair:
     needs: plan
     if: needs.plan.outputs.c_ids != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 350  # above launch_gate.MAX_SECONDS (270 min) and under GitHub's 6 h job limit
+    timeout-minutes: 120  # one customer job, then both pieces measured and rendered
     strategy:
       fail-fast: false
-      max-parallel: 6  # part C pairs, beside 12 part A/B designs
+      max-parallel: 6
       matrix:
         id: ${{ fromJSON(needs.plan.outputs.c_ids) }}
     env:
       ID: ${{ matrix.id }}
-      VISION: ${{ needs.plan.outputs.vision }}
-      RUN_ID: ${{ github.run_id }}
+      NONCE: ${{ needs.plan.outputs.nonce }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
-      - name: Blender (bpy wheel; both pieces are rendered the same way)
+      - run: uv sync --locked
+      - name: Blender (bpy wheel, for the renders)
         run: bash render/setup.sh
-      - name: Cached mesh and photo (never a target)
+      - name: Cached mesh and photo
         env:
           GH_TOKEN: ${{ github.token }}
         run: uv run python tools/launch_gate.py c-fetch --id "$ID" --dir "gate/c_in/$ID"
-      - name: Designer STLs (training pairs only; holdouts are scored by phase0 score-c)
-        if: ${{ !startsWith(matrix.id, 'H') }}
+      - name: Designer files (training pairs only)
+        if: ${{ !contains(fromJSON(needs.plan.outputs.c_holdouts), matrix.id) }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sudo apt-get install -y -q unar >/dev/null
+          sudo apt-get install -y -q unar > /dev/null
           uv run python tools/launch_gate.py c-designer --dir gate/designer
-      - name: Engine job, both sides measured and rendered (0 Tripo calls)
+      - name: Customer job (0 Tripo calls), both sides measured and rendered
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ inputs.mode == 'launch' && secrets.ANTHROPIC_API_KEY || '' }}
         run: |
-          ulimit -v 13600000  # 13 GB of the runner's 16: a runaway step raises MemoryError inside its attempt, not the runner
-          d=(); [ -d gate/designer ] && d=(--designer gate/designer)
-          uv run python tools/launch_gate.py c-run --id "$ID" --dir "gate/c_in/$ID" "${d[@]}" --out "gate/c_out/$ID" --vision "$VISION"
-      - name: Upload the result, renders and sheets
+          ulimit -v 13600000
+          designer=(); [ -d gate/designer ] && designer=(--designer gate/designer)
+          uv run python tools/launch_gate.py c-run --id "$ID" --dir "gate/c_in/$ID" "${designer[@]}" \
+            --out "gate/c_out/$ID" --vision "$JUDGE" --reading "$JUDGE" --nonce "$NONCE"
+      - name: Collect the result, renders and sheets
         if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          [ -f "gate/c_out/$ID/result.json" ] || exit 0
-          cp "gate/c_out/$ID/result.json" "gate/c-result-$RUN_ID-$ID.json"
-          (cd "gate/c_out/$ID" && zip -q -r "../../c-$RUN_ID-$ID.zip" result.json sheets render_* engine_pkg 2>/dev/null || true)
-          files=("gate/c-result-$RUN_ID-$ID.json"); [ -f "gate/c-$RUN_ID-$ID.zip" ] && files+=("gate/c-$RUN_ID-$ID.zip")
-          gh release upload "$RUN_REL" "${files[@]}" --clobber
-          head -c 4000 "gate/c_out/$ID/result.json" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p gate/up
+          for f in result.json sheets render_engine render_designer engine_pkg; do
+            [ -e "gate/c_out/$ID/$f" ] && (cd gate && cp -r --parents "c_out/$ID/$f" up/)
+          done
+          find gate/c_in -type f ! -name '*.glb' | while read -r f; do (cd gate && cp --parents "${f#gate/}" up/); done
+          tar -cf gate/up.tar -C gate/up .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: pair-${{ matrix.id }}
+          path: gate/up.tar
+          retention-days: 14
 
-  c_house:
-    needs: plan
-    if: contains(needs.plan.outputs.parts, 'c')
+  # the designer's side of H1-H7, the only place that opens their designer files, after every engine side is finished
+  c_score:
+    needs: [plan, c_pair]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.c_holdouts != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.c_holdouts) }}
+    permissions:
+      contents: read
+      actions: read
+    env:
+      ID: ${{ matrix.id }}
+      HOLDOUTS: ${{ needs.plan.outputs.c_holdouts }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
-      - name: House reference images (quality reference only; resolved at run time, never published)
-        run: uv run python tools/launch_gate.py c-house --dir gate/house | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: uv sync --locked
+      - name: Blender (bpy wheel, for the renders)
+        run: bash render/setup.sh
+      - name: Engine sides of this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p gate/dl
+          gh run download "$GITHUB_RUN_ID" -p 'pair-H*' -D gate/dl
+          for t in gate/dl/*/up.tar; do tar -xf "$t" -C gate; done
+          for h in $(jq -r '.[]' <<< "$HOLDOUTS"); do
+            [ -f "gate/c_out/$h/result.json" ] || { echo "::error::$h has no engine result: the designer files stay closed"; exit 1; }
+          done
+      - name: Designer side
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          out="gate/c_out/$ID"
+          outcome=$(jq -r .outcome "$out/result.json")
+          if [ "$outcome" = engine_only ]; then  # anything else is a failure already: nothing to compare
+            gh release download blind-holdout-v1 -p holdout_targets.zip -p holdout_targets.sha256 -D gate/sealed
+            mkdir -p data/holdout/targets && unzip -q gate/sealed/holdout_targets.zip -d data/holdout/targets
+            (cd data/holdout && sed 's#blind_holdout/##; s#\*##' "$GITHUB_WORKSPACE/gate/sealed/holdout_targets.sha256" | sha256sum -c -)
+            uv run python -c "import sys; sys.path.insert(0, 'tools'); import score_phase0 as S
+          S.load_target(S.TARGET['$ID']).export('gate/sealed/target.stl')"
+            uv run python tools/launch_gate.py c-score --id "$ID" --engine "$out" --designer-stl gate/sealed/target.stl --out "$out"
+          fi
+          tar -cf gate/up.tar -C gate "c_out/$ID"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: house-reference
-          path: gate/house
-          retention-days: 7
+          name: scored-${{ matrix.id }}
+          path: gate/up.tar
+          retention-days: 14
 
-  c_report:
-    needs: [plan, c_pair]
-    if: always() && needs.plan.result == 'success' && contains(needs.plan.outputs.parts, 'c')
+  # part C's live judges: about 6 requests per compared pair
+  c_judge:
+    needs: [plan, c_pair, c_score]
+    if: always() && needs.plan.result == 'success' && inputs.mode == 'launch'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
-      - name: Collect this run's part C results
+      - run: uv sync --locked
+      - name: Outputs of this run
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.run_id }}
-        run: |
-          mkdir -p gate/dl gate/c_out
-          gh release download "$RUN_REL" -p "c-plan-$RUN_ID.json" -p "c-result-$RUN_ID-*.json" -D gate/dl --clobber
-          # holdouts already scored by phase0 score-c for this run (a re-run of this job picks them up)
-          gh release download "$RUN_REL" -p "c-scored-$RUN_ID-*.json" -D gate/dl --clobber 2>/dev/null || true
-          for f in gate/dl/c-result-"$RUN_ID"-*.json gate/dl/c-scored-"$RUN_ID"-*.json; do
-            [ -e "$f" ] || continue
-            id=$(jq -r .id "$f"); mkdir -p "gate/c_out/$id"; cp "$f" "gate/c_out/$id/result.json"
-          done
-      - name: Report
+        run: bash tools/gate_collect.sh
+      - name: House reference images (shown to the judge, never published)
+        run: uv run python tools/launch_gate.py c-house --dir gate/house > /dev/null
+      - name: Judge
         env:
-          RUN_ID: ${{ github.run_id }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: uv run python tools/launch_gate_judge.py --results gate/c_out --photos gate/c_in --house gate/house --out gate/judged
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: judged
+          path: gate/judged/*.json
+          if-no-files-found: error
+          retention-days: 90
+
+  report:
+    needs: [plan, design, c_pair, c_score, c_judge]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync --locked
+      - name: Outputs of this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/gate_collect.sh
+      # exit code 1 is the verdict FAIL or INCOMPLETE; a report that could not be written fails its upload below
+      - name: Parts A and B
         run: |
-          uv run python tools/launch_gate.py c-report --plan "gate/dl/c-plan-$RUN_ID.json" --results gate/c_out --out gate/c_report || true
+          uv run python tools/launch_gate.py report --plan gate/plan.json --results gate/out --out gate/report || true
+          cat gate/report/LAUNCH_GATE_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: launch-gate-report  # tools/gate_workflow.py REPORTS
+          path: gate/report
+          if-no-files-found: error
+          retention-days: 90
+      - name: Part C
+        if: always()
+        run: |
+          judged=(); [ -f gate/judged/judgments.json ] && judged=(--judgments gate/judged)
+          uv run python tools/launch_gate.py c-report --plan gate/c_plan.json --results gate/c_out "${judged[@]}" --out gate/c_report || true
           cat gate/c_report/PART_C_REPORT.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.run_id }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: launch-gate-c-report  # tools/gate_workflow.py REPORTS
+          path: gate/c_report
+          if-no-files-found: error
+          retention-days: 90
+
+  # what outlives the run: the latest full report, the failed jobs as regression items, one issue per failing block
+  publish:
+    needs: report
+    if: always() && needs.report.result == 'success' && inputs.only == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: regression-suite-write  # regression.yml and field-report.yml write the same index
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      issues: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync --locked
+      - name: Outputs of this run
         run: |
-          cp gate/c_report/part_c.json "gate/c_report/part_c-$RUN_ID.json"
-          gh release upload "$RELEASE" gate/c_report/part_c.json gate/c_report/PART_C_REPORT.md "gate/c_report/part_c-$RUN_ID.json" --clobber
+          bash tools/gate_collect.sh
+          gh run download "$GITHUB_RUN_ID" -n launch-gate-report -D gate/report
+          gh run download "$GITHUB_RUN_ID" -n launch-gate-c-report -D gate/c_report
+      - name: Latest report
+        run: >-
+          gh release upload launch-gate gate/report/launch_gate.json gate/report/LAUNCH_GATE_REPORT.md
+          gate/c_report/part_c.json gate/c_report/PART_C_REPORT.md --clobber
+      - name: Regression items
+        if: always()
+        run: uv run python tools/regression_release.py publish --suite gate/regression_items
+      - name: Follow-up issues
+        if: always()
+        run: bash tools/follow_up_issues.sh gate/report/issues.json launch-gate
