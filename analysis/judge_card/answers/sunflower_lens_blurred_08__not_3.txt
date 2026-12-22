@@ -1,0 +1,14 @@
+SAME | main | overall outline and proportions | wide domed, stepped flower head with a wavy lower edge on a broad openwork band | same silhouette, head size and band proportion
+WRONG | main | centre bead dome on top of the flower | tall, rounded, orderly hemisphere packed with many small round separate beads, the focal point | lower, lumpy, irregular cluster of fewer, uneven knobs with stray points; it does not read as a smooth beaded dome
+WEAK | main | pointed petal crown round the centre, over the open basket | sharp, slim, separate pointed petals with a beaded or ridged midline, and clean upright wires in the open basket below | same tiers and openings, but petal tips are blunt and ragged and the midlines are blurred
+WEAK | main | outer ring of looped petals | each loop has a crisp twisted-rope rim and a clean row of round graduated beads down the middle | same loops and count by eye, but the rope twist is soft and the centre beads fuse into a lumpy stem
+WEAK | main | beaded teardrop pods at the shoulders | distinct round, evenly packed beads standing proud inside a clean outline | same shape and place, but the beads are fine, shallow, rough pebbling that melts together
+WRONG | main | curled leaf plume on the right side of the head | fan of long, smooth, tapered, pointed fronds curving round a beaded cluster, each frond clearly separate, with a rope edge | a crowded mass of short nubs and blobs; the long smooth fronds and their curve hardly read
+WRONG | minor | small round rosette disc at the lower front corner | flat disc with a rope rim, a clear circle of radial petals and a domed centre bead | disc with a centre knob and vague dimples or concentric rings; the radial petals do not read
+SAME | minor | scroll curls beside the pods and rosette | fine open S and C curls of wire | curls present in the same places
+SAME | main | oval loop gallery along the wavy lower edge of the head | row of upright open ovals between two rope wires, following the wave | same row, wave and rope borders
+WEAK | minor | straight diagonal bar across the front right of the head | crisp smooth flat rail with a sharp edge, rope wire beside it | reads mostly as a soft beaded or rope strip; the flat polished face is weak
+SAME | main | band edges with a ladder of openings | rows of small rounded-rectangle openings between beaded rope edges | same openings and beaded edges
+WEAK | minor | outer side of band at right | clean, closely spaced, smooth parallel ribs | ribs are broken, faint and grainy, with less regular lines
+SAME | minor | inner lattice of the band | fine grid of small rectangular openings seen through the ring | same grid
+WORST: rebuild the centre dome as a taller, smooth hemisphere of evenly packed, separate round beads of clearly readable size, sitting above the pointed petals as in the photo.

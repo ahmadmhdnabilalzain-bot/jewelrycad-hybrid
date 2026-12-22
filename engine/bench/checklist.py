@@ -21,7 +21,7 @@ import export
 import factory_notes
 import final_check
 import weight
-from bench import claws, finish, machines, stone_plan
+from bench import claws, finish, machines, stone_plan, swivel
 from bench.bail import Bail, check_bail
 from cad import quality
 from cad.bracelets import check as bracelet_check
@@ -36,6 +36,9 @@ class Order:
     inner_diameter_mm: float | None = None    # a ring's finger hole
     design: str = 'design'
     open_shank: bool = False
+    # a bezel cast on its own, between the two ends of the band on pivot pins, closes the finger opening: the opening need
+    # not be round, inner_diameter_mm is the largest circle that passes with the bezel as delivered (bench.swivel)
+    swivel: bool = False
     bangle: bool = False
     length_mm: float | None = None            # a bracelet's or necklace's
     built_length_mm: float | None = None
@@ -88,7 +91,8 @@ def expected(order: Order, reading, grams: float | None = None) -> final_check.E
     """What the final gate holds the files against. reading: final_check.ReadStones counted on the photo."""
     return final_check.Expected(
         order.kind, order.bodies, order.inner_diameter_mm, order.karat, order.colour, reading, grams,
-        cast_in_place=order.before_casting, open_shank=order.open_shank, bangle=order.bangle, length_mm=order.length_mm,
+        cast_in_place=order.before_casting, open_shank=order.open_shank, swivel=order.swivel, bangle=order.bangle,
+        length_mm=order.length_mm,
         built_length_mm=order.built_length_mm)
 
 
@@ -139,6 +143,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [r.line() for r in gate.results if r.status == 'fail']
     failing += [f'stones: {problem}' for problem in plan['problems']]
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
+    if order.swivel:
+        failing += swivel.problems(metal, findings, order)
     if order.kind == 'pendant':
         failing += check_bail(trimesh.load(files['stl']), order.bail)
     made_by = machines.table(metal, order, field)

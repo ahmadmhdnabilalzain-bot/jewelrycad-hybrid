@@ -22,7 +22,7 @@ FOLDERS = ('tools', 'engine', 'engine/cad', 'engine/bench')
 TIMINGS = ROOT / 'analysis' / 'ci' / 'timings.json'
 DEFAULT_SECONDS = 120
 FILE_LIMIT_SECONDS = 25 * 60       # under the job's 30 minutes, so a hanging file is named in the table
-BLENDER_TESTS = ('engine/test_render.py',)     # skips its real render when Blender is missing
+BLENDER_TESTS = ('engine/test_render.py', 'engine/bench/test_lens.py')     # need Blender: the first skips its render without
 
 
 def all_tests() -> list[str]:

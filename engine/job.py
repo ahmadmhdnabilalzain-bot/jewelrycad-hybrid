@@ -1917,6 +1917,14 @@ def step_cad_reference(mesh, spec, target_id, floor, photo=None):
                'notes': f.notes, 'canonicalise': {k: v for k, v in rep_c.items() if not isinstance(v, (list, dict))}}
 
 
+def refuse_without_fittings(spec):
+    """Stops a kind whose fittings this engine cannot make, before any paid generation: as a pendant a brooch would get a
+    bail, which it must not have."""
+    if spec.piece.type.startswith('brooch'):
+        raise RuntimeError('a brooch closes with a pin and a catch, and the automatic engine makes only bails: '
+                           'design it at the bench (sizing_findings/findings.csv FCW-110 to FCW-112)')
+
+
 def designs_without_sketch(spec, target_id, karat, stone_type) -> bool:
     """Whether the exact CAD has a builder for everything the reading names, so the piece can be designed from the
     reading's own proportions when there is no 3D sketch. Asked before the sketch is made: a no costs nothing."""
@@ -2300,6 +2308,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                 pre, mask = one
         non_ring = spec is not None and spec.piece.category != 'ring'
         if non_ring:  # Phase 4 categories (#208): no finger size; the order keeps only a bracelet length / wrist
+            refuse_without_fittings(spec)
             report['order']['category'] = spec.piece.category
             report['order']['target_id_mm'] = target_id = None
         elif target_id is None:
