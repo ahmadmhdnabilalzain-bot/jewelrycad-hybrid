@@ -10,6 +10,8 @@ is known speaks against it". Page: agent/skills/machines.md.
 """
 from __future__ import annotations
 
+import contextlib
+
 
 import numpy as np
 import yaml
@@ -17,9 +19,10 @@ import yaml
 import castability
 import printers
 
-from . import cuts
+from . import cuts, side_by_side
 
 CASTING_YAML = printers.PROFILES_YAML.with_name('casting_machines.yaml')
+SAMPLING_GB_PER_MFACE = 1.5   # one more sampling of the skin beside (measured: rehearsal_r1)
 SEEDS = 3                    # samplings of the skin that a crevice is looked for in
 BORDERLINE = 0.5             # `too_fine` also names crevices of this share of the smallest patch that counts: the next mesh
                              # of the same piece (written, read, simplified) may put them over it
@@ -130,13 +133,21 @@ def _all_grooves(metal, order, first=None, min_area=castability.MIN_PATCH_AREA) 
     """`_grooves` over SEEDS samplings of the skin, narrowest first, each place once. A crevice between a bead and a wall
     covers about as much as the smallest patch that counts, so one sampling finds it and the next does not: the same
     file was a yes and a no on seven printers. first: the thickness field already measured (seed 0)."""
-    found = []
-    for seed in range(SEEDS):
+    def sampled(seed: int) -> list[dict]:
         field = first if seed == 0 and first is not None else castability.analyse(
             metal.triangles, kind=order.kind, karat=int(order.karat.rstrip('k')), scale=1.0, seed=seed)[1]
         width, cosine = _outside_widths(field)
         mask = (width < 2 * GAP_REACH_MM - 1e-6) & (cosine < FACING['detail'])
-        found += _grooves(field, castability.sample_graph(field), width, mask, min_area)
+        return _grooves(field, castability.sample_graph(field), width, mask, min_area)
+
+    # the samplings are independent: the later ones run beside the first where there is memory for them
+    gb = SAMPLING_GB_PER_MFACE * len(metal.faces) / 1e6
+    with contextlib.ExitStack() as running:
+        later = [running.enter_context(side_by_side.start(lambda s=s: sampled(s), f'sampling {s}', gb))
+                 for s in range(1, SEEDS)]
+        found = sampled(0)
+        for branch in later:
+            found += branch.result()
     out = []
     for g in sorted(found, key=lambda g: g['mm']):
         if all(np.linalg.norm(np.subtract(g['at'], h['at'])) > SAME_PLACE_MM for h in out):

@@ -21,10 +21,13 @@ import export
 import factory_notes
 import final_check
 import weight
-from bench import claws, finish, machines, stone_plan, swivel
+from bench import claws, finish, machines, side_by_side, stone_plan, swivel
 from bench.bail import Bail, check_bail
 from cad import quality
 from cad.bracelets import check as bracelet_check
+
+# writing and checking the files beside the casting analyses, per million faces of metal (measured: rehearsal_r1)
+FILES_GB_PER_MFACE = 3.0
 
 
 @dataclass(frozen=True)
@@ -74,17 +77,34 @@ def assembly_failures(order: Order, assembly) -> list[str]:
     return [f'assembly: {f}' for f in failures]
 
 
-def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kind: str, karat: int) -> dict:
-    """The quality gate on the delivered metal; with claws cast open, "are the stones held" on the set form."""
+def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kind: str, karat: int, analysed) -> dict:
+    """The quality gate on the delivered metal; with claws cast open, "are the stones held" on the set form.
+    analysed: castability's report on `metal`, so the gate does not measure it a second time."""
     if as_set is None:
-        return quality.gate(metal, list(stones), kind=kind, karat=karat)
+        return quality.gate(metal, list(stones), kind=kind, karat=karat, castability=analysed)
     claws.check_as_set(as_set, metal, stones)
-    cast = quality.gate(metal, kind=kind, karat=karat, checks=tuple(c for c in quality.CHECKS if c != 'stones'))
+    cast = quality.gate(metal, kind=kind, karat=karat, castability=analysed,
+                        checks=tuple(c for c in quality.CHECKS if c != 'stones'))
     held = quality.gate(as_set, list(stones), kind=kind, karat=karat, checks=('stones',))
     parts = (cast, held)
     failing = [f for part in parts for f in part['failing']]
     return {'verdict': 'escalate' if failing else 'pass', 'failing': failing,
             'rejects': [r for part in parts for r in part['rejects']]}
+
+
+def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_stones, findings, fills, as_set):
+    """(files, grams, the gate's report on the written files)."""
+    files = export.deliver(out_dir, metal, list(stones), meta, findings=list(findings), inlays=finish.fill_table(fills))
+    grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
+    exp = final_check.Expected(
+        order.kind, order.bodies, order.inner_diameter_mm, order.karat, order.colour,
+        photo_stones if photo_stones is not None else read_stones(list(stones)), grams, cast_in_place=order.before_casting,
+        open_shank=order.open_shank, swivel=order.swivel, bangle=order.bangle, length_mm=order.length_mm,
+        built_length_mm=order.built_length_mm)
+    gate = final_check.check_files(files['stl'], files['3dm'], exp, manifest=files['manifest'], spec_pdf=files['pdf'])
+    if as_set is not None and len(stones):
+        final_check.judge_held_as_set(gate, as_set, list(stones))
+    return files, grams, gate
 
 
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
@@ -101,8 +121,6 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     karat = int(order.karat.rstrip('k'))
     stones = stone_plan.marked(stones, order.stone, order.before_casting)
     plan = stone_plan.plan(metal, stones, order.stone, karat, order.colour, order.before_casting)
-    cast, field = castability.analyse(metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
-    qual = _quality(metal, as_set, stones, order.kind, karat)
     meta = {'design': order.design, 'metal': order.metal, 'cast_bodies': order.bodies}
     if order.inner_diameter_mm:
         meta['inner_diameter_mm'] = order.inner_diameter_mm
@@ -116,17 +134,13 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     told = [*remarks, *finish.plating_lines(plated)]
     if told:
         meta['warnings'] = told
-    files = export.deliver(out_dir, metal, list(stones), meta, findings=list(findings),
-                           inlays=finish.fill_table(fills))
-    grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
-    exp = final_check.Expected(
-        order.kind, order.bodies, order.inner_diameter_mm, order.karat, order.colour,
-        photo_stones if photo_stones is not None else read_stones(list(stones)), grams, cast_in_place=order.before_casting,
-        open_shank=order.open_shank, swivel=order.swivel, bangle=order.bangle, length_mm=order.length_mm,
-        built_length_mm=order.built_length_mm)
-    gate = final_check.check_files(files['stl'], files['3dm'], exp, manifest=files['manifest'], spec_pdf=files['pdf'])
-    if as_set is not None and len(stones):
-        final_check.judge_held_as_set(gate, as_set, list(stones))
+    with side_by_side.start(
+            lambda: _delivered(metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set),
+            'files', gb=FILES_GB_PER_MFACE * len(metal.faces) / 1e6) as written:
+        cast, field = castability.analyse(metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
+        qual = _quality(metal, as_set, stones, order.kind, karat, cast)
+        made_by = machines.table(metal, order, field)
+        files, grams, gate = written.result()
     failing = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
                for k, v in cast['checks'].items() if v['verdict'] == 'fail']
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
@@ -137,7 +151,6 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         failing += swivel.problems(metal, findings, order)
     if order.kind == 'pendant':
         failing += check_bail(trimesh.load(files['stl']), order.bail)
-    made_by = machines.table(metal, order, field)
     failing += machines.no_route(made_by)
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']

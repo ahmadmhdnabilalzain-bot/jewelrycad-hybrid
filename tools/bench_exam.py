@@ -40,6 +40,12 @@ import proof_run as P  # noqa: E402
 PIECES = ROOT / 'agent' / 'pieces'
 KNOWN = ROOT / 'analysis' / 'proof_plan' / 'sets' / 'known.yaml'
 MEM_CAP_GB, KILL_GB = 13.0, 14.0
+
+
+def child_env() -> dict:
+    """A piece's process. Sign-off stays in one process here (bench.side_by_side): the watchdog adds up the memory of
+    the whole tree, shared pages once per process, and would kill a heavy piece that in truth fits."""
+    return P.child_env(False) | {'SIGN_OFF_GB': '0'}
 # order.kind of each kind of the set: a bangle is a bracelet with order.bangle
 ORDER_KIND = {'ring': 'ring', 'bracelet': 'bracelet', 'bangle': 'bracelet', 'necklace': 'necklace',
               'pendant': 'pendant', 'earrings': 'earrings'}
@@ -287,7 +293,7 @@ def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.L
         return res
     spec = out / 'child.json'
     GR.write_json(spec, {'folder': str(folder.resolve()), 'photo': str(Path(photo).resolve()), 'out': str(out.resolve())})
-    m = GL.watch(child_command(spec), P.child_env(False), out / 'log.txt', MEM_CAP_GB, KILL_GB, limit)
+    m = GL.watch(child_command(spec), child_env(), out / 'log.txt', MEM_CAP_GB, KILL_GB, limit)
     res['minutes'], res['peak_rss_gb'] = round(m['seconds'] / 60, 1), m['peak_rss_gb']
     got = P._read_json(out / 'result.json')
     res['problems'] += got.get('reads', [])

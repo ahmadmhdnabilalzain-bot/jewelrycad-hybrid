@@ -3,6 +3,22 @@
 One rule above all: **the photo is the order.** Measure it, build it, put the build back over it. Never build from a
 description of the photo, and never from another ring that looks like it.
 
+## The hour
+
+One finished piece in 60 minutes. Look at the clock at each mark and write the minute in `log.md`
+([where the minutes went](../analysis/proof_plan/runs/rehearsal_minutes.md)).
+
+| By minute | Must be true | If it is not |
+|---|---|---|
+| 10 | photo read, brief read, camera saved, every element listed with its tool | decide hidden sides and open questions yourself, write the decisions, start building |
+| 20 | a coarse build (step 0.07) of every element, looked at over the photo once | an element without a tool gets its nearest plain form, named in the notes; write no tool now |
+| 35 | first sign-off running, and the readers packed from the same build | no new detail; finish what is in the build |
+| 45 | readings in; only the worst difference and the failing checks fixed; final sign-off running | hand over that build with its differences and failures named |
+
+While a sign-off or the readers run, keep working: the other weight, the notes, `lessons.yaml`. Both weights are part of
+the order. When late, drop in this order: texture finer than the readers see, a third judge round, a tool that could be
+written after the hand-over. Never drop: the sign-off of what is delivered, the readers, saying what is not done.
+
 ## 1. Look (before any geometry)
 
 Open the photo, then enlarge every part of it (`trace.zoom`). Write down:
