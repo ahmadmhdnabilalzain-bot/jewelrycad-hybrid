@@ -230,6 +230,19 @@ def test_a_broken_side_is_named():
         raise AssertionError('a castable of "yes" was accepted')
 
 
+def test_the_public_table_is_read_from_the_records():
+    light = {'castable': True, 'grams': 0.8}
+    signed = {'castable': True, 'grams': 1.0, 'judged': card(True), 'lightweight': light,
+              'machines': {'printers': {'a': {'answer': 'yes'}, 'b': {'answer': 'no'}}, 'casters': {}}}
+    files = {'ringx': signed, 'ringy': {'castable': False, 'failing': ['flow: thin'], 'withdrawn': {'reason': 'x'}},
+             'CB02': signed, 'met1': signed}
+    with pieces_in({name: {'sign_off.json': json.dumps(data)} for name, data in files.items()}):
+        lines = finished.public_table().splitlines()
+    assert lines[0] == 'public pieces: 2; done 1, castable only 0, not signed 1'
+    assert lines[4].startswith('| ringx | done | yes | 1 | 0.8 | 1/2 | - | 3/3 | yes |'), lines[4]
+    assert lines[5].startswith('| ringy | not signed | withdrawn | - | not signed |') and 'flow: thin' in lines[5]
+
+
 def test_the_museum_pieces_are_in_the_table():
     signed = {'castable': True, 'judged': card(True), 'lightweight_reason': 'no lighter safe option'}
     files = {name: {'sign_off.json': json.dumps(signed)} for name in ('CB02', 'met1')}
