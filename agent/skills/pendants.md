@@ -56,6 +56,10 @@ Mistakes already made:
   be held gets 0.1 mm smaller and is tried again. It is never left out in silence.
 - A grain holds only when it stands over the crown: 0.12 mm over the edge, top 0.2 mm or more above the girdle. With 0.08 mm
   the sign-off found one stone in ten not retained.
+- **No plain metal between the stones.** After the holding grains, `fillers(...)` raises smaller ones shoulder to shoulder in
+  what is still bare, 0.9 of a diameter apart so that they fuse. Hundreds of them add fine crevices: ask
+  `machines.too_fine` and the full machine table again, because a printer can drop out.
+- **Stones level:** seat plane at `girdle_level('round', d) + 0.02` under the skin, beads of `pave_bead_height(d)`.
 - **Keep-out distances are not the shapes.** Give the stones their own distance for "stay out of this cup or groove"; when it
   shares a name with the shape's field, the cup is filled with metal.
 - **Hollow** by the same smooth skin moved in by the wall, thicker behind a deep groove or a set stone, open downwards
@@ -65,7 +69,12 @@ Mistakes already made:
   `assembly` (parts, bought pin, links): it proves that nothing touches and nothing comes away.
 - **Hanging:** the loop goes over the centre of mass in depth, or the face nods. Check it with `pendant_hang`.
 - **Clip bail:** body and gate with three knuckles, 0.3 mm free everywhere, a bought pin. Its spring or snap is not cast.
-- **Spikes** are round stones set upside down: table on the metal, point out, held by tall grains.
+  Seen from the front it shows only a thin seam and two pin heads: put the pivot behind the front face, the tongue on the
+  gate, the cheeks on the body. A gate that folds inwards ends UNDER the body, on a slant its own swing clears. A lap the
+  other way round looks the same closed and does not open: sweep the gate over its angles after every change.
+- **Spikes:** long ones are cones of their own, laid in as `Piece.fills`. A round stone set upside down is too stubby.
+- **A height field with a hard edge tears the skin** into saw teeth. Smooth the drawn field by about one marching step first.
+- **Behind a deep bed (an eye, a nose) the wall gets thin** where the hollow does not know the bed: thicken it there.
 - Inlaid stones (a nose, a tile) are `Piece.fills`, coloured stones `Stone(material=...)` ([page](colour_and_finish.md)).
 - **Hundreds of coarse grains fail the whole piece.** The detail check looks at the 95th percentile, and grains are most of the
   curved skin. Turn each pin as one profile: 24 sides, 9 degrees a step over the dome, no seam between pin and dome.
