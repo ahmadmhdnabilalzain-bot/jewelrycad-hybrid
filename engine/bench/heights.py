@@ -27,7 +27,7 @@ import trimesh
 from PIL import Image
 from scipy.ndimage import gaussian_filter, map_coordinates
 from scipy.spatial import cKDTree
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import Polygon
 
 import seats
 
