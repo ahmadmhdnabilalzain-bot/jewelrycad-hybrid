@@ -51,8 +51,8 @@ def set_problems(name: str, ids: list[str], expected: tuple[str, ...]) -> list[s
 # ---------------------------------------------------------------------------------------------------------------
 LIMIT_SECONDS = 60 * 60
 # The gate runs on a cached Tripo mesh, so the customer's generation time is added to the measured time:
-# the source's own `tripo_seconds`, or this allowance (slowest recorded task: 291 s, analysis/multiview/scores.json).
-TRIPO_ALLOWANCE_SECONDS = 300
+# the source's own `tripo_seconds`, or this allowance (slowest of the 53 tasks on the release tripo-cache: 337 s).
+TRIPO_ALLOWANCE_SECONDS = 360
 NEW_ATTEMPT_SECONDS = 50 * 60   # no new attempt starts after this, so a running one can still end inside the limit
 KILL_SECONDS = LIMIT_SECONDS + 5 * 60   # a design still running here is over the limit whatever it would deliver
 

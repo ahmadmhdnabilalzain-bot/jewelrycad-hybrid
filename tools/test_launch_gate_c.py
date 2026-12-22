@@ -146,7 +146,7 @@ def test_run_compare_report(tmp, _):
     C.PAIRS = committed
     rep = C.report(C.plan() | {'run': r['run']}, tmp / 'out', tmp / 'report')
     assert rep['verdict'] == 'FAIL' and rep['counts']['worse'] == 1, rep['counts']
-    assert rep['counts']['not_runnable'] >= 16 and rep['failures'] == len(rep['results']), rep['counts']
+    assert rep['counts']['not_runnable'] >= 14 and rep['failures'] == len(rep['results']), rep['counts']
     md = (tmp / 'report' / 'PART_C_REPORT.md').read_text()
     assert 'Launch gate part C: **FAIL**' in md and '| rg154 |' in md
     print(f"run: rg154 {r['outcome']} (failing axes: {[k for k, v in ax.items() if not v['ok']]}); "

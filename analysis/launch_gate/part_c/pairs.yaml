@@ -4,14 +4,15 @@
 #        mermaid rar extracted). r46 is cast in two parts, measured assembled.
 # mesh:  the CACHED raw Tripo mesh of the photo (0 credits) and the photo that was uploaded for it, or null when the
 #        photo was never generated in the benchmark setting: then the pair is `not_runnable`, which part C counts as a
-#        FAILURE (never a skip), exactly like part A.
+#        FAILURE (never a skip), exactly like part A. Each of them has a photo and a recorded reading: one paid
+#        generation each makes it runnable (`tools/gate_generate.py plan --set pairs` lists them).
 # Holdouts H1-H7: the engine side runs in the launch-gate workflow from the photo only; the designer side is
 # measured ONLY in the phase0 `score-c` stage, the one place allowed to open holdout_targets.zip (blind protocol).
 schema_version: 1
 pairs:
   adcad323: {piece: ring.eternity.half, stl: "ADCAD-323.stl", mesh: null}
   crossrod: {piece: pendant.geometric, stl: "3alola-earning1.stl", mesh: null}
-  dragon: {piece: ring.signet, stl: "dragon.stl", mesh: null}
+  dragon: {piece: ring.signet, stl: "dragon.stl", mesh: {release: complex-multiview, glb: dragon-single.glb, photo: dragon.input.png, glb_sha256: a5a099dda3861d9dd6ac91e0d60cc2f8be6ce1941baeea6cc15c2d152fea154d, photo_sha256: ab99f8bbbd84c0e12506b97b280484db825a29060aad6f7a5a03e3f9e4b18945}}
   earring122: {piece: earring.drop, stl: "122.stl", mesh: null}
   fivestone: {piece: ring.five_stone, stl: "Five-Stone Bar Ring - Ready for printable - 3D Model.stl", mesh: {release: gate-meshes, glb: fivestone.glb, photo: fivestone.input.png, glb_sha256: 528a9611c0eb5cffee363e1092934f56542d076484869edae4f8e9caeddcd2b4, photo_sha256: 3be3993e83926c11bc9224e97292e90107182e684c73aae976fadce24d3ece46}}
   glbr0013: {piece: bracelet.line.bar_link, stl: "GLBR-0013.stl", mesh: null}
@@ -20,7 +21,7 @@ pairs:
   gpd0006: {piece: pendant.solitaire, stl: "GPD-0006.stl", mesh: null}
   mermaid: {piece: ring.figurative, stl: "STL....stl", mesh: {release: complex-multiview, glb: mermaid-single.glb, photo: mermaid.input.png, glb_sha256: 96a0bf3c3b6c6271374b062b8dfad652c3324dd0d3ce2a97a2412b2a0093ff28, photo_sha256: abfadd428ecae24c0e43a43208da334b4cb30387fa1ec966a752f95ff10e08c7}}
   neck10010: {piece: pendant.charm.key, stl: "12#10010P.stl", mesh: {release: gate-meshes, glb: neck10010.glb, photo: neck10010.input.png, glb_sha256: 2a3bdddceb516db5086694118f0d54633efb42646d5646ae0a411f2f9b7730d9, photo_sha256: 3489334aa808b01350cd8b66cda50dc635edea90db954b3b8a73877675bb8e12}}
-  panther: {piece: ring.figurative, stl: "03.stl", mesh: null}
+  panther: {piece: ring.figurative, stl: "03.stl", mesh: {release: complex-multiview, glb: panther-single.glb, photo: panther.input.png, glb_sha256: 65c951e817ae33138486b6a1c4569beeb235076414a55e720e9a9faf987d9a97, photo_sha256: d43eb0698bd72d97b8e74008e9b5227803642cccc5161415fb89d5b3713a7286}}
   pavedome: {piece: ring.cocktail.dome, stl: "a1.stl", mesh: {release: gate-meshes, glb: pavedome.glb, photo: pavedome.input.png, glb_sha256: 40bcc645b6d9b6df4070b987dfc11dd3450f638b06ec8b48d7823c2c8560a4b8, photo_sha256: 097ec6195e157600a0cf412996133685c7b672526aabbd547c19795cd1e84546}}
   r46: {piece: ring.cocktail, stl: ["01.stl", "02.stl"], mesh: null}
   rg112: {piece: ring.signet, stl: "Rg112Nf.stl", mesh: {release: gate-meshes, glb: rg112.glb, photo: rg112.input.png, glb_sha256: 0575de492fcdc2f3fe563650ac6dec29331a9053a96360d1b11a09c213aeda39, photo_sha256: b3945427540b5b95109ebd265010e72d88f70ea20c6595d9cba42faf526b4f23}}
