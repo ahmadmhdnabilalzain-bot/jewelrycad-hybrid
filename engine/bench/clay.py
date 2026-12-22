@@ -61,6 +61,7 @@ FLAT_OFF = 0.25              # nor is skin that lies this share of `reach` off i
 FLAT_SHARE = 0.85            # of the discs round one of a flat's own, how many must be on it too
 NO_FLAT = 1.6                # skin further from every flat than this (1 = `reach` off it, or square to it) is left alone
 HOLD = 0.02                  # what keeps a corner from sliding along its flats
+ASIDE = (.013, .009, .017)   # steps the grid moves before a changed skin is read again: no ray may run through a corner
 SIMPLIFY_MM = 0.003          # facets merged on the finished mesh, under any printer's layer
 PATCH_DEEP = 1.0             # mm in front of and behind the skin seen that belong to a patch
 PATCH_PAD = 20               # px round a patch's outline
@@ -563,6 +564,22 @@ class Ball:
 
 
 @dataclass(frozen=True)
+class Box:
+    """A part between two corners (mm), fading out over the outer `soft` mm: a face up to its collar, a shank."""
+    lo: object
+    hi: object
+    soft: float = 0.3
+
+    @property
+    def bounds(self) -> np.ndarray:
+        return np.array([self.lo, self.hi], float)
+
+    def weight(self, points) -> np.ndarray:
+        lo, hi = self.bounds
+        return _fade(np.minimum(points - lo, hi - points).min(-1) / self.soft)
+
+
+@dataclass(frozen=True)
 class Patch:
     """The skin inside an outline drawn on the photo (`patch`): an eye plate, a nose, a cheek, a petal's face."""
     cam: Camera
@@ -644,7 +661,7 @@ def _moved(clay: Clay, at: tuple, new: np.ndarray) -> Clay:
     return replace(clay, field=field)
 
 
-def smooth(clay: Clay, part: Ball | Patch, radius_mm: float, spare=()) -> Clay:
+def smooth(clay: Clay, part: Ball | Box | Patch, radius_mm: float, spare=()) -> Clay:
     """Bumps and pits smaller than about 2 x `radius_mm` ironed out of a part: melted pave, noise. Before carving, never
     after. spare: patches inside it that stay as they are (an eye)."""
     win = _window(clay, part.bounds)
@@ -690,14 +707,16 @@ def mirror(clay: Clay, plane: symmetry.Plane, keep, part: Ball) -> Clay:
         raise ValueError('`keep` lies on the mirror plane: give a place on the good half')
     centre = np.asarray(part.centre, float)
     part = replace(part, centre=centre - (centre @ n - plane.offset) * n)
-    win = _window(clay, part.bounds)
-    p = _places(clay, win).reshape(-1, 3)
-    w = part.weight(p)
-    do = ((p @ n - plane.offset) * side < 0) & (w > 0)
     field = clay.field.copy()
-    cut = field[win].reshape(-1)
-    cut[do] += w[do] * (clay.distance(symmetry.reflect(p[do], n, plane.offset)) - cut[do])
-    field[win] = cut.reshape(field[win].shape)
+    x, y, z = _window(clay, part.bounds)
+    for i in range(x.start, x.stop, 40):                                   # slabs: the places alone are 6 x the field
+        win = (slice(i, min(i + 40, x.stop)), y, z)
+        p = _places(clay, win).reshape(-1, 3)
+        w = part.weight(p)
+        do = ((p @ n - plane.offset) * side < 0) & (w > 0)
+        cut = field[win].reshape(-1)
+        cut[do] += w[do] * (clay.distance(symmetry.reflect(p[do], n, plane.offset)) - cut[do])
+        field[win] = cut.reshape(field[win].shape)
     return replace(clay, field=field)
 
 
@@ -862,14 +881,13 @@ def sharpen(clay: Clay, line: Line, reach: float, radius: float = 0.0) -> Clay:
     return _moved(clay, at, (old + keep * (crisp - old)).astype(np.float32))
 
 
-def crisp(clay: Clay, part: Ball | Patch, reach: float, spare=()) -> Clay:
+def crisp(clay: Clay, part: Ball | Box | Patch, reach: float, spare=()) -> Clay:
     """Every melted edge, valley and tip of a faceted part made sharp at once: spikes, pyramids, rock faces, cut planes.
     One plane is laid through each flat and the planes are run on until they meet, so every edge comes out straight.
     reach: the width of the melted edges, and under half of the smallest flat's width. Round forms come out faceted and
     small ones flattened: `spare` faces, paws, lettering and a plain shank. One edge alone: `sharpen`."""
     if reach < 3 * clay.step:
         raise ValueError(f'reach {reach} mm is under 3 grid steps of {clay.step} mm: model the clay finer')
-    clay = _grown(clay, clay.bounds + reach * np.array([[-1], [1]]))
     skin = clay.mesh()
     corners, tri = np.array(skin.vertices), np.array(skin.faces)
     weight = part.weight(corners)
@@ -905,7 +923,10 @@ def crisp(clay: Clay, part: Ball | Patch, reach: float, spare=()) -> Clay:
     move = np.linalg.solve(pull + HOLD * np.eye(3), push[..., None])[..., 0]
     move *= np.minimum(1, reach / np.maximum(np.linalg.norm(move, axis=1), 1e-9))[:, None]
     new = trimesh.Trimesh(corners + weight[:, None] * move, skin.faces, process=False)
-    return replace(clay, field=_field(new, _Grid(clay.lo, clay.step, clay.field.shape)))
+    clay = _grown(clay, np.asarray(new.bounds))
+    # on a grid moved a hair: the skin's corners lie on the old grid lines, where a ray counts them twice
+    lo = clay.lo + clay.step * np.array(ASIDE)
+    return replace(clay, lo=lo, field=_field(new, _Grid(lo, clay.step, clay.field.shape)))
 
 
 def _middles(place: np.ndarray, flat: np.ndarray, n: int) -> np.ndarray:
@@ -993,6 +1014,20 @@ def join(clay: Clay, shank, fillet: float = 0.3) -> Clay:
     for i in range(0, len(field), 40):                                     # slabs: the places alone are 6 x the field
         win = (slice(i, min(i + 40, len(field))), slice(0, field.shape[1]), slice(0, field.shape[2]))
         field[win] = blend(clay.field[win], shank.distance(_places(clay, win)).astype(np.float32), fillet)
+    return replace(clay, field=field)
+
+
+def morph(clay: Clay, form, part: Ball | Box) -> Clay:
+    """Inside a part the clay runs over into another form, with no seam: a wobbly generated shank into an exact band. form:
+    anything with `distance(points)` in mm, such as bench.wires.RingBand or a bench.forms shape. The part's `soft` is the
+    length of the run-over (2 mm for a shank); both must have about the same width and thickness there."""
+    field = clay.field.copy()
+    x, y, z = _window(clay, part.bounds)
+    for i in range(x.start, x.stop, 40):
+        win = (slice(i, min(i + 40, x.stop)), y, z)
+        p = _places(clay, win)
+        w = part.weight(p).astype(np.float32)
+        field[win] += w * (np.asarray(form.distance(p), np.float32) - field[win])
     return replace(clay, field=field)
 
 

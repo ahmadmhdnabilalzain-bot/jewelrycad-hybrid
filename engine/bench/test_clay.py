@@ -308,6 +308,16 @@ def test_crisp():
     raises('no skin', C.crisp, melted, C.Ball((9, 9, 9), 1), .3)
 
 
+def test_morph(clay):
+    """A generated shank runs over into an exact band, and the head keeps every point."""
+    band = wires.RingBand(BORE, 3.0, 1.5)
+    out = C.morph(clay, band, C.Box((-14, -5, -14), (14, 5, 2), 2.0))
+    outer = BORE / 2 + 1.5
+    p = np.array([[0, 0, -outer], [0, 1.5, .75 - outer], [np.sqrt(outer ** 2 - 4), 0, -2]])
+    assert np.abs(out.distance(p)).max() < .06, out.distance(p)
+    assert np.array_equal(out.field[:, :, -40:], clay.field[:, :, -40:])
+
+
 def _band_field(band):
     lo, hi = band.bounds
     axes = [np.arange(a, b, .08) for a, b in zip(lo, hi)]
@@ -328,5 +338,6 @@ if __name__ == '__main__':
     test_carve_over_lumps(CLAY)
     test_patch(CLAY)
     test_sharpen()
+    test_morph(CLAY)
     test_join_and_finish(CLAY)
     print('ok')

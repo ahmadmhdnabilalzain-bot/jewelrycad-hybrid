@@ -33,7 +33,8 @@ exact CAD, cut after `finish`.
    round forms come out faceted. Look at every tip afterwards.
 
    A line that belongs to a mirror pair is carved twice: `line` and `line.mirrored(plane)`.
-6. **Into the shank.** `trim` the clay's own shank off, `join` the exact one with a fillet, `finish` cuts the finger hole.
+6. **Into the shank.** A plain generated shank wobbles: `morph` it into an exact band with no seam (a `Box` whose `soft` is
+   the run-over, 2 mm). Or `trim` the clay's own shank off and `join` the exact one with a fillet. `finish` cuts the finger hole.
 7. **Look again** with `picture`, then `look.render`, from the photo's camera and from the free side.
 
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
