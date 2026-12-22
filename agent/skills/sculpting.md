@@ -71,7 +71,8 @@ first; fragmented hair and a flattened shoulder were named too but did not decid
 - A round dome-shaped eye is a cabochon in a collar (`seats.stone_rim('cabochon', ...)` + `seats.cabochon_seat`), with
   no carved lid ring round it. A faceted stone there reads as a different jewel.
 - Eyes and plates changed in the same round, so which of the two turned the verdict is not known.
-- A judge sees only the side-by-side sheet: no earlier verdicts, and not how many must agree.
+- Every reading goes by the card and the rule of `agent/JUDGE.md` (`bench.judging.pack`, then `tally`): no own question, no
+  earlier verdicts, nobody told how many must agree. The elements graded WEAK are the list for the next round.
 
 ## A thick body (body as the shank, a head with no open back)
 
@@ -89,6 +90,10 @@ The flow check accepts a neck down to 1/1.3 of the section it feeds (`castabilit
 in a shell of wall w leaves ridges (w + d) / w thick beside it, so keep d under 0.3 w. On the first piece (38 mm tall):
 solid 41 hot spots (fail), open back 41, shell 0.9 with 0.5 cells 20, shell 1.1 with 0.35 cells 13 (pass). 0.35 mm is
 shallower than the 0.5 to 0.7 of `techniques.yaml` for champleve: tell the enameller, or thicken the wall and check again.
+
+The sign-off says `turn p95 .. deg > 5`: `bench.facets.report(metal)` names the places and tells the three causes apart
+(cut edges, thinned too hard, a rough skin). Do that before any smoothing. On finely carved
+heads the grid itself is the cause: the double lion (CB04) read 16 degrees at a clay step of 0.08 mm and 3.3 at 0.06.
 
 Two traps found on the same piece: keep enamel cells off an exact liner (a cell cut into it leaves too little to read as
 band), and deliver the mesh at `clay.SIMPLIFY_MM`; more merging makes facets over 0.1 mm, which the sign-off refuses.

@@ -1,0 +1,123 @@
+"""Is the build the piece in the photo? One card, one set of pictures, one rule (agent/JUDGE.md), so that two readings of two
+pieces can be compared. Readers grade elements; the rule says yes or no.
+
+    pack(photo, piece, folder)      # the pictures A, B, C and the text for a fresh reader
+    tally([answers])                # the rule over the readings
+"""
+from __future__ import annotations
+
+from functools import cache
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageOps
+
+CARD = Path(__file__).resolve().parents[2] / 'agent' / 'JUDGE.md'
+GRADES = ('SAME', 'WEAK', 'WRONG', 'MISSING', 'EXTRA', 'UNSEEN')
+FAULTS = ('WRONG', 'MISSING', 'EXTRA')
+MINOR_FAULTS = 1            # minor elements that may be wrong or missing; the designer's own file had one minor EXTRA too
+NEEDED, READERS = 2, 3
+SIDE = 1200                 # px of one picture on a sheet
+MARGIN = .06                # of the piece, round it
+ANSWER = """Answer with one line per element and nothing before it:
+GRADE | main or minor | element | what the photo has | what the build has
+Last line: WORST: the one thing to correct first, or "nothing"."""
+
+
+@cache
+def card() -> str:
+    """The reader's text, without the way to answer."""
+    text = CARD.read_text(encoding='utf-8')
+    return text.split('<!-- card -->')[1].split('<!-- /card -->')[0].strip().replace('\\\n', '')
+
+
+def verdict(elements: list[dict]) -> bool:
+    """The rule for one reading. elements: {'grade', 'main': bool, ..}. A reading that names nothing is no yes."""
+    main = [e for e in elements if e['main'] and e['grade'] in FAULTS]
+    minor = [e for e in elements if not e['main'] and e['grade'] in ('WRONG', 'MISSING')]
+    seen = [e for e in elements if e['grade'] in ('SAME', 'WEAK')]
+    return bool(seen) and not main and len(minor) <= MINOR_FAULTS
+
+
+def read(answer: str) -> dict:
+    """A reader's lines as {'elements', 'worst', 'same_piece'}. Raises when a line is not in the card's form."""
+    elements, worst = [], ''
+    for line in answer.splitlines():
+        line = line.strip().strip('*- ')
+        if line.upper().startswith('WORST:'):
+            worst = line[6:].strip()
+            continue
+        cells = [c.strip(' *') for c in line.split('|')]
+        if cells[0].upper() not in GRADES:
+            continue
+        if len(cells) < 4 or cells[1].lower() not in ('main', 'minor'):
+            raise ValueError(f'not "GRADE | main or minor | element | photo | build": {line!r}')
+        elements.append({'grade': cells[0].upper(), 'main': cells[1].lower() == 'main', 'element': cells[2],
+                         'photo': cells[3], 'build': ' '.join(cells[4:])})
+    if not elements:
+        raise ValueError('no graded element in this answer')
+    return {'elements': elements, 'worst': worst, 'same_piece': verdict(elements)}
+
+
+def tally(answers: list) -> dict:
+    """The readings together. answers: the readers' texts, or what `read` made of them."""
+    readings = [read(a) if isinstance(a, str) else a for a in answers]
+    yes = sum(r['same_piece'] for r in readings)
+
+    def named(grades) -> list[list[str]]:
+        return [[f'{e["element"]} ({e["grade"]}, {"main" if e["main"] else "minor"})' for e in r['elements']
+                 if e['grade'] in grades] for r in readings]
+    return {'same_piece': yes >= NEEDED, 'yes': yes, 'of': len(readings), 'wrong': named(FAULTS), 'weak': named(('WEAK',)),
+            'worst': [r['worst'] for r in readings]}
+
+
+def _crop(photo: Image.Image) -> tuple[int, int, int, int]:
+    """The piece's box in a cut-out photo; the whole picture when it is not cut out."""
+    if 'A' not in photo.getbands():
+        return 0, 0, *photo.size
+    ys, xs = np.nonzero(np.asarray(photo.getchannel('A')) > 128)
+    m = round(MARGIN * max(np.ptp(xs), np.ptp(ys)))
+    return max(0, xs.min() - m), max(0, ys.min() - m), min(photo.width, xs.max() + m), min(photo.height, ys.max() + m)
+
+
+def _row(pictures: list[Image.Image], side: int) -> Image.Image:
+    fitted = [ImageOps.contain(p, (side, side)) for p in pictures]
+    out = Image.new('RGB', (sum(p.width for p in fitted) + 20 * (len(fitted) - 1), max(p.height for p in fitted)), 'white')
+    x = 0
+    for p in fitted:
+        out.paste(p, (x, 0))
+        x += p.width + 20
+    return out
+
+
+def pack(photo, piece, out_dir, size: int = 1000) -> str:
+    """Writes A.jpg, B.jpg and C.jpg into out_dir and returns the text to give, word for word, to each fresh reader."""
+    from . import look
+    out = Path(out_dir).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    made = look.beside_photo(photo, piece, out / 'views', size=size)[1] | look.matt(piece, out / 'views', size=size)
+    shot = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    box = _crop(shot)
+
+    def seen(name: str) -> Image.Image:
+        return look.on_white(made[name]).resize(shot.size, Image.LANCZOS).crop(box)
+    _row([look.on_white(shot).crop(box), seen('photo')], SIDE).save(out / 'A.jpg', quality=92)
+    _row([look.on_white(p) for v, p in made.items() if v != 'photo' and v not in look.MATT_LIGHTS], 800).save(out / 'B.jpg', quality=92)
+    _row([seen(v) for v in look.MATT_LIGHTS], SIDE).save(out / 'C.jpg', quality=92)
+    where = '\n'.join(f'Picture {k}: {out / k}.jpg' for k in 'ABC')
+    return f'{card()}\n\nLook only at these three pictures and open no other file:\n{where}\n\n{ANSWER}'
+
+
+def elements_schema() -> dict:
+    """The same answer as JSON, for a model that is asked through the API."""
+    text = {'type': 'string'}
+    element = {'grade': {'type': 'string', 'enum': list(GRADES)}, 'main': {'type': 'boolean'}, 'element': text, 'photo': text,
+               'build': text}
+    return {'type': 'array', 'items': {'type': 'object', 'additionalProperties': False, 'required': list(element),
+                                       'properties': element}}
+
+
+if __name__ == '__main__':          # python -m bench.judging answer_1.txt answer_2.txt ..
+    import json
+    import sys
+    print(json.dumps(tally([Path(p).read_text(encoding='utf-8') for p in sys.argv[1:]]), indent=1))

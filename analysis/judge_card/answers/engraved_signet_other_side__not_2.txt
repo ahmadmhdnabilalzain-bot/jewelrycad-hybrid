@@ -1,0 +1,14 @@
+WEAK | main | face outline and proportion | flat oval face, clearly wider than tall as seen from this camera (about 1.45 to 1) | flat oval face, same place but rounder and taller (about 1.3 to 1); reduce its height relative to its width
+SAME | minor | plain rim around the face | narrow smooth margin, with the cuts running close up to it | the same
+WRONG | main | upper centre scroll (top of face to centre) | tall S-shaped stem with curled ends and small pointed offshoots, one flowing branch | a pinwheel of separate fat crescents and commas turning round one point
+WEAK | main | central long S sweep (middle of face, lower left to upper right) | one continuous slender S stroke with a curl, crossing the middle | a similar sweep, but shorter and merged into the surrounding crescents
+WRONG | main | leaves on the left and upper left of the face | large many-pointed acanthus or fleur leaves with notched, zigzag edges that read as leaves | small broken crescents, hooks and slivers; no notched leaf reads
+WRONG | main | lower centre motif (bottom of face, left of centre) | fleur or trefoil leaf with a pointed, notched tip and two curling side lobes | two or three plain crescent hooks; the pointed, notched leaf is gone
+WRONG | main | right side and lower right of the face | notched leaves and curls, short and lobed, filling the right third | long, smooth, nearly parallel arcs sweeping to the rim, with few leaf forms
+WEAK | minor | small cuts along the rim | pointed slivers and leaf tips spaced round the edge | similar slivers, but fewer and tinier, some reduced to specks (two pinholes at the top edge)
+WEAK | minor | cut depth and stepped walls | deep, wide cuts whose walls show a clear stepped ledge | narrower, shallower-looking cuts with only a faint ledge line, and ragged facets and nicks on the flats between scrolls
+WRONG | minor | left shoulder outline | one smooth convex curve running from the face down into the side of the band | a rounded knob sticking out at upper left, with a dip between it and the face
+SAME | main | right shoulder | broad smooth polished shoulder widening up to the face, no ornament | the same
+SAME | main | band and finger opening | plain tapered signet band, thinner at the bottom, with a squared-off lower outline and an oblong opening | the same
+WEAK | minor | thin slits on the inside of the band | long tapered slivers inside the left side and a distinct dark one inside the bottom | the left slivers are there; the bottom one is faint or hardly reads from this view
+WORST: redraw the face scrollwork to match the photo, starting with the notched acanthus and fleur leaves (left, lower centre and right), which have turned into plain crescents and arcs.

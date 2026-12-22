@@ -1,0 +1,14 @@
+SAME | main | outline and proportions | wide openwork bangle, tall domed flower head, shoulders with a stepped wavy lower edge | same silhouette, head height and wavy shoulder
+SAME | main | central raised flower | dome of granules in two rings of pointed petals, standing on an open cage of ribs | same dome, petal rings and open cage
+SAME | main | large petal ring around the centre | radiating twisted-wire loop petals, each filled with a row of graduated beads | same loop petals and bead rows
+WEAK | main | side flower fan, right of head | long, slim, glossy curved petals overlapping in a tight fan, each running to a clear point | the fan is in the same place, but in C the petals read shorter, blunter and more separate, like a cluster of drops
+SAME | main | granulated leaves | pointed teardrop leaves packed with small beads, at the lower shoulder and right side | same leaves, place and bead packing
+WEAK | minor | small round rosette, lower right shoulder | rimmed disc with a ball centre and full rounded petals with beaded detail | same disc and ball, but the petals are thinner and flatter, so it reads more like a spoked wheel
+SAME | minor | wire scrolls | small curled scrolls beside the leaf and next to the rosette | same curls in the same places
+SAME | main | oval-loop gallery on the shoulder edge | row of upright open ovals between two rails, following the wavy edge | same row of ovals along the same curve
+SAME | minor | rope and bead edging | twisted rope along the gallery and head rails, fine beading on the outer band edges | same rope and beading
+SAME | main | slotted band rail | band face with a row of rectangular openings between rails | same row of openings
+SAME | minor | ribbed outer flank | fine parallel wires sweeping down the side of the band | same parallel wires
+SAME | minor | inner lattice | fine rectangular grid seen inside the far side of the band | same grid
+WEAK | minor | joint at bottom of band | fine, discreet seam across the rails | same place, but it shows as a darker, more open notch
+WORST: the right-hand side flower fan. Make its petals long, slim, curved blades with pointed tips that overlap tightly, as in the photo, instead of short separate drop shapes.
