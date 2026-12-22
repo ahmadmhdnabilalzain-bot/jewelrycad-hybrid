@@ -1771,7 +1771,7 @@ def step_cad_intent(spec, fit, target_id, karat, job_dir, replay=None, overrides
         it = I.design_intent(spec, fit, id_mm=target_id, karat=int(str(karat).rstrip('k')), overrides=overrides,
                              stone_type=stone_type)
         d, source = json.loads(it.to_json()), 'designed' + (f' with corrections {overrides}' if overrides else '')
-    if target_id and abs(float(d['id_mm']) - target_id) > 0.05:
+    if target_id and abs(float(d['id_mm'] or 0.0) - target_id) > 0.05:
         raise ValueError(f"the intent's finger hole {d['id_mm']} mm is not the order's {target_id:.2f} mm")
     (job_dir / 'cad').mkdir(exist_ok=True)
     (job_dir / 'cad' / 'intent.json').write_text(json.dumps(d, indent=1, default=_jsonable))
@@ -1837,7 +1837,8 @@ def step_quality(mesh, gems, karat, cad_info, cast_rep):
     """The CAD quality gate (engine/cad/quality.py): the delivered mesh graded against its own exact build; a fail is
     undeliverable (verify.undeliverable_steps)."""
     Q = _need('cad.quality', '#357')
-    return Q.step_quality(mesh, gems, 'ring', karat, cad_info['cad_mesh'], None, cast_rep, cad_info.get('reference'),
+    kind = 'ring' if cad_info['category'] == 'ring' else None  # castability's shank rule is a ring's
+    return Q.step_quality(mesh, gems, kind, karat, cad_info['cad_mesh'], None, cast_rep, cad_info.get('reference'),
                           cad_info['expected_stones'], reading=cad_info.get('reading'), sketch=cad_info.get('sketch'),
                           claims=cad_info.get('claims'))
 
@@ -1853,22 +1854,25 @@ def step_cad_build(d, karat, stones):
     return (mesh, gems, cad_stone_rows(gems, stones), rep['claims']), {
         **rep, 'faces': len(mesh.faces), 'watertight': solid, 'bodies': bodies,
         'volume_mm3': round(float(mesh.volume), 2) if solid else None,
-        'verdict': 'pass' if solid and bodies == 1 else 'warn'}
+        'verdict': 'pass' if solid and bodies == rep['cast_bodies'] else 'warn'}
 
 
 COMPARE_VIEWS = ('hero', 'front', 'top')
+UPRIGHT_COMPARE_VIEWS = ('hero', 'front', 'high')  # a pendant or an earring stands up: render.VIEWS has no top there
 
 
 def step_photo_detail(pre, mask, spec, target_id):
     """How many pixels the photo gives its smallest stones (engine/cad/compare.detail): below 10 the counts are
     uncertain and the customer is asked for a closer photo."""
     C = _need('cad.compare', "the founder's review of H6")
+    if spec.piece.category != 'ring':
+        raise Skip(f'skipped: a {spec.piece.category} has no finger hole to scale the photo by')
     rep = C.detail(pre, spec, float(target_id or 17.32), mask)
     return rep, rep
 
 
-def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat):
-    """Photo vs CAD (engine/cad/compare.py): the ring rendered beside the photo, the judge's structural answers for
+def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat, category='ring'):
+    """Photo vs CAD (engine/cad/compare.py): the piece rendered beside the photo, the judge's structural answers for
     both, the mismatches and the corrections they call for. A missing answer (development: the session judges)
     leaves the request in compare/ and stops the loop."""
     C = _need('cad.compare', 'the founder\'s review of W1')
@@ -1876,10 +1880,12 @@ def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat):
     if R is None or R.find_blender() is None:
         raise Skip('skipped: no renderer for the compare sheet')
     out = job_dir / 'compare' / f'round_{rnd}'
-    job = R.RenderJob(mesh, list(gems), R.metal_key(colour, karat), kind='ring', preset='preview',
-                      views=list(COMPARE_VIEWS), name=f'{design}_compare_{rnd}', conventional=True)
+    kind = 'pendant' if category == 'necklace' else category  # a necklace is seen as its centre piece (render.VIEWS)
+    views = UPRIGHT_COMPARE_VIEWS if kind in ('pendant', 'earring') else COMPARE_VIEWS
+    job = R.RenderJob(mesh, list(gems), R.metal_key(colour, karat), kind=kind, preset='preview',
+                      views=list(views), name=f'{design}_compare_{rnd}', conventional=True)
     R.render(job, out, judge=False)
-    sheet, _ = C.sheet(photo, [out / f'{v}.png' for v in COMPARE_VIEWS], out / 'sheet.jpg')
+    sheet, _ = C.sheet(photo, [out / f'{v}.png' for v in views], out / 'sheet.jpg')
     digest = C.build_digest(mesh, gems)  # the build, not the image: Cycles' noise differs run to run
     try:
         ans = C.provider(judge).answer(design, rnd, sheet, digest)
@@ -1907,18 +1913,19 @@ def step_photo_match(still):
 
 def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo, job_dir, intent=None,
                  judge=None, design='design', colour='yellow', stone_type='cz'):
-    """The full-CAD steps for a ring: (mesh, gems, stone_rows, inlay_solids, seat_settings, cad_info), or None when it
-    cannot be built (the failed step's record says why). With a judge, the build is compared with the photo and
+    """The full-CAD steps for a piece of any category cad.categories builds: (mesh, gems, stone_rows, inlay_solids,
+    seat_settings, cad_info), or None when it cannot be built (the failed step's record says why). With a judge, the build is compared with the photo and
     rebuilt with the judge's corrections, at most cad.compare.ROUNDS times, and the last rebuild is judged too; what
     still differs is the photo_match step's failure, never dropped."""
     fit = framed = None
-    if intent is None and mesh is not None:
+    if intent is None and mesh is not None and target_id is not None:  # the sketch is measured from its finger hole
         fit, framed = steps.run('cad_reference', step_cad_reference, mesh, spec, target_id, floor, photo,
                                 required=False, module_name='cad.fit') or (None, None)
     d = steps.run('cad_intent', step_cad_intent, spec, fit, target_id, karat, job_dir, intent, None, stone_type,
                   required=False, module_name='cad.intent')
     if d is None:
         return None
+    category = module('cad.categories').of_intent(d)
     colour_stones(d, spec, stone_type)
     built = steps.run('cad_build', step_cad_build, d, karat, stones, required=False, module_name='cad.plan')
     if built is None:
@@ -1928,7 +1935,7 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
         overrides, still = {}, []
         for rnd in range(C.ROUNDS + 1 if C else 0):
             res = steps.run(f'compare_{rnd}', step_compare, built[0], built[1], photo, job_dir, design, rnd, judge,
-                            colour, karat, required=False, module_name='cad.compare')
+                            colour, karat, category, required=False, module_name='cad.compare')
             if not res:
                 break  # pending (the session answers), skipped or failed: the build stands as it is
             ov, open_, still = res
@@ -1953,7 +1960,8 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
     # the exact build and the intent's stone count, for the quality gate (engine/cad/quality.py, track G)
     # and the reading and the sketch, for its design-content check (cad.content: is everything the reading asks for
     # built, and as much head as the sketch shows?)
-    return keep('cad', m), gems, rows, [], [], {'cad_mesh': m, 'expected_stones': module('cad.coverage').expected_stones(d),
+    return keep('cad', m), gems, rows, [], [], {'cad_mesh': m, 'category': category,
+                                                'expected_stones': module('cad.coverage').expected_stones(d),
                                                 'reading': spec, 'sketch': mesh, 'reference': framed,
                                                 'claims': claims if d.get('counts') else None}
 
@@ -2074,7 +2082,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         colour = gold_colour or (spec.metal.colour if spec is not None and spec.metal.colour in GOLD_COLOURS
                                  else 'yellow')
         report['order']['gold_colour'] = colour
-        if cad and non_ring:  # the CAD path builds rings only
+        if cad and spec is not None and spec.piece.category not in _need('cad.categories', 'full CAD').BUILDERS:
             report['cad_escalation'] = {'step': 'cad_intent', 'why': f'no CAD path for a {spec.piece.category}',
                                         'to': 'none (cad_only)'}
             raise RuntimeError(f'full CAD failed (no mesh fallback): {report["cad_escalation"]}')
@@ -2083,7 +2091,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
                              module_name='tripo_generate')
         gems, stone_rows, bought, inlay_solids = [], [], [], []
-        if non_ring:
+        if non_ring and not cad:
             mesh, gems, stone_rows, bought, seat_settings = non_ring_geometry(steps, keep, mesh, spec, rec, stones,
                                                                               stone_type, cut_seats, karat, floor,
                                                                               ring_size, (pre, mask))

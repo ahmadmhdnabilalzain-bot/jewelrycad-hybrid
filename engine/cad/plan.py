@@ -42,7 +42,7 @@ import numpy as np
 
 from shank import PROFILE as S_PROFILE
 
-from cad import blend, contour as K, coverage
+from cad import blend, categories, contour as K, coverage
 from cad.types import Assembly, Part, PlanGap, StonePlacement
 
 log = logging.getLogger("cad.plan")  # each element as its build starts: cad.isolate names a crash by the last one
@@ -405,6 +405,13 @@ def _local_stone(part: Part) -> np.ndarray:
 BEZEL_FOOT_MM = 0.6  # a low bezel's foot stays this far over the finger, in the band
 
 
+def _room_over_finger(id_mm: float, s: dict, shape: str, W: float) -> float:
+    """How tall a bezel may be, lip down: a low one ends on the band, not in the bore, whose pocket clears the culet."""
+    from cad import heads as H
+    girdle = float(np.dot(s["position"], s.get("direction") or (0, 0, 1))) - id_mm / 2
+    return girdle + H.seat_rules.bezel_lip_height(H.proportions(shape, W)["crown"]) - BEZEL_FOOT_MM
+
+
 def build_centre(d: dict, e: dict, karat: int) -> tuple[Part, np.ndarray]:
     """A claw or bezel head on the intent's centre stone. Returns the placed part and its frame."""
     from cad import heads as H
@@ -417,12 +424,9 @@ def build_centre(d: dict, e: dict, karat: int) -> tuple[Part, np.ndarray]:
     L, W = max(L, W), min(L, W)
     shape = p.get("shape") or s["shape"]
     if e["template"] == "head.bezel":
-        # a low head's collet ends on the band, not in the bore: the band's own pocket clears the culet
-        girdle = float(np.dot(s["position"], s.get("direction") or (0, 0, 1))) - d["id_mm"] / 2
-        lip = H.seat_rules.bezel_lip_height(H.proportions(shape, W)["crown"])
-        room = girdle + lip - BEZEL_FOOT_MM
         part = H.bezel_head(shape, L, W, karat=karat, material=s.get("material") or "diamond", name=e["name"],
                             walls=(p["wall_base"], p["wall_lip"]) if p.get("wall_base") else None)
+        room = _room_over_finger(d["id_mm"], s, shape, W) if d.get("id_mm") else math.inf
         if part.meta["height"] > room:
             part = H.bezel_head(shape, L, W, height=room, karat=karat, material=s.get("material") or "diamond",
                                 name=e["name"], walls=(p["wall_base"], p["wall_lip"]) if p.get("wall_base") else None)
@@ -1530,9 +1534,21 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     if d.get("missing"):
         raise PlanGap(f"the reading asks for more than the design carries: {coverage.sentence(d['missing'])}")
     karat = int(karat or d.get("karat") or 18)
-    intent_stones = list(d["stones"])  # a builder may replace a part's stones (the butterfly's own pave)
+    laid = list(d["stones"])  # a builder may replace a part's stones (the butterfly's own pave)
+    category = categories.of_intent(d)
+    asm = categories.of(category).builder()(d, ref, karat)
+    check_counts(d.get("counts") or [], laid, asm)
+    asm.meta |= {"intent": {k: d.get(k) for k in ("piece", "id_mm", "karat", "symmetry")}, "category": category,
+                 "cast_bodies": int(d.get("cast_bodies") or 1), "seconds": round(time.time() - t0, 1)}
+    return asm, {"report": asm.meta["report"], "parts": [p.name for p in asm.parts], "stones": len(asm.stones()),
+                 "claims": built_claims(d["elements"], asm.parts), "category": category,
+                 "cast_bodies": asm.meta["cast_bodies"], "seconds": asm.meta["seconds"]}
+
+
+def build_ring(d: dict, ref, karat: int) -> Assembly:
+    """The ring's parts (cad.categories): bands, heads, what joins them, and the loose stones' seats."""
     report: list = []
-    asm = Assembly(meta={"intent": {k: d.get(k) for k in ("piece", "id_mm", "karat", "symmetry")}})
+    asm = Assembly(meta={"report": report})
     dome = next((e for e in d["elements"] if e["template"] == "head.dome_pave"), None)
     log.info("the bands")
     bands = [build_dome(d, dome, karat, report)] if dome else build_bands(d, report)
@@ -1646,7 +1662,12 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
         if kind != "claw":  # a claw runs on into its own leg: no corner there
             fillets.append(blend.fillet(robust_manifold(part.shape), K.union(posts.retainers), POST_FILLET_MM))
         posts.shape = K.union(fillets)
-    # every stone not seated by a head library: a real seat and shared beads, cut into the metal it sits on
+    seat_loose(d, asm, seated, karat, report)
+    return asm
+
+
+def seat_loose(d: dict, asm: Assembly, seated: set, karat: int, report: list) -> None:
+    """Every stone not seated by a head library: a real seat and shared beads, cut into the metal it sits on."""
     log.info("the seats of the loose stones")
     loose = {}
     band_parts = {e["name"] for e in d["elements"] if e.get("role") == "shank"}
@@ -1659,12 +1680,6 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
         asm.add(Part(f"{part_name}_seats", "setting", _empty(), placed, cutters=cut, retainers=ret,
                      meta={"seats": len(placed)}))
         report.append({"element": part_name, "seated": len(placed), "beads": len(ret)})
-    check_counts(d.get("counts") or [], intent_stones, asm)
-    asm.meta["report"] = report
-    asm.meta["seconds"] = round(time.time() - t0, 1)
-    return asm, {"report": report, "parts": [p.name for p in asm.parts], "stones": len(asm.stones()),
-                 "claims": built_claims(d["elements"], asm.parts),
-                 "seconds": asm.meta["seconds"]}
 
 
 def _empty():
@@ -1751,9 +1766,21 @@ def union(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
     return metal
 
 
+def _where(q) -> str:
+    centre = [(lo + hi) / 2 for lo, hi in zip(q.bounding_box()[:3], q.bounding_box()[3:])]
+    return f"{q.volume():.3f} mm3 at ({', '.join(f'{c:.1f}' for c in centre)})"
+
+
+def check_not_a_claw(piece, asm: Assembly) -> None:
+    """A loose crumb may be dropped only when it holds nothing: PlanGap when it is a stone's claw or bead."""
+    for part in asm.parts:
+        if part.stones and any((piece ^ robust_manifold(r)).volume() > piece.volume() / 2 for r in part.retainers):
+            raise PlanGap(f"{part.name}: a claw or bead of its stones touches no metal ({_where(piece)})")
+
+
 def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
     """The delivered metal: the assembly's union at production tessellation (#57), slivers dropped, one solid per
-    designed body."""
+    designed body. PlanGap when a stone's own claw or bead came loose, or the solids are not the design's number."""
     import manifold3d as m3d
     import seats
     man = union(asm, chord, angle_deg)
@@ -1766,6 +1793,13 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
     # a loose piece under DEBRIS_MM3 holds nothing (a post's end a seat cut through): dropped, recorded; a larger one
     # is a real second body and stays, for the job's one-body check to flag
     keep = [parts[0]] + [q for q in parts[1:] if q.volume() >= DEBRIS_MM3]
+    for q in parts[1:]:
+        if q.volume() < DEBRIS_MM3:
+            check_not_a_claw(q, asm)
+    designed = asm.meta.get("cast_bodies")  # None: parts put together by hand, no design to hold them against
+    if designed is not None and len(keep) != designed:
+        raise PlanGap(f"the build falls into {len(keep)} separate solids, the design casts {designed}: "
+                      + "; ".join(_where(q) for q in keep[designed:][:4]))
     asm.meta["debris_mm3"] = [round(q.volume(), 3) for q in parts[1:] if SPECK_MM3 <= q.volume() < DEBRIS_MM3]
     man = m3d.Manifold.batch_boolean(keep, m3d.OpType.Add) if len(keep) > 1 else keep[0]
     return seats.manifold_to_trimesh(man)

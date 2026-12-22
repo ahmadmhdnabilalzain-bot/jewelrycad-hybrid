@@ -7,7 +7,7 @@ claims is a gap (`gaps`): the intent lists it in `DesignIntent.missing`, and cad
 PlanGap that names it. Without this a signet was built as its bare shank and a counted row lost half its stones.
 
 Keys are the reading's own words: `shank.style`, `shank.profile`, `head.style`, `head.gallery`, `openwork`,
-`technique:<id>`, `motif:<id>`, `stones[i]`.
+`technique:<id>`, `motif:<id>`, `finding:<id>`, `part:<id>`, `stones[i]`. They are the same for every category.
 """
 from __future__ import annotations
 
@@ -31,7 +31,8 @@ def is_melee(group) -> bool:
 
 
 def asks(spec) -> list[Ask]:
-    """Everything the reading asks the builders for, except the stones (`stone_gaps` counts them)."""
+    """Everything the reading asks the builders for, except the stones (`stone_gaps` counts them). A finding that is
+    bought, not cast (a chain), is claimed by the element it hangs on."""
     out = []
     if spec.shank is not None:
         if spec.shank.style:
@@ -49,6 +50,8 @@ def asks(spec) -> list[Ask]:
     out += [Ask(f"motif:{m}", m) for m in dict.fromkeys(spec.motifs)]
     if spec.openwork:
         out.append(Ask("openwork", "an openwork piece"))
+    out += [Ask(f"finding:{f}", f) for f in dict.fromkeys(f.type for f in spec.findings)]
+    out += [Ask(f"part:{p.id}", f"{p.role} {p.id}") for p in spec.parts]
     return out
 
 

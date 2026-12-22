@@ -26,6 +26,16 @@ def test_plan_gap_escalates():
     assert 'PlanGap' in rec['report'] and 'unheard_of' in rec['report'], rec['report']
 
 
+def test_an_unbuilt_category_escalates_by_name():
+    """A category without a CAD builder stops at cad_build with its name; it is never built as a ring."""
+    d = json.loads(H3.read_text()) | {'category': 'bracelet', 'id_mm': None}
+    steps = job.Steps()
+    with tempfile.TemporaryDirectory() as tmp:
+        got = job.cad_geometry(steps, lambda n, m: m, None, None, None, '18k', True, None, None, Path(tmp), d)
+    rec = steps.records[-1]
+    assert got is None and rec['step'] == 'cad_build' and 'PlanGap' in rec['report'] and 'bracelet' in rec['report'], rec
+
+
 def test_a_crash_or_an_endless_build_is_a_named_failure():
     """The CAD kernel can die (SIGSEGV) or never return: in a child process, both are one failed step."""
     from cad import isolate
@@ -110,6 +120,7 @@ if __name__ == '__main__':
     test_intent_must_fit_the_order()
     test_stone_rows()
     test_plan_gap_escalates()
+    test_an_unbuilt_category_escalates_by_name()
     test_a_crash_or_an_endless_build_is_a_named_failure()
     test_full_cad_never_falls_back()
     test_a_mismatch_left_open_is_a_failure()

@@ -40,7 +40,7 @@ import yaml
 
 import seat_rules as SR
 
-from cad import coverage, rows as RW
+from cad import categories, coverage, rows as RW
 from cad.types import PlanGap
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -133,7 +133,7 @@ class StoneIntent:
 @dataclass
 class DesignIntent:
     piece: str
-    id_mm: float
+    id_mm: float | None                          # the finger hole; None for a piece not worn on a finger
     karat: int
     metal: str
     symmetry: str
@@ -147,6 +147,8 @@ class DesignIntent:
     archetype: str = ""                          # recommend.archetype after statement_archetype: the designer family
     counts: list = field(default_factory=list)   # per stone group: read, asked, laid (cad.coverage.counts)
     missing: list = field(default_factory=list)  # what the reading names and nothing here builds: cad.plan refuses it
+    category: str = "ring"                       # design_spec.CATEGORIES: which builder of cad.categories builds it
+    cast_bodies: int = 1                         # the separate cast solids of the finished design
 
     @property
     def expected_stones(self) -> int:
@@ -2104,12 +2106,22 @@ def nest_in_eye(elements: list, head_stones: list, headinfo: dict, report: list)
 
 def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, karat: int = 18,
                   overrides: dict | None = None, stone_type: str | None = None) -> DesignIntent:
-    """The complete design intent of a ring from its reading and (optionally) the fit of its sketch. `overrides`:
-    the photo-vs-CAD judge's corrections (engine/cad/compare.py: layout, turns, arms, motifs, petals, petal_line).
-    stone_type: the ordered stone (engine/stone_policy.py): a fragile one changes its own claws, walls and setting."""
+    """The complete design intent of a piece from its reading and (optionally) the fit of its sketch, by its category's
+    designer (cad.categories). `overrides`: the photo-vs-CAD judge's corrections (engine/cad/compare.py: layout, turns,
+    arms, motifs, petals, petal_line). stone_type: the ordered stone (engine/stone_policy.py): a fragile one changes
+    its own claws, walls and setting."""
+    category = spec.piece.category
+    it = categories.of(category).designer()(spec, fit, id_mm=id_mm, us_size=us_size, karat=karat, overrides=overrides,
+                                            stone_type=stone_type)
+    if it.category != category:
+        raise ValueError(f"the {category} designer returned a design for a {it.category}")
+    return it
+
+
+def ring_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, karat: int = 18,
+                overrides: dict | None = None, stone_type: str | None = None) -> DesignIntent:
+    """design_intent of a ring."""
     import recommend as R
-    if spec.piece.category != "ring":
-        raise PlanGap(f"piece.category = {spec.piece.category}: the CAD library builds rings only")
     filled: list = []
     spec = reimagine(spec, filled)
     if id_mm is None and us_size is None:
