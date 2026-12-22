@@ -1,6 +1,6 @@
 # CB05: tiger ring, the body as the shank, black enamel stripes, cabochon in a halo, US 6.5, 18k yellow
 
-**Done (2026-12-22): castable and the same piece.** Sign-off: castable, nothing failing, 37.9 g 18k as cast, all 10 casting machines and resin and wax casting yes; wax-jet and some resin printers say no on fine detail (see sign_off.json). Card (agent/JUDGE.md), round 9 on this build: 2 of 3 "same piece". No lightweight version: the tool's reason is that only 0.2 % could come out, no concealed mass is thicker than the 18k wall floor.
+**Done (2026-12-22): castable and the same piece.** Sign-off: castable, nothing failing, 37.9 g 18k as cast, all 10 casting machines and resin and wax casting yes; print it on a wax jet (Solidscape S300, MJP 2500W and Flashforge WJ530 say yes), because the resin printers checked say no on detail finer than two pixels (see sign_off.json). Card (agent/JUDGE.md), round 9 on this build: 2 of 3 "same piece". No lightweight version: the tool's reason is that only 0.2 % could come out, no concealed mass is thicker than the 18k wall floor.
 
 ## What made it
 1. Start from the generated form: true finger hole, camera fitted to the one photo (22.3 px per mm), melted collar and cabochon cut off and rebuilt in CAD (one 7.6 mm cabochon on a 4.2 mm dome, four claws, 14 round 1.6 mm, two oval eyes 2.5 x 1.7 mm). US 6.5 (16.9 mm), 18k yellow.
