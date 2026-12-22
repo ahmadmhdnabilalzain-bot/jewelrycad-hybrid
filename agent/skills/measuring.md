@@ -1,0 +1,52 @@
+# Skill: measuring a photo
+
+Tools: `bench.camera`, `bench.flat_camera`, `bench.snap`, `bench.measure`, `bench.edges`. Fit the camera once, on the
+cut-out photo (with alpha), save it, and measure everything through it. A number from a photo has no depth of its own:
+1 % error in the distance of the chart is 1 % error in the size.
+
+## 1. Camera of a ring
+
+1. `camera.fit_ring` with `ignore` boxes round everything that is not plain band.
+2. No finger hole in the outline, or a head or object over part of it: click the band's edges on a zoom.
+   `inner_px`: 6 to 15 points on the near rim of the hole (never the far rim seen through it). `outer_px`: points on the
+   band's outside against the background, never on a head or ornament. Spread them as far round as the band is seen.
+3. Seen nearly side-on (over 86 degrees): give `thickness_mm` too, or ask for another photo. Without it the size can be
+   7 % wrong at an overlap of 0.995.
+4. Accept only with `overlap` >= 0.95, a small `head_lean_deg` and `click_miss_mm` under about 0.3, then look at
+   `camera.band_over(photo, cam, bore)`. A low overlap is not raised as an error: check it.
+5. Flared shanks and signets usually fail. Do not trace through such a camera.
+6. The fitted band width reads low (8 to 13 % on two photos). It is not the width to build.
+
+## 2. Camera of a flat piece
+
+1. Pick the largest, least covered round stone or rim whose diameter is ordered or known.
+2. `flat_camera.camera_from_stone(photo.size, clicks, stone_mm, nearer_px=...)`. The edge whose side wall you can see is
+   the nearer one. Both tilt readings come back: overlay and check a second known size.
+3. Phone close-up: pass `focal_px` from the EXIF, or sizes can be off by about 4 %.
+4. No round stone: `camera_from_length(photo.size, [a, b], mm, tilt_deg=...)`, which assumes square-on unless told.
+
+## 3. Wire widths
+
+1. `snap.snap_all(photo, cam, chart, {'A': pixels, ...})`, then `snap.picture(photo, result)`: red marks on the edges.
+2. Trace every wire that runs within 0.6 mm of another, on the photo the camera was fitted on.
+3. Only edges against background are read. Metal on metal (joints, crossings, wire on band) comes back unread, not zero:
+   take the width from the read stretches.
+4. A pixel trace is taken as a round wire; pass `height_ratio` (height / width) for another section.
+
+## 4. Stones
+
+1. Click 8 points evenly round the girdle (5 at least, over more than half of it).
+2. `measure.measure_stone(cam, clicks, on=trace.Finger(r))` or `on=trace.Flat(z)`, at the girdle's height.
+   `colourless=False` for coloured stones; `shape=` and clicks on corners and tips for fancy cuts.
+3. Clicks on a bezel's outer rim: pass `wall_mm`. An inner lip hides the girdle, so that reading is small.
+4. Draw the seat direction (`best.normal`) on the photo. If it is wrong or `ambiguous` is set, take `readings[1]`.
+5. Write `raw_mm` beside the snapped `size_mm`.
+
+## 5. What the build still misses
+
+1. `edges.compare(photo, cam, metal, gems)`, then look at the picture. Red: in the photo, not in the build. Blue: in the
+   build, not in the photo.
+2. Check every line on a zoom of the photo: a missing wire or hole, a misplaced trace, or only a reflection.
+3. Red and blue side by side: the element is there but placed or sized wrong. Move it, do not add one.
+4. No red does not prove nothing is missing: gold lying on gold is too faint to be asked for. Also look at the render.
+5. Compare before and after a change: which lines appeared or went says more than the score.

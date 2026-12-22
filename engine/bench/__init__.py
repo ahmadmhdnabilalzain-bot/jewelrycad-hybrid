@@ -6,14 +6,19 @@
     snap        a clicked line pulled onto the wire's real middle, with its width
     measure     stones, gaps and heights in mm through the camera
     wires       scrolls, vines, openwork and bands as one filleted, closed solid
+    straps      mitred lattices, domed heads, turned stems read off the photo
     rods        round bars free in space with soft joints: prongs, baskets, galleries, cages, hooks
+    forms       clay for figures: masses, limbs and carved lines, each with its own blend, as one closed solid
+    figure      a figure on the photo: its camera, landmarks in mm, lines laid on the clay, inner lines compared
     clay        a rough form fitted to the photo, smoothed, carved and joined to exact CAD: animals, figures, petals
     look        the build drawn from the photo's own camera, over the photo and beside it
     edges       which lines of the photo the build misses, and which it has too many
     machines    which of ten printers and ten casting machines can make it, each limit with its source
     checklist   the casting standard, measured on the written files
+    bail        how a pendant hangs: closed loop, chain passes, weight under it (Order.bail)
     versions    the standard and the lightweight version, each signed off and weighed
     know        one question to all the trade knowledge
+    finish      stone colours, plated areas, enamel and stone inlays: how they look and what the factory lays in later
     piece       what build.py gives back
 
 Frame: mm, finger axis +Y, head +Z (the delivery convention). The method that uses these is agent/METHOD.md.

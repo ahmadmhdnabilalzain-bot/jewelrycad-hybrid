@@ -1,0 +1,34 @@
+{
+ "castable": false,
+ "failing": [
+  "quality gate: escalate (detail: less detail: chord p95 18.15 um > 10.0 (coarsest 2 mm cell: chord 10.7 um) 18.15 vs bar 10.0 at (10.02, 0.73, 2.21) mm | detail: less detail: detail edge p95 0.1773 mm > 0.1 (coarsest 2 mm cell: chord 10.7 um) 0.1773 vs bar 0.1 at (10.02, 0.73, 2.21) mm | detail: less detail: turn p95 36.17 deg > 5.0 (coarsest 2 mm cell: chord 10.7 um) 36.17 vs bar 5.0 at (10.02, 0.73, 2.21) mm)"
+ ],
+ "notes": [
+  "casting: thickness: 14 small thin tips/rims (cosmetic); 47 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
+  "casting: flow: 8 masses need their own feeder (0 severe)",
+  "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 1556 debris triangles/fragments dropped",
+  "band.thickness: 0.893 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 39 deg from the head, (-5.70, -5.35, 7.11): under 1.0 mm over 13 deg of the band",
+  "band.thickness.head: 0.645 mm (limit 0.9 mm; CONVENTIONS \u00a72, under the head) at 0 deg from the head, (0.05, 6.95, 8.99): under 0.9 mm over 18 deg of the band",
+  "band.width: 0.8 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 38 deg from the head, (5.65, -5.25, 7.28): under 1.0 mm over 1 deg of the band",
+  "band.width.head: 0.6 mm (limit 0.9 mm; CONVENTIONS \u00a72, under the head) at 30 deg from the head, (4.62, -5.25, 8.06): under 0.9 mm over 42 deg of the band"
+ ],
+ "grams": 5.486,
+ "faces": 614928,
+ "size_mm": [
+  20.8,
+  14.42,
+  25.66
+ ],
+ "files": {
+  "stl": "out/sunflower_ring_US7.04_18Y_v1_mm.stl",
+  "3dm": "out/sunflower.3dm",
+  "pdf": "out/sunflower_spec.pdf",
+  "manifest": "out/sunflower_manifest.json"
+ },
+ "judged": {
+  "by": "by hand, not the product's judge",
+  "same_piece": false,
+  "worst_difference": "the inner band is solid and smooth; the photo has an open wire grid all the way round",
+  "also": "bead, rope and petal detail soft and crowded; shank side windows are small round holes, not ladder-like openings"
+ }
+}

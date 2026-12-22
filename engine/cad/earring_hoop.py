@@ -1,0 +1,217 @@
+"""Hoops and huggies, climbers and ear cuffs: bands bent in the XY plane round the origin, stones outward.
+
+A hoop keeps its hoop as cast metal (SURFACE-21). It opens at the top: a hinge (findings.hinge_knuckles) carries a
+bought drawn-wire post across the gap, and its end snaps into a round pocket in the other end of the hoop. The pocket's
+neck is SNAP_MM narrower than the wire, which is what holds it shut.
+
+    casting 'name'       the band, hinge leaf A, the catch
+    casting 'name_arm'   hinge leaf B with its stub, to which the bought wire is soldered
+
+Angles are measured from +X, counter-clockwise; the gap is centred on +Y."""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+import manifold3d as m3d
+import numpy as np
+
+import findings as F
+import seats
+from cad.earring_item import Item, Made, one_body, seated
+from cad import earring_fit as FIT
+from cad.types import PlanGap
+
+PIN_D = 0.6          # own choice: hinge pin of a huggie; findings.hinge_knuckles keeps its hole and wall rules
+PIN_WALL = 0.45      # own choice: knuckle wall
+KNUCKLES = 3         # FCW-073: at least three
+WIRE_D = 0.8         # the hinged post: drawn wire (findings ear_post 0.80), never cast (CVB-09)
+SNAP_MM = 0.1        # the catch neck is this much narrower than the wire
+CATCH_WALL = 0.5     # metal round the catch pocket
+GAP_DEG = 70.0       # own choice: opening of a hoop
+CUFF_GAP_DEG = 100.0 # own choice: opening of an ear cuff, to slide over the rim
+LEAF_MM = 1.0        # hinge leaf beyond its own knuckles
+CLEAR_MM = 0.35      # over CONVENTIONS §5: moving metal stands this far apart
+
+
+@dataclass(frozen=True)
+class Hinge:
+    od: float
+    hole: float
+    width: float      # along the pin (the hoop's width)
+
+
+def hinge_size(karat: int) -> Hinge:
+    pin = F.karat_value(PIN_D, "flat", karat)
+    hole = pin + F.RULES["hinge_hole"] - F.RULES["hinge_pin"]
+    od = hole + 2 * F.karat_value(PIN_WALL, "flat", karat)
+    width = math.ceil((KNUCKLES * od / 2 + (KNUCKLES - 1) * F.MIN_CLEARANCE) * 20 + 1) / 20
+    return Hinge(od, hole, width)
+
+
+def arc(r_in: float, r_out: float, width: float, start: float, end: float) -> m3d.Manifold:
+    """A band from angle `start` to `end` (degrees), `width` along Z, centred on z = 0."""
+    angles = np.radians(np.linspace(start, end, max(8, int(abs(end - start) / 2))))
+    ring = [(r_out * math.cos(a), r_out * math.sin(a)) for a in angles]
+    ring += [(r_in * math.cos(a), r_in * math.sin(a)) for a in angles[::-1]]
+    return m3d.CrossSection([ring]).extrude(float(width)).translate([0.0, 0.0, -width / 2])
+
+
+def _at(r: float, deg: float) -> np.ndarray:
+    a = math.radians(deg)
+    return np.array([r * math.cos(a), r * math.sin(a), 0.0])
+
+
+def band_stones(r_out: float, start: float, end: float, p: dict) -> list[dict]:
+    """Melee on the outer face of a band, evenly from start to end, facing out."""
+    count, d = int(p.get("field_count") or 0), float(p.get("melee_mm") or 0.0)
+    if not count:
+        return []
+    if d > float(p["width"]) - 0.4:
+        raise PlanGap(f"band stones: {d} mm melee does not fit a {p['width']:.2f} mm wide band")
+    step = (end - start) / count
+    if math.radians(abs(step)) * r_out < d + 0.1:
+        raise PlanGap(f"band stones: {count} x {d} mm do not fit along {abs(end - start):.0f}° of radius {r_out:.1f}")
+    lift = seats.girdle_level("round", d)
+    out = []
+    for i in range(count):
+        a = start + (i + 0.5) * step
+        n = _at(1.0, a)
+        out.append({"shape": "round", "size_mm": (d,), "position": tuple(_at(r_out + lift, a)), "direction": tuple(n),
+                    "setting": "pave", "x_axis": (-n[1], n[0], 0.0)})
+    return out
+
+
+def _hinge_frame(at: np.ndarray, u: np.ndarray) -> list:
+    """Hinge coordinates (pin along x, leaf B toward +y) -> the hoop: pin along Z at `at`, leaf B along u."""
+    x = np.array([0.0, 0.0, 1.0])
+    return np.column_stack([x, u, np.cross(x, u), at]).tolist()
+
+
+def _leaves(h: Hinge, karat: int) -> tuple[m3d.Manifold, m3d.Manifold, dict, list]:
+    """Both hinge leaves in hinge coordinates, each its knuckles, webs and a short plate, plus the bought pin."""
+    a, b, pin = F.hinge_knuckles(h.width, KNUCKLES, karat, pin=PIN_D, wall=PIN_WALL)
+    t = min(h.od, F.karat_value(1.0, "flat", karat))
+    start = h.od / 2 + CLEAR_MM
+    bore = m3d.Manifold.cylinder(3 * h.width, h.hole / 2, h.hole / 2, 48, True).rotate([0.0, 90.0, 0.0])
+    halves = []
+    for own, sign in ((a, -1), (b, 1)):
+        knuckles = own.manifold()
+        y0, y1 = sorted((sign * start, sign * (start + LEAF_MM)))
+        plate = m3d.Manifold.cube([h.width, y1 - y0, t]).translate([-h.width / 2, y0, -t / 2])
+        webs = []
+        for k in knuckles.decompose():
+            bb = k.bounding_box()
+            w0, w1 = sorted((sign * (h.hole / 2 + 0.1), sign * (start + 0.1)))
+            webs.append(m3d.Manifold.cube([bb[3] - bb[0], w1 - w0, t]).translate([bb[0], w0, -t / 2]))
+        halves.append(m3d.Manifold.batch_boolean([plate, *webs], m3d.OpType.Add) - bore + knuckles)
+    return halves[0], halves[1], pin.bought, [start, t]
+
+
+def _rod(p0, p1, d: float) -> m3d.Manifold:
+    ball = m3d.Manifold.sphere(d / 2, 32)
+    return m3d.Manifold.batch_hull([ball.translate([float(v) for v in p0]), ball.translate([float(v) for v in p1])])
+
+
+def _catch(at: np.ndarray, u: np.ndarray, width: float) -> tuple[m3d.Manifold, m3d.Manifold]:
+    """(the catch block at `at`, the cut in it): a round pocket along u, its neck open toward the hoop's centre."""
+    r = WIRE_D / 2 + CATCH_WALL
+    block = m3d.Manifold.cylinder(float(width), r, r, 48, True).translate([float(v) for v in at])
+    reach = 2 * r
+    pocket = _rod(at - u * reach, at + u * reach, WIRE_D + 0.02)
+    inward = -at / np.linalg.norm(at)
+    side = np.cross(u, inward)
+    side /= np.linalg.norm(side)
+    neck = m3d.Manifold.cube([2 * reach, r + 0.2, WIRE_D - SNAP_MM], False).translate(
+        [-reach, 0.0, -(WIRE_D - SNAP_MM) / 2])
+    neck = neck.transform(np.column_stack([u, inward, np.cross(u, inward), at]).tolist())
+    return block, pocket + neck
+
+
+@dataclass(frozen=True)
+class Closure:
+    """The hoop's opening, as built: what a test needs to swing the arm."""
+    pivot: np.ndarray
+    axis: tuple
+    wire: m3d.Manifold
+
+
+def hoop_parts(name: str, p: dict, karat: int) -> tuple[list, Closure, list, list]:
+    """(castings, closure, bought parts, report) of one hoop."""
+    h = hinge_size(karat)
+    width = max(float(p["width"]), h.width)
+    thick = max(float(p["thick"]), h.od + 0.1)
+    r_in = float(p["inner_d"]) / 2
+    r = r_in + thick / 2
+    hinge_at, catch_at = 90.0 + GAP_DEG / 2, 90.0 - GAP_DEG / 2
+    pivot, catch = _at(r, hinge_at), _at(r, catch_at)
+    chord = catch - pivot
+    u = chord / np.linalg.norm(chord)
+    leaf_a, leaf_b, pin, (start, leaf_t) = _leaves(h, karat)
+    frame = _hinge_frame(pivot, u)
+    leaf_a, leaf_b = leaf_a.transform(frame), leaf_b.transform(frame)
+
+    # the band runs counter-clockwise from the catch round to the hinge, clear of the hinge's moving half
+    stand_off = math.degrees((start + LEAF_MM) / r)
+    band = arc(r_in, r_in + thick, width, hinge_at + stand_off, catch_at + 360.0)
+    end = arc(r_in, r_in + thick, width, hinge_at + stand_off, hinge_at + stand_off + 4.0)
+    root = m3d.Manifold.cube([min(h.width, width), 0.3, leaf_t]).translate(
+        [-min(h.width, width) / 2, -(start + LEAF_MM), -leaf_t / 2]).transform(frame)
+    joint = m3d.Manifold.batch_hull([root, end])
+    stones = band_stones(r_in + thick, hinge_at + stand_off + 8.0, catch_at + 360.0 - 12.0, {**p, "width": width})
+    block, cut = _catch(catch, u, width)
+    body = m3d.Manifold.batch_boolean([band, joint, leaf_a, block], m3d.OpType.Add) - cut
+    hoop = seated(body, stones, name, karat, p.get("field_group"))
+
+    tip = pivot + u * (start + LEAF_MM)
+    stub = _rod(pivot + u * (start + 0.3), tip - u * 0.1, WIRE_D + 0.5)
+    wire = _rod(tip - u * 0.6, catch + u * 0.5, WIRE_D)
+    arm = Item(f"{name}_arm", one_body((leaf_b + stub) - wire, f"{name} arm"))
+    bought = [pin, {"item": "hinged hoop post", "spec": f"Ø{WIRE_D:.2f} mm drawn wire, hard {karat}k, "
+                    f"{np.linalg.norm(catch - tip) + 1.1:.1f} mm, soldered into the arm", "karat": karat, "qty": 1}]
+    report = [f"hoop ID {2 * r_in:.1f}, {width:.2f} x {thick:.2f} mm, {GAP_DEG:.0f}° opening",
+              f"hinge Ø{h.od:.2f}, post Ø{WIRE_D} snapping {SNAP_MM} mm past the catch neck"]
+    return [hoop, arm], Closure(pivot, (0.0, 0.0, 1.0), wire), bought, report
+
+
+def hoop(name: str, p: dict, karat: int, ref=None) -> Made:
+    items, _closure, bought, report = hoop_parts(name, p, karat)
+    return Made(items, bought, report)
+
+
+def cuff(name: str, p: dict, karat: int, ref=None) -> Made:
+    """An open band squeezed onto the ear's rim: no fitting, no hole in the ear."""
+    r_in = float(p["inner_d"]) / 2
+    thick, width = float(p["thick"]), float(p["width"])
+    start, end = 90.0 + CUFF_GAP_DEG / 2, 450.0 - CUFF_GAP_DEG / 2
+    band = arc(r_in, r_in + thick, width, start, end)
+    for a in (start, end):  # rounded ends: nothing sharp slides over the ear
+        band += m3d.Manifold.cylinder(width, thick / 2, thick / 2, 48, True).translate(
+            [float(v) for v in _at(r_in + thick / 2, a)])
+    stones = band_stones(r_in + thick, start + 10.0, end - 10.0, p)
+    item = seated(band, stones, name, karat, p.get("field_group"))
+    return Made([item], [], [f"ear cuff ID {2 * r_in:.1f}, {CUFF_GAP_DEG:.0f}° opening: no piercing"])
+
+
+def climber(name: str, p: dict, karat: int, ref=None) -> Made:
+    """A curved bar up the ear with graduated stones on its face, the post near its lower end."""
+    length, radius = float(p["size"]), 1.1 * float(p["size"])
+    count, d = int(p.get("field_count") or 0), float(p.get("melee_mm") or 0.0)
+    thick, width = float(p["thick"]), max(float(p["width"]), d + 0.6)
+    half = math.degrees(length / radius) / 2
+    band = arc(radius - width / 2, radius + width / 2, thick, 180.0 - half, 180.0 + half)
+    for a in (180.0 - half, 180.0 + half):
+        band += m3d.Manifold.cylinder(thick, width / 2, width / 2, 64, True).translate([float(v) for v in _at(radius, a)])
+    stones = []
+    for i in range(count):
+        size = round(d * (1.0 - 0.4 * i / max(count - 1, 1)), 2)
+        a = 180.0 + half - (i + 0.5) * 2 * half / count  # from the lower end up
+        xy = _at(radius, a)
+        stones.append({"shape": "round", "size_mm": (max(size, 0.8),), "setting": "pave", "direction": (0.0, 0.0, 1.0),
+                       "position": (xy[0], xy[1], thick / 2 + seats.girdle_level("round", max(size, 0.8)))})
+    if count and d > 2 * radius * math.sin(math.radians(half) / count):
+        raise PlanGap(f"{name}: {count} stones of {d} mm do not fit on a {length:.0f} mm climber")
+    item = seated(band, stones, name, karat, p.get("field_group"))
+    low = _at(radius, 180.0 + half * 0.7)
+    item, bought, report = FIT.fit(item, p["fitting"], karat, at=(float(low[0]), float(low[1])))
+    return Made([item], list(bought), [*report, f"climber {length:.0f} mm"])

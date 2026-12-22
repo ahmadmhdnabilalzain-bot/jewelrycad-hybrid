@@ -1,0 +1,31 @@
+{
+ "castable": true,
+ "failing": [],
+ "notes": [
+  "casting: flow: 6 masses need their own feeder (0 severe)"
+ ],
+ "grams": 13.48,
+ "faces": 570406,
+ "size_mm": [
+  23.89,
+  9.5,
+  23.49
+ ],
+ "files": {
+  "stl": "scrollband_ring_US10.1_18Y_v1_mm.stl",
+  "3dm": "scrollband.3dm",
+  "pdf": "scrollband_spec.pdf",
+  "manifest": "scrollband_manifest.json"
+ },
+ "build": {
+  "step_mm": 0.052,
+  "seconds": 256,
+  "peak_gb": 3.38
+ },
+ "judged": {
+  "by": "by hand, not the product's judge",
+  "same_piece": false,
+  "passes": "band, rails, repeats, scroll layout, stone places, prong count",
+  "worst": "fleur-de-lis and leaf carving: smooth wires where the photo has pointed, veined, cupped leaves"
+ }
+}

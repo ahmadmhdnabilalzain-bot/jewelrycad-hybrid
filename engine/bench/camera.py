@@ -6,7 +6,12 @@
 A ring's band is a circle of a known size, so its outline fixes the camera. One outline has two readings (the ring tilted
 towards the viewer or away, as a drawn wire cube flips), and the wrong one can match the outline better (rg230: 0.986
 against 0.979). What settles it is which way the head stands in the photo, so that is asked for. Both readings come back,
-best first; LOOK at the overlay (bench/look.py) before trusting one. A flat piece is read with `facing`.
+best first; LOOK at the overlay (`band_over`) before trusting one. A flat piece is read with `facing`.
+
+Where the outline does not show the finger hole (not cut out, seen nearly side-on, open because the band is partly hidden,
+covered by the head) the band's edges are clicked on the photo and the outline is fitted together with the clicks:
+
+    fit_ring(mask, 17.35, foot, top, ignore=boxes, inner_px=[...], outer_px=[...])
 
 Pinhole model: camera space x right, y up, z towards the viewer; the piece's origin is `dist` mm in front of the lens.
 """
@@ -23,6 +28,14 @@ FINE_PX = 640
 SEGMENTS = 120
 MAX_LEAN_DEG = 30.0          # the head stands this far off the photo's direction: the flipped reading
 MIN_OVERLAP = 0.95           # below this the camera is not found: a pixel would land in the wrong place
+MIN_CLICKS = 6               # a tilted circle has 5 unknowns; one more click shows a wrong one
+MIN_INNER = 3                # fewer on the hole's edge: a large thin band and a small thick one look the same
+SIDE_ON_DEG = 86.0           # leaning further, 2 px of click error moved the size by 7 % at an overlap of 0.995
+CLICK_MM = 0.1               # how well a click lands on an edge: clicks this far off cost as much as CLICK_COST of overlap
+CLICK_COST = 0.01
+MIN_HOLE = 0.002             # share of the picture: less background than this is no finger hole
+EDGE_SHARE = 0.01            # of the picture: the rim of a hole that a click's error can reach
+START_BAND = (2.0, 1.3)      # mm, width and thickness that the search starts from
 
 
 @dataclass(frozen=True)
@@ -82,12 +95,13 @@ def photo_mask(photo) -> np.ndarray:
     return np.asarray(im.getchannel('A')) > 128
 
 
-def facing(size_px, mm_per_px: float, centre_px, tilt_deg=(0.0, 0.0)) -> Camera:
-    """A piece photographed flat (pendant, earring, brooch): its face (+Z) towards a distant lens, turned by `tilt_deg`
-    about the photo's horizontal and vertical axes."""
+def facing(size_px, mm_per_px: float, centre_px, tilt_deg=(0.0, 0.0), dist: float = 2000.0) -> Camera:
+    """A piece photographed flat (pendant, earring, brooch): its face (+Z) towards the lens, turned by `tilt_deg`:
+    leaning towards the photo's foot, then turned on its own upright (+Y stays upright in the photo). dist: mm to the
+    lens; a near lens looks onto a long piece's far end at another angle than onto its middle (neck10010: 2 degrees on
+    the head, 8 on the bit)."""
     from scipy.spatial.transform import Rotation
-    rot = Rotation.from_euler('xy', tilt_deg, degrees=True).as_matrix()
-    dist = 2000.0
+    rot = Rotation.from_euler('yx', tilt_deg[::-1], degrees=True).as_matrix()
     return Camera(rot, dist, dist / mm_per_px, float(centre_px[0]), float(centre_px[1]), int(size_px[0]), int(size_px[1]))
 
 
@@ -130,13 +144,86 @@ def _band_mask(p, r_in: float, size: int) -> np.ndarray:
     return np.asarray(im)
 
 
-def _loss(p, r_in: float, target: np.ndarray, use: np.ndarray) -> float:
+@dataclass(frozen=True)
+class _Clicks:
+    """Places on the band's edges in the photo, px. inner: the rim of the finger hole on the side towards the viewer, a
+    circle of the ordered size; outer: the band's outline against the background, on the outside. px_per_mm: the scale that
+    their misses are read at; fixed, or a search would shrink every miss by enlarging the ring."""
+    inner: np.ndarray
+    outer: np.ndarray
+    px_per_mm: float
+
+    @classmethod
+    def read(cls, inner_px, outer_px, bore_mm: float, thickness_mm: float | None,
+             size: tuple[int, int]) -> _Clicks:
+        inner, outer = (np.asarray(q, float).reshape(-1, 2) for q in (inner_px, outer_px))
+        n = len(inner) + len(outer)
+        if n and n < MIN_CLICKS:
+            raise ValueError(f'{n} clicks on the band\'s edges, {MIN_CLICKS} are needed: add some, spread as far round as the band is seen')
+        if n and len(inner) < MIN_INNER and thickness_mm is None:
+            raise ValueError(f'{len(inner)} clicks on the finger hole\'s edge, {MIN_INNER} are needed to tell the size from the '
+                             'thickness: add inner_px, or give the band\'s thickness_mm where no edge of the hole is seen')
+        both = np.vstack([inner, outer])
+        out = both[((both < 0) | (both >= size)).any(1)]
+        if len(out):
+            raise ValueError(f'clicks outside the photo of {size[0]} x {size[1]} px: {out.tolist()}; give them as (x, y)')
+        return cls(inner, outer, np.ptp(both, axis=0).max() / bore_mm if n else 0.0)
+
+    def __len__(self) -> int:
+        return len(self.inner) + len(self.outer)
+
+    def scaled(self, k: float) -> _Clicks:
+        return _Clicks(self.inner * k, self.outer * k, self.px_per_mm * k)
+
+    def miss(self, p, r_in: float) -> np.ndarray:
+        """How far each click lies from the edge it was put on, mm."""
+        cam = _camera(p, 0)
+        loops = [cam.project(q)[0] for q in _band_loops(p, r_in)]
+        out = [_to_line(self.inner, loops[-1])]
+        if len(self.outer):
+            from scipy.spatial import ConvexHull
+            q = np.concatenate(loops)
+            hull = ConvexHull(q).vertices
+            out.append(_to_line(self.outer, q[np.append(hull, hull[0])]))
+        return np.concatenate(out) / self.px_per_mm
+
+
+def _to_line(points: np.ndarray, line: np.ndarray) -> np.ndarray:
+    """Distance of each point to a drawn line."""
+    a, d = line[:-1], np.diff(line, axis=0)
+    q = points[:, None] - a
+    t = np.clip((q * d).sum(-1) / np.maximum((d * d).sum(-1), 1e-12), 0, 1)
+    return np.linalg.norm(q - t[..., None] * d, axis=-1).min(1)
+
+
+def _loss(p, r_in: float, target: np.ndarray, use: np.ndarray, clicks: _Clicks) -> float:
+    return 1.0 - _overlap(p, r_in, target, use) + _click_cost(p, r_in, clicks) if _possible(p, r_in) else 2.0
+
+
+def _click_cost(p, r_in: float, clicks: _Clicks) -> float:
+    return CLICK_COST * float(np.mean((clicks.miss(p, r_in) / CLICK_MM) ** 2)) if len(clicks) else 0.0
+
+
+def _possible(p, r_in: float) -> bool:
     w = p[6] + np.hypot(p[7], p[8]) * np.array([-1, 1])
     t = p[9] + np.hypot(p[10], p[11]) * np.array([-1, 1])
-    if min(w[0], t[0]) < 0.4 or w[1] > 25 or t[1] > 8 or not np.log(3 * r_in) < p[2] < np.log(3000) or p[3] <= 0 or not 0 <= p[12] <= 1:
-        return 2.0
+    return (min(w[0], t[0]) >= 0.4 and w[1] <= 25 and t[1] <= 8 and np.log(3 * r_in) < p[2] < np.log(3000) and p[3] > 0
+            and 0 <= p[12] <= 1 and abs(p[0]) <= np.pi / 2)       # past 90 degrees it is the other reading
+
+
+def _overlap(p, r_in: float, target: np.ndarray, use: np.ndarray) -> float:
     m = _band_mask(p, r_in, target.shape[0])
-    return 1.0 - (m & target & use).sum() / max(((m | target) & use).sum(), 1)
+    return (m & target & use).sum() / max(((m | target) & use).sum(), 1)
+
+
+def _boxes(ignore, shape: tuple[int, int]) -> np.ndarray:
+    skip = np.zeros(shape, bool)
+    for box in ignore:
+        x0, y0, x1, y1 = (max(int(q), 0) for q in box)          # a box may reach over the photo's edge
+        if not skip[y0:y1, x0:x1].size:
+            raise ValueError(f'ignore box {tuple(box)} covers nothing of the photo: give it as (left, top, right, bottom) in px')
+        skip[y0:y1, x0:x1] = True
+    return skip
 
 
 def _square(mask: np.ndarray, ignore: np.ndarray, size: int) -> tuple[np.ndarray, np.ndarray, float]:
@@ -155,8 +242,10 @@ def _start(target: np.ndarray, r_in: float) -> tuple[float, float, float, np.nda
     lab, n = ndi.label(~np.pad(target, 1, constant_values=False))
     sizes = np.bincount(lab.ravel())
     sizes[[0, lab[0, 0]]] = 0
-    if n < 2 or sizes.max() < 0.002 * target.size:
-        raise ValueError('no finger hole in the outline: the ring is seen side-on, or its hole is not cut out')
+    if n < 2 or sizes.max() < MIN_HOLE * target.size:
+        raise ValueError('no finger hole in the outline: it is not cut out, the ring is seen side-on, or the band is hidden. '
+                         f'Click {MIN_CLICKS} or more places on the band\'s edges: inner_px on the rim of the finger hole that is '
+                         'nearer to you, outer_px on the band\'s outside against the background; box the rest with ignore')
     yy, xx = np.nonzero(lab == sizes.argmax())
     c = np.array([xx.mean(), yy.mean()]) - 1
     val, vec = np.linalg.eigh(np.cov(np.stack([xx, -yy])))
@@ -164,16 +253,61 @@ def _start(target: np.ndarray, r_in: float) -> tuple[float, float, float, np.nda
     return float(np.arccos(np.clip(minor / major, 0.05, 1))), float(np.arctan2(*vec[::-1, 0])), float(major / r_in), c
 
 
-def _search(p, r_in, target, use, rounds: int):
+def _click_start(clicks: _Clicks, r_in: float, thickness_mm: float | None) -> np.ndarray:
+    """The band that passes nearest to the clicks, from a lens far away. What they do not say stays near START_BAND."""
+    from scipy.optimize import least_squares
+    points = np.vstack([clicks.inner, clicks.outer])
+    scale = clicks.px_per_mm
+    first = np.array([START_BAND[0], thickness_mm or START_BAND[1]])
+    hold = np.array([0.03, 0.03 if thickness_mm is None else 10.0])
+
+    def band(x):
+        return np.array([x[0], x[1], np.log(20 * r_in), scale * np.exp(x[2]), *(points.mean(0) + x[3:5] * scale),
+                         x[5], 0, 0, x[6], 0, 0, 0.3])
+
+    def miss(x):
+        return np.concatenate([clicks.miss(band(x), r_in), hold * (x[5:7] - first)])
+    # the clicks reach at most across a thick band's outside, and at least over half of the ring
+    lo, hi = [0, -np.inf, -0.6, -np.inf, -np.inf, 0.5, 0.5], [np.pi / 2, np.inf, 0.7, np.inf, np.inf, 20, 7]
+    runs = [least_squares(miss, [tilt, az, 0, 0, 0, *first], bounds=(lo, hi), x_scale=[.3, .3, .1, 1, 1, 1, .5])
+            for tilt in (0.4, 0.9, 1.3, 1.5) for az in np.arange(0, 2 * np.pi, np.pi / 4)]
+    return band(min(runs, key=lambda r: r.cost).x)
+
+
+def _clear_hole(p, r_in: float, target: np.ndarray, use: np.ndarray) -> np.ndarray:
+    """Where the outline is compared, less the clicked hole when no background shows in it: then it is either not cut out or
+    closed by the band's far side, and the outline cannot say which."""
+    rim = _camera(p, 0).project(_band_loops(p, r_in)[-1])[0]
+    im = Image.new('1', target.shape)
+    ImageDraw.Draw(im).polygon([tuple(q) for q in rim], fill=1)
+    hole = np.asarray(im)
+    open_px = (_middle_of(hole) & ~target).sum()
+    return use if open_px > MIN_HOLE * target.size else use & ~hole
+
+
+def _middle_of(hole: np.ndarray) -> np.ndarray:
+    """Away from its edge: a click's error there is not background seen through the hole."""
+    from scipy import ndimage as ndi
+    return ndi.binary_erosion(hole, iterations=max(2, round(len(hole) * EDGE_SHARE)))
+
+
+def _search(p, r_in, target, use, clicks: _Clicks, free: np.ndarray, rounds: int):
     from scipy.optimize import minimize
     n = target.shape[0] / FIT_PX
     step = np.array([.07, .07, .5, .03 * p[3], 4 * n, 4 * n, .5, .3, .3, .3, .2, .2, .3])
     f = None
+
+    def loss(x):
+        q = p.copy()
+        q[free] = x
+        return _loss(q, r_in, target, use, clicks)
     for k in range(rounds):
-        sim = np.vstack([p, p + np.diag(step / 2 ** k)])
-        r = minimize(_loss, p, (r_in, target, use), 'Nelder-Mead',
-                     options={'maxiter': 1500, 'initial_simplex': sim, 'xatol': 1e-4, 'fatol': 1e-6})
-        p, f = r.x, r.fun
+        x = p[free]
+        r = minimize(loss, x, method='Nelder-Mead',
+                     options={'maxiter': 1500, 'initial_simplex': np.vstack([x, x + np.diag(step[free] / 2 ** k)]),
+                              'xatol': 1e-4, 'fatol': 1e-6})
+        p, f = p.copy(), r.fun
+        p[free] = r.x
     return p, f
 
 
@@ -197,39 +331,95 @@ def _lean_deg(cam: Camera, r_out: float, foot_px, top_px) -> float:
     return float(np.degrees(np.arccos(np.clip(u @ v / (np.linalg.norm(u) * np.linalg.norm(v) + 1e-9), -1, 1))))
 
 
-def fit_ring(mask: np.ndarray, bore_mm: float, head_foot_px, head_top_px, ignore=()) -> list[Camera]:
+def _turned(rot: np.ndarray, shape: np.ndarray, turn: float) -> tuple[np.ndarray, np.ndarray]:
+    """The same ring in the same photo with its coordinates turned about the finger: camera directions, band shape p[6:13]."""
+    c, s = np.cos(turn), np.sin(turn)
+    k = np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+    return rot @ np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]), np.concatenate([k @ shape[:3], k @ shape[3:6], shape[6:]])
+
+
+def fit_ring(mask: np.ndarray, bore_mm: float, head_foot_px, head_top_px, ignore=(), inner_px=(), outer_px=(),
+             thickness_mm: float | None = None) -> list[Camera]:
     """Both cameras that a ring's outline allows, best first. mask: the piece (photo_mask); head_foot_px, head_top_px:
     where the head's middle leaves the band and where it ends, in photo pixels; ignore: (x0, y0, x1, y1) boxes round
-    everything that is not plain band. Check `overlap` against MIN_OVERLAP and `band['head_lean_deg']` (small)."""
+    everything that is not plain band.
+
+    Clicks, for a photo whose outline does not show the finger hole (at least 6, spread as far round as the band is seen):
+    inner_px on the rim of the finger hole that is nearer to the viewer, outer_px on the band's outside against the
+    background. thickness_mm: the band's known mean thickness, needed where no edge of the hole is seen or the ring is side-on.
+
+    Check `overlap` against MIN_OVERLAP, `band['head_lean_deg']` (small), `band['compared']` (the share of the band that the
+    outline was compared on) and `band['click_miss_mm']` (the worst click)."""
     mask = np.asarray(mask, bool)
-    skip = np.zeros_like(mask)
-    for x0, y0, x1, y1 in ignore:
-        skip[int(y0):int(y1), int(x0):int(x1)] = True
+    if thickness_mm is not None and not 0.4 <= thickness_mm <= 8:
+        raise ValueError(f'thickness_mm {thickness_mm}: a band is 0.4 to 8 mm thick')
+    clicks = _Clicks.read(inner_px, outer_px, bore_mm, thickness_mm, mask.shape[::-1])
+    skip = _boxes(ignore, mask.shape)
+    if not (mask & ~skip).any():
+        raise ValueError('the ignore boxes cover the whole piece: leave the plain band outside them')
     r_in = bore_mm / 2
-    target, use, _ = _square(mask, skip, FIT_PX)
-    tilt, az, scale, c = _start(target, r_in)
+    free = np.array([k != 9 or thickness_mm is None for k in range(13)])
+    target, use, k = _square(mask, skip, FIT_PX)
+    fine, fine_use, fine_k = _square(mask, skip, FINE_PX)
+    near, fine_near = clicks.scaled(1 / k), clicks.scaled(1 / fine_k)
+    if len(clicks):
+        start = _click_start(near, r_in, thickness_mm)
+        if np.degrees(start[0]) > SIDE_ON_DEG and thickness_mm is None:
+            raise ValueError(f'the ring is seen side-on (finger axis {np.degrees(start[0]):.0f} degrees off the line of sight): its size '
+                             'and its thickness cannot be told apart. Give the band\'s thickness_mm, or use another photo')
+        use = _clear_hole(start, r_in, target, use)
+        start_fine = start.copy()
+        start_fine[3:6] *= FINE_PX / FIT_PX
+        fine_use = _clear_hole(start_fine, r_in, fine, fine_use)
+    else:
+        tilt, az, scale, c = _start(target, r_in)
+        start = np.array([tilt, az, 0, scale, *c, START_BAND[0], 0, 0, thickness_mm or START_BAND[1], 0, 0, 0.3])
     out = []
     for flip in (0.0, np.pi):
         best = None
         for dist in (6 * r_in, 20 * r_in):
-            p = np.array([tilt, az + flip, np.log(dist), scale, *c, 2.0, 0, 0, 1.3, 0, 0, 0.3])
-            r = _search(p, r_in, target, use, 3)
+            p = start.copy()
+            p[1:3] = start[1] + flip, np.log(dist)
+            r = _search(p, r_in, target, use, near, free, 3)
             best = r if best is None or r[1] < best[1] else best
-        fine, fine_use, k = _square(mask, skip, FINE_PX)
         p = best[0].copy()
         p[3:6] *= FINE_PX / FIT_PX
-        p, f = _search(p, r_in, fine, fine_use, 2)
-        p[3:6] *= k
-        plain = _camera(p, max(mask.shape))
-        t = float(p[9] + np.hypot(p[10], p[11]))
-        phase = _head_phase(plain, head_foot_px, r_in + t)
-        turn = phase or 0.0
-        rot = plain.rot @ np.array([[np.cos(turn), 0, np.sin(turn)], [0, 1, 0], [-np.sin(turn), 0, np.cos(turn)]])
-        cam = Camera(rot, plain.dist, plain.focal, plain.cx, plain.cy, mask.shape[1], mask.shape[0], round(1 - float(f), 4))
-        cam.band.update(width_mm=round(float(p[6]), 3), width_swing_mm=round(float(np.hypot(p[7], p[8])), 3),
-                        thickness_mm=round(float(p[9]), 3), thickness_swing_mm=round(float(np.hypot(p[10], p[11])), 3), edge_round=round(float(p[12]), 2),
-                        head_on_outer_face=phase is not None,
-                        head_lean_deg=round(_lean_deg(cam, r_in + t, head_foot_px, head_top_px), 1))
-        out.append(cam)
-    return sorted(out, key=lambda q: (not q.band['head_on_outer_face'], q.band['head_lean_deg'] > MAX_LEAN_DEG,
-                                      -q.overlap))
+        p, f = _search(p, r_in, fine, fine_use, fine_near, free, 2)
+        out.append((f, _reading(p, r_in, fine, fine_use, fine_near, fine_k, mask.shape[::-1], head_foot_px, head_top_px)))
+    return [cam for _, cam in sorted(out, key=lambda q: (not q[1].band['head_on_outer_face'],
+                                                         q[1].band['head_lean_deg'] > MAX_LEAN_DEG, q[0]))]
+
+
+def _reading(p, r_in: float, target, use, clicks: _Clicks, k: float, size, foot_px, top_px) -> Camera:
+    """The camera in photo pixels (k: photo px per px of `target`) with +Z turned to the head, and what the band measures."""
+    overlap, seen = _overlap(p, r_in, target, use), _band_mask(p, r_in, target.shape[0])
+    miss = clicks.miss(p, r_in) if len(clicks) else None
+    p = p.copy()
+    p[3:6] *= k
+    plain = _camera(p, max(size))
+    t = float(p[9] + np.hypot(p[10], p[11]))
+    phase = _head_phase(plain, foot_px, r_in + t)
+    rot, shape = _turned(plain.rot, p[6:13], phase or 0.0)
+    cam = Camera(rot, plain.dist, plain.focal, plain.cx, plain.cy, size[0], size[1],
+                 round(float(overlap), 4))
+    cam.band.update(width_mm=round(float(p[6]), 3), width_swing_mm=round(float(np.hypot(p[7], p[8])), 3),
+                    thickness_mm=round(float(p[9]), 3), thickness_swing_mm=round(float(np.hypot(p[10], p[11])), 3),
+                    edge_round=round(float(p[12]), 2), head_on_outer_face=phase is not None,
+                    head_lean_deg=round(_lean_deg(cam, r_in + t, foot_px, top_px), 1),
+                    compared=round(float((seen & use).sum() / seen.sum()), 2),
+                    shape=shape.round(4).tolist())
+    if miss is not None:
+        cam.band['click_miss_mm'] = round(float(miss.max()), 3)
+    return cam
+
+
+def band_over(photo, cam: Camera, bore_mm: float) -> Image.Image:
+    """The fitted band's edges on the photo: green the finger hole's rim nearer to the viewer, yellow its far rim, red the
+    outside edges. Green and red must run on the band's own edges."""
+    from .trace import _photo
+    im = _photo(photo)
+    draw = ImageDraw.Draw(im)
+    loops = _band_loops([0] * 6 + cam.band['shape'], bore_mm / 2)
+    for loop, colour in ((loops[2], (230, 0, 0)), (loops[-3], (230, 0, 0)), (loops[0], (240, 200, 0)), (loops[-1], (0, 170, 0))):
+        draw.line([tuple(q) for q in cam.project(loop)[0]], fill=colour, width=max(2, im.width // 550))
+    return im

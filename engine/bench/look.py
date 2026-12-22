@@ -18,6 +18,8 @@ import numpy as np
 import trimesh
 from PIL import Image, ImageDraw
 
+from . import finish
+
 SCRIPT = Path(__file__).resolve().parents[2] / 'render' / 'bench_look.py'
 VIEWS = ('photo', 'front', 'top', 'side', 'back', 'under')
 TIMEOUT_S = 600
@@ -62,14 +64,19 @@ def wires_over(photo, cam, chart, wires) -> Image.Image:
 
 
 def gems(stones) -> list[trimesh.Trimesh]:
-    """The stones as cut (table, stars, mains), for `render`: a smooth cone in place of a brilliant looks like glass."""
+    """The stones as cut (table, stars, mains), for `render`: a smooth cone in place of a brilliant looks like glass. Each
+    keeps its stone's name, so an emerald is drawn green."""
     from render import stone_render_mesh
-    return [stone_render_mesh(s) for s in stones]
+    out = [stone_render_mesh(s) for s in stones]
+    for mesh, stone in zip(out, stones):
+        mesh.metadata['material'] = stone.material
+    return out
 
 
 def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', views=VIEWS, size: int = 900,
-           samples: int = 24) -> dict[str, Path]:
-    """gems: trimeshes in place. Raises with Blender's own words when it fails."""
+           samples: int = 24, extras=()) -> dict[str, Path]:
+    """gems: trimeshes in place (`gems`). extras: more bodies in place, (name for finish.material, trimesh): bought parts,
+    enamel, plated areas. Raises with Blender's own words when it fails."""
     from render import SCENE_SCRIPT, find_blender
     out_dir = Path(out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -77,12 +84,17 @@ def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', v
     if not cmd:
         raise RuntimeError('Blender not found: run render/setup.sh, or set BLENDER or JEWELRY_BPY_PYTHON')
     with tempfile.TemporaryDirectory() as tmp:
-        metal.export(f'{tmp}/metal.stl')
-        if len(gems):
-            trimesh.util.concatenate(list(gems)).export(f'{tmp}/gems.stl')
-        job = {'metal': f'{tmp}/metal.stl', 'gems': f'{tmp}/gems.stl' if len(gems) else None, 'camera': cam.to_dict(),
-               'colour': colour, 'views': list(views), 'size': size, 'samples': samples, 'out': str(out_dir),
-               'bounds': metal.bounds.tolist()}
+        by_look: dict[tuple, list] = {(colour, True): [metal]}                 # (material, smooth) -> its meshes
+        for name, mesh, smooth in [(g.metadata.get('material', 'diamond'), g, False) for g in gems] \
+                + [(n, m, True) for n, m in extras]:
+            by_look.setdefault((name, smooth), []).append(mesh)
+        bodies = []
+        for i, ((name, smooth), meshes) in enumerate(by_look.items()):
+            trimesh.util.concatenate(meshes).export(f'{tmp}/{i}.stl')
+            bodies.append({'stl': f'{tmp}/{i}.stl', 'smooth': smooth, 'material': finish.material(name)})
+        bounds = np.array([m.bounds for m in (metal, *(m for _, m in extras))])
+        job = {'bodies': bodies, 'camera': cam.to_dict(), 'views': list(views), 'size': size, 'samples': samples,
+               'out': str(out_dir), 'bounds': [bounds[:, 0].min(0).tolist(), bounds[:, 1].max(0).tolist()]}
         Path(f'{tmp}/look.json').write_text(json.dumps(job), encoding='utf-8')
         args = [str(SCRIPT) if a == str(SCENE_SCRIPT) else a for a in cmd]
         r = subprocess.run([*args, f'{tmp}/look.json'], capture_output=True, text=True, timeout=TIMEOUT_S, check=False)
@@ -126,8 +138,11 @@ def beside_photo(photo, piece, out_dir, views=VIEWS, size: int = 900) -> tuple[I
     colour, out_dir = piece.order.colour, Path(out_dir)
 
     def draw(p, which):
-        metal = trimesh.util.concatenate([p.metal, *(f for _, f in p.findings)]) if p.findings else p.metal
-        return render(metal, gems(p.stones), p.camera, out_dir, colour, views=which, size=size) if which else {}
+        if not which:
+            return {}
+        plain, plated = finish.areas(p.metal, p.plated)
+        return render(plain, gems(p.stones), p.camera, out_dir, colour, views=which, size=size,
+                      extras=[*plated, *p.fills, *((colour, f) for _, f in p.findings)])
     made = draw(as_photographed(piece), [v for v in views if v == 'photo'])
     made |= draw(piece, [v for v in views if v != 'photo'])
     return sheet(photo, made), made

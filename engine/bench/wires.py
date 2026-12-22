@@ -8,17 +8,45 @@ edge that a caster has to clean. Exact parts (bore, seats, bails, posts) are cut
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+import os
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from functools import partial
 
 import numpy as np
 import trimesh
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
-SAMPLES = 400                # points along a wire
+SAMPLES = 400                # points along a wire, at least
+SAMPLE_MM = 0.025            # and never further apart than this: a wire is as round as its samples are close
 SHAPE = 2.2                  # section: 2 = ellipse, higher = squarer
 BAND_CORNER = 0.38           # mm, corner radius of the band's outside edges
 BORE_SPARE = 0.4             # mm of metal inside the finger hole, so that the exact cut leaves no skin
-SLAB = 40                    # grid layers worked at once (memory)
-MAX_CELLS = 120_000_000
+BLOCK = 32                   # the grid is worked in cubes of this many cells, only where metal has a surface
+PINHOLE = 0.005              # mm3: a sealed hollow under this (a ball of 0.2 mm) is where two surfaces nearly
+                             # touched on the grid; it is filled, a larger one is the design's and is refused
+MAX_CELLS = 120_000_000      # cells in those cubes: about four minutes on four cores
+SLAB = 40                    # grid layers worked at once by a dense field (bench.rods)
+
+
+@dataclass(frozen=True, eq=False)
+class Path:
+    """The middle of a wire in space, one row per sample: its place, the direction its height is measured in, half its
+    width and half its height (mm). `fillet` caps the solid's own fillet where this wire meets the ones before it."""
+    xyz: np.ndarray
+    up: np.ndarray
+    half_width: np.ndarray
+    half_height: np.ndarray
+    shape: float = SHAPE
+    fillet: float = np.inf
+    tree: cKDTree = field(init=False, repr=False)
+    radius: float = field(init=False)        # no metal of this wire is further from its middle
+
+    def __post_init__(self):
+        object.__setattr__(self, 'tree', cKDTree(self.xyz))
+        object.__setattr__(self, 'radius', float(np.hypot(self.half_width, self.half_height).max()))
 
 
 @dataclass(frozen=True)
@@ -30,18 +58,55 @@ class Wire:
     width: object = 0.70
     height: object = 0.92
     lift: object = 0.0
-    smooth: float = 0.004        # mm^2 that the curve may leave the traced points by, in all; 0 = exactly through them
+    smooth: float | None = 0.004  # mm^2 that the curve may leave the traced points by, in all; 0 = exactly through
+    #                               them, None = straight from point to point
 
     def curve(self) -> np.ndarray:
-        """SAMPLES rows of s, v, half width, half height, lift."""
+        """Rows of s, v, half width, half height, lift."""
         from scipy.interpolate import splev, splprep
         p = np.asarray(self.points, float)
         if len(p) < 2 or p.shape[1] != 2:
             raise ValueError(f'wire {self.name}: at least two (s, v) points')
-        tck, u = splprep(p.T, s=self.smooth, k=min(3, len(p) - 1))
-        t = np.linspace(0, 1, SAMPLES)
+        along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+        fine = int(np.ceil(along[-1] / SAMPLE_MM)) + 1
+        if self.smooth is None:
+            t, u = np.linspace(0, along[-1], fine), along
+            middle = [np.interp(t, u, q) for q in p.T]
+        else:
+            tck, u = splprep(p.T, s=self.smooth, k=min(3, len(p) - 1))
+            t = np.linspace(0, 1, max(SAMPLES, fine))
+            middle = splev(t, tck)
         rest = [np.interp(t, u, np.broadcast_to(np.asarray(q, float), len(p))) for q in (self.width, self.height, self.lift)]
-        return np.stack([*splev(t, tck), rest[0] / 2, rest[1] / 2, rest[2]], 1)
+        return np.stack([*middle, rest[0] / 2, rest[1] / 2, rest[2]], 1)
+
+    def paths(self, chart) -> list[Path]:
+        c = self.curve()
+        xyz = chart.place(c[:, 0], c[:, 1], c[:, 4])
+        return [Path(xyz, _square_to(xyz, chart.normal(c[:, 0], c[:, 1]), self.name), c[:, 2], c[:, 3])]
+
+
+def _square_to(xyz: np.ndarray, normal: np.ndarray, name: str) -> np.ndarray:
+    """The chart's normals turned square to the wire, so that a wire that rises keeps its height."""
+    t = np.gradient(xyz, axis=0)
+    t /= np.linalg.norm(t, axis=1, keepdims=True)
+    up = normal - (normal * t).sum(1, keepdims=True) * t
+    size = np.linalg.norm(up, axis=1, keepdims=True)
+    if size.min() < 0.1:
+        raise ValueError(f'wire {name}: it runs straight up from the chart at {xyz[size.argmin()].round(2).tolist()}')
+    return up / size
+
+
+def layered(name: str, corners, width: float, height: float, over: float, crown: float, closed: bool = False,
+            drop: float = 0.0) -> list[Wire]:
+    """A rounded wire (width x height) with a narrower one, `over` wide, lying on it: its round top stands `crown` over the
+    wire below, so a line of shadow runs along both sides. The highest point lies `drop` under the chart. Each side
+    between two corners is a wire of its own: a lattice keeps its corners, one long wire would round them."""
+    p = np.asarray(corners, float)
+    ends = np.vstack([p, p[:1]]) if closed else p
+    tall = 2 * crown + 0.1                       # the upper wire's middle lies just inside the lower one
+    return [Wire(f'{name} {i} {part}', (a, b), w, h, lift - drop, 0.0)
+            for i, (a, b) in enumerate(zip(ends[:-1], ends[1:]))
+            for part, w, h, lift in (('under', width, height, -crown - height / 2), ('over', over, tall, -tall / 2))]
 
 
 @dataclass(frozen=True)
@@ -75,55 +140,145 @@ def blend(a, b, k: float):
     return np.minimum(a, b) - np.maximum(k - np.abs(a - b), 0) ** 2 / (4 * k)
 
 
-def _wire_distance(q: np.ndarray, tree, c: np.ndarray, reach: float) -> tuple[np.ndarray, np.ndarray]:
-    """First-order distance to a wire of superellipse section: (rows of q within reach, their distance)."""
-    d, i = tree.query(q[:, :2], distance_upper_bound=reach)
+def _wire_distance(p: np.ndarray, path: Path, reach: float) -> tuple[np.ndarray, np.ndarray]:
+    """First-order distance to a wire of superellipse section: (rows of p within reach, their distance)."""
+    d, i = path.tree.query(p, distance_upper_bound=reach)
     ok = np.isfinite(d)
-    d, w, h, dh = d[ok], c[i[ok], 2], c[i[ok], 3], q[ok, 2] - c[i[ok], 4]
-    g = ((d / w) ** SHAPE + (np.abs(dh) / h) ** SHAPE) ** (1 / SHAPE)
+    d, i = d[ok], i[ok]
+    w, h = path.half_width[i], path.half_height[i]
+    dh = np.abs(((p[ok] - path.xyz[i]) * path.up[i]).sum(1))
+    d = np.sqrt(np.maximum(d * d - dh * dh, 0))
+    g = ((d / w) ** path.shape + (dh / h) ** path.shape) ** (1 / path.shape)
     k1 = np.sqrt((d / w) ** 2 + (dh / h) ** 2) + 1e-6
     k2 = np.sqrt((d / w ** 2) ** 2 + (dh / h ** 2) ** 2) + 1e-6
     return ok, ((g - 1) * k1 / k2).astype(np.float32)
 
 
-def _bounds(chart, curves, base, pad: float) -> np.ndarray:
-    pts = [chart.place(c[:, 0] + a * c[:, 2], c[:, 1] + b * c[:, 2], c[:, 4] + e * c[:, 3])
-           for c in curves for a in (-1, 1) for b in (-1, 1) for e in (-1, 1)]
-    box = [np.stack([np.min([p.min(0) for p in pts], 0), np.max([p.max(0) for p in pts], 0)])] if pts else []
-    box += [base.bounds] if base is not None else []
-    return np.stack([np.min([b[0] for b in box], 0) - pad, np.max([b[1] for b in box], 0) + pad])
+def _box(paths: list[Path], base, pad: float) -> tuple[np.ndarray, np.ndarray]:
+    low = [p.xyz.min(0) - p.radius for p in paths] + ([base.bounds[0]] if base is not None else [])
+    high = [p.xyz.max(0) + p.radius for p in paths] + ([base.bounds[1]] if base is not None else [])
+    if not low:
+        raise ValueError('nothing to build: no wire and no base')
+    return np.min(low, 0) - pad, np.max(high, 0) + pad
+
+
+def _wire_blocks(path: Path, lo: np.ndarray, shape: np.ndarray, side: float, reach: float) -> np.ndarray:
+    """(n, 3) indices of the blocks that hold a place within reach of the wire."""
+    n = int(np.ceil(reach / side))
+    around = np.stack(np.meshgrid(*[np.arange(-n, n + 1)] * 3, indexing='ij'), -1).reshape(-1, 3)
+    own = np.unique(((path.xyz - lo) // side).astype(int), axis=0)
+    near = np.unique((own[:, None] + around).reshape(-1, 3), axis=0)
+    near = near[((near >= 0) & (near < shape)).all(1)]
+    d, _ = path.tree.query(lo + (near + 0.5) * side, distance_upper_bound=reach + side * np.sqrt(3) / 2)
+    return near[np.isfinite(d)]
+
+
+def _base_blocks(base, lo: np.ndarray, shape: np.ndarray, side: float) -> np.ndarray:
+    """(n, 3) indices of the blocks that the base's surface may run through: a corner lies near it."""
+    axes = [a + side * np.arange(n + 1) for a, n in zip(lo, shape)]
+    d = np.abs(base.distance(np.stack(np.meshgrid(*axes, indexing='ij'), -1)))
+    for k in range(3):
+        d = np.minimum(np.take(d, range(shape[k]), k), np.take(d, range(1, shape[k] + 1), k))
+    return np.argwhere(d < 1.5 * side * np.sqrt(3) / 2)
+
+
+def _tiles(p: np.ndarray, side: float) -> tuple[np.ndarray, np.ndarray, float]:
+    """The places p sorted into cubes: (cube of each place, the cubes' middles, half a cube's diagonal)."""
+    lo = p.min(0)
+    index = ((p - lo) / side).astype(int)
+    shape = index.max(0) + 1
+    middles = lo + (np.stack(np.unravel_index(np.arange(shape.prod()), shape), 1) + 0.5) * side
+    return np.ravel_multi_index(tuple(index.T), shape), middles, side * np.sqrt(3) / 2
+
+
+def _field(p: np.ndarray, paths: list[Path], base, fillet: float, step: float) -> np.ndarray:
+    """The distance to the piece at the places p (n, 3), exact where it is under 2 steps."""
+    w = np.full(len(p), 9.0, np.float32)
+    tile, middles, half_diagonal = _tiles(p, 4 * step)
+    for path in paths:
+        reach = path.radius + fillet + 2 * step
+        # only cubes inside the wire's own box can be within reach: the answer is the same, far sooner
+        far = reach + half_diagonal
+        near = ((middles >= path.xyz.min(0) - far) & (middles <= path.xyz.max(0) + far)).all(1)
+        near[near] = np.isfinite(path.tree.query(middles[near], distance_upper_bound=far)[0])
+        rows = np.flatnonzero(near[tile])
+        ok, dw = _wire_distance(p[rows], path, reach)
+        rows = rows[ok]
+        w[rows] = blend(w[rows], dw, min(fillet, path.fillet))
+    d = w if base is None else blend(base.distance(p).astype(np.float32), w, fillet)
+    tiny = 1e-3 * step
+    d[np.abs(d) < tiny] = tiny        # a surface through a grid point makes slivers that weld into bare edges
+    return d
+
+
+def _block_field(p: np.ndarray, distance, step: float) -> np.ndarray | None:
+    """The distance on a block's grid: at every second point first, then at all points of the double cells that the
+    surface can reach. Elsewhere only the sign counts. None: no surface in this block."""
+    coarse = distance(p[::2, ::2, ::2].reshape(-1, 3)).reshape((BLOCK // 2 + 1,) * 3)
+    fine = np.abs(coarse) < 3 * step          # a surface point has a corner of its double cell within 1.8 steps
+    for k in range(3):
+        fine = np.repeat(np.take(fine, range(BLOCK // 2), k) | np.take(fine, range(1, BLOCK // 2 + 1), k), 2, k)
+    if not fine.any():
+        return None
+    for k in range(3):
+        fine = np.insert(fine, BLOCK, False, k) | np.insert(fine, 0, False, k)
+    half = np.arange(BLOCK + 1) // 2
+    d = coarse[np.ix_(half, half, half)]
+    d[fine] = distance(p[fine])
+    return d if d.min() < 0 < d.max() else None
+
+
+def _block_surface(job, lo, step: float, paths, base, fillet: float):
+    """Marching cubes in one block: (vertices, faces, a number per vertex that the next block gives it too)."""
+    from skimage.measure import marching_cubes
+    block, near = job
+    first = np.array(block) * BLOCK
+    axes = [a + step * np.arange(i, i + BLOCK + 1) for a, i in zip(lo, first)]
+    distance = partial(_field, paths=[paths[i] for i in near], base=base, fillet=fillet, step=step)
+    d = _block_field(np.stack(np.meshgrid(*axes, indexing='ij'), -1), distance, step)
+    if d is None:
+        return None
+    v, f, _, _ = marching_cubes(d, 0)
+    whole = np.round(v)
+    on_grid = np.abs(v - whole) < 1e-4       # a vertex lies on one grid edge, which numbers it: no tolerance needed
+    edge = 2 * first + np.where(on_grid, 2 * whole, 2 * np.floor(v) + 1).astype(np.int64)
+    return lo + (first + v) * step, f, edge @ np.array([1, 1 << 20, 1 << 40])
+
+
+def _joined(pieces) -> trimesh.Trimesh:
+    """The blocks' surfaces as one mesh, each shared vertex once."""
+    _, first, same = np.unique(np.concatenate([k for _, _, k in pieces]), return_index=True, return_inverse=True)
+    start = np.cumsum([0] + [len(k) for _, _, k in pieces])
+    faces = same[np.concatenate([f + a for (_, f, _), a in zip(pieces, start)])]
+    return trimesh.Trimesh(np.concatenate([v for v, _, _ in pieces])[first], faces, process=False)
 
 
 def solid(chart, wires, base=None, fillet: float = 0.12, step: float = 0.05) -> trimesh.Trimesh:
     """One closed mesh of the wires and the base, facets about `step` mm. Raises when it is not one closed body: a wire
-    that touches nothing falls off in the flask."""
-    from scipy.spatial import cKDTree
-    curves = [w.curve() for w in wires]
-    lo, hi = _bounds(chart, curves, base, 3 * step + fillet)
-    axes = [np.arange(a, b + step, step, dtype=np.float32) for a, b in zip(lo, hi)]
-    shape = [len(a) for a in axes]
-    if np.prod(shape) > MAX_CELLS:
-        raise ValueError(f'{np.prod(shape):,} grid cells: use a larger step than {step} mm')
-    trees = [cKDTree(c[:, :2]) for c in curves]
-    reach = [c[:, 2].max() + 4 * fillet + 4 * step for c in curves]
-    field = np.empty(shape, np.float32)
-    top = max([(c[:, 4] + c[:, 3]).max() for c in curves], default=0) + max(reach, default=0)
-    low = min([(c[:, 4] - c[:, 3]).min() for c in curves], default=0) - max(reach, default=0)
-    for i in range(0, shape[0], SLAB):
-        p = np.stack(np.meshgrid(axes[0][i:i + SLAB], *axes[1:], indexing='ij'), -1)
-        d = base.distance(p).astype(np.float32) if base is not None else np.full(p.shape[:-1], 9.0, np.float32)
-        q = chart.read(p)
-        near = (q[..., 2] < top) & (q[..., 2] > low)
-        qn, w = q[near], np.full(int(near.sum()), 9.0, np.float32)
-        for c, tree, r in zip(curves, trees, reach):
-            ok, dw = _wire_distance(qn, tree, c, r)
-            w[ok] = blend(w[ok], dw, fillet)
-        d[near] = blend(d[near], w, fillet) if base is not None else w
-        field[i:i + SLAB] = d
-    return surface(field, lo, step, [w.name for w in wires])
+    that touches nothing falls off in the flask. Only the blocks of the grid that hold a surface are worked out, so time
+    and memory follow the metal, not the size of the piece."""
+    paths = [p for w in wires for p in w.paths(chart)]
+    lo, hi = _box(paths, base, 3 * step + fillet)
+    side = BLOCK * step
+    shape = np.ceil((hi - lo) / side).astype(int)
+    blocks = {tuple(b): [] for b in (_base_blocks(base, lo, shape, side) if base is not None else ())}
+    for i, path in enumerate(paths):
+        for b in _wire_blocks(path, lo, shape, side, path.radius + fillet + 2 * step):
+            blocks.setdefault(tuple(b), []).append(i)
+    if len(blocks) * BLOCK ** 3 > MAX_CELLS:
+        raise ValueError(f'{len(blocks) * BLOCK ** 3:,} grid cells: use a larger step than {step} mm')
+    work = partial(_block_surface, lo=lo, step=step, paths=paths, base=base, fillet=fillet)
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        pieces = [q for q in pool.map(work, sorted(blocks.items())) if q is not None]
+    return one_body(_without_pinholes(_joined(pieces)), [w.name for w in wires])
 
 
 def surface(field: np.ndarray, lo, step: float, names=()) -> trimesh.Trimesh:
+    """The skin of a distance field as ONE closed body, or it raises."""
+    return one_body(skin(field, lo, step), names)
+
+
+def skin(field: np.ndarray, lo, step: float) -> trimesh.Trimesh:
     """The closed skin where a distance field is zero; `lo` is the place of its first grid point."""
     from skimage.measure import marching_cubes
     tiny = 1e-3 * step
@@ -132,17 +287,52 @@ def surface(field: np.ndarray, lo, step: float, names=()) -> trimesh.Trimesh:
     m = trimesh.Trimesh(v + lo, f[:, ::-1], process=False)
     if m.volume < 0:
         m.invert()
-    return one_body(m, names)
+    return m
+
+
+def _bodies(m: trimesh.Trimesh) -> list[tuple[float, np.ndarray]]:
+    """Volume (negative: a hollow) and middle of each separate closed surface, the largest first."""
+    a, b, c = m.faces.T
+    links = coo_matrix((np.ones(2 * len(a), bool), (np.r_[a, b], np.r_[b, c])), shape=(len(m.vertices),) * 2)
+    n, of_vertex = connected_components(links, directed=False)
+    xyz, of_face = m.vertices, of_vertex[a]
+    volume = np.bincount(of_face, (xyz[a] * np.cross(xyz[b], xyz[c])).sum(1), n) / 6
+    middle = np.stack([np.bincount(of_vertex, q, n) for q in xyz.T], 1) / np.bincount(of_vertex, minlength=n)[:, None]
+    return [(volume[i], middle[i]) for i in np.argsort(-np.abs(volume))]
+
+
+def _without_pinholes(m: trimesh.Trimesh) -> trimesh.Trimesh:
+    """The mesh without the surfaces of sealed hollows too small to be anything but the grid's own (PINHOLE)."""
+    a, b, c = m.faces.T
+    links = coo_matrix((np.ones(2 * len(a), bool), (np.r_[a, b], np.r_[b, c])), shape=(len(m.vertices),) * 2)
+    n, of_vertex = connected_components(links, directed=False)
+    of_face = of_vertex[a]
+    volume = np.bincount(of_face, (m.vertices[a] * np.cross(m.vertices[b], m.vertices[c])).sum(1), n) / 6
+    drop = ((volume < 0) & (volume > -PINHOLE))[of_face]
+    if not drop.any():
+        return m
+    out = trimesh.Trimesh(m.vertices, m.faces[~drop], process=False)
+    out.remove_unreferenced_vertices()
+    return out
+
+
+def _closed(faces: np.ndarray) -> bool:
+    """Every edge belongs to exactly two faces."""
+    edges = np.sort(np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), 1)
+    number = np.sort(edges[:, 0].astype(np.int64) * (int(faces.max()) + 1) + edges[:, 1])
+    first, second = number[::2], number[1::2]
+    return len(first) == len(second) and bool((first == second).all() and (first[1:] != second[:-1]).all())
 
 
 def one_body(m: trimesh.Trimesh, names=()) -> trimesh.Trimesh:
-    if not m.is_watertight:
+    if not _closed(m.faces):
         raise ValueError('the solid is not closed')
-    parts = m.split(only_watertight=False)
-    if len(parts) > 1:
-        loose = [f'{abs(p.volume):.2f} mm3 at {p.centroid.round(1).tolist()}' for p in
-                 sorted(parts, key=lambda p: -abs(p.volume))[1:]]
-        raise ValueError(f'{len(parts)} separate bodies: joint missing at {"; ".join(loose[:5])} (wires {", ".join(names)})')
+    bodies = _bodies(m)
+    say = lambda some: '; '.join(f'{abs(v):.2f} mm3 at {c.round(1).tolist()}' for v, c in some[:5])
+    if hollow := [q for q in bodies if q[0] < 0]:
+        raise ValueError(f'{len(hollow)} sealed hollows, open a drain into each: {say(hollow)}')
+    if len(bodies) > 1:
+        raise ValueError(f'{len(bodies)} separate bodies: joint missing at {say(bodies[1:])} (wires {", ".join(names)})')
     return m
 
 
