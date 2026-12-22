@@ -20,6 +20,7 @@ import castability
 import export
 import final_check
 import weight
+from bench import machines
 from cad import quality
 
 
@@ -60,7 +61,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
-    cast = castability.analyse(metal.triangles, kind=order.kind, karat=karat)[0]
+    cast, field = castability.analyse(metal.triangles, kind=order.kind, karat=karat)
     qual = quality.gate(metal, list(stones), kind=order.kind, karat=karat)
     meta = {'design': order.design, 'metal': order.metal, 'cast_bodies': order.bodies}
     if order.inner_diameter_mm:
@@ -87,5 +88,6 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),
            'files': {k: str(v) for k, v in files.items() if isinstance(v, (str, Path))}}
+    rep['machines'] = machines.table(metal, order, field)       # advice per machine: `castable` does not depend on it
     (out_dir / 'sign_off.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
     return rep
