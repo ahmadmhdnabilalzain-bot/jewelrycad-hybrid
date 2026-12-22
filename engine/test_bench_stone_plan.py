@@ -38,6 +38,14 @@ def test_seats_built_for_the_order_pass() -> None:
     assert after['casting'] is None and any('set stones' in s for s in after['steps']), after
 
 
+def test_each_kind_of_stone_gets_its_way_tool_allowance_and_limits() -> None:
+    before, after = _plan(True, True)['rows'][0], _plan(False, False)['rows'][0]
+    assert before['count'] == 1 and before['set'] == 'before casting' and before['seat_allowance_mm'] == 0.03, before
+    assert '630 C' in before['heat'] and 'tweezers' in before['tool'], before
+    assert after['set'] == 'after casting' and 'bur' in after['tool'] and after['seat_allowance_mm'] == 0.0, after
+    assert after['why'] and '1 %' in after['shrinkage'], after
+
+
 def test_bench_set_seats_are_refused_for_casting_in_place() -> None:
     wrong = _plan(False, True)
     assert wrong['problems'] and wrong['casting'] is None, wrong

@@ -26,6 +26,15 @@ import stone_policy
 CLIP_SHARE = 0.005          # stone volume inside metal: above this the stone does not press into a printed seat
 HOLE_R, HOLE_LEN = 0.12, 0.35       # mm: the investment's way to the culet, probed just under it
 GAP_SLACK = 0.002           # mm
+SHRINK = ('the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on '
+          'request (export shrink_factor)')
+BENCH_TOOL = {      # what the setter cuts the seat with, bur diameter against the stone's
+    'prong': '90 degree bearing bur, about 0.4 x stone (SPB-015, SPB-017), a third into each prong (SPB-002)',
+    'pave': 'setting bur of the stone size, or slightly under (PV012, PV-036)',
+    'cluster': '90 degree bearing bur, about 0.4 x stone (SPB-015, SPB-017), a third into each shared prong (SPB-002)',
+    'bezel': 'setting bur of the stone size, then the lip is pushed over (BZ-023)',
+}
+PRINT_TOOL = 'tweezers: the stone is pressed into its seat in the print before investing (CIP-035); no bur'
 
 
 def kind(stone, ordered: str) -> str:
@@ -104,16 +113,43 @@ def _after_problems(man, stones) -> list[str]:
     return out
 
 
+def _heat(rule: dict) -> str:
+    if not rule['cast_in_place']:
+        return 'the stone never sees the flask: it is set after casting'
+    casting = rule['casting']
+    return f"burnout {casting['burnout_max_c']} C max (ST-E07), flask {casting['flask_max_c']} C max at the pour (CIP-014)"
+
+
+def rows(known, rules: list[dict]) -> list[dict]:
+    """One line per kind of stone set (known: (stone, kind) pairs): how many, which way and why, what holds it, the tool and the seat allowance."""
+    out: dict[tuple, dict] = {}
+    for (stone, name), rule in zip(known, rules):
+        key = (stone.shape, tuple(np.round(stone.dims, 2).tolist()), stone.setting, name)
+        if key in out:
+            out[key]['count'] += 1
+            continue
+        before = rule['cast_in_place']
+        out[key] = {
+            'kind': stone_policy.STONE_TYPES[name]['name'], 'shape': stone.shape, 'size_mm': list(key[1]), 'count': 1, 'setting': stone.setting,
+            'set': 'before casting' if before else 'after casting',
+            'why': rule['notes'] or ['set after casting: works for every stone, size and setting'],
+            'tool': PRINT_TOOL if before else BENCH_TOOL.get(stone.setting, 'setting bur of the stone size (PV012)'),
+            'seat_allowance_mm': rule['seat_params']['fit_mm'], 'heat': _heat(rule), 'shrinkage': SHRINK,
+        }
+    return list(out.values())
+
+
 def plan(metal, stones, stone_type: str, karat: int, colour: str, before_casting: bool) -> dict:
     """The stone plan of a piece; metal: the trimesh that is delivered."""
     if stone_type not in stone_policy.STONE_TYPES:
         raise ValueError(f'the order names no known stone: {stone_type!r}; known: {sorted(stone_policy.STONE_TYPES)}')
     if not stones:
-        return {'stone_type': None, 'cast_in_place': False, 'problems': [], 'casting': None, 'steps': [], 'notes': []}
+        return {'stone_type': None, 'cast_in_place': False, 'rows': [], 'problems': [], 'casting': None, 'steps': [],
+                'notes': []}
     kinds = [kind(s, stone_type) for s in stones]
     unknown = sorted({k for k in kinds if k not in stone_policy.STONE_TYPES})
     if unknown and before_casting:
-        return {'stone_type': stone_type, 'cast_in_place': True, 'casting': None, 'steps': [], 'notes': [],
+        return {'stone_type': stone_type, 'cast_in_place': True, 'rows': [], 'casting': None, 'steps': [], 'notes': [],
                 'problems': [f'no rule says that {k} survives the flask: set it after casting' for k in unknown]}
     known = [(s, k) for s, k in zip(stones, kinds) if k not in unknown]
     rules = [rules_for(s, k, karat, colour, before_casting) for s, k in known]
@@ -124,6 +160,7 @@ def plan(metal, stones, stone_type: str, karat: int, colour: str, before_casting
     if not before_casting and not unknown and all(rules_for(s, k, karat, colour)['cast_in_place'] for s, k in known):
         notes.append('these stones could also be cast in place: that needs seats cut for it (before_casting=True)')
     return {'stone_type': stone_type, 'cast_in_place': before_casting, 'problems': problems,
+            'rows': rows(known, rules),
             'casting': None if problems else factory_notes.casting_schedule(rules),
             'steps': list(dict.fromkeys(step for r in rules for step in r['deliverables']['factory_steps'])),
             'notes': notes}

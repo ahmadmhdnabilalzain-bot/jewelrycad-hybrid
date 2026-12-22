@@ -43,9 +43,12 @@ def _stones(plan: dict, order) -> list[str]:
     if not plan['stone_type']:
         return []
     way = 'BEFORE casting, in the printed pattern' if plan['cast_in_place'] else 'AFTER casting, by the setter'
-    schedule = [f'- {k.replace("_", " ")}: {v}' for k, v in (plan['casting'] or {}).items()]
-    return ['', '## Stones', '', f'{stone_policy.STONE_TYPES[order.stone]["name"]} unless the stone table names another '
-            f'kind. Set {way}.', '', *(f'{i}. {step}' for i, step in enumerate(plan['steps'], 1)),
+    schedule = [f'- {k.replace("_", " ")}: {v}' for k, v in (plan['casting'] or {}).items() if not isinstance(v, list)]
+    table = [f'| {r["count"]} | {r["kind"]} | {r["shape"]} {" x ".join(f"{d:g}" for d in r["size_mm"])} | {r["setting"]} | '
+             f'{r["tool"]} | {r["heat"]} |' for r in plan['rows']]
+    return ['', '## Stones', '', f'{stone_policy.STONE_TYPES[order.stone]["name"]} unless the table names another '
+            f'kind. Set {way}.', '', '| How many | Stone | Cut, mm | Setting | Tool | Heat |', '|---|---|---|---|---|---|',
+            *table, '', *(f'{i}. {step}' for i, step in enumerate(plan['steps'], 1)),
             *(['', *schedule] if schedule else []), '', *(f'- {n}' for n in plan['notes'])]
 
 
