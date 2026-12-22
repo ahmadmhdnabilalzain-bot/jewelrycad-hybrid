@@ -1314,5 +1314,12 @@
    "specks_dropped_mm3": 0.0
   }
  },
- "lightweight_reason": null
+ "lightweight_reason": null,
+ "judged": {
+  "by": "card agent/JUDGE.md, 3 fresh readers, round 2",
+  "same_piece": false,
+  "yes": 0,
+  "of": 3,
+  "worst": "face scrollwork unreadable (2 of 3 readers name it first); shoulder beasts read as thin hoops with loose balls"
+ }
 }
