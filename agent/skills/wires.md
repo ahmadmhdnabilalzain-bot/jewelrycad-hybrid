@@ -1,6 +1,6 @@
 # Skill: scrolls, vines and openwork from a photo
 
-Tools: `bench.trace`, `bench.wires`, `bench.look`. Worked example: `examples/scroll_ring.py`.
+Tools: `bench.trace`, `bench.wires`, `bench.look`. Worked example: `pieces/rg230/build.py`.
 
 1. **List the wires** on an enlarged photo and give each a letter. A wire runs from joint to tip; a new wire starts where
    a line leaves another. Note which passes over which.
