@@ -138,6 +138,17 @@ def test_bars_in_space_keep_their_gauge_and_join():
         raise AssertionError('claws that hold on to nothing were accepted')
 
 
+def test_bars_that_run_into_each_other_do_not_swell():
+    line = [(0, 0, -3), (0, 0, 0), (0, 0, 3)]
+    alone = rods.solid([rods.Rod('bar', line, 1.0)], step=.05)
+    stack = rods.solid([rods.Rod('bar', line, 1.0), rods.Rod('half', line[1:], 1.0), rods.Rod('ball', line[1:2], 1.0),
+                        rods.Rod('again', line[:2], 1.0)], fillet=.3, step=.05)
+    assert abs(np.ptp(stack.bounds, 0)[0] - np.ptp(alone.bounds, 0)[0]) < .01, np.ptp(stack.bounds, 0)
+    cross = rods.solid([rods.Rod('bar', line, 1.0), rods.Rod('arm', [(0, 0, 0), (3, 0, 0)], 1.0)], fillet=.3, step=.05)
+    corner = np.linalg.norm(cross.vertices - (.5, 0, .5), axis=1).min()      # the corner itself is filled by 0.06 to 0.12
+    assert .05 < corner < .15, corner
+
+
 def test_a_screw_post_is_a_closed_part_with_a_thread():
     post = rods.threaded_post(.9, -4, -14, pitch=.25)
     assert post.is_watertight and post.volume > 0
@@ -177,6 +188,9 @@ def test_sign_off_passes_a_sound_ring_and_stops_a_thin_or_wrong_one():
         assert good['castable'], good['failing']
         assert good['stone_plan']['stone_type'] == 'cz' and not good['stone_plan']['problems'], good['stone_plan']
         assert '18R' in good['files']['stl'], good['files']['stl']
+        assert good['machines']['measures']['size_mm'], good['machines']
+        assert good['machines']['printers']['asiga_max_x27']['answer'] in ('yes', 'no')
+        assert set(good['machines']['casting_process']) == {'resin', 'wax'} and good['machines']['casters']
         small = checklist.sign_off(metal, gems, checklist.Order('ring', inner_diameter_mm=18.2), f'{d}/size')
         assert not small['castable'] and any('ring.size' in f for f in small['failing']), small['failing']
         from final_check import ReadStones
@@ -185,6 +199,25 @@ def test_sign_off_passes_a_sound_ring_and_stops_a_thin_or_wrong_one():
         thin, stones = _finished(width=.55)
         weak = checklist.sign_off(thin, stones, order, f'{d}/thin')
         assert not weak['castable'] and any('band.width' in f for f in weak['failing']), weak['failing']
+
+
+def _two_rings(apart_mm: float):
+    import manifold3d as m3d
+
+    from cad.bracelets.model import Piece
+    section = m3d.CrossSection.circle(0.6, 24).translate((1.8, 0))  # tight links: the escape search reaches 2.5 mm
+    ring_a = m3d.Manifold.revolve(section, 72)
+    ring_b = ring_a.rotate((90, 0, 0)).translate((apart_mm, 0, 0))
+    return Piece('chain', [('a', ring_a), ('b', ring_b)], 180.0, 180.0, links=[('a', 'b')])
+
+
+def test_a_bracelet_is_signed_off_only_with_links_that_hold():
+    order = checklist.Order('bracelet', bodies=2, length_mm=180.0)
+    assert checklist.assembly_failures(order, _two_rings(1.8)) == [], 'two interlinked rings were refused'
+    loose = checklist.assembly_failures(order, _two_rings(12.0))
+    assert any('comes away' in f for f in loose), loose
+    assert 'not measured' in checklist.assembly_failures(order, None)[0]
+    assert checklist.assembly_failures(checklist.Order('bracelet', bangle=True), None) == []
 
 
 if __name__ == '__main__':

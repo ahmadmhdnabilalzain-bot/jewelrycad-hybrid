@@ -45,6 +45,8 @@ Finish the simple piece on the bench now if it is within an hour; do not start a
 - **The weight as cast** of each: grams of gold for the ordered karat from the written file, the stones' weight apart, and
   the total. With it the grams after polishing, and the gold to melt with its feeders, each marked as an estimate with its
   source.
+  **How (session 13):** `from bench import versions; versions.two_versions(piece, out_dir)` writes `standard/` (the
+  piece as built), `lightweight/` (or the reason why not) and `versions.json`; the exam calls the same code.
 - **The machines:** see below. "Castable" without a machine is not an answer.
 - **The stones:** cubic zirconia unless the order says otherwise, set before or after casting, and why.
 
@@ -69,8 +71,9 @@ chosen way needs. The factory page of the spec sheet says it step by step.
 
 ## Rules
 
-As brief 20: numbers from the photo or a named rule; the judge never built it; sheets of these photos stay out of git
-(they belong to others: `sign_off.json`, `build.py` and `NOTES.md` are committed, `sheet.jpg` is not, for CB pieces);
-no paid call, no workflow run. New techniques become tested functions in `engine/bench/` and a skill page.
+As brief 20: numbers from the photo or a named rule; the judge never built it; this repository is public
+and the hard set's designs and photos belong to others, so for CB pieces only `sign_off.json` and `NOTES.md` (what worked,
+what did not, in words) are committed. `build.py`, traces and pictures stay in the session until the owner decides where
+they are kept. The technique itself, without the design, is committed as a tool and a skill page. No paid call, no workflow run. New techniques become tested functions in `engine/bench/` and a skill page.
 
 **Ends when** the whole hard set is signed off in both versions and an independent judge calls every piece the same piece.

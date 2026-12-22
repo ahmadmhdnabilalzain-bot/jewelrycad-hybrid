@@ -103,6 +103,12 @@ def size_failures(piece: Piece) -> list[str]:
     return []
 
 
+def assembly_failures(piece: Piece) -> list[str]:
+    """What the caster and the wearer need of the separate bodies: whole, apart, all joined, none comes away."""
+    broken = body_failures(piece)
+    return broken or clearance_failures(piece) + connection_failures(piece) + link_failures(piece)
+
+
 def grade_stones(piece: Piece, design: Design) -> dict:
     """{'pass', 'placed', 'expected', 'problems'}, the shape verify.cad_stone_seats reads. Every stone read is placed (a line bracelet repeats identical links to the ordered length, so its count
     follows the length) and sits in a real seat (cad.quality.stone_checks on the cast metal)."""
@@ -124,12 +130,11 @@ def grade_stones(piece: Piece, design: Design) -> dict:
 
 def _measure(piece: Piece, design: Design) -> tuple[list[str], dict | None]:
     """(every failure, the stone grading); a broken body stops the measuring."""
-    bad = body_failures(piece)
-    if bad:
-        return bad, None
+    broken = body_failures(piece)
+    if broken:
+        return broken, None
     stones = grade_stones(piece, design)
-    bad = clearance_failures(piece) + connection_failures(piece) + link_failures(piece) + size_failures(piece)
-    return bad + stones["problems"], stones
+    return assembly_failures(piece) + size_failures(piece) + stones["problems"], stones
 
 
 def failures(piece: Piece, design: Design) -> list[str]:

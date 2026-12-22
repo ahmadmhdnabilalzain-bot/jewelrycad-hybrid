@@ -2,6 +2,7 @@
 `uv run python engine/cad/test_freeform_blemish.py`"""
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 # this folder must not shadow the standard library (cad/types.py vs `types`)
@@ -88,6 +89,16 @@ def test_pits_fail():
 
 def test_beads_fail():
     _fails(_marked(lambda d: 0.3 * np.sqrt(np.clip(1 - (d / 0.4) ** 2, 0, 1))), "bead")
+
+
+def test_a_stones_exact_seat_is_no_blemish_but_a_pit_elsewhere_still_is():
+    """Seen on rg193: prong heads the sketch never had read as 90 mm2 of blemishes."""
+    pitted = _marked(lambda d: -0.6 * np.exp(-(d / 0.25) ** 2))
+    places = [(MAJOR + MINOR) * np.array([np.cos(t), np.sin(t), 0.0]) for t in (0.3, 1.9, 4.0)]
+    stones = [SimpleNamespace(position=p, direction=p / np.linalg.norm(p), size_mm=(1.0,)) for p in places]
+    assert B.check(pitted, _band(), stones)["pass"]
+    one_missing = B.check(pitted, _band(), stones[:1])
+    assert not one_missing["pass"] and one_missing["patches"] == 2, one_missing
 
 
 def test_without_a_sketch_nothing_is_graded():
