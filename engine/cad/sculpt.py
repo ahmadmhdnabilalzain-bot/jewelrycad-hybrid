@@ -1561,6 +1561,23 @@ def _classify_on_copy(tm: trimesh.Trimesh, frame, man):
     return concealed[near], side[near]
 
 
+def _castability_worse(solid: trimesh.Trimesh, opened: trimesh.Trimesh, ring: bool) -> tuple[bool, dict]:
+    """Whether the opened figure fails a castability check the solid one passes (lighten's rule), each read from
+    exactly the triangles its STL holds (float32, same order). Near the feeder limit the count moves with the last
+    bits and the face order: a reading of the in-memory solid gave CB05 'warn' where its file failed with 18.
+    Returns (worse, both verdicts)."""
+    import castability
+    import lighten
+
+    def verdict(mesh: trimesh.Trimesh) -> dict:
+        tris = np.asarray(mesh.vertices, np.float32)[np.asarray(mesh.faces)].astype(np.float64)
+        rep, _ = castability.analyse(tris, kind="ring" if ring else None)
+        return {"verdict": rep["verdict"], "checks": {n: c.get("verdict") for n, c in rep["checks"].items()}}
+
+    before, after = verdict(solid), verdict(opened)
+    return lighten.castability_regression(before, after), {"solid": before["checks"], "opened": after["checks"]}
+
+
 def open_heavy_back(mesh: trimesh.Trimesh, karat: int, ring: bool) -> tuple[trimesh.Trimesh, dict]:
     """Open a heavy figure from its concealed side to save gold (KNOWDATA-08; GROUP_figurative §4.5): the finger
     side of a ring, the flat back of anything else. lighten.open_back keeps the karat's recommended wall (1.25 mm in
@@ -1573,11 +1590,13 @@ def open_heavy_back(mesh: trimesh.Trimesh, karat: int, ring: bool) -> tuple[trim
     field_ = lighten.prepare(mesh, "ring" if ring else None, pitch=pitch, classify=_classify_on_copy)
     res = lighten.lighten(field_, "open_back", karat=f"{karat}k", version="recommended")
     opened = not res.checks.get("fallback") and res.volume_mm3 < res.volume_in_mm3
-    rejected = opened and not lighten._cast_ok(field_, res)  # the gate lighten.versions() uses
+    scooped = lighten.to_trimesh(res.manifold) if opened else None
+    rejected, verdicts = _castability_worse(mesh, scooped, ring) if opened else (False, None)
     opened = opened and not rejected
-    report = {"opened": opened, "rejected_for_castability": rejected, "wall_floor_mm": res.params["wall"], "least_wall_mm": res.checks.get("min_wall_mm"),
+    report = {"opened": opened, "rejected_for_castability": rejected, "castability": verdicts,
+              "wall_floor_mm": res.params["wall"], "least_wall_mm": res.checks.get("min_wall_mm"),
               "saved_frac": round(res.saved_frac, 3) if opened else 0.0, "checks": res.checks}
-    return (lighten.to_trimesh(res.manifold) if opened else mesh), report
+    return (scooped if opened else mesh), report
 
 
 class Sculpt:

@@ -14,22 +14,29 @@ Its page is [sculpting](sculpting.md).
 3. **Block out in few large forms** (`Limb` for trunk, neck, legs; `Ball` for skull and joints) at a step of 0.08 mm.
    `figure.place` turns a pixel into mm once you state one coordinate, usually how far sideways the part lies. Look from the
    photo's camera and from four free sides: the free sides show legs that float and bodies that are too fat.
-4. **Model the head on its own,** in its own frame (nose forwards, unit = half the skull), both sides mirrored, and set it
-   with `figure.pose` from named landmarks. Judge it large and alone before it goes on the neck. Order: skull, cheeks,
-   muzzle, nose bridge, whisker pads, jaw; then sockets cut; then eyeballs; then the forehead with the brow over the eyes;
-   then lines, nostrils and ears.
+4. **Model the head on its own,** in its own frame (nose forwards, mm), and set it with `figure.pose` from named landmarks.
+   Read the corners on the photo in pairs (both ears, both ends of the brow, both sides of the nose): the turn is right when
+   a pair comes out alike. Every landmark within 3 px (0.12 mm) before you model anything.
+   **Build it from planes, not balls:** `forms.Facets`, one cell each for the cheeks, the muzzle block, the bridge, nose,
+   jaw and ears, from corner points (`Facets.around`) or planes. Then the forehead over them as one smooth form, cut off by
+   planes under the brow. Then an almond socket with a flat floor and a round eyeball that leaves its corners open.
+   Judge it large and alone beside the photo, and from the front, the side and three quarters, before it goes on the neck.
 5. **Crisp is a choice of blend.** Flesh into flesh 0.3 to 0.5 mm. One form lying over another (brow over eye, toe beside
    toe, paw on rock) 0.10 to 0.15. Never under twice the grid step: the edge gets saw teeth. A finished head is one tuple
    of strokes, so that joining it to the neck does not soften the face.
+   `Facets` have an edge radius of their own: 0.05 to 0.15 for an edge that must read, 0.3 to 0.45 where two planes should
+   flow into each other. A plane cut (`Half`) leaves about 0.85 of its blend as radius where it meets the form squarely.
 6. **Lines are carved last,** from the photo: `figure.on_surface` lays the traced pixels on the clay, a thin `Limb` cuts
    them. A line under 0.2 mm wide does not survive print and polish; make it 0.25 or leave it out and say so.
 7. **Openings** are cut along the line of sight (`figure.through`), so their outline is the photo's own. Leave 1.0 mm of
-   metal round them.
+   metal round them. A hollow that opens to the finger goes through the finger hole's own wall, or a skin stays across it.
 8. **Paws:** one limb per toe with a raised knuckle, a ball at the last joint, a claw that hooks down into the band. The
    claw is at least 0.35 mm at its root and ends inside metal, never as a free needle.
 9. **Hand over under 600,000 faces:** build at 0.045 mm, then let the facets leave the clay by 0.0015 mm (`FACET`).
 10. **Finger hole, seats, beads** are cut afterwards by exact CAD (`seats`, `wires.finger_hole`), never in clay.
-11. **Measure the inside too:** `figure.compare_lines` for traced creases, `landmark_table` for eyes, nose, elbows. A mean
+11. **Two colours:** keep the figure's strokes in a list of their own; that list grown by 0.05 mm is the plated area
+    (`Piece.plated`). The picture then shows white on rose; the casting is still one.
+12. **Measure the inside too:** `figure.compare_lines` for traced creases, `landmark_table` for eyes, nose, elbows. A mean
     distance only counts when it is well under `chance_mm`. A good number is not a good face: look at it.
 
 Mistakes already made:
@@ -44,4 +51,21 @@ Mistakes already made:
 - `export.Stone.position` is the middle of the girdle, not its lower edge: 0.026 mm too low buried 1.3 % of each stone.
 - A toe that only grazes the band shuts in a speck of nothing and the solid is refused: press it in deeper.
 
-Not solved: planes. Strokes of this kind give round, inflated muscles; a polished cat needs flat planes that meet in edges.
+- The head made of balls read as inflated whatever the blends were. The same landmarks in planes read as a cat at once.
+- A whole cell with one small edge radius reads as folded paper, a large one as a cushion. Give the cell the large radius
+  and cut the one edge that must be sharp (brow, cheek's back edge, lip) with a plane.
+- Four corners that nearly share a plane leave a diagonal crease across the cheek. Give a large flat face as a plane.
+- A cell needs a plane on every side that shows: an open side runs on as a slab until its box ends.
+- Teeth like a rope along an edge: a blend under three grid steps, or two planes that meet at a sharp angle. Use a wider one.
+- An eyeball that fills its socket reads as a coffee bean, a thin one as a slit.
+- A shoulder drawn as a round limb beside the trunk reads as a tube. Make it wide and flat (1.25 by 0.85 mm), let it start
+  deep inside the trunk and blend it 0.8 mm; a groove cut beside it as well only doubled the line.
+- A limb that starts under the skin near an opening shows its round end in the opening. Start it in the thick metal.
+- White metal beside rose shows rose reflections. Check the plated area by distance before you call it a gap.
+
+- Rails modelled in clay beside a stone row were cut away by the seats' clearance. Add them after the seats, clear of the
+  girdles.
+- A hollow whose round end grazes the finger hole leaves a 0.11 mm feather. Put its middle near that wall, so that it
+  meets it squarely; and end it well before the next opening.
+
+Not solved: the soft swelling of a real muzzle and lids round the eye. A 4 mm head at a step of 0.045 mm has no room for lids.

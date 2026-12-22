@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 from bench import camera, figure, forms
-from bench.forms import Ball, Half, Limb, Stroke
+from bench.forms import Ball, Facets, Half, Limb, Stroke
 
 BORE = 17.35
 CAM = camera.Camera(camera._rotation(0.95, 1.9, 0.6), 150.0, 150 * 25.0, 400.0, 380.0, 800, 760)
@@ -56,6 +56,54 @@ def test_cut_and_keep_take_metal_away():
     assert groove.volume < full and abs(top - 1.7) < .09, top
     half = forms.solid(whole + [Stroke(Half((0, 0, 0), (0, 0, 1), [[-3] * 3, [3] * 3]), 'keep', .2)], .09)
     assert abs(half.volume / full - .5) < .03, half.volume / full
+
+
+def prism(angle: float, edge: float) -> Facets:
+    """A long roof along Y whose ridge (at the origin, pointing up) has `angle` degrees between its two planes."""
+    a = np.radians(angle / 2)
+    planes = [((0, 0, 0), (s * np.cos(a), 0, np.sin(a))) for s in (1, -1)]
+    planes += [((0, 0, -1.6), (0, 0, -1)), ((0, 1, 0), (0, 1, 0)), ((0, -1, 0), (0, -1, 0))]
+    return Facets(planes, edge, [[-4] * 3, [4] * 3])
+
+
+def ridge_radius(m, angle: float, edge: float) -> float:
+    """The radius of the ridge, read back from the solid: a circle through its vertices near the middle of the roof."""
+    v = m.vertices[np.abs(m.vertices[:, 1]) < .5]
+    middle = -edge / np.sin(np.radians(angle / 2))                              # of the circle the design asks for
+    turn = np.degrees(np.abs(np.arctan2(v[:, 0], v[:, 2] - middle)))
+    v = v[turn < .7 * (90 - angle / 2)][:, [0, 2]]
+    k = np.linalg.lstsq(np.c_[2 * v, np.ones(len(v))], (v ** 2).sum(1), rcond=None)[0]
+    return float(np.sqrt(k[2] + k[:2] @ k[:2]))
+
+
+def test_a_faceted_edge_keeps_the_radius_it_was_given():
+    # not 120 degrees at 0.08: its arc stands 0.012 mm off the sharp corner, less than half a grid step tells apart
+    for angle, edge in ((60, .05), (70, .08), (70, .15), (90, .08), (90, .15), (120, .15)):
+        got = ridge_radius(forms.solid([Stroke(prism(angle, edge))], .03), angle, edge)
+        assert abs(got - edge) < .012, (angle, edge, got)
+
+
+def test_a_faceted_form_is_flat_and_can_cut():
+    m = forms.solid([Stroke(prism(90, .1))], .04)
+    side = m.vertices[(m.vertices[:, 0] > .3) & (m.vertices[:, 0] < 1.2) & (np.abs(m.vertices[:, 1]) < .7) & (m.vertices[:, 2] > -1.3)]
+    assert np.abs(side[:, 0] + side[:, 2]).max() < .004, np.abs(side[:, 0] + side[:, 2]).max()
+    assert abs(m.volume / (2 * 1.6 ** 2) - 1) < .03, m.volume                      # sharp, less its edges
+    ball = [Stroke(Ball((0, 0, 0), (1.5, 1.5, 1.5)))]
+    cut, kept = (forms.solid(ball + [Stroke(prism(90, .1), op, .05)], .06).volume for op in ('cut', 'keep'))
+    assert abs(cut + kept - forms.solid(ball, .06).volume) < .15, (cut, kept)
+    raises(lambda: forms.solid([Stroke(Facets(prism(90, .1).planes[:2], .1, [[-4] * 3, [4] * 3]))], .06), '3 to 16 planes')
+    raises(lambda: forms.solid([Stroke(prism(90, .9))], .06), 'no room for edges')
+
+
+def test_a_faceted_form_comes_from_its_corners():
+    corners = [(x, y, z) for x in (0, 2) for y in (0, 1.5) for z in (0, 1)]
+    form = Facets.around(corners, .1)
+    assert len(form.planes) == 6, len(form.planes)
+    m = forms.solid([Stroke(form)], .05)
+    assert np.abs(m.bounds - [[0, 0, 0], [2, 1.5, 1]]).max() < .01, m.bounds
+    gap = form.distance(np.array([[3.0, 2.5, .5], [3, .7, .5], [1, .7, .5]]))    # past an edge, past a face, inside
+    assert np.abs(gap - [np.hypot(1.1, 1.1) - .1, 1, -.5]).max() < 1e-6, gap
+    raises(lambda: Facets.around(corners[:3], .1), 'enclose no faceted form')
 
 
 def test_what_cannot_be_cast_or_built_is_refused():

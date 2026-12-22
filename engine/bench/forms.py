@@ -9,12 +9,20 @@ with its own blend. A wide blend (0.3 mm and more) is flesh over bone, a narrow 
 figure whose strokes all have the same blend reads as melted. A tuple of strokes is itself a form, so a head is finished on
 its own and then joined to the neck without the neck softening it.
 
+Muscles are `Ball` and `Limb`; polished planes are `Facets`, a cell between a few planes whose edges have a radius of
+their own. A figure made of balls and limbs alone reads as inflated:
+
+    muzzle = Facets.around([(1, .5, 0), (1, -.5, 0), ...], edge=.10)                # from its corners, read on the photo
+    cheek = Facets([((0, 2, 0), (0, 1, 0)), ((1, 0, 0), (1, .4, 0)), ...], .10, box)     # from its planes
+    head = [Stroke(skull), Stroke(muzzle, blend=.25), Stroke(cheek, blend=.05), Stroke(Half(brow, up, box), 'cut', .15)]
+
 Everything is a distance field in mm (metal is negative). Exact parts (finger hole, seats, posts) are cut afterwards by CAD.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import cached_property
+from itertools import combinations
 
 import numpy as np
 import trimesh
@@ -27,6 +35,7 @@ SAMPLES = 400                # points along a limb
 BLOCK = 12                   # cells along a side of the blocks that are worked out or skipped as a whole
 SKIP = 1.6                   # a block whose middle is this many half diagonals from the surface holds none of it
 WORKERS = 3
+PLANES = (3, 16)             # planes of one faceted cell: more cost time and read as a ball again
 SOFTEN = 0.7                 # grid cells the field is evened out over: without it every sharp crease has saw teeth
 
 
@@ -132,6 +141,83 @@ class Half:
         return (p - np.asarray(self.point)) @ _unit(self.out)
 
 
+def _deepest(normals: np.ndarray, offsets: np.ndarray) -> tuple[np.ndarray, float]:
+    """The middle and the radius of the largest ball inside the planes n.x <= d (a radius below 0: they enclose nothing)."""
+    from scipy.optimize import linprog
+    far = 1e3
+    s = linprog([0, 0, 0, -1], np.c_[normals, np.ones(len(normals))], offsets, bounds=[(-far, far)] * 3 + [(-far, far)])
+    if s.status != 0:
+        raise ValueError(f'the planes of a faceted form cannot be used: {s.message}')
+    return s.x[:3], float(s.x[3])
+
+
+@dataclass(frozen=True)
+class Facets:
+    """A faceted form: the space behind 3 to 16 planes, flat to the grid's precision, its edges rounded to the radius
+    `edge` whatever angle the planes meet at. planes: (a point on it, the direction that points out of the metal) each.
+    box: where it is used; planes that leave the form open on a side are closed by the box (sharp, meant to lie in metal)."""
+    planes: object
+    edge: float
+    box: object
+
+    @classmethod
+    def around(cls, corners, edge: float) -> 'Facets':
+        """The cell between corner points (at least 4); four corners that should share a plane are left as two if they do
+        not. The edge radius is taken off the corners, so the metal ends a little inside them."""
+        from scipy.spatial import ConvexHull, QhullError
+        p = np.asarray(corners, float)
+        try:
+            hull = ConvexHull(p)
+        except (QhullError, ValueError) as e:
+            raise ValueError(f'{len(p)} corners enclose no faceted form: {str(e).splitlines()[0]}') from e
+        flat = np.unique(hull.equations.round(4), axis=0)
+        return cls([(-q[3] * q[:3], q[:3]) for q in flat], edge, np.stack([p.min(0), p.max(0)]))
+
+    @cached_property
+    def _inset(self) -> tuple[np.ndarray, np.ndarray]:
+        """(normals, offsets) of the planes moved in by the edge radius: the form is everything within `edge` of them."""
+        n = len(self.planes)
+        if not PLANES[0] <= n <= PLANES[1]:
+            raise ValueError(f'a faceted form has {PLANES[0]} to {PLANES[1]} planes, got {n}')
+        if self.edge <= 0:
+            raise ValueError(f'the edge radius of a faceted form is {self.edge} mm: it must be above 0')
+        out = np.array([q for _, q in self.planes], float)
+        if (np.linalg.norm(out, axis=1) < 1e-9).any():
+            raise ValueError(f'plane {int(np.linalg.norm(out, axis=1).argmin())} of a faceted form has no direction')
+        out = _unit(out)
+        offsets = (np.array([q for q, _ in self.planes], float) * out).sum(1)
+        middle, room = _deepest(out, offsets)
+        if room <= self.edge:
+            raise ValueError(f'the faceted form at {middle.round(2).tolist()} holds a ball of radius {room:.3f} mm: '
+                             f'no room for edges of {self.edge} mm')
+        return out, offsets - self.edge
+
+    @cached_property
+    def _corners(self) -> list[tuple[np.ndarray, np.ndarray]]:
+        """The faces, edges and corners: (planes that meet there, inverse of their normals' products)."""
+        normals, _ = self._inset
+        sets = [np.array(c) for k in (1, 2, 3) for c in combinations(range(len(normals)), k)]
+        gram = [normals[c] @ normals[c].T for c in sets]
+        return [(c, np.linalg.inv(g)) for c, g in zip(sets, gram) if np.linalg.det(g) > 1e-6]
+
+    def distance(self, p: np.ndarray) -> np.ndarray:
+        """Exact outside. The nearest point of a convex cell lies on a face, an edge or a corner whose planes all push
+        (weights >= 0); any other such set gives less, so the largest is the distance."""
+        normals, offsets = self._inset
+        d = p @ normals.T - offsets
+        out = d.max(1)
+        beyond = np.flatnonzero(out > 0)
+        far = d[beyond]
+        best = out[beyond]
+        for planes, inverse in self._corners[len(normals):]:
+            q = far[:, planes]
+            weights = q @ inverse
+            best = np.where((weights >= 0).all(1), np.maximum(best, np.sqrt(np.maximum((weights * q).sum(1), 0))), best)
+        out[beyond] = best
+        lo, hi = np.asarray(self.box, float)
+        return np.maximum(out - self.edge, np.maximum(lo - p, p - hi).max(1))
+
+
 @dataclass(frozen=True)
 class Shape:
     """Any other form: a function from (n, 3) points to their distance, and the box it lives in."""
@@ -146,7 +232,7 @@ class Shape:
 class Stroke:
     """One step of the work: a form added to the metal ('add'), cut out of it ('cut') or the only place where metal may
     stay ('keep'). blend: mm of fillet along the join."""
-    form: object                     # Ball, Limb, Half, Shape or a tuple of Strokes
+    form: object                     # Ball, Limb, Half, Facets, Shape or a tuple of Strokes
     op: str = 'add'
     blend: float = 0.1
 

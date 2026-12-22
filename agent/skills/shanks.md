@@ -1,0 +1,35 @@
+# Skill: shanks
+
+## Coiled and overlapping-segment bands (serpent, spiral, bypass): `bench.coil`
+
+1. **One chart for everything** (`Coil`: theta round the finger, t across, h above the finger hole, falling `pitch` per
+   turn). Segments, rails, openings, seats and beads are all placed on it, so no joint is left for a boolean to find.
+2. **The camera and the coil are solved together** from segment corners, front and far side. Front corners alone give a
+   camera that looks right and a coil with a turn too many; check `look.outline` before building detail.
+3. **No necks:** one unbroken liner (1.0 mm or more) under all segments, segments joined to it with their full width.
+4. **Weight out under a pavé plate with `Coil.window`**, never a straight extrusion: a straight cutter's floor is a chord
+   and dips into the liner, which the flow check reads as a neck at every segment.
+5. **Flow:** every mass at most about 1.3 x the liner's modulus. The plate over a window keeps one thickness, segment
+   end walls stay short (0.3 to 0.4 mm), and solid tips are hollowed like the rest.
+
+## Shanks and bands from a photo
+
+Tools: `bench.camera`, `bench.plates`, `bench.wires`, `bench.look`. Worked example: `pieces/rg158/build.py`.
+
+1. **Plain band**: `wires.RingBand`. **Split, crossed, pointed or swelling band**: `plates.Plates`, traced by its two
+   EDGES (middle-line wires have round ends and one gauge; an outline has the photo's points and widths). Thickness
+   from the rim seen on the photo, never under 1.0.
+2. **Camera**: `camera.fit_ring` needs a finger hole. If arms cross the hole, check its overlay; when it is wrong, fit
+   the circles yourself to band edges read on the far half and the sides (top/bottom, inner/outer), give each front arm
+   its own drift along the finger, then `camera.refine` on a coarse build and build again.
+3. **Read an edge at the radius it is seen at.** Looking down on the ring, a band's upper silhouette is near its inner
+   face, its lower one its outer face. Unwrap (`trace.unwrap`) to read; convert the pixels per edge.
+4. **One outline round the back.** A plate may run past half a turn. Plates that overlap with coinciding faces leave a
+   ridge (the fillet doubles up there): join at a real junction, or make one outline.
+5. **Sides**: silhouette points jitter. Give the far arms a smooth middle line and one width, not raw pixel edges.
+6. **Stones on a ribbon**: the pixel is read at girdle height; seat cone 48 degrees so the pavilion does not bite;
+   beads placed by rule from the two stones they share, and checked against the photo.
+
+Mistakes already made: `fit_ring` accepted a split band (overlap 0.58-0.79, wrong); camera numbers typed from memory
+instead of copied from the fit; stone centres handed to `export.Stone` as girdle bottom (it takes the girdle middle);
+upper edges read at the outer radius (ribbon 0.4 mm too tall); two band plates overlapping (ridge at the sides).

@@ -64,9 +64,9 @@ class Flat:
 
 
 @dataclass(frozen=True)
-class Dome:
-    """A domed face to lay wires on (`wires.solid`): s = X, v = Y, h = Z above z + height(X, Y) (`straps.dome`). Trace on
-    `Flat`: a photo of a flat-on piece shows X and Y."""
+class Lifted:
+    """A face of any height over X and Y to lay wires on (`wires.solid`; a true sphere is `patterns.Dome`): s = X, v = Y,
+    h = Z above z + height(X, Y) (`straps.dome`). Trace on `Flat`: a photo of a flat-on piece shows X and Y."""
     z: float
     height: object
 
@@ -77,6 +77,9 @@ class Dome:
     def read(self, points) -> np.ndarray:
         p = np.asarray(points)
         return np.stack([p[..., 0], p[..., 1], p[..., 2] - self.z - self.height(p[..., 0], p[..., 1])], -1)
+
+    def normal(self, s, v) -> np.ndarray:
+        return np.broadcast_to([0.0, 0.0, 1.0], (*np.shape(s), 3))           # heights stand on +Z, as `place` lays them
 
 
 def to_chart(cam, chart, pixels) -> np.ndarray:
