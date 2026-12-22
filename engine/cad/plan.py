@@ -1689,6 +1689,7 @@ def _empty():
 
 MAX_EDGE_MM = 0.25  # no delivered edge longer than this (to_mesh)
 DEBRIS_MM3 = 1.0  # loose pieces smaller than this are cut-off ends, not designed bodies (to_mesh)
+LEAST_BEAD_MM3 = 0.01  # a bead of 0.3 mm, the smallest anyone sets, holds 0.014: less than this is a boolean's sliver
 SPECK_MM3 = 0.1   # union slivers (a claw tip's zero-volume shard) are not metal anyone designed
 
 
@@ -1794,7 +1795,7 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
     # is a real second body and stays, for the job's one-body check to flag
     keep = [parts[0]] + [q for q in parts[1:] if q.volume() >= DEBRIS_MM3]
     for q in parts[1:]:
-        if q.volume() < DEBRIS_MM3:
+        if LEAST_BEAD_MM3 <= q.volume() < DEBRIS_MM3:
             check_not_a_claw(q, asm)
     designed = asm.meta.get("cast_bodies")  # None: parts put together by hand, no design to hold them against
     if designed is not None and len(keep) != designed:
