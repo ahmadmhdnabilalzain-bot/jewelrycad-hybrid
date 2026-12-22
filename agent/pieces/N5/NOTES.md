@@ -6,6 +6,7 @@
 - Cast: the head, one body, 18k rose. Bought: cable chain and clasp (in the 3DM, never in the STL).
 - Stone: cubic zirconia unless the order says otherwise; set after casting (the claws are bent over it).
 - Weight: 0.82 g as cast (volume × density, an estimate; polishing and melt losses not measured).
-- Differs: chain wire is thinner than the photo reads (a wire over a third of the width will not link); eyes show.
+- Differs (judge: not the same piece): claws read faceted, the photo's are smooth and rounded; the chain eyes stand proud.
+- Also: chain wire is thinner than the photo reads (a wire over a third of the width will not link).
 - Not done: lightweight version, machine table (brief 21).
 - Rebuild: `python agent/pieces/N5/build.py <photo> <out>`; numbers are photo px at the top of build.py.

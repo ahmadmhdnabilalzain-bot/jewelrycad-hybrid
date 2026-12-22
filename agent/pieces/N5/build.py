@@ -85,18 +85,17 @@ def seat_ring() -> m3d.Manifold:
 
 
 def caps() -> list[m3d.Manifold]:
-    """The claw tips as the photo shows them: a domed polished pad over the post, tapering as it curves over the crown."""
-    out, r = [], 0.34
+    """The claw tips as the photo shows them: a smooth wedge, full over the post's outer corner and tapering as it sweeps
+    diagonally in over the crown."""
+    out = []
     z_tip = ZT + (HALF - TIP_R) * np.tan(np.radians(34.5))
     for sx, sy in SIGNS:
-        corner = np.array([sx, sy]) * HALF
-        inset = np.array([sx, sy]) * r
-        pad = [corner - inset, corner - [sx * POST, 0] + inset * [1, -1], corner - [0, sy * POST] + inset * [-1, 1]]
-        base = [K.ball(r, (*p, z)) for p in pad for z in (ZT, ZT + CAP_D - r)]
-        out_way = np.array([sx, sy]) / np.sqrt(2)
-        mid = [K.ball(0.46, (*(out_way * (TIP_R + 0.6)), z_tip + 0.18))]
-        tip = [K.ball(0.3, (*(out_way * (TIP_R + 0.1)), z_tip + 0.1))]
-        out += [m3d.Manifold.batch_hull(base + mid), m3d.Manifold.batch_hull(mid + tip)]
+        sign = np.array([sx, sy])
+        heel = [K.ball(0.5, (*(sign * (HALF - 0.5)), z)) for z in (ZT, ZT + CAP_D - 0.35)]
+        flanks = [K.ball(0.3, (sx * x, sy * y, ZT)) for x, y in ((HALF - POST + 0.15, HALF - 0.3),
+                                                                  (HALF - 0.3, HALF - POST + 0.15))]
+        tip = [K.ball(0.28, (*(sign / np.sqrt(2) * (TIP_R - 0.05)), z_tip + 0.12))]
+        out.append(m3d.Manifold.batch_hull(heel + flanks + tip))
     return out
 
 
