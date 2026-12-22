@@ -59,3 +59,11 @@ def test_a_curved_skin_takes_the_rows_without_pinches():
     leaves = [('enamel_green', q) for q in feathering.rows(REGION, size_px=(24, 36), pitch_px=(22, 24))]
     metal, _ = feathering.chase(ball, CAM, leaves, rim_mm=.12)
     assert not len(export.pinch_edges(metal))
+
+
+def test_a_spared_face_just_under_the_skin_buries_no_cell():
+    leaves = [('enamel_green', q) for q in feathering.rows(REGION, size_px=(24, 36), pitch_px=(28, 40))]
+    under = repair.to_manifold(trimesh.creation.box((12, 12, 2)).apply_translation((0, 0, 1.45 - 1.0)))  # to z 1.45
+    metal, fills = feathering.chase(block(), CAM, leaves, spare=[under])
+    solid = repair.to_manifold(metal)
+    assert all((repair.to_manifold(f) ^ solid).volume() < 0.02 * f.volume for _, f in fills)

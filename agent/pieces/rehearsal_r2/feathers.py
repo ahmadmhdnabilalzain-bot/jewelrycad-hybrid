@@ -17,7 +17,7 @@ from bench import feathering
 from frame import SHOWN, mm
 
 LEAF_PX, PITCH_PX = (23, 35), (24, 28)          # 0.9 x 1.3 mm, rows lapping like feathers (photo cells 0.5 x 1.0)
-RIM_MM = 0.12
+RIM_MM = 0.18                  # cell walls stay over the 0.18 mm plate floor
 # hue (turns) and least saturation, read on 7x zooms of the collar; gold itself sits at 0.10-0.17
 HUES = {'enamel_green': ((0.19, 0.48), 0.30), 'enamel_red': ((0.90, 0.035), 0.35), 'enamel_blue': ((0.52, 0.75), 0.12)}
 CYCLE = ['enamel_green', 'enamel_green', 'enamel_red', 'enamel_green', 'enamel_blue', 'enamel_green', 'enamel_yellow']

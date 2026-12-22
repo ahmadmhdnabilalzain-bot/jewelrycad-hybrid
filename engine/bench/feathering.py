@@ -84,6 +84,15 @@ def layered(leaves, rim_px: float) -> tuple[m3d.CrossSection, dict]:
     return covered, cells
 
 
+def _clear_of(pockets: m3d.Manifold, spared: list) -> m3d.Manifold:
+    """Only the pockets that keep out of every spared place. A pocket is kept or left whole: trimming one at a
+    spared face would leave the skin as a thin roof over a buried cell."""
+    if not spared:
+        return pockets
+    kept = [p for p in pockets.decompose() if all((p ^ s).volume() < 1e-4 for s in spared)]
+    return m3d.Manifold.compose(kept)
+
+
 def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth: float = 0.30, rim_mm: float = 0.16,
           spare=()) -> tuple[trimesh.Trimesh, list]:
     """(metal with the raised leaves and their cells, [(enamel material, fill mesh)]).
@@ -114,18 +123,19 @@ def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth
     thick = ndimage.distance_transform_edt(skin.field >= -half) * skin.step - half - lift - 3 * skin.step     # to over the leaf
     deep_enough = repair.to_manifold(clays.Clay(thick.astype(np.float32), skin.lo, skin.step).mesh())
     band = (offset(lift + 0.1) - offset(lift - depth)) ^ deep_enough
-    for s in keep_off:
-        band = band - s
     fills, cut = [], full
     for name, shape in sorted(cells.items()):
         if shape.is_empty():
             raise ValueError(f'feathering.chase: a rim of {rim_mm} mm leaves no cell in any {name} leaf')
-        pockets = prisms(_contours(shape), cam, near, far) ^ band
+        pockets = _clear_of(prisms(_contours(shape), cam, near, far) ^ band, keep_off)
         fill = full ^ pockets
         cut = cut - pockets
         if not fill.is_empty():
             fills += [(name, repair.from_manifold(b)) for b in fill.decompose() if b.volume() >= LEAST_FILL_MM3]
     solids = sorted(cut.decompose(), key=lambda m: -m.volume())
+    buried = -sum(s.volume() for s in solids[1:] if s.volume() < 0)
+    if buried > 1e-3:
+        raise ValueError(f'feathering.chase: {buried:.3f} mm3 of cells lie roofed over inside the metal')
     crumbs = sum(s.volume() for s in solids[1:])
     if crumbs > 0.05:
         raise ValueError(f'feathering.chase: the cells cut {crumbs:.3f} mm3 loose from the casting')

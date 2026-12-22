@@ -32,6 +32,7 @@ BROWS = [[(815, 945, 2.7), (840, 925, 3.2), (875, 935, 3.0), (905, 975, 2.4)]]  
 EYES_PX = [(788, 976), (937, 1008)]
 RINGS_PX = [(632, 1223), (1027, 1263)]
 RING_OUTER, RING_WIRE = 2.6, 0.55
+RIM_WIRE = 0.9
 PEG = 1.2                                               # cast peg that carries a drilled pearl (round, mm)
 
 
@@ -104,7 +105,9 @@ def mount_work() -> list:
     gold = forms.Stroke(Pillow(GOLD_OUTLINE, -4.6, -0.9, 1.5, roll=3.5))
     seat = forms.Stroke(body_pearl(SEAT_GAP), 'cut', 0.05)
     neck = forms.Stroke(Pillow(NECK_OUTLINE, -2.8, 0.4, 4.6, roll=2.6), blend=0.3)
-    work = [gold, neck, seat]
+    # the seat cut leaves the mount's right edge a horn that tapers to nothing: a bead wire carries it
+    rim = _rod((7.3, -10.1, -1.1), (8.35, -7.1, -1.1), RIM_WIRE)
+    work = [gold, neck, seat, rim]
     peg_at = mm(822, 1360)
     work.append(_rod(peg_at + [0, 0, -3.6], peg_at + [0, 0, 0.5], PEG))
     head_peg = mm(866, 1075, 0.6)

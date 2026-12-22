@@ -36,3 +36,6 @@
 - min 38: cause: bench.feathering filled overlapping leaves even-odd, so overlaps cancelled into slivers; fix: leaves layer, cells never meet (test added).
 - min 41: overlap fix alone left 475 pinches; stage test shows they come only from the feathering on the curved bird (>2 min search).
 - min 46: pinches fixed at the root (bench.feathering: overlaps layer, no offset-minus-body wall; 2 tests fail without it). 475 -> 5 pinches, export clean. Second build restarted.
+- min 57: second build signed off: export clean, but walls 0.10-0.11 mm in places and 20 enamel fills reported buried; castable still false.
+- min 60 (21:05 UTC): what exists: second build, export clean, castable false (buried cells, walls 0.10-0.11). Continuing past the hour.
+- min 61: 0.11 mm wire is the pearl seat's horn on the mount's right edge (there since the first result, I had not traced it); bead wire added.
