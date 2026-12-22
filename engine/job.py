@@ -2111,8 +2111,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         if light is not None:
             mesh, grams = light
             keep('lighten', mesh)
-        fixed = None if non_ring else steps.run('castfix', step_castfix, mesh, grams, karat, seat_settings,
-                                                required=False, module_name='castfix')  # ring-only: shank floor, finger hole
+        fixed = steps.run('castfix', step_castfix, mesh, grams, karat, seat_settings, None if non_ring else 'ring',
+                          required=False, module_name='castfix')
         if fixed is not None:
             mesh, grams = fixed
             keep('castfix', mesh)

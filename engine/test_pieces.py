@@ -9,6 +9,8 @@ import tempfile
 from pathlib import Path
 from types import SimpleNamespace as NS
 
+import trimesh
+
 sys.path.insert(0, str(Path(__file__).parent))
 import contract as C  # noqa: E402
 import design_spec as DS  # noqa: E402
@@ -131,15 +133,24 @@ def test_build_gets_the_size_of_every_piece():
         assert asked['understand_provider'].read().piece.category == pieces.PIECES[name].category
 
 
-def test_piece_without_cad_goes_to_a_person():
-    """No CAD builder for the category: the honest reason is on record, nothing is bought and no AI mesh goes out."""
+@contextlib.contextmanager
+def fake_modules(**more):
+    """run_job without the photo models; None for a module takes its step away."""
     pre = NS(image=T.Image.new('RGB', (64, 64), 'white'), mask=None, info={}, warnings=[], bbox=(0, 0, 64, 64))
     fakes = {'photo_gate': NS(check_many=lambda photos, views=None: NS(
         ok=True, primary=0, extra_views=[], results=[NS(ok=True, reasons=[], pre=pre)], requests=[],
-        to_json=lambda: {'ok': True})), 'preprocess': NS(preprocess=lambda *a, **kw: pre)}  # (one of the two earrings)
+        to_json=lambda: {'ok': True})), 'preprocess': NS(preprocess=lambda *a, **kw: pre), **more}
     real = J.module
-    J.module = lambda n: fakes.get(n) or real(n)
+    J.module = lambda n: fakes[n] if n in fakes else real(n)
     try:
+        yield
+    finally:
+        J.module = real
+
+
+def test_piece_without_cad_goes_to_a_person():
+    """No CAD builder for the category: the honest reason is on record, nothing is bought and no AI mesh goes out."""
+    with fake_modules():
         for name in ('bracelet', 'bangle', 'necklace', 'pendant', 'earrings'):
             spec, _, size = ORDERS[name]
             photo, cache = T.setup(TMP)
@@ -155,8 +166,30 @@ def test_piece_without_cad_goes_to_a_person():
             assert rep['stopped'] == f'the full CAD has no builder for a {category} yet', rep
             assert not list(d.rglob('*.stl')) and not list(d.rglob('*.3dm')), name
             assert C.finalizing(rep)['status'] == 'finalizing'
+
+
+def test_every_piece_is_repaired_for_casting():
+    """NOTESA-04: castfix ran for rings only. The others have no shank and no finger hole to keep."""
+    asked = []
+
+    def fix(mesh, keep_out=None, kind='ring'):
+        asked.append(kind)
+        return mesh, {'changed': False, 'verdict': 'pass'}
+    sketch = TMP / 'sketch.glb'
+    trimesh.creation.box((1, 1, 1)).export(sketch)
+    kept, J.non_ring_geometry = J.non_ring_geometry, lambda *a, **kw: (trimesh.creation.box((4, 4, 2)), [], [], [], [])
+    try:
+        with fake_modules(castfix=NS(fix=fix), lighten=None, judge=None):
+            for name in ('bracelet', 'bangle', 'necklace', 'pendant', 'earrings'):
+                spec, _, size = ORDERS[name]
+                photo, _ = T.setup(TMP)
+                d = J.run_job(photo, size, 18, job_dir=TMP / f'fix_{name}', glb=sketch, render=False, spec_key='order',
+                              understand_provider=C.OrderReader(spec))
+                steps = {s['step']: s['status'] for s in json.loads((d / 'job_report.json').read_text())['steps']}
+                assert steps.get('castfix') == 'ok', (name, steps)
     finally:
-        J.module = real
+        J.non_ring_geometry = kept
+    assert asked == [None] * 5, asked
 
 
 if __name__ == '__main__':

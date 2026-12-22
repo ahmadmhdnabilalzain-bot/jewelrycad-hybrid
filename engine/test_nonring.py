@@ -246,6 +246,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert steps['findings']['status'] == 'ok', steps['findings']
         assert steps['export']['status'] == 'ok', steps['export']
         assert steps['castability']['status'] == 'ok'
+        assert steps['castfix']['status'] == 'ok', steps['castfix']  # NOTESA-04: repaired like a ring, without its shank
         assert r['output']['solid'], r['output']
         if key != 'T1':
             assert names[names.index('image_to_3d') + 1:names.index('findings') + 1] == \

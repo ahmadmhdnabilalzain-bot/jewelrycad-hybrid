@@ -86,6 +86,27 @@ def test_tiles_on_necks_widened():
           widen[-1]['ratio'], ';', rep['added_pct'], '% metal')
 
 
+def test_pendant_neck_widened():
+    """NOTESA-04, a piece without a finger hole: thick masses that are fed through thin necks."""
+    arm = m3d.Manifold.cylinder(8, 0.75, 0.75, 32) + m3d.Manifold.sphere(2.2, 32).translate([0, 0, 8])
+    pendant = m3d.Manifold.sphere(3.0, 48)
+    for k in range(7):
+        pendant = pendant + arm.rotate([0, 90, 0]).rotate([0, 0, 360 * k / 7])
+    saved = CF.CA.MAX_FEEDERS, CF.CA.PROVEN.pop('flow.hot_feeders', None)  # as above: the limit scaled to the piece
+    CF.CA.MAX_FEEDERS = 5
+    try:
+        rep0, _ = CF.analyse(pendant, None)
+        assert rep0['checks']['flow']['verdict'] == 'fail', CF.summary(rep0)
+        _, rep = CF.fix(tri(pendant), kind=None, max_growth=1.0)  # all arms: mostly neck, so mostly new metal
+    finally:
+        CF.CA.MAX_FEEDERS = saved[0]
+        if saved[1] is not None:
+            CF.CA.PROVEN['flow.hot_feeders'] = saved[1]
+    assert rep['changed'] and rep['after']['checks']['flow'] != 'fail', rep
+    print('3 pendant:', rep['before']['hot_feeders'], '->', rep['after']['hot_feeders'], 'feeders;', rep['added_pct'],
+          '% metal')
+
+
 def test_castable_unchanged():
     ring = band(2.0) + head()
     m = tri(ring)
@@ -111,6 +132,7 @@ def test_keep_out():
 if __name__ == '__main__':
     test_thin_shank_padded()
     test_tiles_on_necks_widened()
+    test_pendant_neck_widened()
     test_castable_unchanged()
     test_keep_out()
     print('castfix: all checks pass')
