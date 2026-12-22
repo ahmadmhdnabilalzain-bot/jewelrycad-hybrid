@@ -22,7 +22,6 @@ from cad.types import Assembly, Part, Ref
 SETTING_SINK_MM = 0.3      # a head stands this deep in the face it sits on
 FACE_PROBE_R_MM = 0.5      # the face under a centre stone is read over a disc this wide
 MAX_EDGE_WIRE_MM = 0.095   # wire work: under detail_metrics.PRINTER's 0.1 mm detail edge (plan.to_mesh)
-PAVE_WEB_MM = 0.2          # metal left between two seats of a pave field
 PAVE_MIN_D_MM = 0.8        # CONVENTIONS §3: no melee under 0.8 mm
 PAVE_MARGIN_MM = 0.5       # metal left between a field and the body's edge
 HEAD_TURN_Z = 90.0         # cad.heads lays a fancy stone's length along x (a pear's point +x): hang it along +Y
@@ -244,21 +243,31 @@ def _footprint(parts: list[Part]) -> m3d.CrossSection:
     return m3d.CrossSection.batch_boolean([s.project() for s in solids], m3d.OpType.Add).hull()
 
 
+def _face(man: m3d.Manifold, face_z: float | None) -> tuple[float, m3d.CrossSection]:
+    """(height, area) of the flat front face a field is set in. A named form states its face (face_z) and may stand a
+    rim or beads over it, which the field stays off; any other body's face is its top."""
+    top = float(man.bounding_box()[5]) if face_z is None else float(face_z)
+    face = man.slice(top - 0.05)
+    if face_z is not None:
+        above = man.trim_by_plane((0.0, 0.0, 1.0), top + 0.05)
+        if not above.is_empty():
+            face = face - above.project()
+    return top, face
+
+
 def _pave(p: dict, body: Part, heads: list[Part], karat: int, name: str) -> Part:
     """A field of bead-set seats in the body's front face, round the centre heads: every stone of the reading, none
     dropped."""
     man = CP.robust_manifold(body.shape)
-    bb = np.asarray(man.bounding_box())
-    top = float(bb[5])
-    face = man.slice(top - 0.05)
+    top, face = _face(man, body.meta.get("face_z"))
     count, d = int(p["count"]), float(p["size_mm"])
     d = max(PAVE_MIN_D_MM, d)
     covered = _footprint(heads) if heads else None
     while True:
         inner = face.offset(-(d / 2 + PAVE_MARGIN_MM), m3d.JoinType.Round, 2.0, 48)
         if covered is not None:
-            inner = inner - covered.offset(d / 2 + PAVE_WEB_MM, m3d.JoinType.Round, 2.0, 48)
-        pts = _field_points(inner, d + PAVE_WEB_MM) if not inner.is_empty() else np.zeros((0, 2))
+            inner = inner - covered.offset(d / 2 + seats.RULES["pave_gap"], m3d.JoinType.Round, 2.0, 48)
+        pts = _field_points(inner, seats.pave_pitch(d)) if not inner.is_empty() else np.zeros((0, 2))
         if len(pts) >= count:
             break
         if d <= PAVE_MIN_D_MM:
