@@ -1,0 +1,13 @@
+SAME | main | Overall outline and proportions | wide ring with a tall domed head, scalloped and waisted side edges, tapering to a narrower shank | same silhouette, proportions and head height
+SAME | main | Central raised flower | domed cluster of round granules ringed by pointed petals, standing on an open basket of V-shaped spikes | same cluster, petal tiers and open basket
+SAME | main | Large petal ring around the centre | radiating loop petals with twisted-rope outlines and a graduated row of beads inside each, open between | same loops, rope outlines, beads and openings
+SAME | main | Granulated teardrop leaves | pointed drop-shaped pads packed with small beads, flanking the flower at the shoulders | same shape, place and bead packing
+SAME | main | Side fan motif with granule cluster | at each end of the head, a fan of smooth pointed petals and ribbed curves around a domed bead cluster | same fan, ribbing and bead cluster in the same place
+SAME | minor | Small round rosette | flat disc with rim, radiating petals and a centre ball, at the lower shoulder corner | same rosette, same size and place
+SAME | minor | Scrolls and open filigree | small curled wire scrolls beside the leaf and rosette, background seen through | same curls and openings
+SAME | main | Wavy oval-loop gallery | stepped, wavy border below the head filled with a row of upright open ovals, narrowing toward the ends | same wave profile and graduated open ovals
+SAME | minor | Twisted-rope borders | rope wire edging the gallery, head panels and petals | rope edging in the same places
+SAME | main | Shank side rail | band edge with a row of small rectangular openings and an outer line of tiny beads | same openings and beaded edge
+SAME | minor | Ribbed outer face of band | fine parallel lengthwise wires sweeping into the shoulder | same ribbing
+SAME | minor | Inner band mesh | fine grid of small slots seen inside the far side of the band | same grid
+WORST: nothing

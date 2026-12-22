@@ -26,14 +26,15 @@ WORK_PX = 1200               # long side at which blur is read: a judge's pictur
 FINE, COARSE = 1.0, 2.0      # px: the slope of an edge at two smoothings; a soft edge keeps more of it at the coarse one
 FAINT = .01                  # of white per px: a flatter place is no edge
 STEPS = 10                   # the piece's depth in so many steps
-MIN_EDGE_PX, MIN_STEPS = 300, 4      # pixels on edges that make a step readable; steps that make a lens
+MIN_EDGE_PX, MIN_STEPS = 300, 5      # pixels on edges that make a step readable; steps that make a lens
 BESIDE_PX = 3                # round an edge of the build; what lies farther off is a reflection and has no depth of its own
-CLEAR_PX = 5                 # nearer than this to a jump in depth or to the outline an edge has no one depth,
+CLEAR_PX = 5                 # nearer than this to the outline or to a jump in depth, an edge is not read: which depth is it?
 JUMP_SHARE = .12             # a jump: more than this share of the piece's depth
-MIN_DEPTH_SHARE = .02        # of the lens distance: a flatter piece shows no depth of field worth a lens
+MIN_DEPTH_MM = 3.0           # a flatter piece shows no depth of field
 RULER_PX = (0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 17, 20, 24)      # blur of the ruler's copies, px across
 MIN_BLUR_PX = 3.0            # less at the softest depth: the photo is sharp (sharp test photos read up to 2.0)
 MIN_EXPLAINED = .7           # share of the blur's variation over the depth that the lens accounts for
+MAX_OPENING_ERROR = .25      # of the opening. Honest builds read 7 to 16 %; copies melted 0.08 and 0.12 mm read 34 and 38 %
 FINEST_OVER = 8              # parts of a pixel in which a small disc is drawn
 
 
@@ -85,7 +86,7 @@ def fit(photo, sharp, cam: Camera, metal, gems=()) -> Fit:
     k = work_scale(cam)
     size = round(cam.width * k), round(cam.height * k)
     ids, distance, normals = raster(cam, [*((m, 1) for m in metal), *((g, 2) for g in gems)], size[::-1], k)
-    step, middles = _steps(ids, distance, cam)
+    step, middles = _steps(ids, distance)
     (seen, a), (drawn, b) = _grey(photo, size), _grey(sharp, size)
     on_edge = ndi.binary_dilation(build_edges(ids, distance, normals), iterations=BESIDE_PX)
     step[~(on_edge & ndi.binary_erosion(a & b, iterations=CLEAR_PX))] = -1
@@ -96,20 +97,21 @@ def fit(photo, sharp, cam: Camera, metal, gems=()) -> Fit:
     return _fit_lens(middles[use], blur[use], cam.focal * k, max(size))
 
 
-def _steps(ids: np.ndarray, distance: np.ndarray, cam: Camera) -> tuple[np.ndarray, np.ndarray]:
+def _steps(ids: np.ndarray, distance: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """(the depth step of every pixel, -1 where its depth is not certain; the middle of each step, mm from the lens)"""
     solid = ids > 0
     if not solid.any():
         raise ValueError('the camera does not see the build: look at look.outline(photo, cam, metal) first')
     near, far = distance[solid].min(), distance[solid].max()
-    if far - near < MIN_DEPTH_SHARE * cam.dist:
-        raise NoLens(f'the piece is only {far - near:.1f} mm deep, seen from {cam.dist:.0f} mm: no depth of field to find. '
+    if far - near < MIN_DEPTH_MM:
+        raise NoLens(f'the piece is only {far - near:.1f} mm deep as the camera sees it: no depth of field to find. '
                      'Keep the sharp picture')
     window = 2 * CLEAR_PX + 1
-    jump = ndi.maximum_filter(np.where(solid, distance, -np.inf), window) - ndi.minimum_filter(np.where(solid, distance, np.inf), window)
+    farthest = ndi.maximum_filter(np.where(solid, distance, -np.inf), window)
+    nearest = ndi.minimum_filter(np.where(solid, distance, np.inf), window)
     limits = np.linspace(near, far, STEPS + 1)
     step = np.clip(np.digitize(distance, limits) - 1, 0, STEPS - 1)
-    step[(ids != 1) | (jump > JUMP_SHARE * (far - near))] = -1
+    step[(ids != 1) | (farthest - nearest > JUMP_SHARE * (far - near))] = -1
     return step, (limits[1:] + limits[:-1]) / 2
 
 
@@ -169,7 +171,8 @@ def _solve(distance: np.ndarray, blur: np.ndarray, focal_px: float) -> tuple[Len
     def miss(q) -> np.ndarray:
         return np.hypot(Lens(q[0], q[1]).blur_px(distance, focal_px), q[2]) - blur
     widest = blur.max() / Lens(near, 1.0).blur_px(far, focal_px)        # the opening if all blur came from near to far
-    tries = [least_squares(miss, (f, widest, blur.min()), bounds=((near, 0, 0), (far, np.inf, np.inf)), x_scale=(far - near, widest or 1, 1))
+    tries = [least_squares(miss, (f, widest, blur.min()), bounds=((near, 0, 0), (far, np.inf, np.inf)),
+                           x_scale=(far - near, widest, 1))
              for f in np.linspace(near, far, 7)[1:-1]]
     best = min(tries, key=lambda t: t.cost).x
     return Lens(float(best[0]), float(best[1])), float(best[2])
@@ -181,17 +184,20 @@ def _spread(values: list[float]) -> float:
 
 
 def _fit_lens(distance: np.ndarray, blur: np.ndarray, focal_px: float, long_side: int) -> Fit:
-    lens, even = _solve(distance, blur, focal_px)
-    of_lens = lens.blur_px(distance, focal_px)
-    fitted = np.hypot(of_lens, even)
     said = ', '.join(f'{z:.0f} mm {b:.1f} px' for z, b in zip(distance, blur))
     if blur.max() < MIN_BLUR_PX:
         raise NoLens(f'the photo is sharp at every depth ({said}): keep the sharp picture')
+    lens, even = _solve(distance, blur, focal_px)
+    of_lens = lens.blur_px(distance, focal_px)
+    fitted = np.hypot(of_lens, even)
     explained = 1 - ((fitted - blur) ** 2).sum() / max(((blur - blur.mean()) ** 2).sum(), 1e-9)
     if of_lens.max() < MIN_BLUR_PX or explained < MIN_EXPLAINED:
         raise NoLens(f'the photo\'s softness does not grow with depth as a lens makes it ({said}): shaken, enlarged or retouched. '
                      'Keep the sharp picture')
     others = [_solve(np.delete(distance, i), np.delete(blur, i), focal_px)[0] for i in range(len(blur))]
-    return Fit(lens, _spread([o.focus_mm for o in others]), _spread([o.aperture_mm for o in others]),
-               float(np.sqrt(np.mean((fitted - blur) ** 2))), even,
-               tuple((round(float(z), 1), round(float(b), 2), round(float(f), 2)) for z, b, f in zip(distance, blur, fitted)), long_side)
+    focus_error, opening_error = _spread([o.focus_mm for o in others]), _spread([o.aperture_mm for o in others])
+    if opening_error > MAX_OPENING_ERROR * lens.aperture_mm:
+        raise NoLens(f'the depths do not agree on one lens: opening {lens.aperture_mm:.2f} +- {opening_error:.2f} mm ({said}). '
+                     'Relief that the build lacks reads as blur: check camera and relief first, or keep the sharp picture')
+    read = tuple((round(float(z), 1), round(float(b), 2), round(float(f), 2)) for z, b, f in zip(distance, blur, fitted))
+    return Fit(lens, focus_error, opening_error, float(np.sqrt(np.mean((fitted - blur) ** 2))), even, read, long_side)

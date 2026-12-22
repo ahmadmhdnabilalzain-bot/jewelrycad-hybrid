@@ -20,7 +20,7 @@ TENT = [(-1.0, .30), (-.25, .50), (.10, .74), (.55, .95), (1.0, .86)]   # a ligh
 FLAGS = [((-.75, -.45, .48), 9), ((.85, -.2, .5), 7), ((.1, .75, .65), 8)]     # dark cards in it: (towards, half width deg)
 FLAG, FLAG_EDGE_DEG = .15, 9
 PAINT = 'paint'
-LENS_SAMPLES = 6                                           # times as many through a lens: the soft outline is not denoised
+LENS_SAMPLES = 4                                           # times as many through a lens: the soft outline is not denoised
 SHADE, SUN = 0.12, 2.2                                     # light in the shadows and of the low lamp
 
 

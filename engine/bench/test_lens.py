@@ -25,12 +25,14 @@ SIZE = 900                              # px of the photo
 RADIUS, HEIGHT, LINKS = 27.0, 14.0, 34  # mm, plates round the bracelet
 APERTURE_TOLERANCE = .25                # of the true opening
 FOCUS_TOLERANCE = .08                   # of the bracelet's own depth
+RING_FOCAL = 5812.0                     # px, of the filigree ring's camera
 TMP = tempfile.TemporaryDirectory()
 
 
 @cache
-def bracelet() -> Piece:
-    """Plates with small steps on both faces, seen from above its rim: the far side shows its inner face, about 55 mm behind the near one."""
+def bracelet(steps_on: bool = True) -> Piece:
+    """Plates with small steps on both faces, seen from above the rim: the far side shows its inner face, 55 mm behind the near.
+    steps_on=False: the same with its relief gone, as a melted copy."""
     rng, parts = np.random.default_rng(3), []
     for i in range(LINKS):
         plate = trimesh.creation.box((4.6, 1.2, HEIGHT)).apply_translation((0, RADIUS, 0))
@@ -38,7 +40,7 @@ def bracelet() -> Piece:
                  .apply_translation((rng.uniform(-1.5, 1.5), RADIUS + side * .4, z))
                  for z in np.arange(-HEIGHT / 2 + 1, HEIGHT / 2, 2) for side in (1, -1)]
         turn = trimesh.transformations.rotation_matrix(2 * np.pi * i / LINKS, (0, 0, 1))
-        parts += [block.apply_transform(turn) for block in (plate, *steps)]
+        parts += [block.apply_transform(turn) for block in (plate, *(steps if steps_on else ()))]
     rot = Rotation.from_euler('x', -62, degrees=True).as_matrix()
     cam = camera.Camera(rot, 420.0, 420.0 * 14, SIZE / 2, SIZE / 2, SIZE, SIZE)
     return Piece(trimesh.util.concatenate(parts), [], Order('bracelet', colour='white'), cam, [])
@@ -122,6 +124,17 @@ def test_a_photo_that_is_soft_all_over_is_refused():
     refused('does not grow with depth', found, soft)
 
 
+def test_relief_that_the_build_lacks_is_not_taken_for_a_lens():
+    """Read on analysis/judge_card's filigree ring, its photo given a lens of 1.88 mm: on the true file, and on a copy melted
+    0.08 mm, which would have been drawn through twice that opening."""
+    z = np.array([134.4, 136.7, 139.0, 141.3, 143.6, 145.9, 148.2, 150.4, 152.7, 155.0])
+    true = np.array([1.63, 3.27, 4.20, 5.75, 5.63, 6.66, 8.03, 10.29, 10.35, 12.23])
+    melted = np.array([1.61, 3.25, 4.19, 5.72, 4.76, 7.15, 8.03, 13.79, 14.14, 22.92])
+    got = lens._fit_lens(z, true, RING_FOCAL, 1121)
+    assert abs(got.lens.aperture_mm / 1.88 - 1) < APERTURE_TOLERANCE, got
+    refused('do not agree on one lens', lens._fit_lens, z, melted, RING_FOCAL, 1121)
+
+
 def test_a_piece_without_depth_is_refused():
     p = bracelet()
     flat = Piece(trimesh.creation.box((40, 30, 1)), [], p.order, camera.facing((SIZE, SIZE), .1, (SIZE / 2, SIZE / 2)), [])
@@ -151,6 +164,21 @@ def test_only_the_photo_view_gets_the_lens():
         a, b = (np.asarray(Image.open(f'{TMP.name}/{d}/{picture}.jpg'), int) for d in ('plain', 'fitted'))
         return a.shape == b.shape and np.abs(a - b).max() <= 2
     assert same('B') and same('C') and not same('A')
+
+
+def test_a_melted_copy_still_differs():
+    """Through the same lens the relief that is gone is missed in the near half of A; the sharp C misses it at the far side too."""
+    def relief(p: Piece, name: str) -> tuple[float, float]:
+        through = look.render(p.metal, [], p.camera, f'{TMP.name}/{name}', 'white', views=('photo',), size=SIZE, room='studio',
+                              lens=lens_at(0.0, 9.0))['photo']
+        matt = next(iter(look.matt(p, f'{TMP.name}/{name}', size=SIZE).values()))
+        # the inside of the far plates and the front of the near ones, no outline in either
+        near, far = (slice(570, 690), slice(420, 480)), (slice(220, 350), slice(420, 480))
+        a, c = (np.asarray(look.on_white(im).convert('L'), float) for im in (through, matt))
+        return tuple(np.abs(np.diff(im[place], axis=0)).mean() for im, place in ((a, near), (c, far)))
+    true, melted = relief(bracelet(), 'true'), relief(bracelet(False), 'melted')
+    print('  relief in A near, in C far:', np.round(true, 2), 'melted', np.round(melted, 2))
+    assert all(t > 1.5 * m for t, m in zip(true, melted)), (true, melted)      # read: 8 and 1.8 times
 
 
 def test_the_default_asks_blender_for_what_it_did():

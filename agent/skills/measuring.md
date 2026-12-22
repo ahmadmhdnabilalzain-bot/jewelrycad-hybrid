@@ -86,8 +86,8 @@ before fitting anything: green line on the photo, what was cut on magenta. A cle
 
 Only for a photo whose far side is plainly softer than its near side (a bracelet, a ring close up). Everything else stays sharp.
 
-1. Finish the camera and a first build first: the fit takes the depth of every edge from the build. A build turned to the wrong
-   side is mostly refused, but do not count on it.
+1. Finish the camera and a first build first: the fit takes the depth of every edge from the build, so a wrong camera or a
+   build turned to the wrong side gives a wrong lens.
 2. `found = look.fit_lens(photo, piece, out_dir)`, then `print(found)`: the distance in focus and the opening in mm with their
    errors, how many px the fit is off, and the blur read and fitted at each depth. For the judge's pictures use
    `judging.pack(.., fit_lens=True)`, which does this itself.
@@ -95,7 +95,9 @@ Only for a photo whose far side is plainly softer than its near side (a bracelet
    Only places beside an edge of the build's metal count; reflections, stones, the cut-out's outline and jumps in depth do not.
 4. How good it is: on test photos with a known lens, in another light, the opening came back within 16 % and the focus within
    3 mm of 55 mm depth. The test allows 25 % and 8 % of the depth. The mm hold only with the camera they were fitted with.
-5. `NoLens` says why: sharp, soft all over, too flat, or too few edges. A smooth band shows too little even when it is blurred
+5. `NoLens` says why: sharp, soft all over, too flat, too few edges, or depths that do not agree on one lens. The last is
+   often the build's fault: relief it lacks reads as blur (copies of a filigree ring melted 0.08 and 0.12 mm asked for twice the
+   true opening and are refused). A smooth band shows too little even when it is blurred
    (a signet with 9 px of blur at the back was refused). Keep the sharp picture then; never choose a lens by eye.
 6. Look at the photo and the picture side by side. "Even softness" is what the photo has at every depth (a small or enlarged
    file). It is reported and not drawn. A shop's cut-out keeps a hard outline where the picture's is soft: that is scissors.

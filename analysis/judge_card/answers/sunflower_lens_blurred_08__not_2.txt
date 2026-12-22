@@ -1,0 +1,14 @@
+SAME | main | head outline and proportions | wide domed head with a tall central flower and stepped, scalloped sides over a narrower band | same silhouette and proportions
+WRONG | main | central bead dome (top of flower) | a full, rounded dome of many small round beads in regular rows, clearly separate, filling the centre of the upper crown | a smaller, lumpy, irregular clump of uneven blobs that are partly fused; it does not read as a smooth beaded hemisphere
+WEAK | main | pointed petal crowns round the dome | two tiers of slender, sharp petals with clean ridges and bead lines | same tiers and layout, but petals ragged and blunter, with the ridges melted
+SAME | minor | open cage under the raised centre | ring of upright wires with pointed tips, see-through | same open cage
+WEAK | main | outer ring of loop petals | open loop petals, each with a crisp twisted-rope rim and a centre row of graded round beads | same ring and count impression, but the rope twist is soft and the centre beads are small and indistinct
+WEAK | main | beaded teardrop buds at the shoulders | pear-shaped buds packed with distinct round beads, biggest in the middle | same shapes and places, but the beads are a fine, rough stipple, so they read as a grainy texture
+WRONG | main | side leaf/plume fans (right of head) | a curved fan of long, smooth, ridged leaves, clearly separate, wrapping a beaded cluster | short, broken, pointed lumps that run together; the individual long leaves and the curve of the fan barely read
+WRONG | minor | small round rosette on the shoulder | flat disc with a rope rim, sharply cut radiating petals and a raised round centre button | disc with concentric rings and a lumpy centre; the radiating petals are mostly gone
+SAME | minor | filigree curl scrolls beside buds and rosette | small open C-scrolls | same scrolls in the same places
+SAME | main | wavy gallery border with oval loops | S-curved openwork strip of upright ovals between two rope rails | same curve, ovals and rails
+WEAK | minor | diagonal edge rail across the right shoulder | a crisp, smooth flat bar paired with a rope line | present in place, but thinner-looking and rougher, mostly reading as rope with little clean flat face
+SAME | main | band edge borders with openwork | rows of small slot openings between rope/bead rails around the shank | same slotted borders and rails
+WRONG | minor | outer side of band (right flank of shank) | long, smooth, parallel wires running continuously in a fan along the band | a rough cross-hatched lattice broken into short cells; the continuous long wires do not read
+WORST: rebuild the central bead dome as a full rounded hemisphere of distinct, evenly packed round beads in regular rows (now a small, lumpy, fused clump).

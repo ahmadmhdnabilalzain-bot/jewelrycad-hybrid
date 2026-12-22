@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -156,8 +157,10 @@ def main() -> None:
     if a.soft_far:
         photo, taken = shallow(photo, cam, mesh, a.soft_far)
         print('the photo is given', taken, flush=True)
-    piece = Piece(blurred(mesh, a.blur) if a.blur else mesh, [], SimpleNamespace(colour=a.colour), cam, [])
-    text = judging.pack(photo, piece, a.out, fit_lens=bool(a.soft_far))
+    true = Piece(mesh, [], SimpleNamespace(colour=a.colour), cam, [])
+    piece = replace(true, metal=blurred(mesh, a.blur)) if a.blur else true
+    # every copy gets the lens read on the true file: the same photo, camera and lens, only the metal differs
+    text = judging.pack(photo, piece, a.out, fit_lens=bool(a.soft_far), lens_on=true)
     (Path(a.out) / 'card.txt').write_text(text, encoding='utf-8')
 
 

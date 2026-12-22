@@ -55,7 +55,8 @@ opening" (CB23). The lens belongs to the camera, so with `fit_lens=True` the bui
 focus and one opening for the whole picture, set on Blender's camera. Nothing is blurred by hand or part by part.
 - It is fitted (`bench.lens`), never typed in: `pack` takes no numbers. The fit and its error go to stderr and to
   `lens.json` beside the pictures. They are for the maker; the reader's text is the same with and without.
-- It is refused (`lens.NoLens`) when the photo is sharp, soft all over, or shows too few edges to tell. Then leave `fit_lens` out.
+- It is refused (`lens.NoLens`) when the photo is sharp, soft all over, or shows too few edges to tell, and when the
+  build lacks relief that the photo has: a melted copy must not earn a wider lens. Then mend the build or leave `fit_lens` out.
 - **B and C stay sharp.** The card sends readers to C for relief, lettering and crispness: a blur there would hide a melted
   far side, the very thing C is for. C is a drawing of the build, not a copy of the photo, and a blur in A is only
   fair because the same places can be read sharp in C and B.
@@ -83,7 +84,8 @@ blackened photo and called it shallow. The matt pictures (C) and grades instead 
 **The camera must be right first.** From a lens too far away the crown looked 14 % too small on its band, and both readers said so.
 `camera.refine` finds the lens distance; look at A before anybody reads it.
 
-**Not calibrated yet:** pictures drawn with a fitted lens. `cases.py --soft-far PX` gives a case's photo a known depth of field, for the
-true file and for the blurred copy; until readers have told these apart, a yes on a fitted-lens pack rests on B and C as well.
+**Pictures drawn with a fitted lens** (one case, `cases.py --soft-far 12`, the sunflower ring): three readers said "same piece"
+of the true file and three said no to the copy melted by 0.08 mm, through the same photo, camera and lens (`answers/sunflower_lens*`).
+One ring and one kind of fault: a yes on a fitted-lens pack still rests on B and C as well.
 
 Whoever changes the card or the pictures runs the cases again: `analysis/judge_card/` (the tool and the readers' answers).

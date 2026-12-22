@@ -139,15 +139,16 @@ def _photo_lens(photo, piece, out: Path):
     return found.lens
 
 
-def pack(photo, piece, out_dir, size: int = 1000, fit_lens: bool = False) -> str:
+def pack(photo, piece, out_dir, size: int = 1000, fit_lens: bool = False, lens_on=None) -> str:
     """Writes A.jpg, B.jpg and C.jpg into out_dir and returns the text to give, word for word, to each fresh reader.
     fit_lens: the photo is soft with depth; draw the build in A through the photo's own lens (bench.lens). There is no lens to
-    hand in: it is fitted here or refused (lens.NoLens). B and C stay sharp, so that no blur hides melted relief."""
+    hand in: it is fitted here or refused (lens.NoLens). B and C stay sharp, so that no blur hides melted relief.
+    lens_on: the piece the lens is read on when it is not this one: the true file, for a melted copy of it (analysis/judge_card)."""
     from . import look
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
     (out / 'lens.json').unlink(missing_ok=True)
-    lens = _photo_lens(photo, piece, out) if fit_lens else None
+    lens = _photo_lens(photo, lens_on or piece, out) if fit_lens else None
     made = look.beside_photo(photo, piece, out / 'views', size=size, lens=lens)[1] | look.matt(piece, out / 'views', size=size)
     shot = photo if isinstance(photo, Image.Image) else Image.open(photo)
     box = _crop(shot)
