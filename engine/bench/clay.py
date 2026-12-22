@@ -53,7 +53,8 @@ MISS_MM = 1.0                # a click further off than this after the fit is a 
 HOLE_WEIGHT = 10.0           # 0.1 mm off the finger hole costs as much as 1 mm at a click: the hole is ordered, not seen
 LUMPS = 0.5                  # percent of the hole's rim that may reach further in: noise that the exact cut takes away
 HOLE_SKIN = 0.2              # mm that `true_hole` leaves inside the finger hole, so that the exact cut is seen all round
-HOLE_TURN_DEG = 12.0         # a hole is made round over arcs this long: shorter bumps are detail or noise
+HOLE_WAVES = 3               # a hole is made round over the whole turn (off centre, oval, three-cornered): shorter bumps are detail,
+                             # and following them would put a wobble on the shank's outside
 MIN_EDGE_DEG = 15.0          # flanks closer to one plane than this have no edge between them
 SIMPLIFY_MM = 0.0002         # facets merged on the finished mesh; more makes facets over 0.1 mm, which `sign_off` refuses
 PATCH_DEEP = 1.0             # mm in front of and behind the skin seen that belong to a patch
@@ -510,7 +511,9 @@ def true_hole(sketch: Sketch, pose: Pose, bore_mm: float) -> Sketch:
         raise ValueError(f'the finger hole\'s skin is found on {known.mean():.0%} of the circle: check `find_hole` and `bore_mm`')
     middle = bins + 2.5
     rim = np.interp(middle, middle[known], rim[known], period=360)
-    rim = ndimage.gaussian_filter1d(rim, HOLE_TURN_DEG / 5, mode='wrap')
+    waves = np.fft.rfft(rim)
+    waves[HOLE_WAVES + 1:] = 0
+    rim = np.fft.irfft(waves, len(rim))
     move = bore_mm / 2 - HOLE_SKIN - np.interp(turn, middle, rim, period=360)
     if np.abs(move).max() > .1 * bore_mm:
         raise ValueError(f'the hole is {np.abs(move).max():.1f} mm off its size somewhere: a wrong axis, or not a finger hole')
