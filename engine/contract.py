@@ -795,9 +795,10 @@ def take_up_saved_work(order: dict, stage: str, work: Path):
 def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, deadline: Deadline | None = None,
                 guard=None, vision=None, **_):
     order, wishes, outcomes = plan_changes(params)
-    if any(w['latest'] for w in wishes) and not run_job_takes('changes'):
-        outcomes += [{'text': w['text'], 'applied': False} for w in wishes if w['latest']]
-        wishes = []
+    # what the design cannot answer is said before anything is built: a wish that was not understood changes nothing
+    unread = [w for w in wishes if not run_job_takes('changes') or not _module('changes').read(w['text'])]
+    outcomes += [{'text': w['text'], 'applied': False} for w in unread if w['latest']]
+    wishes = [w for w in wishes if w not in unread]
     asked = any(c['latest'] for c in params.get('changes') or [])
     if asked and not any(w['latest'] for w in wishes) and not any(o['applied'] for o in outcomes):
         return {'status': 'unchanged', 'result': {'changes': outcomes}}  # said before anything is built or paid for

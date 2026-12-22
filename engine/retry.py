@@ -613,7 +613,7 @@ RENDER_CHECKS = ('design_match', 'render_quality')  # the checks that read the c
 # ladder's mesh-path knobs (regions, parts, holder, cut_seats, lighten_walls, shank_mode) and the render's never reach
 # the CAD build, so a rung that changes only those would build the identical ring again.
 CAD_INPUTS = ('photo', 'ring_size', 'karat', 'weight_version', 'stone_type', 'glb', 'spec_key', 'recipe', 'intent',
-              'judge', 'floor', 'extra_photos', 'views', 'multiview_views', 'detail_reading', 'gold_colour',
+              'judge', 'floor', 'changes', 'extra_photos', 'views', 'multiview_views', 'detail_reading', 'gold_colour',
               'design', 'cad_only', 'tripo_budget')
 
 

@@ -79,7 +79,7 @@ class Decision:
     """One decision with its evidence: what the photo (reading) showed, what the sketch (fit) gave, the
     designer's value, what was decided and why."""
     decided: object
-    by: str              # reading | sketch | designer | rule
+    by: str              # reading | sketch | designer | rule | customer
     why: str
     source: str = ""
     photo: object = None
@@ -593,6 +593,18 @@ def band(spec, rec, fit, archetype: str, report: list, overrides: dict | None = 
         dec["band_width"] = Decision(round(wb, 3), "compare", f"the judge: a wide band; bottom W {wb:.2f} "
                                      f"({WIDE_OVER_ID} x ID), D-domed, widening into the head",
                                      "shank.FAMILIES['wide']; engine/cad/compare.py", photo="wide")
+    asked = (overrides or {}).get("band")  # the customer's own wish (engine/changes.py)
+    if asked:
+        # a thinner band stops at the metal's minimum, and a narrower one at the pave row it carries
+        def resized(values, bottom, key, least):
+            to = asked.get(f"{key}_mm") or bottom * asked.get(key, 1.0)
+            f_ = max(to, min(bottom, least)) / bottom
+            return [max(min(v, least), v * f_) for v in values], f_
+        w, f_w = resized(w, wb, "w", max(floor, row_width(spec, rec, floor) or 0.0))
+        t, f_t = resized(t, tb, "t", floor)
+        wb, wt, tb, tt = wb * f_w, wt * f_w, tb * f_t, max(floor, tt * f_t)
+        dec["band_asked"] = Decision(f"{wb:.2f} W x {tb:.2f} T", "customer", f"the customer asked for {asked}",
+                                     "engine/changes.py")
     path = {"theta": ANGLES, "w": [round(v, 3) for v in w], "t": [round(v, 3) for v in t],
             "y": [0.0] * len(ANGLES), "r_in": [r0] * len(ANGLES), "mirror": True}
     elements, joints = [], []
