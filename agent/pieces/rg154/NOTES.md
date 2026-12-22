@@ -8,3 +8,5 @@
 8. For the setter: four small stones lie partly under the top petal and must be slid in through a gap of about 1 mm, past the posts, before the centre stone is set. Try this on the first casting.
 9. Still differs: the photo shows wider side walls on the petals near the stone, most on the right petal, so the real petals bend more there than these; the centre stone sits about 5 px (0.05 mm) low; the petal tips are slightly blunter.
 10. Outline overlap 0.966 metal only, 0.975 with the stones in place; the painted triangle is most of the largest patch left. Judged by hand, not by its builder: the same piece; worst, pave beads heavier than the photo.
+
+**Scoreboard:** castable yes (1.66 g standard, - g lightweight, printers 10/10, casters 10/10); same piece 3/3 by the card; worst: prongs too heavy.

@@ -21,6 +21,8 @@ prong_head:
     rules: [CD-033, PR-069, PR-071, PR-072]
     designer: "CONVENTIONS §3 claw/prong row; GROUP_nonring prong row"
     table:  # stone width -> prong diameter (stone_max: up to and including; stone_below: not including)
+      # min 0.53: the smallest prong measured in a designer file (rg173 inner pins Ø0.53-0.55, B C14). The 0.55 of
+      # gold_production engine_defaults is CONVENTIONS §3's usual range, not an 18k floor enforced over this one.
       - {stone_max: 1.6, value: 0.37, unit: x stone, min: 0.53, designer: "0.35-0.38 x stone (0.55-0.62); floor 0.53, rg173"}
       - {stone_max: 3.0, value: 0.60}
       - {stone_below: 5.0, value: 0.70}

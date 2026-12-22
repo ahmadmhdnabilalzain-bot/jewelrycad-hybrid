@@ -3,20 +3,20 @@
  "failing": [],
  "notes": [
   "casting: thickness: 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
-  "casting: flow: 3 masses need their own feeder (0 severe); 3 abrupt thick-to-thin steps",
-  "stones.count: 244 stones (limit 216 stones; the photo reading, +-43): +28 stones"
+  "casting: flow: 7 masses need their own feeder (0 severe); 281 abrupt thick-to-thin steps",
+  "stones.count: 254 stones (limit 216 stones; the photo reading, +-43): +38 stones"
  ],
- "grams": 28.583,
+ "grams": 30.584,
  "findings": [],
  "remarks": [
   "The coral is carved apart and cemented on its peg last, after setting, plating and polishing: no heat, no ultrasonic, no acid after that.",
   "The black in the coral's sockets and lines is cold black lacquer, laid in before the coral is cemented on."
  ],
- "faces": 1782590,
+ "faces": 2009322,
  "size_mm": [
   28.47,
-  19.63,
-  30.86
+  19.72,
+  31.89
  ],
  "stone_plan": {
   "stone_type": "cz",
@@ -27,46 +27,10 @@
     "kind": "Cubic zirconia",
     "shape": "round",
     "size_mm": [
-     1.1,
-     1.1
+     1.2,
+     1.2
     ],
-    "count": 42,
-    "setting": "pave",
-    "set": "after casting",
-    "why": [
-     "setter-set by choice"
-    ],
-    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
-    "seat_allowance_mm": 0.0,
-    "heat": "the stone never sees the flask: it is set after casting",
-    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
-   },
-   {
-    "kind": "Cubic zirconia",
-    "shape": "round",
-    "size_mm": [
-     1.0,
-     1.0
-    ],
-    "count": 67,
-    "setting": "pave",
-    "set": "after casting",
-    "why": [
-     "setter-set by choice"
-    ],
-    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
-    "seat_allowance_mm": 0.0,
-    "heat": "the stone never sees the flask: it is set after casting",
-    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
-   },
-   {
-    "kind": "Cubic zirconia",
-    "shape": "round",
-    "size_mm": [
-     1.15,
-     1.15
-    ],
-    "count": 30,
+    "count": 21,
     "setting": "pave",
     "set": "after casting",
     "why": [
@@ -84,7 +48,7 @@
      1.25,
      1.25
     ],
-    "count": 58,
+    "count": 29,
     "setting": "pave",
     "set": "after casting",
     "why": [
@@ -99,14 +63,224 @@
     "kind": "Cubic zirconia",
     "shape": "round",
     "size_mm": [
-     1.2,
-     1.2
+     1.3,
+     1.3
     ],
-    "count": 45,
+    "count": 47,
     "setting": "pave",
     "set": "after casting",
     "why": [
      "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     1.15,
+     1.15
+    ],
+    "count": 10,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     1.0,
+     1.0
+    ],
+    "count": 33,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     1.1,
+     1.1
+    ],
+    "count": 7,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     0.9,
+     0.9
+    ],
+    "count": 7,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     0.8,
+     0.8
+    ],
+    "count": 10,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Sapphire (natural)",
+    "shape": "round",
+    "size_mm": [
+     1.15,
+     1.15
+    ],
+    "count": 6,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice",
+     "Sapphire (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Sapphire (natural)",
+    "shape": "round",
+    "size_mm": [
+     1.0,
+     1.0
+    ],
+    "count": 37,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice",
+     "Sapphire (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Sapphire (natural)",
+    "shape": "round",
+    "size_mm": [
+     1.2,
+     1.2
+    ],
+    "count": 3,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice",
+     "Sapphire (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Sapphire (natural)",
+    "shape": "round",
+    "size_mm": [
+     1.1,
+     1.1
+    ],
+    "count": 12,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice",
+     "Sapphire (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Sapphire (natural)",
+    "shape": "round",
+    "size_mm": [
+     1.25,
+     1.25
+    ],
+    "count": 25,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice",
+     "Sapphire (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Sapphire (natural)",
+    "shape": "round",
+    "size_mm": [
+     0.9,
+     0.9
+    ],
+    "count": 5,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice",
+     "Sapphire (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
     ],
     "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
     "seat_allowance_mm": 0.0,
@@ -125,30 +299,52 @@
   ],
   "notes": [
    "setter-set by choice",
+   "Sapphire (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+   "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)",
    "onyx: no rule in the knowledge; the setter decides how it is held"
   ]
  },
  "machines": {
   "measures": {
    "wall": {
-    "mm": 0.542
+    "mm": 0.442
    },
    "wire": {
-    "mm": 0.361
+    "mm": 0.327
    },
    "gap": {
-    "mm": 0.096
+    "mm": 0.253
    },
    "detail": {
-    "mm": 0.155
+    "mm": 0.156
    },
    "spot": {
-    "mm": 0.303
+    "mm": 0.298
    },
    "size_mm": [
     28.47,
-    19.63,
-    30.86
+    19.72,
+    31.89
+   ],
+   "cut": {
+    "mm": 0.073,
+    "open_deg": 90,
+    "surface_mm": 0.148,
+    "depth_mm": 0.06
+   },
+   "unmeasured_cuts": [
+    {
+     "mm": 0.127,
+     "open_deg": 130,
+     "surface_mm": 0.254,
+     "depth_mm": 0.059
+    },
+    {
+     "mm": 0.127,
+     "open_deg": 130,
+     "surface_mm": 0.254,
+     "depth_mm": 0.059
+    }
    ]
   },
   "printers": {
@@ -157,36 +353,39 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_pro4k": {
     "answer": "no",
     "why": [
-     "gap 0.10 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     "V cut 0.07 mm wide at half its depth (0.15 mm at the surface, 90 degrees open) is under 0.13 mm (2 x the 65 \u00b5m pixel)"
     ],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form4": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "V cut 0.07 mm wide at half its depth (0.15 mm at the surface, 90 degrees open) is under 0.1 mm (2 x the 50 \u00b5m pixel)"
+    ],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form3": {
     "answer": "no",
     "why": [
-     "gap 0.10 mm is under 0.17 mm (2 x the 85 \u00b5m pixel)",
-     "detail 0.15 mm is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+     "detail 0.16 mm is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+     "V cut 0.07 mm wide at half its depth (0.15 mm at the surface, 90 degrees open) is under 0.17 mm (2 x the 85 \u00b5m pixel)"
     ],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "2 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.13 mm wide at half its depth (0.25 mm at the surface, 130 degrees open)"
     ]
    },
    "dws_xfab": {
@@ -194,72 +393,72 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "solidscape_s300": {
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.54 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "casting: wire 0.36 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "casting: wall 0.44 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "casting: wire 0.33 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "mjp_2500w": {
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.54 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "casting: wire 0.36 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "casting: wall 0.44 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "casting: wire 0.33 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_max2_62": {
     "answer": "no",
     "why": [
-     "gap 0.10 mm is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+     "V cut 0.07 mm wide at half its depth (0.15 mm at the surface, 90 degrees open) is under 0.124 mm (2 x the 62 \u00b5m pixel)"
     ],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "b9_core_xl": {
     "answer": "no",
     "why": [
-     "gap 0.10 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     "V cut 0.07 mm wide at half its depth (0.15 mm at the surface, 90 degrees open) is under 0.13 mm (2 x the 65 \u00b5m pixel)"
     ],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "flashforge_wj530": {
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.54 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "casting: wire 0.36 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "casting: wall 0.44 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "casting: wire 0.33 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    }
   },
@@ -273,8 +472,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wall 0.54 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wire 0.36 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "wall 0.44 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wire 0.33 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ]
    }
   },
@@ -283,8 +482,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.54 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: wire 0.36 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.33 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -296,8 +495,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.54 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: wire 0.36 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.33 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -309,8 +508,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.54 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: wire 0.36 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.33 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -322,8 +521,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.54 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: wire 0.36 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.33 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "flask size not fully published",
@@ -336,8 +535,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.54 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: wire 0.36 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.33 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -349,8 +548,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.54 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: wire 0.36 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.33 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "flask size not fully published",
@@ -363,8 +562,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.54 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: wire 0.36 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.33 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -376,8 +575,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.54 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: wire 0.36 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.33 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -389,8 +588,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.54 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: wire 0.36 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.33 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -402,8 +601,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.54 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: wire 0.36 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "wax pattern: wire 0.33 mm: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -413,16 +612,57 @@
    }
   }
  },
- "hand_verdict": {
-  "by": "by hand, not the product's judge",
-  "same_piece": false,
-  "build": "ebb294cde820",
-  "worst_difference": "The skull's pave is scattered with wide bare metal between the stones, where the photo has close curved rows that nearly touch.",
-  "further": [
-   "three of three fresh judges said not the same piece",
-   "the chin is a flat straight bar with 5 stones that reads as a buckle; the photo has a rounded jaw with a curved pave band",
-   "the snake is a flat ribbon with uniform hot pink stones and a blunt head; the photo's is rounded with neat rows and ringed eyes",
-   "the coral is a matte faceted lump with drawn-on lines; the photo's is smooth, polished and mottled"
-  ]
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2026-12-22",
+  "round": 4,
+  "yes": 3,
+  "of": 3,
+  "same_piece": true,
+  "wrong": [
+   [],
+   [],
+   []
+  ],
+  "weak": [
+   [
+    "coral skull form (WEAK, main)",
+    "skull pave (WEAK, main)",
+    "snake head (WEAK, main)",
+    "snake coil down the right side (WEAK, minor)",
+    "snake loops at the left (WEAK, minor)",
+    "teeth (WEAK, main)",
+    "jaw stone border (WEAK, minor)",
+    "band below the chin (WEAK, minor)"
+   ],
+   [
+    "coral skull form (WEAK, main)",
+    "coral black line work (WEAK, minor)",
+    "skull pave (WEAK, main)",
+    "snake head (WEAK, main)",
+    "snake eyes (WEAK, minor)",
+    "snake stones (WEAK, main)",
+    "teeth (WEAK, main)",
+    "jaw stone border (WEAK, minor)",
+    "band below the chin (WEAK, minor)"
+   ],
+   [
+    "coral skull form (WEAK, main)",
+    "coral black line work (WEAK, minor)",
+    "skull pave (WEAK, main)",
+    "snake stones (WEAK, main)",
+    "snake head (WEAK, main)",
+    "snake eyes (WEAK, minor)",
+    "teeth (WEAK, main)",
+    "jaw stone border (WEAK, minor)",
+    "band below the chin (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "coral skull: crisp brow, cheekbone, jaw and teeth in relief",
+   "skull pave: even curved rows, no bare metal",
+   "skull pave: even round stones in tight curved rows"
+  ],
+  "build": "3d85ea3ddd64"
  }
 }

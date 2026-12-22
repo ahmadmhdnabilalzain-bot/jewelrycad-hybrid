@@ -128,3 +128,8 @@ Mistakes already made:
   the machines table refused the light version. Measure the distance with that opening filled instead.
 - Round the edge between side and back (0.16 mm): the sharp one failed the detail gate.
 - Run one heavy job at a time: a render beside other builds of this size ran the machine out of memory.
+
+## A flat plate with openings (`bench.flat_plate`)
+`flat_plate(outline, thickness, holes=(...), round=.2)`: traced (x, y) loops in mm, both faces' edges rounded. It refuses
+a sheet or web under 0.5 mm (filigree sheet: `floor=.25`) and an opening under 0.4 mm. Domed or blended into other metal:
+use `bench.prism.Prism` with `bench.forms`. Test: `engine/bench/test_flat_plate.py`.

@@ -42,6 +42,9 @@ ring drawn on a face. The outline was right; the depth was missing. So depth is 
 7. **Measure the written file:** `report(depths('ring.stl', chart, motif))` gives asked and measured for each level, wall,
    stroke and crossing. Put the table in NOTES. `OFF` is a mistake to find. `no free place to measure` means the strokes
    stand too close there: measure that stroke in the plaque alone.
+   **A refusal lists every fault it could see before building** (chart, field, levels, strokes; dish sizes in `dished`):
+   fix all the lines, then rebuild. A further one may still follow, where a fault hid it or only the built solid shows it
+   (bodies cut apart or standing clear).
 8. **Casting:** `floors(motif)` lists what may not cast. The photo decides; what stays goes into NOTES.
 
    | | Raised stroke | Groove |
@@ -64,6 +67,11 @@ ring drawn on a face. The outline was right; the depth was missing. So depth is 
    solution used for silver; the workshop chooses its own (practice, low confidence): write what must look black, not how.
    On a ground that carries ruling or lettering, blacken only the narrow grooves, never the whole floor: it then reads as a
    smooth black panel and the lines on it are lost.
+
+## Dished hollows: `relief.dished`
+
+A disc that is deepest in its middle (a sun sign, a dimple) is not a sunk `Level`: that has a flat floor, and with a wide
+round edge readers see a ring. `dished(metal, chart, [Dish('sun', centre, half, deep)])` after `laid`.
 
 ## Relief as a height picture (`bench.heights`)
 
