@@ -49,6 +49,9 @@ REAL_PRE = sys.modules['preprocess_real'] = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(REAL_PRE)
 
 
+REAL_REC, REAL_CAST = (importlib.import_module(m) for m in ('recommend', 'castability'))
+
+
 def install_fakes():
     """Fakes for the modules still in open PRs, with the call signatures job.py uses."""
     def preprocess(path, copies=1):
@@ -141,13 +144,14 @@ def install_fakes():
 
     def analyse(tris, kind=None, scale=None, solid=None, **_):
         CALLS.append(('castability', kind, len(tris)))
-        return {'verdict': 'pass', 'checks': {'thickness': {'thickness_mm': {'p1': 0.9}}}}, None
+        return {'verdict': 'pass', 'checks': {'thickness': {'thickness_mm': {'p1': 0.9},
+                                                               'thin_area_mm2': {'below_fail': 0.0}}}}, None
 
     sys.modules.update({
         'preprocess': fake('preprocess', preprocess=preprocess),
         'photo_gate': fake('photo_gate', check_many=check_many),
         'understand': fake('understand', understand=understand, AnthropicProvider=None),
-        'recommend': fake('recommend', recommend=recommend),
+        'recommend': fake('recommend', recommend=recommend, snap_stone=REAL_REC.snap_stone),
         'repair': fake('repair', load_mesh=lambda p, units='auto': trimesh.load(p, force='mesh'), scale_to=scale_to,
                        repair=repair),
         'pipeline': fake('pipeline', canonicalise=canonicalise),
@@ -156,7 +160,7 @@ def install_fakes():
                       resize_ring=resize_ring, measure_id=bore_id, make_shank=make_shank),
         'lighten': fake('lighten', versions=versions, to_trimesh=lambda m: m),
         'weight': fake('weight', exact=exact),
-        'castability': fake('castability', analyse=analyse),
+        'castability': fake('castability', prepare=REAL_CAST.prepare, analyse=analyse),
         'render': None,  # Blender renders not merged: the marked stub runs
     })
 
@@ -211,7 +215,11 @@ with tempfile.TemporaryDirectory() as tmp:
     assert s['canonicalise']['report']['id_after_scale_mm'] == round(ID7, 4)
     assert s['stone_options']['report']['chosen'] == 'cz' and 'diamond_natural' in s['stone_options']['report']['offered']
     assert s['seats']['report']['gems_placed'] == 1 and s['seats']['report']['solid']
-    assert s['seats']['report']['stones'][0]['seat'] == 'cut at the head centre'
+    # this ring's dome has no claw beside it: the opening gets a rim, or the stone would lift out; its 12 read accents
+    # are not on the form, and the band's edges are no place for them
+    centre, accents = s['seats']['report']['stones']
+    assert centre['seat'] == 'cut at the head centre, opening re-walled' and centre['seats_cut'] == 1, centre
+    assert accents['seats_cut'] == 0 and accents['count_read'] == 12 and accents['seat'].startswith('not cut'), accents
     assert 'floor_depth_mm' in s['gallery']['report'] or 'skipped' in s['gallery']['status'], s['gallery']
     assert s['lighten']['report']['version'] == 'lightest'
     # #280: every mesh step records its face count, so a reduction of the deliverable shows in the report
@@ -235,6 +243,8 @@ with tempfile.TemporaryDirectory() as tmp:
     man = json.loads((d / out['files']['manifest']).read_text())
     assert man['meta']['metal'] == 'gold_18k_yellow' and man['metal']['min_wall_mm'] == 0.9
     assert 'lightest' in man['meta']['notes'] and 'cz' in man['meta']['notes']
+    casting = man['meta']['casting']  # DOCS-01: the caster's temperatures reach the factory's sheet
+    assert casting['lines'] and all(line in man['meta']['notes'] for line in casting['lines']), man['meta']['notes']
 
     # 2. no GLB: one (mocked) Tripo generation from the preprocessed photo, budget passed through; 22k
     CALLS.clear()
@@ -243,8 +253,6 @@ with tempfile.TemporaryDirectory() as tmp:
     r, s = check_report(d)
     assert ('tripo', 'preprocessed.png', 40) in CALLS and not s['image_to_3d']['report']['reused']
     assert abs(s['shank']['report']['id_measured_mm'] - 18.0) < 0.05 and r['order']['karat'] == '22k'
-    casting = man['meta']['casting']  # DOCS-01: the caster's temperatures reach the factory's sheet
-    assert casting['lines'] and all(line in man['meta']['notes'] for line in casting['lines']), man['meta']['notes']
 
     # 2b. shank mode 'rebuild': an exact band (shank.make_shank) + the AI head, one body, exact ID
     CALLS.clear()
@@ -392,10 +400,10 @@ assert rep.get('removed_mm3', 0) > 0 and rep['floor_depth_mm'] < 5.6 - 1.7 - 1e-
 assert len(job._manifold(gal_mesh).decompose()) == 1
 
 # a flat-backed cabochon centre sits on the seat plane; seats has no pavilion depth for it (#209: CB05, KeyError)
-import seats as _seats  # noqa: E402
-assert job.girdle_z(_seats, 'cabochon', 6.0) == 0.0
-assert job.girdle_z(_seats, 'oval', 6.0) == _seats.fancy_girdle_height('oval', 6.0) > 0
-assert job.girdle_z(_seats, 'round', 6.0) == _seats.girdle_height(6.0)
+assert seats.girdle_level('cabochon', 6.0) == 0.0
+assert seats.girdle_level('oval', 6.0) > seats.fancy_girdle_height('oval', 6.0) > 0
+assert seats.girdle_level('round', 6.0) > seats.girdle_height(6.0)
+assert job._level(seats.girdle_level, 'trillion', 6.0) == seats.girdle_level('round', 6.0)
 
 print('ok: job orchestration, photo gate (decline / second photo), one copy of several views, reuse/generate/budget, skipped modules, validation, '
       'attach_parts, gallery never severs the head')

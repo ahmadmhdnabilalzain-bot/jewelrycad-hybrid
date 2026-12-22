@@ -123,6 +123,11 @@ def bezel_lip_height(crown_height: float, girdle: float = 0.0) -> float:
     return max(r["min_for_melee"], girdle + r["value"] * crown_height)
 
 
+def bezel_crown_contact() -> float:
+    """Share of the crown, girdle to table, the metal of a bezel covers at least (BZ-002, BZ-003)."""
+    return bench()["bezel_tube_flush"]["crown_contact"]["value"]
+
+
 def bead_diameter(stone_w: float, figurative: bool = False) -> float:
     """Pavé bead Ø (pave.beads.diameter)."""
     r = bench()["pave"]["beads"]["diameter"]

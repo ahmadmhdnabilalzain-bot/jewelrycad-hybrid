@@ -762,12 +762,13 @@ def collet_setting(stone_d: float, surface_frame: np.ndarray, height: float = RU
 # (engine/export.py's gem solids use the same frame).
 
 FANCY_SHAPES = ("round", "oval", "pear", "marquise", "cushion", "princess", "emerald", "radiant", "asscher",
-                "heart")
+                "heart", "baguette")
 # Pavilion depth / W, relative to the round brilliant's 0.431 (engine/export.py CUTS: princess 0.60, cushion
-# 0.50, emerald and asscher 0.47, radiant 0.49, oval/pear/marquise 0.43). Heart follows pear.
+# 0.50, emerald and asscher 0.47, radiant 0.49, baguette 0.45, oval/pear/marquise 0.43). Heart follows pear.
 PAVILION_REL = {"round": 1.0, "oval": 0.998, "pear": 0.998, "marquise": 0.998, "heart": 0.998,
-                "cushion": 1.16, "princess": 1.392, "radiant": 1.137, "emerald": 1.090, "asscher": 1.090}
-CORNER_CUT = {"princess": 0.02, "radiant": 0.10, "emerald": 0.15, "asscher": 0.20}  # corner chamfer / W
+                "cushion": 1.16, "princess": 1.392, "radiant": 1.137, "emerald": 1.090, "asscher": 1.090,
+                "baguette": 1.044}
+CORNER_CUT = {"princess": 0.02, "radiant": 0.10, "emerald": 0.15, "asscher": 0.20, "baguette": 0.0}  # corner chamfer / W
 GALLERY = {
     # Openings in the basket wall, as a fraction of the stone width; the corner posts between them
     # keep ≥ 0.36 W of the wall at 0.4 W (a 4-post basket, CONVENTIONS §3 open heads).
@@ -910,6 +911,152 @@ def fancy_seat(shape: str, L: float, W: float, seat_frame: np.ndarray, depth: fl
                          "girdle_z": fancy_girdle_height(shape, W, pavilion_deg), "cast_in_place": cast_in_place,
                          "seat_fit": seat_fit, "hole_d": None if hole_ratio is None else hole_ratio * W,
                          **_gem(stone_type, pavilion_deg, crown_deg)})
+
+
+# --- A single stone set into an AI form (centre, side, accent) --------------------------------------
+
+SEATED_SHAPES = FANCY_SHAPES + ("cabochon",)
+CABOCHON_IN_BEZEL = 0.33  # BZ-015: about a third of a cabochon's height sits inside its bezel
+RIM_BELOW = 1.0           # mm the rim goes under the seat plane, to fuse with the form
+HELD_RING = 0.15          # mm outside the outline where the metal that holds the stone is looked for
+
+
+def girdle_level(shape: str, W: float, pavilion_deg: float = GEM["pavilion_deg"]) -> float:
+    """The girdle's middle above the seat plane (export.Stone's position). A cabochon sits with its flat back on it."""
+    if shape == "cabochon":
+        return 0.0
+    zg = girdle_height(W, "seat", pavilion_deg) if shape == "round" else fancy_girdle_height(shape, W, pavilion_deg)
+    return zg + GEM["girdle"] * W / 2
+
+
+def table_level(shape: str, W: float, pavilion_deg: float = GEM["pavilion_deg"],
+                crown_deg: float = GEM["crown_deg"]) -> float:
+    """The stone's top above the seat plane. The AI models the stone as metal, so its seat plane lies this far under
+    the form's top."""
+    if shape == "cabochon":
+        import export
+        return export.CABOCHON_DOME * W
+    return girdle_level(shape, W, pavilion_deg) + GEM["girdle"] * W / 2 + crown_height(W, crown_deg)
+
+
+def _hold_level(shape: str, W: float, pavilion_deg: float) -> float:
+    """Metal beside the stone holds it only above this height over the seat plane: the girdle top, or a cabochon's
+    lower third."""
+    if shape == "cabochon":
+        return CABOCHON_IN_BEZEL * table_level(shape, W)
+    return girdle_level(shape, W, pavilion_deg) + GEM["girdle"] * W / 2
+
+
+def _stone_section(shape: str, L: float, W: float, grow: float = 0.0) -> m3d.CrossSection:
+    return _section("oval" if shape == "cabochon" else shape, L, W, grow)
+
+
+def cabochon_seat(L: float, W: float, seat_frame: np.ndarray, hole_ratio: float | None = RULES["hole_ratio"],
+                  stone_type: str = "diamond") -> Setting:
+    """A flat ledge for a cabochon's back, open over the whole outline, with a light hole through the ledge."""
+    cs = _stone_section("cabochon", L, W)
+    cut = m3d.Manifold.extrude(cs, table_level("cabochon", W) + 1.0)
+    if hole_ratio is not None:
+        cut = cut + m3d.Manifold.extrude(cs.scale((hole_ratio, hole_ratio)), RIM_BELOW + 0.1).translate(
+            (0, 0, -RIM_BELOW))
+    slot = StoneSlot(W, seat_frame, "seat", stone_type, shape="cabochon", length=L)
+    return Setting(kind="seat", stone_d=W, cutters=[place(cut, seat_frame)], stones=[slot],
+                   meta={"seat_frame": seat_frame, "shape": "cabochon", "size_mm": (L, W), "cast_in_place": False})
+
+
+def single_seat(shape: str, L: float, W: float, seat_frame: np.ndarray, **kw) -> Setting:
+    """The seat of one stone of any cut cut into metal that is already there; kw: stone_policy's seat_only values."""
+    if shape == "cabochon":
+        return cabochon_seat(L, W, seat_frame, kw["hole_ratio"], kw["stone_type"])
+    if shape == "round":
+        return seat_only(W, seat_frame, girdle_height(W), **kw)
+    return fancy_seat(shape, L, W, seat_frame, girdle_height(W), **kw)
+
+
+def stone_rim(shape: str, L: float, W: float, seat_frame: np.ndarray, walls: tuple[float, float],
+              cast_in_place: bool = False, pavilion_deg: float = GEM["pavilion_deg"],
+              crown_deg: float = GEM["crown_deg"], **_seat) -> Setting:
+    """A collar of the stone's outline + walls[0] from RIM_BELOW under the seat plane to the bezel lip over the girdle
+    top. Union it before the seat is cut (apply_settings does), so the whole wall is left round the opening. Set
+    after casting, the wall stands straight for the setter to rub over; cast in place, the lip leans over the crown and
+    its edge is cut square to it at walls[1] (seat_rules.bezel_walls), never a feather. Takes stone_policy's seat_only
+    values, like single_seat."""
+    top = _hold_level(shape, W, pavilion_deg)
+    trims = []
+    if shape != "cabochon" and not cast_in_place:
+        top += seat_rules.bezel_lip_height(crown_height(W))
+    elif shape != "cabochon":
+        slope, edge_h = math.tan(math.radians(crown_deg)), walls[1] * math.cos(math.radians(crown_deg))
+        contact = seat_rules.bezel_crown_contact() * crown_height(W)
+        lip = max(seat_rules.bezel_lip_height(crown_height(W)), contact + edge_h)
+        over = (lip - edge_h) / slope  # mm of the crown it covers, across
+        inset, rise = over * (1 + slope * slope), lip + 0.1
+        a, b = L / 2 - inset, W / 2 - inset
+        edge = m3d.Manifold.extrude(_stone_section(shape, L, W, -inset), rise,
+                                    scale_top=((a + rise * slope) / a, (b + rise * slope) / b))
+        trims.append(place(edge.translate((0, 0, top)), seat_frame))
+        top += lip
+    collar = m3d.Manifold.extrude(_stone_section(shape, L, W, walls[0]), top + RIM_BELOW)
+    return Setting(kind="rim", stone_d=W, bases=[place(collar.translate((0, 0, -RIM_BELOW)), seat_frame)],
+                   cutters=trims, meta={"wall": walls[0], "top": top})
+
+
+REMAINS_REACH = 0.8  # mm outside the outline searched for the skin of the AI's stone
+REMAINS_WALL = 0.35  # mm: metal thinner than this beside the opening is that skin (castability fails a wire there)
+REMAINS_STEP = 0.1   # mm between the levels it is looked for
+
+
+def stone_remains(metal: m3d.Manifold, shape: str, L: float, W: float, seat_frame: np.ndarray,
+                  pavilion_deg: float = GEM["pavilion_deg"]) -> m3d.Manifold:
+    """What is left of the AI's own stone round a seat cut into it: that stone is seldom exactly the standard size, so a
+    skin of it stays standing. metal: the form with the bare seat cut. Returns the space beside the opening, from the
+    girdle up, that holds no metal of at least REMAINS_WALL standing on sound metal: cut it too (a rim added there is
+    the caller's to keep)."""
+    size = max(L, W) + 2 * REMAINS_REACH + 1.0
+    local = place(metal, np.linalg.inv(np.asarray(seat_frame, float)))
+    low = max(0.0, girdle_level(shape, W, pavilion_deg) - GEM["girdle"] * W / 2)
+    top = table_level(shape, W, pavilion_deg) + 1.0
+    local = local ^ m3d.Manifold.cube((size, size, top + 1.0), center=True).translate((0, 0, top / 2))
+    near = _stone_section(shape, L, W, REMAINS_REACH)
+    half, skins = REMAINS_WALL / 2, []
+    below = local.slice(low)
+    for z in np.arange(low, top, REMAINS_STEP):
+        cut = local.slice(z + REMAINS_STEP / 2)
+        if cut.is_empty():  # the last film above the middle of its slab
+            if not (local ^ m3d.Manifold.cube((size, size, REMAINS_STEP), center=True)
+                    .translate((0, 0, z + REMAINS_STEP / 2))).is_empty():
+                skins.append(m3d.Manifold.extrude(near, REMAINS_STEP).translate((0, 0, z)))
+            break
+        sound = cut.offset(-half, m3d.JoinType.Round).offset(1.45 * half, m3d.JoinType.Round)  # its corners too
+        # what stands on nothing sound would come loose
+        parts = [c for c in sound.decompose() if not (c ^ below).is_empty()]
+        below = m3d.CrossSection.batch_boolean(parts, m3d.OpType.Add) if parts else m3d.CrossSection()
+        if ((cut - below) ^ near).area() > 1e-3:
+            skins.append(m3d.Manifold.extrude(near - below, REMAINS_STEP + 1e-3).translate((0, 0, z)))
+    return place(m3d.Manifold.batch_boolean(skins, m3d.OpType.Add), seat_frame) if skins else m3d.Manifold()
+
+
+def held_gap(metal: m3d.Manifold, shape: str, L: float, W: float, seat_frame: np.ndarray,
+             pavilion_deg: float = GEM["pavilion_deg"], n: int = 120) -> float:
+    """The widest angle (deg) round the stone without metal beside it above its girdle: 360 when nothing keeps the
+    stone from lifting out, about 90 between four prongs."""
+    level = _hold_level(shape, W, pavilion_deg)
+    level += 0.05 if shape != "cabochon" else -0.05
+    cut = place(metal, np.linalg.inv(np.asarray(seat_frame, float))).slice(level)
+    pts = np.concatenate([np.asarray(p) for p in _stone_section(shape, L, W, HELD_RING).to_polygons()])
+    pts = pts[np.argsort(np.arctan2(pts[:, 1], pts[:, 0]))]
+    pts = pts[np.linspace(0, len(pts) - 1, min(n, len(pts))).astype(int)]
+    odd = np.zeros(len(pts), bool)
+    for poly in cut.to_polygons():
+        a, b = np.asarray(poly), np.roll(np.asarray(poly), -1, 0)
+        cross = (a[:, 1] > pts[:, 1, None]) != (b[:, 1] > pts[:, 1, None])
+        dy = np.where(cross, b[:, 1] - a[:, 1], 1.0)
+        x = a[:, 0] + (pts[:, 1, None] - a[:, 1]) * (b[:, 0] - a[:, 0]) / dy
+        odd ^= ((cross & (x > pts[:, 0, None])).sum(1) % 2).astype(bool)
+    if not odd.any():
+        return 360.0
+    ang = np.sort(np.degrees(np.arctan2(pts[odd, 1], pts[odd, 0])))
+    return float(np.diff(np.r_[ang, ang[0] + 360]).max())
 
 
 def _following_core(metal: m3d.Manifold, foot: m3d.CrossSection, seat_frame: np.ndarray, floor_depth: float,
@@ -1421,12 +1568,17 @@ def stone_solids(settings: list[Setting]) -> list[trimesh.Trimesh]:
             pav = getattr(slot, "pavilion_deg", GEM["pavilion_deg"])
             crown = getattr(slot, "crown_deg", GEM["crown_deg"])
             shape = getattr(slot, "shape", "round")
-            if shape == "round":
+            if shape == "cabochon":
+                import export
+                tm = export.gem_mesh(export.Stone(shape, (slot.length, d), tuple(seat[:3, 3]), tuple(seat[:3, 2]),
+                                                  s.kind, tuple(seat[:3, 0])))
+            elif shape == "round":
                 gem = place(round_brilliant(d, pav, crown), offset_frame(seat, dz=girdle_height(d, kind, pav)))
             else:
                 gem = place(fancy_body(shape, slot.length, d, pav, crown),
                             offset_frame(seat, dz=fancy_girdle_height(shape, d, pav)))
-            tm = manifold_to_trimesh(gem)
+            if shape != "cabochon":
+                tm = manifold_to_trimesh(gem)
             tm.metadata.update({"stone_d": d, "shape": shape, "setting": s.kind, "layer": "stones",
                                 "stone_type": getattr(slot, "stone_type", "diamond")})
             out.append(tm)

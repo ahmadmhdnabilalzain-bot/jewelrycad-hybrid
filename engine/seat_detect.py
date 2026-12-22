@@ -643,7 +643,7 @@ def _groups(spec):
     out = []
     for g in getattr(spec, "stones", []) or []:
         get = (lambda k, g=g: g.get(k)) if isinstance(g, dict) else (lambda k, g=g: getattr(g, k, None))
-        out.append({k: get(k) for k in ("role", "shape", "count", "arrangement", "setting", "size_rel")})
+        out.append({k: get(k) for k in ("role", "shape", "count", "arrangement", "setting", "size_rel", "colour")})
     return out
 
 

@@ -72,6 +72,7 @@ prong_head:
 bezel_tube_flush:
   seat_diameter: {value: 0.0, unit: mm over stone, melee_bezel: -0.05, rules: [PR-070], designer: "cup OD = stone; GS VS-01"}
   wall_above_girdle: {value: 0.5, unit: x crown height, min_for_melee: 0.15, rules: [BZ-001]}
+  crown_contact: {value: 0.10, unit: x crown distance girdle to table, rules: [BZ-002, BZ-003]}
   culet_clearance: {value: 0.10, unit: mm under the culet to the metal below, rules: [BZ-024, PV-058, PV-059],
                     note: "the rules say the culet must clear, not by how much; 0.10 is our engineering pick"}
   wall_thickness:
