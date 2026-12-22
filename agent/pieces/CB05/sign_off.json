@@ -1,7 +1,7 @@
 {
  "castable": false,
  "failing": [
-  "quality gate: escalate (detail: less detail: turn p95 10.41 deg > 5.0 (coarsest 2 mm cell: chord 3.6 um) 10.41 vs bar 5.0 at (-6.02, 2.01, -8.38) mm)"
+  "quality gate: escalate (detail: less detail: turn p95 14.28 deg > 5.0 (coarsest 2 mm cell: chord 3.6 um) 14.28 vs bar 5.0 at (-6.02, 2.01, -8.38) mm)"
  ],
  "notes": [
   "casting: thickness: 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
@@ -10,7 +10,7 @@
  "grams": 41.503,
  "findings": [],
  "remarks": [],
- "faces": 1564670,
+ "faces": 1842648,
  "size_mm": [
   31.99,
   19.01,
@@ -98,15 +98,15 @@
  "machines": {
   "measures": {
    "wall": {
-    "mm": 0.519,
+    "mm": 0.546,
     "at": [
-     -1.89,
-     -3.93,
-     24.82
+     -3.37,
+     5.05,
+     24.35
     ]
    },
    "wire": {
-    "mm": 0.232,
+    "mm": 0.235,
     "at": [
      -8.89,
      -1.7,
@@ -114,33 +114,33 @@
     ]
    },
    "gap": {
-    "mm": 0.116,
+    "mm": 0.14,
     "at": [
-     -9.64,
-     5.44,
-     20.62
+     -9.66,
+     -5.4,
+     20.58
     ]
    },
    "detail": {
-    "mm": 0.076,
+    "mm": 0.093,
     "at": [
-     2.07,
-     -5.63,
-     19.07
+     -5.46,
+     5.56,
+     23.45
     ]
    },
    "spot": {
-    "mm": 0.207,
+    "mm": 0.206,
     "at": [
-     -8.52,
+     -8.53,
      -1.67,
      1.5
     ]
    },
    "size_mm": [
-    31.97,
-    19.01,
-    38.08
+    31.98,
+    19.0,
+    38.09
    ]
   },
   "printers": {
@@ -157,8 +157,7 @@
    "asiga_pro4k": {
     "answer": "no",
     "why": [
-     "gap 0.12 mm at [-9.64, 5.44, 20.62] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
-     "detail 0.08 mm at [2.07, -5.63, 19.07] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     "detail 0.09 mm at [-5.46, 5.56, 23.45] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
     ],
     "risks": [
      "casting: wire 0.23 mm at [-8.89, -1.7, 1.59]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
@@ -168,10 +167,8 @@
     ]
    },
    "formlabs_form4": {
-    "answer": "no",
-    "why": [
-     "detail 0.08 mm at [2.07, -5.63, 19.07] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
-    ],
+    "answer": "yes",
+    "why": [],
     "risks": [
      "casting: wire 0.23 mm at [-8.89, -1.7, 1.59]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
     ],
@@ -183,11 +180,11 @@
     "answer": "no",
     "why": [
      "wire 0.23 mm at [-8.89, -1.7, 1.59] is under 0.3 mm (Formlabs filigree figure, Castable Wax)",
-     "gap 0.12 mm at [-9.64, 5.44, 20.62] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
-     "detail 0.08 mm at [2.07, -5.63, 19.07] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+     "gap 0.14 mm at [-9.66, -5.4, 20.58] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+     "detail 0.09 mm at [-5.46, 5.56, 23.45] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
     ],
     "risks": [
-     "a small spot 0.21 mm at [-8.52, -1.67, 1.5] is under 0.3 mm: a short pin, a tip or a sharp edge",
+     "a small spot 0.21 mm at [-8.53, -1.67, 1.5] is under 0.3 mm: a short pin, a tip or a sharp edge",
      "casting: wire 0.23 mm at [-8.89, -1.7, 1.59]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
     ],
     "unknown": [
@@ -209,8 +206,8 @@
     "why": [],
     "risks": [
      "casting: wire 0.23 mm at [-8.89, -1.7, 1.59] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: wall 0.52 mm at [-1.89, -3.93, 24.82]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.21 mm at [-8.52, -1.67, 1.5] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.55 mm at [-3.37, 5.05, 24.35]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "casting: a small spot 0.21 mm at [-8.53, -1.67, 1.5] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured",
@@ -225,8 +222,8 @@
     "why": [],
     "risks": [
      "casting: wire 0.23 mm at [-8.89, -1.7, 1.59] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: wall 0.52 mm at [-1.89, -3.93, 24.82]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.21 mm at [-8.52, -1.67, 1.5] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.55 mm at [-3.37, 5.05, 24.35]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "casting: a small spot 0.21 mm at [-8.53, -1.67, 1.5] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured",
@@ -239,7 +236,7 @@
    "asiga_max2_62": {
     "answer": "no",
     "why": [
-     "detail 0.08 mm at [2.07, -5.63, 19.07] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+     "detail 0.09 mm at [-5.46, 5.56, 23.45] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
     ],
     "risks": [
      "casting: wire 0.23 mm at [-8.89, -1.7, 1.59]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
@@ -251,8 +248,7 @@
    "b9_core_xl": {
     "answer": "no",
     "why": [
-     "gap 0.12 mm at [-9.64, 5.44, 20.62] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
-     "detail 0.08 mm at [2.07, -5.63, 19.07] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     "detail 0.09 mm at [-5.46, 5.56, 23.45] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
     ],
     "risks": [
      "casting: wire 0.23 mm at [-8.89, -1.7, 1.59]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
@@ -266,8 +262,8 @@
     "why": [],
     "risks": [
      "casting: wire 0.23 mm at [-8.89, -1.7, 1.59] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: wall 0.52 mm at [-1.89, -3.93, 24.82]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.21 mm at [-8.52, -1.67, 1.5] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.55 mm at [-3.37, 5.05, 24.35]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "casting: a small spot 0.21 mm at [-8.53, -1.67, 1.5] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured",
@@ -292,8 +288,8 @@
      "wire 0.23 mm at [-8.89, -1.7, 1.59] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
     ],
     "risks": [
-     "wall 0.52 mm at [-1.89, -3.93, 24.82]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "a small spot 0.21 mm at [-8.52, -1.67, 1.5] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "wall 0.55 mm at [-3.37, 5.05, 24.35]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+     "a small spot 0.21 mm at [-8.53, -1.67, 1.5] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ]
    }
   },
