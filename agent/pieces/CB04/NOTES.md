@@ -40,3 +40,45 @@ recommended" (40 min on 2.3M faces, nearly all in `lighten.classify_faces`): the
 - Simplifying the finished mesh at 6 um failed the facet-size bar. A raw voxel distance for the hollow failed the
   plain-metal wobble bar.
 - A plating prism extruded along the view ray also whitens the shank behind it. Clip it to a slab about the plate.
+
+## Next (2026-12-22 20:10 UTC)
+**Tally on the judge card (agent/JUDGE.md): 0 of 3.** The earlier 3 of 3 was on the old yes/no question and no longer counts.
+Signed build unchanged: castable, 27.4 g.
+
+**Readers named (main, WRONG):** upper forehead plate (3 of 3): 5-6 small stones in a thin line with bare metal, the photo
+has a shield flaring at the top with 8-9 rounds, 2-3 abreast; lower plate (3 of 3): 5 tiny graduated stones in the neck and
+4 in the field, the photo has about 3 medium in the neck and 5-6 packed in the lozenge; lower mane (1 of 3): flat, locks not
+distinct. Weak: manes' groove depth, shank bark texture.
+
+**Tried, did not work:** new click places with smaller diameters (13 paved, still shrunk to 0.8 mm fillers); plate outlines
+grown from their centre, and offset square to their edges by 4 and 7 px (5 upper stones at most). Cause found: at the upper
+plate's flared top a clicked stone has 0.08-0.26 mm to the outline where 0.95 is needed, and no metal beside the seat
+(`pave._overhang` 0.32 mm): the plate in the clay is too narrow and curved under the stones.
+
+**Running:** widening and flattening both plates in the clay, stones found on the photo with `bench.stones_on_photo` (PR 458).
+
+**Next step:** upper 8-9 stones of 1.1-1.3 mm; lower 3 of 1.5-1.7 mm in the neck and 5-6 of 1.5-1.9 mm in the field; seats
+keep `pave.BEHIND_MM`. Then sign off, read with the card, and check faces and mane creases with `bench.face.check`.
+
+**Camera** (844 px photo): focal 164321 px, distance 7867 mm, centre (402.6, 564.8), rows of the rotation
+(0.1452, -0.9772, 0.1552), (0.7101, 0.2121, 0.6714), (-0.689, 0.0127, 0.7247).
+
+**21:00 UTC, third card reading (plates rebuilt, 27.5 g, sign-off running): 0 of 3.** Both diamond plates are now only WEAK
+(they were WRONG for all three). Main WRONG, all three: manes (smooth masses with short shallow nicks; the photo has raised
+pointed locks in tiers with long deep grooves) and, for all three, the band texture (sparse dashes and pits; the photo has
+dense continuous lengthwise lines). What fixed the plates: each plate is a smooth floor with a raised rim on a block let
+into the clay, so every seat has metal beside and behind it (17 stones, no castability limit lowered).
+**Next:** locks and band lines drawn by hand as continuous paths, not read off highlights. Running.
+
+**21:03 UTC:** nothing new judged. Running: CB04 full sign-off of the rebuilt-plate build, then CB23's; the mane and band
+re-carving (CB04); the depth-of-field work (its newest edits are not on this branch yet). From the coordinator: record each
+card verdict with `bench.judging.record`; done = card pass and a castable lightweight version, or the tool's reason.
+
+**21:05 UTC:** the rebuilt-plate build (third card reading) is signed off: castable, 27.45 g cast, printers and casters
+say yes. Verdict recorded in sign_off.json: 0 of 3 (round 3). That sign-off and verdict are of this build, not of the
+re-carved one that is still running. Lightweight: not run for this build.
+
+**21:35 UTC:** the mane and band re-carving has a new build in work; not checked or judged yet.
+
+**22:33 UTC:** the mane and band re-carving is on its trial build of about the fourth number and has reached judge pictures;
+not yet signed off or read. **Next:** check it against the photo, sign off (standard, then lightweight), three fresh readers.

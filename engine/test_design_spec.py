@@ -47,6 +47,13 @@ def test_net_reading_round_trips_and_validates():
     assert "net" in D.json_schema()["properties"]
 
 
+def test_a_brooch_is_read_as_a_pendant_that_keeps_its_type():
+    """Its type is in the vocabulary, so a reader may answer it: a category must take it."""
+    brooch = minimal_ring(piece={"category": "pendant", "type": "brooch.pin", "subtypes": []}, shank=None)
+    assert not [e for e in D.validate(D.from_dict(brooch)) if "piece." in e], D.validate(D.from_dict(brooch))
+    assert {D.piece_category(t) for t in D.vocabulary()["piece_type"]} == set(D.CATEGORIES)
+
+
 def test_validation_catches_bad_ids():
     bad = minimal_ring(piece={"category": "ring", "type": "pendant.solitaire", "subtypes": []})
     errs = D.validate(D.from_dict(bad))

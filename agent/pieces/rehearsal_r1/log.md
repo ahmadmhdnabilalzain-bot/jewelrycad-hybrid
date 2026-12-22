@@ -18,3 +18,13 @@
 - m50 judge round 5 (judge6): 1 of 3 (scarab in two readings, crocodile in one). Readers for this round ran on a larger model than earlier rounds. Shape frozen; final sign-off of it
 - tool a jeweller should have had: a standalone per-casting detail report; the gate's "at" is the coarsest 2 mm cell, not the failing surface, so the detail fail could not be located from it
 - m56 final sign-off of the frozen shape (350 s per variant): std 92.01 g, light 44.23 g, both NOT castable (detail, band.closed; light also band.width); notes written
+
+## Rebuild with the three tools
+
+- detail report: the shank was the coarse casting; finer shank mesh (896k faces), `detail` passes in both weights
+- rectify: both discs were cutting into the cartouche ring (five judge rounds had not named it); every sign retraced on the flattened faces
+- one-sign check (scarab, crocodile): both "weak"; scarab legs cut clear of the body again, as in the photo
+- judge round 6 (three fresh readers, one same model in rounds 6 and 7): 3 of 3
+- sign-off: std 92.40 g, light 44.61 g; NOT castable: band.closed, band.width (Order.swivel not in the engine yet)
+- m145 base with `Order.swivel` merged, swivel declared, judge round 7 on that build: 3 of 3
+- m155 sign-off with swivel: std 92.40 g and light 44.61 g, both CASTABLE

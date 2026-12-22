@@ -1,0 +1,15 @@
+SAME | main | Overall outline and proportions | Wide domed flower head with a scalloped, wavy-edged shoulder, on a broad openwork band | Same silhouette, head height and band proportion
+WRONG | main | Central bead dome, top of the flower | A large, prominent hemisphere of round, separate, evenly ringed granules filling the middle of the inner petal crown | A smaller, flatter, irregular clump of lumpy beads that does not read as one clean dome
+WEAK | main | Inner crown of pointed petals | Slim, sharp pointed petals with crisp midribs and clear gaps between them | Same ring of petals, but thicker, blunter and partly run together, with soft midribs
+SAME | main | Open cage under the inner crown | A raised drum of thin upright bars with see-through gaps | Same open drum with its bars and gaps
+WEAK | main | Outer ring of petal loops | Twisted-rope loops, each filled with a neat column of round beads that step in size | Same loops and count by eye, but the rope twist is soft and the centre beads merge into a thin lumpy stem
+WEAK | main | Granulated teardrop buds on the shoulders | Teardrop domes covered in distinct, regular round granules, each with a clean rim | Same teardrops in the same places, but the granules are fine rough pebbling, shallow and irregular
+WRONG | main | Leaf or feather spray on the right side of the head | Long, smooth, polished curved leaves or drops fanned in an orderly arc around a granule cluster | Short, ragged, pointed bumps jumbled together; the long smooth leaves and their arc do not read
+WRONG | minor | Round rosette medallion at the front shoulder corner | Flat disc with a rope rim, a ring of crisp separate radial petals and a domed centre bead | A ring with a centre boss and a few dots or holes; the radial petals are not readable
+SAME | minor | Curled wire scrolls beside the buds and rosette | Fine C and S scrolls in the openings | Same scrolls in the same places
+SAME | main | Wavy gallery of oval loops along the head's lower edge | Row of upright open ovals between two rails, following the wavy edge | Same row of ovals and same wave
+WEAK | minor | Twisted-rope borders | Crisp twisted rope along the gallery rails and band edges | Reads as a soft row of small beads; the twist is mostly lost
+SAME | main | Band front edge with ladder openings | A row of rectangular or oval slots between beaded and rope rails | Same slots and rails
+WRONG | minor | Outer face of the band on the right side | Continuous, smooth, fine parallel wires running along the band | A mesh of short slots broken by cross bars, with a rough surface
+SAME | minor | Lattice on the inside of the band | Fine grid of small rectangular openings | Same grid
+WORST: the central bead dome. Make it larger and rounder, built from separate, round, evenly ringed granules so that it stands clearly above the inner petal crown, as in the photo.

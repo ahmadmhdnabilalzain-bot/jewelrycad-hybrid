@@ -1,0 +1,134 @@
+"""A swivel ring: band and bezel close an oval opening together. A sound one passes, each way of being wrong fails, and
+without the declaration nothing changes.
+
+    uv run python engine/bench/test_swivel.py
+"""
+from __future__ import annotations
+
+import sys
+import tempfile
+from pathlib import Path
+
+import manifold3d as m3d
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import final_check as FC
+import seats
+
+from bench import checklist, swivel
+
+SIZE = 18.2                       # foot to the bezel's underside; from side to side it is 26
+FOOT, UNDER, PIVOT = -13.0, 5.2, 7.2
+
+
+def along_x(r, x0, x1, z=PIVOT):
+    return m3d.Manifold.cylinder(x1 - x0, r, r, 64).rotate((0, 90, 0)).translate((x0, 0, z))
+
+
+def block(x0, x1, y, z0, z1):
+    return m3d.Manifold.cube((x1 - x0, 2 * y, z1 - z0)).translate((x0, -y, z0))
+
+
+def band(top=10.0):
+    """Half a round band with its two arms going straight up beside the bezel."""
+    tube = m3d.Manifold.cylinder(4, 15, 15, 256, True) - m3d.Manifold.cylinder(6, 13, 13, 256, True)
+    half = tube.rotate((90, 0, 0)).trim_by_plane((0, 0, -1), 0)
+    arms = block(-15, -13, 2, -.01, top) + block(13, 15, 2, -.01, top)
+    return half + arms - along_x(.65, -16, 16)
+
+
+def bezel(under=UNDER, half=12.85):
+    return block(-half, half, 5, under, 9.2) - along_x(.65, -16, -10) - along_x(.65, 10, 16)
+
+
+PINS = (('pin left', along_x(.6, -15, -10.1)), ('pin right', along_x(.6, 10.1, 15)))
+
+
+def mesh(m):
+    return seats.manifold_to_trimesh(m)
+
+
+def bad(shank=None, head=None, size=SIZE, pins=PINS, declared=True, **more) -> str:
+    """What the two halves of the check say, failures only."""
+    metal = mesh((shank or band()) + (head or bezel()))
+    order = checklist.Order('ring', bodies=2, inner_diameter_mm=size, swivel=declared, **more)
+    said = [r.line() for r in FC.check_band(metal, FC.Expected('ring', 2, size, swivel=declared, **more)) if not r.ok]
+    if declared:
+        said += swivel.problems(metal, [(n, mesh(p)) for n, p in pins], order)
+    return '; '.join(said)
+
+
+def test_a_sound_swivel_ring_passes():
+    assert bad() == '', bad()
+
+
+def test_undeclared_it_is_refused_as_before():
+    said = bad(declared=False)
+    assert 'band.closed' in said, said
+
+
+def test_the_ordered_size_is_the_circle_that_passes():
+    assert 'ring.size' in bad(size=SIZE + .08) and 'ring.size' in bad(size=SIZE - .08)      # a round ring's +-0.05
+    assert 'ring.size' in bad(head=bezel(under=UNDER - .1)), 'a bezel that hangs lower takes the size with it'
+    assert bad(size=SIZE + .04) == ''
+
+
+def test_a_gap_anywhere_is_found():
+    assert 'band.closed' in bad(shank=band() - block(-1, 1, 9, -16, -12)), 'at the foot'
+    assert 'band.closed' in bad(shank=band() - block(12, 16, 9, 1, 2)), 'in one arm'
+    assert 'band.closed' in bad(shank=band(top=3.0), pins=()), 'arms that end under the bezel'
+
+
+def test_the_band_is_measured_wherever_there_is_band():
+    thin = band() - block(13.4, 16, 9, 0, 2)
+    assert 'band.thickness' in bad(shank=thin)
+    narrow = band() - (block(12, 16, 9, 0, 2) - block(12, 16, .3, 0, 2))
+    assert 'band.width' in bad(shank=narrow)
+    beside_the_bezel = band() - block(13.4, 16, 9, 4.4, 6.4)
+    assert 'band.thickness' in bad(shank=beside_the_bezel), 'an arm is not hidden by the bezel in front of it'
+
+
+def test_the_bezel_is_measured():
+    hollow = bezel() - block(-9, 9, 6, UNDER + .4, 9.3)
+    assert 'bezel.thickness' in bad(head=hollow)
+    assert 'bezel.width' in bad(head=bezel() - (block(-2, 2, 9, 5, 10) - block(-2, 2, .25, 5, 10)))
+
+
+def test_the_bezel_is_held_at_both_ends():
+    assert 'on its +X side: no bought pin' in bad(pins=PINS[:1])
+    assert 'on its -X side: pin left does not sit in both' in bad(pins=(('pin left', along_x(.6, -15, -12.8)), PINS[1]))
+    undrilled = block(-12.85, 12.85, 5, UNDER, 9.2)
+    assert 'bore its hole' in bad(head=undrilled)
+    assert 'stand into the finger opening' in bad(pins=(*PINS, ('stray', along_x(.6, -12.9, -7, 0))))
+
+
+def test_a_band_whose_own_ends_go_into_the_bezel_needs_no_pin():
+    own = band() + along_x(.6, -14.5, -10.1) + along_x(.6, 10.1, 14.5) + along_x(.8, -14.8, -13.1) + along_x(.8, 13.1, 14.8)
+    assert bad(shank=own, pins=()) == '', bad(shank=own, pins=())
+
+
+def test_the_declaration_must_fit_the_piece():
+    tube = m3d.Manifold.cylinder(4, 11, 11, 256, True) - m3d.Manifold.cylinder(6, 9.1, 9.1, 256, True)
+    ring = mesh(tube.rotate((90, 0, 0)))
+    said = {r.name: r for r in FC.check_band(ring, FC.Expected('ring', 1, 18.2, swivel=True))}
+    assert not said['ring.swivel'].ok and not said['ring.size'].ok and not said['band.closed'].ok
+    assert all(r.ok for r in FC.check_band(ring, FC.Expected('ring', 1, 18.2)))
+    assert 'swivel and open shank at once' in bad(open_shank=True)
+    assert 'only a ring' in swivel.problems(ring, (), checklist.Order('pendant', swivel=True))[0]
+
+
+def test_the_sign_off():
+    metal, pins = mesh(band() + bezel()), [(n, mesh(p)) for n, p in PINS]
+    with tempfile.TemporaryDirectory() as d:
+        order = checklist.Order('ring', bodies=2, inner_diameter_mm=SIZE, swivel=True, design='swivel')
+        for found, held in ((pins, True), (pins[:1], False)):
+            rep = checklist.sign_off(metal, [], order, d, photo_stones=[], findings=found)
+            assert rep['castable'] == held, rep['failing']
+            assert held or [f for f in rep['failing'] if 'nothing holds the bezel' in f] == rep['failing'], rep['failing']
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print('ok', name)

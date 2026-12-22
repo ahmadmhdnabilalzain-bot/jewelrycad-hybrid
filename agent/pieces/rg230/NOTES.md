@@ -8,3 +8,5 @@
 - Printers: a gap near 0.1 mm rules out some (Asiga Pro 4K, Asiga Max 2, B9, Form 3); sign_off.json gives each answer.
 - Judged: not yet by anyone who did not build it, so the bench exam cannot pass it.
 - Rebuild: `uv run python agent/pieces/rg230/build.py <photo> <out>`; the traced points are at the top of build.py.
+
+**Scoreboard:** castable yes (1.32 g standard, - g lightweight, printers 6/10, casters 10/10); same piece 0/3 by the card; worst: right-hand end of the scroll spray fused.
