@@ -15,7 +15,8 @@ exact CAD, cut after `finish`.
    hole), `find_camera` (7 clicks or more), `tune_camera` (onto the outline). One part leans the wrong way: `bend` it.
 3. **Choose the step.** 0.05 mm draws a 0.15 mm line. A piece too large for one grid: `box` round the sculpted part.
 4. **Iron, then mirror, then carve.** `smooth` takes melted stones off (0.1 to 0.2 mm; it rounds edges too, so it never
-   comes after carving). A face with its own outline is a `patch`: iron it alone, `spare` it, or `press` it in or out. Where
+   comes after carving). After carving it is `polish`: points and ridges are worn round, metal only comes off, valleys stay
+   sharp (0.10 mm; 0.17 for points as worn as a coat hook). A face with its own outline is a `patch`: iron it alone, `spare` it, or `press` it in or out. Where
    the photo's lines will replace a melted detail, iron that detail away first: an old edge 0.1 mm beside the new one reads
    as damage. `find_mirror` on a ball that holds the head and no neck; `mirror` keeps the half the photo shows.
 5. **Trace each line on the enlarged photo** and carve it:
@@ -57,6 +58,20 @@ exact CAD, cut after `finish`.
 
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
 (CD-050), so a line the customer must see is deeper than that.
+
+## When the judges say "not the same piece": rebuild what reads first
+
+A figural ring with paved forehead plates and gem eyes (CB04) failed three blind judgements while the chasing was being
+improved, and passed the next one 3 of 3 after its **stones** were rebuilt. Judges named the stone fields and the eyes
+first; fragmented hair and a flattened shoulder were named too but did not decide the verdict.
+
+- A plate the photo shows packed with stones is a `bench.pave` field, not a few drilled stones on a raised rim:
+  `pave.Field(lay='centres', at=clicked stones, seen_mm=, sizes=clicked + fillers)` over the plate's outline, on a plate
+  ironed with `pave.IRON_MM`, then `pave.pave(..., grains=True, bead_over_mm=.22)`.
+- A round dome-shaped eye is a cabochon in a collar (`seats.stone_rim('cabochon', ...)` + `seats.cabochon_seat`), with
+  no carved lid ring round it. A faceted stone there reads as a different jewel.
+- Eyes and plates changed in the same round, so which of the two turned the verdict is not known.
+- A judge sees only the side-by-side sheet: no earlier verdicts, and not how many must agree.
 
 ## A thick body (body as the shank, a head with no open back)
 
