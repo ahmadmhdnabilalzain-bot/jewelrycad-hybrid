@@ -9,4 +9,4 @@
 - Enamel is laid in after casting, never in the STL: 0.25 mm over the carved petals, 0.15 mm on the back, about 1.2 to 1.7 g (estimate). The cells are shallower than champleve: a test firing comes first.
 - Satin face and brown patina are bench work after the last firing.
 - Differs from the photo: petals rounder and more separate, enamel in nine flat tones instead of a glaze that runs, face simpler and harder, forehead band flat, gold warmer.
-- Not judged. Build script, traces, pictures and files stay outside git.
+- Judged by hand, not the product's judge: 0 of 3 say same piece; worst is the face, then the petals and the enamel. Build script, traces, pictures and files stay outside git.

@@ -257,5 +257,17 @@
   "tilt_ring_fixed_deg": "4.30 standard, 4.42 lightweight; the sign-off checks it, limit 5",
   "tilt_ring_loose_deg": "6.3 to 7.4, own estimate, not checked by the sign-off"
  },
- "judged": false
+ "judged": {
+  "by": "by hand, not the product's judge",
+  "same_piece": false,
+  "judges_yes": 0,
+  "judges": 3,
+  "worst_difference": "face is flat and hard (lids, nose, lips, chin, cheek), not the soft chased profile",
+  "other": [
+   "petals read as separate oval pebbles, not pointed overlapping petals and five-petal flowers",
+   "enamel grey-blue in stepped tones, not glassy sky blue to cobalt with lilac",
+   "green areas muddy, not deep emerald",
+   "gold mirror-bright and warm, gold rim too heavy"
+  ]
+ }
 }
