@@ -3,7 +3,8 @@
 - pave: a hexagonal field on the crown; every seat is cut to the stone, drilled through, and closed by beads shared
   between the stones (20.stl; seats.bead_diameter);
 - flush and bezel: a wall that rises past the girdle, for the setter to burnish over the stone;
-- prong: the claw basket of seat.py standing on the band (a box station).
+- prong: the claw basket of seat.py standing on the band (a box station), or, where a beaded box was read, a square
+  box with a bead-tipped post at each corner sunk into the band.
 
 A stone's local frame: girdle centre at the origin, table +Z, length along the band. Units mm."""
 from __future__ import annotations
@@ -15,13 +16,16 @@ import manifold3d as m3d
 import numpy as np
 from scipy.spatial import cKDTree
 
+import bracelet as BR
+import detail_metrics as DM
 import export as E
+import findings as F
 import seats as S
 
 from . import seat
 from .bangle_curves import Curve
 from .bangle_surfaces import Band
-from .model import BraceletError, Design, Gem
+from .model import BEADED_BOX, BraceletError, Design, Gem
 
 PAVE_GAP = 0.15  # metal between two girdles (track K 0.22; seats.pave_pitch 0.05 leaves no wall between open seats)
 BEAD_REACH = 0.9  # a bead ends inside this share of the girdle radius, over the crown
@@ -37,6 +41,14 @@ DRILL = 8.0  # light holes are drilled right through the band
 SCATTER = (-1.0, 0.45, 0.9, -0.35)  # sideways places of a scatter, as a share of the free half width
 STATION_SPREAD = 0.72  # stations spread over this share of the front
 SETTINGS = ("pave", "flush", "bezel", "prong")
+# the beaded box head, as shares of the stone's radius unless in mm
+BOX_MARGIN = 0.3  # mm the box's sides stand outside the girdle
+BOX_CAVITY = 0.75  # half side of the square opening: the box top is the ledge the pavilion bears on
+BOX_LEDGE = 0.25  # mm the box top lies under the girdle plane, the posts standing free above it
+BOX_SINK = 1.6  # mm a box reaches into the band, past the creases of a rope
+BOX_FLOOR = 0.4  # ... keeping this much over the inner face
+BEAD_TIP = 0.75  # bead radius on a post, x the post's diameter
+BEAD_Z = 0.35  # bead centre over the girdle plane
 
 
 def is_field(gem: Gem) -> bool:
@@ -88,6 +100,29 @@ def needs(design: Design, loop: float) -> tuple[float, float]:
     return width, wall
 
 
+def _rounded_square(half: float, radius: float) -> m3d.CrossSection:
+    side = 2 * (half - radius)
+    return m3d.CrossSection.square([side, side], True).offset(radius, m3d.JoinType.Round, 2.0, seat.CLAW_N)
+
+
+def _beaded_box(d: float, karat: int, bottom: float) -> m3d.Manifold:
+    """A square box for a round stone of diameter d (girdle at z = 0, its base at z = bottom) with a post at each
+    corner carrying a bead over the girdle. The stone's seat is not cut yet."""
+    r = d / 2
+    post = F.karat_value(BR.prong_d(d, "round"), "round", karat)
+    at = (r + post / 2 - seat.CLAW_BITE) / math.sqrt(2)  # a post bites the girdle as a claw does
+    half = r + BOX_MARGIN
+    _, _, girdle, pavilion = (f * d for f in E.CUTS["round"])
+    floor = -(girdle / 2 + pavilion + 0.2)  # under the culet
+    walls = m3d.Manifold.extrude(_rounded_square(half, half - at), -BOX_LEDGE - bottom).translate([0, 0, bottom])
+    cavity = m3d.Manifold.extrude(_rounded_square(BOX_CAVITY * r, 0.2), -floor).translate([0, 0, floor])
+    stem = m3d.Manifold.cylinder(BEAD_Z + 2 * BOX_LEDGE, post / 2, post / 2, seat.CLAW_N).translate(
+        [0, 0, -2 * BOX_LEDGE])
+    bead = m3d.Manifold.sphere(BEAD_TIP * post, DM.segments(BEAD_TIP * post, multiple=4)).translate([0, 0, BEAD_Z])
+    corners = [(stem + bead).translate([x, y, 0]) for x in (-at, at) for y in (-at, at)]
+    return m3d.Manifold.batch_boolean([walls - cavity, *corners], m3d.OpType.Add)
+
+
 @dataclass
 class Setting:
     """What the stones do to the band: metal to add, cutters, beads to add after the cut, the stones, and the
@@ -97,6 +132,7 @@ class Setting:
     beads: list = field(default_factory=list)
     stones: list = field(default_factory=list)
     seats: list = field(default_factory=list)
+    heads: set = field(default_factory=set)  # the Gem.head kinds built
 
     def apply(self, body: m3d.Manifold) -> m3d.Manifold:
         if self.add:
@@ -192,7 +228,9 @@ class Layout:
         crown = E.CABOCHON_DOME * gem.width if gem.shape == "cabochon" else E.CUTS.get(
             gem.shape, E.CUTS["round"])[1] * gem.width
         girdle = E.CUTS["round"][2] * gem.width
-        if gem.setting == "prong":
+        if gem.head == BEADED_BOX:
+            frame = self._box(gem, x, across)
+        elif gem.setting == "prong":
             frame = self._basket(gem, x, across)
         elif gem.setting == "flush":
             frame = self._frame(x, across, -crown - girdle / 2)
@@ -214,6 +252,17 @@ class Layout:
         frame = self._frame(x, across, -b.bottom - seat.FRAME_T)
         foot = _prism(gem.shape, 0.72 * gem.length, 0.72 * gem.width, b.bottom - 1.0, b.bottom + 0.3)
         self.out.add += [b.metal.transform(frame), foot.transform(frame)]
+        return frame
+
+    def _box(self, gem: Gem, x: float, across: float) -> np.ndarray:
+        """The beaded box, its girdle high enough that the culet stays over the band, its walls sunk into it."""
+        _, _, girdle, pavilion = (f * gem.width for f in E.CUTS["round"])
+        lift = girdle / 2 + pavilion + 0.2
+        frame = self._frame(x, across, lift)
+        sink = min(BOX_SINK, self.band.depth - BOX_FLOOR)
+        self.out.add.append(_beaded_box(gem.width, self.karat, -lift - sink).transform(frame))
+        self.out.cut.append(seat.gem_solid(_local(gem), seat.FIT).transform(frame))
+        self.out.heads.add(BEADED_BOX)
         return frame
 
     def place(self, design: Design) -> Setting:

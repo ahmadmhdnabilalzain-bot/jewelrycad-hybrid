@@ -19,13 +19,16 @@ import export  # noqa: E402
 import final_check  # noqa: E402
 import nonring  # noqa: E402
 import recommend  # noqa: E402
+import seats  # noqa: E402
 import verify  # noqa: E402
 from cad import categories, intent as I, plan  # noqa: E402
+from cad import quality as Q  # noqa: E402
 from cad.bracelets import sizing  # noqa: E402
 from cad.bracelets.model import Order  # noqa: E402
 from cad.types import PlanGap  # noqa: E402
 
 READINGS = ENGINE.parent / "analysis/understanding/readings_r2.json"
+COMPLEX = ENGINE.parent / "analysis/bench_complex/readings.json"
 
 
 def spec_of(key):
@@ -64,6 +67,30 @@ def test_an_order_becomes_a_built_piece_with_its_bench_list():
     checked = rep["report"][0]["checked"]
     assert abs(checked["target_mm"] - sizing.oval_inner(Order(length_mm=200.0))[0][0]) < 0.01, checked
     assert [b["item"] for b in rep["bought"]] == ["hinge pin wire", "safety catch"], rep["bought"]
+
+
+def test_a_beaded_box_head_is_built_and_only_then_claimed():
+    raw = json.loads(COMPLEX.read_text())["readings"]["N7"]["design_spec"]
+    it = I.design_intent(design_spec.from_dict(raw), None, karat=18, order={"length_mm": 180.0})
+    assert not it.missing, it.missing
+    assert not any("granulation" in n for n in it.notes), it.notes
+    asm, _rep = plan.build(json.loads(it.to_json()))
+    mesh = plan.to_mesh(asm)
+    assert mesh.is_watertight
+    metal = seats.trimesh_to_manifold(mesh)
+    checked = Q.stone_checks(metal, asm.stones(), expected=4)
+    assert checked["pass"], checked["problems"]
+    for stone in asm.stones():
+        p, up, x = (np.asarray(v, float) for v in (stone.position, stone.direction, stone.x_axis))
+        y, r = np.cross(up, x), min(stone.size_mm) / 2
+        for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1)):  # past a claw's skin, inside a bead's
+            at = p + (a * x + b * y) * (r + 0.46) / math.sqrt(2) + 0.35 * up
+            probe = m3d.Manifold.sphere(0.08, 24).translate([float(c) for c in at])
+            assert (metal ^ probe).volume() > 0.9 * probe.volume(), f"no bead at corner {a}, {b}: {at}"
+    for plain in ("", "claw head"):  # without the box read, the claw basket is built and nothing is claimed
+        raw["stones"][0]["setting_detail"] = plain
+        missing = {m["key"] for m in I.design_intent(design_spec.from_dict(raw), None, karat=18).missing}
+        assert missing == {"head.style", "technique:granulation"}, missing
 
 
 def test_a_tilted_round_gem_is_found_in_its_3dm():

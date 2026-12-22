@@ -73,6 +73,7 @@ class Body:
     metal: m3d.Manifold
     stones: list
     band: Band
+    heads: set
 
 
 def _body(design: Design, band: Band, curve: Curve, span: tuple, front: tuple, hollows: list,
@@ -90,7 +91,7 @@ def _body(design: Design, band: Band, curve: Curve, span: tuple, front: tuple, h
         cutter = groove(curve, band, lo, hi)
         if cutter is not None:
             metal -= cutter
-    return Body(one_body(setting.apply(metal), "the band"), setting.stones, band)
+    return Body(one_body(setting.apply(metal), "the band"), setting.stones, band, setting.heads)
 
 
 def inner_axis(solids, inner: tuple) -> float:
@@ -119,7 +120,7 @@ def slip_on(design: Design) -> Piece:
     L = curve.length
     body = _body(design, band, curve, (0.0, L), (-L / 4, 3 * L / 4), [(0.0, L)])
     return Piece(design.kind, [("bangle", body.metal)], inner_axis([body.metal], (d, d)), d, body.stones,
-                 notes=_notes(design, body, how))
+                 heads=body.heads, notes=_notes(design, body, how))
 
 
 def cuff(design: Design) -> Piece:
@@ -133,7 +134,7 @@ def cuff(design: Design) -> Piece:
     body = _body(design, band, curve, (start, end), (start + tip, end - tip),
                  [(start + tip + GROOVE_END, end - tip - GROOVE_END)], rounded=True)
     return Piece(design.kind, [("cuff", body.metal)], inner_axis([body.metal], inner), inner[0], body.stones,
-                 notes=[*_notes(design, body, how), f"gap {BR.CUFF_GAP} mm"])
+                 heads=body.heads, notes=[*_notes(design, body, how), f"gap {BR.CUFF_GAP} mm"])
 
 
 def hinged_halves(design: Design) -> tuple[H.Halves, Body, tuple, str]:
@@ -156,6 +157,7 @@ def hinged(design: Design) -> Piece:
     return Piece(design.kind, parts, inner_axis([m for _, m in parts], inner), inner[0], body.stones,
                  hardware=[("hinge_pin", halves.pin)],
                  links=[("bangle_top", "bangle_bottom"), ("bangle_top", "hinge_pin")], bought=halves.bought,
+                 heads=body.heads,
                  notes=[*_notes(design, body, how), opening])
 
 
@@ -177,7 +179,7 @@ def strip(design: Design) -> Piece:
     closed = box[3] - box[0] + 2 * ends.ring_reach(design.karat) + ends.LOBSTER_MM
     return Piece(design.kind, [("strip", metal)], closed, length, body.stones,
                  hardware=[(f.ring_name, f.ring) for f in fittings],
-                 links=[("strip", f.ring_name) for f in fittings], bought=ends.bought(design.karat),
+                 links=[("strip", f.ring_name) for f in fittings], bought=ends.bought(design.karat), heads=body.heads,
                  notes=[*_notes(design, body, how), "cast flat: bend to the wrist oval at the bench"])
 
 

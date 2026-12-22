@@ -6,7 +6,7 @@ import re
 
 import recommend as R
 
-from .model import BraceletError, Design, Gem, Order
+from .model import BANGLE_KINDS, BEADED_BOX, BraceletError, Design, Gem, Order
 
 # words in the piece type / subtypes / techniques / notes / findings -> the surface or family (whole words only)
 _SURFACE_WORDS = {"braid": ("braid", "braided", "plait", "plaited", "woven", "weave"),
@@ -75,9 +75,18 @@ def _mixed_cuts(detail: str) -> tuple:
     return tuple(cut for _, cut in sorted(found)) if len(found) > 1 else MIXED_DEFAULT
 
 
-def _unbuilt(spec, gems: list) -> tuple:
+def _head(group) -> str:
+    """BEADED_BOX for a round claw-set stone read in a box with beaded posts, else the setting's own head."""
+    detail = (group.setting_detail or "").lower()
+    boxed = _has(detail, ("box",)) and _has(detail, ("bead", "beads", "beaded"))
+    return BEADED_BOX if boxed and group.setting == "prong" and group.shape == "round" else ""
+
+
+def _unbuilt(spec, kind: str, gems: list) -> tuple:
     """Everything read that no bracelet builder makes."""
     out = [_UNBUILT[x] for x in [*spec.techniques, *(f.type for f in spec.findings)] if x in _UNBUILT]
+    if kind in BANGLE_KINDS and any(g.head == BEADED_BOX for g in gems):  # its beads are the granules
+        out = [x for x in out if x != _UNBUILT["granulation"]]
     if any("double strand" in f.detail.lower() for f in spec.findings):
         out.append(DOUBLE_STRAND)
     if any(g.shape == "heart" for g in gems):
@@ -108,7 +117,7 @@ def read(spec, order: Order = Order(), karat: int = 18) -> Design:
                          (g.count + n - 1 - k) // n, g.setting, g.arrangement, material, i) for k, cut in enumerate(cuts)]
             decisions.append(("stones", "mixed cuts cycled " + ", ".join(cuts), g.setting_detail or "GLBR-0013"))
         else:
-            gems.append(Gem(g.role, g.shape, L, W, int(g.count), g.setting, g.arrangement, material, i))
+            gems.append(Gem(g.role, g.shape, L, W, int(g.count), g.setting, g.arrangement, material, i, _head(g)))
         decisions.append(("stones", f"{g.count} x {g.shape} {size['length']}x{size['width']}", str(size["rule"])))
     return Design(kind, order, tuple(gems), int(karat), surface, frozenset(f.type for f in spec.findings),
-                  tuple(decisions), _unbuilt(spec, gems))
+                  tuple(decisions), _unbuilt(spec, kind, gems))

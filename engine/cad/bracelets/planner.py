@@ -11,7 +11,7 @@ from cad.types import Assembly, Part, PlanGap, StonePlacement
 
 from . import build as build_design
 from . import read, verify
-from .model import Design, Gem, Order, Piece
+from .model import BEADED_BOX, Design, Gem, Order, Piece
 from .reading import DOUBLE_STRAND
 
 ELEMENT = "bracelet"
@@ -74,6 +74,9 @@ def _covers(spec, d: Design, piece: Piece) -> list[str]:
     covers += [f"technique:{t}" for t in spec.techniques if any(w in t for w in words)]
     if spec.openwork and d.gems:
         covers.append("openwork")
+    if BEADED_BOX in piece.heads:  # a low box on the band is the peg head read; its bead tips are the granulation
+        covers += ["head.style"] if spec.head and spec.head.style == "head.peg" else []
+        covers += [f"technique:{t}" for t in spec.techniques if t == "granulation"]
     return sorted(covers)
 
 

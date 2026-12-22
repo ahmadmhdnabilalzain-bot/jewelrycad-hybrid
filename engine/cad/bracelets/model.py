@@ -4,7 +4,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 KINDS = ("tennis", "line", "station", "charm", "curb", "cable", "bangle_slip_on", "bangle_hinged", "cuff", "strip")
+BANGLE_KINDS = ("bangle_slip_on", "bangle_hinged", "cuff", "strip")  # built by bangle.py
 SURFACES = ("plain", "braid", "rope", "pave")
+BEADED_BOX = "beaded_box"  # a square box head with bead-tipped corner posts (bangle_stones.py)
 
 
 class BraceletError(ValueError):
@@ -33,6 +35,7 @@ class Gem:
     arrangement: str  # design_spec.ARRANGEMENTS
     material: str = "diamond"
     group: int = 0  # the reading's stone group (a "mixed" group is split into one Gem per cut)
+    head: str = ""  # a head read for this group in place of the setting's own: BEADED_BOX
 
 
 @dataclass(frozen=True)
@@ -70,6 +73,7 @@ class Piece:
     hardware: list = field(default_factory=list)
     links: list = field(default_factory=list)
     bought: list = field(default_factory=list)
+    heads: set = field(default_factory=set)  # the Gem.head kinds really built
     notes: list = field(default_factory=list)
 
     def solid(self, name: str):
