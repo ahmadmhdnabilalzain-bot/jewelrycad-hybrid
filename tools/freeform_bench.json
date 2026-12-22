@@ -1,0 +1,248 @@
+{
+ "CB01": {
+  "release": "bench-complex-v1",
+  "asset": "CB01.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "CB02": {
+  "release": "bench-complex-v1",
+  "asset": "CB02.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "CB03": {
+  "release": "bench-complex-v1",
+  "asset": "CB03.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "CB05": {
+  "release": "bench-complex-v1",
+  "asset": "CB05.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "CB08": {
+  "release": "bench-complex-v1",
+  "asset": "CB08.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "CB09": {
+  "release": "bench-complex-v1",
+  "asset": "CB09.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "CB11": {
+  "release": "bench-complex-v1",
+  "asset": "CB11.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "CB13": {
+  "release": "bench-complex-v1",
+  "asset": "CB13.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "CB04": {
+  "release": "gate-meshes",
+  "asset": "CB04.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "CB07": {
+  "release": "gate-meshes",
+  "asset": "CB07.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "CB12": {
+  "release": "gate-meshes",
+  "asset": "CB12.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "CB14": {
+  "release": "gate-meshes",
+  "asset": "CB14.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "N1": {
+  "release": "gate-meshes",
+  "asset": "N1.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "N2": {
+  "release": "gate-meshes",
+  "asset": "N2.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "N3": {
+  "release": "gate-meshes",
+  "asset": "N3.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "N4": {
+  "release": "gate-meshes",
+  "asset": "N4.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "rg112": {
+  "release": "gate-meshes",
+  "asset": "rg112.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "rg154": {
+  "release": "gate-meshes",
+  "asset": "rg154.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "rg168": {
+  "release": "gate-meshes",
+  "asset": "rg168.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "rg173": {
+  "release": "gate-meshes",
+  "asset": "rg173.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "rg193": {
+  "release": "gate-meshes",
+  "asset": "rg193.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "rg230": {
+  "release": "gate-meshes",
+  "asset": "rg230.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "ring008": {
+  "release": "gate-meshes",
+  "asset": "ring008.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "fivestone": {
+  "release": "gate-meshes",
+  "asset": "fivestone.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "glbr0031": {
+  "release": "gate-meshes",
+  "asset": "glbr0031.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "pavedome": {
+  "release": "gate-meshes",
+  "asset": "pavedome.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "scrollband": {
+  "release": "gate-meshes",
+  "asset": "scrollband.glb",
+  "kind": "ring",
+  "id_mm": 17.3
+ },
+ "CB16": {
+  "release": "bench-complex-v1",
+  "asset": "CB16.glb",
+  "kind": "pendant",
+  "size_mm": 25.0
+ },
+ "CB10": {
+  "release": "gate-meshes",
+  "asset": "CB10.glb",
+  "kind": "pendant",
+  "size_mm": 25.0
+ },
+ "N5": {
+  "release": "gate-meshes",
+  "asset": "N5.glb",
+  "kind": "pendant",
+  "size_mm": 18.0
+ },
+ "neck10010": {
+  "release": "gate-meshes",
+  "asset": "neck10010.glb",
+  "kind": "pendant",
+  "size_mm": 40.0
+ },
+ "CB17": {
+  "release": "bench-complex-v1",
+  "asset": "CB17.glb",
+  "kind": "earrings",
+  "size_mm": 55.0
+ },
+ "CB18": {
+  "release": "bench-complex-v1",
+  "asset": "CB18.glb",
+  "kind": "earrings",
+  "size_mm": 55.0
+ },
+ "CB19": {
+  "release": "gate-meshes",
+  "asset": "CB19.glb",
+  "kind": "earrings",
+  "size_mm": 35.0
+ },
+ "N6": {
+  "release": "gate-meshes",
+  "asset": "N6.glb",
+  "kind": "earrings",
+  "size_mm": 20.0
+ },
+ "CB21": {
+  "release": "bench-complex-v1",
+  "asset": "CB21.glb",
+  "kind": "bracelet",
+  "size_mm": 65.0
+ },
+ "CB20": {
+  "release": "gate-meshes",
+  "asset": "CB20.glb",
+  "kind": "bracelet",
+  "size_mm": 65.0
+ },
+ "CB22": {
+  "release": "gate-meshes",
+  "asset": "CB22.glb",
+  "kind": "bracelet",
+  "size_mm": 65.0
+ },
+ "CB23": {
+  "release": "gate-meshes",
+  "asset": "CB23.glb",
+  "kind": "bracelet",
+  "size_mm": 65.0
+ },
+ "N7": {
+  "release": "gate-meshes",
+  "asset": "N7.glb",
+  "kind": "bracelet",
+  "size_mm": 65.0
+ },
+ "N8": {
+  "release": "gate-meshes",
+  "asset": "N8.glb",
+  "kind": "bracelet",
+  "size_mm": 65.0
+ }
+}
