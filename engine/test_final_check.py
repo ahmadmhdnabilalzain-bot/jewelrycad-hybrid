@@ -166,6 +166,38 @@ def test_one_earring_of_a_pair_missing(tmp):
     fails(gate(deliver(tmp, one), expected(one, category='earring', bodies=2)), 'bodies')
 
 
+def test_earring_length(tmp):
+    """A drop's height and a hoop's outer diameter, on the delivered files, against the order and what can be worn."""
+    def drops(h, second=None):
+        return m3d.Manifold.batch_boolean([m3d.Manifold.cube([6, y, 2], True).translate([10 * i, 0, 0])
+                                           for i, y in enumerate((h, second or h))], m3d.OpType.Add)
+
+    def hoops(d):
+        one = m3d.CrossSection.circle(1.0, 32).translate([d / 2 - 1, 0]).revolve(96)
+        return one + one.translate([d + 3, 0, 0])
+
+    cases = ((drops(45), 'earring.drop', None, 'pass', 45), (drops(75), 'earring.drop', None, 'warn', 75),
+             (drops(95), 'earring.drop', None, 'fail', 95), (drops(95), None, None, 'fail', 95),
+             (drops(45), None, None, 'warn', 45), (drops(8), 'earring.drop', None, 'warn', 8),
+             (drops(95), 'earring.drop', 95.0, 'pass', 95), (drops(45), 'earring.drop', 40.0, 'fail', 45),
+             (drops(42.5), 'earring.drop', 40.0, 'pass', 42.5), (drops(40, 38), 'earring.drop', 40.0, 'fail', 38),
+             (hoops(30), 'earring.hoop', None, 'pass', 30), (hoops(7), 'earring.hoop', None, 'fail', 7),
+             (hoops(12), 'earring.huggie', None, 'pass', 12), (hoops(70), 'earring.hoop', None, 'warn', 70),
+             (hoops(30), 'earring.hoop', 28.0, 'fail', 30))
+    for i, (man, kind, ordered, status, value) in enumerate(cases):
+        exp = expected(man, category='earring', bodies=2, piece_type=kind, length_mm=ordered)
+        rep = gate(deliver(tmp, man, name=f'earring{i}'), exp)
+        r = next(r for r in rep.results if r.name == 'earring.length')
+        assert r.status == status and abs(r.value - value) < 0.02 and r.limit and r.source, (kind, ordered, r)
+        assert rep.passed == (status != 'fail'), rep.text()
+    man = drops(4)
+    rep = gate(deliver(tmp, man), expected(man, category='earring', bodies=2, piece_type='earring.stud'))
+    assert rep.passed and 'earring.length' not in {r.name for r in rep.results}, rep.text()
+    laid_out = drops(20) + drops(20).translate([0, 40, 0])
+    rep = gate(deliver(tmp, laid_out), expected(laid_out, category='earring', bodies=4, piece_type='earring.drop'))
+    assert 'laid out flat' in next(r.reason for r in rep.results if r.name == 'earring.length'), rep.text()
+
+
 def wedge(a0, a1, r=40.0):
     """A sector of space round the finger axis, a0..a1 degrees (0 = +X, 90 = the head)."""
     t = np.radians(np.linspace(a0, a1, 9))
