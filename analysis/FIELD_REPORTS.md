@@ -1,5 +1,8 @@
 # Factory field reports → rule candidates + regression cases (PLAN Phase 6.3, issue #133)
 
+> 2026-12-22: feeder counts and the limit 21.85 below predate the re-baseline. The limit is `castability.MAX_FEEDERS` (16) and
+> dragon measures 13 (`engine/castability_proven.json`), so a piece called near the limit here is over it.
+
 There is no test factory (ledger #30). The only feedback from real casting is a customer's factory reporting a
 problem on a delivered order. This loop turns each report into:
 - a re-check of the delivered file;
