@@ -9,3 +9,5 @@
 8. Left out: burr lines beside the strokes, a tick on the right frame, a scratch by the first letter, the tiniest marks in the small crown. The second word's R is a filled bowl, as on the photo.
 9. The facet check first failed on flat facets beside fine cut edges. The flats of the head were divided finer, shape unchanged; the body was graded as meshed.
 10. The body is an exact mathematical surface meshed finely, not a B-rep.
+
+Re-signed on base 3ca12a6: both still castable, weights and every machine answer unchanged; finest groove at sign-off now 0.17 mm in both (was 0.18). Crevices under 0.13 / 0.17 mm, borderline ones included: standard 0 / 2, lightweight 0 / 1.
