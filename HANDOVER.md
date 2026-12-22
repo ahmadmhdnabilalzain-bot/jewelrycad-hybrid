@@ -114,7 +114,8 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 3. **Before the learning rounds:** about 1,200 Tripo credits ($12) for a round of 30 photos, 2,400 ($24) for the proof of 60, plus
    the agent's own API costs. Exact numbers first.
 4. **A rented machine** for the agent: ask with the price of that day.
-5. At the end: merge #391 into `main`; close the old [#334](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/334),
+5. **Save `sealed_exam_lists.zip` somewhere private** (see section 5); nobody who builds may open it.
+6. At the end: merge #391 into `main`; close the old [#334](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/334),
    [#363](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/363), [#369](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/369),
    [#385](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/385), [#386](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/386)
    (already inside it); whether the designers' originals stay in public releases; a licence for `render/`.
@@ -137,17 +138,18 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | `proof-16-ring-bands` | CB02, Met 450957 |
 | `proof-17-ring-heads` | CB06 |
 | `proof-18-design-brief` | [#460](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/460): the design brief and lessons that come back (brief 23) |
-| `proof-12-photo-bank` | [#443](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/443): 165 never-seen photos checked, 60 of them sealed for the proof |
 | `rehearsal-r1`, `-r2`, `-r3` | a fresh session plays the agent on a never-seen ring, pendant, pair of earrings; r3 waits for a free place |
 
 A branch disappears when its pull request is merged and comes back with the next one, so a missing name means "merged, new work not
 pushed yet". `proof-08-relief` now lowers the memory a sign-off needs (2.8 GB in place of 4.6 GB on CB08, same answers).
-Finished: 07, 09, 14, 15.
+Finished: 07, 09, 12 (photo bank: 159 unused
+never-seen photos, 60 of them sealed for the proof), 14, 15.
 
 **If this account is lost,** these are lost with it, because they live only in its cloud sessions:
 - the build scripts of the CB pieces (their notes, weights and lessons are in the repo);
-- the sealed list of proof photos, unless the founder saved the file handed to them. Without it, make a new bank with
-  `tools/photo_bank.py`; whoever builds must never see the sealed part;
+- the sealed list of proof photos, unless the founder saved the zip `sealed_exam_lists.zip` handed to them on 2026-12-22 20:23 UTC
+  in the photo bank's session. How to restore the bank from it: [photos/README.md](analysis/proof_plan/photos/README.md). It goes
+  only to the session that scores the proof, never to one that builds. Without it, make a new bank with `tools/photo_bank.py`;
 - anything not pushed in the last half hour.
 
 A new account then opens its own sessions: one per open row above, on the model named in section 2, starting from this branch, with
