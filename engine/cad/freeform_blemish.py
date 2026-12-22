@@ -6,7 +6,7 @@ fraction of a mm2 on a ring of 900 mm2. This adds them up patch by patch: a samp
 it faces a way that no sketch surface near it faces; bad samples that touch are one patch; the patches' area is graded.
 
 It is a comparison, so it says nothing further than REACH_MM from the sketch (exact CAD heads, pads), nor about a
-ring's exact finger hole. Units mm; reference and delivered mesh in one frame.
+ring's exact finger hole, nor about the seat of a placed stone (prongs, beads, collet, footing). Units mm; reference and delivered mesh in one frame.
 
 Measured (mm2 of patches against their own sketch): the rg112 sketch against itself 0.00; rg112 as delivered on
 2026-12-22 (pits, beads, nicks) 0.88; the same build with the cage and corner fixes 0.20; three exact-CAD rings
@@ -32,6 +32,9 @@ PATCH_MIN_MM2 = 0.05      # smaller bad patches are sampling noise
 BORE_COS = 0.995           # a point of the exact finger hole faces the axis this squarely ...
 BORE_TOL_MM = 0.015        # ... on one radius within this ...
 BORE_SHARE = 0.05          # ... shared by this much of the whole surface: a sketch's own bore is not that round
+SEAT_SIDE_MM = 0.9        # a seat's exact metal stands at most this far outside its stone's half width ...
+SEAT_ABOVE_MM = 1.5       # ... this far above the girdle centre (prong tips) ...
+SEAT_BELOW_MM = 3.0       # ... and this far below it (culet, footing)
 BAD_MM2 = 0.40             # the bar on the patches' area together (module docstring)
 
 
@@ -81,6 +84,18 @@ def _exact_bore(points: np.ndarray, normals: np.ndarray) -> np.ndarray:
     return on if on.mean() > BORE_SHARE else np.zeros_like(on)
 
 
+def _in_seats(points: np.ndarray, stones) -> np.ndarray:
+    """Which points lie in the envelope of a placed stone's seat: exact CAD the sketch never had."""
+    inside = np.zeros(len(points), bool)
+    for s in stones:
+        axis = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
+        rel = points - np.asarray(s.position, float)
+        height = rel @ axis
+        side = np.linalg.norm(rel - height[:, None] * axis, axis=1)
+        inside |= (side <= max(s.size_mm) / 2 + SEAT_SIDE_MM) & (height <= SEAT_ABOVE_MM) & (height >= -SEAT_BELOW_MM)
+    return inside
+
+
 def _patches(points: np.ndarray, per_point: float) -> list[dict]:
     """Touching bad points as patches of at least PATCH_MIN_MM2, largest first."""
     if not len(points):
@@ -95,25 +110,25 @@ def _patches(points: np.ndarray, per_point: float) -> list[dict]:
             for k in keep]
 
 
-def measure(mesh: trimesh.Trimesh, reference: trimesh.Trimesh) -> dict:
+def measure(mesh: trimesh.Trimesh, reference: trimesh.Trimesh, stones=()) -> dict:
     """{'patches', 'bad_mm2', 'compared_mm2', 'worst': [{'at', 'mm2'}]} of `mesh` against the sketch `reference`."""
     points, normals, per_point = _sample(mesh, DELIVERED_R_MM, seed=0)
     fine, coarse = (_sample(reference, r, seed=s) for s, r in ((1, DELIVERED_R_MM), (2, REFERENCE_R_MM)))
     # the sketch at both scales: its beads and grooves as they are, and its faces without the voxel stairs
     ref, ref_normals = (np.concatenate([a[::2], b[::2]]) for a, b in zip(fine[:2], coarse[:2]))
     compared, best = _facing(points, normals, ref, ref_normals)
-    compared &= ~_exact_bore(points, normals)
+    compared &= ~_exact_bore(points, normals) & ~_in_seats(points, stones)
     bad = compared & (best < np.cos(np.radians(BAD_DEG)))
     patches = _patches(points[bad], per_point)
     return {"patches": len(patches), "bad_mm2": round(float(sum(p["mm2"] for p in patches)), 3),
             "compared_mm2": round(float(compared.sum() * per_point), 1), "worst": patches[:10]}
 
 
-def check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None) -> dict:
+def check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None, stones=()) -> dict:
     """engine/cad/quality.py's shape of a check. Without a reference there is nothing to grade."""
     if reference is None:
         return {"pass": True, "graded": False}
-    found = measure(mesh, reference)
+    found = measure(mesh, reference, stones)
     ok = found["bad_mm2"] <= BAD_MM2
     why = [] if ok else [f"{found['patches']} blemishes of {found['bad_mm2']} mm2 that the sketch does not have"]
     rejects = [] if ok else [{"check": "blemish", "what": "nicks, steps or pits the sketch does not have (largest)",
