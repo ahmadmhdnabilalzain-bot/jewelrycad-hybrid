@@ -243,7 +243,21 @@ def expected_delivery(v: JobView):
         stones=read_stones(v), grams=grams.get(v.order.get('weight_version', 'recommended')),
         volume_mm3=(v.step_report('cad_build') or {}).get('volume_mm3'),
         cast_in_place=stones_cast_in_place(v), scale=scale or 1.0,
-        open_shank=bool(sh.get('open')) or S.STYLE_FAMILY.get(sh.get('style')) in OPEN_FAMILIES)
+        open_shank=bool(sh.get('open')) or S.STYLE_FAMILY.get(sh.get('style')) in OPEN_FAMILIES,
+        **bracelet_size(v))
+
+
+def bracelet_size(v: JobView) -> dict:
+    """final_check.Expected's bracelet fields: what was ordered, and the builder's length of a flexible bracelet."""
+    if v.category != 'bracelet':
+        return {}
+    kind = str((v.spec.get('piece') or {}).get('type'))
+    checked = next((r['checked'] for r in (v.step_report('cad_build') or {}).get('report') or [] if 'checked' in r), {})
+    bangle = kind.startswith(('bracelet.bangle', 'bracelet.cuff'))
+    ordered = v.order.get('ring_size')
+    built = checked.get('size_mm', (v.step_report('findings') or {}).get('length_mm'))
+    return {'bangle': bangle, 'length_mm': ordered.get('length_mm') if isinstance(ordered, dict) else None,
+            'built_length_mm': None if bangle else built}
 
 
 def stones_cast_in_place(v: JobView) -> bool | None:
@@ -443,6 +457,8 @@ def castability_answer(v: JobView, rerun_castability):
 
 
 def check_ring_id(v: JobView, **_):
+    if v.category == 'bracelet':  # its size is the ordered length (a bangle's: around the hand)
+        return gate_verdict(v, 'ring_id', PASS, '; '.join(r.line() for r in v.final_gate.group('ring_id')), {})
     if v.category not in ('ring', 'unknown'):
         return PASS, f'n/a: a {v.category} has no finger size', {'n/a': True}
     target = v.order.get('target_id_mm')

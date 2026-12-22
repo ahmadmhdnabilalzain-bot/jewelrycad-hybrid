@@ -7,7 +7,10 @@ import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
+import manifold3d as m3d
+import numpy as np
 import rhino3dm
+import trimesh
 
 ENGINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE))
@@ -84,6 +87,37 @@ def test_the_casting_answer_of_a_cad_job_is_yes_or_no():
         report = {"cast_in_place": policy}
         view = SimpleNamespace(step_report=lambda name: report if name == "stone_options" else None)
         assert verify.stones_cast_in_place(view) is want, (policy, want)
+
+
+def band(perimeter, opening_deg=0.0):
+    """A rigid band 8 mm wide and 2 mm thick whose oval inside is `perimeter` round, `opening_deg` cut out of it."""
+    (major, minor), _how = sizing.oval_inner(Order(length_mm=perimeter))
+    ring = m3d.CrossSection.circle(1.0, 720).scale((major / 2 + 2, minor / 2 + 2))
+    solid = (ring - m3d.CrossSection.circle(1.0, 720).scale((major / 2, minor / 2))).extrude(8.0)
+    if opening_deg:
+        half = math.radians(opening_deg) / 2
+        wedge = [[0, 0], [99 * math.sin(half), -99 * math.cos(half)], [-99 * math.sin(half), -99 * math.cos(half)]]
+        solid -= m3d.CrossSection([wedge[::-1]], m3d.FillRule.Positive).extrude(8.0)
+    mesh = solid.to_mesh()
+    return trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts))
+
+
+def test_the_final_check_measures_the_inside_of_a_bangle():
+    for metal in (band(200.0), band(200.0, 60.0)):
+        assert abs(final_check.inside_perimeter(metal) - 200.0) < 0.6
+        (ok,) = final_check.check_bracelet_size(metal, final_check.Expected("bracelet", 1, bangle=True, length_mm=200.0))
+        assert ok.status == final_check.PASS, ok.line()
+        (bad,) = final_check.check_bracelet_size(metal, final_check.Expected("bracelet", 1, bangle=True, length_mm=180.0))
+        assert bad.status == final_check.FAIL, bad.line()
+
+
+def test_the_final_check_holds_a_bracelet_to_the_ordered_length():
+    def check(**kw):
+        return final_check.check_bracelet_size(None, final_check.Expected("bracelet", 20, **kw))[0].status
+    assert check(length_mm=180.0, built_length_mm=179.2) == final_check.PASS
+    assert check(length_mm=180.0, built_length_mm=170.0) == final_check.FAIL
+    assert check(length_mm=180.0) == final_check.WARN
+    assert check(built_length_mm=180.0) == final_check.WARN
 
 
 def test_an_intent_without_the_bracelet_element_is_a_named_gap():
