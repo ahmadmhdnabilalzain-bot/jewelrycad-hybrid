@@ -7,14 +7,16 @@ Tool: `bench.scales` (with `bench.coil` when the band coils). Tests: `engine/tes
    (`point` makes it a chevron). Without the step the eye reads a smooth band and the piece is judged a different one.
 2. **Size and peak change along the body**: width, ridge, lift, overlap and stone all shrink towards the tail.
 3. **One scale first, then three, then the whole run**, each looked at large beside the photo before the next.
-4. **Pavé afterwards, on the scale's own slopes** (`Scale.sites`): rows follow the side frames from frame to frame and
-   close up as the scale narrows; the gaps left over take smaller stones; `under=` keeps stones out from below the
-   next front; `clear(seats, forms)` drops a seat that other metal stands over. Never a flat rectangle of seats in the
-   middle with bare metal at the sides.
-5. **The head is its own form** (`head`, `top_facets`, `arrises`, `facet_sites`): flat facets that meet in a point,
-   raised polished edges, each facet paved to its own outline. Keep the facet rim wider than the edge bar's radius.
-6. **Set after casting**: `setting` leaves the beads upright past the girdle and relieves them to just inside the stone
-   (the setter's bur takes the rest), so `bench.stone_plan` and the quality gate both pass.
-7. **Castability**: open the side walls (`Scale.opening`, ceiling following the roof); keep the end walls between two
-   openings short (0.25 and 0.1 mm): the joint column, not the skin, is what becomes a hot spot.
+4. **Pavé with `bench.pave`, through `scales.pave_faces`**, one field per scale and per head face. Rows that follow the
+   side frames (`Scale.stone_rows`: as many as fit, frame to frame) lay denser and tidier than a honeycomb. Field points
+   come from `Scale.field_points(under=next_scale)`.
+5. **A raised frame needs room for beads beside it**: 0.2 mm of flat from girdle to the frame's foot, or the frame takes
+   a bead's place and the stone is left out (bare patches). So keep the frame itself thin (0.2 to 0.3 mm): frame plus
+   bead room is the polished border the eye sees.
+6. **The head is one solid peak** (`head`): a convex hull with flat faces, a slotted jaw wall under them, and a low lip
+   and ridge half sunk in the metal. Pave the faces (`face_points`, border 0.1 to 0.4 mm). Never draw the head with
+   round bars over open faces: it reads as a wire cage. Make the faces planar (check each corner against its plane).
+7. **Castability and sight**: open the side walls (`Scale.opening`, ceiling following the roof) with a `web` (0.6 mm)
+   so the two sides do not look through; end walls short (0.25 and 0.1 mm). The roof over an opening needs about
+   0.2 + 0.35 x stone + 0.3 mm, else pave refuses the seats (0.35 mm of metal behind each).
 8. Count the stones against the photo by their size on the photo. Too many small stones reads as grain, not pavé.
