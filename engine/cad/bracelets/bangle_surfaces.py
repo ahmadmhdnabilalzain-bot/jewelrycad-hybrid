@@ -23,6 +23,7 @@ FOOT_RAMP = 2.0  # the lobes die out over this much of the arch at each edge
 WIRES = 3
 WIRE_OFFSET = 1.05  # wire axis to bar axis, in wire radii (2 / sqrt 3 = 1.155 would only touch)
 TWIST_DEG = 42.0  # angle of the wires to the bar at its surface
+FACET_MM = 0.09  # widest facet across a curve: under detail_metrics.PRINTER["detail_edge_mm"] (0.1)
 STEP = {"plain": 0.4, "pave": 0.4, "braid": 0.11, "rope": 0.16}
 
 
@@ -66,6 +67,11 @@ class Arch:
         return P, N / np.linalg.norm(N, axis=-1, keepdims=True)
 
 
+def arc_samples(arch: Arch) -> np.ndarray:
+    """Arc lengths over a crown line, a facet no wider than the print's detail edge (cad.quality's detail check)."""
+    return np.linspace(0, arch.length, max(72, int(np.ceil(arch.length / FACET_MM)) + 1))
+
+
 def _closed_section(crown: np.ndarray) -> np.ndarray:
     """Crown lines (n, m, 2) from -y to +y closed by the wrist face, counter-clockwise."""
     n = len(crown)
@@ -78,8 +84,9 @@ def _closed_section(crown: np.ndarray) -> np.ndarray:
 
 def plain_sections(band: Band, us) -> np.ndarray:
     arch = band.arch()
-    P, _ = arch.at(np.linspace(0, arch.length, 72))
-    return np.broadcast_to(_closed_section(P[None]), (len(us), 74, 2)).copy()
+    P, _ = arch.at(arc_samples(arch))
+    sec = _closed_section(P[None])
+    return np.broadcast_to(sec, (len(us), *sec.shape[1:])).copy()
 
 
 def _smooth(x):
@@ -173,7 +180,7 @@ def groove(curve: Curve, band: Band, u0: float, u1: float) -> m3d.Manifold | Non
     closed = curve.closed and u1 - u0 >= curve.length - 1e-9
     top = band.depth - band.rise - band.wall
     arch = Arch(band.width - 2 * band.wall, 0.4 * top, top, band.power)
-    P, _ = arch.at(np.linspace(0, arch.length, 40))
+    P, _ = arch.at(arc_samples(arch))
     sec = np.r_[P, [[P[-1, 0], -1.0], [P[0, 0], -1.0]]][::-1]
     us = stations(u0, u1, 0.5, closed)
     return sweep(curve, us, np.broadcast_to(sec, (len(us), *sec.shape)), closed)
