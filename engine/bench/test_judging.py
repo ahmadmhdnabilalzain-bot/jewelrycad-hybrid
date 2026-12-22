@@ -60,6 +60,13 @@ def test_the_pack():
         assert a.size == c.size and a.width > 2 * a.height, (a.size, c.size)
 
 
+def test_the_rule_is_right_on_every_recorded_reading_of_a_known_case():
+    answers = sorted((Path(__file__).resolve().parents[2] / 'analysis' / 'judge_card' / 'answers').glob('*.txt'))
+    assert len(answers) >= 20
+    for path in answers:
+        assert judging.read(path.read_text(encoding='utf-8'))['same_piece'] == ('__same_' in path.name), path.name
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
