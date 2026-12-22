@@ -16,10 +16,9 @@ Tool: `bench.scales` (with `bench.coil` when the band coils). Tests: `engine/tes
 6. **The head is one solid peak** (`head`): a convex hull with flat faces, a slotted jaw wall under them, and a low lip
    and ridge half sunk in the metal. Pave the faces (`face_points`, border 0.1 to 0.4 mm). Never draw the head with
    round bars over open faces: it reads as a wire cage. Make the faces planar (check each corner against its plane).
-7. **Castability and sight**: open the side walls (`Scale.opening`, ceiling following the roof) with a `web` (0.6 mm)
-   so the two sides do not look through; end walls short (0.25 and 0.1 mm). The roof over an opening needs about
-   0.2 + 0.35 x stone + 0.3 mm, else pave refuses the seats (0.35 mm of metal behind each).
+7. **Castability and sight**: open the side walls (`Scale.opening`, ceiling following the roof); end walls short (0.25
+   and 0.1 mm). The roof over an opening is about 0.2 + 0.35 x stone mm (0.35 mm of metal behind each seat). A middle
+   wall (`web`) stops the two sides looking through but made every scale its own hot spot (casting flow failed), as did
+   a thicker roof: use it only where the photo shows solid and re-run the casting check.
 8. Count the stones against the photo by their size on the photo. Too many small stones reads as grain, not pavé.
 - Curved edges in equal turns (4 degrees) and fine steps along the length: unequal flats fail the quality gate's detail line.
-- A middle wall under the roof (`opening(web=)`) makes each scale its own hot spot (casting flow fails). Use it only where
-  the photo shows solid; keep the roof skin no thicker than the seats need.
