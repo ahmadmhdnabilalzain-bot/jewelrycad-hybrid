@@ -5,7 +5,7 @@ Worked example: `pieces/panther/build.py`. Tests: `engine/test_figure.py`.
 
 **`bench.forms`:** use it when you model the figure yourself from the photo, stroke by stroke, with no sketch to start from.
 **`bench.clay`:** use it when a generated or scanned form already exists and must be fitted, mirrored, carved and sharpened.
-(It is another session's module and was not in the tree when this page was written: read its header first.)
+Its page is [sculpting](sculpting.md).
 
 1. **Count before you build.** Every toe, claw, ear, crease, opening and strand, with its pixel. An opening shows where the
    figure is hollow and how thick its wall is. Write down which side you cannot see, and what you decide for it.

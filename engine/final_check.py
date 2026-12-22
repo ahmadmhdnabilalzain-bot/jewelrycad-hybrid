@@ -209,10 +209,24 @@ def read_3dm(path) -> ThreeDM:
         if layer == 'Metal':
             metal.append(_from_rhino(o.Geometry))
         elif layer == 'Stones':
-            b = o.Geometry.GetTightBoundingBox()  # the plain one holds a tilted B-Rep's control points, off the gem
-            gems.append(np.array([[b.Min.X, b.Min.Y, b.Min.Z], [b.Max.X, b.Max.Y, b.Max.Z]]))
+            gems.append(_gem_box(o.Geometry))
     whole = None if not metal else metal[0] if len(metal) == 1 else trimesh.util.concatenate(metal)
     return ThreeDM(None if whole is None else E.snap_weld(whole, drop=False), gems)
+
+
+def _gem_box(g) -> np.ndarray:
+    """A gem's box, from points on its own skin: rhino3dm's boxes of a revolved B-Rep hold control points (the tight one
+    too, 0.17 mm too large for a 2 mm stone tilted two ways)."""
+    if hasattr(g, 'Vertices') and not hasattr(g, 'Surfaces'):
+        pts = [(p.X, p.Y, p.Z) for p in g.Vertices]
+    else:
+        pts = []
+        for i in range(len(g.Surfaces)):
+            s = g.Surfaces[i]
+            u, v = (np.linspace(d.T0, d.T1, n) for d, n in ((s.Domain(0), 257), (s.Domain(1), 17)))
+            pts += [(p.X, p.Y, p.Z) for p in (s.PointAt(a, b) for a in u for b in v)]
+    pts = np.array(pts)
+    return np.stack([pts.min(0), pts.max(0)])
 
 
 def _from_rhino(g) -> trimesh.Trimesh:

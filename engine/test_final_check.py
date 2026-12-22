@@ -290,13 +290,15 @@ def test_stl_differs_from_3dm(tmp):
 
 
 def test_a_tilted_gem_is_where_the_manifest_says(tmp):
-    """A round gem's B-Rep box is its control points' box unless the tight one is asked: 0.3 mm off on a tilted stone."""
-    stones = [E.Stone(shape, dims, (1, 2, 3), (0.4187, 0, 0.9081), 'prong')
-              for shape, dims in (('round', (2.1, 2.1)), ('oval', (6, 4)))]
+    """rhino3dm's boxes of a round gem's B-Rep hold its control points: 0.3 mm off on a stone tilted one way, and the
+    tight box 0.17 mm off on one tilted two ways."""
+    stones = [E.Stone(shape, dims, (1, 2, 3), tilt, 'prong')
+              for shape, dims, tilt in (('round', (2.1, 2.1), (0.4187, 0, 0.9081)), ('oval', (6, 4), (0.4187, 0, 0.9081)),
+                                        ('round', (2.0, 2.0), (0.35, 0.82, 0.45)), ('round', (2.0, 2.0), (-0.6, 0.6, 0.53)))]
     path = Path(tmp) / 'tilted.3dm'
     E.export_3dm(mesh_of(band()), stones, [], {}, path)
     assert FC._gems_match(FC.read_3dm(path).gems, stones).status == 'pass'
-    moved = [replace(stones[0], position=(1.1, 2, 3)), stones[1]]
+    moved = [replace(stones[0], position=(1.1, 2, 3)), *stones[1:]]
     assert FC._gems_match(FC.read_3dm(path).gems, moved).status == 'fail'
 
 
