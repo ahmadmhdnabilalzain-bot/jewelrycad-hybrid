@@ -60,6 +60,8 @@
   "engine/test_pave_args.py": 6,
   "engine/bench/test_pave.py": 330,
   "engine/test_render_cabochon.py": 5,
+  "engine/bench/test_face.py": 20,
+  "engine/bench/test_warp.py": 20,
   "engine/test_lozenge.py": 5,
   "engine/test_bench_form.py": 4,
   "engine/test_bench_scales.py": 60,
