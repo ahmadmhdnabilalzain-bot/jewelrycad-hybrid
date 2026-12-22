@@ -179,10 +179,9 @@ def _inside(mesh: trimesh.Trimesh, g: _Grid) -> np.ndarray:
 def _from_mesh(mesh: trimesh.Trimesh, step: float, box) -> Clay:
     mesh = trimesh.Trimesh(mesh.vertices, mesh.faces, process=False)
     mesh.update_faces(mesh.area_faces > 1e-14 * mesh.extents.max() ** 2)
-    g = _grid(np.asarray(mesh.bounds), step)
+    g = _grid(np.asarray(mesh.bounds if box is None else box, float), step)
     if box is None:
         return Clay(_field(mesh, g), g.lo, step)
-    g = _grid(np.asarray(box, float), step)
     field = _field(mesh, g)
     ends = [np.minimum(np.arange(n), np.arange(n)[::-1]) - MARGIN for n in g.shape]     # the cut faces of the box
     for axis, cells in enumerate(ends):

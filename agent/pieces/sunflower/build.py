@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import seats
 from bench import checklist, look, wires
+from bench.piece import Piece
 from read_photo import CAMERA, CURVES, GALLERY, SHIFT
 
 BORE = 17.35                       # US 7, the order
@@ -520,7 +521,7 @@ def bud() -> list:
 
 
 # ---------------------------------------------------------------- together
-def build(only=None):
+def castings(only=None):
     g, P = Gallery(), strip_curve()
     groups = {
         'wall': lambda: mirrored(side_wall(g), [MIRRORS[0], MIRRORS[2]]),
@@ -549,10 +550,20 @@ def one_body(man):
     return q[0], len(loose)
 
 
+def build(photo) -> Piece:
+    """The exam's contract: CAMERA was fitted to the photo, with the ring SHIFTed to where it stands there."""
+    man, loose = one_body(castings())
+    if loose:
+        raise ValueError(f'sunflower build: {loose} loose pieces')
+    pose = np.eye(4)
+    pose[:3, 3] = SHIFT
+    order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=BORE, design='sunflower')
+    return Piece(seats.manifold_to_trimesh(man), [], order, CAMERA, [], poses=(pose,))
+
 def main(photo: str, out: str) -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    man, loose = one_body(build())
+    man, loose = one_body(castings())
     if loose:
         raise SystemExit(f'{loose} loose pieces')
     metal = seats.manifold_to_trimesh(man)

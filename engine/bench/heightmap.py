@@ -9,6 +9,7 @@
 
 All maps are arrays on the photo's own pixels: heights in mm over the back plane, places as traced. Nothing can be undercut.
 One photo from the front gives places, never heights: `seam_heights` and `round_` are decisions, write them in NOTES.
+Relief drawn in mm and laid on a band, dome or plate is `bench.heights`.
 Run `even_skin.even` on the skin, then add wires, rings and stone seats as exact CAD.
 """
 from __future__ import annotations

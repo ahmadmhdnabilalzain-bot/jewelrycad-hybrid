@@ -481,5 +481,12 @@
    57.248,
    62.973
   ]
+ },
+ "judged": {
+  "same_piece": true,
+  "yes": 3,
+  "of": 3,
+  "main_wrong": [],
+  "by": "agent/JUDGE.md card, three fresh readers"
  }
 }
