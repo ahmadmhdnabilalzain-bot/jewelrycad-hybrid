@@ -7,6 +7,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import manifold3d as m3d
 import numpy as np
 import trimesh
 
@@ -63,6 +64,38 @@ def test_cells_are_flat_floored_and_filled():
     assert at(kept, back) < 0, 'nothing is cut where keep says no'
 
 
+def test_exact_cells_have_true_creases():
+    clay = ball()
+    mm = P.signed_mm(mask((85, 115)), CAM)
+    body = clay.mesh()
+    metal, fill = P.exact_cells(body, clay, CAM, mm, depth=0.5)
+    assert metal.is_watertight and metal.body_count == 1 and fill.is_watertight
+    for z in (R - 0.25, -R + 0.25):                              # the stripe runs through, 0.5 deep
+        assert not metal.contains([[0, 0, z]])[0]
+        assert metal.contains([[0, 0, z - np.sign(z) * 0.5]])[0]
+    assert abs(fill.volume / (body.volume - metal.volume) - 1) < 0.01
+    turn = np.degrees(metal.face_adjacency_angles)
+    assert (turn > 60).sum() > 100, 'the border of a cell is a crease'
+    between = (turn > 12) & (turn < 40)                          # what a rounded, grid-cut edge is made of
+    assert between.mean() < 0.002, between.mean()
+    spare = m3d.Manifold.cube((20, 20, 10), True).translate((0, 0, -5))
+    kept, _ = P.exact_cells(body, clay, CAM, mm, depth=0.5, spare=(spare,))
+    assert kept.contains([[0, 0, -R + 0.25]])[0] and not kept.contains([[0, 0, R - 0.25]])[0]
+
+
+def test_a_web_left_by_a_cut_is_found():
+    block = trimesh.creation.box((6, 6, 4))
+    slot = trimesh.creation.box((1.0, 7, 1.0))
+    slot.apply_translation((2.3, 0, 2.0))                        # leaves a 0.2 mm lip along the block's side
+    lipped = trimesh.boolean.difference([block, slot])
+    found, around = P.webs(block, lipped)
+    assert found and all(c[0] > 2.6 and c[2] > 0.8 for c in found), found
+    assert around.bounds[0][0] > 2.0 and around.bounds[0][2] > 0.5, 'only the metal round the lip is named'
+
+    slot.apply_translation((-1.0, 0, 0))                         # the same slot well inside: nothing thin
+    assert not P.webs(block, trimesh.boolean.difference([block, slot]))[0]
+
+
 def test_thin_metal_is_not_cut():
     sheet = trimesh.creation.box((8, 8, 0.8))
     sheet.apply_translation((0, 0, 0.0))
@@ -72,6 +105,8 @@ def test_thin_metal_is_not_cut():
     cut, _ = P.cut_cells(clay, CAM, P.signed_mm(mask((40, 170)), CAM), depth=0.5)
     assert at(cut, [-1.5, 0, 0.3]) < 0, 'a 0.8 mm sheet would be left 0.3 thick'
     assert at(cut, [3, 0, 1.3]) > 0, 'the 3 mm block beside it is cut'
+    exact, _ = P.exact_cells(clay.mesh(), clay, CAM, P.signed_mm(mask((40, 170)), CAM), depth=0.5)
+    assert exact.contains([[-1.5, 0, 0.3]])[0] and not exact.contains([[3, 0, 1.3]])[0], 'the same when cut exactly'
 
 
 def test_beads_stand_on_the_skin():

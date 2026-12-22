@@ -56,8 +56,8 @@ def main():
     outer = (c[:, 1] > 19.9) & (n[:, 1] > 0.9)
     side = (c[:, 1] > 15.7) & (np.abs(n[:, 2]) > 0.9)
     a = tm.area_faces
-    std, _ = LG.classify_faces(tm, frame, man)
-    con, sd_ = CS._wrist_faces(tm, frame, man)
+    std, _ = LG.classify_faces(tm, frame)
+    con, sd_ = CS._wrist_faces(tm, frame)
     share = lambda mask, sel: float(a[mask & sel].sum() / a[sel].sum())  # noqa: E731
     ok &= check(share(std, wrist) < 0.5, f"lighten conceals {share(std, wrist):.0%} of the tapered wrist face")
     ok &= check(share(con, wrist) > 0.95, f"_wrist_faces conceals {share(con, wrist):.0%} of it")

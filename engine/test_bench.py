@@ -117,6 +117,14 @@ def test_refine_brings_a_shifted_camera_back_onto_the_build():
     assert was < .95 and got.overlap > .98, (was, got.overlap)
 
 
+def test_refine_finds_how_far_away_the_lens_was():
+    cam, photo = seen()
+    far = camera.Camera(cam.rot, 3 * cam.dist, 3 * cam.focal, cam.cx, cam.cy, cam.width, cam.height)
+    got = camera.refine(far, camera.photo_mask(photo), ring(), width=450)
+    was = look.outline(photo, far, ring(), 450)['overlap']
+    assert got.overlap > max(.985, was) and got.dist < .6 * far.dist, (was, got.overlap, got.dist / cam.dist)
+
+
 def test_unwrapped_photo_shows_the_mark_where_it_is():
     cam, photo = seen()
     q = cam.project(CHART.place(0.5, 1.0))[0].round().astype(int)

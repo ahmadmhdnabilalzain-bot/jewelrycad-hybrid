@@ -1,0 +1,14 @@
+SAME | main | overall signet outline and proportions | photo: heavy signet tapering from a wide head to a narrower plain band; build: same silhouette, taper and head-to-band ratio
+SAME | main | elongated octagonal flat head | photo: long rectangle with four cut corners, recessed field; build: same shape, size, tilt and recess
+WRONG | main | battlement border round the head | photo: crisp, flat-topped square blocks with clear square gaps, like castle merlons; build: small rounded beads/knobs that read as a beaded or milgrain edge, no flat tops or square corners
+WEAK | main | wolf head: profile, open jaws, teeth | photo: sharp snout, brow, ear locks, separate fangs; build: same profile, place and size, open jaws and teeth read, but brow, eye and ear locks are blurred together
+WRONG | main | wolf's mane of scale-like fur | photo: overlapping pointed leaves, each with a centre ridge and sharp tip; build: rounded separate lumps in rows, with ridges, overlaps and most points melted away
+WEAK | minor | sunburst rays behind the wolf | photo: thin, crisp raised lines radiating to the border; build: same layout, but soft, shallow, wider ridges that fade in places
+WEAK | minor | stepped grooves under the head | photo: two deep, crisp parallel grooves running round sides and cut corners; build: shallow soft steps on the sides, almost gone on the cut corner
+WEAK | main | shield on the shoulder | photo: pointed shield with notched top, crisp raised frame and sunk field; build: same shape, place and size, but frame is softer and field shallower
+WEAK | main | "WINTER FELL" lettering | photo: sharp serif capitals in two lines; build: same words, layout and size, still legible, but strokes are swollen and uneven, serifs lost, letters nearly run together
+WEAK | minor | two rivets in the shield | photo: two clean round dots, upper right and bottom; build: both in place, but the lower one is a faint bump
+WEAK | minor | shoulder bevel from the cut corner down the band | photo: broad, smooth facet flowing softly from the corner into the band edge; build: narrower chamfer with a harder break to a flat side wall, faint contour rings below the corner
+WEAK | minor | band edge and finger opening | photo: round opening with a slim, smoothly rounded rim; build: same opening, but the rim is a flatter, wider wall with a slightly wavy edge
+EXTRA | minor | ripples on the side wall round the opening | photo: smooth metal; build: regular stair-step ridges all round the side face, looking like a coin edge, plainly visible from the photo's view
+WORST: the head's border: rebuild the rounded beads as crisp, flat-topped square battlement blocks with square gaps (next: recut the wolf's mane as pointed, ridged scales).

@@ -14,6 +14,7 @@ look, measure, build, compare with the photo, correct, sign off against the cast
 | [`knowledge/`](../knowledge/expert), [`analysis/CONVENTIONS.md`](../analysis/CONVENTIONS.md) | The facts: gauges, settings, stones, casting, findings, designers' own files |
 | [`engine/jeweller/`](../engine/jeweller) | The agent on its own: handbook, tools, sandbox, checker, second jeweller, limits, log |
 | [`machine/setup.sh`](machine/setup.sh) | Everything it needs on a fresh machine; `python -m jeweller.machine` says what is missing |
+| [JUDGE.md](JUDGE.md) | The second jeweller's card: how a build is compared with the photo, the rule, and how it was calibrated |
 | [EXAM.md](EXAM.md) | What it must pass before it is switched on |
 
 ## One job

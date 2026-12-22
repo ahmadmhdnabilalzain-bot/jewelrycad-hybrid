@@ -71,7 +71,8 @@ first; fragmented hair and a flattened shoulder were named too but did not decid
 - A round dome-shaped eye is a cabochon in a collar (`seats.stone_rim('cabochon', ...)` + `seats.cabochon_seat`), with
   no carved lid ring round it. A faceted stone there reads as a different jewel.
 - Eyes and plates changed in the same round, so which of the two turned the verdict is not known.
-- A judge sees only the side-by-side sheet: no earlier verdicts, and not how many must agree.
+- Every reading goes by the card and the rule of `agent/JUDGE.md` (`bench.judging.pack`, then `tally`): no own question, no
+  earlier verdicts, nobody told how many must agree. The elements graded WEAK are the list for the next round.
 
 ## A thick body (body as the shank, a head with no open back)
 
