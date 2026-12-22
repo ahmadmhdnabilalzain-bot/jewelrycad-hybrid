@@ -101,3 +101,18 @@ Mistakes already made:
 - Readers count stones badly in shine. Trace both halves of a mirrored field and lay one on the other: agreement proves the rows.
 
 Not solved: the soft swelling of a real muzzle and lids round the eye. A 4 mm head at a step of 0.045 mm has no room for lids.
+
+## When the generated body is wrong, not only the face
+
+Lessons from an animal ring built from one photo that passed the card and the sign-off (2026-12-22).
+
+- A part that ends more than about 3 mm short of the photo, or a thin, broken band, is **built from the photo's outline**
+  (a round bar along its line, or a section swept from the finger hole out to the outline), not pulled out of the clay.
+- Read the finger hole in the photo: if the head itself is the hole's upper edge, fill the gap under it. A lining left to
+  arch there reads as a second ring.
+- A scalloped collar is **one** solid with a waved outline and lower edge. Separate discs or beads read as beads.
+- A working box for a new part must reach all of it: one that stopped at a fixed height cut the part without any error.
+  Look at the clay after each step from the photo's camera.
+- A bought sizing strip is a `findings` entry: shown in the pictures, never in the STL, and it does not count against the
+  ordered finger size.
+- After changing claws or collars, run `cad.quality.gate(.., checks=('stones',))` alone before the long sign-off.
