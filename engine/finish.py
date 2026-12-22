@@ -817,7 +817,8 @@ def exact_mirror(mesh: trimesh.Trimesh, spec_symmetry, ring: bool = True):
     noise = {}
     for keep in (+1, -1):
         sub = mesh.submesh([np.flatnonzero(side == keep)], append=True)
-        noise[keep] = FM.curvature_noise(sub)["noise_um"] or np.inf if len(sub.faces) > 100 else np.inf
+        um = FM.curvature_noise(sub)["noise_um"] if len(sub.faces) > 100 else None
+        noise[keep] = np.inf if um is None else um      # 0.0 is the best half, not an unmeasured one
     keep = min(noise, key=noise.get)
     out = S.mirror_half(mesh, pl, keep)
     h = S.harm(mesh, out, pl)
@@ -828,9 +829,37 @@ def exact_mirror(mesh: trimesh.Trimesh, spec_symmetry, ring: bool = True):
     return out, rep | {"applied": True, "rms_after_mm": round(after.rms_mm, 4)}
 
 
+PROTECTED_MOVE_MM = 0.005   # a protected surface is exact CAD: a 6.0 mm seat 0.1 off the plane came back 6.2 wide
+
+
+def protected_move(before: trimesh.Trimesh, after: trimesh.Trimesh, frozen) -> float:
+    """How far the protected faces' surface moved: their centres against the nearest face's plane after the step."""
+    pts = before.triangles_center[frozen]
+    near = cKDTree(after.triangles_center).query(pts, workers=-1)[1]
+    off = np.abs(np.einsum("ij,ij->i", pts - after.triangles_center[near], after.face_normals[near]))
+    return float(np.percentile(off, 99))    # a needle's own normal is noise
+
+
 # --- castability --------------------------------------------------------------------------------------------------
 
 RANK = {"pass": 0, "warn": 1, "fail": 2}
+
+
+def _rung_problems(cand, vol0, pm0, cb, ring):
+    """Why a rung of the ladder may not be kept (its problems, volume change and castability report)."""
+    dv = float(cand.volume / vol0 - 1)
+    problems = [] if cand.is_watertight else ["not watertight"]
+    if abs(dv) > MAX_VOLUME_CHANGE:
+        problems.append(f"volume {dv:+.3%}")
+    if pm0 is not None and not problems:
+        problems.extend(printer_not_worse(pm0, D.measure(cand))[1])
+    ca = None
+    if cb is not None and not problems:
+        ca = castability(cand, ring)
+        ok, why = not_worse(cb, ca)
+        if not ok:
+            problems.extend(why)
+    return problems, dv, ca
 
 
 def _bare(m: trimesh.Trimesh) -> trimesh.Trimesh:
@@ -1002,34 +1031,29 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
         stages[k - 1] = (name, None)  # a rung is tried once: the ladder only goes down
         _release()
         cand, offset = restore_volume(cand, vol0, frozen, wall)
-        srep = None
+        srep = mirrored = None
         if "symmetry" in steps and sym is not None:
-            c2, srep = exact_mirror(cand, sym, ring)
-            if srep.get("applied"):
-                cand = c2
-            c2 = None
-            cand = _bare(cand)  # without the mirror's caches
+            mirrored, srep = exact_mirror(cand, sym, ring)
+            mirrored = _bare(mirrored) if srep.get("applied") else None  # without the mirror's caches
+            if mirrored is not None and frozen is not None:
+                moved = protected_move(cand, mirrored, frozen)
+                srep["protected_move_mm"] = round(moved, 4)
+                if moved > PROTECTED_MOVE_MM:
+                    mirrored, srep = None, srep | {"applied": False, "why": "mirroring would move the exact CAD (seats, bore)"}
             _release()  # (the plane search and harm's splits left ~2.5 GB under castability's own ~2 GB, #312)
-        dv = float(cand.volume / vol0 - 1)
-        problems = []
-        if not cand.is_watertight:
-            problems.append("not watertight")
-        if abs(dv) > MAX_VOLUME_CHANGE:
-            problems.append(f"volume {dv:+.3%}")
-        if pm0 is not None and not problems:
-            problems.extend(printer_not_worse(pm0, D.measure(cand))[1])
-        ca = None
-        if cb is not None and not problems:
-            ca = castability(cand, ring)
-            ok, why = not_worse(cb, ca)
-            if not ok:
-                problems.extend(why)
-        tried.append({"up_to": name, "problems": problems, "volume_change": round(dv, 5),
-                      "castability": _cast_summary(ca) if ca is not None else None})
+        for mesh_k in ([mirrored] if mirrored is not None else []) + [cand]:    # a mirror that fails costs only itself
+            problems, dv, ca = _rung_problems(mesh_k, vol0, pm0, cb, ring)
+            tried.append({"up_to": name, "mirrored": mesh_k is mirrored, "problems": problems, "volume_change": round(dv, 5),
+                          "castability": _cast_summary(ca) if ca is not None else None})
+            if not problems:
+                if mirrored is not None and mesh_k is cand:
+                    srep = srep | {"applied": False, "why": f"the mirrored piece failed: {tried[-2]['problems']}"}
+                cand = mesh_k
+                break
         if not problems:
             chosen = (k, name, cand, offset, srep, dv, ca)
             break
-        cand = ca = c2 = None
+        cand = ca = mirrored = mesh_k = None
     rep["ladder"] = tried
     if chosen is None:
         rep["seconds"] = round(time.time() - t0, 1)

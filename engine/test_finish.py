@@ -157,6 +157,40 @@ assert rm["applied"] and sym_after < 0.5 * sym_before and mir.is_watertight
 off, ro = Fi.exact_mirror(ring(head_x=3.5), "none", ring=True)
 assert not ro["applied"] and off.faces.shape == ring(head_x=3.5).faces.shape, "an asymmetric reading is never mirrored"
 
+# a half with no noise at all is the best half, not an unmeasured one (CADLIB-25)
+real_noise, first = FM.curvature_noise, []
+FM.curvature_noise = lambda m, **k: first.append(1) or {"noise_um": 0.0 if len(first) == 1 else 5.0}
+try:
+    _, rz = Fi.exact_mirror(lop, "mirror", ring=True)
+finally:
+    FM.curvature_noise = real_noise
+assert rz["keep_side"] == 1, rz
+
+# mirroring never moves protected CAD (SURFACE-15): a 3 mm seat 0.2 mm off the plane keeps its place and its width
+import manifold3d as m3d  # noqa: E402
+q = lop.copy()
+seat = m3d.Manifold.cylinder(4.0, 1.5, 1.5, 64).translate([0.2, 0, 11.5])
+o = (m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(q.vertices, np.float32), tri_verts=np.asarray(q.faces, np.uint32)))
+     - seat).to_mesh()
+seated = trimesh.Trimesh(np.asarray(o.vert_properties)[:, :3], np.asarray(o.tri_verts), process=False)
+in_seat = lambda C: (np.hypot(C[:, 0] - 0.2, C[:, 1]) < 1.51) & (C[:, 2] > 11.4)
+width = lambda m: np.ptp(m.vertices[(np.abs(np.hypot(m.vertices[:, 0] - 0.2, m.vertices[:, 1]) - 1.5) < 0.45)
+                                    & (m.vertices[:, 2] > 11.49) & (m.vertices[:, 2] < 12.3)][:, 0])
+kw = dict(check_castability=False, measure=False, steps=("polish", "symmetry"), max_edge=0.3)
+kept, rk = Fi.apply(seated, {"ring": True, "symmetry": "mirror"}, protect=in_seat, **kw)
+assert not rk["steps"]["symmetry"]["applied"] and abs(width(kept) - width(seated)) < 0.005, rk["steps"]["symmetry"]
+free, rf = Fi.apply(seated, {"ring": True, "symmetry": "mirror"}, **kw)
+assert rf["steps"]["symmetry"]["applied"], rf["steps"]["symmetry"]   # the same ring without protection is mirrored
+
+# a mirror that fails a guard costs the symmetry only: the polish is kept (CADLIB-25)
+real_mirror = Fi.exact_mirror
+Fi.exact_mirror = lambda m, *a, **k: (trimesh.Trimesh(m.vertices * 1.2, m.faces, process=False), {"applied": True})
+try:
+    pol, rp = Fi.apply(lop, {"ring": True, "symmetry": "mirror"}, **kw)
+finally:
+    Fi.exact_mirror = real_mirror
+assert rp["applied"] and rp["kept_up_to"] == "polish" and not rp["steps"]["symmetry"]["applied"], rp
+
 # --- 5. apply: guards ---------------------------------------------------------------------------------------------
 out, rep = Fi.apply(noisy, {"ring": False, "symmetry": None}, check_castability=False, measure=False)
 print(f"apply: applied {rep['applied']}, volume change {rep['volume_change']}, steps {list(rep['steps'])}")

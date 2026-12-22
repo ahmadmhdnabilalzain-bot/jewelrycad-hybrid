@@ -61,12 +61,21 @@ class TripoError(Exception):
     pass
 
 
-class TripoRefused(TripoError):
-    """Tripo answered no: nothing started, nothing charged. `code` is the body code of the answer."""
+class TripoAnswer(TripoError):
+    """Tripo answered no to a request. `code` is the body code of the answer."""
 
     def __init__(self, message, code=None):
         super().__init__(message)
         self.code = code
+
+
+class TripoRefused(TripoAnswer):
+    """Tripo said no to a PAID request: nothing started, nothing charged, so another one may be sent. A free request
+    (balance, upload, task status) that is refused says nothing about what was paid for: that is a TripoAnswer."""
+
+
+class TripoTaskFailed(TripoError):
+    """The paid task ended without a result: there is nothing more to wait for."""
 
 
 class TripoUnknownCharge(TripoError):
@@ -92,21 +101,24 @@ def never_sent(e):
     return isinstance(reason, NewConnectionError)
 
 
-def call(method, url, hdr, tries=5, **kw):
+def call(method, url, hdr, tries=5, send=None, pause=None, **kw):
     """One API call. Backoff on 1007/2000/429 (refused before a start); on network errors and 5xx only when the
-    request is free: a paid one raises TripoUnknownCharge after its first unclear answer."""
+    request is free: a paid one raises TripoUnknownCharge after its first unclear answer. send, pause: another
+    session's request and sleep (engine/variations.py)."""
+    send, pause = send or requests.request, pause or time.sleep
     timeout = kw.pop('timeout', 120)
     paid = method == 'POST' and '/generation/' in url
+    refusal = TripoRefused if paid else TripoAnswer
     for attempt in range(tries):
         last = attempt == tries - 1
         try:
-            r = requests.request(method, url, headers=hdr, timeout=timeout, **kw)
+            r = send(method, url, headers=hdr, timeout=timeout, **kw)
         except requests.RequestException as e:
             if paid and not never_sent(e):
                 raise TripoUnknownCharge(f'no answer from {url}: {e!r}') from e
             if last:
                 raise TripoError(f'network error at {url}: {e!r}') from e
-            time.sleep(2 ** attempt * 3)
+            pause(2 ** attempt * 3)
             continue
         try:
             body = r.json()
@@ -116,15 +128,15 @@ def call(method, url, hdr, tries=5, **kw):
         if r.status_code == 200 and code == 0:
             return body['data']
         if r.status_code == 401:  # auth failure is detected by HTTP status, not body code (§1)
-            raise TripoRefused(f'401 unauthorized at {url} (wrong key or wrong region)', code)
+            raise refusal(f'401 unauthorized at {url} (wrong key or wrong region)', code)
         message = (f'HTTP {r.status_code} code {code}: {body.get("message")} '
                    f'| suggestion: {body.get("suggestion")} | request_id: {body.get("request_id")}')
         refused = r.status_code == 429 or code in RETRY_CODES
         if paid and not refused and (r.status_code >= 500 or code is None):
             raise TripoUnknownCharge(f'unclear answer from {url}: {message}')
         if last or not (refused or r.status_code >= 500):
-            raise TripoRefused(message, code)
-        time.sleep(2 ** attempt * 3)
+            raise refusal(message, code)
+        pause(2 ** attempt * 3)
 
 
 def started_path(meta):
@@ -132,37 +144,63 @@ def started_path(meta):
     return meta.with_name(meta.name.removesuffix('.task.json') + '.started.json')
 
 
-def find_started(base, hdr, record):
+def find_started(base, hdr, record, ask=None):
     """Tasks of this key created around the request in `record`. The history lists successful tasks only, some
     30 minutes after they end (developers.tripo3d.ai, account usage history, read 2026-12-22)."""
     t = datetime.fromisoformat(record['started_at'])
     window = {'start_time': (t - timedelta(minutes=1)).isoformat(), 'end_time': (t + timedelta(minutes=10)).isoformat()}
-    return call('GET', f'{base}/account/usage/history', hdr, params=window)['items']
+    return (ask or call)('GET', f'{base}/account/usage/history', hdr, params=window)['items']
 
 
-def paid_task(base, route, body, hdr, meta, info):
-    """Start one paid task and write its id to `meta` before anything else can fail. Returns the task id."""
+# Set by a run whose folder can be lost with its machine (engine/contract.py): called without arguments when a paid
+# request is written down and not yet sent, and again when it is known what became of it. What the first call raises
+# stops the request; the second only brings the copy up to date.
+keep_records = None
+
+
+def tell_keeper():
+    try:
+        if keep_records is not None:
+            keep_records()
+    except Exception as e:  # noqa: BLE001 - the task is paid for and its id is on disk: go on and fetch the result
+        print(f'the paid records could not be brought up to date: {e!r}')
+
+
+def paid_task(base, route, body, hdr, meta, info, ask=None):
+    """Start one paid task and write its id to `meta` before anything else can fail. Returns the task id.
+    ask: `call` over another session."""
     started = started_path(meta)
     if started.exists():
         record = json.loads(started.read_text())
-        found = [f"{t['task_id']} ({t['type']}, {t['created_at']}, {t['credits_consumed']} credits)"
-                 for t in find_started(base, hdr, record)]
+        try:
+            found = [f"{t['task_id']} ({t['type']}, {t['created_at']}, {t['credits_consumed']} credits)"
+                     for t in find_started(base, hdr, record, ask)]
+        except TripoError as e:
+            found = [f'not known, the history did not answer ({e})']
         raise TripoUnknownCharge(
             f"{started}: a paid {record['route']} was sent at {record['started_at']} and may have been charged. Tasks "
             f"around that time: {'; '.join(found) or 'none listed'}. Write the right one as {{\"task_id\": ...}} to "
             f'{meta.name} and delete {started.name}; delete it alone only when no task was charged')
     started.write_text(json.dumps({'route': route, 'started_at': datetime.now(timezone.utc).isoformat(), **info}))
+    if keep_records is not None:
+        try:
+            keep_records()
+        except BaseException:
+            started.unlink()  # never sent
+            raise
     try:
-        answer = call('POST', f'{base}/generation/{route}', hdr, timeout=60, json=body)
+        answer = (ask or call)('POST', f'{base}/generation/{route}', hdr, timeout=60, json=body)
     except TripoUnknownCharge:
         raise
     except TripoError:
         started.unlink()
+        tell_keeper()
         raise
     if not (answer or {}).get('task_id'):
         raise TripoUnknownCharge(f'{route}: accepted without a task id: {answer!r:.200}')
     meta.write_text(json.dumps({'task_id': answer['task_id'], **info}))
     started.unlink()
+    tell_keeper()
     return answer['task_id']
 
 
@@ -240,9 +278,11 @@ def wait(base, tid, hdr, label, limit=1800):
         d = call('GET', f'{base}/tasks/{tid}', hdr, timeout=60)
         if d['status'] == 'success':
             return d, time.time() - t0
-        if d['status'] not in ('queued', 'running') or time.time() - t0 > limit:
-            # 2008 = moderation, 2018 = queue timeout
-            raise TripoError(f'{label}: task {tid} {d["status"]} error {d.get("error_code")}: {d.get("error_message")}')
+        if d['status'] not in ('queued', 'running'):  # 2008 = moderation, 2018 = queue timeout
+            raise TripoTaskFailed(
+                f'{label}: task {tid} {d["status"]} error {d.get("error_code")}: {d.get("error_message")}')
+        if time.time() - t0 > limit:
+            raise TripoError(f'{label}: task {tid} is still {d["status"]} after {limit} s')
         time.sleep(5)
 
 

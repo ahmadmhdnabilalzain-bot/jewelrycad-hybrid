@@ -233,7 +233,7 @@ def _centre(r):  # CadQuery workplane or shape, or a manifold3d bead (seats.bead
     return tuple(lo_hi.mean(axis=0))
 B = np.array([_centre(r) for r in mo.retainers + seats_part.retainers])
 S = np.array([s_.position for s_ in asm.stones()])
-held = [(np.linalg.norm(B - q, axis=1) < 0.5 + PL.bead_d(1.0) + 0.25).sum() for q in S]
+held = [(np.linalg.norm(B - q, axis=1) < 0.5 + seats.bead_diameter(1.0) + 0.25).sum() for q in S]
 assert min(held) >= 3, f"every pavé stone held by three or more beads (the end stones had one side bare): {held}"
 dB = np.linalg.norm(B[:, None] - B[None], axis=2) + np.eye(len(B)) * 9
 assert dB.min() > PL.BEAD_SHARE_MM, f"no crowded beads (where the two runs meet): {dB.min():.2f}"

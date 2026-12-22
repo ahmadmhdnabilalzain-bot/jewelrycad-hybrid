@@ -83,8 +83,9 @@ def linear_srgb_to_lab(rgb) -> tuple[float, float, float]:
 
 
 # Pure-metal complex refractive index (n, k) at ~650 / 550 / 450 nm (Johnson & Christy 1972; Rh: Weaver 1981).
-# Used only for the SHAPE of the Fresnel curve (how the colour whitens towards grazing angles): F82 / F0 per
-# channel of the dominant metal, applied to the measured F0.
+# Used only for the SHAPE of the Fresnel curve (how the colour whitens towards grazing angles), `edge_tint`, applied to
+# the measured F0. (The dominant metal's F82 / F0 per channel gave copper-red golds more blue than green at the edge, a
+# violet rim.)
 NK = {"au": ((0.166, 0.430, 1.400), (3.150, 2.455, 1.880)),
       "rh": ((2.200, 1.900, 1.600), (5.400, 4.900, 4.400))}
 
@@ -101,8 +102,33 @@ def conductor_fresnel(n, k, theta_deg: float) -> np.ndarray:
     return (rs + rp) / 2
 
 
+F82_COS = 1 / 7  # cos(81.8 deg), where the F82 model takes its second reflectance (Kutz, Hasan, Edmondson 2021)
+
+
+def schlick(f0, cos_theta: float) -> np.ndarray:
+    f0 = np.asarray(f0, float)
+    return f0 + (1 - f0) * (1 - cos_theta) ** 5
+
+
+def edge_tint(metal: str) -> np.ndarray:
+    """The "Edge Tint" of the F82 metal model: how far a real metal (NK) falls below Schlick's curve at 82 deg. The model
+    MULTIPLIES the curve by it. Given the wanted reflectance itself instead (RENDER-12), 18k yellow reflected 0.80 / 0.57 /
+    0.38 there, a brown rim on every edge; pure gold keeps within 2 % of the curve."""
+    n, k = NK[metal]
+    at82 = conductor_fresnel(n, k, math.degrees(math.acos(F82_COS)))
+    return np.clip(at82 / schlick(conductor_fresnel(n, k, 0.0), F82_COS), 0.0, 1.0)
+
+
+def f82_reflectance(f0, tint, cos_theta: float) -> np.ndarray:
+    """What the renderer's F82 metal reflects at one angle (Cycles, "F82 Tint")."""
+    at82 = schlick(f0, F82_COS)
+    b = at82 * (1 - np.asarray(tint, float)) / (F82_COS * (1 - F82_COS) ** 6)
+    return np.clip(schlick(f0, cos_theta) - b * cos_theta * (1 - cos_theta) ** 6, 0.0, 1.0)
+
+
 def gold(karat: str, colour: str) -> dict:
-    """{'f0', 'f82', 'lab', 'label'} for a karat ('14k'…'22k') and colour ('yellow', 'rose', 'white')."""
+    """{'f0', 'f82', 'edge_tint', 'lab', 'label'} for a karat ('14k'…'22k') and colour ('yellow', 'rose', 'white').
+    edge_tint is the parent metal's (`edge_tint`), f82 the reflectance the alloy then has at 82 deg."""
     if colour == "white":
         lab = GOLD_LAB[("rhodium", "white")]
         base = "rh"
@@ -112,15 +138,21 @@ def gold(karat: str, colour: str) -> dict:
         base = "au"
         label = f"{karat} {colour} gold"
     f0 = lab_to_linear_srgb(*lab)
-    n, k = NK[base]
-    ratio = conductor_fresnel(n, k, 82.0) / conductor_fresnel(n, k, 0.0)
-    f82 = np.clip(f0 * ratio, 0, 1)
+    tint = edge_tint(base)
+    f82 = tint * schlick(f0, F82_COS)
     return {"f0": tuple(round(float(x), 4) for x in f0), "f82": tuple(round(float(x), 4) for x in f82),
-            "lab": lab, "label": label}
+            "edge_tint": tuple(round(float(x), 4) for x in tint), "lab": lab, "label": label}
 
 
 # Polish: a mirror polish. 0.045 read satin on the smooth panther flank next to the old render (#296 local proofs); 0.025 with harder softbox edges reads polished.
 POLISH_ROUGHNESS = 0.025
+
+# The finish of a hand-polished casting, drawn by the shader (render/scene.py polish_normal), never in the geometry: a
+# polishing wheel breaks every razor edge by a few hundredths of a millimetre and leaves the flats a micron or two off
+FINISH = {"edge_mm": 0.05, "edge_samples": 4, "wave_mm": 1.6, "wave_um": 2.5}
+# A jewellery light tent stands this far from the piece. An environment map is infinitely far away, so a flat band mirrored
+# one single point of it, an even blank tone no photograph has; the shader adds the parallax of the real distance.
+TENT_MM = 120.0
 
 # ---------------------------------------------------------------------------------------------------------
 # 2. Gems
@@ -130,30 +162,101 @@ POLISH_ROUGHNESS = 0.025
 # (diamond 0.044, CZ 0.060, moissanite 0.104, corundum 0.018, beryl 0.014; C-F ≈ 0.6 x B-G), so
 # CZ V ≈ 33, moissanite V ≈ 26, corundum V ≈ 71, beryl V ≈ 69. Moissanite is birefringent (0.043); rendered as
 # its ordinary ray. Colour: the light that survives 1 mm of stone (Beer-Lambert absorption), `density` scales it.
+# `absorb` is the light left after 1 mm at `density` 1, in a stone GEM_COLOUR_MM across. No channel may die out over the
+# ~2.5 stone sizes a ray travels inside: with red and green at zero a sapphire glowed in the monitor's own blue.
 # `fire`: the share of the stone's light rendered through the per-channel (dispersed) lobes; diamond-class
 # stones get more, as their fire is what a catalogue shot shows. Pink looks (pink sapphire, morganite, pink
 # CZ) are distinct: morganite is a pale peach-pink beryl, pink sapphire a saturated pink corundum.
+GEM_COLOUR_MM = 8.0  # stones are matched by eye: a smaller stone of the same parcel is as deep in colour
 GEMS = {
-    "diamond": {"n": 2.417, "abbe": 55.0, "absorb": (1.0, 1.0, 1.0), "density": 0.0, "fire": 0.30},
-    "lab_diamond": {"n": 2.417, "abbe": 55.0, "absorb": (1.0, 1.0, 1.0), "density": 0.0, "fire": 0.30},
-    "cubic_zirconia": {"n": 2.17, "abbe": 33.0, "absorb": (1.0, 1.0, 1.0), "density": 0.0, "fire": 0.36},
-    "moissanite": {"n": 2.648, "abbe": 26.0, "absorb": (1.0, 1.0, 0.975), "density": 0.05, "fire": 0.42},
-    "sapphire": {"n": 1.766, "abbe": 71.0, "absorb": (0.10, 0.25, 0.88), "density": 1.1, "fire": 0.10},
-    "ruby": {"n": 1.766, "abbe": 71.0, "absorb": (0.88, 0.04, 0.14), "density": 1.1, "fire": 0.10},
-    "emerald": {"n": 1.577, "abbe": 69.0, "absorb": (0.12, 0.72, 0.32), "density": 0.9, "fire": 0.08},
-    "pink_sapphire": {"n": 1.766, "abbe": 71.0, "absorb": (0.95, 0.42, 0.66), "density": 0.7, "fire": 0.10},
-    "morganite": {"n": 1.585, "abbe": 69.0, "absorb": (0.98, 0.70, 0.68), "density": 0.6, "fire": 0.08},
-    "pink_cz": {"n": 2.17, "abbe": 33.0, "absorb": (0.97, 0.55, 0.72), "density": 0.6, "fire": 0.30},
+    "diamond": {"n": 2.417, "abbe": 55.0, "absorb": (1.0, 1.0, 1.0), "density": 0.0, "fire": 0.04},
+    "lab_diamond": {"n": 2.417, "abbe": 55.0, "absorb": (1.0, 1.0, 1.0), "density": 0.0, "fire": 0.04},
+    "cubic_zirconia": {"n": 2.17, "abbe": 33.0, "absorb": (1.0, 1.0, 1.0), "density": 0.0, "fire": 0.13},
+    "moissanite": {"n": 2.648, "abbe": 26.0, "absorb": (1.0, 1.0, 0.975), "density": 0.05, "fire": 0.15},
+    "sapphire": {"n": 1.766, "abbe": 71.0, "absorb": (0.55, 0.66, 0.9), "density": 0.8, "fire": 0.03},
+    "ruby": {"n": 1.766, "abbe": 71.0, "absorb": (0.93, 0.58, 0.66), "density": 0.9, "fire": 0.03},
+    "emerald": {"n": 1.577, "abbe": 69.0, "absorb": (0.7, 0.92, 0.8), "density": 0.8, "fire": 0.03},
+    "pink_sapphire": {"n": 1.766, "abbe": 71.0, "absorb": (0.97, 0.74, 0.86), "density": 0.8, "fire": 0.03},
+    "morganite": {"n": 1.585, "abbe": 69.0, "absorb": (0.985, 0.88, 0.87), "density": 0.6, "fire": 0.03},
+    "pink_cz": {"n": 2.17, "abbe": 33.0, "absorb": (0.97, 0.55, 0.72), "density": 0.6, "fire": 0.10},
     # a pale peach-pink CZ (morganite's colour in CZ's optics): W2's "pale pink" ovals, champagne / peach CZ
-    "peach_cz": {"n": 2.17, "abbe": 33.0, "absorb": (0.98, 0.72, 0.66), "density": 0.45, "fire": 0.30},
-    "amethyst": {"n": 1.544, "abbe": 69.0, "absorb": (0.60, 0.25, 0.80), "density": 0.7, "fire": 0.06},
-    "citrine": {"n": 1.544, "abbe": 69.0, "absorb": (0.95, 0.65, 0.15), "density": 0.6, "fire": 0.06},
-    "aquamarine": {"n": 1.577, "abbe": 69.0, "absorb": (0.55, 0.85, 0.95), "density": 0.5, "fire": 0.06},
-    "peridot": {"n": 1.654, "abbe": 55.0, "absorb": (0.55, 0.85, 0.15), "density": 0.6, "fire": 0.06},
+    "peach_cz": {"n": 2.17, "abbe": 33.0, "absorb": (0.98, 0.72, 0.66), "density": 0.45, "fire": 0.10},
+    "amethyst": {"n": 1.544, "abbe": 69.0, "absorb": (0.84, 0.72, 0.93), "density": 0.8, "fire": 0.02},
+    "citrine": {"n": 1.544, "abbe": 69.0, "absorb": (0.97, 0.86, 0.55), "density": 0.8, "fire": 0.02},
+    "aquamarine": {"n": 1.577, "abbe": 69.0, "absorb": (0.55, 0.85, 0.95), "density": 0.5, "fire": 0.02},
+    "peridot": {"n": 1.654, "abbe": 55.0, "absorb": (0.86, 0.95, 0.55), "density": 0.7, "fire": 0.02},
+    # the other stones of the knowledge tables (stone_policy.STONE_TYPES, knowledge/expert/stone_types): n_D and
+    # dispersion from the gemmological tables, colour the trade's typical stone
+    "yellow_diamond": {"n": 2.417, "abbe": 55.0, "absorb": (0.98, 0.90, 0.38), "density": 0.6, "fire": 0.10},
+    "brown_diamond": {"n": 2.417, "abbe": 55.0, "absorb": (0.86, 0.66, 0.42), "density": 0.6, "fire": 0.09},
+    "pink_diamond": {"n": 2.417, "abbe": 55.0, "absorb": (0.98, 0.74, 0.82), "density": 0.5, "fire": 0.10},
+    "blue_diamond": {"n": 2.417, "abbe": 55.0, "absorb": (0.62, 0.80, 0.97), "density": 0.5, "fire": 0.10},
+    "yellow_sapphire": {"n": 1.766, "abbe": 71.0, "absorb": (0.97, 0.80, 0.18), "density": 0.7, "fire": 0.03},
+    "green_sapphire": {"n": 1.766, "abbe": 71.0, "absorb": (0.72, 0.88, 0.76), "density": 0.9, "fire": 0.03},
+    "purple_sapphire": {"n": 1.766, "abbe": 71.0, "absorb": (0.84, 0.66, 0.92), "density": 0.9, "fire": 0.03},
+    "orange_sapphire": {"n": 1.766, "abbe": 71.0, "absorb": (0.97, 0.8, 0.5), "density": 0.8, "fire": 0.03},
+    "white_sapphire": {"n": 1.766, "abbe": 71.0, "absorb": (1.0, 1.0, 1.0), "density": 0.0, "fire": 0.05},
+    "spinel": {"n": 1.718, "abbe": 60.0, "absorb": (0.94, 0.6, 0.68), "density": 0.8, "fire": 0.04},
+    "blue_spinel": {"n": 1.728, "abbe": 60.0, "absorb": (0.62, 0.74, 0.91), "density": 0.8, "fire": 0.04},
+    "pink_spinel": {"n": 1.718, "abbe": 60.0, "absorb": (0.97, 0.72, 0.82), "density": 0.8, "fire": 0.04},
+    "green_spinel": {"n": 1.728, "abbe": 60.0, "absorb": (0.7, 0.9, 0.8), "density": 0.9, "fire": 0.04},
+    "white_spinel": {"n": 1.728, "abbe": 60.0, "absorb": (1.0, 1.0, 1.0), "density": 0.0, "fire": 0.05},
+    "garnet": {"n": 1.760, "abbe": 48.0, "absorb": (0.66, 0.05, 0.06), "density": 1.2, "fire": 0.03},
+    "rhodolite": {"n": 1.760, "abbe": 48.0, "absorb": (0.9, 0.55, 0.74), "density": 1.0, "fire": 0.03},
+    "spessartine": {"n": 1.800, "abbe": 48.0, "absorb": (0.97, 0.78, 0.45), "density": 0.8, "fire": 0.04},
+    "tsavorite": {"n": 1.740, "abbe": 44.0, "absorb": (0.66, 0.93, 0.7), "density": 0.9, "fire": 0.04},
+    "demantoid": {"n": 1.888, "abbe": 26.0, "absorb": (0.8, 0.95, 0.62), "density": 0.8, "fire": 0.12},
+    "tanzanite": {"n": 1.695, "abbe": 40.0, "absorb": (0.72, 0.68, 0.94), "density": 0.8, "fire": 0.03},
+    "topaz": {"n": 1.620, "abbe": 74.0, "absorb": (1.0, 1.0, 1.0), "density": 0.0, "fire": 0.03},
+    "blue_topaz": {"n": 1.620, "abbe": 74.0, "absorb": (0.42, 0.80, 0.96), "density": 0.6, "fire": 0.03},
+    "pink_topaz": {"n": 1.620, "abbe": 74.0, "absorb": (0.97, 0.58, 0.68), "density": 0.6, "fire": 0.03},
+    "yellow_topaz": {"n": 1.620, "abbe": 74.0, "absorb": (0.97, 0.70, 0.22), "density": 0.6, "fire": 0.03},
+    "rose_quartz": {"n": 1.544, "abbe": 69.0, "absorb": (0.97, 0.76, 0.80), "density": 0.5, "fire": 0.02},
+    "green_quartz": {"n": 1.544, "abbe": 69.0, "absorb": (0.60, 0.86, 0.58), "density": 0.5, "fire": 0.02},
+    "rock_crystal": {"n": 1.544, "abbe": 69.0, "absorb": (1.0, 1.0, 1.0), "density": 0.0, "fire": 0.02},
+    "smoky_quartz": {"n": 1.544, "abbe": 69.0, "absorb": (0.62, 0.46, 0.32), "density": 0.7, "fire": 0.02},
+    "tourmaline": {"n": 1.624, "abbe": 60.0, "absorb": (0.66, 0.88, 0.74), "density": 0.9, "fire": 0.03},
+    "pink_tourmaline": {"n": 1.624, "abbe": 60.0, "absorb": (0.96, 0.7, 0.8), "density": 0.8, "fire": 0.03},
+    "blue_tourmaline": {"n": 1.624, "abbe": 60.0, "absorb": (0.55, 0.92, 0.94), "density": 0.7, "fire": 0.03},
+    "alexandrite": {"n": 1.746, "abbe": 71.0, "absorb": (0.7, 0.86, 0.8), "density": 0.9, "fire": 0.03},
+    "chrysoberyl": {"n": 1.746, "abbe": 71.0, "absorb": (0.88, 0.84, 0.26), "density": 0.7, "fire": 0.03},
+    "zircon": {"n": 1.950, "abbe": 41.0, "absorb": (0.55, 0.86, 0.95), "density": 0.5, "fire": 0.10},
+    "apatite": {"n": 1.634, "abbe": 80.0, "absorb": (0.24, 0.76, 0.84), "density": 0.7, "fire": 0.02},
+    "amber": {"n": 1.540, "abbe": 60.0, "absorb": (0.93, 0.52, 0.08), "density": 0.6, "fire": 0.02},
+    # opaque and translucent stones: a polished body with a diffuse colour (linear), no light through it.
+    # `sheen`: thickness (nm) of the film that gives nacre and opal their orient
+    "onyx": {"n": 1.540, "body": (0.004, 0.004, 0.005), "roughness": 0.06},
+    "black_diamond": {"n": 2.417, "body": (0.008, 0.008, 0.009), "roughness": 0.03},
+    "hematite": {"n": 2.900, "body": (0.020, 0.020, 0.023), "roughness": 0.08},
+    "pearl": {"n": 1.530, "body": (0.86, 0.80, 0.73), "roughness": 0.22, "translucent": 0.25, "sheen": 330.0},
+    "mother_of_pearl": {"n": 1.530, "body": (0.82, 0.80, 0.76), "roughness": 0.16, "translucent": 0.15, "sheen": 420.0},
+    "opal": {"n": 1.450, "body": (0.74, 0.78, 0.80), "roughness": 0.05, "translucent": 0.35, "sheen": 520.0},
+    "black_opal": {"n": 1.450, "body": (0.020, 0.045, 0.085), "roughness": 0.05, "sheen": 520.0},
+    "fire_opal": {"n": 1.450, "abbe": 60.0, "absorb": (0.98, 0.40, 0.06), "density": 0.7, "fire": 0.02},
+    "moonstone": {"n": 1.520, "body": (0.70, 0.74, 0.82), "roughness": 0.08, "translucent": 0.40, "sheen": 280.0},
+    "turquoise": {"n": 1.610, "body": (0.045, 0.47, 0.50), "roughness": 0.18},
+    "malachite": {"n": 1.750, "body": (0.008, 0.20, 0.075), "roughness": 0.10},
+    "lapis_lazuli": {"n": 1.500, "body": (0.012, 0.030, 0.21), "roughness": 0.14},
+    "coral": {"n": 1.490, "body": (0.70, 0.085, 0.045), "roughness": 0.16},
+    "carnelian": {"n": 1.535, "body": (0.42, 0.060, 0.012), "roughness": 0.08, "translucent": 0.15},
+    "jade": {"n": 1.660, "body": (0.050, 0.33, 0.10), "roughness": 0.10, "translucent": 0.20},
 }
 GEM_ALIASES = {"cz": "cubic_zirconia", "zirconia": "cubic_zirconia", "lab_grown_diamond": "lab_diamond",
                "lab_grown": "lab_diamond", "pink": "pink_sapphire", "pink_zirconia": "pink_cz",
-               "champagne_cz": "peach_cz"}
+               "champagne_cz": "peach_cz", "white_diamond": "diamond", "champagne_diamond": "brown_diamond",
+               "black_onyx": "onyx", "almandine": "garnet", "pyrope": "garnet", "red_garnet": "garnet",
+               "orange_garnet": "spessartine", "green_garnet": "tsavorite", "grossular": "tsavorite",
+               "purple_garnet": "rhodolite", "red_spinel": "spinel", "paraiba": "blue_tourmaline",
+               "green_tourmaline": "tourmaline", "white_topaz": "topaz", "blue_sapphire": "sapphire",
+               "green_emerald": "emerald", "purple_amethyst": "amethyst", "yellow_amethyst": "citrine",
+               "pink_amethyst": "rose_quartz", "green_amethyst": "green_quartz", "white_amethyst": "rock_crystal",
+               "quartz": "rock_crystal", "jadeite": "jade", "nephrite": "jade", "lapis": "lapis_lazuli",
+               "white_opal": "opal", "blue_tanzanite": "tanzanite", "green_peridot": "peridot",
+               "blue_aquamarine": "aquamarine", "red_ruby": "ruby", "pink_ruby": "pink_sapphire",
+               "red_sapphire": "ruby", "purple_tanzanite": "tanzanite",
+               # the names engine/stone_policy.py gives the order's stone types
+               "diamond_natural": "diamond", "diamond_lab": "lab_diamond", "lab_corundum": "sapphire",
+               "spinel_lab": "spinel"}
 # wavelengths of the three render channels (nm) and of the Abbe lines
 _WL = (610.0, 550.0, 465.0)
 _C, _D, _F = 656.3, 589.3, 486.1
@@ -167,11 +270,32 @@ def gem_iors(n_d: float, abbe: float) -> tuple[float, float, float]:
     return tuple(round(A + B / w ** 2, 4) for w in _WL)
 
 
-def gem(name: str) -> dict:
-    k = (name or "diamond").lower().replace(" ", "_").replace("-", "_")
+def gem_key(name: str) -> str:
+    """The GEMS key of a stone's material name. A stone this library does not know is an error: it used to render as a
+    diamond, a picture of a piece nobody ordered (RENDER-09)."""
+    k = str(name or "").lower().strip().replace(" ", "_").replace("-", "_")
     k = GEM_ALIASES.get(k, k)
-    g = GEMS.get(k, GEMS["diamond"])
-    return {**g, "ior": gem_iors(g["n"], g["abbe"]), "key": k if k in GEMS else "diamond"}
+    if k not in GEMS:
+        raise ValueError(f"no render material for the stone {name!r}; add it to GEMS in render/library.py. "
+                         f"Known: {sorted(GEMS)}")
+    return k
+
+
+def coloured_gem(stone_type: str, colour: str) -> str | None:
+    """The GEMS key of `stone_type` in `colour`, when the stone comes in that colour ("garnet", "green": tsavorite)."""
+    base = GEM_ALIASES.get(stone_type, stone_type)
+    if colour == "white" and GEMS.get(base, {}).get("density") == 0.0:
+        return base  # clear as it is (a lab diamond stays one)
+    named = f"{colour}_{base.removeprefix('lab_')}"
+    named = GEM_ALIASES.get(named, named)
+    return named if named in GEMS else None
+
+
+def gem(name: str) -> dict:
+    """A stone's material: a clear stone (`ior` per channel, `absorb`, `fire`) or an opaque one (`body`)."""
+    k = gem_key(name)
+    g = GEMS[k]
+    return {**g, "key": k} if "body" in g else {**g, "ior": gem_iors(g["n"], g["abbe"]), "key": k}
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -192,8 +316,10 @@ def gem(name: str) -> dict:
 # own direction, + towards the camera's right; el = elevation above the table), levels relative to the sweep's
 # white (1.0 = as bright as the lit paper), soft = edge fade in degrees:
 #   ("base", (below, horizon, zenith))         the tent's walls and the table, by elevation
-#   ("rect", az0, az1, el0, el1, level, soft)  a softbox, strip box or black flag (az wraps)
-#   ("disc", az, el, radius, level, soft)      an octabox, or the dark lens of the camera
+#   ("rect", az0, az1, el0, el1, level, soft[, fall])  a softbox, strip box or black flag (az wraps)
+#   ("disc", az, el, radius, level, soft[, fall])      an octabox, or the dark lens of the camera
+# fall: the share of its level a box loses from its hot centre to its rim. An evenly lit panel turned every flat face
+# of a band into one blank white area; a real softbox falls off, and the face shows a gradient.
 # plus lamps that light only the sweep (the shadow under the piece); the metal never sees them.
 STUDIOS = {
     # the default: a light tent with three tilted panels (top, left, right), a rim strip behind, black flags
@@ -202,14 +328,14 @@ STUDIOS = {
         "label": "light tent: three tilted panels, rim strip, black flags",
         "env": [
             ("base", (0.03, 0.05, 0.16)),
-            ("disc", -20.0, 70.0, 30.0, 9.0, 4.0),           # overhead octabox, slightly camera-left
-            ("rect", -110.0, -58.0, -30.0, 58.0, 6.0, 3.5),  # left panel, down to the table
-            ("rect", 58.0, 102.0, -30.0, 52.0, 7.5, 3.5),   # right panel, down to the table
-            ("rect", 140.0, 220.0, 14.0, 34.0, 4.0, 3.0),    # rim strip behind the piece
-            ("rect", 115.0, 245.0, -25.0, 12.0, 0.9, 14.0),  # the tent's back wall, softly lit
-            ("rect", -30.0, 30.0, -34.0, 38.0, 0.38, 14.0),   # front fill: the white card around the lens, to the table
-            ("rect", -180.0, 180.0, -90.0, -34.0, 0.38, 12.0),  # the white table under and around the piece
-            ("disc", 0.0, 22.0, 6.0, 0.12, 4.0),             # the camera's dark lens
+            ("disc", -20.0, 70.0, 32.0, 14.0, 6.0, 0.65),           # overhead octabox, slightly camera-left
+            ("rect", -112.0, -56.0, -30.0, 58.0, 9.5, 5.0, 0.7),  # left panel, down to the table
+            ("rect", 56.0, 104.0, -30.0, 52.0, 11.0, 5.0, 0.7),    # right panel, down to the table
+            ("rect", 140.0, 220.0, 14.0, 34.0, 6.0, 4.0, 0.5),      # rim strip behind the piece
+            ("rect", 115.0, 245.0, -25.0, 12.0, 1.4, 14.0),  # the tent's back wall, softly lit
+            ("rect", -34.0, 34.0, -34.0, 42.0, 3.4, 16.0, 0.8),  # front fill: the white card around the lens, to the table
+            ("rect", -180.0, 180.0, -90.0, -34.0, 1.2, 12.0),  # the white table under and around the piece
+            ("disc", 0.0, 22.0, 6.0, 0.5, 5.0),              # the camera's dark lens
         ],
         "lamps": [
             {"name": "lamp_key", "pos": (-0.25, 1.3, 0.35), "size": (0.6, 0.6), "power": 1.0},
@@ -217,12 +343,15 @@ STUDIOS = {
         ],
         # what rays leaving a stone see: the same tent, its panels brighter (the photographer's white cards
         # around a diamond); dark sectors kept, so facets alternate white and black
-        "gem_gain": 2.6, "gem_sectors": 12, "gem_dark": 0.08,
+        "gem_gain": 1.8, "gem_sectors": 12, "gem_dark": 0.08,
         "diffuse_strength": 0.25,  # how much of the tent lights the sweep (the rest: the lamps, for the shadow)
     },
 }
 SWEEP_WHITE = 1.6  # the lit sweep's linear radiance with the lamps below (measured on the probe render)
 ENV_REF_EL = 22.0  # the map is authored as seen from a camera at elevation 22° (render.py WORLD_REF_VIEW)
+
+
+HOT_CORE = 0.6  # radius of a softbox's hot centre, as a share of its half-size
 
 
 def _smooth(x):
@@ -249,25 +378,24 @@ def tent_envmap(studio: str = "tent", width: int = 2048) -> np.ndarray:
             img[:] = np.where(el < 0, lo + (mid - lo) * _smooth(1 + el / 25.0), mid + (hi - mid) * _smooth(el / 70.0))
             continue
         if e[0] == "rect":
-            _, a0, a1, e0, e1, lvl, soft = e
-            if a0 == -180.0 and a1 == 180.0:
-                fa = np.ones_like(az)
-            else:
-                c, hw = (a0 + a1) / 2, (a1 - a0) / 2
-                d = np.abs((az - c + 180) % 360 - 180)
-                fa = _smooth((hw - d) / soft + 0.5)
+            _, a0, a1, e0, e1, lvl, soft, *fall = e
+            c, hw = (a0 + a1) / 2, (a1 - a0) / 2
+            d = np.abs((az - c + 180) % 360 - 180)
+            fa = np.ones_like(az) if hw == 180.0 else _smooth((hw - d) / soft + 0.5)
             ec, eh = (e0 + e1) / 2, (e1 - e0) / 2
             fe = _smooth((eh - np.abs(el - ec)) / soft + 0.5)
             w = fa * fe
+            r2 = (d / hw) ** 2 + ((el - ec) / eh) ** 2
         else:
-            _, a, e_, rad, lvl, soft = e
+            _, a, e_, rad, lvl, soft, *fall = e
             # angular distance between (az, el) and (a, e_)
             p1, p2 = np.radians(el), np.radians(e_)
             dl = np.radians(az - a)
             cosd = np.sin(p1) * np.sin(p2) + np.cos(p1) * np.cos(p2) * np.cos(dl)
             d = np.degrees(np.arccos(np.clip(cosd, -1, 1)))
             w = _smooth((rad - d) / soft + 0.5)
-        img = img * (1 - w) + lvl * w
+            r2 = (d / rad) ** 2
+        img = img * (1 - w) + lvl * (1 - (fall[0] if fall else 0.0) * (1 - np.exp(-r2 / HOT_CORE ** 2))) * w
     return np.repeat((img * SWEEP_WHITE)[..., None], 3, axis=2).astype(np.float32)
 
 

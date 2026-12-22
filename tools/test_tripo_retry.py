@@ -69,9 +69,10 @@ def test_free_calls_are_retried():
     assert run([Resp(200, {'code': 2000}), good]) == ({'x': 1}, 2)               # concurrency cap
     for code, status in ((1004, 400), (2008, 400), (2010, 403)):                 # never retried
         err, n = run([Resp(status, {'code': code}), good])
-        assert isinstance(err, tg.TripoRefused) and err.code == code and n == 1, (code, n)
+        assert isinstance(err, tg.TripoAnswer) and err.code == code and n == 1, (code, n)
+        assert not isinstance(err, tg.TripoRefused), 'a free call that is refused says nothing about a paid one'
     err, n = run([Resp(401, {'code': 2}), good])                                 # auth by HTTP status
-    assert '401' in str(err) and n == 1
+    assert '401' in str(err) and n == 1 and not isinstance(err, tg.TripoRefused)
 
 
 def test_a_paid_call_is_sent_once():
@@ -84,6 +85,16 @@ def test_a_paid_call_is_sent_once():
     assert isinstance(got, tg.TripoRefused) and n == 1
 
 
+def test_the_task_not_the_status_call_failed(tmp):
+    (tmp / 'd.task.json').write_text(json.dumps({'task_id': 'paid'}))
+    for answer, kind in ((Resp(403, {'code': 2010}), tg.TripoAnswer), (ok({'status': 'failed'}), tg.TripoTaskFailed)):
+        script(lambda *a, **kw: answer)
+        try:
+            raise AssertionError(tg.generate('https://x/v3', 'd', tmp / 'p.png', 'm', {}, tmp, cache=None))
+        except tg.TripoError as e:
+            assert type(e) is kind, repr(e)
+
+
 def server(started, history=()):
     """A Tripo stand-in: `started` answers the paid POST; everything else works."""
     def answer(method, url, **kw):
@@ -93,7 +104,7 @@ def server(started, history=()):
             return started
         if url.endswith('/account/usage/history'):
             assert kw['params']['start_time'] < kw['params']['end_time'] and '+00:00' in kw['params']['start_time']
-            return ok({'items': list(history)})
+            return history if isinstance(history, Resp) else ok({'items': list(history)})
         return ok({'status': 'success', 'output': {'model_url': 'https://cdn/m.glb'}, 'credits_consumed': 40})
     return answer
 
@@ -121,6 +132,8 @@ def test_a_lost_answer_is_looked_for_before_paying_again(tmp):
     task = {'task_id': 'lost-1', 'type': 'image_to_model', 'created_at': 'then', 'credits_consumed': 40}
     err, calls = generate(tmp, ok({'task_id': 'second charge'}), history=[task])
     assert isinstance(err, tg.TripoUnknownCharge) and 'lost-1' in str(err) and paid(calls) == [], (err, calls)
+    err, calls = generate(tmp, ok({'task_id': 'second charge'}), history=Resp(403, {'code': 2010}))
+    assert isinstance(err, tg.TripoUnknownCharge) and paid(calls) == [], 'a refused look-up is no refused purchase'
     # the person puts the found id in place: the mesh comes without paying
     (tmp / 'd.task.json').write_text(json.dumps({'task_id': 'lost-1'}))
     (tmp / 'd.started.json').unlink()

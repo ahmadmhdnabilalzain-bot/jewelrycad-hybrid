@@ -98,15 +98,18 @@ assert len(man.decompose()) == 1, len(man.decompose())
 print('chain', rep, cp.report['size'])
 
 # 1b. the box caps survive the repair's debris pass (open scraps under 1 mm2 are dropped; one quad per cell was,
-# and the fill leaked through the cut chain: H5 came back a 3.4 mm3 shell), and a shell is reported as not solid
+# and the fill leaked through the cut chain: H5 came back a 3.4 mm3 shell), and a repair that leaks is refused
 import repair as R  # noqa: E402
 assert cp.report['caps']['sheets'] >= 1, cp.report['caps']
 _, drep = R.drop_debris(R.weld(cp.mesh)[0])
 assert drep['dropped_open_scraps'] == 0, drep
 shell = trimesh.creation.icosphere(subdivisions=3, radius=5.0)
 shell.update_faces(shell.triangles_center[:, 2] < 4.0)  # a sphere with its cap open: the fill leaks
-_, rr = N.repair_part(N.CastPart(shell, None, np.eye(4), {}, 4 / 3 * math.pi * 125), floor=False)
-assert not rr['solid'], rr['volume_mm3']
+try:
+    N.repair_part(N.CastPart(shell, None, np.eye(4), {}, 4 / 3 * math.pi * 125), floor=False)
+    raise AssertionError('a leaked shell came back as a part')
+except RuntimeError as e:
+    assert 'lost the piece' in str(e), e
 _, rr = N.repair_part(N.CastPart(trimesh.creation.icosphere(subdivisions=3, radius=5.0), None, np.eye(4), {},
                                  4 / 3 * math.pi * 125), floor=False)
 assert rr['solid'], rr['volume_mm3']
@@ -246,6 +249,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert steps['findings']['status'] == 'ok', steps['findings']
         assert steps['export']['status'] == 'ok', steps['export']
         assert steps['castability']['status'] == 'ok'
+        assert steps['castfix']['status'] == 'ok', steps['castfix']  # NOTESA-04: repaired like a ring, without its shank
         assert r['output']['solid'], r['output']
         if key != 'T1':
             assert names[names.index('image_to_3d') + 1:names.index('findings') + 1] == \

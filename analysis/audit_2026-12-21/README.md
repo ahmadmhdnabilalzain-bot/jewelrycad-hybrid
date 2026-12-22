@@ -17,9 +17,13 @@ The engine can build good simple rings, but **a "pass" does not yet prove that a
 |---|---|
 | H. Web app and payments | merged into the fix branch; reviewed independently, 60 browser and contract tests pass against stand-ins. Not proven: real Vercel, Stripe, GitHub dispatch and email. Open: free-text design changes need the engine side (G) |
 | I. Launch gate, tools, workflows and CI | merged into the fix branch; reviewed independently in four rounds, all 19 tool test files pass. Not proven: no workflow has run on GitHub yet. Open: the missing paid meshes and a new sealed set (founder) |
-| A, B, C, F, G | being fixed |
-| D. Non-ring pieces, with the bracelet (#387), pendant and earring (#389) CAD builders | next, ahead of the rest (ledger #74): until then only rings are built in full CAD |
-| E, J | waiting |
+| A. Final check | merged. Every delivery check reads the written STL and 3DM. Open: inside size of a bangle, length of a bracelet or chain, wall thickness of non-rings (briefs 03-06) |
+| B. Stones and seats | merged. Every located stone gets a seat or fails the job. Open: trillion, briolette and pearl seats, the main stone of non-rings (briefs 04, 09, 17) |
+| C. Full-CAD builder | merged. Nothing the reading names is dropped without a word: 6 of 26 recorded rings build, 20 stop at a named missing part (briefs 16, 17) |
+| F. Renderer | merged. Check renders before the verdict, a gate that refuses black, wrong-colour and noisy pictures. Open: looks and time (brief 18) |
+| G. Job flow | merged. One-hour clock, no sketch bought twice, every kind of piece in the app. Open: design changes, casting reports (brief 19) |
+| D. Non-ring pieces, with the bracelet (#387), pendant and earring (#389) CAD builders | in work, one cloud session per kind (`analysis/proof_plan/`): until then only rings are built in full CAD |
+| E, J | briefs 10 and 11 |
 
 ## Findings
 

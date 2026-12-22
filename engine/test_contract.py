@@ -4,6 +4,7 @@ real on synthetic photos, and the build's guarded job is a fake that writes the 
 
 usage: cd engine && uv run python test_contract.py
 """
+import hashlib
 import io
 import json
 import os
@@ -22,6 +23,7 @@ os.environ.pop("ANTHROPIC_API_KEY", None)
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parent.parent / "tools"))
 import contract as C  # noqa: E402
+import deadline as D  # noqa: E402
 from contract_loopback import LoopbackApp  # noqa: E402
 
 TMP = Path(tempfile.mkdtemp())
@@ -118,7 +120,7 @@ print("blurred photo:", t["message"])
 
 
 # 3. build
-def fake_guard(status, asked=None, castable="pass", changes=None):
+def fake_guard(status, asked=None, castable="pass", changes=None, pictures=6):
     """retry.guarded_job as the contract sees it: writes the job folder and notes what it was `asked` to build."""
     asked = {} if asked is None else asked
 
@@ -137,12 +139,12 @@ def fake_guard(status, asked=None, castable="pass", changes=None):
             return {"status": "escalated", "attempts": [{"attempt": 0}] * 9, "eta_minutes": 300}
         d = Path(job_dir) / "delivery"
         (d / "renders").mkdir(parents=True, exist_ok=True)
-        for i in range(1, 7):
+        for i in range(1, pictures + 1):
             Image.new("RGB", (64, 64), (200, 160, 60)).save(d / "renders" / f"render_{i:02d}.png")
         (d / "design_metal.stl").write_bytes(b"solid x\nendsolid x\n")
         (d / "design.3dm").write_bytes(b"3dm")
         (d / "design_spec.pdf").write_bytes(b"%PDF-1.4")
-        rep["output"] = {"renders": [f"renders/render_{i:02d}.png" for i in range(1, 7)],
+        rep["output"] = {"renders": [f"renders/render_{i:02d}.png" for i in range(1, pictures + 1)],
                          "files": {"stl": "design_metal.stl", "3dm": "design.3dm", "pdf": "design_spec.pdf",
                                    "previews": ["previews/front.png"]},
                          "grams": {k: {"recommended": g, "lightest": round(g * 0.8, 2)}
@@ -175,7 +177,8 @@ assert res["checks"]["castable"] is True and any("weight" in n for n in res["che
 assert "changes" not in res and all(len(APP.files[f["name"]]) == f["size"] for f in t["files"])
 assert (asked["size"], asked["karat"], asked["weight_version"], asked["stone_type"]) == \
     ({"id_mm": 17.83}, 21, "lightest", "moissanite"), asked
-assert asked["max_seconds"] == C.MAX_SECONDS  # WEB-13, ORCH-14: a build always has a budget
+assert asked["max_seconds"] == C.NEW_ATTEMPT_SECONDS and "resume" not in asked  # WEB-13, ORCH-14
+assert abs(asked["deadline"].started - time.time()) < 60  # a build always has its hour
 assert C.STEP_PLAIN["export"] in [b.get("step") for b in got]  # the pipeline's own steps are followed
 progress = [b["progress"] for b in got if b["status"] == "running"]
 assert progress == sorted(progress), progress
@@ -199,6 +202,7 @@ def crashes(*a, job_dir=None, **k):
 
 
 for why, guard in (("escalated", fake_guard("escalated")), ("not castable", fake_guard("delivered", castable="fail")),
+                   ("too few pictures", fake_guard("delivered", pictures=C.MIN_RENDERS - 1)),
                    ("a helper's sys.exit", exits), ("a crash", crashes)):
     t, got, r, work = run("build", BUILD, guard=guard, vision=object())
     assert t["status"] == "finalizing" and t["result"]["finalizing"]["eta_minutes"] in (240, 300), (why, t)
@@ -209,7 +213,50 @@ for why, guard in (("escalated", fake_guard("escalated")), ("not castable", fake
         assert "attempts/00/job_report.json" in zipfile.ZipFile(io.BytesIO(APP.files["work.zip"])).namelist()
 t, got, r, _ = run("analyze", {"size": RING}, gate_method="classical")  # no reader at all: the other stages can simply be started again
 assert t["status"] == "failed" and r["error"].startswith("RuntimeError at contract.py:"), (t, r["error"])
+assert f"MIN_RENDERS = {C.MIN_RENDERS};" in (Path(__file__).parent.parent / "web/lib/engineReports.ts").read_text()
 print("unfinished builds go to a person")
+
+# ORCH-34, WEB-13: the run that is started again for an unfinished build gets the last one's work back, and the hour
+# that the workflow started
+t, got, r, work = run("build", BUILD, guard=fake_guard("escalated"), vision=object())
+APP.public["work"] = APP.files["work.zip"]
+SAVED = [{"name": "work.zip", "url": f"{APP.url}/work?sig=secret", "sha256": hashlib.sha256(APP.public["work"]).hexdigest()}]
+
+
+def goes_on(photo, size, karat, weight_version, stone_type, job_dir, *, resume=False, deadline=None, **kw):
+    assert resume and deadline.started == 1000.0
+    assert (Path(job_dir) / "attempts/00/job_report.json").exists()
+    return fake_guard("delivered")(photo, size, karat, weight_version, stone_type, job_dir, **kw)
+
+
+os.environ["ENGINE_STARTED_AT"] = "1000"
+for saved, status in ((SAVED, "done"), ([{**SAVED[0], "sha256": "0" * 64}], "finalizing")):
+    work = Path(tempfile.mkdtemp(dir=TMP))
+    app = C.App(APP.offer("build", PHOTO, BUILD, saved_files=saved), APP.url, APP.secret, work, waits=NO_WAIT)
+    assert C.run_stage(app, work, guard=goes_on, vision=object())["report"]["status"] == status, (saved, APP.reports)
+del os.environ["ENGINE_STARTED_AT"]
+print("an unfinished build goes on where it was")
+
+
+# ORCH-02: a variations run that ends without enough pictures saves the records of its paid requests, those without an
+# answer too, and a run that is given them back finds them
+def lost_variations(job, client=None, judge=None):
+    record = Path(job["out_dir"]) / "v2.c1.started.json"
+    seen.append(record.exists())
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text("{}")
+    return {"stage": "variations", "variations": []}
+
+
+seen, saved = [], []
+for _ in range(2):
+    work = Path(tempfile.mkdtemp(dir=TMP))
+    app = C.App(APP.offer("variations", PHOTO, {"spec": SPEC}, saved_files=saved), APP.url, APP.secret, work, waits=NO_WAIT)
+    assert C.run_stage(app, work, vrun=lost_variations, judge=object())["report"]["status"] == "failed"
+    APP.public["work"] = APP.files["work.zip"]
+    saved = [{"name": "work.zip", "url": f"{APP.url}/work", "sha256": hashlib.sha256(APP.public["work"]).hexdigest()}]
+assert seen == [False, True], seen
+print("a paid request without an answer is kept between runs")
 
 # ORCH-12: the person's finished build is delivered to the waiting run, with the same checks
 work = Path(tempfile.mkdtemp(dir=TMP))
@@ -245,6 +292,7 @@ for text, want in {
         "change the stones to lab-grown diamonds": {"stone_type": "diamond_lab"},
         "a bit heavier": {"weight_version": "recommended"},
         "size 58": {"size": {"kind": "ring", "system": "EU", "value": "58"}},
+        "change the size to 57": {"size": {"kind": "ring", "system": "EU", "value": "57"}},
         "US size 7.5 please": {"size": {"kind": "ring", "system": "US", "value": "7.5"}}}.items():
     order, wishes, outcomes = planned(change(text))
     assert order == want and not wishes and [o["applied"] for o in outcomes] == [True], (text, order, wishes, outcomes)
@@ -434,7 +482,11 @@ for step in job["steps"]:
     assert "upload-artifact" not in text and "gh release" not in text, step
     assert "secrets." not in text or "engine/contract.py" in step["run"], step
 longest = next(s for s in job["steps"] if "contract.py run" in s.get("run", ""))
-assert C.MAX_SECONDS < longest["timeout-minutes"] * 60 < job["timeout-minutes"] * 60 - sum(waits)
+# WEB-13: the engine ends itself (the hour, the last pictures, the upload) before the workflow cuts it off
+assert 0 <= longest["timeout-minutes"] * 60 - (D.LIMIT_SECONDS + D.PICTURES_SECONDS + D.UPLOAD_SECONDS) <= 15 * 60
+assert longest["timeout-minutes"] * 60 < job["timeout-minutes"] * 60 - sum(waits)
+assert "ENGINE_STARTED_AT=$(date +%s)" in job["steps"][0]["run"]  # the hour begins before the install
+assert longest["env"]["TRIPO_CACHE"] == "off"  # a customer's mesh never goes to the public cache
 assert longest["env"]["JOB_RENDER_VISION"] == "anthropic"  # JUDGE-09
 
 APP.server.shutdown()

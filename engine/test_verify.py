@@ -1,6 +1,11 @@
-"""Run: uv run python engine/test_verify.py (offline: a synthetic US 7 ring as the delivered STL, recorded vision
-judgments, a castability report as job.py writes it; shank, stone_policy and judge run for real)."""
+"""Run: uv run python engine/test_verify.py (offline: a synthetic US 7 solitaire or band written by export.deliver as the
+delivered files, recorded vision judgments of those files, a castability report as job.py writes it; the final gate,
+stone_policy and judge run for real)."""
+import atexit
+import copy
+import functools
 import json
+import shutil
 import sys
 import tempfile
 import types
@@ -11,17 +16,14 @@ import trimesh
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
+import export as E  # noqa: E402
+import factory_notes as FN  # noqa: E402
 import judge  # noqa: E402
+import test_final_check as pieces  # noqa: E402
 import verify as V  # noqa: E402
+import weight as W  # noqa: E402
 
 ID7 = 11.63 + 0.8128 * 7  # 17.32
-
-
-def ring(id_mm=ID7):
-    r = id_mm / 2
-    band = trimesh.creation.annulus(r_min=r, r_max=r + 1.7, height=2.6, sections=192)
-    band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
-    return band
 
 
 GOOD_CAST = {'verdict': 'pass', 'checks': {k: {'verdict': 'pass'} for k in ('thickness', 'flow', 'print', 'clearance',
@@ -34,24 +36,53 @@ PARTIAL = {'piece_type': 4, 'silhouette': 3, 'motif': 2, 'stone_layout': 3, 'pro
            'verdict': 'partial', 'reason': 'motif differs'}
 
 
-def make_job(d: Path, mesh=None, cast=GOOD_CAST, stones=STONES, grams=5.0, stone_type='cz', status='ok'):
+@functools.lru_cache(None)
+def delivery(kind='solitaire', id_mm=ID7, cast_in_place=False) -> dict:
+    """A piece written by export.deliver, as a job writes it: the folder and what the job reports about it."""
+    d = Path(tempfile.mkdtemp(prefix='verify_piece_'))
+    atexit.register(shutil.rmtree, d, ignore_errors=True)
+    man, gems = pieces.solitaire() if kind == 'solitaire' else (pieces.band(r=id_mm / 2), [])
+    gems = copy.deepcopy(gems)
+    for g in gems:
+        g.extra['cast_in_place'] = cast_in_place
+    out = E.deliver(d, pieces.mesh_of(man), gems, {
+        'design': 'design', 'metal': 'gold_18k_yellow', 'inner_diameter_mm': id_mm, 'min_wall_mm': 1.0,
+        'casting': FN.casting_of_rows(STONES, 'cz', 18, 'yellow') if cast_in_place else None})
+    return {'dir': d, 'files': {k: Path(out[k]).name for k in ('stl', '3dm', 'manifest', 'pdf')},
+            'grams': round(W.weight_g(man.volume()), 2)}
+
+
+def make_job(d: Path, piece=None, cast=GOOD_CAST, stones=STONES, grams=None, stone_type='cz', status='ok'):
+    """A finished job: the solitaire and its one read stone, or (stones=[]) a plain band."""
     d.mkdir(parents=True, exist_ok=True)
+    piece = piece or delivery('solitaire' if stones else 'band', cast_in_place=any(r['cast_in_place'] for r in stones))
+    for name in piece['files'].values():
+        shutil.copy(piece['dir'] / name, d / name)
     (d / 'input').mkdir(exist_ok=True)
     Image.new('RGB', (64, 64), 'white').save(d / 'input' / 'photo.png')
     (d / 'renders').mkdir(exist_ok=True)
     Image.new('RGB', (64, 64), 'white').save(d / 'renders' / 'front.png')
-    (mesh if mesh is not None else ring()).export(d / 'design_metal.stl')
+    read = [{'role': r['role'], 'shape': r['shape'], 'count': r['count'], 'size_rel': 0.29} for r in stones]
+    grams = piece['grams'] if grams is None else grams
     rep = {'design': 't', 'photo': 'photo.png', 'status': status,
            'order': {'target_id_mm': ID7, 'karat': '18k', 'weight_version': 'recommended', 'stone_type': stone_type,
                      'gold_colour': 'yellow'},
-           'steps': [{'step': 'understand', 'status': 'ok', 'report': {'spec': {'piece': {'category': 'ring'}}}},
+           'steps': [{'step': 'understand', 'status': 'ok', 'report': {'spec': {'piece': {'category': 'ring'},
+                                                                                'stones': read}}},
                      {'step': 'stone_options', 'status': 'ok', 'report': {'chosen': stone_type}},
                      {'step': 'seats', 'status': 'ok', 'verdict': 'pass', 'report': {'stones': stones}},
                      {'step': 'castability', 'status': 'ok', 'report': cast},
                      {'step': 'render', 'status': 'ok', 'report': {'renderer': 'blender'}}],
-           'output': {'files': {'stl': 'design_metal.stl'}, 'renders': ['renders/front.png'],
+           'output': {'files': piece['files'], 'renders': ['renders/front.png'],
                       'grams': {'18k': {'recommended': grams, 'lightest': grams * 0.8}}}}
     (d / 'job_report.json').write_text(json.dumps(rep))
+    return d
+
+
+def edit_report(d: Path, change):
+    rep = json.loads((d / 'job_report.json').read_text())
+    change(rep)
+    (d / 'job_report.json').write_text(json.dumps(rep, default=str))
     return d
 
 
@@ -78,18 +109,23 @@ def with_catalogue_renders(fn):
     return wrapped
 
 
-RANGE = {'g': 5.0, 'lo': 4.0, 'hi': 6.0}
+RANGE = {'g': 4.8, 'lo': 4.0, 'hi': 6.0}
 
 
-def vision(rec):
-    return judge.RecordedVisionProvider({'K': rec})
+def judged(d, rec, key='K'):
+    """`rec` recorded as a judgment of the files in d."""
+    return {key: dict(rec, judged_sha256=V.judged_digest(V.JobView(d)))}
+
+
+def vision(d, rec):
+    return judge.RecordedVisionProvider(judged(d, rec))
 
 
 def test_all_pass(tmp):
     d = make_job(tmp / 'ok')
-    v = with_catalogue_renders(V.verify)(d, vision=vision(MATCH), vision_key='K', weight_range=RANGE)
+    v = with_catalogue_renders(V.verify)(d, vision=vision(d, MATCH), vision_key='K', weight_range=RANGE)
     assert v.passed, V.summary(v)
-    assert v.failing == []
+    assert v.failing == [] and not v.offline_ok
     assert [c.name for c in v.checks] == list(V.CHECKS)
     assert v.get('ring_id').data['error_mm'] < 0.05
     saved = json.loads((d / 'verify.json').read_text())
@@ -101,21 +137,24 @@ def test_each_check_fails(tmp):
     cases = {
         'design_match': dict(job={}, vis=PARTIAL),
         'castability': dict(job={'cast': {'verdict': 'fail', 'checks': {'print': {'verdict': 'fail'}}}}),
-        'ring_id': dict(job={'mesh': ring(ID7 + 0.3)}),
+        'ring_id': dict(job={'piece': delivery('band', ID7 + 0.3), 'stones': []}),
         'weight': dict(job={'grams': 9.0}),
         'stone_seats': dict(job={'stones': [dict(STONES[0], setting='bezel')]}),
-        'watertight': dict(job={'mesh': trimesh.Trimesh(ring().vertices, ring().faces[:-40])}),
     }
     for name, c in cases.items():
         d = make_job(tmp / name, **c['job'])
-        v = with_catalogue_renders(V.verify)(d, vision=vision(c.get('vis', MATCH)), vision_key='K',
+        v = with_catalogue_renders(V.verify)(d, vision=vision(d, c.get('vis', MATCH)), vision_key='K',
                                              weight_range=RANGE)
-        assert name in v.failing, (name, V.summary(v))
-        assert not v.passed
+        assert v.failing == [name], (name, V.summary(v))
         print(f'{name:13s} fails alone? {v.failing}: {v.get(name).reason}')
+    d = make_job(tmp / 'watertight')
+    m = trimesh.load(d / delivery(cast_in_place=True)['files']['stl'])
+    trimesh.Trimesh(m.vertices, m.faces[:-40], process=False).export(d / delivery(cast_in_place=True)['files']['stl'])
+    v = V.verify(d, checks=('watertight',))
+    assert v.failing == ['watertight'] and 'open (boundary) edges' in v.get('watertight').reason, V.summary(v)
     # weight: the side is recorded (retry picks conservative walls only when under)
     d = make_job(tmp / 'under', grams=2.0)
-    v = with_catalogue_renders(V.verify)(d, vision=vision(MATCH), vision_key='K', weight_range=RANGE)
+    v = with_catalogue_renders(V.verify)(d, vision=vision(d, MATCH), vision_key='K', weight_range=RANGE)
     assert v.get('weight').data['side'] == 'under'
 
 
@@ -144,11 +183,11 @@ def test_never_silent(tmp):
         assert 'weight' in v.failing
     # a failed job is never delivered, whatever else passes
     d = make_job(tmp / 'crashed', status='failed')
-    v = with_catalogue_renders(V.verify)(d, vision=vision(MATCH), vision_key='K', weight_range=RANGE)
+    v = with_catalogue_renders(V.verify)(d, vision=vision(d, MATCH), vision_key='K', weight_range=RANGE)
     assert not v.passed and v.failing == ['job']
     # a crashing check is a failure too
     d = make_job(tmp / 'nostl')
-    (d / 'design_metal.stl').unlink()
+    (d / delivery(cast_in_place=True)['files']['stl']).unlink()
     v = V.verify(d, checks=('watertight', 'ring_id'))
     assert v.failing == ['watertight', 'ring_id'], V.summary(v)
     print('unverifiable checks fail with "could not verify"; failed jobs never pass')
@@ -165,7 +204,7 @@ def test_partial_job(tmp):
         for s in steps:
             rep['steps'] = [x for x in rep['steps'] if x['step'] != s['step']] + [s]
         (d / 'job_report.json').write_text(json.dumps(rep))
-        return with_catalogue_renders(V.verify)(d, vision=vision(MATCH), vision_key='K', weight_range=RANGE)
+        return with_catalogue_renders(V.verify)(d, vision=vision(d, MATCH), vision_key='K', weight_range=RANGE)
 
     w2 = {'step': 'understand', 'status': 'failed', 'verdict': 'fail',
           'report': "ValueError: invalid DesignSpec: stones[0].role: 'cluster' not in vocabulary"}
@@ -227,14 +266,87 @@ def test_region_judgment_key(tmp):
     rep = json.loads((d / 'job_report.json').read_text())
     rep['steps'].append({'step': 'regions', 'status': 'ok', 'report': {'rebuilt': [{'region': 'envelope'}]}})
     (d / 'job_report.json').write_text(json.dumps(rep))
-    both = judge.RecordedVisionProvider({'K': PARTIAL, 'K+envelope': MATCH})
+    both = judge.RecordedVisionProvider(judged(d, PARTIAL) | judged(d, MATCH, 'K+envelope'))
     v = V.verify(d, checks=('design_match',), vision=both, vision_key='K')
     assert v.passed and v.get('design_match').data['judgment_key'] == 'K+envelope', V.summary(v)
-    v = V.verify(d, checks=('design_match',), vision=vision(PARTIAL), vision_key='K')
+    v = V.verify(d, checks=('design_match',), vision=vision(d, PARTIAL), vision_key='K')
     assert v.failing == ['design_match'] and v.get('design_match').data['judgment_key'] == 'K', V.summary(v)
     v = V.verify(make_job(tmp / 'plain-key'), checks=('design_match',), vision=both, vision_key='K')
     assert v.failing == ['design_match'], V.summary(v)
     print("region judgment key: 'K+envelope' replays only on the attempt that rebuilt the envelope")
+
+
+def test_judgment_of_other_files(tmp):
+    """JUDGE-02: a judgment recorded for another mesh or other renders is "not judged"; only the offline test mode
+    replays it, and that mode's verdict never passes."""
+    a, b = make_job(tmp / 'judged'), make_job(tmp / 'rebuilt')
+    of_a = vision(a, MATCH)
+    assert V.verify(a, checks=('design_match',), vision=of_a, vision_key='K').passed
+    Image.new('RGB', (64, 64), 'black').save(b / 'renders' / 'front.png')
+    for seen in (of_a, judge.RecordedVisionProvider({'K': MATCH})):   # another form; no digest recorded at all
+        v = V.verify(b, checks=('design_match',), vision=seen, vision_key='K')
+        assert v.failing == ['design_match'] and 'not judged' in v.get('design_match').reason, V.summary(v)
+    v = V.verify(b, checks=('design_match',), vision=of_a, vision_key='K', offline=True)
+    assert v.offline_ok and not v.passed and v.failing == ['offline_test'], V.summary(v)
+    assert json.loads((b / 'verify.json').read_text())['passed'] is False
+
+
+def test_missing_inlays_and_renders(tmp):
+    """ORCH-05 and ORCH-06: a missing coloured stone, a failed render step or a listed render that is not there."""
+    for name, step in (('failed', {'verdict': 'fail', 'report': {'verdict': 'fail', 'missing': []}}),
+                       ('skip', {'verdict': 'warn', 'report': {'verdict': 'skip', 'missing': ['green eye']}})):
+        d = edit_report(make_job(tmp / f'inlay-{name}'),
+                        lambda r: r['steps'].append({'step': 'inlays', 'status': 'ok', **step}))
+        v = V.verify(d, checks=('stone_seats',))
+        assert v.failing == ['stone_seats'] and 'inlay' in v.get('stone_seats').reason, V.summary(v)
+
+    def renders(name, change):
+        d = edit_report(make_job(tmp / name), change)
+        return with_catalogue_renders(V.verify)(d, checks=('render_quality',))
+    v = renders('partial', lambda r: r['output'].update(renders=['renders/front.png', 'renders/back.png']))
+    assert v.failing == ['render_quality'] and '1 of 2 renders are missing' in v.get('render_quality').reason
+
+    def crash(r):
+        r['output']['renders'] = []         # one leftover picture is on disk
+        r['steps'][-1] = {'step': 'render', 'status': 'failed', 'verdict': 'fail', 'report': 'RuntimeError: killed'}
+    v = renders('crashed-render', crash)
+    assert v.failing == ['render_quality'], V.summary(v)
+
+
+def test_final_gate_decides(tmp):
+    """ORCH-01, ORCH-03, GEOM-01: whatever the steps claim, the files decide."""
+    def verdict(name, man, gems, check):
+        out = E.deliver(tmp / name / 'x', pieces.mesh_of(man), gems, {'design': 'design', 'metal': 'gold_18k_yellow',
+                                                                      'inner_diameter_mm': ID7, 'min_wall_mm': 1.0})
+        piece = {'dir': tmp / name / 'x', 'files': {k: Path(out[k]).name for k in ('stl', '3dm', 'manifest')},
+                 'grams': round(W.weight_g(man.volume()), 2)}
+        v = V.verify(make_job(tmp / name / 'job', piece), checks=(check,))
+        assert v.failing == [check], V.summary(v)
+        return v.get(check).reason
+    man, gems = pieces.solitaire()
+    assert '0 stones (limit 1' in verdict('no-stone', man, [], 'stone_seats')
+    lump = pieces.m3d.Manifold.sphere(1.5, 32).translate([0, 0, 25])
+    assert 'loose parts' in verdict('lump', man + lump, gems, 'watertight')
+    assert '0.3 mm' in verdict('thin', pieces.thinned(0.30, -30, 30), [], 'castability')
+
+
+def test_earring_pair_and_declared_parts(tmp):
+    """ORCH-04: a pair is two bodies, a line bracelet the parts its builder declared; undeclared parts never pass."""
+    ear = pieces.m3d.Manifold.sphere(4.0, 64)
+    pair = ear + ear.translate([12, 0, 0])
+    for name, category, declared, ok in (('pair', 'earring', None, True), ('declared', 'bracelet', 2, True),
+                                         ('undeclared', 'bracelet', None, False), ('ring', 'pendant', None, False)):
+        d = tmp / f'bodies-{name}'
+        out = E.deliver(d / 'x', pieces.mesh_of(pair), [], {'design': 'design', 'metal': 'gold_18k_yellow',
+                                                            'min_wall_mm': 1.0, 'cast_bodies': 2})
+        assert json.loads(Path(out['manifest']).read_text())['stl_integrity']['clean']
+        piece = {'dir': d / 'x', 'files': {k: Path(out[k]).name for k in ('stl', '3dm', 'manifest')}, 'grams': 1.0}
+
+        def change(r):
+            r['steps'][0]['report']['spec']['piece']['category'] = category
+            r['steps'].append({'step': 'findings', 'status': 'ok', 'report': {'cast_bodies': declared}})
+        v = V.verify(edit_report(make_job(d / 'job', piece, stones=[]), change), checks=('watertight',))
+        assert v.passed is ok, (name, V.summary(v))
 
 
 def test_cad_stone_seats(tmp):
@@ -256,6 +368,9 @@ def test_cad_stone_seats(tmp):
         j = make_job(tmp / name)
         r = json.loads((j / 'job_report.json').read_text())
         r['construction'] = 'full_cad'
+        r['steps'][0]['report']['spec']['stones'] = [{'role': 'accent', 'shape': 'round', 'count': len(d['stones'])}]
+        out = E.deliver(j, mesh, stones, {'design': 'cad', 'metal': 'gold_18k_yellow', 'min_wall_mm': 1.0})
+        r['output']['files'] = {k: Path(out[k]).name for k in ('stl', '3dm', 'manifest')}
         r['steps'] = [s for s in r['steps'] if s['step'] != 'seats'] + \
             [{'step': 'cad_build', 'status': 'ok', 'report': rep}] + \
             ([{'step': 'quality', 'status': 'ok', 'verdict': rec['verdict'], 'report': rec}] if quality else [])
@@ -279,6 +394,7 @@ if __name__ == '__main__':
         t = Path(t)
         for f in (test_all_pass, test_each_check_fails, test_castability_warn, test_never_silent,
                   test_partial_job, test_render_quality_real, test_no_stones, test_fancy_seat_cut, test_region_judgment_key,
-                  test_cad_stone_seats):
+                  test_judgment_of_other_files, test_missing_inlays_and_renders, test_final_gate_decides,
+                  test_earring_pair_and_declared_parts, test_cad_stone_seats):
             f(t)
     print('test_verify: OK')
