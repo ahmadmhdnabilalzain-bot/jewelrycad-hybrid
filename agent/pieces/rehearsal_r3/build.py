@@ -20,34 +20,39 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / 'engine')]
 
 import seats
-from bench import checklist, forms, look
+from bench import checklist, crevices, forms, look
 from bench.camera import Camera
 from bench.piece import Piece
 
 # --- shape, mm (solved on the photo, then scaled to the museum's 14 x 17) --------------------------------------------
 HOOP_A, HOOP_B = 4.71, 6.14            # half axes of the tube's middle line: across, up
-TUBE_R, TUBE_W = 1.90, 2.62            # half section of the tube: radial, along the ring axis
-BULB_R, BULB_W = 1.58, -0.29           # what the granulated end adds to them at the bottom
+TUBE_R, TUBE_W = 1.70, 2.15            # half section of the tube: radial, along the ring axis (set by the see-through
+SECTION_POWER = 1.7                    # opening in the photo; 2 = ellipse, lower pinches the sides and opens the hole)
+BULB_R, BULB_W = 1.80, 0.10           # what the granulated end adds to them at the bottom
 END_DEG = -95.0                        # where the tube stops at the disc
 LEFT_END_DEG = 212.0                   # the other end stops here, hidden behind the disc: the ear goes into this gap
 DISC_R, DISC_T = 3.90, 0.90            # radius and thickness of the end disc
 SIZE_X, SIZE_Z = 14.0, 17.0            # the order: over all
 
 # --- ornament (counted and sized on the photo) -----------------------------------------------------------------------
-FRONT_ROW = [-26, -8, 10, 28, 46, 64, 82, 100, 118, 136, 154, 172, 190, 207]     # theta of each dome
-ROWS = (                               # phi, thetas, dome diameter
-    (82, FRONT_ROW, 1.78),
-    (9, [-21, -3, 16, 35], 1.95),
-    (-42, [-14, 4, 23], 1.70),
-    (-82, FRONT_ROW, 1.78),            # the back face, never seen: the front mirrored (a decision)
+# A row of touching domes: phi, (first, last) theta, dome diameter at given thetas (graded as the photo's).
+ROWS = (
+    (80, (-27, 212), ((-27, 2.20), (40, 1.95), (100, 1.70), (212, 1.60))),     # front face, round the opening
+    (15, (-22, 36), ((-22, 1.95), (36, 1.75))),                                 # outer side, front
+    (-52, (-14, 26), ((-14, 1.60), (26, 1.50))),                               # outer side, far
+    (-80, (-27, 212), ((-27, 2.20), (40, 1.95), (100, 1.70), (212, 1.60))),    # back face, never seen: mirrored
 )
-COLLARS = ((-39, 1.90, 10), (-84, 1.35, 12))     # theta, dome diameter, domes round the tube
-DOME_RISE = 0.30                       # of the diameter: how proud a dome stands
-GRANULE_D = 0.46                       # a cast granule under 0.4 does not form (techniques.yaml granulation)
-GRANULE_ZONE = (-81.0, -42.0)          # theta, between the two collars
-GRANULE_SINK = 0.28                    # of the diameter, into the skin so that they cast as one with it
-BEADS, BEAD_D = 42, 0.62               # the disc's beaded rim
+COLLARS = ((-40, 2.00, 10), (-82, 1.90, 10))     # theta, dome diameter, domes round the tube
+DOME_RISE, DOME_DEEP = 0.19, 0.36      # of the diameter: how proud a dome stands, its half depth (low, broad domes)
+DOME_PITCH = 1.04                      # of the diameter, along a row: a hair of skin shows between two
+DOME_JITTER = 0.06                     # of the diameter: hand-made domes differ
+GRANULE_D = 0.35                       # smallest bead the designers cast on a skin (gems_settings/README.md)
+GRANULE_PITCH = 0.90                   # of the diameter, closest two middles: packed, they cast as one texture
+GRANULE_ZONE = (-77.0, -45.0)          # theta, between the two collars
+GRANULE_SINK = 0.30                    # of the diameter, into the skin so that they cast as one with it
+BEADS, BEAD_D = 36, 0.68               # the disc's beaded rim
 WIRE_D = 0.50                          # the plain wire inside it
+RIDGE_H = 0.25                         # the soft ridge along the crown
 
 # --- hidden side and weight (decisions) ------------------------------------------------------------------------------
 POST_D = 0.90                          # hinged post across the gap, drawn wire (earring_findings.csv posts 0.76-0.90)
@@ -57,6 +62,7 @@ CATCH_DEPTH = 0.55                     # blind seat for the post's tip in the ba
 WALL = 0.70                            # lightweight: wall of the hollow tube
 VENT_D = 1.6                           # holes that let the investment out, on the back face
 VENT_AT = (-10.0, 175.0)
+SLIT_MM = 0.10                         # slits narrower than this are filled (twice the finest common resin pixel)
 STEP = 0.05                            # field step, mm
 SEG = 20                               # facets round a granule or a bar: narrower than the printer resolves
 SEG_DISC = 48                          # round the disc's edge and its wire: detail_metrics bars 5 deg between wide facets
@@ -93,20 +99,24 @@ class Hoop:
         return (TUBE_R + BULB_R * low) * thin, (TUBE_W + BULB_W * low) * thin
 
     def frame(self, deg, phi):
-        """(point on the skin, outward normal)."""
+        """(point on the skin, outward normal). The section is the superellipse |u/r|^p + |v/w|^p = 1."""
         t, p = np.radians(deg), np.radians(phi)
         n = _unit(np.stack([np.cos(t) / self.a, np.zeros_like(t), np.sin(t) / self.b], -1))
         r, w = self.half(deg)
         y = np.array([0.0, 1.0, 0.0])
-        point = self.middle(deg) + n * (r * np.cos(p))[..., None] - y * (w * np.sin(p))[..., None]
-        normal = _unit(n * (np.cos(p) / r)[..., None] - y * (np.sin(p) / w)[..., None])
+        c, s = np.cos(p), np.sin(p)
+        u = np.sign(c) * np.abs(c) ** (2 / SECTION_POWER)
+        v = np.sign(s) * np.abs(s) ** (2 / SECTION_POWER)
+        point = self.middle(deg) + n * (r * u)[..., None] - y * (w * v)[..., None]
+        normal = _unit(n * (np.sign(u) * np.abs(u) ** (SECTION_POWER - 1) / r)[..., None]
+                       - y * (np.sign(v) * np.abs(v) ** (SECTION_POWER - 1) / w)[..., None])
         return point, normal
 
 
 def tube(hoop: Hoop, start: float, end: float, inset: float = 0.0) -> forms.Limb:
     deg = np.linspace(start, end, 73)
     r, w = hoop.half(deg)
-    return forms.Limb(hoop.middle(deg), np.stack([w - inset, r - inset], 1), side=(0.0, 1.0, 0.0))
+    return forms.Limb(hoop.middle(deg), np.stack([w - inset, r - inset], 1), side=(0.0, 1.0, 0.0), power=SECTION_POWER)
 
 
 def dome(hoop: Hoop, deg: float, phi: float, diameter: float) -> forms.Ball:
@@ -114,30 +124,52 @@ def dome(hoop: Hoop, deg: float, phi: float, diameter: float) -> forms.Ball:
     side = _unit(np.cross(n, (0.0, 1.0, 0.0) if abs(n[1]) < 0.9 else (1.0, 0.0, 0.0)))
     rise = diameter * DOME_RISE
     axes = (tuple(side), tuple(np.cross(n, side)), tuple(n))
-    return forms.Ball(tuple(point + n * (rise - 0.45 * diameter) ), (diameter / 2, diameter / 2, 0.45 * diameter), axes)
+    return forms.Ball(tuple(point + n * (rise - DOME_DEEP * diameter)),
+                      (diameter / 2, diameter / 2, DOME_DEEP * diameter), axes)
+
+
+def row_of_domes(hoop: Hoop, phi: float, span, sizes) -> list[tuple[float, float, float]]:
+    """Domes side by side along a row: each next one a mean diameter further along the skin."""
+    deg = np.linspace(*span, 600)
+    point, _ = hoop.frame(deg, np.full_like(deg, phi))
+    run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(point, axis=0), axis=1))]
+    size = np.interp(deg, [t for t, _ in sizes], [d for _, d in sizes])
+    out, at = [], 0.0
+    while at <= run[-1]:
+        t, d = float(np.interp(at, run, deg)), float(np.interp(at, run, size))
+        out.append((t, float(phi), d))
+        at += d * DOME_PITCH
+    return out
 
 
 def domes(hoop: Hoop) -> list[tuple[float, float, float]]:
     """(theta, phi, diameter) of every dome."""
-    out = [(deg, phi, d) for phi, row, d in ROWS for deg in row]
+    out = [q for phi, span, sizes in ROWS for q in row_of_domes(hoop, phi, span, sizes)]
     for deg, d, count in COLLARS:
-        out += [(deg, phi, d) for phi in np.arange(count) * 360 / count]
-    return out
+        out += [(float(deg), float(phi), d) for phi in np.arange(count) * 360 / count]
+    jitter = 1 + np.random.default_rng(3).uniform(-DOME_JITTER, DOME_JITTER, len(out))
+    return [(t, p, d * float(k)) for (t, p, d), k in zip(out, jitter)]
 
 
 def granules(hoop: Hoop) -> list[np.ndarray]:
-    """Middles of the granules: darts thrown on the bulb's skin with a fixed seed, none closer than 0.95 of a granule."""
+    """Middles of the granules: darts thrown on the bulb's skin with a fixed seed, none closer than GRANULE_PITCH."""
     rng = np.random.default_rng(7)
-    deg = rng.uniform(*GRANULE_ZONE, 60000)
+    deg = rng.uniform(*GRANULE_ZONE, 150000)
     phi = rng.uniform(0, 360, len(deg))
     point, n = hoop.frame(deg, phi)
     at = point + n * GRANULE_D * (0.5 - GRANULE_SINK)
-    taken = np.array([hoop.frame(np.float64(t), np.float64(p))[0] for t, p, _ in domes(hoop)])
-    size = np.array([d for *_, d in domes(hoop)])
-    free = np.array([(np.linalg.norm(taken - q, axis=1) > size / 2 + 0.1).all() for q in point])
+    all_domes = domes(hoop)
+    free = np.ones(len(deg), bool)
+    for t, p, d in all_domes:
+        free &= np.linalg.norm(point - hoop.frame(np.float64(t), np.float64(p))[0], axis=1) > d / 2
+    near = GRANULE_PITCH * GRANULE_D
+    cells: dict[tuple, list[np.ndarray]] = {}
     out: list[np.ndarray] = []
     for q in at[free]:
-        if not out or np.min(np.linalg.norm(np.asarray(out) - q, axis=1)) >= 0.95 * GRANULE_D:
+        key = tuple((q // near).astype(int))
+        around = (c for off in np.ndindex(3, 3, 3) for c in cells.get(tuple(np.add(key, off) - 1), ()))
+        if all(np.sum((c - q) ** 2) >= near * near for c in around):
+            cells.setdefault(key, []).append(q)
             out.append(q)
     return out
 
@@ -178,7 +210,7 @@ def disc(hoop: Hoop) -> list[m3d.Manifold]:
     wire = [_capsule(at(a, DISC_R - 0.85, DISC_T / 2), at(b, DISC_R - 0.85, DISC_T / 2), WIRE_D / 2,
                      SEG_DISC)
             for a, b in zip(round_, np.roll(round_, -1))]
-    beads = [_capsule(at(a, DISC_R - 0.42, DISC_T * 0.35), at(a, DISC_R - 0.08, DISC_T * 0.15), BEAD_D / 2, SEG_BEAD)
+    beads = [_sphere(at(a, DISC_R - 0.20, DISC_T * 0.25), BEAD_D / 2, SEG_BEAD)
              for a in np.linspace(0, 2 * np.pi, BEADS, endpoint=False)]
     return [plate, *wire, *beads]
 
@@ -211,7 +243,7 @@ def closure_cuts(hoop: Hoop) -> list[m3d.Manifold]:
     y = np.array([0.0, 1.0, 0.0])
     side = _unit(np.cross(c.along, y))
     slot = m3d.Manifold.batch_hull([_sphere(c.pivot + c.along * u + side * v, SLOT_W / 2)
-                                    for u in (-0.3, 3.0) for v in (-1.2, 2.6)])
+                                    for u in (-0.3, 3.0) for v in (-2.6, 0.1)])      # -v: opens outward, unseen
     pin = _bar(c.pivot - y * 4, c.pivot + y * 4, PIN_D)
     seat = _bar(c.tip - c.along * 1.0, c.tip + c.along * CATCH_DEPTH, POST_D + 0.05)
     return [slot, pin, seat]
@@ -219,7 +251,11 @@ def closure_cuts(hoop: Hoop) -> list[m3d.Manifold]:
 
 def body(hoop: Hoop, light: bool) -> list[forms.Stroke]:
     work = [forms.Stroke(tube(hoop, END_DEG, LEFT_END_DEG), 'add', 0.0)]
-    work += [forms.Stroke(dome(hoop, *q), 'add', 0.06) for q in domes(hoop)]
+    work += [forms.Stroke(dome(hoop, *q), 'add', 0.14) for q in domes(hoop)]
+    crown = np.linspace(35, 150, 40)
+    ridge = hoop.frame(crown, np.zeros_like(crown))[0]
+    work.append(forms.Stroke(forms.Limb(ridge - hoop.frame(crown, np.zeros_like(crown))[1] * (0.45 - RIDGE_H), 0.45,
+                                        side=(0.0, 1.0, 0.0)), 'add', 0.6))
     if light:
         work.append(forms.Stroke(tube(hoop, END_DEG + 14, LEFT_END_DEG - 26, WALL), 'cut', 0.1))
         for deg in VENT_AT:
@@ -250,14 +286,18 @@ def sized(light: bool) -> tuple[trimesh.Trimesh, float, float]:
         ext = earring(False, kx, kz, step=0.095).extents
         kx += (SIZE_X - ext[0]) / (2 * HOOP_A)
         kz += (SIZE_Z - ext[2]) / (2 * HOOP_B)
-    return earring(light, kx, kz), kx, kz
+    fine = earring(light, kx, kz)
+    order = checklist.Order('earrings', '18k', 'yellow', design='rehearsal_r3')
+    closed, report = crevices.close(fine, [], order, SLIT_MM)
+    print(f"slits under {SLIT_MM} mm: {len(report['closed'])} closed, {len(report['left'])} left")
+    return closed, kx, kz
 
 
 def hinge_parts(kx: float, kz: float) -> trimesh.Trimesh:
     """The bought or bench-made post with its eye, and the hinge pin, shut."""
     c = closure(Hoop(kx, kz))
     y = np.array([0.0, 1.0, 0.0])
-    half = float(Hoop(kx, kz).half(np.float64(LEFT_END_DEG))[1]) - 0.3
+    half = float(Hoop(kx, kz).half(np.float64(LEFT_END_DEG))[1])            # riveted flush
     eye = m3d.Manifold.cylinder(SLOT_W - 0.1, 0.75, 0.75, 32, True).rotate([90, 0, 0]).translate([float(v) for v in c.pivot])
     post = _bar(c.pivot, c.tip + c.along * (CATCH_DEPTH - 0.1), POST_D) + eye
     post = post - _bar(c.pivot - y * 2, c.pivot + y * 2, PIN_D)

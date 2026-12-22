@@ -47,6 +47,17 @@ def test_a_closed_and_an_extra_opening_are_named():
     assert 'the photo does not' in extra['problems'][0]
 
 
+def test_a_narrow_opening_in_one_of_a_pair_is_still_counted():
+    im = Image.new('RGB', (400, 200), (64, 64, 64))
+    d = ImageDraw.Draw(im)
+    for x in (100, 300):
+        d.ellipse([x - 90, 10, x + 90, 190], fill=(200, 160, 60))
+    d.ellipse([60, 60, 140, 140], fill=(64, 64, 64))
+    d.ellipse([295, 70, 307, 130], fill=(64, 64, 64))              # 12 px wide, as the far earring of a three-quarter pair
+    cut = openings.cut_plain(im)
+    assert len(openings.openings(np.asarray(cut)[..., 3] > 128)) == 2
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

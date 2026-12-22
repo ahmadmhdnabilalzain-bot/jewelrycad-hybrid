@@ -15,3 +15,8 @@
 | 15 | first sign-off: one FAIL | detail "turn p95 16 deg > 5": manifold spheres of the disc's beads at 20 segments. No page says how many segments a ball or capsule needs; measured with `detail_metrics` by hand |
 | 23 | FIRST FULL RESULT: standard and light both castable | pair 17.86 g / 11.20 g (18k, volume x density) |
 | 25 | packed for the judges (round 1), three fresh readers | |
+| 29 | judges round 1: 0 of 3 | WRONG: see-through opening (3 readers), granules too big (3), front domes small (2), domes beside disc (1); EXTRA: hinge slot (3). The outline fit never used the inner opening, and no tool compares the holes of a build with the photo's |
+| 34 | root fix | `bench/openings.py` + test + a line in METHOD: see-through openings of the build against the photo's; `cut_plain` for a plain ground |
+| 44 | round 2 build signed off, both weights | standard 13.65 g, light 9.08 g the pair; `bench.crevices.close` took about 8 minutes a casting of 1.4 M faces |
+| 47 | tool's own trap | first cut-out closed the narrow opening of the far earring and the size floor hid it; fixed, with a test |
+| 51 | packed for the judges (round 2), three fresh readers | |

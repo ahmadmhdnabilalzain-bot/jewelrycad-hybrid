@@ -20,7 +20,7 @@ from . import look
 from .camera import photo_mask
 
 COLOUR_OVER = 32          # max - min channel of a pixel that is gold and not a grey ground
-MIN_SHARE = 0.01          # an opening under this share of the piece's pixels is a glint or a chink, not an element
+MIN_SHARE = 0.003         # an opening under this share of all the piece's pixels (a pair: of both) is a glint or a chink
 ALIKE = (0.75, 1.33)      # build / photo area: outside this a reader sees another shape
 
 
@@ -29,7 +29,7 @@ def cut_plain(photo, colour_over: int = COLOUR_OVER) -> Image.Image:
     look at the result, silver and white stones have no colour to find."""
     im = np.asarray((photo if isinstance(photo, Image.Image) else Image.open(Path(photo))).convert('RGB')).astype(int)
     mask = (im.max(-1) - im.min(-1)) > colour_over
-    mask = ndimage.binary_opening(ndimage.binary_closing(mask, iterations=3))
+    mask = ndimage.binary_opening(ndimage.binary_closing(mask))             # one pixel: more would close narrow openings
     parts, n = ndimage.label(mask)
     if not n:
         raise ValueError(f'no pixel has more colour than {colour_over}: this ground or metal cannot be cut by colour')
