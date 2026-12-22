@@ -6,7 +6,9 @@ at a pin clasp on a hollow hoop of pierced lozenges, hinged at the lower left.
 The photo is the museum's view 1 (2221 x 2141). View 2 (3264 x 2448), the heads from the front, gave the folds of their faces
 through the camera `view_2`, and view 3 the lines of the roundels: their pixels are written below, the files are not needed.
 Every fold, lobe and bead of a head is a body of its own (`ROLLS`), laid on a sunk ground and joined; the tools' marks follow. Frame: mm, the hoop lies in XY as view 1 shows it, +Z to
-the viewer. Allow 3 minutes and 4.5 GB for the build, 10 more minutes and 6.5 GB for the sign-off.
+the viewer. Two versions are written, standard/ and lightweight/: `build(photo)` is the piece that was judged, `build(photo, LIGHT)`
+the same with thinner hidden walls (`Walls`). Allow for each 2 minutes and 4.5 GB for the build, 10 more minutes and 6.7 GB for
+the sign-off.
 """
 from __future__ import annotations
 
@@ -29,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import joints as J
 import repair
 import symmetry
-from bench import checklist, clay, even_skin, look
+from bench import checklist, clay, even_skin, look, versions
 from bench.camera import Camera, facing
 from bench.piece import Piece
 from cad.bracelets import model
@@ -603,22 +605,52 @@ def hammered(form: clay.Clay) -> clay.Clay:
 # ---------------------------------------------------------------- the head as metal: hollow, open to the hoop
 
 SKIN, SKIN_LEFT = 1.0, .75             # mm, the head's wall under its softened chasing, and at least this under every cut
+WALL = .8                              # mm of the hoop's tube
+
+
+@dataclass(frozen=True)
+class Walls:
+    """How thick the metal is from the outside in. The outside, the sides of the openings and the joints do not depend on it."""
+    skin: float = SKIN
+    least: float = SKIN_LEFT
+    hoop: float = WALL
+
+
+STANDARD = Walls()                     # the signed piece, judged against the photo
+# the lightweight version. The floor for 18k is .6 (engine/lighten.py KARAT_FLOORS); .02 to .03 over it for the facets. Behind
+# the roundels, whose lines are .25 deep, and round the hinge the hoop stays as it is: under the lines it is at the floor already
+LIGHT = Walls(skin=.70, least=.63, hoop=.62)
 
 
 SKIN_FACES = 300_000, 120_000           # outside and inside of one head: facets of .08 mm, level enough for the printer's bar
 
 
-def hollow_head() -> m3d.Manifold:
-    """The chased head less a softened copy of itself `SKIN` further in: one even wall, lobes and folds included."""
+def hollow_head(walls: Walls = STANDARD) -> m3d.Manifold:
+    """The chased head less a softened copy of itself `walls.skin` further in: one even wall, lobes and folds included."""
     chased = head_clay()
     skin, _ = clay.finish(chased)
     # true distances for the wall: the chasing left its own field steeper than that. Twice the step is enough, the core is soft
     far = clay.model(clay.Sketch(skin), clay.Pose(1.0, np.eye(3), np.zeros(3), np.zeros(0)), 2 * STEP, chased.bounds)
-    core = np.maximum(gaussian_filter(far.field, .3 / far.step) + SKIN, far.field + SKIN_LEFT)
+    thick, least = head_walls(far, walls)
+    core = np.maximum(gaussian_filter(far.field, .3 / far.step) + thick, far.field + least)
     inside, _ = clay.finish(finer(replace(far, field=gaussian_filter(core, .15 / far.step))))
     # the muzzle's end stays solid: the wavy cut between the heads takes from it later
     end = m3d.Manifold.cube([20, 40, 40], True).translate([on_plane(CLASP_AT)[0] - APART_CLASP / 2 - .3 - SKIN_LEFT + 10, 25, 0])
     return repair.to_manifold(even_skin.even(skin, SKIN_FACES[0])) - (repair.to_manifold(even_skin.even(inside, SKIN_FACES[1])) - end)
+
+
+def head_walls(form: clay.Clay, walls: Walls) -> tuple:
+    """(wall, least wall) of a head. A lighter one keeps the standard's round the clasp, where the room cut for the other head's
+    knuckle would open the hollow to the front."""
+    if walls == STANDARD:
+        return SKIN, SKIN_LEFT
+    clasp = on_plane(CLASP_AT)
+    turn = np.array([right_of([[*q, 0]])[0, :2] for q in ((0, 0), (1, 0), (0, 1))])        # the clasp as the right head has it
+    twin = np.linalg.solve((turn[1:] - turn[0]).T, clasp - turn[0])
+    x, y = (form.lo[k] + form.step * np.arange(form.field.shape[k]) for k in (0, 1))
+    far = np.minimum(*(np.hypot(x[:, None] - c[0], y[None] - c[1]) for c in (clasp, twin)))
+    on = ease((far - CLASP_R - APART_CLASP - 1.0) / 1.0)[..., None].astype(np.float32)
+    return SKIN + (walls.skin - SKIN) * on, SKIN_LEFT + (walls.least - SKIN_LEFT) * on
 
 
 def finer(form: clay.Clay) -> clay.Clay:
@@ -632,7 +664,6 @@ def on_the_right(solid: m3d.Manifold) -> m3d.Manifold:
 
 # ---------------------------------------------------------------- the pierced hoop
 
-WALL = .8                              # mm of the hoop's tube
 CELLS_ROUND, PITCH = 10, 3.4           # openings round the tube (rows 18 to 20 degrees apart in views 1 and 3); mm along it (view 1)
 RIM = .55                              # mm, plain edge at the split
 SPLIT = .35                            # mm between the closed halves
@@ -786,7 +817,7 @@ def hinge_joint() -> J.Joint:
     return joint.placed(np.column_stack([turn, at]))
 
 
-def halves_of_hoop() -> tuple[m3d.Manifold, m3d.Manifold]:
+def halves_of_hoop(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]:
     """The pierced tube with its two roundels, split at the hinge: the short half (left head) and the long one."""
     s, end, plate_at = along(HINGE_AT), hoop().x[-1], along(PLATE_AT)
     plain = unary_union([oval(s, .1, APART), oval(plate_at, .1), box(s - SPLIT / 2 - RIM, -99, s + SPLIT / 2 + RIM, 99)])
@@ -794,6 +825,9 @@ def halves_of_hoop() -> tuple[m3d.Manifold, m3d.Manifold]:
     tube = rod(TUBE_R, -1.2, end + 1.2) - rod(TUBE_R - WALL, -3, end + 3) - holes + roundel(s, APART) + roundel(plate_at)
     hollow = unary_union([oval(s, -.7, APART).difference(box(s - 3.7, -99, s + 3.7, 99)), oval(plate_at, -.7)])
     tube -= on_hoop(hollow, TUBE_R - WALL - .3, TUBE_R - WALL + PLATE_HIGH - .05)          # behind the plates: one even wall
+    if walls.hoop < WALL:
+        plates = on_hoop(unary_union([oval(s, .3, APART), oval(plate_at, .3)]), TUBE_R - WALL - PAST, TUBE_R)
+        tube -= rod(TUBE_R - walls.hoop, -3, end + 3) - plates - rod(TUBE_R, s - 3.7, s + 3.7)
     joint = hinge_joint()
     short = tube ^ rod(9, -2, s - SPLIT / 2)
     long = tube ^ rod(9, s + SPLIT / 2, end + 2)
@@ -848,13 +882,13 @@ def clasp_pin() -> m3d.Manifold:
 
 
 @lru_cache(maxsize=1)
-def bodies() -> tuple[m3d.Manifold, m3d.Manifold]:
+def bodies(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]:
     """The two castings in the closed position."""
     end = hoop().x[-1]
-    head = hollow_head()
-    left = head - rod(TUBE_R - WALL, -4.0, 1)
-    right = on_the_right(head) - rod(TUBE_R - WALL, end - 1, end + 4.0)
-    short, long = halves_of_hoop()
+    head = hollow_head(walls)
+    left = head - rod(TUBE_R - walls.hoop, -4.0, 1)
+    right = on_the_right(head) - rod(TUBE_R - walls.hoop, end - 1, end + 4.0)
+    short, long = halves_of_hoop(walls)
     knuckle_l, knuckle_r, room_l, room_r = clasp_knuckles()
     bore = upright(CLASP_HOLE, -9, 9) + upright(BUTTON[0], CLASP_HALF - BUTTON[1], 9) + upright(BUTTON[0], -9, BUTTON[1] - CLASP_HALF)
     halves = short + (left - room_l) + knuckle_l - bore, long + (right - room_r) + knuckle_r - bore
@@ -879,9 +913,9 @@ INSIDE_MM = 158.9                      # mm round the opening in view 1: an elli
 SHORT, LONG = 'short half with the left head', 'long half with the right head'
 
 
-def assembly() -> model.Piece:
+def assembly(walls: Walls = STANDARD) -> model.Piece:
     """The two castings and their two pins, and what holds what."""
-    short, long = bodies()
+    short, long = bodies(walls)
     pins = [('hinge pin', hinge_joint().body('pin').solid), ('clasp pin', clasp_pin())]
     return model.Piece('bangle_hinged', [(SHORT, short), (LONG, long)], inside_width(short + long), WRIST_WIDE, hardware=pins,
                        links=[(LONG, 'hinge pin'), (LONG, SHORT), (LONG, 'clasp pin')])
@@ -894,9 +928,10 @@ def inside_width(metal: m3d.Manifold) -> float:
     return float(x[x > 0].min() - x[x < 0].max())
 
 
-def build(photo: Path) -> Piece:
-    """Every place was read on the museum's views and is written above: `photo` only names what it came from."""
-    held = assembly()
+def build(photo: Path, walls: Walls = STANDARD) -> Piece:
+    """Every place was read on the museum's views and is written above: `photo` only names what it came from. `walls`: `LIGHT`
+    for the lightweight version, the same piece with thinner hidden walls."""
+    held = assembly(walls)
     metal = trimesh.util.concatenate([repair.from_manifold(m.simplify(CRUMB)) for _, m in held.parts])
     pins = tuple((name, repair.from_manifold(m)) for name, m in held.hardware)
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=2, design='met446732', bangle=True, length_mm=INSIDE_MM)
@@ -906,11 +941,15 @@ def build(photo: Path) -> Piece:
 def main(photo: str, out: str) -> int:
     out = Path(out)
     piece = build(Path(photo))
-    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, piece.photo_stones, piece.findings, piece.assembly)
-    print('castable', rep['castable'], '| grams', rep['grams'], '| size', rep['size_mm'], '| faces', rep['faces'])
-    print('failing', rep['failing'], '| notes', rep['notes'])
+    made = versions.two_versions(piece, out, lighter=build(Path(photo), LIGHT))
+    for name in ('standard', 'lightweight'):
+        if rep := made[name]:
+            print(name, '| castable', rep['castable'], '| grams', rep['grams'], '| size', rep['size_mm'], '| faces', rep['faces'])
+            print('failing', rep['failing'], '| notes', rep['notes'])
+    if made['lightweight_reason']:
+        print('no lightweight version:', made['lightweight_reason'])
     look.beside_photo(photo, piece, out / 'views', size=1500)[0].save(out / 'sheet.png')
-    return 0 if rep['castable'] else 1
+    return 0 if made['standard']['castable'] else 1
 
 
 if __name__ == '__main__':
