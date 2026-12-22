@@ -193,13 +193,15 @@ def _weld(V, F, tol):
     return V[used], remap[F]
 
 
-def _split(m):
-    """The shells of a trimesh, without the arrays trimesh keeps from finding them: a mesh is part of a reference cycle, so
-    those stay in memory until Python's collector happens to run, 0.7 GB for each split of 1.6 M faces and four splits in
-    one reading."""
-    shells = m.split(only_watertight=False)
-    for used in (m, *shells):
-        used._cache.clear()
+def _split(V, F):
+    """The shells of a surface, without the arrays trimesh keeps from finding them: a trimesh is part of a reference cycle,
+    so those stay in memory until Python's collector happens to run, 0.7 GB for each split of 1.6 M faces and four splits
+    in one reading. The mesh is made here, so no caller's mesh loses its cache."""
+    import trimesh
+    whole = trimesh.Trimesh(V, F, process=False)
+    shells = whole.split(only_watertight=False)
+    for mesh in (whole, *shells):
+        mesh._cache.clear()
     return shells
 
 
@@ -247,7 +249,7 @@ def _prepare(tris, scale, weld_digits, designer_file=False):
     m.merge_vertices(digits_vertex=weld_digits)
     m.update_faces(m.unique_faces())
     m.remove_unreferenced_vertices()
-    comps = _split(m)
+    comps = _split(m.vertices, m.faces)
     del m
     solids, inverted, opened, debris = [], [], [], []
     for c in comps:
@@ -264,7 +266,7 @@ def _prepare(tris, scale, weld_digits, designer_file=False):
         for tol in (1e-4, 1e-3, 5e-3):
             V, F = _weld(V, F, tol)
             rest = []
-            for c in _split(trimesh.Trimesh(V, F, process=False)):
+            for c in _split(V, F):
                 if len(c.faces) < 4:
                     debris.append({'faces': len(c.faces), 'centre': c.vertices.mean(0).round(3).tolist()})
                 elif not _classify_closed(c, solids, inverted):
