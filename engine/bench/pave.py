@@ -744,10 +744,13 @@ def _reach(laid: _Seats, p, n, size) -> tuple[np.ndarray, np.ndarray, np.ndarray
 
 
 def _pin(stone_mm: float, over_mm: float | None) -> tuple[float, float]:
-    """A bead beside a stone of this size: (mm its foot's plane lies under the skin, its height over that plane)."""
+    """A bead beside a stone of this size: (mm its foot's plane lies under the skin, its height over that plane). A low bead
+    on a small stone is no shorter than the shortest pin: its foot goes deeper, so its top stands where it was asked to."""
     under = seats.girdle_level('round', float(stone_mm)) + SEAT_UNDER_MM
-    high = seats.pave_bead_height(float(stone_mm)) if over_mm is None else max(under + over_mm, seats.RULES['bead_height_min'])
-    return under, round(high, 2)
+    if over_mm is None:
+        return under, round(seats.pave_bead_height(float(stone_mm)), 2)
+    high = round(max(under + over_mm, seats.RULES['bead_height_min']), 2)
+    return high - over_mm, high
 
 
 def _covers(laid: _Seats, p, n, size, stone, at, over_mm: float | None) -> np.ndarray:
@@ -852,7 +855,9 @@ def _grains(skin: _Skin, laid: _Seats, beads: _Beads, edge_mm: float, round_ston
     over = np.minimum(ROUND_OVER_MM, ROUND_OVER_SHARE * stone) if round_stones else 0
     room = np.minimum(girdle[:, 0] + over, skin.edge(q)[0] - edge_mm)
     if not round_stones:
-        room[girdle[:, min(2, girdle.shape[1] - 1)] > GRAIN_REACH_MM] = 0
+        # the field's outline closes a bare spot in as a girdle does: else the strip along a polished part stays bare
+        around = np.sort(np.c_[girdle, skin.edge(q)[0]], axis=1)
+        room[around[:, min(2, around.shape[1] - 1)] > GRAIN_REACH_MM] = 0
     raised = [(p, s) for p, s in zip(beads.p, beads.size)]
     first = len(raised)
     wide = np.min([room] + [np.linalg.norm(q - p, axis=1) - s / 2 - clear for p, s in raised], axis=0)
