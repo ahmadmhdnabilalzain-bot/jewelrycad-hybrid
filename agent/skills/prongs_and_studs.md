@@ -28,3 +28,17 @@ the edge); post ball touching the diamond's tip (rule 5, found by the sign-off).
 even arc where the photo has an elbow at the stone and a straight leg below it; arms laid over the claws' feet as extra
 bars, which made four different lumps: one bar per claw from tip to button. Post without its thread
 (`rods.threaded_post`, pitch measured on the photo). All found by a judge who had not built the pair.
+
+## Hinged closure on a sculpted hoop
+
+Tool: `bench.hoop_closure` (its first page shows the run and names the source of every number). `cad.earring_hoop` is for
+flat bands. Test: `python engine/bench/test_hoop_closure.py`.
+
+1. **Build the tube first**, solid at both ends over `dims['solid_mm']`, then `closure(...)`, then `fit(host)`. Ornament
+   goes on before `failures(hoop)`: it turns the arm to 90 degrees and names the angle at which something is in the way.
+2. **Which end hinges.** Hinge and slot open at the back; `normal` is the front. Put the hinge at the end that is hidden.
+3. **Room.** An ear lobe needs 3.6 mm of bare post. The tool refuses a gap that leaves less and says how many degrees are
+   missing. A tube under about 2.7 to 3 mm thick has no room for the slot's walls: use a bought hinged hoop or a back post.
+4. **Two castings and two bought parts an earring**: hoop, arm, drawn-wire post, pin. Say in the remarks: solder the post
+   into the arm, rivet the pin, break the sharp edges, fit the snap by hand and do not polish the slot's neck (it is only
+   0.1 mm under the wire, and polishing takes as much).
