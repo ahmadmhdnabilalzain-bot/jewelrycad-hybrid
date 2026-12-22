@@ -977,7 +977,7 @@ class GuardedRun:
 
     def settle(self, rec: dict, out: dict) -> bool:
         """Record an attempt's outcome -> whether another may follow."""
-        ctx, report, n = self.ctx, self.report, rec['attempt']
+        report, n = self.report, rec['attempt']
         adir = self.folder(n)
         if out.get('out_of_time'):
             rec.update(status='out_of_time', reason=out['out_of_time'])
