@@ -960,17 +960,19 @@
  },
  "judged": {
   "by": "agent/JUDGE.md card, 3 fresh readers (bench.judging), not the product judge",
-  "round": 6,
+  "round": 7,
   "same_piece": false,
-  "status": "round 7 building",
-  "earlier": {
-   "round 4": "no, 0 of 3",
-   "round 5": "no, 0 of 3"
-  },
+  "status": "stopped: no real gain in round 7",
   "pictures": "chain above the bail (a bought part) cut out of the photo",
   "of": 3,
   "yes": 0,
-  "wrong": "centre and lower disc read as one vase-like mass of wavy bands; stem lost; openings wrong; side stone groups not cradled by leaves",
-  "weak": "central bud (was wrong in round 5), stone border, stone groups, bail texture"
+  "wrong": "leaf foliage (broad smooth straps where the photo has dense narrow feathery leaves); central stem reads as a ruled bar; openwork (one reader)",
+  "weak": "central bud, six side buds, bail texture",
+  "needs": "a larger photo of the face: single leaves cannot be traced at this size",
+  "earlier": {
+   "round 4": "no, 0 of 3",
+   "round 5": "no, 0 of 3",
+   "round 6": "no, 0 of 3"
+  }
  }
 }

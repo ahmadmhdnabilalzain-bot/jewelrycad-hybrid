@@ -7,3 +7,4 @@
 6. Lightweight: built thinner; the engine's lighten found nothing safe to take.
 7. Differs: the photo is too small to trace leaf by leaf with certainty, so the foliage is simpler and more open than the photo's; chain not shown.
 8. build.py and pictures stay out of git. The comparison chain is masked above the bail in the judging copy of the photo.
+New card, round 7: 0 of 3 (foliage and stem again). Stopped; needs a larger photo of the face.
