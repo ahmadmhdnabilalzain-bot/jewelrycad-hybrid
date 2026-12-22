@@ -19,4 +19,6 @@
 - **Tried, did not work:** faceted pyramid head; open-frame and straight flat scales; round-edge radius 0.6 on the head (stones dropped near the nose); a jaw facet flush with the head side (buried, no stone fits).
 - **Open:** jaw facet under the head (at most 1 stone so far); the stone count check still reads 160 +-32 and will FAIL at about 359. A new reading needs a count from the photo stated openly, not fitted to the build (rough estimate: 165 visible, about 330 whole ring, hidden half assumed).
 - **Next step:** finish the jaw, full build with checks on, sign off (castable, detail gate, crevices), then hand over for judging. Old camera kept: a refit should come with a rebuild under it.
+- **21:00:** full round-four build: 365 stones (0.9x324, 0.8x41), cover 53 %, 10.7 g; NOT castable on two places: one V cut of 0.07 mm (printer limit 0.10 to 0.13) and one wall of 0.35 mm (wax casting needs 0.4). 11 crevices under 0.06 mm listed by the pavé report. Lightweight not attempted by the tool while the standard fails.
+- **Now:** testing `crevices.close` over the whole piece plus a small pad on the thin wall; then a full rebuild, `stones_compare` on every traceable field, lightweight.
 - **Running:** helper "jeweller" of session 16, worktree of this branch. The build script is outside git by rule; without it, start from the photo and `engine/bench/scales.py`.
