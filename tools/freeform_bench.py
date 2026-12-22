@@ -83,18 +83,21 @@ def picture(sketch, body, path: Path, title: str) -> None:
 
 
 def check_stl(path: Path, bodies: int) -> dict:
-    """The delivered file read back: closed, the named number of bodies, castability."""
+    """The delivered file read back: closed, no pinch edge (engine/export.py), the named number of bodies,
+    castability."""
     import castability
+    import export
     import trimesh
     mesh = trimesh.load(str(path), force="mesh")
     mesh.merge_vertices()
+    pinches = len(export.pinch_edges(mesh))
     solid = castability.exact_solid(mesh.triangles)
     closed = bool(mesh.is_watertight and mesh.is_winding_consistent)
     found = len(solid.decompose()) if solid is not None else 0
     rep, _ = castability.analyse(path, max_points=1_200_000)
     checks = {k: {"verdict": v["verdict"], "reasons": v.get("reasons", [])[:3]} for k, v in rep["checks"].items()}
-    return {"closed": closed, "bodies_read": found, "bodies_wanted": bodies, "castability": rep["verdict"],
-            "checks": checks, "ok": closed and found == bodies}
+    return {"closed": closed, "pinch_edges": pinches, "bodies_read": found, "bodies_wanted": bodies, "castability": rep["verdict"],
+            "checks": checks, "ok": closed and not pinches and found == bodies}
 
 
 def run_one(pid: str, folder: Path, out: Path) -> None:
@@ -149,7 +152,7 @@ def table(out: Path) -> str:
             continue
         b, s = r["build"], r["stl"]
         bad = ",".join(k for k, v in s["checks"].items() if v["verdict"] == "fail")
-        rows.append(f"| {pid} | {r['kind']} | {'closed' if s['closed'] else 'OPEN'} | {s['bodies_read']}/"
+        rows.append(f"| {pid} | {r['kind']} | {'closed' if s['closed'] and not s['pinch_edges'] else 'OPEN'} | {s['bodies_read']}/"
                     f"{s['bodies_wanted']} | {s['castability']}{' (' + bad + ')' if bad else ''} | "
                     f"{b['max_from_sketch_mm']} ({b['p99_from_sketch_mm']}) | {r['build_s']} | {r['build_peak_gb']} |")
     return "\n".join(rows)
