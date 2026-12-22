@@ -26,6 +26,7 @@ everything:                    # said for every piece
     - engine/bench/tidy.py
     - engine/bench/even_skin.py
     - engine/bench/facets.py
+    - engine/bench/detail_report.py
     - engine/bench/cuts.py
   versions:
     - engine/bench/versions.py
