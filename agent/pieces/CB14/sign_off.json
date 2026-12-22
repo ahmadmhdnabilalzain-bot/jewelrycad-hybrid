@@ -1,0 +1,576 @@
+{
+ "castable": true,
+ "failing": [],
+ "notes": [
+  "casting: flow: 6 masses need their own feeder (0 severe)"
+ ],
+ "grams": 26.679,
+ "findings": [],
+ "remarks": [],
+ "faces": 748176,
+ "size_mm": [
+  21.91,
+  16.33,
+  21.88
+ ],
+ "stone_plan": {
+  "stone_type": null,
+  "cast_in_place": false,
+  "rows": [],
+  "problems": [],
+  "steps": [],
+  "notes": []
+ },
+ "files": {
+  "stl": "CB14_ring_US7.04_18W_v1_mm.stl",
+  "3dm": "CB14.3dm",
+  "pdf": "CB14_spec.pdf",
+  "manifest": "CB14_manifest.json"
+ },
+ "machines": {
+  "measures": {
+   "wall": {
+    "mm": 1.21,
+    "at": [
+     -0.1,
+     0.76,
+     8.67
+    ]
+   },
+   "wire": {
+    "mm": 1.305,
+    "at": [
+     0.44,
+     -4.43,
+     8.66
+    ]
+   },
+   "gap": null,
+   "detail": null,
+   "spot": {
+    "mm": 1.104,
+    "at": [
+     -2.28,
+     7.92,
+     11.15
+    ]
+   },
+   "size_mm": [
+    21.91,
+    16.33,
+    21.88
+   ]
+  },
+  "printers": {
+   "asiga_max_x27": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "asiga_pro4k": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "formlabs_form4": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "formlabs_form3": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "dws_xfab": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "solidscape_s300": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured",
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire"
+    ]
+   },
+   "mjp_2500w": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured",
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire"
+    ]
+   },
+   "asiga_max2_62": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "b9_core_xl": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "flashforge_wj530": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured",
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire"
+    ]
+   }
+  },
+  "casting_process": {
+   "resin": {
+    "answer": "yes",
+    "why": [],
+    "risks": []
+   },
+   "wax": {
+    "answer": "yes",
+    "why": [],
+    "risks": []
+   }
+  },
+  "casters": {
+   "indutherm_vc500": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "maker: optional HSC for treated stones at low mould temperature; no limits given"
+   },
+   "schultheiss_vpc100": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source for this model (VPC pure page: low casting temperature supports stone casting)"
+   },
+   "topcast_tvc5d": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "galloni_g5": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "flask size not fully published",
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "yasui_k2": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "maker: mentions stone-set flasks without metal leakage; no limits given"
+   },
+   "italimpianti_fim10": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "flask size not fully published",
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "neutec_j2r": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum",
+    "stone_in_place": "no source"
+   },
+   "alexmakina_vacuum": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "hasung_vpc": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "superbmelt_dm2": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   }
+  }
+ },
+ "weight": {
+  "cast_g": 26.679,
+  "stones_g": 0.0,
+  "total_g": 26.679,
+  "polished_g": 26.079,
+  "polished_g_range": [
+   25.879,
+   26.279
+  ],
+  "melt_g": [
+   53.358,
+   58.694
+  ]
+ },
+ "lightweight": {
+  "castable": true,
+  "failing": [],
+  "notes": [
+   "casting: flow: 2 masses need their own feeder (0 severe)"
+  ],
+  "grams": 21.46,
+  "findings": [],
+  "remarks": [],
+  "faces": 733452,
+  "size_mm": [
+   21.91,
+   16.33,
+   21.88
+  ],
+  "stone_plan": {
+   "stone_type": null,
+   "cast_in_place": false,
+   "rows": [],
+   "problems": [],
+   "steps": [],
+   "notes": []
+  },
+  "files": {
+   "stl": "CB14_ring_US7.04_18W_v1_mm.stl",
+   "3dm": "CB14.3dm",
+   "pdf": "CB14_spec.pdf",
+   "manifest": "CB14_manifest.json"
+  },
+  "machines": {
+   "measures": {
+    "wall": {
+     "mm": 1.16,
+     "at": [
+      3.49,
+      -0.03,
+      8.68
+     ]
+    },
+    "wire": {
+     "mm": 1.229,
+     "at": [
+      1.21,
+      -4.28,
+      8.68
+     ]
+    },
+    "gap": null,
+    "detail": null,
+    "spot": {
+     "mm": 1.005,
+     "at": [
+      -4.51,
+      7.59,
+      11.16
+     ]
+    },
+    "size_mm": [
+     21.91,
+     16.33,
+     21.88
+    ]
+   },
+   "printers": {
+    "asiga_max_x27": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured"
+     ]
+    },
+    "asiga_pro4k": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured"
+     ]
+    },
+    "formlabs_form4": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured"
+     ]
+    },
+    "formlabs_form3": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured"
+     ]
+    },
+    "dws_xfab": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured"
+     ]
+    },
+    "solidscape_s300": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured",
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire"
+     ]
+    },
+    "mjp_2500w": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured",
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire"
+     ]
+    },
+    "asiga_max2_62": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured"
+     ]
+    },
+    "b9_core_xl": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured"
+     ]
+    },
+    "flashforge_wj530": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured",
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire"
+     ]
+    }
+   },
+   "casting_process": {
+    "resin": {
+     "answer": "yes",
+     "why": [],
+     "risks": []
+    },
+    "wax": {
+     "answer": "yes",
+     "why": [],
+     "risks": []
+    }
+   },
+   "casters": {
+    "indutherm_vc500": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "maker: optional HSC for treated stones at low mould temperature; no limits given"
+    },
+    "schultheiss_vpc100": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source for this model (VPC pure page: low casting temperature supports stone casting)"
+    },
+    "topcast_tvc5d": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "galloni_g5": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "flask size not fully published",
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "yasui_k2": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "maker: mentions stone-set flasks without metal leakage; no limits given"
+    },
+    "italimpianti_fim10": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "flask size not fully published",
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "neutec_j2r": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum",
+     "stone_in_place": "no source"
+    },
+    "alexmakina_vacuum": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "hasung_vpc": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "superbmelt_dm2": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    }
+   }
+  },
+  "weight": {
+   "cast_g": 21.46,
+   "stones_g": 0.0,
+   "total_g": 21.46,
+   "polished_g": 20.977,
+   "polished_g_range": [
+    20.816,
+    21.138
+   ],
+   "melt_g": [
+    42.92,
+    47.212
+   ]
+  },
+  "saved_pct": 19.6
+ },
+ "estimate_sources": {
+  "polished_g": "estimate: cast less 1.5-3 % lost in filing and polishing (casting_rules.csv cast.finish.loss_polish, low confidence)",
+  "melt_g": "estimate: piece plus sprue and button of 1.0-1.2 x its weight, which return to stock (vs_designer_files.csv vs.tree_volume, low confidence)"
+ },
+ "judged": {
+  "same_piece": false,
+  "worst_difference": "The engraved leaves and scroll centres are soft, lumpy and merged instead of separate, smooth, crisply cut overlapping acanthus lobes.",
+  "by": "by hand, not the product's judge"
+ }
+}

@@ -138,7 +138,7 @@ def main():
         check(H.seat_cutter(sh, L, W, depth=3).volume() > 0, f"{sh}: a seat")
     # 2-3: claw heads and bezels
     want = {"pear": 5, "marquise": 6, "heart": 5, "trillion": 3, "cushion": 4, "emerald": 4, "princess": 4, "radiant": 4,
-            "asscher": 4, "baguette": 4}
+            "asscher": 4, "baguette": 4, "lozenge": 4}
     for sh in H.SHAPES:
         L, W = (6.0, 6.0) if sh in (*H.SQUARE, "princess", "heart", "trillion") else (9.0, 6.0) if sh == "pear" else (8.0, 6.0)
         if sh != "cabochon":

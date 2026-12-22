@@ -184,7 +184,8 @@ class Claw:
 # the claw counts each cut is held with (the trade's heads: bench_setting prong_count, CONVENTIONS §3)
 CLAW_COUNTS = {"round": tuple(range(3, 13)), "oval": (4, 6, 8), "cushion": (4, 6, 8), "pear": (3, 4, 5, 6, 7),
                "marquise": (4, 6, 8), "heart": (3, 5, 6), "trillion": (3, 6), "princess": (4, 6, 8),
-               "emerald": (4, 6, 8), "radiant": (4, 6, 8), "asscher": (4, 8), "baguette": (4, 6)}
+               "emerald": (4, 6, 8), "radiant": (4, 6, 8), "asscher": (4, 8), "baguette": (4, 6),
+               "lozenge": (4,)}
 SIX_FROM_LW = 1.2  # six claws on a cornered stone: its corners and the middles of its long sides, on a long one only
 V_ARM = 1.1        # a V claw's arms run this far along the outline each way, x the claw's diameter
 
@@ -207,7 +208,7 @@ def claw_layout(shape: str, L: float, W: float, n: int | None = None, double: bo
                 v_tips: bool = False, d: float | None = None) -> list[Claw]:
     """Where the claws hold each cut: evenly round a round; on an oval's and a cushion's diagonals; on the corners of a
     cornered cut (tabs; a V on a princess), two a corner for eight, the long sides' middles for six; a V on every point
-    of a pear, marquise, heart and trillion and round claws between. double: a pair in place of every claw but the Vs ("alternate": of every
+    of a pear, marquise, heart, trillion and lozenge and round claws between. double: a pair in place of every claw but the Vs ("alternate": of every
     second one, a crown's: single claws on the axes, pairs between).
     compass: four claws at the ends of the axes instead of the diagonals. v_tips: a V on every corner. d: claw Ø."""
     n = claw_count(shape, L, W, n)
@@ -247,6 +248,8 @@ def claw_layout(shape: str, L: float, W: float, n: int | None = None, double: bo
                  "marquise": {4: (90, 270), 6: (60, 120, 240, 300), 8: (50, 90, 130, 230, 270, 310)},
                  "heart": {3: (125, 235), 5: (65, 140, 220, 295), 6: (65, 140, 180, 220, 295)}}[shape][n]
         got = [facing(0, "v")] + ([facing(180, "v")] if shape == "marquise" else []) + [facing(t) for t in sides]
+    elif shape == "lozenge":
+        got = [facing(t, "v") for t in (0, 90, 180, 270)]
     elif shape == "trillion":
         got = [facing(t, "v") for t in (0, 120, 240)] + ([facing(t) for t in (60, 180, 300)] if n == 6 else [])
     else:

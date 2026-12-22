@@ -35,6 +35,7 @@ import trimesh
 from scipy.spatial import cKDTree
 
 import design_spec
+import rays
 import seat_rules
 import seats
 import stone_policy as S
@@ -831,9 +832,10 @@ def skin_between(metal, st) -> np.ndarray:
     return out
 
 
-def plate_under(metal, st, n_dir: int = 6) -> np.ndarray:
+def plate_under(metal, st, n_dir: int = 6, reach: float = 4.0) -> np.ndarray:
     """Metal under each seat (#67: plate ≥ 0.40 under every seat): along the seat axis at n_dir points just
-    outside the through-hole, from the seat cone down to the first air; the minimum per stone."""
+    outside the through-hole, from the seat cone down to the first air; the minimum per stone.
+    NaN: no metal there, or metal without an end within `reach`."""
     fr = st.meta["seat_frames"]
     hole = st.meta.get("hole_d") or 0.45 * st.stone_d
     sizes = st.meta.get("sizes") or [st.stone_d] * len(fr)
@@ -845,7 +847,7 @@ def plate_under(metal, st, n_dir: int = 6) -> np.ndarray:
             d.append(-f[:3, 2])
             own.append(i)
     out = np.full(len(fr), np.nan)
-    for k, iv in enumerate(sp.metal_intervals(metal, np.array(o), np.array(d), reach=4.0)):
+    for k, iv in enumerate(sp.metal_intervals(metal, np.array(o), np.array(d), reach=reach)):
         if iv:
             t = iv[0][1] - iv[0][0]
             i = own[k]
@@ -1077,12 +1079,12 @@ SCOOP = {
 }
 
 
-def _wrist_faces(tm, frame, man):
+def _wrist_faces(tm, frame):
     """lighten.classify_faces, plus every face the wrist sees: facing the axis, with no metal between it and
     the axis. CB21's cuff head sits outside the bore radius (inner face at R 28.0 against the bore's 25.5),
     and its Tripo inner face is bumpy, so the bore tolerance of 0.3 conceals only 5 % of the head."""
     import lighten as LG
-    concealed, side = LG.classify_faces(tm, frame, man)
+    concealed, side = LG.classify_faces(tm, frame)
     if frame.kind != "ring":
         return concealed, side
     c, n = tm.triangles_center, tm.face_normals
@@ -1093,9 +1095,8 @@ def _wrist_faces(tm, frame, man):
     cand = np.flatnonzero(~concealed & (np.einsum("ij,ij->i", n, inward) > 0.5) & (r < frame.radius + 6.0))
     if len(cand):
         o = c[cand] + 0.02 * inward[cand]
-        # any metal on the segment to the axis hides the face from the wrist (the band's far side lies beyond
-        # it); manifold's segment cast, as classify_faces does (trimesh's ray test on 880 k faces took 14 GB)
-        blocked = np.array([bool(man.ray_cast(p, p + rr * d)) for p, d, rr in zip(o, inward[cand], r[cand])])
+        # any metal on the segment to the axis hides the face from the wrist; the band's far side lies beyond it
+        blocked = rays.first_hit(tm, o, inward[cand])[0] < r[cand]
         concealed[cand[~blocked]] = True
     return concealed, side & ~concealed
 

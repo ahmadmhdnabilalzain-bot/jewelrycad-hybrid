@@ -1,0 +1,12 @@
+SAME | main | ring outline and proportions | round band drawn up to a narrow neck under a small, tall crown head | same silhouette, band size and head size and position
+SAME | main | band | plain flat band with square edges and a flat inner face, even width round the bottom | same flat section, width and sharp edges
+SAME | main | shoulders | band sweeps inward in a smooth S-curve on both sides and runs into the sides of the basket | same sweep and same meeting point on the head
+SAME | main | crown head layout | open crown of claws flaring up and out around an empty seat, no stone | same open flared crown, no stone, same claw positions
+SAME | main | forked claws with twin ball tips | Y-shaped arms ending in paired beads at rear left, rear right, front left and front right | four forked arms with paired beads in the same places
+WEAK | minor | forked arm surfaces | smooth tubular branches with a clean split at each fork | branches lumpy and pinched, forks and crossings partly fused, especially inside the basket
+SAME | minor | left and right outer claws | one curved rod with a rounded tip at each far side of the crown | same rods, place, curve and rounded tips
+SAME | minor | rear centre claw | upright rod with rounded tip and a raised collar band partway down | upright rod with rounded tip and collar in the same place
+WEAK | main | front centre claw | straight, smooth, even cylinder with a domed tip and a clear step or ring at its foot | rod is swollen and uneven with a bent, loop-like face (in polish it reads almost as an oval ring with a groove down the middle), and its foot merges into the lattice with no clean step
+WEAK | minor | lower basket lattice | crisp crossing struts and curved loops under the claws, each strut distinct, with small gaps between them | same crossing pattern but thicker, softer and blobby at the joints, so the struts separate less clearly
+SAME | minor | base ring and openings | small collar ring closing the bottom of the basket, with a small see-through window just above it | base ring and see-through window in the same place
+WORST: rebuild the front centre claw as a straight, smooth, even-diameter cylinder with a domed tip and a distinct step at its foot.

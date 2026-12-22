@@ -762,12 +762,12 @@ def collet_setting(stone_d: float, surface_frame: np.ndarray, height: float = RU
 # (engine/export.py's gem solids use the same frame).
 
 FANCY_SHAPES = ("round", "oval", "pear", "marquise", "cushion", "princess", "emerald", "radiant", "asscher",
-                "heart", "baguette")
+                "heart", "baguette", "lozenge")
 # Pavilion depth / W, relative to the round brilliant's 0.431 (engine/export.py CUTS: princess 0.60, cushion
-# 0.50, emerald and asscher 0.47, radiant 0.49, baguette 0.45, oval/pear/marquise 0.43). Heart follows pear.
+# 0.50, emerald and asscher 0.47, radiant 0.49, baguette 0.45, oval/pear/marquise 0.43, lozenge 0.36). Heart follows pear.
 PAVILION_REL = {"round": 1.0, "oval": 0.998, "pear": 0.998, "marquise": 0.998, "heart": 0.998,
                 "cushion": 1.16, "princess": 1.392, "radiant": 1.137, "emerald": 1.090, "asscher": 1.090,
-                "baguette": 1.044}
+                "baguette": 1.044, "lozenge": 0.835}
 CORNER_CUT = {"princess": 0.02, "radiant": 0.10, "emerald": 0.15, "asscher": 0.20, "baguette": 0.0}  # corner chamfer / W
 GALLERY = {
     # Openings in the basket wall, as a fraction of the stone width; the corner posts between them
@@ -823,6 +823,8 @@ def stone_outline(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
         half = np.r_[flank, lobe]                     # point, flank, lobe, cleft
         q = np.r_[half, half[-2:0:-1] * [1, -1]]
         p = (q - (q.min(0) + q.max(0)) / 2) / np.ptp(q, axis=0) * [L, W]
+    elif shape == "lozenge":  # a rhombus: its points on the axes, four straight sides between them
+        p = np.array([(a, 0.0), (0.0, b), (-a, 0.0), (0.0, -b)])
     elif shape == "cushion":
         e = 0.5
         p = np.c_[a * np.sign(c) * np.abs(c) ** e, b * np.sign(s) * np.abs(s) ** e]
@@ -921,7 +923,8 @@ def fancy_seat(shape: str, L: float, W: float, seat_frame: np.ndarray, depth: fl
 
 # --- A single stone set into an AI form (centre, side, accent) --------------------------------------
 
-SEATED_SHAPES = FANCY_SHAPES + ("cabochon",)
+# cuts seated from a photo's reading: their sizes snap to the trade's (calibrated_sizes.csv), which has none for a lozenge
+SEATED_SHAPES = tuple(s for s in FANCY_SHAPES if s != "lozenge") + ("cabochon",)
 CABOCHON_IN_BEZEL = 0.33  # BZ-015: about a third of a cabochon's height sits inside its bezel
 RIM_BELOW = 1.0           # mm the rim goes under the seat plane, to fuse with the form
 HELD_RING = 0.15          # mm outside the outline where the metal that holds the stone is looked for

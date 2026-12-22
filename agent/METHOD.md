@@ -36,9 +36,11 @@ it asks for more, build what the photo shows.
 | Scrolls, vines, openwork, wire heads, plain bands | `bench.wires`: trace the middle lines, one filleted solid |
 | Prongs, bezels, channels, pavé, halos | `engine/seats.py`, `engine/cad/heads.py`, `rows.py`, `clusters.py`: exact CAD, never traced |
 | Shanks with a profile, signets, cathedral shoulders | `engine/cad/shanks.py` |
-| Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); by your own strokes, `bench.forms` and `bench.figure` ([page](skills/figures.md)); a plain leaf or petal: `engine/cad/sculpt.py` |
+| Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); by your own strokes, `bench.forms` and `bench.figure` ([page](skills/figures.md)); a plain leaf or petal: `engine/cad/sculpt.py`; crisp petals that carry pavé inside a polished rim: `bench.trays` ([page](skills/petals.md)) |
 | Stones set before or after casting | after, unless the order says before: [page](skills/stones.md); the sign-off refuses seats cut for the other way |
-| Relief, engraving, lettering, texture | `engine/cad/ornaments.py`, `surface_detail.py` |
+| Raised or sunk letters, crossed strokes, rim, trench and medallion | `bench.relief` ([page](skills/relief.md)) |
+| A museum piece seen from several sides; a traced sheet with openings | `bench.views`, `bench.prism` ([page](skills/museum_views.md)) |
+| Repeating relief, engraving, texture | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
 | Enamel, onyx, mother-of-pearl laid in; white or black plated fields; coloured stones | cut the cell in the metal, then `Piece.fills`, `Piece.plated`, `Stone(material='emerald')`: `bench.finish` draws them and tells the factory |
 | Round bars free in space: prong baskets, galleries, cages, hooks, posts | `bench.rods` |
@@ -56,7 +58,9 @@ each layer:
 1. `look.wires_over`: do the red edges run on the wire's real edges in the photo?
 2. `look.outline` and `bench.edges.compare` (lines of the photo missing from the build, and lines too many): red is missing metal, blue is too much. Find the cause of each patch larger than a wire's width.
 3. `look.render` from the photo's camera, beside the photo: what lies over what? The numbers do not see a scroll that has
-   sunk into the band. That mistake passed every gate on the first ring.
+   sunk into the band. That mistake passed every gate on the first ring. `room='tent'` when the photo is bright all round
+   (`look.photo_room` tells): in dark studio light the same good surface looks harder and rougher than the photo's. Look in
+   both: 'studio' shows every bump, 'tent' shows the likeness.
 4. The free views: does every wire end where a jeweller would end it? Does anything float, or cross through?
 
 Correct the trace or the construction, never the picture. Stop looking for more only when two rounds change nothing.
@@ -71,6 +75,10 @@ Every note that stays is explained in words the caster understands.
 
 STL, 3DM, spec sheet, the side-by-side sheet, and a short page: what was built, what was decided for hidden sides, what
 was changed for casting and why. Someone who did not build the piece compares it with the photo.
+
+**Castable is half of it.** Three readers who did not build the piece grade it by the card of `agent/JUDGE.md`
+(`bench.judging.pack` makes their pictures and text, `tally` applies the rule); two readings must pass. Until then the piece is not finished: take their worst difference first, change the construction (not the
+picture), sign off again. Give up only after two rounds that brought no gain, and hand over with the difference named.
 
 **Stop and report, never deliver,** when: a check fails that the design itself causes, two elements of the photo cannot be
 told apart, a stone has no safe seat, or the hour is nearly used. Say which, with the picture.

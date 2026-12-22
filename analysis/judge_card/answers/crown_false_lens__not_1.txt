@@ -1,0 +1,12 @@
+SAME | main | ring outline and proportions | rounded band, wide at the bottom, sides drawing in to a narrow neck under the head | same outline, width and inner opening
+SAME | main | band section and edges | plain flat rectangular band with broad flat side face and sharp edges, no decoration | same flat plain band with sharp edges
+SAME | minor | shoulders | band edges sweep in an S-curve and run up into the sides of the head | same S-curve and junction
+WRONG | main | head size relative to band | large crown head: about 43% of the ring's overall width across the outer prong tips, rising well above the shoulders | visibly smaller head, about 37% of the ring's width and roughly 12% shorter, so it looks undersized on the same band
+SAME | main | prong count and layout | crown of claws around an empty seat (no stone): single prongs at back, front, far left and far right, paired bead tips on the four diagonals | same arrangement and count, no stone
+WEAK | minor | bead prong tips | full round balls, each clearly separated from its neighbour and its stem | balls present, but smaller and softer, with the pairs running together
+WEAK | main | split rear diagonal arms | two thick forked arms forming a deep V, with crisp waisted, ridged modelling and clear gaps between them | same forked V, but thinner and smoother, with shallower waists and the parts merging at the centre
+WEAK | main | front centre prong | long, thick, straight round post with a domed ball end, standing clear in front of the head from a distinct looped base | shorter, narrower oval drop shape, without a clear straight shaft and separate ball end, blending into the loops below
+SAME | minor | rear centre prong | upright straight post with a ball tip and a flat collar band partway up | same post, tip and collar
+WEAK | main | interwoven lower basket | curved wires crossing at the front into distinct rounded loops, with flat angled struts at the sides, each strand readable | same crossing design, but small, lumpy and fused, so the strands are hard to follow
+WRONG | minor | front opening in the basket base | a clear see-through window under the front loop, framed by straight bars above the bottom rim | from the photo's view it is closed up or reduced to dark crevices; no see-through window reads (a small angular opening shows only from the straight front view)
+WORST: enlarge the whole head by about 15% (outer prong-tip span and height) against the unchanged band, then open up and separate the basket strands at the new size.

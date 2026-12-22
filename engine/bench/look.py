@@ -3,6 +3,7 @@
     over = outline(photo, cam, metal)                  # {'overlap': .., 'image': ..}: red = missing, blue = too much
     views = render(metal, gems, cam, out_dir)          # {'photo': png, 'top': png, 'side': png, 'back': png, ...}
     sheet(photo, views).save('sheet.png')              # photo | build | free views
+    raking(metal, cam, out_dir)                        # relief under a low light: is it as deep as the photo's?
 
 The free views show what the photo cannot: a wire that floats, a scroll sunk into the band, a joint that is not one.
 Blender draws them (found as engine/render.py finds it). These are working pictures; customer pictures come from render.py.
@@ -21,8 +22,13 @@ from PIL import Image, ImageDraw
 from . import finish
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'render' / 'bench_look.py'
+RAKING_DEG = 15              # a wall's shadow is then 3.7 times as wide as the wall is high
+MATT_LIGHTS = {'matt, light from the upper left': 10.5, 'matt, light from the lower right': 4.5}      # o'clock in the picture
 VIEWS = ('photo', 'front', 'top', 'side', 'back', 'under')
 TIMEOUT_S = 600
+ROOMS = ('studio', 'tent')
+DARK, TENT_DARK_SHARE = 90, 0.05        # a photo in a light tent: under this share of the piece is darker than 90 of 255
+MATT = 0.5
 
 
 def silhouette(cam, mesh: trimesh.Trimesh, width: int = 1000) -> np.ndarray:
@@ -74,9 +80,14 @@ def gems(stones) -> list[trimesh.Trimesh]:
 
 
 def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', views=VIEWS, size: int = 900,
-           samples: int = 24, extras=()) -> dict[str, Path]:
+           samples: int = 24, extras=(), light: dict | None = None, box=None, room: str = 'studio') -> dict[str, Path]:
     """gems: trimeshes in place (`gems`). extras: more bodies in place, (name for finish.material, trimesh): bought parts,
-    enamel, plated areas. Raises with Blender's own words when it fails."""
+    enamel, plated areas. light: see `raking`. box: (lo, hi) corners in mm that the free views show instead of the whole
+    piece. room: what the metal mirrors, 'studio' (dark and light, shows every bump) or 'tent' (white all round, as in most
+    shop photos): take the photo's kind for the picture a judge holds beside it. Raises with Blender's own words when it
+    fails."""
+    if room not in ROOMS:
+        raise ValueError(f'room {room!r}: one of {ROOMS}')
     from render import SCENE_SCRIPT, find_blender
     out_dir = Path(out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -92,9 +103,12 @@ def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', v
         for i, ((name, smooth), meshes) in enumerate(by_look.items()):
             trimesh.util.concatenate(meshes).export(f'{tmp}/{i}.stl')
             bodies.append({'stl': f'{tmp}/{i}.stl', 'smooth': smooth, 'material': finish.material(name)})
-        bounds = np.array([m.bounds for m in (metal, *(m for _, m in extras))])
+        if light:                                                              # a mirror shows the room, not its relief
+            for body in bodies:
+                body['material'] = body['material'] | {'Roughness': MATT}
+        bounds = np.array([box] if box is not None else [m.bounds for m in (metal, *(m for _, m in extras))], float)
         job = {'bodies': bodies, 'camera': cam.to_dict(), 'views': list(views), 'size': size, 'samples': samples,
-               'out': str(out_dir), 'bounds': [bounds[:, 0].min(0).tolist(), bounds[:, 1].max(0).tolist()]}
+               'light': light, 'room': room, 'out': str(out_dir), 'bounds': [bounds[:, 0].min(0).tolist(), bounds[:, 1].max(0).tolist()]}
         Path(f'{tmp}/look.json').write_text(json.dumps(job), encoding='utf-8')
         args = [str(SCRIPT) if a == str(SCENE_SCRIPT) else a for a in cmd]
         r = subprocess.run([*args, f'{tmp}/look.json'], capture_output=True, text=True, timeout=TIMEOUT_S, check=False)
@@ -104,7 +118,30 @@ def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', v
     return made
 
 
-def _white(im) -> Image.Image:
+def raking(metal: trimesh.Trimesh, cam, out_dir, clock: float = 10.5, above_deg: float = RAKING_DEG, views=('photo', 'top'),
+           **more) -> dict[str, Path]:
+    """The metal, matt, under one low light: every wall throws a shadow as wide as its height / tan(above_deg), so relief that
+    is flat looks flat. Hold it beside the photo. clock: the hour the light comes from in the picture (12 = from above, 3 =
+    from the right); above_deg: its height over the picture's plane, so look square on to the face (`top`)."""
+    if not 0 < above_deg < 90:
+        raise ValueError(f'light {above_deg} degrees over the face: between 0 and 90')
+    return render(metal, [], cam, out_dir, views=views, light={'clock': clock, 'above_deg': above_deg}, **more)
+
+
+def matt(piece, out_dir, size: int = 900) -> dict[str, Path]:
+    """The finished piece from the photo's camera as matt metal, under each of MATT_LIGHTS: what its relief is, not what a
+    mirror makes of it. Stones and bought parts are drawn too."""
+    from .piece import as_photographed
+    p, made = as_photographed(piece), {}
+    for name, clock in MATT_LIGHTS.items():
+        shot = render(p.metal, gems(p.stones), p.camera, Path(out_dir) / name, p.order.colour, views=('photo',), size=size,
+                      extras=[*p.fills, *((p.order.colour, f) for _, f in p.findings)],
+                      light={'clock': clock, 'above_deg': RAKING_DEG})
+        made[name] = shot['photo']
+    return made
+
+
+def on_white(im) -> Image.Image:
     im = (im if isinstance(im, Image.Image) else Image.open(im)).convert('RGBA')
     bg = Image.new('RGBA', im.size, (255, 255, 255, 255))
     bg.alpha_composite(im)
@@ -119,7 +156,7 @@ def sheet(photo, views: dict, width: int = 2000) -> Image.Image:
     d = ImageDraw.Draw(out)
 
     def put(im, box, title):
-        im = _white(im)
+        im = on_white(im)
         k = (box[2] - 20) / max(im.size)
         im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
         out.paste(im, (box[0] + (box[2] - im.width) // 2, box[1] + 48))
@@ -131,18 +168,30 @@ def sheet(photo, views: dict, width: int = 2000) -> Image.Image:
     return out
 
 
+def photo_room(photo) -> str:
+    """The kind of light a cut-out photo was taken in: 'tent' where next to nothing on the piece is dark, else 'studio'.
+    A photo that is not cut out cannot tell (its background counts as metal): 'studio'."""
+    from .camera import photo_mask
+    im = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    if 'A' not in im.getbands():
+        return 'studio'
+    brightest = np.asarray(im.convert('RGB')).max(-1)[photo_mask(im)]
+    return 'tent' if (brightest < DARK).mean() < TENT_DARK_SHARE else 'studio'
+
+
 def beside_photo(photo, piece, out_dir, views=VIEWS, size: int = 900) -> tuple[Image.Image, dict]:
     """The side-by-side sheet of a finished piece (bench.piece.Piece) and its pictures by name. First the piece as it lies
-    in the photo, then the delivered metal from the free views; bought parts are drawn, they are part of the piece."""
+    in the photo and in its kind of light, then the delivered metal from the free views; bought parts are drawn, they are
+    part of the piece."""
     from .piece import as_photographed
     colour, out_dir = piece.order.colour, Path(out_dir)
 
-    def draw(p, which):
+    def draw(p, which, room='studio'):
         if not which:
             return {}
         plain, plated = finish.areas(p.metal, p.plated)
         return render(plain, gems(p.stones), p.camera, out_dir, colour, views=which, size=size,
-                      extras=[*plated, *p.fills, *((colour, f) for _, f in p.findings)])
-    made = draw(as_photographed(piece), [v for v in views if v == 'photo'])
+                      extras=[*plated, *p.fills, *((colour, f) for _, f in p.findings)], room=room)
+    made = draw(as_photographed(piece), [v for v in views if v == 'photo'], photo_room(photo))
     made |= draw(piece, [v for v in views if v != 'photo'])
     return sheet(photo, made), made

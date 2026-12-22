@@ -518,6 +518,20 @@ def _unique_rows_first(K):
     return np.unique(key, return_index=True)[1]
 
 
+BALL_HITS = 4_000_000       # samples in one batch of balls: each is a Python int until it is counted, about 40 bytes
+
+
+def _ball_batches(tree, centres, radii):
+    """Slices of the balls that hold at most BALL_HITS samples together. By number of balls alone one batch of a big finely
+    sampled piece filled 8 GB: a 3 mm ball holds thousands of samples where a wire's holds twenty."""
+    held = np.cumsum(tree.query_ball_point(centres, radii, workers=-1, return_length=True))
+    a = 0
+    while a < len(held):
+        b = max(a + 1, int(np.searchsorted(held, (held[a - 1] if a else 0) + BALL_HITS, side='right')))
+        yield slice(a, b)
+        a = b
+
+
 def local_thickness(P, C, R, spacing, tree=None, return_owner=False):
     """Section thickness at each sample = 2 × the largest medial ball whose surface passes within
     δ = min(0.5 r, 0.25) of the sample. δ lets edge rounds and square corners read the thickness of the section
@@ -537,13 +551,13 @@ def local_thickness(P, C, R, spacing, tree=None, return_owner=False):
     sel = order[np.sort(first)]
     sel = sel[R[sel] > 0.6 * spacing[sel]]
     rad = R[sel] + np.minimum(0.5 * R[sel], 0.25)
-    for a in range(0, len(sel), 20000):
-        idx = tree.query_ball_point(C[sel[a:a + 20000]], rad[a:a + 20000], workers=-1)
+    for batch in _ball_batches(tree, C[sel], rad):
+        idx = tree.query_ball_point(C[sel[batch]], rad[batch], workers=-1)
         lens = np.fromiter((len(j) for j in idx), int, len(idx))
         if not lens.sum():
             continue
         js = np.fromiter(itertools.chain.from_iterable(idx), np.int64, int(lens.sum()))
-        bi = np.repeat(sel[a:a + 20000], lens)
+        bi = np.repeat(sel[batch], lens)
         np.maximum.at(T, js, 2 * R[bi])
         win = 2 * R[bi] >= T[js]
         owner[js[win]] = bi[win]
@@ -608,8 +622,8 @@ def sample_graph(F, k=10):
     from scipy.sparse import coo_matrix
     P, N, L, S = F['P'], F['N'], F['L'], F['S']
     d, j = F['tree'].query(P, k=k + 1, workers=-1)
-    i = np.repeat(np.arange(len(P)), k)
-    j, d = j[:, 1:].ravel(), d[:, 1:].ravel()
+    i = np.repeat(np.arange(len(P), dtype=np.int32), k)        # 32 bits: 33 M edges of a big piece are 1 GB in 64
+    j, d = j[:, 1:].astype(np.int32).ravel(), d[:, 1:].ravel()
     ok = (j < len(P))
     i, j, d = i[ok], j[ok], d[ok]
 

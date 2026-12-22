@@ -1,0 +1,10 @@
+1. State: castable by the sign-off on the written files, nothing failing. The look still differs from the photo (lines 7 to 9); it was not carried to two rounds without change.
+2. Machines: five of ten pattern machines say yes (Formlabs Form 4, DWS XFAB, Solidscape S300, ProJet MJP 2500W, Flashforge WaxJet 530). All ten casting machines say yes, but only from printed resin; wax is refused for fine wire. So the real routes are Form 4 or XFAB. The thinnest wire sits right at the resin limit.
+3. Crevices: the neck scales and the collet were reopened, the head's scale lines made wider and shallower. Narrow lines under 0.13 mm remain in the heads, so the 62 and 65 micron printers still say no. The full crevice list was not run again on the final metal. Filling them with small balls was tried and thrown away: it ruined the scales.
+4. Counted on the photo: 26 stones, per head 1 dark rhombus, 9 small rounds behind it, 1 in the V before it, 2 eyes. The lower eye shows only edge-on, so it is partly inferred.
+5. The rhombus is the engine's own lozenge cut now. Its bearing is left slightly proud for the setter's bur.
+6. The scale edges are traced on the enlarged photo and cut into the ironed clay; most are mirrored to the far cheek, which is therefore invented. Rhodium on the plates and eye collets and blackening in the recesses are on the spec sheet.
+7. Looks wrong, heads: scale lines are even channels, not overlapping chased plates with a sharp lip; the skin is smooth where the photo is satin and scratched; the nostrils are nearly lost, the snout planes too clean.
+8. Looks wrong, plates: beads too round and regular on a flat dark floor, the wings pierced only by two small holes, the V mostly plain rail, the tail's front third without stones.
+9. Looks wrong, stones: bright modern brilliants where the photo has grey old cuts; the dark stone has an even step border instead of the photo's uneven facets. Its kind is assumed to be sapphire.
+10. Decided, not seen: hollow tube with a slotted, bridged channel on the hidden side, heads open to the wrist, everything one yellow casting, the bangle flat although the photographed one is slightly sprung.

@@ -1,6 +1,7 @@
 """bench/finish.py: colours, plated areas and fills, from the piece to the picture.  python engine/bench/test_looks.py"""
 import sys
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -55,6 +56,26 @@ def test_a_plated_area_is_cut_out_exactly():
     raises('no plating', finish.areas, p.metal, [('chrome', box((1, 1, 1), (0, 0, 0)))])
 
 
+def test_oxidised_is_soft_black_and_not_a_plate():
+    black = finish.material('oxidised')
+    assert max(black['Base Color'][:3]) < .05 and black['Metallic'] == 1 and black['Roughness'] > .3
+    assert finish.material('black_rhodium')['Roughness'] == finish.material('yellow')['Roughness'] < .1
+    said = '\n'.join(factory._after_casting(replace(plaque(), plated=(('oxidised', box((4, 9, 3), (4.1, 0, 0))),))))
+    assert 'oxidised: blackened in the recesses' in said and 'oxidised plate' not in said, said
+
+
+def test_a_low_light_shows_the_depth():
+    """A block 1 mm high under a light 30 degrees over the plate: its shadow is 1.7 mm wide, on the far side only."""
+    solid = seats.trimesh_to_manifold(box((12, 8, 2), (0, 0, 0))) + seats.trimesh_to_manifold(box((2, 6, 2), (0, 0, 1)))
+    with tempfile.TemporaryDirectory() as d:
+        views = look.raking(seats.manifold_to_trimesh(solid), camera.facing((240, 160), .05, (120, 80)), d, clock=9, above_deg=30,
+                            views=('photo',), size=240)
+        im = np.asarray(Image.open(views['photo']).convert('L'), float)[80]
+    lit = np.median(im[30:90])
+    shadow = (im[142:215] < .8 * lit).sum() * .05
+    assert abs(shadow - 1 / np.tan(np.radians(30))) < .2 and im[20:95].min() > .8 * lit, (shadow, lit)
+
+
 def test_enamel_needs_a_cell():
     p = plaque()
     assert finish.fill_problems(p.metal, p.fills) == []
@@ -73,6 +94,18 @@ def test_the_picture_shows_the_colours():
     assert enamel[0] > 1.5 * enamel[2], enamel
     assert gold[0] > 1.3 * gold[2] and abs(rhodium[0] - rhodium[2]) < .1 * rhodium[0], (gold, rhodium)
     assert stone[1] > 1.15 * stone[0], stone
+
+
+def test_the_photo_tells_its_room():
+    """Bright metal all over: a light tent. Black reflections or a dark stone over a good part of it: a studio."""
+    im = np.zeros((200, 300, 4), np.uint8)
+    im[60:140, 80:220] = (205, 200, 195, 255)
+    im[90:110, 100:200] = (150, 146, 140, 255)
+    bright = Image.fromarray(im)
+    im = im.copy()
+    im[70:130, 90:120] = (30, 28, 26, 255)
+    assert (look.photo_room(bright), look.photo_room(Image.fromarray(im))) == ('tent', 'studio')
+    assert look.photo_room(bright.convert('RGB')) == 'studio', 'not cut out: it cannot tell'
 
 
 def test_the_factory_reads_what_comes_after_casting():
