@@ -1,5 +1,22 @@
 """Multi-part, articulated and paired pieces (issue #68): tassels, drops, links, earring pairs, hinged parts.
 
+JOINTS THAT HOLD (briefs 03-06: bracelets, pendants, earrings, necklaces)
+    Use `import joints` (engine/joints/). It does not import this module or bracelet.py, so anyone may import it.
+
+        j = joints.hinge(length=9.0, karat=18)      # built closed, in the joint's own frame
+        j = j.placed(matrix_3x4)                    # rigid move onto the piece
+        body_a = j.fuse(host_a, "a")                # clears j.keepout["a"], joins the cast half, raises if apart
+        body_b = j.fuse(host_b, "b")
+        j.body("pin").solid, j.bought               # bought bodies (3DM Findings layer) and spec-sheet lines
+        j.clearance, j.motion                       # designed gap (mm); Motion(kind, axis, lo, hi, origin) of b
+        joints.verify(j)                            # raises JointError unless free, moving and holding
+
+    Frame: origin = joint centre, side a at -Y, side b at +Y (the pull when worn), +Z = front, X = across.
+    Joint fields: kind, bodies (name, solid, side, cast, bought), anchors (point, outward, width, thick: where the
+    host must reach), clearance, motion, release (how a clasp opens), keepout, dims, notes (types: joints/base.py).
+    Test your finished piece with joints.escape_offset(rest_of_piece, part): None means the part cannot come out.
+
+
 Tripo returns one rigid blob for whatever the photo shows (analysis/COMPLEX_BENCHMARK.md: CB17's pair came back
 fused, its tassels as rigid bars; CB16's drops fused into a row of cups). Designers build these pieces as separate
 cast parts joined by findings and ship the cast parts laid out flat (H4/H5/H7, CONVENTIONS §5). This module:
