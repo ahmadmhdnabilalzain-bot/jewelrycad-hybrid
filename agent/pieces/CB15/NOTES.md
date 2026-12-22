@@ -20,4 +20,4 @@ State 2026-12-22 20:45 UTC.
 - Tried, did not work: relief from the photo's light and dark (hard face); petals as beads by a program (pebbles); eye by hand in round 2 (lumps) and as a clean open almond in round 3 (frontal eye); ring wire 1.25 mm (0.19 mm clear only); extending the green pool to the bottom loop (turned grey).
 - Numbers: 56 x 51 mm in the museum record, build 51.7 x 55.4 x 8.5 mm, 36.30 g and 31.90 g; lens about 820 to 860 mm; outline overlap 0.989; no stones.
 - Next step: a small deep-set profile eye close under a heavy knitted brow by the nose bridge; one nose with a cut nostril wing; crisp lips; cheekbone and hollow; round jaw. Compare a zoomed face crop beside the photo in matt light before signing. Then judging.pack, three fresh readers.
-- Running: nothing until round 4 starts.
+- Running: State 2026-12-22 21:18 UTC: round 4 (small deep-set profile eye, one nose, crisp lips, round jaw) is built and being signed one version at a time; not judged yet.
