@@ -106,6 +106,7 @@ MIN_WALL_MM = 0.5         # thinnest sheet or wire delivered (CONVENTIONS §4 fi
 CLASSIFY_SIMPLIFY_MM = 0.02  # the copy the back opening labels its faces on: the labels only need 0.02 mm
 OPEN_BACK_VOXELS = 10e6      # back-opening grid: lighten meshes the cavity in Python; 27 M voxels took 9 min (CB05)
 CUT_SEGMENTS = 1440       # facets of the exact finger hole: sag 0.02 µm at Ø 20
+CAST_POINTS = 3_000_000     # thickness samples of a castability verdict: castability.analyse's own default
 TOUCH_STEP_MM = 0.002       # how far each of two touching sheets steps back, so an STL keeps them apart
 MAX_VOLUME_DRIFT = 0.10   # delivered volume against the clean reference volume
 
@@ -1561,6 +1562,15 @@ def _classify_on_copy(tm: trimesh.Trimesh, frame, man):
     return concealed[near], side[near]
 
 
+def _castability_worse(field_, res) -> bool:
+    """Whether the opened figure fails a castability check the solid one passes (lighten's rule), sampled as finely as
+    the sign-off samples: at lighten's coarser default CB05 read 'warn' here and 'fail' (18 feeders) on the file."""
+    import lighten
+    before = lighten.castability_verdict(field_.man, field_.cast_kind, max_points=CAST_POINTS)
+    after = lighten.castability_verdict(res.manifold, field_.cast_kind, res.karat, max_points=CAST_POINTS)
+    return lighten.castability_regression(before, after)
+
+
 def open_heavy_back(mesh: trimesh.Trimesh, karat: int, ring: bool) -> tuple[trimesh.Trimesh, dict]:
     """Open a heavy figure from its concealed side to save gold (KNOWDATA-08; GROUP_figurative §4.5): the finger
     side of a ring, the flat back of anything else. lighten.open_back keeps the karat's recommended wall (1.25 mm in
@@ -1573,7 +1583,7 @@ def open_heavy_back(mesh: trimesh.Trimesh, karat: int, ring: bool) -> tuple[trim
     field_ = lighten.prepare(mesh, "ring" if ring else None, pitch=pitch, classify=_classify_on_copy)
     res = lighten.lighten(field_, "open_back", karat=f"{karat}k", version="recommended")
     opened = not res.checks.get("fallback") and res.volume_mm3 < res.volume_in_mm3
-    rejected = opened and not lighten._cast_ok(field_, res)  # the gate lighten.versions() uses
+    rejected = opened and _castability_worse(field_, res)
     opened = opened and not rejected
     report = {"opened": opened, "rejected_for_castability": rejected, "wall_floor_mm": res.params["wall"], "least_wall_mm": res.checks.get("min_wall_mm"),
               "saved_frac": round(res.saved_frac, 3) if opened else 0.0, "checks": res.checks}
