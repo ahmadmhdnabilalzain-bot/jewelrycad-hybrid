@@ -675,62 +675,52 @@
  "judged": {
   "card": "agent/JUDGE.md",
   "date": "2026-12-22",
-  "round": 3,
-  "yes": 1,
+  "round": 4,
+  "yes": 2,
   "of": 3,
-  "same_piece": false,
+  "same_piece": true,
   "wrong": [
-   "face: a flush frontal almond eye, weak brow, second nose bulge, soft nostril and lips, flat cheek (main, two readings)"
+   [],
+   [
+    "dark green glossy area at lower left, below the chin (WRONG, minor)"
+   ],
+   [
+    "Large green glossy field at lower left, below the chin (WRONG, minor)",
+    "Small green glossy spot at lower right, above the bottom curl (WRONG, minor)"
+   ]
   ],
   "weak": [
-   "petals narrow and regular",
-   "blossoms crowded and bead-like",
-   "headdress ribs even, hammered relief in the cells mostly lost",
-   "green pools with hard borders",
-   "green touches as separate chips"
-  ],
-  "by": "readers with the workshop card (agent/JUDGE.md)",
-  "round_1": {
-   "same_piece": false,
-   "judges_yes": 0,
-   "judges": 3,
-   "wrong": [
-    "five-petal blossoms: loose rounded pebbles, centres not sunk (all three)",
-    "petals of the curl ends: not slender, pointed, overlapping (one of three)"
+   [
+    "Gold face in profile (WEAK, main)",
+    "Petal texture on the tendrils (WEAK, main)",
+    "Flower clusters on the crown (upper left mass and upper right mass) (WEAK, main)",
+    "Large flower mass beside the cheek and below it (WEAK, main)",
+    "Recessed panels inside the headdress arches (WEAK, minor)",
+    "Large dark green leaf area, lower left edge (WEAK, minor)",
+    "Small green accents and second green spot at lower right (WEAK, minor)"
    ],
-   "weak": [
-    "face: slit eye, groove by the nose, flat cheek, stepped lips, straight jaw crease",
-    "enamel tones stepped and hard-edged, most in the green pools",
-    "headband ribs too even, hammered fields too flat",
-    "gold rim a little wide and faceted"
+   [
+    "gold face in profile (WEAK, main)",
+    "flower clusters (over the forehead, top of the head, over the ear and neck) (WEAK, main)",
+    "petal texture on the curling tendrils (WEAK, main)",
+    "gold headdress with arched ribs and shell panels (WEAK, main)",
+    "small green spot at lower right, above the bottom loop (WEAK, minor)",
+    "green leaf accents and lilac shading among the flowers (WEAK, minor)",
+    "gold border around the enamel (WEAK, minor)"
    ],
-   "earlier_free_question": {
-    "judges_yes": 0,
-    "judges": 3,
-    "worst_difference": "face is flat and hard (lids, nose, lips, chin, cheek), not the soft chased profile",
-    "other": [
-     "petals read as separate oval pebbles, not pointed overlapping petals and five-petal flowers",
-     "enamel grey-blue in stepped tones, not glassy sky blue to cobalt with lilac",
-     "green areas muddy, not deep emerald",
-     "gold mirror-bright and warm, gold rim too heavy"
-    ]
-   }
-  },
-  "round_2": {
-   "yes": 1,
-   "of": 3,
-   "same_piece": false,
-   "wrong": [
-    "eye and brow: crumpled lumps, no lid or eyeball (main in two readings, minor in the passing one)",
-    "green pool at lower left: hard straight edge (one reading, minor)"
-   ],
-   "weak": [
-    "blossoms smaller, more numerous and even",
-    "curl petals in regular rows",
-    "headband straps thin, even wires",
-    "green patches smaller and paler",
-    "gold rim hairline from the front"
+   [
+    "Gold face in profile (WEAK, main)",
+    "Gold cap behind the forehead (arched ribs with shell-like panels) (WEAK, main)",
+    "Large flower mass over ear and cheek (WEAK, main)",
+    "Flower masses on top of the head (light one over the forehead, dark one to the back) (WEAK, main)",
+    "Petal texture on the curling tips (all five curls) (WEAK, main)",
+    "Small green accents between the flowers (WEAK, minor)"
    ]
-  }
+  ],
+  "worst": [
+   "Petal texture on the tendrils: replace the pointed, regular, sharp-edged scales with soft, rounded, plump petals of uneven size that melt into one another, first on the lower left curl, right hook and bottom loop.",
+   "the gold face: half-close the eye in a deeper, softer socket, fill out the lips in place of the slit mouth, and give the smooth cheek and brow the photo's worn hand-modelled surface.",
+   "The petal relief on the curls and flower masses. Replace the pointed, regular scales on the five curls with soft, rounded, irregular overlapping buds, and make the blossoms broader and flatter, melting into each other, with fewer small filler flowers and no hard centre dots."
+  ]
  }
 }

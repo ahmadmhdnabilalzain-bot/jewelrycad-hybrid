@@ -12,14 +12,11 @@
 
 ## Next
 
-State 2026-12-22 21:30 UTC.
+State 2026-12-22 21:50 UTC: done by the rule (card pass and a castable lightweight version).
 
-- Last tally (workshop card, agent/JUDGE.md): round 3, 1 of 3 readers pass. Round 2: 1 of 3. Round 1: 0 of 3. Round 4 waits for its readers.
-- Named wrong in round 3: only the face (two readings): a large flush almond eye seen from the front, weak brow, a second nose-like bulge, soft nostril and lips, flat cheek, jaw a straight bevel.
-- Round 4 did: a small wedge-shaped lid hanging from an overhanging, folded brow, close by the bridge; one nose with the wing cut off by a hollow; lips with a dark line between; cheekbone and hollow; round jaw. Everything else as in round 3.
-- Named weak: petals narrow, pointed and regular; blossoms crowded and bead-like; hammered relief in the headdress cells mostly lost; green pools with hard jagged borders.
-- Tried, did not work: relief from the photo's light and dark (hard face); petals as beads by a program (pebbles); eye by hand in round 2 (lumps), as an open almond in round 3 (frontal eye), as a ball under the brow in round 4's first tries (still frontal: a dark line ran all round it); brow, wing and lips as strokes on a skin (bars stuck on); ring wire 1.25 mm (0.19 mm clear only); extending the green pool to the bottom loop (turned grey).
-- Numbers: 56 x 51 mm in the museum record, build 51.7 x 55.4 x 8.5 mm, 36.30 g and 31.90 g; lens about 820 to 860 mm; outline overlap 0.989; no stones.
-- bench.face on the new face: brow, lid, wing, headband and mouth lie 0.05 to 0.12 mm (median) from their traces; the hollow beside the nose is not found as a crease (it is a broad trough) and the nostril rim is found but its turn is off.
-- Signing both versions in one process needs about 6 GB; beside another build it was killed twice. One process per version works.
-- Next step: three fresh readers on round 4. If the face is still named, make the lid lower and flatter at its outer end, so that it runs into the brow and strengthen the cheekbone's bright inner edge.
+- Last tally (workshop card, agent/JUDGE.md): round 4, 2 of 3 readers pass. Round 3: 1 of 3. Round 2: 1 of 3. Round 1: 0 of 3.
+- Signed: standard 36.30 g and lightweight 31.90 g, 18k yellow, both castable; 51.65 x 55.42 x 8.53 mm; no stones.
+- Still named, for a later polish: green pools flat with hard jagged borders (the only WRONG, minor); curl petals narrow, pointed and regular; blossoms crowded and even; face smoother than the chased original, eye a little open; hammered relief in the headdress cells faint.
+- Tried, did not work: relief from the photo's light and dark (hard face); petals as beads by a program (pebbles); a frontal almond eye on a profile face. What passed: a small wedge lid hung from an overhanging brow by the nose bridge, one nose, a lip line, cheekbone over a hollow.
+- Next step: none needed.
+- Running: nothing.
