@@ -55,7 +55,7 @@ export function toPublic(job: Job): PublicJob {
     error: job.error, attention: job.attention, finalizing: job.finalizing, choices: job.choices, change_requests: job.change_requests,
     analysis: job.analysis && without(job.analysis, "spec"),
     variations: job.variations?.map((v) => without(v, "spec")),
-    field_reports: job.field_reports?.map((r) => without(r, "photos")),
+    field_reports: job.field_reports?.map((r) => without(without(r, "photos"), "result")),
     build: job.build && { ...job.build, deliverables: paid ? publicFiles(job) : undefined },
     paid,
     order_number: orderNumber(job),

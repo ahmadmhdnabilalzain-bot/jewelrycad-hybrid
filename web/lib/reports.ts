@@ -15,6 +15,7 @@ import { KARATS, type FieldReport, type Job, type Karat } from "./types";
 export const MAX_PHOTOS = 4;
 export const MAX_PHOTO_BYTES = 4 * 1024 * 1024; // Vercel refuses request bodies over 4.5 MB; the browser shrinks photos
 const MAX_REPORTS = 5;
+const MAX_RESULT_CHARS = 100_000;
 const LINK_SECONDS = 24 * 3600;
 
 /** Emails and phone-like numbers are cut from free text, and it is kept to one line: nobody needs them to re-check a file. */
@@ -72,12 +73,29 @@ export async function addReportPhoto(job: Job, reportId: string, photo: File): P
   return saved ?? job;
 }
 
-/** Everything the re-check needs. Only ever sent to the engine. */
-export async function reportForEngine(id: string) {
+async function findReport(id: string): Promise<{ job: Job; report: FieldReport }> {
   const record = /^[0-9a-f-]{36}$/.test(id) ? await readJson<{ ref: string }>(recordPath(id)) : null;
   const job = record && (await loadByRef(record.ref));
   const report = job?.field_reports?.find((r) => r.id === id);
   if (!job || !report) throw new Refusal("unknown report", 404);
+  return { job, report };
+}
+
+/** What the re-check found, kept with the order: private like the order, and deleted with it. */
+export async function saveReportResult(id: string, result: Record<string, unknown>): Promise<void> {
+  if (!Object.keys(result).length || JSON.stringify(result).length > MAX_RESULT_CHARS) throw new Refusal("a result, at most 100 kB", 400);
+  const { job } = await findReport(id);
+  await updateJob(job.ref, (j) => {
+    const report = j.field_reports?.find((r) => r.id === id);
+    if (!report) return false;
+    report.result = result;
+  });
+  log("casting_report_checked", { report: id });
+}
+
+/** Everything the re-check needs. Only ever sent to the engine. */
+export async function reportForEngine(id: string) {
+  const { job, report } = await findReport(id);
   const signed = (name: string) => storage().signGet(job.files[name].path, LINK_SECONDS);
   const delivered = [...Object.values(job.build?.deliverables ?? {}), "job_report.json"].filter((n) => n && job.files[n]);
   return {
@@ -90,6 +108,7 @@ export async function reportForEngine(id: string) {
     piece: job.analysis?.piece_type ?? null,
     target_id_mm: job.size.kind === "ring" ? job.size.inner_diameter_mm : null,
     photos: await Promise.all(report.photos.map(async (name) => ({ name, url: await signed(name) }))),
+    result: report.result ?? null,
     files: await Promise.all(delivered.map(async (name) => ({ name, sha256: job.files[name].sha256 ?? null, url: await signed(name) }))),
   };
 }

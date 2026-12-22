@@ -221,6 +221,13 @@ test("WEB-11: a casting report puts nothing but its id in public, and gives the 
   expect(full).toMatchObject({ category: "porosity", karat: "18k", piece: "ring", text: "holes, call [number]" });
   expect(full.photos).toHaveLength(1);
   expect(full.files.map((f: { name: string }) => f.name).sort()).toEqual(["design.3dm", "design_metal.stl", "design_spec.pdf", "job_report.json"]);
+
+  const result = { caught: "warn", summary: "a thin claw" };
+  expect((await request.post(`/api/engine/reports/${report_id}`, { data: result })).status()).toBe(401);
+  expect((await request.post(`/api/engine/reports/${report_id}`, { headers: AUTH, data: {} })).status()).toBe(400);
+  expect((await request.post(`/api/engine/reports/${report_id}`, { headers: AUTH, data: result })).status()).toBe(200);
+  expect((await (await request.get(`/api/engine/reports/${report_id}`, { headers: AUTH })).json()).result).toEqual(result);
+  expect(JSON.stringify(await getJob(request, id))).not.toContain("thin claw"); // for the shop, not for the customer
 });
 
 test("the engine's own client speaks this API: it starts a run, and closes one that was cut off", async ({ request }) => {

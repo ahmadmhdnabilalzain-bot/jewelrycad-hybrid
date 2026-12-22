@@ -1,8 +1,8 @@
 # Factory casting reports (PLAN Phase 6.3, issue #133). The web app opens an issue labelled field-report for each casting
-# problem. This re-checks the delivered STL (release job-<job_id>) with engine/castability.py and engine/verify.py,
-# writes a rule candidate (it never changes a floor), adds a regression item and comments the result on the issue.
-# The issue text is untrusted: only its json block is parsed and validated (engine/field_report.py), and nothing from
-# it reaches the shell. Nothing starts this by itself: dispatch it for every open field-report issue.
+# problem; the issue holds an opaque report id and nothing else. This reads the report and the delivered files from the
+# app with the engine's secret, checks them again (engine/castability.py, engine/verify.py), and stores the answer with
+# the order. This repository is public: no file, measurement or word of the order goes to its artifacts, releases,
+# logs or issues. Nothing starts this by itself: dispatch it for every open field-report issue.
 name: field-report
 
 on:
@@ -31,63 +31,36 @@ defaults:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     permissions:
       contents: read
-      issues: read
+      issues: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - run: uv sync --locked
-      - name: Blender (bpy wheel, for the renders)
-        run: bash render/setup.sh
-      - name: Re-check the delivered job
+      - name: Check the delivered files again
+        id: recheck
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          ENGINE_APP_URL: ${{ vars.ENGINE_APP_URL }}
+          ENGINE_CALLBACK_SECRET: ${{ secrets.ENGINE_CALLBACK_SECRET }}
         run: |
           [[ "$ISSUE" =~ ^[0-9]+$ ]] || { echo "::error::bad issue number"; exit 1; }
-          mkdir -p fr/suite fr/out
-          uv run python engine/field_report.py run --issue "$ISSUE" --out fr/out --suite fr/suite
-          cat fr/out/COMMENT.md >> "$GITHUB_STEP_SUMMARY"
-          tar -cf fr.tar fr
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: field-report
-          path: fr.tar
-          retention-days: 90
-
-  publish:
-    needs: check
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    concurrency:
-      group: regression-suite-write
-      cancel-in-progress: false
-    permissions:
-      contents: write
-      issues: write
-      actions: read
-    env:
-      GH_TOKEN: ${{ github.token }}
-      CHECK: ${{ needs.check.result }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync --locked
-      - name: The regression item
-        if: needs.check.result == 'success'
-        run: |
-          gh run download "$GITHUB_RUN_ID" -n field-report && tar -xf fr.tar
-          uv run python tools/regression_release.py publish --suite fr/suite
-      - name: Comment on the issue
+          uv run python engine/field_report.py recheck --issue "$ISSUE"
+      - name: Say on the issue that it is done
         if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.recheck.outcome }}
         run: |
           [[ "$ISSUE" =~ ^[0-9]+$ ]] || exit 1
-          if [ "$CHECK" = success ]; then cat fr/out/COMMENT.md; else echo "The re-check failed ($CHECK): see the workflow log."; fi > comment.md
-          printf '\n---\n_Workflow run %s/%s/actions/runs/%s_\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> comment.md
-          gh issue comment "$ISSUE" --body-file comment.md
+          if [ "$OUTCOME" = success ]; then
+            text="Checked again. The result is stored with the order: GET /api/engine/reports/<report_id>, field result."
+          else
+            text="The check did not finish: see the workflow log."
+          fi
+          printf '%s\n\n---\n_Workflow run %s/%s/actions/runs/%s_\n' "$text" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" |
+            gh issue comment "$ISSUE" --body-file -
