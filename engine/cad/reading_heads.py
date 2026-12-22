@@ -2,7 +2,7 @@
 
 `design(style, ctx)` -> HeadDesign (the intent's elements and stones) or None when no module draws that head;
 `build(d, element, karat)` -> the placed Parts of an element whose template is in TEMPLATES. A module adds a head by
-registering its two functions in _HEADS; intent.head and plan.build_ring never change for it.
+registering its two functions in _heads; intent.head and plan.build_ring never change for it.
 """
 from __future__ import annotations
 
@@ -26,22 +26,33 @@ class HeadDesign:
     top: float                  # the head's top over the finger, mm
     footprint: tuple            # (across the finger's circumference, along the finger), mm
     joints: list = field(default_factory=list)
+    fit_band: Callable | None = None  # (band elements, report) -> None: what the head changes in the band under it
 
 
 Designer = Callable[[HeadContext], "HeadDesign | None"]
 Builder = Callable[[dict, dict, int], list]
 
 
-def _heads() -> dict[str, tuple[str, Designer, Builder]]:
-    """style -> (template, designer, builder)."""
+def _heads() -> list[tuple[str, str, Designer, Builder]]:
+    """(style, template, designer, builder). Several heads may share a style: each designer reads the reading's
+    motifs and stones and returns None when the head it draws is not that one."""
     from cad import clusters as C
-    return {"head.flower_cluster": (C.FLOWER, C.design_flower, C.build_flower)}
+    from cad import eye_head as E
+    from cad import motif_heads as M
+    return [("head.flower_cluster", C.FLOWER, C.design_flower, C.build_flower),
+            ("head.dome_pave", E.EYE, E.design_eye, E.build_eye),
+            ("head.none_openwork", M.STAR, M.design_star, M.build_star),
+            ("head.none_openwork", M.LOOPS, M.design_loops, M.build_loops),
+            ("head.none_openwork", M.SCROLLS, M.design_scrolls, M.build_scrolls),
+            ("head.cluster", M.GINKGO, M.design_ginkgo, M.build_ginkgo)]
 
 
 def design(style: str | None, ctx: HeadContext) -> HeadDesign | None:
-    entry = _heads().get(style or "")
-    return entry[1](ctx) if entry else None
+    for head_style, _, designer, _ in _heads():
+        if head_style == style and (drawn := designer(ctx)) is not None:
+            return drawn
+    return None
 
 
 def builder_of(template: str) -> Builder | None:
-    return next((b for t, _, b in _heads().values() if t == template), None)
+    return next((b for _, t, _, b in _heads() if t == template), None)

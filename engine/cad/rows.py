@@ -146,3 +146,36 @@ def fitting_pitch(track: Track, n: int, pitch: float, least: float, **where) -> 
         mid = 0.5 * (lo + hi)
         lo, hi = (mid, hi) if len(lay(track, n, mid, **where)) == n else (lo, mid)
     return lo
+
+
+def _rank(track: Track, a: float, sign: float, d: float, most: int, wall: float, gap: float) -> list[Track]:
+    """The lanes of one rank at angle a: as many stones side by side as the band's width there takes (`most` at
+    most), centred on the track."""
+    room = track._at("w", sign * a) - 2 * wall + gap
+    k = min(most, int(room // (d + gap)))
+    return [Track(track.path, track.offset + (i - (k - 1) / 2) * (d + gap), track.domed, track.lift) for i in range(k)]
+
+
+def field(track: Track, groups: list[tuple[int, float]], start: float, *, wall: float, gap: float, add: float,
+          limit: float = SHOULDER_END_DEG) -> list[list[tuple[float, Track]]]:
+    """Several groups of stones sharing one band beside a head: per group (count, stone) the (angle, lane) of each
+    stone, both shoulders. The groups follow each other from the head outward, in rank after rank across the band,
+    each rank as wide as the band is there and no girdle within `add` of another. A group comes up short only when
+    the arc up to `limit` is used up."""
+    out: list[list] = [[] for _ in groups]
+    for side, sign in enumerate((1.0, -1.0)):
+        a, placed = start, []  # placed: the last ranks' (point, stone)
+        for g, (n, d) in enumerate(groups):
+            _positive("stone", d)
+            left = split(n, 2)[side]
+            while left and a <= limit + 1e-6:
+                rank = _rank(track, a, sign, d, left, wall, gap)
+                if rank and all(np.linalg.norm(t.point(sign * a) - q) >= (d + dq) / 2 + add
+                                for t in rank for q, dq in placed):
+                    out[g] += [(sign * a, t) for t in rank]
+                    left -= len(rank)
+                    placed = [p for p in placed if np.linalg.norm(p[0] - track.point(sign * a)) < 3 * d + 2]
+                    placed += [(t.point(sign * a), d) for t in rank]
+                else:
+                    a += _STEP_DEG
+    return out

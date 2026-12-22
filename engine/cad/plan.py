@@ -42,7 +42,7 @@ import numpy as np
 
 from shank import PROFILE as S_PROFILE
 
-from cad import blend, categories, contour as K, coverage, reading_heads
+from cad import blend, categories, contour as K, coverage, quality, reading_heads
 from cad.types import Assembly, Part, PlanGap, StonePlacement
 
 log = logging.getLogger("cad.plan")  # each element as its build starts: cad.isolate names a crash by the last one
@@ -69,6 +69,7 @@ BEAD_REACH_MM = 0.9        # stones closer than this girdle to girdle share bead
 BEAD_LIFT = 0.18            # a bead's centre over the girdle, x the stone: it closes over the crown's edge
 BEAD_STEM_MM = 0.6          # a bead's stem into the metal under it (1.2 hung out under W1's thinner flower blades)
 BEAD_SHARE_MM = 0.35        # two beads closer than this are one shared bead
+BEAD_SLACK_MM = 0.04       # ... and this much further is still a bite, not a bead in the stone
 BEAD_BITE_MM = 0.1          # a bead overlaps the stone's girdle outline by this much (it closes over the crown)
 
 
@@ -284,6 +285,12 @@ def band_section(profile: str | None) -> str:
     if profile not in PROFILES:
         raise PlanGap(f"shank.profile = {profile}: no band section for it (known: {', '.join(PROFILES)})")
     return PROFILES[profile]
+
+
+def _rows_side_by_side(d: dict, stones: list[dict]) -> bool:
+    """Several pave fields share these stones' metal (cad.band_field)."""
+    fields = {r["group"] for r in d.get("counts") or [] if r["arrangement"] == "pave_field"}
+    return len(fields & {s.get("group") for s in stones}) > 1
 
 
 def build_bands(d: dict, report: list) -> list[Part]:
@@ -1389,7 +1396,8 @@ def _loose_placement(s: dict, name: str) -> StonePlacement:
                           None if s["shape"] in H.SQUARE else tuple(M[:3, 0]), s.get("material", "diamond"), name)
 
 
-def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, list, list[StonePlacement]]:
+def seat_stones(stones: list[dict], name: str, karat: int = 18,
+                field: bool = False) -> tuple[list, list, list[StonePlacement]]:
     """Cutters (seat + light hole) and retainers (shared beads) for stones set into metal that no head library
     seats: pavé on a band, flower and outline stones. Each stone's seat is the library's (cad.heads.seat_cutter) in a
     frame on its placement; beads sit at the midpoints between neighbours (shared) and outside the row's ends."""
@@ -1407,7 +1415,7 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, l
         cutters.append(seats.place(H.seat_cutter(shape, L, W, depth=3.0, clear_above=1.5), M))
         placed.append(_loose_placement(s, name))
     made, retainers = {}, []
-    for b, n, dm in _shared_beads(placed):
+    for b, n, dm in _shared_beads(placed, field):
         bd = seats.bead_diameter(dm)
         key = (round(bd, 6), round(BEAD_LIFT * dm, 6))
         if key not in made:
@@ -1425,8 +1433,9 @@ def _bead(bd: float, lift: float):
     return (K.ball(bd / 2, strict=False) + stem.translate([0.0, 0.0, -BEAD_STEM_MM])).translate([0.0, 0.0, lift])
 
 
-def _shared_beads(placed: list[StonePlacement]) -> list[tuple[np.ndarray, np.ndarray, float]]:
-    """(place, normal, stone width) of every bead: between neighbours, one where two would nearly coincide."""
+def _shared_beads(placed: list[StonePlacement], field: bool = False) -> list[tuple[np.ndarray, np.ndarray, float]]:
+    """(place, normal, stone width) of every bead: between neighbours, one where two would nearly coincide. field:
+    the stones are rows side by side, where no bead may stand in a stone of the next row."""
     from scipy.spatial import cKDTree
     import seats
     P = np.array([s.position for s in placed], float)
@@ -1451,10 +1460,11 @@ def _shared_beads(placed: list[StonePlacement]) -> list[tuple[np.ndarray, np.nda
         dm = 0.5 * (D[i] + D[j])
         bd = seats.bead_diameter(dm)
         h = np.linalg.norm(P[j] - P[i]) / 2
-        off = 0.5 * np.sqrt(max((dm / 2 + bd / 2) ** 2 - h ** 2, 0.0)) + 0.05
         reach = dm / 2 + bd / 2 - BEAD_BITE_MM  # a bead's centre this near a stone's closes over its crown
+        # never nearer either stone than the bite: 1 mm stones at 1.05 took 8.5 % of themselves in metal (rg154 US 4)
+        off = max(0.5 * np.sqrt(max((dm / 2 + bd / 2) ** 2 - h ** 2, 0.0)) + 0.05, np.sqrt(max(reach ** 2 - h ** 2, 0.0)))
         held |= {i, j}
-        if math.hypot(h, off) <= reach:
+        if math.hypot(h, off) <= reach + 1e-9:
             beads += [(0.5 * (P[i] + P[j]) + sgn * off * side, n, dm) for sgn in (1, -1)]
             continue
         # a wide pitch (H1's 1.2 mm stones at 1.8): the shared bead stood off both girdles, holding neither; each stone
@@ -1462,14 +1472,35 @@ def _shared_beads(placed: list[StonePlacement]) -> list[tuple[np.ndarray, np.nda
         t = (P[j] - P[i]) / (2 * h)
         beads += [(q + reach * math.sqrt(0.5) * (tt + sgn * side), n, dm)
                   for q, tt in ((P[i], t), (P[j], -t)) for sgn in (1, -1)]
-    for i, s in enumerate(placed):
-        if i not in held:
-            beads += [(q, N[i], D[i]) for q in _own_beads(s, seats.bead_diameter(D[i]))]
-    kept = []
-    for b in beads:
-        if all(np.linalg.norm(b[0] - k[0]) > BEAD_SHARE_MM for k in kept):
-            kept.append(b)
+    def clear(b):
+        return not (field and _in_a_stone(b, tree, D))
+    kept = _standing(beads, [], clear)
+    stood_in = [b for b in beads if not clear(b)]
+    for i, s in enumerate(placed):  # alone or at a row's end, or left short between rows: its own beads, on its diagonals
+        reach = D[i] / 2 + seats.bead_diameter(D[i]) / 2
+        def near(of):
+            return sum(np.linalg.norm(b[0] - P[i]) < reach for b in of)
+        if i not in held or (near(stood_in) and near(kept) < 2):
+            kept = _standing([(q, N[i], D[i]) for q in _own_beads(s, seats.bead_diameter(D[i]))], kept, clear)
     return kept
+
+
+def _standing(beads: list, kept: list, clear) -> list:
+    """`kept` and those of `beads` that stand: one where two would nearly coincide, and only those `clear` passes."""
+    for b in beads:
+        if all(np.linalg.norm(b[0] - k[0]) > BEAD_SHARE_MM for k in kept) and clear(b):
+            kept = kept + [b]
+    return kept
+
+
+def _in_a_stone(bead: tuple, tree, widths: np.ndarray) -> bool:
+    """A bead standing further over a girdle than a setter's bite fills that stone: in a field of rows side by side
+    a pair's bead lands on the stone of the next row (mermaid: 94 of 150 sunk)."""
+    import seats
+    at, _, dm = bead
+    over = seats.bead_diameter(dm) / 2 - BEAD_BITE_MM - BEAD_SLACK_MM
+    return any(np.linalg.norm(tree.data[k] - at) < widths[k] / 2 + over
+               for k in tree.query_ball_point(at, float(widths.max()) / 2 + max(over, 0.0)))
 
 
 def _own_beads(s: StonePlacement, bd: float) -> np.ndarray:
@@ -1692,7 +1723,7 @@ def seat_loose(d: dict, asm: Assembly, seated: set, karat: int, report: list) ->
     for s in kept:
         loose.setdefault(s.get("part") or "shank", []).append(s)
     for part_name, st in loose.items():
-        cut, ret, placed = seat_stones(st, part_name, karat)
+        cut, ret, placed = seat_stones(st, part_name, karat, _rows_side_by_side(d, st))
         asm.add(Part(f"{part_name}_seats", "setting", _empty(), placed, cutters=cut, retainers=ret,
                      meta={"seats": len(placed)}))
         report.append({"element": part_name, "seated": len(placed), "beads": len(ret)})
