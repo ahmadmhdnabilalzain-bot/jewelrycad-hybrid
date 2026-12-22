@@ -8,3 +8,6 @@
 - m5 built first solid (2 closed castings, 3002 + 3127 mm3). Tool: relief refuses field/levels one rule at a time (edge+foot, overlap, field off chart, stroke crossing a level), 4 rebuilds of 20 s
 - m5 missing step: Blender is not installed by `uv sync`; METHOD/README do not send a hand player to agent/machine/setup.sh or render/setup.sh before look.render
 - m10 first sign-off (237 s, 3.3 GB): 95.0 g, NOT castable: flow (heavy solid), detail 0.1018 > 0.1, overlap at the bezel (real: arm tube enters the bezel), band.closed 183 deg + band.width (the ring checks expect a round hole with band all round; a swivel ring's opening is oval and closed by the bezel)
+- m16 judge reading 1 (three fresh readers on judge2): 0 of 3. All: crocodile WRONG, scarab WRONG; WEAK: sun discs read as rings, cartouche and bar thin, knob ends pointed, foot without its lengthwise crease
+- m16 guess: relief.Level with a round edge does not make a dished disc (flat floor, reads as a ring); cut ellipsoids after `laid` instead
+- m21 FIRST FULL RESULT. std 97.1 g, light 45.9 g, both NOT castable; readers 0 of 3 (judge2). Failing: ring.size +0.11 mm, band.closed, band.width, detail p95; light also a loose crumb. Sign-off takes 315 to 330 s per variant with two at once
