@@ -1,0 +1,67 @@
+"""Self-checks of engine/cad/freeform.py (brief 01): synthetic sketches, plain asserts, no network. Run from the repo
+root:  uv run python engine/cad/test_freeform.py"""
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+# this folder must not shadow the standard library (cad/types.py vs `types`)
+sys.path[:] = [p for p in sys.path if Path(p or ".").resolve() != HERE]
+sys.path.insert(0, str(HERE.parent))
+
+import manifold3d as m3d  # noqa: E402
+import numpy as np  # noqa: E402
+import trimesh  # noqa: E402
+
+from cad import freeform as FF  # noqa: E402
+from cad.freeform_types import FingerHole, FreeformError, Request  # noqa: E402
+
+
+def framed_ring() -> trimesh.Trimesh:
+    """A band around the Y axis with a 17 mm hole and a head towards +Z, off centre as a real ring's box is."""
+    band = trimesh.creation.torus(9.5, 1.0, major_sections=180, minor_sections=48)
+    band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    head = trimesh.creation.icosphere(subdivisions=3, radius=2.0)
+    head.apply_translation([0.0, 0.0, 11.0])
+    return trimesh.util.concatenate([band, head])
+
+
+def test_a_framed_sketch_stays_where_it_is():
+    """Stone places are measured on the framed sketch: placing it again must not move or scale it."""
+    ring = framed_ring()
+    placed, info = FF.place_sketch(ring, Request(part="ring", finger_hole=FingerHole(17.0), framed=True))
+    assert info["framed"] is True
+    assert placed is not ring and np.array_equal(placed.vertices, ring.vertices)
+    assert np.array_equal(placed.faces, ring.faces)
+
+
+def test_the_delivered_file_has_no_pinch_edge():
+    """Exact CAD may leave two sheets meeting along an edge in the file (here: two cubes joined by a neck thinner
+    than the reader's weld). Such a body is not delivered."""
+    pinched = m3d.Manifold.cube((2, 2, 2)) + m3d.Manifold.cube((2, 2, 2)).translate((2 - 2e-6, 2 - 2e-6, 0))
+    apply, FF.FN.apply = FF.FN.apply, lambda body, request: (pinched, [], [])
+    try:
+        FF.build(trimesh.creation.box((4.0, 4.0, 2.0)), Request(part="tag", kind="pendant", size_mm=4.0))
+    except FreeformError as e:
+        assert e.step == "function" and "pinch" in str(e), e
+    else:
+        raise AssertionError("a body with a pinch edge was delivered")
+    finally:
+        FF.FN.apply = apply
+
+
+def test_the_finger_band_is_filled_before_the_surface_fit():
+    """A wire band thinner than the finger band: its fill is fitted with the surface (no seam and no flat facets
+    around the hole, rg112's detail failure), and the exact step only bores."""
+    wire = trimesh.creation.torus(9.0, 0.45, major_sections=180, minor_sections=32)
+    wire.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    result = FF.build(wire, Request(part="ring", finger_hole=FingerHole(17.0), framed=True))
+    assert result.report["stages"]["band"]["sectors_filled"] > 100, result.report["stages"]["band"]
+    bore = next(e for e in result.report["exact"] if e["element"] == "finger_hole")
+    assert bore["sectors_filled"] == 0, bore
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            fn()
+            print("ok", name, flush=True)
