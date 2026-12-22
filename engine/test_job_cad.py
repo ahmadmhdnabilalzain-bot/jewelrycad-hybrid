@@ -158,7 +158,6 @@ assert job.gem_material('diamond', 'pink') == 'pink_diamond'  # the stone ordere
 assert job.gem_material('sapphire', 'colourless') == 'white_sapphire' and job.gem_material('garnet', 'green') == 'tsavorite'
 assert job.gem_material('moissanite', None) == 'moissanite'
 assert job.gem_material('cz', 'blue') == 'sapphire'
-from types import SimpleNamespace as NS  # noqa: E402
 dd = {'stones': [{'group': 0}, {'group': 1}, {'group': None}]}
 job.colour_stones(dd, NS(stones=[NS(colour='pink'), NS(colour='colourless')]), 'cz')
 assert [s.get('material') for s in dd['stones']] == ['pink_cz', 'cubic_zirconia', None], dd

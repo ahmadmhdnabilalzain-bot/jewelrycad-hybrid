@@ -658,7 +658,7 @@ def report_md(m: dict) -> str:
             peaks[step] = max(gb, peaks.get(step, 0))
     L += ['', '## Time and memory per step', '',
           'Seconds: all attempts of a design summed. Peak GB: of the whole process tree while the step ran, sampled '
-          f'(a step shorter than the sampling period has none).', '',
+          '(a step shorter than the sampling period has none).', '',
           '| Step | Designs | Median s | Max s | Peak GB |', '|---|---|---|---|---|']
     for step in sorted({*times, *peaks}, key=lambda k: (-max(times.get(k, [0])), k)):
         ss = times.get(step)

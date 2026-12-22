@@ -187,6 +187,11 @@ def model_path(name: str, download: bool = True) -> Path:
     return p
 
 
+def release_models():
+    """Drop the loaded matting models (about 1 GB of weights each): the CAD steps need the memory."""
+    _SESSIONS.clear()
+
+
 def model_matte(rgb: np.ndarray, name: str, download: bool = True) -> np.ndarray:
     """Soft matte from an open segmentation model on CPU. The model sees the whole frame resized to its
     input size; the matte is resized back to full resolution."""

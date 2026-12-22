@@ -2277,6 +2277,9 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             report['cad_escalation'] = {'step': 'cad_intent', 'why': f'no CAD path for a {spec.piece.category}',
                                         'to': 'none (cad_only)', 'no_builder_for': spec.piece.category}
             raise RuntimeError(f'full CAD failed (no mesh fallback): {report["cad_escalation"]}')
+        if (pp := module('preprocess')) is not None:  # the photo is cut out: the model's memory is the CAD's now
+            pp.release_models()
+            release_memory()
         mesh = None
         if not (cad and intent is not None and not glbs):  # a recorded intent needs no sketch: 0 credits
             alone = cad and designs_without_sketch(spec, target_id, karat, stone_type)
