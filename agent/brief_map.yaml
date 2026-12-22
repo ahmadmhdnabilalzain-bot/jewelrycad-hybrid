@@ -270,6 +270,10 @@ parts:
     stage: 4
     skills: [agent/skills/stones.md]
     tools: ['engine/bench/pearls.py']
+  - match: [necklace.station, necklace.y_drop, bracelet.link]
+    stage: 4
+    skills: [agent/skills/necklaces.md]
+    tools: ['engine/bench/links.py#figure_eight']
   - match: [shank.twisted, shank.wire_bundle, twisted_wire]
     stage: 2
     fine: true
