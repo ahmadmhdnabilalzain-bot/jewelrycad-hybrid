@@ -55,3 +55,7 @@ stop and report.
 
 **Trap:** `bench.piece.as_photographed` gives stones to the neighbouring link on this piece (6 to 8 stones, up to 1.1 mm);
 pose each stone with its own link before any picture that is judged.
+
+**21:00 UTC:** third geometry build, 45.1 g (link backs closed; +7 g), not judged; sign-off queued. Far/near fine detail:
+photo 0.13, build 0.94; blurring the render 2 px (measurement only) matches the photo's far strand. Region IoU 0.81, band
+width and loop length within 0.2 %. To be judged through the lens.

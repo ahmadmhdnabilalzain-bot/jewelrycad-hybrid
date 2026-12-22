@@ -62,3 +62,10 @@ keep `pave.BEHIND_MM`. Then sign off, read with the card, and check faces and ma
 
 **Camera** (844 px photo): focal 164321 px, distance 7867 mm, centre (402.6, 564.8), rows of the rotation
 (0.1452, -0.9772, 0.1552), (0.7101, 0.2121, 0.6714), (-0.689, 0.0127, 0.7247).
+
+**21:00 UTC, third card reading (plates rebuilt, 27.5 g, sign-off running): 0 of 3.** Both diamond plates are now only WEAK
+(they were WRONG for all three). Main WRONG, all three: manes (smooth masses with short shallow nicks; the photo has raised
+pointed locks in tiers with long deep grooves) and, for all three, the band texture (sparse dashes and pits; the photo has
+dense continuous lengthwise lines). What fixed the plates: each plate is a smooth floor with a raised rim on a block let
+into the clay, so every seat has metal beside and behind it (17 stones, no castability limit lowered).
+**Next:** locks and band lines drawn by hand as continuous paths, not read off highlights. Running.
