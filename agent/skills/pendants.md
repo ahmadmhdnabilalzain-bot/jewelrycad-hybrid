@@ -98,9 +98,13 @@ Mistakes already made:
 - **A face in a height map:** few height points for the broad form, a formula for a plane (the cheek), then only the
   features with an edge. A hundred points set on the photo's highlights gave a rippled cheek and a crumpled eye, and readers
   failed the piece for the eye alone: a highlight is a slope, not a height. Trace on a pixel grid over the enlarged photo.
-- **An eye of 3 mm:** crest of the brow, crease, upper lid, ball, lower lid, each standing 0.08 to 0.17 mm proud in a shallow socket.
-  The matt view's lamp stands 15 degrees high: a step hides 3.7 times its height, so a deep socket is one black patch. The
-  photo's dark socket is patina: paint it. Preview the height map with cast shadows from both sides before meshing.
+- **A face in profile has a profile eye.** From the side it is a small wedge: the lid hangs from the brow, slants down to one low
+  point and ends there, close by the bridge of the nose. An almond with a line all round it is an eye seen from the front;
+  two readers failed the piece for it. Build masses that meet (forehead over the lid, nose, hollow beside it, cheek), and only
+  then the few edges: lid, wing, lips. Brow, wing and lips laid on as strokes look like bars stuck on a mask.
+- **Shadow:** the matt view's lamp stands 15 degrees high, so a step hides 3.7 times its height; a brow 0.2 mm proud darkens
+  the first 0.7 mm under it. The photo's black socket is mostly patina: paint it. Preview the height map with cast shadows from
+  both sides, enlarged beside the same crop of the photo, before meshing.
 - **Check the face with `bench.face`** (mesh the face's part of the map, `figure.see`, traced creases and the cheek's
   plane; landmarks say nothing when the build stands on the photo's own pixels). A brow found 93 % beside a chance of 85 %
   proves little: folds lie close together there, so look at the overlay. `bench.warp` is for clay, not for height maps.
