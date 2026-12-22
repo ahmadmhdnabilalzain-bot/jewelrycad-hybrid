@@ -45,6 +45,8 @@ Finish the simple piece on the bench now if it is within an hour; do not start a
 - **The weight as cast** of each: grams of gold for the ordered karat from the written file, the stones' weight apart, and
   the total. With it the grams after polishing, and the gold to melt with its feeders, each marked as an estimate with its
   source.
+  **How (session 13):** `from bench import versions; versions.two_versions(piece, out_dir)` writes `standard/` (the
+  piece as built), `lightweight/` (or the reason why not) and `versions.json`; the exam calls the same code.
 - **The machines:** see below. "Castable" without a machine is not an answer.
 - **The stones:** cubic zirconia unless the order says otherwise, set before or after casting, and why.
 

@@ -1,0 +1,103 @@
+"""Standard and lightweight versions of one finished piece, each with its own files, sign-off and weights (brief 21).
+
+    rep = two_versions(piece, out_dir)        # writes standard/, lightweight/ and versions.json
+    rep['standard']['weight']['cast_g'], rep['lightweight'] or rep['lightweight_reason']
+
+Standard is the piece exactly as built (the one that is judged against the photo). Lightweight takes gold out of
+concealed masses only (engine/lighten.py: walls stay at the karat floors). It is delivered only when it saves gold AND
+passes the whole sign-off; otherwise there is one version and the reason, never two equal files with two names.
+
+Debugging: versions.json names the strategy lighten chose, what castability or the printer bar rejected, and every
+failing check of a version that was not delivered.
+"""
+from __future__ import annotations
+
+import json
+import shutil
+from dataclasses import replace
+from pathlib import Path
+
+import export
+import lighten
+
+from . import checklist
+from .piece import Piece
+
+CARAT_G = 0.2
+MIN_SAVING = 0.01          # under 1 % of the gold the two files would be the same piece twice
+# Estimates, never measurements. Both sources are confidence L in knowledge/expert/metals_casting.
+POLISH_LOSS = (0.015, 0.0225, 0.03)  # low, typical, high share of the cast weight (casting_rules cast.finish.loss_polish)
+FEEDERS = (1.0, 1.2)       # sprue and button beside the piece, x its weight (vs_designer_files vs.tree_volume)
+SOURCES = {'polished_g': 'estimate: cast less 1.5-3 % lost in filing and polishing (casting_rules.csv '
+                         'cast.finish.loss_polish, low confidence)',
+           'melt_g': 'estimate: piece plus sprue and button of 1.0-1.2 x its weight, which return to stock '
+                     '(vs_designer_files.csv vs.tree_volume, low confidence)'}
+DEFAULT_STONE = 'cubic_zirconia'     # brief 21: unless the order says otherwise
+
+
+def stones_grams(stones, material: str) -> float:
+    """A stone that names its own material keeps it; export.Stone's default 'diamond' means nobody said."""
+    said = [s if s.material != 'diamond' else replace(s, material=material) for s in stones]
+    return round(sum(export.carat(s) for s in said) * CARAT_G, 3)
+
+
+def weights(cast_g: float, stones_g: float) -> dict:
+    low, typical, high = POLISH_LOSS
+    return {'cast_g': cast_g, 'stones_g': stones_g, 'total_g': round(cast_g + stones_g, 3),
+            'polished_g': round(cast_g * (1 - typical), 3),
+            'polished_g_range': [round(cast_g * (1 - high), 3), round(cast_g * (1 - low), 3)],
+            'melt_g': [round(cast_g * (1 + f), 3) for f in FEEDERS]}
+
+
+def _signed(piece: Piece, metal, out_dir: Path, stone_material: str) -> dict:
+    rep = checklist.sign_off(metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
+                             findings=piece.findings)
+    rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, stone_material))
+    return rep
+
+
+def standard(piece: Piece, out_dir, stone_material: str = DEFAULT_STONE) -> dict:
+    return _signed(piece, piece.metal, Path(out_dir) / 'standard', stone_material)
+
+
+def lighter_metal(piece: Piece) -> tuple:
+    """(metal, how) or (None, why nothing comes out)."""
+    o = piece.order
+    category = None if o.bangle else o.kind          # a bangle has a bore: lighten finds it like a finger hole
+    found = lighten.versions(piece.metal, karat=o.karat, category=category)
+    found = lighten.printer_guard(piece.metal, found)
+    best = found['lightest']
+    if best.strategy == 'none' or best.saved_frac < MIN_SAVING:
+        rejected = [f"{r['strategy']} fails castability" for r in best.checks.get('rejected_castability') or []
+                    if isinstance(r, dict) and 'strategy' in r]
+        why = best.checks.get('note') or (f'{100 * best.saved_frac:.1f} % could come out: no concealed mass is thicker '
+                                          f'than the {o.karat} wall floor')
+        return None, '; '.join([why, *rejected])
+    return lighten.to_trimesh(best.manifold), {'strategy': best.strategy,
+                                               'saved_pct': round(100 * best.saved_frac, 1), **best.params}
+
+
+def lightweight(piece: Piece, standard_rep: dict, out_dir,
+                stone_material: str = DEFAULT_STONE) -> tuple[dict | None, str | None]:
+    """(report, None) or (None, reason)."""
+    if not standard_rep['castable']:
+        return None, 'the standard version does not pass the sign-off; it is fixed before gold comes out'
+    metal, how = lighter_metal(piece)
+    if metal is None:
+        return None, how
+    folder = Path(out_dir) / 'lightweight'
+    rep = _signed(piece, metal, folder, stone_material)
+    if not rep['castable']:
+        shutil.rmtree(folder)  # files that fail the sign-off are not left looking deliverable
+        return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
+    return rep | {'lightening': how}, None
+
+
+def two_versions(piece: Piece, out_dir, stone_material: str = DEFAULT_STONE) -> dict:
+    out_dir = Path(out_dir)
+    std = standard(piece, out_dir, stone_material)
+    light, reason = lightweight(piece, std, out_dir, stone_material)
+    rep = {'karat': piece.order.karat, 'colour': piece.order.colour, 'stone_material': stone_material,
+           'standard': std, 'lightweight': light, 'lightweight_reason': reason, 'estimate_sources': SOURCES}
+    (out_dir / 'versions.json').write_text(json.dumps(rep, indent=1, default=str), encoding='utf-8')
+    return rep
