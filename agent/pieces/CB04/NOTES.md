@@ -23,8 +23,9 @@ eyes, carve cut lines read from the photo (`bench.chase`, with stones, plaques a
 back over a smoothed distance field, `clay.finish`, seat the stones.
 
 ## State
-Standard version: castable, no failing check, 27.3 g as cast in 18k (`sign_off.json`). Lightweight: not yet decided. Two blind judges of earlier builds
-answered "not the same piece": plaques too sparse and narrow, lower lion's cheek, muzzle and mane read melted.
+Standard version: castable, no failing check, 27.3 g as cast in 18k (`sign_off.json`). Lightweight: not yet decided. Three blind judges, the last on this build, answered "not the same piece". Worst difference in the last: the upper
+lion's plaque is narrow with a thin line of small stones where the photo has a broad packed field; also smaller, faceted
+eyes instead of cabochons, and the lower mane's locks broken into fragments.
 
 ## Traps met
 - Cut lines read from the photo run across stones and split an eye into slivers. Mask eyes and plaques first.
