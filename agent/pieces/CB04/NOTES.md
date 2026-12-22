@@ -69,3 +69,7 @@ pointed locks in tiers with long deep grooves) and, for all three, the band text
 dense continuous lengthwise lines). What fixed the plates: each plate is a smooth floor with a raised rim on a block let
 into the clay, so every seat has metal beside and behind it (17 stones, no castability limit lowered).
 **Next:** locks and band lines drawn by hand as continuous paths, not read off highlights. Running.
+
+**21:03 UTC:** nothing new judged. Running: CB04 full sign-off of the rebuilt-plate build, then CB23's; the mane and band
+re-carving (CB04); the depth-of-field work (its newest edits are not on this branch yet). From the coordinator: record each
+card verdict with `bench.judging.record`; done = card pass and a castable lightweight version, or the tool's reason.

@@ -59,3 +59,7 @@ pose each stone with its own link before any picture that is judged.
 **21:00 UTC:** third geometry build, 45.1 g (link backs closed; +7 g), not judged; sign-off queued. Far/near fine detail:
 photo 0.13, build 0.94; blurring the render 2 px (measurement only) matches the photo's far strand. Region IoU 0.81, band
 width and loop length within 0.2 %. To be judged through the lens.
+
+**21:03 UTC:** nothing new judged. Running: CB04 full sign-off of the rebuilt-plate build, then CB23's; the mane and band
+re-carving (CB04); the depth-of-field work (its newest edits are not on this branch yet). From the coordinator: record each
+card verdict with `bench.judging.record`; done = card pass and a castable lightweight version, or the tool's reason.
