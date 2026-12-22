@@ -36,6 +36,9 @@ def test_fins_and_slots_go_and_the_rest_stays():
     assert at(out, (-1.0, 0, 1.5)) > 0, 'a 0.16 fin is taken off'
     assert at(out, (1.56, 0, 0)) < 0, 'a 0.12 slot is filled'
     assert abs(at(out, (0.3, 0, 1.0))) < 0.03 and abs(at(out, (-1.5, 0, 0))) < 0.03, 'the block keeps its faces'
+    xyz = clay.lo + np.stack(np.indices(clay.field.shape), -1) * STEP
+    face = (np.abs(xyz[..., 0] + 1.5) < 0.2) & (np.abs(xyz[..., 1]) < 1.5) & (np.abs(xyz[..., 2]) < 0.6)
+    assert np.array_equal(out.field[face], clay.field[face]), 'on a flat face with nothing to tidy, nothing moves'
 
 
 def test_a_freed_lump_goes_and_is_told_and_a_big_part_stays():
