@@ -170,11 +170,13 @@ assert N.is_line_bracelet(spec('bracelet', 'bracelet.tennis')) and not N.is_line
 
 # 7. builders: an earring pair (2 bodies, bought hooks x2), a pendant with its eye, a tennis bracelet of links
 man, _ = N.trim(repaired(cpe), cpe.hull)
-metal, bought, brep = N.build(man, spec('earring', 'earring.drop', ['finding.french_hook']), 18)
+metal, bought, brep, skin = N.build(man, spec('earring', 'earring.drop', ['finding.french_hook']), 18)
 assert len(metal.decompose()) >= 2 and brep['pair'] in ('mirror', 'copy'), brep
+assert abs(skin.volume() - 2 * man.volume()) < 0.01 * man.volume()  # the AI form of both earrings: both are finished
+assert np.allclose(np.asarray(skin.bounding_box())[[0, 3]], np.asarray(metal.bounding_box())[[0, 3]], atol=0.5)
 assert any('ear wire' in b['item'].lower() and b['qty'] == 2 for b in bought), bought
 pm, _ = N.trim(repaired(cp), cp.hull)
-metal_p, bought_p, prep_ = N.build(pm, spec('necklace', 'pendant.drop', ['chain.cable']), 22)
+metal_p, bought_p, prep_, _ = N.build(pm, spec('necklace', 'pendant.drop', ['chain.cable']), 22)
 assert metal_p.volume() > pm.volume() and any('chain' in b['item'] for b in bought_p)
 metal_l, _, lrep = N.line_bracelet(spec('bracelet', 'bracelet.tennis', stones=[('station', 'princess', 28, 5.0)]),
                                    NS(construction={'length': NS(value=165.0)}), 18)
