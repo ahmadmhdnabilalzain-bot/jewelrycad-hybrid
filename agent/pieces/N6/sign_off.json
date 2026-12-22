@@ -1,0 +1,66 @@
+{
+ "castable": true,
+ "failing": [],
+ "notes": [
+  "casting: flow: 6 masses need their own feeder (0 severe)"
+ ],
+ "grams": 1.355,
+ "faces": 541448,
+ "size_mm": [
+  17.7,
+  6.7,
+  6.26
+ ],
+ "files": {
+  "stl": "N6_piece_18W_v1_mm.stl",
+  "3dm": "N6.3dm",
+  "pdf": "N6_spec.pdf",
+  "manifest": "N6_manifest.json"
+ },
+ "machines": {
+  "printers": {
+   "asiga_max_x27": "yes",
+   "asiga_pro4k": "yes",
+   "formlabs_form4": "yes",
+   "formlabs_form3": "yes",
+   "dws_xfab": "yes",
+   "solidscape_s300": "yes",
+   "mjp_2500w": "yes",
+   "asiga_max2_62": "yes",
+   "b9_core_xl": "yes",
+   "flashforge_wj530": "yes"
+  },
+  "casters": {
+   "indutherm_vc500": "yes",
+   "schultheiss_vpc100": "yes",
+   "topcast_tvc5d": "yes",
+   "galloni_g5": "yes",
+   "yasui_k2": "yes",
+   "italimpianti_fim10": "yes",
+   "neutec_j2r": "yes",
+   "alexmakina_vacuum": "yes",
+   "hasung_vpc": "yes",
+   "superbmelt_dm2": "yes"
+  }
+ },
+ "weight": {
+  "cast_g": 1.355,
+  "stones_g": 0.675,
+  "total_g": 2.03,
+  "polished_g": 1.325,
+  "polished_g_range": [
+   1.314,
+   1.335
+  ],
+  "melt_g": [
+   2.71,
+   2.981
+  ]
+ },
+ "judged": {
+  "same_piece": true,
+  "worst_difference": "prongs 12 to 15 % slimmer than on the photo, seen only side by side and enlarged",
+  "by": "a fresh agent session by hand with the product judge's instructions, not the product's judge; two earlier rounds answered no",
+  "build": "c44c93f1e5e8"
+ }
+}

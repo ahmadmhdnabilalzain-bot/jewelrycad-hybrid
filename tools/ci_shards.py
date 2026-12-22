@@ -1,8 +1,8 @@
 """The CI test plan: every test file of the repository, once, split into shards of about equal time.
 
-    uv run python tools/ci_shards.py plan --shards 12            # what each shard runs
-    uv run python tools/ci_shards.py run --shard 3/12            # run shard 3 (1-12); exit 1 when any file failed
-    uv run python tools/ci_shards.py needs-blender --shard 3/12  # prints yes when it holds a test that renders
+    uv run python tools/ci_shards.py plan --shards 16            # what each shard runs
+    uv run python tools/ci_shards.py run --shard 3/16            # run shard 3 (1-16); exit 1 when any file failed
+    uv run python tools/ci_shards.py needs-blender --shard 3/16  # prints yes when it holds a test that renders
 
 A new test file needs no entry anywhere: it is found by its place and name, and counts as DEFAULT_SECONDS until
 analysis/ci/timings.json has its time.
@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FOLDERS = ('tools', 'engine', 'engine/cad')
+FOLDERS = ('tools', 'engine', 'engine/cad', 'engine/bench')
 TIMINGS = ROOT / 'analysis' / 'ci' / 'timings.json'
 DEFAULT_SECONDS = 120
 FILE_LIMIT_SECONDS = 25 * 60       # under the job's 30 minutes, so a hanging file is named in the table
@@ -73,7 +73,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('cmd', choices=('plan', 'run', 'needs-blender'))
     ap.add_argument('--shard', help='i/n, i from 1')
-    ap.add_argument('--shards', type=int, default=12)
+    ap.add_argument('--shards', type=int, default=16)
     a = ap.parse_args(argv)
     seconds = json.loads(TIMINGS.read_text())['seconds']
     if a.cmd == 'plan':

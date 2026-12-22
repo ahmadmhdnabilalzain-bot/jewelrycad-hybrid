@@ -83,7 +83,7 @@ def run(a):
             if us in (7, None):
                 row["min_t"] = min_t(m, idm / 2, cat == "cuff")
                 fm = FM.measure(m, ring=cat == "ring", parts=("surface", "caps"))
-                rep, _ = CA.analyse(m.triangles, kind=cat if cat == "ring" else "bangle")
+                rep, _ = CA.analyse(m.triangles, kind=cat if cat == "ring" else "bangle", scale=1.0)
                 hl = FM.house_level(fm, castability=rep["verdict"])
                 row["finish"] = {k: v["value"] for k, v in hl["metrics"].items()}
                 row["house_level"] = hl["passed"]

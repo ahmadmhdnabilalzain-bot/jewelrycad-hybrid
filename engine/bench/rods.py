@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import numpy as np
 import trimesh
 
-from .wires import MAX_CELLS, SLAB, blend, surface
+from .wires import MAX_CELLS, SLAB, surface
 
 SPACING = 0.02               # mm between the samples of a bar's middle line
 
@@ -50,6 +50,23 @@ def ring(name: str, radius: float, z: float, diameter: float, n: int = 48) -> Ro
     return Rod(name, np.stack([radius * np.cos(a), radius * np.sin(a), np.full(n, float(z))], 1), diameter, True)
 
 
+def _join(d, n, e, m, fillet: float):
+    """Distances d, e to two bodies with their outward directions n, m -> the union with a fillet, and its direction. The
+    fillet belongs to a corner: where both skins run the same way (a ball on its prong, two bars end in end) it fades to
+    nothing. A fillet there would swell the metal at every bar that joins, and four bars in one joint became a lump."""
+    k = fillet * np.clip(1 - np.einsum('ij,ij->i', n, m), 1e-6, 1)
+    share = np.clip(.5 + .5 * (e - d) / k, 0, 1)[:, None]                    # of the first body in the direction
+    both = n * share + m * (1 - share)
+    return (np.minimum(d, e) - np.maximum(k - np.abs(d - e), 0) ** 2 / (4 * k),
+            both / np.maximum(np.linalg.norm(both, axis=1, keepdims=True), 1e-9))
+
+
+def _outward(base, p, d, step: float) -> np.ndarray:
+    """The direction away from `base` at p, whose distances d are known."""
+    n = np.stack([base.distance(p + step * axis) - d for axis in np.eye(3)], 1)
+    return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+
+
 def solid(rods, fillet: float = 0.12, step: float = 0.05, base=None) -> trimesh.Trimesh:
     """One closed mesh, facets about `step` mm. base: anything with `bounds` and `distance(points)` (wires.RingBand).
     Raises when it is not one closed body, naming the loose piece and its place."""
@@ -66,11 +83,14 @@ def solid(rods, fillet: float = 0.12, step: float = 0.05, base=None) -> trimesh.
     field = np.empty(shape, np.float32)
     for i in range(0, shape[0], SLAB):
         p = np.stack(np.meshgrid(axes[0][i:i + SLAB], *axes[1:], indexing='ij'), -1).reshape(-1, 3)
-        d = base.distance(p) if base else np.full(len(p), 9.0)
+        d = np.asarray(base.distance(p), float) if base else np.full(len(p), 9.0)
+        n = _outward(base, p, d, step) if base else np.zeros((len(p), 3))
         for c, tree in zip(lines, trees):
             far, k = tree.query(p, distance_upper_bound=c[:, 3].max() + 4 * fillet + 4 * step)
             ok = np.isfinite(far)
-            d[ok] = blend(d[ok], far[ok] - c[k[ok], 3], fillet)
+            away = p[ok] - c[k[ok], :3]
+            away /= np.maximum(far[ok, None], 1e-9)
+            d[ok], n[ok] = _join(d[ok], n[ok], far[ok] - c[k[ok], 3], away, fillet)
         field[i:i + SLAB] = d.reshape(-1, *shape[1:])
     return surface(field, lo, step, [r.name for r in rods])
 
