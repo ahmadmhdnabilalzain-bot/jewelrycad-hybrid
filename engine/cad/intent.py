@@ -40,7 +40,9 @@ import yaml
 
 import seat_rules as SR
 
-from cad import categories, coverage, end_heads as EH, row_head as RH, rows as RW
+from cad import band_field, categories, coverage, end_heads as EH, row_head as RH, rows as RW
+from cad import heads as H
+from cad import reading_heads, side_stones
 from cad.types import PlanGap
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -845,7 +847,9 @@ def claw_params(g, hs: str | None, by_rule: int) -> dict:
     """The claws of a centre stone: the photo's count, else the head style's, else the bench rule's; doubled, on the
     axes or V-tipped as the style says."""
     want = CLAW_HEADS.get(hs or "", {})
-    n = g.prongs or want.get("prongs") or by_rule
+    n = g.prongs or want.get("prongs")
+    if not n:  # the bench rule's count, on a cut without that head the nearest the trade makes (a trillion's 3)
+        n = min(H.CLAW_COUNTS.get(g.shape, (by_rule,)), key=lambda k: abs(k - by_rule))
     if hs == "head.crown" and n == CROWN_TIPS:
         n = want["prongs"]
     if want.get("double") is True and n in (8, 12):  # tips counted on the photo: a pair is one place
@@ -1084,6 +1088,11 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
     top = None
     footprint = (0.0, 0.0)
 
+    drawn = reading_heads.design(hs, reading_heads.HeadContext(spec, rec, bandinfo, report))
+    if drawn is not None:  # a head with its own designer (cad.reading_heads); it stands on the band by itself
+        info = {"top": drawn.top, "footprint": drawn.footprint, "on_band": True, "dome_count": None,
+                "fit_band": drawn.fit_band, "row": None, "ends": None}
+        return drawn.elements, drawn.joints, drawn.stones, info
     if centre is not None:
         i, g = centre
         L, W = stone_dims(rec, i, g)
@@ -1255,6 +1264,7 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                             round(math.degrees(math.atan2(footprint[0] / 2, r0 + bandinfo["tt"])), 1),
                             {"span_deg": float(np.mean(G["joints"]["shoulder_blend"]["span_deg"])),
                              "fillet": G["joints"]["shoulder_blend"]["fillet"]}, f"grammar.yaml joints.{jk}"))
+        side_stones.add_side_settings(reading_heads.HeadContext(spec, rec, bandinfo, report), elements, stones)
 
     elif cluster:
         i, g = max(cluster, key=lambda x: x[1].count)
@@ -1492,6 +1502,11 @@ def _judged_row(g, d: float, pitch: float, start: float, bandinfo: dict, ov: dic
     return round(max(PAVE_MIN_MM, min(caps)), 2), round(arc / n_side, 3), n_side
 
 
+def _beside(headinfo: dict, r_top: float) -> float:
+    """Where a row beside a head starts: just past the head's side, degrees."""
+    return math.degrees(math.atan2(headinfo["footprint"][0] / 2 + 0.3, r_top)) + 2
+
+
 def grade(angles: list, d: float, graduated: bool) -> list[float]:
     """Each stone's size along a row: one size, or falling evenly from the middle to GRADE_END x at the ends."""
     if not graduated or len(angles) < 3:
@@ -1509,6 +1524,11 @@ def band_stones(spec, rec, bandinfo: dict, headinfo: dict, elements: list, repor
     r0 = bandinfo["r0"]
     split_arms = any(e.name.startswith("arm_") for e in elements)
     shank = next(e for e in elements if e.name == "shank")
+    shared = band_field.sharing(spec, used, elements)
+    if shared and headinfo.get("on_band"):
+        out += band_field.lay(spec, rec, shared, shank, _beside(headinfo, r0 + bandinfo["tt"]),
+                              sh_profile_domed(spec), report)
+        used.update(shared)
     for i, g in enumerate(spec.stones):
         if i in used or g.arrangement not in ROW_ARRANGEMENTS:
             continue
@@ -1529,8 +1549,7 @@ def band_stones(spec, rec, bandinfo: dict, headinfo: dict, elements: list, repor
             continue
         full = is_full_round(spec, g)
         beside_head = headinfo.get("on_band") and bandinfo.get("layout") != "rows" and not full
-        start = (math.degrees(math.atan2(headinfo["footprint"][0] / 2 + 0.3, r0 + bandinfo["tt"])) + 2
-                 if beside_head else None)
+        start = _beside(headinfo, r0 + bandinfo["tt"]) if beside_head else None
         count = g.count
         if not split_arms and beside_head and any(ov.get(k) for k in ("pave_fill", "pave_to_deg", "pave_per_side")):
             d, pitch, n_side = _judged_row(g, d, pitch, start, bandinfo, ov)
@@ -2237,14 +2256,17 @@ def nest_in_eye(elements: list, head_stones: list, headinfo: dict, report: list)
 
 
 def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, karat: int = 18,
-                  overrides: dict | None = None, stone_type: str | None = None) -> DesignIntent:
+                  overrides: dict | None = None, stone_type: str | None = None,
+                  order: dict | None = None) -> DesignIntent:
     """The complete design intent of a piece from its reading and (optionally) the fit of its sketch, by its category's
     designer (cad.categories). `overrides`: the photo-vs-CAD judge's corrections (engine/cad/compare.py: layout, turns,
     arms, motifs, petals, petal_line). stone_type: the ordered stone (engine/stone_policy.py): a fragile one changes
     its own claws, walls and setting."""
     category = spec.piece.category
-    it = categories.of(category).designer()(spec, fit, id_mm=id_mm, us_size=us_size, karat=karat, overrides=overrides,
-                                            stone_type=stone_type)
+    kind = categories.of(category)
+    sizes = {"order": order} if kind.sized_by_order else {}
+    it = kind.designer()(spec, fit, id_mm=id_mm, us_size=us_size, karat=karat, overrides=overrides,
+                         stone_type=stone_type, **sizes)
     if it.category != category:
         raise ValueError(f"the {category} designer returned a design for a {it.category}")
     return it
@@ -2301,6 +2323,8 @@ def ring_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, kar
                                "why": "a low head's pavilion dips below the band's top"})
     if (overrides or {}).get("spread") and hst:
         spread_arms(els, hst, report)
+    if hinfo.get("fit_band"):
+        hinfo["fit_band"](els, report)
     if hinfo["ends"] is not None:
         els = [e for e in els if not e.template.endswith(".arm")]
         shank_el = next(e for e in els if e.name == "shank")

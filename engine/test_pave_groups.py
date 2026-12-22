@@ -92,7 +92,7 @@ def test_thinning_a_dense_form():
 
 def test_ring_bore_is_repeatable():
     ring = trimesh.creation.torus(major_radius=9.5, minor_radius=1.2, major_sections=96, minor_sections=32)
-    a, b = CS.ring_bore(ring), CS.ring_bore(ring)
+    a, b = CS.ring_bore(ring, "ring"), CS.ring_bore(ring, "ring")
     assert a["radius"] == b["radius"] and np.array_equal(a["center"], b["center"]) and np.array_equal(a["axis"], b["axis"])
     assert math.isclose(a["radius"], 8.3, abs_tol=0.3)
 
