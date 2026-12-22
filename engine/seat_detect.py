@@ -731,7 +731,6 @@ def pave_label(mesh, F: Field, photo=None, regions: dict | None = None, stone_pt
     tex = texture_samples(F)
     info = {"texture_share": round(float(tex.mean()), 3)}
     bore = bore_facing(mesh, F)
-    view = None
     if photo is None:
         lab = tex
     else:

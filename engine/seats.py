@@ -524,7 +524,7 @@ def prong_head(stone_d: float, surface_frame: np.ndarray, n_prongs: int = 4, sty
         bases=[place(_cached("cup", stone_d, cup_height), seat)],
         cutters=cutters, post_cutters=post,
         retainers=[place(_cached("prongs", stone_d, n_prongs, style, prong_height, base_depth,
-                                 start_deg, pd, False), seat)],
+                                 start_deg, pd, False, tess=bead_tess(pd)), seat)],
         stones=[StoneSlot(stone_d, seat, "seat", stone_type, pavilion_deg, crown_deg)],
         meta={"seat_frame": seat, "prong_d": pd, "n_prongs": n_prongs,
               "prong_xy": prong_positions(stone_d, n_prongs, start_deg, pd), "prong_height": prong_height,
@@ -588,19 +588,19 @@ def cluster_head(stones: list, cup_height: float = RULES["cup_height"],
                        "cast_in_place": cast_in_place, "seat_fit": seat_fit,
                        **_gem(stone_type, pavilion_deg, crown_deg)})
     for (d, f) in stones:
-        st.bases.append(place(_cached("cup", d, cup_height), f))
+        st.bases.append(place(_cached("cup", d, cup_height, tess=MELEE_TESS), f))
         if cast_in_place:
             st.post_cutters.append(place(_cached("stone_cutter", d, cup_height, hole_ratio, seat_fit,
-                                                 pavilion_deg, crown_deg, 1.0), f))
+                                                 pavilion_deg, crown_deg, 1.0, tess=MELEE_TESS), f))
         else:
             st.cutters.append(place(_cached("seat_cutter", d, cup_height, hole_ratio, 1.0,
-                                            cone_half_angle_deg), f))
+                                            cone_half_angle_deg, tess=MELEE_TESS), f))
         st.stones.append(StoneSlot(d, f, "seat", stone_type, pavilion_deg, crown_deg))
     for p, holders, pd in prongs:
         top = max(rim[h] for h in holders) + prong_height
         base = min(rim[h] for h in holders) - cup_height - RULES["prong_embed"]
         z0 = max(rim[h] for h in holders)
-        one = _cached("prong", round(pd, 4), round(prong_height, 4), round(z0 - base, 4), style)
+        one = _cached("prong", round(pd, 4), round(prong_height, 4), round(z0 - base, 4), style, tess=bead_tess(pd))
         st.retainers.append(place(one, ref @ _translation(p[0], p[1], z0)))
         st.meta["prongs"].append({"xy": p, "holders": holders, "d": pd, "tip_z": top,
                                   "world": (ref @ [p[0], p[1], z0, 1.0])[:3]})
@@ -663,9 +663,9 @@ def halo_head(centre_d: float, halo_d: float, surface_frame: np.ndarray, n_halo:
                for i in range(n) for rb in (r_in, r_out)]
     seat_frames = [surface_frame @ _translation(x, y, top) for x, y in seat_xy]
     bead_frames = [surface_frame @ _translation(x, y, top) for x, y in bead_xy]
-    cutter = _cached("seat_cutter", m, plate + 0.05, hole_ratio, 0.0, cone_half_angle_deg)
+    cutter = _cached("seat_cutter", m, plate + 0.05, hole_ratio, 0.0, cone_half_angle_deg, tess=MELEE_TESS)
     st.cutters += [place(cutter, f) for f in seat_frames]
-    bead = _cached("bead", bd, bead_height, RULES["bead_embed"])
+    bead = _cached("bead", bd, bead_height, RULES["bead_embed"], tess=bead_tess(bd))
     st.retainers.append(m3d.Manifold.batch_boolean([place(bead, f) for f in bead_frames], m3d.OpType.Add))
     # host metal above the plate would bury the melee: clear the halo annulus up to under the centre cup
     # centre prong bottoms (prong_embed below the centre's surface) clear the bead tips by the 0.3 casting
@@ -1211,7 +1211,7 @@ def channel_head(stone_d: float, count: int, patch: SurfacePatch, rail_w: float 
     for a, b in ((u0 - rw, u0), (u1, u1 + rw)):  # end caps
         st.bases.append(patch.shell(a, b, -half_open - 0.01, half_open + 0.01, lo, rail_top))
     st.cutters.append(patch.shell(u0, u1, -half_open, half_open, seat_z + zc, rail_top + 1.0))
-    cutter = _cached("stone_cutter", d, hole_depth, hole_ratio, seat_fit, pavilion_deg, crown_deg, 1.0)
+    cutter = _cached("stone_cutter", d, hole_depth, hole_ratio, seat_fit, pavilion_deg, crown_deg, 1.0, tess=MELEE_TESS)
     st.post_cutters += [place(cutter, f) for f in seat_frames]
     st.stones = [StoneSlot(d, f, "seat", stone_type, pavilion_deg, crown_deg) for f in seat_frames]
     st.meta = {"seat_frames": seat_frames, "pitch": pitch, "gap": gap, "rail_w": rw, "opening": 2 * half_open,
@@ -1265,9 +1265,11 @@ def bar_head(stone_d: float, count: int, base_frame: np.ndarray, rail_w: float |
     st.bases.append(place(m3d.Manifold.cube([L, W, top], True).translate([0, 0, top / 2]), base_frame))
     st.cutters.append(place(m3d.Manifold.cube([n * pitch, pocket, top + 1.0], True)
                             .translate([0, 0, pocket_floor + (top + 1.0) / 2]), base_frame))
-    cutter = _cached("seat_cutter", d, seat_z + 0.05, hole_ratio, 1.0, RULES["cone_half_angle_deg"])
+    cutter = _cached("seat_cutter", d, seat_z + 0.05, hole_ratio, 1.0, RULES["cone_half_angle_deg"],
+                     tess=MELEE_TESS)
     st.cutters += [place(cutter, f) for f in seat_frames]
-    bead = _cached("prong", round(bd, 4), round(bead_h, 4), RULES["bead_embed"], "straight")
+    bead = _cached("prong", round(bd, 4), round(bead_h, 4), RULES["bead_embed"], "straight",
+                   tess=bead_tess(bd))
     st.retainers.append(m3d.Manifold.batch_boolean([place(bead, f) for f in bead_frames], m3d.OpType.Add))
     st.stones = [StoneSlot(d, f, "seat", stone_type, pavilion_deg, crown_deg) for f in seat_frames]
     st.meta = {"seat_frames": seat_frames, "bead_frames": bead_frames, "bead_d": bd, "bead_offset": off,
@@ -1317,7 +1319,8 @@ def tension_head(stone_d: float, top_frame: np.ndarray, karat: int = 18, stone_t
     d = float(stone_d)
     girdle = -girdle_below_top
     seat = offset_frame(top_frame, dz=girdle - girdle_height(d, "seat", pavilion_deg))
-    cutter = _cached("stone_cutter", d, hole_depth, RULES["hole_ratio"], seat_fit, pavilion_deg, crown_deg, 1.0)
+    cutter = _cached("stone_cutter", d, hole_depth, RULES["hole_ratio"], seat_fit, pavilion_deg, crown_deg, 1.0,
+                     tess=MELEE_TESS)
     return Setting(kind="tension", stone_d=d, post_cutters=[place(cutter, seat)],
                    stones=[StoneSlot(d, seat, "seat", stone_type, pavilion_deg, crown_deg)],
                    meta={"seat_frame": seat, "gap": gap_ratio * d, "bite": (1 - gap_ratio) * d / 2,
