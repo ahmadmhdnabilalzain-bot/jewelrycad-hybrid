@@ -58,6 +58,9 @@ WALL = 0.70                            # lightweight: wall of the hollow tube
 VENT_D = 1.6                           # holes that let the investment out, on the back face
 VENT_AT = (-10.0, 175.0)
 STEP = 0.05                            # field step, mm
+SEG = 20                               # facets round a granule or a bar: narrower than the printer resolves
+SEG_DISC = 48                          # round the disc's edge and its wire: detail_metrics bars 5 deg between wide facets
+SEG_BEAD = 80                          # round a bead of the disc's rim, for the same bar
 
 # --- the photo -------------------------------------------------------------------------------------------------------
 PHOTO_PX = (900, 678)
@@ -139,12 +142,12 @@ def granules(hoop: Hoop) -> list[np.ndarray]:
     return out
 
 
-def _sphere(centre, radius: float) -> m3d.Manifold:
-    return m3d.Manifold.sphere(radius, 20).translate([float(v) for v in centre])
+def _sphere(centre, radius: float, seg: int = SEG) -> m3d.Manifold:
+    return m3d.Manifold.sphere(radius, seg).translate([float(v) for v in centre])
 
 
-def _capsule(p0, p1, radius: float) -> m3d.Manifold:
-    return m3d.Manifold.batch_hull([_sphere(p0, radius), _sphere(p1, radius)])
+def _capsule(p0, p1, radius: float, seg: int = SEG) -> m3d.Manifold:
+    return m3d.Manifold.batch_hull([_sphere(p0, radius, seg), _sphere(p1, radius, seg)])
 
 
 @dataclass(frozen=True)
@@ -171,10 +174,11 @@ def disc(hoop: Hoop) -> list[m3d.Manifold]:
     def at(angle: float, radius: float, lift: float) -> np.ndarray:
         return centre + radius * (np.cos(angle) * e1 + np.sin(angle) * e2) + lift * ahead
     round_ = np.linspace(0, 2 * np.pi, 96, endpoint=False)
-    plate = m3d.Manifold.batch_hull([_sphere(at(a, DISC_R - DISC_T / 2, 0.0), DISC_T / 2) for a in round_])
-    wire = [_capsule(at(a, DISC_R - 0.85, DISC_T / 2), at(b, DISC_R - 0.85, DISC_T / 2), WIRE_D / 2)
+    plate = m3d.Manifold.batch_hull([_sphere(at(a, DISC_R - DISC_T / 2, 0.0), DISC_T / 2, SEG_DISC) for a in round_])
+    wire = [_capsule(at(a, DISC_R - 0.85, DISC_T / 2), at(b, DISC_R - 0.85, DISC_T / 2), WIRE_D / 2,
+                     SEG_DISC)
             for a, b in zip(round_, np.roll(round_, -1))]
-    beads = [_capsule(at(a, DISC_R - 0.42, DISC_T * 0.35), at(a, DISC_R - 0.08, DISC_T * 0.15), BEAD_D / 2)
+    beads = [_capsule(at(a, DISC_R - 0.42, DISC_T * 0.35), at(a, DISC_R - 0.08, DISC_T * 0.15), BEAD_D / 2, SEG_BEAD)
              for a in np.linspace(0, 2 * np.pi, BEADS, endpoint=False)]
     return [plate, *wire, *beads]
 
@@ -313,7 +317,7 @@ def main(photo: str, out: str, kind: str = 'standard') -> int:
                              findings=piece.findings, remarks=piece.remarks)
     print('castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'], '| g', rep['grams'])
     piece.camera.save(out / 'camera.json')
-    look.beside_photo(photo, piece, out / 'views', room='tent')[0].save(out / 'sheet.png')
+    look.beside_photo(photo, piece, out / 'views')[0].save(out / 'sheet.png')
     return 0 if rep['castable'] else 1
 
 

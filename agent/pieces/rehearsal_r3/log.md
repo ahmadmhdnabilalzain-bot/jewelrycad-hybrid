@@ -12,3 +12,6 @@
 | 9 | wrong first choice | a back post showed in the photo view as EXTRA. Changed to a hinged post across a gap hidden behind the disc; hinge and pin modelled in scratch code: the bench has no hinged-hoop closure for a sculpted tube (`cad/earring_hoop` is for flat bands) |
 | 9 | photo not cut out | no tool cuts a plain dark background; thresholded on colour strength in scratch |
 | 10 | trap | `forms.mesh` refuses a coarse step over 0.098 mm: a sizing build cannot be quick |
+| 15 | first sign-off: one FAIL | detail "turn p95 16 deg > 5": manifold spheres of the disc's beads at 20 segments. No page says how many segments a ball or capsule needs; measured with `detail_metrics` by hand |
+| 23 | FIRST FULL RESULT: standard and light both castable | pair 17.86 g / 11.20 g (18k, volume x density) |
+| 25 | packed for the judges (round 1), three fresh readers | |
