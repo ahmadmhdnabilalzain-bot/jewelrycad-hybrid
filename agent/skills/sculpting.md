@@ -22,10 +22,11 @@ exact CAD, cut after `finish`.
 
    | In the photo | Tool |
    |---|---|
+   | Nothing to correct: the clay's own line lies on the photo's | none: `spare` it while ironing round it. The clay's crisp eyelid beats a traced one |
    | Groove: mouth, eyelid fold, claw parting, hair | `carve`, `round` or `v` |
    | One surface lying over another: lid over eye, lip, petal over petal, scale | `carve`, `step`: the line is the crisp edge, `lower` says which side sinks |
    | Whisker, vein, brow, rim | `raise_` |
-   | An edge that is there but melted: nose ridge, ear rim, petal rim | `sharpen` |
+   | An edge that is there but melted: nose ridge, ear rim, petal rim | `sharpen`; a polished band with two edges: `raise_`, `flat` |
    | Many flat faces with melted edges: spikes, pyramids, crocodile scales, rock, cut planes | `crisp`: all its edges, tips and valleys at once |
 
    `crisp` lays one plane through every flat. `reach` is the width of the melted edges (0.3 mm on a hedgehog's 2 mm spikes),
@@ -35,7 +36,11 @@ exact CAD, cut after `finish`.
    A line that belongs to a mirror pair is carved twice: `line` and `line.mirrored(plane)`.
 6. **Into the shank.** A plain generated shank wobbles: `morph` it into an exact band with no seam (a `Box` whose `soft` is
    the run-over, 2 mm). Or `trim` the clay's own shank off and `join` the exact one with a fillet. `finish` cuts the finger hole.
-7. **Look again** with `picture`, then `look.render`, from the photo's camera and from the free side.
+7. **On the finished solid**, never in the clay: lines under 0.15 mm (lashes, hatching) with `engrave`; an eye, nose or
+   enamel field with its own outline with `inlay`, which also returns the stone cut to fit; then the stone seats. Pave on
+   a figure: iron the melted stones flat first (0.35 to 0.4 mm, everything polished `spare`d), then seat one stone per
+   stone clicked on the photo (`pick`), mirrored; give every stone 3 beads or more spread round it, or leave it out.
+8. **Look again** with `picture`, then `look.render`, from the photo's camera and from the free side.
 
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
 (CD-050), so a line the customer must see is deeper than that.

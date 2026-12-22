@@ -22,6 +22,7 @@ from dataclasses import dataclass, replace
 from functools import cached_property
 from pathlib import Path
 
+import manifold3d as m3d
 import numba as nb
 import numpy as np
 import trimesh
@@ -44,6 +45,8 @@ MARGIN = 6                   # empty cells round the clay
 LEFT_MM = 0.6                # metal left under a cut: designers' skin on figures 0.6 to 0.9 (bench.know "skin figures")
 MAX_ASPECT = 1.0             # depth / width of a cut or a ridge that casts: rules_casting_design.csv CD-039
 MIN_CELLS_WIDE = 3           # a stroke narrower than this many steps is not drawn by the grid
+ENGRAVE_STEP_MM = 0.08
+INLAY_GAP_MM = 0.02          # glue gap round an inlaid stone
 STEEP = 2                    # grid steps that a crisp drop takes: a steeper one comes out as a saw
 JUMP_MM = 0.5                # neighbouring points of a traced line further apart than this lie on two surfaces
 TUNE_PX = 400                # the outlines are compared at this size
@@ -52,8 +55,9 @@ HOLE_WEIGHT = 10.0           # 0.1 mm off the finger hole costs as much as 1 mm 
 LUMPS = 0.5                  # percent of the hole's rim that may reach further in: noise that the exact cut takes away
 THICKER = 0.004              # another axis is taken only if the finger through it is this much thicker
 TILT_DEG = 14                # how far from the axis read off the walls a thicker finger is looked for
-HOLE_SKIN = 0.1              # mm that `true_hole` leaves inside the finger hole, so that the exact cut is seen all round
-HOLE_TURN_DEG = 12.0         # a hole is made round over arcs this long: shorter bumps are detail or noise
+HOLE_SKIN = 0.2              # mm that `true_hole` leaves inside the finger hole, so that the exact cut is seen all round
+HOLE_WAVES = 3               # a hole is made round over the whole turn (off centre, oval, three-cornered): shorter bumps are detail,
+                             # and following them would put a wobble on the shank's outside
 MIN_EDGE_DEG = 15.0          # flanks closer to one plane than this have no edge between them
 FLATS_NEAR = 48              # flats that a facet of the skin may choose from (`crisp`)
 FLAT_COS = 0.985             # skin turned further than 10 degrees from a flat is not part of it
@@ -62,7 +66,7 @@ FLAT_SHARE = 0.85            # of the discs round one of a flat's own, how many 
 NO_FLAT = 1.6                # skin further from every flat than this (1 = `reach` off it, or square to it) is left alone
 HOLD = 0.02                  # what keeps a corner from sliding along its flats
 ASIDE = (.013, .009, .017)   # steps the grid moves before a changed skin is read again: no ray may run through a corner
-SIMPLIFY_MM = 0.003          # facets merged on the finished mesh, under any printer's layer
+SIMPLIFY_MM = 0.0002         # facets merged on the finished mesh; more makes facets over 0.1 mm, which `sign_off` refuses
 PATCH_DEEP = 1.0             # mm in front of and behind the skin seen that belong to a patch
 PATCH_PAD = 20               # px round a patch's outline
 PROFILES = ('round', 'v', 'flat', 'step')
@@ -532,7 +536,9 @@ def true_hole(sketch: Sketch, pose: Pose, bore_mm: float) -> Sketch:
         raise ValueError(f'the finger hole\'s skin is found on {known.mean():.0%} of the circle: check `find_hole` and `bore_mm`')
     middle = bins + 2.5
     rim = np.interp(middle, middle[known], rim[known], period=360)
-    rim = ndimage.gaussian_filter1d(rim, HOLE_TURN_DEG / 5, mode='wrap')
+    waves = np.fft.rfft(rim)
+    waves[HOLE_WAVES + 1:] = 0
+    rim = np.fft.irfft(waves, len(rim))
     move = bore_mm / 2 - HOLE_SKIN - np.interp(turn, middle, rim, period=360)
     if np.abs(move).max() > .1 * bore_mm:
         raise ValueError(f'the hole is {np.abs(move).max():.1f} mm off its size somewhere: a wrong axis, or not a finger hole')
@@ -1048,3 +1054,40 @@ def finish(clay: Clay, bore_mm: float | None = None) -> tuple[trimesh.Trimesh, d
     metal = repair.from_manifold(parts[0].simplify(SIMPLIFY_MM))
     return metal, {'crumbs': len(parts) - 1, 'crumbs_mm3': round(sum(m.volume() for m in parts[1:]), 3),
                    'volume_mm3': round(float(metal.volume), 2), 'faces': len(metal.faces)}
+
+
+# ---------------------------------------------------------------- on the finished solid: finer than the grid
+
+def engrave(metal: trimesh.Trimesh, lines: list[Line], width: float, depth: float) -> trimesh.Trimesh:
+    """V lines too fine for the clay (under three grid steps wide), cut into the solid of `finish`: lashes, hair, hatching.
+    They run out to nothing at both ends."""
+    if not 0 < depth <= width:
+        raise ValueError(f'engrave {depth} mm deep, {width} mm wide: a graver cuts no deeper than it is wide')
+    cuts = []
+    for line in lines:
+        i = np.unique(np.linspace(0, len(line.points) - 1, max(int(line.at_mm[-1] / ENGRAVE_STEP_MM), 4)).astype(int))
+        p, n = line.points[i], line.normals[i]
+        side = _unit(np.cross(n, np.gradient(p, axis=0)))
+        run_out = np.sin(np.pi * np.linspace(.04, .96, len(i)))[:, None] ** .5
+        lift = depth                                         # the V goes on above the skin, so that it cuts clean through it
+        wide = run_out * width / 2 * (1 + lift / depth)
+        ribs = np.stack([p - run_out * depth * n, p + lift * n - wide * side, p + lift * n + wide * side], 1)
+        cuts += [m3d.Manifold.hull_points(np.vstack([a, b])) for a, b in zip(ribs[:-1], ribs[1:])]
+    return repair.from_manifold(repair.to_manifold(metal) - m3d.Manifold.batch_boolean(cuts, m3d.OpType.Add))
+
+
+def inlay(metal: trimesh.Trimesh, line: Line, depth: float, dome: float) -> tuple[trimesh.Trimesh, trimesh.Trimesh]:
+    """A straight-walled pocket along a closed convex line, and the stone cut to fit it: (metal, stone). dome: mm that the
+    stone rises over the line. For eyes, noses and coloured inlays with an outline of their own."""
+    if not line.closed:
+        raise ValueError('an inlay needs a closed line: trace_line(..., closed=True)')
+    n = _unit(line.normals.mean(0))
+    c = line.points.mean(0)
+    flat = line.points - ((line.points - c) @ n)[:, None] * n
+    rim = float(((line.points - c) @ n).max())               # the pocket opens above the highest point of its rim
+    pocket = m3d.Manifold.hull_points(np.vstack([flat - depth * n, flat + (rim + 1) * n]))
+    rise = np.linspace(0, np.pi / 2, 9)
+    stone = m3d.Manifold.hull_points(np.vstack(
+        [c + (flat - c) * (1 - INLAY_GAP_MM / np.linalg.norm(flat - c, axis=1).min()) * k + h * n
+         for k, h in [(1, -depth)] + list(zip(np.cos(rise), dome * np.sin(rise)))]))
+    return repair.from_manifold(repair.to_manifold(metal) - pocket), repair.from_manifold(stone)
