@@ -1,26 +1,23 @@
 # CB05: tiger ring, the body as the shank, black enamel stripes, cabochon in a halo, US 6.5, 18k yellow
 
-1. Castable, both weights: standard 35.4 g and lightweight 34.4 g of gold as cast, stones 0.90 g as zirconia. All 10 casting machines and direct resin casting say yes; wax-jet patterns and some printers say no (see sign_off.json). NOT yet the same piece: 0 of 3 readers on agent/JUDGE.md.
-2. Built from the paid generated form (bench-complex-v1, CB05.glb): true finger hole, camera fitted to the photo, melted halo and cabochon cut off and rebuilt in CAD (14 stones of 1.6 mm, a 7.6 mm cabochon on a 4.7 mm dome, four claws), two bezel eyes, whiskers as bead rows.
-3. Decided, not on the photo: the far side mirrors the near side; a plain liner round the finger ties the shank ribs; the sprung sizing strip inside the shank and its split are left out (a bought sizing part, not cast).
-4. Order that worked: sculpt and iron (0.65 mm on shank and tail, 0.4 mm on the face), liner, take off fins and slits, hollow to a 1.15 mm shell drained from the finger hole, `even_skin.even`, exact CAD and azures, then the stripes LAST with `photo_cells.exact_cells` (0.35 mm, spline outlines, offset floor). Stripes run 0.8 mm past the outline so no wall grazes skin seen edge-on.
-5. The facet-angle reading that stopped the first round (14.3 deg) is 3.3 deg with cells cut as exact solids; cells cut in the grid cannot pass it.
-6. Thin places: measure walls and wires from `castability.analyse` yourself (under a minute) and list every spot under 0.2 mm, keep a 0.8 mm no-cut ball on each, rebuild, repeat. A sign-off names only the narrowest and takes about 20 minutes.
-7. What did not work: cells in the clay grid (rounded edges, raised rims); ironing at 0.95 mm against the rippled gold (the ripples are wider; ears and tail blurred); a solid or merely open-backed body (41 places needing feeders).
-8. For the caster: the sprue tree is the caster's to place; wash investment out of the shell through the drain holes. 0.35 mm cells are shallower than the usual 0.5 to 0.7 for champleve: tell the enameller.
-9. Readers (JUDGE.md), main elements WRONG: the face (3 of 3: blunt muzzle, no nose pad, mouth line or separate chin), the white collar (3 of 3: beads on a plinth, not one thin scalloped skirt lying on the skull), the ear (2 of 3), the eye (1 of 3: faces sideways, no brow). Weak: the cabochon is egg-shaped, whisker rows are loose dots without grooves. An earlier reading called the cabochon WRONG only because the renderer drew it at the default dome.
-10. Next: model the muzzle, mouth, nose, brow and ear from traced photo lines, measuring muzzle length and forehead angle first (figures.md); one scalloped skirt for the collar; a rounder dome; a slimmer liner.
-11. The build script and pictures are kept out of the public repository.
+**Done (2026-12-22): castable and the same piece.** Sign-off: castable, nothing failing, 37.9 g 18k as cast, all 10 casting machines and resin and wax casting yes; wax-jet and some resin printers say no on fine detail (see sign_off.json). Card (agent/JUDGE.md), round 9 on this build: 2 of 3 "same piece". No lightweight version: the tool's reason is that only 0.2 % could come out, no concealed mass is thicker than the 18k wall floor.
+
+## What made it
+1. Start from the generated form: true finger hole, camera fitted to the one photo (22.3 px per mm), melted collar and cabochon cut off and rebuilt in CAD (one 7.6 mm cabochon on a 4.2 mm dome, four claws, 14 round 1.6 mm, two oval eyes 2.5 x 1.7 mm). US 6.5 (16.9 mm), 18k yellow.
+2. Pull the face onto the photo's landmarks (bench.warp), check it with bench.face, then carve brow, lip step, nostril and ear hollow from traced lines.
+3. Whiskers: iron the muzzle first, then grooves 0.85 x 0.34 mm with 0.52 mm beads at 0.5 mm pitch.
+4. Where the form is wrong by more than about 3 mm, build it from the photo instead of pulling clay: the roll behind the neck (a round bar), the lower shank (one section from the finger hole to the photo's outline), the fill that makes the jaw the upper edge of the hole.
+5. Collar: one flared solid whose outline and lower edge are one 16-wave; separate discs or beads read as beads (3 of 3).
+6. Hollow to a 1.15 mm shell, then cut the enamel cells last (photo_cells.exact_cells, 0.35 mm).
+7. The sizing strip is a bought finding: shown, never in the STL. A split at the bottom starts 1.1 mm above the finger hole.
+8. Thin places: measure with castability.analyse, keep a 0.8 mm no-cut ball on each, rebuild until none is under 0.2 mm, then sign off.
+
+## What failed
+- Sign-off, first try on a passing build: the sizing strip in the metal narrowed the finger hole to 15.3 mm; thicker cabochon claws buried four collar stones; the split left 0.85 mm of band; a stepped split left a 0.14 mm film.
+- A working box that stopped at a fixed height silently cut the new shank under the chin: check each clay step from the photo's camera.
+- Cells cut in the clay grid (rounded edges); a level disc collar; a raised cheek ridge (read as a seam).
 
 ## Next
-
-State on 2026-12-22 (supersedes points 1, 3, 9 and 10 above).
-
-- Last tally: round 7, 3 of 3 readers give "same piece" (agent/JUDGE.md). No main element WRONG, MISSING or EXTRA. Not yet written into sign_off.json: the committed sign-off files are still the round-2 build. Record it with `bench.judging.record` only together with the sign-off of the same build.
-- Named weak (none fails): face softer than the photo (brow, muzzle edge, mouth line, jaw, cheek folds, faint ripples); collar taller and stiffer, its beads standing above the rim; ear smaller (one reader WRONG, minor); whisker rows shallow; a small pit ring at the nostril; the roll behind the neck blends into the body; the bottom split does not reach the finger hole; the sprung strip is round, not flat.
-- What made it pass: one flared collar with a 16-wave outline and lower edge (separate discs or ellipsoid beads read as beads, 3 of 3); a round bar in the clay along the photo's line for the roll; the lower shank rebuilt from the photo's outline as one section from the finger hole out; the gap between the head and the finger hole filled so the jaw is the hole's upper edge (a liner arching there read as a second ring); the sprung sizing strip built (about 1 mm round, white, joined at one end) and the split at the bottom cut as a step, 0.35 mm; iron the muzzle, then cut whisker grooves 0.85 x 0.34 mm with 0.52 mm beads at 0.5 mm pitch.
-- Tried and did not work: a level flat disc or scalloped skirt for the collar; pulling clay where a part ends more than about 3 mm short (build it instead); a raised cheek ridge (read as a seam); a working box that stops at a fixed height (it silently cut the new shank under the chin; check the clay step by step from the photo's camera).
-- Camera and sizes: camera fitted to the single photo, 22.3 photo px per mm; US 6.5 (16.9 mm bore), 18k yellow. Stones: one 7.6 mm cabochon on a 4.2 mm dome, 14 round 1.6 mm, two oval eyes 2.5 x 1.7 mm.
-- Running: thin-place loop (walls and wires under 0.2 mm get a 0.8 mm no-cut ball, rebuild, repeat), then the sign-off of both weights.
-- Next step: if the loop changed the piece, three fresh readers again; then sign_off.json with the lightweight block under "lightweight" and the card verdict from `bench.judging.record`; a piece is done only with the card pass and a castable lightweight version (or the tool's reason why none is safe).
-
+Nothing is running and nothing is needed to pass. If another round is ever wanted, the readers' weak points are: face softer than the photo (muzzle pad, nose pad, mouth line, chin, ripples), ear smaller and pinched, collar stiffer and taller with beads standing above the rim, whisker rows shallow, bottom split short, sizing strip round instead of flat.
+For the caster: the sprue tree is the caster's to place; wash investment out of the shell through the drain holes. 0.35 mm cells are shallower than the usual 0.5 to 0.7 mm for champleve: tell the enameller. The far side mirrors the near side (not on the photo).
+The build script and pictures are kept out of the public repository.
