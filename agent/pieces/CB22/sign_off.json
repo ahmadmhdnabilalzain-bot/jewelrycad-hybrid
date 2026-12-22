@@ -476,13 +476,17 @@
   }
  },
  "judged": {
-  "same_piece": false,
+  "card": "agent/JUDGE.md",
+  "date": null,
+  "round": null,
   "yes": 0,
   "of": 3,
-  "main_wrong": [
+  "same_piece": false,
+  "wrong": [
    "scales on the heads",
    "small stones in the white collar and point"
   ],
+  "weak": null,
   "by": "agent/JUDGE.md card, three fresh readers"
  }
 }

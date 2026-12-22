@@ -8,8 +8,13 @@ from pathlib import Path
 
 from bench import (
     finished,
+    judging,
     vocabulary,
 )
+
+
+def card(passed: bool) -> dict:
+    return judging.block(judging.tally([{'elements': [], 'worst': '', 'same_piece': passed}] * judging.READERS))
 
 
 @contextlib.contextmanager
@@ -62,7 +67,7 @@ def test_a_build_of_a_sealed_design_is_never_offered():
 
 def test_facts_read_in_the_notes():
     found = by_id()
-    assert found['rg158'].judged == 'same piece' and found['rg158'].castable is True
+    assert found['rg158'].judged == 'not judged by the card' and found['rg158'].castable is True      # by hand
     assert found['rg158'].family == 'ring' and 'shank.split' in found['rg158'].elements
     sunflower = found['sunflower']
     assert sunflower.castable is False
@@ -72,8 +77,10 @@ def test_facts_read_in_the_notes():
     assert found['met446732'].family == found['CB21'].family == 'bracelet'
     assert found['neck10010'].family == 'pendant' and found['N6'].family == 'earring'
     assert found['CB03'].judged == 'same piece' and found['CB23'].judged == 'not the same piece'
-    assert found['N7'].judged == 'not judged' and found['N7'].castable is False
+    assert found['N7'].judged == 'not judged by the card' and found['N7'].castable is False
     assert found['CB15'].judged == 'not the same piece'                  # its second round
+    assert {found[i].judged for i in ('H5', 'rg154', 'N6', 'glbr0031')} == {'not judged by the card'}
+    assert found['CB04'].judged == 'not the same piece' and found['CB11'].judged == 'same piece'
     assert found['CB09'].grams == 20.053 and found['CB18'].grams == 29.818
     assert 'cad.bracelets.seat' in found['CB23'].tools and 'joints.hinge' in found['CB23'].tools   # named, no build.py
     assert 'bench.crevices' not in found['met238030'].tools
@@ -94,7 +101,7 @@ def test_a_new_piece_is_found_and_without_hides_it():
         assert piece.id == 'new1' and piece.family == 'ring' and piece.castable is True
         assert {'milgrain', 'shank.split', 'head.halo'} <= piece.elements
         assert not {'filigree', 'granulation'} & piece.elements
-        assert piece.judged == 'same piece'                             # the later verdict
+        assert piece.judged == 'not judged by the card'                 # prose is no verdict
         assert [x.where for x in piece.hard] == ['agent/pieces/new1/NOTES.md:3']
         assert finished.index(without=('new1',)) == []
         assert finished.most_like('ring', {'milgrain'}, without=('new1',)) == []
@@ -103,7 +110,7 @@ def test_a_new_piece_is_found_and_without_hides_it():
 def piece_of(family: str, said: str, passed: bool, hard: int = 0) -> dict[str, str]:
     differs = ''.join(f'Still differs: edge {i}.\n' for i in range(hard))
     return {'NOTES.md': f'# A {family}\nIt has {said}.\n{differs}',
-            'sign_off.json': json.dumps({'judged': {'same_piece': passed}})}
+            'sign_off.json': json.dumps({'castable': True, 'judged': card(passed)})}
 
 
 def ranked(family: str, elements: set[str], n: int = 3) -> list[str]:
@@ -143,14 +150,55 @@ def test_family_then_lessons_order_equal_shares():
         assert ranked('ring', {'milgrain'}) == ['c_ring', 'b_ring', 'a_pendant']
 
 
-def test_the_latest_round_and_the_weight_are_read():
-    rounds = {'round_2': {'same_piece': False}, 'round_1': {'same_piece': True}}
+def test_the_card_block_and_the_weight_are_read():
+    by_hand = {'same_piece': True, 'by': 'by hand'}
     sides = {f'standard {side}': {'one_earring_cast_g': 1.5} for side in ('left', 'right')}
-    with pieces_in({'a': {'sign_off.json': json.dumps({'judged': rounds, 'standard': {'grams': 4.2}})},
+    with pieces_in({'a': {'sign_off.json': json.dumps({'judged': card(False), 'standard': {'grams': 4.2}})},
                     'b': {'sign_off.json': json.dumps(sides)},
-                    'c': {'sign_off.json': '{}'}}):
+                    'c': {'sign_off.json': json.dumps({'judged': by_hand, 'same_piece': True})}}):
         a, b, c = finished.index()
         assert (a.judged, a.grams, b.grams, c.grams) == ('not the same piece', 4.2, 3.0, None)
+        assert c.judged == 'not judged by the card'
+
+
+def test_every_card_block_of_the_folders_agrees_with_its_count():
+    checked = 0
+    for path in sorted(finished.PIECES.glob('*/sign_off.json')):
+        judged = json.loads(path.read_text(encoding='utf-8')).get('judged')
+        if judged is None:
+            continue
+        judging.check(judged, str(path))
+        assert {'card', 'date', 'round', 'yes', 'of', 'same_piece', 'wrong', 'weak'} <= set(judged), path
+        checked += 1
+    assert checked
+
+
+def test_a_withdrawn_piece_is_neither_castable_nor_offered():
+    signed = {'castable': True, 'judged': card(True)}
+    gone = signed | {'withdrawn': {'reason': 'the claws changed'}}
+    notes = '# A ring\nIt has milgrain.\n'
+    with pieces_in({name: {'NOTES.md': notes, 'sign_off.json': json.dumps(data)}
+                    for name, data in (('gone', gone), ('kept', signed))}):
+        assert [(p.castable, p.withdrawn) for p in finished.index()] == [(None, 'the claws changed'), (True, None)]
+        assert ranked('ring', {'milgrain'}) == ['kept']
+    found = by_id()
+    assert all(found[i].withdrawn and found[i].castable is not True for i in ('N5', 'N6', 'N7', 'glbr0031'))
+
+
+def test_the_score_of_the_hard_set_comes_from_the_blocks():
+    signed = {'castable': True, 'judged': card(True), 'lightweight_reason': 'no lighter safe option'}
+    files = {'CB02': signed, 'CB03': signed | {'judged': card(False)}, 'CB04': signed | {'withdrawn': {'reason': 'x'}}}
+    with pieces_in({name: {'sign_off.json': json.dumps(data)} for name, data in files.items()}):
+        score = finished.hard_set_score()
+    assert score[finished.DONE] == ['CB02'] and score[finished.CASTABLE_ONLY] == ['CB03']
+    assert {'CB01', 'CB04'} <= set(score[finished.NOT_SIGNED])
+    assert sum(map(len, score.values())) == 20
+    one_weight = {'CB02': {'castable': True, 'judged': card(True)}}
+    with pieces_in({name: {'sign_off.json': json.dumps(data)} for name, data in one_weight.items()}):
+        assert finished.hard_set_score()[finished.CASTABLE_ONLY] == ['CB02']
+    one_weight = {'CB02': {'castable': True, 'judged': card(True)}}
+    with pieces_in({name: {'sign_off.json': json.dumps(data)} for name, data in one_weight.items()}):
+        assert finished.hard_set_score()[finished.CASTABLE_ONLY] == ['CB02']
 
 
 def test_a_broken_file_is_named():

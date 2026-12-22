@@ -28,6 +28,7 @@ The agent writes `reading.yaml` (kind, how worn, metal, size, the elements with 
 finds with its file and line. [brief_map.yaml](brief_map.yaml) holds pointers only, no facts; what the repository cannot
 answer is printed under Gaps. The checker holds the finished piece to the reading (`Piece.built`, stone count).
 Tests: `test_bench_brief.py`, `test_bench_finished.py`, `test_bench_lessons.py`.
+Score of the hard set, from the sign-offs (never typed by hand): `python -m bench.finished` (from `engine/`).
 
 ## One job
 

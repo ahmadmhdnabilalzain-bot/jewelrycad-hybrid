@@ -2,9 +2,13 @@
 
     from bench import finished
     finished.most_like('ring', {'pave.bead_set', 'motif.serpent'}, without=('the_piece_under_exam',))
+    python -m bench.finished        # the score of the hard set
 
-Nothing is listed here by hand. A folder with NOTES.md or sign_off.json is a piece; its family, parts, tools, skills and
-verdict are read from NOTES.md, sign_off.json and its python files each time, so a new piece is found by itself.
+Nothing is listed here by hand. A folder with NOTES.md or sign_off.json is a piece; its family, parts, tools and skills
+are read from NOTES.md, sign_off.json and its python files each time, so a new piece is found by itself.
+The verdict is only the card reading in sign_off.json's "judged" block (bench.judging.record). A verdict in the notes, or
+by hand ("hand_verdict"), does not count. A sign-off marked "withdrawn" counts for nothing until the piece is signed again,
+which writes sign_off.json anew.
 The words matched are those of bench.vocabulary; ELEMENT_WORDS adds only what cannot be derived from a term's name.
 """
 from __future__ import annotations
@@ -17,13 +21,14 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import vocabulary
+from . import judging, vocabulary
 from .know import ROOT, SEALED, words
 from .refs import Line
 
 PIECES = ROOT / 'agent/pieces'
 SKILLS = ROOT / 'agent/skills'
 ENGINE = ROOT / 'engine'
+HARD_SET = ROOT / 'analysis/bench_complex/selection.json'      # bench-complex-v1, "the hard set" (agent/EXAM.md)
 
 # Every build frames its piece, fits or draws through a camera, traces, signs off and exports: these say nothing about
 # how one piece differs from another. bench.judging is how a verdict is counted, not a tool that builds.
@@ -108,11 +113,12 @@ class Finished:
     elements: frozenset[str]                     # ids of vocabulary.parts() the piece has
     tools: tuple[str, ...]                       # engine modules it was built with
     skills: tuple[str, ...]                      # agent/skills/*.md it names, or whose first tool it used
-    castable: bool | None
-    judged: str                                  # 'same piece' | 'not the same piece' | 'not judged'
+    castable: bool | None                        # never True for a withdrawn sign-off
+    judged: str                                  # 'same piece' | 'not the same piece' | 'not judged by the card'
     title: Line                                  # one line saying what the piece is
     hard: tuple[Line, ...]                       # what was hard, at most 3
     grams: float | None = None                   # the delivered casting, as signed off
+    withdrawn: str | None = None                 # why the sign-off no longer holds
 
 
 # ---- reading a folder -------------------------------------------------------------------------------------------------
@@ -322,49 +328,34 @@ def _grams(data: dict, folder: Path) -> float | None:
     return value
 
 
-def _verdict_of(line: str) -> bool | None:
-    """What one line of the notes says about "the same piece"; None when it gives no verdict."""
-    said = line.lower().replace('"', '')
-    if 'same piece' not in said:
-        return None
-    if re.search(r'not (?:yet )?(?:the )?same piece|same piece:? no\b', said):
-        return False
-    count = re.search(r'(\d) of (\d)', said)
-    if count:
-        return int(count[1]) * 2 > int(count[2])
-    return True if re.search(r'(?:judged|readers?|card)\b.*same piece', said) else None
-
-
-def _last_round(judged: dict) -> dict:
-    """The verdict of a "judged" block: its own, or that of its latest "round_N"."""
-    if 'same_piece' in judged:
-        return judged
-    rounds = {int(m[1]): v for k, v in judged.items() if (m := re.fullmatch(r'round_(\d+)', k)) and isinstance(v, dict)}
-    return rounds[max(rounds)] if rounds else {}
-
-
-def _judged(data: dict, lines: list[str], folder: Path) -> str:
-    """The sign-off's verdict; where it has none, the last verdict line of the notes."""
+def _judged(data: dict, folder: Path) -> str:
+    """The card reading of the sign-off; nothing else is a verdict."""
     judged = data.get('judged')
-    same = _last_round(judged).get('same_piece') if isinstance(judged, dict) else None
-    same = data.get('same_piece') if same is None else same
-    if same is not None and not isinstance(same, bool):
-        raise ValueError(f'{folder / "sign_off.json"}: same_piece is {same!r}, not true or false')
-    if same is None:
-        said = [v for v in map(_verdict_of, lines) if v is not None]
-        same = said[-1] if said else None
-    return {True: 'same piece', False: 'not the same piece', None: 'not judged'}[same]
+    if not (isinstance(judged, dict) and 'card' in judged):
+        return 'not judged by the card'
+    judging.check(judged, str(folder / 'sign_off.json'))
+    return 'same piece' if judged['same_piece'] else 'not the same piece'
+
+
+def _withdrawn(data: dict, folder: Path) -> str | None:
+    """Why the sign-off was withdrawn: {"withdrawn": {"reason": ..}}."""
+    if 'withdrawn' not in data:
+        return None
+    value = data['withdrawn']
+    reason = value.get('reason') if isinstance(value, dict) else None
+    if not (isinstance(reason, str) and reason):
+        raise ValueError(f'{folder / "sign_off.json"}: withdrawn is {value!r}, expected an object with a "reason"')
+    return reason
 
 
 def _judge_line(data: dict, text: str, folder: Path) -> Iterator[Line]:
-    judged = data.get('judged')
-    if not isinstance(judged, dict):
-        return
-    for key in ('worst_difference', 'worst'):
-        if isinstance(judged.get(key), str):
-            n = next((n for n, s in enumerate(text.splitlines(), 1) if f'"{key}"' in s), 1)
-            yield Line(judged[key], f'{_rel(folder / "sign_off.json")}:{n}', 'lesson')
-            return
+    """The worst difference a judge named: a lesson, whoever judged."""
+    for block in (data.get('judged'), data.get('hand_verdict')):
+        for key in ('worst_difference', 'worst'):
+            if isinstance(block, dict) and isinstance(block.get(key), str):
+                n = next((n for n, s in enumerate(text.splitlines(), 1) if f'"{key}"' in s), 1)
+                yield Line(block[key], f'{_rel(folder / "sign_off.json")}:{n}', 'lesson')
+                return
 
 
 def _sentence(lines: list[str], i: int) -> str:
@@ -411,11 +402,13 @@ def _read(folder: Path) -> Finished:
     trees = _sources(folder)
     family = _ordered_family(trees) or _named_family(lines)
     tools = _tools(trees, [notes, sign_text])
+    withdrawn = _withdrawn(data, folder)
+    castable = _castable(data, folder)
     return Finished(id=folder.name, family=family, elements=_elements(lines), tools=tools,
                     skills=_skills(tools, [notes, sign_text, *(p.read_text(encoding='utf-8') for p in trees)]),
-                    castable=_castable(data, folder), judged=_judged(data, lines, folder),
+                    castable=None if withdrawn and castable else castable, judged=_judged(data, folder),
                     title=_title(folder, lines, family), hard=_hard(data, sign_text, lines, folder),
-                    grams=_grams(data, folder))
+                    grams=_grams(data, folder), withdrawn=withdrawn)
 
 
 def index(without: tuple[str, ...] = ()) -> list[Finished]:
@@ -455,15 +448,60 @@ def most_like(family: str, elements: set[str], without: tuple[str, ...] = (), n:
     """The pieces nearest to an order, each with the element ids it shares; a piece that shares none is not like it.
 
     First those the readers passed as the same piece, then, if there is room, one refused or unjudged for its lesson.
-    A build of a sealed design is never offered: it would be the answer to a blind exam.
+    A build of a sealed design is never offered: it would be the answer to a blind exam. Nor is a withdrawn one.
     """
     if family not in FAMILY_WORDS:
         raise ValueError(f'no such family: {family!r}; there are {list(FAMILY_WORDS)}')
     unknown = sorted(set(elements) - set(vocabulary.parts()))
     if unknown:
         raise ValueError(f'not in the design vocabulary: {unknown}')
-    pieces = [p for p in index(without) if not SEALED.search(p.id)]
+    pieces = [p for p in index(without) if not (SEALED.search(p.id) or p.withdrawn)]
     sharing = [(p, shared) for p in pieces if (shared := tuple(sorted(p.elements & set(elements))))]
     passed = [f for f in sharing if f[0].judged == 'same piece']
     others = [f for f in sharing if f[0].judged != 'same piece']
     return [*_passed_order(passed, family, pieces), *_lesson(others, family, pieces)][:n]
+
+
+# ---- the score of the hard set ----------------------------------------------------------------------------------------
+
+DONE, CASTABLE_ONLY, NOT_SIGNED = 'done', 'castable only', 'not signed'
+
+
+def _hard_set() -> list[str]:
+    ids = json.loads(HARD_SET.read_text(encoding='utf-8')).get('ids')
+    if not (isinstance(ids, list) and ids and all(isinstance(i, str) for i in ids)):
+        raise ValueError(f'{HARD_SET}: ids is {ids!r}, expected a list of piece names')
+    return ids
+
+
+def _both_weights(piece: Finished) -> bool:
+    """agent/EXAM.md asks for standard and lightweight; brief 21 lets the reason why not stand for the second."""
+    data, _ = _sign_off(PIECES / piece.id)
+    light = data.get('lightweight')
+    if isinstance(light, dict):
+        return light.get('castable') is True
+    return bool(data.get('lightweight_reason'))
+
+
+def _standing(piece: Finished | None) -> str:
+    """done: castable, both weights signed (or why there is no lighter one) and the same piece by the card.
+    castable only: signed, something of that is missing."""
+    if piece is None or not piece.castable:
+        return NOT_SIGNED
+    return DONE if piece.judged == 'same piece' and _both_weights(piece) else CASTABLE_ONLY
+
+
+def hard_set_score() -> dict[str, list[str]]:
+    """The ids of the hard set under done, castable only and not signed (no sign-off, not castable or withdrawn)."""
+    pieces = {p.id: p for p in index()}
+    score = {DONE: [], CASTABLE_ONLY: [], NOT_SIGNED: []}
+    for name in _hard_set():
+        score[_standing(pieces.get(name))].append(name)
+    return score
+
+
+if __name__ == '__main__':          # python -m bench.finished
+    found = hard_set_score()
+    print(f'hard set (bench-complex-v1): {sum(map(len, found.values()))} pieces')
+    for standing, names in found.items():
+        print(f'{standing:14}{len(names):3}  {" ".join(names)}')

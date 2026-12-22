@@ -381,7 +381,7 @@
    }
   }
  },
- "judged": {
+ "hand_verdict": {
   "by": "by hand, not the product's judge",
   "same_piece": false,
   "build": "0bea216aa545",

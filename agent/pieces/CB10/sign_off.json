@@ -959,15 +959,21 @@
   "note": "build plus sign-off of one version each, on a shared 4-core machine"
  },
  "judged": {
-  "by": "agent/JUDGE.md card, 3 fresh readers (bench.judging), not the product judge",
+  "card": "agent/JUDGE.md",
+  "date": null,
   "round": 7,
+  "yes": 0,
+  "of": 3,
   "same_piece": false,
+  "wrong": [
+   "leaf foliage (broad smooth straps where the photo has dense narrow feathery leaves); central stem reads as a ruled bar; openwork (one reader)"
+  ],
+  "weak": [
+   "central bud, six side buds, bail texture"
+  ],
+  "by": "agent/JUDGE.md card, 3 fresh readers (bench.judging), not the product judge",
   "status": "stopped: no real gain in round 7",
   "pictures": "chain above the bail (a bought part) cut out of the photo",
-  "of": 3,
-  "yes": 0,
-  "wrong": "leaf foliage (broad smooth straps where the photo has dense narrow feathery leaves); central stem reads as a ruled bar; openwork (one reader)",
-  "weak": "central bud, six side buds, bail texture",
   "needs": "a larger photo of the face: single leaves cannot be traced at this size",
   "earlier": {
    "round 4": "no, 0 of 3",

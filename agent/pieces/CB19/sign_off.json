@@ -341,7 +341,7 @@
   "peak_gb": 4.58,
   "over_budget": "memory: 4.58 GB against the 4 GB budget"
  },
- "judged": {
+ "hand_verdict": {
   "by": "by hand, not the product's judge",
   "same_piece": false,
   "passes": "drop outline, stone places, link stone",
