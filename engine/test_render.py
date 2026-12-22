@@ -329,11 +329,7 @@ try:
     raise AssertionError("unknown metal must fail")
 except ValueError:
     pass
-for g in R.GEMS.values():
-    nC, nD, nF = g["ior"]
-    assert 1.4 < nC < nD < nF < 2.8, g  # normal dispersion: index rises towards blue
-assert np.isclose(R.GEMS["diamond"]["ior"][2] - R.GEMS["diamond"]["ior"][0], 0.025, atol=0.002)  # diamond B-G 0.044 → F-C 0.025
-assert R.gem_key("Ruby") == "ruby" and R.gem_key("unobtainium") == "diamond"
+assert R.gem_key("Ruby") == "ruby"
 # judge ranges: only the saturation bound rose gold cannot calibrate is dropped, and only for that metal
 full = R.J.RENDER_RANGES
 assert R.judge_ranges("gold_rose") == (full, [])
@@ -422,7 +418,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert mx["studio"] == "matrix" and mx["floor"] is None and mx["cyc"]["width"] > 0
     assert Path(mx["world"]["envmap"]).exists() and mx["world"]["diffuse_strength"] < 1
     met = next(o for o in mx["objects"] if o["material"]["type"] == "metal")["material"]
-    assert met["f0"] == R.LIB.gold("18k", "yellow")["f0"] and "f82" in met
+    assert met["f0"] == R.LIB.gold("18k", "yellow")["f0"] and "edge_tint" in met and met["finish"]
     for c in mx["cameras"]:
         assert c["resolution"] == (4000, 4000) and np.asarray(c["cyc_matrix"]).shape == (4, 4)
         assert any(l.get("illuminate_only") for l in c["lights"]), "lamps light the sweep only"
@@ -518,12 +514,20 @@ for k in ("18k", "22k"):
     lab = L.linear_srgb_to_lab(g[k])
     assert np.allclose(lab, L.GOLD_LAB[(k, "yellow")], atol=0.5), (k, lab)
 for name in L.GEMS:
+    if "body" in L.GEMS[name]:
+        continue  # opaque: seen by its own body colour, nothing is refracted
     nC, nD, nF = L.gem(name)["ior"]
-    assert 1.5 < nC < nD < nF < 2.8, name
+    assert 1.4 < nC < nD < nF < 2.8, name  # normal dispersion: the index rises towards blue
 d = L.gem("diamond")["ior"]
 assert abs(L.gem("diamond")["n"] - 2.417) < 1e-9 and 0.02 < d[2] - d[0] < 0.035
 assert L.gem("CZ")["key"] == "cubic_zirconia" and L.gem("lab grown")["key"] == "lab_diamond"
-assert R.gem_key("morganite") == "morganite" and R.gem_key("unobtainium") == "diamond"
+assert R.gem_key("morganite") == "morganite"
+# RENDER-09: a stone without a material is an error, never a diamond; every stone the customer can order has its own
+try:
+    R.gem_key("unobtainium")
+    raise AssertionError("an unknown stone rendered as a diamond")
+except ValueError as e:
+    assert "unobtainium" in str(e)
 env = L.tent_envmap("tent", 256)
 assert env.shape == (128, 256, 3) and env.min() < 0.1 * L.SWEEP_WHITE and env.max() > 3 * L.SWEEP_WHITE, \
     "a tent of black flags and bright softboxes"

@@ -64,7 +64,7 @@ STEP_PLAIN = {
     'castability': 'Checking that it casts cleanly in gold', 'render': 'Rendering photos of your design',
     'export': 'Preparing the factory files', 'judge': 'Comparing the design with your photo',
 }
-LOOK_DEV_PRESETS = ('preview',)  # engine/render.py LOOK_DEV_PRESETS (test_render_step keeps them equal)
+LOOK_DEV_PRESETS = ('preview', 'check')  # engine/render.py LOOK_DEV_PRESETS (test_render_step keeps them equal)
 PIECE_TYPES = ('ring', 'bracelet', 'bangle', 'necklace', 'pendant', 'earrings')
 NEEDS_SIZE = ('ring', 'bracelet', 'bangle', 'necklace')
 # stone_policy's price words → the contract's `$`…`$$$$` (§3 analyze); the word is kept as `price_label`

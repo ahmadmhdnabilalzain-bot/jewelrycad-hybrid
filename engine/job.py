@@ -1804,13 +1804,14 @@ def gem_material(stone_type, colour):
     stone of that type renders as the coloured gem the photo reads (render/library.py GEMS)."""
     c = str(colour or 'colourless').lower().replace(' ', '_').replace('-', '_')
     base = ORDERED_GEMS.get(str(stone_type or 'cz').lower(), str(stone_type or 'diamond'))
-    if c in ('colourless', 'white', 'clear', 'none', ''):
-        return base
+    if c in ('colourless', 'white', 'clear', 'none', ''):  # a colourless sapphire is not a blue one
+        return module('render').LIB.coloured_gem(base, 'white') or base
     if c == 'pink' and base == 'cubic_zirconia':
         return 'pink_cz'
     if c in PALE_CZ and base == 'cubic_zirconia':
         return 'peach_cz'
-    return COLOURED_GEMS.get(c, base)
+    own = module('render').LIB.coloured_gem(base, c)  # a green garnet is a tsavorite, a yellow diamond a diamond
+    return own or COLOURED_GEMS.get(c, base)
 
 
 def colour_stones(d, spec, stone_type):
