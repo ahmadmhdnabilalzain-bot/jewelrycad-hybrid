@@ -42,6 +42,8 @@ flat bands. Test: `python engine/bench/test_hoop_closure.py`.
 4. **Two castings and two bought parts an earring**: hoop, arm, drawn-wire post, pin. Say in the remarks: solder the post
    into the arm, rivet the pin, break the sharp edges, fit the snap by hand and do not polish the slot's neck (it is only
    0.1 mm under the wire, and polishing takes as much).
-5. **Bought instead.** When the hoop is a plain round tube, a bought hinged hoop or huggie brings its own tested snap:
-   9.5, 12 or 15 mm with a 2.25 or 3 mm tube (`earring_findings.csv` `hoop_hinged_stuller`, `hoop_hinged_tube_stuller`,
-   `huggie_stuller_20120`). No row gives a snap alone to solder into a sculpted tube; there the cut snap above is the way.
+5. **Bought instead.** A bought hinged hoop brings its own tested snap; no row of `findings.csv` gives a snap alone to
+   solder into a sculpted tube. Rows: `earring_findings.csv` `hoop_hinged_stuller`, `hoop_hinged_tube_stuller`,
+   `huggie_stuller_20120`; they do not say whether the diameter is inside or outside.
+
+**Cut or buy the closure.** Buy the hinged hoop when it is a plain round tube of 9.5, 12 or 15 mm whose tube is 2.25 or 3 mm wide; else cut it (`bench.hoop_closure` from a 2.7 mm tube, `cad.earring_hoop` for a flat band).

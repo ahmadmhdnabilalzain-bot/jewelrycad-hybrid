@@ -10,12 +10,13 @@ Also: shank too shiny, teeth too bright.
 Advice left by the check: 7 masses want their own feeder, 281 abrupt thick-to-thin steps, 1 thin patch above the fail floor.
 
 ## Next
-State: passed the card 3 of 3 (agent/JUDGE.md), castable, 30.6 g. sign_off.json is this build.
+State: DONE. Passed the card 3 of 3 (agent/JUDGE.md). Standard 30.6 g and lightweight 29.0 g, both castable; sign_off.json holds both.
 Named WEAK by all three readers, for a later round: coral skull planes soft, skull pave without clear rows, teeth flat, bare rim round the jaw, shank too parallel, snake head blunt.
 Right-side body fix that worked: fuller body against the cranium, seven 1.25 mm stones down its middle, six 0.9 mm on the outer edge.
 Camera: 798 px photo, lens 30 deg above the finger's plane, centre (406, 545) px, focal 38000 px at 2000 mm; `judging.pack` refines it.
 Sizes: US 7 (bore 17.35 mm); white stones 1.3 mm (read 1.25), pink 1.25 (read 1.2), rows down to 1.0, 0.9 and 0.8 only beside a rim.
 Counts: 216 read off the photo (+-43), 252 pave built + 2 eyes, of them 211 laid as read and the rest fillers.
 Tried, did not work: `clay.carve` for the teeth (cuts crossed as scratches, ridge sank); two layouts of 285 and 261 stones (over the count); pave.py alone on the slits under beads (needs feet under the beads first); `grains='round'` (crevices do not converge).
-Next: check the lightweight version (standard 30.6 g, lightweight 28.9 g, both castable in versions.json), then record it.
-Running (21:39 UTC): the builder is verifying the two versions.
+Lightweight: `open_back` (channel inside the shank, scoops on the finger side, wall 0.6, rail 1.0), saves 5.2 %. Plain `bench.versions.two_versions` showed the channel through the skull's nose as bars, so that patch of the shank is left alone; the tool does not compare pictures. Have the caster look at the scoop rims.
+Next: only if wanted, the WEAK points above. build.py waits outside git for the owner's decision.
+Running: nothing.
