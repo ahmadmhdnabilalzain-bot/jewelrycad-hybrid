@@ -1,0 +1,177 @@
+# Written by `tools/photo_bank.py build`: do not edit by hand.
+schema_version: 1
+what: Sealed exam of never-seen photos (brief 12). The lists and the photos are not
+  in this repository.
+licence_rule: CC0, public domain or CC BY with the credit kept; no share-alike, non-commercial
+  or no-derivatives. Links and SHA-256 only, never the image files. No photo that
+  shows a face.
+split_rule: per kind, sorted by difficulty then SHA-256, dealt sealed, sealed, round1,
+  round2, round3, starting one place later for each kind; one photo per museum object;
+  near-duplicate = dHash distance <= 40 of 256 bits
+splits:
+  sealed:
+    list_sha256: e5acf3216f41908eb644faa1f382cb333b0c279449bfeb83610fd4f381861bbf
+    photos: 60
+    kind:
+      bangle: 10
+      bracelet: 10
+      earrings: 10
+      necklace: 10
+      pendant: 10
+      ring: 10
+    difficulty:
+      complex: 11
+      simple: 3
+      very_complex: 46
+    view:
+      front: 29
+      side: 1
+      three_quarter: 23
+      top: 7
+    background:
+      busy: 6
+      plain: 54
+    worn:
+      hand: 1
+      none: 59
+    phone:
+      'False': 37
+      'True': 23
+    source:
+      cleveland: 12
+      commons: 23
+      met: 25
+    licence:
+      CC BY 2.0: 4
+      CC BY 2.5: 1
+      CC BY 4.0: 1
+      CC0: 48
+      Public domain: 6
+  round1:
+    list_sha256: 99bea843dee61f5ce6a24c8d4cd8f7fe658443476d48fba701e336ee711a37f6
+    photos: 30
+    kind:
+      bangle: 5
+      bracelet: 5
+      earrings: 5
+      necklace: 5
+      pendant: 5
+      ring: 5
+    difficulty:
+      complex: 6
+      simple: 1
+      very_complex: 23
+    view:
+      front: 15
+      side: 1
+      three_quarter: 9
+      top: 5
+    background:
+      busy: 2
+      plain: 28
+    worn:
+      none: 30
+    phone:
+      'False': 17
+      'True': 13
+    source:
+      cleveland: 5
+      commons: 9
+      met: 16
+    licence:
+      CC BY 2.0: 4
+      CC0: 24
+      Public domain: 2
+  round2:
+    list_sha256: 26f6d24b5ba9fd0beb4493e180b473ddca6c34ab89a002a7f7c7d73ccf9ff996
+    photos: 30
+    kind:
+      bangle: 5
+      bracelet: 5
+      earrings: 5
+      necklace: 5
+      pendant: 5
+      ring: 5
+    difficulty:
+      complex: 5
+      simple: 2
+      very_complex: 23
+    view:
+      front: 17
+      three_quarter: 8
+      top: 5
+    background:
+      busy: 5
+      plain: 25
+    worn:
+      hand: 1
+      none: 29
+    phone:
+      'False': 15
+      'True': 15
+    source:
+      cleveland: 4
+      commons: 12
+      met: 14
+    licence:
+      CC BY 2.0: 2
+      CC BY 3.0: 2
+      CC BY 4.0: 1
+      CC0: 20
+      Public domain: 5
+  round3:
+    list_sha256: 5ab8239d481358aca0866d1fa795c2bb2495ee2c16a7b89344bc8f98ff6c8afd
+    photos: 30
+    kind:
+      bangle: 5
+      bracelet: 5
+      earrings: 5
+      necklace: 5
+      pendant: 5
+      ring: 5
+    difficulty:
+      complex: 4
+      simple: 2
+      very_complex: 24
+    view:
+      front: 14
+      side: 2
+      three_quarter: 10
+      top: 4
+    background:
+      busy: 4
+      plain: 26
+    worn:
+      none: 29
+      wrist: 1
+    phone:
+      'False': 15
+      'True': 15
+    source:
+      cleveland: 6
+      commons: 12
+      met: 12
+    licence:
+      CC BY 2.0: 3
+      CC BY 3.0: 1
+      CC BY 4.0: 2
+      CC0: 22
+      Public domain: 2
+  refusals:
+    list_sha256: bcbff48d3c9f94b73f4fd7142f3cd205ff10ed1da527212e93a5ef28c9f1e023
+    photos: 15
+    refusal:
+      drawing: 4
+      no jewelry: 4
+      pile of pieces: 3
+      too blurred: 1
+      watch: 3
+    source:
+      cleveland: 2
+      commons: 11
+      met: 2
+    licence:
+      CC BY 2.0: 1
+      CC BY 4.0: 3
+      CC0: 7
+      Public domain: 4

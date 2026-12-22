@@ -76,6 +76,32 @@ def test_a_heavy_band_gives_a_lighter_signed_version(tmp):
     assert out.is_watertight and np.allclose(np.ptp(out.bounds, 0), np.ptp(piece.metal.bounds, 0), atol=0.05)
 
 
+def test_the_lighter_version_is_judged_with_its_own_set_claws(tmp):
+    """The gold taken out of the metal is taken out of the form with the claws pushed over too; what they add stays."""
+    piece = band(10.5, 6.0)
+    claw = trimesh.creation.box((1, 1, 1), trimesh.transformations.translation_matrix((0, 0, 10.9)))
+    piece = replace(piece, as_set=trimesh.boolean.union([piece.metal, claw], engine='manifold'))
+    lighter = band(10.0, 6.0).metal
+    kept = (versions.lighter_metal, versions.checklist.sign_off)
+    seen = []
+
+    def sign_off(metal, *_, as_set, **__):
+        seen.append((metal, as_set))
+        return {'castable': False, 'failing': ['stop here'], 'grams': 1.0}
+
+    try:
+        versions.lighter_metal = lambda p: (lighter, {'strategy': 'test', 'saved_pct': 10.0})
+        versions.checklist.sign_off = sign_off
+        (tmp / 'lightweight').mkdir()
+        versions.lightweight(piece, {'castable': True}, tmp)
+    finally:
+        versions.lighter_metal, versions.checklist.sign_off = kept
+    (metal, as_set), = seen
+    assert metal is lighter
+    extra = piece.as_set.volume - piece.metal.volume
+    assert abs(as_set.volume - lighter.volume - extra) < 0.02 * lighter.volume, (as_set.volume, lighter.volume, extra)
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

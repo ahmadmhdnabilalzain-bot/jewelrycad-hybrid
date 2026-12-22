@@ -101,7 +101,8 @@ def main(photo: str, out: str) -> int:
     out.mkdir(parents=True, exist_ok=True)
     piece = build(photo)
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones,
-                             findings=piece.findings)
+                             findings=piece.findings,
+                             as_set=piece.as_set)
     print('castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'], '| g', rep['grams'])
     look.beside_photo(photo, piece, out / 'views')[0].save(out / 'sheet.png')
     return 0 if rep['castable'] else 1

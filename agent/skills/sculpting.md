@@ -54,7 +54,8 @@ exact CAD, cut after `finish`.
    Seat depth: `seats.girdle_level(shape, d) + 0.02`, so the girdle lies level with the skin, with beads of
    `seats.pave_bead_height(d)`; stones that stand higher on tall beads look like bristles. Then
    `bench.crevices.close(metal, stones, order, limit_mm=.13)` fills the chance slits between beads, seats and walls.
-9. **Look again** with `picture`, then `look.render`, from the photo's camera and from the free side.
+9. **Look again** with `picture`, then `look.render`, from the photo's camera and from the free side. Judge a hollow
+   interior as matt metal (`look.raking`, `views=('under',)`): a jagged patch in the polished picture can be only a reflection.
 
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
 (CD-050), so a line the customer must see is deeper than that.

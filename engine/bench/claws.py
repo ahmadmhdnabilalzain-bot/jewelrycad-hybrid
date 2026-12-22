@@ -26,6 +26,8 @@ from .stone_plan import OVER_SHARE
 FILING_MM = 0.2             # PR-028: cleanup takes up to this; added to prong tips and bead pins only
 REACH_MM, REACH_D = 0.6, 0.25   # a claw over a stone stands at most this far outside its girdle: mm, share of the width
 FIT_MM = 0.02               # the drop path is this much wider than the girdle, per side
+SECTION_MM = 0.005          # the girdle section is smoothed by this, so the riser leaves no needle faces
+INSET_MM = 0.01             # the riser stands this far inside the claw's own walls: no two faces on one plane
 SEEN_MM3 = 1e-4             # as stone_plan._closed_over
 ELSEWHERE_MM3 = 0.05        # boolean noise and dropped crumbs, not a change anyone sees
 
@@ -63,24 +65,23 @@ def _reach_in(part: m3d.Manifold, outline: np.ndarray) -> float:
     return float(max(0.0, (edge - np.hypot(v[:, 0], v[:, 1])).max()))
 
 
-def _claws_of(local: m3d.Manifold, stone) -> list[tuple[m3d.Manifold, m3d.Manifold, float]]:
-    """(metal to take off, riser to put back, reach in) for each claw over this stone, in the stone's frame."""
+def _claws_of(local: m3d.Manifold, stone, path: m3d.CrossSection) -> list[tuple[m3d.Manifold, float]]:
+    """(riser that carries the claw up again, reach in) for each claw over this stone, in the stone's frame."""
     outline = _outline(stone)
     d = float(min(stone.dims))
-    girdle = m3d.CrossSection([outline.tolist()])
-    near = girdle.offset(max(REACH_MM, REACH_D * d), m3d.JoinType.Round, 2.0, 96)
+    near = m3d.CrossSection([outline.tolist()]).offset(max(REACH_MM, REACH_D * d), m3d.JoinType.Round, 2.0, 96)
     over = _prism(m3d.CrossSection([(OVER_SHARE * outline).tolist()]), 0.05 * d, 0.55 * d)
     out = []
     for part in (local ^ _prism(near, 0.0, d)).decompose():
         if (part ^ over).volume() <= SEEN_MM3:
             continue                                        # stands beside the stone: not over it
-        section = part.slice(0.01)
+        section = (part.slice(0.01).simplify(SECTION_MM) - path).offset(-INSET_MM, m3d.JoinType.Miter, 2.0)
         if section.area() <= 0:
             raise ClawError(f'{stone.shape} {d:g} mm at {np.round(stone.position, 2).tolist()}: metal over the stone '
                             'does not stand on anything at its girdle; no claw to raise')
         reach = _reach_in(part, outline)
         length = part.bounding_box()[5] + reach + FILING_MM
-        out.append((part, _prism(section, -0.02, length), reach))
+        out.append((_prism(section, -0.02, length), reach))
     return out
 
 
@@ -102,25 +103,26 @@ def check_as_set(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones) -> Non
 
 
 def open_claws(metal: trimesh.Trimesh, stones) -> tuple[trimesh.Trimesh, list[dict]]:
-    """(the metal as cast, one report row per claw raised). Stones with nothing over them change nothing."""
+    """(the metal as cast, one report row per claw raised). Stones with nothing over them change nothing, and nothing
+    else does: only what stands in an opened stone's drop path is taken off."""
     man = seats.trimesh_to_manifold(metal)
-    taken, raised, drops, report = [], [], [], []
+    raised, drops, report = [], [], []
     for i, stone in enumerate(stones):
         place = _placement(stone)
-        claws = _claws_of(man.transform(_inverse(place)), stone)
         d = float(min(stone.dims))
-        for part, riser, reach in claws:
-            taken.append(part.transform(place))
+        path = m3d.CrossSection([_outline(stone).tolist()]).offset(FIT_MM, m3d.JoinType.Round, 2.0, 96)
+        claws = _claws_of(man.transform(_inverse(place)), stone, path)
+        for riser, reach in claws:
             raised.append(riser.transform(place))
             report.append({'stone': i, 'tip_mm': round(riser.bounding_box()[5], 3), 'reach_in_mm': round(reach, 3)})
-        path = m3d.CrossSection([_outline(stone).tolist()]).offset(FIT_MM, m3d.JoinType.Round, 2.0, 96)
-        drops.append(_prism(path, 0.0, 2 * d).transform(place))
+        if claws:
+            drops.append(_prism(path, 0.0, 2 * d).transform(place))
     if not report:
         return metal, []
 
     def union(solids: list) -> m3d.Manifold:
         return m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
-    cast = (man - union(taken)) + (union(raised) - union(drops))
+    cast = (man + union(raised)) - union(drops)
     bodies, before = cast.decompose(), len(man.decompose())
     crumbs = [b for b in bodies if b.volume() < 0.01]
     if len(bodies) - len(crumbs) != before:

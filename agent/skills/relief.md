@@ -21,6 +21,9 @@ ring drawn on a face. The outline was right; the depth was missing. So depth is 
    `width` per point. A sharp corner (A, M, N, T) is two strokes; one stroke through it rounds the corner.
 4. **Say what crosses over what:** `over=('stem',)` on the upper stroke. It climbs 0.15 mm over the lower one (`step`).
    Without it two strokes of one height melt into a slab; `floors` names such a pair.
+   **Heavy, solid letters** (cast full, shoulders round) are not strokes: laid side by side they read as separate rods.
+   Raise each letter's whole filled outline as one body, its openings cut in it. Here: one `Level` for the outer outline,
+   one inside it per opening at the ground's height; letters that touch share one outline.
 5. **Build the letters large and alone first.** `plaque(Flat(), Motif((Level('field', ..., 0),), letters))` takes seconds.
    Look at it, and only then set it on the ring:
 
@@ -59,6 +62,8 @@ ring drawn on a face. The outline was right; the depth was missing. So depth is 
    shadow: it is oxidised when it is dark on the side that faces the light too. Say it in NOTES, for it is work after
    casting: "trench oxidised (soft black), rim and medallion rubbed bright". Gold of 14k and more hardly blackens in the
    solution used for silver; the workshop chooses its own (practice, low confidence): write what must look black, not how.
+   On a ground that carries ruling or lettering, blacken only the narrow grooves, never the whole floor: it then reads as a
+   smooth black panel and the lines on it are lost.
 
 ## Relief as a height picture (`bench.heights`)
 
@@ -73,4 +78,17 @@ channels, ruled ground.
 - `solid(sheet, chart, outline, ground=...)` makes one closed body to union with the metal; `ground` is at least the
   deepest groove. Cut the finger hole after that. Check heights on the written file with `relief.skin_height`;
   `relief.depths` and `floors` know only a `Motif`, so measure widths and gaps yourself (the table in step 8).
+- A worked or ruled ground runs level **under** lettering and figures: draw them on the ground, never into a sunk panel
+  cleared for them (readers named such a panel wrong). Draw the forms, then `ruling` (`bare_only`) fills what is left.
+- `plump` takes one outline and no holes. For a heavy letter with openings, make the same cushion from a filled mask with
+  its holes (distance to the mask's edge, so the openings get shoulders too) and lay it with `sheet.over`.
 - A picture is as sharp as its `cell` (0.05 mm): a ridge or wall that must stay crisp belongs to `bench.relief`.
+
+## Carved scroll foliage (acanthus)
+
+- A pointed leaf is two slightly hollow facets that meet in a sharp midrib, its edge a step over what lies under it. Round
+  tubes read as cords and pods.
+- A curl is the leaf's own tip wound on: carry its middle line round, winding inwards, and end it in one filled, rounded
+  end. Not a ball set on the leaf, not a hair-thin spiral, not a hook that stays open.
+- Lobes that are too narrow read as wire. Judge every scroll by itself: one wrong curl failed an otherwise good panel.
+- Engraved lines only 0.16 mm deep read to readers as rows of dashes: give a line that carries the drawing 0.2 or more.

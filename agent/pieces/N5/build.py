@@ -160,7 +160,8 @@ def main(photo: str, out: str) -> int:
     piece = build(photo)
     piece.camera.save(out / 'camera.json')
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones,
-                             findings=piece.findings)
+                             findings=piece.findings,
+                             as_set=piece.as_set)
     print('castable', rep['castable'], '| grams', rep['grams'], '| size', rep['size_mm'])
     print('failing', rep['failing'], '| notes', rep['notes'])
     drawn = piece.shown().metal
