@@ -21,6 +21,7 @@ import export
 import final_check
 import weight
 from cad import quality
+from cad.bracelets import check as bracelet_check
 
 
 @dataclass(frozen=True)
@@ -53,9 +54,21 @@ def read_stones(stones) -> list:
             for i, s in enumerate(stones)]
 
 
-def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None) -> dict:
+def assembly_failures(order: Order, assembly) -> list[str]:
+    """CHECKLIST "Worn": a bracelet's links move freely and cannot come apart. A single-body bangle has no links."""
+    if assembly is None:
+        needed = order.kind == 'bracelet' and (not order.bangle or order.bodies > 1)
+        return ['links: not measured (give sign_off the assembly: parts, hardware, links)'] if needed else []
+    failures = bracelet_check.assembly_failures(assembly)
+    if len(assembly.parts) != order.bodies:
+        failures.append(f'links: the order says {order.bodies} castings, the assembly has {len(assembly.parts)}')
+    return [f'assembly: {f}' for f in failures]
+
+
+def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, assembly=None) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO (None:
-    the stones as built, which cannot find a stone that was left out, so the report says so)."""
+    the stones as built, which cannot find a stone that was left out, so the report says so). assembly: the separate
+    bodies of a bracelet and how they hold each other (cad.bracelets.model.Piece); `metal` is its parts together."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
@@ -78,6 +91,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                for k, v in cast['checks'].items() if v['verdict'] == 'fail']
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
     failing += [r.line() for r in gate.results if r.status == 'fail']
+    failing += assembly_failures(order, assembly)
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
