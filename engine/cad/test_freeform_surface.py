@@ -8,6 +8,7 @@ import numpy as np
 import trimesh
 
 from cad import freeform_surface as SF
+from cad.freeform_types import FreeformError
 
 
 def _welded(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
@@ -29,6 +30,22 @@ def test_sliver_on_an_edge_is_dropped():
     out, info = SF.sealed(pinched, "pinched")
     assert _welded(out).is_watertight, info
     assert np.isclose(out.volume, 64.0, atol=0.01), out.volume
+
+
+def test_a_pinch_the_reader_would_weld_is_refused():
+    """Two cubes joined by a neck of 2e-6 mm: closed as built, but the reader's weld (engine/export.py) makes its
+    two sheets one edge of four faces. It must not pass as sealed."""
+    import manifold3d as m3d
+
+    neck = m3d.Manifold.cube((2, 2, 2)) + m3d.Manifold.cube((2, 2, 2)).translate((2 - 2e-6, 2 - 2e-6, 0))
+    out = neck.to_mesh()
+    mesh = trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
+    try:
+        SF.sealed(mesh, "neck")
+    except FreeformError as e:
+        assert "pinch" in str(e), e
+    else:
+        raise AssertionError("a pinched surface was sealed")
 
 
 def test_fitted_surface_welds_closed():

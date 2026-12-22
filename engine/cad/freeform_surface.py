@@ -16,6 +16,7 @@ import numpy as np
 import trimesh
 from scipy.spatial import cKDTree
 
+import export as E
 from cad import sculpt as S
 from cad.freeform_types import FreeformError
 
@@ -40,14 +41,16 @@ def _manifold_of(mesh: trimesh.Trimesh):
                                  tri_verts=np.asarray(mesh.faces, np.uint32)))
 
 
-def sealed(mesh: trimesh.Trimesh, part: str) -> tuple[trimesh.Trimesh, dict]:
-    """`mesh` as one that stays closed when its file is read back and welded. Fitting can pinch the surface (two
-    vertices on one crease target), which leaves edges with four faces and zero-volume slivers that manifold3d
-    accepts: edges shorter than the tolerance are collapsed and the slivers dropped, both counted."""
+def sealed(mesh: trimesh.Trimesh, part: str, step: str = "surface") -> tuple[trimesh.Trimesh, dict]:
+    """`mesh` as one whose file is closed for a reader: watertight and without engine/export.py's pinch edges (edges
+    with more than two faces once float32 corners within the reader's weld are one point). A fitted surface pinches
+    where two vertices reach one crease target, a boolean where a feature grazes the surface; manifold3d accepts both.
+    Edges shorter than the tolerance are collapsed and the zero-volume slivers dropped, smallest tolerance first."""
     import manifold3d as m3d
     man = _manifold_of(mesh)
     if man.status().name != "NoError" or man.is_empty():
-        raise FreeformError("surface", part, f"the fitted surface is not a solid: {man.status().name}")
+        raise FreeformError(step, part, f"the surface is not a solid: {man.status().name}")
+    pinches = None
     for tol in SEAL_TOL_MM:
         pieces = man.simplify(tol).decompose()
         real = [p for p in pieces if abs(p.volume()) > SLIVER_MM3]
@@ -57,9 +60,11 @@ def sealed(mesh: trimesh.Trimesh, part: str) -> tuple[trimesh.Trimesh, dict]:
         sealed_mesh = trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
         welded = sealed_mesh.copy()
         welded.merge_vertices()
-        if welded.is_watertight:
+        pinches = len(E.pinch_edges(welded))
+        if welded.is_watertight and not pinches:
             return sealed_mesh, {"tol_mm": tol, "slivers_dropped": len(pieces) - len(real)}
-    raise FreeformError("surface", part, f"the surface does not weld closed within {SEAL_TOL_MM[-1]} mm")
+    raise FreeformError(step, part, f"the surface does not weld closed within {SEAL_TOL_MM[-1]} mm: "
+                                         f"{pinches} pinch edges stay")
 
 
 def robust_cage(body: trimesh.Trimesh, cage_mm: float, part: str) -> tuple[trimesh.Trimesh, dict]:

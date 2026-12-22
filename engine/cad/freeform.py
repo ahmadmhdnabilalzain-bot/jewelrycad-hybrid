@@ -146,7 +146,9 @@ def build(sketch: trimesh.Trimesh, request: Request, lay_seats=None) -> Freeform
         raise FreeformError("surface", request.part, f"the fitted surface is not a solid: {solid.status().name}")
     solid, stones, elements = FN.apply(solid, request)
     done("function", elements=len(elements))
-    mesh = _engine("seats").manifold_to_trimesh(solid)
+    # exact CAD can graze the surface: the delivered file is closed and free of pinch edges like the fitted surface
+    mesh, seal = SF.sealed(_engine("seats").manifold_to_trimesh(solid), request.part, "function")
+    solid = SF._manifold_of(mesh)
     found = len(solid.decompose())
     if found != request.bodies:
         raise FreeformError("measure", request.part, f"{found} bodies, the piece is made of {request.bodies}")
@@ -155,6 +157,6 @@ def build(sketch: trimesh.Trimesh, request: Request, lay_seats=None) -> Freeform
     report = {"general": [request.part], "exact": elements, "stages": stages, "bodies": found,
               "max_from_sketch_mm": from_sketch["max"], "p99_from_sketch_mm": from_sketch["p99"],
               "sketch_missed_p99_mm": distances(placed, body)["p99"], "volume_mm3": round(float(solid.volume()), 1),
-              "faces": len(mesh.faces), "extents_mm": np.round(mesh.extents, 2).tolist(),
+              "faces": len(mesh.faces), "seal": seal, "extents_mm": np.round(mesh.extents, 2).tolist(),
               "seconds": round(time.time() - t0, 1)}
     return FreeformResult(mesh, solid, stones, report)
