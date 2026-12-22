@@ -661,7 +661,7 @@ def gate(mesh: trimesh.Trimesh, stones=(), *, metal=None, kind=None, karat=None,
         timed("provenance", provenance_check, mesh, reference, sketched=sketch is not None)
     if "blemish" in checks:
         from cad import freeform_blemish as BL
-        timed("blemish", BL.check, mesh, rebuilt_from)
+        timed("blemish", BL.check, mesh, rebuilt_from, stones)
     if "content" in checks:
         from cad import content as CT
         timed("content", CT.check, mesh, stones, reading, sketch=sketch, claims=claims)
