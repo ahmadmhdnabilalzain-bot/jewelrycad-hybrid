@@ -1666,7 +1666,7 @@ def _ring_from_shank(steps, keep, spec, rec, stones, stone_type, cut_seats, kara
     return mesh, gems, stone_rows, inlay_solids, seat_settings, rebuilt_whole
 
 
-def step_fine_detail(mesh, pre, mask, reading, target_id, inlaid=False):
+def step_fine_detail(mesh, pre, mask, reading, target_id, inlaid=False, kind='ring'):
     """Lettering, intaglio and crisp relief walls below 0.5 mm rebuilt from the photo on the clean face
     (engine/fine_detail.py, #76/#135): the AI melts them into a soft dip (CB13's SECRET DOORS). Needs the
     fine-detail reading of the photo; kept only when it is one closed body, reads back, leaves the bore and is no
@@ -1682,7 +1682,7 @@ def step_fine_detail(mesh, pre, mask, reading, target_id, inlaid=False):
     a = np.asarray(Image.open(pre).convert('RGBA'), float) / 255
     alpha = a[..., 3] if a[..., 3].min() < 1 else np.asarray(mask, float)
     try:
-        out, rep = FD.rebuild(mesh, a[..., :3], alpha, reading, 'ring', target_id)
+        out, rep = FD.rebuild(mesh, a[..., :3], alpha, reading, kind, target_id)
     except FD.Unchanged as e:
         return None, {'verdict': 'warn', 'applied': False, 'kept': 'the mesh as it was', 'reason': str(e)[:2000]}
     return out, rep
@@ -2367,10 +2367,14 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         if not cad:  # a CAD ring's surfaces are its intent's (crisp edges, flowing skins), not a displacement
             mesh = keep('texture', steps.run('texture', step_texture, mesh, spec, target_id, gems, inlay_solids,
                                              required=False, module_name='texture') or mesh)
-        if detail_reading and not non_ring:  # last of the surface detail: the texture's displacement never moves the
+        if detail_reading is None and spec is not None and (DR := module('detail_reading')) and DR.wanted(spec):
+            detail_reading = steps.run('detail_reading', DR.step, photo, job_dir, spec_key, understand_provider,
+                                       required=False, module_name='detail_reading')
+        if detail_reading:  # last of the surface detail: the texture's displacement never moves the
             # crisp letters (textured after them, CB13 welded into 224 bare edges on the STL write, #135)
             mesh = keep('fine_detail', steps.run('fine_detail', step_fine_detail, mesh, pre, mask, detail_reading,
-                                                 target_id, bool(inlay_solids), required=False,
+                                                 target_id, bool(inlay_solids), 'plate' if non_ring else 'ring',
+                                                 required=False,
                                                  module_name='fine_detail') or mesh)
         light = steps.run('weigh', step_weigh, mesh, karat, weight_version, colour, required=False, module_name='weight') \
             if cad else steps.run('lighten', step_lighten, mesh, karat, weight_version, spec, colour,
