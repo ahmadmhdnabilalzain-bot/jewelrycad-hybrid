@@ -66,3 +66,10 @@ The caster's check notes four masses that need their own feeder, none severe, an
 - The first upper leaf of each section stands a little apart from the line, because it is the flip stop.
 - The sections bow in the plane of the necklace but are flat at the back; a fitted collar would also curve to the
   collarbone. Only a silver model on a neck shows how the bloom really hangs.
+
+## What two fresh reviewers said (agent sessions, pictures only): not luxury work yet
+
+Second round, open faults: the leaves repeat and lie flat on a bare stem; the flower sits over the branches instead of
+growing from them, and is busy round the stone; the sculpture stops at the branch ends and thin chain takes over; bare
+jump rings and a flimsy-looking clasp behind; the heavy flower may tip forward. A next round needs a sculpted base form
+(`bench.clay`) with twisting stems, not more petals.
