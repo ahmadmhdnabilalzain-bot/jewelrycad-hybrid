@@ -64,7 +64,7 @@ says why no lighter one is safe. Print the score from the records:
 | **Castable, not yet the same piece: 9** | CB02, CB04, CB05, CB10, CB15, CB16 (light version fails its stone count), CB17, CB23, Met 450957 |
 | **Not signed for casting: 2** | CB01; Met 451447 (3 of 3 readers already say the same piece) |
 | Dropped | CB19 |
-| Withdrawn, being signed again | N5, N6, N7, glbr0031 (claws had been drawn closed, so no stone could go in; `bench.claws` hands them over open) |
+| Simple public pieces, signed and read again: 15 | 6 castable and the same piece: H5, N6, neck10010, rg154, rg173, ring008 (no lightweight versions yet); table with every fault: [SCOREBOARD.md](analysis/bench_complex/SCOREBOARD.md). N7 and glbr0031 have no room beside the stones for a claw that a setter can close: they are tried with the zirconia cast in place |
 
 Weights of the finished ones, 18k as cast, standard / lightweight in grams:
 

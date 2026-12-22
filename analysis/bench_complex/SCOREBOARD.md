@@ -1,6 +1,6 @@
 # Scoreboard of the public pieces
 
-Two parts, not to be added together. Castable = `bench.checklist.sign_off` on the written files, 18k. Same piece =
+Castable = `bench.checklist.sign_off` on the written files, 18k. Same piece =
 the card of `agent/JUDGE.md`: three fresh readers, two yes pass.
 
 ## Signed and read again for this table
@@ -29,32 +29,6 @@ Signed on proof-13 (claws cast open where there is room, `bench.claws`); pieces 
 Castable and same piece together: 6 of 15
 (castable 11, same piece 7).
 
-## From the committed records
+## The hard set and the museum pieces
 
-Not signed or read again here. `*` = judged by the older yes-or-no question, not by the card; those verdicts have moved
-both ways under the card (CB03: 0 of 3 then, 3 of 3 now).
-
-| piece | kind | castable | standard g | lightweight g | printers /10 | casters /10 | same piece yes/of | worst element |
-|---|---|---|---|---|---|---|---|---|
-| CB02 | ring, serpent | yes | 13.07 | - | 5 | 10 | no* | head reads as a wire cage |
-| CB03 | ring, hedgehog | yes | 12.42 | 12.04 | 10 | 10 | 3/3 | - |
-| CB04 | ring, lion bypass | yes | 27.40 | - | 9 | 10 | 3/3* | upper lion plaque narrow |
-| CB05 | ring, tiger | NO | 41.50 | - | 6 | 10 | no* | rippled gold, sunk stripes |
-| CB06 | ring, skull | yes | 28.58 | - | 6 | 10 | 0/3* | stone rows and black cuts |
-| CB07 | ring, openwork band | yes | 8.86 | - | 5 | 10 | 0/3* | leaf work and engraving |
-| CB08 | ring, signet | yes | 11.12 | 9.00 | 6 | 10 | no* | initials, face, net |
-| CB09 | ring, flower | NO | 24.34 | - | 3 | 10 | no* | pave (round 2 not judged) |
-| CB10 | pendant, domed | yes | 9.33 | 8.16 | 6 | 10 | 0/3* | leaf openwork and engraving |
-| CB11 | ring, bombe | yes | 4.44 | - | 7 | 10 | 0/3* | chip-like cuts, blunt end |
-| CB13 | ring, intaglio signet | yes | 12.97 | 11.97 | 9 | 10 | no* | lower crown, shoulder, jaw |
-| CB14 | ring, acanthus signet | yes | 26.68 | 21.46 | 10 | 10 | no* | leaves merged and lumpy |
-| CB16 | pendant, panther clip | yes | 21.98 | 17.07 | 0 | 0 | not judged | - |
-| CB17 | earrings, panther | NO | 20.61 | 19.45 | 5 | 0 | no* | head, flat links |
-| CB18 | earrings, chandelier | yes | 16.05 each | - | - | - | no* | rope grooves shallow |
-| CB19 | earrings, lace drops | yes | 5.91 | - | 9 | 0 | no* | - |
-| CB21 | see notes | yes | 28.62 | - | 9 | 10 | not judged | - |
-| CB22 | see notes | yes | 36.90 | - | 5 | 10 | not judged | look differs (maker) |
-| CB23 | bracelet, floral cluster | being re-signed | 49.93 | - | 4 | 10 | no* | see notes |
-| met238030 | brooch, owl | yes | 27.32 | 22.63 | 5 | 10 | no* | beak |
-| met446732 | bangle, kada | not recorded | - | - | - | - | no* | folds read as wires |
-| met450957 | ring, dragons | yes | 29.02 | 27.05 | 9 | 10 | no* | pierced bezel centre |
+Not in this table: `cd engine && PYTHONPATH=. uv run python -m bench.finished` prints their score from each piece's sign_off.json.
