@@ -223,7 +223,7 @@ def read_stones(v: JobView):
             for g in groups]
 
 
-BODY_STEPS = ('findings', 'cad_build')  # the steps that build the castings and declare how many there are
+BODY_STEPS = ('findings', 'assemble', 'cad_build')  # the steps that build the castings and declare how many there are
 
 
 def cast_bodies(v: JobView) -> int | None:
@@ -263,10 +263,20 @@ def bracelet_size(v: JobView) -> dict:
             'built_length_mm': None if bangle else built}
 
 
+def delivered_stone_rows(v: JobView) -> list | None:
+    """The stone rows of the whole order: a jointed piece's assembly adds its parts' stones to the seats step's, a CAD
+    piece's build brings its own."""
+    for step, key in (('assemble', 'stones'), ('seats', 'stones'), ('cad_build', 'stone_rows')):
+        rows = (v.step_report(step) or {}).get(key)
+        if rows:
+            return rows
+    return None
+
+
 def stones_cast_in_place(v: JobView) -> bool | None:
-    """Whether the job says it casts any stone with the metal, from the rows of the stones it placed: the seats step's
-    or, for a CAD piece, the build's. None: it did not say (stone_options only answers what the policy would allow)."""
-    rows = (v.step_report('seats') or {}).get('stones') or (v.step_report('cad_build') or {}).get('stone_rows')
+    """Whether the job says it casts any stone with the metal, from the rows of the stones it placed: the seats step's,
+    a joined piece's assembly or a CAD piece's build. None: it did not say (stone_options only answers what the policy would allow)."""
+    rows = delivered_stone_rows(v)
     return any(r.get('cast_in_place') for r in rows) if rows else None
 
 
@@ -574,7 +584,7 @@ def stone_rows_answer(v: JobView):
         return cad_stone_seats(v)
     seats = v.step(name='seats')
     stones = v.step_report('stone_options')
-    rows = (seats or {}).get('report', {}).get('stones') if isinstance((seats or {}).get('report'), dict) else None
+    rows = delivered_stone_rows(v)
     if seats is None or seats.get('status') == 'skipped':
         if stones is None and (v.step('stone_options') or {}).get('status') == 'skipped':
             return PASS, 'no stones in the design', {'stones': 0}
