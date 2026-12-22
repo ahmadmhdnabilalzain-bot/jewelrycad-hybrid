@@ -43,6 +43,7 @@ On a mesh alone: `bench.machines.table(metal, order)`.
 - Engraved lines with walls open wider than 60 degrees are not measured: each answer lists that under `unknown`.
 
 - Wall / wire: the thinnest connected patch of at least 0.25 mm² in that shape class; a single sharp edge is not a spot.
+- A wall or wire counts only where a face stands across it: the flank of a raised V is not one.
 - Gap: between nearly parallel walls, at the narrowest place (where a slot closes, it fuses). Detail: the narrowest
   groove between steep walls (its median width, because a V closes to nothing at its floor). Both up to 2 mm.
 - Size: the piece's own box. No investment margin in the flask is added, because no source gives one.

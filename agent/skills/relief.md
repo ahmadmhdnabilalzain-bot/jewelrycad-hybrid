@@ -52,8 +52,8 @@ ring drawn on a face. The outline was right; the depth was missing. So depth is 
    0.6 mm of metal stays under the deepest place (`laid` does this itself unless `below` is given). Walls lean 6 degrees:
    nothing is undercut.
 
-   A narrow, high `chisel` (0.45 wide, 0.4 high) is a knife edge: `bench.machines` reads its ridge as a wall of about
-   0.24 mm and may refuse it for wax. Give it a `crown` of about a third of its width, on straight walls, or make it wider.
+   A narrow, high `chisel` (0.45 wide, 0.4 high) stands on solid metal, so `bench.machines` does not count its ridge as a
+   thin wall. It still polishes away first: a `crown` of about a third of its width keeps it.
 9. **Black recesses:** `Piece(..., plated=(('oxidised', recess(chart, motif, 'trench')),))`. Only the floor and the lower
    part of the walls turn black; the edges stay bright, as after rubbing back. A dark trench on the photo can also be only
    shadow: it is oxidised when it is dark on the side that faces the light too. Say it in NOTES, for it is work after
