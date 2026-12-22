@@ -45,6 +45,21 @@ def cylinder_x(x0: float, x1: float, r: float, seg: int = 96) -> m3d.Manifold:
     return m3d.Manifold.cylinder(float(x1 - x0), float(r), float(r), seg).rotate([0, 90, 0]).translate([float(x0), 0, 0])
 
 
+RIVET_HEAD_OVER = 0.6  # the peened head is this much wider than the bore: 0.3 of bearing per side
+HEAD_T = 0.5
+HEAD_PLAY = 0.05  # end play of a riveted pin (the designers' radial play, GLBR-0020)
+
+
+def rivet(half_span: float, hole: float, d_pin: float) -> m3d.Manifold:
+    """A riveted pin along X, as it is in the finished piece: a peened head outside each end of a stack
+    2 × half_span wide."""
+    head_r = (hole + RIVET_HEAD_OVER) / 2
+    reach = half_span + HEAD_PLAY
+    return union([cylinder_x(-reach - 0.01, reach + 0.01, d_pin / 2),
+                  cylinder_x(-reach - HEAD_T, -reach, head_r),
+                  cylinder_x(reach, reach + HEAD_T, head_r)])
+
+
 def _identity() -> np.ndarray:
     return np.hstack([np.eye(3), np.zeros((3, 1))])
 
@@ -120,6 +135,7 @@ class Joint:
     keepout: dict = field(default_factory=dict)  # {'a': Manifold}: space the host of that side must leave empty
     dims: dict = field(default_factory=dict)
     notes: tuple = ()
+    soldered: tuple = ()  # (name, name) pairs joined at the bench: they hold as one body
 
     def __post_init__(self):
         names = [b.name for b in self.bodies]
