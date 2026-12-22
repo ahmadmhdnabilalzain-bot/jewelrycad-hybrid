@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "engine")]
 
 import design_spec as D  # noqa: E402
-from cad import coverage, intent as I, plan, rows as RW, shanks as SH  # noqa: E402
+from cad import categories, coverage, intent as I, plan, rows as RW, shanks as SH  # noqa: E402
 from cad.types import Assembly, PlanGap  # noqa: E402
 
 ID = 17.32
@@ -41,9 +41,11 @@ def angles(stones):
 def test_every_recorded_reading_is_accounted_for():
     for key, rec in READINGS.items():
         spec = D.from_dict(rec["spec"])
-        if spec.piece.category != "ring":
+        if spec.piece.category not in categories.BUILDERS:
             refused(lambda s=spec: I.design_intent(s, id_mm=ID), "piece.category", spec.piece.category)
             continue
+        if spec.piece.category != "ring":
+            continue                      # each kind's own planner test holds its readings (test_pendant_intent, ...)
         it = I.design_intent(spec, id_mm=ID)
         claimed = {k for e in it.elements for k in e.covers}
         named = {m["key"] for m in it.missing}
