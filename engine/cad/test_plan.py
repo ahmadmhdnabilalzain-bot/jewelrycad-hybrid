@@ -59,6 +59,17 @@ def test_h3_motif():
     print(f"H3 {len(m.faces)} faces, {m.volume:.1f} mm3, {time.time() - t:.0f} s")
 
 
+def test_h3_stones_stand_clear():
+    """Every stone on H3's bent wire is seated: no bead of the stones beside it and no post under it stands in it."""
+    import seats
+    from cad import quality
+    d = json.loads((ROOT / "analysis" / "design_intent" / "H3.intent.json").read_text())
+    asm, _ = plan.build(d, karat=18)
+    rep = quality.stone_checks(seats.trimesh_to_manifold(plan.to_mesh(asm)), [s.to_export() for s in asm.stones()],
+                               expected=len(d["stones"]))
+    assert rep["pass"], rep["problems"]
+
+
 def test_shoulder_flare():
     """A low bezel (its cup into the band) wider than a thin band: the shoulders flare to the cup's width at the head
     (no bare cup wall seen from the front) and taper back to the band's own width; one cast body."""
@@ -92,8 +103,142 @@ def test_shoulder_flare():
           f"{far[4] - far[1]:.2f} at 60 deg")
 
 
+def band_intent(profile: str = "profile.d_shape") -> dict:
+    """A plain band, 3 wide and 1.8 thick, thicker and wider at the head."""
+    th = list(np.arange(0.0, 181.0, 5.0))
+    k = [0.5 + 0.5 * math.cos(math.radians(a)) for a in th]
+    path = {"theta": th, "w": [3 + 0.8 * v for v in k], "t": [1.8 + 0.3 * v for v in k], "y": [0.0] * len(th),
+            "r_in": [8.66] * len(th), "mirror": True}
+    shank = {"name": "shank", "role": "shank", "template": "shank.plain", "path": path,
+             "params": {"width_top": 3.8, "thickness_top": 2.1, "profile": profile}}
+    return {"elements": [shank], "stones": [], "id_mm": 17.32, "karat": 18, "symmetry": None}
+
+
+def test_band_has_no_seam():
+    """CADLIB-05: a closed band is one tube closed on itself: one part, one hole, no facet edge across its sides
+    (two overlapping sweeps left a line down each side at 80-100 degrees)."""
+    import seats
+    for profile in plan.PROFILES:
+        parts = plan.build_bands(band_intent(profile), [])
+        assert [p.name for p in parts] == ["shank"], [p.name for p in parts]
+        m = seats.manifold_to_trimesh(plan.robust_manifold(parts[0].shape))
+        assert m.is_watertight and m.euler_number == 0, (profile, m.euler_number)
+        # round the band, at one place of its side wall, the surface turns evenly
+        P = m.triangles_center
+        side = (m.face_normals[:, 1] > 0.98) & (m.area_faces > 1e-6)
+        a = np.degrees(np.arctan2(P[side][:, 0], P[side][:, 2]))
+        r = np.hypot(P[side][:, 0], P[side][:, 2])
+        y = [P[side][np.abs(a - t) < 1.0][:, 1].max() for t in range(70, 111, 2)]
+        assert np.abs(np.diff(y, 2)).max() < 0.01, (profile, np.round(np.diff(y, 2), 3))
+        assert len(r)
+
+
+def test_loose_fancy_stones_keep_their_direction():
+    """STONES-07: a baguette or marquise set into the band carries its length direction into the delivered stone, and its
+    beads stand on its own outline."""
+    from cad import heads as H
+    for shape, L, W in (("baguette", 4.0, 2.0), ("marquise", 4.0, 2.0), ("oval", 3.0, 2.0)):
+        st = [{"shape": shape, "size_mm": [L, W], "position": [0.0, 0.0, 10.8], "direction": [0, 0, 1.0],
+               "x_axis": [0.0, 1.0, 0.0]}]
+        _cut, beads, placed = plan.seat_stones(st, "shank")
+        assert placed[0].x_axis is not None and np.allclose(np.abs(placed[0].x_axis), [0, 1, 0]), placed
+        assert len(beads) == 4
+        edge = H.outline(shape, L, W).at()
+        for b in beads:
+            lo = np.reshape(b.bounding_box(), (2, 3)).mean(0)
+            off = np.linalg.norm(edge - [lo[1], -lo[0]], axis=1).min()
+            assert off < 0.35, f"{shape}: a bead stands {off:.2f} mm off the girdle"
+    # beads follow the one rule
+    import seats
+    _c, beads, _p = plan.seat_stones([{"shape": "round", "size_mm": [2.0], "position": [0, 0, 10.0]}], "shank")
+    wide = float(np.ptp(np.reshape(beads[0].bounding_box(), (2, 3))[:, 0]))
+    assert abs(wide - seats.bead_diameter(2.0)) < 0.02, wide
+
+
+def low_halo() -> dict:
+    """A wide, low halo ring as the design intent makes it from the recorded reading (the photo's words only)."""
+    import design_spec as D
+    from cad import intent as I
+    readings = json.loads((ROOT / "analysis" / "understanding" / "readings.json").read_text())["readings"]
+    it = I.design_intent(D.from_dict(readings["H1"]["spec"]), None, id_mm=17.32, karat=18,
+                         overrides={"band_width": "wide", "head_height": "low"})
+    return json.loads(it.to_json())
+
+
+def test_shoulders_rise_in_one_crest():
+    """CADLIB-04: the band's top under a low halo climbs once and dips at most once from the shoulder to the middle
+    (caps under the bezel's stone and the melee broke it into three horns)."""
+    asm, _rep = plan.build(low_halo())
+    band = next(p for p in asm.parts if p.name == "shank")
+    m = plan.robust_manifold(band.shape)
+    y = float(m.bounding_box()[4]) - 0.4  # beside the cup's socket, near the band's edge
+    plane = m.trim_by_plane([0, 1, 0], y - 0.05).trim_by_plane([0, -1, 0], -y - 0.05)
+    import seats
+    v = seats.manifold_to_trimesh(plane).vertices
+    a, r = np.degrees(np.arctan2(v[:, 0], v[:, 2])), np.hypot(v[:, 0], v[:, 2])
+    top = np.array([r[np.abs(a - t) < 1.0].max() for t in range(0, 45) if (np.abs(a - t) < 1.0).any()])
+    turns, last, way = 0, top[0], 0
+    for v_ in top[1:]:
+        if abs(v_ - last) > 0.15:
+            now = 1 if v_ > last else -1
+            turns += way not in (0, now)
+            last, way = v_, now
+    assert turns <= 1, f"the shoulders' top changes direction {turns} times over 45 degrees: {np.round(top, 2)}"
+
+
+def test_a_turned_cluster_keeps_its_stones_out_of_the_metal():
+    """STONES-03, STONES-25: a cluster over a bypass's two strands, turned so that stones stand over a strand's edge:
+    pocket and legs give way to every stone (fixed on the finger's middle, the pocket left 39 % of one in metal)."""
+    import design_spec as D
+    import seats
+    from cad import intent as I, quality as Q
+    readings = json.loads((ROOT / "analysis" / "understanding" / "readings.json").read_text())["readings"]
+    it = I.design_intent(D.from_dict(readings["H2"]["spec"]), None, id_mm=17.32, karat=18)
+    for turn in (30.0, 90.0):
+        c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        d = plan.as_dict(it)
+        for st in d["stones"]:
+            for k in ("position", "direction", "x_axis"):
+                if st.get(k):
+                    x, y, z = st[k]
+                    st[k] = [c * x - s * y, s * x + c * y, z]
+        asm, _rep = plan.build(d)
+        rep = Q.stone_checks(seats.trimesh_to_manifold(plan.to_mesh(asm)), asm.stones(), expected=8)
+        assert rep["pass"], (turn, rep["problems"])
+        assert max(r["metal_share"] for r in rep["rows"]) < 0.02, (turn, [r["metal_share"] for r in rep["rows"]])
+
+
+def test_halo_stands_on_an_open_gallery():
+    """KNOWDATA-09: with room under it a halo stands on two frames and their struts, one body with halo and collet, open
+    between them; its legs meet the band in a fillet (CADLIB-14)."""
+    from cad import blend, heads as H
+    import manifold3d as m3d
+    bezel = H.bezel_head("round", 8.0, 8.0)
+    halo = H.halo_head("round", 8.0, 8.0, melee_d=1.2, gap=0.95, count=18)
+    g = H.halo_gallery(halo, 5.0, H.HEAD_RULES["fit"] + bezel.meta["wall"], 1.0)
+    whole = halo.shape + g.shape + bezel.shape
+    assert len([q for q in whole.decompose() if q.volume() > 0.05]) == 1
+    outer = m3d.Manifold.cylinder(20, 9, 9, 96, True) - m3d.Manifold.cylinder(20, 5.0, 5.0, 96, True)
+    assert g.shape.genus() >= g.meta["struts"] + 1, "the gallery is closed"
+    assert (g.shape ^ outer).volume() > 1.0
+    band = m3d.Manifold.cube([10, 6, 2], True)
+    leg = m3d.Manifold.cylinder(4, 0.6, 0.5, 72)
+    extra = blend.fillet(band, leg, 0.4) - (band + leg)
+    # a full round corner of radius r adds (1 - pi/4) r^2 per mm: 0.2 mm at least all round the leg
+    assert extra.volume() > (1 - math.pi / 4) * 0.2 ** 2 * 2 * math.pi * 0.6, extra.volume()
+    lo, hi = np.reshape(extra.bounding_box(), (2, 3))
+    assert hi[2] < 1.0 + 0.6 and np.abs([lo[:2], hi[:2]]).max() < 0.6 + 0.5, (lo, hi)
+    assert blend.fillet(band, leg.translate([0, 0, 5]), 0.4).is_empty()
+
+
 if __name__ == "__main__":
     test_settle_on_loop()
+    test_band_has_no_seam()
+    test_loose_fancy_stones_keep_their_direction()
+    test_halo_stands_on_an_open_gallery()
+    test_a_turned_cluster_keeps_its_stones_out_of_the_metal()
+    test_shoulders_rise_in_one_crest()
     test_shoulder_flare()
     test_h3_motif()
+    test_h3_stones_stand_clear()
     print("PASS")

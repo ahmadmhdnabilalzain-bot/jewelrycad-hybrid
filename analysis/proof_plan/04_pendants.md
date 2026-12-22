@@ -13,3 +13,8 @@ and was never merged. That branch also holds the earrings part: port only what p
 5. The pendant must hang straight: centre of gravity under the bail; check it.
 
 **Ends when** every type above is built from a reading to one closed solid with a bail that is truly attached.
+
+**Handed over from the packages (2026-12-22), first task:** `engine/complex_seats.py` looks for the main stone only at the
+top (+Z) of a ring head and takes any 3.5-13 mm hole for a finger hole, so a pendant, earring or bracelet can lose its main
+stone. Fix it for every kind of piece; briefs 03 and 05 wait for it. The CAD path plugs in at `engine/cad/categories.py`
+(one row; copy the toy pendant in `engine/cad/test_categories.py`).

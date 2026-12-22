@@ -18,7 +18,7 @@ export const POST = route("jobs.create", async (req) => {
   if (!ext) throw new Refusal("Please use a JPG, PNG or WebP photo.", 400);
   if (photo.size > MAX_BYTES) throw new Refusal("That photo is too large. Please use one under 4 MB.", 413);
 
-  const piece = String(form.get("piece_type") || "auto") as PieceType;
+  const piece = String(form.get("piece_type")) as PieceType;
   if (!PIECE_TYPES.includes(piece)) throw new Refusal("Please choose what kind of piece it is.", 400);
   let sizeInput: unknown;
   try {

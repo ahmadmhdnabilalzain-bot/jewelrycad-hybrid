@@ -16,7 +16,8 @@ sys.path[:0] = [str(ROOT / "engine")]
 import numpy as np  # noqa: E402
 import trimesh  # noqa: E402
 
-from cad import content as C  # noqa: E402
+from cad import content as C, coverage  # noqa: E402
+from design_spec import from_dict  # noqa: E402
 from cad import quality as Q  # noqa: E402
 
 FILIGREE = {"piece": {"category": "ring", "type": "ring.figurative"}, "techniques": ["filigree", "openwork.lattice"],
@@ -97,6 +98,20 @@ def test_stone_counts():
     assert C.check(m, None, spec, measured=meas)["grades"] == ["fine", "motif"]  # a designer STL carries no stones: not graded
 
 
+def test_a_signet_built_as_a_bare_band_fails():
+    """The recorded signets built as their shank alone met every density bar; the build's own claims tell them apart."""
+    band = trimesh.creation.annulus(r_min=8.66, r_max=10.6, height=6.0, sections=256)
+    readings = json.loads((ROOT / "analysis" / "understanding" / "readings.json").read_text())["readings"]
+    for key in ("rg112", "stark", "scrollband"):
+        spec = readings[key]["spec"]
+        rep = C.check(band, None, spec, claims=["shank.style", "shank.profile"])
+        assert not rep["pass"], key
+        for motif in spec["motifs"]:
+            assert any(motif in f for f in rep["failing"]), (key, motif, rep["failing"])
+    full = [a.key for a in coverage.asks(from_dict(readings["rg112"]["spec"]))]
+    assert not [f for f in C.check(band, None, readings["rg112"]["spec"], claims=full)["failing"] if "not built" in f]
+
+
 def test_sketch_head_surface():
     sketch = trimesh.util.concatenate([band(), trimesh.creation.icosphere(subdivisions=4, radius=6.0)
                                        .apply_translation([0, 0, 13.0])])
@@ -140,6 +155,7 @@ if __name__ == "__main__":
     test_requirements()
     test_outline_on_posts_is_not_filigree()
     test_stone_counts()
+    test_a_signet_built_as_a_bare_band_fails()
     test_sketch_head_surface()
     test_quality_gate_carries_it()
     test_designer_files_pass_and_agent15_fails()

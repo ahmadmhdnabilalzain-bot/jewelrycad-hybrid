@@ -41,6 +41,42 @@ def metal_of(part):
     return Assembly([part]).union()
 
 
+def test_culet_buried():
+    """STONES-02: metal in the lower pavilion alone (a post under the culet: about 1 % of the stone) fails the stone."""
+    claw = H.claw_head("round", 6.5, 6.5)
+    s = claw.stones[0]
+    metal = metal_of(claw)
+    assert Q.stone_checks(metal, [s])["pass"]
+    culet = s.position[2] - 0.44 * 6.5
+    post = m3d.Manifold.cylinder(2.0, 1.2, 1.2, 48).translate([0, 0, culet - 1.2])
+    rep = Q.stone_checks(metal + post, [s])
+    assert rep["rows"][0]["metal_share"] < Q.STONE["sunk"]
+    assert any("culet buried" in p for p in rep["problems"]), rep["problems"]
+
+
+def test_metal_inside_many_stones():
+    """The one cut for all stones gives each stone what its own cut gives, also where one bar runs through several, and
+    is quick where it leaves thousands of separate shells (290 pavé stones hung the job in this step)."""
+    rng = np.random.default_rng(0)
+    stones = [m3d.Manifold.sphere(0.4, 32).translate([x, y, 0]) for x in range(12) for y in range(12)]
+    centres = [np.array([x, y, 0.0]) for x in range(12) for y in range(12)]
+    specks = [m3d.Manifold.tetrahedron().scale([0.004] * 3).translate((c + rng.uniform(-0.2, 0.2, 3)).tolist())
+              for c in centres for _ in range(80)]
+    bar = m3d.Manifold.cube([12, 0.1, 0.1]).translate([-0.5, 2.95, 0.21])
+    neck = [m3d.Manifold.sphere(0.3, 32).translate([x + 0.5, 7, 0]) for x in range(11)]  # touches two stones each
+    metal = m3d.Manifold.batch_boolean([bar, *neck, *specks], m3d.OpType.Add)
+    t = time.time()
+    got = Q.inside_volumes(metal, stones, centres)
+    took = time.time() - t
+    want = np.array([(s ^ metal).volume() for s in stones])
+    assert np.abs(got - want).max() < 1e-5, np.abs(got - want).max()
+    overlapping = [m3d.Manifold.sphere(0.6, 32).translate([x, 0, 0]) for x in range(3)]  # one shell, three stones
+    got = Q.inside_volumes(m3d.Manifold.cube([4, 0.2, 0.2], True).translate([1, 0, 0]), overlapping, np.eye(3))
+    want = [(s ^ m3d.Manifold.cube([4, 0.2, 0.2], True).translate([1, 0, 0])).volume() for s in overlapping]
+    assert np.allclose(got, want, atol=1e-6), (got, want)
+    assert took < 10, f"{took:.0f} s for {len(specks)} specks"
+
+
 def moved(s: StonePlacement, dz=0.0, dx=0.0) -> StonePlacement:
     p = np.asarray(s.position) + np.asarray(s.direction) * dz + np.array([dx, 0, 0])
     return StonePlacement(s.shape, s.size_mm, tuple(p), s.direction, s.setting, s.x_axis, s.material, s.part)
@@ -263,6 +299,8 @@ def delivery():
 def main():
     t = time.time()
     assert Q.max_angular_gap([]) == 360.0 and abs(Q.max_angular_gap(np.radians([0, 90, 180, 270])) - 90) < 1e-9
+    test_culet_buried()
+    test_metal_inside_many_stones()
     g = good()
     d = defects()
     e = gate_checks()

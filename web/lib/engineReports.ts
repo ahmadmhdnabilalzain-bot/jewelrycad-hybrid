@@ -7,6 +7,7 @@ import { findRun, isCurrent, type EngineRun } from "./engine";
 import { Refusal } from "./http";
 import { log } from "./log";
 import { sendMail } from "./mail";
+import { setAside } from "./savedWork";
 import { filePath, loadByRef, updateJob } from "./store";
 import { parseSize } from "./sizes";
 import {
@@ -70,7 +71,7 @@ export async function receiveReport(runId: string, report: EngineReport): Promis
   const job = await updateJob(run.ref, (j) => {
     outcome = null;
     if (!isCurrent(j, runId)) return false;
-    outcome = apply(j, report, files);
+    outcome = apply(j, report, setAside(j, run, files));
   });
   const o = outcome as Outcome | null; // set inside the callback, which TypeScript cannot see
   if (!job || !o) return { ignored: "not the current run, or already received" };
@@ -119,7 +120,7 @@ const count = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? n :
 function finalize(job: Job, info: FinalizingInfo, files: StoredFile[], problem: string): Outcome {
   const eta = Math.max(1, Math.min(10080, Math.round(count(info.eta_minutes) ?? DEFAULT_ETA_MINUTES)));
   const now = Date.now();
-  keep(job, files); // the work so far, for whoever finishes it
+  keep(job, files);
   job.status = "finalizing";
   job.error = job.attention = job.build = undefined;
   job.step = FINALIZING_MESSAGE;
@@ -182,15 +183,19 @@ function keepDesign(job: Job, result: Record<string, unknown>): Outcome {
   return { problem: "no requested change could be made" };
 }
 
+const isPiece = (p?: Job["piece_type"]): p is Analysis["piece_type"] => p !== undefined && p !== "auto" && PIECE_TYPES.includes(p);
+
 function finish(job: Job, result: Record<string, unknown>, files: StoredFile[]): Outcome {
   if (job.stage === "build") return finishBuild(job, result as Partial<BuildResult>, files);
   keep(job, files);
   job.progress = 1;
   if (job.stage === "analyze") {
     const a = result as Partial<Analysis>;
-    const guess = job.piece_type === "auto" ? "ring" : job.piece_type;
+    const piece = [a.piece_type, job.piece_type].find(isPiece);
+    job.status = "choose";
+    if (!piece) return { problem: "the reading does not say what the piece is: the customer is asked" };
     job.analysis = {
-      piece_type: a.piece_type && PIECE_TYPES.includes(a.piece_type) ? a.piece_type : guess,
+      piece_type: piece,
       summary: a.summary ?? "",
       has_stones: Boolean(a.has_stones ?? a.stone_options?.length),
       gold_colour: a.gold_colour && GOLD_COLOURS.includes(a.gold_colour) ? a.gold_colour : undefined,
@@ -199,7 +204,6 @@ function finish(job: Job, result: Record<string, unknown>, files: StoredFile[]):
       needs_size: a.needs_size,
       spec: a.spec,
     };
-    job.status = "choose";
     return {};
   }
   job.variations = ((result.variations as Variation[] | undefined) ?? []).filter((v) => files.some((f) => f.name === v.image));

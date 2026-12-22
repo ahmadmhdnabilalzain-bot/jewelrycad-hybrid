@@ -12,8 +12,8 @@ Two repairs, each run only when its check FAILs and kept only when castability, 
    They fill the hollow under the scales, which no one sees on the finger.
 2. `lattice.widen_necks`: the skeleton's widest-path tree, each neck widened to the mass beyond it
    (analysis/LATTICE_CASTABLE.md: an inner spine through CB02's tiles). Castability feeds by modulus, a rod
-   neck feeding a plate mass, so the lattice default (ratio 1.3) leaves CB02 at the edge (21 feeders,
-   limit 21.85); the ladder tries ratio 1.3, then 1.0 (neck as thick as the mass: 17), then 0.8. The spine
+   neck feeding a plate mass, so the lattice default (ratio 1.3) leaves CB02 over the limit (21 feeders,
+   castability.MAX_FEEDERS 16); the ladder tries ratio 1.3, then 1.0 (neck as thick as the mass: 17), then 0.8. The spine
    also runs along the band, so the finger cylinder is cut back out of every widened candidate.
 
 `fix` never thins anything, never puts metal inside the finger circle or inside `keep_out` (the seats' cutters:
@@ -137,6 +137,10 @@ def keep_clear(cur, cand, keep_out):
     return cur + ((cand - cur) - keep_out)
 
 
+def not_repairable(fails) -> str:
+    return f"fails {sorted(fails - REPAIRABLE)}: not repairable by added metal"
+
+
 def _better(new, old) -> bool:
     """new fails strictly fewer checks, and no check that passed or warned now fails."""
     fn, fo = _fails(new), _fails(old)
@@ -144,8 +148,8 @@ def _better(new, old) -> bool:
 
 
 def fix(mesh, max_growth=MAX_GROWTH, keep_out=None, kind='ring'):
-    """mesh (trimesh, mm, a ring) → (mesh, report). Unchanged unless castability FAILs only on thickness and/or
-    flow; each repair is kept only if castability, re-run, is better and the finger circle holds.
+    """mesh (trimesh, mm, a ring) → (mesh, report). Unchanged unless castability FAILs on thickness and/or
+    flow, whatever else fails beside them (the verdict stays "fail" then, `reason` names it); each repair is kept only if castability, re-run, is better and the finger circle holds.
     keep_out: a manifold3d.Manifold (or None) of space the added metal may not enter: the built seats' cutters.
     kind: castability's piece kind ('ring', or None for a pendant / earring: no shank, no finger hole)."""
     import lattice as L
@@ -157,9 +161,9 @@ def fix(mesh, max_growth=MAX_GROWTH, keep_out=None, kind='ring'):
     if not fails:
         out.update(changed=False, after=out['before'], verdict='pass', reason='castability does not fail')
         return mesh, out
-    if not fails <= REPAIRABLE:
-        out.update(changed=False, after=out['before'], verdict='pass',
-                   reason=f"fails {sorted(fails - REPAIRABLE)}: not repairable by added metal")
+    if not fails & REPAIRABLE:
+        out.update(changed=False, after=out['before'], verdict='fail',
+                   reason=not_repairable(fails))
         return mesh, out
     hole0 = hole_of(man) if kind == 'ring' else None
     cur, rep, F = man, rep0, F0
@@ -203,4 +207,6 @@ def fix(mesh, max_growth=MAX_GROWTH, keep_out=None, kind='ring'):
     out.update(changed=changed, after=summary(rep), added_mm3=round(cur.volume() - v0, 2),
                added_pct=round(100 * (cur.volume() - v0) / v0, 1))
     out['verdict'] = 'pass' if not _fails(rep) else 'fail'
+    if _fails(rep) - REPAIRABLE:
+        out['reason'] = not_repairable(_fails(rep))
     return (_tri(cur) if changed else mesh), out

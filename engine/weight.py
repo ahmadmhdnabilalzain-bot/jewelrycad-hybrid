@@ -76,7 +76,8 @@ def weight_g(volume_mm3: float, karat: str = "18k", colour: str = "yellow") -> f
 
 
 def volume_mm3(mesh) -> float:
-    """Union volume through manifold3d (CONVENTIONS §7): overlapping shells are counted once."""
+    """Union volume through manifold3d (CONVENTIONS §7): overlapping shells are counted once, and a sealed hollow
+    (a shell of negative volume) is not metal."""
     import manifold3d as m3d
 
     if not isinstance(mesh, m3d.Manifold):
@@ -84,8 +85,10 @@ def volume_mm3(mesh) -> float:
 
         mesh = lighten.as_manifold(mesh)
     parts = mesh.decompose()
-    if len(parts) > 1:
-        mesh = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
+    solids, hollows = [p for p in parts if p.volume() > 0], [p for p in parts if p.volume() < 0]
+    if len(solids) > 1:
+        mesh = m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
+        return float(mesh.volume() + sum(p.volume() for p in hollows))
     return float(mesh.volume())
 
 

@@ -26,10 +26,13 @@ env:
 jobs:
   stage:
     runs-on: ubuntu-latest
-    # A design may take one hour (ledger #72). The engine starts no new attempt after the app's budget (45 min); the
-    # attempt that is running then may still finish. What is not done when the step ends goes to a person.
+    # A design may take one hour from the first step here to its verified files (ledger #72; tools/gate_rules.py
+    # LIMIT_SECONDS). engine/deadline.py stops the work inside that hour, then gives the last pictures and the upload
+    # 20 minutes. The limits below only catch an engine that cannot stop itself. What is not done goes to a person.
     timeout-minutes: 130
     steps:
+      - name: Start the clock
+        run: echo "ENGINE_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -56,6 +59,7 @@ jobs:
           TRIPO_API_KEY: ${{ secrets.TRIPO_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           JOB_RENDER_VISION: anthropic
+          TRIPO_CACHE: 'off'  # the shared cache is public; a customer's mesh stays in the job's own folder
         run: |
           ulimit -v 13600000  # 13 GB of the runner's 16: a runaway step raises MemoryError inside its attempt, not the runner
           uv run python engine/contract.py run

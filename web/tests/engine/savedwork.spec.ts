@@ -1,0 +1,161 @@
+import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
+import { promisify } from "node:util";
+import { expect, test, type APIRequestContext } from "@playwright/test";
+import { FAKE_URL } from "../../playwright.config";
+import { PNG } from "../helpers";
+import { approved, AUTH, BUILD_FILES, BUILD_RESULT, CHOICES, control, finishBuild, getJob, lastRun, readPhoto, report, sendFiles, startBuild, state, webhook, work } from "./shop";
+
+test.beforeEach(() => control({ reset: true }));
+
+const book = (request: APIRequestContext, run: string, records: unknown, headers: Record<string, string> = AUTH) =>
+  request.post(`/api/engine/runs/${run}/records`, { headers, data: { records } });
+const refOf = (id: string) => createHash("sha256").update(`job:${id}`).digest("hex").slice(0, 32);
+
+/** What the engine downloads: the bytes behind a signed link. */
+async function content(url: string): Promise<string> {
+  const u = new URL(url);
+  expect(u.searchParams.get("vercel-blob-signature")).toBeTruthy();
+  return (await fetch(`${FAKE_URL}${u.pathname}${u.search}`, { headers: { "x-fake-host": u.hostname } })).text();
+}
+
+/** The run has been silent for an hour: its runner is gone. */
+async function silence(id: string) {
+  const path = `jobs/${refOf(id)}/job.json`;
+  const job = await (await fetch(`${FAKE_URL}/_blob?path=${path}`)).json();
+  job.run.started_at = job.run.heard_at = Date.now() - 3600_000;
+  const res = await fetch(`${FAKE_URL}/api/blob?pathname=${path}`, {
+    method: "PUT", body: JSON.stringify(job), headers: { "x-fake-host": "vercel.com", authorization: "Bearer x", "x-allow-overwrite": "1" },
+  });
+  expect(res.status).toBe(200);
+}
+
+async function startVariations(request: APIRequestContext) {
+  const { id } = await readPhoto(request);
+  expect((await request.post(`/api/jobs/${id}/choices`, { data: { ...CHOICES, variations: true } })).status()).toBe(200);
+  return { id, run: await lastRun() };
+}
+
+const RECORDS = { "credits.json": '{"spent": 10}', "ab12/v2.c1.task.json": '{"task_id": "t1"}' };
+
+test("ORCH-02: a variations run that failed leaves its paid work to the next run of the same design, and to no other", async ({ request }) => {
+  const { id, run } = await startVariations(request);
+  expect((await work(request, run)).saved_from).toBeUndefined();
+  expect((await book(request, run, RECORDS)).status()).toBe(200);
+  const files = await sendFiles(request, run, { "work.zip": Buffer.from("PK paid pictures"), "engine.log": Buffer.from("log") });
+  expect(await (await report(request, run, { status: "failed", files })).json()).toMatchObject({ status: "failed" });
+  expect((await state()).alerts).toMatchObject([{ kind: "stage_stopped", reference: run }]);
+
+  expect((await request.post(`/api/jobs/${id}/retry`)).status()).toBe(200);
+  const second = await lastRun();
+  expect(second).not.toBe(run);
+  const w = await work(request, second);
+  expect(w).toMatchObject({ stage: "variations", saved_from: { run_id: run, attempt: 2 }, records: RECORDS });
+  const zip = w.saved_files.find((f: { name: string }) => f.name === "work.zip");
+  expect(await content(zip.url)).toBe("PK paid pictures");
+  expect(zip.sha256).toBe(createHash("sha256").update("PK paid pictures").digest("hex"));
+
+  // a run that saved nothing itself does not lose what is there
+  await report(request, second, { status: "failed" });
+  await request.post(`/api/jobs/${id}/retry`);
+  expect((await work(request, await lastRun())).records).toEqual(RECORDS);
+
+  // another photo is another design
+  const other = await startVariations(request);
+  const fresh = await work(request, other.run);
+  expect([fresh.saved_from, fresh.saved_files, fresh.records]).toEqual([undefined, undefined, undefined]);
+  // and the paid work of one stage is not another one's
+  const done = await sendFiles(request, other.run, { "variation_v1.png": PNG });
+  await book(request, other.run, RECORDS);
+  await report(request, other.run, { status: "done", files: done, result: { variations: [{ id: "v1", title: "Oval", image: "variation_v1.png" }] } });
+  await request.post(`/api/jobs/${other.id}/variation`, { data: { variation_id: "v1" } });
+  expect(await work(request, await lastRun())).toMatchObject({ stage: "build" });
+  expect((await work(request, await lastRun())).records).toBeUndefined();
+});
+
+test("ORCH-02: a run that was killed has booked its paid requests before it sent them", async ({ request }) => {
+  const { id, run } = await startVariations(request);
+  await book(request, run, { "credits.json": "{}" });
+  await book(request, run, RECORDS);
+  await silence(id);
+  expect((await getJob(request, id)).stale).toBe(true);
+  expect((await request.post(`/api/jobs/${id}/retry`)).status()).toBe(200);
+  expect(await work(request, await lastRun())).toMatchObject({ saved_from: { run_id: run }, records: RECORDS });
+
+  // the engine's own client books the same way, and the old run is told that nobody waits for it, before it pays for anything
+  const client = (id: string) =>
+    promisify(execFile)("python3", ["-c", "import sys; sys.path.insert(0, '../engine'); import contract; contract.App(sys.argv[1]).book({'credits.json': '{\"spent\": 20}'})", id], {
+      env: { ...process.env, ENGINE_APP_URL: test.info().project.use.baseURL, ENGINE_CALLBACK_SECRET: "test-callback-secret" },
+    });
+  await expect(client(run)).rejects.toThrow("NotCurrent");
+  expect((await work(request, await lastRun())).records).toEqual(RECORDS);
+  await client(await lastRun());
+  expect((await work(request, await lastRun())).records).toEqual({ "credits.json": '{"spent": 20}' });
+});
+
+test("ORCH-02: a build that is started again and a change round get the paid mesh back", async ({ request }) => {
+  const { id, run } = await startBuild(request);
+  const booked = { "tripo/ledger.json": "[]" };
+  await book(request, run, booked);
+  await silence(id);
+  await request.post(`/api/jobs/${id}/retry`);
+  const second = await lastRun();
+  expect((await work(request, second)).records).toEqual(booked);
+
+  const files = await sendFiles(request, second, { ...BUILD_FILES, "work.zip": Buffer.from("PK mesh") });
+  expect(await (await report(request, second, { status: "done", result: BUILD_RESULT, files })).json()).toMatchObject({ status: "review" });
+  await request.post(`/api/jobs/${id}/review`, { data: { action: "changes", text: "thinner band" } });
+  const w = await work(request, await lastRun());
+  expect(w).toMatchObject({ saved_from: { run_id: second }, records: booked, saved_files: [{ name: "work.zip" }] });
+  expect(await content(w.saved_files[0].url)).toBe("PK mesh");
+});
+
+test("ORCH-02: the engine's own work reaches no page, no link and no report", async ({ request }) => {
+  const { id, run } = await startBuild(request);
+  await book(request, run, { "tripo/ledger.json": '["SECRET-RECORD"]' });
+  const files = await sendFiles(request, run, { ...BUILD_FILES, "work.zip": Buffer.from("PK"), "engine.log": Buffer.from("log") });
+  // not even when the engine lists them among the results
+  const result = { ...BUILD_RESULT, renders_metal_only: ["work.zip"], previews: { "render_01.png": "engine.log" } };
+  await report(request, run, { status: "done", files, result });
+  const closed = async () => {
+    const page = JSON.stringify(await getJob(request, id));
+    expect(page).not.toMatch(/work\.zip|engine\.log|SECRET-RECORD|saved_work/);
+    for (const name of ["work.zip", "engine.log"]) expect((await request.get(`/api/jobs/${id}/files/${name}`, { maxRedirects: 0 })).status()).toBe(404);
+  };
+  await closed();
+  await request.post(`/api/jobs/${id}/review`, { data: { action: "approve" } });
+  await request.post(`/api/jobs/${id}/checkout`);
+  const session = Object.keys((await state()).sessions)[0];
+  await control({ pay: session });
+  await webhook(request, session);
+  expect((await getJob(request, id)).status).toBe("paid");
+  await closed();
+  const { report_id } = await (await request.post(`/api/jobs/${id}/report`, { data: { category: "porosity" } })).json();
+  const full = await (await request.get(`/api/engine/reports/${report_id}`, { headers: AUTH })).json();
+  expect(full.files.map((f: { name: string }) => f.name)).not.toContain("work.zip");
+});
+
+test("ORCH-02: a file that names itself a deliverable cannot be the engine's work", async ({ request }) => {
+  const { run } = await startBuild(request);
+  const files = await sendFiles(request, run, { ...BUILD_FILES, "work.zip": Buffer.from("PK") });
+  const result = { ...BUILD_RESULT, deliverables: { ...BUILD_RESULT.deliverables, stl: "work.zip" } };
+  expect(await (await report(request, run, { status: "done", files, result })).json()).toMatchObject({ status: "finalizing" });
+});
+
+test("ORCH-02: paid records are only taken from the engine, and only as small plain text", async ({ request }) => {
+  const { run } = await startVariations(request);
+  expect((await book(request, run, RECORDS, {})).status()).toBe(401);
+  for (const bad of [undefined, [], "x", { "../job.json": "{}" }, { "/etc/x": "{}" }, { "a//b": "{}" }, { "a.json": 1 }, { "a.json": "x".repeat(600_000) }])
+    expect((await book(request, run, bad)).status(), JSON.stringify(bad)?.slice(0, 40)).toBe(422);
+  expect((await work(request, run)).records).toBeUndefined();
+});
+
+test("ORCH-02: what a finished build saved is still there after the design was approved and changed", async ({ request }) => {
+  const { id, run } = await approved(request);
+  expect((await work(request, run)).error).toBe("not the current run");
+  await request.post(`/api/jobs/${id}/review`, { data: { action: "changes", text: "thinner band" } });
+  await book(request, await lastRun(), { "tripo/ledger.json": "[1]" });
+  await finishBuild(request, await lastRun());
+  await request.post(`/api/jobs/${id}/review`, { data: { action: "changes", text: "wider band" } });
+  expect((await work(request, await lastRun())).records).toEqual({ "tripo/ledger.json": "[1]" });
+});

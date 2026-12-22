@@ -27,10 +27,12 @@ import math
 import time
 from dataclasses import dataclass, field
 
+import manifold3d as m3d
 import numpy as np
 import trimesh
 from scipy.spatial import cKDTree
 
+import seat_rules
 import seats
 import stone_policy as S
 import surface_pave as sp
@@ -56,8 +58,8 @@ class Built:
     report: dict = field(default_factory=dict)
 
 
-def _rules(stone_type, cut, d, karat, setting):
-    return S.construction_rules(stone_type, cut, float(d), int(karat), setting)
+def _rules(stone_type, cut, d, karat, setting, colour=None):
+    return S.construction_rules(stone_type, cut, float(d), int(karat), setting, stone_colour=colour)
 
 
 def _outward(mesh):
@@ -183,7 +185,7 @@ def hidden_exit(mesh, det=None):
     radius + 1.5 mm of its axis). Other pieces: the back, the far 45 % of the piece from the photo's camera.
     Never the visible far side of a sculpted figure. None when neither is known."""
     import judge
-    pts = mesh.sample(60000)
+    pts = mesh.sample(60000, seed=0)
     bore = judge.find_bore(pts)
     if bore is not None and 3.5 <= bore["radius"] <= 13.0:  # nominal-scale AI rings read 4.5–9
         z = np.asarray(bore["axis"], float) / np.linalg.norm(bore["axis"])
@@ -208,7 +210,7 @@ DRAIN_R = 0.35
 def ring_bore(mesh):
     """The finger hole of a ring-like AI mesh (judge.find_bore), or None."""
     import judge
-    bore = judge.find_bore(mesh.sample(60000))
+    bore = judge.find_bore(mesh.sample(60000, seed=0))
     return bore if bore is not None and 3.5 <= bore["radius"] <= 13.0 else None
 
 
@@ -287,24 +289,67 @@ def bore_drains(mesh, st, bore, skin, back_max=sp.SURFACE_RULES["back_max"], avo
     return n_done
 
 
-def pave_settings(mesh, det, group, stone_type, karat, skin=0.9, d=None, max_fields=12, spec=None,
+MAX_FIELDS = 40           # pavé fields seated per group, the largest first
+SKIPPED_AREA_MAX = 0.10   # a group whose fields left bare are over this share of its area is not a finished pavé
+
+
+class Regions:
+    """The surface regions of one mesh, kept while a build paves its fields again (fit, closed backs, thin plates):
+    the mesh is sampled once and each field's lattice and shells are computed once."""
+
+    def __init__(self, mesh):
+        self.mesh, self._samples, self._kept = mesh, None, {}
+
+    def get(self, field: int, face_mask, smooth: float):
+        key = (field, smooth)
+        if key not in self._kept:
+            if self._samples is None:
+                self._samples = sp.sample_host(self.mesh, REGION_SPACING)
+            self._kept[key] = sp.SurfaceRegion(self.mesh, face_mask, smooth=smooth, samples=self._samples)
+        return self._kept[key]
+
+
+REGION_SPACING = 0.06  # mm between the samples of a pavé region
+
+
+def _near_stones(mesh, stones) -> np.ndarray:
+    """The faces that hold a single stone, its girdle circle and its bezel's wall: a pavé field stops there."""
+    near = np.zeros(len(mesh.faces), bool)
+    for p, rad in stones:
+        near |= np.linalg.norm(mesh.triangles_center - p, axis=1) < rad + seat_rules.bezel_walls(2 * rad)[0]
+    return near
+
+
+def pave_settings(mesh, det, group, stone_type, karat, skin=0.9, d=None, max_fields=MAX_FIELDS, spec=None,
                   exit_ok=None, back=None, only=None, bore=None, closed_near=None, closed_r=2.5,
-                  exclude_near=None):
-    """surface_pave settings for one pavé group, one per detected field (back None: 'open')."""
+                  exclude_near=None, regions=None, skipped=None, keep_off=()):
+    """surface_pave settings for one pavé group, one per detected field, the largest first (back None: 'open').
+    regions: a Regions cache of `mesh`; keep_off: (point, radius) of single stones the field goes round; skipped: a list that gets {field, area_mm2, reason} of every field left out."""
     back = back or "open"
+    regions = regions or Regions(mesh)
     d = float(d or group["width_mm"])
-    r = _rules(stone_type, "round", d, karat, group.get("setting") or "pave")
+    r = _rules(stone_type, "round", d, karat, group.get("setting") or "pave", group.get("colour"))
     kw = r["seats_kwargs"]["pave_field"]
     out = []
-    for fi in group.get("fields", [])[:max_fields]:
+
+    def skip(fi, reason):
+        if skipped is not None:
+            skipped.append({"field": fi, "area_mm2": round(float(det.fields[fi].area_mm2), 2), "reason": reason})
+
+    for rank, fi in enumerate(sorted(group.get("fields", []), key=lambda i: -det.fields[i].area_mm2)):
         if only is not None and fi not in only:
             continue
         f = det.fields[fi]
+        if only is None and rank >= max_fields:
+            skip(fi, f"more than {max_fields} fields")
+            continue
         if f.area_mm2 < 2 * d * d:
+            skip(fi, f"under 2 stones' area for a {d:g} mm stone")
             continue
         try:
-            region = sp.SurfaceRegion(mesh, f.face_mask, spacing=0.06, smooth=max(1.0, 1.1 * d))
-        except ValueError:
+            region = regions.get(fi, f.face_mask & ~_near_stones(mesh, keep_off), max(1.0, 1.1 * d))
+        except ValueError as e:
+            skip(fi, str(e))
             continue
         st = sp.surface_pave(region, d, skin=skin, back=back, hole_ratio=kw["hole_ratio"],
                              pitch=max(kw.get("pitch") or 0, seats.pave_pitch(d)), margin=edge_margin(d, spec),
@@ -313,34 +358,194 @@ def pave_settings(mesh, det, group, stone_type, karat, skin=0.9, d=None, max_fie
                              exclude_near=exclude_near,
                              pavilion_deg=kw["pavilion_deg"], crown_deg=kw["crown_deg"])
         if st.meta["report"]["stones"]:
-            st.meta["field"] = fi
+            st.meta["field"], st.meta["back"] = fi, back
+            st.meta["policy"] = r
             st.meta["closed_near"] = (None if closed_near is None else np.asarray(closed_near, float).reshape(-1, 3),
                                       closed_r)
             st.meta["exclude_near"] = None if exclude_near is None else np.asarray(exclude_near, float).reshape(-1, 3)
             if back == "open" and bore is not None:
                 bore_drains(mesh, st, bore, skin, avoid=closed_near)
             out.append(st)
+        else:
+            skip(fi, "no stone fits inside its border")
     return out, r
 
 
-def single_settings(mesh, det, group, stone_type, karat):
-    """seat_only at each matched dome for a round single; placed gems for fancy shapes."""
-    out, gems = [], []
+SINGLE_FIT = (1.0, 0.9, 0.8)  # a side or accent stone tried at these fractions of its size, snapped to standard
+SINGLE_REACH = 2.0            # mm of metal kept round a stone when its seat is judged on its own block
+BUMP_SPREAD = 1.25            # a melted stone reads down to 1 / this of its width at half height
+
+
+TABLE_BAND = 0.25  # of the crown's height, either side of the stone's top: the faces of its table
+
+
+def dome_frame(mesh, dome, shape: str, L: float, W: float) -> tuple[np.ndarray, np.ndarray]:
+    """(top, long axis) of the stone the AI modelled as a dome: its top on the dome's axis, over the middle of its
+    table, and the table's longest direction (towards the point of a pear or heart)."""
+    n = dome.normal / np.linalg.norm(dome.normal)
+    x = seats.frame_at(dome.point, n)[:3, 0]
+    y = np.cross(n, x)
+    q = mesh.triangles_center - dome.point
+    near = np.flatnonzero((np.abs(q @ n) < W) & (mesh.face_normals @ n > 0.0)
+                          & (np.linalg.norm(q - np.outer(q @ n, n), axis=1) < 0.6 * max(L, W)))
+    h, uv, area = q[near] @ n, np.c_[q[near] @ x, q[near] @ y], mesh.area_faces[near]
+    r = np.linalg.norm(uv, axis=1)
+    top = h[r <= max(W / 4, r.min())].max()
+    table = np.abs(h - top) < TABLE_BAND * seats.crown_height(W)  # claws and prong tips stand higher or lower
+    uv, area = uv[table], area[table]
+    mean = (uv * area[:, None]).sum(0) / area.sum()
+    val, vec = np.linalg.eigh(((uv - mean) * area[:, None]).T @ (uv - mean))
+    axes = vec[:, ::-1].T if L > 1.02 * W and val[1] > 1.1 * val[0] else np.eye(2)
+    lo, hi = np.percentile((uv - mean) @ axes.T, [0.5, 99.5], axis=0)
+    mid = mean + ((lo + hi) / 2) @ axes
+    long = axes[0]
+    if shape in ("pear", "heart") and (mean - mid) @ long > 0:  # the area lies in the round end, away from the point
+        long = -long
+    return dome.point + top * n + mid[0] * x + mid[1] * y, long[0] * x + long[1] * y
+
+
+TABLE_REACH = 0.44  # of the outline: inside it a stone's top (table 0.57, GEM) is nearly flat ...
+TABLE_BOW = 0.10    # ... within this x the stone's width, a cabochon's dome included; over an edge it is 0.22 and up
+FOOT_REACH = 0.15   # x the width outside the outline, where the metal beside a stone lies lower ...
+FOOT_DROP = 0.08    # ... by this x the width (half a crown's height) ...
+FOOT_SHARE = 0.6    # ... on this share of the way round: claws and neighbours take the rest
+
+
+def _around(section, n: int = 48) -> np.ndarray:
+    """n points evenly spaced along a section's outline (its own vertices crowd at the corners)."""
+    p = max((np.asarray(c) for c in section.to_polygons()), key=len)
+    p = np.r_[p, p[:1]]
+    s = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+    at = np.linspace(0, s[-1], n, endpoint=False)
+    return np.c_[np.interp(at, s, p[:, 0]), np.interp(at, s, p[:, 1])]
+
+
+def not_a_stone(mesh, shape: str, L: float, W: float, frame) -> str | None:
+    """Why the bump under `frame` (origin: its top, z out of the metal, x its long axis) is no stone of that size, or
+    None. seat_detect names every bump of about the right width: a band's sharp edge too, and a seat there is a hole
+    in plain metal."""
+    near = np.linalg.norm(mesh.triangles_center - frame[:3, 3], axis=1) < max(L, W) + mesh.edges_unique_length.max()
+    local = mesh.submesh([np.flatnonzero(near)], append=True)
+    local.apply_transform(np.linalg.inv(frame))
+
+    def heights(xy):
+        """The form's height at the points, seen from outside; far below where there is none."""
+        o = np.c_[xy, np.full(len(xy), W)]
+        hit, ray, _ = local.ray.intersects_location(o, np.tile([0.0, 0.0, -1.0], (len(o), 1)), multiple_hits=True)
+        z = np.full(len(xy), -W)
+        np.maximum.at(z, ray, hit[:, 2])
+        return z
+
+    rim = _around(seats._stone_section(shape, L, W))
+    inner = np.concatenate([rim * TABLE_REACH, rim * TABLE_REACH / 2, [[0.0, 0.0]]])
+    z = heights(inner)
+    plane = np.linalg.lstsq(np.c_[inner, np.ones(len(inner))], z, rcond=None)[0]
+    bow = np.ptp(z - np.c_[inner, np.ones(len(inner))] @ plane)
+    if bow > TABLE_BOW * W:
+        return f"the bump there is an edge or a ridge, not a stone (its top bows {bow:.2f} mm)"
+    foot = _around(seats._stone_section(shape, L, W, FOOT_REACH * W))
+    share = float((np.c_[foot, np.ones(len(foot))] @ plane - heights(foot) > FOOT_DROP * W).mean())
+    if share < FOOT_SHARE:
+        return f"no stone stands out of the metal there (it falls away on {share:.0%} of the way round)"
+    return None
+
+
+def _thin_mm2(man) -> float:
+    """castability's area under the thinnest wall that casts, on one block of metal."""
+    import castability as C
+    rep, _ = C.analyse(np.asarray(seats.manifold_to_trimesh(man).triangles, np.float64), scale=1.0)
+    return float(rep["checks"]["thickness"]["thin_area_mm2"]["below_fail"])
+
+
+THIN_GROWTH = 0.5  # mm² a seat may add to the thin metal (job.step_seats' guard on the centre)
+
+
+def fit_single(solid, shape: str, L: float, W: float, frame, r: dict, karat: int, bore=None):
+    """The settings that seat one stone in the form `solid` (a manifold): the bare seat when the form's own metal rises
+    past the girdle round the stone, else with a rim of the bezel wall. ([], reason) when the seat would cut the piece
+    apart, leave thin metal or not hold the stone."""
+    from cad.quality import STONE
+    kw = r["seats_kwargs"]["seat_only"]
+    pav = kw.get("pavilion_deg", seats.GEM["pavilion_deg"])
+    size = max(L, W) + 2 * SINGLE_REACH
+    block = solid ^ m3d.Manifold.cube((size,) * 3, center=True).translate(tuple(frame[:3, 3]))
+    rim = seats.stone_rim(shape, L, W, frame, seat_rules.bezel_walls(W, karat), **kw)
+    if bore is not None:  # the rim never enters the finger hole
+        axis = np.asarray(bore["axis"], float) / np.linalg.norm(bore["axis"])
+        hole = m3d.Manifold.cylinder(200.0, float(bore["radius"]) + 0.1, circular_segments=192, center=True)
+        rim.bases = [rim.bases[0] - seats.place(hole, seats.frame_at(np.asarray(bore["center"], float), axis))]
+    parts, thin = _bodies(block), None  # the form's own thin metal, measured only when the seat leaves too much
+    reason = "no metal under the stone"
+    bare = seats.apply_settings(block, [seats.single_seat(shape, L, W, frame, **kw)])
+    remains = seats.stone_remains(bare, shape, L, W, frame, pav)
+    for bases in ([], [rim]):
+        seat = seats.single_seat(shape, L, W, frame, **kw)
+        sets = [*bases, seat]
+        seat.cutters.append(remains - bases[0].bases[0] if bases else remains)
+        cut = seats.apply_settings(block, sets)
+        gap = seats.held_gap(cut, shape, L, W, frame, pav)
+        if gap > STONE["max_gap_deg"]:
+            reason = f"nothing holds the stone over {gap:.0f} deg of its girdle"
+            continue
+        if _bodies(cut) != parts:
+            reason = "the seat cuts the piece apart"
+            continue
+        after = _thin_mm2(cut)
+        if after > THIN_GROWTH and thin is None:
+            thin = _thin_mm2(block)
+        if after <= (thin or 0.0) + THIN_GROWTH:
+            return sets, None
+        reason = f"the seat leaves {after - thin:.1f} mm2 of metal too thin to cast"
+    return [], reason
+
+
+def single_settings(mesh, solid, det, group, stone_type, karat, taken=(), bore=None):
+    """The seats of a group of single stones, one at each of its domes, all of one size: the largest standard size at
+    which the most of them seat. taken: (point, radius) of the stones already seated.
+    Returns (settings, rules, (length, width), reasons a stone was not seated)."""
+    import recommend
     shape = group.get("shape") or "round"
-    for k in group.get("domes", []):
-        dm = det.domes[k]
-        d = float(seats.snap_stone(min(group["width_mm"], dm.width_mm)))
-        r = _rules(stone_type, "round" if shape == "round" else shape, d, karat, group.get("setting") or "bezel")
-        n = dm.normal / np.linalg.norm(dm.normal)
-        crown = S.crown_height(stone_type, d) if shape == "round" else 0.3 * d
-        frame = seats.frame_at(dm.point - n * crown, n)
-        if shape == "round":
-            st = seats.seat_only(d, frame, seats.girdle_height(d), **r["seats_kwargs"]["seat_only"])
-            st.meta["dome"] = k
-            out.append((st, r))
-        else:
-            gems.append((shape, d, frame, r))
-    return out, gems
+    setting = group.get("setting") or "bezel"
+    read = float(group["width_mm"])
+    if shape not in seats.SEATED_SHAPES:
+        return [], None, (read, read), [f"no seat is known for a {shape} stone"]
+    best = None
+    for f in SINGLE_FIT:
+        s = recommend.snap_stone(shape, read * f, (group.get("colour") or "colourless") in ("colourless", "white"))
+        L, W = float(s["length"]), float(s["width"])
+        if W > read + 1e-9 or (best and W >= best[2][1]):
+            continue
+        r = _rules(stone_type, shape, W, karat, setting, group.get("colour"))
+        kw = r["seats_kwargs"]["seat_only"]
+        level = seats.table_level(shape, W, kw.get("pavilion_deg", seats.GEM["pavilion_deg"]),
+                                  kw.get("crown_deg", seats.GEM["crown_deg"]))
+        sets, why, here = [], [], list(taken)
+        for k in group.get("domes", []):
+            dome = det.domes[k]
+            if np.isfinite(dome.width_mm) and W > BUMP_SPREAD * dome.width_mm:
+                why.append(f"the form's bump is {dome.width_mm:.1f} mm wide, the stone {W:g}")
+                continue
+            top, x = dome_frame(mesh, dome, shape, L, W)
+            n = dome.normal / np.linalg.norm(dome.normal)
+            if any(np.linalg.norm(top - p) < max(L, W) / 2 + rad for p, rad in here):
+                why.append("another stone is seated there")
+                continue
+            reason = not_a_stone(mesh, shape, L, W, seats.frame_at(top, n, x))
+            if reason:
+                why.append(reason)
+                continue
+            one, reason = fit_single(solid, shape, L, W, seats.frame_at(top - n * level, n, x), r, karat, bore)
+            if reason:
+                why.append(reason)
+                continue
+            one[-1].meta.update(dome=k, policy=r)
+            here.append((top, max(L, W) / 2))
+            sets.append(one)
+        if best is None or len(sets) > len(best[0]):
+            best = (sets, r, (L, W), why)
+        if not why:
+            break
+    return best
 
 
 def _girdle_overlaps(st) -> int:
@@ -413,14 +618,14 @@ def measure(metal, st) -> dict:
     pu = plate_under(metal, st)
     pu = pu[np.isfinite(pu)]
     plate = float(np.mean(pu >= CHECK["plate_min"])) if len(pu) else 0.0
-    med = float(np.median(fin)) if len(fin) else float("nan")
+    med = float(np.median(fin)) if len(fin) else float("nan")  # one stone alone has no metal between seats
     D = rep["stone_d"]
     pitch50 = rep["pitch_nn_p10_p50_p90"][1]
     overl = _girdle_overlaps(st)
     problems = []
     if plate < CHECK["plate_share_min"]:
         problems.append(f"plate ≥ {CHECK['plate_min']} under only {plate:.0%} of the seats")
-    if not lo <= med <= hi:
+    if len(fin) and not lo <= med <= hi:
         problems.append(f"median skin {med:.2f} outside {lo}-{hi}")
     if rep["bead_d"] < CHECK["bead_min"]:
         problems.append(f"beads {rep['bead_d']} < {CHECK['bead_min']}")
@@ -732,17 +937,20 @@ def _release():
 
 
 def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec, closed_back, near=2.5,
-                       before=None, exit_ok=None, bore=None, rounds: int = 2, chips: int = 0):
+                       before=None, exit_ok=None, bore=None, rounds: int = 2, chips: int = 0, solid=None,
+                       regions=None, keep_off=()):
     """The seats must not add a casting defect. While a castability sub-check FAILs on the seated piece but not
     on the AI form (up to `rounds` times): every pavé field with a stone or a drain within `near` mm of a fail
     location is rebuilt with the back kept closed for those stones only (no cavity or drain there; the skin
     stays). A flow FAIL has no location of its own and closes nothing (`_scoop_guard` answers it). Returns (the
     castability report of the input or None if nothing changed, the metal, its chips, whether the last seated
-    metal measured still failed flow while the input did not)."""
+    metal measured still failed flow while the input did not). solid: the form the seats are cut into (`mesh` or
+    its working copy)."""
     import castability as C
+    solid = mesh if solid is None else solid
     kind = "ring" if spec is not None and spec.piece.category == "ring" else None
     if before is None:
-        before, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind=kind, scale=1.0)
+        before, _ = C.analyse(np.asarray(solid.triangles, np.float64), kind=kind, scale=1.0)
     changed, pts_all, flow_new = False, [], False
     for _ in range(rounds):
         after, _ = C.analyse(np.asarray(finish(metal)[0].triangles, np.float64), kind=kind, scale=1.0)
@@ -775,7 +983,8 @@ def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin
             cr = np.concatenate([np.broadcast_to(np.asarray(prev_r, float), (n_prev,)), np.full(len(P), 2.5)])
             new, _r = pave_settings(mesh, det, g, stone_type, karat, skin, d=st.stone_d, spec=spec,
                                     exit_ok=exit_ok, bore=bore, only=[st.meta["field"]], closed_near=cn,
-                                    closed_r=cr, exclude_near=st.meta.get("exclude_near"))
+                                    closed_r=cr, exclude_near=st.meta.get("exclude_near"),
+                                    back=st.meta.get("back"), regions=regions, keep_off=keep_off)
             if new:
                 for row in rows:
                     row["_settings"] = [new[0] if x is st else x for x in row.get("_settings", [])]
@@ -786,18 +995,71 @@ def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin
             break
         metal = None
         _release()
-        metal, chips = sp.apply(mesh, settings)
+        metal, chips = sp.apply(solid, settings)
         flow_new = True  # rebuilt after the last measurement: measured again by the scoop guard
     return (before if changed else None), metal, chips, flow_new
 
 
-def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: int = 18,
-          skin: float = 0.8, photo_mm: dict | None = None, guard: bool = True, cast_before=None) -> Built:
-    """skin 0.8: the middle of the designers' 0.6 (pavedome) – 0.9 (mermaid) range, so the measured skin stays
-    inside it where a curved skin sags."""
+WORK_FACES = 600_000  # a denser form is thinned once before the seats are cut
+WORK_EPS = 0.003      # mm: how far that may move a surface; a resin printer's step is 25-50 µm
+
+
+def working_solid(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
+    """The form the seats are cut into: `mesh`, or, when it is dense, its copy within WORK_EPS (every boolean, body
+    count and castability run after it costs a fraction). The regions and domes keep the original faces."""
+    if len(mesh.faces) <= WORK_FACES:
+        return mesh
+    man = seats.trimesh_to_manifold(mesh)
+    thin = man.simplify(WORK_EPS)
+    if thin.genus() != man.genus() or len(thin.decompose()) != len(man.decompose()):
+        return mesh
+    return seats.manifold_to_trimesh(thin)
+
+
+def _gem(slot, setting, stone_type: str):
+    """The 3DM gem of one seated stone, its girdle in the seat, with the policy's density and casting mode."""
     import export
+    W, f, _kind = slot
+    policy = setting.meta["policy"]
+    at = f[:3, 3] + f[:3, 2] * seats.girdle_level(slot.shape, W, slot.pavilion_deg)
+    size = (float(W),) if slot.shape == "round" else (float(slot.length), float(W))
+    return export.Stone(slot.shape, size, tuple(at), tuple(f[:3, 2]),
+                        setting.kind if setting.kind == "surface_pave" else policy["setting"], tuple(f[:3, 0]),
+                        **policy["export_stone"])
+
+
+def _bare_fields(skipped, settings) -> list[str]:
+    """The problem of a pavé group whose fields left without stones are over SKIPPED_AREA_MAX of its area, or []."""
+    bare = sum(f["area_mm2"] for f in skipped)
+    share = bare / max(bare + sum(st.meta["report"]["region_area_mm2"] for st in settings), 1e-9)
+    if share <= SKIPPED_AREA_MAX:
+        return []
+    why = "; ".join(dict.fromkeys(f["reason"] for f in skipped))
+    return [f"{len(skipped)} pavé fields ({bare:.1f} mm², {share:.0%} of the group) left without stones: {why}"]
+
+
+def _single_row(group, seated, r, size, why) -> dict:
+    asked = int(group.get("count") or 1)
+    n = len(seated)
+    missing = asked - n - len(why)
+    if missing > 0:
+        why = [*why, f"{missing} not located on the form"]
+    text = f"cut at {n} of {asked} detected domes" if n else "not cut"
+    return {"group": group["group"], "role": group.get("role"), "shape": group.get("shape") or "round",
+            "colour": group.get("colour"), "count_read": group.get("count"), "count": n, "seats_cut": n,
+            "size_mm": list(size), "setting": r["setting"] if r else group.get("setting"),
+            "cast_in_place": r["cast_in_place"] if r else None, "rims": sum(len(s) == 2 for s in seated),
+            "seat": text + (": " + "; ".join(dict.fromkeys(why)) if why else ""), "not_cut": why}
+
+
+def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: int = 18,
+          skin: float = 0.8, photo_mm: dict | None = None, guard: bool = True, cast_before=None,
+          taken=()) -> Built:
+    """skin 0.8: the middle of the designers' 0.6 (pavedome) – 0.9 (mermaid) range, so the measured skin stays
+    inside it where a curved skin sags. taken: (point, radius) of the stones `mesh` already carries.
+    Every row says how many seats were cut (`seats_cut`) and why the others were not."""
     t0 = time.time()
-    settings, rows, gem_specs = [], [], []
+    settings, rows = [], []
     photo_mm = photo_mm or {}
     hollow = None
     pave_d = [g["width_mm"] for g in det.groups if g.get("found") == "pave_fields" and g.get("width_mm")]
@@ -812,69 +1074,72 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
                 hollow["applied"] = True
     exit_ok = hidden_exit(mesh, det)
     bore = ring_bore(mesh)
+    solid, regions = working_solid(mesh), Regions(mesh)
+    man, taken = seats.trimesh_to_manifold(solid), list(taken)
+    singles = {}  # first: the pavé is laid round them
+    for g in det.groups:
+        if g.get("found") == "domes" and g.get("width_mm"):
+            singles[g["group"]] = got = single_settings(mesh, man, det, g, stone_type, karat, taken, bore)
+            taken += [(s[-1].meta["seat_frame"][:3, 3], max(got[2]) / 2) for s in got[0]]
     for g in det.groups:
         role, shape = g.get("role"), g.get("shape") or "round"
         if g.get("found") == "pave_fields" and g.get("width_mm"):
-            sts, r = pave_settings(mesh, det, g, stone_type, karat, skin, spec=spec, exit_ok=exit_ok, bore=bore)
+            skipped = []
+            pave = dict(spec=spec, exit_ok=exit_ok, bore=bore, regions=regions, keep_off=taken)
+            sts, r = pave_settings(mesh, det, g, stone_type, karat, skin, skipped=skipped, **pave)
             fit = fit_count(g, sum(s.meta["report"]["stones"] for s in sts), photo_mm.get(g["group"]))
             if fit is not None:
-                sts2, r2 = pave_settings(mesh, det, g, stone_type, karat, skin, d=fit, spec=spec, exit_ok=exit_ok,
-                                         bore=bore)
+                skipped2 = []
+                sts2, r2 = pave_settings(mesh, det, g, stone_type, karat, skin, d=fit, skipped=skipped2, **pave)
                 n1, n2 = (sum(s.meta["report"]["stones"] for s in x) for x in (sts, sts2))
                 tgt = float(g["count"])
                 tried = {"first_mm": g["width_mm"], "first_count": n1, "refit_mm": fit, "refit_count": n2}
                 if abs(n2 - tgt) < abs(n1 - tgt):
-                    sts, r = sts2, r2
+                    sts, r, skipped = sts2, r2, skipped2
                     g["width_mm"] = fit
                 g["count_fit"] = tried
                 del sts2
                 import gc
                 gc.collect()
             settings += sts
-            rows.append({"group": g["group"], "role": role, "shape": "round", "count_read": g.get("count"),
+            rows.append({"group": g["group"], "role": role, "shape": "round", "colour": g.get("colour"),
+                         "count_read": g.get("count"), "skipped_fields": skipped,
                          "count": int(sum(s.meta["report"]["stones"] for s in sts)), "size_mm": [g["width_mm"]] * 2,
                          "count_fit": g.get("count_fit"),
                          "setting": r["setting"], "cast_in_place": r["cast_in_place"],
-                         "seat": f"cut at {len(sts)} detected pavé fields (surface_pave)" if sts else "no field large enough",
+                         "seat": f"cut at {len(sts)} detected pavé fields (surface_pave)" if sts else "not cut: no field large enough",
                          "_settings": sts})
         elif g.get("found") == "domes" and g.get("width_mm"):
-            sts, gl = single_settings(mesh, det, g, stone_type, karat)
-            settings += [s for s, _ in sts]
-            gem_specs += gl
-            r = sts[0][1] if sts else (gl[0][3] if gl else _rules(stone_type, shape if shape != "mixed" else "round",
-                                                                     g["width_mm"], karat, g.get("setting") or "bezel"))
-            d = float(sts[0][0].stone_d) if sts else float(seats.snap_stone(g["width_mm"]))
-            rows.append({"group": g["group"], "role": role, "shape": shape, "count_read": g.get("count"),
-                         "count": len(sts) + len(gl), "size_mm": [d, d], "setting": r["setting"],
-                         "cast_in_place": r["cast_in_place"],
-                         "seat": "cut at the detected domes (seat_only)" if sts else
-                         "placed only (fancy shape: setter cuts the seat)", "_settings": [s for s, _ in sts]})
+            seated, r, size, why = singles[g["group"]]
+            settings += [s for one in seated for s in one]
+            rows.append(_single_row(g, seated, r, size, why))
         else:
-            rows.append({"group": g["group"], "role": role, "shape": shape, "count_read": g.get("count"), "count": 0,
-                         "size_mm": [None, None], "setting": g.get("setting"), "cast_in_place": None,
-                         "seat": "not located on the mesh"})
-    metal, chips = sp.apply(mesh, settings) if settings else (mesh, 0)
-    n_in, closed_back = _bodies(mesh), []
+            rows.append({"group": g["group"], "role": role, "shape": shape, "colour": g.get("colour"),
+                         "count_read": g.get("count"), "count": 0, "seats_cut": 0, "size_mm": [None, None],
+                         "setting": g.get("setting"), "cast_in_place": None, "seat": "not cut: not located on the form"})
+    metal, chips = sp.apply(solid, settings) if settings else (solid, 0)
+    n_in, closed_back = _bodies(solid), []
     if settings and _bodies(metal) > n_in:  # a cut severed a thin neck (CB02's tiles): close that field's back
         for i, st in enumerate(settings):
-            if st.kind != "surface_pave" or _bodies(sp.apply(mesh, [st])[0]) <= n_in:
+            if st.kind != "surface_pave" or _bodies(sp.apply(solid, [st])[0]) <= n_in:
                 continue
             g = next(x for x in det.groups if st.meta.get("field") in (x.get("fields") or []))
-            new, _r = pave_settings(mesh, det, g, stone_type, karat, skin, d=st.stone_d, spec=spec, back="keep",
-                                    only=[st.meta["field"]])
+            new, _r = pave_settings(mesh, det, g, stone_type, karat, skin, d=st.stone_d, back="keep",
+                                    only=[st.meta["field"]], **{**pave, "exit_ok": None, "bore": None})
             if new:
-                new[0].meta["back"] = "keep"
                 for row in rows:
                     row["_settings"] = [new[0] if x is st else x for x in row.get("_settings", [])]
                 settings[i] = new[0]
                 closed_back.append(st.meta["field"])
-        metal, chips = sp.apply(mesh, settings)
+        metal, chips = sp.apply(solid, settings)
     cast, flow_new = None, False
-    if guard and settings:
+    # what the guard finds it mends in the pavé fields; single stones were judged one by one (fit_single)
+    guard = guard and any(st.kind == "surface_pave" for st in settings)
+    if guard:
         _release()
         cast, metal, chips, flow_new = _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec,
                                                 closed_back, before=cast_before, exit_ok=exit_ok, bore=bore,
-                                                chips=chips)
+                                                chips=chips, solid=solid, regions=regions, keep_off=taken)
     replated = False
     for _round in range(2 if settings else 0):
         # a seat whose plate reads under 0.40: first its back stays closed; if it is still thin (the AI form
@@ -898,9 +1163,9 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
             ex_prev = st.meta.get("exclude_near")
             ex = np.array(([] if ex_prev is None else list(ex_prev)) + thin_shut).reshape(-1, 3)
             g = next(x for x in det.groups if st.meta.get("field") in (x.get("fields") or []))
-            new, _r = pave_settings(mesh, det, g, stone_type, karat, skin, d=st.stone_d, spec=spec, exit_ok=exit_ok,
-                                    bore=bore, only=[st.meta["field"]], closed_near=pts if len(pts) else None,
-                                    closed_r=rr if len(pts) else 2.5, exclude_near=ex if len(ex) else None)
+            new, _r = pave_settings(mesh, det, g, stone_type, karat, skin, d=st.stone_d, only=[st.meta["field"]],
+                                    closed_near=pts if len(pts) else None, closed_r=rr if len(pts) else 2.5,
+                                    exclude_near=ex if len(ex) else None, back=st.meta["back"], **pave)
             if new:
                 for row in rows:
                     row["_settings"] = [new[0] if x is st else x for x in row.get("_settings", [])]
@@ -908,14 +1173,15 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
                 changed = True
         if not changed:
             break
-        metal, chips = sp.apply(mesh, settings)
+        metal, chips = sp.apply(solid, settings)
         replated = True
     if guard and replated:
         # the thin-plate rebuilds change cavities the guard never measured (CB21: two 0.10 wire webs, #67)
         _release()
         cast2, metal, chips, flow_new = _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin,
                                                            spec, closed_back, before=cast or cast_before,
-                                                           exit_ok=exit_ok, bore=bore, chips=chips)
+                                                           exit_ok=exit_ok, bore=bore, chips=chips, solid=solid,
+                                                           regions=regions, keep_off=taken)
         cast = cast or cast2
     scoop = None  # last: every rebuild above starts again from the AI form
     if flow_new and any(st.kind == "surface_pave" for st in settings):
@@ -923,7 +1189,7 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
         kind = "ring" if spec is not None and spec.piece.category == "ring" else None
         b0 = cast or cast_before
         if b0 is None:
-            b0, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind=kind, scale=1.0)
+            b0, _ = C.analyse(np.asarray(solid.triangles, np.float64), kind=kind, scale=1.0)
         metal, scoop = _scoop_guard(metal, b0, kind, skin, karat, spec.piece.category if spec is not None else None,
                                     _pose_back(det))
         _release()
@@ -931,24 +1197,15 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
     # metal_intervals' face gathering grows with the longest edge (CB16 ran out of memory); 1–5 µm changes nothing
     measured_on = metal
     metal, fin = finish(metal)
-    gems = []
-    for st in settings:
-        for d, f, _kind in st.stones:
-            gems.append(export.Stone("round", (float(d),),
-                                     tuple(f[:3, 3] + f[:3, 2] * seats.girdle_height(d)),
-                                     tuple(f[:3, 2]), st.kind, tuple(f[:3, 0]), material=stone_type))
-    for shape, d, f, r in gem_specs:
-        L = d * (2.0 if shape in ("marquise",) else 1.5 if shape in ("pear", "oval") else 1.0)
-        gems.append(export.Stone(shape if shape != "cabochon" else "round", (L, d) if L != d else (d,),
-                                 tuple(f[:3, 3]), tuple(f[:3, 2]), r["setting"], tuple(f[:3, 0]),
-                                 **r.get("export_stone", {})))
+    gems = [_gem(slot, st, stone_type) for st in settings for slot in st.stones]
     for row in rows:
         sts = row.pop("_settings", [])
         if row["role"] and sts and sts[0].kind == "surface_pave":
             ms = [measure(measured_on, s) for s in sts]
             row["count"] = int(sum(m["stones"] for m in ms))  # after the guards and the thin-seat drops
-            row["measured"] = {"fields": ms, "ok": all(m["ok"] for m in ms),
-                               "problems": [p for m in ms for p in m["problems"]]}
+            problems = [p for m in ms for p in m["problems"]] + _bare_fields(row["skipped_fields"], sts)
+            row["measured"] = {"fields": ms, "ok": not problems, "problems": problems}
+        row["seats_cut"] = row["count"]
     bodies = len([p for p in seats.trimesh_to_manifold(metal).decompose() if p.volume() > 1e-3])
     rep = {"stones": rows, "gems_placed": len(gems), "chips_dropped": chips, "bodies": bodies, "finish": fin,
            "bodies_in": n_in, "closed_back_fields": closed_back, "prehollow": hollow,

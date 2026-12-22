@@ -13,3 +13,7 @@
    warn above the comfortable limit, with the source of the limit.
 
 **Ends when** every type above is built from a reading to a correct pair, with posts fused to metal in every case.
+
+**Handed over from the packages (2026-12-22):** plug in at `engine/cad/categories.py` (copy the toy pendant in
+`engine/cad/test_categories.py`), with two cast solids for a pair. `engine/final_check.py` has no length check for drops
+and hoops: add it. The main-stone search on non-rings is fixed in brief 04.

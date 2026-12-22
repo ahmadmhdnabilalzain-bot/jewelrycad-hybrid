@@ -7,7 +7,7 @@ designers' own production files first and the researched expert knowledge second
 - `knowledge/expert/bench_setting/engine_defaults.yaml` (decided setting defaults)
 - `knowledge/expert/gems_settings/calibrated_sizes.csv` (standard calibrated stone sizes)
 - `knowledge/expert/sizing_findings/findings.csv`, `knowledge/expert/metals_casting/alloys.csv`
-- the rules already coded in `engine/seats.py` (prong Ø, beads, pitch, collets), reused, not copied
+- the rules already coded in `engine/seat_rules.py` and `engine/seats.py` (prongs, bezels, beads, pitch), reused
 
 Every number is a `Value(value, unit, rule, source)`: the output says which rule and which file each one came
 from. `Recommendation.shank_kwargs()` is the argument set of `shank.make_shank` (engine/shank.py) and
@@ -26,6 +26,7 @@ from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 
 import design_spec as D
+import seat_rules as SR
 
 KB = D.ROOT / "knowledge" / "expert"
 CONV = "analysis/CONVENTIONS.md"
@@ -35,6 +36,7 @@ CAL = "knowledge/expert/gems_settings/calibrated_sizes.csv"
 FIND = "knowledge/expert/sizing_findings/findings.csv"
 TAX = "knowledge/expert/design_vocabulary/taxonomy.yaml"
 SEATS = "engine/seats.py"
+RULES = "engine/seat_rules.py"
 LEDGER = "FOUNDER_INSTRUCTIONS.md"
 
 
@@ -118,51 +120,76 @@ def karat_scaled(part: str, v: Value, karat: int) -> Value:
 # Stone sizes: snap to standard calibrated sizes
 # ---------------------------------------------------------------------------------------------------------
 
+CAL_SHAPE = {"square": "princess", "octagon/emerald": "emerald"}  # the CSV's name → the DesignSpec's
+CAL_AS = {"asscher": "princess", "radiant": "emerald"}  # cuts sold in another cut's outline sizes: square, oblong
+
+
 @lru_cache(maxsize=None)
 def calibrated_table() -> dict[str, list[tuple]]:
     """shape → [(length, width, row id)] from calibrated_sizes.csv (coloured calibrated sizes; round rows
-    give the diameter). Melee rounds come from seats.MELEE_MM (sieve-calibrated)."""
+    give the diameter; a tapered baguette by its wide end). Melee rounds come from seats.MELEE_MM
+    (sieve-calibrated)."""
     out: dict[str, list[tuple]] = {}
-    alias = {"square": "princess", "octagon/emerald": "emerald"}
     with open(KB / "gems_settings" / "calibrated_sizes.csv", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             if r["category"] != "coloured_calibrated":
                 continue
             cond = dict(p.strip().split("=", 1) for p in r["condition"].split(";") if "=" in p)
-            shape = alias.get(cond.get("shape", ""), cond.get("shape", ""))
+            shape = CAL_SHAPE.get(cond.get("shape", ""), cond.get("shape", ""))
             if r["parameter"] == "calibrated_diameter":
                 v = float(r["value"])
                 out.setdefault("round", []).append((v, v, r["id"]))
-            elif r["parameter"] == "calibrated_size_length" and "W" in cond:
-                w = re.match(r"[0-9.]+", cond["W"])
+            elif r["parameter"] == "calibrated_size_length":
+                w = re.match(r"[0-9.]+", cond.get("W", cond.get("W_wide", "")))
                 if w:
                     out.setdefault(shape, []).append((float(r["value"]), float(w.group()), r["id"]))
+    for shape, like in CAL_AS.items():
+        out[shape] = out[like]
     return out
 
 
 MELEE_MAX = 3.0
+SNAP_REACH = (0.9, 1.1)  # a width under 0.9 x the smallest or over 1.1 x the largest listed size is a custom cut
+
+
+def calibrated_reach(shape: str, width_mm: float) -> bool:
+    """True when the calibrated sizes of this shape reach a stone this wide."""
+    widths = [w for _, w, _ in calibrated_table()[shape]]
+    return SNAP_REACH[0] * min(widths) <= width_mm <= SNAP_REACH[1] * max(widths)
 
 
 def snap_stone(shape: str, width_mm: float, colourless: bool = True) -> dict:
     """Nearest standard size for a stone whose WIDTH (across, as read on the photo) is width_mm.
     Rounds ≤ 3.0 snap to the calibrated melee steps (seats.MELEE_MM); larger stones and fancy shapes snap to
-    the calibrated L×W table by width."""
+    the calibrated L×W table by width. A width the table does not reach is never pulled to its end size (a 1.5 mm
+    princess became 4 mm, DOCS-02): it keeps the read width at the shape's usual length : width, `calibrated` False."""
     import seats
 
-    if shape in ("round", "mixed", "cabochon") and width_mm <= MELEE_MAX + 0.1:
+    shape = "round" if shape in ("mixed", "cabochon") else shape
+    if shape not in calibrated_table():
+        raise ValueError(f"no calibrated sizes for a {shape!r} stone in {CAL}; known: {sorted(calibrated_table())}")
+    if shape == "round" and width_mm <= MELEE_MAX + 0.1:
         d = seats.snap_stone(width_mm)
-        return {"length": d, "width": d, "rule": "snap to the calibrated melee steps 0.8-3.0",
+        return {"length": d, "width": d, "calibrated": True, "rule": "snap to the calibrated melee steps 0.8-3.0",
                 "source": SEATS + " MELEE_MM; " + CAL + " melee_sieve/melee_calibrated rows"}
     if shape == "round" and colourless:
         ct = min(seats.CENTRE_CT, key=lambda c: abs(seats.carat_to_mm(c) - width_mm))
         d = round(seats.carat_to_mm(ct), 2)
-        return {"length": d, "width": d, "carat": ct, "rule": f"diamond centre: nearest standard weight {ct} ct "
-                "(ct = D^2 x 0.61 D x 0.0061)", "source": SEATS + " CENTRE_CT / CENTRE_SOURCE; "
-                "knowledge/expert/gems_settings/cuts_mm_carat.csv wf_round_0.0061"}
-    table = calibrated_table().get(shape) or calibrated_table()["round"]
+        if width_mm <= SNAP_REACH[1] * d:
+            return {"length": d, "width": d, "carat": ct, "calibrated": True,
+                    "rule": f"diamond centre: nearest standard weight {ct} ct (ct = D^2 x 0.61 D x 0.0061)",
+                    "source": SEATS + " CENTRE_CT / CENTRE_SOURCE; "
+                    "knowledge/expert/gems_settings/cuts_mm_carat.csv wf_round_0.0061"}
+    table = calibrated_table()[shape]
+    if not calibrated_reach(shape, width_mm):
+        ratios = sorted(le / w for le, w, _ in table)
+        W = round(width_mm, 1)
+        return {"length": round(W * ratios[len(ratios) // 2], 1), "width": W, "calibrated": False,
+                "rule": f"custom cut: outside the calibrated {shape} sizes, read width kept, usual length : width",
+                "source": f"{CAL} {table[0][2]}-{table[-1][2]}"}
     L, W, rid = min(table, key=lambda t: (abs(t[1] - width_mm), t[0]))
-    return {"length": L, "width": W, "rule": f"nearest calibrated {shape if shape in calibrated_table() else 'round'}"
-            f" size by width", "source": f"{CAL} {rid}"}
+    return {"length": L, "width": W, "calibrated": True, "rule": f"nearest calibrated {shape} size by width",
+            "source": f"{CAL} {rid}"}
 
 
 # a seat measured on the AI mesh replaces the photo size only within this factor of it; outside, the measurement
@@ -192,6 +219,9 @@ def stone_size(g: D.StoneGroup, id_mm: float, figurative: bool, seat_mm: float |
     if raw is None:
         raw = 1.3 if g.role in ("melee", "accent", "halo") else 5.0
     s = snap_stone(g.shape, raw, g.colour in ("colourless", "white"))
+    if not s["calibrated"] and warnings is not None:
+        warnings.append(f"{g.role} {g.shape}: {s['length']} x {s['width']} mm is not a calibrated size; order the "
+                        "stones cut to size")
     return {"raw_mm": round(raw, 3), "how": how, **s}
 
 
@@ -359,32 +389,16 @@ def head_params(spec: D.DesignSpec, id_mm: float, centre: dict | None) -> dict:
 
 def prong_d(stone_w: float, shape: str = "round") -> Value:
     """Prong Ø for a stone of WIDTH stone_w (fancy shapes are measured across, not along)."""
-    import seats
-
-    if stone_w > 8.0:
-        return V(max(1.2, 0.13 * stone_w), "mm", "large stones: prong Ø = 0.13 x stone width, never below 1.2",
-                 CONV + " §3 (designer r46 pear 1.5 on 11.3 wide, mermaid 1.0-1.4 on ~10); " + BENCH +
-                 " prong_head.prong_diameter PR-069 (>= 1.2 for ~2 ct)")
-    if shape in ("princess", "asscher", "radiant", "cushion") and stone_w >= 5.0:
-        return V(1.07, "mm", "cornered stones >= 5 mm: corner prong 1.07 (top of the 0.85-1.08 princess range)",
-                 CONV + " §3 claw/prong row; " + BENCH + " prong_diameter note 'designer 1.07 at 5 mm princess'")
-    return V(seats.prong_diameter(stone_w), "mm", "prong Ø: <=1.6 → 0.37 x stone (floor 0.53); <=3 → 0.60; "
-             "<5 → 0.70; >=5 → 0.17 x stone in 0.85-1.08", SEATS + " prong_diameter; " + CONV + " §3")
+    return V(SR.prong_diameter(stone_w, shape), "mm", "prong Ø by stone width: <=1.6 → 0.37 x stone (floor 0.53); "
+             "<=3 → 0.60; <5 → 0.70; to 8 → 0.17 x stone in 0.85-1.08 (cornered 1.07); above 8 → 0.13 x stone, "
+             "never below 1.2", f"{RULES} prong_diameter; {BENCH} prong_head.prong_diameter; {CONV} §3")
 
 
 def default_prongs(g: D.StoneGroup, size: dict) -> Value:
-    if g.prongs:
-        return V(g.prongs, "", "prong count read from the photo", BENCH + " prong_head.prong_count: follow the photo")
-    if g.shape == "pear":
-        return V(5, "", "pear: 5 prongs (V at the point)", BENCH + " prong_head.prong_count")
-    if g.shape in ("princess", "emerald", "asscher", "radiant", "cushion", "baguette"):
-        return V(4, "", "cornered stone: 4 corner prongs", BENCH + " prong_head.v_prong / princess_default")
-    d = size["width"]
-    import seats
-    ct = (d / seats.carat_to_mm(1.0)) ** 3  # round-brilliant carat estimate from the trade formula
-    n = 6 if ct >= 0.5 else 4
-    return V(n, "", f"unseen: 4 below 0.5 ct, 6 at 0.5 ct and above (~{ct:.2f} ct)",
-             BENCH + " prong_head.prong_count; " + SEATS + " carat_to_mm")
+    n = SR.prong_count(size["width"], g.shape, size["length"], photo=g.prongs)
+    rule = ("prong count read from the photo" if g.prongs else
+            "unseen: cornered stones 4, pears 5 (V at the point), else 4 below 0.5 ct and 6 from 0.5 ct")
+    return V(n, "", rule, f"{RULES} prong_count; {BENCH} prong_head.prong_count")
 
 
 def setting_params(spec: D.DesignSpec, g: D.StoneGroup, size: dict, figurative: bool) -> dict:
@@ -401,8 +415,10 @@ def setting_params(spec: D.DesignSpec, g: D.StoneGroup, size: dict, figurative: 
         out["prong_d"] = prong_d(d, g.shape)
         if not cluster:
             out["n_prongs"] = default_prongs(g, size)
-        out["prong_height"] = V(R["prong_height"], "mm", "prong tip 0.6-1.0 above the seat (left long, setter trims)",
-                                CONV + " §3; " + BENCH + " prong_length_above_girdle")
+        girdle_top, crown = seats.seat_levels(g.shape, d)
+        out["prong_height"] = V(SR.prong_tip(d, girdle_top, crown), "mm", "prong tip above the seat: 0.8-1.0 on small "
+                                "stones, crown + 0.3 over the girdle from 3 mm up (left long, setter trims)",
+                                f"{RULES} prong_tip; {CONV} §3; {BENCH} prong_length_above_girdle")
         out["cup_height"] = V(R["cup_height"], "mm", "seat cup 1.0-1.36 tall", SEATS + " RULES (B notes C9)")
         out["hole_ratio"] = V(R["hole_ratio"], "x stone", "through-hole 0.3-0.5 x stone", CONV + " §3")
         if cluster:
@@ -410,20 +426,17 @@ def setting_params(spec: D.DesignSpec, g: D.StoneGroup, size: dict, figurative: 
         if g.shape in ("pear", "marquise", "heart"):
             out["v_prong"] = V(True, "", "V-prong guards the point(s); tip void", BENCH + " prong_head.v_prong")
     elif g.setting == "bezel":
+        base, lip = SR.bezel_walls(d)
         if d <= 5.0:
             out["builder"] = V("collet_setting", "", "tube/collet for small stones", SEATS)
             out["collet_od"] = V(d + 0.8, "mm", "tube OD = stone + 0.8-1.0", CONV + " §3 tube/collet")
-            out["wall_base"] = V(0.45, "mm", "wall 0.45 base → 0.25 lip (stone <= 5)",
-                                 BENCH + " bezel_tube_flush.wall_thickness")
-            out["wall_lip"] = V(0.25, "mm", "lip wall", BENCH + " bezel_tube_flush.wall_thickness")
             out["height"] = V(R["collet_height"], "mm", "collet height ≈ 1.8, open bottom", CONV + " §3")
         else:
-            wall = 0.45 + (0.8 - 0.45) * min(1.0, (d - 5.0) / 3.0)
             out["builder"] = V("bezel (rim)", "", "full bezel rim for a centre stone", BENCH + " bezel_tube_flush")
-            out["wall_base"] = V(wall, "mm", "wall interpolates 0.45 → 0.8 from 5 to 8 mm stones, 0.8 above",
-                                 BENCH + " bezel_tube_flush.wall_thickness")
-            out["wall_lip"] = V(0.3 if d <= 8 else 0.4, "mm", "lip 0.3 (5-8 mm) / 0.4 (> 8 mm)",
-                                BENCH + " bezel_tube_flush.wall_thickness")
+        out["wall_base"] = V(base, "mm", "wall 0.45 to 5 mm stones, 0.45 → 0.8 from 5 to 8 mm, 0.8 above",
+                             f"{RULES} bezel_walls; {BENCH} bezel_tube_flush.wall_thickness")
+        out["wall_lip"] = V(lip, "mm", "lip wall 0.25 (<= 5 mm), 0.3 (5-8 mm), 0.4 (> 8 mm)",
+                            f"{RULES} bezel_walls; {BENCH} bezel_tube_flush.wall_thickness")
         out["wall_above_girdle"] = V(0.5, "x crown height", "bezel wall rises 0.5 x crown height above the girdle",
                                      BENCH + " bezel_tube_flush.wall_above_girdle (BZ-001)")
     elif g.setting == "pave":
@@ -431,11 +444,12 @@ def setting_params(spec: D.DesignSpec, g: D.StoneGroup, size: dict, figurative: 
         out["pitch"] = V(seats.pave_pitch(d), "mm", "pitch = stone + 0.05", CONV + " §3 pavé beads")
         if figurative:
             out["skin"] = V(0.75, "mm", "pavé on figurative/curved surfaces: thin skin 0.6-0.9", CONV + " §3")
-            out["bead_d"] = V(min(0.45, max(0.35, 0.4 * d)), "mm", "figurative beads Ø0.35-0.45", CONV + " §3")
+            out["bead_d"] = V(SR.bead_diameter(d, figurative=True), "mm", "figurative beads Ø0.35-0.45",
+                              f"{RULES} bead_diameter; {CONV} §3")
         else:
             out["plate"] = V(R["pave_plate"], "mm", "pavé plate 0.40 under the melee", CONV + " §3")
-            out["bead_d"] = V(seats.bead_diameter(d), "mm", "bead Ø = 0.5 x stone clamped 0.43-0.65",
-                              SEATS + " bead_diameter; " + CONV + " §3")
+            out["bead_d"] = V(SR.bead_diameter(d), "mm", "bead Ø = 0.5 x stone clamped 0.43-0.65",
+                              f"{RULES} bead_diameter; {CONV} §3")
         out["bead_height"] = V(R["bead_height"], "mm", "beads 0.65-0.86 tall", CONV + " §3")
         out["hole_ratio"] = V(R["hole_ratio"], "x stone", "through-hole 0.3-0.5 x stone", CONV + " §3")
         out["layout"] = V("rail" if g.arrangement in ("row", "graduated_row", "outline", "line") else "hex", "",
@@ -581,7 +595,8 @@ def apply_stone_type(rec: Recommendation, spec: D.DesignSpec, stone_type: str, k
         if setting == "bezel" and e["size"]["width"] <= 5.0:
             setting = "collet"
         cut = g.shape if g.shape != "mixed" else "round"
-        r = S.construction_rules(stone_type, cut, float(e["size"]["width"]), karat, setting)
+        r = S.construction_rules(stone_type, cut, float(e["size"]["width"]), karat, setting,
+                                 stone_colour=g.colour)
         src = "knowledge/expert/stone_types/rules.csv " + " " + ", ".join(r["src"][:6]) + "; engine/stone_policy.py construction_rules"
         h, st = r["holder_params"], e["setting"]
         st["stone_type"] = V(stone_type, "", "customer's stone type", LEDGER + " #43")
@@ -594,8 +609,8 @@ def apply_stone_type(rec: Recommendation, spec: D.DesignSpec, stone_type: str, k
         if "prong_d" in st and h["prong_d"] > float(st["prong_d"]) + 1e-9:
             st["prong_d"] = V(h["prong_d"], "mm", f"stone type {stone_type}: prong x{h['prong_scale_stone']} "
                               f"(stone) x{h['prong_scale_karat']} (karat)", src)
-        if "n_prongs" in st and h["prong_count"] > int(st["n_prongs"].value) and setting == "prong":
-            st["n_prongs"] = V(h["prong_count"], "", f"{stone_type} at {karat}k needs >= {h['prong_count']} prongs", src)
+        if "n_prongs" in st and h["prong_min"] > int(st["n_prongs"].value) and setting == "prong":
+            st["n_prongs"] = V(h["prong_min"], "", f"{stone_type} at {karat}k needs >= {h['prong_min']} prongs", src)
         if "wall_base" in st and h["bezel_wall_base"] > float(st["wall_base"]) + 1e-9:
             st["wall_base"] = V(h["bezel_wall_base"], "mm", f"stone type {stone_type}: bezel wall scaled", src)
 
@@ -661,7 +676,9 @@ def recommend(spec: D.DesignSpec, us_size=None, id_mm=None, eu_size=None, karat:
         import karat as K
 
         if rec.shank:
-            part = "shank_fashion" if rec.shank["family"].value == "thin" else "shank_classic"
+            # the classic part's floor is a 1.7 mm shank's: only that family starts there. The others are thinner on
+            # purpose (pave 1.2, openwork 1.4, wide 1.58) and scale from their own value over the 1.0 shank floor
+            part = "shank_classic" if rec.shank["family"].value == "classic" else "shank_fashion"
             for key in ("thickness_bottom", "thickness_top"):
                 rec.shank[key] = karat_scaled(part, rec.shank[key], k)
         for g, entry in zip(spec.stones, rec.stones):
@@ -669,6 +686,9 @@ def recommend(spec: D.DesignSpec, us_size=None, id_mm=None, eu_size=None, karat:
             for key, part in (("prong_d", "prong"), ("bead_d", "pave_bead"), ("wall_base", "bezel_wall")):
                 if key in s:
                     s[key] = karat_scaled(part, s[key], k)
+            if "wall_lip" in s:
+                s["wall_lip"] = V(SR.bezel_walls(entry["size"]["width"], k)[1], "mm",
+                                  f"{s['wall_lip'].rule}; scaled for soft {k}k", s["wall_lip"].source)
             ok, note = K.setting_allowed(g.setting, k)
             if not ok:
                 rec.warnings.append(note)

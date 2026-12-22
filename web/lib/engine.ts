@@ -11,7 +11,7 @@ import { engineMode, engineSecret, numberFromEnv, repo } from "./config";
 import { Refusal } from "./http";
 import { takeEngineRun } from "./limits";
 import { log, logError } from "./log";
-import { createRecord, filePath, updateJob } from "./store";
+import { createRecord, updateJob } from "./store";
 import type { Job, Stage } from "./types";
 
 export type EngineRun = { id: string; ref: string; stage: Stage; attempt: number };
@@ -51,8 +51,7 @@ export async function workOrder(run: EngineRun, job: Job) {
     stage: run.stage,
     attempt: run.attempt,
     photo_url: await signed(job.photo),
-    // what an escalated build left behind, for the person who finishes it
-    saved_files: job.status === "finalizing" ? await savedFiles(run, job) : undefined,
+    ...(await savedWork(job, run.stage)),
     params: {
       stage: run.stage,
       attempt: run.attempt,
@@ -81,12 +80,18 @@ const requestedChanges = (job: Job) =>
     return r.outcomes.filter((o) => o.applied).map((o) => ({ id, text: o.text, latest: false }));
   });
 
-const savedFiles = (run: EngineRun, job: Job) =>
-  Promise.all(
-    Object.values(job.files)
-      .filter((f) => f.path === filePath(run.ref, run.id, f.name))
-      .map(async ({ name, path, size, sha256 }) => ({ name, size, sha256, url: await storage().signGet(path, INPUT_URL_SECONDS) })),
-  );
+/** What earlier runs of this stage left: for this run, so that it buys nothing twice, or for a person who finishes it. */
+async function savedWork(job: Job, stage: Stage) {
+  const saved = job.saved_work?.[stage];
+  if (!saved) return {};
+  return {
+    saved_from: { run_id: saved.run_id, attempt: saved.attempt },
+    saved_files: await Promise.all(
+      saved.files.map(async ({ name, path, size, sha256 }) => ({ name, size, sha256, url: await storage().signGet(path, INPUT_URL_SECONDS) })),
+    ),
+    records: saved.records,
+  };
+}
 
 const RUNNING = { analyze: "analyzing", variations: "varying", build: "building" } as const;
 
