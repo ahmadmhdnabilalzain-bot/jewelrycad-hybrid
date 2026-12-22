@@ -121,6 +121,15 @@ def main():
     assert gap >= CL - 1e-3, gap
     assert len(bc["seat_frames"]) == bc["dims"]["stations"] == 2
     assert F.box_clasp(6.06, karat=22)["notes"]
+    # it latches (SURFACE-02: the tongue used to slide 0-8 mm out with nothing in its way)
+    box, tongue = bc["box"].manifold(), F.to_manifold(bc["tongue_assembled"])
+    for pull in (0.5, 0.7, 1.0):
+        assert abs((box ^ tongue.translate([pull, 0, 0])).volume()) > 0.01, f"pulled {pull} mm, nothing catches"
+    # the tongue in the casting layout is the assembled one turned over, not its mirror image
+    laid = solid(bc["tongue"])
+    assert len(laid.decompose()) == 1
+    back = laid.translate([-(L + CL), 0, -H]).rotate([0, 180, 0])
+    close(abs((back ^ tongue).volume()), tongue.volume(), 0.1, "the laid-out tongue against the assembled one")
     print(f"findings OK: 13 findings built and measured; rabbit-ear {v:.1f} mm³, clasp blade gap {gap:.3f}")
 
 

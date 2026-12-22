@@ -459,39 +459,29 @@ def knuckle_clearance_cutter(hinge: Finding, clearance: float = MIN_CLEARANCE) -
 
 def box_clasp(link_width: float, karat: int = 18, length: float | None = None,
               height: float | None = None) -> dict:
-    """Stone-set box clasp sized by the link width (GLBR-0013/0031). Returns {'box', 'tongue', 'seat_frames',
-    'dims', 'notes'}: the box (open on the +X end, walls 0.8, a 'seat' plate on top whose frames carry the
-    continued stone row) and the tongue (cover plate + spring blade with a split), both cast, laid out apart.
-    In the assembled position the blade clears the box inside by ≥ 0.3 on every side."""
-    W = link_width + RULES["box_width_add"]
-    H = height or RULES["box_height_ratio"] * W
-    L = length or RULES["box_len_ratio"] * W
-    wall = karat_value(RULES["box_wall"], "flat", karat)
+    """Stone-set box clasp sized by the link width (GLBR-0013/0031) that latches: the geometry of joints.box_clasp
+    without its safety. Returns {'box', 'tongue', 'tongue_assembled', 'seat_frames', 'dims', 'notes'}: the box (0..L
+    along +X, open at +X, z 0..H; the seat frames on its roof carry the continued stone row) and the tongue (cover
+    plate, V-spring with a catch step, push button on the +Y side), both cast, laid out apart; 'tongue_assembled' is
+    the tongue latched in the box, ≥ 0.3 clear of it on every side. dims['box'] is the size as built: the width and
+    height grow, with a note, when the spring does not fit the request."""
+    from joints.box_clasp import LEAF_T, clasp_solids  # joints imports this module
+    solids = clasp_solids(link_width + RULES["box_width_add"], karat, length, height)
+    p = solids.plan
     lo, hi = RULES["tongue_range"]
-    t = min(hi, max(lo, RULES["tongue_ratio"] * W))
-    box = (cq.Workplane("XY").box(L, W, H).translate((L / 2, 0, H / 2))
-           .cut(cq.Workplane("XY").box(L - wall + 0.01, W - 2 * wall, H - 2 * wall)
-                .translate(((L - wall) / 2 + wall + 0.005, 0, H / 2))))
-    # blade: inside clearance 0.3 to the side walls, floor and roof
-    bw = W - 2 * wall - 2 * MIN_CLEARANCE
-    bt = min(t, H - 2 * wall - 2 * MIN_CLEARANCE)
-    bl = L - wall - MIN_CLEARANCE
-    cover = cq.Workplane("XY").box(wall + 0.6, W, H).translate((-(wall + 0.6) / 2, 0, H / 2))
-    blade = cq.Workplane("XY").box(bl, bw, bt).translate((bl / 2, 0, H / 2))
-    split = cq.Workplane("XY").box(bl * 0.7, bw + 1, 0.3).translate((bl - bl * 0.35, 0, H / 2))
-    tongue = cover.union(blade).cut(split)
-    # assembled: tongue cover sits at x = L + clearance, blade pointing −X into the box
-    tongue_asm = tongue.mirror("YZ").translate((L + wall + 0.6 + MIN_CLEARANCE, 0, 0))
-    n_st = max(1, int(round(L / W)))
-    seat_frames = [S.frame_at([L * (i + 0.5) / n_st, 0, H], [0, 0, 1], [1, 0, 0]) for i in range(n_st)]
-    notes = []
-    if karat in (21, 22):
-        notes.append(f"tongue spring in {karat}k: {spring_note(karat)}")
-    dims = {"box": (round(L, 3), round(W, 3), round(H, 3)), "wall": wall, "tongue_thick": round(bt, 3),
-            "tongue_designer_thick": round(t, 3), "blade": (round(bl, 3), round(bw, 3)), "stations": n_st}
-    return {"box": Finding("box clasp", "box_clasp", True, dims, box, notes),
+    # turned about Y so that it lies on its back with the cover at x ≤ 0 and the blade along +X (a turn, no mirror:
+    # the catch and the button have a side)
+    tongue = solids.tongue.rotate([0, 180, 0]).translate([p.x_cover, 0, p.H])
+    n_st = max(1, int(round(p.L / p.W)))
+    seat_frames = [S.frame_at([p.L * (i + 0.5) / n_st, 0, p.H], [0, 0, 1], [1, 0, 0]) for i in range(n_st)]
+    z0, z1 = p.z_blade
+    notes = list(solids.notes)
+    dims = {"box": (round(p.L, 3), round(p.W, 3), round(p.H, 3)), "wall": p.wall, "tongue_thick": round(z1 - z0, 3),
+            "tongue_designer_thick": round(min(hi, max(lo, RULES["tongue_ratio"] * p.W)), 3), "leaf": LEAF_T,
+            "blade": (round(p.tip(), 3), round(p.W - 2 * p.wall - 2 * MIN_CLEARANCE, 3)), "stations": n_st}
+    return {"box": Finding("box clasp", "box_clasp", True, dims, solids.box, notes),
             "tongue": Finding("box clasp tongue", "box_clasp_tongue", True, dims, tongue, notes),
-            "tongue_assembled": tongue_asm, "seat_frames": seat_frames, "dims": dims, "notes": notes}
+            "tongue_assembled": solids.tongue, "seat_frames": seat_frames, "dims": dims, "notes": notes}
 
 
 def min_gap(a: m3d.Manifold, b: m3d.Manifold, search: float = 2.0) -> float:
