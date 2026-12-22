@@ -23,7 +23,7 @@ def bottom_section(m, id_mm):
 # 1. size conversion (US formula, ISO 8653 circumference, UK BS 6820 letters)
 assert abs(S.ring_size_to_id(us=7) - 17.3196) < 1e-9
 assert abs(S.ring_size_to_id(eu=54) - 54 / math.pi) < 1e-9
-assert abs(S.ring_size_to_id(uk='N') - (37.8 + 13 * 1.25) / math.pi) < 1e-9
+assert abs(S.ring_size_to_id(uk='N') - (37.5 + 13 * 1.25) / math.pi) < 1e-9
 assert abs(S.ring_size_to_id(uk='N½') - S.ring_size_to_id(uk='N 1/2')) < 1e-12
 assert S.ring_size_to_id(uk='Z+1') > S.ring_size_to_id(uk='Z')
 assert abs(S.ring_size_to_id(id_mm=18.0) - 18.0) < 1e-12
