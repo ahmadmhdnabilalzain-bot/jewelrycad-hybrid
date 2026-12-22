@@ -51,7 +51,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Shanks with a profile, signets, cathedral shoulders | `engine/cad/shanks.py` |
 | Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); by your own strokes, `bench.forms` and `bench.figure` ([page](skills/figures.md)); a plain leaf or petal: `engine/cad/sculpt.py`; crisp petals that carry pavé inside a polished rim: `bench.trays` ([page](skills/petals.md)) |
 | Stones set before or after casting | after, unless the order says before: [page](skills/stones.md); the sign-off refuses seats cut for the other way |
-| Raised or sunk letters, crossed strokes, rim, trench and medallion | `bench.relief` ([page](skills/relief.md)) |
+| Raised or sunk letters, crossed strokes, rim, trench and medallion; dished discs (`relief.dished`) | `bench.relief` ([page](skills/relief.md)) |
 | A museum piece seen from several sides; a traced sheet with openings | `bench.views`, `bench.prism` ([page](skills/museum_views.md)) |
 | Repeating relief, engraving, texture | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
@@ -64,6 +64,8 @@ Rules of construction: the finger hole, stone seats and moving parts are always 
 are placed whole, never scaled or bent. All metal is added before anything is cut. Stones are never in the cast STL.
 
 ## 5. Build in layers and look after each one
+
+The pictures need Blender, which `uv sync` does not bring: run `bash render/setup.sh` once, before the first look.
 
 Coarse first (step 0.07 mm, seconds), in this order: band or base, main shape, setting, secondary shapes, detail. After
 each layer:

@@ -552,6 +552,43 @@ def recess(chart, motif: Motif, level: str, share: float = KEEP) -> trimesh.Trim
     return seats.manifold_to_trimesh(_prism(chart, area, deep - .1, own.height + share * min(walls)))
 
 
+# ---------------------------------------------------------------- dished hollows
+
+DISH_SINK = 0.25             # of the depth: how far the ellipsoid's middle stands over the face, so its mouth is crisp
+
+
+@dataclass(frozen=True)
+class Dish:
+    """A round or oval hollow that is deepest in the middle (a sun disc, a cabochon's bed, a dimple). A sunk Level has a
+    flat floor, and with a wide round edge it reads as a ring. centre, half (width, height): (s, v) mm; deep: mm."""
+    name: str
+    centre: tuple
+    half: tuple
+    deep: float
+
+
+def dished(metal: trimesh.Trimesh, chart, dishes) -> trimesh.Trimesh:
+    """`metal` with every Dish cut into the chart's face, after `laid` and before the finger hole."""
+    solid = seats.trimesh_to_manifold(metal)
+    before = len(solid.decompose())
+    keep = math.sqrt(1 - (DISH_SINK / (1 + DISH_SINK)) ** 2)        # the section at the face is this much of the middle's
+    for d in dishes:
+        if not (min(d.half) > 0 and 0 < d.deep <= 2 * min(d.half)):
+            raise ValueError(f'dish {d.name}: half {d.half}, deep {d.deep} mm: sizes are positive and a hollow is no '
+                             'deeper than it is wide (CD-039)')
+        ball = trimesh.creation.icosphere(subdivisions=5)
+        s, v, h = (ball.vertices * (d.half[0] / keep, d.half[1] / keep, (1 + DISH_SINK) * d.deep)).T
+        placed = chart.place(s + d.centre[0], v + d.centre[1], h + DISH_SINK * d.deep)
+        tool = trimesh.Trimesh(placed, ball.faces, process=False)
+        if tool.volume < 0:                                       # a chart that mirrors
+            tool.invert()
+        solid = solid - seats.trimesh_to_manifold(tool)
+    after = len(solid.decompose())
+    if after != before:
+        raise ValueError(f'{after} bodies where there were {before}: a dish cuts the metal apart')
+    return seats.manifold_to_trimesh(solid)
+
+
 # ---------------------------------------------------------------- the depth check
 
 @dataclass(frozen=True)

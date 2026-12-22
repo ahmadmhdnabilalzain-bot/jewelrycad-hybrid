@@ -65,6 +65,11 @@ ring drawn on a face. The outline was right; the depth was missing. So depth is 
    On a ground that carries ruling or lettering, blacken only the narrow grooves, never the whole floor: it then reads as a
    smooth black panel and the lines on it are lost.
 
+## Dished hollows: `relief.dished`
+
+A disc that is deepest in its middle (a sun sign, a dimple) is not a sunk `Level`: that has a flat floor, and with a wide
+round edge readers see a ring. `dished(metal, chart, [Dish('sun', centre, half, deep)])` after `laid`.
+
 ## Relief as a height picture (`bench.heights`)
 
 Take the relief from a clay (`bench.forms`, `bench.clay`) when the form is truly round: undercuts, steep sides, a head that

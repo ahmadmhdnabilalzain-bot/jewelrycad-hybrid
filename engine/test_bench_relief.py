@@ -187,6 +187,19 @@ def test_a_shadow_gives_the_depth():
     assert np.isclose(relief.depth_from_shadow(1.0, 45), 1.0) and np.isclose(relief.depth_from_shadow(2.24, 15), .6, atol=.01)
 
 
+def test_a_dish_is_deepest_in_the_middle_and_has_its_size():
+    plate = trimesh.creation.box((10, 10, 4))
+    cut = written(relief.dished(plate, Flat(2), [relief.Dish('sun', (1.0, -0.5), (1.6, 1.1), 0.7)]))
+    at = [(1.0, -0.5), (1.8, -0.5), (2.5, -0.5), (2.7, -0.5), (1.0, 0.5), (1.0, 0.7)]
+    h = relief.skin_height(cut, Flat(2), at)
+    assert cut.is_watertight and len(cut.split()) == 1
+    assert np.isclose(h[0], -0.7, atol=0.01), h                  # the asked depth, in the middle
+    assert h[0] < h[1] < h[2] < 0, h                             # dished, not a flat floor
+    assert np.isclose(h[3], 0, atol=0.005) and np.isclose(h[5], 0, atol=0.005), h     # outside the oval: the face
+    assert h[4] < -0.05, h
+    raises('deeper than it is wide', relief.dished, plate, Flat(2), [relief.Dish('pit', (0, 0), (0.2, 0.2), 0.5)])
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
