@@ -12,6 +12,7 @@ from pathlib import Path
 import manifold3d as m3d
 import numpy as np
 import trimesh
+from scipy.spatial.transform import Rotation
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / 'engine')]
@@ -37,7 +38,7 @@ STUDS = (                             # as they lie in the photo: rotation vecto
     ((0.3299, -0.6598, -0.2170), (175.0, 413.8), 40.93),
     ((0.3473, 0.1094, -0.0063), (653.8, 465.3), 41.89))
 PHOTO_PX, PX_PER_MM = 846, 41.4
-PAIR_GAP = 3.0
+PAIR_STEP = 11.0           # between the two in the file
 
 
 def around(points, deg: float) -> np.ndarray:
@@ -63,22 +64,22 @@ def stud(step: float = 0.035):
     return seats.manifold_to_trimesh(man), export.Stone('round', (STONE,), (0, 0, 0), (0, 0, 1), 'prong'), post
 
 
-def as_photographed(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
-    """The pair where the photo shows it, for the comparison only."""
-    from scipy.spatial.transform import Rotation
+def poses() -> tuple:
+    """Where each delivered stud lies in the photo."""
     out = []
-    for turn, (cx, cy), scale in STUDS:
+    for i, (turn, (cx, cy), scale) in enumerate(STUDS):
         t = np.eye(4)
         t[:3, :3] = Rotation.from_rotvec(turn).as_matrix() * scale / PX_PER_MM
-        t[:2, 3] = (cx - PHOTO_PX / 2) / PX_PER_MM, (PHOTO_PX / 2 - cy) / PX_PER_MM
-        out.append(mesh.copy().apply_transform(t))
-    return trimesh.util.concatenate(out)
+        t[:3, 3] = (cx - PHOTO_PX / 2) / PX_PER_MM, (PHOTO_PX / 2 - cy) / PX_PER_MM, 0
+        home = np.eye(4)
+        home[0, 3] = (0.5 - i) * PAIR_STEP            # back from its place in the file
+        out.append(t @ home)
+    return tuple(out)
 
 
 def pair(metal, stone, post):
     """Both castings side by side in one file (a stud is its own mirror image), each with its stone and post."""
-    dx = float(np.ptp(metal.bounds, 0)[0]) + PAIR_GAP
-    move = [(-dx / 2, 0, 0), (dx / 2, 0, 0)]
+    move = [(-PAIR_STEP / 2, 0, 0), (PAIR_STEP / 2, 0, 0)]
     stones = [export.Stone(stone.shape, stone.size_mm, m, stone.direction, stone.setting) for m in move]
     posts = [(f'screw post {i}', post.copy().apply_translation(m)) for i, m in enumerate(move, 1)]
     return trimesh.util.concatenate([metal.copy().apply_translation(m) for m in move]), stones, posts
@@ -88,7 +89,8 @@ def build(photo) -> Piece:
     cam = camera.facing((PHOTO_PX, PHOTO_PX), 1 / PX_PER_MM, (PHOTO_PX / 2, PHOTO_PX / 2))
     metal, stones, posts = pair(*stud())
     order = checklist.Order('earrings', '18k', 'white', bodies=2, design='N6')
-    return Piece(metal, stones, order, cam, [ReadStones('centre', 'round', 2, STONE)], tuple(posts))
+    return Piece(metal, stones, order, cam, [ReadStones('centre', 'round', 2, STONE)], tuple(posts),
+                 poses())
 
 
 def main(photo: str, out: str) -> int:
@@ -98,15 +100,7 @@ def main(photo: str, out: str) -> int:
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones,
                              findings=piece.findings)
     print('castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'], '| g', rep['grams'])
-    metal, stone, post = stud()
-    one = trimesh.util.concatenate([metal, post])
-    shown, gems = as_photographed(one), as_photographed(look.gems([stone])[0])
-    over = look.outline(photo, piece.camera, trimesh.util.concatenate([shown, gems]))
-    over['image'].save(out / 'outline.png')
-    print('outline', over['overlap'])
-    views = look.render(shown, [gems], piece.camera, out / 'views', 'white', views=('photo',))
-    views |= look.render(one, look.gems([stone]), piece.camera, out / 'views', 'white', views=look.VIEWS[1:])
-    look.sheet(photo, views).save(out / 'sheet.png')
+    look.beside_photo(photo, piece, out / 'views')[0].save(out / 'sheet.png')
     return 0 if rep['castable'] else 1
 
 

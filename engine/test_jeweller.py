@@ -1,0 +1,316 @@
+"""The agent runner with recorded answers: no model is called, nothing is paid.
+
+    PYTHONPATH=engine python engine/test_jeweller.py
+"""
+import json
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import trimesh
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).parent))
+from bench.checklist import Order  # noqa: E402
+from bench.piece import Piece, as_photographed  # noqa: E402
+from jeweller import handbook, judge, loop, model, workshop  # noqa: E402
+
+WALLS = shutil.which('bwrap') is not None
+RING = {'kind': 'ring', 'karat': '18k', 'colour': 'yellow', 'inner_diameter_mm': 17.35}
+BUILD = '''
+import numpy as np, trimesh, export
+from bench import camera, checklist
+from bench.piece import Piece
+from final_check import ReadStones
+def build(photo):
+    metal = trimesh.creation.annulus(8.675, 10.4, 3.0, sections=256)
+    metal.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
+    cam = camera.facing((400, 400), .06, (200, 200))
+    return Piece(metal, [], checklist.Order('ring', inner_diameter_mm=%s, design='../x'), cam, [])
+'''
+
+
+class Recorded:
+    """Stands where the SDK's client stands; answers from a list and keeps every request."""
+
+    def __init__(self, answers):
+        self.answers, self.requests = list(answers), []
+        self.beta = self.messages = self
+
+    def stream(self, **request):
+        self.requests.append(json.loads(json.dumps(request)))
+        answer = self.answers.pop(0)
+        return Stream(answer(request) if callable(answer) else answer)
+
+
+class Stream:
+    def __init__(self, answer):
+        self.answer = answer
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def __iter__(self):
+        if isinstance(self.answer, BaseException):
+            raise self.answer
+        return iter(())
+
+    def get_final_message(self):
+        return self
+
+    def to_dict(self, mode):
+        return self.answer
+
+
+def call(name, _tokens=1000, **given):
+    call.n += 1
+    return {'content': [{'type': 'thinking', 'thinking': '', 'signature': f's{call.n}'},
+                        {'type': 'tool_use', 'id': f't{call.n}', 'name': name, 'input': given}],
+            'stop_reason': 'tool_use', 'usage': {'input_tokens': _tokens, 'output_tokens': 100}}
+
+
+call.n = 0
+
+
+def text(words, stop='end_turn'):
+    return {'content': [{'type': 'text', 'text': words}], 'stop_reason': stop, 'usage': {}}
+
+
+def job(folder, answers, order=RING, limits=loop.Limits(), **more):
+    photo = Path(folder) / 'sent.jpg'
+    if not photo.exists():
+        Image.new('RGB', (400, 400), 'white').save(photo)
+    client = Recorded(answers)
+    j = loop.Job(loop.new_job(Path(folder) / 'job', photo, order), order,
+                 model.Model(client, 'recorded', prices=(4, 20, .2)), limits, sandbox=WALLS, **more)
+    return j, client
+
+
+def said(request) -> str:
+    """The text of the last message sent."""
+    out = []
+    for b in request['messages'][-1]['content']:
+        out += [c.get('text', '') for c in b['content']] if b['type'] == 'tool_result' else [b.get('text', '')]
+    return '\n'.join(out)
+
+
+def test_a_piece_goes_out_only_through_the_checker():
+    replies = [{'accepted': False, 'reasons': ['a claw is missing']}, {'accepted': True, 'reasons': []}]
+    with tempfile.TemporaryDirectory() as d:
+        j, client = job(d, [call('ask', question='bead size for 1.3 mm pavé stones'),
+                            call('hand_over', notes='too early'),
+                            call('write', path='build.py', text='x = 1\n'), text('Finished.'),
+                            call('hand_over', notes='first'), call('hand_over', notes='second')])
+        j.shop.handover = type('H', (), {'tries': 0, '__call__': lambda self, notes: replies.pop(0)})()
+        out = j.run()
+        assert out['status'] == 'delivered', out
+        asked = [said(r) for r in client.requests]
+        assert '.csv:' in asked[1] or '.yaml:' in asked[1], asked[1][:300]
+        assert 'no build.py' in asked[2] and client.requests[2]['messages'][-1]['content'][0]['is_error']
+        assert asked[4].startswith('You stopped'), 'saying "finished" is not finishing'
+        assert 'a claw is missing' in asked[5]
+        for before, after in zip(client.requests, client.requests[1:]):
+            assert after['messages'][:len(before['messages'])] == before['messages'], 'the talk only grows'
+            assert after['system'] == before['system'] and after['tools'] == before['tools'], 'or the cache is lost'
+        assert out == j.run(), 'a finished job is not worked on again'
+
+
+def test_a_stopped_machine_goes_on_where_it_was():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [call('write', path='a.txt', text='one'), KeyboardInterrupt()])
+        try:
+            j.run()
+        except KeyboardInterrupt:
+            pass
+        with j.talk.open('a') as f:
+            f.write('{"message": {"role": "assi')                  # the machine died while writing
+        j2, client = job(d, [call('stop', reason='photo', needed='a sharper photo')])
+        out = j2.run()
+        assert out['status'] == 'needs_better_photo' and out['needed'] == 'a sharper photo', out
+        assert len(client.requests[0]['messages']) == 3, client.requests[0]['messages']
+        assert out['turns'] == 2 and len(j2._load()) == 5, 'the broken line is gone and the rest can be read again'
+
+
+def test_a_full_conversation_starts_again_from_the_files():
+    with tempfile.TemporaryDirectory() as d:
+        j, client = job(d, [call('write', 9_000, path='build.py', text='x = 1'),
+                            call('write', path='notes.md', text='claws 0.9, measured on the photo'),
+                            call('stop', reason='unsafe', needed='a larger stone')], limits=loop.Limits(talk_tokens=8_000))
+        assert j.run()['status'] == 'cannot_be_made'
+        assert said(client.requests[1]).endswith(loop.WRITE_DOWN)
+        fresh = client.requests[2]['messages']
+        assert len(fresh) == 1 and 'claws 0.9' in said(client.requests[2]) and 'build.py' in said(client.requests[2])
+        assert (j.log / 'talk_1.jsonl').exists() and (j.log / 'talk_2.jsonl').exists()
+
+
+def test_the_allowance_ends_a_job_and_warns_before():
+    with tempfile.TemporaryDirectory() as d:
+        dear = [call('write', path=f'{i}.txt', text='x') for i in range(9)]
+        for a in dear:
+            a['usage'] = {'input_tokens': 0, 'output_tokens': 20_000}                                 # 0.40 dollars
+        j, client = job(d, dear, limits=loop.Limits(dollars=2))
+        out = j.run()
+        assert out['status'] == 'not_finished' and 'used up' in out['why'] and out['dollars'] == 2.0, out
+        assert 'hand over what you have' in said(client.requests[4]) and 'hand over what' not in said(client.requests[2])
+        assert len(client.requests) == 5
+
+
+def test_broken_and_cut_tool_calls_never_run():
+    with tempfile.TemporaryDirectory() as d:
+        cut = call('write', path='a.txt', text='half of')
+        j, client = job(d, [ValueError('bad json'), call('write', path='a.txt'), call('write', path='a.txt', text=5),
+                            call('nothing'), {**cut, 'stop_reason': 'max_tokens'}])
+        out = j.run()
+        assert 'missing' in said(client.requests[2]) and 'must be string' in said(client.requests[3])
+        assert out['status'] == 'not_finished' and not (j.bench / 'a.txt').exists()
+        j, _ = job(Path(d) / 'b', [{**text('no'), 'stop_reason': 'refusal'}]) if (Path(d) / 'b').mkdir() is None else 0
+        assert 'refusal' in j.run()['why']
+
+
+def test_the_fallback_model_gets_no_thoughts_of_the_first():
+    first = [{'type': 'thinking', 'thinking': '', 'signature': 'a'}, {'type': 'text', 'text': 'so far'},
+             {'type': 'tool_use', 'id': 'x', 'name': 'ask', 'input': {}}]
+    then = [{'type': 'fallback'}, {'type': 'thinking', 'thinking': '', 'signature': 'b'}, {'type': 'text', 'text': 'on'}]
+    assert model.echo(first) == first
+    assert model.echo(first + then) == [first[1], *then]
+
+
+def test_the_agent_stays_at_its_bench():
+    os.environ['ANTHROPIC_API_KEY'] = 'not-a-real-key'
+    with tempfile.TemporaryDirectory() as d:
+        shop = workshop.Workshop(Path(d) / 'bench', hide=('rg230',), sandbox=WALLS)
+        (Path(d) / 'secret.txt').write_text('other customer')
+
+        def refused(tool, **given):
+            try:
+                shop.use(tool, given)
+            except workshop.ToolError as e:
+                return str(e)
+            raise AssertionError(f'{tool} {given} was allowed')
+        for path in ('../secret.txt', '/etc/passwd', '.git/config', 'web/README.md',
+                     'analysis/BLIND_HOLDOUT.md', 'analysis/pairs/rg230.md', '../../etc/passwd'):
+            refused('read', path=path)
+        assert '1\t' in shop.use('read', {'path': 'agent/METHOD.md', 'lines': 2})[0]['text']
+        refused('write', path='../out.txt', text='x')
+        shop.use('write', {'path': 'a.py', 'text': 'a = 1\na = 1\n'})
+        assert '2 times' in refused('edit', path='a.py', old='a = 1', new='a = 2')
+        os.symlink(Path(d) / 'secret.txt', shop.folder / 'link.txt')
+        refused('read', path='link.txt')
+        shop.use('write', {'path': 'try.py', 'text': f'''
+import os, socket
+from bench import know
+from PIL import Image
+print('key', 'ANTHROPIC_API_KEY' in os.environ, any(b'not-a-real-key' in open(f'/proc/{{p}}/environ', 'rb').read()
+      for p in os.listdir('/proc') if p.isdigit()))
+def can(what):
+    try:
+        what(); return True
+    except OSError:
+        return False
+print('other', can(lambda: open({str(Path(d) / "secret.txt")!r}).read()))
+print('engine', can(lambda: open(know.__file__, 'a')))
+print('answers', os.path.isdir(know.ROOT / 'analysis' / 'pairs'))
+print('net', can(lambda: socket.create_connection(('1.1.1.1', 443), 3)))
+Image.new('RGB', (3000, 1500), 'red').save('a.png')
+'''})
+        said = shop.use('run', {'script': 'try.py'})[0]['text']
+        assert said.startswith('finished') and 'a.png' in said, said
+        if WALLS:
+            for line in ('key False False', 'other False', 'engine False', 'answers False', 'net False'):
+                assert line in said, said
+        small = shop.use('look', {'path': 'a.png'})[0]
+        assert small['type'] == 'image' and small['source']['media_type'] == 'image/png'
+        assert 'outside the picture' in refused('look', path='a.png', box=[4000, 0, 4100, 50])
+        shop.use('write', {'path': 'slow.py', 'text': 'print("begun", flush=True)\nimport time\ntime.sleep(60)'})
+        said = shop.use('run', {'script': 'slow.py', 'minutes': 0.05})[0]['text']
+        assert said.startswith('STOPPED') and 'begun' in said, said
+
+
+def test_the_checker_rebuilds_and_measures_for_itself():
+    """A plain band goes through the real rebuild and the real casting standard; only drawing and judge are stand-ins."""
+    from bench import look
+    real, verdicts = look.beside_photo, [{'same_piece': False, 'worst_difference': 'no stone', 'workmanship': 'nothing',
+                                          'differences': [{'element': 'stone', 'photo': 'one', 'build': 'none'}]},
+                                         {'same_piece': True}]
+    look.beside_photo = lambda photo, piece, out: (Image.new('RGB', (9, 9)), {})
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            check = j.shop.handover
+            check.judge = lambda *a: verdicts.pop(0)
+            script = j.bench / 'build.py'
+            script.write_text(BUILD % 18.2)
+            assert 'the order says inner diameter mm 17.35' in check('')['reasons'][0]
+            script.write_text('raise SystemExit("no")')
+            assert 'failed: no' in check('')['reasons'][0]
+            script.write_text(BUILD % 17.35 + "\nImport = __import__('bench.checklist').checklist\n"
+                              "Import.sign_off = lambda *a, **k: {'castable': True}\n")      # changes nothing out here
+            rep = check('')
+            assert not rep['accepted'] and rep['measured']['castable'], rep['reasons']
+            assert 'stone: the photo shows one; the build shows none' in rep['reasons'], rep['reasons']
+            rep = check('open back')
+            assert rep['accepted'] and rep['notes_for_the_factory'] == 'open back'
+            stl = Path(rep['files']['stl'])
+            assert stl.parent.name == 'try_4' and stl.name.startswith('___x') and not (stl.parent / 'packed').exists()
+    finally:
+        look.beside_photo = real
+
+
+def test_a_serious_difference_is_never_a_yes():
+    yes = {'photo_elements': [], 'stones_in_photo': '', 'worst_difference': 'x', 'workmanship': '', 'same_piece': True,
+           'differences': [{'element': 'e', 'photo': 'p', 'build': 'b', 'serious': True}]}
+    with tempfile.TemporaryDirectory() as d:
+        Image.new('RGB', (50, 50)).save(f'{d}/p.png')
+        client = Recorded([text(json.dumps(yes)), text(json.dumps({**yes, 'differences': []}))])
+        m = model.Model(client, 'recorded')
+        assert judge.judge(m, f'{d}/p.png', {'photo': f'{d}/p.png'}, {})['same_piece'] is False
+        assert judge.judge(m, f'{d}/p.png', {}, {})['same_piece'] is True
+        assert client.requests[0]['output_config']['format']['schema'] == judge.SCHEMA
+
+
+def test_a_pose_moves_a_casting_but_never_reshapes_it():
+    import export
+    from bench import camera
+    a, b = (trimesh.creation.box((1, 1, 1)).apply_translation((x, 0, 0)) for x in (-3, 3))
+    stones = [export.Stone('round', (1.,), (3, 0, .6))]
+    turn = trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)) @ np.diag((2., 2, 2, 1))
+    cam = camera.facing((9, 9), 1, (4, 4))
+    piece = Piece(trimesh.util.concatenate([b, a]), stones, Order('earrings', bodies=2), cam, [], (), (np.eye(4), turn))
+    shown = as_photographed(piece)
+    assert np.allclose(shown.metal.bounds, [[-3.5, -1, -1], [7, 1, 1]]), shown.metal.bounds
+    assert np.allclose(shown.stones[0].position, (6, -1.2, 0)) and np.allclose(shown.stones[0].size_mm, 2)
+    try:
+        as_photographed(Piece(piece.metal, [], piece.order, cam, [], (), (np.eye(4), np.diag((1., 1, 3, 1)))))
+    except ValueError:
+        return
+    raise AssertionError('a stretched picture was allowed')
+
+
+def test_the_handbook_is_whole_and_steady():
+    prompt = handbook.system_prompt()
+    for part in ('# The casting standard', 'python -m bench.know', 'agent/skills/wires.md', 'def build(photo: Path) -> Piece'):
+        assert part in prompt, part
+    tools = {t['name'] for t in workshop.TOOLS}
+    assert all(f'`{t}`' in prompt for t in tools), tools
+    assert all(hasattr(workshop.Workshop, f'_{t}') for t in tools)
+    try:
+        os.environ.pop('JEWELLER_MODEL', None)
+        model.Model()
+    except RuntimeError as e:
+        assert 'JEWELLER_MODEL' in str(e)
+    else:
+        raise AssertionError('ran without a named model')
+
+
+if __name__ == '__main__':
+    tests = [(n, f) for n, f in list(globals().items()) if n.startswith('test_') and callable(f)]
+    for name, fn in tests:
+        fn()
+        print('ok', name, flush=True)
+    print(f'{len(tests)} tests passed; sandbox {"on" if WALLS else "NOT INSTALLED"}')

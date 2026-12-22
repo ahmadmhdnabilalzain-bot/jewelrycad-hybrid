@@ -12,7 +12,21 @@ look, measure, build, compare with the photo, correct, sign off against the cast
 | `examples/` | Finished pieces as runnable scripts, photo to signed-off STL |
 | [`engine/bench/`](../engine/bench) | The tools in its hand; the CAD, seats, checks and export of `engine/` behind them |
 | [`knowledge/`](../knowledge/expert), [`analysis/CONVENTIONS.md`](../analysis/CONVENTIONS.md) | The facts: gauges, settings, stones, casting, findings, designers' own files |
+| [`engine/jeweller/`](../engine/jeweller) | The agent on its own: handbook, tools, sandbox, checker, second jeweller, limits, log |
+| [`machine/setup.sh`](machine/setup.sh) | Everything it needs on a fresh machine; `python -m jeweller.machine` says what is missing |
 | [EXAM.md](EXAM.md) | What it must pass before it is switched on |
+
+## One job
+
+    python -m jeweller --photo ring.png --kind ring --diameter 17.35 --out jobs/a1        (from engine/)
+
+Photo and order in; `jobs/a1/handover/try_N/` holds the STL, 3DM, spec sheet, pictures and report of each hand-over, and
+`result.json` says how it ended: delivered, needs a better photo, cannot be made, or not finished and why. Nobody has to
+be there. The same command again goes on where a stopped machine was. To find out why something happened, read
+`log/talk_N.jsonl` from the top: every message, with the minute and the dollars.
+
+Settings are listed in `engine/jeweller/model.py`. Not yet known: whether a rented container allows the sandbox
+(`machine` tells); if it does not, the agent does not run there.
 
 **It is not switched on.** Until the exam is passed no API agent runs and no machine is rented. Until then the work
 sessions play the agent by hand with exactly these pages and tools: what they cannot do, the agent cannot do either, and

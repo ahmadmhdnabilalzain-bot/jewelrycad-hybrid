@@ -69,8 +69,9 @@ chosen way needs. The factory page of the spec sheet says it step by step.
 
 ## Rules
 
-As brief 20: numbers from the photo or a named rule; the judge never built it; sheets of these photos stay out of git
-(they belong to others: `sign_off.json`, `build.py` and `NOTES.md` are committed, `sheet.jpg` is not, for CB pieces);
-no paid call, no workflow run. New techniques become tested functions in `engine/bench/` and a skill page.
+As brief 20: numbers from the photo or a named rule; the judge never built it; this repository is public
+and the hard set's designs and photos belong to others, so for CB pieces only `sign_off.json` and `NOTES.md` (what worked,
+what did not, in words) are committed. `build.py`, traces and pictures stay in the session until the owner decides where
+they are kept. The technique itself, without the design, is committed as a tool and a skill page. No paid call, no workflow run. New techniques become tested functions in `engine/bench/` and a skill page.
 
 **Ends when** the whole hard set is signed off in both versions and an independent judge calls every piece the same piece.
