@@ -28,6 +28,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+import trimesh
 
 ENGINE = Path(__file__).resolve().parent
 ROOT = ENGINE.parent
@@ -69,6 +70,7 @@ COVER_SIZING_ARC_DEG = 100.0    # the bottom of the shank stays plain solid meta
 #                                 there broke CB02's solid shank (0.39 mm, floor 0.79), and at 60° the lower flanks
 #                                 still kept 0.09-0.11 mm webs; at 100° none, castability WARN with #232's castfix
 LATTICE_SEED_RADIUS_MM = 5.0
+SAMPLE_SEED = 0                # surface samples: the same mesh always gives the same rails and frame
 ETA_BASE_MIN = 240              # an escalated job: the next engine fix + a regression run (regression.yml)
 ETA_PER_BLOCK_MIN = 120
 
@@ -307,19 +309,19 @@ def cut_finger(mesh, finger_id):
 
 
 def wants_lattice(spec) -> str | None:
-    """The lattice pattern the design asks for, or None (openwork, lattice, filigree, scales in the spec)."""
+    """The lattice pattern the design asks for, or None. Only a design with a net has one: openwork, or a lattice,
+    filigree or mesh among its words. A motif names the net's pattern, never the net: a flower cluster or a tail's
+    scales on solid metal are no lattice (CB23, the mermaid)."""
     if spec is None:
         return None
     words = ' '.join([*spec.motifs, *spec.techniques, *spec.styles]).lower()
+    if not spec.openwork and not any(w in words for w in ('lattice', 'filigree', 'openwork', 'honeycomb', 'mesh')):
+        return None
     if 'scale' in words:
         return 'scales'
-    if 'flower' in words:
+    if 'flower_of_life' in words:
         return 'flower_of_life'
-    if 'diamond' in words or 'harlequin' in words:
-        return 'diamond'
-    if spec.openwork or any(w in words for w in ('lattice', 'filigree', 'openwork', 'honeycomb', 'mesh')):
-        return 'hex'
-    return None
+    return 'diamond' if 'diamond' in words or 'harlequin' in words else 'hex'
 
 
 def rebuild_lattice(mesh, spec):
@@ -399,7 +401,7 @@ def arm_rails(ring, R, y_cut, n=300_000):
     and y_cut), inner face on the bore, over the opening only: from RAIL_OVERLAP below y_cut (fused into the arm) up
     over the top. envelope.py's frame: z the bore axis, y toward the head. Returns (manifold or None, report)."""
     import manifold3d as m3d
-    P = np.asarray(ring.sample(n))
+    P = trimesh.sample.sample_surface(ring, n, seed=SAMPLE_SEED)[0]
     r = np.hypot(P[:, 0], P[:, 1])
     arm = (P[:, 1] > 0.3 * R) & (P[:, 1] < y_cut) & (r > R - 0.1) & (r < R + 3.0)
     w, t = RAIL['width'], RAIL['thick']
@@ -433,7 +435,7 @@ def job_frame(mesh, finger_id):
     T = np.eye(4)
     T[:3, :3] = [[-1, 0, 0], [0, 0, 1], [0, 1, 0]]  # (x, y, z) → (−x, z, y): a rotation
     R = finger_id / 2
-    pts = np.asarray(mesh.sample(200_000)) @ T[:3, :3].T
+    pts = trimesh.sample.sample_surface(mesh, 200_000, seed=SAMPLE_SEED)[0] @ T[:3, :3].T
     rr = np.hypot(pts[:, 0], pts[:, 1])
     # the band's outer radius, read under the bore (opposite the head), where nothing but the band is
     under = (pts[:, 1] < -0.5 * R) & (rr > R - 0.2) & (rr < R + 4.0)
@@ -587,8 +589,7 @@ def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finge
     if not done and [r for r in regions if r != 'shank']:
         raise NoRegion(f'no region rebuilt: {skipped}')
     return (mesh, settings), {'rebuilt': done, 'skipped': skipped, 'verdict': 'pass' if done else 'skip',
-                              'replaces_ring': any(d.get('region') in ('pave_dome', 'bypass', 'bar_ring')
-                                                     for d in done),
+                              'replaces_ring': any(d.get('region') in WHOLE_RING for d in done),
                               'whole_ring': [d['region'] for d in done if d.get('region') in WHOLE_RING]}
 
 
@@ -618,17 +619,18 @@ def _bypass(spec) -> bool:
 
 # regions that rebuild a standard construction as clean CAD on the main path, from the job's first attempt
 # (founder ledger #52: standard parts are rebuilt, the Tripo mesh is kept only for truly sculpted parts)
-MAIN_PATH = ('channel_band', 'bypass', 'bar_ring')
+MAIN_PATH = ('pave_dome', 'channel_band', 'bypass', 'bar_ring')
 
 
 def main_path_regions(spec) -> list[str]:
     """The regions job.py rebuilds on every attempt, before any escalation: a centre-less channel eternity (#254)
     and a bypass ring with jaw-set ends (#245) are standard constructions, so their first attempt already delivers
-    the clean CAD ring."""
+    the clean CAD ring. A pavé dome too: paving the Tripo dome first took 47 minutes of the design's hour, on metal
+    that its rebuild throws away (analysis/JOB_SPEED.md)."""
     if spec is None:
         return []
-    return [r for r, wanted in (('channel_band', _channel_band), ('bypass', _bypass), ('bar_ring', _bar_ring))
-            if wanted(spec)]
+    wanted = {'pave_dome': wants_pave_dome, 'channel_band': _channel_band, 'bypass': _bypass, 'bar_ring': _bar_ring}
+    return [r for r in MAIN_PATH if wanted[r](spec)]
 
 
 # regions that rebuild the whole ring at the ordered ID: the AI band is only measured, never kept
@@ -745,26 +747,28 @@ def split_parts(mesh, slabs: int = 2, overlap_mm: float = 0.6, min_volume_mm3: f
 
 def repair_by_parts(mesh, floor=True, repair_fn=None):
     """Each part repaired on its own (repair.repair: a small part gets a finer voxel pitch, so it keeps its
-    detail instead of melting into its neighbour), then unioned. Returns (mesh, report) like repair.repair."""
+    detail instead of melting into its neighbour), then unioned. Returns (mesh, report) like repair.repair. A part
+    that cannot be repaired fails the whole step: without it a petal or a claw would be missing from a piece that
+    passes every other check (split_parts has already left the debris out)."""
     import manifold3d as m3d
     import repair as R
     repair_fn = repair_fn or R.repair
     parts, reps, mans = split_parts(mesh), [], []
+    if not parts:
+        raise ValueError('no part to repair')
     for i, p in enumerate(parts):
+        size = f'part {i + 1} of {len(parts)} ({p.extents.max():.1f} mm)'
         try:
             out, rep = repair_fn(p, floor=floor and i == 0)
-        except Exception as e:  # one part that cannot be repaired is dropped, and said so
-            reps.append({'part': i, 'faces': len(p.faces), 'error': f'{type(e).__name__}: {e}'[:200]})
-            continue
-        reps.append({'part': i, 'faces': len(p.faces), 'watertight': rep.get('watertight'),
-                     'path': rep.get('path')})
-        if rep.get('watertight'):
-            mans.append(R.to_manifold(out))
-    if not mans:
-        raise ValueError('no part could be repaired')
+        except Exception as e:
+            raise ValueError(f'{size} could not be repaired: {type(e).__name__}: {e}'[:300]) from e
+        if not rep.get('watertight'):
+            raise ValueError(f'{size} is still open after the repair')
+        reps.append({'part': i, 'faces': len(p.faces), 'watertight': True, 'path': rep.get('path')})
+        mans.append(R.to_manifold(out))
     man = m3d.Manifold.batch_boolean(mans, m3d.OpType.Add) if len(mans) > 1 else mans[0]
     out = R.from_manifold(man)
-    return out, {'watertight': R._ok(man), 'path': f'by parts ({len(mans)} of {len(parts)})',
+    return out, {'watertight': R._ok(man), 'path': f'by parts ({len(parts)})',
                  'parts': reps, 'floor_sheets': []}
 
 

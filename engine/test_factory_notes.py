@@ -53,12 +53,14 @@ with tempfile.TemporaryDirectory() as tmp:
     for s in stones:
         s.extra['cast_in_place'] = True
     good = META | {'casting': FN.casting_of_rows([ROW], 'cz', 18, 'yellow'), 'warnings': ['prong 0.70 mm is thin in 22k'],
+                   'handwork': ['satin (fine brushed): finish after casting; polished edges'],
                    'thinnest_spot_mm': 0.42}
     out = E.deliver(Path(tmp) / 'b', mesh, stones, good)
     text = notes_of(out)
     assert [r.status for r in casting(out, True)] == [FC.PASS], casting(out, True)
     for words in (FN.TITLE, 'Burnout max 630', 'never quench hot', 'NO boric acid', 'prong 0.70 mm is thin in 22k',
-                  '0.42 mm at the thinnest graded spot', 'polishing allowance added 0 mm', 'before the bore is polished'):
+                  '0.42 mm at the thinnest graded spot', 'polishing allowance added 0 mm', 'before the bore is polished',
+                  'Finish and handwork after casting', 'satin'):
         assert words in text, (words, text)
     bare = E.deliver(Path(tmp) / 'c', mesh, stones, META)
     assert [r.status for r in casting(bare, True)] == [FC.FAIL] and 'no casting schedule' in casting(bare, True)[0].reason
