@@ -64,7 +64,7 @@ def test_offline_removes_keys_and_paid_needs_a_budget():
     import argparse
     base = dict(render=False, time_limit=1, mem_cap_gb=1, kill_gb=1)
     for paid, budget in ((True, None), (False, 80)):
-        refused(P.options_of, argparse.Namespace(paid=paid, budget_credits=budget, **base), word='--budget-credits')
+        refused(P.options_of, argparse.Namespace(paid=paid, budget_credits=budget, **base), [], word='--budget-credits')
 
 
 def test_customer_path_offline_and_verdicts(tmp):
@@ -196,7 +196,7 @@ def test_dirty_engine_is_never_resumed(tmp):
     for nonce in ('n1', 'n2'):
         P.run_shard([row('a')], (1, 1), tmp, OPTIONS, identity=RunIdentity(nonce, 'e' * 40, 'tree1', True),
                     fetch=lambda r: {}, launcher=fake_launcher(calls))
-    assert calls == ['a', 'a'] and len(list(tmp.glob('results/*/a.json'))) == 2
+    assert calls == ['a', 'a'] and len(list(tmp.glob('results/*/a.*.json'))) == 2
 
 
 def test_unfetchable_input_is_a_result(tmp):
@@ -205,12 +205,82 @@ def test_unfetchable_input_is_a_result(tmp):
 
     got = P.run_shard([row('a')], (1, 1), tmp, OPTIONS, identity=ENGINE, fetch=fetch, launcher=None)
     assert got['a']['outcome'] == Outcome.NOT_RUNNABLE and got['a']['failing_step'] == 'inputs'
+    assert P.merge([tmp])['results']['a']['cause'] == 'no such asset'
+    calls = []
+    P.run_shard([row('a')], (1, 1), tmp, OPTIONS, identity=RunIdentity('n2', 'e' * 40, 'tree1', False),
+                fetch=lambda r: {}, launcher=fake_launcher(calls))
+    assert calls == ['a'], 'a failed fetch was treated as a finished design'
+    assert P.merge([tmp])['results']['a']['outcome'] == Outcome.ESCALATED
     (tmp / 'f').write_bytes(b'other')
     try:
         P.fetch_file({'path': str(tmp / 'f'), 'sha256': SHA}, tmp)
         raise AssertionError('a wrong file was accepted')
     except P.InputProblem as e:
         assert 'another file' in str(e)
+
+
+def test_merge_keeps_the_failing_result_of_a_refusal_photo(tmp):
+    rows = [row('a', expect='refusal')]
+    for nonce, outcome in (('n1', Outcome.PASS), ('n2', Outcome.DECLINED_PHOTO)):
+        P.run_shard(rows, (1, 1), tmp / nonce, OPTIONS, identity=RunIdentity(nonce, 'e' * 40, 'tree1', False),
+                    fetch=lambda r: {}, launcher=fake_launcher([], outcome))
+    assert P.merge([tmp / 'n1', tmp / 'n2'])['results']['a']['outcome'] == Outcome.PASS  # the failing one
+
+
+def test_merge_never_mixes_two_dirty_runs(tmp):
+    for nonce in ('n1', 'n2'):
+        P.run_shard([row('a')], (1, 1), tmp, OPTIONS, identity=RunIdentity(nonce, 'e' * 40, 'tree1', True),
+                    fetch=lambda r: {}, launcher=fake_launcher([]))
+    refused(P.merge, [tmp], word='different')
+
+
+def test_paid_budget_is_reserved_for_the_whole_out_folder(tmp):
+    paid = []
+
+    def launcher(r, inputs, out, log, run, options):
+        paid.append(options['paid'])
+        return fake_launcher([])(r, inputs, out, log, run, options)
+
+    rows = [row(i, glb=None) for i in 'abc']
+    for tree in ('tree1', 'tree2'):
+        P.run_shard(rows, (1, 1), tmp, OPTIONS | {'paid': True}, identity=RunIdentity(tree, 'e' * 40, tree, False),
+                    budget_credits=80, fetch=lambda r: {}, launcher=launcher)
+    assert paid == [True, True, False, False, False, False], paid
+
+
+def test_archive_gives_photos_only(tmp):
+    import hashlib
+    import io
+    import zipfile
+    inner = io.BytesIO()
+    with zipfile.ZipFile(inner, 'w') as z:
+        z.writestr('../../deep.JPG', b'deep')
+    with zipfile.ZipFile(tmp / 'a.zip', 'w') as z:
+        z.writestr('n.zip', inner.getvalue())
+        z.writestr('p.png', b'flat')
+        z.writestr('designer.stl', b'solid')
+        z.writestr('x.rar', b'rar')
+    got = P.extract_photos(tmp / 'a.zip', tmp / 'out')
+    assert set(got) == {hashlib.sha256(b).hexdigest() for b in (b'deep', b'flat')}
+    assert sorted(p.suffix for p in (tmp / 'out').iterdir()) == ['.jpg', '.png'] and not (tmp.parent / 'deep.JPG').exists()
+
+
+def test_a_declined_photo_says_why_and_render_pending_is_the_render(tmp):
+    (tmp / 'attempts' / '00').mkdir(parents=True)
+    (tmp / 'attempts' / '00' / 'job_report.json').write_text(json.dumps(
+        {'status': 'declined', 'requests': ['Send a sharper photo'],
+         'steps': [{'step': 'photo_gate', 'status': 'ok', 'verdict': 'fail', 'report': {'ok': False}}]}))
+    assert P.first_failure(tmp) == ('photo_gate', 'Send a sharper photo')
+    got = P.diagnose(row('a'), {'outcome': Outcome.RENDER_PENDING}, tmp, tmp / 'none.log')
+    assert got['failing_step'] == 'render', got
+
+
+def test_key_follows_the_reading_files(tmp):
+    f = tmp / 'r.json'
+    f.write_text('{}')
+    first = P.files_digest([f])
+    f.write_text('{"a": 1}')
+    assert P.files_digest([f]) != first
 
 
 if __name__ == '__main__':
