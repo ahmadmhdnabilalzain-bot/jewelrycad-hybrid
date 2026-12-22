@@ -145,6 +145,22 @@ def test_floating_head(tmp):
     assert '27.000 mm3' in rep.failing[0].where, rep.failing[0]
 
 
+def test_every_kind_of_piece(tmp):
+    """The gate runs on what is no ring: no finger size, no band; a chain of links must say how many bodies it is."""
+    bangle, drop = band(r=30.0), m3d.Manifold.sphere(4.0, 96)
+    for kind, man in (('bracelet', bangle), ('pendant', drop), ('necklace', drop)):
+        rep = gate(deliver(tmp, man, name=kind), expected(man, category=kind))
+        assert rep.passed, rep.text()
+        assert not {'ring.size', 'band.thickness'} & {r.name for r in rep.results}
+    links = m3d.Manifold.batch_boolean([drop.translate([10 * k, 0, 0]) for k in range(5)], m3d.OpType.Add)
+    files = deliver(tmp, links, name='links')
+    assert gate(files, expected(links, category='bracelet', bodies=5)).passed
+    fails(gate(files, expected(links, category='bracelet', bodies=6)), 'bodies')
+    rep = gate(files, expected(links, category='bracelet', bodies=None))
+    fails(rep, 'bodies')
+    assert 'nobody declared' in rep.text(), rep.text()
+
+
 def test_one_earring_of_a_pair_missing(tmp):
     one = m3d.Manifold.sphere(4.0, 96)
     fails(gate(deliver(tmp, one), expected(one, category='earring', bodies=2)), 'bodies')
