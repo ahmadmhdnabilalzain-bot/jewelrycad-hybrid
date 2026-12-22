@@ -1,0 +1,39 @@
+{
+ "castable": true,
+ "failing": [],
+ "notes": [
+  "casting: flow: 3 masses need their own feeder (0 severe); 30 abrupt thick-to-thin steps"
+ ],
+ "grams": 3.908,
+ "findings": [
+  "bought: jump ring 1.9 x 0.6 mm, 18k rose",
+  "bought: cable chain 18k rose, links 2.9 x 1.8 mm, wire 0.48 mm (the part in the photo)",
+  "white rhodium plate: the bezel, a zone of the casting, not a separate part"
+ ],
+ "remarks": [
+  "Bezel: rhodium-plate white after setting, mask the rose key (3DM: Findings, white rhodium plate).",
+  "Chain and jump ring are bought in 18k rose; the 3DM shows the chain only as far as the photo does."
+ ],
+ "faces": 185382,
+ "size_mm": [
+  13.02,
+  39.04,
+  5.5
+ ],
+ "files": {
+  "stl": "neck10010_piece_18R_v1_mm.stl",
+  "3dm": "neck10010.3dm",
+  "pdf": "neck10010_spec.pdf",
+  "manifest": "neck10010_manifest.json"
+ },
+ "judged": {
+  "by": "by hand, not the product's judge",
+  "same_piece": false,
+  "worst_difference": "head fretwork reads as flat, hard-edged strips where the photo shows rounded, layered wire; chain links smaller and squarer",
+  "other": [
+   "stone reads flat",
+   "loop is a plain torus, photo has a ridged double rim",
+   "dark seam where the bit meets the shaft"
+  ]
+ }
+}

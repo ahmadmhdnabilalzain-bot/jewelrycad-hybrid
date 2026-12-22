@@ -95,12 +95,13 @@ def photo_mask(photo) -> np.ndarray:
     return np.asarray(im.getchannel('A')) > 128
 
 
-def facing(size_px, mm_per_px: float, centre_px, tilt_deg=(0.0, 0.0)) -> Camera:
-    """A piece photographed flat (pendant, earring, brooch): its face (+Z) towards a distant lens, turned by `tilt_deg`
-    about the photo's horizontal and vertical axes."""
+def facing(size_px, mm_per_px: float, centre_px, tilt_deg=(0.0, 0.0), dist: float = 2000.0) -> Camera:
+    """A piece photographed flat (pendant, earring, brooch): its face (+Z) towards the lens, turned by `tilt_deg`:
+    leaning towards the photo's foot, then turned on its own upright (+Y stays upright in the photo). dist: mm to the
+    lens; a near lens looks onto a long piece's far end at another angle than onto its middle (neck10010: 2 degrees on
+    the head, 8 on the bit)."""
     from scipy.spatial.transform import Rotation
-    rot = Rotation.from_euler('xy', tilt_deg, degrees=True).as_matrix()
-    dist = 2000.0
+    rot = Rotation.from_euler('yx', tilt_deg[::-1], degrees=True).as_matrix()
     return Camera(rot, dist, dist / mm_per_px, float(centre_px[0]), float(centre_px[1]), int(size_px[0]), int(size_px[1]))
 
 

@@ -7,12 +7,14 @@ from __future__ import annotations
 import sys
 import tempfile
 
+import manifold3d
 import numpy as np
 from PIL import Image
 
 import export
 import seats
-from bench import camera, checklist, look, rods, trace, wires
+from bench import camera, checklist, look, rods, straps, trace, wires
+from cad import pendant_hang
 
 BORE = 17.35
 BAND = wires.RingBand(BORE, width=1.6, thickness=1.3)
@@ -218,6 +220,73 @@ def test_a_bracelet_is_signed_off_only_with_links_that_hold():
     assert any('comes away' in f for f in loose), loose
     assert 'not measured' in checklist.assembly_failures(order, None)[0]
     assert checklist.assembly_failures(checklist.Order('bracelet', bangle=True), None) == []
+
+
+def pendant(x: float = 0.0):
+    """A plain plate with a loop, its weight `x` mm beside the loop."""
+    hung = pendant_hang.hang(manifold3d.Manifold.cube([10, 12, 1.5], True), 'fixed', plane='face', chain_width=1.0)
+    more = manifold3d.Manifold.cube([4, 4, 6], True).translate([x, -3, 0])
+    return hung.metal + more, tuple(hung.dims['centre'])
+
+
+def test_a_pendant_that_hangs_askew_or_takes_no_chain_is_stopped():
+    metal, at = pendant()
+    mesh = seats.manifold_to_trimesh
+    with tempfile.TemporaryDirectory() as d:
+        order = {'kind': 'pendant', 'design': 'plate'}
+        good = checklist.sign_off(mesh(metal), [], checklist.Order(**order, bail=checklist.Bail(at, 'Z', 1.0)), f'{d}/good')
+        assert good['castable'], good['failing']
+        unknown = checklist.sign_off(mesh(metal), [], checklist.Order(**order), f'{d}/unknown')
+        assert not unknown['castable'] and any('not measured' in f for f in unknown['failing']), unknown['failing']
+        askew, at = pendant(4.0)
+        tilted = checklist.sign_off(mesh(askew), [], checklist.Order(**order, bail=checklist.Bail(at, 'Z', 1.0)), f'{d}/askew')
+        assert not tilted['castable'] and any('pendant.tilt' in f for f in tilted['failing']), tilted['failing']
+    thick = checklist.check_bail(mesh(metal), checklist.Bail(at, 'Z', 2.6))
+    assert any('pendant.chain' in f for f in thick), thick
+    cut = metal - manifold3d.Manifold.cube([9, 1.2, 9]).translate([0, at[1] - .6, -4])
+    assert any('falls out' in f for f in checklist.check_bail(mesh(cut), checklist.Bail(at, 'Z', 1.0)))
+
+
+def test_a_strap_keeps_its_corners_and_its_section():
+    side, w, h = 6.0, .8, 1.2
+    square = [(-side / 2, -side / 2), (side / 2, -side / 2), (side / 2, side / 2), (-side / 2, side / 2)]
+    ring = straps.strap(square, straps.bevelled(w, h, bevel=.15), closed=True)
+    assert ring.genus() == 1 and np.allclose(np.ptp(np.reshape(ring.bounding_box(), (2, 3)), 0), (side + w, side + w, h), atol=1e-5)
+    assert abs(ring.volume() - 4 * side * (w * h - .15 ** 2)) < 1e-3, ring.volume()
+    bar = straps.strap([(0, 0), (3, 0)], straps.bevelled(w, h, bevel=.15))
+    assert abs(bar.volume() - 3 * (w * h - .15 ** 2)) < 1e-3, bar.volume()
+    domed = straps.lift(ring, straps.dome(5, 1.0))
+    assert domed.status() == manifold3d.Error.NoError and domed.bounding_box()[5] > .6
+
+
+def test_a_cable_chain_hangs_together_and_no_link_cuts_another():
+    length, width, wire = 2.9, 1.75, .5
+    links = straps.cable([(1.85 * i, .1 * i, 0) for i in range(5)], length, width, wire)
+    assert np.allclose(np.ptp(np.reshape(links[0].bounding_box(), (2, 3)), 0)[2], wire, atol=.01), 'the first link lies flat'
+    for a, b in zip(links[:-1], links[1:]):
+        assert (a ^ b).volume() < 1e-4, 'two links cut each other'
+        assert (a.hull() ^ b.hull()).volume() > .01, 'the links do not reach into each other'
+
+
+def test_a_turned_stem_is_read_back_from_its_photo_without_pixel_rings():
+    y = np.linspace(-10, 10, 400)
+    r = 1.2 + .004 * y ** 2 + .35 * np.exp(-((y - 4) / .5) ** 2)
+    cam = camera.facing((900, 900), .044, (450, 450), (3.0, 12.0), 200.0)
+    fine = look.silhouette(cam, seats.manifold_to_trimesh(straps.turned(np.stack([y, r], 1))), 7200)
+    photo = np.zeros((900, 900, 4), np.uint8)
+    photo[fine.reshape(900, 8, 900, 8).mean((1, 3)) > .5] = 255
+    got = straps.read_profile(Image.fromarray(photo), cam, (9, -9), 'left')
+    off = got[:, 1] - np.interp(got[:, 0], y, r)
+    assert np.abs(off).max() < .03, f'{np.abs(off).max():.3f} mm off'
+    sweep = got[got[:, 0] < 1, 1]
+    turns = np.sum(np.diff(np.sign(np.diff(sweep))) != 0)
+    assert turns <= 3, f'{turns} rings on a plain sweep'
+
+
+def test_a_near_lens_sees_a_long_piece_upright():
+    cam = camera.facing((900, 900), .05, (450, 450), (5.0, 13.0), 150.0)
+    px = cam.project(np.array([[0, 0, 0], [0, 12.0, 0], [0, -12.0, 0], [0, 0, 2.0]]))[0]
+    assert np.allclose(px[:3, 0], 450) and px[3, 0] > 455 and px[3, 1] > 452, px
 
 
 if __name__ == '__main__':

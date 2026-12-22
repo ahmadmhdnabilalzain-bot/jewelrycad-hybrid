@@ -94,11 +94,16 @@ def unpack(folder: Path) -> Piece:
     known = {f.name for f in fields(export.Stone)}
     stones = [export.Stone(**{k: tuple(v) if isinstance(v, list) else v for k, v in s.items() if k in known})
               for s in facts['stones']]
-    cam, order = facts['camera'], checklist.Order(**facts['order'])
+    cam, order = facts['camera'], _order(facts['order'])
     order = replace(order, design=re.sub(r'[^A-Za-z0-9-]', '_', order.design)[:40] or 'design')      # becomes a file name
     return Piece(metal, stones, order, Camera(**{**cam, 'rot': np.array(cam['rot'], float)}),
                  [final_check.ReadStones(**s) for s in facts['photo_stones']], assembly=linked or None,
                  poses=tuple(np.array(p, float) for p in facts['poses']), **named)
+
+
+def _order(facts: dict) -> checklist.Order:
+    hung = facts.get('bail')
+    return checklist.Order(**facts | {'bail': hung and checklist.Bail(**hung | {'centre': tuple(hung['centre'])})})
 
 
 def order_differences(asked: dict, built: checklist.Order) -> list[str]:
