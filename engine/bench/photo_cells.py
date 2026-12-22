@@ -1,6 +1,7 @@
 """Enamel cells taken straight from the photo, and rows of struck beads: what a generated form melts.
 
     stripes = stripe_mask(rgba)                                        # dark enamel on gold, or draw your own mask
+    masks = colour_masks(rgb, ENAMEL_HUES, within=piece_mask)          # coloured enamel on gold, one mask per colour
     mm = signed_mm(stripes, cam, wall=0.45, least=0.35)                # cells no thinner than `least`, walls of `wall`
     clay, fill = cut_cells(clay, cam, mm, depth=0.5, keep=in_shank)    # flat-floored cells, and what fills them
     metal, fill = exact_cells(metal, solid, cam, mm, depth=0.35, spare=(liner,))   # crisp edges, on the finished mesh
@@ -17,7 +18,7 @@ import numpy as np
 import repair
 import trimesh
 from scipy import ndimage
-from skimage import measure
+from skimage import color, measure
 
 from .camera import Camera
 from .clay import Clay, Line, _from_mesh, _moved, _near_surface, _unit
@@ -29,6 +30,13 @@ WEB_STEP = 0.1           # mm: the grid the webs are looked for on
 WEB_PASSES = 3
 FILL_GAP = 0.01          # mm the fill stays off its cell, so that the two meshes never share skin
 BEAD_SINK = 0.35         # share of a bead's diameter below the skin: it stands proud and casts as one with the metal
+# name: ((hue from, hue to) in turns, least saturation). Read on ONE Met museum photo of an enamelled pendant: check them
+# over your own photo. Yellow enamel is not here: it cannot be told from gold by hue.
+ENAMEL_HUES: dict[str, tuple[tuple[float, float], float]] = {
+    'enamel_green': ((0.18, 0.48), 0.30),
+    'enamel_red': ((0.90, 0.035), 0.32),       # wraps round 0
+    'enamel_blue': ((0.52, 0.75), 0.10),
+}
 
 
 def stripe_mask(rgba: np.ndarray, value: int = 85, grey_value: int = 120, grey_spread: int = 35,
@@ -43,6 +51,26 @@ def stripe_mask(rgba: np.ndarray, value: int = 85, grey_value: int = 120, grey_s
     lab, _ = ndimage.label(ndimage.binary_opening(dark))
     big = np.flatnonzero(np.bincount(lab.ravel()) >= least_px)
     return np.isin(lab, big[big > 0])
+
+
+def colour_masks(rgb: np.ndarray, colours: dict[str, tuple[tuple[float, float], float]],
+                 within: np.ndarray | None = None) -> dict[str, np.ndarray]:
+    """Coloured enamel on a gold piece, one mask per name of `colours` (as ENAMEL_HUES; a hue range whose start is above
+    its end wraps round 0). rgb: (h, w, 3) uint8. within: where the piece is. Look at the result over the photo."""
+    if rgb.ndim != 3 or rgb.shape[2] != 3 or rgb.dtype != np.uint8:
+        raise ValueError(f'colour masks: the picture must be (h, w, 3) uint8, got {rgb.shape} {rgb.dtype}')
+    if within is not None and within.shape != rgb.shape[:2]:
+        raise ValueError(f'colour masks: `within` is {within.shape}, the picture is {rgb.shape[:2]}')
+    hsv = color.rgb2hsv(ndimage.gaussian_filter(rgb / 255.0, (1, 1, 0)))
+    hue, saturation = hsv[..., 0], hsv[..., 1]
+    out = {}
+    for name, ((start, end), least) in colours.items():
+        if not all(0 <= v <= 1 for v in (start, end, least)):
+            raise ValueError(f'colour masks: {name}: hues {start}, {end} and least saturation {least} must lie in 0 to 1')
+        in_range = (hue >= start) & (hue <= end) if start <= end else (hue >= start) | (hue <= end)
+        found = ndimage.binary_opening(in_range & (saturation >= least))
+        out[name] = found if within is None else found & within.astype(bool)
+    return out
 
 
 def _disk(radius_px: float) -> np.ndarray:
@@ -116,7 +144,7 @@ def outlines(mm: np.ndarray, px_per_mm: float, smooth_mm: float = 0.06, pitch_mm
     return out
 
 
-def _prisms(curves: list[np.ndarray], cam: Camera, near: float, far: float) -> m3d.Manifold:
+def prisms(curves: list[np.ndarray], cam: Camera, near: float, far: float) -> m3d.Manifold:
     """The curves carried along the camera's rays, between `near` and `far` mm from the lens."""
     flat = m3d.CrossSection([c.tolist() for c in curves], m3d.FillRule.EvenOdd)
 
@@ -167,7 +195,7 @@ def exact_cells(metal: trimesh.Trimesh, clay: Clay, cam: Camera, mm: np.ndarray,
     lo, hi = clay.bounds
     corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
     along = (corners - cam.dist * cam.rot[2]) @ axis
-    pockets = _prisms(curves, cam, float(along.min()) - 1.0, float(along.max()) + 1.0)
+    pockets = prisms(curves, cam, float(along.min()) - 1.0, float(along.max()) + 1.0)
 
     half = (depth + leave) / 2
     thick = ndimage.distance_transform_edt(clay.field >= -half) * clay.step - half - 3 * clay.step

@@ -62,9 +62,9 @@ def test_no_sketch_needed_when_every_part_has_a_builder():
     """The sketch service is down: a ring the exact CAD builds whole goes on from its reading, any other piece stops."""
     import design_spec as D
     readings = json.loads((ROOT / 'analysis' / 'understanding' / 'readings.json').read_text())['readings']
-    spec = {k: D.finalize(D.from_dict(json.loads(json.dumps(readings[k]['spec'])))) for k in ('ring021', 'rg158', 'gpd0006')}
+    spec = {k: D.finalize(D.from_dict(json.loads(json.dumps(readings[k]['spec'])))) for k in ('ring021', 'stark', 'gpd0006')}
     assert job.designs_without_sketch(spec['ring021'], 17.32, '18k', 'cz')
-    assert not job.designs_without_sketch(spec['rg158'], 17.32, '18k', 'cz')    # crossover and swirl: no builder yet
+    assert not job.designs_without_sketch(spec['stark'], 17.32, '18k', 'cz')    # a sculpted wolf's head: no builder
     assert not job.designs_without_sketch(spec['gpd0006'], None, '18k', 'cz') and not job.designs_without_sketch(None, 17, '18k', 'cz')
     steps = job.Steps()
     for alone in (True, False):
@@ -73,6 +73,21 @@ def test_no_sketch_needed_when_every_part_has_a_builder():
             assert alone and got is None and steps.records[-1]['status'] == 'failed'
         except RuntimeError:
             assert not alone, 'a covered ring stopped for want of a sketch'
+
+
+test_no_sketch_needed_when_every_part_has_a_builder()
+def test_a_brooch_is_refused_before_anything_is_paid():
+    from types import SimpleNamespace as NS
+    job.refuse_without_fittings(NS(piece=NS(category='pendant', type='pendant.charm')))
+    try:
+        job.refuse_without_fittings(NS(piece=NS(category='pendant', type='brooch.pin')))
+    except RuntimeError as e:
+        assert 'pin and a catch' in str(e), e
+    else:
+        raise AssertionError('a brooch would be cast with a bail')
+
+
+test_a_brooch_is_refused_before_anything_is_paid()
 
 
 def test_full_cad_never_falls_back():

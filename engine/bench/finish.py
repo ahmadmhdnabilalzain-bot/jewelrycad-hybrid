@@ -40,6 +40,7 @@ ENAMEL = {'black': (.006, .006, .007), 'white': (.80, .79, .76), 'red': (.36, .0
           'painted': (.16, .33, .66)}                                     # tones that run: the mesh carries its own vertex colours
 SEEN_THROUGH = library.GEM_COLOUR_MM          # mm of stone behind a facet's colour: its own depth, matched by eye
 LAID_IN = 0.02                                # a fill may share this much of its volume with the metal (facets)
+TOUCH_MM = 0.2                                # a fill this far or farther from the metal and every finding is loose
 
 
 def material(name: str) -> dict:
@@ -87,19 +88,46 @@ def plating_lines(plated) -> list[str]:
             f'{name.replace("_", " ")} plate: {n} area(s), mask the rest; see the picture' for name, n in count.items()]
 
 
-def fill_problems(metal: trimesh.Trimesh, fills) -> list[str]:
+def _finding_solid(name: str, mesh: trimesh.Trimesh):
+    import seats
+    try:
+        return seats.trimesh_to_manifold(mesh)
+    except ValueError as e:
+        raise ValueError(f'fill check: finding {name} ({len(mesh.faces)} faces): {e}') from e
+
+
+def _held_findings(metal_solid, findings) -> tuple[list, list[str]]:
+    """(solids of the bought parts that hang together with the metal, names of those that float). A part is held when it
+    touches the metal or another held part, so a chain of bought parts counts and a loose one holds nothing."""
+    loose = [(name, _finding_solid(name, mesh)) for name, mesh in findings]
+    held, reach = [], [metal_solid]
+    while reach:
+        holder = reach.pop()
+        touching = [f for f in loose if f[1].min_gap(holder, TOUCH_MM) < TOUCH_MM]
+        loose = [f for f in loose if f not in touching]
+        held += [solid for _, solid in touching]
+        reach += [solid for _, solid in touching]
+    return held, [name for name, _ in loose]
+
+
+def fill_problems(metal: trimesh.Trimesh, fills, findings=()) -> list[str]:
+    """What is wrong with the fills. findings: bought parts in place, (name, mesh): a fill that touches one is held, if
+    that part is itself held by the metal (directly or through other bought parts)."""
     import seats
     if not len(fills):
         return []
     solid, out = seats.trimesh_to_manifold(metal), []
+    held, floating = _held_findings(solid, findings)
+    holders = [solid, *held]
     for name, mesh in fills:
         material(name)                                                        # an unknown name raises here
         body = seats.trimesh_to_manifold(mesh)
         shared = (body ^ solid).volume() / max(body.volume(), 1e-9)
         if shared > LAID_IN:
             out.append(f'fill {name}: {100 * shared:.0f} % of it lies in solid metal: cut its cell first')
-        elif body.min_gap(solid, 0.2) >= 0.2:
-            out.append(f'fill {name}: touches no metal')
+        elif all(body.min_gap(holder, TOUCH_MM) >= TOUCH_MM for holder in holders):
+            loose = f' (not counted, they float themselves: {", ".join(floating)})' if floating else ''
+            out.append(f'fill {name}: touches no metal and no finding within {TOUCH_MM} mm{loose}')
     return out
 
 

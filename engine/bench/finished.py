@@ -2,13 +2,16 @@
 
     from bench import finished
     finished.most_like('ring', {'pave.bead_set', 'motif.serpent'}, without=('the_piece_under_exam',))
-    python -m bench.finished        # the score of the hard set
+    python -m bench.finished        # the score of the hard set and of the museum pieces (met*)
+    python -m bench.finished --public      # every other piece, one row each, from its sign_off.json
 
 Nothing is listed here by hand. A folder with NOTES.md or sign_off.json is a piece; its family, parts, tools and skills
 are read from NOTES.md, sign_off.json and its python files each time, so a new piece is found by itself.
 The verdict is only the card reading in sign_off.json's "judged" block (bench.judging.record). A verdict in the notes, or
 by hand ("hand_verdict"), does not count. A sign-off marked "withdrawn" counts for nothing until the piece is signed again,
 which writes sign_off.json anew.
+A pair signed one side at a time has "standard left"/"standard right" (and "lightweight left"/"lightweight right"): a
+version is castable only when both sides are.
 The words matched are those of bench.vocabulary; ELEMENT_WORDS adds only what cannot be derived from a term's name.
 """
 from __future__ import annotations
@@ -17,6 +20,7 @@ import ast
 import json
 import math
 import re
+import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -308,12 +312,33 @@ def _skills(tools: tuple[str, ...], texts: list[str]) -> tuple[str, ...]:
 
 # ---- the verdict and what was hard ------------------------------------------------------------------------------------
 
+def _flag(value: object, field: str, folder: Path) -> bool | None:
+    if value is not None and not isinstance(value, bool):
+        raise ValueError(f'{folder / "sign_off.json"}: {field} is {value!r}, not true or false')
+    return value
+
+
+def _pair_castable(data: dict, version: str, folder: Path) -> bool | None:
+    """Whether both sides of a pair ("<version> left", "<version> right") are castable; None if signed as no pair."""
+    fields = [f'{version} {side}' for side in ('left', 'right')]
+    if not any(field in data for field in fields):
+        return None
+    signed = []
+    for field in fields:
+        side = data.get(field)
+        if side is not None and not isinstance(side, dict):
+            raise ValueError(f'{folder / "sign_off.json"}: {field} is {side!r}, expected an object')
+        signed.append(_flag((side or {}).get('castable'), f'{field}.castable', folder))
+    return all(value is True for value in signed)
+
+
 def _castable(data: dict, folder: Path) -> bool | None:
+    """The standard version; for a pair, both sides and no top-level "castable": false."""
     standard = data.get('standard')
     value = data.get('castable', standard.get('castable') if isinstance(standard, dict) else None)
-    if value is not None and not isinstance(value, bool):
-        raise ValueError(f'{folder / "sign_off.json"}: castable is {value!r}, not true or false')
-    return value
+    value = _flag(value, 'castable', folder)
+    pair = _pair_castable(data, 'standard', folder)
+    return value if pair is None else pair and value is not False
 
 
 def _grams(data: dict, folder: Path) -> float | None:
@@ -462,7 +487,7 @@ def most_like(family: str, elements: set[str], without: tuple[str, ...] = (), n:
     return [*_passed_order(passed, family, pieces), *_lesson(others, family, pieces)][:n]
 
 
-# ---- the score of the hard set ----------------------------------------------------------------------------------------
+# ---- the score of the set we answer for: the hard set and the museum pieces -------------------------------------
 
 DONE, CASTABLE_ONLY, NOT_SIGNED = 'done', 'castable only', 'not signed'
 
@@ -474,9 +499,17 @@ def _hard_set() -> list[str]:
     return ids
 
 
+def _museum_set() -> list[str]:
+    return sorted(f.name for f in PIECES.glob('met*') if f.is_dir())
+
+
 def _both_weights(piece: Finished) -> bool:
     """agent/EXAM.md asks for standard and lightweight; brief 21 lets the reason why not stand for the second."""
-    data, _ = _sign_off(PIECES / piece.id)
+    folder = PIECES / piece.id
+    data, _ = _sign_off(folder)
+    pair = _pair_castable(data, 'lightweight', folder)
+    if pair is not None:
+        return pair
     light = data.get('lightweight')
     if isinstance(light, dict):
         return light.get('castable') is True
@@ -491,17 +524,81 @@ def _standing(piece: Finished | None) -> str:
     return DONE if piece.judged == 'same piece' and _both_weights(piece) else CASTABLE_ONLY
 
 
-def hard_set_score() -> dict[str, list[str]]:
-    """The ids of the hard set under done, castable only and not signed (no sign-off, not castable or withdrawn)."""
+def _score(names: list[str]) -> dict[str, list[str]]:
+    """The names under done, castable only and not signed (no sign-off, not castable or withdrawn)."""
     pieces = {p.id: p for p in index()}
     score = {DONE: [], CASTABLE_ONLY: [], NOT_SIGNED: []}
-    for name in _hard_set():
+    for name in names:
         score[_standing(pieces.get(name))].append(name)
     return score
 
 
-if __name__ == '__main__':          # python -m bench.finished
-    found = hard_set_score()
-    print(f'hard set (bench-complex-v1): {sum(map(len, found.values()))} pieces')
-    for standing, names in found.items():
-        print(f'{standing:14}{len(names):3}  {" ".join(names)}')
+def hard_set_score() -> dict[str, list[str]]:
+    return _score(_hard_set())
+
+
+def museum_score() -> dict[str, list[str]]:
+    return _score(_museum_set())
+
+
+def score_table() -> str:
+    """One table of both; a museum piece is marked "(museum)"."""
+    hard, museum = hard_set_score(), museum_score()
+    counts = [sum(map(len, score.values())) for score in (hard, museum)]
+    rows = [f'hard set (bench-complex-v1): {counts[0]} pieces; museum pieces: {counts[1]}']
+    for standing, names in hard.items():
+        said = [*names, *(f'{name} (museum)' for name in museum[standing])]
+        rows.append(f'{standing:14}{len(said):3}  {"  ".join(said)}')
+    return '\n'.join(rows)
+
+
+# ---- the other pieces: one row each, read from their records ---------------------------------------------------------
+
+PUBLIC_HEAD = ('| piece | standing | castable | standard g | lightweight g | printers | casters | card | signed | worst |\n'
+               '|---|---|---|---|---|---|---|---|---|---|')
+
+
+def public_ids() -> list[str]:
+    """Every piece that is neither in the hard set nor a museum piece."""
+    scored = {*_hard_set(), *_museum_set()}
+    return [p.id for p in index() if p.id not in scored]
+
+
+def _makers(data: dict, group: str) -> str:
+    answers = (data.get('machines') or {}).get(group)
+    if not answers:
+        return '-'
+    said = [a['answer'] if isinstance(a, dict) else a for a in answers.values()]       # an old record holds the word
+    return f"{said.count('yes')}/{len(said)}"
+
+
+def _lighter(data: dict) -> str:
+    light = data.get('lightweight')
+    if isinstance(light, dict) and light.get('castable') is True:
+        return f"{light['grams']:g}"
+    return 'none safe' if data.get('lightweight_reason') else 'not signed'
+
+
+def _public_row(piece: Finished) -> str:
+    data, _ = _sign_off(PIECES / piece.id)
+    judged = data.get('judged') if piece.judged != 'not judged by the card' else None
+    cells = [piece.id, _standing(piece), 'withdrawn' if piece.withdrawn else {True: 'yes', False: 'no'}.get(piece.castable, '-'),
+             f'{piece.grams:g}' if piece.grams else '-', _lighter(data), _makers(data, 'printers'),
+             _makers(data, 'casters'), f"{judged['yes']}/{judged['of']}" if judged else '-',
+             'yes' if 'machines' in data else 'old record',
+             str((judged or {}).get('worst') or (data.get('failing') or ['-'])[0])]
+    return '| ' + ' | '.join(c.replace('|', '/').replace('\n', ' ')[:110] for c in cells) + ' |'
+
+
+def public_table() -> str:
+    pieces = {p.id: p for p in index()}
+    names = public_ids()
+    score = _score(names)
+    counts = ', '.join(f'{standing} {len(found)}' for standing, found in score.items())
+    return '\n'.join([f'public pieces: {len(names)}; {counts}', '', PUBLIC_HEAD, *(_public_row(pieces[n]) for n in names)])
+
+
+if __name__ == '__main__':          # python -m bench.finished [--public]
+    if sys.argv[1:] not in ([], ['--public']):
+        raise SystemExit('usage: python -m bench.finished [--public]')
+    print(public_table() if sys.argv[1:] else score_table())

@@ -8,3 +8,5 @@
 8. Looks wrong: box faces are plain, the photo's are granulated; wells are round and shallow, the photo's are deep with rounded corners; the rope reads thin and weakly twisted; stones 1 and 4 still sit too low.
 9. Looks wrong: the engine's 7 mm square collars at hinge and clasp are bigger than the photo's; the star-shaped safety catch is missing (a plain eye stands there), no safety chain, no seam detail.
 10. Weight 44.5 g in 18k, heavy for this bangle. HINGED_ROPE = 4.8 "N7's tube" stands in engine/cad/bracelets/bangle.py and was seen while reading; it was not used.
+
+**Scoreboard:** castable NO (44.53 g standard, - g lightweight, printers 4/10, casters 10/10); same piece 0/3 by the card; worst: box faces: flat slab, photo has raised granular frames; no room for claws; 27 masses need feeders.

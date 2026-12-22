@@ -9,11 +9,17 @@
 9. Also differs: corner heads busier than the original's smooth knobs; eyes and cap of the human heads; beasts measured on view sf48-154-10a only (bench.face: mouth and neck creases found, up to 0.5 mm off).
 10. Not in sets/known.yaml yet, so tools/bench_exam.py has no photo row for it. Round 2 is not judged: no 'judged' entry in sign_off.json; next is agent/JUDGE.md with 3 fresh readers.
 
-## Next (2026-12-22 20:45 UTC, round 2, helper of session 16)
+## Next (after the round 2 judging, 2026-12-22)
 
-- **Last tally** (round 1, `agent/JUDGE.md`): 0 of 3. Round 2 is **signed off castable in both weights** and not yet judged.
-- **Named wrong in round 1, what was done:** beasts remade (necks half 0.76-1.16 mm, blunt heads with brow, eye, jaw, chevrons every 1.0 mm; bench.face on sf48-154-10a); hooked open U curls 0.9-1.2 mm thick; 23 through piercings; feather ribs and graver strokes on the floor; sunk, textured scroll fields; lighter saltires; bolder frame; liner behind the head 5.8 mm wide.
-- **Tried and failed:** tube necks of half 1.3 with a long down-turned snout (read as caterpillars with horns); flat dragon floor (read as large empty openings). warp.move not used: it moves clay, this build is strokes.
-- **Fixed on the merged base:** the lightweight refusal "overlap 0.375 mm3 at (-10.93, 4.40, 7.27)" (a ray-lattice artefact) did not recur.
-- **Next step:** `judging.pack` on sf48-154-10b and 3 fresh readers. If the centre fails: mass the diagonal straps wider (now half 0.75-1.08 mm) and raise the wing ribs (now top z 11.95, frame top 13.3).
-- **Running:** nothing. Run: `uv run python agent/pieces/met450957/build.py <photo folder> <out folder>` (~40 min); JEWELRY_BPY_PYTHON must point at a Python with bpy; the four photos are the object's Open Access images.
+- **Last tally** (round 2, `agent/JUDGE.md`): 0 of 3. Signed castable both versions: 32.72 g standard, 29.43 g lightweight, 30.34 x 23.46 x 27.4 mm (catalogue 28.6 x 22.2 x 28.6).
+- **Main WRONG, 3 of 3:** face scrollwork (faint, fields read flat; wanted bold raised S-scrolls in every field); shoulder beasts (thin smooth hoops plus separate balls; wanted one massed carved beast per side, curled pointed tip, textured, tight to the head).
+- **Main WRONG, 2 of 3:** corner knobs (round 2 made them animal heads; the photo has plain smooth domes: go back to smooth knobs); quatrefoil frame (far too wide and ribbed; wanted a slim moulding with fine nicks).
+- **Minor:** piercings must read as clean round holes (remove the comb texture behind them); a band arc shows above the head (the photo has none: check ring pose and hoop height); the extra tab on the bottom edge goes; top-edge boss small and plain.
+- **Weak, not failing:** central knot strands thinner and wirier than the photo.
+- **Next step:** round 3 in this order: smooth corner knobs and remove the tab (cheap), slim frame, bold scrolls, massed beasts, arc. Look at `judging.pack` picture A (camera of sf48-154-10b) before asking readers.
+- **Round 3:** `ELEMENTS.md` (read from the photos only) is written and waits for a fresh reader's check; build from the corrected list, in the order above. `build.py` is unchanged since the round 2 sign-off (32.72 g / 29.43 g). Done needs a castable lightweight version too, or the tool's reason why none is safe.
+- **Running:** nothing.
+- Round 3 (in progress): build.py now follows ELEMENTS.md as corrected: slim traced frame (band .76 mm, ogee tips, spurs), 9 piercings, no feather ribs behind them, scrolls as outlined flat bands, smooth corner domes (no animal heads), 2 flush mounts, massed serpents, main camera refitted to 21 deg tilt (silhouette IoU .852, no band arc).
+- Checked A/C renders (21 deg camera): domes, frame, piercings, no arc OK; scrolls still the weakest (thin outlines, curls small in matt light).
+- Next: read sign-off, copy sign_off.json and sheet.jpg here, rewrite the ten lines above.
+- Running: full sign-off into scratchpad met2/out7 (log met2/out7.log), about 40 min.
