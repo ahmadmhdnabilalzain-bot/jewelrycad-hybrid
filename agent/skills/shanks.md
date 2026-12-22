@@ -39,3 +39,26 @@ upper edges read at the outer radius (ribbon 0.4 mm too tall); two band plates o
 - Build them as one skin: the band's section turns into ovals that widen on one smooth curve up to the rim, the curve
   fitted to the photo's outline. Head, shoulder and band as separate forms were judged not the same piece while the
   engraving already was. A soft worked lip is not a flat face with a chamfer: read which the photo shows.
+
+## Ring size when something hangs into the opening (swivel bezel, box head, low culet)
+
+Tool: `bench.ring_opening.measure([shank, bezel, pins])`, then `check(opening, ordered_mm)`.
+
+1. **The ordered size is the largest round circle that passes straight through the finished ring**, over its full width,
+   with every part in the pose it is worn in. For a swivel bezel: from the foot of the band to the bezel's underside, the
+   bezel lying flat. It is not the shank's own bore, which has to be larger. Trade tolerance: an eighth
+   of a size, 0.10 mm; `final_check` holds the file closer.
+2. **Where that comes from.** Size is the largest circle over the full shank width (`analysis/CONVENTIONS.md` 2). It is
+   read on a round stick where the ring first touches it (Stuller, "How to read a ring mandrel", the tolerance too). GIA
+   ("Accurate Determination of Finger and Ring Sizes", www.gia.edu, the notes on its pictures, read 2026-12-22): whatever
+   stands inside takes size away ("sizing beads ... take up about a half-size of space"); reading the size off the inside
+   diameter needs a perfectly round inside; a stone's tip in the finger hole is "a design flaw".
+   No page found speaks of swivel rings: that a hanging bezel counts like any other metal inside is our conclusion.
+3. **Every pose it can rest in.** A two-faced bezel is worn on both faces: measure both and let the smaller be the size.
+   Turned on edge it hangs lower and the finger does not pass; that is expected, the ring is turned off the finger. Say so
+   in the remarks.
+4. **Do not build in a fit allowance.** With open space beside the finger such a ring sits looser (GIA takes a quarter
+   size or more off when the shank is open 3 to 5 mm at the top), a wide one tighter. That is advice for the order, never
+   an offset in the file (`knowledge/expert/sizing_findings/README.md`, conflict 1). Tell the customer to try a sample.
+5. **Sign-off.** Declare a swivel ring: `Order(.., bodies=2, swivel=True)`; its size check then uses this same circle.
+   An undeclared one fails `band.closed` and `ring.size`, which expect a round hole with band all round.

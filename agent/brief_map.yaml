@@ -49,11 +49,12 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     sizes:
       - 'knowledge/reference/ring_sizes_us.csv#{us}'
       - 'knowledge/expert/design_vocabulary/proportions.yaml#ring_size'
+      - 'agent/skills/shanks.md#Ring size when something hangs into the opening (swivel bezel, box head, low culet)'
     comfort:
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Inside profile'
       - 'agent/CHECKLIST.md#Worn?Ring'
       - 'agent/CHECKLIST.md#Worn?scratches'
-    tools: ['engine/bench/wires.py#finger_hole']
+    tools: ['engine/bench/wires.py#finger_hole', 'engine/bench/ring_opening.py']
   ring.band:
     shank:
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Thin fashion shank'
