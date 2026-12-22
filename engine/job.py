@@ -2035,13 +2035,20 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
                                 required=False, module_name='cad.fit') or (None, None)
     d = steps.run('cad_intent', step_cad_intent, spec, fit, target_id, karat, job_dir, intent, None, stone_type,
                   required=False, module_name='cad.intent')
-    if d is None:
-        return None
-    category = module('cad.categories').of_intent(d)
-    colour_stones(d, spec, stone_type)
-    built = steps.run('cad_build', step_cad_build, d, karat, stones, required=False, module_name='cad.plan')
-    if built is None:
-        return None
+    category = module('cad.categories').of_intent(d) if d else spec.piece.category if spec is not None else 'ring'
+    built = None
+    if d is not None:
+        colour_stones(d, spec, stone_type)
+        built = steps.run('cad_build', step_cad_build, d, karat, stones, required=False, module_name='cad.plan')
+    general = built is None
+    if general:  # a named gap in the exact CAD: the general body builds the whole piece (cad.freeform_piece)
+        F = module('cad.freeform_piece')
+        body = spec is not None and F.is_gap(steps.records) and steps.run(
+            'general_body', F.step_general_body, spec, framed if framed is not None else mesh, d, fit, target_id,
+            karat, {}, lambda c: gem_material(stone_type, c), required=False, module_name='cad.freeform_piece')
+        if not body:
+            return None
+        built = body[0], body[1], cad_stone_rows(body[1], stones), body[2]
     if judge is not None and photo is not None:
         C = module('cad.compare')
         overrides, still = {}, []
@@ -2051,7 +2058,7 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
             if not res:
                 break  # pending (the session answers), skipped or failed: the build stands as it is
             ov, open_, still = res
-            if not still or rnd == C.ROUNDS or not ov or all(overrides.get(k) == v for k, v in ov.items()):
+            if general or not still or rnd == C.ROUNDS or not ov or all(overrides.get(k) == v for k, v in ov.items()):
                 break  # the same ring, the last round, or nothing a correction changes
             overrides.update(ov)
             d2 = steps.run(f'cad_intent_{rnd + 1}', step_cad_intent, spec, fit, target_id, karat, job_dir, None,
@@ -2072,10 +2079,11 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
     # the exact build and the intent's stone count, for the quality gate (engine/cad/quality.py, track G)
     # and the reading and the sketch, for its design-content check (cad.content: is everything the reading asks for
     # built, and as much head as the sketch shows?)
+    expected = sum(g.count for g in spec.stones) if general else module('cad.coverage').expected_stones(d)
     return keep('cad', m), gems, rows, [], [], {'cad_mesh': m, 'category': category,
-                                                'expected_stones': module('cad.coverage').expected_stones(d),
+                                                'expected_stones': expected,
                                                 'reading': spec, 'sketch': mesh, 'reference': framed,
-                                                'claims': claims if d.get('counts') else None}
+                                                'claims': claims if general or d.get('counts') else None}
 
 
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
@@ -2195,7 +2203,9 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         colour = gold_colour or (spec.metal.colour if spec is not None and spec.metal.colour in GOLD_COLOURS
                                  else 'yellow')
         report['order']['gold_colour'] = colour
-        if cad and spec is not None and spec.piece.category not in _need('cad.categories', 'full CAD').BUILDERS:
+        # a kind with no exact builder is built by the general body from a sketch the job already holds (--glb):
+        # without one it stops here by name, before any paid generation
+        if cad and not glbs and spec is not None and spec.piece.category not in _need('cad.categories', 'full CAD').BUILDERS:
             report['cad_escalation'] = {'step': 'cad_intent', 'why': f'no CAD path for a {spec.piece.category}',
                                         'to': 'none (cad_only)', 'no_builder_for': spec.piece.category}
             raise RuntimeError(f'full CAD failed (no mesh fallback): {report["cad_escalation"]}')
