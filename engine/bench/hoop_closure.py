@@ -41,7 +41,7 @@ import findings as F
 import manifold3d as m3d
 import numpy as np
 import seats
-from cad.earring_hoop import PIN_D, SNAP_MM
+from cad.earring_hoop import SNAP_MM
 from joints.base import (
     CLEARANCE,
     HEAD_PLAY,
