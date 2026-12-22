@@ -70,6 +70,34 @@ def test_h3_stones_stand_clear():
     assert rep["pass"], rep["problems"]
 
 
+def test_a_crown_stands_on_pulled_up_shoulders():
+    """ring021's tulip crown: the shoulders run straight up into it from 30 deg, the finger hole keeps its size and
+    stays free, claws, foot ring and band are one body, and the piece passes the quality gate."""
+    import manifold3d as m3d
+
+    import design_spec as DS
+    import seats
+    from cad import intent as I
+    from cad import quality as Q
+    reading = json.loads((ROOT / "analysis" / "understanding" / "readings.json").read_text())["readings"]["ring021"]
+    r0 = 17.32 / 2
+    d = json.loads(I.design_intent(DS.finalize(DS.from_dict(reading["spec"])), None, id_mm=2 * r0, karat=18,
+                                   stone_type="cz").to_json())
+    asm, rep = plan.build(d, karat=18)
+    m = plan.to_mesh(asm)
+    assert m.is_watertight and len(m.split(only_watertight=False)) == 1
+    metal = seats.trimesh_to_manifold(m)
+    finger = m3d.Manifold.cylinder(40.0, r0 - 0.02, r0 - 0.02, 360, True).rotate([90.0, 0.0, 0.0])
+    assert (metal ^ finger).volume() < 0.01, "metal in the finger hole"
+    V = np.asarray(m.vertices)
+    rad, th = np.hypot(V[:, 0], V[:, 2]), np.degrees(np.abs(np.arctan2(V[:, 0], V[:, 2])))
+    assert abs(rad[th > 35].min() - r0) < 0.03, "the band past the shoulders keeps its size"
+    assert 0.4 < rad[th < 4].min() - r0 < 1.5, "an open arch under the head"
+    gate, rec = Q.step_quality(m, [g.to_export() for g in asm.stones()], "ring", 18, None, None, None, None,
+                               len(d["stones"]))
+    assert rec["verdict"] == "pass", rec
+
+
 def test_shoulder_flare():
     """A low bezel (its cup into the band) wider than a thin band: the shoulders flare to the cup's width at the head
     (no bare cup wall seen from the front) and taper back to the band's own width; one cast body."""
@@ -239,6 +267,7 @@ if __name__ == "__main__":
     test_a_turned_cluster_keeps_its_stones_out_of_the_metal()
     test_shoulders_rise_in_one_crest()
     test_shoulder_flare()
+    test_a_crown_stands_on_pulled_up_shoulders()
     test_h3_motif()
     test_h3_stones_stand_clear()
     print("PASS")
