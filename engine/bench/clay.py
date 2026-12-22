@@ -44,6 +44,7 @@ LEFT_MM = 0.6                # metal left under a cut: designers' skin on figure
 MAX_ASPECT = 1.0             # depth / width of a cut or a ridge that casts: rules_casting_design.csv CD-039
 MIN_CELLS_WIDE = 3           # a stroke narrower than this many steps is not drawn by the grid
 JUMP_MM = 0.5                # neighbouring points of a traced line further apart than this lie on two surfaces
+TUNE_PX = 400                # the outlines are compared at this size
 MISS_MM = 1.0                # a click further off than this after the fit is a wrong click, or clay of another shape
 HOLE_WEIGHT = 10.0           # 0.1 mm off the finger hole costs as much as 1 mm at a click: the hole is ordered, not seen
 NARROWEST = 5                # percentile of the hole's skin that the finger touches: lumps of noise reach further in
@@ -382,6 +383,99 @@ def _starts(hole: Hole | None) -> list[Rotation]:
         onto, _ = Rotation.align_vectors([[0, way, 0]], [hole.axis])
         out += [Rotation.from_euler('y', a, degrees=True) * onto for a in range(0, 360, 30)]
     return out
+
+
+def stand(sketch: Sketch, hole: Hole, bore_mm: float, head) -> Pose:
+    """The sketch in the piece's frame from its finger hole alone: ordered size, finger axis +Y, `head` (a place on the
+    sketch) over +Z. For `find_camera`, where no band can be read off the photo."""
+    scale = bore_mm / 2 / hole.radius
+    up = np.asarray(head, float) - hole.centre
+    up = _unit(up - (up @ hole.axis) * hole.axis)
+    rot = np.stack([np.cross(hole.axis, up), hole.axis, up])
+    return Pose(scale, rot, -scale * rot @ hole.centre, np.zeros(0))
+
+
+def find_camera(points_mm, photo_px, size_px) -> tuple[Camera, np.ndarray]:
+    """The photo's camera from places in the piece's frame and the pixels that show them, and each click's miss in mm.
+
+    For a photo that `camera.fit_ring` cannot read (open or strongly flared band) and clay that is true to it. 7 clicks or
+    more, near and far ones: the clay's errors go into the camera, so a miss over 0.3 mm says that it is not true enough."""
+    from scipy.optimize import least_squares
+    p, px = np.asarray(points_mm, float).reshape(-1, 3), np.asarray(photo_px, float).reshape(-1, 2)
+    if len(p) != len(px) or len(p) < 7:
+        raise ValueError(f'{len(p)} places for {len(px)} pixels: a camera needs 7 or more, in the same order')
+    size = float(np.linalg.norm(np.ptp(p, axis=0)))
+    scale = np.linalg.norm(px - px.mean(0), axis=1).mean() / np.linalg.norm(p - p.mean(0), axis=1).mean()
+
+    def camera(x) -> Camera:
+        dist = size * np.exp(x[3])
+        return Camera(Rotation.from_rotvec(x[:3]).as_matrix(), dist, dist * scale * np.exp(x[4]), x[5], x[6], *size_px)
+
+    def miss(x):
+        return ((camera(x).project(p)[0] - px) / scale).ravel()
+    runs = [least_squares(miss, np.r_[r.as_rotvec(), np.log(8), 0, px.mean(0)], loss='soft_l1', f_scale=.3, x_scale=np.r_[np.ones(5), 100, 100],
+                          bounds=(np.r_[[-np.inf] * 3, np.log(1.5), -2, [-np.inf] * 2], np.r_[[np.inf] * 3, np.log(100), 2, [np.inf] * 2]))
+            for r in Rotation.create_group('O')]
+    cam = camera(min(runs, key=lambda r: r.cost).x)
+    return cam, np.linalg.norm(cam.project(p)[0] - px, axis=1) / cam.px_per_mm
+
+
+def tune_camera(clay: Clay, cam: Camera, mask: np.ndarray, points_mm, photo_px) -> Camera:
+    """`find_camera`'s answer drawn onto the photo's outline (camera.photo_mask), the clicks still held. Coarse clay
+    (step 0.1 to 0.15) is fine enough. `cam.overlap` says how well the outlines agree: under 0.93 the clay is another shape."""
+    from scipy.optimize import least_squares
+    mask = np.asarray(mask, bool)
+    k = max(mask.shape) / TUNE_PX
+    h, w = (round(n / k) for n in mask.shape)
+    small = np.asarray(Image.fromarray(mask).resize((w, h)))
+    grid = np.stack(np.meshgrid(np.arange(w) + .5, np.arange(h) + .5), -1).reshape(-1, 2) * k
+    line = np.argwhere(small ^ ndimage.binary_erosion(small))
+    line = line[:: max(len(line) // 600, 1)]
+    p, px = np.asarray(points_mm, float).reshape(-1, 3), np.asarray(photo_px, float).reshape(-1, 2)
+    mm = cam.px_per_mm
+
+    def moved(x) -> Camera:
+        rot, dist = Rotation.from_rotvec(x[:3]).as_matrix() @ cam.rot, cam.dist * np.exp(x[3])
+        return replace(cam, rot=rot, dist=dist, focal=mm * dist * np.exp(x[4]), cx=cam.cx + x[5] * mm, cy=cam.cy + x[6] * mm)
+
+    def seen(c: Camera) -> np.ndarray:
+        return np.isfinite(_hits(clay, c, grid)[:, 0]).reshape(h, w)
+
+    def miss(x):
+        c = moved(x)
+        s = seen(c)
+        if not s.any() or s.all():
+            raise ValueError('the clay does not lie on the photo with this camera: check the clicks given to `find_camera`')
+        off = np.where(s, 1 - ndimage.distance_transform_edt(s), ndimage.distance_transform_edt(~s))    # 0 on its last pixel
+        edge = off[tuple(line.T)] * k / mm
+        click = (c.project(p)[0] - px) / mm
+        return np.r_[edge / np.sqrt(len(edge)), click.ravel() / np.sqrt(len(p))]
+    # solved in shares of the widest move, about 1: least_squares takes its difference steps relative to the value
+    widest = np.array([.5, .5, .5, 3, .5, 9, 9])
+    y = least_squares(lambda y: miss((y - 1) * widest), np.ones(7), loss='soft_l1', f_scale=.05, diff_step=.01,
+                      bounds=(0, 2), max_nfev=15).x
+    x = (y - 1) * widest
+    cam = moved(x)
+    s = seen(cam)
+    return replace(cam, overlap=round(float((s & small).sum() / (s | small).sum()), 4))
+
+
+def bend(sketch: Sketch, pose: Pose, cam: Camera, clay_points, photo_px, hold) -> Sketch:
+    """The sketch pulled gently, across the line of sight, until the clicked places lie under their pixels: a head that
+    leans, a tail too long. hold: places on the sketch that must not move (the shank, the far side); 4 or more."""
+    from scipy.interpolate import RBFInterpolator
+    p, held = np.asarray(clay_points, float).reshape(-1, 3), np.asarray(hold, float).reshape(-1, 3)
+    px = np.asarray(photo_px, float).reshape(-1, 2)
+    if len(p) != len(px) or len(held) < 4:
+        raise ValueError(f'{len(p)} places, {len(px)} pixels, {len(held)} held places: as many pixels as places, 4 or more held')
+    now = pose.place(p)
+    lens, d = cam.rays(px)
+    along = ((now - lens) @ cam.towards_viewer) / (d @ cam.towards_viewer)          # the same depth, under the right pixel
+    pull = (lens + d * along[:, None] - now) @ pose.rot / pose.scale
+    field = RBFInterpolator(np.vstack([p, held]), np.vstack([pull, np.zeros_like(held)]), kernel='thin_plate_spline')
+    v = sketch.mesh.vertices
+    moved = np.concatenate([part + field(part) for part in np.array_split(v, len(v) // 100_000 + 1)])
+    return Sketch(trimesh.Trimesh(moved, sketch.mesh.faces, process=False))
 
 
 def model(sketch: Sketch, pose: Pose, step: float = 0.05, box=None) -> Clay:
