@@ -44,6 +44,9 @@ CHAIN_DEFAULT_MM = 1.5     # crossrod §7: "pendant bail: wire 1.0, ID 2.0 (chai
 CHAIN_RANGE_MM = (0.5, 8.0)  # house limit of a chain's width: any other "N mm" of a chain finding is its length
 RECT_ASPECT = 0.62         # house default: width / length of a plate the reading calls rectangular (golden ratio)
 STONE_DEFAULT_MM = 5.0     # a centre stone the reading gives no size for (flagged in the report)
+PAVE_DEFAULT_MM = 1.2      # a pave stone the reading gives no size for: the designer's pave (seats.RULES bead_ratio,
+                           # 50/51 "~1.2 stones"); flagged in the report
+HALO_MELEE_MIN_MM = 0.9    # the smallest melee cad.heads.halo_head picks of itself
 
 ROD_WORDS = ("rod", "rods", "crossed_rod", "crossed_rods", "hyperboloid", "bar_bundle", "sticks")
 OPEN_WORDS = ("lattice", "filigree", "leaf", "openwork", "pierced", "mesh", "voronoi", "cell")
@@ -270,6 +273,38 @@ def _main_stone(spec):
     return next((g for g in spec.stones if g.count == 1 and g.arrangement == "single"), None)
 
 
+def _sized(g) -> bool:
+    """The reading gives this group a size: its own estimate, or its ratio to the piece."""
+    return bool(g.size_mm_est or (g.size_rel and g.size_ref == "piece_width"))
+
+
+def _centre_mm(centre, halo, piece_mm: float) -> tuple[float, str, float | None]:
+    """(centre width, why, melee size or None) of the centre stone and the halo round it. A centre the reading gives
+    no size for is widened from the default until the reading's halo count goes round it."""
+    d, why = _stone_mm(centre, piece_mm)
+    melee = _stone_mm(halo, piece_mm)[0] if halo is not None and _sized(halo) else None
+    if halo is None or _sized(centre):
+        return d, why, melee
+    from cad import heads as H
+    from cad import pendant_build as PB
+
+    melee = melee or HALO_MELEE_MIN_MM
+    start = d
+    while True:
+        L, W = PB._stone_dims({"shape": centre.shape, "size_mm": d})
+        fitted = len(H.halo_head(centre.shape, L, W, melee_d=melee, count=halo.count).stones)
+        if fitted >= halo.count:
+            break
+        if L >= piece_mm:
+            raise ValueError(f"pendant halo: {fitted} of {halo.count} stones of Ø {melee:g} go round a "
+                             f"{d:g} mm centre, already as long as the {piece_mm:g} mm piece")
+        d = round(d + 0.1, 2)
+    if d > start:
+        why = (f"derived from the stones: no centre size in the reading, {start:g} mm widened so that {halo.count} "
+               f"halo stones of {melee:g} mm go round it, confirm with the customer")
+    return d, why, melee
+
+
 def _stone_mm(g, piece_mm: float) -> tuple[float, str]:
     if g.size_rel and g.size_ref == "piece_width":
         return round(g.size_rel * piece_mm, 2), "photo ratio to the piece"
@@ -318,15 +353,22 @@ def _bodies(spec, size: float, ov: dict, report: list) -> list:
             p["rosette"] = 8
         return [_el("body", "ornament", "pendant.form", p | body_ov, f"{form} pendant", report, spec.notes)
                 ] + _on_face(spec, size, ov, report, centre, field)
-    disc = bool(re.search(r"\b(disc|disk|plate|frame|lattice|leaf)\b", words)) or bool(spec.openwork)
+    own = re.sub(r"\bhalo (disc|disk|plate|frame)\b", "halo", words)  # the halo's own plate is no second body
+    disc = bool(re.search(r"\b(disc|disk|plate|frame|lattice|leaf)\b", own)) or bool(spec.openwork)
     if centre is not None and not disc and not field and spec.piece.type == "pendant.solitaire":
         return [_head(spec, centre, size, ov, report)]
-    kind = body_ov.pop("outline", None) or outline_kind(spec)
+    named = body_ov.pop("outline", None)
+    kind = named or outline_kind(spec)
     square = bool(re.search(r"\b(square|rectang\w*)\b", words))
+    # stones counted in full rows of equal length fill a rectangle: the plate is one unless the reading names another
+    grid = None if named or re.search(r"\b(leaf|teardrop|drop|pear|oval|circle|round|disc|disk)\b", words) \
+        else _grid_aspect(field)
     L = float(body_ov.pop("length", size))
     aspect = {"leaf": LEAF_ASPECT, "teardrop": TEARDROP_ASPECT, "oval": OVAL_RATIO}.get(kind, 1.0)
-    if square:  # one outline kind draws both: a square and a rectangle differ in width only
-        kind, aspect = "square", RECT_ASPECT if re.search(r"\brectang\w*", words) else 1.0
+    if square or grid:  # one outline kind draws both: a square and a rectangle differ in width only
+        kind, aspect = "square", grid or (RECT_ASPECT if re.search(r"\brectang\w*", words) else 1.0)
+    if grid and grid > 1.0:  # the size is the largest dimension: a grid wider than long shortens the length
+        L, aspect = L / grid, grid
     width = float(body_ov.pop("width", L * aspect))
     common = {"outline": kind, "length": L, "width": width}
     if not field and (spec.openwork or tags & set(OPEN_WORDS)):
@@ -344,15 +386,28 @@ def _bodies(spec, size: float, ov: dict, report: list) -> list:
     return els + _on_face(spec, size, ov, report, centre, field)
 
 
+def _grid_aspect(field) -> float | None:
+    """Width / length of the rectangle a counted pave grid fills (rows run across the width), else None: no counted
+    grid, or a fill below 1 (the field is not a rectangle)."""
+    if field is None or not (field.rows and field.per_row):
+        return None
+    ext = field.field_rel or []
+    if len(ext) > 2 and ext[2] < 1.0:
+        return None
+    if len(ext) > 1:  # field_rel = [along the rows, across them]
+        return ext[0] / ext[1]
+    return 1.0
+
+
 def _head(spec, centre, size: float, ov: dict, report: list):
     """A solitaire: the stone's head is the whole body (taxonomy pendant.solitaire)."""
-    d, why = _stone_mm(centre, size)
     halo, side = _group(spec, "halo"), _group(spec, "side")
     cluster = side if side is not None and side.arrangement == "cluster" else None
+    d, why, melee = _centre_mm(centre, halo, size)
     style = "halo" if halo else "cluster" if cluster else "bezel" if centre.setting == "bezel" else "claw"
     p = {"setting": style, "shape": centre.shape, "size_mm": d, "prongs": centre.prongs or 4}
     if halo:
-        p |= {"melee_count": halo.count, "melee_mm": _stone_mm(halo, size)[0] if halo.size_mm_est else None}
+        p |= {"melee_count": halo.count, "melee_mm": melee}
     if cluster:
         p["cluster_count"] = cluster.count
     return _el("body", "setting", "pendant.head", p | ov.get("body", {}), f"{style} head, {d} mm stone ({why})", report,
@@ -363,18 +418,19 @@ def _on_face(spec, size: float, ov: dict, report: list, centre, field) -> list:
     """What sits on a body's face: a centre stone's head, a pave field."""
     out = []
     if centre is not None:
-        d, why = _stone_mm(centre, size)
         halo = _group(spec, "halo")
+        d, why, melee = _centre_mm(centre, halo, size)
         p = {"shape": centre.shape, "size_mm": d, "setting": "bezel" if centre.setting == "bezel" else "prong",
              "prongs": centre.prongs or 4}
         if halo:
-            p |= {"setting": "halo", "melee_count": halo.count,
-                  "melee_mm": _stone_mm(halo, size)[0] if halo.size_mm_est else None}
+            p |= {"setting": "halo", "melee_count": halo.count, "melee_mm": melee}
         p |= ov.get("setting", {})
         out.append(_el("setting", "setting", "pendant.setting", p, f"centre {centre.shape} {d} mm on the face ({why})",
                        report))
     if field is not None:
         d, why = _stone_mm(field, size)
+        if not _sized(field):
+            d, why = PAVE_DEFAULT_MM, "no size in the reading: default melee, confirm with the customer"
         p = {"shape": field.shape, "size_mm": d, "count": field.count} | ov.get("pave", {})
         out.append(_el("pave", "setting", "pendant.pave", p, f"{field.count} stones bead-set in the face ({why})", report))
     return out

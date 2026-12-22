@@ -40,7 +40,7 @@ ENGINE = Path(__file__).resolve().parents[1]
 BUILD_LIMIT_S = 1500      # within the job's hour, with the gates after it
 CANDIDATES = 40_000        # surface points a stone without a measured place may sit on
 STONE_GAP = 1.15           # centre distance of laid stones / their mean size: room for the prongs
-TOP_BAND_MM = 0.1         # this close under the highest point is still the top of the piece
+TOP_MM = 0.3               # samples this close under the highest one are the top of the face
 BEAD_SUPPORT = 0.8        # share of the disc around a bead-set stone that must be surface
 SEAT_SETTINGS = {"prong": "prong", "claw": "claw", "bezel": "bezel", "pave": "pave", "bead": "bead", "flush": "flush",
                  # a setting family the body has no rails or bars for is held stone by stone, and the report says so
@@ -95,8 +95,8 @@ def _lay(pts: np.ndarray, nrm: np.ndarray, count: int, size: float, taken: list)
     free = np.ones(len(pts), bool)
     for q, other in taken:
         free &= np.linalg.norm(pts - q, axis=1) >= STONE_GAP * (size + other) / 2
-    crown = pts[pts[:, 2] > pts[:, 2].max() - TOP_BAND_MM]  # a flat top's highest point is only its roughness
-    top = crown.mean(axis=0)
+    # the middle of the top: the single highest sample can be a rim, where no metal is under half the stone
+    top = pts[pts[:, 2] >= pts[:, 2].max() - TOP_MM].mean(axis=0)
     while len(rows) < count:
         if not free.any():
             raise FreeformError("piece", "stones", f"the face holds {len(rows)} of {count} stones of {size:.2f} mm")

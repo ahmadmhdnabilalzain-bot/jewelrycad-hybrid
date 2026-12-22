@@ -24,6 +24,7 @@ import manifold3d as m3d
 import numpy as np
 
 import bracelet as BR
+import detail_metrics as DM
 import export as E
 import findings as F
 import joints as J
@@ -36,6 +37,8 @@ GROUP = BR.STATION["group"]  # stones per rigid segment (GLBR-0020)
 TILT_DEG = BR.STATION["tilt_deg"]  # long stones of a row lean alternately (GLBR-0020: 30-45)
 BRIDGE_W = BR.STATION["bridge_d"]  # bar between neighbouring baskets
 BASE_T = seat.FRAME_T  # height of every basket's lower gallery, which carries the bars
+BAR_T = 0.7  # bars stand on the base with the claws' feet and end under the gallery's top, not flush with it
+RELIEF = 0.03  # added metal stays this far behind a seat or light hole that is already cut
 LEAN_DEG = 25.0  # long stones of a cluster lean this far from straight across (CB23 photo)
 PITCH_SPREAD = 1.1  # the first pair of cluster links may be spaced this much wider than the average pair
 ROWS = range(2, 13)  # stones across a cluster link; wider is no bracelet
@@ -46,11 +49,17 @@ PACK_STEP = 0.05
 HINGE_SHARE = 0.6  # hinge length / segment width
 HINGE_MAX = 11.5  # longer hinges take the bangle pin (joints.hinge)
 LEAF_MIN = 1.0  # hinge leaf under a setting
+LEAF_WALL = 0.5  # solid leaf left between the knuckles and a light hole
 
+GEM_FACETS = 64  # around a round stone's body (export.gem_mesh)
 HALO_DROP = 0.3  # the melee girdle lies this share of the centre stone's width under its girdle
 HALO_FLOOR = 0.35  # plate metal under a melee culet
+HALO_SOFT = 0.1  # the plate falls away by this much from the melee to its rims
 HALO_RIM = 0.1  # plate past the outer beads
 BEAD_RISE = 0.45  # bead top over the melee girdle
+
+SLIVER = 2e-4  # corners closer than this are one: cuts that chance to cross at almost the same point
+TURN_DEG = 4.0  # between facets of a wide round: the printer's bar is 5, and a plate at 5 would sit right on it
 
 LINK_WIRE, LINK_INNER_W, LINK_INNER_L = 0.6, 1.3, 2.6  # oval cable link; an end eye's 1.0 wire passes inside
 LINK_PLAY = 0.1  # slack of a worn link along the chain
@@ -63,7 +72,7 @@ _ALONG_X = np.array([[0.0, 1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])  # joi
 
 @dataclass(frozen=True)
 class Unit:
-    """Cast metal with its stones. light: prisms through the baskets' light holes, cut from whatever is added below."""
+    """Cast metal with its stones. light: prisms RELIEF wider than the light holes, cut from whatever is added below."""
     metal: m3d.Manifold
     stones: tuple = ()
     light: m3d.Manifold = field(default_factory=m3d.Manifold)
@@ -78,8 +87,9 @@ class Unit:
         return Unit(solid(self.metal), stones, solid(self.light))
 
     def with_metal(self, *solids) -> "Unit":
-        """Metal added at the base: it never closes a light hole or a seat."""
-        open_ = J.base.union([self.light, *(seat.gem_solid(s, seat.FIT) for s in self.stones)])
+        """Metal added at the base: it never closes a light hole or a seat, and never cuts along their walls again
+        (two cuts on one surface leave faces of no area)."""
+        open_ = J.base.union([self.light, *(seat.gem_solid(s, seat.FIT + RELIEF) for s in self.stones)])
         return replace(self, metal=J.base.union([self.metal, J.base.union(solids) - open_]))
 
     def span(self, axis: int = 0) -> tuple[float, float]:
@@ -109,15 +119,21 @@ def _merged(units) -> Unit:
                 J.base.union(u.light for u in units))
 
 
+def _round(height: float, r: float) -> m3d.Manifold:
+    """A cylinder up from z = 0 at the CAD tessellation standard."""
+    return m3d.Manifold.cylinder(float(height), float(r), float(r), DM.segments(r, ang_deg=TURN_DEG, multiple=4))
+
+
 # --- one setting ---------------------------------------------------------------------------------------------------
 
 def _light_hole(basket: seat.Basket, z: float) -> m3d.Manifold:
-    """The opening of the lower gallery at height z, as a prism from there down."""
+    """The opening of the lower gallery at height z, RELIEF wider, as a prism from there down."""
     holes = [p[::-1] for p in basket.metal.slice(z).to_polygons() if _signed_area(p) < 0]
     if not holes:
         raise BraceletError(f"station: the basket for {basket.stone.name} has no light hole at z {z:.2f}")
     hole = max(holes, key=_signed_area)
-    return m3d.Manifold.extrude(m3d.CrossSection([hole]), 20.0).translate([0, 0, z - 20.0 + BASE_T])
+    wider = m3d.CrossSection([hole]).offset(RELIEF, m3d.JoinType.Miter)
+    return m3d.Manifold.extrude(wider, 20.0).translate([0, 0, z - 20.0 + BASE_T])
 
 
 def _signed_area(p: np.ndarray) -> float:
@@ -147,8 +163,26 @@ def _claw_reach(metal: m3d.Manifold, z0: float, z1: float) -> float:
 
 def _bead(d: float, x: float, y: float, z: float) -> m3d.Manifold:
     """A domed pin rooted in the plate under z, its top BEAD_RISE over z."""
-    ball = m3d.Manifold.sphere(d / 2, 24)
+    ball = m3d.Manifold.sphere(d / 2, DM.segments(d / 2, multiple=4))
     return m3d.Manifold.hull(ball.translate([x, y, z - d / 2]) + ball.translate([x, y, z + BEAD_RISE - d / 2]))
+
+
+def _plate(inner: float, ridge: float, outer: float, floor: float, top: float) -> m3d.Manifold:
+    """A ring full height at the ridge radius and HALO_SOFT lower at its rims, above and below. Flat, its faces would be
+    cut into 3 mm needles between the seats, which collapse to faces of no area in the STL."""
+    low, high = floor + HALO_SOFT, top - HALO_SOFT
+    profile = [(inner, low), (ridge, floor), (outer, low), (outer, high), (ridge, top), (inner, high)]
+    return m3d.Manifold.revolve(m3d.CrossSection([profile]), DM.segments(outer, ang_deg=TURN_DEG, multiple=4))
+
+
+def _drills(stones, r: float, floor: float) -> m3d.Manifold:
+    """Holes of radius r from under the plate's floor to each stone's girdle. As many facets as the stone's body,
+    turned half a facet: a drill corner on a pavilion edge leaves faces of no area."""
+    def drill(x, y, z):
+        return (m3d.Manifold.cylinder(z - floor + 0.5, r, r, GEM_FACETS).rotate([0, 0, 180 / GEM_FACETS])
+                .translate([x, y, floor - 0.5]))
+
+    return J.base.union(drill(*map(float, s.position)) for s in stones)
 
 
 @lru_cache(maxsize=16)
@@ -167,18 +201,16 @@ def _halo(centre: Gem, melee: Gem, n: int, karat: int) -> Unit:
     bead_r = S._ring_beads(radius, n, m, bead_d)
     outer, inner = bead_r[1] + bead_d / 2 + HALO_RIM, claws - ends.EYE_WIRE
     floor = z - pavilion - HALO_FLOOR
-    plate = (m3d.Manifold.cylinder(z - floor, outer, outer, 128)
-             - m3d.Manifold.cylinder(z - floor + 1, inner, inner, 96).translate([0, 0, -0.5])).translate([0, 0, floor])
+    plate = _plate(inner, radius, outer, floor, z)
     turn = [2 * math.pi * i / n for i in range(n)]
     stones = [E.Stone("round", (m,), (radius * math.cos(a), radius * math.sin(a), z), (0, 0, 1), "pave", (1, 0, 0),
                       melee.material) for a in turn]
     beads = [_bead(bead_d, r * math.cos(a + math.pi / n), r * math.sin(a + math.pi / n), z)
              for a in turn for r in bead_r]
     hole_r = S.RULES["hole_ratio"] * m / 2
-    drill = m3d.Manifold.cylinder(z - floor + 0.5, hole_r, hole_r, 32)
-    drills = J.base.union(drill.translate([s.position[0], s.position[1], floor - 0.5]) for s in stones)
-    metal = J.base.union([b.metal, plate, *beads]) - J.base.union(seat.gem_solid(s, seat.FIT) for s in stones) - drills
-    light = _light_hole(b, b.bottom + BASE_T / 2) + drills
+    seats = J.base.union(seat.gem_solid(s, seat.FIT) for s in stones)
+    metal = J.base.union([b.metal, plate, *beads]) - seats - _drills(stones, hole_r, floor)
+    light = _light_hole(b, b.bottom + BASE_T / 2) + _drills(stones, hole_r + RELIEF, floor)
     return _raised(metal, [b.stone, *stones], light, -(z + floor) / 2)
 
 
@@ -205,7 +237,7 @@ def _fused_shift(a: Unit, b: Unit, axis: int) -> float:
 
 
 def _bar(p, q, width: float = BRIDGE_W) -> m3d.Manifold:
-    post = m3d.Manifold.cylinder(BASE_T, width / 2, width / 2, 32).translate([0, 0, -BASE_T / 2])
+    post = _round(BAR_T, width / 2).translate([0, 0, -BASE_T / 2])
     return m3d.Manifold.hull(J.base.union(post.translate([float(x), float(y), 0]) for x, y in (p[:2], q[:2])))
 
 
@@ -338,8 +370,19 @@ def _with_leaf(u: Unit, joint: J.Joint, side: str, start: float) -> Unit:
     x, _, z = anchor.point
     axis = joint.motion.origin[0]
     near = axis + math.copysign(start, x - axis)
-    riser = J.base.box(sorted((near, x)), (-anchor.width / 2, anchor.width / 2), (z, BASE_T / 2))
-    return replace(u, metal=joint.fuse(u.with_metal(riser).metal, side) - u.light)
+    far = x + math.copysign(RELIEF, axis - x)  # just short of the leaf's end, not flush with it
+    riser = J.base.box(sorted((near, far)), (-anchor.width / 2, anchor.width / 2), (z, BAR_T - BASE_T / 2))
+    opening = _leaf_opening(u.light, near, math.copysign(1, x - axis))
+    host = replace(u, metal=u.metal - joint.keepout[side], light=opening)
+    return replace(host.with_metal(joint.fuse(riser, side)), light=u.light)
+
+
+def _leaf_opening(light: m3d.Manifold, near: float, out: float) -> m3d.Manifold:
+    """The light holes as a hinge leaf carries them: straight slots open to the leaf's end (out: +1 or -1 along the
+    run), stopping LEAF_WALL short of its knuckle edge. A round hole across either edge leaves feathers of metal."""
+    slots = J.base.union((hole + hole.translate([out * 5.0, 0, 0])).hull() for hole in light.decompose())
+    wall = near + out * LEAF_WALL
+    return slots - J.base.box(sorted((wall, wall - out * 50.0)), (-20.0, 20.0), (-30.0, 10.0))
 
 
 def _name(i: int) -> str:
@@ -462,14 +505,14 @@ def _closed(design: Design, core: Core, tags: list, run: float, target: float, n
     """The piece with both end rings, measured on its solids."""
     karat = design.karat
     parts = [(_name(i), u.metal) for i, u in enumerate(core.units)]
-    parts = [*tags[:1], *parts, *tags[1:]]
+    parts = [(name, metal.simplify(SLIVER)) for name, metal in (*tags[:1], *parts, *tags[1:])]
     fits = ends.end(0.0, 0.0, -1, karat), ends.end(run, 0.0, 1, karat)
     metal = m3d.Manifold.compose([m for _, m in parts]).bounding_box()
     size = metal[3] - metal[0] - 2 * ends.eye_reach(karat) + ends.closing_length(karat)
     return Piece(design.kind, parts, size, target, [s for u in core.units for s in u.stones],
                  [*core.hardware, *((e.ring_name, e.ring) for e in fits)],
                  [*core.links, (parts[0][0], fits[0].ring_name), (parts[-1][0], fits[1].ring_name)],
-                 [*core.bought, *ends.bought(karat)], notes)
+                 [*core.bought, *ends.bought(karat)], notes=notes)
 
 
 # --- layouts -------------------------------------------------------------------------------------------------------
@@ -545,7 +588,7 @@ def _charm_ring(link: m3d.Manifold, karat: int) -> m3d.Manifold:
 def _charms(design: Design, run: float) -> tuple[Core, list]:
     """One chain from tag to tag, the charms spread evenly over its flat links."""
     karat = design.karat
-    units = _settings(design) or [Unit(m3d.Manifold.cylinder(CHARM_DISC_T, CHARM_DISC_R, CHARM_DISC_R, 128, True))]
+    units = _settings(design) or [Unit(_round(CHARM_DISC_T, CHARM_DISC_R).translate([0, 0, -CHARM_DISC_T / 2]))]
     core = Core([])
     _hang(core, _tag_pull(karat), run - _tag_pull(karat), "chain", "tag_a", "tag_b")
     chain = [m for _, m in core.hardware]

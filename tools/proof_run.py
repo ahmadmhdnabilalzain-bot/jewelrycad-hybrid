@@ -1,7 +1,7 @@
 """The proof runner: every design of a set from photo to verdict, on one or many machines (analysis/proof_plan brief 13).
 
     uv run python tools/proof_run.py known-set --out analysis/proof_plan/sets/known.yaml  # benchmark + recorded readings
-    uv run python tools/proof_run.py run   --set <set.yaml> --shard 1/2 --out jobs/proof/m1 [--only id,id]
+    uv run python tools/proof_run.py run   --set <set.yaml> --shard 1/2 --out jobs/proof/m1 [--only id,id] [--attempts 1]
     uv run python tools/proof_run.py merge --out jobs/proof/merged jobs/proof/m1 jobs/proof/m2
     uv run python tools/proof_run.py report jobs/proof/merged/merged.json
 
@@ -276,6 +276,12 @@ def order_size(row: dict) -> dict:
     return dict(row['size'] if row.get('size') is not None else ORDER_SIZES[row['kind']])
 
 
+def ladder_limits(options: dict) -> dict:
+    """--attempts N: the customer's retry ladder cut to N attempts and no escalation; without it, the whole ladder."""
+    n = options.get('attempts')
+    return {} if n is None else {'max_attempts': n, 'escalate': False}
+
+
 def run_design(row: dict, inputs: dict, out: Path, run: dict, options: dict, guarded=None,
                recheck=G.recheck_delivery) -> dict:
     """The customer job of one design → its result (also <out>/result.json, written first as `crashed`)."""
@@ -298,7 +304,7 @@ def run_design(row: dict, inputs: dict, out: Path, run: dict, options: dict, gua
             max_tripo_calls=calls, escalation_tripo_calls=0, max_seconds=GR.NEW_ATTEMPT_SECONDS,
             record_regression=False, final_render=options['render'], spec_key=key,
             detail_reading=G.detail_reading_for(row['id']), understand_provider=reader, design=row['id'],
-            blocks=row.get('blocks') or [], **job_kwargs)
+            blocks=row.get('blocks') or [], **ladder_limits(options), **job_kwargs)
         outcome = G.DELIVERED_AS.get(rep['status'], Outcome.ESCALATED)
         res |= {'status': rep['status'], 'failing': rep.get('failing', []), 'reasons': rep.get('reasons', {}),
                 'stone_type': stone, 'conditions': conditions | {'judge_words': vision_words},
@@ -412,7 +418,9 @@ def first_failure(job_dir: Path) -> tuple[str, str] | None:
 
 def judge_pending(report: dict) -> bool:
     """Whether the only unfinished steps of an attempt are comparisons still waiting for their judge."""
-    odd = [s for s in report.get('steps', []) if s.get('status') in ('stub', 'missing', 'failed')]
+    sketchless = bool(report.get('sketch'))
+    odd = [s for s in report.get('steps', []) if s.get('status') in ('stub', 'missing', 'failed')
+           and not (sketchless and s.get('step') == 'image_to_3d')]
     return bool(odd) and all(s['step'].startswith('compare') and 'PENDING' in str(s.get('report')) for s in odd)
 
 
@@ -479,7 +487,9 @@ def options_of(a, rows: list[dict]) -> dict:
         limit = GR.LIMIT_SECONDS + (PICTURES_SECONDS if a.render else 0) + KILL_SPARE_SECONDS
     if a.render and render.find_blender() is None:
         raise SystemExit('--render: no Blender found (bash render/setup.sh installs it)')
-    return {'render': a.render, 'paid': a.paid, 'time_limit': limit, 'mem_cap_gb': a.mem_cap_gb,
+    if a.attempts is not None and a.attempts < 1:
+        raise SystemExit('--attempts: at least 1')
+    return {'attempts': a.attempts, 'render': a.render, 'paid': a.paid, 'time_limit': limit, 'mem_cap_gb': a.mem_cap_gb,
             'kill_gb': a.kill_gb, 'runner': files_digest([Path(__file__).resolve(), ROOT / 'tools' / 'proof_mem.py']),
             'readings': files_digest(readings), 'overrides': GR.overrides()}
 
@@ -614,6 +624,7 @@ def report_md(m: dict) -> str:
          f"set {m['set_sha']}.", '',
          f"Conditions: recorded readings and judgments, cached 3D sketches, {'PAID sketches allowed' if o['paid'] else 'no paid call'}; "
          f"renders {'on' if o['render'] else 'OFF (render checks stay pending: nothing can pass)'}; "
+         f"{'the whole retry ladder' if o.get('attempts') is None else str(o['attempts']) + ' attempt(s), no escalation'}; "
          f"one hour judged on the job's clock, process killed after {o['time_limit']:.0f} s or {o['kill_gb']} GB.", '',
          '## By kind', '', '| Kind | Designs | Pass | Fail |', '|---|---|---|---|']
     for k in KINDS:
@@ -643,12 +654,12 @@ def report_md(m: dict) -> str:
         if not of:
             continue
         L += ['', f'## {k.capitalize()}', '',
-              '| Design | Order | Outcome | First failing step | Cause | Seconds | Peak GB (step) |',
-              '|---|---|---|---|---|---|---|']
+              '| Design | Order | Outcome | First failing step | Cause | Every failing check | Seconds | Peak GB (step) |',
+              '|---|---|---|---|---|---|---|---|']
         for r in of:
             g = got[r['id']]
             L.append(f"| {r['id']} | {size_words(order_size(r))} | {g['outcome']} | {g.get('failing_step') or ''} | "
-                     f"{_cell(g.get('cause'))} | {g.get('seconds', '')} | {peak_words(g)} |")
+                     f"{_cell(g.get('cause'))} | {', '.join(g.get('failing') or [])} | {g.get('seconds', '')} | {peak_words(g)} |")
     times: dict[str, list[float]] = {}
     peaks: dict[str, float] = {}
     for res in results.values():
@@ -678,6 +689,7 @@ def main(argv=None) -> int:
     r.add_argument('--shard', default='1/1')
     r.add_argument('--out', type=Path, required=True)
     r.add_argument('--only', default='')
+    r.add_argument('--attempts', type=int, help='attempts per design, without escalation (default: the whole ladder)')
     r.add_argument('--render', action='store_true',
                    help='check renders, render checks and catalogue pictures (needs Blender: render/setup.sh)')
     r.add_argument('--paid', action='store_true', help='allow Tripo sketches; needs --budget-credits')
