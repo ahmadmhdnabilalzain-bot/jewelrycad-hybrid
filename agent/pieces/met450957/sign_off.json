@@ -1299,5 +1299,57 @@
    "saved_pct": 10.6
   }
  },
- "lightweight_reason": null
+ "lightweight_reason": null,
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2026-12-22",
+  "round": 4,
+  "yes": 1,
+  "of": 3,
+  "same_piece": false,
+  "wrong": [
+   [
+    "sculpted beasts on the shoulders (WRONG, main)"
+   ],
+   [
+    "left and right lobe characters (WRONG, main)",
+    "central diagonal ornament (WRONG, minor)"
+   ],
+   []
+  ],
+  "weak": [
+   [
+    "six corner knobs (WEAK, minor)",
+    "bosses at top and bottom (WEAK, minor)",
+    "notched border (WEAK, minor)",
+    "foliate scrollwork (WEAK, main)",
+    "diagonal cross and central engraving (WEAK, main)",
+    "openwork top and bottom lobes (WEAK, main)",
+    "curled motifs left and right (WEAK, main)",
+    "pierced openings (WEAK, main)"
+   ],
+   [
+    "ruled outer border (WEAK, minor)",
+    "foliate scroll engraving (WEAK, main)",
+    "pierced openwork (WEAK, main)",
+    "top and bottom lobe crosses (WEAK, main)",
+    "top edge ornament (WEAK, minor)",
+    "sculpted beast shoulders (WEAK, main)"
+   ],
+   [
+    "diagonal cross bands (WEAK, main)",
+    "openwork letters (WEAK, main)",
+    "pierced holes (WEAK, minor)",
+    "engraved scrollwork (WEAK, main)",
+    "top and bottom tabs (WEAK, minor)",
+    "sculpted beast heads (WEAK, main)",
+    "carved relief on shoulders (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "remodel the shoulder beasts so each upper one has a clear head from the photo camera.",
+   "replace the S-shaped loops in the side lobes with thick sideways U shapes.",
+   "the shoulder beast heads: legible brow, eye, muzzle and jaw."
+  ]
+ }
 }

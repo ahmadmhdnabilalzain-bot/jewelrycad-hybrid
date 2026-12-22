@@ -9,10 +9,11 @@
 9. Also: centre engraving more regular than the original's; beast heads simpler; finger hole round, not D-shaped; polished, not worn.
 10. Round 4 is not judged: no 'judged' entry in sign_off.json; next is agent/JUDGE.md with 3 fresh readers.
 
-## Next (after round 4 was built, 2026-12-22)
+## Next (after the round 4 judging, 2026-12-23)
 
-- Last tally (round 3, `agent/JUDGE.md`): 1 of 3. Round 4 rebuilt the centre from a checked description and a trace, seated the knobs, and signed both versions. Not yet judged.
-- Trace check (built openings against traced, on the face): plain holes IoU .95 to .97, windows .74 to .84 (bar thickness).
-- Engine note: `final_check.check_bodies` reports false overlap when a ray of `mesh_rays.lattice` runs through an edge of a lightened mesh; worth fixing in the engine.
-- Next step if it fails again: shoulders (four see-through gaps each, ELEMENTS.md row 20), then scroll depth.
-- Running: nothing.
+- **Last tally** (round 4, `agent/JUDGE.md`): 1 of 3 (round 3: 1 of 3). Both versions signed castable: 31.51 g, lightweight 28.18 g, 30.3 x 22.6 x 27.0 mm.
+- **Each failing reader names one main fault:** (a) the side hooks read as S-shaped loops: wanted compact thick sideways U shapes; (b) the shoulder beasts show no head from the main camera: wanted brow, eye, muzzle and jaw on a textured neck.
+- **Weak:** scrolls thin like piping; openings flat and clean where the photo is deep and sculpted; knobs are identical balls (photo: drop-shaped, growing from the corners).
+- **Lightweight workaround:** the mesh is turned 20 microradians to avoid a false overlap reading of `mesh_rays.lattice` (rays through mesh edges). The engine bug is open.
+- **Next step:** U hooks, then heads readable in picture A, then fuller scrolls; check picture A before sign-off.
+- **Running:** round 5, a helper of session 16.
