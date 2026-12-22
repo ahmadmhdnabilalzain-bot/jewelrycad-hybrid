@@ -6,7 +6,9 @@
 # themselves have no file limit, so 5 MB is the default everywhere.
 # Rule (printer.generic.pixel_floor): detail below about 2 x the XY pixel does not print. A profile only ever adds a
 # WARNING; designer floors (analysis/CONVENTIONS.md) stand and no verdict changes.
-# All printers.csv values are search excerpts (no page could be opened): treat them as approximate.
+# `table: true` marks the machines engine/bench/machines.py answers for, read on the makers' pages 2026-12-22.
+# pixel_rule false: a jetting machine, whose DPI says nothing about the smallest feature. `minimums` only where the
+# maker states one. Other profiles are kept for old jobs; older printers.csv rows are search excerpts.
 default: generic_dlp_50um
 pixel_floor_factor: 2.0
 profiles:
@@ -22,40 +24,64 @@ profiles:
     label: Asiga MAX X27
     xy_um: 27
     layer_um: 25
-    formats: [STL, SLC]
+    formats: [STL, SLC, PLY, STM]
     max_upload_mb: 5
-    rows: [printer.asiga_maxx27.xy, printer.asiga_maxx.layer, printer.asiga.input_formats]
+    rows: [printer.asiga_maxx27.xy, printer.asiga_maxx.layer, printer.asiga.input_formats, printer.table.asiga_max_x27]
+    table: true
+    pattern: resin
+    build_mm: [51.8, 29.2, 75]
+    castable: 'SuperWAX and third-party castables'
   asiga_pro4k:
-    label: Asiga PRO 4K (jewellery configuration)
-    xy_um: 62
+    label: Asiga PRO 4K65
+    xy_um: 65
     layer_um: 50
-    formats: [STL, SLC]
+    formats: [STL, SLC, PLY, STM]
     max_upload_mb: 5
-    rows: [printer.asiga_pro4k.jewelry, printer.asiga_max.layer, printer.asiga.input_formats]
-    note: layer taken from the Asiga MAX row (no PRO 4K layer row); PRO 4K65 is 46 µm in 4K mode
+    rows: [printer.asiga_pro4k.jewelry, printer.asiga_max.layer, printer.asiga.input_formats, printer.table.asiga_pro4k]
+    table: true
+    pattern: resin
+    build_mm: [176, 99, 200]
+    castable: 'SuperWAX and third-party castables'
+    note: 'native pixel; 46 µm in 4K mode. The former 62 µm belongs to the MAX 2 (62)'
   formlabs_form4:
     label: Formlabs Form 4
     xy_um: 50
     layer_um: 25
     formats: [STL, OBJ, 3MF, STEP, FORM]
     max_upload_mb: 5
-    rows: [printer.form4.xy, printer.form4.layer, printer.formlabs.input_formats]
+    rows: [printer.form4.xy, printer.form4.layer, printer.formlabs.input_formats, printer.table.formlabs_form4]
+    table: true
+    pattern: resin
+    build_mm: [200, 125, 210]
+    castable: 'Formlabs Castable Wax family / True Cast (confirm per resin)'
   formlabs_form3:
     label: Formlabs Form 3/3+
     xy_um: 85
     layer_um: 25
     formats: [STL, OBJ, 3MF, STEP, FORM]
     max_upload_mb: 5
-    rows: [printer.form3.xy, printer.form3.layer, printer.formlabs.input_formats]
+    rows: [printer.form3.xy, printer.form3.layer, printer.formlabs.input_formats, printer.table.formlabs_form3, printer.table.formlabs_form3.wire]
     note: laser spot (FWHM), the coarsest profile here
+    table: true
+    pattern: resin
+    build_mm: [145, 145, 185]
+    castable: 'Castable Wax, Castable Wax 40'
+    minimums:
+      wire: {mm: 0.3, basis: 'Formlabs filigree figure, Castable Wax', url: 'https://media.formlabs.com/m/5df7ee4477cb6ea8/original/-ENUS-Introduction-to-Casting-for-3D-Printed-Jewelry-Patterns.pdf'}
   dws_xfab:
-    label: DWS XFAB 3500 (laser SLA)
-    xy_um: 10
+    label: DWS DW 029MKIII HR (laser SLA)
+    xy_um: 20
     layer_um: 10
     formats: [STL, SLC, 3DM, OBJ, PLY, 3DS]
     max_upload_mb: 5
-    rows: [printer.dws_xfab3500.xy, printer.dws_xfab3500.layer, printer.dws.software_formats]
-    note: listed XY value, not the laser spot; the 028J spot is 17-22 µm
+    rows: [printer.dws_xfab3500.xy, printer.dws_xfab3500.layer, printer.dws.software_formats, printer.table.dws_xfab, printer.table.dws_xfab.wall]
+    table: true
+    pattern: resin
+    build_mm: [170, 170, 200]
+    castable: 'DWS Fusia castables'
+    minimums:
+      wall: {mm: 0.1, basis: 'DWS print claim, resin not named', url: 'https://www.dwssystems.com/3d-printer/dw-029mkiii/'}
+    note: 'replaces the XFAB listing (its 10 µm had no maker page); the key is kept for old jobs'
   phrozen_mini8k:
     label: Phrozen Sonic Mini 8K S
     xy_um: 22
@@ -66,16 +92,62 @@ profiles:
     note: layer from the Mighty 8K row; CHITUBOX Basic opens STL (+OBJ)
   solidscape_s300:
     label: Solidscape S300 (wax jetting + milling)
-    xy_um: 5
+    xy_um: 5.08
     layer_um: 6.35
     formats: [STL, SLC]
     max_upload_mb: 5
-    rows: [printer.solidscape.xy, printer.solidscape_s350.layer, printer.solidscape.input_formats]
+    rows: [printer.solidscape.xy, printer.solidscape_s350.layer, printer.solidscape.input_formats, printer.table.solidscape_s300]
     note: 5000 dpi addressability; accuracy is ±127 µm over the first inch (printer.solidscape.accuracy)
+    table: true
+    pattern: wax
+    build_mm: [152.4, 152.4, 101.6]
+    castable: 'Midas castable wax, Melt support'
+    pixel_rule: false
   mjp_2500w:
     label: 3D Systems ProJet MJP 2500W (wax)
-    xy_um: 21
+    xy_um: 21.2
     layer_um: 16
     formats: [STL, OBJ, PLY, IGES, STEP]
     max_upload_mb: 5
-    rows: [printer.3ds_2500w.xy, printer.3ds_mjpwax.layer, printer.3ds.input_formats]
+    rows: [printer.3ds_2500w.xy, printer.3ds_mjpwax.layer, printer.3ds.input_formats, printer.table.mjp_2500w]
+    table: true
+    pattern: wax
+    build_mm: [294, 211, 144]
+    castable: 'VisiJet M2 CAST, VisiJet Wax Jewel'
+    pixel_rule: false
+  asiga_max2_62:
+    label: Asiga MAX 2 (62)
+    xy_um: 62
+    layer_um: 25
+    formats: [STL, SLC, PLY, STM]
+    max_upload_mb: 5
+    rows: [printer.table.asiga_max2_62]
+    note: 'layer: none stated by the maker; 25 µm is a common setting'
+    table: true
+    pattern: resin
+    build_mm: [119, 67, 76]
+    castable: 'SuperWAX and third-party castables'
+  b9_core_xl:
+    label: B9Creations B9 Core XL 385
+    xy_um: 65
+    layer_um: 30
+    formats: [STL]
+    max_upload_mb: 5
+    rows: [printer.table.b9_core_xl]
+    note: 'layer and formats: not stated on the XL sheet; values are the usual settings'
+    table: true
+    pattern: resin
+    build_mm: [124.8, 70.2, 127]
+    castable: 'B9 Emerald, Yellow, FastWax'
+  flashforge_wj530:
+    label: Flashforge WaxJet WJ530 (wax)
+    xy_um: 8.8
+    layer_um: 15
+    formats: [STL, SLC]
+    max_upload_mb: 5
+    rows: [printer.table.flashforge_wj530]
+    table: true
+    pattern: wax
+    build_mm: [289, 207, 150]
+    castable: 'FFWJ1200 100% wax'
+    pixel_rule: false

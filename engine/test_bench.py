@@ -176,6 +176,9 @@ def test_sign_off_passes_a_sound_ring_and_stops_a_thin_or_wrong_one():
         good = checklist.sign_off(metal, gems, order, f'{d}/good')
         assert good['castable'], good['failing']
         assert '18R' in good['files']['stl'], good['files']['stl']
+        assert good['machines']['measures']['size_mm'], good['machines']
+        assert good['machines']['printers']['asiga_max_x27']['answer'] in ('yes', 'no')
+        assert set(good['machines']['casting_process']) == {'resin', 'wax'} and good['machines']['casters']
         small = checklist.sign_off(metal, gems, checklist.Order('ring', inner_diameter_mm=18.2), f'{d}/size')
         assert not small['castable'] and any('ring.size' in f for f in small['failing']), small['failing']
         from final_check import ReadStones
