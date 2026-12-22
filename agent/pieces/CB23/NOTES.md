@@ -69,3 +69,15 @@ judged (waiting for the depth of field). Lightweight run started. **Next:** judg
 than the build before (closed link backs), so give that back if the readers gain nothing from it.
 
 **Lightweight, third build:** the tool says "no lighter safe option than recommended" (285 s).
+
+## PASSED (2026-12-22): castable, and the card says same piece, 3 of 3 (round 4)
+
+- Third geometry build: castable, 45.1 g metal cast, 6.7 g stones. Lightweight: the tool says "no lighter safe option than
+  recommended". Verdict in sign_off.json.
+- Picture A was drawn with a fitted lens: "in focus at 637.6 +- 3.9 mm, opening 14.66 +- 1.72 mm, off by 0.73 px of blur,
+  even softness 2.0 px". B and C were sharp, as always.
+- What the pass rests on, and what it does not show: the lens is calibrated on one other ring with one kind of fault, and
+  this build was not read with a sharp A, so the gain of the lens and of the third geometry round are not told apart.
+  One of the three readers enlarged crops of picture A, against "open no other file"; the other two alone are enough.
+- Still named: backs of the links read as flat plates with drilled collars seen through the opening (2 readers), thin slots
+  between clusters on the front, fine claws.

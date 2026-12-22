@@ -206,10 +206,10 @@
   ]
  },
  "files": {
-  "stl": "/tmp/claude-0/s/288754337328/scratchpad/w/d15/out/standard/CB04_ring_US7.04_18Y_v1_mm.stl",
-  "3dm": "/tmp/claude-0/s/288754337328/scratchpad/w/d15/out/standard/CB04.3dm",
-  "pdf": "/tmp/claude-0/s/288754337328/scratchpad/w/d15/out/standard/CB04_spec.pdf",
-  "manifest": "/tmp/claude-0/s/288754337328/scratchpad/w/d15/out/standard/CB04_manifest.json"
+  "stl": "CB04_ring_US7.04_18Y_v1_mm.stl",
+  "3dm": "CB04.3dm",
+  "pdf": "CB04_spec.pdf",
+  "manifest": "CB04_manifest.json"
  },
  "machines": {
   "measures": {
