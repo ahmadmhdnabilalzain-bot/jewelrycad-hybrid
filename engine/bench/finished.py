@@ -13,7 +13,6 @@ import ast
 import json
 import math
 import re
-from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -113,6 +112,7 @@ class Finished:
     judged: str                                  # 'same piece' | 'not the same piece' | 'not judged'
     title: Line                                  # one line saying what the piece is
     hard: tuple[Line, ...]                       # what was hard, at most 3
+    grams: float | None = None                   # the delivered casting, as signed off
 
 
 # ---- reading a folder -------------------------------------------------------------------------------------------------
@@ -310,6 +310,18 @@ def _castable(data: dict, folder: Path) -> bool | None:
     return value
 
 
+def _grams(data: dict, folder: Path) -> float | None:
+    """The cast weight of the standard version; a pair signed one side at a time is the two sides together."""
+    standard = data.get('standard')
+    value = data.get('grams', standard.get('grams') if isinstance(standard, dict) else None)
+    if value is None:
+        sides = [data[k].get('one_earring_cast_g') for k in ('standard left', 'standard right') if k in data]
+        value = round(sum(sides), 3) if len(sides) == 2 and None not in sides else None
+    if value is not None and (isinstance(value, bool) or not isinstance(value, int | float)):
+        raise ValueError(f'{folder / "sign_off.json"}: grams is {value!r}, not a number')
+    return value
+
+
 def _verdict_of(line: str) -> bool | None:
     """What one line of the notes says about "the same piece"; None when it gives no verdict."""
     said = line.lower().replace('"', '')
@@ -323,10 +335,18 @@ def _verdict_of(line: str) -> bool | None:
     return True if re.search(r'(?:judged|readers?|card)\b.*same piece', said) else None
 
 
+def _last_round(judged: dict) -> dict:
+    """The verdict of a "judged" block: its own, or that of its latest "round_N"."""
+    if 'same_piece' in judged:
+        return judged
+    rounds = {int(m[1]): v for k, v in judged.items() if (m := re.fullmatch(r'round_(\d+)', k)) and isinstance(v, dict)}
+    return rounds[max(rounds)] if rounds else {}
+
+
 def _judged(data: dict, lines: list[str], folder: Path) -> str:
     """The sign-off's verdict; where it has none, the last verdict line of the notes."""
     judged = data.get('judged')
-    same = judged.get('same_piece') if isinstance(judged, dict) else None
+    same = _last_round(judged).get('same_piece') if isinstance(judged, dict) else None
     same = data.get('same_piece') if same is None else same
     if same is not None and not isinstance(same, bool):
         raise ValueError(f'{folder / "sign_off.json"}: same_piece is {same!r}, not true or false')
@@ -394,7 +414,8 @@ def _read(folder: Path) -> Finished:
     return Finished(id=folder.name, family=family, elements=_elements(lines), tools=tools,
                     skills=_skills(tools, [notes, sign_text, *(p.read_text(encoding='utf-8') for p in trees)]),
                     castable=_castable(data, folder), judged=_judged(data, lines, folder),
-                    title=_title(folder, lines, family), hard=_hard(data, sign_text, lines, folder))
+                    title=_title(folder, lines, family), hard=_hard(data, sign_text, lines, folder),
+                    grams=_grams(data, folder))
 
 
 def index(without: tuple[str, ...] = ()) -> list[Finished]:
@@ -403,24 +424,46 @@ def index(without: tuple[str, ...] = ()) -> list[Finished]:
         raise FileNotFoundError(f'{PIECES}: no folder of finished pieces')
     folders = (f for f in sorted(PIECES.iterdir())
                if (f / 'NOTES.md').is_file() or (f / 'sign_off.json').is_file())     # else: not finished
-    return [_read(f) for f in folders if f.name not in without]
+    return [_read(f) for f in folders if f.name.lower() not in {w.lower() for w in without}]
 
 
-def most_like(family: str, elements: set[str], without: tuple[str, ...] = (),
-              n: int = 3) -> list[tuple[Finished, tuple[str, ...]]]:
-    """The pieces nearest to an order, each with the element ids it shares: rare shared parts count most."""
+Found = tuple[Finished, tuple[str, ...]]                        # a piece and the element ids it shares with the order
+
+
+def _rarity(pieces: list[Finished], shared: tuple[str, ...]) -> float:
+    """The weight of shared elements: one that few pieces have counts for more."""
+    return sum(math.log(1 + len(pieces) / sum(e in p.elements for p in pieces)) for e in shared)
+
+
+def _passed_order(found: list[Found], family: str, pieces: list[Finished]) -> list[Found]:
+    """Nearest first: the shared elements, then the family; between equals, the piece that has more to teach."""
+    def nearness(item: Found):
+        piece, shared = item
+        return -_rarity(pieces, shared), piece.family != family, not piece.castable, -len(piece.hard), piece.id
+    return sorted(found, key=nearness)
+
+
+def _lesson(found: list[Found], family: str, pieces: list[Finished]) -> list[Found]:
+    """The one unpassed piece worth reading: it says what was hard and shares the most elements. None or one."""
+    def nearness(item: Found):
+        piece, shared = item
+        return -len(shared), -_rarity(pieces, shared), piece.family != family, piece.id
+    return sorted((f for f in found if f[0].hard), key=nearness)[:1]
+
+
+def most_like(family: str, elements: set[str], without: tuple[str, ...] = (), n: int = 3) -> list[Found]:
+    """The pieces nearest to an order, each with the element ids it shares; a piece that shares none is not like it.
+
+    First those the readers passed as the same piece, then, if there is room, one refused or unjudged for its lesson.
+    A build of a sealed design is never offered: it would be the answer to a blind exam.
+    """
     if family not in FAMILY_WORDS:
         raise ValueError(f'no such family: {family!r}; there are {list(FAMILY_WORDS)}')
     unknown = sorted(set(elements) - set(vocabulary.parts()))
     if unknown:
         raise ValueError(f'not in the design vocabulary: {unknown}')
-    pieces = index(without)
-    seen = Counter(e for p in pieces for e in p.elements)
-
-    def nearness(found: tuple[Finished, tuple[str, ...]]):
-        piece, shared = found
-        weight = sum(math.log(1 + len(pieces) / seen[e]) for e in shared)
-        return -weight, piece.family != family, not (piece.castable and piece.judged == 'same piece'), piece.id
-
-    found = [(p, tuple(sorted(p.elements & set(elements)))) for p in pieces]
-    return sorted((f for f in found if f[1] or f[0].family == family), key=nearness)[:n]
+    pieces = [p for p in index(without) if not SEALED.search(p.id)]
+    sharing = [(p, shared) for p in pieces if (shared := tuple(sorted(p.elements & set(elements))))]
+    passed = [f for f in sharing if f[0].judged == 'same piece']
+    others = [f for f in sharing if f[0].judged != 'same piece']
+    return [*_passed_order(passed, family, pieces), *_lesson(others, family, pieces)][:n]

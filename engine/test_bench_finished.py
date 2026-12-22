@@ -6,7 +6,10 @@ import json
 import tempfile
 from pathlib import Path
 
-from bench import finished, vocabulary
+from bench import (
+    finished,
+    vocabulary,
+)
 
 
 @contextlib.contextmanager
@@ -48,6 +51,15 @@ def test_every_line_can_be_opened():
             assert line.text and 1 <= int(n) <= len(text), (piece.id, line.where)
 
 
+def test_a_left_out_piece_stays_out_however_it_is_written():
+    assert 'CB04' not in {p.id for p in finished.index(('cb04',))}
+
+
+def test_a_build_of_a_sealed_design_is_never_offered():
+    offered = [p.id for p, _ in finished.most_like('necklace', {'motif.butterfly', 'pave.bead_set'}, n=10)]
+    assert 'H5' not in offered, offered
+
+
 def test_facts_read_in_the_notes():
     found = by_id()
     assert found['rg158'].judged == 'same piece' and found['rg158'].castable is True
@@ -61,6 +73,8 @@ def test_facts_read_in_the_notes():
     assert found['neck10010'].family == 'pendant' and found['N6'].family == 'earring'
     assert found['CB03'].judged == 'same piece' and found['CB23'].judged == 'not the same piece'
     assert found['N7'].judged == 'not judged' and found['N7'].castable is False
+    assert found['CB15'].judged == 'not the same piece'                  # its second round
+    assert found['CB09'].grams == 20.053 and found['CB18'].grams == 29.818
     assert 'cad.bracelets.seat' in found['CB23'].tools and 'joints.hinge' in found['CB23'].tools   # named, no build.py
     assert 'bench.crevices' not in found['met238030'].tools
     assert not finished.EVERY_BUILD & {t for p in found.values() for t in p.tools}
@@ -86,12 +100,57 @@ def test_a_new_piece_is_found_and_without_hides_it():
         assert finished.most_like('ring', {'milgrain'}, without=('new1',)) == []
 
 
+def piece_of(family: str, said: str, passed: bool, hard: int = 0) -> dict[str, str]:
+    differs = ''.join(f'Still differs: edge {i}.\n' for i in range(hard))
+    return {'NOTES.md': f'# A {family}\nIt has {said}.\n{differs}',
+            'sign_off.json': json.dumps({'judged': {'same_piece': passed}})}
+
+
+def ranked(family: str, elements: set[str], n: int = 3) -> list[str]:
+    return [p.id for p, _ in finished.most_like(family, elements, n=n)]
+
+
 def test_a_rare_shared_part_outweighs_a_common_one():
-    ring = lambda said: {'NOTES.md': f'# A ring\nIt has {said}.\n'}
+    ring = lambda said: piece_of('ring', said, passed=True)
     with pieces_in({'a': ring('milgrain'), 'b': ring('milgrain'), 'c': ring('granulation'), 'd': ring('nothing')}):
         found = finished.most_like('ring', {'milgrain', 'granulation'}, n=4)
         assert [(p.id, shared) for p, shared in found] == [
-            ('c', ('granulation',)), ('a', ('milgrain',)), ('b', ('milgrain',)), ('d', ())]
+            ('c', ('granulation',)), ('a', ('milgrain',)), ('b', ('milgrain',))]
+
+
+def test_passed_pieces_come_first_then_one_lesson():
+    with pieces_in({'refused_near': piece_of('ring', 'milgrain and granulation', passed=False, hard=1),
+                    'refused_far': piece_of('ring', 'milgrain', passed=False, hard=3),
+                    'refused_mute': piece_of('ring', 'milgrain and granulation', passed=False),
+                    'passed': piece_of('pendant', 'milgrain', passed=True)}):
+        assert ranked('ring', {'milgrain', 'granulation'}, n=4) == ['passed', 'refused_near']
+        assert ranked('ring', {'milgrain'}, n=1) == ['passed']
+
+
+def test_the_shared_element_weighs_more_than_the_family():
+    with pieces_in({'ring_bare': piece_of('ring', 'nothing', passed=True),
+                    'pendant_shares': piece_of('pendant', 'milgrain', passed=True),
+                    'ring_refused': piece_of('ring', 'granulation', passed=False, hard=1)}):
+        assert ranked('ring', {'milgrain'}) == ['pendant_shares']
+        assert ranked('ring', {'granulation'}) == ['ring_refused']      # nothing passed shares it: the lesson alone
+        assert ranked('ring', set()) == []
+
+
+def test_family_then_lessons_order_equal_shares():
+    with pieces_in({'a_pendant': piece_of('pendant', 'milgrain', passed=True, hard=2),
+                    'b_ring': piece_of('ring', 'milgrain', passed=True),
+                    'c_ring': piece_of('ring', 'milgrain', passed=True, hard=1)}):
+        assert ranked('ring', {'milgrain'}) == ['c_ring', 'b_ring', 'a_pendant']
+
+
+def test_the_latest_round_and_the_weight_are_read():
+    rounds = {'round_2': {'same_piece': False}, 'round_1': {'same_piece': True}}
+    sides = {f'standard {side}': {'one_earring_cast_g': 1.5} for side in ('left', 'right')}
+    with pieces_in({'a': {'sign_off.json': json.dumps({'judged': rounds, 'standard': {'grams': 4.2}})},
+                    'b': {'sign_off.json': json.dumps(sides)},
+                    'c': {'sign_off.json': '{}'}}):
+        a, b, c = finished.index()
+        assert (a.judged, a.grams, b.grams, c.grams) == ('not the same piece', 4.2, 3.0, None)
 
 
 def test_a_broken_file_is_named():
