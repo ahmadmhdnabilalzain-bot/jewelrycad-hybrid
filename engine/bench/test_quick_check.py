@@ -1,0 +1,157 @@
+"""The quick check refuses only what the full sign-off refuses, in the sign-off's own words, and names the place.
+
+    uv run --no-sync python bench/test_quick_check.py      # from engine/, no pytest
+"""
+from __future__ import annotations
+
+import contextlib
+import io
+import re
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+import manifold3d as m3d
+import numpy as np
+import trimesh
+
+import seats
+from bench import checklist, finish, quick_check
+from bench.piece import Piece
+from cad import pendant_hang
+
+NAMED = re.compile(r' \[body [^\]]*\]')             # what quick_check adds behind a place
+
+
+def _box(size, at=(0, 0, 0)) -> m3d.Manifold:
+    return m3d.Manifold.cube(size, True).translate(at)
+
+
+def _piece(metal: trimesh.Trimesh, centre, fills=(), findings=()) -> Piece:
+    order = checklist.Order('pendant', design='quick', bail=checklist.Bail(centre, 'Z', 1.0))
+    return Piece(metal=metal, stones=[], order=order, camera=None, photo_stones=[], fills=tuple(fills),
+                 findings=tuple(findings))
+
+
+def _sound() -> tuple[m3d.Manifold, tuple]:
+    """A plate with a loop and a boss: both checks pass it."""
+    hung = pendant_hang.hang(_box([10, 12, 1.5]), 'fixed', plane='face', chain_width=1.0)
+    return hung.metal + _box([4, 4, 6], (0, -3, 0)), tuple(hung.dims['centre'])
+
+
+mesh = seats.manifold_to_trimesh
+
+
+def _good() -> Piece:
+    metal, at = _sound()
+    tile = _box([1.5, 1.5, .5], (3, 3, .5))
+    return _piece(mesh(metal - tile), at, [('enamel_blue', mesh(tile))])
+
+
+def _thin_plate() -> Piece:
+    metal, at = _sound()
+    return _piece(mesh(metal + _box([8, 6, .10], (8.9, 0, 0))), at)
+
+
+def _stray_body() -> Piece:
+    metal, at = _sound()
+    return _piece(mesh(metal + _box([1, 1, 1], (9, 4, 0))), at)
+
+
+def _many_faults() -> Piece:
+    """A stray body, two closed shells never united, a coarse dome, a fill in solid metal and one in the air: one piece,
+    because each sign-off takes the better part of a minute."""
+    metal, at = _sound()
+    metal += _box([1, 1, 1], (9, 4, 0)) + m3d.Manifold.sphere(4, 40).translate((0, -3, 0))
+    fills = [('enamel_red', mesh(_box([1, 1, .5], (-3, 4, 0)))),
+             ('pearl', mesh(m3d.Manifold.sphere(1, 48).translate((9, 9, 0))))]
+    return _piece(trimesh.util.concatenate([mesh(metal), mesh(_box([3, 3, 3], (4.5, 3, 0)))]), at, fills)
+
+
+def _signed(piece: Piece) -> dict:
+    with tempfile.TemporaryDirectory() as folder:
+        return checklist.sign_off(piece.metal, piece.stones, piece.order, folder, photo_stones=piece.photo_stones,
+                                  findings=piece.findings, fills=piece.fills)
+
+
+def test_a_sound_piece_passes_both():
+    piece = _good()
+    rep, told = _signed(piece), []
+    assert rep['castable'], rep['failing']
+    quick = quick_check.quick_check(piece, told.append)
+    assert quick.refused == [] and set(quick.seconds) == {'bodies and overlap', 'coarse turns', 'fills', 'thin metal'}
+    assert len(told) == 4 and all(': ok' in line for line in told), told
+
+
+def _refused_by_both(piece: Piece, faults: dict[str, tuple]) -> None:
+    """faults: {how the line starts: where}. The quick check says each, and the sign-off says every line it says."""
+    refused = quick_check.quick_check(piece).refused
+    for said, place in faults.items():
+        places = [[float(v) for v in m.groups()] for line in refused if line.startswith(said)
+                  for m in quick_check.PLACE.finditer(line)]
+        assert any(np.abs(np.subtract(p, place)).max() < 4.2 for p in places), (said, refused)
+    rep = _signed(piece)
+    assert not rep['castable'], f'the quick check refuses what the sign-off passes: {refused}'
+    for line in refused:
+        bare = re.sub(r' \(fill \d+ of the list.*', '', NAMED.sub('', line))
+        reject = bare.removeprefix('quality gate: ')           # sign_off puts the gate's rejects on one line
+        assert bare in rep['failing'] or (reject != bare and any(reject in f for f in rep['failing'])), (bare, rep['failing'])
+
+
+def test_a_thin_plate_is_refused_by_both():
+    _refused_by_both(_thin_plate(), {'quality gate: gauges: thickness': (8.9, 0, 0), 'machines:': (8.9, 0, 0)})
+
+
+def test_stray_overlap_coarse_and_bad_fills_are_refused_by_both():
+    _refused_by_both(_many_faults(), {
+        'bodies: 3': (9, 4, 0), 'overlap:': (4.5, 3, 0), 'quality gate: detail': (0, -3, 0),
+        'fill enamel_red: 100 %': (-3, 4, 0), 'fill pearl: touches no metal': (9, 9, 0)})
+
+
+def test_a_place_is_named_by_body_and_neighbour():
+    metal, at = _sound()
+    tile = mesh(_box([1, 1, .5], (3, 3, .5)))
+    places = quick_check.Places(_piece(mesh(metal + _box([1, 1, 1], (9, 4, 0))), at, [('enamel_red', tile)]))
+    line = places.named('wire 0.11 mm at [9.0, 4.0, 0.5] is thin')
+    assert 'at [9.0, 4.0, 0.5] [body 2 of 2 by faces' in line and 'from fill 1 enamel_red] is thin' in line, line
+
+
+def test_fills_checked_one_by_one_give_the_sign_offs_answer():
+    """Cut out of its neighbourhood, every fill gets the answer it gets against the whole piece."""
+    metal, _ = _sound()
+    cells = [_box([.8, .8, .5], (x, y, .5)) for x in (-4, 4) for y in (-4, -2, 0, 2, 4)]
+    fills = [('enamel_blue', mesh(c)) for c in cells]
+    fills += [('pearl', mesh(m3d.Manifold.sphere(1, 32).translate((x, 12, 9)))) for x in (0, 40)]        # one on a pin
+    fills += [('onyx', mesh(_box([1, 1, 1], (3, 5, .75 + .5 + gap)))) for gap in (.1, .3)]
+    # the pearl's pin hangs on an arm that meets the metal outside the pearl's neighbourhood
+    findings = [('pin', mesh(_box([.6, .6, 9], (0, 12, 4)))), ('arm', mesh(_box([.6, 9, .6], (0, 9.2, -.2)))), ('far', mesh(_box([1, 1, 1], (-30, 0, 0))))]
+    body = mesh(metal - m3d.Manifold.batch_boolean(cells[:6], m3d.OpType.Add))
+    whole = finish.fill_problems(body, fills, findings)
+    single = quick_check.buried_or_loose(_piece(body, (0, 0, 0), fills, findings))
+    assert Counter(re.sub(r' \(fill \d+ of.*', '', s) for s in single) == Counter(whole) and len(whole) == 6, (single, whole)
+    assert {int(re.search(r'\(fill (\d+) of', s)[1]) for s in single} == {7, 8, 9, 10, 12, 14}, single
+
+
+def test_a_fill_on_a_chain_of_bought_parts_is_not_called_loose():
+    metal, _ = _sound()                                      # the plate ends at y 6
+    chain = [(f'link {k}', mesh(_box([.6, 8.2, .6], (0, 10 + 8 * k, 0)))) for k in range(3)]
+    fills = [('pearl', mesh(m3d.Manifold.sphere(1, 32).translate((0, 31, 0))))]
+    piece = _piece(mesh(metal), (0, 0, 0), fills, chain)
+    assert finish.fill_problems(piece.metal, piece.fills, piece.findings) == []
+    assert quick_check.buried_or_loose(piece) == []
+
+
+def test_the_command_runs_a_build_and_says_what_it_leaves_out():
+    source = 'from bench import test_quick_check as t\n\n\ndef build(photo):\n    return t._stray_body()\n'
+    with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as out:
+        (Path(folder) / 'build.py').write_text(source)
+        assert quick_check.main(f'{folder}/build.py', 'photo.jpg') == 1
+    said = out.getvalue()
+    assert 'REFUSED bodies: 2' in said and 'not checked:' in said and all(w in said for w in quick_check.NOT_CHECKED), said
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print('ok', name, flush=True)

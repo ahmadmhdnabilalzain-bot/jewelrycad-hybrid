@@ -1,6 +1,7 @@
 """Raised enamel leaves on a solid: one body, proud of the old skin, cells filled flush, spared places untouched."""
 from __future__ import annotations
 
+import detail_metrics
 import numpy as np
 import repair
 import trimesh
@@ -77,6 +78,66 @@ def test_a_roofed_cell_takes_no_enamel():
     buried = trimesh.creation.box((1, 1, .3))                                        # inside it
     kept = feathering._laid_open([('a', open_cell), ('b', buried)], repair.to_manifold(block()))
     assert [n for n, _ in kept] == ['a']
+
+
+def _way(outline: np.ndarray) -> np.ndarray:
+    axis = outline[np.linalg.norm(outline - outline[0], axis=1).argmax()] - outline[0]
+    return axis / np.linalg.norm(axis)
+
+
+def test_leaves_turn_with_the_strokes_and_the_rows_spread_without_gaps():
+    flow = feathering.flow_along([[(140, 140), (90, 260)], [(200, 140), (200, 260)], [(260, 140), (310, 260)]])
+    fan = [(140, 140), (260, 140), (310, 260), (90, 260)]
+    leaves = feathering.rows(fan, size_px=(13, 34), pitch_px=(12, 15), flow=flow)
+    left, right = min(leaves, key=lambda q: q[:, 0].mean()), max(leaves, key=lambda q: q[:, 0].mean())
+    assert _way(left)[0] < -0.25 and _way(right)[0] > 0.25
+    covered, _ = feathering.layered([('enamel_green', q) for q in leaves], rim_px=3)
+    ground = feathering._shape([(150, 160), (250, 160), (285, 245), (115, 245)])
+    assert (covered ^ ground).area() > 0.95 * ground.area()
+
+
+def test_walls_between_lapping_cells_keep_the_rim():
+    rim, leaves = 3.6, feathering.rows(REGION, size_px=(19, 46), pitch_px=(18, 22))
+    _, cells = feathering.layered([(f'cell {k}', q) for k, q in enumerate(leaves)], rim)
+    shapes = [c for c in cells.values() if not c.is_empty()]
+    assert len(shapes) > 0.7 * len(leaves)
+    round_ = feathering.m3d.JoinType.Round
+    assert all((a.offset(0.97 * rim, round_) ^ b).area() < 1e-6 for i, a in enumerate(shapes) for b in shapes[i + 1:])
+
+
+def test_each_leaf_steps_down_onto_the_next_and_its_rim_stands_proud():
+    lift = 0.4
+    leaves = [('enamel_green', feathering.leaf((200, v), (30, 80))) for v in (170, 210)]
+    metal, _ = feathering.chase(block(), CAM, leaves, lift=lift)
+
+    def top(u: float, v: float) -> float:
+        lens, way = CAM.rays(np.array([[u, v]]))
+        return metal.ray.intersects_location(np.array([lens]), way)[0][:, 2].max()
+
+    assert top(200, 206) - top(200, 214) > 0.3 * lift            # the upper tip over the lower leaf
+    height = feathering._Relief(leaves[:1], lift, 3.6, CAM.px_per_mm)
+    across = height.at(np.array([[u, 174.0] for u in (187.5, 193.0)]), np.ones(2))
+    assert across[0] > across[1]                                 # rim over enamel
+
+
+def test_a_leaf_without_material_is_chased_gold_and_the_back_takes_its_own_leaves():
+    front = [(None, q) for q in feathering.rows(REGION, size_px=(24, 50), pitch_px=(22, 24))]
+    back = [('enamel_blue', feathering.leaf((200, 200), (30, 50)))]
+    metal, fills = feathering.chase(block(), CAM, front, back=back)
+    assert [name for name, _ in fills] == ['enamel_blue'] and fills[0][1].bounds[1][2] < 0
+    assert metal.bounds[1][2] > 1.6 and metal.bounds[0][2] < -1.6
+
+
+def test_skin_seen_edge_on_takes_no_cell_and_walls_stand_square_on_a_flank():
+    ball = trimesh.creation.icosphere(subdivisions=6, radius=4)
+    wide = [(110, 110), (290, 110), (290, 290), (110, 290)]
+    leaves = [('enamel_green', q) for q in feathering.rows(wide, size_px=(19, 46), pitch_px=(18, 22))]
+    metal, fills = feathering.chase(ball, CAM, leaves)
+    away = np.vstack([f.vertices for _, f in fills])
+    facing_lens = np.abs(away[:, 2]) / np.linalg.norm(away, axis=1)
+    assert fills and facing_lens.min() > feathering.LEAST_FACING - 0.08
+    assert len(repair.to_manifold(metal).decompose()) == 1 and not len(export.pinch_edges(metal))
+    assert detail_metrics.measure(metal)['turn_surface_deg'] <= detail_metrics.PRINTER['turn_deg']
 
 
 if __name__ == '__main__':

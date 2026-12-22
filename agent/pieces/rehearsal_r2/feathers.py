@@ -1,11 +1,13 @@
-"""The bird's plumage: rows of raised enamel leaves (bench.feathering) over the collar, the mount, the thighs and the
-tail. Each leaf's enamel is read off the photo at its middle; where the photo does not tell (or hides it), a mostly green
-cycle. All sizes are shown px (frame.py).
+"""The bird's plumage: lapping enamel feathers (bench.feathering) over the collar, the shoulders, the thighs and the back.
+
+Each feather's enamel is read off the photo at its open part; where the photo does not tell (or hides it), a mix in the
+collar's own shares. The tail has stripes of its own (perch.py). All sizes and places are shown px (frame.py).
 """
 from __future__ import annotations
 
 from pathlib import Path
 
+import body
 import numpy as np
 import seats
 import trimesh
@@ -16,43 +18,74 @@ from scipy import ndimage
 from bench import feathering
 from frame import SHOWN, mm
 
-LEAF_PX, PITCH_PX = (23, 35), (24, 28)          # 0.9 x 1.3 mm, rows lapping like feathers (photo cells 0.5 x 1.0)
-RIM_MM = 0.18                  # cell walls stay over the 0.18 mm plate floor
+LEAF_PX, PITCH_PX = (24, 56), (22, 27)          # 0.9 x 2.1 mm, rows every 1.0 mm: about half of each feather shows
+LIFT_MM = 0.36                                  # a feather's tip over the next one, read by eye on a 7x zoom
+RIM_MM = 0.18                                   # cell walls stay at the 0.18 mm plate floor or over it
+OPEN_SHARE = 0.12                               # the open part's middle lies this share of the length past the leaf's own
 # hue (turns) and least saturation, read on 7x zooms of the collar; gold itself sits at 0.10-0.17
 HUES = {'enamel_green': ((0.19, 0.48), 0.30), 'enamel_red': ((0.90, 0.035), 0.35), 'enamel_blue': ((0.52, 0.75), 0.12)}
-CYCLE = ['enamel_green', 'enamel_green', 'enamel_red', 'enamel_green', 'enamel_blue', 'enamel_green', 'enamel_yellow']
+YELLOW_PX = [(802, 1117), (900, 1121), (886, 1585)]         # its hue is gold's own: found by eye on the zooms
+SHARES = {'enamel_green': 0.72, 'enamel_red': 0.14, 'enamel_blue': 0.07, 'enamel_yellow': 0.07}    # counted on the collar
+FRINGE_V = 1060                 # the feathers under the head are chased gold without enamel
+BELOW_THIGHS = [(500, 1606), (1100, 1606), (1100, 1700), (500, 1700)]      # legs and tail begin here
+# how the feathers lie, root to tip
+COLLAR_FLOW = [[(784, 1024), (764, 1095), (738, 1145), (700, 1195)], [(812, 1036), (796, 1110), (774, 1192)],
+               [(852, 1036), (852, 1192)], [(900, 1046), (906, 1110), (918, 1200)],
+               [(934, 1050), (944, 1095), (958, 1140), (984, 1200)]]
+MOUNT_FLOW = [[(740, 1150), (668, 1182), (634, 1235), (627, 1300), (640, 1390), (674, 1488), (712, 1590)],
+              [(925, 1150), (985, 1200), (1016, 1262), (1006, 1330), (990, 1400), (950, 1490), (895, 1590)],
+              [(765, 1550), (752, 1625)], [(810, 1560), (808, 1625)], [(855, 1550), (862, 1625)]]
+BACK_FLOW = [[(822, 1140), (815, 1300), (805, 1625)]]
 
 
 def _photo_colour(hsv: np.ndarray, at_px: np.ndarray) -> str | None:
+    if np.linalg.norm(np.array(YELLOW_PX) - at_px, axis=1).min() < 0.7 * PITCH_PX[0]:
+        return 'enamel_yellow'
     u, v = (at_px / SHOWN).astype(int)
-    patch = hsv[v - 7:v + 8, u - 5:u + 6].reshape(-1, 3)
+    patch = hsv[v - 14:v + 15, u - 8:u + 9].reshape(-1, 3)
     votes = {}
     for name, ((h0, h1), saturation) in HUES.items():
         hue = patch[:, 0]
         hit = (hue >= h0) & (hue <= h1) if h0 < h1 else (hue >= h0) | (hue <= h1)
         votes[name] = int((hit & (patch[:, 1] >= saturation)).sum())
     best = max(votes, key=votes.get)
-    return best if votes[best] > 0.3 * len(patch) else None
+    return best if votes[best] > 0.25 * len(patch) else None
 
 
-def leaves(photo: Path, regions: list) -> list:
-    """(enamel, outline in photo px) for every (region, holes) pair."""
+def _open_part(outline: np.ndarray) -> np.ndarray:
+    middle = outline.mean(0)
+    return middle + 2 * OPEN_SHARE * (middle - outline[0])
+
+
+def leaves(photo: Path) -> tuple[list, list]:
+    """(front, back): each (enamel or None for chased gold, outline in photo px), upper feathers first."""
     hsv = rgb_to_hsv(ndimage.gaussian_filter(np.asarray(Image.open(photo).convert('RGB'), float) / 255, (1, 1, 0)))
-    out = []
-    for region, holes in regions:
-        for outline in feathering.rows(region, LEAF_PX, PITCH_PX, holes):
-            name = _photo_colour(hsv, outline.mean(0)) or CYCLE[len(out) % len(CYCLE)]
-            out.append((name, outline / SHOWN))
-    return out
+    dice = np.random.default_rng(2)                 # hidden feathers: the collar's mix in no order, the same every build
+    collar_flow = feathering.flow_along(COLLAR_FLOW)
+    mount_flow = feathering.flow_along(MOUNT_FLOW)
+    back_flow = feathering.flow_along([*MOUNT_FLOW, *BACK_FLOW])
+
+    def laid(region, flow, holes=()) -> list:
+        return feathering.rows(region, LEAF_PX, PITCH_PX, holes, flow)
+
+    def mixed() -> str:
+        return str(dice.choice(list(SHARES), p=list(SHARES.values())))
+
+    collar = laid(body.NECK_OUTLINE, collar_flow)
+    mount = laid(body.GOLD_OUTLINE, mount_flow, (body.PEARL_OUTLINE, body.NECK_OUTLINE, BELOW_THIGHS))
+    front = [(None if q[:, 1].mean() < FRINGE_V else _photo_colour(hsv, _open_part(q)) or mixed(), q / SHOWN)
+             for q in [*collar, *mount]]
+    behind = laid(body.GOLD_OUTLINE, back_flow, (body.NECK_OUTLINE,))
+    back = [(None if q[:, 1].mean() < FRINGE_V else mixed(), q / SHOWN) for q in [*collar, *behind]]
+    return front, back
 
 
-def below(v_px: float, z_from: float):
-    """A spare block: everything under shown row v and in front of z (perch and feet stay as they are)."""
-    top = mm(0, v_px)[1]
-    box = trimesh.creation.box((80, 40, 20))
-    box.apply_translation((0, top - 20, z_from + 10))
-    return seats.trimesh_to_manifold(box)
+def tail_spare():
+    """The tail below the body, which has stripes of its own: everything under shown row 1610 behind the legs."""
+    top, front = mm(0, 1610)[1], -0.4
+    return seats.trimesh_to_manifold(trimesh.creation.box((40, 40, 10)).apply_translation((0, top - 20, front - 5)))
 
 
-def cut(metal: trimesh.Trimesh, cam, laid: list, spare=()) -> tuple[trimesh.Trimesh, list]:
-    return feathering.chase(metal, cam, laid, rim_mm=RIM_MM, spare=spare)
+def cut(metal: trimesh.Trimesh, cam, laid: tuple[list, list], spare=()) -> tuple[trimesh.Trimesh, list]:
+    front, back = laid
+    return feathering.chase(metal, cam, front, lift=LIFT_MM, rim_mm=RIM_MM, spare=[*spare, tail_spare()], back=back)

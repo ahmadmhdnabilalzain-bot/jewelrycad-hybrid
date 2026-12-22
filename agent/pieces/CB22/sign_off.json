@@ -907,6 +907,949 @@
    }
   }
  },
+ "weight": {
+  "cast_g": 37.669,
+  "stones_g": 0.24,
+  "total_g": 37.909,
+  "polished_g": 36.821,
+  "polished_g_range": [
+   36.539,
+   37.104
+  ],
+  "melt_g": [
+   75.338,
+   82.872
+  ]
+ },
+ "lightweight": {
+  "castable": true,
+  "failing": [],
+  "notes": [
+   "casting: thickness: 4 small thin tips/rims (cosmetic); 18 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
+   "casting: flow: 3 masses need their own feeder (0 severe)",
+   "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 34 debris triangles/fragments dropped"
+  ],
+  "grams": 32.076,
+  "findings": [],
+  "remarks": [],
+  "faces": 1419574,
+  "size_mm": [
+   66.9,
+   10.39,
+   69.12
+  ],
+  "stone_plan": {
+   "stone_type": "cz",
+   "cast_in_place": false,
+   "problems": [],
+   "rows": [
+    {
+     "kind": "Sapphire (natural)",
+     "shape": "lozenge",
+     "size_mm": [
+      8.1,
+      4.96
+     ],
+     "count": 2,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice",
+      "Sapphire (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "tool": "setting bur of the stone size, then the lip is pushed over (BZ-023)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Cubic zirconia",
+     "shape": "round",
+     "size_mm": [
+      1.0,
+      1.0
+     ],
+     "count": 4,
+     "setting": "bezel",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "setting bur of the stone size, then the lip is pushed over (BZ-023)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Cubic zirconia",
+     "shape": "round",
+     "size_mm": [
+      0.8,
+      0.8
+     ],
+     "count": 6,
+     "setting": "bead",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "setting bur of the stone size (PV012)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Cubic zirconia",
+     "shape": "round",
+     "size_mm": [
+      1.05,
+      1.05
+     ],
+     "count": 1,
+     "setting": "bead",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "setting bur of the stone size (PV012)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Cubic zirconia",
+     "shape": "round",
+     "size_mm": [
+      1.15,
+      1.15
+     ],
+     "count": 2,
+     "setting": "bead",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "setting bur of the stone size (PV012)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Cubic zirconia",
+     "shape": "round",
+     "size_mm": [
+      1.0,
+      1.0
+     ],
+     "count": 16,
+     "setting": "bead",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "setting bur of the stone size (PV012)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Cubic zirconia",
+     "shape": "round",
+     "size_mm": [
+      0.9,
+      0.9
+     ],
+     "count": 3,
+     "setting": "bead",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "setting bur of the stone size (PV012)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Cubic zirconia",
+     "shape": "round",
+     "size_mm": [
+      0.7,
+      0.7
+     ],
+     "count": 5,
+     "setting": "bead",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "setting bur of the stone size (PV012)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Cubic zirconia",
+     "shape": "round",
+     "size_mm": [
+      0.85,
+      0.85
+     ],
+     "count": 2,
+     "setting": "bead",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "setting bur of the stone size (PV012)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Cubic zirconia",
+     "shape": "round",
+     "size_mm": [
+      0.6,
+      0.6
+     ],
+     "count": 2,
+     "setting": "bead",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "setting bur of the stone size (PV012)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Cubic zirconia",
+     "shape": "round",
+     "size_mm": [
+      1.1,
+      1.1
+     ],
+     "count": 13,
+     "setting": "bead",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "setting bur of the stone size (PV012)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    }
+   ],
+   "steps": [
+    "print resin",
+    "invest",
+    "burnout",
+    "cast",
+    "clean and pre-polish",
+    "set stones (setter)",
+    "final polish"
+   ],
+   "notes": [
+    "setter-set by choice",
+    "Sapphire (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+    "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+   ]
+  },
+  "files": {
+   "stl": "CB22_piece_L180_18Y_v1_mm.stl",
+   "3dm": "CB22.3dm",
+   "pdf": "CB22_spec.pdf",
+   "manifest": "CB22_manifest.json"
+  },
+  "machines": {
+   "measures": {
+    "wall": {
+     "mm": 0.547
+    },
+    "wire": {
+     "mm": 0.249
+    },
+    "gap": {
+     "mm": 0.264
+    },
+    "detail": {
+     "mm": 0.079
+    },
+    "spot": {
+     "mm": 0.164
+    },
+    "size_mm": [
+     66.9,
+     10.39,
+     69.1
+    ],
+    "cut": {
+     "mm": 0.033,
+     "open_deg": 96,
+     "surface_mm": 0.133,
+     "depth_mm": 0.03
+    },
+    "unmeasured_cuts": [
+     {
+      "mm": 0.099,
+      "open_deg": 143,
+      "surface_mm": 0.199,
+      "depth_mm": 0.033
+     },
+     {
+      "mm": 0.106,
+      "open_deg": 128,
+      "surface_mm": 0.208,
+      "depth_mm": 0.045
+     },
+     {
+      "mm": 0.109,
+      "open_deg": 142,
+      "surface_mm": 0.227,
+      "depth_mm": 0.036
+     },
+     {
+      "mm": 0.111,
+      "open_deg": 132,
+      "surface_mm": 0.259,
+      "depth_mm": 0.048
+     },
+     {
+      "mm": 0.114,
+      "open_deg": 155,
+      "surface_mm": 0.212,
+      "depth_mm": 0.024
+     },
+     {
+      "mm": 0.12,
+      "open_deg": 144,
+      "surface_mm": 0.206,
+      "depth_mm": 0.035
+     },
+     {
+      "mm": 0.123,
+      "open_deg": 141,
+      "surface_mm": 0.225,
+      "depth_mm": 0.037
+     },
+     {
+      "mm": 0.123,
+      "open_deg": 130,
+      "surface_mm": 0.252,
+      "depth_mm": 0.056
+     },
+     {
+      "mm": 0.124,
+      "open_deg": 134,
+      "surface_mm": 0.243,
+      "depth_mm": 0.051
+     },
+     {
+      "mm": 0.124,
+      "open_deg": 139,
+      "surface_mm": 0.221,
+      "depth_mm": 0.04
+     },
+     {
+      "mm": 0.125,
+      "open_deg": 139,
+      "surface_mm": 0.24,
+      "depth_mm": 0.047
+     },
+     {
+      "mm": 0.127,
+      "open_deg": 131,
+      "surface_mm": 0.243,
+      "depth_mm": 0.05
+     },
+     {
+      "mm": 0.127,
+      "open_deg": 121,
+      "surface_mm": 0.269,
+      "depth_mm": 0.071
+     },
+     {
+      "mm": 0.127,
+      "open_deg": 130,
+      "surface_mm": 0.248,
+      "depth_mm": 0.059
+     },
+     {
+      "mm": 0.128,
+      "open_deg": 156,
+      "surface_mm": 0.224,
+      "depth_mm": 0.025
+     },
+     {
+      "mm": 0.128,
+      "open_deg": 139,
+      "surface_mm": 0.232,
+      "depth_mm": 0.043
+     },
+     {
+      "mm": 0.128,
+      "open_deg": 138,
+      "surface_mm": 0.259,
+      "depth_mm": 0.049
+     },
+     {
+      "mm": 0.129,
+      "open_deg": 133,
+      "surface_mm": 0.238,
+      "depth_mm": 0.044
+     },
+     {
+      "mm": 0.129,
+      "open_deg": 132,
+      "surface_mm": 0.26,
+      "depth_mm": 0.058
+     },
+     {
+      "mm": 0.13,
+      "open_deg": 141,
+      "surface_mm": 0.261,
+      "depth_mm": 0.046
+     },
+     {
+      "mm": 0.13,
+      "open_deg": 131,
+      "surface_mm": 0.273,
+      "depth_mm": 0.058
+     },
+     {
+      "mm": 0.13,
+      "open_deg": 158,
+      "surface_mm": 0.213,
+      "depth_mm": 0.025
+     },
+     {
+      "mm": 0.131,
+      "open_deg": 130,
+      "surface_mm": 0.276,
+      "depth_mm": 0.052
+     },
+     {
+      "mm": 0.131,
+      "open_deg": 132,
+      "surface_mm": 0.262,
+      "depth_mm": 0.058
+     },
+     {
+      "mm": 0.131,
+      "open_deg": 154,
+      "surface_mm": 0.251,
+      "depth_mm": 0.03
+     },
+     {
+      "mm": 0.131,
+      "open_deg": 133,
+      "surface_mm": 0.264,
+      "depth_mm": 0.056
+     },
+     {
+      "mm": 0.132,
+      "open_deg": 135,
+      "surface_mm": 0.265,
+      "depth_mm": 0.052
+     },
+     {
+      "mm": 0.132,
+      "open_deg": 135,
+      "surface_mm": 0.265,
+      "depth_mm": 0.053
+     },
+     {
+      "mm": 0.133,
+      "open_deg": 137,
+      "surface_mm": 0.28,
+      "depth_mm": 0.048
+     },
+     {
+      "mm": 0.133,
+      "open_deg": 122,
+      "surface_mm": 0.272,
+      "depth_mm": 0.065
+     },
+     {
+      "mm": 0.133,
+      "open_deg": 132,
+      "surface_mm": 0.261,
+      "depth_mm": 0.059
+     },
+     {
+      "mm": 0.134,
+      "open_deg": 134,
+      "surface_mm": 0.208,
+      "depth_mm": 0.05
+     },
+     {
+      "mm": 0.135,
+      "open_deg": 131,
+      "surface_mm": 0.258,
+      "depth_mm": 0.062
+     },
+     {
+      "mm": 0.135,
+      "open_deg": 129,
+      "surface_mm": 0.267,
+      "depth_mm": 0.065
+     },
+     {
+      "mm": 0.136,
+      "open_deg": 143,
+      "surface_mm": 0.263,
+      "depth_mm": 0.044
+     },
+     {
+      "mm": 0.136,
+      "open_deg": 137,
+      "surface_mm": 0.268,
+      "depth_mm": 0.048
+     },
+     {
+      "mm": 0.137,
+      "open_deg": 127,
+      "surface_mm": 0.284,
+      "depth_mm": 0.069
+     },
+     {
+      "mm": 0.137,
+      "open_deg": 130,
+      "surface_mm": 0.263,
+      "depth_mm": 0.064
+     },
+     {
+      "mm": 0.138,
+      "open_deg": 123,
+      "surface_mm": 0.421,
+      "depth_mm": 0.065
+     },
+     {
+      "mm": 0.138,
+      "open_deg": 131,
+      "surface_mm": 0.268,
+      "depth_mm": 0.063
+     },
+     {
+      "mm": 0.14,
+      "open_deg": 138,
+      "surface_mm": 0.277,
+      "depth_mm": 0.05
+     },
+     {
+      "mm": 0.14,
+      "open_deg": 131,
+      "surface_mm": 0.27,
+      "depth_mm": 0.057
+     },
+     {
+      "mm": 0.143,
+      "open_deg": 131,
+      "surface_mm": 0.264,
+      "depth_mm": 0.054
+     },
+     {
+      "mm": 0.146,
+      "open_deg": 130,
+      "surface_mm": 0.291,
+      "depth_mm": 0.057
+     },
+     {
+      "mm": 0.147,
+      "open_deg": 134,
+      "surface_mm": 0.265,
+      "depth_mm": 0.061
+     },
+     {
+      "mm": 0.154,
+      "open_deg": 154,
+      "surface_mm": 0.279,
+      "depth_mm": 0.033
+     },
+     {
+      "mm": 0.157,
+      "open_deg": 164,
+      "surface_mm": 0.231,
+      "depth_mm": 0.02
+     },
+     {
+      "mm": 0.157,
+      "open_deg": 133,
+      "surface_mm": 0.294,
+      "depth_mm": 0.069
+     },
+     {
+      "mm": 0.162,
+      "open_deg": 121,
+      "surface_mm": 0.308,
+      "depth_mm": 0.089
+     },
+     {
+      "mm": 0.164,
+      "open_deg": 133,
+      "surface_mm": 0.305,
+      "depth_mm": 0.063
+     },
+     {
+      "mm": 0.165,
+      "open_deg": 125,
+      "surface_mm": 0.321,
+      "depth_mm": 0.085
+     },
+     {
+      "mm": 0.167,
+      "open_deg": 128,
+      "surface_mm": 0.328,
+      "depth_mm": 0.082
+     },
+     {
+      "mm": 0.169,
+      "open_deg": 130,
+      "surface_mm": 0.331,
+      "depth_mm": 0.079
+     }
+    ]
+   },
+   "printers": {
+    "asiga_max_x27": {
+     "answer": "no",
+     "why": [
+      "size [66.9, 10.39, 69.1] mm does not fit the build volume [51.8, 29.2, 75] mm",
+      "V cut 0.03 mm wide at half its depth (0.13 mm at the surface, 96 degrees open) at [-12.13, 1.07, 32.91] is under 0.054 mm (2 x the 27 \u00b5m pixel)"
+     ],
+     "risks": [
+      "casting: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "casting: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "asiga_pro4k": {
+     "answer": "no",
+     "why": [
+      "detail 0.08 mm at [-13.63, 2.78, 30.88] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+      "V cut 0.03 mm wide at half its depth (0.13 mm at the surface, 96 degrees open) at [-12.13, 1.07, 32.91] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     ],
+     "risks": [
+      "casting: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "casting: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+      "6 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 143 degrees open) at [16.0, 2.17, 31.45]"
+     ]
+    },
+    "formlabs_form4": {
+     "answer": "no",
+     "why": [
+      "detail 0.08 mm at [-13.63, 2.78, 30.88] is under 0.1 mm (2 x the 50 \u00b5m pixel)",
+      "V cut 0.03 mm wide at half its depth (0.13 mm at the surface, 96 degrees open) at [-12.13, 1.07, 32.91] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
+     ],
+     "risks": [
+      "casting: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "casting: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "formlabs_form3": {
+     "answer": "no",
+     "why": [
+      "wire 0.25 mm at [6.93, 3.01, 32.73] is under 0.3 mm (Formlabs filigree figure, Castable Wax)",
+      "detail 0.08 mm at [-13.63, 2.78, 30.88] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+      "V cut 0.03 mm wide at half its depth (0.13 mm at the surface, 96 degrees open) at [-12.13, 1.07, 32.91] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+     ],
+     "risks": [
+      "a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.3 mm: a short pin, a tip or a sharp edge",
+      "casting: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "casting: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+      "48 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 143 degrees open) at [16.0, 2.17, 31.45]"
+     ]
+    },
+    "dws_xfab": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "casting: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "casting: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "solidscape_s300": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "casting: wire 0.25 mm at [6.93, 3.01, 32.73] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+      "casting: wall 0.55 mm at [-19.34, -1.73, 22.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "casting: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest gap",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "mjp_2500w": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "casting: wire 0.25 mm at [6.93, 3.01, 32.73] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+      "casting: wall 0.55 mm at [-19.34, -1.73, 22.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "casting: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest gap",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    },
+    "asiga_max2_62": {
+     "answer": "no",
+     "why": [
+      "detail 0.08 mm at [-13.63, 2.78, 30.88] is under 0.124 mm (2 x the 62 \u00b5m pixel)",
+      "V cut 0.03 mm wide at half its depth (0.13 mm at the surface, 96 degrees open) at [-12.13, 1.07, 32.91] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+     ],
+     "risks": [
+      "casting: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "casting: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+      "4 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 143 degrees open) at [16.0, 2.17, 31.45]"
+     ]
+    },
+    "b9_core_xl": {
+     "answer": "no",
+     "why": [
+      "detail 0.08 mm at [-13.63, 2.78, 30.88] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+      "V cut 0.03 mm wide at half its depth (0.13 mm at the surface, 96 degrees open) at [-12.13, 1.07, 32.91] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     ],
+     "risks": [
+      "casting: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "casting: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+      "6 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 143 degrees open) at [16.0, 2.17, 31.45]"
+     ]
+    },
+    "flashforge_wj530": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "casting: wire 0.25 mm at [6.93, 3.01, 32.73] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+      "casting: wall 0.55 mm at [-19.34, -1.73, 22.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "casting: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest gap",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     ]
+    }
+   },
+   "casting_process": {
+    "resin": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ]
+    },
+    "wax": {
+     "answer": "no",
+     "why": [
+      "wire 0.25 mm at [6.93, 3.01, 32.73] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+     ],
+     "risks": [
+      "wall 0.55 mm at [-19.34, -1.73, 22.48]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
+      "a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ]
+    }
+   },
+   "casters": {
+    "indutherm_vc500": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "resin pattern: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "maker: optional HSC for treated stones at low mould temperature; no limits given"
+    },
+    "schultheiss_vpc100": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "resin pattern: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source for this model (VPC pure page: low casting temperature supports stone casting)"
+    },
+    "topcast_tvc5d": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "resin pattern: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "galloni_g5": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "resin pattern: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "flask size not fully published",
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "yasui_k2": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "resin pattern: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "maker: mentions stone-set flasks without metal leakage; no limits given"
+    },
+    "italimpianti_fim10": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "resin pattern: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "flask size not fully published",
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "neutec_j2r": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "resin pattern: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum",
+     "stone_in_place": "no source"
+    },
+    "alexmakina_vacuum": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "resin pattern: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "hasung_vpc": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "resin pattern: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "superbmelt_dm2": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "fills only from resin patterns",
+      "resin pattern: wire 0.25 mm at [6.93, 3.01, 32.73]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
+      "resin pattern: a small spot 0.16 mm at [-20.19, -1.93, 21.7] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    }
+   }
+  },
+  "weight": {
+   "cast_g": 32.076,
+   "stones_g": 0.24,
+   "total_g": 32.316,
+   "polished_g": 31.354,
+   "polished_g_range": [
+    31.114,
+    31.595
+   ],
+   "melt_g": [
+    64.152,
+    70.567
+   ]
+  },
+  "saved_pct": 14.8,
+  "lightening": {
+   "strategy": "built lighter",
+   "saved_pct": 14.8
+  }
+ },
  "judged": {
   "card": "agent/JUDGE.md",
   "date": "2026-12-22",

@@ -88,7 +88,7 @@ The order declares `swivel=True`, so the band is checked as a swivel ring's (`be
 - Flow: some masses need their own feeder (18 standard, one severe; 4 lightweight). The caster must sprue for it.
 - One 0.15 mm gap fuses in casting (the parts in question are meant to be one casting).
 - Shank thickness was **not graded**: the thickness check finds no finger hole along a world axis.
-- Printers that accept both weights: DWS XFAB, Solidscape S300, MJP 2500W, FlashForge WJ530. The other seven refuse a
+- Printers that accept both weights: DWS DW 029MKIII HR, Solidscape S300, MJP 2500W, FlashForge WJ530. The other seven refuse a
   gap of 0.04 to 0.05 mm, details of 0.04 mm and, some, a 0.12 mm V cut, all in the wire wrap or at the knobs.
 - Not proven: the bezel clearing the band through a full turn is not measured, and nothing has been cast.
 
