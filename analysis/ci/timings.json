@@ -5,6 +5,7 @@
   "engine/test_jeweller.py": 78,
   "engine/test_main_stone.py": 99,
   "tools/test_bench_exam.py": 521,
+  "tools/test_proof_score.py": 290,
   "engine/test_know.py": 3,
   "engine/bench/test_looks.py": 6,
   "engine/test_bench_brief.py": 36,
