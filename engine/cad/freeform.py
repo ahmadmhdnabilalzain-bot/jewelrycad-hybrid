@@ -11,6 +11,7 @@ sketch as one closed, smooth solid with exact functional CAD on it. The sketch i
 Steps, each in its own module:
   1. place      the sketch in the canonical frame at the ordered size (a ring: its hole becomes the order's)
   2. walls      cad/freeform_walls.py    one closed volume, `request.bodies` bodies, nothing under the wall floor
+     band       cad/freeform_function.py the metal a finger band still needs, added under the surface fit
   3. surface    cad/freeform_surface.py  Catmull-Clark surface with creases (cad/sculpt.py's steps)
   4. snap       cad/freeform_snap.py     flat stays flat, round stays round, straight stays straight
   5. function   cad/freeform_function.py finger hole, seats, back, bail / post / clasp pads: exact CAD
@@ -135,6 +136,10 @@ def build(sketch: trimesh.Trimesh, request: Request, lay_seats=None) -> Freeform
     done("place", **info)
     volume, info = W.solidify(placed, request.min_wall_mm, request.bodies, _mirror_plane(placed, request))
     done("walls", **info)
+    if request.finger_hole is not None:
+        solid, info = FN.fill_band(SF._manifold_of(volume), request.finger_hole)
+        volume = _engine("seats").manifold_to_trimesh(solid)
+        done("band", **info)
     body, infos = _surface(volume, request)
     done("surface", bodies=infos)
     body, info = SN.snap(body, volume, SNAP_TOL_MM)

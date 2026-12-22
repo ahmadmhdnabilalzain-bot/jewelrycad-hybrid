@@ -49,6 +49,17 @@ def test_the_delivered_file_has_no_pinch_edge():
         FF.FN.apply = apply
 
 
+def test_the_finger_band_is_filled_before_the_surface_fit():
+    """A wire band thinner than the finger band: its fill is fitted with the surface (no seam and no flat facets
+    around the hole, rg112's detail failure), and the exact step only bores."""
+    wire = trimesh.creation.torus(9.0, 0.45, major_sections=180, minor_sections=32)
+    wire.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    result = FF.build(wire, Request(part="ring", finger_hole=FingerHole(17.0), framed=True))
+    assert result.report["stages"]["band"]["sectors_filled"] > 100, result.report["stages"]["band"]
+    bore = next(e for e in result.report["exact"] if e["element"] == "finger_hole")
+    assert bore["sectors_filled"] == 0, bore
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

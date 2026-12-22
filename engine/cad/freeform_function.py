@@ -34,6 +34,7 @@ MAX_LOST_MM3 = 0.01      # loose slivers up to this may be dropped after a boole
 STONE_OVERLAP_MAX = 0.02  # metal inside the stone, as a share of the stone (brief: <= 2 %)
 BORE_SEGMENTS = 720      # facet sag of an 18 mm bore 0.0001 mm
 BAND_SECTORS = 180
+BAND_MARGIN_MM = 0.1     # the fill under the surface fit stands this much over min_band: the fit moves it less
 TUCK_MM = 0.01           # how far inside the body's outline the fill of the band runs
 BAND_GAP_MAX_DEG = 30.0  # a longer arc without metal is not a band that can be completed
 SCOOP_PITCH_MM = 0.1
@@ -419,8 +420,10 @@ def _sleeves(sections: dict[int, tuple], extent, outlines, radius: float) -> lis
     return out
 
 
-def _finger_hole(body, hole, elements: list) -> m3d.Manifold:
-    radius, band = hole.id_mm / 2, hole.min_band_mm
+def _band_filled(body, hole, band: float) -> tuple[m3d.Manifold, m3d.Manifold, np.ndarray, int]:
+    """(body, the same with its band filled to `band` mm around the hole, the band's axial extent per sector, the
+    sectors filled), both in the bore's frame (axis z). No bore is cut."""
+    radius = hole.id_mm / 2
     frame = S.frame_at(hole.centre, hole.axis)
     local = body.transform(np.linalg.inv(frame)[:3])
     bb = np.asarray(local.bounding_box(), float)
@@ -444,6 +447,25 @@ def _finger_hole(body, hole, elements: list) -> m3d.Manifold:
     filled = local
     if reaches:
         filled = m3d.Manifold.batch_boolean([local, *_sleeves(reaches, extent, outlines, radius)], m3d.OpType.Add)
+    return local, filled, extent, len(reaches)
+
+
+def fill_band(body: m3d.Manifold, hole) -> tuple[m3d.Manifold, dict]:
+    """The body with the metal its finger band needs, BAND_MARGIN_MM to spare, and no bore yet: what the surface
+    step is fitted to, so that the fill's outside and its joint with the body are smoothed with the rest. `apply`
+    then cuts the exact bore."""
+    local, filled, _, sectors = _band_filled(body, hole, hole.min_band_mm + BAND_MARGIN_MM)
+    info = {"sectors_filled": sectors, "added_mm3": round(filled.volume() - local.volume(), 3)}
+    return filled.transform(S.frame_at(hole.centre, hole.axis)[:3]), info
+
+
+def _finger_hole(body, hole, elements: list) -> m3d.Manifold:
+    radius, band = hole.id_mm / 2, hole.min_band_mm
+    frame = S.frame_at(hole.centre, hole.axis)
+    local, filled, extent, sectors = _band_filled(body, hole, band)
+    bb = np.asarray(local.bounding_box(), float)
+    far = 2 * float(np.abs(bb).max()) + radius + band + 1.0
+    step = 2 * math.pi / BAND_SECTORS
     out = filled - _bore(filled, np.eye(4), radius)
     bad = [i for i in range(BAND_SECTORS)
            if not _band_holds(out, (i + 0.5) * step, extent[i], radius, band, far, heights=((0.5, 0.05),))]
@@ -451,7 +473,7 @@ def _finger_hole(body, hole, elements: list) -> m3d.Manifold:
         raise _fail("finger_hole", f"less than {band} mm of metal stays around the hole in {len(bad)} of "
                                    f"{BAND_SECTORS} sectors (first at {bad[0] * 360 / BAND_SECTORS:.0f} degrees)")
     elements.append({"element": "finger_hole", "detail": "exact cylinder bore", "id_mm": hole.id_mm,
-                     "min_band_mm": band, "sectors_filled": len(reaches),
+                     "min_band_mm": band, "sectors_filled": sectors,
                      "added_mm3": round(filled.volume() - local.volume(), 3),
                      "removed_mm3": round(filled.volume() - out.volume(), 3)})
     return out.transform(frame[:3])
