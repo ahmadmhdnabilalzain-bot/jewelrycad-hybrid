@@ -17,6 +17,7 @@ import export as E  # noqa: E402
 import findings as F  # noqa: E402
 import seats  # noqa: E402
 import understand as U  # noqa: E402
+from cad.types import Assembly, Part
 from cad import intent as I, pendant_intent as PI, pendants as PD, plan  # noqa: E402
 
 DESIGNER_CROSSROD_G = 21.32  # 3alola-earning1.stl, castability weight at 18k yellow (designer_vs_ours/json/d_ala.json)
@@ -77,6 +78,13 @@ def test_hyperboloid_matches_the_designer_recipe():
     assert abs(t["neighbour_axis_gap"] - 1.9) < 0.01
 
 
+def test_a_plate_exports_clean():
+    """A flat round-edged plate reads back clean: its faces tangent to the edge tube once needed hundreds of rods."""
+    for kind, length, width in (("circle", 20.0, 20.0), ("teardrop", 20.0, 12.4)):
+        plate = PD.plate(PD.outline(kind, length, width), 1.2)
+        assert_clean_stl(plan.to_mesh(Assembly([Part("body", "ornament", plate)])))
+
+
 def test_bails_meet_the_mechanical_minimums():
     idd, wire = PD.bail_size(None, 1.0, 0.5)
     assert idd >= 1.5 and wire >= 0.8
@@ -124,6 +132,7 @@ if __name__ == "__main__":
     test_outlines()
     test_plate_and_openwork_are_one_body()
     test_hyperboloid_matches_the_designer_recipe()
+    test_a_plate_exports_clean()
     test_bails_meet_the_mechanical_minimums()
     test_rules()
     test_reading_routes_crossrod_to_cad()

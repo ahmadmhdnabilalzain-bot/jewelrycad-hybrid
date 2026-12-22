@@ -346,13 +346,17 @@ def top_point(P: np.ndarray) -> np.ndarray:
 # Bodies
 # ---------------------------------------------------------------------------------------------------------
 
+PLATE_FLAT_GAP_MM = 0.01  # measured: tangent faces gave 671 pinched edges on a 20 mm disc, a 0.004 gap none
+
+
 def plate(P: np.ndarray, t: float, z0: float = 0.0) -> m3d.Manifold:
     """A plate of thickness t on the outline with a fully round edge: the slab inside the outline inset by t/2,
     and a Ø t tube along that inset loop (CONVENTIONS: no knife edges on a hanging piece)."""
     loops = inset(P, t / 2, t / 2 * 1.1)
     if not loops:
         raise ValueError("the outline is narrower than the plate's thickness")
-    slab = m3d.Manifold.extrude(m3d.CrossSection([q.tolist() for q in loops]), t).translate([0, 0, z0 - t / 2])
+    h = t - PLATE_FLAT_GAP_MM  # the faces stay just under the edge tube's crown: tangent, they weld into pinched edges
+    slab = m3d.Manifold.extrude(m3d.CrossSection([q.tolist() for q in loops]), h).translate([0, 0, z0 - h / 2])
     edges = [sweep(np.c_[q, np.full(len(q), z0)], t, closed=True, smooth=False) for q in loops]
     return union([slab] + edges)
 
