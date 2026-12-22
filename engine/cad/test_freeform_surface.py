@@ -108,6 +108,18 @@ def test_two_sheets_that_only_touch_are_plugged_and_the_body_keeps_its_detail():
     assert len(sealed.faces) > 0.9 * len(mesh.faces), (len(sealed.faces), len(mesh.faces))
 
 
+def test_the_cage_of_an_exact_face_has_no_slivers():
+    """A filled finger band is exact CAD: long flat faces, which the decimation leaves as triangles of several mm, and
+    the surface fitted over them had pits and creases (rg112, a 9.7 mm cage edge)."""
+    body = trimesh.creation.annulus(r_min=8.65, r_max=10.0, height=6.0, sections=180)
+    cage, info = SF.robust_cage(body, 0.4, "x")
+    assert info["method"] == "quadric", info
+    assert cage.edges_unique_length.max() <= SF.CAGE_MAX * 0.4 + 1e-9, cage.edges_unique_length.max()
+    assert cage.is_watertight and cage.is_winding_consistent and S.is_closed_manifold(
+        np.c_[cage.faces, -np.ones(len(cage.faces), int)])
+    assert abs(cage.volume / body.volume - 1) < 0.02, cage.volume / body.volume
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):
