@@ -85,7 +85,11 @@
   "yes": 1,
   "of": 3,
   "same_piece": false,
-  "wrong": null,
+  "wrong": [
+   "face and neck pave: stones small, even and too many",
+   "drop bezels deep heavy drums (1 of 3 readers)",
+   "a thick plain post under the ring"
+  ],
   "weak": null,
   "by": "readers with the workshop card (agent/JUDGE.md)",
   "round_1": {
