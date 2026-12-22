@@ -3,7 +3,7 @@
 1. A band whose bottom is a 0.45 mm sheet (CB02's hollow scales: solid shank 0.43 < 0.79) → shank_pad:
    castability thickness no longer fails, the finger circle does not shrink, metal only added.
 2. 30 thick tiles on a 1.2 mm band (CB02's tiles on necks), the feeder limit scaled down to the synthetic
-   ring (the real limit is CB02-sized: 21.85) → widen_necks: flow no longer fails, and the shank is untouched.
+   ring (the real limit is castability.MAX_FEEDERS) → widen_necks: flow no longer fails, and the shank is untouched.
 3. A plain 2 mm band castability passes → returned unchanged (the same object).
 4. Case 1 with a keep-out (a built seat's cutters, #67) over the bottom of the band and a bead inside it: no metal
    is added inside the keep-out, and the bead (metal the setting added inside its own cutters) is kept.
@@ -66,7 +66,7 @@ def test_tiles_on_necks_widened():
             continue
         tile = m3d.Manifold.cube([1.3, 1.8, 3.6], center=True).rotate([0, 0, math.degrees(a) - 90])
         ring = ring + tile.translate([(R_IN + 1.9) * math.cos(a), (R_IN + 1.9) * math.sin(a), 0])
-    # the synthetic ring needs few feeders; scale castability's limit down to it (the proven limit is 21.85)
+    # the synthetic ring needs few feeders; scale castability's limit down to it (MAX_FEEDERS)
     saved = CF.CA.MAX_FEEDERS, CF.CA.PROVEN.pop('flow.hot_feeders', None)
     CF.CA.MAX_FEEDERS = 5
     try:
@@ -108,7 +108,22 @@ def test_keep_out():
           round(inside, 3))
 
 
+def test_unrepairable_failure_is_a_fail():
+    """GEOM-15: a sealed void beside a thin shank: the shank is padded, the answer stays fail; the void alone is a fail."""
+    void = m3d.Manifold.sphere(0.6, 24).translate([0, R_IN + 1.6, 0])
+    thin = band(0.45) + (band(3.2) ^ m3d.Manifold.cube([40, 20, 10], center=True).translate([0, 10, 0])) - void
+    out, rep = CF.fix(tri(thin))
+    assert 'fail' == rep['before']['checks']['print'] == rep['before']['checks']['thickness'], rep['before']
+    assert rep['changed'] and rep['after']['checks']['thickness'] != 'fail', rep
+    assert rep['verdict'] == 'fail' and 'print' in rep['reason'], rep
+    m = tri(band(3.2) - void)
+    out, rep = CF.fix(m)
+    assert out is m and rep['verdict'] == 'fail' and 'print' in rep['reason'], rep
+    print('5 void beside a thin shank: shank padded, verdict', rep['verdict'])
+
+
 if __name__ == '__main__':
+    test_unrepairable_failure_is_a_fail()
     test_thin_shank_padded()
     test_tiles_on_necks_widened()
     test_castable_unchanged()

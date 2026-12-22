@@ -130,7 +130,7 @@ def install_fakes():
         light = mesh.copy()
         return {'recommended': Res(mesh, 0.0), 'lightest': Res(light, 0.3)}
 
-    def exact(rec, light):
+    def exact(rec, light, colour):
         v = float(rec.volume)
         return {k: {'recommended': round(v * d / 1000, 2), 'lightest': round(0.7 * v * d / 1000, 2)}
                 for k, d in (('18k', 15.5), ('21k', 16.9), ('22k', 17.8), ('14k', 13.1))}

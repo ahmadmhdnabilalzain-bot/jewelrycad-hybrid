@@ -321,7 +321,7 @@ def design_judge(design_id: str, source: dict, mode: str):
 
 
 def recheck_delivery(job_dir: Path) -> dict:
-    """Open the delivered files again from disk and run the checks a factory depends on: castability, ring ID, one
+    """Open the delivered files again from disk and run the checks a factory depends on: castability, ring ID, weight, stones, one
     clean closed solid, a 3DM that opens with its metal in it. → {'problems': [...], 'stl', 'stl_sha256', ...}."""
     import render as R
     import verify as V
@@ -331,7 +331,7 @@ def recheck_delivery(job_dir: Path) -> dict:
         stl = view.stl_path()
     except V.Unverifiable as e:
         return {'problems': [f'delivery: {e}']}
-    v = V.verify(d, checks=('castability', 'ring_id', 'watertight'), rerun_castability=True, write=False)
+    v = V.verify(d, checks=('castability', 'ring_id', 'watertight', 'weight', 'stone_seats'), rerun_castability=True, write=False)
     problems = [f'{c.name}: {c.reason}' for c in v.checks if not c.ok]
     models = sorted(d.glob('*.3dm'))
     if not models:

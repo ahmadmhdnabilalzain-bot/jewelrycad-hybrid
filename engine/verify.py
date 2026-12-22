@@ -5,17 +5,20 @@ usage (library):
     v.passed, v.failing, v.to_dict()
 usage (CLI):
     uv run python engine/verify.py jobs/x [--photo p.png] [--judgments j.json --key H1] [--anthropic]
+    uv run python engine/verify.py jobs/x --digest     # the digest a recorded judgment of this job must carry
 
 Every check below must pass. A check that cannot run (a missing file, module or signal) FAILS with the reason
-"could not verify": an unverified file is never delivered.
+"could not verify": an unverified file is never delivered. castability, ring_id, weight, stone_seats and watertight
+include the final gate (engine/final_check.py): the written STL and 3DM read back and measured.
 
     design_match    the vision rubric (engine/judge.py; rubric v2 when merged) on the renders vs the customer's
                     photo, combined by judge.judge_design_match. MATCH passes; PARTIAL and DIFFERENT fail.
                     Provider: recorded/session judgments during development (founder #35), the Anthropic API at
-                    launch (AnthropicVisionProvider).
+                    launch (AnthropicVisionProvider). A recorded judgment counts only for the files it was made
+                    on (`judged_sha256`, see judged_digest); any other is "not judged", which fails.
     castability     castability.analyse on the delivered STL (or the job's own castability step): PASS, or WARN
                     when every warning sub-check names its reason (thin spots, feeders, print notes). FAIL fails.
-    ring_id         the finger hole of the DELIVERED STL, measured again (shank.measure_id), within ±0.05 mm of
+    ring_id         the finger hole of the DELIVERED STL, measured again (final_check.measure_band), within ±0.05 mm of
                     the ordered ID. Non-ring pieces: n/a (passes with the reason).
     weight          the delivered grams (weight.exact) inside the range predicted from the photo
                     (weight.check_range: the designer rings' whole leave-one-out range around the estimate, wider
@@ -23,21 +26,27 @@ Every check below must pass. A check that cannot run (a missing file, module or 
     stone_seats     every stone row placed by the job matches what stone_policy.construction_rules allows for the
                     chosen stone type (holder not forbidden, cast-in-place decision identical, seats only on
                     supported cuts); a row whose seats were re-measured on the metal (complex_seats.measure: skin,
-                    pitch, beads, girdle overlaps) passes those checks; every stone group was placed. A design
-                    without stones passes with the reason.
+                    pitch, beads, girdle overlaps) passes those checks; no coloured stone or enamel is missing.
+                    Then the final gate: as many stones as the photo reading, each one seated in the written metal.
     watertight      the delivered STL is one closed, consistently wound solid with a positive volume, read back as a
                     reader welds it (export.stl_topology: no non-manifold or open edge, no degenerate face past the
-                    tolerance, one body), and it agrees with the job's `output.solid`.
+                    tolerance, the bodies the order asks for, no sealed void, no doubled metal), the 3DM holds the same
+                    metal, and both agree with the job's `output.solid`.
     render_quality  judge.judge_render_quality on every render: all must be "catalogue".
 
 Before the checks, 'job': a job that stopped, or a `partial` one whose reading or recommendation failed, that ran a
 stub or missed a module (undeliverable_steps, #285), fails whatever the checks measure.
+
+Offline test mode (verify(offline=True)): recorded judgments replay whatever files they were made on, to exercise the
+pipeline without a judge. Its verdict always holds a failed `offline_test` check, so it is never `passed`; read
+`Verdict.offline_ok` there.
 
 The verdict is structured: {passed, failing, checks: [{name, status, reason, data}]}, written to
 `<job_dir>/verify.json` and folded into `job_report.json` by engine/retry.py.
 """
 from __future__ import annotations
 
+import hashlib
 import importlib
 import json
 import sys
@@ -48,11 +57,14 @@ import numpy as np
 
 ENGINE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ENGINE))
+from final_check import ID_TOL_MM  # noqa: E402
 
-ID_TOL_MM = 0.05          # PLAN §2 step 7, README: ring size ±0.05 mm
 WEIGHT_SLACK = 0.10       # the predicted lo..hi is a model band (weight.py LOO); ±10 % more before failing
 CHECKS = ('design_match', 'castability', 'ring_id', 'weight', 'stone_seats', 'watertight', 'render_quality')
 PASS, WARN, FAIL = 'pass', 'warn', 'fail'
+OFFLINE = 'offline_test'
+CAST_BODIES = {'ring': 1, 'pendant': 1, 'necklace': 1, 'earring': 2}  # an articulated piece's builder declares its own
+OPEN_FAMILIES = ('bypass', 'open')  # shank.STYLE_FAMILY: the band's ends do not close into one circle
 
 
 def module(name):
@@ -89,6 +101,11 @@ class Verdict:
     def failing(self) -> list[str]:
         return [c.name for c in self.checks if not c.ok]
 
+    @property
+    def offline_ok(self) -> bool:
+        """Offline test mode only: every check but the marker itself passed. Never a reason to deliver."""
+        return self.get(OFFLINE) is not None and self.failing == [OFFLINE]
+
     def get(self, name) -> Check | None:
         return next((c for c in self.checks if c.name == name), None)
 
@@ -111,6 +128,8 @@ class JobView:
         self.report = report if report is not None else (json.loads(rp.read_text()) if rp.exists() else {})
         self.photo = Path(photo) if photo else self._find_photo()
         self._mesh = mesh
+        self.in_memory = mesh is not None  # the caller's own mesh (a field report, a test): no delivery to read back
+        self._gate = None
 
     def _find_photo(self):
         name = self.report.get('photo')
@@ -149,15 +168,16 @@ class JobView:
         return self._mesh
 
     def renders(self, with_stones_only: bool = False) -> list[Path]:
-        """Every render the job wrote: both of render_job's options (renders/with_stones/, renders/metal_only/,
-        ledger #53) or the stub's flat renders/*.png. with_stones_only: the set to compare with the photo (#346)."""
+        """Every render the job lists: both of render_job's options (renders/with_stones/, renders/metal_only/,
+        ledger #53) or the stub's flat renders/*.png. with_stones_only: the set to compare with the photo (#346).
+        Files the job does not list are leftovers of a failed render, never its result."""
         files = [self.dir / r for r in self.output.get('renders') or []]
-        if not files and (self.dir / 'renders').is_dir():
-            files = sorted((self.dir / 'renders').glob('*.png')) or sorted(
-                p for opt in ('with_stones', 'metal_only') for p in (self.dir / 'renders' / opt).glob('render_*.png'))
+        missing = [f.name for f in files if not f.exists()]
+        if missing:
+            raise Unverifiable(f'{len(missing)} of {len(files)} renders are missing ({", ".join(missing[:3])})')
         if with_stones_only:
             files = [f for f in files if 'metal_only' not in f.parts] or files
-        return [f for f in files if f.exists()]
+        return files
 
     def render_name(self, f: Path) -> str:
         """A render's name unique across the options: with_stones/render_01.png, not render_01.png twice."""
@@ -167,12 +187,127 @@ class JobView:
             return f.name
 
     @property
+    def spec(self) -> dict:
+        return (self.step_report('understand') or {}).get('spec') or {}
+
+    def file(self, kind) -> Path | None:
+        """A delivered file the job lists (output.files), None when it does not."""
+        name = (self.output.get('files') or {}).get(kind)
+        return self.dir / name if name else None
+
+    @property
+    def final_gate(self):
+        """final_check's report on the delivered files, measured once per set of files."""
+        if self._gate is None:
+            self._gate = run_final_gate(self)
+        return self._gate
+
+    @property
     def category(self) -> str:
-        spec = (self.step_report('understand') or {}).get('spec') or {}
+        spec = self.spec
         return (spec.get('piece') or {}).get('category') or ('ring' if self.order.get('target_id_mm') else 'unknown')
 
 
+# ---------------------------------------------------------------- the final gate on the delivered files
+
+def read_stones(v: JobView):
+    """The photo reading's stone groups for the whole delivery (a pair of earrings: twice the reading, which counts one
+    earring), or None when there is no reading."""
+    import final_check as FC
+    groups = v.spec.get('stones')
+    if groups is None:
+        return None
+    unit = next((k for k in ('size_rel', 'size_mm_est') if groups and all(g.get(k) for g in groups)), None)
+    copies = 2 if v.category == 'earring' else 1
+    return [FC.ReadStones(g.get('role'), g.get('shape'), copies * int(g.get('count') or 0), g[unit] if unit else None)
+            for g in groups]
+
+
+def cast_bodies(v: JobView) -> int | None:
+    """The solids this delivery holds on purpose: what its builder declared, else the category's (None: undeclared)."""
+    declared = [r['cast_bodies'] for r in map(v.step_report, ('findings', 'cad_build')) if r and r.get('cast_bodies')]
+    return declared[0] if declared else CAST_BODIES.get(v.category)
+
+
+def expected_delivery(v: JobView):
+    """What the order and the reading ask of the files (final_check.Expected)."""
+    import final_check as FC
+    import shank as S
+    sh = v.spec.get('shank') or {}
+    grams = (v.output.get('grams') or {}).get(v.order.get('karat')) or {}
+    manifest = v.file('manifest')
+    scale = json.loads(manifest.read_text()).get('scale_applied') if manifest and manifest.exists() else None
+    return FC.Expected(
+        category=None if v.category == 'unknown' else v.category, bodies=cast_bodies(v),
+        inner_diameter_mm=v.order.get('target_id_mm'), karat=v.order.get('karat'), colour=v.order.get('gold_colour'),
+        stones=read_stones(v), grams=grams.get(v.order.get('weight_version', 'recommended')),
+        volume_mm3=(v.step_report('cad_build') or {}).get('volume_mm3'),
+        cast_in_place=stones_cast_in_place(v), scale=scale or 1.0,
+        open_shank=bool(sh.get('open')) or S.STYLE_FAMILY.get(sh.get('style')) in OPEN_FAMILIES)
+
+
+def stones_cast_in_place(v: JobView) -> bool | None:
+    rows = (v.step_report('seats') or {}).get('stones')
+    return any(r.get('cast_in_place') for r in rows) if rows else (v.step_report('stone_options') or {}).get('cast_in_place')
+
+
+_GATES: dict = {}  # retry verifies an attempt twice (before and after its render): the same files are measured once
+
+
+def run_final_gate(v: JobView):
+    import final_check as FC
+    import export as E
+    exp = expected_delivery(v)
+    if v.in_memory:
+        return FC.Report([FC.check_closed(E.stl_topology(v.mesh)), *FC.check_mesh(v.mesh, exp, None)])
+    files = [v.stl_path(), v.file('3dm'), v.file('manifest'), v.file('pdf')]
+    key = (file_digest(f for f in files if f and f.exists()), repr(exp))
+    if key not in _GATES:
+        _GATES.clear()
+        _GATES[key] = FC.check_files(files[0], files[1], exp, manifest=files[2], spec_pdf=files[3])
+    return _GATES[key]
+
+
+def file_digest(files) -> str:
+    h = hashlib.sha256()
+    for f in files:
+        h.update(hashlib.sha256(Path(f).read_bytes()).digest())
+    return h.hexdigest()
+
+
+def gate_verdict(v: JobView, group: str, status, reason, data):
+    """A check's own answer together with the final gate's results of its group: the worse of the two."""
+    res = v.final_gate.group(group)
+    data = data | {'delivered_files': [vars(r) for r in res]}
+    bad = [r for r in res if not r.ok]
+    if bad:
+        said = [reason] if status == FAIL else []
+        return FAIL, '; '.join(said + [r.line() for r in bad[:4]]) + (f' (+{len(bad) - 4} more)' if len(bad) > 4 else ''), data
+    warned = [r.line() for r in res if r.status == WARN]
+    if warned and status == PASS:
+        return WARN, '; '.join([reason, *warned]), data
+    return status, reason, data
+
+
 # ---------------------------------------------------------------- checks
+
+def judged_digest(v: JobView) -> str:
+    """What a judgment of this job is a judgment of: the delivered STL and the renders the judge is shown."""
+    return file_digest([v.stl_path(), *v.renders(with_stones_only=True)])
+
+
+def require_judged(v: JobView, vision, key, offline):
+    """A recorded judgment stands only for the files it was made on (JUDGE-02): the same design rebuilt is another
+    form, and so is the same form rendered again."""
+    data = getattr(vision, 'data', None)
+    if offline or not isinstance(data, dict):  # a live judge looks at these very renders
+        return
+    if key not in data:
+        raise Unverifiable(f'not judged: no recorded judgment for {key!r}')
+    if data[key].get('judged_sha256') != judged_digest(v):
+        raise Unverifiable(f'not judged: the recorded judgment {key!r} was made on other files '
+                           f"({str(data[key].get('judged_sha256'))[:12]}, delivered {judged_digest(v)[:12]})")
+
 
 def judgment_key(v: JobView, vision, vision_key):
     """The recorded judgment this attempt replays. A recorded judgment judges one form; when this attempt rebuilt
@@ -191,7 +326,7 @@ def judgment_key(v: JobView, vision, vision_key):
     return vision_key
 
 
-def check_design_match(v: JobView, vision=None, vision_key=None, **_):
+def check_design_match(v: JobView, vision=None, vision_key=None, offline=False, **_):
     J = module('judge')
     if J is None:
         raise Unverifiable('engine/judge.py missing')
@@ -205,6 +340,7 @@ def check_design_match(v: JobView, vision=None, vision_key=None, **_):
     if not renders:
         raise Unverifiable('no renders to show the judge')
     key = judgment_key(v, vision, vision_key)
+    require_judged(v, vision, key, offline)
     vj = vision.judge([Image.open(r) for r in renders[:6]], Image.open(v.photo), key=key)
     sil = (v.step_report('judge') or {}).get('silhouette')
     seats = pave = None
@@ -264,8 +400,24 @@ def castability_reasons(rep: dict) -> tuple[list[str], list[str]]:
     return reasons, bare
 
 
+def graded_mesh_is_delivered(v: JobView, rep) -> bool:
+    """The job grades its mesh before the export cleans and seals it (ORCH-27): its report stands for the file only
+    while the export added no metal and the volumes agree."""
+    import final_check as FC
+    cleaning = (v.output.get('stl_integrity') or {}).get('cleaning') or {}
+    graded = ((rep.get('checks') or {}).get('weight') or {}).get('volume_mm3')
+    return not cleaning.get('rods') and (graded is None or not v.mesh.is_watertight
+                                         or abs(float(v.mesh.volume) / graded - 1) <= FC.VOLUME_REL)
+
+
 def check_castability(v: JobView, rerun_castability=False, **_):
+    return gate_verdict(v, 'castability', *castability_answer(v, rerun_castability))
+
+
+def castability_answer(v: JobView, rerun_castability):
     rep = None if rerun_castability else v.step_report('castability')
+    if rep is not None and 'verdict' in rep and not v.in_memory and not graded_mesh_is_delivered(v, rep):
+        rep = None
     if rep is None or 'verdict' not in rep:
         C = module('castability')
         if C is None:
@@ -293,14 +445,14 @@ def check_ring_id(v: JobView, **_):
     target = v.order.get('target_id_mm')
     if target is None:
         raise Unverifiable('the order has no target inner diameter')
-    S = module('shank')
-    if S is None:
-        raise Unverifiable('engine/shank.py missing (finger-hole measurement)')
-    measured = float(S.measure_id(v.mesh))
+    size = next(r for r in v.final_gate.group('ring_id') if r.name == 'ring.size')
+    if size.value is None:
+        raise Unverifiable(size.reason)
+    measured = float(size.value)
     err = measured - float(target)
     data = {'target_mm': round(float(target), 4), 'measured_mm': round(measured, 4), 'error_mm': round(err, 4),
             'tolerance_mm': ID_TOL_MM}
-    if abs(err) <= ID_TOL_MM:
+    if size.ok:
         return PASS, f'ID {measured:.3f} mm (target {target:.3f}, error {err:+.3f})', data
     return FAIL, f'ID {measured:.3f} mm is {err:+.3f} mm off the ordered {target:.3f} (±{ID_TOL_MM})', data
 
@@ -334,6 +486,10 @@ def delivered_grams(v: JobView) -> float:
 
 
 def check_weight(v: JobView, weight_range=None, **_):
+    return gate_verdict(v, 'weight', *weight_answer(v, weight_range))
+
+
+def weight_answer(v: JobView, weight_range):
     if 'karat' not in v.order:
         raise Unverifiable('the order has no karat')
     rng = weight_range or predicted_range(v)
@@ -376,6 +532,23 @@ def cad_stone_seats(v: JobView):
 
 
 def check_stone_seats(v: JobView, **_):
+    status, reason, data = stone_rows_answer(v)
+    lost = inlay_problems(v)
+    if lost:
+        status, reason, data = FAIL, '; '.join(([reason] if status == FAIL else []) + lost), data | {'inlay_problems': lost}
+    return gate_verdict(v, 'stone_seats', status, reason, data)
+
+
+def inlay_problems(v: JobView) -> list[str]:
+    """Coloured stones and enamel the photo shows that job.step_inlays did not set."""
+    step, rep = v.step('inlays') or {}, v.step_report('inlays') or {}
+    out = [f'inlay missing: {m}' for m in rep.get('missing') or []]
+    if step.get('status') == 'failed' or rep.get('verdict') in (FAIL, 'skip'):
+        out.append(f"the inlays step set nothing ({rep.get('verdict') or step.get('report')})")
+    return out
+
+
+def stone_rows_answer(v: JobView):
     if v.report.get('construction') == 'full_cad':
         return cad_stone_seats(v)
     seats = v.step(name='seats')
@@ -463,30 +636,15 @@ def inlay_stone_rows(v: JobView, karat: int, problems: list) -> list:
 
 
 def check_watertight(v: JobView, **_):
-    import export as E
-    m = v.mesh
-    bodies = m.split(only_watertight=False) if len(m.faces) < 2_000_000 else [m]
-    data = {'watertight': bool(m.is_watertight), 'winding_consistent': bool(m.is_winding_consistent),
-            'volume_mm3': round(float(m.volume), 3) if m.is_watertight else None, 'bodies': len(bodies),
-            'faces': len(m.faces)}
-    # the file as a reader welds it, against what the job claimed (011 claimed a solid over 24 non-manifold edges)
-    try:
-        topo = E.stl_topology(v.stl_path())
-    except Unverifiable:  # a caller's mesh with no file written (tests, in-memory checks)
-        topo = E.stl_topology(m)
-    why = E.stl_ok(topo)
-    data['stl_topology'] = topo
+    """The delivered STL is the closed solids the order asks for, and the 3DM holds the same metal (final gate)."""
+    closed = next(r for r in v.final_gate.group('watertight') if r.name == 'stl.closed')
+    vol = float(v.mesh.volume)
+    data = {'faces': len(v.mesh.faces), 'volume_mm3': round(vol, 3), 'expected_bodies': cast_bodies(v)}
     claimed = v.output.get('solid')
-    if claimed is not None and bool(claimed) != (not why):
-        return FAIL, (f"the job reported solid={claimed} but the delivered STL reads "
-                      f"{'clean' if not why else '; '.join(why)}"), data
-    if why:
-        return FAIL, 'the delivered STL is not one clean closed solid: ' + '; '.join(why), data
-    if not m.is_watertight:
-        return FAIL, 'the delivered STL is not watertight', data
-    if not m.is_winding_consistent or m.volume <= 0:
-        return FAIL, 'inconsistent winding or non-positive volume', data
-    return PASS, f'watertight, {data["volume_mm3"]} mm3, {len(bodies)} bodies', data
+    if claimed is not None and bool(claimed) != closed.ok:  # 011 claimed a solid over 24 non-manifold edges
+        return gate_verdict(v, 'watertight', FAIL, f'the job reported solid={claimed} but the delivered STL reads '
+                            f"{'clean' if closed.ok else closed.reason}", data)
+    return gate_verdict(v, 'watertight', PASS, f'watertight, {vol:.3f} mm3, {data["expected_bodies"]} bodies', data)
 
 
 def matrix_views(v: JobView) -> dict:
@@ -509,6 +667,16 @@ def matrix_views(v: JobView) -> dict:
     return rows
 
 
+def picture_problem(v: JobView, picture: Path, recorded: dict) -> str | None:
+    """Why a verdict recorded while rendering does not speak for the file on disk: another or a damaged picture."""
+    name = str(picture.resolve().relative_to(v.dir.resolve()))
+    if name not in recorded:
+        return 'not measured: the render step recorded no sha256 for this picture'
+    found = hashlib.sha256(picture.read_bytes()).hexdigest()
+    return None if found == recorded[name] else \
+        f'not the picture that was judged: sha256 {found[:12]}, judged {recorded[name][:12]}'
+
+
 def check_render_quality(v: JobView, **_):
     J = module('judge')
     if J is None:
@@ -517,6 +685,8 @@ def check_render_quality(v: JobView, **_):
     if not renders:
         raise Unverifiable('no renders')
     step = v.step('render') or {}
+    if step.get('status') == 'failed' or step.get('verdict') == FAIL:
+        raise Unverifiable(f"the render step failed: {str(step.get('report'))[:160]}")
     srep = step.get('report') if isinstance(step.get('report'), dict) else {}
     # Blender renders are judged on the ranges for their metal (render.judge_ranges: the calibration set is all
     # rose gold, so white metals drop the saturation floor and yellow gold the ceiling); the stub on the strict ones
@@ -527,7 +697,9 @@ def check_render_quality(v: JobView, **_):
     for r in renders:
         row = matrix.get(r.resolve())
         if row is not None:  # the matrix studio's own bar, measured on the posed meshes' masks (#346)
-            q = J.RenderQuality(row.get('verdict'), list(row.get('failures') or []), row.get('look') or {})
+            other = picture_problem(v, r, srep.get('sha256') or {})
+            q = J.RenderQuality('reject' if other else row.get('verdict'),
+                                ([other] if other else []) + list(row.get('failures') or []), row.get('look') or {})
         else:
             q = J.judge_render_quality(str(r), ranges) if ranges else J.judge_render_quality(str(r))
         per[v.render_name(r)] = {'verdict': q.verdict, 'failures': q.failures}
@@ -574,11 +746,17 @@ CHECK_FNS = {'design_match': check_design_match, 'castability': check_castabilit
 
 
 def verify(job_dir, *, photo=None, vision=None, vision_key=None, checks=CHECKS, report=None, mesh=None,
-           weight_range=None, rerun_castability=False, write=True) -> Verdict:
-    """Run every check on a finished job. Nothing is skipped: a check that cannot run fails, with the reason."""
+           weight_range=None, rerun_castability=False, write=True, offline=False) -> Verdict:
+    """Run every check on a finished job. Nothing is skipped: a check that cannot run fails, with the reason.
+    mesh: measure the caller's own mesh instead of the delivered files (a field report, a CAD study).
+    offline: the test mode of the module docstring; its verdict never passes."""
     v = JobView(job_dir, photo=photo, report=report, mesh=mesh)
-    kw = dict(vision=vision, vision_key=vision_key, weight_range=weight_range, rerun_castability=rerun_castability)
+    kw = dict(vision=vision, vision_key=vision_key, weight_range=weight_range, rerun_castability=rerun_castability,
+              offline=offline)
     out = []
+    if offline:
+        out.append(Check(OFFLINE, FAIL, 'offline test mode: recorded judgments are replayed unchecked; not a delivery '
+                         'verdict'))
     if v.report.get('status') == 'failed':
         out.append(Check('job', FAIL, f"the job stopped: {v.report.get('error', '?')}"))
     else:
@@ -620,12 +798,17 @@ def main(argv=None):
     ap.add_argument('--photo')
     ap.add_argument('--judgments', help='recorded vision judgments (JSON) for development')
     ap.add_argument('--key', help='key of this job in --judgments')
+    ap.add_argument('--digest', action='store_true', help='print the digest a recorded judgment of this job must carry')
+    ap.add_argument('--offline-test', action='store_true', help='replay judgments of other files; never passes')
     ap.add_argument('--anthropic', action='store_true', help='launch: judge with the Anthropic API')
     a = ap.parse_args(argv)
+    if a.digest:
+        print(judged_digest(JobView(a.job_dir)))
+        return 0
     J = module('judge')
     vision = (J.RecordedVisionProvider(a.judgments) if a.judgments else
               J.AnthropicVisionProvider() if a.anthropic else None)
-    v = verify(a.job_dir, photo=a.photo, vision=vision, vision_key=a.key)
+    v = verify(a.job_dir, photo=a.photo, vision=vision, vision_key=a.key, offline=a.offline_test)
     print(('PASSED' if v.passed else f'FAILED: {", ".join(v.failing)}') + '\n' + summary(v))
     return 0 if v.passed else 1
 
