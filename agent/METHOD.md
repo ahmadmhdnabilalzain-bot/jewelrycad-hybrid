@@ -75,6 +75,7 @@ Every note that stays is explained in words the caster understands.
 
 STL, 3DM, spec sheet, the side-by-side sheet, and a short page: what was built, what was decided for hidden sides, what
 was changed for casting and why. Someone who did not build the piece compares it with the photo.
+Claws and beads of stones set after casting are handed over open (`bench.claws`, `Piece.as_set` keeps the closed look).
 
 **Castable is half of it.** Three readers who did not build the piece grade it by the card of `agent/JUDGE.md`
 (`bench.judging.pack` makes their pictures and text, `tally` applies the rule); two readings must pass. Until then the piece is not finished: take their worst difference first, change the construction (not the
