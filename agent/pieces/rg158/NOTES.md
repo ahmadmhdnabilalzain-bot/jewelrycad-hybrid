@@ -6,5 +6,5 @@
 6. Differs: the arms' rolled face and the loop's two ridge lines are flat/plain here; band highlights differ (the plates have square faces with 0.22 edges).
 7. Differs: the holes beside the brace and the left loop opening are off by up to about 0.3 mm (outline.png); the peak tip is slightly long.
 8. Sign-off note left: 1 thickness patch under the engine floor but above the fail floor (designer gauges 0.18-0.25).
-9. Not judged: nobody other than the builder has compared it with the photo. Full build takes about 20 min at step 0.04; the 0.07 trial builds (4 min) failed the facet check.
+9. Independent judge: same piece, narrowly (diamonds undersized, weakly graded). Full build about 20 min; step 0.032 (0.04 fails the detail check).
 10. Clean room: no designer file or banned source opened; a comment in engine/cad/quality.py names a "(158)" patch count among proven files (no dimension, not used).
