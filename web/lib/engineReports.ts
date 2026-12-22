@@ -8,7 +8,11 @@ import { Refusal } from "./http";
 import { log } from "./log";
 import { sendMail } from "./mail";
 import { filePath, loadByRef, updateJob } from "./store";
-import { GOLD_COLOURS, PIECE_TYPES, type Analysis, type BuildResult, type ChangeOutcome, type Job, type StoredFile, type Variation } from "./types";
+import { parseSize } from "./sizes";
+import {
+  GOLD_COLOURS, KARATS, PIECE_TYPES, WEIGHT_VERSIONS,
+  type Analysis, type BuildResult, type ChangeOutcome, type GoldColour, type Job, type Karat, type StoredFile, type Variation, type WeightVersion,
+} from "./types";
 
 const STATUSES = ["running", "done", "failed", "finalizing", "needs_attention", "unchanged"] as const;
 export type ReportedFile = { name: string; size: number; sha256?: string };
@@ -153,6 +157,20 @@ function recordChanges(job: Job, result: Record<string, unknown>): void {
   latest.outcomes = reported.length ? reported : [{ text: latest.text, applied: false }];
 }
 
+/** The parts of the order the engine changed on request ("in white gold"), so every page and the next build agree. */
+function takeOrder(job: Job, order: unknown): void {
+  const o = (order ?? {}) as Partial<Record<"karat" | "gold_colour" | "weight_version" | "stone_type" | "size", unknown>>;
+  const c = job.choices;
+  if (!c || !job.analysis) return;
+  if (KARATS.includes(o.karat as Karat)) c.karat = o.karat as Karat;
+  if (GOLD_COLOURS.includes(o.gold_colour as GoldColour)) c.gold_colour = o.gold_colour as GoldColour;
+  if (WEIGHT_VERSIONS.includes(o.weight_version as WeightVersion)) c.weight_version = o.weight_version as WeightVersion;
+  const stone = job.analysis.stone_options.find((s) => s.stone_type === o.stone_type);
+  if (stone) c.stone_type = stone.stone_type;
+  const size = o.size ? parseSize(job.analysis.piece_type, o.size) : null;
+  if (size && !("error" in size)) job.size = size;
+}
+
 /** None of the requested changes could be made, so nothing was rebuilt: back to the design as it was. */
 function keepDesign(job: Job, result: Record<string, unknown>): Outcome {
   if (!job.previous_build) return finalize(job, {}, [], "engine: unchanged, but there is no earlier design");
@@ -208,6 +226,7 @@ function finishBuild(job: Job, b: Partial<BuildResult>, files: StoredFile[]): Ou
   const has = (name: string) => files.some((f) => f.name === name);
   keep(job, files);
   recordChanges(job, b as Record<string, unknown>);
+  takeOrder(job, (b as Record<string, unknown>).order);
   job.build = {
     renders: b.renders!.filter(has),
     renders_metal_only: (b.renders_metal_only ?? []).filter(has),

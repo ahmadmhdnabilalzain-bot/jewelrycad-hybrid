@@ -66,11 +66,20 @@ export async function workOrder(run: EngineRun, job: Job) {
       variation: chosen
         ? { id: chosen.id, title: chosen.title, description: chosen.description ?? null, spec: chosen.spec ?? null, image_url: await signed(chosen.image) }
         : null,
-      changes: job.change_requests.map((r, i) => ({ id: `c${i + 1}`, text: r.text, latest: i === job.change_requests.length - 1 })),
+      stone_types: job.analysis?.stone_options.map((o) => o.stone_type) ?? [],
+      changes: requestedChanges(job),
       max_seconds: numberFromEnv("ENGINE_MAX_SECONDS", 2700),
     },
   };
 }
+
+/** What the customer asked for: the open request in full, and of the earlier ones what was made, to be made again. */
+const requestedChanges = (job: Job) =>
+  job.change_requests.flatMap((r, i) => {
+    const id = `c${i + 1}`;
+    if (!r.outcomes) return [{ id, text: r.text, latest: true }];
+    return r.outcomes.filter((o) => o.applied).map((o) => ({ id, text: o.text, latest: false }));
+  });
 
 const savedFiles = (run: EngineRun, job: Job) =>
   Promise.all(

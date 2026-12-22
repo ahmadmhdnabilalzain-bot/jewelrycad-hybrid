@@ -1,3 +1,5 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { expect, test } from "@playwright/test";
 import { createJob, PNG } from "../helpers";
 import { approved, AUTH, BUILD_FILES, BUILD_RESULT, CHOICES, control, finishBuild, getJob, lastRun, newVisitor, readPhoto, RENDERS, report, sendFiles, SPEC, startBuild, state, webhook } from "./shop";
@@ -161,13 +163,20 @@ test("JUDGE-05: change requests reach the engine, and each one gets an answer", 
   await ask("white gold, and engrave Sara");
   const run = await lastRun();
   expect((await work(request, run)).params.changes).toEqual([{ id: "c1", text: "white gold, and engrave Sara", latest: true }]);
-  await finishBuild(request, run, { changes: [{ text: "white gold", applied: true }, { text: "engrave Sara", applied: false, note: "Engraving is not possible yet." }] });
-  expect((await getJob(request, id)).change_requests[0].outcomes).toEqual([
+  await finishBuild(request, run, { changes: [{ text: "white gold", applied: true }, { text: "engrave Sara", applied: false, note: "Engraving is not possible yet." }],
+    order: { gold_colour: "white", karat: "9k", stone_type: "kryptonite", size: { kind: "ring", system: "US", value: "8" } } });
+  const changed = await getJob(request, id);
+  expect(changed.choices).toMatchObject({ gold_colour: "white", karat: CHOICES.karat, stone_type: CHOICES.stone_type }); // only what we sell
+  expect(changed.size).toMatchObject({ system: "US", value: "8", inner_diameter_mm: expect.any(Number) });
+  expect(changed.change_requests[0].outcomes).toEqual([
     { text: "white gold", applied: true }, { text: "engrave Sara", applied: false, note: "Engraving is not possible yet." },
   ]);
 
   // an engine that says nothing about a change has not made it
   await ask("thinner band");
+  expect((await work(request, await lastRun())).params.changes).toEqual([
+    { id: "c1", text: "white gold", latest: false }, { id: "c2", text: "thinner band", latest: true }, // what was made stays made
+  ]);
   await finishBuild(request, await lastRun());
   expect((await getJob(request, id)).change_requests[1].outcomes).toEqual([{ text: "thinner band", applied: false }]);
 
@@ -212,4 +221,20 @@ test("WEB-11: a casting report puts nothing but its id in public, and gives the 
   expect(full).toMatchObject({ category: "porosity", karat: "18k", piece: "ring", text: "holes, call [number]" });
   expect(full.photos).toHaveLength(1);
   expect(full.files.map((f: { name: string }) => f.name).sort()).toEqual(["design.3dm", "design_metal.stl", "design_spec.pdf", "job_report.json"]);
+});
+
+test("the engine's own client speaks this API: it starts a run, and closes one that was cut off", async ({ request }) => {
+  const engine = (command: string, run: string) =>
+    promisify(execFile)("python3", ["../engine/contract.py", command, "--run-id", run, "--work", test.info().outputPath("work")], {
+      env: { ...process.env, ENGINE_APP_URL: test.info().project.use.baseURL, ENGINE_CALLBACK_SECRET: "test-callback-secret" },
+    });
+  const { id, run } = await startBuild(request);
+  await engine("start", run);
+  expect(await getJob(request, id)).toMatchObject({ status: "building", step: "Starting" });
+  const { stdout } = await engine("close", run);
+  expect(await getJob(request, id)).toMatchObject({ status: "finalizing" });
+  expect(stdout).not.toContain(id);
+
+  await finishBuild(request, run); // a person finished it
+  expect((await engine("start", run)).stdout).toContain('"current": "false"');
 });
