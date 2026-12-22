@@ -907,6 +907,86 @@
    }
   }
  },
+ "weight": {
+  "cast_g": 37.669,
+  "stones_g": 0.24,
+  "total_g": 37.909,
+  "polished_g": 36.821,
+  "polished_g_range": [
+   36.539,
+   37.104
+  ],
+  "melt_g": [
+   75.338,
+   82.872
+  ]
+ },
+ "lightweight": {
+  "castable": true,
+  "failing": [],
+  "weight": {
+   "cast_g": 32.076,
+   "stones_g": 0.24,
+   "total_g": 32.316,
+   "polished_g": 31.354,
+   "polished_g_range": [
+    31.114,
+    31.595
+   ],
+   "melt_g": [
+    64.152,
+    70.567
+   ]
+  },
+  "saved_pct": 14.8,
+  "machines": {
+   "measures": {
+    "wall": {
+     "mm": 0.547
+    },
+    "wire": {
+     "mm": 0.249
+    },
+    "gap": {
+     "mm": 0.264
+    },
+    "detail": {
+     "mm": 0.079
+    },
+    "spot": {
+     "mm": 0.164
+    }
+   },
+   "printers": {
+    "asiga_max_x27": "no",
+    "asiga_pro4k": "no",
+    "formlabs_form4": "no",
+    "formlabs_form3": "no",
+    "dws_xfab": "yes",
+    "solidscape_s300": "yes",
+    "mjp_2500w": "yes",
+    "asiga_max2_62": "no",
+    "b9_core_xl": "no",
+    "flashforge_wj530": "yes"
+   },
+   "casting_process": {
+    "resin": "yes",
+    "wax": "no"
+   },
+   "casters": {
+    "indutherm_vc500": "yes",
+    "schultheiss_vpc100": "yes",
+    "topcast_tvc5d": "yes",
+    "galloni_g5": "yes",
+    "yasui_k2": "yes",
+    "italimpianti_fim10": "yes",
+    "neutec_j2r": "yes",
+    "alexmakina_vacuum": "yes",
+    "hasung_vpc": "yes",
+    "superbmelt_dm2": "yes"
+   }
+  }
+ },
  "judged": {
   "card": "agent/JUDGE.md",
   "date": "2026-12-22",

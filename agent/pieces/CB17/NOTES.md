@@ -22,4 +22,5 @@
 - Pictures need care: the photo pose must move each inlay and clip part with its own link (the tool takes the nearest box).
 - Next step: see the paved head, sign standard and lightweight from the saved heads (two at once ran out of memory in one go), judging.pack, three fresh readers.
 - Joints proven with the new links: every gap 0.306 mm or more, nothing touches, no joint comes out, swings 15 to 60 degrees fore and aft and 20 sideways.
-- Running at 21:40 UTC on 2026-12-22: both final heads on base ad246eb (about 35 minutes each when built side by side), then the two sign-offs, then the judge's pack.
+- Tried on the first paved head: a thin three-cornered onyx slab in the nose cut came out as a ragged sliver; now the nose is a domed onyx cap that is the tip itself, on a glued peg. The leftover of the clay ear is blended away (stones could not sit on its ledge). Crevice filling after the extra grains needs up to 14 rounds; five left slits of 0.05 mm.
+- Running at 22:25 UTC on 2026-12-22: both final heads on base ad246eb (about 45 minutes side by side), then the two sign-offs, then the judge pack.
