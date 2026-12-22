@@ -59,12 +59,16 @@ def build(d: dict, ref: Ref | None, karat: int) -> Assembly:
         for part in asm.parts:
             part.shape = PD.bend(CP.robust_manifold(part.shape), *bend)
         report.append({"element": "body", "built": f"bent onto R {bend[0]} about the vertical axis"})
+    heads: list[Part] = []  # the centre heads first: a pave field goes round them
     for tp, p, name in elements:
         if tp == "pendant.setting":
-            asm.add(*_setting(p, asm, karat, name))
+            parts = _setting(p, asm, karat, name)
+            heads += parts
+            asm.add(*parts)
             report.append({"element": name, "built": f"{tp}: {p.get('setting')} {p.get('shape')} {p.get('size_mm')}"})
-        elif tp == "pendant.pave":
-            part = _pave(p, asm.parts[0], karat, name)
+    for tp, p, name in elements:
+        if tp == "pendant.pave":
+            part = _pave(p, asm.parts[0], heads, karat, name)
             asm.add(part)
             report.append({"element": name, "built": f"{tp}: {len(part.stones)} stones Ø {part.meta['stone_d']}"})
     for tp, p, name in elements:
@@ -131,14 +135,23 @@ def _outline_of(p: dict):
 def _head_of(p: dict, karat: int, name: str) -> Part:
     """The centre stone's head (cad.heads), its length along +Y."""
     from cad import heads as H
-    size = p.get("size_mm", 6.0)
     shape = p.get("shape", "round")
-    L, W = (size, size / CUT_ASPECT.get(shape, 1.0)) if not isinstance(size, (list, tuple)) else (max(size), min(size))
+    L, W = _stone_dims(p)
     if p.get("setting") == "bezel":
         part = H.bezel_head(shape, L, W, karat=karat, name=name)
     else:
         part = H.claw_head(shape, L, W, n_claws=int(p.get("prongs", 4)), karat=karat, name=name)
     return H.place(part, _frame(0.0, 0.0, 0.0))
+
+
+def _stone_dims(p: dict) -> tuple[float, float]:
+    """The centre stone's (length, width). One size_mm is its WIDTH, as the reading measures a stone
+    (design_spec.StoneGroup.size_rel: "stone width / size_ref"; pendant_size.from_stone), and the length follows the
+    cut's ratio; a pair is the two dimensions themselves."""
+    size = p.get("size_mm", 6.0)
+    if isinstance(size, (list, tuple)):
+        return float(max(size)), float(min(size))
+    return float(size) * CUT_ASPECT.get(p.get("shape", "round"), 1.0), float(size)
 
 
 def _frame(x: float, y: float, z: float) -> np.ndarray:
@@ -155,25 +168,27 @@ def _head_parts(p: dict, karat: int, name: str) -> list:
     style = p.get("setting")
     if style not in ("cluster", "halo"):
         return [_head_of(p, karat, name)]
-    size = float(p["size_mm"])
+    L, W = _stone_dims(p)
     if style == "cluster":
-        melee = 0.55 * size
-        ring = [{"shape": "round", "W": melee, "L": melee,
-                 "x": math.cos(a) * (size + melee) / 2, "y": math.sin(a) * (size + melee) / 2}
-                for a in np.linspace(0, 2 * math.pi, int(p.get("cluster_count", 6)), endpoint=False) + math.pi / 2]
-        return [H.cluster_head([{"shape": p["shape"], "W": size, "L": size, "x": 0.0, "y": 0.0}] + ring,
-                               karat=karat, name=name)]
+        melee = 0.55 * W
+        # the ring's girdles touch the centre's: its points walk the centre outline grown by half a melee
+        ring_xy, _ = H.outline(p["shape"], L, W, fill=True).walk(n=int(p.get("cluster_count", 6)), d=melee / 2,
+                                                                 start=0.25)
+        ring = [{"shape": "round", "W": melee, "L": melee, "x": float(x), "y": float(y)} for x, y in ring_xy]
+        head = H.cluster_head([{"shape": p["shape"], "W": W, "L": L, "x": 0.0, "y": 0.0}] + ring,
+                              karat=karat, name=name)
+        return [H.place(head, _frame(0.0, 0.0, 0.0))]
     centre = _head_of({**p, "setting": "claw"}, karat, f"{name}_centre")
-    return [centre, H.place(_halo(p, size, karat, name), _frame(0.0, 0.0, 0.0))]
+    return [centre, H.place(_halo(p, L, W, karat, name), _frame(0.0, 0.0, 0.0))]
 
 
-def _halo(p: dict, size: float, karat: int, name: str) -> Part:
+def _halo(p: dict, L: float, W: float, karat: int, name: str) -> Part:
     """The halo with the reading's melee count: melee stepped down from the estimate until that many fit round the
     centre. When even the smallest do not, the short halo goes back and cad.plan names it."""
     from cad import heads as H
     count, d = p.get("melee_count"), p.get("melee_mm")
     while True:
-        part = H.halo_head(p["shape"], size, size, melee_d=d, count=count, karat=karat, name=name)
+        part = H.halo_head(p["shape"], L, W, melee_d=d, count=count, karat=karat, name=name)
         d = d or max(s.size_mm[0] for s in part.stones)
         if not count or len(part.stones) >= count or d <= PAVE_MIN_D_MM:
             return part
@@ -220,21 +235,34 @@ def _field_points(face: m3d.CrossSection, pitch: float) -> np.ndarray:
     return pts[np.argsort(np.hypot(pts[:, 0] - cx, pts[:, 1] - cy))]
 
 
-def _pave(p: dict, body: Part, karat: int, name: str) -> Part:
-    """A field of bead-set seats in the body's front face: every stone of the reading, none dropped."""
+def _footprint(parts: list[Part]) -> m3d.CrossSection:
+    """What a head covers, seen from the front: the convex hull of its metal and its stones (no seat can be cut or
+    set under either)."""
+    solids = [CP.robust_manifold(q.shape) for q in parts]
+    solids += [seats.trimesh_to_manifold(E.gem_mesh(s.to_export())) for q in parts for s in q.stones]
+    return m3d.CrossSection.batch_boolean([s.project() for s in solids], m3d.OpType.Add).hull()
+
+
+def _pave(p: dict, body: Part, heads: list[Part], karat: int, name: str) -> Part:
+    """A field of bead-set seats in the body's front face, round the centre heads: every stone of the reading, none
+    dropped."""
     man = CP.robust_manifold(body.shape)
     bb = np.asarray(man.bounding_box())
     top = float(bb[5])
     face = man.slice(top - 0.05)
     count, d = int(p["count"]), float(p["size_mm"])
     d = max(PAVE_MIN_D_MM, d)
+    covered = _footprint(heads) if heads else None
     while True:
         inner = face.offset(-(d / 2 + PAVE_MARGIN_MM), m3d.JoinType.Round, 2.0, 48)
+        if covered is not None:
+            inner = inner - covered.offset(d / 2 + PAVE_WEB_MM, m3d.JoinType.Round, 2.0, 48)
         pts = _field_points(inner, d + PAVE_WEB_MM) if not inner.is_empty() else np.zeros((0, 2))
         if len(pts) >= count:
             break
         if d <= PAVE_MIN_D_MM:
-            raise CP.PlanGap(f"{name}: only {len(pts)} of {count} stones of Ø {d:g} fit the face: the pendant is too small")
+            raise CP.PlanGap(f"{name}: only {len(pts)} of {count} stones of Ø {d:g} fit the face"
+                             f"{' beside the centre head' if heads else ''}: the pendant is too small")
         d = max(PAVE_MIN_D_MM, d - 0.05)
     stones = [{"shape": "round", "size_mm": [round(d, 2)], "position": [float(x), float(y), top],
                "direction": [0, 0, 1], "part": name} for x, y in pts[:count]]
