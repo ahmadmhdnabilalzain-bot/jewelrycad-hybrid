@@ -2,16 +2,16 @@
  "castable": true,
  "failing": [],
  "notes": [
-  "casting: flow: 10 masses need their own feeder (0 severe)"
+  "casting: flow: 9 masses need their own feeder (0 severe)"
  ],
- "grams": 15.954,
+ "grams": 10.04,
  "findings": [],
  "remarks": [],
- "faces": 1123992,
+ "faces": 639582,
  "size_mm": [
-  24.1,
-  38.15,
-  22.41
+  23.84,
+  37.62,
+  5.91
  ],
  "stone_plan": {
   "stone_type": "cz",
@@ -58,10 +58,10 @@
     "kind": "Cubic zirconia",
     "shape": "round",
     "size_mm": [
-     1.1,
-     1.1
+     1.2,
+     1.2
     ],
-    "count": 50,
+    "count": 46,
     "setting": "pave",
     "set": "after casting",
     "why": [
@@ -106,66 +106,64 @@
   ]
  },
  "files": {
-  "stl": "CB10_piece_18W_v1_mm.stl",
-  "3dm": "CB10.3dm",
-  "pdf": "CB10_spec.pdf",
-  "manifest": "CB10_manifest.json"
+  "stl": "standard/CB10_piece_18W_v1_mm.stl",
+  "3dm": "standard/CB10.3dm",
+  "pdf": "standard/CB10_spec.pdf",
+  "manifest": "standard/CB10_manifest.json"
  },
  "machines": {
   "measures": {
    "wall": {
-    "mm": 0.429,
+    "mm": 0.43,
     "at": [
-     1.09,
-     15.22,
-     0.99
+     1.04,
+     14.92,
+     0.91
     ]
    },
    "wire": {
     "mm": 0.428,
     "at": [
-     -1.11,
-     15.22,
-     0.98
+     1.03,
+     14.17,
+     0.91
     ]
    },
    "gap": {
-    "mm": 0.129,
+    "mm": 0.045,
     "at": [
-     -1.78,
-     -6.79,
-     -7.07
+     5.2,
+     -8.18,
+     0.72
     ]
    },
    "detail": {
-    "mm": 0.072,
+    "mm": 0.084,
     "at": [
-     4.69,
-     -6.6,
-     7.68
+     -6.07,
+     8.01,
+     1.11
     ]
    },
    "spot": {
-    "mm": 0.146,
+    "mm": 0.418,
     "at": [
-     -5.48,
-     -8.49,
-     4.95
+     -0.98,
+     23.5,
+     -1.56
     ]
    },
    "size_mm": [
-    24.09,
-    38.15,
-    22.41
+    23.84,
+    37.62,
+    5.9
    ]
   },
   "printers": {
    "asiga_max_x27": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "casting: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured"
     ]
@@ -173,11 +171,10 @@
    "asiga_pro4k": {
     "answer": "no",
     "why": [
-     "detail 0.07 mm at [4.69, -6.6, 7.68] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     "gap 0.04 mm at [5.2, -8.18, 0.72] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+     "detail 0.08 mm at [-6.07, 8.01, 1.11] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
     ],
-    "risks": [
-     "casting: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured"
     ]
@@ -185,11 +182,10 @@
    "formlabs_form4": {
     "answer": "no",
     "why": [
-     "detail 0.07 mm at [4.69, -6.6, 7.68] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
+     "gap 0.04 mm at [5.2, -8.18, 0.72] is under 0.1 mm (2 x the 50 \u00b5m pixel)",
+     "detail 0.08 mm at [-6.07, 8.01, 1.11] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
     ],
-    "risks": [
-     "casting: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured"
     ]
@@ -197,13 +193,10 @@
    "formlabs_form3": {
     "answer": "no",
     "why": [
-     "gap 0.13 mm at [-1.78, -6.79, -7.07] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
-     "detail 0.07 mm at [4.69, -6.6, 7.68] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+     "gap 0.04 mm at [5.2, -8.18, 0.72] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+     "detail 0.08 mm at [-6.07, 8.01, 1.11] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
     ],
-    "risks": [
-     "a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.3 mm: a short pin, a tip or a sharp edge",
-     "casting: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured"
     ]
@@ -211,9 +204,7 @@
    "dws_xfab": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "casting: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured"
     ]
@@ -222,8 +213,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.43 mm at [1.09, 15.22, 0.99]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured",
@@ -237,8 +227,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.43 mm at [1.09, 15.22, 0.99]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured",
@@ -251,11 +240,10 @@
    "asiga_max2_62": {
     "answer": "no",
     "why": [
-     "detail 0.07 mm at [4.69, -6.6, 7.68] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+     "gap 0.04 mm at [5.2, -8.18, 0.72] is under 0.124 mm (2 x the 62 \u00b5m pixel)",
+     "detail 0.08 mm at [-6.07, 8.01, 1.11] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
     ],
-    "risks": [
-     "casting: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured"
     ]
@@ -263,11 +251,10 @@
    "b9_core_xl": {
     "answer": "no",
     "why": [
-     "detail 0.07 mm at [4.69, -6.6, 7.68] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     "gap 0.04 mm at [5.2, -8.18, 0.72] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+     "detail 0.08 mm at [-6.07, 8.01, 1.11] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
     ],
-    "risks": [
-     "casting: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured"
     ]
@@ -276,8 +263,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.43 mm at [1.09, 15.22, 0.99]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured",
@@ -292,16 +278,13 @@
    "resin": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge"
-    ]
+    "risks": []
    },
    "wax": {
     "answer": "yes",
     "why": [],
     "risks": [
-     "wall 0.43 mm at [1.09, 15.22, 0.99]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ]
    }
   },
@@ -310,9 +293,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "resin pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge",
-     "wax pattern: wall 0.43 mm at [1.09, 15.22, 0.99]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -324,9 +305,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "resin pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge",
-     "wax pattern: wall 0.43 mm at [1.09, 15.22, 0.99]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -338,9 +317,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "resin pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge",
-     "wax pattern: wall 0.43 mm at [1.09, 15.22, 0.99]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -352,9 +329,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "resin pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge",
-     "wax pattern: wall 0.43 mm at [1.09, 15.22, 0.99]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "flask size not fully published",
@@ -367,9 +342,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "resin pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge",
-     "wax pattern: wall 0.43 mm at [1.09, 15.22, 0.99]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -381,9 +354,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "resin pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge",
-     "wax pattern: wall 0.43 mm at [1.09, 15.22, 0.99]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "flask size not fully published",
@@ -396,9 +367,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "resin pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge",
-     "wax pattern: wall 0.43 mm at [1.09, 15.22, 0.99]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -410,9 +379,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "resin pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge",
-     "wax pattern: wall 0.43 mm at [1.09, 15.22, 0.99]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -424,9 +391,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "resin pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge",
-     "wax pattern: wall 0.43 mm at [1.09, 15.22, 0.99]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -438,9 +403,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "resin pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.2 mm: a short pin, a tip or a sharp edge",
-     "wax pattern: wall 0.43 mm at [1.09, 15.22, 0.99]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-     "wax pattern: a small spot 0.15 mm at [-5.48, -8.49, 4.95] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -451,33 +414,33 @@
   }
  },
  "weight": {
-  "cast_g": 15.954,
-  "stones_g": 0.232,
-  "total_g": 16.186,
-  "polished_g": 15.595,
+  "cast_g": 10.04,
+  "stones_g": 0.248,
+  "total_g": 10.288,
+  "polished_g": 9.814,
   "polished_g_range": [
-   15.475,
-   15.715
+   9.739,
+   9.889
   ],
   "melt_g": [
-   31.908,
-   35.099
+   20.08,
+   22.088
   ]
  },
  "lightweight": {
   "castable": true,
   "failing": [],
   "notes": [
-   "casting: flow: 11 masses need their own feeder (0 severe)"
+   "casting: flow: 8 masses need their own feeder (0 severe)"
   ],
-  "grams": 13.585,
+  "grams": 8.785,
   "findings": [],
   "remarks": [],
-  "faces": 1120396,
+  "faces": 638084,
   "size_mm": [
-   24.1,
-   38.15,
-   22.22
+   23.84,
+   37.62,
+   5.91
   ],
   "stone_plan": {
    "stone_type": "cz",
@@ -524,10 +487,10 @@
      "kind": "Cubic zirconia",
      "shape": "round",
      "size_mm": [
-      1.1,
-      1.1
+      1.2,
+      1.2
      ],
-     "count": 50,
+     "count": 46,
      "setting": "pave",
      "set": "after casting",
      "why": [
@@ -572,66 +535,64 @@
    ]
   },
   "files": {
-   "stl": "CB10_piece_18W_v1_mm.stl",
-   "3dm": "CB10.3dm",
-   "pdf": "CB10_spec.pdf",
-   "manifest": "CB10_manifest.json"
+   "stl": "lightweight/CB10_piece_18W_v1_mm.stl",
+   "3dm": "lightweight/CB10.3dm",
+   "pdf": "lightweight/CB10_spec.pdf",
+   "manifest": "lightweight/CB10_manifest.json"
   },
   "machines": {
    "measures": {
     "wall": {
      "mm": 0.429,
      "at": [
-      -1.14,
-      15.23,
-      1.01
+      1.03,
+      14.94,
+      0.91
      ]
     },
     "wire": {
-     "mm": 0.429,
+     "mm": 0.43,
      "at": [
-      -1.12,
-      14.46,
-      0.99
+      -1.06,
+      14.93,
+      0.91
      ]
     },
     "gap": {
-     "mm": 0.19,
+     "mm": 0.057,
      "at": [
-      7.85,
-      -2.9,
-      5.92
+      -5.14,
+      -8.19,
+      0.73
      ]
     },
     "detail": {
-     "mm": 0.118,
+     "mm": 0.095,
      "at": [
-      6.75,
-      7.69,
-      4.12
+      -6.11,
+      8.05,
+      1.12
      ]
     },
     "spot": {
-     "mm": 0.159,
+     "mm": 0.367,
      "at": [
-      5.45,
-      -8.39,
-      4.9
+      -1.07,
+      23.53,
+      -1.56
      ]
     },
     "size_mm": [
-     24.09,
-     38.15,
-     22.21
+     23.84,
+     37.62,
+     5.9
     ]
    },
    "printers": {
     "asiga_max_x27": {
      "answer": "yes",
      "why": [],
-     "risks": [
-      "casting: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge"
-     ],
+     "risks": [],
      "unknown": [
       "engraved lines with walls open wider than 60 degrees are not measured"
      ]
@@ -639,21 +600,20 @@
     "asiga_pro4k": {
      "answer": "no",
      "why": [
-      "detail 0.12 mm at [6.75, 7.69, 4.12] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+      "gap 0.06 mm at [-5.14, -8.19, 0.73] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+      "detail 0.10 mm at [-6.11, 8.05, 1.12] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
      ],
-     "risks": [
-      "casting: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge"
-     ],
+     "risks": [],
      "unknown": [
       "engraved lines with walls open wider than 60 degrees are not measured"
      ]
     },
     "formlabs_form4": {
-     "answer": "yes",
-     "why": [],
-     "risks": [
-      "casting: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "answer": "no",
+     "why": [
+      "gap 0.06 mm at [-5.14, -8.19, 0.73] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
      ],
+     "risks": [],
      "unknown": [
       "engraved lines with walls open wider than 60 degrees are not measured"
      ]
@@ -661,12 +621,10 @@
     "formlabs_form3": {
      "answer": "no",
      "why": [
-      "detail 0.12 mm at [6.75, 7.69, 4.12] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+      "gap 0.06 mm at [-5.14, -8.19, 0.73] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+      "detail 0.10 mm at [-6.11, 8.05, 1.12] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
      ],
-     "risks": [
-      "a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.3 mm: a short pin, a tip or a sharp edge",
-      "casting: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge"
-     ],
+     "risks": [],
      "unknown": [
       "engraved lines with walls open wider than 60 degrees are not measured"
      ]
@@ -674,9 +632,7 @@
     "dws_xfab": {
      "answer": "yes",
      "why": [],
-     "risks": [
-      "casting: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge"
-     ],
+     "risks": [],
      "unknown": [
       "engraved lines with walls open wider than 60 degrees are not measured"
      ]
@@ -685,8 +641,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.43 mm at [-1.14, 15.23, 1.01]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-      "casting: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "casting: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "engraved lines with walls open wider than 60 degrees are not measured",
@@ -700,8 +655,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.43 mm at [-1.14, 15.23, 1.01]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-      "casting: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "casting: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "engraved lines with walls open wider than 60 degrees are not measured",
@@ -712,11 +666,12 @@
      ]
     },
     "asiga_max2_62": {
-     "answer": "yes",
-     "why": [],
-     "risks": [
-      "casting: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "answer": "no",
+     "why": [
+      "gap 0.06 mm at [-5.14, -8.19, 0.73] is under 0.124 mm (2 x the 62 \u00b5m pixel)",
+      "detail 0.10 mm at [-6.11, 8.05, 1.12] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
      ],
+     "risks": [],
      "unknown": [
       "engraved lines with walls open wider than 60 degrees are not measured"
      ]
@@ -724,11 +679,10 @@
     "b9_core_xl": {
      "answer": "no",
      "why": [
-      "detail 0.12 mm at [6.75, 7.69, 4.12] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+      "gap 0.06 mm at [-5.14, -8.19, 0.73] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+      "detail 0.10 mm at [-6.11, 8.05, 1.12] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
      ],
-     "risks": [
-      "casting: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge"
-     ],
+     "risks": [],
      "unknown": [
       "engraved lines with walls open wider than 60 degrees are not measured"
      ]
@@ -737,8 +691,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.43 mm at [-1.14, 15.23, 1.01]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-      "casting: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "casting: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "engraved lines with walls open wider than 60 degrees are not measured",
@@ -753,16 +706,13 @@
     "resin": {
      "answer": "yes",
      "why": [],
-     "risks": [
-      "a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge"
-     ]
+     "risks": []
     },
     "wax": {
      "answer": "yes",
      "why": [],
      "risks": [
-      "wall 0.43 mm at [-1.14, 15.23, 1.01]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-      "a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ]
     }
    },
@@ -771,9 +721,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "resin pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge",
-      "wax pattern: wall 0.43 mm at [-1.14, 15.23, 1.01]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-      "wax pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -785,9 +733,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "resin pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge",
-      "wax pattern: wall 0.43 mm at [-1.14, 15.23, 1.01]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-      "wax pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -799,9 +745,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "resin pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge",
-      "wax pattern: wall 0.43 mm at [-1.14, 15.23, 1.01]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-      "wax pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -813,9 +757,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "resin pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge",
-      "wax pattern: wall 0.43 mm at [-1.14, 15.23, 1.01]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-      "wax pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "flask size not fully published",
@@ -828,9 +770,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "resin pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge",
-      "wax pattern: wall 0.43 mm at [-1.14, 15.23, 1.01]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-      "wax pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -842,9 +782,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "resin pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge",
-      "wax pattern: wall 0.43 mm at [-1.14, 15.23, 1.01]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-      "wax pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "flask size not fully published",
@@ -857,9 +795,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "resin pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge",
-      "wax pattern: wall 0.43 mm at [-1.14, 15.23, 1.01]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-      "wax pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -871,9 +807,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "resin pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge",
-      "wax pattern: wall 0.43 mm at [-1.14, 15.23, 1.01]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-      "wax pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -885,9 +819,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "resin pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge",
-      "wax pattern: wall 0.43 mm at [-1.14, 15.23, 1.01]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-      "wax pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -899,9 +831,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "resin pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.2 mm: a short pin, a tip or a sharp edge",
-      "wax pattern: wall 0.43 mm at [-1.14, 15.23, 1.01]: inside the 0.4-0.6 mm range where the fill depends on the thin area",
-      "wax pattern: a small spot 0.16 mm at [5.45, -8.39, 4.9] is under 0.3 mm: a short pin, a tip or a sharp edge"
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -912,22 +842,23 @@
    }
   },
   "weight": {
-   "cast_g": 13.585,
-   "stones_g": 0.232,
-   "total_g": 13.817,
-   "polished_g": 13.279,
+   "cast_g": 8.785,
+   "stones_g": 0.248,
+   "total_g": 9.033,
+   "polished_g": 8.587,
    "polished_g_range": [
-    13.177,
-    13.381
+    8.521,
+    8.653
    ],
    "melt_g": [
-    27.17,
-    29.887
+    17.57,
+    19.327
    ]
   },
   "lightening": {
-   "strategy": "built thinner by the builder (domes, bud pads, collar back); engine lighten found no concealed mass",
-   "saved_pct": 14.8
+   "strategy": "built thinner behind the same seats (builder)",
+   "saved_pct": 12.5,
+   "engine_lighten": "no lighter safe option than recommended"
   }
  },
  "estimate_sources": {
@@ -936,25 +867,28 @@
  },
  "budget": {
   "standard": {
-   "seconds": 789,
-   "peak_gb": 6.1
+   "seconds": 349,
+   "peak_gb": 3.28
   },
   "lightweight": {
-   "seconds": 758,
-   "peak_gb": 6.4
+   "seconds": 300,
+   "peak_gb": 3.31
   },
   "limit": {
    "seconds": 480,
    "peak_gb": 4
   },
-  "met": false,
-  "note": "measured with two other builds running on the same 4 cores"
+  "met": true,
+  "note": "build plus sign-off of one version each, on a shared 4-core machine"
  },
  "judged": {
   "by": "by hand, not the product's judge",
+  "round": 2,
+  "judges": 3,
+  "same_piece_votes": 0,
   "same_piece": false,
-  "passes": "silhouette and size, small stone places",
-  "fails": "dome form (built as a closed ball), leaf and scroll openwork, rim, bail and chain, finish",
-  "worst": "the broad textured leaves became smooth wire scrolls"
+  "passes": "silhouette and size; bail, rim and dome form pass for some judges only",
+  "fails": "leaf and scroll openwork, small stones",
+  "worst": "the flowing scrollwork round a small central bud became a large pod on a straight stem with feather fronds"
  }
 }
