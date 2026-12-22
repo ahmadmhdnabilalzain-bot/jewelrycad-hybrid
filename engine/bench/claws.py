@@ -1,0 +1,152 @@
+"""Claws and beads as CAST for stones set after casting, from the head as drawn CLOSED over the stones.
+
+    cast, report = open_claws(closed_metal, stones)       # hand `cast` to the sign-off, keep `closed_metal` for pictures
+
+A head drawn like the photo has its claws pushed over the crown, so no setter can put the stone in. For every stone with
+metal over it: the metal above the girdle that reaches over the stone is taken off, and its own section at the girdle
+goes straight up again, as long as the bent claw was plus the filing allowance. Nothing stands in the stone's drop path
+(its outline, from the girdle up), and no seat or notch is added: the setter cuts them (SPB-015/017, stones.md).
+The same rule raises a pave or bead seat's beads without pushing them over. A stone with nothing over it is left alone.
+
+Debugging: `report` has one row per opened claw (stone, tip length, how far it reached in); ClawError names the stone.
+"""
+from __future__ import annotations
+
+from dataclasses import replace
+
+import manifold3d as m3d
+import numpy as np
+import trimesh
+
+import export
+import seats
+
+from .stone_plan import OVER_SHARE
+
+FILING_MM = 0.2             # PR-028: cleanup takes up to this; added to prong tips and bead pins only
+REACH_MM, REACH_D = 0.6, 0.25   # a claw over a stone stands at most this far outside its girdle: mm, share of the width
+FIT_MM = 0.02               # the drop path is this much wider than the girdle, per side
+SECTION_MM = 0.005          # the girdle section is smoothed by this, so the riser leaves no needle faces
+INSET_MM = 0.01             # the riser stands this far inside the claw's own walls: no two faces on one plane
+SEEN_MM3 = 1e-4             # as stone_plan._closed_over
+ELSEWHERE_MM3 = 0.05        # boolean noise and dropped crumbs, not a change anyone sees
+
+
+class ClawError(ValueError):
+    pass
+
+
+def _placement(stone) -> np.ndarray:
+    """3 x 4 from the stone's own frame (length x, width y, table +z, girdle at 0) to the piece."""
+    x, y, axis = export._frame(stone)
+    return np.column_stack([x, y, axis, np.asarray(stone.position, float)])
+
+
+def _inverse(place: np.ndarray) -> np.ndarray:
+    rot = place[:, :3].T
+    return np.column_stack([rot, -rot @ place[:, 3]])
+
+
+def _outline(stone, n: int = 96) -> np.ndarray:
+    length, width = stone.dims
+    return np.asarray(export._outline(stone.shape, length, width, n), float)
+
+
+def _prism(section: m3d.CrossSection, z0: float, z1: float) -> m3d.Manifold:
+    return m3d.Manifold.extrude(section, z1 - z0).translate([0, 0, z0])
+
+
+def _reach_in(part: m3d.Manifold, outline: np.ndarray) -> float:
+    """How far inside the girdle's outline the part goes, measured along rays from the stone's axis."""
+    angle = np.arctan2(outline[:, 1], outline[:, 0])
+    order = np.argsort(angle)
+    v = np.asarray(part.to_mesh().vert_properties)[:, :3]
+    edge = np.interp(np.arctan2(v[:, 1], v[:, 0]), angle[order], np.hypot(*outline[order].T), period=2 * np.pi)
+    return float(max(0.0, (edge - np.hypot(v[:, 0], v[:, 1])).max()))
+
+
+def _claws_of(local: m3d.Manifold, stone, path: m3d.CrossSection) -> list[tuple[m3d.Manifold, float]]:
+    """(riser that carries the claw up again, reach in) for each claw over this stone, in the stone's frame."""
+    outline = _outline(stone)
+    d = float(min(stone.dims))
+    near = m3d.CrossSection([outline.tolist()]).offset(max(REACH_MM, REACH_D * d), m3d.JoinType.Round, 2.0, 96)
+    over = _prism(m3d.CrossSection([(OVER_SHARE * outline).tolist()]), 0.05 * d, 0.55 * d)
+    out = []
+    for part in (local ^ _prism(near, 0.0, d)).decompose():
+        if (part ^ over).volume() <= SEEN_MM3:
+            continue                                        # stands beside the stone: not over it
+        section = (part.slice(0.01).simplify(SECTION_MM) - path).offset(-INSET_MM, m3d.JoinType.Miter, 2.0)
+        if section.area() <= 0:
+            raise ClawError(f'{stone.shape} {d:g} mm at {np.round(stone.position, 2).tolist()}: metal over the stone '
+                            'does not stand on anything at its girdle; no claw to raise')
+        reach = _reach_in(part, outline)
+        length = part.bounding_box()[5] + reach + FILING_MM
+        out.append((_prism(section, -0.02, length), reach))
+    return out
+
+
+def check_as_set(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones) -> None:
+    """The drawn look may differ from the cast metal only where claws stand: over and just round each stone, above its
+    girdle. Else the judge would see another piece than the file."""
+    if not len(stones):
+        raise ClawError('as_set without stones: there is no claw that could differ')
+    zones = []
+    for stone in stones:
+        d = float(min(stone.dims))
+        near = m3d.CrossSection([_outline(stone).tolist()]).offset(max(REACH_MM, REACH_D * d) + 0.1,
+                                                                   m3d.JoinType.Round, 2.0, 96)
+        zones.append(_prism(near, -0.05, 2 * d).transform(_placement(stone)))
+    a, b = seats.trimesh_to_manifold(as_set), seats.trimesh_to_manifold(metal)
+    outside = ((a - b) + (b - a)) - m3d.Manifold.batch_boolean(zones, m3d.OpType.Add)
+    if outside.volume() > ELSEWHERE_MM3:
+        raise ClawError(f'as_set differs from the cast metal by {outside.volume():.2f} mm3 away from the stones')
+
+
+def open_claws(metal: trimesh.Trimesh, stones) -> tuple[trimesh.Trimesh, list[dict]]:
+    """(the metal as cast, one report row per claw raised). Stones with nothing over them change nothing, and nothing
+    else does: only what stands in an opened stone's drop path is taken off."""
+    man = seats.trimesh_to_manifold(metal)
+    raised, drops, report = [], [], []
+    for i, stone in enumerate(stones):
+        place = _placement(stone)
+        d = float(min(stone.dims))
+        path = m3d.CrossSection([_outline(stone).tolist()]).offset(FIT_MM, m3d.JoinType.Round, 2.0, 96)
+        claws = _claws_of(man.transform(_inverse(place)), stone, path)
+        for riser, reach in claws:
+            raised.append(riser.transform(place))
+            report.append({'stone': i, 'tip_mm': round(riser.bounding_box()[5], 3), 'reach_in_mm': round(reach, 3)})
+        if claws:
+            drops.append(_prism(path, 0.0, 2 * d).transform(place))
+    if not report:
+        return metal, []
+
+    def union(solids: list) -> m3d.Manifold:
+        return m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
+    cast = (man + union(raised)) - union(drops)
+    bodies, before = cast.decompose(), len(man.decompose())
+    crumbs = [b for b in bodies if b.volume() < 0.01]
+    if len(bodies) - len(crumbs) != before:
+        raise ClawError(f'opening the claws left {len(bodies) - len(crumbs)} bodies where there were {before}')
+    cast = union([b for b in bodies if b.volume() >= 0.01])
+    return seats.manifold_to_trimesh(cast), report
+
+
+def open_piece(piece):
+    """A bench.piece.Piece drawn closed: the same piece with `metal` as cast and `as_set` as drawn. A linked piece is
+    opened part by part, so the assembly checks see the metal that is delivered."""
+    stones = list(piece.stones)
+    if piece.assembly is None:
+        cast, report = open_claws(piece.metal, stones)
+        return replace(piece, metal=cast, as_set=piece.metal) if report else piece
+    parts, changed = [], False
+    for name, body in piece.assembly.parts:
+        lo, hi = np.array(body.bounding_box()).reshape(2, 3)
+        near = [s for s in stones if np.all(np.asarray(s.position) > lo - max(s.dims))
+                and np.all(np.asarray(s.position) < hi + max(s.dims))]
+        cast, report = open_claws(seats.manifold_to_trimesh(body), near)
+        changed |= bool(report)
+        parts.append((name, seats.trimesh_to_manifold(cast) if report else body))
+    if not changed:
+        return piece
+    assembly = replace(piece.assembly, parts=parts)
+    return replace(piece, metal=seats.manifold_to_trimesh(assembly.metal()), assembly=assembly, as_set=piece.metal)

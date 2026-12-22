@@ -82,9 +82,11 @@ def gems(stones) -> list[trimesh.Trimesh]:
 def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', views=VIEWS, size: int = 900,
            samples: int = 24, extras=(), light: dict | None = None, box=None, room: str = 'studio') -> dict[str, Path]:
     """gems: trimeshes in place (`gems`). extras: more bodies in place, (name for finish.material, trimesh): bought parts,
-    enamel, plated areas. light: see `raking`. box: (lo, hi) corners in mm that the free views show instead of the whole
-    piece. room: what the metal mirrors, 'studio' (dark and light, shows every bump) or 'tent' (white all round, as in most
-    shop photos): take the photo's kind for the picture a judge holds beside it. Raises with Blender's own words when it
+    enamel, plated areas. A mesh with vertex colours (sRGB) is drawn in them, with the other properties of its material:
+    enamel that runs from tone to tone, patina that fades out. light: see `raking`. box: (lo, hi) corners in mm that the
+    free views show instead of the whole piece. room: what the metal mirrors, 'studio' (dark and light, shows every bump) or
+    'tent' (white all round, as in most shop photos): take the photo's kind for the picture a judge holds beside it. Raises
+    with Blender's own words when it
     fails."""
     if room not in ROOMS:
         raise ValueError(f'room {room!r}: one of {ROOMS}')
@@ -100,9 +102,13 @@ def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', v
                 + [(n, m, True) for n, m in extras]:
             by_look.setdefault((name, smooth), []).append(mesh)
         bodies = []
-        for i, ((name, smooth), meshes) in enumerate(by_look.items()):
-            trimesh.util.concatenate(meshes).export(f'{tmp}/{i}.stl')
-            bodies.append({'stl': f'{tmp}/{i}.stl', 'smooth': smooth, 'material': finish.material(name)})
+        for (name, smooth), meshes in by_look.items():
+            for painted in (False, True):                                      # a mesh with a colour at every vertex keeps it
+                some = [m for m in meshes if (m.visual.kind == 'vertex') == painted]
+                if some:
+                    path = f"{tmp}/{len(bodies)}.{'ply' if painted else 'stl'}"
+                    trimesh.util.concatenate(some).export(path)
+                    bodies.append({'stl': path, 'smooth': smooth, 'painted': painted, 'material': finish.material(name)})
         if light:                                                              # a mirror shows the room, not its relief
             for body in bodies:
                 body['material'] = body['material'] | {'Roughness': MATT}
@@ -132,9 +138,10 @@ def matt(piece, out_dir, size: int = 900) -> dict[str, Path]:
     """The finished piece from the photo's camera as matt metal, under each of MATT_LIGHTS: what its relief is, not what a
     mirror makes of it. Stones and bought parts are drawn too."""
     from .piece import as_photographed
-    p, made = as_photographed(piece), {}
+    p, made = as_photographed(piece.shown()), {}
+    bare = trimesh.Trimesh(p.metal.vertices, p.metal.faces, process=False)      # no painted patina: it would pass for depth
     for name, clock in MATT_LIGHTS.items():
-        shot = render(p.metal, gems(p.stones), p.camera, Path(out_dir) / name, p.order.colour, views=('photo',), size=size,
+        shot = render(bare, gems(p.stones), p.camera, Path(out_dir) / name, p.order.colour, views=('photo',), size=size,
                       extras=[*p.fills, *((p.order.colour, f) for _, f in p.findings)],
                       light={'clock': clock, 'above_deg': RAKING_DEG})
         made[name] = shot['photo']
@@ -184,6 +191,7 @@ def beside_photo(photo, piece, out_dir, views=VIEWS, size: int = 900) -> tuple[I
     in the photo and in its kind of light, then the delivered metal from the free views; bought parts are drawn, they are
     part of the piece."""
     from .piece import as_photographed
+    piece = piece.shown()
     colour, out_dir = piece.order.colour, Path(out_dir)
 
     def draw(p, which, room='studio'):

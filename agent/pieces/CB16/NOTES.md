@@ -11,3 +11,14 @@
 - Look at the print first: the metal round the onyx nose and small slivers between seats are the thinnest places, about 0.2 mm and less (warnings).
 - Differs from the photo: bare metal between muzzle and chin stones, narrower knuckled hinge seen from the front, plainer ears, deeper drop bezels, eyes in a bed instead of claws, spikes a little shorter.
 - Not judged. Rebuild script, pictures and files stay outside git.
+
+## Next
+
+State 2026-12-22 20:05 UTC. The text above is the first version; the second round is not committed yet.
+
+- Last tally: the workshop card has not been used on CB16 yet. The first version was judged "not the same piece" by the older free question.
+- Named wrong (first version): bare polished gold and clustered stones on muzzle and chin; ears rounded hoops instead of pointed with stones inside; mouth thin wavy wires instead of two broad bars meeting in a peak; eyes small and dark; side spikes stubby; a large hinge crossbar and a bare post under the jump ring.
+- Tried, did not work: pave placed without small grains left bare metal between the stones; use bench.pave grains='round' and widen an outline where pave.pave reports clicked_over_the_outline.
+- Numbers: about 93 pave stones facing the camera, 2 pear eyes 4.4 x 2.8 mm, drop stones 3.0 mm, 13 separate bodies; head wall 1.35 mm standard, 0.95 mm light (scale and depth are decisions, not seen).
+- Next step: finish signing the second round, camera.refine, judging.pack, three fresh readers, then fix what they name wrong.
+- Running: the second round's judging pictures are being made.

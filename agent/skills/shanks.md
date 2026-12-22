@@ -33,3 +33,9 @@ Tools: `bench.camera`, `bench.plates`, `bench.wires`, `bench.look`. Worked examp
 Mistakes already made: `fit_ring` accepted a split band (overlap 0.58-0.79, wrong); camera numbers typed from memory
 instead of copied from the fit; stone centres handed to `export.Stone` as girdle bottom (it takes the girdle middle);
 upper edges read at the outer radius (ribbon 0.4 mm too tall); two band plates overlapping (ridge at the sides).
+
+## Signet head and shoulders
+
+- Build them as one skin: the band's section turns into ovals that widen on one smooth curve up to the rim, the curve
+  fitted to the photo's outline. Head, shoulder and band as separate forms were judged not the same piece while the
+  engraving already was. A soft worked lip is not a flat face with a chamfer: read which the photo shows.

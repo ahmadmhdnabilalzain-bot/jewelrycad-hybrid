@@ -79,6 +79,8 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
    with flush beads that looks like bristles: `bead_over_mm=.25`. `bright_cut_mm=.3` draws the bright line round the field
    when the photo shows one. `grains=True` sets a raised grain (0.25 to 0.40 mm) on every bare spot left between the
    stones, when the photo's ground is all beaded; a 0.25 mm grain is under a wax printer's wire, fine for resin.
+   **Stones small and lost among beads** (what judges say first): `gap_mm=.07` (0.05 to 0.15; 0.10 is the default) and no
+   `'round'`. Rows take one size, the largest that fits between their lines.
    `grains='round'` goes further: small grains ring every stone and bite its edge. Take it when the photo shows no bare
    gold in the field and the coloured stones' outlines look nibbled (look at the eye of an animal: eight bites, not four).
    **A coloured stone in the coat** (a sapphire eye): a field of its own over the same region, `lay='centres'`, one click,
@@ -88,7 +90,10 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
    that met a neighbour or the outline: move the click or the outline), `left_out_unheld` (three beads had no room),
    `smaller_for_metal` and `left_out_thin` (under 0.35 mm of metal behind the seat: which stone took a smaller size or went; to
    keep it, `pave.thicken` before any line is carved),
-   `grains`, `open_holes` and `blind_holes` (a hole stays blind where it would come within 0.35 mm of another hole or skin), `crevices_elsewhere` (under 0.13 mm, outside the field: widen that engraving yourself).
+   `grains`, `open_holes` and `blind_holes` (a hole stays blind where it would come within 0.35 mm of another hole or skin), `crevices_elsewhere` (under 0.13 mm, outside the field: widen that engraving yourself; it is among the `problems` too).
 
 It refuses, with field and place: a field with under 0.35 mm of metal behind every seat, a `free` part that covers no skin,
 clicks off the skin, sizes not in the table. Crevices under 0.13 mm in the field are closed.
+- **Exact CAD forms with thin roofs and raised frames** (scales, tiles): pass `normal_mm=0.45` (the seat is squared to
+  the skin close to it, not tilted by the frame's step) and `leave_out=True` (a stone short of beads
+  on the finished metal is left out and counted in the report, never set). `scales.pave_faces` does both.

@@ -11,13 +11,12 @@ bead, widen the slit): a drawn line or a slot narrower than the limit must be re
 """
 from __future__ import annotations
 
+import export
 import manifold3d as m3d
 import numpy as np
+import seats
 import trimesh
 from scipy import ndimage
-
-import export
-import seats
 
 from . import clay, machines
 
@@ -28,6 +27,7 @@ RIM_MM = 0.25          # of it at the walls, where metal outside the cube would 
 NEAR_MM = 0.5          # a filler further than this from the place named belongs to something else
 ROOT_MM = 0.05         # how far the filler reaches into the metal
 SINK_CELLS = 0.6       # and how far it stays under the skin, so that it changes no surface beside the crevice
+FLAT_MM = 0.01         # few flat facets: fine ones on a filler this narrow only carry the grid's noise into the detail gate
 TAPER_CELLS = 5
 STONE_ROOM_MM = 0.02   # kept free all round a stone
 WAY_IN_MM = 1.0        # and above it
@@ -35,22 +35,49 @@ ROUNDS = 5             # a filled crevice may leave a shorter one at its end
 
 
 def close(metal: trimesh.Trimesh, stones, order, limit_mm: float) -> tuple[trimesh.Trimesh, dict]:
-    closed, left = [], machines.too_fine(metal, order, limit_mm)
-    rooms = [_room(s) for s in stones]
-    for _ in range(ROUNDS):
-        if not left:
-            break
-        solid = seats.trimesh_to_manifold(metal)
-        fillers = [f for g in left if (f := _filler(solid, np.array(g['at']), limit_mm + ROUND_MM)) is not None]
+    before = seats.trimesh_to_manifold(metal)
+    solid, closed, left = close_solid(before, [_room(s) for s in stones], order, limit_mm)
+    return (metal if solid is before else seats.manifold_to_trimesh(solid)), {'closed': closed, 'left': left}
+
+
+def close_solid(solid: m3d.Manifold, rooms, order, limit_mm: float, ours=lambda at: True, simplify_mm: float = 0.0,
+                ) -> tuple[m3d.Manifold, list[dict], list[dict]]:
+    """(metal, closed, left). rooms: solids that stay free. ours: which places may be filled; the others are only left.
+    simplify_mm: how the metal is simplified before it is handed over, so that this is what gets measured.
+    The whole piece is searched first and last, a minute or more each; in between only round the places that were filled."""
+    closed, left = [], _search(solid, order, limit_mm)
+    todo = [g for g in left if ours(g['at'])]
+    for turn in range(ROUNDS):
+        fillers = [f for g in todo if (f := _filler(solid, np.array(g['at']), limit_mm + ROUND_MM * (1 + turn))) is not None]
         if not fillers:
             break
         filler = m3d.Manifold.batch_boolean([m3d.Manifold.batch_boolean(fillers, m3d.OpType.Add)] + _near(rooms, fillers),
                                             m3d.OpType.Subtract)
-        bodies = (solid + filler).decompose()
-        metal = seats.manifold_to_trimesh(max(bodies, key=lambda b: b.volume()))
-        before, left = left, machines.too_fine(metal, order, limit_mm)
-        closed += [g for g in before if not _named(g, left)]
-    return metal, {'closed': closed, 'left': left}
+        solid = max((solid + filler).simplify(simplify_mm).decompose(), key=lambda b: b.volume())
+        after = _search_round(solid, todo, order, limit_mm)
+        if not after or turn == ROUNDS - 1:
+            left = _search(solid, order, limit_mm)
+            after = [g for g in left if ours(g['at'])]
+        closed += [g for g in todo if not _named(g, after)]
+        todo = after
+    return solid, closed, todo + [g for g in left if not ours(g['at'])]
+
+
+def _search(solid: m3d.Manifold, order, limit_mm: float) -> list[dict]:
+    return machines.too_fine(seats.manifold_to_trimesh(solid), order, limit_mm)
+
+
+def _search_round(solid: m3d.Manifold, places, order, limit_mm: float) -> list[dict]:
+    """What is clearly still open in a cube round each of these places. The samples lie closer there than on the whole
+    piece, so a slit right at the limit is left for `_search` to judge."""
+    out = []
+    for place in places:
+        cube = m3d.Manifold.cube((2 * HALF_BOX_MM,) * 3, True).translate(tuple(place['at']))
+        for g in _search(solid ^ cube, order, limit_mm - ROUND_MM):
+            inside = np.abs(np.subtract(g['at'], place['at'])).max() < HALF_BOX_MM - RIM_MM
+            if inside and not _named(g, out):
+                out.append(g)
+    return out
 
 
 def _named(place: dict, places: list[dict]) -> bool:
@@ -102,4 +129,4 @@ def _filler(solid: m3d.Manifold, at: np.ndarray, ball_mm: float) -> m3d.Manifold
     grown = np.pad(field, 1, constant_values=step)
     mesh = clay.Clay(grown, here.lo - step, step).mesh()
     mesh.merge_vertices()
-    return seats.trimesh_to_manifold(mesh).simplify(step / 5)
+    return seats.trimesh_to_manifold(mesh).simplify(FLAT_MM)
