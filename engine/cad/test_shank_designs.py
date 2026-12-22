@@ -61,6 +61,13 @@ def test_the_crossover_frames_its_halo():
     assert apart[0] > 0 and apart.min() < 0, "the strands must cross: one on each side, then swapped"
 
 
+def test_the_bypass_swirl_round_its_cluster():
+    for us in (4, 11):
+        spec, it, asm, mesh = build("rg188", us)
+        assert mesh.is_watertight and len(mesh.split(only_watertight=False)) == 1, us
+        assert not failures(spec, it, asm, mesh), (us, failures(spec, it, asm, mesh))
+
+
 def test_a_graded_row_shares_its_bead_in_the_gap():
     from cad.types import StonePlacement
     big, small = (StonePlacement("round", (d,), (x, 0.0, 0.0), (0.0, 0.0, 1.0), "pave")

@@ -2171,11 +2171,13 @@ def fit_bypass(elements: list, head_stones: list, headinfo: dict, report: list):
                    "why": "cad.shanks.eye_strand"})
 
 
-def claim_eye(elements: list, spec, head_stones: list) -> None:
-    """A crossover opened round the head draws the reading's eye motif."""
+def claim_framing(elements: list, spec, head_stones: list) -> None:
+    """Strands opened round the head draw the reading's motif: a crossover's eye, a bypass's swirl (seen from above,
+    its two passes curl round the head in an S)."""
     sh = next((e for e in elements if e.name == "shank"), None)
-    if sh is not None and sh.params.get("layout") == SX.LAYOUT and head_stones:
-        sh.covers += [f"motif:{m}" for m in spec.motifs if "eye" in m]
+    word = {SX.LAYOUT: "eye", "eye": "swirl"}.get(sh.params.get("layout")) if sh is not None else None
+    if word and head_stones:
+        sh.covers += [f"motif:{m}" for m in spec.motifs if word in m]
 
 
 EYE_CULET_MM = 0.8   # under an open eye no band runs below the head: the culet clears only the finger (VS-15 0.8)
@@ -2344,7 +2346,7 @@ def ring_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, kar
         shank_el.path = {**shank_el.path, "y": [0.0] * len(shank_el.path["theta"]), "mirror": True}
     fit_bypass(els, hst, hinfo, report)
     SX.fit_to_head(els, hst, binfo["r0"], report)
-    claim_eye(els, spec, hst)
+    claim_framing(els, spec, hst)
     nest_in_eye(els + hels, hst, hinfo, report)
     if (overrides or {}).get("band_width") == "wide":
         fit_flare(els, hinfo, report)
