@@ -681,6 +681,13 @@ def smooth(clay: Clay, part: Ball | Box | Patch, radius_mm: float, spare=()) -> 
     return replace(clay, field=field)
 
 
+def polish(clay: Clay, part: Ball | Box | Patch, radius_mm: float, spare=()) -> Clay:
+    """The wheel: ridges and points are worn round to about `radius_mm`, metal only comes off, and valleys stay as sharp as
+    they were cut (`smooth` fills those too). After carving; spare: as in `smooth`."""
+    worn = smooth(clay, part, radius_mm, spare)
+    return replace(clay, field=np.maximum(clay.field, worn.field))
+
+
 def _places(clay: Clay, win) -> np.ndarray:
     axes = [clay.lo[k] + np.arange(s.start, s.stop) * clay.step for k, s in enumerate(win)]
     return np.stack(np.meshgrid(*axes, indexing='ij'), -1)
