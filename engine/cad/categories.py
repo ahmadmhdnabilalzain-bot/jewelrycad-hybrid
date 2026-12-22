@@ -39,6 +39,8 @@ class Builder:
 BUILDERS = {
     "ring": Builder("cad.intent:ring_intent", "cad.plan:build_ring", on_finger=True),
     "pendant": Builder("cad.pendant_intent:design", "cad.pendant_build:build", on_finger=False),
+    "necklace": Builder("cad.necklaces:design", "cad.necklaces:build", on_finger=False, sized_by_order=True,
+                        needs_sketch=False),
     "bracelet": Builder("cad.bracelets.planner:design", "cad.bracelets.planner:build", on_finger=False,
                         sized_by_order=True, needs_sketch=False),
     "earring": Builder("cad.earring_intent:design", "cad.earring_build:build", on_finger=False),

@@ -132,6 +132,18 @@ def test_true_hole():
     assert np.abs(inside - (BORE / 2 - C.HOLE_SKIN)).max() < .06, (inside.min(), inside.max())
 
 
+def test_hole_open_to_one_side():
+    """A hole that widens towards the head, as under an animal lying on the band, does not tilt the axis."""
+    m = trimesh.creation.annulus(BORE / 2, BORE / 2 + 1.8, 6.0, sections=256).subdivide_to_size(1.0)
+    x, y, z = np.array(m.vertices).T
+    turn, r = np.arctan2(y, x), np.hypot(x, y)
+    r += .25 * (z + 3) * np.clip(np.sin(turn), 0, 1)
+    m.vertices = np.c_[r * np.cos(turn), r * np.sin(turn), z]
+    hole = C.find_hole(C.Sketch(m), [.05, .1, 1])
+    assert np.degrees(np.arccos(min(abs(hole.axis[2]), 1))) < 3, hole                    # 10 degrees read off the walls
+    assert abs(hole.radius - BORE / 2) < .02, hole.radius
+
+
 def test_tune_camera(clay):
     grid = np.stack(np.meshgrid(np.arange(1000) + .5, np.arange(1400) + .5), -1)
     mask = np.isfinite(C._hits(clay, CAM, grid)[:, 0]).reshape(1400, 1000)
@@ -266,6 +278,47 @@ def test_join_and_finish(clay):
     assert trimmed.distance([[0, 0, -9.4]]) > 1 and trimmed.distance([HEAD]) < 0
 
 
+def test_crisp():
+    """Melted pyramids get their facets back, tips and valleys too; what is spared keeps every point of its skin."""
+    pitch, high = 2.0, .9
+    axes = [np.arange(-2.5, 2.5, .05), np.arange(-2.5, 2.5, .05), np.arange(-1.5, 1.6, .05)]
+    p = np.stack(np.meshgrid(*axes, indexing='ij'), -1)
+    up = np.abs(((p[..., :2] / pitch) % 1) - .5).max(-1)                                 # the same pyramids as a formula
+    slope = 2 * high / pitch
+    solid = np.maximum.reduce([(p[..., 2] - high * (1 - 2 * up)) / np.hypot(1, slope), np.abs(p[..., 0]) - 2.1,
+                               np.abs(p[..., 1]) - 2.1, -1.1 - p[..., 2]])
+    melted = C.Clay(C.ndimage.gaussian_filter(solid, 4.5).astype(np.float32), np.array([a[0] for a in axes]), .05)
+    tips = np.array([[1, 1, high], [-1, 1, high], [1, -1, high], [-1, -1, high]], float)
+    valley = np.array([[0, y, 0.] for y in (-.9, -.5, .5, .9)])
+    part = C.Ball((0, 0, 0), 5)
+    sharp = C.crisp(melted, part, .3)
+
+    def height(clay):
+        v = clay.mesh().vertices
+        return np.array([v[np.linalg.norm(v[:, :2] - q[:2], axis=1) < .3, 2].max() for q in tips])
+    assert height(melted).max() < high - .2 and height(sharp).min() > high - .15, (height(melted), height(sharp))
+
+    def bottom(clay):
+        v = clay.mesh().vertices
+        v = v[v[:, 2] > -.9]
+        return np.array([v[np.linalg.norm(v[:, :2] - q[:2], axis=1) < .1, 2].min() for q in valley])
+    assert bottom(melted).min() > .13 and bottom(sharp).max() < .1, (bottom(melted), bottom(sharp))
+    half = C.crisp(melted, part, .3, spare=(C.Ball((1, 1, .5), 1.2, .1),))
+    assert abs(height(half)[0] - height(melted)[0]) < .01 and height(half)[3] > high - .15, height(half)
+    raises('grid steps', C.crisp, melted, part, .1)
+    raises('no skin', C.crisp, melted, C.Ball((9, 9, 9), 1), .3)
+
+
+def test_morph(clay):
+    """A generated shank runs over into an exact band, and the head keeps every point."""
+    band = wires.RingBand(BORE, 3.0, 1.5)
+    out = C.morph(clay, band, C.Box((-14, -5, -14), (14, 5, 2), 2.0))
+    outer = BORE / 2 + 1.5
+    p = np.array([[0, 0, -outer], [0, 1.5, .75 - outer], [np.sqrt(outer ** 2 - 4), 0, -2]])
+    assert np.abs(out.distance(p)).max() < .06, out.distance(p)
+    assert np.array_equal(out.field[:, :, -40:], clay.field[:, :, -40:])
+
+
 def test_engrave_and_inlay(clay):
     metal, _ = C.finish(clay)
     line = C.trace_line(clay, CAM, on_head(clay, [(-1, -.4), (1, -.4)]))
@@ -295,6 +348,8 @@ if __name__ == '__main__':
     test_fit()
     test_camera_and_bend()
     test_true_hole()
+    test_hole_open_to_one_side()
+    test_crisp()
     CLAY = true_clay()
     test_look_and_pick(CLAY)
     test_tune_camera(CLAY)
@@ -303,6 +358,7 @@ if __name__ == '__main__':
     test_carve_over_lumps(CLAY)
     test_patch(CLAY)
     test_sharpen()
+    test_morph(CLAY)
     test_join_and_finish(CLAY)
     test_engrave_and_inlay(CLAY)
     print('ok')

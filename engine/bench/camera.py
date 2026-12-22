@@ -423,3 +423,37 @@ def band_over(photo, cam: Camera, bore_mm: float) -> Image.Image:
     for loop, colour in ((loops[2], (230, 0, 0)), (loops[-3], (230, 0, 0)), (loops[0], (240, 200, 0)), (loops[-1], (0, 170, 0))):
         draw.line([tuple(q) for q in cam.project(loop)[0]], fill=colour, width=max(2, im.width // 550))
     return im
+
+
+# ---------------------------------------------------------------- a camera corrected on the build itself
+
+def refine(cam: Camera, mask: np.ndarray, mesh, width: int = 650) -> Camera:
+    """The camera that lays the BUILD's outline best on the photo's: for a piece whose band alone does not fix it (split,
+    crossed or covered bands). Turns, shifts and rescales `cam` a little. Trace points are read through the camera, so
+    build again with the result and look again. mesh: a coarse or simplified build (its faces are all drawn)."""
+    from scipy.optimize import minimize
+    from scipy.spatial.transform import Rotation
+    k = width / cam.width
+    want = np.asarray(Image.fromarray(np.asarray(mask, bool)).resize((width, round(cam.height * k))))
+
+    def moved(q) -> Camera:
+        rot = Rotation.from_rotvec(q[:3]).as_matrix() @ cam.rot
+        return Camera(rot, cam.dist, cam.focal * float(np.exp(q[3])), cam.cx + q[4], cam.cy + q[5], cam.width, cam.height)
+
+    def miss(q) -> float:
+        u = moved(q).project(mesh.vertices)[0] * k
+        im = Image.new('1', want.shape[::-1])
+        draw = ImageDraw.Draw(im)
+        for tri in u[mesh.faces]:
+            draw.polygon([tuple(v) for v in tri], fill=1)
+        have = np.asarray(im)
+        return 1.0 - (have & want).sum() / max((have | want).sum(), 1)
+
+    q = np.zeros(6)
+    for step in ((.03, .03, .03, .02, 20, 20), (.01, .01, .01, .007, 6, 6)):
+        q = minimize(miss, q, method='Nelder-Mead',
+                     options={'initial_simplex': np.vstack([q, q + np.diag(step)]), 'maxiter': 600,
+                              'xatol': 1e-4, 'fatol': 1e-5}).x
+    out = moved(q)
+    return Camera(out.rot, out.dist, out.focal, out.cx, out.cy, out.width, out.height, round(1 - float(miss(q)), 4),
+                  dict(cam.band))
