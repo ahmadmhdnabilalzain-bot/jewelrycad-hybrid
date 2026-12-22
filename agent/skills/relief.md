@@ -42,6 +42,9 @@ ring drawn on a face. The outline was right; the depth was missing. So depth is 
 7. **Measure the written file:** `report(depths('ring.stl', chart, motif))` gives asked and measured for each level, wall,
    stroke and crossing. Put the table in NOTES. `OFF` is a mistake to find. `no free place to measure` means the strokes
    stand too close there: measure that stroke in the plaque alone.
+   **A refusal lists every fault it could see before building** (chart, field, levels, strokes; dish sizes in `dished`):
+   fix all the lines, then rebuild. A further one may still follow, where a fault hid it or only the built solid shows it
+   (bodies cut apart or standing clear).
 8. **Casting:** `floors(motif)` lists what may not cast. The photo decides; what stays goes into NOTES.
 
    | | Raised stroke | Groove |
