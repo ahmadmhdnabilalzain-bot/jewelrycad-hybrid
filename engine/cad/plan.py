@@ -34,6 +34,7 @@ Units mm.
 """
 from __future__ import annotations
 
+import logging
 import math
 import time
 
@@ -41,6 +42,8 @@ import numpy as np
 
 from cad import coverage
 from cad.types import Assembly, Part, PlanGap, StonePlacement
+
+log = logging.getLogger("cad.plan")  # each element as its build starts: cad.isolate names a crash by the last one
 
 # the taxonomy's shank profiles (design_spec.vocabulary) -> the shank library's sections (cad.shanks._profile_points)
 PROFILES = {"profile.d_shape": "d", "profile.court": "comfort", "profile.flat": "flat", "profile.flat_court": "flat_court",
@@ -1468,6 +1471,16 @@ def build_dome(d: dict, e: dict, karat: int, report: list) -> Part:
     return Part(e["name"], "head", metal, stones, meta={"template": e["template"], "tiles": len(rep["tiles"])})
 
 
+def built_claims(elements: list[dict], parts: list[Part]) -> list[str]:
+    """The reading's fields (cad.coverage keys) answered by an element that has metal in the piece: what the final
+    content check holds against the reading (cad.content), whatever the intent promised."""
+    def has_metal(e: dict) -> bool:
+        if e.get("role") == "shank":
+            return any(p.role == "shank" or p.name == "dome" for p in parts)
+        return any(p.name == e["name"] or p.name.startswith(e["name"] + "_") for p in parts)
+    return sorted({k for e in elements if has_metal(e) for k in e.get("covers") or []})
+
+
 def check_counts(counts: list[dict], stones: list[dict], asm: Assembly) -> None:
     """Every stone the intent laid is in the built piece: PlanGap naming the part that came out short. Only a melee
     group may lose stones, within coverage.MELEE_LOSS of what the reading counted, the intent's own loss included."""
@@ -1500,11 +1513,13 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     report: list = []
     asm = Assembly(meta={"intent": {k: d.get(k) for k in ("piece", "id_mm", "karat", "symmetry")}})
     dome = next((e for e in d["elements"] if e["template"] == "head.dome_pave"), None)
+    log.info("the bands")
     bands = [build_dome(d, dome, karat, report)] if dome else build_bands(d, report)
     asm.add(*bands)
     frames, seated = {}, {"dome"} if dome else set()
     for e in d["elements"]:
         tp = e["template"]
+        log.info("%s (%s)", e["name"], tp)
         if tp in ("head.prong_4", "head.prong_6", "head.bezel"):
             part, M = build_centre(d, e, karat)
             asm.add(part)
@@ -1513,6 +1528,7 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
             report.append({"element": e["name"], "built": tp, "stones": len(part.stones)})
     for e in d["elements"]:
         tp = e["template"]
+        log.info("%s (%s)", e["name"], tp)
         if tp == "head.halo":
             centre = next((x for x in d["elements"] if x["name"] in frames), None)
             if centre is None:
@@ -1573,6 +1589,7 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
             report.append({"element": e["name"], "skipped": "milgrain on edges: not yet placed (cosmetic)"})
         else:
             raise PlanGap(f"no builder for {tp} ({e['name']})")
+    log.info("the joints between heads and band")
     # every head stands on the band: posts from its feet into the band top (the joints' cathedral / shoulder blend)
     heads_built = {p.name: p for p in asm.parts if p.name in frames or (p.meta or {}).get("kind") == "halo"}
     if heads_built:
@@ -1595,6 +1612,7 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
         asm.add(build_posts(d, feet, name, dia))
         report.append({"element": name, "built": f"{len(feet)} posts into the band"})
     # every stone not seated by a head library: a real seat and shared beads, cut into the metal it sits on
+    log.info("the seats of the loose stones")
     loose = {}
     band_parts = {e["name"] for e in d["elements"] if e.get("role") == "shank"}
     kept = clear_collisions([s for s in d["stones"] if s.get("part") not in seated], band_parts, report,
@@ -1610,6 +1628,7 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     asm.meta["report"] = report
     asm.meta["seconds"] = round(time.time() - t0, 1)
     return asm, {"report": report, "parts": [p.name for p in asm.parts], "stones": len(asm.stones()),
+                 "claims": built_claims(d["elements"], asm.parts),
                  "seconds": asm.meta["seconds"]}
 
 
@@ -1678,6 +1697,7 @@ def union(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
         if not xs:
             return m3d.Manifold()
         return m3d.Manifold.batch_boolean(xs, m3d.OpType.Add) if len(xs) > 1 else xs[0]
+    log.info("the union of every part")
     conv = _assembly_manifolds(asm, chord, angle_deg)
     metal = batch([m for _, m, _, _ in conv])
     cut = batch([x for _, _, c, _ in conv for x in c])

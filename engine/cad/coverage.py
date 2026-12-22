@@ -82,5 +82,10 @@ def gaps(spec, elements, rows: list[dict]) -> list[dict]:
     return out + stone_gaps(rows)
 
 
+def expected_stones(intent: dict) -> int:
+    """The stones a built intent (its dict) is graded on; a recorded intent without counts expects what it holds."""
+    return int(intent["expected_stones"]) if intent.get("counts") else len(intent.get("stones") or [])
+
+
 def sentence(missing: list[dict]) -> str:
     return "; ".join(f"{m['key']} = {m['what']}: {m['why']}" for m in missing)
