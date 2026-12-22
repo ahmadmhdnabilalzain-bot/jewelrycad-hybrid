@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-22 22:25 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-22 22:30 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -93,7 +93,7 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 | Piece | Readers | The main fault |
 |---|---|---|
 | CB01 panther ring | 1 of 3 (round 2; mouth and chin no longer wrong, now the stones on the nose bridge and between the eyes) | 13.45 g, 179 stones; last signed build refused for a stone reaching into the finger hole and a stone hole cutting the lip; both changed, signing |
-| CB02 coiled serpent ring | 0 of 3 (round 3) | round 4 built with 365 stones; its last builds failed on slits under 0.1 mm, now plugged (`crevices.plug`), signing |
+| CB02 coiled serpent ring | 0 of 3 (round 3) | round 4 is castable, 10.69 g, 365 stones, no safe lighter version; a fresh reader counts the photo's stones, then three readers |
 | CB04 double lion ring | 0 of 3 | castable; the manes and the line texture of the band, being carved again |
 | CB10 openwork pendant | 0 of 3 | stopped after round 7: the photo is too small, a larger one is needed |
 | CB16 panther pendant | 1 of 3 (round 2) | stones on the face, drop bezels; round 3: the light one is castable at 18.40 g, the standard one is being built |
@@ -103,7 +103,8 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 **Not proven, say so when asked:**
 - No photo the builders had never seen has been finished within the hour: three tried on 2026-12-22 (brief 22), none passed.
   Ring: castable only on the detail check, 3 of 3 readers, both after the hour; it is being signed again. Figure pendant: not castable,
-  0 of 3 after 81 minutes. Earrings: **castable in both weights after 23 minutes**, the same piece (2 of 3) only at minute 73.
+  0 of 3 after 81 minutes. Earrings: **castable in both weights after 23 minutes**, the same piece (2 of 3) only at minute 73, final files
+  (13.46 / 8.90 g the pair, 5 of 10 printers, all 10 casters) at about minute 125.
   What was missing went into the tools; the next rehearsals run on new photos with those tools, once the quick check is in.
 - The API agent has only run on recorded answers, never live. `agent/machine/setup.sh` was never tried on a rented machine.
 - No physical piece was cast. "Castable" means our checks against published machine limits.
@@ -146,7 +147,7 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | `proof-18-design-brief` | `Order(swivel=True)` and the rule that a floating finding holds nothing are in; next: when to buy a hoop closure, a check for holes that break through the metal, brooch pin and catch |
 | `rehearsal-r1` | its hour is over; the ring now has 3 of 3 readers; signing again with the swivel check and `bench.detail_report`, both in the base |
 | `rehearsal-r2` | its hour is over (failed); building a quick check to run between sign-offs (`bench.quick_check`), better plumage, then the parrot again |
-| `rehearsal-r3` | pair of earrings: castable in both weights at minute 23, but same piece (2 of 3) only after the hour, at minute 73: the hour is missed. `bench.openings` (see-through holes against the photo) and `needles.py` came out of it and are in the base |
+| `rehearsal-r3` | pair of earrings: castable in both weights at minute 23, but same piece (2 of 3) only after the hour, at minute 73: the hour is missed. `bench.openings` (see-through holes against the photo) and `needles.py` came out of it and are in the base. Now a check of repeated elements (domes, beads, rows) against the photo |
 
 A branch disappears when its pull request is merged and comes back with the next one, so a missing name means "merged, new work not
 pushed yet". `proof-08-relief` now lowers the memory a sign-off needs (2.8 GB in place of 4.6 GB on CB08, same answers).
