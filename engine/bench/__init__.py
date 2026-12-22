@@ -17,6 +17,7 @@
     edges       which lines of the photo the build misses, and which it has too many
     machines    which of ten printers and ten casting machines can make it, each limit with its source
     checklist   the casting standard, measured on the written files
+    swivel      a swivel ring: band and bezel close the opening, the pins hold the bezel (Order.swivel)
     bail        how a pendant hangs: closed loop, chain passes, weight under it (Order.bail)
     versions    the standard and the lightweight version, each signed off and weighed
     know        one question to all the trade knowledge

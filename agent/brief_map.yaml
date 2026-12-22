@@ -54,7 +54,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Inside profile'
       - 'agent/CHECKLIST.md#Worn?Ring'
       - 'agent/CHECKLIST.md#Worn?scratches'
-    tools: ['engine/bench/wires.py#finger_hole', 'engine/bench/ring_opening.py']
+    tools: ['engine/bench/wires.py#finger_hole', 'engine/bench/ring_opening.py', 'engine/bench/swivel.py']
   ring.band:
     shank:
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Thin fashion shank'
