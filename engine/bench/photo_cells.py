@@ -3,6 +3,7 @@
     stripes = stripe_mask(rgba)                                        # dark enamel on gold, or draw your own mask
     mm = signed_mm(stripes, cam, wall=0.45, least=0.35)                # cells no thinner than `least`, walls of `wall`
     clay, fill = cut_cells(clay, cam, mm, depth=0.5, keep=in_shank)    # flat-floored cells, and what fills them
+    metal, fill = exact_cells(metal, solid, cam, mm, depth=0.35, spare=(liner,))   # crisp edges, on the finished mesh
     clay = beads(clay, line, diameter=0.45, pitch=0.5)                 # a milled row along a traced line
 
 The photo's pixels are carried through the piece along the camera's rays. A camera that looks along the finger thus runs a
@@ -11,14 +12,20 @@ On a skin seen edge-on a stripe is stretched, never narrowed, so walls stay at l
 """
 from __future__ import annotations
 
+import manifold3d as m3d
 import numpy as np
+import repair
 import trimesh
 from scipy import ndimage
+from skimage import measure
 
 from .camera import Camera
-from .clay import Clay, Line, _near_surface, _unit, _moved
+from .clay import Clay, Line, _from_mesh, _moved, _near_surface, _unit
 
 LEAVE_MM = 0.6           # metal under a cell's floor (bench.clay.LEFT_MM)
+LEAST_WEB = 0.45         # mm: a cell that leaves less metal than this somewhere is not cut there
+WEB_STEP = 0.1           # mm: the grid the webs are looked for on
+WEB_PASSES = 3
 FILL_GAP = 0.01          # mm the fill stays off its cell, so that the two meshes never share skin
 BEAD_SINK = 0.35         # share of a bead's diameter below the skin: it stands proud and casts as one with the metal
 
@@ -90,6 +97,99 @@ def cut_cells(clay: Clay, cam: Camera, mm: np.ndarray, depth: float, keep=None,
     if fill.min() >= 0:
         raise ValueError('no cell was cut: the mask does not lie on the clay, or the metal is too thin everywhere')
     return carved, Clay(fill, clay.lo, clay.step).mesh()
+
+
+def outlines(mm: np.ndarray, px_per_mm: float, smooth_mm: float = 0.06, pitch_mm: float = 0.08) -> list[np.ndarray]:
+    """Each cell's border in photo pixels as one smooth closed curve, points about `pitch_mm` apart."""
+    out = []
+    for line in measure.find_contours(np.pad(ndimage.gaussian_filter(mm, smooth_mm * px_per_mm), 1, constant_values=-1.0), 0):
+        uv = line[:-1, ::-1] - 0.5                                  # (row, col) of the padded array -> pixel centres
+        along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(uv, axis=0, append=uv[:1]), axis=1))]
+        n = int(along[-1] / (pitch_mm * px_per_mm))
+        if n < 8:
+            continue
+        closed = np.vstack([uv, uv[:1]])
+        at = np.linspace(0, along[-1], n, endpoint=False)
+        uv = np.stack([np.interp(at, along, closed[:, k]) for k in range(2)], 1)
+        out.append(ndimage.gaussian_filter1d(uv, 1.0, axis=0, mode='wrap'))
+    return out
+
+
+def _prisms(curves: list[np.ndarray], cam: Camera, near: float, far: float) -> m3d.Manifold:
+    """The curves carried along the camera's rays, between `near` and `far` mm from the lens."""
+    flat = m3d.CrossSection([c.tolist() for c in curves], m3d.FillRule.EvenOdd)
+
+    def to_piece(u):
+        x, y, w = u
+        k = w / cam.focal
+        return tuple(np.array([(x - cam.cx) * k, (cam.cy - y) * k, cam.dist - w]) @ cam.rot)
+
+    return m3d.Manifold.extrude(flat, far - near).translate([0, 0, near]).warp(to_piece)
+
+
+def _thin(solid: Clay, least: float) -> np.ndarray:
+    """Voxels of metal that no ball `least` mm across, lying inside the metal, reaches."""
+    core = solid.field < -least / 2
+    return (solid.field < -solid.step / 2) & (ndimage.distance_transform_edt(~core) * solid.step > least / 2 + 2 * solid.step)
+
+
+def webs(before: trimesh.Trimesh, after: trimesh.Trimesh,
+         least: float = LEAST_WEB) -> tuple[list[np.ndarray], trimesh.Trimesh | None]:
+    """Where a cut made metal thinner than `least` that was not thin before: (the middle of each such place, one solid
+    that holds everything within `least` of them, or None)."""
+    pad = 2 * least
+    box = np.array([before.bounds[0] - pad, before.bounds[1] + pad])
+    a, b = (_from_mesh(m, WEB_STEP, box) for m in (before, after))
+    new = _thin(b, least) & ~ndimage.binary_dilation(_thin(a, least), iterations=2)
+    lab, n = ndimage.label(new, np.ones((3, 3, 3)))
+    size = np.bincount(lab.ravel())
+    real = size >= 12                         # a few voxels at a sharp corner are no web
+    real[0] = False
+    if not real.any():
+        return [], None
+    found = [b.lo + np.array(c) * b.step for c in ndimage.center_of_mass(new, lab, np.flatnonzero(real))]
+    reach = ndimage.distance_transform_edt(~real[lab]) * b.step - least
+    return found, Clay(reach.astype(np.float32), b.lo, b.step).mesh()
+
+
+def exact_cells(metal: trimesh.Trimesh, clay: Clay, cam: Camera, mm: np.ndarray, depth: float, spare=(),
+                leave: float = LEAVE_MM, least_web: float = LEAST_WEB) -> tuple[trimesh.Trimesh, trimesh.Trimesh]:
+    """(metal with the cells cut as exact solids, the fill that lies flush in them). Walls are the cells' spline outlines
+    carried along the camera's rays and the floor is the skin offset `depth` inwards, so both meet the skin in true
+    creases; `cut_cells` rounds them at the clay's grid. `clay`: the SOLID form the metal was made from (before any
+    hollowing), which gives the floor. `spare`: solids where nothing is cut. Metal thinner than depth + leave is not cut,
+    and where a cell would leave a web under `least_web` (a wall grazing skin seen edge-on) that place is spared."""
+    curves = outlines(mm, cam.px_per_mm)
+    if not curves:
+        raise ValueError('no cell outline in the mask: nothing to cut')
+    axis = -cam.rot[2]                                          # from the lens into the scene
+    lo, hi = clay.bounds
+    corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+    along = (corners - cam.dist * cam.rot[2]) @ axis
+    pockets = _prisms(curves, cam, float(along.min()) - 1.0, float(along.max()) + 1.0)
+
+    half = (depth + leave) / 2
+    thick = ndimage.distance_transform_edt(clay.field >= -half) * clay.step - half - 3 * clay.step
+    level = ndimage.gaussian_filter(clay.field, 2.0)            # the field is rougher inside than on the skin
+    floor = Clay((level + depth).astype(np.float32), clay.lo, clay.step).mesh()
+    allowed = Clay(thick.astype(np.float32), clay.lo, clay.step).mesh()
+    pockets = (pockets ^ repair.to_manifold(allowed)) - repair.to_manifold(floor)
+    for solid in spare:
+        pockets = pockets - solid
+    body = repair.to_manifold(metal)
+    for attempt in range(WEB_PASSES + 1):
+        fill = body ^ pockets
+        if fill.is_empty():
+            raise ValueError('no cell was cut: the mask does not lie on the metal, or all of it is spared')
+        cut = repair.from_manifold(body - pockets)
+        thin, around = webs(metal, cut, least_web)
+        if not thin or attempt == WEB_PASSES:
+            break
+        pockets = pockets - repair.to_manifold(around)
+    if thin:
+        where = '; '.join(np.array2string(c, precision=1) for c in thin[:5])
+        raise ValueError(f'{len(thin)} webs under {least_web} mm are left after {WEB_PASSES} passes, at {where}')
+    return cut, repair.from_manifold(fill)
 
 
 def beads(clay: Clay, line: Line, diameter: float, pitch: float) -> Clay:

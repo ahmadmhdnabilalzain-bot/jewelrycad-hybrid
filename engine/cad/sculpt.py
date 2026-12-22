@@ -103,7 +103,6 @@ ZONE_CLOSE_MM = 1.2       # holes and pits narrower than this are closed under a
 ANALYSIS_FAIR = 2.0       # the relief is read against a fit this fair (the form at ~1 mm)
 MIN_WALL_MM = 0.5         # thinnest sheet or wire delivered (CONVENTIONS §4 figure shell 0.45–0.6; castability
                           # fails a structural wall below 0.18)
-CLASSIFY_SIMPLIFY_MM = 0.02  # the copy the back opening labels its faces on: the labels only need 0.02 mm
 OPEN_BACK_VOXELS = 10e6      # back-opening grid: lighten meshes the cavity in Python; 27 M voxels took 9 min (CB05)
 CUT_SEGMENTS = 1440       # facets of the exact finger hole: sag 0.02 µm at Ø 20
 TOUCH_STEP_MM = 0.002       # how far each of two touching sheets steps back, so an STL keeps them apart
@@ -1549,18 +1548,6 @@ def guards(out: trimesh.Trimesh, ref: trimesh.Trimesh, bodies: int = 1) -> dict:
     return g
 
 
-def _classify_on_copy(tm: trimesh.Trimesh, frame, man):
-    """lighten.classify_faces casts two rays per inward face in Python: many minutes on a 2 M-face figure. The labels
-    are read on a copy simplified by CLASSIFY_SIMPLIFY_MM and carried to each face from the nearest copy face; walls
-    are still measured from the full surface."""
-    import lighten
-    small_man = man.simplify(CLASSIFY_SIMPLIFY_MM)
-    small = lighten.to_trimesh(small_man)
-    concealed, side = lighten.classify_faces(small, frame, small_man)
-    near = cKDTree(small.triangles_center).query(tm.triangles_center)[1]
-    return concealed[near], side[near]
-
-
 def _castability_worse(solid: trimesh.Trimesh, opened: trimesh.Trimesh, ring: bool) -> tuple[bool, dict]:
     """Whether the opened figure fails a castability check the solid one passes (lighten's rule), each read from
     exactly the triangles its STL holds (float32, same order). Near the feeder limit the count moves with the last
@@ -1587,7 +1574,7 @@ def open_heavy_back(mesh: trimesh.Trimesh, karat: int, ring: bool) -> tuple[trim
     (CB05: 19 against 9). Returns (mesh, report)."""
     import lighten
     pitch = max(lighten.RULES["pitch"], (np.prod(mesh.extents) / OPEN_BACK_VOXELS) ** (1 / 3))
-    field_ = lighten.prepare(mesh, "ring" if ring else None, pitch=pitch, classify=_classify_on_copy)
+    field_ = lighten.prepare(mesh, "ring" if ring else None, pitch=pitch)
     res = lighten.lighten(field_, "open_back", karat=f"{karat}k", version="recommended")
     opened = not res.checks.get("fallback") and res.volume_mm3 < res.volume_in_mm3
     scooped = lighten.to_trimesh(res.manifold) if opened else None
