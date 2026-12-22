@@ -485,7 +485,7 @@ def most_like(family: str, elements: set[str], without: tuple[str, ...] = (), n:
     return [*_passed_order(passed, family, pieces), *_lesson(others, family, pieces)][:n]
 
 
-# ---- the score of the set we answer for: the hard set and the museum pieces ----------------------------------------------------------------------------------------
+# ---- the score of the set we answer for: the hard set and the museum pieces -------------------------------------
 
 DONE, CASTABLE_ONLY, NOT_SIGNED = 'done', 'castable only', 'not signed'
 

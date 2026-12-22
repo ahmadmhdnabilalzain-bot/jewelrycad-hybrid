@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-22 20:55 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-22 21:02 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -53,13 +53,13 @@ How to answer them: short, plain words, the result first, honest about what is n
 **The hard set** (luxury and museum pieces, one photo each; the list is in
 [21_luxury.md](analysis/proof_plan/21_luxury.md)). "Done" = signed off castable on the delivered files AND at least two of
 three fresh readers grade it the same piece with [the card](agent/JUDGE.md) AND a lightweight version is signed too, or the tool
-says why no lighter one is safe. Print the score of the CB pieces from the records:
-`cd engine && PYTHONPATH=. uv run python -m bench.finished` (it does not yet count CB18, whose light version is signed per earring,
-nor the museum pieces).
+says why no lighter one is safe. Print the score from the records:
+`cd engine && PYTHONPATH=. uv run python -m bench.finished` (it counts CB18, see its row here).
 
 | State | Pieces |
 |---|---|
-| **Done: 9** | CB03 hedgehog ring, CB07 pierced leaf band, CB08 mermaid signet, CB09 flower ring, CB11 lattice bombé ring, CB13 intaglio signet, CB14 acanthus signet, CB18 chandelier earrings, Met 238030 owl brooch |
+| **Done: 8** | CB03 hedgehog ring, CB07 pierced leaf band, CB08 mermaid signet, CB09 flower ring, CB11 lattice bombé ring, CB13 intaglio signet, CB14 acanthus signet, Met 238030 owl brooch |
+| **Done, but signed before the machine table was last changed (16:52 UTC): 1** | CB18 chandelier earrings; to be signed again, does not count until then |
 | **Castable and the same piece, only the lightweight version is missing: 3** | CB21 panther cuff, CB22 double snake cuff, Met 446732 kada (being made, in the order kada, CB22, CB21) |
 | **Castable, not yet the same piece: 10** | CB02, CB04, CB05, CB06, CB10, CB15, CB16 (light version fails its stone count), CB17, CB23, Met 450957 |
 | **Not signed for casting: 2** | CB01; Met 451447 (2 of 3 readers already say the same piece) |
@@ -90,7 +90,7 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 
 | Piece | Readers | The main fault |
 |---|---|---|
-| CB01 panther ring | 1 of 3 | jaw, lip and tail end; not signed yet |
+| CB01 panther ring | 1 of 3 | jaw, lip and tail end; its first full sign-off refused: chin tip 0.30 mm, 8 enamel fills sunk, 1 bad face; the jaw is being rebuilt |
 | CB02 coiled serpent ring | 0 of 3 | stones too few and loose, head too angular, scales flat |
 | CB04 double lion ring | 0 of 3 | the lions' manes, the line texture of the band; the paved plates are only WEAK now |
 | CB05 tiger ring | 0 of 3 | muzzle, eye, collar |
@@ -135,17 +135,17 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | Branch `claude/…` | Work now |
 |---|---|
 | `proof-01-general-body` | CB01 |
-| `proof-02-figures` | [#462](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/462): stones beside the photo, done as far as the judged fields allow |
+| `proof-02-figures` | memory and time of `bench.pave` and `crevices.close` on heavy pave (were 8 to 10 GB and 30 minutes) |
 | `proof-03-bracelets` | lightweight versions of the kada, CB22, CB21 |
 | `proof-04-pendants` | CB15 round 4 (face), CB16 round 3 |
-| `proof-05-earrings` | CB17 next round |
+| `proof-05-earrings` | CB17 next round, then CB18 signed again |
 | `proof-06-necklaces` | Met 451447 |
 | `proof-10-reader-judges` | CB05, the face |
 | `proof-11-lions` | CB04; CB23 needs a fitted lens blur in the comparison pictures |
 | `proof-13-proof-runner` | signing N5, N6, N7, glbr0031 again; the scoreboard |
 | `proof-16-ring-bands` | CB02, Met 450957 |
 | `proof-17-ring-heads` | CB06 |
-| `proof-18-design-brief` | the design brief is in (brief 23); now the seven tools the rehearsals missed: drilled pearl on a peg, plate with holes, figure-eight link, tapered wire, swivel ring size, hinged hoop closure, cutting a photo out of a plain background |
+| `proof-18-design-brief` | tools the rehearsals missed. In: drilled pearl on a peg, tapered wire, plate with holes, figure-eight link. To come: photo cut-out from a plain background, swivel ring size, hinged hoop closure, a bought pearl on a bought pin, the ring checks for an oval opening |
 | `rehearsal-r1`, `-r2`, `-r3` | a fresh session plays the agent on a never-seen ring, figure pendant, pair of earrings; each keeps a minute by minute `log.md` |
 
 A branch disappears when its pull request is merged and comes back with the next one, so a missing name means "merged, new work not
