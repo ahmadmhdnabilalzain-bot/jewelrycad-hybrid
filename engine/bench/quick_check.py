@@ -101,10 +101,10 @@ def _near(solid: m3d.Manifold, bounds: np.ndarray) -> m3d.Manifold:
     return solid ^ m3d.Manifold.cube(tuple(hi - lo)).translate(tuple(lo))
 
 
-def _fill_problem(solid: m3d.Manifold, number: int, fill: tuple, findings) -> list[str]:
+def _fill_problem(solid: m3d.Manifold, number: int, fill: tuple, findings, every_part: bool = False) -> list[str]:
     name, mesh = fill
     lo, hi = mesh.bounds[0] - finish.TOUCH_MM, mesh.bounds[1] + finish.TOUCH_MM
-    near = [(n, m) for n, m in findings if (m.bounds[1] >= lo).all() and (m.bounds[0] <= hi).all()]
+    near = [(n, m) for n, m in findings if every_part or ((m.bounds[1] >= lo).all() and (m.bounds[0] <= hi).all())]
     at = ', '.join(f'{v:.2f}' for v in mesh.bounds.mean(0))
     return [f'{said} (fill {number} of the list, middle at ({at}))'
             for said in finish.fill_problems(seats.manifold_to_trimesh(solid), [fill], near)]
@@ -128,10 +128,19 @@ def _fills_in(solid: m3d.Manifold, numbered: list[tuple[int, tuple]], findings) 
 
 
 def buried_or_loose(piece: Piece) -> list[str]:
-    """finish.fill_problems for each fill, which names it by its number and place."""
+    """finish.fill_problems for each fill, which names it by its number and place. A fill the cut-down metal leaves
+    loose is asked again against the whole piece: a chain of bought parts may hold it from far away."""
     if not piece.fills:
         return []
-    return _fills_in(seats.trimesh_to_manifold(piece.metal), list(enumerate(piece.fills, 1)), piece.findings)
+    solid = seats.trimesh_to_manifold(piece.metal)
+    said = []
+    for line in _fills_in(solid, list(enumerate(piece.fills, 1)), piece.findings):
+        if 'touches no metal' not in line:
+            said.append(line)
+            continue
+        number = int(re.search(r'\(fill (\d+) of', line)[1])
+        said += _fill_problem(solid, number, piece.fills[number - 1], piece.findings, every_part=True)
+    return said
 
 
 def _thin_patches(cast: dict, level: str) -> list[dict]:

@@ -15,6 +15,7 @@ from frame import Parts, length, mm
 STEP = 0.06                 # mm, the grid of the distance fields (0.07 leaves facets over the 0.1 mm detail bar)
 GRID = 0.03                 # mm, the grid of an outline's flat distance
 SEAT_GAP = 0.06             # mm between a pearl and its seat (adhesive)
+ROUND = 144                 # segments of a turned part: 48 left 7.5 degree facets, over the detail bar
 
 GOLD_OUTLINE = [(778, 1150), (870, 1140), (935, 1155), (975, 1205), (1010, 1240), (1032, 1275), (1022, 1305),
                 (1012, 1385), (974, 1485), (906, 1568), (850, 1612), (775, 1620), (715, 1585), (668, 1488),
@@ -165,9 +166,9 @@ def eye_parts() -> Parts:
         place = turn[:3, :4].tolist()
 
         def tube(r0: float, r1: float, z0: float, z1: float):
-            solid = m3d.Manifold.cylinder(z1 - z0, r1, r1, 48).translate([0, 0, z0])
+            solid = m3d.Manifold.cylinder(z1 - z0, r1, r1, ROUND).translate([0, 0, z0])
             if r0:
-                solid -= m3d.Manifold.cylinder(z1 - z0 + 0.2, r0, r0, 48).translate([0, 0, z0 - 0.1])
+                solid -= m3d.Manifold.cylinder(z1 - z0 + 0.2, r0, r0, ROUND).translate([0, 0, z0 - 0.1])
             return solid
 
         cup = tube(0, 0.95, -0.5, 0.45) - tube(0, 0.65, 0.1, 1.0) + tube(0, 0.4, -1.8, -0.4)

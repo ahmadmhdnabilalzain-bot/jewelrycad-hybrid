@@ -123,12 +123,22 @@ def test_fills_checked_one_by_one_give_the_sign_offs_answer():
     fills = [('enamel_blue', mesh(c)) for c in cells]
     fills += [('pearl', mesh(m3d.Manifold.sphere(1, 32).translate((x, 12, 9)))) for x in (0, 40)]        # one on a pin
     fills += [('onyx', mesh(_box([1, 1, 1], (3, 5, .75 + .5 + gap)))) for gap in (.1, .3)]
-    findings = [('pin', mesh(_box([.6, .6, 9], (0, 12, 4)))), ('far', mesh(_box([1, 1, 1], (-30, 0, 0))))]
+    findings = [('pin', mesh(_box([.6, .6, 9], (0, 12, 4)))), ('far', mesh(_box([1, 1, 1], (-30, 0, 0)))),
+                ('stem', mesh(_box([.6, 6.4, .6], (0, 9, 0))))]                                    # the pin's way to the metal
     body = mesh(metal - m3d.Manifold.batch_boolean(cells[:6], m3d.OpType.Add))
     whole = finish.fill_problems(body, fills, findings)
     single = quick_check.buried_or_loose(_piece(body, (0, 0, 0), fills, findings))
     assert Counter(re.sub(r' \(fill \d+ of.*', '', s) for s in single) == Counter(whole) and len(whole) == 6, (single, whole)
     assert {int(re.search(r'\(fill (\d+) of', s)[1]) for s in single} == {7, 8, 9, 10, 12, 14}, single
+
+
+def test_a_fill_on_a_chain_of_bought_parts_is_not_called_loose():
+    metal, _ = _sound()                                      # the plate ends at y 6
+    chain = [(f'link {k}', mesh(_box([.6, 8.2, .6], (0, 10 + 8 * k, 0)))) for k in range(3)]
+    fills = [('pearl', mesh(m3d.Manifold.sphere(1, 32).translate((0, 31, 0))))]
+    piece = _piece(mesh(metal), (0, 0, 0), fills, chain)
+    assert finish.fill_problems(piece.metal, piece.fills, piece.findings) == []
+    assert quick_check.buried_or_loose(piece) == []
 
 
 def test_the_command_runs_a_build_and_says_what_it_leaves_out():
