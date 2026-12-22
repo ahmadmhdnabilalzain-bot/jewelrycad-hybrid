@@ -142,7 +142,7 @@ def is_gap(records: list) -> bool:
     return last is not None and "PlanGap" in str(last.get("report"))
 
 
-def request_for(spec, id_mm: float | None, size_mm: float | None, karat: int) -> Request:
+def request_for(spec, id_mm: float | None, size_mm: float | None, karat: int, framed: bool = False) -> Request:
     category = spec.piece.category
     pads = []
     if category in PENDANT_KINDS:
@@ -151,8 +151,8 @@ def request_for(spec, id_mm: float | None, size_mm: float | None, karat: int) ->
         pads = [Pad("post", direction=(0.0, 0.0, -1.0), diameter_mm=1.6)]
     pair = 2 if category == "earring" and spec.view.copies >= 2 else 1
     return Request(part=category, kind=category, size_mm=size_mm, pads=pads, bodies=pair,
-                   finger_hole=FingerHole(id_mm) if id_mm and not (spec.shank and spec.shank.open) else None,
-                   symmetry="mirror" if spec.symmetry == "mirror" else None, karat=karat)
+                   finger_hole=FingerHole(id_mm) if id_mm else None,  # an open shank is still worn: a real gap is refused
+                   symmetry="mirror" if spec.symmetry == "mirror" else None, karat=karat, framed=framed)
 
 
 def _claims(spec, mesh: trimesh.Trimesh, stones: list, sketch: trimesh.Trimesh) -> tuple[list[str], dict]:
@@ -166,8 +166,8 @@ def _claims(spec, mesh: trimesh.Trimesh, stones: list, sketch: trimesh.Trimesh) 
 
 
 def build_piece(spec, sketch: trimesh.Trimesh, *, id_mm: float | None = None, size_mm: float | None = None,
-                karat: int = 18, intent: dict | None = None, fit_stones: list = (), order: dict | None = None
-                ) -> tuple[Assembly, dict, trimesh.Trimesh]:
+                karat: int = 18, intent: dict | None = None, fit_stones: list = (), order: dict | None = None,
+                framed: bool = False) -> tuple[Assembly, dict, trimesh.Trimesh]:
     """The whole piece as one general body with its exact CAD (module docstring)."""
     if sketch is None:
         raise FreeformError("piece", spec.piece.category, "no 3D sketch to build from (no paid call is made here)")
@@ -184,7 +184,7 @@ def build_piece(spec, sketch: trimesh.Trimesh, *, id_mm: float | None = None, si
         return seats
 
     log.info("general body")
-    result = build(sketch, request_for(spec, id_mm if ring else None, size_mm, karat),
+    result = build(sketch, request_for(spec, id_mm if ring else None, size_mm, karat, framed),
                    lay_seats=lay if spec.stones else None)
     asm = Assembly([result.to_part("body")])
     claims, content_rep = _claims(spec, result.mesh, [s.to_export() for s in result.stones], sketch)
@@ -206,7 +206,8 @@ def step_general_body(spec, sketch, intent: dict | None, fit, id_mm: float | Non
         missing = "the reading" if spec is None else "a 3D sketch"
         raise FreeformError("piece", "job", f"the general body needs {missing}")
     mesh, placed, rep = isolated(spec, sketch, id_mm=id_mm, karat=int(str(karat).rstrip("k")), intent=intent,
-                                 fit_stones=list(getattr(fit, "stones", None) or []), order=order)
+                                 fit_stones=list(getattr(fit, "stones", None) or []), order=order,
+                                 framed=fit is not None)  # cad.fit hands the job its sketch framed and sized
     groups = [spec.stones[int(k[7:-1])] for k in rep["stone_places"]]
     colours = [g.colour for g in groups for _ in range(g.count)]
     gems = []

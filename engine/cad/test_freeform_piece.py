@@ -10,7 +10,7 @@ import trimesh
 
 from cad import freeform_piece as P
 from cad.freeform_types import FreeformError
-from design_spec import DesignSpec, Piece, StoneGroup
+from design_spec import DesignSpec, Piece, Shank, StoneGroup
 
 
 def _ring() -> trimesh.Trimesh:
@@ -24,6 +24,13 @@ def _ring() -> trimesh.Trimesh:
 
 def _spec(stones=()) -> DesignSpec:
     return DesignSpec(piece=Piece(category="ring", type="ring.fashion.motif"), stones=list(stones))
+
+
+def test_open_shank_keeps_its_finger_size():
+    """Seen on rg173 (bypass): an open shank got neither a finger hole nor a size."""
+    spec = _spec()
+    spec.shank = Shank(style="shank.bypass", profile="profile.d_shape", open=True)
+    assert P.request_for(spec, 17.3, None, 18).finger_hole.id_mm == 17.3
 
 
 def test_takeover_only_on_a_named_gap():
