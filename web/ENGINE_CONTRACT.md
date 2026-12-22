@@ -39,7 +39,8 @@ Every request below needs `Authorization: Bearer $ENGINE_CALLBACK_SECRET`; witho
     "piece_type": "ring",                // ring | bracelet | bangle | necklace | pendant | earrings, or auto. Not auto:
                                          //   the customer said it, so the reader is told
     "size": {"kind": "ring", "system": "EU", "value": "56", "inner_diameter_mm": 17.83, "us_size": 7.75},
-                                         // or {"kind": "length", "value": 18, "unit": "cm", "length_mm": 180}, or {"kind": "none"}
+                                         // or {"kind": "length", "value": 18, "unit": "cm", "length_mm": 180} (bracelet:
+                                         //   its length, bangle: around the hand, necklace: the chain), or {"kind": "none"}
     "karat": "18k",                      // 18k | 21k | 22k | 14k
     "gold_colour": null,                 // yellow | white | rose, null = as in the photo
     "weight_version": "recommended",     // recommended | lightest
@@ -126,6 +127,9 @@ Sending a report twice does no harm.
 **`analyze`**: `piece_type`, `summary` (one plain sentence), `has_stones`, `gold_colour`, `stone_options` (from
 `stone_policy.options_for`), `weights` (from `weight.estimate`: `{"18k": {"recommended": {"g", "lo", "hi"}, "lightest":
 …}, …}`), `needs_size`, `spec` (the reading, handed back unchanged to every later stage).
+The app's piece types and the engine's categories meet in `engine/pieces.py` only (a bangle or cuff is a category
+`bracelet`, `earrings` is `earring`). An answer without a known `piece_type` keeps what the customer said; if they said
+nothing they are asked. Nobody takes a piece for a ring. A size counts only for the piece it was given for.
 
 **`variations`**: `{"variations": [{"id", "title", "description", "image", "spec"}]}`, 2 to 4, each `image` in `files`.
 Only pictures the variation judge passed are sent; without a judge, only exact recolours.
@@ -150,8 +154,8 @@ three deliverables are in storage and not empty. Anything else becomes `finalizi
 
 ### Requested changes
 
-The engine splits a request into single wishes. Gold colour, karat, weight version, stone type and ring size of the whole
-piece are changes of the order, and it makes them itself (`plan_changes`). Every other wish is about the design and
+The engine splits a request into single wishes. Gold colour, karat, weight version, stone type and the size (a ring's
+size, the length of a bracelet, bangle or necklace) of the whole piece are changes of the order, and it makes them itself (`plan_changes`). Every other wish is about the design and
 belongs to `engine/job.py`:
 
 - `run_job(..., changes=[{"id", "text", "latest"}])` gets them, and writes `"changes": [{"text", "applied", "note"?}]`

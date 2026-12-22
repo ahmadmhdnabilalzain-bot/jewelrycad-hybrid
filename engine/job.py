@@ -2065,7 +2065,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         report['order']['gold_colour'] = colour
         if cad and cad_only and non_ring:  # the CAD path builds rings only: no mesh-path piece under cad_only
             report['cad_escalation'] = {'step': 'cad_intent', 'why': f'no CAD path for a {spec.piece.category}',
-                                        'to': 'none (cad_only)'}
+                                        'to': 'none (cad_only)', 'no_builder_for': spec.piece.category}
             raise RuntimeError(f'full CAD failed (cad_only: no mesh fallback): {report["cad_escalation"]}')
         cad = cad and not non_ring
         mesh = None

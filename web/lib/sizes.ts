@@ -2,7 +2,7 @@
 // US: inner diameter = 11.63 + 0.8128 × size (RS001/RS002)
 // EU/ISO: size = inner circumference in mm (RS018)
 // UK/AU: circumference = 37.5 + 1.25 × i, A = 0 … Z = 25, half letters +0.5 (RS015)
-import type { MainSize, PieceType, RingSystem } from "./types";
+import type { Job, MainSize, PieceType, RingSystem } from "./types";
 
 const US0 = 11.63;
 const US_STEP = 0.8128;
@@ -54,6 +54,13 @@ export const LENGTH_HINT: Record<string, { cm: number; label: string; min: numbe
   necklace: { cm: 45, label: "Chain length", min: 30, max: 90 },
 };
 
+/** Whether we still need the size of what the photo shows. A size given for another piece does not count: a bracelet's
+ * length is not what goes over the hand for a bangle. */
+export function sizeWanted(job: Pick<Job, "piece_type" | "size">, piece: PieceType): boolean {
+  const kind = sizeKind(piece);
+  return kind !== "none" && (job.size.kind !== kind || job.piece_type !== piece);
+}
+
 export function parseSize(piece: PieceType, input: unknown): MainSize | { error: string } {
   const kind = sizeKind(piece);
   if (kind === "none" || kind === "unknown") {
@@ -76,7 +83,8 @@ export function parseSize(piece: PieceType, input: unknown): MainSize | { error:
     const unit = s.unit === "in" ? "in" : "cm";
     const value = Number(s.value);
     const mm = unit === "in" ? value * 25.4 : value * 10;
-    if (!Number.isFinite(mm) || mm < 100 || mm > 1000) return { error: "That length doesn't look right." };
+    const limits = LENGTH_HINT[piece] ?? { min: 10, max: 100 }; // "auto": which piece it is comes later
+    if (!Number.isFinite(mm) || mm < limits.min * 10 || mm > limits.max * 10) return { error: "That length doesn't look right." };
     return { kind: "length", value, unit, length_mm: Math.round(mm * 10) / 10 };
   }
   return { error: "Please enter the size." };

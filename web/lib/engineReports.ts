@@ -183,15 +183,19 @@ function keepDesign(job: Job, result: Record<string, unknown>): Outcome {
   return { problem: "no requested change could be made" };
 }
 
+const isPiece = (p?: Job["piece_type"]): p is Analysis["piece_type"] => p !== undefined && p !== "auto" && PIECE_TYPES.includes(p);
+
 function finish(job: Job, result: Record<string, unknown>, files: StoredFile[]): Outcome {
   if (job.stage === "build") return finishBuild(job, result as Partial<BuildResult>, files);
   keep(job, files);
   job.progress = 1;
   if (job.stage === "analyze") {
     const a = result as Partial<Analysis>;
-    const guess = job.piece_type === "auto" ? "ring" : job.piece_type;
+    const piece = [a.piece_type, job.piece_type].find(isPiece);
+    job.status = "choose";
+    if (!piece) return { problem: "the reading does not say what the piece is: the customer is asked" };
     job.analysis = {
-      piece_type: a.piece_type && PIECE_TYPES.includes(a.piece_type) ? a.piece_type : guess,
+      piece_type: piece,
       summary: a.summary ?? "",
       has_stones: Boolean(a.has_stones ?? a.stone_options?.length),
       gold_colour: a.gold_colour && GOLD_COLOURS.includes(a.gold_colour) ? a.gold_colour : undefined,
@@ -200,7 +204,6 @@ function finish(job: Job, result: Record<string, unknown>, files: StoredFile[]):
       needs_size: a.needs_size,
       spec: a.spec,
     };
-    job.status = "choose";
     return {};
   }
   job.variations = ((result.variations as Variation[] | undefined) ?? []).filter((v) => files.some((f) => f.name === v.image));

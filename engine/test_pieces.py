@@ -1,0 +1,165 @@
+"""Run: python engine/test_pieces.py (offline). Every kind of jewelry through the stages a customer sees: what it is
+called on both sides, which size it needs, what a change of its length does, and what happens to a piece the full CAD
+does not build yet."""
+import contextlib
+import json
+import re
+import sys
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace as NS
+
+sys.path.insert(0, str(Path(__file__).parent))
+import contract as C  # noqa: E402
+import design_spec as DS  # noqa: E402
+import job as J  # noqa: E402
+import pieces  # noqa: E402
+import retry as R  # noqa: E402
+import test_retry as T  # noqa: E402
+import understand as U  # noqa: E402
+
+TMP = Path(tempfile.mkdtemp())
+WEB = C.ROOT / 'web' / 'lib'
+RECORDED = json.loads(C.READINGS[0].read_text())['readings']
+
+
+def reading(key, **piece) -> dict:
+    spec = json.loads(json.dumps(RECORDED[key]['spec']))
+    spec['piece'].update(piece)
+    return spec
+
+
+# the app's piece -> (a reading of one, the size its order carries, the size the engine gets)
+ORDERS = {
+    'ring': (reading('rg154'), {'kind': 'ring', 'system': 'US', 'value': '7', 'inner_diameter_mm': 17.32}, {'id_mm': 17.32}),
+    'bracelet': (reading('glbr0020'), {'kind': 'length', 'value': 18, 'unit': 'cm', 'length_mm': 180.0}, {'length_mm': 180.0}),
+    'bangle': (reading('glbr0020', type='bracelet.cuff'), {'kind': 'length', 'value': 8, 'unit': 'in'}, {'length_mm': 203.2}),
+    'necklace': (reading('gpd0006', category='necklace'), {'kind': 'length', 'value': 45, 'unit': 'cm', 'length_mm': 450.0},
+                 {'length_mm': 450.0}),
+    'pendant': (reading('gpd0006'), {'kind': 'none'}, None),
+    'earrings': (reading('earring122'), {'kind': 'none'}, None),
+}
+
+
+class Reader:
+    name, notes = 'live', []
+
+    def __init__(self, spec):
+        self.spec = spec
+
+    def build_request(self, image, order_note=''):
+        return order_note
+
+    def _ask(self, note):
+        self.notes.append(note)
+        return U.parse_spec(self.spec)
+
+    def read(self, image=None, key=None):
+        return U.parse_spec(self.spec)
+
+
+def test_both_sides_know_the_same_pieces():
+    listed = re.search(r'PIECE_TYPES = \[(.*?)\]', (WEB / 'types.ts').read_text())[1]
+    assert set(re.findall(r'"(\w+)"', listed)) == {*pieces.PIECES, 'auto'}
+    assert {p.category for p in pieces.PIECES.values()} == set(DS.CATEGORIES)
+    lengths = re.findall(r'(\w+): \{ cm: \d+, label: "[^"]*", min: (\d+), max: (\d+) \}', (WEB / 'sizes.ts').read_text())
+    assert {n: (int(a), int(b)) for n, a, b in lengths} == {p.name: p.length_cm for p in pieces.PIECES.values()
+                                                            if p.length_cm}
+    for kind in DS.vocabulary()['piece_type']:
+        piece = pieces.of_spec(NS(piece=NS(category=DS.piece_category(kind), type=kind)))
+        assert piece.category == DS.piece_category(kind)
+        assert (piece.name == 'bangle') == (kind.split('.')[:2] in (['bracelet', 'bangle'], ['bracelet', 'cuff'])), kind
+    for wrong in ('auto', 'earring', 'brooch', None):
+        with contextlib.suppress(ValueError):
+            raise AssertionError((wrong, pieces.named(wrong)))
+
+
+def test_analyze_names_every_piece():
+    G = C._module('photo_gate')
+    kept, G.check_many = G.check_many, lambda photos, **kw: NS(ok=True)
+    live, photo = C.live_reader, TMP / 'nobody_has_seen_this.png'
+    T.Image.new('RGB', (64, 64), 'white').save(photo)
+    try:
+        for name, (spec, size, _) in ORDERS.items():
+            C.live_reader = lambda spec=spec: Reader(spec)
+            Reader.notes.clear()
+            r = C.stage_analyze(photo, {'piece_type': name, 'size': size}, NS(step=lambda *a: None))['result']
+            assert (r['piece_type'], r['needs_size']) == (name, size['kind'] != 'none'), (name, r['piece_type'])
+            assert Reader.notes == [f'the piece is {pieces.PIECES[name].reading}'], Reader.notes
+            assert pieces.PIECES[name].noun in r['summary'] and r['weights']['18k']['recommended']['g'] > 0, r['summary']
+            # "not sure": the engine says what it is, without being told
+            r = C.stage_analyze(photo, {'piece_type': 'auto', 'size': None}, NS(step=lambda *a: None))['result']
+            assert r['piece_type'] == name, r['piece_type']
+    finally:
+        G.check_many, C.live_reader = kept, live
+
+
+def test_a_length_can_be_changed():
+    def planned(piece, text, size=None):
+        spec, ordered, _ = ORDERS[piece]
+        order, wishes, outcomes = C.plan_changes({'piece_type': piece, 'spec': spec, 'size': size or ordered, 'karat': '18k',
+                                                  'changes': [{'id': 'c1', 'text': text, 'latest': True}]})
+        return order['size'], [w['text'] for w in wishes], outcomes
+    for piece, text, mm in (('bracelet', '19 cm please', 190), ('bracelet', 'length 7.5 inches', 190.5),
+                            ('necklace', 'make it 50cm long', 500), ('bangle', 'change the size to 21.5 cm', 215)):
+        size, wishes, outcomes = planned(piece, text)
+        assert C.size_of({'size': size}) == {'length_mm': mm} and not wishes and outcomes[0]['applied'], (text, size, wishes)
+    for piece, text, note in (('bracelet', '45 cm', 'a bracelet can be 12 to 26 cm long'), ('bracelet', '18 cm', 'already'),
+                              ('bangle', '8 in', 'already'), ('necklace', '18 cm', '30 to 90')):
+        size, wishes, outcomes = planned(piece, text)
+        assert size == ORDERS[piece][1] and not wishes and note in outcomes[0]['note'], (text, outcomes)
+    # not a length of the piece, or a piece that has none: a wish for the design, never an order for another size
+    for piece, text in (('bracelet', 'make it 2 cm longer'), ('necklace', 'a 3 cm pendant drop'), ('pendant', '3 cm'),
+                        ('earrings', 'make them 4 cm'), ('ring', '2 cm'), ('bracelet', 'size 7')):
+        size, wishes, outcomes = planned(piece, text)
+        assert size == ORDERS[piece][1] and wishes == [text] and not outcomes, (piece, text, size, outcomes)
+
+
+def test_build_gets_the_size_of_every_piece():
+    photo, _ = T.setup(TMP)
+    for name, (spec, size, want) in ORDERS.items():
+        asked = {}
+
+        def guard(photo, ring_size, karat, weight, stone, job_dir, asked=asked, **kw):
+            asked.update(kw, size=ring_size)
+            return {'status': 'escalated', 'attempts': [{}]}
+        work = Path(tempfile.mkdtemp(dir=TMP))
+        r = C.stage_build(photo, {'piece_type': name, 'spec': spec, 'size': size, 'karat': '18k'},
+                          NS(step=lambda *a: None, watch=lambda *a: None, poll=lambda: None), work,
+                          guard=guard, vision=object())
+        assert r['status'] == 'finalizing' and asked['size'] == want and asked['cad_only'] is True, (name, asked)
+        assert asked['understand_provider'].read().piece.category == pieces.PIECES[name].category
+
+
+def test_piece_without_cad_goes_to_a_person():
+    """No CAD builder for the category: the honest reason is on record, nothing is bought and no AI mesh goes out."""
+    pre = NS(image=T.Image.new('RGB', (64, 64), 'white'), mask=None, info={}, warnings=[], bbox=(0, 0, 64, 64))
+    fakes = {'photo_gate': NS(check_many=lambda photos, views=None: NS(
+        ok=True, primary=0, extra_views=[], results=[NS(ok=True, reasons=[], pre=pre)], requests=[],
+        to_json=lambda: {'ok': True})), 'preprocess': NS(preprocess=lambda *a, **kw: pre)}  # (one of the two earrings)
+    real = J.module
+    J.module = lambda n: fakes.get(n) or real(n)
+    try:
+        for name in ('bracelet', 'bangle', 'necklace', 'pendant', 'earrings'):
+            spec, _, size = ORDERS[name]
+            photo, cache = T.setup(TMP)
+            d = TMP / f'nocad_{name}'
+            rep = R.guarded_job(photo, size, job_dir=d, runner=J.run_job, cache=cache, isolate=False, spec_key='order',
+                                understand_provider=C.OrderReader(spec), cad=True, cad_only=True, record_regression=False)
+            category = pieces.PIECES[name].category
+            assert rep['status'] == 'escalated' and not (d / 'delivery').exists(), (name, rep['status'])
+            assert not T.TRIPO and rep['tripo']['calls'] == 0, (name, T.TRIPO)
+            assert len(rep['attempts']) == 1, (name, [a['strategy'] for a in rep['attempts']])
+            job = json.loads((d / 'attempts' / '00' / 'job_report.json').read_text())
+            assert f'no CAD path for a {category}' in job['error'], (name, job['error'])
+            assert rep['stopped'] == f'the full CAD has no builder for a {category} yet', rep
+            assert not list(d.rglob('*.stl')) and not list(d.rglob('*.3dm')), name
+            assert C.finalizing(rep)['status'] == 'finalizing'
+    finally:
+        J.module = real
+
+
+if __name__ == '__main__':
+    for name, f in [x for x in globals().items() if x[0].startswith('test_') and callable(x[1])]:
+        f()
+        print('ok', name)

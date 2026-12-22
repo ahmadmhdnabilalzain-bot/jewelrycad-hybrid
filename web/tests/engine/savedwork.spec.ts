@@ -4,11 +4,10 @@ import { promisify } from "node:util";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { FAKE_URL } from "../../playwright.config";
 import { PNG } from "../helpers";
-import { approved, AUTH, BUILD_FILES, BUILD_RESULT, CHOICES, control, finishBuild, getJob, lastRun, readPhoto, report, sendFiles, startBuild, state, webhook } from "./shop";
+import { approved, AUTH, BUILD_FILES, BUILD_RESULT, CHOICES, control, finishBuild, getJob, lastRun, readPhoto, report, sendFiles, startBuild, state, webhook, work } from "./shop";
 
 test.beforeEach(() => control({ reset: true }));
 
-const work = async (request: APIRequestContext, run: string) => (await request.get(`/api/engine/runs/${run}`, { headers: AUTH })).json();
 const book = (request: APIRequestContext, run: string, records: unknown, headers: Record<string, string> = AUTH) =>
   request.post(`/api/engine/runs/${run}/records`, { headers, data: { records } });
 const refOf = (id: string) => createHash("sha256").update(`job:${id}`).digest("hex").slice(0, 32);

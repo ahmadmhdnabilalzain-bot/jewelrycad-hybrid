@@ -39,6 +39,7 @@ ROOT = ENGINE.parent
 sys.path.insert(0, str(ENGINE))
 sys.path.insert(0, str(ROOT / 'tools'))
 
+import pieces  # noqa: E402
 import saved_work  # noqa: E402 - stdlib only, like all that `start` and `close` need
 from deadline import Deadline  # noqa: E402
 from gate_rules import NEW_ATTEMPT_SECONDS  # noqa: E402
@@ -73,7 +74,6 @@ STEP_PLAIN = {
     'export': 'Preparing the factory files', 'judge': 'Comparing the design with your photo',
 }
 LOOK_DEV_PRESETS = ('preview',)  # engine/render.py LOOK_DEV_PRESETS (test_render_step keeps them equal)
-NEEDS_SIZE = ('ring', 'bracelet', 'bangle', 'necklace')
 # stone_policy's price words -> the contract's `$`...`$$$$`; the word is kept as `price_label`
 PRICE_TIER = {'budget': '$', 'budget-mid': '$$', 'mid': '$$', 'mid-premium': '$$$', 'premium': '$$$',
               'luxury': '$$$$'}
@@ -347,6 +347,7 @@ def safe_name(name: str) -> str:
 # ---------------------------------------------------------------- the order
 
 KARATS = ('18k', '21k', '22k', '14k')
+MM_PER = {'cm': 10, 'in': 25.4}
 
 
 def size_of(params: dict):
@@ -366,8 +367,7 @@ def size_of(params: dict):
     if kind == 'length':
         if s.get('length_mm'):
             return {'length_mm': float(s['length_mm'])}
-        mm = {'mm': 1, 'cm': 10, 'in': 25.4}[s.get('unit', 'mm')]
-        return {'length_mm': float(s['value']) * mm}
+        return {'length_mm': float(s['value']) * MM_PER[s['unit']]}
     return None
 
 
@@ -378,19 +378,11 @@ def karat_of(params: dict) -> str:
     return k
 
 
-def piece_type(spec) -> str:
-    cat, t = spec.piece.category, spec.piece.type
-    if cat == 'bracelet' and ('bangle' in t or 'cuff' in t):
-        return 'bangle'
-    return {'earring': 'earrings'}.get(cat, cat)
-
-
 def summary(spec) -> str:
     """One plain sentence (contract §3 analyze)."""
     words = spec.piece.type.split('.')[1:] or [spec.piece.category]
     kind = ' '.join(w.replace('_', ' ') for w in words if w not in ('fashion',))
-    noun = {'earring': 'pair of earrings', 'bracelet': 'bracelet', 'necklace': 'necklace', 'pendant': 'pendant',
-            'ring': 'ring'}[spec.piece.category]
+    noun = pieces.of_spec(spec).noun
     colour = (spec.metal.colour or 'yellow') if spec.metal is not None else 'yellow'
     head = f"A {colour} gold {noun}" + (f" ({kind})" if kind and kind not in noun else '')
     if not spec.stones:
@@ -441,8 +433,9 @@ WEIGHT_WORDS = {'lighter': 'lightest', 'lightest': 'lightest', 'heavier': 'recom
 FILLER = frozenset((
     'please make it all in to the a an of my this i we want would like could can you change switch use go for with be '
     'as possible instead ring bracelet bangle necklace pendant earrings piece design whole entire gold colour color stone '
-    'stones version bit little much have prefer').split())
+    'stones version bit little much have prefer long').split())
 SIZE_LIMITS = {'us': (3, 13), 'eu': (41, 76)}
+LENGTH_UNITS = {'cm': 'cm', 'centimeters': 'cm', 'centimetres': 'cm', 'in': 'in', 'inch': 'in', 'inches': 'in'}
 
 
 def read_clause(clause: str, params: dict) -> dict | None:
@@ -464,8 +457,11 @@ def read_clause(clause: str, params: dict) -> dict | None:
         if re.search(r'\bstones?\b', t) and 'stone_type' not in found:
             return None  # "lighter stones": about the stones, not about the ring's weight
     if size.get('kind') == 'ring':
-        take(r'\b(?:size (?:(us|eu) )?|(us|eu) (?:size )?)(\d+(?:\.\d+)?)(?: (us|eu))?\b', 'size',
+        take(r'\b(?:size (?:to )?(?:(us|eu) )?|(us|eu) (?:size )?)(\d+(?:\.\d+)?)(?: (us|eu))?\b', 'size',
              lambda m: (m[1] or m[2] or m[4] or str(size.get('system')).lower(), float(m[3])))
+    if size.get('kind') == 'length':
+        take(r'\b(?:(?:size|length) (?:to )?)?(\d+(?:\.\d+)?) ?(' + '|'.join(LENGTH_UNITS) + r')\b', 'size',
+             lambda m: (LENGTH_UNITS[m[2]], float(m[1])))
     take(r'\b(\d\d) ?(?:k|kt|karat|carat)\b', 'karat', lambda m: f'{m[1]}k')
     if re.search(r'\bgold\b', t):  # "white" alone may mean a stone
         take(r'\b(' + '|'.join(COLOUR_WORDS) + r')\b', 'gold_colour', lambda m: COLOUR_WORDS[m[1]])
@@ -495,6 +491,11 @@ def refusal(found: dict, params: dict) -> str | None:
         return "that stone doesn't suit this design"
     if 'size' in found:
         system, value = found['size']
+        if system in LENGTH_UNITS.values():
+            piece = piece_ordered(params)
+            lo, hi = piece.length_cm
+            cm = value * MM_PER[system] / 10
+            return None if lo <= cm <= hi else f'a {piece.noun} can be {lo} to {hi} cm long'
         lo, hi = SIZE_LIMITS.get(system, (1, 0))
         if not lo <= value <= hi:
             return 'please tell us a US or EU ring size'
@@ -515,7 +516,8 @@ def plan_changes(params: dict) -> tuple[dict, list[dict], list[dict]]:
             if note is None:
                 if 'size' in found:
                     system, value = found.pop('size')
-                    found['size'] = {'kind': 'ring', 'system': system.upper(), 'value': f'{value:g}'}
+                    found['size'] = ({'kind': 'length', 'value': value, 'unit': system} if system in MM_PER else
+                                     {'kind': 'ring', 'system': system.upper(), 'value': f'{value:g}'})
                 now = {**order, 'gold_colour': order.get('gold_colour') or spec_colour(order)}
                 if all(same_value(k, now.get(k), v) for k, v in found.items()):
                     note = ("it's already our " + ('lightest' if now['weight_version'] == 'lightest' else 'sturdier')
@@ -527,14 +529,26 @@ def plan_changes(params: dict) -> tuple[dict, list[dict], list[dict]]:
     return order, wishes, outcomes
 
 
+def ordered_spec(params: dict) -> dict:
+    """The reading this order builds: the picked variation's, else the photo's."""
+    return (params.get('variation') or {}).get('spec') or params.get('spec') or {}
+
+
 def spec_colour(params: dict) -> str | None:
-    spec = (params.get('variation') or {}).get('spec') or params.get('spec') or {}
-    return (spec.get('metal') or {}).get('colour')
+    return (ordered_spec(params).get('metal') or {}).get('colour')
+
+
+def piece_ordered(params: dict) -> pieces.Piece:
+    if params.get('piece_type') in pieces.PIECES:
+        return pieces.named(params['piece_type'])
+    return pieces.of_spec(_module('understand').parse_spec(ordered_spec(params)))
 
 
 def same_value(key, now, new) -> bool:
     if key != 'size':
         return now == new
+    if new['kind'] == 'length':
+        return abs(size_of({'size': now})['length_mm'] - size_of({'size': new})['length_mm']) < 0.5
     return (now or {}).get('system') == new['system'] and str((now or {}).get('value')) == new['value']
 
 
@@ -555,7 +569,7 @@ class ToldReader:
         self.provider, self.piece, self.name = provider, piece, provider.name
 
     def read(self, image, key=None):
-        return self.provider._ask(self.provider.build_request(image, f'the piece is a {self.piece}'))
+        return self.provider._ask(self.provider.build_request(image, f'the piece is {pieces.named(self.piece).reading}'))
 
 
 class OrderReader:
@@ -629,12 +643,12 @@ def stage_analyze(photo: Path, params: dict, progress: Progress, *, provider=Non
     else:
         wsize = None
     weights = W.estimate(spec, wsize)
-    ptype = piece_type(spec)
+    piece = pieces.of_spec(spec)
     return {'status': 'done', 'result': {
-        'piece_type': ptype, 'summary': summary(spec), 'has_stones': bool(spec.stones),
+        'piece_type': piece.name, 'summary': summary(spec), 'has_stones': bool(spec.stones),
         'stone_options': options, 'weights': {k: weights[k] for k in W.KARATS if k in weights},
         'gold_colour': spec.metal.colour if spec.metal is not None else None, 'spec': spec.to_dict(),
-        'needs_size': ptype in NEEDS_SIZE, 'reader': how}}
+        'needs_size': piece.size is not None, 'reader': how}}
 
 
 def stage_variations(photo: Path, params: dict, progress: Progress, work: Path, *, provider=None, client=None,

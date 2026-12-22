@@ -981,6 +981,10 @@ class GuardedRun:
         if unread is not None and not verdict.passed:  # no strategy rebuilds a reading: escalate now, no Tripo spend
             rec['reading'] = report['reading'] = unread
             return False
+        category = (_job_report(adir).get('cad_escalation') or {}).get('no_builder_for')
+        if category and not verdict.passed:  # no strategy brings a builder: a person makes it, or a newer engine
+            report['stopped'] = f'the full CAD has no builder for a {category} yet'
+            return False
         if only_unjudged(verdict):  # nobody could look: ask again later, build nothing
             report['stopped'] = f"not judged: {'; '.join(c.reason for c in verdict.checks if not c.ok)}"
             report['resume'] = {'do': 'judge', 'attempt': n}

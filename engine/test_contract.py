@@ -292,6 +292,7 @@ for text, want in {
         "change the stones to lab-grown diamonds": {"stone_type": "diamond_lab"},
         "a bit heavier": {"weight_version": "recommended"},
         "size 58": {"size": {"kind": "ring", "system": "EU", "value": "58"}},
+        "change the size to 57": {"size": {"kind": "ring", "system": "EU", "value": "57"}},
         "US size 7.5 please": {"size": {"kind": "ring", "system": "US", "value": "7.5"}}}.items():
     order, wishes, outcomes = planned(change(text))
     assert order == want and not wishes and [o["applied"] for o in outcomes] == [True], (text, order, wishes, outcomes)
