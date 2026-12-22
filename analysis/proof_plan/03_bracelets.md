@@ -23,3 +23,5 @@ its number of cast solids (`cast_bodies`); `plan.to_mesh` drops pieces under 1 m
 declared body. `engine/final_check.py` has no inside size for bangles and no length for bracelets: add both. Hinges,
 clasps and tennis links come from `engine/joints/` (brief 15). `engine/complex_seats.py` looks for the main stone at the
 top of a ring head only: see brief 04.
+`engine/nonring.py` `bracelet_target` (about line 227) takes the usual oval for every bangle and never reads the order:
+the app sends "around the hand" in `length_mm`; the bangle must be that size.

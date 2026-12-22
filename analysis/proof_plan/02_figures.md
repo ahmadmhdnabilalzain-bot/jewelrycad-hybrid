@@ -11,3 +11,6 @@
 
 **Ends when** mermaid, panther, dragon, sunflower, crouched figures and at least 5 more organic training designs build as
 closed castable solids, each with a before/after sheet against photo or designer file, and the list of what still differs.
+
+**Handed over from the packages (2026-12-22):** KNOWDATA-08 (`packages/G.md`): a heavy figure or dome is only weighed, never
+opened from the back to save gold. Add the back opening, with the least wall kept and measured.
