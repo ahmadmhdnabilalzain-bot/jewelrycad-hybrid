@@ -4,7 +4,7 @@ Owner of the rules: `engine/stone_policy.py` (rows in `knowledge/expert/stone_ty
 checked by `engine/bench/stone_plan.py`, which `checklist.sign_off` runs from the order:
 
     Order('ring', '18k', 'rose', inner_diameter_mm=17.35, stone='cz', before_casting=False)
-    rep['stone_plan']   # stone, way, steps, notes, problems (a problem makes the piece not castable)
+    rep['stone_plan']   # rows (per stone kind: way, why, tool, seat allowance, heat, shrinkage), steps, notes, problems
 
 ## Which way
 - **After casting (the default).** The setter cuts the bearings. Works for every stone, size and setting. Seats are
@@ -14,6 +14,15 @@ checked by `engine/bench/stone_plan.py`, which `checklist.sign_off` runs from th
   invisible (CIP-037, CIP-031), never large or expensive stones (CIP-038). Never: emerald, opal, tanzanite, topaz,
   amethyst, peridot, aquamarine, tourmaline, and black or blue diamond.
 - **Rose gold cast in place is high risk** (the early quench it wants cracks stones, CIP-050). Choose after.
+
+## Tool and allowance at the bench (after casting)
+| Setting | Tool | Seat allowance in the file |
+|---|---|---|
+| Prong, shared-prong cluster | 90 degree bearing bur, about 0.4 x stone, a third into each prong (SPB-015/017/002) | none: nominal seat |
+| Pave, bead | setting bur of the stone size or slightly under (PV012, PV-036) | none |
+| Bezel | setting bur, then the lip is pushed over (BZ-023) | none |
+
+Shrinkage: about 1 % for gold (alloy.shrink.allowance.morris). Files are true size; `shrink_factor` scales on request.
 
 ## Cubic zirconia cast in place, worked through
 | What | Value | Row |
