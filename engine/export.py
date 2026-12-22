@@ -375,7 +375,7 @@ def _outline(shape, L, W, n=64):
     """The girdle outline, about n points, counter-clockwise, length along x."""
     t = np.linspace(0, 2 * np.pi, n, endpoint=False)
     c, s = np.cos(t), np.sin(t)
-    if shape in ('round', 'oval'):
+    if shape in ('round', 'oval', 'cabochon'):  # a cabochon's girdle is its oval
         return np.c_[L / 2 * c, W / 2 * s]
     if shape in ('marquise', 'pear', 'heart'):  # the curve their seats are cut to (a second formula here left a 2:1
         # pear 8 % in its own bezel); point at +x
