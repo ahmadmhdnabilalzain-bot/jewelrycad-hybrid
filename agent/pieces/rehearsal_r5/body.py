@@ -36,6 +36,8 @@ LUG_R, LUG_Z, LUG_HOLE = 1.9, 3.0, 1.5
 END_STOP = 2.2                       # the arm's last collar stops this far short of the end bar
 STONE_D = 3.0                        # outer-face cabochons (read as red domes on the outer edge)
 BEZEL = 0.55
+CRUMB_MM3 = 0.05
+SECTION_POINTS = 440                     # round a section: 0.09 mm facets, for the printer's detail bar
 ARC_STONES_S = (0.0, 4.9, 9.8, 14.7)     # along the crown from its middle, mirrored (decided: barely seen)
 
 
@@ -49,8 +51,8 @@ WALLS = {'standard': Walls(0.9, 1.0), 'light': Walls(0.6, 0.7)}
 
 
 def segments(diameter: float) -> int:
-    """Round enough for the detail bar: no facet wider than 0.095 mm."""
-    return max(24, 4 * math.ceil(math.pi * diameter / 0.095 / 4))
+    """Round enough for the detail bar: no facet, nor its diagonal, wider than the printer's 0.1 mm."""
+    return max(24, 4 * math.ceil(math.pi * diameter / 0.066 / 4))
 
 
 def ball(p, diameter: float) -> m3d.Manifold:
@@ -58,9 +60,40 @@ def ball(p, diameter: float) -> m3d.Manifold:
 
 
 def wire(points, diameters) -> m3d.Manifold:
-    """A round wire through points, tapering: hulls of neighbouring balls."""
-    ends = [ball(p, d) for p, d in zip(points, np.broadcast_to(diameters, len(points)))]
-    return union([m3d.Manifold.batch_hull([a, b]) for a, b in zip(ends, ends[1:])])
+    """A round wire on a smooth curve through points, tapering, ends round: one swept skin (hulls of balls leave
+    steps that the printer's detail bar reads as coarse)."""
+    pts = np.asarray(points, float)
+    d = np.broadcast_to(diameters, len(pts)).astype(float)
+    at = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+    fine = np.linspace(0, at[-1], max(3, int(at[-1] / .12) + 1))
+    path, width = CubicSpline(at, pts)(fine), np.interp(fine, at, d)
+    tangent = np.gradient(path, axis=0)
+    tangent /= np.linalg.norm(tangent, axis=1)[:, None]
+    side = np.cross(tangent[0], (0.0, 0.0, 1.0) if abs(tangent[0, 2]) < .9 else (1.0, 0.0, 0.0))
+    turn = np.linspace(0, 2 * math.pi, segments(d.max()), endpoint=False)
+    rings = []
+    for p, t, w in zip(path, tangent, width):
+        side = side - t * (side @ t)                    # carried along, so the skin does not twist
+        side = side / np.linalg.norm(side)
+        rings.append(p + w / 2 * (np.cos(turn)[:, None] * side + np.sin(turn)[:, None] * np.cross(t, side)))
+    return union([skin(rings, 'wire'), ball(pts[0], d[0]), ball(pts[-1], d[-1])])
+
+
+def skin(rings, what: str) -> m3d.Manifold:
+    """The closed solid through rings of equally many points, ends capped flat."""
+    m, n = len(rings), len(rings[0])
+    verts = np.concatenate(list(rings) + [rings[0].mean(0)[None], rings[-1].mean(0)[None]])
+    i, j = np.meshgrid(np.arange(m - 1), np.arange(n), indexing='ij')
+    a, b = i * n + j, i * n + (j + 1) % n
+    j = np.arange(n)
+    tri = np.concatenate([np.stack([a, b, b + n], -1).reshape(-1, 3), np.stack([a, b + n, a + n], -1).reshape(-1, 3),
+                          np.c_[np.full(n, m * n), (j + 1) % n, j],
+                          np.c_[np.full(n, m * n + 1), (m - 1) * n + j, (m - 1) * n + (j + 1) % n]]).astype(np.uint32)
+    for faces in (tri, tri[:, ::-1]):
+        solid = m3d.Manifold(m3d.Mesh(np.asarray(verts, np.float32), np.ascontiguousarray(faces)))
+        if solid.status() == m3d.Error.NoError and solid.volume() > 0:
+            return solid
+    raise ValueError(f'{what}: the rings do not close to a solid')
 
 
 def union(parts) -> m3d.Manifold:
@@ -111,11 +144,19 @@ def section(half_h: float = HALF_H, half_w: float = HALF_W, corner: float = CORN
     dome = half_h - dome_from
     a = np.linspace(-math.pi / 2, math.pi / 2, 121)
     crown = np.c_[dome_from + dome * np.cos(a) ** .8, half_w * np.sin(a)]
-    return np.concatenate([
-        _arc(lo, -half_w + corner, corner, math.pi, 1.5 * math.pi, 24),     # inner corner at -w
+    return _even(np.concatenate([
+        _arc(lo, -half_w + corner, corner, math.pi, 1.5 * math.pi, 48),     # inner corner at -w
         crown,
-        _arc(lo, half_w - corner, corner, .5 * math.pi, math.pi, 24),       # inner corner at +w
-    ])
+        _arc(lo, half_w - corner, corner, .5 * math.pi, math.pi, 48),       # inner corner at +w
+    ]), SECTION_POINTS)
+
+
+def _even(outline: np.ndarray, count: int) -> np.ndarray:
+    """A closed outline as `count` evenly spaced points: flat sides must follow a collar's lobes too."""
+    closed = np.r_[outline, outline[:1]]
+    at = np.r_[0, np.cumsum(np.linalg.norm(np.diff(closed, axis=0), axis=1))]
+    s = np.linspace(0, at[-1], count, endpoint=False)
+    return np.c_[np.interp(s, at, closed[:, 0]), np.interp(s, at, closed[:, 1])]
 
 
 def loft(line: Line, stations, outline_at) -> m3d.Manifold:
@@ -125,21 +166,7 @@ def loft(line: Line, stations, outline_at) -> m3d.Manifold:
         p, _, out = line.frame(s)
         uw = outline_at(s)
         rings.append(p + uw[:, :1] * out + uw[:, 1:] * np.array([0.0, 0.0, 1.0]))
-    m, n = len(rings), len(rings[0])
-    verts = np.concatenate(rings + [rings[0].mean(0)[None], rings[-1].mean(0)[None]])
-    tri = []
-    for i in range(m - 1):
-        for j in range(n):
-            a, b, c, d = i * n + j, i * n + (j + 1) % n, (i + 1) * n + j, (i + 1) * n + (j + 1) % n
-            tri += [(a, b, d), (a, d, c)]
-    for j in range(n):
-        tri += [(m * n, (j + 1) % n, j), (m * n + 1, (m - 1) * n + j, (m - 1) * n + (j + 1) % n)]
-    tri = np.array(tri, np.uint32)
-    for faces in (tri, tri[:, ::-1]):
-        solid = m3d.Manifold(m3d.Mesh(np.asarray(verts, np.float32), np.ascontiguousarray(faces)))
-        if solid.status() == m3d.Error.NoError and solid.volume() > 0:
-            return solid
-    raise ValueError(f'loft from s={stations[0]:.1f} to {stations[-1]:.1f} is not a closed solid')
+    return skin(rings, f'loft from s={stations[0]:.1f} to {stations[-1]:.1f}')
 
 
 def stations(s0: float, s1: float, step: float = .25):
@@ -184,8 +211,7 @@ class Collar:
         return float(self._q[np.argmin(np.linalg.norm(self.base - (u, w), axis=1))])
 
     def body(self) -> m3d.Manifold:
-        ss = stations(self.s_ring, self.s_lip, .2)
-        ss = np.sort(ss)
+        ss = np.sort(stations(self.s_ring, self.s_lip, .1))
         return loft(self.line, ss, lambda s: self.outline((s - self.s_ring) / (self.s_lip - self.s_ring)))
 
     def ornament(self) -> list[m3d.Manifold]:
@@ -205,9 +231,14 @@ class Collar:
         rims = [wire(edge, np.linspace(.62, .5, 12)) for edge in sides]
         mid = [self.skin(a, q, .05 + .5 * b) for a, b in zip(t, f)]
         deep = [self.skin(a, q, -.35) for a in t]
-        blade = [m3d.Manifold.batch_hull([ball(v, .3) for k in (i, i + 1) for v in (sides[0][k], sides[1][k], mid[k], deep[k])])
-                 for i in range(11)]
-        return [*rims, *blade, wire(mid, np.linspace(.5, .9, 12))]
+        blade = skin([_even3(np.array(ring), 48) for ring in zip(sides[0], mid, sides[1], deep)], 'leaf blade')
+        return [*rims, blade, wire(mid, np.linspace(.5, .9, 12))]
+
+
+def _even3(corners: np.ndarray, count: int) -> np.ndarray:
+    """A closed polygon in space as `count` points, the same number on each side."""
+    f = np.linspace(0, 1, count // len(corners), endpoint=False)[:, None]
+    return np.concatenate([a + (b - a) * f for a, b in zip(corners, np.roll(corners, -1, 0))])
 
 
 def rope(point_at, count: int, diameter: float) -> m3d.Manifold:
@@ -237,7 +268,7 @@ def cavity(line: Line, s0: float, s1: float, walls: Walls) -> m3d.Manifold:
     """The open back: the tube hollowed from the wrist side."""
     inner = section(HALF_H - walls.outer, HALF_W - walls.side, .6, DOME_FROM)
     inner[inner[:, 0] < -HALF_H + walls.outer + .7, 0] = -HALF_H - 3.0
-    return loft(line, stations(s0, s1, .4), lambda s: inner)
+    return loft(line, stations(s0, s1, .3), lambda s: inner)
 
 
 @dataclass(frozen=True)
@@ -282,6 +313,15 @@ def pin_hole(line: Line) -> m3d.Manifold:
     return cylinder_z(h[0], h[1], PIN_HOLE / 2, -12, 12)
 
 
+def filled(m: m3d.Manifold) -> m3d.Manifold:
+    """Without the pockets a leaf shuts in over the skin, and without crumbs: the casting's outer skins only."""
+    mesh = seats.manifold_to_trimesh(m)
+    keep = [p for p in mesh.split(only_watertight=False) if p.volume > CRUMB_MM3]
+    if len(keep) != 1:
+        raise ValueError(f'a casting is {len(keep)} bodies: {[round(float(p.volume), 2) for p in keep]} mm3')
+    return seats.trimesh_to_manifold(keep[0])
+
+
 def mirrored(m: m3d.Manifold) -> m3d.Manifold:
     return m.mirror((1, 0, 0))
 
@@ -310,7 +350,7 @@ def arc_casting(line: Line, walls: Walls) -> tuple[m3d.Manifold, list]:
     half = (half + knuckles) - cylinder_z(*hinge_at(line)[:2], KNUCKLE_R + .35, -2.3, 2.3) - pin_hole(line)
     metal = union([half, mirrored(half)])
     metal = union([metal, *(x.boss - hollow - mirrored(hollow) for x in both)]) - union([x.cut for x in both])
-    return metal, [x.stone for x in both]
+    return filled(metal), [x.stone for x in both]
 
 
 def arm_casting(line: Line, walls: Walls, side: str) -> tuple[m3d.Manifold, list]:
@@ -330,7 +370,7 @@ def arm_casting(line: Line, walls: Walls, side: str) -> tuple[m3d.Manifold, list
     if side == 'left':
         metal = mirrored(metal)
         stones = [_mirror_stone(s) for s in stones]
-    return metal + lug(line, side), stones
+    return filled(metal + lug(line, side)), stones
 
 
 def _mirror_stone(s: export.Stone) -> export.Stone:

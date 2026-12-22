@@ -16,8 +16,8 @@ import seats
 PX_PER_MM, CENTRE_PX = 27.2, (1733.0, 1190.0)
 BALL_SEG = 72
 RAIL_D = 1.0
-COLLAR_D, COLLAR_T = 2.8, 0.4                  # wider than a ring is open: a strand cannot run along its rail
-COLLAR_AT = (-5.9, -3.1, 0.0, 3.1, 5.9)       # mm along a rail, between the strands
+COLLAR_D, COLLAR_T = 2.6, 0.3                  # wider than a ring is open: a strand cannot run along its rail
+COLLAR_AT = (-6.2, -3.1, 0.0, 3.1, 6.2)       # mm along a rail, between the strands
 STRAND_AT = (-4.7, -1.55, 1.55, 4.7)          # mm along a rail, left strand first
 POST_AT = 6.3                                 # mm along a rail: the posts that carry it
 STONE_L, STONE_W = 3.2, 2.6                   # photo: the three cabochons, long axis across the box

@@ -18,13 +18,14 @@ sys.path.insert(0, str(Path(__file__).parent))
 import clasp  # noqa: E402
 
 ARM_END = {'left': np.array([-27.6, -1.7, 0.0]), 'right': np.array([26.5, -1.7, 0.0])}
-WIRE, LINK_OD, END_OD = 0.7, 3.0, 3.8
+WIRE, LINK_OD, END_OD = 0.85, 3.0, 4.0                 # photo: chunky rolo links, about as thick as their hole is wide
 PITCH = LINK_OD - 2 * WIRE + 0.06                     # interlocked rings meet when this far apart
-END_PITCH = 2.08                                        # the same for a rail ring and its neighbour
+END_PITCH = (END_OD + LINK_OD) / 2 - 2 * WIRE + 0.06   # the same for a rail ring and its neighbour
 END_REACH = 0.5                                        # mm from a rail to its end ring's middle
 CROSS_DROP = 3.8                                       # mm from the pin to the cross rail
 CROSS_TURN = np.radians(50)                            # the cross rail turns out of the photo plane by this
 CROSS_HALF = 7.0
+LEAD = 4.0                                             # mm a strand runs straight before its clasp rail
 LINK_SEG, WIRE_SEG = 72, 16
 
 # (photo x, photo y, depth mm), from under the cross rail to over the clasp; left strand first
@@ -100,7 +101,8 @@ def _path(side: str, strand: int) -> CubicSpline:
     top = mid + clasp.STRAND_AT[strand] * u
     bottom = seat.rail(strand)
     points = [top, top - (0, 2.6, 0)]
-    points += [clasp.px_to_mm(x, y, z) for x, y, z in PATHS[side][strand]]
+    read = [clasp.px_to_mm(x, y, z) for x, y, z in PATHS[side][strand]]
+    points += [p for p in read if np.dot(p - bottom, seat.y) > LEAD]     # the last mm run straight into the rail
     points += [bottom + 3.0 * seat.y, bottom + 1.5 * seat.y, bottom]
     points = np.array(points)
     s = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
