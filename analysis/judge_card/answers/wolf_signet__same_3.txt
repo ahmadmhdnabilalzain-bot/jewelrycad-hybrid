@@ -1,0 +1,14 @@
+SAME | main | signet form with elongated octagonal head | photo: rectangular flat top with four cut corners on a tapering band; build: same outline, corner cuts and tilt
+WEAK | main | shoulders and band outline | photo: far shoulder stays hidden behind the head and falls away low; build: far shoulder is fuller and shows beyond the head, and the band edge around the finger hole is slightly thicker
+SAME | main | wolf head motif | photo: snarling wolf in right profile, open jaw, teeth, ear, swept brow; build: same pose, size and place, and jaw and teeth read in matt
+SAME | main | wolf's mane | photo: overlapping pointed, ridged scale-like tufts with a spiky lower and rear edge; build: same tufts, layout and spiky edge, crisp in matt
+WEAK | main | battlement border | photo: chunky separate blocks standing on a clear rim, with larger corner blocks; build: same rhythm and about the same count, but near-side blocks are thinner and wedge-like, near corner blocks blend into the plate, and the inner rim is less distinct
+WEAK | minor | sunburst rays behind the wolf | photo: clear raised ribs radiating to the border; build: same layout, but hairline thin and shallow, some nearly fading out
+WEAK | minor | stepped moulding under the head | photo: two wide, deep grooves with a bold band between them; build: same steps all round, but the grooves are only fine shallow lines
+WEAK | main | shield on the shoulder | photo: heater shield with an even raised frame and a groove all round; build: same shape, size and place, but the frame is flatter and thins to almost a single line on the right side
+WEAK | main | WINTER / FELL lettering | photo: crisp raised serif capitals in two lines; build: same words, layout and size, legible in matt, but strokes are rougher and slightly broken
+SAME | minor | two rivets in the shield | photo: one small dome at upper right, one at the bottom tip; build: both there, same places
+SAME | minor | bevelled band edge | photo: broad facet running from the cut corner down the side of the band; build: same facet and flow
+SAME | minor | plain band surface and finger hole | photo: smooth undecorated lower band and round smooth bore; build: same
+EXTRA | minor | relief on the far shoulder showing in the photo's view | photo: no far-side relief visible; build: edge of the second shield and its lettering shows behind the head at right
+WORST: the battlement border: make the near-side and corner blocks full, chunky and separate on a clear rim, as in the photo.
