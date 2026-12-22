@@ -277,6 +277,33 @@ def test_finger_hole_is_exact():
     assert abs(hole - 8.65) < 0.005, hole
 
 
+def test_heavy_figure_is_opened_from_the_back():
+    """KNOWDATA-08: a solid figure head on a ring is scooped from the finger side; the wall under it is measured."""
+    band = trimesh.creation.torus(major_radius=9.9, minor_radius=1.3, major_sections=200, minor_sections=60)
+    band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))  # finger axis Y
+    head = trimesh.creation.icosphere(subdivisions=5, radius=4.5)
+    head.apply_translation((0, 0, 11.5))
+    ref = trimesh.boolean.union([band, head], engine="manifold")
+    _, solid = _build(ref, {"open_back": False}, id_mm=17.3)
+    part, m = _build(ref, {}, id_mm=17.3)
+    rep = part.meta["back_opening"]
+    assert rep["opened"] and m.volume < 0.9 * solid.volume, (rep, m.volume, solid.volume)
+    assert m.is_watertight and len(part.shape.decompose()) == 1, "open to the bore: one shell, no sealed hollow"
+    # measured on the finished solid: straight down from the head's outer surface, the first void is a wall away
+    up = head.vertices - head.center_mass
+    top = head.vertices[up[:, 2] > 0.3 * 4.5][::5]
+    inward = head.center_mass - top
+    inward /= np.linalg.norm(inward, axis=1)[:, None]
+    walls = []  # first stretch of metal under the surface, along the finished solid (exact rays, no sampling)
+    for start, d in zip(top - inward, inward):
+        hits = part.shape.ray_cast(tuple(start), tuple(start + d * 8.0))
+        if len(hits) >= 2:
+            walls.append((hits[1].distance - hits[0].distance) * 8.0)
+    assert len(walls) > 0.9 * len(top) and min(walls) >= 1.0, (len(walls), len(top), min(walls))
+    region, _ = _build(ref, {"where": lambda P: P[:, 2] > 8.0}, id_mm=17.3)
+    assert "back_opening" not in region.meta, "a region of a figure is opened after the union, not before"
+
+
 def test_guards_reject_a_figure_in_pieces():
     """CADLIB-22: two loose bodies are not one figure, even when the sketch is open (no volume to compare)."""
     a, b = trimesh.creation.box((2, 2, 2)), trimesh.creation.box((2, 2, 2))

@@ -1487,9 +1487,24 @@ def guards(out: trimesh.Trimesh, ref: trimesh.Trimesh, bodies: int = 1) -> dict:
     return g
 
 
+def open_heavy_back(mesh: trimesh.Trimesh, karat: int, ring: bool) -> tuple[trimesh.Trimesh, dict]:
+    """Open a heavy figure from its concealed side to save gold (KNOWDATA-08; GROUP_figurative §4.5): the finger
+    side of a ring, the flat back of anything else. lighten.open_back keeps the karat's recommended wall (1.25 mm in
+    18k) under every visible face, leaves the sizing segment solid and never makes a sealed hollow. `mesh` must be
+    the whole piece: a cavity cut into one region of it could be sealed by the union. Returns (mesh, report)."""
+    import lighten
+    field_ = lighten.prepare(mesh, "ring" if ring else None)
+    res = lighten.lighten(field_, "open_back", karat=f"{karat}k", version="recommended")
+    opened = not res.checks.get("fallback") and res.volume_mm3 < res.volume_in_mm3
+    report = {"opened": opened, "wall_floor_mm": res.params["wall"], "least_wall_mm": res.checks.get("min_wall_mm"),
+              "saved_frac": round(res.saved_frac, 3) if opened else 0.0, "checks": res.checks}
+    return (lighten.to_trimesh(res.manifold) if opened else mesh), report
+
+
 class Sculpt:
     """The sculpt component (track D). fit(ref, region) reads what to build; build(params) returns the figure Part.
-    The finger hole is cut exactly at ref.id_mm.
+    The finger hole is cut exactly at ref.id_mm. A whole figure (no "where") is opened from the back
+    (open_heavy_back) unless region["open_back"] is False.
     region: {"bodies": separate pieces in the design (default 1), "symmetry": "mirror"|"none", "relief": "none"|"auto"|[zones] (see sculpt_mesh), "name": ..., "where": callable(points) ->
     bool to sculpt only part of the reference (the rest is built by the other tracks)}."""
     name = "sculpt"
@@ -1503,7 +1518,7 @@ class Sculpt:
         return {"mesh": mesh, "symmetry": sym, "relief": region.get("relief", "none"),
                 "name": region.get("name", "figure"), "ring": ref.id_mm is not None or region.get("ring", True),
                 "where": region.get("where"), "bore_mm": ref.id_mm, "bodies": region.get("bodies", 1),
-                "karat": getattr(ref, "karat", 18)}
+                "karat": getattr(ref, "karat", 18), "open_back": region.get("open_back", True)}
 
     def build(self, params: dict) -> list:
         import manifold3d as m3d
@@ -1512,9 +1527,11 @@ class Sculpt:
                                bore_mm=params.get("bore_mm"), bodies=params.get("bodies", 1))
         if not rep["guards"]["ok"]:
             raise ValueError(f"sculpt guards failed for {params.get('name', 'figure')}: {rep['guards']}")
+        meta = {k: v for k, v in rep.items() if k != "cage"}
+        if params.get("open_back") and params.get("where") is None:
+            out, meta["back_opening"] = open_heavy_back(out, params.get("karat", 18), params.get("ring", True))
         man = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(out.vertices, np.float32),
                                     tri_verts=np.asarray(out.faces, np.uint32)))
-        meta = {k: v for k, v in rep.items() if k != "cage"}
         return [Part(name=params.get("name", "figure"), role="figure", shape=man, meta=meta)]
 
 
