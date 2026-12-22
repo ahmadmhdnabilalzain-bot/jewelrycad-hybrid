@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-from bench.petal_field import Petals  # noqa: E402
+from bench.petal_field import BROAD, Petals  # noqa: E402
 
 ALL = np.ones((200, 300), bool)
 
@@ -39,6 +39,15 @@ def test_a_flower_has_its_petals_round_a_sunk_heart():
     up = ring > .5
     assert f.count == 5 and (up & ~np.roll(up, 1)).sum() == 5                      # five separate petals on that circle
     assert f.z[100, 150] < .1 < .8 < ring.max() and f.tone[100, 150] < .1          # the eye lies deep and dark
+
+
+def test_a_broad_flower_is_wide_near_the_ends_of_its_petals():
+    wide = []
+    for shape in ({}, dict(outline=BROAD)):
+        f = Petals(ALL.shape)
+        f.flower((100, 100), 80, [0], **shape)
+        wide.append((f.z[:, 100:] > .5).sum(0)[70:].sum())
+    assert wide[1] > 1.15 * wide[0], wide
 
 
 def test_rows_cover_a_curl_and_stay_in_it():

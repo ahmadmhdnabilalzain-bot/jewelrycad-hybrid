@@ -483,10 +483,14 @@
   ]
  },
  "judged": {
-  "same_piece": true,
+  "card": "agent/JUDGE.md",
+  "date": null,
+  "round": 3,
   "yes": 3,
   "of": 3,
-  "main_wrong": [],
+  "same_piece": true,
+  "wrong": [],
+  "weak": null,
   "by": "agent/JUDGE.md card, three fresh readers"
  }
 }

@@ -9,3 +9,16 @@
 - **Lightweight** saves only about 5 %: thinner head walls and hollowed bars.
 - **Still differs:** the head pave stands bumpier than the photo's; cheeks show gaps between stones; the lip line is faint and the chin a little heavy; the spots' rims are fine grains, not rope; links have sharper corners, and their loops read as rings, not curled ends; the eyes are darker green.
 - Judged by the card (agent/JUDGE.md): 1 of 3 say same piece. WRONG: the muzzle and mouth read blunt and melted; the top metal links look dented with ragged ends.
+
+## Next
+- Last tally (by the card, base fca4d8e): 1 of 3 say same piece; 2 of 3 needed. That build was castable, standard and lightweight (resin patterns only).
+- Readers named WRONG: (1) muzzle and mouth, a blunt wedge without a lip line; (2) the plain polished top links, dented with ragged ends.
+- Cause of (2): not the facet splitting. The links were drawn as one waving ribbon, so their mirror face was never a plane. Now two exact plates: a slanted bar, and on it a flat mirror plate with S-cut ends and a 0.17 mm bevel swept round the outline. All five kinds pass the detail gate and every printer; only the onyx bar still refuses wax (wall 0.33 mm).
+- A bevel made from one hull per layer leaves hollow curves square and ragged; a swept (Minkowski) bevel does not.
+- Muzzle rebuilt on the clay: two whisker pads, a chin of its own, a mouth cut 0.45 mm deep and about 0.35 mm wide, the nose cut flat with a flush onyx. bench.face on the bare form: nose tip 0.05 mm, chin 0.06 mm, eye 0.12 mm off; lip outline 0.07 mm, mouth line 0.15 mm (its chance figure is high, so look at the picture too).
+- Also changed: drop rims are a full 0.30 mm round; the forehead spot sits where the photo shows it, as a pair; link ends reach down over the joints; onyx field shorter.
+- Pave now: 0.8 mm stones on the muzzle (the smallest the tool sets), 0.9 and 0.8 mm elsewhere, 0.07 mm apart, beads 0.08 mm over the skin (0.12 and 0.15 read as bristles).
+- Camera: straight on, lens 2000 mm away, 15.5 px per mm; the right earring is turned about 31 degrees in the picture plane, 3 degrees out of it.
+- Pictures need care: the photo pose must move each inlay and clip part with its own link (the tool takes the nearest box).
+- Next step: see the paved head, sign standard and lightweight from the saved heads (two at once ran out of memory in one go), judging.pack, three fresh readers.
+- Running: the standard head on base ad246eb, started about 20:20 UTC on 2026-12-22; a head takes about 25 minutes.

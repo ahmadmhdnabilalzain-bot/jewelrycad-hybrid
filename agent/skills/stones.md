@@ -28,7 +28,7 @@ Shrinkage: about 1 % for gold (alloy.shrink.allowance.morris). Files are true si
 | What | Value | Row |
 |---|---|---|
 | Seat | the stone's own shape, girdle + 0.03 mm, cut after the prongs (they are notched by it) | CD-070, CIP-035 |
-| Prongs | tips close over the crown by 0.12 mm in the print: nobody sets them later | ST-E06 |
+| Prongs | modelled closed over the stone, nobody sets them later: `seats.*(cast_in_place=True)` stands each tip in its set position (`bench_setting/engine_defaults.yaml` `set_over_girdle`). 0.12 mm over the girdle is only the least overlap any retainer may have (a pavé bead is held to that one), not a prong height to model | ST-E06 |
 | Girdles | 0.10 mm apart, never touching | CIP-029/030 |
 | Under the stone | open through-hole, 0.4 mm or more, never blind | CIP-031/032/034 |
 | Resin | its maker's low-temperature schedule; the standard 740-750 °C burnout destroys stones | CIP-024 |
@@ -76,7 +76,7 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
    rest and take the ground between. Girdles stand 0.10 mm apart.
 4. **`metal`**: the solid with its inlays, engraving and finger hole. Left out, the clay is finished here.
 5. **Beads**: 0.35 to 0.45 mm, shared, three or more over every girdle. Their height is `seats.pave_bead_height`; on a photo
-   with flush beads that looks like bristles: `bead_over_mm=.25`. `bright_cut_mm=.3` draws the bright line round the field
+   with flush beads that looks like bristles: `bead_over_mm=.25`, and `.15` where the outline must stay smooth (still holds). `bright_cut_mm=.3` draws the bright line round the field
    when the photo shows one. `grains=True` sets a raised grain (0.25 to 0.40 mm) on every bare spot left between the
    stones, when the photo's ground is all beaded; a 0.25 mm grain is under a wax printer's wire, fine for resin.
    **Stones small and lost among beads** (what judges say first): `gap_mm=.07` (0.05 to 0.15; 0.10 is the default) and no
@@ -97,3 +97,141 @@ clicks off the skin, sizes not in the table. Crevices under 0.13 mm in the field
 - **Exact CAD forms with thin roofs and raised frames** (scales, tiles): pass `normal_mm=0.45` (the seat is squared to
   the skin close to it, not tilted by the frame's step) and `leave_out=True` (a stone short of beads
   on the finished metal is left out and counted in the report, never set). `scales.pave_faces` does both.
+
+### When a full coat still fails
+- **Too many stones** (`stones.count`): fillers also go on ground no lens sees. Rank the stones by the area the photo's camera
+  sees (rays from points on each crown against the metal), take out the least seen until the count is inside the reading's
+  error, and put the field's own metal back in their seats, cut free of the neighbours. Refilling 20 of 145 this way changed
+  0.2 % of the picture's pixels. Never change the reading instead. Cast the rays a few stones at a time: all in one call
+  took 10 GB.
+- **Judge a pavé recipe on the whole piece at the sheet's size.** One petal, large and alone, favoured bigger stones with bare
+  ground between; on the whole flower the same recipe lost the full look and was thrown away.
+- **Larger clicked sizes do not give more cover**: stones that meet shrink again, and at a quarter over the photo's size the
+  cover fell. Stay at the photo's sizes.
+- **Grey stones in the sheet** are mostly its light: `render/bench_look.py` shows a stone the same soft room as the gold. Do not
+  answer that with geometry.
+- **The centre gets lost in a coat** unless its girdle stands over the pavé and its claws are few; measure its width
+  against its cups on the photo.
+
+## Is the pave the photo's?
+Tools: `bench.stones_on_photo` finds the stones of the photo, `bench.stones_compare` lays ours beside them, `bench.stones_ground`
+measures the metal between them (first page of each shows the run). One element, as a reader would name it, in as many
+outlines as it has parts: a leaf split by its rib is two. Trace round the stones; bright metal inside the outline makes false
+stones. The build's side is read from the model through the photo's camera, not from a render.
+
+- **A FAIL means look, not that a reader would refuse it**: fields that readers passed fail too (below).
+- **A PASS speaks only of the numbers in its line.** `NOT READ` in the line names what the photo could not tell. Light, bead
+  shape and order are never measured.
+- **It means something only when the photo's side is right**: `find_stones` on a field you looked at with `over_photo`, or
+  stones marked by hand with care. Under 15 px a stone it says nothing; do not feed it another detector's stones.
+- **Large stones on a small photo**: on one plate where a person counts 8 or 9 large stones the finder gave 20 discs (beads,
+  facets, rim) and no warning. It does not detect this case. Count by eye first; when the counts differ, mark by hand.
+
+| Number | Pass band | True copies (9) | Petals graded WEAK (2 rounds) | Leaves, 1 of 3 readers WRONG (2 rounds, 2 leaves) |
+|---|---|---|---|---|
+| stones, and so stones per mm2, build / photo | 0.75 to 1.4 | 0.85 to 1.14 | 1.38, 1.22 | 0.83 to 1.04 |
+| cover, build / photo | 0.65 to 1.3 | 0.66 to 0.92 | 1.04, 1.01 | 0.69 to 0.75 |
+| median size, build / photo | 0.75 to 1.25 | 0.78 to 0.92 | 0.90, 0.90 | 0.82 to 0.89 |
+| size spread (log), build - photo | -0.15 to 0.2 | 0.02 to 0.09 | 0.17, 0.09 | 0.00 to 0.07 |
+| pitch spread, build - photo | -0.2 to 0.1 | -0.08 to 0.06 | -0.01, -0.02 | 0.00 to 0.06 |
+| widest bare circle, build / photo | up to 1.7 | 0.65 to 1.68 | 0.79, 0.96 | 1.06 to 1.62 |
+| rows turned | up to 10 degrees | no rows | no rows | no rows |
+| bare metal, share of the outline, build - photo | -0.175 to 0.175 | -0.01 to 0.15 | 0.07, 0.09 | **0.22, 0.22, 0.23, 0.22** |
+| median bead width, build / photo | 0.7 to 1.4 | not measured | 0.83, 0.83 | 0.90, 0.84, 0.89, 0.84 |
+| result | | 9 of 9 pass | 2 of 2 pass | **4 of 4 fail**, on bare metal alone |
+
+A true copy is the photo's own stones as a person marked them, against the finder's: the finder's error alone. It draws
+stones wider than a person does, so cover and size sit under 1 for a perfect copy. Bare metal of a copy is the photo's own, with
+the stones marked by hand less with the stones found.
+
+**What it fails**, on 6 of those elements with 15 stones or more, damaged on purpose (made up, no reader saw them):
+
+| Damage | How often it fails |
+|---|---|
+| 10, 20, 30 % of the stones gone, here and there | 77 %, 98 %, 100 % |
+| the same, all in one patch | 88 %, 100 %, 100 % |
+| every stone 10, 20, 30 % smaller | 67 %, 100 %, 100 % |
+| every stone 20, 40 % larger | 0 %, 67 % |
+| 30, 60 % more stones, each smaller, same ground | 94 %, 100 % |
+| sizes mixed by 0.15, 0.3 (log) | 12 %, 72 % |
+| stones moved by 0.1, 0.2, 0.3 of their diameter | 11 %, 47 %, 91 % |
+
+(These rates are of the layout numbers alone, measured before bare metal was added.)
+
+**Bare metal.** On the photo a place is bare where the light inside a circle of 0.25 mm changes by less than 0.65 of what it
+changes inside the field's own stones. On the build it is metal within 25 degrees of the skin the stone sits in. Checked on a
+render of one build, both rules agree over 14 outlines: 0.01 apart on the mean, 0.07 at most.
+
+- The photo shows 6 to 13 % bare, our petals 20 and 22 %, our leaves 28 to 33 %.
+- With hand-marked stones on the photo the four leaf fields still fail, by less: 0.20 to 0.21.
+- With the 0.65 set anywhere from 0.55 to 0.75 the leaves of the last round stay at 0.20 to 0.27 and the petals at 0.04 to 0.14.
+  The copies do not: at 0.75 the worst is 0.19 to 0.20, as high as the leaves.
+- The band is thin and was set on the fields it separates: halfway between the worst copy (0.15, with a guessed scale) and the
+  least leaf (0.20), one piece, one reader of three. A second piece with a judged field has yet to test it. No field with too
+  LITTLE bare metal was judged: the low end mirrors the high one.
+- Nothing comes back under 6 px a bead (24 px per mm), where the stones have no contrast (two washed-out white fields) or
+  where over a quarter of the ground is burnt out. A hole or shadow as wide as a bead counts as bare.
+
+**Beads.** The photo does not give their size: the disc finder answers the same for every size from 0.2 to 0.45 mm, and the
+texture of the photo comes out finer than that of our render although its beads measure wider, because a bead mirrors a dark
+spot in a light ring. So measure 6 or more on the photo, rim to rim, and pass them as `beads_px`; without them the line says
+NOT READ. Ours come from the solid. **The reader's "beads too large" is not borne out**: the photo's beads measure 0.32 to 0.35 mm (6 to 10 beads
+an element, each to about 1 px in 12, by the one who built the measure), ours 0.28 to 0.29.
+Ours stand alone on smooth metal, the photo's are packed. No reader stands behind the bead band.
+
+**Fields of other pieces that readers judged** (layout numbers only, as their builders reported them; FAIL marked *):
+
+| Field | Readers | Photo side | count | cover | size | size spread | pitch spread | bare circle |
+|---|---|---|---|---|---|---|---|---|
+| CB04 upper plate | 3 of 3 WRONG | by hand, the builder | 0.57* | 0.61* | 1.05 | 0.14 | 0.26* | 1.37 |
+| CB04 lower plate | 3 of 3 WRONG | by hand, the builder | 1.33 | 0.80 | 0.64* | 0.21* | 0.08 | 1.12 |
+| CB02 head | 3 of 3 WRONG | finder | 0.17* | 0.47* | 1.76* | -0.07 | 0.02 | 2.36* |
+| CB02 lower scales | 3 of 3 WRONG | finder | 0.27* | 0.79 | 1.85* | 0.00 | -0.02 | 1.43 |
+| CB22 collar and point, round 2 | 3 of 3 WRONG | by hand | 0.86 | 1.99* | 1.47* | -0.04 | 0.03 | 1.16 |
+| CB22 collar and point, round 3 | piece passed 2 of 3; stones WEAK | by hand | 1.81* | 3.92* | 1.50* | 0.02 | 0.08 | 0.68 |
+| CB06 side wall | 2 WRONG | by hand | 1.36 | 1.18 | | -0.28* | | |
+| CB06 coil at the mouth | SAME x3 | finder | 0.76 | | 1.30* | | | |
+| CB06 coil at the brow | WEAK, SAME, SAME | by hand | | | fails | fails | | |
+| CB06 forehead | WEAK | finder (passes with hand marks added) | 1.48* | | | | | |
+| CB06 cheeks | WEAK | finder, by hand | FAIL both ways, numbers not given | | | | | |
+| CB06 coil, upper left | WEAK, a bare band | by hand | | fails | fails | fails | | fails |
+
+**Read only the count against hand marks.** CB22's marks were one width per stone typed by eye, and the finder draws
+stones 4 to 29 % wider than a person does, so its size and cover ratios are inflated; set no band from them. That is why
+round 2 read as larger stones while its readers saw smaller ones. Its counts agree with the readers both times: fewer
+in round 2 (0.86, inside the band), much denser in round 3 (1.81). Bare metal in round 3: +0.15, inside the band.
+
+So the failing ends of count, cover, size, both spreads and bare circle now rest on fields that readers refused. They refuse too
+much as well: the last five CB06 fields were passed or graded WEAK. The bands were not widened for them. The CB06
+side wall was refused for bare metal and small stones and fails on size spread alone: a field to try the bare metal measure on,
+not done. CB21 was passed by readers and failed, with stones from another detector: not counted.
+
+**CB06 gives the bare metal measure no second piece.** Its photo has 4.8 px a bead where 6 are needed, so every field reads
+NOT READ, the side wall among them. The band still rests on one piece. Bead width there, from beads 3.5 to 6.5 px wide
+(about 25 % uncertain), failed the forehead at 1.41 although its readers passed it: do not judge beads from under 6 px.
+
+**What else it does not see.** The row bands rest on drawn fields alone. In one round the back petals alone fail (1.52 times
+the stones) while the petals as a whole pass: compare the element a reader would name.
+
+### How far to trust the stone finder (`bench.stones_on_photo`)
+Scored against a hand count by eye on three real photos (the photos and the clicks stay out of the repo). A find counts when
+its middle is within half a stone of a counted one.
+
+| Field | Counted | Found | False |
+|---|---|---|---|
+| petal 1 | 8 | 7 | 0 |
+| petal 2 | 8 | 8 | 0 |
+| leaf | 23 | 23 | 3 |
+| coat on a cheek | 21 | 20 | 0 |
+| coat on a narrow ridge | 6 | 6 | 0 |
+| coat at a grazing angle | 17 | 16 | 4 |
+| white on white, washed out (two fields) | 5 + 6 | refused | - |
+
+94 stones, 80 found, 7 false; without the two refused fields 80 of 83. It needs 15 px a stone.
+
+## A drilled pearl on its peg (`bench.pearls`)
+`p = drilled_pearl(size, at, axis, baroque=0)`: `axis` runs from the metal into the pearl. Cut `p.seat()` from the mount,
+then add `p.peg`; give `p.pearl` as a fill (`fills=(('pearl', p.pearl),)`): it is bought, so it is in the 3DM and the
+pictures and never in the STL. Read the pearl's three sizes on the photo; `seed` picks which way a baroque one swells,
+it does not copy the photo's outline. A pearl that hangs on a bought pin and touches no cast metal cannot be said in
+`Piece`. Test: `engine/bench/test_pearls.py`.

@@ -21,5 +21,8 @@
   "3dm": "/tmp/claude-0/s/927313914559/scratchpad/N7hand/N7.3dm",
   "pdf": "/tmp/claude-0/s/927313914559/scratchpad/N7hand/N7_spec.pdf",
   "manifest": "/tmp/claude-0/s/927313914559/scratchpad/N7hand/N7_manifest.json"
+ },
+ "withdrawn": {
+  "reason": "signed with the claws drawn already closed over the stone, so no setter could put the stone in; bench.claws now hands claws over open: session 13 is signing this piece again"
  }
 }

@@ -270,8 +270,8 @@
    "asiga_pro4k": {
     "answer": "no",
     "why": [
-     "gap 0.12 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)",
-     "V cut 0.08 mm wide at half its depth (0.16 mm at the surface, 91 degrees open) is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     "gap 0.12 mm is under 0.13 mm (2 x the 65 µm pixel)",
+     "V cut 0.08 mm wide at half its depth (0.16 mm at the surface, 91 degrees open) is under 0.13 mm (2 x the 65 µm pixel)"
     ],
     "risks": [],
     "unknown": [
@@ -281,7 +281,7 @@
    "formlabs_form4": {
     "answer": "no",
     "why": [
-     "V cut 0.08 mm wide at half its depth (0.16 mm at the surface, 91 degrees open) is under 0.1 mm (2 x the 50 \u00b5m pixel)"
+     "V cut 0.08 mm wide at half its depth (0.16 mm at the surface, 91 degrees open) is under 0.1 mm (2 x the 50 µm pixel)"
     ],
     "risks": [],
     "unknown": [
@@ -291,8 +291,8 @@
    "formlabs_form3": {
     "answer": "no",
     "why": [
-     "gap 0.12 mm is under 0.17 mm (2 x the 85 \u00b5m pixel)",
-     "V cut 0.08 mm wide at half its depth (0.16 mm at the surface, 91 degrees open) is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+     "gap 0.12 mm is under 0.17 mm (2 x the 85 µm pixel)",
+     "V cut 0.08 mm wide at half its depth (0.16 mm at the surface, 91 degrees open) is under 0.17 mm (2 x the 85 µm pixel)"
     ],
     "risks": [
      "a small spot 0.20 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
@@ -345,7 +345,7 @@
    "asiga_max2_62": {
     "answer": "no",
     "why": [
-     "V cut 0.08 mm wide at half its depth (0.16 mm at the surface, 91 degrees open) is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+     "V cut 0.08 mm wide at half its depth (0.16 mm at the surface, 91 degrees open) is under 0.124 mm (2 x the 62 µm pixel)"
     ],
     "risks": [],
     "unknown": [
@@ -355,8 +355,8 @@
    "b9_core_xl": {
     "answer": "no",
     "why": [
-     "gap 0.12 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)",
-     "V cut 0.08 mm wide at half its depth (0.16 mm at the surface, 91 degrees open) is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     "gap 0.12 mm is under 0.13 mm (2 x the 65 µm pixel)",
+     "V cut 0.08 mm wide at half its depth (0.16 mm at the surface, 91 degrees open) is under 0.13 mm (2 x the 65 µm pixel)"
     ],
     "risks": [],
     "unknown": [
@@ -542,5 +542,17 @@
   }
  },
  "stones": 185,
- "pave_crevices_under_0.13_mm": 7
+ "pave_crevices_under_0.13_mm": 7,
+ "same_piece": false,
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": null,
+  "round": 3,
+  "yes": 0,
+  "of": 3,
+  "same_piece": false,
+  "wrong": null,
+  "weak": null,
+  "worst": "pave (fewer, larger stones in loose clusters, wide bare margins) and head (hard pyramid, not a blunt domed head); scales lack waisted sides"
+ }
 }
