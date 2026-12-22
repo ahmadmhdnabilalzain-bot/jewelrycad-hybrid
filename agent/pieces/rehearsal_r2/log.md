@@ -8,3 +8,11 @@
   tube with an open cut end; striped enamel tail behind; pear pearl drop on a ring under the perch.
 - min 1: no cut stone anywhere on the photo, so no zirconia is set (the order asks zirconia only where cut stones show).
 - min 6: needed pictures; Blender missing after `uv sync` (RULES names only that): ran render/setup.sh.
+- min 4: the job splits by part; no page says how to split a hand build across sessions/agents: wrote frame.py (one frame, `Parts`).
+- min 7: enamel cells: thresholds by hue guessed; first ones cut almost nothing (photo leaves are 0.4 mm). `bench.photo_cells`
+  has a mask for black enamel only (`stripe_mask`), none for coloured enamel: wrote one in feathers.py.
+- min 8: a domed slab over a traced outline (pearl, mount, collar): `bench.prism` rounds edges only; wrote `Pillow` in body.py.
+- min 8: a pearl (baroque, drilled, on its peg): no tool; wrote it from `bench.forms`.
+- min 9: hanging group done by a second agent. Repo gaps it named: flat plate with holes and rounded edge, tapered wire
+  through 3D points, figure-eight link, drilled pearl, a drape whose end link hooks a ring without cutting it.
+- min 9: guessed all depths of the cartouche, chain wire 0.32 / width 1.7, jump ring sizes (not readable from one view).

@@ -289,6 +289,6 @@ def build() -> Parts:
     findings += chain_side("right", "right", RING_RIGHT, CHAIN_RIGHT, -JR_TURN)
     findings += [(f"figure_eight_{i}", mesh_of(figure_eight(*v))) for i, v in enumerate(LINKS_V, 1)]
     findings += [("pearl_pin", mesh_of(pearl_pin()))]
-    return Parts(metal=[mesh_of(cartouche())], cuts=[mesh_of(cell)],
+    return Parts(metal=[mesh_of(cartouche().simplify(0.002))], cuts=[mesh_of(cell)],
                  fills=[("enamel_blue", mesh_of(enamel_ring(length(COLLAR_R)))), ("pearl", mesh_of(pearl()))],
                  findings=findings)
