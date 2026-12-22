@@ -1,0 +1,11 @@
+# rehearsal_r4: clock starts 23:40 UTC (photo on the bench); minute = minutes since then
+
+| Minute | Step / stop | What I needed, what I did instead |
+|---|---|---|
+| 0 | start | read proof_plan/22, RULES, agent/README, METHOD, CHECKLIST, JUDGE, skills |
+| 0 | trap | the photo link answers 302 to another host; `curl` without `-L` saves an empty file |
+| 3 | read (METHOD 1) done | hinged bangle: two beast heads biting a chased ball, scrollwork back, banded joint, 3 red cabochons and 1 empty collet |
+| 5 | camera (METHOD 2) done | `views.fit_views` on 14 named places; misses 0.2 to 1.4 mm |
+| 7 | wrote code a tool should do | no tool for chased ornament on a tube: `relief.py` (strokes on an unrolled sheet) + `body.py`; no bought rough form (a form would have given the beaks and curls) |
+| 8 | closure | an agent writes the hinge and pin clasp on `joints/`; the bench has no closure for a sculpted hollow bangle |
+| 10 | built, first full look (std) | 223 g, 81.3 x 79.9 x 23.7 mm, 12 s build |
