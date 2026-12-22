@@ -6,19 +6,21 @@ from __future__ import annotations
 
 import ast
 import re
-from collections.abc import Iterable
+import reprlib
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 import yaml
 
-from . import vocabulary
+from . import safe_yaml, vocabulary
 from .know import ROOT, words
 
 POOL = ROOT / 'agent/lessons/pool.yaml'
 TEXT_FIELDS = ('what', 'seen', 'cause', 'cure', 'proof', 'element')
 FIELDS = (*TEXT_FIELDS, 'piece', 'pieces', 'checked_by')
 TEST_REF = re.compile(r'(engine/(?:\w+/)*\w+\.py)::(test_\w+)')
+MOST_CHARS = 300                                  # a field says one thing; job files are not trusted
 PIECE_ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}')
 SIZE_WORDS = re.compile(r'\b(big|large|small)\b')        # know.words drops these, but 'too big' is not 'too small'
 PRIVATE = {
@@ -78,7 +80,9 @@ def _private_detail(text: str) -> str | None:
 
 def _check_text(value: object, field: str, at: str) -> str:
     if not isinstance(value, str) or not value.strip():
-        raise LessonError(f'{at}, field {field}: must be text that says something, got {value!r}')
+        raise LessonError(f'{at}, field {field}: must be text that says something, got {reprlib.repr(value)}')
+    if len(value) > MOST_CHARS:
+        raise LessonError(f'{at}, field {field}: {len(value)} characters; at most {MOST_CHARS}')
     private = _private_detail(value)
     if private:
         raise LessonError(f'{at}, field {field}: holds {private}; a lesson carries no customer or order detail')
@@ -106,12 +110,17 @@ def _check_pieces(entry: dict, at: str) -> tuple[str, ...]:
     return _union(ids)
 
 
+def piece_id(name: str, at: str) -> str:
+    """`name` as a piece id, refused as one written in a lessons file would be."""
+    return _check_pieces({'piece': name}, at)[0]
+
+
 def _lesson(entry: object, at: str, where: str) -> Lesson:
     if not isinstance(entry, dict):
         raise LessonError(f'{at}: an entry is a mapping of {", ".join(FIELDS)}')
     for field in entry:
         if field not in FIELDS:
-            raise LessonError(f'{at}, field {field}: no such field; there are {", ".join(FIELDS)}')
+            raise LessonError(f'{at}, field {str(field)[:40]}: no such field; there are {", ".join(FIELDS)}')
     said = {f: _check_text(entry.get(f), f, at) for f in TEXT_FIELDS}
     if not re.search(r'\d', said['proof']):
         raise LessonError(f'{at}, field proof: the measurement that proves it must contain a number')
@@ -127,15 +136,24 @@ def _lesson(entry: object, at: str, where: str) -> Lesson:
 
 
 def read(path: Path) -> list[Lesson]:
-    """The validated lessons of a job's or the pool's file."""
+    """The validated lessons of a job's file, or of any file that is not trusted."""
+    return _read(path, safe_yaml.text_of)
+
+
+def read_pool(path: Path = POOL) -> list[Lesson]:
+    """The pool's lessons. A person keeps the pool, and it grows, so it has no size cap."""
+    return _read(path, lambda p: p.read_text(encoding='utf-8'))
+
+
+def _read(path: Path, text_of: Callable[[Path], str]) -> list[Lesson]:
     path = Path(path).resolve()
     name = path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path.as_posix()
-    text = path.read_text(encoding='utf-8')
     try:
-        root = yaml.compose(text, Loader=yaml.SafeLoader)
-        entries = yaml.safe_load(text)
-    except yaml.YAMLError as error:
-        raise LessonError(f'{name}: not readable as YAML: {error}') from error
+        text = text_of(path)
+        entries = safe_yaml.parse(text)
+        root = yaml.compose(text, Loader=yaml.SafeLoader)        # safe once parsed; only for the line numbers
+    except (OSError, ValueError, RecursionError, KeyError, IndexError, AttributeError, yaml.YAMLError) as error:
+        raise LessonError(f'{name}: {str(error)[:200]}') from error
     if not isinstance(entries, list):
         raise LessonError(f'{name}: must be a list of lessons ([] for a job that taught none)')
     out = []
@@ -145,7 +163,8 @@ def read(path: Path) -> list[Lesson]:
 
 
 def pool() -> list[Lesson]:
-    return read(POOL)
+    """None where the pool is not there: the sandbox of an exam hides it."""
+    return read_pool() if POOL.is_file() else []
 
 
 def for_element(element: str) -> list[Lesson]:

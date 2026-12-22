@@ -20,12 +20,13 @@ from pathlib import Path
 
 import yaml
 
-from . import vocabulary
+from . import safe_yaml, vocabulary
 from .know import ROOT
 
 BRIEF_MAP = ROOT / 'agent/brief_map.yaml'
 OUTSIDE = 'not in the vocabulary'
 ROLES = ('main', 'minor')
+LONGEST_FIELD = 200
 REQUIRED = ('kind', 'worn', 'metal', 'size', 'elements')
 OPTIONAL = ('questions',)
 ELEMENT_REQUIRED = ('name', 'count', 'technique', 'role')
@@ -82,6 +83,13 @@ def _fields(given, required, optional, where: str) -> dict:
     return given
 
 
+def _scalar(value, where: str, field: str) -> str:
+    """One plain line of text: a job's file may not smuggle structure or a long text into a brief or a message."""
+    if not isinstance(value, (str, int, float)) or len(str(value)) > LONGEST_FIELD:
+        raise ReadingError(f'{where}: {field} must be one text of at most {LONGEST_FIELD} characters')
+    return str(value)
+
+
 def _known(name: str, among: dict, extra: tuple, where: str, what: str) -> str:
     if name in among or name in extra:
         return name
@@ -98,19 +106,19 @@ def _whole(value, least: int, where: str, what: str) -> int:
 
 def _element(given, where: str) -> Element:
     f = _fields(given, ELEMENT_REQUIRED, ELEMENT_OPTIONAL, where)
-    name = _known(str(f['name']), vocabulary.parts(), (OUTSIDE,), where, 'part')
+    name = _known(_scalar(f['name'], where, 'name'), vocabulary.parts(), (OUTSIDE,), where, 'part')
     if name == OUTSIDE and not f.get('words'):
         raise ReadingError(f'{where}: an element outside the vocabulary needs `words` saying what it is')
-    technique = _known(str(f['technique']), vocabulary.parts(), (OUTSIDE, *constructions()), where, 'technique')
+    technique = _known(_scalar(f['technique'], where, 'technique'), vocabulary.parts(), (OUTSIDE, *constructions()), where, 'technique')
     if f['role'] not in ROLES:
         raise ReadingError(f'{where}: role must be one of {list(ROLES)}, not {f["role"]!r}')
-    return Element(name, str(f.get('words', '')), _whole(f['count'], 1, where, 'count'), technique, f['role'],
+    return Element(name, _scalar(f.get('words', ''), where, 'words'), _whole(f['count'], 1, where, 'count'), technique, f['role'],
                    _whole(f.get('stones', 0), 0, where, 'stones'))
 
 
 def parse(data, source: str) -> Reading:
     f = _fields(data, REQUIRED, OPTIONAL, source)
-    kind = _known(str(f['kind']), vocabulary.kinds(), tuple(vocabulary.families()), f'{source}: kind', 'kind of piece')
+    kind = _known(_scalar(f['kind'], f'{source}', 'kind'), vocabulary.kinds(), tuple(vocabulary.families()), f'{source}: kind', 'kind of piece')
     if not isinstance(f['elements'], list) or not f['elements']:
         raise ReadingError(f'{source}: elements must be a list with at least one element')
     elements = tuple(_element(e, f'{source}: element {n} ({e.get("name", "?") if isinstance(e, dict) else "?"})')
@@ -118,7 +126,8 @@ def parse(data, source: str) -> Reading:
     questions = f.get('questions') or []
     if not isinstance(questions, list):
         raise ReadingError(f'{source}: questions must be a list')
-    return Reading(kind, str(f['worn']), str(f['metal']), str(f['size']), elements, tuple(str(q) for q in questions))
+    worn, metal, size = (_scalar(f[k], source, k) for k in ('worn', 'metal', 'size'))
+    return Reading(kind, worn, metal, size, elements, tuple(_scalar(q, source, 'a question') for q in questions))
 
 
 # the order's kind is one of checklist.Order.kind; it has no brooch, which is ordered and built as a pendant
@@ -147,7 +156,7 @@ def differences(reading: Reading, order_kind: str, built: tuple, photo_stones: i
 def load(path: Path) -> Reading:
     path = Path(path)
     try:
-        data = yaml.safe_load(path.read_text(encoding='utf-8'))
-    except (OSError, UnicodeError, yaml.YAMLError) as e:
+        data = safe_yaml.load(path)
+    except safe_yaml.Unsafe as e:
         raise ReadingError(f'{path.name}: cannot be read: {e}') from e
     return parse(data, path.name)

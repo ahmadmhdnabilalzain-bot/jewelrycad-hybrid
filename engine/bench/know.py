@@ -235,8 +235,12 @@ def _lesson_facts():
     """The pool of agent/lessons/, one fact a lesson, titled by its element so it is found by it."""
     from . import lessons                                  # lessons reads ROOT from here
     for l in lessons.pool():
+        if any(SEALED.search(p) for p in l.pieces):
+            continue
         status = 'checked' if l.checked else 'seen once'
-        yield Fact('lesson', f'lesson on {l.element} ({status})', f'{l.what}. Cure: {l.cure}. Proof: {l.proof}', l.where)
+        # `about` names the pieces, so the sealed-design and hidden-exam filters see them
+        yield Fact('lesson', f'lesson on {l.element} ({status})', f'{l.what}. Cure: {l.cure}. Proof: {l.proof}', l.where,
+                   ' '.join(l.pieces))
 
 
 @functools.lru_cache(maxsize=1)
@@ -274,7 +278,7 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
     for _, i in sorted(scored):
         fact = facts[i]
         source = fact.where.rsplit(':', 1)[0]
-        if closed and closed.search(f'{fact.where} {fact.title} {fact.text}'):
+        if closed and closed.search(f'{fact.where} {fact.title} {fact.text} {fact.about}'):
             continue
         if per_file[source] >= max(3, limit // 2):        # one long page must not push the others out
             continue

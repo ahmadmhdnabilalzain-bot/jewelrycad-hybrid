@@ -398,6 +398,8 @@ def test_the_brief_comes_from_the_reading_and_a_job_ends_with_its_lessons():
         shop.use('write', {'path': 'reading.yaml', 'text': READING})
         said = shop.use('brief', {})[0]['text']
         assert said.startswith('# Design brief: ring.band') and 'rg230' not in said, said[:300]
+        assert 'characters left out' not in said and '## Gaps' in said                 # the brief is never cut
+        assert 'not a file of the workshop' in refused('read', path='agent/lessons/pool.yaml')     # an exam is on
         assert 'lessons.yaml' in refused('stop', reason='photo', needed='x')
         shop.use('write', {'path': 'lessons.yaml', 'text': '- what: x\n'})
         assert 'lessons.yaml' in refused('stop', reason='photo', needed='x')

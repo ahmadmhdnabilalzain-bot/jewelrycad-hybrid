@@ -133,6 +133,7 @@ class Workshop:
         shop = (ROOT / path).resolve()
         rel = shop.relative_to(ROOT).as_posix() if shop.is_relative_to(ROOT) else ''
         hidden = any(h.lower() in rel.lower() for h in (*CLOSED, *self.hide))
+        hidden = hidden or bool(self.hide) and rel.startswith(LESSONS)     # an exam piece may have taught one
         if rel.split('/')[0] not in READABLE or hidden:
             raise ToolError(f'{path} is not a file of the workshop or of your job folder')
         if not shop.is_file():
@@ -154,7 +155,7 @@ class Workshop:
         if not p.is_file():
             raise ToolError(f'no file {path} in your job folder: write your reading first')
         try:
-            return _text(_cut(brief.brief(reading.load(p), self.hide)))
+            return _text(brief.brief(reading.load(p), self.hide))     # never cut: a lost section is a lost rule
         except reading.ReadingError as e:
             raise ToolError(str(e)) from None
 
@@ -288,7 +289,7 @@ class Workshop:
                  '--tmpfs', '/tmp']
         for p in _programs():
             walls += ['--ro-bind-try', p, p]
-        walls += [x for d in UNSEEN if (ROOT / d).is_dir() for x in ('--tmpfs', str(ROOT / d))]
+        walls += [x for d in (*UNSEEN, *([LESSONS] if self.hide else [])) if (ROOT / d).is_dir() for x in ('--tmpfs', str(ROOT / d))]
         for p in (self.folder, *([writable] if writable else [])):
             walls += ['--bind', str(p), str(p)]
         return [*walls, '--chdir', str(self.folder), '--', *limited]
@@ -301,6 +302,7 @@ TOOL_VARS = ('BLENDER', 'JEWELRY_BPY_PYTHON', 'JEWELRY_FONTS')
 # parts of the workshop a script has no business in: finished pieces and their measurements (the `read` tool shows what may
 # be seen of them), other customers' jobs, history
 UNSEEN = ('analysis', 'agent/pieces', 'jobs', '.git')
+LESSONS = 'agent/lessons'
 
 
 def _programs() -> list[str]:

@@ -156,29 +156,80 @@ def run(*argv: str) -> tuple[int, str, str]:
     return code, out.getvalue(), err.getvalue()
 
 
-def test_collect_is_dry_until_told_to_write_and_promotes_by_a_second_piece():
+def test_collect_never_writes_the_pool_and_merge_promotes_by_a_second_piece():
     with folder() as tmp:
-        pool = write(tmp / 'pool.yaml', [GOOD])
-        write(tmp / 'jobs/a/lessons.yaml', [{**GOOD, 'piece': 'job-2'}])
+        pool, out_file = write(tmp / 'pool.yaml', [GOOD]), tmp / 'collected.yaml'
+        write(tmp / 'jobs/a/lessons.yaml', [GOOD])
         write(tmp / 'jobs/b/bench/lessons.yaml', [{**GOOD, 'cause': 'the wire was thick', 'element': 'chain.cable'}])
         before = pool.read_text(encoding='utf-8')
-        code, out, _ = run('--pool', str(pool), 'collect', str(tmp / 'jobs'))
+        collect = ('--pool', str(pool), 'collect', str(tmp / 'jobs'), '--out', str(out_file))
+        code, out, _ = run(*collect)
         assert code == 0 and 'seen once -> checked' in out and 'new (seen once) chain.cable' in out, out
+        assert not out_file.exists()
+        assert run(*collect, '--write')[0] == 0
         assert pool.read_text(encoding='utf-8') == before
-        assert run('--pool', str(pool), 'collect', str(tmp / 'jobs'), '--write')[0] == 0
-        assert [(x.pieces, x.status) for x in lessons.read(pool)] == [(('job-1', 'job-2'), 'checked'),
-                                                                      (('job-1',), 'seen once')]
-        assert 'would not change' in run('--pool', str(pool), 'collect', str(tmp / 'jobs'))[1]
+        assert [x.pieces for x in lessons.read(out_file)] == [('a',), ('b',)]
+        code, out, _ = run('--pool', str(pool), 'merge', str(out_file))
+        assert code == 0 and 'seen once -> checked' in out and 'new (seen once) chain.cable' in out, out
+        assert [(x.pieces, x.status) for x in lessons.read(pool)] == [(('job-1', 'a'), 'checked'),
+                                                                      (('b',), 'seen once')]
+        assert 'would not change' in run('--pool', str(pool), 'merge', str(out_file))[1]
+        assert run(*collect, '--write')[0] == 0 and lessons.read(out_file) == []
+
+
+def test_collect_refuses_a_file_git_tracks_or_would_take():
+    with folder() as tmp:
+        write(tmp / 'jobs/a/lessons.yaml', [GOOD])
+        for target in (lessons.POOL, ROOT / 'agent/lessons/collected.yaml', ROOT / 'web/app/api/jobs/new.yaml'):
+            before = target.read_bytes() if target.exists() else None
+            code, _, err = run('collect', str(tmp / 'jobs'), '--write', '--out', str(target))
+            assert code == 2 and str(target) in err, (target, err)
+            assert (target.read_bytes() if target.exists() else None) == before
+    assert tool.why_not_out(tool.COLLECTED) is None
+
+
+def test_a_job_file_cannot_name_its_pieces_or_its_test():
+    with folder() as tmp:
+        claims = {k: v for k, v in GOOD.items() if k != 'piece'} | {'pieces': ['x', 'y'], 'checked_by': TEST}
+        write(tmp / 'jobs/job-9/lessons.yaml', [claims])
+        write(tmp / 'jobs/Jane Doe/lessons.yaml', [GOOD])
+        found, bad = tool.read_jobs(tmp / 'jobs')
+        assert [(x.pieces, x.checked_by, x.status) for x in found] == [(('job-9',), None, 'seen once')], found
+        assert len(bad) == 1 and 'opaque' in bad[0], bad
+
+
+def test_hostile_files_are_refused_shortly():
+    hostile = {'alias': b'- &a [x]\n- *a\n', 'large': b'#' * 200_000, 'deep': b'[' * 50_000,
+               'bytes': b'\xff\xfe\x00', 'date': b'- 2026-99-99\n', 'tag': b'- !!bool maybe\n',
+               'long': yaml.safe_dump([{**GOOD, 'what': 'a ' * 5000}]).encode(),
+               'nested': yaml.safe_dump([{**GOOD, 'seen': ['x' * 5000]}]).encode()}
+    with folder() as tmp:
+        for name, raw in hostile.items():
+            (tmp / f'{name}.yaml').write_bytes(raw)
+            try:
+                lessons.read(tmp / f'{name}.yaml')
+            except lessons.LessonError as error:
+                assert f'{name}.yaml' in str(error) and len(str(error)) < 500, str(error)[:600]
+                continue
+            raise AssertionError(f'accepted: {name}')
+
+
+def test_no_job_runs_the_collecting_tool():
+    for path in (ROOT / 'engine/jeweller').rglob('*.py'):
+        text = path.read_text(encoding='utf-8')
+        assert not any(s in text for s in ('tools/lessons', 'tools.lessons', 'tools_lessons')), path
 
 
 def test_a_bad_job_file_is_named_and_fails_the_run():
     with folder() as tmp:
-        pool = write(tmp / 'pool.yaml', [])
+        pool, out_file = write(tmp / 'pool.yaml', []), tmp / 'collected.yaml'
         write(tmp / 'jobs/good/lessons.yaml', [GOOD])
-        write(tmp / 'jobs/broken/lessons.yaml', [{**GOOD, 'proof': 'none'}])
-        code, out, err = run('--pool', str(pool), 'collect', str(tmp / 'jobs'), '--write')
+        broken = write(tmp / 'jobs/broken/lessons.yaml', [{**GOOD, 'proof': 'none'}])
+        code, out, err = run('--pool', str(pool), 'collect', str(tmp / 'jobs'), '--write', '--out', str(out_file))
         assert code == 1 and 'broken/lessons.yaml' in err and 'field proof' in err, err
-        assert len(lessons.read(pool)) == 1, out
+        assert len(lessons.read(out_file)) == 1, out
+        code, _, err = run('--pool', str(pool), 'merge', str(broken))
+        assert code == 1 and 'broken/lessons.yaml' in err and lessons.read(pool) == [], err
         assert run('--pool', str(pool), 'collect', str(tmp / 'nowhere'))[0] == 2
 
 
