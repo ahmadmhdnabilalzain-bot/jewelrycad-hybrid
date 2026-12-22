@@ -1675,9 +1675,9 @@ def step_finish(mesh, base, spec, gems=(), inlays=(), shank_rep=None, target_id=
     return out, rep
 
 
-def step_cast_part(mesh, spec, rec):
+def step_cast_part(mesh, spec, rec, order_mm=None):
     N = _need('nonring', '#208')
-    cp = N.cast_part(mesh, spec, rec)
+    cp = N.cast_part(mesh, spec, rec, order_mm=order_mm)
     return cp, cp.report
 
 
@@ -1721,7 +1721,8 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
         mesh, bought = steps.run('findings', step_line_bracelet, spec, rec, karat, module_name='bracelet')
         keep('findings', mesh)
     else:
-        cp = steps.run('cast_part', step_cast_part, mesh, spec, rec, module_name='nonring')
+        order_mm = ring_size.get('length_mm') if isinstance(ring_size, dict) else None
+        cp = steps.run('cast_part', step_cast_part, mesh, spec, rec, order_mm, module_name='nonring')
         mesh = keep('repair', steps.run('repair', step_repair_part, cp, floor, module_name='nonring'))
         mesh = keep('trim', steps.run('trim', step_trim, mesh, cp.hull, module_name='nonring'))
         mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, False, required=False,
