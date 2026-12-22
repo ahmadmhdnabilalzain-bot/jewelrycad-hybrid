@@ -584,6 +584,9 @@ def test_identical_cad_inputs_skipped(tmp):
             assert len(keys) == len(set(keys)), runs  # every CAD build that ran had different CAD inputs
         else:
             assert not skipped, rep['attempts']
+    # designed without a sketch, and none can be bought any more: the same reading gives the same ring
+    a, b = ({'cad': True, 'glb': None, 'regions': r} for r in (None, ['shank']))
+    assert R.cad_inputs_key(a, {'seed': None}) == R.cad_inputs_key(b, {'seed': None}) != R.cad_inputs_key(a, {'seed': 1})
     assert R.cad_inputs_key({'cad': True, 'glb': None}) is None and R.cad_inputs_key({'glb': glb}) is None
     print(f'identical CAD inputs: {n_skipped} rungs skipped on the CAD path; '
           'the mesh path skips none')
