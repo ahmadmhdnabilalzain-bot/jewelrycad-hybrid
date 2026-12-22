@@ -568,5 +568,64 @@
   "same_piece": false,
   "worst_difference": "the inner band is solid and smooth; the photo has an open wire grid all the way round",
   "also": "bead, rope and petal detail soft and crowded; shank side windows are small round holes, not ladder-like openings"
+ },
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2026-12-22",
+  "round": null,
+  "yes": 0,
+  "of": 3,
+  "same_piece": false,
+  "wrong": [
+   [
+    "Shoulder panel (pointed panel on the side of the head) (WRONG, main)",
+    "Openwork on the side edges of the band (WRONG, minor)",
+    "Inside of the band (WRONG, main)"
+   ],
+   [
+    "Shoulder panel (right side, inside the pointed frame) (WRONG, main)",
+    "Openwork gallery under the head (WRONG, main)",
+    "Openings along the side edge of the band (WRONG, minor)",
+    "Inside of the band (WRONG, main)"
+   ],
+   [
+    "Side shoulder panel (right side, inside the pointed frame) (WRONG, main)",
+    "Pierced side edge of the band (WRONG, minor)",
+    "Inside of the band (WRONG, main)"
+   ]
+  ],
+  "weak": [
+   [
+    "Inner petal rows round the bead cluster (WEAK, main)",
+    "Large outer ring of long petals (WEAK, main)",
+    "Beaded paisley leaves at the shoulder corners (WEAK, main)",
+    "Wire scrolls between the paisley, rosette and edge (WEAK, minor)",
+    "Openwork gallery under the head (WEAK, main)",
+    "Outside of the band (WEAK, minor)"
+   ],
+   [
+    "Centre of the flower: bead cluster with ring of small petals (WEAK, main)",
+    "Pointed collar around the centre (WEAK, main)",
+    "Large outer daisy petals (WEAK, main)",
+    "Beaded paisley drops beside the flower (WEAK, main)",
+    "Small round wheel rosette below the paisley (WEAK, minor)",
+    "Wire scrolls beside the paisley and at the shoulder point (WEAK, minor)",
+    "Rope and bead edging on gallery and band rims (WEAK, minor)"
+   ],
+   [
+    "Central raised flower: bead cluster with petal rings (WEAK, main)",
+    "Large outer ring of radiating petals (WEAK, main)",
+    "Beaded paisley leaves on the shoulders (WEAK, main)",
+    "Small round rosette on the shoulder (WEAK, minor)",
+    "Openwork front gallery under the head (WEAK, main)",
+    "Rope and bead borders along the edges (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "Inside of the band: replace the smooth solid sheet with the open lattice of fine lengthwise wires and cross bars all the way round, bottom included, and open the band's side edges into large, regular, near-rectangular through-windows with thin bars.",
+   "The inside of the band: replace the smooth solid wall and its few slots with a fine open lattice of small rectangular windows across the full width and all the way round, leaving only a narrow seam bar at the bottom.",
+   "Open the band: carry the fine rectangular grid all the way around the inside, including the now solid bottom, and pierce the band's side windows right through. Then rebuild the side shoulder panel with its grooved petal fan, large-bead crescent and curved rope ribs."
+  ],
+  "build": "79b6cd1b9b0c"
  }
 }

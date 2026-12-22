@@ -886,5 +886,66 @@
   "worst_difference": "the head and shoulders are a thin, lumpy, see-through figure, not a solid muscular cat",
   "also": "ears are round knobs, paws and claws melted, rails beside the stones missing, one colour instead of two",
   "version": "the inflated panther, before the head was built from planes"
+ },
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2026-12-22",
+  "round": null,
+  "yes": 0,
+  "of": 3,
+  "same_piece": false,
+  "wrong": [
+   [
+    "panther's head and face (WRONG, main)"
+   ],
+   [
+    "Panther head and face (WRONG, main)"
+   ],
+   [
+    "panther's face (WRONG, main)"
+   ]
+  ],
+  "weak": [
+   [
+    "ears (WEAK, minor)",
+    "body, shoulder and back (WEAK, main)",
+    "front legs (WEAK, main)",
+    "paws with toes and claws (WEAK, main)",
+    "open space under the chest and neck (WEAK, minor)",
+    "engraved crack lines on the rose shoulder (WEAK, main)",
+    "prongs of the stone row (WEAK, minor)",
+    "rose band, lower part (WEAK, main)",
+    "hollow rear end of the white body where it meets the rose band (WEAK, minor)"
+   ],
+   [
+    "Ears (WEAK, minor)",
+    "Body, back and shoulders (WEAK, main)",
+    "Paws and claws (WEAK, main)",
+    "Engraved crack lines on the band between paws and stone row (WEAK, minor)",
+    "Prongs of the stone row (WEAK, minor)",
+    "Raised border above the stone row (WEAK, minor)",
+    "Openings under the neck and chest (WEAK, minor)",
+    "Hollow end of the white body at the right shoulder (WEAK, minor)",
+    "Lower band and its edges (WEAK, minor)"
+   ],
+   [
+    "ears (WEAK, minor)",
+    "panther's body, back and shoulders (WEAK, main)",
+    "forelegs (WEAK, main)",
+    "paws and claws (WEAK, main)",
+    "stone prongs (WEAK, minor)",
+    "raised border above the stones (WEAK, minor)",
+    "crack lines on the rose band under the paws (WEAK, main)",
+    "openings under the chest and behind the head (WEAK, minor)",
+    "hollowed lower end of the white body at the back shoulder (WEAK, minor)",
+    "rose band, lower shank and inside (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "the panther's head: resculpt it from flat facets into a rounded feline head with a heavy scowling brow, slanted deep-set eyes, a broad soft muzzle with nose and mouth line, and curved cheeks and jaw.",
+   "Remodel the panther's head: replace the flat facets and the cut-off cheek plane with rounded feline forms, a heavy brow ridge over deep-set narrowed eyes, a broad soft muzzle with clear nose and mouth line, and full cheeks running into the neck.",
+   "the panther's face - resculpt it from flat facets into a rounded cat head with a heavy brow ridge, deep-set slanted eyes, broad nose bridge, full muzzle and cheeks, and a defined mouth and chin."
+  ],
+  "build": "dc5269d08a38"
  }
 }

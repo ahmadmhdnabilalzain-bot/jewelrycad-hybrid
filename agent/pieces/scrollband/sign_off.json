@@ -409,5 +409,62 @@
   "same_piece": false,
   "passes": "band, rails, repeats, scroll layout, stone places, prong count",
   "worst": "fleur-de-lis and leaf carving: smooth wires where the photo has pointed, veined, cupped leaves"
+ },
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2026-12-22",
+  "round": null,
+  "yes": 0,
+  "of": 3,
+  "same_piece": false,
+  "wrong": [
+   [
+    "Small acanthus leaves inside the scroll pairs (WRONG, main)",
+    "Central palmette between the scroll pairs (WRONG, main)",
+    "Hole behind the stone in the inner wall (WRONG, minor)"
+   ],
+   [
+    "Small leaves inside the scroll pair (WRONG, minor)",
+    "Acanthus leaf tails running from the scrolls toward the stone (WRONG, main)",
+    "Central palmette between the scroll pairs (WRONG, main)",
+    "Small blue stone openings on the inside of the band behind the stones (WRONG, minor)"
+   ],
+   [
+    "central palmette / fleur motif between the two scroll motifs (WRONG, main)",
+    "small blue stone holes on the inside of the band (WRONG, minor)"
+   ]
+  ],
+  "weak": [
+   [
+    "Ring side edge and inner bore (WEAK, minor)",
+    "Large paired C-scrolls (left and right of the palmette) (WEAK, main)",
+    "Feathered leaf tails of the scrolls, towards the stones (WEAK, minor)",
+    "Small beads and drops around the palmette (WEAK, minor)",
+    "Round blue stones on the outside (WEAK, main)",
+    "Four-prong settings (WEAK, main)"
+   ],
+   [
+    "Raised plain rims and the step beside them (WEAK, minor)",
+    "Rim side face and inside of the band (WEAK, minor)",
+    "Paired C-scrolls (heart-shaped scroll motif on each side of the palmette) (WEAK, main)",
+    "Spacing between palmette and scrolls (WEAK, minor)",
+    "Four-prong stone settings (WEAK, minor)"
+   ],
+   [
+    "two plain edge rails (WEAK, main)",
+    "large double-scroll acanthus motif, left of centre, beside the front stone (WEAK, main)",
+    "second double-scroll motif, right of centre, mirrored toward the rear stone (WEAK, main)",
+    "continuation of the ornament below the front stone at the lower left edge (WEAK, minor)",
+    "round blue stones set in the channel between the scroll motifs (WEAK, main)",
+    "four-prong settings (WEAK, main)",
+    "inner surface of the band (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "Remodel the central palmette: remove the straight rod through it and carve separate pointed top leaves, fanned ribbed side petals, curled volutes with a central knot and a pointed leaf finial at the bottom; then give the leaflets inside the scroll pairs the same separate, crisp tips.",
+   "Remodel the central palmette: remove the straight rod through it and sculpt full pointed leaves at the top, layered petals at the sides, a small tie in the centre and a pointed leaf at the bottom.",
+   "the central palmette motif: remove the straight rod through its middle and the stick-like fan, and model separate pointed hollowed leaves in the upper fan, a small cross-band at the middle, layered curled side leaves and a pointed leaf bud at the lower end."
+  ],
+  "build": "90c88fe67138"
  }
 }
