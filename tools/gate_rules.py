@@ -35,6 +35,8 @@ TRAINING_PAIR_IDS = tuple("""
     pavedome r46 rg112 rg154 rg158 rg168 rg173 rg180 rg188 rg190 rg193 rg230 ring008 ring021 scrollband stark
     sunflower
 """.split())
+# what the app sells (web/lib/types.ts PIECE_TYPES): the fresh set holds at least one design of each
+PIECES = ('ring', 'bracelet', 'bangle', 'necklace', 'pendant', 'earrings')
 HOLDOUT_IDS = ('H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7')
 
 

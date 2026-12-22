@@ -63,7 +63,6 @@ READINGS = {'understanding': ROOT / 'analysis' / 'understanding' / 'readings.jso
 RING_SIZE = {'us': 7}           # the benchmark order: US 7, 18k, recommended weight (the most common order)
 KARAT, WEIGHT = 18, 'recommended'
 MIN_FRESH = 15                  # part B (LAUNCH_GATE.md §1): the set file can ask for more, never for fewer
-MIN_FRESH_PIECES = 3            # and at least this many piece types
 JOB_FILES = ('result.json', 'job')  # what marks a folder as the output of an earlier `run`
 
 
@@ -103,9 +102,12 @@ def fresh_problems(fresh: dict, benchmark_ids: set[str]) -> list[str]:
     out = []
     if len(designs) < need:
         out.append(f'{len(designs)} of {need} designs')
-    pieces = {(d.get('piece') or piece_of(d.get('blocks') or [])).split('.')[0] for d in designs}
-    if len(pieces) < MIN_FRESH_PIECES:
-        out.append(f'{len(pieces)} of {MIN_FRESH_PIECES} piece types')
+    unknown = [f"{d['id']} ({d.get('piece')})" for d in designs if d.get('piece') not in GR.PIECES]
+    if unknown:
+        out.append(f'unknown piece: {", ".join(unknown)}')
+    untested = [p for p in GR.PIECES if p not in {d.get('piece') for d in designs}]
+    if untested:
+        out.append(f'no design of these pieces: {", ".join(untested)}')
     frozen = fresh.get('frozen_at')
     if not frozen:
         out.append('frozen_at is empty: the set is assembled only after the engine freeze')

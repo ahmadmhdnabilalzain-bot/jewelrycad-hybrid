@@ -3,6 +3,7 @@ results count; the one-hour limit; the child process of the in-session runner)."
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -253,6 +254,11 @@ def test_a_development_run_does_not_use_up_the_fresh_set(tmp):
     assert [d['id'] for d in dev['designs']] == [d['id'] for d in pl['designs'] if d['part'] == 'A']
     res = report(tmp, dev)
     assert res['verdict'] == Verdict.INCOMPLETE and 'development run' in ' '.join(res['incomplete']), res['incomplete']
+
+
+def test_the_gate_tests_every_piece_the_app_sells():
+    sold = re.search(r'PIECE_TYPES = \[(.*?)\]', (GR.ROOT / 'web' / 'lib' / 'types.ts').read_text()).group(1)
+    assert set(re.findall(r'"(\w+)"', sold)) - {'auto'} == set(GR.PIECES)
 
 
 def test_live_conditions():

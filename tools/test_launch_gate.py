@@ -158,9 +158,8 @@ def test_run_and_report(tmp):
 def test_fresh_set_rules():
     head = G.GR.identity().engine_sha
     sources = G._yaml(G.SOURCES)['sources']
-    kinds = ['piece.ring', 'piece.pendant', 'piece.earring']
     good = {'min_designs': 15, 'frozen_at': head, 'designs': [
-        {'id': f'F{i:02d}', 'blocks': [kinds[i % 3]], 'photo_sha256': f'{i:064d}',
+        {'id': f'F{i:02d}', 'piece': G.GR.PIECES[i % len(G.GR.PIECES)], 'photo_sha256': f'{i:064d}',
          'glb_sha256': f'{i:063d}a'} for i in range(15)]}
     assert G.fresh_problems(good, {'CB01'}) == []
 
@@ -170,7 +169,11 @@ def test_fresh_set_rules():
         return ' | '.join(G.fresh_problems(f | {'designs': [f['designs'][0] | d0] + f['designs'][1:]}, {'CB01'}))
     assert '14 of 15' in problems(designs=good['designs'][:14])
     assert '14 of 15' in problems(designs=good['designs'][:14], min_designs=3)  # the file cannot lower the minimum
-    assert 'piece types' in problems(designs=[d | {'blocks': ['piece.ring']} for d in good['designs']])
+    for piece in G.GR.PIECES:  # the product is any jewelry: a kind of piece that nobody tested cannot launch
+        others = [d if d['piece'] != piece else d | {'piece': next(p for p in G.GR.PIECES if p != piece)} for d in good['designs']]
+        assert f'no design of these pieces: {piece}' in problems(designs=others), piece
+    assert 'unknown piece: F00 (brooch)' in problems(first={'piece': 'brooch'})
+    assert 'unknown piece: F00 (None)' in problems(first={'piece': None})
     assert 'frozen_at is empty' in problems(frozen_at=None)
     assert 'not in the history' in problems(frozen_at='0' * 40)
     assert 'ids already used: CB01' in problems(first={'id': 'CB01'})
