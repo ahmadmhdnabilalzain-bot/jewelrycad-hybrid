@@ -30,3 +30,4 @@
 | 140 | bench.hoop_closure tried | passes its swing check with the disc relieved; knuckles show in the photo's view, other end falls apart. Kept the hand-drawn post, unproven. My first sweep solid had 9.6 M faces and was killed for memory |
 | 155 | delivered files read again | 1 of 3, not passed (round 3's 2 of 3 was the build with 0.10 mm slits). Recorded in sign_off.json by bench.judging.record |
 | 185 | bench/repeats.py built and run on rounds 1-3 | names the missing neck row on every build; round 3 is flagged at the neck only. Its limits were set on these builds, so it is not proven on another piece |
+| 225 | round 4: hoop closed, ear post, neck row placed from rows.json, no slit filling | castable both weights first time (under 9 minutes, both in parallel); three readers 2 of 3 on the delivered files |
