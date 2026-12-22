@@ -196,8 +196,8 @@ def _halo(p: dict, L: float, W: float, karat: int, name: str) -> Part:
 
 
 def _setting(p: dict, asm: Assembly, karat: int, name: str) -> list:
-    """The centre stone's head on the body's face, its foot SETTING_SINK_MM into the metal: at the point a named form
-    gives for a stone (a key's bow), else at the body's centre."""
+    """The centre stone's head on the body's face, its foot SETTING_SINK_MM into the metal, never down to the back of a
+    thin body (V02: a 0.3 lattice wire): at the point a named form gives for a stone (a key's bow), else the centre."""
     from cad import heads as H
     body = CP.union(asm)
     form = asm.parts[0].meta
@@ -215,7 +215,8 @@ def _setting(p: dict, asm: Assembly, karat: int, name: str) -> list:
     parts = _head_parts(p, karat, name)
     lo = min(CP.robust_manifold(q.shape).bounding_box()[2] for q in parts)
     M = np.eye(4)
-    M[:3, 3] = [x, y, under.bounding_box()[5] - SETTING_SINK_MM - lo]
+    back, face = under.bounding_box()[2], under.bounding_box()[5]
+    M[:3, 3] = [x, y, max(face - SETTING_SINK_MM, back + PD.HEAD_BACK_CLEAR_MM) - lo]
     return [H.place(q, M) for q in parts]
 
 
