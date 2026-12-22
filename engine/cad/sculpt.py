@@ -81,10 +81,10 @@ MAX_VOXELS = 60_000_000
 GAP_MM = 0.3              # optional closing of gaps narrower than this (CONVENTIONS §7.5); off by default: the
                           # closing also fills concave grooves (+8 % metal on the mermaid) and the cage bridges
                           # slits finer than CAGE_MM by itself
-CAGE_MM = 0.40            # control cage edge: the form is fitted at this scale, finer detail is relief
+CAGE_MM = 0.20            # control cage edge: 0.4 mm lost every bead, strand and pave seat of a ring figure
 FINAL_EDGE_MM = 0.05      # delivered edge length: a 0.25 mm feature spans ≥ 5 edges; chord ≪ 0.005 mm on R ≥ 1
 CREASE_DEG = 38.0         # cage dihedral above this: a feature curve
-CREASE_SHARPNESS = 3.0     # sharp through the delivered level (cage 0.4 → 0.05 mm): a crisp CAD edge
+CREASE_SHARPNESS = 3.0     # sharp through the delivered level (cage 0.2 → 0.05 mm): a crisp CAD edge
 CREASE_RATIO = 2.5        # ... and turn this many times more than the other edges of its faces
 FLANK_R = 0.5             # reference flanks are read within this radius of a cage edge
 FLANK_DEG = 50.0          # ... and must meet at more than this
@@ -96,11 +96,17 @@ FLANK_CAGE_DEG = 20.0     # cage edges turning less than this are never creases
 MIN_CHAIN = 5             # short crease runs are lumps, not feature curves
 MIN_FEATURE_MM = 0.25     # CONVENTIONS §4: the finest feature designers ship and casting holds
 FIT_ITERS = 4
-FAIR = 0.3                # fairness weight (relative to the data term): 0.08 keeps more of Tripo's lumps, 0.4 rounds
-                          # small forms (the bench panther, analysis/SCULPT_CAD.md)
+FAIR = 0.05               # fairness weight (relative to the data term): 0.3 kept 0 % of 0.14 mm beading on the
+                          # test slab, 0.05 keeps half; the noise floor is test_fit_denoises
 ZONE_FAIR = 250.0         # fairness multiplier under a relief / plain zone: a smooth base (Tripo's lumps gone)
 ZONE_CLOSE_MM = 1.2       # holes and pits narrower than this are closed under a zone
 ANALYSIS_FAIR = 2.0       # the relief is read against a fit this fair (the form at ~1 mm)
+MIN_WALL_MM = 0.5         # thinnest sheet or wire delivered (CONVENTIONS §4 figure shell 0.45–0.6; castability
+                          # fails a structural wall below 0.18)
+CLASSIFY_SIMPLIFY_MM = 0.02  # the copy the back opening labels its faces on: the labels only need 0.02 mm
+OPEN_BACK_VOXELS = 10e6      # back-opening grid: lighten meshes the cavity in Python; 27 M voxels took 9 min (CB05)
+CUT_SEGMENTS = 1440       # facets of the exact finger hole: sag 0.02 µm at Ø 20
+MAX_VOLUME_DRIFT = 0.10   # delivered volume against the clean reference volume
 
 
 # =================================================================================================================
@@ -296,10 +302,76 @@ def _pitch_for(mesh: trimesh.Trimesh, pitch: float) -> float:
     return max(pitch, (vol / MAX_VOXELS) ** (1 / 3))
 
 
-def clean_volume(mesh: trimesh.Trimesh, pitch: float = PITCH_MM, gap: float = 0.0, plane=None, close=()):
+def thicken(sdf: np.ndarray, surface: trimesh.Trimesh, origin, pitch: float, floor: float):
+    """Grow the sheets and wires thinner than `floor` to it. A surface vertex is thin when marching straight into
+    the metal leaves it again before `floor` (a convex edge does not: the march goes into the body). A ball of the
+    floor's diameter is then added at the middle of that chord. `surface`: in grid coordinates, sdf's zero set.
+    Returns (sdf, number of thin vertices)."""
+    V = np.asarray(surface.vertices)
+    N = np.asarray(surface.vertex_normals)
+    step = 0.5 * pitch
+    alive = np.arange(len(V))
+    mids, thin_n = [], 0
+    for k in range(1, int(math.ceil(floor / step)) + 1):
+        depth = k * step
+        ijk = ((V[alive] - N[alive] * depth - origin) / pitch).T
+        out = ndimage.map_coordinates(sdf, ijk, order=1, mode="nearest") > 0
+        # a chord of up to two voxels is a marching-cubes facet at a corner, not a sheet: the grid cannot hold one
+        if depth > 2 * pitch and out.any():
+            hit = alive[out]
+            mids.append(V[hit] - N[hit] * (0.5 * depth))
+            thin_n += len(hit)
+        alive = alive[~out]
+    if not mids:
+        return sdf, 0
+    ijk = np.round((np.vstack(mids) - origin) / pitch).astype(int)
+    ijk = np.clip(ijk, 0, np.asarray(sdf.shape) - 1)
+    seeds = np.ones(sdf.shape, bool)
+    seeds[tuple(ijk.T)] = False
+    ball = (ndimage.distance_transform_edt(seeds) * pitch - 0.5 * floor).astype(np.float32)
+    return np.minimum(sdf, ball), thin_n
+
+
+def _outside_region(sdf: np.ndarray, origin, pitch: float, to_model: np.ndarray, where) -> np.ndarray:
+    """The solid cut to the region `where` keeps: metal outside it becomes empty, so the cut face is closed."""
+    idx = np.argwhere(sdf < 0.5 * pitch)
+    pts = np.c_[origin + idx * pitch, np.ones(len(idx))] @ to_model.T
+    drop = idx[~np.asarray(where(pts[:, :3]), bool)]
+    sdf[tuple(drop.T)] = pitch
+    return sdf
+
+
+def _line_hole(sdf: np.ndarray, origin, pitch: float, to_model: np.ndarray, radius: float, floor: float):
+    """Keep a `floor` wall round the finger hole (radius about Y). Wherever the sketch has metal against the hole,
+    cutting it exactly would otherwise leave a membrane under any hollow that sits closer than the floor. Openings
+    that reach the hole in the sketch stay open. Returns (sdf, number of voxels filled)."""
+    ix, iy, iz = np.indices(sdf.shape, sparse=True)
+    to_grid = np.linalg.inv(to_model)
+    frame = to_model[:3, :3]
+    # model coordinates of every voxel, one axis at a time (a full (n, 3) array would be a few GB)
+    grid = [origin[0] + ix * pitch, origin[1] + iy * pitch, origin[2] + iz * pitch]
+    X, Y, Z = (sum((frame[a, b] * grid[b]).astype(np.float32) for b in range(3)) + np.float32(to_model[a, 3])
+               for a in range(3))
+    r = np.hypot(X, Z)
+    shell = np.nonzero((r >= radius - pitch) & (r < radius + floor))
+    foot = np.c_[X[shell], Y[shell], Z[shell]].astype(float)
+    foot[:, [0, 2]] *= ((radius + pitch) / np.maximum(r[shell], 1e-6))[:, None]
+    ijk = ((np.c_[foot, np.ones(len(foot))] @ to_grid.T)[:, :3] - origin) / pitch
+    held = ndimage.map_coordinates(sdf, ijk.T, order=1, mode="nearest") < 0
+    idx = tuple(a[held] for a in shell)
+    liner = np.maximum(radius - pitch - r[idx], r[idx] - (radius + floor))
+    added = int(np.count_nonzero((sdf[idx] > 0) & (liner < 0)))
+    sdf[idx] = np.minimum(sdf[idx], liner)
+    return sdf, added
+
+
+def clean_volume(mesh: trimesh.Trimesh, pitch: float = PITCH_MM, gap: float = 0.0, plane=None, close=(),
+                 region=None, floor: float = 0.0, hole_radius: float | None = None):
     """The reference as a clean closed surface: signed distance on a grid (engine/symmetry._sdf: parity inside test,
     exact distances in a band of 2 voxels), gaps narrower than `gap` closed, mirrored and averaged across `plane`
-    (a symmetry.Plane) when given, meshed by marching cubes, specks dropped. Returns (trimesh, info)."""
+    (a symmetry.Plane) when given, cut to `region` (callable(points) → bool), a `floor` wall kept round the finger
+    hole of `hole_radius` (about Y), walls thinner than `floor` grown to it,
+    meshed by marching cubes, specks dropped. Returns (trimesh, info)."""
     from skimage.measure import marching_cubes
     Sy = _engine("symmetry")
     m = mesh.copy()
@@ -309,7 +381,7 @@ def clean_volume(mesh: trimesh.Trimesh, pitch: float = PITCH_MM, gap: float = 0.
         m.apply_transform(T)
     pitch = _pitch_for(m, pitch)
     g_max = max([gap] + [g for _, g in close])
-    sdf, origin = Sy._sdf(m, pitch, pad=max(3, int(math.ceil(g_max / pitch)) + 3))
+    sdf, origin = Sy._sdf(m, pitch, pad=int(math.ceil(max(g_max, floor) / pitch)) + 3)
     if plane is not None:
         sdf = 0.5 * (sdf + sdf[::-1])
     closed_n = 0
@@ -334,6 +406,17 @@ def clean_volume(mesh: trimesh.Trimesh, pitch: float = PITCH_MM, gap: float = 0.
             c = np.where(grown, r - d_out, np.inf).astype(np.float32)
             sdf = np.where(near, np.minimum(sdf, c), sdf).astype(np.float32)
         del grown, d_out, add
+    if region is not None:
+        sdf = _outside_region(sdf, origin, pitch, Tinv, region)
+    thin_n = lined_n = 0
+    if floor > 0 and hole_radius:
+        sdf, lined_n = _line_hole(sdf, origin, pitch, Tinv, hole_radius, floor)
+    if floor > 0:
+        v, f, _, _ = marching_cubes(sdf, 0.0, spacing=(pitch, pitch, pitch))
+        skin = trimesh.Trimesh(v + origin, f, process=False)
+        if skin.volume < 0:  # the march below needs outward normals
+            skin.invert()
+        sdf, thin_n = thicken(sdf, skin, origin, pitch, floor)
     sdf[np.abs(sdf) < 1e-4 * pitch] = 1e-4 * pitch
     v, f, _, _ = marching_cubes(sdf, 0.0, spacing=(pitch, pitch, pitch))
     out = trimesh.Trimesh(v + origin, f[:, ::-1], process=True)
@@ -350,7 +433,8 @@ def clean_volume(mesh: trimesh.Trimesh, pitch: float = PITCH_MM, gap: float = 0.
         return ndimage.map_coordinates(sdf, ijk, order=1, mode="constant", cval=1.0) < 0
 
     return out, {"pitch_mm": round(pitch, 4), "gap_voxels_closed": closed_n, "mirrored": plane is not None,
-                 "faces": len(out.faces), "inside": inside}
+                 "thin_vertices": thin_n,
+                 "hole_liner_voxels": lined_n, "faces": len(out.faces), "inside": inside}
 
 
 def _vertex_normals(V, F_tri):
@@ -362,8 +446,8 @@ def _vertex_normals(V, F_tri):
 
 
 def decimate(mesh: trimesh.Trimesh, edge_mm: float = CAGE_MM):
-    """Quadric decimation to a cage of mean edge ≈ edge_mm (equilateral triangles: area √3/4 · e² each). Quadric
-    error metrics keep vertices on the form's edges and corners, where the cage needs them."""
+    """Quadric decimation to a closed manifold cage of mean edge ≈ edge_mm (equilateral triangles: area √3/4 · e²
+    each). Quadric error metrics keep vertices on the form's edges and corners, where the cage needs them."""
     import fast_simplification as fs
     target = max(200, int(mesh.area / (math.sqrt(3) / 4 * edge_mm ** 2)))
     red = 1.0 - min(1.0, target / len(mesh.faces))
@@ -371,8 +455,10 @@ def decimate(mesh: trimesh.Trimesh, edge_mm: float = CAGE_MM):
     out = trimesh.Trimesh(np.asarray(V, float), np.asarray(F), process=True)
     out.remove_unreferenced_vertices()
     V, F = split_pinches(np.asarray(out.vertices), np.asarray(out.faces))
-    if not is_closed_manifold(np.c_[F, -np.ones(len(F), np.int64)]):
-        raise ValueError("quadric decimation did not give a closed manifold cage")
+    u, cnt = _edge_counts(F)
+    if np.any(cnt != 2):
+        raise ValueError(f"cage: {int(np.sum(cnt != 2))} of {len(u)} edges are not shared by two faces after "
+                         "quadric decimation")
     return trimesh.Trimesh(V, F, process=False)
 
 
@@ -382,48 +468,81 @@ def _edge_counts(F):
     return u, cnt
 
 
-def _split_fans(V: list, F: np.ndarray, v: int, ecount: dict) -> bool:
-    """Give vertex v one copy per fan of its faces connected through its manifold (2-face) edges."""
+def _pair_faces(V, F: np.ndarray) -> list:
+    """Per undirected edge, the half-edges (face, corner) paired two by two, opposite directions together. Where a
+    collapse put four or more faces on one edge, faces that are neighbours in angle around it are paired."""
+    halves: dict = {}
+    for f, face in enumerate(F.tolist()):
+        for k in range(3):
+            u, w = face[k], face[(k + 1) % 3]
+            halves.setdefault((min(u, w), max(u, w)), []).append((f, k, u < w))
+    pairs = []
+    for (a, b), hs in halves.items():
+        if len(hs) == 2:
+            pairs.append(((a, b), hs[0], hs[1]))
+            continue
+        axis = V[b] - V[a]
+        axis = axis / (np.linalg.norm(axis) + 1e-12)
+        e1 = np.cross(axis, np.eye(3)[np.argmin(np.abs(axis))])
+        e1 /= np.linalg.norm(e1) + 1e-12
+        e2 = np.cross(axis, e1)
+        apex = np.array([V[F[f][(k + 2) % 3]] - V[a] for f, k, _ in hs])
+        ring = [hs[i] for i in np.argsort(np.arctan2(apex @ e2, apex @ e1))]
+        while ring:
+            n = len(ring)
+            i = next((i for i in range(n) if ring[i][2] and not ring[(i + 1) % n][2]), None)
+            if i is None:
+                raise ValueError(f"cage: the faces on edge {(a, b)} are not oriented as a solid's ({len(hs)} faces)")
+            j = (i + 1) % n
+            pairs.append(((a, b), ring[i], ring[j]))
+            ring = [h for t, h in enumerate(ring) if t not in (i, j)]
+    return pairs
+
+
+def _weld_corners(F: np.ndarray, pairs: list, V: np.ndarray):
+    """Vertices rebuilt from the pairing: face corners joined across a paired edge are one vertex, so a vertex where
+    two sheets only touch gets one copy per sheet."""
     from scipy.sparse.csgraph import connected_components
-    fs_ = np.nonzero((F == v).any(1))[0]
-    idx = {f: i for i, f in enumerate(fs_)}
-    by_edge = {}
-    for f in fs_:
-        for w in F[f]:
-            if w != v and ecount.get((min(v, w), max(v, w)), 0) == 2:
-                by_edge.setdefault((min(v, w), max(v, w)), []).append(idx[f])
-    pairs = [fl for fl in by_edge.values() if len(fl) == 2]
-    g = sp.coo_matrix((np.ones(len(pairs)), ([p[0] for p in pairs], [p[1] for p in pairs])),
-                      shape=(len(fs_), len(fs_)))
-    nc, lab = connected_components(g, directed=False)
-    for comp in range(1, nc):
-        V.append(V[v])
-        for f in fs_[lab == comp]:
-            F[f][F[f] == v] = len(V) - 1
-    return nc > 1
+    rows, cols = [], []
+    for _, (f, k, _), (g, m, _) in pairs:
+        rows += [3 * f + k, 3 * f + (k + 1) % 3]
+        cols += [3 * g + (m + 1) % 3, 3 * g + m]
+    n = F.size
+    graph = sp.coo_matrix((np.ones(len(rows)), (rows, cols)), shape=(n, n))
+    count, label = connected_components(graph, directed=False)
+    newV = np.zeros((count, 3))
+    newV[label] = V[F.ravel()]
+    return newV, label.reshape(F.shape)
 
 
 def split_pinches(V: np.ndarray, F: np.ndarray):
-    """A collapse can pinch two sheets of a thin neck onto one edge (4 faces on it). One end of such an edge is
-    split into one copy per fan (faces connected through its manifold edges), which makes every edge two-faced;
-    then the other end, now a bowtie, is split the same way. The sheets touch but are separate; the fit pulls them
-    apart."""
-    F = F.copy()
-    Vl = list(np.asarray(V, float))
-    touched = set()
-    for _ in range(64):
+    """A collapse can press two sheets of a thin wall onto one edge (four faces on it). The faces are paired by angle
+    and the vertices rebuilt from the pairs, so the sheets touch but are separate and the fit pulls them apart.
+    Where both pairs still share both end vertices, one pair gets its own midpoint. Every edge ends with two faces."""
+    V, F = np.asarray(V, float), np.asarray(F, np.int64).copy()
+    for _ in range(8):
+        V, F = _weld_corners(F, _pair_faces(V, F), V)
         u, cnt = _edge_counts(F)
-        bad = u[cnt > 2]
-        if len(bad) == 0:
+        if not np.any(cnt > 2):
             break
-        ecount = {(int(a), int(b)): int(c) for (a, b), c in zip(u, cnt)}
-        _split_fans(Vl, F, int(bad[0, 0]), ecount)
-        touched.update(int(x) for x in bad[0])
-    u, cnt = _edge_counts(F)
-    ecount = {(int(a), int(b)): int(c) for (a, b), c in zip(u, cnt)}
-    for v in sorted(touched):
-        _split_fans(Vl, F, v, ecount)
-    return np.asarray(Vl), F
+        V, F = list(V), list(F.tolist())
+        done: set = set()
+        for a, b in u[cnt > 2].tolist():
+            on = [(f, k) for f, face in enumerate(F) for k in range(3)
+                  if {face[k], face[(k + 1) % 3]} == {a, b}]
+            first = next(h for h in on if F[h[0]][h[1]] == a)
+            second = next(h for h in on if F[h[0]][h[1]] == b)
+            if {first[0], second[0]} & done:
+                continue
+            V.append(0.5 * (V[a] + V[b]))
+            mid = len(V) - 1
+            for f, k in (first, second):
+                x, y, z = (F[f][(k + i) % 3] for i in range(3))
+                F[f] = [x, mid, z]
+                F.append([mid, y, z])
+                done.add(f)
+        V, F = np.asarray(V, float), np.asarray(F, np.int64)
+    return V, F
 
 
 def is_closed_manifold(F: np.ndarray) -> bool:
@@ -697,7 +816,8 @@ def feature_targets(V, ref_pts, ref_n, tree, radius: float = FLANK_R, min_deg: f
             continue
         P, nn = ref_pts[ids], ref_n[ids]
         f = _two_flanks(P, nn, tc)
-        if f is None or (f[0] @ f[1]) >= cos_min:
+        # near-opposite flanks are the two sides of a thin sheet: their planes never meet, there is no feature line
+        if f is None or not -0.999 < (f[0] @ f[1]) < cos_min:
             continue
         a, b, lab = f
         da, db = np.median(P[lab] @ a), np.median(P[~lab] @ b)
@@ -1070,13 +1190,13 @@ def _tube(pts, nrm, rad, sides, cap_rings):
 SCALE_R = 0.8   # scale radius / centre spacing: neighbours overlap, so each scale shows as a crescent
 
 
-def scale_rims(V, Vn, mask, pitch: float, along, seed: int = 0, keep=None):
+def scale_rims(V, Vn, mask, pitch: float, along, seed: int = 0, keep=None, tree=None):
     """The visible rim arcs of imbricated scales on the surface (V, Vn) inside mask: evenly spaced centres (Lloyd),
     each scale a disk of radius SCALE_R·pitch in its tangent plane (overlapping its neighbours by half); an arc point is visible unless a scale further
     along the flow covers it. Returns (polylines [(points, normals)], centres, dish height per vertex 0..1).
     keep(points) → bool clips the arcs (e.g. to where the zone has fully faded in)."""
     idx = np.nonzero(mask)[0]
-    tree = cKDTree(V)
+    tree = tree or cKDTree(V)
     C = lloyd_centres(V[idx], pitch, seed=seed)
     _, ci = tree.query(C, workers=-1)
     Cn, Ct = Vn[ci], along[ci]
@@ -1199,13 +1319,16 @@ def _flow_on(V_target, V_src, dirs):
 
 def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str | list = "none",
                 cage_mm: float = CAGE_MM, final_edge: float = FINAL_EDGE_MM, pitch: float = PITCH_MM,
-                ring: bool = True, seed: int = 0, fair: float = FAIR):
+                ring: bool = True, seed: int = 0, fair: float = FAIR, where=None, bore_mm: float | None = None,
+                min_wall: float = MIN_WALL_MM, bodies: int = 1):
     """The reference (mm, FRAME) → a clean jewelry-grade surface. Returns (trimesh, report).
     symmetry: 'mirror' makes the piece exactly mirror-symmetric across the reference's best plane.
     relief: a list of zones from the plan (cad.intent / cad.fit): {kind: scales|strands|hair|feathers,
     where: callable(points) -> bool, pitch, depth, direction: callable(points) -> (n, 3) (optional; default the form's
     flow)}; the base under each zone is faired smooth and the relief regenerated on it. 'none' (default): the clean
-    polished form. 'auto': also read the relief the reference carries and report it in `relief_suggested`; it is
+    polished form. where: callable(points) → bool keeps only that part of the reference, closed at the cut.
+    bore_mm: the finger hole, cut as an exact cylinder along Y. min_wall: thinner sheets and wires are grown to it.
+    bodies: how many separate pieces the design has (2 for a pair). 'auto': also read the relief the reference carries and report it in `relief_suggested`; it is
     NOT applied, because where scales, hair or plain polish go is design intent, and Tripo's lumpy form reads as
     relief almost everywhere (the mermaid: 1285 of 2186 mm²)."""
     t0 = time.time()
@@ -1221,10 +1344,13 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
         rep["mirror_plane"] = {"name": name, "match": round(float(plane.match), 3)}
     zones = relief if isinstance(relief, (list, tuple)) else []
     close = [(z["where"], z.get("close", ZONE_CLOSE_MM)) for z in zones]
-    clean, cinfo = clean_volume(ref, pitch=pitch, plane=plane, close=close)
+    clean, cinfo = clean_volume(ref, pitch=pitch, plane=plane, close=close, region=where, floor=min_wall,
+                                hole_radius=bore_mm / 2 if bore_mm else None)
     inside = cinfo.pop("inside")
     stage("clean_volume", **cinfo)
-    P, N = _sample(ref, 0.03, seed)
+    # the fit's targets are the clean volume, not the raw sketch: it carries the closed cut, the thickened walls,
+    # the closed pits and the mirroring, none of which the sketch has
+    P, N = _sample(clean, 0.03, seed)
     tree = cKDTree(P)
     cage = decimate(clean, cage_mm)
     # relaxation evens the triangles but would slide the vertices QEM put on the form's edges off them, onto one
@@ -1284,6 +1410,7 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
     stage("subdivide", levels=L, faces=len(T))
     if zones:
         A = mesh_adjacency(T, len(V))
+        base_tree = cKDTree(V)  # the fitted surface before any relief: one tree for every zone
         flow_dirs = _flow_on(V, cv, flow[0])
         zl, zones_out = [], []
         wire_lines: list = []
@@ -1306,8 +1433,8 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
             if kind == "plain":  # a smooth polished base, nothing added
                 continue
             if kind == "scales":  # rims as swept wire + a shallow dish per scale
-                ln, cen, dish = scale_rims(V, Vn, m, pz, along, seed, keep=lambda Q, f=fade: f[
-                    cKDTree(V).query(Q, workers=-1)[1]] > 0.5)
+                ln, cen, dish = scale_rims(V, Vn, m, pz, along, seed, tree=base_tree,
+                                           keep=lambda Q, f=fade: f[base_tree.query(Q)[1]] > 0.5)
                 wire_lines += ln
                 dish_disp -= WIRE["dish"] * dish * fade
                 zones_out.append({"kind": kind, "pitch_mm": round(pz, 3), "scales": len(cen), "rim_arcs": len(ln),
@@ -1338,7 +1465,10 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
         out = Sy.mirror_half(out, plane)
         stage("mirror")
     out = _as_solid(out)
-    rep["guards"] = guards(out, ref)
+    if bore_mm:
+        out = cut_bore(out, bore_mm)
+        stage("bore", diameter_mm=round(float(bore_mm), 3))
+    rep["guards"] = guards(out, clean, bodies)
     rep["provenance"] = ("rebuilt: Catmull-Clark subdivision surface of a fitted cage + procedural relief; "
                          "no reference vertex or face is delivered")
     rep["seconds"] = round(time.time() - t0, 1)
@@ -1357,8 +1487,23 @@ def _as_solid(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
     return trimesh.Trimesh(np.asarray(o.vert_properties)[:, :3], np.asarray(o.tri_verts), process=False)
 
 
-def guards(out: trimesh.Trimesh, ref: trimesh.Trimesh) -> dict:
-    """Closed, consistently oriented, one manifold3d solid, volume close to the reference's."""
+def cut_bore(mesh: trimesh.Trimesh, diameter: float) -> trimesh.Trimesh:
+    """The finger hole as exact CAD: a cylinder of `diameter` along the finger axis (Y) is cut out, so the size is
+    the ordered one however lumpy the sketch's hole is."""
+    import manifold3d as m3d
+    length = 2 * float(np.abs(mesh.bounds[:, 1]).max()) + 2.0
+    drill = m3d.Manifold.cylinder(length, diameter / 2, circular_segments=CUT_SEGMENTS, center=True).rotate([90, 0, 0])
+    man = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
+                                tri_verts=np.asarray(mesh.faces, np.uint32)))
+    if man.status().name != "NoError":
+        raise ValueError(f"finger hole: the figure is not a solid ({man.status().name})")
+    o = _drop_specks(man - drill).to_mesh()
+    return trimesh.Trimesh(np.asarray(o.vert_properties)[:, :3], np.asarray(o.tri_verts), process=False)
+
+
+def guards(out: trimesh.Trimesh, ref: trimesh.Trimesh, bodies: int = 1) -> dict:
+    """Closed, consistently oriented, a manifold3d solid of exactly `bodies` pieces, volume close to the clean
+    reference's (when the reference is closed)."""
     import manifold3d as m3d
     man = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(out.vertices, np.float32),
                                 tri_verts=np.asarray(out.faces, np.uint32)))
@@ -1366,15 +1511,45 @@ def guards(out: trimesh.Trimesh, ref: trimesh.Trimesh) -> dict:
     g = {"watertight": bool(out.is_watertight), "winding_consistent": bool(out.is_winding_consistent),
          "manifold": man.status().name, "volume_mm3": round(float(man.volume()), 2),
          "volume_vs_ref": round(float(man.volume()) / vol_ref, 4) if vol_ref else None,
-         "bodies": int(man.decompose().__len__()) if hasattr(man, "decompose") else None}
+         "bodies": len(man.decompose())}
     g["ok"] = g["watertight"] and g["winding_consistent"] and g["manifold"] == "NoError" and \
-        (g["volume_vs_ref"] is None or 0.9 < g["volume_vs_ref"] < 1.1)
+        g["bodies"] == bodies and \
+        (g["volume_vs_ref"] is None or abs(g["volume_vs_ref"] - 1) < MAX_VOLUME_DRIFT)
     return g
+
+
+def _classify_on_copy(tm: trimesh.Trimesh, frame, man):
+    """lighten.classify_faces casts two rays per inward face in Python: many minutes on a 2 M-face figure. The labels
+    are read on a copy simplified by CLASSIFY_SIMPLIFY_MM and carried to each face from the nearest copy face; walls
+    are still measured from the full surface."""
+    import lighten
+    small_man = man.simplify(CLASSIFY_SIMPLIFY_MM)
+    small = lighten.to_trimesh(small_man)
+    concealed, side = lighten.classify_faces(small, frame, small_man)
+    near = cKDTree(small.triangles_center).query(tm.triangles_center)[1]
+    return concealed[near], side[near]
+
+
+def open_heavy_back(mesh: trimesh.Trimesh, karat: int, ring: bool) -> tuple[trimesh.Trimesh, dict]:
+    """Open a heavy figure from its concealed side to save gold (KNOWDATA-08; GROUP_figurative §4.5): the finger
+    side of a ring, the flat back of anything else. lighten.open_back keeps the karat's recommended wall (1.25 mm in
+    18k) under every visible face, leaves the sizing segment solid and never makes a sealed hollow. `mesh` must be
+    the whole piece: a cavity cut into one region of it could be sealed by the union. Returns (mesh, report)."""
+    import lighten
+    pitch = max(lighten.RULES["pitch"], (np.prod(mesh.extents) / OPEN_BACK_VOXELS) ** (1 / 3))
+    field_ = lighten.prepare(mesh, "ring" if ring else None, pitch=pitch, classify=_classify_on_copy)
+    res = lighten.lighten(field_, "open_back", karat=f"{karat}k", version="recommended")
+    opened = not res.checks.get("fallback") and res.volume_mm3 < res.volume_in_mm3
+    report = {"opened": opened, "wall_floor_mm": res.params["wall"], "least_wall_mm": res.checks.get("min_wall_mm"),
+              "saved_frac": round(res.saved_frac, 3) if opened else 0.0, "checks": res.checks}
+    return (lighten.to_trimesh(res.manifold) if opened else mesh), report
 
 
 class Sculpt:
     """The sculpt component (track D). fit(ref, region) reads what to build; build(params) returns the figure Part.
-    region: {"symmetry": "mirror"|"none", "relief": "none"|"auto"|[zones] (see sculpt_mesh), "name": ..., "where": callable(points) ->
+    The finger hole is cut exactly at ref.id_mm. A whole figure (no "where") is opened from the back
+    (open_heavy_back) unless region["open_back"] is False.
+    region: {"bodies": separate pieces in the design (default 1), "symmetry": "mirror"|"none", "relief": "none"|"auto"|[zones] (see sculpt_mesh), "name": ..., "where": callable(points) ->
     bool to sculpt only part of the reference (the rest is built by the other tracks)}."""
     name = "sculpt"
 
@@ -1383,24 +1558,24 @@ class Sculpt:
         mesh = ref.mesh
         if mesh is None:
             raise ValueError("sculpt needs a reference mesh (a 3D sketch of the figure)")
-        where = region.get("where")
-        if where is not None:  # only the figure's faces of the reference
-            keep = np.asarray(where(mesh.triangles_center), bool)
-            mesh = mesh.submesh([np.nonzero(keep)[0]], append=True)
         sym = region.get("symmetry") or _spec_symmetry(ref.spec)
         return {"mesh": mesh, "symmetry": sym, "relief": region.get("relief", "none"),
                 "name": region.get("name", "figure"), "ring": ref.id_mm is not None or region.get("ring", True),
-                "karat": getattr(ref, "karat", 18)}
+                "where": region.get("where"), "bore_mm": ref.id_mm, "bodies": region.get("bodies", 1),
+                "karat": getattr(ref, "karat", 18), "open_back": region.get("open_back", True)}
 
     def build(self, params: dict) -> list:
         import manifold3d as m3d
         out, rep = sculpt_mesh(params["mesh"], symmetry=params.get("symmetry"), relief=params.get("relief", "none"),
-                               ring=params.get("ring", True))
+                               ring=params.get("ring", True), where=params.get("where"),
+                               bore_mm=params.get("bore_mm"), bodies=params.get("bodies", 1))
         if not rep["guards"]["ok"]:
-            raise ValueError(f"sculpt guards failed: {rep['guards']}")
+            raise ValueError(f"sculpt guards failed for {params.get('name', 'figure')}: {rep['guards']}")
+        meta = {k: v for k, v in rep.items() if k != "cage"}
+        if params.get("open_back") and params.get("where") is None:
+            out, meta["back_opening"] = open_heavy_back(out, params.get("karat", 18), params.get("ring", True))
         man = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(out.vertices, np.float32),
                                     tri_verts=np.asarray(out.faces, np.uint32)))
-        meta = {k: v for k, v in rep.items() if k != "cage"}
         return [Part(name=params.get("name", "figure"), role="figure", shape=man, meta=meta)]
 
 
