@@ -33,10 +33,10 @@ CLASP_TILT_DEG = -22.76                     # the clasp's face leans back from t
 CAMERA_TURN = (0.7423, -0.0293, 0.0597)     # rotation vector, piece to camera
 CAMERA_MM, CAMERA_FOCAL_PX, CAMERA_CENTRE = 602.46, 12000.0, (1928.08, 1452.44)
 PHOTO_PX = (3811, 3049)
-INSIDE_MM = 250.4                           # round the inside, read off the finished metal (3 million even points): the museum
-                                            # gives none. The bare hoop has 256.4; the rear collar and the clasp stand into it
+INSIDE_MM = 250.4                           # round the inside, read off the finished metal at 3 million even points: the
+                                            # museum gives none. Collar and clasp stand into the bare hoop's 256.4
 SPECK_MM3 = 0.01                            # a union can pinch off a film or a pore this small: it is no casting, no hollow
-GC_EVERY = (200, 2, 2)                      # new objects, and rounds, between two collections; Python waits 25 times as long
+GC_EVERY = (200, 2, 2)                      # new objects, and rounds, between two collections; Python waits 25 times that
 LINKS = [(half, pin) for pin in ('pin_front', 'pin_rear') for half in ('left', 'right')]
 
 

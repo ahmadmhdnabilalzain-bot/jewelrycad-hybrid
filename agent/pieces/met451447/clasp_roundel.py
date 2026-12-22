@@ -95,7 +95,8 @@ def _dome_rows(turn_deg: float) -> np.ndarray:
     """Middles of the granules round one opening and of the stripes between it and the next."""
     ring = [np.asarray(_drop().buffer(d).exterior.coords)[:-1] for d in (0.34, 0.86)]
     between = 180 / OPENINGS
-    stripes = [_on_dome(along([(x, 4.0), (x, 13.6)]), DOME_R, turn_deg + between) for x in (0.0, -0.55, 0.55, -1.2, 1.2, -1.75, 1.75)]
+    stripes = [_on_dome(along([(x, 4.0), (x, 13.6)]), DOME_R, turn_deg + between)
+               for x in (0.0, -0.55, 0.55, -1.2, 1.2, -1.75, 1.75)]
     return np.vstack([_on_dome(along(r, closed=True), DOME_R, turn_deg) for r in ring] + stripes)
 
 
@@ -115,7 +116,7 @@ def _dome(r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     metal += grains(at + (0, 0, BOSS_H + 0.5), (0, 0, 1), KNOB)
     metal += grains(rows, rows, GRAIN)
     metal += grains(foot, foot, FOOT_BEAD, -0.15) + grains(tips, tips, TIP_BEAD, -0.1)
-    air = [room, boss.inside(WALL, r.name + ' boss').translate(at)]          # the boss opens into the dome over its whole foot
+    air = [room, boss.inside(WALL, r.name + ' boss').translate(at)]      # the boss opens into the dome over its whole foot
     return metal, air + [_opening(t, f'{r.name} opening {i + 1}') for i, t in enumerate(turns)]
 
 

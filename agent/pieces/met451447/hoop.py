@@ -81,7 +81,7 @@ PIN_R = 1.0
 LUG_REACH, LUG_WIDTH, LUG_HEIGHT = 1.75, 1.1, 1.0
 SOCKET_R, SOCKET_Y = 2.2, COLLAR_R + 1.3
 SOCKET_END = SOCKET_Y + SOCKET_R - 1.0      # the pin's hole runs up to one wall under the socket's top
-PIN_LEAN = 14.0                 # degrees: the pin's lower end leans towards the wrist, so that its dome shows inside the hoop
+PIN_LEAN = 14.0                 # degrees: the pin's lower end leans to the wrist, so that its dome shows inside the hoop
 SHANK_SHOWN = 0.8               # bare pin between collar and dome
 DOME_OFF = 1.3                  # the dome's middle beside the pin's, towards the wrist: 57.88e shows it off centre
 DOME_R, DOME_RIM = 2.8, 0.5     # the dome is a hollow cup round the pin's end, open to the hoop
@@ -246,7 +246,7 @@ def _tube(name: str, arc: Arc, half: Half, inner: bool) -> m3d.Manifold:
         lo, hi = lo - TUBE_STEP, hi + TUBE_STEP
     x = np.concatenate([k + _rib_grid(inner) for k in range(STARTS)])
     around = 2 * np.pi * F.TUBE_R
-    shift = round(LEAD * around ** 2 / (around ** 2 + LEAD ** 2) / TUBE_STEP)      # rows that a square line drops in one turn
+    shift = round(LEAD * around ** 2 / (around ** 2 + LEAD ** 2) / TUBE_STEP)  # rows that a square line drops in one turn
     s = np.arange(lo - TUBE_STEP, hi + (shift + 2) * TUBE_STEP, TUBE_STEP)
     ss = s[:, None] - shift * TUBE_STEP * x / STARTS
     phi = np.broadcast_to(2 * np.pi * x / STARTS, ss.shape)
@@ -254,7 +254,8 @@ def _tube(name: str, arc: Arc, half: Half, inner: bool) -> m3d.Manifold:
     plain = F.TUBE_R - (half.end_wall(ss) if inner else 0)
     radius = plain + full * ((_inner_rib(x % 1) if inner else _outer_rib(x)) - plain)
     ends = np.array([ss[0].mean(), ss[-1].mean()])
-    points = np.concatenate([arc.place(ss, arc.twist(ss, phi), radius).reshape(-1, 3), arc.place(ends, np.zeros(2), np.zeros(2))])
+    skin = arc.place(ss, arc.twist(ss, phi), radius).reshape(-1, 3)
+    points = np.concatenate([skin, arc.place(ends, np.zeros(2), np.zeros(2))])
     solid = _manifold(name, points, _outward(points, _net(len(s), len(x), shift)))
     return solid - _beyond(arc, lo, -1) - _beyond(arc, hi, 1)
 
@@ -390,7 +391,7 @@ def _bore() -> m3d.Manifold:
     half = LUG_WIDTH / 2 + F.CLEAR
     top = KNUCKLE_Y + LUG_HEIGHT + 2 * F.CLEAR
     return _join([_post(PIN_R + F.CLEAR, -20, SOCKET_END), _box((0, LUG_REACH + F.CLEAR), (-20, top), (-half, half)),
-                  _box((0, KNUCKLE_R + 0.1), (F.WALL - BALL_R, top), (-half, half)),        # leaves no sliver of the knuckles
+                  _box((0, KNUCKLE_R + 0.1), (F.WALL - BALL_R, top), (-half, half)),    # leaves no sliver of the knuckles
                   _box((0, BRIDGE_U[0]), (-KNUCKLE_Y, KNUCKLE_Y), (-half, half))])          # the arm is two plates
 
 

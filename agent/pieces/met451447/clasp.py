@@ -7,8 +7,8 @@ turn of the finial locks them, the lower ones under the lowest knuckle (left hal
 It is delivered locked. How the original's pin came out is not visible.
 
 Coarser than the original, so that it casts: granules 0.488 (about 0.42), sheet 0.8 and discs 0.7 (about 0.2 to
-0.4), filigree wire 0.45 (about 0.25), cup walls 0.6 (about 0.2). Every mass is hollow with one wall, 0.8, so that the sleeve
-can feed it while the gold sets: knuckles, their webs, the lower finial, the metal behind the collar and the strap.
+0.4), filigree wire 0.45 (about 0.25), cup walls 0.6 (about 0.2). Every mass is hollow with one wall, 0.8, so that the
+sleeve can feed it while the gold sets: knuckles, their webs, the lower finial, the metal behind the collar and the strap.
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ SIDES = {'right': 1, 'left': -1}
 PANEL_X, PANEL_Z, PANEL_DEG = 16.3, 30.5, 16.5     # middle of a half's face, and its turn away from the other half
 DISC_Y, SPLAY_DEG = 19.1, 8.5                      # the discs also lean apart, up and down
 SLEEVE_R = 8.0
-BOSS_SCALE, BOSS_H = 1.18, 4.3                     # the bosses' plan sizes below, and their height, as the front picture asks
+BOSS_SCALE, BOSS_H = 1.18, 4.3                     # the bosses' plan sizes below, and their height, as the front view asks
 SLEEVE_IN = (3.9, 35.0)                            # x, z of the sleeve's middle at the hinge
 SLEEVE_AXIS = 2.8                                  # height of the sleeve's middle over the discs' front
 COLLAR_R, COLLAR_W = 8.6, 2.7
