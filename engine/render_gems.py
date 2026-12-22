@@ -229,8 +229,8 @@ def _convex_brilliant(o: np.ndarray, shape: str, lift: float, depth: float) -> t
 
 
 def _half_heart(o: np.ndarray) -> np.ndarray:
-    """The +y lobe of a heart outline as a convex run from the middle line (cleft) to the middle line (point). The
-    seat's curve bends inwards before its cleft and its point; there the lobe runs on straight, inside the curve."""
+    """The +y lobe of a heart outline as a convex run from the middle line (cleft) to the middle line (point). Where
+    the outline bends inwards the lobe runs on straight, inside the curve."""
     start = int(np.argmax(o[:, 1]))
     turn = lambda p, q, r: (q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0])
 
@@ -247,13 +247,14 @@ def _half_heart(o: np.ndarray) -> np.ndarray:
 
 
 def _heart(o: np.ndarray, lift: float, depth: float) -> trimesh.Trimesh:
-    """Half a heart cut like a brilliant (a bezel and a main at its point, its cleft and three times round the lobe),
+    """Half a heart cut like a brilliant (a bezel and a main at its point, its widest, its cleft and between),
     then its mirror image, welded along the middle."""
     _, _, girdle, pav = proportions("heart")
     lobe = _half_heart(o)
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(lobe, axis=0), axis=1))]
     at = lambda t: np.c_[np.interp(t, s, lobe[:, 0]), np.interp(t, s, lobe[:, 1])]
-    t = np.linspace(0, s[-1], N_MAINS // 2 + 1)
+    widest, k = s[np.argmax(lobe[:, 1])], N_MAINS // 4
+    t = np.r_[np.linspace(0, widest, k + 1), np.linspace(widest, s[-1], k + 1)[1:]]
     e = 1e-3 * s[-1]
     tangent = at(np.minimum(t + e, s[-1])) - at(np.maximum(t - e, 0))
     tangent /= np.linalg.norm(tangent, axis=1, keepdims=True)

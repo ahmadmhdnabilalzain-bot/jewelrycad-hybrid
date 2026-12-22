@@ -11,8 +11,10 @@ Keys are the reading's own words: `shank.style`, `shank.profile`, `head.style`, 
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
+CLASH_MM = 0.02    # two stone groups laid nearer than touching by more than this lie on the same metal
 MELEE_SETTINGS = ("pave", "bead")
 MELEE_ROLES = ("accent", "halo", "melee")
 MELEE_LOSS = 0.05  # share of a melee group a builder may drop for a stated reason (a bead with no metal under it);
@@ -78,11 +80,25 @@ def stone_gaps(rows: list[dict]) -> list[dict]:
             for r in rows if not 0 <= r["asked"] - r["laid"] <= allowed_loss(r)]
 
 
-def gaps(spec, elements, rows: list[dict]) -> list[dict]:
-    """Every ask no element claims and every stone group not laid in full: [{key, what, why}]."""
+def clash_gaps(stones, rows: list[dict]) -> list[dict]:
+    """The groups laid on top of another group: two fields on one strip of metal, of which one belongs elsewhere (the
+    mermaid's pave on hair and arms, laid on the band under the scales' stones)."""
+    hits: dict[tuple[int, int], int] = {}
+    for k, a in enumerate(stones):
+        for b in stones[:k]:
+            if a.group != b.group and (math.dist(a.position, b.position)
+                                       < (min(a.size_mm) + min(b.size_mm)) / 2 - CLASH_MM):
+                pair = (min(a.group, b.group), max(a.group, b.group))
+                hits[pair] = hits.get(pair, 0) + 1
+    return [{"key": f"stones[{j}]", "what": f"{rows[j]['asked']} x {rows[j]['shape']} ({rows[j]['role']})",
+             "why": f"laid on top of stones[{i}] ({n} pairs overlap)"} for (i, j), n in sorted(hits.items())]
+
+
+def gaps(spec, elements, rows: list[dict], stones=()) -> list[dict]:
+    """Every ask no element claims, every stone group not laid in full or laid on another: [{key, what, why}]."""
     claimed = {k for e in elements for k in e.covers}
     out = [{"key": a.key, "what": a.what, "why": "no builder claims it"} for a in asks(spec) if a.key not in claimed]
-    return out + stone_gaps(rows)
+    return out + stone_gaps(rows) + clash_gaps(stones, rows)
 
 
 def expected_stones(intent: dict) -> int:

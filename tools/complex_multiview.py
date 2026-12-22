@@ -52,12 +52,12 @@ def request():
 
 
 def task_files():
-    return sorted(OUT.glob('*.task.json'))  # <hid>.task.json and <hid>.mv.task.json: one per paid task
+    return tg.paid_records(OUT)  # <hid>.task.json and <hid>.mv.task.json, or .started.json: one per paid task
 
 
 def step_of(path):
     n = path.name
-    return 'image-to-multiview' if n.endswith('.mv.task.json') else \
+    return 'image-to-multiview' if '.mv.' in n else \
         'multiview-to-model' if '-multiview.' in n else 'image-to-model'
 
 

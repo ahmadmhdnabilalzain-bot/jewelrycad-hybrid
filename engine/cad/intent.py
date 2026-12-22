@@ -40,7 +40,7 @@ import yaml
 
 import seat_rules as SR
 
-from cad import band_field, categories, coverage, rows as RW
+from cad import band_field, categories, coverage, end_heads as EH, row_head as RH, rows as RW
 from cad import heads as H
 from cad import reading_heads, side_stones
 from cad.types import PlanGap
@@ -81,7 +81,7 @@ class Decision:
     """One decision with its evidence: what the photo (reading) showed, what the sketch (fit) gave, the
     designer's value, what was decided and why."""
     decided: object
-    by: str              # reading | sketch | designer | rule
+    by: str              # reading | sketch | designer | rule | customer
     why: str
     source: str = ""
     photo: object = None
@@ -595,6 +595,18 @@ def band(spec, rec, fit, archetype: str, report: list, overrides: dict | None = 
         dec["band_width"] = Decision(round(wb, 3), "compare", f"the judge: a wide band; bottom W {wb:.2f} "
                                      f"({WIDE_OVER_ID} x ID), D-domed, widening into the head",
                                      "shank.FAMILIES['wide']; engine/cad/compare.py", photo="wide")
+    asked = (overrides or {}).get("band")  # the customer's own wish (engine/changes.py)
+    if asked:
+        # a thinner band stops at the metal's minimum, and a narrower one at the pave row it carries
+        def resized(values, bottom, key, least):
+            to = asked.get(f"{key}_mm") or bottom * asked.get(key, 1.0)
+            f_ = max(to, min(bottom, least)) / bottom
+            return [max(min(v, least), v * f_) for v in values], f_
+        w, f_w = resized(w, wb, "w", max(floor, row_width(spec, rec, floor) or 0.0))
+        t, f_t = resized(t, tb, "t", floor)
+        wb, wt, tb, tt = wb * f_w, wt * f_w, tb * f_t, max(floor, tt * f_t)
+        dec["band_asked"] = Decision(f"{wb:.2f} W x {tb:.2f} T", "customer", f"the customer asked for {asked}",
+                                     "engine/changes.py")
     path = {"theta": ANGLES, "w": [round(v, 3) for v in w], "t": [round(v, 3) for v in t],
             "y": [0.0] * len(ANGLES), "r_in": [r0] * len(ANGLES), "mirror": True}
     elements, joints = [], []
@@ -907,6 +919,86 @@ SIGNET_WORDS = {"octagon": "octagon", "oval": "oval", "round": "round", "circula
 SIGNET_OVER_ID = {"x_id": 0.62, "y_id": 0.56}  # a table's length across and along the finger when no training ring says
 
 
+ROW_HEADS = {"head.shared_prong": RH.SHARED, "head.bar": RH.BAR}
+
+
+def row_element(spec, rec, hs: str, bandinfo: dict, id_mm: float, report: list):
+    """A row of large stones across the top (cad.row_head): (element, its stones, the row's layout), or None when the
+    reading has no such row."""
+    got = next(((i, g) for i, g in enumerate(spec.stones) if g.arrangement == "row" and g.setting in ("prong", "bead", "pave")), None)
+    if got is None:
+        return None
+    i, g = got
+    L, W = stone_dims(rec, i, g)
+    east_west = g.orientation != "north_south"  # a row's fancy stones lie along it unless the reading turns them
+    lay = RH.fitted(ROW_HEADS[hs], g.shape, g.count, L if east_west else W, W if east_west else L, id_mm)
+    read = f"{L:.2f} x {W:.2f}"
+    L, W = max(lay.row_mm, lay.across_mm), lay.width
+    size = (round(L, 3), round(W, 3)) if L != W else (round(W, 3),)
+    stones = [StoneIntent(g.shape, size, tuple(np.round(s.position, 4)), tuple(np.round(s.normal, 4)), "prong", "row", i,
+                          tuple(np.round(s.along if east_west else (0.0, 1.0, 0.0), 6)) if L != W else None)
+              for s in lay.seats]
+    k = grammar()["heads"].get(hs, {})
+    covers = ["head.style"] + (["shank.style"] if spec.shank and spec.shank.style == "shank.shared_prong" else [])
+    el = Element("row", "head", ROW_HEADS[hs], "heads",
+                 {"shape": g.shape, "count": g.count, "row_mm": lay.row_mm, "across_mm": lay.across_mm,
+                  "girdle_above_finger": round(lay.girdle, 3)}, None, _surface("prongs"),
+                 list(k.get("hidden", [])) or ["a light hole under every stone"], covers=covers)
+    report.append({"element": "row", "photo": f"{g.count} x {g.shape} {g.setting} row ({g.setting_detail or '-'})",
+                   "sketch": "-", "intent": f"{g.count} x {L:.2f} x {W:.2f} at pitch {lay.pitch:.2f}, to "
+                   f"{lay.half_deg:.0f} deg both sides, head {lay.head_w:.2f} wide, girdle {lay.girdle:.2f} over the finger"
+                   + ("" if read == f"{L:.2f} x {W:.2f}" else f"; read {read}, too large for {g.count} across the top"),
+                   "why": "cad.row_head; pairs/adcad323, pairs/fivestone"})
+    return el, stones, lay
+
+
+def end_head_groups(spec) -> list:
+    """The two stone groups a bypass band carries one on each end (a toi et moi), as (group index, group), the main one
+    first; [] for any other ring."""
+    if "ring.toi_et_moi" not in [spec.piece.type, *(spec.piece.subtypes or [])]:
+        return []
+    heads = [(i, g) for i, g in enumerate(spec.stones) if g.role in ("centre", "accent") and
+             g.arrangement in ("single", "cluster", "cluster_hex", "row")]
+    if len(heads) == 1 and heads[0][1].count == 2:  # "two pears": one group, a stone on each end
+        return heads * 2
+    if len(heads) != 2 or any(g.arrangement == "row" or (g.arrangement == "single") != (g.count == 1) for _, g in heads):
+        return []
+    return sorted(heads, key=lambda x: x[1].role != "centre")
+
+
+def end_head_elements(spec, rec, groups: list, hs: str | None, id_mm: float, karat: int, report: list):
+    """A head on each end of a bypass band (cad.end_heads): (elements, their stones, the layout)."""
+    specs = []
+    for i, g in groups:
+        L, W = stone_dims(rec, i, g)
+        cluster = g.arrangement != "single" and g.count > 2
+        safer = rec.stones[i]["setting"].get("setting_changed_to")
+        kind = "disc" if cluster else "bezel" if (safer.value if safer is not None else g.setting) == "bezel" else "claw"
+        slots = [(0.0, 0.0)] if not cluster else [tuple(p) for p in cluster_slots(g.count, L, W)[0].round(4).tolist()]
+        specs.append(EH.HeadSpec(kind, g.shape, round(L, 3), round(W, 3), tuple(slots)))
+    lay = EH.layout(*specs, id_mm, karat)
+    els, stones = [], []
+    for k, ((i, g), hspec) in enumerate(zip(groups, specs)):
+        name = f"end_{'ab'[k]}"
+        size = (hspec.width,) if hspec.length == hspec.width else (hspec.length, hspec.width)
+        covers = {"bezel": ["technique:setting.bezel_tube"], "disc": ["technique:pave.bead_set"], "claw": []}[hspec.kind] + open_gallery(spec)
+        if hs == {"bezel": "head.bezel", "disc": "head.cluster"}.get(hspec.kind) or (hspec.kind == "claw" and hs in CLAW_HEADS):
+            covers.append("head.style")
+        els.append(Element(name, "head", EH.TEMPLATE, "heads",
+                           {"which": k, "karat": karat, "heads": [asdict(s) for s in specs]}, None,
+                           _surface("collet" if hspec.kind != "claw" else "prongs"),
+                           ["open to the finger under the stones"], covers=covers))
+        for pos, n in EH.stones(lay, k):
+            stones.append(StoneIntent(g.shape, size, tuple(np.round(pos, 4)), tuple(np.round(n, 4)),
+                                      "bezel" if hspec.kind == "bezel" else "prong", name, i,
+                                      (0.0, 1.0, 0.0) if len(size) > 1 else None))
+        e = lay.ends[k]
+        report.append({"element": name, "photo": f"{g.count} x {g.shape} {g.setting} ({g.setting_detail or '-'})",
+                       "sketch": "-", "intent": f"a {hspec.kind} head {2 * e.radius:.2f} mm across on the band's end, "
+                       f"{e.theta_deg:.0f} deg round and {e.y:+.2f} mm along the finger", "why": "cad.end_heads; pairs/rg173"})
+    return els, stones, lay
+
+
 def signet_element(spec, bandinfo: dict, hp: dict, id_mm: float, report: list):
     """A signet's table (rg112, stark): its outline from the reading's words, its size from the training signets."""
     words = " ".join([spec.notes or "", spec.piece.type, *(spec.piece.subtypes or [])]).lower()
@@ -980,6 +1072,8 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
     id_mm = 2 * r0
     groups = list(enumerate(spec.stones))
     centre = next(((i, g) for i, g in groups if g.role == "centre" and g.arrangement == "single"), None)
+    if end_head_groups(spec):  # a head on each end of the band, not one over its top
+        groups, centre = [], None
     halo = next(((i, g) for i, g in groups if g.role == "halo"), None)
     flowers = any("flower" in m or "petal" in m for m in spec.motifs)
     cluster = [(i, g) for i, g in groups if g.arrangement in ("cluster", "cluster_hex")
@@ -997,7 +1091,7 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
     drawn = reading_heads.design(hs, reading_heads.HeadContext(spec, rec, bandinfo, report))
     if drawn is not None:  # a head with its own designer (cad.reading_heads); it stands on the band by itself
         info = {"top": drawn.top, "footprint": drawn.footprint, "on_band": True, "dome_count": None,
-                "fit_band": drawn.fit_band}
+                "fit_band": drawn.fit_band, "row": None, "ends": None}
         return drawn.elements, drawn.joints, drawn.stones, info
     if centre is not None:
         i, g = centre
@@ -1273,6 +1367,22 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
         el, top, footprint = signet_element(spec, bandinfo, hp, id_mm, report)
         elements.append(el)
         joints.append(Joint("shank", el.name, "shoulder_blend", None, {}, "pairs/rg112, pairs/stark"))
+    row = row_element(spec, rec, hs, bandinfo, id_mm, report) if hs in ROW_HEADS and not bandinfo["open_bands"] else None
+    if row is not None:
+        el, st, lay = row
+        elements.append(el)
+        stones += st
+        joints.append(Joint("shank", el.name, "continuous", None, {}, "the row stands in the band itself (cad.row_head)"))
+        top, footprint = lay.girdle + CROWN.get(lay.shape, 0.15) * lay.width + 0.3, (2 * lay.r_in * math.sin(math.radians(lay.half_deg)), lay.head_w)
+    pair = end_head_groups(spec) if not elements else []
+    ends = None
+    if pair:
+        els, st, ends = end_head_elements(spec, rec, pair, hs, id_mm, int(rec.metal["karat"].value), report)
+        elements += els
+        stones += st
+        joints += [Joint("shank", e.name, "continuous", None, {}, "the band's end finishes in the head (cad.end_heads)")
+                   for e in els]
+        top, footprint = ends.top, ends.footprint
     dome_count = None
     if hs == "head.dome_pave" and not bandinfo["open_bands"] and any(g.arrangement == "pave_field" for _, g in groups):
         el, st, top, footprint, dome_count = dome_element(spec, id_mm, int(rec.metal["karat"].value), report)
@@ -1282,7 +1392,8 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
     if top is None:
         top = float(rec.head["height_above_finger"]) if "height_above_finger" in rec.head else 0.1 * id_mm
         footprint = (bandinfo["wt"], bandinfo["wt"])
-    info = {"top": top, "footprint": footprint, "on_band": bool(elements), "dome_count": dome_count}
+    info = {"top": top, "footprint": footprint, "on_band": bool(elements), "dome_count": dome_count,
+            "row": row[2] if row else None, "ends": ends}
     if hs == "ornament.butterfly":  # the band stops under the wings, its two ends rise into them (a bypass)
         from cad import ornaments as O
         info["open_deg"] = O.butterfly_open_deg(id_mm)
@@ -2187,10 +2298,19 @@ def ring_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, kar
         spread_arms(els, hst, report)
     if hinfo.get("fit_band"):
         hinfo["fit_band"](els, report)
+    if hinfo["ends"] is not None:
+        els = [e for e in els if not e.template.endswith(".arm")]
+        shank_el = next(e for e in els if e.name == "shank")
+        shank_el.params = {**shank_el.params, "layout": "ends", "strand": EH.strand(hinfo["ends"], shank_el.path)}
+        shank_el.path = {**shank_el.path, "y": [0.0] * len(shank_el.path["theta"]), "mirror": True}
     fit_bypass(els, hst, hinfo, report)
     nest_in_eye(els + hels, hst, hinfo, report)
     if (overrides or {}).get("band_width") == "wide":
         fit_flare(els, hinfo, report)
+    if hinfo["row"] is not None:
+        shank_el = next(e for e in els if e.name == "shank")
+        shank_el.path = RH.carry(hinfo["row"], shank_el.path, binfo["floor"])
+        shank_el.params["shaped"] = True  # the row's section is the band's now: cad.plan sweeps it as it stands
     els += hels
     jts += hjts
     used = {s.group for s in hst}
@@ -2205,7 +2325,7 @@ def ring_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, kar
     flowers = {s.group for s in ms if s.part.startswith("flower_")}  # a read petal is a line of stones (PETAL_LINE_STONES)
     corrected.update({i: sum(s.group == i for s in ms) for i in flowers})
     it.counts = coverage.counts(spec, stones, corrected)
-    it.missing = coverage.gaps(spec, els, it.counts)
+    it.missing = coverage.gaps(spec, els, it.counts, stones)
     it.archetype = arch
     motif_outlines(it, spec, report)
     complete_sides(it, spec, report)

@@ -111,6 +111,8 @@ export type FieldReport = {
   part?: string;
   text?: string;
   photos: string[]; // job file names
+  /** What the engine's re-check found. Only the people who run the shop read it (GET /api/engine/reports/<id>). */
+  result?: Record<string, unknown>;
 };
 
 export type StoredFile = { name: string; path: string; contentType: string; size: number; sha256?: string };
@@ -193,7 +195,7 @@ export type PublicJob = Pick<
 > & {
   analysis?: Omit<Analysis, "spec">;
   variations?: Omit<Variation, "spec">[];
-  field_reports?: Omit<FieldReport, "photos">[];
+  field_reports?: Omit<FieldReport, "photos" | "result">[];
   build?: Omit<BuildResult, "deliverables"> & { deliverables?: PublicFiles };
   paid: boolean;
   /** What a customer quotes to support; opens nothing. */

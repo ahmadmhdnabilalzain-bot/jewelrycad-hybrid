@@ -200,7 +200,7 @@ def read_3dm(path) -> ThreeDM:
         if layer == 'Metal':
             metal.append(_from_rhino(o.Geometry))
         elif layer == 'Stones':
-            b = o.Geometry.GetBoundingBox()
+            b = o.Geometry.GetTightBoundingBox()  # the plain one holds a tilted B-Rep's control points, off the gem
             gems.append(np.array([[b.Min.X, b.Min.Y, b.Min.Z], [b.Max.X, b.Max.Y, b.Max.Z]]))
     whole = None if not metal else metal[0] if len(metal) == 1 else trimesh.util.concatenate(metal)
     return ThreeDM(None if whole is None else E.snap_weld(whole, drop=False), gems)

@@ -10,6 +10,7 @@ Conventions: millimetres, finger axis = Y, head towards +Z (as in the training S
 `meta` keys (all optional): design, style, part, rev, metal (a METALS key; default gold_18k_yellow),
 ring_size_us or inner_diameter_mm, min_wall_mm (from the checks step; estimated here when absent), finish, stamp,
 destination, shrink_factor (on request, e.g. 1.02: metal STL only), warnings, notes,
+handwork (finishes the factory does by hand after casting),
 printer (optional profile from engine/printers.py: pixel-check warning only), min_feature_mm (finest wire/wall; default
 min wall), extra_formats (on request: ['step', 'iges'] mesh-based solids for JewelCAD / CNC wax shops).
 Format description: analysis/EXPORT_FORMAT.md.
@@ -713,6 +714,8 @@ def _meta_text(meta, report):
     t = {'design': meta.get('design', ''), 'units': 'mm', 'metal': metal, 'stamp': METALS[metal]['stamp'],
          'scale_applied': f'{shrink_factor(meta):.3f}', 'scale_note': spec_notes(meta)[0],
          'volume_mm3': report['volume_mm3'], 'watertight': report['watertight']}
+    if meta.get('handwork'):
+        t['handwork'] = '; '.join(meta['handwork'])
     t.update({f'ring_size_{k}': v for k, v in sizes.items()})
     t.update({f'weight_g_{k}': v for k, v in report['weights_g'].items()})
     return t
@@ -981,6 +984,9 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
     story += [Spacer(1, 3 * MM), Paragraph('<b>Casting and hallmark</b>', st['Normal'])]
     story += [Paragraph(f'• {n}', cell) for n in spec_notes(meta) + inlay_lines(meta) + list(meta.get('warnings') or ())
                                                       + ([f"WARNING: {check['warning']}"] if check['warning'] else [])]
+    if meta.get('handwork'):
+        story += [Spacer(1, 3 * MM), Paragraph('<b>Finish and handwork after casting</b>', st['Normal'])]
+        story += [Paragraph(f'• {n}', cell) for n in meta['handwork']]
     if meta.get('notes'):
         story += [Spacer(1, 3 * MM), Paragraph(f"Notes: {meta['notes']}", st['Normal'])]
     story += [Spacer(1, 3 * MM), Paragraph(

@@ -587,7 +587,7 @@ def stage_generate(a):
     # every paid record of this issue, also superseded ones (CB10's first, single-image GLB)
     paid = {c for c in prs if prs[c].get('generate')} | {name(c) for c in gen} | set(PAID_BEFORE)
     spent = sum(float(json.loads(p.read_text()).get('credits_consumed') or CREDITS_PER_RUN)
-                for p in out.glob('*.task.json') if p.name.split('.')[0] in paid)
+                for p in T.paid_records(out) if p.name.split('.')[0] in paid)
     print(f'to generate: {[name(c) for c in todo]}; spent so far {spent:.0f} of {BUDGET}')
     if not todo:
         return

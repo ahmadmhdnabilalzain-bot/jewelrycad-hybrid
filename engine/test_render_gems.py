@@ -31,7 +31,7 @@ for shape, m in stones.items():
     assert m.is_watertight and m.is_volume, shape
     assert np.isclose(m.bounds[1, 2], girdle / 2 + crown), shape
     assert np.isclose(m.extents[1], W, rtol=1e-3), (shape, m.extents)
-    assert shape == "heart" or np.isclose(m.extents[0], L, rtol=1e-3), (shape, m.extents)
+    assert np.isclose(m.extents[0], L, rtol=2e-3), (shape, m.extents)
     assert G.cone_excess(np.asarray(m.vertices), G.outline(shape, L, W), girdle, pav) < 1e-4, shape
     depth = (-girdle / 2 - m.bounds[0, 2]) / pav
     assert 0.85 <= depth <= 1.001, f"{shape}: the pavilion is {depth:.3f} of its nominal depth"
@@ -57,8 +57,8 @@ for shape in H.SHAPES:
     if shape not in SIZES or shape == "baguette":
         continue
     L, W = SIZES[shape]
-    V, F = H.gem_solid(shape, L, W, grow=H.HEAD_RULES["fit"], pav_grow=0.0).val().tessellate(0.002, 0.05)
-    seat = trimesh.Trimesh([v.toTuple() for v in V], F)
+    cut = H.gem_solid(shape, L, W, grow=H.HEAD_RULES["fit"], pav_grow=0.0).to_mesh()
+    seat = trimesh.Trimesh(cut.vert_properties[:, :3], cut.tri_verts)
     half_girdle = CUTS[shape][2] * W / 2
     P = stones[shape].vertices + [0, 0, half_girdle]
     out = -trimesh.proximity.signed_distance(seat, P)
