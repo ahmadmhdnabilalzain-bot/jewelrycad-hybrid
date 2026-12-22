@@ -32,12 +32,13 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 from . import clay as C
-from . import machines
+from . import crevices
 from .checklist import Order
 
 LAYS = ('honeycomb', 'rows', 'centres')
 GAP_MM = 0.10                # girdle to girdle: tools.yaml "gem on curve", engine uses max(0.05, 0.10)
-LEAST_GAP_MM = 0.07          # what may be left of it after settling on a tight curve
+GAP_RANGE_MM = (0.05, 0.15)  # what designers leave on figurative skins (rule VS-20)
+GAP_LOST_MM = 0.03           # of the gap, what settling on a tight curve may take
 EDGE_MM = 0.20               # girdle to the region's outline
 IRON_MM = 0.38               # takes melted stones of 0.8 to 1.5 mm off (agent/skills/sculpting.md, 7)
 SEAT_UNDER_MM = 0.02         # the girdle's middle lies this far under the skin
@@ -52,6 +53,7 @@ WALL_MM = 1.0                # `thicken`: seat 0.17, 0.35 behind it, and room fo
 BEADS = 3                    # held beads each stone needs
 BEAD_SIZES = (0.35, 0.40, 0.45)        # figurative pave beads (engine_defaults.yaml pave.beads.figurative)
 HOLD_MM = (0.075, 0.12)      # how far a bead reaches over a girdle: least to hold it, most it may cover
+HOLD_SHARE = 0.12            # and at most this share of the stone: 0.12 mm of four beads buries 10 % of a 0.8 mm stone
 OVER_GIRDLE_MM = 0.06        # above the girdle's middle a bead must still be there to hold the stone
 BEAD_TURN = math.radians(50)           # two beads nearer than this round a stone count as one
 FUSED = 0.8                  # beads nearer than this x their diameter are one lump, else they stand clear of CREVICE_MM
@@ -65,9 +67,6 @@ SETTLE_ROUNDS = 160
 SETTLE_REACH_MM = 3.0        # stones further than this from a new filler stay put
 SQUEEZE_MM = 0.30            # a filler may start this much too large for its place: its neighbours move over
 SEEN_YIELDS = 0.15           # a stone read off the photo takes this share of the way, the filler beside it the rest
-CLOSE_STEP_MM = 0.02
-CLOSE_ROUNDS = 4
-CLOSE_SMOOTH = 2.0             # voxels: an unsmoothed fill is stepped, and the quality gate reads it as lost detail
 
 
 # ---------------------------------------------------------------- what is asked for
@@ -217,8 +216,9 @@ def _both(part, mirror) -> list:
 class _Skin:
     """The clay's skin with the paved part marked: what may carry a stone, and how far it is to its outline."""
 
-    def __init__(self, clay: C.Clay, fields, free, mirror):
-        self.clay, self.mirror = clay, mirror
+    def __init__(self, clay: C.Clay, fields, free, mirror, gap_mm: float = GAP_MM):
+        self.clay, self.mirror, self.gap = clay, mirror, gap_mm
+        self.least_gap = max(gap_mm - GAP_LOST_MM, GAP_RANGE_MM[0] - .01)
         mesh = clay.mesh()
         mid, facing = np.asarray(mesh.triangles_center), np.asarray(mesh.face_normals)
         kept_free = np.zeros(len(mid), bool)
@@ -351,7 +351,15 @@ def _march_line(line: C.Line, pitch: float) -> np.ndarray:
     return np.stack([np.interp(at, s, line.points[:, k]) for k in range(3)], 1)
 
 
-def _lay(field: Field, region: surface_pave.SurfaceRegion) -> tuple[np.ndarray, np.ndarray]:
+def _row_size(field: Field, gap_mm: float) -> float:
+    """One size for all rows: the largest that leaves the gap between two lines too. Larger stones would push the rows out
+    of line."""
+    apart = [cKDTree(b.points).query(a.points)[0].min() for a in field.lines for b in field.lines if a is not b]
+    fit = [s for s in field.sizes if s + gap_mm <= min(apart, default=np.inf) + .01]
+    return max(fit) if fit else min(field.sizes)
+
+
+def _lay(field: Field, region: surface_pave.SurfaceRegion, gap_mm: float) -> tuple[np.ndarray, np.ndarray]:
     """Places and sizes as the photo shows them, before settling."""
     size = max(field.sizes) if field.lay == 'centres' else field.sizes[0]
     if field.lay == 'centres':
@@ -359,9 +367,10 @@ def _lay(field: Field, region: surface_pave.SurfaceRegion) -> tuple[np.ndarray, 
         table = np.array(sorted(field.sizes))
         return np.asarray(field.at, float), table[np.abs(seen[:, None] - table).argmin(1)]
     if field.lay == 'rows':
-        p = np.vstack([_march_line(line, size + GAP_MM) for line in field.lines])
+        size = _row_size(field, gap_mm)
+        p = np.vstack([_march_line(line, size + gap_mm) for line in field.lines])
         return p, np.full(len(p), size)
-    p = surface_pave.hex_pack(region, size + GAP_MM, size / 2 + EDGE_MM, seed_dir=field.along)[0]
+    p = surface_pave.hex_pack(region, size + gap_mm, size / 2 + EDGE_MM, seed_dir=field.along)[0]
     return p, np.full(len(p), size)
 
 
@@ -380,7 +389,7 @@ def _on_half(skin: _Skin, p, d) -> tuple[np.ndarray, np.ndarray]:
 def _bed(skin: _Skin, fields) -> _Bed:
     bed = _stones(np.zeros((0, 3)), [], 0, [], np.inf, 'diamond')
     for k, field in enumerate(fields):
-        p, d = _lay(field, skin.fields[k])
+        p, d = _lay(field, skin.fields[k], skin.gap)
         if not len(p):
             raise ValueError(f'field {field.name}: no {field.sizes[0]} mm stone fits inside its outline with {EDGE_MM} mm to '
                              'the edge: take a smaller size or a wider outline')
@@ -437,12 +446,12 @@ def _settle(skin: _Skin, bed: _Bed, moves=None) -> _Bed:
     p = bed.p.copy()
     n = None if skin.mirror is None else np.asarray(skin.mirror.normal)
     for _ in range(SETTLE_ROUNDS if moves is None else SETTLE_ROUNDS // 3):
-        i, j, gap, u = _neighbours(skin, replace(bed, p=p), GAP_MM + .02)
+        i, j, gap, u = _neighbours(skin, replace(bed, p=p), skin.gap + .02)
         push = np.zeros_like(p)
         near_home = np.linalg.norm(p - bed.home, axis=1) < bed.gives
         yields = np.where(near_home, SEEN_YIELDS, 0.0)      # of a stone read off the photo to one that was not
         share = np.where(bed.seen[i] == bed.seen[j], .5, np.where(bed.seen[i], yields[i], 1 - yields[j]))
-        np.add.at(push, i, -.9 * share[:, None] * np.maximum(GAP_MM + .003 - gap, 0)[:, None] * u)
+        np.add.at(push, i, -.9 * share[:, None] * np.maximum(skin.gap + .003 - gap, 0)[:, None] * u)
         room, away = skin.edge(p)
         push += np.maximum(bed.d / 2 + EDGE_MM - room, 0)[:, None] * .6 * away
         if moves is not None:
@@ -484,8 +493,8 @@ def _crowding(skin: _Skin, bed: _Bed) -> np.ndarray:
     """Per stone: mm that it lacks to its nearest neighbour, to the outline or in the metal beside it (0: it has room).
     Between a stone read off the photo and another, the other lacks it."""
     lack = np.maximum(np.maximum(bed.d / 2 + EDGE_MM - .05 - skin.edge(bed.p)[0], 0), _overhang(skin, bed))
-    i, j, gap, _ = _neighbours(skin, bed, GAP_MM)
-    np.maximum.at(lack, i, np.where(bed.seen[i] & ~bed.seen[j], 0, LEAST_GAP_MM - gap))
+    i, j, gap, _ = _neighbours(skin, bed, skin.gap)
+    np.maximum.at(lack, i, np.where(bed.seen[i] & ~bed.seen[j], 0, skin.least_gap - gap))
     return np.where(lack > 1e-3, lack, 0)
 
 
@@ -503,7 +512,7 @@ def _thin_out(skin: _Skin, bed: _Bed, fields) -> _Bed:
             if all(np.linalg.norm(bed.p[k] - bed.p[c]) > 3 for c in chosen):
                 chosen.append(k)
         keep = np.ones(len(bed), bool)
-        i, j, _, _ = _neighbours(skin, bed, LEAST_GAP_MM)
+        i, j, _, _ = _neighbours(skin, bed, skin.least_gap)
         for k in chosen:
             by = [m for m in j[i == k] if bed.gives[m] > bed.gives[k]]
             if by:
@@ -523,7 +532,7 @@ def _open_places(skin: _Skin, field: Field, region, size: float) -> tuple[np.nda
     q, mid = _on_half(skin, skin.drop(q), np.full(len(q), size))
     ok = skin.edge(q)[0] >= size / 2 + EDGE_MM - SQUEEZE_MM / 2
     if skin.mirror is not None:
-        ok &= mid | (-2 * skin.side(q) >= size + GAP_MM - SQUEEZE_MM)
+        ok &= mid | (-2 * skin.side(q) >= size + skin.gap - SQUEEZE_MM)
     return q[ok], mid[ok]
 
 
@@ -550,7 +559,7 @@ def _fill(skin: _Skin, bed: _Bed, fields) -> _Bed:
             while len(q):
                 p, d, _ = _whole(skin, bed.p, bed.d, bed.mid)
                 far, at = cKDTree(p).query(q, k=min(4, len(p)))
-                slack = (far.reshape(len(q), -1) - d[at].reshape(len(q), -1) / 2).min(1) - GAP_MM - size / 2
+                slack = (far.reshape(len(q), -1) - d[at].reshape(len(q), -1) / 2).min(1) - skin.gap - size / 2
                 fits = slack >= -SQUEEZE_MM
                 q, mid, slack = q[fits], mid[fits], slack[fits]
                 if not len(q):
@@ -692,13 +701,18 @@ class _Beads:
     stone: np.ndarray        # the size of the stones each holds: sets its height
 
 
+def _most_hold(stone_mm):
+    """mm that a bead may reach over the girdle of a stone of this size."""
+    return np.minimum(HOLD_MM[1], HOLD_SHARE * np.asarray(stone_mm))
+
+
 def _bead_places(skin: _Skin, laid: _Seats) -> tuple[np.ndarray, np.ndarray]:
     """Where a bead could stand: (places, diameters). Round every stone at holding distance, and between every three."""
     tree = cKDTree(laid.p)
     spots, sizes = [], []
     for bead in BEAD_SIZES:
         for f, d, p in zip(laid.frames, laid.d, laid.p):
-            for hold in HOLD_MM:
+            for hold in (HOLD_MM[0], _most_hold(d)):
                 r = d / 2 + bead / 2 - hold - (.003 if hold == HOLD_MM[0] else -.003)
                 spots.append(_ring(f, r, 40) + p - f[:3, 3])
         near = [set(x) for x in tree.query_ball_point(laid.p, 2.0)]
@@ -758,7 +772,7 @@ def _bead_plan(skin: _Skin, laid: _Seats, small: bool = False, over_mm: float | 
     p, size = _bead_places(skin, laid)
     n = skin.clay.normal(p)
     at, over, turn = _reach(laid, p, n, size)
-    fit = over.max(1) <= HOLD_MM[1]
+    fit = (over <= _most_hold(laid.d[at])).all(1)
     p, n, size, at, over, turn = p[fit], n[fit], size[fit], at[fit], over[fit], turn[fit]
     holds = over >= HOLD_MM[0]
     big = np.where(holds, laid.d[at], laid.d[at[:, :1]]).max(1)
@@ -906,48 +920,13 @@ def _bright_cut(metal: trimesh.Trimesh, skin: _Skin, width: float) -> trimesh.Tr
 
 # ---------------------------------------------------------------- crevices
 
-def _near(man: m3d.Manifold, at, half: float) -> m3d.Manifold:
-    return man ^ m3d.Manifold.cube([2 * half] * 3, True).translate(list(map(float, at)))
-
-
-def _closing(man: m3d.Manifold, at, reach: float, width: float) -> m3d.Manifold | None:
-    """What fills every gap narrower than `width` within `reach` of a place, let into the metal round it."""
-    piece = repair.from_manifold(_near(man, at, reach + 3 * width))
-    local = C._from_mesh(piece, CLOSE_STEP_MM, None)
-    step, r = local.step, width / 2
-    grown = local.field < r
-    closed = r - ndimage.distance_transform_edt(np.pad(grown, 1, mode='edge'))[1:-1, 1:-1, 1:-1] * step
-    cells = local.lo + np.stack(np.meshgrid(*map(np.arange, local.field.shape), indexing='ij'), -1) * step
-    gap = (closed < -.5 * step) & (local.field > .25 * step) & (np.linalg.norm(cells - at, axis=-1) < reach)
-    if not gap.any():
-        return None
-    skirt = ndimage.distance_transform_edt(~gap) * step - 2.5 * step
-    field = ndimage.gaussian_filter(np.maximum(closed + .5 * step, skirt).astype(np.float32), CLOSE_SMOOTH)
-    if not field.min() < 0 < field.max():
-        return None
-    fill = C.Clay(field, local.lo, step).mesh()
-    out = repair.to_manifold(fill)
-    return out if repair._ok(out) else None
-
-
 def _mend(man: m3d.Manifold, cutters, skin: _Skin, order: Order) -> tuple[m3d.Manifold, list, list]:
-    """Crevices of the paved part closed, seats cut free again: (metal, crevices left there, crevices elsewhere)."""
-    seat_at = cKDTree(np.array([np.mean(np.reshape(c.bounding_box(), (2, 3)), 0) for c in cutters]))
-    for turn in range(CLOSE_ROUNDS + 1):
-        man = man.simplify(C.SIMPLIFY_MM)                # measured as it is delivered
-        found = machines.too_fine(repair.from_manifold(man), order, CREVICE_MM)
-        ours = [g for g in found if skin.all.tree.query(g['at'])[0] < 1.2]
-        if not ours or turn == CLOSE_ROUNDS:
-            return man, ours, [g for g in found if g not in ours]
-        width = CREVICE_MM * (1.25 + .2 * turn)
-        fills = [f for f in (_closing(man, np.array(g['at']), .5, width) for g in ours) if f is not None]
-        if not fills:
-            return man, ours, [g for g in found if g not in ours]
-        fill = m3d.Manifold.batch_boolean(fills, m3d.OpType.Add)
-        near = sorted({i for g in ours for i in seat_at.query_ball_point(g['at'], 4)})
-        if near:
-            fill = m3d.Manifold.batch_boolean([fill] + [cutters[i] for i in near], m3d.OpType.Subtract)
-        man = _largest(man + fill)
+    """Crevices of the paved part closed, the seats kept free: (metal, crevices left there, crevices elsewhere)."""
+    def in_field(at) -> bool:
+        return skin.all.tree.query(at)[0] < 1.2
+
+    man, _, left = crevices.close_solid(man.simplify(C.SIMPLIFY_MM), cutters, order, CREVICE_MM, in_field, C.SIMPLIFY_MM)
+    return man, [g for g in left if in_field(g['at'])], [g for g in left if not in_field(g['at'])]
 
 
 def _largest(man: m3d.Manifold) -> m3d.Manifold:
@@ -958,7 +937,8 @@ def _largest(man: m3d.Manifold) -> m3d.Manifold:
 
 def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimesh.Trimesh | None = None,
          bright_cut_mm: float | None = None, bead_over_mm: float | None = None,
-         grains: bool | str = False, normal_mm: float | None = None, leave_out: bool = False) -> Laid:
+         grains: bool | str = False, gap_mm: float = GAP_MM, normal_mm: float | None = None,
+         leave_out: bool = False) -> Laid:
     """Stones, seats and beads over the fields. clay: ironed (`iron`) and carved. metal: the solid to cut, where something
     was cut into it since clay.finish (inlays, the finger hole); None finishes the clay here. free: parts that stay
     polished. mirror: clay.find_mirror's plane; the fields are then given on the half that is seen.
@@ -971,11 +951,14 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     normal_mm: radius of the skin a seat is squared to; None: about one stone, which bridges a sculpted clay's noise. On
     exact faces inside raised frames give 0.45, so that the frame's step does not tilt the stones.
     leave_out: a stone that fewer than BEADS hold on the finished metal (a wall of the form took a bead's place) is not
-    set, and the report counts it in `left_out_unheld`; False reports it as a problem."""
+    set, and the report counts it in `left_out_unheld`; False reports it as a problem.
+    gap_mm: girdle to girdle; 0.07 where the photo's stones nearly touch and little gold shows between them."""
+    if not GAP_RANGE_MM[0] <= gap_mm <= GAP_RANGE_MM[1]:
+        raise ValueError(f'gap_mm={gap_mm}: stones on a sculpted skin stand {GAP_RANGE_MM[0]} to {GAP_RANGE_MM[1]} mm apart')
     if grains not in (False, True, 'round'):
         raise ValueError(f"grains={grains!r}: False, True or 'round'")
     fields = list(fields)
-    skin = _Skin(clay, fields, free, mirror)
+    skin = _Skin(clay, fields, free, mirror, gap_mm)
     first = _bed(skin, fields)
     hanging = _over_outline(skin, first)
     bed = _thin_out(skin, first, fields)
@@ -1027,7 +1010,9 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
               'cover': round(float((np.pi / 4 * laid.d ** 2).sum()) / skin.area, 3), 'region_mm2': round(skin.area, 1),
               'girdle_gap_mm': dict(zip(('least', 'median', 'p90'), np.percentile(gaps, (0, 50, 90)).round(3).tolist())),
               'crevices_elsewhere': elsewhere}
-    report['problems'] = check(man, stones, gaps) + [f'crevice {g["mm"]} mm at {g["at"]}' for g in ours]
+    report['problems'] = check(man, stones, gaps, skin.least_gap) + [f'crevice {g["mm"]} mm at {g["at"]}' for g in ours]
+    report['problems'] += [f'crevice {g["mm"]} mm at {g["at"]}, outside the fields: widen it, or crevices.close fills it'
+                           for g in elsewhere]
     report['problems'] += [f'grain lost at {q}' for q in _lost(man, at, way, over)]
     return Laid(repair.from_manifold(man), stones, beads.p, at, report)
 
@@ -1061,13 +1046,13 @@ def held_beads(man: m3d.Manifold, stones) -> np.ndarray:
     return count
 
 
-def check(man: m3d.Manifold, stones, gaps=None) -> list[str]:
+def check(man: m3d.Manifold, stones, gaps=None, least_gap_mm: float = GAP_MM - GAP_LOST_MM) -> list[str]:
     """The rules once more, on the finished metal. Crevices are `machines.too_fine`'s."""
     out = [] if len(man.decompose()) == 1 else ['the metal is in more than one body']
     out += quality.stone_checks(man, stones)['problems']
     count = held_beads(man, stones)
     out += [f'stone {i} ({stones[i].dims[0]} mm) at {np.round(stones[i].position, 2).tolist()}: {count[i]} beads hold it, '
             f'{BEADS} are needed' for i in np.flatnonzero(count < BEADS)]
-    if gaps is not None and gaps.min() < LEAST_GAP_MM - .02:
+    if gaps is not None and gaps.min() < least_gap_mm - .02:
         out.append(f'two girdles are {gaps.min():.3f} mm apart')
     return out

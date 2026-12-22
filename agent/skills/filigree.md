@@ -47,3 +47,17 @@ What the opening check does not see: a plate close behind an opening, and openin
 - A collet needs a solid disc wider than the collet itself, or its wall crosses the cell walls at shallow angles.
 - Read `machines` in `sign_off.json`, not only `castable`: CB19 is castable with a 0.15 mm spot at the rim.
 - A judge read the plain cut sheet as laser-cut. Hand-textured lace (tulle) needs relief on the webs: not built yet.
+
+## Diamond-cut openwork (CB11: 3 of 3 judges "same piece" in the sixth round)
+
+What judges read first on a cut lattice is the cut itself, after the arms and the outline.
+
+- Strands: two crossing families that pass over and under, not a flat sheet pierced with holes.
+- Cuts that failed: long straight flutes (read as horizontal stripes), short flat polygons (read as chips or rubble),
+  random facets (read as crumpled foil).
+- Cuts that passed: long lenses tapering at both ends, hollow ground so each shades as a gradient, laid as rows that
+  turn one way and then the other from strut to strut. Measure about a dozen cuts on the photo (width, length, angle to
+  the row, scatter) and lay them with those numbers; do not trace them one by one.
+- A pointed end keeps its thick polished point. Notching the rim with the cuts blunted it.
+- Judges vary: ask three fresh ones each round and keep the earlier round's files, so a round that goes backwards can
+  be dropped.

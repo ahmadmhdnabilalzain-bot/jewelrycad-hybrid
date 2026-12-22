@@ -16,13 +16,14 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass
+from functools import cached_property, lru_cache
 from pathlib import Path
 
 import manifold3d as m3
 import numpy as np
 import trimesh
 from scipy.interpolate import CubicSpline, PchipInterpolator
-from scipy.ndimage import gaussian_filter1d
+from scipy.ndimage import distance_transform_edt, gaussian_filter, gaussian_filter1d, grey_closing, map_coordinates
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
@@ -31,26 +32,26 @@ import export
 import final_check
 import seats
 import traced
-from bench import camera, checklist, clay, finish, look, piece, units
+from bench import camera, checklist, finish, look, piece
 
 WALLS = {'standard': 0.80, 'lightweight': 0.55}         # mm of shell under the feathers. decided
 RIM_X, RIM_Y, SQUARE = 20.25, 16.70, 2.2                # photo: the oval inside the rim's rope, a little squarer than an ellipse
 SKIRT, DOME = 0.5, 7.4                                  # mm: upright wall at the back, then the dome. decided (museum: 11 in all)
 FULL = 2.1                                              # the dome's section: 2 = ellipse, more = fuller shoulders. decided
-ROPE, ROPE_LEAD = 0.70, 0.88                            # mm. photo: 22-25 px across, a strand every 14-15 px
-RIM_ROPE = 0.85                                         # photo: the thickest wire of all
+ROPE, ROPE_LEAD = 0.58, 0.84                            # mm. photo: 21-23 px across, a strand every 15-16 px
+RIM_ROPE = 0.70                                         # photo: the thickest wire of all
 STRAND, OFF = 0.335, 0.165                              # of a rope's thickness: a strand's radius, and how far its middle lies off
 GROOVE = 0.25                                           # how round the groove between two strands is: 0 a knife cut
 ROUND_END = 0.24                                        # mm of a rope's end that is rounded off
-ROPE_LIFT = 0.25                                        # the rope's middle over the metal it lies on
-ROPE_STEP = 0.051                                       # mm, facets along a wire: at 0.056 a strand still turns 6 deg a facet, the bar is 5
+ROPE_LIFT = 0.17                                        # the rope's middle over the metal it lies on
+ROPE_STEP = 0.046                                       # mm, facets along a wire: at 0.056 a strand still turns 6 deg a facet, the bar is 5
 LEGS = 0.38                                             # photo: rad the wire runs on past the half round, between its neighbours
 STEP_UP = 0.16                                          # a feather's tip over the one it covers; its rope stands 0.4 higher still. decided
 STONE = 8.0                                             # photo: 7.9-8.05; a calibrated cabochon
 BEZEL_WALL, BEZEL_FIT = 0.80, 0.04                      # rule: seat_rules.bezel_walls(8, 18) asks 0.8 at the base
 NOSTRIL = 1.2                                           # mm deep. decided
 PUSH_HOLE = 5.2                                         # mm through the cup's floor: a 1.4 mm ledge carries the stone. decided
-THIN_WIRE = 0.43                                        # rule: a wax pattern fills walls from 0.40; the photo's thinnest are 0.30-0.35
+LOOP_WIRE = 0.36                                        # photo: 0.30-0.35; half sunk in the sheet, so that it is a ridge and no free wire
 PETALS_ROUND = 18                                       # photo: petals of the setting, 57 px apart
 FACET, FACET_WIDE = 0.0006, 0.085                       # mm the facets may leave the skin by, and their width round a wire
 WELD = 0.001                                            # mm: shorter edges go, or one closes up when the STL is welded
@@ -187,59 +188,113 @@ class Flat:
         return np.concatenate([xy, np.full((*xy.shape[:-1], 1), self.z)], -1), up
 
 
-# how high the beak's ridge stands, per row of traced.BEAK: it leaves the forehead level, bows out and hooks down. decided
-BEAK_TOP = [7.45, 8.0, 8.55, 9.0, 9.4, 9.6, 9.6, 9.15, 8.1, 6.8, 5.45, 4.1, 3.0]
-BEAK_SUNK, BEAK_DEEP = 0.35, 2.7                        # mm its flanks start under the feathers; past the rim: how deep for its half width
+# The beak's body per row of traced.BEAK, mm: how high its middle line runs, how far it reaches out of that line and back into
+# the head. It leaves the forehead level, bows out, narrows and hooks down over the rim. decided: the photo is square on
+BEAK_LINE = [6.9, 7.1, 7.35, 7.55, 7.65, 7.65, 7.5, 7.3, 6.9, 6.25, 5.35, 4.35, 3.35, 2.6]
+BEAK_OUT = [0.8, 1.25, 1.6, 1.85, 2.0, 2.05, 2.05, 2.0, 1.9, 1.7, 1.45, 1.15, 0.85, 0.65]
+BEAK_BACK = [1.6, 2.2, 2.6, 3.0, 3.0, 3.0, 3.0, 2.9, 2.6, 2.2, 1.7, 1.15, 0.8, 0.6]
+BLEND_BROW, BLEND_CHIN = 1.4, 0.9                       # mm over which it flows into the head, at the brow and at the hook. decided
+BEAK_GRID = 0.08                                        # mm, the grid its field lies on
+FULL_CHEEK = 2.3                                        # its section: 2 = an oval, more = fuller cheeks. decided
+BEAK_BOX = ((-7.2, -18.6, 1.2), (7.2, -1.4, 11.2))
 
 
 @dataclass(frozen=True)
-class Beak:
-    """The beak over the dome, a round skin with no edge in it; `shrink`: mm taken off, for the hollow inside."""
-    shrink: float = 0.0
+class Spine:
+    """The beak's middle line and the oval round it at each of its points."""
+    at: np.ndarray
+    along: np.ndarray
+    out: np.ndarray
+    size: np.ndarray                                     # half width, reach outwards, reach back
 
-    def rows(self, y: np.ndarray) -> np.ndarray:
-        """Per y: middle x, half width, top, foot."""
+    @classmethod
+    def traced(cls) -> Spine:
         px = np.array(traced.BEAK, float)
         left, right = mm(px[:, [1, 0]]), mm(px[:, [2, 0]])
-        half = (right[:, 0] - left[:, 0]) / 2
-        foot = np.maximum(np.minimum(Dome().height(left), Dome().height(right)) - BEAK_SUNK,
-                          np.array(BEAK_TOP) - BEAK_DEEP * half)
-        table = np.c_[left[:, 0] + half, half, BEAK_TOP, foot][::-1]
-        q = self.smooth(left[::-1, 1], table)(y)
-        q[..., 1:3] -= self.shrink
-        return q
+        table = np.c_[(left + right) / 2, BEAK_LINE, (right - left)[:, 0] / 2, BEAK_OUT, BEAK_BACK]
+        run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(table[:, :3], axis=0), axis=1))]
+        fine = np.linspace(0, run[-1], 700)
+        table = gaussian_filter1d(PchipInterpolator(run, table)(fine), 0.45 / fine[1], axis=0, mode='nearest')
+        along = unit(np.gradient(table[:, :3], axis=0))
+        out = unit(np.cross([1.0, 0, 0], along))
+        return cls(table[:, :3], along, out * np.sign(out[:, 2:]), table[:, 3:])
 
-    @staticmethod
-    def smooth(y: np.ndarray, table: np.ndarray) -> CubicSpline:
-        """The rows joined without a bend: a polished skin shows each one."""
-        fine = np.linspace(y[0], y[-1], 400)
-        spread = 0.7 / (fine[1] - fine[0])
-        return CubicSpline(fine, gaussian_filter1d(PchipInterpolator(y, table)(fine), spread, axis=0, mode='nearest'))
+    def distance(self, p: np.ndarray) -> np.ndarray:
+        """About how far outside the beak's oval, mm; its end is rounded like its sides."""
+        k = cKDTree(self.at).query(p)[1]
+        v, (half, high, back) = p - self.at[k], self.size[k].T
+        x, y, z = v[:, 0], np.einsum('ij,ij->i', v, self.out[k]), np.einsum('ij,ij->i', v, self.along[k])
+        deep = np.where(y > 0, high, back)
+        scale = np.stack([half, deep, np.minimum(half, high)], 1)
+        q = np.maximum(np.abs(np.stack([x, y, z], 1)) / scale, 1e-9)
+        r = (q ** FULL_CHEEK).sum(1) ** (1 / FULL_CHEEK)
+        return (r - 1) * r ** (FULL_CHEEK - 1) / np.linalg.norm(q ** (FULL_CHEEK - 1) / scale, axis=1)
 
-    @property
-    def span(self) -> tuple[float, float]:
-        """The y of its tip and of its brow; a hollow ends where the beak grows too slim for one."""
-        y = mm([[0, r[0]] for r in traced.BEAK])[:, 1]
-        if not self.shrink:
-            return y[-1], y[0]
-        ys = np.linspace(y[-1], y[0], 600)
-        _, half, top, foot = self.rows(ys).T
-        room = ys[(half > 0.3) & (top - foot > 0.3)]
-        return room[0], room[-1]
 
-    def height(self, xy: np.ndarray) -> np.ndarray:
-        lo, hi = self.span
-        x, half, top, foot = np.moveaxis(self.rows(np.clip(xy[..., 1], lo, hi)), -1, 0)
-        t = 1 - ((xy[..., 0] - x) / half) ** 2
-        return np.where((t > 0) & (xy[..., 1] > lo) & (xy[..., 1] < hi), foot + (top - foot) * np.sqrt(np.maximum(t, 0)), -9.0)
+@dataclass(frozen=True)
+class Field:
+    """Distance to a skin on a grid, negative in the metal."""
+    d: np.ndarray
 
-    def body(self) -> m3.Manifold:
-        """Sections across the beak, each half an ellipse over a shallow one."""
-        x, half, top, foot = self.rows(ys := np.linspace(*self.span, 160)).T
-        a = np.linspace(0, 2 * np.pi, 120, endpoint=False)
-        under = np.minimum(0.7, foot)[:, None]
-        up = np.where(np.sin(a) > 0, (top - foot)[:, None] * np.sin(a), under * np.sin(a))
-        return skin(np.stack([x[:, None] + half[:, None] * np.cos(a), np.repeat(ys[:, None], 120, 1), foot[:, None] + up], -1))
+    def read(self, p: np.ndarray, of: np.ndarray | None = None) -> np.ndarray:
+        at = (np.asarray(p) - BEAK_BOX[0]) / BEAK_GRID
+        return map_coordinates(self.d if of is None else of, np.moveaxis(at, -1, 0), order=1, mode='nearest')
+
+    @cached_property
+    def slope(self) -> list[np.ndarray]:
+        return np.gradient(self.d, BEAK_GRID)
+
+    def way_out(self, p: np.ndarray) -> np.ndarray:
+        return unit(np.stack([self.read(p, g) for g in self.slope], -1))
+
+    def onto(self, p: np.ndarray) -> np.ndarray:
+        """Points near the skin, moved onto it."""
+        for _ in range(12):
+            g = np.stack([self.read(p, g) for g in self.slope], -1)
+            p = p - (np.clip(self.read(p), -.3, .3) / np.maximum((g ** 2).sum(-1), .2))[..., None] * g
+        return p
+
+    @cached_property
+    def top(self) -> np.ndarray:
+        """Per column of the grid the height of the skin seen from in front."""
+        inside, n = self.d < 0, self.d.shape[2]
+        k = np.clip(n - 1 - np.argmax(inside[:, :, ::-1], axis=2), 0, n - 2)
+        a, b = (np.take_along_axis(self.d, i[..., None], 2)[..., 0] for i in (k, k + 1))
+        return np.where(inside.any(2), BEAK_BOX[0][2] + (k + a / (a - b)) * BEAK_GRID, -9.0)
+
+    def solid(self) -> m3.Manifold:
+        from skimage.measure import marching_cubes
+        shut = np.pad(np.where(np.abs(self.d) < 1e-5, 1e-5, self.d), 1, constant_values=1.0)
+        v, f, _, _ = marching_cubes(shut, 0.0, spacing=(BEAK_GRID,) * 3)
+        return solid(v + np.array(BEAK_BOX[0]) - BEAK_GRID, f)
+
+
+def beak_grid() -> np.ndarray:
+    lo, hi = np.array(BEAK_BOX)
+    return np.stack(np.meshgrid(*(np.arange(a, b, BEAK_GRID) for a, b in zip(lo, hi)), indexing='ij'), -1)
+
+
+@lru_cache(1)
+def beak_field() -> Field:
+    """Beak and head run together: no line where one ends and the other starts. The head lies .05 mm low in it, so that away
+    from the beak the exact dome is the skin."""
+    p = beak_grid()
+    y = p[0, :, 0, 1]
+    xy = p[:, :, 0, :2]
+    _, up = Dome().lay(xy)
+    head = (p[..., 2] - Dome().height(xy)[..., None]) * np.maximum(up[..., 2], .25)[..., None] + .05
+    beak = Spine.traced().distance(p.reshape(-1, 3)).reshape(head.shape)
+    reach = np.interp(y, mm([[0, 1740], [0, 1650]])[:, 1], [BLEND_CHIN, BLEND_BROW])[None, :, None]
+    near = np.maximum(reach - np.abs(head - beak), 0) / reach
+    return Field(gaussian_filter(np.minimum(head, beak) - near ** 2 * reach / 4, 1.5))
+
+
+@lru_cache(2)
+def beak_hollow(skin_mm: float) -> m3.Manifold:
+    """The room behind the beak, `skin_mm` inside its skin everywhere."""
+    d = beak_field().d
+    deep = distance_transform_edt(np.pad(d < 0, 1, mode='edge'), sampling=BEAK_GRID)[1:-1, 1:-1, 1:-1]
+    return Field(gaussian_filter(skin_mm - deep, 2.0)).solid()
 
 
 @dataclass(frozen=True)
@@ -247,7 +302,9 @@ class Face:
     """Dome and beak together: what a wire on the forehead or the beak lies on."""
 
     def height(self, xy: np.ndarray) -> np.ndarray:
-        return np.maximum(Dome().height(xy), Beak().height(xy))
+        at = (np.asarray(xy) - BEAK_BOX[0][:2]) / BEAK_GRID
+        seen = map_coordinates(beak_field().top, np.moveaxis(at, -1, 0), order=1, mode='constant', cval=-9.0)
+        return np.maximum(Dome().height(xy), seen)
 
     def lay(self, xy: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         e = 0.12
@@ -273,7 +330,7 @@ def wire(line: np.ndarray, up: np.ndarray, diameter: float, closed: bool = False
     return bent(line[:, None] + diameter / 2 * (np.cos(a) * side[:, None] + np.sin(a) * out[:, None]), closed)
 
 
-def rope(line: np.ndarray, up: np.ndarray, diameter: float = ROPE, closed: bool = False, around: int = 24) -> m3.Manifold:
+def rope(line: np.ndarray, up: np.ndarray, diameter: float = ROPE, closed: bool = False, around: int = 28) -> m3.Manifold:
     """Two strands turned round each other: their outline, turned along the line. Closed: the turns come out whole."""
     side, out = frames(line, up, closed)
     steps = np.linalg.norm(np.diff(line, axis=0, append=line[:1]), axis=1)
@@ -298,10 +355,10 @@ def ribbon(line: np.ndarray, up: np.ndarray, section) -> m3.Manifold:
 
 def solder(line: np.ndarray, up: np.ndarray) -> m3.Manifold:
     """The seam a rope sits in, so that no slit narrower than a printer's pixel stays beside the rope."""
-    return ribbon(line, up, [(-.34, .12), (-.48, -.15), (.48, -.15), (.34, .12)])
+    return ribbon(line, up, [(-.28, .07), (-.40, -.15), (.40, -.15), (.28, .07)])
 
 
-def shade(line: np.ndarray, up: np.ndarray, wide: float = 0.43, high: float = 0.20, low: float = -0.30) -> m3.Manifold:
+def shade(line: np.ndarray, up: np.ndarray, wide: float = 0.36, high: float = 0.14, low: float = -0.30) -> m3.Manifold:
     """Where the patina stays along a rope: its foot and a hair line of the metal beside it."""
     at = np.unique(np.r_[np.arange(0, len(line), 3), len(line) - 1])
     return ribbon(line[at], up[at], [(-wide, high), (-wide, low), (wide, low), (wide, high)])
@@ -426,14 +483,14 @@ def eye(e: Eye) -> m3.Manifold:
     parts = [e.place(bezel()), rope(*wound, ROPE, True), wire(*e.ring(INNER_RING, 0.12, round_line(INNER_RING)), 0.40, True),
              wire(*e.ring(OUTER_RING, 0.16, round_line(OUTER_RING)), 0.54, True)]
     parts.append(e.band(4.60, 5.62, .22, -.40))          # solder between cup, rope and ring: no slit a printer would close
-    parts += [wire(*line, THIN_WIRE) for line in scallops(e)]
+    parts += [wire(*line, LOOP_WIRE) for line in scallops(e)]
     return union(parts) - e.place(m3.Manifold.cylinder(9, STONE / 2 + BEZEL_FIT, STONE / 2 + BEZEL_FIT, 200).translate((0, 0, SEAT)))
 
 
 def scallops(e: Eye) -> list[tuple[np.ndarray, np.ndarray]]:
     """photo: 17 small arches between the two plain rings."""
     n, t = 17, np.linspace(0, np.pi, 40)
-    return [e.ring(5.76 + 0.88 * np.sin(t), 0.10, 2 * np.pi * (k + .5) / n + 0.40 * 2 * np.pi / n * np.cos(t)) for k in range(n)]
+    return [e.ring(5.80 + 0.86 * np.sin(t), 0.06, 2 * np.pi * (k + .5) / n + 0.47 * 2 * np.pi / n * np.cos(t)) for k in range(n)]
 
 
 def eye_shade(e: Eye) -> m3.Manifold:
@@ -441,7 +498,7 @@ def eye_shade(e: Eye) -> m3.Manifold:
     notch = m3.Manifold.cylinder(1.2, 4.72, 4.72, 160) - m3.Manifold.cylinder(1.2, STONE / 2, STONE / 2, 160)    # under the dishes
     parts = [e.place(notch.translate((0, 0, SEAT - .63))), e.band(4.70, 5.56, .30, -.1), e.band(5.80, 5.95, .04, -.2),
              e.band(6.66, 7.33, .10, -.2)]
-    parts += [shade(at, up, 0.27, 0.22) for at, up in scallops(e)]
+    parts += [shade(at, up, 0.23, 0.12) for at, up in scallops(e)]
     return union(parts)
 
 
@@ -470,23 +527,48 @@ def stones() -> list[export.Stone]:
 def nostrils() -> m3.Manifold:
     """Pockets, not holes: the photo sees black in them, and the back photo no light. Their depth is decided."""
     smooth = m3.JoinType.Round                           # open to the wire, with no corner sharper than a printer draws
-    drills = [m3.CrossSection([spline(mm(px), .06, True)], m3.FillRule.NonZero).offset(-.20, smooth).offset(.10, smooth)
+    drills = [m3.CrossSection([spline(mm(px), .06, True)], m3.FillRule.NonZero).offset(-.18, smooth).offset(.08, smooth)
               for px in traced.NOSTRILS]
-    return union([d.extrude(7).translate((0, 0, 5)) for d in drills]) - Beak().body().translate((0, 0, -NOSTRIL))
+    return union([d.extrude(7).translate((0, 0, 5)) for d in drills]) - beak_field().solid().translate((0, 0, -NOSTRIL))
 
 
-RIDGE_WIRES = (0.50, 0.50, 0.66)                      # photo: the two wires of the ridge, and the one they become at the tip
+RIDGE_WIRE, NOSTRIL_WIRE = 0.52, 0.42                   # photo: 14 px; the nostrils' a little finer
 
 
 def ridge_lines() -> list[tuple[np.ndarray, np.ndarray]]:
-    return [laid(Face(), spline(mm(px), .06), 0.14, 0.3) for px in traced.RIDGES]
+    """The two wires down the beak and over its hook: at each point of the spine, out of it to the skin beside its crest."""
+    spine, skin_, out = Spine.traced(), beak_field(), []
+    for px in traced.RIDGES:
+        way = mm(px)[::-1]
+        crest = spine.at + spine.size[:, 1:2] * spine.out
+        side = np.interp(crest[:, 1], way[:, 1], way[:, 0])
+        off = np.clip((side - spine.at[:, 0]) / spine.size[:, 0], -.95, .95)
+        across = np.c_[off * spine.size[:, 0], np.zeros((len(off), 2))]
+        at = spine.at + across + (np.sqrt(1 - off ** 2) * spine.size[:, 1])[:, None] * spine.out
+        a, tip = np.linspace(.1, 1.35, 12)[:, None], np.array([off[-1] * spine.size[-1, 0], 0, 0]) + spine.at[-1]
+        at = np.vstack([at, tip + spine.size[-1, 1] * (np.cos(a) * spine.out[-1] + np.sin(a) * spine.along[-1])])     # over its end
+        start = Face().lay(spline(mm(px[:3]), .06))[0]           # its first 2 mm lie on the forehead
+        line = np.vstack([start[start[:, 1] > at[0, 1] + .1], at])
+        line = resampled(gaussian_filter1d(skin_.onto(line), 3, axis=0, mode='nearest'), .06)
+        up = skin_.way_out(line)
+        out.append((line + 0.12 * up, unit(gaussian_filter1d(up, 5, axis=0, mode='nearest'))))
+    return out
+
+
+def ridge_seam() -> m3.Manifold:
+    """Solder between the two wires where they run side by side: without it a cut stays there that no printer draws."""
+    (left, up), (right, _) = ridge_lines()
+    apart, near = cKDTree(right).query(left)
+    beside = np.flatnonzero(apart < 1.45 * RIDGE_WIRE)
+    beside = np.arange(beside[0], beside[-1] + 1)
+    return wire((left[beside] + right[near[beside]]) / 2 + .02 * up[beside], up[beside], 0.40)
 
 
 def beak() -> m3.Manifold:
-    parts = [Beak().body(), *(wire(*line, d) for line, d in zip(ridge_lines(), RIDGE_WIRES))]
-    parts += [ball(line[end], d / 2) for (line, _), d in zip(ridge_lines(), RIDGE_WIRES) for end in (0, -1)]
-    parts += [wire(*laid(Face(), spline(mm(px), .06, True), 0.08), 0.42, True) for px in traced.NOSTRILS]
-    parts += [ball(laid(Face(), mm([px]), 0.34)[0][0], 0.52) for px in traced.BEAK_GRAINS]
+    parts = [beak_field().solid(), *(wire(*line, RIDGE_WIRE) for line in ridge_lines())]
+    parts += [ball(line[end], RIDGE_WIRE / 2) for line, _ in ridge_lines() for end in (0, -1)] + [ridge_seam()]
+    parts += [wire(*laid(Face(), spline(mm(px), .06, True), 0.10), NOSTRIL_WIRE, True) for px in traced.NOSTRILS]
+    parts += [ball(laid(Face(), mm([px]), 0.30)[0][0], 0.52) for px in traced.BEAK_GRAINS]
     return union(parts)
 
 
@@ -504,7 +586,7 @@ def forehead() -> m3.Manifold:
     return union([part for line in petal_lines() for part in (rope(*line, PETAL_ROPE), solder(*line))])
 
 
-PETAL_ROPE = 0.62                                       # photo: 20 px, a little finer than the feathers'
+PETAL_ROPE = 0.52                                       # photo: 18-19 px, a little finer than the feathers'
 EAR_Z = (0.25, 1.05)                                    # an ear's sheet, back and front. decided; the back photo shows it flat
 
 
@@ -514,8 +596,11 @@ def inside(outline: np.ndarray, points: np.ndarray) -> np.ndarray:
 
 
 EAR_WIRE = 0.80                                         # photo
-GRAIN_HIGH, GRAIN_STEP = 0.30, 0.04                     # mm: a grain over the sheet (decided); the grid it is laid on
-GRAIN_FOOT = 0.10                                       # mm of fillet round a grain's foot
+GRAIN = 0.37                                            # mm, a grain's radius: a little over half their distance, so that they touch
+GRAIN_UP, SEAM = 0.09, 0.10                             # its middle over the sheet, and the solder it stands in: no slit under a grain
+GRAIN_IN = 0.02                                         # how far from the head's oval they start: half under its rope
+UNEVEN = 0.035                                          # mm that places and sizes differ, as hand-laid grains do. decided
+
 
 def ear_outline(pixels) -> tuple[np.ndarray, np.ndarray]:
     """The wire's middle line, and the sheet inside it, run in under the head."""
@@ -525,19 +610,12 @@ def ear_outline(pixels) -> tuple[np.ndarray, np.ndarray]:
 
 def ear(pixels) -> m3.Manifold:
     line, sheet = ear_outline(pixels)
-    return union([granulated(sheet, ear_grains(line, sheet)), wire(*laid(Flat(EAR_Z[1]), line, 0.10), EAR_WIRE)])
-
-
-def granulated(sheet: np.ndarray, places: np.ndarray) -> m3.Manifold:
-    """The sheet covered with round grains (bench.units)."""
-    lo, hi = sheet.min(0) - .5, sheet.max(0) + .5
-    block = m3.Manifold.cube((*(hi - lo), EAR_Z[1] - EAR_Z[0])).translate((*lo, EAR_Z[0]))
-    base = clay._from_mesh(seats.manifold_to_trimesh(block), GRAIN_STEP, None)
-    grains = units.on_skin(base, np.c_[places, np.full(len(places), EAR_Z[1])], GRAIN_HIGH)
-    grown, _ = units.build(base, base, units.cells(base, grains), profile='dome', valley=GRAIN_FOOT)
-    skin_ = grown.mesh()
-    skin_.merge_vertices()
-    return (seats.trimesh_to_manifold(skin_) ^ prism(sheet, -1, 3)).simplify(FACET)
+    places = ear_grains(line, sheet)
+    dice = np.random.default_rng(238030)
+    places = places + dice.uniform(-UNEVEN, UNEVEN, places.shape)
+    grains = [ball((*at, EAR_Z[1] + GRAIN_UP), r) for at, r in zip(places, GRAIN + dice.uniform(-UNEVEN, UNEVEN, len(places)))]
+    field = prism(sheet, EAR_Z[0], EAR_Z[1] + SEAM)
+    return union([field, *grains, wire(*laid(Flat(EAR_Z[1]), line, 0.10), EAR_WIRE)])
 
 
 def ear_grains(line: np.ndarray, sheet: np.ndarray) -> np.ndarray:
@@ -545,7 +623,7 @@ def ear_grains(line: np.ndarray, sheet: np.ndarray) -> np.ndarray:
     middle of its own share of the field, so that no bare margin is left."""
     pitch = traced.EAR_GRAIN_PITCH / traced.PX_PER_MM
     field = np.stack(np.meshgrid(*(np.arange(a, b, .04) for a, b in zip(sheet.min(0), sheet.max(0)))), -1).reshape(-1, 2)
-    beyond = share(field * np.divide([RIM_X, RIM_Y], [RIM_X + HEAD_ROPE, RIM_Y + HEAD_ROPE])) > 1
+    beyond = share(field * np.divide([RIM_X, RIM_Y], [RIM_X + GRAIN_IN, RIM_Y + GRAIN_IN])) > 1
     field = field[beyond & inside(sheet, field) & (cKDTree(line).query(field)[0] > EAR_WIRE / 2)]
     i, j = np.meshgrid(np.arange(-20, 21), np.arange(-20, 21))
     grains = field.mean(0) + pitch * np.stack([i + .5 * (j % 2), j * np.sqrt(3) / 2], -1).reshape(-1, 2)
@@ -563,7 +641,7 @@ HEAD_ROPE = 0.42                                        # mm the rim's rope stan
 def ear_shade(pixels) -> m3.Manifold:
     """Patina: the floor between the grains."""
     line, sheet = ear_outline(pixels)
-    return prism(sheet, EAR_Z[1] - .2, EAR_Z[1] + .012)
+    return prism(sheet, EAR_Z[1] - .2, EAR_Z[1] + SEAM + .012)
 
 
 def tuft(arches) -> m3.Manifold:
@@ -657,7 +735,7 @@ def cast(wall: float) -> m3.Manifold:
     half = len(traced.TUFTS) // 2
     front = union([dome_solid(0), worn, *(eye(e) for e in eyes), beak(), forehead(), *(ear(px) for px in traced.EARS),
                    tuft(traced.TUFTS[:half]), tuft(traced.TUFTS[half:])])
-    hollow = union([dome_solid(wall), Beak(NOSTRIL + wall - .1).body()])
+    hollow = union([dome_solid(wall), beak_hollow(NOSTRIL + wall - .1)])
     shell = front - hollow - nostrils()
     whole = union([shell, rim(), *(within(part) for part in (hinge(), catch(), safety_loop()))])
     return outer_shell(whole - union([push_hole(e) for e in eyes])).set_tolerance(WELD).simplify(FACET)
@@ -669,11 +747,8 @@ def patina() -> m3.Manifold:
     around = union([shade(*scale_rope(Dome(), arch)) for arch in head_arches()]) - union([eye_clear(e) for e in eyes])
     under = m3.Manifold.cube((60, 60, 9), True).translate((0, 0, EAR_Z[1] - 4.55))
     tufts = union([shade(*scale_rope(Flat(EAR_Z[1]), mm(arch), 0.0)) for arch in traced.TUFTS]) - under
-    ridge = [shade(*line, d / 2 + .09, 0.18, -.60) for line, d in zip(ridge_lines(), RIDGE_WIRES)]
-    brow = mm([traced.BEAK_GRAINS[0]])[0, 1]
-    below = m3.Manifold.cube((60, 60, 60), True).translate((0, brow - 30.3, 0))
-    foot = (dome_solid(-.10) - dome_solid(.10)) ^ Beak(-.10).body() ^ below     # where the beak comes out of the feathers
-    return union([around, tufts, foot, *ridge, *(shade(*line, 0.39) for line in petal_lines()), *(eye_shade(e) for e in eyes),
+    ridge = [shade(*line, RIDGE_WIRE / 2 + .08, 0.10, -.50) for line in ridge_lines()]
+    return union([around, tufts, *ridge, *(shade(*line, 0.39) for line in petal_lines()), *(eye_shade(e) for e in eyes),
                   *(ear_shade(px) for px in traced.EARS), nostrils().translate((0, 0, -.06))])
 
 
@@ -704,15 +779,15 @@ def build(photo: Path, version: str = 'standard') -> piece.Piece:
 # ---------------------------------------------------------------- pictures
 
 # the agate, for the picture only: the engine has one colour per stone. (outer radius in mm, linear colour), from the photo
-AGATE = {'dark': (2.54, (.030, .008, .004)), 'brown': (2.77, (.13, .045, .014)), 'white': (3.32, (.86, .87, .88)),
-         'line': (3.58, (.16, .060, .018)), 'blue_white': (9, (.70, .80, .87))}
+AGATE = ((1.7, (.030, .008, .004)), (2.0, (.040, .011, .005)), (2.25, (.055, .016, .007)), (2.45, (.080, .025, .010)),
+         (2.62, (.12, .042, .016)), (2.77, (.20, .080, .035)), (3.32, (.86, .87, .88)), (3.58, (.16, .060, .018)), (9, (.70, .80, .87)))
 
 
 def banded(stone: export.Stone) -> list[tuple[str, trimesh.Trimesh]]:
     gem = seats.trimesh_to_manifold(export.gem_mesh(stone))
     frame = seats.frame_at(np.asarray(stone.position), np.asarray(stone.direction))[:3, :4]
     out, left = [], gem
-    for name, (radius, colour) in AGATE.items():
+    for name, (radius, colour) in enumerate(AGATE):
         finish.ENAMEL[f'agate_{name}'] = colour
         band, left = left.split(m3.Manifold.cylinder(9, radius, radius, 96).translate((0, 0, -2)).transform(frame))
         out.append((f'enamel_agate_{name}', seats.manifold_to_trimesh(band)))
@@ -722,14 +797,60 @@ def banded(stone: export.Stone) -> list[tuple[str, trimesh.Trimesh]]:
 PICTURE = (1200, 780, 2800, 2120)                       # the part of the photo that holds the brooch
 
 
+# The finish, for the picture only: satin gold of the photo's warmth, and patina from none to full. (linear colour, roughness)
+BRIGHT, WORN, DEEP = ((1.0, .68, .225), .25), ((.57, .27, .072), .34), ((.055, .026, .011), .55)
+TONES = 16
+PICTURE_FACET = 0.12                                    # mm: no face larger than this carries one tone
+
+
+def tones() -> list[str]:
+    """The shades of patina under the names bench.look draws them by."""
+    names = [f'patina_{k}' for k in range(TONES)]
+    for k, name in enumerate(names):
+        t = k / (TONES - 1)
+        mix = [np.interp(t, (0, .5, 1), c) for c in zip(*((*colour, rough) for colour, rough in (BRIGHT, WORN, DEEP)))]
+        finish.PLATING[name], finish.ROUGH[name] = tuple(mix[:3]), mix[3]
+    return names
+
+
+def worn(metal: trimesh.Trimesh) -> list[tuple[str, trimesh.Trimesh]]:
+    """The casting's faces by how much patina stays on them: much where the skin lies lower than what is round it, none on the
+    tops, and a cloudy film on the open sheets, as on the museum's piece."""
+    v, f = trimesh.remesh.subdivide_to_size(metal.vertices, metal.faces, PICTURE_FACET)
+    fine = trimesh.Trimesh(v, f, process=False)
+    at, step = fine.triangles_center, 0.10
+    lo = at[:, :2].min(0) - 2
+    cell = ((at[:, :2] - lo) / step).astype(int)
+    high = np.full(cell.max(0) + 20, -1.0)
+    np.maximum.at(high, tuple(cell.T), at[:, 2])
+
+    def ground(xy: np.ndarray) -> np.ndarray:
+        return np.where(share(xy) > 1.02, EAR_Z[1], Face().height(xy))
+    middles = lo + step * (np.stack(np.indices(high.shape), -1) + .5)
+    relief = np.clip(grey_closing(high, 3) - ground(middles), 0, .6)     # over the bare head: its own slope counts for nothing
+    of = ((at[:, :2] - lo) / step).T
+    low = map_coordinates(gaussian_filter(relief, 0.45 / step), of, order=1) - np.clip(at[:, 2] - ground(at[:, :2]), -.6, .6)
+    dice, cloud = np.random.default_rng(238030), 0
+    for size, much in ((.8, .5), (.3, .5), (.12, .4)):
+        noise = gaussian_filter(dice.standard_normal(high.shape), size / step)
+        cloud = cloud + much * noise / noise.std()
+    film = map_coordinates(cloud, of, order=1)
+    setting = np.min([np.linalg.norm(at[:, :2] - mm(px), axis=1) for px in traced.EYES], axis=0)
+    old = np.interp(setting, (4.9, 5.5), (.42, 0))       # the setting is the darkest gold of the museum's piece
+    seen = np.clip(fine.face_normals[:, 2] * 4 + 1, 0, 1) * (at[:, 2] > 0.3)
+    t = seen * np.clip(old + 0.12 * film + np.clip(3.0 * (low - .02), -.3 * (old == 0), .8), 0, 1)
+    level = np.round(t * (TONES - 1)).astype(int)
+    return [(name, fine.submesh([np.flatnonzero(level == k)], append=True)) for k, name in enumerate(tones()) if (level == k).any()]
+
+
 def pictures(metal: trimesh.Trimesh, photo: Path, out: Path, views=('front', 'side', 'under'), box=PICTURE,
              size: int = 1500) -> dict[str, Path]:
     """The part `box` of the photo from the photo's camera and in its kind of light, then the free views."""
-    plain, dark = finish.areas(metal, [('oxidised', seats.manifold_to_trimesh(patina()))])
-    extras = [b for s in stones() for b in banded(s)] + [('yellow', pin_stem()), *dark]
+    (name, first), *rest = worn(metal)
+    extras = [b for s in stones() for b in banded(s)] + [(name, pin_stem()), *rest]
 
     def draw(which, room: str) -> dict[str, Path]:
-        return look.render(plain, [], the_camera(box), out, 'yellow', views=which, size=size, extras=extras, room=room)
+        return look.render(first, [], the_camera(box), out, name, views=which, size=size, extras=extras, room=room)
     return draw(('photo',), look.photo_room(photo)) | (draw(views, 'studio') if views else {})
 
 

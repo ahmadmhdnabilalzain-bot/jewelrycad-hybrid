@@ -4,10 +4,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import manifold3d as m3d
-
+import detail_metrics
 import export
+import manifold3d as m3d
+import numpy as np
 import seats
+
 from bench import crevices, machines
 from bench.checklist import Order
 
@@ -33,6 +35,20 @@ def test_a_crevice_between_two_posts_is_filled_and_nothing_else_moves():
     x0, y0, _, x1, y1, _ = added.bounding_box()
     assert max(-x0, x1) < .1 and max(-y0, y1) < .35, 'only between the posts'
     assert not machines.too_fine(metal, ORDER, LIMIT)
+
+
+def _coarse_pairs(metal) -> int:
+    """Neighbouring facets that turn by more than the detail gate's limit without being an edge."""
+    turn = np.degrees(metal.face_adjacency_angles)
+    return int(((turn > detail_metrics.PRINTER['turn_deg']) & (turn < detail_metrics.CREASE_DEG)).sum())
+
+
+def test_the_filler_brings_few_coarse_facets():
+    tops = [m3d.Manifold.sphere(.6, 96).translate((x, 0, 1.3)) for x in (-.625, .625)]          # beads: round on top
+    before = seats.manifold_to_trimesh((_plate_with_beads(.05) + tops[0] + tops[1]).rotate((35, 20, 10)))
+    metal, report = crevices.close(before, [], ORDER, LIMIT)
+    assert report['closed'] and not report['left'], report
+    assert _coarse_pairs(metal) - _coarse_pairs(before) < 1300, 'one slit, or its two ends, filled'
 
 
 def test_a_wide_gap_is_left_alone():
