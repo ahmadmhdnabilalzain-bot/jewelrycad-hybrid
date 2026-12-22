@@ -9,11 +9,11 @@
 9. Also differs: eyes and cap of the heads, simpler serpent heads, smoother chasing, polished instead of worn; face sits less prominent in the top-shoulder view.
 10. Not in sets/known.yaml yet, so tools/bench_exam.py has no photo row for it. Independent judge: NOT the same piece; the bezel centre: the deeply pierced quatrefoil with chiselled interlaced dragons became a shallow busy plate with wire loops; corner heads are smooth pegs.
 
-## Next (2026-12-22 20:05 UTC)
+## Next (2026-12-22 20:26 UTC, round 2, helper of session 16)
 
-- **Last tally** (round 1, `agent/JUDGE.md`): 0 of 3. Signed castable: 29.02 g standard, 27.05 g lightweight, US 12 1/4, 29.5 x 23.1 x 27.3 mm.
-- **Named wrong:** shoulder beasts (smooth tubes with knob ends, no readable head, eye, jaw or scales; 3 of 3); left and right openwork (flat closed loops, not hooked U and C curls; 2 of 3); too few small round piercings round the centre (8 or more wanted). Weak: scrollwork sparse and little chased, lattice ovals too heavy, band behind the head too thin.
-- **Tried:** round 2 in `build.py` (work in progress, **not signed off**, `sign_off.json` is still round 1): camera distance refitted, pierced quatrefoil, animal corner heads, chased shank, plain inner band, shoulder beasts measured with `bench.face`.
-- **Camera** of the main photo (sf48-154-10b): see `CAMERA` in `build.py`; the other views: `OTHER_CAMERAS`.
-- **Next step:** finish round 2, sign off both versions, then `judging.pack` on the main photo and 3 fresh readers.
-- **Running:** round 2, by a helper of session 16. Run: `uv run python agent/pieces/met450957/build.py <photo folder> <out folder>`; the four photos are the object's Open Access images.
+- **Tried this round:** camera.refine on all four views (outline overlap .75-.87 -> .84-.89; main lens 112 -> 102 mm). Traced quatrefoil with through holes; hooked open U curls (.9-1.2 mm thick); feather ribs and graver strokes on the floor; sunk scroll fields with ground strokes; bolder frame (top z 13.3); beasts remade: necks half .76-1.16 mm, blunt heads 3.1 x 2.8 mm, chevrons every 1.0 mm.
+- **Failed:** tube necks of half 1.3 with a long down-turned snout read as caterpillars with horns. A flat dragon floor read as large empty openings. warp.move not used: it moves clay, this build is strokes; landmarks were set on the strokes and measured with bench.face on sf48-154-10a (mouth and neck creases 100 % found, off .2-.5 mm p90).
+- **Failed earlier:** lightweight refused once for "overlap 0.375 mm3 at (-10.93, 4.40, 7.27)"; true winding numbers there were 0 and 1, a ray-lattice artefact. Re-run on the merged final_check.
+- **Still weak:** central straps and dragon feathering flatter than the photo; scroll leaves simpler; corner heads busier than the smooth knobs.
+- **Next step:** sign off both versions (~35 min), copy sign_off.json and sheet.jpg (<=150 KB) here, rewrite the ten lines, then judging.pack on sf48-154-10b and 3 fresh readers. `sign_off.json` is still round 1 until then.
+- **Running:** the round 2 sign-off on the merged base (started ~20 min before this stamp, pictures and standard under way): `uv run python agent/pieces/met450957/build.py <photo folder> <out folder>`; JEWELRY_BPY_PYTHON must point at a Python with bpy.
