@@ -117,10 +117,10 @@
   ]
  },
  "files": {
-  "stl": "jobs/CB23/r6/CB23_piece_L180_18W_v1_mm.stl",
-  "3dm": "jobs/CB23/r6/CB23.3dm",
-  "pdf": "jobs/CB23/r6/CB23_spec.pdf",
-  "manifest": "jobs/CB23/r6/CB23_manifest.json"
+  "stl": "jobs/CB23/versions/standard/CB23_piece_L180_18W_v1_mm.stl",
+  "3dm": "jobs/CB23/versions/standard/CB23.3dm",
+  "pdf": "jobs/CB23/versions/standard/CB23_spec.pdf",
+  "manifest": "jobs/CB23/versions/standard/CB23_manifest.json"
  },
  "machines": {
   "measures": {

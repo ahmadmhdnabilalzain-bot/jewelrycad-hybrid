@@ -7,6 +7,8 @@ CB23, diamond floral cluster bracelet, from one 805 px product photo in 3/4 view
 5. Links: 23 cluster links on riveted pin hinges (joints.hinge, 5 mm long, three knuckles), axes on the 180 mm circle. A 4.2 mm hinge is too short for three knuckles.
 6. Clasp: joints.box_clasp, 5.5 wide and 4 high, box and spring tongue with a safety, under the two clusters that face away from the camera. Those two clusters are cast with the box. Nothing of them goes below the box's top wall, so the spring is free.
 7. Setting: cz, set by hand after casting. The stone plan lists tool and seat per size.
+8. Versions: one. Standard is 49.9 g cast in 18k white. Lightweight is not delivered: lighten finds "no lighter safe option than recommended" (248 s, peak 5.4 GB).
+9. Cost: build 16 s and 2.7 GB; a full sign-off about 35 min.
 
 Traps met, in the order met:
 - Claw tips closed over an absent stone are refused ("cut for casting in place"): cut the setter's opening on every stone, after all baskets are joined.
@@ -25,3 +27,4 @@ Not done or not proven:
 - The clasp passed joints.failures and safety_failures on its own, at 5.5 mm wide, but not with the clusters on it.
 - How the bracelet lies on a wrist was not simulated: the hinge axes lie on the circle, that is all.
 - No file has been printed or cast.
+- bench.versions.two_versions was killed for memory in one process (cgroup, 9 GB) after the standard sign-off; the two steps were run separately.
