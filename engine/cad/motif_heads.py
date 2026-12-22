@@ -179,14 +179,14 @@ def design_star(ctx: HeadContext) -> HeadDesign | None:
     d = float(ctx.rec.stones[i]["size"]["width"])
     base, _ = _base(ctx)
     prongs = g.prongs or 4
-    centre = _star_centre(d, prongs, base)
+    centre = _star_centre(d, prongs, base)  # the band rows stop short of it, their ends on arms that meet nothing
     top = centre.stones[0].position[2] + H.proportions("round", d)["crown"] + 0.3 - ctx.bandinfo["r0"]
     span = 2 * STAR_PETAL["tip"]
     return _design(ctx, STAR, "custom:four_point_star", ("openwork.motif_frame",),
                    _intent_stones(centre, i, "prong"), top,
                    # across: the band's pave clears the centre only, as beside any claw head (cad.intent: width + 1.0); the
                    # petals ride over the row
-                   (d + 1.0, span), {"stone": round(d, 3), "prongs": prongs, "base": base},
+                   (d + 1.0, span), {"stone": round(d, 3), "prongs": prongs, "base": base, "close_row_ends": True},
                    "four kite petals with rhombus windows round a claw-set centre", "analysis/pairs/rg154.md")
 
 

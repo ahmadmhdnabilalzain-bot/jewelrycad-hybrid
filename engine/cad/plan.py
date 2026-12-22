@@ -1399,8 +1399,8 @@ def _loose_placement(s: dict, name: str) -> StonePlacement:
                           None if s["shape"] in H.SQUARE else tuple(M[:3, 0]), s.get("material", "diamond"), name)
 
 
-def seat_stones(stones: list[dict], name: str, karat: int = 18,
-                field: bool = False) -> tuple[list, list, list[StonePlacement]]:
+def seat_stones(stones: list[dict], name: str, karat: int = 18, field: bool = False,
+                close_ends: bool = False) -> tuple[list, list, list[StonePlacement]]:
     """Cutters (seat + light hole) and retainers (shared beads) for stones set into metal that no head library
     seats: pavé on a band, flower and outline stones. Each stone's seat is the library's (cad.heads.seat_cutter) in a
     frame on its placement; beads sit at the midpoints between neighbours (shared) and outside the row's ends."""
@@ -1418,7 +1418,7 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18,
         cutters.append(seats.place(H.seat_cutter(shape, L, W, depth=3.0, clear_above=1.5), M))
         placed.append(_loose_placement(s, name))
     made, retainers = {}, []
-    for b, n, dm in _shared_beads(placed, field):
+    for b, n, dm in _shared_beads(placed, field, close_ends):
         bd = seats.bead_diameter(dm)
         key = (round(bd, 6), round(BEAD_LIFT * dm, 6))
         if key not in made:
@@ -1436,9 +1436,11 @@ def _bead(bd: float, lift: float):
     return (K.ball(bd / 2, strict=False) + stem.translate([0.0, 0.0, -BEAD_STEM_MM])).translate([0.0, 0.0, lift])
 
 
-def _shared_beads(placed: list[StonePlacement], field: bool = False) -> list[tuple[np.ndarray, np.ndarray, float]]:
+def _shared_beads(placed: list[StonePlacement], field: bool = False,
+                  close_ends: bool = False) -> list[tuple[np.ndarray, np.ndarray, float]]:
     """(place, normal, stone width) of every bead: between neighbours, one where two would nearly coincide. field:
-    the stones are rows side by side, where no bead may stand in a stone of the next row."""
+    the stones are rows side by side, where no bead may stand in a stone of the next row. close_ends: short rows that
+    meet nothing else, so an end stone beaded on one side only gets its own beads too."""
     from scipy.spatial import cKDTree
     import seats
     P = np.array([s.position for s in placed], float)
@@ -1483,10 +1485,11 @@ def _shared_beads(placed: list[StonePlacement], field: bool = False) -> list[tup
         reach = D[i] / 2 + seats.bead_diameter(D[i]) / 2
         def near(of):
             return sum(np.linalg.norm(b[0] - P[i]) < reach for b in of)
-        short = near(stood_in) and near(kept) < 2
-        one_sided = not field and not _surrounded(s, [b[0] for b in kept if np.linalg.norm(b[0] - P[i]) < reach])
-        if i not in held or short or one_sided:
-            kept = _standing([(q, N[i], D[i]) for q in _own_beads(s, seats.bead_diameter(D[i]))], kept, clear)
+        own = [(q, N[i], D[i]) for q in _own_beads(s, seats.bead_diameter(D[i]))]
+        if i not in held or (near(stood_in) and near(kept) < 2):
+            kept = _standing(own, kept, clear)
+        elif close_ends and not _surrounded(s, [b[0] for b in kept if np.linalg.norm(b[0] - P[i]) < reach]):
+            kept = _standing(own, kept, lambda b: not _in_a_stone(b, tree, D))  # never into the neighbour (H3 stone 2)
     return kept
 
 
@@ -1764,8 +1767,9 @@ def seat_loose(d: dict, asm: Assembly, seated: set, karat: int, report: list) ->
                             fixed=[s for s in d["stones"] if s.get("part") in seated])
     for s in kept:
         loose.setdefault(s.get("part") or "shank", []).append(s)
+    ends = any(e["params"].get("close_row_ends") for e in d["elements"])  # asked by the head the rows stop at
     for part_name, st in loose.items():
-        cut, ret, placed = seat_stones(st, part_name, karat, _rows_side_by_side(d, st))
+        cut, ret, placed = seat_stones(st, part_name, karat, _rows_side_by_side(d, st), ends)
         asm.add(Part(f"{part_name}_seats", "setting", _empty(), placed, cutters=cut, retainers=ret,
                      meta={"seats": len(placed)}))
         report.append({"element": part_name, "seated": len(placed), "beads": len(ret)})
