@@ -207,6 +207,12 @@ def test_a_hostile_reading_is_refused_and_not_crashed_on():
         raise AssertionError(f'{field} took a structure')
 
 
+def test_every_brief_says_how_sure_its_sizes_are():
+    for path in sorted((ROOT / 'agent/examples/readings').glob('*.yaml')):
+        text = brief.brief(load(path))
+        assert 'Ask the customer' in text and 'Only ratios are sure' in text, path.name
+
+
 def test_a_size_outside_the_table_is_a_gap_and_an_exam_takes_no_lesson():
     text = brief.brief(parse(reading_of(size='US 99'), 'x'))
     assert 'ring size table has no row' in text

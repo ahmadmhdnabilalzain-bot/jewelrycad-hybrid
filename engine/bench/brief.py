@@ -201,6 +201,11 @@ def _names(reading: Reading) -> set[str]:
     return {n for e in reading.elements for n in (e.name, e.technique) if n in vocabulary.parts()}
 
 
+def _sizes(page: Page, book: dict) -> None:
+    page.head('## How sure the sizes are')
+    page.refs('From a front photo', book['everything']['size'])
+
+
 def _photo(page: Page, book: dict) -> None:
     page.head('## Tools for every piece')
     for key, label in (('photo', 'Read the photo'), ('compare', 'Compare and sign off'), ('clean', 'Make it castable'),
@@ -291,6 +296,7 @@ def brief(reading: Reading, without: tuple[str, ...] = ()) -> str:
     _kind(page, reading, book)
     _elements(page, reading, book)
     _conditional(page, reading, book)
+    _sizes(page, book)
     _photo(page, book)
     _similar(page, reading, without)
     _wrong(page, reading, book, without)
