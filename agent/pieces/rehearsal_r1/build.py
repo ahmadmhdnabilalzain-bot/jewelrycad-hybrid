@@ -125,10 +125,15 @@ def _ribbon(name, line_px, width_px, height, to):
     return relief.Level(name, to(list(outline)), height, edge=0.05, foot=0.08)
 
 
-# the beetle: wing case, neck and head as one silhouette; only the parting before the head stays bright
-SCARAB_PX = [(611, 344), (617, 333), (631, 328), (650, 328), (664, 332), (673, 332), (682, 326), (692, 328), (699, 337),
-             (700, 351), (694, 362), (684, 367), (674, 362), (668, 358), (658, 363), (644, 365), (630, 362), (617, 355)]
-SCARAB_BRIGHT_PX = [[(673, 340), (671, 353)]]
+# the beetle in profile: hatched wing case on the left, drooping head on the right, one sunk silhouette
+SCARAB_PX = [(612, 342), (617, 332), (631, 327), (650, 328), (664, 332), (672, 331), (680, 326), (689, 327), (696, 336),
+             (699, 349), (698, 360), (692, 367), (682, 368), (674, 364), (669, 358), (660, 362), (644, 364), (630, 361),
+             (618, 353)]
+# metal left standing inside it: the parting before the head and the two folds of the head
+SCARAB_BRIGHT_PX = [[(669, 339), (667, 352)], [(680, 336), (677, 347), (679, 359)], [(690, 337), (689, 348), (690, 359)]]
+# the pale belly of the wing case, cut across by the graver
+BELLY_PX = [(623, 345), (640, 342), (656, 344), (660, 350), (655, 357), (641, 358), (629, 354)]
+HATCH_PX = [((630, 346), (636, 354)), ((639, 345), (645, 355)), ((649, 346), (653, 353))]
 JAR_PX = [(754, 289), (782, 288), (781, 295), (770, 299), (759, 311), (749, 319), (743, 331), (742, 348), (745, 362),
           (754, 367), (761, 373), (753, 375), (733, 372), (726, 362), (725, 334), (730, 317), (741, 307), (752, 298)]
 TIE_PX = [(470, 276), (483, 277), (479, 306), (480, 320), (483, 323), (483, 333), (480, 335), (478, 350), (481, 377),
@@ -156,7 +161,8 @@ def top_motif() -> relief.Motif:
         _sunk('cartouche', _stadium(x0 - half, x1 + half, y0 - half, y1 + half), 0.5, 0.15),
         relief.Level('inside', top(_stadium(x0 + half, x1 - half, y0 + half, y1 - half)), 0.0, edge=0.12, foot=0.08),
         _sunk('scarab', _smooth(SCARAB_PX), 0.55, 0.15),
-        *(_ribbon(f'neck{i}', line, 2.4, -0.2, top) for i, line in enumerate(SCARAB_BRIGHT_PX)),
+        *(_ribbon(f'fold{i}', line, 4.0, -0.2, top) for i, line in enumerate(SCARAB_BRIGHT_PX)),
+        relief.Level('belly', top(_smooth(BELLY_PX, 80)), -0.2, edge=0.05, foot=0.08),
         _sunk('jar', JAR_PX, 0.5, 0.12),
         _sunk('tie', TIE_PX, 0.5, 0.1),
         relief.Level('water', _pressed([WATER_PX], 9.5, mitre=True), -0.45, edge=0.05, foot=0.08),
@@ -164,7 +170,9 @@ def top_motif() -> relief.Motif:
     )
     strokes = [
         _cut('frame', [(458, 258), (849, 259), (851, 401), (455, 400), (458, 258)], 0.45, 0.35),
-        _cut('antenna', [(650, 316), (662, 320), (668, 322)], 0.36),
+        _cut('antenna', [(646, 313), (662, 318), (671, 323)], 0.36),
+        _cut('bristle', [(706, 350), (712, 356)], 0.3),
+        *(_cut(f'hatch{i}', list(h), 0.2, 0.15, on='belly') for i, h in enumerate(HATCH_PX)),
     ]
     for i, y in enumerate((284, 296, 308)):
         strokes.append(_cut(f'plural{i}', [(663, y), (704, y + 1)], 0.44))
