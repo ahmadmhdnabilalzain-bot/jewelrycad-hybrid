@@ -42,8 +42,9 @@ def gold_mask(photo, erode_px: int = 3) -> np.ndarray:
     return ndimage.binary_erosion(gold, iterations=erode_px) if erode_px else gold
 
 
-def dark_lines(photo, mask: np.ndarray) -> list[np.ndarray]:
-    """Polylines (n, 2) in photo pixels along the dark grooves inside `mask`, longest first."""
+def dark_lines(photo, mask: np.ndarray, strongest: float = STRONGEST) -> list[np.ndarray]:
+    """Polylines (n, 2) in photo pixels along the dark grooves inside `mask`, longest first. strongest: percentile of the ridge
+    response above which a pixel is a groove; higher gives fewer, surer cuts."""
     from skimage.filters import sato
     from skimage.measure import approximate_polygon, label
     from skimage.morphology import remove_small_objects, skeletonize
@@ -52,7 +53,7 @@ def dark_lines(photo, mask: np.ndarray) -> list[np.ndarray]:
         raise ValueError('the mask holds no metal: check `gold_mask` against the photo')
     lum = _rgba(photo)[..., :3] @ LUMA
     ridge = sato(lum, sigmas=RIDGE_SIGMAS_PX, black_ridges=True)
-    groove = (ridge > np.percentile(ridge[mask], STRONGEST)) & mask
+    groove = (ridge > np.percentile(ridge[mask], strongest)) & mask
     groove = remove_small_objects(groove, max_size=MIN_PX)
     bones = skeletonize(groove)
     beside = ndimage.convolve(bones.astype(int), np.ones((3, 3), int), mode='constant') - bones
