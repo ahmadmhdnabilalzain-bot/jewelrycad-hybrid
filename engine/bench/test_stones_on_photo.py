@@ -1,10 +1,11 @@
-"""The stone finder on fields drawn here, so every place and size is known.
+"""The stone finder, and the comparison of a photo with the build, on fields drawn here, so every place and size is known.
 
     uv run python engine/bench/test_stones_on_photo.py      # no Blender, no network; about a minute
 """
 from __future__ import annotations
 
 import sys
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -15,9 +16,11 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench import clay as C
+from bench import stones_compare as K
 from bench import stones_on_photo as S
 from bench.camera import facing
 from bench.pave import Field
+from export import Stone
 
 GOLD, WHITE = np.array([205., 150, 75]), np.array([95., 95, 97])
 SIDE, PITCH, EDGE = 400, 50, 35
@@ -162,6 +165,111 @@ def test_wrong_input_raises():
     _refuses('uint8', lambda: S.find_stones(photo / 255., OUTLINE))
     _refuses('too few for one stone', lambda: S.find_stones(photo, [(50, 50), (56, 50), (56, 56)]))
     _refuses('0 stones', lambda: S.find_stones(photo, OUTLINE).seen_mm(CAM, np.zeros((0, 3))))
+
+
+# ---------------------------------------------------------------- the same field, built
+
+# Its top lies 0.1 mm under the girdles.
+PLATE = trimesh.creation.box((10, 10, 1), trimesh.transformations.translation_matrix((0, 0, -.6)))
+
+
+def _built(places, size_px, normal=(0., 0., 1.)) -> list[Stone]:
+    at = (np.asarray(places) - SIDE / 2) / CAM.px_per_mm * [1, -1]
+    return [Stone('round', (float(d),), (x, y, 0.), normal, 'pave') for (x, y), d in zip(at, size_px / CAM.px_per_mm)]
+
+
+@cache
+def _drawn():
+    photo, places, size, bare = field(GOLD)
+    return photo, S.find_stones(photo, OUTLINE), places, size, bare
+
+
+def _against(places, size_px, metal=PLATE) -> K.Comparison:
+    return K.compare('field', [(_drawn()[1], OUTLINE)], metal, _built(places, size_px), CAM)
+
+
+def test_the_same_field_passes_with_its_true_numbers():
+    _, _, places, size, _ = _drawn()
+    c = _against(places, size)
+    assert not c.problems and 'PASS' in c.line(), c.line()
+    mm2 = ((SIDE - 2 * EDGE) / CAM.px_per_mm) ** 2
+    assert c.photo.count == c.build.count == len(places)
+    assert abs(c.build.per_mm2 * mm2 / len(places) - 1) < .02
+    covered = np.pi / 4 * (size ** 2).sum() / (SIDE - 2 * EDGE) ** 2
+    assert abs(c.build.cover / covered - 1) < .02 and abs(c.photo.cover / covered - 1) < .15
+    assert min(abs(d - k) for d in c.build.rows.deg for k in (0, 60, 120, 180)) < 4, c.build.rows
+
+
+def test_each_damage_fails_by_its_own_number():
+    _, _, places, size, _ = _drawn()
+    rng = np.random.default_rng(1)
+    middle, usual = places.mean(0), np.full(len(size), size.mean())
+    corner = np.hypot(*(places - places.min(0)).T) > 110
+    r = np.radians(30)
+    turned = (places - middle) @ [[np.cos(r), np.sin(r)], [-np.sin(r), np.cos(r)]] + middle
+    kept = (np.abs(turned - SIDE / 2) < SIDE / 2 - EDGE).all(1)
+    damage = {'stones': (places[rng.permutation(len(places))[:len(places) * 7 // 10]], usual),
+              'size mm': (places, .7 * size), 'cover': (places, .7 * size),
+              'size spread': (places, size * np.exp(rng.normal(0, .35, len(size)))),
+              'rows turned, deg': (turned[kept], usual), 'rows': (places + rng.normal(0, 11, places.shape), usual),
+              'widest bare mm': (places[corner], usual)}
+    for number, (at, across) in damage.items():
+        c = _against(at, across[:len(at)])
+        assert number in c.problems and f'{number} ' in c.line() and 'FAILS' in c.line(), f'{number}: {c.line()}'
+    assert c.build.bare_at == 'upper left', c.build.bare_at
+    assert np.hypot(*(c.build.bare_px - places.min(0))) < 60, c.build.bare_px
+
+
+def test_a_tilted_girdle_covers_less_and_keeps_its_diameter():
+    _, _, places, size, _ = _drawn()
+    lean = np.array([np.sin(1.), 0, np.cos(1.)])                     # to the right: the long axis stands upright
+    s, _ = K.built(OUTLINE, PLATE, _built(places[:3], size[:3], lean), CAM)
+    assert np.allclose(s.short, np.cos(1.), atol=.02) and np.allclose(np.abs(np.sin(s.turn)), 1, atol=.02)
+    assert np.allclose(s.long_px, size[:3], rtol=.01)
+
+
+def test_stones_behind_metal_do_not_count():
+    _, _, places, size, _ = _drawn()
+    lid = trimesh.creation.box((5, 10, .2), trimesh.transformations.translation_matrix((2.5, 0, 1.5)))
+    seen, _ = K.built(OUTLINE, trimesh.util.concatenate([PLATE, lid]), _built(places, size), CAM)
+    assert len(seen) == (places[:, 0] < SIDE / 2 - 1).sum() + (np.abs(places[:, 0] - SIDE / 2) <= 1).sum(), len(seen)
+    assert _against(places, size, trimesh.util.concatenate([PLATE, lid])).problems
+
+
+def test_parts_of_one_element_are_measured_together():
+    _, found, places, size, _ = _drawn()
+    middle, far = SIDE / 2, SIDE - EDGE
+    halves = [[(a, EDGE), (b, EDGE), (b, far), (a, far)] for a, b in ((EDGE, middle), (middle, far))]
+    left = found.pixels[:, 0] < middle
+    fields = [(S.Found(found.pixels[k], found.seen_px[k], found.confidence[k], ''), o)
+              for k, o in zip((left, ~left), halves)]
+    c = K.compare('both', fields, PLATE, _built(places, size), CAM)
+    whole = _against(places, size)
+    assert c.build.count == whole.build.count and abs(c.build.per_mm2 / whole.build.per_mm2 - 1) < .02
+    assert -.1 < c.build.cover / whole.build.cover - 1 <= 0, 'a stone that the cut goes through counts on one side of it'
+    assert 'of outline' in c.build.bare_at and not c.problems, c.line()
+
+
+def test_the_picture_shows_both_sides():
+    photo, _, places, size, _ = _drawn()
+    c = _against(places, size)
+    im = np.asarray(K.beside(photo, Image.new('RGB', (200, 200), 'gray'), c, wide=300)).astype(int)
+    assert im.shape[1] == 1200
+    red = (im[..., 0] > 200) & (im[..., 1] < 60) & (im[..., 2] < 60)
+    assert red[K.HEAD_PX:, 300:600].sum() > 500 and red[K.HEAD_PX:, 900:].sum() > 500, 'the stones of both sides are drawn'
+    assert not red[K.HEAD_PX:, 600:900].any(), 'the clean build stays clean'
+
+
+def test_the_comparison_names_what_it_lacks():
+    _, found, places, size, _ = _drawn()
+    stones = _built(places, size)
+    none = S.Found(np.zeros((0, 2)), np.zeros(0), np.zeros(0), 'the photo is blurred')
+    _refuses('the photo is blurred', lambda: K.compare('f', [(none, OUTLINE)], PLATE, stones, CAM))
+    _refuses('0 of the 1 built', lambda: K.built(OUTLINE, PLATE, _built([(5, 5)], np.array([40.])), CAM))
+    lid = trimesh.creation.box((10, 10, .2), trimesh.transformations.translation_matrix((0, 0, 2)))
+    _refuses(f'metal hides all {len(stones)}', lambda: K.built(OUTLINE, lid, stones, CAM))
+    _refuses('2 stones in one outline', lambda: _against(places[:2], size[:2]))
+    _refuses('not round', lambda: K.built(OUTLINE, PLATE, [Stone('oval', (2., 1.), (0, 0, 0))], CAM))
 
 
 if __name__ == '__main__':

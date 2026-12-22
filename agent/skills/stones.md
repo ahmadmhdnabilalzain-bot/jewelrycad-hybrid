@@ -109,3 +109,45 @@ clicks off the skin, sizes not in the table. Crevices under 0.13 mm in the field
   answer that with geometry.
 - **The centre gets lost in a coat** unless its girdle stands over the pavé and its claws are few; measure its width
   against its cups on the photo.
+
+## Is the pave the photo's?
+Tools: `bench.stones_on_photo` finds the stones of the photo, `bench.stones_compare` lays ours beside them (first page of each
+shows the run). One element, as a reader would name it, in as many outlines as it has parts: a leaf split by its rib is two.
+Trace round the stones; bright metal inside the outline makes false stones. The build's stones are projected from the model.
+
+| Number | Pass band | True copies (9) | Petals graded WEAK (2 rounds) | Leaves, 1 of 3 readers WRONG (2 rounds, 2 leaves) |
+|---|---|---|---|---|
+| stones, and so stones per mm2, build / photo | 0.75 to 1.4 | 0.85 to 1.14 | 1.38, 1.22 | 0.83 to 1.04 |
+| cover, build / photo | 0.65 to 1.3 | 0.66 to 0.92 | 1.04, 1.01 | 0.69 to 0.75 |
+| median size, build / photo | 0.75 to 1.25 | 0.78 to 0.92 | 0.90, 0.90 | 0.82 to 0.89 |
+| size spread (log), build - photo | -0.15 to 0.2 | 0.02 to 0.09 | 0.17, 0.09 | 0.00 to 0.07 |
+| pitch spread, build - photo | -0.2 to 0.1 | -0.08 to 0.06 | -0.01, -0.02 | 0.00 to 0.06 |
+| widest bare circle, build / photo | up to 1.7 | 0.65 to 1.68 | 0.79, 0.96 | 1.06 to 1.62 |
+| rows turned | up to 10 degrees | no rows | no rows | no rows |
+| result | | 9 of 9 pass | 2 of 2 pass | **4 of 4 pass** |
+
+A true copy is the photo's own stones as a person marked them, against the finder's: the finder's error alone. It draws
+stones wider than a person does, so cover and size sit under 1 for a perfect copy.
+
+**What it fails**, on 6 of those elements with 15 stones or more, damaged on purpose (made up, no reader saw them):
+@@TABLE@@
+
+**What it does not see.** The leaves one reader refused pass: their stones do lie as in the photo. That reader's words were bare
+gold beside the ribs and beads too large, and beads and ground are not measured. No pave was ever graded WRONG by a majority,
+so every failing end of a band rests on the damaged copies, and the row bands on drawn fields alone.
+
+### How far to trust the stone finder (`bench.stones_on_photo`)
+Scored against a hand count by eye on three real photos (the photos and the clicks stay out of the repo). A find counts when
+its middle is within half a stone of a counted one.
+
+| Field | Counted | Found | False |
+|---|---|---|---|
+| petal 1 | 8 | 7 | 0 |
+| petal 2 | 8 | 8 | 0 |
+| leaf | 23 | 23 | 3 |
+| coat on a cheek | 21 | 20 | 0 |
+| coat on a narrow ridge | 6 | 6 | 0 |
+| coat at a grazing angle | 17 | 16 | 4 |
+| white on white, washed out (two fields) | 5 + 6 | refused | - |
+
+94 stones, 80 found, 7 false; without the two refused fields 80 of 83. It needs 15 px a stone.
