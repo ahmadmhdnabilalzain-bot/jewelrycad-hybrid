@@ -543,6 +543,14 @@ def test_escalate_helpers(tmp):
     assert len(E.split_parts(one)) == 2
     fixed, frep = E.repair_by_parts(two, floor=False, repair_fn=lambda m, floor: (m, {'watertight': True}))
     assert frep['watertight'] and abs(fixed.volume - 16.0) < 1e-6, frep
+    # ORCH-24: a part that cannot be repaired is a claw or a petal gone: the step fails, it never passes without it
+    for second in (lambda m: (m, {'watertight': False}), lambda m: 1 / 0):
+        fn = lambda m, floor: second(m) if m.bounds[0][0] > 1 else (m, {'watertight': True})
+        try:
+            E.repair_by_parts(two, floor=False, repair_fn=fn)
+            raise AssertionError('a piece without one of its parts was passed on')
+        except ValueError as e:
+            assert 'part 2 of 2' in str(e) or 'part 1 of 2' in str(e), e
     assert E.region_targets(NS(stones=[NS(setting='pave')], motifs=['motif.lattice'], techniques=[], styles=[],
                                 openwork=False, piece=NS(category='ring'), findings=[])) == \
         ['surface_pave', 'lattice', 'shank']

@@ -180,4 +180,6 @@ The app raises an alert once per event: to `ALERT_WEBHOOK_URL` if set, and as a 
 
 **Casting reports** (`casting_report`): the issue holds `{"report_id": "…"}`. `GET /api/engine/reports/<report_id>` gives
 the category, karat, part, printer, the factory's text, signed links to its photos, the delivered files and the ring's
-target size.
+target size. `gh workflow run field-report.yml -f issue=<number>` checks the files again and stores what it found with the
+order (`POST /api/engine/reports/<report_id>`, at most 100 kB); from then on the same `GET` carries it as `result`. The
+customer never sees it, and the public issue only says that the check is done.

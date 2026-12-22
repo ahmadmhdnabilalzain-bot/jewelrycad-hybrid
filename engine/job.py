@@ -1286,8 +1286,10 @@ def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id, keep_ou
     E, seats, export = _need('escalate', '#57'), _need('seats', 'main'), _need('export', 'main')
     (out, settings), rep = E.step_regions(mesh, spec, rec, regions, stone_type, int(karat.rstrip('k')), target_id,
                                           keep_out=keep_out, prefer=prefer, photo_mask=mask)
+    kind = lambda d: _need('stone_policy', 'main').construction_rules(  # what the customer ordered, not always diamond
+        stone_type, 'round', d, int(karat.rstrip('k')), 'pave').get('export_stone', {})
     gems = [export.Stone('round', (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_level('round', d)),
-                         tuple(f[:3, 2]), s.kind) for s in settings for d, f, _k in s.stones]
+                         tuple(f[:3, 2]), s.kind, **kind(float(d))) for s in settings for d, f, _k in s.stones]
     gems += [g for s in settings for g in getattr(s, 'gems', ())]  # regions that place their own gem solids
     rep.update(gems_added=len(gems), solid=solid_ok(out))
     rep['verdict'] = 'pass' if rep['solid'] else 'fail'
@@ -1354,6 +1356,13 @@ def sheet_warnings(metal_note, cast, rec) -> list:
     FN = _need('factory_notes', 'main')
     texts = ([metal_note] if metal_note else []) + [w['text'] for w in (cast or {}).get('karat_warnings') or []]
     return texts + [FN.plain_warning(w) for w in (rec.warnings if rec is not None else [])]
+
+
+def handwork(steps) -> list:
+    """What the factory finishes by hand after casting: the notes of every step that leaves something to it."""
+    FN = _need('factory_notes', 'main')
+    notes = [n for step in ('texture', 'fine_detail', 'inlays', 'findings') for n in last_report(steps, step).get('notes') or []]
+    return list(dict.fromkeys(FN.plain_warning(str(n)) for n in notes))
 
 
 RENDER_VIEWS = {'front': (0, 0, 0), 'three_quarter': (35, 25, 0), 'side': (90, 0, 0), 'top': (0, 89, 0),
@@ -1543,7 +1552,7 @@ def rows_with_inlays(rows, inlaid):
 def detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, ring_size, pre):
     """Steps seat_detect (#113: the stones on the AI mesh, measured; recommend again with the measured widths) and
     seats (the centre seat; the detected pavé fields as freeform seats, #67).
-    Returns (mesh, gems, stone_rows, centre, seat_settings)."""
+    Returns (mesh, gems, stone_rows, centre, seat_settings, the recommendation with the measured sizes)."""
     detected = steps.run('seat_detect', step_seat_detect, mesh, spec, rec, stones, ring_size, karat, stone_type,
                          pre, required=False, module_name='seat_detect')
     det = None
@@ -1552,9 +1561,9 @@ def detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats,
     seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats, det,
                        required=False, module_name='seats')
     if seated is None:
-        return mesh, [], [], None, []
+        return mesh, [], [], None, [], rec
     keep('seats', seated[0])
-    return seated
+    return *seated, rec
 
 
 def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, target_id, shank_mode,
@@ -1602,18 +1611,26 @@ def _ring_from_shank(steps, keep, spec, rec, stones, stone_type, cut_seats, kara
                                        module_name='shank') or mesh)
         ai_form = mesh  # what finish polishes: the Tripo skin left here (#312)
     shank_rep = last_report(steps, 'shank')
-    mesh, gems, stone_rows, centre, seat_settings = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
-                                                                    cut_seats, karat, ring_size, (pre, mask))
+    mesh, gems, stone_rows, centre, seat_settings, rec = detect_and_seat(
+        steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, ring_size, (pre, mask))
     mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')), target_id,
                                      required=False, module_name='seats') or mesh)
     inlay_solids, keep_out, prefer = [], [], None
-    inl = steps.run('inlays', step_inlays, mesh, spec, photo, karat, required=False, module_name='inlays')
-    if inl is not None:
-        mesh, more, inlay_solids, keep_out, prefer = inl
-        gems = gems + more
-        if more:
-            stone_rows = rows_with_inlays(stone_rows, last_report(steps, 'inlays')['stones'])
-        keep('inlays', mesh)
+
+    def inlays():
+        nonlocal mesh, gems, stone_rows, inlay_solids, keep_out, prefer
+        inl = steps.run('inlays', step_inlays, mesh, spec, photo, karat, required=False, module_name='inlays')
+        if inl is not None:
+            mesh, more, inlay_solids, keep_out, prefer = inl
+            gems = gems + more
+            if more:
+                stone_rows = rows_with_inlays(stone_rows, last_report(steps, 'inlays')['stones'])
+            keep('inlays', mesh)
+
+    E = module('escalate')
+    new_ring = E is not None and any(r in E.WHOLE_RING for r in regions)
+    if not new_ring:  # else the inlays go in the ring that is delivered, after the regions step has built it
+        inlays()
     rebuilt_whole = []
     if [r for r in regions if r != 'shank']:
         rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
@@ -1626,6 +1643,8 @@ def _ring_from_shank(steps, keep, spec, rec, stones, stone_type, cut_seats, kara
             seat_settings = [] if whole_seats else seat_settings
             keep('regions', mesh)
             rebuilt_whole = (steps.records[-1].get('report') or {}).get('whole_ring') or []
+    if new_ring and (rebuilt_whole or not whole):  # not when ring_geometry starts again on the fitted band
+        inlays()
     mesh = keep('finish', steps.run('finish', step_finish, mesh, ai_form, spec, gems, inlay_solids, shank_rep,
                                     target_id, required=False, module_name='finish') or mesh)
     return mesh, gems, stone_rows, inlay_solids, seat_settings, rebuilt_whole
@@ -1833,8 +1852,8 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
         ai_form = mesh
         mesh, bought = steps.run('findings', step_findings, mesh, spec, rec, karat, module_name='nonring')
         keep('findings', mesh)
-    mesh, gems, rows, _centre, seat_settings = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
-                                                               cut_seats, karat, ring_size, pre)
+    mesh, gems, rows, _centre, seat_settings, _rec = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
+                                                                     cut_seats, karat, ring_size, pre)
     mesh = keep('finish', steps.run('finish', step_finish, mesh, ai_form, spec, gems, required=False,
                                     module_name='finish') or mesh)
     return mesh, gems, rows, bought, seat_settings
@@ -2275,6 +2294,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                                                       'axis': (0.0, 1.0, 0.0)},
                 'warnings': sheet_warnings(metal_note, cast, rec),
                 'casting': casting,
+                'handwork': handwork(steps),
                 'bought_findings': bought,
                 'notes': (f"Gold {karat} {colour}; weight version: {weight_version}"
                           + (f" (recommended ≈ {weights['recommended']} g, lightest ≈ {weights['lightest']} g)"

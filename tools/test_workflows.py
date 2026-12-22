@@ -68,7 +68,7 @@ def test_shell_lines_parse_and_their_files_exist():
 
 
 def test_renders_have_blender():
-    for name in ('launch-gate.design', 'launch-gate.c_pair', 'launch-gate.c_score', 'regression.item', 'field-report.check',
+    for name in ('launch-gate.design', 'launch-gate.c_pair', 'launch-gate.c_score', 'regression.item',
                  'render.render'):
         runs = [s.get('run', '') for s in dict(JOBS)[name]['steps']]
         assert any('render/setup.sh' in r for r in runs), f'{name} renders: it needs Blender'
@@ -77,10 +77,17 @@ def test_renders_have_blender():
 def test_one_writer_and_one_spender():
     writers = {name for name, step in STEPS if 'regression_release.py publish' in step.get('run', '')
                or 'upload regression-suite' in step.get('run', '')}
-    assert writers == {'launch-gate.publish', 'regression.report', 'field-report.publish'}
+    assert writers == {'launch-gate.publish', 'regression.report'}
     assert all(dict(JOBS)[n]['concurrency']['group'] == 'regression-suite-write' for n in writers)
     spenders = {name.split('.')[0] for name, step in STEPS if 'TRIPO_API_KEY' in (step.get('env') or {})}
     assert spenders == {'tripo'} and OURS['tripo']['concurrency'] == {'group': 'tripo-paid', 'cancel-in-progress': False}
+
+
+def test_a_casting_report_publishes_nothing():
+    steps = [s for name, s in STEPS if name.startswith('field-report.')]
+    assert not any('upload-artifact' in s.get('uses', '') or 'cache' in s.get('uses', '') for s in steps)
+    said = '\n'.join(s.get('run', '') for s in steps)
+    assert not re.search(r'STEP_SUMMARY|release|--suite|--out|\bcat\b', said), "a customer's file or measurement would be public"
 
 
 def test_only_a_launch_run_uses_up_the_fresh_set():
