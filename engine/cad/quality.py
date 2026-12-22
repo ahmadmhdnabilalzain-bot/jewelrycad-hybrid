@@ -218,14 +218,22 @@ SQUARE_CUTS = ("princess", "emerald", "asscher", "radiant", "baguette", "square"
 def girdle_rho(shape, u, v):
     """Where (u, v) = (x / half-length, y / half-width) sits against the cut's girdle outline: < 1 inside it, 1 on
     it. Rounds and ovals are ellipses; square cuts are rectangles, so a corner claw over a princess's corner (an
-    ellipse would put it outside, at 1.41) holds it; a cushion is a rounded square (the 4-norm); pears and marquises
-    use the ellipse, an envelope of their outline."""
+    ellipse would put it outside, at 1.41) holds it; a cushion is a rounded square (the 4-norm); a lozenge is its own
+    four sides (the 1-norm); pears and marquises use the ellipse, an envelope of their outline."""
     u, v = np.abs(np.asarray(u, float)), np.abs(np.asarray(v, float))
     if shape in SQUARE_CUTS:
         return np.maximum(u, v)
     if shape == "cushion":
         return (u ** 4 + v ** 4) ** 0.25
+    if shape == "lozenge":
+        return u + v
     return np.hypot(u, v)
+
+
+def rho_per_mm(shape: str, L: float, W: float) -> float:
+    """How much girdle_rho changes over 1 mm square to the girdle's side: one over the side's distance from the axis,
+    which is half the width, but nearer on a lozenge."""
+    return 2 * math.hypot(L, W) / (L * W) if shape == "lozenge" else 2 / W
 
 
 def max_angular_gap(angles_rad) -> float:
@@ -383,12 +391,13 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
         # 0.4 mm past it, yet ~0.2 mm from the crown), so it is read on all the metal near the stone, not only on the
         # metal touching it, and it must go round the stone (a wall on one side holds nothing).
         girdle_half = 0.5 * GIRDLE * W
-        over = rho < 1.0 - rules["contact_mm"] / (W / 2)
+        per_mm = rho_per_mm(se.shape, L, W)
+        over = rho < 1.0 - rules["contact_mm"] * per_mm
         retained = bool(np.any((h > girdle_half) & over))
         if not retained and wall_setting(se.setting) and len(M):
             rm = M - np.asarray(se.position, float)
             rho_m = girdle_rho(se.shape, (rm @ x) / (L / 2), (rm @ y) / (W / 2))
-            wall = (rm @ d > girdle_half + rules["wall_rise_mm"]) & (rho_m < 1.0 + (rules["contact_mm"] + 0.1) / (W / 2))
+            wall = (rm @ d > girdle_half + rules["wall_rise_mm"]) & (rho_m < 1.0 + (rules["contact_mm"] + 0.1) * per_mm)
             retained = bool(wall.any()) and max_angular_gap(np.arctan2(rm[wall] @ y, rm[wall] @ x)) <= rules[
                 "max_gap_deg"]
         row = {"stone": k, "shape": se.shape, "size_mm": list(se.size_mm), "setting": se.setting,
