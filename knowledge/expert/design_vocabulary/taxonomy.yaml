@@ -221,6 +221,23 @@ piece_types:
     sources: [robinsons.lariat]
     conflicts: "Y-necklace is called a lariat synonym by some sources and a clasped fixed drop by others."
 
+  necklace.station:
+    name: Station necklace
+    definition: "Stone or ornament elements spaced along a chain."
+    sources: [repo.group_nonring, repo.pieces]
+  necklace.y_drop:
+    name: Y-necklace
+    definition: "Two chain sides that meet in front with a drop hanging below; clasped, unlike a lariat."
+    photo_cues: ["a Y shape: elements hang in a line below the neck line"]
+    sources: [repo.pieces]
+
+  # ------------------------------------------------------------- brooches
+  brooch.pin:
+    name: Brooch / pin
+    definition: "An ornament fastened to clothing by a pin stem on its back that closes into a catch."
+    photo_cues: ["no shank, bail or post; an ornament seen from the front"]
+    sources: [repo.pieces]
+
   # ------------------------------------------------------------- earrings
   earring.stud:
     name: Stud
