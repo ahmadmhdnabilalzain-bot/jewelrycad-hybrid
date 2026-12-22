@@ -405,10 +405,11 @@ def _frame(stone):
 
 
 def cabochon_mesh(stone, n=64, rings=8):
-    """Cabochon: flat base at the girdle plane (position), elliptical dome CABOCHON_DOME × W high."""
+    """Cabochon: flat base at the girdle plane (position), elliptical dome CABOCHON_DOME × W high, or the
+    extra['dome_mm'] a photo shows."""
     L, W = stone.dims
     o = _outline('oval', L, W, n)
-    h = CABOCHON_DOME * W
+    h = stone.extra.get('dome_mm', CABOCHON_DOME * W)
     lv = [np.c_[o, np.zeros(n)]]
     for k in range(1, rings):
         t = k / rings
