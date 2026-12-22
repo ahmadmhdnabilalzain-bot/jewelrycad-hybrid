@@ -38,6 +38,7 @@
   "engine/test_rays.py": 8,
   "engine/bench/test_judging.py": 12,
   "engine/bench/test_photo_cells.py": 5,
+  "engine/bench/test_lens.py": 120,
   "engine/bench/test_feathering.py": 30,
   "tools/test_photo_bank.py": 3,
   "engine/test_bench_even_skin.py": 8,

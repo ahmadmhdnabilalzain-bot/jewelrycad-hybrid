@@ -19,6 +19,7 @@ everything:                    # said for every piece
     - engine/bench/trace.py
   compare:                     # after each layer, and before the sign-off
     - engine/bench/look.py
+    - engine/bench/lens.py
     - engine/bench/edges.py
     - engine/bench/checklist.py
   clean:                       # what makes a built skin castable and printable
