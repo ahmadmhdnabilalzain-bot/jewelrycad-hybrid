@@ -32,7 +32,7 @@ try:
 except ValueError:
     pass
 
-# 2. pixel check: 0.05 mm under 2 x 62 µm warns on the Asiga PRO 4K, not on the 10 µm DWS XFAB
+# 2. pixel check: 0.05 mm under 2 x 65 µm warns on the Asiga PRO 4K, not on the 20 µm DWS laser
 c = P.pixel_check(0.05, 'asiga_pro4k')
 assert not c['ok'] and 'may not print' in c['warning'] and c['needs_xy_um'] == 25.0, c
 c = P.pixel_check(0.05, 'dws_xfab')

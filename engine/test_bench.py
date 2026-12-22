@@ -138,6 +138,17 @@ def test_bars_in_space_keep_their_gauge_and_join():
         raise AssertionError('claws that hold on to nothing were accepted')
 
 
+def test_bars_that_run_into_each_other_do_not_swell():
+    line = [(0, 0, -3), (0, 0, 0), (0, 0, 3)]
+    alone = rods.solid([rods.Rod('bar', line, 1.0)], step=.05)
+    stack = rods.solid([rods.Rod('bar', line, 1.0), rods.Rod('half', line[1:], 1.0), rods.Rod('ball', line[1:2], 1.0),
+                        rods.Rod('again', line[:2], 1.0)], fillet=.3, step=.05)
+    assert abs(np.ptp(stack.bounds, 0)[0] - np.ptp(alone.bounds, 0)[0]) < .01, np.ptp(stack.bounds, 0)
+    cross = rods.solid([rods.Rod('bar', line, 1.0), rods.Rod('arm', [(0, 0, 0), (3, 0, 0)], 1.0)], fillet=.3, step=.05)
+    corner = np.linalg.norm(cross.vertices - (.5, 0, .5), axis=1).min()      # the corner itself is filled by 0.06 to 0.12
+    assert .05 < corner < .15, corner
+
+
 def test_a_screw_post_is_a_closed_part_with_a_thread():
     post = rods.threaded_post(.9, -4, -14, pitch=.25)
     assert post.is_watertight and post.volume > 0
@@ -176,6 +187,9 @@ def test_sign_off_passes_a_sound_ring_and_stops_a_thin_or_wrong_one():
         good = checklist.sign_off(metal, gems, order, f'{d}/good')
         assert good['castable'], good['failing']
         assert '18R' in good['files']['stl'], good['files']['stl']
+        assert good['machines']['measures']['size_mm'], good['machines']
+        assert good['machines']['printers']['asiga_max_x27']['answer'] in ('yes', 'no')
+        assert set(good['machines']['casting_process']) == {'resin', 'wax'} and good['machines']['casters']
         small = checklist.sign_off(metal, gems, checklist.Order('ring', inner_diameter_mm=18.2), f'{d}/size')
         assert not small['castable'] and any('ring.size' in f for f in small['failing']), small['failing']
         from final_check import ReadStones

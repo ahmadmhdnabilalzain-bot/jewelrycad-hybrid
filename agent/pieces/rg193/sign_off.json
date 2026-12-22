@@ -1,0 +1,21 @@
+{
+ "castable": true,
+ "failing": [],
+ "notes": [
+  "casting: flow: 2 masses need their own feeder (0 severe)",
+  "the stone count was not checked against the photo"
+ ],
+ "grams": 1.597,
+ "faces": 245268,
+ "size_mm": [
+  19.51,
+  11.7,
+  23.09
+ ],
+ "judged": {
+  "by": "by hand, not the product's judge",
+  "same_piece": false,
+  "worst_difference": "the smooth pierced sheet with about ten rounded windows is built as thin kinked bars in a wire rim, with different openings in different places",
+  "also": "band flat-sided where the photo is rounded; rim's sharp upper-left corner and stepped lower-right tip rounded off; stones look small and low under tall prongs; seat wall reads as separate cups; post hardly shows"
+ }
+}

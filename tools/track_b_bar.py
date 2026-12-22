@@ -391,7 +391,7 @@ def run_variant(v):
             out["B4"] = {"vs": None, "ok": None,
                          "note": "no designer seat of this kind and size (claws / bezel on a centre stone, cups > 3.2 mm)"}
         # B6: castability and the house-level finish
-        rep, _F = castability.analyse(np.asarray(mt.triangles, np.float64), kind="component", max_points=600_000)
+        rep, _F = castability.analyse(np.asarray(mt.triangles, np.float64), kind="component", scale=1.0, max_points=600_000)
         fm = FM.measure(mt, ring=False, parts=("surface", "caps"))
         hl = FM.house_level(fm, castability=rep["verdict"])
         out["B6"] = {"bodies": bodies, "watertight": bool(mt.is_watertight), "castability": rep["verdict"],
