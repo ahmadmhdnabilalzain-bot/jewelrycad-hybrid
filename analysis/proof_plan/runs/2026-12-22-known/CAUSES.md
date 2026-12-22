@@ -32,6 +32,22 @@ H6's culet is 0.03 points over its limit.
 | 2 | stone culets buried or stones sunk in metal | builder: `engine/cad` seats and pavé; measured in `engine/cad/quality.py` `stone_checks` (341) |
 | 2 | band too narrow under the head | builder: `engine/cad` shank under the head; measured in `engine/final_check.py` (387-400) |
 
-## Groups 2 (non-rings) and 3 (other rings)
+## Group 2: non-rings (23 of 23 run)
+
+**All 23 stop at `cad_intent` for one reason: there is no CAD builder for their kind.** Kind: **missing part** (the
+refusal `no_builder_for`, not a PlanGap). Their other failing checks (castability, weight, stone_seats, watertight)
+follow from no piece being built: they are not separate defects.
+
+| Missing builder | Designs | Ids | Seconds |
+|---|---|---|---|
+| bracelet (bracelets and bangles: the reading calls both `bracelet`) | 10 | H4, CB23, glbr0013, glbr0020, glbr0031, CB20, CB21, CB22, N7, N8 | 5-20 |
+| pendant | 6 | CB10, CB16, N5, neck10010, crossrod, gpd0006 | 6-63 |
+| earrings | 6 | H7, CB17, CB18, CB19, N6, earring122 | 6-96 |
+| necklace | 1 | H5 | 13 |
+
+Code: `engine/cad/categories.py` `BUILDERS` (line 37) holds only `ring`; `engine/job.py` (2285) refuses every other
+category before anything is built.
+
+## Group 3 (other rings)
 
 Running; their rows read "no result" in REPORT.md until they are pushed.
