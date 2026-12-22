@@ -445,7 +445,7 @@ def gauge_check(mesh: trimesh.Trimesh, kind=None, karat=None, report=None, solid
     """castability's verdict: FAIL is not castable; WARN passes (flow warnings, as in every engine step)."""
     if report is None:
         import castability as CA
-        report, _ = CA.analyse(np.asarray(mesh.triangles), kind=kind, karat=karat, solid=solid)
+        report, _ = CA.analyse(np.asarray(mesh.triangles), kind=kind, karat=karat, solid=solid, scale=1.0)
     checks = report.get("checks") or {}
     fails = [k for k, c in checks.items() if (c or {}).get("verdict") == "fail"]
     if report.get("verdict") == "fail" and not fails:
@@ -661,7 +661,7 @@ def gate(mesh: trimesh.Trimesh, stones=(), *, metal=None, kind=None, karat=None,
         timed("provenance", provenance_check, mesh, reference, sketched=sketch is not None)
     if "blemish" in checks:
         from cad import freeform_blemish as BL
-        timed("blemish", BL.check, mesh, rebuilt_from)
+        timed("blemish", BL.check, mesh, rebuilt_from, stones)
     if "content" in checks:
         from cad import content as CT
         timed("content", CT.check, mesh, stones, reading, sketch=sketch, claims=claims)
