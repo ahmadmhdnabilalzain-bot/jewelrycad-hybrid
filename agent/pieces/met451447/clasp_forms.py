@@ -187,7 +187,7 @@ def circle_row(radius: float, z: float, diameter: float, pitch: float = PITCH) -
     return grains(p, np.tile((0.0, 0.0, 1.0), (len(p), 1)), diameter)
 
 
-def pear_outline(width: float, length: float, towards_deg: float, tip_r: float = 1.1) -> np.ndarray:
+def pear_outline(width: float, length: float, towards_deg: float, tip_r: float = 1.9) -> np.ndarray:
     """A pear seen from above, round end about the origin, as 96 points at even angles. length = width: a circle."""
     a = np.linspace(0, 2 * np.pi, 96, endpoint=False)
     rays = np.stack([np.cos(a), np.sin(a)], 1)
@@ -203,17 +203,16 @@ def pear_outline(width: float, length: float, towards_deg: float, tip_r: float =
 
 @dataclass(frozen=True)
 class Bulb:
-    """A boss standing on z: a flat outline drawn up into a dome with a slight point, curling in again below z = 0."""
+    """A boss standing on z: a flat outline drawn up into a round dome, curling in again below z = 0."""
     outline: np.ndarray
     height: float
-    point: float = 0.35         # how far the top is drawn up
     below_deg: float = 125.0    # how far the skin runs, 90 = the widest line
 
     def at(self, s: np.ndarray, t: np.ndarray) -> np.ndarray:
         """Points at outline position s (0..1 once round) and angle t from the top (radians)."""
         n = len(self.outline)
         x = np.stack([np.interp(s * n, np.arange(n + 1), np.r_[c, c[0]]) for c in self.outline.T], -1)
-        z = self.height * np.cos(t) + self.point * np.clip(1 - t / 0.7, 0, None) ** 2
+        z = self.height * np.cos(t)
         return np.concatenate([x * np.sin(t)[..., None], z[..., None]], -1)
 
     def body(self, name: str, turn_deg: float = 4.2) -> Solid:
@@ -226,7 +225,7 @@ class Bulb:
         r = np.linalg.norm(self.outline, axis=1, keepdims=True)
         if r.min() <= wall or self.height <= wall:
             raise ValueError(f'{name}: too small to be hollow with a {wall} mm wall')
-        return Bulb(self.outline * (1 - wall / r), self.height - wall, self.point, self.below_deg).body(name)
+        return Bulb(self.outline * (1 - wall / r), self.height - wall, self.below_deg).body(name)
 
     def granulated(self, start: float = 0.75, end_deg: float = 102.0) -> list[Solid]:
         """Granules in rings round the top, `start` mm from it, each ring turned half a pitch against the last."""

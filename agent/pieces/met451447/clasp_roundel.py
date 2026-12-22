@@ -13,10 +13,10 @@ from frame import FACET, WALL
 PLATE = 0.7                     # disc and coin in one sheet: the original's two thin sheets, about 0.4 together
 DOME_CUT = -0.05                # the dome's hollow goes this far into the disc: two faces in one plane leave folds
 LIP = 2.6                       # the rim's depth behind the front
-DOME_R = 9.5
-BOSS_R, BOSS_H, BOSS_Z = 3.9, 4.6, 10.2
-KNOB = 1.1
-BEAD, BEAD_PITCH = 1.15, 1.5    # the large granules round the dome
+DOME_R = 9.9
+BOSS_R, BOSS_H, BOSS_Z = 4.1, 3.9, 10.4
+KNOB = 1.6
+BEAD, BEAD_PITCH = 1.2, 1.3    # the large granules round the dome
 FOOT_BEAD, TIP_BEAD = 0.95, 0.9 # those on the dome, between its openings and at their tips
 OPENINGS = 5
 TIP, FOOT, HOLE_W = 5.0, 10.6, 3.1     # an opening from its tip to its round foot, measured over the dome from the top
@@ -95,7 +95,7 @@ def _dome_rows(turn_deg: float) -> np.ndarray:
     """Middles of the granules round one opening and of the stripes between it and the next."""
     ring = [np.asarray(_drop().buffer(d).exterior.coords)[:-1] for d in (0.34, 0.86)]
     between = 180 / OPENINGS
-    stripes = [_on_dome(along([(x, 4.0), (x, 13.6)]), DOME_R, turn_deg + between) for x in (0.0, -0.5, 0.5, -1.3, 1.3)]
+    stripes = [_on_dome(along([(x, 4.0), (x, 13.6)]), DOME_R, turn_deg + between) for x in (0.0, -0.55, 0.55, -1.2, 1.2, -1.75, 1.75)]
     return np.vstack([_on_dome(along(r, closed=True), DOME_R, turn_deg) for r in ring] + stripes)
 
 
@@ -112,7 +112,7 @@ def _dome(r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     tips = np.vstack([_on_dome([(0, TIP - 0.75)], DOME_R, t) for t in turns])
     metal = [shell, boss.body(r.name + ' boss').translate(at)]
     metal += [g.translate(at) for g in boss.granulated()]
-    metal += grains(at + (0, 0, BOSS_H + 0.65), (0, 0, 1), KNOB)
+    metal += grains(at + (0, 0, BOSS_H + 0.5), (0, 0, 1), KNOB)
     metal += grains(rows, rows, GRAIN)
     metal += grains(foot, foot, FOOT_BEAD, -0.15) + grains(tips, tips, TIP_BEAD, -0.1)
     air = [room, boss.inside(WALL, r.name + ' boss').translate(at)]          # the boss opens into the dome over its whole foot
@@ -148,8 +148,8 @@ def roundel(r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     """(metal, air to cut out of it afterwards) of one roundel."""
     metal, air = _dome(r, step)
     metal.append(cylinder(r.radius, -PLATE, 0, step, r.name + ' disc'))
-    metal += circle_row(r.radius - 0.3, 0, GRAIN) + circle_row(DOME_R + 0.4, 0, GRAIN)
-    metal += circle_row(r.radius - 1.6, 0.35, BEAD, BEAD_PITCH) + _coin(r.coin)
+    metal += circle_row(r.radius - 0.3, 0, GRAIN) + circle_row(DOME_R + 0.35, 0, GRAIN)
+    metal += circle_row(r.radius - 1.25, 0.35, BEAD, BEAD_PITCH) + _coin(r.coin)
     return metal, air
 
 
