@@ -72,14 +72,18 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
    `clay.trace_line` per row), `centres` (stones clicked one by one, each with its diameter; the only lay for mixed sizes).
    One `Field` per area with a size or lay of its own; all fields are settled together.
 3. **Sizes** are calibrated (`seats.MELEE_MM`), the photo's first, then the fillers: `pave.fillers(1.2)` gives 1.2, 1.15, 1.1.
-   Clicked stones move 0.3 mm at most; fillers take the ground between them. Girdles stand 0.10 mm apart.
+   A clicked stone gives way `gives_mm` at most (0.15; 0.05 for an eye, 0.3 for a coat clicked by hand), fillers do the
+   rest and take the ground between. Girdles stand 0.10 mm apart.
 4. **`metal`**: the solid with its inlays, engraving and finger hole. Left out, the clay is finished here.
 5. **Beads**: 0.35 to 0.45 mm, shared, three or more over every girdle. Their height is `seats.pave_bead_height`; on a photo
    with flush beads that looks like bristles: `bead_over_mm=.25`. `bright_cut_mm=.3` draws the bright line round the field
-   when the photo shows one.
+   when the photo shows one. `grains=True` sets a raised grain (0.25 to 0.40 mm) on every bare spot left between the
+   stones, when the photo's ground is all beaded; a 0.25 mm grain is under a wax printer's wire, fine for resin.
+   **A coloured stone in the coat** (a sapphire eye): a field of its own over the same region, `lay='centres'`, one click,
+   `click_materials=('sapphire',)`. It shares the coat's beads, and its material goes to `export.Stone` on both halves.
 6. **Report**: `cover` (stone area / region area; 0.5 to 0.65 on tight curves), `left_out_no_room` (stones of the lay
-   that met a neighbour or the outline: move the click or the outline), `left_out_unheld` (three beads had no room), `open_holes` and `blind_holes` (a hole stays blind where it would come within 0.35 mm of another hole or
-   skin), `crevices_elsewhere` (under 0.13 mm, outside the field: widen that engraving yourself).
+   that met a neighbour or the outline: move the click or the outline), `left_out_unheld` (three beads had no room),
+   `grains`, `open_holes` and `blind_holes` (a hole stays blind where it would come within 0.35 mm of another hole or skin), `crevices_elsewhere` (under 0.13 mm, outside the field: widen that engraving yourself).
 
-It refuses, with field and place: metal under 0.35 mm behind or beside a seat (thicken it: `clay.press` with a negative depth,
-or name the place in `free`), clicks off the skin, sizes not in the table. Crevices under 0.13 mm in the field are closed.
+It refuses, with field and place: metal under 0.35 mm behind or beside a seat (`pave.thicken` before
+any line is carved, or name the place in `free`), clicks off the skin, sizes not in the table. Crevices under 0.13 mm in the field are closed.
