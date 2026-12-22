@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import importlib
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 import trimesh
@@ -120,8 +120,9 @@ def distances(a: trimesh.Trimesh, b: trimesh.Trimesh, seed: int = 0) -> dict:
     return {"max": round(float(d.max()), 3), "p99": round(float(np.percentile(d, 99)), 3)}
 
 
-def build(sketch: trimesh.Trimesh, request: Request) -> FreeformResult:
-    """One closed, smooth, functional solid from the sketch (see the module docstring)."""
+def build(sketch: trimesh.Trimesh, request: Request, lay_seats=None) -> FreeformResult:
+    """One closed, smooth, functional solid from the sketch (see the module docstring). lay_seats(body) -> [Seat]:
+    called with the finished surface when the seats' places depend on it."""
     t0 = time.time()
     stages: dict = {}
 
@@ -136,6 +137,8 @@ def build(sketch: trimesh.Trimesh, request: Request) -> FreeformResult:
     done("surface", bodies=infos)
     body, info = SN.snap(body, volume, SNAP_TOL_MM)
     done("snap", **info)
+    if lay_seats is not None:
+        request = replace(request, seats=lay_seats(body))
     solid = SF._manifold_of(body)
     if solid.status().name != "NoError" or solid.is_empty():
         raise FreeformError("surface", request.part, f"the fitted surface is not a solid: {solid.status().name}")
