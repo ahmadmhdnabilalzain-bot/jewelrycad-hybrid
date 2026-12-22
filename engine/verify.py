@@ -38,6 +38,7 @@ The verdict is structured: {passed, failing, checks: [{name, status, reason, dat
 """
 from __future__ import annotations
 
+import hashlib
 import importlib
 import json
 import sys
@@ -149,15 +150,16 @@ class JobView:
         return self._mesh
 
     def renders(self, with_stones_only: bool = False) -> list[Path]:
-        """Every render the job wrote: both of render_job's options (renders/with_stones/, renders/metal_only/,
-        ledger #53) or the stub's flat renders/*.png. with_stones_only: the set to compare with the photo (#346)."""
+        """Every render the job lists: both of render_job's options (renders/with_stones/, renders/metal_only/,
+        ledger #53) or the stub's flat renders/*.png. with_stones_only: the set to compare with the photo (#346).
+        Files the job does not list are leftovers of a failed render, never its result."""
         files = [self.dir / r for r in self.output.get('renders') or []]
-        if not files and (self.dir / 'renders').is_dir():
-            files = sorted((self.dir / 'renders').glob('*.png')) or sorted(
-                p for opt in ('with_stones', 'metal_only') for p in (self.dir / 'renders' / opt).glob('render_*.png'))
+        missing = [f.name for f in files if not f.exists()]
+        if missing:
+            raise Unverifiable(f'{len(missing)} of {len(files)} renders are missing ({", ".join(missing[:3])})')
         if with_stones_only:
             files = [f for f in files if 'metal_only' not in f.parts] or files
-        return [f for f in files if f.exists()]
+        return files
 
     def render_name(self, f: Path) -> str:
         """A render's name unique across the options: with_stones/render_01.png, not render_01.png twice."""
@@ -509,6 +511,16 @@ def matrix_views(v: JobView) -> dict:
     return rows
 
 
+def picture_problem(v: JobView, picture: Path, recorded: dict) -> str | None:
+    """Why a verdict recorded while rendering does not speak for the file on disk: another or a damaged picture."""
+    name = str(picture.resolve().relative_to(v.dir.resolve()))
+    if name not in recorded:
+        return 'not measured: the render step recorded no sha256 for this picture'
+    found = hashlib.sha256(picture.read_bytes()).hexdigest()
+    return None if found == recorded[name] else \
+        f'not the picture that was judged: sha256 {found[:12]}, judged {recorded[name][:12]}'
+
+
 def check_render_quality(v: JobView, **_):
     J = module('judge')
     if J is None:
@@ -517,6 +529,8 @@ def check_render_quality(v: JobView, **_):
     if not renders:
         raise Unverifiable('no renders')
     step = v.step('render') or {}
+    if step.get('status') == 'failed' or step.get('verdict') == FAIL:
+        raise Unverifiable(f"the render step failed: {str(step.get('report'))[:160]}")
     srep = step.get('report') if isinstance(step.get('report'), dict) else {}
     # Blender renders are judged on the ranges for their metal (render.judge_ranges: the calibration set is all
     # rose gold, so white metals drop the saturation floor and yellow gold the ceiling); the stub on the strict ones
@@ -527,7 +541,9 @@ def check_render_quality(v: JobView, **_):
     for r in renders:
         row = matrix.get(r.resolve())
         if row is not None:  # the matrix studio's own bar, measured on the posed meshes' masks (#346)
-            q = J.RenderQuality(row.get('verdict'), list(row.get('failures') or []), row.get('look') or {})
+            other = picture_problem(v, r, srep.get('sha256') or {})
+            q = J.RenderQuality('reject' if other else row.get('verdict'),
+                                ([other] if other else []) + list(row.get('failures') or []), row.get('look') or {})
         else:
             q = J.judge_render_quality(str(r), ranges) if ranges else J.judge_render_quality(str(r))
         per[v.render_name(r)] = {'verdict': q.verdict, 'failures': q.failures}

@@ -54,6 +54,7 @@ marked `stub`), the mesh passes through, and the job's status becomes `partial`,
 """
 from __future__ import annotations
 
+import hashlib
 import importlib
 import json
 import math
@@ -1365,6 +1366,9 @@ def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None
                        'render_s': rep.get('render_s'), 'verdict_renders': rep.get('verdict'), 'seats': rep.get('seats'),
                        'gate': {opt: {k: o.get(k) for k in ('gate', 'catalogue_views')} for opt, o in options.items()},
                        'files': [str(Path(f).relative_to(job_dir)) for f in files],
+                       # verify takes a view's recorded verdict only for these very pictures
+                       'sha256': {str(Path(f).relative_to(job_dir)): hashlib.sha256(Path(f).read_bytes()).hexdigest()
+                                  for f in files},
                        'verdict': 'pass' if rep.get('verdict') == 'catalogue' else 'fail'}
     J = _need('judge', 'main')
     from PIL import Image

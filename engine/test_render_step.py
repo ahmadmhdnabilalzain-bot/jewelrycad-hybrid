@@ -95,6 +95,19 @@ assert data['renderer'] == 'blender' and len(data['renders']) == 12, data
 # the matrix studio's opaque sweep is judged by its own per-view bar (render.matrix_verdict), not judge's high-key
 # ranges, which read every plain gold card here (and pavedome's real renders) as below catalogue
 assert data['bar'] == 'matrix' and status == V.PASS, (status, reason)
+# a picture replaced or cut short after it was judged, or one nobody hashed, does not pass on the old verdict
+hero = job_dir / 'renders' / 'with_stones' / 'render_01.png'
+judged = hero.read_bytes()
+for damaged in (judged[:len(judged) // 2], b''):
+    hero.write_bytes(damaged)
+    status, reason, _ = V.check_render_quality(v)
+    assert status == V.FAIL and 'not the picture that was judged' in reason, (status, reason)
+hero.write_bytes(judged)
+recorded = rep.pop('sha256')
+status, reason, _ = V.check_render_quality(v)
+assert status == V.FAIL and 'not measured' in reason, (status, reason)
+rep['sha256'] = recorded
+assert V.check_render_quality(v)[0] == V.PASS
 for opt in R.OPTIONS:  # a view the matrix bar rejected fails verify too, named by its option
     p = job_dir / 'renders' / opt / 'render_report.json'
     orep = json.loads(p.read_text())
@@ -103,8 +116,8 @@ for opt in R.OPTIONS:  # a view the matrix bar rejected fails verify too, named 
 status, reason, data = V.check_render_quality(v)
 assert status == V.FAIL and data['renders']['metal_only/render_01.png']['failures'] == ['resolution 1024 px < 3000']
 assert 'with_stones/render_01.png' in data['renders'] and 'metal_only/render_01.png' in data['renders'], data
-# the folder fallback (no output list) finds the option folders too
-assert len(V.JobView(job_dir, report={'steps': report['steps']}).renders()) == 12
+# pictures the job does not list are leftovers of a crashed render, not its result (ORCH-06)
+assert V.JobView(job_dir, report={'steps': report['steps']}).renders() == []
 print('verify.check_render_quality:', status, reason[:80])
 
 # --- the web contract publishes both sets without a name clash ---------------------------------------------------------
