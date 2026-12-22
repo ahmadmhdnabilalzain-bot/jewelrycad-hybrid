@@ -172,6 +172,23 @@ def test_three_stone_job():
     assert abs(table - top) < 0.01, "the stone's table lies where the form shows it"
 
 
+def test_a_centre_seat_never_severs_the_head():
+    """The hole for the culet of a big stone is wider than a thin neck under a shallow head."""
+    head = m3d.Manifold.cube((9.0, 9.0, 1.6), center=True).translate((0, 0, -0.8)) + \
+        melted_stone("round", 7.0, 7.0, (0, 0, 0))
+    neck = m3d.Manifold.cylinder(1.5, 1.0, 1.0, 64).translate((0, 0, -3.0))
+    foot = m3d.Manifold.cube((14.0, 9.0, 3.0), center=True).translate((0, 0, -4.4))
+    mesh = seats.manifold_to_trimesh((head + neck + foot).refine_to_length(0.6))
+    group = D.StoneGroup(role="centre", shape="round", count=1, arrangement="single", setting="prong")
+    spec = type("Spec", (), {"stones": [group], "piece": type("P", (), {"category": "pendant"})()})()
+    rec = type("Rec", (), {"stones": [{"size": {"width": 7.0, "length": 7.0}}]})()
+    rules = [S.construction_rules("cz", "round", 7.0, 18, "prong")]
+    (metal, _gems, rows, _centre, _b), rep = job.step_seats(mesh, spec, rec, {"input": {"karat": 18}, "rules": rules},
+                                                            "cz", True, None)
+    print("  neck:", rows[0]["seat"], rows[0]["size_mm"], [t.get("bodies") for t in rep["guard"]["tried"]])
+    assert CS._bodies(metal) == 1 and any(t.get("bodies") == 2 for t in rep["guard"]["tried"]), rep["guard"]
+
+
 def test_eyes_are_left_to_the_inlays_step():
     det = sd.Detection([], [])
     det.groups = [{"group": 0, "role": "eye", "count": 2, "found": "domes", "width_mm": 2.0},

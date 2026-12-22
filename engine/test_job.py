@@ -387,16 +387,17 @@ import seats  # noqa: E402
 r = ID7 / 2
 band = m3.Manifold.cylinder(2.6, r + 1.7, r + 1.7, 192) - m3.Manifold.cylinder(2.6, r, r, 192)
 band = band.translate([0, 0, -1.3]).rotate([90, 0, 0])
-neck = m3.Manifold.cylinder(1.6, 1.4, 1.4, 64).translate([0, 0, r + 1.5])           # z r+1.5 … r+3.1
-basket = m3.Manifold.cube([7.6, 7.6, 2.6], center=True).translate([0, 0, r + 4.3])  # z r+3.0 … r+5.6
+neck = m3.Manifold.cylinder(2.6, 1.4, 1.4, 64).translate([0, 0, r + 1.5])           # z r+1.5 … r+4.1
+basket = m3.Manifold.cube([7.6, 7.6, 4.4], center=True).translate([0, 0, r + 6.2])  # z r+4.0 … r+8.4: over the culet
 piece = band + neck + basket
-seat = seats.frame_at(np.array([0, 0, r + 5.6]), np.array([0, 0, 1.0]), np.array([1.0, 0, 0]))
+seat = seats.frame_at(np.array([0, 0, r + 8.4]), np.array([0, 0, 1.0]), np.array([1.0, 0, 0]))
 cut = seats.apply_settings(piece, [seats.fancy_seat('princess', 7.0, 7.0, seat, 1.0, hole_ratio=0.45)])
+assert len(cut.decompose()) == 1, 'the seat alone leaves the head on its shank'
 rec = NS(shank={'thickness_top': 1.2})
 gal_mesh, rep = job.step_gallery(job._trimesh(cut), {'shape': 'princess', 'size_mm': (7.0, 7.0), 'seat_frame': seat,
                                                      'setting': 'prong'}, rec, 18, ID7)
 assert any(t.get('skipped') == 'severs the head from the shank' for t in rep['tried']), rep
-assert rep.get('removed_mm3', 0) > 0 and rep['floor_depth_mm'] < 5.6 - 1.7 - 1e-6, rep
+assert rep.get('removed_mm3', 0) > 0 and rep['floor_depth_mm'] < 8.4 - 1.7 - 1e-6, rep
 assert len(job._manifold(gal_mesh).decompose()) == 1
 
 # a flat-backed cabochon centre sits on the seat plane; seats has no pavilion depth for it (#209: CB05, KeyError)

@@ -1033,7 +1033,7 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
     if spec is None or rec is None or stones is None:
         raise Skip('skipped: no stones chosen')
     from cad.quality import STONE
-    seat_rules = _need('seat_rules', 'main')
+    seat_rules, bodies = _need('seat_rules', 'main'), _need('complex_seats', '#67')._bodies
     gems, rows, out, guard, centre, built, halo = [], [], mesh, None, None, [], None
     karat = int(str(stones['input']['karat']).rstrip('k'))
     for i, (g, s) in enumerate(zip(spec.stones, rec.stones)):
@@ -1078,6 +1078,9 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
                     guard['tried'].append(row)
                     if gap > STONE['max_gap_deg']:  # no metal over the girdle: the stone would lift out
                         continue
+                    row['bodies'] = bodies(man)
+                    if row['bodies'] > bodies(form):  # the hole for the culet cuts a narrow head off its shank
+                        continue
                     after = row['thin_below_fail_mm2'] = thin_area(cand)
                     if before is None or after <= before + 0.5:
                         break
@@ -1092,7 +1095,7 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
                           'setting': r_d['setting'], 'rim': rim}
                 break
             else:
-                d, rows[-1]['seat'] = w, 'not cut: no standard size is held without thinning the head'
+                d, rows[-1]['seat'] = w, 'not cut: no standard size is held without thinning or severing the head'
         elif cut:
             rows[-1]['seat'] = f'not cut: no seat is known for a {g.shape} stone'
         if out is mesh or seat is None:
