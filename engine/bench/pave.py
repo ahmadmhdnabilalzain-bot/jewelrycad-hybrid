@@ -32,7 +32,7 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 from . import clay as C
-from . import machines
+from . import crevices
 from .checklist import Order
 
 LAYS = ('honeycomb', 'rows', 'centres')
@@ -65,8 +65,6 @@ SETTLE_ROUNDS = 160
 SETTLE_REACH_MM = 3.0        # stones further than this from a new filler stay put
 SQUEEZE_MM = 0.30            # a filler may start this much too large for its place: its neighbours move over
 SEEN_YIELDS = 0.15           # a stone read off the photo takes this share of the way, the filler beside it the rest
-CLOSE_STEP_MM = 0.02
-CLOSE_ROUNDS = 4
 
 
 # ---------------------------------------------------------------- what is asked for
@@ -897,45 +895,13 @@ def _bright_cut(metal: trimesh.Trimesh, skin: _Skin, width: float) -> trimesh.Tr
 
 # ---------------------------------------------------------------- crevices
 
-def _near(man: m3d.Manifold, at, half: float) -> m3d.Manifold:
-    return man ^ m3d.Manifold.cube([2 * half] * 3, True).translate(list(map(float, at)))
-
-
-def _closing(man: m3d.Manifold, at, reach: float, width: float) -> m3d.Manifold | None:
-    """What fills every gap narrower than `width` within `reach` of a place, let into the metal round it."""
-    piece = repair.from_manifold(_near(man, at, reach + 3 * width))
-    local = C._from_mesh(piece, CLOSE_STEP_MM, None)
-    step, r = local.step, width / 2
-    grown = local.field < r
-    closed = r - ndimage.distance_transform_edt(np.pad(grown, 1, mode='edge'))[1:-1, 1:-1, 1:-1] * step
-    cells = local.lo + np.stack(np.meshgrid(*map(np.arange, local.field.shape), indexing='ij'), -1) * step
-    gap = (closed < -.5 * step) & (local.field > .25 * step) & (np.linalg.norm(cells - at, axis=-1) < reach)
-    if not gap.any():
-        return None
-    skirt = ndimage.distance_transform_edt(~gap) * step - 2.5 * step
-    fill = C.Clay(np.maximum(closed + .5 * step, skirt).astype(np.float32), local.lo, step).mesh()
-    out = repair.to_manifold(fill)
-    return out if repair._ok(out) else None
-
-
 def _mend(man: m3d.Manifold, cutters, skin: _Skin, order: Order) -> tuple[m3d.Manifold, list, list]:
-    """Crevices of the paved part closed, seats cut free again: (metal, crevices left there, crevices elsewhere)."""
-    seat_at = cKDTree(np.array([np.mean(np.reshape(c.bounding_box(), (2, 3)), 0) for c in cutters]))
-    for turn in range(CLOSE_ROUNDS + 1):
-        man = man.simplify(C.SIMPLIFY_MM)                # measured as it is delivered
-        found = machines.too_fine(repair.from_manifold(man), order, CREVICE_MM)
-        ours = [g for g in found if skin.all.tree.query(g['at'])[0] < 1.2]
-        if not ours or turn == CLOSE_ROUNDS:
-            return man, ours, [g for g in found if g not in ours]
-        width = CREVICE_MM * (1.25 + .2 * turn)
-        fills = [f for f in (_closing(man, np.array(g['at']), .5, width) for g in ours) if f is not None]
-        if not fills:
-            return man, ours, [g for g in found if g not in ours]
-        fill = m3d.Manifold.batch_boolean(fills, m3d.OpType.Add)
-        near = sorted({i for g in ours for i in seat_at.query_ball_point(g['at'], 4)})
-        if near:
-            fill = m3d.Manifold.batch_boolean([fill] + [cutters[i] for i in near], m3d.OpType.Subtract)
-        man = _largest(man + fill)
+    """Crevices of the paved part closed, the seats kept free: (metal, crevices left there, crevices elsewhere)."""
+    def in_field(at) -> bool:
+        return skin.all.tree.query(at)[0] < 1.2
+
+    man, _, left = crevices.close_solid(man.simplify(C.SIMPLIFY_MM), cutters, order, CREVICE_MM, in_field, C.SIMPLIFY_MM)
+    return man, [g for g in left if in_field(g['at'])], [g for g in left if not in_field(g['at'])]
 
 
 def _largest(man: m3d.Manifold) -> m3d.Manifold:
@@ -998,6 +964,8 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
               'girdle_gap_mm': dict(zip(('least', 'median', 'p90'), np.percentile(gaps, (0, 50, 90)).round(3).tolist())),
               'crevices_elsewhere': elsewhere}
     report['problems'] = check(man, stones, gaps) + [f'crevice {g["mm"]} mm at {g["at"]}' for g in ours]
+    report['problems'] += [f'crevice {g["mm"]} mm at {g["at"]}, outside the fields: widen it, or crevices.close fills it'
+                           for g in elsewhere]
     report['problems'] += [f'grain lost at {q}' for q in _lost(man, at, way, over)]
     return Laid(repair.from_manifold(man), stones, beads.p, at, report)
 
