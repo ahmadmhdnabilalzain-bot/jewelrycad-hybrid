@@ -63,6 +63,25 @@ class Flat:
         return np.broadcast_to([0.0, 0.0, 1.0], (*np.shape(s), 3))
 
 
+@dataclass(frozen=True)
+class Lifted:
+    """A face of any height over X and Y to lay wires on (`wires.solid`; a true sphere is `patterns.Dome`): s = X, v = Y,
+    h = Z above z + height(X, Y) (`straps.dome`). Trace on `Flat`: a photo of a flat-on piece shows X and Y."""
+    z: float
+    height: object
+
+    def place(self, s, v, h=0.0) -> np.ndarray:
+        s, v, h = np.broadcast_arrays(*(np.asarray(q, float) for q in (s, v, h)))
+        return np.stack([s, v, self.z + self.height(s, v) + h], -1)
+
+    def read(self, points) -> np.ndarray:
+        p = np.asarray(points)
+        return np.stack([p[..., 0], p[..., 1], p[..., 2] - self.z - self.height(p[..., 0], p[..., 1])], -1)
+
+    def normal(self, s, v) -> np.ndarray:
+        return np.broadcast_to([0.0, 0.0, 1.0], (*np.shape(s), 3))           # heights stand on +Z, as `place` lays them
+
+
 def to_chart(cam, chart, pixels) -> np.ndarray:
     """Photo pixels → (s, v) mm on the chart. A pixel that misses the surface raises: it was not traced on the piece."""
     o, d = cam.rays(np.atleast_2d(pixels))

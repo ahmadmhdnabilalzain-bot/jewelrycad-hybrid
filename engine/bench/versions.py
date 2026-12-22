@@ -33,7 +33,6 @@ SOURCES = {'polished_g': 'estimate: cast less 1.5-3 % lost in filing and polishi
                          'cast.finish.loss_polish, low confidence)',
            'melt_g': 'estimate: piece plus sprue and button of 1.0-1.2 x its weight, which return to stock '
                      '(vs_designer_files.csv vs.tree_volume, low confidence)'}
-DEFAULT_STONE = 'cubic_zirconia'     # brief 21: unless the order says otherwise
 
 
 def stones_grams(stones, material: str) -> float:
@@ -58,15 +57,15 @@ def _linked(assembly, metal):
     return replace(assembly, parts=[(name, body ^ left) for name, body in assembly.parts])
 
 
-def _signed(piece: Piece, metal, out_dir: Path, stone_material: str) -> dict:
+def _signed(piece: Piece, metal, out_dir: Path) -> dict:
     rep = checklist.sign_off(metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
-                             findings=piece.findings, assembly=_linked(piece.assembly, metal))
-    rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, stone_material))
+                             findings=piece.findings, assembly=_linked(piece.assembly, metal), fills=piece.fills)
+    rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, piece.order.stone))
     return rep
 
 
-def standard(piece: Piece, out_dir, stone_material: str = DEFAULT_STONE) -> dict:
-    return _signed(piece, piece.metal, Path(out_dir) / 'standard', stone_material)
+def standard(piece: Piece, out_dir) -> dict:
+    return _signed(piece, piece.metal, Path(out_dir) / 'standard')
 
 
 def lighter_metal(piece: Piece) -> tuple:
@@ -86,8 +85,7 @@ def lighter_metal(piece: Piece) -> tuple:
                                                'saved_pct': round(100 * best.saved_frac, 1), **best.params}
 
 
-def lightweight(piece: Piece, standard_rep: dict, out_dir,
-                stone_material: str = DEFAULT_STONE) -> tuple[dict | None, str | None]:
+def lightweight(piece: Piece, standard_rep: dict, out_dir) -> tuple[dict | None, str | None]:
     """(report, None) or (None, reason)."""
     if not standard_rep['castable']:
         return None, 'the standard version does not pass the sign-off; it is fixed before gold comes out'
@@ -95,18 +93,18 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir,
     if metal is None:
         return None, how
     folder = Path(out_dir) / 'lightweight'
-    rep = _signed(piece, metal, folder, stone_material)
+    rep = _signed(piece, metal, folder)
     if not rep['castable']:
         shutil.rmtree(folder)  # files that fail the sign-off are not left looking deliverable
         return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
     return rep | {'lightening': how}, None
 
 
-def two_versions(piece: Piece, out_dir, stone_material: str = DEFAULT_STONE) -> dict:
+def two_versions(piece: Piece, out_dir) -> dict:
     out_dir = Path(out_dir)
-    std = standard(piece, out_dir, stone_material)
-    light, reason = lightweight(piece, std, out_dir, stone_material)
-    rep = {'karat': piece.order.karat, 'colour': piece.order.colour, 'stone_material': stone_material,
+    std = standard(piece, out_dir)
+    light, reason = lightweight(piece, std, out_dir)
+    rep = {'karat': piece.order.karat, 'colour': piece.order.colour, 'stone': piece.order.stone,
            'standard': std, 'lightweight': light, 'lightweight_reason': reason, 'estimate_sources': SOURCES}
     (out_dir / 'versions.json').write_text(json.dumps(rep, indent=1, default=str), encoding='utf-8')
     return rep
