@@ -36,6 +36,7 @@ class Builder:
 
 BUILDERS = {
     "ring": Builder("cad.intent:ring_intent", "cad.plan:build_ring", on_finger=True),
+    "pendant": Builder("cad.pendant_intent:design", "cad.pendant_build:build", on_finger=False),
 }
 
 

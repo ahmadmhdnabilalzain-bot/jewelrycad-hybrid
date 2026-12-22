@@ -11,8 +11,8 @@ posts and clasps are bought (CONVENTIONS §1, cast_vs_bought), so the job keeps 
                       pendants with a bought chain in the photo: the chain stripped (the smallest opening after which
                       the largest thick body no longer spans the scene); bracelets: the whole loop, the chain
                       stripped for station bracelets
-    3 real size       pendants / earrings: the part's largest dimension = the class size of engine/weight.py
-                      (pendant 25, earring 25, necklace 30 mm: the same size the weight check predicts from);
+    3 real size       pendants / earrings / necklace centres: the part's largest dimension = cad.pendant_size (the
+                      ordered length, else what the photo's main stone implies, else the type's typical size);
                       bracelets: the loop's mean centreline = the ordered length (bangles and cuffs: the inner
                       perimeter = bracelet.oval_for_wrist's), the one size the photo shows
     4 frame           findings.py frame: hanging +Y (Tripo's up), face XY, front +Z (the thinner horizontal axis);
@@ -35,13 +35,14 @@ import numpy as np
 import trimesh
 from scipy import ndimage as ndi
 
+from cad import pendant_size as PS
+
 CELLS = 250                 # analysis grid: the scene's largest extent in voxels
 STRIP_SPAN = 0.5            # a chain is gone once the largest thick body spans < half the scene
 PAIR_RATIO = 0.4            # a second body ≥ 0.4 × the largest is the other earring of the pair
 MAX_OPEN = 12               # largest opening radius tried (voxels)
 KEEP_FRAC = 0.05            # bodies below 5 % of the largest are debris
 BOX_MARGIN = 3              # voxels around the part's box when the raw triangles are cropped (past the hull's 2)
-CLASS_SIZE_MM = {'pendant': 25.0, 'earring': 25.0, 'necklace': 30.0}  # engine/weight.py OTHER_MODEL default_size_mm
 BOUGHT_WIRE = ('finding.french_hook', 'finding.lever_back', 'finding.omega', 'post', 'finding.post', 'finding.hoop')
 LINE_TYPES = ('bracelet.tennis', 'bracelet.line')
 
@@ -364,7 +365,7 @@ def mask_manifold(grid: Grid, mask) -> m3d.Manifold:
     return man
 
 
-def cast_part(mesh: trimesh.Trimesh, spec, rec=None, grid: Grid | None = None) -> CastPart:
+def cast_part(mesh: trimesh.Trimesh, spec, rec=None, grid: Grid | None = None, order_mm=None) -> CastPart:
     """The cast part of a non-ring piece out of the whole-photo AI mesh (see the module docstring)."""
     cat = category_of(spec)
     grid = grid or analysis_grid(mesh)
@@ -390,9 +391,11 @@ def cast_part(mesh: trimesh.Trimesh, spec, rec=None, grid: Grid | None = None) -
     else:
         R = face_frame(pts)
         ext = np.ptp((pts @ R[:3, :3].T), axis=0) + grid.pitch
-        target = CLASS_SIZE_MM.get(cat, CLASS_SIZE_MM['pendant'])
-        scale = target / float(ext.max())
-        rep['size'] = {'policy': f'largest dimension = {target} mm (the {cat} class size, engine/weight.py)'}
+        # a necklace's ordered length is its chain's, not its centre's: only a pendant is ordered by its own size
+        size = PS.size_of(spec, order_mm=order_mm if cat == 'pendant' else None, rec=rec) if spec is not None else PS.Size(
+            PS.typical('', cat)[0], 'typical', f'{cat}: no reading')
+        scale = size.mm / float(ext.max())
+        rep['size'] = {'policy': f'largest dimension = {size.mm:g} mm ({size.basis})', **size.as_report()}
     T = trimesh.transformations.scale_matrix(scale) @ R
     if mask is not grid.occ:
         lo, hi = grid.box(mask)

@@ -1039,7 +1039,8 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
     if spec is None or rec is None or stones is None:
         raise Skip('skipped: no stones chosen')
     from cad.quality import STONE
-    seat_rules, bodies = _need('seat_rules', 'main'), _need('complex_seats', '#67')._bodies
+    seat_rules, CS = _need('seat_rules', 'main'), _need('complex_seats', '#67')
+    bodies, places = CS._bodies, None
     gems, rows, out, guard, centre, built, halo = [], [], mesh, None, None, [], None
     karat = int(str(stones['input']['karat']).rstrip('k'))
     for i, (g, s) in enumerate(zip(spec.stones, rec.stones)):
@@ -1054,11 +1055,17 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
             halo = (i, int(g.count), w, colour)
         if g.role != 'centre' or g.count != 1:
             continue  # seated below, where seat_detect found them
-        d, seat, u = w, None, np.array([1.0, 0, 0])
+        d, seat, u, up, apex_of = w, None, np.array([1.0, 0, 0]), np.array([0.0, 0, 1]), lambda d: head_apex(mesh, d)
+        if spec.piece.category != 'ring':  # no head on top: the stone stands where that kind of piece carries it
+            places, why = CS.main_stones(mesh, spec.piece.category, g.shape, L, w, g.setting, karat)
+            if why:
+                rows[-1]['seat'] = f'not cut: {why}'
+                continue
+            u, up, apex_of = places[0].long, places[0].normal, lambda d: places[0].top
         if cut and g.shape in seats.SEATED_SHAPES:
             before = thin_area(mesh)
             guard = {'thin_below_fail_mm2_before': before, 'tried': []}
-            u = _length_axis(mesh, head_apex(mesh, w)) if g.shape not in ('round', 'asscher') else u
+            u = _length_axis(mesh, head_apex(mesh, w)) if places is None and g.shape not in ('round', 'asscher') else u
             for f in SEAT_FIT:
                 Lf, d = _snap_lw(g.shape, w * f)
                 if guard['tried'] and d >= guard['tried'][-1]['stone_mm']:
@@ -1066,9 +1073,8 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
                 r_d = S.construction_rules(stone_type, g.shape, d, karat, g.setting, stone_colour=colour)
                 kw = r_d['seats_kwargs']['seat_only']
                 pav = kw.get('pavilion_deg', seats.GEM['pavilion_deg'])
-                apex = head_apex(mesh, d)
-                seat = seats.frame_at(apex - np.array([0, 0, seats.table_level(
-                    g.shape, d, pav, kw.get('crown_deg', seats.GEM['crown_deg']))]), np.array([0.0, 0.0, 1.0]), u)
+                seat = seats.frame_at(apex_of(d) - up * seats.table_level(
+                    g.shape, d, pav, kw.get('crown_deg', seats.GEM['crown_deg'])), up, u)
                 walls = seat_rules.bezel_walls(d, karat)
                 form = _manifold(mesh)
                 bare = seats.apply_settings(form, [seats.single_seat(g.shape, Lf, d, seat, **kw)])
@@ -1105,21 +1111,25 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
         elif cut:
             rows[-1]['seat'] = f'not cut: no seat is known for a {g.shape} stone'
         if out is mesh or seat is None:
-            apex = head_apex(mesh, d)
-            seat = seats.frame_at(apex - np.array([0, 0, _level(seats.table_level, g.shape, d)]),
-                                  np.array([0.0, 0.0, 1.0]), u)
+            seat = seats.frame_at(apex_of(d) - up * _level(seats.table_level, g.shape, d), up, u)
         zg = _level(seats.girdle_level, g.shape, d)
         gems.append(export.Stone(g.shape, (d,) if g.shape == 'round' else (L, d),
-                                 tuple(seat[:3, 3] + seat[:3, 2] * zg), (0.0, 0.0, 1.0),
+                                 tuple(seat[:3, 3] + seat[:3, 2] * zg), tuple(up),
                                  rules['setting'], tuple(u), **rules.get('export_stone', {})))
+        if centre is not None and places is not None and places[1:]:  # the other earring carries the same stone
+            out, pair, why = CS.seat_alike(out, places[1:], g.shape, centre['size_mm'], rules, karat)
+            built += [sets[-1] for sets in pair]
+            gems += [CS._gem(sets[-1].stones[0], sets[-1], stone_type) for sets in pair]
+            rows[-1].update(count=len(places), seats_cut=1 + len(pair),
+                            seat='; '.join([rows[-1]['seat'], f'{1 + len(pair)} of {len(places)} earrings', *why]))
     found = _seat_groups(det, spec) if cut else []
     halo_paved = False
     if found:  # detected pavé fields and single stones → complex_seats.build, as on the bench (#67)
-        CS = _need('complex_seats', '#67')
         import copy
         det_p = copy.copy(det)
         det_p.groups = found
-        taken = [(centre['seat_frame'][:3, 3], max(centre['size_mm']) / 2)] if centre is not None else []
+        taken = [(st.meta['seat_frame'][:3, 3], max(centre['size_mm']) / 2) for st in [centre['stone'], *built]] \
+            if centre is not None else []
         b = CS.build(out, det_p, spec, stone_type=stone_type, karat=karat, taken=taken)
         out = b.metal
         for br in b.rows:
@@ -1800,9 +1810,9 @@ def step_finish(mesh, base, spec, gems=(), inlays=(), shank_rep=None, target_id=
     return out, rep
 
 
-def step_cast_part(mesh, spec, rec):
+def step_cast_part(mesh, spec, rec, order_mm=None):
     N = _need('nonring', '#208')
-    cp = N.cast_part(mesh, spec, rec)
+    cp = N.cast_part(mesh, spec, rec, order_mm=order_mm)
     return cp, cp.report
 
 
@@ -1852,7 +1862,8 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
         mesh, bought = steps.run('findings', step_line_bracelet, spec, rec, karat, module_name='bracelet')
         keep('findings', mesh)
     else:
-        cp = steps.run('cast_part', step_cast_part, mesh, spec, rec, module_name='nonring')
+        order_mm = ring_size.get('length_mm') if isinstance(ring_size, dict) else None
+        cp = steps.run('cast_part', step_cast_part, mesh, spec, rec, order_mm, module_name='nonring')
         mesh = keep('repair', steps.run('repair', step_repair_part, cp, floor, module_name='nonring'))
         mesh = keep('trim', steps.run('trim', step_trim, mesh, cp.hull, module_name='nonring'))
         mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, False, required=False,
