@@ -10,6 +10,8 @@ petals stay with [sculpting](sculpting.md).
 3. **Lay.** One plane per petal (from the clay, or from which wall the photo shows), then carry the traced pixels onto it along
    the camera's rays. A petal moved along the line of sight must be read again at its new depth.
 4. **One petal first**, rendered large beside the photo: rim width, depth of the field, height of the wall, tip in one ridge.
+   A petal is a bowl, not a slab: `dome` below 0 dishes the field, `belly` lowers the underside under it, so the wall at the
+   rim stays low and stones in the middle still have metal behind them. `bend` arches the whole blade. Look at it from the side.
 5. **The family**, then every pair: `min_gap` and shared volume. Two layers touch only where they are joined on purpose.
 6. **Whatever passes behind a petal** (stem, leaf, hub) is cut with `tray.room(gap, height)`; whatever joins it from below is
    cut with `tray.above(height, over)`, so that nothing comes through the field.
