@@ -1,0 +1,247 @@
+"""Run: uv run python tools/test_proof_score.py (offline: the clock, the frozen delivery, the bar and every made-up way
+to fail; then one real check of a small ring built here, delivered, tampered with and checked again)."""
+import contextlib
+import hashlib
+import io
+import json
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parents[1] / 'engine'))
+import proof_score as S  # noqa: E402
+import proof_score_check as C  # noqa: E402
+from PIL import Image  # noqa: E402
+
+SECRET_ID, SECRET_URL = 'met:999999:0', 'https://photos.invalid/secret-tiger.jpg'
+
+BUILD = '''
+import numpy as np
+import trimesh
+
+from bench.camera import Camera
+from bench.checklist import Order
+from bench.piece import Piece
+
+
+def build(photo):
+    band = trimesh.creation.annulus(r_min=8.455, r_max=10.2, height=4.0, sections=360)
+    band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    cam = Camera(np.array([[1.0, 0, 0], [0, 0, 1], [0, -1, 0]]), 300.0, 7000.0, 300.0, 300.0, 600, 600)
+    return Piece(band, [], Order('ring', inner_diameter_mm=16.91, design='testband'), cam, [])
+'''
+
+
+def refused(fn, *args, word=''):
+    try:
+        fn(*args)
+    except SystemExit as error:
+        assert word in str(error), (word, str(error))
+        return
+    raise AssertionError(f'{fn.__name__} accepted {args}')
+
+
+def rows_file(tmp: Path, kinds) -> Path:
+    rows = []
+    for i, kind in enumerate(kinds):
+        Image.new('RGB', (600, 600), (250, 250, 250 - i)).save(tmp / f'{i}.png')
+        rows.append({'id': f'r{i}', 'kind': kind, 'photo': f'{i}.png', 'size': {'id_mm': 16.91} if kind == 'ring' else None})
+    (tmp / 'rows.yaml').write_text(json.dumps(rows))
+    return tmp / 'rows.yaml'
+
+
+def made_up(run: Path, code: str, minutes=10.0, problems=(), yes=3, lightweight='0.2 % could come out'):
+    """A photo delivered and checked without running a build: what the checker and the readers would have left."""
+    folder = run.parent / f'delivery_{code}'
+    folder.mkdir(exist_ok=True)
+    (folder / 'build.py').write_text('')
+    S.start(run, code, now=lambda: 1000.0)
+    S.deliver(run, code, folder, now=lambda: 1000.0 + 60 * minutes)
+    block = {'castable': True, 'failing': [], 'grams': 4.0, 'printers': ['a'], 'casters': ['b']}
+    result = {'problems': list(problems), 'standard': block}
+    result |= {'lightweight_reason': lightweight} if isinstance(lightweight, str) else {'lightweight': lightweight}
+    S._write(run / 'checks' / code / 'result.json', result)
+    (run / 'checks' / code / 'card.txt').write_text('card')
+    if yes is not None:
+        texts = [f'{"SAME" if i < yes else "WRONG"} | main | ring | a ring | a ring' for i in range(3)]
+        texts = [f'{t}\nWORST: reader {i}' for i, t in enumerate(texts)]
+        files = [run.parent / f'{code}_{i}.txt' for i in range(3)]
+        for f, text in zip(files, texts):
+            f.write_text(text)
+        S.answers(run, code, files)
+
+
+def line_of(run: Path, code: str) -> str:
+    text, _ = S.report(run)
+    return next(row for row in text.splitlines() if row.startswith(f'| {code} |'))
+
+
+def test_every_way_to_fail(tmp):
+    run = tmp / 'run'
+    S.new(run, None, rows_file(tmp, ['ring'] * 7))
+    made_up(run, 'p01')
+    made_up(run, 'p02', minutes=60.5)
+    made_up(run, 'p03', yes=1)
+    made_up(run, 'p04', yes=None)
+    made_up(run, 'p05', problems=['no lightweight version and no reason why none is safe'], lightweight='')
+    S.start(run, 'p06', now=lambda: 0.0)                  # handed out, never delivered
+    assert line_of(run, 'p01').endswith('| pass |'), line_of(run, 'p01')
+    for code, word in (('p02', 'over one hour'), ('p03', 'card: 1/3'), ('p04', 'no card readings'),
+                       ('p05', 'no reason why none is safe'), ('p06', 'not delivered'), ('p07', 'never handed out')):
+        assert word in line_of(run, code), (word, line_of(run, code))
+    text, passed = S.report(run)
+    assert not passed and '1 of 7 photos pass' in text and 'not a run on the sealed photos' in text
+
+
+def test_the_clock_and_the_files_cannot_be_redone(tmp):
+    run = tmp / 'run'
+    S.new(run, None, rows_file(tmp, ['ring', 'ring']))
+    refused(S.deliver, run, 'p01', tmp, word='never handed out')
+    made_up(run, 'p01')
+    refused(S.start, run, 'p01', word='does not restart')
+    refused(S.deliver, run, 'p01', tmp, word='not replaced')
+    refused(S.answers, run, 'p01', [], word='not asked again')
+    refused(S.answers, run, 'p02', [], word='no pack')
+    made_up(run, 'p02', yes=None)
+    one = tmp / 'one.txt'
+    one.write_text('SAME | main | ring | a ring | a ring')
+    refused(S.answers, run, 'p02', [one, one, one], word='one reading')
+    (run / 'delivered' / 'p01' / 'build.py').write_text('changed')
+    assert 'changed after its time was taken' in line_of(run, 'p01')
+    refused(S.new, run, None, tmp / 'rows.yaml', word='never restarted')
+    refused(S.new, S.ROOT / 'data' / 'run', None, tmp / 'rows.yaml', word='inside the repository')
+
+
+def test_the_bank_gives_no_name_or_link_away(tmp):
+    bank = tmp / 'bank'
+    photo = bank / 'photos' / 'sealed' / (SECRET_ID.replace(':', '_') + '.jpg')
+    photo.parent.mkdir(parents=True)
+    Image.new('RGB', (64, 64), 'white').save(photo)
+    row = {'id': SECRET_ID, 'sha256': hashlib.sha256(photo.read_bytes()).hexdigest(), 'kind': 'ring',   # as the bank writes it
+           'difficulty': 'complex', 'image_url': SECRET_URL}
+    fake = tmp / 'fake_bank.py'
+    fake.write_text(f'print({json.dumps(json.dumps(row))})\n')
+    old_tool, old_dir = S.PHOTO_BANK, S.photo_bank.bank_dir
+    S.PHOTO_BANK, S.photo_bank.bank_dir = fake, lambda: bank
+    try:
+        run = tmp / 'run'
+        S.new(run, 'sealed', None)
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            S.main(['start', str(run), 'p01'])
+            S.main(['report', str(run)])
+    finally:
+        S.PHOTO_BANK, S.photo_bank.bank_dir = old_tool, old_dir
+    out = said.getvalue() + (run / 'report.md').read_text()
+    for secret in ('999999', 'secret-tiger', SECRET_URL):
+        assert secret not in out, secret
+    assert (run / 'photos' / 'p01.jpg').is_file()
+    kept = ''.join(f.read_text() for f in run.rglob('*.json'))
+    assert '999999' not in kept and SECRET_URL not in kept, kept
+    assert SECRET_ID in (bank / 'used.jsonl').read_text()          # shown once: never in another proof
+
+
+def test_the_bar_is_sixty_of_sixty(tmp):
+    photos = {f'p{i:02d}': {'kind': S.proof_run.KINDS[i % 6], 'difficulty': 'complex', 'refusal': False}
+              for i in range(60)}
+    data = {'split': 'sealed', 'rehearsal': False, 'engine': 'abc', 'photos': photos}
+    lines = [{'problems': []} for _ in range(60)]
+    assert S.bar(data, lines, 'abc') == []
+    assert any('1 of 60' in w for w in S.bar(data, [{'problems': ['x']}, *lines[1:]], 'abc'))
+    assert any('frozen' in w for w in S.bar(data, lines, 'def'))
+    assert any('frozen' in w for w in S.bar(data | {'engine': 'abc+changes'}, lines, 'abc+changes'))
+    assert any('round1' not in w and 'sealed' in w for w in S.bar(data | {'split': 'round1'}, lines, 'abc'))
+    fewer = dict(list(photos.items())[1:])
+    assert any('10 photos of each kind' in w for w in S.bar(data | {'photos': fewer}, lines, 'abc'))
+    plain = {k: v | {'difficulty': 'simple'} for k, v in photos.items()}
+    assert any('40 are needed' in w for w in S.bar(data | {'photos': plain}, lines, 'abc'))
+
+
+def test_a_crashed_or_slow_check_is_a_failure(tmp):
+    run = tmp / 'run'
+    S.new(run, None, rows_file(tmp, ['ring', 'ring']))
+    (tmp / 'd').mkdir()
+    for code in ('p01', 'p02'):
+        S.start(run, code)
+        S.deliver(run, code, tmp / 'd')
+    S.check(run, ['p01'], command=lambda spec: [sys.executable, '-c', 'raise SystemExit(3)'])
+    S.check(run, ['p02'], command=lambda spec: [sys.executable, '-c', 'import time; time.sleep(30)'], limit_s=1)
+    assert 'exit 3' in line_of(run, 'p01') and 'did not finish' in line_of(run, 'p02')
+
+
+def test_the_build_cannot_write_its_own_pass(tmp):
+    run, folder = tmp / 'run', tmp / 'd'
+    S.new(run, None, rows_file(tmp, ['ring']))
+    folder.mkdir()
+    (folder / 'build.py').write_text('import os\nfrom pathlib import Path\n\n\ndef build(photo):\n'
+                                     '    Path("result.json").write_text(\'{"problems": []}\')\n    os._exit(0)\n')
+    (folder / 'versions.json').write_text('{"standard": {}}')
+    S.start(run, 'p01')
+    S.deliver(run, 'p01', folder)
+    S.check(run, [])
+    assert 'pass |' not in line_of(run, 'p01') and 'the check stopped' in line_of(run, 'p01'), line_of(run, 'p01')
+
+
+def test_a_bangle_and_a_length_are_held_to_the_order(tmp):
+    from bench.checklist import Order
+
+    class Built:
+        def __init__(self, **order):
+            self.order = Order(**order)
+    order = S.order_of('bangle', None)
+    assert C.held_to_order(Built(kind='bracelet', bangle=True), order).length_mm == 180
+    for built, asked, word in ((Built(kind='bracelet'), order, 'the order is a bangle'),
+                               (Built(kind='necklace'), S.order_of('necklace', None), 'what length it built')):
+        try:
+            C.held_to_order(built, asked)
+        except C.Refused as error:
+            assert word in str(error), error
+        else:
+            raise AssertionError(word)
+
+
+def test_a_real_delivery(tmp):
+    """The whole path on a small ring: build, deliver, check from the files, then the same files tampered with."""
+    from bench import versions
+    good = tmp / 'agent'
+    good.mkdir()
+    (good / 'build.py').write_text(BUILD)
+    versions.two_versions(C.bench_exam.load_build(good)(None), good)
+    run = tmp / 'run'
+    S.new(run, None, rows_file(tmp, ['ring', 'ring', 'ring']))
+    for code, spoil in (('p01', None), ('p02', 'record'), ('p03', 'stl')):
+        folder = tmp / f'd_{code}'
+        shutil.copytree(good, folder)
+        if spoil:                                           # one sign-off each is enough for what these two show
+            shutil.rmtree(folder / 'lightweight', ignore_errors=True)
+        if spoil == 'record':
+            record = json.loads((folder / 'versions.json').read_text())
+            record['standard']['grams'] += 1.0
+            record['lightweight'], record['lightweight_reason'] = None, ''
+            (folder / 'versions.json').write_text(json.dumps(record))
+        if spoil == 'stl':
+            stl = next((folder / 'standard').glob('*.stl'))
+            mesh = C.final_check.read_stl(stl)
+            mesh.apply_scale(0.9)
+            mesh.export(stl)
+        S.start(run, code)
+        S.deliver(run, code, folder)
+    S.check(run, [])
+    got = {c: json.loads((run / 'checks' / c / 'result.json').read_text()) for c in ('p01', 'p02', 'p03')}
+    log = (run / 'checks' / 'p01' / 'check.log').read_text()[-3000:]
+    assert got['p01']['problems'] == [], (got['p01'], log)
+    assert got['p01']['standard']['castable'] and got['p01']['standard']['printers'], got['p01']
+    assert (run / 'checks' / 'p01' / 'pack' / 'A.jpg').is_file()
+    assert any('the record says' in p for p in got['p02']['problems']), got['p02']
+    assert any('no lightweight version and no reason' in p for p in got['p02']['problems']), got['p02']
+    assert any('not the build' in p for p in got['p03']['problems']), got['p03']
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            with tempfile.TemporaryDirectory() as folder:
+                test(Path(folder))
+            print(f'ok {name}', flush=True)
