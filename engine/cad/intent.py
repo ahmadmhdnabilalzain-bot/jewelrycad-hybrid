@@ -42,7 +42,7 @@ import seat_rules as SR
 
 from cad import band_field, categories, coverage, rows as RW
 from cad import heads as H
-from cad import reading_heads
+from cad import reading_heads, side_stones
 from cad.types import PlanGap
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -1168,6 +1168,7 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                             round(math.degrees(math.atan2(footprint[0] / 2, r0 + bandinfo["tt"])), 1),
                             {"span_deg": float(np.mean(G["joints"]["shoulder_blend"]["span_deg"])),
                              "fillet": G["joints"]["shoulder_blend"]["fillet"]}, f"grammar.yaml joints.{jk}"))
+        side_stones.add_side_settings(reading_heads.HeadContext(spec, rec, bandinfo, report), elements, stones)
 
     elif cluster:
         i, g = max(cluster, key=lambda x: x[1].count)
