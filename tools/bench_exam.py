@@ -306,6 +306,27 @@ def pieces(folder: Path) -> list[Path]:
     return sorted(p for p in folder.glob('*') if p.is_dir() and not p.name.startswith(('.', '_')))
 
 
+def find_pieces(roots: list[Path], only: str) -> list[tuple[Path, str]]:
+    """(folder, 'repo' | 'outside git') of every piece asked for. Pieces of other people's designs are kept outside
+    this public repository; the table says which those are, never where they lie."""
+    found: dict[str, tuple[Path, str]] = {}
+    for root in roots:
+        if not root.is_dir():
+            raise SystemExit(f'--pieces: {root} is not a folder')
+        source = 'repo' if root.resolve() == PIECES.resolve() else 'outside git'
+        for folder in pieces(root):
+            if folder.name in found:
+                raise SystemExit(f'--pieces: {folder.name} is in two folders; which one is meant?')
+            found[folder.name] = (folder, source)
+    want = only.replace(',', ' ').split()
+    if missing := sorted(set(want) - set(found)):
+        raise SystemExit(f"--only: no piece folder for {', '.join(missing)}")
+    chosen = [found[n] for n in sorted(want or found)]
+    if not chosen:
+        raise SystemExit(f"no pieces under {', '.join(map(str, roots))}")
+    return chosen
+
+
 def exam_row(folder: Path, row: dict | None, out: Path) -> dict:
     """exam_piece that never costs the other pieces their rows: the exam's own crash is this piece's problem."""
     try:
@@ -337,12 +358,12 @@ def table(results: list[dict], commit: str) -> str:
 
     L = ['# Bench exam', '', f'**{sum(map(passes, results))} of {len(results)} pieces pass.** Commit {commit}.',
          'Grams of gold in the ordered karat. "~" marks an estimate (sources in engine/bench/versions.py).', '',
-         '| Piece | Kind | Pass | Castable | Standard g | Lightweight g (or why not) | Machines | Stone plan | Notes | '
+         '| Piece | From | Kind | Pass | Castable | Standard g | Lightweight g (or why not) | Machines | Stone plan | Notes | '
          'Minutes | Judged same piece | Worst difference | Problems |',
-         '|' + '---|' * 13]
+         '|' + '---|' * 14]
     for r in results:
         light = grams(r.get('lightweight')) or cell(r.get('lightweight_reason'))
-        L.append(f"| {r['id']} | {r['kind']} | {'yes' if passes(r) else 'no'} | {'yes' if r['castable'] else 'no'} | "
+        L.append(f"| {r['id']} | {r.get('source', 'repo')} | {r['kind']} | {'yes' if passes(r) else 'no'} | {'yes' if r['castable'] else 'no'} | "
                  f"{grams(r.get('weight'))} | {light} | {cell(machine_answers(r.get('machines')))} | "
                  f"{cell(r.get('stone_plan') or 'not stated')} | {cell('; '.join(r['notes']))} | {r['minutes']} | "
                  f"{r['same']} | {cell(r['worst'])} | {'<br>'.join(cell(p) for p in r['problems'])} |")
@@ -355,33 +376,28 @@ def main(argv=None) -> int:
         return child(Path(argv[1]))
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', type=Path)
-    ap.add_argument('--pieces', type=Path, default=PIECES)
+    ap.add_argument('--pieces', type=Path, action='append',
+                    help='a folder of pieces; repeat for a second one outside git (default: agent/pieces)')
     ap.add_argument('--set', type=Path, default=KNOWN)
     ap.add_argument('--only', default='')
     ap.add_argument('--digest', metavar='ID', help="print the piece's build digest for judged.build")
     a = ap.parse_args(argv)
+    roots = a.pieces or [PIECES]
     if a.digest:
-        if not (a.pieces / a.digest / 'build.py').exists():
-            raise SystemExit(f'--digest: no {a.pieces / a.digest / "build.py"}')
-        print(build_digest(a.pieces / a.digest))
+        (folder, _), = find_pieces(roots, a.digest)
+        if not (folder / 'build.py').exists():
+            raise SystemExit(f'--digest: {a.digest} has no build.py')
+        print(build_digest(folder))
         return 0
     if not a.out:
         ap.error('--out is required')
     rows = {r['id']: r for r in P.load_set(a.set)}
-    folders = pieces(a.pieces)
-    if a.only:
-        want = a.only.replace(',', ' ').split()
-        missing = sorted(set(want) - {f.name for f in folders})
-        if missing:
-            raise SystemExit(f"--only: no piece folder for {', '.join(missing)}")
-        folders = [f for f in folders if f.name in want]
-    if not folders:
-        raise SystemExit(f'no pieces under {a.pieces}')
+    chosen = find_pieces(roots, a.only)
     a.out.mkdir(parents=True, exist_ok=True)
     nonce = f'{int(time.time())}-{os.getpid()}'
     results = []
-    for folder in folders:
-        res = exam_row(folder, rows.get(folder.name), a.out / folder.name / nonce)
+    for folder, source in chosen:
+        res = exam_row(folder, rows.get(folder.name), a.out / folder.name / nonce) | {'source': source}
         results.append(res)
         print(f"{res['id']}: {'pass' if passes(res) else 'FAIL'} castable={res['castable']} "
               f"judged={res['same']} {res['minutes']} min | {'; '.join(res['problems'])[:200]}", flush=True)

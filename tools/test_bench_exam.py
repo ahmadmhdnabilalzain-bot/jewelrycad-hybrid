@@ -125,6 +125,22 @@ def test_a_bangle_must_be_ordered_as_one_and_a_crash_keeps_the_table(tmp):
     assert has(res, 'exam crashed: ZeroDivisionError') and '| p1 |' in B.table([res], 'abc'), res
 
 
+def test_a_second_folder_outside_git_is_examined_and_named(tmp):
+    for root, name in (('a', 'p1'), ('b', 'p2'), ('c', 'p1')):
+        (tmp / root / name).mkdir(parents=True)
+    got = B.find_pieces([tmp / 'a', tmp / 'b'], '')
+    assert [(f.name, s) for f, s in got] == [('p1', 'outside git'), ('p2', 'outside git')]
+    assert [f.name for f, _ in B.find_pieces([tmp / 'a', tmp / 'b'], 'p2')] == ['p2']
+    for roots, only, word in (([tmp / 'a', tmp / 'c'], '', 'two folders'), ([tmp / 'a'], 'p9', 'no piece folder'),
+                              ([tmp / 'nope'], '', 'not a folder')):
+        try:
+            B.find_pieces(roots, only)
+        except SystemExit as e:
+            assert word in str(e), (word, e)
+        else:
+            raise AssertionError(word)
+
+
 def test_broken_pieces_say_what_is_wrong(tmp):
     for source, word in (('def build(photo):\n    raise ValueError("no camera")\n', 'no camera'),
                          ('def build(photo):\n    return 1\n', 'not bench.piece.Piece'),
@@ -147,7 +163,7 @@ def test_table_counts_passes_and_keeps_its_columns():
          'problems': []}
     text = B.table([r, r | {'id': 'p2', 'problems': ['check: x']}], 'abc')
     assert '**1 of 2 pieces pass.**' in text and 'a / b' in text
-    assert {line.count('|') for line in text.splitlines() if line.startswith('|')} == {14}
+    assert {line.count('|') for line in text.splitlines() if line.startswith('|')} == {15}
 
 
 if __name__ == '__main__':
