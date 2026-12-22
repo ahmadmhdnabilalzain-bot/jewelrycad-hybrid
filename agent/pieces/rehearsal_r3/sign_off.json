@@ -1,611 +1,609 @@
 {
- "standard": {
-  "castable": true,
-  "failing": [],
-  "notes": [
-   "casting: flow: 7 masses need their own feeder (0 severe); 65 abrupt thick-to-thin steps"
-  ],
-  "grams": 13.461,
-  "findings": [
-   "hinged post 1",
-   "hinged post 2"
-  ],
-  "remarks": [
-   "Fit after casting: 18k hinged post, wire 0.9 mm with an eye in the 1.0 mm slot, riveted pin 0.65 mm; spring the tip into the seat in the disc.",
-   "The two earrings are identical: the form is its own mirror image."
-  ],
-  "faces": 1129852,
-  "size_mm": [
-   34.01,
-   8.1,
-   17.0
-  ],
-  "stone_plan": {
-   "stone_type": null,
-   "cast_in_place": false,
-   "rows": [],
-   "problems": [],
-   "steps": [],
-   "notes": []
-  },
-  "files": {
-   "stl": "<out>/rehearsal_r3_piece_18Y_v1_mm.stl",
-   "3dm": "<out>/rehearsal_r3.3dm",
-   "pdf": "<out>/rehearsal_r3_spec.pdf",
-   "manifest": "<out>/rehearsal_r3_manifest.json"
-  },
-  "machines": {
-   "measures": {
-    "wall": {
-     "mm": 0.918,
-     "at": [
-      8.95,
-      -1.35,
-      -7.12
-     ]
-    },
-    "wire": {
-     "mm": 0.921,
-     "at": [
-      10.05,
-      -2.48,
-      -2.56
-     ]
-    },
-    "gap": {
-     "mm": 0.135,
-     "at": [
-      9.92,
-      -1.9,
-      -6.43
-     ]
-    },
-    "detail": {
-     "mm": 0.211,
-     "at": [
-      10.32,
-      -2.32,
-      -3.97
-     ]
-    },
-    "spot": {
-     "mm": 0.357,
-     "at": [
-      -15.52,
-      2.09,
-      -2.05
-     ]
-    },
-    "size_mm": [
-     34.0,
-     8.08,
-     17.0
-    ],
-    "cut": {
-     "mm": 0.067,
-     "at": [
-      -8.87,
-      -1.57,
-      -2.91
-     ],
-     "open_deg": 117,
-     "surface_mm": 0.201,
-     "depth_mm": 0.041
-    },
-    "unmeasured_cuts": [
-     {
-      "mm": 0.121,
-      "at": [
-       -6.02,
-       1.6,
-       -6.35
-      ],
-      "open_deg": 137,
-      "surface_mm": 0.27,
-      "depth_mm": 0.044
-     },
-     {
-      "mm": 0.121,
-      "at": [
-       13.98,
-       1.6,
-       -6.35
-      ],
-      "open_deg": 137,
-      "surface_mm": 0.27,
-      "depth_mm": 0.044
-     },
-     {
-      "mm": 0.131,
-      "at": [
-       -5.57,
-       -1.72,
-       -5.65
-      ],
-      "open_deg": 128,
-      "surface_mm": 0.281,
-      "depth_mm": 0.063
-     },
-     {
-      "mm": 0.131,
-      "at": [
-       14.43,
-       -1.72,
-       -5.65
-      ],
-      "open_deg": 128,
-      "surface_mm": 0.281,
-      "depth_mm": 0.063
-     },
-     {
-      "mm": 0.134,
-      "at": [
-       -6.44,
-       -0.58,
-       -7.86
-      ],
-      "open_deg": 158,
-      "surface_mm": 0.216,
-      "depth_mm": 0.022
-     },
-     {
-      "mm": 0.134,
-      "at": [
-       13.56,
-       -0.58,
-       -7.86
-      ],
-      "open_deg": 158,
-      "surface_mm": 0.216,
-      "depth_mm": 0.022
-     },
-     {
-      "mm": 0.135,
-      "at": [
-       -6.57,
-       -1.09,
-       -7.52
-      ],
-      "open_deg": 121,
-      "surface_mm": 0.289,
-      "depth_mm": 0.075
-     },
-     {
-      "mm": 0.135,
-      "at": [
-       13.43,
-       -1.09,
-       -7.52
-      ],
-      "open_deg": 121,
-      "surface_mm": 0.289,
-      "depth_mm": 0.075
-     },
-     {
-      "mm": 0.136,
-      "at": [
-       -6.96,
-       1.1,
-       -7.8
-      ],
-      "open_deg": 128,
-      "surface_mm": 0.276,
-      "depth_mm": 0.056
-     },
-     {
-      "mm": 0.136,
-      "at": [
-       13.04,
-       1.1,
-       -7.8
-      ],
-      "open_deg": 128,
-      "surface_mm": 0.276,
-      "depth_mm": 0.056
-     },
-     {
-      "mm": 0.138,
-      "at": [
-       -5.26,
-       0.3,
-       -6.97
-      ],
-      "open_deg": 135,
-      "surface_mm": 0.257,
-      "depth_mm": 0.057
-     },
-     {
-      "mm": 0.138,
-      "at": [
-       -5.62,
-       1.97,
-       -5.08
-      ],
-      "open_deg": 123,
-      "surface_mm": 0.337,
-      "depth_mm": 0.071
-     },
-     {
-      "mm": 0.138,
-      "at": [
-       14.74,
-       0.3,
-       -6.97
-      ],
-      "open_deg": 135,
-      "surface_mm": 0.257,
-      "depth_mm": 0.057
-     },
-     {
-      "mm": 0.138,
-      "at": [
-       14.38,
-       1.97,
-       -5.08
-      ],
-      "open_deg": 123,
-      "surface_mm": 0.337,
-      "depth_mm": 0.071
-     },
-     {
-      "mm": 0.14,
-      "at": [
-       -4.9,
-       -0.62,
-       -6.33
-      ],
-      "open_deg": 125,
-      "surface_mm": 0.291,
-      "depth_mm": 0.071
-     },
-     {
-      "mm": 0.14,
-      "at": [
-       15.1,
-       -0.62,
-       -6.33
-      ],
-      "open_deg": 125,
-      "surface_mm": 0.291,
-      "depth_mm": 0.071
-     },
-     {
-      "mm": 0.143,
-      "at": [
-       -6.71,
-       -0.36,
-       -8.15
-      ],
-      "open_deg": 124,
-      "surface_mm": 0.336,
-      "depth_mm": 0.075
-     },
-     {
-      "mm": 0.143,
-      "at": [
-       13.29,
-       -0.36,
-       -8.15
-      ],
-      "open_deg": 124,
-      "surface_mm": 0.336,
-      "depth_mm": 0.075
-     },
-     {
-      "mm": 0.152,
-      "at": [
-       -5.85,
-       -0.19,
-       -7.56
-      ],
-      "open_deg": 123,
-      "surface_mm": 0.315,
-      "depth_mm": 0.067
-     },
-     {
-      "mm": 0.152,
-      "at": [
-       14.15,
-       -0.19,
-       -7.56
-      ],
-      "open_deg": 123,
-      "surface_mm": 0.315,
-      "depth_mm": 0.067
-     },
-     {
-      "mm": 0.153,
-      "at": [
-       -7.67,
-       -0.42,
-       -8.62
-      ],
-      "open_deg": 131,
-      "surface_mm": 0.278,
-      "depth_mm": 0.045
-     },
-     {
-      "mm": 0.153,
-      "at": [
-       12.33,
-       -0.42,
-       -8.62
-      ],
-      "open_deg": 131,
-      "surface_mm": 0.278,
-      "depth_mm": 0.045
-     },
-     {
-      "mm": 0.155,
-      "at": [
-       -5.73,
-       1.29,
-       -6.56
-      ],
-      "open_deg": 129,
-      "surface_mm": 0.288,
-      "depth_mm": 0.056
-     },
-     {
-      "mm": 0.155,
-      "at": [
-       14.27,
-       1.29,
-       -6.56
-      ],
-      "open_deg": 129,
-      "surface_mm": 0.288,
-      "depth_mm": 0.056
-     },
-     {
-      "mm": 0.165,
-      "at": [
-       -5.2,
-       1.39,
-       -5.78
-      ],
-      "open_deg": 125,
-      "surface_mm": 0.293,
-      "depth_mm": 0.06
-     },
-     {
-      "mm": 0.165,
-      "at": [
-       14.8,
-       1.39,
-       -5.78
-      ],
-      "open_deg": 125,
-      "surface_mm": 0.293,
-      "depth_mm": 0.06
-     }
+ "castable": true,
+ "failing": [],
+ "notes": [
+  "casting: flow: 7 masses need their own feeder (0 severe); 65 abrupt thick-to-thin steps"
+ ],
+ "grams": 13.461,
+ "findings": [
+  "hinged post 1",
+  "hinged post 2"
+ ],
+ "remarks": [
+  "Fit after casting: 18k hinged post, wire 0.9 mm with an eye in the 1.0 mm slot, riveted pin 0.65 mm; spring the tip into the seat in the disc.",
+  "The two earrings are identical: the form is its own mirror image."
+ ],
+ "faces": 1129852,
+ "size_mm": [
+  34.01,
+  8.1,
+  17.0
+ ],
+ "stone_plan": {
+  "stone_type": null,
+  "cast_in_place": false,
+  "rows": [],
+  "problems": [],
+  "steps": [],
+  "notes": []
+ },
+ "files": {
+  "stl": "<out>/rehearsal_r3_piece_18Y_v1_mm.stl",
+  "3dm": "<out>/rehearsal_r3.3dm",
+  "pdf": "<out>/rehearsal_r3_spec.pdf",
+  "manifest": "<out>/rehearsal_r3_manifest.json"
+ },
+ "machines": {
+  "measures": {
+   "wall": {
+    "mm": 0.918,
+    "at": [
+     8.95,
+     -1.35,
+     -7.12
     ]
    },
-   "printers": {
-    "asiga_max_x27": {
-     "answer": "yes",
-     "why": [],
-     "risks": [],
-     "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
-     ]
-    },
-    "asiga_pro4k": {
-     "answer": "no",
-     "why": [
-      "V cut 0.07 mm wide at half its depth (0.20 mm at the surface, 117 degrees open) at [-8.87, -1.57, -2.91] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
-     ],
-     "risks": [],
-     "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
-     ]
-    },
-    "formlabs_form4": {
-     "answer": "no",
-     "why": [
-      "V cut 0.07 mm wide at half its depth (0.20 mm at the surface, 117 degrees open) at [-8.87, -1.57, -2.91] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
-     ],
-     "risks": [],
-     "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
-     ]
-    },
-    "formlabs_form3": {
-     "answer": "no",
-     "why": [
-      "gap 0.14 mm at [9.92, -1.9, -6.43] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
-      "V cut 0.07 mm wide at half its depth (0.20 mm at the surface, 117 degrees open) at [-8.87, -1.57, -2.91] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
-     ],
-     "risks": [],
-     "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-      "24 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.12 mm wide at half its depth (0.27 mm at the surface, 137 degrees open) at [-6.02, 1.6, -6.35]"
-     ]
-    },
-    "dws_xfab": {
-     "answer": "yes",
-     "why": [],
-     "risks": [],
-     "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
-     ]
-    },
-    "solidscape_s300": {
-     "answer": "yes",
-     "why": [],
-     "risks": [],
-     "unknown": [
-      "no maker figure for the smallest wall",
-      "no maker figure for the smallest wire",
-      "no maker figure for the smallest gap",
-      "no maker figure for the smallest detail",
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
-     ]
-    },
-    "mjp_2500w": {
-     "answer": "yes",
-     "why": [],
-     "risks": [],
-     "unknown": [
-      "no maker figure for the smallest wall",
-      "no maker figure for the smallest wire",
-      "no maker figure for the smallest gap",
-      "no maker figure for the smallest detail",
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
-     ]
-    },
-    "asiga_max2_62": {
-     "answer": "no",
-     "why": [
-      "V cut 0.07 mm wide at half its depth (0.20 mm at the surface, 117 degrees open) at [-8.87, -1.57, -2.91] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
-     ],
-     "risks": [],
-     "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
-     ]
-    },
-    "b9_core_xl": {
-     "answer": "no",
-     "why": [
-      "V cut 0.07 mm wide at half its depth (0.20 mm at the surface, 117 degrees open) at [-8.87, -1.57, -2.91] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
-     ],
-     "risks": [],
-     "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
-     ]
-    },
-    "flashforge_wj530": {
-     "answer": "yes",
-     "why": [],
-     "risks": [],
-     "unknown": [
-      "no maker figure for the smallest wall",
-      "no maker figure for the smallest wire",
-      "no maker figure for the smallest gap",
-      "no maker figure for the smallest detail",
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
-     ]
-    }
+   "wire": {
+    "mm": 0.921,
+    "at": [
+     10.05,
+     -2.48,
+     -2.56
+    ]
    },
-   "casting_process": {
-    "resin": {
-     "answer": "yes",
-     "why": [],
-     "risks": []
-    },
-    "wax": {
-     "answer": "yes",
-     "why": [],
-     "risks": []
-    }
+   "gap": {
+    "mm": 0.135,
+    "at": [
+     9.92,
+     -1.9,
+     -6.43
+    ]
    },
-   "casters": {
-    "indutherm_vc500": {
-     "answer": "yes",
-     "why": [],
-     "risks": [],
-     "unknown": [
-      "no maker figure for the thinnest section it fills"
+   "detail": {
+    "mm": 0.211,
+    "at": [
+     10.32,
+     -2.32,
+     -3.97
+    ]
+   },
+   "spot": {
+    "mm": 0.357,
+    "at": [
+     -15.52,
+     2.09,
+     -2.05
+    ]
+   },
+   "size_mm": [
+    34.0,
+    8.08,
+    17.0
+   ],
+   "cut": {
+    "mm": 0.067,
+    "at": [
+     -8.87,
+     -1.57,
+     -2.91
+    ],
+    "open_deg": 117,
+    "surface_mm": 0.201,
+    "depth_mm": 0.041
+   },
+   "unmeasured_cuts": [
+    {
+     "mm": 0.121,
+     "at": [
+      -6.02,
+      1.6,
+      -6.35
      ],
-     "method": "vacuum-pressure",
-     "stone_in_place": "maker: optional HSC for treated stones at low mould temperature; no limits given"
+     "open_deg": 137,
+     "surface_mm": 0.27,
+     "depth_mm": 0.044
     },
-    "schultheiss_vpc100": {
-     "answer": "yes",
-     "why": [],
-     "risks": [],
-     "unknown": [
-      "no maker figure for the thinnest section it fills"
+    {
+     "mm": 0.121,
+     "at": [
+      13.98,
+      1.6,
+      -6.35
      ],
-     "method": "vacuum-pressure",
-     "stone_in_place": "no source for this model (VPC pure page: low casting temperature supports stone casting)"
+     "open_deg": 137,
+     "surface_mm": 0.27,
+     "depth_mm": 0.044
     },
-    "topcast_tvc5d": {
-     "answer": "yes",
-     "why": [],
-     "risks": [],
-     "unknown": [
-      "no maker figure for the thinnest section it fills"
+    {
+     "mm": 0.131,
+     "at": [
+      -5.57,
+      -1.72,
+      -5.65
      ],
-     "method": "vacuum-pressure",
-     "stone_in_place": "no source"
+     "open_deg": 128,
+     "surface_mm": 0.281,
+     "depth_mm": 0.063
     },
-    "galloni_g5": {
-     "answer": "yes",
-     "why": [],
-     "risks": [],
-     "unknown": [
-      "flask size not fully published",
-      "no maker figure for the thinnest section it fills"
+    {
+     "mm": 0.131,
+     "at": [
+      14.43,
+      -1.72,
+      -5.65
      ],
-     "method": "vacuum-pressure",
-     "stone_in_place": "no source"
+     "open_deg": 128,
+     "surface_mm": 0.281,
+     "depth_mm": 0.063
     },
-    "yasui_k2": {
-     "answer": "yes",
-     "why": [],
-     "risks": [],
-     "unknown": [
-      "no maker figure for the thinnest section it fills"
+    {
+     "mm": 0.134,
+     "at": [
+      -6.44,
+      -0.58,
+      -7.86
      ],
-     "method": "vacuum-pressure",
-     "stone_in_place": "maker: mentions stone-set flasks without metal leakage; no limits given"
+     "open_deg": 158,
+     "surface_mm": 0.216,
+     "depth_mm": 0.022
     },
-    "italimpianti_fim10": {
-     "answer": "yes",
-     "why": [],
-     "risks": [],
-     "unknown": [
-      "flask size not fully published",
-      "no maker figure for the thinnest section it fills"
+    {
+     "mm": 0.134,
+     "at": [
+      13.56,
+      -0.58,
+      -7.86
      ],
-     "method": "vacuum-pressure",
-     "stone_in_place": "no source"
+     "open_deg": 158,
+     "surface_mm": 0.216,
+     "depth_mm": 0.022
     },
-    "neutec_j2r": {
-     "answer": "yes",
-     "why": [],
-     "risks": [],
-     "unknown": [
-      "no maker figure for the thinnest section it fills"
+    {
+     "mm": 0.135,
+     "at": [
+      -6.57,
+      -1.09,
+      -7.52
      ],
-     "method": "vacuum",
-     "stone_in_place": "no source"
+     "open_deg": 121,
+     "surface_mm": 0.289,
+     "depth_mm": 0.075
     },
-    "alexmakina_vacuum": {
-     "answer": "yes",
-     "why": [],
-     "risks": [],
-     "unknown": [
-      "no maker figure for the thinnest section it fills"
+    {
+     "mm": 0.135,
+     "at": [
+      13.43,
+      -1.09,
+      -7.52
      ],
-     "method": "vacuum-pressure",
-     "stone_in_place": "no source"
+     "open_deg": 121,
+     "surface_mm": 0.289,
+     "depth_mm": 0.075
     },
-    "hasung_vpc": {
-     "answer": "yes",
-     "why": [],
-     "risks": [],
-     "unknown": [
-      "no maker figure for the thinnest section it fills"
+    {
+     "mm": 0.136,
+     "at": [
+      -6.96,
+      1.1,
+      -7.8
      ],
-     "method": "vacuum-pressure",
-     "stone_in_place": "no source"
+     "open_deg": 128,
+     "surface_mm": 0.276,
+     "depth_mm": 0.056
     },
-    "superbmelt_dm2": {
-     "answer": "yes",
-     "why": [],
-     "risks": [],
-     "unknown": [
-      "no maker figure for the thinnest section it fills"
+    {
+     "mm": 0.136,
+     "at": [
+      13.04,
+      1.1,
+      -7.8
      ],
-     "method": "vacuum-pressure",
-     "stone_in_place": "no source"
+     "open_deg": 128,
+     "surface_mm": 0.276,
+     "depth_mm": 0.056
+    },
+    {
+     "mm": 0.138,
+     "at": [
+      -5.26,
+      0.3,
+      -6.97
+     ],
+     "open_deg": 135,
+     "surface_mm": 0.257,
+     "depth_mm": 0.057
+    },
+    {
+     "mm": 0.138,
+     "at": [
+      -5.62,
+      1.97,
+      -5.08
+     ],
+     "open_deg": 123,
+     "surface_mm": 0.337,
+     "depth_mm": 0.071
+    },
+    {
+     "mm": 0.138,
+     "at": [
+      14.74,
+      0.3,
+      -6.97
+     ],
+     "open_deg": 135,
+     "surface_mm": 0.257,
+     "depth_mm": 0.057
+    },
+    {
+     "mm": 0.138,
+     "at": [
+      14.38,
+      1.97,
+      -5.08
+     ],
+     "open_deg": 123,
+     "surface_mm": 0.337,
+     "depth_mm": 0.071
+    },
+    {
+     "mm": 0.14,
+     "at": [
+      -4.9,
+      -0.62,
+      -6.33
+     ],
+     "open_deg": 125,
+     "surface_mm": 0.291,
+     "depth_mm": 0.071
+    },
+    {
+     "mm": 0.14,
+     "at": [
+      15.1,
+      -0.62,
+      -6.33
+     ],
+     "open_deg": 125,
+     "surface_mm": 0.291,
+     "depth_mm": 0.071
+    },
+    {
+     "mm": 0.143,
+     "at": [
+      -6.71,
+      -0.36,
+      -8.15
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.336,
+     "depth_mm": 0.075
+    },
+    {
+     "mm": 0.143,
+     "at": [
+      13.29,
+      -0.36,
+      -8.15
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.336,
+     "depth_mm": 0.075
+    },
+    {
+     "mm": 0.152,
+     "at": [
+      -5.85,
+      -0.19,
+      -7.56
+     ],
+     "open_deg": 123,
+     "surface_mm": 0.315,
+     "depth_mm": 0.067
+    },
+    {
+     "mm": 0.152,
+     "at": [
+      14.15,
+      -0.19,
+      -7.56
+     ],
+     "open_deg": 123,
+     "surface_mm": 0.315,
+     "depth_mm": 0.067
+    },
+    {
+     "mm": 0.153,
+     "at": [
+      -7.67,
+      -0.42,
+      -8.62
+     ],
+     "open_deg": 131,
+     "surface_mm": 0.278,
+     "depth_mm": 0.045
+    },
+    {
+     "mm": 0.153,
+     "at": [
+      12.33,
+      -0.42,
+      -8.62
+     ],
+     "open_deg": 131,
+     "surface_mm": 0.278,
+     "depth_mm": 0.045
+    },
+    {
+     "mm": 0.155,
+     "at": [
+      -5.73,
+      1.29,
+      -6.56
+     ],
+     "open_deg": 129,
+     "surface_mm": 0.288,
+     "depth_mm": 0.056
+    },
+    {
+     "mm": 0.155,
+     "at": [
+      14.27,
+      1.29,
+      -6.56
+     ],
+     "open_deg": 129,
+     "surface_mm": 0.288,
+     "depth_mm": 0.056
+    },
+    {
+     "mm": 0.165,
+     "at": [
+      -5.2,
+      1.39,
+      -5.78
+     ],
+     "open_deg": 125,
+     "surface_mm": 0.293,
+     "depth_mm": 0.06
+    },
+    {
+     "mm": 0.165,
+     "at": [
+      14.8,
+      1.39,
+      -5.78
+     ],
+     "open_deg": 125,
+     "surface_mm": 0.293,
+     "depth_mm": 0.06
     }
+   ]
+  },
+  "printers": {
+   "asiga_max_x27": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "asiga_pro4k": {
+    "answer": "no",
+    "why": [
+     "V cut 0.07 mm wide at half its depth (0.20 mm at the surface, 117 degrees open) at [-8.87, -1.57, -2.91] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+    ],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "formlabs_form4": {
+    "answer": "no",
+    "why": [
+     "V cut 0.07 mm wide at half its depth (0.20 mm at the surface, 117 degrees open) at [-8.87, -1.57, -2.91] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
+    ],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "formlabs_form3": {
+    "answer": "no",
+    "why": [
+     "gap 0.14 mm at [9.92, -1.9, -6.43] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+     "V cut 0.07 mm wide at half its depth (0.20 mm at the surface, 117 degrees open) at [-8.87, -1.57, -2.91] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+    ],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "24 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.12 mm wide at half its depth (0.27 mm at the surface, 137 degrees open) at [-6.02, 1.6, -6.35]"
+    ]
+   },
+   "dws_xfab": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "solidscape_s300": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "mjp_2500w": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "asiga_max2_62": {
+    "answer": "no",
+    "why": [
+     "V cut 0.07 mm wide at half its depth (0.20 mm at the surface, 117 degrees open) at [-8.87, -1.57, -2.91] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+    ],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "b9_core_xl": {
+    "answer": "no",
+    "why": [
+     "V cut 0.07 mm wide at half its depth (0.20 mm at the surface, 117 degrees open) at [-8.87, -1.57, -2.91] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+    ],
+    "risks": [],
+    "unknown": [
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   },
+   "flashforge_wj530": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+    ]
+   }
+  },
+  "casting_process": {
+   "resin": {
+    "answer": "yes",
+    "why": [],
+    "risks": []
+   },
+   "wax": {
+    "answer": "yes",
+    "why": [],
+    "risks": []
+   }
+  },
+  "casters": {
+   "indutherm_vc500": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "maker: optional HSC for treated stones at low mould temperature; no limits given"
+   },
+   "schultheiss_vpc100": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source for this model (VPC pure page: low casting temperature supports stone casting)"
+   },
+   "topcast_tvc5d": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "galloni_g5": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "flask size not fully published",
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "yasui_k2": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "maker: mentions stone-set flasks without metal leakage; no limits given"
+   },
+   "italimpianti_fim10": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "flask size not fully published",
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "neutec_j2r": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum",
+    "stone_in_place": "no source"
+   },
+   "alexmakina_vacuum": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "hasung_vpc": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "superbmelt_dm2": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
    }
   }
  },
- "light": {
+ "lightweight": {
   "castable": true,
   "failing": [],
   "notes": [
@@ -1102,5 +1100,56 @@
     }
    }
   }
+ },
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2026-12-22",
+  "round": 4,
+  "yes": 1,
+  "of": 3,
+  "same_piece": false,
+  "wrong": [
+   [],
+   [
+    "Border of large granules across the top of the fine-granulation field (WRONG, main)",
+    "Lower end of the left arm where it meets the disc (WRONG, minor)"
+   ],
+   [
+    "lower left arm where it meets the disc (WRONG, main)",
+    "shape and extent of the granulated lower body (WRONG, main)"
+   ]
+  ],
+  "weak": [
+   [
+    "Front rows of large domed bosses (WEAK, main)",
+    "Boss rows round the top and rear arm (WEAK, main)",
+    "Junction of rear arm and disc (WEAK, minor)",
+    "Granulation texture (WEAK, main)",
+    "Beaded border on the disc rim (WEAK, minor)"
+   ],
+   [
+    "Overall outline (WEAK, main)",
+    "Hoop body (WEAK, main)",
+    "Row of large domed granules bordering the opening (WEAK, main)",
+    "Second (outer) row of large granules on the right flank (WEAK, main)",
+    "Field of fine granulation on the lower end (WEAK, main)",
+    "Large granules beside the disc (WEAK, minor)",
+    "Inner face and edge of the left arm (WEAK, minor)"
+   ],
+   [
+    "row of large domes along the inner edge (WEAK, main)",
+    "domes on the outer right flank (WEAK, main)",
+    "domes framing the granulated body (WEAK, main)",
+    "granulation texture (WEAK, main)",
+    "beaded rim of the disc (WEAK, minor)",
+    "hoop body surface and top ridge (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "carry the boss row on the rear arm down behind the disc, without a stump or gap.",
+   "add the transverse band of large domes across the top of the fine-granulation field.",
+   "a broader granulated bulb with irregular grains, then close the blunt left-arm end."
+  ],
+  "build": "de16f0224f82"
  }
 }
