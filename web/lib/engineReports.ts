@@ -213,7 +213,7 @@ export const MIN_RENDERS = 6;
 export function whyNotForSale(b: Partial<BuildResult>, files: StoredFile[]): string | null {
   const has = (name?: string | null) => Boolean(name) && files.some((f) => f.name === name && f.size > 0);
   if (b.checks?.castable !== true) return "castability is not confirmed";
-  if (b.checks.renders_deliverable === false) return "the pictures are drafts";
+  if (b.checks.renders_deliverable !== true) return "the pictures are not confirmed as final";
   const renders = (b.renders ?? []).filter(has);
   if (renders.length < MIN_RENDERS) return `${renders.length} of ${MIN_RENDERS} pictures`;
   const missing = (["stl", "3dm", "pdf"] as const).filter((k) => !has(b.deliverables?.[k]));

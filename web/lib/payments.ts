@@ -122,13 +122,14 @@ export async function openCheckout(approved: Job): Promise<string | null> {
     // two clicks at once send the same key, and Stripe answers both with the same session
     { idempotencyKey: `checkout-${job.ref}-${job.payment?.sessions.length ?? 0}` },
   );
+  // Recorded even when the design changed meanwhile: the number of sessions is part of the idempotency key, so a
+  // session left out here would come back from Stripe, already closed, the next time the customer wants to pay.
   const saved = await updateJob(job.ref, (j) => {
-    if (j.status !== "approved") return false;
     const p = (j.payment ??= newPayment("stripe"));
     if (p.sessions.includes(session.id)) return false;
     p.sessions.push(session.id);
   });
-  if (saved?.status !== "approved" || !saved.payment?.sessions.includes(session.id)) {
+  if (saved?.status !== "approved") {
     await stripe().checkout.sessions.expire(session.id);
     throw new Refusal("This design has just changed. Please reload the page.");
   }

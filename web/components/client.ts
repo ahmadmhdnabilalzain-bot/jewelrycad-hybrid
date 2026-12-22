@@ -15,7 +15,8 @@ export async function send<T = PublicJob>(url: string, body?: unknown): Promise<
   return data as T;
 }
 
-export const fileUrl = (job: PublicJob, name: string) => `/api/jobs/${job.id}/files/${encodeURIComponent(name)}`;
+/** `v`: every build uses the same file names, and the browser keeps a picture for some minutes. */
+export const fileUrl = (job: PublicJob, name: string) => `/api/jobs/${job.id}/files/${encodeURIComponent(name)}?v=${job.attempt}`;
 /** The small version of a render when there is one: full renders are several MB each. */
 export const previewUrl = (job: PublicJob, name: string) => fileUrl(job, job.build?.previews?.[name] ?? name);
 

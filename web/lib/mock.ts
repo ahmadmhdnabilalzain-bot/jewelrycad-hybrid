@@ -158,7 +158,7 @@ export function mockResult(job: Job): { result: Record<string, unknown>; files: 
     renders: renders.map((r) => r.name),
     weights: weights(job),
     deliverables: { stl: "design_metal.stl", "3dm": "design.3dm", pdf: "spec_sheet.pdf" },
-    checks: { castable: true, notes: ["Preview engine: checks are simulated"] },
+    checks: { castable: true, renders_deliverable: true, notes: ["Preview engine: checks are simulated"] },
   };
   return {
     result: build,

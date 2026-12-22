@@ -45,6 +45,22 @@ test("WEB-02: back from paying, the page waits for the confirmation and never of
   await expect(page.getByTestId("download-stl")).toContainText("1 KB");
 });
 
+test("after a change the page shows the new pictures, not the browser's copy of the old ones", async ({ page, request }) => {
+  const { id, run } = await startBuild(request);
+  await finishBuild(request, run);
+  const pictures = () => page.locator('img[src*="render_01"]').evaluateAll((all) => all.map((i) => i.getAttribute("src")));
+  await page.goto(`/design/${id}`);
+  await expect(page.getByRole("heading", { name: "Here's your design" })).toBeVisible();
+  const before = await pictures();
+  await request.post(`/api/jobs/${id}/review`, { data: { action: "changes", text: "white gold" } });
+  await finishBuild(request, await lastRun());
+  await page.goto(`/design/${id}`);
+  await expect(page.getByRole("heading", { name: "Here's your design" })).toBeVisible();
+  const after = await pictures();
+  expect(before.length && after.length).toBeTruthy();
+  expect(after.filter((src) => before.includes(src))).toEqual([]);
+});
+
 test("WEB-18, JUDGE-05: change something on the payment page, and hear what could be done", async ({ page, request }) => {
   const { id } = await approved(request);
   await page.goto(`/design/${id}`);

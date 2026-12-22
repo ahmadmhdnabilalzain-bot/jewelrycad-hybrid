@@ -63,6 +63,7 @@ test("WEB-09: a build that is not complete is never offered for sale", async ({ 
     ["an empty file", {}, { ...BUILD_FILES, "design.3dm": Buffer.alloc(0) }],
     ["castability unknown", { checks: {} }, BUILD_FILES],
     ["not castable", { checks: { castable: false } }, BUILD_FILES],
+    ["pictures nobody checked", { checks: { castable: true } }, BUILD_FILES],
     ["draft pictures", { checks: { castable: true, renders_deliverable: false } }, BUILD_FILES],
     ["too few pictures", { renders: RENDERS.slice(0, 5) }, BUILD_FILES],
   ];

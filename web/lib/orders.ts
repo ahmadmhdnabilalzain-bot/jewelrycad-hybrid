@@ -5,7 +5,7 @@ import { startStage } from "./engine";
 import { Refusal } from "./http";
 import { closeCheckout } from "./payments";
 import { isStale } from "./jobs";
-import { canEmail, parseEmail } from "./mail";
+import { canEmail, parseEmail, sendMail } from "./mail";
 import { parseSize, sizeKind } from "./sizes";
 import { createJob, deleteJob, refOf, saveFile, updateJob } from "./store";
 import {
@@ -110,6 +110,7 @@ export async function approve(job: Job): Promise<Job> {
     if (j.status !== "review") throw new Refusal("This design isn't waiting for your review.");
     j.status = j.payment?.paid_at ? "paid" : "approved";
   });
+  if (saved?.status === "paid") await sendMail("paid", saved); // paid while it was being changed
   return saved ?? job;
 }
 

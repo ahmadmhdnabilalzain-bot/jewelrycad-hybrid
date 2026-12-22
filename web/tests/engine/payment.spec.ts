@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { approved, control, finishBuild, getJob, lastRun, state, webhook } from "./shop";
+import { approved, CHOICES, control, finishBuild, getJob, lastRun, readPhoto, state, webhook } from "./shop";
 
 test.beforeEach(() => control({ reset: true }));
 
@@ -101,4 +101,36 @@ test("WEB-02: when Stripe is down the customer is asked to wait, in plain words"
   expect((await res.json()).error).toBe("We hit a snag on our side. Please try again in a minute.");
   await control({ fail: {} });
   expect((await (await request.post(`/api/jobs/${id}/checkout`)).json()).url).toBeTruthy();
+});
+
+test("WEB-02: a payment page opened while the design was changing is never offered again", async ({ request }) => {
+  const { id } = await approved(request);
+  await control({ slowCheckout: 3000 }); // the change request gets in between Stripe opening the page and its answer
+  const paying = request.post(`/api/jobs/${id}/checkout`);
+  await expect.poll(async () => (await state()).stripeCreates).toBe(1);
+  await request.post(`/api/jobs/${id}/review`, { data: { action: "changes", text: "thinner band" } });
+  expect((await paying).status()).toBe(409);
+  await control({ slowCheckout: 0 });
+  await finishBuild(request, await lastRun());
+  await request.post(`/api/jobs/${id}/review`, { data: { action: "approve" } });
+  const { url } = await (await request.post(`/api/jobs/${id}/checkout`)).json();
+  const open = (await sessions()).filter((s) => s.status === "open");
+  expect(open).toHaveLength(1);
+  expect(url).toContain(open[0].id);
+});
+
+test("WEB-23: the files email also goes out when the payment came before the approval", async ({ request }) => {
+  const { id } = await readPhoto(request);
+  await request.post(`/api/jobs/${id}/choices`, { data: { ...CHOICES, email: "someone@example.test" } });
+  await finishBuild(request, await lastRun());
+  await request.post(`/api/jobs/${id}/review`, { data: { action: "approve" } });
+  await request.post(`/api/jobs/${id}/checkout`);
+  const [s] = await sessions();
+  await request.post(`/api/jobs/${id}/review`, { data: { action: "changes", text: "thinner band" } });
+  await control({ pay: s.id }); // paid at the last moment, heard of only now
+  await webhook(request, s.id);
+  await finishBuild(request, await lastRun());
+  await request.post(`/api/jobs/${id}/review`, { data: { action: "approve" } });
+  expect((await getJob(request, id)).status).toBe("paid");
+  expect((await state()).mails.map((m) => m.subject)).toContain("Your factory files");
 });
