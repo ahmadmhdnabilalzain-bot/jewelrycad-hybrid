@@ -1451,6 +1451,9 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     t0 = time.time()
     d = as_dict(intent)
     karat = int(karat or d.get("karat") or 18)
+    from cad import pendant_build as PB
+    if PB.handles(d):
+        return PB.build(d, karat, t0)
     els = {e["name"]: e for e in d["elements"]}
     report: list = []
     asm = Assembly(meta={"intent": {k: d.get(k) for k in ("piece", "id_mm", "karat", "symmetry")}})
@@ -1657,7 +1660,7 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
         raise PlanGap(f"the assembly is not a solid: {man.status()}")
     # long thin triangles (a swept band's flat side, up to 2 mm) take their smooth-shading normal from the edge round
     # they end on: the render streaked every flat side like a comb (H2, H1). Splitting edges keeps the shape exact
-    man = man.refine_to_length(MAX_EDGE_MM)
+    man = man.refine_to_length(asm.meta.get("max_edge_mm") or MAX_EDGE_MM)
     parts = sorted(man.decompose(), key=lambda q: -q.volume())
     # a loose piece under DEBRIS_MM3 holds nothing (a post's end a seat cut through): dropped, recorded; a larger one
     # is a real second body and stays, for the job's one-body check to flag
