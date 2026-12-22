@@ -519,5 +519,22 @@
     "stone_in_place": "no source"
    }
   }
+ },
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": null,
+  "round": null,
+  "yes": 0,
+  "of": 3,
+  "same_piece": false,
+  "wrong": [
+   "upper forehead plate (WRONG, main): 3 of 3 readers",
+   "lower plate (WRONG, main): 3 of 3 readers",
+   "lower mane (WRONG, main): 1 of 3 readers"
+  ],
+  "weak": [
+   "manes' groove depth",
+   "shank bark texture"
+  ]
  }
 }

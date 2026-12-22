@@ -278,6 +278,12 @@ techniques:
     sources: [repo.group_figurative]
 
 motifs:
+  motif.leaf: {name: Leaf, definition: "A single leaf or a spray of leaves, with a midrib; sculpted, pierced or paved.", sources: [repo.pieces]}
+  motif.flower: {name: Flower, definition: "A blossom of petals round a centre.", sources: [repo.pieces, repo.group_rosegold]}
+  motif.butterfly: {name: Butterfly, definition: "Two pairs of wings round a body.", sources: [repo.pieces]}
+  motif.animal: {name: Animal, definition: "An animal or its head, sculpted: cat, lion, owl, hedgehog.", sources: [repo.pieces, repo.group_figurative]}
+  motif.human: {name: Human figure or face, definition: "A figure, head in profile or face, sculpted.", sources: [repo.pieces]}
+  motif.lettering: {name: Lettering / monogram, definition: "Letters or initials, raised, sunk or engraved.", sources: [repo.pieces]}
   motif.scroll: {name: Scroll, definition: "C/S curls, often ball-ended; drawn as 2D curves then embossed or swept as wire.", sources: [repo.group_classic, repo.group_rosegold, met.ornament_scroll]}
   motif.acanthus: {name: Acanthus, definition: "Deeply lobed leaf scroll; essential goldsmith ornament mid-17th to late 18th c., revived 19th c.", sources: [vam.acanthus_cossin, cooperhewitt.acanthus, skyjems.acanthus, repo.group_figurative]}
   motif.fleur_de_lis: {name: Fleur-de-lis, definition: "Stylised three-petal lily, heraldic.", sources: [repo.group_figurative]}

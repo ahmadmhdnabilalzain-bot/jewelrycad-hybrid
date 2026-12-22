@@ -60,3 +60,24 @@ Measure the whole process tree while it runs (add up `/proc/<pid>/smaps_rollup` 
 `ru_maxrss` of the script leaves out Blender and other child processes. On hand-built signets sign-off and pictures each
 took about 3 to 4 GB; on a brooch of 1.5 million faces the sign-off took 7.8 GB and the pictures 3.3. Run one heavy stage
 at a time, each in a process of its own.
+
+## 7. How sure a size is from one front photo
+
+- **Only ratios are sure** (opening to outside, stone to band), and only across the picture. Say ±5 % at best, and nothing about depth or the back.
+- **Millimetres need one known size:** an ordered inner diameter, ring size, chain or stone. Without one, every size is a guess; say so in the plan.
+- **Never read the opening or the width by eye or off a grey-background picture.** Cut the piece out, fit it (§1, §2), draw the fitted circle back on the photo and look. Readers who skipped this differed by 13 % on one bangle (brief 23 trial, 2026-12-22).
+- **Check a second ratio** that did not set the scale (tube width to opening, stone to band). If the two disagree by over 5 %, measure again before building.
+- **Ask the customer:** the inner diameter or ring size, the outside width or height, one thickness, and the weight they expect; ask for a side photo when depth matters.
+
+## 8. A photo that still has its background
+
+`uv run python engine/bench/cutout.py photo.jpg cut.png` (seconds, no model). Then **look at `cut_overlay.png`, zoomed**,
+before fitting anything: green line on the photo, what was cut on magenta. A clean run can still be wrong.
+
+- Plain background (paper, cloth, sweep, black): soft shadows go, the finger hole stays open. A frame that is not plain,
+  or an outline that runs over smooth picture, is refused.
+- Hard cast shadow or glare, gold on grey or white: add `--coloured`. It loses white or banded stones, silver and black
+  patina on the outline; small dark wedges of shadow can still stay between wires.
+- A glow or reflection came along: raise `--level`. Dim parts missing: lower it, or `--shadow off`.
+- Also check: highlights bitten out of the metal, pale stones gone, out-of-focus parts, a second object.
+- Refused or still wrong: `engine/preprocess.py photo.jpg cut.png` (a matting model; downloads about 1 GB once).

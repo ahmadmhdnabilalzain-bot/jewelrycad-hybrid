@@ -47,3 +47,4 @@
 - min 78: written up; stopped here. Signed off: third build castable false (detail turn, one 0.12 mm wire); readers on second 0 of 3.
 - tool missing: flat plate with holes, tapered wire through 3D points, figure-eight link, drilled pearl, stripe cells on a rod (hand code).
 - tool missing: no way to run only the failing gates again; each try costs a full 8-10 min sign-off.
+- min 81: base merged (bench.flat_plate now exists there; kept both pages' text).

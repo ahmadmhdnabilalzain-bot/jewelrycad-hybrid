@@ -1,0 +1,8 @@
+kind: earring.drop
+worn: in pierced ears, a pair
+metal: 18k white
+size: 52 mm high
+elements:
+  - {name: openwork.lattice, count: 2, technique: openwork.lattice, role: main}
+  - {name: head.bezel, count: 4, technique: setting.bezel_tube, role: minor, stones: 4}
+  - {name: finding.push_back, count: 2, technique: plain, role: minor}

@@ -1,0 +1,7 @@
+kind: necklace.y_drop
+worn: round the neck
+metal: 18k yellow
+size: not given
+elements:
+  - {name: motif.butterfly, count: 3, technique: pave.bead_set, role: main, stones: 50}
+  - {name: chain.cable, count: 4, technique: plain, role: minor}

@@ -56,6 +56,10 @@ Mistakes already made:
   be held gets 0.1 mm smaller and is tried again. It is never left out in silence.
 - A grain holds only when it stands over the crown: 0.12 mm over the edge, top 0.2 mm or more above the girdle. With 0.08 mm
   the sign-off found one stone in ten not retained.
+- **No plain metal between the stones.** After the holding grains, `fillers(...)` raises smaller ones shoulder to shoulder in
+  what is still bare, 0.9 of a diameter apart so that they fuse. Hundreds of them add fine crevices: ask
+  `machines.too_fine` and the full machine table again, because a printer can drop out.
+- **Stones level:** seat plane at `girdle_level('round', d) + 0.02` under the skin, beads of `pave_bead_height(d)`.
 - **Keep-out distances are not the shapes.** Give the stones their own distance for "stay out of this cup or groove"; when it
   shares a name with the shape's field, the cup is filled with metal.
 - **Hollow** by the same smooth skin moved in by the wall, thicker behind a deep groove or a set stone, open downwards
@@ -65,7 +69,12 @@ Mistakes already made:
   `assembly` (parts, bought pin, links): it proves that nothing touches and nothing comes away.
 - **Hanging:** the loop goes over the centre of mass in depth, or the face nods. Check it with `pendant_hang`.
 - **Clip bail:** body and gate with three knuckles, 0.3 mm free everywhere, a bought pin. Its spring or snap is not cast.
-- **Spikes** are round stones set upside down: table on the metal, point out, held by tall grains.
+  Seen from the front it shows only a thin seam and two pin heads: put the pivot behind the front face, the tongue on the
+  gate, the cheeks on the body. A gate that folds inwards ends UNDER the body, on a slant its own swing clears. A lap the
+  other way round looks the same closed and does not open: sweep the gate over its angles after every change.
+- **Spikes:** long ones are cones of their own, laid in as `Piece.fills`. A round stone set upside down is too stubby.
+- **A height field with a hard edge tears the skin** into saw teeth. Smooth the drawn field by about one marching step first.
+- **Behind a deep bed (an eye, a nose) the wall gets thin** where the hollow does not know the bed: thicken it there.
 - Inlaid stones (a nose, a tile) are `Piece.fills`, coloured stones `Stone(material=...)` ([page](colour_and_finish.md)).
 - **Hundreds of coarse grains fail the whole piece.** The detail check looks at the 95th percentile, and grains are most of the
   curved skin. Turn each pin as one profile: 24 sides, 9 degrees a step over the dome, no seam between pin and dome.
@@ -86,8 +95,19 @@ Mistakes already made:
   pointed ovals (half width .30 of the length) round a small sunk heart, clicked on the photo with the way each petal
   points. A few whole flowers lie a layer higher than the rest. Curls: `rows` along the traced middle, half width .235.
 - **Judge relief on the matt view, not on the coloured one.** A painted flower can look right while its form is a pebble.
-- **A face:** a thin-plate skin through about a hundred height points, then only the few features that have an edge (lid,
-  nostril, lips, brow folds). Lay a pixel grid over the enlarged photo first; guessed places were off by 10 px and more.
+- **A face in a height map:** few height points for the broad form, a formula for a plane (the cheek), then only the
+  features with an edge. A hundred points set on the photo's highlights gave a rippled cheek and a crumpled eye, and readers
+  failed the piece for the eye alone: a highlight is a slope, not a height. Trace on a pixel grid over the enlarged photo.
+- **An eye of 3 mm:** crest of the brow, crease, upper lid, ball, lower lid, each standing 0.08 to 0.17 mm proud in a shallow socket.
+  The matt view's lamp stands 15 degrees high: a step hides 3.7 times its height, so a deep socket is one black patch. The
+  photo's dark socket is patina: paint it. Preview the height map with cast shadows from both sides before meshing.
+- **Check the face with `bench.face`** (mesh the face's part of the map, `figure.see`, traced creases and the cheek's
+  plane; landmarks say nothing when the build stands on the photo's own pixels). A brow found 93 % beside a chance of 85 %
+  proves little: folds lie close together there, so look at the overlay. `bench.warp` is for clay, not for height maps.
+- **Straps that meet:** take the highest of all their fillets first, then lay the straps. One after another, each fillet
+  lifts the strap before it into a lump at the joint. A strap has a flat top and a changing width; a tube reads as wire.
+- **A pool of clear enamel** lies level and sunk, with a scalloped edge where petals reach in; its bank carries the petals'
+  colour. Rippled, or following the slope of the lock, or swelling, it mirrors a lamp and turns grey in the picture.
 - **Enamel that runs:** one body with a colour at every vertex, named `enamel_painted`. Nine tones in nine bodies show steps.
 - **Even wall:** `under` measures it square to the skin. A back that is only "front minus 0.6" is too thin on slopes.
 - **Ring beside the centre of mass:** let the wall grow towards the ring's side, late and steep (thin for most of the way,
@@ -116,3 +136,8 @@ Mistakes already made:
 - Plumage read as polka dots by 3 of 3 readers (rehearsal_r2): short upright leaves with gold all round. Make leaves at
   least twice the row pitch long, nearly touching side by side, and turned to follow the body.
 - A spare block over the perch also swallowed the tail behind it: spare the parts themselves, then look at the front.
+
+## A flat plate with openings (`bench.flat_plate`)
+`flat_plate(outline, thickness, holes=(...), round=.2)`: traced (x, y) loops in mm, both faces' edges rounded. It refuses
+a sheet or web under 0.5 mm (filigree sheet: `floor=.25`) and an opening under 0.4 mm. Domed or blended into other metal:
+use `bench.prism.Prism` with `bench.forms`. Test: `engine/bench/test_flat_plate.py`.

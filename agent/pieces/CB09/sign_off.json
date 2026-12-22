@@ -488,22 +488,22 @@
  },
  "lightweight_reason": "no lighter safe option than recommended",
  "judged": {
-  "by": "agent/JUDGE.md card, three fresh readers, on the signed-off mesh",
+  "card": "agent/JUDGE.md",
+  "date": null,
   "round": 4,
-  "same_piece": true,
   "yes": 2,
   "of": 3,
-  "wrong": {
-   "one reader": [
-    "leaf pave: bare metal strips beside the veins, stones spaced"
-   ]
-  },
+  "same_piece": true,
+  "wrong": [
+   "leaf pave: bare metal strips beside the veins, stones spaced (one reader)"
+  ],
   "weak": [
    "petal pave looser than the photo, too many beads",
    "petal rims thinner and flatter",
    "left leaf rib smooth, no grooves",
    "small stones at the heart leave gaps"
-  ]
+  ],
+  "by": "agent/JUDGE.md card, three fresh readers, on the signed-off mesh"
  },
  "open": [
   "the judges saw round 3; round 4 is that build less 20 pave stones, not judged itself",

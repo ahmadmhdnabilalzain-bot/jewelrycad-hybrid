@@ -1640,14 +1640,17 @@
  },
  "seconds_note": "the finished head was read from a file; building it takes about 25 minutes more",
  "judged": {
-  "same_piece": false,
+  "card": "agent/JUDGE.md",
+  "date": null,
+  "round": null,
   "yes": 1,
   "of": 3,
-  "rule": "agent/JUDGE.md, bench.judging.tally; three fresh readers",
-  "main_elements_wrong": [
+  "same_piece": false,
+  "wrong": [
    "panther muzzle and mouth",
    "plain polished links at the top of the strands"
   ],
+  "weak": null,
   "by": "by hand, not the product's judge"
  }
 }
