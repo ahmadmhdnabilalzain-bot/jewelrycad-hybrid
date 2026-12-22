@@ -165,3 +165,10 @@ its middle is within half a stone of a counted one.
 | white on white, washed out (two fields) | 5 + 6 | refused | - |
 
 94 stones, 80 found, 7 false; without the two refused fields 80 of 83. It needs 15 px a stone.
+
+## A drilled pearl on its peg (`bench.pearls`)
+`p = drilled_pearl(size, at, axis, baroque=0)`: `axis` runs from the metal into the pearl. Cut `p.seat()` from the mount,
+then add `p.peg`; give `p.pearl` as a fill (`fills=(('pearl', p.pearl),)`): it is bought, so it is in the 3DM and the
+pictures and never in the STL. Read the pearl's three sizes on the photo; `seed` picks which way a baroque one swells,
+it does not copy the photo's outline. A pearl that hangs on a bought pin and touches no cast metal cannot be said in
+`Piece`. Test: `engine/bench/test_pearls.py`.

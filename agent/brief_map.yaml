@@ -266,6 +266,10 @@ parts:
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Hollow shells'
     skills: [agent/skills/shanks.md, agent/skills/sculpting.md]
     tools: ['engine/bench/coil.py', 'engine/bench/clay.py']
+  - match: [pendant.drop, earring.drop]
+    stage: 4
+    skills: [agent/skills/stones.md]
+    tools: ['engine/bench/pearls.py']
   - match: [shank.twisted, shank.wire_bundle, twisted_wire]
     stage: 2
     fine: true
