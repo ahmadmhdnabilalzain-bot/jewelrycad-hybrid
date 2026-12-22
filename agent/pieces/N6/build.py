@@ -26,12 +26,14 @@ from final_check import ReadStones
 
 STONE = 6.5                 # mm, 1 ct: the size at which the photo's post is the trade's 0.9 mm
 CLAW_AT = (45, 135, 225, 315)
-CLAW = [(-3.80, 2.52), (-2.9, 2.95), (-2.0, 3.22), (-1.0, 3.35), (-0.2, 3.38), (0.47, 3.31)]   # (height, radius)
-CLAW_D = (1.10, 1.26, 1.34, 1.36, 1.36, 1.36)
+# (height, radius, gauge) of a claw's middle: tip, elbow at the stone's level, a straight leg, then in under the basket
+CLAW = [(0.47, 3.31, 1.36), (0.0, 3.36, 1.36), (-0.45, 3.35, 1.36), (-0.9, 3.27, 1.35), (-1.5, 3.12, 1.33), (-2.2, 2.93, 1.28),
+        (-2.9, 2.74, 1.22), (-3.5, 2.55, 1.12), (-3.98, 2.25, 1.02), (-4.25, 1.75, 0.95), (-4.35, 1.1, 0.95), (-4.35, 0.5, 0.95)]
 BALL_D = 1.36
 FRONT_RAIL = (3.00, -0.90, 0.70)      # radius, height, gauge
-BACK_RAIL = (2.28, -3.80, 0.75)
-SEAT_D, SEAT_AT, SEAT_HOLE = 1.7, -4.40, 1.2      # the ball that holds the post, clear of the stone's tip
+BACK_RAIL = (2.24, -3.78, 0.68)
+SEAT_D, SEAT_AT, SEAT_HOLE = 1.7, -4.40, 1.2      # the button that holds the post, clear of the stone's tip
+BUTTON = (0.85, -4.40, 1.05)          # its rim: radius, height, gauge
 POST_D, POST_END = 0.9, -14.2
 THREAD, SMOOTH = 0.20, 0.3           # pitch; the length without thread behind the head
 STUDS = (                             # as they lie in the photo: rotation vector, stone's middle (px), px per mm
@@ -42,6 +44,7 @@ PAIR_STEP = 11.0           # between the two in the file
 
 
 def around(points, deg: float) -> np.ndarray:
+    """(height, radius) turned to where the claw stands."""
     a = np.radians(deg)
     p = np.asarray(points, float)
     return np.stack([p[:, 1] * np.cos(a), p[:, 1] * np.sin(a), p[:, 0]], 1)
@@ -51,9 +54,9 @@ def stud(step: float = 0.035):
     """One stud: metal, its stone, its bought post."""
     parts = [rods.ring('front rail', *FRONT_RAIL), rods.ring('back rail', *BACK_RAIL)]
     for i, deg in enumerate(CLAW_AT, 1):
-        parts += [rods.Rod(f'claw {i}', around(CLAW, deg), CLAW_D), rods.Rod(f'ball {i}', around(CLAW[-1:], deg), BALL_D),
-                  rods.Rod(f'arm {i}', around([BACK_RAIL[1::-1], (BACK_RAIL[1], 0.0)], deg), 0.9)]   # hidden: to the post
-    parts.append(rods.Rod('post seat', [(0, 0, SEAT_AT)], SEAT_D))
+        line = around([p[:2] for p in CLAW], deg)
+        parts += [rods.Rod(f'claw {i}', line, [p[2] for p in CLAW]), rods.Rod(f'ball {i}', line[:1], BALL_D)]
+    parts += [rods.Rod('post seat', [(0, 0, SEAT_AT)], SEAT_D), rods.ring('button', *BUTTON)]
     man = seats.trimesh_to_manifold(rods.solid(parts, fillet=0.14, step=step)).simplify(0.0004)
     drop = -heads.girdle_z('round', STONE) - heads.proportions('round', STONE)['girdle'] / 2
     man -= heads.seat_cutter('round', STONE, STONE, depth=0.1, hole_ratio=None).translate([0, 0, drop])
