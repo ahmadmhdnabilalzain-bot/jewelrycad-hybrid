@@ -184,7 +184,8 @@ def mount() -> tuple[trimesh.Trimesh, object]:
     return forms.solid(work, STEP), work
 
 
-THIN_SPOTS = [(-1.3, 1.0, 0.5), (-0.6, 2.5, 0.7)]      # the collar's side seen edge-on: bench.photo_cells named them
+THIN_SPOTS = [(-1.3, 1.0, 0.5), (-0.6, 2.5, 0.7),      # the collar's side seen edge-on: bench.photo_cells named them
+              (-1.5, -17.25, 1.45), (-1.9, -18.2, 1.5)]   # thin flange by the left thigh: a cell there cuts it loose
 
 
 def cell_spares() -> list:

@@ -113,3 +113,6 @@ Mistakes already made:
   fill, its seat a cut 0.06 mm larger, a cast peg holds it. A drop pearl on a bought pin is a fill held by the finding.
 - **Lay the plumage with `bench.feathering` from the start.** Cells cut by colour read as blobs: three of three readers named it.
 - **A head made of one pearl still needs its beak and brow** as forms of their own; a smooth ball with a knob reads as a button.
+- Plumage read as polka dots by 3 of 3 readers (rehearsal_r2): short upright leaves with gold all round. Make leaves at
+  least twice the row pitch long, nearly touching side by side, and turned to follow the body.
+- A spare block over the perch also swallowed the tail behind it: spare the parts themselves, then look at the front.

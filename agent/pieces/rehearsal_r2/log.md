@@ -42,3 +42,8 @@
 - min 63: 0.08 mm3 of cells still roofed over where the skin rises above the cell band; such a leaf now stays whole (no void, no enamel), with a test.
 - min 64: second build's three readers: 0 of 3 "same piece". All three: plumage WRONG (reads as dots, not long packed feathers); tail WRONG
   (blank plate); feet WRONG for one. Lesson for the page: leaves drawn narrower than pitch and all one direction read as dots.
+- min 66: third build stopped: cells cut 0.09 mm3 of thin flange loose by the left thigh; those leaves are now left whole (named spots).
+- min 75: third build: castable false on two points only (wire 0.12 mm right side; detail turn 7.3 deg on the tail back).
+- min 78: written up; stopped here. Signed off: third build castable false (detail turn, one 0.12 mm wire); readers on second 0 of 3.
+- tool missing: flat plate with holes, tapered wire through 3D points, figure-eight link, drilled pearl, stripe cells on a rod (hand code).
+- tool missing: no way to run only the failing gates again; each try costs a full 8-10 min sign-off.
