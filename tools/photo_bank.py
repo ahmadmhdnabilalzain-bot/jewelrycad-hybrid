@@ -199,18 +199,19 @@ def sheets() -> None:
 
 
 def audit() -> None:
-    """Large sheets of the chosen photos for a second reader, by kind then title so that twins sit together."""
+    """Large sheets of the chosen photos for a second reader, by kind then title so that twins sit together. A photo
+    already on an audit sheet is not listed again, so run it after each `build` until it finds none."""
     bank = bank_dir()
     files = {r['id']: r['file'] for r in read_jsonl(bank / 'fetched.jsonl') if 'file' in r}
     chosen = [row | {'file': files[row['id']], 'split': path.stem} for path in sorted((bank / 'lists').glob('*.yaml'))
               for row in yaml.safe_load(path.read_text())]
-    chosen.sort(key=lambda r: (str(r.get('kind')), r['title'], r['id']))
     out = bank / 'audit'
     out.mkdir(exist_ok=True)
-    for old in out.glob('audit*'):
-        old.unlink()
+    listed = {i for path in out.glob('*.json') for i in json.loads(path.read_text())}
+    chosen = [r for r in chosen if r['id'] not in listed]
+    chosen.sort(key=lambda r: (str(r.get('kind')), r['title'], r['id']))
     groups = [chosen[n:n + 6] for n in range(0, len(chosen), 6)]
-    for number, group in enumerate(groups):
+    for number, group in enumerate(groups, len(list(out.glob('*.json')))):
         captions = [f'{r.get("kind") or r["refusal"]} | {r.get("difficulty") or ""} | {r["title"][:50]}' for r in group]
         draw_sheet(bank, group, captions, out / f'audit{number:02d}.jpg', 3, 640)
     print(f'{len(chosen)} chosen photos on {len(groups)} sheets in {out}')
