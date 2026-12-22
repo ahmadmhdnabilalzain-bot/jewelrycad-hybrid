@@ -11,7 +11,7 @@ import trimesh
 from cad import chains
 from frame import Parts, length, mm
 
-SEG = 64
+SEG = 96
 ENAMEL_DEPTH = 0.3          # mm, champleve cell
 
 # --- cartouche, read on the 4x zoom of the top -----------------------------------------------------------
@@ -71,7 +71,7 @@ def union(solids) -> m3d.Manifold:
     return m3d.Manifold.batch_boolean(list(solids), m3d.OpType.Add)
 
 
-def tube(points, radii, n: int = 20) -> m3d.Manifold:
+def tube(points, radii, n: int = 72) -> m3d.Manifold:
     """A round wire through the points, its radius running from one to the next; round ends."""
     balls = [m3d.Manifold.sphere(r, n).translate(list(p)) for p, r in zip(points, radii)]
     return union(m3d.Manifold.batch_hull([a, b]) for a, b in zip(balls, balls[1:]))
@@ -167,7 +167,7 @@ def leaf_blade(outer, inner, side: int) -> m3d.Manifold:
         p = np.array([[np.interp(t, np.arange(len(p)), p[:, k]) for k in range(3)] for t in at])
         return [rib_point(u, v, r, side, 0.0) for u, v, r in p]
     a, b = row(outer), row(inner)
-    ball = lambda q: m3d.Manifold.sphere(0.17, 12).translate(list(q))
+    ball = lambda q: m3d.Manifold.sphere(0.17, 72).translate(list(q))
     return union(m3d.Manifold.batch_hull([ball(q) for q in (a[i], a[i + 1], b[i], b[i + 1])]) for i in range(11))
 
 

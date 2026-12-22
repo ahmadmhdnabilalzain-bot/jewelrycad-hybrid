@@ -1,0 +1,51 @@
+{
+ "first_result": {
+  "castable": false,
+  "failing": [
+   "quality gate: escalate (detail: less detail: turn p95 22.51 deg > 5.0 (coarsest 2 mm cell: chord 5.7 um) 22.51 vs bar 5.0 at (4.57, 30.32, 0.41) mm)",
+   "overlap: 0.023 mm3 (limit 0.02 mm3; one closed shell per cast part (engine_defaults.yaml)) at (2.33, -13.98, -0.70): shells overlap or are inside out: the metal must be one union",
+   "fill pearl: touches no metal",
+   "fill pearl: touches no metal",
+   "fill pearl: 4 % of it lies in solid metal: cut its cell first",
+   "machines: no casting machine fills it: wall 0.30 mm at [8.28, -24.13, -0.39] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns)); wire 0.11 mm at [7.77, -9.23, -0.44] is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin); wire 0.11 mm at [7.77, -9.23, -0.44] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+  ],
+  "notes": [
+   "casting: thickness: 1 wire webs below 0.18 (min 0.112 mm), within the proven range of dragon 0.132; 6 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
+   "casting: flow: 17 masses need their own feeder (0 severe); 4995 abrupt thick-to-thin steps",
+   "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 13 debris triangles/fragments dropped; 1 webs below 0.15 mm (min 0.102), within the proven range of EE1 0.095",
+   "casting: clearance: 1 gaps, min 0.1297 mm: the parts fuse into one casting, as in the proven file 20 0.0369; open to >= 0.3 if they must move"
+  ],
+  "grams": 16.429,
+  "findings": [
+   "jump_ring_left_top",
+   "chain_left",
+   "jump_ring_left_bottom",
+   "jump_ring_right_top",
+   "chain_right",
+   "jump_ring_right_bottom",
+   "figure_eight_1",
+   "figure_eight_2",
+   "pearl_pin",
+   "jump_ring",
+   "pearl_pin"
+  ],
+  "remarks": [
+   "Pearls (4) and enamel go in after casting: pearls are glued on their pegs, eyes glued into the head pearl.",
+   "No cut stone shows in the photo: none is set."
+  ],
+  "faces": 1322822,
+  "size_mm": [
+   20.65,
+   63.93,
+   9.2
+  ],
+  "stone_plan": {
+   "stone_type": null,
+   "cast_in_place": false,
+   "rows": [],
+   "problems": [],
+   "steps": [],
+   "notes": []
+  }
+ }
+}

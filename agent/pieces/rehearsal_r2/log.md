@@ -21,3 +21,12 @@
 - min 14: all parts in; perch agent named: stripe cells on a rod, flat fan slab, oblique tube end, turned pearl: by hand.
 - min 1: step "camera": square on, scale from the ordered 73 mm (bench.flat_camera.camera_from_length).
 - min 14: step "built": all four part modules in one build.
+- min 17 to 23: step "signed off" (first result): built 112 s, sign-off to 459 s. NOT castable: faceting on the cartouche
+  (detail), 0.023 mm3 overlap under the belly, two drop pearls "touch no metal" (they hang on bought pins: `fills` needs
+  metal and `findings` has no material, so a bought pearl can be neither), one pearl 4 % in metal, perch end wall
+  0.30, a 0.11 sliver on the mount's side. Cast 16.429 g, enamel 0.13-0.18 g.
+- min 25: step "compared": three fresh readers on the card: 0 of 3 say the same piece. WRONG main: head/beak (3), neck
+  feathers (3), mount and belly plumage (2 WRONG, 1 MISSING). WEAK: legs/toes (3), tail stripes (3), cartouche flatter (3).
+  FIRST FULL RESULT ends here (minute 26). Elements graded per reader: 13, 13, 14.
+- min 26: what I did wrong: did not read skills/scales.md before feathers (it is about snakes; no tool lays raised enamel
+  feathers on a sculpted skin): that is the root fix, bench/feathering.py.
