@@ -34,7 +34,8 @@ def shell(clay: Clay, wall: float, bore_mm: float, vent: float = 1.6, spacing: f
           least_mm3: float = 3.0, keep: Callable[[np.ndarray], np.ndarray] | None = None) -> tuple[Clay, dict]:
     """wall: mm of metal under every surface. vent: drain hole diameter. spacing: mm between the vents of one
     cavity. keep(points (N, 3) mm) -> bool (N,): where the metal stays solid (seats cut later, claws)."""
-    deep = clay.field < -wall
+    depth = _depth(clay)
+    deep = depth > wall
     if keep is not None:
         at = np.nonzero(deep)
         solid = keep(clay.lo + np.stack(at, -1) * clay.step)
@@ -66,13 +67,21 @@ def shell(clay: Clay, wall: float, bore_mm: float, vent: float = 1.6, spacing: f
         rep['vents'] += [np.round(q, 2).tolist() for q in chosen]
     field = clay.field.copy()
     if cavity.any():
-        out = ndimage.distance_transform_edt(~cavity) * clay.step
-        into = ndimage.distance_transform_edt(cavity) * clay.step
-        signed = (into - out - np.sign(into - out) * clay.step / 2).astype(np.float32)   # positive in the cavity
-        field = np.maximum(field, np.maximum(signed, -2.0))
+        # the cavity's skin follows the depth, not the mask's steps, which pinch and fold in the mesh
+        near = ndimage.binary_dilation(cavity, iterations=2)
+        skin = ndimage.gaussian_filter(np.clip(depth - wall, -2.0, 2.0), 1.0)
+        field[near] = np.maximum(field[near], skin[near])
     for q in holes:
         field = np.maximum(field, _vent(clay, q, vent, bore_mm))
     return replace(clay, field=field.astype(np.float32)), rep
+
+
+def _depth(clay: Clay) -> np.ndarray:
+    """mm of metal from each voxel to the nearest air, good between voxels; 0 in the air. Measured here because a
+    carved clay's field is no longer a true distance inside."""
+    air = clay.field >= 0
+    dist, idx = ndimage.distance_transform_edt(~air, return_indices=True)
+    return np.where(air, 0, dist * clay.step - np.maximum(clay.field[tuple(idx)], 0)).astype(np.float32)
 
 
 def _vent(clay: Clay, to: np.ndarray, diameter: float, bore_mm: float) -> np.ndarray:
