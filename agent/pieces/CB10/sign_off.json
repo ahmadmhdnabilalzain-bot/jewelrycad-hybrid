@@ -1,0 +1,894 @@
+{
+ "castable": true,
+ "failing": [],
+ "notes": [
+  "casting: flow: 9 masses need their own feeder (0 severe)"
+ ],
+ "grams": 10.04,
+ "findings": [],
+ "remarks": [],
+ "faces": 639582,
+ "size_mm": [
+  23.84,
+  37.62,
+  5.91
+ ],
+ "stone_plan": {
+  "stone_type": "cz",
+  "cast_in_place": false,
+  "problems": [],
+  "rows": [
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     2.4,
+     2.4
+    ],
+    "count": 7,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     1.5,
+     1.5
+    ],
+    "count": 7,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     1.2,
+     1.2
+    ],
+    "count": 46,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     0.8,
+     0.8
+    ],
+    "count": 4,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   }
+  ],
+  "steps": [
+   "print resin",
+   "invest",
+   "burnout",
+   "cast",
+   "clean and pre-polish",
+   "set stones (setter)",
+   "final polish"
+  ],
+  "notes": [
+   "setter-set by choice",
+   "these stones could also be cast in place: that needs seats cut for it (before_casting=True)"
+  ]
+ },
+ "files": {
+  "stl": "standard/CB10_piece_18W_v1_mm.stl",
+  "3dm": "standard/CB10.3dm",
+  "pdf": "standard/CB10_spec.pdf",
+  "manifest": "standard/CB10_manifest.json"
+ },
+ "machines": {
+  "measures": {
+   "wall": {
+    "mm": 0.43,
+    "at": [
+     1.04,
+     14.92,
+     0.91
+    ]
+   },
+   "wire": {
+    "mm": 0.428,
+    "at": [
+     1.03,
+     14.17,
+     0.91
+    ]
+   },
+   "gap": {
+    "mm": 0.045,
+    "at": [
+     5.2,
+     -8.18,
+     0.72
+    ]
+   },
+   "detail": {
+    "mm": 0.084,
+    "at": [
+     -6.07,
+     8.01,
+     1.11
+    ]
+   },
+   "spot": {
+    "mm": 0.418,
+    "at": [
+     -0.98,
+     23.5,
+     -1.56
+    ]
+   },
+   "size_mm": [
+    23.84,
+    37.62,
+    5.9
+   ]
+  },
+  "printers": {
+   "asiga_max_x27": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "asiga_pro4k": {
+    "answer": "no",
+    "why": [
+     "gap 0.04 mm at [5.2, -8.18, 0.72] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+     "detail 0.08 mm at [-6.07, 8.01, 1.11] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+    ],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "formlabs_form4": {
+    "answer": "no",
+    "why": [
+     "gap 0.04 mm at [5.2, -8.18, 0.72] is under 0.1 mm (2 x the 50 \u00b5m pixel)",
+     "detail 0.08 mm at [-6.07, 8.01, 1.11] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
+    ],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "formlabs_form3": {
+    "answer": "no",
+    "why": [
+     "gap 0.04 mm at [5.2, -8.18, 0.72] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+     "detail 0.08 mm at [-6.07, 8.01, 1.11] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+    ],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "dws_xfab": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "solidscape_s300": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "casting: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+    ],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured",
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail"
+    ]
+   },
+   "mjp_2500w": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "casting: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+    ],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured",
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail"
+    ]
+   },
+   "asiga_max2_62": {
+    "answer": "no",
+    "why": [
+     "gap 0.04 mm at [5.2, -8.18, 0.72] is under 0.124 mm (2 x the 62 \u00b5m pixel)",
+     "detail 0.08 mm at [-6.07, 8.01, 1.11] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+    ],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "b9_core_xl": {
+    "answer": "no",
+    "why": [
+     "gap 0.04 mm at [5.2, -8.18, 0.72] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+     "detail 0.08 mm at [-6.07, 8.01, 1.11] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+    ],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "flashforge_wj530": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "casting: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+    ],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured",
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail"
+    ]
+   }
+  },
+  "casting_process": {
+   "resin": {
+    "answer": "yes",
+    "why": [],
+    "risks": []
+   },
+   "wax": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+    ]
+   }
+  },
+  "casters": {
+   "indutherm_vc500": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+    ],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "maker: optional HSC for treated stones at low mould temperature; no limits given"
+   },
+   "schultheiss_vpc100": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+    ],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source for this model (VPC pure page: low casting temperature supports stone casting)"
+   },
+   "topcast_tvc5d": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+    ],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "galloni_g5": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+    ],
+    "unknown": [
+     "flask size not fully published",
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "yasui_k2": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+    ],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "maker: mentions stone-set flasks without metal leakage; no limits given"
+   },
+   "italimpianti_fim10": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+    ],
+    "unknown": [
+     "flask size not fully published",
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "neutec_j2r": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+    ],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum",
+    "stone_in_place": "no source"
+   },
+   "alexmakina_vacuum": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+    ],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "hasung_vpc": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+    ],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "superbmelt_dm2": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "wax pattern: wall 0.43 mm at [1.04, 14.92, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+    ],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   }
+  }
+ },
+ "weight": {
+  "cast_g": 10.04,
+  "stones_g": 0.248,
+  "total_g": 10.288,
+  "polished_g": 9.814,
+  "polished_g_range": [
+   9.739,
+   9.889
+  ],
+  "melt_g": [
+   20.08,
+   22.088
+  ]
+ },
+ "lightweight": {
+  "castable": true,
+  "failing": [],
+  "notes": [
+   "casting: flow: 8 masses need their own feeder (0 severe)"
+  ],
+  "grams": 8.785,
+  "findings": [],
+  "remarks": [],
+  "faces": 638084,
+  "size_mm": [
+   23.84,
+   37.62,
+   5.91
+  ],
+  "stone_plan": {
+   "stone_type": "cz",
+   "cast_in_place": false,
+   "problems": [],
+   "rows": [
+    {
+     "kind": "Cubic zirconia",
+     "shape": "round",
+     "size_mm": [
+      2.4,
+      2.4
+     ],
+     "count": 7,
+     "setting": "pave",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Cubic zirconia",
+     "shape": "round",
+     "size_mm": [
+      1.5,
+      1.5
+     ],
+     "count": 7,
+     "setting": "pave",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Cubic zirconia",
+     "shape": "round",
+     "size_mm": [
+      1.2,
+      1.2
+     ],
+     "count": 46,
+     "setting": "pave",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    },
+    {
+     "kind": "Cubic zirconia",
+     "shape": "round",
+     "size_mm": [
+      0.8,
+      0.8
+     ],
+     "count": 4,
+     "setting": "pave",
+     "set": "after casting",
+     "why": [
+      "setter-set by choice"
+     ],
+     "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+     "seat_allowance_mm": 0.0,
+     "heat": "the stone never sees the flask: it is set after casting",
+     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+    }
+   ],
+   "steps": [
+    "print resin",
+    "invest",
+    "burnout",
+    "cast",
+    "clean and pre-polish",
+    "set stones (setter)",
+    "final polish"
+   ],
+   "notes": [
+    "setter-set by choice",
+    "these stones could also be cast in place: that needs seats cut for it (before_casting=True)"
+   ]
+  },
+  "files": {
+   "stl": "lightweight/CB10_piece_18W_v1_mm.stl",
+   "3dm": "lightweight/CB10.3dm",
+   "pdf": "lightweight/CB10_spec.pdf",
+   "manifest": "lightweight/CB10_manifest.json"
+  },
+  "machines": {
+   "measures": {
+    "wall": {
+     "mm": 0.429,
+     "at": [
+      1.03,
+      14.94,
+      0.91
+     ]
+    },
+    "wire": {
+     "mm": 0.43,
+     "at": [
+      -1.06,
+      14.93,
+      0.91
+     ]
+    },
+    "gap": {
+     "mm": 0.057,
+     "at": [
+      -5.14,
+      -8.19,
+      0.73
+     ]
+    },
+    "detail": {
+     "mm": 0.095,
+     "at": [
+      -6.11,
+      8.05,
+      1.12
+     ]
+    },
+    "spot": {
+     "mm": 0.367,
+     "at": [
+      -1.07,
+      23.53,
+      -1.56
+     ]
+    },
+    "size_mm": [
+     23.84,
+     37.62,
+     5.9
+    ]
+   },
+   "printers": {
+    "asiga_max_x27": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured"
+     ]
+    },
+    "asiga_pro4k": {
+     "answer": "no",
+     "why": [
+      "gap 0.06 mm at [-5.14, -8.19, 0.73] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+      "detail 0.10 mm at [-6.11, 8.05, 1.12] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     ],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured"
+     ]
+    },
+    "formlabs_form4": {
+     "answer": "no",
+     "why": [
+      "gap 0.06 mm at [-5.14, -8.19, 0.73] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
+     ],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured"
+     ]
+    },
+    "formlabs_form3": {
+     "answer": "no",
+     "why": [
+      "gap 0.06 mm at [-5.14, -8.19, 0.73] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+      "detail 0.10 mm at [-6.11, 8.05, 1.12] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+     ],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured"
+     ]
+    },
+    "dws_xfab": {
+     "answer": "yes",
+     "why": [],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured"
+     ]
+    },
+    "solidscape_s300": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "casting: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured",
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest gap",
+      "no maker figure for the smallest detail"
+     ]
+    },
+    "mjp_2500w": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "casting: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured",
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest gap",
+      "no maker figure for the smallest detail"
+     ]
+    },
+    "asiga_max2_62": {
+     "answer": "no",
+     "why": [
+      "gap 0.06 mm at [-5.14, -8.19, 0.73] is under 0.124 mm (2 x the 62 \u00b5m pixel)",
+      "detail 0.10 mm at [-6.11, 8.05, 1.12] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+     ],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured"
+     ]
+    },
+    "b9_core_xl": {
+     "answer": "no",
+     "why": [
+      "gap 0.06 mm at [-5.14, -8.19, 0.73] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+      "detail 0.10 mm at [-6.11, 8.05, 1.12] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     ],
+     "risks": [],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured"
+     ]
+    },
+    "flashforge_wj530": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "casting: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "engraved lines with walls open wider than 60 degrees are not measured",
+      "no maker figure for the smallest wall",
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest gap",
+      "no maker figure for the smallest detail"
+     ]
+    }
+   },
+   "casting_process": {
+    "resin": {
+     "answer": "yes",
+     "why": [],
+     "risks": []
+    },
+    "wax": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ]
+    }
+   },
+   "casters": {
+    "indutherm_vc500": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "maker: optional HSC for treated stones at low mould temperature; no limits given"
+    },
+    "schultheiss_vpc100": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source for this model (VPC pure page: low casting temperature supports stone casting)"
+    },
+    "topcast_tvc5d": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "galloni_g5": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "flask size not fully published",
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "yasui_k2": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "maker: mentions stone-set flasks without metal leakage; no limits given"
+    },
+    "italimpianti_fim10": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "flask size not fully published",
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "neutec_j2r": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum",
+     "stone_in_place": "no source"
+    },
+    "alexmakina_vacuum": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "hasung_vpc": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    },
+    "superbmelt_dm2": {
+     "answer": "yes",
+     "why": [],
+     "risks": [
+      "wax pattern: wall 0.43 mm at [1.03, 14.94, 0.91]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     ],
+     "unknown": [
+      "no maker figure for the thinnest section it fills"
+     ],
+     "method": "vacuum-pressure",
+     "stone_in_place": "no source"
+    }
+   }
+  },
+  "weight": {
+   "cast_g": 8.785,
+   "stones_g": 0.248,
+   "total_g": 9.033,
+   "polished_g": 8.587,
+   "polished_g_range": [
+    8.521,
+    8.653
+   ],
+   "melt_g": [
+    17.57,
+    19.327
+   ]
+  },
+  "lightening": {
+   "strategy": "built thinner behind the same seats (builder)",
+   "saved_pct": 12.5,
+   "engine_lighten": "no lighter safe option than recommended"
+  }
+ },
+ "estimate_sources": {
+  "polished_g": "estimate: cast less 1.5-3 % lost in filing and polishing (casting_rules.csv cast.finish.loss_polish, low confidence)",
+  "melt_g": "estimate: piece plus sprue and button of 1.0-1.2 x its weight, which return to stock (vs_designer_files.csv vs.tree_volume, low confidence)"
+ },
+ "budget": {
+  "standard": {
+   "seconds": 349,
+   "peak_gb": 3.28
+  },
+  "lightweight": {
+   "seconds": 300,
+   "peak_gb": 3.31
+  },
+  "limit": {
+   "seconds": 480,
+   "peak_gb": 4
+  },
+  "met": true,
+  "note": "build plus sign-off of one version each, on a shared 4-core machine"
+ },
+ "judged": {
+  "by": "by hand, not the product's judge",
+  "round": 2,
+  "judges": 3,
+  "same_piece_votes": 0,
+  "same_piece": false,
+  "passes": "silhouette and size; bail, rim and dome form pass for some judges only",
+  "fails": "leaf and scroll openwork, small stones",
+  "worst": "the flowing scrollwork round a small central bud became a large pod on a straight stem with feather fronds"
+ }
+}

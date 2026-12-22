@@ -40,6 +40,14 @@ def test_shell_is_drained_and_keeps_its_skin():
     assert len(set(np.unique(air)) - {0}) == 1, 'every cavity opens to the outside air'
 
 
+def test_a_carved_clay_whose_field_lies_still_keeps_its_wall():
+    solid = band()
+    lying = C.Clay(np.where(solid.field < 0, np.minimum(solid.field * 3, solid.field), solid.field).astype(np.float32),
+                   solid.lo, solid.step)                                 # deeper than the truth everywhere inside
+    clay, _ = H.shell(lying, wall=WALL, bore_mm=BORE, spacing=8.0)
+    assert at(clay, (OUTER / 2 - 0.8 * WALL, 0, 0)) < 0 and at(clay, (OUTER / 2 - 1.5 * WALL, 0.0, 0.3)) > 0
+
+
 def test_kept_places_stay_solid():
     clay, _ = H.shell(band(), wall=WALL, bore_mm=BORE, keep=lambda p: p[:, 0] > 8.0)
     assert at(clay, ((BORE + OUTER) / 4, 0, 0)) < 0 and at(clay, (-(BORE + OUTER) / 4, 0, 0)) > 0

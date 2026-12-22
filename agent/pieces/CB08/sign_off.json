@@ -422,11 +422,11 @@
      ]
     },
     "detail": {
-     "mm": 0.129,
+     "mm": 0.115,
      "at": [
-      -7.93,
-      2.29,
-      7.34
+      0.42,
+      5.43,
+      10.55
      ]
     },
     "spot": {
@@ -453,8 +453,10 @@
      ]
     },
     "asiga_pro4k": {
-     "answer": "yes",
-     "why": [],
+     "answer": "no",
+     "why": [
+      "detail 0.12 mm at [0.42, 5.43, 10.55] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     ],
      "risks": [],
      "unknown": [
       "engraved lines with walls open wider than 60 degrees are not measured"
@@ -471,7 +473,7 @@
     "formlabs_form3": {
      "answer": "no",
      "why": [
-      "detail 0.13 mm at [-7.93, 2.29, 7.34] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+      "detail 0.12 mm at [0.42, 5.43, 10.55] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
      ],
      "risks": [
       "a small spot 0.25 mm at [3.42, 0.91, 10.19] is under 0.3 mm: a short pin, a tip or a sharp edge"
@@ -527,8 +529,10 @@
      ]
     },
     "b9_core_xl": {
-     "answer": "yes",
-     "why": [],
+     "answer": "no",
+     "why": [
+      "detail 0.12 mm at [0.42, 5.43, 10.55] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     ],
      "risks": [],
      "unknown": [
       "engraved lines with walls open wider than 60 degrees are not measured"
