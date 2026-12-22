@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-22 21:02 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-22 21:12 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -60,8 +60,8 @@ says why no lighter one is safe. Print the score from the records:
 |---|---|
 | **Done: 8** | CB03 hedgehog ring, CB07 pierced leaf band, CB08 mermaid signet, CB09 flower ring, CB11 lattice bombé ring, CB13 intaglio signet, CB14 acanthus signet, Met 238030 owl brooch |
 | **Done, but signed before the machine table was last changed (16:52 UTC): 1** | CB18 chandelier earrings; to be signed again, does not count until then |
-| **Castable and the same piece, only the lightweight version is missing: 3** | CB21 panther cuff, CB22 double snake cuff, Met 446732 kada (being made, in the order kada, CB22, CB21) |
-| **Castable, not yet the same piece: 10** | CB02, CB04, CB05, CB06, CB10, CB15, CB16 (light version fails its stone count), CB17, CB23, Met 450957 |
+| **Castable and the same piece, only the lightweight version is missing: 4** | CB06 skull and snake ring (3 of 3 readers, 30.58 g), CB21 panther cuff, CB22 double snake cuff, Met 446732 kada (being made, in the order kada, CB22, CB21) |
+| **Castable, not yet the same piece: 9** | CB02, CB04, CB05, CB10, CB15, CB16 (light version fails its stone count), CB17, CB23, Met 450957 |
 | **Not signed for casting: 2** | CB01; Met 451447 (2 of 3 readers already say the same piece) |
 | Dropped | CB19 |
 | Withdrawn, being signed again | N5, N6, N7, glbr0031 (claws had been drawn closed, so no stone could go in; `bench.claws` hands them over open) |
@@ -94,7 +94,6 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 | CB02 coiled serpent ring | 0 of 3 | stones too few and loose, head too angular, scales flat |
 | CB04 double lion ring | 0 of 3 | the lions' manes, the line texture of the band; the paved plates are only WEAK now |
 | CB05 tiger ring | 0 of 3 | muzzle, eye, collar |
-| CB06 skull and snake ring | 1 of 3 | the snake's body down the right side |
 | CB10 openwork pendant | 0 of 3 | stopped after round 7: the photo is too small, a larger one is needed |
 | CB15 enamel head pendant | 1 of 3 | the eye reads frontal, the brow is weak; castable 36.30 / 31.90 g |
 | CB16 panther pendant | 1 of 3 | stones on the face, drop bezels; standard castable at 21.59 g, the light one fails its stone count |
@@ -105,8 +104,9 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 
 **Not proven, say so when asked:**
 - No photo the builders had never seen has been finished within the hour. The rehearsals (brief 22) started at 20:04 UTC today
-  and are the first try. First full result: ring after 21 minutes and figure pendant after 26, **both not castable and 0 of 3 readers**; they
-  are being repaired, and what was missing goes into the tools. Earrings started at 20:27.
+  and are the first try. First full result: ring after 21 minutes and figure pendant after 26, **both not castable and 0 of 3 readers**. The ring
+  after its full hour: still not castable, 1 of 3 (its log: [rehearsal_r1](agent/pieces/rehearsal_r1/log.md)), so rehearsal 1 is a failure.
+  What was missing goes into the tools, then the same photo again, then new photos. Earrings started at 20:27.
 - The API agent has only run on recorded answers, never live. `agent/machine/setup.sh` was never tried on a rented machine.
 - No physical piece was cast. "Castable" means our checks against published machine limits.
 - No GitHub workflow, real payment or real delivery has run on this code.
@@ -144,9 +144,10 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | `proof-11-lions` | CB04; CB23 needs a fitted lens blur in the comparison pictures |
 | `proof-13-proof-runner` | signing N5, N6, N7, glbr0031 again; the scoreboard |
 | `proof-16-ring-bands` | CB02, Met 450957 |
-| `proof-17-ring-heads` | CB06 |
-| `proof-18-design-brief` | tools the rehearsals missed. In: drilled pearl on a peg, tapered wire, plate with holes, figure-eight link. To come: photo cut-out from a plain background, swivel ring size, hinged hoop closure, a bought pearl on a bought pin, the ring checks for an oval opening |
-| `rehearsal-r1`, `-r2`, `-r3` | a fresh session plays the agent on a never-seen ring, figure pendant, pair of earrings; each keeps a minute by minute `log.md` |
+| `proof-17-ring-heads` | lightweight version of CB06 |
+| `proof-18-design-brief` | tools the rehearsals missed. In: drilled pearl on a peg, tapered wire, plate with holes, figure-eight link, photo cut-out from a plain background (`bench.cutout`). To come: swivel ring size, hinged hoop closure, a bought pearl on a bought pin, the ring checks for an oval opening |
+| `rehearsal-r1` | its hour is over; now a detail report per casting, all relief refusals at once, tracing engraved signs from the photo, then the ring again |
+| `rehearsal-r2`, `-r3` | a fresh session plays the agent on a never-seen figure pendant and pair of earrings; each keeps a minute by minute `log.md` |
 
 A branch disappears when its pull request is merged and comes back with the next one, so a missing name means "merged, new work not
 pushed yet". `proof-08-relief` now lowers the memory a sign-off needs (2.8 GB in place of 4.6 GB on CB08, same answers).
@@ -165,7 +166,7 @@ A new account then opens its own sessions: one per open row above, on the model 
 
 ## 6. Next steps, in order
 
-1. The three missing lightweight versions, then the 12 other open pieces of the hard set. Each round: read what the readers named wrong, fix the cause, sign again, three
+1. The four missing lightweight versions and CB18's new sign-off, then the 11 other open pieces of the hard set. Each round: read what the readers named wrong, fix the cause, sign again, three
    new readers.
 2. Rehearsals on never-seen photos ([brief 22](analysis/proof_plan/22_rehearsal.md)). Every place where the player had to
    guess is a hole in the agent's pages or tools: fix the page or tool, not only the piece.
