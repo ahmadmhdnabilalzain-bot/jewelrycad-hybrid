@@ -1,11 +1,11 @@
-# cb02: two-turn serpent ring, pavé scale tiles, US 7, 18k white
-1. Built: standard version only, castable, 174 round pavé stones (benchmark reading of the photo: about 160), 11.76 g of gold as cast, stones 0.30 g as zirconia.
-2. Estimates (low confidence): about 11.5 g polished, 23.5 to 25.9 g to melt. Lightweight: not delivered, the engine found no lighter safe option.
-3. Stones: zirconia by default, set after casting into cut seats with beads. The count is not exact: one photo shows only the front and part of the far side.
-4. Hidden sides decided: smooth finger side, tail end of the second turn, back tiles like their front neighbours, same side openings all round.
-5. For casting: one unbroken liner under all tiles (no necks), an opening under every pavé plate, slightly taller tiles than the photo suggests.
-6. Machines: resin printing and resin casting yes; the finest rails are too thin for wax-pattern casting and for one older resin printer. Flow is a warning: feeders are the caster's to place.
-7. Differs most: the head lacks the faceted point and its small pavé side faces; tile frames are thin and straight, not thick and rounded.
-8. Also differs: more bare metal at tile sides; the see-through gap under the lower coil does not match exactly.
-9. Resizing: a coiled stone-set band cannot be stretched; another size is a rebuild.
-10. The build script and pictures are kept out of the public repository. Independent judge: NOT the same piece (the overlapping peaked scales are lost; pave patchy).
+# cb02: two-turn serpent ring, overlapping pavé scales, US 7, 18k white
+1. Built: standard version, castable, no failing check: 167 round pavé stones (photo reading about 160), 13.07 g of gold as cast, stones 0.32 g as zirconia.
+2. Estimates (low confidence): about 12.8 g polished, 26.1 to 28.8 g to melt. Lightweight: not delivered, the engine found no lighter safe option.
+3. Stones: zirconia by default, set by hand after casting into bur seats with upright beads. One photo cannot give an exact count.
+4. Hidden sides decided: smooth finger side, tail end, far-side scales like their front neighbours, same side openings all round.
+5. Each scale: a roof with a middle ridge, a rounded polished frame, a raised chevron front lying over the neighbour; size and step shrink to the tail.
+6. Machines: resin casting and all listed casters yes; wax patterns no; five of ten printers no (bead-to-bead gaps and grooves under their pixel).
+7. Differs most: the head is lower than on the photo and has bare triangular panels under its pavé, not one tall paved point over a polished jaw.
+8. Also differs: pavé looks less dense (more bead and metal between stones); frames are straighter and more even; the gap under the lower coil differs.
+9. Flow and thickness are warnings (feeders are the caster's to place). Resizing: a coiled stone-set band is rebuilt, not stretched.
+10. Build script and pictures are kept out of the public repository. The independent judge has not seen this version.
