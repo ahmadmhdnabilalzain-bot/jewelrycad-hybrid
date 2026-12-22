@@ -67,10 +67,18 @@ def _linked(assembly, metal):
     return replace(assembly, parts=[(name, body ^ left) for name, body in assembly.parts])
 
 
+def _set_form(piece: Piece, metal):
+    """piece.as_set with whatever `metal` lost against piece.metal (a lighter version) taken off it too."""
+    if piece.as_set is None or metal is piece.metal:
+        return piece.as_set
+    removed = seats.trimesh_to_manifold(piece.metal) - seats.trimesh_to_manifold(metal)
+    return seats.manifold_to_trimesh(seats.trimesh_to_manifold(piece.as_set) - removed)
+
+
 def _signed(piece: Piece, metal, out_dir: Path) -> dict:
     rep = checklist.sign_off(metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
                              findings=piece.findings, assembly=_linked(piece.assembly, metal), fills=piece.fills,
-                             plated=piece.plated, remarks=piece.remarks)
+                             plated=piece.plated, remarks=piece.remarks, as_set=_set_form(piece, metal))
     rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, piece.order.stone))
     if enamel := enamel_grams(piece.fills):                  # never cast, never in cast_g or total_g
         rep['weight'] |= {'enamel_g_estimate': enamel}
