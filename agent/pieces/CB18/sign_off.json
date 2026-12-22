@@ -5,26 +5,26 @@
   "notes": [
    "casting: flow: 2 masses need their own feeder (0 severe)"
   ],
-  "one_earring_cast_g": 14.564,
+  "one_earring_cast_g": 13.968,
   "weight": {
-   "cast_g": 14.564,
+   "cast_g": 13.968,
    "stones_g": 0.0,
-   "total_g": 14.564,
-   "polished_g": 14.236,
+   "total_g": 13.968,
+   "polished_g": 13.654,
    "polished_g_range": [
-    14.127,
-    14.346
+    13.549,
+    13.758
    ],
    "melt_g": [
-    29.128,
-    32.041
+    27.936,
+    30.73
    ]
   },
   "proof": {
    "circles": 20,
    "links_as_read_on_the_photo": 28,
    "cast_bodies": 17,
-   "smallest_gap_mm": 0.317,
+   "smallest_gap_mm": 0.321,
    "smallest_gap_to_clip_mm": 1.0
   },
   "machines": {
@@ -58,28 +58,28 @@
   "castable": true,
   "failing": [],
   "notes": [
-   "casting: flow: 2 masses need their own feeder (0 severe)"
+   "casting: flow: 3 masses need their own feeder (0 severe)"
   ],
-  "one_earring_cast_g": 14.564,
+  "one_earring_cast_g": 13.969,
   "weight": {
-   "cast_g": 14.564,
+   "cast_g": 13.969,
    "stones_g": 0.0,
-   "total_g": 14.564,
-   "polished_g": 14.236,
+   "total_g": 13.969,
+   "polished_g": 13.655,
    "polished_g_range": [
-    14.127,
-    14.346
+    13.55,
+    13.759
    ],
    "melt_g": [
-    29.128,
-    32.041
+    27.938,
+    30.732
    ]
   },
   "proof": {
    "circles": 20,
    "links_as_read_on_the_photo": 28,
    "cast_bodies": 17,
-   "smallest_gap_mm": 0.308,
+   "smallest_gap_mm": 0.313,
    "smallest_gap_to_clip_mm": 1.0
   },
   "machines": {
@@ -115,26 +115,26 @@
   "notes": [
    "casting: flow: 2 masses need their own feeder (0 severe)"
   ],
-  "one_earring_cast_g": 12.026,
+  "one_earring_cast_g": 11.623,
   "weight": {
-   "cast_g": 12.026,
+   "cast_g": 11.623,
    "stones_g": 0.0,
-   "total_g": 12.026,
-   "polished_g": 11.755,
+   "total_g": 11.623,
+   "polished_g": 11.361,
    "polished_g_range": [
-    11.665,
-    11.846
+    11.274,
+    11.449
    ],
    "melt_g": [
-    24.052,
-    26.457
+    23.246,
+    25.571
    ]
   },
   "proof": {
    "circles": 20,
    "links_as_read_on_the_photo": 28,
    "cast_bodies": 17,
-   "smallest_gap_mm": 0.317,
+   "smallest_gap_mm": 0.321,
    "smallest_gap_to_clip_mm": 1.0
   },
   "machines": {
@@ -170,26 +170,26 @@
   "notes": [
    "casting: flow: 2 masses need their own feeder (0 severe)"
   ],
-  "one_earring_cast_g": 12.026,
+  "one_earring_cast_g": 11.624,
   "weight": {
-   "cast_g": 12.026,
+   "cast_g": 11.624,
    "stones_g": 0.0,
-   "total_g": 12.026,
-   "polished_g": 11.755,
+   "total_g": 11.624,
+   "polished_g": 11.362,
    "polished_g_range": [
-    11.665,
-    11.846
+    11.275,
+    11.45
    ],
    "melt_g": [
-    24.052,
-    26.457
+    23.248,
+    25.573
    ]
   },
   "proof": {
    "circles": 20,
    "links_as_read_on_the_photo": 28,
    "cast_bodies": 17,
-   "smallest_gap_mm": 0.308,
+   "smallest_gap_mm": 0.313,
    "smallest_gap_to_clip_mm": 1.0
   },
   "machines": {
@@ -227,11 +227,13 @@
  },
  "scale": "decided, not given: total height about 61 mm",
  "bought_parts_not_weighed": "omega clip and post",
- "seconds": 2011,
- "peak_memory_gb": 6.89,
+ "seconds": 2101,
+ "peak_memory_gb": 7.61,
  "judged": {
-  "same_piece": true,
-  "worst_difference": "the engraving is too fine, shallow and straight across: ribbed wire, not the photo's bold slanted rope twist",
-  "by": "by hand, not the product's judge"
+  "same_piece": false,
+  "worst_difference": "the rope engraving is a shallow surface hatch on slightly thin wire, not deep crisp coils; straight clip bars second",
+  "by": "by hand, not the product's judge",
+  "round": 2,
+  "earlier": "round 1 was judged the same piece by a less strict reader"
  }
 }
