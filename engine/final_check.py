@@ -25,15 +25,20 @@ What is measured, and the verify check each result counts under (Result.group):
                   stones.main       the centre stone is among them, not only the small ones
                   stones.files      the gems in the 3DM are the ones in the manifest
                   stones.seated     every stone: girdle supported all round, held, not sunk, culet free, no clash
+                  casting.sheet     stones cast in place: the low-temperature schedule is in the manifest and can be read
+                                    in the spec sheet PDF (a standard burnout destroys the stones)
 
 Frame: mm, finger axis +Y, head +Z (the delivery convention; pipeline.canonicalise).
 """
 from __future__ import annotations
 
+import base64
 import json
 import math
+import re
 import sys
 import time
+import zlib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -45,6 +50,7 @@ sys.path.insert(0, str(ENGINE))
 
 import castability as CA  # noqa: E402
 import export as E  # noqa: E402
+import factory_notes as FN  # noqa: E402
 import mesh_rays as MR  # noqa: E402
 import shank as S  # noqa: E402
 import weight as W  # noqa: E402
@@ -94,6 +100,7 @@ class Expected:
     volume_mm3: float | None = None              # the builder's intended volume, when it has one
     declared_voids_mm3: list[float] = field(default_factory=list)
     open_shank: bool = False
+    cast_in_place: bool | None = None            # stones cast with the metal; None = as the manifest marks them
     scale: float = 1.0                           # shrink factor written into the STL
 
 
@@ -560,7 +567,46 @@ def placements(manifest: dict | None) -> list | None:
                     r['x_axis'] and tuple(r['x_axis']), r['material']) for r in rows]
 
 
-def check_files(stl, threedm, expected: Expected, *, manifest=None) -> Report:
+def pdf_text(path) -> str:
+    """The words of a PDF written by export.spec_sheet (reportlab: ASCII85 + Flate streams of `(words) Tj`)."""
+    out = []
+    for raw in re.findall(rb'stream\r?\n(.*?)endstream', Path(path).read_bytes(), re.S):
+        try:
+            page = zlib.decompress(base64.a85decode(raw.strip().removesuffix(b'~>')))
+        except (ValueError, zlib.error):       # an image or a font: no text in it
+            continue
+        out += [w.decode('latin-1') for w in re.findall(rb'\(((?:\\.|[^\\()])*)\)\s*Tj', page)]
+    return ' '.join(out)
+
+
+def check_casting(manifest: dict | None, spec_pdf, declared: bool | None) -> list[Result]:
+    """No delivery of stones cast in place without their casting schedule on the factory's sheet (DOCS-01, CIP-024)."""
+    import stone_policy as SP
+    bad = lambda why, value=None: [Result('casting.sheet', 'stone_seats', FAIL, value, SP.BURNOUT_CAP_C, 'C',
+                                          'stone_policy.BURNOUT_CAP_C', '', why)]
+    rows = (manifest or {}).get('stone_placements') or []
+    marked = any(r.get('cast_in_place') for r in rows)
+    if declared is not None and declared != marked:
+        return bad(f'the job {"casts" if declared else "does not cast"} stones in place, the manifest '
+                   f'{"marks some" if marked else "marks none"} so')
+    if not marked:
+        return []
+    block = manifest.get('casting')
+    if not block:
+        return bad('stones are cast in place and the manifest has no casting schedule')
+    if not block['burnout_max_c'] <= SP.BURNOUT_CAP_C:
+        return bad('the burnout limit is too hot for the stones', block['burnout_max_c'])
+    if not spec_pdf or not Path(spec_pdf).exists():
+        return [not_measured('casting.sheet', 'stone_seats', 'no spec sheet PDF delivered')]
+    text = pdf_text(spec_pdf)
+    missing = [w for w in (FN.TITLE, f"Burnout max {block['burnout_max_c']}") if w not in text]
+    if missing:
+        return bad(f'the spec sheet PDF does not say {missing}')
+    return [Result('casting.sheet', 'stone_seats', PASS, block['burnout_max_c'], SP.BURNOUT_CAP_C, 'C',
+                   'stone_policy.BURNOUT_CAP_C')]
+
+
+def check_files(stl, threedm, expected: Expected, *, manifest=None, spec_pdf=None) -> Report:
     """The gate on the files on disk. A file that is missing or does not open is a failed result, not an exception."""
     t0 = time.time()
     out, files = [], {'stl': stl and Path(stl).name, '3dm': threedm and Path(threedm).name}
@@ -570,7 +616,7 @@ def check_files(stl, threedm, expected: Expected, *, manifest=None) -> Report:
     metal = read_stl(stl, expected.scale)
     man = json.loads(Path(manifest).read_text()) if manifest and Path(manifest).exists() else None
     stones = placements(man)
-    out += check_mesh(metal, expected, stones)
+    out += check_mesh(metal, expected, stones) + check_casting(man, spec_pdf, expected.cast_in_place)
     if not threedm or not Path(threedm).exists():
         out.append(not_measured('3dm.metal', 'watertight', 'no 3DM delivered'))
     else:

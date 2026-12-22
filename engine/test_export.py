@@ -129,6 +129,8 @@ assert stl_name({}, 'pendant 1').endswith('_18Y_v1_mm.stl')
 assert spec_notes({})[0] == 'True size, no shrink compensation applied (scale 1.000)'
 assert any('875 is not a legal grade' in n for n in spec_notes({'metal': 'gold_21k_yellow', 'destination': 'EU'}))
 assert not any('875' in n for n in spec_notes({'metal': 'gold_21k_yellow', 'destination': 'UAE'}))
+assert any('confirm the destination' in n for n in spec_notes({'metal': 'gold_21k_yellow'}))  # nobody said where it goes
+assert not any('875' in n for n in spec_notes({'metal': 'gold_18k_yellow'}))
 assert any('1250' in n for n in spec_notes({'metal': 'gold_18k_white_pd'}))
 
 with tempfile.TemporaryDirectory() as d:

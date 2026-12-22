@@ -1310,14 +1310,24 @@ def step_castfix(mesh, grams, karat, seat_settings=(), kind='ring'):
     return (out, grams), rep
 
 
-def step_castability(mesh, kind='ring'):
-    """kind None for non-ring pieces: no shank rule (verify.check_castability does the same)."""
+def step_castability(mesh, kind='ring', karat=None, stone_rows=(), stone_type=None):
+    """kind None for non-ring pieces: no shank rule (verify.check_castability does the same). karat and the stone rows
+    add the soft-gold warnings of the order (karat_warnings, printed on the spec sheet)."""
     C = _need('castability', 'PR #36')
     # the job's own valid solid: repair-lite's 10 µm weld breaks dense paved manifolds (#185, CB02: 153 seats with
     # through-holes read as 'no closed solid')
     rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind=kind, scale=1.0,  # engine mesh: mm (#89)
-                       solid=_manifold(mesh) if solid_ok(mesh) else None)
+                       solid=_manifold(mesh) if solid_ok(mesh) else None, karat=karat,
+                       parts=[{'setting': 'claw' if r['setting'] == 'prong' else r['setting'], 'stone': stone_type}
+                              for r in stone_rows])
     return rep, rep
+
+
+def sheet_warnings(metal_note, cast, rec) -> list:
+    """Every warning the factory must read: the alloy's, the ordered karat's, the recommendation's."""
+    FN = _need('factory_notes', 'main')
+    texts = ([metal_note] if metal_note else []) + [w['text'] for w in (cast or {}).get('karat_warnings') or []]
+    return texts + [FN.plain_warning(w) for w in (rec.warnings if rec is not None else [])]
 
 
 RENDER_VIEWS = {'front': (0, 0, 0), 'three_quarter': (35, 25, 0), 'side': (90, 0, 0), 'top': (0, 89, 0),
@@ -1700,13 +1710,17 @@ def step_findings(mesh, spec, rec, karat):
     bracelet's bought chain and clasp (engine/pendant.py, earring.py, bracelet.py via engine/nonring.py)."""
     N, S = _need('nonring', '#208'), _need('seats', 'main')
     metal, bought, rep = N.build(S.trimesh_to_manifold(mesh), spec, int(karat.rstrip('k')), rec)
-    return (S.manifold_to_trimesh(metal), bought), rep | {'bought': bought}
+    pair = spec.piece.category == 'earring'
+    return (S.manifold_to_trimesh(metal), bought), rep | {'bought': bought, 'cast_bodies': 2 if pair else 1}
+
+
+LINE_CLASP_BODIES = 2  # bracelet.line_bracelet's layout: the links, then the clasp's box and its tongue
 
 
 def step_line_bracelet(spec, rec, karat):
     N, S = _need('nonring', '#208'), _need('seats', 'main')
     metal, bought, rep = N.line_bracelet(spec, rec, int(karat.rstrip('k')))
-    return (S.manifold_to_trimesh(metal), bought), rep
+    return (S.manifold_to_trimesh(metal), bought), rep | {'cast_bodies': rep['links'] + LINE_CLASP_BODIES}
 
 
 def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, ring_size=None,
@@ -1776,9 +1790,13 @@ def step_cad_intent(spec, fit, target_id, karat, job_dir, replay=None, overrides
                'stones': len(d['stones']), 'decisions': len(d.get('report') or []), 'file': 'cad/intent.json'}
 
 
+def stones_cast_in_place(stones) -> bool:
+    return bool(((stones or {}).get('option') or {}).get('cast_in_place', False))
+
+
 def cad_stone_rows(gems, stones):
     """The spec sheet's rows of a CAD-built ring: its stones grouped by shape, size and setting."""
-    cast = bool(((stones or {}).get('option') or {}).get('cast_in_place', False))
+    cast = stones_cast_in_place(stones)
     groups = {}
     for g in gems:
         groups.setdefault((g.shape, tuple(round(float(v), 3) for v in g.size_mm), g.setting), []).append(g)
@@ -1843,6 +1861,8 @@ def step_cad_build(d, karat, stones):
     asm, rep = P.build(d, karat=int(str(karat).rstrip('k')))
     mesh = P.to_mesh(asm)
     gems = [s.to_export() for s in asm.stones()]
+    for g in gems:
+        g.extra['cast_in_place'] = stones_cast_in_place(stones)
     bodies = len(mesh.split(only_watertight=False))
     solid = bool(mesh.is_watertight)
     return (mesh, gems, cad_stone_rows(gems, stones)), {
@@ -2113,8 +2133,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         if fixed is not None:
             mesh, grams = fixed
             keep('castfix', mesh)
-        cast = steps.run('castability', step_castability, mesh, None if non_ring else 'ring',
-                         module_name='castability')
+        cast = steps.run('castability', step_castability, mesh, None if non_ring else 'ring', int(karat.rstrip('k')),
+                         stone_rows, stone_type, module_name='castability')
         if cad:  # track G: lumpy or soft surfaces, floating or missing stones, sub-floor gauges -> escalate, never deliver
             steps.run('quality', step_quality, mesh, gems, karat, cad_info, cast, required=False,
                       module_name='cad.quality')
@@ -2133,12 +2153,17 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                                 required=False, module_name='render')
         weights = grams[karat] if grams else None
         metal, metal_note = metal_key(karat, colour)
+        findings = next((r['report'] for r in steps.records
+                         if r['step'] == 'findings' and isinstance(r['report'], dict)), {})
         meta = {'design': design, 'metal': metal, 'inner_diameter_mm': target_id,
+                'cast_bodies': findings.get('cast_bodies', 1),
                 # the canonical frame (pipeline.canonicalise): the finger hole is on +Y through the origin;
                 # a non-ring piece has none
                 'finger_hole': None if non_ring else {'id_mm': target_id, 'center': (0.0, 0.0, 0.0),
                                                       'axis': (0.0, 1.0, 0.0)},
-                'warnings': [metal_note] if metal_note else [],
+                'warnings': sheet_warnings(metal_note, cast, rec),
+                'casting': _need('factory_notes', 'main').casting_of_rows(stone_rows, stone_type, int(karat.rstrip('k')),
+                                                                          colour),
                 'bought_findings': bought,
                 'notes': (f"Gold {karat} {colour}; weight version: {weight_version}"
                           + (f" (recommended ≈ {weights['recommended']} g, lightest ≈ {weights['lightest']} g)"
@@ -2153,6 +2178,9 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         p1 = ((cast or {}).get('checks', {}).get('thickness', {}).get('thickness_mm') or {}).get('p1')
         if p1 is not None:
             meta['min_wall_mm'] = p1
+        spots = [s['thickness_mm'] for s in (cast or {}).get('checks', {}).get('thickness', {}).get('locations') or []]
+        if spots:
+            meta['thinnest_spot_mm'] = min(spots)
         files = steps.run('export', step_export, job_dir, mesh, gems, meta, inlay_solids, module_name='export')
         steps.run('judge', step_judge, mesh, mask, required=False, module_name='judge')
         # the claim is the delivered file's (export read it back), not the in-memory mesh's index topology

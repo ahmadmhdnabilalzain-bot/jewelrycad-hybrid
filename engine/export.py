@@ -28,6 +28,8 @@ import yaml
 from PIL import Image, ImageDraw
 
 import detail_metrics
+import factory_notes
+import gem_weight
 import printers
 
 # Gold metals, the default metal and export/hallmark policy come from the gold-production knowledge base
@@ -52,9 +54,15 @@ UPLOAD_NOTE = ('over this printer\'s upload form limit: send the full STL by lin
                'because a decimated STL loses the detail the factory prints (ledger #57)')
 SHRINK = DEFAULTS['export']['shrinkage']
 TRUE_SIZE_TEXT = 'True size, no shrink compensation applied (scale 1.000)'
+# The designers' gauges are the final CAD (bench_setting README §"no blanket thickening", CONVENTIONS): nothing is added
+# for polishing, and the factory is told so with what polishing takes (PR-028, allow.finish.stuller).
+FINISHING = yaml.safe_load((DEFAULTS_YAML.parents[1] / 'bench_setting/engine_defaults.yaml').read_text(encoding='utf-8'))[
+    'casting_design']['finishing_allowance']
+POLISH_LOSS_MM = 0.2  # knowledge/expert/gold_production/karat_min_dimensions.csv: allow.finish.stuller
+AS_CAST_TEXT = (f"Dimensions are as cast: polishing allowance added {FINISHING['add_to_gauges']:g} mm (polishing can take up "
+                f'to {POLISH_LOSS_MM:g} mm); the ring ID is before the bore is polished')
 SOLDER_TEXT = 'All findings and solder at the ordered karat; alloy at or above the mark (no negative tolerance)'
 NO_875 = {'eu', 'uk', 'gb', 'india', 'in'}  # Vienna Convention / UK / BIS have no 875 grade
-DIAMOND_DENSITY = 3.52  # g/cm3; carat estimates assume diamond
 
 # gem proportions as a fraction of the girdle width: table, crown height, girdle thickness, pavilion depth. Inside the
 # published ranges (track B bar B5, tools/track_b_bar.py): the round is GIA Excellent (table 56 %, crown 34.3°, pavilion
@@ -171,14 +179,23 @@ def spec_notes(meta):
     f = shrink_factor(meta)
     notes = [TRUE_SIZE_TEXT if f == 1.0 else
              f'Shrink compensation applied on request: scale {f:.3f} on the metal STL only (do not add your own)',
-             SOLDER_TEXT]
+             AS_CAST_TEXT, SOLDER_TEXT]
     dest = str(meta.get('destination') or '').strip().lower()
+    if METALS[metal]['karat'] == 21 and not dest:   # the order has no destination field yet: the factory must ask
+        notes.append('WARNING: 21k (875) is not a legal grade in the EU, the UK or India; confirm the destination')
     if METALS[metal]['karat'] == 21 and dest in NO_875:
         warn = next(w['text'] for w in DEFAULTS['hallmarking']['spec_sheet_warns'] if 'karat 21' in w['when'])
         notes.append(f"WARNING: {warn} ({meta['destination']}); choose 22k (916) or 18k (750)")
     if metal == 'gold_18k_white_pd':
         notes.append('Pd white pours ~1250-1370 °C (about 300 °C hotter than yellow 18k)')
     return notes
+
+
+def wall_line(report):
+    """The smallest graded spot, and the 1st percentile beside it: the percentile alone is no minimum (GEOM-10)."""
+    p1 = f"{report['min_wall_mm']:.2f} mm ({report['min_wall_source']})"
+    spot = report.get('thinnest_spot_mm')
+    return p1 if spot is None else f'{spot:.2f} mm at the thinnest graded spot; {p1}'
 
 
 def printer_check(meta, report):
@@ -336,7 +353,9 @@ def metal_report(mesh, meta=None):
             'weights_g': {k: round(vol * DENSITY[k] / 1000, 2) for k in shown_metals(metal_of(meta))},
             'extents_mm': [round(float(e), 2) for e in mesh.extents],
             'min_wall_mm': round(float(wall if wall is not None else min_wall_estimate(mesh) or 0), 2),
-            'min_wall_source': 'checks' if wall is not None else 'estimated: 1st pct of opposing-wall rays'}
+            'min_wall_source': 'checks: 1 % of the surface is thinner' if wall is not None else
+                               'estimated: 1st pct of opposing-wall rays',
+            'thinnest_spot_mm': meta.get('thinnest_spot_mm')}
 
 
 # ---------------------------------------------------------------- gem solids
@@ -439,8 +458,10 @@ def gem_brep(stone):
 
 
 def carat(stone):
-    rho = DIAMOND_DENSITY if stone.material == 'diamond' else stone.extra.get('density', DIAMOND_DENSITY)
-    return gem_mesh(stone).volume * rho / 1000 / 0.2
+    L, W = stone.dims
+    depth = sum(CUTS.get(stone.shape, CUTS['round'])[1:]) * W
+    return gem_weight.carats(stone.shape, L, W, depth, stone.material, float(gem_mesh(stone).volume),
+                             stone.extra.get('density'))
 
 
 def stone_table(stones):
@@ -630,7 +651,7 @@ def stl_ok(topo: dict, rules: dict = STL_INTEGRITY) -> list:
     return why
 
 
-def clean_for_stl(mesh, bore=None, rounds=4):
+def clean_for_stl(mesh, bore=None, rounds=4, bodies=1):
     """The delivered mesh made clean as a reader welds it. Each round snap-welds and flips the needles; when the
     welded mesh still pinches, the unwelded one (index-manifold, as manifold3d needs it) is sealed (seal_pinches)
     and the round repeats. Returns (mesh, report); the volume changes only by the seal's rods."""
@@ -640,7 +661,7 @@ def clean_for_stl(mesh, bore=None, rounds=4):
         rep['rounds'] += 1
         out, fl = flip_needles(snap_weld(mesh))
         rep['flips'] += fl
-        if not stl_ok(stl_topology(out)) or not len(pinch_edges(mesh)) or _manifold(mesh).status() != \
+        if not stl_ok(stl_topology(out), STL_INTEGRITY | {'bodies': bodies}) or not len(pinch_edges(mesh)) or _manifold(mesh).status() != \
                 manifold3d.Error.NoError:
             break
         sealed, rods = seal_pinches(mesh, bore=bore)
@@ -902,7 +923,7 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
                ['Parts', parts or 'metal STL (cast); 3DM (metal + gem solids on layers)'],
                ['Overall size (X x Y x Z)', f'{ex[0]:.2f} x {ex[1]:.2f} x {ex[2]:.2f} mm'],
                ['Metal volume', f"{report['volume_mm3']:.1f} mm³"],
-               ['Minimum wall', f"{report['min_wall_mm']:.2f} mm ({report['min_wall_source']})"],
+               ['Thinnest metal', wall_line(report)],
                ['Printer resolution', printers.pixel_note(check)],
                ['Watertight (manifold3d)', 'yes' if report['watertight'] else 'NO: repair before casting'],
                ['Bodies', str(report['bodies'])]]
@@ -940,6 +961,13 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
             'visible)', st['Normal']), Spacer(1, 1.5 * MM),
             Table([[RLImage(str(p), width=w_crop * MM, height=w_crop * MM) for p in crops[:3]]],
                   colWidths=[(w_crop + 2) * MM] * len(crops[:3]), hAlign='LEFT')]
+    if meta.get('casting'):  # boxed, above the general notes: a standard burnout destroys the stones (CIP-024)
+        box = Table([[Paragraph(f'<b>{factory_notes.TITLE}</b>', cell)]]
+                    + [[Paragraph(f'• {x}', cell)] for x in factory_notes.schedule_lines(meta['casting'])],
+                    colWidths=[180 * MM], hAlign='LEFT')
+        box.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 1.2, colors.black), ('TOPPADDING', (0, 0), (-1, -1), 1),
+                                 ('BOTTOMPADDING', (0, 0), (-1, -1), 1)]))
+        story += [Spacer(1, 3 * MM), box]
     story += [Spacer(1, 3 * MM), Paragraph('<b>Casting and hallmark</b>', st['Normal'])]
     story += [Paragraph(f'• {n}', cell) for n in spec_notes(meta) + inlay_lines(meta) + list(meta.get('warnings') or ())
                                                       + ([f"WARNING: {check['warning']}"] if check['warning'] else [])]
@@ -947,7 +975,7 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
         story += [Spacer(1, 3 * MM), Paragraph(f"Notes: {meta['notes']}", st['Normal'])]
     story += [Spacer(1, 3 * MM), Paragraph(
         '<font size=7>Weights are estimates: metal volume × alloy density (casting loss and sprues not included). '
-        'Carats assume the modelled cut proportions. Previews are simple renders of the delivered mesh.</font>',
+        'Carats are the trade formulas for the cut at the density of the stone listed (about 10 % either way). Previews are simple renders of the delivered mesh.</font>',
         st['Normal'])]
     c = Canvas(str(path), pagesize=A4)
     c.setTitle(f"Spec sheet {meta.get('design', '')}")
@@ -997,7 +1025,7 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     # an upstream decimation can leave two sheets meeting on a bare edge (#209); on the finger hole's wall they are
     # opened. Then the mesh is cleaned as a reader will weld it (needles flipped, near-coincident corners welded),
     # so the STL reads back as the closed solid the job reports (Phase 0 step 0.4, EXPORT_INTEGRITY.md)
-    metal_mesh, cleaning = clean_for_stl(metal_mesh, bore=meta.get('finger_hole'))
+    metal_mesh, cleaning = clean_for_stl(metal_mesh, bore=meta.get('finger_hole'), bodies=meta.get('cast_bodies', 1))
     if cleaning['rods']:
         meta['pinch_rods'] = cleaning['rods']
     report = metal_report(metal_mesh, meta)
@@ -1025,7 +1053,7 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     assert mb <= MESH['file_size_cap_mb'], f'metal STL {mb:.1f} MB over the cap'
     # the delivered file, read back: what the job reports about the metal is what the factory opens
     integ = stl_topology(out['stl'])
-    why = stl_ok(integ)
+    why = stl_ok(integ, STL_INTEGRITY | {'bodies': meta.get('cast_bodies', 1)})  # an earring pair is two
     report['watertight'] = not why
     report['watertight_source'] = 'the written STL read back (export.stl_topology)'
     report['bodies'] = integ['bodies']
@@ -1039,7 +1067,9 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
                                       'position': [round(float(v), 4) for v in s.position],
                                       'direction': [round(float(v), 4) for v in s.direction],
                                       'x_axis': None if s.x_axis is None else [round(float(v), 4) for v in s.x_axis],
-                                      'material': s.material, 'setting': s.setting} for s in stones],
+                                      'material': s.material, 'setting': s.setting,
+                                      'cast_in_place': bool(s.extra.get('cast_in_place'))} for s in stones],
+                **({'casting': meta['casting']} if meta.get('casting') else {}),
                 **({'inlays': inlay_table(inlays)} if inlays else {}),
                 'files': {k: (Path(v).name if not isinstance(v, list) else [f'previews/{Path(p).name}' for p in v])
                           for k, v in out.items()}}
