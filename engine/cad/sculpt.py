@@ -340,11 +340,36 @@ def _outside_region(sdf: np.ndarray, origin, pitch: float, to_model: np.ndarray,
     return sdf
 
 
+def _line_hole(sdf: np.ndarray, origin, pitch: float, to_model: np.ndarray, radius: float, floor: float):
+    """Keep a `floor` wall round the finger hole (radius about Y). Wherever the sketch has metal against the hole,
+    cutting it exactly would otherwise leave a membrane under any hollow that sits closer than the floor. Openings
+    that reach the hole in the sketch stay open. Returns (sdf, number of voxels filled)."""
+    ix, iy, iz = np.indices(sdf.shape, sparse=True)
+    to_grid = np.linalg.inv(to_model)
+    frame = to_model[:3, :3]
+    # model coordinates of every voxel, one axis at a time (a full (n, 3) array would be a few GB)
+    grid = [origin[0] + ix * pitch, origin[1] + iy * pitch, origin[2] + iz * pitch]
+    X, Y, Z = (sum((frame[a, b] * grid[b]).astype(np.float32) for b in range(3)) + np.float32(to_model[a, 3])
+               for a in range(3))
+    r = np.hypot(X, Z)
+    shell = np.nonzero((r >= radius - pitch) & (r < radius + floor))
+    foot = np.c_[X[shell], Y[shell], Z[shell]].astype(float)
+    foot[:, [0, 2]] *= ((radius + pitch) / np.maximum(r[shell], 1e-6))[:, None]
+    ijk = ((np.c_[foot, np.ones(len(foot))] @ to_grid.T)[:, :3] - origin) / pitch
+    held = ndimage.map_coordinates(sdf, ijk.T, order=1, mode="nearest") < 0
+    idx = tuple(a[held] for a in shell)
+    liner = np.maximum(radius - pitch - r[idx], r[idx] - (radius + floor))
+    added = int(np.count_nonzero((sdf[idx] > 0) & (liner < 0)))
+    sdf[idx] = np.minimum(sdf[idx], liner)
+    return sdf, added
+
+
 def clean_volume(mesh: trimesh.Trimesh, pitch: float = PITCH_MM, gap: float = 0.0, plane=None, close=(),
-                 region=None, floor: float = 0.0):
+                 region=None, floor: float = 0.0, hole_radius: float | None = None):
     """The reference as a clean closed surface: signed distance on a grid (engine/symmetry._sdf: parity inside test,
     exact distances in a band of 2 voxels), gaps narrower than `gap` closed, mirrored and averaged across `plane`
-    (a symmetry.Plane) when given, cut to `region` (callable(points) → bool), walls thinner than `floor` grown to it,
+    (a symmetry.Plane) when given, cut to `region` (callable(points) → bool), a `floor` wall kept round the finger
+    hole of `hole_radius` (about Y), walls thinner than `floor` grown to it,
     meshed by marching cubes, specks dropped. Returns (trimesh, info)."""
     from skimage.measure import marching_cubes
     Sy = _engine("symmetry")
@@ -382,7 +407,9 @@ def clean_volume(mesh: trimesh.Trimesh, pitch: float = PITCH_MM, gap: float = 0.
         del grown, d_out, add
     if region is not None:
         sdf = _outside_region(sdf, origin, pitch, Tinv, region)
-    thin_n = 0
+    thin_n = lined_n = 0
+    if floor > 0 and hole_radius:
+        sdf, lined_n = _line_hole(sdf, origin, pitch, Tinv, hole_radius, floor)
     if floor > 0:
         v, f, _, _ = marching_cubes(sdf, 0.0, spacing=(pitch, pitch, pitch))
         skin = trimesh.Trimesh(v + origin, f, process=False)
@@ -405,7 +432,8 @@ def clean_volume(mesh: trimesh.Trimesh, pitch: float = PITCH_MM, gap: float = 0.
         return ndimage.map_coordinates(sdf, ijk, order=1, mode="constant", cval=1.0) < 0
 
     return out, {"pitch_mm": round(pitch, 4), "gap_voxels_closed": closed_n, "mirrored": plane is not None,
-                 "thin_vertices": thin_n, "faces": len(out.faces), "inside": inside}
+                 "thin_vertices": thin_n,
+                 "hole_liner_voxels": lined_n, "faces": len(out.faces), "inside": inside}
 
 
 def _vertex_normals(V, F_tri):
@@ -1315,7 +1343,8 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
         rep["mirror_plane"] = {"name": name, "match": round(float(plane.match), 3)}
     zones = relief if isinstance(relief, (list, tuple)) else []
     close = [(z["where"], z.get("close", ZONE_CLOSE_MM)) for z in zones]
-    clean, cinfo = clean_volume(ref, pitch=pitch, plane=plane, close=close, region=where, floor=min_wall)
+    clean, cinfo = clean_volume(ref, pitch=pitch, plane=plane, close=close, region=where, floor=min_wall,
+                                hole_radius=bore_mm / 2 if bore_mm else None)
     inside = cinfo.pop("inside")
     stage("clean_volume", **cinfo)
     # the fit's targets are the clean volume, not the raw sketch: it carries the closed cut, the thickened walls,

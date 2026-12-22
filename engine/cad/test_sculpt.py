@@ -304,6 +304,21 @@ def test_heavy_figure_is_opened_from_the_back():
     assert "back_opening" not in region.meta, "a region of a figure is opened after the union, not before"
 
 
+def test_finger_hole_cut_leaves_no_membrane():
+    """A sketch with a small bore and a hollow over it (CB05): the exact hole must not leave a 0.1 web."""
+    band = trimesh.creation.annulus(r_min=8.45, r_max=11.5, height=5.0, sections=200)
+    band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))  # finger axis Y
+    hollow = trimesh.creation.box((3.0, 4.0, 2.0))
+    hollow.apply_translation((0, 1.0, 9.75))  # from 0.1 over the 8.65 hole, open on the +Y side
+    ref = trimesh.boolean.difference([band, hollow], engine="manifold")
+    part, m = _build(ref, {"open_back": False}, id_mm=17.3)
+    for y in (-0.5, 0.0, 0.8, 1.6):
+        hits = part.shape.ray_cast((0.0, y, 0.0), (0.0, y, 12.0))
+        wall = (hits[1].distance - hits[0].distance) * 12.0
+        assert wall > S.MIN_WALL_MM - 0.05, (y, wall)
+    assert abs(np.hypot(m.vertices[:, 0], m.vertices[:, 2]).min() - 8.65) < 0.005
+
+
 def test_guards_reject_a_figure_in_pieces():
     """CADLIB-22: two loose bodies are not one figure, even when the sketch is open (no volume to compare)."""
     a, b = trimesh.creation.box((2, 2, 2)), trimesh.creation.box((2, 2, 2))
