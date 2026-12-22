@@ -41,3 +41,5 @@ Independent judge, first round: NOT the same piece (beak; ear granulation also w
 Independent judge, second round: NOT the same piece (beak); outline, ear shape and eye stones judged same.
 Third round: beak rebuilt as one swept hook, ropes, ears and finish redone; not judged yet.
 Independent judge, third round: NOT the same piece (outer scales); no element judged wrong; outline, ears, grains, brow and tabs judged same or slightly weaker.
+
+Third round re-read on the workshop card (agent/JUDGE.md), three fresh readers: SAME PIECE, 3 of 3, no element graded wrong by any of them. Weak: the scale rows outside the right eye (gaps and broken arcs), the eye collets (thick rounded cups, not a thin cut edge), flat scale faces. Earlier yes/no verdicts no longer count. The readers saw the banded agates as inlaid bodies and the recesses as flat black, not the satin patina of the sheet; the files name the eyes as two onyx cabochons.
