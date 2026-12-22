@@ -1450,6 +1450,9 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     builder: the job escalates (never improvises)."""
     t0 = time.time()
     d = as_dict(intent)
+    from cad.bracelets import planner as bracelet_planner
+    if bracelet_planner.is_bracelet(d):
+        return bracelet_planner.build(d)
     karat = int(karat or d.get("karat") or 18)
     els = {e["name"]: e for e in d["elements"]}
     report: list = []

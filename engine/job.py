@@ -41,8 +41,8 @@ Steps (PLAN.md §2), each calling the module that owns it; nothing here re-imple
 Non-ring pieces (#208, engine/nonring.py) replace steps 6-9: cast_part (the cast part out of the whole-photo AI mesh
 at real size: one earring of the pair, the bought chain or ear wire stripped, a bracelet loop scaled to the ordered
 length) → repair → trim (to the part's hull) → symmetry → findings (pendant.make_pendant, earring.make_earring with
-the pair, a bracelet's bought chain and clasp; tennis/line bracelets: bracelet.line_bracelet) → seats. No bore, no
-shank; the size is optional ({'length_mm': L} or {'wrist_mm': W} for bracelets; a ring size is ignored).
+the pair) → seats. No bore, no shank. Bracelets are built as CAD from the reading alone (engine/cad/bracelets: no
+sketch, no Tripo credit); the size is optional ({'length_mm': L}, {'wrist_mm': W} or {'inner_mm': D}).
 
 A photo that fails the gate ends the job with status `declined` and `requests`: what to upload next, in plain
 language. That is the only decline; nothing later declines for design complexity. When several photos are given,
@@ -89,7 +89,7 @@ FIGURE_GOAL_MIN_MM = 11.0  # the scaled bore stays inside shank.RING_ID_RANGE (1
 PHOTO_BORE_ROUND, PHOTO_BORE_FILL, PHOTO_BORE_MIN = 0.7, 0.8, 0.3
 TRIPO_CREDITS = 40      # one v3.1 detailed-geometry generation (Phase 0)
 GOLD_COLOURS = ('yellow', 'rose', 'white')
-NON_RING_SIZE_KEYS = ('length_mm', 'wrist_mm')  # bracelets: the ordered length or the wrist; pendants, earrings: none
+NON_RING_SIZE_KEYS = ('length_mm', 'wrist_mm', 'inner_mm')  # bracelets: length, wrist or inner diameter
 
 
 def module(name):
@@ -1703,32 +1703,19 @@ def step_findings(mesh, spec, rec, karat):
     return (S.manifold_to_trimesh(metal), bought), rep | {'bought': bought}
 
 
-def step_line_bracelet(spec, rec, karat):
-    N, S = _need('nonring', '#208'), _need('seats', 'main')
-    metal, bought, rep = N.line_bracelet(spec, rec, int(karat.rstrip('k')))
-    return (S.manifold_to_trimesh(metal), bought), rep
-
-
 def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, ring_size=None,
                       pre=None):
-    """Steps 6-9 for pendants, necklaces, earrings and bracelets (#208): the cast part out of the whole-photo AI
+    """Steps 6-9 for pendants, necklaces and earrings (#208): the cast part out of the whole-photo AI
     mesh at real size (engine/nonring.py), repaired at full resolution and trimmed to its hull, symmetry, then the
-    category's findings (Phase 4 builders) and the stone rows. Tennis and line bracelets are rebuilt as standard
-    links. No bore, no shank. Returns (mesh, gems, stone_rows, bought, seat_settings)."""
-    N = _need('nonring', '#208')
-    ai_form = None  # what finish polishes (#312): the cast part's Tripo skin; a line bracelet is all standard links
-    if N.is_line_bracelet(spec):
-        mesh, bought = steps.run('findings', step_line_bracelet, spec, rec, karat, module_name='bracelet')
-        keep('findings', mesh)
-    else:
-        cp = steps.run('cast_part', step_cast_part, mesh, spec, rec, module_name='nonring')
-        mesh = keep('repair', steps.run('repair', step_repair_part, cp, floor, module_name='nonring'))
-        mesh = keep('trim', steps.run('trim', step_trim, mesh, cp.hull, module_name='nonring'))
-        mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, False, required=False,
-                                          module_name='symmetry') or mesh)
-        ai_form = mesh
-        mesh, bought = steps.run('findings', step_findings, mesh, spec, rec, karat, module_name='nonring')
-        keep('findings', mesh)
+    category's findings (Phase 4 builders) and the stone rows. No bore, no shank. Returns (mesh, gems, stone_rows, bought, seat_settings)."""
+    cp = steps.run('cast_part', step_cast_part, mesh, spec, rec, module_name='nonring')
+    mesh = keep('repair', steps.run('repair', step_repair_part, cp, floor, module_name='nonring'))
+    mesh = keep('trim', steps.run('trim', step_trim, mesh, cp.hull, module_name='nonring'))
+    mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, False, required=False,
+                                      module_name='symmetry') or mesh)
+    ai_form = mesh  # what finish polishes (#312): the cast part's Tripo skin
+    mesh, bought = steps.run('findings', step_findings, mesh, spec, rec, karat, module_name='nonring')
+    keep('findings', mesh)
     mesh, gems, rows, _centre, seat_settings = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
                                                                cut_seats, karat, ring_size, pre)
     mesh = keep('finish', steps.run('finish', step_finish, mesh, ai_form, spec, gems, required=False,
@@ -2060,17 +2047,27 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         colour = gold_colour or (spec.metal.colour if spec is not None and spec.metal.colour in GOLD_COLOURS
                                  else 'yellow')
         report['order']['gold_colour'] = colour
-        if cad and cad_only and non_ring:  # the CAD path builds rings only: no mesh-path piece under cad_only
+        bracelet = non_ring and spec.piece.category == 'bracelet'  # CAD from the reading: cad/bracelets
+        if cad and cad_only and non_ring and not bracelet:  # no CAD path: no mesh-path piece under cad_only
             report['cad_escalation'] = {'step': 'cad_intent', 'why': f'no CAD path for a {spec.piece.category}',
                                         'to': 'none (cad_only)'}
             raise RuntimeError(f'full CAD failed (cad_only: no mesh fallback): {report["cad_escalation"]}')
         cad = cad and not non_ring
         mesh = None
-        if not (cad and intent is not None and not glbs):  # a recorded intent needs no sketch: 0 credits
+        if not (bracelet or (cad and intent is not None and not glbs)):  # neither needs a sketch: 0 credits
             mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
                              module_name='tripo_generate')
         gems, stone_rows, bought, inlay_solids = [], [], [], []
-        if non_ring:
+        bodies = 1  # separate cast bodies the delivered STL holds
+        if bracelet:
+            from cad.bracelets import jobstep
+            mesh, gems, bought, bodies, grading = steps.run('findings', jobstep.step_bracelet, spec, ring_size,
+                                                            int(karat.rstrip('k')), module_name='cad.bracelets')
+            steps.run('quality', jobstep.step_quality, grading, module_name='cad.quality')
+            stone_rows, seat_settings = cad_stone_rows(gems, stones), []
+            keep('findings', mesh)
+            report['construction'] = 'full_cad'
+        elif non_ring:
             mesh, gems, stone_rows, bought, seat_settings = non_ring_geometry(steps, keep, mesh, spec, rec, stones,
                                                                               stone_type, cut_seats, karat, floor,
                                                                               ring_size, (pre, mask))
@@ -2093,7 +2090,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                 mesh, gems, stone_rows, inlay_solids, seat_settings = ring_geometry(
                     steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, target_id, shank_mode,
                     regions, parts, pre, mask, photo, ring_size)
-        if not cad:  # a CAD ring's surfaces are its intent's (crisp edges, flowing skins), not a displacement
+        if not (cad or bracelet):  # a CAD piece's surfaces are its intent's (crisp edges, flowing skins), not a displacement
             mesh = keep('texture', steps.run('texture', step_texture, mesh, spec, target_id, gems, inlay_solids,
                                              required=False, module_name='texture') or mesh)
         if detail_reading and not non_ring:  # last of the surface detail: the texture's displacement never moves the
@@ -2102,7 +2099,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                                                  target_id, bool(inlay_solids), required=False,
                                                  module_name='fine_detail') or mesh)
         light = steps.run('weigh', step_weigh, mesh, karat, weight_version, required=False, module_name='weight') \
-            if cad else steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
+            if cad or bracelet else steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
                                   required=False, module_name='lighten')
         grams = None
         if light is not None:
@@ -2118,7 +2115,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         if cad:  # track G: lumpy or soft surfaces, floating or missing stones, sub-floor gauges -> escalate, never deliver
             steps.run('quality', step_quality, mesh, gems, karat, cad_info, cast, required=False,
                       module_name='cad.quality')
-        if cad:  # a CAD ring is in the export convention already: no pose guess (a spiral has no head to find);
+        if cad or bracelet:  # a CAD piece is in the export convention already: no pose guess (a spiral has no head to find);
             # its seats are exactly its placements (graded by the quality gate: floating, missing seats), so the
             # render does not guess seats off the mesh (W1's spiral back bars read as 3 empty seats)
             render_kwargs = {**(render_kwargs or {}), 'conventional': True, 'seats': []}
@@ -2133,7 +2130,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                                 required=False, module_name='render')
         weights = grams[karat] if grams else None
         metal, metal_note = metal_key(karat, colour)
-        meta = {'design': design, 'metal': metal, 'inner_diameter_mm': target_id,
+        meta = {'design': design, 'metal': metal, 'inner_diameter_mm': target_id, 'bodies': bodies,
                 # the canonical frame (pipeline.canonicalise): the finger hole is on +Y through the origin;
                 # a non-ring piece has none
                 'finger_hole': None if non_ring else {'id_mm': target_id, 'center': (0.0, 0.0, 0.0),
@@ -2159,7 +2156,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         integ = next((r['report'].get('stl_integrity') for r in reversed(steps.records)
                       if r['step'] == 'export' and isinstance(r.get('report'), dict)), None)
         solid = bool(integ.get('clean')) if isinstance(integ, dict) and integ else False
-        report['output'] = {'solid': solid, 'stl_integrity': integ, 'volume_mm3': round(float(_manifold(mesh).volume()), 3) if solid else None,
+        report['output'] = {'solid': solid, 'bodies': bodies, 'stl_integrity': integ, 'volume_mm3': round(float(_manifold(mesh).volume()), 3) if solid else None,
                             'extents_mm': np.round(mesh.extents, 3).tolist(), 'faces': len(mesh.faces),
                             'grams': grams, 'castability': cast.get('verdict') if cast else None,
                             'renders': [str(Path(p).relative_to(job_dir)) for p in renders or []],

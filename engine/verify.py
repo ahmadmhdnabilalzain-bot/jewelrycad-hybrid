@@ -474,14 +474,14 @@ def check_watertight(v: JobView, **_):
         topo = E.stl_topology(v.stl_path())
     except Unverifiable:  # a caller's mesh with no file written (tests, in-memory checks)
         topo = E.stl_topology(m)
-    why = E.stl_ok(topo)
+    why = E.stl_ok(topo, E.STL_INTEGRITY | {'bodies': v.output.get('bodies', 1)})
     data['stl_topology'] = topo
     claimed = v.output.get('solid')
     if claimed is not None and bool(claimed) != (not why):
         return FAIL, (f"the job reported solid={claimed} but the delivered STL reads "
                       f"{'clean' if not why else '; '.join(why)}"), data
     if why:
-        return FAIL, 'the delivered STL is not one clean closed solid: ' + '; '.join(why), data
+        return FAIL, 'the delivered STL is not a clean closed solid: ' + '; '.join(why), data
     if not m.is_watertight:
         return FAIL, 'the delivered STL is not watertight', data
     if not m.is_winding_consistent or m.volume <= 0:

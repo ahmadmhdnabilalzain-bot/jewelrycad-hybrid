@@ -624,7 +624,7 @@ def stl_ok(topo: dict, rules: dict = STL_INTEGRITY) -> list:
     return why
 
 
-def clean_for_stl(mesh, bore=None, rounds=4):
+def clean_for_stl(mesh, bore=None, rounds=4, bodies=1):
     """The delivered mesh made clean as a reader welds it. Each round snap-welds and flips the needles; when the
     welded mesh still pinches, the unwelded one (index-manifold, as manifold3d needs it) is sealed (seal_pinches)
     and the round repeats. Returns (mesh, report); the volume changes only by the seal's rods."""
@@ -634,7 +634,7 @@ def clean_for_stl(mesh, bore=None, rounds=4):
         rep['rounds'] += 1
         out, fl = flip_needles(snap_weld(mesh))
         rep['flips'] += fl
-        if not stl_ok(stl_topology(out)) or not len(pinch_edges(mesh)) or _manifold(mesh).status() != \
+        if not stl_ok(stl_topology(out), STL_INTEGRITY | {'bodies': bodies}) or not len(pinch_edges(mesh)) or _manifold(mesh).status() != \
                 manifold3d.Error.NoError:
             break
         sealed, rods = seal_pinches(mesh, bore=bore)
@@ -987,7 +987,7 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     # an upstream decimation can leave two sheets meeting on a bare edge (#209); on the finger hole's wall they are
     # opened. Then the mesh is cleaned as a reader will weld it (needles flipped, near-coincident corners welded),
     # so the STL reads back as the closed solid the job reports (Phase 0 step 0.4, EXPORT_INTEGRITY.md)
-    metal_mesh, cleaning = clean_for_stl(metal_mesh, bore=meta.get('finger_hole'))
+    metal_mesh, cleaning = clean_for_stl(metal_mesh, bore=meta.get('finger_hole'), bodies=meta.get('bodies', 1))
     if cleaning['rods']:
         meta['pinch_rods'] = cleaning['rods']
     report = metal_report(metal_mesh, meta)
@@ -1015,7 +1015,7 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     assert mb <= MESH['file_size_cap_mb'], f'metal STL {mb:.1f} MB over the cap'
     # the delivered file, read back: what the job reports about the metal is what the factory opens
     integ = stl_topology(out['stl'])
-    why = stl_ok(integ)
+    why = stl_ok(integ, STL_INTEGRITY | {'bodies': meta.get('bodies', 1)})
     report['watertight'] = not why
     report['watertight_source'] = 'the written STL read back (export.stl_topology)'
     report['bodies'] = integ['bodies']
