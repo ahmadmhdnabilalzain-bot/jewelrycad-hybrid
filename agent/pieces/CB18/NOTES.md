@@ -6,5 +6,5 @@
 - Printers: only the wax printers in the table say yes (Solidscape S300, ProJet MJP 2500W, Flashforge WaxJet 530); all seven resin printers say no, the groove bottoms are too narrow for them. All ten casting machines say yes, but the table does not test grooves for them: cast one circle first, thin investment between the coils can break off.
 - At the bench: grooves are about 0.21 mm deep and polishing takes 0.1 to 0.15 mm, so they survive only a light finish. Soft brush or short, fine barrel finish; no felt or hard wheel, no cutting compound, no long tumbling on the rope. Mirror-polish only the band inside the top circle.
 - After casting: blacken the groove bottoms, rub the coils bright. 18k gold hardly blackens in the solution used for silver, so the workshop must choose its own way; the sheet also shows the pair as cast, not blackened.
-- Judged, round 4 (by hand): 1 of 3 say same piece; the others: top ring lining too thin and short, rope too sharp. Lightweight casts harder: many small feeders and thick-to-thin steps are noted, none severe.
+- Judged, round 4, by the card (agent/JUDGE.md): same piece, 3 of 3 readers, nothing WRONG; weakest: rope lines, lining. Still castable on fca4d8e's checks (standard). Stopped here.
 - Rebuild: `python agent/pieces/CB18/build.py <photo> <out>` (local, not in git).
