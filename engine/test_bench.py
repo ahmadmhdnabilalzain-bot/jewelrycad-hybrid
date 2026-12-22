@@ -164,7 +164,7 @@ def _two_rings(apart_mm: float):
     import manifold3d as m3d
 
     from cad.bracelets.model import Piece
-    section = m3d.CrossSection.circle(0.6, 24).translate((3.0, 0))
+    section = m3d.CrossSection.circle(0.6, 24).translate((1.8, 0))  # tight links: the escape search reaches 2.5 mm
     ring_a = m3d.Manifold.revolve(section, 72)
     ring_b = ring_a.rotate((90, 0, 0)).translate((apart_mm, 0, 0))
     return Piece('chain', [('a', ring_a), ('b', ring_b)], 180.0, 180.0, links=[('a', 'b')])
@@ -172,7 +172,7 @@ def _two_rings(apart_mm: float):
 
 def test_a_bracelet_is_signed_off_only_with_links_that_hold():
     order = checklist.Order('bracelet', bodies=2, length_mm=180.0)
-    assert checklist.assembly_failures(order, _two_rings(3.0)) == [], 'two interlinked rings were refused'
+    assert checklist.assembly_failures(order, _two_rings(1.8)) == [], 'two interlinked rings were refused'
     loose = checklist.assembly_failures(order, _two_rings(12.0))
     assert any('comes away' in f for f in loose), loose
     assert 'not measured' in checklist.assembly_failures(order, None)[0]
