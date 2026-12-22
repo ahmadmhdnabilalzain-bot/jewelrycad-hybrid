@@ -206,6 +206,10 @@ much as well: the last five CB06 fields were passed or graded WEAK. The bands we
 side wall was refused for bare metal and small stones and fails on size spread alone: a field to try the bare metal measure on,
 not done. CB21 was passed by readers and failed, with stones from another detector: not counted.
 
+**CB06 gives the bare metal measure no second piece.** Its photo has 4.8 px a bead where 6 are needed, so every field reads
+NOT READ, the side wall among them. The band still rests on one piece. Bead width there, from beads 3.5 to 6.5 px wide
+(about 25 % uncertain), failed the forehead at 1.41 although its readers passed it: do not judge beads from under 6 px.
+
 **What else it does not see.** The row bands rest on drawn fields alone. In one round the back petals alone fail (1.52 times
 the stones) while the petals as a whole pass: compare the element a reader would name.
 
