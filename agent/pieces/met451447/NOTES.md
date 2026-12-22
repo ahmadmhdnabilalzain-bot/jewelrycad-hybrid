@@ -21,6 +21,12 @@ Judge pictures: `bench.judging.pack(photo, build.build(photo), folder)`; rules i
 
 ## Next
 
+**Standard sign-off PASSED, 2026-12-22 21:51 UTC (sign_off.json): castable, no failing line.** 304.5 g in 18k, 4.26 M faces,
+40 minutes, peak 13.9 GB. Printers: Solidscape S300, MJP 2500W, FlashForge WJ530 (wax; no resin printer). Casters: 7 of 10.
+Notes on the sheet: 15 thin patches under the engine floor, 22 masses need their own feeder, smallest gap 0.28 mm (rule
+0.3). Judge round 3 (3 of 3) is recorded in sign_off.json. Run on the castings saved from these scripts. sheet.jpg is the
+judged picture A. Open: the lightweight version, or the tool's reason why none is safe.
+
 **Judge round 3, 2026-12-22: 3 of 3 "same piece" (passes), on the shape with the rear collar overlap fixed.** It replaces
 round 2 for this shape. No element WRONG, MISSING or EXTRA. WEAK in several readings: dome ribs are flat dotted bands
 without raised wire edges, dome rims fine and faint, groove wires smooth, cups read as rings, pin ornament shallow.
