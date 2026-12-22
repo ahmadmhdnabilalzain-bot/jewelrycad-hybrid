@@ -194,12 +194,14 @@ def _weld(V, F, tol):
 
 
 def _split(V, F):
-    """The shells of a surface, without the arrays trimesh keeps from finding them: a trimesh is part of a reference cycle,
-    so those stay in memory until Python's collector happens to run, 0.7 GB for each split of 1.6 M faces and four splits
-    in one reading. The mesh is made here, so no caller's mesh loses its cache."""
+    """The shells of a surface, without the arrays trimesh keeps from finding them: a trimesh is part
+    of a reference cycle, so those stay in memory until Python's collector happens to run, 0.7 GB for each split of
+    1.6 M faces and four splits in one reading. The mesh is made here, so no caller's mesh loses its cache."""
     import trimesh
     whole = trimesh.Trimesh(V, F, process=False)
-    shells = whole.split(only_watertight=False)
+    adjacency = whole.face_adjacency
+    whole._cache.clear()
+    shells = whole.split(only_watertight=False, adjacency=adjacency)
     for mesh in (whole, *shells):
         mesh._cache.clear()
     return shells

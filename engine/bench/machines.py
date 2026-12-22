@@ -132,7 +132,8 @@ def _all_grooves(metal, first=None, min_area=castability.MIN_PATCH_AREA) -> list
     file was a yes and a no on seven printers. first: the thickness field already measured (seed 0).
     The metal is read once and only its skin is sampled: a whole `castability.analyse` for each sampling read a pave ring
     of 1.6 M faces three times over, and measured walls and flow that nobody asked for."""
-    found, bodies = [], castability.solid_bodies(metal.triangles)
+    # not metal.triangles, which the mesh would keep: 0.14 GB that is needed only here
+    found, bodies = [], castability.solid_bodies(metal.vertices.view(np.ndarray)[metal.faces])
     for seed in range(SEEDS):
         field = first if seed == 0 and first is not None else castability.skin_samples(bodies, seed=seed)[0]
         width, cosine = _outside_widths(field)

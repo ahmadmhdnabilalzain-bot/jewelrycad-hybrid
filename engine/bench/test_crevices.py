@@ -1,9 +1,13 @@
 """python bench/test_crevices.py (from engine/)"""
+import gc
 import sys
+import time
+import tracemalloc
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import castability
 import detail_metrics
 import export
 import manifold3d as m3d
@@ -65,6 +69,51 @@ def test_the_stone_and_its_way_in_stay_free():
     metal = seats.trimesh_to_manifold(metal)
     assert (metal ^ body).volume() < 1e-6
     assert (metal ^ body.translate((0, 0, .5))).volume() < 1e-6
+
+
+def _seated_plate(across: int):
+    """A plate with a square of round seats, 2,400 faces each: the size of a pave without the wait of building one."""
+    seat = m3d.Manifold.sphere(.5, 96)
+    places = 1.5 * (np.arange(across) - (across - 1) / 2)
+    seats_cut = m3d.Manifold.batch_boolean([seat.translate((x, y, 1)) for x in places for y in places], m3d.OpType.Add)
+    return seats.manifold_to_trimesh(m3d.Manifold.cube((1.5 * across + 1, 1.5 * across + 1, 2), True) - seats_cut)
+
+
+def test_reading_a_large_piece_leaves_no_work_arrays_in_memory():
+    """Bytes for each face, counted by Python and so the same on every machine. Before, 504 stayed after a reading and 719
+    were held at once; three readings a search, on 2 M faces, ended a pave at 8 GB."""
+    triangles = _seated_plate(8).triangles
+    gc.collect()
+    tracemalloc.start()
+    try:
+        castability.prepare(triangles, 1.0)
+        left, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert left < 150 * len(triangles) and peak < 650 * len(triangles), (left / len(triangles), peak / len(triangles))
+
+
+def test_a_search_costs_less_than_two_casting_checks():
+    """The clock against the same machine's own `analyse`. Before, every search ran it three times: 2.8 to 3.2 times as
+    long; now 1.2."""
+    plate = _seated_plate(8)
+    start = time.perf_counter()
+    castability.analyse(plate.triangles, kind=ORDER.kind, scale=1.0)
+    one = time.perf_counter() - start
+    start = time.perf_counter()
+    assert machines.too_fine(plate, ORDER, LIMIT) == []
+    search = time.perf_counter() - start
+    assert search < 2 * one, (search, one)
+
+
+def test_a_search_finds_what_three_whole_checks_find():
+    """`too_fine` samples the skin alone; the field of the whole casting check gives the same grooves, seed by seed."""
+    metal = seats.manifold_to_trimesh(_plate_with_beads(.05))
+    bodies = castability.solid_bodies(metal.triangles)
+    for seed in range(machines.SEEDS):
+        whole = castability.analyse(metal.triangles, kind=ORDER.kind, scale=1.0, seed=seed)[1]
+        skin = castability.skin_samples(bodies, seed=seed)[0]
+        assert all(np.array_equal(whole[k], skin[k]) for k in 'PNLSA'), seed
 
 
 if __name__ == '__main__':
