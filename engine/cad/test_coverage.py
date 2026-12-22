@@ -62,8 +62,18 @@ def test_shapes_with_no_builder_are_named():
 
 
 def test_two_fields_on_one_strip_of_band_are_a_gap():
+    stone = lambda group, x: I.StoneIntent("round", (1.0,), (x, 0.0, 0.0), (0.0, 0.0, 1.0), "pave", "shank", group)
+    rows = [{"asked": 1, "shape": "round", "role": "accent"}, {"asked": 1, "shape": "round", "role": "melee"}]
+    gaps = coverage.clash_gaps([stone(0, 0.0), stone(1, 0.5)], rows)
+    assert [(m["key"], "on top of stones[0]" in m["why"]) for m in gaps] == [("stones[1]", True)], gaps
+    assert not coverage.clash_gaps([stone(0, 0.0), stone(1, 1.2)], rows)
+
+
+def test_the_mermaid_fields_share_the_band():
     it = I.design_intent(D.from_dict(READINGS["mermaid"]["spec"]), id_mm=ID)
-    assert any(m["key"] == "stones[2]" and "on top of stones[1]" in m["why"] for m in it.missing), it.missing
+    laid = {c["group"]: (c["laid"], c["asked"]) for c in it.counts}
+    assert laid[1] == (30, 30) and laid[2] == (120, 120), laid
+    assert not coverage.clash_gaps(it.stones, it.counts), coverage.clash_gaps(it.stones, it.counts)
 
 
 def test_a_figure_and_a_centre_stone_are_both_kept():
