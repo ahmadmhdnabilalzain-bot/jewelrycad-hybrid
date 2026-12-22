@@ -2,15 +2,15 @@
  "castable": true,
  "failing": [],
  "notes": [
-  "casting: flow: 3 masses need their own feeder (0 severe)"
+  "casting: flow: 5 masses need their own feeder (0 severe)"
  ],
- "grams": 12.965,
+ "grams": 13.039,
  "findings": [],
  "remarks": [],
- "faces": 825838,
+ "faces": 841592,
  "size_mm": [
   22.53,
-  15.52,
+  15.37,
   21.63
  ],
  "stone_plan": {
@@ -30,50 +30,62 @@
  "machines": {
   "measures": {
    "wall": {
-    "mm": 1.575,
+    "mm": 0.848,
     "at": [
-     0.1,
-     -5.64,
-     10.3
+     -0.04,
+     -5.96,
+     9.05
     ]
    },
    "wire": {
-    "mm": 1.374,
+    "mm": 1.382,
     "at": [
-     -0.03,
-     -6.91,
-     9.06
+     -0.44,
+     -7.22,
+     10.33
     ]
    },
    "gap": {
-    "mm": 0.16,
+    "mm": 0.147,
     "at": [
-     3.61,
-     2.54,
-     10.8
+     2.05,
+     -0.35,
+     10.69
     ]
    },
    "detail": {
-    "mm": 0.133,
+    "mm": 0.153,
     "at": [
-     -2.86,
-     1.6,
-     10.78
+     1.54,
+     -3.06,
+     10.82
     ]
    },
    "spot": {
-    "mm": 0.263,
+    "mm": 0.396,
     "at": [
-     3.5,
-     -1.05,
+     0.6,
+     -3.37,
      10.87
     ]
    },
    "size_mm": [
     22.53,
-    15.52,
+    15.37,
     21.63
-   ]
+   ],
+   "cut": {
+    "mm": 0.15,
+    "at": [
+     1.48,
+     -2.71,
+     10.7
+    ],
+    "open_deg": 61,
+    "surface_mm": 0.272,
+    "depth_mm": 0.249
+   },
+   "unmeasured_cuts": []
   },
   "printers": {
    "asiga_max_x27": {
@@ -81,7 +93,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_pro4k": {
@@ -89,7 +101,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form4": {
@@ -97,19 +109,19 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form3": {
     "answer": "no",
     "why": [
-     "detail 0.13 mm at [-2.86, 1.6, 10.78] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+     "gap 0.15 mm at [2.05, -0.35, 10.69] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+     "detail 0.15 mm at [1.54, -3.06, 10.82] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+     "V cut 0.15 mm wide at half its depth (0.27 mm at the surface, 61 degrees open) at [1.48, -2.71, 10.7] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
     ],
-    "risks": [
-     "a small spot 0.26 mm at [3.5, -1.05, 10.87] is under 0.3 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "dws_xfab": {
@@ -117,35 +129,31 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "solidscape_s300": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "casting: a small spot 0.26 mm at [3.5, -1.05, 10.87] is under 0.3 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "mjp_2500w": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "casting: a small spot 0.26 mm at [3.5, -1.05, 10.87] is under 0.3 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_max2_62": {
@@ -153,7 +161,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "b9_core_xl": {
@@ -161,21 +169,19 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "flashforge_wj530": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "casting: a small spot 0.26 mm at [3.5, -1.05, 10.87] is under 0.3 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    }
   },
@@ -188,18 +194,14 @@
    "wax": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "a small spot 0.26 mm at [3.5, -1.05, 10.87] is under 0.3 mm: a short pin, a tip or a sharp edge"
-    ]
+    "risks": []
    }
   },
   "casters": {
    "indutherm_vc500": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "wax pattern: a small spot 0.26 mm at [3.5, -1.05, 10.87] is under 0.3 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "no maker figure for the thinnest section it fills"
     ],
@@ -209,9 +211,7 @@
    "schultheiss_vpc100": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "wax pattern: a small spot 0.26 mm at [3.5, -1.05, 10.87] is under 0.3 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "no maker figure for the thinnest section it fills"
     ],
@@ -221,9 +221,7 @@
    "topcast_tvc5d": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "wax pattern: a small spot 0.26 mm at [3.5, -1.05, 10.87] is under 0.3 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "no maker figure for the thinnest section it fills"
     ],
@@ -233,9 +231,7 @@
    "galloni_g5": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "wax pattern: a small spot 0.26 mm at [3.5, -1.05, 10.87] is under 0.3 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "flask size not fully published",
      "no maker figure for the thinnest section it fills"
@@ -246,9 +242,7 @@
    "yasui_k2": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "wax pattern: a small spot 0.26 mm at [3.5, -1.05, 10.87] is under 0.3 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "no maker figure for the thinnest section it fills"
     ],
@@ -258,9 +252,7 @@
    "italimpianti_fim10": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "wax pattern: a small spot 0.26 mm at [3.5, -1.05, 10.87] is under 0.3 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "flask size not fully published",
      "no maker figure for the thinnest section it fills"
@@ -271,9 +263,7 @@
    "neutec_j2r": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "wax pattern: a small spot 0.26 mm at [3.5, -1.05, 10.87] is under 0.3 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "no maker figure for the thinnest section it fills"
     ],
@@ -283,9 +273,7 @@
    "alexmakina_vacuum": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "wax pattern: a small spot 0.26 mm at [3.5, -1.05, 10.87] is under 0.3 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "no maker figure for the thinnest section it fills"
     ],
@@ -295,9 +283,7 @@
    "hasung_vpc": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "wax pattern: a small spot 0.26 mm at [3.5, -1.05, 10.87] is under 0.3 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "no maker figure for the thinnest section it fills"
     ],
@@ -307,9 +293,7 @@
    "superbmelt_dm2": {
     "answer": "yes",
     "why": [],
-    "risks": [
-     "wax pattern: a small spot 0.26 mm at [3.5, -1.05, 10.87] is under 0.3 mm: a short pin, a tip or a sharp edge"
-    ],
+    "risks": [],
     "unknown": [
      "no maker figure for the thinnest section it fills"
     ],
@@ -319,32 +303,32 @@
   }
  },
  "weight": {
-  "cast_g": 12.965,
+  "cast_g": 13.039,
   "stones_g": 0.0,
-  "total_g": 12.965,
-  "polished_g": 12.673,
+  "total_g": 13.039,
+  "polished_g": 12.746,
   "polished_g_range": [
-   12.576,
-   12.771
+   12.648,
+   12.843
   ],
   "melt_g": [
-   25.93,
-   28.523
+   26.078,
+   28.686
   ]
  },
  "lightweight": {
   "castable": true,
   "failing": [],
   "notes": [
-   "casting: flow: 2 masses need their own feeder (0 severe)"
+   "casting: flow: 5 masses need their own feeder (0 severe)"
   ],
-  "grams": 11.974,
+  "grams": 12.345,
   "findings": [],
   "remarks": [],
-  "faces": 834970,
+  "faces": 828698,
   "size_mm": [
    22.53,
-   15.52,
+   15.37,
    21.63
   ],
   "stone_plan": {
@@ -364,50 +348,62 @@
   "machines": {
    "measures": {
     "wall": {
-     "mm": 0.825,
+     "mm": 1.035,
      "at": [
-      0.01,
-      -6.0,
-      9.06
+      0.18,
+      -1.43,
+      9.62
      ]
     },
     "wire": {
      "mm": 1.045,
      "at": [
-      -0.28,
-      3.03,
+      -0.21,
+      2.99,
       9.62
      ]
     },
     "gap": {
-     "mm": 0.151,
+     "mm": 0.142,
      "at": [
-      3.2,
-      2.6,
-      10.8
+      1.91,
+      -0.18,
+      10.69
      ]
     },
     "detail": {
-     "mm": 0.137,
+     "mm": 0.13,
      "at": [
-      2.58,
-      2.37,
-      10.76
+      -0.86,
+      -3.5,
+      10.78
      ]
     },
     "spot": {
-     "mm": 0.379,
+     "mm": 0.243,
      "at": [
-      2.14,
-      -0.75,
-      10.89
+      3.49,
+      -1.05,
+      10.86
      ]
     },
     "size_mm": [
      22.53,
-     15.52,
+     15.37,
      21.63
-    ]
+    ],
+    "cut": {
+     "mm": 0.15,
+     "at": [
+      1.48,
+      -2.71,
+      10.7
+     ],
+     "open_deg": 61,
+     "surface_mm": 0.272,
+     "depth_mm": 0.249
+    },
+    "unmeasured_cuts": []
    },
    "printers": {
     "asiga_max_x27": {
@@ -415,7 +411,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "asiga_pro4k": {
@@ -423,7 +419,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "formlabs_form4": {
@@ -431,18 +427,21 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "formlabs_form3": {
      "answer": "no",
      "why": [
-      "gap 0.15 mm at [3.2, 2.6, 10.8] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
-      "detail 0.14 mm at [2.58, 2.37, 10.76] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+      "gap 0.14 mm at [1.91, -0.18, 10.69] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+      "detail 0.13 mm at [-0.86, -3.5, 10.78] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+      "V cut 0.15 mm wide at half its depth (0.27 mm at the surface, 61 degrees open) at [1.48, -2.71, 10.7] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
      ],
-     "risks": [],
+     "risks": [
+      "a small spot 0.24 mm at [3.49, -1.05, 10.86] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "dws_xfab": {
@@ -450,31 +449,35 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "solidscape_s300": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "casting: a small spot 0.24 mm at [3.49, -1.05, 10.86] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured",
       "no maker figure for the smallest wall",
       "no maker figure for the smallest wire",
       "no maker figure for the smallest gap",
-      "no maker figure for the smallest detail"
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "mjp_2500w": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "casting: a small spot 0.24 mm at [3.49, -1.05, 10.86] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured",
       "no maker figure for the smallest wall",
       "no maker figure for the smallest wire",
       "no maker figure for the smallest gap",
-      "no maker figure for the smallest detail"
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "asiga_max2_62": {
@@ -482,7 +485,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "b9_core_xl": {
@@ -490,19 +493,21 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "flashforge_wj530": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "casting: a small spot 0.24 mm at [3.49, -1.05, 10.86] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured",
       "no maker figure for the smallest wall",
       "no maker figure for the smallest wire",
       "no maker figure for the smallest gap",
-      "no maker figure for the smallest detail"
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     }
    },
@@ -515,14 +520,18 @@
     "wax": {
      "answer": "yes",
      "why": [],
-     "risks": []
+     "risks": [
+      "a small spot 0.24 mm at [3.49, -1.05, 10.86] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ]
     }
    },
    "casters": {
     "indutherm_vc500": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: a small spot 0.24 mm at [3.49, -1.05, 10.86] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -532,7 +541,9 @@
     "schultheiss_vpc100": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: a small spot 0.24 mm at [3.49, -1.05, 10.86] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -542,7 +553,9 @@
     "topcast_tvc5d": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: a small spot 0.24 mm at [3.49, -1.05, 10.86] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -552,7 +565,9 @@
     "galloni_g5": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: a small spot 0.24 mm at [3.49, -1.05, 10.86] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
      "unknown": [
       "flask size not fully published",
       "no maker figure for the thinnest section it fills"
@@ -563,7 +578,9 @@
     "yasui_k2": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: a small spot 0.24 mm at [3.49, -1.05, 10.86] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -573,7 +590,9 @@
     "italimpianti_fim10": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: a small spot 0.24 mm at [3.49, -1.05, 10.86] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
      "unknown": [
       "flask size not fully published",
       "no maker figure for the thinnest section it fills"
@@ -584,7 +603,9 @@
     "neutec_j2r": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: a small spot 0.24 mm at [3.49, -1.05, 10.86] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -594,7 +615,9 @@
     "alexmakina_vacuum": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: a small spot 0.24 mm at [3.49, -1.05, 10.86] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -604,7 +627,9 @@
     "hasung_vpc": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: a small spot 0.24 mm at [3.49, -1.05, 10.86] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -614,7 +639,9 @@
     "superbmelt_dm2": {
      "answer": "yes",
      "why": [],
-     "risks": [],
+     "risks": [
+      "wax pattern: a small spot 0.24 mm at [3.49, -1.05, 10.86] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
      ],
@@ -624,23 +651,23 @@
    }
   },
   "weight": {
-   "cast_g": 11.974,
+   "cast_g": 12.345,
    "stones_g": 0.0,
-   "total_g": 11.974,
-   "polished_g": 11.705,
+   "total_g": 12.345,
+   "polished_g": 12.067,
    "polished_g_range": [
-    11.615,
-    11.794
+    11.975,
+    12.16
    ],
    "melt_g": [
-    23.948,
-    26.343
+    24.69,
+    27.159
    ]
   }
  },
  "judged": {
   "same_piece": false,
-  "worst_difference": "The small lower crown lost its fine inner figure and became a plain two-lobed blob.",
+  "worst_difference": "The shoulder is a smooth generic flare into an upright collar, not a sharp ridge sweeping up to the rim with a deep scooped hollow behind it.",
   "by": "by hand, not the product's judge"
  },
  "karat": "18k",
