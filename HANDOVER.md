@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-22 20:08 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-22 20:28 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -76,8 +76,26 @@ Weights of the finished ones, 18k as cast, standard / lightweight in grams:
 Each piece has `agent/pieces/<name>/NOTES.md` and `sign_off.json` (weight, machines, stone plan, findings).
 
 **Why the ten are refused:** the way small stones are packed on curved metal, and animal faces that come out as another
-animal. Tools against both: `bench/stones_on_photo.py` (finds the photo's small stones; step 2 compares our field with
-them), `bench/face.py`, `bench/figure.py`.
+animal. Tools against both: `bench/stones_on_photo.py` (finds the photo's small stones), `bench/stones_compare.py` (lays our
+stones beside them; it judges the layout only, not yet bare gold and beads), `bench/face.py`, `bench/figure.py`.
+
+Last readings by the card of the open pieces, and what is wrong (details and next step under "Next" in each NOTES.md):
+
+| Piece | Readers | The main fault |
+|---|---|---|
+| CB01 panther ring | 1 of 3 | jaw, lip and tail end; not signed yet |
+| CB02 coiled serpent ring | 0 of 3 | stones too few and loose, head too angular, scales flat |
+| CB04 double lion ring | 0 of 3 | the paved plates |
+| CB05 tiger ring | 0 of 3 | muzzle, eye, collar |
+| CB06 skull and snake ring | 1 of 3 | the snake's body down the right side |
+| CB10 openwork pendant | 0 of 3 | stopped after round 7: the photo is too small, a larger one is needed |
+| CB15 enamel head pendant | 1 of 3 | eye and brow |
+| CB16 panther pendant | 1 of 3 | stones on the face, drop bezels; standard castable at 21.59 g, the light one fails its stone count |
+| CB17 panther tassel earrings | 1 of 3 | muzzle and mouth, the plain top links |
+| CB22 double snake cuff | 0 of 3 | scales on the heads, small stone fields |
+| CB23 floral bracelet | 0 of 3 | the loop's opening (partly the photo's lens blur) |
+| Met 450957 ring | 0 of 3 | shoulder beasts, openwork |
+| Met 451447 armlet | 1 of 3, no main fault | corner cups, hinge strips; its sign-off needs too much memory |
 
 **Not proven, say so when asked:**
 - No photo the builders had never seen has been finished within the hour. The rehearsals (brief 22) started at 20:04 UTC today.
@@ -108,13 +126,13 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | Branch `claude/…` | Work now |
 |---|---|
 | `proof-01-general-body` | CB01 |
-| `proof-02-figures` | `stones_on_photo` step 2 |
+| `proof-02-figures` | stones beside the photo: measure bare gold and beads too, calibrate on the refused pieces |
 | `proof-03-bracelets` | CB22 round 3 |
 | `proof-04-pendants` | CB15 round 3, CB16 |
 | `proof-05-earrings` | CB17 next round |
 | `proof-06-necklaces` | Met 451447 |
 | `proof-10-reader-judges` | CB05, the face |
-| `proof-11-housekeeping` | CB04; CB23 needs a fitted lens blur in the comparison pictures |
+| `proof-11-lions` | CB04; CB23 needs a fitted lens blur in the comparison pictures |
 | `proof-13-proof-runner` | signing N5, N6, N7, glbr0031 again; the scoreboard |
 | `proof-16-ring-bands` | CB02, Met 450957 |
 | `proof-17-ring-heads` | CB06 |
@@ -123,7 +141,8 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | `rehearsal-r1`, `-r2`, `-r3` | a fresh session plays the agent on a never-seen ring, pendant, pair of earrings; r3 waits for a free place |
 
 A branch disappears when its pull request is merged and comes back with the next one, so a missing name means "merged, new work not
-pushed yet". `proof-08-relief` now lowers the memory a sign-off needs. Finished: 07, 09, 14, 15.
+pushed yet". `proof-08-relief` now lowers the memory a sign-off needs (2.8 GB in place of 4.6 GB on CB08, same answers).
+Finished: 07, 09, 14, 15.
 
 **If this account is lost,** these are lost with it, because they live only in its cloud sessions:
 - the build scripts of the CB pieces (their notes, weights and lessons are in the repo);
