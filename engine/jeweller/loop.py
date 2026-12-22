@@ -6,6 +6,7 @@ new one at the same bench: its files are its memory, not the talk.
 
     <job>/photo.png, order.json   what the customer gave
     <job>/bench/          the agent's own folder: photo.png, build.py, notes.md, whatever it makes
+    <job>/forms/          rough forms bought for sculpted parts, and what was paid
     <job>/handover/try_N  files, pictures and report of each time it handed over
     <job>/log/talk_N.jsonl   every message, with tokens and dollars so far
     <job>/result.json     how it ended
@@ -21,6 +22,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 from . import handbook
+from .form import Forms
 from .handover import Handover
 from .judge import judge
 from .model import Model, NoAnswer
@@ -32,6 +34,7 @@ class Limits:
     minutes: float = 60
     dollars: float = 25
     turns: int = 400
+    forms: int = 3                               # rough 3D forms it may buy
     talk_tokens: int = 350_000                   # one conversation's length before the agent starts a new one
     talk_bytes: int = 20_000_000                 # the API takes 32 MB a request; pictures add up
     reminders: int = 3                           # times it may stop without handing over
@@ -59,6 +62,7 @@ class Job:
         self.start = clock() - self.state['seconds']
         self.shop = Workshop(self.bench, tuple(hide), sandbox, deadline=time.monotonic() + limits.minutes * 60
                              - self.state['seconds'])
+        self.shop.forms = Forms(self.folder / 'forms', limits.forms)
         asked = {k: v for k, v in order.items() if k in ORDER_FIELDS}
         self.shop.handover = Handover(self.shop, self.folder / 'photo.png', asked, self.folder / 'handover',
                                       lambda *a: judge(self.judging, *a), tries=self.state['tries'])
@@ -101,11 +105,13 @@ class Job:
         self._write('state.json', self.state)
 
     # ---- limits ----
+    def spent(self) -> float:
+        judging = 0 if self.judging is self.model else self.judging.meter.dollars
+        return self.model.meter.dollars + judging + self.shop.forms.dollars
+
     def used(self) -> tuple[float, str]:
         """(share of the tightest limit used, all of it in words)."""
-        minutes, dollars = (self.clock() - self.start) / 60, self.model.meter.dollars
-        if self.judging is not self.model:
-            dollars += self.judging.meter.dollars
+        minutes, dollars = (self.clock() - self.start) / 60, self.spent()
         share = max(minutes / self.limits.minutes, dollars / self.limits.dollars, self.state['turns'] / self.limits.turns)
         return share, (f'[{minutes:.0f} of {self.limits.minutes:.0f} minutes and {100 * share:.0f} % of the whole allowance '
                        f'used' + ('; hand over what you have, then improve it]' if share > HURRY else ']'))
@@ -150,7 +156,7 @@ class Job:
         except NoAnswer as e:
             outcome = {'status': 'not_finished', 'why': str(e)}
         result = {**outcome, 'minutes': round((self.clock() - self.start) / 60, 1),
-                  'dollars': round(self.model.meter.dollars, 2), 'turns': self.state['turns'],
+                  'dollars': round(self.spent(), 2), 'turns': self.state['turns'],
                   'hand_overs': self.shop.handover.tries, 'model': self.model.name, 'limits': asdict(self.limits)}
         self._write('result.json', result)
         return result

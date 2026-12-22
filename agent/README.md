@@ -25,7 +25,8 @@ Photo and order in; `jobs/a1/handover/try_N/` holds the STL, 3DM, spec sheet, pi
 be there. The same command again goes on where a stopped machine was. To find out why something happened, read
 `log/talk_N.jsonl` from the top: every message, with the minute and the dollars.
 
-Settings are listed in `engine/jeweller/model.py`. Not yet known: whether a rented container allows the sandbox
+Settings are listed in `engine/jeweller/model.py`; `TRIPO_API_KEY` lets it buy rough forms for sculpted parts
+(`engine/jeweller/form.py`), which stay in the job folder. Not yet known: whether a rented container allows the sandbox
 (`machine` tells); if it does not, the agent does not run there.
 
 **It is not switched on.** Until the exam is passed no API agent runs and no machine is rented. Until then the work

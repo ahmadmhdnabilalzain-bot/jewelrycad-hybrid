@@ -1,11 +1,19 @@
 """The agent's bench: what a jeweller at the screen needs to turn a photo into a castable piece.
 
     camera      where the photo was taken from, so that a pixel becomes a place on the piece in mm
+    flat_camera the same for a flat piece photographed at a slant
     trace       the photo flattened in mm (round the finger, or on a plane), zooms with a pixel ruler
+    snap        a clicked line pulled onto the wire's real middle, with its width
+    measure     stones, gaps and heights in mm through the camera
     wires       scrolls, vines, openwork and bands as one filleted, closed solid
     rods        round bars free in space with soft joints: prongs, baskets, galleries, cages, hooks
+    clay        a rough form fitted to the photo, smoothed, carved and joined to exact CAD: animals, figures, petals
     look        the build drawn from the photo's own camera, over the photo and beside it
+    edges       which lines of the photo the build misses, and which it has too many
     checklist   the casting standard, measured on the written files
+    versions    the standard and the lightweight version, each signed off and weighed
+    know        one question to all the trade knowledge
+    piece       what build.py gives back
 
 Frame: mm, finger axis +Y, head +Z (the delivery convention). The method that uses these is agent/METHOD.md.
 """

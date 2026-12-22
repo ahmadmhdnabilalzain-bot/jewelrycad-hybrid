@@ -265,6 +265,36 @@ def test_the_checker_rebuilds_and_measures_for_itself():
         look.beside_photo = real
 
 
+def test_a_form_is_paid_once_and_stays_with_the_job():
+    sent = []
+
+    def buy(picture, name, folder):
+        sent.append(picture)
+        (folder / f'{name}.task.json').write_text('{"task_id": "1"}')
+        if len(sent) == 1:
+            raise workshop.ToolError('still waiting')
+        (folder / f'{name}.glb').write_bytes(b'glTF')
+
+    with tempfile.TemporaryDirectory() as d:
+        j, client = job(d, [call('form', picture='photo.png', path='head.glb'),
+                            call('form', picture='photo.png', path='head.glb'),
+                            call('form', picture='../photo.png', path='head.glb'),
+                            call('form', picture='photo.png', path='forms/again.glb'), call('stop', reason='photo', needed='x')],
+                        limits=loop.Limits(forms=1))
+        j.shop.forms.buy = buy
+        result = j.run()
+        assert 'still waiting' in said(client.requests[1]) and '1 of 1 forms' in said(client.requests[2])
+        assert 'outside your job folder' in said(client.requests[3])
+        assert len(sent) == 2 and (j.bench / 'forms/again.glb').read_bytes() == b'glTF', 'the same picture is free'
+        assert result['dollars'] >= .4 and j.shop.forms.dollars == .4, result
+        Image.new('RGB', (9, 9), 'red').save(j.bench / 'other.png')
+        try:
+            j.shop.use('form', {'picture': 'other.png', 'path': 'b.glb'})
+            raise AssertionError('one form more than the job may buy')
+        except workshop.ToolError as e:
+            assert 'all 1 forms' in str(e)
+
+
 def test_a_serious_difference_is_never_a_yes():
     yes = {'photo_elements': [], 'stones_in_photo': '', 'worst_difference': 'x', 'workmanship': '', 'same_piece': True,
            'differences': [{'element': 'e', 'photo': 'p', 'build': 'b', 'serious': True}]}

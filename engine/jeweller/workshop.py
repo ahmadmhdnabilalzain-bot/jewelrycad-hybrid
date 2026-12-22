@@ -55,6 +55,10 @@ TOOLS = [
           script=TEXT, arguments={'type': 'array', 'items': TEXT}, minutes={'type': 'number'}),
     _spec('look', 'See a picture of your job folder. With `box` (left, top, right, bottom in pixels of the picture) that '
           'part is enlarged.', ['path'], path=TEXT, box={'type': 'array', 'items': {'type': 'number'}}),
+    _spec('form', 'Buy a rough 3D form of what one picture of your job folder shows, for sculpted parts only: animal, '
+          'figure, petal, drapery. It is clay, not the piece: read agent/skills/sculpting.md first. The picture shows one '
+          'piece or part, sharp and whole. Takes minutes and money, a few per job; the same picture again is free.',
+          ['picture', 'path'], picture=TEXT, path={'type': 'string', 'description': 'where to put it, ending in .glb'}),
     _spec('hand_over', 'Give `build.py` to the checker: rebuilt from the photo, measured, drawn, judged by someone else. '
           'Accepted, or the reasons. `notes`: what you decided for hidden sides and for casting, for the factory.',
           ['notes'], notes=TEXT),
@@ -97,6 +101,7 @@ class Workshop:
     sandbox: bool = True
     deadline: float | None = None                   # time.monotonic() when the job must end
     handover: object = None                         # callable(notes) -> dict, see handover.py
+    forms: object = None                            # callable(picture, target) -> words, see form.py
     outcome: dict | None = field(default=None)      # set when the job is over
 
     def __post_init__(self):
@@ -198,6 +203,14 @@ class Workshop:
         white = Image.new('RGBA', im.size, 'white')
         white.alpha_composite(im)
         return [picture(white.convert('RGB'))]
+
+    def _form(self, picture, path):
+        source, target = self._mine(picture), self._mine(path)
+        if not source.is_file() or target.suffix != '.glb':
+            raise ToolError('form needs a picture that is there and a path ending in .glb')
+        if self.forms is None:
+            raise ToolError('no forms can be bought in this job; build the part by hand')
+        return _text(f'{path}: {self.forms(source, target)}')
 
     def _hand_over(self, notes):
         if not self._mine('build.py').is_file():

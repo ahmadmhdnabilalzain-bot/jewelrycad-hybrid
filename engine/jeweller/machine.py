@@ -52,6 +52,14 @@ def _pictures() -> str:
     return 'Blender draws'
 
 
+def _forms() -> str:
+    if not os.environ.get('TRIPO_API_KEY'):
+        raise RuntimeError('TRIPO_API_KEY is not set: no rough forms for sculpted parts')
+    import preprocess
+    preprocess.model_path('birefnet')                                  # fetched once, so no job waits for it
+    return 'key present (not tried: a try costs money), background remover on disk'
+
+
 def _model() -> str:
     from .model import Model
     name = Model(client=object()).name
@@ -60,7 +68,7 @@ def _model() -> str:
     return f'{name}, key present (not tried: a try costs money)'
 
 
-NEEDS = {'hardware': _hardware, 'knowledge': _knowledge, 'sandbox': _sandbox, 'pictures': _pictures, 'model': _model}
+NEEDS = {'hardware': _hardware, 'knowledge': _knowledge, 'sandbox': _sandbox, 'pictures': _pictures, 'forms': _forms, 'model': _model}
 
 
 def main() -> int:
