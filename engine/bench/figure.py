@@ -24,6 +24,7 @@ from .trace import Finger, _photo
 WALL_MM = 1.0                # a cast shank's floor (castability.py, shank)
 LENS_MM = (100, 150, 220)    # distances tried: one photo hardly tells them apart, so none is allowed to run away
 RAY_STEP = 0.05              # mm between tests along a ray; the crossing is then halved down to a micrometre
+SEE_BATCH = 2_000_000        # surface samples drawn at once
 SURFACE_PX = 0.7             # a surface sample at least every so many photo pixels, so that the picture has no holes
 FOLD_DEG = 32.0              # two neighbouring pixels whose surfaces differ by this much stand on an inner line
 STEP_MM = 0.25               # ... or whose depths differ by this much
@@ -243,17 +244,19 @@ def see(cam, mesh: trimesh.Trimesh, k: float = 2.0) -> Seen:
         w = np.stack([a.ravel(), b.ravel()], 1)
         w = np.vstack([w[w.sum(1) < size], (np.stack([a.ravel(), b.ravel()], 1) + 1 / 3)[(a + b).ravel() + 2 / 3 < size]]) / size
         w = np.c_[w, 1 - w.sum(1)]
-        t, q = tri[m == size], n[m == size]
-        p = np.einsum('wk,tkc->twc', w, t).reshape(-1, 3)
-        u, z = cam.project(p)
-        ij = np.floor(u * k).astype(int)
-        ok = (ij >= 0).all(1) & (ij[:, 0] < shape[1]) & (ij[:, 1] < shape[0])
-        flat, z, q = ij[ok, 1] * shape[1] + ij[ok, 0], z[ok], np.repeat(q, len(w), 0)[ok]
-        order = np.lexsort((z, flat))
-        last = np.r_[flat[order][1:] != flat[order][:-1], True] if len(order) else np.zeros(0, bool)
-        top = order[last]
-        win = z[top] > depth[flat[top]]
-        depth[flat[top[win]]], best[flat[top[win]]] = z[top[win]], q[top[win]]
+        of_size = np.flatnonzero(m == size)
+        step = max(SEE_BATCH // len(w), 1)
+        for part in (of_size[i:i + step] for i in range(0, len(of_size), step)):     # memory: a CAD mesh has big triangles
+            p = np.einsum('wk,tkc->twc', w, tri[part]).reshape(-1, 3)
+            u, z = cam.project(p)
+            ij = np.floor(u * k).astype(int)
+            ok = (ij >= 0).all(1) & (ij[:, 0] < shape[1]) & (ij[:, 1] < shape[0])
+            flat, z, q = ij[ok, 1] * shape[1] + ij[ok, 0], z[ok], np.repeat(n[part], len(w), 0)[ok]
+            order = np.lexsort((z, flat))
+            last = np.r_[flat[order][1:] != flat[order][:-1], True] if len(order) else np.zeros(0, bool)
+            top = order[last]
+            win = z[top] > depth[flat[top]]
+            depth[flat[top[win]]], best[flat[top[win]]] = z[top[win]], q[top[win]]
     depth = np.where(np.isfinite(depth), depth, np.nan).reshape(shape)
     return Seen(depth, best.reshape(*shape, 3), k)
 
