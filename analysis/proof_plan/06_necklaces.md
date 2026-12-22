@@ -15,3 +15,7 @@
 Pendant centres come from brief 04, joints from brief 15: import when they land.
 
 **Ends when** every type above is built from a reading to the right length with working links and a correct parts list.
+
+**Handed over from the packages (2026-12-22):** plug in at `engine/cad/categories.py` (copy the toy pendant in
+`engine/cad/test_categories.py`). `engine/final_check.py` has no chain length check: add it. `plan.to_mesh` drops pieces
+under 1 mm3: small links need that rule per declared body.

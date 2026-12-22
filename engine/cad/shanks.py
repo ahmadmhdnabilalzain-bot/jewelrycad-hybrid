@@ -117,11 +117,12 @@ class ShankParams:
 PROFILE_STEP_DEG = 3.0   # a section's facets turn at most this (the quality gate's printer bar is 5 deg)
 
 
-def _round_corners(poly, r, step_deg=PROFILE_STEP_DEG, only=None):
+def _round_corners(poly, r, step_deg=PROFILE_STEP_DEG, only=None, facets=None):
     """A closed polygon's corners rounded to radius r, each arc sampled every step_deg. OCC's fillet on the section
     wire swept into approximated surfaces that kink at every section: H1's flat band tessellated with 6.25 deg turns
     along its top, at any angular tolerance (the quality gate's detail check, 5 deg). only: the indices of the corners
-    to round (default all)."""
+    to round (default all). facets: {corner: facets of its arc}, raised here to what this section needs, so the sections
+    of one band can share the counts of the finest."""
     if r <= 0:
         return poly
     P = np.asarray(poly, float)
@@ -140,20 +141,22 @@ def _round_corners(poly, r, step_deg=PROFILE_STEP_DEG, only=None):
         t1, t2 = p + u1 * d - c, p + u2 * d - c
         a1, turn = math.atan2(t1[1], t1[0]), math.pi - 2 * phi
         sgn = 1.0 if t1[0] * t2[1] - t1[1] * t2[0] > 0 else -1.0
-        n = max(1, math.ceil(round(math.degrees(turn) / step_deg, 6)))  # one count for every section of a sweep
+        n = max(1, math.ceil(round(math.degrees(turn) / step_deg, 6)), (facets or {}).get(i, 1))
+        if facets is not None:
+            facets[i] = n
         out += [tuple(c + rl * np.array([math.cos(a1 + sgn * turn * k / n), math.sin(a1 + sgn * turn * k / n)]))
                 for k in range(n + 1)]
     return out
 
 
-def _profile_points(w, t, profile, edge):
+def _profile_points(w, t, profile, edge, facets=None):
     """The section as (dr, da) points: dr radial from the bore (0 = the bore, innermost), da along the finger axis.
-    Corner rounds are sampled into the polygon (_round_corners), so the second value (an OCC fillet radius) is 0."""
+    Corner rounds are sampled into the polygon (_round_corners, facets too), so the second value (an OCC fillet radius) is 0."""
     if profile in ('flat', 'euro'):
-        return _round_corners([(0, -w / 2), (t, -w / 2), (t, w / 2), (0, w / 2)], min(edge, 0.3 * min(w, t))), 0.0
+        return _round_corners([(0, -w / 2), (t, -w / 2), (t, w / 2), (0, w / 2)], min(edge, 0.3 * min(w, t)), facets=facets), 0.0
     if profile == 'knife':
         ts = S.PROFILE['knife_side'] * t
-        return _round_corners([(0, -w / 2), (ts, -w / 2), (t, 0), (ts, w / 2), (0, w / 2)], min(edge, 0.3 * ts)), 0.0
+        return _round_corners([(0, -w / 2), (ts, -w / 2), (t, 0), (ts, w / 2), (0, w / 2)], min(edge, 0.3 * ts), facets=facets), 0.0
     if profile in ('d', 'comfort'):
         ts = S.PROFILE['d_side'] * t
         dome = S.PROFILE['comfort_dome'] if profile == 'comfort' else 0.0
@@ -168,7 +171,12 @@ def _profile_points(w, t, profile, edge):
         # the two corners at the bore rounded to the edge radius (the dome already meets the side walls tangentially):
         # left sharp, W1's and W2's D bands came out sharper than their intent's surface.edge_radius
         poly = outer + inner
-        return _round_corners(poly, min(edge, 0.3 * min(w, ts)), only={len(outer), len(poly) - 1}), 0.0
+        return _round_corners(poly, min(edge, 0.3 * min(w, ts)), only={len(outer), len(poly) - 1}, facets=facets), 0.0
+    if profile == 'flat_court':  # flat outside, the comfort dome inside
+        dome = S.PROFILE['comfort_dome']
+        inner = [(dome * x * x, x * w / 2) for x in np.linspace(1.0, -1.0, 21)]
+        poly = [(t, -w / 2), (t, w / 2)] + inner
+        return _round_corners(poly, min(edge, 0.3 * min(w, t - dome)), only={0, 1, 2, len(poly) - 1}, facets=facets), 0.0
     raise ValueError(f'unknown profile {profile!r}; one of {S.SECTIONS}')
 
 
@@ -547,7 +555,7 @@ RISE_OUTLIER_MM = 0.6  # gaps more than this over their median are grazing hits 
 
 
 def shoulder_rise(theta, t, gap, sink=RISE_SINK_MM, max_rise=RISE_MAX_MM, blend_deg=RISE_BLEND_DEG,
-                  inner_deg=RISE_INNER_DEG, cap=None):
+                  inner_deg=RISE_INNER_DEG, cap=None, fill=False):
     """The band's thickness with its shoulders risen to the head. theta: degrees from the head (0..180, ascending,
     evenly spaced); t: the band's thickness there; gap: the measured height from the band's top up to the head's
     metal (NaN where none is over the band: the notch, the open basket under the stone, past the head).
@@ -556,6 +564,7 @@ def shoulder_rise(theta, t, gap, sink=RISE_SINK_MM, max_rise=RISE_MAX_MM, blend_
     reach over inner_deg (the space under the stone stays open: a seat cutter would carve whatever filled it). The
     lift is smoothed and never rises again away from the head: one clean slope. Never thinner than t. cap: per theta,
     the most the shoulder may rise (NaN: no limit), so it stops short of a stone hanging below the head's metal.
+    fill: the head's plate closes the space under the stone, so the plateau runs on right through it.
     Returns (t_new, reach_deg) with reach_deg None when the head is nowhere within reach."""
     th = np.asarray(theta, float)
     t = np.asarray(t, float)
@@ -575,7 +584,7 @@ def shoulder_rise(theta, t, gap, sink=RISE_SINK_MM, max_rise=RISE_MAX_MM, blend_
     out = th > a_h
     lift[out] = edge_hi * (1.0 - _smooth((th[out] - a_h) / blend_deg))
     inn = th < a_0
-    lift[inn] = edge_lo * (1.0 - _smooth((a_0 - th[inn]) / inner_deg))
+    lift[inn] = edge_lo * (1.0 if fill else 1.0 - _smooth((a_0 - th[inn]) / inner_deg))
     from scipy.ndimage import gaussian_filter1d
     lift = gaussian_filter1d(lift, RISE_SMOOTH_DEG / step, mode="nearest")
     k = int(np.argmax(lift))

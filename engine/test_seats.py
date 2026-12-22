@@ -84,7 +84,10 @@ def main():
     assert len(out.decompose()) == 1, "settings must fuse with the band"
 
     # Row: hole ratio, cone rim, prong Ø (CONVENTIONS §3: ≤3 → 0.60, 3–5 → 0.70), prong height.
-    for st, rule_pd in zip(row, (0.60, 0.70, 0.60)):
+    # height: left long over the crown (PR-025), inside the designers' 0.6–1.0 on the 2.5s; 0.8 held no 3.5 stone's
+    # crown (STONES-04).
+    crown_35 = 3.5 / 2 * 0.43 * math.tan(math.radians(34.5))
+    for st, rule_pd, tip in zip(row, (0.60, 0.70, 0.60), (1.0, S.girdle_top(3.5) + crown_35 + 0.3, 1.0)):
         d, f = st.stone_d, st.meta["seat_frame"]
         hole = loop_near(out, f, -st.meta["cup_height"] + 0.3, (0, 0))
         assert 0.30 - 1e-9 <= hole / d <= 0.50 + 1e-9
@@ -92,10 +95,9 @@ def main():
         close(loop_near(out, f, -0.003, (0, 0)), 0.74 * d, f"cone rim Ø (D={d})")
         r = rule_pd / 2
         for xy in st.meta["prong_xy"]:
-            close(loop_near(out, f, 0.8 - r + 0.001, xy), rule_pd, f"prong Ø (D={d})")
+            close(loop_near(out, f, tip - r + 0.001, xy), rule_pd, f"prong Ø (D={d})")
             top = hits_along_normal(tm, f, xy)[0]
-            assert 0.6 - TOL <= top <= 1.0 + TOL, f"prong height {top}"
-            close(top, 0.8, f"prong tip height (D={d})")
+            close(top, tip, f"prong tip height (D={d})")
         # Waisted (mid 0.51–0.55 on 0.55–0.62 prongs): the waist sits inside the cup, so measure
         # the prong solid on its own.
         one = S.cq_to_manifold(S.prong(rule_pd, 0.8, 1.4))
@@ -161,6 +163,8 @@ def main():
     tip = cl.meta["prongs"][0]
     tf = S.frame_at(tip["world"], [0, 0, 1], [1, 0, 0])
     r0 = tip["d"] / 2
+    tip_h = S.girdle_top(1.6) + 1.6 / 2 * 0.43 * math.tan(math.radians(34.5)) + 0.3
+    assert tip_h < 0.8, tip_h  # the petals and the 1.6 centre keep the designers' 0.8
     close(loop_near(cl_man, tf, 0.8 - 0.87 * r0 + 0.001, (0, 0)), 0.87 * tip["d"], "tapered tip Ø")
     close(hits_along_normal(S.manifold_to_trimesh(cl_man), tf)[0], 0.8, "tapered tip height")
     dists = [np.linalg.norm(np.array(p["world"][:2]) - [0, 0]) for p in cl.meta["prongs"]]

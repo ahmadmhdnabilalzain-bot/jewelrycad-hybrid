@@ -57,8 +57,8 @@ def main():
 
     # 3. Cast in place: stone-body cutter after the prongs.
     cip = S.prong_head(d, at(4, 4), cast_in_place=True, seat_fit=0.03, prong_height=0.6)
-    tip_rule = S.girdle_top(d) + 0.12
-    close(cip.meta["prong_height"], max(0.6, tip_rule), "CIP prong tip ≥ girdle top + 0.12")
+    tip_rule = max(S.girdle_top(d) + 0.12, S.girdle_top(d) + 0.1 + cip.meta["prong_d"] / 2)  # the set position
+    close(cip.meta["prong_height"], max(0.6, tip_rule), "CIP prong tip closes over the girdle")
     assert cip.post_cutters and not cip.cutters
     raises(lambda: S.prong_head(d, at(0, 0), cast_in_place=True, hole_ratio=None), "blind CIP seat")
     raises(lambda: S.collet_setting(1.5, at(0, 0), cast_in_place=True), "CIP collet")
@@ -71,7 +71,7 @@ def main():
 
     for st, rule_pd in ((base, 0.60), (big, 0.73)):
         f, xy = st.meta["seat_frame"], st.meta["prong_xy"][0]
-        close(loop_near(out, f, 0.8 - rule_pd / 2 + 0.001, xy), rule_pd, f"prong Ø {rule_pd}")
+        close(loop_near(out, f, st.meta["prong_height"] - rule_pd / 2 + 0.001, xy), rule_pd, f"prong Ø {rule_pd}")
     # cone: radius just below the rim follows the angle.
     for st, ang in ((base, 50.0), (low, 47.0)):
         z = -0.1

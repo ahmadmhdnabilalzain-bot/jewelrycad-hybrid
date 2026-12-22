@@ -200,29 +200,41 @@ def test_fresh_set_rules():
 
 
 def test_delivery_is_opened_again(tmp):
-    """The files on disk decide: a sound ring passes, the same ring with a hole, a wrong size, or no 3DM does not."""
-    import export as E
+    """The files on disk decide: a sound solitaire passes; torn, of another size, short of its stone, or with a 3DM that
+    is missing or does not open, it does not."""
+    import test_verify as TV
     import trimesh
-    ring = trimesh.creation.torus(9.7, 1.0, major_sections=192, minor_sections=48)  # inner diameter 17.4 mm
     job = tmp / 'job'
-    d = job / 'delivery'
-    d.mkdir(parents=True)
 
-    def deliver(mesh, target=17.4):
-        mesh.export(d / 'ring.stl')
-        (d / 'job_report.json').write_text(json.dumps({'output': {'files': {'stl': 'ring.stl'}}, 'steps': [],
-                                                       'order': {'category': 'ring', 'target_id_mm': target}}))
+    def problems(change=None, order=None):
+        d = TV.make_job(job / 'delivery')
+        names = TV.delivery(cast_in_place=True)['files']
+        if change:
+            change(d / names['stl'], d / names['3dm'])
+        TV.edit_report(d, solitaire_reading)
+        if order:
+            TV.edit_report(d, order)
         return ' | '.join(G.recheck_delivery(job)['problems'])
-    assert '3dm: no file delivered' in deliver(ring)
-    E.export_3dm(ring, [], [], {}, str(d / 'ring.3dm'))
-    assert deliver(ring) == '', deliver(ring)
-    assert 'ring_id' in deliver(ring, target=18.0)
-    torn = ring.copy()
-    torn.update_faces([i > 40 for i in range(len(ring.faces))])
-    assert 'watertight' in deliver(torn)
-    (d / 'ring.3dm').write_bytes(b'cut off')
-    assert '3dm: ring.3dm' in deliver(ring)
-    print('delivery: opened again from disk (castability, ring ID, closed solid, 3DM)')
+
+    def solitaire_reading(rep):  # the weight is predicted from a whole reading
+        rep['steps'][0]['report']['spec'].update(
+            piece={'category': 'ring', 'type': 'ring.solitaire'}, metal={'colour': 'yellow'},
+            shank={'style': 'shank.plain', 'profile': 'profile.flat', 'width_class': 'medium'})
+
+    def tear(stl, _):
+        mesh = trimesh.load(stl)
+        mesh.update_faces([i > 40 for i in range(len(mesh.faces))])
+        mesh.export(stl)
+
+    def second_stone(rep):
+        rep['steps'][0]['report']['spec']['stones'][0]['count'] = 2
+    assert problems() == '', problems()
+    assert 'ring_id' in problems(order=lambda rep: rep['order'].update(target_id_mm=18.0))
+    assert 'watertight' in problems(tear)
+    assert 'stones.count' in problems(order=second_stone)
+    assert '3dm' in problems(lambda _, model: model.write_bytes(b'cut off'))
+    assert '3dm' in problems(lambda _, model: model.unlink())
+    print('delivery: opened again from disk (castability, ring ID, closed solid, 3DM, weight, stones)')
 
 
 def test_benchmark_is_whole_and_pinned():

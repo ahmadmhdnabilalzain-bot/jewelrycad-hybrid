@@ -52,6 +52,15 @@ def ring_spec(width="medium", height="low", openwork=False, ptype="ring.solitair
             "metal": {"colour": "yellow"}}
 
 
+def test_sealed_hollow_is_not_metal():
+    """JUDGE-23: a 10 mm cube with an 8 mm sealed void weighs 488 mm3, not 1000."""
+    import manifold3d as m3
+    cube = m3.Manifold.cube([10, 10, 10], True) - m3.Manifold.cube([8, 8, 8], True)
+    assert abs(W.volume_mm3(cube) - 488.0) < 1e-6
+    apart = cube + m3.Manifold.cube([10, 10, 10], True).translate([30, 0, 0])
+    assert abs(W.volume_mm3(apart) - 1488.0) < 1e-6
+
+
 def test_estimate():
     assert close(W.us_to_id(7), 17.32, 0.01) and close(W.us_to_id(10), 19.76, 0.01)  # ring_sizes_us.csv
     e = W.estimate(ring_spec(), 7)
@@ -142,6 +151,7 @@ def test_check_range_holds_every_designer_ring():
 if __name__ == "__main__":
     test_densities()
     test_exact()
+    test_sealed_hollow_is_not_metal()
     test_estimate()
     test_fit()
     test_dome_is_not_openwork()

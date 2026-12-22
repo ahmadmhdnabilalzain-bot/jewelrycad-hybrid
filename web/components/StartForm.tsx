@@ -14,8 +14,8 @@ export function StartForm() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [drag, setDrag] = useState(false);
-  const [piece, setPiece] = useState<PieceType>("ring");
-  const [size, setSize] = useState<SizeValue>(emptySize("ring"));
+  const [piece, setPiece] = useState<PieceType | null>(null); // nothing is chosen for the customer
+  const [size, setSize] = useState<SizeValue>({ kind: "none" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,11 +34,12 @@ export function StartForm() {
     setSize(emptySize(p));
   };
 
-  const kind = sizeKind(piece);
+  const kind = piece && sizeKind(piece);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!file) return setError("Please add a photo of the jewelry first.");
+    if (!piece) return setError("Please choose what it is.");
     const missing = sizeMissing(size);
     if (missing) return setError(missing);
     setBusy(true);
@@ -101,7 +102,7 @@ export function StartForm() {
         {piece === "auto" && <p className="hint">No problem: we&apos;ll work it out from the photo and ask for the size after.</p>}
       </div>
 
-      {(kind === "ring" || kind === "length") && (
+      {piece && (kind === "ring" || kind === "length") && (
         <div className="section">
           <span className="label">3. {kind === "ring" ? "Ring size" : "Length"}</span>
           <SizeInput piece={piece} value={size} onChange={setSize} />

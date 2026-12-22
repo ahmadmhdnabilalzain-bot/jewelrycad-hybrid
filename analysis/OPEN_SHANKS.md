@@ -1,5 +1,8 @@
 # Open and non-circular shanks, sized exactly (issue #70)
 
+> 2026-12-22: feeder counts and the limit 21.85 below predate the re-baseline. The limit is `castability.MAX_FEEDERS` (16) and
+> dragon measures 13 (`engine/castability_proven.json`), so a piece called near the limit here is over it.
+
 **Verdict: the exit is met for sizing and for keeping the head unchanged; castability is unchanged by the resize
 but is not a pass on every input.**
 

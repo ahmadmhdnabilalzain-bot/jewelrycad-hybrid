@@ -216,7 +216,7 @@ def test_rows():
              'cast_in_place': True, 'seat': 'placed only'}]
     rows = J.rows_from_gems(gems, read)
     assert rows == [{'role': 'centre', 'shape': 'round', 'count': 5, 'size_mm': [1.6, 1.6], 'setting': 'bar',
-                     'cast_in_place': False, 'seat': 'rebuilt with the ring'}], rows
+                     'cast_in_place': False, 'seats_cut': 5, 'seat': 'rebuilt with the ring'}], rows
     _m, small, _r = B.build(ID, 1.3, 3)
     assert J.rows_from_gems(gems + small, read) is read
     print('rows: the sheet lists 5 x 1.6 mm bar-set (set after casting); mixed sizes keep the read rows')

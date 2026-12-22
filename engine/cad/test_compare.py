@@ -7,6 +7,7 @@ import json
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "engine")]
@@ -60,6 +61,29 @@ def test_mismatches_and_corrections():
     ov4, open4 = C.corrections([{"key": "centre_orientation", "photo": "kite", "cad": "north_south"}],
                                {**ANSWERS["photo"], "centre_orientation": "kite"})
     assert ov4 == {"orientation": "kite"} and not open4, (ov4, open4)
+    # a known question whose answer corrects nothing (an unreadable size, a band class with no rule) stays open
+    for m in ({"key": "pave_size", "photo": "unclear", "cad": "tiny"}, {"key": "band_width", "photo": "medium", "cad": "wide"}):
+        ov5, open5 = C.corrections([m], {**ANSWERS["photo"], m["key"]: m["photo"]})
+        assert not ov5 and open5 == [m], (ov5, open5)
+
+
+def test_the_judge_is_told_which_tiles_are_the_photo():
+    """Row 2 of the sheet is the photo's own zooms: the prompt may not call them our CAD."""
+    sent = {}
+
+    class Client:
+        class messages:  # noqa: N801
+            @staticmethod
+            def create(**kw):
+                sent.update(kw)
+                side = json.dumps({"photo": {}, "cad": {}, "notes": ""})
+                return SimpleNamespace(content=[SimpleNamespace(type="text", text=side)], id="r")
+    with tempfile.TemporaryDirectory() as tmp:
+        img = Path(tmp) / "s.jpg"
+        img.write_bytes(b"x")
+        C.AnthropicProvider(client=Client()).answer("d", 0, img, "0")
+    text = sent["messages"][0]["content"][1]["text"]
+    assert "the others are renders" not in text and "'photo zoom ...': the customer's photo again" in text, text
 
 
 def test_the_reading_alone_is_wrong_and_the_judge_fixes_it():
@@ -182,6 +206,7 @@ def test_zooms_and_detail():
 if __name__ == "__main__":
     test_zooms_and_detail()
     test_mismatches_and_corrections()
+    test_the_judge_is_told_which_tiles_are_the_photo()
     test_session_provider_waits_then_answers()
     test_no_agent_grades_its_own_build()
     test_the_reading_alone_is_wrong_and_the_judge_fixes_it()

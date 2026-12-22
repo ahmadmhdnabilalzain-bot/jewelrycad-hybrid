@@ -33,12 +33,13 @@ import trimesh
 # EU / ISO 8653:2016 "Jewellery - Ring-sizes - Definition, measurement and designation": the size
 # number is the inner circumference in mm, so ID = size / pi.
 # UK / Ireland / Australia (BS 6820:1987, withdrawn 1993 but still the trade scale): letter A =
-# 37.8 mm inner circumference, +1.25 mm per whole letter (half sizes +0.625), Z+1 ... continue the
-# step. Published UK charts disagree by up to ~0.3 mm on individual letters
+# 37.5 mm inner circumference, +1.25 mm per whole letter (half sizes +0.625), Z+1 ... continue the
+# step: the value knowledge/expert/sizing_findings/README.md chose and web/lib/sizes.ts (the order form) uses.
+# Published UK charts disagree by up to ~0.3 mm on individual letters
 # (https://navettejewellery.org/2020/05/31/ring-sizes-part-i,
 #  https://knowledge.bsigroup.com/products/method-for-measuring-and-designating-the-size-of-rings-used-in-jewellery).
 US_ID0, US_STEP = 11.63, 0.8128
-UK_C0, UK_STEP = 37.8, 1.25
+UK_C0, UK_STEP = 37.5, 1.25
 
 
 def _uk_index(uk):
