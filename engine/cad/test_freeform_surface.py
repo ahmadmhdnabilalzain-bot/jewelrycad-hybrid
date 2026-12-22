@@ -90,6 +90,36 @@ def test_a_body_the_decimation_tears_still_gets_a_coarse_cage():
     assert cage.is_watertight and 0.3 < cage.edges_unique_length.mean() < 0.9, cage.edges_unique_length.mean()
 
 
+def test_two_sheets_that_only_touch_are_plugged_and_the_body_keeps_its_detail():
+    """rg168: a seat grazing the surface left an edge of four faces; only a 2 µm collapse of the whole body parted
+    it, which took three faces in four and failed the detail gate."""
+    import manifold3d as m3d
+    ball = m3d.Manifold.sphere(3.0, 256).translate((-6.0, 0.0, 0.0))
+    cubes = m3d.Manifold.cube((1, 1, 1)) + m3d.Manifold.cube((1, 1, 1)).translate((1.0, 1.0, 0.0))
+    bar = m3d.Manifold.cube((5.0, 0.6, 0.6)).translate((-4.0, 0.2, 0.2))
+    out = (ball + bar + cubes).to_mesh()
+    mesh = trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
+    welded = mesh.copy()
+    welded.merge_vertices()
+    assert not welded.is_watertight, "the contact is there"
+    sealed, info = SF.sealed(mesh, "x")
+    sealed.merge_vertices()
+    assert sealed.is_watertight and info["tol_mm"] == SF.SEAL_TOL_MM[0] and info.get("plugged_mm") in SF.PLUG_MM, info
+    assert len(sealed.faces) > 0.9 * len(mesh.faces), (len(sealed.faces), len(mesh.faces))
+
+
+def test_the_cage_of_an_exact_face_has_no_slivers():
+    """A filled finger band is exact CAD: long flat faces, which the decimation leaves as triangles of several mm, and
+    the surface fitted over them had pits and creases (rg112, a 9.7 mm cage edge)."""
+    body = trimesh.creation.annulus(r_min=8.65, r_max=10.0, height=6.0, sections=180)
+    cage, info = SF.robust_cage(body, 0.4, "x")
+    assert info["method"] == "quadric", info
+    assert cage.edges_unique_length.max() <= SF.CAGE_MAX * 0.4 + 1e-9, cage.edges_unique_length.max()
+    assert cage.is_watertight and cage.is_winding_consistent and S.is_closed_manifold(
+        np.c_[cage.faces, -np.ones(len(cage.faces), int)])
+    assert abs(cage.volume / body.volume - 1) < 0.02, cage.volume / body.volume
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):

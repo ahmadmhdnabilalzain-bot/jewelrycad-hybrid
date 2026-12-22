@@ -40,7 +40,7 @@ ENGINE = Path(__file__).resolve().parents[1]
 BUILD_LIMIT_S = 1500      # within the job's hour, with the gates after it
 CANDIDATES = 40_000        # surface points a stone without a measured place may sit on
 STONE_GAP = 1.15           # centre distance of laid stones / their mean size: room for the prongs
-TOP_BAND_MM = 0.1         # this close under the highest point is still the top of the piece
+TOP_MM = 0.3               # samples this close under the highest one are the top of the face
 BEAD_SUPPORT = 0.8        # share of the disc around a bead-set stone that must be surface
 SEAT_SETTINGS = {"prong": "prong", "claw": "claw", "bezel": "bezel", "pave": "pave", "bead": "bead", "flush": "flush",
                  # a setting family the body has no rails or bars for is held stone by stone, and the report says so
@@ -70,6 +70,13 @@ def stone_sizes(spec, id_mm: float | None, karat: int) -> list[tuple]:
     return sizes
 
 
+def _faces_finger(position, direction) -> bool:
+    """A stone on a ring whose table looks towards the finger axis (Y): no worn stone does. A measurement that says so
+    read a normal off the far side of a thin wire (rg230)."""
+    out = np.array([position[0], 0.0, position[2]])
+    return float(np.dot(out, direction)) < -0.1 * np.linalg.norm(out) * np.linalg.norm(direction)
+
+
 def _face_candidates(body: trimesh.Trimesh, ring: bool) -> tuple[np.ndarray, np.ndarray]:
     """(points, normals) on the face of the piece: surface looking towards +Z. On a ring only the head half, so the
     inside of the band under the finger (which also looks towards +Z) is never a place for a stone."""
@@ -88,8 +95,8 @@ def _lay(pts: np.ndarray, nrm: np.ndarray, count: int, size: float, taken: list)
     free = np.ones(len(pts), bool)
     for q, other in taken:
         free &= np.linalg.norm(pts - q, axis=1) >= STONE_GAP * (size + other) / 2
-    crown = pts[pts[:, 2] > pts[:, 2].max() - TOP_BAND_MM]  # a flat top's highest point is only its roughness
-    top = crown.mean(axis=0)
+    # the middle of the top: the single highest sample can be a rim, where no metal is under half the stone
+    top = pts[pts[:, 2] >= pts[:, 2].max() - TOP_MM].mean(axis=0)
     while len(rows) < count:
         if not free.any():
             raise FreeformError("piece", "stones", f"the face holds {len(rows)} of {count} stones of {size:.2f} mm")
@@ -118,6 +125,8 @@ def seats_for(spec, sizes: list[tuple], intent: dict | None, fit_stones: list, b
         size = (sizes[i][0],) if shape == "round" else sizes[i]
         laid = [s for s in (intent or {}).get("stones", []) if s.get("group") == i]
         read = [s for s in fit_stones if s.group == i]
+        inward = ring and any(_faces_finger(s.position, s.direction) for s in read[:g.count])
+        read = [] if inward else read
         if len(laid) >= g.count:
             rows, places[i] = [(s["position"], s["direction"], s.get("x_axis")) for s in laid], "design intent"
         elif len(read) >= g.count:
@@ -127,7 +136,7 @@ def seats_for(spec, sizes: list[tuple], intent: dict | None, fit_stones: list, b
             if not len(face[0]):
                 raise FreeformError("piece", "stones", f"no face to lay {g.count} stones on")
             rows = [(p, n, None) for p, n in _lay(*face, g.count, max(size), taken)]
-            places[i] = "laid on the face"
+            places[i] = "laid on the face" + (" (the place measured on the sketch faced the finger)" if inward else "")
             per_point = float(body.area) / CANDIDATES
             if setting in ("bead", "pave") and not all(_supported(face[0], p, max(size), per_point)
                                                        for p, _, _ in rows):
