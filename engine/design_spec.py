@@ -111,7 +111,10 @@ def vocabulary() -> dict[str, frozenset]:
 
 
 def piece_category(piece_type: str) -> str:
-    return piece_type.split(".", 1)[0]
+    """The category a type is ordered and built in. A brooch has none of its own: it goes as a pendant, as at the bench
+    (bench.reading.ORDER_FAMILIES); its type keeps saying that it takes a pin and a catch and no bail."""
+    family = piece_type.split(".", 1)[0]
+    return {"brooch": "pendant"}.get(family, family)
 
 
 # ---------------------------------------------------------------------------------------------------------

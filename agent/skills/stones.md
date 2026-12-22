@@ -99,6 +99,10 @@ clicks off the skin, sizes not in the table. Crevices under 0.13 mm in the field
   on the finished metal is left out and counted in the report, never set). `scales.pave_faces` does both.
 
 ### When a full coat still fails
+- **Open ring**: a region written as angles or boxes can reach across the gap, and a filler lands on the other end, inside the
+  finger hole (`ring.size` and `band.thickness` fail together there). Print the fillers' places, and end the region at the gap.
+- **A stone's hole near a thin end** can cut that end through although the stone has its metal: compare `final_check.measure_band`
+  on the bare form and on the coat, angle by angle; leave that one place free.
 - **Too many stones** (`stones.count`): fillers also go on ground no lens sees. Rank the stones by the area the photo's camera
   sees (rays from points on each crown against the metal), take out the least seen until the count is inside the reading's
   error, and put the field's own metal back in their seats, cut free of the neighbours. Refilling 20 of 145 this way changed

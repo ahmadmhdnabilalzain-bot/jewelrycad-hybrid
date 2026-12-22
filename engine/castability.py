@@ -52,6 +52,7 @@ THRESHOLDS = {
     # loose bits that print as separate floating islands (CONVENTIONS §7.3 debris: < 0.3 mm3)
     'island_volume_mm3': 0.3,
 }
+DEBRIS_FACES = 4        # a shell of fewer faces closes no body: dropped as debris
 MIN_PATCH_AREA = 0.25   # mm2: a thin spot must cover at least this connected area to count (≈ 0.5 × 0.5)
 FEED_RATIO = 1.3        # a section may be fed through a neck down to 1/1.3 of its own thickness
 LARGE_WEB_MM2 = 2.0     # a thin patch this large fails even if nothing depends on it
@@ -240,7 +241,7 @@ def _prepare(tris, scale, weld_digits, designer_file=False):
     comps = m.split(only_watertight=False)
     solids, inverted, opened, debris = [], [], [], []
     for c in comps:
-        if len(c.faces) < 4:
+        if len(c.faces) < DEBRIS_FACES:
             debris.append({'faces': len(c.faces), 'centre': c.vertices.mean(0).round(3).tolist()})
         elif not _classify_closed(c, solids, inverted):
             opened.append(c)
@@ -254,7 +255,7 @@ def _prepare(tris, scale, weld_digits, designer_file=False):
             V, F = _weld(V, F, tol)
             rest = []
             for c in trimesh.Trimesh(V, F, process=False).split(only_watertight=False):
-                if len(c.faces) < 4:
+                if len(c.faces) < DEBRIS_FACES:
                     debris.append({'faces': len(c.faces), 'centre': c.vertices.mean(0).round(3).tolist()})
                 elif not _classify_closed(c, solids, inverted):
                     rest.append(c)

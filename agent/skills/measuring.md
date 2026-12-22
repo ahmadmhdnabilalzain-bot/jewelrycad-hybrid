@@ -1,6 +1,6 @@
 # Skill: measuring a photo
 
-Tools: `bench.camera`, `bench.flat_camera`, `bench.snap`, `bench.measure`, `bench.edges`. Fit the camera once, on the
+Tools: `bench.camera`, `bench.flat_camera`, `bench.snap`, `bench.measure`, `bench.edges`, `bench.lens`. Fit the camera once, on the
 cut-out photo (with alpha), save it, and measure everything through it. A number from a photo has no depth of its own:
 1 % error in the distance of the chart is 1 % error in the size.
 
@@ -81,3 +81,23 @@ before fitting anything: green line on the photo, what was cut on magenta. A cle
 - A glow or reflection came along: raise `--level`. Dim parts missing: lower it, or `--shadow off`.
 - Also check: highlights bitten out of the metal, pale stones gone, out-of-focus parts, a second object.
 - Refused or still wrong: `engine/preprocess.py photo.jpg cut.png` (a matting model; downloads about 1 GB once).
+
+## 9. The lens of a photo that gets softer with depth
+
+Only for a photo whose far side is plainly softer than its near side (a bracelet, a ring close up). Everything else stays sharp.
+
+1. Finish the camera and a first build first: the fit takes the depth of every edge from the build, so a wrong camera or a
+   build turned to the wrong side gives a wrong lens.
+2. `found = look.fit_lens(photo, piece, out_dir)`, then `print(found)`: the distance in focus and the opening in mm with their
+   errors, how many px the fit is off, and the blur read and fitted at each depth. For the judge's pictures use
+   `judging.pack(.., fit_lens=True)`, which does this itself.
+3. How it reads: at each of 10 depths it compares the photo's edges with the bench's own sharp picture, softened step by step.
+   Only places beside an edge of the build's metal count; reflections, stones, the cut-out's outline and jumps in depth do not.
+4. How good it is: on test photos with a known lens, in another light, the opening came back within 16 % and the focus within
+   3 mm of 55 mm depth. The test allows 25 % and 8 % of the depth. The mm hold only with the camera they were fitted with.
+5. `NoLens` says why: sharp, soft all over, too flat, too few edges, or depths that do not agree on one lens. The last is
+   often the build's fault: relief it lacks reads as blur (copies of a filigree ring melted 0.08 and 0.12 mm asked for twice the
+   true opening and are refused). A smooth band shows too little even when it is blurred
+   (a signet with 9 px of blur at the back was refused). Keep the sharp picture then; never choose a lens by eye.
+6. Look at the photo and the picture side by side. "Even softness" is what the photo has at every depth (a small or enlarged
+   file). It is reported and not drawn. A shop's cut-out keeps a hard outline where the picture's is soft: that is scissors.

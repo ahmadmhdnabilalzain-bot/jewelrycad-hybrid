@@ -1,0 +1,14 @@
+SAME | main | outline and proportions | wide domed bangle head with a stepped, wavy outline, tapering into a broad band | same outline, height and width from this view
+SAME | main | central raised flower head | domed cluster of round granules ringed by layers of pointed petals | same dome, granules and pointed petal rings
+SAME | minor | open basket under the central flower | ring of slim pointed wire petals with see-through gaps | same open wire ring
+SAME | main | large outer petal ring | radiating rope-wire loop petals, each filled with a graduated row of beads | same loop petals and bead rows
+SAME | main | granulated teardrop clusters | pear-shaped pads packed with small beads, set between the big flower and the edge | same shape, placement and bead packing
+SAME | main | side motif of ridged petals | fan of smooth elongated drop petals and ribbed strands around a beaded cluster at the side of the head | same fan, ribbed strands and beaded cluster
+SAME | minor | small rosette medallion | round disc with rope rim, radial petals and centre bead at the shoulder | same disc, rim, petals and bead
+SAME | minor | scroll curls | small curled wires beside the rosette and teardrop cluster | same curls in the same places
+SAME | main | oval-loop gallery border | wavy edge band of upright open ovals between rope and smooth rails | same wave, ovals and rails
+SAME | minor | rope-twist edging and dividers | twisted wire outlining the head's edges and the diagonal divider bar | same twisted wire and bar
+SAME | main | band edge ladder with beading | row of rectangular openings edged with small beads around the shank | same openings and bead edge
+SAME | minor | fluted shank side | many parallel fine wires sweeping along the side of the band | same parallel wires
+SAME | minor | inner mesh lining | fine grid of small openings inside the band | same grid
+WORST: nothing

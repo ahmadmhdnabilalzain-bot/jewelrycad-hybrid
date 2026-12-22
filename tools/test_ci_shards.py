@@ -1,5 +1,6 @@
 """Every test file of the repository is in the CI plan exactly once, and one failure never hides the others.
 Run: uv run python test_ci_shards.py"""
+import ast
 import contextlib
 import io
 import json
@@ -30,6 +31,22 @@ def test_the_shards_are_balanced():
     assert got == [['a', 'c'], ['b', 'new']], got      # `new` counts as 120 s
     work = [sum(SECONDS.get(t, S.DEFAULT_SECONDS) for t in shard) for shard in S.plan(S.all_tests(), SECONDS, SHARDS)]
     assert max(work) <= 15 * 60, f'a shard needs {max(work)} s'
+
+
+def never_run(source: str) -> list[str]:
+    """The test_ functions that a test file defines and does not call when it runs as a script, which is how CI runs it."""
+    body = ast.parse(source).body
+    used = {id(part): {n.id for n in ast.walk(part) if isinstance(n, ast.Name)} for part in body}
+    elsewhere = set().union(*(used[id(p)] for p in body if not getattr(p, 'name', '').startswith('test_')))
+    return [] if elsewhere & {'globals', 'vars', 'locals'} else [f.name for f in body if isinstance(f, ast.FunctionDef)
+                                                                 and f.name.startswith('test_') and f.name not in elsewhere]
+
+
+def test_every_test_file_runs_its_tests():
+    assert never_run('def test_a(): pass') == ['test_a']      # passes in CI and checks nothing
+    assert never_run('def test_a(): pass\ntest_a()') == []
+    silent = {f: never_run((S.ROOT / f).read_text()) for f in S.all_tests() if f not in S.BLENDER_TESTS}
+    assert not any(silent.values()), {f: names for f, names in silent.items() if names}
 
 
 def test_a_shard_runs_on_after_a_failure():
