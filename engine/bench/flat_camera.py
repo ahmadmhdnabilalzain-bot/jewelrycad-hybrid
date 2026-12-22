@@ -59,7 +59,7 @@ def camera_from_stone(size_px, outline, stone_mm: float, focal_px: float | None 
         if nz < 0.05:
             raise ValueError('the stone is seen edge-on: use a photo that sees its face, or camera_from_length')
         dist = -(normal @ centre) * (stone_mm / 2 / radius) / nz
-        tilt = (np.degrees(-np.arcsin(ny)), np.degrees(np.arctan2(nx, nz)))
+        tilt = (np.degrees(np.arctan2(-ny, nz)), np.degrees(np.arcsin(nx)))        # as `facing` turns the piece
         band = {'tilt_deg': round(float(np.degrees(np.arccos(min(nz, 1.0)))), 1),
                 'nearer_side_deg': round(float(np.degrees(np.arctan2(-ny, -nx))), 1)}
         out.append((float(ny), _camera(size_px, dist, focal, tilt, band)))

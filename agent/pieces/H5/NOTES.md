@@ -7,5 +7,8 @@
 - Stones: cubic zirconia unless the order says otherwise, 1.1 and 0.8 mm; bead-set after casting.
 - Weight: 2.69 g as cast (volume × density, an estimate; polishing and melt losses not measured).
 - Differs: the photo's pavé field is rhodium-plated white; the renderer draws one metal colour, so ours reads rose.
-- Not done: lightweight version, machine table (brief 21).
+- Versions: standard 2.69 g cast (2.63 g polished, 5.4-5.9 g to melt, estimates), stones 0.06 g. No lightweight: the
+  lightener finds no safe saving, so gold stays in. Run by `main`, files in <out>/versions.
+- Machines: yes on Asiga Max X27, DWS XFAB, Solidscape S300, MJP 2500W, Flashforge WJ530 and all ten casters; no on
+  Asiga Pro 4K, Max 2 62, B9 Core XL, Formlabs Form 3 and 4 (0.06 mm gaps and detail round the beads).
 - Rebuild: `python agent/pieces/H5/build.py <photo> <out>`; outlines and places are photo px at the top of build.py.

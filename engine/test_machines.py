@@ -54,7 +54,8 @@ def test_a_slot_is_a_gap_and_a_cube_has_none():
     assert found['gap'] and abs(found['gap']['mm'] - 0.08) < 0.03, found
     assert measured(box(3, 3, 3))['gap'] is None
     profile = printers.profile('formlabs_form4')
-    answer = machines.judge_printer(found, {**machines.pattern_machines()['formlabs_form4'], **profile})
+    answer = machines.judge_printer(found, {**machines.pattern_machines()['formlabs_form4'], **profile},
+                                    machines.judge_section(found, 'resin', machines.casting_data()))
     assert answer['answer'] == 'no' and any(w.startswith('gap') for w in answer['why']), answer
 
 
@@ -100,7 +101,21 @@ def test_a_short_thin_pin_is_named_as_a_risk():
 def test_a_piece_larger_than_every_flask_is_refused_not_a_crash():
     found = {'size_mm': [500.0, 500.0, 500.0], 'wall': None, 'wire': None}
     machine = {m['id']: m for m in machines.casting_data()['machines']}['schultheiss_vpc100']
-    assert machines.judge_caster(found, machine, {'resin': {'answer': 'yes', 'why': []}})['answer'] == 'no'
+    assert machines.judge_caster(found, machine, {'resin': {'answer': 'yes', 'why': [], 'risks': []}})['answer'] == 'no'
+
+
+def test_a_thin_wall_is_named_by_every_machine_that_takes_it():
+    rep = machines.table(joined(box(6, 6, 0.32), box(2, 6, 1.5, (-4, 0, 0))), PENDANT)
+    for group in ('printers', 'casters'):
+        for name, answer in rep[group].items():
+            assert any('wall 0.3' in r for r in answer['risks']), (group, name, answer)
+
+
+def test_a_flask_with_only_a_height_still_refuses_a_piece_too_tall_for_it():
+    found = {'size_mm': [500.0, 500.0, 500.0], 'wall': None, 'wire': None}
+    machine = {m['id']: m for m in machines.casting_data()['machines']}['italimpianti_fim10']
+    answer = machines.judge_caster(found, machine, {'resin': {'answer': 'yes', 'why': [], 'risks': []}})
+    assert answer['answer'] == 'no' and 'taller' in answer['why'][0], answer
 
 
 def test_every_limit_has_a_source():

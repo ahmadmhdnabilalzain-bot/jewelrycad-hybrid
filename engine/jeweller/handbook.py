@@ -21,8 +21,8 @@ Your tools:
 of `ask`. Never from memory. If it finds nothing, decide on the safe side and say that it was your decision.
 - `read`: any page or code of the workshop that an answer points to, and your own files.
 - `write`, `edit`: your own files in the job folder, nothing else.
-- `run`: a Python script of yours. The engine is importable (`from bench import camera, trace, wires, rods, clay, \
-look, checklist`). Print what you need to know; save pictures and then look at them.
+- `run`: a Python script of yours. The engine is importable (`from bench import camera, trace, wires, rods, forms, \
+figure, clay, finish, look, checklist`). Print what you need to know; save pictures and then look at them.
 - `look`: a picture, whole or a part of it enlarged. Look after every layer. You cannot judge what you did not look at.
 - `form`: a rough 3D form of a sculpted part from one picture. Clay to carve, never the piece. Not for anything that can \
 be constructed: bands, settings, wires, links.

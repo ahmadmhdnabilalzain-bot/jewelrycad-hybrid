@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
 import trimesh
-from bench import camera, checklist, look
+from bench import camera, checklist, look, versions
 from bench.piece import Piece
 from cad import chains
 from cad import contour as K
@@ -264,6 +264,8 @@ def main(photo: str, out: str) -> int:
     views = look.render(shown, gems, piece.camera, out / 'views', 'rose', views=('photo',), size=1800)
     views |= look.render(piece.metal, gems, piece.camera, out / 'views', 'rose', views=look.VIEWS[1:])
     look.sheet(photo, views).save(out / 'sheet.png')
+    both = versions.two_versions(piece, out / 'versions')    # standard and lightweight, weights and machines
+    print('standard', both['standard']['weight'], '| lightweight', both['lightweight'] or both['lightweight_reason'])
     return 0 if rep['castable'] else 1
 
 

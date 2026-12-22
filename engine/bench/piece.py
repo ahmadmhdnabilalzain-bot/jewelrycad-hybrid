@@ -30,6 +30,10 @@ class Piece:
     photo_stones: list[final_check.ReadStones]
     findings: tuple = ()                    # bought parts in place, (name, trimesh): 3DM only, never in the STL
     assembly: object = None                 # a bracelet's linked bodies (cad.bracelets.model.Piece); metal = its parts
+    # laid in after casting, (material, closed trimesh): enamel_<colour>, onyx, mother_of_pearl.. (bench.finish). Its cell is
+    # cut in `metal`; on the 3DM's Inlays layer, never in the STL
+    fills: tuple = ()
+    plated: tuple = ()                      # (bench.finish.PLATING, closed trimesh round the plated skin), one per casting
     # how each casting lies in the photo when that is not how it is delivered (a pair of earrings, a chain laid down):
     # one 4x4 per separate casting, castings counted by their middle along X, then Y. () = as delivered
     poses: tuple = ()
@@ -40,7 +44,8 @@ def _castings(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:
 
 
 def as_photographed(piece: Piece) -> Piece:
-    """The delivered castings moved to where the photo shows them; each stone and bought part goes with its casting.
+    """The delivered castings moved to where the photo shows them; each stone, fill, plated area and bought part goes with
+    its casting.
     Only moved, turned or scaled as a whole: a picture never shows another shape than the file's."""
     if not piece.poses:
         return piece
@@ -65,6 +70,8 @@ def as_photographed(piece: Piece) -> Piece:
         return replace(s, position=tuple(r @ s.position + m[:3, 3]), direction=tuple(r @ s.direction / k),
                        x_axis=None if s.x_axis is None else tuple(r @ s.x_axis / k),
                        size_mm=tuple(float(v) * k for v in np.atleast_1d(s.size_mm)))
+    def moved(named) -> tuple:
+        return tuple((n, m.copy().apply_transform(owner(m.vertices))) for n, m in named)
     return replace(piece, poses=(), stones=[stone(s) for s in piece.stones],
                    metal=trimesh.util.concatenate([c.copy().apply_transform(p) for c, p in zip(castings, poses)]),
-                   findings=tuple((n, f.copy().apply_transform(owner(f.vertices))) for n, f in piece.findings))
+                   findings=moved(piece.findings), fills=moved(piece.fills), plated=moved(piece.plated))

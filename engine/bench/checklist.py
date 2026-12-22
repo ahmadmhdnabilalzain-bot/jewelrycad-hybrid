@@ -18,9 +18,11 @@ import trimesh
 
 import castability
 import export
+import factory_notes
 import final_check
 import weight
-from bench import machines
+from bench import finish, machines, stone_plan
+from bench.bail import Bail, check_bail
 from cad import quality
 from cad.bracelets import check as bracelet_check
 
@@ -37,6 +39,9 @@ class Order:
     bangle: bool = False
     length_mm: float | None = None            # a bracelet's or necklace's
     built_length_mm: float | None = None
+    stone: str = 'cz'                         # a key of stone_policy.STONE_TYPES: cubic zirconia until the order says
+    before_casting: bool = False              # stones in the print before casting; after (bench set) is the safe way
+    bail: Bail | None = None                  # a pendant's: without it the piece is not signed off
 
     @property
     def metal(self) -> str:
@@ -67,14 +72,17 @@ def assembly_failures(order: Order, assembly) -> list[str]:
 
 
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
-             assembly=None) -> dict:
+             assembly=None, fills=(), remarks=()) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO (None:
     the stones as built, which cannot find a stone that was left out, so the report says so). findings: bought parts in
     place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
-    and how they hold each other (cad.bracelets.model.Piece); `metal` is its parts together."""
+    and how they hold each other (cad.bracelets.model.Piece); `metal` is its parts together. fills: bench.finish.
+    remarks: lines for the bench on the spec sheet."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
+    stones = stone_plan.marked(stones, order.stone, order.before_casting)
+    plan = stone_plan.plan(metal, stones, order.stone, karat, order.colour, order.before_casting)
     cast, field = castability.analyse(metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
     qual = quality.gate(metal, list(stones), kind=order.kind, karat=karat)
     meta = {'design': order.design, 'metal': order.metal, 'cast_bodies': order.bodies}
@@ -82,11 +90,19 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         meta['inner_diameter_mm'] = order.inner_diameter_mm
     if order.length_mm:
         meta['length_mm'] = order.length_mm
-    files = export.deliver(out_dir, metal, list(stones), meta, findings=findings)
+    if plan['casting']:
+        meta['casting'] = plan['casting']                      # boxed on the spec sheet
+    elif stones:
+        meta['notes'] = (factory_notes.standard_casting(karat, order.colour, True) + '. Steps: '
+                         + ' > '.join(plan['steps']))
+    if remarks:
+        meta['warnings'] = list(remarks)
+    files = export.deliver(out_dir, metal, list(stones), meta, findings=list(findings),
+                           inlays=finish.fill_table(fills))
     grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
     exp = final_check.Expected(
         order.kind, order.bodies, order.inner_diameter_mm, order.karat, order.colour,
-        photo_stones if photo_stones is not None else read_stones(list(stones)), grams, cast_in_place=False,
+        photo_stones if photo_stones is not None else read_stones(list(stones)), grams, cast_in_place=order.before_casting,
         open_shank=order.open_shank, bangle=order.bangle, length_mm=order.length_mm,
         built_length_mm=order.built_length_mm)
     gate = final_check.check_files(files['stl'], files['3dm'], exp, manifest=files['manifest'], spec_pdf=files['pdf'])
@@ -94,14 +110,19 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                for k, v in cast['checks'].items() if v['verdict'] == 'fail']
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
     failing += [r.line() for r in gate.results if r.status == 'fail']
-    failing += assembly_failures(order, assembly)
+    failing += [f'stones: {problem}' for problem in plan['problems']]
+    failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills)
+    if order.kind == 'pendant':
+        failing += check_bail(trimesh.load(files['stl']), order.bail)
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
     if photo_stones is None and len(stones):
         notes.append('the stone count was not checked against the photo')
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
+           'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),
+           'stone_plan': {k: v for k, v in plan.items() if k != 'casting'},
            'files': {k: str(v) for k, v in files.items() if isinstance(v, (str, Path))}}
     rep['machines'] = machines.table(metal, order, field)       # advice per machine: `castable` does not depend on it
     (out_dir / 'sign_off.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')

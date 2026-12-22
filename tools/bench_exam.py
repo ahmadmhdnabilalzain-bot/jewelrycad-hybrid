@@ -143,6 +143,19 @@ def rebuild(folder: Path, photo: Path, out: Path, guard: Guard, save) -> None:
         'stone_plan': std.get('stone_plan')}})
     light, reason = versions.lightweight(piece, std, out / 'rerun')
     save({'lightweight': light['weight'] if light else None, 'lightweight_reason': reason})
+    save(draw_sheet(piece, photo, out / 'sheet'))
+
+
+def draw_sheet(piece, photo: Path, out: Path) -> dict:
+    """The checker draws the judge's sheet, not the builder. A failed drawing is named; it says nothing of the piece."""
+    from bench import look
+    try:
+        sheet, _ = look.beside_photo(photo, piece, out)
+        sheet.save(out / 'sheet.jpg', quality=85)
+    except Exception as e:  # noqa: BLE001 - Blender's own words go to the table, the traceback to the log
+        traceback.print_exc()
+        return {'sheet': None, 'sheet_error': f'{type(e).__name__}: {e}'[:200]}
+    return {'sheet': str(out / 'sheet.jpg')}
 
 
 def child(spec_file: Path) -> int:
@@ -222,14 +235,16 @@ def mismatches(committed: dict, rerun: dict) -> list[str]:
 
 
 def judgement(committed: dict, digest: str) -> tuple[str, str]:
-    """(yes | no | not judged | judged an older build, worst difference) from sign_off.json's `judged`."""
+    """(yes | no | not judged | judged an older build | <yes|no>, no build digest; worst difference) from
+    sign_off.json's `judged`."""
     j = committed.get('judged')
     if not isinstance(j, dict) or not isinstance(j.get('same_piece'), bool):
         return 'not judged', ''
     worst = str(j.get('worst_difference') or '')
-    if j.get('build') != digest:
-        return 'judged an older build', worst
-    return 'yes' if j['same_piece'] else 'no', worst
+    said = 'yes' if j['same_piece'] else 'no'
+    if not j.get('build'):
+        return f'{said}, no build digest', worst
+    return (said, worst) if j['build'] == digest else ('judged an older build', worst)
 
 
 def read_sign_off(folder: Path) -> tuple[dict, str | None]:
@@ -286,7 +301,7 @@ def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.L
         res['castable'], res['notes'] = rerun['castable'], rerun['notes']
         res.update(weight=rerun['weight'], lightweight=got.get('lightweight'),
                    lightweight_reason=got.get('lightweight_reason'), machines=rerun['machines'],
-                   stone_plan=rerun['stone_plan'])
+                   stone_plan=rerun['stone_plan'], sheet=got.get('sheet'), sheet_error=got.get('sheet_error'))
         if rerun['order_kind'] != ORDER_KIND[row['kind']]:
             res['problems'].append(f"order kind {rerun['order_kind']}, the set says {row['kind']}")
         if rerun['bangle'] != (row['kind'] == 'bangle'):  # a bangle is measured inside, not by its builder's length
@@ -345,28 +360,41 @@ def grams(w: dict | None) -> str:
             f"~{w['polished_g']:.2f} polished, ~{w['melt_g'][0]:.1f}-{w['melt_g'][1]:.1f} to melt")
 
 
-def machine_answers(machines) -> str:
-    """bench/machines.py owns the shape; shown as it is until then 'not stated' says nobody asked."""
+def machine_answers(machines: dict | None) -> str:
+    """One line from engine/bench/machines.py: per group how many can make it, and which cannot."""
     if not machines:
         return 'not stated'
-    return machines if isinstance(machines, str) else json.dumps(machines, default=str)[:300]
+    said = []
+    for group in ('printers', 'casting_process', 'casters'):
+        answers = machines.get(group) or {}
+        cannot = [name for name, a in answers.items() if a.get('answer') != 'yes']
+        said.append(f"{group.replace('_', ' ')} {len(answers) - len(cannot)}/{len(answers)}"
+                    + (f" (not: {', '.join(cannot)})" if cannot else ''))
+    return '; '.join(said)
 
 
-def table(results: list[dict], commit: str) -> str:
+def sheet_cell(r: dict, out_root: Path | None) -> str:
+    if r.get('sheet'):
+        return os.path.relpath(r['sheet'], out_root) if out_root else Path(r['sheet']).name
+    return f"not drawn: {r['sheet_error']}" if r.get('sheet_error') else 'not drawn'
+
+
+def table(results: list[dict], commit: str, out_root: Path | None = None) -> str:
     def cell(x) -> str:
         return P.one_line(x).replace('|', '/') if x else ''
 
     L = ['# Bench exam', '', f'**{sum(map(passes, results))} of {len(results)} pieces pass.** Commit {commit}.',
          'Grams of gold in the ordered karat. "~" marks an estimate (sources in engine/bench/versions.py).', '',
          '| Piece | From | Kind | Pass | Castable | Standard g | Lightweight g (or why not) | Machines | Stone plan | Notes | '
-         'Minutes | Judged same piece | Worst difference | Problems |',
-         '|' + '---|' * 14]
+         'Minutes | Judged same piece | Worst difference | Sheet | Problems |',
+         '|' + '---|' * 15]
     for r in results:
         light = grams(r.get('lightweight')) or cell(r.get('lightweight_reason'))
         L.append(f"| {r['id']} | {r.get('source', 'repo')} | {r['kind']} | {'yes' if passes(r) else 'no'} | {'yes' if r['castable'] else 'no'} | "
                  f"{grams(r.get('weight'))} | {light} | {cell(machine_answers(r.get('machines')))} | "
                  f"{cell(r.get('stone_plan') or 'not stated')} | {cell('; '.join(r['notes']))} | {r['minutes']} | "
-                 f"{r['same']} | {cell(r['worst'])} | {'<br>'.join(cell(p) for p in r['problems'])} |")
+                 f"{r['same']} | {cell(r['worst'])} | {cell(sheet_cell(r, out_root))} | "
+                 f"{'<br>'.join(cell(p) for p in r['problems'])} |")
     return '\n'.join(L) + '\n'
 
 
@@ -394,6 +422,8 @@ def main(argv=None) -> int:
     rows = {r['id']: r for r in P.load_set(a.set)}
     chosen = find_pieces(roots, a.only)
     a.out.mkdir(parents=True, exist_ok=True)
+    if P.BPY_PYTHON.exists():
+        os.environ.setdefault('JEWELRY_BPY_PYTHON', str(P.BPY_PYTHON))
     nonce = f'{int(time.time())}-{os.getpid()}'
     results = []
     for folder, source in chosen:
@@ -403,7 +433,7 @@ def main(argv=None) -> int:
               f"judged={res['same']} {res['minutes']} min | {'; '.join(res['problems'])[:200]}", flush=True)
     commit = (GR._git('rev-parse', '--short', 'HEAD').stdout or '?').strip()
     GR.write_json(a.out / 'exam.json', {'commit': commit, 'results': results})
-    (a.out / 'EXAM_TABLE.md').write_text(table(results, commit))
+    (a.out / 'EXAM_TABLE.md').write_text(table(results, commit, a.out))
     print(a.out / 'EXAM_TABLE.md')
     return 0
 
