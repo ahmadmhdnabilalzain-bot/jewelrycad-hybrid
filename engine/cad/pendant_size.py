@@ -22,7 +22,7 @@ TYPICAL_PENDANT = (
     ("pendant.bar", 35.0, "house default: a name or bar plate"),
     ("pendant.", 20.0, "audit 2026-12-21 SURFACE-07: pendant default 20 mm"),
 )
-# the mesh path's other hung categories (engine/nonring.py)
+# the mesh path's other hung categories (engine/nonring.py), looked up by the same prefix rule
 TYPICAL_OTHER = {
     "necklace": (30.0, "engine/weight.py OTHER_MODEL default_size_mm (necklace centre)"),
     "earring.stud": (8.0, "audit 2026-12-21 SURFACE-07: stud 8 mm"),
@@ -51,8 +51,9 @@ def typical(piece_type: str, category: str) -> tuple[float, str]:
             if piece_type.startswith(prefix):
                 return mm, source
     for key in (piece_type, category):
-        if key in TYPICAL_OTHER:
-            return TYPICAL_OTHER[key]
+        for prefix, found in TYPICAL_OTHER.items():  # the longer prefixes come before "earring"
+            if key.startswith(prefix):
+                return found
     return TYPICAL_PENDANT[-1][1], TYPICAL_PENDANT[-1][2]
 
 

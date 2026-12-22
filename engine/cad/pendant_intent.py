@@ -23,6 +23,7 @@ import re
 
 from cad import coverage
 from cad import pendant_size as PS
+from cad.pendant_forms import OVAL_RATIO
 from cad.intent import DesignIntent, Element, StoneIntent
 
 # Designer rules (sources in the comments)
@@ -40,6 +41,8 @@ FILL_CELL = 2.4            # KOCANLi cells about 2-3 mm across
 PLATE_T = 1.2              # CONVENTIONS §4 frame / rim 1.2-1.7: a plain plate pendant
 PAVE_PLATE_T = 1.6         # a seat for a 1.0-1.5 mm melee plus 0.6 floor under it
 CHAIN_DEFAULT_MM = 1.5     # crossrod §7: "pendant bail: wire 1.0, ID 2.0 (chains <= 1.5 mm)"
+CHAIN_RANGE_MM = (0.5, 8.0)  # house limit of a chain's width: any other "N mm" of a chain finding is its length
+RECT_ASPECT = 0.62         # house default: width / length of a plate the reading calls rectangular (golden ratio)
 STONE_DEFAULT_MM = 5.0     # a centre stone the reading gives no size for (flagged in the report)
 
 ROD_WORDS = ("rod", "rods", "crossed_rod", "crossed_rods", "hyperboloid", "bar_bundle", "sticks")
@@ -99,6 +102,12 @@ def outline_kind(spec) -> str:
     return "circle" if re.search(r"\b(round|disc|coin)\b", w) else "teardrop"
 
 
+def form_outline(spec) -> str | None:
+    """The outline the reading names for a coin, medallion or locket ("oval medallion"); None keeps the form's own."""
+    m = re.search(r"\b(round|circular|oval|heart)[- ](?:shaped )?(?:coin|medallion|medal|locket)\b", _words(spec))
+    return None if m is None else "round" if m.group(1) == "circular" else m.group(1)
+
+
 def form_of(spec) -> str | None:
     """The named body form of the reading, or None."""
     tags = _tags(spec)
@@ -137,9 +146,10 @@ def bail_of(spec) -> str:
 
 def chain_width(spec) -> float:
     for f in spec.findings:
-        m = re.search(r"(\d+(?:\.\d+)?)\s*mm", f.detail or "")
-        if f.type.startswith("chain") and m:
-            return float(m.group(1))
+        if f.type.startswith("chain"):
+            for m in re.finditer(r"(\d+(?:\.\d+)?)\s*mm", f.detail or ""):
+                if CHAIN_RANGE_MM[0] <= float(m.group(1)) <= CHAIN_RANGE_MM[1]:
+                    return float(m.group(1))
     return CHAIN_DEFAULT_MM
 
 
@@ -302,6 +312,8 @@ def _bodies(spec, size: float, ov: dict, report: list) -> list:
             p["text"] = text
         if form in ("heart", "coin", "medallion"):
             p["pierced"] = bool(spec.openwork)
+        if form in ("coin", "medallion", "locket") and form_outline(spec):
+            p["outline"] = form_outline(spec)
         if form == "key" and "rosette" in words:
             p["rosette"] = 8
         return [_el("body", "ornament", "pendant.form", p | body_ov, f"{form} pendant", report, spec.notes)
@@ -312,10 +324,10 @@ def _bodies(spec, size: float, ov: dict, report: list) -> list:
     kind = body_ov.pop("outline", None) or outline_kind(spec)
     square = bool(re.search(r"\b(square|rectang\w*)\b", words))
     L = float(body_ov.pop("length", size))
-    aspect = {"leaf": LEAF_ASPECT, "teardrop": TEARDROP_ASPECT}.get(kind, 1.0)
+    aspect = {"leaf": LEAF_ASPECT, "teardrop": TEARDROP_ASPECT, "oval": OVAL_RATIO}.get(kind, 1.0)
+    if square:  # one outline kind draws both: a square and a rectangle differ in width only
+        kind, aspect = "square", RECT_ASPECT if re.search(r"\brectang\w*", words) else 1.0
     width = float(body_ov.pop("width", L * aspect))
-    if square:
-        kind, width = "square", L
     common = {"outline": kind, "length": L, "width": width}
     if not field and (spec.openwork or tags & set(OPEN_WORDS)):
         p = common | {"rim_d": RIM_D, "fill": {"cell": FILL_CELL, "wire_d": FILL_D, "source": "track_i", "seed": 0},

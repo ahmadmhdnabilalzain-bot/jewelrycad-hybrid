@@ -391,7 +391,8 @@ def cast_part(mesh: trimesh.Trimesh, spec, rec=None, grid: Grid | None = None, o
     else:
         R = face_frame(pts)
         ext = np.ptp((pts @ R[:3, :3].T), axis=0) + grid.pitch
-        size = PS.size_of(spec, order_mm=order_mm, rec=rec) if spec is not None else PS.Size(
+        # a necklace's ordered length is its chain's, not its centre's: only a pendant is ordered by its own size
+        size = PS.size_of(spec, order_mm=order_mm if cat == 'pendant' else None, rec=rec) if spec is not None else PS.Size(
             PS.typical('', cat)[0], 'typical', f'{cat}: no reading')
         scale = size.mm / float(ext.max())
         rep['size'] = {'policy': f'largest dimension = {size.mm:g} mm ({size.basis})', **size.as_report()}
