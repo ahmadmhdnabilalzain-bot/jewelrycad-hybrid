@@ -89,7 +89,7 @@ Mistakes already made:
 - **A face in a height map:** few height points for the broad form, a formula for a plane (the cheek), then only the
   features with an edge. A hundred points set on the photo's highlights gave a rippled cheek and a crumpled eye, and readers
   failed the piece for the eye alone: a highlight is a slope, not a height. Trace on a pixel grid over the enlarged photo.
-- **An eye of 3 mm:** crest of the brow, crease, upper lid, ball, lower lid, each a step under 0.15 mm in a shallow socket.
+- **An eye of 3 mm:** crest of the brow, crease, upper lid, ball, lower lid, each standing 0.08 to 0.17 mm proud in a shallow socket.
   The matt view's lamp stands 15 degrees high: a step hides 3.7 times its height, so a deep socket is one black patch. The
   photo's dark socket is patina: paint it. Preview the height map with cast shadows from both sides before meshing.
 - **Check the face with `bench.face`** (mesh the face's part of the map, `figure.see`, traced creases and the cheek's
