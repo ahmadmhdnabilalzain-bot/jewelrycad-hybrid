@@ -67,6 +67,17 @@ def test_stones_are_laid_on_the_head_without_overlap():
     assert min(gaps) >= 1.3 * P.STONE_GAP - 1e-6, gaps
 
 
+def test_the_first_stone_goes_to_the_middle_of_a_flat_top_not_its_rim():
+    """The highest sample of a fitted flat top is a corner: a stone there had no metal under it."""
+    table = trimesh.creation.box((7.0, 5.0, 1.6))
+    table.apply_translation((0, 0, 10.6))
+    table = table.subdivide_to_size(0.5)
+    table.vertices[np.argmax(table.vertices @ [1.0, 1.0, 1.0])] += (0, 0, 0.05)  # one corner stands proud
+    seats, _ = P.seats_for(_spec([StoneGroup(role="centre", shape="round", count=1, arrangement="solitaire", setting="bezel")]), [(2.6,)],
+                           None, [], table, ring=True)
+    assert np.hypot(*seats[0].position[:2]) < 0.4, seats[0].position
+
+
 def test_bead_stones_on_bare_wire_get_prong_heads_and_say_so():
     """Seen on rg168: a bead pin beside a stone laid on openwork falls off the body."""
     wire = trimesh.creation.torus(9.6, 0.4, major_sections=200, minor_sections=24)
