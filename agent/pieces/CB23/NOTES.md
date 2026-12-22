@@ -67,3 +67,5 @@ card verdict with `bench.judging.record`; done = card pass and a castable lightw
 **21:35 UTC:** third geometry build signed off: castable, 45.1 g metal cast, 6.7 g stones, printers and casters say yes. Not
 judged (waiting for the depth of field). Lightweight run started. **Next:** judge through the fitted lens; it is 7 g heavier
 than the build before (closed link backs), so give that back if the readers gain nothing from it.
+
+**Lightweight, third build:** the tool says "no lighter safe option than recommended" (285 s).
