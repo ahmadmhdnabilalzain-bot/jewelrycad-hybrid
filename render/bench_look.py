@@ -16,7 +16,7 @@ FREE = {  # eye direction, up
     'back': ((.5, 1, .8), (0, 0, 1)), 'under': ((0, .35, -1), (0, 1, 0)), 'end': ((1, 0, 0), (0, 0, 1))}
 STUDIO = 'datafiles/studiolights/world/interior.exr'      # ships with Blender (CC0)
 SMOOTH_DEG = 28
-LAMP = 0.52
+LAMP = 0.6
 
 
 def material(name, **inputs):
