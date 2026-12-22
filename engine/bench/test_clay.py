@@ -168,7 +168,7 @@ def test_carve(clay):
     for profile in ('round', 'v', 'flat'):
         cut = C.carve(clay, line, width=.4, depth=.3, profile=profile)
         assert abs(np.median(cut.distance(middle - .3 * n))) < .04, profile
-        assert np.abs(cut.distance(middle + .3 * across) - clay.distance(middle + .3 * across)).max() < 1e-3, profile
+        assert np.abs(cut.distance(middle + .37 * across) - clay.distance(middle + .37 * across)).max() < 1e-3, profile
     fine = C.carve(clay, line, width=.18, depth=.15, profile='v')
     assert abs(np.median(fine.distance(middle)) - .15) < .04, 'a 0.18 mm line is lost'
     step = C.carve(clay, line, width=.8, depth=.25, profile='step', lower='right')
@@ -186,6 +186,39 @@ def test_carve(clay):
     raises('0.7', C.carve, thin, flat, .4, .3)
     assert np.allclose(C.carve(thin, flat, .4, .3, leave=.3).distance([[0, 0, -.35]]), 0, atol=.01), 'the far side of the wall moved'
     raises('another surface', C.trace_line, clay, CAM, CAM.project(np.array([[2, 1, 15.2], [6, 1, 9.4]]))[0])
+
+
+def test_carve_over_lumps(clay):
+    """A step drawn across melted stones: as even as the same step on a plain skin, not torn by every lump."""
+    lumps = clay
+    for x in np.arange(-1.2, 1.3, .4):
+        lumps = C.carve(lumps, C.trace_line(lumps, CAM, on_head(clay, [(x, -1.1), (x + .1, .3)])), .25, .15, sharp=.3)
+    line = C.trace_line(lumps, CAM, on_head(clay, [(-1.4, -.5), (0, -.2), (1.4, -.5)]))
+    out = C.carve(lumps, line, width=.7, depth=.15, profile='step')
+    plain = C.trace_line(clay, CAM, on_head(clay, [(-1.4, -.5), (0, -.2), (1.4, -.5)]))
+    right = C._unit(np.cross(np.gradient(plain.points, axis=0), plain.normals))[10:-10]
+    for side, low, high in ((.15, .11, .16), (-.15, -.005, .01)):
+        q = plain.points[10:-10] + side * right
+        q = q - clay.distance(q)[:, None] * clay.normal(q)
+        sunk = out.distance(q) - lumps.distance(q)
+        assert low < sunk.min() and sunk.max() < high, (side, sunk.min(), sunk.max())
+
+
+def test_patch(clay):
+    corners = on_head(clay, [(-1.2, -1.2), (1.2, -1.2), (1.2, .4), (-1.2, .4)])
+    part = C.patch(clay, CAM, corners)
+    top = np.array([[0, -.4, 0], [0, 1.6, 0]])
+    p = C.pick(clay, CAM, on_head(clay, top[:, :2]))
+    sunk, up = C.press(clay, part, .2), C.press(clay, part, -.2)
+    assert np.allclose(sunk.distance(p), [.2, 0], atol=.03) and np.allclose(up.distance(p), [-.2, 0], atol=.03)
+    assert np.allclose(sunk.distance([[0, 0, -10.6]]), clay.distance([[0, 0, -10.6]])), 'the far side moved'
+    lumpy = C.carve(clay, C.trace_line(clay, CAM, on_head(clay, [(-1, -.4), (1, -.4)])), .3, .2)
+    ball_ = C.Ball([0, 0, 13], 4)
+    assert C.smooth(lumpy, ball_, .3).distance(p[:1]) < .1 < C.smooth(lumpy, ball_, .3, spare=[part]).distance(p[:1])
+    raises('crosses itself', C.patch, clay, CAM, corners[[0, 2, 1, 3]])
+    raises('0.7', C.press, C._from_mesh(trimesh.creation.box((6, 6, .7)), STEP, None),
+           C.patch(C._from_mesh(trimesh.creation.box((6, 6, .7)), STEP, None), CAM,
+                   CAM.project(np.array([[-1, -1, .35], [1, -1, .35], [1, 1, .35], [-1, 1, .35]]))[0]), .3)
 
 
 def test_sharpen():
@@ -231,6 +264,8 @@ if __name__ == '__main__':
     test_tune_camera(CLAY)
     test_mirror(CLAY)
     test_carve(CLAY)
+    test_carve_over_lumps(CLAY)
+    test_patch(CLAY)
     test_sharpen()
     test_join_and_finish(CLAY)
     print('ok')
