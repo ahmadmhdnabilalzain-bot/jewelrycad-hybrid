@@ -1,6 +1,7 @@
 """bench/finish.py: colours, plated areas and fills, from the piece to the picture.  python engine/bench/test_looks.py"""
 import sys
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -53,6 +54,26 @@ def test_a_plated_area_is_cut_out_exactly():
     assert finish.areas(p.metal, ())[0] is p.metal
     raises('holds no metal', finish.areas, p.metal, [('rhodium', box((1, 1, 1), (40, 0, 0)))])
     raises('no plating', finish.areas, p.metal, [('chrome', box((1, 1, 1), (0, 0, 0)))])
+
+
+def test_oxidised_is_soft_black_and_not_a_plate():
+    black = finish.material('oxidised')
+    assert max(black['Base Color'][:3]) < .05 and black['Metallic'] == 1 and black['Roughness'] > .3
+    assert finish.material('black_rhodium')['Roughness'] == finish.material('yellow')['Roughness'] < .1
+    said = '\n'.join(factory._after_casting(replace(plaque(), plated=(('oxidised', box((4, 9, 3), (4.1, 0, 0))),))))
+    assert 'oxidised: blackened in the recesses' in said and 'oxidised plate' not in said, said
+
+
+def test_a_low_light_shows_the_depth():
+    """A block 1 mm high under a light 30 degrees over the plate: its shadow is 1.7 mm wide, on the far side only."""
+    solid = seats.trimesh_to_manifold(box((12, 8, 2), (0, 0, 0))) + seats.trimesh_to_manifold(box((2, 6, 2), (0, 0, 1)))
+    with tempfile.TemporaryDirectory() as d:
+        views = look.raking(seats.manifold_to_trimesh(solid), camera.facing((240, 160), .05, (120, 80)), d, clock=9, above_deg=30,
+                            views=('photo',), size=240)
+        im = np.asarray(Image.open(views['photo']).convert('L'), float)[80]
+    lit = np.median(im[30:90])
+    shadow = (im[142:215] < .8 * lit).sum() * .05
+    assert abs(shadow - 1 / np.tan(np.radians(30))) < .2 and im[20:95].min() > .8 * lit, (shadow, lit)
 
 
 def test_enamel_needs_a_cell():

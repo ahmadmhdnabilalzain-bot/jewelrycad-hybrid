@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import sys
 
+import numpy as np
 import trimesh
 
 import castability
@@ -116,6 +117,26 @@ def test_a_flask_with_only_a_height_still_refuses_a_piece_too_tall_for_it():
     machine = {m['id']: m for m in machines.casting_data()['machines']}['italimpianti_fim10']
     answer = machines.judge_caster(found, machine, {'resin': {'answer': 'yes', 'why': [], 'risks': []}})
     assert answer['answer'] == 'no' and 'taller' in answer['why'][0], answer
+
+
+def test_a_raised_v_on_solid_metal_is_not_a_thin_wall():
+    from shapely.geometry import Polygon
+    ridge = trimesh.creation.extrude_polygon(Polygon([(-0.225, 0), (0.225, 0), (0, 0.4)]), 6.0)
+    ridge.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
+    ridge.apply_translation((0, 3, 0.99))
+    found = measured(joined(box(8, 8, 2), ridge))
+    assert all(found[q] is None or found[q]['mm'] >= 0.4 for q in ('wall', 'wire')), found
+
+
+def test_castable_names_a_printer_and_a_casting_machine():
+    good, thin = machines.table(box(4, 4, 4), PENDANT), machines.table(joined(box(6, 6, .15), box(2, 6, 1.5, (-4, 0, 0))), PENDANT)
+    assert machines.no_route(good) == []
+    assert machines.no_route(thin)[0].startswith('machines: no casting machine fills it: wall 0.1'), machines.no_route(thin)
+    # a printer that prints it, and a casting that fills only the other kind of pattern: still nobody
+    pattern = machines.pattern_machines()
+    good['printers'] = {n: a | {'answer': 'yes' if pattern[n]['pattern'] == 'resin' else 'no'} for n, a in good['printers'].items()}
+    good['casting_process']['resin'] = good['casting_process']['resin'] | {'answer': 'no'}
+    assert machines.no_route(good), 'a pattern that no casting fills counts as a route'
 
 
 def test_every_limit_has_a_source():

@@ -5,8 +5,9 @@
     problems = fill_problems(metal, fills)           # enamel that runs into the metal, or lies in no cell
 
 A plated area is given as a closed mesh round the skin that is plated, one per casting: the pavé field of a butterfly, a
-panther's coat. Fills (enamel, onyx, mother-of-pearl) are laid in after casting: they go on the 3DM's Inlays layer, never
-into the STL. Their cells are cut into `metal` by build.py.
+panther's coat. 'oxidised' is the soft black in a relief's recesses: `relief.recess` gives its mesh, bright edges left out.
+Fills (enamel, onyx, mother-of-pearl) are laid in after casting: they go on the 3DM's Inlays layer, never into the STL.
+Their cells are cut into `metal` by build.py.
 """
 from __future__ import annotations
 
@@ -20,7 +21,11 @@ import library  # noqa: E402
 
 GOLD = {'yellow': (1.0, .72, .33), 'rose': (.93, .62, .48), 'white': (.88, .88, .87)}       # as the pictures draw it
 PLATING = {'rhodium': GOLD['white'], 'black_rhodium': (.075, .075, .08), 'yellow_gold': GOLD['yellow'],
-           'rose_gold': GOLD['rose']}
+           'rose_gold': GOLD['rose'], 'oxidised': (.022, .021, .020)}
+ROUGH = {'oxidised': .42}                     # soft black, never a mirror; every other metal is polished
+POLISHED = .08
+AFTER = {'oxidised': 'blackened in the recesses, the raised parts rubbed bright again'}   # what the workshop does, where it
+#                                                                                           is not a plating
 ENAMEL = {'black': (.006, .006, .007), 'white': (.80, .79, .76), 'red': (.36, .012, .012), 'green': (.01, .12, .045),
           'blue': (.012, .03, .22), 'light_blue': (.12, .38, .60), 'turquoise': (.03, .42, .43), 'pink': (.72, .22, .30),
           'orange': (.68, .15, .02), 'yellow': (.76, .48, .03), 'brown': (.09, .032, .012), 'grey': (.20, .20, .21)}
@@ -33,7 +38,7 @@ def material(name: str) -> dict:
     key = str(name).lower().strip().replace(' ', '_').replace('-', '_')
     metal = GOLD.get(key) or PLATING.get(key)
     if metal:
-        return {'Base Color': (*metal, 1), 'Metallic': 1, 'Roughness': .08}
+        return {'Base Color': (*metal, 1), 'Metallic': 1, 'Roughness': ROUGH.get(key, POLISHED)}
     if key.startswith('enamel_'):
         colour = ENAMEL.get(key[7:])
         if colour is None:
@@ -62,6 +67,15 @@ def areas(metal: trimesh.Trimesh, plated) -> tuple[trimesh.Trimesh, list[tuple[s
             raise ValueError(f'the {name} area holds no metal: it must be a closed mesh round the skin that is plated')
         out.append((name, seats.manifold_to_trimesh(body)))
     return (seats.manifold_to_trimesh(left) if out else metal), out
+
+
+def plating_lines(plated) -> list[str]:
+    """What the workshop does after casting, one line per plating: for the factory page and the spec sheet."""
+    count: dict = {}
+    for name, _ in plated:
+        count[name] = count.get(name, 0) + 1
+    return [f'{name.replace("_", " ")}: {AFTER[name]}: {n} area(s), see the picture' if name in AFTER else
+            f'{name.replace("_", " ")} plate: {n} area(s), mask the rest; see the picture' for name, n in count.items()]
 
 
 def fill_problems(metal: trimesh.Trimesh, fills) -> list[str]:

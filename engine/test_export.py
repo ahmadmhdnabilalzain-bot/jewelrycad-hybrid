@@ -289,4 +289,15 @@ with tempfile.TemporaryDirectory() as d:
     assert si['clean'] and si['degenerate'] == 0 and si['nonmanifold'] == 0 and si['bodies'] == 1, si
     assert si['cleaning']['flips'] == 1 and man['metal']['watertight'] is True
     assert X.stl_topology(out['stl']) == {k: si[k] for k in X.stl_topology(out['stl'])}  # the file is the claim
+# names, notes and stone kinds come from outside: a picture tag in them is printed, never fetched
+tag = '<img src="{}" width="5" height="5"/><b>18K</b> & more'
+with tempfile.TemporaryDirectory() as d:
+    from PIL import Image
+    secret = Path(d) / 'secret.png'
+    Image.new('RGB', (40, 40), 'red').save(secret)
+    bad = tag.format(secret)
+    st_ = [X.Stone('round', (1, 1, .6), (0, 0, 0), setting=bad)]
+    sheet = Path(X.spec_sheet({'design': bad, 'metal': 'gold_18k_yellow', 'ring_size_us': 7, 'notes': bad, 'handwork': [bad]},
+                              box, st_, Path(d) / 'x.pdf', previews=[])).read_bytes()
+    assert sheet.startswith(b'%PDF') and b'/Subtype /Image' not in sheet, 'the sheet fetched a file named in the order'
 print('ok', count, f'{w14:.2f} g 14k', f'{ct:.4f} ct')

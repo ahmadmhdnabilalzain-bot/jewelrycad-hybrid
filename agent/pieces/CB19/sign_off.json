@@ -1,0 +1,355 @@
+{
+ "castable": true,
+ "failing": [],
+ "notes": [
+  "casting: flow: 27 masses need their own feeder (0 severe)"
+ ],
+ "grams": 5.905,
+ "faces": 991448,
+ "size_mm": [
+  41.11,
+  52.03,
+  5.0
+ ],
+ "files": {
+  "stl": "CB19_piece_18W_v1_mm.stl",
+  "3dm": "CB19.3dm",
+  "pdf": "CB19_spec.pdf",
+  "manifest": "CB19_manifest.json"
+ },
+ "machines": {
+  "measures": {
+   "wall": {
+    "mm": 0.285,
+    "at": [
+     -0.23,
+     -5.25,
+     1.31
+    ]
+   },
+   "wire": {
+    "mm": 0.148,
+    "at": [
+     -4.96,
+     13.34,
+     -0.54
+    ]
+   },
+   "gap": {
+    "mm": 0.399,
+    "at": [
+     5.33,
+     -16.09,
+     1.02
+    ]
+   },
+   "detail": {
+    "mm": 0.32,
+    "at": [
+     21.63,
+     22.29,
+     1.2
+    ]
+   },
+   "spot": {
+    "mm": 0.105,
+    "at": [
+     -4.76,
+     12.83,
+     -0.54
+    ]
+   },
+   "size_mm": [
+    41.11,
+    52.03,
+    4.99
+   ]
+  },
+  "printers": {
+   "asiga_max_x27": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "asiga_pro4k": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "a small spot 0.10 mm at [-4.76, 12.83, -0.54] is under 0.13 mm: a short pin, a tip or a sharp edge"
+    ],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "formlabs_form4": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "formlabs_form3": {
+    "answer": "no",
+    "why": [
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.3 mm (Formlabs filigree figure, Castable Wax)"
+    ],
+    "risks": [
+     "a small spot 0.10 mm at [-4.76, 12.83, -0.54] is under 0.3 mm: a short pin, a tip or a sharp edge"
+    ],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "dws_xfab": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "solidscape_s300": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured",
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail"
+    ]
+   },
+   "mjp_2500w": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured",
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail"
+    ]
+   },
+   "asiga_max2_62": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "a small spot 0.10 mm at [-4.76, 12.83, -0.54] is under 0.124 mm: a short pin, a tip or a sharp edge"
+    ],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "b9_core_xl": {
+    "answer": "yes",
+    "why": [],
+    "risks": [
+     "a small spot 0.10 mm at [-4.76, 12.83, -0.54] is under 0.13 mm: a short pin, a tip or a sharp edge"
+    ],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured"
+    ]
+   },
+   "flashforge_wj530": {
+    "answer": "yes",
+    "why": [],
+    "risks": [],
+    "unknown": [
+     "engraved lines with walls open wider than 60 degrees are not measured",
+     "no maker figure for the smallest wall",
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest gap",
+     "no maker figure for the smallest detail"
+    ]
+   }
+  },
+  "casting_process": {
+   "resin": {
+    "answer": "no",
+    "why": [
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)"
+    ],
+    "risks": [
+     "wall 0.28 mm at [-0.23, -5.25, 1.31]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
+     "a small spot 0.10 mm at [-4.76, 12.83, -0.54] is under 0.2 mm: a short pin, a tip or a sharp edge"
+    ]
+   },
+   "wax": {
+    "answer": "no",
+    "why": [
+     "wall 0.28 mm at [-0.23, -5.25, 1.31] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    ],
+    "risks": [
+     "a small spot 0.10 mm at [-4.76, 12.83, -0.54] is under 0.3 mm: a short pin, a tip or a sharp edge"
+    ]
+   }
+  },
+  "casters": {
+   "indutherm_vc500": {
+    "answer": "no",
+    "why": [
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
+     "wall 0.28 mm at [-0.23, -5.25, 1.31] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    ],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "maker: optional HSC for treated stones at low mould temperature; no limits given"
+   },
+   "schultheiss_vpc100": {
+    "answer": "no",
+    "why": [
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
+     "wall 0.28 mm at [-0.23, -5.25, 1.31] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    ],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source for this model (VPC pure page: low casting temperature supports stone casting)"
+   },
+   "topcast_tvc5d": {
+    "answer": "no",
+    "why": [
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
+     "wall 0.28 mm at [-0.23, -5.25, 1.31] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    ],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "galloni_g5": {
+    "answer": "no",
+    "why": [
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
+     "wall 0.28 mm at [-0.23, -5.25, 1.31] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    ],
+    "risks": [],
+    "unknown": [
+     "flask size not fully published",
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "yasui_k2": {
+    "answer": "no",
+    "why": [
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
+     "wall 0.28 mm at [-0.23, -5.25, 1.31] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    ],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "maker: mentions stone-set flasks without metal leakage; no limits given"
+   },
+   "italimpianti_fim10": {
+    "answer": "no",
+    "why": [
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
+     "wall 0.28 mm at [-0.23, -5.25, 1.31] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    ],
+    "risks": [],
+    "unknown": [
+     "flask size not fully published",
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "neutec_j2r": {
+    "answer": "no",
+    "why": [
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
+     "wall 0.28 mm at [-0.23, -5.25, 1.31] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    ],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum",
+    "stone_in_place": "no source"
+   },
+   "alexmakina_vacuum": {
+    "answer": "no",
+    "why": [
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
+     "wall 0.28 mm at [-0.23, -5.25, 1.31] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    ],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "hasung_vpc": {
+    "answer": "no",
+    "why": [
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
+     "wall 0.28 mm at [-0.23, -5.25, 1.31] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    ],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   },
+   "superbmelt_dm2": {
+    "answer": "no",
+    "why": [
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.2 mm (Progold, Santa Fe Symposium 2017 table 6, direct investment casting of printed resin)",
+     "wall 0.28 mm at [-0.23, -5.25, 1.31] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "wire 0.15 mm at [-4.96, 13.34, -0.54] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+    ],
+    "risks": [],
+    "unknown": [
+     "no maker figure for the thinnest section it fills"
+    ],
+    "method": "vacuum-pressure",
+    "stone_in_place": "no source"
+   }
+  }
+ },
+ "build_run": {
+  "seconds": 387,
+  "peak_gb": 4.58,
+  "over_budget": "memory: 4.58 GB against the 4 GB budget"
+ },
+ "judged": {
+  "by": "by hand, not the product's judge",
+  "same_piece": false,
+  "passes": "drop outline, stone places, link stone",
+  "fails": "top outline, lace pattern, depth, rim, stone size, stone setting style, linkage, finish",
+  "worst": "the lace and its dark border: a bright, flat, regular perforated sheet where the photo has textured, irregular lace with depth"
+ },
+ "open_defects": [
+  "machine advisory: casters answer no (thinnest wire 0.15 mm near the top plate rim, under the 0.25 mm filigree floor; lace web 0.28 mm is under the 0.4 mm wax-pattern floor)",
+  "peak memory 4.58 GB against the 4 GB budget"
+ ]
+}

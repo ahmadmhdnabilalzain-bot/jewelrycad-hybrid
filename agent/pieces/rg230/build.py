@@ -1,8 +1,8 @@
-"""Worked example: a scroll ring with a tube-set diamond, from one photo to a signed-off STL (rg230, US 7).
+"""rg230: a scroll ring with a tube-set diamond, from one photo to a signed-off STL (rg230, US 7).
 
-    python agent/examples/scroll_ring.py photo.png out/          # from the repository's root, engine environment
+    uv run python agent/pieces/rg230/build.py rg230.input.png out/      # from the repository's root
 
-`build(photo)` is the contract every agent/pieces/<id>/build.py follows (engine/bench/piece.py).
+This is the worked example. `build(photo)` is the contract every agent/pieces/<id>/build.py follows (engine/bench/piece.py).
 
 It shows the method of agent/METHOD.md: find the camera, trace on the photo, build in casting gauges, compare, sign off.
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'engine'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
 from bench import camera, checklist, look, trace, wires
