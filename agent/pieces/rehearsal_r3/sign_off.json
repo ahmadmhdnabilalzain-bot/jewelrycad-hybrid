@@ -30,10 +30,10 @@
    "notes": []
   },
   "files": {
-   "stl": "/tmp/claude-0/s/562717340645/scratchpad/out/standard/rehearsal_r3_piece_18Y_v1_mm.stl",
-   "3dm": "/tmp/claude-0/s/562717340645/scratchpad/out/standard/rehearsal_r3.3dm",
-   "pdf": "/tmp/claude-0/s/562717340645/scratchpad/out/standard/rehearsal_r3_spec.pdf",
-   "manifest": "/tmp/claude-0/s/562717340645/scratchpad/out/standard/rehearsal_r3_manifest.json"
+   "stl": "<out>/standard/rehearsal_r3_piece_18Y_v1_mm.stl",
+   "3dm": "<out>/standard/rehearsal_r3.3dm",
+   "pdf": "<out>/standard/rehearsal_r3_spec.pdf",
+   "manifest": "<out>/standard/rehearsal_r3_manifest.json"
   },
   "machines": {
    "measures": {
@@ -406,10 +406,10 @@
    "notes": []
   },
   "files": {
-   "stl": "/tmp/claude-0/s/562717340645/scratchpad/out/light/rehearsal_r3_light_piece_18Y_v1_mm.stl",
-   "3dm": "/tmp/claude-0/s/562717340645/scratchpad/out/light/rehearsal_r3_light.3dm",
-   "pdf": "/tmp/claude-0/s/562717340645/scratchpad/out/light/rehearsal_r3_light_spec.pdf",
-   "manifest": "/tmp/claude-0/s/562717340645/scratchpad/out/light/rehearsal_r3_light_manifest.json"
+   "stl": "<out>/light/rehearsal_r3_light_piece_18Y_v1_mm.stl",
+   "3dm": "<out>/light/rehearsal_r3_light.3dm",
+   "pdf": "<out>/light/rehearsal_r3_light_spec.pdf",
+   "manifest": "<out>/light/rehearsal_r3_light_manifest.json"
   },
   "machines": {
    "measures": {
