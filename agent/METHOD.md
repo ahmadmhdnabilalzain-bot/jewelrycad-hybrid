@@ -89,7 +89,8 @@ Correct the trace or the construction, never the picture. Stop looking for more 
 
 ## 6. Finish
 
-Build fine (step 0.04 mm or finer), cut the finger hole and seats, then `checklist.sign_off`. A failure goes back to the
+Build fine (step 0.04 mm or finer), cut the finger hole and seats, run `python -m bench.detail_report` (seconds; it names a
+coarse casting and the place), then `checklist.sign_off`. A failure goes back to the
 step that caused it: a wall that is too thin is a gauge or a layout decision, not something to patch on the mesh.
 Every note that stays is explained in words the caster understands.
 
