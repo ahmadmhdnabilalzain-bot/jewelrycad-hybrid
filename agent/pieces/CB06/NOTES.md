@@ -10,11 +10,12 @@ Still differs: skull rows less even, small filler stones; snake flanks bare outs
 Advice left by the check: 6 masses want their own feeder, 266 abrupt thick-to-thin steps.
 
 ## Next
-State: round-three candidate, castable; three readers are judging it now. The committed sign_off.json is still round two.
-Last tally (round two, agent/JUDGE.md): 0 of 3. Wrong in all three: white skull pave (scattered, no rows), chin (square bar), teeth (flat blocks).
+State: round-three candidate, castable. The committed sign_off.json is still round two.
+Last tally (round three, agent/JUDGE.md): 1 of 3 (round two 0 of 3). The one WRONG, main, in two readings: the snake's body down the right side (small pink stones at the outer edge, wide bare wall and gap on the inner side).
+Also WEAK in readings: pave without clear rows, soft coral planes, flat teeth, bright eye collets, snake coil upper left with one row, bare rim round the jaw, shank too parallel and rounded.
 Camera: 798 px photo, lens 30 deg above the finger's plane, centre (406, 545) px, focal 38000 px at 2000 mm; `judging.pack` refines it.
 Sizes: US 7 (bore 17.35 mm); white stones 1.3 mm (read 1.25), pink 1.25 (read 1.2), rows down to 1.0, 0.9 and 0.8 only beside a rim.
 Counts: 216 read off the photo (+-43), 248 pave built + 2 eyes, of them 203 laid as read and the rest fillers.
 Tried, did not work: `clay.carve` for the teeth (cuts crossed as scratches, ridge sank); two layouts of 285 and 261 stones (over the count); pave.py alone on the slits under beads (needs feet under the beads first); `grains='round'` (crevices do not converge).
-Next: judge, then fix what the readers name. Open: feed `bench.stones_on_photo.find_stones` (claude/proof-02-figures) to `pave.Field(lay='centres')` for the skull rows (about 25 min a build), then the 266 thick-to-thin steps.
-Running: three fresh readers. A build takes about 25 min, peak about 11 GB of 15: one at a time.
+Next: turn the right-side body's stone face to the lens, one row of larger pink stones with small ones on both edges, no bare inner wall; then judge again. Open: feed `bench.stones_on_photo.find_stones` (claude/proof-02-figures) to `pave.Field(lay='centres')` for the skull rows (about 25 min a build), then the 266 thick-to-thin steps.
+Running: one builder on the right-side body. A build takes about 25 min, peak about 11 GB of 15: one at a time.
