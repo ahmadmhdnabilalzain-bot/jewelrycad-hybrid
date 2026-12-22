@@ -1,7 +1,7 @@
 """met450957: a 12th-13th century gold ring, cast and chased (The Metropolitan Museum of Art, 48.154.10, object
 450957, Open Access). Gift of Alastair Bradley Martin, 1948.
 
-A hexagonal table with scroll fields round a pierced quatrefoil of two interlaced dragons, an animal head at each
+A hexagonal table with scroll fields round a pierced quatrefoil of two interlaced dragons, a smooth dome on each
 corner, carried over each shoulder by a human-headed winged figure between two beasts, on a band with chased shoulder
 shields.
 
