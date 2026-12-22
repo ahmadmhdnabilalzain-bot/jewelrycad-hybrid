@@ -422,7 +422,8 @@ def step_repair(mesh, floor):
     R = _need('repair', 'PR #25')
     out, rep = R.repair(mesh, floor=floor)
     rep = {k: v for k, v in rep.items() if k not in ('floor_sheets',)} | {'floor_sheets': len(rep.get('floor_sheets', []))}
-    rep['verdict'] = 'pass' if rep.get('watertight') else 'fail'
+    cut = [t for t in rep.get('floor_trim', []) if t['trimmed']]  # metal cut off as a photo floor is always reported
+    rep['verdict'] = 'fail' if not rep.get('watertight') else 'warn' if cut else 'pass'
     return out, rep
 
 

@@ -130,6 +130,13 @@ for r in (0.45, 1.2, 1.4):
     assert hole.any()
     fixed, rep = repair(trimesh.Trimesh(whole.vertices, whole.faces[~hole], process=False), floor=False)
     assert rep['watertight'] and rep['shells_out'] == 1 and abs(rep['volume_mm3'] / whole.volume - 1) < 0.01, (r, rep)
+# a cut body and its lid as a separate sheet: two open shells that close each other, so neither is capped alone
+box2 = trimesh.creation.box((6, 6, 6)).subdivide_to_size(0.5)
+top = box2.triangles_center[:, 2] > 2.99
+lid = trimesh.Trimesh(box2.vertices, box2.faces[top], process=True).apply_translation([0, 0, 0.01])
+fixed, rep = repair(trimesh.util.concatenate([trimesh.Trimesh(box2.vertices, box2.faces[~top], process=True), lid]),
+                    floor=False)
+assert rep['path'].startswith('voxel-remesh') and abs(rep['volume_mm3'] / 216 - 1) < 0.03, rep
 gone = (np.linalg.norm(whole.triangles_center[:, :2], axis=1) > 9.9) & (whole.triangles_center[:, 1] > 0)  # half the outside
 try:
     _, rep = repair(trimesh.Trimesh(whole.vertices, whole.faces[~gone], process=False), floor=False)

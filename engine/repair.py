@@ -362,8 +362,9 @@ def weld_and_union(mesh, welded=False):
     else:
         pieces = [(c, _try_manifold(c)) for c in _components(mesh)]
         capped = [(c, _try_manifold(cap_small_holes(c))) if man is None else (c, man) for c, man in pieces]
-        n_capped = sum(a is None and b is not None for (_, a), (_, b) in zip(pieces, capped))
-        pieces = capped
+        if all(man is not None for _, man in capped):   # else the open shells belong together (a cut body and its lid)
+            n_capped = sum(man is None for _, man in pieces)
+            pieces = capped
     n_empty = 0
     for c, man in pieces:
         if man is None:
