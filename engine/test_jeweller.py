@@ -327,6 +327,35 @@ def test_a_pose_moves_a_casting_but_never_reshapes_it():
     raise AssertionError('a stretched picture was allowed')
 
 
+def test_a_planted_link_reaches_nothing_outside():
+    """The agent's scripts can leave symbolic links in its folder; this process must neither write nor read through them."""
+    from types import SimpleNamespace
+    from jeweller import handover
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        bench, outside = d / 'bench', d / 'outside.txt'
+        bench.mkdir()
+        outside.write_text('mine')
+        Image.new('RGB', (9, 9)).save(d / 'photo.png')
+
+        def program(command, minutes, writable=None):
+            (writable / 'piece.json').symlink_to(outside)
+            (writable / 'solids.npz').write_bytes(b'')
+            (bench / 'build.py').write_text('another script')
+            return 0, '', 0.
+        hand = handover.Handover(SimpleNamespace(folder=bench, program=program), d / 'photo.png', {}, d / 'handover', None)
+        (bench / 'photo.png').symlink_to(outside)
+        (bench / 'build.py').write_text('this script')
+        rep = hand('')
+        assert outside.read_text() == 'mine' and not (bench / 'photo.png').is_symlink()
+        assert not rep['accepted'] and 'link' in rep['reasons'][0], rep
+        assert (Path(rep['folder']) / 'build.py').read_text() == 'this script', 'the script that ran is the one kept'
+        (bench / 'build.py').unlink()
+        (bench / 'build.py').symlink_to(outside)
+        rep = hand('')
+        assert 'link' in rep['reasons'][0] and not (Path(rep['folder']) / 'build.py').exists(), rep
+
+
 def test_the_handbook_is_whole_and_steady():
     prompt = handbook.system_prompt()
     for part in ('# The casting standard', 'python -m bench.know', 'agent/skills/wires.md', 'def build(photo: Path) -> Piece'):

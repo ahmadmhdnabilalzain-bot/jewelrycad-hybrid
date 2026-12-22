@@ -25,6 +25,9 @@ On a mesh alone: `bench.machines.table(metal, order)`.
 - Which pattern: resin printers (`pattern: resin` in printer_profiles.yaml) read `casting_process['resin']`, wax
   machines `['wax']`.
 
+- A printer or caster `yes` still lists, in `risks`, what may not cast: a wall of 0.32 mm is inside the range where the
+  fill depends on how large the thin area is. Read the risks to the factory with the answer.
+
 ## Where the numbers come from
 
 - Printers and wax machines: `knowledge/expert/gold_production/printer_profiles.yaml` (`table: true`), sources in

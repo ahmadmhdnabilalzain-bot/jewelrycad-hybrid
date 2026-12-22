@@ -77,6 +77,7 @@ def test_mismatches_and_judgement():
     assert B.judgement({'judged': {'same_piece': 'yes'}}, 'd1')[0] == 'not judged'
     assert B.judgement({'judged': said}, 'd1') == ('no', 'one leaf')
     assert B.judgement({'judged': said | {'same_piece': True}}, 'd2')[0] == 'judged an older build'
+    assert B.judgement({'judged': {'same_piece': True}}, 'd2')[0] == 'yes, no build digest'
 
 
 def test_stone_count_comes_from_the_photo(tmp):
@@ -141,6 +142,14 @@ def test_a_second_folder_outside_git_is_examined_and_named(tmp):
             raise AssertionError(word)
 
 
+def test_machines_and_sheet_read_as_one_line():
+    m = {'printers': {'a': {'answer': 'yes'}, 'b': {'answer': 'no'}}, 'casters': {'c': {'answer': 'yes'}}}
+    assert B.machine_answers(m) == 'printers 1/2 (not: b); casting process 0/0; casters 1/1'
+    assert B.machine_answers(None) == 'not stated'
+    assert B.sheet_cell({'sheet': '/o/p1/1/sheet.jpg'}, Path('/o')) == 'p1/1/sheet.jpg'
+    assert B.sheet_cell({'sheet_error': 'no Blender'}, None) == 'not drawn: no Blender'
+
+
 def test_broken_pieces_say_what_is_wrong(tmp):
     for source, word in (('def build(photo):\n    raise ValueError("no camera")\n', 'no camera'),
                          ('def build(photo):\n    return 1\n', 'not bench.piece.Piece'),
@@ -163,7 +172,7 @@ def test_table_counts_passes_and_keeps_its_columns():
          'problems': []}
     text = B.table([r, r | {'id': 'p2', 'problems': ['check: x']}], 'abc')
     assert '**1 of 2 pieces pass.**' in text and 'a / b' in text
-    assert {line.count('|') for line in text.splitlines() if line.startswith('|')} == {15}
+    assert {line.count('|') for line in text.splitlines() if line.startswith('|')} == {16}
 
 
 if __name__ == '__main__':

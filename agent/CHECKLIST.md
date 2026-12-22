@@ -31,7 +31,7 @@ the file that owns them, and that file wins.
 - [ ] M Ring: finger hole at the ordered size over the whole width; sizing metal left at the bottom
 - [ ] E Nothing scratches the finger or catches hair and wool; the head does not spin the ring
 - [ ] M Bracelet, bangle, chain: length or inside size as ordered; links move freely, cannot come apart
-- [ ] E Pendant hangs straight: the bail is over the weight; the chain passes through
+- [ ] M Pendant hangs straight: the bail is over the weight; the chain passes through (`checklist.check_bail`)
 - [ ] E Earrings: posts at the right height so that they do not tip; the pair is mirrored; weight an ear can carry
 - [ ] E Clasp opens by hand, closes safely, and has its safety where the weight asks for one
 

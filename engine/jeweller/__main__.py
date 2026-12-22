@@ -6,6 +6,8 @@ import argparse
 import json
 import sys
 
+import stone_policy
+
 from .loop import Job, Limits, new_job
 from .model import Model
 
@@ -20,7 +22,7 @@ def main(argv=None) -> int:
     ap.add_argument('--diameter', type=float, help="a ring's inside diameter or a bangle's inside width, mm")
     ap.add_argument('--length', type=float, help='of a bracelet or necklace, mm')
     ap.add_argument('--bangle', action='store_true')
-    ap.add_argument('--stones', default='cubic zirconia')
+    ap.add_argument('--stone', default='cz', choices=sorted(stone_policy.STONE_TYPES))
     ap.add_argument('--wish', default='', help="the customer's own words")
     ap.add_argument('--minutes', type=float, default=Limits.minutes)
     ap.add_argument('--dollars', type=float, default=Limits.dollars)
@@ -28,7 +30,7 @@ def main(argv=None) -> int:
     if a.kind == 'ring' and not a.diameter:
         ap.error('a ring needs --diameter')
     order = {'kind': a.kind, 'karat': a.karat, 'colour': a.colour, 'inner_diameter_mm': a.diameter, 'length_mm': a.length,
-             'bangle': a.bangle, 'stones': a.stones, 'wish': a.wish}
+             'bangle': a.bangle, 'stone': a.stone, 'wish': a.wish}
     new_job(a.out, a.photo, order)
     result = Job(a.out, order, Model(), Limits(minutes=a.minutes, dollars=a.dollars)).run()
     print(json.dumps(result, indent=1))

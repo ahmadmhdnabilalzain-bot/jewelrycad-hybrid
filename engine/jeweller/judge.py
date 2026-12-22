@@ -23,7 +23,9 @@ motifs, edges, texture, openings, and where each sits.
 sharp on the skin, or clearly made by a machine and not designed.
 
 `same_piece` is true only if the customer, laying the finished piece beside their photo, would call it the same piece and \
-be glad of it. The metal's exact shade, light, reflections and background do not count. A missing or extra element, a \
+be glad of it. The metal's exact shade, light, reflections and background do not count. Shop photos are \
+cut out badly: an opening filled with one flat colour, without any light, edge or depth on it, is background seen through \
+the opening, and not enamel or stone. A missing or extra element, a \
 wrong count or cut of stones, a wrong proportion that shows, a sculpted form that lost its character, or simplified \
 detail makes it false. If you cannot see something well enough to say, say that; do not assume it is right.
 
