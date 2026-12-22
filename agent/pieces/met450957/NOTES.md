@@ -9,11 +9,11 @@
 9. Also differs: eyes and cap of the heads, simpler serpent heads, smoother chasing, polished instead of worn; face sits less prominent in the top-shoulder view.
 10. Not in sets/known.yaml yet, so tools/bench_exam.py has no photo row for it. Independent judge: NOT the same piece; the bezel centre: the deeply pierced quatrefoil with chiselled interlaced dragons became a shallow busy plate with wire loops; corner heads are smooth pegs.
 
-## Next (2026-12-22, round 2, helper of session 16)
+## Next (2026-12-22 20:26 UTC, round 2, helper of session 16)
 
 - **Tried this round:** camera.refine on all four views (outline overlap .75-.87 -> .84-.89; main lens 112 -> 102 mm). Traced quatrefoil with through holes; hooked open U curls (.9-1.2 mm thick); feather ribs and graver strokes on the floor; sunk scroll fields with ground strokes; bolder frame (top z 13.3); beasts remade: necks half .76-1.16 mm, blunt heads 3.1 x 2.8 mm, chevrons every 1.0 mm.
 - **Failed:** tube necks of half 1.3 with a long down-turned snout read as caterpillars with horns. A flat dragon floor read as large empty openings. warp.move not used: it moves clay, this build is strokes; landmarks were set on the strokes and measured with bench.face on sf48-154-10a (mouth and neck creases 100 % found, off .2-.5 mm p90).
 - **Failed earlier:** lightweight refused once for "overlap 0.375 mm3 at (-10.93, 4.40, 7.27)"; true winding numbers there were 0 and 1, a ray-lattice artefact. Re-run on the merged final_check.
 - **Still weak:** central straps and dragon feathering flatter than the photo; scroll leaves simpler; corner heads busier than the smooth knobs.
 - **Next step:** sign off both versions (~35 min), copy sign_off.json and sheet.jpg (<=150 KB) here, rewrite the ten lines, then judging.pack on sf48-154-10b and 3 fresh readers. `sign_off.json` is still round 1 until then.
-- **Running:** the round 2 sign-off on the merged base: `uv run python agent/pieces/met450957/build.py <photo folder> <out folder>`; JEWELRY_BPY_PYTHON must point at a Python with bpy.
+- **Running:** the round 2 sign-off on the merged base (started ~20 min before this stamp, pictures and standard under way): `uv run python agent/pieces/met450957/build.py <photo folder> <out folder>`; JEWELRY_BPY_PYTHON must point at a Python with bpy.
