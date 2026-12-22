@@ -200,6 +200,22 @@ def test_first_failing_step(tmp):
     assert got['failing_step'] == 'image_to_3d' and 'no cached 3D sketch' in got['cause']
 
 
+def test_a_pending_judge_does_not_hide_the_defect(tmp):
+    stub = {'step': 'compare_0', 'status': 'stub', 'report': {'stub': 'PENDING: the judge has not answered'}}
+    (tmp / 'attempts' / '00').mkdir(parents=True)
+    (tmp / 'attempts' / '00' / 'job_report.json').write_text(json.dumps({'steps': [stub]}))
+
+    def verdict(*failing):
+        checks = {c: {'reason': f'{c} why'} for c in failing}
+        (tmp / 'job_report.json').write_text(json.dumps({'attempts': [{'verify': {'failing': list(failing),
+                                                                                 'checks': checks}}]}))
+        return P.first_failure(tmp)
+
+    assert verdict('job', 'stone_seats') == ('verify:stone_seats', 'stone_seats why')
+    assert verdict('job') == ('compare', P.JUDGE_PENDING)
+    assert not P.judge_pending({'steps': [stub, {'step': 'render', 'status': 'stub', 'report': 'STUB'}]})
+
+
 def test_refusal_photos():
     bad = row('a', expect='refusal')
     assert not P.is_failure(bad, {'outcome': Outcome.DECLINED_PHOTO})

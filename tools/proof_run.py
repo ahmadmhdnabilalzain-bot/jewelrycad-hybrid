@@ -26,6 +26,8 @@ Where things are, for debugging (<key> = engine tree + run options):
     <out>/jobs/<key>/<id>.<run>/         its whole job folder (result.json, job/attempts/NN/job_report.json)
     <out>/logs/<key>/<id>.<run>.log      its output; the last "[job] <step> ..." line is the step that was running
     <out>/jobs/<key>/<id>.<run>/memory.json   peak GB per step, sampled (tools/proof_mem.py)
+Blender (--render) is read from data/proof/bpy-venv: run `bash render/setup.sh`, then `mv render/.venv
+data/proof/bpy-venv` (a venv under render/ counts as an uncommitted engine file: nothing would be resumed).
 One run per machine: a design may use up to --kill-gb, so two runs side by side can get each other's designs killed.
 To run one design again after a fix: commit the fix (a new engine gets a new key), then `run --only <id>`.
 <key> also changes with this file, with a reading file and with the environment's engine overrides.
@@ -70,6 +72,8 @@ from gate_rules import Outcome  # noqa: E402
 
 DATA = ROOT / 'data' / 'proof'                 # downloaded inputs (gitignored)
 UNDERSTANDING = 'analysis/understanding/readings.json'
+BPY_PYTHON = DATA / 'bpy-venv' / 'bin' / 'python'
+JUDGE_PENDING = 'no recorded photo-vs-CAD judge answer for this build (offline: a new build is a new sheet)'
 KINDS = ('ring', 'bracelet', 'bangle', 'necklace', 'pendant', 'earrings')
 CREDITS_PER_SKETCH = 40                         # one Tripo generation (analysis/benchmark/benchmark.yaml)
 ALLOWED = GR.AB_OUTCOMES                        # every other outcome word is a crash (gate_rules.checked)
@@ -394,10 +398,20 @@ def first_failure(job_dir: Path) -> tuple[str, str] | None:
         return 'job', one_line(a0['error'])
     for attempt in _read_json(job_dir / 'job_report.json').get('attempts', []):
         v = attempt.get('verify') or {}
-        if v.get('failing'):
-            check = v['failing'][0]
-            return f'verify:{check}', one_line((v.get('checks') or {}).get(check, {}).get('reason'))
+        if failing := v.get('failing'):
+            # 'job' only because nobody judged the build is no defect of the piece: a failing check names one
+            if failing[0] == 'job' and judge_pending(a0):
+                if len(failing) == 1:
+                    return 'compare', JUDGE_PENDING
+                failing = failing[1:]
+            return f'verify:{failing[0]}', one_line((v.get('checks') or {}).get(failing[0], {}).get('reason'))
     return None
+
+
+def judge_pending(report: dict) -> bool:
+    """Whether the only unfinished steps of an attempt are comparisons still waiting for their judge."""
+    odd = [s for s in report.get('steps', []) if s.get('status') in ('stub', 'missing', 'failed')]
+    return bool(odd) and all(s['step'].startswith('compare') and 'PENDING' in str(s.get('report')) for s in odd)
 
 
 def step_seconds(job_dir: Path) -> dict[str, float]:
@@ -613,6 +627,15 @@ def report_md(m: dict) -> str:
           '|---|---|---|---|']
     for (step, cause), ids in sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0])):
         L.append(f"| {len(ids)} | {step} | {_cell(cause)} | {', '.join(ids)} |")
+    checks: dict[str, list[str]] = {}
+    for r in failed:
+        for check in got[r['id']].get('failing') or []:
+            checks.setdefault(check, []).append(r['id'])
+    L += ['', '## Every failing check of the closest attempt', '',
+          'A design fails on all of these, not only on its first. `job`: a step did not finish (offline, often the '
+          'photo-vs-CAD judge).', '', '| Designs | Check | Ids |', '|---|---|---|']
+    for check, ids in sorted(checks.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        L.append(f"| {len(ids)} | {check} | {', '.join(ids)} |")
     for k in KINDS:
         of = [r for r in rows if r['kind'] == k]
         if not of:
@@ -669,6 +692,8 @@ def main(argv=None) -> int:
     c = sub.add_parser('_child')
     c.add_argument('spec', type=Path)
     a = ap.parse_args(argv)
+    if BPY_PYTHON.exists():
+        os.environ.setdefault('JEWELRY_BPY_PYTHON', str(BPY_PYTHON))
 
     if a.cmd == '_child':
         import faulthandler
