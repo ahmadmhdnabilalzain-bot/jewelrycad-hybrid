@@ -7,3 +7,4 @@
 6. Lightweight: built thinner; the engine's lighten found nothing safe to take.
 7. Differs: the photo is too small to trace leaf by leaf with certainty, so single leaves do not match one for one; chain not shown.
 8. build.py and pictures stay out of git. The comparison chain is masked above the bail in the judging copy of the photo.
+New card, round 6: 0 of 3; the leaf field fused into a vase-like mass (bud improved to WEAK).

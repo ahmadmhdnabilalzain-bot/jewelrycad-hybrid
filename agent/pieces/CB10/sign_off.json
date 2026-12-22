@@ -945,12 +945,16 @@
  "judged": {
   "by": "agent/JUDGE.md card, 3 fresh readers (bench.judging), not the product judge",
   "round": 6,
-  "same_piece": null,
-  "status": "readings in progress",
+  "same_piece": false,
+  "status": "round 7 building",
   "earlier": {
    "round 4": "no, 0 of 3",
    "round 5": "no, 0 of 3"
   },
-  "pictures": "chain above the bail (a bought part) cut out of the photo"
+  "pictures": "chain above the bail (a bought part) cut out of the photo",
+  "of": 3,
+  "yes": 0,
+  "wrong": "centre and lower disc read as one vase-like mass of wavy bands; stem lost; openings wrong; side stone groups not cradled by leaves",
+  "weak": "central bud (was wrong in round 5), stone border, stone groups, bail texture"
  }
 }
