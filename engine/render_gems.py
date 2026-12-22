@@ -290,7 +290,7 @@ def brilliant_mesh(shape: str, L: float, W: float) -> trimesh.Trimesh:
 # ---------------------------------------------------------------------------------------------------------
 
 def step_mesh(shape: str, L: float, W: float) -> trimesh.Trimesh:
-    """Emerald, asscher, baguette, triangle: parallel steps on the outline's own corners."""
+    """Emerald, asscher, baguette, lozenge, triangle: parallel steps on the outline's own corners."""
     table, crown, girdle, pav = (k * W for k in proportions(shape))
     o = outline(shape, L, W)
     table /= W

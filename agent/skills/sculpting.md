@@ -37,13 +37,36 @@ exact CAD, cut after `finish`.
    A line that belongs to a mirror pair is carved twice: `line` and `line.mirrored(plane)`.
 6. **Into the shank.** A plain generated shank wobbles: `morph` it into an exact band with no seam (a `Box` whose `soft` is
    the run-over, 2 mm). Or `trim` the clay's own shank off and `join` the exact one with a fillet. `finish` cuts the finger hole.
-7. **On the finished solid**, never in the clay: lines under 0.15 mm (lashes, hatching) with `engrave`; an eye, nose or
+7. **Fur, mane, hatching**: dozens of short cuts are not traced by hand. `bench.chase.dark_lines(photo,
+   chase.gold_mask(photo))` reads them off the photo's grooves; look at `chase.overlay` first, leave stones, white metal
+   and eyes out, then `chase.on_clay(clay, cam, paths)` and `engrave` them (0.28 wide, 0.18 deep). Single lines that
+   carry the face (brow, lip, eyelid) stay hand-traced.
+8. **On the finished solid**, never in the clay: lines under 0.15 mm (lashes, hatching) with `engrave`; an eye, nose or
    enamel field with its own outline with `inlay`, which also returns the stone cut to fit; then the stone seats. Pave on
    a figure: iron the melted stones flat first (0.35 to 0.4 mm, everything polished `spare`d), then seat one stone per
    stone clicked on the photo (`pick`), mirrored; give every stone 3 beads or more spread round it, or leave it out.
    Seat depth: `seats.girdle_level(shape, d) + 0.02`, so the girdle lies level with the skin, with beads of
-   `seats.pave_bead_height(d)`; stones that stand higher on tall beads look like bristles. Then `bench.machines.too_fine`.
-8. **Look again** with `picture`, then `look.render`, from the photo's camera and from the free side.
+   `seats.pave_bead_height(d)`; stones that stand higher on tall beads look like bristles. Then
+   `bench.crevices.close(metal, stones, order, limit_mm=.13)` fills the chance slits between beads, seats and walls.
+9. **Look again** with `picture`, then `look.render`, from the photo's camera and from the free side.
 
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
 (CD-050), so a line the customer must see is deeper than that.
+
+## A thick body (body as the shank, a head with no open back)
+
+A generated form is solid. The casting-flow check then finds dozens of heavy places that freeze last. In this order, all on
+the clay, after the carving and before `finish`:
+
+1. `photo_cells.beads` for rows of dots along a traced line (whiskers, millegrain); a `carve` alone reads as a scratch.
+2. `tidy.no_slivers`: a cell cut across the clay's own groove leaves fins and slits that no caster fills.
+3. `hollow.shell(clay, wall=1.1, bore_mm=..., keep=seats)`: one even section under every surface, drained from inside the
+   finger hole. What the customer sees does not move. Keep solid only round stone seats that CAD cuts later.
+4. `tidy.clear_loose`: lumps the cuts set free. Read what it took and say it in the notes.
+5. Behind a large centre stone and its halo, cut an azure down into the cavity: the CAD pedestal is a solid lump too.
+
+The flow check accepts a neck down to 1/1.3 of the section it feeds (`castability.FEED_RATIO`). A groove or cell of depth d
+in a shell of wall w leaves ridges (w + d) / w thick beside it, so keep d under 0.3 w. On the first piece (38 mm tall):
+solid 41 hot spots (fail), open back 41, shell 0.9 with 0.5 cells 20, shell 1.1 with 0.35 cells 13 (pass). 0.35 mm is
+shallower than the 0.5 to 0.7 of `techniques.yaml` for champleve: tell the enameller, or thicken the wall and check again.
+

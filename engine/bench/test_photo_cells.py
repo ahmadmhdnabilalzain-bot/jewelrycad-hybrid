@@ -12,6 +12,7 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import export
+import final_check
 from bench import clay as C
 from bench import photo_cells as P
 from bench.camera import facing
@@ -90,6 +91,13 @@ def test_a_dome_read_off_the_photo():
     assert abs(export.cabochon_mesh(s).bounds[1][2] - 4.4) < 1e-6
     plain = export.Stone('cabochon', (7.0,), (0, 0, 0))
     assert abs(export.cabochon_mesh(plain).bounds[1][2] - export.CABOCHON_DOME * 7.0) < 1e-6
+
+
+def test_the_dome_comes_back_from_the_manifest():
+    row = {'shape': 'cabochon', 'size_mm': [7.0], 'position': [0, 0, 0], 'direction': [0, 0, 1], 'setting': 'prong',
+           'x_axis': None, 'material': None, 'dome_mm': 4.4}
+    read = final_check.placements({'stone_placements': [row, {k: v for k, v in row.items() if k != 'dome_mm'}]})
+    assert read[0].extra == {'dome_mm': 4.4} and read[1].extra == {}
 
 
 if __name__ == '__main__':
