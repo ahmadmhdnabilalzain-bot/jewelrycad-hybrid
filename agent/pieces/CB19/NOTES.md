@@ -7,4 +7,4 @@
 6. Differs: lace is flat and regular (photo: textured, irregular), no dark oxidised border, stones read small,
 7. collets instead of flush star settings, visible link bars, top outline wavier.
 8. Open: thinnest wire 0.15 mm at the top plate's rim (casters answer no); a 0.62 mm frame wire did not remove it.
-9. Budget: 387 s, peak 4.58 GB (over the 4 GB budget). The oxidised border is a finish, not in the model.
+9. build.py and pictures stay out of git (brief 21). Budget: 387 s, peak 4.58 GB (over the 4 GB budget). The oxidised border is a finish, not in the model.
