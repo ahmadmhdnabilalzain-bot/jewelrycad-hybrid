@@ -371,11 +371,19 @@ def build() -> None:
     print(f'lists in {lists}; counts and digests in {MANIFEST.relative_to(ROOT)}')
 
 
+def page_to_check(row: dict) -> str:
+    """The Met's website answers 429 to automated visits, so for its objects the API record stands for the page."""
+    if row['source'] == 'met':
+        number = row['id'].split(':')[1]
+        return f'https://collectionapi.metmuseum.org/public/collection/v1/objects/{number}'
+    return row['source_page']
+
+
 def check_links(http: Http, row: dict) -> list[str]:
     """What is wrong with one listed photo. Raises Throttled: that is not the photo's fault."""
     bad = []
     try:
-        http.get(row['source_page'])
+        http.get(page_to_check(row))
         if hashlib.sha256(http.get(row['image_url']).content).hexdigest() != row['sha256']:
             bad.append(f'{row["id"]}: the image changed (SHA-256)')
     except Throttled:
