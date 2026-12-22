@@ -255,6 +255,23 @@ def test_prong_and_claw_seats():
     check_stone(man, stones[0])
 
 
+def test_a_head_over_a_thin_band_is_raised_clear_of_the_finger():
+    """rg230: the culet would reach into the finger hole. The head stands higher on a footing and says by how much."""
+    hole = FingerHole(17.0)
+    for name, size, top in (("lift_6", 6.0, 9.5), ("lift_8", 8.0, 9.5)):
+        outline = [[8.5, -3.5], [top, -3.5], [top, 3.5], [8.5, 3.5]]
+        band = m3d.Manifold.revolve(m3d.CrossSection([outline]), 180).rotate((90, 0, 0))
+        man, stones, elements = built(name, band, finger_hole=hole,
+                                      seats=[Seat("round", size, (0, 0, top), setting="bezel")])
+        one_body(man)
+        seat = records(elements, "seat")[0]
+        assert seat["lift_mm"] > 0.2 and "footing_mm" in seat, seat
+        gem = F._gem(stones[0])
+        wall = float(np.hypot(*verts(gem)[:, [0, 2]].T).min()) - hole.id_mm / 2
+        assert wall >= 0.6 - 1e-3, (name, wall)
+        assert bore_diameter(man) >= hole.id_mm - 2e-3, bore_diameter(man)
+
+
 def test_bezel_bead_pave_flush():
     man, stones, elements = built("plate_stones", disc(8.0, 2.0), kind="pendant", seats=[
         Seat("round", 3.0, (-4, 0, 3), setting="bezel"), Seat("round", 2.0, (0, 0, 3), setting="bead"),

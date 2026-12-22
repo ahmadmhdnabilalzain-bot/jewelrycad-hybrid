@@ -83,6 +83,14 @@ def place_sketch(sketch: trimesh.Trimesh, request: Request) -> tuple[trimesh.Tri
     info = {"extents_mm": np.round(mesh.extents, 2).tolist()}
     if hole is None:
         return mesh, info
+    repair = _engine("repair")
+    if not repair._ok(repair.to_manifold(mesh)):
+        # canonicalise needs a closed manifold where it clears the bore (CB05): repaired first, as engine/job.py does
+        mesh, done = repair.repair(mesh, floor=False)
+        if not done.get("watertight"):
+            raise FreeformError("place", request.part, f"the sketch cannot be repaired to a closed mesh "
+                                                       f"({len(sketch.faces)} faces)")
+        info["repaired_before_frame"] = True
     placed, rep = _engine("pipeline").canonicalise(mesh)
     info["frame"] = rep["source"]
     if rep["source"].startswith("rough (no finger hole"):

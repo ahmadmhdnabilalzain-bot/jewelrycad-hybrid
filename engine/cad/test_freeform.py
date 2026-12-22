@@ -60,6 +60,31 @@ def test_the_finger_band_is_filled_before_the_surface_fit():
     assert bore["sectors_filled"] == 0, bore
 
 
+def test_a_sketch_that_is_no_manifold_is_repaired_before_its_frame_is_read():
+    """CB05: canonicalise clears the bore with a boolean and stopped on the raw sketch."""
+    ring = framed_ring()
+    band = ring.split(only_watertight=False)[0]
+    a, b = band.vertices[band.faces[0][:2]]
+    fin = trimesh.Trimesh([a, b, (a + b) / 2 + [0.0, 0.0, 0.3]], [[0, 1, 2]], process=False)
+    torn = trimesh.util.concatenate([ring, fin])
+    torn.merge_vertices()
+    pipeline = FF._engine("pipeline")
+    canonicalise = pipeline.canonicalise
+
+    def clears_the_bore(mesh):  # what canonicalise does where it finds no hole at first
+        FF._engine("seats").trimesh_to_manifold(mesh)
+        return canonicalise(mesh)
+
+    pipeline.canonicalise = clears_the_bore
+    try:
+        placed, info = FF.place_sketch(torn, Request(part="ring", finger_hole=FingerHole(17.0)))
+    finally:
+        pipeline.canonicalise = canonicalise
+    assert info["repaired_before_frame"] is True
+    assert FF._engine("repair")._ok(FF._engine("repair").to_manifold(placed))
+    assert abs(info["hole_found_mm"] * info["scale"] - 17.0) < 0.01, info
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

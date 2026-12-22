@@ -223,7 +223,7 @@ def read_stones(v: JobView):
             for g in groups]
 
 
-BODY_STEPS = ('findings', 'assemble', 'cad_build')  # the steps that build the castings and declare how many there are
+BODY_STEPS = ('findings', 'assemble', 'cad_build', 'general_body')  # the steps that build the castings and declare how many there are
 
 
 def cast_bodies(v: JobView) -> int | None:
@@ -267,13 +267,15 @@ def delivered_stone_rows(v: JobView) -> list | None:
     """The stone rows of the whole order: a jointed piece's assembly adds its parts' stones to the seats step's, a CAD
     piece's build brings its own. []: that step placed none; None: no step said."""
     rows = [(v.step_report(step) or {}).get(key)
-            for step, key in (('assemble', 'stones'), ('seats', 'stones'), ('cad_build', 'stone_rows'))]
+            for step, key in (('assemble', 'stones'), ('seats', 'stones'), ('cad_build', 'stone_rows'),
+                              ('general_body', 'stone_rows'))]
     return next((r for r in rows if r), next((r for r in rows if r is not None), None))
 
 
 def stones_cast_in_place(v: JobView) -> bool | None:
     """Whether the job says it casts any stone with the metal, from the rows of the stones it placed: the seats step's,
-    a joined piece's assembly or a CAD piece's build. None: it did not say (stone_options only answers what the policy would allow)."""
+    a joined piece's assembly or a CAD piece's build. None: it did not say (stone_options only answers what the policy
+    would allow)."""
     rows = delivered_stone_rows(v)
     return any(r.get('cast_in_place') for r in rows) if rows else None
 

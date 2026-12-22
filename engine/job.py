@@ -2146,6 +2146,7 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
         if not body:
             return None
         built = body[0], body[1], cad_stone_rows(body[1], stones), body[2]
+        steps.records[-1]['report']['stone_rows'] = built[2]  # verify reads how the stones are cast from them
     overrides = {}
     if judge is not None and photo is not None:
         C = module('cad.compare')
