@@ -98,9 +98,13 @@ Mistakes already made:
 - **A face in a height map:** few height points for the broad form, a formula for a plane (the cheek), then only the
   features with an edge. A hundred points set on the photo's highlights gave a rippled cheek and a crumpled eye, and readers
   failed the piece for the eye alone: a highlight is a slope, not a height. Trace on a pixel grid over the enlarged photo.
-- **An eye of 3 mm:** crest of the brow, crease, upper lid, ball, lower lid, each standing 0.08 to 0.17 mm proud in a shallow socket.
-  The matt view's lamp stands 15 degrees high: a step hides 3.7 times its height, so a deep socket is one black patch. The
-  photo's dark socket is patina: paint it. Preview the height map with cast shadows from both sides before meshing.
+- **A face in profile has a profile eye.** From the side it is a small wedge: the lid hangs from the brow, slants down to one low
+  point and ends there, close by the bridge of the nose. An almond with a line all round it is an eye seen from the front;
+  two readers failed the piece for it. Build masses that meet (forehead over the lid, nose, hollow beside it, cheek), and only
+  then the few edges: lid, wing, lips. Brow, wing and lips laid on as strokes look like bars stuck on a mask.
+- **Shadow:** the matt view's lamp stands 15 degrees high, so a step hides 3.7 times its height; a brow 0.2 mm proud darkens
+  the first 0.7 mm under it. The photo's black socket is mostly patina: paint it. Preview the height map with cast shadows from
+  both sides, enlarged beside the same crop of the photo, before meshing.
 - **Check the face with `bench.face`** (mesh the face's part of the map, `figure.see`, traced creases and the cheek's
   plane; landmarks say nothing when the build stands on the photo's own pixels). A brow found 93 % beside a chance of 85 %
   proves little: folds lie close together there, so look at the overlay. `bench.warp` is for clay, not for height maps.
@@ -124,3 +128,20 @@ Mistakes already made:
   the machines table refused the light version. Measure the distance with that opening filled instead.
 - Round the edge between side and back (0.16 mm): the sharp one failed the detail gate.
 - Run one heavy job at a time: a render beside other builds of this size ran the machine out of memory.
+
+## A hanging figure on baroque pearls (rehearsal_r2)
+
+- **Split by part.** One frame file (origin, scale from the ordered height, `Parts`: metal, cuts, fills, findings), one module
+  per part, one `build.py`. The parts can then be built side by side.
+- **A baroque pearl** is a domed slab over its traced outline (`Pillow` in `pieces/rehearsal_r2/body.py`): the pearl is a
+  fill, its seat a cut 0.06 mm larger, a cast peg holds it. A drop pearl on a bought pin is a fill held by the finding.
+- **Lay the plumage with `bench.feathering` from the start.** Cells cut by colour read as blobs: three of three readers named it.
+- **A head made of one pearl still needs its beak and brow** as forms of their own; a smooth ball with a knob reads as a button.
+- Plumage read as polka dots by 3 of 3 readers (rehearsal_r2): short upright leaves with gold all round. Make leaves at
+  least twice the row pitch long, nearly touching side by side, and turned to follow the body.
+- A spare block over the perch also swallowed the tail behind it: spare the parts themselves, then look at the front.
+
+## A flat plate with openings (`bench.flat_plate`)
+`flat_plate(outline, thickness, holes=(...), round=.2)`: traced (x, y) loops in mm, both faces' edges rounded. It refuses
+a sheet or web under 0.5 mm (filigree sheet: `floor=.25`) and an opening under 0.4 mm. Domed or blended into other metal:
+use `bench.prism.Prism` with `bench.forms`. Test: `engine/bench/test_flat_plate.py`.

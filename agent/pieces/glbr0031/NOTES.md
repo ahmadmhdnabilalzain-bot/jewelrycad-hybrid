@@ -8,3 +8,5 @@
 8. Safety: strap on a bought 0.8 mm riveted pin; its hidden peg stands inside the U spring, so the tongue cannot leave if the spring tires. Its closing snap is adjusted at the bench. The spring is short: work-harden it.
 9. Still different: harder, chamfered edges instead of the photo's soft ones; claws show less over the stones; stone tables sit about 0.3 mm lower; thumb piece and knuckles simpler; short box recess 0.45 mm, shallower than in the photo.
 10. Setting: seats are cut for the stones as drawn; claws are pushed over the four corners; the short box's floor closes the back of one stone (as in the photo), harder to clean.
+
+**Scoreboard:** castable NO (26.86 g standard, - g lightweight, printers 9/10, casters 10/10); same piece 3/3 by the card; worst: clasp box panel; no room for claws beside the princesses.
