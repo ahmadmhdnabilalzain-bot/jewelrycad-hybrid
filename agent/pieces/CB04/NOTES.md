@@ -26,8 +26,8 @@ web by 0.08 mm.
 
 ## State
 Standard version: **castable**, no failing check, 27.4 g cast in 18k, printers and casting machines say yes
-(`sign_off.json`). Three fresh blind judges answered "same piece" (3 of 3) on this build before the last 0.08 mm
-thickening. Worst difference, all three: the upper lion's plaque is narrower than the photo's, with smaller stones.
+(`sign_off.json`). Three fresh blind judges answered "same piece" (3 of 3). The mesh they judged lacks the 0.08 mm
+web thickening that the signed mesh has. Worst difference, all three: the upper lion's plaque is narrower than the photo's, with smaller stones.
 Lightweight: not yet decided.
 
 ## Traps met
