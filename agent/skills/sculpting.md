@@ -10,6 +10,8 @@ exact CAD, cut after `finish`.
    same places on the photo: tips, corners of eyes, end of the shank. Spread them over the whole piece and over its depth,
    not all on the face. A ring or bangle also gives its finger hole (`find_hole`), which fixes scale and axis. Then lay
    `picture(clay, cam, box)` beside `trace.zoom(photo, box)`: same box, same pixel numbers.
+   No camera from the band (open, flared or hidden shank)? Clay that is true to the photo gives it: `stand` (from the finger
+   hole), `find_camera` (7 clicks or more), `tune_camera` (onto the outline). One part leans the wrong way: `bend` it.
 3. **Choose the step.** 0.05 mm draws a 0.15 mm line. A piece too large for one grid: `box` round the sculpted part.
 4. **Iron, then mirror, then carve.** `smooth` takes melted stones off (0.1 to 0.2 mm; it rounds edges too, so it never
    comes after carving). `find_mirror` on a ball that holds the head and no neck; `mirror` keeps the half the photo shows.

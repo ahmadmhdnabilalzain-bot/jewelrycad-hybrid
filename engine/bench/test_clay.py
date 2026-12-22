@@ -98,6 +98,35 @@ def test_fit() -> C.Clay:
     return clay
 
 
+def test_camera_and_bend():
+    s = sketch()
+    pose = C.stand(s, C.find_hole(s, TURN @ [0, 1, 0]), BORE - .6, in_sketch([0, 0, 14.65]))
+    p = form().vertices
+    assert np.linalg.norm(pose.place(in_sketch(p)) - p, axis=1).max() < .15
+    marks = np.array([[-2, 1, 15.2], [2, 1, 15.2], [0, -3, 14], [0, -4.5, 12.5], [9.4, 1.2, 0], [-9.4, 1.2, 0], [0, 1.2, -9.4], [0, 0, -10.6]])
+    cam, miss = C.find_camera(marks, CAM.project(marks)[0], (1000, 1400))
+    assert miss.max() < .02 and np.degrees(np.arccos(cam.towards_viewer @ CAM.towards_viewer)) < 1, miss
+    ears, still = marks[:2], np.vstack([marks[4:], [[0, 0, 9]]])
+    aim = CAM.project(ears)[0] + [20, -8]
+    bent = C.bend(s, pose, CAM, in_sketch(ears), aim, in_sketch(still))
+    i = np.linalg.norm(p - ears[0], axis=1).argmin()
+    assert np.linalg.norm(CAM.project(pose.place(bent.mesh.vertices[i]))[0] - aim[0]) < 3
+    i = np.linalg.norm(p - marks[6], axis=1).argmin()
+    assert np.linalg.norm(pose.place(bent.mesh.vertices[i]) - p[i]) < .15
+    raises('7 or more', C.find_camera, marks[:6], marks[:6, :2], (1000, 1400))
+
+
+def test_tune_camera(clay):
+    grid = np.stack(np.meshgrid(np.arange(1000) + .5, np.arange(1400) + .5), -1)
+    mask = np.isfinite(C._hits(clay, CAM, grid)[:, 0]).reshape(1400, 1000)
+    rot = trimesh.transformations.euler_matrix(.06, -.05, .03)[:3, :3] @ CAM.rot
+    off = Camera(rot, CAM.dist, CAM.focal * 1.03, CAM.cx + 20, CAM.cy - 15, 1000, 1400)
+    marks = np.array([[-2, 1, 15.2], [2, 1, 15.2], [0, -4.5, 12.5]])
+    cam = C.tune_camera(clay, off, mask, marks, CAM.project(marks)[0])
+    lean = np.degrees(np.arccos(min(cam.towards_viewer @ CAM.towards_viewer, 1)))
+    assert cam.overlap > .965 and lean < .6, (cam.overlap, lean)      # started 4.5 degrees off
+
+
 def true_clay() -> C.Clay:
     return C._from_mesh(form(), STEP, None)
 
@@ -196,8 +225,10 @@ def _band_field(band):
 
 if __name__ == '__main__':
     test_fit()
+    test_camera_and_bend()
     CLAY = true_clay()
     test_look_and_pick(CLAY)
+    test_tune_camera(CLAY)
     test_mirror(CLAY)
     test_carve(CLAY)
     test_sharpen()
