@@ -29,3 +29,4 @@
 | 120 | final build signed off, both weights | castable; 13.46 g / 8.90 g the pair; 635 to 703 s and up to 6.2 GB a weight; 5 of 10 printers (a 0.07 mm V cut, see NOTES Next), 10 of 10 casters |
 | 140 | bench.hoop_closure tried | passes its swing check with the disc relieved; knuckles show in the photo's view, other end falls apart. Kept the hand-drawn post, unproven. My first sweep solid had 9.6 M faces and was killed for memory |
 | 155 | delivered files read again | 1 of 3, not passed (round 3's 2 of 3 was the build with 0.10 mm slits). Recorded in sign_off.json by bench.judging.record |
+| 185 | bench/repeats.py built and run on rounds 1-3 | names the missing neck row on every build; round 3 is flagged at the neck only. Its limits were set on these builds, so it is not proven on another piece |

@@ -14,6 +14,7 @@ everything:                    # said for every piece
   photo:                       # reading the photo, before any geometry
     - engine/bench/cutout.py
     - engine/bench/openings.py
+    - engine/bench/repeats.py
     - engine/bench/camera.py
     - engine/bench/flat_camera.py
     - engine/bench/views.py

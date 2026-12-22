@@ -74,6 +74,8 @@ each layer:
 
 1. `look.wires_over`: do the red edges run on the wire's real edges in the photo?
 2. `look.outline` and `bench.edges.compare` (lines of the photo missing from the build, and lines too many): red is missing metal, blue is too much. Find the cause of each patch larger than a wire's width.
+   Rows of domes or beads: `repeats.compare` (mark each row on the photo; it names a row missing, broken, packed or of
+   another size before a reader does).
    A hoop, a link or any pierced piece: `openings.compare`. The outline can be right while the see-through hole is a third as
    wide (the section along the sight line decides it); change the section until no problem is left. It needs the photo cut
    out (`bench.cutout`).

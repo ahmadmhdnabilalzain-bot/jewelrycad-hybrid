@@ -10,7 +10,9 @@
    but its knuckles show in the photo's view. Hinge at the disc end: the gap's relief cuts the end in 5 pieces. A thicker
    end, or a hinge hidden under the disc, is needed.
 4. Printers: five refuse a 0.07 mm V cut that slit filling does not touch. Likely cause, not tested: dome blend 0.07 mm.
-5. `bench.crevices.close` takes about 9 minutes a casting of 1.4 M faces. Here it added 0.37 mm3 (5.8 mg) and castability did
+5. `bench.repeats` with `rows.json` (marks of the left earring, in `bench.cutout`'s pixels) names the missing neck row:
+   run it on every change to the domes, before a reader.
+6. `bench.crevices.close` takes about 9 minutes a casting of 1.4 M faces. Here it added 0.37 mm3 (5.8 mg) and castability did
    not need it (round 1 was castable without). Still missing in the base: a fast, local version of it.
 
 ## What it is (read on the photo)
