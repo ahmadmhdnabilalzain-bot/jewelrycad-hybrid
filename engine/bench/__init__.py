@@ -10,6 +10,7 @@
     clay        a rough form fitted to the photo, smoothed, carved and joined to exact CAD: animals, figures, petals
     look        the build drawn from the photo's own camera, over the photo and beside it
     edges       which lines of the photo the build misses, and which it has too many
+    machines    which of ten printers and ten casting machines can make it, each limit with its source
     checklist   the casting standard, measured on the written files
     versions    the standard and the lightweight version, each signed off and weighed
     know        one question to all the trade knowledge
