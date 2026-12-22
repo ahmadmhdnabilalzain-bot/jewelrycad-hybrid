@@ -1,6 +1,6 @@
 """The fluted hoop of the Met armlet (57.88a-c) and its rear hinge: castings 'right', 'left' and 'pin_rear'. All mm.
 
-    parts(step=0.13) -> {'right': Trimesh, 'left': Trimesh, 'pin_rear': Trimesh}     # closed, in place
+    parts() -> {'right': Trimesh, 'left': Trimesh, 'pin_rear': Trimesh}     # closed, in place
 
 Read from the photographs (DT485 unwrapped onto the hoop, wb-57.88d, e, f, i):
 - one left-handed twist all round, a groove every ~3.1 mm; one groove climbs the tube once in ~15.5 mm, so five starts;
@@ -33,26 +33,30 @@ from bench.strands import GRANULE_MIN, SINK, STRAND, STRAND_OFF, WIRE_MIN
 # The twist
 STARTS, PITCH = 5, 4.2
 LEAD = STARTS * PITCH           # a groove goes once round the tube in this length of hoop
-FLUTE = 0.6                     # depth of the grooves
+FLUTE = 0.6                     # depth of the grooves in the sheet, sharp at their bottom
+GROOVE = 0.4                    # and what is open of it: the wires lie in solder, or closed pockets would stay below them
 # Twisted by hand: the original's grooves are not evenly spaced nor evenly deep
 DRIFT = ((0.55, 31.0, 0.4), (0.3, 13.0, 2.1))         # the twist runs ahead and behind: (mm, wave length, phase)
 UNEVEN = 0.13                   # radians: how far the five grooves stand from even places round the tube
 SHALLOW = 0.4                   # a groove loses up to this share of its depth in places
 INNER_SQUEEZE = 0.6             # the bend and the drift shorten the pitch this much at most: the wall is set for that
+RIB = PITCH * INNER_SQUEEZE * np.cos(np.arctan2(LEAD, 2 * np.pi * F.TUBE_R))     # that narrowest pitch, square to a groove
 FADE = (F.COLLAR_OVERLAP, F.COLLAR_OVERLAP + 1.5)     # from the clasp end: plain round tube, then full flutes
 
 # The wires in the grooves
-ROPE, ROPE_LEAD = 0.56, 1.1     # over all; the original is about 0.45 with a turn in 0.7
-ROPE_STEP = 0.085               # mesh length along a rope: its outer side bends away from the hoop
-ROPE_CORE = 0.41                # diameter of the rope's solid heart: a strand alone, 0.31, is too thin for wax casting
+ROPE, ROPE_LEAD = 0.52, 1.1     # over all; the original is about 0.45 with a turn in 0.7
+ROPE_STEP = 0.08                # mesh length along a rope: its outer side bends away from the hoop
+ROPE_CORE = 0.41                # diameter of the rope's solid heart: a strand alone, 0.29, is too thin for wax casting
+WRIST_DEG = 100                 # from here on round the tube the groove lies on the wrist: the rope's heart alone goes on
+                                # there. It does not chafe, and saves 0.4 M facets
 PLAIN = 0.5                     # half sunk in its groove, or it would hang free between two ribs
 PLAIN_START = 0                 # this one of the five grooves has the plain wire
 WIRE_R = F.TUBE_R - 0.25        # the wires' middle line, from the hoop's: their tops are level with the ribs
-BED_R, BED = WIRE_R - 0.13, 0.42 # solder under each rope: without it closed pockets stay between the strands
+PLAIN_R = WIRE_R - 0.13         # and the plain wire's
 WIRE_SUNK = 0.25                # deeper by this at the clasp end, inside the wall
 WIRE_FROM = 0.6                 # mm from the clasp end
-BEND_STEP = 0.06                # mesh lines of the inner skin where it bends round a groove
-WIRE_STEP, TUBE_STEP = 0.5, 0.25     # mesh length along a plain wire, and along the tube, whose grid follows the grooves
+OUTER_STEP, INNER_STEP, BEND_STEP = 0.12, 0.12, 0.075     # between mesh lines across the grooves; the last inside, under a groove
+WIRE_STEP, TUBE_STEP = 0.5, 0.21     # mesh length along a plain wire, and along the tube, whose grid follows the grooves
 
 # The rear joint, in its own axes: u along the hoop towards the left half, y up, z outwards; the pin is u = z = 0
 BALL_R, BALL_FROM = F.TUBE_R - 0.07, -0.5   # the right half's end, a ball round the hinge from this u on
@@ -92,7 +96,7 @@ class Arc:
 
     @classmethod
     def measured(cls) -> Arc:
-        theta = np.linspace(F.CLASP_DEG - 5, 365 - F.CLASP_DEG, 20001)
+        theta = np.linspace(F.CLASP_DEG - 25, 385 - F.CLASP_DEG, 20001)
         t = np.radians(theta)
         run = np.hypot(F.A * np.cos(t), F.B * np.sin(t))
         length = np.r_[0, np.cumsum((run[1:] + run[:-1]) / 2 * np.diff(t))]
@@ -154,27 +158,30 @@ def _depth(s: np.ndarray, phi: np.ndarray) -> np.ndarray:
 
 
 def _outer_rib(x: np.ndarray) -> np.ndarray:
-    """Radius of the outside, x in pitches from a groove."""
+    """Radius of the outside with its solder, x in pitches from a groove."""
+    return F.TUBE_R - GROOVE * np.cos(np.pi * x) ** 2
+
+
+def _sheet_rib(x: np.ndarray) -> np.ndarray:
+    """Radius of the sheet itself."""
     return F.TUBE_R - FLUTE * (1 - np.abs(np.sin(np.pi * x)))
 
 
 def _inner_rib(x: np.ndarray) -> np.ndarray:
-    """Radius of the inside: the outside moved in by WALL square to the surface, not merely along the radius."""
-    across = PITCH * INNER_SQUEEZE * np.cos(np.arctan2(LEAD, 2 * np.pi * F.TUBE_R))
+    """Radius of the inside: the sheet moved in by WALL square to the surface, not merely along the radius."""
     d = np.linspace(-F.WALL, F.WALL, 161)
-    return np.min(_outer_rib(x[..., None] + d / across) - np.sqrt(F.WALL ** 2 - d ** 2), axis=-1)
+    return np.min(_sheet_rib(x[..., None] + d / RIB) - np.sqrt(F.WALL ** 2 - d ** 2), axis=-1)
 
 
-def _rib_grid(step: float, inner: bool) -> np.ndarray:
-    """Mesh lines over one pitch, 0 to 1 from groove to groove. Inside, under a groove, the wall bends round it on a
-    radius of one WALL: there the lines stand closer."""
-    even = np.arange(round(PITCH / step)) / round(PITCH / step)
+def _rib_grid(inner: bool) -> np.ndarray:
+    """Mesh lines over one pitch, 0 to 1 from groove to groove. Inside, under a groove, the wall
+    bends round it on a radius of one WALL: there the lines stand closer."""
     if not inner:
-        return even
-    bend = F.WALL * np.pi * FLUTE / (PITCH * PITCH)              # half the bend's width, in pitches
+        return np.arange(round(PITCH / OUTER_STEP)) / round(PITCH / OUTER_STEP)
+    bend = F.WALL * np.sin(np.arctan(np.pi * FLUTE / RIB)) / RIB     # half the bend's width, in pitches
     n = int(np.ceil(bend * PITCH / BEND_STEP))
     near = np.linspace(-bend, bend, 2 * n + 1)
-    far = np.linspace(bend, 1 - bend, round((1 - 2 * bend) * PITCH / step * 1.5) + 1)[1:-1]
+    far = np.linspace(bend, 1 - bend, round((1 - 2 * bend) * PITCH / INNER_STEP) + 1)[1:-1]
     return np.sort(np.r_[near % 1, far])
 
 
@@ -197,26 +204,55 @@ def _skin(name: str, rings: np.ndarray, caps: np.ndarray) -> m3d.Manifold:
     last_cap = np.stack([np.full(m, n * m + 1), last + k, last + (k + 1) % m], -1)
     faces = np.concatenate([sides, first_cap, last_cap])
     points = np.concatenate([rings.reshape(-1, 3), caps])
-    if trimesh.Trimesh(points, faces, process=False).volume < 0:
-        faces = faces[:, ::-1]
-    return _manifold(name, points, faces)
+    return _manifold(name, points, _outward(points, faces))
 
 
-def _tube(name: str, arc: Arc, half: Half, step: float, inner: bool) -> m3d.Manifold:
-    """The solid inside the hoop's outer or inner skin. Its grid lines run along the grooves: each stays one sharp line."""
-    x = np.concatenate([k + _rib_grid(step, inner) for k in range(STARTS)])
+def _outward(points: np.ndarray, faces: np.ndarray) -> np.ndarray:
+    return faces[:, ::-1] if trimesh.Trimesh(points, faces, process=False).volume < 0 else faces
+
+
+def _net(rows: int, lines: int, shift: int) -> np.ndarray:
+    """Triangles of a tube's net of rows x lines points whose last line meets the first one `shift` rows lower down. Both
+    ends are closed by a fan, from the points number rows * lines and the one after."""
+    at = np.arange(rows * lines).reshape(rows, lines)
+    wide = np.column_stack([at, np.r_[np.full(shift, -1), at[:rows - shift, 0]]])
+    cells = np.stack([wide[:-1, :-1], wide[:-1, 1:], wide[1:, 1:], wide[1:, :-1]], -1).reshape(-1, 4)
+    cells = cells[(cells >= 0).all(1)]
+    faces = cells[:, [[0, 1, 2], [0, 2, 3]]].reshape(-1, 3)
+    low = np.r_[at[0], at[1:shift + 1, -1]]
+    high = np.r_[at[-1], at[rows - 1 - shift:-1, 0]]
+    fans = [np.stack([np.full(len(low), rows * lines), np.roll(low, -1), low], -1),
+            np.stack([np.full(len(high), rows * lines + 1), high, np.roll(high, -1)], -1)]
+    return np.concatenate([faces, *fans])
+
+
+def _beyond(arc: Arc, s: float, way: int) -> m3d.Manifold:
+    """All the room past the hoop's cross-section at length s; way: +1 towards increasing s, or -1."""
+    here, ahead = arc.place(np.array([s, s + 0.01]), np.zeros(2), np.zeros(2))
+    u = way * (ahead - here) / np.linalg.norm(ahead - here)
+    y = np.array([0.0, 1.0, 0.0])
+    return _box((0, 30), (-25, 25), (-25, 25)).transform(np.column_stack([u, y, np.cross(u, y), here]))
+
+
+def _tube(name: str, arc: Arc, half: Half, inner: bool) -> m3d.Manifold:
+    """The solid inside the hoop's outer or inner skin. Its net runs along the grooves, so that each stays one sharp line,
+    and square to them, where its facets turn least against each other."""
     lo, hi = sorted((half.clasp, half.rear))
-    s = np.linspace(lo, hi, round((hi - lo) / TUBE_STEP) + 1)
     if inner:
-        s = np.r_[lo - TUBE_STEP, s, hi + TUBE_STEP]
-    ss, x = np.meshgrid(s, x, indexing='ij')
-    phi = 2 * np.pi * x / STARTS
-    pp = arc.twist(ss, phi)
+        lo, hi = lo - TUBE_STEP, hi + TUBE_STEP
+    x = np.concatenate([k + _rib_grid(inner) for k in range(STARTS)])
+    around = 2 * np.pi * F.TUBE_R
+    shift = round(LEAD * around ** 2 / (around ** 2 + LEAD ** 2) / TUBE_STEP)      # rows that a square line drops in one turn
+    s = np.arange(lo - TUBE_STEP, hi + (shift + 2) * TUBE_STEP, TUBE_STEP)
+    ss = s[:, None] - shift * TUBE_STEP * x / STARTS
+    phi = np.broadcast_to(2 * np.pi * x / STARTS, ss.shape)
     full = half.full(ss) * _depth(ss, phi)
     plain = F.TUBE_R - (half.end_wall(ss) if inner else 0)
-    r = plain + full * ((_inner_rib(x % 1) if inner else _outer_rib(x)) - plain)
-    zero = np.zeros(2)
-    return _skin(name, arc.place(ss, pp, r), arc.place(s[[0, -1]], zero, zero))
+    radius = plain + full * ((_inner_rib(x % 1) if inner else _outer_rib(x)) - plain)
+    ends = np.array([ss[0].mean(), ss[-1].mean()])
+    points = np.concatenate([arc.place(ss, arc.twist(ss, phi), radius).reshape(-1, 3), arc.place(ends, np.zeros(2), np.zeros(2))])
+    solid = _manifold(name, points, _outward(points, _net(len(s), len(x), shift)))
+    return solid - _beyond(arc, lo, -1) - _beyond(arc, hi, 1)
 
 
 def _swept(name: str, middle: np.ndarray, up: np.ndarray, section: np.ndarray, turn: np.ndarray) -> m3d.Manifold:
@@ -259,6 +295,10 @@ def _rope(name: str, middle: np.ndarray, up: np.ndarray) -> m3d.Manifold:
     return _swept(name, middle, up, _rope_section(), 2 * np.pi * at / ROPE_LEAD)
 
 
+def _heart(name: str, middle: np.ndarray, up: np.ndarray) -> m3d.Manifold:
+    return _wire(name, middle, up, ROPE_CORE)
+
+
 def _groove_wires(name: str, arc: Arc, half: Half) -> list[m3d.Manifold]:
     out = []
     lo, hi = sorted((half.clasp, half.rear))
@@ -271,13 +311,17 @@ def _groove_wires(name: str, arc: Arc, half: Half) -> list[m3d.Manifold]:
         s = np.linspace(start, hi, round((hi - start) / LEAD * 2 * np.pi * F.TUBE_R / WIRE_STEP))
         psi = arc.twist(s, _groove(k))
         sunk = WIRE_SUNK * (1 - half.full(s))
-        bed = arc.place(s, psi, BED_R - sunk)
-        up = arc.place(s, psi, BED_R + 1 - sunk) - bed
+        middle = arc.place(s, psi, (PLAIN_R if k == PLAIN_START else WIRE_R) - sunk)
+        up = arc.place(s, psi, F.TUBE_R + 1) - middle
         if k == PLAIN_START:
-            out.append(_wire(f'{name} plain wire', bed, up, PLAIN))
+            out.append(_wire(f'{name} plain wire', middle, up, PLAIN))
         else:
-            out.append(_wire(f'{name} bed {k}', bed, up, BED))
-            out.append(_rope(f'{name} rope {k}', bed + (WIRE_R - BED_R) * up, up))
+            shown = np.cos(psi) > np.cos(np.radians(WRIST_DEG))
+            ends = np.r_[0, np.flatnonzero(np.diff(shown)) + 1, len(s)]
+            for a, b in zip(ends, ends[1:]):
+                part = slice(max(a - 1, 0), b + 1)                      # each goes a little way into the next
+                make = _rope if shown[a] else _heart
+                out.append(make(f'{name} rope {k} from {s[a]:.0f} mm', middle[part], up[part]))
     return out
 
 
@@ -329,9 +373,7 @@ def _lip_trim() -> list[m3d.Manifold]:
         r = np.sqrt(COLLAR_R ** 2 - np.clip(u - SHOULDER, 0, None) ** 2)
         return np.stack([u, r * y, r * z], -1), np.stack([np.clip(u - SHOULDER, 0, None), r * y, r * z], -1) / COLLAR_R
     ridges = [_wire(f'collar ridge {i}', *line(back), RIDGE) for i, back in enumerate(RIDGES)]
-    middle, up = line(ROPE_AT)
-    bed = _wire('collar rope bed', middle - (WIRE_R - BED_R) * up, up, BED)
-    return [*ridges, bed, _rope('collar rope', middle, up)]
+    return [*ridges, _rope('collar rope', *line(ROPE_AT))]
 
 
 def _bore() -> m3d.Manifold:
@@ -347,14 +389,14 @@ def _join(solids: list[m3d.Manifold]) -> m3d.Manifold:
     return m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
 
 
-def _right(arc: Arc, step: float) -> m3d.Manifold:
+def _right(arc: Arc) -> m3d.Manifold:
     hinge = arc.at(F.HINGE_DEG)
     half = Half(0.0, hinge + BALL_END + 0.5, plain_from=hinge + BALL_FROM, bare_to_seam=True)
     ball_end = _box((BALL_FROM, BALL_END), (-20, 20), (-20, 20))
     behind = _box((-200, BALL_FROM), (-100, 100), (-100, 100))
-    skin = _join([_tube('right outside', arc, half, step, inner=False), *_groove_wires('right', arc, half)])
+    skin = _join([_tube('right outside', arc, half, inner=False), *_groove_wires('right', arc, half)])
     skin = skin ^ _in_place(behind + (_ball(BALL_R) ^ ball_end))
-    hollow = _tube('right inside', arc, half, step, inner=True) ^ _in_place(
+    hollow = _tube('right inside', arc, half, inner=True) ^ _in_place(
         behind + (_ball(BALL_R - F.WALL) ^ _box((BALL_FROM, BALL_END + 1), (-20, 20), (-20, 20))))
     low = _post(KNUCKLE_R, -20, -KNUCKLE_Y - F.CLEAR)
     high = _post(KNUCKLE_R, KNUCKLE_Y + LUG_HEIGHT + 2 * F.CLEAR, 20)
@@ -362,13 +404,13 @@ def _right(arc: Arc, step: float) -> m3d.Manifold:
     return skin - hollow + _in_place(knuckles) - _in_place(_bore())
 
 
-def _left(arc: Arc, step: float) -> m3d.Manifold:
+def _left(arc: Arc) -> m3d.Manifold:
     half = Half(arc.at(360 - F.CLASP_DEG), arc.at(F.HINGE_DEG) + SHOULDER, np.inf, bare_to_seam=False)
-    tube = _tube('left outside', arc, half, step, inner=False)
+    tube = _tube('left outside', arc, half, inner=False)
     collar = _in_place(_capsule(COLLAR_R))
     trim = [_in_place(w) for w in _lip_trim()]
     skin = _join([tube, collar, *_groove_wires('left', arc, half), *trim])
-    hollow = _tube('left inside', arc, half, step, inner=True) + _in_place(_capsule(CAVITY_R) + _before_lip())
+    hollow = _tube('left inside', arc, half, inner=True) + _in_place(_capsule(CAVITY_R) + _before_lip())
     arm = _box((0, BRIDGE_U[1]), (-KNUCKLE_Y, KNUCKLE_Y), (-WEB_Z, WEB_Z))
     bridge = _box(BRIDGE_U, (-BRIDGE_Y, BRIDGE_Y), (-20, 20))
     knuckle = _in_place(_post(KNUCKLE_R, -KNUCKLE_Y, KNUCKLE_Y) + arm + bridge) ^ (tube + collar)
@@ -419,10 +461,8 @@ def _casting(name: str, solid: m3d.Manifold) -> trimesh.Trimesh:
     return out
 
 
-def parts(step: float = 0.13) -> dict[str, trimesh.Trimesh]:
-    """The three castings this module owns. step: mesh size of the tube, mm."""
-    if not 0.05 <= step <= PITCH / 8:
-        raise ValueError(f'step {step} mm: between 0.05 and {PITCH / 8:.2f}')
+def parts() -> dict[str, trimesh.Trimesh]:
+    """The three castings this module owns."""
     arc = Arc.measured()
-    solids = (_right(arc, step), _left(arc, step), _pin())
+    solids = (_right(arc), _left(arc), _pin())
     return {name: _casting(name, solid) for name, solid in zip(KEYS, solids)}

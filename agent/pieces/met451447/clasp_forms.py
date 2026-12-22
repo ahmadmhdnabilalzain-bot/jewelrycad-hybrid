@@ -17,11 +17,13 @@ from frame import ball_facets, wire_facets
 GRAIN = 0.488                  # granule diameter; about 0.42 on the original
 PITCH = 0.55                    # granule spacing along a row
 ROW = 0.48                      # spacing of the rows of a granulated field
-LIFT = 0.04                     # a field's granules stand this much prouder than half: deeper, darker valleys
+SUNK = 0.025                    # a granule's widest line lies this deep in its carrier. Higher, its skirt shows and the
+                                # union cuts every granule into a third more facets
 SKIRT = 0.2                     # a small granule's sides go straight down this far, into its carrier
 # a small granule's points: (degrees from its top, how many, turned by this share of a step). The fewest that keep every
 # facet under 0.1 mm, found by trying
 GRAIN_RINGS = ((24.1, 6, 0.26), (44.5, 12, 0.96), (67.0, 15, 0.06), (90.0, 17, 0.04))
+MIN_SIDES = 80                  # 4.5 degrees a facet: the detail check wants 5 at most between the facets of a round wall
 CRUMB_MM3 = 0.05                # shavings a cut leaves behind; anything larger must hang together
 
 Solid = m3d.Manifold
@@ -54,7 +56,7 @@ def axis_frame(origin, z_axis, x_hint=(0.0, 1.0, 0.0)) -> Frame:
 
 def sides(radius: float, step: float) -> int:
     """Facets round a circle: more for a finer step, within what still looks round and stays light."""
-    return int(np.clip(np.ceil(2 * np.pi * radius / (8 * step)), 72, 160))
+    return int(np.clip(np.ceil(2 * np.pi * radius / (8 * step)), MIN_SIDES, 160))
 
 
 def solid(vertices, faces, name: str) -> Solid:
@@ -147,7 +149,7 @@ def _grain() -> Solid:
     return Solid.hull_points(np.vstack(points))
 
 
-def grains(points, normals, diameter: float, sink: float = 0.0) -> list[Solid]:
+def grains(points, normals, diameter: float, sink: float = SUNK) -> list[Solid]:
     """Granules with their middle on the points (or `sink` below), their poles along the normals."""
     r = diameter / 2
     ball = _grain() if diameter == GRAIN else Solid.sphere(r, ball_facets(r))
@@ -214,7 +216,8 @@ class Bulb:
         z = self.height * np.cos(t) + self.point * np.clip(1 - t / 0.7, 0, None) ** 2
         return np.concatenate([x * np.sin(t)[..., None], z[..., None]], -1)
 
-    def body(self, name: str, rows: int = 28) -> Solid:
+    def body(self, name: str, turn_deg: float = 4.2) -> Solid:
+        rows = int(np.ceil(self.below_deg / turn_deg)) + 1
         t = np.radians(np.linspace(1.0, self.below_deg, rows))[:, None]
         s = np.arange(len(self.outline))[None] / len(self.outline)
         return loft(self.at(*np.broadcast_arrays(s, t)), name)
@@ -225,7 +228,7 @@ class Bulb:
             raise ValueError(f'{name}: too small to be hollow with a {wall} mm wall')
         return Bulb(self.outline * (1 - wall / r), self.height - wall, self.point, self.below_deg).body(name)
 
-    def granulated(self, start: float = 0.75, end_deg: float = 112.0) -> list[Solid]:
+    def granulated(self, start: float = 0.75, end_deg: float = 102.0) -> list[Solid]:
         """Granules in rings round the top, `start` mm from it, each ring turned half a pitch against the last."""
         t = np.linspace(0, np.radians(end_deg), 400)
         mid = self.at(np.full(400, 0.25), t)
@@ -239,7 +242,7 @@ class Bulb:
             lower, e = np.full(count, turn), 1e-3
             p = self.at(u, lower)
             normal = np.cross(self.at(u, lower + e) - p, self.at((u + e) % 1, lower) - p)
-            out += grains(p, normal, GRAIN, -LIFT)
+            out += grains(p, normal, GRAIN)
         return out
 
 

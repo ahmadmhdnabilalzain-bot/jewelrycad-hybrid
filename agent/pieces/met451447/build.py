@@ -26,9 +26,8 @@ from bracelet import ellipse_perimeter
 from bracelets import bangle, model
 from scipy.spatial.transform import Rotation
 
-CLASP_STEP, HOOP_STEP = 0.12, 0.17          # mm, facet size of each module's large surfaces: finer meshes pass 4 M faces
-SIMPLIFY_MM = 0.004                         # and the sign-off runs out of memory. A coarser clean-up joins facets that
-                                            # the detail check needs
+CLASP_STEP = 0.12                           # mm, sets the facets of the clasp's large round walls
+SIMPLIFY_MM = 0.002                         # a coarser clean-up joins facets that the detail check needs
 CLASP_TILT_DEG = -22.76                     # the clasp's face leans back from the hoop's plane, about the hoop's two ends
 # fitted to 13 points of DT485 (3811 x 3049): four disc middles, both finials, both collars, the hoop's outline; 9.8 px
 CAMERA_TURN = (0.7423, -0.0293, 0.0597)     # rotation vector, piece to camera
@@ -65,7 +64,7 @@ def _one_body(name: str, solid: m3d.Manifold) -> m3d.Manifold:
 def castings() -> list[tuple[str, m3d.Manifold]]:
     """The four castings by name, each one closed body."""
     front = {name: _tilted(seats.trimesh_to_manifold(mesh)) for name, mesh in clasp.parts(CLASP_STEP).items()}
-    back = {name: seats.trimesh_to_manifold(mesh) for name, mesh in hoop.parts(HOOP_STEP).items()}
+    back = {name: seats.trimesh_to_manifold(mesh) for name, mesh in hoop.parts().items()}
     out = []
     for name in ('left', 'right', 'pin_front', 'pin_rear'):
         solids = [made[name] for made in (front, back) if name in made]

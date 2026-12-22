@@ -6,9 +6,9 @@ from dataclasses import dataclass
 
 import numpy as np
 import shapely
-from clasp_forms import (GRAIN, LIFT, PITCH, Bulb, Solid, along, apart, circle_row, cylinder, grains, loft, pear_outline,
+from clasp_forms import (GRAIN, PITCH, Bulb, Solid, along, apart, circle_row, cylinder, grains, loft, pear_outline,
                          prism, ring_wire, tube)
-from frame import FACET, WALL, ball_facets
+from frame import FACET, WALL
 
 PLATE = 0.7                     # disc and coin in one sheet: the original's two thin sheets, about 0.4 together
 DOME_CUT = -0.05                # the dome's hollow goes this far into the disc: two faces in one plane leave folds
@@ -21,7 +21,7 @@ FOOT_BEAD, TIP_BEAD = 0.95, 0.9 # those on the dome, between its openings and at
 OPENINGS = 5
 TIP, FOOT, HOLE_W = 5.0, 10.6, 3.1     # an opening from its tip to its round foot, measured over the dome from the top
 COIN_R = 9.8
-RELIEF = 0.4                    # height of the script
+RELIEF, DRAFT = 0.4, 0.4        # height of the script, and how much its sides slope
 # the strokes below are px of wb-57.88b.JPG, cropped at (690, 170) for 'left' and (1340, 160) for 'right'
 COIN_PX, COIN_MIDDLE = 17.8, (240, 232)     # px per mm, the coin's middle
 
@@ -113,7 +113,7 @@ def _dome(r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     metal = [shell, boss.body(r.name + ' boss').translate(at)]
     metal += [g.translate(at) for g in boss.granulated()]
     metal += grains(at + (0, 0, BOSS_H + 0.65), (0, 0, 1), KNOB)
-    metal += grains(rows, rows, GRAIN, -LIFT)
+    metal += grains(rows, rows, GRAIN)
     metal += grains(foot, foot, FOOT_BEAD, -0.15) + grains(tips, tips, TIP_BEAD, -0.1)
     air = [room, boss.inside(WALL, r.name + ' boss').translate(at)]          # the boss opens into the dome over its whole foot
     return metal, air + [_opening(t, f'{r.name} opening {i + 1}') for i, t in enumerate(turns)]
@@ -125,8 +125,9 @@ def _stroke(points, width: float) -> list[Solid]:
     for _ in range(2):          # corners cut twice: a struck line has none
         quarters = np.stack([0.75 * p[:-1] + 0.25 * p[1:], 0.25 * p[:-1] + 0.75 * p[1:]], 1).reshape(-1, 2)
         p = np.vstack([p[:1], quarters, p[-1:]])
-    ball = Solid.sphere(width / 2, ball_facets(width / 2))
-    joints = [ball.translate((x, y, -PLATE - RELIEF + width / 2)) for x, y in p]
+    # flat on top with sloping sides, as a die strikes it; round strokes took 0.3 M facets
+    cone = Solid.cylinder(RELIEF + 0.2, width / 2 - DRAFT * RELIEF, width / 2 + DRAFT * 0.2, 32)
+    joints = [cone.translate((x, y, -PLATE - RELIEF)) for x, y in p]
     return [Solid.batch_hull([a, b]) for a, b in zip(joints, joints[1:])]
 
 
@@ -147,7 +148,7 @@ def roundel(r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     """(metal, air to cut out of it afterwards) of one roundel."""
     metal, air = _dome(r, step)
     metal.append(cylinder(r.radius, -PLATE, 0, step, r.name + ' disc'))
-    metal += circle_row(r.radius - 0.3, 0.05, GRAIN) + circle_row(DOME_R + 0.4, 0.05, GRAIN)
+    metal += circle_row(r.radius - 0.3, 0, GRAIN) + circle_row(DOME_R + 0.4, 0, GRAIN)
     metal += circle_row(r.radius - 1.6, 0.35, BEAD, BEAD_PITCH) + _coin(r.coin)
     return metal, air
 

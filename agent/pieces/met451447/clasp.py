@@ -23,6 +23,7 @@ from frame import (CLASP_DEG, CLEAR, COLLAR_OVERLAP, END_WALL, FRONT_HINGE_Z, TU
 
 RIM_OFF = 0.7                                      # the discs' rims stop this far from the hem and the sleeve
 STRAP_X, STRAP_HALF = -3.6, 1.5                     # the strap over the sleeve's back, on the panel, and half its width
+GROOVE_HALF = 0.9                                  # of the groove under it: a wider one leaves 0.33 mm at the strap's edges
 SIDES = {'right': 1, 'left': -1}
 PANEL_X, PANEL_Z, PANEL_DEG = 16.3, 30.5, 16.5     # middle of a half's face, and its turn away from the other half
 DISC_Y, SPLAY_DEG = 19.1, 8.5                      # the discs also lean apart, up and down
@@ -165,8 +166,8 @@ def _strap(side: int, step: float) -> tuple[Solid, Solid]:
         arch = arch ^ prism(below, x0, x1)
         flat = prism([*foot, *((y, z - sheet - more) for y, z in reversed(foot))], x0, x1)
         out.append(union([arch, flat]))
-    groove = cylinder(SLEEVE_R + 0.4 - WALL, -1.2, 1.2, step, 'strap groove').translate((0, SLEEVE_AXIS, 0))
-    groove = groove ^ prism(below, -1.2, 1.2)
+    groove = cylinder(SLEEVE_R + 0.4 - WALL, -GROOVE_HALF, GROOVE_HALF, step, 'strap groove').translate((0, SLEEVE_AXIS, 0))
+    groove = groove ^ prism(below, -GROOVE_HALF, GROOVE_HALF)
     upright = np.array([[0.0, 0, 1, STRAP_X * side], [1, 0, 0, 0], [0, 1, 0, 0]])
     return union(out).transform(upright), groove.transform(upright)
 
@@ -300,6 +301,7 @@ def half(which: str, step: float) -> trimesh.Trimesh:
     face = panel(side)
     metal, air = _collar(side, step, f'{which} collar')
     sleeve = _sweep(side, SLEEVE_R, 0.0, 1.0, step, f'{which} sleeve')
+    carrier = sleeve + collar_frame(side).place(cylinder(COLLAR_R, -COLLAR_W, COLLAR_OVERLAP, step, f'{which} collar'))
     metal.append(sleeve)
     bosses = [_boss(b, face, step, f'{which} boss {i + 1}') for i, b in enumerate(plan.bosses)]
     air.append(_sweep(side, SLEEVE_R - WALL, WALL / 28, 1.0, step, f'{which} sleeve inside'))
@@ -309,7 +311,7 @@ def half(which: str, step: float) -> trimesh.Trimesh:
     for i, (x, y) in enumerate(plan.cups):
         cup, hollow = _cup(x, y, step, f'{which} cup {i + 1}')
         metal.append(face.place(cup))
-        air.append(face.place(hollow) - sleeve)
+        air.append(face.place(hollow) - carrier)             # or it would thin the wall under the cup
     strap, groove = _strap(side, step)
     metal.append(face.place(strap))
     air.append(face.place(groove))
