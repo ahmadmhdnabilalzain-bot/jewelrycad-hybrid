@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -97,133 +98,170 @@ OPENING = [tuple(p) for lobe in LOBE_LINES for p in offset(lobe, -.3)[:-1]]
 
 
 # the nine round piercings: (centre, length, width, turn in degrees from the x axis)
-PIERCINGS = [((0, 7.62), 1.9, .62, 0),
-             ((-3.0, 5.85), 1.55, 1.1, 55), ((3.0, 5.85), 1.55, 1.1, 125),
-             ((-5.55, 2.65), 1.35, 1.05, 30), ((5.55, 2.65), 1.35, 1.05, 150),
-             ((-7.05, -.15), 1.9, 1.0, 95), ((7.05, -.15), 1.9, 1.0, 85),
-             ((-2.35, -6.2), 1.25, 1.2, 0), ((2.35, -6.2), 1.25, 1.2, 0)]
-# the openings behind the pointed ovals and the U hooks
-OVAL_OPENINGS = [[(0, 6.75), (1.0, 6.0), (1.45, 4.7), (1.0, 3.4), (0, 2.45), (-1.0, 3.4), (-1.45, 4.7), (-1.0, 6.0)],
-                 [(0, -1.55), (1.0, -2.4), (1.45, -3.5), (1.0, -4.7), (0, -5.7), (-1.0, -4.7), (-1.45, -3.5), (-1.0, -2.4)]]
-HOOK_OPENINGS = [(-3.75, -.8, 1.65, 1.6), (3.3, -.3, 1.6, 1.6)]        # centre and the two half widths
-SINK = .4                                      # the lace lies this far below its first drawing, sunk inside the frame
-FLOOR_Z = 11.35                       # the sheet under the dragons, 1.6 mm below the frame's top
+PIERCINGS = [((0, 7.6), 1.9, .62, 0, False),
+             ((-2.85, 6.05), 1.25, 1.0, 125, True), ((2.85, 6.05), 1.25, 1.0, 55, True),
+             ((-5.5, 3.0), 1.4, 1.1, 40, False), ((5.5, 3.0), 1.4, 1.1, 140, False),
+             ((-7.05, .1), 1.5, .8, 100, True), ((7.05, .1), 1.5, .8, 80, True),
+             ((-2.15, -6.2), 1.15, 1.15, 0, False), ((2.15, -6.2), 1.15, 1.15, 0, False)]
+# the lace's four windows, each with a bar across it: (centre, half width, half height, turn), its ends pointed or not
+ALMONDS = [(0.0, 4.45, 1.55, 1.9), (0.0, -3.2, 1.45, 1.85)]           # centre x, y; half width, half height
+U_WINDOW = (3.65, -.65, 1.5, 1.7, 28.0)                               # the right one; the left is its mirror
+U_BAR = [(2.7, .3), (3.9, -.2), (4.85, -1.0), (4.9, -1.75), (4.2, -2.05), (3.1, -1.7), (2.05, -.95)]
+LACE_TOP = 12.05                       # the lace's face, a millimetre under the frame's: it lies sunk inside its wall
 FRAME_TOP = 13.0
 
 
-def ribbon(px, half_w, z, half_h=.6, power=2.6):
-    """A dragon's body or limb: (u, v) points, half width (mm, one or per point) and the height of its middle."""
-    pts = mm(px)
-    w = np.broadcast_to(np.asarray(half_w, float), (len(pts),))
-    z = np.broadcast_to(np.asarray(z, float), (len(pts),)) - SINK
-    return Stroke(Limb([(x, y, h) for (x, y), h in zip(pts, z)], np.c_[w, np.full(len(w), half_h)],
-                       tuple(_across(pts)), power), blend=.08)
+def almond(x, y, w, h):
+    """A pointed oval standing upright: two arcs from tip to tip."""
+    t = np.linspace(-1, 1, 25)
+    half = w * (1 - t ** 2) ** .75
+    return np.r_[np.c_[x + half, y + h * t], np.c_[x - half, y + h * t][::-1][1:-1]]
 
 
-def _across(pts):
-    d = np.gradient(np.asarray(pts, float), axis=0)
-    n = np.c_[-d[:, 1], d[:, 0], np.zeros(len(d))]
-    return [tuple(v) for v in n / np.linalg.norm(n, axis=1)[:, None]]
+def oval(x, y, a, b, turn, n=48):
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    c, d = np.cos(np.radians(turn)), np.sin(np.radians(turn))
+    u, v = a * np.cos(t), b * np.sin(t)
+    return np.c_[x + c * u - d * v, y + d * u + c * v]
 
 
-def chisel(px, offsets=(), feather=None, z=12.45, r=.13, deep=.22):
-    """The graver on a ribbon whose top is at z: lines along it, and slanting feather strokes (spacing, reach in mm).
-    The cutter is tall, so that it still bites where the ribbon's round back falls away."""
-    out = []
-    q = smooth(mm(px), .15)
-    d = np.gradient(q, axis=0)
-    d /= np.linalg.norm(d, axis=1)[:, None]
-    n = np.c_[-d[:, 1], d[:, 0]]
-    z = np.interp(np.linspace(0, 1, len(q)), np.linspace(0, 1, len(np.atleast_1d(z))), np.atleast_1d(z))
-    z = z + .35 - deep - SINK
-    for off in offsets:
-        out.append(Stroke(line([tuple(p) for p in q + off * n], (.35, r), z), 'cut', .04))
-    if feather:
-        pitch, reach = feather
-        at = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
-        for u in np.arange(.4, at[-1] - .3, pitch):
-            i = int(np.searchsorted(at, u))
-            for k in (1, -1):
-                tip = q[i] + reach * k * n[i] + .6 * d[i]
-                out.append(Stroke(line([tuple(q[i] + .1 * k * n[i]), tuple(tip)], (.35, r), [z[i], z[i] - .08]),
-                                  'cut', .03))
-    return out
+def groove(points, half=.13, z=LACE_TOP, deep=.3):
+    """A graver line in a face at height z."""
+    return Stroke(line([tuple(p) for p in points], (deep, half), z + .1), 'cut', .02)
+
+
+def flat(points, half, top, thick=.5):
+    """A flat band lying on the lace, its face at `top`."""
+    return Stroke(line([tuple(p) for p in points], (thick, half), top - thick, power=5.0), blend=.04)
 
 
 def lace():
-    """The two interlaced dragons: a low pierced floor, their wings and bodies standing on it, one over the other,
-    the heads curled at the crossing; then the piercings, and across them the tail loops and the two saltires."""
-    from matplotlib.path import Path as Outline
+    """The centre: one flat plate sunk inside the frame and engraved all over. Nine plain holes; four windows with a
+    bar across each (chevrons in the far almond, a cross in the near one, a U hook in each side oval); two straps that
+    cross at the middle between a pair of curled heads; feathered wings in the side lobes."""
     z0, _ = TABLE_Z
-    grown = [(x * 1.03, y * 1.03 - .01) for x, y in OPENING]
-    out = [Stroke(Prism(grown, z0, FLOOR_Z, round=.2), blend=.1)]
+    top = LACE_TOP
+    grown = [(x * 1.02, y * 1.02) for x, y in OPENING]
+    out = [Stroke(Prism(grown, z0, top, round=.15), blend=.08)]
 
-    wing_r = [(1120, 470), (1215, 610), (1290, 760), (1300, 940), (1200, 1085), (1090, 1140)]
-    wing_l = [(440, 470), (320, 640), (225, 740), (225, 870), (300, 1010), (440, 1130), (540, 1180)]
-    out += [ribbon(wing_r, [.6, .9, 1.15, 1.1, .85, .5], [11.75, 11.8, 11.85, 11.85, 11.75, 11.65]),
-            ribbon(wing_l, [.5, .75, .9, .9, .8, .6, .35], [11.75, 11.8, 11.85, 11.85, 11.75, 11.65, 11.6])]
-    # the wings' roots: the masses between the arms and the wings, and under the crossing
-    for px, w in (([(1110, 560), (1010, 650), (930, 740)], [.75, .7, .55]),
-                  ([(1150, 1020), (1050, 960), (960, 880)], [.7, .65, .5]),
-                  ([(420, 570), (520, 660), (620, 740)], [.6, .65, .55]),
-                  ([(990, 1180), (920, 1290), (850, 1400)], [.65, .6, .4]),
-                  ([(560, 1180), (630, 1300), (710, 1400)], [.45, .5, .4])):
-        out.append(ribbon(px, w, 11.75, .55))
-        out += chisel(px, offsets=(-.25, .2), feather=(.48, .55), z=12.3)
-    # the two bodies: pointed ovals above and below, and the arms that cross between them
-    top = [(775, 225), (665, 295), (625, 415), (665, 545), (775, 660)]
-    bottom = [(775, 875), (665, 975), (630, 1100), (665, 1260), (775, 1450)]
-    for side in (top, bottom):
-        other = [(1550 - u, v) for u, v in side]
-        for px in (side, other):
-            out.append(ribbon(px, .39, [12.0, 12.15, 12.2, 12.15, 12.0]))
-    nw_se = [(390, 420), (530, 560), (660, 690), (775, 765), (890, 860), (1010, 990), (1135, 1125)]
-    ne_sw = [(1180, 420), (1040, 560), (900, 690), (775, 765), (660, 870), (545, 1000), (425, 1140)]
-    out += [ribbon(nw_se, [1.05, 1.08, 1.0, .72, .82, .9, .75], [11.9, 12.05, 12.3, 12.45, 12.2, 12.0, 11.85], .65),
-            ribbon(ne_sw, [1.05, 1.08, 1.0, .68, .82, .9, .75], [11.9, 12.05, 12.15, 11.95, 12.05, 12.0, 11.85], .65)]
-    # chasing
-    out += chisel(wing_r, offsets=(-.15, .35), feather=(.45, 1.0), z=[12.35, 12.4, 12.45, 12.45, 12.35, 12.25])
-    out += chisel(wing_l, offsets=(-.35, .15), feather=(.45, .85), z=[12.35, 12.4, 12.45, 12.45, 12.35, 12.25, 12.2])
-    out += chisel(nw_se[:4], offsets=(-.6, -.2, .2, .6), z=[12.5, 12.65, 12.9, 13.05])
-    out += chisel(ne_sw[:4], offsets=(-.6, -.2, .2, .6), z=[12.5, 12.65, 12.75, 12.55])
-    out += chisel(nw_se[3:], offsets=(0,), feather=(.48, .7), z=[13.0, 12.8, 12.6, 12.45])
-    out += chisel(ne_sw[3:], offsets=(0,), feather=(.48, .7), z=[12.55, 12.65, 12.6, 12.45])
-    for side in (top, bottom):
-        for px in (side, [(1550 - u, v) for u, v in side]):
-            out += chisel(px, offsets=(0,), z=[12.6, 12.75, 12.8, 12.75, 12.6], deep=.18)
-    # the combs beside the heads: short bars across each upper arm
-    for base, top_z in (((545, 590), 12.95), ((990, 590), 12.75)):
-        sx = 1 if base[0] < 775 else -1
-        for k in range(4):
-            u, v = base[0] + sx * 32 * k, base[1] + 34 * k
-            out += chisel([(u - sx * 45, v + 45), (u + sx * 30, v - 30)], offsets=(0,), z=top_z - .12, r=.12)
-    # the two heads, engraved where the arms cross: a curled snout and an eye
-    for x, hand in ((-1.3, 1), (1.3, -1)):
-        out.append(Stroke(line(spiral(x, .75, .8, 1.5, np.pi / 2, hand=hand), .13, 12.95 - SINK), 'cut', .03))
-        out.append(Stroke(Ball((x, .75, 12.95 - SINK), (.2, .2, .2)), 'cut', .02))
-    # the openings behind the four devices, then the nine piercings, clean through
-    rings = [smooth(ring, .15, closed=True) for ring in OVAL_OPENINGS]
-    for x, y, a, b in HOOK_OPENINGS:
-        t = np.linspace(0, 2 * np.pi, 48, endpoint=False)
-        rings.append(np.c_[x + a * np.cos(t), y + b * np.sin(t)])
-    for (x, y), length, width, turn in PIERCINGS:
-        t = np.linspace(0, 2 * np.pi, 40, endpoint=False)
-        c, d = np.cos(np.radians(turn)), np.sin(np.radians(turn))
-        u, v = length / 2 * np.cos(t), width / 2 * np.sin(t)
-        rings.append(np.c_[x + c * u - d * v, y + d * u + c * v])
+    # the straps: each from a far quarter across the middle to the other side's near quarter
+    for sx in (1, -1):
+        strap = smooth([(-4.7 * sx, 4.55), (-2.6 * sx, 2.45), (-1.1 * sx, 1.0), (0, 0), (1.15 * sx, -1.35),
+                        (2.2 * sx, -2.6), (2.9 * sx, -4.4), (3.6 * sx, -5.0)], .2)
+        out.append(flat(strap, .62, top + .25 + (.04 if sx > 0 else 0)))
+    # the almond loops' thin bands round the far and near windows, their strands running on to the middle
+    for x, y, w, h in ALMONDS:
+        ring = almond(x, y, w + .36, h + .48)
+        out.append(flat(np.r_[ring, ring[:1]], .36, top + .3))
+    for x, y, w, h in ALMONDS:
+        ring = almond(x, y, w + .36, h + .48)
+        out.append(groove(np.r_[ring, ring[:1]], .09, top + .3, .2))
+    for sx in (1, -1):
+        for off in (-.4, .4):
+            strap = smooth([(-4.5 * sx, 4.35), (-2.6 * sx, 2.45), (-1.1 * sx, 1.0), (-.3 * sx, .28)], .2)
+            d = np.gradient(strap, axis=0)
+            n = np.c_[-d[:, 1], d[:, 0]] / np.linalg.norm(d, axis=1)[:, None]
+            out.append(groove(strap + off * n, .1, top + .27, .25))
+            tail = smooth([(.3 * sx, -.35), (1.15 * sx, -1.35), (2.2 * sx, -2.6), (2.9 * sx, -4.4)], .2)
+            d = np.gradient(tail, axis=0)
+            n = np.c_[-d[:, 1], d[:, 0]] / np.linalg.norm(d, axis=1)[:, None]
+            out.append(groove(tail + off * n, .1, top + .27, .25))
+
+    # the two curled heads flanking the crossing, a comb of short cuts running up each strap, the leaf between them
+    for sx in (1, -1):
+        out.append(Stroke(oval_prism((1.55 * sx, .55), 1.05, top + .36), blend=.1))
+        out.append(groove(spiral(1.55 * sx, .55, .88, 1.6, np.pi / 2, hand=sx), .14, top + .36, .34))
+        along = np.array([sx * .71, .71])
+        across = np.array([-along[1], along[0]])
+        for k in range(5):
+            c = np.array([2.05 * sx, 1.5]) + along * .42 * k
+            out.append(groove([c - across * .55, c + across * .55], .12, top + .3, .3))
+    for k in (1, -1):
+        out.append(groove([(0, .7), (.42 * k, 1.35), (0, 2.0)], .11, top, .28))
+    out.append(groove([(0, .85), (0, 1.85)], .09, top, .2))
+
+    # the upper quarters: long parallel cuts running out from the middle, a few short cuts across them
+    for sx in (1, -1):
+        for k, (a, b) in enumerate((((2.3, 3.5), (3.7, 5.0)), ((3.0, 1.75), (5.0, 3.7)), ((3.6, 1.55), (5.6, 2.2)),
+                                    ((2.0, 2.9), (2.35, 4.6)))):
+            a, b = np.array([sx * a[0], a[1]]), np.array([sx * b[0], b[1]])
+            out.append(groove([a, b], .1, top, .24))
+            d = (b - a) / np.linalg.norm(b - a)
+            n = np.array([-d[1], d[0]])
+            for at in np.arange(.4, np.linalg.norm(b - a) - .2, .62):
+                c = a + d * at + n * .24
+                out.append(groove([c - n * .16 - d * .12, c + n * .2 + d * .12], .09, top, .2))
+    # the lower quarters and the far tip, cut the same way: no plain metal is left
+    for sx in (1, -1):
+        for a, b in (((2.3, -3.5), (3.45, -5.3)), ((3.0, -2.85), (4.5, -4.4)), ((3.9, -2.65), (5.35, -3.2)),
+                     ((1.05, -5.25), (1.25, -6.7)), ((.45, 6.95), (1.7, 7.05))):
+            a, b = np.array([sx * a[0], a[1]]), np.array([sx * b[0], b[1]])
+            out.append(groove([a, b], .1, top, .24))
+            d = (b - a) / np.linalg.norm(b - a)
+            n = np.array([-d[1], d[0]])
+            for at in np.arange(.3, np.linalg.norm(b - a) - .15, .55):
+                c = a + d * at - n * sx * .26
+                out.append(groove([c - n * .18 - d * .1, c + n * .18 + d * .1], .09, top, .2))
+    # the wings in the side lobes: three upright rows of leaf-shaped feather cuts, curving with the frame
+    for sx in (1, -1):
+        for x, y0, y1, bow in ((5.55, -2.9, 2.0, .3), (6.15, -2.55, 1.9, .45), (6.75, -1.7, 1.45, .45)):
+            y = np.linspace(y0, y1, 4)
+            xs = x + bow * (1 - ((y - (y0 + y1) / 2) / ((y1 - y0) / 2)) ** 2) - bow / 2
+            for i in range(3):
+                a, b = np.array([xs[i] * sx, y[i]]), np.array([xs[i + 1] * sx, y[i + 1]])
+                m = (a + b) / 2
+                for k in (1, -1):
+                    out.append(groove([a, m + (.22 * k * sx, -.05 * k), b], .09, top, .22))
+    # the near tip: a fan of long cuts
+    for x in (-1.3, -.55, 0, .55, 1.3):
+        out.append(groove([(0, -8.35), (x * .6, -7.2), (x, -5.9 + .3 * abs(x))], .1, top, .24))
+    # punched marks: three points beside the near almond, matting to match
+    for sx in (1, -1):
+        for dx, dy in ((0, 0), (.42, -.12), (.18, -.45)):
+            out.append(Stroke(Ball((sx * (2.05 + dx), -2.0 + dy - (.2 if sx > 0 else 0), top + .02), (.19, .19, .2)),
+                              'cut', .02))
+
+    # the four windows, the nine plain holes, and the dishes round the near pair
+    rings = [almond(*a) for a in ALMONDS]
+    ux, uy, ua, ub, turn = U_WINDOW
+    for sx in (1, -1):
+        rim = oval(sx * ux, uy, ua + .34, ub + .34, sx * turn)
+        out.append(groove(np.r_[rim, rim[:1]], .14, top, .32))
+        rings.append(oval(sx * ux, uy, ua, ub, sx * turn))
+    for (x, y), length, width, angle, point in PIERCINGS:
+        ring = oval(x, y, length / 2, width / 2, angle, 40)
+        if point:                                  # drawn out to a drop: the far end in a point
+            c, d = np.cos(np.radians(angle)), np.sin(np.radians(angle))
+            ring = np.r_[ring[2:-1], [[x + c * length * .74, y + d * length * .74]]]
+        rings.append(ring)
     for ring in rings:
         out.append(Stroke(Prism([tuple(p) for p in ring], z0 - 1.0, 14.0, round=.1), 'cut', .08))
-    # the U hooks and the saltires hang across their openings; the hooks' arms run into the straps
-    left = [(-2.05, .55), (-3.45, .05), (-4.6, -.7), (-5.15, -1.55), (-4.75, -2.15), (-3.7, -2.1), (-2.1, -1.5)]
-    right = [(1.75, 1.05), (3.05, .65), (4.05, -.05), (4.4, -.9), (3.95, -1.55), (2.95, -1.45), (1.4, -.7)]
-    for path in (left, right):
-        px = [(785 + 90 * x, 840 - 90 * y) for x, y in path]
-        out.append(ribbon(px, .52, 12.25, .62, 2.3))
-    for y_top, y_low in ((305, 525), (1045, 1220)):
-        for u0, u1, lift in ((685, 865, .12), (865, 685, -.12)):
-            out.append(ribbon([(u0, y_top), (775, (y_top + y_low) / 2), (u1, y_low)], .27,
-                              [11.85, 12.05 + lift, 11.85], .42, 2.6))
+    for sx in (1, -1):
+        out.append(Stroke(Ball((2.15 * sx, -6.2, top + .75), (1.05, 1.05, 1.0)), 'cut', .1))
+
+    # the bars across the windows, proud of the lace
+    def bar(path, half, lift=.0):
+        pts = [(x, y, top - .05 + lift) for x, y in path]
+        return Stroke(rod(pts, half), blend=.12)
+
+    for sx in (1, -1):                                              # far: two chevrons back to back  > <
+        out.append(bar([(1.7 * sx, 5.55), (.85 * sx, 5.05), (.24 * sx, 4.7), (.22 * sx, 4.2), (.85 * sx, 3.85),
+                        (1.7 * sx, 3.35)], .39))
+    out.append(Stroke(Ball((0, 4.45, top - .05), (.45, .5, .38)), blend=.15))                    # their neck
+    out.append(groove([(0, 4.0), (0, 4.9)], .09, top + .33, .2))
+    for sx in (1, -1):                                              # near: a true cross
+        out.append(bar([(-1.6 * sx, -2.05), (0, -3.25), (1.6 * sx, -4.45)], .4, .02 * sx))
+    for sx in (1, -1):                                              # the U hooks, mouths up and in
+        pts = [(sx * x, y, top + .02) for x, y in U_BAR]
+        out.append(Stroke(rod(pts, .5), blend=.12))
+    out.append(groove([(-2.95, .2), (-3.9, -.2), (-4.55, -.75)], .1, top + .48, .22))
     return out
+
+
+def oval_prism(at, r, top):
+    """A low round boss."""
+    x, y = at
+    return Prism([tuple(p) for p in oval(x, y, r, r, 0, 36)], TABLE_Z[0] + .4, top, round=.2)
 
 
 def frame():
@@ -397,14 +435,14 @@ def dome(x, y):
     z0, z1 = TABLE_Z
     d = np.array([x, y, 0.0]) / np.hypot(x, y)
     t = np.array([-d[1], d[0], 0.0])
-    c = np.array([x, y, 0.0]) + (0.1 if y == 0 else -.1) * d
+    c = np.array([x, y, 0.0]) - (.3 if y == 0 else .55) * d            # seated on the plate's corner
 
     def at(out_, side, z):
         return tuple(c + out_ * d + side * t + (0, 0, z))
 
     axes = (tuple(d), tuple(t), (0, 0, 1))
-    out = [Stroke(Ball(at(.15, 0, z1 - .2), (1.7, 1.38, .92), axes, 2.4), blend=.1),
-           Stroke(rod([at(.1, 0, z0 + .7), at(0, 0, z1 - .2)], [1.12, 1.3]), blend=.25)]
+    out = [Stroke(Ball(at(0, 0, z1 - .2), (1.6, 1.4, .9), axes, 2.4), blend=.35),
+           Stroke(rod([at(.05, 0, z0 + .85), at(-.1, 0, z1 - .25)], [1.05, 1.3]), blend=.35)]
     for k in (1, -1):
         out.append(Stroke(rod([at(1.3, .75 * k, z0 + 1.2), at(1.34, .3 * k, z0 + .7), at(1.25, .5 * k, z0 + .45)], .11),
                           'cut', .02))
@@ -766,13 +804,27 @@ def summary(rep: dict) -> dict:
     return {**rep, 'files': {k: Path(v).name for k, v in rep['files'].items()}}
 
 
+def lighter_piece(piece: Piece) -> Piece | None:
+    """The engine's open back, turned by 20 microradians (0.3 um at the rim). Its flat floors lie along the overlap
+    check's ray lattice, where a ray through an edge miscounts and reports overlapping shells in empty space (winding
+    number 0 there); the turned solid is measured by the same, unchanged check. None: the engine finds nothing to take."""
+    from bench import versions
+
+    metal, _ = versions.lighter_metal(piece)
+    if metal is None:
+        return None
+    c, s = np.cos(2e-5), np.sin(2e-5)
+    turned = trimesh.Trimesh(metal.vertices @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1.0]]), metal.faces, process=False)
+    return replace(piece, metal=turned)
+
+
 def main(photos: Path, out: Path) -> int:
     from bench import versions
 
     piece = build(photos / 'sf48-154-10b.jpg')
     out.mkdir(parents=True, exist_ok=True)
     pictures(piece, photos, out)
-    rep = versions.two_versions(piece, out)
+    rep = versions.two_versions(piece, out, lighter=lighter_piece(piece))
     std, light = rep['standard'], rep['lightweight']
     signed = summary(std) | {'lightweight': summary(light) if light else None,
                              'lightweight_reason': rep['lightweight_reason']}
