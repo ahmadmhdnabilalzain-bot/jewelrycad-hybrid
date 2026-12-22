@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import export  # noqa: E402
 import seats  # noqa: E402
-from bench import claws, stone_plan  # noqa: E402
+from bench import checklist, claws, stone_plan  # noqa: E402
 from bench.piece import Piece  # noqa: E402
 from cad.bracelets import model  # noqa: E402
 
@@ -96,6 +96,20 @@ def test_a_linked_piece_is_opened_part_by_part():
     assert not stone_plan._closed_over(seats.trimesh_to_manifold(out.metal), STONE) and out.as_set is piece.metal
     assert dict(out.assembly.parts)['b'] is far and dict(out.assembly.parts)['a'] is not None
     assert claws.open_piece(out) is out
+
+
+def test_the_sign_off_judges_holding_on_the_set_form_only():
+    # the tips burnished down onto the crown, as a set stone has them
+    lips = [box((2.2, 3.1), (-0.45, 0.45), (0.0, 1.6)).rotate([0, 0, turn]) for turn in (0, 90, 180, 270)]
+    closed = head(bend=True) + m3d.Manifold.batch_boolean(lips, m3d.OpType.Add)
+    closed -= seats.trimesh_to_manifold(export.gem_mesh(STONE))
+    cast = opened(closed)[0]
+    metal, as_set = seats.manifold_to_trimesh(cast), seats.manifold_to_trimesh(closed)
+
+    def not_held(rep) -> bool:
+        return any('not retained' in r['what'] for r in rep['rejects'])
+    assert not_held(checklist._quality(metal, None, [STONE], 'pendant', 18))
+    assert not not_held(checklist._quality(metal, as_set, [STONE], 'pendant', 18))
 
 
 if __name__ == '__main__':

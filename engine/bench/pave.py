@@ -593,9 +593,9 @@ class _Seats:
         return _Seats(self.p[mask], self.n[mask], self.d[mask], self.field[mask], self.material[mask])
 
 
-def _seats(skin: _Skin, bed: _Bed) -> _Seats:
+def _seats(skin: _Skin, bed: _Bed, normal_mm: float | None = None) -> _Seats:
     """Both halves, each seat square to the skin over about one stone's width, the outline's far side included."""
-    n = np.array([skin.around.normal_at(p, max(1.0, d), h) for p, d, h in zip(bed.p, bed.d, skin.clay.normal(bed.p))])
+    n = np.array([skin.around.normal_at(p, normal_mm or max(1.0, d), h) for p, d, h in zip(bed.p, bed.d, skin.clay.normal(bed.p))])
     if skin.mirror is not None:
         m = np.asarray(skin.mirror.normal)
         n[bed.mid] = C._unit(n[bed.mid] - (n[bed.mid] @ m)[:, None] * m)
@@ -618,14 +618,14 @@ def _behind(clay: C.Clay, laid: _Seats) -> np.ndarray:
     return np.where(clay.distance(rims.reshape(-1, 3)).reshape(mm.shape) > 0, 0, mm).min(1)
 
 
-def _keep_off_thin(skin: _Skin, bed: _Bed, fields) -> tuple[_Bed, list[dict]]:
+def _keep_off_thin(skin: _Skin, bed: _Bed, fields, normal_mm: float | None = None) -> tuple[_Bed, list[dict]]:
     """Stones with too little metal behind them take a smaller size of their field, or go: (bed, [{at, field, behind_mm,
     size, now}]; now 0: left out). Where that takes a whole field its metal is too thin: ValueError."""
     changed = {}
     while len(bed):
         own = _whole(skin, bed.p, bed.d, bed.mid)[2]
         behind = np.full(len(bed), np.inf)
-        np.minimum.at(behind, own, _behind(skin.clay, _seats(skin, bed)))
+        np.minimum.at(behind, own, _behind(skin.clay, _seats(skin, bed, normal_mm)))
         thin = np.flatnonzero(behind < BEHIND_MM)
         if not len(thin):
             break
@@ -937,7 +937,8 @@ def _largest(man: m3d.Manifold) -> m3d.Manifold:
 
 def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimesh.Trimesh | None = None,
          bright_cut_mm: float | None = None, bead_over_mm: float | None = None,
-         grains: bool | str = False, gap_mm: float = GAP_MM) -> Laid:
+         grains: bool | str = False, gap_mm: float = GAP_MM, normal_mm: float | None = None,
+         leave_out: bool = False) -> Laid:
     """Stones, seats and beads over the fields. clay: ironed (`iron`) and carved. metal: the solid to cut, where something
     was cut into it since clay.finish (inlays, the finger hole); None finishes the clay here. free: parts that stay
     polished. mirror: clay.find_mirror's plane; the fields are then given on the half that is seen.
@@ -947,7 +948,11 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     grains: True sets a raised grain on every bare spot left between the stones, clear of them, where the photo shows the
     ground all beaded; 'round' packs small ones round every stone, biting its edge, and on over the whole field, where the
     photo shows no bare gold at all and stones with nibbled outlines.
-    gap_mm: girdle to girdle; 0.07 where the photo's stones nearly touch and little gold shows between them."""
+    gap_mm: girdle to girdle; 0.07 where the photo's stones nearly touch and little gold shows between them.
+    normal_mm: radius of the skin a seat is squared to; None: about one stone, which bridges a sculpted clay's noise. On
+    exact faces inside raised frames give 0.45, so that the frame's step does not tilt the stones.
+    leave_out: a stone that fewer than BEADS hold on the finished metal (a wall of the form took a bead's place) is not
+    set, and the report counts it in `left_out_unheld`; False reports it as a problem."""
     if not GAP_RANGE_MM[0] <= gap_mm <= GAP_RANGE_MM[1]:
         raise ValueError(f'gap_mm={gap_mm}: stones on a sculpted skin stand {GAP_RANGE_MM[0]} to {GAP_RANGE_MM[1]} mm apart')
     if grains not in (False, True, 'round'):
@@ -958,21 +963,33 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     hanging = _over_outline(skin, first)
     bed = _thin_out(skin, first, fields)
     no_room = first.home[cKDTree(bed.home).query(first.home)[0] > 1e-6] if len(bed) else first.home
-    bed, thin = _keep_off_thin(skin, bed, fields)
+    bed, thin = _keep_off_thin(skin, bed, fields, normal_mm)
     laid_first = len(_whole(skin, bed.p, bed.d, bed.mid)[0])
-    bed, thin_fillers = _keep_off_thin(skin, _fill(skin, bed, fields), fields)
-    laid = _seats(skin, bed)
+    bed, thin_fillers = _keep_off_thin(skin, _fill(skin, bed, fields), fields, normal_mm)
+    laid = _seats(skin, bed, normal_mm)
     laid, beads, left_out = _hold_all(skin, laid, grains == 'round', bead_over_mm)
-    depth, through = _hole_depths(skin, laid)
-    cutters = _cutters(laid, depth)
     if metal is None:
         metal = C.finish(clay)[0]
     if bright_cut_mm:
         metal = _bright_cut(metal, skin, bright_cut_mm)
-    man = repair.to_manifold(metal)
-    if not repair._ok(man):
+    solid = repair.to_manifold(metal)
+    if not repair._ok(solid):
         raise ValueError('`metal` is not one closed solid: give the result of clay.finish')
-    man = m3d.Manifold.batch_boolean([man] + cutters, m3d.OpType.Subtract)
+    while True:
+        depth, through = _hole_depths(skin, laid)
+        cutters = _cutters(laid, depth)
+        man = m3d.Manifold.batch_boolean([solid] + cutters, m3d.OpType.Subtract)
+        if not leave_out:
+            break
+        tried = [export.Stone('round', (float(d),), tuple(p - SEAT_UNDER_MM * n), tuple(n), 'pave')
+                 for p, n, d in zip(laid.p, laid.n, laid.d)]
+        pins = _bead_solids(beads, bead_over_mm) - m3d.Manifold.batch_boolean(_cutters(laid, depth, 0.0), m3d.OpType.Add)
+        held = held_beads(_largest(man + pins), tried) >= BEADS
+        if held.all():
+            break
+        left_out += laid.p[~held].round(2).tolist()
+        laid, beads, more = _hold_all(skin, laid.keep(held), grains == 'round', bead_over_mm)
+        left_out += more
     over = GRAIN_OVER_MM if bead_over_mm is None else bead_over_mm
     if grains and not 0 < over < seats.RULES['bead_height_min']:
         raise ValueError(f'bead_over_mm={over}: grains stand more than 0 and less than {seats.RULES["bead_height_min"]} mm over '

@@ -94,6 +94,9 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
 
 It refuses, with field and place: a field with under 0.35 mm of metal behind every seat, a `free` part that covers no skin,
 clicks off the skin, sizes not in the table. Crevices under 0.13 mm in the field are closed.
+- **Exact CAD forms with thin roofs and raised frames** (scales, tiles): pass `normal_mm=0.45` (the seat is squared to
+  the skin close to it, not tilted by the frame's step) and `leave_out=True` (a stone short of beads
+  on the finished metal is left out and counted in the report, never set). `scales.pave_faces` does both.
 
 ### When a full coat still fails
 - **Too many stones** (`stones.count`): fillers also go on ground no lens sees. Rank the stones by the area the photo's camera
