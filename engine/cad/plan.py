@@ -42,7 +42,7 @@ import numpy as np
 
 from shank import PROFILE as S_PROFILE
 
-from cad import blend, categories, contour as K, coverage
+from cad import blend, categories, contour as K, coverage, row_head as RH
 from cad.types import Assembly, Part, PlanGap, StonePlacement
 
 log = logging.getLogger("cad.plan")  # each element as its build starts: cad.isolate names a crash by the last one
@@ -1508,6 +1508,15 @@ def build_dome(d: dict, e: dict, karat: int, report: list) -> Part:
     return Part(e["name"], "head", metal, stones, meta={"template": e["template"], "tiles": len(rep["tiles"])})
 
 
+def build_row(d: dict, e: dict, karat: int) -> Part:
+    """A row of large stones in the band (cad.row_head), laid out as the intent laid them."""
+    p = e["params"]
+    lay = RH.layout(e["template"], p["shape"], int(p["count"]), float(p["row_mm"]), float(p["across_mm"]), float(d["id_mm"]))
+    shank = next(x for x in d["elements"] if x["name"] == "shank")
+    material = next((s.get("material") for s in _stones_of(d, e["name"])), None) or "diamond"
+    return RH.build(e["name"], lay, shank["path"], karat, material)
+
+
 def built_claims(elements: list[dict], parts: list[Part]) -> list[str]:
     """The reading's fields (cad.coverage keys) answered by an element that has metal in the piece: what the final
     content check holds against the reading (cad.content), whatever the intent promised."""
@@ -1599,6 +1608,11 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
             part = build_cluster_open(d, e, karat)
             asm.add(part)
             frames[e["name"]] = np.eye(4)
+            seated.add(e["name"])
+            report.append({"element": e["name"], "built": tp, "stones": len(part.stones)})
+        elif tp in RH.TEMPLATES:
+            part = build_row(d, e, karat)
+            asm.add(part)
             seated.add(e["name"])
             report.append({"element": e["name"], "built": tp, "stones": len(part.stones)})
         elif tp == "ornament.rope":
