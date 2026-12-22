@@ -55,7 +55,7 @@ def build(photo: Path) -> Piece:
     for name, back in feathers.back_leaves(PHOTO_SIZE, body.PEARL_OUTLINE).items():
         masks[name] |= back
     cam = frame.camera()
-    bird, enamel = feathers.cut(bird, cam, masks)
+    bird, enamel = feathers.cut(bird, cam, masks, spare=body.cell_spares())
     bird = _cast([bird], low.cuts, 'bird with perch cells')
     cartouche = _cast(top.metal, top.cuts, 'cartouche')
 

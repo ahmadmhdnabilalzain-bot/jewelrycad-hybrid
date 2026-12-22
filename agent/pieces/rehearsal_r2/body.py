@@ -174,3 +174,13 @@ def mount() -> tuple[trimesh.Trimesh, object]:
     """(the gold body as one mesh, its distance-field form for the enamel cells' floors)."""
     work = mount_work()
     return forms.solid(work, STEP), work
+
+
+THIN_SPOTS = [(-1.3, 1.0, 0.5), (-0.6, 2.5, 0.7)]      # the collar's side seen edge-on: bench.photo_cells named them
+
+
+def cell_spares() -> list:
+    """Where no enamel cell is cut: round the pearl's seat and at the collar's thin spots, where walls would be webs."""
+    seat = _as_manifold(forms.mesh([forms.Stroke(body_pearl(0.35))], STEP))
+    spots = [_as_manifold(trimesh.creation.icosphere(2, 0.9).apply_translation(at)) for at in THIN_SPOTS]
+    return [seat, *spots]

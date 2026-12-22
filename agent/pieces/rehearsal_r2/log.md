@@ -16,3 +16,5 @@
 - min 9: hanging group done by a second agent. Repo gaps it named: flat plate with holes and rounded edge, tapered wire
   through 3D points, figure-eight link, drilled pearl, a drape whose end link hooks a ring without cutting it.
 - min 9: guessed all depths of the cartouche, chain wire 0.32 / width 1.7, jump ring sizes (not readable from one view).
+- min 12: `exact_cells` stops at two webs on the collar's side and only names points: spared two 0.9 mm balls there by hand.
+- min 13: trial build without the perch: 4 closed bodies, 168 fills, 55 s. The perch agent is still at work.
