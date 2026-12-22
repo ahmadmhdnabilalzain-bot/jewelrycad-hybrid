@@ -122,6 +122,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         open_shank=order.open_shank, bangle=order.bangle, length_mm=order.length_mm,
         built_length_mm=order.built_length_mm)
     gate = final_check.check_files(files['stl'], files['3dm'], exp, manifest=files['manifest'], spec_pdf=files['pdf'])
+    if as_set is not None and len(stones):
+        final_check.judge_held_as_set(gate, as_set, list(stones))
     failing = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
                for k, v in cast['checks'].items() if v['verdict'] == 'fail']
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
