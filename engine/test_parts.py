@@ -352,7 +352,8 @@ def run_customer_job(spec, scene, out):
     tm = S.manifold_to_trimesh(scene.rotate([0, 90, 0]))  # Tripo's front: +X
     tm.apply_scale(1.0 / tm.extents.max())
     tm.export(out / 's.glb')
-    fakes = {'preprocess': _fake('preprocess', preprocess=preprocess), 'render': None, 'lighten': None,
+    fakes = {'preprocess': _fake('preprocess', preprocess=preprocess, release_models=lambda: None), 'render': None,
+             'lighten': None,
              'photo_gate': _fake('photo_gate', check_many=check_many), 'seat_detect': None, 'finish': None}
     before = {k: sys.modules.get(k) for k in fakes}
     sys.modules.update(fakes)
