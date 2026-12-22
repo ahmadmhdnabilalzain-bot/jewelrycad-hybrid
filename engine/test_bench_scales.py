@@ -82,6 +82,24 @@ def test_head_faces_keep_a_polished_border() -> None:
     assert len(solid.decompose()) == 1 and solid.volume() > 20
 
 
+def test_waist_flare_and_round_back_keep_one_solid() -> None:
+    w = scales.Scale(length=4.2, width=5.6, width_back=5.0, top=2.9, ridge=0.5, waist=0.3, flare=0.25, dome=2.0, lip=0.2,
+                     front=0.45, proud=0.12)
+    assert len(w.solid(scales.flat).decompose()) == 1
+    assert w.half(2.0) < (w.half(-w.overlap) + w.half(w.length)) / 2 - 0.2          # the flanks curve in
+    assert w.half(-w.overlap) > w.width / 2 + 0.2                                    # and out at the front corners
+    mid = w.front / 2 - w.overlap
+    assert np.isclose(w.outer(mid, 0.0) - w.face(mid, 0.0), w.proud + w.lip, atol=0.02)
+
+
+def test_a_snout_is_domed_and_its_field_covers_its_full_width() -> None:
+    h = scales.Snout(length=6.0, width=1.4, width_back=5.8, top=3.5, ridge=0.7, dome=2.0, lift=0.0, overlap=0.0,
+                     frame=0.2, front=0.35, stations=((0.0, 0.7, 2.0), (2.0, 1.9, 3.0), (6.0, 2.9, 3.5)))
+    assert len(h.solid(scales.flat).decompose()) == 1
+    assert h.face(3.0, 0.0) > h.face(3.0, 1.5) and h.half(0.0) == 0.7
+    assert np.abs(h.field_points(scales.flat)[:, 1]).max() > 2.0
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

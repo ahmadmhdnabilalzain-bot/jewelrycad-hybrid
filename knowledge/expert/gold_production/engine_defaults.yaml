@@ -159,6 +159,9 @@ karat_multipliers:
   note: 14k is clamped to 1.0 (stronger than 18k; published floors are castability floors, not strength)
 
 minimums_mm:      # designer floor (CONVENTIONS) -> engine value per karat = floor x multiplier, rounded up to 0.05
+  # Two prong numbers per karat, both as modelled for casting: the diameter to give a small stone's prong, and the
+  # least section at its waist (prong_waist). Under both lies the trade's absolute 0.45 for an 18k pinpoint prong
+  # (min.prong.18k.stuller, CD-033). castability.py only warns under 0.50 and fails under 0.33, at every karat.
   prong_diameter_small_stones: {floor: 0.55, kind: round, by_karat: {22: 0.70, 21: 0.65, 18: 0.55, 14: 0.55},
                                 rows: [min.prong.18k.stuller, min.prong.22k.derived, min.prong.21k.derived],
                                 designer: "CONVENTIONS §3 claw row (0.55-0.62, stones <= 1.6)"}

@@ -35,8 +35,13 @@ prong_head:
     small_below: 3.0
     above_seat: {value: 0.8, min: 0.6, max: 1.0, designer: "CONVENTIONS §3 prong height above the cup/seat"}
     over_crown: 0.3
-    # a tip modelled in its SET position (a CAD claw, a cast-in-place prong) or cut as low as a caller may ask:
-    # the least that still closes over the girdle. 0.35 + half the prong is 75-85 % of the crown at 6-8 mm (PR-004)
+    # A tip modelled in its SET position (a CAD claw, a cast-in-place prong), and the lowest a caller may ask:
+    # top of the tip = girdle top + set_over_girdle + half the prong (its domed end); `small` below small_below,
+    # where the top is also held within above_seat min-max (seat_rules.prong_tip_set). Over the girdle that top is
+    # about 0.4 mm on melee, 0.86 at 6 mm (97 % of the crown) and 0.89 at 8 mm (75 %); PR-004's finished 75-85 %
+    # is what a setter trims to.
+    # Not the 0.12 of stone_types ST-E06: that is the least any retainer must reach over the girdle in a
+    # cast-in-place print. seats takes the higher of the two, so on a prong this one decides.
     set_over_girdle: {value: 0.35, small: 0.1, rules: [PR-004]}
     designer: "tips 0.6-1.0 above the cup rim for stones <= 2 mm; rise 0.47 x stone above the upper gallery"
     rules: [PR-025, PR-046, CD-054]

@@ -1,0 +1,10 @@
+kind: ring.figurative
+worn: on a finger
+metal: 18k rose
+size: US 7
+elements:
+  - {name: head.figurative, count: 1, technique: sculpted, role: main}
+  - {name: motif.animal, count: 1, technique: sculpted, role: main}
+  - {name: shank.figure, count: 1, technique: sculpted, role: main}
+  - {name: pave.bead_set, count: 1, technique: pave.bead_set, role: minor, stones: 5}
+questions: ['what does the far side of the animal look like?']

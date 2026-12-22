@@ -374,18 +374,22 @@
   "peak_gb": 3.73
  },
  "judged": {
-  "by": "agent/JUDGE.md card, 3 fresh readers (bench.judging), not the product judge",
+  "card": "agent/JUDGE.md",
+  "date": null,
   "round": 6,
-  "of": 3,
   "yes": 3,
+  "of": 3,
   "same_piece": true,
   "wrong": [
    [],
    [],
    []
   ],
-  "weak": "diamond-cut facets on the lattice; thin smooth rim lip at the lower edge and tip; no grainy recess on the inner faces",
-  "worst": "finer, crisper, more varied cuts carried out to the edge in place of the smooth rim"
+  "weak": [
+   "diamond-cut facets on the lattice; thin smooth rim lip at the lower edge and tip; no grainy recess on the inner faces"
+  ],
+  "worst": "finer, crisper, more varied cuts carried out to the edge in place of the smooth rim",
+  "by": "agent/JUDGE.md card, 3 fresh readers (bench.judging), not the product judge"
  },
  "open_defects": [
   "openings: the photo's right side bulges outwards a little and its cells are slightly fuller; ours are kites with a blunt right corner",

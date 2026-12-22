@@ -15,11 +15,12 @@
 
 ## Next
 
-State 2026-12-22 20:15 UTC, second round.
+State 2026-12-22 20:36 UTC, second round.
 
-- Last tally: none on the workshop card. The first round was judged "not the same piece" by the older free question; this round is not judged yet, and the maker does not judge it.
-- Named wrong in the first round: bare polished gold and clustered stones on muzzle and chin; rounded ears; thin wavy mouth; small dark eyes; stubby side spikes; large hinge bar and a bare post under the ring. All reworked.
-- Tried, did not work: pavé without small grains; hand-packed pavé; laying, closing crevices and signing beside another heavy job (memory: closing peaks near 8 GB, run it alone); camera.refine on an outline without the stones (it turns the piece to fill the empty bezels).
-- Numbers: camera turned about 3 degrees from square, lens far (about 1900 mm), outline overlap 0.93. 225 pavé stones on the standard head, 101 of them facing the camera; about 1350 grains.
-- Next step: three fresh readers on the standard build's pictures, then fix what they name wrong; sign the lightweight version.
-- Running: the lightweight head's crevices are being closed, then its full sign-off.
+- Last tally (workshop card, agent/JUDGE.md): round 2, standard version, 1 of 3 readers pass.
+- Named wrong: face and neck pave stones small, even and too many (main, two readings); drop bezels deep heavy drums, side drops turned edge-on (main, one reading); a thick plain post under the ring (all three).
+- Named weak: mouth a shallow ledge with no groove; muzzle pads, chin and nose bridge flat; nose a sharp pyramid in a visible frame; a smooth rim round the eyes; hard facets and seam lines on the clasp.
+- Tried, did not work: pave without small grains or packed by hand; fillers push the stone count past the reading (limit 206 +/- 41); bench.pave _mend ran out of memory at 8 to 10 GB (run crevices.close alone, about 30 min, peak near 8 GB); camera.refine without the stones in its mesh turns the piece; clay.Ball at default softness does nothing for small free balls.
+- Numbers: camera turned about 3 degrees from square, lens about 1900 mm, outline overlap 0.93; 225 pave stones on the standard head, 101 facing the camera, about 1350 grains; 2 pear eyes 4.4 x 2.8 mm; drop stones 3.0 mm; head wall 1.35 mm standard, 0.95 mm light; standard castable at 21.59 g; light not signed (18.39 g failed only stones.count before its rebuild).
+- Next step: larger mixed round stones on muzzle, cheeks, chin and neck with few fillers; ring on a low foot with pave up to it; thin bezels and side drops turned less; then the weak list; re-sign both, judging.pack, three fresh readers.
+- Running: the light version's rebuild and sign-off, then round 3.
