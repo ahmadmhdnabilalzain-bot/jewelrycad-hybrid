@@ -48,7 +48,9 @@ JUMP_MM = 0.5                # neighbouring points of a traced line further apar
 TUNE_PX = 400                # the outlines are compared at this size
 MISS_MM = 1.0                # a click further off than this after the fit is a wrong click, or clay of another shape
 HOLE_WEIGHT = 10.0           # 0.1 mm off the finger hole costs as much as 1 mm at a click: the hole is ordered, not seen
-NARROWEST = 5                # percentile of the hole's skin that the finger touches: lumps of noise reach further in
+LUMPS = 0.5                  # percent of the hole's rim that may reach further in: noise that the exact cut takes away
+HOLE_SKIN = 0.1              # mm that `true_hole` leaves inside the finger hole, so that the exact cut is seen all round
+HOLE_TURN_DEG = 12.0         # a hole is made round over arcs this long: shorter bumps are detail or noise
 MIN_EDGE_DEG = 15.0          # flanks closer to one plane than this have no edge between them
 SIMPLIFY_MM = 0.003          # facets merged on the finished mesh, under any printer's layer
 PATCH_DEEP = 1.0             # mm in front of and behind the skin seen that belong to a patch
@@ -315,24 +317,31 @@ def find_hole(sketch: Sketch, axis) -> Hole:
         if use.sum() < 200:
             raise ValueError(f'no finger hole along {np.round(z, 2).tolist()}: give the axis the finger goes through')
         x = least_squares(past, x, args=(use,), loss='soft_l1', f_scale=.005 * size).x
-        radius = float(np.percentile(np.linalg.norm(out_of(x)[use], axis=1), NARROWEST))
-    c, a = frame(x)
+        radius = _widest_circle(pts, frame(x)[1])[1]
+    a = frame(x)[1]
+    c, radius = _widest_circle(pts, a)
     return Hole(c, a, radius)
 
 
 def _widest_circle(pts: np.ndarray, z: np.ndarray) -> tuple[np.ndarray, float]:
     """The largest circle across z that no metal enters and that metal surrounds."""
+    from scipy.optimize import minimize
     _, u, v = symmetry._basis(z)
     q = np.stack([pts @ u, pts @ v], 1)
-    lo, cell = q.min(0), np.ptp(q, axis=0).max() / 200
+    lo, cell = q.min(0), np.ptp(q, axis=0).max() / 300
     n = np.ceil(np.ptp(q, axis=0) / cell).astype(int) + 1
     free = np.ones(n, bool)
     free[tuple(((q - lo) / cell).astype(int).T)] = False
     free = np.pad(free, 1, constant_values=False)       # outside the sketch's own outline no hole is looked for
     room = ndimage.distance_transform_edt(free)
     i = np.array(np.unravel_index(room.argmax(), room.shape))
-    c = lo + (i - 1) * cell
-    return c[0] * u + c[1] * v + (pts @ z).mean() * z, float(room.max() * cell)
+    c, r = lo + (i - .5) * cell, float(room.max() * cell)
+    rim = q[np.abs(np.linalg.norm(q - c, axis=1) - r) < 6 * cell]
+
+    def tight(x):
+        return -np.percentile(np.linalg.norm(rim - x, axis=1), LUMPS)
+    best = minimize(tight, c, method='Nelder-Mead', options={'initial_simplex': c + cell * np.array([[0, 0], [2, 0], [0, 2]])})
+    return best.x[0] * u + best.x[1] * v + (pts @ z).mean() * z, float(-best.fun)
 
 
 def fit(sketch: Sketch, cam: Camera, clay_points, photo_px, bore_mm: float | None = None, hole: Hole | None = None) -> Pose:
@@ -480,6 +489,30 @@ def bend(sketch: Sketch, pose: Pose, cam: Camera, clay_points, photo_px, hold) -
     v = sketch.mesh.vertices
     moved = np.concatenate([part + field(part) for part in np.array_split(v, len(v) // 100_000 + 1)])
     return Sketch(trimesh.Trimesh(moved, sketch.mesh.faces, process=False))
+
+
+def true_hole(sketch: Sketch, pose: Pose, bore_mm: float) -> Sketch:
+    """The sketch with its finger hole pulled round and to size. Generated holes are oval by some tenths of a mm, and an
+    exact cut would then touch them on one side only. Each part of the shank moves in or out whole, so walls keep their
+    thickness and the outside keeps its detail. After `stand` or `fit`, before `find_camera` and `model`."""
+    p = pose.place(sketch.mesh.vertices)
+    r, turn = np.hypot(p[:, 0], p[:, 2]), np.degrees(np.arctan2(p[:, 0], p[:, 2]))
+    n = sketch.mesh.vertex_normals @ pose.rot.T
+    inner = (n[:, 0] * p[:, 0] + n[:, 2] * p[:, 2] < -.5 * r) & (r < .65 * bore_mm)
+    bins = np.arange(-180, 180, 5)
+    where = np.digitize(turn[inner], bins) - 1
+    rim = np.array([np.percentile(r[inner][where == k], 2) if (where == k).sum() > 20 else np.nan for k in range(len(bins))])
+    known = np.isfinite(rim)
+    if known.sum() < len(bins) / 2:
+        raise ValueError(f'the finger hole\'s skin is found on {known.mean():.0%} of the circle: check `find_hole` and `bore_mm`')
+    middle = bins + 2.5
+    rim = np.interp(middle, middle[known], rim[known], period=360)
+    rim = ndimage.gaussian_filter1d(rim, HOLE_TURN_DEG / 5, mode='wrap')
+    move = bore_mm / 2 - HOLE_SKIN - np.interp(turn, middle, rim, period=360)
+    if np.abs(move).max() > .1 * bore_mm:
+        raise ValueError(f'the hole is {np.abs(move).max():.1f} mm off its size somewhere: a wrong axis, or not a finger hole')
+    p[:, [0, 2]] *= 1 + (move / np.maximum(r, bore_mm / 4))[:, None]
+    return Sketch(trimesh.Trimesh((p - pose.shift) @ pose.rot / pose.scale, sketch.mesh.faces, process=False))
 
 
 def model(sketch: Sketch, pose: Pose, step: float = 0.05, box=None) -> Clay:
