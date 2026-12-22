@@ -281,12 +281,12 @@ def test_a_pose_moves_a_casting_but_never_reshapes_it():
     stones = [export.Stone('round', (1.,), (3, 0, .6))]
     turn = trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)) @ np.diag((2., 2, 2, 1))
     cam = camera.facing((9, 9), 1, (4, 4))
-    piece = Piece(trimesh.util.concatenate([b, a]), stones, Order('earrings', bodies=2), cam, [], (), (np.eye(4), turn))
+    piece = Piece(trimesh.util.concatenate([b, a]), stones, Order('earrings', bodies=2), cam, [], poses=(np.eye(4), turn))
     shown = as_photographed(piece)
     assert np.allclose(shown.metal.bounds, [[-3.5, -1, -1], [7, 1, 1]]), shown.metal.bounds
     assert np.allclose(shown.stones[0].position, (6, -1.2, 0)) and np.allclose(shown.stones[0].size_mm, 2)
     try:
-        as_photographed(Piece(piece.metal, [], piece.order, cam, [], (), (np.eye(4), np.diag((1., 1, 3, 1)))))
+        as_photographed(Piece(piece.metal, [], piece.order, cam, [], poses=(np.eye(4), np.diag((1., 1, 3, 1)))))
     except ValueError:
         return
     raise AssertionError('a stretched picture was allowed')

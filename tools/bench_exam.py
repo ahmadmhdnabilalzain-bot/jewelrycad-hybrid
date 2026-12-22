@@ -134,7 +134,7 @@ def rebuild(folder: Path, photo: Path, out: Path, guard: Guard) -> dict:
     if piece.photo_stones is None:
         raise ValueError('photo_stones is None: the stones counted on the photo are required ([] for none)')
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out / 'rerun', photo_stones=piece.photo_stones,
-                             findings=piece.findings)
+                             findings=piece.findings, assembly=piece.assembly)
     return {k: rep[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm')} | {'order_kind': piece.order.kind}
 
 

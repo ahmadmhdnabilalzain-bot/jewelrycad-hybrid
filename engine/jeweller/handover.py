@@ -22,9 +22,11 @@ from pathlib import Path
 import numpy as np
 import trimesh
 
+import seats
 from bench import checklist, look
 from bench.camera import Camera
 from bench.piece import Piece
+from cad.bracelets import model
 
 MAX_FACES = 12_000_000
 
@@ -42,11 +44,18 @@ def pack(script: Path, photo: Path, out: Path) -> None:
     if piece.photo_stones is None:
         raise ValueError('photo_stones is None: count the stones on the photo ([] for none)')
     solids = {'metal': piece.metal} | {f'finding_{i}': m for i, (_, m) in enumerate(piece.findings)}
+    linked = piece.assembly
+    if linked is not None:
+        for group in ('parts', 'hardware'):
+            solids |= {f'{group}_{i}': seats.manifold_to_trimesh(m) for i, (_, m) in enumerate(getattr(linked, group))}
     np.savez(out / 'solids.npz', **{f'{n}.{k}': v for n, m in solids.items()
                                     for k, v in (('v', np.asarray(m.vertices, float)), ('f', np.asarray(m.faces, np.int64)))})
     facts = {'order': asdict(piece.order), 'camera': piece.camera.to_dict(), 'stones': [asdict(s) for s in piece.stones],
              'photo_stones': [asdict(s) for s in piece.photo_stones], 'findings': [n for n, _ in piece.findings],
-             'poses': [np.asarray(p, float).tolist() for p in piece.poses]}
+             'poses': [np.asarray(p, float).tolist() for p in piece.poses],
+             'assembly': None if linked is None else {
+                 'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
+                 'parts': [n for n, _ in linked.parts], 'hardware': [n for n, _ in linked.hardware]}}
     (out / 'piece.json').write_text(json.dumps(facts, default=_plain), encoding='utf-8')
 
 
@@ -72,13 +81,19 @@ def unpack(folder: Path) -> Piece:
             return trimesh.Trimesh(v, f, process=False)
         metal = solid('metal')
         findings = tuple((str(n), solid(f'finding_{i}')) for i, n in enumerate(facts['findings']))
+        linked = facts['assembly']
+        if linked:
+            bodies = {g: [(n, solid(f'{g}_{i}')) for i, n in enumerate(linked.pop(g))] for g in ('parts', 'hardware')}
+            metal = trimesh.util.concatenate([m for _, m in bodies['parts']])        # what is checked is what is cast
+            linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']]},
+                                 **{g: [(n, seats.trimesh_to_manifold(m)) for n, m in b] for g, b in bodies.items()})
     known = {f.name for f in fields(export.Stone)}
     stones = [export.Stone(**{k: tuple(v) if isinstance(v, list) else v for k, v in s.items() if k in known})
               for s in facts['stones']]
     cam, order = facts['camera'], checklist.Order(**facts['order'])
     order = replace(order, design=re.sub(r'[^A-Za-z0-9-]', '_', order.design)[:40] or 'design')      # becomes a file name
     return Piece(metal, stones, order, Camera(**{**cam, 'rot': np.array(cam['rot'], float)}),
-                 [final_check.ReadStones(**s) for s in facts['photo_stones']], findings,
+                 [final_check.ReadStones(**s) for s in facts['photo_stones']], findings, linked or None,
                  tuple(np.array(p, float) for p in facts['poses']))
 
 
@@ -128,7 +143,7 @@ class Handover:
             return no(*wrong)
         try:
             rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones,
-                                     findings=piece.findings)
+                                     findings=piece.findings, assembly=piece.assembly)
         except Exception as e:  # noqa: BLE001 - geometry no check can measure is a failed piece, not a failed job
             (out / 'error.txt').write_text(traceback.format_exc(), encoding='utf-8')
             return no(f'the standard could not be measured on this geometry: {type(e).__name__}: {e}')

@@ -90,7 +90,7 @@ def build(photo) -> Piece:
     metal, stones, posts = pair(*stud())
     order = checklist.Order('earrings', '18k', 'white', bodies=2, design='N6')
     return Piece(metal, stones, order, cam, [ReadStones('centre', 'round', 2, STONE)], tuple(posts),
-                 poses())
+                 poses=poses())
 
 
 def main(photo: str, out: str) -> int:
