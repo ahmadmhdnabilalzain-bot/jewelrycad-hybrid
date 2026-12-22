@@ -43,6 +43,7 @@ import numpy as np
 from shank import PROFILE as S_PROFILE
 
 from cad import blend, categories, contour as K, coverage, end_heads as EH, quality, reading_heads, row_head as RH
+from cad import shank_designs as SD
 from cad.types import Assembly, Part, PlanGap, StonePlacement
 
 log = logging.getLogger("cad.plan")  # each element as its build starts: cad.isolate names a crash by the last one
@@ -349,7 +350,7 @@ def build_bands(d: dict, report: list) -> list[Part]:
             for b in bars[1:]:
                 sh = sh.union(cq.Workplane("XY").add(b))
             parts.append(Part("turn_bars", "shank", sh, meta={"how": f"{len(bars)} bars Ø{bar_d:.2f} between the turns"}))
-    elif shank["params"].get("layout") == "rows":
+    elif shank["params"].get("layout") in ("rows", "crossover"):
         # a wrap / stacked ring: every row a whole band at its own place along the finger, bars between neighbouring
         # rows at the back
         from cad import ornaments as O
@@ -361,7 +362,8 @@ def build_bands(d: dict, report: list) -> list[Part]:
         t = float(shank["params"].get("thickness_bottom") or 1.0)
         bar_d = min(t, float(shank["params"].get("row_w") or t))
         bars = []
-        for deg in shank["params"].get("bars_deg") or [180.0]:
+        rows_only = shank["params"]["layout"] == "rows"  # crossover strands are already one band at the back
+        for deg in (shank["params"].get("bars_deg") or [180.0]) if rows_only else []:
             for side in ((1,) if abs(deg - 180) < 1e-6 else (1, -1)):
                 a_ = math.radians(side * deg)
                 rr = r0 + t / 2
@@ -1485,7 +1487,9 @@ def _shared_beads(placed: list[StonePlacement], field: bool = False,
         off = max(0.5 * np.sqrt(max((dm / 2 + bd / 2) ** 2 - h ** 2, 0.0)) + 0.05, np.sqrt(max(reach ** 2 - h ** 2, 0.0)))
         held |= {i, j}
         if math.hypot(h, off) <= reach + 1e-9:
-            beads += [(0.5 * (P[i] + P[j]) + sgn * off * side, n, dm) for sgn in (1, -1)]
+            # in the middle of the gap between the girdles, not of the centres: graded stones' beads met only the larger
+            gap_middle = 0.5 * (P[i] + P[j]) + (D[i] - D[j]) / 4 * (P[j] - P[i]) / (2 * h)
+            beads += [(gap_middle + sgn * off * side, n, dm) for sgn in (1, -1)]
             continue
         # a wide pitch (H1's 1.2 mm stones at 1.8): the shared bead stood off both girdles, holding neither; each stone
         # gets its own pair, 45 deg either side of the row
@@ -1644,6 +1648,13 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
     report: list = []
     asm = Assembly(meta={"report": report})
     dome = next((e for e in d["elements"] if e["template"] == "head.dome_pave"), None)
+    whole = next((e for e in d["elements"] if SD.builder_for(e["template"])), None)
+    if whole is not None:
+        for e in d["elements"]:
+            log.info("%s (%s)", e["name"], e["template"])
+            asm.add(*SD.builder_for(e["template"]).build(d, e, karat))
+            report.append({"element": e["name"], "built": e["template"]})
+        return asm
     log.info("the bands")
     bands = [build_dome(d, dome, karat, report)] if dome else build_bands(d, report)
     asm.add(*bands)
