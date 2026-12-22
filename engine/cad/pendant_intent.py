@@ -178,17 +178,16 @@ def _laid(elements: list, spec) -> list:
                    for _ in range(count))
 
     index = {id(g): i for i, g in enumerate(spec.stones)}
-    centre, halo, side = (_group(spec, r) for r in ("centre", "halo", "side"))
-    head = by_name.get("body") if by_name["body"].template == "pendant.head" else None
-    if head is not None:
-        style = head.params.get("setting")
-        lay(index[id(centre)], "body_centre" if style == "halo" else "body", 1)
+    for name in ("body", "setting"):
+        e = by_name.get(name)
+        if e is None or e.template not in ("pendant.head", "pendant.setting"):
+            continue
+        style = e.params.get("setting")
+        lay(index[id(_main_stone(spec))], f"{name}_centre" if style == "halo" else name, 1)
         if style == "halo":
-            lay(index[id(halo)], "body", int(head.params["melee_count"]))
+            lay(index[id(_group(spec, "halo"))], name, int(e.params["melee_count"]))
         if style == "cluster":
-            lay(index[id(side)], "body", int(head.params["cluster_count"]))
-    if "setting" in by_name:
-        lay(index[id(centre)], "setting", 1)
+            lay(index[id(_group(spec, "side"))], name, int(e.params["cluster_count"]))
     if "pave" in by_name:
         field = next(g for g in spec.stones if g.arrangement == "pave_field")
         lay(index[id(field)], "pave", int(by_name["pave"].params["count"]))
@@ -205,14 +204,15 @@ def _claim(elements: list, spec) -> None:
         words = set(BODY_WORDS.get(e.template, ()))
         if e.template == "pendant.form":
             words = set(dict(FORM_WORDS).get(e.params["kind"], ())) | {"geometric"}
-            if e.params.get("rosette"):
-                words.add("rosette")
+            if e.params["kind"] == "key":  # the key's bow is a pierced rosette (cad.pendant_forms)
+                words |= {"rosette", "openwork"}
         if e.template in ("pendant.plate", "pendant.openwork"):
             words |= {e.params["outline"], "geometric"}
         covers = [f"motif:{m}" for m in spec.motifs if words & set(re.split(r"[^a-z]+", m.lower()))]
         covers += [f"technique:{t}" for t in spec.techniques
                    if words & set(re.split(r"[^a-z]+", t.lower()))]
-        if spec.openwork and (e.template == "pendant.openwork" or e.params.get("pierced")):
+        pierced = e.template == "pendant.openwork" or e.params.get("pierced") or e.params.get("kind") == "key"
+        if spec.openwork and pierced:
             covers.append("openwork")
         if e.template in ("pendant.head", "pendant.setting"):
             covers += ["head.style", "head.gallery"]
@@ -252,6 +252,14 @@ def _group(spec, role: str):
     return next((g for g in spec.stones if g.role == role), None)
 
 
+def _main_stone(spec):
+    """The one stone a pendant is set with: its centre group, else a lone single stone of another role."""
+    centre = _group(spec, "centre")
+    if centre is not None:
+        return centre if centre.count == 1 else None
+    return next((g for g in spec.stones if g.count == 1 and g.arrangement == "single"), None)
+
+
 def _stone_mm(g, piece_mm: float) -> tuple[float, str]:
     if g.size_rel and g.size_ref == "piece_width":
         return round(g.size_rel * piece_mm, 2), "photo ratio to the piece"
@@ -265,7 +273,7 @@ def _bodies(spec, size: float, ov: dict, report: list) -> list:
     body_ov = dict(ov.get("body", {}))
     words = _words(spec)
     tags = _tags(spec)
-    centre = _group(spec, "centre")
+    centre = _main_stone(spec)
     field = next((g for g in spec.stones if g.arrangement == "pave_field"), None)
     if tags & set(ROD_WORDS):
         n = count_of(spec) or ROD_COUNT
@@ -299,7 +307,7 @@ def _bodies(spec, size: float, ov: dict, report: list) -> list:
         return [_el("body", "ornament", "pendant.form", p | body_ov, f"{form} pendant", report, spec.notes)
                 ] + _on_face(spec, size, ov, report, centre, field)
     disc = bool(re.search(r"\b(disc|disk|plate|frame|lattice|leaf)\b", words)) or bool(spec.openwork)
-    if centre is not None and centre.count == 1 and not disc and not field and spec.piece.type == "pendant.solitaire":
+    if centre is not None and not disc and not field and spec.piece.type == "pendant.solitaire":
         return [_head(spec, centre, size, ov, report)]
     kind = body_ov.pop("outline", None) or outline_kind(spec)
     square = bool(re.search(r"\b(square|rectang\w*)\b", words))
@@ -342,10 +350,15 @@ def _head(spec, centre, size: float, ov: dict, report: list):
 def _on_face(spec, size: float, ov: dict, report: list, centre, field) -> list:
     """What sits on a body's face: a centre stone's head, a pave field."""
     out = []
-    if centre is not None and centre.count == 1:
+    if centre is not None:
         d, why = _stone_mm(centre, size)
+        halo = _group(spec, "halo")
         p = {"shape": centre.shape, "size_mm": d, "setting": "bezel" if centre.setting == "bezel" else "prong",
-             "prongs": centre.prongs or 4} | ov.get("setting", {})
+             "prongs": centre.prongs or 4}
+        if halo:
+            p |= {"setting": "halo", "melee_count": halo.count,
+                  "melee_mm": _stone_mm(halo, size)[0] if halo.size_mm_est else None}
+        p |= ov.get("setting", {})
         out.append(_el("setting", "setting", "pendant.setting", p, f"centre {centre.shape} {d} mm on the face ({why})",
                        report))
     if field is not None:

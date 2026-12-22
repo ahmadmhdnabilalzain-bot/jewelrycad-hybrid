@@ -61,7 +61,7 @@ def build(d: dict, ref: Ref | None, karat: int) -> Assembly:
         report.append({"element": "body", "built": f"bent onto R {bend[0]} about the vertical axis"})
     for tp, p, name in elements:
         if tp == "pendant.setting":
-            asm.add(_setting(p, asm, karat, name))
+            asm.add(*_setting(p, asm, karat, name))
             report.append({"element": name, "built": f"{tp}: {p.get('setting')} {p.get('shape')} {p.get('size_mm')}"})
         elif tp == "pendant.pave":
             part = _pave(p, asm.parts[0], karat, name)
@@ -153,7 +153,9 @@ def _head_parts(p: dict, karat: int, name: str) -> list:
     """A solitaire's whole body: the head, with its halo or its cluster stones."""
     from cad import heads as H
     style = p.get("setting")
-    size = float(p.get("size_mm", 6.0))
+    if style not in ("cluster", "halo"):
+        return [_head_of(p, karat, name)]
+    size = float(p["size_mm"])
     if style == "cluster":
         melee = 0.55 * size
         ring = [{"shape": "round", "W": melee, "L": melee,
@@ -161,15 +163,24 @@ def _head_parts(p: dict, karat: int, name: str) -> list:
                 for a in np.linspace(0, 2 * math.pi, int(p.get("cluster_count", 6)), endpoint=False) + math.pi / 2]
         return [H.cluster_head([{"shape": p["shape"], "W": size, "L": size, "x": 0.0, "y": 0.0}] + ring,
                                karat=karat, name=name)]
-    if style == "halo":
-        centre = _head_of({**p, "setting": "claw"}, karat, f"{name}_centre")
-        halo = H.place(H.halo_head(p["shape"], size, size, melee_d=p.get("melee_mm"), count=p.get("melee_count"),
-                                   karat=karat, name=name), _frame(0.0, 0.0, 0.0))
-        return [centre, halo]
-    return [_head_of(p, karat, name)]
+    centre = _head_of({**p, "setting": "claw"}, karat, f"{name}_centre")
+    return [centre, H.place(_halo(p, size, karat, name), _frame(0.0, 0.0, 0.0))]
 
 
-def _setting(p: dict, asm: Assembly, karat: int, name: str) -> Part:
+def _halo(p: dict, size: float, karat: int, name: str) -> Part:
+    """The halo with the reading's melee count: melee stepped down from the estimate until that many fit round the
+    centre. When even the smallest do not, the short halo goes back and cad.plan names it."""
+    from cad import heads as H
+    count, d = p.get("melee_count"), p.get("melee_mm")
+    while True:
+        part = H.halo_head(p["shape"], size, size, melee_d=d, count=count, karat=karat, name=name)
+        d = d or max(s.size_mm[0] for s in part.stones)
+        if not count or len(part.stones) >= count or d <= PAVE_MIN_D_MM:
+            return part
+        d = max(PAVE_MIN_D_MM, d - 0.1)
+
+
+def _setting(p: dict, asm: Assembly, karat: int, name: str) -> list:
     """The centre stone's head on the body's face, its foot SETTING_SINK_MM into the metal: at the point a named form
     gives for a stone (a key's bow), else at the body's centre."""
     from cad import heads as H
@@ -186,11 +197,11 @@ def _setting(p: dict, asm: Assembly, karat: int, name: str) -> Part:
     under = body ^ probe
     if under.is_empty():
         raise CP.PlanGap(f"{name}: no metal under the centre stone at ({x:.1f}, {y:.1f})")
-    part = _head_of(p, karat, name)
-    lo = np.asarray(CP.robust_manifold(part.shape).bounding_box())[2]
+    parts = _head_parts(p, karat, name)
+    lo = min(CP.robust_manifold(q.shape).bounding_box()[2] for q in parts)
     M = np.eye(4)
     M[:3, 3] = [x, y, under.bounding_box()[5] - SETTING_SINK_MM - lo]
-    return H.place(part, M)
+    return [H.place(q, M) for q in parts]
 
 
 def _field_points(face: m3d.CrossSection, pitch: float) -> np.ndarray:
