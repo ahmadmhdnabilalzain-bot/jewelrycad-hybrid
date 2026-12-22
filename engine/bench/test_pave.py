@@ -100,6 +100,24 @@ def tray() -> tuple[C.Clay, P._Skin]:
     return clay, P._Skin(clay, [P.Field('petal', (C.patch(clay, FROM_ABOVE, drawn),), (1.2,), clear_mm=3)], (), None)
 
 
+def test_a_low_bead_stands_as_low_as_asked():
+    """The shortest pin is 0.40 mm: it once stood 0.28 over the skin beside a 0.8 mm stone, whatever was asked."""
+    for stone in (.8, 1.0, 1.5):
+        for over in (.15, .25):
+            under, high = P._pin(stone, over)
+            assert abs(high - under - over) < 1e-6 and high >= .40, (stone, over, under, high)
+
+
+def test_beads_do_not_bury_a_small_stone():
+    clay = dome(1.6)
+    field = P.Field('dome', (C.patch(clay, FROM_ABOVE, circle(2.6)),), (.8,))
+    skin = P._Skin(clay, [field], (), None, .07)
+    bed = P._fill(skin, P._thin_out(skin, P._bed(skin, [field]), [field]), [field])
+    laid, beads, _ = P._hold_all(skin, P._seats(skin, bed), over_mm=.25)
+    over = P._reach(laid, beads.p, beads.n, beads.size)[1]
+    assert over.max() < .1 and len(laid.d) > 10, f'a bead reaches {over.max():.3f} mm over a 0.8 mm stone'
+
+
 def test_a_thin_rim_does_not_hide_the_outline():
     _, skin = tray()
     foot = skin.drop(np.c_[np.linspace(-1.5, 1.5, 5), np.full(5, 2.1), np.full(5, -.4)])      # low on the inner flank
@@ -191,6 +209,17 @@ def test_eye_and_grains():
     print('eye and grains', laid.report, 'eye drift', round(drift, 3))
 
 
+def test_grains_beside_a_polished_part():
+    """The strip along the outline is bare ground too: grains once stood only where three stones were near."""
+    clay = dome(1.6)
+    free = C.Box((-4, 1.0, -1), (4, 4, 4), .05)
+    field = P.Field('dome', (C.patch(clay, FROM_ABOVE, circle(3.0)),), (1.5,), lay='centres', seen_mm=[1.5, 1.5], gives_mm=.05,
+                    at=C.pick(clay, FROM_ABOVE, np.array([[376.0, 450], [524.0, 450]])))
+    laid = P.pave(clay, [field], ORDER, free=(free,), bead_over_mm=.15, grains=True)
+    edge = P._Skin(clay, [field], (free,), None).edge(laid.grains)[0]
+    assert (edge < .4).sum() >= 2 and not laid.report['problems'], (edge, laid.report)
+
+
 def test_grains_round_the_stones():
     """The field of a photo with no bare gold: small grains bite every stone's edge, and the piece still keeps every rule."""
     clay = dome(1.6)
@@ -215,6 +244,26 @@ def test_rows():
     holds_every_rule(laid)
     y = np.array([s.position[1] for s in laid.stones])
     assert (np.abs(y[:, None] - (-1.15, 0, 1.15)).min(1) < .2).sum() >= 15, 'three rows of five or more'
+
+
+def test_rows_closer_than_the_stones_keep_their_lines():
+    clay = C._from_mesh(repair.from_manifold(m3d.Manifold.cube([10, 8, 3], True)), .05, None)
+    x = np.linspace(-3.4, 3.4, 41)
+    lines = tuple(C.Line(np.c_[x, np.full(41, y), np.full(41, 1.5)], np.tile([0, 0, 1.0], (41, 1))) for y in (-1.28, 0, 1.28))
+    field = P.Field('rows', (C.Box((-4, -2.6, 1), (4, 2.6, 2), .02),), (1.3, 1.25, 1.2, 1.1), lay='rows', lines=lines)
+    skin = P._Skin(clay, [field], (), None)
+    bed = P._thin_out(skin, P._bed(skin, [field]), [field])
+    off = np.abs(bed.p[:, 1:2] - (-1.28, 0, 1.28)).min(1)
+    assert off.max() < .05 and len(set(bed.d)) == 1, f'{off.max():.2f} mm off the lines, sizes {set(bed.d)}'
+
+
+def test_a_closer_gap_covers_more():
+    clay = dome(1.6)
+    field = P.Field('dome', (C.patch(clay, FROM_ABOVE, circle(4.2)),), P.fillers(1.2))
+    laid = P.pave(clay, [field], ORDER, bead_over_mm=.25, gap_mm=.07)
+    holds_every_rule(laid)
+    assert laid.report['cover'] > .6 and laid.report['girdle_gap_mm']['median'] < .09, laid.report
+    refused(lambda: P.pave(clay, [field], ORDER, gap_mm=.03), '0.05')
 
 
 def test_refusals():

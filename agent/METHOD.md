@@ -13,6 +13,15 @@ Open the photo, then enlarge every part of it (`trace.zoom`). Write down:
 4. What the photo hides (back, inside, far shoulder), and what a jeweller puts there. Say that it is a decision.
 5. Is the photo good enough? Blurred, cut off or no jewelry in it: ask for a better photo. Do not guess.
 
+## 1b. Ask for the brief
+
+Write what you saw as `reading.yaml` (kind, how worn, metal, size, every element with its count, technique and role;
+format: [`engine/bench/reading.py`](../engine/bench/reading.py)) and get the brief: `python -m bench.brief reading.yaml`
+(as the agent: the `brief` tool). It quotes, with file and line, the standards of this kind of piece, the rule, skill page
+and tool of each element, the finished pieces most like it and what went wrong there, and lists what the repository does
+not know. Read it before any geometry; a gap is yours to decide on the safe side and to write in the notes. `Piece.built`
+repeats the elements you made: the checker refuses a piece that is not what its reading says.
+
 ## 2. Find the camera
 
 - A ring or bangle: `camera.fit_ring` with the ordered finger size. Take the first reading, check `overlap` >= 0.95 and
@@ -29,6 +38,10 @@ sizes (`knowledge/expert/gems_settings`), designers' gauges (`analysis/CONVENTIO
 (`engine/castability.py`). Where the photo asks for less metal than casts, use the floor and write it in the notes. Where
 it asks for more, build what the photo shows.
 
+A field of small stones (pave): trace it, then `stones_on_photo.find_stones` gives every stone's place and size. Look at
+`over_photo` before you use them; where it refuses, or a circle is wrong, click the stones. They are the `at` and `seen_mm` of
+`pave.Field` ([page](skills/stones.md)).
+
 ## 4. Choose the construction for each element
 
 | It looks like | Build it with |
@@ -38,7 +51,7 @@ it asks for more, build what the photo shows.
 | Shanks with a profile, signets, cathedral shoulders | `engine/cad/shanks.py` |
 | Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); by your own strokes, `bench.forms` and `bench.figure` ([page](skills/figures.md)); a plain leaf or petal: `engine/cad/sculpt.py`; crisp petals that carry pavé inside a polished rim: `bench.trays` ([page](skills/petals.md)) |
 | Stones set before or after casting | after, unless the order says before: [page](skills/stones.md); the sign-off refuses seats cut for the other way |
-| Raised or sunk letters, crossed strokes, rim, trench and medallion | `bench.relief` ([page](skills/relief.md)) |
+| Raised or sunk letters, crossed strokes, rim, trench and medallion; dished discs (`relief.dished`) | `bench.relief` ([page](skills/relief.md)) |
 | A museum piece seen from several sides; a traced sheet with openings | `bench.views`, `bench.prism` ([page](skills/museum_views.md)) |
 | Repeating relief, engraving, texture | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
@@ -52,6 +65,8 @@ are placed whole, never scaled or bent. All metal is added before anything is cu
 
 ## 5. Build in layers and look after each one
 
+The pictures need Blender, which `uv sync` does not bring: run `bash render/setup.sh` once, before the first look.
+
 Coarse first (step 0.07 mm, seconds), in this order: band or base, main shape, setting, secondary shapes, detail. After
 each layer:
 
@@ -62,6 +77,11 @@ each layer:
    (`look.photo_room` tells): in dark studio light the same good surface looks harder and rougher than the photo's. Look in
    both: 'studio' shows every bump, 'tent' shows the likeness.
 4. The free views: does every wire end where a jeweller would end it? Does anything float, or cross through?
+5. Every element of small stones: `stones_compare.compare` lays the built stones beside the photo's inside the same outline
+   (count, cover, size, spacing, rows, widest bare place) and measures the metal between them: how much is bare, and the size
+   of the beads when you give 6 measured on the photo (`beads_px`). `beside` draws it. A FAIL means look, and go back to the lay
+   or the beads when you see it too. A PASS speaks only of the numbers in its line: read what it says is NOT READ, and hold the
+   picture beside the photo for that, for light and for the shape of the beads.
 
 Correct the trace or the construction, never the picture. Stop looking for more only when two rounds change nothing.
 
@@ -72,6 +92,9 @@ step that caused it: a wall that is too thin is a gauge or a layout decision, no
 Every note that stays is explained in words the caster understands.
 
 ## 7. Hand over
+
+Write `lessons.yaml` first, passed or not (format: [`agent/lessons/`](lessons/README.md)): what went wrong, how it was
+seen, the cause, the cure, the measurement that proves it, the element it belongs to.
 
 STL, 3DM, spec sheet, the side-by-side sheet, and a short page: what was built, what was decided for hidden sides, what
 was changed for casting and why. Someone who did not build the piece compares it with the photo.

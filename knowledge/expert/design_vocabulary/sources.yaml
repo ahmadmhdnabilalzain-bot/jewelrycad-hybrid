@@ -16,6 +16,7 @@ sources:
   repo.group_classic: {title: "GROUP_classic.md: classic ring photo->STL playbook", url: "analysis/pairs/GROUP_classic.md", tier: A, access: repo}
   repo.group_rosegold: {title: "GROUP_rosegold.md: rose-gold fashion family playbook", url: "analysis/pairs/GROUP_rosegold.md", tier: A, access: repo}
   repo.group_figurative: {title: "GROUP_figurative.md: figurative ring playbook", url: "analysis/pairs/GROUP_figurative.md", tier: A, access: repo}
+  repo.pieces: {title: "Pieces built by the workshop, agent/pieces/*/NOTES.md", url: "agent/pieces/", tier: A, access: repo}
   repo.takim6: {title: "TAKIM 6 designer set (ring TAKIM 6 R + cuff TAKIM 6), measured on sections by track J", url: "analysis/track_j/README.md", tier: A, access: repo}
   repo.group_nonring: {title: "GROUP_nonring.md: bracelets, pendants, earrings playbook", url: "analysis/pairs/GROUP_nonring.md", tier: A, access: repo}
   gk: {title: "General trade knowledge / arithmetic (no page)", url: "", tier: C, access: gk}

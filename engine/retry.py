@@ -53,6 +53,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 
 import gate_rules  # noqa: E402
 import judge  # noqa: E402
+import tripo_settings  # noqa: E402
 import verify as V  # noqa: E402
 from deadline import ChildFailed, Deadline, OutOfTime, StepClock, Stopped, step_limit, watched  # noqa: E402
 
@@ -98,7 +99,7 @@ def sha256_file(path) -> str:
     return h.hexdigest()
 
 
-TRIPO_MODEL = 'v3.1-20260211'
+TRIPO_MODEL = tripo_settings.MODEL
 
 
 class TripoCache:

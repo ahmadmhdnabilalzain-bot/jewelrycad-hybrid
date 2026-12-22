@@ -2,12 +2,12 @@
  "castable": true,
  "failing": [],
  "notes": [
-  "casting: flow: 6 masses need their own feeder (0 severe)"
+  "casting: flow: 5 masses need their own feeder (0 severe)"
  ],
- "grams": 26.679,
+ "grams": 26.674,
  "findings": [],
  "remarks": [],
- "faces": 748176,
+ "faces": 785042,
  "size_mm": [
   21.91,
   16.33,
@@ -30,36 +30,30 @@
  "machines": {
   "measures": {
    "wall": {
-    "mm": 1.21,
-    "at": [
-     -0.1,
-     0.76,
-     8.67
-    ]
+    "mm": 1.205
    },
    "wire": {
-    "mm": 1.305,
-    "at": [
-     0.44,
-     -4.43,
-     8.66
-    ]
+    "mm": 1.305
    },
    "gap": null,
-   "detail": null,
+   "detail": {
+    "mm": 0.152
+   },
    "spot": {
-    "mm": 1.104,
-    "at": [
-     -2.28,
-     7.92,
-     11.15
-    ]
+    "mm": 1.039
    },
    "size_mm": [
     21.91,
     16.33,
     21.88
-   ]
+   ],
+   "cut": {
+    "mm": 0.166,
+    "open_deg": 79,
+    "surface_mm": 0.312,
+    "depth_mm": 0.199
+   },
+   "unmeasured_cuts_count": 6
   },
   "printers": {
    "asiga_max_x27": {
@@ -67,7 +61,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_pro4k": {
@@ -75,7 +69,8 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.12 mm wide at half its depth (0.21 mm at the surface, 152 degrees open)"
     ]
    },
    "formlabs_form4": {
@@ -83,15 +78,18 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form3": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "detail 0.15 mm is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+    ],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "5 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.12 mm wide at half its depth (0.21 mm at the surface, 152 degrees open)"
     ]
    },
    "dws_xfab": {
@@ -99,7 +97,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "solidscape_s300": {
@@ -107,9 +105,10 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
-     "no maker figure for the smallest wire"
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "mjp_2500w": {
@@ -117,9 +116,10 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
-     "no maker figure for the smallest wire"
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_max2_62": {
@@ -127,7 +127,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "b9_core_xl": {
@@ -135,7 +135,8 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.12 mm wide at half its depth (0.21 mm at the surface, 152 degrees open)"
     ]
    },
    "flashforge_wj530": {
@@ -143,9 +144,10 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
-     "no maker figure for the smallest wire"
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    }
   },
@@ -267,17 +269,17 @@
   }
  },
  "weight": {
-  "cast_g": 26.679,
+  "cast_g": 26.674,
   "stones_g": 0.0,
-  "total_g": 26.679,
-  "polished_g": 26.079,
+  "total_g": 26.674,
+  "polished_g": 26.074,
   "polished_g_range": [
-   25.879,
-   26.279
+   25.874,
+   26.274
   ],
   "melt_g": [
-   53.358,
-   58.694
+   53.348,
+   58.683
   ]
  },
  "lightweight": {
@@ -286,10 +288,10 @@
   "notes": [
    "casting: flow: 2 masses need their own feeder (0 severe)"
   ],
-  "grams": 21.46,
+  "grams": 21.456,
   "findings": [],
   "remarks": [],
-  "faces": 733452,
+  "faces": 780608,
   "size_mm": [
    21.91,
    16.33,
@@ -312,36 +314,30 @@
   "machines": {
    "measures": {
     "wall": {
-     "mm": 1.16,
-     "at": [
-      3.49,
-      -0.03,
-      8.68
-     ]
+     "mm": 1.178
     },
     "wire": {
-     "mm": 1.229,
-     "at": [
-      1.21,
-      -4.28,
-      8.68
-     ]
+     "mm": 1.186
     },
     "gap": null,
-    "detail": null,
+    "detail": {
+     "mm": 0.149
+    },
     "spot": {
-     "mm": 1.005,
-     "at": [
-      -4.51,
-      7.59,
-      11.16
-     ]
+     "mm": 1.146
     },
     "size_mm": [
      21.91,
      16.33,
      21.88
-    ]
+    ],
+    "cut": {
+     "mm": 0.166,
+     "open_deg": 79,
+     "surface_mm": 0.312,
+     "depth_mm": 0.199
+    },
+    "unmeasured_cuts_count": 6
    },
    "printers": {
     "asiga_max_x27": {
@@ -349,7 +345,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "asiga_pro4k": {
@@ -357,7 +353,8 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.12 mm wide at half its depth (0.21 mm at the surface, 152 degrees open)"
      ]
     },
     "formlabs_form4": {
@@ -365,15 +362,18 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "formlabs_form3": {
-     "answer": "yes",
-     "why": [],
+     "answer": "no",
+     "why": [
+      "detail 0.15 mm is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+     ],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+      "5 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.12 mm wide at half its depth (0.21 mm at the surface, 152 degrees open)"
      ]
     },
     "dws_xfab": {
@@ -381,7 +381,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "solidscape_s300": {
@@ -389,9 +389,10 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured",
       "no maker figure for the smallest wall",
-      "no maker figure for the smallest wire"
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "mjp_2500w": {
@@ -399,9 +400,10 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured",
       "no maker figure for the smallest wall",
-      "no maker figure for the smallest wire"
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "asiga_max2_62": {
@@ -409,7 +411,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "b9_core_xl": {
@@ -417,7 +419,8 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.12 mm wide at half its depth (0.21 mm at the surface, 152 degrees open)"
      ]
     },
     "flashforge_wj530": {
@@ -425,9 +428,10 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured",
       "no maker figure for the smallest wall",
-      "no maker figure for the smallest wire"
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     }
    },
@@ -549,17 +553,17 @@
    }
   },
   "weight": {
-   "cast_g": 21.46,
+   "cast_g": 21.456,
    "stones_g": 0.0,
-   "total_g": 21.46,
-   "polished_g": 20.977,
+   "total_g": 21.456,
+   "polished_g": 20.973,
    "polished_g_range": [
-    20.816,
-    21.138
+    20.812,
+    21.134
    ],
    "melt_g": [
-    42.92,
-    47.212
+    42.912,
+    47.203
    ]
   },
   "saved_pct": 19.6
@@ -569,8 +573,100 @@
   "melt_g": "estimate: piece plus sprue and button of 1.0-1.2 x its weight, which return to stock (vs_designer_files.csv vs.tree_volume, low confidence)"
  },
  "judged": {
-  "same_piece": false,
-  "worst_difference": "The engraved leaves and scroll centres are soft, lumpy and merged instead of separate, smooth, crisply cut overlapping acanthus lobes.",
-  "by": "by hand, not the product's judge"
+  "card": "agent/JUDGE.md",
+  "date": null,
+  "round": 5,
+  "yes": 3,
+  "of": 3,
+  "same_piece": true,
+  "wrong": [
+   [],
+   [
+    "upper left corner filler (WRONG, minor)"
+   ],
+   [
+    "Upper left corner filler (WRONG, minor)"
+   ]
+  ],
+  "weak": [
+   [
+    "shoulders (WEAK, minor)",
+    "large central lower scroll (WEAK, main)",
+    "two upper scrolls (top centre and upper right) (WEAK, main)",
+    "row of small curled leaves down the left side (WEAK, minor)",
+    "leaf sprays at lower right (WEAK, minor)",
+    "upper left corner filler (WEAK, minor)"
+   ],
+   [
+    "upper centre and upper right scrolls (WEAK, main)",
+    "large lower centre scroll (WEAK, main)",
+    "small leaf curls down the left side (WEAK, minor)",
+    "right side and lower right leaves (WEAK, minor)",
+    "lower left corner filler (WEAK, minor)"
+   ],
+   [
+    "Relief and modelling of the leaves (WEAK, main)",
+    "Two upper scrolls (top centre and right) (WEAK, main)",
+    "Large lower centre scroll (WEAK, main)",
+    "Leaf sprays at lower right (WEAK, minor)",
+    "Shoulders (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "the scroll leaves in the engraved panel, above all the central lower scroll and the two upper scrolls: make the lobes and curl ends fuller and rounder, with clean deep cuts between them, instead of thin cord-like ridges and wire spirals.",
+   "Remodel the scroll leaves in the engraved panel: broad, plump, rounded lobes with clean deep cuts between them and full bead-like curl ends, instead of thin wiry ridges and line spirals (start with the large lower centre scroll and the two upper scrolls).",
+   "The engraved leaves: make the lobes fuller, rounder and overlapping with crisp deep cuts between them, instead of thin wiry ridges, starting with the large lower centre scroll; then replace the daisy in the upper left corner with the rounded bud-like leaf cluster."
+  ],
+  "by": "agent/JUDGE.md, three fresh readers, run by hand",
+  "fourth_carving": {
+   "same_piece": false,
+   "yes": 1,
+   "of": 3,
+   "wrong": [
+    [],
+    [
+     "Upper right scroll (WRONG, main)"
+    ],
+    [
+     "Upper right scroll (WRONG, main)"
+    ]
+   ],
+   "weak": [
+    [
+     "Overall scroll engraving, character of the cut (WEAK, main)",
+     "Large C-shaped scroll down the left side and along the bottom (WEAK, main)",
+     "Central lower scroll (WEAK, main)",
+     "Upper middle scroll (WEAK, main)",
+     "Upper right scroll (WEAK, main)",
+     "Leaf sprays at lower right (WEAK, minor)",
+     "Small flower filling the upper left corner (WEAK, minor)"
+    ],
+    [
+     "Shoulders / band beside the head (WEAK, minor)",
+     "Large main scroll stem with outer leaves (left side and bottom) (WEAK, main)",
+     "Lower centre scroll (WEAK, main)",
+     "Upper centre scroll (WEAK, main)",
+     "Two leaf sprays at lower right (WEAK, main)",
+     "Upper left corner filler (WEAK, minor)",
+     "Cut character of the engraving (WEAK, main)"
+    ],
+    [
+     "Shoulders where they meet the head (WEAK, minor)",
+     "Large sweeping stem and overall scroll layout (WEAK, main)",
+     "Upper middle scroll (WEAK, main)",
+     "Large lower centre scroll (WEAK, main)",
+     "Leaf lobes down the left side (WEAK, main)",
+     "Leaf sprays at lower right (WEAK, main)",
+     "Small flower in the upper left corner (WEAK, minor)",
+     "Lower left corner filler (WEAK, minor)"
+    ]
+   ],
+   "worst": [
+    "the scroll engraving, first inside the upper right and central lower scrolls: replace the smooth balls and wire-like spirals with full, overlapping acanthus leaves that run into the curl, with crisp tapered edges and fine shading cuts on each leaf.",
+    "the upper right scroll of the engraved panel: replace the three loose balls and slivers with one large curl at the right, wrapped by overlapping leaves with fine tapering shade cuts and a layered leaf crown rising to the corner.",
+    "the upper right scroll of the engraved panel. Replace the separate balls and plain teardrops with one continuous scroll ending in a single strong curl at the right, with small overlapping shaded leaflets inside. Then recut the other scrolls the same way: tapering, bevelled leaves with crisp shading cuts instead of round cords and balls."
+   ],
+   "by": "agent/JUDGE.md, three fresh readers, run by hand"
+  }
  }
 }

@@ -1,11 +1,10 @@
-# CB10, openwork domed pendant with bail (round 3, not yet re-judged)
-1. Built: a shallow openwork dome, open at the back, in a narrow stone-crusted frame with a rugged edge; a central stem with curling leaves; seven pointed cups packed with mixed small stones and setter's grains; a set drop and a broad bark bail. 90 CZ, 18k white, chain bought. Size assumed from the chain.
-2. Rounds 1 (ball, wire scrolls) and 2 (drawn feather leaves, big pod) were judged not the same piece.
-3. Worked: the camera looks straight down, so maps drawn in plan view project back onto the photo. Frame edge, ground relief and openings are read off the photo; the leaves that read first are traced on it as crowned ribbons with a sunk line beside them.
-4. Failed: relief and openings from the image threshold alone gave ragged lace with no stem; the leaves had to be traced.
-5. Worked: `bench.form.grains` for stones of mixed sizes (its bite must be under its clash, or it returns none).
-6. Both weights sign off castable within the time and memory limit (lightweight close to it on a shared machine); every casting machine answers yes. Weak spot: one wall or wire near 0.27 mm, below what wax-pattern casting likes, and several resin printers answer no.
-7. Lightweight: built thinner; the engine's lighten found nothing to take.
-8. Differs: paler and flatter than the photo, engraving much softer; leaves smoother and less interlocked; voids do not match one for one; chain not shown.
-9. `bench.crevices.close` not run (time limit). build.py and pictures stay out of git.
-Judged by hand, round 3: NOT the same piece (0 of 3; leaf openwork and engraving). Rim and bail now pass.
+# CB10, openwork domed pendant with bail (round 7, not yet re-judged)
+1. Built: shallow openwork dome, open at the back, stone-crusted rugged frame, a raised full-length stem, a pavé bud held by two short leaves, separate pointed blades with one midrib and raised edges in mirrored pairs, six pavé teardrops each hooked by one curled leaf from its branch, set drop, bark bail. 84 CZ, 18k white, chain bought; size assumed from the chain.
+2. Rounds 1 to 6 were judged not the same piece; outline, border, teardrops, bail and drop are kept.
+3. Worked: few large leaves as spines, each with a sunk shadow line, so they can be counted at the photo's size.
+4. Failed: nested sepals and dense parallel leaves fused into a vase-like mass; fine teeth, close veins and punch marks blur to noise.
+5. Both weights sign off castable inside time and memory; walls and wires 0.42 mm or more; every casting machine yes; several resin printers no (fine slivers beside small stones).
+6. Lightweight: built thinner; the engine's lighten found nothing safe to take.
+7. Differs: the photo is too small to trace leaf by leaf with certainty, so the foliage is simpler and more open than the photo's; chain not shown.
+8. build.py and pictures stay out of git. The comparison chain is masked above the bail in the judging copy of the photo.
+New card, round 7: 0 of 3 (foliage and stem again). Stopped; needs a larger photo of the face.

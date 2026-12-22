@@ -481,5 +481,16 @@
    57.248,
    62.973
   ]
+ },
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": null,
+  "round": 3,
+  "yes": 3,
+  "of": 3,
+  "same_piece": true,
+  "wrong": [],
+  "weak": null,
+  "by": "agent/JUDGE.md card, three fresh readers"
  }
 }

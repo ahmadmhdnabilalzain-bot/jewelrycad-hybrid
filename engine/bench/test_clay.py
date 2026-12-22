@@ -12,6 +12,7 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import repair
+
 from bench import clay as C
 from bench import wires
 from bench.camera import Camera
@@ -288,6 +289,12 @@ def test_join_and_finish(clay):
     assert trimmed.distance([[0, 0, -9.4]]) > 1 and trimmed.distance([HEAD]) < 0
 
 
+def test_a_fine_box_of_a_large_piece():
+    ring = trimesh.creation.annulus(9, 11, 8, sections=256)
+    part = C._from_mesh(ring, .02, [[9.5, -1, -1], [11.2, 1, 1]])              # the whole ring has too many such cells
+    assert abs(part.distance(np.array([[10.9, 0, 0]]))[0] + .1) < .02
+
+
 def test_crisp():
     """Melted pyramids get their facets back, tips and valleys too; what is spared keeps every point of its skin."""
     pitch, high = 2.0, .9
@@ -359,6 +366,7 @@ if __name__ == '__main__':
     test_camera_and_bend()
     test_true_hole()
     test_hole_open_to_one_side()
+    test_a_fine_box_of_a_large_piece()
     test_crisp()
     CLAY = true_clay()
     test_look_and_pick(CLAY)

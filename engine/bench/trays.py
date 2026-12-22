@@ -69,18 +69,24 @@ class Tray:
     back: float = 0.25               # depth of that hollow
     flare: float = 0.0               # mm the lower edge stands out past the crest: the wall is seen from above
     bend: tuple = (0.0, 0.0)         # (cup, curl) in 1/mm: height added = cup v^2 + curl u^2, from the frame's origin
-    dome: float = 0.0                # mm the field's middle stands over its border
+    dome: float = 0.0                # mm the field's middle stands over its border; below 0 the field is dished
+    belly: float = 0.0               # mm the underside's middle hangs under its border: a bowl with low walls, not a slab
 
     def __post_init__(self):
         if self.rim <= 2 * ROUND:
             raise ValueError(f'a rim of {self.rim:.2f} mm has no top left between two edges of {ROUND} mm')
-        if self.skin < 0.5:
-            raise ValueError(f'the field is {self.skin:.2f} mm thick: at least 0.5 is needed under stones')
+        if min(self.skin, self.middle) < 0.5:
+            raise ValueError(f'the field is {min(self.skin, self.middle):.2f} mm thick: at least 0.5 is needed under stones')
 
     @property
     def skin(self) -> float:
         """Thickness of the field at its border."""
         return self.wall - self.proud - self.back
+
+    @property
+    def middle(self) -> float:
+        """Thickness of the field at its widest middle."""
+        return self.skin + self.belly + self.dome
 
     @cached_property
     def _sides(self) -> tuple[np.ndarray, np.ndarray]:
@@ -134,7 +140,7 @@ class Tray:
         points = [self._across(q, 0.0).reshape(-1, 3)[rim] for q in rings]
         faces = [_quads(np.arange(m * n).reshape(m, n), wrap=True)]
         start = m * n
-        for k, dome in ((0, 0.0), (m - 1, self.dome)):          # the hollow's floor and the field close the skin
+        for k, dome in ((0, -self.belly), (m - 1, self.dome)):  # the underside and the field close the skin
             index = np.arange(start, start + ACROSS * ALONG)
             index[rim] = k * n + np.arange(n)
             sheet = _quads(index.reshape(ACROSS, ALONG))
@@ -151,7 +157,7 @@ class Tray:
     def room(self, gap: float, height: float) -> m3.Manifold:
         """The tray's own space with `gap` mm of air beside and under it, open for `height` above the crest: cut it out of
         whatever passes behind the tray, so that the two never fuse."""
-        return self._column(-gap - self.flare, -self.wall - gap, self.wall + gap + height, 0.0)
+        return self._column(-gap - self.flare, -self.wall - gap, self.wall + gap + height, -self.belly)
 
     def _column(self, by: float, low: float, height: float, dome: float) -> m3.Manifold:
         floor = self._across(self.ring(by, low), dome)
