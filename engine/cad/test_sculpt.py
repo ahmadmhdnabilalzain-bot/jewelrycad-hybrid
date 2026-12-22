@@ -262,6 +262,17 @@ def test_region_of_a_figure_is_a_closed_solid():
     assert part.meta["guards"]["bodies"] == 1 and m.bounds[0, 2] > -0.15, m.bounds
 
 
+def test_engraved_lines_on_a_slab_get_no_beads():
+    """Raised lines narrower than the floor, standing on metal, are relief and not walls: nothing is added on top."""
+    slab = trimesh.creation.box((4, 4, 2))
+    ridges = [trimesh.creation.box((0.2, 3, 0.3)) for _ in range(5)]
+    for i, r in enumerate(ridges):
+        r.apply_translation((-0.8 + 0.4 * i, 0, 1.1))           # 0.2 proud of the top face at z = 1
+    ref = trimesh.boolean.union([slab] + ridges, engine="manifold")
+    clean, _ = S.clean_volume(ref, floor=0.5)
+    assert clean.bounds[1][2] < ref.bounds[1][2] + 0.04, clean.bounds[1][2] - ref.bounds[1][2]
+
+
 def test_thin_sheet_is_thickened_to_the_floor():
     """A 0.15 mm fin of the sketch cannot cast: it is delivered at least MIN_WALL_MM thick; the body is unchanged."""
     block = trimesh.creation.box((4.0, 4.0, 3.0))

@@ -306,7 +306,9 @@ def _pitch_for(mesh: trimesh.Trimesh, pitch: float) -> float:
 def thicken(sdf: np.ndarray, surface: trimesh.Trimesh, origin, pitch: float, floor: float):
     """Grow the sheets and wires thinner than `floor` to it. A surface vertex is thin when marching straight into
     the metal leaves it again before `floor` (a convex edge does not: the march goes into the body). A ball of the
-    floor's diameter is then added at the middle of that chord. `surface`: in grid coordinates, sdf's zero set.
+    floor's diameter is then added at the middle of that chord, except within `floor` of metal at least `floor`
+    thick (_backed): a raised or engraved line standing on the body is relief, and a ball there is a bead on it.
+    `surface`: in grid coordinates, sdf's zero set.
     Returns (sdf, number of thin vertices)."""
     V = np.asarray(surface.vertices)
     N = np.asarray(surface.vertex_normals)
@@ -327,10 +329,21 @@ def thicken(sdf: np.ndarray, surface: trimesh.Trimesh, origin, pitch: float, flo
         return sdf, 0
     ijk = np.round((np.vstack(mids) - origin) / pitch).astype(int)
     ijk = np.clip(ijk, 0, np.asarray(sdf.shape) - 1)
+    ijk = ijk[~_backed(sdf, pitch, floor)[tuple(ijk.T)]]
+    if not len(ijk):
+        return sdf, 0
     seeds = np.ones(sdf.shape, bool)
     seeds[tuple(ijk.T)] = False
     ball = (ndimage.distance_transform_edt(seeds) * pitch - 0.5 * floor).astype(np.float32)
     return np.minimum(sdf, ball), thin_n
+
+
+def _backed(sdf: np.ndarray, pitch: float, floor: float) -> np.ndarray:
+    """Voxels within `floor` of the core of a part at least `floor` thick (metal floor / 2 deep or deeper)."""
+    core = ndimage.distance_transform_edt(sdf < 0) * pitch >= 0.5 * floor
+    if not core.any():
+        return core
+    return ndimage.distance_transform_edt(~core) * pitch <= floor
 
 
 def _outside_region(sdf: np.ndarray, origin, pitch: float, to_model: np.ndarray, where) -> np.ndarray:
@@ -446,6 +459,18 @@ def _vertex_normals(V, F_tri):
     return vn / (np.linalg.norm(vn, axis=1, keepdims=True) + 1e-12)
 
 
+def separate_touches(mesh: trimesh.Trimesh, step: float = TOUCH_STEP_MM) -> trimesh.Trimesh:
+    """Move vertices that share one STL position (float32) apart, each into its own metal by `step` mm. They are
+    where two sheets touch; an STL has no vertex ids, so it would weld them into an edge with four faces."""
+    V = np.asarray(mesh.vertices, float).copy()
+    _, inv, cnt = np.unique(V.astype(np.float32), axis=0, return_inverse=True, return_counts=True)
+    twins = cnt[inv.ravel()] > 1
+    if not twins.any():
+        return mesh
+    V[twins] -= step * _vertex_normals(V, np.asarray(mesh.faces))[twins]
+    return trimesh.Trimesh(V, mesh.faces, process=False)
+
+
 def decimate(mesh: trimesh.Trimesh, edge_mm: float = CAGE_MM):
     """Quadric decimation to a closed manifold cage of mean edge ≈ edge_mm (equilateral triangles: area √3/4 · e²
     each). Quadric error metrics keep vertices on the form's edges and corners, where the cage needs them."""
@@ -459,18 +484,6 @@ def decimate(mesh: trimesh.Trimesh, edge_mm: float = CAGE_MM):
     u, cnt = _edge_counts(F)
     if np.any(cnt != 2):
         raise ValueError(f"cage: {int(np.sum(cnt != 2))} of {len(u)} edges are not shared by two faces after "
-def separate_touches(mesh: trimesh.Trimesh, step: float = TOUCH_STEP_MM) -> trimesh.Trimesh:
-    """Move vertices that share one STL position (float32) apart, each into its own metal by `step` mm. They are
-    where two sheets touch; an STL has no vertex ids, so it would weld them into an edge with four faces."""
-    V = np.asarray(mesh.vertices, float).copy()
-    _, inv, cnt = np.unique(V.astype(np.float32), axis=0, return_inverse=True, return_counts=True)
-    twins = cnt[inv.ravel()] > 1
-    if not twins.any():
-        return mesh
-    V[twins] -= step * _vertex_normals(V, np.asarray(mesh.faces))[twins]
-    return trimesh.Trimesh(V, mesh.faces, process=False)
-
-
                          "quadric decimation")
     return trimesh.Trimesh(V, F, process=False)
 
@@ -1481,6 +1494,7 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
     if bore_mm:
         out = cut_bore(out, bore_mm)
         stage("bore", diameter_mm=round(float(bore_mm), 3))
+    out = separate_touches(out)
     rep["guards"] = guards(out, clean, bodies)
     rep["provenance"] = ("rebuilt: Catmull-Clark subdivision surface of a fitted cage + procedural relief; "
                          "no reference vertex or face is delivered")
@@ -1494,7 +1508,6 @@ def _as_solid(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
     import manifold3d as m3d
     man = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
                                 tri_verts=np.asarray(mesh.faces, np.uint32)))
-    out = separate_touches(out)
     if man.status().name != "NoError":
         return mesh
     o = _drop_specks(man).to_mesh()
