@@ -286,7 +286,7 @@ def stones_for_export(settings):
     for s in settings:
         for d, seat, kind in s.stones:
             z = seat[:3, 2]
-            pos = seat[:3, 3] + z * seats.girdle_height(d, kind)
+            pos = seat[:3, 3] + z * seats.girdle_level('round', d, kind=kind)
             out.append(export.Stone('round', (d,), tuple(pos), tuple(z), s.kind, tuple(seat[:3, 0])))
     return out
 
