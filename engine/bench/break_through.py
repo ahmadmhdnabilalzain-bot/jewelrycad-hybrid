@@ -44,6 +44,7 @@ SPOT = 0.15         # colour distance (RGB 0..1) under which two colours are the
 # of build and photo together, times the share of the metal inside the picture. Fitted cameras of 13 finished pieces give
 # 0.53 (thin chains) to 0.98: under this the camera looks elsewhere or from another distance, and would find no hole
 MIN_OVERLAP = 0.3
+PARTS = 20          # the smallest hole judged is at most this part of the piece, or nothing was looked at
 DARK = 0.15         # brightness under which a colour has no hue left
 
 
@@ -77,19 +78,19 @@ def check(piece: Piece, photo) -> dict:
     im = photo if isinstance(photo, Image.Image) else Image.open(photo)
     if wrong := _camera_problems(piece, im.size, _name(photo)):
         return {'problems': wrong, 'notes': []}
+    laid, wide = as_photographed(piece.shown()), im.width
+    scale = _px_per_mm(piece, laid, wide)
+    if wrong := _aim_problems(piece, laid, scale, _name(photo)):
+        return {'problems': wrong, 'notes': []}
     try:
         seen = read(photo)
     except cutout.NotPlain as e:
         return _not_checked(f'{_name(photo)}: {e}')
-    laid, wide = as_photographed(piece.shown()), im.width
-    scale = _px_per_mm(piece, laid, wide)
     fine = int(np.ceil(max(1, FINE_PX / (smallest_mm(scale) * scale))))
     metal, cover = _drawn(laid, wide * fine)
     alike = _overlap((metal | cover)[::fine, ::fine], ~seen.clear) * _in_frame(laid)
-    if alike < MIN_OVERLAP:
-        said = (f'the camera of {piece.order.design} does not show the piece where {_name(photo)} does: overlap {alike:.2f}, '
-                f'at least {MIN_OVERLAP} needed')
-        return {'problems': [said], 'notes': []}
+    if not alike >= MIN_OVERLAP:                        # so written that nan is no pass
+        return {'problems': [_elsewhere(piece, _name(photo), alike)], 'notes': []}
     problems, unsettled = [], []
     for hole in _holes(metal, cover, fine, scale):
         said = _photo_says(seen, hole, scale)
@@ -109,16 +110,40 @@ def _camera_problems(piece: Piece, size: tuple[int, int], name: str) -> list[str
         return wrong
     if abs(cam.height * wide / cam.width - high) > 1:
         return [f'{name} is {wide} x {high} px, the camera of {piece.order.design} was fitted on {cam.width} x {cam.height}']
-    nearest = cam.project(as_photographed(piece.shown()).metal.vertices)[1].max()
-    if nearest >= cam.dist:
-        return [f'the camera of {piece.order.design} stands {cam.dist:.1f} mm off, inside the piece ({nearest:.1f} mm)']
     return []
 
 
-def _px_per_mm(piece: Piece, laid: Piece, wide: int) -> float:
-    """Photo pixels per mm of the DELIVERED metal: at its own depth, and undoing a pose that scales it in the picture."""
+def _aim_problems(piece: Piece, laid: Piece, scale: float, name: str) -> list[str]:
+    """A camera of possible numbers that still cannot have seen this piece. Told from the build and the picture's size alone."""
     cam = laid.camera
-    depth = float(np.median(cam.project(laid.metal.vertices)[1]))
+    nearest = cam.project(_corners(laid.metal))[1].max()
+    if not nearest < cam.dist:
+        return [f'the camera of {piece.order.design} stands {cam.dist:.1f} mm off, inside the piece ({nearest:.1f} mm)']
+    if not (frame := _in_frame(laid)) >= MIN_OVERLAP:
+        return [_elsewhere(piece, name, frame)]
+    size = float(np.ptp(_corners(piece.metal), 0).max())
+    if not PHOTO_PX / scale <= size / PARTS:
+        said = (f'the camera of {piece.order.design} gives {name} {scale:.2f} px per mm: only holes over {PHOTO_PX / scale:.2f} '
+                f'mm could be judged on a piece of {size:.1f} mm')
+        return [said]
+    return []
+
+
+def _elsewhere(piece: Piece, name: str, alike: float) -> str:
+    return (f'the camera of {piece.order.design} does not show the piece where {name} does: overlap {alike:.2f}, '
+            f'at least {MIN_OVERLAP} needed')
+
+
+def _corners(mesh: trimesh.Trimesh) -> np.ndarray:
+    """The corners of the faces: a vertex that no face uses is not metal, and could stand anywhere."""
+    return np.asarray(mesh.triangles).reshape(-1, 3)
+
+
+def _px_per_mm(piece: Piece, laid: Piece, wide: int) -> float:
+    """Photo pixels per mm of the DELIVERED metal: at the depth of its skin, and undoing a pose that scales it in the
+    picture."""
+    cam = laid.camera
+    depth = np.average(cam.project(laid.metal.triangles_center)[1], weights=laid.metal.area_faces)
     smallest_pose = min((np.cbrt(np.linalg.det(np.asarray(p, float)[:3, :3])) for p in piece.poses), default=1.0)
     return float(cam.focal / (cam.dist - depth) * wide / cam.width * smallest_pose)
 
@@ -150,9 +175,11 @@ def _drawn(piece: Piece, width: int) -> tuple[np.ndarray, np.ndarray]:
 def _in_frame(laid: Piece) -> float:
     """Share of the metal's box that falls inside the picture: a camera too close fills the frame and overlaps by that."""
     cam = laid.camera
-    at = cam.project(laid.metal.vertices)[0]
-    inside = np.clip(at, 0, (cam.width, cam.height))
-    return float(np.prod(np.ptp(inside, 0)) / np.prod(np.ptp(at, 0)))
+    at = cam.project(_corners(laid.metal))[0]
+    whole = np.prod(np.ptp(at, 0))
+    if not (np.isfinite(whole) and whole > 0):
+        return 0.0
+    return float(np.prod(np.ptp(np.clip(at, 0, (cam.width, cam.height)), 0)) / whole)
 
 
 @dataclass(frozen=True)

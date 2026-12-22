@@ -83,7 +83,9 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
             if not (v.ndim == 2 and v.shape[1] == 3 and np.isfinite(v).all() and f.ndim == 2 and f.shape[1] == 3
                     and 0 < len(f) <= MAX_FACES and f.min() >= 0 and f.max() < len(v)):
                 raise ValueError(f'{name} is not a mesh of finite points')
-            return trimesh.Trimesh(v, f, process=False)
+            mesh = trimesh.Trimesh(v, f, process=False)
+            mesh.remove_unreferenced_vertices()          # no metal, yet they would count in every size and middle
+            return mesh
         metal = solid('metal')
         named = {g: tuple((str(n), solid(f'{g}_{i}')) for i, n in enumerate(facts[g])) for g in NAMED}
         linked = facts['assembly']

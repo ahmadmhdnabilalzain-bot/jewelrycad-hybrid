@@ -106,17 +106,52 @@ def test_a_forged_camera_is_a_problem_and_never_silences_the_check():
     for name in ('focal', 'dist', 'width', 'height'):
         for value in (0, -5.0, float('nan'), float('inf')):
             assert any(f'camera {name} is' in p for p in forged(**{name: value})), (name, value)
-    assert 'camera cx is nan' in forged(cx=float('nan'))[0]
+    for name in ('cx', 'cy'):
+        for value in (float('nan'), float('inf'), 1e20, -1e20):
+            assert f'camera {name} is' in forged(**{name: value})[0], (name, value)
     for rot in (np.diag((1., 1, -1)), np.eye(3) * .01, np.zeros((3, 3)), np.full((3, 3), np.nan), np.eye(2)):
         assert 'not a rotation' in forged(rot=rot)[0], rot
     assert '600 x 600 px, the camera of disc was fitted on 600 x 500' in forged(height=500)[0]
     assert 'inside the piece' in forged(dist=.5)[0]
     # finite numbers that make every hole too small to judge, or look past the piece
-    for fields in ({'focal': CAM.focal / 50}, {'dist': CAM.dist * 50}, {'focal': CAM.focal * 50}, {'dist': 40.0}, {'cx': 5000.0},
-                   {'width': 60000, 'height': 60000}):
+    for fields in ({'focal': CAM.focal / 50}, {'dist': CAM.dist * 50}, {'width': 60000, 'height': 60000}):
+        assert 'only holes over' in forged(**fields)[0], fields
+    for fields in ({'focal': CAM.focal / 4}, {'focal': CAM.focal * 50}, {'dist': 40.0}, {'cx': 480.0}, {'cx': 5000.0}):
         assert 'does not show the piece where' in forged(**fields)[0], fields
-    assert 'does not show the piece where' in break_through.check(
-        replace(piece(), camera=replace(CAM, focal=CAM.focal / 50)), photo())['problems'][0]
+
+
+def with_strays(mesh: trimesh.Trimesh, at) -> trimesh.Trimesh:
+    """The same metal with ten times as many vertices that no face uses, all at one place."""
+    strays = np.tile(np.array(at, float), (10 * len(mesh.vertices), 1))
+    return trimesh.Trimesh(np.vstack([mesh.vertices, strays]), mesh.faces, process=False)
+
+
+def test_vertices_that_no_face_uses_move_neither_scale_nor_frame():
+    true = piece(drill(3, 1, .6))
+    said = break_through.check(true, photo())['problems']
+    assert len(said) == 1, said
+    for at in ((0, 0, -1e6), (0, 0, 1999), (0, 0, 1e6), (1e6, 0, 0)):
+        assert break_through.check(replace(true, metal=with_strays(true.metal, at)), photo())['problems'] == said, at
+
+
+def test_nan_and_nothing_are_never_an_overlap():
+    true = piece(drill(3, 1, .6))
+    for at in (np.nan, np.inf, 1e200):
+        away = true.metal.copy()
+        away.vertices = away.vertices + [at, 0, 0]
+        assert not break_through._in_frame(replace(true, metal=away)) >= break_through.MIN_OVERLAP, at
+    kept = break_through._overlap
+    try:
+        break_through._overlap = lambda *_: float('nan')
+        assert 'does not show the piece where' in break_through.check(true, photo())['problems'][0]
+    finally:
+        break_through._overlap = kept
+
+
+def test_a_scale_that_judges_no_real_hole_is_a_problem():
+    tiny = photo().resize((60, 60), Image.LANCZOS)                 # 2 px per mm: 2 mm is the smallest hole
+    said = break_through.check(piece(drill(3, 1, .6)), tiny)['problems']
+    assert len(said) == 1 and 'only holes over 2.00 mm' in said[0], said
 
 
 def test_a_pose_that_shrinks_the_casting_in_the_picture_shrinks_no_hole():
