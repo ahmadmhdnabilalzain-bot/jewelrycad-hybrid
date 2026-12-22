@@ -9,7 +9,7 @@ m = rep['machines']
 m['measures']                      # thinnest wall, wire, gap, detail ({mm, at}) and size_mm, measured once
 m['printers']['formlabs_form4']    # {'answer': 'yes' | 'no', 'why': [...], 'unknown': [...]}
 m['casting_process']['resin']      # the casting itself, by pattern (resin / wax): {'answer', 'why', 'risks'}
-m['casters']['schultheiss_vpc100'] # flask fit, method, stone-in-place: {'answer', 'why', 'unknown', ...}
+m['casters']['schultheiss_vpc100'] # flask fit and fill, method, stone-in-place: {'answer', 'why', 'risks', 'unknown'}
 ```
 
 On a mesh alone: `bench.machines.table(metal, order)`.
@@ -35,7 +35,11 @@ On a mesh alone: `bench.machines.table(metal, order)`.
 
 ## Limits of the measurement
 
+- `risks` also names a thin spot too small to refuse on (from 0.05 mm²): a short pin, a claw tip or a sharp edge. Look
+  at it on a render before you answer.
+- Engraved lines with walls open wider than 60 degrees are not measured: each answer lists that under `unknown`.
+
 - Wall / wire: the thinnest connected patch of at least 0.25 mm² in that shape class; a single sharp edge is not a spot.
-- Gap: between nearly parallel walls. Detail: the narrowest groove between steep walls (its median width, because a V
-  closes to nothing at its floor). Both are looked for up to 2 mm.
+- Gap: between nearly parallel walls, at the narrowest place (where a slot closes, it fuses). Detail: the narrowest
+  groove between steep walls (its median width, because a V closes to nothing at its floor). Both up to 2 mm.
 - Size: the piece's own box. No investment margin in the flask is added, because no source gives one.

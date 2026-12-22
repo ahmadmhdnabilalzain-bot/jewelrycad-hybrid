@@ -27,7 +27,7 @@ def joined(*parts):
 
 
 def measured(mesh):
-    return machines.measure(castability.analyse(mesh.triangles, kind='pendant')[1])
+    return machines.measure(castability.analyse(mesh.triangles, kind='pendant', scale=1.0)[1])
 
 
 def test_a_thin_sheet_is_refused_by_size_and_place():
@@ -72,6 +72,35 @@ def test_a_piece_too_large_for_the_machine_or_flask():
     assert rep['casters']['neutec_j2r']['answer'] == 'no', rep['casters']['neutec_j2r']              # 102 mm flask
     assert rep['casters']['schultheiss_vpc100']['answer'] == 'yes'                  # stood on edge: 140 in 150 x 400
     assert rep['casters']['galloni_g5']['unknown'][0].startswith('flask size')
+
+
+def test_a_tiny_thin_piece_is_not_read_as_centimetres():
+    rep = machines.table(box(6, 6, 0.12), PENDANT)
+    assert rep['measures']['size_mm'][0] < 6.1 and rep['casting_process']['resin']['answer'] == 'no', rep['measures']
+    assert all(c['answer'] == 'no' and c['why'] for c in rep['casters'].values()), 'a caster took an unfillable sheet'
+
+
+def test_a_tapering_slot_is_judged_where_it_closes():
+    from shapely.geometry import Polygon
+    wedge = trimesh.creation.extrude_polygon(Polygon([(-3, -0.03), (3, -0.5), (3, 0.5), (-3, 0.03)]), 4.0)
+    wedge.apply_translation((0, 0, -2))
+    block = trimesh.boolean.difference([box(8, 6, 1.5), wedge], engine='manifold')
+    found = measured(block)
+    assert found['gap'] and found['gap']['mm'] < 0.15, found
+
+
+def test_a_short_thin_pin_is_named_as_a_risk():
+    pin = trimesh.creation.cylinder(radius=0.1, height=0.7, sections=48)
+    pin.apply_translation((0, 0, 1.0))
+    rep = machines.table(joined(box(5, 3, 1.5), pin), PENDANT)
+    assert rep['measures']['spot']['mm'] < 0.25, rep['measures']
+    assert rep['printers']['formlabs_form3']['risks'], rep['printers']['formlabs_form3']
+
+
+def test_a_piece_larger_than_every_flask_is_refused_not_a_crash():
+    found = {'size_mm': [500.0, 500.0, 500.0], 'wall': None, 'wire': None}
+    machine = {m['id']: m for m in machines.casting_data()['machines']}['schultheiss_vpc100']
+    assert machines.judge_caster(found, machine, {'resin': {'answer': 'yes', 'why': []}})['answer'] == 'no'
 
 
 def test_every_limit_has_a_source():

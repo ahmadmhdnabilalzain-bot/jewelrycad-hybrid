@@ -61,7 +61,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
-    cast, field = castability.analyse(metal.triangles, kind=order.kind, karat=karat)
+    cast, field = castability.analyse(metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
     qual = quality.gate(metal, list(stones), kind=order.kind, karat=karat)
     meta = {'design': order.design, 'metal': order.metal, 'cast_bodies': order.bodies}
     if order.inner_diameter_mm:
