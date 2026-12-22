@@ -1,0 +1,66 @@
+# The pool of lessons; written by tools/lessons.py. See README.md beside this file.
+- what: Enamel cells cut in the clay grid failed the facet-turn check
+  seen: sign-off facet-angle reading stopped the first round; cell edges rounded, rims raised
+  cause: cells cut in the clay grid have rounded borders
+  cure: cut the cells last, as exact solids (bench.photo_cells.exact_cells), after bench.even_skin.even
+  proof: facet angle 14.3 deg with cells in the grid, 3.3 deg with cells cut as exact solids
+  element: enamel.champleve
+  pieces: [CB05]
+  checked_by: engine/bench/test_photo_cells.py::test_exact_cells_have_true_creases
+- what: Merging facets of a finished sculpted skin failed the facet-size bar
+  seen: sign-off and printer facet size
+  cause: merging facets after the build makes them longer than 0.1 mm
+  cure: deliver the mesh at clay.SIMPLIFY_MM, merge at 0.0005 mm at most
+  proof: simplifying at 6 um failed on CB04; on CB16 merging at 0.002 mm grew facets past 0.1 mm
+  element: relief.figurative
+  pieces: [CB04, CB16]
+- what: camera.fit_ring could not give the camera of a split or bypass band
+  seen: the fit's overlay on the photo did not follow the band
+  cause: camera.fit_ring reads one plain ring, not split or crossing arms
+  cure: fit the circles to band edges read on the photo, or solve camera and parts together on the outline,
+    then camera.refine
+  proof: outline overlap 0.913 on rg158 and 0.984 on rg173 with the camera solved that way
+  element: shank.bypass
+  pieces: [rg158, rg173]
+- what: V lines cut into the finished solid failed the facet-turn bar
+  seen: sign-off facet-turn reading
+  cause: many wide cuts made in the finished solid instead of the clay
+  cure: carve cuts of 0.3 mm or wider in the clay
+  proof: 31 degrees against a bar of 5 when cut into the solid, 2.6 degrees when carved in the clay
+  element: engraving.hand
+  pieces: [CB04]
+- what: Finely carved heads failed the facet-turn bar
+  seen: sign-off facet-turn reading
+  cause: the clay grid step is too coarse for finely carved relief
+  cure: build the clay at a step of 0.06 mm
+  proof: 16 degrees at a clay step of 0.08 mm, 3.3 degrees at 0.06 mm, against a bar of 5
+  element: relief.figurative
+  pieces: [CB04]
+- what: Pave grains that barely stood over the crown did not hold their stones
+  seen: the sign-off found stones not retained
+  cause: a grain stood too low over the stone's edge to hold it
+  cure: stand each grain 0.12 mm over the edge, its top 0.2 mm or more above the girdle
+  proof: with 0.08 mm the sign-off found one stone in ten not retained
+  element: pave.bead_set
+  pieces: [CB16]
+- what: A bought chain drawn with the wire as thick as the photo reads would not link
+  seen: the links did not pass each other
+  cause: a photo's blur makes the chain wire read thicker than it is
+  cure: keep the wire under about the link width / 3.5
+  proof: above about width / 3.5 the links no longer pass each other
+  element: chain.cable
+  pieces: [N5]
+- what: A flower of seven rounds read as lying in one plane was out on the photo
+  seen: the fitted stone centres against the centres read on the photo
+  cause: the middle stone of a flower stands above the six round it
+  cure: fit with bench.cluster.fit_flower, which finds how far the middle stone stands up
+  proof: flat fit out by 22 px, flat fit with a free height 8 px, with the raised middle 2 px
+  element: head.flower_cluster
+  pieces: [rg193]
+- what: Cuts on diamond-cut openwork read as stripes, chips or crumpled foil
+  seen: blind judges over several rounds
+  cause: straight flutes, short flat polygons and random facets do not shade like a graver's cut
+  cure: long lenses tapering at both ends, hollow ground, in rows that turn one way and the other from strut to strut
+  proof: round 5 judged the same piece by 0 of 3 readers, round 6 by 3 of 3
+  element: engraving.bright_cut
+  pieces: [CB11]

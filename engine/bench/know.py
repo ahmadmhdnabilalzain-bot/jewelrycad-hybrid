@@ -228,6 +228,15 @@ def _read_all():
         rel = path.relative_to(ROOT).as_posix()
         if not path.name.startswith('test_') and '/tests/' not in rel:
             yield from _code_facts(path, rel)
+    yield from _lesson_facts()
+
+
+def _lesson_facts():
+    """The pool of agent/lessons/, one fact a lesson, titled by its element so it is found by it."""
+    from . import lessons                                  # lessons reads ROOT from here
+    for l in lessons.pool():
+        status = 'checked' if l.checked else 'seen once'
+        yield Fact('lesson', f'lesson on {l.element} ({status})', f'{l.what}. Cure: {l.cure}. Proof: {l.proof}', l.where)
 
 
 @functools.lru_cache(maxsize=1)

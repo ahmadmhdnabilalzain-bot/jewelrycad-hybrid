@@ -48,6 +48,8 @@ BANK = [
     ('which file does the factory need', 'factory_file|factory_files|CONVENTIONS|EXPORT'),
     # building
     ('steps to build a solitaire ring', 'recipes'),
+    ('pin stem gauge of a brooch', 'sizing_findings/findings'),
+    ('enamel cells cut in the clay grid failed the facet check', 'agent/lessons/pool'),
     ('how do designers build a panther ring', 'GROUP_figurative|panther|sculpt|recipes'),
     ('trace scrolls from the photo into wires', 'agent/METHOD|skills/wires|bench/'),
     ('sculpted figure clean surface from a mesh', 'sculpt|freeform|GROUP_figurative|repair'),
