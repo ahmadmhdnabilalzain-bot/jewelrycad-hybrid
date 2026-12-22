@@ -84,4 +84,9 @@ Mistakes already made:
 - A hollow whose round end grazes the finger hole leaves a 0.11 mm feather. Put its middle near that wall, so that it
   meets it squarely; and end it well before the next opening.
 
+- The photo's far half gives the depth: on a mirrored head, slide each point of the near lip along its ray until its mirror
+  image falls on the far lip's line. It moved a chin's front by 3.5 degrees, and the thin end it had left was gone.
+- A lip, brow or jaw edited out of a torn sketch stays torn. Build it as a form in the field (a wall ruled between two
+  traced edges, a fine wire along the lip) and finish the metal again; patches cut into the finished metal leave seams.
+
 Not solved: the soft swelling of a real muzzle and lids round the eye. A 4 mm head at a step of 0.045 mm has no room for lids.
