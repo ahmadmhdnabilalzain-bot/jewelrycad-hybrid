@@ -22,6 +22,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from PIL import Image
 
 import seats
 from bench import checklist, look, reading, versions
@@ -72,7 +73,7 @@ def _plain(x):
 
 
 # ---- in the workshop's own process -------------------------------------------------------------------------------
-def unpack(folder: Path) -> Piece:
+def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
     import export
     import final_check
     facts = json.loads((folder / 'piece.json').read_text(encoding='utf-8'))
@@ -94,12 +95,23 @@ def unpack(folder: Path) -> Piece:
     known = {f.name for f in fields(export.Stone)}
     stones = [export.Stone(**{k: tuple(v) if isinstance(v, list) else v for k, v in s.items() if k in known})
               for s in facts['stones']]
-    cam, order = facts['camera'], _order(facts['order'])
+    cam, order = _camera(facts['camera'], photo_size), _order(facts['order'])
     order = replace(order, design=re.sub(r'[^A-Za-z0-9-]', '_', order.design)[:40] or 'design')      # becomes a file name
-    return Piece(metal, stones, order, Camera(**{**cam, 'rot': np.array(cam['rot'], float)}),
+    return Piece(metal, stones, order, cam,
                  [final_check.ReadStones(**s) for s in facts['photo_stones']], assembly=linked or None,
                  poses=tuple(np.array(p, float) for p in facts['poses']),
                  built=tuple((str(n), int(c)) for n, c in facts['built']), **named)
+
+
+def _camera(facts: dict, photo_size: tuple[int, int]) -> Camera:
+    """The script's camera, held to the customer's photo: every comparison with it trusts these numbers."""
+    cam = Camera(**{**facts, 'rot': np.array(facts['rot'], float)})
+    wrong = cam.faults()
+    if (cam.width, cam.height) != tuple(photo_size):
+        wrong.append(f'the camera is for a picture of {cam.width} x {cam.height} px, the photo has {photo_size[0]} x {photo_size[1]}')
+    if wrong:
+        raise ValueError('; '.join(wrong))
+    return cam
 
 
 def _order(facts: dict) -> checklist.Order:
@@ -162,7 +174,7 @@ class Handover:
             shutil.rmtree(packed)
             return no('the script left links in place of the piece')
         try:
-            piece = unpack(packed)
+            piece = unpack(packed, Image.open(self.photo).size)
         except (OSError, ValueError, TypeError, KeyError) as e:
             return no(f'the piece could not be read: {type(e).__name__}: {e}')
         shutil.rmtree(packed)

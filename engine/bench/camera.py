@@ -74,6 +74,16 @@ class Camera:
     def towards_viewer(self) -> np.ndarray:
         return self.rot[2]
 
+    def faults(self) -> list[str]:
+        """What makes this no camera: a build may hand over any numbers, and a false scale blinds every check that uses it."""
+        out = [f'camera {name} is {v}, not a finite number above 0'
+               for name in ('focal', 'dist', 'width', 'height') if not (np.isfinite(v := getattr(self, name)) and v > 0)]
+        out += [f'camera {name} is {v}, not a finite number' for name in ('cx', 'cy') if not np.isfinite(v := getattr(self, name))]
+        rot = np.asarray(self.rot, float)
+        if rot.shape != (3, 3) or not np.allclose(rot @ rot.T, np.eye(3), atol=1e-3) or np.linalg.det(rot) < 0:
+            out.append('camera rot is not a rotation (three unit axes at right angles, right-handed)')
+        return out
+
     def to_dict(self) -> dict:
         return {'rot': np.asarray(self.rot).tolist(), 'dist': self.dist, 'focal': self.focal, 'cx': self.cx,
                 'cy': self.cy, 'width': self.width, 'height': self.height, 'overlap': self.overlap, 'band': self.band}

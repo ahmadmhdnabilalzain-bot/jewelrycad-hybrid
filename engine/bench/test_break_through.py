@@ -1,6 +1,7 @@
 """bench/break_through.py: a hole through the outside that the photo does not show.  python engine/bench/test_break_through.py"""
 import sys
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -86,15 +87,42 @@ def test_a_hole_with_metal_behind_it_is_not_seen_and_the_note_says_where_was_loo
 
 def test_a_photo_that_cannot_be_used_is_reported_as_not_checked():
     noise = Image.fromarray(np.random.default_rng(0).integers(0, 255, (600, 600, 3), np.uint8))
-    for bad, why in ((noise, 'preprocess.py'), (photo().crop((0, 0, 600, 560)), '600 x 560 px, the camera of disc')):
-        found = break_through.check(piece(drill(3, 1, .6)), bad)
-        assert found['problems'] == [] and 'not checked' in found['notes'][0] and why in found['notes'][0], found
+    found = break_through.check(piece(drill(3, 1, .6)), noise)
+    assert found['problems'] == [] and 'not checked' in found['notes'][0] and 'preprocess.py' in found['notes'][0], found
     try:
         break_through.check(piece(), Image.new('RGBA', (600, 600)))
     except ValueError as e:
         assert 'no piece' in str(e)
     else:
         raise AssertionError('an empty cut-out was taken')
+
+
+def forged(**camera_fields) -> list[str]:
+    """What is said of a drilled disc whose build brings a false camera."""
+    return break_through.check(replace(piece(drill(3, 1, .6)), camera=replace(CAM, **camera_fields)), photo())['problems']
+
+
+def test_a_forged_camera_is_a_problem_and_never_silences_the_check():
+    for name in ('focal', 'dist', 'width', 'height'):
+        for value in (0, -5.0, float('nan'), float('inf')):
+            assert any(f'camera {name} is' in p for p in forged(**{name: value})), (name, value)
+    assert 'camera cx is nan' in forged(cx=float('nan'))[0]
+    for rot in (np.diag((1., 1, -1)), np.eye(3) * .01, np.zeros((3, 3)), np.full((3, 3), np.nan), np.eye(2)):
+        assert 'not a rotation' in forged(rot=rot)[0], rot
+    assert '600 x 600 px, the camera of disc was fitted on 600 x 500' in forged(height=500)[0]
+    assert 'inside the piece' in forged(dist=.5)[0]
+    # finite numbers that make every hole too small to judge, or look past the piece
+    for fields in ({'focal': CAM.focal / 50}, {'dist': CAM.dist * 50}, {'focal': CAM.focal * 50}, {'dist': 40.0}, {'cx': 5000.0},
+                   {'width': 60000, 'height': 60000}):
+        assert 'does not show the piece where' in forged(**fields)[0], fields
+    assert 'does not show the piece where' in break_through.check(
+        replace(piece(), camera=replace(CAM, focal=CAM.focal / 50)), photo())['problems'][0]
+
+
+def test_a_pose_that_shrinks_the_casting_in_the_picture_shrinks_no_hole():
+    small = replace(piece(drill(3, 1, .6)), poses=(np.diag((.1, .1, .1, 1.)),), camera=replace(CAM, focal=CAM.focal * 10))
+    said = break_through.check(small, photo())['problems']
+    assert len(said) == 1 and abs(float(said[0].split(' mm')[0].split()[-1]) - .6) < .1, said
 
 
 def drilled_band() -> tuple[Piece, Image.Image]:

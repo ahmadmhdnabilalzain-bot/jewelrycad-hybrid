@@ -14,9 +14,12 @@ finds every see-through hole of the metal down to `smallest_mm`, stones and boug
   metal), so the place is named in a note: look at it. A drill in quiet yellow or rose metal fails, one in white metal or
   among reflections is nearly always such a note.
 
+A camera that cannot be true (no finite scale, another picture size, the piece not where the photo has it) is a problem.
+
 NOT measured, because one photo cannot show it: a side the photo does not show; a hole behind a stone or behind other
 metal; a drill that opens the outside into a hollow or a seat with metal behind it (dark, but not see-through); a notch in
-the outline; a hole so slanted to the sight line that nothing shines through.
+the outline; a hole so slanted to the sight line that nothing shines through. A hole that
+the build covers with a bought part or an inlay counts as covered: the judge sees those parts in the picture.
 """
 from __future__ import annotations
 
@@ -38,6 +41,9 @@ FINE_PX = 10        # the smallest hole is drawn at least this wide, or the outl
 NEAR_MM = 0.2       # how far the fitted camera may put a hole beside the photo's; two holes cannot stand closer (AL001)
 OPEN_SHARE = 0.25   # of the hole's area: this much ground in the photo may be an opening, less is a speck
 SPOT = 0.15         # colour distance (RGB 0..1) under which two colours are the same tone
+# of build and photo together, times the share of the metal inside the picture. Fitted cameras of 13 finished pieces give
+# 0.53 (thin chains) to 0.98: under this the camera looks elsewhere or from another distance, and would find no hole
+MIN_OVERLAP = 0.3
 DARK = 0.15         # brightness under which a colour has no hue left
 
 
@@ -66,28 +72,61 @@ def smallest_mm(px_per_mm: float) -> float:
 
 
 def check(piece: Piece, photo) -> dict:
-    """{'problems': [..], 'notes': [..]}: see the top of the file."""
+    """{'problems': [..], 'notes': [..]}: see the top of the file. What is wrong with the camera is a problem, because the
+    build brings it; only what is wrong with the photo leaves the piece unchecked."""
+    im = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    if wrong := _camera_problems(piece, im.size, _name(photo)):
+        return {'problems': wrong, 'notes': []}
     try:
         seen = read(photo)
     except cutout.NotPlain as e:
         return _not_checked(f'{_name(photo)}: {e}')
-    laid = as_photographed(piece.shown())
-    cam, (high, wide) = laid.camera, seen.clear.shape
-    if abs(cam.height * wide / cam.width - high) > 1:
-        return _not_checked(f'{_name(photo)} is {wide} x {high} px, the camera of {piece.order.design} was fitted on '
-                            f'{cam.width} x {cam.height}')
-    scale = cam.px_per_mm * wide / cam.width
+    laid, wide = as_photographed(piece.shown()), im.width
+    scale = _px_per_mm(piece, laid, wide)
+    fine = int(np.ceil(max(1, FINE_PX / (smallest_mm(scale) * scale))))
+    metal, cover = _drawn(laid, wide * fine)
+    alike = _overlap((metal | cover)[::fine, ::fine], ~seen.clear) * _in_frame(laid)
+    if alike < MIN_OVERLAP:
+        said = (f'the camera of {piece.order.design} does not show the piece where {_name(photo)} does: overlap {alike:.2f}, '
+                f'at least {MIN_OVERLAP} needed')
+        return {'problems': [said], 'notes': []}
     problems, unsettled = [], []
-    for hole in _holes(laid, wide, scale):
+    for hole in _holes(metal, cover, fine, scale):
         said = _photo_says(seen, hole, scale)
         if said == 'closed':
-            problems.append(f'{_where(hole, laid, wide)}: the build sees through, the photo shows closed metal')
+            problems.append(f'{_where(hole, laid, wide, scale)}: the build sees through, the photo shows closed metal')
         elif said == 'a spot':
-            unsettled.append(_where(hole, laid, wide))
+            unsettled.append(_where(hole, laid, wide, scale))
     notes = [f'holes through the outside: checked from {smallest_mm(scale):.2f} mm where the photo looks through them, nowhere else']
     if unsettled:
         notes.append('look at the photo: hole or reflection? The build sees through at: ' + '; '.join(unsettled))
     return {'problems': problems, 'notes': notes}
+
+
+def _camera_problems(piece: Piece, size: tuple[int, int], name: str) -> list[str]:
+    cam, (wide, high) = piece.camera, size
+    if wrong := cam.faults():
+        return wrong
+    if abs(cam.height * wide / cam.width - high) > 1:
+        return [f'{name} is {wide} x {high} px, the camera of {piece.order.design} was fitted on {cam.width} x {cam.height}']
+    nearest = cam.project(as_photographed(piece.shown()).metal.vertices)[1].max()
+    if nearest >= cam.dist:
+        return [f'the camera of {piece.order.design} stands {cam.dist:.1f} mm off, inside the piece ({nearest:.1f} mm)']
+    return []
+
+
+def _px_per_mm(piece: Piece, laid: Piece, wide: int) -> float:
+    """Photo pixels per mm of the DELIVERED metal: at its own depth, and undoing a pose that scales it in the picture."""
+    cam = laid.camera
+    depth = float(np.median(cam.project(laid.metal.vertices)[1]))
+    smallest_pose = min((np.cbrt(np.linalg.det(np.asarray(p, float)[:3, :3])) for p in piece.poses), default=1.0)
+    return float(cam.focal / (cam.dist - depth) * wide / cam.width * smallest_pose)
+
+
+def _overlap(a: np.ndarray, b: np.ndarray) -> float:
+    high = min(len(a), len(b))                         # the drawing's height is rounded
+    a, b = a[:high], b[:high]
+    return float((a & b).sum() / max((a | b).sum(), 1))
 
 
 def _not_checked(why: str) -> dict:
@@ -98,10 +137,22 @@ def _name(photo) -> str:
     return Path(getattr(photo, 'filename', None) or 'the photo').name if isinstance(photo, Image.Image) else Path(photo).name
 
 
-def _covers(piece: Piece) -> list[trimesh.Trimesh]:
-    """What covers a hole of the metal in the photo: a stone lies over its own drill, a chain runs through the bail."""
-    more = [m for _, m in (*piece.findings, *piece.fills)]
-    return [*look.gems(piece.stones), *more]
+def _drawn(piece: Piece, width: int) -> tuple[np.ndarray, np.ndarray]:
+    """(the metal, what covers its holes) as the camera sees them: a stone lies over its own drill, a chain runs through
+    the bail."""
+    metal = look.silhouette(piece.camera, piece.metal, width=width)
+    covers = [*look.gems(piece.stones), *(m for _, m in (*piece.findings, *piece.fills))]
+    if not covers:
+        return metal, np.zeros_like(metal)
+    return metal, look.silhouette(piece.camera, trimesh.util.concatenate(covers), width=width)
+
+
+def _in_frame(laid: Piece) -> float:
+    """Share of the metal's box that falls inside the picture: a camera too close fills the frame and overlaps by that."""
+    cam = laid.camera
+    at = cam.project(laid.metal.vertices)[0]
+    inside = np.clip(at, 0, (cam.width, cam.height))
+    return float(np.prod(np.ptp(inside, 0)) / np.prod(np.ptp(at, 0)))
 
 
 @dataclass(frozen=True)
@@ -116,13 +167,9 @@ class Hole:
         return np.array([self.xs.mean(), self.ys.mean()])
 
 
-def _holes(piece: Piece, wide: int, scale: float) -> list[Hole]:
-    """The see-through holes of the build that are wide enough to judge, widest first."""
-    fine = int(np.ceil(max(1, FINE_PX / (smallest_mm(scale) * scale))))
-    through = openings.enclosed(look.silhouette(piece.camera, piece.metal, width=wide * fine))[0] > 0
-    if covers := _covers(piece):
-        through &= ~look.silhouette(piece.camera, trimesh.util.concatenate(covers), width=wide * fine)
-    parts, _ = ndimage.label(through)
+def _holes(metal: np.ndarray, cover: np.ndarray, fine: int, scale: float) -> list[Hole]:
+    """The see-through holes of the drawing (`fine` times the photo's pixels) that are wide enough to judge, widest first."""
+    parts, _ = ndimage.label((openings.enclosed(metal)[0] > 0) & ~cover)
     found = []
     for i, box in enumerate(ndimage.find_objects(parts), 1):
         inside = parts[box] == i
@@ -164,13 +211,12 @@ def _apart(rgb: np.ndarray, colour: np.ndarray) -> np.ndarray:
     return np.linalg.norm(rgb - colour, axis=-1)
 
 
-def _where(hole: Hole, piece: Piece, wide: int) -> str:
+def _where(hole: Hole, piece: Piece, wide: int, scale: float) -> str:
     x, y = hole.centre
     said = f'hole of {hole.width_mm:.2f} mm at ({x:.0f}, {y:.0f}) px'
     if not len(piece.stones):
         return said
-    k = wide / piece.camera.width
-    at = piece.camera.project([s.position for s in piece.stones])[0] * k
-    gap = np.linalg.norm(at - hole.centre, axis=1) / (piece.camera.px_per_mm * k)
+    at = piece.camera.project([s.position for s in piece.stones])[0] * wide / piece.camera.width
+    gap = np.linalg.norm(at - hole.centre, axis=1) / scale
     i = int(np.argmin(gap))
     return f'{said}, {gap[i]:.1f} mm from stone {i + 1} ({piece.stones[i].name})'
