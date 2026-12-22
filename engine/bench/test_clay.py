@@ -116,6 +116,21 @@ def test_camera_and_bend():
     raises('7 or more', C.find_camera, marks[:6], marks[:6, :2], (1000, 1400))
 
 
+def test_true_hole():
+    """An oval, hollow-backed band: its hole is found where the finger touches, and made round."""
+    m = form()
+    turn = np.arctan2(m.vertices[:, 0], m.vertices[:, 2])
+    m.vertices[:, [0, 2]] *= (1 + .03 * np.cos(2 * turn))[:, None]
+    m.vertices = SCALE * m.vertices @ TURN.T + SHIFT
+    s = C.Sketch(m)
+    hole = C.find_hole(s, TURN @ [0, 1, 0])
+    assert abs(hole.radius / SCALE - .97 * (BORE / 2 - .3)) < .08, hole.radius / SCALE
+    pose = C.stand(s, hole, BORE, in_sketch([0, 0, 14.65]))
+    band = pose.place(C.true_hole(s, pose, BORE).mesh.vertices)[:128 * 48]
+    inside = np.array([np.hypot(q[:, 0], q[:, 2]).min() for q in band.reshape(128, 48, 3)])
+    assert np.abs(inside - (BORE / 2 - C.HOLE_SKIN)).max() < .06, (inside.min(), inside.max())
+
+
 def test_tune_camera(clay):
     grid = np.stack(np.meshgrid(np.arange(1000) + .5, np.arange(1400) + .5), -1)
     mask = np.isfinite(C._hits(clay, CAM, grid)[:, 0]).reshape(1400, 1000)
@@ -259,6 +274,7 @@ def _band_field(band):
 if __name__ == '__main__':
     test_fit()
     test_camera_and_bend()
+    test_true_hole()
     CLAY = true_clay()
     test_look_and_pick(CLAY)
     test_tune_camera(CLAY)
