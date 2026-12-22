@@ -17,5 +17,5 @@ Camera: 798 px photo, lens 30 deg above the finger's plane, centre (406, 545) px
 Sizes: US 7 (bore 17.35 mm); white stones 1.3 mm (read 1.25), pink 1.25 (read 1.2), rows down to 1.0, 0.9 and 0.8 only beside a rim.
 Counts: 216 read off the photo (+-43), 252 pave built + 2 eyes, of them 211 laid as read and the rest fillers.
 Tried, did not work: `clay.carve` for the teeth (cuts crossed as scratches, ridge sank); two layouts of 285 and 261 stones (over the count); pave.py alone on the slits under beads (needs feet under the beads first); `grains='round'` (crevices do not converge).
-Next: the castable lightweight version (`bench.versions.two_versions` on the pickled piece), or the tool's reason why none is safe.
-Running: one builder on the lightweight version.
+Next: check the lightweight version (standard 30.6 g, lightweight 28.9 g, both castable in versions.json), then record it.
+Running (21:39 UTC): the builder is verifying the two versions.

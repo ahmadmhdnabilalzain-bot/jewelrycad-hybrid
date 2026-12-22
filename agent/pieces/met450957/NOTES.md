@@ -20,5 +20,6 @@
 - **Round 3:** `ELEMENTS.md` (read from the photos only) is written and waits for a fresh reader's check; build from the corrected list, in the order above. `build.py` is unchanged since the round 2 sign-off (32.72 g / 29.43 g). Done needs a castable lightweight version too, or the tool's reason why none is safe.
 - **Running:** nothing.
 - Round 3 (in progress): build.py now follows ELEMENTS.md as corrected: slim traced frame (band .76 mm, ogee tips, spurs), 9 piercings, no feather ribs behind them, scrolls as outlined flat bands, smooth corner domes (no animal heads), 2 flush mounts, massed serpents, main camera refitted to 21 deg tilt (silhouette IoU .852, no band arc).
-- Next: check pack.py A/B/C renders against the photo (scroll readability, beasts, see-through gaps), then full sign-off (about 40 min), then NOTES ten lines.
-- Running: nothing.
+- Checked A/C renders (21 deg camera): domes, frame, piercings, no arc OK; scrolls still the weakest (thin outlines, curls small in matt light).
+- Next: read sign-off, copy sign_off.json and sheet.jpg here, rewrite the ten lines above.
+- Running: full sign-off into scratchpad met2/out7 (log met2/out7.log), about 40 min.

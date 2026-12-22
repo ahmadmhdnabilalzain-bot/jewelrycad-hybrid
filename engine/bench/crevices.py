@@ -55,7 +55,8 @@ def plug(metal: trimesh.Trimesh, stones, order, limit_mm: float, ball_mm: float 
             ball = m3d.Manifold.sphere((ball_mm + 0.06 * turn) / 2, 24).translate(tuple(place['at']))
             near = _near(rooms, [ball])
             fill = m3d.Manifold.batch_boolean([ball, *near], m3d.OpType.Subtract) if near else ball
-            solid = max((solid + fill).decompose(), key=lambda b: b.volume())
+            bodies = sorted((solid + fill).decompose(), key=lambda b: b.volume())
+            solid = m3d.Manifold.compose(bodies[-order.bodies:])          # a crumb of a cut ball is not a casting
         left = _search(solid, order, limit_mm)
     return seats.manifold_to_trimesh(solid), left
 
