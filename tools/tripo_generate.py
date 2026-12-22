@@ -316,7 +316,7 @@ def upload(base, photo, hdr):
 
 
 def generate(base, hid, photo, model, hdr, out=None, autofix=False, before_paid=None, extra=None,
-             cache=DEFAULT_CACHE):
+             cache=DEFAULT_CACHE, limit=1800):
     """Single-image route: image-to-model. before_paid(step), if given, runs right before the paid request
     (budget checks) and may raise to stop. cache: a tripo_cache store, None for no cache, or (default)
     tripo_cache.default_store(), so every caller (tools, jobs) looks the content key up before paying."""
@@ -336,7 +336,7 @@ def generate(base, hid, photo, model, hdr, out=None, autofix=False, before_paid=
             before_paid('image-to-model')
         tid = paid_task(base, 'image-to-model', request_body(token, model, autofix, extra), hdr, meta,
                         {'photo': photo.name, 'model': model, 'autofix': autofix})
-    d, secs = wait(base, tid, hdr, hid)
+    d, secs = wait(base, tid, hdr, hid, limit)
     # single merged key in V3 (§5.2); signed URL valid ~24 h, downloaded right away anyway
     download(d['output']['model_url'], out / f'{hid}.glb', b'glTF')
     rec = {'photo': photo.name, 'model': model, 'autofix': autofix, 'seconds': round(secs), **d}

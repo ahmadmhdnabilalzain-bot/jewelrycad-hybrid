@@ -33,7 +33,11 @@ def build(photo: Path) -> Piece:       # Piece(metal, stones, order, camera, pho
 - `build` uses the photo and code only: no designer file, no mesh or CAD file, no network. It writes and renders nothing.
   Pictures and `sign_off.json` come from a `main()` of your own.
 - `sign_off.json` is the one `checklist.sign_off` wrote with that `photo_stones`, plus
-  `"judged": {"same_piece": true|false, "worst_difference": "...", "by": "by hand, not the product's judge"}`.
+  `"judged": {"same_piece": true|false, "worst_difference": "...", "build": "<digest>", "by": "by hand, not the product's judge"}`.
+  The judge gets the digest from `uv run python tools/bench_exam.py --digest <id>`; change a script and the piece has
+  to be judged again.
+- A piece of someone else's design (the CB set) is not committed: keep its folder outside git and examine it with
+  `--pieces agent/pieces --pieces <folder>`; the table marks it "outside git".
 - Run it: `uv run python tools/bench_exam.py --out jobs/bench_exam/r1 [--only <id>]` (one table, `EXAM_TABLE.md`).
 
 Then improve what the agent will hold: a technique you had to invent becomes a function in `engine/bench/` (or in the

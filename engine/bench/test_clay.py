@@ -1,0 +1,236 @@
+"""The clay tools on a form we know: a ring with a two-eyed head, seen by a known camera.
+
+    uv run python engine/bench/test_clay.py            # no Blender, no network, no generated mesh; about a minute
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import trimesh
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bench import clay as C
+from bench import wires
+from bench.camera import Camera
+
+BORE = 17.0
+STEP = 0.06
+HEAD = np.array([0, 0, 11.5])
+TURN = trimesh.transformations.euler_matrix(1.9, .4, -.7)[:3, :3]     # how the generated form lies in its own frame
+SCALE, SHIFT = 0.043, np.array([.02, -.01, .03])
+
+
+def camera() -> Camera:
+    z = np.array([.35, .3, .89])
+    z /= np.linalg.norm(z)
+    x = np.cross([0, 1, 0], z)
+    x /= np.linalg.norm(x)
+    return Camera(np.stack([x, np.cross(z, x), z]), 150.0, 6000.0, 500, 700, 1000, 1400)
+
+
+CAM = camera()
+
+
+def ball(centre, r, squash=(1, 1, 1)) -> trimesh.Trimesh:
+    m = trimesh.creation.icosphere(5, r)
+    m.apply_scale(squash)
+    m.apply_translation(centre)
+    return m
+
+
+def form() -> trimesh.Trimesh:
+    """Shells that cross, as generated forms have: a torus, a head, a snout and two ears."""
+    ring = trimesh.creation.torus(BORE / 2 + .9, 1.2, 128, 48)
+    ring.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    return trimesh.util.concatenate([ring, ball(HEAD, 3.5, (1, 1, .9)), ball([0, -3, 12.5], 1.5), ball([-2, 1, 14.4], .8),
+                                     ball([2, 1, 14.4], .8)])
+
+
+def sketch() -> C.Sketch:
+    """The form as a generator hands it over: another frame, another size, and torn open."""
+    m = form()
+    m.vertices = SCALE * m.vertices @ TURN.T + SHIFT
+    m.update_faces(np.arange(len(m.faces)) % 5000 != 0)
+    assert not m.is_watertight
+    return C.Sketch(m)
+
+
+def in_sketch(points) -> np.ndarray:
+    return SCALE * np.asarray(points, float) @ TURN.T + SHIFT
+
+
+def raises(words: str, call, *a, **k) -> None:
+    try:
+        call(*a, **k)
+    except ValueError as e:
+        assert words in str(e), f'{e!s} does not say {words!r}'
+        return
+    raise AssertionError(f'nothing raised; expected {words!r}')
+
+
+def on_head(clay, xy) -> np.ndarray:
+    """Photo pixels of places on the head's top, by their x, y in mm."""
+    xy = np.asarray(xy, float)
+    z = C._march(clay.field, clay.lo, clay.step, np.c_[xy, np.full(len(xy), 20.)], np.tile([0., 0., -1.], (len(xy), 1)))
+    return CAM.project(np.c_[xy, 20 - z])[0]
+
+
+def test_fit() -> C.Clay:
+    s = sketch()
+    tips = np.array([[-2, 1, 15.2], [2, 1, 15.2], [0, -3, 14.0], [0, -4.5, 12.5], [0, 0, 14.65]])
+    clicks = CAM.project(tips)[0] + np.array([[1, -2], [-1, 1], [2, 1], [0, -2], [1, 1]])       # a jeweller's error
+    hole = C.find_hole(s, TURN @ [.1, 1, -.1])
+    assert abs(hole.radius / SCALE - (BORE / 2 - .3)) < .06, hole.radius / SCALE
+    assert np.abs(hole.axis @ TURN[:, 1]) > .9995
+    pose = C.fit(s, CAM, in_sketch(tips), clicks, bore_mm=BORE - .6, hole=hole)
+    p = form().vertices
+    off = np.linalg.norm(pose.place(in_sketch(p)) - p, axis=1)
+    assert off.max() < .25, f'fit with the hole: {off.max():.3f} mm'
+    free = C.fit(s, CAM, in_sketch(tips), clicks)
+    assert np.linalg.norm(CAM.project(free.place(in_sketch(tips)))[0] - clicks, axis=1).max() / CAM.px_per_mm < .15
+    raises('click 2', C.fit, s, CAM, in_sketch(tips), clicks + np.eye(5)[2][:, None] * 90, BORE - .6, hole)
+    raises('4 or more', C.fit, s, CAM, in_sketch(tips[:3]), clicks[:3])
+    clay = C.model(s, pose, STEP)
+    err = np.abs(clay.distance(ball(HEAD, 3.5, (1, 1, .9)).vertices[::50] * [1, 1, 1]))
+    assert np.median(err) < .2
+    return clay
+
+
+def test_camera_and_bend():
+    s = sketch()
+    pose = C.stand(s, C.find_hole(s, TURN @ [0, 1, 0]), BORE - .6, in_sketch([0, 0, 14.65]))
+    p = form().vertices
+    assert np.linalg.norm(pose.place(in_sketch(p)) - p, axis=1).max() < .15
+    marks = np.array([[-2, 1, 15.2], [2, 1, 15.2], [0, -3, 14], [0, -4.5, 12.5], [9.4, 1.2, 0], [-9.4, 1.2, 0], [0, 1.2, -9.4], [0, 0, -10.6]])
+    cam, miss = C.find_camera(marks, CAM.project(marks)[0], (1000, 1400))
+    assert miss.max() < .02 and np.degrees(np.arccos(cam.towards_viewer @ CAM.towards_viewer)) < 1, miss
+    ears, still = marks[:2], np.vstack([marks[4:], [[0, 0, 9]]])
+    aim = CAM.project(ears)[0] + [20, -8]
+    bent = C.bend(s, pose, CAM, in_sketch(ears), aim, in_sketch(still))
+    i = np.linalg.norm(p - ears[0], axis=1).argmin()
+    assert np.linalg.norm(CAM.project(pose.place(bent.mesh.vertices[i]))[0] - aim[0]) < 3
+    i = np.linalg.norm(p - marks[6], axis=1).argmin()
+    assert np.linalg.norm(pose.place(bent.mesh.vertices[i]) - p[i]) < .15
+    raises('7 or more', C.find_camera, marks[:6], marks[:6, :2], (1000, 1400))
+
+
+def test_tune_camera(clay):
+    grid = np.stack(np.meshgrid(np.arange(1000) + .5, np.arange(1400) + .5), -1)
+    mask = np.isfinite(C._hits(clay, CAM, grid)[:, 0]).reshape(1400, 1000)
+    rot = trimesh.transformations.euler_matrix(.06, -.05, .03)[:3, :3] @ CAM.rot
+    off = Camera(rot, CAM.dist, CAM.focal * 1.03, CAM.cx + 20, CAM.cy - 15, 1000, 1400)
+    marks = np.array([[-2, 1, 15.2], [2, 1, 15.2], [0, -4.5, 12.5]])
+    cam = C.tune_camera(clay, off, mask, marks, CAM.project(marks)[0])
+    lean = np.degrees(np.arccos(min(cam.towards_viewer @ CAM.towards_viewer, 1)))
+    assert cam.overlap > .965 and lean < .6, (cam.overlap, lean)      # started 4.5 degrees off
+
+
+def true_clay() -> C.Clay:
+    return C._from_mesh(form(), STEP, None)
+
+
+def test_look_and_pick(clay):
+    p = C.pick(clay, CAM, CAM.project(np.array([[2, 1, 15.2]]))[0])
+    assert np.linalg.norm(p - [2, 1, 15.2]) < .1, p
+    raises('miss the clay', C.pick, clay, CAM, [(3, 3)])
+    s = sketch()
+    view = C.look_from(s, TURN @ [0, 0, 1], TURN @ [0, 1, 0])
+    im = np.asarray(C.picture(s.rough, view))
+    metal = (im != (120, 170, 255)).any(-1).mean()
+    assert .1 < metal < .9
+    q = C.pick(s.rough, view, view.project(in_sketch([[2, 1, 15.2]]))[0])
+    assert np.linalg.norm(q - in_sketch([2, 1, 15.2])) / SCALE < .2
+
+
+def test_mirror(clay):
+    lump = C._from_mesh(trimesh.util.concatenate([form(), ball([2.6, -1, 13.4], .6)]), STEP, None)
+    part = C.Ball([.2, -.2, 12.2], 4.6)
+    plane = C.find_mirror(lump, part, (1, .05, 0))
+    assert abs(plane.normal[0]) > .999 and abs(plane.offset) < .06, plane
+    out = C.mirror(lump, plane, keep=(2, 1, 15), part=part)
+    p = np.random.default_rng(0).normal(size=(4000, 3)) * 1.6 + [0, 0, 13]
+    p = p[C.Ball([0, 0, 12.2], 3.7).weight(p) > .999]
+    assert np.abs(out.distance(p) - out.distance(C.symmetry.reflect(p, plane.normal, plane.offset))).max() < 1.5 * STEP
+    assert out.distance([[-2.8, -1, 13.7]]) < 0 < clay.distance([[-2.8, -1, 13.7]]), 'the lump is not on both sides'
+    raises('mirror plane', C.mirror, lump, plane, np.asarray(plane.normal) * plane.offset, part)
+
+
+def test_carve(clay):
+    px = on_head(clay, [(-1.5, -.6), (-.7, -.1), (0, 0), (.8, -.1), (1.5, -.6)])
+    line = C.trace_line(clay, CAM, px)
+    assert np.abs(clay.distance(line.points)).max() < .02
+    middle = line.points[len(line.points) // 4: -len(line.points) // 4]
+    n = line.normals[len(line.points) // 4: -len(line.points) // 4]
+    across = np.cross(np.gradient(middle, axis=0), n)
+    across /= np.linalg.norm(across, axis=1, keepdims=True)
+    for profile in ('round', 'v', 'flat'):
+        cut = C.carve(clay, line, width=.4, depth=.3, profile=profile)
+        assert abs(np.median(cut.distance(middle - .3 * n))) < .04, profile
+        assert np.abs(cut.distance(middle + .3 * across) - clay.distance(middle + .3 * across)).max() < 1e-3, profile
+    fine = C.carve(clay, line, width=.18, depth=.15, profile='v')
+    assert abs(np.median(fine.distance(middle)) - .15) < .04, 'a 0.18 mm line is lost'
+    step = C.carve(clay, line, width=.8, depth=.25, profile='step', lower='right')
+    left, right = (np.median(step.distance(middle + s * .1 * across) - clay.distance(middle + s * .1 * across)) for s in (-1, 1))
+    assert left < .01 and right > .2, (left, right)
+    assert CAM.project(middle + .1 * across)[0][:, 1].mean() > CAM.project(middle)[0][:, 1].mean(), 'right is down for a line drawn to the right'
+    ridge = C.raise_(clay, line, width=.4, height=.25)
+    assert abs(np.median(ridge.distance(middle + .25 * n))) < .04
+    ends = C.carve(clay, line, width=.4, depth=.3, taper=.5)
+    assert ends.distance(line.points[:1]) < .03 < ends.distance(line.points[len(line.points) // 2][None])
+    raises('does not cast', C.carve, clay, line, .2, .4)
+    raises('step=', C.carve, clay, line, .1, .05)
+    thin = C._from_mesh(trimesh.creation.box((6, 6, .7)), STEP, None)
+    flat = C.trace_line(thin, CAM, CAM.project(np.array([[-1, 0, .35], [1, 0, .35]]))[0])
+    raises('0.7', C.carve, thin, flat, .4, .3)
+    assert np.allclose(C.carve(thin, flat, .4, .3, leave=.3).distance([[0, 0, -.35]]), 0, atol=.01), 'the far side of the wall moved'
+    raises('another surface', C.trace_line, clay, CAM, CAM.project(np.array([[2, 1, 15.2], [6, 1, 9.4]]))[0])
+
+
+def test_sharpen():
+    box = trimesh.creation.box((6, 6, 4))
+    melted = C.smooth(C._from_mesh(box, STEP, None), C.Ball([0, 0, 0], 9), .4)
+    corner = np.array([[x, 3, 2.] for x in np.linspace(-2, 2, 9)])
+    assert melted.distance(corner[4:5]) > .1, 'the smoothing left the edge crisp'
+    line = C.trace_line(melted, CAM, CAM.project(corner - [0, .15, .15])[0])
+    crisp = C.sharpen(melted, line, reach=1.5)
+    assert np.abs(crisp.distance(corner[2:7])).max() < .08, crisp.distance(corner)
+    side = C.trace_line(melted, CAM, CAM.project(np.array([[-1, 0, 2.], [1, 0, 2]]))[0])
+    raises('no edge', C.sharpen, melted, side, 1.0)
+
+
+def test_join_and_finish(clay):
+    head = C._from_mesh(form(), STEP, [[-5, -6, 7.5], [5, 5, 17]])
+    band = wires.RingBand(BORE, 4.0, 1.8)
+    metal, report = C.finish(C.join(head, band, fillet=.4), bore_mm=BORE)
+    assert metal.is_watertight and metal.body_count == 1 and report['volume_mm3'] > 300, report
+    r = np.hypot(metal.vertices[:, 0], metal.vertices[:, 2])
+    assert r.min() > BORE / 2 * np.cos(np.pi / 360) - .004, 'metal inside the finger hole'
+    assert (np.abs(r - BORE / 2) < .004).sum() > 300, 'the hole is not the ordered circle'
+    far = C._from_mesh(ball([0, 0, 25], 2), STEP, None)
+    raises('separate bodies', C.finish, C.join(far, band))
+    as_mesh = wires.surface(*_band_field(band))
+    other, _ = C.finish(C.join(head, as_mesh, fillet=.4), bore_mm=BORE)
+    assert abs(other.volume / metal.volume - 1) < .01, 'a shank given as a mesh is not the shank given as a band'
+    trimmed = C.trim(clay, [0, 0, 8], [0, 0, -1])
+    assert trimmed.distance([[0, 0, -9.4]]) > 1 and trimmed.distance([HEAD]) < 0
+
+
+def _band_field(band):
+    lo, hi = band.bounds
+    axes = [np.arange(a, b, .08) for a, b in zip(lo, hi)]
+    return band.distance(np.stack(np.meshgrid(*axes, indexing='ij'), -1)).astype(np.float32), lo, .08
+
+
+if __name__ == '__main__':
+    test_fit()
+    test_camera_and_bend()
+    CLAY = true_clay()
+    test_look_and_pick(CLAY)
+    test_tune_camera(CLAY)
+    test_mirror(CLAY)
+    test_carve(CLAY)
+    test_sharpen()
+    test_join_and_finish(CLAY)
+    print('ok')

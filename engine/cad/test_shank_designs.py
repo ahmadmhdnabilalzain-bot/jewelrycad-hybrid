@@ -48,17 +48,18 @@ def test_the_open_swirl_passes_at_every_size():
 
 
 def test_the_crossover_frames_its_halo():
-    spec, it, asm, mesh = build("rg168", 11)  # US 4 and 7 wait for the halo head's small-melee beads (brief 17)
-    assert mesh.is_watertight and len(mesh.split(only_watertight=False)) == 1
-    assert not failures(spec, it, asm, mesh), failures(spec, it, asm, mesh)
-    arms = [e for e in it.elements if e.name.startswith("arm_")]
-    ya, yb = (np.array(a.path["y"]) for a in arms)
-    theta = np.array(arms[0].path["theta"])
-    halo = [s for s in it.stones if s.position[2] > it.id_mm / 2]
-    reach = max(abs(s.position[1]) + max(s.size_mm) / 2 for s in halo)
-    assert ya[theta == 0][0] > reach - SX.strand_width(float(it.elements[0].params["band_w"])) / 2, "eye too narrow"
-    apart = ya - yb
-    assert apart[0] > 0 and apart.min() < 0, "the strands must cross: one on each side, then swapped"
+    for us in (4, 7, 11):
+        spec, it, asm, mesh = build("rg168", us)
+        assert mesh.is_watertight and len(mesh.split(only_watertight=False)) == 1
+        assert not failures(spec, it, asm, mesh), failures(spec, it, asm, mesh)
+        arms = [e for e in it.elements if e.name.startswith("arm_")]
+        ya, yb = (np.array(a.path["y"]) for a in arms)
+        theta = np.array(arms[0].path["theta"])
+        halo = [s for s in it.stones if s.position[2] > it.id_mm / 2]
+        reach = max(abs(s.position[1]) + max(s.size_mm) / 2 for s in halo)
+        assert ya[theta == 0][0] > reach - SX.strand_width(float(it.elements[0].params["band_w"])) / 2, "eye too narrow"
+        apart = ya - yb
+        assert apart[0] > 0 and apart.min() < 0, "the strands must cross: one on each side, then swapped"
 
 
 def test_the_bypass_swirl_round_its_cluster():

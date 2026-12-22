@@ -1,0 +1,25 @@
+{
+ "castable": true,
+ "failing": [],
+ "notes": [
+  "casting: flow: 3 masses need their own feeder (0 severe); 19 abrupt thick-to-thin steps"
+ ],
+ "grams": 0.812,
+ "faces": 61988,
+ "size_mm": [
+  8.81,
+  6.62,
+  4.35
+ ],
+ "files": {
+  "stl": "N5_piece_18R_v1_mm.stl",
+  "3dm": "N5.3dm",
+  "pdf": "N5_spec.pdf",
+  "manifest": "N5_manifest.json"
+ },
+ "judged": {
+  "same_piece": false,
+  "worst_difference": "claws read as faceted pyramids where the photo's are smooth and rounded; the two chain eyes stand proud of the head",
+  "by": "a fresh agent session by hand, not the product's judge"
+ }
+}
