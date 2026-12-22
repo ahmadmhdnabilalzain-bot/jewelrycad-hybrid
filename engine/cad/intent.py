@@ -38,6 +38,8 @@ from pathlib import Path
 import numpy as np
 import yaml
 
+import seat_rules as SR
+
 from cad import coverage, rows as RW
 from cad.types import PlanGap
 
@@ -816,7 +818,8 @@ BUILT_WITHOUT_MOTIF = ("head.dome_pave", "head.signet_table")  # their builder m
 # claws, a tulip's petals, a peg and an illusion plate are their own shapes and stay unclaimed
 CLAW_HEADS = {"head.prong_3": {"prongs": 3}, "head.prong_4": {"prongs": 4}, "head.prong_4_claw": {"prongs": 4},
               "head.prong_6": {"prongs": 6}, "head.basket": {}, "head.v_prong": {}, "head.double_claw": {"double": True},
-              "head.crown": {"double": True}, "head.compass": {"prongs": 4, "compass": True}}
+              "head.crown": {"prongs": 8, "double": "alternate"}, "head.compass": {"prongs": 4, "compass": True}}
+CROWN_TIPS = 12  # a crown's twelve tips: eight places round the stone, every second one a pair (pairs/ring021)
 
 
 def open_gallery(spec) -> list[str]:
@@ -824,11 +827,24 @@ def open_gallery(spec) -> list[str]:
     return ["head.gallery"] if spec.head and spec.head.gallery == "gallery.open" else []
 
 
-def claw_covers(spec, hs: str | None, claws: int, rail: bool) -> list[str]:
+def claw_params(g, hs: str | None, by_rule: int) -> dict:
+    """The claws of a centre stone: the photo's count, else the head style's, else the bench rule's; doubled, on the
+    axes or V-tipped as the style says."""
+    want = CLAW_HEADS.get(hs or "", {})
+    n = g.prongs or want.get("prongs") or by_rule
+    if hs == "head.crown" and n == CROWN_TIPS:
+        n = want["prongs"]
+    if want.get("double") is True and n in (8, 12):  # tips counted on the photo: a pair is one place
+        n //= 2
+    return {"prongs": int(n), "double": want.get("double", False), "compass": want.get("compass", False),
+            "v_tips": hs == "head.v_prong"}
+
+
+def claw_covers(spec, hs: str | None, claws: dict, rail: bool) -> list[str]:
     """A claw head claims the reading's head style only when it builds that style's claws."""
     want = CLAW_HEADS.get(hs or "")
     out = open_gallery(spec)
-    if want is not None and want.get("prongs", claws) == claws and not want.get("double") and not want.get("compass"):
+    if want is not None and all(claws[k] == v for k, v in want.items()):
         out.append("head.style")
     if rail and spec.head and spec.head.gallery == "gallery.rail":
         out.append("head.gallery")
@@ -978,7 +994,8 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
         pav, crown = PAVILION.get(g.shape, 0.44) * W, CROWN.get(g.shape, 0.15) * W
         girdle_min = bandinfo["tt"] * 0.5 + culet + pav  # culet clears the finger and the shank top
         girdle = girdle_min + lift
-        setting = g.setting
+        safer = rec.stones[i]["setting"].get("setting_changed_to")  # a stone too fragile for claws (stone_policy)
+        setting = safer.value if safer is not None else g.setting
         over = 0.8 if setting == "prong" else 0.5
         above = (crown + 0.6) if setting == "prong" else over  # the head's top over the girdle
         floor_top = girdle_min + above  # the physical minimum: the culet clears the finger
@@ -1053,11 +1070,14 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                                                           if k != "builder"}, "collet_bottom_above_finger": round(girdle - pav - 0.1, 3)}
             elements.append(Element(sname, "setting", "head.bezel", "heads", params, None, _surface("collet"),
                                     list(t.get("hidden", [])), dec,
-                                    covers=["technique:setting.bezel_tube"] + (["head.style"] if hs == "head.bezel" else [])))
+                                    covers=["technique:setting.bezel_tube"]
+                                    + (["head.style"] if hs == "head.bezel" or safer is not None else [])))
         else:
-            n = g.prongs or 4  # the reading counts claws; 4 is the solitaire default (taxonomy head.prong_4)
+            claws = claw_params(g, hs, int(rec.stones[i]["setting"]["n_prongs"].value) if "n_prongs" in rec.stones[i]["setting"]
+                                else SR.prong_count(W, g.shape, L))
+            n = claws["prongs"]
             pt = tmpl.get("prongs", {}) if tmpl else {}
-            params = {"stone": [L, W], "shape": g.shape, "prongs": n,
+            params = {"stone": [L, W], "shape": g.shape, **claws,
                       "prong_style": "corner_v" if g.shape in ("princess", "asscher") else "round_claw",
                       "prong_d": rec.stones[i]["setting"].get("prong_d").value if "prong_d" in rec.stones[i]["setting"] else None,
                       "tip_above_girdle": float(np.mean(pt.get("tip_above_girdle", [0.6, 1.0]))),
@@ -1068,7 +1088,7 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                 params["gallery_rail"] = params["gallery_rail"] if int(hr) >= 1 else False  # ... over the foot rail
             elements.append(Element(sname, "head", "head.prong_4" if n == 4 else "head.prong_6", "heads", params, None,
                                     _surface("prongs"), list(G["heads"]["head.prong_4"]["hidden"]), dec,
-                                    covers=claw_covers(spec, hs, n, bool(params["gallery_rail"]))))
+                                    covers=claw_covers(spec, hs, claws, bool(params["gallery_rail"]))))
         footprint = (W + 2 * 0.5, L + 2 * 0.5)
         report.append({"element": sname, "photo": f"{g.shape} centre, {setting}" + (f", {g.prongs} prongs" if g.prongs else ""),
                        "sketch": (f"head top {fit.head.top_mm:.2f} above the finger (÷ scale {k_scale:.2f} = "

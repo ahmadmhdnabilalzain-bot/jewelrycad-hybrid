@@ -63,9 +63,11 @@ CUTS = {'round': (0.56, 0.15, 0.03, 0.431), 'oval': (0.55, 0.14, 0.03, 0.43), 'p
         'marquise': (0.55, 0.14, 0.03, 0.43), 'cushion': (0.60, 0.15, 0.03, 0.50),
         'princess': (0.70, 0.10, 0.03, 0.60), 'emerald': (0.65, 0.12, 0.03, 0.47),
         'asscher': (0.65, 0.12, 0.03, 0.47), 'radiant': (0.65, 0.12, 0.03, 0.49),
-        'baguette': (0.65, 0.10, 0.03, 0.45)}
+        'baguette': (0.65, 0.10, 0.03, 0.45), 'heart': (0.55, 0.14, 0.03, 0.43),
+        'trillion': (0.60, 0.10, 0.03, 0.27)}  # total 0.40 of the width (tr_depth_kd)
 LAYERS = [('Metal', (212, 175, 55)), ('Stones', (185, 225, 255)), ('Findings', (160, 160, 160)),
           ('Reference', (255, 90, 90)), ('Inlays', (20, 20, 20))]
+TRILLION_BOW = 0.10  # a trillion's sides swell by this share of their length
 CABOCHON_DOME = 0.4  # dome height / width of a cabochon gem body (engine/inlays.py CAB_DEPTH)
 
 
@@ -340,18 +342,25 @@ def metal_report(mesh, meta=None):
 # ---------------------------------------------------------------- gem solids
 
 def _outline(shape, L, W, n=64):
+    """The girdle outline, about n points, counter-clockwise, length along x."""
     t = np.linspace(0, 2 * np.pi, n, endpoint=False)
     c, s = np.cos(t), np.sin(t)
     if shape in ('round', 'oval'):
         return np.c_[L / 2 * c, W / 2 * s]
-    if shape == 'marquise':
-        return np.c_[L / 2 * c, W / 2 * s * np.abs(s) ** 0.5]
-    if shape == 'pear':  # round end at -x, point at +x
-        return np.c_[L / 2 * c, W / 2 * s * np.where(c > 0, np.abs(s) ** 0.5, 1)]
+    if shape in ('marquise', 'pear', 'heart'):  # the curve their seats are cut to (a second formula here left a 2:1
+        # pear 8 % in its own bezel); point at +x
+        import seats
+        return seats.stone_outline(shape, L, W, n)
     if shape == 'cushion':
         e = 2 / 4
         return np.c_[L / 2 * np.sign(c) * np.abs(c) ** e, W / 2 * np.sign(s) * np.abs(s) ** e]
-    k = {'emerald': 0.15 * W, 'princess': 0.02 * W}.get(shape, 0.0)  # corner chamfer
+    if shape == 'trillion':  # three bowed sides, a point at +x
+        u = np.linspace(0, 1, n // 3, endpoint=False)[:, None]
+        corner = [np.array([np.cos(a), np.sin(a)]) for a in (0, 2 * np.pi / 3, 4 * np.pi / 3)]
+        q = np.vstack([p0 * (1 - u) + p1 * u + (p0 + p1) * 4 * u * (1 - u) * TRILLION_BOW * math.sqrt(3)
+                       for p0, p1 in zip(corner, corner[1:] + corner[:1])])
+        return (q - (q.min(0) + q.max(0)) / 2) / np.ptp(q, axis=0) * [L, W]
+    k = {'emerald': 0.15, 'princess': 0.02, 'radiant': 0.10, 'asscher': 0.20}.get(shape, 0.0) * W  # corner chamfer
     a, b = L / 2, W / 2
     poly = np.array([(a, -b + k), (a, b - k), (a - k, b), (-a + k, b), (-a, b - k), (-a, -b + k),
                      (-a + k, -b), (a - k, -b)])
@@ -404,6 +413,7 @@ def gem_mesh(stone, n=64):
     L, W = stone.dims
     table, crown, girdle, pav = (f * W for f in CUTS.get(stone.shape, CUTS['round']))
     o = _outline(stone.shape, L, W, n)
+    n = len(o)
     z_t, z_g = girdle / 2 + crown, girdle / 2
     rings = [np.c_[o * table / W, np.full(n, z_t)], np.c_[o, np.full(n, z_g)], np.c_[o, np.full(n, -z_g)]]
     v = np.vstack(rings + [[(0, 0, z_t)], [(0, 0, -z_g - pav)]])
