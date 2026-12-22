@@ -17,4 +17,5 @@
 - **Minor:** piercings must read as clean round holes (remove the comb texture behind them); a band arc shows above the head (the photo has none: check ring pose and hoop height); the extra tab on the bottom edge goes; top-edge boss small and plain.
 - **Weak, not failing:** central knot strands thinner and wirier than the photo.
 - **Next step:** round 3 in this order: smooth corner knobs and remove the tab (cheap), slim frame, bold scrolls, massed beasts, arc. Look at `judging.pack` picture A (camera of sf48-154-10b) before asking readers.
-- **Running:** round 3, a helper of session 16.
+- **Round 3:** `ELEMENTS.md` (read from the photos only) is written and waits for a fresh reader's check; build from the corrected list, in the order above. `build.py` is unchanged since the round 2 sign-off (32.72 g / 29.43 g). Done needs a castable lightweight version too, or the tool's reason why none is safe.
+- **Running:** nothing.
