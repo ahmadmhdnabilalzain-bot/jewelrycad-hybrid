@@ -94,3 +94,18 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
 
 It refuses, with field and place: a field with under 0.35 mm of metal behind every seat, a `free` part that covers no skin,
 clicks off the skin, sizes not in the table. Crevices under 0.13 mm in the field are closed.
+
+### When a full coat still fails
+- **Too many stones** (`stones.count`): fillers also go on ground no lens sees. Rank the stones by the area the photo's camera
+  sees (rays from points on each crown against the metal), take out the least seen until the count is inside the reading's
+  error, and put the field's own metal back in their seats, cut free of the neighbours. Refilling 20 of 145 this way changed
+  0.2 % of the picture's pixels. Never change the reading instead. Cast the rays a few stones at a time: all in one call
+  took 10 GB.
+- **Judge a pavé recipe on the whole piece at the sheet's size.** One petal, large and alone, favoured bigger stones with bare
+  ground between; on the whole flower the same recipe lost the full look and was thrown away.
+- **Larger clicked sizes do not give more cover**: stones that meet shrink again, and at a quarter over the photo's size the
+  cover fell. Stay at the photo's sizes.
+- **Grey stones in the sheet** are mostly its light: `render/bench_look.py` shows a stone the same soft room as the gold. Do not
+  answer that with geometry.
+- **The centre gets lost in a coat** unless its girdle stands over the pavé and its claws are few; measure its width
+  against its cups on the photo.
