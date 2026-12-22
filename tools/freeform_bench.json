@@ -189,25 +189,29 @@
   "release": "bench-complex-v1",
   "asset": "CB17.glb",
   "kind": "earrings",
-  "size_mm": 55.0
+  "size_mm": 55.0,
+  "bodies": 2
  },
  "CB18": {
   "release": "bench-complex-v1",
   "asset": "CB18.glb",
   "kind": "earrings",
-  "size_mm": 55.0
+  "size_mm": 55.0,
+  "bodies": 2
  },
  "CB19": {
   "release": "gate-meshes",
   "asset": "CB19.glb",
   "kind": "earrings",
-  "size_mm": 35.0
+  "size_mm": 35.0,
+  "bodies": 2
  },
  "N6": {
   "release": "gate-meshes",
   "asset": "N6.glb",
   "kind": "earrings",
-  "size_mm": 20.0
+  "size_mm": 20.0,
+  "bodies": 2
  },
  "CB21": {
   "release": "bench-complex-v1",
