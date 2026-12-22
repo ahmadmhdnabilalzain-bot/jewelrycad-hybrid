@@ -42,7 +42,7 @@ import numpy as np
 
 from shank import PROFILE as S_PROFILE
 
-from cad import blend, categories, contour as K, coverage
+from cad import blend, categories, contour as K, coverage, reading_heads
 from cad.types import Assembly, Part, PlanGap, StonePlacement
 
 log = logging.getLogger("cad.plan")  # each element as its build starts: cad.isolate names a crash by the last one
@@ -1637,6 +1637,10 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
             continue
         elif tp == "head.dome_pave":
             continue  # built with its band (build_dome)
+        elif reading_heads.builder_of(tp):  # a head with its own designer and builder (cad.reading_heads)
+            asm.add(*reading_heads.builder_of(tp)(d, e, karat))
+            seated.add(e["name"])
+            report.append({"element": e["name"], "built": tp})
         elif tp in ("head.halo.gallery", "head.cluster.gallery"):
             continue  # the connection below carries the head (grammar.yaml joints)
         elif tp == "ornament.milgrain":

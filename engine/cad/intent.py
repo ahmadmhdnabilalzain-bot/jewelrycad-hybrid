@@ -41,6 +41,7 @@ import yaml
 import seat_rules as SR
 
 from cad import categories, coverage, rows as RW
+from cad import reading_heads
 from cad.types import PlanGap
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -990,6 +991,10 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
     top = None
     footprint = (0.0, 0.0)
 
+    drawn = reading_heads.design(hs, reading_heads.HeadContext(spec, rec, bandinfo, report))
+    if drawn is not None:  # a head with its own designer (cad.reading_heads); it stands on the band by itself
+        info = {"top": drawn.top, "footprint": drawn.footprint, "on_band": True, "dome_count": None}
+        return drawn.elements, drawn.joints, drawn.stones, info
     if centre is not None:
         i, g = centre
         L, W = stone_dims(rec, i, g)

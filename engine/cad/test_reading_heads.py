@@ -1,0 +1,91 @@
+"""Self-check of the heads a reading names (cad.reading_heads, brief 17): each builds in a whole ring and on a flat
+pendant plate, as one closed body with every stone seated and held, and castable. No network.
+
+    cd engine/cad && uv run python test_reading_heads.py
+"""
+import os
+import sys
+
+# first, before any other import: run from engine/cad, engine/cad/types.py would shadow the stdlib `types`
+sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != os.path.dirname(os.path.abspath(__file__))]
+
+import json
+import time
+import warnings
+from pathlib import Path
+
+ENGINE = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ENGINE.parent), str(ENGINE)]
+warnings.filterwarnings("ignore", category=RuntimeWarning)
+
+import manifold3d as m3d  # noqa: E402
+
+import design_spec as D  # noqa: E402
+import recommend as R  # noqa: E402
+from cad import intent as I  # noqa: E402
+from cad import plan, quality, reading_heads  # noqa: E402
+from cad.types import Assembly, Part  # noqa: E402
+
+READINGS = ENGINE.parent / "analysis" / "understanding" / "readings.json"
+US_SIZES = (4, 7, 12)
+PLATE_MM = 1.2       # the flat pendant plate a head is tried on
+PLATE_MARGIN_MM = 1.5
+
+# recorded ring reading -> the stones its finished piece holds
+RINGS = {"rg180": 7}
+
+
+def reading(key: str):
+    entry = json.loads(READINGS.read_text(encoding="utf-8"))["readings"][key]
+    return D.from_dict(entry.get("spec", entry))
+
+
+def check_solid(name: str, asm: Assembly, stones: int) -> str:
+    """One closed body, every stone seated and held, castable."""
+    mesh = asm.to_mesh()
+    assert mesh.is_watertight, f"{name}: the metal is not closed"
+    bodies = len(mesh.split(only_watertight=False))
+    assert bodies == 1, f"{name}: {bodies} bodies, one is cast"
+    held = quality.stone_checks(asm.union(), asm.stones(), expected=stones)
+    assert held["pass"] and held["stones"] == stones, f"{name}: {held['stones']} stones, {held['problems'][:6]}"
+    gauges = quality.gauge_check(mesh, "ring", 18)
+    assert gauges["pass"], f"{name}: castability {gauges}"
+    return f"{held['stones']} stones, {mesh.volume:.0f} mm3, castability {gauges['verdict']}"
+
+
+def whole_ring(key: str, us: int) -> str:
+    spec = reading(key)
+    it = I.design_intent(spec, None, us_size=us)
+    assert not it.missing, f"{key} US {us}: {it.missing}"
+    asm, _ = plan.build(it)
+    return check_solid(f"{key} US {us}", asm, RINGS[key])
+
+
+def on_plate(key: str) -> str:
+    """The same head on a flat plate, as a pendant carries it: no finger, no band."""
+    spec = reading(key)
+    spec.openwork = False  # the openwork of these readings is in the band's shoulders
+    rec = R.recommend(spec, us_size=7)
+    head = reading_heads.design(spec.head.style, reading_heads.HeadContext(spec, rec, {"r0": 0.0, "tt": PLATE_MM}, []))
+    d = {"elements": [], "stones": json.loads(json.dumps([vars(s) for s in head.stones]))}
+    across, along = (v / 2 + PLATE_MARGIN_MM for v in head.footprint)
+    plate = Part("plate", "gallery", m3d.Manifold.cube([2 * across, 2 * along, PLATE_MM]).translate([-across, -along, 0]))
+    asm = Assembly().add(plate)
+    for e in head.elements:
+        asm.add(*reading_heads.builder_of(e.template)(d, vars(e), 18))
+    return check_solid(f"{key} on a plate", asm, RINGS[key])
+
+
+def test_every_head_in_a_whole_ring_and_on_a_plate():
+    for key in RINGS:
+        for us in US_SIZES:
+            t = time.time()
+            print(f"  {key} US {us}: {whole_ring(key, us)} ({time.time() - t:.1f} s)")
+        print(f"  {key} on a plate: {on_plate(key)}")
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            fn()
+            print("ok", name)
