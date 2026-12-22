@@ -31,6 +31,7 @@ ORIGIN = (1578, 1860)    # px: the big butterfly's body
 PLATE = 1.35             # plate under the pavé: a 1.1 stone's cone and light hole with metal round them
 RIM = {'big': 0.55, 'small_right': 0.32, 'small_left': 0.32}   # width of the raised gold rim round every wing
 RIM_UP = 0.5
+PLATED = (-0.15, 1.5)   # z of the region round a pavé field that is rhodium plated: seats, beads, the field's skin
 EYE = {'id': 39 * MM, 'wire': 26 * MM}       # the two top eyes, read on the photo (39 px hole, 91 px outside)
 LOOP = {'id': 0.9, 'wire': 0.7}              # where a drop chain is joined: a soldered ring
 
@@ -158,7 +159,7 @@ def rimmed_plate(whole: m3d.CrossSection, rim_w: float) -> m3d.Manifold:
 
 
 def pave_wing(outline: np.ndarray, d: float, rim_w: float):
-    """One wing: rimmed plate and pavé. Returns (metal before cuts, seat cutters, beads, stone middles)."""
+    """One wing: rimmed plate and pavé. Returns (metal before cuts, seat cutters, beads, stone middles, plated region)."""
     whole = section(outline)
     inner = whole.offset(-rim_w, m3d.JoinType.Round, 2.0, 128)
     at = stone_places(inner, d)
@@ -172,7 +173,8 @@ def pave_wing(outline: np.ndarray, d: float, rim_w: float):
              for q in bead_places(at, inner, d)]
     z = zs + heads.girdle_z('round', d) + heads.proportions('round', d)['girdle'] / 2
     return (rimmed_plate(whole, rim_w), [cutter.translate([float(x), float(y), zs]) for x, y in at], beads,
-            [(float(x), float(y), float(z)) for x, y in at])
+            [(float(x), float(y), float(z)) for x, y in at],
+            m3d.Manifold.extrude(inner, PLATED[1] - PLATED[0]).translate([0, 0, PLATED[0]]))
 
 
 def ring(spec: dict, at_px) -> m3d.Manifold:
@@ -190,23 +192,22 @@ def body(a, b, w: float) -> m3d.Manifold:
                     m3d.Manifold.batch_hull(low + [balls[0], balls[2]])])
 
 
-def butterfly(name: str, outlines: list, eyes: list) -> tuple[m3d.Manifold, list]:
-    """One casting: its wings, body and rings; seats cut, then beads, then the light under them."""
+def butterfly(name: str, outlines: list, eyes: list) -> tuple[m3d.Manifold, list, m3d.Manifold]:
+    """One casting: its wings, body and rings; seats cut, then the beads over the girdles (set after casting). Returns it with its
+    stones and the region of its pavé fields that is rhodium plated (the body and rings stay rose)."""
     d = STONE[name]
     wings = [pave_wing(smooth(mm(o)), d, RIM[name]) for o in outlines]
-    metal = K.union([w[0] for w in wings] + [body(*s) for s in BODIES[name]]
-                    + [ring(EYE, p) for p in eyes] + [ring(LOOP, p) for p in LOOPS[name]])
+    trim = K.union([body(*s) for s in BODIES[name]] + [ring(EYE, p) for p in eyes] + [ring(LOOP, p) for p in LOOPS[name]])
+    metal = K.union([w[0] for w in wings] + [trim])
     cutters = [c for w in wings for c in w[1]]
     metal = metal - K.union(cutters) + K.union([b for w in wings for b in w[2]])
     stones = [p for w in wings for p in w[3]]
     zs = heads.pave_seat(d)[0]
-    gem = heads.gem_solid('round', d, d).translate([0, 0, zs + heads.girdle_z('round', d)])
-    metal = metal - K.union([gem.translate([x, y, 0]) for x, y, _ in stones])   # beads as set over the girdles
     pieces = sorted(metal.simplify(0.0004).decompose(), key=lambda m: m.volume(), reverse=True)
     if len(pieces) > 1 and pieces[1].volume() > 0.02:
         raise ValueError(f'H5 {name}: the casting falls apart, second body {pieces[1].volume():.3f} mm3')
     gems = [export.Stone('round', (d,), p, (0.0, 0.0, 1.0), 'pave', (1.0, 0.0, 0.0)) for p in stones]
-    return pieces[0], gems
+    return pieces[0], gems, K.union([w[4] for w in wings]) - trim
 
 
 def build_cast():
@@ -214,7 +215,8 @@ def build_cast():
     parts = [butterfly('big', [BIG_LEFT, mirrored], EYES), butterfly('small_right', SMALL_RIGHT, []),
              butterfly('small_left', SMALL_LEFT, [])]
     metal = m3d.Manifold.compose([p[0] for p in parts])
-    return seats.manifold_to_trimesh(metal), [g for p in parts for g in p[1]]
+    plated = tuple(('rhodium', seats.manifold_to_trimesh(p[2])) for p in parts)
+    return seats.manifold_to_trimesh(metal), [g for p in parts for g in p[1]], plated
 
 
 def photo_camera() -> camera.Camera:
@@ -242,9 +244,9 @@ def chain() -> list[tuple[str, trimesh.Trimesh]]:
 
 def build(photo) -> Piece:
     """The exam's contract: everything is read on the photo already, so `photo` only names what it came from."""
-    metal, gems = build_cast()
+    metal, gems, plated = build_cast()
     order = checklist.Order('necklace', '18k', 'rose', bodies=3, design='H5')
-    return Piece(metal, gems, order, photo_camera(), [ReadStones('accent', 'round', SEEN, STONE['big'])], tuple(chain()))
+    return Piece(metal, gems, order, photo_camera(), [ReadStones('accent', 'round', SEEN, STONE['big'])], tuple(chain()), plated=plated)
 
 
 def main(photo: str, out: str) -> int:
@@ -260,10 +262,8 @@ def main(photo: str, out: str) -> int:
     over = look.outline(photo, piece.camera, shown, width=1500)
     over['image'].save(out / 'outline.png')
     print('outline', over['overlap'])
-    gems = [export.gem_mesh(g) for g in piece.stones]
-    views = look.render(shown, gems, piece.camera, out / 'views', 'rose', views=('photo',), size=1800)
-    views |= look.render(piece.metal, gems, piece.camera, out / 'views', 'rose', views=look.VIEWS[1:])
-    look.sheet(photo, views).save(out / 'sheet.png')
+    sheet, _ = look.beside_photo(photo, piece, out / 'views', size=1800)
+    sheet.save(out / 'sheet.png')
     both = versions.two_versions(piece, out / 'versions')    # standard and lightweight, weights and machines
     print('standard', both['standard']['weight'], '| lightweight', both['lightweight'] or both['lightweight_reason'])
     return 0 if rep['castable'] else 1

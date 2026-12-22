@@ -72,12 +72,12 @@ def assembly_failures(order: Order, assembly) -> list[str]:
 
 
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
-             assembly=None, fills=(), remarks=()) -> dict:
+             assembly=None, fills=(), remarks=(), plated=()) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO (None:
     the stones as built, which cannot find a stone that was left out, so the report says so). findings: bought parts in
     place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
     and how they hold each other (cad.bracelets.model.Piece); `metal` is its parts together. fills: bench.finish.
-    remarks: lines for the bench on the spec sheet."""
+    remarks: lines for the bench on the spec sheet. plated: Piece.plated, told to the factory on that sheet too."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
@@ -95,8 +95,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     elif stones:
         meta['notes'] = (factory_notes.standard_casting(karat, order.colour, True) + '. Steps: '
                          + ' > '.join(plan['steps']))
-    if remarks:
-        meta['warnings'] = list(remarks)
+    told = [*remarks, *finish.plating_lines(plated)]
+    if told:
+        meta['warnings'] = told
     files = export.deliver(out_dir, metal, list(stones), meta, findings=list(findings),
                            inlays=finish.fill_table(fills))
     grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
@@ -114,6 +115,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills)
     if order.kind == 'pendant':
         failing += check_bail(trimesh.load(files['stl']), order.bail)
+    made_by = machines.table(metal, order, field)
+    failing += machines.no_route(made_by)
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
@@ -124,6 +127,6 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),
            'stone_plan': {k: v for k, v in plan.items() if k != 'casting'},
            'files': {k: str(v) for k, v in files.items() if isinstance(v, (str, Path))}}
-    rep['machines'] = machines.table(metal, order, field)       # advice per machine: `castable` does not depend on it
+    rep['machines'] = made_by
     (out_dir / 'sign_off.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
     return rep
