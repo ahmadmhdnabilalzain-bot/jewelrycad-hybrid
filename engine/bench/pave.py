@@ -763,16 +763,20 @@ def _grains(skin: _Skin, laid: _Seats, beads: _Beads, edge_mm: float, round_ston
         room[girdle[:, min(2, girdle.shape[1] - 1)] > GRAIN_REACH_MM] = 0
     raised = [(p, s) for p, s in zip(beads.p, beads.size)]
     first = len(raised)
+    wide = room.copy()                                  # mm to the nearest girdle, outline, bead or grain
+    for p, s in raised:
+        wide = np.minimum(wide, np.linalg.norm(q - p, axis=1) - s / 2 - clear)
     for size in ROUND_SIZES if round_stones else GRAIN_SIZES:
         free = 2 * room >= size
         for p, s in raised:
             free &= _stands_by(np.linalg.norm(q - p, axis=1), (size + s) / 2, round_stones)
         while free.any():
             # round the stones: as near to a girdle as it may; else the widest place first
-            wide = np.minimum(room, np.min([np.linalg.norm(q - p, axis=1) - s / 2 - clear for p, s in raised], axis=0))
             best = int(np.where(free, girdle[:, 0] if round_stones else -wide, np.inf).argmin())
             raised.append((q[best], size))
-            free &= _stands_by(np.linalg.norm(q - q[best], axis=1), size, round_stones)
+            apart = np.linalg.norm(q - q[best], axis=1)
+            wide = np.minimum(wide, apart - size / 2 - clear)
+            free &= _stands_by(apart, size, round_stones)
     at = np.array([p for p, _ in raised[first:]]).reshape(-1, 3)
     return at, skin.normal(at) if len(at) else at, np.array([s for _, s in raised[first:]])
 
