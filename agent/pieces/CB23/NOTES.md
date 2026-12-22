@@ -28,3 +28,44 @@ Not done or not proven:
 - How the bracelet lies on a wrist was not simulated: the hinge axes lie on the circle, that is all.
 - No file has been printed or cast.
 - bench.versions.two_versions was killed for memory in one process (cgroup, 9 GB) after the standard sign-off; the two steps were run separately.
+
+## Next (2026-12-22 20:10 UTC)
+This section replaces items 3, 8 and the list of differences above, which describe the first build (49.9 g).
+
+**Tally on the judge card (agent/JUDGE.md): 0 of 3**, twice. Round 1 (38.0 g) and round 2 (38.3 g) are both signed
+**castable**; round 2: 4 printers and 10 casting machines say yes, thinnest wire 0.33 mm, one feeder-mass warning on the
+clasp box. No lightweight: "no lighter safe option than recommended".
+
+**Readers named (main, WRONG):** the loop's opening from the photo's camera (3 of 3 both rounds); band too wide (2 of 3, then
+1 of 3); stones spaced apart (2 of 3, then only weak). Weak: claws, a ribbed clasp too bold, far side's open lattice.
+
+**Now:** 125 stones in 25 clusters, length 180; rounds 4.1 and 2.8, marquise 5.9 x 3.1; clasp reeded, shallow. Camera (805 px
+photo): turn (0.1486, 0.0784, 0.8093), distance 904.8 mm, 12.00 px/mm, centre (412.8, 406.9); the loop lies as an oval of
+long/short 1.417 in the photo. Band at mid-length: claw tip to claw tip 134.8 px against 134.6 in the photo.
+
+**Tried, did not work:** matching "the white opening". The photo's cut-out encloses no background between the strands: what
+fills it is the far strand's inner face, soft with depth of field, and readers take it for white. Ratios of the outer
+envelope within 5 % did not show the fault either. Region-between-strands IoU went .69, .74, .79 over three builds.
+
+**Running:** one more geometry round (far strand calmer and narrower as seen, clasp flatter); depth of field for the bench's
+pictures (`bench/lens.py`, on this branch, unfinished).
+
+**Next step:** judge the new build through the photo's lens (`judging.pack(.., fit_lens=True)`). If two rounds bring no gain,
+stop and report.
+
+**Trap:** `bench.piece.as_photographed` gives stones to the neighbouring link on this piece (6 to 8 stones, up to 1.1 mm);
+pose each stone with its own link before any picture that is judged.
+
+**21:00 UTC:** third geometry build, 45.1 g (link backs closed; +7 g), not judged; sign-off queued. Far/near fine detail:
+photo 0.13, build 0.94; blurring the render 2 px (measurement only) matches the photo's far strand. Region IoU 0.81, band
+width and loop length within 0.2 %. To be judged through the lens.
+
+**21:03 UTC:** nothing new judged. Running: CB04 full sign-off of the rebuilt-plate build, then CB23's; the mane and band
+re-carving (CB04); the depth-of-field work (its newest edits are not on this branch yet). From the coordinator: record each
+card verdict with `bench.judging.record`; done = card pass and a castable lightweight version, or the tool's reason.
+
+**21:35 UTC:** third geometry build signed off: castable, 45.1 g metal cast, 6.7 g stones, printers and casters say yes. Not
+judged (waiting for the depth of field). Lightweight run started. **Next:** judge through the fitted lens; it is 7 g heavier
+than the build before (closed link backs), so give that back if the readers gain nothing from it.
+
+**Lightweight, third build:** the tool says "no lighter safe option than recommended" (285 s).
