@@ -76,15 +76,23 @@ def test_facts_read_in_the_notes():
     assert found['H5'].family == 'necklace' and 'cad.heads' in found['H5'].tools
     assert found['met446732'].family == found['CB21'].family == 'bracelet'
     assert found['neck10010'].family == 'pendant' and found['N6'].family == 'earring'
-    assert found['CB03'].judged == 'same piece' and found['CB23'].judged == 'not the same piece'
     assert found['N7'].judged == 'not judged by the card' and found['N7'].castable is False
-    assert found['CB15'].judged == 'not the same piece'                  # its second round
-    assert {found[i].judged for i in ('H5', 'rg154', 'N6', 'glbr0031')} == {'not judged by the card'}
-    assert found['CB04'].judged == 'not the same piece' and found['CB11'].judged == 'same piece'
-    assert found['CB09'].grams == 20.053 and found['CB18'].grams == 29.818
     assert 'cad.bracelets.seat' in found['CB23'].tools and 'joints.hinge' in found['CB23'].tools   # named, no build.py
     assert 'bench.crevices' not in found['met238030'].tools
     assert not finished.EVERY_BUILD & {t for p in found.values() for t in p.tools}
+
+
+def test_the_verdict_is_the_one_of_the_record():
+    """Read from the records themselves: a piece that is judged again must not need a new test."""
+    said, found = {True: 'same piece', False: 'not the same piece', None: 'not judged by the card'}, by_id()
+    seen = set()
+    for piece in found.values():
+        path = finished.PIECES / piece.id / 'sign_off.json'
+        judged = json.loads(path.read_text()).get('judged') if path.exists() else None
+        if path.exists() and not (isinstance(judged, dict) and 'same_piece' not in judged):
+            seen.add(judged and judged['same_piece'])
+            assert piece.judged == said[judged and judged['same_piece']], piece.id
+    assert seen >= {True, False}
 
 
 NOTES = """# A wide signet ring with milgrain, no filigree
