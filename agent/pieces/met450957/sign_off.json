@@ -508,5 +508,55 @@
   ]
  },
  "lightweight": null,
- "lightweight_reason": "the lighter metal (open_back) fails the sign-off: overlap: 0.061 mm3 (limit 0.02 mm3; one closed shell per cast part (engine_defaults.yaml)) at (-11.33, -5.01, 7.05): shells overlap or are inside out: the metal must be one union"
+ "lightweight_reason": "the lighter metal (open_back) fails the sign-off: overlap: 0.061 mm3 (limit 0.02 mm3; one closed shell per cast part (engine_defaults.yaml)) at (-11.33, -5.01, 7.05): shells overlap or are inside out: the metal must be one union",
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2026-12-22",
+  "round": 3,
+  "yes": 1,
+  "of": 3,
+  "same_piece": false,
+  "wrong": [
+   [
+    "top and bottom X motifs (WRONG, main)",
+    "left and right curled motifs (WRONG, main)",
+    "pierced round holes of the centre (WRONG, main)",
+    "central crossing leaves (WRONG, main)",
+    "sculpted beast heads (WRONG, main)"
+   ],
+   [
+    "central interlaced openwork (WRONG, main)",
+    "left and right hooked motifs (WRONG, main)"
+   ],
+   [
+    "small pierced holes (WRONG, minor)"
+   ]
+  ],
+  "weak": [
+   [
+    "six corner knobs (WEAK, minor)",
+    "engraved foliate scrolls (WEAK, main)"
+   ],
+   [
+    "six corner knobs (WEAK, main)",
+    "top-edge boss (WEAK, minor)",
+    "engraved foliate scrolls (WEAK, main)",
+    "X lattices (WEAK, main)",
+    "small round piercings (WEAK, minor)",
+    "sculpted beast shoulders (WEAK, main)"
+   ],
+   [
+    "six corner knobs (WEAK, main)",
+    "engraved scroll border (WEAK, main)",
+    "central strapwork knot (WEAK, main)",
+    "sculpted animal shoulders (WEAK, main)",
+    "top edge ornament (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "rebuild the openwork centre: chunky X, short hooked C shapes among many small round holes, curled engraved leaves.",
+   "the central openwork: compact engraved interlace, thick open U hooks, smaller openings.",
+   "openwork: many round holes in all four lobes, engraved curls on knot and slanted side loops."
+  ]
+ }
 }

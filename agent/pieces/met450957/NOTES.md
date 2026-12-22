@@ -9,10 +9,11 @@
 9. Also: beast heads simpler than the photo; U hooks flatter; chasing shallow; polished, not worn.
 10. Round 3 is not judged: no 'judged' entry in sign_off.json; next is agent/JUDGE.md with 3 fresh readers.
 
-## Next (after round 3 was built, 2026-12-22)
+## Next (after the round 3 judging, 2026-12-22)
 
-- Round 2 judging: 0 of 3. Round 3 did the five fixes from the corrected ELEMENTS.md (domes, slim frame, outlined scrolls, massed serpents, clean piercings, no arc). Not yet judged.
-- Tried and failed: liners cut to start at 47 degrees (band.closed and band.thickness failed; back to 22). A camera edit once truncated build.py (restored).
-- Weakest: scrolls. Next step: widen the field curls (UPPER_FIELD / LOWER_FIELD radii x1.4, LEAF_HALF .52) and judge in pack.py picture C.
-- Lightweight: fix the 0.061 mm3 overlap at (-11.33, -5.01, 7.05) of the open_back metal (scratchpad met2/light.py reproduces it from the standard STL).
-- Running: nothing.
+- **Last tally** (round 3, `agent/JUDGE.md`): 1 of 3 (round 2: 0 of 3). Standard signed castable, 31.42 g, 30.3 x 23.7 x 27.1 mm. Pictures for the readers were rendered at a coarser step from the same geometry.
+- **Main WRONG, 2 of 3:** the centre openwork. Wanted: thick open U hooks with engraving (not closed smooth loops), a compact engraved interlace with curls at the middle (not thin wire and grid hatching), smaller openings, many more clean round holes. One reader: chunky X without the thin almond loops, and beast heads that read as heads.
+- **Weak:** scrolls (sparser, plainer than the photo); corner knobs (balls on necks, stand too far off: seat them into the plate).
+- **Lightweight:** none yet: 0.061 mm3 overlap at (-11.33, -5.01, 7.05) of the open_back metal; the run from the delivered STL failed elsewhere (0.47 mm3). A mesh fault to fix, not a safety finding.
+- **Next step:** describe the centre alone from enlarged photo crops, have a fresh reader check it, then rebuild it; seat the knobs; fix the lightweight overlap.
+- **Running:** round 4, a helper of session 16.
