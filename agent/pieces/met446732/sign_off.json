@@ -331,5 +331,15 @@
     "stone_in_place": "no source"
    }
   }
+ },
+ "judged": {
+  "same_piece": true,
+  "yes": 3,
+  "of": 3,
+  "main_wrong": [],
+  "minor_wrong": [
+   "mouth corner beside the hinge pin: hollow socket with a bead, not a solid rounded knob (3 of 3 readers)"
+  ],
+  "by": "agent/JUDGE.md card, three fresh readers"
  }
 }
