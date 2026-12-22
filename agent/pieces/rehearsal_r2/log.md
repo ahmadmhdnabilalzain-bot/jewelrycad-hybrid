@@ -19,3 +19,5 @@
 - min 12: `exact_cells` stops at two webs on the collar's side and only names points: spared two 0.9 mm balls there by hand.
 - min 13: trial build without the perch: 4 closed bodies, 168 fills, 55 s. The perch agent is still at work.
 - min 14: all parts in; perch agent named: stripe cells on a rod, flat fan slab, oblique tube end, turned pearl: by hand.
+- min 1: step "camera": square on, scale from the ordered 73 mm (bench.flat_camera.camera_from_length).
+- min 14: step "built": all four part modules in one build.
