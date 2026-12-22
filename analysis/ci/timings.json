@@ -20,7 +20,6 @@
   "engine/test_bar_ring.py": 107,
   "engine/test_bench_patterns.py": 50,
   "engine/test_bench_pierced.py": 6,
-  "engine/test_gem_box.py": 4,
   "engine/test_bilateral_blocks.py": 60,
   "engine/test_bracelet.py": 28,
   "engine/test_bypass.py": 13,

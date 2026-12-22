@@ -18,6 +18,7 @@ What is measured, and the verify check each result counts under (Result.group):
     ring_id       ring.size         largest circle that fits through the hole over the full width, against the order;
                                     a two-finger ring (Expected.second_diameter_mm) has each of its two holes measured,
                                     and its band checks too (`.finger2` names the second, the +X one)
+    ring_id       earring.length    a drop's height, a hoop's outer diameter, against the order or the wearable range
     castability   band.closed       metal at every angle round the finger (an open shank must be declared)
                   band.thickness    the band's radial thickness at every degree: the thinnest place, not a median
                   band.width        the band's width there, at half its thickness
@@ -54,6 +55,7 @@ import bracelet as BR  # noqa: E402
 import castability as CA  # noqa: E402
 import export as E  # noqa: E402
 import factory_notes as FN  # noqa: E402
+import findings as F  # noqa: E402
 import mesh_rays as MR  # noqa: E402
 import shank as S  # noqa: E402
 import weight as W  # noqa: E402
@@ -63,6 +65,17 @@ GROUPS = ('watertight', 'ring_id', 'castability', 'weight', 'stone_seats')
 
 ID_TOL_MM = 0.05            # PLAN §2 step 7: ring size +-0.05 mm
 LENGTH_TOL_MM = math.pi * 0.5  # a bracelet's length or a bangle's inside: cad.bracelets.check.SIZE_TOL on a diameter
+EARRING_TOL_MM = 0.5  # an ordered drop or hoop: the same tolerance on a diameter as a bangle's (LENGTH_TOL_MM / pi)
+EARRING_MAX_MM = 90.0  # other_sizes.csv earring_drop_jaw 70-90 mm; no source for anything longer
+EARRING_EYE_MM = F.RULES['drop_eye'][0] + 2 * F.RULES['drop_eye'][1]  # a drop's cast top eye, outside
+# piece type -> (comfortable from, to, smallest that can be worn) in mm; first prefix that matches wins
+EARRING_MM = {
+    # taxonomy earring.huggie: inside 6.5-15, + 2 x tube 2-4; the smallest sold is 6 inside = 8 outside (huggie_id_range)
+    'earring.huggie': (8.0, 23.0, 8.0),
+    'earring.hoop': (12.0, 60.0, 8.0),    # taxonomy earring.hoop: outer diameter, small 12 to large 60
+    'earring.drop': (15.0, 60.0, 0.0),    # other_sizes.csv earring_drop_small 15-45, earring_drop_comfort 40-60
+    'earring.chandelier': (15.0, 60.0, 0.0),
+}
 BANGLE_SECTORS = 360  # directions the inside of a bangle is measured in
 OVERLAP_MM3 = 0.02          # two rays' worth of doubled metal: above the lattice's own noise (0 on a clean solid)
 VOLUME_REL = 0.002          # STL against 3DM: the same mesh written twice (float32 in the STL)
@@ -70,7 +83,6 @@ BBOX_MM = 0.01
 CLAIM_REL, CLAIM_G = 0.01, 0.02     # the quoted grams are rounded to 0.01 g
 INTENT_REL = 0.15           # delivered volume against the builder's intent (JUDGE-19)
 GEM_BBOX_MM = 0.05          # a gem in the 3DM against its place in the manifest (a round gem's B-Rep is exact)
-GEM_SAMPLES = 129           # points each way on a gem's surface for its box: within 4 um of the exact one
 HEAD_HALF_DEG = 35.0        # the sector under the head: the band may narrow there
 HEAD_BAND = {'warn': 0.90, 'fail': 0.60}      # CONVENTIONS §2: 0.9 under the head; openwork rails 0.6
 RAIL_BAND = {'warn': 0.60, 'fail': 0.51}      # CONVENTIONS §2: openwork rails 0.6; less castability.PROVEN_MARGIN
@@ -110,7 +122,8 @@ class Expected:
     cast_in_place: bool | None = None            # stones cast with the metal; None = as the manifest marks them
     scale: float = 1.0                           # shrink factor written into the STL
     bangle: bool = False                         # a rigid bracelet: its inside size is measured on the metal
-    length_mm: float | None = None               # a bracelet's ordered length; a bangle's: around the hand
+    length_mm: float | None = None               # a bracelet's ordered length; a bangle's: around the hand; an earring's
+    piece_type: str | None = None                # the reading's type ('earring.hoop'): which earring limits apply
     built_length_mm: float | None = None         # the builder's measured length of a flexible bracelet, clasp included
 
 
@@ -216,18 +229,18 @@ def read_3dm(path) -> ThreeDM:
 
 
 def _gem_box(g) -> np.ndarray:
-    """(min, max) of a gem in the 3DM. A B-Rep is measured on its surfaces: rhino3dm's bounding boxes, the tight one
-    too, hold a tilted surface of revolution up to 0.18 mm too wide."""
-    import rhino3dm
-    if not isinstance(g, rhino3dm.Brep):
-        b = g.GetTightBoundingBox()
-        return np.array([[b.Min.X, b.Min.Y, b.Min.Z], [b.Max.X, b.Max.Y, b.Max.Z]])
-    points = []
-    for face in g.Faces:
-        surface = face.UnderlyingSurface()
-        u, v = (np.linspace(d.T0, d.T1, GEM_SAMPLES) for d in (surface.Domain(0), surface.Domain(1)))
-        points += [(p.X, p.Y, p.Z) for p in (surface.PointAt(float(a), float(c)) for a in u for c in v)]
-    return np.array([np.min(points, axis=0), np.max(points, axis=0)])
+    """A gem's box, from points on its own skin: rhino3dm's boxes of a revolved B-Rep hold control points (the tight one
+    too, 0.17 mm too large for a 2 mm stone tilted two ways)."""
+    if hasattr(g, 'Vertices') and not hasattr(g, 'Surfaces'):
+        pts = [(p.X, p.Y, p.Z) for p in g.Vertices]
+    else:
+        pts = []
+        for i in range(len(g.Surfaces)):
+            s = g.Surfaces[i]
+            u, v = (np.linspace(d.T0, d.T1, n) for d, n in ((s.Domain(0), 257), (s.Domain(1), 17)))
+            pts += [(p.X, p.Y, p.Z) for p in (s.PointAt(a, b) for a in u for b in v)]
+    pts = np.array(pts)
+    return np.stack([pts.min(0), pts.max(0)])
 
 
 def _from_rhino(g) -> trimesh.Trimesh:
@@ -243,6 +256,7 @@ def _from_rhino(g) -> trimesh.Trimesh:
 class Shells:
     volume: np.ndarray      # signed, per connected shell
     centre: np.ndarray
+    size: np.ndarray        # x, y, z extents, per connected shell
 
     @classmethod
     def of(cls, m: trimesh.Trimesh) -> 'Shells':
@@ -257,7 +271,10 @@ class Shells:
         t0 = t - np.asarray(m.vertices).mean(0)     # volumes about the middle: no cancellation of large terms
         vol = np.bincount(k, np.einsum('ij,ij->i', t0[:, 0], np.cross(t0[:, 1], t0[:, 2])) / 6)
         cnt = np.bincount(k)
-        return cls(vol, np.column_stack([np.bincount(k, t[:, :, i].mean(1)) / cnt for i in range(3)]))
+        lo, hi = np.full((len(cnt), 3), np.inf), np.full((len(cnt), 3), -np.inf)
+        np.minimum.at(lo, k, t.min(1))
+        np.maximum.at(hi, k, t.max(1))
+        return cls(vol, np.column_stack([np.bincount(k, t[:, :, i].mean(1)) / cnt for i in range(3)]), hi - lo)
 
     @property
     def bodies(self) -> int:
@@ -489,6 +506,49 @@ def check_bracelet_size(metal: trimesh.Trimesh, expected: Expected) -> list[Resu
                    '', f'{err:+.2f} mm off')]
 
 
+def check_earring_length(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
+    """The cast length of a drop (its height as it hangs, +Y) or the outer diameter of a hoop: the ordered one, else
+    what can be worn. The bought ear wire (16-20 mm above a drop) is not in the files and not in the number."""
+    kind, name = expected.piece_type or '', 'earring.length'
+    limits = next((v for k, v in EARRING_MM.items() if kind.startswith(k)), None)
+    if kind and limits is None:     # a stud, climber or cuff has no hanging length
+        return []
+    sh = Shells.of(metal)
+    size = sh.size[sh.volume > 0]
+    if len(size) > 2:   # a jointed drop is laid out flat in its castings: no file shows it hanging
+        return [Result(name, 'ring_id', WARN, reason=f'{len(size)} castings laid out flat: measure the assembled length '
+                                                     'at the bench')]
+    hoop = kind.startswith(('earring.hoop', 'earring.huggie'))
+    each = size[:, :2].max(1) if hoop else size[:, 1]
+    if expected.length_mm is not None:
+        return [_ordered_earring(name, each, expected.length_mm, 0.0 if hoop else EARRING_EYE_MM)]
+    got = float(each.max())
+    if got > EARRING_MAX_MM:
+        return [Result(name, 'ring_id', FAIL, got, EARRING_MAX_MM, 'mm', 'other_sizes.csv earring_drop_jaw', '',
+                       'longer than any earring we have a source for')]
+    if limits is None:
+        return [Result(name, 'ring_id', WARN, got, EARRING_MAX_MM, 'mm', 'other_sizes.csv earring_drop_jaw', '',
+                       'the kind of earring was not declared: held to the longest limit only')]
+    lo, hi, smallest = limits
+    if float(each.min()) < smallest:
+        return [Result(name, 'ring_id', FAIL, float(each.min()), smallest, 'mm', 'earring_findings.csv huggie_id_range',
+                       '', 'too small to go round an ear lobe')]
+    worst = float(each.min()) if each.min() < lo else got
+    ok = lo <= worst <= hi
+    return [Result(name, 'ring_id', PASS if ok else WARN, worst, hi if worst >= lo else lo, 'mm',
+                   'taxonomy.yaml, other_sizes.csv', '', '' if ok else f'outside the usual {lo:g}-{hi:g} mm of {kind}')]
+
+
+def _ordered_earring(name: str, each: np.ndarray, ordered: float, eye: float) -> Result:
+    """Both earrings of the pair against the order; a drop's may be longer by its cast top eye (an ordered size is the
+    body's, cad.pendant_size)."""
+    over = np.maximum(each - ordered - eye, 0.0) - np.maximum(ordered - each, 0.0)
+    i = int(np.argmax(np.abs(over)))
+    return Result(name, 'ring_id', PASS if abs(over[i]) <= EARRING_TOL_MM else FAIL, float(each[i]), ordered, 'mm',
+                  f'the order, +-{EARRING_TOL_MM} mm' + (f' and up to {eye:.1f} mm of top eye' if eye else ''), '',
+                  f'{each[i] - ordered:+.2f} mm off')
+
+
 def _band_section(band: Band, expected: Expected) -> list[Result]:
     t, w = band.per_angle, band.width
     gap = t <= 0
@@ -663,6 +723,8 @@ def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) 
         out += check_band(metal, expected)
     elif expected.category == 'bracelet':
         out += check_bracelet_size(metal, expected)
+    elif expected.category == 'earring':
+        out += check_earring_length(metal, expected)
     out += check_weight(float(Shells.of(metal).volume.sum()), expected)
     return out + check_stones(metal, stones, expected.stones)
 

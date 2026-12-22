@@ -96,6 +96,19 @@ def _square_to(xyz: np.ndarray, normal: np.ndarray, name: str) -> np.ndarray:
     return up / size
 
 
+def layered(name: str, corners, width: float, height: float, over: float, crown: float, closed: bool = False,
+            drop: float = 0.0) -> list[Wire]:
+    """A rounded wire (width x height) with a narrower one, `over` wide, lying on it: its round top stands `crown` over the
+    wire below, so a line of shadow runs along both sides. The highest point lies `drop` under the chart. Each side
+    between two corners is a wire of its own: a lattice keeps its corners, one long wire would round them."""
+    p = np.asarray(corners, float)
+    ends = np.vstack([p, p[:1]]) if closed else p
+    tall = 2 * crown + 0.1                       # the upper wire's middle lies just inside the lower one
+    return [Wire(f'{name} {i} {part}', (a, b), w, h, lift - drop, 0.0)
+            for i, (a, b) in enumerate(zip(ends[:-1], ends[1:]))
+            for part, w, h, lift in (('under', width, height, -crown - height / 2), ('over', over, tall, -tall / 2))]
+
+
 @dataclass(frozen=True)
 class RingBand:
     """A plain band: width and thickness at the head and at the back (mm), rounded outside edges."""
@@ -261,6 +274,11 @@ def solid(chart, wires, base=None, fillet: float = 0.12, step: float = 0.05) -> 
 
 
 def surface(field: np.ndarray, lo, step: float, names=()) -> trimesh.Trimesh:
+    """The skin of a distance field as ONE closed body, or it raises."""
+    return one_body(skin(field, lo, step), names)
+
+
+def skin(field: np.ndarray, lo, step: float) -> trimesh.Trimesh:
     """The closed skin where a distance field is zero; `lo` is the place of its first grid point."""
     from skimage.measure import marching_cubes
     tiny = 1e-3 * step
@@ -269,7 +287,7 @@ def surface(field: np.ndarray, lo, step: float, names=()) -> trimesh.Trimesh:
     m = trimesh.Trimesh(v + lo, f[:, ::-1], process=False)
     if m.volume < 0:
         m.invert()
-    return one_body(m, names)
+    return m
 
 
 def _bodies(m: trimesh.Trimesh) -> list[tuple[float, np.ndarray]]:

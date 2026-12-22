@@ -121,10 +121,10 @@ class Job:
         content = [picture(Image.open(self.folder / 'photo.png').convert('RGB')),
                    {'type': 'text', 'text': handbook.order_text(self.order)}]
         if self.state['talk'] > 1:
-            notes = self.shop._mine('notes.md')
+            notes = self.bench / 'notes.md'
             files = sorted(self.shop._stamps())[:200]
             content.append({'type': 'text', 'text': AGAIN.format(
-                files=', '.join(files), notes=notes.read_text(encoding='utf-8') if notes.is_file() else '(none)')})
+                files=', '.join(files), notes=notes.read_text(encoding='utf-8') if notes.is_file() and not notes.is_symlink() else '(none)')})
         return content
 
     def _answers(self, content: list[dict]) -> list[dict]:
@@ -203,7 +203,7 @@ class Job:
         return True
 
 
-ORDER_FIELDS = ('kind', 'karat', 'colour', 'inner_diameter_mm', 'length_mm', 'bangle', 'design')
+ORDER_FIELDS = ('kind', 'karat', 'colour', 'inner_diameter_mm', 'length_mm', 'bangle', 'design', 'stone')
 
 
 def new_job(folder, photo, order: dict) -> Path:

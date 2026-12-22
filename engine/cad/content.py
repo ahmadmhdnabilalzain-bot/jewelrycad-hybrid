@@ -25,6 +25,11 @@ reading (understand.py's DesignSpec) implies and measures it on the built metal:
              CONTENT['sketch_area'] of the sketch's own head surface (a head region the sketch fills and the build
              leaves empty is missing content).
 
+The sketch is brought to the build's size by their finger holes' equal-area diameters (`hole_mm`): the diameter of a
+circle with the area of the hole's outline seen along the finger axis. A sketch's hole is often oval (rg173's, about
+24.7 x 18.8 mm), and its inscribed circle would understate it and overstate the sketch's head. A round hole
+(circularity >= ROUND_HOLE) reads its inscribed diameter, `bore_mm`, unchanged.
+
 The head region of a ring is the metal above the top of the finger hole (the bore found by judge.find_bore, the
 head direction by judge.canonical_frame): the same frame for a designer file, our build and the sketch, whatever
 their pose. A piece with no bore (a pendant, an earring, a bracelet) is graded on the whole piece, seen along its
@@ -66,13 +71,16 @@ CONTENT = {
     # a motif, relief, figure or pavé field: designer min 1.38 (Ring008A1's pavé eye; KOCANLi 1.58, scroll band
     # 1.87); agent 15's 011 0.44 (an outline wire 40 mm across on posts)
     "motif_density": 1.2,
-    # built head surface / the sketch's (at the build's bore): the 7 CAD samples read 0.50 (H6) to 1.88 (H3); no
+    # built head surface / the sketch's (at the build's hole): the 7 CAD samples read 0.50 (H6) to 1.88 (H3); no
     # agent-15 build had a sketch (cache misses), so this bar is the least calibrated: a backstop (CONTENT_GATE §2)
     "sketch_area": 0.35,
 }
 STONES = {"pave_lo": 0.75, "pave_hi": 1.34, "size_gap": 1.6}
 PAVE = ("pave", "micro_pave", "bead", "grain")
 PX_MM = 0.2                  # footprint raster
+# judge.find_bore's circularity (inscribed circle area / hole area) of a round hole on its raster: a plain band reads
+# 0.991-0.998, never 1
+ROUND_HOLE = 0.99
 SAMPLES_PER_MM2 = 60         # surface samples for the frame and the footprint (capped below)
 MAX_SAMPLES = 1_500_000
 
@@ -122,14 +130,17 @@ def _samples(mesh: trimesh.Trimesh, n: int, seed: int = 0) -> np.ndarray:
 
 
 def ring_frame(mesh: trimesh.Trimesh, pts: np.ndarray | None = None) -> dict | None:
-    """{'R': rows x, y (head), z (finger axis), 'centre', 'radius'} of a ring, or None (no bore: not a ring)."""
+    """{'R': rows x, y (head), z (finger axis), 'centre', 'radius' (inscribed), 'hole_radius' (equal area)} of a
+    ring, or None (no bore: not a ring)."""
     import judge as J
     P = pts if pts is not None else _samples(mesh, 120_000)
     bore = J.find_bore(P)
     if bore is None or bore.get("open") and bore.get("coverage", 0) < 0.8:
         return None
     R = J.canonical_frame(P, bore)
-    return {"R": R, "centre": np.asarray(bore["center"], float), "radius": float(bore["radius"])}
+    r = float(bore["radius"])
+    return {"R": R, "centre": np.asarray(bore["center"], float), "radius": r,
+            "hole_radius": r * math.sqrt(max(1.0, ROUND_HOLE / bore["circularity"]))}
 
 
 def _footprint(p2: np.ndarray, px: float = PX_MM):
@@ -171,6 +182,7 @@ def measures(mesh: trimesh.Trimesh, frame: dict | None = None, seed: int = 0, ri
         sel, selc = q[:, 1] > top, qc[:, 1] > top
         p2 = q[sel][:, [0, 2]]
         out["bore_mm"] = round(2 * fr["radius"], 2)
+        out["hole_mm"] = round(2 * fr["hole_radius"], 2)
     else:
         from judge import _pca_frame
         c, vt = _pca_frame(P[:: max(1, len(P) // 50_000)])
@@ -272,16 +284,16 @@ def check(mesh: trimesh.Trimesh, stones=None, spec=None, *, sketch: trimesh.Trim
         sm = sketch_measured if sketch_measured is not None else measures(sketch)
         if sm.get("head_area_mm2"):
             graded.append("sketch")
-            # the sketch at the build's size: a Tripo sketch comes at its nominal scale, the job sizes it by its bore.
+            # the sketch at the build's size: a Tripo sketch comes at its nominal scale, the job sizes it by its hole.
             # A bore found on an open sketch can be a small gap (W1's spiral: 5.2 mm in a 22 mm sketch, against the
             # build's 17 mm in 25): when the sketch's bore-to-size ratio is off the build's by over a third, the
             # overall size scales it instead
             k_ext = (m["extent_mm"] / sm["extent_mm"]) ** 2 if m.get("extent_mm") and sm.get("extent_mm") else 1.0
             k = k_ext
-            if m.get("bore_mm") and sm.get("bore_mm") and m.get("extent_mm") and sm.get("extent_mm"):
-                rel = (sm["bore_mm"] / sm["extent_mm"]) / (m["bore_mm"] / m["extent_mm"])
+            if m.get("hole_mm") and sm.get("hole_mm") and m.get("extent_mm") and sm.get("extent_mm"):
+                rel = (sm["hole_mm"] / sm["extent_mm"]) / (m["hole_mm"] / m["extent_mm"])
                 if abs(rel - 1) <= 1 / 3:
-                    k = (m["bore_mm"] / sm["bore_mm"]) ** 2
+                    k = (m["hole_mm"] / sm["hole_mm"]) ** 2
             ratio = round(m["head_area_mm2"] / (k * sm["head_area_mm2"]), 3)
             m = m | {"vs_sketch_head_area": ratio, "sketch_head_area_mm2": round(k * sm["head_area_mm2"], 1)}
             if ratio < rules["sketch_area"]:

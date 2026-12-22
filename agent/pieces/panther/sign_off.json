@@ -1,0 +1,30 @@
+{
+ "castable": false,
+ "failing": [
+  "stones.files: 0.23 mm (limit 0.05 mm; the manifest's stone_placements) at round 1.70 mm (8.81, 3.55, 5.42)"
+ ],
+ "notes": [
+  "casting: thickness: 2 small thin tips/rims (cosmetic); 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
+  "casting: flow: 4 masses need their own feeder (0 severe); 6 abrupt thick-to-thin steps",
+  "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 4 debris triangles/fragments dropped"
+ ],
+ "grams": 11.868,
+ "faces": 435432,
+ "size_mm": [
+  22.28,
+  10.75,
+  26.12
+ ],
+ "files": {
+  "stl": "panther_ring_US7.04_18R_v1_mm.stl",
+  "3dm": "panther.3dm",
+  "pdf": "panther_spec.pdf",
+  "manifest": "panther_manifest.json"
+ },
+ "judged": {
+  "by": "by hand, not the product's judge",
+  "same_piece": false,
+  "worst_difference": "the head and shoulders are a thin, lumpy, see-through figure, not a solid muscular cat",
+  "also": "ears are round knobs, paws and claws melted, rails beside the stones missing, one colour instead of two"
+ }
+}

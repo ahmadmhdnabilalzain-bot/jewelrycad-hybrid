@@ -1,0 +1,27 @@
+{
+ "castable": true,
+ "failing": [],
+ "notes": [
+  "casting: thickness: 80 small thin tips/rims (cosmetic); 32 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
+  "casting: flow: 63 masses need their own feeder (0 severe)",
+  "casting: print: features below 0.20 mm (tips/rims below 0.15 print short)"
+ ],
+ "grams": 26.861,
+ "faces": 235272,
+ "size_mm": [
+  62.3,
+  11.37,
+  62.24
+ ],
+ "files": {
+  "stl": "glbr0031_piece_L180_18R_v1_mm.stl",
+  "3dm": "glbr0031.3dm",
+  "pdf": "glbr0031_spec.pdf",
+  "manifest": "glbr0031_manifest.json"
+ },
+ "judged": {
+  "same_piece": true,
+  "worst_difference": "The inside of the clasp box reads as a nearly flat plate; the photo shows a deep open recess with a raised corner block.",
+  "by": "by hand, not the product's judge"
+ }
+}

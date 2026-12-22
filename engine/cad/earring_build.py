@@ -1,0 +1,75 @@
+"""The earring's row of cad.categories (build): one earring from its element, then always a pair.
+
+The right ear is the left one mirrored (a spiral or a wing turns the other way); lettering is copied instead, so text
+never reads backwards (SURFACE-20). The two stand PAIR_GAP apart in one file, each casting its own body.
+The weight of one earring is stated with a warning above HEAVY_G."""
+from __future__ import annotations
+
+from dataclasses import replace
+
+import numpy as np
+
+import findings as F
+from cad import earring_bodies as EB
+from cad import earring_hoop as EH
+from cad.earring_item import Made
+from cad.types import Assembly, Part, PlanGap, Ref
+
+PAIR_GAP = 3.0      # engine/earring.PAIR_GAP
+# No formal standard exists. Retailer guidance (Robinsons Jewelers, AJ Luxe jewelry guides, read 2026-12-22): 1-4 g is
+# all-day wear, 5-7 g statement wear, 8 g and more is heavy.
+HEAVY_G = 7.0
+CARAT_PER_MM3 = 0.00364   # a brilliant's weight from its size: 6.5 mm round = 1.00 ct
+BUILDERS = {"earring.stud": EB.stud, "earring.drop": EB.drop, "earring.chandelier": EB.chandelier,
+            "earring.hoop": EH.hoop, "earring.cuff": EH.cuff, "earring.climber": EH.climber}
+
+
+def one_earring(element: dict, karat: int, ref: Ref | None = None) -> Made:
+    """The left earring of an element of the intent."""
+    template = element["template"]
+    if template not in BUILDERS:
+        raise PlanGap(f"no builder for {template} ({element['name']})")
+    return BUILDERS[template](element["name"], dict(element.get("params") or {}), karat, ref)
+
+
+def pair(made: Made) -> tuple[list, list]:
+    """(left castings, right castings): the right ear named `<casting>_r`, beside the left one."""
+    lo = np.min([i.solid.bounding_box()[:3] for i in made.items], axis=0)
+    hi = np.max([i.solid.bounding_box()[3:] for i in made.items], axis=0)
+    width = float(hi[0] - lo[0])
+    left = [i.moved((-(hi[0] + PAIR_GAP / 2), 0.0, 0.0)) for i in made.items]
+    right = [i if i.lettering else i.mirrored() for i in left]
+    right = [i.moved((width + PAIR_GAP, 0.0, 0.0)) if i.lettering else i for i in right]
+    return left, [replace(i, name=f"{i.name}_r", stones=[(replace(s, part=f"{i.name}_r"), g) for s, g in i.stones])
+                  for i in right]
+
+
+def weights(items: list, karat: int) -> dict:
+    """What one ear carries: cast metal plus stones (bought findings not included)."""
+    metal = F.weight_g(sum(i.solid.volume() for i in items), karat)
+    carats = sum(CARAT_PER_MM3 * min(s.size_mm) ** 2 * max(s.size_mm) for i in items for s, _ in i.stones)
+    return {"metal_g": metal, "stones_g": round(carats * 0.2, 2), "total_g": round(metal + carats * 0.2, 2)}
+
+
+def build(d: dict, ref: Ref | None, karat: int) -> Assembly:
+    """The pair (cad.categories), parts named after their element, the right ear with `_r`."""
+    report: list = []
+    asm = Assembly(meta={"report": report, "kind": "earring"})
+    bought: list = []
+    for e in d["elements"]:
+        made = one_earring(e, karat, ref)
+        left, right = pair(made)
+        for item in (*left, *right):
+            stones = [replace(s, part=item.name) for s, _ in item.stones]
+            asm.add(Part(item.name, "ornament", item.solid, stones=stones))
+        bought += [{**line, "qty": 2 * line.get("qty", 1)} for line in made.bought]
+        one = weights(made.items, karat)
+        note = {"element": e["name"], "built": e["template"], "castings_per_ear": len(made.items),
+                "weight_one_earring": one, "details": made.report}
+        if one["total_g"] > HEAVY_G:
+            note["warning"] = (f"one earring weighs {one['total_g']} g, over the {HEAVY_G:g} g retailers call "
+                               "comfortable (8 g and more is heavy)")
+        report.append(note)
+    metal = sum(F.weight_g(p.shape.volume(), karat) for p in asm.parts)
+    asm.meta |= {"bought": bought, "cast_parts": len(asm.parts), "pair_metal_g": round(metal, 2)}
+    return asm
