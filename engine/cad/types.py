@@ -30,6 +30,11 @@ CHORD_MM = 0.005
 ANGLE_DEG = 5.0
 
 
+class PlanGap(RuntimeError):
+    """Something the reading asks for that the libraries cannot build: the job stops with this name, it never improvises
+    a stand-in and never leaves it out."""
+
+
 @dataclass
 class Ref:
     """What a piece is designed from. `mesh` (trimesh, in FRAME, or None) is a reference only, like a designer's sketch:

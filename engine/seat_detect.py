@@ -643,7 +643,7 @@ def _groups(spec):
     out = []
     for g in getattr(spec, "stones", []) or []:
         get = (lambda k, g=g: g.get(k)) if isinstance(g, dict) else (lambda k, g=g: getattr(g, k, None))
-        out.append({k: get(k) for k in ("role", "shape", "count", "arrangement", "setting", "size_rel")})
+        out.append({k: get(k) for k in ("role", "shape", "count", "arrangement", "setting", "size_rel", "colour")})
     return out
 
 
@@ -731,7 +731,6 @@ def pave_label(mesh, F: Field, photo=None, regions: dict | None = None, stone_pt
     tex = texture_samples(F)
     info = {"texture_share": round(float(tex.mean()), 3)}
     bore = bore_facing(mesh, F)
-    view = None
     if photo is None:
         lab = tex
     else:

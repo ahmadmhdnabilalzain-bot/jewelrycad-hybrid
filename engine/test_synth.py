@@ -4,6 +4,7 @@ import collections
 import json
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import yaml
@@ -107,6 +108,24 @@ b = Y.build_case(c, meta)
 cr = Y.check_castability(c, b)
 print("planted fin:", cr["checks"]["verdict"], cr["status"])
 assert cr["checks"]["verdict"] == "fail" and cr["status"] == "pass", cr
+
+# another check failing does not count as catching the fin (RENDER-20)
+analyse, Y.C.analyse = Y.C.analyse, lambda *a, **k: ({"verdict": "fail", "checks": {
+    "thickness": {"verdict": "pass"}, "weight": {"verdict": "fail"}}}, None)
+try:
+    assert Y.check_castability(c, b)["failed"] == ["missed_defect"]
+finally:
+    Y.C.analyse = analyse
+assert set(Y.DEFECT_CHECK) == {d for d in defects if d}, "every planted defect names the check that must catch it"
+
+# 5b. a case whose process dies is reported at once, not after the timeout (RENDER-19)
+run_case, Y.run_case = Y.run_case, lambda *a: __import__("os")._exit(7)
+t0 = time.time()
+try:
+    out, _ = Y._isolated(c, meta, None, None, None)
+finally:
+    Y.run_case = run_case
+assert time.time() - t0 < 20 and out["seconds"] < 20 and "exit code 7" in out["stages"]["build"]["checks"]["error"], out
 
 # 6. understanding scorer (recorded readings vs ground truth)
 truth = {"piece": {"category": "ring", "type": "ring.halo"}, "openwork": False,

@@ -9,3 +9,6 @@
 4. Everything seen in the photo and not built is listed as missing and fails the job; it is never dropped.
 
 **Ends when** each type above is built on a ring, a pendant and an earring, each recess measured on the finished solid.
+
+**Handed over from the packages (2026-12-22):** `engine/inlays.py` (about line 1230) clamps the prong height to 0.6-1.0 mm;
+use `engine/seat_rules.py`. Trillion, briolette and pearl seats are shared with brief 17: pearls and cabochons here.

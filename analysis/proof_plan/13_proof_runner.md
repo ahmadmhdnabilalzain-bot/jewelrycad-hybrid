@@ -15,3 +15,6 @@ Then run it on all 49 benchmark designs plus the recorded readings (offline, no 
 (no meshes, no renders).
 
 **Ends when** the command works end to end, its failure rules are tested, and the first real table is in the pull request.
+
+**Handed over from the packages (2026-12-22):** the launch gate kills a design at 65 minutes (`KILL_SECONDS`), while the job
+may draw pictures until 75: judge the hour by `verified_after_s`, or run with `final_render=False`.

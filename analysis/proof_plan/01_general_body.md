@@ -16,3 +16,6 @@ smooth solid for any piece of any kind or for one named part of it.
 
 **Ends when** at least 25 different cached sketches, at least 4 of each kind that is available, become closed castable solids
 without one stop, with side-by-side pictures, and time and memory per piece.
+
+**Handed over from the packages (2026-12-22):** the final check tells wall thickness on non-rings only through
+castability, and has no list of false failures on good designer files: measure both on your bodies and report the numbers.
