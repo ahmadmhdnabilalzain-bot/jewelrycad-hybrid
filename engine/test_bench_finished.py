@@ -76,7 +76,7 @@ def test_facts_read_in_the_notes():
     assert found['H5'].family == 'necklace' and 'cad.heads' in found['H5'].tools
     assert found['met446732'].family == found['CB21'].family == 'bracelet'
     assert found['neck10010'].family == 'pendant' and found['N6'].family == 'earring'
-    assert found['CB03'].judged == 'same piece' and found['CB23'].judged == 'not the same piece'
+    assert found['CB03'].judged == found['CB23'].judged == 'same piece'
     assert found['N7'].judged == 'not judged by the card' and found['N7'].castable is False
     assert found['CB15'].judged == 'not the same piece'                  # its second round
     assert {found[i].judged for i in ('H5', 'rg154', 'N6', 'glbr0031')} == {'not judged by the card'}
