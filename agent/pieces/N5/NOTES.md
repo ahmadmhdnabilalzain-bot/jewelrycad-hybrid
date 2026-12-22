@@ -10,3 +10,5 @@
 - Also: chain wire is thinner than the photo reads (a wire over a third of the width will not link).
 - Not done: lightweight version, machine table (brief 21).
 - Rebuild: `python agent/pieces/N5/build.py <photo> <out>`; numbers are photo px at the top of build.py.
+
+**Scoreboard:** castable yes (0.91 g standard, - g lightweight, printers 10/10, casters 10/10); same piece 0/3 by the card; worst: claw tips: faceted pyramids, photo has smooth domed beaks.
