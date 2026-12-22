@@ -49,7 +49,7 @@ def _girdle_over_seat(d: float) -> float:
 
 def design_flower(ctx: HeadContext) -> HeadDesign | None:
     """The flower's element and its stones: the reading's count must be one centre and six petals."""
-    from cad.intent import Element, StoneIntent, Decision, _surface
+    from cad.intent import Decision, Element, StoneIntent, _surface
     groups = [(i, g) for i, g in enumerate(ctx.spec.stones) if g.arrangement in ("cluster", "cluster_hex")]
     if len(groups) != 1 or groups[0][1].count != PETALS + 1 or groups[0][1].shape != "round":
         return None  # another flower (more petals, fancy petals): not this head

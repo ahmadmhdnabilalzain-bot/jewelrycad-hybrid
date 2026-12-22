@@ -187,6 +187,7 @@ def _field(p: dict) -> m3d.Manifold:
 def _beads(p: dict) -> list:
     """The grid's raised beads, each reaching plan.BEAD_BITE_MM over the girdles of the four stones round it."""
     import seats
+
     from cad import plan
     d, pitch = p["stone"], p["stone"] + GRID_GAP
     bd = max(seats.bead_diameter(d), 2 * (pitch / math.sqrt(2) - d / 2 + plan.BEAD_BITE_MM))

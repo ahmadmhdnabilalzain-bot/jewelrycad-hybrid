@@ -17,8 +17,8 @@ import math
 from dataclasses import replace
 
 import manifold3d as m3d
-
 import seats
+
 from cad import contour as K
 from cad import heads as H
 from cad.reading_heads import HeadContext, HeadDesign
