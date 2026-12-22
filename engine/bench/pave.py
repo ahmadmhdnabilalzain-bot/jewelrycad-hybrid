@@ -154,7 +154,7 @@ def _covered(parts, p, n, mirror) -> np.ndarray:
 def iron(clay: C.Clay, fields, free=(), mirror=None, radius_mm: float = IRON_MM) -> C.Clay:
     """The melted stones off every field, the free places untouched. Before any line is carved: it rounds edges too."""
     spare = [_Mirrored(part, mirror) for part in free]
-    for part in dict.fromkeys(part for f in fields for part in f.region):
+    for part in {id(part): part for f in fields for part in f.region}.values():         # fields may share an outline
         for one in _both(part, mirror):
             clay = C.smooth(clay, one, radius_mm, spare)
     return clay

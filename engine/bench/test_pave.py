@@ -69,6 +69,14 @@ def test_dome_honeycomb():
     print('dome', laid.report)
 
 
+def test_iron_under_an_outline_two_fields_share():
+    clay = dome(1.6)
+    outline = (C.patch(clay, FROM_ABOVE, circle(4.2)),)
+    fields = [P.Field(name, outline, P.fillers(1.2)) for name in ('eye', 'coat')]
+    once, both = P.iron(clay, fields[:1]), P.iron(clay, fields)
+    assert (once.field == both.field).all(), 'an outline that two fields share is ironed once'
+
+
 def test_snout_as_clicked():
     clay = snout()
     seen = np.array([(x, y) for x in (1, 2.4, 3.8, 5.2) for y in (0, -1.35)], float)
