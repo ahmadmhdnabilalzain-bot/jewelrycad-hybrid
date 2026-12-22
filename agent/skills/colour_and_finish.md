@@ -18,6 +18,8 @@ that is white on the photo and rose in the build is judged a different piece.
    cells: `knowledge/expert/design_vocabulary/techniques.yaml`, enamel.champleve), then give what fills it as
    `fills=(('enamel_black', mesh),)`. It goes on the 3DM's Inlays layer and never into the STL. The sign-off fails a fill
    that lies in solid metal or touches none.
+   - Stripes or spots of enamel on a sculpted body: `bench.photo_cells` takes the cells from the photo itself (`stripe_mask`,
+     `signed_mm`, `cut_cells`) and gives the fill with them; `beads` sets a milled row along a traced line.
 6. **Order at the bench** (practice, low confidence; the workshop decides):
    - Enamel is fired in a kiln, so stones that do not stand that heat go in afterwards. Some makers fire a zirconia or
      diamond together with the enamel on purpose (ganoksin.com/article/setting-cz-enamel).

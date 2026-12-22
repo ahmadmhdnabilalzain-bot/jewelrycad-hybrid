@@ -31,7 +31,8 @@ exact CAD, cut after `finish`.
 
    `crisp` lays one plane through every flat. `reach` is the width of the melted edges (0.3 mm on a hedgehog's 2 mm spikes),
    and under half of the smallest flat; larger loses the small facets. Always `spare` the face, the paws and the plain shank:
-   round forms come out faceted. Look at every tip afterwards.
+   round forms come out faceted. Look at every tip afterwards. Then `smooth` the same part by 0.075 mm: real facets were
+   polished, and an edge without that small round looks like a computer drew it. Spikes under 1 mm: `smooth` 0.1, no `crisp`.
 
    A line that belongs to a mirror pair is carved twice: `line` and `line.mirrored(plane)`.
 6. **Into the shank.** A plain generated shank wobbles: `morph` it into an exact band with no seam (a `Box` whose `soft` is
@@ -40,6 +41,8 @@ exact CAD, cut after `finish`.
    enamel field with its own outline with `inlay`, which also returns the stone cut to fit; then the stone seats. Pave on
    a figure: iron the melted stones flat first (0.35 to 0.4 mm, everything polished `spare`d), then seat one stone per
    stone clicked on the photo (`pick`), mirrored; give every stone 3 beads or more spread round it, or leave it out.
+   Seat depth: `seats.girdle_level(shape, d) + 0.02`, so the girdle lies level with the skin, with beads of
+   `seats.pave_bead_height(d)`; stones that stand higher on tall beads look like bristles. Then `bench.machines.too_fine`.
 8. **Look again** with `picture`, then `look.render`, from the photo's camera and from the free side.
 
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
