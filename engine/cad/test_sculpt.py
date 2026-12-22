@@ -190,6 +190,62 @@ def test_sculpt_mesh_end_to_end():
     assert plane.rms_mm < 0.01, plane.rms_mm
 
 
+def _manifold_mesh(part):
+    mo = part.shape.to_mesh()
+    return trimesh.Trimesh(np.asarray(mo.vert_properties)[:, :3], np.asarray(mo.tri_verts), process=False)
+
+
+def _build(mesh, region, id_mm=None):
+    sc = S.Sculpt()
+    [part] = sc.build(sc.fit(S.Ref(spec=None, mesh=mesh, id_mm=id_mm), region))
+    return part, _manifold_mesh(part)
+
+
+def test_region_of_a_figure_is_a_closed_solid():
+    """The plan sculpts only the head region (`where`): the cut must close, not leave an open skin."""
+    ball = trimesh.creation.icosphere(subdivisions=5, radius=3.0)
+    part, m = _build(ball, {"where": lambda P: P[:, 2] > 0.0})
+    half = 0.5 * 4 / 3 * np.pi * 27
+    assert m.is_watertight and abs(m.volume - half) < 0.05 * half, (m.is_watertight, m.volume, half)
+    assert part.meta["guards"]["bodies"] == 1 and m.bounds[0, 2] > -0.15, m.bounds
+
+
+def test_thin_sheet_is_thickened_to_the_floor():
+    """A 0.15 mm fin of the sketch cannot cast: it is delivered at least MIN_WALL_MM thick; the body is unchanged."""
+    block = trimesh.creation.box((4.0, 4.0, 3.0))
+    fin = trimesh.creation.box((3.0, 0.15, 3.0))
+    fin.apply_translation((0, 0, 2.6))
+    ref = trimesh.boolean.union([block, fin], engine="manifold")
+    _, m = _build(ref, {})
+    hits, _, _ = m.ray.intersects_location([[0.0, -5.0, 3.2]], [[0.0, 1.0, 0.0]])
+    t = np.ptp(hits[:, 1])
+    assert t >= S.MIN_WALL_MM - 0.05, t
+    side, _, _ = m.ray.intersects_location([[-5.0, 0.0, 0.0]], [[1.0, 0.0, 0.0]])
+    assert abs(np.ptp(side[:, 0]) - 4.0) < 0.1, np.ptp(side[:, 0])
+
+
+def test_finger_hole_is_exact():
+    """A ring figure's finger hole is exact CAD at the asked size, however lumpy the sketch's bore is."""
+    ref = trimesh.creation.torus(major_radius=9.9, minor_radius=1.3, major_sections=200, minor_sections=60)
+    ref.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))  # finger axis Y
+    rng = np.random.default_rng(0)
+    ref.vertices += ref.vertex_normals * rng.normal(0, 0.03, (len(ref.vertices), 1))
+    _, m = _build(ref, {}, id_mm=17.3)
+    r = np.hypot(m.triangles_center[:, 0], m.triangles_center[:, 2])
+    assert abs(r.min() - 8.65) < 0.005, r.min()
+    hole = np.hypot(m.vertices[:, 0], m.vertices[:, 2]).min()
+    assert abs(hole - 8.65) < 0.005, hole
+
+
+def test_guards_reject_a_figure_in_pieces():
+    """CADLIB-22: two loose bodies are not one figure, even when the sketch is open (no volume to compare)."""
+    a, b = trimesh.creation.box((2, 2, 2)), trimesh.creation.box((2, 2, 2))
+    b.apply_translation((5, 0, 0))
+    both = trimesh.util.concatenate([a, b])
+    g = S.guards(both, both.submesh([np.arange(len(both.faces) - 1)], append=True))
+    assert not g["ok"] and g["bodies"] == 2, g
+
+
 def main():
     t0 = time.time()
     tests = [v for k, v in globals().items() if k.startswith("test_")]
