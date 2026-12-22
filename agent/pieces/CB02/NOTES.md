@@ -8,4 +8,4 @@
 7. Differs most: pavé is clearly less dense than on the photo (stones cover about half the field), with polished floor between clusters and bare strips at panel ends.
 8. Also differs: head edges read as bars and the peak's crown face is smaller; frames are straighter and more even; side openings are blocked in places.
 9. The camera was not refitted: a refit fits the outline better but turns the head away from the view the form was built to; a next round should rebuild under it.
-10. Build script and pictures are kept out of the public repository. Not judged in this version. Resizing: a coiled stone-set band is rebuilt, not stretched.
+10. Build script and pictures are kept out of the public repository. Judged by the card (3 fresh readers): 0 of 3, pave and head wrong. Resizing: a coiled stone-set band is rebuilt, not stretched.
