@@ -1,11 +1,11 @@
-# CB09: flower and two-leaf ring, pavé, US 7, 18k white (hand-built from one photo) - round 2, NOT castable yet
-1. Counted on the photo: 10 petals in two layers of five and 2 leaves, about 114 stones. Set: 115 = 1 centre, 5 bezel, 5 small between the arms, 104 pavé (101 of the 106 clicked on the photo, 3 fillers).
-2. State: NOT castable, one failing check. One slit of 0.01 mm behind the left leaf is too fine for the resin printers, and wax patterns are refused for one thin wall and one thin wire.
-3. A second version with all slits but one filled was signed too: it fails only on surface detail, because the fillers are coarsely faceted. Likely cure, not tried: fill that one slit only.
-4. Metal: 24.34 g as cast (round 1: 21.85), because petals and leaves are thicker to hold the seats. No lighter version: it is only searched once the standard one passes.
-5. Mesh: 1.16 million faces; the 600,000 budget is not met with this pavé.
-6. New: pavé and beaded ground, low thin bezels sloping in, five small stones in their own cups under the centre's edge, five clear claws, swollen joint where the leaf grows, deeper bamboo joints, fuller midribs.
-7. The ground's extra grains were set by the builder, since the pavé tool here had none. They hold nothing by design; bare gold still shows between them.
-8. Decided, not seen: size US 7, the hidden backs, the hub, the stem under the left leaf, depths between petals.
-9. Differs most: bare bright gold between the stones where the photo is all dark grain, most on the leaves and the front petals. Also: petal side walls look heavier, crumbs beside the midribs, left leaf's tip stone missing.
-10. Judges: round 1 said not the same piece (pavé missing). Round 2 is not judged yet. Script, traces, meshes and pictures stay out of the public repository.
+# CB09: flower and two-leaf ring, pavé, US 7, 18k white (hand-built from one photo) - round 3, NOT castable yet (one failing check)
+1. Counted on the photo: 10 petals in two layers of five and 2 leaves, about 114 stones. Set: 156 = 1 centre, 5 bezel, 5 small ones under the centre's edge, 145 pavé (105 of the 106 clicked were laid, 2 stones then left out for want of beads; the rest are the tool's fillers).
+2. State: NOT castable. The only failing check is the stone count: 156 against the photo's 114, 22 allowed. Printing passes on three resin printers, and nothing else fails.
+3. Way out, not run: leave out fillers under 1 mm and the stones that no view of the photo shows (23 together, leaves 133). Fewer fillers also means more bare ground.
+4. Metal: 19.97 g as cast (round 2: 24.34). No lighter version: it is only searched once the standard one passes.
+5. Mesh: 1.66 million faces, worse than round 2; seats, beads and grains add over a million. The 600,000 budget is not met.
+6. New: petals are bowls with a thin raised rim, leaves arch, the midrib is a wide swelling that grows out of the stalk, the bars are full and round, joints are finer cuts, the struts round the centre are gone, the centre is 3.1 mm and stands higher.
+7. Slits were filled by hand at 15 named places, all out of the stones; three stones got their third bead by hand.
+8. Decided, not seen: size US 7, the hidden backs, the hub, the stem under the left leaf, depths between petals. The centre was first read as 2.9 mm, now as 3.1.
+9. Differs most: bright bare gold still shows between the grains, most on the leaves beside the midrib; the photo is dark grain there. Next: grains read as loose balls, a plain metal collar shows under the centre, the polished midrib is wider than the photo's.
+10. Judges: rounds 1 and 2 said not the same piece (round 2: 0 of 3). Round 3 is not judged yet. Script, traces, meshes and pictures stay out of the public repository.
