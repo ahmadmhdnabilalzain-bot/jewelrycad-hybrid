@@ -54,6 +54,16 @@ def _fails(mesh: trimesh.Trimesh, what: str) -> None:
     assert min(np.linalg.norm(where - p) for p in places) < 1.0, (what, where)
 
 
+def test_the_quality_gate_fails_a_blemished_rebuild():
+    """The finished general body is graded against its sketch; an exact build (no rebuilt_from) is not."""
+    from cad import quality as Q
+    pitted = _marked(lambda d: -0.6 * np.exp(-(d / 0.25) ** 2))
+    graded = Q.gate(pitted, rebuilt_from=_band(), checks=("blemish",))
+    assert graded["failing"] == ["blemish"] and graded["rejects"], graded
+    assert Q.gate(pitted, checks=("blemish",))["verdict"] == "pass"
+    assert Q.gate(_band(), rebuilt_from=_band(), checks=("blemish",))["verdict"] == "pass"
+
+
 def test_the_same_shape_in_other_triangles_is_clean():
     rep = B.check(_band(540, 72), _band())
     assert rep["pass"] and rep["graded"] and rep["patches"] == 0 and rep["compared_mm2"] > 400, rep

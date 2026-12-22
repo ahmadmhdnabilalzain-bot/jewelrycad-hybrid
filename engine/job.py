@@ -2013,7 +2013,7 @@ def step_quality(mesh, gems, karat, cad_info, cast_rep):
     kind = 'ring' if cad_info['category'] == 'ring' else None  # castability's shank rule is a ring's
     return Q.step_quality(mesh, gems, kind, karat, cad_info['cad_mesh'], None, cast_rep, cad_info.get('reference'),
                           cad_info['expected_stones'], reading=cad_info.get('reading'), sketch=cad_info.get('sketch'),
-                          claims=cad_info.get('claims'))
+                          claims=cad_info.get('claims'), rebuilt_from=cad_info.get('rebuilt_from'))
 
 
 def step_cad_build(d, karat, stones):
@@ -2157,6 +2157,7 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
     return keep('cad', m), gems, rows, [], [], {'cad_mesh': m, 'category': category,
                                                 'expected_stones': expected,
                                                 'reading': spec, 'sketch': mesh, 'reference': framed,
+                                                'rebuilt_from': framed if general else None,
                                                 'claims': claims if general or d.get('counts') else None,
                                                 'changes': said}
 
