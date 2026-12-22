@@ -170,6 +170,16 @@ def test_fresh_set_rules():
     for seen_in in ('H1', 'CB01', 'N1', 'rg154', 'mermaid'):  # every release of the benchmark, spent holdouts included
         for k in ('photo_sha256', 'glb_sha256'):
             assert f'{k} already used: F00' in problems(first={k: sources[seen_in][k]}), (seen_in, k)
+    pairs = G._yaml(G.PAIRS)
+    known = json.loads(G.KNOWN_INPUTS.read_text())
+    superseded = [next(h for h, w in known.items() if w == name) for name in
+                  ('gate-meshes/pavedome.glb', 'gate-meshes/pavedome.input.png', 'complex-multiview/dragon-single.glb',
+                   'phase0-tripo/H1.glb')]
+    part_c = [p['mesh'][k] for g in ('pairs', 'holdouts') for p in pairs[g].values() if p['mesh']
+              for k in ('photo_sha256', 'glb_sha256')]
+    for h in part_c + superseded:
+        assert 'photo_sha256 already used: F00' in problems(first={'photo_sha256': h}), h
+        assert 'glb_sha256 already used: F00' in problems(first={'glb_sha256': h}), h
     original = json.loads(G.READINGS['understanding'].read_text())['readings']['rg158']['photo_sha256']
     assert 'photo_sha256 already used: F00' in problems(first={'photo_sha256': original})
     for bad in (None, 'abc', 'x' * 64):
@@ -206,7 +216,8 @@ def test_delivery_is_opened_again(tmp):
 def test_benchmark_is_whole_and_pinned():
     part_a = [d for d in G.plan()['designs'] if d['part'] == 'A']
     assert G.benchmark_problems(part_a) == [] and G.plan()['incomplete'] == []
-    assert '48 of 49' in G.benchmark_problems(part_a[:-1])[0]
+    swapped = part_a[:-1] + [part_a[-1] | {'id': 'X1'}]
+    assert G.benchmark_problems(swapped) == [f"benchmark: missing {part_a[-1]['id']}", 'benchmark: not in the set X1']
     bare = part_a[0] | {'source': {k: v for k, v in part_a[0]['source'].items() if k != 'photo_sha256'}}
     assert G.benchmark_problems([bare] + part_a[1:]) == [f'no recorded photo and mesh sha256: {bare["id"]}']
 

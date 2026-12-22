@@ -103,45 +103,43 @@ def test_bundle_and_merge(tmp):
         b['metrics'][d] = {'seconds': 10.0 * i + 1, 'peak_rss_gb': 1.5 + i, 'killed': None, 'exit': 0}
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(b))
-    res = L.merge([bundles], tmp / 'rep', only=','.join(want))
-    assert res['verdict'] == 'FAIL' and res['parts']['A']['designs'] == 4 and res['parts']['A']['pass'] == 1
-    assert res['parts']['A']['failures'] == 3 and res['merge']['missing'] == []
-    assert res['engine_sha'] == 'abc1234def'
+    res = L.merge([bundles], tmp / 'rep')
+    a = res['parts']['A']
+    assert res['verdict'] == 'FAIL' and a['pass'] == 1 and a['failures'] == a['designs'] - 1  # no result = crashed
+    assert len(res['merge']['missing']) == len(ids) - 4 and res['engine_sha'] == 'abc1234def'
     md = (tmp / 'rep' / 'RESULTS.md').read_text()
     assert md.startswith('# Launch gate: current numbers') and '**`watertight`** | 2:' in md, md
-    assert '| Part | Designs | Pass |' in md and 'partial run' in md and L.IN_SESSION in md
+    assert '| Part | Designs | Pass |' in md and 'evidence only' in md
     for f in ('launch_gate.json', 'LAUNCH_GATE_REPORT.md', 'issues.json', 'timings.json'):
         assert (tmp / 'rep' / f).exists(), f
     t = json.loads((tmp / 'rep' / 'timings.json').read_text())
     assert t['designs'][want[3]]['peak_rss_gb'] == 4.5
     assert L.costs(tmp / 'rep' / 'timings.json')[want[1]] == 11.0
-    # a full merge with a shard missing: the missing designs are crashed, never skipped
-    res = L.merge([bundles / 'shard-1-of-2.json'], tmp / 'rep2')
-    assert len(res['merge']['missing']) == len(ids) - 2 and res['parts']['A']['crashed'] >= len(ids) - 2
     # a later pass never erases the failure of an earlier run
     f1, f2 = bundles / 'shard-1-of-2.json', bundles / 'rerun.json'
     b1, run2 = json.loads(f1.read_text()), ident | {'nonce': 'later'}
     again = {want[1]: b1['results'][want[1]] | {'outcome': 'pass', 'run': run2}}
     f2.write_text(json.dumps(b1 | {'identity': run2, 'results': again, 'finished': '2026-10-28'}))
-    row = next(r for r in L.merge([bundles], tmp / 'rep', only=','.join(want))['results'] if r['id'] == want[1])
+    row = next(r for r in L.merge([bundles], tmp / 'rep')['results'] if r['id'] == want[1])
     assert row['outcome'] == 'escalated' and sorted(row['all_outcomes']) == ['escalated', 'pass'], row
     f2.unlink()
     # the report of an earlier merge into the same folder adds nothing
-    res = L.merge([f1], tmp / 'rep', only=want[0])
-    assert [r['id'] for r in res['results']] == [want[0]]
+    assert len(L.merge([f1], tmp / 'rep')['merge']['missing']) == len(ids) - 2
+
+    def first(to):
+        return next(r for r in L.merge([f1], tmp / to)['results'] if r['id'] == want[0])
     # a result of another run inside a bundle, and a bundle without an identity, count as stale
     f1.write_text(json.dumps(b1 | {'identity': run2}))
-    assert L.merge([f1], tmp / 'rep5', only=want[0])['results'][0]['outcome'] == 'stale'
+    assert first('rep5')['outcome'] == 'stale'
     f1.write_text(json.dumps({k: v for k, v in b1.items() if k != 'identity'}))
-    assert L.merge([f1], tmp / 'rep6', only=want[0])['results'][0]['outcome'] == 'stale'
-    # shards from two engines are refused; merged for a look they can never pass
+    assert first('rep6')['outcome'] == 'stale'
+    # shards from two engines are refused
     f1.write_text(json.dumps(b1 | {'identity': ident | {'nonce': 's0', 'engine_tree': 't2'}}))
     try:
         L.merge([bundles], tmp / 'rep3')
         raise AssertionError('mixed engine commits must not merge')
     except SystemExit:
         pass
-    assert any('different engines' in x for x in L.merge([bundles], tmp / 'rep4', allow_mixed=True)['incomplete'])
     print('merge: 2 shard bundles → the workflow report + RESULTS.md; missing = crashed; one commit only')
 
 
@@ -157,9 +155,7 @@ def test_fetch_refuses_unknown_and_targets():
 
 
 def test_part_c_pack_judge_merge(tmp):
-    """c-pack → the real-judge step (fake API judges) → c-merge --judgments: the judgments land on the right side,
-    the sheet names never say which side is the engine, and the report applies them."""
-    import zipfile
+    """pack → the judge step (fake API judges) → the report's decode: the judgments land on the right side, the names never say which side is the engine, and the report applies them."""
     from PIL import Image
     import ab_judge as A
     import judge as J
@@ -180,16 +176,14 @@ def test_part_c_pack_judge_merge(tmp):
     (c_in / pid).mkdir(parents=True)
     img.save(c_in / pid / row['source']['photo'])
     res = {'id': pid, 'kind': 'training', 'piece': row['piece'], 'outcome': 'worse',
-           'engine': {'render': {'files': [f'{pid}-engine-hero.png', f'{pid}-engine-top.png']}},
+           'run': {'nonce': 'n'}, 'engine': {'render': {'files': [f'{pid}-engine-hero.png', f'{pid}-engine-top.png']}},
            'designer': {'render': {'files': [f'{pid}-designer-hero.png', f'{pid}-designer-top.png']}},
            'ab': {'sheet': f'{pid}_ab.jpg', 'key': A.order(pid)}}
     (d / 'result.json').write_text(json.dumps(res))
-    man = L.c_pack('t', tmp / 'c_judge_inputs.zip', cdir=cdir, c_in=c_in)
+    man = LJ.pack(cdir, c_in, tmp / 'in')
     ent = man['pairs'][pid]
     assert set(ent['sides']) == {'x', 'y'} and ent['ab']
-    with zipfile.ZipFile(tmp / 'c_judge_inputs.zip') as z:
-        names = z.namelist()
-        z.extractall(tmp / 'in')
+    names = [str(f.relative_to(tmp / 'in')) for f in (tmp / 'in').rglob('*') if f.is_file()]
     assert not any('engine' in n or 'designer' in n for n in names if n != 'manifest.json'), names
 
     class Fake:  # one fake for the three Anthropic providers
@@ -223,11 +217,16 @@ def test_part_c_pack_judge_merge(tmp):
     # the recorded format round-trips through the report's own decode, for exactly the images that were judged
     try:
         (tmp / 'half').mkdir()
-        C.use_judgments(tmp / 'half')
+        C.use_judgments(tmp / 'half', 'n')
         raise AssertionError('a judge step that left no files must stop the merge')
     except SystemExit as e:
         assert 'render_judgments.json' in str(e)
-    shas = C.use_judgments(tmp / 'judged')
+    try:
+        C.use_judgments(tmp / 'judged', 'another run')
+        raise AssertionError('judgments of another run must be refused')
+    except SystemExit as e:
+        assert 'not judged in this run' in str(e)
+    shas = C.use_judgments(tmp / 'judged', 'n')
     assert set(shas) == {'judgments.json', 'render_judgments.json', 'ab_judgments.json'}
     sha = C.GR.file_sha256
     hero = [sha(d / 'render_engine' / f'{pid}-engine-hero.png')]
@@ -240,7 +239,7 @@ def test_part_c_pack_judge_merge(tmp):
     assert 'preferred' not in other and 'house' not in other and 'other images' in other['unjudged'], other
     dec = C.decode_ab(pid, seen, hero)
     assert dec['preferred']['factory'] == A.order(pid)['A'] and dec['house']['finish'] == 4
-    print(f'part C: c-pack → judge (6 calls on {pid}) → recorded format, blind file names')
+    print(f'part C: pack → judge (6 calls on {pid}) → recorded format, blind file names')
 
 
 def test_options_reach_the_job(tmp):

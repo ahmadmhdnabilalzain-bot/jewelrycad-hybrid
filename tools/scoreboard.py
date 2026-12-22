@@ -256,7 +256,7 @@ def load_results(run: str) -> tuple[dict, list[dict], dict]:
     bs = L.load_bundles([BUNDLES / run])
     if any(not b.get('identity') for b in bs):
         raise SystemExit(f'run {run}: a bundle does not say which run and engine made it; run it again')
-    engine, _ = L.merged_identity(bs, allow_mixed=False)
+    engine = L.merged_identity(bs)
     return L.gather(bs, GR.AB_OUTCOMES)[0], bs, engine
 
 

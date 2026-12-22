@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import secrets
@@ -18,6 +19,32 @@ from enum import StrEnum
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+REPO = 'ahmadmhdnabilalzain-bot/jewelrycad-hybrid'
+WORKFLOW = '.github/workflows/launch-gate.yml'
+
+# ---------------------------------------------------------------------------------------------------------------
+# The sets a launch is decided on. A design is added or removed here and in its YAML file, never in one place only.
+# ---------------------------------------------------------------------------------------------------------------
+BENCHMARK_IDS = tuple("""
+    H1 H2 H3 H4 H5 H6 H7 CB01 CB02 CB03 CB04 CB05 CB07 CB08 CB09 CB10 CB11 CB12 CB13 CB14 CB16 CB17 CB18 CB19
+    CB20 CB21 CB22 CB23 ring008 rg112 fivestone rg154 rg168 rg173 rg193 rg230 scrollband pavedome mermaid
+    glbr0031 neck10010 N1 N2 N3 N4 N5 N6 N7 N8
+""".split())
+TRAINING_PAIR_IDS = tuple("""
+    adcad323 crossrod dragon earring122 fivestone glbr0013 glbr0020 glbr0031 gpd0006 mermaid neck10010 panther
+    pavedome r46 rg112 rg154 rg158 rg168 rg173 rg180 rg188 rg190 rg193 rg230 ring008 ring021 scrollband stark
+    sunflower
+""".split())
+HOLDOUT_IDS = ('H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7')
+
+
+def set_problems(name: str, ids: list[str], expected: tuple[str, ...]) -> list[str]:
+    """Why `ids` is not exactly the expected set; [] when it is."""
+    missing, extra = sorted(set(expected) - set(ids)), sorted(set(ids) - set(expected))
+    twice = sorted({i for i in ids if ids.count(i) > 1})
+    return [f'{name}: {what} {", ".join(found)}' for what, found in
+            (('missing', missing), ('not in the set', extra), ('listed twice', twice)) if found]
+
 
 # ---------------------------------------------------------------------------------------------------------------
 # Time: one hour per design, from the photo to the verified castable STL (founder ledger #72)
@@ -89,14 +116,15 @@ def worst(results: list[dict]) -> dict:
 CODE_PATHS = (
     'engine', 'knowledge', 'render', 'pyproject.toml', 'uv.lock',
     'tools/gate_rules.py', 'tools/launch_gate.py', 'tools/launch_gate_c.py', 'tools/launch_gate_local.py',
-    'tools/launch_gate_judge.py', 'tools/gate_workflow.py', '.github/workflows/launch-gate.yml',
+    'tools/launch_gate_judge.py', 'tools/gate_workflow.py', 'tools/known_inputs.py', WORKFLOW,
 )
 INPUT_PATHS = (
     'analysis/benchmark', 'analysis/understanding', 'analysis/design_intent',
     'analysis/bench_complex/readings.json', 'analysis/bench_complex/judgments.json',
     'analysis/fine_detail/readings.json', 'analysis/phase0b/judge_key.json', 'analysis/phase0b/judgments.json',
     'analysis/launch_gate/sources.yaml', 'analysis/launch_gate/fresh_set.yaml',
-    'analysis/launch_gate/fresh_readings.json', 'analysis/launch_gate/justified_declines.yaml', 'analysis/launch_gate/judgments.json',
+    'analysis/launch_gate/fresh_readings.json', 'analysis/launch_gate/justified_declines.yaml',
+    'analysis/launch_gate/known_inputs.json', 'analysis/launch_gate/judgments.json',
     'analysis/launch_gate/part_c/pairs.yaml', 'analysis/launch_gate/part_c/judgments.json',
     'analysis/launch_gate/part_c/render_judgments.json', 'analysis/launch_gate/part_c/ab_judgments.json',
     'analysis/launch_gate/part_c/house_reference.yaml',
@@ -132,6 +160,14 @@ class RunIdentity:
 def is_commit_id(rev) -> bool:
     """A full commit id. A branch, a tag or HEAD moves, so it can never say what was frozen."""
     return isinstance(rev, str) and re.fullmatch(r'[0-9a-f]{40}', rev) is not None
+
+
+def has_commit(sha: str) -> bool:
+    return _git('cat-file', '-e', f'{sha}^{{commit}}').returncode == 0
+
+
+def fetch_commit(sha: str) -> None:
+    _git('fetch', '--quiet', '--no-tags', f'https://github.com/{REPO}', sha)
 
 
 def is_ancestor(rev: str) -> bool:
@@ -213,9 +249,18 @@ def job_conditions(vision: str, reading: str, job_kwargs: dict) -> tuple[dict, d
                 'overrides': overrides()}
 
 
+def made_elsewhere() -> list[str]:
+    """A report decides a launch only when the first attempt of the launch-gate workflow on main wrote it: elsewhere
+    its inputs are files that anyone could have edited. One rule for in-session merges, branches and re-runs."""
+    ref, attempt = os.environ.get('GITHUB_WORKFLOW_REF'), os.environ.get('GITHUB_RUN_ATTEMPT')
+    if ref == f'{REPO}/{WORKFLOW}@refs/heads/main' and attempt == '1':
+        return []
+    return [f'evidence only: not written by the first attempt of {WORKFLOW} on main']
+
+
 def run_problems(plan: dict, rows: list[dict], good: tuple[Outcome, ...] = (Outcome.PASS,)) -> list[str]:
     """Why this run cannot decide a launch even with zero failures; [] for a full, clean, live run."""
-    run, out = plan.get('run') or {}, []
+    run, out = plan.get('run') or {}, made_elsewhere()
     if not run:
         out.append('the plan does not say which run and engine it belongs to')
     if run.get('dirty') or any((r.get('run') or {}).get('dirty') for r in rows):
@@ -232,14 +277,14 @@ def run_problems(plan: dict, rows: list[dict], good: tuple[Outcome, ...] = (Outc
 
 
 def timed_outcome(outcome: Outcome, job_seconds: float, tripo_seconds: float | None) -> tuple[Outcome, dict]:
-    """The one-hour limit on a delivered design: the measured job plus the generation of its cached mesh."""
-    tripo = TRIPO_ALLOWANCE_SECONDS if tripo_seconds is None else float(tripo_seconds)
-    if tripo <= 0:
-        raise ValueError(f'tripo_seconds {tripo_seconds}: a generation takes time')
-    total = round(job_seconds + tripo, 1)
-    times = {'job_seconds': round(job_seconds, 1), 'tripo_seconds': tripo, 'total_seconds': total,
+    """The one-hour limit on a delivered design: the measured job plus the generation of its cached mesh. A pass stays
+    one only when both times are real and their sum is inside the limit."""
+    tripo = float(TRIPO_ALLOWANCE_SECONDS if tripo_seconds is None else tripo_seconds)
+    total = float(job_seconds) + tripo
+    times = {'job_seconds': round(job_seconds, 1), 'tripo_seconds': tripo, 'total_seconds': round(total, 1),
              'limit_seconds': LIMIT_SECONDS}
-    return Outcome.OVER_TIME if outcome == Outcome.PASS and total > LIMIT_SECONDS else outcome, times
+    in_time = all(math.isfinite(s) and s > 0 for s in (job_seconds, tripo)) and total <= LIMIT_SECONDS
+    return outcome if outcome != Outcome.PASS or in_time else Outcome.OVER_TIME, times
 
 
 # ---------------------------------------------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 """Run: uv run python tools/test_launch_gate_c.py (offline: the engine job is a stub that writes a synthetic ring; the
 pair plan, the measuring, the comparison, the blind A/B sheet, the recorded judgments and the report run for real)."""
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -12,7 +13,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).parent))
 import launch_gate as G  # noqa: E402,F401  (puts engine/ on the path)
 import launch_gate_c as C  # noqa: E402
-import gate_workflow as W  # noqa: E402
+import gate_rules as GR  # noqa: E402
 
 import ab_judge as A  # noqa: E402
 
@@ -157,34 +158,23 @@ def test_verdict_needs_live_judgments_of_every_pair(tmp):
     run = {'nonce': 'n', 'engine_sha': 'abc', 'engine_tree': 't', 'dirty': False}
     live = 'anthropic:x'
 
-    proven = {'run_id': '9', 'info': {'id': 9, 'path': W.WORKFLOW, 'head_branch': 'main', 'run_attempt': 1,
-                                      'head_sha': C.GR.identity().engine_sha}}
-    run['engine_tree'] = C.GR.identity().engine_tree
-
-    def verdict(judge=live, preferred='engine', house=True, drop=(), judging=proven, pairs=None, **row):
+    def verdict(judge=live, preferred='engine', house=True, drop=(), judged=True, **row):
         axes = {a: {'ok': True, 'why': '', 'engine': 1, 'designer': 1, 'judges': [judge, judge]} for a in C.AXES}
         ab = {'preferred': dict.fromkeys(('factory', 'buyer', 'finish'), preferred), 'judge': judge,
               'house': {'indistinguishable': house, 'judge': judge}}
         got = {p['id']: {'id': p['id'], 'kind': p['kind'], 'piece': p['piece'], 'outcome': 'pass', 'run': run,
                          'conditions': C.GR.LAUNCH_CONDITIONS, 'axes': axes,
                          'ab': {k: v for k, v in ab.items() if k not in drop}} | row for p in C.plan()['pairs']}
-        pl = C.plan() | {'run': run, 'judging': judging}
-        pl['pairs'] = pl['pairs'][pairs:]
-        res = C.build_report(pl, got, tmp / 'v')
+        res = C.build_report(C.plan() | {'run': run} | ({'judgments_sha256': {'x': 'y'}} if judged else {}), got, tmp / 'v')
         return res['verdict'], ' '.join(res['incomplete'] + res['broken_rules'])
+    assert verdict()[0] == 'INCOMPLETE' and 'evidence only' in verdict()[1]  # not written by the workflow
+    os.environ.update({'GITHUB_WORKFLOW_REF': f'{GR.REPO}/{GR.WORKFLOW}@refs/heads/main', 'GITHUB_RUN_ATTEMPT': '1'})
     assert verdict() == ('PASS', '')
     assert verdict(judge='session')[0] == 'INCOMPLETE' and 'live judge' in verdict(judge='session')[1]
     assert verdict(drop=('house',))[0] == 'INCOMPLETE' and verdict(drop=('preferred',))[0] == 'INCOMPLETE'
+    assert verdict(judged=False)[0] == 'INCOMPLETE' and 'judge step' in verdict(judged=False)[1]
     assert verdict(preferred='designer')[0] == 'FAIL' and verdict(house=False)[0] == 'FAIL'
     assert verdict(outcome='engine_only')[0] == 'INCOMPLETE' and verdict(outcome='not_delivered')[0] == 'FAIL'
-    # a file that says "anthropic" is not enough: the judgments must come from a judging run of this engine
-    for judging, why in ((None, 'not read from a judging run'), ({'folder': 'x'}, 'not read from a judging run'),
-                         (proven | {'info': proven['info'] | {'path': '.github/workflows/x.yml'}}, 'x.yml'),
-                         (proven | {'info': proven['info'] | {'head_branch': 'fix/x'}}, 'not on main'),
-                         (proven | {'info': proven['info'] | {'head_sha': '0' * 40}}, 'another engine')):
-        got = verdict(judging=judging)
-        assert got[0] == 'INCOMPLETE' and why in got[1], got
-    assert verdict(pairs=1)[0] == 'INCOMPLETE' and '28 of 29' in verdict(pairs=1)[1]
     print('part C verdict: PASS only on live judgments of every compared pair')
 
 

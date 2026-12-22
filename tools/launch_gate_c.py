@@ -62,7 +62,6 @@ HOUSE_REFERENCE = PART_C / 'house_reference.yaml'
 READINGS = ROOT / 'analysis' / 'understanding' / 'readings.json'
 RING_SIZE, KARAT, WEIGHT = {'us': 7}, 18, 'recommended'   # the benchmark order (part A)
 MAX_ATTEMPTS = 3
-TRAINING_PAIRS = 29                 # the pairs of LAUNCH_GATE.md §5: removing one is not a pass
 JOB_FILES = ('result.json', 'job')  # what marks a folder as the output of an earlier `run`
 FIDELITY_VIEWS = 4                  # the views the fidelity judge sees next to the photo
 MAX_DESIGNER_PREFERRED = 0.50
@@ -119,7 +118,9 @@ def plan() -> dict:
     for pid, r in d['holdouts'].items():
         rows.append({'id': pid, 'kind': 'holdout', 'piece': r['piece'], 'stl': None, 'source': r['mesh'],
                      'runnable': r['mesh'] is not None, 'reason': None if r['mesh'] else 'no cached Tripo mesh'})
-    return {'pairs': rows, 'tolerances': TOL}
+    return {'pairs': rows, 'tolerances': TOL,
+            'incomplete': GR.set_problems('training pairs', list(d['pairs']), GR.TRAINING_PAIR_IDS)
+            + GR.set_problems('holdout pairs', list(d['holdouts']), GR.HOLDOUT_IDS)}
 
 
 def _gh_download(release: str, pattern: str, dest: Path):
@@ -616,7 +617,7 @@ def run(pair_id: str, src: Path, designer_dir: Path | None, out: Path, vision_mo
         photo = src / row['source']['photo']
         job = engine_runner(pair_id, src, out, vision_mode) if engine_runner else \
             run_engine(pair_id, src, out, vision_mode, kw, reading_mode, new_attempt_seconds)
-        res['job'] = job | {'seconds': round(time.time() - t0, 1), 'tripo_seconds': row['source'].get('tripo_seconds')}
+        res['job'] = job | {'seconds': time.time() - t0, 'tripo_seconds': row['source'].get('tripo_seconds')}
         res['engine'] = measure_engine(pair_id, out, photo)
         if res['engine'].get('outcome') == Outcome.NO_OUTPUT:
             res['outcome'] = Outcome.NO_OUTPUT
@@ -732,32 +733,31 @@ def _rejudge(rj: dict, key: str) -> dict:
     return rj | _render_vision(RJ.parse_render_judgment(rec, rec.get('judge', 'recorded')) if rec else None)
 
 
+# what tools/launch_gate_judge.py writes: fidelity, render, and the blind A/B with the house check
+JUDGMENT_FILES = ('judgments.json', 'render_judgments.json', 'ab_judgments.json')
 AXES = ('fidelity', 'surface', 'stone_setting', 'castability', 'weight', 'wearability', 'render', 'house_finish',
         'detail')
 
 
-def use_judgments(folder: Path) -> dict[str, str]:
-    """The judge step's three files replace the committed ones for this report → their sha256. A missing file is an
-    error: the old judgments must never stand in for it."""
+def use_judgments(folder: Path, nonce: str) -> dict[str, str]:
+    """The judge step's three files replace the committed ones for this report → their sha256. A missing file, or a
+    judgment of another run, is an error: old judgments must never stand in."""
     global JUDGMENTS, RENDER_JUDGMENTS, AB_JUDGMENTS
-    from gate_workflow import JUDGMENT_FILES
     missing = [n for n in JUDGMENT_FILES if not (folder / n).exists()]
     if missing:
         raise SystemExit(f'{folder}: the judge step left no {", ".join(missing)}')
     JUDGMENTS, RENDER_JUDGMENTS, AB_JUDGMENTS = (folder / n for n in JUDGMENT_FILES)
+    for n in JUDGMENT_FILES:
+        for section, records in json.loads((folder / n).read_text()).items():
+            strange = [k for k, r in records.items() if r.get('run') != nonce]
+            if strange:
+                raise SystemExit(f'{folder / n}, {section}: not judged in this run ({nonce}): {", ".join(strange)}')
     return {n: GR.file_sha256(folder / n) for n in JUDGMENT_FILES}
 
 
-def judging_problems(judging: dict | None, engine_tree: str | None) -> list[str]:
-    """Why the judgments of this report are not proven to come from the judge job of the launch-gate workflow. The
-    `judge` name inside a file proves nothing: the run they were downloaded from does."""
-    from gate_workflow import run_problems
-    if not (judging or {}).get('run_id'):
-        return ['the judgments were not read from a judging run (--judging-run)']
-    return run_problems(judging['info'], engine_tree, finished=False)
-
-
-def report(pl: dict, results: Path, out: Path) -> dict:
+def report(pl: dict, results: Path, out: Path, judgments: Path | None = None) -> dict:
+    if judgments:
+        pl = pl | {'judgments_sha256': use_judgments(judgments, pl['run']['nonce'])}
     return build_report(pl, GR.load_results(results, pl.get('run'), GR.C_OUTCOMES), out)
 
 
@@ -805,11 +805,9 @@ def build_report(pl: dict, got: dict[str, dict], out: Path) -> dict:
     broken = [f'the blind judge prefers the designer on more than half of the pairs ({q})' for q in designer_wins] \
         + ([f'{told_apart} engine finishes are told apart from the house reference'] if told_apart else [])
     n = len(compared)
-    n_training = sum(p['kind'] == 'training' for p in pl['pairs'])
-    incomplete = GR.run_problems(pl, rows) + judging_problems(
-        pl.get('judging'), (pl.get('run') or {}).get('engine_tree')) + [w for w, bad in (
+    incomplete = GR.run_problems(pl, rows) + [w for w, bad in (
         ('no pair was compared', not n),
-        (f'{n_training} of {TRAINING_PAIRS} training pairs', n_training < TRAINING_PAIRS),
+        ("the judgments are not this run's judge step (no judgments_sha256)", not pl.get('judgments_sha256')),
         (f"{counts['engine_only']} holdouts still need their designer side scored", counts['engine_only']),
         (f'{n - len(judged)} compared pairs have no blind A/B judgment of these outputs', n - len(judged)),
         (f'{n - len(house_j)} compared pairs have no house judgment of these outputs', n - len(house_j)),
@@ -823,7 +821,8 @@ def build_report(pl: dict, got: dict[str, dict], out: Path) -> dict:
            'engine_house_level': {'passed': sum(r['engine']['metrics']['house']['passed'] for r in eng_house),
                                   'n': len(eng_house)},
            'results': rows, 'tolerances': pl.get('tolerances', TOL), 'run': run_id,
-           'judging': pl.get('judging'), 'engine_sha': run_id.get('engine_sha'), 'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
+           'judgments_sha256': pl.get('judgments_sha256'), 'engine_sha': run_id.get('engine_sha'),
+           'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
     GR.write_json(out / 'part_c.json', res)
     (out / 'PART_C_REPORT.md').write_text(markdown(res))
     return res

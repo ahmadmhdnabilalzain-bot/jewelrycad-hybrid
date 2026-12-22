@@ -44,7 +44,6 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import gate_rules as GR  # noqa: E402
 import launch_gate as G  # noqa: E402
 from gate_rules import Outcome, Verdict  # noqa: E402
-from gate_workflow import REPO  # noqa: E402
 
 DATA = ROOT / 'data' / 'launch_gate'
 BUNDLES = ROOT / 'analysis' / 'launch_gate' / 'local'
@@ -139,10 +138,10 @@ def release_assets(tag: str, cache: Path = DATA / 'releases') -> dict[str, dict]
     f = cache / f'{tag}.json'
     if f.exists():
         return json.loads(f.read_text())
-    rid = _gh(f'repos/{REPO}/releases/tags/{tag}', '-q', '.id').strip()
+    rid = _gh(f'repos/{GR.REPO}/releases/tags/{tag}', '-q', '.id').strip()
     assets = {}
     for page in range(1, 100):  # paged by hand: `--paginate` follows numeric-id links the session proxy refuses
-        rows = _gh(f'repos/{REPO}/releases/{rid}/assets?per_page=100&page={page}',
+        rows = _gh(f'repos/{GR.REPO}/releases/{rid}/assets?per_page=100&page={page}',
                    '-q', '.[] | "\\(.id) \\(.size) \\(.name)"')
         for line in rows.splitlines():
             aid, size, name = line.split(' ', 2)
@@ -180,7 +179,7 @@ def download(release: str, name: str, dest: Path) -> Path:
     if not (p.exists() and p.stat().st_size == a['size']):
         tmp = p.with_suffix(p.suffix + '.part')
         with open(tmp, 'wb') as fh:
-            _gh('-H', 'Accept: application/octet-stream', f"repos/{REPO}/releases/assets/{a['id']}", out=fh)
+            _gh('-H', 'Accept: application/octet-stream', f"repos/{GR.REPO}/releases/assets/{a['id']}", out=fh)
         if tmp.stat().st_size != a['size']:
             raise SystemExit(f'{name}: downloaded {tmp.stat().st_size} B, expected {a["size"]} B')
         tmp.rename(p)
@@ -433,22 +432,15 @@ def load_bundles(paths: list[Path], kind: str = KIND) -> list[dict]:
     return out
 
 
-# bundles are files in the repository, written by the session that ran them (tools/gate_workflow.py says why)
-IN_SESSION = 'in-session run: evidence for the work, the launch decision needs the launch-gate workflow'
-
-
-def merged_identity(bs: list[dict], allow_mixed: bool) -> tuple[dict, list[str]]:
-    """(the one engine the bundles ran on, why the merge cannot decide a launch). A bundle without an identity is from
-    before results were bound to their run: all its results count as `stale`."""
+def merged_identity(bs: list[dict]) -> dict:
+    """The one engine the bundles ran on. A bundle without an identity is from before results were bound to their run:
+    all its results count as `stale`."""
     ids = [b.get('identity') or {} for b in bs]
-    trees = {i.get('engine_tree') for i in ids}
-    shas = sorted({str(i.get('engine_sha')) for i in ids})
-    if len(trees) > 1 and not allow_mixed:
-        raise SystemExit(f'the shards ran on different engine commits {shas}: the gate needs one commit '
-                         '(--allow-mixed to merge anyway, for a look only)')
-    run = {'nonce': 'merged', 'engine_sha': '+'.join(shas), 'engine_tree': trees.pop() if len(trees) == 1 else None,
-           'dirty': any(i.get('dirty') for i in ids)}
-    return run, [] if run['engine_tree'] else ['the shards ran on different engines']
+    if len({i.get('engine_tree') for i in ids}) > 1:
+        raise SystemExit(f"the shards ran on different engines ({sorted({str(i.get('engine_sha')) for i in ids})}): "
+                         'the gate needs one')
+    return {'nonce': 'merged', 'engine_sha': str(ids[0].get('engine_sha')), 'engine_tree': ids[0].get('engine_tree'),
+            'dirty': any(i.get('dirty') for i in ids)}
 
 
 def gather(bs: list[dict], allowed: tuple[Outcome, ...]) -> tuple[dict, dict]:
@@ -471,20 +463,19 @@ def timings_of(run: dict, results: dict, metrics: dict) -> dict:
         for d, m in sorted(metrics.items())}}
 
 
-def merge(paths: list[Path], out: Path, allow_mixed: bool = False, only: str = '') -> dict:
+def merge(paths: list[Path], out: Path) -> dict:
     bs = load_bundles(paths)
-    run, mixed = merged_identity(bs, allow_mixed)
+    run = merged_identity(bs)
     results, metrics = gather(bs, GR.AB_OUTCOMES)
-    pl = G.restrict(G.plan(), only) | {'run': run}
-    pl['incomplete'] = pl['incomplete'] + mixed + [IN_SESSION]
+    pl = G.plan() | {'run': run}
     want = {d['id'] for d in pl['designs'] if d['runnable']}
     missing = sorted(want - set(results))
     res = G.build_report(pl, results, out)
-    meta = {'shas': run['engine_sha'].split('+'), 'dirty': run['dirty'], 'bundles': [b['_file'] for b in bs],
+    meta = {'engine_sha': run['engine_sha'], 'dirty': run['dirty'], 'bundles': [b['_file'] for b in bs],
             'shards': sorted(tuple(b['shard']) for b in bs if b.get('shard')),
             'n': sorted({b['shard'][1] for b in bs if b.get('shard')}), 'missing': missing,
             'host': bs[0].get('host'), 'limits': bs[0].get('limits'), 'run': sorted({b['run'] for b in bs}),
-            'partial': bool(only), 'options': [b.get('options') for b in bs]}
+            'options': [b.get('options') for b in bs]}
     GR.write_json(out / 'timings.json', timings_of(run, results, metrics))
     (out / 'RESULTS.md').write_text(results_md(res, metrics, meta))
     GR.write_json(out / 'merge.json', meta)
@@ -497,13 +488,13 @@ def merge(paths: list[Path], out: Path, allow_mixed: bool = False, only: str = '
 def results_md(res: dict, metrics: dict, meta: dict) -> str:
     """analysis/launch_gate/RESULTS.md's format: verdict, the part table, what passed, the blockers largest first,
     then every design with its wall time and peak memory. The 'what it means' column is the coordinator's to write."""
-    sha = ', '.join(f'`{s[:7]}`' for s in meta['shas']) + (' (uncommitted engine changes)' if meta['dirty'] else '')
+    sha = f"`{meta['engine_sha'][:7]}`" + (' (uncommitted engine changes)' if meta['dirty'] else '')
     rows = res['results']
     passed = [r['id'] for r in rows if r['outcome'] == 'pass']
     tot = sum(m.get('seconds') or 0 for m in metrics.values())
     peak = max((m.get('peak_rss_gb') or 0 for m in metrics.values()), default=0)
     L = ['# Launch gate: current numbers', '',
-         f"**Verdict: {res['verdict']} ({'partial ' if meta['partial'] else ''}in-session run "
+         f"**Verdict: {res['verdict']} (in-session run "
          f"{', '.join(meta['run'])}: {len(meta['bundles'])} bundle(s)"
          f"{' of ' + '/'.join(map(str, meta['n'])) if meta['n'] else ''}, {len(metrics)} designs reported).** "
          f"`tools/launch_gate_local.py` in Claude sessions ({meta['host']['cpus']} cores, {meta['host']['mem_gb']} GB; "
@@ -544,28 +535,15 @@ def results_md(res: dict, metrics: dict, meta: dict) -> str:
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# part C: merge, and the judge inputs for the one dispatched real-judge step (tools/launch_gate_judge.py)
+# part C
 # ---------------------------------------------------------------------------------------------------------------
-def c_merge(paths: list[Path], out: Path, judgments: Path | None = None, allow_mixed: bool = False,
-            only: str = '', judging_run: str = '') -> dict:
-    """Part C shard bundles → PART_C_REPORT.md + part_c.json (launch_gate_c.report). `judging_run`: the
-    launch-gate run whose judge job judged these outputs (its files are downloaded and bound to that run).
-    `judgments`: a local folder of the same three files, for a look only (such a report is INCOMPLETE)."""
+def c_merge(paths: list[Path], out: Path) -> dict:
+    """Part C shard bundles → PART_C_REPORT.md + part_c.json (launch_gate_c.report)."""
     import launch_gate_c as C
     bs = load_bundles(paths, KIND_C)
-    run, mixed = merged_identity(bs, allow_mixed)
+    run = merged_identity(bs)
     results, metrics = gather(bs, GR.C_OUTCOMES)
-    judging = None
-    if judging_run:
-        import gate_workflow
-        folder, judging = gate_workflow.judgments_of(judging_run, out / 'judgments')
-        judging['sha256'] = C.use_judgments(folder)
-    elif judgments:
-        judging = {'folder': str(judgments), 'sha256': C.use_judgments(Path(judgments))}
-    want = c_runnable_ids(only) if only else []
-    pl = C.plan() | {'run': run, 'incomplete': mixed + [IN_SESSION], 'only': want, 'judging': judging}
-    if want:
-        pl['pairs'] = [r for r in pl['pairs'] if r['id'] in want]
+    pl = C.plan() | {'run': run}
     res = C.build_report(pl, results, out)
     GR.write_json(out / 'timings_c.json', timings_of(run, results, metrics))
     missing = sorted({r['id'] for r in pl['pairs'] if r['runnable']} - set(results))
@@ -573,53 +551,6 @@ def c_merge(paths: list[Path], out: Path, judgments: Path | None = None, allow_m
         print(f'WARNING: {len(missing)} runnable pairs have no result (counted as crashed): {" ".join(missing)}',
               file=sys.stderr)
     return res
-
-
-def c_pack(run: str, out_zip: Path, only: str = '', cdir: Path | None = None, c_in: Path | None = None) -> dict:
-    """What the real judge reads, for every compared pair of an in-session part C run: the photo, each side's
-    metal-only views (fidelity: photo + up to 4 views; render: the hero view) and the blind A/B sheet. No file
-    name says which side is the engine: sides are folders x/ and y/ in the A/B order, and the order key stays here
-    (ab_judge.order). → the manifest."""
-    import zipfile
-    import ab_judge as A
-    import launch_gate_c as C
-    cdir = cdir or ROOT / 'jobs' / 'launch_gate' / run / 'c_out'
-    c_in = c_in or DATA / 'c_in'
-    want = set(c_runnable_ids(only)) if only else None
-    rows = {r['id']: r for r in C.plan()['pairs']}
-    man = {'run': run, 'engine_sha': None, 'pairs': {}}
-    out_zip.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(out_zip, 'w', zipfile.ZIP_DEFLATED) as z:
-        for f in sorted(cdir.glob('*/result.json')):
-            r = json.loads(f.read_text())
-            pid, d = r['id'], f.parent
-            if want is not None and pid not in want or not (r.get('engine') or {}).get('render'):
-                continue
-            man['engine_sha'] = (r.get('run') or {}).get('engine_sha')
-            photo = c_in / pid / rows[pid]['source']['photo']
-            key = A.order(pid)
-            ent = {'photo': f'{pid}/photo{photo.suffix}', 'sides': {}}
-            z.write(photo, ent['photo'])
-            for slot, label in (('x', key['A']), ('y', key['B'])):  # x = sheet A, y = sheet B
-                side = r.get(label) or {}
-                files = (side.get('render') or {}).get('files') or []
-                if not files:
-                    continue
-                rd = d / ('render_engine' if label == 'engine' else 'render_designer')
-                names = []
-                for i, fn in enumerate(files[:C.FIDELITY_VIEWS]):
-                    arc = f'{pid}/{slot}/view{i}{Path(fn).suffix}'
-                    z.write(rd / fn, arc)
-                    names.append(arc)
-                ent['sides'][slot] = {'views': names, 'hero': names[0], 'record_as': f'{pid}:{label}',
-                                      'house': label == 'engine'}
-            ab = (r.get('ab') or {}).get('sheet')
-            if ab and (d / 'sheets' / ab).exists():
-                ent['ab'] = f'{pid}/ab.jpg'
-                z.write(d / 'sheets' / ab, ent['ab'])
-            man['pairs'][pid] = ent
-        z.writestr('manifest.json', json.dumps(man, indent=1))
-    return man
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -659,8 +590,6 @@ def main(argv=None) -> int:
     m = sub.add_parser('merge', help='shard bundles → launch_gate.json, LAUNCH_GATE_REPORT.md, RESULTS.md')
     m.add_argument('bundles', nargs='+')
     m.add_argument('--out', required=True)
-    m.add_argument('--only', default='', help='report on these ids only (a partial run)')
-    m.add_argument('--allow-mixed', action='store_true')
     for name, hlp in (('c-plan', 'part C: the shard split of the pairs'),
                       ('c-fetch', 'part C: cached meshes, photos and the designer STLs over REST')):
         x = sub.add_parser(name, help=hlp)
@@ -672,14 +601,6 @@ def main(argv=None) -> int:
     cm = sub.add_parser('c-merge', help='part C shard bundles → PART_C_REPORT.md, part_c.json')
     cm.add_argument('bundles', nargs='+')
     cm.add_argument('--out', required=True)
-    cm.add_argument('--judging-run', default='', help='the launch-gate run whose judge job judged these outputs')
-    cm.add_argument('--judgments', help='a local folder with the three judgment files (for a look only)')
-    cm.add_argument('--only', default='')
-    cm.add_argument('--allow-mixed', action='store_true')
-    ck = sub.add_parser('c-pack', help='part C: the judge inputs (zip + manifest) for the dispatched judge step')
-    ck.add_argument('--run', required=True)
-    ck.add_argument('--out', required=True)
-    ck.add_argument('--only', default='')
     c = sub.add_parser('_child')
     c.add_argument('--id', required=True)
     c.add_argument('--src', required=True)
@@ -715,15 +636,11 @@ def main(argv=None) -> int:
     elif a.cmd == 'c-run':
         print(run_shard(a, 'c'))
     elif a.cmd == 'c-merge':
-        res = c_merge([Path(x) for x in a.bundles], Path(a.out), Path(a.judgments) if a.judgments else None,
-                      a.allow_mixed, a.only, a.judging_run)
+        res = c_merge([Path(x) for x in a.bundles], Path(a.out))
         print((Path(a.out) / 'PART_C_REPORT.md').read_text())
         return 0 if res['verdict'] == Verdict.PASS else 1
-    elif a.cmd == 'c-pack':
-        man = c_pack(a.run, Path(a.out), a.only)
-        print(f"{a.out}: {len(man['pairs'])} pairs")
     elif a.cmd == 'merge':
-        res = merge([Path(x) for x in a.bundles], Path(a.out), a.allow_mixed, a.only)
+        res = merge([Path(x) for x in a.bundles], Path(a.out))
         print((Path(a.out) / 'RESULTS.md').read_text())
         return 0 if res['verdict'] == Verdict.PASS else 1
     else:

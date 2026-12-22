@@ -2,6 +2,7 @@
 results count; the one-hour limit; the child process of the in-session runner)."""
 import argparse
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,8 @@ import launch_gate_local as L  # noqa: E402
 import gate_workflow as W  # noqa: E402
 from gate_rules import Outcome, Verdict  # noqa: E402
 
+# what GitHub sets in the only place whose report may decide a launch
+GATE_ENV = {'GITHUB_WORKFLOW_REF': f'{GR.REPO}/{GR.WORKFLOW}@refs/heads/main', 'GITHUB_RUN_ATTEMPT': '1'}
 RUN = {'nonce': 'n1', 'engine_sha': 'abc', 'engine_tree': 't1', 'dirty': False}
 
 
@@ -47,6 +50,14 @@ def report(tmp, pl, changed=()):
 def test_only_a_full_clean_live_run_passes(tmp):
     pl = ready_plan()
     assert report(tmp, pl)['verdict'] == Verdict.PASS
+    for k, elsewhere in (('GITHUB_WORKFLOW_REF', None), ('GITHUB_WORKFLOW_REF', GATE_ENV['GITHUB_WORKFLOW_REF'] + '2'),
+                         ('GITHUB_RUN_ATTEMPT', '2')):  # a session, another branch, a re-run
+        os.environ.pop(k) if elsewhere is None else os.environ.update({k: elsewhere})
+        try:
+            res = report(tmp, pl)
+            assert res['verdict'] == Verdict.INCOMPLETE and 'evidence only' in res['incomplete'][0], (k, elsewhere, res['incomplete'])
+        finally:
+            os.environ.update(GATE_ENV)
     dirty = RUN | {'dirty': True}
     cases = {
         'uncommitted': (pl | {'run': dirty}, {}),
@@ -57,7 +68,7 @@ def test_only_a_full_clean_live_run_passes(tmp):
                                                    conditions=GR.LAUNCH_CONDITIONS | {'reading': 'recorded'})}),
         'construction = mesh': (pl, {'CB01': result('CB01', 'pass',
                                                     conditions=GR.LAUNCH_CONDITIONS | {'construction': 'mesh'})}),
-        '48 of 49 benchmark': (pl | {'incomplete': ['part A: 48 of 49 benchmark designs']}, {}),
+        'benchmark: missing CB01': (pl | {'incomplete': ['part A: benchmark: missing CB01']}, {}),
         'overrides = JOB_RENDER_PRESET': (pl, {'CB01': result('CB01', 'pass', conditions=GR.LAUNCH_CONDITIONS
                                                               | {'overrides': 'JOB_RENDER_PRESET'})}),
         'part B: 3 of 15': (pl | {'fresh': pl['fresh'] | {'problems': ['3 of 15 designs']}}, {}),
@@ -120,12 +131,11 @@ def test_one_hour_limit():
     assert ok == Outcome.PASS and t['total_seconds'] == 3550
     assert GR.timed_outcome(Outcome.PASS, 3300, None)[0] == Outcome.PASS  # 3300 + the 300 s allowance = 3600
     assert GR.timed_outcome(Outcome.PASS, 3301, None)[0] == Outcome.OVER_TIME
-    for impossible in (0, -600):
-        try:
-            GR.timed_outcome(Outcome.PASS, 3700, impossible)
-            raise AssertionError('a free generation must be refused')
-        except ValueError:
-            pass
+    nan, inf = float('nan'), float('inf')
+    for unreal in (0, -600, -1e9, nan, inf, -inf):  # a time that proves nothing is no pass, on either side
+        assert GR.timed_outcome(Outcome.PASS, 100, unreal)[0] == Outcome.OVER_TIME, unreal
+        assert GR.timed_outcome(Outcome.PASS, unreal, 100)[0] == Outcome.OVER_TIME, unreal
+        assert GR.timed_outcome(Outcome.PASS, unreal, None)[0] == Outcome.OVER_TIME, unreal
     assert GR.timed_outcome(Outcome.ESCALATED, 9999, None)[0] == Outcome.ESCALATED
     print('limit: 60 minutes, the generation of the mesh included')
 
@@ -229,35 +239,96 @@ def test_live_conditions():
     assert GR.job_conditions('anthropic', 'anthropic', GR.CAD_JOB)[0]['judge'] == 'anthropic'
 
 
-def test_final_reads_the_runs_themselves():
-    """The launch decision comes from artifacts of first-attempt runs on main of one engine that never failed."""
+def test_final_reads_the_run_itself():
+    """PASS only when everything about the run, and about every other run of the workflow, is proven."""
     here = GR.identity()
-    good = {'id': 1, 'path': W.WORKFLOW, 'head_branch': 'main', 'run_attempt': 1, 'conclusion': 'success',
+    good = {'id': 1, 'path': GR.WORKFLOW, 'head_branch': 'main', 'run_attempt': 1, 'conclusion': 'success',
             'status': 'completed', 'head_sha': here.engine_sha}
     ok = {'verdict': 'PASS', 'run': {'engine_tree': here.engine_tree}}
+    trees = {here.engine_sha: here.engine_tree, 'old': 'older engine'}
 
-    def final(ab=ok, c=ok, info=None, history=(), other=None):
-        reports = {('1', 'ab'): ab, ('1', 'c'): c} | (other or {})
-        return W.final('1', '1', info=lambda rid: good | (info or {}), read=lambda rid, p: reports.get((str(rid), p)),
-                       runs=lambda: [good, *history])
+    def final(info=None, others=(), **reports):
+        """reports: r<run>_<ab|c>=report; run 1 passes both parts unless changed."""
+        got = {'r1_ab': ok, 'r1_c': ok} | reports
+        return W.final('1', info=lambda rid: good | (info or {}), runs=lambda: [good, *others], tree=trees.get,
+                       read=lambda rid, part: got.get(f"r{rid}_{'c' if part == 'C' else 'ab'}"))
     assert final() == {'verdict': 'PASS', 'reasons': []}, final()
-    assert final(ab=ok | {'verdict': 'FAIL'})['verdict'] == 'FAIL'
-    assert final(c=ok | {'verdict': 'INCOMPLETE'})['verdict'] == 'INCOMPLETE' and final(c=None)['verdict'] == 'INCOMPLETE'
-    assert final(c={'verdict': 'PASS', 'run': {'engine_tree': 'other'}})['verdict'] == 'INCOMPLETE'
-    for change, why in (({'path': '.github/workflows/other.yml'}, 'other.yml'), ({'head_branch': 'fix/x'}, 'not on main'),
-                        ({'run_attempt': 2}, 're-run'), ({'conclusion': 'failure'}, 'ended failure'),
-                        ({'head_sha': '0' * 40}, 'another engine')):
-        res = final(info=change)
-        assert res['verdict'] == 'INCOMPLETE' and why in ' '.join(res['reasons']), (change, res)
-    # an earlier failure of the same engine is not undone by starting again
-    before = good | {'id': 2, 'conclusion': 'failure'}
-    failed = final(history=[before], other={('2', 'ab'): {'verdict': 'FAIL'}})
-    assert failed['verdict'] == 'INCOMPLETE' and 'run 2 of the same engine says FAIL' in failed['reasons']
-    assert 'without a report' in ' '.join(final(history=[before])['reasons'])
-    partial = final(history=[before], other={('2', 'ab'): {'verdict': 'INCOMPLETE'}})
-    assert partial['verdict'] == 'PASS', partial
-    assert final(history=[before | {'head_sha': '0' * 40}])['verdict'] == 'PASS'  # another engine
-    print('launch decision: read from GitHub, one engine, first attempts on main, no earlier failure')
+    assert final(r1_ab=ok | {'verdict': 'FAIL'})['verdict'] == 'FAIL'
+    other = good | {'id': 2, 'conclusion': 'failure'}
+    unproven = {
+        'parts C: INCOMPLETE': final(r1_c=ok | {'verdict': 'INCOMPLETE'}), 'parts C: no report': final(r1_c=None),
+        'about another engine': final(r1_c={'verdict': 'PASS', 'run': {'engine_tree': 'other'}}),
+        'other.yml': final({'path': '.github/workflows/other.yml'}), 'fix/x': final({'head_branch': 'fix/x'}),
+        'run_attempt is 2': final({'run_attempt': 2}), 'conclusion is failure': final({'conclusion': 'failure'}),
+        'not the engine of this checkout': final({'head_sha': 'old'}),
+        # the other runs: a failure is not undone by starting again, and what cannot be read is a reason
+        'run 2 of the same engine, parts A and B: FAIL': final(others=[other], r2_ab={'verdict': 'FAIL'}, r2_c=ok),
+        'run 2 of the same engine, parts C: FAIL': final(others=[other], r2_ab=ok, r2_c={'verdict': 'FAIL'}),
+        'run 2 of the same engine, parts C: no report': final(others=[other], r2_ab=ok),
+        'run 2 of the same engine is still in_progress': final(others=[other | {'status': 'in_progress'}]),
+        'was re-run (attempt 2)': final(others=[other | {'run_attempt': 2}], r2_ab={'verdict': 'INCOMPLETE'}, r2_c=ok),
+        'may have tested this engine': final(others=[other | {'head_sha': '0' * 40}])}
+    for why, res in unproven.items():
+        assert res['verdict'] == 'INCOMPLETE' and why in ' '.join(res['reasons']), (why, res)
+    assert final(others=[other], r2_ab={'verdict': 'INCOMPLETE'}, r2_c=ok)['verdict'] == 'PASS'
+    assert final(others=[other | {'head_sha': 'old'}])['verdict'] == 'PASS'  # proven to be another engine
+    print(f'launch decision: read from GitHub; {len(unproven)} unproven or failed facts each stop it')
+
+
+def test_github_lists_are_read_to_the_end():
+    rows = [{'id': i} for i in range(250)]
+
+    def api(path, total=250):
+        page = int(path.rsplit('=', 1)[1])
+        return {'total_count': total, 'workflow_runs': rows[(page - 1) * 100:page * 100]}
+    assert W.pages('runs', 'workflow_runs', api) == rows
+    try:
+        W.pages('runs', 'workflow_runs', lambda p: api(p, total=300))
+        raise AssertionError('a list that GitHub cut short must stop the decision')
+    except SystemExit as e:
+        assert '250 of 300' in str(e)
+    keep = W.pages, W.subprocess
+    W.pages = lambda *a: [{'name': 'launch-gate-c-report', 'expired': False}]
+    W.subprocess = type('S', (), {'run': staticmethod(lambda *a, **k: type('R', (), {'returncode': 1, 'stderr': 'net'}))})
+    try:
+        assert W.read_report('1', 'A and B') is None            # GitHub says that there is none
+        W.read_report('1', 'C')
+        raise AssertionError('a failed download is not "no report"')
+    except SystemExit as e:
+        assert 'could not be downloaded' in str(e)
+    finally:
+        W.pages, W.subprocess = keep
+
+
+def test_a_used_fresh_set_is_known():
+    import known_inputs as K
+    a, b = 'sha256:' + 'a' * 64, 'sha256:' + 'b' * 64
+    fresh = {'fresh-2': {'F01.glb': a, 'notes.md': None}, 'old': {'x.input.png': b, 'render.png': None}}
+    assert K.collect(fresh, about_to_run='fresh-2') == {'b' * 64: 'old/x.input.png'}
+    fresh['fresh-2'][K.used_marker('7')] = None                                     # a gate run has built it
+    assert K.collect(fresh, about_to_run='fresh-2') == {'a' * 64: 'fresh-2/F01.glb', 'b' * 64: 'old/x.input.png'}
+    assert 'a' * 64 in K.collect(fresh, about_to_run='fresh-3')
+    try:
+        K.collect({'r': {'y.glb': None}}, about_to_run='')
+        raise AssertionError('an input without a digest must be an error')
+    except SystemExit as e:
+        assert 'no sha256' in str(e)
+
+
+def test_sets_are_exact(tmp):
+    import yaml
+    import launch_gate_c as C
+    assert C.plan()['incomplete'] == []
+    keep, data = C.PAIRS, yaml.safe_load(C.PAIRS.read_text())
+    C.PAIRS = tmp / 'pairs.yaml'
+    try:
+        for group, gone in (('pairs', 'rg154'), ('holdouts', 'H4')):
+            swapped = {('X1' if i == gone else i): v for i, v in data[group].items()}  # the count stays the same
+            C.PAIRS.write_text(yaml.safe_dump(data | {group: swapped}))
+            why = ' '.join(C.plan()['incomplete'])
+            assert f'missing {gone}' in why and 'not in the set X1' in why, why
+    finally:
+        C.PAIRS = keep
 
 
 def test_inputs_are_the_planned_files(tmp):
@@ -281,7 +352,6 @@ def test_the_judged_files_are_part_of_the_engine():
 
 
 def test_settings_from_the_environment_are_reported():
-    import os
     assert GR.overrides() == 'none', GR.overrides()
     os.environ['JOB_RENDER_PRESET'] = 'preview'
     try:
@@ -291,6 +361,7 @@ def test_settings_from_the_environment_are_reported():
 
 
 if __name__ == '__main__':
+    os.environ.update(GATE_ENV)
     for name, fn in [(k, v) for k, v in globals().items() if k.startswith('test_')]:
         if fn.__code__.co_argcount:
             with tempfile.TemporaryDirectory() as t:

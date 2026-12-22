@@ -20,8 +20,8 @@ usage (run by .github/workflows/launch-gate.yml):
     uv run python tools/launch_gate.py run    --id CB01 --dir gate/in/CB01 --out gate/out/CB01 --nonce <plan's>
                                               [--vision anthropic] [--reading anthropic] [--mesh-path]
     uv run python tools/launch_gate.py report --plan gate/plan.json --results gate/out --out gate/report
-    uv run python tools/launch_gate.py final  --run <run id> [--c-run <run id>]   # the launch decision, A + B + C,
-                                              read from the workflow runs' own artifacts (tools/gate_workflow.py)
+    uv run python tools/launch_gate.py final  --run <run id>   # the launch decision, A + B + C, read from the
+                                              artifacts of that workflow run (tools/gate_workflow.py)
 
 part C (tools/launch_gate_c.py):
     uv run python tools/launch_gate.py c-plan     --out gate/c_plan.json            # prints the runnable pair ids
@@ -54,13 +54,14 @@ from gate_rules import Outcome, Verdict  # noqa: E402
 BENCHMARK = ROOT / 'analysis' / 'benchmark' / 'benchmark.yaml'
 SOURCES = ROOT / 'analysis' / 'launch_gate' / 'sources.yaml'
 FRESH = ROOT / 'analysis' / 'launch_gate' / 'fresh_set.yaml'
+PAIRS = ROOT / 'analysis' / 'launch_gate' / 'part_c' / 'pairs.yaml'
+KNOWN_INPUTS = ROOT / 'analysis' / 'launch_gate' / 'known_inputs.json'  # tools/known_inputs.py
 JUSTIFIED_DECLINES = ROOT / 'analysis' / 'launch_gate' / 'justified_declines.yaml'
 READINGS = {'understanding': ROOT / 'analysis' / 'understanding' / 'readings.json',
             'bench': ROOT / 'analysis' / 'bench_complex' / 'readings.json',
             'fresh': ROOT / 'analysis' / 'launch_gate' / 'fresh_readings.json'}
 RING_SIZE = {'us': 7}           # the benchmark order: US 7, 18k, recommended weight (the most common order)
 KARAT, WEIGHT = 18, 'recommended'
-BENCHMARK_SIZE = 49             # part A is the whole benchmark (LAUNCH_GATE.md §1): removing a design is not a pass
 MIN_FRESH = 15                  # part B (LAUNCH_GATE.md §1): the set file can ask for more, never for fewer
 MIN_FRESH_PIECES = 3            # and at least this many piece types
 JOB_FILES = ('result.json', 'job')  # what marks a folder as the output of an earlier `run`
@@ -79,16 +80,17 @@ def piece_of(blocks) -> str:
 
 
 def known_input_hashes() -> set[str]:
-    """Every photo and mesh that development has seen: the uploads and meshes of the benchmark (the spent holdouts
-    included) and the original photos of the recorded readings."""
-    sources = _yaml(SOURCES)['sources'].values()
-    readings = json.loads(READINGS['understanding'].read_text())['readings'].values()
-    return {s.get(k) for s in sources for k in ('photo_sha256', 'glb_sha256')} | {r['photo_sha256'] for r in readings}
+    """Every photo and mesh that development has seen: the inputs of parts A and C, the original photos of the recorded
+    readings, and every mesh and photo on a release, superseded ones too (tools/known_inputs.py)."""
+    pairs = _yaml(PAIRS)
+    rows = [*_yaml(SOURCES)['sources'].values(), *json.loads(READINGS['understanding'].read_text())['readings'].values(),
+            *(p['mesh'] for p in [*pairs['pairs'].values(), *pairs['holdouts'].values()] if p['mesh'])]
+    return {r[k] for r in rows for k in ('photo_sha256', 'glb_sha256') if k in r} | set(json.loads(KNOWN_INPUTS.read_text()))
 
 
 def benchmark_problems(designs: list[dict]) -> list[str]:
     """Why the benchmark cannot decide part A, or cannot tell whether a fresh photo is new; [] when it can."""
-    out = [] if len(designs) >= BENCHMARK_SIZE else [f'{len(designs)} of {BENCHMARK_SIZE} benchmark designs']
+    out = GR.set_problems('benchmark', [d['id'] for d in designs], GR.BENCHMARK_IDS)
     bare = [d['id'] for d in designs if not all(
         GR.is_sha256((d['source'] or {}).get(k)) for k in ('photo_sha256', 'glb_sha256'))]
     return out + ([f'no recorded photo and mesh sha256: {", ".join(bare)}'] if bare else [])
@@ -117,13 +119,14 @@ def fresh_problems(fresh: dict, benchmark_ids: set[str]) -> list[str]:
     seen = sorted({i for i in ids if i in benchmark_ids or ids.count(i) > 1})
     if seen:
         out.append(f'ids already used: {", ".join(seen)}')
+    known = known_input_hashes()
     for kind in ('photo_sha256', 'glb_sha256'):
         hashes = [d.get(kind) for d in designs]
         bad = [i for i, h in zip(ids, hashes) if not GR.is_sha256(h)]
         if bad:
             out.append(f'no {kind} of 64 hex digits: {", ".join(bad)}')
         reused = [i for i, h in zip(ids, hashes) if GR.is_sha256(h)
-                  and (h in known_input_hashes() or hashes.count(h) > 1)]
+                  and (h in known or hashes.count(h) > 1)]
         if reused:
             out.append(f'{kind} already used: {", ".join(reused)}')
     return out
@@ -141,8 +144,8 @@ def plan() -> dict:
                      'runnable': s is not None,
                      'reason': None if s else f"no cached Tripo mesh (benchmark status: {d.get('status')})"})
     for d in fresh.get('designs') or []:
-        s = {k: d[k] for k in ('glb', 'photo', 'reading', 'glb_sha256', 'photo_sha256', 'tripo_seconds') if k in d} | {'release': fresh.get('release'),
-                                                                           'judgment': 'none'}
+        s = {k: d[k] for k in ('glb', 'photo', 'reading', 'glb_sha256', 'photo_sha256', 'tripo_seconds') if k in d}
+        s |= {'release': fresh.get('release'), 'judgment': 'none'}
         rows.append({'id': d['id'], 'part': 'B', 'group': 'fresh', 'desc': d.get('desc'),
                      'blocks': d.get('blocks', []), 'piece': d.get('piece') or piece_of(d.get('blocks', [])),
                      'source': s, 'runnable': bool(d.get('glb') and d.get('photo')),
@@ -578,8 +581,7 @@ def main(argv=None):
     g.add_argument('--results', required=True)
     g.add_argument('--out', required=True)
     fi = sub.add_parser('final')
-    fi.add_argument('--run', required=True, help='the launch-gate workflow run of parts A and B')
-    fi.add_argument('--c-run', help='the run of part C (default: the same run)')
+    fi.add_argument('--run', required=True, help='the launch-gate workflow run')
     cp = sub.add_parser('c-plan')
     cp.add_argument('--out', required=True)
     cp.add_argument('--nonce', help='name of this run (default: random)')
@@ -609,7 +611,7 @@ def main(argv=None):
     cg.add_argument('--plan', required=True)
     cg.add_argument('--results', required=True)
     cg.add_argument('--out', required=True)
-    cg.add_argument('--judging-run', default='', help='the workflow run whose judge job judged these outputs')
+    cg.add_argument('--judgments', help='the folder of the judge step (tools/launch_gate_judge.py)')
     a = ap.parse_args(argv)
     if a.cmd.startswith('c-'):
         return main_c(a)
@@ -627,7 +629,7 @@ def main(argv=None):
         print(json.dumps({k: res.get(k) for k in ('id', 'outcome', 'failing', 'attempts', 'seconds')}))
     elif a.cmd == 'final':
         import gate_workflow
-        res = gate_workflow.final(a.run, a.c_run or a.run)
+        res = gate_workflow.final(a.run)
         print(f"LAUNCH: {res['verdict']}" + ''.join(f'\n- {x}' for x in res['reasons']))
         return 0 if res['verdict'] == Verdict.PASS else 1
     else:
@@ -659,12 +661,8 @@ def main_c(a) -> int:
         res = C.score_holdout(a.id, Path(a.engine), Path(a.designer_stl), Path(a.out))
         print(json.dumps({k: res.get(k) for k in ('id', 'outcome', 'reason')}))
     else:
-        pl = json.loads(Path(a.plan).read_text())
-        if a.judging_run:
-            import gate_workflow
-            folder, pl['judging'] = gate_workflow.judgments_of(a.judging_run, Path(a.out) / 'judgments')
-            pl['judging']['sha256'] = C.use_judgments(folder)
-        res = C.report(pl, Path(a.results), Path(a.out))
+        res = C.report(json.loads(Path(a.plan).read_text()), Path(a.results), Path(a.out),
+                       Path(a.judgments) if a.judgments else None)
         print((Path(a.out) / 'PART_C_REPORT.md').read_text())
         return 0 if res['verdict'] == Verdict.PASS else 1
     return 0

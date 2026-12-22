@@ -1,8 +1,9 @@
-"""What GitHub itself says about a launch-gate workflow run, so that a launch never rests on a file someone could edit.
+"""The launch decision, from what GitHub itself says about one run of the launch-gate workflow.
 
-A report, a bundle or a judgment file on disk is only text. A PASS therefore counts only when it is read from the
-artifact of a run of .github/workflows/launch-gate.yml, on main, first attempt, on the tested engine; and only when no
-earlier run of that same engine failed. Read-only GitHub calls (gh CLI, `actions: read`).
+A report on disk is only text someone could edit. So `final` reads the reports from the artifacts of one run of
+.github/workflows/launch-gate.yml, and says PASS only when each of these is proven: the run was the first attempt, on
+main, and ended well; both reports say PASS for the engine of its commit; and every other run of the workflow either
+tested another engine or did not fail. What cannot be proven is a reason, never skipped. Read-only calls (gh CLI).
 """
 from __future__ import annotations
 
@@ -13,18 +14,30 @@ from pathlib import Path
 
 import gate_rules as GR
 
-REPO = 'ahmadmhdnabilalzain-bot/jewelrycad-hybrid'
-WORKFLOW = '.github/workflows/launch-gate.yml'
-REPORTS = {'ab': ('launch-gate-report', 'launch_gate.json'), 'c': ('launch-gate-c-report', 'part_c.json')}
-JUDGMENTS_ARTIFACT = 'launch-gate-c-judgments'
-JUDGMENT_FILES = ('judgments.json', 'render_judgments.json', 'ab_judgments.json')
+REPORTS = {'A and B': ('launch-gate-report', 'launch_gate.json'), 'C': ('launch-gate-c-report', 'part_c.json')}
+PAGE = 100
 
 
-def _api(path: str) -> dict:
-    r = subprocess.run(['gh', 'api', f'repos/{REPO}/{path}'], capture_output=True, text=True)
+def _api(path: str):
+    r = subprocess.run(['gh', 'api', f'repos/{GR.REPO}/{path}'], capture_output=True, text=True)
     if r.returncode:
         raise SystemExit(f'GitHub did not answer for {path}: {r.stderr.strip()}')
     return json.loads(r.stdout)
+
+
+def pages(path: str, key: str | None = None, api=_api) -> list[dict]:
+    """Every row of a paged GitHub list (`key`: the field that holds the rows)."""
+    rows, page = [], 1
+    while True:
+        answer = api(f'{path}?per_page={PAGE}&page={page}')
+        got = answer[key] if key else answer
+        rows += got
+        if len(got) < PAGE:
+            break
+        page += 1
+    if key and len({r['id'] for r in rows}) < answer['total_count']:
+        raise SystemExit(f"{path}: GitHub listed {len(rows)} of {answer['total_count']}")
+    return rows
 
 
 def run_info(run_id: str) -> dict:
@@ -32,79 +45,65 @@ def run_info(run_id: str) -> dict:
 
 
 def gate_runs() -> list[dict]:
-    """The latest 100 runs of the launch-gate workflow, newest first."""
-    return _api(f'actions/workflows/{Path(WORKFLOW).name}/runs?per_page=100')['workflow_runs']
+    return pages(f'actions/workflows/{Path(GR.WORKFLOW).name}/runs', 'workflow_runs')
 
 
-def download(run_id: str, artifact: str, dest: Path) -> Path | None:
-    """The artifact of that run in `dest`; None when the run has none (it died, or the artifact expired)."""
-    r = subprocess.run(['gh', 'run', 'download', str(int(run_id)), '-R', REPO, '-n', artifact, '-D', str(dest)],
-                       capture_output=True, text=True)
-    return dest if r.returncode == 0 else None
-
-
-def run_problems(info: dict, engine_tree: str | None, finished: bool) -> list[str]:
-    """Why a run cannot carry a launch decision for this engine; [] when it can. `finished`: it must have ended well."""
-    name = f"run {info.get('id')}"
-    out = []
-    if info.get('path') != WORKFLOW:
-        out.append(f"{name} is a run of {info.get('path')}, not of {WORKFLOW}")
-    if info.get('head_branch') != 'main':
-        out.append(f"{name} ran on {info.get('head_branch')}, not on main")
-    if info.get('run_attempt') != 1:
-        out.append(f"{name} was re-run (attempt {info.get('run_attempt')}): a re-run can replace a failed job")
-    if not engine_tree or GR.engine_tree(info.get('head_sha') or '') != engine_tree:
-        out.append(f"{name} tested another engine ({info.get('head_sha')})")
-    if finished and info.get('conclusion') != 'success':
-        out.append(f"{name} ended {info.get('conclusion') or info.get('status')}")
-    return out
+def tree_of(sha: str) -> str | None:
+    """The engine tree of a run's commit ('older engine' when that commit has no such gate); None = unknown."""
+    if not GR.is_commit_id(sha):
+        return None
+    if not GR.has_commit(sha):  # a run on a branch that was deleted since: GitHub still has the commit
+        GR.fetch_commit(sha)
+    return (GR.engine_tree(sha) or 'older engine') if GR.has_commit(sha) else None
 
 
 def read_report(run_id: str, part: str) -> dict | None:
+    """The report of `part` in the run's artifacts; None only when GitHub lists no such artifact."""
     artifact, name = REPORTS[part]
+    listed = pages(f'actions/runs/{int(run_id)}/artifacts', 'artifacts')
+    if not any(a['name'] == artifact and not a['expired'] for a in listed):
+        return None
     with tempfile.TemporaryDirectory() as tmp:
-        folder = download(run_id, artifact, Path(tmp))
-        return json.loads((folder / name).read_text()) if folder and (folder / name).exists() else None
+        r = subprocess.run(['gh', 'run', 'download', str(int(run_id)), '-R', GR.REPO, '-n', artifact, '-D', tmp],
+                           capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit(f'run {run_id}: {artifact} could not be downloaded: {r.stderr.strip()}')
+        return json.loads((Path(tmp) / name).read_text())
 
 
-def earlier_failures(engine_tree: str, runs: list[dict], used: set[str], read=read_report) -> list[str]:
-    """Other finished runs of this engine that failed, or left no report to show that they did not. Starting the gate
-    again until it is lucky is not a pass."""
-    out = []
-    for info in runs:
-        rid = str(info['id'])
-        if rid in used or info.get('status') != 'completed' or GR.engine_tree(info['head_sha']) != engine_tree:
-            continue
-        verdicts = {p: (read(rid, p) or {}).get('verdict') for p in REPORTS}
-        if GR.Verdict.FAIL in verdicts.values():
-            out.append(f'run {rid} of the same engine says FAIL')
-        elif not any(verdicts.values()) and info.get('conclusion') != 'cancelled':
-            out.append(f'run {rid} of the same engine ended {info.get("conclusion")} without a report')
-    return out
+def other_run_reasons(info: dict, engine_tree: str, tree=tree_of, read=read_report) -> list[str]:
+    """Why another run of the workflow stands against a PASS of this engine. Starting again until it is lucky is no pass."""
+    name, its_tree = f"run {info['id']}", tree(info['head_sha'])
+    if its_tree is None:
+        return [f"{name}: its commit {info['head_sha']} cannot be read, so it may have tested this engine"]
+    if its_tree != engine_tree:
+        return []
+    if info['run_attempt'] != 1:
+        return [f"{name} of the same engine was re-run (attempt {info['run_attempt']}), which can hide a failure"]
+    if info['status'] != 'completed':
+        return [f'{name} of the same engine is still {info["status"]}']
+    verdicts = {part: (read(str(info['id']), part) or {}).get('verdict') for part in REPORTS}
+    return [f'{name} of the same engine, parts {part}: {v or "no report"}' for part, v in verdicts.items()
+            if v not in (GR.Verdict.PASS, GR.Verdict.INCOMPLETE)]
 
 
-def judgments_of(run_id: str, dest: Path) -> tuple[Path, dict]:
-    """(the three judgment files of the judge job of that run, the record the part C report keeps about them)."""
-    info = run_info(run_id)
-    folder = download(run_id, JUDGMENTS_ARTIFACT, dest)
-    if folder is None:
-        raise SystemExit(f'run {run_id} has no artifact {JUDGMENTS_ARTIFACT}')
-    return folder, {'run_id': str(run_id), 'head_sha': info.get('head_sha'), 'info': {
-        k: info.get(k) for k in ('id', 'path', 'head_branch', 'head_sha', 'run_attempt', 'conclusion', 'status')}}
-
-
-def final(ab_run: str, c_run: str, info=run_info, read=read_report, runs=gate_runs) -> dict:
-    """The launch decision for parts A, B and C, from the runs themselves."""
-    reports = {'ab': read(ab_run, 'ab'), 'c': read(c_run, 'c')}
-    verdicts = {p: (r or {}).get('verdict') for p, r in reports.items()}
-    trees = {((r or {}).get('run') or {}).get('engine_tree') for r in reports.values()}
-    reasons = [f'part {"A/B" if p == "ab" else "C"}: {v or "no report"}' for p, v in verdicts.items()
-               if v != GR.Verdict.PASS]
-    tree = trees.pop() if len(trees) == 1 else None
-    if tree is None:
-        reasons.append('the reports are not of one engine')
-    for rid in dict.fromkeys((str(ab_run), str(c_run))):
-        reasons += run_problems(info(rid), tree, finished=True)
-    if tree:
-        reasons += earlier_failures(tree, runs(), {str(ab_run), str(c_run)}, read)
+def final(run_id: str, info=run_info, runs=gate_runs, tree=tree_of, read=read_report) -> dict:
+    """The launch decision for parts A, B and C."""
+    run = info(run_id)
+    engine = tree(run['head_sha'])
+    need = {'path': GR.WORKFLOW, 'head_branch': 'main', 'run_attempt': 1, 'conclusion': 'success'}
+    reasons = [f'run {run_id}: {k} is {run.get(k)}, a launch needs {v}' for k, v in need.items() if run.get(k) != v]
+    if engine != GR.engine_tree():
+        reasons.append(f"run {run_id} tested {run['head_sha']}, not the engine of this checkout")
+    verdicts = {}
+    for part in REPORTS:
+        report = read(run_id, part) or {}
+        verdicts[part] = report.get('verdict')
+        if verdicts[part] != GR.Verdict.PASS:
+            reasons.append(f'parts {part}: {verdicts[part] or "no report"}')
+        elif (report.get('run') or {}).get('engine_tree') != engine:
+            reasons.append(f'parts {part}: the report is about another engine')
+    for other in runs():
+        if other['id'] != run['id'] and engine:
+            reasons += other_run_reasons(other, engine, tree, read)
     return {'verdict': GR.verdict(int(GR.Verdict.FAIL in verdicts.values()), reasons), 'reasons': reasons}
