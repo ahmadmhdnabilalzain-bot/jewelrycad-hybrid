@@ -21,4 +21,4 @@
 - Camera: straight on, lens 2000 mm away, 15.5 px per mm; the right earring is turned about 31 degrees in the picture plane, 3 degrees out of it.
 - Pictures need care: the photo pose must move each inlay and clip part with its own link (the tool takes the nearest box).
 - Next step: see the paved head, sign standard and lightweight from the saved heads (two at once ran out of memory in one go), judging.pack, three fresh readers.
-- Running: the standard head on base ad246eb, started about 20:20 UTC on 2026-12-22; a head takes about 25 minutes.
+- Running at 21:04 UTC on 2026-12-22: the standard and lightweight heads are being paved and checked on the current base; no sign-off or judging of this round yet. A piece now also needs a castable lightweight version, or the tool's reason why none is safe (agent/skills/reading_the_card.md for what passes the card).
