@@ -17,12 +17,13 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
 
+import tripo_settings
 from bench.know import ROOT
 
 from .workshop import ToolError
 
-DOLLARS = 0.40                         # 40 credits a form, 1,000 credits for about $10
-MODEL = 'v3.1-20260211'                # the version every form of the hard set was made with
+MODEL = tripo_settings.MODEL
+DOLLARS = tripo_settings.credits() * tripo_settings.DOLLARS_PER_CREDIT
 WAIT_SECONDS = 600
 
 
