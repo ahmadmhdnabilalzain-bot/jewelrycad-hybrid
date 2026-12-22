@@ -65,6 +65,16 @@ def test_reading_to_intent():
     assert i2.element("head").params["a"] > hp["a"]
 
 
+def test_turning_faces_match_trimesh():
+    """The dome's lean adjacency (memory: trimesh's held over 1 GB on 4 M faces) marks what trimesh would."""
+    import trimesh
+    m = trimesh.creation.annulus(2.0, 3.0, 1.0, sections=24).subdivide()
+    want = np.zeros(len(m.faces), bool)
+    want[m.face_adjacency[np.degrees(m.face_adjacency_angles) > 1.0].ravel()] = True
+    got = DM._faces_by_turning_edges(np.asarray(m.vertices, float), np.asarray(m.faces), 1.0)
+    assert want.any() and not want.all() and (got == want).all(), (want.sum(), got.sum())
+
+
 def test_plan_builds_one_body():
     it = I.design_intent(spec("TAKIM6R"), None, id_mm=18.6, karat=18)
     it.element("head").params["voxel"] = 0.07          # coarse for CI; the deliverable builds at 0.03

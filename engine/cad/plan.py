@@ -1868,6 +1868,7 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
     asm.meta["debris_mm3"] = [round(q.volume(), 3) for q in parts[1:] if SPECK_MM3 <= q.volume() < DEBRIS_MM3]
     man = m3d.Manifold.batch_boolean(keep, m3d.OpType.Add) if len(keep) > 1 else keep[0]
     mesh = seats.manifold_to_trimesh(man)
+    del man, parts, keep  # a builder's finishing below is the memory peak: not beside the solids
     post = asm.meta.get("mesh_post")
     if post:  # a builder's own finishing of its tessellation (named, so the meta stays plain data)
         import importlib

@@ -360,6 +360,24 @@ def finish_mesh(mesh):
     return separate_kisses(refine_turning(mesh))
 
 
+def _faces_by_turning_edges(V: np.ndarray, F: np.ndarray, turn_deg: float) -> np.ndarray:
+    """Faces on either side of an edge turning more than turn_deg. trimesh's face_adjacency held over 1 GB on 4 M
+    faces; this keeps one edge number per face corner and one float32 normal per face."""
+    import texture as T
+    uniq, inv = T._edges(F, len(V))
+    corner = np.argsort(inv.ravel(), kind="stable")
+    count = np.bincount(inv.ravel(), minlength=len(uniq))
+    first = (np.cumsum(count) - count)[count == 2]
+    a, b = corner[first] // 3, corner[first + 1] // 3
+    del corner, count, inv
+    N = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]).astype(np.float32)
+    N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-20)
+    turn = np.einsum("ij,ij->i", N[a], N[b]) < math.cos(math.radians(turn_deg))
+    near = np.zeros(len(F), bool)
+    near[a[turn]] = near[b[turn]] = True
+    return near
+
+
 def refine_turning(mesh, max_edge: float = MAX_EDGE_MM, turn_deg: float = TURN_REFINE_DEG):
     """Split (conforming longest-edge bisection, texture.bisect_local) every facet longer than max_edge that meets
     a turning edge: a big flat facet beside a rounded edge then turns into it over facets the printer resolves
@@ -367,12 +385,9 @@ def refine_turning(mesh, max_edge: float = MAX_EDGE_MM, turn_deg: float = TURN_R
     import texture as T
     import trimesh
     for _ in range(3):
-        adj = mesh.face_adjacency
-        turn = np.degrees(mesh.face_adjacency_angles) > turn_deg
-        e = np.asarray(mesh.edges_unique_length)[mesh.faces_unique_edges].max(1)
-        near = np.zeros(len(mesh.faces), bool)
-        near[adj[turn].ravel()] = True
-        mask = near & (e > max_edge)
+        V, F = np.asarray(mesh.vertices, np.float64), np.asarray(mesh.faces, np.int64)
+        longest = np.maximum.reduce([np.linalg.norm(V[F[:, k]] - V[F[:, (k + 1) % 3]], axis=1) for k in range(3)])
+        mask = _faces_by_turning_edges(V, F, turn_deg) & (longest > max_edge)
         if not mask.any():
             break
         mesh, _ = T.bisect_local(mesh, mask, max_edge)
