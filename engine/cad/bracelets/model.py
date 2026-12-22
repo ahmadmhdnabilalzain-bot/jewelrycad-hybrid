@@ -73,8 +73,8 @@ class Piece:
     hardware: list = field(default_factory=list)
     links: list = field(default_factory=list)
     bought: list = field(default_factory=list)
-    heads: set = field(default_factory=set)  # the Gem.head kinds really built
     notes: list = field(default_factory=list)
+    heads: set = field(default_factory=set)  # the Gem.head kinds really built
 
     def solid(self, name: str):
         for n, m in (*self.parts, *self.hardware):
