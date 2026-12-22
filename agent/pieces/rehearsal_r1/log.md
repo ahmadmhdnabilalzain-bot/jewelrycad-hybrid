@@ -1,0 +1,10 @@
+# rehearsal_r1 log (minute 0 = photo on the bench, 2026-12-22 20:04:46 UTC)
+
+- m1 photo fetched, sha256 matches, `uv sync` 16 s
+- m2 guess: photo has a full background; `camera.photo_mask` needs alpha and `fit_ring` a plain band (here: swivel bezel, wire wraps, thick foot). No page for a face-on ring photo of this kind: camera built by hand (square-on, finger axis along the view)
+- m4 missing page: swivel / pivot bezel. No tool in `engine/joints` for it; decided two castings + two pivot pins
+- m6 missing page: what ring size means when the bezel hangs into the opening. Decided: the largest circle that passes (band to bezel underside, bezel flat) is the ordered size; proportions of the photo kept, so the ring is large
+- m7 read: swivel signet, cartouche intaglio on top, crocodile intaglio (dark) on the front face, frame lines, two knob ends, wire wrap on both shoulders, plain swelling foot, no stones
+- m5 built first solid (2 closed castings, 3002 + 3127 mm3). Tool: relief refuses field/levels one rule at a time (edge+foot, overlap, field off chart, stroke crossing a level), 4 rebuilds of 20 s
+- m5 missing step: Blender is not installed by `uv sync`; METHOD/README do not send a hand player to agent/machine/setup.sh or render/setup.sh before look.render
+- m10 first sign-off (237 s, 3.3 GB): 95.0 g, NOT castable: flow (heavy solid), detail 0.1018 > 0.1, overlap at the bezel (real: arm tube enters the bezel), band.closed 183 deg + band.width (the ring checks expect a round hole with band all round; a swivel ring's opening is oval and closed by the bezel)
