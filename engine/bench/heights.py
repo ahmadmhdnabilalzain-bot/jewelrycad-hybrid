@@ -16,7 +16,8 @@ face of the metal. The body reaches `relief.SINK` into that metal and stands `gr
 cleared first; grooves and hollows are cut into the ground, which must be thick enough for them. Union it with the
 metal, cut the finger hole after that, and check places on the written file with `relief.skin_height`.
 
-A height is one number per place: no undercuts, no vertical walls.
+A height is one number per place: no undercuts, no vertical walls. For a whole piece that is one relief with a hollow back,
+read off the photo's own pixels (cameo, plaque, flat figure), take `bench.heightmap`.
 """
 from __future__ import annotations
 

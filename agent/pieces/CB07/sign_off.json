@@ -464,13 +464,25 @@
   "hidden flowers repeat and mirror the visible ones"
  ],
  "judged": {
-  "by": "by hand, not the product's judge",
+  "by": "agent/JUDGE.md card, 3 fresh readers (bench.judging), not the product judge",
   "round": 4,
-  "judges": 3,
-  "same_piece_votes": 0,
-  "same_piece": false,
-  "passes": "band proportions, rims, two-colour look, centre stone and bezel, small stones",
-  "fails": "pierced leaf and flower design, engraving",
-  "worst": "petals that fold over the stones read as flat detached tabs and plain round collars"
+  "of": 3,
+  "yes": 2,
+  "same_piece": true,
+  "wrong": [
+   [
+    "slats (EXTRA, minor)"
+   ],
+   [
+    "slats (EXTRA, main)"
+   ],
+   [
+    "ribs (EXTRA, minor)",
+    "far openings (WRONG, minor)"
+   ]
+  ],
+  "weak": "rail engraving too regular; flutes and halo ring; leaves and cups flat and angular",
+  "worst": "vertical slats behind the openwork (all three readers); a sculpted, rounded look for leaves and cups",
+  "pictures": "gold tone, patina and black rhodium polish set by hand to match the photo"
  }
 }

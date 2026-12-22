@@ -13,3 +13,4 @@ Judged by hand, round 1: NOT the same piece (the openwork read as a mechanical g
 Judged by hand, round 2: NOT the same piece (0 of 3; the lace reads as wire loops and round collets).
 Judged by hand, round 3: NOT the same piece (0 of 3; the leaf work and engraving). Bezel, colours and stones now pass.
 Judged by hand, round 4: NOT the same piece (0 of 3; flat tabs and collars, no graver work on the leaves). No gain on round 3.
+New card (agent/JUDGE.md), round 4: SAME PIECE, 2 of 3 (the third names the slats behind the openwork as a main EXTRA). Round 5: 0 of 3 (striped leaves, ringed buds), dropped. Stopped at round 4.

@@ -28,6 +28,7 @@
   "engine/bench/test_photo_cells.py": 5,
   "tools/test_photo_bank.py": 3,
   "engine/test_bench_even_skin.py": 8,
+  "engine/test_bench_heightmap.py": 10,
   "engine/test_bench_prism_views.py": 4,
   "engine/test_gem_box.py": 4,
   "engine/test_bilateral_blocks.py": 60,

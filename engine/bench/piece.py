@@ -40,6 +40,7 @@ class Piece:
     # `metal` as it looks with the stones set (claws pushed over), where that is not how it is cast: the pictures show
     # this, the files and the sign-off are `metal` (bench.claws makes `metal` from it)
     as_set: trimesh.Trimesh | None = None
+    remarks: tuple = ()                     # lines for the bench: what is done after casting, how enamel goes on
 
     def shown(self) -> Piece:
         """The piece as the pictures show it."""
