@@ -9,5 +9,5 @@
 - Machines: every listed caster accepts both, resin or wax pattern. Form 3 refuses both; Asiga Pro 4K, Asiga Max 2 and B9 Core XL refuse the standard one (finest groove 0.10 mm).
 - Still differs: letters flatter and cleaner than the hand-cut ones; face not a likeness; skin smoother; right-hand net and ornament softer.
 - The photo's dark recesses are patina: ask for oxidising after casting, or the relief reads much weaker in plain polish.
-- Build script, traces, STL, 3DM and pictures are kept outside the repo; first judge: not the same piece (initials); this round not judged yet.
+- Build script, traces, STL, 3DM and pictures are kept outside the repo; first judge: not the same piece (initials).
 - Second round, independent judge: NOT the same piece (initials flat and sunk, face smeared, net broken).
