@@ -199,6 +199,15 @@ def test_a_strap_keeps_its_corners_and_its_section():
     assert domed.status() == manifold3d.Error.NoError and domed.bounding_box()[5] > .6
 
 
+def test_a_cable_chain_hangs_together_and_no_link_cuts_another():
+    length, width, wire = 2.9, 1.75, .5
+    links = straps.cable([(1.85 * i, .1 * i, 0) for i in range(5)], length, width, wire)
+    assert np.allclose(np.ptp(np.reshape(links[0].bounding_box(), (2, 3)), 0)[2], wire, atol=.01), 'the first link lies flat'
+    for a, b in zip(links[:-1], links[1:]):
+        assert (a ^ b).volume() < 1e-4, 'two links cut each other'
+        assert (a.hull() ^ b.hull()).volume() > .01, 'the links do not reach into each other'
+
+
 def test_a_turned_stem_is_read_back_from_its_photo_without_pixel_rings():
     y = np.linspace(-10, 10, 400)
     r = 1.2 + .004 * y ** 2 + .35 * np.exp(-((y - 4) / .5) ** 2)

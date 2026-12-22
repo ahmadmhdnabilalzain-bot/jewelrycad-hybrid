@@ -62,8 +62,8 @@ def wires_over(photo, cam, chart, wires) -> Image.Image:
 
 
 def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', views=VIEWS, size: int = 900,
-           samples: int = 24) -> dict[str, Path]:
-    """gems: trimeshes in place. Raises with Blender's own words when it fails."""
+           samples: int = 24, parts=()) -> dict[str, Path]:
+    """gems: trimeshes in place; parts: (trimesh, colour) shown beside the metal: a chain, a part of another colour. Raises with Blender's own words when it fails."""
     from render import SCENE_SCRIPT, find_blender
     out_dir = Path(out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -76,7 +76,10 @@ def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', v
             trimesh.util.concatenate(list(gems)).export(f'{tmp}/gems.stl')
         job = {'metal': f'{tmp}/metal.stl', 'gems': f'{tmp}/gems.stl' if len(gems) else None, 'camera': cam.to_dict(),
                'colour': colour, 'views': list(views), 'size': size, 'samples': samples, 'out': str(out_dir),
-               'bounds': metal.bounds.tolist()}
+               'parts': [], 'bounds': metal.bounds.tolist()}
+        for i, (mesh, tint) in enumerate(parts):
+            mesh.export(f'{tmp}/part{i}.stl')
+            job['parts'].append((f'{tmp}/part{i}.stl', tint))
         Path(f'{tmp}/look.json').write_text(json.dumps(job), encoding='utf-8')
         args = [str(SCRIPT) if a == str(SCENE_SCRIPT) else a for a in cmd]
         r = subprocess.run([*args, f'{tmp}/look.json'], capture_output=True, text=True, timeout=TIMEOUT_S, check=False)

@@ -78,6 +78,8 @@ def main():
     load(job['metal'], material('gold', Base_Color=(*GOLD[job['colour']], 1), Metallic=1, Roughness=.08), True)
     if job['gems']:
         load(job['gems'], material('gem', Roughness=0, IOR=2.417, Transmission_Weight=1), False)
+    for i, (path, colour) in enumerate(job.get('parts') or ()):
+        load(path, material(f'part {i}', Base_Color=(*GOLD[colour], 1), Metallic=1, Roughness=.08), True)
     studio(sc)
     cam = bpy.data.objects.new('camera', bpy.data.cameras.new('camera'))
     sc.collection.objects.link(cam)

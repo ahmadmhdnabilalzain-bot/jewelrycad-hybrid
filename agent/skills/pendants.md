@@ -19,8 +19,17 @@ Tools: `camera.facing`, `bench.straps`, `pendant_hang.hang`, `checklist.Bail`. W
 8. **Hang last**, on the finished metal with the setting: `hang` finds the line through the centre of gravity. A bit or a
    charm on one side moves the loop off the middle (0.3 mm on the key). Pass `checklist.Bail` to the order: the sign-off
    measures on the written STL that the loop is closed, the chain passes and the piece hangs straight.
+9. **The customer pictured a necklace: show one.** `straps.spaced` and `straps.cable` lay the chain on the line of links seen
+   in the photo; give chain and jump ring to `sign_off(findings=...)` (3DM only) and to `look.render(parts=...)`.
+10. **A second colour on one casting** is plating, or a separate part that is soldered. Say which, show it in the render, and
+   put the line for the bench in `sign_off(remarks=...)`.
+11. **Raised borders:** `straps.strap(outline, straps.rounded(...), closed=True)` over the edge of the sunk field.
 
 Mistakes already made:
+- Chain and white bezel were left to the notes: a judge sees the picture, and there they were missing.
+- The rim's side was read as shallow panels. Enlarge the side strip 14 times and trace its openings like any other element.
+- Black in an opening was decided without proof. Compare it with the black inside the chain's links: the same = background.
+- Elliptic links leave no room for the next link's wire in their pointed ends; `oval_link` is blunter.
 - Turning the camera in the wrong order made the stem lean: the piece turns on its own upright (`facing` does this now).
 - The radius of a turned part was read along X; its visible edge stands square to the view, 2 % off at 13 degrees.
 - The photo's pixel stairs were turned into the metal as fine rings; `read_profile` takes them out.

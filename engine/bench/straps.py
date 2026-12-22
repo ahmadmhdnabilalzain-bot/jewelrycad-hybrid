@@ -16,6 +16,7 @@ from PIL import Image
 MITRE_MAX = 4.0              # a corner sharper than about 29 degrees would throw its point this many half widths out
 PIECE_MM = 0.2               # a straight run is cut this fine, so that it can follow a dome
 TURN_SEGMENTS = 128
+LINK_BLUNT = 0.75            # 1 = an ellipse, 0 = a rectangle
 OUT_OF_PIECE = 0.5           # alpha under this is background
 
 
@@ -26,6 +27,42 @@ def bevelled(width: float, depth: float, top: float | None = None, bevel: float 
         raise ValueError(f'section: top {top} of {width} mm wide, bevel {bevel} of {depth} mm deep')
     w, t = width / 2, top / 2
     return np.array([(-w, -depth), (w, -depth), (w, -bevel), (t, 0), (-t, 0), (-w, -bevel)])
+
+
+def rounded(width: float, depth: float, crown: float, n: int = 40) -> np.ndarray:
+    """A border's section: a rounded rib that stands `crown` over height 0 and reaches `depth` under it."""
+    a = np.linspace(0, np.pi, n + 1)
+    return np.vstack([[-width / 2, -depth], [width / 2, -depth], np.stack([np.cos(a) * width / 2, np.sin(a) * crown], 1)])
+
+
+def oval_link(length: float, width: float, wire: float) -> m3d.Manifold:
+    """One oval link of round wire, flat in XY, its length (outside) along X."""
+    a = np.linspace(0, 2 * np.pi, 64, endpoint=False)
+    round_wire = np.linspace(0, 2 * np.pi, 20, endpoint=False)
+    c, q = np.cos(a), np.sin(a)             # blunter than an ellipse: in a pointed end the next link's wire has no room
+    path = np.stack([np.sign(c) * abs(c) ** LINK_BLUNT * (length - wire) / 2,
+                     np.sign(q) * abs(q) ** LINK_BLUNT * (width - wire) / 2], 1)
+    return strap(path, np.stack([np.cos(round_wire), np.sin(round_wire)], 1) * wire / 2, closed=True)
+
+
+def spaced(line, start, step: float) -> np.ndarray:
+    """Points `step` apart along a traced line, counted both ways from `start`, one of its points, which stays a link of
+    the first kind (an even number of steps goes to the left of it)."""
+    p = np.asarray(line, float)
+    run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+    at = run[np.linalg.norm(p - start, axis=1).argmin()]
+    left, right = 2 * int(at / step / 2), int((run[-1] - at) / step)
+    want = at + step * np.arange(-left, right + 1)
+    return np.stack([np.interp(want, run, p[:, k]) for k in range(p.shape[1])], 1)
+
+
+def cable(middles, length: float, width: float, wire: float) -> list[m3d.Manifold]:
+    """A cable chain through the middles of its links, every second one turned on edge, the first lying flat."""
+    p = np.asarray(middles, float)
+    along = np.gradient(p, axis=0)
+    return [oval_link(length, width, wire).rotate([90.0 * (i % 2), 0, 0])
+            .rotate([0, 0, float(np.degrees(np.arctan2(t[1], t[0])))]).translate(q.tolist())
+            for i, (q, t) in enumerate(zip(p, along))]
 
 
 def star(tip_radius: float, points: int = 8, turn_deg: float = 0.0) -> np.ndarray:
