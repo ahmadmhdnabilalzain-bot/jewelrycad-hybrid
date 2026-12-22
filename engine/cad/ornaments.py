@@ -1250,6 +1250,7 @@ def run_end_beads(stones: list) -> list:
     by four beads like the rest (its outer side was bare: H3's 100 % crop). cad.plan's bead geometry and lift."""
     import cadquery as cq
 
+    import seats
     from cad import plan as PL
     out = []
     runs = {}
@@ -1268,7 +1269,7 @@ def run_end_beads(stones: list) -> list:
             # crowded the corner where the two runs meet beside the body: H3's final crop)
             if len(others) and np.linalg.norm(others - P[i], axis=1).min() < dm + PL.BEAD_REACH_MM:
                 continue
-            bd = PL.bead_d(dm)
+            bd = seats.bead_diameter(dm)
             v = P[i] - P[j]
             mid = P[i] + v / 2                       # half a pitch past the end stone
             n = Nn[i] / np.linalg.norm(Nn[i])
