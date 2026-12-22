@@ -389,13 +389,20 @@
  },
  "lightweight_reason": "the standard version does not pass the sign-off; it is fixed before gold comes out",
  "judged": {
-  "by": "three fresh judges by hand, not the product's judge",
+  "by": "agent/JUDGE.md card, three fresh readers",
   "round": 3,
-  "same_piece": "0 of 3",
-  "worst": [
-   "pave stones read small and grey among bead clutter with bare gold",
-   "centre stone murky, claws do not read",
-   "flat petals and leaves, thin right rib and stem, faint grooves"
+  "same_piece": true,
+  "yes": 2,
+  "of": 3,
+  "wrong": {
+   "one reader": [
+    "leaf pave: bare metal beside the ribs, stones spaced"
+   ]
+  },
+  "weak": [
+   "petal pave looser than the photo, beads oversized",
+   "leaf ribs straighter and sharper",
+   "centre basket heavier"
   ]
  },
  "open": [
