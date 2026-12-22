@@ -94,7 +94,7 @@ def main(photo: str, out: str) -> int:
     over['image'].save(out / 'outline.png')
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones)
     print('outline', over['overlap'], '| castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'])
-    views = look.render(piece.metal, [export.gem_mesh(g) for g in piece.stones], cam, out / 'views', 'rose')
+    views = look.render(piece.metal, look.gems(piece.stones), cam, out / 'views', 'rose')
     look.sheet(photo, views).save(out / 'sheet.png')
     return 0 if rep['castable'] else 1
 

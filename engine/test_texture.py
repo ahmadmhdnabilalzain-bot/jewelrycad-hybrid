@@ -6,7 +6,7 @@ engine/texture.py (#141 texture.surface, #143 engraving.groove) on shapes whose 
   untouched (ring size exact), the result is a closed valid solid;
 - the castability cap: a thin wall keeps ≥ the floor behind the cut;
 - grooves: measured width and depth match the gauge, webs between strokes ≥ 0.35; the scroll generator's webs;
-- finishes (satin, sandblast) are notes, never geometry; the plan from a DesignSpec reading; the job hook.
+- finishes (satin, sandblast) are notes, never geometry (brushed is cut: test_texture_geometry); the plan from a DesignSpec reading; the job hook.
 """
 import math
 
@@ -163,7 +163,8 @@ cb07 = {"piece": {"category": "ring", "type": "ring.band.wide"}, "shank": {"widt
         "metal": {"finish": ["high_polish", "satin"]},
         "notes": "Wide band: two yellow-gold engraved (rigato) rails, between them a pierced leaf openwork"}
 plan = T.plan_from_spec(cb07)
-assert [p["kind"] for p in plan] == ["rigato", "satin"] and plan[0]["region"] == "rails", plan
+# brief 08 item 4: CB07 names milgrain, which is now a modelled bead layer (it was dropped from the plan)
+assert [p["kind"] for p in plan] == ["rigato", "milgrain", "satin"] and plan[0]["region"] == "rails", plan
 n8 = {"piece": {"category": "bracelet", "type": "bracelet.cuff"}, "techniques": ["pave.bead_set"],
       "metal": {"finish": ["hammered"]}, "notes": "hammered gold cuff"}
 assert [p["kind"] for p in T.plan_from_spec(n8, ring=False)] == ["hand_hammered"], "stones: no guessed field"

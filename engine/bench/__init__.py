@@ -3,6 +3,7 @@
     camera      where the photo was taken from, so that a pixel becomes a place on the piece in mm
     trace       the photo flattened in mm (round the finger, or on a plane), zooms with a pixel ruler
     wires       scrolls, vines, openwork and bands as one filleted, closed solid
+    rods        round bars free in space with soft joints: prongs, baskets, galleries, cages, hooks
     look        the build drawn from the photo's own camera, over the photo and beside it
     checklist   the casting standard, measured on the written files
 

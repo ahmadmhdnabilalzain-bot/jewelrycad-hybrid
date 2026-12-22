@@ -1,0 +1,122 @@
+"""Blemishes of a rebuilt surface: nicks, stepped patches, pits and beads where the sketch it was built from has
+no such thing.
+
+A polish residual or a median over the whole piece does not see them (rg112 passed every gate with all four): each is a
+fraction of a mm2 on a ring of 900 mm2. This adds them up patch by patch: a sample of the delivered surface is bad when
+it faces a way that no sketch surface near it faces; bad samples that touch are one patch; the patches' area is graded.
+
+It is a comparison, so it says nothing further than REACH_MM from the sketch (exact CAD heads, pads), nor about a
+ring's exact finger hole. Units mm; reference and delivered mesh in one frame.
+
+Measured (mm2 of patches against their own sketch): the rg112 sketch against itself 0.00; rg112 as delivered on
+2026-12-22 (pits, beads, nicks) 0.88; the same build with the cage and corner fixes 0.20; three exact-CAD rings
+(five-stone bar, pavé dome, rg173) against themselves 0.00. The bar is BAD_MM2.
+"""
+from __future__ import annotations
+
+import numpy as np
+import trimesh
+from scipy import sparse
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
+
+SPACING_MM = 0.06         # one surface sample per SPACING_MM^2
+MAX_SAMPLES = 400_000
+DELIVERED_R_MM = 0.12     # normals of the delivered surface are averaged over this: facets and grain vanish
+REFERENCE_R_MM = 0.20     # ... of the sketch over this: its voxel stairs vanish too
+MATCH_MM = 0.15           # sketch surface this much further than the nearest still speaks for a point
+MATCH_SAMPLES = 160       # ... at most so many samples of it
+REACH_MM = 1.0            # delivered surface further from the sketch than this is not compared
+BAD_DEG = 30.0            # facing this differently from every sketch surface near it is a blemish
+PATCH_MIN_MM2 = 0.05      # smaller bad patches are sampling noise
+BORE_COS = 0.995           # a point of the exact finger hole faces the axis this squarely ...
+BORE_TOL_MM = 0.015        # ... on one radius within this ...
+BORE_SHARE = 0.05          # ... shared by this much of the whole surface: a sketch's own bore is not that round
+BAD_MM2 = 0.40             # the bar on the patches' area together (module docstring)
+
+
+def _sample(mesh: trimesh.Trimesh, radius: float, seed: int):
+    """(points, normals averaged over `radius`, mm2 per point)."""
+    n = int(min(mesh.area / SPACING_MM ** 2, MAX_SAMPLES))
+    points, faces = trimesh.sample.sample_surface(mesh, n, seed=seed)
+    raw = np.asarray(mesh.face_normals)[faces]
+    tree = cKDTree(points)
+    k = int(np.clip(4 * (radius / SPACING_MM) ** 2, 16, 200))
+    _, near = tree.query(points, k=k, distance_upper_bound=radius, workers=-1)
+    used = near < n
+    near = np.where(used, near, 0)
+    normals = np.empty_like(raw)
+    for i in range(0, n, 50_000):
+        around = raw[near[i:i + 50_000]]
+        same = used[i:i + 50_000] & (np.einsum("nkj,nj->nk", around, raw[i:i + 50_000]) > 0.0)  # not a wall's far side
+        total = np.einsum("nkj,nk->nj", around, same.astype(float))
+        normals[i:i + 50_000] = total / np.maximum(np.linalg.norm(total, axis=1), 1e-12)[:, None]
+    return np.asarray(points), normals, mesh.area / n
+
+
+def _facing(points, normals, ref, ref_normals):
+    """(near, best): whether sketch surface lies within REACH_MM of each point, and the largest cosine between the
+    point's normal and any sketch normal as close as the nearest one plus MATCH_MM. Beside an edge of the sketch both
+    of its faces are that close, so a sharp or rounded edge is no blemish; a face no sketch surface there shares is."""
+    tree = cKDTree(ref)
+    near, best = np.zeros(len(points), bool), np.ones(len(points))
+    for i in range(0, len(points), 50_000):
+        p = points[i:i + 50_000]
+        d, j = tree.query(p, k=MATCH_SAMPLES, distance_upper_bound=REACH_MM + MATCH_MM, workers=-1)
+        near[i:i + 50_000] = d[:, 0] <= REACH_MM
+        used = d <= d[:, :1] + MATCH_MM
+        dots = np.einsum("nkj,nj->nk", ref_normals[np.where(j < len(ref), j, 0)], normals[i:i + 50_000])
+        best[i:i + 50_000] = np.where(used & (j < len(ref)), dots, -1.0).max(axis=1)
+    return near, best
+
+
+def _exact_bore(points: np.ndarray, normals: np.ndarray) -> np.ndarray:
+    """Which points lie on a ring's exact finger hole, a true cylinder about Y: CAD by itself, and no blemish where
+    it bridges a groove of the sketch. None of a piece without one."""
+    radius = np.maximum(np.hypot(points[:, 0], points[:, 2]), 1e-9)
+    inward = -(normals[:, 0] * points[:, 0] + normals[:, 2] * points[:, 2]) / radius > BORE_COS
+    if not inward.any():
+        return inward
+    on = inward & (np.abs(radius - np.percentile(radius[inward], 5)) < BORE_TOL_MM)
+    return on if on.mean() > BORE_SHARE else np.zeros_like(on)
+
+
+def _patches(points: np.ndarray, per_point: float) -> list[dict]:
+    """Touching bad points as patches of at least PATCH_MIN_MM2, largest first."""
+    if not len(points):
+        return []
+    pairs = cKDTree(points).query_pairs(2.5 * np.sqrt(per_point), output_type="ndarray")  # the spacing as sampled
+    graph = sparse.coo_matrix((np.ones(len(pairs)), pairs.T), shape=(len(points),) * 2)
+    _, label = connected_components(graph, directed=False)
+    size = np.bincount(label)
+    keep = np.flatnonzero(size * per_point >= PATCH_MIN_MM2)
+    keep = keep[np.argsort(-size[keep], kind="stable")]
+    return [{"at": np.round(points[label == k].mean(axis=0), 2).tolist(), "mm2": round(float(size[k] * per_point), 3)}
+            for k in keep]
+
+
+def measure(mesh: trimesh.Trimesh, reference: trimesh.Trimesh) -> dict:
+    """{'patches', 'bad_mm2', 'compared_mm2', 'worst': [{'at', 'mm2'}]} of `mesh` against the sketch `reference`."""
+    points, normals, per_point = _sample(mesh, DELIVERED_R_MM, seed=0)
+    fine, coarse = (_sample(reference, r, seed=s) for s, r in ((1, DELIVERED_R_MM), (2, REFERENCE_R_MM)))
+    # the sketch at both scales: its beads and grooves as they are, and its faces without the voxel stairs
+    ref, ref_normals = (np.concatenate([a[::2], b[::2]]) for a, b in zip(fine[:2], coarse[:2]))
+    compared, best = _facing(points, normals, ref, ref_normals)
+    compared &= ~_exact_bore(points, normals)
+    bad = compared & (best < np.cos(np.radians(BAD_DEG)))
+    patches = _patches(points[bad], per_point)
+    return {"patches": len(patches), "bad_mm2": round(float(sum(p["mm2"] for p in patches)), 3),
+            "compared_mm2": round(float(compared.sum() * per_point), 1), "worst": patches[:10]}
+
+
+def check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None) -> dict:
+    """engine/cad/quality.py's shape of a check. Without a reference there is nothing to grade."""
+    if reference is None:
+        return {"pass": True, "graded": False}
+    found = measure(mesh, reference)
+    ok = found["bad_mm2"] <= BAD_MM2
+    why = [] if ok else [f"{found['patches']} blemishes of {found['bad_mm2']} mm2 that the sketch does not have"]
+    rejects = [] if ok else [{"check": "blemish", "what": "nicks, steps or pits the sketch does not have (largest)",
+                              "where": found["worst"][0]["at"], "value": found["bad_mm2"], "bar": BAD_MM2,
+                              "unit": " mm2"}]
+    return {"pass": ok, "graded": True, **found, "failing": why, "rejects": rejects}

@@ -8,9 +8,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "engine"))
+import castability  # noqa: E402
 import design_spec  # noqa: E402
+import detail_metrics as DM  # noqa: E402
+import export as E  # noqa: E402
 import joints as J  # noqa: E402
+import seats as S  # noqa: E402
 from cad import bracelets as K  # noqa: E402
+from cad import plan  # noqa: E402
 from cad import quality as Q  # noqa: E402
 from cad.bracelets import check, station  # noqa: E402
 
@@ -45,6 +50,25 @@ def verifies(label: str, design: K.Design) -> K.Piece:
     report = K.verify(piece, design)
     print(f"  {label}: {report} (build {t1 - t0:.1f} s, check {time.monotonic() - t1:.1f} s)")
     return piece
+
+
+def prints_clean(label: str, piece: K.Piece):
+    """The delivered mesh (edges split as in plan.to_mesh) passes the export's STL bar and the printer's detail bar."""
+    mesh = S.manifold_to_trimesh(piece.metal().refine_to_length(plan.MAX_EDGE_MM))
+    clean, report = E.clean_for_stl(mesh, bodies=len(piece.parts))
+    why = E.stl_ok(report["topology"], E.STL_INTEGRITY | {"bodies": len(piece.parts)})
+    detail = DM.measure(mesh)  # as cad.quality does: before the STL cleaning
+    print(f"  {label}: {len(clean.faces)} faces, detail edge {detail['detail_edge_mm']['p95']} mm, "
+          f"turn {detail['turn_surface_deg']} deg")
+    fails = why + DM.printer_ready(detail)["fails"]
+    assert not fails, f"{label}: {fails}"
+
+
+def casts_without_feathers(piece: K.Piece):
+    """Light holes and hinge leaves meet at full walls: a round hole across a leaf's edge left 0.04 mm feathers."""
+    triangles = S.manifold_to_trimesh(piece.metal().refine_to_length(plan.MAX_EDGE_MM)).triangles
+    thickness = castability.analyse(triangles, kind=None, scale=1.0)[0]["checks"]["thickness"]
+    assert thickness["verdict"] == "pass", thickness["reasons"]
 
 
 def names_what_is_bought(piece: K.Piece):
@@ -102,7 +126,8 @@ def charms():
     piece = verifies("stone charms", K.Design("charm", order, (ROUND, pears)))
     assert sum(n.startswith("charm_ring_") for n, _ in piece.hardware) == 5
     names_what_is_bought(piece)
-    verifies("disc charm", K.Design("charm", order))
+    prints_clean("stone charms", piece)
+    prints_clean("disc charm", verifies("disc charm", K.Design("charm", order)))
     refused(K.Design("charm", order, (replace(ROUND, count=40),)), "40 charms")
 
 
@@ -131,6 +156,8 @@ def refusals():
 def main():
     bar = verifies("GLBR-0020", reading("readings.json", "glbr0020"))
     names_what_is_bought(bar)
+    prints_clean("GLBR-0020", bar)
+    casts_without_feathers(bar)
     bends_at_every_hinge(bar)
     holds_together_as_one(bar)
     halos = verifies("H4", reading("readings.json", "H4"))
@@ -141,6 +168,8 @@ def main():
     charms()
     cluster_links()
     refusals()
+    prints_clean("H4 at 180 mm", K.build(reading("readings_r2.json", "H4", 180.0)))
+    prints_clean("H4", halos)
     print("test_bracelet_station: OK")
 
 

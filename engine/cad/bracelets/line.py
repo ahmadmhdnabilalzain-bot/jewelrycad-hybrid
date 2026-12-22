@@ -32,6 +32,7 @@ ROOT_MIN = 0.5  # ... and never less than this
 HOOD = 0.5  # metal of a root over the turning knuckles (min.wall.18k.stuller)
 FRAME_TOP = -0.05  # top of the basket's girdle frame (seat.basket)
 LIGHT = 0.8  # open width left under the culet between the two roots
+SLIVER = 5e-4  # where walls cross almost edge to edge: edges shorter than this collapse, or the STL has needle faces
 PAVILION_GAP = 0.2  # roots stay this far off the stone: only the basket touches it
 BAR_GAP = 1.7  # the visible bar: gives the GLBR-0013 pitch (6.5-7.3 for 4 mm stones)
 BAR_W = 1.4  # its width; the designer's 0.70 x 0.65 bar carries an eye, this one carries a hinge leaf
@@ -179,7 +180,7 @@ def _links(layout: Layout, bar: float, karat: int) -> tuple:
             metal, fitting = whole[id(s)], None
         if fitting:
             fittings.append((fitting.ring_name, fitting.ring.translate([x, 0, 0])))
-        out.append(metal.translate([x, 0, 0]))
+        out.append(metal.as_original().simplify(SLIVER).translate([x, 0, 0]))
     return out, *fittings
 
 

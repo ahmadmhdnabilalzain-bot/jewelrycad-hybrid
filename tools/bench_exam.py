@@ -136,7 +136,8 @@ def rebuild(folder: Path, photo: Path, out: Path, guard: Guard) -> dict:
         raise TypeError(f'build(photo) returned {type(piece).__name__}, not bench.piece.Piece')
     if piece.photo_stones is None:
         raise ValueError('photo_stones is None: the stones counted on the photo are required ([] for none)')
-    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out / 'rerun', photo_stones=piece.photo_stones)
+    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out / 'rerun', photo_stones=piece.photo_stones,
+                             findings=piece.findings)
     return {k: rep[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm')} | {
         'order_kind': piece.order.kind, 'bangle': piece.order.bangle}
 
