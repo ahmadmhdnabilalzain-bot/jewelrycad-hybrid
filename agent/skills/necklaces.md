@@ -17,3 +17,11 @@ between two chain ends), `pieces/H5` (Y-necklace of pavé butterflies).
 Mistakes already made: a rim wire unioned on a wall of the same width left skins (the detail gate read 21 deg); a path
 spaced 0.095 mm round a 0.26 mm turn facets at 20 deg, space it 0.02 mm; a rim of 0.55 left no room for stones on a
 2 mm wing (0.32 there).
+
+7. **Bought chain in the picture:** `chains.drape('cable', path, wire, width, length)`. A photo's blur makes the wire read
+   thick; above about width / 3.5 the links no longer pass each other. On a short drop, trim the link length so whole
+   links run from ring middle to ring middle, or a gap shows.
+8. **Claws:** the photo's domed tips are smooth; a hull of a few balls gives flat facets that a judge reads as studs or
+   pyramids, and a squashed sphere reads as beads. N5 still fails on this: model claws as a swept rounded section.
+9. **Two-tone pieces** (white-plated pavé field on rose or yellow): the renderer draws one metal, so write the plating in
+   the notes and expect the judge to see it missing.
