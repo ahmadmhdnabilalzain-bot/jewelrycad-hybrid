@@ -52,3 +52,21 @@ exact CAD, cut after `finish`.
 
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
 (CD-050), so a line the customer must see is deeper than that.
+
+## A thick body (body as the shank, a head with no open back)
+
+A generated form is solid. The casting-flow check then finds dozens of heavy places that freeze last. In this order, all on
+the clay, after the carving and before `finish`:
+
+1. `photo_cells.beads` for rows of dots along a traced line (whiskers, millegrain); a `carve` alone reads as a scratch.
+2. `tidy.no_slivers`: a cell cut across the clay's own groove leaves fins and slits that no caster fills.
+3. `hollow.shell(clay, wall=1.1, bore_mm=..., keep=seats)`: one even section under every surface, drained from inside the
+   finger hole. What the customer sees does not move. Keep solid only round stone seats that CAD cuts later.
+4. `tidy.clear_loose`: lumps the cuts set free. Read what it took and say it in the notes.
+5. Behind a large centre stone and its halo, cut an azure down into the cavity: the CAD pedestal is a solid lump too.
+
+The flow check accepts a neck down to 1/1.3 of the section it feeds (`castability.FEED_RATIO`). A groove or cell of depth d
+in a shell of wall w leaves ridges (w + d) / w thick beside it, so keep d under 0.3 w. On the first piece (38 mm tall):
+solid 41 hot spots (fail), open back 41, shell 0.9 with 0.5 cells 20, shell 1.1 with 0.35 cells 13 (pass). 0.35 mm is
+shallower than the 0.5 to 0.7 of `techniques.yaml` for champleve: tell the enameller, or thicken the wall and check again.
+
