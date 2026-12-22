@@ -58,6 +58,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
 | Enamel, onyx, mother-of-pearl laid in; white or black plated fields; coloured stones | cut the cell in the metal, then `Piece.fills`, `Piece.plated`, `Stone(material='emerald')`: `bench.finish` draws them and tells the factory |
 | Round bars free in space: prong baskets, galleries, cages, hooks, posts | `bench.rods` |
+| A `detail` reject, or before the sign-off: which casting is coarse, in which measure, and where | `python -m bench.detail_report piece.stl`, or `detail_report.text(detail_report.report(metal))` |
 
 Not in this table, or not sure which: ask the knowledge ([KNOWLEDGE.md](KNOWLEDGE.md)), first the recipe, then the tool.
 
@@ -88,7 +89,8 @@ Correct the trace or the construction, never the picture. Stop looking for more 
 
 ## 6. Finish
 
-Build fine (step 0.04 mm or finer), cut the finger hole and seats, then `checklist.sign_off`. A failure goes back to the
+Build fine (step 0.04 mm or finer), cut the finger hole and seats, run `python -m bench.detail_report` (seconds; it names a
+coarse casting and the place), then `checklist.sign_off`. A failure goes back to the
 step that caused it: a wall that is too thin is a gauge or a layout decision, not something to patch on the mesh.
 Every note that stays is explained in words the caster understands.
 
