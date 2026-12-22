@@ -1,0 +1,252 @@
+# The conversation with the founder
+
+Every message the founder typed in the coordinating session, word for word and in order (times in UTC), and what came of
+it. Messages before 2026-12-21 are in [FOUNDER_INSTRUCTIONS.md](../FOUNDER_INSTRUCTIONS.md), rows #1 to #66, with quotes.
+The founder does not want to repeat any of this: read it before you ask something.
+
+Left out on purpose, because this repo is public: account names, addresses, balances, keys, and the links of the
+never-seen test photos.
+
+
+## 2026-12-21
+
+**22:34**
+
+> audit the whole repo line by line, find error, bugs, wrong workflows, and upgrades for it to reach the target.
+
+The audit read every file: 291 findings, 29 of them critical, ranked in `analysis/audit_2026-12-21/`. Main ones: the repo is public with designer files in its releases; workflows were set to runners that no longer exist; the real engine lived only on unmerged branches; the judge passed visible defects; stones of the photo could be missing and the job still passed; a customer could be charged twice. All of it goes into one pull request, [#391](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/391).
+
+**22:44**
+
+> Forget namespace. We canceled all those. We run on GitHub.
+
+Done: GitHub's own runners only (ledger #68).
+
+**22:44**
+
+> Remove everything related to namespace on any service that run actions apart from GitHub.
+
+Done: every one of the 68 workflow jobs changed, the old service's name and settings removed everywhere but in the ledger's quotes.
+
+**22:46**
+
+> will runpod help?
+
+**22:46**
+
+> because you need a workspace anyway
+
+Answer: yes, as the machine that builds and renders, with a GPU for the pictures (16 final pictures took 4.6 hours on 4 CPU cores). A test machine was offered with its price per hour.
+
+**22:46**
+
+> and i need designs done in less than 30 minutes from an image to castable verified STL
+
+Taken as the target (ledger #69); later changed to one hour, see below.
+
+**22:47**
+
+> i am sure the engine needs alot of upgrades cause blender is missing many skills as well which you can get from github.
+
+Open-source Blender and geometry tools were searched, checked and brought in (ledger #70); the sculpting tools of `engine/bench` came out of this.
+
+**22:50**
+
+> Not now
+
+Answer to: may I start one rented GPU machine for a test? No machine was started, then or since.
+
+**22:51**
+
+> no runs till the audit and upgrades report is done and applied fully
+
+Standing rule (ledger #71): no GitHub workflow, launch gate, rented machine or paid call until the report is finished and applied. Offline tests inside the work sessions are allowed.
+
+**23:00**
+
+> fine an hour maxum
+
+Standing target: at most ONE HOUR per design, photo to checked STL (ledger #72).
+
+**23:16**
+
+> Keep it public
+
+Answer to: make the repo private? No, it stays public (ledger #73). So customers' photos, orders and files never go into this repo, its releases, logs or issues.
+
+
+## 2026-12-22
+
+**01:26**
+
+> how far we progressed?
+
+Status given then: audit finished, one fifth of the fixes in. All fix packages have been merged since.
+
+**01:48**
+
+> This app is not for rings only btw. It covers any jewelry
+
+Every kind counts the same: ring, bracelet, bangle, necklace, pendant, earrings, and brooch (ledger #74). The launch gate and the photo bank were changed to demand all kinds.
+
+**01:49**
+
+> And you will have to keep upgrading and fixing until you can prove that any jewelry image will be turned into a cast-able stl
+
+The goal of all work since (ledger #75). What proves it is written in `analysis/proof_plan/README.md`: learning rounds with never-seen photos, then 60 sealed never-seen photos with zero failures, each inside the hour.
+
+**01:52**
+
+> And you can open up to 20 sub sessions
+
+Up to 20 cloud sessions at once (ledger #76). In practice about 13 run at the same time: the account's limit is shared with other projects.
+
+**01:53**
+
+> Build your plan correctly to achieve the target. Don't blindly keep moving. You have to achieve the target
+
+The plan of record: `analysis/proof_plan/README.md` with one brief per topic (ledger #77).
+
+**01:53**
+
+> You can use runpod
+
+Allowed (ledger #78). Agreed way: say the price per hour first and wait for a yes. Nothing has been started yet.
+
+**01:54**
+
+> It will be slow cause you are using sub agents not sub sessions
+
+Since then the work goes to cloud sub-sessions, not to subagents inside one session (ledger #76).
+
+**01:54**
+
+> Use sonnet 5.6 for the sub sessions
+
+All sub-sessions run on Sonnet 5.6.
+
+**02:02**
+
+> Keep waiting
+
+Answer to: pause your other projects' sessions so the jewelry ones can start? No: other projects are never paused, stopped or touched.
+
+**03:09**
+
+> I am gonna go sleep for few hours and leave you running. So dont expect me to reply. Keep building and upgrading
+
+Work went on through the night. Rule while the founder is away: no money, no merge to main, no workflow.
+
+**06:55**
+
+> Any sub sessions stalling?
+
+None had crashed; idle ones were given new work.
+
+**07:20**
+
+> Update
+
+Honest status then: new rings were sound metal but did not match their photos closely enough.
+
+**07:23**
+
+> If the stl's are not cast able then for me we didnt progress
+
+Standing measure: castable STLs are the only progress that counts.
+
+**07:23**
+
+> And these models are extremely simple anyway
+
+Simple pieces stopped counting; the test set was changed to luxury pieces (see 08:32).
+
+**07:24**
+
+> Have you upgraded blender skills in the code? Eventually an agent with api using opus 5.6 will do the conversion from image to stl
+
+Honest answer then: no, Blender was used for little more than pictures. Since then `engine/bench` gives the agent tools for clay, figures, faces, relief, wires, pavé, coils, petals, claws and more, and `agent/` tells it how to use them (ledger #79). The final converter is an agent through the API on Opus 5.6.
+
+**07:25**
+
+> The code need to be extremely power with 3d and details with proper checklist and casting standard like the top senior jewelry designer
+
+`agent/CHECKLIST.md` is the casting standard, signed by `bench.checklist.sign_off` on the files that are delivered.
+
+**07:26**
+
+> And the agent will use runpod as a workspace with a machine that has permanent set up with blender and any other tool he need
+
+`agent/machine/setup.sh` installs a permanent machine with Blender and every tool. Not yet tried on a rented one: that needs a price and a yes.
+
+**07:27**
+
+> There is no point of him to run unless you are sure he is strong enough technically with the right knowledge base, tools, skills, logic and reasoning like a senior jewelry designer
+
+Standing rule: the API agent is NOT run until it is proven strong enough. Its exam is `agent/EXAM.md`; until then sessions play the agent by hand with only the repo.
+
+**08:31**
+
+> You earlier said that there is a lot of knowledge in the repo. Well, is it really accessible? And yeah, I understand, and I give you an API for Anthropic because now we're testing, so you're using the session itself, but it's not you who is designing this, it should be the agent. Yeah, so whatever you're building, whatever you're adjusting, whatever, it should be in the repo.
+
+Answer: it was not accessible, now it is. `agent/KNOWLEDGE.md` says how to ask, `engine/bench/know.py` answers with the place of each fact; 40 test questions of the trade find their source. Everything built goes into the repo (ledger #84).
+
+**08:32**
+
+> And these designs, for me, whatever I'm seeing from pictures, is extremely simple designs. So think of the most complicated designs from Turkey, like any major brand from Turkey, Cartier, the sculptural designs, any luxury brand, like we're talking about sculptural designs and 3D and stuff like that, not the basic stuff. The basic stuff are easy, but the whole point of this app that it can design anything, any jewelry, that's the thing. And when the design is done, it should give the exact weight that it will, like when it's casted, how much would be the weight and everything, and there should be always two options, like lightweight or standard. So this is the type of knowledge, and it has to, when you tell me it's castable, you have to tell me on which machine is it castable, because there are like maybe top 10 machines in the world for that gold factories usually do. And also in terms of the stones or diamonds, whatever, sometimes it's before casting or after casting. Such guides should be there. And now for us, we're always assuming that the stone is zirconia. Later on you'll have to we will try with different stuff like diamond and stuff.
+
+The hard set of 23 luxury and sculptural pieces (`analysis/proof_plan/21_luxury.md`, ledger #80). Every signed piece states the exact cast weight, a standard and a lightweight version (or why there is none), a yes or no for ten printers and ten casting machines (`agent/skills/machines.md`), a stone plan for setting before or after casting (`agent/skills/stones.md`); zirconia is the default (ledger #81 to #83).
+
+**08:33**
+
+> Yeah, so you will have to make the knowledge in the repo in a very organized way, so that it's accessible. It's not like the agent will hallucinate just to find something. So yeah, that's how it is.
+
+The map of the knowledge and the order in which sources win: `agent/KNOWLEDGE.md` (ledger #84).
+
+**08:36**
+
+> Yeah, because this app will be later a web app or a mobile app. You will not be there, so definitely the setup has to be purely independent. So the agent who is running the designs and everything, he should have all the tools he needs. Otherwise, when a customer just attaches a picture of a jewelry and asks for the stuff or for any other feature that we have in the app later. I mean, for me, once we master the designs, everything else is easy.
+
+The agent runs with nobody beside it: `engine/jeweller/`, `python -m jeweller --photo ... --out ...` (ledger #85). Order of work: master the designs first, then the app's other features.
+
+**11:29**
+
+> You wanna open more sub sessions?
+
+Answer: more sessions do not help while the account's limit is reached; free ones get new luxury pieces instead.
+
+**19:10**
+
+> No need for private repo
+
+Answer to: create a private repo for the build files of the brand pieces? No (ledger #87).
+
+**19:12**
+
+> If they will help in the learning loop and avoid future mistakes, then yeah. But how I'm expecting the code to be is like the agent who is, let's say, the designer is maybe having an access into a knowledge pool. A knowledge pool basically consists of rules, standards, guidelines, everything that is related to the knowledge pool. And whenever he receives an item, he analyzes what is that item, okay, and the rules will help him somehow, like let's say, what type of design is that, like the same way, think of it, how a real human senior jewelry designer, when a client comes to him with a picture and he tell him, I need it in reality. So the jewelry designer basically gets that picture and he starts imagining in his head how he's gonna transform it and maintain the design as much as possible. Sometimes it will be identical by like 98%. So is it the case with us?
+
+Two answers. (1) The knowledge pool: the rules and their search exist; two parts were missing and are being built in brief 23: a design brief that comes by itself once the item is recognised, and lessons that come back from every job ([#460](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/460), ledger #86). About 98 %: the outline overlaps the photo by 96 to 97 % on the pieces where it was measured; that is the outline only, no claim of 98 % is made. (2) The brand build files: asked back once more in plain words, because publishing cannot be undone and the scripts hold the full traced designs of other makers. **Not answered yet, so they are not published.** The advice given: keep them out; the lessons go into `agent/skills/`, the museum pieces are the full examples.
+
+**19:44**
+
+> Does using tripo api helps the agent?
+
+Answer: yes, as a starting lump of clay for sculpted parts (volume, pose, hidden sides), about $0.40 a form; never as the piece. Several finished pieces used none. The key stays; no new form was bought in this work.
+
+**19:50**
+
+> Are you sure the code has the latest updates from tripo and the best settings that suits our usage?
+
+Answer: no. Tripo's H3.5 came out this month, the code uses H3.1, and the settings comparison agreed in October was never run. Model and price are in one place now (`engine/tripo_settings.py`), and a comparison is ready: 4 photos, 2 settings, 360 credits, $3.60 (`analysis/TRIPO_SETTINGS.md`). **It needs a yes** (ledger #88).
+
+**19:55**
+
+> I am going to sleep now, keep going
+
+Work goes on; no money, no merge to main, no publishing of the brand files meanwhile.
+
+**19:59**
+
+> Update the handover of the repo every 30 minutes and make sure its really detailed and includes the chat history. I dont wanna repeat my self again if i use another account of claude
+
+This file and [HANDOVER.md](../HANDOVER.md), refreshed every 30 minutes while the coordinating session runs (ledger #89).
