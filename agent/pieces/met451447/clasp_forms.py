@@ -15,8 +15,10 @@ import trimesh
 
 GRAIN = 0.52                    # granule diameter; about 0.42 on the original
 PITCH = 0.48                    # granule spacing along a row: neighbours overlap by 0.04
-ROW = 0.44                      # spacing of the rows of a granulated field
+ROW = 0.43                      # spacing of the rows of a granulated field
+LIFT = 0.04                     # a field's granules stand this much prouder than half: deeper, darker valleys
 FINE_STEP = 0.06                # steps below this give rounder granules
+BEAD_MIN = 1.0                  # granules from this size on are seen one by one, and get more facets
 CRUMB_MM3 = 0.05                # shavings a cut leaves behind; anything larger must hang together
 
 Solid = m3d.Manifold
@@ -64,12 +66,15 @@ def union(solids: Sequence[Solid]) -> Solid:
 
 
 def one_body(made: Solid, name: str) -> trimesh.Trimesh:
-    """The casting as a mesh. Raises when something floats free of it."""
+    """The casting as a mesh. Raises when something floats free of it or a hollow in it is closed."""
     bodies = sorted(made.decompose(), key=lambda b: -b.volume())
     loose = [round(b.volume(), 3) for b in bodies[1:] if b.volume() > CRUMB_MM3]
     if loose:
         where = np.round([np.reshape(b.bounding_box(), (2, 3)).mean(0) for b in bodies[1:len(loose) + 1]], 1).tolist()
         raise ValueError(f'{name}: {len(loose)} loose bodies of {loose} mm3 at {where}')
+    if bodies[-1].volume() < -CRUMB_MM3:
+        at = np.round(np.reshape(bodies[-1].bounding_box(), (2, 3)).mean(0), 1).tolist()
+        raise ValueError(f'{name}: a closed void of {-bodies[-1].volume():.3f} mm3 at {at} cannot drain')
     m = bodies[0].to_mesh()
     return trimesh.Trimesh(m.vert_properties[:, :3], m.tri_verts, process=False)
 
@@ -97,8 +102,9 @@ def prism(polygon, z0: float, z1: float) -> Solid:
     return m3d.CrossSection([ring]).extrude(z1 - z0).translate((0, 0, z0))
 
 
-def loft(rings: np.ndarray, name: str, closed: bool = False) -> Solid:
-    """Skin over rings (rows, points, 3), capped by a fan at both ends, or closed on itself like a wire ring."""
+def loft(rings: np.ndarray, name: str, closed: bool = False, tips: np.ndarray | None = None) -> Solid:
+    """Skin over rings (rows, points, 3), capped at both ends by a fan from the ring's middle or from the two `tips`, or
+    closed on itself like a wire ring."""
     rows, n = rings.shape[:2]
     i, k = np.meshgrid(np.arange(rows if closed else rows - 1), np.arange(n), indexing='ij')
     a, b = i * n + k, i * n + (k + 1) % n
@@ -107,7 +113,7 @@ def loft(rings: np.ndarray, name: str, closed: bool = False) -> Solid:
     v = rings.reshape(-1, 3)
     if not closed:
         k, first, last = np.arange(n), rows * n, rows * n + 1
-        v = np.vstack([v, rings[0].mean(0), rings[-1].mean(0)])
+        v = np.vstack([v, rings[[0, -1]].mean(1) if tips is None else tips])
         end = (rows - 1) * n
         faces = np.vstack([faces, np.stack([(k + 1) % n, k, np.full(n, first)], 1),
                            np.stack([end + k, end + (k + 1) % n, np.full(n, last)], 1)])
@@ -127,16 +133,21 @@ def ring_wire(path: np.ndarray, normals: np.ndarray, diameter: float, name: str,
     return loft(path[:, None] + diameter / 2 * (np.cos(a) * across[:, None] + np.sin(a) * up[:, None]), name, True)
 
 
-def _grain(facets: int) -> np.ndarray:
-    colat = np.radians(np.linspace(0, 180, facets // 2 + 1))[1:-1, None]
+def _grain(facets: int, lowest_deg: float) -> np.ndarray:
+    """Rings of points of a ball of radius 1 below its upper pole, down to `lowest_deg`. They lie a little
+    outside the ball, so that the facets keep its size and neighbours in a row still overlap."""
+    colat = np.radians(np.linspace(0, lowest_deg, facets // 2))[1:, None]
     a = np.linspace(0, 2 * np.pi, facets, endpoint=False)[None]
-    return np.stack([np.sin(colat) * np.cos(a), np.sin(colat) * np.sin(a), np.cos(colat) * np.ones_like(a)], -1)
+    ball = np.stack([np.sin(colat) * np.cos(a), np.sin(colat) * np.sin(a), np.cos(colat) * np.ones_like(a)], -1)
+    return ball / np.sqrt(np.cos(np.pi / facets))
 
 
 def grains(points, normals, diameter: float, step: float, sink: float = 0.0) -> list[Solid]:
     """Granules with their middle on the points (or `sink` below), their poles along the normals."""
-    facets = 14 if step < FINE_STEP else 10
-    ball = loft(_grain(facets + 10 * (diameter > 2 * PITCH)) * diameter / 2, 'granule')
+    small = 14 if step < FINE_STEP else 8
+    # a small granule's lower half lies in its carrier: all its rings go to the half that shows
+    rings = _grain(small + 10, 160) if diameter >= BEAD_MIN else _grain(small, 100)
+    ball = loft(rings * diameter / 2, 'granule', tips=np.array([(0, 0, diameter / 2), (0, 0, -diameter / 2)]))
     points, normals = np.asarray(points, float).reshape(-1, 3), np.asarray(normals, float).reshape(-1, 3)
     out = []
     for p, n in zip(points, normals):
@@ -225,7 +236,7 @@ class Bulb:
             lower, e = np.full(count, turn), 1e-3
             p = self.at(u, lower)
             normal = np.cross(self.at(u, lower + e) - p, self.at((u + e) % 1, lower) - p)
-            out += grains(p, normal, GRAIN, step)
+            out += grains(p, normal, GRAIN, step, -LIFT)
         return out
 
 

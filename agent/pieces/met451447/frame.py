@@ -14,12 +14,14 @@ import numpy as np
 
 A, B = 58.0, 37.5               # semi-axes of the hoop's middle line, X and Z
 TUBE_R = 7.6                    # hoop tube radius over the flutes
-WALL = 0.8                      # hoop, sleeve, dome and ball walls: the original is hollow sheet gold
+WALL = 0.8                      # one wall everywhere, under granules too: the original is hollow sheet gold. A thinner
+                                # one is a neck that freezes before the knobs and joints behind it are fed
 CLASP_DEG = 30.0                # the hoop ends and the clasp's beaded collar sits here, both sides
 HINGE_DEG = 113.0               # rear hinge: axis parallel to Y, on the back right
 FRONT_HINGE_Z = 34.0            # front hinge: axis parallel to Y at x = 0, at this z
 CLEAR = 0.15                    # gap between parts that move against each other
 COLLAR_OVERLAP = 1.0            # the collar reaches this far along the hoop, so the union is one body
+END_WALL = WALL / 2             # the hoop's wall at its very end, inside the collar, which adds its own there
 
 
 def hoop_point(theta_deg: float) -> np.ndarray:

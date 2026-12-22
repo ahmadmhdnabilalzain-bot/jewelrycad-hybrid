@@ -6,19 +6,22 @@ from dataclasses import dataclass
 
 import numpy as np
 import shapely
-from clasp_forms import (GRAIN, PITCH, Bulb, Solid, along, apart, circle_row, cylinder, grains, loft, pear_outline,
-                         prism, ring_wire, rod, tube)
+from clasp_forms import (GRAIN, LIFT, PITCH, Bulb, Solid, along, apart, circle_row, cylinder, grains, loft, pear_outline,
+                         prism, ring_wire, tube)
 from frame import WALL
 
-PLATE = 1.0                     # disc and coin in one sheet: the original's two thin sheets, about 0.4 together
+PLATE = 0.7                     # disc and coin in one sheet: the original's two thin sheets, about 0.4 together
+DOME_CUT = -0.05                # the dome's hollow goes this far into the disc: two faces in one plane leave folds
 LIP = 2.6                       # the rim's depth behind the front
 DOME_R = 9.5
 BOSS_R, BOSS_H, BOSS_Z = 3.9, 4.6, 10.2
-KNOB = 1.25
+KNOB = 1.1
+BEAD, BEAD_PITCH = 1.15, 1.5    # the large granules round the dome
+FOOT_BEAD, TIP_BEAD = 0.95, 0.9 # those on the dome, between its openings and at their tips
 OPENINGS = 5
 TIP, FOOT, HOLE_W = 5.0, 10.6, 3.1     # an opening from its tip to its round foot, measured over the dome from the top
 COIN_R = 9.8
-RELIEF = 0.45                   # height of the script
+RELIEF = 0.4                    # height of the script
 # the strokes below are px of wb-57.88b.JPG, cropped at (690, 170) for 'left' and (1340, 160) for 'right'
 COIN_PX, COIN_MIDDLE = 17.8, (240, 232)     # px per mm, the coin's middle
 
@@ -98,8 +101,8 @@ def _dome_rows(turn_deg: float) -> np.ndarray:
 
 def _dome(r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     turns = r.openings_deg + 360 / OPENINGS * np.arange(OPENINGS)
-    upper = cylinder(DOME_R + 1, 0, DOME_R + 1, step, r.name)
-    shell = Solid.sphere(DOME_R, 128) ^ upper
+    shell = Solid.sphere(DOME_R, 128) ^ cylinder(DOME_R + 1, -PLATE / 2, DOME_R + 1, step, r.name)
+    room = Solid.sphere(DOME_R - WALL, 128) ^ cylinder(DOME_R + 1, DOME_CUT, DOME_R + 1, step, r.name)
     boss = Bulb(pear_outline(2 * BOSS_R, 2 * BOSS_R, 0), BOSS_H, below_deg=155)
     at = np.array([*r.lean, BOSS_Z])
     rows = np.vstack([_dome_rows(t) for t in turns])
@@ -107,14 +110,12 @@ def _dome(r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     rows = rows[apart(rows, 0.9 * PITCH)]
     foot = np.vstack([_on_dome([(x, 13.9) for x in (-2.2, 2.2)], DOME_R, t + 180 / OPENINGS) for t in turns])
     tips = np.vstack([_on_dome([(0, TIP - 0.75)], DOME_R, t) for t in turns])
-    ball = boss.body(r.name + ' boss').translate(at)
-    metal = [shell, ball]
+    metal = [shell, boss.body(r.name + ' boss').translate(at)]
     metal += [g.translate(at) for g in boss.granulated(step)]
     metal += grains(at + (0, 0, BOSS_H + 0.65), (0, 0, 1), KNOB, step)
-    metal += grains(rows, rows, GRAIN, step)
-    metal += grains(foot, foot, 1.1, step, -0.15) + grains(tips, tips, 1.0, step, -0.1)
-    air = [(Solid.sphere(DOME_R - WALL, 128) ^ upper) - ball, boss.inside(WALL, r.name + ' boss').translate(at),
-           rod((0, 0, 5), at, 1.6, step, r.name + ' boss drain')]
+    metal += grains(rows, rows, GRAIN, step, -LIFT)
+    metal += grains(foot, foot, FOOT_BEAD, step, -0.15) + grains(tips, tips, TIP_BEAD, step, -0.1)
+    air = [room, boss.inside(WALL, r.name + ' boss').translate(at)]          # the boss opens into the dome over its whole foot
     return metal, air + [_opening(t, f'{r.name} opening {i + 1}') for i, t in enumerate(turns)]
 
 
@@ -145,15 +146,19 @@ def _coin(die: str, step: float) -> list[Solid]:
 def roundel(r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     """(metal, air to cut out of it afterwards) of one roundel."""
     metal, air = _dome(r, step)
-    metal += [cylinder(r.radius, -PLATE, 0, step, r.name + ' disc'),
-              tube(r.radius, r.radius - WALL, -LIP, 0, step, r.name + ' rim')]
+    metal.append(cylinder(r.radius, -PLATE, 0, step, r.name + ' disc'))
     metal += circle_row(r.radius - 0.3, 0.05, GRAIN, step) + circle_row(DOME_R + 0.4, 0.05, GRAIN, step)
-    metal += circle_row(r.radius - 1.6, 0.3, 1.3, step, 1.5) + _coin(r.coin, step)
+    metal += circle_row(r.radius - 1.6, 0.35, BEAD, step, BEAD_PITCH) + _coin(r.coin, step)
     return metal, air
+
+
+def rim(r: Roundel, step: float) -> Solid:
+    """The sheet round the disc, standing back from its edge."""
+    return tube(r.radius, r.radius - WALL, -LIP, 0, step, r.name + ' rim')
 
 
 def gusset(side: int, up: int) -> Solid:
     """The flat sheet that ties a disc's back rim to the sleeve; side: +1 the picture's right half, up: +1 the upper
-    disc."""
-    shape = np.array([(-11.6, -5.4), (-4.5, -10.2), (8.0, -10.8), (8.0, -14.0), (-11.6, -14.5)]) * (side, up)
+    disc. It stops where it would run along the sleeve instead of into it."""
+    shape = np.array([(-11.6, -5.4), (-4.5, -10.2), (8.0, -10.8), (8.0, -12.8), (-11.6, -12.8)]) * (side, up)
     return prism(shape, -LIP - 0.6, -LIP + 0.2)
