@@ -344,9 +344,9 @@ def build(photo, light: bool = False) -> Piece:
     cams = cameras()
     name = 'rehearsal_r3_light' if light else 'rehearsal_r3'
     order = checklist.Order('earrings', '18k', 'yellow', bodies=2, design=name)
-    remarks = (f'Fit after casting: 18k hinged post, wire {POST_D} mm with an eye in the {SLOT_W} mm slot, riveted pin '
-               f'{PIN_D} mm; spring the tip into the seat in the disc.',
-               'The two earrings are identical: the form is its own mirror image.')
+    fit = (f'Fit after casting: 18k hinged post, wire {POST_D} mm with an eye in the {SLOT_W} mm slot, riveted pin '
+           f'{PIN_D} mm; spring the tip into the seat in the disc.')
+    remarks = (fit, 'The two earrings are identical: the form is its own mirror image.')
     return Piece(pair, [], order, cams['L'], [], posts, poses=poses(cams, shift), remarks=remarks)
 
 

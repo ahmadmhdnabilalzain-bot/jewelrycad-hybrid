@@ -1,6 +1,6 @@
 """What shows THROUGH a piece: the build's openings against the photo's, from the photo's camera.
 
-    cut = cut_plain(photo)                      # coloured metal on a grey ground, no alpha: RGBA, the piece opaque
+    cut = cutout.cut(photo).image               # bench.cutout: RGBA, the piece opaque, openings clear
     report = compare(cut, camera, mesh)         # mesh: as it lies in the photo (piece.as_photographed(..).metal)
     report['problems']                          # ['opening at (312, 375) px: the build shows 0.31 of the photo's', ..]
 
@@ -9,33 +9,15 @@ the sight line decides it, and a camera fitted on ornament does not see that (re
 """
 from __future__ import annotations
 
-from pathlib import Path
-
 import numpy as np
 import trimesh
-from PIL import Image
 from scipy import ndimage
 
 from . import look
 from .camera import photo_mask
 
-COLOUR_OVER = 32          # max - min channel of a pixel that is gold and not a grey ground
 MIN_SHARE = 0.003         # an opening under this share of all the piece's pixels (a pair: of both) is a glint or a chink
 ALIKE = (0.75, 1.33)      # build / photo area: outside this a reader sees another shape
-
-
-def cut_plain(photo, colour_over: int = COLOUR_OVER) -> Image.Image:
-    """The photo with alpha: opaque where the pixel has colour. For coloured metal on a plain grey, white or black ground;
-    look at the result, silver and white stones have no colour to find."""
-    im = np.asarray((photo if isinstance(photo, Image.Image) else Image.open(Path(photo))).convert('RGB')).astype(int)
-    mask = (im.max(-1) - im.min(-1)) > colour_over
-    mask = ndimage.binary_opening(ndimage.binary_closing(mask))             # one pixel: more would close narrow openings
-    parts, n = ndimage.label(mask)
-    if not n:
-        raise ValueError(f'no pixel has more colour than {colour_over}: this ground or metal cannot be cut by colour')
-    sizes = np.bincount(parts.ravel())[1:]
-    mask = np.isin(parts, 1 + np.flatnonzero(sizes >= 0.05 * sizes.max()))      # specks of the ground go
-    return Image.fromarray(np.dstack([im, mask * 255]).astype(np.uint8))
 
 
 def openings(mask: np.ndarray) -> list[dict]:
