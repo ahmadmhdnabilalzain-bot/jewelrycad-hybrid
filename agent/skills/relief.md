@@ -68,6 +68,36 @@ ring drawn on a face. The outline was right; the depth was missing. So depth is 
    On a ground that carries ruling or lettering, blacken only the narrow grooves, never the whole floor: it then reads as a
    smooth black panel and the lines on it are lost.
 
+## Engraved signs from a photo: `bench.rectify`
+
+Signs clicked on a slanted crop failed five judge rounds (rehearsal_r1): the slant was squeezed out by eye, and nobody
+measured a built sign against its trace. Trace on the face pulled flat, and measure every sign. Test on drawn pictures:
+`engine/test_bench_rectify.py`.
+
+1. **Find the face.** With a fitted camera: `from_camera(cam, Flat(z), s, v)`. Without one: click three or more pixels along
+   each edge of the face on `trace.zoom`, `corners(top, right, bottom, left)` crosses the four lines (a cast corner is
+   round: clicked by eye it lies too far in), then `from_corners(px, s, v)`. s and v are the face's own mm on the chart that
+   `relief.laid` will use. **They are your reading, not the tool's:** four corners do not tell the face's width against its
+   length. Take both from a camera, a second view or an ordered size, and write a guess as a decision in NOTES.
+2. **Pull it flat and look.** `flat = flatten(photo, face)` (0.01 mm per pixel), `flat.ruled(1.0)` for the picture to trace on. Straight borders must
+   come out straight and square; where they bow, the face is domed or worn or the lens bends, and places there are off by as
+   much: write how much. `face.photo_px_per_mm` is the photo's real detail; the enlargement adds none.
+3. **Trace every sign on it,** in pixels: `flat.sign('jar', outlines=[..], strokes=[(line, width)], openings=[..])`. Follow the
+   mouth of the cut (where the light face ends), not the dark middle. Trace all signs, the borders too.
+4. **Build from the trace.** Its mm are the chart's: `Level(name, sign.outlines[0], -deep)`, `Stroke(name, *sign.strokes[0],
+   -deep)`. When you draw a shape cleaner than the trace, keep the trace as it is: it is what the build is measured with.
+5. **Measure the built mesh.** `fits, untraced = compare(signs, cut_region(mesh, chart, face))`, then `report` and `over`
+   (green traced, red built, a ring at the worst place, magenta built without a trace). `cut_region` reads the metal 0.05 mm under the
+   face (`at`; raised signs: `at=0.05`; `rim` keeps off the face's rounded edge). Overlap alone hides a lost leg and distance
+   alone a wrong width: read both, and look. `RUNS INTO` names two signs that became one; `NOT BUILT` one that is gone. The numbers know
+   outlines only: relief inside a sign needs the next step and `relief.depths`.
+6. **Ask one fresh reader about each sign** before a full judge round. `sign_pack(flat, sign, mesh, chart, 'check/07')` writes
+   the crop and the built sign at one size and returns the text. Give a reader that text and nothing else, never the sign's
+   name. `record_sign('signs.json', ..)` keeps the answer. WRONG, MISSING, or a reading that is not what the photo's sign
+   shows: back to step 3 for that sign. UNSEEN: the photo does not hold it; look for a better photo or decide and say so.
+7. **Then the whole piece** by `agent/JUDGE.md`. The sign check is not calibrated and is never the verdict; only
+   `judging.record` writes that.
+
 ## Dished hollows: `relief.dished`
 
 A disc that is deepest in its middle (a sun sign, a dimple) is not a sunk `Level`: that has a flat floor, and with a wide

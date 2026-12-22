@@ -315,12 +315,12 @@ parts:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.relief_cast'
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?signet'
     skills: [agent/skills/relief.md]
-    tools: ['engine/bench/relief.py', 'engine/bench/heights.py', 'engine/bench/heightmap.py']
+    tools: ['engine/bench/relief.py', 'engine/bench/heights.py', 'engine/bench/heightmap.py', 'engine/bench/rectify.py']
   - match: [engraving.hand, engraving.bright_cut, engraving.laser, engraving.machine]
     stage: 5
     rules: ['knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.hand']
     skills: [agent/skills/relief.md]
-    tools: ['engine/bench/chase.py', 'engine/cad/relief.py']
+    tools: ['engine/bench/chase.py', 'engine/cad/relief.py', 'engine/bench/rectify.py']
   - match: [granulation, milgrain]
     stage: 5
     fine: true
