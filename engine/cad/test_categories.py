@@ -39,12 +39,23 @@ def toy_build(d, ref, karat):
 
 
 @contextmanager
-def toy_pendant():
-    C.BUILDERS["pendant"] = C.Builder(f"{__name__}:toy_intent", f"{__name__}:toy_build", on_finger=False)
+def pendant_row(builder):
+    """The pendant row set to `builder` (None: no row) for one test, the real one restored after."""
+    real = C.BUILDERS.pop("pendant", None)
+    if builder:
+        C.BUILDERS["pendant"] = builder
     try:
         yield
     finally:
-        del C.BUILDERS["pendant"]
+        C.BUILDERS.pop("pendant", None)
+        if real:
+            C.BUILDERS["pendant"] = real
+
+
+@contextmanager
+def toy_pendant():
+    with pendant_row(C.Builder(f"{__name__}:toy_intent", f"{__name__}:toy_build", on_finger=False)):
+        yield
 
 
 def gap(fn, *words):
@@ -93,7 +104,8 @@ def test_a_loose_bead_is_a_gap_and_a_crumb_is_not():
 
 
 def test_no_builder_no_design():
-    gap(lambda: I.design_intent(reading(), None, karat=18), "pendant")
+    with pendant_row(None):
+        gap(lambda: I.design_intent(reading(), None, karat=18), "pendant")
     gap(lambda: plan.build({"category": "bracelet", "elements": [], "stones": []}), "bracelet")
 
 
