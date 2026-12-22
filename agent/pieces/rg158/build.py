@@ -169,7 +169,7 @@ def settings(cam):
     return stones
 
 
-def build(cam, step: float = 0.04):
+def build(cam, step: float = 0.032):
     metal = wires.solid(HEAD, curves(cam), head(cam), fillet=0.12, step=step)
     sets = settings(cam)
     man = seats.apply_settings(seats.trimesh_to_manifold(metal).simplify(0.0004), sets, max_faces=None)
@@ -182,7 +182,7 @@ def build(cam, step: float = 0.04):
     return seats.manifold_to_trimesh(man), gems
 
 
-def main(photo: str, out: str, step: str = '0.04') -> int:
+def main(photo: str, out: str, step: str = '0.032') -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     cam = cam_from_photo()
