@@ -16,6 +16,7 @@ FREE = {  # eye direction, up
 STUDIO = 'datafiles/studiolights/world/interior.exr'      # ships with Blender (CC0)
 SMOOTH_DEG = 28
 LAMP = 0.6
+SHADE, SUN = 0.12, 2.2                                     # light in the shadows and of the low lamp
 
 
 def material(inputs):
@@ -34,6 +35,8 @@ def load(path, mat, smooth):
     if smooth:
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(SMOOTH_DEG))
+        flat = o.modifiers.new('flat faces stay flat', 'WEIGHTED_NORMAL')      # a large facet beside small ones keeps its
+        flat.keep_sharp = True                                                 # own normal: no streaks across a flat face
 
 
 def studio(scene):
@@ -53,6 +56,24 @@ def studio(scene):
     tree.links.new(grey.outputs[0], a)
     tree.links.new(next(o for o in cap.outputs if o.type == 'RGBA'), tree.nodes['Background'].inputs[0])
     tree.nodes['Background'].inputs[1].default_value = 1.6
+
+
+def low_sun(scene, light):
+    """One hard lamp low over the picture and a little grey light in the shadows. It is turned with each camera."""
+    w = bpy.data.worlds.new('dim')
+    scene.world, w.use_nodes = w, True
+    w.node_tree.nodes['Background'].inputs[0].default_value = (1, 1, 1, 1)
+    w.node_tree.nodes['Background'].inputs[1].default_value = SHADE
+    sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
+    sun.data.energy, sun.data.angle = SUN / math.sin(math.radians(light['above_deg'])) ** .5, math.radians(1)
+    scene.collection.objects.link(sun)
+    return sun
+
+
+def aim(sun, cam, light):
+    turn, up = math.radians(90 - 30 * light['clock']), math.radians(light['above_deg'])
+    to_lamp = Vector((math.cos(turn) * math.cos(up), math.sin(turn) * math.cos(up), math.sin(up)))
+    sun.matrix_world = (cam.matrix_world.to_3x3() @ to_lamp).to_track_quat('Z', 'Y').to_matrix().to_4x4()
 
 
 def photo_camera(obj, c):
@@ -86,7 +107,8 @@ def main():
     sc = bpy.context.scene
     for body in job['bodies']:                             # {'stl', 'smooth', 'material': Principled BSDF inputs}
         load(body['stl'], material(body['material']), body['smooth'])
-    studio(sc)
+    light = job.get('light')
+    sun = low_sun(sc, light) if light else studio(sc)
     cam = bpy.data.objects.new('camera', bpy.data.cameras.new('camera'))
     sc.collection.objects.link(cam)
     sc.camera, sc.render.engine = cam, 'CYCLES'
@@ -102,6 +124,8 @@ def main():
         else:
             cam.data.clip_end = 1e4
             free_camera(cam, v, job['bounds'])
+        if light:
+            aim(sun, cam, light)
         sc.render.filepath = os.path.join(job['out'], f'{v}.png')
         bpy.ops.render.render(write_still=True)
 

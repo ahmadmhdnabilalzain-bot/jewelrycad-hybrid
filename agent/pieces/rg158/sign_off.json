@@ -1,0 +1,27 @@
+{
+ "castable": true,
+ "failing": [],
+ "notes": [
+  "casting: thickness: 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+ ],
+ "grams": 1.537,
+ "faces": 434310,
+ "size_mm": [
+  19.35,
+  8.17,
+  20.07
+ ],
+ "files": {
+  "stl": "rg158_ring_US7.04_18R_v1_mm.stl",
+  "3dm": "rg158.3dm",
+  "pdf": "rg158_spec.pdf",
+  "manifest": "rg158_manifest.json"
+ },
+ "camera_overlap": 0.9131,
+ "judged": {
+  "by": "by hand, not the product's judge",
+  "same_piece": true,
+  "worst": "narrowly: the diamonds are undersized and weakly graded, set apart by metal and prongs; centre stones about 20% larger in the photo (judge estimate)"
+ },
+ "same_piece": true
+}
