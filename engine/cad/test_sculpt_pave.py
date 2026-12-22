@@ -83,9 +83,7 @@ def test_pave_on_sculpted_sheet():
     mask = (np.abs(c[:, 0]) < 3.6) & (np.abs(c[:, 1]) < 2.8) & (nrm[:, 2] > 0.5)
     t1 = time.time()
     # seat_depth 0: a sculpted surface is the metal itself (surface_pave's docstring)
-    # fill_sizes off: surface_pave can leave a small gap-fill stone with beads that do not reach its girdle, with or
-    # without sculpting (defect in surface_pave.bead_sites, not this module)
-    st = sp.surface_pave(sp.SurfaceRegion(carrier, mask), D, skin=SKIN, seat_depth=0.0, fill_sizes=())
+    st = sp.surface_pave(sp.SurfaceRegion(carrier, mask), D, skin=SKIN, seat_depth=0.0)
     report = st.meta["report"]
     metal, chips = sp.apply(carrier, [st])
     print(f"   pave {time.time() - t1:.1f}s, chips dropped {chips}, {report}")
@@ -96,10 +94,10 @@ def test_pave_on_sculpted_sheet():
     assert metal.is_watertight and metal.is_winding_consistent, "paved metal is not closed"
     assert man.status() == m3d.Error.NoError and len(man.decompose()) == 1, (man.status(), len(man.decompose()))
 
-    # the delivered stones (girdle position as engine/parts.py hands them to the 3DM)
-    stones = [export.Stone("round", (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_height(d, kind)),
+    # the delivered stones: export.Stone's position is the girdle's middle
+    stones = [export.Stone("round", (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_level("round", d, kind=kind)),
                            tuple(f[:3, 2]), "pave") for d, f, kind in st.stones]
-    lift = np.array([seats.girdle_height(d, kind) for d, _, kind in st.stones])
+    lift = np.array([seats.girdle_level("round", d, kind=kind) for d, _, kind in st.stones])
     h = height_over(carrier, np.array([s.position for s in stones])) - lift
     print(f"   stone height over carrier: min {h.min():+.4f} max {h.max():+.4f} mm (limit ±{ON_CARRIER_MM})")
     bad = np.nonzero(np.abs(h) > ON_CARRIER_MM)[0]

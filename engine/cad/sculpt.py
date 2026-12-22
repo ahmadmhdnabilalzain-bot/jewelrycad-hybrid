@@ -104,6 +104,7 @@ ANALYSIS_FAIR = 2.0       # the relief is read against a fit this fair (the form
 MIN_WALL_MM = 0.5         # thinnest sheet or wire delivered (CONVENTIONS §4 figure shell 0.45–0.6; castability
                           # fails a structural wall below 0.18)
 CLASSIFY_SIMPLIFY_MM = 0.02  # the copy the back opening labels its faces on: the labels only need 0.02 mm
+OPEN_BACK_VOXELS = 10e6      # back-opening grid: lighten meshes the cavity in Python; 27 M voxels took 9 min (CB05)
 CUT_SEGMENTS = 1440       # facets of the exact finger hole: sag 0.02 µm at Ø 20
 MAX_VOLUME_DRIFT = 0.10   # delivered volume against the clean reference volume
 
@@ -1535,7 +1536,8 @@ def open_heavy_back(mesh: trimesh.Trimesh, karat: int, ring: bool) -> tuple[trim
     18k) under every visible face, leaves the sizing segment solid and never makes a sealed hollow. `mesh` must be
     the whole piece: a cavity cut into one region of it could be sealed by the union. Returns (mesh, report)."""
     import lighten
-    field_ = lighten.prepare(mesh, "ring" if ring else None, classify=_classify_on_copy)
+    pitch = max(lighten.RULES["pitch"], (np.prod(mesh.extents) / OPEN_BACK_VOXELS) ** (1 / 3))
+    field_ = lighten.prepare(mesh, "ring" if ring else None, pitch=pitch, classify=_classify_on_copy)
     res = lighten.lighten(field_, "open_back", karat=f"{karat}k", version="recommended")
     opened = not res.checks.get("fallback") and res.volume_mm3 < res.volume_in_mm3
     report = {"opened": opened, "wall_floor_mm": res.params["wall"], "least_wall_mm": res.checks.get("min_wall_mm"),
