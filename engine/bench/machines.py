@@ -28,6 +28,7 @@ GAP_REACH_MM = 1.0           # gaps wider than twice this are not looked for: ev
 FACING = {'gap': -0.8, 'detail': -0.5}   # cosine between the two walls: parallel slots; steep grooves too
 ROD_CLASSES, WALL_CLASSES = (0, 3), (1, 2, 4)   # castability.classify_regions: wire, prong / plate, structural, shank
 SPOT_AREA_MM2 = 0.05         # a thin spot this small (a short pin, a prong tip) is reported as a risk, not a refusal
+ROWS = 400_000               # samples measured at a time (`_by_rows`)
 OPEN_GROOVES = 'engraved lines with walls open wider than 60 degrees are not measured'
 
 
@@ -59,37 +60,52 @@ def _thinnest(F, graph, mask, value, min_area=castability.MIN_PATCH_AREA) -> dic
     return found
 
 
+def _by_rows(count: int, step) -> tuple:
+    """step(rows) -> arrays, over ROWS samples at a time and joined: eight neighbours of three million samples at once are
+    several GB."""
+    parts = [step(slice(a, a + ROWS)) for a in range(0, count, ROWS)]
+    return tuple(np.concatenate(column) for column in zip(*parts))
+
+
 def _through(F) -> np.ndarray:
     """Per sample: does a wall of its thickness stand behind it, with a face across that looks the other way? The
     flank of a raised V or a filleted ridge has none: its section widens into the metal below, so it is not a wall."""
     P, N, T, tree = F['P'], F['N'], F['T'], F['tree']
-    opposite = P - N * T[:, None]
-    _, near = tree.query(opposite, k=8, workers=-1)
-    near = np.minimum(near, len(P) - 1)
-    offset = P[near] - opposite[:, None, :]
-    off_plane = np.abs(np.einsum('ikj,ikj->ik', offset, N[near]))
-    close = np.linalg.norm(offset, axis=2) <= T[:, None]
-    facing = np.einsum('ikj,ij->ik', N[near], N) < FACING['detail'] - 0.2
-    return (close & facing & (off_plane <= 0.15 * T[:, None])).any(1)
+
+    def step(rows):
+        opposite = P[rows] - N[rows] * T[rows, None]
+        _, near = tree.query(opposite, k=8, workers=-1)
+        near = np.minimum(near, len(P) - 1)
+        offset = P[near] - opposite[:, None, :]
+        off_plane = np.abs(np.einsum('ikj,ikj->ik', offset, N[near]))
+        close = np.linalg.norm(offset, axis=2) <= T[rows, None]
+        facing = np.einsum('ikj,ij->ik', N[near], N[rows]) < FACING['detail'] - 0.2
+        return ((close & facing & (off_plane <= 0.15 * T[rows, None])).any(1),)
+    return _by_rows(len(P), step)[0]
 
 
 def _outside_widths(F) -> tuple[np.ndarray, np.ndarray]:
     """Per sample: the width of the empty space in front of it, and the cosine between it and the wall across."""
     P, N, tree = F['P'], F['N'], F['tree']
-    radius, centre = castability.shrinking_ball(P, -N, tree, GAP_REACH_MM)
-    _, near = tree.query(centre, k=8, workers=-1)
-    near = np.minimum(near, len(P) - 1)
-    off = np.linalg.norm(P[near] - centre[:, None, :], axis=2)
-    across = np.einsum('ikj,ij->ik', N[near], N)
-    touching = (off <= radius[:, None] * 1.15) & (near != np.arange(len(P))[:, None])
-    across = np.where(touching, across, 1.0)
-    pick = across.argmin(1)
-    row = np.arange(len(P))
-    # the ball overshoots a narrow slot by s^2 / gap when the sample across sits s to the side; the height of that
-    # sample above this wall does not
-    height = np.einsum('ij,ij->i', P[near[row, pick]] - P, N)
-    width = np.where((height > 0) & (across[row, pick] < 1.0), np.minimum(height, 2 * radius), 2 * radius)
-    return width, across[row, pick]
+    radii, centres = castability.shrinking_ball(P, -N, tree, GAP_REACH_MM)
+
+    def step(rows):
+        radius, centre = radii[rows], centres[rows]
+        own = np.arange(len(P))[rows]
+        _, near = tree.query(centre, k=8, workers=-1)
+        near = np.minimum(near, len(P) - 1)
+        off = np.linalg.norm(P[near] - centre[:, None, :], axis=2)
+        across = np.einsum('ikj,ij->ik', N[near], N[rows])
+        touching = (off <= radius[:, None] * 1.15) & (near != own[:, None])
+        across = np.where(touching, across, 1.0)
+        pick = across.argmin(1)
+        row = np.arange(len(own))
+        # the ball overshoots a narrow slot by s^2 / gap when the sample across sits s to the side; the height of that
+        # sample above this wall does not
+        height = np.einsum('ij,ij->i', P[near[row, pick]] - P[rows], N[rows])
+        width = np.where((height > 0) & (across[row, pick] < 1.0), np.minimum(height, 2 * radius), 2 * radius)
+        return width, across[row, pick]
+    return _by_rows(len(P), step)
 
 
 def _grooves(F, graph, width, mask, min_area=castability.MIN_PATCH_AREA) -> list[dict]:

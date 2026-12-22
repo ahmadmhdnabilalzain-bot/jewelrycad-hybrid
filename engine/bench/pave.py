@@ -59,6 +59,7 @@ GRAIN_OVER_MM = 0.25         # a grain's top over the skin where `bead_over_mm` 
 GRAIN_REACH_MM = 0.60        # bare ground lies between stones where three girdles are nearer than this
 ROUND_SIZES = (0.30, 0.25)   # grains='round': a ring of small ones that nibble each stone's edge
 ROUND_OVER_MM = 0.09         # how far such a grain reaches over a girdle: under HOLD_MM's most, so it moves like a bead
+ROUND_OVER_SHARE = 0.08      # and at most this share of the stone: five grains on a 0.8 mm stone else bury 8 % of it
 SETTLE_ROUNDS = 160
 SETTLE_REACH_MM = 3.0        # stones further than this from a new filler stay put
 SQUEEZE_MM = 0.30            # a filler may start this much too large for its place: its neighbours move over
@@ -756,9 +757,12 @@ def _grains(skin: _Skin, laid: _Seats, beads: _Beads, edge_mm: float, round_ston
     round_stones: the places nearest a girdle come first, ROUND_OVER_MM over it."""
     q = skin.drop(skin.all.rpts[::max(1, len(skin.all.rpts) // 60_000)])
     n = skin.normal(q)
-    girdle = np.sort(-_reach(laid, q, n, np.zeros(len(q)))[1], axis=1)       # mm to the girdles, nearest first
+    near, reach, _ = _reach(laid, q, n, np.zeros(len(q)))
+    stone = laid.d[np.take_along_axis(near, reach.argmax(1)[:, None], 1)[:, 0]]
+    girdle = np.sort(-reach, axis=1)                                         # mm to the girdles, nearest first
     clear = CREVICE_MM + .02
-    room = np.minimum(girdle[:, 0] + (ROUND_OVER_MM if round_stones else 0), skin.edge(q)[0] - edge_mm)
+    over = np.minimum(ROUND_OVER_MM, ROUND_OVER_SHARE * stone) if round_stones else 0
+    room = np.minimum(girdle[:, 0] + over, skin.edge(q)[0] - edge_mm)
     if not round_stones:
         room[girdle[:, min(2, girdle.shape[1] - 1)] > GRAIN_REACH_MM] = 0
     raised = [(p, s) for p, s in zip(beads.p, beads.size)]
