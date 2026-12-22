@@ -706,45 +706,49 @@ def wing(sx, sy):
     return out
 
 
+# the beasts' landmarks on the build (x, |y|, z), placed from the photo sf48-154-10a.jpg and measured with bench.face
+BEAST_MARKS = dict(muzzle=(13.45, 4.5, 12.95), back=(13.0, 6.7, 12.45), neck=(12.9, 6.8, 9.9), flank=(12.9, 8.0, 7.3))
+
+
 def serpent(sx, sy):
     """A shoulder beast: a thick chased body coming up round the wing into a neck, and on it a modelled head with its
     brow, eye, long snout and open jaw, shut on the corner of the table."""
-    body = [(11.9, 5.45, 11.0), (12.5, 6.45, 10.15), (12.75, 7.6, 8.7), (12.65, 8.05, 6.8), (12.35, 7.55, 5.1),
+    body = [(12.0, 5.7, 11.6), (12.5, 6.45, 10.5), (12.75, 7.55, 8.9), (12.65, 7.95, 6.9), (12.35, 7.55, 5.2),
             (11.95, 6.3, 3.85), (11.5, 4.9, 3.0)]
-    half = [1.3, 1.22, 1.22, 1.28, 1.22, 1.0, .7]
+    half = [1.05, .76, .92, 1.16, 1.16, .95, .65]
     pts = [(sx * (x - .35), sy * y, z) for x, y, z in body]
 
     def at(x, y, z):
+        if sx > 0 > sy and z > 10.9:                   # the photo's left beast carries its head higher and farther out
+            y, z = y + .4, z + .55
         return (sx * x, sy * y, z)
 
     out = [
-        Stroke(rod(pts, half), blend=.15),
-        Stroke(Ball(at(12.35, 5.35, 11.35), (1.55, 1.35, 1.3), power=2.4), blend=.2),                       # the skull
-        Stroke(rod([at(11.9, 5.3, 11.7), at(10.6, 5.2, 11.95), at(9.8, 5.2, 11.85)], [1.0, .75, .55]), blend=.2),   # bite
-        # the snout, out and down, its tip turned up; the lower jaw under it
-        Stroke(rod([at(13.0, 5.1, 11.75), at(13.55, 4.25, 11.25), at(13.4, 3.6, 10.45), at(13.05, 3.55, 9.9)],
-                   [1.0, .88, .78, .7]), blend=.2),
-        Stroke(Ball(at(13.05, 3.6, 10.0), (.75, .75, .72), power=2.4), blend=.12),                                    # the nose
-        Stroke(rod([at(12.55, 5.25, 10.35), at(12.8, 4.55, 9.75), at(12.55, 4.25, 9.15)], [.7, .5, .36]), blend=.1),
-        Stroke(rod([at(12.7, 6.0, 12.2), at(12.55, 6.55, 12.45)], [.45, .34]), blend=.15),                    # the ear
-        Stroke(rod([at(13.3, 6.1, 11.95), at(13.85, 5.35, 12.2), at(13.95, 4.55, 11.8)], [.24, .3, .22]), blend=.12),  # brow
-        Stroke(Ball(at(13.72, 5.3, 11.6), (.42, .42, .36)), blend=.05),                                     # the eye
-        Stroke(rod([at(14.0, 5.7, 11.5), at(14.14, 5.3, 11.95), at(14.05, 4.85, 11.6), at(14.1, 5.3, 11.22),
-                    at(14.0, 5.7, 11.5)], .12), 'cut', .03),
-        Stroke(Ball(at(14.14, 5.3, 11.6), (.17, .17, .17)), 'cut', .02),
-        # the open mouth and the lip above it
-        Stroke(rod([at(13.45, 5.6, 10.75), at(13.75, 4.7, 10.45), at(13.7, 4.1, 9.85), at(13.3, 3.95, 9.45)],
-                   [.2, .24, .22, .18]), 'cut', .05),
-        Stroke(rod([at(13.65, 5.3, 11.05), at(14.05, 4.3, 10.7), at(13.85, 3.7, 10.2)], .13), 'cut', .03),
-        Stroke(Ball(at(13.75, 3.35, 10.15), (.2, .2, .2)), 'cut', .02),                                  # nostril
+        Stroke(rod(pts, half), blend=.12),
+        Stroke(Ball(at(12.45, 5.8, 12.15), (1.55, 1.4, 1.32), power=2.4), blend=.15),                        # the skull
+        Stroke(rod([at(11.9, 5.5, 11.9), at(10.6, 5.2, 11.95), at(9.8, 5.2, 11.85)], [1.0, .75, .55]), blend=.2),   # bite
+        # a blunt muzzle up and towards the face, the lower jaw under it
+        Stroke(rod([at(12.75, 5.55, 12.45), at(12.9, 5.0, 12.75), at(12.85, 4.7, 12.8)], [.92, .76, .66]), blend=.15),
+        Stroke(rod([at(12.65, 5.6, 11.6), at(12.8, 5.0, 11.8), at(12.75, 4.65, 11.95)], [.62, .5, .38]), blend=.06),
+        Stroke(rod([at(12.3, 6.35, 12.85), at(12.15, 6.85, 13.15)], [.45, .32]), blend=.12),                # the ear
+        Stroke(rod([at(13.3, 6.55, 12.75), at(13.85, 5.85, 13.05), at(13.7, 5.15, 13.0)], [.22, .3, .22]), blend=.1),  # brow
+        Stroke(Ball(at(13.68, 5.75, 12.55), (.4, .4, .34)), blend=.05),                                     # the eye
+        Stroke(rod([at(13.95, 6.15, 12.5), at(14.08, 5.75, 12.88), at(14.0, 5.35, 12.55), at(14.08, 5.75, 12.22),
+                    at(13.95, 6.15, 12.5)], .11), 'cut', .03),
+        Stroke(Ball(at(14.1, 5.75, 12.55), (.16, .16, .16)), 'cut', .02),
+        # the mouth, running back from the muzzle's end, the lip over it, a nostril
+        Stroke(rod([at(13.3, 4.35, 12.4), at(13.7, 4.9, 12.2), at(13.85, 5.5, 11.85), at(13.6, 6.1, 11.6)],
+                   [.2, .25, .24, .16]), 'cut', .04),
+        Stroke(rod([at(13.45, 4.4, 12.75), at(13.85, 5.0, 12.6)], .11), 'cut', .03),
+        Stroke(Ball(at(13.55, 4.55, 13.05), (.18, .18, .18)), 'cut', .02),
     ]
     for k in (0, 1):                                                                    # creases behind the jaw
-        out.append(Stroke(rod([at(13.75, 6.15 + .5 * k, 11.7 - .3 * k), at(13.95, 6.1 + .45 * k, 10.9 - .3 * k),
-                               at(13.5, 5.8 + .5 * k, 10.2 - .2 * k)], .12), 'cut', .03))
+        out.append(Stroke(rod([at(13.6, 6.45 + .42 * k, 12.55 - .35 * k), at(13.8, 6.5 + .42 * k, 11.8 - .4 * k),
+                               at(13.35, 6.1 + .42 * k, 11.15 - .4 * k)], .11), 'cut', .03))
     line_ = rod(pts, half).middle
     radius = np.interp(np.linspace(0, 1, len(line_)), np.linspace(0, 1, len(half)), half)
     length = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line_, axis=0), axis=1))]
-    for k, run in enumerate(np.arange(1.5, length[-1] - .7, .62)):          # chevron scales, a pip in every other one
+    for k, run in enumerate(np.arange(1.6, length[-1] - .7, 1.0)):           # chevrons, each two graver strokes meeting on the back
         i = min(int(np.searchsorted(length, run)), len(line_) - 4)
         p, d = line_[i], line_[i + 3] - line_[i - 3]
         d /= np.linalg.norm(d)
@@ -752,10 +756,8 @@ def serpent(sx, sy):
         out_ /= np.linalg.norm(out_)
         across = np.cross(d, out_)
         r = radius[i] * .99
-        arc = [p + r * (np.cos(a) * out_ + np.sin(a) * across) + d * (abs(a) * .42) for a in (-1.9, -1.25, -.65, 0, .65, 1.25, 1.9)]
+        arc = [p + r * (np.cos(a) * out_ + np.sin(a) * across) + d * (abs(a) * .75) for a in (-1.25, -.65, 0, .65, 1.25)]
         out.append(Stroke(rod([tuple(q) for q in arc], .15), 'cut', .03))
-        if k % 2:
-            out.append(Stroke(Ball(tuple(p + r * out_ + d * .33), (.15, .15, .15)), 'cut', .02))
     return out
 
 
