@@ -92,6 +92,14 @@ def test_an_open_pear_seat_is_not_closed_over_and_a_tip_over_it_is() -> None:
     assert stone_plan._closed_over(over, pear), 'metal over the point closes the seat'
 
 
+def test_a_round_bezel_does_not_close_over_a_cabochon() -> None:
+    """A collar that only stands beside the dome is open: the outline of a cabochon is its ellipse, not the square round it."""
+    cab = export.Stone('cabochon', (4.0, 4.0), (0, 0, 0), (0, 0, 1), 'bezel')
+    ring = m3d.CrossSection.circle(2.6, 96) - m3d.CrossSection.circle(2.05, 96)
+    assert not stone_plan._closed_over(m3d.Manifold.extrude(ring, 1.0), cab), 'the wall is beside the stone'
+    lip = m3d.CrossSection.circle(2.6, 96) - m3d.CrossSection.circle(1.7, 96)
+    assert stone_plan._closed_over(m3d.Manifold.extrude(lip, 1.0), cab), 'a lip over the dome closes the seat'
+
 
 if __name__ == '__main__':
     for name, test in list(globals().items()):

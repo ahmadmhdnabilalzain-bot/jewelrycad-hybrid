@@ -16,6 +16,9 @@ FREE = {  # eye direction, up
 STUDIO = 'datafiles/studiolights/world/interior.exr'      # ships with Blender (CC0)
 SMOOTH_DEG = 28
 LAMP = 0.6
+TENT = [(-1.0, .30), (-.25, .50), (.10, .74), (.55, .95), (1.0, .86)]   # a light tent, floor to top: how white it is by height
+FLAGS = [((-.75, -.45, .48), 9), ((.85, -.2, .5), 7), ((.1, .75, .65), 8)]     # dark cards in it: (towards, half width deg)
+FLAG, FLAG_EDGE_DEG = .15, 9
 SHADE, SUN = 0.12, 2.2                                     # light in the shadows and of the low lamp
 
 
@@ -56,6 +59,44 @@ def studio(scene):
     tree.links.new(grey.outputs[0], a)
     tree.links.new(next(o for o in cap.outputs if o.type == 'RGBA'), tree.nodes['Background'].inputs[0])
     tree.nodes['Background'].inputs[1].default_value = 1.6
+
+
+def tent(scene):
+    """The white box of a shop or auction photo: bright from everywhere, a few black cards to draw the edges."""
+    w = bpy.data.worlds.new('tent')
+    scene.world, w.use_nodes = w, True
+    tree = w.node_tree
+    new, link = tree.nodes.new, tree.links.new
+    way = new('ShaderNodeTexCoord').outputs['Generated']
+    xyz = new('ShaderNodeSeparateXYZ')
+    link(way, xyz.inputs[0])
+    height = new('ShaderNodeMapRange')
+    height.inputs['From Min'].default_value = -1
+    link(xyz.outputs['Z'], height.inputs['Value'])
+    ramp = new('ShaderNodeValToRGB')
+    while len(ramp.color_ramp.elements) < len(TENT):
+        ramp.color_ramp.elements.new(.5)
+    for stop, (z, white) in zip(ramp.color_ramp.elements, TENT):
+        stop.position, stop.color = (z + 1) / 2, (white, white, white, 1)
+    link(height.outputs[0], ramp.inputs[0])
+    colour = ramp.outputs[0]
+    for towards, half in FLAGS:
+        dot = new('ShaderNodeVectorMath')
+        dot.operation = 'DOT_PRODUCT'
+        dot.inputs[1].default_value = Vector(towards).normalized()
+        link(way, dot.inputs[0])
+        card = new('ShaderNodeMapRange')                   # soft: a hard edge draws specks on every bead
+        card.inputs['From Min'].default_value = math.cos(math.radians(half + FLAG_EDGE_DEG))
+        card.inputs['From Max'].default_value = math.cos(math.radians(half))
+        link(dot.outputs['Value'], card.inputs['Value'])
+        mix = new('ShaderNodeMix')
+        mix.data_type = 'RGBA'
+        link(card.outputs[0], mix.inputs['Factor'])
+        a, b = (i for i in mix.inputs if i.type == 'RGBA')
+        b.default_value = (FLAG, FLAG, FLAG, 1)
+        link(colour, a)
+        colour = next(o for o in mix.outputs if o.type == 'RGBA')
+    link(colour, tree.nodes['Background'].inputs[0])
 
 
 def low_sun(scene, light):
@@ -108,7 +149,10 @@ def main():
     for body in job['bodies']:                             # {'stl', 'smooth', 'material': Principled BSDF inputs}
         load(body['stl'], material(body['material']), body['smooth'])
     light = job.get('light')
-    sun = low_sun(sc, light) if light else studio(sc)
+    if light:
+        sun = low_sun(sc, light)
+    else:
+        {'studio': studio, 'tent': tent}[job['room']](sc)
     cam = bpy.data.objects.new('camera', bpy.data.cameras.new('camera'))
     sc.collection.objects.link(cam)
     sc.camera, sc.render.engine = cam, 'CYCLES'
