@@ -29,7 +29,16 @@ def build(photo):
     metal = trimesh.creation.annulus(8.675, 10.4, 3.0, sections=256)
     metal.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
     cam = camera.facing((400, 400), .06, (200, 200))
-    return Piece(metal, [], checklist.Order('ring', inner_diameter_mm=%s, design='../x'), cam, [])
+    return Piece(metal, [], checklist.Order('ring', inner_diameter_mm=%s, design='../x'), cam, [],
+                 built=(('shank.plain', 1),))
+'''
+READING = '''
+kind: ring.band
+worn: on a finger
+metal: 18k yellow
+size: US 7
+elements:
+  - {name: shank.plain, count: 1, technique: plain, role: main}
 '''
 
 
@@ -89,6 +98,7 @@ def job(folder, answers, order=RING, limits=loop.Limits(), **more):
     client = Recorded(answers)
     j = loop.Job(loop.new_job(Path(folder) / 'job', photo, order), order,
                  model.Model(client, 'recorded', prices=(4, 20, .2)), limits, sandbox=WALLS, **more)
+    (j.bench / 'lessons.yaml').write_text('[]\n')              # written by the agent before it ends a job
     return j, client
 
 
@@ -246,6 +256,11 @@ def test_the_checker_rebuilds_and_measures_for_itself():
             check = j.shop.handover
             check.judge = lambda *a: verdicts.pop(0)
             script = j.bench / 'build.py'
+            script.write_text(BUILD % 17.35)
+            assert 'reading.yaml is missing' in check('')['reasons'][0]
+            (j.bench / 'reading.yaml').write_text(READING.replace('count: 1', 'count: 2'))
+            assert "element 'shank.plain': reading.yaml has 2, Piece.built has 1" in check('')['reasons']
+            (j.bench / 'reading.yaml').write_text(READING)
             script.write_text(BUILD % 18.2)
             assert 'the order says inner diameter mm 17.35' in check('')['reasons'][0]
             script.write_text('raise SystemExit("no")')
@@ -258,7 +273,7 @@ def test_the_checker_rebuilds_and_measures_for_itself():
             rep = check('open back')
             assert rep['accepted'] and rep['notes_for_the_factory'] == 'open back'
             stl = Path(rep['files']['stl'])
-            assert stl.parts[-3:-1] == ('try_4', 'standard') and stl.name.startswith('___x'), stl
+            assert stl.parts[-3:-1] == ('try_6', 'standard') and stl.name.startswith('___x'), stl
             assert not (stl.parents[1] / 'packed').exists()
             assert rep['measured']['weight']['total_g'] == rep['measured']['grams'] > 1
             page = (stl.parents[1] / 'FACTORY.md').read_text()
@@ -356,6 +371,7 @@ def test_a_planted_link_reaches_nothing_outside():
         hand = handover.Handover(SimpleNamespace(folder=bench, program=program), d / 'photo.png', {}, d / 'handover', None)
         (bench / 'photo.png').symlink_to(outside)
         (bench / 'build.py').write_text('this script')
+        (bench / 'reading.yaml').write_text(READING)
         rep = hand('')
         assert outside.read_text() == 'mine' and not (bench / 'photo.png').is_symlink()
         assert not rep['accepted'] and 'link' in rep['reasons'][0], rep
@@ -364,6 +380,30 @@ def test_a_planted_link_reaches_nothing_outside():
         (bench / 'build.py').symlink_to(outside)
         rep = hand('')
         assert 'link' in rep['reasons'][0] and not (Path(rep['folder']) / 'build.py').exists(), rep
+
+
+def test_the_brief_comes_from_the_reading_and_a_job_ends_with_its_lessons():
+    with tempfile.TemporaryDirectory() as d:
+        shop = workshop.Workshop(Path(d) / 'bench', hide=('rg230',), sandbox=WALLS)
+
+        def refused(tool, **given):
+            try:
+                shop.use(tool, given)
+            except workshop.ToolError as e:
+                return str(e)
+            raise AssertionError(f'{tool} {given} was allowed')
+        assert 'write your reading first' in refused('brief')
+        shop.use('write', {'path': 'reading.yaml', 'text': READING.replace('shank.plain', 'shank.plian')})
+        assert 'shank.plain' in refused('brief')
+        shop.use('write', {'path': 'reading.yaml', 'text': READING})
+        said = shop.use('brief', {})[0]['text']
+        assert said.startswith('# Design brief: ring.band') and 'rg230' not in said, said[:300]
+        assert 'lessons.yaml' in refused('stop', reason='photo', needed='x')
+        shop.use('write', {'path': 'lessons.yaml', 'text': '- what: x\n'})
+        assert 'lessons.yaml' in refused('stop', reason='photo', needed='x')
+        shop.use('write', {'path': 'lessons.yaml', 'text': '[]\n'})
+        shop.use('stop', {'reason': 'photo', 'needed': 'x'})
+        assert shop.outcome['status'] == 'needs_better_photo'
 
 
 def test_the_handbook_is_whole_and_steady():
