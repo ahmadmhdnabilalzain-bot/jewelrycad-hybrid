@@ -52,6 +52,7 @@ sys.path.insert(0, str(ENGINE))
 sys.path.insert(0, str(ROOT / 'tools'))
 
 import gate_rules  # noqa: E402
+import judge  # noqa: E402
 import verify as V  # noqa: E402
 from deadline import ChildFailed, Deadline, OutOfTime, StepClock, Stopped, step_limit, watched  # noqa: E402
 
@@ -669,7 +670,7 @@ def _verify_then_render(adir: Path, verifier, photo, vision, vision_key, render=
     return full, CHECK_RENDERED + (f', again with {kw}' if kw else '')
 
 
-JUDGE_WAITS = (15, 45, 120)  # seconds before a live judge that gave no answer is asked again
+JUDGE_WAITS = judge.WAITS
 
 
 def _judged(adir: Path, verifier, photo, vision, vision_key):

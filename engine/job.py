@@ -2019,7 +2019,7 @@ def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat, 
     sheet, _ = C.sheet(photo, [out / f'{v}.png' for v in views], out / 'sheet.jpg')
     digest = C.build_digest(mesh, gems)  # the build, not the image: Cycles' noise differs run to run
     try:
-        ans = C.provider(judge).answer(design, rnd, sheet, digest)
+        ans = C.ask(C.provider(judge), design, rnd, sheet, digest)
     except C.Pending as p:
         (job_dir / 'compare' / 'request.json').write_text(json.dumps(p.request, indent=1))
         why = p.request.get('refused')  # an answer exists but may not decide this build (rule R2)

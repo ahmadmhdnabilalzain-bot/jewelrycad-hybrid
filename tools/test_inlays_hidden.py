@@ -35,6 +35,12 @@ def main():
         # a cache hit is free and is not a paid task
         write(t / 'CB06-single.task.json', {'task_id': 'x', 'credits_consumed': 40, 'cache_hit': 'k'})
         assert ih.spent(t) == 90 and ih.paid_tasks(t) == 3
+        # a request whose answer was lost may have been charged: it counts at its estimate, until its task is known
+        write(t / 'CB09-multiview.mv.started.json', {'route': 'image-to-multiview'})
+        assert ih.spent(t) == 100 and ih.paid_tasks(t) == 4
+        write(t / 'CB05-multiview.started.json', {'route': 'multiview-to-model'})  # its task file is there: once
+        assert ih.spent(t) == 100 and ih.paid_tasks(t) == 4
+        (t / 'CB09-multiview.mv.started.json').unlink()
         # the guard stops at the cap
         assert ih.budget_ok(150, 4, 'multiview-to-model')
         assert not ih.budget_ok(170, 4, 'multiview-to-model')
