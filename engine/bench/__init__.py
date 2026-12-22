@@ -10,6 +10,7 @@
     rods        round bars free in space with soft joints: prongs, baskets, galleries, cages, hooks
     forms       clay for figures: masses, limbs and carved lines, each with its own blend, as one closed solid
     figure      a figure on the photo: its camera, landmarks in mm, lines laid on the clay, inner lines compared
+    relief      letters with a section, crossing strokes, nested levels; their depth read back from the STL
     clay        a rough form fitted to the photo, smoothed, carved and joined to exact CAD: animals, figures, petals
     look        the build drawn from the photo's own camera, over the photo and beside it
     edges       which lines of the photo the build misses, and which it has too many

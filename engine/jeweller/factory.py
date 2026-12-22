@@ -57,7 +57,8 @@ def _after_casting(piece) -> list[str]:
     rows = [f'- {name.replace("_", " ")}: {len(m)} area(s), {sum(i["area_mm2"] for i in m):.0f} mm2, about '
             f'{max(i["depth"] for i in m):.2f} mm deep, laid in after polishing (3DM layer Inlays, not in the STL)'
             for name, m in _grouped((i['material'], i) for _, _, i in finish.fill_table(piece.fills)).items()]
-    rows += [f'- {name.replace("_", " ")} plate: {len(m)} area(s), mask the rest; see the picture'
+    rows += [f'- {name.replace("_", " ")}{": " + finish.AFTER[name] if name in finish.AFTER else " plate"}: {len(m)} area(s), '
+             + ('see the picture' if name in finish.AFTER else 'mask the rest; see the picture')
              for name, m in _grouped(piece.plated).items()]
     return ['', '## After casting', '', *rows] if rows else []
 

@@ -55,6 +55,20 @@ def _thinnest(F, graph, mask, value, min_area=castability.MIN_PATCH_AREA) -> dic
     return found
 
 
+def _through(F) -> np.ndarray:
+    """Per sample: does a wall of its thickness stand behind it, with a face across that looks the other way? The
+    flank of a raised V or a filleted ridge has none: its section widens into the metal below, so it is not a wall."""
+    P, N, T, tree = F['P'], F['N'], F['T'], F['tree']
+    opposite = P - N * T[:, None]
+    _, near = tree.query(opposite, k=8, workers=-1)
+    near = np.minimum(near, len(P) - 1)
+    offset = P[near] - opposite[:, None, :]
+    off_plane = np.abs(np.einsum('ikj,ikj->ik', offset, N[near]))
+    close = np.linalg.norm(offset, axis=2) <= T[:, None]
+    facing = np.einsum('ikj,ij->ik', N[near], N) < FACING['detail'] - 0.2
+    return (close & facing & (off_plane <= 0.15 * T[:, None])).any(1)
+
+
 def _outside_widths(F) -> tuple[np.ndarray, np.ndarray]:
     """Per sample: the width of the empty space in front of it, and the cosine between it and the wall across."""
     P, N, tree = F['P'], F['N'], F['tree']
@@ -99,11 +113,12 @@ def measure(field) -> dict:
     thickness, classes = field['T'], field['cls']
     width, cosine = _outside_widths(field)
     open_space = width < 2 * GAP_REACH_MM - 1e-6
-    out = {'wall': _thinnest(field, graph, np.isin(classes, WALL_CLASSES), thickness),
-           'wire': _thinnest(field, graph, np.isin(classes, ROD_CLASSES), thickness)}
+    through = _through(field)
+    out = {'wall': _thinnest(field, graph, through & np.isin(classes, WALL_CLASSES), thickness),
+           'wire': _thinnest(field, graph, through & np.isin(classes, ROD_CLASSES), thickness)}
     out['gap'] = _thinnest(field, graph, open_space & (cosine < FACING['gap']), width)
     out['detail'] = _narrowest_groove(field, graph, width, open_space & (cosine < FACING['detail']))
-    out['spot'] = _thinnest(field, graph, np.ones(len(thickness), bool), thickness, SPOT_AREA_MM2)
+    out['spot'] = _thinnest(field, graph, through, thickness, SPOT_AREA_MM2)
     out['size_mm'] = np.ptp(field['P'], 0).round(2).tolist()
     return out
 

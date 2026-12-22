@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import sys
 
+import numpy as np
 import trimesh
 
 import castability
@@ -116,6 +117,15 @@ def test_a_flask_with_only_a_height_still_refuses_a_piece_too_tall_for_it():
     machine = {m['id']: m for m in machines.casting_data()['machines']}['italimpianti_fim10']
     answer = machines.judge_caster(found, machine, {'resin': {'answer': 'yes', 'why': [], 'risks': []}})
     assert answer['answer'] == 'no' and 'taller' in answer['why'][0], answer
+
+
+def test_a_raised_v_on_solid_metal_is_not_a_thin_wall():
+    from shapely.geometry import Polygon
+    ridge = trimesh.creation.extrude_polygon(Polygon([(-0.225, 0), (0.225, 0), (0, 0.4)]), 6.0)
+    ridge.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
+    ridge.apply_translation((0, 3, 0.99))
+    found = measured(joined(box(8, 8, 2), ridge))
+    assert all(found[q] is None or found[q]['mm'] >= 0.4 for q in ('wall', 'wire')), found
 
 
 def test_every_limit_has_a_source():
