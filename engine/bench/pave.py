@@ -65,6 +65,7 @@ SQUEEZE_MM = 0.30            # a filler may start this much too large for its pl
 SEEN_YIELDS = 0.15           # a stone read off the photo takes this share of the way, the filler beside it the rest
 CLOSE_STEP_MM = 0.02
 CLOSE_ROUNDS = 4
+CLOSE_SMOOTH = 2.0             # voxels: an unsmoothed fill is stepped, and the quality gate reads it as lost detail
 FACING_MM = 1.0              # outline search: a skin turned a right angle away counts this much further, about
 
 
@@ -855,7 +856,10 @@ def _closing(man: m3d.Manifold, at, reach: float, width: float) -> m3d.Manifold 
     if not gap.any():
         return None
     skirt = ndimage.distance_transform_edt(~gap) * step - 2.5 * step
-    fill = C.Clay(np.maximum(closed + .5 * step, skirt).astype(np.float32), local.lo, step).mesh()
+    field = ndimage.gaussian_filter(np.maximum(closed + .5 * step, skirt).astype(np.float32), CLOSE_SMOOTH)
+    if not field.min() < 0 < field.max():
+        return None
+    fill = C.Clay(field, local.lo, step).mesh()
     out = repair.to_manifold(fill)
     return out if repair._ok(out) else None
 
