@@ -711,8 +711,65 @@
   "melt_g": "estimate: piece plus sprue and button of 1.0-1.2 x its weight, which return to stock (vs_designer_files.csv vs.tree_volume, low confidence)"
  },
  "judged": {
-  "same_piece": null,
-  "worst_difference": "not judged yet: the independent judge fills this in",
-  "by": "by hand, not the product's judge"
+  "same_piece": true,
+  "yes": 2,
+  "of": 3,
+  "wrong": [
+   [
+    "Mermaid's lowered right arm and hand (WRONG, minor)"
+   ],
+   [
+    "Mermaid's lowered hand, right of the round shell (WRONG, minor)",
+    "Third raised letter, lower right (reads K or H) (WRONG, main)"
+   ],
+   []
+  ],
+  "weak": [
+   [
+    "Mermaid's face and hair (WEAK, main)",
+    "Mermaid's torso and raised left arm (WEAK, main)",
+    "Scaled fish tail, lower left edge (WEAK, main)",
+    "Tail end, bottom left of centre (WEAK, minor)",
+    "Round scallop shell under the arm (WEAK, main)",
+    "Three applied letters E, B, H running diagonally down the right half (WEAK, main)",
+    "Oval scrolled shell or boat motif, upper right (WEAK, minor)",
+    "Rough rock or coral column, centre bottom (WEAK, minor)",
+    "Net or web lines and long curved ribs, lower right (WEAK, minor)",
+    "Wavy feather or seaweed ridges at the far left and far right edges (WEAK, minor)",
+    "Fine horizontal line texture of the background (WEAK, minor)"
+   ],
+   [
+    "Mermaid's body (torso, breasts, raised arm at left) (WEAK, main)",
+    "Mermaid's face (WEAK, main)",
+    "Hair (WEAK, minor)",
+    "Scaled fish tail, lower left (WEAK, main)",
+    "Tail end / tied bands at bottom left of centre (WEAK, minor)",
+    "Round scallop shell under the arm (WEAK, main)",
+    "Raised letters E and B (first two of the diagonal monogram) (WEAK, main)",
+    "Open shell with toothed rim, upper right (WEAK, minor)",
+    "Rough coral or rock column, centre bottom (WEAK, minor)",
+    "Seaweed, net and fan lines at the right side and the left edge (WEAK, minor)",
+    "Horizontally lined background (WEAK, minor)"
+   ],
+   [
+    "Mermaid's body, pose and arms (left half) (WEAK, main)",
+    "Mermaid's face (WEAK, main)",
+    "Mermaid's hair (WEAK, minor)",
+    "Scaled fish tail (lower left edge) (WEAK, main)",
+    "Three applied letters running diagonally (E, B, H-like monogram) (WEAK, main)",
+    "Oval shell or boat-like motif (upper right) (WEAK, main)",
+    "Rough trunk or rock column (centre, below the first letter to the lower edge) (WEAK, minor)",
+    "Net or web lines and long curved ribs (lower right) (WEAK, minor)",
+    "Feathered or wave-like ridges on the left and right edges (WEAK, minor)",
+    "Lined background texture (WEAK, minor)",
+    "Bundle of bands and grass blades at the bottom (below the shell) (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "the mermaid's lowered right arm, right of the scallop shell: it ends in a blunt stump; model a narrowed wrist and a hand with separate fingers reaching behind the shell's lower right edge.",
+   "the third letter at lower right: separate it again into a long straight slanted blade and a shorter upright with a pointed arm, with a clear gap and only a thin link between them, and give all three letters bevelled, overlapping bars instead of flat fused plates.",
+   "the three letters: give them rounded, separately layered bars at different heights instead of flat merged plates, and open the third letter into two distinct slanted uprights with a short crossbar so it reads as H."
+  ],
+  "by": "agent/JUDGE.md, three fresh readers, run by hand"
  }
 }
