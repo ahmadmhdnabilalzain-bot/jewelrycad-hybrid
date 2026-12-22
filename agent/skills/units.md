@@ -1,4 +1,4 @@
-# Skill: many small repeated shapes (spikes, pyramids) rebuilt exactly on a rough form
+# Skill: many small repeated shapes (spikes, pyramids, granules, leaves) rebuilt exactly on a rough form
 
 Tool: `bench.units` (its first page shows the run). Use it where a rough form carries dozens of small shapes and has them
 melted. `clay.crisp` sharpens what is already there; `units` throws the melted relief away and sets exact shapes in its
@@ -22,3 +22,16 @@ place, so their number, rows and sizes are yours. Test: `python engine/test_benc
 Look at it (`clay.picture` or `look.render` from the photo's camera) before anything else, then `bench.crevices.close` and
 the sign-off. Numbers that hold: height 0.5 to 0.8 x width (steeper than 0.87 makes the valley between two faces a groove
 under 60 degrees, which the printers judge; over 1.2 is refused); a unit under 0.4 mm high is all rounding.
+
+## Profiles: `build(..., profile=...)`
+
+- `'pyramid'` (default): flat faces from the cell's edges to the tip. Fills its cell, so neighbours share valley lines.
+- `'dome'`: granules, beads, pegs' heads. Half an ellipsoid, the largest round the foot that the cell holds, standing at
+  least 0.17 mm from the next. Height 0.4 to 0.6 x width reads as a granule. No `sides` needed.
+- `'leaf'`: scales of foliage, petals in rows. A pointed blade with a standing rim and a raised midrib, along the unit's
+  `along`: rows point the way their path runs; for others `units.pointing(units, way)` before `cells`. Its length and
+  width come from the cell, so set rows closer sideways than along for slim leaves. The clicked tip is the midrib's
+  height over the foot, not the leaf's point.
+
+Domes and leaves leave skin between them, at the level of `sink`; `hollow` and `tip` are for pyramids. A cell that would
+hold one under 0.3 mm wide is refused.

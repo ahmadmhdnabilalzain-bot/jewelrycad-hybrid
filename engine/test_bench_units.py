@@ -170,12 +170,80 @@ def test_clicked_valley_points_are_the_cells_corners() -> None:
         assert np.linalg.norm(cell.corners - c, axis=1).min() < 0.15, c
 
 
+INSET = units.CAST_GAP_MM / 2 + 0.02       # what `build` keeps a dome or leaf off its cell's edge
+
+
+@lru_cache
+def round_built(profile: str):
+    """The dome's 3 rows as domes, or as leaves that point down their rows."""
+    clay, base, rows = dome()
+    cells = units.cells(base, sum(rows, []))
+    new, report = units.build(clay, base, cells, profile=profile)
+    metal, made = C.finish(new)
+    print(f'   {profile}: {report}, {made}')
+    return metal, cells
+
+
+def _over(metal, c, x: float, y: float) -> float:
+    """Height of the metal over the unit's foot level at x along and y across the unit."""
+    u = c.unit
+    start = u.foot + x * u.along + y * np.cross(u.up, u.along) + 4 * u.up
+    hits, _, _ = metal.ray.intersects_location([start], [-u.up])
+    return max((h - u.foot) @ u.up for h in hits)
+
+
+def _sound_and_shrinking(profile: str) -> None:
+    metal, cells = round_built(profile)
+    assert metal.is_watertight and len(metal.split(only_watertight=False)) == 1
+    _, report = crevices.close(metal, [], Order(kind='pendant'), LIMIT)
+    assert report == {'closed': [], 'left': []}, report
+    for row in dome()[2]:
+        mine = [min(cells, key=lambda c: np.linalg.norm(c.unit.foot - u.foot)) for u in row if u.height >= units.MIN_HEIGHT_MM]
+        got = [_over(metal, c, 0, 0) for c in mine]
+        assert all(a > b for a, b in zip(got, got[1:])), np.round(got, 2)
+        for c, h in zip(mine, got):
+            assert abs(h - c.unit.height) < 0.05, (c.unit.height, h)
+
+
+def test_domes_are_round_whole_apart_and_shrink() -> None:
+    _sound_and_shrinking('dome')
+    metal, cells = round_built('dome')
+    for c in cells:
+        if c.unit.height < 0.4:
+            continue
+        a, b = units.dome_axes(c, INSET)
+        for x, y in ((a / 2, 0), (-a / 2, 0), (0, b / 2), (0, -b / 2)):
+            want = c.unit.height * np.sqrt(0.75)
+            assert abs(_over(metal, c, x, y) - want) < 0.05, (c.unit.tip.round(2), x, y, _over(metal, c, x, y), want)
+
+
+def test_leaves_are_pointed_blades_with_a_midrib() -> None:
+    _sound_and_shrinking('leaf')
+    metal, cells = round_built('leaf')
+    for c in cells:
+        if c.unit.height < 0.6:
+            continue
+        x0, x1, wide = units.leaf_axes(c, INSET)
+        high = c.unit.height
+        rib, flank, rim = (_over(metal, c, 0, k * wide) for k in (0, 0.45, 0.75))
+        assert rib - flank > 0.12 * high and rim > 0.2 * high, (c.unit.tip.round(2), rib, flank, rim)
+        near_point = x1 - 0.06 * (x1 - x0)
+        assert _over(metal, c, near_point, 0.6 * wide) < 0.15 * high < _over(metal, c, near_point, 0)
+
+
+def test_units_are_turned_the_way_asked() -> None:
+    _, _, rows = dome()
+    for u in units.pointing(rows[0], (0, 1, 0)):
+        assert u.along @ (0, 1, 0) > 0.9 and abs(u.along @ u.up) < 1e-9
+
+
 def test_errors_name_the_place() -> None:
     clay, base, rows = dome()
     twice = rows[1] + rows[1][:1]
     for call, word in ((lambda: units.cells(base, twice), 'clicked twice'),
                        (lambda: units.build(clay, base, units.cells(base, rows[1]), leave=9.0), 'thick at'),
-                       (lambda: units.build(clay, base, units.cells(base, rows[1]), profile='cube'), 'profile')):
+                       (lambda: units.build(clay, base, units.cells(base, rows[1]), profile='cube'), 'profile'),
+                       (lambda: units.build(clay, base, units.cells(base, rows[1]), profile='dome', hollow=0.05), 'hollow')):
         try:
             call()
         except ValueError as e:

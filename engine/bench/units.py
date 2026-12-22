@@ -1,4 +1,5 @@
-"""Many small repeated shapes rebuilt exactly on a rough form's skin, where the clay has them melted: spikes, pyramids.
+"""Many small repeated shapes rebuilt exactly on a rough form's skin, where the clay has them melted: spikes, pyramids, granules,
+leaves.
 
     base = units.skin(clay, part, radius=.6, sink=.2)                  # the skin the units stand on, the relief ironed out
     seen = units.from_photo(base, cam, tip_px, aspect=.6)              # one unit under every tip clicked on the photo
@@ -9,8 +10,9 @@
 
 A unit is a foot on the base skin, a height along the skin's normal there, the width it takes, and the way its row runs.
 Its cell is the polygon between it and its neighbours; a pyramid's facets are exact planes through its tip and two
-neighbouring cell corners, so they come out of `clay.finish` flat. All lengths mm, piece frame. Page:
-agent/skills/units.md.
+neighbouring cell corners, so they come out of `clay.finish` flat. A dome (`build(..., profile='dome')`) is half an
+ellipsoid, a leaf (`'leaf'`) a pointed blade with a raised midrib that runs the unit's `along` (`pointing`); both are
+fitted into the cell and stand apart. All lengths mm, piece frame. Page: agent/skills/units.md.
 """
 from __future__ import annotations
 
@@ -26,7 +28,7 @@ from . import clay as C
 from .camera import Camera
 from .wires import blend
 
-PROFILES = ('pyramid',)
+PROFILES = ('pyramid', 'dome', 'leaf')
 CAST_GAP_MM = 0.13       # no slit between two units is narrower: twice the finest printer pixel that says no (crevices)
 REACH = 0.62             # of its size: how far a cell runs where no neighbour stops it (0.5 = half way on a square grid)
 NEIGHBOUR = 2.0          # sizes: a unit further off does not shape a cell
@@ -39,6 +41,11 @@ CLEAR_MM = 1.0           # and how far over the tips
 FULL_ROUND_MM = 0.7      # units this high or higher get `edge` and `tip` in full
 EDGE_OF_FIELD = 0.3      # of a unit's size: over this the rebuilt skin runs back into the clay round the field
 ON_SKIN_STEPS = 6
+FITTED_MIN_MM = 0.15     # half width: a dome or leaf that its cell holds only smaller does not read
+LEAF_RIM = 0.5           # of the blade's middle height: what its edge still stands
+LEAF_RIB = 0.3           # share of the height that is the midrib, over the blade
+LEAF_RIB_WIDE = 0.18     # the midrib's half width, of the blade's
+LEAF_TIP_MM = 0.08       # half width left at a leaf's two points: sharper prints short
 
 
 @dataclass(frozen=True, eq=False)
@@ -209,6 +216,15 @@ def mirrored(base: C.Clay, units: list[Unit], plane: symmetry.Plane) -> list[Uni
     return out + images
 
 
+def pointing(units: list[Unit], way) -> list[Unit]:
+    """The units turned in the skin so that they run `way` (a direction in the piece, such as down the shoulder): where a
+    leaf's point goes. Before `cells`."""
+    way = np.asarray(way, float)
+    if way.shape != (3,) or np.linalg.norm(way) < 1e-9:
+        raise ValueError(f'units.pointing: a direction of 3 numbers, not {way.tolist()}')
+    return [replace(u, along=_flat_to(way, u.up)) for u in units]
+
+
 # ---------------------------------------------------------------- their cells
 
 def cells(base: C.Clay, units: list[Unit], sides: int | None = None, valleys_mm=None) -> list[Cell]:
@@ -361,6 +377,112 @@ def _pyramid(cell: Cell, p: np.ndarray, edge: float, tip_mm: float, hollow: floa
     return np.maximum(out, (cell.corners.mean(0) - p) @ up - ROOT_MM)
 
 
+def _frame(cell: Cell) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The cell seen from over the unit, origin at its foot, x along it: (x, y, corners as (n, 2))."""
+    u = cell.unit
+    x, y = u.along, np.cross(u.up, u.along)
+    return x, y, np.stack([(cell.corners - u.foot) @ x, (cell.corners - u.foot) @ y], 1)
+
+
+def _edges(poly: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Outward unit normal and distance from the origin of every edge of a polygon that goes anticlockwise."""
+    e = np.roll(poly, -1, 0) - poly
+    m = np.stack([e[:, 1], -e[:, 0]], 1) / np.linalg.norm(e, axis=1)[:, None]
+    return m, (m * poly).sum(1)
+
+
+def _reach(poly: np.ndarray, way) -> float:
+    """From the origin to the polygon's edge in direction `way`."""
+    m, d = _edges(poly)
+    run = m @ way
+    return float((d[run > 1e-9] / run[run > 1e-9]).min())
+
+
+def _fits(poly: np.ndarray, outline: np.ndarray, inset: float) -> float:
+    """By how much (1 at most) an outline round the foot must shrink to stay `inset` inside every edge."""
+    m, d = _edges(poly)
+    out = outline @ m.T
+    room = np.broadcast_to(np.maximum(d - inset, 0), out.shape)
+    return float(min(1.0, (room[out > 1e-9] / out[out > 1e-9]).min()))
+
+
+def _too_small(cell: Cell, half: float) -> None:
+    if half < FITTED_MIN_MM:
+        raise ValueError(f'units: the cell of the unit at {cell.unit.tip.round(2).tolist()} holds it only {2 * half:.2f} mm '
+                         f'wide, {2 * FITTED_MIN_MM} mm is the least: make it wider, or drop it')
+
+
+def dome_axes(cell: Cell, inset: float) -> tuple[float, float]:
+    """A dome's half widths along and across the unit: the largest ellipse round its foot that keeps `inset` mm off the
+    cell's edges, so that two neighbours stand 2 x inset apart."""
+    _, _, poly = _frame(cell)
+    a, b = (min(_reach(poly, w), _reach(poly, -np.array(w))) for w in ((1.0, 0.0), (0.0, 1.0)))
+    turn = np.linspace(0, 2 * np.pi, 73)
+    k = _fits(poly, np.stack([a * np.cos(turn), b * np.sin(turn)], 1), inset)
+    _too_small(cell, k * min(a, b))
+    return k * a, k * b
+
+
+def _leaf_half(s: np.ndarray, wide: float) -> np.ndarray:
+    """A leaf's half width at share s of its length: pointed at both ends, widest a little before the middle."""
+    return np.maximum(wide * np.sin(np.pi * np.clip(s, 0, 1) ** 0.8) ** 0.8, LEAF_TIP_MM)
+
+
+def leaf_axes(cell: Cell, inset: float) -> tuple[float, float, float]:
+    """(where the leaf starts and ends along the unit, from its foot; its largest half width), inside the cell."""
+    _, _, poly = _frame(cell)
+    x0, x1 = -_reach(poly, np.array((-1.0, 0.0))), _reach(poly, np.array((1.0, 0.0)))
+    wide = min(_reach(poly, np.array((0.0, 1.0))), _reach(poly, np.array((0.0, -1.0))))
+    s = np.linspace(0, 1, 41)
+    x, half = x0 + s * (x1 - x0), _leaf_half(s, wide)
+    k = _fits(poly, np.vstack([np.stack([x, half], 1), np.stack([x, -half], 1)]), inset)
+    _too_small(cell, k * wide)
+    return k * x0, k * x1, k * wide
+
+
+def _local(cell: Cell, p: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    u = cell.unit
+    x, y, _ = _frame(cell)
+    q = p - u.foot
+    return q @ x, q @ y, q @ u.up
+
+
+def _rooted(cell: Cell, p: np.ndarray, d: np.ndarray) -> np.ndarray:
+    return np.maximum(d, (cell.corners.mean(0) - p) @ cell.unit.up - ROOT_MM)
+
+
+def _dome(cell: Cell, p: np.ndarray, inset: float) -> np.ndarray:
+    a, b = dome_axes(cell, inset)
+    x, y, z = _local(cell, p)
+    r = np.array([a, b, cell.unit.height])
+    q = np.stack([x, y, np.maximum(z, 0)], -1)                   # upright under the foot's level, into the base
+    k0, k1 = np.linalg.norm(q / r, axis=-1), np.linalg.norm(q / r ** 2, axis=-1)
+    d = np.where(k1 > 1e-9, k0 * (k0 - 1) / np.maximum(k1, 1e-9), -r.min())
+    return _rooted(cell, p, d)
+
+
+def _leaf(cell: Cell, p: np.ndarray, inset: float, edge: float) -> np.ndarray:
+    x0, x1, wide = leaf_axes(cell, inset)
+    x, y, z = _local(cell, p)
+    high = cell.unit.height
+
+    def arch(s):
+        return 0.5 + 0.5 * np.sqrt(np.sin(np.pi * np.clip(s, 0, 1)))
+
+    def surface(x, y):
+        s = (x - x0) / (x1 - x0)
+        half = _leaf_half(s, wide)
+        blade = LEAF_RIM + (1 - LEAF_RIM) * (1 - np.clip(y / half, -1, 1) ** 2)
+        rib = np.exp(-(y / (LEAF_RIB_WIDE * wide)) ** 2)
+        return high * arch(s) / arch(-x0 / (x1 - x0)) * ((1 - LEAF_RIB) * blade + LEAF_RIB * rib)
+    h, e = surface(x, y), 0.02
+    gx, gy = (surface(x + e, y) - h) / e, (surface(x, y + e) - h) / e
+    top = (z - h) / np.sqrt(1 + np.minimum(gx ** 2 + gy ** 2, 8))
+    s = (x - x0) / (x1 - x0)
+    outline = np.maximum(np.abs(y) - _leaf_half(s, wide), np.maximum(x0 - x, x - x1))
+    return _rooted(cell, p, _smax(top, outline, edge * min(1.0, high / FULL_ROUND_MM)))
+
+
 # ---------------------------------------------------------------- into the clay
 
 def _box(clay: C.Clay, cell: Cell, margin: float) -> tuple:
@@ -390,6 +512,8 @@ def _replaced(cell: Cell, p: np.ndarray, margin: float) -> np.ndarray:
 def _check(cells_: list[Cell], profile: str, edge: float, tip: float, hollow: float, valley: float) -> None:
     if profile not in PROFILES:
         raise ValueError(f'units.build: profile {profile!r} is one of {PROFILES}')
+    if hollow and profile != 'pyramid':
+        raise ValueError(f'units.build: `hollow` dishes a pyramid\'s faces; a {profile} has none')
     if not (0 <= edge <= 0.3 and 0 <= tip <= 0.3 and 0 <= hollow <= 0.2 and 0 <= valley <= 0.6):
         raise ValueError(f'units.build: edge {edge} and tip {tip} from 0 to 0.3 mm, hollow {hollow} from 0 to 0.2, valley '
                          f'{valley} from 0 to 0.6')
@@ -403,9 +527,10 @@ def _check(cells_: list[Cell], profile: str, edge: float, tip: float, hollow: fl
 def build(clay: C.Clay, base: C.Clay, cells_: list[Cell], profile: str = 'pyramid', edge: float = 0.08,
           tip: float = 0.08, hollow: float = 0.0, valley: float = CAST_GAP_MM, leave: float = C.LEFT_MM) -> tuple[C.Clay, dict]:
     """The clay with its melted relief over the cells taken off down to the base skin and the exact units set on it, as one
-    field. edge, tip: mm of rounding, as a polisher leaves it. hollow: mm that a pyramid's faces dish in at their middle.
-    valley: mm of fillet where units meet each other and the base, so that no slit is left. leave: metal that must stay
-    under the base."""
+    field. profile: 'pyramid', 'dome' or 'leaf'. edge: mm of rounding on a pyramid's edges and a leaf's rim, tip: on a
+    pyramid's tip, as a polisher leaves them. hollow: mm that a pyramid's faces dish in at their middle. valley: mm of
+    fillet where units meet each other and the base, so that no slit is left; domes and leaves stand that far apart (never
+    under CAST_GAP_MM). leave: metal that must stay under the base."""
     _check(cells_, profile, edge, tip, hollow, valley)
     on = np.vstack([np.vstack([c.corners, c.unit.foot]) for c in cells_])
     C._wall_under(base, C.Line(on, base.normal(on)), np.zeros(len(on)), leave)
@@ -414,13 +539,16 @@ def build(clay: C.Clay, base: C.Clay, cells_: list[Cell], profile: str = 'pyrami
     shift = np.rint((base.lo - clay.lo) / clay.step).astype(int)
     if not np.allclose(clay.lo + shift * clay.step, base.lo, atol=1e-6):
         raise ValueError('units.build: `base` is not the skin of this clay: make it with units.skin(clay, ...)')
+    inset = max(valley, CAST_GAP_MM) / 2 + 0.02                 # of a dome or leaf from its cell's edge
+    shape = {'pyramid': lambda c, p: _pyramid(c, p, edge, tip, hollow), 'dome': lambda c, p: _dome(c, p, inset),
+             'leaf': lambda c, p: _leaf(c, p, inset, edge)}[profile]
     stood = np.full(clay.field.shape, np.float32(10.0))          # the units' own field
     weight = np.zeros(clay.field.shape, np.float32)
     for c in cells_:
         margin = EDGE_OF_FIELD * c.unit.size
         win, p = _box(clay, c, margin)
         weight[win] = np.maximum(weight[win], _replaced(c, p, margin))
-        stood[win] = blend(stood[win], _pyramid(c, p, edge, tip, hollow).astype(np.float32), max(valley, 1e-6))
+        stood[win] = blend(stood[win], shape(c, p).astype(np.float32), max(valley, 1e-6))
     at = np.nonzero((weight > 0) | (stood < 3 * clay.step))
     places = clay.lo + np.stack(at, -1) * clay.step
     floor = blend(base.distance(places).astype(np.float32), stood[at], max(valley, 1e-6))
