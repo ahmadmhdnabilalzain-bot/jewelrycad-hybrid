@@ -81,10 +81,10 @@ MAX_VOXELS = 60_000_000
 GAP_MM = 0.3              # optional closing of gaps narrower than this (CONVENTIONS §7.5); off by default: the
                           # closing also fills concave grooves (+8 % metal on the mermaid) and the cage bridges
                           # slits finer than CAGE_MM by itself
-CAGE_MM = 0.40            # control cage edge: the form is fitted at this scale, finer detail is relief
+CAGE_MM = 0.20            # control cage edge: 0.4 mm lost every bead, strand and pave seat of a ring figure
 FINAL_EDGE_MM = 0.05      # delivered edge length: a 0.25 mm feature spans ≥ 5 edges; chord ≪ 0.005 mm on R ≥ 1
 CREASE_DEG = 38.0         # cage dihedral above this: a feature curve
-CREASE_SHARPNESS = 3.0     # sharp through the delivered level (cage 0.4 → 0.05 mm): a crisp CAD edge
+CREASE_SHARPNESS = 3.0     # sharp through the delivered level (cage 0.2 → 0.05 mm): a crisp CAD edge
 CREASE_RATIO = 2.5        # ... and turn this many times more than the other edges of its faces
 FLANK_R = 0.5             # reference flanks are read within this radius of a cage edge
 FLANK_DEG = 50.0          # ... and must meet at more than this
@@ -96,8 +96,8 @@ FLANK_CAGE_DEG = 20.0     # cage edges turning less than this are never creases
 MIN_CHAIN = 5             # short crease runs are lumps, not feature curves
 MIN_FEATURE_MM = 0.25     # CONVENTIONS §4: the finest feature designers ship and casting holds
 FIT_ITERS = 4
-FAIR = 0.3                # fairness weight (relative to the data term): 0.08 keeps more of Tripo's lumps, 0.4 rounds
-                          # small forms (the bench panther, analysis/SCULPT_CAD.md)
+FAIR = 0.05               # fairness weight (relative to the data term): 0.3 kept 0 % of 0.14 mm beading on the
+                          # test slab, 0.05 keeps half; the noise floor is test_fit_denoises
 ZONE_FAIR = 250.0         # fairness multiplier under a relief / plain zone: a smooth base (Tripo's lumps gone)
 ZONE_CLOSE_MM = 1.2       # holes and pits narrower than this are closed under a zone
 ANALYSIS_FAIR = 2.0       # the relief is read against a fit this fair (the form at ~1 mm)

@@ -215,6 +215,32 @@ def _build(mesh, region, id_mm=None):
     return part, _manifold_mesh(part)
 
 
+def _beaded_slab(amp=0.07, pitch=0.6, nu=241, nv=201):
+    """A closed 6 x 5 x 1.5 slab whose top carries rows of beads `pitch` apart, 2·amp high (ring-scale pavé, hair)."""
+    u, v = np.meshgrid(np.linspace(-3, 3, nu), np.linspace(-2.5, 2.5, nv), indexing="ij")
+    top = np.stack([u, v, amp * np.cos(2 * np.pi * u / pitch) * np.cos(2 * np.pi * v / pitch)], -1)
+    bottom = np.stack([u, v, np.full_like(u, -1.5)], -1)
+    V = np.concatenate([top.reshape(-1, 3), bottom.reshape(-1, 3)])
+    n = nu * nv
+    i = np.arange(n).reshape(nu, nv)
+    a, b, c, d = i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(), i[:-1, 1:].ravel()
+    up = np.concatenate([np.c_[a, b, c], np.c_[a, c, d]])
+    loop = np.concatenate([i[:, 0], i[-1, 1:], i[::-1, -1][1:], i[0, ::-1][1:-1]])
+    nxt = np.roll(loop, -1)
+    sides = np.concatenate([np.c_[nxt, loop, loop + n], np.c_[nxt, loop + n, nxt + n]])
+    return trimesh.Trimesh(V, np.concatenate([up, up[:, ::-1] + n, sides]), process=False)
+
+
+def test_fine_detail_of_a_figure_is_kept():
+    """Beading 0.6 apart and 0.14 high must survive the sculpt: a 0.4 cage with fairness 0.3 delivered it flat."""
+    amp, pitch = 0.07, 0.6
+    _, m = _build(_beaded_slab(amp, pitch), {})
+    P = m.vertices[(np.abs(m.vertices[:, 0]) < 2) & (np.abs(m.vertices[:, 1]) < 1.5) & (m.vertices[:, 2] > -0.5)]
+    wave = np.cos(2 * np.pi * P[:, 0] / pitch) * np.cos(2 * np.pi * P[:, 1] / pitch)
+    kept = np.linalg.lstsq(np.c_[wave, np.ones(len(P))], P[:, 2], rcond=None)[0][0] / amp
+    assert kept > 0.4, kept
+
+
 def test_region_of_a_figure_is_a_closed_solid():
     """The plan sculpts only the head region (`where`): the cut must close, not leave an open skin."""
     ball = trimesh.creation.icosphere(subdivisions=5, radius=3.0)
