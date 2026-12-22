@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 import manifold3d as m3d
 
+import detail_metrics as DM
 import findings as F
 
 LOBSTER_MM = 10.25  # Stuller lobster clasp, the designer default (bracelet.station_chain)
@@ -38,8 +39,8 @@ def closing_length(karat: int = 18) -> float:
 def torus(inner_d: float, wire: float) -> m3d.Manifold:
     """A closed ring in the XY plane centred on the origin."""
     r = wire / 2
-    circle = m3d.CrossSection.circle(r, 32).translate([inner_d / 2 + r, 0])
-    return m3d.Manifold.revolve(circle, 96)
+    circle = m3d.CrossSection.circle(r, DM.segments(r)).translate([inner_d / 2 + r, 0])
+    return m3d.Manifold.revolve(circle, DM.segments(inner_d / 2 + wire))
 
 
 @dataclass(frozen=True)
