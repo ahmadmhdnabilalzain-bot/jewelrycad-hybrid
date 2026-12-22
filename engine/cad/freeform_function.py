@@ -8,7 +8,8 @@ raises FreeformError(step="function", part, message with the number); nothing is
 Seats are engine/seats.py's parts; the voxel raster of the scoop is engine/lighten.py's. A `footing` is a column that
 carries a pad or a setting down into the body where the surface falls away; a `bridge` joins it where no level of the
 column lies wholly in metal; a `boss_behind` adds metal under a stone where the body is too thin for the pavilion and
-the wall. Prong, claw, bead and pave stones have metal over the girdle. Bezel and flush stones have a rim above the
+the wall. A head whose
+pavilion would come nearer the finger hole than the wall is raised until it clears. Prong, claw, bead and pave stones have metal over the girdle. Bezel and flush stones have a rim above the
 girdle beside them that the setter burnishes over (seats.collet_setting, CIP-031); as built they do not yet hold
 against lifting. Each seat's record says which.
 """
@@ -31,6 +32,7 @@ from cad.types import StonePlacement
 EMBED_MM = 0.2           # how far added metal reaches into the body (seats.RULES['prong_embed'])
 CONTAINED_MM3 = 1e-4     # a base slice with less than this outside the metal is wholly inside it
 MAX_LOST_MM3 = 0.01      # loose slivers up to this may be dropped after a boolean; more is a broken piece
+MAX_LIFT_MM = 3.0        # a head raised further than this is a different design: refused with the number
 STONE_OVERLAP_MAX = 0.02  # metal inside the stone, as a share of the stone (brief: <= 2 %)
 BORE_SEGMENTS = 720      # facet sag of an 18 mm bore 0.0001 mm
 BAND_SECTORS = 180
@@ -588,36 +590,64 @@ def _setting(body, seat, frame, part, metrics) -> tuple[S.Setting, float, float]
     return st, cup - sink, W / 2  # the prongs are fused to the cup's side: the cup is what needs footing
 
 
+def _finger_wall(tip: np.ndarray, hole) -> float:
+    """Metal between a point and the finger hole, mm."""
+    a, w = np.asarray(hole.axis), tip - np.asarray(hole.centre)
+    return float(np.linalg.norm(w - (w @ a) * a)) - hole.id_mm / 2
+
+
+def _lift_needed(tip: np.ndarray, up: np.ndarray, hole, wall: float) -> float:
+    """How far the culet at `tip` must move along `up` to leave `wall` to the finger hole (0: it does already; inf:
+    moving that way never does)."""
+    if _finger_wall(tip, hole) >= wall:
+        return 0.0
+    a, w = np.asarray(hole.axis), tip - np.asarray(hole.centre)
+    w, u = w - (w @ a) * a, up - (up @ a) * a
+    A, B, C = u @ u, 2 * (w @ u), w @ w - (hole.id_mm / 2 + wall) ** 2
+    if A < 1e-9:
+        return math.inf
+    return float((-B + math.sqrt(B * B - 4 * A * C)) / (2 * A)) + 1e-3
+
+
 def _seat(body, seat, part: str, min_wall: float, finger_hole, elements: list):
-    """One seat on the body's surface: (setting, placement, gem frame). Adds the footing and the boss behind to the
-    setting's bases."""
+    """One seat on the body's surface: (setting, placement, gem frame). A head whose pavilion would reach the finger
+    stands higher on its footing (record `lift_mm`). Adds the footing and the boss behind to the setting's bases."""
     p = _anchor(body, seat.position, seat.direction, part)
-    frame = S.frame_at(p, seat.direction, seat.x_axis)
+    surface = S.frame_at(p, seat.direction, seat.x_axis)
     metrics = _stone_metrics(seat, part)
     L, W, girdle, culet = metrics
-    st, height, radius = _setting(body, seat, frame, part, metrics)
+    st, height, radius = _setting(body, seat, surface, part, metrics)
+    culet_below, lift, frame = culet - height, 0.0, surface
+    if finger_hole:
+        lift = _lift_needed(p - culet_below * surface[:3, 2], surface[:3, 2], finger_hole, min_wall)
+        if lift:
+            # a head (radius > 0) can stand higher on a footing; a stone cut into the surface cannot
+            wall = _finger_wall(p - culet_below * surface[:3, 2], finger_hole)
+            if not radius or lift > MAX_LIFT_MM:
+                raise _fail(part, f"the pavilion leaves {wall:.2f} mm to the finger hole, the wall is {min_wall} mm"
+                                  f"{'' if not radius else f', and the head would stand {lift:.2f} mm higher'}")
+            frame = S.offset_frame(surface, dz=lift)
+            st, height, radius = _setting(body, seat, frame, part, metrics)
+            culet_below = culet - height
     record = {"element": "seat", "detail": f"{seat.setting} {seat.shape}", "name": part,
               "size_mm": list(seat.size_mm), "surface": _rounded(p), "seat_height_mm": round(height, 3)}
-    if radius and min(_footprint(body, frame, radius), default=-1.0) < -0.05:
-        solid, base, bridged = _footing(body, frame, radius, 0.0)
+    if lift:
+        record["lift_mm"] = round(lift, 3)
+    if radius and (lift or min(_footprint(body, surface, radius), default=-1.0) < -0.05):
+        solid, base, bridged = _footing(body, surface, radius, lift)
         st.bases.append(solid)
         record.update(footing_mm=round(-base, 3), bridged=bridged)
-    culet_below = culet - height
-    if finger_hole:
-        a = np.asarray(finger_hole.axis)
-        tip = p - culet_below * frame[:3, 2] - np.asarray(finger_hole.centre)
-        wall = float(np.linalg.norm(tip - (tip @ a) * a)) - finger_hole.id_mm / 2
-        if wall < min_wall:
-            raise _fail(part, f"the pavilion leaves {wall:.2f} mm to the finger hole, the wall is {min_wall} mm")
-    need = max(culet_below, 0.0) + min_wall
-    have = min(_thickness(body, frame, x, y) for x, y in ((0, 0), (W / 4, 0), (-W / 4, 0), (0, W / 4), (0, -W / 4)))
-    record["metal_under_mm"] = round(max(have, need), 3)
-    if have < need:
-        if have <= 0:
-            raise _fail(part, f"no metal under the stone at {np.round(p, 2)}")
-        st.bases.append(_column(frame, max(L, W) / 2 + min_wall / 2, -need, -have / 2))
-        elements.append({"element": "boss_behind", "detail": part, "needed_mm": round(need, 3),
-                         "body_mm": round(have, 3), "diameter_mm": round(max(L, W) + min_wall, 3)})
+    culet_below -= lift                 # from here on: how far under the body's surface the culet reaches
+    if not lift:                        # a raised head is carried by its footing
+        need = max(culet_below, 0.0) + min_wall
+        have = min(_thickness(body, surface, x, y) for x, y in ((0, 0), (W / 4, 0), (-W / 4, 0), (0, W / 4), (0, -W / 4)))
+        record["metal_under_mm"] = round(max(have, need), 3)
+        if have < need:
+            if have <= 0:
+                raise _fail(part, f"no metal under the stone at {np.round(p, 2)}")
+            st.bases.append(_column(surface, max(L, W) / 2 + min_wall / 2, -need, -have / 2))
+            elements.append({"element": "boss_behind", "detail": part, "needed_mm": round(need, 3),
+                             "body_mm": round(have, 3), "diameter_mm": round(max(L, W) + min_wall, 3)})
     elements.append(record)
     centre = S.offset_frame(frame, dz=height + girdle + S.GEM["girdle"] * W / 2)
     placement = StonePlacement(seat.shape, (W,) if seat.shape == "round" else (L, W), tuple(centre[:3, 3]),
