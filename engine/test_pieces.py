@@ -139,7 +139,7 @@ def fake_modules(**more):
     pre = NS(image=T.Image.new('RGB', (64, 64), 'white'), mask=None, info={}, warnings=[], bbox=(0, 0, 64, 64))
     fakes = {'photo_gate': NS(check_many=lambda photos, views=None: NS(
         ok=True, primary=0, extra_views=[], results=[NS(ok=True, reasons=[], pre=pre)], requests=[],
-        to_json=lambda: {'ok': True})), 'preprocess': NS(preprocess=lambda *a, **kw: pre), **more}
+        to_json=lambda: {'ok': True})), 'preprocess': NS(preprocess=lambda *a, **kw: pre, release_models=lambda: None), **more}
     real = J.module
     J.module = lambda n: fakes[n] if n in fakes else real(n)
     try:

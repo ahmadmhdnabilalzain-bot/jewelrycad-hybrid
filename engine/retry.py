@@ -617,10 +617,11 @@ CAD_INPUTS = ('photo', 'ring_size', 'karat', 'weight_version', 'stone_type', 'gl
               'design', 'cad_only', 'tripo_budget')
 
 
-def cad_inputs_key(kw: dict) -> str | None:
+def cad_inputs_key(kw: dict, sketch=None) -> str | None:
     """A full-CAD attempt's inputs as one key (None for a mesh-path attempt): files by path, size and mtime, the
-    understanding provider by its type, everything else by value."""
-    if not kw.get('cad') or (kw.get('glb') is None and kw.get('intent') is None):
+    understanding provider by its type, everything else by value. sketch: the settings of the 3D sketch this attempt
+    asks for when no new one can be bought any more (the same settings then give the same sketch, or again none)."""
+    if not kw.get('cad') or (kw.get('glb') is None and kw.get('intent') is None and sketch is None):
         return None  # a mesh-path attempt, or a fresh generation (a new sketch): always run
 
     def norm(v):
@@ -635,6 +636,7 @@ def cad_inputs_key(kw: dict) -> str | None:
             return getattr(v, '__name__', type(v).__name__)
         return v if isinstance(v, (int, float, bool, type(None), str)) else repr(v)
     keyed = {k: norm(kw.get(k)) for k in CAD_INPUTS}
+    keyed['sketch'] = norm(sketch) if kw.get('glb') is None else None
     keyed['understand'] = type(kw.get('understand_provider')).__name__
     return json.dumps(keyed, sort_keys=True, default=str)
 
@@ -914,7 +916,7 @@ class GuardedRun:
         kw['clock'] = StepClock(adir, self.deadline.build_by)
         kw = {k: v for k, v in kw.items() if k in self.ctx.run_params}
         self.report['attempts'].append(rec)
-        key = cad_inputs_key(kw)
+        key = cad_inputs_key(kw, options if budget.left <= 0 else None)
         if key is not None and key in self.cad_seen:  # the CAD build would be identical: never re-run it (#66)
             rec.update(status='skipped', reason=f'identical CAD inputs (attempt {self.cad_seen[key]})', tripo_calls=0)
             self.write()
