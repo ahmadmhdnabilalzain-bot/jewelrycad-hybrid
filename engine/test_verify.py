@@ -386,6 +386,13 @@ def test_cad_stone_seats(tmp):
     lifted[0].position = tuple(float(x) for x in (np.asarray(lifted[0].position, float) + [0, 0, 3.0]))
     v = cad_job('cad-lifted', lifted)
     assert 'stone_seats' in v.failing and 'stone 0' in v.get('stone_seats').reason, V.summary(v)  # 'job' too: the gate rejects it
+    # what is cast in place is the build's own rows, as yes or no: stone_options' word ("all", "none") is not an answer
+    def says(*steps):
+        return V.stones_cast_in_place(V.JobView(tmp, report={'steps': [
+            {'step': 'stone_options', 'report': {'cast_in_place': 'all'}}, *steps]}))
+    assert says({'step': 'cad_build', 'report': {'stone_rows': [{'cast_in_place': True}]}}) is True
+    assert says({'step': 'cad_build', 'report': {'stone_rows': [{'cast_in_place': False}]}}) is False
+    assert says() is None
     v = cad_job('cad-no-gate', gems, quality=False)
     assert v.failing == ['stone_seats'] and 'could not verify' in v.get('stone_seats').reason, V.summary(v)
     print(f'CAD stone seats: {len(gems)} placed and graded by the quality gate pass; a lifted stone fails; '

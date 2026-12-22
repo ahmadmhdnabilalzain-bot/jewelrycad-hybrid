@@ -2017,8 +2017,9 @@ def step_cad_build(d, karat, stones):
     gems = [s.to_export() for s in placed]
     bodies = len(mesh.split(only_watertight=False))
     solid = bool(mesh.is_watertight)
-    return (mesh, gems, cad_stone_rows(gems, stones), rep['claims']), {
-        **rep, 'faces': len(mesh.faces), 'watertight': solid, 'bodies': bodies,
+    rows = cad_stone_rows(gems, stones)
+    return (mesh, gems, rows, rep['claims']), {
+        **rep, 'stone_rows': rows, 'faces': len(mesh.faces), 'watertight': solid, 'bodies': bodies,
         'volume_mm3': round(float(mesh.volume), 2) if solid else None,
         'verdict': 'pass' if solid and bodies == rep['cast_bodies'] else 'warn'}
 
