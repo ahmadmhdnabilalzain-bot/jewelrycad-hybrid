@@ -14,9 +14,10 @@ import trimesh
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "engine")]
 
+import detail_metrics as DM  # noqa: E402
 import export as E  # noqa: E402
 import seats  # noqa: E402
-from cad import pendant_forms as PF, pendants as PD  # noqa: E402
+from cad import pendant_forms as PF, pendants as PD, plan as CP  # noqa: E402
 
 # (kind, params, small size, large size)
 CASES = [
@@ -107,6 +108,13 @@ def test_the_key_finial_is_as_fine_as_the_tessellation_standard():
     assert finial.size and np.percentile(finial, 95) <= PD.ANGLE_DEG + 0.5, np.percentile(finial, 95)
 
 
+def test_the_key_passes_the_detail_gate_as_delivered():
+    """neck10010: detail edge p95 0.139 mm and turn p95 5.62 deg (stem facets too wide, roundings at 11 deg)."""
+    body = PF.build_form("key", size=35.0).body.refine_to_length(CP.MAX_EDGE_MM)  # as plan.to_mesh delivers it
+    ready = DM.printer_ready(DM.measure(seats.manifold_to_trimesh(body)))
+    assert ready["pass"], ready["fails"]
+
+
 def test_refusals():
     _refused("'中'", "letter", size=15, text="中")
     _refused("'ب'", "name", size=30, text="بب")
@@ -129,5 +137,6 @@ if __name__ == "__main__":
     test_name_keeps_case_and_is_as_wide_as_asked()
     test_key_follows_the_designer_proportions()
     test_the_key_finial_is_as_fine_as_the_tessellation_standard()
+    test_the_key_passes_the_detail_gate_as_delivered()
     test_refusals()
     print("PASS")

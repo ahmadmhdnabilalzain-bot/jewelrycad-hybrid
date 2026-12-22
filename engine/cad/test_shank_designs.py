@@ -1,0 +1,83 @@
+"""Self-check for brief 16's bands (cad.shank_crossover, cad.shank_loop): each recorded reading builds to one closed,
+castable solid that passes the final check's metal and stone measurements. Offline.
+Run: uv run python engine/cad/test_shank_designs.py"""
+import json
+import os
+import sys
+
+# first: run from engine/cad, engine/cad/types.py would shadow the stdlib `types`
+sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != os.path.dirname(os.path.abspath(__file__))]
+from pathlib import Path  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+ENGINE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ENGINE))
+
+import design_spec as D  # noqa: E402
+import final_check as FC  # noqa: E402
+from cad import intent as I, plan, shank_crossover as SX  # noqa: E402
+
+READINGS = json.loads((ENGINE.parent / "analysis" / "understanding" / "readings.json").read_text())["readings"]
+# weight.claim needs a quote, which only an order has
+NOT_OF_THE_METAL = ("weight.claim",)
+
+
+def build(key: str, us: int):
+    spec = D.finalize(D.from_dict(json.loads(json.dumps(READINGS[key]["spec"]))))
+    it = I.design_intent(spec, us_size=us, karat=18)
+    assert not it.missing, (key, us, it.missing)
+    asm, _ = plan.build(it.to_dict(), karat=18)
+    return spec, it, asm, plan.to_mesh(asm)
+
+
+def failures(spec, it, asm, mesh) -> list[str]:
+    expected = FC.Expected("ring", 1, it.id_mm, "18k", "rose",
+                           stones=[FC.ReadStones(g.role, g.shape, g.count, g.size_rel) for g in spec.stones],
+                           open_shank=bool(spec.shank.open))
+    results = FC.check_mesh(mesh, expected, [p.to_export() for p in asm.stones()])
+    return [r.line() for r in results if not r.ok and r.name not in NOT_OF_THE_METAL]
+
+
+def test_the_open_swirl_passes_at_every_size():
+    for us in (4, 7, 11):
+        spec, it, asm, mesh = build("rg158", us)
+        assert mesh.is_watertight and len(mesh.split(only_watertight=False)) == 1, us
+        assert len(asm.stones()) == 6, us
+        assert not failures(spec, it, asm, mesh), (us, failures(spec, it, asm, mesh))
+
+
+def test_the_crossover_frames_its_halo():
+    spec, it, asm, mesh = build("rg168", 11)  # US 4 and 7 wait for the halo head's small-melee beads (brief 17)
+    assert mesh.is_watertight and len(mesh.split(only_watertight=False)) == 1
+    assert not failures(spec, it, asm, mesh), failures(spec, it, asm, mesh)
+    arms = [e for e in it.elements if e.name.startswith("arm_")]
+    ya, yb = (np.array(a.path["y"]) for a in arms)
+    theta = np.array(arms[0].path["theta"])
+    halo = [s for s in it.stones if s.position[2] > it.id_mm / 2]
+    reach = max(abs(s.position[1]) + max(s.size_mm) / 2 for s in halo)
+    assert ya[theta == 0][0] > reach - SX.strand_width(float(it.elements[0].params["band_w"])) / 2, "eye too narrow"
+    apart = ya - yb
+    assert apart[0] > 0 and apart.min() < 0, "the strands must cross: one on each side, then swapped"
+
+
+def test_the_bypass_swirl_round_its_cluster():
+    for us in (4, 11):
+        spec, it, asm, mesh = build("rg188", us)
+        assert mesh.is_watertight and len(mesh.split(only_watertight=False)) == 1, us
+        assert not failures(spec, it, asm, mesh), (us, failures(spec, it, asm, mesh))
+
+
+def test_a_graded_row_shares_its_bead_in_the_gap():
+    from cad.types import StonePlacement
+    big, small = (StonePlacement("round", (d,), (x, 0.0, 0.0), (0.0, 0.0, 1.0), "pave")
+                  for d, x in ((1.4, 0.0), (0.8, 1.22)))
+    beads = plan._shared_beads([big, small])
+    assert all(abs(q[0] - 0.76) < 0.02 for q, _, _ in beads), [q[0] for q, _, _ in beads]
+
+
+if __name__ == "__main__":
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print(name, "OK")

@@ -7,6 +7,7 @@ look, measure, build, compare with the photo, correct, sign off against the cast
 |---|---|
 | [METHOD.md](METHOD.md) | How the agent works, step by step, and when it must stop |
 | [CHECKLIST.md](CHECKLIST.md) | The casting standard it signs before a file leaves the bench |
+| [KNOWLEDGE.md](KNOWLEDGE.md) | How to ask the trade knowledge, and what wins when sources disagree |
 | `skills/` | One page per technique (camera, wires, heads, pavé, relief, figures, chains and findings, pictures), each with a worked example |
 | `examples/` | Finished pieces as runnable scripts, photo to signed-off STL |
 | [`engine/bench/`](../engine/bench) | The tools in its hand; the CAD, seats, checks and export of `engine/` behind them |

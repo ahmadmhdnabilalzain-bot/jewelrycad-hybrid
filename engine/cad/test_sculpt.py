@@ -300,13 +300,32 @@ def test_finger_hole_is_exact():
     assert abs(hole - 8.65) < 0.005, hole
 
 
-def test_heavy_figure_is_opened_from_the_back():
-    """KNOWDATA-08: a solid figure head on a ring is scooped from the finger side; the wall under it is measured."""
+def _head_on_band():
+    """A ring with a solid ball head: heavy enough to be scooped from the finger side."""
     band = trimesh.creation.torus(major_radius=9.9, minor_radius=1.3, major_sections=200, minor_sections=60)
     band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))  # finger axis Y
     head = trimesh.creation.icosphere(subdivisions=5, radius=4.5)
     head.apply_translation((0, 0, 11.5))
-    ref = trimesh.boolean.union([band, head], engine="manifold")
+    return trimesh.boolean.union([band, head], engine="manifold"), head
+
+
+def test_back_opening_that_worsens_castability_is_not_made():
+    import lighten
+    ref, _ = _head_on_band()
+    _, solid = _build(ref, {"open_back": False}, id_mm=17.3)  # opens when nothing forbids it: the test below
+    real = lighten.castability_regression
+    lighten.castability_regression = lambda before, after: True
+    try:
+        out, rep = S.open_heavy_back(solid, 18, True)
+    finally:
+        lighten.castability_regression = real
+    assert rep["rejected_for_castability"] and not rep["opened"] and rep["saved_frac"] == 0.0
+    assert out is solid, "the solid figure is delivered"
+
+
+def test_heavy_figure_is_opened_from_the_back():
+    """KNOWDATA-08: a solid figure head on a ring is scooped from the finger side; the wall under it is measured."""
+    ref, head = _head_on_band()
     _, solid = _build(ref, {"open_back": False}, id_mm=17.3)
     part, m = _build(ref, {}, id_mm=17.3)
     rep = part.meta["back_opening"]
