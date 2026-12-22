@@ -9,5 +9,5 @@
 - Standard 26.68 g, lightweight 21.46 g as cast (19.6 percent less), hollowed from the finger side; at least 1.05 mm of metal under the carving in both. Casters: some heavy places need their own feeder.
 - Both pass the sign-off on engine base ba25496 and no machine refuses either, but the machine check does not measure cuts open wider than 60 degrees, and these are. Measured apart: a 0.13 mm tool loses over half the depth in 2 percent of the cut area, a 0.17 mm one in 7 percent.
 - Still differs: flower petals and small leaves are softer, the graver's bright facets are missing, the frame is cleaner. The dark recesses in the comparison picture are painted in: ask for darkening after plating.
-- Independent judge: first carving NOT the same piece (no leaf overlap, flowers unreadable, fine cuts missing); second NOT the same piece (leaves read as cords and pods, right scroll cluttered); third not judged yet.
+- Independent judge: first carving NOT the same piece (no leaf overlap, flowers unreadable, fine cuts missing); second NOT the same piece (leaves read as cords and pods, right scroll cluttered); third below.
 - Third round, independent judge: NOT the same piece (leaves merged and lumpy, top-left flower unreadable); head, two-tone and shoulders judged same.
