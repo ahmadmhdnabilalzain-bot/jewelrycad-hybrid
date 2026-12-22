@@ -39,6 +39,7 @@ it asks for more, build what the photo shows.
 | Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); a plain leaf or petal: `engine/cad/sculpt.py` |
 | Relief, engraving, lettering, texture | `engine/cad/ornaments.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
+| Enamel, onyx, mother-of-pearl laid in; white or black plated fields; coloured stones | cut the cell in the metal, then `Piece.fills`, `Piece.plated`, `Stone(material='emerald')`: `bench.finish` draws them and tells the factory |
 | Round bars free in space: prong baskets, galleries, cages, hooks, posts | `bench.rods` |
 
 Not in this table, or not sure which: ask the knowledge ([KNOWLEDGE.md](KNOWLEDGE.md)), first the recipe, then the tool.

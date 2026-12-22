@@ -1,13 +1,13 @@
 """The page a gold factory reads first: what it is, what each version weighs, which machines can make it, what to watch.
 
-    page(order, standard, lightweight, why_no_lightweight, notes)  ->  markdown
+    page(piece, standard, lightweight, why_no_lightweight, notes)  ->  markdown
 
 Everything on it was measured on the written files (bench.versions, bench.machines); nothing is worded stronger here than
 it was found there.
 """
 from __future__ import annotations
 
-from bench import machines
+from bench import finish, machines
 
 
 def _weights(versions: dict[str, dict]) -> list[str]:
@@ -38,8 +38,25 @@ def machines_said(table: dict) -> list[str]:
     return [*out, *(['', 'Not published by the maker: ' + '; '.join(unknown) + '.'] if unknown else [])]
 
 
-def page(order, standard: dict, lightweight: dict | None, why_not: str | None, notes: str) -> str:
-    versions = {'standard': standard} | ({'lightweight': lightweight} if lightweight else {})
+def _after_casting(piece) -> list[str]:
+    """What the workshop lays in or plates once the casting is polished."""
+    rows = [f'- {name.replace("_", " ")}: {len(m)} area(s), {sum(i["area_mm2"] for i in m):.0f} mm2, about '
+            f'{max(i["depth"] for i in m):.2f} mm deep, laid in after polishing (3DM layer Inlays, not in the STL)'
+            for name, m in _grouped((i['material'], i) for _, _, i in finish.fill_table(piece.fills)).items()]
+    rows += [f'- {name.replace("_", " ")} plate: {len(m)} area(s), mask the rest; see the picture'
+             for name, m in _grouped(piece.plated).items()]
+    return ['', '## After casting', '', *rows] if rows else []
+
+
+def _grouped(pairs) -> dict:
+    out: dict = {}
+    for name, thing in pairs:
+        out.setdefault(name, []).append(thing)
+    return out
+
+
+def page(piece, standard: dict, lightweight: dict | None, why_not: str | None, notes: str) -> str:
+    order, versions = piece.order, {'standard': standard} | ({'lightweight': lightweight} if lightweight else {})
     size = ' x '.join(f'{x:g}' for x in standard['size_mm'])
     out = [f'# {order.design}', '', f'{order.kind}, {order.karat} {order.colour} gold, {size} mm'
            + (f', inside {order.inner_diameter_mm:g} mm' if order.inner_diameter_mm else ''), '', '## Weight', '',
@@ -49,4 +66,5 @@ def page(order, standard: dict, lightweight: dict | None, why_not: str | None, n
         out += ['', f'## Machines, {name}', '', *machines_said(rep['machines'])]
         if rep['notes']:
             out += ['', '### To watch', '', *(f'- {n}' for n in rep['notes'])]
+    out += _after_casting(piece)
     return '\n'.join([*out, '', '## From the designer', '', notes.strip() or '(nothing)', ''])

@@ -32,6 +32,7 @@ from cad.bracelets import model
 from . import factory
 
 MAX_FACES = 12_000_000
+NAMED = ('findings', 'fills', 'plated')            # groups of (name, mesh) in a Piece
 
 
 # ---- inside the sandbox ------------------------------------------------------------------------------------------
@@ -46,7 +47,7 @@ def pack(script: Path, photo: Path, out: Path) -> None:
         raise TypeError(f'build(photo) returned {type(piece).__name__}, not bench.piece.Piece')
     if piece.photo_stones is None:
         raise ValueError('photo_stones is None: count the stones on the photo ([] for none)')
-    solids = {'metal': piece.metal} | {f'finding_{i}': m for i, (_, m) in enumerate(piece.findings)}
+    solids = {'metal': piece.metal} | {f'{group}_{i}': m for group in NAMED for i, (_, m) in enumerate(getattr(piece, group))}
     linked = piece.assembly
     if linked is not None:
         for group in ('parts', 'hardware'):
@@ -54,7 +55,7 @@ def pack(script: Path, photo: Path, out: Path) -> None:
     np.savez(out / 'solids.npz', **{f'{n}.{k}': v for n, m in solids.items()
                                     for k, v in (('v', np.asarray(m.vertices, float)), ('f', np.asarray(m.faces, np.int64)))})
     facts = {'order': asdict(piece.order), 'camera': piece.camera.to_dict(), 'stones': [asdict(s) for s in piece.stones],
-             'photo_stones': [asdict(s) for s in piece.photo_stones], 'findings': [n for n, _ in piece.findings],
+             'photo_stones': [asdict(s) for s in piece.photo_stones], **{group: [n for n, _ in getattr(piece, group)] for group in NAMED},
              'poses': [np.asarray(p, float).tolist() for p in piece.poses],
              'assembly': None if linked is None else {
                  'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
@@ -83,7 +84,7 @@ def unpack(folder: Path) -> Piece:
                 raise ValueError(f'{name} is not a mesh of finite points')
             return trimesh.Trimesh(v, f, process=False)
         metal = solid('metal')
-        findings = tuple((str(n), solid(f'finding_{i}')) for i, n in enumerate(facts['findings']))
+        named = {g: tuple((str(n), solid(f'{g}_{i}')) for i, n in enumerate(facts[g])) for g in NAMED}
         linked = facts['assembly']
         if linked:
             bodies = {g: [(n, solid(f'{g}_{i}')) for i, n in enumerate(linked.pop(g))] for g in ('parts', 'hardware')}
@@ -96,8 +97,8 @@ def unpack(folder: Path) -> Piece:
     cam, order = facts['camera'], checklist.Order(**facts['order'])
     order = replace(order, design=re.sub(r'[^A-Za-z0-9-]', '_', order.design)[:40] or 'design')      # becomes a file name
     return Piece(metal, stones, order, Camera(**{**cam, 'rot': np.array(cam['rot'], float)}),
-                 [final_check.ReadStones(**s) for s in facts['photo_stones']], findings, linked or None,
-                 tuple(np.array(p, float) for p in facts['poses']))
+                 [final_check.ReadStones(**s) for s in facts['photo_stones']], assembly=linked or None,
+                 poses=tuple(np.array(p, float) for p in facts['poses']), **named)
 
 
 def order_differences(asked: dict, built: checklist.Order) -> list[str]:
@@ -122,20 +123,30 @@ class Handover:
         out.mkdir(parents=True)
         rep = self.check(out, notes)
         rep |= {'folder': str(out), 'notes_for_the_factory': notes}
-        shutil.copy(self.workshop.folder / 'build.py', out / 'build.py')
         (out / 'handover.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
         return rep
 
     def check(self, out: Path, notes: str) -> dict:
         def no(*reasons, **more):
             return {'accepted': False, 'reasons': list(reasons), **more}
+        script, photo = self.workshop.folder / 'build.py', self.workshop.folder / 'photo.png'
+        # the agent's folder can hold links its scripts planted; this process follows none of them
+        if script.is_symlink() or not script.is_file():
+            return no('build.py must be a file of its own, not a link')
+        shutil.copy(script, out / 'build.py')                                  # what runs is what is kept
+        if photo.is_dir() and not photo.is_symlink():
+            shutil.rmtree(photo)
+        photo.unlink(missing_ok=True)
+        shutil.copy(self.photo, photo)                                         # the customer's, whatever became of it
         packed = out / 'packed'
         packed.mkdir()
-        shutil.copy(self.photo, self.workshop.folder / 'photo.png')           # the customer's, whatever became of it
         code, said, _ = self.workshop.program(
             [sys.executable, '-m', 'jeweller.handover', 'build.py', 'photo.png', str(packed)], 30, writable=packed)
         if code != 0:
             return no(f'build.py {"ran out of time" if code is None else "failed"}: {said[-1500:]}')
+        if any(p.is_symlink() or not p.is_file() for p in packed.iterdir()):
+            shutil.rmtree(packed)
+            return no('the script left links in place of the piece')
         try:
             piece = unpack(packed)
         except (OSError, ValueError, TypeError, KeyError) as e:
@@ -167,7 +178,7 @@ class Handover:
         # the second version last, it takes minutes: the look is the same, so the judgement holds for it
         light, why_not = versions.lightweight(piece, rep, out)
         more['lightweight'] = {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None
-        (out / 'FACTORY.md').write_text(factory.page(piece.order, rep, light, why_not, notes), encoding='utf-8')
+        (out / 'FACTORY.md').write_text(factory.page(piece, rep, light, why_not, notes), encoding='utf-8')
         return {'accepted': True, 'reasons': [], 'verdict': verdict, 'lightweight_reason': why_not, **more}
 
 

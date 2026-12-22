@@ -1018,7 +1018,8 @@ def inlay_table(inlays):
 def inlay_lines(meta):
     """Spec-sheet lines for the inlay cells: material, cells, area, depth (the factory fills them after casting)."""
     return [f"INLAY {r['material'].upper()}: {r['cells']} recessed cell(s), {r['area_mm2']:.1f} mm², "
-            f"{r['cell_depth_mm']} mm deep, walls ≥ {r['wall_mm']} mm; filled after casting and polishing "
+            f"{r['cell_depth_mm']} mm deep"
+            f"{', walls ≥ %s mm' % r['wall_mm'] if r['wall_mm'] is not None else ''}; filled after casting and polishing "
             "(3DM layer Inlays)" for r in meta.get('inlays') or ()]
 
 

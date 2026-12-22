@@ -10,7 +10,6 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
-GOLD = {'yellow': (1.0, .72, .33), 'rose': (.93, .62, .48), 'white': (.88, .88, .87)}
 FREE = {  # eye direction, up
     'front': ((.35, -1, .55), (0, 0, 1)), 'top': ((0, 0, 1), (0, 1, 0)), 'side': ((0, -1, 0), (0, 0, 1)),
     'back': ((.5, 1, .8), (0, 0, 1)), 'under': ((0, .35, -1), (0, 1, 0)), 'end': ((1, 0, 0), (0, 0, 1))}
@@ -19,12 +18,12 @@ SMOOTH_DEG = 28
 LAMP = 0.6
 
 
-def material(name, **inputs):
-    m = bpy.data.materials.new(name)
+def material(inputs):
+    m = bpy.data.materials.new('look')
     m.use_nodes = True
     b = m.node_tree.nodes['Principled BSDF']
     for k, v in inputs.items():
-        b.inputs[k.replace('_', ' ')].default_value = v
+        b.inputs[k].default_value = v
     return m
 
 
@@ -85,9 +84,8 @@ def main():
         job = json.load(f)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
-    load(job['metal'], material('gold', Base_Color=(*GOLD[job['colour']], 1), Metallic=1, Roughness=.08), True)
-    if job['gems']:
-        load(job['gems'], material('gem', Roughness=0, IOR=2.417, Transmission_Weight=1), False)
+    for body in job['bodies']:                             # {'stl', 'smooth', 'material': Principled BSDF inputs}
+        load(body['stl'], material(body['material']), body['smooth'])
     studio(sc)
     cam = bpy.data.objects.new('camera', bpy.data.cameras.new('camera'))
     sc.collection.objects.link(cam)

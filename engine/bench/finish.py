@@ -1,0 +1,86 @@
+"""What is not one plain polished gold: plated areas, enamel and stone inlays, and how each thing looks in a picture.
+
+    look = material('emerald')                       # a stone, a gold, a plating or an enamel, as render/bench_look.py takes it
+    plain, dressed = areas(metal, plated)            # the metal with its plated areas cut out as bodies of their own
+    problems = fill_problems(metal, fills)           # enamel that runs into the metal, or lies in no cell
+
+A plated area is given as a closed mesh round the skin that is plated, one per casting: the pavé field of a butterfly, a
+panther's coat. Fills (enamel, onyx, mother-of-pearl) are laid in after casting: they go on the 3DM's Inlays layer, never
+into the STL. Their cells are cut into `metal` by build.py.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import trimesh
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'render'))
+import library  # noqa: E402
+
+GOLD = {'yellow': (1.0, .72, .33), 'rose': (.93, .62, .48), 'white': (.88, .88, .87)}       # as the pictures draw it
+PLATING = {'rhodium': GOLD['white'], 'black_rhodium': (.075, .075, .08), 'yellow_gold': GOLD['yellow'],
+           'rose_gold': GOLD['rose']}
+ENAMEL = {'black': (.006, .006, .007), 'white': (.80, .79, .76), 'red': (.36, .012, .012), 'green': (.01, .12, .045),
+          'blue': (.012, .03, .22), 'light_blue': (.12, .38, .60), 'turquoise': (.03, .42, .43), 'pink': (.72, .22, .30),
+          'orange': (.68, .15, .02), 'yellow': (.76, .48, .03), 'brown': (.09, .032, .012), 'grey': (.20, .20, .21)}
+SEEN_THROUGH = library.GEM_COLOUR_MM          # mm of stone behind a facet's colour: its own depth, matched by eye
+LAID_IN = 0.02                                # a fill may share this much of its volume with the metal (facets)
+
+
+def material(name: str) -> dict:
+    """Shader inputs for a gold colour, a plating, `enamel_<colour>` or any stone of render/library.py."""
+    key = str(name).lower().strip().replace(' ', '_').replace('-', '_')
+    metal = GOLD.get(key) or PLATING.get(key)
+    if metal:
+        return {'Base Color': (*metal, 1), 'Metallic': 1, 'Roughness': .08}
+    if key.startswith('enamel_'):
+        colour = ENAMEL.get(key[7:])
+        if colour is None:
+            raise ValueError(f'no enamel {key[7:]!r}; known: {sorted(ENAMEL)}')
+        return {'Base Color': (*colour, 1), 'Roughness': .04, 'IOR': 1.52, 'Coat Weight': .5}
+    stone = library.gem(key)
+    if 'body' in stone:
+        return {'Base Color': (*stone['body'], 1), 'Roughness': stone['roughness'], 'IOR': stone['n']}
+    through = tuple(round(a ** (stone['density'] * SEEN_THROUGH), 4) for a in stone['absorb'])
+    return {'Base Color': (*through, 1), 'Roughness': 0, 'IOR': stone['n'], 'Transmission Weight': 1}
+
+
+def areas(metal: trimesh.Trimesh, plated) -> tuple[trimesh.Trimesh, list[tuple[str, trimesh.Trimesh]]]:
+    """(the metal left plain, [(plating, its body)]). Exact cuts, for pictures only: the casting is never divided."""
+    import seats
+    left, out = seats.trimesh_to_manifold(metal) if len(plated) else None, []
+    for name, region in plated:
+        if name not in PLATING:
+            raise ValueError(f'no plating {name!r}; known: {sorted(PLATING)}')
+        body, left = left.split(seats.trimesh_to_manifold(region))
+        if body.is_empty():
+            raise ValueError(f'the {name} area holds no metal: it must be a closed mesh round the skin that is plated')
+        out.append((name, seats.manifold_to_trimesh(body)))
+    return (seats.manifold_to_trimesh(left) if out else metal), out
+
+
+def fill_problems(metal: trimesh.Trimesh, fills) -> list[str]:
+    import seats
+    if not len(fills):
+        return []
+    solid, out = seats.trimesh_to_manifold(metal), []
+    for name, mesh in fills:
+        material(name)                                                        # an unknown name raises here
+        body = seats.trimesh_to_manifold(mesh)
+        shared = (body ^ solid).volume() / max(body.volume(), 1e-9)
+        if shared > LAID_IN:
+            out.append(f'fill {name}: {100 * shared:.0f} % of it lies in solid metal: cut its cell first')
+        elif body.min_gap(solid, 0.2) >= 0.2:
+            out.append(f'fill {name}: touches no metal')
+    return out
+
+
+def fill_table(fills) -> list[tuple[str, trimesh.Trimesh, dict]]:
+    """Fills as export.deliver takes them."""
+    out = []
+    for i, (name, mesh) in enumerate(fills):
+        face, volume = float(mesh.area) / 2, abs(float(mesh.volume))              # a thin tile: its face is half its skin
+        out.append((f'{name} {i + 1}', mesh, {'material': name, 'area_mm2': round(face, 2),
+                                              'volume_mm3': round(volume, 3), 'depth': round(volume / face, 2)}))
+    return out

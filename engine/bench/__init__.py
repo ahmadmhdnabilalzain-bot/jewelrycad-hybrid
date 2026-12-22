@@ -14,6 +14,7 @@
     checklist   the casting standard, measured on the written files
     versions    the standard and the lightweight version, each signed off and weighed
     know        one question to all the trade knowledge
+    finish      stone colours, plated areas, enamel and stone inlays: how they look and what the factory lays in later
     piece       what build.py gives back
 
 Frame: mm, finger axis +Y, head +Z (the delivery convention). The method that uses these is agent/METHOD.md.

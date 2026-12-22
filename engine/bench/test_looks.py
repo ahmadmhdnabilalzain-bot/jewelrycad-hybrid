@@ -1,0 +1,97 @@
+"""bench/finish.py: colours, plated areas and fills, from the piece to the picture.  python engine/bench/test_looks.py"""
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import trimesh
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import export  # noqa: E402
+import seats  # noqa: E402
+from bench import camera, finish, look  # noqa: E402
+from bench.checklist import Order  # noqa: E402
+from bench.piece import Piece  # noqa: E402
+from jeweller import factory, handover  # noqa: E402
+
+
+def box(size, at) -> trimesh.Trimesh:
+    return trimesh.creation.box(size).apply_translation(at)
+
+
+def plaque() -> Piece:
+    """12 x 8 x 2 mm: a cell with red enamel left, bare gold in the middle, a rhodium field with an emerald right."""
+    solid = seats.trimesh_to_manifold(box((12, 8, 2), (0, 0, 0)))
+    metal = seats.manifold_to_trimesh(solid - seats.trimesh_to_manifold(box((3, 6, 1), (-4, 0, 1))))
+    return Piece(metal, [export.Stone('round', (3.0,), (4, 0, 1.2), material='emerald')], Order('pendant'),
+                 camera.facing((240, 160), .05, (120, 80)), [], fills=(('enamel_red', box((2.98, 5.98, .5), (-4, 0, .75))),),
+                 plated=(('rhodium', box((4, 9, 3), (4.1, 0, 0))),))
+
+
+def raises(word, f, *a) -> None:
+    try:
+        f(*a)
+    except ValueError as e:
+        assert word in str(e), e
+    else:
+        raise AssertionError(f'{word!r} was expected')
+
+
+def test_every_colour_of_the_trade_has_a_look():
+    assert finish.material('rhodium') == finish.material('white') and finish.material('Black Onyx')['Base Color'][0] < .01
+    assert 'Transmission Weight' in finish.material('emerald') and finish.material('cz')['Base Color'][:3] == (1, 1, 1)
+    raises('no enamel', finish.material, 'enamel_plaid')
+    raises('no render material', finish.material, 'kryptonite')
+
+
+def test_a_plated_area_is_cut_out_exactly():
+    p = plaque()
+    plain, plated = finish.areas(p.metal, p.plated)
+    assert [n for n, _ in plated] == ['rhodium'] and np.isclose(plain.volume + plated[0][1].volume, p.metal.volume)
+    assert finish.areas(p.metal, ())[0] is p.metal
+    raises('holds no metal', finish.areas, p.metal, [('rhodium', box((1, 1, 1), (40, 0, 0)))])
+    raises('no plating', finish.areas, p.metal, [('chrome', box((1, 1, 1), (0, 0, 0)))])
+
+
+def test_enamel_needs_a_cell():
+    p = plaque()
+    assert finish.fill_problems(p.metal, p.fills) == []
+    assert 'cut its cell' in finish.fill_problems(p.metal, [('enamel_red', box((2, 2, 1), (0, 0, .5)))])[0]
+    assert 'touches no metal' in finish.fill_problems(p.metal, [('onyx', box((1, 1, 1), (0, 0, 5)))])[0]
+
+
+def test_the_picture_shows_the_colours():
+    p = plaque()
+    with tempfile.TemporaryDirectory() as d:
+        photo = Path(d) / 'photo.png'
+        Image.new('RGBA', (240, 160), 'white').save(photo)
+        views = look.beside_photo(photo, p, d, views=('photo',), size=240)[1]
+        im = np.asarray(Image.open(views['photo']).convert('RGB').resize((240, 160)), float)
+    enamel, gold, rhodium, stone = (im[y - 4:y + 4, x - 4:x + 4].mean((0, 1)) for x, y in ((40, 80), (120, 80), (200, 20), (200, 80)))
+    assert enamel[0] > 1.5 * enamel[2], enamel
+    assert gold[0] > 1.3 * gold[2] and abs(rhodium[0] - rhodium[2]) < .1 * rhodium[0], (gold, rhodium)
+    assert stone[1] > 1.15 * stone[0], stone
+
+
+def test_the_factory_reads_what_comes_after_casting():
+    said = '\n'.join(factory._after_casting(plaque()))
+    assert 'enamel red: 1 area(s), 2' in said and 'rhodium plate' in said, said
+
+
+def test_colours_survive_the_sandbox():
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        (d / 'build.py').write_text(f'import sys\nsys.path.insert(0, {str(Path(__file__).parent)!r})\nimport test_looks\n'
+                                    'def build(photo):\n    return test_looks.plaque()\n')
+        handover.pack(d / 'build.py', d / 'photo.png', d)
+        back = handover.unpack(d)
+    assert back.stones[0].material == 'emerald' and back.fills[0][0] == 'enamel_red' and back.plated[0][0] == 'rhodium'
+    assert np.isclose(back.fills[0][1].volume, plaque().fills[0][1].volume)
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print('ok', name)
