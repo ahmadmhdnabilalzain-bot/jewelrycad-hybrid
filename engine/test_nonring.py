@@ -217,7 +217,7 @@ READINGS = {
 import understand as U  # noqa: E402
 import job  # noqa: E402
 
-sys.modules.update({'preprocess': fake('preprocess', preprocess=preprocess),
+sys.modules.update({'preprocess': fake('preprocess', preprocess=preprocess, release_models=lambda: None),
                     'photo_gate': fake('photo_gate', check_many=check_many), 'render': None,
                     'lighten': None})  # weight versions are engine/test_lighten.py's (a 65 mm cuff takes ~15 min)
 reader = U.RecordedProvider({k: {'spec': v} for k, v in READINGS.items()})
