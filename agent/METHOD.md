@@ -103,6 +103,9 @@ Every note that stays is explained in words the caster understands.
 **Closing slits (`bench.crevices`) is not a routine step**: it costs minutes per casting. Sign off without it first. Run it
 only when the sign-off's `machines:` line (no route: nobody can make the piece) names a slit, and then only at the places it
 names: `close_solid(..., ours=lambda at: <at is one of those places>)`. A slit that only loses some printers is no reason.
+Between sign-offs run `python -m bench.quick_check <piece>/build.py photo.jpg` (from `engine/`): thin metal, stray bodies,
+overlaps, fills and coarse turns at the sign-off's own limits, each with its place. What it refuses the sign-off refuses;
+a pass is not a sign-off, and it lists what it left out.
 
 ## 7. Hand over
 

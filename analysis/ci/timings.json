@@ -45,6 +45,7 @@
   "engine/test_needles.py": 5,
   "engine/bench/test_lens.py": 120,
   "engine/bench/test_feathering.py": 30,
+  "engine/bench/test_quick_check.py": 270,
   "tools/test_photo_bank.py": 3,
   "engine/test_bench_even_skin.py": 8,
   "engine/test_bench_heightmap.py": 10,

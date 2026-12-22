@@ -125,7 +125,7 @@ def fill_problems(metal: trimesh.Trimesh, fills, findings=()) -> list[str]:
         shared = (body ^ solid).volume() / max(body.volume(), 1e-9)
         if shared > LAID_IN:
             out.append(f'fill {name}: {100 * shared:.0f} % of it lies in solid metal: cut its cell first')
-        elif all(body.min_gap(holder, TOUCH_MM) >= TOUCH_MM for holder in holders):
+        elif shared <= 0 and all(body.min_gap(holder, TOUCH_MM) >= TOUCH_MM for holder in holders):     # an overlap is a touch
             loose = f' (not counted, they float themselves: {", ".join(floating)})' if floating else ''
             out.append(f'fill {name}: touches no metal and no finding within {TOUCH_MM} mm{loose}')
     return out

@@ -12,12 +12,12 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter1d, map_coordin
 from bench import forms
 from frame import Parts, length, mm
 
-STEP = 0.07                 # mm, the grid of the distance fields
+STEP = 0.06                 # mm, the grid of the distance fields (0.07 leaves facets over the 0.1 mm detail bar)
 GRID = 0.03                 # mm, the grid of an outline's flat distance
 SEAT_GAP = 0.06             # mm between a pearl and its seat (adhesive)
 
-GOLD_OUTLINE = [(778, 1150), (870, 1140), (935, 1155), (975, 1205), (1010, 1240), (1032, 1275), (1012, 1305),
-                (1000, 1385), (960, 1485), (900, 1565), (850, 1612), (775, 1620), (715, 1585), (668, 1488),
+GOLD_OUTLINE = [(778, 1150), (870, 1140), (935, 1155), (975, 1205), (1010, 1240), (1032, 1275), (1022, 1305),
+                (1012, 1385), (974, 1485), (906, 1568), (850, 1612), (775, 1620), (715, 1585), (668, 1488),
                 (634, 1390), (625, 1300), (608, 1245), (636, 1190), (700, 1160)]
 PEARL_OUTLINE = [(704, 1200), (765, 1187), (829, 1188), (893, 1200), (956, 1237), (983, 1262), (1001, 1303),
                  (1003, 1362), (985, 1415), (956, 1462), (908, 1509), (861, 1548), (814, 1567), (770, 1564),
@@ -106,7 +106,7 @@ def mount_work() -> list:
     seat = forms.Stroke(body_pearl(SEAT_GAP), 'cut', 0.05)
     neck = forms.Stroke(Pillow(NECK_OUTLINE, -2.8, 0.4, 4.6, roll=2.6), blend=0.3)
     # the seat cut leaves the mount's right edge a horn that tapers to nothing: a bead wire carries it
-    rim = _rod((7.3, -10.1, -1.1), (8.35, -7.1, -1.1), RIM_WIRE)
+    rim = _rod((7.6, -10.1, -0.9), (8.65, -7.1, -0.9), RIM_WIRE)
     work = [gold, neck, seat, rim]
     peg_at = mm(822, 1360)
     work.append(_rod(peg_at + [0, 0, -3.6], peg_at + [0, 0, 0.5], PEG))
@@ -193,6 +193,3 @@ def cell_spares() -> list:
     seat = _as_manifold(forms.mesh([forms.Stroke(body_pearl(0.35))], STEP))
     spots = [_as_manifold(trimesh.creation.icosphere(2, 0.9).apply_translation(at)) for at in THIN_SPOTS]
     return [seat, *spots]
-
-
-PEARL_RIM = [(u + 9 * np.sign(u - 822), v + 9 * np.sign(v - 1370)) for u, v in PEARL_OUTLINE]   # no leaf hangs into the pearl

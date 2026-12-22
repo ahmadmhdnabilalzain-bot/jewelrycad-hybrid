@@ -87,6 +87,21 @@ def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kin
             'rejects': [r for part in parts for r in part['rejects']]}
 
 
+def expected(order: Order, reading, grams: float | None = None) -> final_check.Expected:
+    """What the final gate holds the files against. reading: final_check.ReadStones counted on the photo."""
+    return final_check.Expected(
+        order.kind, order.bodies, order.inner_diameter_mm, order.karat, order.colour, reading, grams,
+        cast_in_place=order.before_casting, open_shank=order.open_shank, swivel=order.swivel, bangle=order.bangle,
+        length_mm=order.length_mm,
+        built_length_mm=order.built_length_mm)
+
+
+def casting_failures(cast: dict) -> list[str]:
+    """castability.analyse's report: the checks that stop the casting."""
+    return [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
+            for k, v in cast['checks'].items() if v['verdict'] == 'fail']
+
+
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
              assembly=None, fills=(), remarks=(), plated=(), as_set=None) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO (None:
@@ -119,16 +134,11 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     files = export.deliver(out_dir, metal, list(stones), meta, findings=list(findings),
                            inlays=finish.fill_table(fills))
     grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
-    exp = final_check.Expected(
-        order.kind, order.bodies, order.inner_diameter_mm, order.karat, order.colour,
-        photo_stones if photo_stones is not None else read_stones(list(stones)), grams, cast_in_place=order.before_casting,
-        open_shank=order.open_shank, swivel=order.swivel, bangle=order.bangle, length_mm=order.length_mm,
-        built_length_mm=order.built_length_mm)
+    exp = expected(order, photo_stones if photo_stones is not None else read_stones(list(stones)), grams)
     gate = final_check.check_files(files['stl'], files['3dm'], exp, manifest=files['manifest'], spec_pdf=files['pdf'])
     if as_set is not None and len(stones):
         final_check.judge_held_as_set(gate, as_set, list(stones))
-    failing = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
-               for k, v in cast['checks'].items() if v['verdict'] == 'fail']
+    failing = casting_failures(cast)
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
     failing += [r.line() for r in gate.results if r.status == 'fail']
     failing += [f'stones: {problem}' for problem in plan['problems']]

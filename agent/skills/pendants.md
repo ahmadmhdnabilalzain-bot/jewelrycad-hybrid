@@ -137,8 +137,10 @@ Mistakes already made:
   fill, its seat a cut 0.06 mm larger, a cast peg holds it. A drop pearl on a bought pin is a fill held by the finding.
 - **Lay the plumage with `bench.feathering` from the start.** Cells cut by colour read as blobs: three of three readers named it.
 - **A head made of one pearl still needs its beak and brow** as forms of their own; a smooth ball with a knob reads as a button.
-- Plumage read as polka dots by 3 of 3 readers (rehearsal_r2): short upright leaves with gold all round. Make leaves at
-  least twice the row pitch long, nearly touching side by side, and turned to follow the body.
+- **Plumage that reads as feathers** (rehearsal_r2; short upright leaves read as polka dots to every reader): leaves at least
+  twice the row pitch long and a little wider than the column pitch (24 x 56 px on 22 x 27), `rows(flow=flow_along(strokes))` with
+  strokes drawn root to tip down the photo, `lift` about 0.35 mm, `rim_mm` 0.18, colours read at each leaf's open part,
+  `None` for the gold fringe, `back=` for the far side. The bird's step takes about 150 s and 5 GB: run no other heavy job beside it.
 - A spare block over the perch also swallowed the tail behind it: spare the parts themselves, then look at the front.
 
 ## A flat plate with openings (`bench.flat_plate`)
