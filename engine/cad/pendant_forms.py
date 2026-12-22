@@ -356,8 +356,10 @@ def _build_key(size: float, t: float, *, rosette: int = 8):
               (collar, head + 3 * ridge + 0.2), (shaft, head + 3 * ridge + 0.4), (shaft, end - ridge - 0.6),
               (collar, end - ridge - 0.4), (collar, end - 0.4), (shaft * 0.8, end)]
     start = -math.acos(0.8 / 1.05)
-    turned += [(1.05 * shaft * math.cos(q), end + 0.68 * shaft + 1.05 * shaft * math.sin(q))
-               for q in np.linspace(start, 0.5 * math.pi, 18)[1:]]
+    ball = 1.05 * shaft
+    steps = math.ceil((0.5 * math.pi - start) / (2 * math.pi / PD.segments(ball)))  # the finial's arc, as fine as a circle
+    turned += [(ball * math.cos(q), end + 0.68 * shaft + ball * math.sin(q))
+               for q in np.linspace(start, 0.5 * math.pi, steps + 1)[1:]]
     turned[-1] = (0.0, turned[-1][1])
     stem = m3d.Manifold.revolve(_cs(np.array(turned)), PD.segments(collar)).rotate([90, 0, 0])
 

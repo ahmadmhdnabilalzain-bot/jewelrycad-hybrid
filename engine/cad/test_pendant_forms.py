@@ -97,6 +97,16 @@ def _refused(needle: str, kind: str, **kw):
     raise AssertionError(f"{kind} {kw} was not refused")
 
 
+def test_the_key_finial_is_as_fine_as_the_tessellation_standard():
+    """neck10010 failed the detail gate (turn p95 7.7 deg > 5): the finial's arc was 18 points whatever its size."""
+    mesh = seats.manifold_to_trimesh(PF.build_form("key", size=35.0).body)
+    tip = mesh.vertices[:, 1].min()
+    mids = mesh.vertices[mesh.face_adjacency_edges].mean(axis=1)
+    angle = np.degrees(mesh.face_adjacency_angles)
+    finial = angle[(mids[:, 1] < tip + 1.5) & (angle > 0.05) & (angle < 20.0)]  # smooth neighbours only
+    assert finial.size and np.percentile(finial, 95) <= PD.ANGLE_DEG + 0.5, np.percentile(finial, 95)
+
+
 def test_refusals():
     _refused("'中'", "letter", size=15, text="中")
     _refused("'ب'", "name", size=30, text="بب")
@@ -118,5 +128,6 @@ if __name__ == "__main__":
     test_letters_keep_counters_and_dots_are_joined()
     test_name_keeps_case_and_is_as_wide_as_asked()
     test_key_follows_the_designer_proportions()
+    test_the_key_finial_is_as_fine_as_the_tessellation_standard()
     test_refusals()
     print("PASS")
