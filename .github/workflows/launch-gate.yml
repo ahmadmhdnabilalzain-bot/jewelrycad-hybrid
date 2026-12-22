@@ -204,10 +204,15 @@ jobs:
     if: always() && needs.plan.result == 'success' && needs.plan.outputs.c_holdouts != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.c_holdouts) }}
     permissions:
       contents: read
       actions: read
     env:
+      ID: ${{ matrix.id }}
       HOLDOUTS: ${{ needs.plan.outputs.c_holdouts }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -227,21 +232,25 @@ jobs:
           for h in $(jq -r '.[]' <<< "$HOLDOUTS"); do
             [ -f "gate/c_out/$h/result.json" ] || { echo "::error::$h has no engine result: the designer files stay closed"; exit 1; }
           done
-      - name: Designer sides
+      - name: Designer side
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download blind-holdout-v1 -p holdout_targets.zip -D gate/sealed
-          mkdir -p data/holdout/targets && unzip -q gate/sealed/holdout_targets.zip -d data/holdout/targets
-          for h in $(jq -r '.[]' <<< "$HOLDOUTS"); do
-            uv run python -c "import sys; sys.path.insert(0, 'tools'); import score_phase0 as S; S.load_target(S.TARGET[sys.argv[1]]).export(sys.argv[2])" "$h" "gate/sealed/$h.stl"
-            uv run python tools/launch_gate.py c-score --id "$h" --engine "gate/c_out/$h" --designer-stl "gate/sealed/$h.stl" --out "gate/c_out/$h"
-          done
-          tar -cf gate/scored.tar -C gate c_out
+          out="gate/c_out/$ID"
+          outcome=$(jq -r .outcome "$out/result.json")
+          if [ "$outcome" = engine_only ]; then  # anything else is a failure already: nothing to compare
+            gh release download blind-holdout-v1 -p holdout_targets.zip -p holdout_targets.sha256 -D gate/sealed
+            mkdir -p data/holdout/targets && unzip -q gate/sealed/holdout_targets.zip -d data/holdout/targets
+            (cd data/holdout && sed 's#blind_holdout/##; s#\*##' "$GITHUB_WORKSPACE/gate/sealed/holdout_targets.sha256" | sha256sum -c -)
+            uv run python -c "import sys; sys.path.insert(0, 'tools'); import score_phase0 as S
+          S.load_target(S.TARGET['$ID']).export('gate/sealed/target.stl')"
+            uv run python tools/launch_gate.py c-score --id "$ID" --engine "$out" --designer-stl gate/sealed/target.stl --out "$out"
+          fi
+          tar -cf gate/up.tar -C gate "c_out/$ID"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: scored
-          path: gate/scored.tar
+          name: scored-${{ matrix.id }}
+          path: gate/up.tar
           retention-days: 14
 
   # part C's live judges: about 6 requests per compared pair

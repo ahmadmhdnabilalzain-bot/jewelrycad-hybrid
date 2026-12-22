@@ -67,7 +67,7 @@ the whole gate:
 | `plan` | the designs and pairs; the name of the run, written into every result; stops when a mesh or photo of a release is missing from `known_inputs.json` |
 | `mark_fresh_set` | marks the fresh set as used: it can never be a fresh set again |
 | `design` | one runner per design of parts A and B: photo gate → `guarded_job` on the cached mesh |
-| `c_pair`, `c_score` | part C: the engine side of each pair, then the designer side. The designer files of H1–H7 are opened only in `c_score`, after every engine side is finished |
+| `c_pair`, `c_score` | part C: the engine side of each pair, then the designer side. The designer files of H1–H7 are opened only in `c_score` (one runner each), after every engine side is finished |
 | `c_judge` | part C's live judges, on the outputs of this run only (launch mode) |
 | `report` | both reports, always published as artifacts of the run |
 | `publish` | full runs only: the release `launch-gate`, regression items, one `follow-up` issue per failing building block |
