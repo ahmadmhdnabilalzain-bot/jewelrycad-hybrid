@@ -50,6 +50,20 @@ def test_split_pinches():
     assert S.is_closed_manifold(np.c_[F2, -np.ones(len(F2), int)]) and len(V2) == len(V) + 2
 
 
+def test_cage_closes_between_thin_walls():
+    """A comb of 0.5 walls 0.1 apart: the decimation presses neighbouring sheets onto shared edges; the pinch repair
+    must still give every edge two faces."""
+    walls = [trimesh.creation.box((0.5, 3, 2)) for _ in range(8)]
+    for i, w in enumerate(walls):
+        w.apply_translation((i * 0.6, 0, 1))
+    base = trimesh.creation.box((4.8, 3, 0.5))
+    base.apply_translation((2.1, 0, 0))
+    clean, _ = S.clean_volume(trimesh.boolean.union(walls + [base], engine="manifold"))
+    cage = S.decimate(clean, 0.4)
+    assert cage.is_watertight and cage.is_winding_consistent
+    assert abs(cage.volume - clean.volume) < 0.05 * clean.volume, (cage.volume, clean.volume)
+
+
 def _noisy_sphere(r=3.0, noise=0.02, seed=0):
     m = trimesh.creation.icosphere(subdivisions=6, radius=r)
     rng = np.random.default_rng(seed)

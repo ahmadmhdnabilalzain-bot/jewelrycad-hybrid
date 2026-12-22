@@ -416,8 +416,8 @@ def _vertex_normals(V, F_tri):
 
 
 def decimate(mesh: trimesh.Trimesh, edge_mm: float = CAGE_MM):
-    """Quadric decimation to a cage of mean edge ≈ edge_mm (equilateral triangles: area √3/4 · e² each). Quadric
-    error metrics keep vertices on the form's edges and corners, where the cage needs them."""
+    """Quadric decimation to a closed manifold cage of mean edge ≈ edge_mm (equilateral triangles: area √3/4 · e²
+    each). Quadric error metrics keep vertices on the form's edges and corners, where the cage needs them."""
     import fast_simplification as fs
     target = max(200, int(mesh.area / (math.sqrt(3) / 4 * edge_mm ** 2)))
     red = 1.0 - min(1.0, target / len(mesh.faces))
@@ -425,8 +425,10 @@ def decimate(mesh: trimesh.Trimesh, edge_mm: float = CAGE_MM):
     out = trimesh.Trimesh(np.asarray(V, float), np.asarray(F), process=True)
     out.remove_unreferenced_vertices()
     V, F = split_pinches(np.asarray(out.vertices), np.asarray(out.faces))
-    if not is_closed_manifold(np.c_[F, -np.ones(len(F), np.int64)]):
-        raise ValueError("quadric decimation did not give a closed manifold cage")
+    u, cnt = _edge_counts(F)
+    if np.any(cnt != 2):
+        raise ValueError(f"cage: {int(np.sum(cnt != 2))} of {len(u)} edges are not shared by two faces after "
+                         "quadric decimation")
     return trimesh.Trimesh(V, F, process=False)
 
 
@@ -436,48 +438,81 @@ def _edge_counts(F):
     return u, cnt
 
 
-def _split_fans(V: list, F: np.ndarray, v: int, ecount: dict) -> bool:
-    """Give vertex v one copy per fan of its faces connected through its manifold (2-face) edges."""
+def _pair_faces(V, F: np.ndarray) -> list:
+    """Per undirected edge, the half-edges (face, corner) paired two by two, opposite directions together. Where a
+    collapse put four or more faces on one edge, faces that are neighbours in angle around it are paired."""
+    halves: dict = {}
+    for f, face in enumerate(F.tolist()):
+        for k in range(3):
+            u, w = face[k], face[(k + 1) % 3]
+            halves.setdefault((min(u, w), max(u, w)), []).append((f, k, u < w))
+    pairs = []
+    for (a, b), hs in halves.items():
+        if len(hs) == 2:
+            pairs.append(((a, b), hs[0], hs[1]))
+            continue
+        axis = V[b] - V[a]
+        axis = axis / (np.linalg.norm(axis) + 1e-12)
+        e1 = np.cross(axis, np.eye(3)[np.argmin(np.abs(axis))])
+        e1 /= np.linalg.norm(e1) + 1e-12
+        e2 = np.cross(axis, e1)
+        apex = np.array([V[F[f][(k + 2) % 3]] - V[a] for f, k, _ in hs])
+        ring = [hs[i] for i in np.argsort(np.arctan2(apex @ e2, apex @ e1))]
+        while ring:
+            n = len(ring)
+            i = next((i for i in range(n) if ring[i][2] and not ring[(i + 1) % n][2]), None)
+            if i is None:
+                raise ValueError(f"cage: the faces on edge {(a, b)} are not oriented as a solid's ({len(hs)} faces)")
+            j = (i + 1) % n
+            pairs.append(((a, b), ring[i], ring[j]))
+            ring = [h for t, h in enumerate(ring) if t not in (i, j)]
+    return pairs
+
+
+def _weld_corners(F: np.ndarray, pairs: list, V: np.ndarray):
+    """Vertices rebuilt from the pairing: face corners joined across a paired edge are one vertex, so a vertex where
+    two sheets only touch gets one copy per sheet."""
     from scipy.sparse.csgraph import connected_components
-    fs_ = np.nonzero((F == v).any(1))[0]
-    idx = {f: i for i, f in enumerate(fs_)}
-    by_edge = {}
-    for f in fs_:
-        for w in F[f]:
-            if w != v and ecount.get((min(v, w), max(v, w)), 0) == 2:
-                by_edge.setdefault((min(v, w), max(v, w)), []).append(idx[f])
-    pairs = [fl for fl in by_edge.values() if len(fl) == 2]
-    g = sp.coo_matrix((np.ones(len(pairs)), ([p[0] for p in pairs], [p[1] for p in pairs])),
-                      shape=(len(fs_), len(fs_)))
-    nc, lab = connected_components(g, directed=False)
-    for comp in range(1, nc):
-        V.append(V[v])
-        for f in fs_[lab == comp]:
-            F[f][F[f] == v] = len(V) - 1
-    return nc > 1
+    rows, cols = [], []
+    for _, (f, k, _), (g, m, _) in pairs:
+        rows += [3 * f + k, 3 * f + (k + 1) % 3]
+        cols += [3 * g + (m + 1) % 3, 3 * g + m]
+    n = F.size
+    graph = sp.coo_matrix((np.ones(len(rows)), (rows, cols)), shape=(n, n))
+    count, label = connected_components(graph, directed=False)
+    newV = np.zeros((count, 3))
+    newV[label] = V[F.ravel()]
+    return newV, label.reshape(F.shape)
 
 
 def split_pinches(V: np.ndarray, F: np.ndarray):
-    """A collapse can pinch two sheets of a thin neck onto one edge (4 faces on it). One end of such an edge is
-    split into one copy per fan (faces connected through its manifold edges), which makes every edge two-faced;
-    then the other end, now a bowtie, is split the same way. The sheets touch but are separate; the fit pulls them
-    apart."""
-    F = F.copy()
-    Vl = list(np.asarray(V, float))
-    touched = set()
-    for _ in range(64):
+    """A collapse can press two sheets of a thin wall onto one edge (four faces on it). The faces are paired by angle
+    and the vertices rebuilt from the pairs, so the sheets touch but are separate and the fit pulls them apart.
+    Where both pairs still share both end vertices, one pair gets its own midpoint. Every edge ends with two faces."""
+    V, F = np.asarray(V, float), np.asarray(F, np.int64).copy()
+    for _ in range(8):
+        V, F = _weld_corners(F, _pair_faces(V, F), V)
         u, cnt = _edge_counts(F)
-        bad = u[cnt > 2]
-        if len(bad) == 0:
+        if not np.any(cnt > 2):
             break
-        ecount = {(int(a), int(b)): int(c) for (a, b), c in zip(u, cnt)}
-        _split_fans(Vl, F, int(bad[0, 0]), ecount)
-        touched.update(int(x) for x in bad[0])
-    u, cnt = _edge_counts(F)
-    ecount = {(int(a), int(b)): int(c) for (a, b), c in zip(u, cnt)}
-    for v in sorted(touched):
-        _split_fans(Vl, F, v, ecount)
-    return np.asarray(Vl), F
+        V, F = list(V), list(F.tolist())
+        done: set = set()
+        for a, b in u[cnt > 2].tolist():
+            on = [(f, k) for f, face in enumerate(F) for k in range(3)
+                  if {face[k], face[(k + 1) % 3]} == {a, b}]
+            first = next(h for h in on if F[h[0]][h[1]] == a)
+            second = next(h for h in on if F[h[0]][h[1]] == b)
+            if {first[0], second[0]} & done:
+                continue
+            V.append(0.5 * (V[a] + V[b]))
+            mid = len(V) - 1
+            for f, k in (first, second):
+                x, y, z = (F[f][(k + i) % 3] for i in range(3))
+                F[f] = [x, mid, z]
+                F.append([mid, y, z])
+                done.add(f)
+        V, F = np.asarray(V, float), np.asarray(F, np.int64)
+    return V, F
 
 
 def is_closed_manifold(F: np.ndarray) -> bool:
