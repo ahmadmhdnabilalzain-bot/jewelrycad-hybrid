@@ -243,8 +243,12 @@ def test_recorded_pair():
         for s in p.stones:
             q = np.asarray(s.position)
             assert (q[:2] > bb[:2]).all() and (q[:2] < bb[3:5]).all(), (p.name, s)
-    rows = PT.stone_rows(piece, [], None, 18)
+    PT.order_part_stones(piece, spec, graph, 'cz', 18)
+    rows = PT.stone_rows(piece, [])
     assert sum(r['count'] for r in rows) == len(piece.stones) > 40, rows
+    assert {s.material for s in piece.stones} - {'cz'} <= {'onyx', 'red_lacquer'}, {s.material for s in piece.stones}
+    marked = sum(bool(s.extra.get('cast_in_place')) for s in piece.stones)  # the delivered stones, not the hanging ones
+    assert marked == sum(r['count'] for r in rows if r['cast_in_place']) > 0, (marked, rows)
 
 
 def _refused(fn, *words):
@@ -362,6 +366,7 @@ def test_customer_job():
         assert cl['n_fusing_pairs'] == 0 and cl['touching_pairs'] == 0, cl
         assert min(steps['assemble']['report']['joints'][0][k] for k in ('ring_parent', 'ring_child')) >= CL
         took = {k: x['seconds'] for k, x in steps.items()}
+        _assert_delivery_expects_the_joints_bodies(r, Path(tmp) / 'job', stl, 9)
     with tempfile.TemporaryDirectory() as tmp:
         spec = recorded_spec('CB16', **CB16)
         spec.parts[2].joint = 'hinge'
@@ -369,6 +374,26 @@ def test_customer_job():
         assert r['status'] == 'failed' and 'part_graph' in r['error'] and "'drop 1'" in r['error'], r.get('error')
         assert not list((Path(tmp) / 'job').glob('*.stl'))
     print('customer job seconds:', took)
+
+
+def _assert_delivery_expects_the_joints_bodies(report: dict, job_dir: Path, stl: Path, want: int) -> None:
+    """The assembly declares its castings, and the written STL, its read-back and the delivered-file check all hold the
+    job to exactly that number."""
+    import final_check as FC
+    import verify as V
+    assert report['output']['solid'], report['output'].get('stl_integrity')
+    view = V.JobView(job_dir)
+    assert V.cast_bodies(view) == want, V.cast_bodies(view)
+    # check_stone_seats is not asserted: stones.seated still fails on the drops' bezels (see the pull request)
+    status, reason, _ = V.check_watertight(view)
+    assert status in (V.PASS, V.WARN), (status, reason)
+    manifest = json.loads(view.file('manifest').read_text())
+    assert {s['material'] for s in manifest['stone_placements']} == {'cz'}, manifest['stone_placements'][:2]
+    cip = any(s.get('cast_in_place') for s in manifest['stone_placements'])
+    assert cip == V.stones_cast_in_place(view), (cip, V.stones_cast_in_place(view))
+    assert any('clip' in n.lower() for n in manifest['meta']['handwork']), manifest['meta']['handwork']
+    got = next(x for x in FC.check_bodies(trimesh.load(stl), V.expected_delivery(view)) if x.name == 'bodies')
+    assert got.status == FC.PASS, got
 
 
 def test_bottom_eyes_on_a_round_part():
@@ -388,7 +413,7 @@ def test_finding_when_the_graph_has_none():
         graph = PT.part_graph(spec)
         head = m3d.Manifold.cylinder(18, 10, 10, 96).rotate([90, 0, 0])  # round from above, like CB16's collar
         bare = len(head.decompose())
-        worn, _, bought = PT.attach_to_wear(head, graph, spec, 18)
+        worn, _, bought, _ = PT.attach_to_wear(head, graph, spec, 18)
         assert len(PT.solid_bodies(worn)) == bare == 1 and worn.volume() != head.volume(), cid
         assert any(b['item'].startswith(item) for b in bought), (cid, bought)
         piece = PT.build_from_reading(head, graph, spec, 18)

@@ -303,7 +303,7 @@ def pave_link(length: float, width: float, thick: float = 1.3, melee: float = 1.
     body, centres, nb = _pave_plate(outer, thick, melee, karat)
     man, bottom = _with_eyes(body.translate([0, -length / 2, 0]), karat)
     dy = -eye_offset(karat) - length / 2
-    stones = [Stone("round", (melee,), (float(p[0]), float(p[1] + dy), thick / 2 + S.girdle_height(melee)),
+    stones = [Stone("round", (melee,), (float(p[0]), float(p[1] + dy), thick / 2 + S.girdle_level("round", melee)),
                     (0, 0, 1), "pave") for p in centres]
     return Part("pavé link", "link", man, stones=stones, bottom=bottom,
                 dims={"length": length, "width": width, "thick": thick, "melee": melee, "stones": len(stones),
@@ -319,7 +319,7 @@ def pave_drop(shape: str = "pear", length: float = 5.0, width: float | None = No
     body, centres, nb = _pave_plate(outer, thick, melee, karat)
     man, bottom = _with_eyes(body.translate([0, -length / 2, 0]), karat, () if last else (0.0,))
     dy = -eye_offset(karat) - length / 2
-    stones = [Stone("round", (melee,), (float(p[0]), float(p[1] + dy), thick / 2 + S.girdle_height(melee)),
+    stones = [Stone("round", (melee,), (float(p[0]), float(p[1] + dy), thick / 2 + S.girdle_level("round", melee)),
                     (0, 0, 1), "pave") for p in centres]
     return Part(f"pavé {shape} drop", "drop", man, stones=stones, bottom=bottom,
                 dims={"shape": shape, "length": length, "width": round(width, 2), "melee": melee,
@@ -1129,39 +1129,47 @@ def head_reading(spec, rec, stones, parts: list, copies: int = 1) -> tuple:
     return spec, rec, stones
 
 
-def cast_in_place(stone, option: dict | None, karat: int) -> bool:
-    """Whether a part's stone stays in the resin: the chosen option asks for it, it is a stone of that option (not an
-    inlay) and the stone policy of its own cut, size and setting allows it (small CZ and thin settings do not)."""
-    if not (option or {}).get("cast_in_place") or stone.material != "diamond":
-        return False
+def order_part_stones(piece: Piece, spec, parts: list, stone_type: str, karat: int) -> None:
+    """Gives every stone of the engineered parts, hanging and laid out, what the head's stones get from the stone
+    policy (engine/stone_policy.py): the ordered material, its density and the cast-in-place answer of its own cut, size,
+    setting and colour. The colour is that of the carried reading group of its cut, else of the first carried group.
+    Inlay cells keep their own material."""
     import factory_notes as FN
     import stone_policy as SP
-    cut = FN.POLICY_CUT.get(stone.shape, stone.shape)
-    return SP.construction_rules(option["stone_type"], cut, float(stone.dims[-1]), karat, stone.setting)["cast_in_place"]
+    carried = [spec.stones[i] for i in carried_groups(spec, parts, copies_of(spec))]
+    colours = {g.shape: g.colour for g in carried}
+    other = carried[0].colour if carried else "colourless"
+    delivered = [p for side in piece.sides for p in side.parts] + piece.layout
+    stones = {id(s): s for p in delivered if p.build == "engineered" for s in p.stones}
+    for s in stones.values():
+        if s.material != "diamond":  # an inlay: parts carry their own colour as the material
+            continue
+        colour = SP.COLOUR_ALIASES.get(colours.get(s.shape, other), colours.get(s.shape, other))
+        rules = SP.construction_rules(stone_type, FN.POLICY_CUT.get(s.shape, s.shape), float(s.dims[-1]), karat,
+                                      s.setting, stone_colour=colour)
+        s.material = rules["export_stone"]["material"]
+        s.extra.update(rules["export_stone"]["extra"], colour=colour)
 
 
-def stone_rows(piece: Piece, head_rows: list, option: dict | None, karat: int) -> list:
+def stone_rows(piece: Piece, head_rows: list) -> list:
     """Spec-sheet rows of the whole order: the root's rows (`head_rows`, one copy's) and the stones the engineered
-    parts carry, grouped by cut, size and setting; both counted over every copy. Marks each part stone with its row's
-    cast-in-place answer, so the manifest and the sheet agree."""
+    parts carry (after `order_part_stones`), grouped by what the sheet says of them; both counted over every copy."""
     groups, copies = {}, len(piece.sides)
-    for side in piece.sides:
-        for p in side.parts:
-            for s in p.stones if p.build == "engineered" else ():
-                s.extra["cast_in_place"] = cast_in_place(s, option, karat)
     for p in piece.sides[0].parts:
         for s in p.stones if p.build == "engineered" else ():
-            key = (s.shape, tuple(round(float(v), 3) for v in s.dims), s.setting, s.material, s.extra["cast_in_place"])
+            key = (s.shape, tuple(round(float(v), 3) for v in s.dims), s.setting, s.material,
+                   s.extra.get("colour"), bool(s.extra.get("cast_in_place")))
             groups[key] = groups.get(key, 0) + copies
     return [dict(r, count=r["count"] * copies) for r in head_rows] + [
-        {"role": "side", "shape": shape, "count": n, "size_mm": [L, W], "setting": setting, "material": material,
-         "cast_in_place": cast, "seat": "built with its part (engine/parts.py)"}
-        for (shape, (L, W), setting, material, cast), n in groups.items()]
+        {"role": "side", "shape": shape, "count": n, "size_mm": [dims[0], dims[-1]], "setting": setting,
+         "material": material, "colour": colour, "cast_in_place": cast, "seat": "built with its part (engine/parts.py)"}
+        for (shape, dims, setting, material, colour, cast), n in groups.items()]
 
 
-def attach_to_wear(head: m3d.Manifold, parts: list, spec, karat: int) -> tuple[m3d.Manifold, list, list]:
+def attach_to_wear(head: m3d.Manifold, parts: list, spec, karat: int) -> tuple[m3d.Manifold, list, list, list]:
     """What the piece is worn on when its part graph names no bail or post: the category's own finding
-    (nonring.earring_finding / pendant_bail, as a one-piece job). Returns (head, bought findings placed, bought)."""
+    (nonring.earring_finding / pendant_bail, as a one-piece job). Returns (head, bought findings placed, bought,
+    factory notes)."""
     import earring as E
     import nonring as N
     import pendant as P
@@ -1169,22 +1177,24 @@ def attach_to_wear(head: m3d.Manifold, parts: list, spec, karat: int) -> tuple[m
     worn = any(p.get("parent") == root and (is_bail(p) or p.get("joint") == "post") for p in parts)
     if N.category_of(spec) == "earring":
         if worn:
-            return head, [], []
+            return head, [], [], []
         e = E.make_earring(head, finding=N.earring_finding(spec), pair="copy", karat=karat)
-        return e.left, e.findings[:len(e.findings) // 2], [dict(b, qty=1) for b in e.bought]
+        return e.left, e.findings[:len(e.findings) // 2], [dict(b, qty=1) for b in e.bought], list(e.notes)
     chain = [] if any(p.get("joint") == "chain" for p in parts) else [P.chain_note(karat=karat)]
     if worn:
-        return head, [], chain
+        return head, [], chain, []
     p = P.make_pendant(head, bail=N.pendant_bail(spec), karat=karat)
     return p.metal, [(f.name, f.manifold()) for f in p.findings if not f.cast], \
-        [b for b in p.bought if not b["item"].startswith("chain")] + chain
+        [b for b in p.bought if not b["item"].startswith("chain")] + chain, list(p.notes)
 
 
 def build_from_reading(head: m3d.Manifold, parts: list, spec, karat: int = 18, head_stones: list | None = None) -> Piece:
     """`build_piece` for a customer job: the head from `sculpted_head` (its own stones seated), the reading's part
     graph, and the category's finding when the graph has none. Earrings come out as the pair."""
-    head, placed, bought = attach_to_wear(head, parts, spec, karat)
-    return build_piece(head, parts, karat, head_stones, copies_of(spec), findings=placed, bought=bought)
+    head, placed, bought, notes = attach_to_wear(head, parts, spec, karat)
+    piece = build_piece(head, parts, karat, head_stones, copies_of(spec), findings=placed, bought=bought)
+    piece.sides[0].notes.extend(n for n in notes if n not in piece.sides[0].notes)
+    return piece
 
 
 # The three steps of engine/job.py non_ring_geometry (job.Steps: result, report). An error in any of them stops the job.
@@ -1203,13 +1213,15 @@ def step_sculpted_part(mesh, cp, parts, karat):
     return S.manifold_to_trimesh(head), rep
 
 
-def step_assemble(head, gems, head_rows, parts, spec, stones, karat):
-    """((castings laid out flat, gems in them, stone rows, bought, the hang), report)."""
+def step_assemble(head, gems, head_rows, parts, spec, stone_type, karat):
+    """((castings laid out flat, gems in them, stone rows, bought, the hang), report). spec: the whole reading."""
     k = int(karat.rstrip("k"))
     piece = build_from_reading(S.trimesh_to_manifold(head), parts, spec, k, gems)
-    rows = stone_rows(piece, head_rows, (stones or {}).get("option"), k)
+    order_part_stones(piece, spec, parts, stone_type, k)
+    rows, rep = stone_rows(piece, head_rows), piece.report()
+    report = rep | {"bought": piece.bought, "cast_bodies": rep["bodies"], "stones": rows}
     return (S.manifold_to_trimesh(piece.flat), piece.stones, rows, piece.bought,
-            S.manifold_to_trimesh(piece.hang())), piece.report() | {"bought": piece.bought}
+            S.manifold_to_trimesh(piece.hang())), report
 
 
 def copies_of(spec) -> int:
@@ -1374,7 +1386,7 @@ def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, f
     stones = []
     for d, fr, kind in st.stones:
         n = fr[:3, 2]
-        stones.append(Stone("round", (float(d),), tuple(fr[:3, 3] + n * S.girdle_height(d, kind)), tuple(n), "pave"))
+        stones.append(Stone("round", (float(d),), tuple(fr[:3, 3] + n * S.girdle_level("round", d, kind=kind)), tuple(n), "pave"))
     rep = dict(st.meta.get("report", {}), chips_dropped=chips, stones=len(stones), faces=paved.num_tri(),
                decimated=str(dec.get("decimated", False)))
     return paved, stones, rep
@@ -1485,7 +1497,7 @@ def face_features(man: m3d.Manifold, features: list, karat: int = 18, pave_stone
             out["bases"].append(S.place(rim, seat))
             out["cutters"].append(S.place(S.fancy_seat_cutter(shape, L, W, pav + 0.5, S.RULES["hole_ratio"],
                                                              clearance=2.0), seat))
-            girdle = seat[:3, 3] + n * zg
+            girdle = seat[:3, 3] + n * S.girdle_level(shape, W)
             out["stones"].append(Stone(shape, (L, W), tuple(girdle), tuple(n), "bezel", tuple(frame[:3, 0]),
                                        f.get("stone_type", "diamond")))
         elif f["kind"] == "inlay":

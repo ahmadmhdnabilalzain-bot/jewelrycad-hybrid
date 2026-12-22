@@ -144,6 +144,15 @@ def started_path(meta):
     return meta.with_name(meta.name.removesuffix('.task.json') + '.started.json')
 
 
+def paid_records(folder):
+    """One record for every paid request of a folder: its task file, or its .started.json while nobody knows whether
+    Tripo charged for it (it has no credits_consumed: a credit cap counts it at its estimate)."""
+    folder = Path(folder)
+    return sorted([*folder.glob('*.task.json'),
+                   *(p for p in folder.glob('*.started.json')
+                     if not p.with_name(p.name.removesuffix('.started.json') + '.task.json').exists())])
+
+
 def find_started(base, hdr, record, ask=None):
     """Tasks of this key created around the request in `record`. The history lists successful tasks only, some
     30 minutes after they end (developers.tripo3d.ai, account usage history, read 2026-12-22)."""

@@ -296,7 +296,8 @@ def measure(mesh: trimesh.Trimesh, ring: bool | None = None, seed: int = 0, part
 
 def house_level(m: dict, house: dict = HOUSE, castability: str | None = None) -> dict:
     """Grade measured metrics against the house bar: {metric: {value, bar, ok}} and `passed` (every graded metric
-    that could be measured is at the bar; an unmeasurable one, e.g. no beads on a plain band, is not graded).
+    that could be measured is at the bar; an unmeasurable one, e.g. no beads on a plain band, is not graded; None when
+    nothing at all was measured: nobody looked).
     castability: the piece's engine/castability.py verdict when known; FAIL fails the bar (not a castable solid)."""
     rows = {}
     if castability is not None:
@@ -307,7 +308,7 @@ def house_level(m: dict, house: dict = HOUSE, castability: str | None = None) ->
             continue
         ok = v >= bar if k in HIGHER_IS_BETTER else v <= bar
         rows[k] = {"value": v, "bar": bar, "ok": bool(ok)}
-    return {"metrics": rows, "passed": all(r["ok"] for r in rows.values()),
+    return {"metrics": rows, "passed": all(r["ok"] for r in rows.values()) if rows else None,
             "failing": [k for k, r in rows.items() if not r["ok"]]}
 
 

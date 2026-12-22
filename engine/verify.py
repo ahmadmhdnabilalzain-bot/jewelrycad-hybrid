@@ -225,7 +225,7 @@ def read_stones(v: JobView):
 
 def cast_bodies(v: JobView) -> int | None:
     """The solids this delivery holds on purpose: what its builder declared, else the category's (None: undeclared)."""
-    declared = [r['cast_bodies'] for r in map(v.step_report, ('findings', 'cad_build')) if r and r.get('cast_bodies')]
+    declared = [r['cast_bodies'] for r in map(v.step_report, ('findings', 'assemble', 'cad_build')) if r and r.get('cast_bodies')]
     return declared[0] if declared else CAST_BODIES.get(v.category)
 
 
@@ -246,8 +246,13 @@ def expected_delivery(v: JobView):
         open_shank=bool(sh.get('open')) or S.STYLE_FAMILY.get(sh.get('style')) in OPEN_FAMILIES)
 
 
+def delivered_stone_rows(v: JobView) -> list | None:
+    """The stone rows of the whole order: a jointed piece's assembly adds its parts' stones to the seats step's."""
+    return (v.step_report('assemble') or v.step_report('seats') or {}).get('stones')
+
+
 def stones_cast_in_place(v: JobView) -> bool | None:
-    rows = (v.step_report('seats') or {}).get('stones')
+    rows = delivered_stone_rows(v)
     return any(r.get('cast_in_place') for r in rows) if rows else (v.step_report('stone_options') or {}).get('cast_in_place')
 
 
@@ -553,7 +558,7 @@ def stone_rows_answer(v: JobView):
         return cad_stone_seats(v)
     seats = v.step(name='seats')
     stones = v.step_report('stone_options')
-    rows = (seats or {}).get('report', {}).get('stones') if isinstance((seats or {}).get('report'), dict) else None
+    rows = delivered_stone_rows(v)
     if seats is None or seats.get('status') == 'skipped':
         if stones is None and (v.step('stone_options') or {}).get('status') == 'skipped':
             return PASS, 'no stones in the design', {'stones': 0}

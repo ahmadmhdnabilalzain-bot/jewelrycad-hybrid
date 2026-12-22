@@ -1076,5 +1076,6 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
         rep["gate_metrics"] = gate_metrics(mesh, m, ring, cb, ca)
     rep["faces_out"] = len(m.faces)
     rep["seconds"] = round(time.time() - t0, 1)
-    house = rep.get("grade_after", {}).get("house_level", True)
-    return m, rep | {"applied": True, "verdict": "pass" if house else "warn"}
+    house = rep.get("grade_after", {}).get("house_level")  # None: not measured, which is no claim about the finish
+    rep |= {"graded": house is not None} | ({} if house is not None else {"note": "the finish was not measured"})
+    return m, rep | {"applied": True, "verdict": "warn" if house is False else "pass"}
