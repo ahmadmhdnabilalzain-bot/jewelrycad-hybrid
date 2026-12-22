@@ -22,7 +22,9 @@ INTERVAL_SECONDS = {'commons.wikimedia.org': 10.0, 'upload.wikimedia.org': 10.0}
 DEFAULT_INTERVAL_SECONDS = 1.0
 RETRIES = 3
 LONGEST_WAIT_SECONDS = 120.0
-COMMONS_THUMB_WIDTH = 1280  # one of the standard widths (wikitech.wikimedia.org/wiki/Robot_policy)
+# A standard thumbnail width (wikitech.wikimedia.org/wiki/Robot_policy). Smaller originals have no thumbnail, and
+# upload.wikimedia.org throttles a client without contact details that asks for originals: they are left out.
+COMMONS_THUMB_WIDTH = 960
 PICTURES = ('.jpg', '.jpeg', '.png', '.webp')
 IMAGES_PER_OBJECT = 2  # the main view and one more (often the side): only one of them can enter the bank
 
@@ -158,13 +160,15 @@ def commons(http: Http, query: str, limit: int, skip: int = 0) -> list[Candidate
         pick = {'generator': 'search', 'gsrnamespace': 6, 'gsrsearch': f'{query} filetype:bitmap',
                 'gsrlimit': min(limit, 50), 'gsroffset': skip}
     found = http.json('https://commons.wikimedia.org/w/api.php', pick | {
-        'action': 'query', 'format': 'json', 'maxlag': 5, 'prop': 'imageinfo', 'iiprop': 'url|extmetadata',
+        'action': 'query', 'format': 'json', 'maxlag': 5, 'prop': 'imageinfo', 'iiprop': 'url|size|extmetadata',
         'iiurlwidth': COMMONS_THUMB_WIDTH})
     if 'error' in found:
         raise SourceError(f'commons search {query!r}: {found["error"].get("info")}')
     out: list[Candidate] = []
     for page in (found.get('query') or {}).get('pages', {}).values():
         info = (page.get('imageinfo') or [{}])[0]
+        if info.get('width', 0) <= COMMONS_THUMB_WIDTH:
+            continue
         if not urlsplit(info.get('url', '')).path.lower().endswith(PICTURES):  # Commons adds a query to the address
             continue
         meta = {key: value.get('value', '') for key, value in info.get('extmetadata', {}).items()}
@@ -173,7 +177,7 @@ def commons(http: Http, query: str, limit: int, skip: int = 0) -> list[Candidate
         if not licence_allowed(licence) or (licence.lower().startswith('cc by') and not credit):
             continue
         out.append(Candidate(f'commons:{page["pageid"]}:0', 'commons', info['descriptionurl'],
-                             info.get('thumburl') or info['url'], licence, credit, page['title'],
+                             info['thumburl'], licence, credit, page['title'],
                              _plain(meta.get('ImageDescription', ''))[:200]))
     return out
 

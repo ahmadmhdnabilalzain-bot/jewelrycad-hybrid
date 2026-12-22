@@ -58,7 +58,7 @@ class Listing:
     """Answers one Commons listing."""
     def __init__(self, *files):
         self.pages = {str(n): {'pageid': n, 'title': url, 'imageinfo': [{
-            'url': url, 'descriptionurl': f'https://commons.wikimedia.org/{n}',
+            'url': url, 'width': 800 if 'small' in url else 4000, 'thumburl': url, 'descriptionurl': f'https://commons.wikimedia.org/{n}',
             'extmetadata': {'LicenseShortName': {'value': licence}, 'Artist': {'value': '<a>A. Maker</a>'}}}]}
             for n, (url, licence) in enumerate(files)}
 
@@ -67,7 +67,7 @@ class Listing:
 
 
 def test_commons_keeps_reusable_pictures_only():
-    found = S.commons(Listing(('https://u/ring.jpg?utm_source=x', 'CC BY 2.0'), ('https://u/film.ogv', 'CC0'),
+    found = S.commons(Listing(('https://u/ring.jpg?utm_source=x', 'CC BY 2.0'), ('https://u/film.ogv', 'CC0'), ('https://u/small.jpg', 'CC0'),
                               ('https://u/other.jpg', 'CC BY-SA 4.0')), 'Category:Gold rings', 10)
     assert [(c.title, c.credit) for c in found] == [('https://u/ring.jpg?utm_source=x', 'A. Maker')]
 
