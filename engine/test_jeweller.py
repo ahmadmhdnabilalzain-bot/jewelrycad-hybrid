@@ -260,6 +260,8 @@ def test_the_checker_rebuilds_and_measures_for_itself():
             assert stl.parts[-3:-1] == ('try_4', 'standard') and stl.name.startswith('___x'), stl
             assert not (stl.parents[1] / 'packed').exists()
             assert rep['measured']['weight']['total_g'] == rep['measured']['grams'] > 1
+            page = (stl.parents[1] / 'FACTORY.md').read_text()
+            assert '| standard | **' in page and 'Can make it: ' in page and 'None' not in page, page
             assert rep['lightweight'] or rep['lightweight_reason'], 'the second version, or why there is none'
     finally:
         look.beside_photo = real

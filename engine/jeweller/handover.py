@@ -29,6 +29,8 @@ from bench.camera import Camera
 from bench.piece import Piece
 from cad.bracelets import model
 
+from . import factory
+
 MAX_FACES = 12_000_000
 
 
@@ -118,13 +120,13 @@ class Handover:
         self.tries += 1
         out = self.out / f'try_{self.tries}'
         out.mkdir(parents=True)
-        rep = self.check(out)
+        rep = self.check(out, notes)
         rep |= {'folder': str(out), 'notes_for_the_factory': notes}
         shutil.copy(self.workshop.folder / 'build.py', out / 'build.py')
         (out / 'handover.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
         return rep
 
-    def check(self, out: Path) -> dict:
+    def check(self, out: Path, notes: str) -> dict:
         def no(*reasons, **more):
             return {'accepted': False, 'reasons': list(reasons), **more}
         packed = out / 'packed'
@@ -165,6 +167,7 @@ class Handover:
         # the second version last, it takes minutes: the look is the same, so the judgement holds for it
         light, why_not = versions.lightweight(piece, rep, out)
         more['lightweight'] = {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None
+        (out / 'FACTORY.md').write_text(factory.page(piece.order, rep, light, why_not, notes), encoding='utf-8')
         return {'accepted': True, 'reasons': [], 'verdict': verdict, 'lightweight_reason': why_not, **more}
 
 
