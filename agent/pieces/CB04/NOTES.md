@@ -23,7 +23,7 @@ eyes, carve cut lines read from the photo (`bench.chase`, with stones, plaques a
 back over a smoothed distance field, `clay.finish`, seat the stones.
 
 ## State
-Sign-off of this build not yet finished: no `sign_off.json`, no lightweight version. Two blind judges of earlier builds
+Standard version: castable, no failing check, 27.3 g as cast in 18k (`sign_off.json`). Lightweight: not yet decided. Two blind judges of earlier builds
 answered "not the same piece": plaques too sparse and narrow, lower lion's cheek, muzzle and mane read melted.
 
 ## Traps met
