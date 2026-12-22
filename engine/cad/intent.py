@@ -2292,7 +2292,7 @@ def ring_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, kar
     flowers = {s.group for s in ms if s.part.startswith("flower_")}  # a read petal is a line of stones (PETAL_LINE_STONES)
     corrected.update({i: sum(s.group == i for s in ms) for i in flowers})
     it.counts = coverage.counts(spec, stones, corrected)
-    it.missing = coverage.gaps(spec, els, it.counts)
+    it.missing = coverage.gaps(spec, els, it.counts, stones)
     it.archetype = arch
     motif_outlines(it, spec, report)
     complete_sides(it, spec, report)

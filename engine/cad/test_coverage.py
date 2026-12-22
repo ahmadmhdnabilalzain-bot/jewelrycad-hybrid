@@ -61,6 +61,11 @@ def test_shapes_with_no_builder_are_named():
         assert any(words in m["what"] for m in it.missing), (key, it.missing)
 
 
+def test_two_fields_on_one_strip_of_band_are_a_gap():
+    it = I.design_intent(D.from_dict(READINGS["mermaid"]["spec"]), id_mm=ID)
+    assert any(m["key"] == "stones[2]" and "on top of stones[1]" in m["why"] for m in it.missing), it.missing
+
+
 def test_a_figure_and_a_centre_stone_are_both_kept():
     it = I.design_intent(D.from_dict(READINGS["mermaid"]["spec"]), id_mm=ID)
     assert {"centre_setting", "motif"} <= {e.name for e in it.elements}, [e.name for e in it.elements]
