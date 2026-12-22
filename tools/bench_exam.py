@@ -138,11 +138,11 @@ def rebuild(folder: Path, photo: Path, out: Path, guard: Guard, save) -> None:
         raise TypeError(f'build(photo) returned {type(piece).__name__}, not bench.piece.Piece')
     if piece.photo_stones is None:
         raise ValueError('photo_stones is None: the stones counted on the photo are required ([] for none)')
-    std = versions.standard(piece, out / 'rerun')
+    std = versions.standard(piece, out / 'rerun', photo)
     save({'rerun': {k: std[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight')} | {
         'order_kind': piece.order.kind, 'bangle': piece.order.bangle, 'machines': std.get('machines'),
         'stone_plan': std.get('stone_plan')}})
-    light, reason = versions.lightweight(piece, std, out / 'rerun')
+    light, reason = versions.lightweight(piece, std, out / 'rerun', photo=photo)
     save({'lightweight': light['weight'] if light else None, 'lightweight_reason': reason})
     save(draw_sheet(piece, photo, out / 'sheet'))
 

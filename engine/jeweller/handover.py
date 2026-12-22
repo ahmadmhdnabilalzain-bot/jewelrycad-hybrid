@@ -171,7 +171,7 @@ class Handover:
         if wrong:
             return no(*wrong)
         try:
-            rep = versions.standard(piece, out)
+            rep = versions.standard(piece, out, self.photo)
         except Exception as e:  # noqa: BLE001 - geometry no check can measure is a failed piece, not a failed job
             (out / 'error.txt').write_text(traceback.format_exc(), encoding='utf-8')
             return no(f'the standard could not be measured on this geometry: {type(e).__name__}: {e}')
@@ -192,7 +192,7 @@ class Handover:
                         for d in verdict['differences']), f'workmanship: {verdict["workmanship"]}',
                       verdict=verdict, **more)
         # the second version last, it takes minutes: the look is the same, so the judgement holds for it
-        light, why_not = versions.lightweight(piece, rep, out)
+        light, why_not = versions.lightweight(piece, rep, out, photo=self.photo)
         more['lightweight'] = {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None
         (out / 'FACTORY.md').write_text(factory.page(piece, rep, light, why_not, notes), encoding='utf-8')
         return {'accepted': True, 'reasons': [], 'verdict': verdict, 'lightweight_reason': why_not, **more}
