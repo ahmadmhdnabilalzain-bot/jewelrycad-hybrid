@@ -1,0 +1,14 @@
+SAME | main | ring type and face outline | round, flat-topped signet face set at the top of the ring | same round flat signet face, same place and size (perhaps a touch rounder)
+SAME | minor | plain flat rim and field | smooth flat metal between the cut motifs with a narrow plain margin at the circle's edge | same smooth flat field and margin
+WEAK | main | central scrollwork | long flowing S-stems running from lower left to upper middle of the face, ending in tight hooked curls | same swirl of S-stems and curls, but smoother and more like a plain pinwheel, with thinner tips and less branching off the stems
+WRONG | main | upper-left and left foliage | leaves with stepped, pointed, serrated outlines (several small points along each leaf) from about 9 to 11 o'clock | small separate crescents, slivers and blunt blobs; the pointed leaf edges are largely gone and the leaves do not read
+WRONG | main | lower-centre bud motif | a clear pointed, fleur-like bud at about 6 o'clock of the centre, stepped on its sides, with a curl on each side | a small ragged shape with curls around it; no readable pointed bud
+WRONG | main | right and lower-right foliage | curled leaves with notched edges, including a stepped leaf low on the right (about 4 to 5 o'clock) and another near 2 to 3 o'clock | long, plain, near-parallel arcs sweeping diagonally across the lower right, with small chips between them; the notched leaves are not there
+WEAK | minor | small cuts around the perimeter | crisp crescent and triangular openings following the circle | similar slivers, but several are tiny flecks or specks, especially at the top edge and right side
+WEAK | minor | cut depth and crispness | deep, clean, vertical walls with sharp edges to every motif | depth reads well, but edges are wavy and faceted, with stray nicks and chips inside the field
+WEAK | main | shoulders | broad smooth shoulders widening evenly into the face; upper left is one continuous rounded curve | broad smooth shoulders, but the upper left has a knob-like bulge with a kink where it meets the face
+SAME | main | band and lower outline | plain polished band, narrowing toward the bottom, with softly squared lower corners | same plain band, taper and squared corners
+SAME | minor | inside-of-band grooves | narrow pointed slit or groove inside the band at the left (and lower right) | the pointed groove inside the left side is there in the same place; the lower-right one is hard to see
+WORST: redraw the face motifs outside the central stems (upper left, lower-centre bud, right and lower right) by tracing the photo, so that each leaf has its stepped, pointed outline and the bud reads as a bud, in place of the plain arcs and loose chips.
+
+Note: the dashed curved lines over the photo look like a watermark or overlay, not part of the piece, so I did not grade them. I only read card4.md and pictures A, B and C.

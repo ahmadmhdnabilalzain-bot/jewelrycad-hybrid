@@ -63,9 +63,11 @@ from scipy.spatial import cKDTree
 try:  # engine/ on sys.path (CI runs tests from engine/) or the package layout
     import judge as _judge
     import karat as _karat
+    import rays
 except ImportError:  # pragma: no cover
     from . import judge as _judge
     from . import karat as _karat
+    from . import rays
 
 KARATS = ("18k", "21k", "22k", "14k")
 
@@ -179,8 +181,7 @@ def detect_frame(mesh: trimesh.Trimesh, category: str | None = None, back: np.nd
     return Frame("flat", c, np.asarray(back, float) / np.linalg.norm(back))
 
 
-def classify_faces(mesh: trimesh.Trimesh, frame: Frame, man: m3d.Manifold | None = None
-                   ) -> tuple[np.ndarray, np.ndarray]:
+def classify_faces(mesh: trimesh.Trimesh, frame: Frame) -> tuple[np.ndarray, np.ndarray]:
     """(concealed, side) boolean masks per face. Everything not concealed is visible and keeps its wall.
 
     Ring: a face touches the finger when it faces the axis within `bore_tol` of the bore. A deeper inward face
@@ -204,12 +205,8 @@ def classify_faces(mesh: trimesh.Trimesh, frame: Frame, man: m3d.Manifold | None
         concealed = facing & (r < r_bin[b] + RULES["bore_tol"])
         deep = np.flatnonzero(facing & ~concealed & (r < frame.radius + RULES["max_back_depth"]))
         if len(deep):
-            man = man or as_manifold(mesh)
-            L = float(np.ptp(mesh.bounds, axis=0).max())
-            start = c[deep] + 0.02 * n[deep]
-            ax = frame.axis
-            hidden = [bool(man.ray_cast(p, p + L * ax)) and bool(man.ray_cast(p, p - L * ax)) for p in start]
-            concealed[deep[np.asarray(hidden)]] = True
+            above, below = rays.metal_along(mesh, c[deep] + 0.02 * n[deep], frame.axis)
+            concealed[deep[above & below]] = True
         side = np.abs(n @ frame.axis) > RULES["side_dot"]
     else:
         d = n @ frame.axis
@@ -313,7 +310,7 @@ def _edt_to(points: np.ndarray, origin, pitch, shape) -> np.ndarray:
 
 def prepare(mesh, category: str | None = None, frame: Frame | None = None, pitch: float | None = None,
             back=None, classify=None) -> Field:
-    """classify: (trimesh, frame, manifold) -> (concealed, side) in place of `classify_faces` (complex_seats'
+    """classify: (trimesh, frame) -> (concealed, side) in place of `classify_faces` (complex_seats'
     core scoop: a bangle's wrist side seen along the radius)."""
     man = as_manifold(mesh)
     tm = to_trimesh(man)
@@ -327,7 +324,7 @@ def prepare(mesh, category: str | None = None, frame: Frame | None = None, pitch
     origin = lo - pad
     shape = tuple(int(x) for x in np.ceil((hi - lo + 2 * pad) / pitch) + 1)
     inside = _rasterize(man, origin, pitch, shape)
-    concealed, side = (classify or classify_faces)(tm, frame, man)
+    concealed, side = (classify or classify_faces)(tm, frame)
     tri = tm.triangles
     sp = pitch * 0.5
     p_top = _surface_points(tri[~concealed & ~side], sp)
