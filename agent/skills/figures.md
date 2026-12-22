@@ -96,4 +96,8 @@ Mistakes already made:
 - A lip, brow or jaw edited out of a torn sketch stays torn. Build it as a form in the field (a wall ruled between two
   traced edges, a fine wire along the lip) and finish the metal again; patches cut into the finished metal leave seams.
 
+- An eye plate reads as a plate only with an edge: `clay.press(clay, patch(clay, cam, outline, soft=.07), -0.12)`, then mirror
+  that half (`clay.mirror` centres its ball on the plane: make it reach the far plate). Without the step it melted into the brow.
+- Readers count stones badly in shine. Trace both halves of a mirrored field and lay one on the other: agreement proves the rows.
+
 Not solved: the soft swelling of a real muzzle and lids round the eye. A 4 mm head at a step of 0.045 mm has no room for lids.
