@@ -4,7 +4,7 @@ Iran, first half of the 11th century. Gold; filigree and granulation. Harris Bri
 Access). Pictures: `primaryImage` and `additionalImages` of
 https://collectionapi.metmuseum.org/public/collection/v1/objects/451447
 
-**Work in progress (2026-12-22, about 20:10 UTC): not signed off. Judged once, on an earlier shape: not yet the same piece.**
+**Done, 2026-12-22: standard version castable, judged the same piece (round 3, 3 of 3). No lightweight version.**
 
 - Four castings: two halves and two removable pins.
 - Coarser than the original (estimates from the photos): granules 0.49 for about 0.42 mm (0.45 for 0.36 on the rear pin),
@@ -25,23 +25,27 @@ Judge pictures: `bench.judging.pack(photo, build.build(photo), folder)`; rules i
 40 minutes, peak 13.9 GB. Printers: Solidscape S300, MJP 2500W, FlashForge WJ530 (wax; no resin printer). Casters: 7 of 10.
 Notes on the sheet: 15 thin patches under the engine floor, 22 masses need their own feeder, smallest gap 0.28 mm (rule
 0.3). Judge round 3 (3 of 3) is recorded in sign_off.json. Run on the castings saved from these scripts. sheet.jpg is the
-judged picture A. Open: the lightweight version, or the tool's reason why none is safe.
+judged picture A.
+
+**Lightweight, 2026-12-22 21:57 UTC: none.** The tool's reason: "no lighter safe option than recommended". The halves are
+already hollow with 0.8 mm walls; the front pin is solid. 6 minutes, peak 7.6 GB.
+
+**How it was run.** Both steps used the castings saved from these scripts, each in its own process. The one command under
+"Run it" has not been run from start to end on this shape; it would need at least the sign-off's 13.9 GB.
 
 **Judge round 3, 2026-12-22: 3 of 3 "same piece" (passes), on the shape with the rear collar overlap fixed.** It replaces
 round 2 for this shape. No element WRONG, MISSING or EXTRA. WEAK in several readings: dome ribs are flat dotted bands
 without raised wire edges, dome rims fine and faint, groove wires smooth, cups read as rings, pin ornament shallow.
-Open: sign-off of this shape, lightweight step, then `bench.judging.record` of round 3.
 
 **Judge round 2, 2026-12-22: 2 of 3 "same piece" (passes; `agent/JUDGE.md`).** Readers: fresh agent sessions by hand, same
 camera and card as round 1. The one "no" graded the domes' openwork ribs WRONG (flat cross-hatched strips, not separate
 beaded and twisted wires round clean teardrop openings). WEAK in several readings: dome rims narrow and faint, ornament on
 the pin shallow, groove wires faint, corner cups read as thick rings. These readings hold only for this shape: a geometry
-change after them needs a new judging. Open now: the sign-off of this shape, then the lightweight step.
+change after them needs a new judging.
 
-**Last full sign-off (standard).** One failing line: `bangle.inside` 250.42 mm against an order of 256.397 (the bare hoop's
+**Sign-off of the round 1 shape: failed.** One failing line: `bangle.inside` 250.42 mm against an order of 256.397 (the bare hoop's
 ellipse). The order now says 250.4, read off the metal (`INSIDE_MM`), so that line only guards against later changes. 3 wax
-printers and 7 casters said yes; 303.4 g in 18k. No run has passed since, and the lightweight step has not run.
-The sign-off alone peaked at 13.5 GB and took 32 minutes before base fca4d8e.
+printers and 7 casters said yes; 303.4 g in 18k; 13.5 GB, 32 minutes.
 
 **Judge round 1, 2026-12-22: 1 of 3 (2 needed). No main element WRONG, MISSING or EXTRA.** Readers named:
 
@@ -77,8 +81,6 @@ scripts are not the same bytes: round 2 does not carry over (judged digest d8c9a
 
 **Judge round 3, 2026-12-22: 3 of 3, passed.** No geometry changes from here, or the verdict lapses.
 
-**Running, 2026-12-22 from about 21:10 UTC:** the sign-off with that fix, then the lightweight version.
-
 **Tried, and what it showed**
 
 - hinge clearance 0.15: the knuckle bores read the pin's thickness, 28 feeders on one part (limit 16). 0.3: 8 or 9.
@@ -95,5 +97,5 @@ scripts are not the same bytes: round 2 does not carry over (judged digest d8c9a
 - cups with flat floors read as trays, and turned less than about 30 degrees up they read as rings: the lens looks 43
   degrees down on the panel.
 
-**Not proven.** Castability of the current edits; the lightweight version; `met451447` is not in
+**Not proven.** A real print or cast; `inside` against a museum figure (none is given); `met451447` is not in
 `analysis/proof_plan/sets/known.yaml` (not this brief's file).
