@@ -15,7 +15,9 @@ What is measured, and the verify check each result counts under (Result.group):
                   voids             sealed hollows (trapped resin, weight that is not there)
                   overlap           metal covered twice by overlapping shells, or a shell turned inside out
                   3dm.*             the 3DM's metal is the STL's: volume, bounding box, bodies
-    ring_id       ring.size         largest circle that fits through the hole over the full width, against the order
+    ring_id       ring.size         largest circle that fits through the hole over the full width, against the order;
+                                    a two-finger ring (Expected.second_diameter_mm) has each of its two holes measured,
+                                    and its band checks too (`.finger2` names the second, the +X one)
     castability   band.closed       metal at every angle round the finger (an open shank must be declared)
                   band.thickness    the band's radial thickness at every degree: the thinnest place, not a median
                   band.width        the band's width there, at half its thickness
@@ -39,7 +41,7 @@ import re
 import sys
 import time
 import zlib
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
@@ -103,6 +105,7 @@ class Expected:
     volume_mm3: float | None = None              # the builder's intended volume, when it has one
     declared_voids_mm3: list[float] = field(default_factory=list)
     open_shank: bool = False
+    second_diameter_mm: float | None = None      # a two-finger ring: the +X finger's ID (inner_diameter_mm: the -X one)
     cast_in_place: bool | None = None            # stones cast with the metal; None = as the manifest marks them
     scale: float = 1.0                           # shrink factor written into the STL
     bangle: bool = False                         # a rigid bracelet: its inside size is measured on the metal
@@ -354,10 +357,10 @@ def _inner_wall(grid: MR.RadialGrid) -> np.ndarray:
     return np.column_stack([r * np.cos(grid.theta), r * np.sin(grid.theta)])[ok]
 
 
-def measure_band(metal: trimesh.Trimesh) -> Band | None:
-    """None when there is no finger hole on the +Y axis."""
+def measure_band(metal: trimesh.Trimesh, start=(0.0, 0.0)) -> Band | None:
+    """The finger hole round `start` (x, z) and its band. None when there is no finger hole on the +Y axis there."""
     tri = np.asarray(metal.triangles, float)
-    centre = np.zeros(2)
+    centre = np.asarray(start, float)
     for deg in (2.0, RAY_DEG):      # find the hole's middle, then measure from there
         grid = MR.radial(tri - [centre[0], 0.0, centre[1]], math.radians(deg), RAY_STEP_MM)
         wall = _inner_wall(grid)
@@ -367,7 +370,7 @@ def measure_band(metal: trimesh.Trimesh) -> Band | None:
         if hole is None:
             return None
         if deg != RAY_DEG:
-            centre = np.asarray(hole[0], float)
+            centre = centre + np.asarray(hole[0], float)
     ray, start, end = grid.crossings.runs()
     near = start <= hole[1] + BAND_REACH_MM
     t = np.zeros(grid.shape)
@@ -375,8 +378,46 @@ def measure_band(metal: trimesh.Trimesh) -> Band | None:
     return Band(2 * float(hole[1]), centre + hole[0], grid.theta, t, grid.y)
 
 
+def finger_holes(metal: trimesh.Trimesh) -> list[np.ndarray]:
+    """The middle (x, z) of every finger-sized hole through the metal's section at y = 0, from -X to +X."""
+    man = E._manifold(metal)
+    if man.status() != E.manifold3d.Error.NoError:
+        return []
+    out = []
+    for loop in man.rotate([90.0, 0.0, 0.0]).slice(0.0).to_polygons():  # turned: x stays, y becomes -z
+        p = np.asarray(loop, float) * [1.0, -1.0]
+        area = 0.5 * np.sum(p[:, 0] * np.roll(p[:, 1], -1) - p[:, 1] * np.roll(p[:, 0], -1))
+        if area > 0 and len(p) >= 3:            # mirrored by the turn: a hole's loop runs counter-clockwise here
+            hole = S._mic_2d(p, start=p.mean(0))
+            if hole is not None and 2 * hole[1] >= S.RING_ID_RANGE[0]:
+                out.append(np.asarray(hole[0], float))
+    return sorted(out, key=lambda c: c[0])
+
+
+def check_two_fingers(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
+    """A two-finger ring: exactly two finger holes, each at its ordered size with its own band round it."""
+    if expected.inner_diameter_mm is None:
+        return [not_measured('ring.size', 'ring_id', 'the order has no inner diameter for the first finger')]
+    holes = finger_holes(metal)
+    count = Result('ring.holes', 'ring_id', PASS if len(holes) == 2 else FAIL, len(holes), 2, 'finger holes',
+                   'the order: a two-finger ring')
+    if len(holes) != 2:
+        return [count]
+    out = [count]
+    for hole, target, tag in zip(holes, (expected.inner_diameter_mm, expected.second_diameter_mm), ('', '.finger2')):
+        band = measure_band(metal, hole)
+        if band is None:
+            out.append(not_measured('ring.size' + tag, 'ring_id', f'no finger hole at x = {hole[0]:.2f}'))
+            continue
+        for r in [_ring_size(band, replace(expected, inner_diameter_mm=target)), *_band_section(band, expected)]:
+            out.append(replace(r, name=r.name + tag))
+    return out
+
+
 def check_band(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
     """Ring size, and the band's thinnest and narrowest place over the full 360 degrees."""
+    if expected.second_diameter_mm is not None:
+        return check_two_fingers(metal, expected)
     band = measure_band(metal)
     if band is None:
         why = 'no finger hole on the +Y axis'
