@@ -223,9 +223,12 @@ def read_stones(v: JobView):
             for g in groups]
 
 
+BODY_STEPS = ('findings', 'cad_build')  # the steps that build the castings and declare how many there are
+
+
 def cast_bodies(v: JobView) -> int | None:
     """The solids this delivery holds on purpose: what its builder declared, else the category's (None: undeclared)."""
-    declared = [r['cast_bodies'] for r in map(v.step_report, ('findings', 'cad_build')) if r and r.get('cast_bodies')]
+    declared = [r['cast_bodies'] for r in map(v.step_report, BODY_STEPS) if r and r.get('cast_bodies')]
     return declared[0] if declared else CAST_BODIES.get(v.category)
 
 

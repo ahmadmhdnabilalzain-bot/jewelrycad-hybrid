@@ -1358,6 +1358,12 @@ def sheet_warnings(metal_note, cast, rec) -> list:
     return texts + [FN.plain_warning(w) for w in (rec.warnings if rec is not None else [])]
 
 
+def cast_bodies(steps) -> int:
+    """The separate castings of this order, as its builder declared them (verify.cast_bodies expects the same)."""
+    V = _need('verify', '#137')
+    return next((n for step in V.BODY_STEPS for n in [last_report(steps, step).get('cast_bodies')] if n), 1)
+
+
 def handwork(steps) -> list:
     """What the factory finishes by hand after casting: the notes of every step that leaves something to it."""
     FN = _need('factory_notes', 'main')
@@ -1816,11 +1822,13 @@ def step_trim(mesh, hull):
 
 def step_findings(mesh, spec, rec, karat):
     """The Phase 4 builder of the category: a pendant's bail, an earring's eye or post seat and the pair, a
-    bracelet's bought chain and clasp (engine/pendant.py, earring.py, bracelet.py via engine/nonring.py)."""
+    bracelet's bought chain and clasp (engine/pendant.py, earring.py, bracelet.py via engine/nonring.py).
+    Returns (metal, bought findings, the AI form in that metal: the skin the finish polishes, on both earrings)."""
     N, S = _need('nonring', '#208'), _need('seats', 'main')
-    metal, bought, rep = N.build(S.trimesh_to_manifold(mesh), spec, int(karat.rstrip('k')), rec)
+    metal, bought, rep, form = N.build(S.trimesh_to_manifold(mesh), spec, int(karat.rstrip('k')), rec)
     pair = spec.piece.category == 'earring'
-    return (S.manifold_to_trimesh(metal), bought), rep | {'bought': bought, 'cast_bodies': 2 if pair else 1}
+    return ((S.manifold_to_trimesh(metal), bought, S.manifold_to_trimesh(form) if pair else mesh),
+            rep | {'bought': bought, 'cast_bodies': 2 if pair else 1})
 
 
 LINE_CLASP_BODIES = 2  # bracelet.line_bracelet's layout: the links, then the clasp's box and its tongue
@@ -1849,8 +1857,7 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
         mesh = keep('trim', steps.run('trim', step_trim, mesh, cp.hull, module_name='nonring'))
         mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, False, required=False,
                                           module_name='symmetry') or mesh)
-        ai_form = mesh
-        mesh, bought = steps.run('findings', step_findings, mesh, spec, rec, karat, module_name='nonring')
+        mesh, bought, ai_form = steps.run('findings', step_findings, mesh, spec, rec, karat, module_name='nonring')
         keep('findings', mesh)
     mesh, gems, rows, _centre, seat_settings, _rec = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
                                                                      cut_seats, karat, ring_size, pre)
@@ -2351,12 +2358,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                                 required=False, module_name='render')
         weights = grams[karat] if grams else None
         metal, metal_note = metal_key(karat, colour)
-        findings = next((r['report'] for r in steps.records
-                         if r['step'] == 'findings' and isinstance(r['report'], dict)), {})
         FN, k = _need('factory_notes', 'main'), int(karat.rstrip('k'))
         casting = FN.casting_of_rows(stone_rows, stone_type, k, colour)  # a block of its own on the sheet
         meta = {'design': design, 'metal': metal, 'inner_diameter_mm': target_id,
-                'cast_bodies': findings.get('cast_bodies', 1),
+                'cast_bodies': cast_bodies(steps),
                 # the canonical frame (pipeline.canonicalise): the finger hole is on +Y through the origin;
                 # a non-ring piece has none
                 'finger_hole': None if non_ring else {'id_mm': target_id, 'center': (0.0, 0.0, 0.0),

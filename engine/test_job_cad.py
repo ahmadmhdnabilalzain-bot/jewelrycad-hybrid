@@ -171,6 +171,18 @@ import render as _R  # noqa: E402
 assert _R.gem_key('peach_cz') == 'peach_cz'
 print('gem colours: OK')
 
+# the castings of an order are those its builder declared: a CAD pair of earrings is two, not a broken ring
+def declared(**reports):
+    st = job.Steps()
+    for name, rep in reports.items():
+        st.run(name, lambda rep=rep: (None, rep), required=False)
+    return job.cast_bodies(st)
+
+
+assert declared(cad_build={'cast_bodies': 2}) == 2 and declared(findings={'cast_bodies': 30}) == 30
+assert declared(cad_build={'stones': 1}) == declared() == 1
+print('declared castings: OK')
+
 # a doomed attempt never renders (#361: about 17 min a view in-session)
 assert job.attempt_failed([{'step': 'castability', 'verdict': 'fail'}]) == 'castability failed this attempt'
 assert job.attempt_failed([{'step': 'quality', 'verdict': 'fail'}]) == 'quality failed this attempt'
