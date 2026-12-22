@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-22 22:56 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-22 22:58 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -61,8 +61,8 @@ says why no lighter one is safe. Print the score from the records:
 | **Done: 15** | CB03 hedgehog ring, CB05 tiger ring (no lighter version: only 0.2 % could come out; patterns by wax-jet printers only), CB06 skull and snake ring, CB07 pierced leaf band, CB08 mermaid signet, CB09 flower ring, CB11 lattice bombé ring, CB13 intaglio signet, CB14 acanthus signet, CB15 enamel head pendant (every one of the 10 printers and 10 casting machines says yes, both weights), CB22 double snake cuff, CB23 floral bracelet (read through the photo's fitted lens blur, `bench/lens.py`), Met 238030 owl brooch, Met 446732 kada, Met 451447 armlet (wax-jet printers only) |
 | **Done, but signed before the machine table was last changed (16:52 UTC): 1** | CB18 chandelier earrings; to be signed again, does not count until then |
 | **Castable and the same piece, only the lightweight version is missing: 1** | CB21 panther cuff (being made) |
-| **Castable, not yet the same piece: 6** | CB02, CB04, CB10, CB16 (light version 18.40 g is castable), CB17, Met 450957 |
-| **Not signed for casting: 1** | CB01 |
+| **Castable, not yet the same piece: 5** | CB04, CB10, CB16 (light version 18.40 g is castable), CB17, Met 450957 |
+| **Not castable today: 2** | CB01, CB02 (only the stone count: 365 built, 286 +-57 read from the photo) |
 | Dropped | CB19 |
 | Simple public pieces, signed and read again: 15 | 6 castable and the same piece: H5, N6, neck10010, rg154, rg173, ring008 (no lightweight versions yet); table with every fault: [SCOREBOARD.md](analysis/bench_complex/SCOREBOARD.md). N7 and glbr0031 have no room beside the stones for a claw that a setter can close: they are tried with the zirconia cast in place |
 
@@ -101,7 +101,7 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 | Piece | Readers | The main fault |
 |---|---|---|
 | CB01 panther ring | 1 of 3 (round 2; mouth and chin no longer wrong, now the stones on the nose bridge and between the eyes) | 13.45 g, 179 stones; last signed build refused for a stone reaching into the finger hole and a stone hole cutting the lip; both changed, signing |
-| CB02 coiled serpent ring | 0 of 3 (round 3) | round 4 is castable, 10.69 g, 365 stones, no safe lighter version. A fresh reader counts about 143 visible stones, so about 286 if the hidden half is alike: the build may have too many. Pictures for the readers are being made |
+| CB02 coiled serpent ring | 0 of 3 (round 4) | round 4 (10.69 g, 365 stones) is NOT castable, on the stone count alone; the stones are too small and loose, the head too round. Round 5: stones of 1.1 to 1.2 mm, visible ones counted against the photo's 143 first |
 | CB04 double lion ring | 0 of 3 | castable; the manes and the line texture of the band, being carved again |
 | CB10 openwork pendant | 0 of 3 | stopped after round 7: the photo is too small, a larger one is needed |
 | CB16 panther pendant | 1 of 3 (round 2) | stones on the face, drop bezels; round 3: the light one is castable at 18.40 g, the standard one is being built |
@@ -112,8 +112,9 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 - No photo the builders had never seen has been finished within the hour: three tried on 2026-12-22 (brief 22), none passed.
   Swivel ring: castable in both weights (92.4 / 44.6 g, 4 of 10 printers, all 10 casters) and 3 of 3 readers, but at about minute
   155. Figure pendant: not castable,
-  0 of 3 after 81 minutes. Earrings: **castable in both weights after 23 minutes**, the same piece (2 of 3) only at minute 73, final files
-  (13.46 / 8.90 g the pair, 5 of 10 printers, all 10 casters) at about minute 125.
+  0 of 3 after 81 minutes. Earrings: **castable in both weights after 23 minutes**, but the
+  delivered files (13.46 / 8.90 g the pair, 5 of 10 printers, all 10 casters, about minute 155) are the same piece for only 1 of 3; an
+  earlier build had 2 of 3 at minute 73. Not passed. The hinge is not proven to work either.
   What was missing went into the tools; the next rehearsals run on new photos with those tools, once the quick check is in.
 - The API agent has only run on recorded answers, never live. `agent/machine/setup.sh` was never tried on a rented machine.
 - No physical piece was cast. "Castable" means our checks against published machine limits.
@@ -156,7 +157,7 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | `proof-18-design-brief` | swivel rings, hoop closures (cut or buy) and `bench.pin_catch` are in; now the check for holes that break through the metal |
 | `rehearsal-r1` | done: castable in both weights and the same piece (3 of 3), 155 minutes, so the hour is missed. Now: where the minutes of all three rehearsals went, and a faster sign-off |
 | `rehearsal-r2` | its hour is over (failed); building a quick check to run between sign-offs (`bench.quick_check`), better plumage, then the parrot again |
-| `rehearsal-r3` | pair of earrings: castable in both weights at minute 23, but same piece (2 of 3) only after the hour, at minute 73: the hour is missed. `bench.openings` (see-through holes against the photo) and `needles.py` came out of it and are in the base. Now a check of repeated elements (domes, beads, rows) against the photo |
+| `rehearsal-r3` | pair of earrings: castable in both weights at minute 23, the delivered files only 1 of 3 readers: not passed. `bench.openings` and `needles.py` came out of it. Now a check of repeated elements (domes, beads, rows) against the photo |
 
 A branch disappears when its pull request is merged and comes back with the next one, so a missing name means "merged, new work not
 pushed yet". `proof-08-relief` now lowers the memory a sign-off needs (2.8 GB in place of 4.6 GB on CB08, same answers).
