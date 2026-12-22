@@ -211,6 +211,9 @@ def min_wall_estimate(mesh, samples=3000, seed=0, chunk=100):
 
 
 PINCH_ROD_R = 0.12  # mm: a rod this thick fuses two sheets that meet along a bare edge
+SEAL_BALL_MAX_R = 0.5  # mm: a crevice up to this wide is filled with one ball (CB14's took 0.48); a wider one is rodded,
+#                        because a ball over a whole seam is a lump on the piece (H3: 63 mm3, four stones buried)
+SEAL_MAX_REL = 0.01    # sealing that changes the metal by more than this has changed the design
 
 
 def pinch_edges(mesh):
@@ -222,7 +225,8 @@ def pinch_edges(mesh):
         return np.zeros((0, 2, 3))
     # welded as a reader welds (WELD_MM): float32-equal corners, and the ones a tolerance weld merges
     _, inv = np.unique(np.round(v.astype(float) / _grid(v)).astype(np.int64), axis=0, return_inverse=True)
-    f = inv.reshape(-1)[np.asarray(mesh.faces)]
+    # a face the weld collapses is not written (snap_weld): its folded edge is no place where two sheets meet
+    f = _without_collapsed(inv.reshape(-1)[np.asarray(mesh.faces)])
     e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), axis=1)
     u, c = np.unique(e, axis=0, return_counts=True)
     rep = np.zeros(int(inv.max()) + 1, int)  # a vertex per welded index, for the edge's end points
@@ -279,38 +283,36 @@ def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None):
     Returns (mesh, rods + balls)."""
     rods = 0
     hole_cyl = _bore_cylinder(bore)
-
-    def seal(man, piece, on_wall):
-        if on_wall:
-            return man - piece
-        return man + (piece - hole_cyl if hole_cyl is not None else piece)
+    union = lambda pieces: manifold3d.Manifold.batch_boolean(pieces, manifold3d.OpType.Add)
 
     for k in range(rounds):
         bad = pinch_edges(mesh)
         if not len(bad):
             break
-        man = _manifold(mesh)
-        if k < rod_rounds:
-            for (a, b), cut in zip(bad, _on_bore(bad.mean(axis=1), bore)):
+        fill, cut_out = [], []
+        for c in ([bad] if k < rod_rounds else _pinch_clusters(bad)):
+            pts = c.reshape(-1, 3)
+            o = (pts.min(0) + pts.max(0)) / 2
+            r = float(np.linalg.norm(pts - o, axis=1).max()) + PINCH_ROD_R * (1 + k)
+            if k >= rod_rounds and r <= SEAL_BALL_MAX_R:
+                (cut_out if _on_bore(o[None], bore)[0] else fill).append(manifold3d.Manifold.sphere(r, 24).translate(o))
+                continue
+            for (a, b), cut in zip(c, _on_bore(c.mean(axis=1), bore)):
                 d = b - a
                 L = float(np.linalg.norm(d))
-                rod = manifold3d.Manifold.cylinder(L + 2 * PINCH_ROD_R, PINCH_ROD_R, PINCH_ROD_R, 12)
-                rod = rod.translate([0, 0, -PINCH_ROD_R])
+                w = PINCH_ROD_R * (1 + 0.5 * max(0, k + 1 - rod_rounds))  # a seam still open gets thicker rods
+                rod = manifold3d.Manifold.cylinder(L + 2 * w, w, w, 12).translate([0, 0, -w])
                 z = d / L if L > 0 else np.array([0.0, 0.0, 1.0])
                 x = np.cross(z, [1.0, 0, 0] if abs(z[0]) < 0.9 else [0, 1.0, 0])
                 x /= np.linalg.norm(x)
                 R = np.c_[x, np.cross(z, x), z]
-                rod = rod.transform(np.c_[R, a])
-                man = seal(man, rod, cut)
-                rods += 1
-        else:
-            for c in _pinch_clusters(bad):
-                pts = c.reshape(-1, 3)
-                o = (pts.min(0) + pts.max(0)) / 2
-                r = float(np.linalg.norm(pts - o, axis=1).max()) + PINCH_ROD_R * (1 + k)
-                ball = manifold3d.Manifold.sphere(r, 24).translate(o)
-                man = seal(man, ball, _on_bore(o[None], bore)[0])
-                rods += 1
+                (cut_out if cut else fill).append(rod.transform(np.c_[R, a]))
+        rods += len(fill) + len(cut_out)
+        man = _manifold(mesh)
+        if fill:
+            man += union(fill) if hole_cyl is None else union(fill) - hole_cyl
+        if cut_out:
+            man -= union(cut_out)
         out = man.to_mesh()
         mesh = trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
     if rods:  # zero-volume shells left by the booleans are debris, not metal (the mermaid kept a 28-face one)
@@ -508,6 +510,10 @@ def _grid(v):
     return max(WELD_MM, 4 * float(np.spacing(np.float32(big))))
 
 
+def _without_collapsed(f):
+    return f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
+
+
 def snap_weld(mesh, drop=True):
     """The mesh as an STL reader sees it: corners snapped to the weld grid and welded; with drop, collapsed faces
     dropped, and a face with its exact reverse twin (a zero-thickness double sheet) dropped with it (a reader keeps
@@ -519,7 +525,7 @@ def snap_weld(mesh, drop=True):
     inv = inv.reshape(-1)
     f = inv[np.asarray(mesh.faces)]
     if drop:
-        f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
+        f = _without_collapsed(f)
         key = np.sort(f, axis=1)
         _, first, cnt = np.unique(key, axis=0, return_index=True, return_counts=True)
         if (cnt > 1).any():  # the same three corners twice: a sheet with no thickness, or a duplicate
@@ -629,7 +635,7 @@ def clean_for_stl(mesh, bore=None, rounds=4):
     welded mesh still pinches, the unwelded one (index-manifold, as manifold3d needs it) is sealed (seal_pinches)
     and the round repeats. Returns (mesh, report); the volume changes only by the seal's rods."""
     rep = {'rounds': 0, 'flips': 0, 'rods': 0}
-    out = mesh
+    out, built = mesh, abs(float(mesh.volume))
     for _ in range(rounds):
         rep['rounds'] += 1
         out, fl = flip_needles(snap_weld(mesh))
@@ -643,6 +649,10 @@ def clean_for_stl(mesh, bore=None, rounds=4):
         mesh = sealed
         rep['rods'] += rods
     rep['topology'] = stl_topology(out)
+    rep['volume_change_mm3'] = round(abs(float(out.volume)) - built, 4)
+    if abs(rep['volume_change_mm3']) > SEAL_MAX_REL * built:
+        raise RuntimeError(f"export: closing the STL's pinches changed the metal from {built:.2f} by "
+                           f"{rep['volume_change_mm3']:+.2f} mm3 ({rep['rods']} rods and balls): not the graded piece")
     return out, rep
 
 

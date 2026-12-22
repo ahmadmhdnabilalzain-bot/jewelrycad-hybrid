@@ -178,9 +178,27 @@ with tempfile.TemporaryDirectory() as d:
     sealed.export(Path(d) / 's.stl')
     back = trimesh.load(Path(d) / 's.stl')
     assert back.is_watertight and back.body_count == 1 and 2.0 < back.volume < 2.05, (back.volume, back.body_count)
+# a face the weld collapses is not written, so its folded edge is no pinch; and a seam too long for one small ball is
+# rodded, never covered with a lump (H3's delivered STL had 63 mm3 more metal than the ring that was graded)
+fold = trimesh.Trimesh(np.r_[a.vertices, a.vertices[:1] + 1e-7], np.r_[a.faces, [[0, 8, 1]]], process=False)
+assert len(X.pinch_edges(fold)) == 0
+b10 = [m.copy().apply_scale([1, 1, 10]) for m in (a, b)]
+seam = trimesh.Trimesh(np.r_[b10[0].vertices, b10[1].vertices], np.r_[a.faces, b.faces + 8], process=False)
+rodded, n = X.seal_pinches(seam, rod_rounds=0)
+assert len(X.pinch_edges(rodded)) == 0 and rodded.volume - 20 < 1.0, rodded.volume  # one ball would add ~500 mm3
+real_seal = X.seal_pinches
+X.seal_pinches = lambda m, **k: (trimesh.creation.box([2.5, 2.5, 1.0]), 1)
+try:
+    X.clean_for_stl(pinched)
+    raise AssertionError('a seal that adds 4 mm3 to a 2 mm3 piece went through')
+except RuntimeError as e:
+    assert 'not the graded piece' in str(e), e
+finally:
+    X.seal_pinches = real_seal
 # rods can go on exposing new pinches in a crevice (#209: the gate's CB14, 10 left after 135 rods); the later rounds
 # fill each cluster of pinch edges with one ball instead: the same pair, sealed by a ball alone
 assert len(X._pinch_clusters(np.r_[X.pinch_edges(pinched), X.pinch_edges(pinched) + 5.0])) == 2
+real_cap, X.SEAL_BALL_MAX_R = X.SEAL_BALL_MAX_R, 0.65  # this pair's whole 1 mm edge under one ball
 balled, n = X.seal_pinches(pinched, rod_rounds=0)
 assert n == 1 and len(X.pinch_edges(balled)) == 0
 with tempfile.TemporaryDirectory() as d:
@@ -205,6 +223,7 @@ assert n >= 1 and len(X.pinch_edges(opened)) == 0 and opened.volume < 2.0, (n, o
 near = dict(wall, center=tuple(np.array([0.5, 0.5, 0.0]) + (R + 0.4) * u))  # 0.4 off the wall: a ball r 0.62 reaches in
 clipped, n = X.seal_pinches(pinched, rod_rounds=0, bore=near)
 assert n == 1 and len(X.pinch_edges(clipped)) == 0 and clipped.volume > 2.0
+X.SEAL_BALL_MAX_R = real_cap
 assert added_dist(clipped, near).min() >= R - 1e-4 and added_dist(balled, near).min() < R - 0.1  # unclipped reaches in
 with tempfile.TemporaryDirectory() as d:
     clipped.export(Path(d) / 'c.stl')
@@ -257,7 +276,8 @@ assert X.stl_topology(fixed)['watertight'] and not X.stl_ok(X.stl_topology(fixed
 near = trimesh.Trimesh(np.r_[box.vertices, [box.vertices[f0[1]] + 3e-6]], np.r_[box.faces[1:], [[f0[0], n, f0[2]],
                        [f0[0], f0[1], n]]], process=False)
 assert X.collapsed_faces(near).sum() == 0  # float32 keeps the two corners apart ...
-assert X.stl_ok(X.stl_topology(near)) and len(X.pinch_edges(near)) == 1  # ... the reader's weld does not
+assert X.stl_ok(X.stl_topology(near)) and len(X.pinch_edges(near)) == 0  # ... the reader's weld does not:
+# the folded face is dropped before writing, so there is nothing to seal
 with tempfile.TemporaryDirectory() as d:
     clean, rep = X.clean_for_stl(near)
     assert not X.stl_ok(rep['topology']) and abs(clean.volume - 1.0) < 1e-6, rep
