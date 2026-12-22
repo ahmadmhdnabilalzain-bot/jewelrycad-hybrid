@@ -91,6 +91,9 @@ Correct the trace or the construction, never the picture. Stop looking for more 
 Build fine (step 0.04 mm or finer), cut the finger hole and seats, then `checklist.sign_off`. A failure goes back to the
 step that caused it: a wall that is too thin is a gauge or a layout decision, not something to patch on the mesh.
 Every note that stays is explained in words the caster understands.
+Between sign-offs run `python -m bench.quick_check <piece>/build.py photo.jpg` (from `engine/`): thin metal, stray bodies,
+overlaps, fills and coarse turns at the sign-off's own limits, each with its place. What it refuses the sign-off refuses;
+a pass is not a sign-off, and it lists what it left out.
 
 ## 7. Hand over
 
