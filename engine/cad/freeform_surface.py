@@ -22,7 +22,7 @@ from cad.freeform_types import FreeformError
 MAX_FACES = 1_500_000      # delivered faces of one piece: beyond this boolean and castability time grows past budget
 CAGE_PER_EDGE = 8.0        # cage edge / delivered edge (sculpt: 0.40 / 0.05, three subdivision levels)
 CAGE_LADDER = (1.0, 0.9, 1.15, 0.8, 1.3, 0.65)  # factors on the cage edge tried until the decimation closes
-SEAL_TOL_MM = (0.002, 0.005, 0.01)  # edge collapse that closes a pinched surface, smallest first
+SEAL_TOL_MM = (1e-4, 5e-4, 2e-3, 5e-3)  # edge collapse that closes a pinched surface, smallest first
 SLIVER_MM3 = 0.01
 SIMPLIFY_TOL_MM = 0.02     # last rung: manifold3d simplification within this, then long edges split
 
