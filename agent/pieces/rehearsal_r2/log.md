@@ -39,3 +39,6 @@
 - min 57: second build signed off: export clean, but walls 0.10-0.11 mm in places and 20 enamel fills reported buried; castable still false.
 - min 60 (21:05 UTC): what exists: second build, export clean, castable false (buried cells, walls 0.10-0.11). Continuing past the hour.
 - min 61: 0.11 mm wire is the pearl seat's horn on the mount's right edge (there since the first result, I had not traced it); bead wire added.
+- min 63: 0.08 mm3 of cells still roofed over where the skin rises above the cell band; such a leaf now stays whole (no void, no enamel), with a test.
+- min 64: second build's three readers: 0 of 3 "same piece". All three: plumage WRONG (reads as dots, not long packed feathers); tail WRONG
+  (blank plate); feet WRONG for one. Lesson for the page: leaves drawn narrower than pitch and all one direction read as dots.

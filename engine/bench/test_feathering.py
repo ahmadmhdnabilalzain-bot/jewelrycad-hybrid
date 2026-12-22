@@ -67,3 +67,10 @@ def test_a_spared_face_just_under_the_skin_buries_no_cell():
     metal, fills = feathering.chase(block(), CAM, leaves, spare=[under])
     solid = repair.to_manifold(metal)
     assert all((repair.to_manifold(f) ^ solid).volume() < 0.02 * f.volume for _, f in fills)
+
+
+def test_a_roofed_cell_takes_no_enamel():
+    open_cell = trimesh.creation.box((1, 1, .3)).apply_translation((3, 0, 1.66))     # just proud of the block
+    buried = trimesh.creation.box((1, 1, .3))                                        # inside it
+    kept = feathering._laid_open([('a', open_cell), ('b', buried)], repair.to_manifold(block()))
+    assert [n for n, _ in kept] == ['a']

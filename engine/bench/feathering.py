@@ -93,6 +93,13 @@ def _clear_of(pockets: m3d.Manifold, spared: list) -> m3d.Manifold:
     return m3d.Manifold.compose(kept)
 
 
+def _laid_open(fills: list, metal: m3d.Manifold) -> list:
+    """The fills whose cell is open in the casting. A cell the skin roofs over has no way in: the casting is taken
+    without its void, so that leaf stays whole and takes no enamel."""
+    return [(name, mesh) for name, mesh in fills
+            if (repair.to_manifold(mesh) ^ metal).volume() < 0.02 * abs(mesh.volume)]
+
+
 def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth: float = 0.30, rim_mm: float = 0.16,
           spare=()) -> tuple[trimesh.Trimesh, list]:
     """(metal with the raised leaves and their cells, [(enamel material, fill mesh)]).
@@ -133,10 +140,7 @@ def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth
         if not fill.is_empty():
             fills += [(name, repair.from_manifold(b)) for b in fill.decompose() if b.volume() >= LEAST_FILL_MM3]
     solids = sorted(cut.decompose(), key=lambda m: -m.volume())
-    buried = -sum(s.volume() for s in solids[1:] if s.volume() < 0)
-    if buried > 1e-3:
-        raise ValueError(f'feathering.chase: {buried:.3f} mm3 of cells lie roofed over inside the metal')
-    crumbs = sum(s.volume() for s in solids[1:])
+    crumbs = sum(max(0.0, s.volume()) for s in solids[1:])      # a negative body is a roofed-over cell
     if crumbs > 0.05:
         raise ValueError(f'feathering.chase: the cells cut {crumbs:.3f} mm3 loose from the casting')
-    return repair.from_manifold(solids[0]), fills
+    return repair.from_manifold(solids[0]), _laid_open(fills, solids[0])
