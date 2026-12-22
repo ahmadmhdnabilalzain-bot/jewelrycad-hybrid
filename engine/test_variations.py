@@ -441,6 +441,30 @@ def test_screen_candidate():
     assert not r["ok"] and "outline" in r["reason"]
 
 
+def test_screen_patterned_backdrop():
+    """JUDGE-08: a redrawn piece on a busy backdrop was let through (its overlap was set to 1)."""
+    busy = Image.fromarray(np.random.default_rng(0).integers(0, 255, (200, 200, 3), np.uint8), "RGB")
+
+    def on(shape, box, colour):
+        im = busy.copy()
+        getattr(ImageDraw.Draw(im), shape)(box, fill=colour)
+        return im
+
+    ring, bar = on("ellipse", (40, 40, 160, 160), (212, 168, 74)), on("rectangle", (10, 95, 190, 105), (30, 160, 40))
+    ring2 = on("ellipse", (42, 42, 162, 162), (230, 170, 150))
+    masks = {im.tobytes(): np.abs(np.asarray(im, int) - np.asarray(busy, int)).sum(-1) > 0 for im in (ring, bar, ring2)}
+    by_model = lambda im: masks[im.tobytes()]  # noqa: E731
+    assert not V.plain_backdrop(ring)
+    r = V.screen_candidate(ring, bar, "metal_colour", segment=by_model)
+    assert not r["ok"] and "outline" in r["reason"], r
+    assert V.screen_candidate(ring, ring2, "metal_colour", segment=by_model)["ok"]
+
+    def missing(im):
+        raise FileNotFoundError("model")
+    r = V.screen_candidate(ring, bar, "metal_colour", segment=missing)
+    assert r["ok"] and r["iou"] is None and "model" in r["unmeasured"]  # said, and the judge decides
+
+
 def test_build_route():
     p = V.plan_variations(solitaire(), 6)
     route = {v.attribute: V.build_route(v) for v in p.variations}

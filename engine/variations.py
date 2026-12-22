@@ -1139,23 +1139,45 @@ def _framed(img: Image.Image, mask: np.ndarray, side: int = 160) -> tuple[np.nda
     return np.asarray(mk) > 127, np.asarray(im.crop(box).resize((side, side)), float)
 
 
-def screen_candidate(src: Image.Image, cand: Image.Image, attribute: str) -> dict:
+@lru_cache(maxsize=2)
+def _segmented(rgb: bytes, size: tuple[int, int]) -> np.ndarray:
+    from preprocess import preprocess
+    try:
+        return preprocess(Image.frombytes("RGB", size, rgb), method="birefnet").mask
+    except ValueError:  # no object in the picture
+        return np.zeros(size[::-1], bool)
+
+
+def segment(img: Image.Image) -> np.ndarray:
+    """Object mask on any backdrop, by the segmentation model the photo steps use (the source is asked for again with
+    every candidate, so the last two answers are kept). On the recorded pictures with a patterned backdrop the
+    colour-distance masks put correct edits as low as 0.00 IoU: they cannot judge an outline there."""
+    im = img.convert("RGB")
+    return _segmented(im.tobytes(), im.size)
+
+
+def screen_candidate(src: Image.Image, cand: Image.Image, attribute: str, segment=segment) -> dict:
     """Cheap checks before the vision judge: the outline must stay (silhouette IoU of the object masks, each in
     its own frame) and the picture must actually change. Thresholds are loose on purpose: they only stop clear
-    failures (a redrawn piece, an unchanged image) from costing a vision call or reaching the customer."""
-    ms, a = _framed(src, foreground_mask(src))
-    mc, b = _framed(cand, foreground_mask(cand))
+    failures (a redrawn piece, an unchanged image) from costing a vision call or reaching the customer. Without the
+    model a patterned backdrop leaves the outline unmeasured (`iou` None, `unmeasured` says why): the judge decides."""
+    mask, unmeasured = (foreground_mask if plain_backdrop(src) else segment), None
+    try:
+        masks = mask(src), mask(cand)
+    except (OSError, ImportError, RuntimeError) as e:
+        masks, unmeasured = (foreground_mask(src), foreground_mask(cand)), f"no segmentation model: {e!r}"[:200]
+    ms, a = _framed(src, masks[0])
+    mc, b = _framed(cand, masks[1])
     inter, union = float((ms & mc).sum()), float((ms | mc).sum())
     iou = inter / union if union else 1.0
-    if not plain_backdrop(src):  # a patterned backdrop (round 2: ring021) is not in the mask the model returns
-        iou = max(iou, 1.0)
     changed = float((np.abs(a - b).max(-1) > 12).mean())
     # calibrated on the 30 judged round-1 images: re-framing and patterned backdrops put correct edits as low
     # as 0.33 IoU, so only a clear redraw is stopped here; an unchanged picture (the small pendant stone of
     # round 1) changes < 0.1% of the object's pixels, a correct subtle edit >= 0.2%.
     min_iou = 0.25
-    res = {"iou": round(iou, 3), "changed": round(changed, 4)}
-    if iou < min_iou:
+    res = {"iou": None if unmeasured else round(iou, 3), "changed": round(changed, 4),
+           **({"unmeasured": unmeasured} if unmeasured else {})}
+    if not unmeasured and iou < min_iou:
         return {"ok": False, **res, "reason": f"the outline of the piece moved or was redrawn (silhouette overlap {iou:.2f})"}
     if changed < 0.001:
         return {"ok": False, **res, "reason": "the image did not change: the requested edit is not visible"}
