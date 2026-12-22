@@ -4,12 +4,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import detail_metrics
-import export
 import manifold3d as m3d
 import numpy as np
-import seats
 
+import detail_metrics
+import export
+import seats
 from bench import crevices, machines
 from bench.checklist import Order
 
@@ -65,6 +65,16 @@ def test_the_stone_and_its_way_in_stay_free():
     metal = seats.trimesh_to_manifold(metal)
     assert (metal ^ body).volume() < 1e-6
     assert (metal ^ body.translate((0, 0, .5))).volume() < 1e-6
+
+
+def test_plug_fills_a_slit_with_a_ball_and_keeps_the_stones_room():
+    before = _plate_with_beads(.03)
+    metal, left = crevices.plug(seats.manifold_to_trimesh(before), [], ORDER, .06)
+    after = seats.trimesh_to_manifold(metal)
+    assert not left and metal.is_watertight and (after - before).volume() > 0 and (before - after).volume() < 1e-4
+    stone = export.Stone('round', (.8,), (0, .55, 1.3), (0, 0, 1), 'pave', (1, 0, 0))
+    metal, _ = crevices.plug(seats.manifold_to_trimesh(before - crevices._room(stone)), [stone], ORDER, .06)
+    assert (seats.trimesh_to_manifold(metal) ^ seats.trimesh_to_manifold(export.gem_mesh(stone))).volume() < 1e-6
 
 
 if __name__ == '__main__':
