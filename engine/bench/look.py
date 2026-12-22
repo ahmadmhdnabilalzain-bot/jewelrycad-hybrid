@@ -1,0 +1,113 @@
+"""The build beside the photo, from the photo's own camera: the step that numbers cannot replace.
+
+    over = outline(photo, cam, metal)                  # {'overlap': .., 'image': ..}: red = missing, blue = too much
+    views = render(metal, gems, cam, out_dir)          # {'photo': png, 'top': png, 'side': png, 'back': png, ...}
+    sheet(photo, views).save('sheet.png')              # photo | build | free views
+
+The free views show what the photo cannot: a wire that floats, a scroll sunk into the band, a joint that is not one.
+Blender draws them (found as engine/render.py finds it). These are working pictures; customer pictures come from render.py.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import trimesh
+from PIL import Image, ImageDraw
+
+SCRIPT = Path(__file__).resolve().parents[2] / 'render' / 'bench_look.py'
+VIEWS = ('photo', 'front', 'top', 'side', 'back', 'under')
+TIMEOUT_S = 600
+
+
+def silhouette(cam, mesh: trimesh.Trimesh, width: int = 1000) -> np.ndarray:
+    k = width / cam.width
+    u = cam.project(mesh.vertices)[0] * k
+    im = Image.new('1', (width, round(cam.height * k)))
+    d = ImageDraw.Draw(im)
+    for t in u[mesh.faces]:
+        d.polygon([tuple(q) for q in t], fill=1)
+    return np.asarray(im)
+
+
+def outline(photo, cam, mesh: trimesh.Trimesh, width: int = 1000) -> dict:
+    """The build's outline against the photo's. The photo's alpha must be the piece's; holes it paints over read red."""
+    from .camera import photo_mask
+    b = silhouette(cam, mesh, width)
+    a = np.asarray(Image.fromarray(photo_mask(photo)).resize(b.shape[::-1]))
+    img = np.full((*b.shape, 3), 255, np.uint8)
+    img[a & b], img[a & ~b], img[b & ~a] = (205, 205, 205), (230, 40, 40), (40, 80, 230)
+    return {'overlap': round(float((a & b).sum() / max((a | b).sum(), 1)), 4), 'image': Image.fromarray(img)}
+
+
+def wires_over(photo, cam, chart, wires) -> Image.Image:
+    """Each traced wire on the photo: green its middle, red its two edges. Red must run on the wire's own edges."""
+    from .trace import _photo
+    im = _photo(photo)
+    d = ImageDraw.Draw(im)
+    line = max(2, im.width // 550)
+    for w in wires:
+        c = w.curve()
+        t = np.gradient(c[:, :2], axis=0)
+        n = np.stack([-t[:, 1], t[:, 0]], 1) / (np.linalg.norm(t, axis=1, keepdims=True) + 1e-9)
+        for side, colour in ((0, (0, 160, 0)), (1, (230, 0, 0)), (-1, (230, 0, 0))):
+            q = c[:, :2] + side * n * c[:, 2:3]
+            d.line([tuple(v) for v in cam.project(chart.place(q[:, 0], q[:, 1], c[:, 4]))[0]], fill=colour, width=line)
+        at = cam.project(chart.place(*c[len(c) // 2, :2], c[len(c) // 2, 4]))[0]
+        d.text(tuple(at), w.name, fill=(0, 0, 255), font_size=im.width // 48)
+    return im
+
+
+def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', views=VIEWS, size: int = 900,
+           samples: int = 24) -> dict[str, Path]:
+    """gems: trimeshes in place. Raises with Blender's own words when it fails."""
+    from render import SCENE_SCRIPT, find_blender
+    out_dir = Path(out_dir).resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cmd = find_blender()
+    if not cmd:
+        raise RuntimeError('Blender not found: run render/setup.sh, or set BLENDER or JEWELRY_BPY_PYTHON')
+    with tempfile.TemporaryDirectory() as tmp:
+        metal.export(f'{tmp}/metal.stl')
+        if len(gems):
+            trimesh.util.concatenate(list(gems)).export(f'{tmp}/gems.stl')
+        job = {'metal': f'{tmp}/metal.stl', 'gems': f'{tmp}/gems.stl' if len(gems) else None, 'camera': cam.to_dict(),
+               'colour': colour, 'views': list(views), 'size': size, 'samples': samples, 'out': str(out_dir),
+               'bounds': metal.bounds.tolist()}
+        Path(f'{tmp}/look.json').write_text(json.dumps(job), encoding='utf-8')
+        args = [str(SCRIPT) if a == str(SCENE_SCRIPT) else a for a in cmd]
+        r = subprocess.run([*args, f'{tmp}/look.json'], capture_output=True, text=True, timeout=TIMEOUT_S, check=False)
+    made = {v: out_dir / f'{v}.png' for v in views if (out_dir / f'{v}.png').exists()}
+    if r.returncode or len(made) < len(views):
+        raise RuntimeError(f'Blender drew {sorted(made)} of {list(views)}: {(r.stderr or r.stdout)[-800:]}')
+    return made
+
+
+def _white(im) -> Image.Image:
+    im = (im if isinstance(im, Image.Image) else Image.open(im)).convert('RGBA')
+    bg = Image.new('RGBA', im.size, (255, 255, 255, 255))
+    bg.alpha_composite(im)
+    return bg.convert('RGB')
+
+
+def sheet(photo, views: dict, width: int = 2000) -> Image.Image:
+    """Photo and build side by side, the free views in a row below, each named."""
+    half, free = width // 2, [v for v in views if v != 'photo']
+    small = width // max(len(free), 1)
+    out = Image.new('RGB', (width, half + small + 100), 'white')
+    d = ImageDraw.Draw(out)
+
+    def put(im, box, title):
+        im = _white(im)
+        k = (box[2] - 20) / max(im.size)
+        im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+        out.paste(im, (box[0] + (box[2] - im.width) // 2, box[1] + 48))
+        d.text((box[0] + 16, box[1] + 8), title, fill=(30, 30, 30), font_size=30)
+    put(photo, (0, 0, half), 'the photo')
+    put(views['photo'], (half, 0, half), 'the build, same camera')
+    for i, v in enumerate(free):
+        put(views[v], (i * small, half + 50, small), v)
+    return out
