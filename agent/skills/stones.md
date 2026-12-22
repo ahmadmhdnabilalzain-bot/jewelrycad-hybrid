@@ -115,7 +115,8 @@ clicks off the skin, sizes not in the table. Crevices under 0.13 mm in the field
 
 ## Is the pave the photo's?
 Tools: `bench.stones_on_photo` finds the stones of the photo, `bench.stones_compare` lays ours beside them (first page of each
-shows the run). One element, as a reader would name it, in as many outlines as it has parts: a leaf split by its rib is two.
+shows the run). **PASS speaks of the layout only**: the size of the beads and the bare gold between stones are not measured, and a
+reader who refused a field for those is not answered by a PASS. One element, as a reader would name it, in as many outlines as it has parts: a leaf split by its rib is two.
 Trace round the stones; bright metal inside the outline makes false stones. The build's stones are projected from the model.
 
 | Number | Pass band | True copies (9) | Petals graded WEAK (2 rounds) | Leaves, 1 of 3 readers WRONG (2 rounds, 2 leaves) |
