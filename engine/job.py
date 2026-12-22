@@ -1270,30 +1270,30 @@ def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id, keep_ou
 
 # ---------------------------------------------------------------- 10-14: weight, checks, renders, files
 
-def step_lighten(mesh, karat, version, spec):
+def step_lighten(mesh, karat, version, spec, colour):
     L, W = _need('lighten', 'PR #41'), _need('weight', 'PR #41')
     v = L.versions(mesh, karat=karat, category=spec.piece.category if spec else 'ring',
                    piece_type=spec.piece.type if spec else None, spec=spec)
     if hasattr(L, 'printer_guard'):  # a scoop may not fail a printer grade the input passed (#351)
         v = L.printer_guard(mesh, v)
     rec_m, light_m = L.to_trimesh(v['recommended'].manifold), L.to_trimesh(v['lightest'].manifold)
-    grams = W.exact(rec_m, light_m)
+    grams = W.exact(rec_m, light_m, colour=colour)
     chosen = rec_m if version == 'recommended' else light_m
     return (chosen, grams), {'version': version, 'karat': karat, 'grams': grams,
                              'recommended': v['recommended'].summary(), 'lightest': v['lightest'].summary()}
 
 
-def step_weigh(mesh, karat, version):
+def step_weigh(mesh, karat, version, colour):
     """A CAD ring's weight (engine/weight.exact): its sections are the designers' gauges already, so there is no
     lighter version to cut (lighten's versions ran > 6000 s on W1's 143-stone spiral without finishing); the
     recommended and the lightest are the built ring."""
     W = _need('weight', 'PR #41')
-    grams = W.exact(mesh, mesh)
+    grams = W.exact(mesh, mesh, colour=colour)
     return (mesh, grams), {'version': version, 'karat': karat, 'grams': grams,
                            'note': 'CAD: built at the designers\' gauges, no lighter version'}
 
 
-def step_castfix(mesh, grams, karat, seat_settings=(), kind='ring'):
+def step_castfix(mesh, grams, karat, colour, seat_settings=(), kind='ring'):
     """Castability repair (engine/castfix.py): metal added under the solid-shank floor (from outside the
     finger circle) and along starved necks, only when castability FAILs on thickness/flow; grams follow.
     seat_settings: the settings step_seats cut; castfix keeps out of their cutters (#67: it filled CB21's pavé)."""
@@ -1305,7 +1305,7 @@ def step_castfix(mesh, grams, karat, seat_settings=(), kind='ring'):
     if rep.get('changed') and CS is not None:  # the widened spine's float32 copy pinches (CB16): finish it
         out, rep['finish'] = CS.finish(out)
     if rep.get('changed'):
-        grams = W.exact(out)   # both versions are the repaired metal: the lighter one failed castability too
+        grams = W.exact(out, colour=colour)   # both versions are the repaired metal: the lighter one failed castability too
     rep['grams'] = grams
     return (out, grams), rep
 
@@ -2121,14 +2121,14 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             mesh = keep('fine_detail', steps.run('fine_detail', step_fine_detail, mesh, pre, mask, detail_reading,
                                                  target_id, bool(inlay_solids), required=False,
                                                  module_name='fine_detail') or mesh)
-        light = steps.run('weigh', step_weigh, mesh, karat, weight_version, required=False, module_name='weight') \
-            if cad else steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
+        light = steps.run('weigh', step_weigh, mesh, karat, weight_version, colour, required=False, module_name='weight') \
+            if cad else steps.run('lighten', step_lighten, mesh, karat, weight_version, spec, colour,
                                   required=False, module_name='lighten')
         grams = None
         if light is not None:
             mesh, grams = light
             keep('lighten', mesh)
-        fixed = None if non_ring else steps.run('castfix', step_castfix, mesh, grams, karat, seat_settings,
+        fixed = None if non_ring else steps.run('castfix', step_castfix, mesh, grams, karat, colour, seat_settings,
                                                 required=False, module_name='castfix')  # ring-only: shank floor, finger hole
         if fixed is not None:
             mesh, grams = fixed
