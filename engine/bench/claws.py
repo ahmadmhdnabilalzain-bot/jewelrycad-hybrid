@@ -28,7 +28,6 @@ REACH_MM, REACH_D = 0.6, 0.25   # a claw over a stone stands at most this far ou
 FIT_MM = 0.02               # the drop path is this much wider than the girdle, per side
 SECTION_MM = 0.005          # the girdle section is smoothed by this, so the riser leaves no needle faces
 INSET_MM = 0.01             # the riser stands this far inside the claw's own walls: no two faces on one plane
-SIMPLIFY_MM = 0.002         # ledges finer than the STL weld would pinch the file
 SEEN_MM3 = 1e-4             # as stone_plan._closed_over
 ELSEWHERE_MM3 = 0.05        # boolean noise and dropped crumbs, not a change anyone sees
 
@@ -128,7 +127,7 @@ def open_claws(metal: trimesh.Trimesh, stones) -> tuple[trimesh.Trimesh, list[di
     crumbs = [b for b in bodies if b.volume() < 0.01]
     if len(bodies) - len(crumbs) != before:
         raise ClawError(f'opening the claws left {len(bodies) - len(crumbs)} bodies where there were {before}')
-    cast = union([b for b in bodies if b.volume() >= 0.01]).simplify(SIMPLIFY_MM)
+    cast = union([b for b in bodies if b.volume() >= 0.01])
     return seats.manifold_to_trimesh(cast), report
 
 
