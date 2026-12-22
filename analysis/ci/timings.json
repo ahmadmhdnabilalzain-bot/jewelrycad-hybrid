@@ -48,6 +48,7 @@
   "engine/bench/test_photo_cells.py": 5,
   "engine/bench/test_openings.py": 5,
   "engine/bench/test_repeats.py": 5,
+  "engine/bench/test_break_through.py": 100,
   "engine/test_needles.py": 5,
   "engine/bench/test_lens.py": 120,
   "engine/bench/test_feathering.py": 30,
