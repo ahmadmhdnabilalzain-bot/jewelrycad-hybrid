@@ -59,6 +59,8 @@ export const BUILD_RESULT = {
   checks: { castable: true, renders_deliverable: true },
 };
 
+/** What the engine reads for one run. */
+export const work = async (request: APIRequestContext, run: string) => (await request.get(`/api/engine/runs/${run}`, { headers: AUTH })).json();
 export const getJob = async (request: APIRequestContext, id: string) => (await request.get(`/api/jobs/${id}`)).json();
 
 export const SPEC = { piece: { type: "ring.solitaire" }, marker: "read from the photo" };

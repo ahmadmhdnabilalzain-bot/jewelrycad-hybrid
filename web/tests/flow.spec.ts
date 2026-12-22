@@ -84,12 +84,15 @@ test("a customer goes from one photo to downloaded files", async ({ page }) => {
   await expect(page.getByTestId("report-sent")).toBeVisible();
 });
 
-test("'Not sure' lets the engine decide and asks for the size afterwards", async ({ page }) => {
+test("'Not sure': a piece nobody can name is asked for, never taken for a ring", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("photo-input").setInputFiles({ name: "ring.png", mimeType: "image/png", buffer: PNG });
   await page.getByRole("button", { name: "Not sure" }).click();
   await expect(page.getByLabel("Ring size")).toHaveCount(0);
   await page.getByRole("button", { name: "Start my design" }).click();
+  await expect(page.getByRole("heading", { name: "What is it?" })).toBeVisible({ timeout: 30_000 });
+  await page.getByLabel("What is it?").selectOption("ring");
+  await page.getByRole("button", { name: "Look again" }).click();
   await expect(page.getByRole("heading", { name: "Make it yours" })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByLabel("Ring size")).toBeVisible();
   await page.getByRole("button", { name: "Design it" }).click();
@@ -111,6 +114,9 @@ test("asks for a photo before starting", async ({ page }) => {
 test("WEB-24: a ring size is never chosen for the customer", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("photo-input").setInputFiles({ name: "ring.png", mimeType: "image/png", buffer: PNG });
+  await page.getByRole("button", { name: "Start my design" }).click();
+  await expect(page.locator(".error")).toContainText("choose what it is"); // nor the kind of piece
+  await page.getByRole("button", { name: "Ring", exact: true }).click();
   await expect(page.getByLabel("Ring size")).toHaveValue("");
   await page.getByRole("button", { name: "Start my design" }).click();
   await expect(page.locator(".error")).toContainText("choose the ring size");

@@ -54,6 +54,7 @@ marked `stub`), the mesh passes through, and the job's status becomes `partial`,
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import importlib
 import json
@@ -141,9 +142,10 @@ def mesh_faces(result):
 class Steps:
     """Runs the steps and records {step, status, verdict, seconds, module, report} for each."""
 
-    def __init__(self, on_change=None):
+    def __init__(self, on_change=None, clock=None):
         self.records = []
         self.on_change = on_change or (lambda: None)
+        self.clock = clock  # deadline.StepClock: no step begins once the job's time is over
 
     def run(self, name, fn, *args, required=True, module_name=None):
         """fn(*args) → (result, report dict). required: a failure stops the job; otherwise it is recorded and
@@ -153,7 +155,8 @@ class Steps:
         rec = {'step': name, 'module': module_name}
         result = None
         try:
-            result, rep = fn(*args)
+            with self.clock.step(name) if self.clock else contextlib.nullcontext():
+                result, rep = fn(*args)
             rec.update(status='ok', verdict=_verdict_of(rep), report=rep)
         except Skip as e:
             rec.update(status='skipped', verdict='n/a', report=str(e))
@@ -2079,7 +2082,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
             design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
             render_kwargs=None, regions=None, recipe=None, parts=False, detail_reading=None, multiview_views=None,
-            cad=False, intent=None, judge='session', render=True, cad_only=True):
+            cad=False, intent=None, judge='session', render=True, cad_only=True, clock=None):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
@@ -2098,7 +2101,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
     render=False: the catalogue render is deferred (its inputs saved to RENDER_INPUT): retry.guarded_job renders
     with render_deferred only once every other check passed, so a failing attempt costs no Cycles time (#361).
     cad_only (with cad; CAD-only delivery, ledger #59/#66): always True. A piece whose CAD steps fail, and a non-ring
-    piece (no CAD path yet), stops there; the mesh path's piece never stands in for it, so False is refused."""
+    piece (no CAD path yet), stops there; the mesh path's piece never stands in for it, so False is refused.
+    clock: the job's deadline.StepClock (retry.guarded_job), asked before every step."""
     if cad and not cad_only:
         raise ValueError('a full-CAD job has no mesh fallback (ledger #59, #66): cad_only=False is refused')
     photos = [Path(photo)] + [Path(p) for p in extra_photos]
@@ -2113,7 +2117,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
     glbs = [glb] if isinstance(glb, (str, Path)) else list(glb or [])
     report = {}
     write = lambda: (job_dir / 'job_report.json').write_text(json.dumps(report, indent=1, default=_jsonable))  # noqa: E731
-    steps = Steps(on_change=write)
+    steps = Steps(on_change=write, clock=clock)
     keep_work = os.environ.get('JOB_KEEP_WORK') == '1'  # debugging: the mesh after each geometry step
 
     def keep(name, m):
@@ -2193,7 +2197,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         report['order']['gold_colour'] = colour
         if cad and spec is not None and spec.piece.category not in _need('cad.categories', 'full CAD').BUILDERS:
             report['cad_escalation'] = {'step': 'cad_intent', 'why': f'no CAD path for a {spec.piece.category}',
-                                        'to': 'none (cad_only)'}
+                                        'to': 'none (cad_only)', 'no_builder_for': spec.piece.category}
             raise RuntimeError(f'full CAD failed (no mesh fallback): {report["cad_escalation"]}')
         mesh = None
         if not (cad and intent is not None and not glbs):  # a recorded intent needs no sketch: 0 credits
@@ -2234,8 +2238,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         if light is not None:
             mesh, grams = light
             keep('lighten', mesh)
-        fixed = None if non_ring else steps.run('castfix', step_castfix, mesh, grams, karat, colour, seat_settings,
-                                                required=False, module_name='castfix')  # ring-only: shank floor, finger hole
+        fixed = steps.run('castfix', step_castfix, mesh, grams, karat, colour, seat_settings, None if non_ring else 'ring',
+                          required=False, module_name='castfix')
         if fixed is not None:
             mesh, grams = fixed
             keep('castfix', mesh)

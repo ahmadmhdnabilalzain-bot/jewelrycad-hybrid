@@ -6,7 +6,7 @@ import { Refusal } from "./http";
 import { closeCheckout } from "./payments";
 import { isStale } from "./jobs";
 import { canEmail, parseEmail, sendMail } from "./mail";
-import { parseSize, sizeKind } from "./sizes";
+import { parseSize, sizeKind, sizeWanted } from "./sizes";
 import { createJob, deleteJob, refOf, saveFile, updateJob } from "./store";
 import {
   GOLD_COLOURS, KARATS, PIECE_TYPES, WEIGHT_VERSIONS,
@@ -63,13 +63,14 @@ export function choose(job: Job, body: Record<string, unknown>): Promise<Job> {
     const gold_colour = body.gold_colour ? oneOf<GoldColour>(body.gold_colour, GOLD_COLOURS, "Please choose the gold colour.") : null;
     const stones = j.analysis.stone_options;
     if (stones.length && !stones.some((o) => o.stone_type === body.stone_type)) throw new Refusal("Please choose a stone type.", 400);
-    // the size is asked here when the customer let us work out what the piece is
-    const wanted = sizeKind(j.analysis.piece_type);
-    if (wanted !== "none" && j.size.kind !== wanted) {
-      const size = parseSize(j.analysis.piece_type, body.size);
+    // the size is asked here when the photo shows another piece than the customer named, or they named none
+    const piece = j.analysis.piece_type;
+    if (sizeWanted(j, piece)) {
+      const size = parseSize(piece, body.size);
       if ("error" in size) throw new Refusal(size.error, 400);
       j.size = size;
-    }
+    } else if (sizeKind(piece) === "none") j.size = { kind: "none" };
+    j.piece_type = piece; // what they saw and ordered
     const email = canEmail() ? parseEmail(body.email) : undefined;
     if (email === null) throw new Refusal("That email address doesn't look right.", 400);
     j.email = email;
@@ -90,7 +91,7 @@ export function correctPiece(job: Job, piece: unknown): Promise<Job> {
     if (right === j.analysis?.piece_type) throw new Refusal("That is what we have already.", 400);
     countRetry(j);
     j.piece_type = right;
-    if (sizeKind(right) !== j.size.kind) j.size = { kind: "none" };
+    j.size = { kind: "none" }; // it was the size of something else
     j.analysis = undefined;
     return "analyze";
   });

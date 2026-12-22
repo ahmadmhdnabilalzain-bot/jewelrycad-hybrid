@@ -12,6 +12,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).parent))
 import regression  # noqa: E402
 import retry as R  # noqa: E402
+import tripo_cache  # noqa: E402
 import verify as V  # noqa: E402
 
 TRIPO = []  # every PAID Tripo call (cache misses)
@@ -78,7 +79,7 @@ def setup(tmp):
                                                                                     else real(n))
     R.tripo_call = fake_tripo
     setup.n = getattr(setup, 'n', 0) + 1
-    return photo, R.LocalTripoCache(tmp / f'cache{setup.n}')  # a fresh cache per test
+    return photo, R.TripoCache(tripo_cache.LocalStore(tmp / f'cache{setup.n}'))  # a fresh cache per test
 
 
 def test_first_pass(tmp):
@@ -121,7 +122,7 @@ def test_budget_and_fallback(tmp):
     assert not any(n.startswith(('reprocess', 'tripo_')) for n, _ in base), names
     assert rep['tripo']['calls'] == 2 and len(TRIPO) == 2 and TRIPO[-1].get('multiview'), rep['tripo']
     assert ('rebuild_region', 'unavailable') in names            # run_job has no `regions` yet
-    assert ('switch_holder', 'failed') in names                  # cut_seats=False exists today
+    assert ('switch_holder', 'unavailable') in names             # ORCH-02: a seat left out is no other holder
     un = next(a for a in rep['attempts'] if a['strategy'] == 'rebuild_region')
     assert 'regions' in un['reason'] and un['tripo_calls'] == 0
     assert rep['status'] == 'escalated' and rep['deliver'] is False and rep['charge'] is False
@@ -351,12 +352,12 @@ def test_render_after_the_checks(tmp):
     J.render_check = lambda d, kw=None: None
     J.render_deferred = lambda d: {'status': 'ok', 'verdict': 'fail', 'report': {'missing': lost, 'render_s': 9.0}}
     try:
-        rep = R.guarded_job(photo, 7, job_dir=tmp / 'jdefer', cache=cache)
+        rep = R.guarded_job(photo, 7, job_dir=tmp / 'jdefer', cache=cache, isolate=False)
         keep_inputs = False
         # final_render=False (the scoreboard before GPU renders): never rendered, never delivered; the render checks
         # are pending, not passed
         seen.clear()
-        nr = R.guarded_job(photo, 7, job_dir=tmp / 'jnorender', cache=cache, final_render=False)
+        nr = R.guarded_job(photo, 7, job_dir=tmp / 'jnorender', cache=cache, final_render=False, isolate=False)
     finally:
         R.default_runner, V.verify = real_runner, real_verify
         J.render_deferred, J.render_check = orig, orig_check

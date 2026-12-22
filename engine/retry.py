@@ -26,8 +26,12 @@ Strategies only change run_job's inputs: the photo (re-preprocessed), the Tripo 
 `generate` with other options), and the job's own knobs. A knob that the current run_job does not take yet
 (inspect.signature) makes the strategy `unavailable`, logged with the parameter it needs, at no cost.
 
-Tripo calls go through the Tripo cache (engine/tripo_cache.py when merged; a local content-addressed cache until
-then), keyed by the exact upload bytes and options: the same image with the same options is paid once, ever.
+Tripo calls go through the Tripo cache (engine/tripo_cache.py), keyed by the exact upload bytes and options, and their
+records are kept in <job_dir>/tripo for every attempt and every later run of the job: one request is paid once, ever.
+
+One hour (engine/deadline.py): each attempt runs in a child process that is killed when a step hangs or the job's time
+is over. The job then ends as `escalated` with everything it built, and `resume=True` goes on from there: a finished
+attempt is only judged or rendered, a ladder continues, a newer engine starts again from the best mesh.
 """
 from __future__ import annotations
 
@@ -35,7 +39,6 @@ import hashlib
 import importlib
 import inspect
 import json
-import os
 import re
 import shutil
 import sys
@@ -48,7 +51,9 @@ ROOT = ENGINE.parent
 sys.path.insert(0, str(ENGINE))
 sys.path.insert(0, str(ROOT / 'tools'))
 
+import gate_rules  # noqa: E402
 import verify as V  # noqa: E402
+from deadline import ChildFailed, Deadline, OutOfTime, StepClock, Stopped, step_limit, watched  # noqa: E402
 
 MAX_TRIPO_CALLS = 3     # per job, attempt 0 included (≈ 40 credits each: ≈ $1.5 of the $20)
 MAX_ATTEMPTS = 6        # attempt 0 + up to 5 strategies
@@ -92,115 +97,234 @@ def sha256_file(path) -> str:
     return h.hexdigest()
 
 
-class LocalTripoCache:
-    """Content-addressed GLB store: key = sha256(upload bytes) + the generation options. Used until
-    engine/tripo_cache.py (agent generalization) is merged; same idea, so items move over unchanged."""
+TRIPO_MODEL = 'v3.1-20260211'
 
-    def __init__(self, root=None):
-        self.root = Path(root or os.environ.get('TRIPO_CACHE_DIR') or ROOT / '.cache' / 'tripo')
+
+class TripoCache:
+    """engine/tripo_cache.py for this ladder's requests: keyed by the upload's bytes, the model and every setting,
+    multiview included. store None: no cache beyond the job's own folder."""
+
+    def __init__(self, store):
+        self.store = store
 
     @staticmethod
     def key(image_path, options: dict) -> str:
-        opt = json.dumps(options, sort_keys=True)
-        return hashlib.sha256((sha256_file(image_path) + '|' + opt).encode()).hexdigest()[:32]
+        T, C = module('tripo_generate'), module('tripo_cache')
+        extra = {'model_seed': int(options['seed'])} if options.get('seed') is not None else {}
+        settings = C.settings_from_body(T.request_body('-', None, bool(options.get('autofix', True)), extra))
+        if options.get('multiview'):
+            settings['route'] = 'multiview'
+        return C.cache_key(Path(image_path).read_bytes(), options.get('model') or TRIPO_MODEL, settings)
 
-    def get(self, key) -> Path | None:
-        p = self.root / f'{key}.glb'
-        return p if p.exists() else None
+    def get(self, key: str, dest: Path) -> bool:
+        return self.store is not None and module('tripo_cache').lookup(self.store, key, dest) is not None
 
-    def put(self, key, glb, meta=None) -> Path:
-        self.root.mkdir(parents=True, exist_ok=True)
-        dst = self.root / f'{key}.glb'
-        if Path(glb).resolve() != dst.resolve():
-            shutil.copy(glb, dst)
-        (self.root / f'{key}.json').write_text(json.dumps(meta or {}, indent=1, default=str))
-        return dst
+    def put(self, key: str, glb: Path, meta: dict):
+        if self.store is None:
+            return
+        record = glb.with_name('tripo.task.json')
+        task = json.loads(record.read_text()) if record.exists() else {}
+        module('tripo_cache').keep(self.store, key, glb, task, meta)
 
 
-def default_cache():
-    """engine/tripo_cache.py when it is merged (its `TripoCache` with key/get/put), else the local one."""
-    tc = module('tripo_cache')
-    if tc is not None and hasattr(tc, 'TripoCache'):
-        return tc.TripoCache()
-    return LocalTripoCache()
+LOST_REQUEST = 'a paid request of this job has no clear answer: nothing more is bought until it is found'
+
+
+def default_cache() -> TripoCache:
+    return TripoCache(module('tripo_cache').default_store())
 
 
 def tripo_call(image_path, out_dir, options: dict):
     """One real Tripo V3 image-to-model generation (tools/tripo_generate.py) with `options`:
-    {'autofix': bool, 'seed': int|None, 'model': str}. Returns (glb, report)."""
+    {'autofix': bool, 'seed': int|None, 'model': str}. Returns (glb, report). A task that `out_dir` already holds is
+    polled, not paid again."""
     T = module('tripo_generate')
     if T is None:
         raise RuntimeError('tools/tripo_generate.py missing')
     hdr = {'Authorization': f'Bearer {T.api_key()}'}
     base = T.pick_base(hdr)
     before = T.balance(base, hdr)
-    if before < T.CREDITS_PER_RUN:
+    if before < T.CREDITS_PER_RUN and not (Path(out_dir) / 'tripo.task.json').exists():
         raise RuntimeError(f'Tripo balance {before} is below one generation ({T.CREDITS_PER_RUN})')
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     extra = {'model_seed': int(options['seed'])} if options.get('seed') is not None else None
-    model = options.get('model', 'v3.1-20260211')
+    model = options.get('model') or TRIPO_MODEL
     if options.get('multiview'):
         T.generate_multiview(base, 'tripo', Path(image_path), model, hdr, out_dir, bool(options.get('autofix', True)))
-    else:
+    else:  # cache=None: `cached_generate` has looked already
         T.generate(base, 'tripo', Path(image_path), model, hdr, out_dir, bool(options.get('autofix', True)),
-                   extra=extra)
+                   extra=extra, cache=None)
     return out_dir / 'tripo.glb', {'region': base, 'credits': round(before - T.balance(base, hdr), 1)}
 
 
 class Budget:
-    """Tripo calls actually paid in this job (cache hits are free)."""
+    """The Tripo generations this job paid for (cache hits are free), kept in <folder>/ledger.json. A request is
+    written down before it is sent, so an attempt that was killed, or a later run of the same job, still counts it."""
 
-    def __init__(self, max_calls=MAX_TRIPO_CALLS):
-        self.max_calls, self.calls, self.credits = max_calls, 0, 0.0
+    def __init__(self, max_calls=MAX_TRIPO_CALLS, folder: Path | None = None):
+        self.max_calls, self.log = max_calls, []
+        self.folder = Path(folder) if folder is not None else None
+        self.reload()
+
+    def reload(self):
+        """What the child process of an attempt has added."""
+        if self.folder is not None and (self.folder / 'ledger.json').exists():
+            self.log = json.loads((self.folder / 'ledger.json').read_text())
+
+    def write(self, entry: dict):
+        """Add an entry, or replace the one of the same paid request."""
+        same = [i for i, e in enumerate(self.log) if entry['cache'] == e['cache'] == 'miss'
+                and e['cache_key'] == entry['cache_key']]
+        if same:
+            self.log[same[0]] = entry
+        else:
+            self.log.append(entry)
+        if self.folder is not None:
+            self.folder.mkdir(parents=True, exist_ok=True)
+            part = self.folder / 'ledger.part'
+            part.write_text(json.dumps(self.log, indent=1, default=str))
+            part.replace(self.folder / 'ledger.json')
+
+    def folder_of(self, entry: dict) -> Path:
+        return self.folder / entry['cache_key'][:16]
+
+    def state(self, entry: dict, folder: Path | None = None) -> str:
+        """Where a request stands, read from its records (a killed attempt could not write it down): 'done' | 'failed'
+        | 'refused' | 'unanswered' (sent, perhaps charged) | 'waiting' (paid for, its mesh not here yet) | 'sent' (no
+        record: it never left)."""
+        folder = folder or self.folder_of(entry)
+        if (folder / 'tripo.glb').exists():
+            return 'done'
+        if entry.get('state') in ('failed', 'refused'):
+            return entry['state']
+        if any(folder.glob('*.started.json')):
+            return 'unanswered'
+        return 'waiting' if any(folder.glob('*.task.json')) else 'sent'
+
+    def pending(self, *states) -> list[dict]:
+        """The paid requests that have not brought their mesh: until they do, nothing more is bought."""
+        if self.folder is None:
+            return []
+        return [e for e in self.log if e.get('tripo_calls') and self.state(e) in (states or ('unanswered', 'waiting'))]
+
+    def bought(self, entry: dict) -> dict | None:
+        """The purchase that brought a mesh from the same photo with the same settings."""
+        if self.folder is None or not entry.get('source_sha256'):
+            return None
+        return next((e for e in self.log if e.get('tripo_calls') and e.get('source_sha256') == entry['source_sha256']
+                     and e['options'] == entry['options'] and self.state(e) == 'done'), None)
+
+    def credits_of(self, key: str) -> float:
+        return sum(float(e.get('credits') or 0) for e in self.log if e['cache_key'] == key and e['cache'] == 'miss')
+
+    def paid(self, key: str) -> bool:
+        return any(e.get('tripo_calls') and e['cache_key'] == key for e in self.log)
+
+    @property
+    def calls(self) -> int:
+        return sum(e.get('tripo_calls') or 0 for e in self.log)
+
+    @property
+    def credits(self) -> float:
+        return sum(float(e.get('credits') or 0) for e in self.log)
 
     @property
     def left(self) -> int:
         return self.max_calls - self.calls
 
 
-def cached_generate(options: dict, cache, budget: Budget, call=None, log=None):
+def cached_generate(options: dict, cache, budget: Budget, call=None, source=None):
     """A `generate` for run_job (signature generate(image, out_dir, credit_budget) → (glb, report)) that looks the
-    upload up in the cache first and pays (and counts) only on a miss."""
+    upload up in the job's folder and in the cache first and pays (and counts) only on a miss. The paid task's records
+    go to <budget folder>/<key>, the same for every attempt, so one request is never sent by two of them. While another
+    paid request of the job has not brought its mesh, that one is fetched and used, and nothing more is bought.
+    source: the photo the upload is made from. A later run cuts it out again, and on another processor the cut-out can
+    differ in a few pixels: the same photo with the same settings is still the same purchase."""
     def generate(image_path, out_dir, _credit_budget=None):
         key = cache.key(image_path, options)
-        hit = cache.get(key)
-        if hit is not None:
-            rep = {'cache': 'hit', 'cache_key': key, 'options': options, 'tripo_calls': 0}
-            if log is not None:
-                log.append(rep)
-            return Path(hit), rep
-        if budget.left <= 0:
+        entry = {'cache_key': key, 'options': options, 'image_sha256': sha256_file(image_path),
+                 'source_sha256': source and sha256_file(source)}
+        folder = budget.folder_of(entry) if budget.folder is not None else Path(out_dir)
+        folder.mkdir(parents=True, exist_ok=True)
+        glb = folder / 'tripo.glb'
+        if glb.exists() or cache.get(key, glb):
+            hit = {**entry, 'cache': 'hit', 'tripo_calls': 0}
+            budget.write(hit)
+            return glb, hit
+        if (bought := budget.bought(entry)) is not None:
+            hit = {**bought, 'cache': 'hit', 'tripo_calls': 0, 'credits': 0}
+            budget.write(hit)
+            return budget.folder_of(bought) / 'tripo.glb', hit
+        others = [e for e in budget.pending() if e['cache_key'] != key]
+        if any(budget.state(e) == 'unanswered' for e in others):
+            raise RuntimeError(f'{LOST_REQUEST} ({budget.folder_of(others[0])})')
+        if others:
+            return fetch(others[0], image_path, budget.folder_of(others[0]))
+        if budget.left <= 0 and not budget.paid(key):
             raise RuntimeError(f'Tripo budget spent: {budget.calls}/{budget.max_calls} calls this job')
-        budget.calls += 1
-        glb, rep = (call or tripo_call)(image_path, out_dir, options)
-        budget.credits += float(rep.get('credits') or 0)
-        stored = cache.put(key, glb, {'options': options, 'image_sha256': sha256_file(image_path), **rep})
-        rep = {**rep, 'cache': 'miss', 'cache_key': key, 'options': options, 'tripo_calls': 1}
-        if log is not None:
-            log.append(rep)
-        return Path(stored), rep
+        return fetch(entry, image_path, folder)
+
+    def fetch(entry, image_path, folder):
+        """Send the paid request, or go on with it when `folder` holds its records."""
+        entry = {**entry, 'cache': 'miss', 'tripo_calls': 1}
+        before = budget.credits_of(entry['cache_key'])  # fetched again by its id, a task costs nothing more
+        T, glb = module('tripo_generate'), folder / 'tripo.glb'
+        budget.write({**entry, 'state': 'sent'})
+        try:
+            made, rep = (call or tripo_call)(image_path, folder, entry['options'])
+        except Exception as e:
+            state = 'failed' if isinstance(e, T.TripoTaskFailed) else 'refused' if isinstance(e, T.TripoRefused) \
+                else budget.state(entry, folder)
+            charged = any(folder.glob('*.task.json')) or state == 'unanswered'
+            budget.write({**entry, 'state': state, 'tripo_calls': int(charged)})
+            raise
+        if Path(made) != glb:
+            shutil.copy(made, glb)
+        done = {**entry, **rep, 'credits': before + float(rep.get('credits') or 0), 'state': 'done'}
+        budget.write(done)
+        cache.put(entry['cache_key'], glb, {k: entry[k] for k in ('options', 'image_sha256')} | rep)
+        return glb, done
     return generate
 
 
 # ---------------------------------------------------------------- the strategy ladder
 
 @dataclass
+class Best:
+    """The attempt closest to a delivery: what the next strategies start from, and what an escalation reports."""
+    attempt: int
+    verdict: V.Verdict
+    glb: Path | None
+    tripo_options: dict
+
+
+@dataclass
 class Context:
     base: dict                      # run_job inputs of the order (photo, ring_size, karat, ...)
     photo: Path                     # the customer's original photo (the design judge always uses this one)
     job_dir: Path
-    cache: object
+    cache: TripoCache
     budget: Budget
     run_params: set                 # parameters the current run_job accepts
-    glb: Path | None = None         # the Tripo mesh of the latest attempt (reused by mesh-free strategies)
-    tripo_options: dict = field(default_factory=lambda: {'autofix': True, 'seed': None})
-    verdicts: list = field(default_factory=list)
-    tripo_log: list = field(default_factory=list)
+    given_glb: Path | None = None   # the mesh the job was given (no Tripo call)
+    best: Best | None = None
+    heavy: object = field(default=lambda fn: fn())  # runs image work of a plan (in a child process, when attempts are)
 
     @property
     def last(self) -> V.Verdict:
-        return self.verdicts[-1]
+        return self.best.verdict
+
+    @property
+    def glb(self) -> Path | None:
+        return (self.best.glb if self.best else None) or self.given_glb
+
+    @property
+    def tripo_options(self) -> dict:
+        return self.best.tripo_options if self.best else dict(FIRST_OPTIONS)
+
+
+FIRST_OPTIONS = {'autofix': True, 'seed': None}
 
 
 @dataclass
@@ -213,7 +337,10 @@ class Strategy:
     weight_side: str | None = None  # 'under' | 'over': the weight failure this strategy can fix
 
     def wanted(self, ctx: Context) -> bool:
-        hits = set(self.targets) & set(ctx.last.failing)
+        failing = set(ctx.last.failing)
+        if self.tripo_calls and 'job' not in failing:  # no credits for a check that could not run
+            failing -= set(unverifiable(ctx.last))
+        hits = set(self.targets) & failing
         if 'weight' in hits and self.weight_side:
             c = ctx.last.get('weight')
             if (c.data or {}).get('side') not in (None, self.weight_side):
@@ -229,8 +356,10 @@ def _need_params(ctx, *names):
 
 def _tripo(ctx, attempt_dir, **opts):
     _need_params(ctx, 'generate', 'glb')
+    if ctx.budget.pending('unanswered'):
+        raise Unavailable(LOST_REQUEST)
     options = {**ctx.tripo_options, **opts}
-    return {'glb': None, 'generate': cached_generate(options, ctx.cache, ctx.budget, log=ctx.tripo_log)}, options
+    return {'glb': None}, options
 
 
 PREPROCESS_VARIANTS = ({'method': 'auto', 'margin': 0.15, 'background': 'white'},
@@ -248,10 +377,9 @@ def plan_reprocess(ctx, attempt_dir):
         raise Unavailable('every preprocess variant tried')
     var = PREPROCESS_VARIANTS[tried]
     ctx.base['_preprocess_tried'] = tried + 1
-    r = P.preprocess(ctx.photo, **var)
     (attempt_dir / 'input').mkdir(parents=True, exist_ok=True)
     out = attempt_dir / 'input' / f'reprocessed_{tried}.png'
-    r.image.save(out)
+    ctx.heavy(lambda: P.preprocess(ctx.photo, **var).image.save(out))
     kw, options = _tripo(ctx, attempt_dir)
     return {**kw, 'photo': out, '_options': options, '_note': f'preprocess {var}; Tripo {options}'}
 
@@ -266,7 +394,7 @@ def plan_autofix(ctx, attempt_dir):
 
 def plan_seed(ctx, attempt_dir):
     """A different Tripo seed: same input, another sample of the generator."""
-    seed = (ctx.tripo_options.get('seed') or 0) + 7919 * (1 + sum(1 for x in ctx.tripo_log if x.get('options')))
+    seed = (ctx.tripo_options.get('seed') or 0) + 7919 * (1 + len(ctx.budget.log))
     kw, options = _tripo(ctx, attempt_dir, seed=seed)
     return {**kw, '_options': options, '_note': f'Tripo {options}'}
 
@@ -318,14 +446,10 @@ def plan_conservative(ctx, attempt_dir):
 
 
 def plan_holder(ctx, attempt_dir):
-    """Switch the holder style for the stone type: the policy's next allowed holder when run_job takes
-    `holder`; with the current run_job, a nominal setter-set seat (the setter cuts it after casting)."""
-    if 'holder' in ctx.run_params:
-        return {'glb': ctx.glb, 'holder': 'next', '_note': 'holder: next allowed for the stone type'}
-    _need_params(ctx, 'cut_seats')
-    if ctx.base.get('cut_seats') is False:
-        raise Unavailable('seats already setter-cut; another holder needs run_job(holder=...)')
-    return {'glb': ctx.glb, 'cut_seats': False, '_note': 'seats placed only, cut by the setter'}
+    """Switch the holder style for the stone type: the policy's next allowed holder. Never by leaving the seat out: a
+    stone without a seat is not a holder."""
+    _need_params(ctx, 'holder')
+    return {'glb': ctx.glb, 'holder': 'next', '_note': 'holder: next allowed for the stone type'}
 
 
 # judge.render_quality's failures ("fill=0.1 outside [..]") and render_judge.matrix_check's ("fill_side 0.1 outside [..]")
@@ -529,20 +653,35 @@ def _verify_then_render(adir: Path, verifier, photo, vision, vision_key, render=
     checks = tuple(c for c in V.CHECKS if c not in RENDER_CHECKS)
     first = verifier(adir, photo=photo, vision=vision, vision_key=vision_key, checks=checks)
     inp = adir / J.RENDER_INPUT
-    if not first.passed:
+    if not first.passed:  # (an attempt that is built again keeps nothing for the renderer)
         inp.unlink(missing_ok=True)
         return first, f"not rendered: {', '.join(first.failing)} failed first"
     if not render:
         return first, RENDER_PENDING
     if not inp.exists():
-        return verifier(adir, photo=photo, vision=vision, vision_key=vision_key), CHECK_RENDERED
+        return _judged(adir, verifier, photo, vision, vision_key), CHECK_RENDERED
     J.render_check(adir)
-    full = verifier(adir, photo=photo, vision=vision, vision_key=vision_key)
+    full = _judged(adir, verifier, photo, vision, vision_key)
     kw = rerender_kwargs(full.get('render_quality')) if full.failing == ['render_quality'] else {}
     if kw:
         J.render_check(adir, kw)
-        full = verifier(adir, photo=photo, vision=vision, vision_key=vision_key)
+        full = _judged(adir, verifier, photo, vision, vision_key)
     return full, CHECK_RENDERED + (f', again with {kw}' if kw else '')
+
+
+JUDGE_WAITS = (15, 45, 120)  # seconds before a live judge that gave no answer is asked again
+
+
+def _judged(adir: Path, verifier, photo, vision, vision_key):
+    """The full verdict. When the live judge could not be asked (an outage, not a "no"), it is asked again; recorded
+    judgments (their provider holds `data`) never change."""
+    verdict = verifier(adir, photo=photo, vision=vision, vision_key=vision_key)
+    for wait in JUDGE_WAITS if vision is not None and not hasattr(vision, 'data') else ():
+        if 'design_match' not in unverifiable(verdict):
+            break
+        time.sleep(wait)
+        verdict = verifier(adir, photo=photo, vision=vision, vision_key=vision_key)
+    return verdict
 
 
 def _catalogue_renders(adir: Path) -> dict:
@@ -558,6 +697,23 @@ def _catalogue_renders(adir: Path) -> dict:
             'gate': rep.get('gate'), 'render_s': rep.get('render_s'), **({} if rep else {'why': str(rec.get('report'))})}
 
 
+def unverifiable(verdict: V.Verdict) -> list[str]:
+    """The failing checks that could not run: nobody knows whether the piece is wrong."""
+    return [c.name for c in verdict.checks if not c.ok and (c.data or {}).get('unverifiable')]
+
+
+def only_unjudged(verdict: V.Verdict) -> bool:
+    """Everything that could be measured passed; only the look at the renders is missing. No rebuild answers that."""
+    return bool(verdict.failing) and set(verdict.failing) <= set(unverifiable(verdict)) & set(RENDER_CHECKS)
+
+
+def rank(verdict: V.Verdict) -> tuple[int, int]:
+    """How far an attempt is from a delivery, lowest first. What fails on the metal counts before what fails on the
+    renders: an attempt whose metal fails is not rendered, so its verdict does not list the render checks."""
+    looks = sum(c in RENDER_CHECKS for c in verdict.failing)
+    return len(verdict.failing) - looks, looks
+
+
 def _verdict_record(v: V.Verdict) -> dict:
     return {'passed': v.passed, 'failing': v.failing,
             'checks': {c.name: {'status': c.status, 'reason': c.reason} for c in v.checks}}
@@ -568,30 +724,36 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
                 max_tripo_calls=MAX_TRIPO_CALLS, max_attempts=MAX_ATTEMPTS, ladder=LADDER, record_regression=True,
                 escalate=True, max_escalation_attempts=MAX_ESCALATION_ATTEMPTS,
                 escalation_tripo_calls=ESCALATION_TRIPO_CALLS, max_seconds=None, final_render=True,
-                **job_kwargs) -> dict:
+                deadline: Deadline | None = None, isolate: bool | None = None, resume=False, **job_kwargs) -> dict:
     """run_job → verify → (strategy → run_job → verify)* → (escalation strategy → run_job → verify)*
     → delivered | escalated. Returns the guarded report (also <job_dir>/job_report.json). The delivered files are
     in <job_dir>/delivery. max_tripo_calls=0 (regression and launch-gate runs) keeps the escalation at 0 too.
-    max_seconds: no new attempt starts after this much wall time (the launch gate's per-design budget).
+    deadline: the job's one hour (engine/deadline.py), started here when not given. No step begins after its time, and
+    what runs then is killed: the job ends as `escalated` with its work kept, never with an unverified delivery.
+    max_seconds: no new attempt starts after this much wall time, when that is sooner.
+    isolate: each attempt runs in a process of its own, which is what makes the kill possible (default: always, except
+    with a test's own runner or verifier).
+    resume: go on with the unfinished job in job_dir (`GuardedRun.restore`).
     final_render=False (the scoreboard before GPU renders, Phase 0): the catalogue render never runs; an attempt
     whose other checks all pass ends the job as `render_pending` (no delivery, no charge), with the render checks
     (RENDER_CHECKS) listed as pending, never as passed."""
     # the catalogue render (about 2 h of Cycles on 4 cores) runs only on an attempt whose other checks all passed
     # (#361): the default job and verifier only, a test's own runner or verifier keeps the one-pass verify
-    defer = runner is None and verifier is None
+    own = runner is None and verifier is None
     runner = runner or default_runner()
-    verifier = verifier or V.verify
+    params = _params(runner)
+    defer = own and 'render' in params
+    if not final_render and not defer:
+        raise ValueError('final_render=False needs the deferred render (the default job and verifier)')
     photo = Path(photo)
     job_dir = Path(job_dir or ROOT / 'jobs' / photo.stem)
     job_dir.mkdir(parents=True, exist_ok=True)
-    budget = Budget(max_tripo_calls)
+    isolate = own if isolate is None else isolate
+    budget = Budget(max_tripo_calls, job_dir / 'tripo')
     ctx = Context(base={'photo': photo, 'ring_size': ring_size, 'karat': karat, 'weight_version': weight_version,
                         'stone_type': stone_type, **job_kwargs},
-                  photo=photo, job_dir=job_dir, cache=cache or default_cache(), budget=budget,
-                  run_params=_params(runner), glb=Path(glb) if isinstance(glb, (str, Path)) else None)
-    defer = defer and 'render' in ctx.run_params
-    if not final_render and not defer:
-        raise ValueError('final_render=False needs the deferred render (the default job and verifier)')
+                  photo=photo, job_dir=job_dir, cache=cache or default_cache(), budget=budget, run_params=params,
+                  given_glb=Path(glb) if isinstance(glb, (str, Path)) else None)
     report = {'design': job_kwargs.get('design', photo.stem), 'photo': photo.name,
               'photo_sha256': sha256_file(photo),
               'order': {'ring_size': ring_size, 'karat': karat, 'weight_version': weight_version,
@@ -600,127 +762,14 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
               'vision': {'provider': getattr(vision, 'name', None), 'key': vision_key},
               'budget': {'max_tripo_calls': max_tripo_calls, 'max_attempts': max_attempts,
                          'max_escalation_attempts': max_escalation_attempts if escalate else 0},
-              'attempts': [], 'status': 'running'}
-    write = lambda: (job_dir / 'job_report.json').write_text(json.dumps(report, indent=1, default=str))  # noqa: E731
-    t0 = time.time()
-    tried = set()
-    phase = {'name': 'base', 'ladder': ladder, 'cap': max_attempts, 'runs': 1}  # attempt 0 counts
-    best = {'failing': None}
-    cad_seen = {}  # full-CAD attempts: their inputs -> the attempt that built them
-
-    def pick():
-        """The next strategy of the current phase; at the end of the base ladder, the escalation ladder."""
-        if max_seconds is not None and time.time() - t0 > max_seconds:
-            report['stopped'] = f'time budget {max_seconds} s spent'
-            return None
-        s = next_strategy(ctx, phase['ladder'], tried, budget) if phase['runs'] < phase['cap'] else None
-        if s is None and phase['name'] == 'base' and escalate and max_escalation_attempts > 0 and ctx.verdicts:
-            phase.update(name='escalation', ladder=escalation_ladder(_spec(ctx)), cap=max_escalation_attempts, runs=0)
-            if max_tripo_calls > 0:
-                budget.max_calls += escalation_tripo_calls
-            report['escalation'] = {'started_at_attempt': len(report['attempts']),
-                                    'ladder': [x.name for x in phase['ladder']]}
-            s = next_strategy(ctx, phase['ladder'], tried, budget)
-        return s
-    # every attempt generates through the cache and the budget, never run_job's uncached default
-    ctx.base['generate'] = cached_generate(ctx.tripo_options, ctx.cache, budget, log=ctx.tripo_log)
-    overrides = {'glb': glb}
-    strategy = None
-    while True:
-        n = len(report['attempts'])
-        adir = job_dir / 'attempts' / f'{n:02d}'
-        if strategy is not None:
-            adir.mkdir(parents=True, exist_ok=True)
-            try:
-                overrides = strategy.plan(ctx, adir)
-            except Unavailable as e:
-                report['attempts'].append({'attempt': n, 'strategy': strategy.name, 'phase': phase['name'],
-                                           'status': 'unavailable', 'reason': str(e), 'tripo_calls': 0})
-                write()
-                strategy = pick()
-                if strategy is None:
-                    break
-                continue
-        rec = {'attempt': n, 'strategy': strategy.name if strategy else 'initial', 'phase': phase['name'],
-               'what': strategy.what if strategy else 'the job as engine/job.py runs it',
-               'note': overrides.pop('_note', None)}
-        options = overrides.pop('_options', None)
-        kw = {k: v for k, v in {**ctx.base, **overrides}.items() if not k.startswith('_')}
-        kw = {k: v for k, v in kw.items() if k in ctx.run_params}
-        if defer:
-            kw['render'] = False
-        key = cad_inputs_key(kw)
-        if key is not None and key in cad_seen:  # the CAD build would be identical: never re-run it (#66)
-            rec.update(status='skipped', reason=f'identical CAD inputs (attempt {cad_seen[key]})', tripo_calls=0)
-            report['attempts'].append(rec)
-            write()
-            strategy = pick()
-            if strategy is None:
-                break
-            continue
-        if key is not None:
-            cad_seen[key] = n
-        calls0, ta = budget.calls, time.time()
-        try:
-            runner(job_dir=adir, **kw)
-            rec['run'] = 'ok'
-        except Exception as e:  # a crashed attempt is a failed attempt; its report (if any) is still verified
-            rec['run'] = f'{type(e).__name__}: {e}'[:400]
-        rec['tripo_calls'] = budget.calls - calls0
-        rec['seconds'] = round(time.time() - ta, 1)
-        if strategy is not None:
-            phase['runs'] += 1  # (attempt 0 is counted at the start of the base phase)
-        declined = _declined(adir)
-        if declined is not None:  # photo quality (engine/photo_gate.py): ask for a better photo, never retry
-            rec.update(status='declined', requests=declined)
-            report['attempts'].append(rec)
-            report.update(status='declined', deliver=False, charge=False, requests=declined,
-                          customer_message=' '.join(declined))
-            break
-        if defer:
-            verdict, rec['render'] = _verify_then_render(adir, verifier, photo, vision, vision_key, final_render)
-        else:
-            verdict = verifier(adir, photo=photo, vision=vision, vision_key=vision_key)
-        ctx.verdicts.append(verdict)
-        rec.update(status='passed' if verdict.passed else 'failed', verify=_verdict_record(verdict))
-        report['attempts'].append(rec)
-        ctx.glb = _attempt_glb(adir) or ctx.glb
-        if options is not None:  # later mesh-free strategies build on this attempt's Tripo mesh
-            ctx.tripo_options = options
-            ctx.base['generate'] = cached_generate(options, ctx.cache, budget, log=ctx.tripo_log)
-        if best['failing'] is not None and len(verdict.failing) < best['failing']:
-            kept = {k: overrides[k] for k in STICKY if k in overrides}
-            ctx.base.update(kept)  # this attempt helped: later attempts build on its regions / recipe / parts
-            if kept:
-                rec['kept'] = sorted(kept)
-        best['failing'] = min(len(verdict.failing), best['failing'] if best['failing'] is not None else 99)
-        write()
-        unread = _reading_failed(adir)
-        if unread is not None and not verdict.passed:  # no strategy rebuilds a reading: escalate now, no Tripo spend
-            rec['reading'] = unread
-            report['reading'] = unread
-            break
-        if verdict.passed and rec.get('render') == RENDER_PENDING:
-            report.update(status='render_pending', deliver=False, charge=False, pending_attempt=n,
-                          pending=list(RENDER_CHECKS))
-            break
-        if verdict.passed:
-            report['status'] = 'delivered'
-            report['delivered_attempt'] = n
-            report.update(deliver=True, charge=True)
-            if defer:  # the STL is verified; its catalogue pictures can only add to it
-                write()
-                report['catalogue_renders'] = _catalogue_renders(adir)
-            _promote(adir, job_dir / 'delivery')
-            break
-        strategy = pick()
-        if strategy is None:
-            break
-    if report['status'] not in ('delivered', 'declined', 'render_pending'):
-        report.update(escalated(ctx, report))
-    report['tripo'] = {'calls': budget.calls, 'credits': budget.credits, 'log': ctx.tripo_log}
-    report['seconds'] = round(time.time() - t0, 1)
-    write()
+              'engine': gate_rules.engine_tree(), 'attempts': [], 'status': 'running'}
+    run = GuardedRun(ctx=ctx, report=report, runner=runner, verifier=verifier or V.verify, vision=vision,
+                     vision_key=vision_key, deadline=deadline or Deadline.start(), isolate=isolate, defer=defer,
+                     final_render=final_render, max_seconds=max_seconds, ladder=ladder, cap=max_attempts,
+                     escalation_cap=max_escalation_attempts if escalate else 0,
+                     escalation_tripo_calls=escalation_tripo_calls if max_tripo_calls > 0 else 0,
+                     first_glb=glb)
+    run.go(resume)
     if record_regression and report['status'] not in ('declined', 'render_pending') and \
             (len(report['attempts']) > 1 or report['status'] != 'delivered'):
         R = module('regression')
@@ -731,13 +780,340 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
                                                      judgment=recorded)
             except Exception as e:  # the suite is best-effort; the customer outcome never depends on it
                 report['regression_item'] = f'not recorded: {type(e).__name__}: {e}'
-            write()
+            run.write()
     if report['status'] == 'escalated':
         E = module('escalate')
         if E is not None:  # drafted here, opened by the workflows (one issue per building block)
             report['follow_up'] = E.follow_up_issue(report, job_kwargs.get('blocks'))
-            write()
+            run.write()
     return report
+
+
+@dataclass
+class GuardedRun:
+    """The attempts of one guarded job, in order, until one is delivered or nothing more can be tried in time."""
+    ctx: Context
+    report: dict
+    runner: object
+    verifier: object
+    vision: object
+    vision_key: str | None
+    deadline: Deadline
+    isolate: bool
+    defer: bool                      # the renders wait for the other checks (#361)
+    final_render: bool
+    max_seconds: float | None
+    ladder: tuple
+    cap: int
+    escalation_cap: int
+    escalation_tripo_calls: int
+    first_glb: object                # the mesh(es) attempt 0 was given
+    phase: str = 'base'
+    runs: int = 0                    # attempts of this phase
+    tried: set = field(default_factory=set)
+    cad_seen: dict = field(default_factory=dict)  # full-CAD attempts: their inputs -> the attempt that built them
+
+    def __post_init__(self):
+        self.t0 = time.time()
+        self.ctx.heavy = lambda fn: self.contained(fn, self.deadline.build_by, None)
+
+    def write(self):
+        (self.ctx.job_dir / 'job_report.json').write_text(json.dumps(self.report, indent=1, default=str))
+
+    def folder(self, n: int) -> Path:
+        return self.ctx.job_dir / 'attempts' / f'{n:02d}'
+
+    def contained(self, fn, by: float, folder: Path | None):
+        """fn() within its time, in a process of its own when attempts are isolated. Stopped when it was not."""
+        if self.isolate:
+            return watched(fn, by, folder)
+        try:
+            return fn()
+        except OutOfTime as e:
+            raise Stopped(str(e), out_of_time=True) from e
+
+    def go(self, resume: bool):
+        strategy, overrides = None, {'glb': self.first_glb}
+        going = True
+        if resume and (self.ctx.job_dir / 'job_report.json').exists():
+            going, strategy, overrides = self.restore()
+        while going:
+            if strategy is not None:
+                overrides = self.planned(strategy)
+            if overrides is not None:
+                going = self.attempt(strategy, overrides)
+            strategy = self.pick() if going else None
+            going = strategy is not None
+        if self.report['status'] not in ('delivered', 'declined', 'render_pending'):
+            self.report.update(escalated(self.ctx, self.report))
+        budget = self.ctx.budget
+        self.report['tripo'] = {'calls': budget.calls, 'credits': budget.credits, 'log': budget.log}
+        self.report['seconds'] = round(time.time() - self.t0, 1)
+        self.report['time'] = time_report(self.ctx.job_dir, self.deadline)
+        self.write()
+
+    def pick(self):
+        """The next strategy of the current phase; at the end of the base ladder, the escalation ladder."""
+        if why := self.no_time():
+            self.report['stopped'] = why
+            return None
+        if self.ctx.glb is None and self.ctx.budget.pending('unanswered'):  # no mesh, and none may be bought
+            self.report['stopped'] = LOST_REQUEST
+            return None
+        s = next_strategy(self.ctx, self.ladder, self.tried, self.ctx.budget) if self.runs < self.cap else None
+        if s is None and self.phase == 'base' and self.escalation_cap > 0 and self.ctx.best:
+            self.escalate()
+            s = next_strategy(self.ctx, self.ladder, self.tried, self.ctx.budget)
+        return s
+
+    def escalate(self):
+        self.phase, self.ladder = 'escalation', escalation_ladder(_spec(self.ctx))
+        self.cap, self.runs = self.escalation_cap, 0
+        self.ctx.budget.max_calls += self.escalation_tripo_calls
+        self.report['escalation'] = {'started_at_attempt': len(self.report['attempts']),
+                                     'ladder': [x.name for x in self.ladder]}
+
+    def no_time(self) -> str | None:
+        """Why no new attempt may start: one as quick as the quickest so far must still end inside the hour."""
+        now = time.time()
+        if self.max_seconds is not None and now - self.t0 > self.max_seconds:
+            return f'time budget {self.max_seconds} s spent'
+        took = [a['seconds'] for a in self.report['attempts'] if a.get('seconds') is not None]
+        if now >= self.deadline.build_by or now + min(took, default=0) > self.deadline.stl_by:
+            return f'the hour is nearly over ({now - self.deadline.started:.0f} s): another attempt would not end in it'
+        return None
+
+    def planned(self, strategy) -> dict | None:
+        """The run_job inputs `strategy` changes, or None when it cannot run (recorded, at no cost)."""
+        n = len(self.report['attempts'])
+        self.folder(n).mkdir(parents=True, exist_ok=True)
+        try:
+            return strategy.plan(self.ctx, self.folder(n))
+        except Unavailable as e:
+            status, why = 'unavailable', str(e)
+        except (Stopped, ChildFailed) as e:  # the image work of the plan itself
+            status, why = 'failed', str(e)
+        self.report['attempts'].append({'attempt': n, 'strategy': strategy.name, 'phase': self.phase,
+                                        'status': status, 'reason': why, 'tripo_calls': 0})
+        self.write()
+        return None
+
+    def attempt(self, strategy, overrides: dict) -> bool:
+        """Build and verify one attempt -> whether another may follow."""
+        n, adir, budget = len(self.report['attempts']), self.folder(len(self.report['attempts'])), self.ctx.budget
+        rec = {'attempt': n, 'strategy': strategy.name if strategy else 'initial', 'phase': self.phase,
+               'what': strategy.what if strategy else 'the job as engine/job.py runs it',
+               'note': overrides.pop('_note', None)}
+        options = overrides.pop('_options', None) or self.ctx.tripo_options
+        base = {**self.ctx.base, **overrides}
+        base['generate'] = cached_generate(options, self.ctx.cache, budget, source=base['photo'])
+        kw = {k: v for k, v in base.items() if not k.startswith('_')}
+        if self.defer:
+            kw['render'] = False
+        kw['clock'] = StepClock(adir, self.deadline.build_by)
+        kw = {k: v for k, v in kw.items() if k in self.ctx.run_params}
+        self.report['attempts'].append(rec)
+        key = cad_inputs_key(kw)
+        if key is not None and key in self.cad_seen:  # the CAD build would be identical: never re-run it (#66)
+            rec.update(status='skipped', reason=f'identical CAD inputs (attempt {self.cad_seen[key]})', tripo_calls=0)
+            self.write()
+            return True
+        if key is not None:
+            self.cad_seen[key] = n
+        self.runs += 1
+        calls0, ta = budget.calls, time.time()
+        rec.update(status='running', tripo_options=options, knobs={k: overrides[k] for k in STICKY if k in overrides})
+        self.write()
+        out = self.built(adir, kw)
+        budget.reload()
+        rec['tripo_calls'] = budget.calls - calls0
+        rec['seconds'] = round(time.time() - ta, 1)
+        rec['run'] = out['run']
+        if out.get('declined') is not None and kw['photo'] == self.ctx.photo:
+            # photo quality (engine/photo_gate.py): ask for a better photo, never retry
+            rec.update(status='declined', requests=out['declined'])
+            self.report.update(status='declined', deliver=False, charge=False, requests=out['declined'],
+                               customer_message=' '.join(out['declined']))
+            return False
+        return self.settle(rec, out)
+
+    def built(self, adir: Path, kw: dict) -> dict:
+        """run_job and its verdict: {'run', 'declined' | 'verdict', 'render', 'out_of_time'}. A run that crashed or was
+        stopped is a failed attempt; what it left is still verified while there is time."""
+        def work():
+            try:
+                self.runner(job_dir=adir, **kw)
+                run = 'ok'
+            except Exception as e:  # a crashed attempt is a failed attempt
+                run = f'{type(e).__name__}: {e}'[:400]
+            declined = _declined(adir)
+            return {'run': run, 'declined': declined} if declined is not None else {'run': run, **self.judge(adir)}
+        try:
+            return self.contained(work, self.deadline.stl_by, adir)
+        except (Stopped, ChildFailed) as e:
+            why, over, step = str(e), getattr(e, 'out_of_time', False), getattr(e, 'step', None)
+        if over and _complete(adir):  # built, and stopped while it was rendered or judged
+            return {'run': 'ok', 'out_of_time': why}
+        _mark_stopped(adir, why, step)
+        return {'run': why, 'out_of_time': why} if over else {'run': why, **self.judged(adir)}
+
+    def judge(self, adir: Path) -> dict:
+        """The verdict on what is in the attempt's folder."""
+        with StepClock(adir, self.deadline.stl_by).step('check'):
+            seen = self.ctx.photo, self.vision, self.vision_key
+            if self.defer:
+                verdict, render = _verify_then_render(adir, self.verifier, *seen, self.final_render)
+                return {'verdict': verdict, 'render': render}
+            return {'verdict': _judged(adir, self.verifier, *seen)}
+
+    def judged(self, adir: Path) -> dict:
+        """`judge` on its own, for an attempt that is already built."""
+        try:
+            return self.contained(lambda: self.judge(adir), self.deadline.stl_by, adir)
+        except Stopped as e:
+            if e.out_of_time:
+                return {'out_of_time': str(e)}
+            return {'verdict': V.Verdict([V.Check('job', V.FAIL, f'the checks stopped: {e}')])}
+
+    def settle(self, rec: dict, out: dict) -> bool:
+        """Record an attempt's outcome -> whether another may follow."""
+        ctx, report, n = self.ctx, self.report, rec['attempt']
+        adir = self.folder(n)
+        if out.get('out_of_time'):
+            rec.update(status='out_of_time', reason=out['out_of_time'])
+            report['stopped'] = out['out_of_time']
+            if _complete(adir):
+                report['resume'] = {'do': 'judge', 'attempt': n}
+            self.write()
+            return False
+        if out.get('declined') is not None:  # our own reworked copy of a photo that was accepted
+            rec.update(status='failed', reason="the photo check did not take the engine's own copy of the photo")
+            self.write()
+            return True
+        verdict = out['verdict']
+        rec.update(status='passed' if verdict.passed else 'failed', verify=_verdict_record(verdict))
+        (adir / 'verify.json').write_text(json.dumps(verdict.to_dict(), indent=1))  # what `restore` reads
+        if 'render' in out:
+            rec['render'] = out['render']
+        self.compare(rec, verdict)
+        self.write()
+        unread = _reading_failed(adir)
+        if unread is not None and not verdict.passed:  # no strategy rebuilds a reading: escalate now, no Tripo spend
+            rec['reading'] = report['reading'] = unread
+            return False
+        category = (_job_report(adir).get('cad_escalation') or {}).get('no_builder_for')
+        if category and not verdict.passed:  # no strategy brings a builder: a person makes it, or a newer engine
+            report['stopped'] = f'the full CAD has no builder for a {category} yet'
+            return False
+        if only_unjudged(verdict):  # nobody could look: ask again later, build nothing
+            report['stopped'] = f"not judged: {'; '.join(c.reason for c in verdict.checks if not c.ok)}"
+            report['resume'] = {'do': 'judge', 'attempt': n}
+            return False
+        if not verdict.passed:
+            return True
+        if rec.get('render') == RENDER_PENDING:
+            report.update(status='render_pending', deliver=False, charge=False, pending_attempt=n,
+                          pending=list(RENDER_CHECKS))
+            return False
+        report.update(status='delivered', delivered_attempt=n, deliver=True, charge=True,
+                      verified_after_s=round(time.time() - self.deadline.started, 1))
+        self.write()
+        self.pictures(adir)
+        return False
+
+    def compare(self, rec: dict, verdict: V.Verdict):
+        """Keep the attempt closest to a delivery, with its mesh and the knobs that helped."""
+        glb, best = _attempt_glb(self.folder(rec['attempt'])), self.ctx.best
+        closer = best is None or rank(verdict) < rank(best.verdict)
+        if not closer and not (rank(verdict) == rank(best.verdict) and best.glb is None and glb is not None):
+            return
+        if best is not None and closer and rec['knobs']:
+            self.ctx.base.update(rec['knobs'])  # this attempt helped: later attempts build on its regions, recipe, parts
+            rec['kept'] = sorted(rec['knobs'])
+        self.ctx.best = Best(rec['attempt'], verdict, glb or (best.glb if best else None), rec['tripo_options'])
+
+    def pictures(self, adir: Path):
+        """The verified attempt's catalogue pictures, then the delivery folder. They can only add to it: pictures that
+        do not get ready in time are listed as missing, and `resume` makes the rest."""
+        if self.defer:
+            try:
+                made = self.contained(lambda: _catalogue_renders(adir), self.deadline.pictures_by, None)
+            except (Stopped, ChildFailed) as e:
+                made = {'status': 'incomplete', 'why': str(e)}
+            self.report['catalogue_renders'] = made
+            if made['status'] == 'incomplete':
+                self.report['resume'] = {'do': 'pictures', 'attempt': int(adir.name)}
+        _promote(adir, self.ctx.job_dir / 'delivery')
+
+    def restore(self):
+        """Go on with the unfinished job in job_dir -> (whether an attempt follows, its strategy, its inputs). The
+        paid meshes and the ledger are in the folder already. A verified attempt only gets its missing pictures; a
+        finished one that nobody could judge is judged; a ladder that ran out of time goes on where it was. A newer
+        engine builds again from the best mesh, with the whole ladder before it."""
+        old = json.loads((self.ctx.job_dir / 'job_report.json').read_text())
+        todo = old.get('resume') or {}
+        same = old.get('engine') is not None and old['engine'] == self.report['engine']
+        self.report['attempts'] = attempts = old.get('attempts') or []
+        self.report['resumed'] = [*(old.get('resumed') or []), {'at_attempt': len(attempts), 'do': todo.get('do') or 'ladder',
+                                                                'same_engine': same}]
+        for rec in attempts:
+            verdict = _saved_verdict(self.folder(rec['attempt'])) if rec.get('verify') else None
+            if verdict is not None:
+                self.compare(rec, verdict)
+        if todo.get('do') == 'pictures':
+            self.report.update({k: old[k] for k in ('status', 'delivered_attempt', 'deliver', 'charge', 'verified_after_s')})
+            self.pictures(self.folder(todo['attempt']))
+            return False, None, None
+        if same:
+            cut = ('out_of_time', 'running')
+            done = [a for a in attempts if a['status'] not in cut or a['attempt'] == todo.get('attempt')]
+            self.tried = {a['strategy'] for a in done}
+            if any(a['phase'] == 'escalation' for a in attempts):
+                self.escalate()
+            self.runs = sum(a['phase'] == self.phase and 'run' in a for a in done)
+        if todo.get('do') == 'judge':
+            rec = attempts[todo['attempt']]
+            going = self.settle(rec, self.judged(self.folder(todo['attempt'])))
+            strategy = self.pick() if going else None
+            return strategy is not None, strategy, None
+        fetch = self.ctx.glb is None and self.ctx.budget.pending()  # its first mesh is paid for: go and get it
+        if same and 'initial' in self.tried and self.ctx.best and not fetch:
+            strategy = self.pick()
+            return strategy is not None, strategy, None
+        return True, None, {'glb': self.ctx.glb or self.first_glb}
+
+
+def _complete(adir: Path) -> bool:
+    """run_job reached its end: the files are there, whatever the checks will say of them."""
+    return _job_report(adir).get('status') in ('ok', 'partial')
+
+
+def _mark_stopped(adir: Path, why: str, step: dict | None):
+    """run_job could not say how it ended: its report does, with the step it ended in."""
+    r = _job_report(adir)
+    r.update(status='failed', error=why)
+    r.setdefault('steps', [])
+    if step:
+        r['steps'].append({'step': step['step'], 'status': 'failed', 'verdict': 'fail', 'report': why,
+                           'seconds': round(time.time() - step['started'], 2)})
+    adir.mkdir(parents=True, exist_ok=True)
+    (adir / 'job_report.json').write_text(json.dumps(r, indent=1))
+
+
+def _saved_verdict(adir: Path) -> V.Verdict | None:
+    f = adir / 'verify.json'
+    return V.Verdict([V.Check(**c) for c in json.loads(f.read_text())['checks']]) if f.exists() else None
+
+
+def time_report(job_dir: Path, deadline: Deadline) -> dict:
+    """Where the hour went: every step's total over the attempts, against the longest it may take once."""
+    steps: dict[str, dict] = {}
+    for f in sorted(job_dir.glob('attempts/*')):
+        for s in _job_report(f).get('steps') or []:
+            t = steps.setdefault(s['step'], {'runs': 0, 'seconds': 0.0, 'limit_s': step_limit(s['step'])})
+            t['runs'] += 1
+            t['seconds'] = round(t['seconds'] + (s.get('seconds') or 0), 2)
+    return {**deadline.summary(), 'steps': steps}
 
 
 def next_strategy(ctx: Context, ladder, tried: set, budget: Budget):
@@ -755,16 +1131,14 @@ def next_strategy(ctx: Context, ladder, tried: set, budget: Budget):
 def escalated(ctx: Context, report: dict) -> dict:
     """The internal escalation (ledger #50): no files yet, no charge, and the customer is told the design is being
     finalized, with an ETA. Never a failure message (web/ENGINE_CONTRACT.md §2)."""
-    # the closest attempt (fewest failing checks, earliest on a tie) names what is still missing: a later
+    # the closest attempt (`rank`, earliest on a tie) names what is still missing: a later
     # escalation attempt that broke more (e.g. a crashed shank rebuild) must not hide it
-    best = min(range(len(ctx.verdicts)), key=lambda i: (len(ctx.verdicts[i].failing), i)) if ctx.verdicts else None
-    v = ctx.verdicts[best] if best is not None else None
+    v = ctx.best.verdict if ctx.best else None
     failing = v.failing if v is not None else ['job']
     E = module('escalate')
     out = {'status': 'escalated', 'deliver': False, 'charge': False, 'failing': failing,
-           'best_attempt': next((a['attempt'] for a in report['attempts'] if a.get('verify') is not None
-                                 and a['verify'] == _verdict_record(v)), None) if v is not None else None,
-           'failing_last': ctx.last.failing if ctx.verdicts else ['job'],
+           'best_attempt': ctx.best.attempt if ctx.best else None,
+           'failing_last': next((a['verify']['failing'] for a in reversed(report['attempts']) if a.get('verify')), ['job']),
            'reasons': {c.name: c.reason for c in v.checks if not c.ok} if v is not None else {},
            'internal_reasons': [CHECK_PLAIN.get(c, c) for c in failing],
            'customer_status': 'finalizing', 'customer_message': FINALIZING_MESSAGE}
@@ -788,37 +1162,36 @@ def callback_body(report: dict, job_id: str, stage: str = 'build', attempt: int 
                                       'attempts': len(report.get('attempts', []))}}}
 
 
+def _job_report(adir: Path) -> dict:
+    """run_job's own report of an attempt, {} when it wrote none."""
+    try:
+        return json.loads((Path(adir) / 'job_report.json').read_text())
+    except FileNotFoundError:
+        return {}
+
+
 def _declined(adir: Path) -> list[str] | None:
     """The photo gate's requests when run_job declined this attempt's photo, else None."""
-    rp = Path(adir) / 'job_report.json'
-    try:
-        r = json.loads(rp.read_text())
-    except (OSError, ValueError):
-        return None
+    r = _job_report(adir)
     return list(r.get('requests') or []) if r.get('status') == 'declined' else None
 
 
 def _reading_failed(adir: Path) -> dict | None:
     """run_job's escalation when the photo could not be read (#285), else None. The ladder retries the mesh, the
     regions and the render; none of them gives the job its DesignSpec, so a retry would only spend Tripo credits."""
-    try:
-        r = json.loads((Path(adir) / 'job_report.json').read_text())
-    except (OSError, ValueError):
-        return None
+    r = _job_report(adir)
     e = r.get('escalation') if r.get('status') == 'escalated' else None
     return e if isinstance(e, dict) and e.get('reason') == 'reading' else None
 
 
 def _attempt_glb(adir: Path) -> Path | None:
-    r = adir / 'job_report.json'
-    if not r.exists():
-        return None
-    try:
-        st = next((s for s in json.loads(r.read_text()).get('steps', []) if s.get('step') == 'image_to_3d'), None)
-    except json.JSONDecodeError:
-        return None
+    """The mesh this attempt was built on. A resumed job may stand in another folder than the one the report names."""
+    st = next((s for s in _job_report(adir).get('steps') or [] if s.get('step') == 'image_to_3d'), None)
     chosen = ((st or {}).get('report') or {}).get('chosen') if isinstance((st or {}).get('report'), dict) else None
-    return Path(chosen) if chosen and Path(chosen).exists() else None
+    if not chosen:
+        return None
+    here = adir.parents[1] / 'tripo' / Path(chosen).parent.name / Path(chosen).name
+    return next((p for p in (Path(chosen), here) if p.exists()), None)
 
 
 def _all_glbs(job_dir: Path, glb) -> list[Path]:
