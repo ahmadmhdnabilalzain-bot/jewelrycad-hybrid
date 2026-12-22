@@ -132,6 +132,15 @@ def test_fills_checked_one_by_one_give_the_sign_offs_answer():
     assert {int(re.search(r'\(fill (\d+) of', s)[1]) for s in single} == {7, 8, 9, 10, 12, 14}, single
 
 
+def test_a_fill_on_a_chain_of_bought_parts_is_not_called_loose():
+    metal, _ = _sound()                                      # the plate ends at y 6
+    chain = [(f'link {k}', mesh(_box([.6, 8.2, .6], (0, 10 + 8 * k, 0)))) for k in range(3)]
+    fills = [('pearl', mesh(m3d.Manifold.sphere(1, 32).translate((0, 31, 0))))]
+    piece = _piece(mesh(metal), (0, 0, 0), fills, chain)
+    assert finish.fill_problems(piece.metal, piece.fills, piece.findings) == []
+    assert quick_check.buried_or_loose(piece) == []
+
+
 def test_the_command_runs_a_build_and_says_what_it_leaves_out():
     source = 'from bench import test_quick_check as t\n\n\ndef build(photo):\n    return t._stray_body()\n'
     with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as out:
