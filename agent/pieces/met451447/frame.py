@@ -1,0 +1,34 @@
+"""The shared frame of the Met armlet (57.88a-c): what hoop.py and clasp.py must agree on. All lengths in mm.
+
+Axes (the ring convention of bench.camera): the wrist runs along Y, the clasp faces +Z, +X is the wearer's picture right.
+theta is measured in the XZ plane from +Z towards +X. The hoop's middle line is the ellipse (A sin t, 0, B cos t).
+Sizes come from the museum's two figures (clasp 64 high, 105 across at most) and pixel ratios on its photographs.
+
+Four castings, delivered closed: 'right', 'left' (one half each: hoop plus clasp half), 'pin_front', 'pin_rear'.
+hoop.py owns theta in [CLASP_DEG, 360 - CLASP_DEG] and the rear hinge; clasp.py owns everything in front of that.
+Each module has parts() -> dict[str, trimesh.Trimesh] with the keys above that it owns.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+A, B = 58.0, 37.5               # semi-axes of the hoop's middle line, X and Z
+TUBE_R = 7.6                    # hoop tube radius over the flutes
+WALL = 0.8                      # hoop, sleeve, dome and ball walls: the original is hollow sheet gold
+CLASP_DEG = 30.0                # the hoop ends and the clasp's beaded collar sits here, both sides
+HINGE_DEG = 113.0               # rear hinge: axis parallel to Y, on the back right
+FRONT_HINGE_Z = 34.0            # front hinge: axis parallel to Y at x = 0, at this z
+CLEAR = 0.15                    # gap between parts that move against each other
+COLLAR_OVERLAP = 1.0            # the collar reaches this far along the hoop, so the union is one body
+
+
+def hoop_point(theta_deg: float) -> np.ndarray:
+    t = np.radians(theta_deg)
+    return np.array([A * np.sin(t), 0.0, B * np.cos(t)])
+
+
+def hoop_tangent(theta_deg: float) -> np.ndarray:
+    """Unit tangent towards increasing theta."""
+    t = np.radians(theta_deg)
+    v = np.array([A * np.cos(t), 0.0, -B * np.sin(t)])
+    return v / np.linalg.norm(v)
