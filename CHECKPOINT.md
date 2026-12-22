@@ -1,5 +1,7 @@
 # Checkpoint: project ON HOLD (2026-10-26), RESUMED 2026-10-27
 
+> **History. The current state is in [HANDOVER.md](HANDOVER.md).**
+
 > **Resumed 2026-10-27 (ledger #63).** A coordinator session runs 5 parallel Claude agents (ledger #64). The routines below stay paused. Every workflow is `workflow_dispatch` only, so nothing runs unless Claude dispatches it by hand, and every job runs on GitHub's own runners (ledger #68). Tests, CAD builds and renders run in the Claude session. This replaces resume steps 1–2.
 
 The founder paused the project on 2026-10-26 to start a different one (ledger #62). This file is the single place to

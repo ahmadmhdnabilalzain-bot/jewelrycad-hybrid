@@ -8,3 +8,12 @@
 8. Differs most: the lace is a plainer, flatter sheet than the deeply cut and feathered weave of the original; side lobes and loops especially.
 9. Also differs: eyes and cap of the heads, simpler serpent heads, smoother chasing, polished instead of worn; face sits less prominent in the top-shoulder view.
 10. Not in sets/known.yaml yet, so tools/bench_exam.py has no photo row for it. Independent judge: NOT the same piece; the bezel centre: the deeply pierced quatrefoil with chiselled interlaced dragons became a shallow busy plate with wire loops; corner heads are smooth pegs.
+
+## Next (2026-12-22 20:05 UTC)
+
+- **Last tally** (round 1, `agent/JUDGE.md`): 0 of 3. Signed castable: 29.02 g standard, 27.05 g lightweight, US 12 1/4, 29.5 x 23.1 x 27.3 mm.
+- **Named wrong:** shoulder beasts (smooth tubes with knob ends, no readable head, eye, jaw or scales; 3 of 3); left and right openwork (flat closed loops, not hooked U and C curls; 2 of 3); too few small round piercings round the centre (8 or more wanted). Weak: scrollwork sparse and little chased, lattice ovals too heavy, band behind the head too thin.
+- **Tried:** round 2 in `build.py` (work in progress, **not signed off**, `sign_off.json` is still round 1): camera distance refitted, pierced quatrefoil, animal corner heads, chased shank, plain inner band, shoulder beasts measured with `bench.face`.
+- **Camera** of the main photo (sf48-154-10b): see `CAMERA` in `build.py`; the other views: `OTHER_CAMERAS`.
+- **Next step:** finish round 2, sign off both versions, then `judging.pack` on the main photo and 3 fresh readers.
+- **Running:** round 2, by a helper of session 16. Run: `uv run python agent/pieces/met450957/build.py <photo folder> <out folder>`; the four photos are the object's Open Access images.
