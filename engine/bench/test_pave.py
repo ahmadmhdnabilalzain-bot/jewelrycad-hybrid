@@ -11,12 +11,13 @@ import manifold3d as m3d
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import export
 import repair
 import symmetry
 from cad import quality
 
 from bench import clay as C
-from bench import machines
+from bench import machines, trays
 from bench import pave as P
 from bench.camera import Camera
 from bench.checklist import Order
@@ -67,6 +68,64 @@ def test_dome_honeycomb():
     level = np.linalg.norm(np.add(top.position, (0, 0, 3)))
     assert abs(level - (7 - P.SEAT_UNDER_MM)) < .03, 'the girdle lies level with the skin'
     print('dome', laid.report)
+
+
+def crease(turn_deg: float, round_mm: float) -> C.Clay:
+    """Two flat walls that meet in a valley, its bottom rounded."""
+    half = m3d.Manifold.cube([9, 4, 3], True).translate([0, 2, -1.5]).rotate([turn_deg / 2, 0, 0])
+    clay = C._from_mesh(repair.from_manifold(half + half.mirror([0, 1, 0])), .05, None)
+    return C.smooth(clay, C.Box((-5, -1.2, -1.5), (5, 1.2, 1.5), .1), round_mm)
+
+
+def test_a_bead_counts_only_where_its_pin_stands_over_the_girdle():
+    clay = crease(50, .4)
+    field = P.Field('crease', (C.Box((-3, -2.2, -1.3), (3, 2.2, 1.4), .02),), (1.15, 1.1, 1.0), clear_mm=1)
+    skin = P._Skin(clay, [field], (), None)
+    bed = P._fill(skin, P._thin_out(skin, P._bed(skin, [field]), [field]), [field])
+    laid, beads, _ = P._hold_all(skin, P._seats(skin, bed), over_mm=.2)
+    seats_cut = m3d.Manifold.batch_boolean(P._cutters(laid, np.full(len(laid.d), .45)), m3d.OpType.Add)
+    man = repair.to_manifold(C.finish(clay)[0]) - seats_cut + P._bead_solids(beads, .2)
+    stones = [export.Stone('round', (float(d),), tuple(p - P.SEAT_UNDER_MM * n), tuple(n), 'pave')
+              for p, n, d in zip(laid.p, laid.n, laid.d)]
+    assert len(stones) > 10 and P.held_beads(man, stones).min() >= 3, 'what the plan counts, the metal has'
+
+
+def tray() -> tuple[C.Clay, P._Skin]:
+    """A petal's tray with a thin raised rim, and a field drawn past its floor on to the rim's inner flank."""
+    x = np.linspace(-4, 4, 40)
+    half = 2.2 * np.sin(np.pi * np.clip((x + 4) / 8, .02, .98)) ** .6 + .3
+    form = trays.Tray(np.c_[x, half], np.c_[x, -half], np.eye(4), rim=.36, proud=.5, wall=1.6)
+    clay = C._from_mesh(repair.from_manifold(form.solid()), .05, None)
+    drawn = 450 + 60 * np.c_[np.r_[x, x[::-1]], np.r_[half - .28, -(half - .28)[::-1]]]
+    return clay, P._Skin(clay, [P.Field('petal', (C.patch(clay, FROM_ABOVE, drawn),), (1.2,), clear_mm=3)], (), None)
+
+
+def test_a_thin_rim_does_not_hide_the_outline():
+    _, skin = tray()
+    foot = skin.drop(np.c_[np.linspace(-1.5, 1.5, 5), np.full(5, 2.1), np.full(5, -.4)])      # low on the inner flank
+    room = skin.edge(foot)[0]
+    assert room.max() < .6, f'the outline runs along that flank, {room} mm away'
+
+
+def test_a_small_free_part_is_kept_or_refused():
+    clay = dome(1.6)
+    field = P.Field('dome', (C.patch(clay, FROM_ABOVE, circle(4.2)),), (1.2,))
+    x, y = np.random.default_rng(0).uniform(-2, 2, (2, 30))
+    at = np.c_[x, y, np.sqrt(49 - x ** 2 - y ** 2) - 3]
+    room = P._Skin(clay, [field], [C.Ball(q, .06, .02) for q in at], None).edge(at)[0]
+    assert room.max() < .1, f'free balls of .06 mm: {room.max()} mm of room on one'
+    refused(lambda: P._Skin(clay, [field], (C.Ball(at[0] + (0, 0, .5), .06, .02),), None), 'covers no skin')
+
+
+def test_a_stone_with_too_little_metal_behind_it_goes_and_the_others_stay():
+    ball = m3d.Manifold.sphere(1.2, 96).translate([1.5, 0, 2.55])                # hollows the back at one place
+    clay = C._from_mesh(repair.from_manifold(m3d.Manifold.cube([9, 7, 2], True).translate([0, 0, -1])
+                                             - ball.translate([0, 0, -4.05])), .05, None)
+    field = P.Field('plate', (C.Box((-3.5, -2.5, -.3), (3.5, 2.5, .3), .02),), (1.2, 1.0))
+    laid = P.pave(clay, [field], ORDER)
+    holds_every_rule(laid)
+    assert laid.report['left_out_thin'] or laid.report['smaller_for_metal'], laid.report
+    assert len(laid.stones) > 12
 
 
 def test_iron_under_an_outline_two_fields_share():
@@ -151,11 +210,11 @@ def test_rows():
 def test_refusals():
     thin = dome(.45)
     field = P.Field('cheek', (C.patch(thin, FROM_ABOVE, circle(2.5)),), (1.2,))
-    refused(lambda: P.pave(thin, [field], ORDER), 'cheek', '0.35 mm', 'mm at [')
+    refused(lambda: P.pave(thin, [field], ORDER), 'cheek', '0.35 mm', 'mm at [', 'pave.thicken')
     thick = P._Skin(P.thicken(thin, [field]), [field], (), None)
     middle = np.array([[0, 0, 4.0]])
     assert abs(thick.drop(middle)[0, 2] - 4) < .02, 'the skin that is seen stays'
-    P._refuse_thin(thick.clay, P._seats(thick, P._bed(thick, [field])), [field])
+    assert P._keep_off_thin(thick, P._bed(thick, [field]), [field])[1] == [], 'and it carries every stone'
     walls = m3d.Manifold.cube([8, 8, 6], True) - m3d.Manifold.cube([4, 10, 6], True).translate([0, 0, 1])
     clay = C._from_mesh(repair.from_manifold(walls), .08, None)
     between = P.Field('slot', (C.Box((-1.8, -3, -2.3), (1.8, 3, -1.7), .05),), (1.0,))
