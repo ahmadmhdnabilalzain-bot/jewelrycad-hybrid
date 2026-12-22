@@ -1,157 +1,149 @@
-# Web app ⇄ engine job contract
+# Web app ⇄ engine contract
 
-How the web app (`web/`, on Vercel) runs the heavy engine job (`.github/workflows/engine.yml`, on GitHub Actions) and
-gets the results back. The engine side is `engine/contract.py` (issue #132; self-check `engine/test_contract.py`).
-`.github/workflows/job.yml` stays the operator workflow (probe, single jobs, the Phase 3 blind test). If you need
-to change this contract, change this file, `web/lib/engine.ts` and `engine/contract.py` in the same PR.
+How the web app (`web/`, on Vercel) runs the heavy engine (`.github/workflows/engine.yml`, on GitHub Actions) and gets
+the results back. App side: `web/lib/engine.ts`, `web/lib/engineReports.ts`. Engine side: `engine/contract.py`. Change
+this file and both sides in the same pull request. Checks: `web/tests/engine/`, `engine/test_contract.py`, and
+`tools/contract_loopback.py` to run one real stage on your own machine.
 
-Until `engine.yml` is on `main`, the app runs a built-in mock engine (`ENGINE_MODE=mock`) that follows the same
-contract (`web/lib/mock.ts`), so the whole flow works and is tested end to end.
+**The repository is public** (founder's decision), so workflow inputs, logs, artifacts, releases and issues are public
+too. None of them ever holds a customer's photo, link, wording, choice, result or file. The one thing that travels
+through GitHub is an opaque run id; everything else goes between the engine and the app, with a shared secret.
 
-## 1. The app starts a stage: `workflow_dispatch`
+## 1. A run
 
-`POST /repos/{GITHUB_REPO}/actions/workflows/engine.yml/dispatches`, `ref: ENGINE_REF` (default `main`).
+1. The app claims the next attempt of the job in one atomic write, stores `run id → job, stage, attempt`, and starts the
+   workflow with one input: `run_id`.
+2. The engine asks the app for its work (§2), works, and reports (§4). Files go straight to the app's private storage
+   (§3).
+3. Only the job's current run counts. When the customer moves on, the older run gets `409` and stops, and its late
+   reports are answered `200 {"ignored": …}` and change nothing.
 
-| Input | Type | Meaning |
+The customer's link (`/design/<id>`) opens a paid order, so that id is never sent to the engine, Stripe or a log. Inside,
+a job is known by a one-way hash of it (`ref`).
+
+Every request below needs `Authorization: Bearer $ENGINE_CALLBACK_SECRET`; without it, `401`. An unknown run is `404`.
+
+## 2. The work: `GET /api/engine/runs/<run_id>`
+
+`409` = not the current run: stop, and spend nothing.
+
+```jsonc
+{
+  "run_id": "…", "stage": "build", "attempt": 3,
+  "photo_url": "https://…",              // signed, 6 hours, plain GET
+  "saved_files": [{"name", "size", "sha256", "url"}],  // only while a build is being finalized: what the last try left
+  "params": {
+    "piece_type": "ring",                // ring | bracelet | bangle | necklace | pendant | earrings, or auto. Not auto:
+                                         //   the customer said it, so the reader is told
+    "size": {"kind": "ring", "system": "EU", "value": "56", "inner_diameter_mm": 17.83, "us_size": 7.75},
+                                         // or {"kind": "length", "value": 18, "unit": "cm", "length_mm": 180}, or {"kind": "none"}
+    "karat": "18k",                      // 18k | 21k | 22k | 14k
+    "gold_colour": null,                 // yellow | white | rose, null = as in the photo
+    "weight_version": "recommended",     // recommended | lightest
+    "stone_type": "moissanite",          // one of stone_types, or null
+    "stone_types": ["cz", "moissanite"], // what fits this design (from analyze)
+    "spec": {…},                         // the reading `analyze` returned
+    "variation": {"id", "title", "description", "spec", "image_url"},   // the chosen one with its edited reading, or null
+    "changes": [{"id": "c2", "text": "white gold and a thinner band", "latest": true}],
+                                         // the open request in full; of earlier ones, what was made (latest: false),
+                                         //   to be made again
+    "max_seconds": 2700                  // no new build attempt starts after this
+  }
+}
+```
+
+## 3. Files: `POST /api/engine/runs/<run_id>/files`
+
+Ask with `{"files": [{"name", "size", "sha256"}]}` (names `[A-Za-z0-9][A-Za-z0-9._-]{0,119}`, at most 80 files of 2 GB).
+The answer is `{"uploads": [{"name", "url", "headers", "multipart_url"?}]}`: `PUT` each file to its `url` with exactly
+those `headers`, within an hour. No file passes through the app itself. Files over 100 MB go to `multipart_url` in 8 MB
+parts, as `App._upload_parts` in `engine/contract.py` does.
+
+## 4. Reports: `POST /api/engine/runs/<run_id>/report`
+
+```jsonc
+{
+  "status": "running",      // running, then exactly one of: done | unchanged | needs_attention | finalizing | failed
+  "progress": 0.4,          // 0..1
+  "step": "Adding stone holders",   // plain words for the customer, at most 140 characters
+  "message": "…",           // needs_attention: shown to the customer. finalizing, failed: for us only
+  "result": {…},            // §5
+  "files": [{"name", "size", "sha256"}]   // every uploaded file this report is about
+}
+```
+
+| Answer | Meaning | The engine |
 |---|---|---|
-| `job_id` | string (UUID) | The design job |
-| `stage` | `analyze` \| `variations` \| `build` | What to do (see §3) |
-| `photo_url` | https URL | Signed, time-limited (6 h) download of the customer's photo. Plain `GET`, no headers |
-| `params` | JSON string | Everything else, below |
-| `callback_url` | https URL | Where to POST progress and results (§2) |
+| `2xx` | Received (with `ignored`: not needed any more) | is finished |
+| `422` | A file is not in storage at that size, or the body is malformed | sends the build to a person |
+| `429`, `5xx`, no answer | Try later | sends the same report again for about 10 minutes, then exits with an error; the workflow's last step tries once more |
+| `401`, `404` | A setting is wrong | exits with an error |
 
-`engine.yml` declares exactly these five inputs (all `type: string`, required) and use
-`concurrency: job-${{ inputs.job_id }}`.
+Sending a report twice does no harm.
 
-`params` (JSON):
+- **`running`** at each step, and at least every 4 minutes during a long one. The app calls a run lost after 45 silent
+  minutes and only then offers the customer to start it again.
+- **`needs_attention`** is only the request for a better photo, the one reason to decline (ledger #50):
+  `result.needs_attention = {"photo": true, "reasons": ["…"]}`.
+- **`finalizing`**: the build did not pass its checks, ran out of time, or broke. The customer reads "Your design is being
+  finalized" with an expected time (`result.finalizing.eta_minutes`, default 240) and pays nothing. `engine.log` and
+  `work.zip` (the build folder) are saved with it, and we are alerted (below).
+- **`failed`** is for `analyze` and `variations`: the customer may start the stage again. A `failed` build is taken as
+  `finalizing`.
+- **`unchanged`**: none of the requested changes can be made. Nothing was built, and the customer keeps the design they
+  had, with `result.changes` telling them so.
 
-```json
+## 5. Results
+
+**`analyze`**: `piece_type`, `summary` (one plain sentence), `has_stones`, `gold_colour`, `stone_options` (from
+`stone_policy.options_for`), `weights` (from `weight.estimate`: `{"18k": {"recommended": {"g", "lo", "hi"}, "lightest":
+…}, …}`), `needs_size`, `spec` (the reading, handed back unchanged to every later stage).
+
+**`variations`**: `{"variations": [{"id", "title", "description", "image", "spec"}]}`, 2 to 4, each `image` in `files`.
+Only pictures the variation judge passed are sent; without a judge, only exact recolours.
+
+**`build`**:
+
+```jsonc
 {
-  "stage": "build",
-  "attempt": 3,
-  "piece_type": "ring",                       // ring | bracelet | bangle | necklace | pendant | earrings | auto (analyze only)
-  "size": {"kind": "ring", "system": "EU", "value": "56", "inner_diameter_mm": 17.83, "us_size": 7.75},
-                                              // or {"kind": "length", "value": 18, "unit": "cm", "length_mm": 180}
-                                              // or {"kind": "none"}
-  "karat": "18k",                             // 18k | 21k | 22k | 14k (ledger #42)
-  "weight_version": "recommended",            // recommended | lightest (ledger #41)
-  "stone_type": "moissanite",                 // a stone_type from the analyze options, or null (ledger #43)
-  "variation": {"id": "v2", "title": "Twisted band", "image_url": "https://…signed…"},   // or null
-  "change_requests": ["Make the band a little thinner"]   // every change the customer asked for, oldest first
+  "renders": ["with_stones_render_01.png", …],            // at least 6, the first is the main one
+  "renders_metal_only": ["metal_only_render_01.png", …],  // the same cameras, seats empty
+  "previews": {"with_stones_render_01.png": "small_with_stones_render_01.webp"},
+  "weights": {"18k": {"recommended": {"g": 5.43}, "lightest": {"g": 4.02}}, …},
+  "deliverables": {"stl": "design_metal.stl", "3dm": "design.3dm", "pdf": "design_spec.pdf"},
+  "checks": {"castable": true, "renders_deliverable": true, "notes": ["…"]},
+  "changes": [{"text": "white gold", "applied": true}, {"text": "engrave Sara", "applied": false, "note": "…"}],
+  "order": {"gold_colour": "white"}                       // what a request changed in the order itself
 }
 ```
 
-`attempt` must be echoed back in every callback. The app ignores callbacks whose `attempt` or `stage` is not
-the current one, so a re-run or a change request makes older runs harmless.
+The app offers a build for sale only when `castable` is `true`, the renders are not drafts, at least 6 renders and all
+three deliverables are in storage and not empty. Anything else becomes `finalizing`.
 
-## 2. The engine reports back: callback
+### Requested changes
 
-`POST {callback_url}` with `Authorization: Bearer $ENGINE_CALLBACK_SECRET` and a JSON body:
+The engine splits a request into single wishes. Gold colour, karat, weight version, stone type and ring size of the whole
+piece are changes of the order, and it makes them itself (`plan_changes`). Every other wish is about the design and
+belongs to `engine/job.py`:
 
-```json
-{
-  "job_id": "…", "stage": "build", "attempt": 3,
-  "status": "running",                        // running | done | failed | finalizing | needs_attention
-  "progress": 0.4,                            // 0..1, optional
-  "step": "Adding stone holders",             // plain language, shown to the customer (≤ 140 chars)
-  "message": "…",                             // failed, finalizing, needs_attention: plain language
-  "result": { … },                            // done only, per stage (§3)
-  "files": [ {"name": "render_01.png", "url": "https://…"} ]   // done only
-}
-```
+- `run_job(..., changes=[{"id", "text", "latest"}])` gets them, and writes `"changes": [{"text", "applied", "note"?}]`
+  (the same `text`) at the top level of its `job_report.json`. `note` is read by the customer.
+- **Until `run_job` has that parameter, these wishes are answered `applied: false`**, and the customer reads that the
+  change could not be made. A wish that a report does not mention counts as not made.
 
-- Send `running` callbacks as often as useful (each pipeline step). Send exactly one `done`, `failed`,
-  `finalizing` or `needs_attention`; after `finalizing`, a later `done` for the same attempt is expected.
-- **The customer never sees a failure** (ledger #50). When the engine's self-check (`engine/verify.py`: design
-  match, castability, ring ID, weight, stone seats, watertight, render quality) has not passed after its automatic
-  retries, the build becomes an internal escalation and the engine sends **`finalizing`**
-  (`engine/retry.py callback_body`):
-  `{"status": "finalizing", "message": "Your design is being finalized. …", "result": {"finalizing":
-  {"eta_minutes": 240, "attempts": 9}}}`.
-  - No `files`. The app shows "Your design is being finalized" with the expected time (`eta_minutes`, clamped to
-    1..10080, default 240), keeps no deliverables and never asks for payment.
-  - When the escalation delivers verified files, send the normal build `done` callback **for the same attempt**;
-    it is accepted while the job is `finalizing` and moves it to review as usual. `running` and `failed` for the
-    same attempt are accepted too.
-  - The customer cannot restart a finalizing build until a day after its expected time.
-  - A `done` build whose `checks.castable` is `false` is treated as `finalizing`, never offered for payment.
-  - The engine never sends `done` with draft renders (the 1024 px `preview` preset, `checks.renders_deliverable`
-    false); it answers `finalizing` and re-renders at the final preset (#348).
-  - A legacy `needs_attention` without `result.needs_attention.photo: true` is treated as `finalizing`.
-- **`needs_attention` is only the photo request**: a photo too poor to use (ledger #50, `engine/photo_gate.py`;
-  the only reason a photo is declined). No files, never charged.
-  - `message` is the plain-language request, e.g. "Please upload a sharper photo…".
-  - `result.needs_attention.photo` is `true`, and its `reasons` are the requests:
-    `{"status": "needs_attention", "message": "Please upload a sharper photo…", "result": {"needs_attention":
-    {"photo": true, "reasons": ["a sharper photo, in focus"]}}}`.
-  - The app asks for a clearer photo (up to 3 per order).
-- **Payment happens only after a verified `done`**: the customer reviews the renders, approves, then pays. Checkout
-  is refused in every other status, including `finalizing` and `needs_attention`.
-- `files[].name`: `[A-Za-z0-9._-]`, max 120 chars. Each file gives either `url` or `data_base64` (small files
-  only; the callback body must stay under 4 MB).
-- `url`: any https URL the app can `GET`. For **release assets** of this (private) repo, use the API asset
-  URL `https://api.github.com/repos/{repo}/releases/assets/{id}`; the app downloads it with its
-  `GITHUB_TOKEN` (`Accept: application/octet-stream`). Suggested: one release per job, tag `job-<job_id>`.
-- The app copies every file into Vercel Blob (private) when the `done` callback arrives, so release
-  assets can be deleted afterwards.
-- Response: `200 {"ok": true}`; `200 {"ok": true, "ignored": …}` for stale attempts; `401` bad secret;
-  `422` a file could not be fetched (retry the callback).
+## 6. When something needs a person
 
-## 3. Stages
+The app raises an alert once per event: to `ALERT_WEBHOOK_URL` if set, and as a GitHub issue labelled `order-alert`
+(casting reports: `field-report`). Both carry a kind and an opaque reference, nothing else.
 
-### `analyze` (fast, target < 1 min): read the photo
-`result`:
-```json
-{
-  "piece_type": "ring",
-  "summary": "A ring with one round centre stone in a four-prong setting…",   // one plain sentence
-  "has_stones": true,
-  "stone_options": [ …engine/stone_policy.options_for(spec, karat) items… ],
-  "weights": { "18k": {"recommended": {"g": 5.1, "lo": 3.9, "hi": 6.6}, "lightest": {…}}, "21k": {…}, "22k": {…}, "14k": {…} },
-  "needs_size": true
-}
-```
-`weights` is `engine/weight.py estimate(spec, size)` as is. Of each stone option, the app shows `stone_type`,
-`name`, `recommended`, `price_tier` (`$`…`$$$$`), `pros`, `cons`; the rest is kept. No files are needed.
+**Finishing a design by hand** (`design_needs_a_person`; the reference is the run id):
 
-### `variations` (optional, Phase 3c): concept images
-`result`: `{"variations": [{"id": "v1", "title": "Pavé shoulders", "description": "…", "image": "variation_v1.png"}]}`,
-with each `image` in `files`. 2–4 variations.
+1. `GET /api/engine/runs/<reference>` gives the work, the photo and `saved_files`.
+2. After a fix in the engine, start the same run again: `gh workflow run engine.yml -f run_id=<reference>`. It is still the
+   current run, so its `done` moves the customer to their renders.
+3. Or finish it on your own machine, with `ENGINE_APP_URL` and `ENGINE_CALLBACK_SECRET` set:
+   `uv run python engine/contract.py deliver --run-id <reference> --job-dir <delivered guarded job>`. The same checks apply.
 
-### `build`: 3D, construction, repair, renders, deliverables
-Uses `karat`, `weight_version`, `stone_type`, `variation` (re-enters the pipeline at step 3 with its image),
-and `change_requests`.
-```json
-{
-  "renders": ["with_stones_render_01.png", "…"],          // 6–8 angles, ≥ 1200 px, first = hero view, stones set
-  "renders_metal_only": ["metal_only_render_01.png", "…"], // the same cameras, metal only, seats empty by design (ledger #53)
-  "weights": { "18k": {"recommended": {"g": 5.43}, "lightest": {"g": 4.02}}, … },   // exact, from the mesh
-  "deliverables": {"stl": "design_metal.stl", "3dm": "design.3dm", "pdf": "spec_sheet.pdf"},
-  "checks": {"castable": true, "notes": ["…"], "renders_deliverable": true}
-}
-```
-All render and deliverable names must be in `files`. Deliverables are only downloadable after payment.
-
-## 4. Minimal `engine.yml` skeleton (the real one: `.github/workflows/engine.yml`)
-
-```yaml
-on:
-  workflow_dispatch:
-    inputs:
-      job_id: {type: string, required: true}
-      stage: {type: string, required: true}
-      photo_url: {type: string, required: true}
-      params: {type: string, required: true}
-      callback_url: {type: string, required: true}
-concurrency: job-${{ inputs.job_id }}
-jobs:
-  run:
-    runs-on: ubuntu-latest
-    steps:
-      # … checkout, uv sync, then e.g.:
-      # uv run python engine/job.py --stage "$STAGE" --params "$PARAMS" --photo-url "$PHOTO_URL" \
-      #   --callback "$CALLBACK_URL"   (with ENGINE_CALLBACK_SECRET from secrets)
-      # on any failure: POST status=failed with a plain message
-```
-
-Pass inputs to scripts through `env:`, never by `${{ }}` inside `run:` (script injection).
+**Casting reports** (`casting_report`): the issue holds `{"report_id": "…"}`. `GET /api/engine/reports/<report_id>` gives
+the category, karat, part, printer, the factory's text, signed links to its photos, the delivered files and the ring's
+target size.

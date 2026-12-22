@@ -10,6 +10,9 @@ export type Karat = (typeof KARATS)[number];
 export const WEIGHT_VERSIONS = ["recommended", "lightest"] as const;
 export type WeightVersion = (typeof WEIGHT_VERSIONS)[number];
 
+export const GOLD_COLOURS = ["yellow", "white", "rose"] as const;
+export type GoldColour = (typeof GOLD_COLOURS)[number];
+
 export type RingSystem = "US" | "EU" | "UK";
 
 /** The main size, as the customer typed it plus the engine-ready number. */
@@ -35,10 +38,22 @@ export type StoneOption = {
   cast_in_place?: "all" | "some" | "none";
 };
 
-export type Variation = { id: string; title: string; description?: string; image: string };
+/** The engine's own description of a design (engine/understand.py DesignSpec). The app only carries it. */
+export type DesignSpec = Record<string, unknown>;
+
+export type Variation = {
+  id: string;
+  title: string;
+  description?: string;
+  image: string;
+  /** The edited design behind the picture; sent back with the build so it makes exactly this version. */
+  spec?: DesignSpec;
+};
 
 export type Choices = {
   karat: Karat;
+  /** null: as in the photo */
+  gold_colour: GoldColour | null;
   weight_version: WeightVersion;
   stone_type: string | null;
   variations: boolean;
@@ -64,19 +79,29 @@ export type Analysis = {
   piece_type: Exclude<PieceType, "auto">;
   summary: string;
   has_stones: boolean;
+  /** The gold colour in the photo. */
+  gold_colour?: GoldColour;
   stone_options: StoneOption[];
   weights: WeightTable;
   needs_size?: boolean;
+  /** How the engine read the photo; sent back with later stages so every stage works from the same reading. */
+  spec?: DesignSpec;
 };
 
 export type BuildResult = {
   renders: string[]; // file names, 6–8 angles
+  renders_metal_only?: string[]; // the same angles without the stones
+  previews?: Record<string, string>; // render name → its small version
   weights?: WeightTable; // exact grams from the mesh
   deliverables: { stl?: string; "3dm"?: string; pdf?: string };
-  checks?: { castable?: boolean; notes?: string[] };
+  checks?: { castable?: boolean; renders_deliverable?: boolean; notes?: string[] };
 };
 
-/** A factory casting report (lib/reports.ts); `issue` is the internal GitHub issue, never shown to the browser. */
+/** What the engine did with one requested change. */
+export type ChangeOutcome = { text: string; applied: boolean; note?: string };
+export type ChangeRequest = { at: number; text: string; outcomes?: ChangeOutcome[] };
+
+/** A factory casting report (lib/reports.ts). */
 export type FieldReport = {
   id: string;
   at: number;
@@ -86,13 +111,27 @@ export type FieldReport = {
   part?: string;
   text?: string;
   photos: string[]; // job file names
-  issue?: number | "mock";
 };
 
-export type StoredFile = { name: string; path: string; contentType: string; size?: number };
+export type StoredFile = { name: string; path: string; contentType: string; size: number; sha256?: string };
+
+export type Payment = {
+  mode: "stripe" | "mock";
+  amount_cents: number;
+  /** Every Checkout Session opened for this order, oldest first. At most the last one is still open. */
+  sessions: string[];
+  paid_at?: number;
+  /** The session that was paid. */
+  session_id?: string;
+  /** Sessions paid on top of the first one: each needs a refund. */
+  duplicates?: string[];
+};
 
 export type Job = {
+  /** The customer's link key (/design/<id>): whoever has it can open the order. Never logged or sent out. */
   id: string;
+  /** The internal name (store.ts refOf): storage, logs, Stripe. */
+  ref: string;
   createdAt: number;
   updatedAt: number;
   status: JobStatus;
@@ -101,6 +140,10 @@ export type Job = {
   photo: string; // file name
   /** Increments on every dispatch; callbacks for an older attempt are ignored. */
   attempt: number;
+  /** The engine run for this attempt: its opaque id, and when it was started and last heard from. */
+  run?: { id: string; started_at: number; heard_at?: number };
+  /** How often the customer asked to run a stage again. */
+  retries: number;
   stage: Stage;
   progress: number; // 0..1 for the current stage
   step: string; // plain-language current step
@@ -111,23 +154,40 @@ export type Job = {
   finalizing?: { eta_minutes?: number; eta_at?: number; attempts?: number; since: number };
   analysis?: Analysis;
   choices?: Choices;
+  /** Where to write when the design is ready, if the customer asked for that. Never shown or logged. */
+  email?: string;
   variations?: Variation[];
   build?: BuildResult;
-  change_requests: { at: number; text: string }[];
+  /** The design shown before a change round, kept while the new one is made. */
+  previous_build?: BuildResult;
+  change_requests: ChangeRequest[];
   files: Record<string, StoredFile>;
-  payment?: { mode: "stripe" | "mock"; session_id?: string; paid_at?: number; amount_cents: number };
+  payment?: Payment;
   /** Casting problems the customer's factory reported on the delivered files (lib/reports.ts, issue #133). */
   field_reports?: FieldReport[];
-  /** Mock engine bookkeeping (ENGINE_MODE=mock). */
-  mock?: { stage: Stage; startedAt: number; attempt: number };
+  /** Set while the built-in mock engine is playing this attempt (ENGINE_MODE=mock). */
+  mock?: boolean;
 };
 
-/** What the browser sees: no internal paths, deliverables only after payment. */
-export type PublicJob = Omit<Job, "files" | "mock" | "build" | "payment" | "field_reports"> & {
-  field_reports?: Omit<FieldReport, "issue" | "photos">[];
-  build?: Omit<BuildResult, "deliverables"> & { deliverables?: BuildResult["deliverables"] };
+/** What the browser sees: no internal names or paths, deliverables only after payment. */
+export type PublicJob = Pick<
+  Job,
+  "id" | "createdAt" | "updatedAt" | "status" | "piece_type" | "size" | "photo" | "attempt" | "stage" | "progress" | "step" |
+  "error" | "attention" | "finalizing" | "choices" | "change_requests"
+> & {
+  analysis?: Omit<Analysis, "spec">;
+  variations?: Omit<Variation, "spec">[];
+  field_reports?: Omit<FieldReport, "photos">[];
+  build?: Omit<BuildResult, "deliverables"> & { deliverables?: PublicFiles };
   paid: boolean;
+  /** What a customer quotes to support; opens nothing. */
+  order_number: string;
+  support_email?: string;
+  /** The shop can send email, so asking for an address makes sense. */
+  can_email: boolean;
   price_cents: number;
   payments: "stripe" | "mock" | "off";
   stale: boolean;
 };
+
+export type PublicFiles = Partial<Record<"stl" | "3dm" | "pdf", { name: string; size: number; sha256?: string }>>;

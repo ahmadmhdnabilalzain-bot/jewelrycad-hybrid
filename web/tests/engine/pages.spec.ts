@@ -1,0 +1,122 @@
+import { expect, test } from "@playwright/test";
+import { createJob } from "../helpers";
+import { ANALYSIS, approved, BUILD_FILES, CHOICES, control, finishBuild, lastRun, newVisitor, readPhoto, report, startBuild, state, webhook } from "./shop";
+
+test.beforeEach(() => control({ reset: true }));
+
+test("a design being finalized shows an ETA, no failure, and the renders once they land", async ({ page, request }) => {
+  const { id, run } = await startBuild(request);
+  await report(request, run, { status: "finalizing", result: { finalizing: { eta_minutes: 240 } } });
+  await page.goto(`/design/${id}`);
+  const card = page.getByTestId("finalizing");
+  await expect(card.getByRole("heading", { name: "Your design is being finalized" })).toBeVisible();
+  await expect(page.getByTestId("finalizing-eta")).toContainText(/Expected ready: about 4 hours \(by .+\)/);
+  await expect(card).toContainText("You won't be charged until your verified files are ready.");
+  await expect(card).not.toContainText(/couldn't|failed|wrong|engine/i);
+  await expect(page.getByRole("button", { name: /Pay/ })).toHaveCount(0);
+  await finishBuild(request, run);
+  await expect(page.getByRole("heading", { name: "Here's your design" })).toBeVisible({ timeout: 30_000 }); // polls slowly
+});
+
+test("a stage that stopped is offered again in plain words", async ({ page, request }) => {
+  const job = await (await createJob(request, "ring", undefined, newVisitor())).json();
+  await report(request, await lastRun(), { status: "failed", message: "Traceback (most recent call last)" });
+  await page.goto(`/design/${job.id}`);
+  await expect(page.getByRole("heading", { name: "Let's give that another go" })).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(/failed|error|Traceback|wrong|engine/i);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("heading", { name: "Reading your photo" })).toBeVisible();
+});
+
+test("WEB-02: back from paying, the page waits for the confirmation and never offers to pay again", async ({ page, request }) => {
+  const { id } = await approved(request);
+  await request.post(`/api/jobs/${id}/checkout`);
+  const [session] = Object.keys((await state()).sessions);
+  await page.goto(`/design/${id}?session_id=${session}`); // Stripe has not settled it yet
+  await expect(page.getByTestId("confirming")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Pay \$20/ })).toHaveCount(0);
+  await control({ fail: { stripe: 500 } });
+  await page.waitForTimeout(3500);
+  await expect(page.getByTestId("confirming")).toBeVisible();
+  expect(page.url()).toContain(session); // a reload still knows about the payment
+  await control({ fail: {}, pay: session });
+  await expect(page.getByRole("heading", { name: "Your files are ready" })).toBeVisible();
+  expect(page.url()).not.toContain("session_id");
+  await expect(page.getByTestId("download-stl")).toContainText("1 KB");
+});
+
+test("after a change the page shows the new pictures, not the browser's copy of the old ones", async ({ page, request }) => {
+  const { id, run } = await startBuild(request);
+  await finishBuild(request, run);
+  const pictures = () => page.locator('img[src*="render_01"]').evaluateAll((all) => all.map((i) => i.getAttribute("src")));
+  await page.goto(`/design/${id}`);
+  await expect(page.getByRole("heading", { name: "Here's your design" })).toBeVisible();
+  const before = await pictures();
+  await request.post(`/api/jobs/${id}/review`, { data: { action: "changes", text: "white gold" } });
+  await finishBuild(request, await lastRun());
+  await page.goto(`/design/${id}`);
+  await expect(page.getByRole("heading", { name: "Here's your design" })).toBeVisible();
+  const after = await pictures();
+  expect(before.length && after.length).toBeTruthy();
+  expect(after.filter((src) => before.includes(src))).toEqual([]);
+});
+
+test("WEB-18, JUDGE-05: change something on the payment page, and hear what could be done", async ({ page, request }) => {
+  const { id } = await approved(request);
+  await page.goto(`/design/${id}`);
+  await page.getByRole("button", { name: "Change something first" }).click();
+  await page.getByLabel("What should we change?").fill("white gold and engrave Sara");
+  await page.getByRole("button", { name: "Send changes" }).click();
+  await expect(page.getByRole("heading", { name: "Making your design" })).toBeVisible();
+  await finishBuild(request, await lastRun(), { changes: [{ text: "white gold", applied: true }, { text: "engrave Sara", applied: false, note: "engraving is done by hand after casting" }] });
+  const answer = page.getByTestId("change-outcomes");
+  await expect(answer).toContainText("We made this change: “white gold”.");
+  await expect(answer).toContainText("We couldn't make this change: “engrave Sara” (engraving is done by hand after casting).");
+});
+
+test("WEB-22: the page loads small previews and opens the full picture", async ({ page, request }) => {
+  const { id, run } = await startBuild(request);
+  const { sendFiles, BUILD_RESULT, RENDERS } = await import("./shop");
+  const files = await sendFiles(request, run, { ...BUILD_FILES, "small_01.webp": BUILD_FILES["render_01.png"], "metal_only_render_01.png": BUILD_FILES["render_01.png"] });
+  await report(request, run, { status: "done", files, result: { ...BUILD_RESULT, previews: { [RENDERS[0]]: "small_01.webp" }, renders_metal_only: ["metal_only_render_01.png"] } });
+  await page.goto(`/design/${id}`);
+  await expect(page.getByTestId("main-render")).toHaveAttribute("src", /small_01\.webp/);
+  await page.getByRole("button", { name: /Look closer/ }).click();
+  await expect(page.getByRole("dialog").getByRole("img")).toHaveAttribute("src", /render_01\.png/);
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("radio", { name: "Without stones" }).check();
+  await expect(page.getByTestId("main-render")).toHaveAttribute("src", /metal_only_render_01/);
+});
+
+test("WEB-23: a customer who leaves an email hears from us three times, and it stays private", async ({ request }) => {
+  const job = await readPhoto(request);
+  expect((await request.post(`/api/jobs/${job.id}/choices`, { data: { ...CHOICES, email: "not an email" } })).status()).toBe(400);
+  const seen = await (await request.post(`/api/jobs/${job.id}/choices`, { data: { ...CHOICES, email: "sara@example.test" } })).json();
+  expect(seen).toMatchObject({ can_email: true, support_email: "help@example.test", order_number: expect.stringMatching(/^[0-9A-F]{8}$/) });
+  expect(JSON.stringify(seen)).not.toContain("sara@");
+  await finishBuild(request, await lastRun());
+  await request.post(`/api/jobs/${job.id}/review`, { data: { action: "approve" } });
+  await request.post(`/api/jobs/${job.id}/checkout`);
+  const [session] = Object.keys((await state()).sessions);
+  await control({ pay: session });
+  await Promise.all([webhook(request, session), request.post(`/api/jobs/${job.id}/confirm`, { data: { session_id: session } })]);
+  const { mails, issues } = await state();
+  expect(mails.map((m) => m.subject)).toEqual(["Your design is on its way", "Your design is ready to look at", "Your factory files"]);
+  for (const m of mails) expect(m).toMatchObject({ to: ["sara@example.test"], text: expect.stringContaining(`/design/${job.id}`) });
+  expect(issues).toEqual([]);
+});
+
+test("WEB-26: a wrong reading can be corrected, and drawbacks look different from benefits", async ({ page, request }) => {
+  const job = await (await createJob(request, "ring", undefined, newVisitor())).json();
+  await report(request, await lastRun(), { status: "done", result: { ...ANALYSIS, gold_colour: "white", stone_options: [{ stone_type: "cz", name: "CZ", recommended: true, price_tier: "$", pros: ["Bright"], cons: ["Scratches"] }] } });
+  await page.goto(`/design/${job.id}`);
+  await expect(page.getByRole("radio", { name: "As in the photo (white gold)" })).toBeChecked();
+  const stone = page.locator(".option", { hasText: "Best match" });
+  await expect(stone).toContainText("Lowest cost");
+  await expect(stone.locator(".pro")).toContainText("Bright");
+  await expect(stone.locator(".con")).toContainText("Scratches");
+  await page.getByText("That's not what it is").click();
+  await page.getByLabel("What is it?").selectOption("pendant");
+  await page.getByRole("button", { name: "Look again" }).click();
+  await expect(page.getByRole("heading", { name: "Reading your photo" })).toBeVisible();
+});
