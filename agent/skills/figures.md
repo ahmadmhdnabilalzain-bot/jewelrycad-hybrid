@@ -32,6 +32,7 @@ Its page is [sculpting](sculpting.md).
    metal round them. A hollow that opens to the finger goes through the finger hole's own wall, or a skin stays across it.
 8. **Paws:** one limb per toe with a raised knuckle, a ball at the last joint, a claw that hooks down into the band. The
    claw is at least 0.35 mm at its root and ends inside metal, never as a free needle.
+   **Hands** never end in a blunt tube (readers flag the stump): narrow the wrist, widen into the hand, part the fingers.
 9. **Hand over under 600,000 faces:** build at 0.045 mm, then let the facets leave the clay by 0.0015 mm (`FACET`).
 10. **Finger hole, seats, beads** are cut afterwards by exact CAD (`seats`, `wires.finger_hole`), never in clay.
 11. **Two colours:** keep the figure's strokes in a list of their own; that list grown by 0.05 mm is the plated area
@@ -64,6 +65,10 @@ Mistakes already made:
   under a brow; more needs a finer local grid.
 - Two round nostrils in front read as a pig. They sit at the sides, under the edge of the nose.
 - A limb that ends in the open leaves a ball on the shoulder. Start it inside the trunk.
+- A bent arm or leg built in pieces read as a pointed stump with no joint. It is one continuous form, shoulder to hand,
+  with a full elbow at the bend.
+- Hair read as missing when it had no strands and a hollow ran round the face. It is a solid combed mass that touches the
+  face, no trench between, with the strands grooved into it.
 - Widths joined by straight lines leave facet bands on a polished flank: `Limb` uses smooth ones.
 - Toes traced where the paw hangs over the band's far edge miss the clay: `on_surface(beside=True)`, only there.
 - `export.Stone.position` is the middle of the girdle, not its lower edge: 0.026 mm too low buried 1.3 % of each stone.

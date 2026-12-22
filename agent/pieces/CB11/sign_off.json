@@ -374,14 +374,18 @@
   "peak_gb": 3.73
  },
  "judged": {
-  "by": "by hand, not the product's judge",
+  "by": "agent/JUDGE.md card, 3 fresh readers (bench.judging), not the product judge",
   "round": 6,
-  "judges": 3,
-  "same_piece_votes": 3,
+  "of": 3,
+  "yes": 3,
   "same_piece": true,
-  "passes": "all seven elements by judge B and C; judge A passes all but the bright-cut facets",
-  "fails": "bright-cut facets (one of three)",
-  "worst": "the photo has crisper streaked sparkle; a thin smooth lip at the pointed end where the photo swells into the edge"
+  "wrong": [
+   [],
+   [],
+   []
+  ],
+  "weak": "diamond-cut facets on the lattice; thin smooth rim lip at the lower edge and tip; no grainy recess on the inner faces",
+  "worst": "finer, crisper, more varied cuts carried out to the edge in place of the smooth rim"
  },
  "open_defects": [
   "openings: the photo's right side bulges outwards a little and its cells are slightly fuller; ours are kites with a blunt right corner",

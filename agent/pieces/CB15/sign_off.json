@@ -699,7 +699,22 @@
  },
  "judged": {
   "by": "readers with the workshop card (agent/JUDGE.md)",
-  "round_2": "not judged yet",
+  "round_2": {
+   "same_piece": false,
+   "readings_yes": 1,
+   "readings": 3,
+   "wrong": [
+    "eye and brow: crumpled lumps, no lid or eyeball (main in two readings, minor in the passing one)",
+    "green pool at lower left: hard straight edge (one reading, minor)"
+   ],
+   "weak": [
+    "blossoms smaller, more numerous and even",
+    "curl petals in regular rows",
+    "headband straps thin, even wires",
+    "green patches smaller and paler",
+    "gold rim hairline from the front"
+   ]
+  },
   "round_1": {
    "same_piece": false,
    "judges_yes": 0,

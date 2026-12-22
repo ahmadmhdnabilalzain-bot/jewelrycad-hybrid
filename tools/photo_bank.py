@@ -5,6 +5,7 @@
     uv run python tools/photo_bank.py fetch          # download, hash, drop near-duplicates
     uv run python tools/photo_bank.py sheets         # contact sheets of the photos that still need a label
     uv run python tools/photo_bank.py build          # labels → sealed set, rounds, refusals, public counts
+    uv run python tools/photo_bank.py audit          # large sheets of the chosen photos, for a second reader
     uv run python tools/photo_bank.py verify         # every listed link opens and still has its hash
 
 The bank is a sealed exam. Its queries, photos and lists live in PHOTO_BANK_DIR (default ~/photo_bank), never in
@@ -21,6 +22,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -29,8 +31,8 @@ from pathlib import Path
 import yaml
 from PIL import Image, ImageDraw, ImageOps
 
-from bench_complex import dhash, training_hashes
-from photo_bank_sources import SOURCES, Candidate, Http, SourceError, Throttled, licence_allowed
+from bench_complex import dhash
+from photo_bank_sources import PICTURES, SOURCES, Http, SourceError, Throttled, licence_allowed
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'analysis' / 'proof_plan' / 'photos' / 'manifest.yaml'
@@ -42,6 +44,7 @@ PER_KIND = 25                 # 10 sealed and 5 in each of 3 rounds
 MIN_VERY_PER_KIND = 15        # coordinator 2026-12-22: at least 60 % sculptural or luxury work
 MAX_SIMPLE_PER_KIND = 2       # and at most 10 % plain
 REFUSALS = 15
+REFUSAL_REASONS = ('no jewelry', 'too blurred', 'drawing', 'watch', 'pile of pieces')  # brief 12, point 5
 NEAR_DUPLICATE_BITS = 40      # of 256, the rule of tools/bench_complex.py
 BEING_BUILT = frozenset({'met:451447', 'met:450957', 'met:446732', 'met:238030'})  # coordinator: not blind
 PICTURE_PX = 1280
@@ -75,25 +78,54 @@ def distance(a: str, b: str) -> int:
 
 
 def seen_objects() -> set[str]:
-    """Museum objects the repository already names: a builder may have looked at them."""
-    found = subprocess.run(
-        ['git', 'grep', '-hIoE', r'(metmuseum\.org/art/collection/search|clevelandart\.org/art)/[0-9.]+'],
-        cwd=ROOT, capture_output=True, text=True).stdout.split()
-    ids = {f'{"met" if "metmuseum" in hit else "cleveland-accession"}:{hit.rsplit("/", 1)[1]}' for hit in found}
-    return ids | BEING_BUILT
+    """Museum objects the repository already names, as a page address or as 'met 123456': a builder may have looked
+    at them."""
+    patterns = r'(metmuseum\.org/art/collection/search/|clevelandart\.org/art/|\bmet[ _:#-]*(object )?)[0-9][0-9.]{3,}'
+    run = subprocess.run(['git', 'grep', '-hIioE', patterns], cwd=ROOT, capture_output=True, text=True)
+    if run.returncode not in (0, 1):  # 1: nothing found
+        raise SystemExit(f'photo_bank: cannot list the museum objects the repository names: {run.stderr.strip()}')
+    ids = set(BEING_BUILT)
+    for hit in run.stdout.splitlines():
+        number = re.search(r'[0-9][0-9.]*$', hit).group().rstrip('.')
+        if 'clevelandart' in hit.lower():
+            ids.add(f'cleveland-accession:{number}')  # accession numbers carry dots: 1928.234
+        else:
+            ids.add(f'met:{number.split(".")[0]}')  # 'met 238030.3' is object 238030
+    return ids
 
 
-def is_seen(candidate: Candidate, seen: set[str]) -> bool:
-    accession = f'cleveland-accession:{candidate.source_page.rsplit("/", 1)[-1]}'
-    return candidate.object_id in seen or (candidate.source == 'cleveland' and accession in seen)
+def is_seen(row: dict, seen: set[str]) -> bool:
+    accession = f'cleveland-accession:{row["source_page"].rsplit("/", 1)[-1]}'
+    return row['id'].rsplit(':', 1)[0] in seen or (row['source'] == 'cleveland' and accession in seen)
+
+
+def picture_of(source) -> Image.Image:
+    """A photo as a person sees it: turned as its camera says. Known and new photos must be read the same way."""
+    with Image.open(source) as image:
+        return ImageOps.exif_transpose(image).convert('RGB')
 
 
 def known(folders: list[str]) -> None:
     hashes = {}
     for folder in folders:
-        hashes |= {f'{folder}/{name}': to_hex(bits) for name, bits in training_hashes(folder).items()}
+        found = [p for p in sorted(Path(folder).rglob('*'))
+                 if p.suffix.lower() in PICTURES and not p.name.startswith('._')]  # '._': macOS zip leftovers
+        if not found:
+            raise SystemExit(f'photo_bank: known: no photos in {folder}')
+        for path in found:
+            try:
+                hashes[str(path)] = to_hex(dhash(picture_of(path)))
+            except OSError as error:
+                raise SystemExit(f'photo_bank: known: cannot read {path}: {error}') from error
     (bank_dir() / 'known.json').write_text(json.dumps(hashes))
     print(f'{len(hashes)} known photos hashed')
+
+
+def known_hashes(bank: Path) -> list[str]:
+    path = bank / 'known.json'
+    if not path.exists():
+        raise SystemExit('photo_bank: run `known DIR...` first; a photo the engine has seen must not get in')
+    return list(json.loads(path.read_text()).values())
 
 
 def search(http: Http) -> None:
@@ -116,7 +148,7 @@ def search(http: Http) -> None:
         except SourceError as error:
             print(f'FAILED {source} {job["query"]!r}: {error}', flush=True)
             continue
-        new = [c for c in found if c.id not in have and not is_seen(c, seen)]
+        new = [c for c in found if c.id not in have and not is_seen(c.as_dict(), seen)]
         for candidate in new:
             append_jsonl(path, candidate.as_dict())
             have.add(candidate.id)
@@ -128,10 +160,7 @@ def fetch(http: Http, sources: list[str]) -> None:
     pictures = bank / 'images'
     pictures.mkdir(exist_ok=True)
     done = {row['id'] for row in read_jsonl(bank / 'fetched.jsonl')}
-    known_path = bank / 'known.json'
-    if not known_path.exists():
-        raise SystemExit('photo_bank: run `known DIR...` first; a photo the engine has seen must not get in')
-    hashes = list(json.loads(known_path.read_text()).values())
+    hashes = known_hashes(bank)
     hashes += [row['dhash'] for row in read_jsonl(bank / 'fetched.jsonl') if row.get('dhash')]
     throttled: set[str] = set()
     for row in read_jsonl(bank / 'candidates.jsonl'):
@@ -139,8 +168,7 @@ def fetch(http: Http, sources: list[str]) -> None:
             continue
         try:
             data = http.get(row['image_url']).content
-            with Image.open(io.BytesIO(data)) as image:
-                picture = ImageOps.exif_transpose(image).convert('RGB')
+            picture = picture_of(io.BytesIO(data))
         except Throttled as error:
             throttled.add(row['source'])
             print(f'THROTTLED {row["source"]}: {error}', flush=True)
@@ -166,7 +194,21 @@ def read_labels(bank: Path) -> dict[str, dict]:
     return {row['id']: row for path in sorted((bank / 'labels').glob('*.jsonl')) for row in read_jsonl(path)}
 
 
-def sheets(columns: int = 4, rows: int = 3, cell: int = 480) -> None:
+def draw_sheet(bank: Path, group: list[dict], captions: list[str], path: Path, columns: int, cell: int) -> None:
+    """The photos of `group` on one picture, cell [n] left to right; beside it the ids in the same order."""
+    sheet = Image.new('RGB', (columns * cell, -(-len(group) // columns) * cell), 'white')
+    draw = ImageDraw.Draw(sheet)
+    for n, (row, caption) in enumerate(zip(group, captions)):
+        x, y = n % columns * cell, n // columns * cell
+        with Image.open(bank / 'images' / row['file']) as image:
+            picture = ImageOps.contain(image.convert('RGB'), (cell - 8, cell - 30))
+        sheet.paste(picture, (x + 4, y + 26))
+        draw.text((x + 6, y + 6), f'[{n}] {caption}', fill='black')
+    sheet.save(path, quality=85)
+    path.with_suffix('.json').write_text(json.dumps([r['id'] for r in group]))
+
+
+def sheets() -> None:
     bank = bank_dir()
     out = bank / 'sheets'
     out.mkdir(exist_ok=True)
@@ -176,41 +218,59 @@ def sheets(columns: int = 4, rows: int = 3, cell: int = 480) -> None:
                if 'file' in r and r['id'] not in labelled and r['id'] not in listed]
     titles = {r['id']: r['title'] for r in read_jsonl(bank / 'candidates.jsonl')}
     start = len(list(out.glob('*.json')))
-    size = columns * rows
-    for number, first in enumerate(range(0, len(waiting), size), start):
-        sheet = Image.new('RGB', (columns * cell, rows * cell), 'white')
-        draw = ImageDraw.Draw(sheet)
-        group = waiting[first:first + size]
-        for n, row in enumerate(group):
-            x, y = n % columns * cell, n // columns * cell
-            with Image.open(bank / 'images' / row['file']) as image:
-                picture = ImageOps.contain(image.convert('RGB'), (cell - 8, cell - 30))
-            sheet.paste(picture, (x + 4, y + 26))
-            draw.text((x + 6, y + 6), f'[{n}] {titles[row["id"]][:60]}', fill='black')
-        sheet.save(out / f'sheet{number:03d}.jpg', quality=85)
-        (out / f'sheet{number:03d}.json').write_text(json.dumps([r['id'] for r in group]))
-    print(f'{len(waiting)} photos on {-(-len(waiting) // size)} new sheets in {out}')
+    groups = [waiting[n:n + 12] for n in range(0, len(waiting), 12)]
+    for number, group in enumerate(groups, start):
+        draw_sheet(bank, group, [titles[r['id']][:60] for r in group], out / f'sheet{number:03d}.jpg', 4, 480)
+    print(f'{len(waiting)} photos on {len(groups)} new sheets in {out}')
+
+
+def audit() -> None:
+    """Large sheets of the chosen photos for a second reader, by kind then title so that twins sit together. A photo
+    already on an audit sheet is not listed again, so run it after each `build` until it finds none."""
+    bank = bank_dir()
+    files = {r['id']: r['file'] for r in read_jsonl(bank / 'fetched.jsonl') if 'file' in r}
+    chosen = [row | {'file': files[row['id']], 'split': path.stem} for path in sorted((bank / 'lists').glob('*.yaml'))
+              for row in yaml.safe_load(path.read_text())]
+    out = bank / 'audit'
+    out.mkdir(exist_ok=True)
+    listed = {i for path in out.glob('*.json') for i in json.loads(path.read_text())}
+    chosen = [r for r in chosen if r['id'] not in listed]
+    chosen.sort(key=lambda r: (str(r.get('kind')), r['title'], r['id']))
+    groups = [chosen[n:n + 6] for n in range(0, len(chosen), 6)]
+    for number, group in enumerate(groups, len(list(out.glob('*.json')))):
+        captions = [f'{r.get("kind") or r["refusal"]} | {r.get("difficulty") or ""} | {r["title"][:50]}' for r in group]
+        draw_sheet(bank, group, captions, out / f'audit{number:02d}.jpg', 3, 640)
+    print(f'{len(chosen)} chosen photos on {len(groups)} sheets in {out}')
 
 
 def records(bank: Path) -> list[dict]:
-    """Every held photo with its source facts and its label."""
+    """Every held photo with its source facts and its label. Checked again here, because the repository and the
+    known photos grow after a photo was fetched."""
     sources = {r['id']: r for r in read_jsonl(bank / 'candidates.jsonl')}
     labels = read_labels(bank)
+    seen, hashes = seen_objects(), known_hashes(bank)
     out = []
     for row in read_jsonl(bank / 'fetched.jsonl'):
         label = labels.get(row['id'])
-        if 'file' in row and label and label['accept']:
-            out.append({**sources[row['id']], **{k: v for k, v in label.items() if k not in ('id', 'accept')},
-                        'sha256': row['sha256']})
+        if 'file' not in row or not label or not label['accept'] or is_seen(sources[row['id']], seen):
+            continue
+        if any(distance(row['dhash'], other) <= NEAR_DUPLICATE_BITS for other in hashes):
+            continue
+        out.append({**sources[row['id']], **{k: v for k, v in label.items() if k not in ('id', 'accept')},
+                    'sha256': row['sha256']})
     return out
 
 
 def check_record(record: dict) -> None:
     if not licence_allowed(record['licence']):
         raise SystemExit(f'photo_bank: {record["id"]}: licence {record["licence"]!r} does not allow reuse')
+    if record.get('refusal') not in (None, *REFUSAL_REASONS):
+        raise SystemExit(f'photo_bank: {record["id"]}: refusal {record["refusal"]!r} is not one of {REFUSAL_REASONS}')
     if record.get('refusal') is None and (record['kind'] not in KINDS or record['difficulty'] not in DIFFICULTIES):
         raise SystemExit(f'photo_bank: {record["id"]}: kind {record["kind"]!r} / difficulty '
                          f'{record["difficulty"]!r} is not one of {KINDS} / {DIFFICULTIES}')
+    if record.get('refusal') is None and not record.get('hard'):
+        raise SystemExit(f'photo_bank: {record["id"]}: the label does not say what makes it hard')
 
 
 def one_per_object(rows: list[dict]) -> list[dict]:
@@ -247,6 +307,19 @@ def deal(chosen: list[dict], start: int) -> dict[str, list[dict]]:
     return out
 
 
+def pick_refusals(rows: list[dict]) -> list[dict]:
+    """REFUSALS photos, taking the reasons in turn so that every reason is in; ties by hash."""
+    by = {reason: sorted((r for r in rows if r['refusal'] == reason), key=lambda r: r['sha256'])
+          for reason in REFUSAL_REASONS}
+    missing = [reason for reason, found in by.items() if not found]
+    if missing:
+        raise SystemExit(f'photo_bank: no refusal photo for: {", ".join(missing)}')
+    turns = [found[n] for n in range(max(map(len, by.values()))) for found in by.values() if n < len(found)]
+    if len(turns) < REFUSALS:
+        raise SystemExit(f'photo_bank: {len(turns)} refusal photos, {REFUSALS} needed')
+    return turns[:REFUSALS]
+
+
 def split_bank(rows: list[dict]) -> dict[str, list[dict]]:
     for row in rows:
         check_record(row)
@@ -256,10 +329,7 @@ def split_bank(rows: list[dict]) -> dict[str, list[dict]]:
     for start, kind in enumerate(KINDS):
         for name, part in deal(pick_kind([r for r in jewelry if r['kind'] == kind], kind), start).items():
             out[name] += part
-    refusals = sorted((r for r in rows if r.get('refusal')), key=lambda r: r['sha256'])
-    if len(refusals) < REFUSALS:
-        raise SystemExit(f'photo_bank: {len(refusals)} refusal photos, {REFUSALS} needed')
-    out['refusals'] = refusals[:REFUSALS]
+    out['refusals'] = pick_refusals([r for r in rows if r.get('refusal')])
     return out
 
 
@@ -301,25 +371,48 @@ def build() -> None:
     print(f'lists in {lists}; counts and digests in {MANIFEST.relative_to(ROOT)}')
 
 
-def verify(http: Http) -> None:
-    lists = bank_dir() / 'lists'
-    rows = [row for path in sorted(lists.glob('*.yaml')) for row in yaml.safe_load(path.read_text())]
-    if not rows:
-        raise SystemExit(f'photo_bank: no lists in {lists}; run `build` first')
+def check_links(http: Http, row: dict) -> list[str]:
+    """What is wrong with one listed photo. Raises Throttled: that is not the photo's fault."""
     bad = []
+    try:
+        http.get(row['source_page'])
+        if hashlib.sha256(http.get(row['image_url']).content).hexdigest() != row['sha256']:
+            bad.append(f'{row["id"]}: the image changed (SHA-256)')
+    except Throttled:
+        raise
+    except SourceError as error:
+        bad.append(f'{row["id"]}: {error}')
+    return bad
+
+
+def verify(http: Http) -> None:
+    """A photo that passed is noted in verified.jsonl, so a run stopped by a throttle is finished by the next."""
+    bank = bank_dir()
+    rows = [row for path in sorted((bank / 'lists').glob('*.yaml')) for row in yaml.safe_load(path.read_text())]
+    if not rows:
+        raise SystemExit(f'photo_bank: no lists in {bank / "lists"}; run `build` first')
+    passed = {(r['id'], r['sha256']) for r in read_jsonl(bank / 'verified.jsonl')}
+    bad, waiting, throttled = [], 0, set()
     for row in rows:
+        if (row['id'], row['sha256']) in passed:
+            continue
+        if row['source'] in throttled:
+            waiting += 1
+            continue
         try:
-            http.get(row['source_page'])
-        except SourceError as error:
-            bad.append(f'{row["id"]} source page: {error}')
-        try:
-            if hashlib.sha256(http.get(row['image_url']).content).hexdigest() != row['sha256']:
-                bad.append(f'{row["id"]} image: its SHA-256 changed')
-        except SourceError as error:
-            bad.append(f'{row["id"]} image: {error}')
+            found = check_links(http, row)
+        except Throttled as error:
+            throttled.add(row['source'])
+            waiting += 1
+            print(f'THROTTLED {row["source"]}: {error}', flush=True)
+            continue
+        bad += found
+        if not found:
+            append_jsonl(bank / 'verified.jsonl', {'id': row['id'], 'sha256': row['sha256']})
     print('\n'.join(bad))
-    print(f'{len(rows)} photos checked, {len(bad)} failures')
-    if bad:
+    print(f'{len(rows)} photos listed, {len(rows) - len(bad) - waiting} good, {len(bad)} failures, '
+          f'{waiting} not checked yet')
+    if bad or waiting:
         sys.exit(1)
 
 
@@ -329,7 +422,7 @@ def main() -> None:
     commands.add_parser('known').add_argument('folders', nargs='+')
     commands.add_parser('search')
     commands.add_parser('fetch').add_argument('--sources', default=','.join(SOURCES))
-    for name in ('sheets', 'build', 'verify'):
+    for name in ('sheets', 'build', 'audit', 'verify'):
         commands.add_parser(name)
     args = parser.parse_args()
     if args.command == 'known':
@@ -342,6 +435,8 @@ def main() -> None:
         sheets()
     elif args.command == 'build':
         build()
+    elif args.command == 'audit':
+        audit()
     else:
         verify(Http())
 

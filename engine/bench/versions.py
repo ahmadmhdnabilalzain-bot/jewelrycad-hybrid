@@ -67,10 +67,18 @@ def _linked(assembly, metal):
     return replace(assembly, parts=[(name, body ^ left) for name, body in assembly.parts])
 
 
-def _signed(piece: Piece, metal, out_dir: Path) -> dict:
-    rep = checklist.sign_off(metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
-                             findings=piece.findings, assembly=_linked(piece.assembly, metal), fills=piece.fills,
-                             plated=piece.plated, remarks=piece.remarks)
+def _set_form(piece: Piece, metal):
+    """piece.as_set with whatever `metal` lost against piece.metal (a lighter version) taken off it too."""
+    if piece.as_set is None:
+        return None
+    removed = seats.trimesh_to_manifold(piece.metal) - seats.trimesh_to_manifold(metal)
+    return seats.manifold_to_trimesh(seats.trimesh_to_manifold(piece.as_set) - removed)
+
+
+def _signed(piece: Piece, out_dir: Path) -> dict:
+    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
+                             findings=piece.findings, assembly=_linked(piece.assembly, piece.metal), fills=piece.fills,
+                             plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set)
     rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, piece.order.stone))
     if enamel := enamel_grams(piece.fills):                  # never cast, never in cast_g or total_g
         rep['weight'] |= {'enamel_g_estimate': enamel}
@@ -78,7 +86,7 @@ def _signed(piece: Piece, metal, out_dir: Path) -> dict:
 
 
 def standard(piece: Piece, out_dir) -> dict:
-    return _signed(piece, piece.metal, Path(out_dir) / 'standard')
+    return _signed(piece, Path(out_dir) / 'standard')
 
 
 def lighter_metal(piece: Piece) -> tuple:
@@ -106,14 +114,14 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
         metal, how = lighter_metal(piece)
         if metal is None:
             return None, how
-        lighter = replace(piece, metal=metal)
+        lighter = replace(piece, metal=metal, as_set=_set_form(piece, metal))
     else:
         saved = 1 - lighter.metal.volume / piece.metal.volume
         if saved < MIN_SAVING:
             return None, f"the builder's lighter piece saves {100 * saved:.1f} % of the gold"
         how = {'strategy': 'built lighter', 'saved_pct': round(100 * saved, 1)}
     folder = Path(out_dir) / 'lightweight'
-    rep = _signed(lighter, lighter.metal, folder)
+    rep = _signed(lighter, folder)
     if not rep['castable']:
         shutil.rmtree(folder)  # files that fail the sign-off are not left looking deliverable
         return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
