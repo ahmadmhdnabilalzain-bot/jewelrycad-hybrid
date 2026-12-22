@@ -11,7 +11,7 @@ import trimesh
 
 import castability
 import printers
-from bench import machines
+from bench import cuts, machines
 from bench.checklist import Order
 
 PENDANT = Order('pendant')
@@ -150,6 +150,107 @@ def test_a_crevice_does_not_depend_on_where_the_samples_fall():
         at.apply_translation((shift, 0, 0))
         near = [g for g in machines.too_fine(at, PENDANT, .13) if np.linalg.norm(np.subtract(g['at'], (shift, 0, .4))) < .4]
         assert near and near[0]['mm'] < .13, (shift, near)
+
+
+def plate_less(*tools):
+    return trimesh.boolean.difference([box(8, 8, 2, (0, 0, -1)), *tools], engine='manifold')
+
+
+def v_tool(open_deg, surface_mm):
+    """A prism that cuts a V of this opening, this wide at z = 0, along y."""
+    from shapely.geometry import Polygon
+    slope = 2 * np.tan(np.radians(open_deg / 2))
+    depth, above = surface_mm / slope, .5
+    half = (depth + above) * slope / 2
+    tool = trimesh.creation.extrude_polygon(Polygon([(0, -depth), (half, above), (-half, above)]), 9)
+    tool.apply_translation((0, 0, -4.5))
+    tool.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
+    return tool
+
+
+def refused_for_a_cut(rep):
+    assert all((a['answer'] == 'no') == bool(a['why']) for a in rep['printers'].values())
+    return {n for n, a in rep['printers'].items() if any(w.startswith('V cut') for w in a['why'])}
+
+
+def test_an_open_v_cut_is_refused_where_the_pixel_is_too_coarse():
+    coarse = {'formlabs_form3', 'asiga_pro4k', 'b9_core_xl', 'asiga_max2_62'}           # 0.17, 0.13, 0.13, 0.124 mm
+    for open_deg, surface, refusing in ((90, .22, coarse), (70, .30, {'formlabs_form3'})):
+        rep = machines.table(plate_less(v_tool(open_deg, surface)), PENDANT)
+        cut = rep['measures']['cut']
+        assert cut and abs(cut['mm'] - surface / 2) < .005 and abs(cut['open_deg'] - open_deg) <= 1, cut
+        assert abs(cut['surface_mm'] - surface) < .02 and abs(cut['at'][0]) < .02, cut
+        no = {n for n, a in rep['printers'].items() if a['answer'] == 'no'}
+        assert no == refusing == refused_for_a_cut(rep), (open_deg, no)
+        for a in rep['printers'].values():
+            assert machines.OPEN_GROOVES not in a['unknown'] and machines.ROUND_GROOVES in a['unknown'], a
+        assert 'no maker figure for the smallest detail' in rep['printers']['solidscape_s300']['unknown']
+
+
+def test_a_turned_v_cut_and_two_that_cross_read_the_same():
+    slanted = v_tool(70, .30)
+    slanted.apply_transform(trimesh.transformations.rotation_matrix(.7, (0, 0, 1)))
+    piece = plate_less(v_tool(90, .22), slanted)
+    piece.apply_transform(trimesh.transformations.rotation_matrix(1.1, (.3, .5, .8)))
+    found = cuts.find(piece)[0]
+    assert {round(c['open_deg'], -1) for c in found} == {90, 70}, found
+    assert all(abs(c['mm'] - (.11 if c['open_deg'] > 80 else .15)) < .005 for c in found), found
+
+
+def from_field(field, step=.03):
+    """The metal where field(x, y, z) < 0, as the bench's grids mesh it: within 2 mm of the middle."""
+    from skimage import measure
+    axis = np.arange(-2.2, 2.2, step)
+    x, y, z = np.meshgrid(axis, axis, axis, indexing='ij', sparse=True)
+    block = np.maximum(np.maximum(abs(x), abs(y)) - 2, -z - 2)
+    solid = np.maximum(block, field(x, y, z)).astype(np.float32)
+    points, faces, _, _ = measure.marching_cubes(solid, 0, spacing=(step,) * 3)
+    mesh = trimesh.Trimesh(points - 2.2, faces)
+    assert mesh.volume > 0
+    return mesh
+
+
+def test_a_v_cut_on_a_grid_mesh_is_found_within_a_cell():
+    def v_90(x, y, z):
+        return np.maximum(z, np.sqrt(.5) * (z + .11 - abs(x * np.cos(.4) + y * np.sin(.4))))
+    found = cuts.find(from_field(v_90))[0]
+    assert len(found) == 1 and abs(found[0]['mm'] - .11) < .03, found
+
+
+def test_smooth_open_curvature_is_no_cut():
+    def dish(x, y, z):
+        return np.maximum(z, 3 - np.sqrt(x ** 2 + y ** 2 + (z - 2.9) ** 2))
+
+    def filleted_corner(x, y, z):
+        return .3 - np.hypot(np.maximum(.3 - x, 0), np.maximum(.3 - z, 0))
+
+    def waves(x, y, z):
+        return z + .05 * np.sin(6 * x) * np.cos(5 * y)
+    for shape in (dish, filleted_corner, waves):
+        assert cuts.find(from_field(shape)) == ([], []), shape.__name__
+
+
+def test_coarse_facets_a_corner_and_a_step_are_no_cuts():
+    """Their edges turn sharply enough to be looked at, and none has the two lips of a cut."""
+    from shapely.geometry import Point, Polygon
+    ball = trimesh.creation.icosphere(subdivisions=2, radius=6)
+    ball.apply_translation((0, 0, 5.8))
+    corner = Polygon([(0, 0), (3, 0), (3, 1), (1.4, 1), (1, 1.4), (1, 3), (0, 3)])
+    filleted = corner.difference(Point(1.4, 1.4).buffer(.4, quad_segs=6))
+    shapes = {'dish': plate_less(ball), 'corner': joined(box(4, 4, 1), box(1, 4, 3, (-1.5, 0, 1))),
+              'step': joined(box(8, 8, 2), box(3, 8, .15, (0, 0, 1.07))),
+              'fillet': trimesh.creation.extrude_polygon(filleted, 4)}
+    for name, shape in shapes.items():
+        assert len(cuts._seeds(cuts._connected(shape)).P), f'{name}: no edge was looked at'
+        assert cuts.find(shape) == ([], []), name
+
+
+def test_a_cut_too_open_to_judge_is_said_not_judged():
+    rep = machines.table(plate_less(v_tool(135, .22)), PENDANT)
+    assert rep['measures']['cut'] is None and rep['measures']['unmeasured_cuts'], rep['measures']
+    assert any('not judged' in u for u in rep['printers']['formlabs_form3']['unknown']), rep['printers']['formlabs_form3']
+    assert rep['printers']['formlabs_form3']['answer'] == 'yes'
+    assert not any('not judged' in u for u in rep['printers']['asiga_max_x27']['unknown'])
 
 
 def test_every_limit_has_a_source():
