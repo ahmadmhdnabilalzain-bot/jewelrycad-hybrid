@@ -19,6 +19,9 @@ Worked example: `pieces/N6/build.py` (diamond studs).
    clear of the stone's tip: a round diamond reaches 0.43 of its diameter below the girdle.
 6. **Post, screw back and butterfly are bought**, shown in the 3DM on the findings layer, never in the STL.
 7. **Order of work:** all bars as one filleted solid, then the seat cut with the stone's own shape, then the post hole.
+8. **Draw closed, cast open** (stones set after casting): draw the claws or beads pushed over, as the photo shows them,
+   then `bench.claws.open_claws(metal, stones)` for the file and `Piece(cast, .., as_set=metal)`, so the pictures keep
+   the closed look and the sign-off weighs the cast one.
 
 Mistakes already made: front rail as wide as the stone, so that it showed as a gold ring round it (it sits just inside
 the edge); post ball touching the diamond's tip (rule 5, found by the sign-off). Claws drawn as one

@@ -117,6 +117,7 @@ def load_build(folder: Path):
     spec = importlib.util.spec_from_file_location('piece_build', folder / 'build.py')
     module = importlib.util.module_from_spec(spec)
     sys.path.insert(0, str(folder))
+    sys.modules[spec.name] = module  # dataclasses and pickle look a module up by name while it runs
     spec.loader.exec_module(module)
     if not callable(getattr(module, 'build', None)):
         raise TypeError('build.py has no build(photo) function (engine/bench/piece.py)')

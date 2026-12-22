@@ -477,7 +477,12 @@
  },
  "judged": {
   "same_piece": false,
-  "worst_difference": "The heads look like soft, boxy castings with broken grooves instead of smoothly swelling heads with crisp overlapping scales.",
-  "by": "by hand, not the product's judge"
+  "yes": 0,
+  "of": 3,
+  "main_wrong": [
+   "scales on the heads",
+   "small stones in the white collar and point"
+  ],
+  "by": "agent/JUDGE.md card, three fresh readers"
  }
 }

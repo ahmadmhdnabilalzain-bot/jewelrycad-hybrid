@@ -59,3 +59,18 @@ ring drawn on a face. The outline was right; the depth was missing. So depth is 
    shadow: it is oxidised when it is dark on the side that faces the light too. Say it in NOTES, for it is work after
    casting: "trench oxidised (soft black), rim and medallion rubbed bright". Gold of 14k and more hardly blackens in the
    solution used for silver; the workshop chooses its own (practice, low confidence): write what must look black, not how.
+
+## Relief as a height picture (`bench.heights`)
+
+Take the relief from a clay (`bench.forms`, `bench.clay`) when the form is truly round: undercuts, steep sides, a head that
+turns. Use `bench.relief` for flat levels and crisp strokes. Draw a height picture when the relief is low and seen from one
+side, and its forms grow into each other: cushions, bars that ride over them, bosses and hollows, rows of scales, ribbed
+channels, ruled ground.
+
+- Trace outlines and lines as (s, v) mm, give every form a height in mm, and write which heights the photo does not show.
+- `shade(sheet)` takes seconds. Hold it beside the photo after each form, with `clock` as the photo's light; it casts no
+  shadows, so judge the depth on the built piece (`bench.look`, step 5 above).
+- `solid(sheet, chart, outline, ground=...)` makes one closed body to union with the metal; `ground` is at least the
+  deepest groove. Cut the finger hole after that. Check heights on the written file with `relief.skin_height`;
+  `relief.depths` and `floors` know only a `Motif`, so measure widths and gaps yourself (the table in step 8).
+- A picture is as sharp as its `cell` (0.05 mm): a ridge or wall that must stay crisp belongs to `bench.relief`.
