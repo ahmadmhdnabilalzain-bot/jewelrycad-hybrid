@@ -7,7 +7,8 @@ For each agent/pieces/<id>/: the photo is fetched by the id's row of analysis/pr
 signed off again with the stone count the piece read on the photo, and compared with the committed sign_off.json.
 
 A piece PASSES only when the rerun is castable, sign_off.json matches it, no designer file was read and a judge who did
-not build it answered "the same piece". Everything else is named in the table's Problems column.
+not build it answered "the same piece" about these very scripts: `judged.build` holds their digest, printed by
+`bench_exam.py --digest <id>`. Everything else is named in the table's Problems column.
 
 The designer-file guard watches what build.py opens (and names in its source). It notices mistakes, it is no sandbox:
 code that hides a read on purpose can get past it.
@@ -17,6 +18,8 @@ Debugging: <out>/<id>/<run>/ holds result.json, log.txt and rerun/ (the files of
 from __future__ import annotations
 
 import argparse
+import ast
+import hashlib
 import importlib.util
 import json
 import os
@@ -134,7 +137,8 @@ def rebuild(folder: Path, photo: Path, out: Path, guard: Guard) -> dict:
     if piece.photo_stones is None:
         raise ValueError('photo_stones is None: the stones counted on the photo are required ([] for none)')
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out / 'rerun', photo_stones=piece.photo_stones)
-    return {k: rep[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm')} | {'order_kind': piece.order.kind}
+    return {k: rep[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm')} | {
+        'order_kind': piece.order.kind, 'bangle': piece.order.bangle}
 
 
 def child(spec_file: Path) -> int:
@@ -156,13 +160,39 @@ def child(spec_file: Path) -> int:
 # ---------------------------------------------------------------------------------------------------------------
 # judging what came back
 # ---------------------------------------------------------------------------------------------------------------
+def _not_the_build(tree: ast.Module) -> set[int]:
+    """Lines that build() does not run or that are only prose: docstrings, main() and the `if __name__` block."""
+    skip = set()
+    for node in ast.walk(tree):
+        prose = isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)
+        entry = node in tree.body and (
+            (isinstance(node, ast.FunctionDef) and node.name == 'main')
+            or (isinstance(node, ast.If) and '__name__' in ast.dump(node.test)))
+        if prose or entry:
+            skip.update(range(node.lineno, node.end_lineno + 1))
+    return skip
+
+
 def source_signs(folder: Path) -> list[str]:
     found = []
     for f in sorted(folder.rglob('*.py')):
-        for n, line in enumerate(f.read_text(errors='replace').splitlines(), 1):
-            if m := SOURCE_SIGNS.search(line.split('#')[0]):
+        text = f.read_text(errors='replace')
+        try:
+            skip = _not_the_build(ast.parse(text))
+        except SyntaxError:
+            skip = set()  # the build fails on it anyway; scan every line
+        for n, line in enumerate(text.splitlines(), 1):
+            if n not in skip and (m := SOURCE_SIGNS.search(line.split('#')[0])):
                 found.append(f'{f.relative_to(folder)}:{n} names {m[0]}')
     return found
+
+
+def build_digest(folder: Path) -> str:
+    """Of the piece's own scripts: a judgement holds for the build it looked at, not for a later one."""
+    h = hashlib.sha256()
+    for f in sorted(folder.rglob('*.py')):
+        h.update(f.relative_to(folder).as_posix().encode() + b'\0' + f.read_bytes() + b'\0')
+    return h.hexdigest()[:12]
 
 
 def mismatches(committed: dict, rerun: dict) -> list[str]:
@@ -170,25 +200,28 @@ def mismatches(committed: dict, rerun: dict) -> list[str]:
     out = []
     if committed.get('castable') != rerun['castable']:
         out.append(f"castable {committed.get('castable')} committed, {rerun['castable']} rerun")
-    a, b = set(committed.get('failing') or []), set(rerun['failing'])
-    if {f.split(':')[0] for f in a} != {f.split(':')[0] for f in b}:
-        out.append(f'failing checks differ ({len(a)} committed, {len(b)} rerun)')
+    a, b = committed.get('failing') or [], rerun['failing']
+    if not isinstance(a, list) or {str(f).split(':')[0] for f in a} != {f.split(':')[0] for f in b}:
+        out.append(f'failing checks differ ({a!s:.80} committed, {len(b)} rerun)')
     grams = committed.get('grams')
     if not isinstance(grams, (int, float)) or abs(grams - rerun['grams']) > GRAMS_TOLERANCE:
         out.append(f"grams {grams} committed, {rerun['grams']} rerun")
     size = committed.get('size_mm')
-    if not (isinstance(size, list) and len(size) == 3
+    if not (isinstance(size, list) and len(size) == 3 and all(isinstance(x, (int, float)) for x in size)
             and all(abs(x - y) <= SIZE_TOLERANCE_MM for x, y in zip(size, rerun['size_mm']))):
         out.append(f"size_mm {size} committed, {rerun['size_mm']} rerun")
     return out
 
 
-def judgement(committed: dict) -> tuple[str, str]:
-    """(yes | no | not judged, worst difference) from sign_off.json's `judged`."""
+def judgement(committed: dict, digest: str) -> tuple[str, str]:
+    """(yes | no | not judged | judged an older build, worst difference) from sign_off.json's `judged`."""
     j = committed.get('judged')
     if not isinstance(j, dict) or not isinstance(j.get('same_piece'), bool):
         return 'not judged', ''
-    return 'yes' if j['same_piece'] else 'no', str(j.get('worst_difference') or '')
+    worst = str(j.get('worst_difference') or '')
+    if j.get('build') != digest:
+        return 'judged an older build', worst
+    return 'yes' if j['same_piece'] else 'no', worst
 
 
 def read_sign_off(folder: Path) -> tuple[dict, str | None]:
@@ -212,7 +245,7 @@ def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.L
     res = {'id': folder.name, 'kind': row['kind'] if row else '?', 'castable': False, 'notes': [], 'minutes': 0.0,
            'peak_rss_gb': 0.0, 'problems': []}
     committed, broken = read_sign_off(folder)
-    res['same'], res['worst'] = judgement(committed)
+    res['same'], res['worst'] = judgement(committed, build_digest(folder))
     if broken:
         res['problems'].append(broken)
     if not (folder / 'build.py').exists():
@@ -243,6 +276,8 @@ def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.L
         res['castable'], res['notes'] = rerun['castable'], rerun['notes']
         if rerun['order_kind'] != ORDER_KIND[row['kind']]:
             res['problems'].append(f"order kind {rerun['order_kind']}, the set says {row['kind']}")
+        if rerun['bangle'] != (row['kind'] == 'bangle'):  # a bangle is measured inside, not by its builder's length
+            res['problems'].append(f"order.bangle is {rerun['bangle']}, the set says {row['kind']}")
         res['problems'] += [f'check: {f}' for f in rerun['failing']]
         if not broken:
             res['problems'] += [f'sign_off.json: {x}' for x in mismatches(committed, rerun)]
@@ -256,6 +291,16 @@ def passes(res: dict) -> bool:
 # ---------------------------------------------------------------------------------------------------------------
 def pieces(folder: Path) -> list[Path]:
     return sorted(p for p in folder.glob('*') if p.is_dir() and not p.name.startswith(('.', '_')))
+
+
+def exam_row(folder: Path, row: dict | None, out: Path) -> dict:
+    """exam_piece that never costs the other pieces their rows: the exam's own crash is this piece's problem."""
+    try:
+        return exam_piece(folder, row, out)
+    except Exception as e:  # noqa: BLE001 - reported in the table, traceback on stderr
+        traceback.print_exc()
+        return {'id': folder.name, 'kind': row['kind'] if row else '?', 'castable': False, 'notes': [], 'minutes': 0.0,
+                'same': 'not judged', 'worst': '', 'problems': [f'exam crashed: {type(e).__name__}: {e}'[:400]]}
 
 
 def table(results: list[dict], commit: str) -> str:
@@ -277,11 +322,19 @@ def main(argv=None) -> int:
     if argv[:1] == ['_child']:
         return child(Path(argv[1]))
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--out', type=Path)
     ap.add_argument('--pieces', type=Path, default=PIECES)
     ap.add_argument('--set', type=Path, default=KNOWN)
     ap.add_argument('--only', default='')
+    ap.add_argument('--digest', metavar='ID', help="print the piece's build digest for judged.build")
     a = ap.parse_args(argv)
+    if a.digest:
+        if not (a.pieces / a.digest / 'build.py').exists():
+            raise SystemExit(f'--digest: no {a.pieces / a.digest / "build.py"}')
+        print(build_digest(a.pieces / a.digest))
+        return 0
+    if not a.out:
+        ap.error('--out is required')
     rows = {r['id']: r for r in P.load_set(a.set)}
     folders = pieces(a.pieces)
     if a.only:
@@ -296,7 +349,7 @@ def main(argv=None) -> int:
     nonce = f'{int(time.time())}-{os.getpid()}'
     results = []
     for folder in folders:
-        res = exam_piece(folder, rows.get(folder.name), a.out / folder.name / nonce)
+        res = exam_row(folder, rows.get(folder.name), a.out / folder.name / nonce)
         results.append(res)
         print(f"{res['id']}: {'pass' if passes(res) else 'FAIL'} castable={res['castable']} "
               f"judged={res['same']} {res['minutes']} min | {'; '.join(res['problems'])[:200]}", flush=True)

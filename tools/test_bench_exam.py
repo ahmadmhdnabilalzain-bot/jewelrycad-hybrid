@@ -54,7 +54,7 @@ def test_rerun_matches_its_own_sign_off_and_passes_when_judged(tmp):
     first = exam(tmp, folder)
     assert has(first, 'sign_off.json: grams') and first['same'] == 'not judged' and not B.passes(first), first
     signed = json.loads((tmp / 'run' / 'rerun' / 'sign_off.json').read_text())
-    signed['judged'] = {'same_piece': True, 'worst_difference': 'none'}
+    signed['judged'] = {'same_piece': True, 'worst_difference': 'none', 'build': B.build_digest(folder)}
     make(tmp, sign_off=signed)
     res = exam(tmp, folder)
     assert not any(p.startswith(('sign_off', 'read ', 'order')) for p in res['problems']), res
@@ -70,8 +70,13 @@ def test_mismatches_and_judgement():
     assert B.mismatches(rerun | {'grams': 2.01}, rerun) == []
     for change in ({'castable': False}, {'failing': ['casting: wall: 0.2']}, {'grams': None}, {'size_mm': [20, 3, 20]}):
         assert B.mismatches(rerun | change, rerun), change
-    assert B.judgement({}) == ('not judged', '') and B.judgement({'judged': {'same_piece': 'yes'}})[0] == 'not judged'
-    assert B.judgement({'judged': {'same_piece': False, 'worst_difference': 'one leaf'}}) == ('no', 'one leaf')
+    for odd in ({'size_mm': ['20', '3', '20']}, {'failing': 5}, {'failing': [1]}):
+        assert B.mismatches(rerun | odd, rerun), odd
+    said = {'same_piece': False, 'worst_difference': 'one leaf', 'build': 'd1'}
+    assert B.judgement({}, 'd1') == ('not judged', '')
+    assert B.judgement({'judged': {'same_piece': 'yes'}}, 'd1')[0] == 'not judged'
+    assert B.judgement({'judged': said}, 'd1') == ('no', 'one leaf')
+    assert B.judgement({'judged': said | {'same_piece': True}}, 'd2')[0] == 'judged an older build'
 
 
 def test_stone_count_comes_from_the_photo(tmp):
@@ -93,6 +98,31 @@ def test_source_signs_skip_comments(tmp):
     folder = make(tmp, source="x = 1  # holdout .3dm\nm = trimesh.load('ref')\ny = 'a/b.STL'\n")
     assert [s.split()[0] for s in B.source_signs(folder)] == ['build.py:2', 'build.py:3']
     assert B.source_signs(make(tmp)) == []
+
+
+def test_source_signs_leave_prose_and_main_alone(tmp):
+    text = '''"""Photo: gh release download v1; never the holdout."""
+def build(photo):
+    """Not from a .3dm file."""
+    return trimesh.load('theirs')
+
+def main():
+    trimesh.load('out/own.stl')
+
+if __name__ == '__main__':
+    trimesh.load('own.stl')
+'''
+    assert [s.split()[0] for s in B.source_signs(make(tmp, source=text))] == ['build.py:4']
+
+
+def test_a_bangle_must_be_ordered_as_one_and_a_crash_keeps_the_table(tmp):
+    assert has(exam(tmp, make(tmp, kind='bracelet'), row=ROW | {'kind': 'bangle'}), 'order.bangle is False')
+    real, B.exam_piece = B.exam_piece, lambda *a: 1 / 0
+    try:
+        res = B.exam_row(make(tmp), ROW, tmp / 'run')
+    finally:
+        B.exam_piece = real
+    assert has(res, 'exam crashed: ZeroDivisionError') and '| p1 |' in B.table([res], 'abc'), res
 
 
 def test_broken_pieces_say_what_is_wrong(tmp):
