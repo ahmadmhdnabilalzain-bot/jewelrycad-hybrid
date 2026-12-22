@@ -39,6 +39,22 @@ Its page is [sculpting](sculpting.md).
 12. **Measure the inside too:** `figure.compare_lines` for traced creases, `landmark_table` for eyes, nose, elbows. A mean
     distance only counts when it is well under `chance_mm`. A good number is not a good face: look at it.
 
+## A face that must be the photo's face
+
+`bench.face` measures a build through the photo's camera; `bench.warp` moves the clay until it agrees.
+
+1. **Trace once,** on the photo: 4 to 8 landmarks (nose tip, chin tip, eye middle, mouth corner, ear tip) and every crease
+   a reader would name (bridge, nose, mouth, brow, lid, cheek pad, ear rim). Say for each landmark which point of the build
+   it is.
+2. **Check before and after every change:** `rep = face.check(cam, figure.see(cam, visible), marks, creases, planes)`, then
+   `face.table(rep)` and `face.overlay(photo, rep)`. `visible` is metal, enamel and stones together: bare metal shows every
+   enamel pocket as a crease.
+3. **Read `found` against `chance`.** Chance near found means the surface is full of lines there (ripples, stripes' walls):
+   iron it first, or the number says nothing. Look at the overlay: blue is where the build's line runs.
+4. **Move first, carve second:** `warp.move(clay, cam, marks, reach, hold)` pulls landmarks across the line of sight; give
+   all marks in one call and `hold` what must stay. `warp.flatten(clay, cam, outline)` for a face that should be one plane.
+   Then `clay.carve` or `clay.sharpen` along the same traced lines, so that the check and the cut cannot disagree.
+
 Mistakes already made:
 - The outline overlapped 0.94 while the face was still wrong. Outline and likeness are two questions.
 - The brow made as a tube reads as a headband. It is the lower edge of the forehead: one form, wide blend above it.
