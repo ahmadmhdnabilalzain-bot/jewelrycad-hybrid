@@ -154,6 +154,8 @@ export type Job = {
   finalizing?: { eta_minutes?: number; eta_at?: number; attempts?: number; since: number };
   analysis?: Analysis;
   choices?: Choices;
+  /** Where to write when the design is ready, if the customer asked for that. Never shown or logged. */
+  email?: string;
   variations?: Variation[];
   build?: BuildResult;
   /** The design shown before a change round, kept while the new one is made. */
@@ -178,6 +180,11 @@ export type PublicJob = Pick<
   field_reports?: Omit<FieldReport, "photos">[];
   build?: Omit<BuildResult, "deliverables"> & { deliverables?: PublicFiles };
   paid: boolean;
+  /** What a customer quotes to support; opens nothing. */
+  order_number: string;
+  support_email?: string;
+  /** The shop can send email, so asking for an address makes sense. */
+  can_email: boolean;
   price_cents: number;
   payments: "stripe" | "mock" | "off";
   stale: boolean;

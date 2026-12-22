@@ -7,6 +7,7 @@ import { raiseAlert } from "./alerts";
 import { baseUrl, engineMode } from "./config";
 import { Refusal } from "./http";
 import { log } from "./log";
+import { sendMail } from "./mail";
 import { updateJob } from "./store";
 import type { Job, Payment } from "./types";
 
@@ -37,8 +38,9 @@ const isPaidFor = (s: Stripe.Checkout.Session, job: Pick<Job, "ref">) =>
 /** Record a payment. Safe to repeat. A second, different payment for the same order is kept for a refund. */
 export async function recordPayment(ref: string, mode: Payment["mode"], sessionId?: string): Promise<Job | null> {
   let extra = false;
+  let isNew = false;
   const job = await updateJob(ref, (j) => {
-    extra = false;
+    extra = isNew = false;
     const p = (j.payment ??= newPayment(mode));
     if (p.paid_at) {
       extra = Boolean(sessionId && sessionId !== p.session_id);
@@ -50,11 +52,13 @@ export async function recordPayment(ref: string, mode: Payment["mode"], sessionI
     Object.assign(p, { paid_at: Date.now(), session_id: sessionId });
     if (sessionId && !p.sessions.includes(sessionId)) p.sessions.push(sessionId);
     if (j.status === "approved") j.status = "paid";
+    isNew = true;
   });
   if (!job) return null;
   log("payment_recorded", { job: ref, status: job.status, extra });
+  if (isNew && job.status === "paid") await sendMail("paid", job);
   if (extra) await raiseAlert("paid_twice", ref);
-  else if (job.status !== "paid") await raiseAlert("paid_while_changing", ref);
+  else if (isNew && job.status !== "paid") await raiseAlert("paid_while_changing", ref);
   return job;
 }
 

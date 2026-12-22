@@ -1,5 +1,5 @@
 // Plain-language labels: customers are anyone, so no jewelry jargon without an explanation.
-import type { Karat, PieceType, WeightVersion } from "./types";
+import type { GoldColour, Karat, PieceType, WeightVersion } from "./types";
 
 export const PIECE_LABEL: Record<PieceType, string> = {
   ring: "Ring",
@@ -18,6 +18,8 @@ export const KARAT_INFO: Record<Karat, { title: string; sub: string }> = {
   "14k": { title: "14k gold", sub: "58.5% gold. The hardest-wearing and lowest cost." },
 };
 
+export const COLOUR_LABEL: Record<GoldColour, string> = { yellow: "Yellow gold", white: "White gold", rose: "Rose gold" };
+
 export const WEIGHT_INFO: Record<WeightVersion, { title: string; sub: string }> = {
   recommended: { title: "Recommended", sub: "Solid and comfortable, built the way professional designers do." },
   lightest: { title: "Lightest possible", sub: "Hollowed where it can't be seen, to save gold. Same look." },
@@ -34,9 +36,11 @@ export const FILE_INFO: Record<string, { title: string; sub: string }> = {
 export const formatGrams = (g?: { g: number; lo?: number; hi?: number }) =>
   g ? (g.lo && g.hi ? `${g.lo}–${g.hi} g` : `≈ ${g.g} g`) : "—";
 
+export const formatBytes = (n: number) => (n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` : `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB`);
+
 /** Shown while the engine is still finishing a design internally (ledger #50): never a failure. */
 export const FINALIZING_MESSAGE =
-  "Your design is being finalized. Our engine is still perfecting and checking it; we'll have your renders ready soon. " +
+  "Your design is being finalized. We're still perfecting and checking it, and your pictures will be here soon. " +
   "You won't be charged until your verified files are ready.";
 
 /** Factory casting-report categories and parts (lib/reports.ts; keep in sync with engine/field_report.py). */

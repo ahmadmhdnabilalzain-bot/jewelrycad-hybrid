@@ -1,6 +1,7 @@
 import "server-only";
 import { Refusal } from "./http";
 import { advanceMock } from "./mockEngine";
+import { canEmail, orderNumber } from "./mail";
 import { paymentsMode, PRICE_CENTS } from "./payments";
 import { loadJob } from "./store";
 import type { Job, PublicFiles, PublicJob } from "./types";
@@ -57,6 +58,9 @@ export function toPublic(job: Job): PublicJob {
     field_reports: job.field_reports?.map((r) => without(r, "photos")),
     build: job.build && { ...job.build, deliverables: paid ? publicFiles(job) : undefined },
     paid,
+    order_number: orderNumber(job),
+    support_email: process.env.SUPPORT_EMAIL || undefined,
+    can_email: canEmail(),
     price_cents: PRICE_CENTS,
     payments: paymentsMode(),
     stale: isStale(job),

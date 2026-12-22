@@ -5,6 +5,7 @@ import { startStage } from "./engine";
 import { Refusal } from "./http";
 import { closeCheckout } from "./payments";
 import { isStale } from "./jobs";
+import { canEmail, parseEmail } from "./mail";
 import { parseSize, sizeKind } from "./sizes";
 import { createJob, deleteJob, refOf, saveFile, updateJob } from "./store";
 import {
@@ -68,6 +69,9 @@ export function choose(job: Job, body: Record<string, unknown>): Promise<Job> {
       if ("error" in size) throw new Refusal(size.error, 400);
       j.size = size;
     }
+    const email = canEmail() ? parseEmail(body.email) : undefined;
+    if (email === null) throw new Refusal("That email address doesn't look right.", 400);
+    j.email = email;
     j.choices = {
       karat, weight_version, gold_colour, stone_type: stones.length ? String(body.stone_type) : null,
       variations: Boolean(body.variations), variation_id: null,

@@ -6,6 +6,7 @@ import { FINALIZING_MESSAGE } from "./copy";
 import { findRun, isCurrent, type EngineRun } from "./engine";
 import { Refusal } from "./http";
 import { log } from "./log";
+import { sendMail } from "./mail";
 import { filePath, loadByRef, updateJob } from "./store";
 import { GOLD_COLOURS, PIECE_TYPES, type Analysis, type BuildResult, type ChangeOutcome, type Job, type StoredFile, type Variation } from "./types";
 
@@ -72,6 +73,7 @@ export async function receiveReport(runId: string, report: EngineReport): Promis
   if (report.status !== "running")
     log("stage_reported", { job: run.ref, run: runId, stage: run.stage, attempt: run.attempt, reported: report.status, status: job.status, problem: o.problem });
   if (job.status === "finalizing") await raiseAlert("design_needs_a_person", runId);
+  if (job.status === "review") await sendMail("ready", job);
   if (job.status === "failed") await raiseAlert("stage_stopped", runId);
   return { status: job.status };
 }
