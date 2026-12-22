@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-22 20:28 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-22 21:02 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -52,13 +52,17 @@ How to answer them: short, plain words, the result first, honest about what is n
 
 **The hard set** (luxury and museum pieces, one photo each; the list is in
 [21_luxury.md](analysis/proof_plan/21_luxury.md)). "Done" = signed off castable on the delivered files AND at least two of
-three fresh readers grade it the same piece with [the card](agent/JUDGE.md).
+three fresh readers grade it the same piece with [the card](agent/JUDGE.md) AND a lightweight version is signed too, or the tool
+says why no lighter one is safe. Print the score from the records:
+`cd engine && PYTHONPATH=. uv run python -m bench.finished` (it counts CB18, see its row here).
 
 | State | Pieces |
 |---|---|
-| **Done: 11** | CB03 hedgehog ring, CB07 pierced leaf band, CB08 mermaid signet, CB09 flower ring, CB11 lattice bombé ring, CB13 intaglio signet, CB14 acanthus signet, CB18 chandelier earrings, CB21 panther cuff, Met 238030 owl brooch, Met 446732 kada |
-| **Castable, not yet the same piece: 10** | CB02, CB04, CB05, CB06, CB10, CB15, CB17, CB22, CB23, Met 450957 |
-| **Not signed for casting: 3** | CB01, CB16, Met 451447 |
+| **Done: 8** | CB03 hedgehog ring, CB07 pierced leaf band, CB08 mermaid signet, CB09 flower ring, CB11 lattice bombé ring, CB13 intaglio signet, CB14 acanthus signet, Met 238030 owl brooch |
+| **Done, but signed before the machine table was last changed (16:52 UTC): 1** | CB18 chandelier earrings; to be signed again, does not count until then |
+| **Castable and the same piece, only the lightweight version is missing: 3** | CB21 panther cuff, CB22 double snake cuff, Met 446732 kada (being made, in the order kada, CB22, CB21) |
+| **Castable, not yet the same piece: 10** | CB02, CB04, CB05, CB06, CB10, CB15, CB16 (light version fails its stone count), CB17, CB23, Met 450957 |
+| **Not signed for casting: 2** | CB01; Met 451447 (2 of 3 readers already say the same piece) |
 | Dropped | CB19 |
 | Withdrawn, being signed again | N5, N6, N7, glbr0031 (claws had been drawn closed, so no stone could go in; `bench.claws` hands them over open) |
 
@@ -68,37 +72,41 @@ Weights of the finished ones, 18k as cast, standard / lightweight in grams:
 |---|---|---|---|---|---|
 | CB03 | 12.42 | 12.04 | CB14 | 26.67 | 21.46 |
 | CB07 | about 9.2 | none safe | CB18, one earring | 14.9 | 13.4 |
-| CB08 | 10.39 | 8.51 | CB21 | 28.6 | not made |
+| CB08 | 10.39 | 8.51 | CB21 | 28.62 | being made |
 | CB09 | 20.05 | none safe | Met 238030 | 26.68 | 21.98 |
-| CB11 | 4.67 | none safe | Met 446732 | 53.40 | not made |
-| CB13 | 13.04 | 12.35 | | | |
+| CB11 | 4.67 | none safe | Met 446732 | 53.40 | being made |
+| CB13 | 13.04 | 12.35 | CB22 | 37.67 | being made |
 
 Each piece has `agent/pieces/<name>/NOTES.md` and `sign_off.json` (weight, machines, stone plan, findings).
 
-**Why the ten are refused:** the way small stones are packed on curved metal, and animal faces that come out as another
+CB21's build was written again with today's engine and gives a slightly other mesh (443 stones for 441): the new one needs three new readers.
+
+**Why the others are refused:** the way small stones are packed on curved metal, and animal faces that come out as another
 animal. Tools against both: `bench/stones_on_photo.py` (finds the photo's small stones), `bench/stones_compare.py` (lays our
-stones beside them; it judges the layout only, not yet bare gold and beads), `bench/face.py`, `bench/figure.py`.
+stones beside them and measures the bare metal between them; a FAIL means "look", readers passed some fields that fail),
+`bench/face.py`, `bench/figure.py`.
 
 Last readings by the card of the open pieces, and what is wrong (details and next step under "Next" in each NOTES.md):
 
 | Piece | Readers | The main fault |
 |---|---|---|
-| CB01 panther ring | 1 of 3 | jaw, lip and tail end; not signed yet |
+| CB01 panther ring | 1 of 3 | jaw, lip and tail end; its first full sign-off refused: chin tip 0.30 mm, 8 enamel fills sunk, 1 bad face; the jaw is being rebuilt |
 | CB02 coiled serpent ring | 0 of 3 | stones too few and loose, head too angular, scales flat |
-| CB04 double lion ring | 0 of 3 | the paved plates |
+| CB04 double lion ring | 0 of 3 | the lions' manes, the line texture of the band; the paved plates are only WEAK now |
 | CB05 tiger ring | 0 of 3 | muzzle, eye, collar |
 | CB06 skull and snake ring | 1 of 3 | the snake's body down the right side |
 | CB10 openwork pendant | 0 of 3 | stopped after round 7: the photo is too small, a larger one is needed |
-| CB15 enamel head pendant | 1 of 3 | eye and brow |
+| CB15 enamel head pendant | 1 of 3 | the eye reads frontal, the brow is weak; castable 36.30 / 31.90 g |
 | CB16 panther pendant | 1 of 3 | stones on the face, drop bezels; standard castable at 21.59 g, the light one fails its stone count |
 | CB17 panther tassel earrings | 1 of 3 | muzzle and mouth, the plain top links |
-| CB22 double snake cuff | 0 of 3 | scales on the heads, small stone fields |
-| CB23 floral bracelet | 0 of 3 | the loop's opening (partly the photo's lens blur) |
-| Met 450957 ring | 0 of 3 | shoulder beasts, openwork |
-| Met 451447 armlet | 1 of 3, no main fault | corner cups, hinge strips; its sign-off needs too much memory |
+| CB23 floral bracelet | 0 of 3 | the loop's opening (partly the photo's lens blur); third build of 45.1 g waits for that blur in the comparison picture |
+| Met 450957 ring | 0 of 3 | castable 32.72 / 29.43 g; scrollwork of the face, shoulder beasts, corner knobs (smooth domes in the photo), quatrefoil frame |
+| Met 451447 armlet | 2 of 3 | its sign-off is still running |
 
 **Not proven, say so when asked:**
-- No photo the builders had never seen has been finished within the hour. The rehearsals (brief 22) started at 20:04 UTC today.
+- No photo the builders had never seen has been finished within the hour. The rehearsals (brief 22) started at 20:04 UTC today
+  and are the first try. First full result: ring after 21 minutes and figure pendant after 26, **both not castable and 0 of 3 readers**; they
+  are being repaired, and what was missing goes into the tools. Earrings started at 20:27.
 - The API agent has only run on recorded answers, never live. `agent/machine/setup.sh` was never tried on a rented machine.
 - No physical piece was cast. "Castable" means our checks against published machine limits.
 - No GitHub workflow, real payment or real delivery has run on this code.
@@ -127,18 +135,18 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | Branch `claude/…` | Work now |
 |---|---|
 | `proof-01-general-body` | CB01 |
-| `proof-02-figures` | stones beside the photo: measure bare gold and beads too, calibrate on the refused pieces |
-| `proof-03-bracelets` | CB22 round 3 |
-| `proof-04-pendants` | CB15 round 3, CB16 |
-| `proof-05-earrings` | CB17 next round |
+| `proof-02-figures` | memory and time of `bench.pave` and `crevices.close` on heavy pave (were 8 to 10 GB and 30 minutes) |
+| `proof-03-bracelets` | lightweight versions of the kada, CB22, CB21 |
+| `proof-04-pendants` | CB15 round 4 (face), CB16 round 3 |
+| `proof-05-earrings` | CB17 next round, then CB18 signed again |
 | `proof-06-necklaces` | Met 451447 |
 | `proof-10-reader-judges` | CB05, the face |
 | `proof-11-lions` | CB04; CB23 needs a fitted lens blur in the comparison pictures |
 | `proof-13-proof-runner` | signing N5, N6, N7, glbr0031 again; the scoreboard |
 | `proof-16-ring-bands` | CB02, Met 450957 |
 | `proof-17-ring-heads` | CB06 |
-| `proof-18-design-brief` | [#460](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/460): the design brief and lessons that come back (brief 23) |
-| `rehearsal-r1`, `-r2`, `-r3` | a fresh session plays the agent on a never-seen ring, pendant, pair of earrings; r3 waits for a free place |
+| `proof-18-design-brief` | tools the rehearsals missed. In: drilled pearl on a peg, tapered wire, plate with holes, figure-eight link. To come: photo cut-out from a plain background, swivel ring size, hinged hoop closure, a bought pearl on a bought pin, the ring checks for an oval opening |
+| `rehearsal-r1`, `-r2`, `-r3` | a fresh session plays the agent on a never-seen ring, figure pendant, pair of earrings; each keeps a minute by minute `log.md` |
 
 A branch disappears when its pull request is merged and comes back with the next one, so a missing name means "merged, new work not
 pushed yet". `proof-08-relief` now lowers the memory a sign-off needs (2.8 GB in place of 4.6 GB on CB08, same answers).
@@ -157,11 +165,11 @@ A new account then opens its own sessions: one per open row above, on the model 
 
 ## 6. Next steps, in order
 
-1. Finish the 13 open pieces of the hard set. Each round: read what the readers named wrong, fix the cause, sign again, three
+1. The three missing lightweight versions, then the 12 other open pieces of the hard set. Each round: read what the readers named wrong, fix the cause, sign again, three
    new readers.
 2. Rehearsals on never-seen photos ([brief 22](analysis/proof_plan/22_rehearsal.md)). Every place where the player had to
    guess is a hole in the agent's pages or tools: fix the page or tool, not only the piece.
-3. Design brief and lessons (brief 23) into the agent; prove blind that a build with the brief is better than one without.
+3. The design brief and the lessons (brief 23) are in the code; prove blind that a build with the brief is better than one without.
 4. Tripo comparison, after the yes.
 5. One capped live run of the agent on a rented machine, after a price and a yes; then the exam ([agent/EXAM.md](agent/EXAM.md)).
 6. Learning rounds of 30 never-seen photos until a round has no failure, then the 60 sealed ones.

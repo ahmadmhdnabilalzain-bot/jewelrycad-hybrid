@@ -1,6 +1,12 @@
 {
  "about": "Seconds of each test file (GitHub runs 40343800446 and 40321550416 on 4 cores; newer files on a busy session machine, divided by how much slower it ran the files known from GitHub). tools/ci_shards.py balances the CI jobs with them; a file without a number counts as 120 s.",
  "seconds": {
+  "engine/test_bench_brief.py": 36,
+  "engine/test_bench_finished.py": 5,
+  "engine/test_bench_lessons.py": 1,
+  "engine/bench/test_pearls.py": 5,
+  "engine/bench/test_links.py": 9,
+  "engine/bench/test_flat_plate.py": 5,
   "engine/bench/test_claws.py": 5,
   "engine/test_bench_heights.py": 6,
   "engine/test_bench_versions.py": 300,

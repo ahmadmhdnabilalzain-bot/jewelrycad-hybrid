@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import numpy as np
 
-LEAF, OVAL = (.72, .80), (.85, .62)        # how the width grows from the base and closes at the point: leaf, flower's petal
+LEAF, OVAL, BROAD = (.72, .80), (.85, .62), (.80, .44)    # how the width grows from the base and closes at the point
 
 
 def _soft(t):
@@ -60,14 +60,14 @@ class Petals:
         self.count += 1
 
     def flower(self, heart, length: float, angles, where=None, lift: float = .35, eye: float = 5.0, plump: float = .30,
-               pale: float = 1.0) -> None:
+               pale: float = 1.0, outline=OVAL) -> None:
         """A cupped flower: petals (angle, or (angle, share of `length`)) that rise from a small deep eye and overlap one way."""
         for a in angles:
             a, share = a if np.ndim(a) else (a, 1.0)
             r = length * share
             way = np.radians(a)
             self.petal((heart[0] + .5 * eye * np.cos(way), heart[1] + .5 * eye * np.sin(way)), a, r, plump * r, lift,
-                       crease=.07, twist=.07, outline=OVAL, where=where, pale=pale)
+                       crease=.07, twist=.07, outline=outline, where=where, pale=pale)
         y, x = np.indices(self.z.shape)
         near = np.hypot(x - heart[0], y - heart[1]) / eye
         pit = np.clip(1.5 - near, 0, 1)

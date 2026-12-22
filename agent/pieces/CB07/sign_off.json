@@ -464,10 +464,11 @@
   "hidden flowers repeat and mirror the visible ones"
  ],
  "judged": {
-  "by": "agent/JUDGE.md card, 3 fresh readers (bench.judging), not the product judge",
+  "card": "agent/JUDGE.md",
+  "date": null,
   "round": 4,
-  "of": 3,
   "yes": 2,
+  "of": 3,
   "same_piece": true,
   "wrong": [
    [
@@ -481,8 +482,11 @@
     "far openings (WRONG, minor)"
    ]
   ],
-  "weak": "rail engraving too regular; flutes and halo ring; leaves and cups flat and angular",
+  "weak": [
+   "rail engraving too regular; flutes and halo ring; leaves and cups flat and angular"
+  ],
   "worst": "vertical slats behind the openwork (all three readers); a sculpted, rounded look for leaves and cups",
+  "by": "agent/JUDGE.md card, 3 fresh readers (bench.judging), not the product judge",
   "pictures": "gold tone, patina and black rhodium polish set by hand to match the photo"
  }
 }

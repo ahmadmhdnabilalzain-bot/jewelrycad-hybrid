@@ -895,5 +895,21 @@
  "estimate_sources": {
   "polished_g": "estimate: cast less 1.5-3 % lost in filing and polishing (casting_rules.csv cast.finish.loss_polish, low confidence)",
   "melt_g": "estimate: piece plus sprue and button of 1.0-1.2 x its weight, which return to stock (vs_designer_files.csv vs.tree_volume, low confidence)"
+ },
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": null,
+  "round": null,
+  "yes": 3,
+  "of": 3,
+  "same_piece": true,
+  "wrong": null,
+  "weak": [
+   "smooth patch above and behind the near ear",
+   "face grains large beside the stones",
+   "near paw toes round and close together",
+   "slot in the far shank reads narrow",
+   "far ear reads as a spike"
+  ]
  }
 }

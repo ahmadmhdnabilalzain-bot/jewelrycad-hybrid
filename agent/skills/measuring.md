@@ -61,7 +61,15 @@ Measure the whole process tree while it runs (add up `/proc/<pid>/smaps_rollup` 
 took about 3 to 4 GB; on a brooch of 1.5 million faces the sign-off took 7.8 GB and the pictures 3.3. Run one heavy stage
 at a time, each in a process of its own.
 
-## 7. The lens of a photo that gets softer with depth
+## 7. How sure a size is from one front photo
+
+- **Only ratios are sure** (opening to outside, stone to band), and only across the picture. Say ±5 % at best, and nothing about depth or the back.
+- **Millimetres need one known size:** an ordered inner diameter, ring size, chain or stone. Without one, every size is a guess; say so in the plan.
+- **Never read the opening or the width by eye or off a grey-background picture.** Cut the piece out, fit it (§1, §2), draw the fitted circle back on the photo and look. Readers who skipped this differed by 13 % on one bangle (brief 23 trial, 2026-12-22).
+- **Check a second ratio** that did not set the scale (tube width to opening, stone to band). If the two disagree by over 5 %, measure again before building.
+- **Ask the customer:** the inner diameter or ring size, the outside width or height, one thickness, and the weight they expect; ask for a side photo when depth matters.
+
+## 8. The lens of a photo that gets softer with depth
 
 Only for a photo whose far side is plainly softer than its near side (a bracelet, a ring close up). Everything else stays sharp.
 

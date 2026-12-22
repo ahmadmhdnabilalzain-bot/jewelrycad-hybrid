@@ -1,0 +1,6 @@
+kind: bracelet.tennis
+worn: round the wrist
+metal: 18k white
+size: 180 mm
+elements:
+  - {name: head.prong_4, count: 45, technique: plain, role: main, stones: 45}

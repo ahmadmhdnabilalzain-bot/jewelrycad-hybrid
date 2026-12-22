@@ -19,7 +19,7 @@ Built 2026-10-20. All dimensions are in mm unless a row's `unit` says otherwise.
 | `ring_size_table.csv` | 41 | US 3–13 in **quarter** steps → inner Ø, circumference, UK/AU letter, EU/ISO, Japan, Swiss, India |
 | `other_sizes.csv` | 119 | Sizes for:<br>• bangles: round S/M/L, Indian 2-2…2-12, ovals, Cartier LOVE<br>• cuffs: inner size and opening gap<br>• bracelets: length per wrist and style<br>• necklaces: lengths and where they sit<br>• anklets, earring drop/hoop sizes, chain widths |
 | `earring_findings.csv` | 73 | Ear posts (Ø, length, notch, pads, threaded), backs (friction, screw, disc), lever-backs, French wires, hoops, hinged hoops and huggies, piercing gauge, lobe |
-| `findings.csv` | 109 | Wire/sheet gauge rules, jump rings (aspect ratio, ID vs wire), bails (rabbit-ear, enhancer, opening rule), lobster, spring-ring, box and toggle clasps, figure-8 safeties, hinge tube/knuckles/pins, tennis link pitch, chain widths, cast vs bought |
+| `findings.csv` | 112 | Wire/sheet gauge rules, jump rings (aspect ratio, ID vs wire), bails (rabbit-ear, enhancer, opening rule), lobster, spring-ring, box and toggle clasps, figure-8 safeties, hinge tube/knuckles/pins, tennis link pitch, chain widths, cast vs bought, brooch pin stem, pin back and catch |
 | `wire_gauge.csv` | 23 | AWG = B&S gauge 8–30 in mm and inches (ASTM B258 formula), with British SWG of the same number for contrast |
 | `cast_vs_bought.csv` | 14 | Engine-facing list: what goes into the cast STL, and what goes on the spec sheet as a bought part |
 | `vs_designer_files.csv` | 30 | Research vs `analysis/CONVENTIONS.md` §2/§5 and `analysis/pairs/GROUP_nonring.md`: **AGREES / CONFLICTS / NEW**, and the rule the engine uses |
