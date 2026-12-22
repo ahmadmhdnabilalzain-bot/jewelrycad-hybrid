@@ -1,0 +1,6 @@
+kind: earring.huggie
+worn: in pierced ears, a pair
+metal: 14k yellow
+size: 12 mm inside
+elements:
+  - {name: shank.pave, count: 2, technique: pave.bead_set, role: main, stones: 30}

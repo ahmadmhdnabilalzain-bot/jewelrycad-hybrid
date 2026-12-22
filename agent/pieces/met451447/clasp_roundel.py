@@ -15,7 +15,8 @@ DOME_CUT = -0.05                # the dome's hollow goes this far into the disc:
 LIP = 2.6                       # the rim's depth behind the front
 DOME_R = 9.9
 BOSS_R, BOSS_H, BOSS_Z = 4.1, 3.9, 10.4
-KNOB = 1.6
+KNOB, KNOB_UP, KNOB_BORE = 1.6, 0.5, 0.35   # the ball on a boss, its middle over the boss's top, and the hole that opens it
+                                            # to the boss's room, or it would set last
 BEAD, BEAD_PITCH = 1.2, 1.3    # the large granules round the dome
 FOOT_BEAD, TIP_BEAD = 0.95, 0.9 # those on the dome, between its openings and at their tips
 OPENINGS = 5
@@ -100,6 +101,12 @@ def _dome_rows(turn_deg: float) -> np.ndarray:
     return np.vstack([_on_dome(along(r, closed=True), DOME_R, turn_deg) for r in ring] + stripes)
 
 
+def knob(height: float, step: float, name: str) -> tuple[Solid, Solid]:
+    """The ball on a boss of that height, and its bore."""
+    return (grains((0, 0, height + KNOB_UP), (0, 0, 1), KNOB)[0],
+            cylinder(KNOB_BORE, height - WALL - 0.2, height + KNOB_UP, step, name + ' knob bore'))
+
+
 def _dome(r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     turns = r.openings_deg + 360 / OPENINGS * np.arange(OPENINGS)
     shell = Solid.sphere(DOME_R, 128) ^ cylinder(DOME_R + 1, -PLATE / 2, DOME_R + 1, step, r.name)
@@ -113,10 +120,12 @@ def _dome(r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     tips = np.vstack([_on_dome([(0, TIP - 0.75)], DOME_R, t) for t in turns])
     metal = [shell, boss.body(r.name + ' boss').translate(at)]
     metal += [g.translate(at) for g in boss.granulated()]
-    metal += grains(at + (0, 0, BOSS_H + 0.5), (0, 0, 1), KNOB)
+    ball, bore = knob(BOSS_H, step, r.name)
+    metal.append(ball.translate(at))
     metal += grains(rows, rows, GRAIN)
     metal += grains(foot, foot, FOOT_BEAD, -0.15) + grains(tips, tips, TIP_BEAD, -0.1)
-    air = [room, boss.inside(WALL, r.name + ' boss').translate(at)]      # the boss opens into the dome over its whole foot
+    # the boss opens into the dome over its whole foot
+    air = [room, boss.inside(WALL, r.name + ' boss').translate(at), bore.translate(at)]
     return metal, air + [_opening(t, f'{r.name} opening {i + 1}') for i, t in enumerate(turns)]
 
 

@@ -22,3 +22,7 @@ Tool: `bench.scales` (with `bench.coil` when the band coils). Tests: `engine/tes
    a thicker roof: use it only where the photo shows solid and re-run the casting check.
 8. Count the stones against the photo by their size on the photo. Too many small stones reads as grain, not pavé.
 - Curved edges in equal turns (4 degrees) and fine steps along the length: unequal flats fail the quality gate's detail line.
+9. **Serpent scales**: `waist` (curved-in flanks), `flare` (front corners out), `dome=2` (a round back, no ridge line)
+   and `lip` (a half-round bead on the front edge) on `Scale`; a blunt domed head is `scales.Snout` (its own outline and
+   height curve). Keep the edge rounding small (0.3 mm) on the head: field points lie on the face, and a wide round edge
+   drops them off the skin and their stones with them.

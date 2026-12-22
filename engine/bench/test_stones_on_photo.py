@@ -1,6 +1,6 @@
 """The stone finder, and the comparison of a photo with the build, on fields drawn here, so every place and size is known.
 
-    uv run python engine/bench/test_stones_on_photo.py      # no Blender, no network; about a minute
+    uv run python engine/bench/test_stones_on_photo.py      # no Blender, no network; about two minutes
 """
 from __future__ import annotations
 
@@ -17,13 +17,16 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench import clay as C
 from bench import stones_compare as K
+from bench import stones_ground as G
 from bench import stones_on_photo as S
 from bench.camera import facing
 from bench.pave import Field
+from bench.stones_seen import laid_over
 from export import Stone
 
 GOLD, WHITE = np.array([205., 150, 75]), np.array([95., 95, 97])
 SIDE, PITCH, EDGE = 400, 50, 35
+BEAD = 13                                                     # px, 0.325 mm
 OUTLINE = [(EDGE, EDGE), (SIDE - EDGE, EDGE), (SIDE - EDGE, SIDE - EDGE), (EDGE, SIDE - EDGE)]
 CAM = facing((SIDE, SIDE), 0.025, (SIDE / 2, SIDE / 2))       # 40 px per mm
 
@@ -44,6 +47,8 @@ def _stone(img, x, y, at, across, rng, tilt=1.0):
 
 def _bead(img, x, y, at, across, metal):
     """A polished ball: dark at its rim, one soft light on it."""
+    box = tuple(slice(max(int(2 * q - across) - 2, 0), int(2 * q + across) + 3) for q in at[::-1])        # of `_grid(2)`
+    img, x, y = img[box], x[box], y[box]
     r = np.hypot(x - at[0], y - at[1]) / (across / 2)
     glint = np.exp(-((x - at[0] + across * .12) ** 2 + (y - at[1] + across * .12) ** 2) / (2 * (across * .16) ** 2))
     here = r < 1
@@ -56,9 +61,13 @@ def _photo(img) -> np.ndarray:
     return np.clip(ndimage.gaussian_filter(small, (.6, .6, 0)) + noise, 0, 255).astype(np.uint8)
 
 
-def field(metal, tilt=1.0) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+def _gaps(places) -> np.ndarray:
+    return np.concatenate([places + [0, down * PITCH * .577] for down in (-1, 1)])
+
+
+def field(metal, tilt=1.0, beads=None) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """(photo, stones' places, their sizes, the places left bare). Rows in honeycomb, 36 px at the left to 46 at the
-    right, a bead in every three-cornered gap, two places without a stone."""
+    right, two places without a stone. beads: places; None: one in every three-cornered gap."""
     rng = np.random.default_rng(3)
     x, y = _grid()
     img = np.empty((*x.shape, 3))
@@ -68,9 +77,8 @@ def field(metal, tilt=1.0) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarr
     bare = np.zeros(len(places), bool)
     bare[[14, 27]] = True
     size = 36 + 10 * (places[:, 0] - 65) / (SIDE - 130)
-    for (a, b) in places:
-        for down in (-1, 1):
-            _bead(img, x, y, (a, b + down * PITCH * .577), 13, metal)
+    for at in _gaps(places) if beads is None else beads:
+        _bead(img, x, y, at, BEAD, metal)
     for at, across in zip(places[~bare], size[~bare]):
         _stone(img, x, y, at, across, rng, tilt)
     return _photo(img), places[~bare], size[~bare], places[bare]
@@ -178,14 +186,37 @@ def _built(places, size_px, normal=(0., 0., 1.)) -> list[Stone]:
     return [Stone('round', (float(d),), (x, y, 0.), normal, 'pave') for (x, y), d in zip(at, size_px / CAM.px_per_mm)]
 
 
+def _beaded(beads, across=BEAD) -> trimesh.Trimesh:
+    """The plate with a ball at each of these places, its top 0.2 mm over the girdles."""
+    d = across / CAM.px_per_mm
+    ball = trimesh.creation.icosphere(2, d / 2)
+    at = (np.asarray(beads) - SIDE / 2) / CAM.px_per_mm * [1, -1]
+    return trimesh.util.concatenate([PLATE, *(ball.copy().apply_translation((x, y, .2 - d / 2)) for x, y in at)])
+
+
+def _packed(places, size) -> np.ndarray:
+    """Beads side by side over all the ground, off the stones."""
+    every = np.array([(20 + BEAD * (i + .5 * (j % 2)), 20 + BEAD * .87 * j) for j in range(33) for i in range(28)])
+    far, i = cKDTree(places).query(every)
+    return every[far > size[i] / 2 + BEAD / 4]
+
+
 @cache
 def _drawn():
     photo, places, size, bare = field(GOLD)
     return photo, S.find_stones(photo, OUTLINE), places, size, bare
 
 
-def _against(places, size_px, metal=PLATE) -> K.Comparison:
-    return K.compare('field', [(_drawn()[1], OUTLINE)], metal, _built(places, size_px), CAM)
+def _against(places, size_px, metal=None) -> K.Comparison:
+    photo, found, laid, *_ = _drawn()
+    return K.compare('field', [(found, OUTLINE)], _beaded(_gaps(laid)) if metal is None else metal, _built(places, size_px),
+                     CAM, photo, [BEAD] * 6)
+
+
+@cache
+def _packed_photo():
+    photo, *_ = field(GOLD, beads=_packed(*_drawn()[2:4]))
+    return photo, S.find_stones(photo, OUTLINE)
 
 
 def test_the_same_field_passes_with_its_true_numbers():
@@ -221,6 +252,57 @@ def test_each_damage_fails_by_its_own_number():
     assert np.hypot(*(c.build.bare_px - places.min(0))) < 60, c.build.bare_px
 
 
+def test_bare_metal_beside_the_stones_fails():
+    _, _, places, size, _ = _drawn()
+    stones, packed, (photo, found) = _built(places, size), _beaded(_packed(places, size)), _packed_photo()
+
+    def told(metal, rgba=photo, stones_there=found):
+        c = K.compare('field', [(stones_there, OUTLINE)], metal, stones, CAM, rgba)
+        return next(k for k in c.checks if k.name == 'bare metal'), c
+    same, whole = told(packed)
+    assert same.ok and not whole.problems, whole.line()
+    bare, whole = told(PLATE)
+    assert whole.problems == ['bare metal'] and bare.value > .3, whole.line()
+    too_many, _ = told(packed, *_drawn()[:2])
+    assert not too_many.ok and too_many.value < 0, too_many
+
+
+def test_bare_metal_is_the_share_that_was_drawn():
+    photo, _, places, size, _ = _drawn()
+    drawn = K.Stones(places, size, np.ones(len(size)), np.zeros(len(size)))
+    _, inside, laid = laid_over(OUTLINE, drawn)
+    gaps = _gaps(places)
+    beads = laid_over(OUTLINE, K.Stones(gaps, np.full(len(gaps), BEAD), np.ones(len(gaps)), np.zeros(len(gaps))))[2]
+    true = (inside & ~laid & ~beads).sum() / inside.sum()
+    ours = G.built_ground(OUTLINE, _beaded(gaps), _built(places, size), CAM)
+    assert abs(ours.bare - true) < .03, f'{ours.bare:.3f} of the build, {true:.3f} drawn'
+    assert abs(np.median(ours.beads_mm) * CAM.px_per_mm / BEAD - 1) < .1, np.median(ours.beads_mm)
+    seen = G.bare_on_photo(photo, OUTLINE, drawn, CAM.px_per_mm)
+    assert abs(seen.share - true) < .1, f'{seen} on the photo, {true:.3f} drawn'
+
+
+def test_beads_too_large_or_missing_fail():
+    _, _, places, size, _ = _drawn()
+    for metal, wrong in ((_beaded(_gaps(places)), False), (_beaded(_gaps(places), 2 * BEAD), True), (PLATE, True)):
+        c = _against(places, size, metal)
+        assert ('bead mm' in c.problems) == wrong, c.line()
+
+
+def test_a_photo_that_cannot_tell_gives_no_number():
+    photo, found, places, size, _ = _drawn()
+    on = K.Stones(found.pixels, found.seen_px, np.ones(len(found.pixels)), np.zeros(len(found.pixels)))
+    washed = (245 + photo // 26).astype(np.uint8)
+    burnt = photo.copy()
+    burnt[~laid_over([(0, 0), (SIDE, 0), (SIDE, SIDE), (0, SIDE)], on)[2][1:SIDE + 1, 1:SIDE + 1]] = 255
+    for rgba, scale, why in ((photo, 20, '5.0 px per bead'), (washed, CAM.px_per_mm, 'washed out'),
+                             (burnt, CAM.px_per_mm, 'burnt out')):
+        got = G.bare_on_photo(rgba, OUTLINE, on, scale)
+        assert got.share is None and why in got.why, got
+    c = K.compare('f', [(found, OUTLINE)], PLATE, _built(places, size), CAM, washed)
+    assert len(c.unread) == 2 and 'NOT READ: bare metal, outline 1: ' in c.line() and '0 beads measured' in c.line(), c.line()
+    assert not {'bare metal', 'bead mm'} & {k.name for k in c.checks}
+
+
 def test_a_tilted_girdle_covers_less_and_keeps_its_diameter():
     _, _, places, size, _ = _drawn()
     lean = np.array([np.sin(1.), 0, np.cos(1.)])                     # to the right: the long axis stands upright
@@ -244,7 +326,7 @@ def test_parts_of_one_element_are_measured_together():
     left = found.pixels[:, 0] < middle
     fields = [(S.Found(found.pixels[k], found.seen_px[k], found.confidence[k], ''), o)
               for k, o in zip((left, ~left), halves)]
-    c = K.compare('both', fields, PLATE, _built(places, size), CAM)
+    c = K.compare('both', fields, _beaded(_gaps(places)), _built(places, size), CAM, _drawn()[0])
     whole = _against(places, size)
     assert c.build.count == whole.build.count and abs(c.build.per_mm2 / whole.build.per_mm2 - 1) < .02
     assert -.1 < c.build.cover / whole.build.cover - 1 <= 0, 'a stone that the cut goes through counts on one side of it'
@@ -265,7 +347,7 @@ def test_the_comparison_names_what_it_lacks():
     _, found, places, size, _ = _drawn()
     stones = _built(places, size)
     none = S.Found(np.zeros((0, 2)), np.zeros(0), np.zeros(0), 'the photo is blurred')
-    _refuses('the photo is blurred', lambda: K.compare('f', [(none, OUTLINE)], PLATE, stones, CAM))
+    _refuses('the photo is blurred', lambda: K.compare('f', [(none, OUTLINE)], PLATE, stones, CAM, _drawn()[0]))
     _refuses('0 of the 1 built', lambda: K.built(OUTLINE, PLATE, _built([(5, 5)], np.array([40.])), CAM))
     lid = trimesh.creation.box((10, 10, .2), trimesh.transformations.translation_matrix((0, 0, 2)))
     _refuses(f'metal hides all {len(stones)}', lambda: K.built(OUTLINE, lid, stones, CAM))

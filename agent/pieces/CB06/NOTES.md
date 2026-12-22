@@ -18,4 +18,4 @@ Sizes: US 7 (bore 17.35 mm); white stones 1.3 mm (read 1.25), pink 1.25 (read 1.
 Counts: 216 read off the photo (+-43), 248 pave built + 2 eyes, of them 203 laid as read and the rest fillers.
 Tried, did not work: `clay.carve` for the teeth (cuts crossed as scratches, ridge sank); two layouts of 285 and 261 stones (over the count); pave.py alone on the slits under beads (needs feet under the beads first); `grains='round'` (crevices do not converge).
 Next: turn the right-side body's stone face to the lens, one row of larger pink stones with small ones on both edges, no bare inner wall; then judge again. Open: feed `bench.stones_on_photo.find_stones` (claude/proof-02-figures) to `pave.Field(lay='centres')` for the skull rows (about 25 min a build), then the 266 thick-to-thin steps.
-Running: one builder on the right-side body. A build takes about 25 min, peak about 11 GB of 15: one at a time.
+Running (20:37 UTC): a build with the reworked right-side body (started 20:31), not yet signed off or judged. A build takes about 25 min, peak about 11 GB of 15: one at a time.

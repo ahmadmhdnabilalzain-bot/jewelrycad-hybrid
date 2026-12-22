@@ -87,6 +87,23 @@ def test_a_stone_walled_in_by_its_neighbours_is_reported_not_hidden():
     assert arc[0] == 360
 
 
+def test_bare_skin_is_filled_with_grains_that_neither_cover_a_stone_nor_leave_a_crevice():
+    p, n = dome()
+    laid = F.pack(p, np.full(len(p), 9.0), (1.5, 1.2), gap=.12)
+    at, d = np.array([q for q, _ in laid]), np.array([s for _, s in laid])
+    held = F.grains(at, at / 6, d, .42)[0]
+    sets = F.fillers(p, n, at, d, held, .42)
+    spots = np.vstack([q for q, _, _ in sets])
+    size = np.concatenate([np.full(len(q), w) for q, _, w in sets])
+    assert len(spots) > 20
+    over = d[None] / 2 + size[:, None] / 2 - np.linalg.norm(spots[:, None] - at[None], axis=2)
+    assert over.max() < .021
+    every, width = np.vstack([held, spots]), np.concatenate([np.full(len(held), .42), size])
+    apart = np.linalg.norm(spots[:, None] - every[None], axis=2) / ((size[:, None] + width[None]) / 2)
+    apart[np.arange(len(spots)), len(held) + np.arange(len(spots))] = 9
+    assert apart.min() > .89                                          # two grains never swallow each other
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
