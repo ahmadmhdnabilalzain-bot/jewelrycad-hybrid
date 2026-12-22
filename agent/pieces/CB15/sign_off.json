@@ -3,9 +3,9 @@
   "castable": true,
   "failing": [],
   "notes": [
-   "casting: flow: 3 masses need their own feeder (0 severe); 51 abrupt thick-to-thin steps"
+   "casting: flow: 4 masses need their own feeder (0 severe)"
   ],
-  "grams": 36.364,
+  "grams": 36.296,
   "findings": [],
   "remarks": [
    "Enamel is not cast. After casting: clean and pickle, then fire opaque and transparent blues, greens and clear flux in thin coats over the carved petals and leaves, inside the gold rim (cell 0.25 mm deep, colours as in the picture).",
@@ -13,7 +13,7 @@
    "The ring is cast in place, loose in the hook, and stays unenamelled; the pin that closes the hook is part of the casting.",
    "Face and headband brushed to a satin; brown patina in their recesses after the last firing, raised parts rubbed bright."
   ],
-  "faces": 1084994,
+  "faces": 1085000,
   "size_mm": [
    51.65,
    55.42,
@@ -28,74 +28,62 @@
   "machines": {
    "measures": {
     "wall": {
-     "mm": 0.68,
+     "mm": 0.676,
      "at": [
-      7.81,
-      -1.93,
-      1.7
+      15.46,
+      -12.03,
+      2.64
      ]
     },
     "wire": {
-     "mm": 0.637,
+     "mm": 0.649,
      "at": [
-      3.07,
-      -18.55,
-      0.99
+      3.03,
+      -18.52,
+      1.01
      ]
     },
     "gap": {
-     "mm": 0.202,
+     "mm": 0.196,
      "at": [
-      3.81,
-      1.84,
-      2.87
+      3.71,
+      1.77,
+      2.72
      ]
     },
     "detail": {
-     "mm": 0.227,
+     "mm": 0.188,
      "at": [
-      7.16,
-      4.94,
-      2.82
+      5.97,
+      7.8,
+      3.55
      ]
     },
     "spot": {
-     "mm": 0.572,
+     "mm": 0.568,
      "at": [
-      3.79,
-      -18.66,
+      3.73,
+      -18.58,
       0.97
      ]
     },
     "size_mm": [
      51.65,
      55.42,
-     8.52
+     8.53
     ],
     "cut": {
-     "mm": 0.225,
+     "mm": 0.242,
      "at": [
-      -12.17,
-      -11.01,
-      3.41
+      -12.96,
+      -8.99,
+      3.37
      ],
-     "open_deg": 108,
-     "surface_mm": 0.434,
-     "depth_mm": 0.158
+     "open_deg": 113,
+     "surface_mm": 0.455,
+     "depth_mm": 0.145
     },
-    "unmeasured_cuts": [
-     {
-      "mm": 0.167,
-      "at": [
-       24.84,
-       -3.31,
-       2.14
-      ],
-      "open_deg": 142,
-      "surface_mm": 0.35,
-      "depth_mm": 0.057
-     }
-    ]
+    "unmeasured_cuts": []
    },
    "printers": {
     "asiga_max_x27": {
@@ -309,21 +297,21 @@
    }
   },
   "weight": {
-   "cast_g": 36.364,
+   "cast_g": 36.296,
    "stones_g": 0.0,
-   "total_g": 36.364,
-   "polished_g": 35.546,
+   "total_g": 36.296,
+   "polished_g": 35.479,
    "polished_g_range": [
-    35.273,
-    35.819
+    35.207,
+    35.752
    ],
    "melt_g": [
-    72.728,
-    80.001
+    72.592,
+    79.851
    ],
    "enamel_g_estimate": [
-    1.18,
-    1.73
+    1.17,
+    1.7
    ]
   }
  },
@@ -331,9 +319,9 @@
   "castable": true,
   "failing": [],
   "notes": [
-   "casting: flow: 5 masses need their own feeder (0 severe)"
+   "casting: flow: 4 masses need their own feeder (0 severe)"
   ],
-  "grams": 31.935,
+  "grams": 31.897,
   "findings": [],
   "remarks": [
    "Enamel is not cast. After casting: clean and pickle, then fire opaque and transparent blues, greens and clear flux in thin coats over the carved petals and leaves, inside the gold rim (cell 0.25 mm deep, colours as in the picture).",
@@ -341,7 +329,7 @@
    "The ring is cast in place, loose in the hook, and stays unenamelled; the pin that closes the hook is part of the casting.",
    "Face and headband brushed to a satin; brown patina in their recesses after the last firing, raised parts rubbed bright."
   ],
-  "faces": 1084998,
+  "faces": 1085004,
   "size_mm": [
    51.65,
    55.42,
@@ -356,74 +344,62 @@
   "machines": {
    "measures": {
     "wall": {
-     "mm": 0.531,
+     "mm": 0.527,
      "at": [
-      7.03,
-      -0.1,
-      1.94
+      7.39,
+      -0.99,
+      2.07
      ]
     },
     "wire": {
-     "mm": 0.512,
+     "mm": 0.496,
      "at": [
-      2.93,
-      -21.8,
-      1.09
+      1.63,
+      -19.07,
+      1.08
      ]
     },
     "gap": {
-     "mm": 0.186,
+     "mm": 0.207,
      "at": [
-      3.84,
-      2.08,
-      2.66
+      3.71,
+      1.97,
+      2.67
      ]
     },
     "detail": {
-     "mm": 0.217,
+     "mm": 0.211,
      "at": [
-      7.16,
-      4.9,
-      2.83
+      5.94,
+      7.82,
+      3.55
      ]
     },
     "spot": {
-     "mm": 0.45,
+     "mm": 0.432,
      "at": [
-      7.76,
-      -3.15,
-      2.16
+      -7.89,
+      -22.13,
+      2.43
      ]
     },
     "size_mm": [
      51.65,
      55.42,
-     8.52
+     8.53
     ],
     "cut": {
-     "mm": 0.225,
+     "mm": 0.238,
      "at": [
-      -12.24,
-      -11.03,
-      3.4
+      -12.99,
+      -9.06,
+      3.34
      ],
-     "open_deg": 111,
-     "surface_mm": 0.433,
-     "depth_mm": 0.141
+     "open_deg": 108,
+     "surface_mm": 0.452,
+     "depth_mm": 0.152
     },
-    "unmeasured_cuts": [
-     {
-      "mm": 0.167,
-      "at": [
-       24.84,
-       -3.31,
-       2.14
-      ],
-      "open_deg": 142,
-      "surface_mm": 0.35,
-      "depth_mm": 0.057
-     }
-    ]
+    "unmeasured_cuts": []
    },
    "printers": {
     "asiga_max_x27": {
@@ -470,7 +446,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.53 mm at [7.03, -0.1, 1.94]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "casting: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the smallest wall",
@@ -484,7 +460,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.53 mm at [7.03, -0.1, 1.94]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "casting: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the smallest wall",
@@ -514,7 +490,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.53 mm at [7.03, -0.1, 1.94]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "casting: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the smallest wall",
@@ -535,7 +511,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wall 0.53 mm at [7.03, -0.1, 1.94]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ]
     }
    },
@@ -544,7 +520,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.03, -0.1, 1.94]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -556,7 +532,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.03, -0.1, 1.94]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -568,7 +544,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.03, -0.1, 1.94]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -580,7 +556,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.03, -0.1, 1.94]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "flask size not fully published",
@@ -593,7 +569,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.03, -0.1, 1.94]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -605,7 +581,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.03, -0.1, 1.94]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "flask size not fully published",
@@ -618,7 +594,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.03, -0.1, 1.94]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -630,7 +606,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.03, -0.1, 1.94]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -642,7 +618,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.03, -0.1, 1.94]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -654,7 +630,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.03, -0.1, 1.94]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -665,56 +641,55 @@
    }
   },
   "weight": {
-   "cast_g": 31.935,
+   "cast_g": 31.897,
    "stones_g": 0.0,
-   "total_g": 31.935,
-   "polished_g": 31.216,
+   "total_g": 31.897,
+   "polished_g": 31.179,
    "polished_g_range": [
-    30.977,
-    31.456
+    30.94,
+    31.419
    ],
    "melt_g": [
-    63.87,
-    70.257
+    63.794,
+    70.173
    ],
    "enamel_g_estimate": [
-    1.19,
-    1.74
+    1.18,
+    1.72
    ]
   },
   "lightening": {
    "strategy": "built lighter",
-   "saved_pct": 12.2
+   "saved_pct": 12.1
   }
  },
  "estimate_sources": {
   "polished_g": "estimate: cast less 1.5-3 % lost in filing and polishing (casting_rules.csv cast.finish.loss_polish, low confidence)",
-  "melt_g": "estimate: piece plus sprue and button of 1.0-1.2 x its weight, which return to stock (vs_designer_files.csv vs.tree_volume, low confidence)",
-  "enamel_g_estimate": "estimate: modelled enamel volume, front and back, x 2.4-3.5 g/cm3; laid in after casting, not in cast_g or total_g"
+  "melt_g": "estimate: piece plus sprue and button of 1.0-1.2 x its weight, which return to stock (vs_designer_files.csv vs.tree_volume, low confidence)"
  },
  "measured_apart": {
   "ring_clearance_mm": 0.337,
-  "tilt_ring_fixed_deg": "2.81 standard, 2.90 lightweight; the sign-off checks it, limit 5",
-  "tilt_ring_loose_deg": "3.6 and 3.7 bare, 3.9 and 4.1 with the enamel in; own estimate, not checked by the sign-off"
+  "tilt_ring_fixed_deg": "2.79 standard, 2.87 lightweight; the sign-off checks it, limit 5",
+  "tilt_ring_loose_deg": "3.55 and 3.65 bare, 3.85 and 4.0 with the enamel in; own estimate, not checked by the sign-off"
  },
  "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2026-12-22",
+  "round": 3,
+  "yes": 1,
+  "of": 3,
+  "same_piece": false,
+  "wrong": [
+   "face: a flush frontal almond eye, weak brow, second nose bulge, soft nostril and lips, flat cheek (main, two readings)"
+  ],
+  "weak": [
+   "petals narrow and regular",
+   "blossoms crowded and bead-like",
+   "headdress ribs even, hammered relief in the cells mostly lost",
+   "green pools with hard borders",
+   "green touches as separate chips"
+  ],
   "by": "readers with the workshop card (agent/JUDGE.md)",
-  "round_2": {
-   "same_piece": false,
-   "readings_yes": 1,
-   "readings": 3,
-   "wrong": [
-    "eye and brow: crumpled lumps, no lid or eyeball (main in two readings, minor in the passing one)",
-    "green pool at lower left: hard straight edge (one reading, minor)"
-   ],
-   "weak": [
-    "blossoms smaller, more numerous and even",
-    "curl petals in regular rows",
-    "headband straps thin, even wires",
-    "green patches smaller and paler",
-    "gold rim hairline from the front"
-   ]
-  },
   "round_1": {
    "same_piece": false,
    "judges_yes": 0,
@@ -740,6 +715,22 @@
      "gold mirror-bright and warm, gold rim too heavy"
     ]
    }
+  },
+  "round_2": {
+   "yes": 1,
+   "of": 3,
+   "same_piece": false,
+   "wrong": [
+    "eye and brow: crumpled lumps, no lid or eyeball (main in two readings, minor in the passing one)",
+    "green pool at lower left: hard straight edge (one reading, minor)"
+   ],
+   "weak": [
+    "blossoms smaller, more numerous and even",
+    "curl petals in regular rows",
+    "headband straps thin, even wires",
+    "green patches smaller and paler",
+    "gold rim hairline from the front"
+   ]
   }
  }
 }

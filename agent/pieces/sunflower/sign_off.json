@@ -25,7 +25,7 @@
   "pdf": "out/sunflower_spec.pdf",
   "manifest": "out/sunflower_manifest.json"
  },
- "judged": {
+ "hand_verdict": {
   "by": "by hand, not the product's judge",
   "same_piece": false,
   "worst_difference": "the inner band is solid and smooth; the photo has an open wire grid all the way round",

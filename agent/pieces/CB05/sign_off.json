@@ -495,10 +495,12 @@
  },
  "judged": {
   "card": "agent/JUDGE.md",
-  "same_piece": false,
+  "date": null,
+  "round": null,
   "yes": 0,
   "of": 3,
-  "main_wrong_by_reader": [
+  "same_piece": false,
+  "wrong": [
    [
     "muzzle, nose, mouth",
     "white collar"
@@ -515,6 +517,7 @@
     "white collar"
    ]
   ],
+  "weak": null,
   "worst_difference": "The head: blunt muzzle with no nose pad, mouth line or separate chin; ear fused into the neck. Then the collar: separate beads on a plinth where the photo has one thin scalloped skirt."
  }
 }

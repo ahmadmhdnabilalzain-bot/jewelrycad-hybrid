@@ -30,7 +30,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 KINDS = {'rule': 1.35, 'recipe': 1.15, 'research': 1.0, 'lesson': 0.85, 'tool': 1.0}
-SEALED = re.compile(r'\bH[1-7]\b|holdout', re.I)            # measurements of the sealed designs are never handed out
+SEALED = re.compile(r'\bH[1-7]\b|holdout', re.IGNORECASE)            # measurements of the sealed designs are never handed out
 SKIP_DOCS = ('BLIND_HOLDOUT', 'LAUNCH_GATE', 'JUDGE_', 'PHASE', 'OLD_REPO', 'BENCHMARK_POLICY', 'REGRESSION_SUITE')
 
 # words a jeweller uses for the same thing; the first is the one searched
@@ -43,8 +43,7 @@ SAME = [
     'bracelet bangle', 'clasp lock closure fastener', 'finding findings', 'hole opening gap aperture', 'relief emboss',
     'milgrain millgrain', 'head setting mount', 'casting cast castable', 'resin print printer printing',
 ]
-STOP = set('a an the of for to in on is are be it its and or with by at from as how what which when do does can i my this '
-           'that much many should must need than per mm big large small'.split())
+STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small'])
 SUFFIX = re.compile(r'(?:ings|ing|ies|es|ed|s)$')
 
 
@@ -228,6 +227,19 @@ def _read_all():
         rel = path.relative_to(ROOT).as_posix()
         if not path.name.startswith('test_') and '/tests/' not in rel:
             yield from _code_facts(path, rel)
+    yield from _lesson_facts()
+
+
+def _lesson_facts():
+    """The pool of agent/lessons/, one fact a lesson, titled by its element so it is found by it."""
+    from . import lessons  # lessons reads ROOT from here
+    for l in lessons.pool():
+        if any(SEALED.search(p) for p in l.pieces):
+            continue
+        status = 'checked' if l.checked else 'seen once'
+        # `about` names the pieces, so the sealed-design and hidden-exam filters see them
+        yield Fact('lesson', f'lesson on {l.element} ({status})', f'{l.what}. Cure: {l.cure}. Proof: {l.proof}', l.where,
+                   ' '.join(l.pieces))
 
 
 @functools.lru_cache(maxsize=1)
@@ -248,7 +260,7 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
     if not asked:
         raise ValueError('the question has no word to search for')
     facts, bags, seen, mean = index()
-    closed = re.compile('|'.join(rf'\b{re.escape(h)}\b' for h in hide), re.I) if hide else None
+    closed = re.compile('|'.join(rf'\b{re.escape(h)}\b' for h in hide), re.IGNORECASE) if hide else None
     scored = []
     for i, (fact, bag) in enumerate(zip(facts, bags, strict=True)):
         if kinds and fact.kind not in kinds:
@@ -260,12 +272,14 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
         score = sum(math.log(1 + (len(facts) - seen[w] + .5) / (seen[w] + .5)) * bag[w] * 2.2 / (bag[w] + 1.2 * (.65 + .35 * size))
                     * (.4 if w[0].isdigit() else 1) for w in hits)         # 6.5 stands in many rows, prong says what is asked
         scored.append((-score * KINDS[fact.kind] * (len(hits) / len(asked)) ** .5, i))
-    out: list[Fact] = []
+    out: list[Fact] = []          # an exam (`hide`) takes no pool lesson: a job's lesson is filed under the job's name
     per_file: Counter = Counter()
     for _, i in sorted(scored):
         fact = facts[i]
         source = fact.where.rsplit(':', 1)[0]
-        if closed and closed.search(f'{fact.where} {fact.title} {fact.text}'):
+        if closed and source.startswith('agent/lessons/'):
+            continue
+        if closed and closed.search(f'{fact.where} {fact.title} {fact.text} {fact.about}'):
             continue
         if per_file[source] >= max(3, limit // 2):        # one long page must not push the others out
             continue

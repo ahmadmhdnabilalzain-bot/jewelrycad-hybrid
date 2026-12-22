@@ -57,10 +57,13 @@
    2.981
   ]
  },
- "judged": {
+ "hand_verdict": {
   "same_piece": true,
   "worst_difference": "prongs 12 to 15 % slimmer than on the photo, seen only side by side and enlarged",
   "by": "a fresh agent session by hand with the product judge's instructions, not the product's judge; two earlier rounds answered no",
   "build": "c44c93f1e5e8"
+ },
+ "withdrawn": {
+  "reason": "build.py changed after this sign-off (claws cast open, commits 7855092 and ff6fa6e): sign again"
  }
 }

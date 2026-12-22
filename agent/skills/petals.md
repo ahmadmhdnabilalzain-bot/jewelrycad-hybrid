@@ -18,6 +18,15 @@ petals stay with [sculpting](sculpting.md).
 7. **Prove the field is clean**: `tray.above(0.3) ^ metal` is empty outside the hidden base. `tray.field(along, across)` gives
    the place and normal for each stone.
 
+8. **Pavé in a tray**: the region is the tray's own sunk floor (inside the rim's foot, level with the field), not a `clay.Patch`,
+   which takes in the rim's flank and sets stones on it. Pick the clicks on that one part's clay: on the whole piece a click
+   near a rim lands on the petal in front. Where the tool finds too little metal behind a seat, raise `wall` and `belly`; the
+   rim keeps the photo's width.
+9. **A midrib grows, it is not laid on.** Loft it along the leaf's arched field (`tray._lift`), a round ridge with a shallow
+   flute each side, its edge a small clear step over the field: a grazing edge tears. The stalk sinks into the ridge it
+   becomes; ended on top of the leaf it is a stump. Keep the stone-free strip beside it as narrow as the photo's: judges name
+   bare metal there first.
+
 Mistakes already made: a curved stem bowed up through two petals and the front view hid it (step 5 with every stem in the
 list, not only the petals); a flared wall cut square at the tip (now mitred); pins running 0.02 mm beside a rounded hub: root
 them in a flat top.

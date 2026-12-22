@@ -1,0 +1,7 @@
+kind: ring.band
+worn: on the ring finger
+metal: 22k yellow
+size: not given
+elements:
+  - {name: shank.plain, count: 1, technique: plain, role: main}
+  - {name: profile.court, count: 1, technique: plain, role: minor}

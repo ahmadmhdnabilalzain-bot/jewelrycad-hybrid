@@ -1,0 +1,9 @@
+kind: brooch.pin
+worn: pinned to clothing
+metal: 18k yellow
+size: 40 mm high
+elements:
+  - {name: motif.animal, count: 1, technique: sculpted, role: main}
+  - {name: granulation, count: 60, technique: granulation, role: minor}
+  - {name: head.bezel, count: 2, technique: setting.bezel_tube, role: main, stones: 2}
+  - {name: filigree, count: 1, technique: filigree, role: minor}

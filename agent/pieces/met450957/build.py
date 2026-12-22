@@ -1,11 +1,13 @@
 """met450957: a 12th-13th century gold ring, cast and chased (The Metropolitan Museum of Art, 48.154.10, object
 450957, Open Access). Gift of Alastair Bradley Martin, 1948.
 
-A hexagonal pierced table with engraved scroll fields and six corner knobs, carried over each shoulder by a
-human-headed winged figure between two serpents, on a band with chased shoulder shields.
+A hexagonal table with scroll fields round a pierced quatrefoil of two interlaced dragons, an animal head at each
+corner, carried over each shoulder by a human-headed winged figure between two beasts, on a band with chased shoulder
+shields.
 
-Sizes: the four museum views were solved together with bench.views from the clicks in CLICKS (catalogue box 28 x 28 x
-23 mm as priors); the table's layout is traced on the top view flattened to the table (`bench.trace.unwrap`, 45 px/mm).
+Sizes: the four museum views were solved together with bench.views, each camera then refitted on the build's outline
+(bench.camera.refine, which also finds the lens distance); the table's layout is traced on the top view flattened to the
+table (`bench.trace.unwrap`, 45 px/mm); the beasts' landmarks are measured with bench.face on sf48-154-10a.
 
     uv run python agent/pieces/met450957/build.py <photo folder> <out folder>
 
