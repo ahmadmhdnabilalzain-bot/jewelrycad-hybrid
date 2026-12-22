@@ -130,6 +130,7 @@ def stage_probe(a):
 
 PART_READINGS = OUT / 'part_readings.json'
 KARAT = 18
+PAIR_GAP = 3.0  # earring.PAIR_GAP
 
 
 def face_grid(man, features, path, px=420):
@@ -387,6 +388,7 @@ def cast_check(man, kind, path=None):
 def run_one(cid, work, pr, out_dir):
     import time
     import manifold3d as m3d
+    import earring as E
     import export as X
     import parts as PT
     t0 = time.time()
@@ -404,25 +406,48 @@ def run_one(cid, work, pr, out_dir):
                   + [(f'segment {i + 1} ({s["volume"]} mm3)', s['man']) for i, s in enumerate(segs[:5])]
                   + [('sculpted part kept (scaled)', head)], d / 'segmentation.jpg',
                   f'{cid}: Tripo mesh in the engine frame → copies → segments at necks → the sculpted part kept')
-    pair = pr['segment']['copies'] >= 2
-    # the reading's pair mode wins: a three-quarter head is near-symmetric in bulk (CB17 0.014) yet the photo's
-    # pair faces each other, so it is a mirror, never a copy
-    piece = PT.build_piece(head, pr['parts'], KARAT, head_stones, pr['segment']['copies'], pr['segment'].get('pair'))
-    asm = piece.sides[0]
+    asm = PT.assemble_piece(head, pr['parts'], KARAT, head_stones)
     mark(cid, 'assembled')
     log['missing_parts'] = asm.missing
     log['joints'] = asm.joints
-    log['bought'] = piece.bought
+    log['bought'] = asm.bought
     log['notes'] = asm.notes
+    pair = pr['segment']['copies'] >= 2
+    sides = [asm]
     if pair:
-        log['pair'] = piece.pair
-    log['cast_parts'] = [{'name': g.name, 'bodies': len(PT.solid_bodies(g.man)), 'volume_mm3': round(g.man.volume(), 2),
+        score = E.mirror_score(head)
+        # the reading's pair mode wins: a three-quarter head is near-symmetric in bulk (CB17 0.014) yet the photo's
+        # pair faces each other, so it is a mirror, never a copy
+        mode = pr['segment'].get('pair') or ('copy' if score < 0.02 else 'mirror')
+        log['pair'] = {'mode': mode, 'mirror_score': round(score, 4), 'tripo_generations': 1}
+        other = PT.mirror_pair(asm) if mode == 'mirror' else asm
+        bb = asm.metal().bounding_box()
+        ob = other.metal().bounding_box()
+        shift = (bb[3] - ob[0]) + PAIR_GAP
+        sides.append(PT.Assembly([p.moved((shift, 0, 0)) for p in other.parts],
+                                 [(n, m.translate([shift, 0, 0])) for n, m in other.rings], other.joints,
+                                 [(n, m.translate([shift, 0, 0])) for n, m in other.findings], other.bought, other.notes))
+        for b in log['bought']:
+            b['qty'] = b.get('qty', 1) * 2
+    # every part a separate watertight body; all clearances
+    groups = [g for s in sides for g in s.cast_groups()]
+    for i, s in enumerate(sides):
+        for g in s.cast_groups():
+            g.name = g.name if len(sides) == 1 else f'E{i + 1} {g.name}'
+    log['cast_parts'] = [{'name': g.name, 'bodies': len(g.man.decompose()), 'volume_mm3': round(g.man.volume(), 2),
                           'watertight': all(b.status() == m3d.Error.NoError for b in g.man.decompose())}
-                         for g in asm.cast_groups()]
-    rep = piece.report()
-    log['min_gap_assembled_mm'] = rep['min_gap_assembled_mm']
-    layout, flat = [(p.name, p.man) for p in piece.layout], piece.flat
-    log['flat_layout'] = {'castings': len(layout), 'bodies': rep['bodies'], 'min_gap_mm': rep['min_gap_flat_mm']}
+                         for g in sides[0].cast_groups()]
+    mans = [p.man for p in asm.parts] + [m for _, m in asm.rings]
+    log['min_gap_assembled_mm'] = PT.sibling_gaps(mans)
+    layout = []
+    x = 0.0
+    for i, s in enumerate(sides):  # one block of castings per earring, side by side
+        lay = PT.layout_flat(s.cast_groups(), origin=(x, 0.0))
+        layout += [(f'E{i + 1} {n}' if pair else n, m) for n, m in lay]
+        x = max(m.bounding_box()[3] for _, m in lay) + 4.0
+    flat = m3d.Manifold.batch_boolean([m for _, m in layout], m3d.OpType.Add)
+    log['flat_layout'] = {'castings': len(layout), 'bodies': len(flat.decompose()),
+                          'min_gap_mm': PT.sibling_gaps([m for _, m in layout], 3.0)}
     kind = {'pendant': 'pendant', 'earrings': 'earring'}.get(pr['category'], 'auto')
     mark(cid, f'flat layout {flat.num_tri()} faces')
     log['castability_flat'] = cast_check(flat, kind, d / 'castability_flat.json')
@@ -430,8 +455,8 @@ def run_one(cid, work, pr, out_dir):
     log['castability_cast_in_place'] = cast_check(asm.cast_in_place(), kind, d / 'castability_cast_in_place.json')
     mark(cid, 'castability cast in place')
     # factory files: metal STL (flat layout) + 3DM (metal, stones, bought findings) + spec sheet
-    stones = piece.stones  # in their laid-out castings, both copies
-    finds = [(n, tmesh(m)) for n, m in piece.findings]
+    stones = [s for s in asm.stones]
+    finds = [(n, tmesh(m)) for s in sides for n, m in s.rings + s.findings]
     meta = {'design': f'{cid} multi-part', 'metal': f'gold_{KARAT}k_{metal}' if metal in ('white', 'rose') else f'gold_{KARAT}k_yellow',
             'notes': 'Cast parts laid out flat; bought: ' + '; '.join(f"{b['item']} {b['spec']} ×{b.get('qty', 1)}" for b in log['bought'])}
     if meta['metal'] not in X.METALS:
@@ -447,7 +472,9 @@ def run_one(cid, work, pr, out_dir):
         log['files_error'] = repr(e)[:300]
     mark(cid, 'factory files')
     # judge sheets: the assembled hang (both copies for a pair) and the #96 per-part sheet
-    info = hang_sheet(tmesh(piece.hang()), photo_of(work, cid), d / 'sheet_assembled.jpg', f'{cid} assembled', metal=metal)
+    hang = m3d.Manifold.batch_boolean([p.man for s in sides for p in s.parts] + [m for s in sides for _, m in s.rings]
+                                      + [m for s in sides for _, m in s.findings], m3d.OpType.Add)
+    info = hang_sheet(tmesh(hang), photo_of(work, cid), d / 'sheet_assembled.jpg', f'{cid} assembled', metal=metal)
     log['silhouette_iou'] = round(float(info['silhouette']['iou']), 3)
     log['part_types'] = parts_sheet(asm, layout, photo_of(work, cid), d / 'sheet_parts.jpg', cid, metal)
     log['seconds'] = round(time.time() - t0, 1)
