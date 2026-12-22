@@ -345,7 +345,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
-      group: regression-suite-write  # regression.yml and field-report.yml write the same index
+      group: regression-suite-write  # regression.yml writes the same index
       cancel-in-progress: false
     permissions:
       contents: write

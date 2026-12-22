@@ -63,6 +63,7 @@ def main():
     for length in SIZES.values():
         for karat in (18, 22):
             checks_the_hinge(length, karat)
+    checks_the_hinge(13.0, 22)  # five 22k knuckles do not fit: three are used
     joins_hosts_and_moves()
     refuses_too_short()
     print("test_joints_hinge: OK")

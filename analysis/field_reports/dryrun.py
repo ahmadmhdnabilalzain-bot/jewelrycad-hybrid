@@ -72,11 +72,11 @@ def main():
         fig = figure()
         thin, fine = ring(0.38), ring(0.9)
         cases = [
-            ('porosity', {'job_id': 'dryrun-porosity', 'category': 'porosity', 'karat': '22k', 'piece': 'pendant',
+            ('porosity', {'report_id': 'dryrun-porosity', 'category': 'porosity', 'karat': '22k', 'piece': 'pendant',
                           'text': 'gas holes in the body of the figure'}, job(tmp, fig, 'porosity')),
-            ('broken_prong', {'job_id': 'dryrun-prong', 'category': 'broken_prong', 'karat': '18k', 'part': 'prong',
+            ('broken_prong', {'report_id': 'dryrun-prong', 'category': 'broken_prong', 'karat': '18k', 'part': 'prong',
                               'text': 'one claw snapped while setting'}, job(tmp, thin, 'prong', float(shank.measure_id(thin)))),
-            ('size_wrong', {'job_id': 'dryrun-size', 'category': 'size_wrong', 'karat': '21k',
+            ('size_wrong', {'report_id': 'dryrun-size', 'category': 'size_wrong', 'karat': '21k',
                             'text': 'came out half a size small'}, job(tmp, fine, 'size', float(shank.measure_id(fine)) - 0.03)),
         ]
         for name, rep, d in cases:

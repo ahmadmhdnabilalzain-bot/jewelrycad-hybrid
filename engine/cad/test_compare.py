@@ -86,6 +86,30 @@ def test_the_judge_is_told_which_tiles_are_the_photo():
     assert "the others are renders" not in text and "'photo zoom ...': the customer's photo again" in text, text
 
 
+def test_a_judge_that_is_down_is_asked_again():
+    class Down:
+        def __init__(self, *errors):
+            self.errors, self.asked = list(errors), 0
+
+        def answer(self, *a):
+            self.asked += 1
+            if self.errors:
+                raise self.errors.pop(0)
+            return ANSWERS
+    slept = []
+    j = Down(ConnectionError("no route"), json.JSONDecodeError("cut off", "", 0))
+    assert C.ask(j, "d", 0, "s.jpg", "0", waits=(1, 2, 3), sleep=slept.append) == ANSWERS and slept == [1, 2]
+    for err, asked in ((C.Refused("no"), 1), (C.Pending({"sheet": "s.jpg"}), 1), (ConnectionError("no route"), 3)):
+        j = Down(*[err] * 9)
+        try:
+            C.ask(j, "d", 0, "s.jpg", "0", waits=(1, 2), sleep=slept.append)
+            raise AssertionError("no answer was passed on as one")
+        except type(err):
+            assert j.asked == asked, (err, j.asked)
+    source = (ROOT / "engine" / "job.py").read_text()
+    assert "C.ask(" in source and "C.provider(judge).answer(" not in source  # the job asks through it
+
+
 def test_the_reading_alone_is_wrong_and_the_judge_fixes_it():
     before = I.design_intent(spec(), None, id_mm=17.32)
     sh = next(e for e in before.elements if e.name == "shank")
@@ -209,5 +233,6 @@ if __name__ == "__main__":
     test_the_judge_is_told_which_tiles_are_the_photo()
     test_session_provider_waits_then_answers()
     test_no_agent_grades_its_own_build()
+    test_a_judge_that_is_down_is_asked_again()
     test_the_reading_alone_is_wrong_and_the_judge_fixes_it()
     print("PASS")

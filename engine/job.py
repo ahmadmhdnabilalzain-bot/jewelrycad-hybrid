@@ -1286,8 +1286,10 @@ def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id, keep_ou
     E, seats, export = _need('escalate', '#57'), _need('seats', 'main'), _need('export', 'main')
     (out, settings), rep = E.step_regions(mesh, spec, rec, regions, stone_type, int(karat.rstrip('k')), target_id,
                                           keep_out=keep_out, prefer=prefer, photo_mask=mask)
+    kind = lambda d: _need('stone_policy', 'main').construction_rules(  # what the customer ordered, not always diamond
+        stone_type, 'round', d, int(karat.rstrip('k')), 'pave').get('export_stone', {})
     gems = [export.Stone('round', (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_level('round', d)),
-                         tuple(f[:3, 2]), s.kind) for s in settings for d, f, _k in s.stones]
+                         tuple(f[:3, 2]), s.kind, **kind(float(d))) for s in settings for d, f, _k in s.stones]
     gems += [g for s in settings for g in getattr(s, 'gems', ())]  # regions that place their own gem solids
     rep.update(gems_added=len(gems), solid=solid_ok(out))
     rep['verdict'] = 'pass' if rep['solid'] else 'fail'
@@ -1354,6 +1356,13 @@ def sheet_warnings(metal_note, cast, rec) -> list:
     FN = _need('factory_notes', 'main')
     texts = ([metal_note] if metal_note else []) + [w['text'] for w in (cast or {}).get('karat_warnings') or []]
     return texts + [FN.plain_warning(w) for w in (rec.warnings if rec is not None else [])]
+
+
+def handwork(steps) -> list:
+    """What the factory finishes by hand after casting: the notes of every step that leaves something to it."""
+    FN = _need('factory_notes', 'main')
+    notes = [n for step in ('texture', 'fine_detail', 'inlays', 'findings') for n in last_report(steps, step).get('notes') or []]
+    return list(dict.fromkeys(FN.plain_warning(str(n)) for n in notes))
 
 
 RENDER_VIEWS = {'front': (0, 0, 0), 'three_quarter': (35, 25, 0), 'side': (90, 0, 0), 'top': (0, 89, 0),
@@ -1543,7 +1552,7 @@ def rows_with_inlays(rows, inlaid):
 def detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, ring_size, pre):
     """Steps seat_detect (#113: the stones on the AI mesh, measured; recommend again with the measured widths) and
     seats (the centre seat; the detected pavé fields as freeform seats, #67).
-    Returns (mesh, gems, stone_rows, centre, seat_settings)."""
+    Returns (mesh, gems, stone_rows, centre, seat_settings, the recommendation with the measured sizes)."""
     detected = steps.run('seat_detect', step_seat_detect, mesh, spec, rec, stones, ring_size, karat, stone_type,
                          pre, required=False, module_name='seat_detect')
     det = None
@@ -1552,9 +1561,9 @@ def detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats,
     seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats, det,
                        required=False, module_name='seats')
     if seated is None:
-        return mesh, [], [], None, []
+        return mesh, [], [], None, [], rec
     keep('seats', seated[0])
-    return seated
+    return *seated, rec
 
 
 def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, target_id, shank_mode,
@@ -1602,18 +1611,26 @@ def _ring_from_shank(steps, keep, spec, rec, stones, stone_type, cut_seats, kara
                                        module_name='shank') or mesh)
         ai_form = mesh  # what finish polishes: the Tripo skin left here (#312)
     shank_rep = last_report(steps, 'shank')
-    mesh, gems, stone_rows, centre, seat_settings = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
-                                                                    cut_seats, karat, ring_size, (pre, mask))
+    mesh, gems, stone_rows, centre, seat_settings, rec = detect_and_seat(
+        steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, ring_size, (pre, mask))
     mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')), target_id,
                                      required=False, module_name='seats') or mesh)
     inlay_solids, keep_out, prefer = [], [], None
-    inl = steps.run('inlays', step_inlays, mesh, spec, photo, karat, required=False, module_name='inlays')
-    if inl is not None:
-        mesh, more, inlay_solids, keep_out, prefer = inl
-        gems = gems + more
-        if more:
-            stone_rows = rows_with_inlays(stone_rows, last_report(steps, 'inlays')['stones'])
-        keep('inlays', mesh)
+
+    def inlays():
+        nonlocal mesh, gems, stone_rows, inlay_solids, keep_out, prefer
+        inl = steps.run('inlays', step_inlays, mesh, spec, photo, karat, required=False, module_name='inlays')
+        if inl is not None:
+            mesh, more, inlay_solids, keep_out, prefer = inl
+            gems = gems + more
+            if more:
+                stone_rows = rows_with_inlays(stone_rows, last_report(steps, 'inlays')['stones'])
+            keep('inlays', mesh)
+
+    E = module('escalate')
+    new_ring = E is not None and any(r in E.WHOLE_RING for r in regions)
+    if not new_ring:  # else the inlays go in the ring that is delivered, after the regions step has built it
+        inlays()
     rebuilt_whole = []
     if [r for r in regions if r != 'shank']:
         rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
@@ -1626,6 +1643,8 @@ def _ring_from_shank(steps, keep, spec, rec, stones, stone_type, cut_seats, kara
             seat_settings = [] if whole_seats else seat_settings
             keep('regions', mesh)
             rebuilt_whole = (steps.records[-1].get('report') or {}).get('whole_ring') or []
+    if new_ring and (rebuilt_whole or not whole):  # not when ring_geometry starts again on the fitted band
+        inlays()
     mesh = keep('finish', steps.run('finish', step_finish, mesh, ai_form, spec, gems, inlay_solids, shank_rep,
                                     target_id, required=False, module_name='finish') or mesh)
     return mesh, gems, stone_rows, inlay_solids, seat_settings, rebuilt_whole
@@ -1692,7 +1711,7 @@ def on_skin(base, tol=SKIN_MM):
     tree = cKDTree(pts)
 
     def test(P):
-        d, _ = tree.query(P, workers=-1)
+        d, _ = tree.query(P, distance_upper_bound=3 * tol, workers=-1)  # farther ones: inf, off the skin
         near = (d > 0.5 * tol) & (d < 3 * tol)
         if near.any():
             _, d[near], _ = trimesh.proximity.closest_point(base, P[near])
@@ -1833,8 +1852,8 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
         ai_form = mesh
         mesh, bought = steps.run('findings', step_findings, mesh, spec, rec, karat, module_name='nonring')
         keep('findings', mesh)
-    mesh, gems, rows, _centre, seat_settings = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
-                                                               cut_seats, karat, ring_size, pre)
+    mesh, gems, rows, _centre, seat_settings, _rec = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
+                                                                     cut_seats, karat, ring_size, pre)
     mesh = keep('finish', steps.run('finish', step_finish, mesh, ai_form, spec, gems, required=False,
                                     module_name='finish') or mesh)
     return mesh, gems, rows, bought, seat_settings
@@ -1945,6 +1964,28 @@ def colour_stones(d, spec, stone_type):
     return d
 
 
+def step_changes(spec, wishes, target_id, karat, stone_type):
+    """The customer's wishes about the design (engine/changes.py), settled before anything is paid for or built: the
+    ones the designer can place are in the reading and the overrides from here on."""
+    C, I = _need('changes', "the customer's changes"), _need('cad.intent', '#295')
+    plan = C.settle(spec, wishes, lambda s, ov: I.design_intent(s, None, id_mm=target_id, karat=int(str(karat).rstrip('k')),
+                                                                overrides=ov or None, stone_type=stone_type))
+    return plan, {'wishes': [{'text': w.text, 'edits': [vars(e) for e in w.edits], 'taken': w.ok, 'note': w.note}
+                             for w in plan.wishes], 'overrides': plan.overrides}
+
+
+def step_changes_made(plan, spec, fit, target_id, karat, stone_type, overrides, built):
+    """What the wishes did, measured: the piece as built against the same piece built without them."""
+    C, I, iso = _need('changes', "the customer's changes"), _need('cad.intent', '#295'), _need('cad.isolate', '#288')
+    k = int(str(karat).rstrip('k'))
+    after = C.measure(built[0], built[1], target_id)
+    plain = I.design_intent(spec, fit, id_mm=target_id, karat=k, overrides=overrides or None, stone_type=stone_type)
+    mesh, placed, _ = iso.build(json.loads(plain.to_json()), k)
+    before = C.measure(mesh, [s.to_export() for s in placed], target_id)
+    said = C.answers(plan, before, after)
+    return said, {'changes': said, 'before': before, 'after': after}
+
+
 def step_quality(mesh, gems, karat, cad_info, cast_rep):
     """The CAD quality gate (engine/cad/quality.py): the delivered mesh graded against its own exact build; a fail is
     undeliverable (verify.undeliverable_steps)."""
@@ -1983,10 +2024,11 @@ def step_photo_detail(pre, mask, spec, target_id):
     return rep, rep
 
 
-def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat, category='ring'):
+def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat, category='ring', asked=()):
     """Photo vs CAD (engine/cad/compare.py): the piece rendered beside the photo, the judge's structural answers for
     both, the mismatches and the corrections they call for. A missing answer (development: the session judges)
-    leaves the request in compare/ and stops the loop."""
+    leaves the request in compare/ and stops the loop. asked: the questions where the customer wants the piece to
+    differ from the photo (changes.on_purpose)."""
     C = _need('cad.compare', 'the founder\'s review of W1')
     R = module('render')
     if R is None or R.find_blender() is None:
@@ -2000,7 +2042,7 @@ def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat, 
     sheet, _ = C.sheet(photo, [out / f'{v}.png' for v in views], out / 'sheet.jpg')
     digest = C.build_digest(mesh, gems)  # the build, not the image: Cycles' noise differs run to run
     try:
-        ans = C.provider(judge).answer(design, rnd, sheet, digest)
+        ans = C.ask(C.provider(judge), design, rnd, sheet, digest)
     except C.Pending as p:
         (job_dir / 'compare' / 'request.json').write_text(json.dumps(p.request, indent=1))
         why = p.request.get('refused')  # an answer exists but may not decide this build (rule R2)
@@ -2008,7 +2050,7 @@ def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat, 
                                   f'(compare/request.json)' + (f'; the recorded answer was refused: {why}' if why else ''),
                           'sheet': str(sheet.relative_to(job_dir)), 'builder_id': p.request.get('builder_id'),
                           'sheet_sha': digest, 'verdict': 'warn'})
-    found = C.mismatches(ans)
+    found = [m for m in C.mismatches(ans) if m['key'] not in asked]
     ov, open_ = C.corrections(found, ans.get('photo') or {})
     verdict = 'pass' if not found else 'warn' if ov else 'fail'
     return (ov, open_, found), {'judge': getattr(C.provider(judge), 'name', str(judge)), 'sheet_sha': digest,
@@ -2024,16 +2066,20 @@ def step_photo_match(still):
 
 
 def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo, job_dir, intent=None,
-                 judge=None, design='design', colour='yellow', stone_type='cz', order=None):
+                 judge=None, design='design', colour='yellow', stone_type='cz', wishes=None, order=None):
     """The full-CAD steps for a piece of any category cad.categories builds: (mesh, gems, stone_rows, inlay_solids,
     seat_settings, cad_info), or None when it cannot be built (the failed step's record says why). With a judge, the build is compared with the photo and
     rebuilt with the judge's corrections, at most cad.compare.ROUNDS times, and the last rebuild is judged too; what
-    still differs is the photo_match step's failure, never dropped."""
+    still differs is the photo_match step's failure, never dropped. wishes: (changes.Plan, the reading without it):
+    `spec` has the customer's wishes in it, and where they differ from the photo the judge is not followed."""
+    plan, plain_spec = wishes or (None, spec)
+    own = dict(plan.overrides) if plan is not None else {}
     fit = framed = None
     if intent is None and mesh is not None and target_id is not None:  # the sketch is measured from its finger hole
         fit, framed = steps.run('cad_reference', step_cad_reference, mesh, spec, target_id, floor, photo,
                                 required=False, module_name='cad.fit') or (None, None)
-    d = steps.run('cad_intent', step_cad_intent, spec, fit, target_id, karat, job_dir, intent, None, stone_type, order,
+    d = steps.run('cad_intent', step_cad_intent, spec, fit, target_id, karat, job_dir, intent, own or None, stone_type,
+                  order,
                   required=False, module_name='cad.intent')
     if d is None:
         return None
@@ -2042,12 +2088,13 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
     built = steps.run('cad_build', step_cad_build, d, karat, stones, required=False, module_name='cad.plan')
     if built is None:
         return None
+    overrides = {}
     if judge is not None and photo is not None:
         C = module('cad.compare')
-        overrides, still = {}, []
+        still, asked = [], module('changes').on_purpose(plan)
         for rnd in range(C.ROUNDS + 1 if C else 0):
             res = steps.run(f'compare_{rnd}', step_compare, built[0], built[1], photo, job_dir, design, rnd, judge,
-                            colour, karat, category, required=False, module_name='cad.compare')
+                            colour, karat, category, asked, required=False, module_name='cad.compare')
             if not res:
                 break  # pending (the session answers), skipped or failed: the build stands as it is
             ov, open_, still = res
@@ -2055,7 +2102,7 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
                 break  # the same ring, the last round, or nothing a correction changes
             overrides.update(ov)
             d2 = steps.run(f'cad_intent_{rnd + 1}', step_cad_intent, spec, fit, target_id, karat, job_dir, None,
-                           dict(overrides), stone_type, order, required=False, module_name='cad.intent')
+                           {**overrides, **own}, stone_type, order, required=False, module_name='cad.intent')
             if d2:
                 colour_stones(d2, spec, stone_type)
             b2 = d2 and steps.run(f'cad_build_{rnd + 1}', step_cad_build, d2, karat, stones, required=False,
@@ -2068,6 +2115,12 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
             built, d, still = b2, d2, []  # the next round judges this build
         if still:
             steps.run('photo_match', step_photo_match, still, required=False, module_name='cad.compare')
+    said = None
+    if plan is not None and plan.edits:
+        said = steps.run('changes_made', step_changes_made, plan, plain_spec, fit, target_id, karat, stone_type, overrides,
+                         built, required=False, module_name='changes')
+    if plan is not None and said is None:  # not measured: nobody may say that it was made
+        said = module('changes').answers(plan, None, None)
     m, gems, rows, claims = built
     # the exact build and the intent's stone count, for the quality gate (engine/cad/quality.py, track G)
     # and the reading and the sketch, for its design-content check (cad.content: is everything the reading asks for
@@ -2075,14 +2128,15 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
     return keep('cad', m), gems, rows, [], [], {'cad_mesh': m, 'category': category,
                                                 'expected_stones': module('cad.coverage').expected_stones(d),
                                                 'reading': spec, 'sketch': mesh, 'reference': framed,
-                                                'claims': claims if d.get('counts') else None}
+                                                'claims': claims if d.get('counts') else None,
+                                                'changes': said}
 
 
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
             design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
             render_kwargs=None, regions=None, recipe=None, parts=False, detail_reading=None, multiview_views=None,
-            cad=False, intent=None, judge='session', render=True, cad_only=True, clock=None):
+            cad=False, intent=None, judge='session', render=True, cad_only=True, clock=None, changes=None):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
@@ -2102,7 +2156,9 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
     with render_deferred only once every other check passed, so a failing attempt costs no Cycles time (#361).
     cad_only (with cad; CAD-only delivery, ledger #59/#66): always True. A piece whose CAD steps fail, and a non-ring
     piece (no CAD path yet), stops there; the mesh path's piece never stands in for it, so False is refused.
-    clock: the job's deadline.StepClock (retry.guarded_job), asked before every step."""
+    clock: the job's deadline.StepClock (retry.guarded_job), asked before every step.
+    changes: the customer's wishes about the design, oldest first ([{'text', ...}], engine/changes.py); what became of
+    each is report['changes']. Only a full-CAD build makes them."""
     if cad and not cad_only:
         raise ValueError('a full-CAD job has no mesh fallback (ledger #59, #66): cad_only=False is refused')
     photos = [Path(photo)] + [Path(p) for p in extra_photos]
@@ -2188,6 +2244,16 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             raise ValueError('a ring order needs a ring size')
         if recipe and spec is not None:
             spec = steps.run('recipe', step_recipe, spec, recipe, required=False, module_name='escalate') or spec
+        plan, plain_spec = None, spec
+        if changes:
+            plan = steps.run('changes', step_changes, spec, changes, target_id, karat, stone_type, required=False,
+                             module_name='changes') if cad and intent is None else None
+            report['changes'] = [{'text': c['text'], 'applied': False} for c in changes]  # until it is measured
+            if plan is not None and plan.edits:
+                spec = plan.spec
+                read = next(r for r in steps.records if r['step'] == 'understand')
+                read['report'] = {**read['report'], 'spec_before_changes': read['report'].get('spec'), 'spec': spec.to_dict()}
+                write()
         rec = steps.run('recommend', step_recommend, spec, ring_size, karat, required=False, module_name='recommend') \
             if spec is not None else None
         stones = steps.run('stone_options', step_stone_options, spec, rec, karat, stone_type,
@@ -2214,7 +2280,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         else:
             built = cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, pre or photo, job_dir,
                                  intent, judge, design, colour, stone_type,
-                                 ring_size if isinstance(ring_size, dict) else None) if cad else None
+                                  (plan, plain_spec) if plan is not None else None,
+                                  ring_size if isinstance(ring_size, dict) else None) if cad else None
             if cad and built is None:
                 failed = next((r for r in reversed(steps.records) if r['step'].startswith('cad_')), None)
                 report['cad_escalation'] = {'step': failed and failed['step'], 'why': failed and failed['report'],
@@ -2223,6 +2290,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             report['construction'] = 'full_cad' if cad else 'mesh'
             if cad:
                 mesh, gems, stone_rows, inlay_solids, seat_settings, cad_info = built
+                if cad_info['changes'] is not None:
+                    report['changes'] = cad_info['changes']
             else:
                 mesh, gems, stone_rows, inlay_solids, seat_settings = ring_geometry(
                     steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, target_id, shank_mode,
@@ -2282,6 +2351,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                                                       'axis': (0.0, 1.0, 0.0)},
                 'warnings': sheet_warnings(metal_note, cast, rec),
                 'casting': casting,
+                'handwork': handwork(steps),
                 'bought_findings': bought,
                 'notes': (f"Gold {karat} {colour}; weight version: {weight_version}"
                           + (f" (recommended ≈ {weights['recommended']} g, lightest ≈ {weights['lightest']} g)"

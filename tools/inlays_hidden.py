@@ -40,11 +40,12 @@ STEPS = {'single': ['image-to-model'], 'multiview': ['image-to-multiview', 'mult
 # budget (counts this work's own credits_consumed, never balance deltas: the account is shared)
 
 def task_files(tripo: Path) -> list[Path]:
-    return sorted(tripo.glob('*.task.json'))
+    import tripo_generate as tg
+    return tg.paid_records(tripo)
 
 
 def step_of(path: Path) -> str:
-    if path.name.endswith('.mv.task.json'):
+    if '.mv.' in path.name:
         return 'image-to-multiview'
     return 'multiview-to-model' if '-multiview' in path.name else 'image-to-model'
 

@@ -155,6 +155,11 @@ def test_pave_cover_budget():
 def test_lattice():
     s = spec(openwork=True, motifs=['motif.lattice'])
     assert E.wants_lattice(s) == 'hex' and E.wants_lattice(spec()) is None
+    # ORCH-29: a motif names a net's pattern, never the net: a flower cluster and a scaled tail are solid metal
+    assert E.wants_lattice(spec(motifs=['custom:flower_cluster'])) is None
+    assert E.wants_lattice(spec(motifs=['custom:fish_scale'])) is None
+    assert E.wants_lattice(spec(openwork=True, motifs=['custom:flower'])) == 'hex'
+    assert E.wants_lattice(spec(openwork=True, motifs=['motif.flower_of_life'])) == 'flower_of_life'
     out, settings, rep = E.rebuild_lattice(band(), s)
     assert len(out.faces) > len(band().faces) and rep['pattern'] == 'hex', rep
     print('lattice region: hex relief rebuilt')
@@ -216,6 +221,7 @@ def test_pave_dome():
              piece=NS(category='ring', type='ring.cocktail.dome'), head=NS(style='head.dome_pave'), openwork=True,
              motifs=['custom:ribs'])
     assert E.wants_pave_dome(s) and not E.wants_pave_dome(spec())
+    assert E.main_path_regions(s) == ['pave_dome']  # NOTESA-02: from the first attempt, never the Tripo dome first
     assert E.region_targets(s)[0] == 'pave_dome' and 'pave_dome' not in E.region_targets(spec())
     rec = NS(stones=[{'size': {'width': 1.0, 'length': 1.0}}])  # the gate's recommendation: 1.0 melee (#247)
     (mesh, st), r = E.step_regions(band(), s, rec, ['pave_dome', 'surface_pave', 'lattice'], 'cz', 18, 17.32)

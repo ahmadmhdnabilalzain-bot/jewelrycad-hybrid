@@ -18,6 +18,17 @@ ROOT_EMBED = 0.1  # overlap that fuses a web into its knuckle
 RANGE_DEG = 120.0  # each way from flat
 
 
+def _knuckles(length: float, karat: int, scale: str):
+    """Five knuckles on a long hinge, three when five do not fit (21k/22k knuckles are wider)."""
+    counts = (5, 3) if length >= FIVE_KNUCKLES_FROM_MM else (3,)
+    for n in counts:
+        try:
+            return F.hinge_knuckles(length, n, karat, axial_gap=CLEARANCE + 0.05, **SCALES[scale])
+        except ValueError as e:
+            if n == counts[-1]:
+                raise JointError(f"hinge: {e}") from e
+
+
 def hinge(length: float, karat: int = 18, scale: str | None = None, leaf_len: float = 3.0,
           thick: float = 1.2) -> Joint:
     """A hinge `length` mm long (across the piece, along X), axis on the X axis. Each half is its knuckles plus a
@@ -25,11 +36,7 @@ def hinge(length: float, karat: int = 18, scale: str | None = None, leaf_len: fl
     scale = scale or ("bangle" if length >= BANGLE_FROM_MM else "rivet")
     if scale not in SCALES:
         raise JointError(f"hinge: unknown scale {scale!r}, one of {sorted(SCALES)}")
-    n = 5 if length >= FIVE_KNUCKLES_FROM_MM else 3
-    try:
-        ka, kb, pin = F.hinge_knuckles(length, n, karat, axial_gap=CLEARANCE + 0.05, **SCALES[scale])
-    except ValueError as e:
-        raise JointError(f"hinge: {e}") from e
+    ka, kb, pin = _knuckles(length, karat, scale)
     od, hole, d_pin = ka.dims["od"], ka.dims["hole"], ka.dims["pin"]
     t = F.karat_value(thick, "flat", karat)
     start = od / 2 + CLEARANCE + 0.05  # the leaf stops clear of the other half's knuckles

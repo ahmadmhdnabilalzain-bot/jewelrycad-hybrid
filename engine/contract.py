@@ -145,6 +145,7 @@ def http(method, url, data=None, headers=None, timeout=60):
 
 class App:
     """The web app's engine API (web/ENGINE_CONTRACT.md) for one run."""
+    PART = 'runs'  # field_report.ReportApi speaks to 'reports'
 
     def __init__(self, run_id, url=None, secret=None, work=None, waits=RETRY_WAITS):
         if not re.fullmatch(r'[0-9a-f-]{36}', run_id or ''):
@@ -153,7 +154,7 @@ class App:
         if not re.match(r'https://|http://(localhost|127\.0\.0\.1)[:/]', url):  # the secret travels in every request
             raise ValueError('ENGINE_APP_URL: the https address of the app')
         self.run_id, self.waits = run_id, waits
-        self.base = f"{url.rstrip('/')}/api/engine/runs/{run_id}"
+        self.base = f"{url.rstrip('/')}/api/engine/{self.PART}/{run_id}"
         self.auth = {'Authorization': f"Bearer {secret or os.environ['ENGINE_CALLBACK_SECRET']}",
                      'Content-Type': 'application/json'}
         self.outbox = Path(work) / 'report.json' if work else None  # the final report until the app has taken it
@@ -794,9 +795,10 @@ def take_up_saved_work(order: dict, stage: str, work: Path):
 def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, deadline: Deadline | None = None,
                 guard=None, vision=None, **_):
     order, wishes, outcomes = plan_changes(params)
-    if any(w['latest'] for w in wishes) and not run_job_takes('changes'):
-        outcomes += [{'text': w['text'], 'applied': False} for w in wishes if w['latest']]
-        wishes = []
+    # what the design cannot answer is said before anything is built: a wish that was not understood changes nothing
+    unread = [w for w in wishes if not run_job_takes('changes') or not _module('changes').read(w['text'])]
+    outcomes += [{'text': w['text'], 'applied': False} for w in unread if w['latest']]
+    wishes = [w for w in wishes if w not in unread]
     asked = any(c['latest'] for c in params.get('changes') or [])
     if asked and not any(w['latest'] for w in wishes) and not any(o['applied'] for o in outcomes):
         return {'status': 'unchanged', 'result': {'changes': outcomes}}  # said before anything is built or paid for

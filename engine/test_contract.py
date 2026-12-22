@@ -317,14 +317,15 @@ assert t["result"]["order"] == {"gold_colour": "white"}, t["result"]["order"]
 assert t["result"]["changes"] == [{"text": "White gold", "applied": True}, {"text": "engrave Sara", "applied": False}]
 t, *_ = run("build", {**BUILD, "changes": [change("engrave Sara")]}, guard=crashes)  # nothing to do: nothing is built
 assert t["status"] == "unchanged" and t["result"]["changes"] == [{"text": "engrave Sara", "applied": False}], t
-# once run_job has a `changes` parameter it gets the wishes, and answers in its job_report.json
-kept, C.run_job_takes = C.run_job_takes, lambda name: name in ("changes", "cad")
-t, *_ = run("build", CHANGED, guard=fake_guard("delivered", asked, changes=[
-    {"text": "engrave Sara", "applied": True, "note": "inside the band"}]), vision=object())
-assert asked["changes"] == [{"id": "c1", "text": "engrave Sara", "latest": True}], asked["changes"]
-assert t["result"]["changes"][1] == {"text": "engrave Sara", "applied": True, "note": "inside the band"}
+# what engine/changes.py reads goes to run_job, which answers in its job_report.json; "engrave Sara" is not read
+t, *_ = run("build", {**BUILD, "changes": [change("White gold, a thinner band and engrave Sara")]},
+            guard=fake_guard("delivered", asked, changes=[
+                {"text": "a thinner band", "applied": True, "note": "the band: 2.4 mm wide (it was 3.0)"}]), vision=object())
+assert asked["changes"] == [{"id": "c1", "text": "a thinner band", "latest": True}], asked["changes"]
+assert {c["text"]: c["applied"] for c in t["result"]["changes"]} == {"White gold": True, "a thinner band": True,
+                                                                     "engrave Sara": False}, t["result"]["changes"]
+assert any(c.get("note", "").startswith("the band") for c in t["result"]["changes"])
 assert asked["cad"] is True and asked["cad_only"] is True  # ORCH-18
-C.run_job_takes = kept
 print("requested changes: made or answered")
 
 

@@ -206,7 +206,7 @@ def read_3dm(path) -> ThreeDM:
         if layer == 'Metal':
             metal.append(_from_rhino(o.Geometry))
         elif layer == 'Stones':
-            b = o.Geometry.GetBoundingBox()
+            b = o.Geometry.GetTightBoundingBox()  # the plain one holds a tilted B-Rep's control points, off the gem
             gems.append(np.array([[b.Min.X, b.Min.Y, b.Min.Z], [b.Max.X, b.Max.Y, b.Max.Z]]))
     whole = None if not metal else metal[0] if len(metal) == 1 else trimesh.util.concatenate(metal)
     return ThreeDM(None if whole is None else E.snap_weld(whole, drop=False), gems)
@@ -578,23 +578,13 @@ def check_3dm(metal: trimesh.Trimesh, three: ThreeDM, stones: list | None) -> li
     return out
 
 
-def _gem_box(s) -> np.ndarray:
-    """The box a reader gets for the gem export wrote: of a round stone's NURBS solid (Rhino boxes its control points,
-    so a tilted one reads up to 0.4 mm wide of the true solid), else of the mesh."""
-    brep = E.gem_brep(s) if s.shape == 'round' else None
-    if brep is None:
-        return E.gem_mesh(s).bounds
-    b = brep.GetBoundingBox()
-    return np.array([[b.Min.X, b.Min.Y, b.Min.Z], [b.Max.X, b.Max.Y, b.Max.Z]])
-
-
 def _gems_match(gems, stones) -> Result:
     src = 'the manifest\'s stone_placements'
     if len(gems) != len(stones):
         return Result('stones.files', 'stone_seats', FAIL, len(gems), len(stones), 'gems in the 3DM', src)
     worst, where = 0.0, ''
     for box, s in zip(gems, stones):
-        off = float(np.abs(box - _gem_box(s)).max())
+        off = float(np.abs(box - E.gem_mesh(s).bounds).max())
         if off > worst:
             worst, where = off, f'{s.name} {_xyz(s.position)}'
     ok = worst <= GEM_BBOX_MM

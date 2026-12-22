@@ -42,7 +42,7 @@ import numpy as np
 
 from shank import PROFILE as S_PROFILE
 
-from cad import blend, categories, contour as K, coverage
+from cad import blend, categories, contour as K, coverage, end_heads as EH, row_head as RH
 from cad.types import Assembly, Part, PlanGap, StonePlacement
 
 log = logging.getLogger("cad.plan")  # each element as its build starts: cad.isolate names a crash by the last one
@@ -297,8 +297,11 @@ def build_bands(d: dict, report: list) -> list[Part]:
     parts = []
     if not arms:
         path = _head_end(shank["path"], shank["params"])
+        strand = shank["params"].get("strand") if shank["params"].get("layout") == "ends" else None
         op = 0.0 if shank["params"].get("culet_pocket") else float(shank["params"].get("head_open_deg") or 0.0)
-        if op > 0.0:  # open at the head (a butterfly's bypass ends)
+        if strand:  # a head on each end (cad.end_heads)
+            solid, how = _tube(strand, prof, edge)[0], "one strand from head to head"
+        elif op > 0.0:  # open at the head (a butterfly's bypass ends)
             solid, how = _tube(_open_loop(path, op), prof, edge)[0], f"band from {op}° round the bottom to -{op}°"
         else:
             solid, how = _tube(_closed_loop(path), prof, edge, closed=True)[0], "one closed band"
@@ -1508,6 +1511,23 @@ def build_dome(d: dict, e: dict, karat: int, report: list) -> Part:
     return Part(e["name"], "head", metal, stones, meta={"template": e["template"], "tiles": len(rep["tiles"])})
 
 
+def build_row(d: dict, e: dict, karat: int) -> Part:
+    """A row of large stones in the band (cad.row_head), laid out as the intent laid them."""
+    p = e["params"]
+    lay = RH.layout(e["template"], p["shape"], int(p["count"]), float(p["row_mm"]), float(p["across_mm"]), float(d["id_mm"]))
+    shank = next(x for x in d["elements"] if x["name"] == "shank")
+    material = next((s.get("material") for s in _stones_of(d, e["name"])), None) or "diamond"
+    return RH.build(e["name"], lay, shank["path"], karat, material)
+
+
+def build_end_head(d: dict, e: dict) -> Part:
+    """One of the two heads on a bypass band's ends (cad.end_heads), laid out as the intent laid them."""
+    p = e["params"]
+    material = next((s.get("material") for s in _stones_of(d, e["name"])), None) or "diamond"
+    specs = [EH.HeadSpec(**{**h, "slots": tuple(tuple(x) for x in h["slots"]), "material": material}) for h in p["heads"]]
+    return EH.build(e["name"], EH.layout(*specs, float(d["id_mm"]), int(p["karat"])), int(p["which"]), int(p["karat"]))
+
+
 def built_claims(elements: list[dict], parts: list[Part]) -> list[str]:
     """The reading's fields (cad.coverage keys) answered by an element that has metal in the piece: what the final
     content check holds against the reading (cad.content), whatever the intent promised."""
@@ -1600,6 +1620,16 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
             part = build_cluster_open(d, e, karat)
             asm.add(part)
             frames[e["name"]] = np.eye(4)
+            seated.add(e["name"])
+            report.append({"element": e["name"], "built": tp, "stones": len(part.stones)})
+        elif tp == EH.TEMPLATE:
+            part = build_end_head(d, e)
+            asm.add(part)
+            seated.add(e["name"])
+            report.append({"element": e["name"], "built": f"{tp}: {part.meta['head']}", "stones": len(part.stones)})
+        elif tp in RH.TEMPLATES:
+            part = build_row(d, e, karat)
+            asm.add(part)
             seated.add(e["name"])
             report.append({"element": e["name"], "built": tp, "stones": len(part.stones)})
         elif tp == "ornament.rope":

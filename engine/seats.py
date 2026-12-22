@@ -811,12 +811,18 @@ def stone_outline(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
         x = x0 + u * (a - x0)
         front_lo = np.c_[x, -b * (1 - u * u)]
         p = np.r_[back, front_lo, [(a, 0.0)], front_lo[::-1] * [1, -1]]
-    elif shape == "heart":  # classic heart curve, point turned to +x, scaled to L × W
-        xh = 16 * s ** 3
-        yh = 13 * c - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t)
-        q = np.c_[-yh, xh]
-        q = (q - (q.min(0) + q.max(0)) / 2) / (q.max(0) - q.min(0)) * [L, W]
-        p = q
+    elif shape == "heart":
+        # a heart brilliant, point at +x: round lobes (radius r about (0, ±h)) that meet in a cleft of a seventh of the
+        # length, then slightly bowed flanks to a point of about 90 degrees; only the cleft turns inwards
+        r, h, turn, tip = 0.53, 0.47, math.radians(75), 1.47
+        th = np.linspace(turn, np.pi + math.asin(h / r), n // 4 + 1)
+        lobe = np.c_[r * np.cos(th), h + r * np.sin(th)]
+        knee = lobe[0] + 0.55 * np.array([math.sin(turn), -math.cos(turn)])
+        u = np.linspace(0, 1, n // 4 + 1)[:-1, None]
+        flank = (1 - u) ** 2 * np.array([tip, 0.0]) + 2 * u * (1 - u) * knee + u * u * lobe[0]
+        half = np.r_[flank, lobe]                     # point, flank, lobe, cleft
+        q = np.r_[half, half[-2:0:-1] * [1, -1]]
+        p = (q - (q.min(0) + q.max(0)) / 2) / np.ptp(q, axis=0) * [L, W]
     elif shape == "cushion":
         e = 0.5
         p = np.c_[a * np.sign(c) * np.abs(c) ** e, b * np.sign(s) * np.abs(s) ** e]
@@ -921,12 +927,19 @@ RIM_BELOW = 1.0           # mm the rim goes under the seat plane, to fuse with t
 HELD_RING = 0.15          # mm outside the outline where the metal that holds the stone is looked for
 
 
-def girdle_level(shape: str, W: float, pavilion_deg: float = GEM["pavilion_deg"]) -> float:
-    """The girdle's middle above the seat plane (export.Stone's position). A cabochon sits with its flat back on it."""
+def girdle_half(shape: str, W: float) -> float:
+    """Half the girdle band of the stone as it is drawn, delivered and checked (export.gem_mesh)."""
+    import export
+    return export.CUTS.get(shape, export.CUTS["round"])[2] * W / 2
+
+
+def girdle_level(shape: str, W: float, pavilion_deg: float = GEM["pavilion_deg"], kind: str = "seat") -> float:
+    """The girdle's middle above the seat plane: export.Stone's position, with its pavilion on the seat's rim (kind
+    "seat") or its girdle on the plane ("collet"). A cabochon sits with its flat back on it."""
     if shape == "cabochon":
         return 0.0
-    zg = girdle_height(W, "seat", pavilion_deg) if shape == "round" else fancy_girdle_height(shape, W, pavilion_deg)
-    return zg + GEM["girdle"] * W / 2
+    zg = girdle_height(W, kind, pavilion_deg) if shape == "round" else fancy_girdle_height(shape, W, pavilion_deg)
+    return zg + girdle_half(shape, W)
 
 
 def table_level(shape: str, W: float, pavilion_deg: float = GEM["pavilion_deg"],
@@ -936,7 +949,7 @@ def table_level(shape: str, W: float, pavilion_deg: float = GEM["pavilion_deg"],
     if shape == "cabochon":
         import export
         return export.CABOCHON_DOME * W
-    return girdle_level(shape, W, pavilion_deg) + GEM["girdle"] * W / 2 + crown_height(W, crown_deg)
+    return girdle_level(shape, W, pavilion_deg) + girdle_half(shape, W) + crown_height(W, crown_deg)
 
 
 def _hold_level(shape: str, W: float, pavilion_deg: float) -> float:
@@ -944,7 +957,7 @@ def _hold_level(shape: str, W: float, pavilion_deg: float) -> float:
     lower third."""
     if shape == "cabochon":
         return CABOCHON_IN_BEZEL * table_level(shape, W)
-    return girdle_level(shape, W, pavilion_deg) + GEM["girdle"] * W / 2
+    return girdle_level(shape, W, pavilion_deg) + girdle_half(shape, W)
 
 
 def _stone_section(shape: str, L: float, W: float, grow: float = 0.0) -> m3d.CrossSection:
@@ -1014,7 +1027,7 @@ def stone_remains(metal: m3d.Manifold, shape: str, L: float, W: float, seat_fram
     the caller's to keep)."""
     size = max(L, W) + 2 * REMAINS_REACH + 1.0
     local = place(metal, np.linalg.inv(np.asarray(seat_frame, float)))
-    low = max(0.0, girdle_level(shape, W, pavilion_deg) - GEM["girdle"] * W / 2)
+    low = max(0.0, girdle_level(shape, W, pavilion_deg) - girdle_half(shape, W))
     top = table_level(shape, W, pavilion_deg) + 1.0
     local = local ^ m3d.Manifold.cube((size, size, top + 1.0), center=True).translate((0, 0, top / 2))
     near = _stone_section(shape, L, W, REMAINS_REACH)
@@ -1412,8 +1425,8 @@ def bar_head(stone_d: float, count: int, base_frame: np.ndarray, rail_w: float |
     st.bases.append(place(m3d.Manifold.cube([L, W, top], True).translate([0, 0, top / 2]), base_frame))
     st.cutters.append(place(m3d.Manifold.cube([n * pitch, pocket, top + 1.0], True)
                             .translate([0, 0, pocket_floor + (top + 1.0) / 2]), base_frame))
-    cutter = _cached("seat_cutter", d, seat_z + 0.05, hole_ratio, 1.0, RULES["cone_half_angle_deg"],
-                     tess=MELEE_TESS)
+    cutter = _cached("seat_cutter", d, seat_z + 0.05, hole_ratio, 1.0, 90.0 - pavilion_deg,  # the stone's own cone:
+                     tess=MELEE_TESS)                                              # a blind seat bears down to the culet
     st.cutters += [place(cutter, f) for f in seat_frames]
     bead = _cached("prong", round(bd, 4), round(bead_h, 4), RULES["bead_embed"], "straight",
                    tess=bead_tess(bd))
