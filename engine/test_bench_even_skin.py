@@ -1,6 +1,7 @@
 """bench.even_skin: python engine/test_bench_even_skin.py (from the repo root)."""
 import detail_metrics
 import numpy as np
+import trimesh
 from bench import even_skin, trace, wires
 
 FACES = 20_000
@@ -23,6 +24,17 @@ def test_even_keeps_the_body_and_passes_the_printer_bar():
     assert not fails, fails
 
 
+def test_a_corner_that_slid_past_its_neighbours_goes_back():
+    flat = trimesh.creation.box((4, 4, 1)).subdivide().subdivide().subdivide()
+    top = np.flatnonzero((flat.vertices[:, 2] > .49) & (np.abs(flat.vertices[:, :2]).max(1) < .1))[0]
+    slid = flat.copy()
+    slid.vertices[top] += (1.2, 0, 0)
+    assert len(even_skin.folds(slid)) and not len(even_skin.folds(flat))
+    out = even_skin._unfold(slid, flat)
+    assert not len(even_skin.folds(out)) and out.is_watertight and np.allclose(out.vertices, flat.vertices)
+
+
 if __name__ == '__main__':
     test_even_keeps_the_body_and_passes_the_printer_bar()
+    test_a_corner_that_slid_past_its_neighbours_goes_back()
     print('ok')

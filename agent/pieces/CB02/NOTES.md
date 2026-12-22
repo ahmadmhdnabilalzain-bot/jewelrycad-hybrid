@@ -10,11 +10,13 @@
 9. The camera was not refitted: a refit fits the outline better but turns the head away from the view the form was built to; a next round should rebuild under it.
 10. Build script and pictures are kept out of the public repository. Judged by the card (3 fresh readers): 0 of 3, pave and head wrong. Resizing: a coiled stone-set band is rebuilt, not stretched.
 
-## Next (2026-12-22 20:05 UTC)
+## Next (2026-12-22, round four in progress)
 
-- **Last tally** (round 3, `agent/JUDGE.md`): 0 of 3. Signed castable, US 7, 18k white, 11.45 g, 23.8 x 13.9 x 26.4 mm, 187 stones on the merged `pave.py`.
-- **Named wrong:** pavé (fewer, larger stones in loose clusters, wide bare margins, lone beads; cover 53 %); head (hard faceted pyramid, wide frames, diagonal ribs, instead of a compact blunt domed head with a full pavé face); scales (straight flat plates, instead of waisted concave sides, domed, with raised rounded lips); small paved jaw panels under the head missing.
-- **Tried, did not work:** flat open-frame scales (round 1); two-facet head (cluttered); other pavé layouts and smaller stones on this form (cover stayed about 53 %); `camera.refine` on the old form (outline overlap 0.83 to 0.89 but turns the head about 20 degrees: rebuild under the refitted camera); stepped crevice fills (failed the detail gate, turn p95 17 deg).
-- **Stones now** (size mm x count): 0.9x9, 1.0x26, 1.1x53, 1.15x15, 1.2x21, 1.25x10, 1.3x30, 1.4x10, 1.5x7, 1.6x4. Photo count reading: about 160 (+-32).
-- **Next step, in order:** blunt domed head (check with `bench.face`), then waisted scales, then dense small-stone pavé. Set numbers from the photo first (stones per scale, seen diameter mm, cover %, widest bare margin); stone finder `bench.stones_on_photo` (about 15 px per stone, sizes read up to 29 % high on tilted fields). Judge only when the numbers and castable hold.
-- **Running:** round 4 build, by a helper of session 16. Its build script is outside git by rule; without it, round 4 starts again from the photo and `bench/scales.py`.
+- **Last tally** (round 3, `agent/JUDGE.md`): 0 of 3. That signed piece: castable, 185 to 187 stones, 11.45 g as cast.
+- **Round four, done so far (not yet signed or judged):** blunt domed head as one long scale (`scales.Snout`) with a full pavé face and a row of small stones along its lower edge; scales with waisted flared sides, round back and a rounded front lip (`Scale.waist/flare/dome/lip`); honeycomb pavé at gap 0.07 mm.
+- **Numbers from the photo:** seen stone diameter about 0.85 mm (`stones_on_photo`, only 2 of 10 traced fields could be read; 15 px per stone needed); about 20 to 25 stones on each big scale, 10 to 14 on small ones. Targets: field cover 65 % or more, bare margin 0.6 mm or less.
+- **Numbers now (fast run, crevice closing and checks off):** 359 stones (0.9x322, 0.8x37), field cover 55 %, 95th percentile of bare distance 0.41 mm, big scales 16 to 25 stones. Cover 65 % is out of reach while `pave.EDGE_MM` (0.20) holds the margin.
+- **Tried, did not work:** faceted pyramid head; open-frame and straight flat scales; round-edge radius 0.6 on the head (stones dropped near the nose); a jaw facet flush with the head side (buried, no stone fits).
+- **Open:** jaw facet under the head (at most 1 stone so far); the stone count check still reads 160 +-32 and will FAIL at about 359. A new reading needs a count from the photo stated openly, not fitted to the build (rough estimate: 165 visible, about 330 whole ring, hidden half assumed).
+- **Next step:** finish the jaw, full build with checks on, sign off (castable, detail gate, crevices), then hand over for judging. Old camera kept: a refit should come with a rebuild under it.
+- **Running:** helper "jeweller" of session 16, worktree of this branch. The build script is outside git by rule; without it, start from the photo and `engine/bench/scales.py`.
