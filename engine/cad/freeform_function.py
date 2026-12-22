@@ -273,9 +273,9 @@ def _bore(body, frame: np.ndarray, radius: float) -> m3d.Manifold:
     return S.place(m3d.Manifold.cylinder(2 * half, radius, radius, BORE_SEGMENTS, True), frame)
 
 
-def _band_extent(local: m3d.Manifold, radius: float, min_band: float) -> np.ndarray:
-    """(sectors, 2): the axial extent of the body's inner band in each sector around the bore axis (local z);
-    NaN where the sector has no metal near the bore."""
+def _band_extent(local: m3d.Manifold, radius: float, min_band: float) -> tuple[np.ndarray, list]:
+    """The body's inner band in each sector around the bore axis (local z): (sectors, 2) its axial extent, NaN where
+    the sector has no metal near the bore, and the (r, z) outline of its cross-section there."""
     tm = lighten.to_trimesh(local)
     pts, _ = trimesh.sample.sample_surface(tm, int(min(600_000, max(100_000, tm.area / 0.003))), seed=0)
     pts = np.r_[pts, tm.vertices]
@@ -285,11 +285,28 @@ def _band_extent(local: m3d.Manifold, radius: float, min_band: float) -> np.ndar
     np.minimum.at(inner, sector, r)
     start = np.maximum(inner, radius)[sector]
     window = (r >= start - 0.5) & (r <= start + min_band)
-    lo, hi = np.full(BAND_SECTORS, np.inf), np.full(BAND_SECTORS, -np.inf)
-    np.minimum.at(lo, sector[window], pts[window, 2])
-    np.maximum.at(hi, sector[window], pts[window, 2])
-    empty = hi - lo < 0.1
-    return np.where(empty[:, None], np.nan, np.c_[lo, hi])
+    extent, outlines = np.full((BAND_SECTORS, 2), np.nan), [None] * BAND_SECTORS
+    rz, sector = np.c_[r[window], pts[window, 2]], sector[window]
+    order = np.argsort(sector, kind="stable")
+    cuts = np.searchsorted(sector[order], np.arange(BAND_SECTORS + 1))
+    for i in range(BAND_SECTORS):
+        own = rz[order[cuts[i]:cuts[i + 1]]]
+        if len(own) < 3 or np.ptp(own[:, 1]) < 0.1:
+            continue
+        extent[i] = own[:, 1].min(), own[:, 1].max()
+        outlines[i] = own[ConvexHull(own, qhull_options="QJ").vertices]
+    return extent, outlines
+
+
+def _sleeve_section(outline, extent: np.ndarray, radius: float, r_out: float) -> np.ndarray:
+    """(r, z) points whose hull is the metal the band needs at one angle: its own outline carried down to the bore
+    (never wider than the band is further out) and the middle half of its width out to r_out."""
+    lo, hi = extent
+    own = np.empty((0, 2)) if outline is None else outline
+    z = np.r_[own[:, 1], lo, hi] if outline is None else own[:, 1]
+    down = np.c_[np.full(len(z), radius - 0.1), z]
+    mid, quarter = (lo + hi) / 2, (hi - lo) / 4
+    return np.r_[own, down, [[r_out, mid - quarter], [r_out, mid + quarter]]]
 
 
 def _radial_spans(local, angle: float, z: float, far: float) -> list[tuple[float, float]]:
@@ -330,11 +347,11 @@ def _longest_run(flags: np.ndarray) -> int:
     return best
 
 
-def _wedge(angles, extents, r_in: float, r_out: float) -> m3d.Manifold:
-    pts = [(r * math.cos(a), r * math.sin(a), z) for a, ext in zip(angles, extents) for z in ext
-           for r in (r_in, r_out / math.cos(math.pi / BAND_SECTORS))]
-    hull = ConvexHull(np.array(pts))
-    return m3d.Manifold.hull_points(np.array(pts)[hull.vertices].tolist())
+def _wedge(angles, sections) -> m3d.Manifold:
+    """The hull of one (r, z) section at each of two angles about the bore axis."""
+    pts = np.array([(r * math.cos(a), r * math.sin(a), z) for a, sec in zip(angles, sections) for r, z in sec])
+    hull = ConvexHull(pts)
+    return m3d.Manifold.hull_points(pts[hull.vertices].tolist())
 
 
 def _finger_hole(body, hole, elements: list) -> m3d.Manifold:
@@ -343,7 +360,7 @@ def _finger_hole(body, hole, elements: list) -> m3d.Manifold:
     local = body.transform(np.linalg.inv(frame)[:3])
     bb = np.asarray(local.bounding_box(), float)
     far = 2 * float(np.abs(bb).max()) + radius + band + 1.0
-    extent = _band_extent(local, radius, band)
+    extent, outlines = _band_extent(local, radius, band)
     empty = np.isnan(extent[:, 0])
     gap = _longest_run(empty) * 360 / BAND_SECTORS
     if gap > BAND_GAP_MAX_DEG:
@@ -358,8 +375,14 @@ def _finger_hole(body, hole, elements: list) -> m3d.Manifold:
             continue
         spans = _radial_spans(local, mid, float(extent[i].mean()), far)
         reach = min((a for a, b in spans if b > radius + band), default=0.0)  # a hole wider than the finger
-        edges = [(extent[i] + extent[(i + k) % BAND_SECTORS]) / 2 for k in (-1, 1)]
-        wedges.append(_wedge((i * step, (i + 1) * step), edges, radius - 0.1, max(radius + band, reach + EMBED_MM)))
+        r_out = max(radius + band, reach + EMBED_MM) / math.cos(math.pi / BAND_SECTORS)
+        sections = []
+        for k in (-1, 1):  # each face of the wedge is the mean of this sector and its neighbour there
+            j = (i + k) % BAND_SECTORS
+            joined = [o for o in (outlines[i], outlines[j]) if o is not None]
+            sections.append(_sleeve_section(np.concatenate(joined) if joined else None, (extent[i] + extent[j]) / 2,
+                                            radius, r_out))
+        wedges.append(_wedge((i * step, (i + 1) * step), sections))
     filled = local
     if wedges:
         filled = m3d.Manifold.batch_boolean([local, *wedges], m3d.OpType.Add)

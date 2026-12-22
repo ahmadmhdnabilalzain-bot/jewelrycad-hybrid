@@ -156,6 +156,18 @@ def test_finger_hole_adds_metal():
             assert abs(r[0] - 8.5) < 2e-3 and r[1] - r[0] >= 0.98, r
 
 
+def test_sleeve_adds_no_flange_on_a_tapering_band():
+    """A band wide at the finger and narrow outside, thinner than the sleeve: the fill follows its section, it does
+    not stand out as a ledge as wide as the widest part (seen on the rg112 signet)."""
+    section = [(8.9, -2.0), (8.75, 0.0), (8.9, 2.0), (9.3, 1.0), (9.45, 0.0), (9.3, -1.0)]
+    body = m3d.CrossSection([section[::-1]]).revolve(256).rotate((90, 0, 0))
+    man, _, _ = built("taper_ring", body, finger_hole=FingerHole(17.0))
+    one_body(man)
+    hits = man.ray_cast((0.0, -5.0, 9.45), (0.0, 5.0, 9.45))  # along the finger axis, at the outer radius
+    widest = max(abs(-5.0 + 10.0 * h.distance) for h in hits)
+    assert widest <= 1.1, widest
+
+
 def test_finger_hole_in_a_plate():
     man, _, _ = built("plate_ring", disc(11.0, 2.0).rotate((90, 0, 0)), finger_hole=FingerHole(17.0))
     one_body(man)
