@@ -32,6 +32,12 @@ assert block['burnout_max_c'] == 630 and block['flask_max_c'] == min(r['casting'
 assert 'cz: ' in block['investment'] and 'sapphire: ' in block['investment'], block['investment']
 assert FN.casting_schedule([SP.construction_rules('ruby', 'oval', 5, 22, 'bezel')]) is None     # set after casting
 assert FN.casting_of_rows([ROW], 'cz', 18, 'yellow')['burnout_max_c'] == 630
+try:        # an emerald in the resin is destroyed by the burnout: no sheet, no delivery
+    FN.casting_of_rows([ROW], 'emerald', 18, 'yellow')
+    raise AssertionError('a row cast in place against the policy must stop the sheet')
+except ValueError as e:
+    assert 'emerald' in str(e)
+assert 'standard burnout' in FN.standard_casting(18, 'yellow', True) and '630' not in FN.standard_casting(18, 'yellow', True)
 
 # 2. a warning loses the repo's own file names, nothing else
 assert FN.plain_warning('no micro-pave below 1.0 mm (use melee) (knowledge/expert/x/engine_defaults.yaml gold)') == \

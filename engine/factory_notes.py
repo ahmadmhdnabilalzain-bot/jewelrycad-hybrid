@@ -38,11 +38,24 @@ def casting_schedule(rules: list[dict]) -> dict | None:
 
 
 def casting_of_rows(rows: list[dict], stone_type: str, karat: int, colour: str) -> dict | None:
-    """casting_schedule of a job's stone rows, from the stone policy of each one's cut and size."""
+    """casting_schedule of a job's stone rows, from the stone policy of each one's cut, size and colour. A row built cast
+    in place against the policy (a green garnet, an emerald) is an error: the heat would destroy the stone."""
     import stone_policy as S
-    return casting_schedule([S.construction_rules(stone_type, POLICY_CUT.get(r['shape'], r['shape']),
-                                                  float(r['size_mm'][1]), karat, r['setting'], gold_colour=colour)
-                             for r in rows if r['cast_in_place']])
+    cip = [r for r in rows if r['cast_in_place']]
+    rules = [S.construction_rules(stone_type, POLICY_CUT.get(r['shape'], r['shape']), float(r['size_mm'][1]), karat,
+                                  r['setting'], gold_colour=colour, stone_colour=r.get('colour')) for r in cip]
+    refused = [f"{r['shape']} {r['size_mm'][1]} mm" for r, k in zip(cip, rules) if not k['cast_in_place']]
+    if refused:
+        raise ValueError(f"built cast in place against the stone policy for {stone_type}: {', '.join(refused)}")
+    return casting_schedule(rules)
+
+
+def standard_casting(karat: int, colour: str, has_stones: bool) -> str:
+    """The caster's line for a piece with no stone in the resin."""
+    import stone_policy as S
+    _, (lo, hi) = S.flask_range(karat, colour, None)
+    return f'casting: standard burnout, flask {lo}-{hi} °C at the pour' + (
+        ', all stones are set after casting' if has_stones else '')
 
 
 def schedule_lines(block: dict) -> list[str]:

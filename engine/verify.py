@@ -578,7 +578,8 @@ def stone_rows_answer(v: JobView):
         size = float(r['size_mm'][1] if isinstance(r['size_mm'], (list, tuple)) else r['size_mm'])
         cut = r.get('shape') or 'round'
         try:
-            rules = P.construction_rules(st, cut if cut != 'mixed' else 'round', size, karat, r.get('setting'))
+            rules = P.construction_rules(st, cut if cut != 'mixed' else 'round', size, karat, r.get('setting'),
+                                         stone_colour=r.get('colour'))
         except ValueError as e:
             problems.append(f"{r.get('role')} {cut} {size} mm: {e}")
             continue
@@ -622,7 +623,7 @@ def inlay_stone_rows(v: JobView, karat: int, problems: list) -> list:
             continue
         try:
             rules = P.construction_rules(stype, {'cabochon_round': 'cabochon'}.get(cut, cut), float(size[-1]),
-                                         karat, r.get('setting'))
+                                         karat, r.get('setting'), stone_colour=r.get('colour'))
         except ValueError as e:
             problems.append(f"inlay {r.get('role')} {cut} {size[-1]} mm: {e}")
             continue
