@@ -13,7 +13,7 @@ from PIL import Image
 
 import export
 import seats
-from bench import camera, checklist, look, rods, straps, trace, wires
+from bench import camera, checklist, look, plates, rods, straps, trace, wires
 from cad import pendant_hang
 
 BORE = 17.35
@@ -87,6 +87,34 @@ def test_a_pixel_that_misses_the_surface_is_refused():
         assert 'miss the surface' in str(e)
     else:
         raise AssertionError('a pixel beside the ring got a place on it')
+
+
+def test_a_plate_keeps_its_outline_its_thickness_and_its_point():
+    arrow = plates.Plate('arrow', [(-2, -1), (2, -1), (3.5, 0), (2, 1), (-2, 1)], inner=-.5, thickness=1.0, edge=.2,
+                         sharp=(0, 1, 2, 3, 4))
+    m = wires.solid(trace.Flat(), [], plates.Plates(trace.Flat(), [arrow]), step=.05)
+    size = np.ptp(m.bounds, 0)
+    assert np.allclose(size, (5.5, 2.0, 1.0), atol=.12), f'{size} mm, outline 5.5 x 2 and 1 thick'
+    assert m.bounds[1][0] > 3.3, 'the point was rounded away'
+
+
+def test_a_band_of_plates_runs_round_the_back_of_the_ring_without_a_ridge():
+    turn = 2 * np.pi * CHART.r
+    round_it = [(s, -.8) for s in np.linspace(2, turn + 4, 40)] + [(s, .8) for s in np.linspace(turn + 4, 2, 40)]
+    band = plates.Plates(CHART, [plates.Plate('band', round_it, -1.0, 1.0, .2, (0, 39, 40, 79))])
+    m = wires.solid(CHART, [], band, step=.1)
+    assert m.body_count == 1 and m.euler_number == 0, 'not a closed ring'
+    r = np.hypot(m.vertices[:, 0], m.vertices[:, 2])
+    assert abs(r.max() - CHART.r) < .02 and abs(r.min() - (CHART.r - 1)) < .02, (r.min(), r.max())
+
+
+def test_refine_brings_a_shifted_camera_back_onto_the_build():
+    cam, photo = seen()
+    off = camera.Camera(cam.rot, cam.dist, cam.focal * 1.01, cam.cx + 8, cam.cy - 6, cam.width, cam.height)
+    mask = camera.photo_mask(photo)
+    got = camera.refine(off, mask, ring(), width=450)
+    was = look.outline(photo, off, ring(), 450)['overlap']
+    assert was < .95 and got.overlap > .98, (was, got.overlap)
 
 
 def test_unwrapped_photo_shows_the_mark_where_it_is():
