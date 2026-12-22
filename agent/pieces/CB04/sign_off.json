@@ -2,18 +2,18 @@
  "castable": true,
  "failing": [],
  "notes": [
-  "casting: thickness: 2 small thin tips/rims (cosmetic); 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
+  "casting: thickness: 1 small thin tips/rims (cosmetic)",
   "casting: flow: 8 masses need their own feeder (0 severe)",
-  "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 35 debris triangles/fragments dropped"
+  "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); open (zero-thickness) surfaces 1.6 mm2 excluded; 38 debris triangles/fragments dropped"
  ],
- "grams": 27.396,
+ "grams": 27.45,
  "findings": [],
  "remarks": [],
- "faces": 2300774,
+ "faces": 2174882,
  "size_mm": [
-  27.57,
+  27.41,
   16.44,
-  39.96
+  39.62
  ],
  "stone_plan": {
   "stone_type": "cz",
@@ -27,7 +27,25 @@
      1.2,
      1.2
     ],
-    "count": 3,
+    "count": 2,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     1.1,
+     1.1
+    ],
+    "count": 4,
     "setting": "pave",
     "set": "after casting",
     "why": [
@@ -60,8 +78,8 @@
     "kind": "Cubic zirconia",
     "shape": "round",
     "size_mm": [
-     0.8,
-     0.8
+     0.9,
+     0.9
     ],
     "count": 2,
     "setting": "pave",
@@ -78,10 +96,10 @@
     "kind": "Cubic zirconia",
     "shape": "round",
     "size_mm": [
-     0.9,
-     0.9
+     1.5,
+     1.5
     ],
-    "count": 3,
+    "count": 4,
     "setting": "pave",
     "set": "after casting",
     "why": [
@@ -96,10 +114,28 @@
     "kind": "Cubic zirconia",
     "shape": "round",
     "size_mm": [
-     1.6,
-     1.6
+     1.7,
+     1.7
     ],
-    "count": 3,
+    "count": 2,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     0.8,
+     0.8
+    ],
+    "count": 2,
     "setting": "pave",
     "set": "after casting",
     "why": [
@@ -170,189 +206,1443 @@
   ]
  },
  "files": {
-  "stl": "CB04_ring_US7.04_18Y_v1_mm.stl",
-  "3dm": "CB04.3dm",
-  "pdf": "CB04_spec.pdf",
-  "manifest": "CB04_manifest.json"
+  "stl": "/tmp/claude-0/s/288754337328/scratchpad/w/d15/out/standard/CB04_ring_US7.04_18Y_v1_mm.stl",
+  "3dm": "/tmp/claude-0/s/288754337328/scratchpad/w/d15/out/standard/CB04.3dm",
+  "pdf": "/tmp/claude-0/s/288754337328/scratchpad/w/d15/out/standard/CB04_spec.pdf",
+  "manifest": "/tmp/claude-0/s/288754337328/scratchpad/w/d15/out/standard/CB04_manifest.json"
  },
  "machines": {
   "measures": {
    "wall": {
-    "mm": 0.628,
+    "mm": 0.654,
     "at": [
-     -3.3,
-     -1.32,
-     16.97
+     -2.07,
+     1.01,
+     16.19
     ]
    },
    "wire": {
-    "mm": 0.27,
+    "mm": 0.515,
     "at": [
-     -5.42,
-     4.52,
-     22.58
+     -1.88,
+     1.91,
+     15.02
     ]
    },
    "gap": {
-    "mm": 0.137,
+    "mm": 0.0,
     "at": [
-     -9.77,
-     0.86,
-     20.62
+     -11.39,
+     6.43,
+     14.73
     ]
    },
    "detail": {
-    "mm": 0.124,
+    "mm": 0.173,
     "at": [
-     -5.86,
-     4.49,
-     22.36
+     -6.49,
+     -0.95,
+     20.82
     ]
    },
    "spot": {
-    "mm": 0.082,
+    "mm": 0.096,
     "at": [
-     -4.75,
-     3.21,
-     23.42
+     -9.53,
+     5.82,
+     19.46
     ]
    },
    "size_mm": [
-    27.56,
+    27.41,
     16.44,
-    39.95
+    39.62
+   ],
+   "cut": {
+    "mm": 0.06,
+    "at": [
+     -10.18,
+     4.2,
+     21.6
+    ],
+    "open_deg": 102,
+    "surface_mm": 0.202,
+    "depth_mm": 0.049
+   },
+   "unmeasured_cuts": [
+    {
+     "mm": 0.073,
+     "at": [
+      8.92,
+      -0.24,
+      -6.42
+     ],
+     "open_deg": 128,
+     "surface_mm": 0.143,
+     "depth_mm": 0.034
+    },
+    {
+     "mm": 0.074,
+     "at": [
+      0.16,
+      -7.25,
+      12.69
+     ],
+     "open_deg": 132,
+     "surface_mm": 0.177,
+     "depth_mm": 0.032
+    },
+    {
+     "mm": 0.076,
+     "at": [
+      11.87,
+      -0.73,
+      -0.36
+     ],
+     "open_deg": 136,
+     "surface_mm": 0.24,
+     "depth_mm": 0.03
+    },
+    {
+     "mm": 0.08,
+     "at": [
+      5.24,
+      -2.29,
+      -10.65
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.189,
+     "depth_mm": 0.039
+    },
+    {
+     "mm": 0.081,
+     "at": [
+      -7.22,
+      -6.73,
+      -8.28
+     ],
+     "open_deg": 136,
+     "surface_mm": 0.19,
+     "depth_mm": 0.026
+    },
+    {
+     "mm": 0.082,
+     "at": [
+      -10.77,
+      0.56,
+      8.73
+     ],
+     "open_deg": 150,
+     "surface_mm": 0.142,
+     "depth_mm": 0.022
+    },
+    {
+     "mm": 0.083,
+     "at": [
+      -8.42,
+      -4.14,
+      -7.86
+     ],
+     "open_deg": 125,
+     "surface_mm": 0.139,
+     "depth_mm": 0.037
+    },
+    {
+     "mm": 0.084,
+     "at": [
+      -10.66,
+      1.1,
+      8.82
+     ],
+     "open_deg": 151,
+     "surface_mm": 0.154,
+     "depth_mm": 0.021
+    },
+    {
+     "mm": 0.085,
+     "at": [
+      8.44,
+      -0.29,
+      -6.52
+     ],
+     "open_deg": 143,
+     "surface_mm": 0.184,
+     "depth_mm": 0.028
+    },
+    {
+     "mm": 0.088,
+     "at": [
+      -10.42,
+      -0.71,
+      8.49
+     ],
+     "open_deg": 132,
+     "surface_mm": 0.152,
+     "depth_mm": 0.033
+    },
+    {
+     "mm": 0.088,
+     "at": [
+      -1.58,
+      -4.15,
+      -11.87
+     ],
+     "open_deg": 133,
+     "surface_mm": 0.175,
+     "depth_mm": 0.035
+    },
+    {
+     "mm": 0.092,
+     "at": [
+      -10.41,
+      -3.88,
+      -5.16
+     ],
+     "open_deg": 138,
+     "surface_mm": 0.177,
+     "depth_mm": 0.03
+    },
+    {
+     "mm": 0.092,
+     "at": [
+      -2.18,
+      -6.19,
+      -11.22
+     ],
+     "open_deg": 125,
+     "surface_mm": 0.174,
+     "depth_mm": 0.041
+    },
+    {
+     "mm": 0.092,
+     "at": [
+      -3.14,
+      -6.55,
+      -10.62
+     ],
+     "open_deg": 142,
+     "surface_mm": 0.198,
+     "depth_mm": 0.03
+    },
+    {
+     "mm": 0.092,
+     "at": [
+      3.16,
+      -2.73,
+      -11.43
+     ],
+     "open_deg": 139,
+     "surface_mm": 0.226,
+     "depth_mm": 0.034
+    },
+    {
+     "mm": 0.092,
+     "at": [
+      10.29,
+      2.21,
+      23.88
+     ],
+     "open_deg": 147,
+     "surface_mm": 0.182,
+     "depth_mm": 0.025
+    },
+    {
+     "mm": 0.098,
+     "at": [
+      10.39,
+      0.56,
+      -1.02
+     ],
+     "open_deg": 139,
+     "surface_mm": 0.197,
+     "depth_mm": 0.032
+    },
+    {
+     "mm": 0.099,
+     "at": [
+      9.46,
+      -1.39,
+      7.5
+     ],
+     "open_deg": 128,
+     "surface_mm": 0.196,
+     "depth_mm": 0.042
+    },
+    {
+     "mm": 0.1,
+     "at": [
+      -11.51,
+      -4.19,
+      1.02
+     ],
+     "open_deg": 148,
+     "surface_mm": 0.191,
+     "depth_mm": 0.026
+    },
+    {
+     "mm": 0.1,
+     "at": [
+      -10.1,
+      -3.95,
+      3.6
+     ],
+     "open_deg": 141,
+     "surface_mm": 0.198,
+     "depth_mm": 0.03
+    },
+    {
+     "mm": 0.101,
+     "at": [
+      7.48,
+      -1.09,
+      -8.63
+     ],
+     "open_deg": 143,
+     "surface_mm": 0.166,
+     "depth_mm": 0.031
+    },
+    {
+     "mm": 0.101,
+     "at": [
+      8.32,
+      -1.27,
+      -8.15
+     ],
+     "open_deg": 148,
+     "surface_mm": 0.179,
+     "depth_mm": 0.028
+    },
+    {
+     "mm": 0.102,
+     "at": [
+      -11.39,
+      -4.51,
+      -3.43
+     ],
+     "open_deg": 142,
+     "surface_mm": 0.239,
+     "depth_mm": 0.034
+    },
+    {
+     "mm": 0.102,
+     "at": [
+      1.12,
+      5.24,
+      12.18
+     ],
+     "open_deg": 139,
+     "surface_mm": 0.173,
+     "depth_mm": 0.036
+    },
+    {
+     "mm": 0.103,
+     "at": [
+      -9.89,
+      -3.27,
+      4.74
+     ],
+     "open_deg": 131,
+     "surface_mm": 0.201,
+     "depth_mm": 0.037
+    },
+    {
+     "mm": 0.103,
+     "at": [
+      -3.26,
+      -6.29,
+      12.57
+     ],
+     "open_deg": 139,
+     "surface_mm": 0.198,
+     "depth_mm": 0.032
+    },
+    {
+     "mm": 0.104,
+     "at": [
+      -10.97,
+      -2.13,
+      5.21
+     ],
+     "open_deg": 126,
+     "surface_mm": 0.245,
+     "depth_mm": 0.051
+    },
+    {
+     "mm": 0.105,
+     "at": [
+      -4.64,
+      -6.49,
+      -10.26
+     ],
+     "open_deg": 139,
+     "surface_mm": 0.225,
+     "depth_mm": 0.038
+    },
+    {
+     "mm": 0.105,
+     "at": [
+      11.75,
+      -0.37,
+      -0.06
+     ],
+     "open_deg": 127,
+     "surface_mm": 0.191,
+     "depth_mm": 0.05
+    },
+    {
+     "mm": 0.106,
+     "at": [
+      -11.7,
+      -4.39,
+      -1.42
+     ],
+     "open_deg": 137,
+     "surface_mm": 0.178,
+     "depth_mm": 0.034
+    },
+    {
+     "mm": 0.106,
+     "at": [
+      -10.85,
+      -3.93,
+      -4.2
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.241,
+     "depth_mm": 0.054
+    },
+    {
+     "mm": 0.106,
+     "at": [
+      -3.9,
+      -6.01,
+      12.51
+     ],
+     "open_deg": 131,
+     "surface_mm": 0.201,
+     "depth_mm": 0.035
+    },
+    {
+     "mm": 0.106,
+     "at": [
+      2.98,
+      -7.32,
+      12.22
+     ],
+     "open_deg": 134,
+     "surface_mm": 0.24,
+     "depth_mm": 0.04
+    },
+    {
+     "mm": 0.107,
+     "at": [
+      -11.65,
+      -3.82,
+      -1.26
+     ],
+     "open_deg": 148,
+     "surface_mm": 0.221,
+     "depth_mm": 0.029
+    },
+    {
+     "mm": 0.107,
+     "at": [
+      -10.79,
+      -5.02,
+      1.44
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.22,
+     "depth_mm": 0.053
+    },
+    {
+     "mm": 0.107,
+     "at": [
+      1.36,
+      -2.91,
+      12.09
+     ],
+     "open_deg": 133,
+     "surface_mm": 0.189,
+     "depth_mm": 0.039
+    },
+    {
+     "mm": 0.108,
+     "at": [
+      -10.4,
+      -4.75,
+      -5.4
+     ],
+     "open_deg": 137,
+     "surface_mm": 0.197,
+     "depth_mm": 0.032
+    },
+    {
+     "mm": 0.108,
+     "at": [
+      -10.19,
+      -4.8,
+      2.17
+     ],
+     "open_deg": 141,
+     "surface_mm": 0.187,
+     "depth_mm": 0.032
+    },
+    {
+     "mm": 0.108,
+     "at": [
+      -9.65,
+      -3.56,
+      4.37
+     ],
+     "open_deg": 134,
+     "surface_mm": 0.191,
+     "depth_mm": 0.04
+    },
+    {
+     "mm": 0.108,
+     "at": [
+      8.17,
+      -0.84,
+      6.84
+     ],
+     "open_deg": 136,
+     "surface_mm": 0.241,
+     "depth_mm": 0.043
+    },
+    {
+     "mm": 0.109,
+     "at": [
+      -11.0,
+      -2.8,
+      10.59
+     ],
+     "open_deg": 133,
+     "surface_mm": 0.229,
+     "depth_mm": 0.047
+    },
+    {
+     "mm": 0.109,
+     "at": [
+      -2.84,
+      4.73,
+      12.61
+     ],
+     "open_deg": 148,
+     "surface_mm": 0.177,
+     "depth_mm": 0.029
+    },
+    {
+     "mm": 0.11,
+     "at": [
+      -11.94,
+      0.89,
+      10.32
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.23,
+     "depth_mm": 0.053
+    },
+    {
+     "mm": 0.11,
+     "at": [
+      -11.29,
+      -0.82,
+      4.5
+     ],
+     "open_deg": 125,
+     "surface_mm": 0.221,
+     "depth_mm": 0.051
+    },
+    {
+     "mm": 0.11,
+     "at": [
+      10.04,
+      -2.89,
+      7.01
+     ],
+     "open_deg": 146,
+     "surface_mm": 0.22,
+     "depth_mm": 0.031
+    },
+    {
+     "mm": 0.111,
+     "at": [
+      1.31,
+      -7.1,
+      13.05
+     ],
+     "open_deg": 139,
+     "surface_mm": 0.189,
+     "depth_mm": 0.041
+    },
+    {
+     "mm": 0.111,
+     "at": [
+      8.83,
+      -0.38,
+      5.22
+     ],
+     "open_deg": 145,
+     "surface_mm": 0.186,
+     "depth_mm": 0.028
+    },
+    {
+     "mm": 0.112,
+     "at": [
+      -11.38,
+      -0.88,
+      10.26
+     ],
+     "open_deg": 133,
+     "surface_mm": 0.227,
+     "depth_mm": 0.048
+    },
+    {
+     "mm": 0.112,
+     "at": [
+      11.33,
+      -2.35,
+      3.6
+     ],
+     "open_deg": 146,
+     "surface_mm": 0.185,
+     "depth_mm": 0.029
+    },
+    {
+     "mm": 0.112,
+     "at": [
+      11.51,
+      -2.05,
+      1.68
+     ],
+     "open_deg": 138,
+     "surface_mm": 0.245,
+     "depth_mm": 0.043
+    },
+    {
+     "mm": 0.113,
+     "at": [
+      -9.11,
+      -6.6,
+      -4.49
+     ],
+     "open_deg": 129,
+     "surface_mm": 0.241,
+     "depth_mm": 0.054
+    },
+    {
+     "mm": 0.113,
+     "at": [
+      0.03,
+      -5.95,
+      -11.43
+     ],
+     "open_deg": 148,
+     "surface_mm": 0.202,
+     "depth_mm": 0.024
+    },
+    {
+     "mm": 0.113,
+     "at": [
+      9.82,
+      0.27,
+      2.82
+     ],
+     "open_deg": 131,
+     "surface_mm": 0.249,
+     "depth_mm": 0.049
+    },
+    {
+     "mm": 0.114,
+     "at": [
+      -9.29,
+      -5.81,
+      -1.14
+     ],
+     "open_deg": 149,
+     "surface_mm": 0.23,
+     "depth_mm": 0.031
+    },
+    {
+     "mm": 0.114,
+     "at": [
+      -3.56,
+      -6.57,
+      -9.57
+     ],
+     "open_deg": 147,
+     "surface_mm": 0.248,
+     "depth_mm": 0.032
+    },
+    {
+     "mm": 0.114,
+     "at": [
+      6.3,
+      -1.33,
+      -8.97
+     ],
+     "open_deg": 141,
+     "surface_mm": 0.194,
+     "depth_mm": 0.034
+    },
+    {
+     "mm": 0.115,
+     "at": [
+      -10.13,
+      0.68,
+      8.33
+     ],
+     "open_deg": 134,
+     "surface_mm": 0.248,
+     "depth_mm": 0.047
+    },
+    {
+     "mm": 0.115,
+     "at": [
+      -5.61,
+      -5.33,
+      11.97
+     ],
+     "open_deg": 121,
+     "surface_mm": 0.236,
+     "depth_mm": 0.056
+    },
+    {
+     "mm": 0.115,
+     "at": [
+      -1.05,
+      -2.4,
+      11.67
+     ],
+     "open_deg": 147,
+     "surface_mm": 0.199,
+     "depth_mm": 0.031
+    },
+    {
+     "mm": 0.116,
+     "at": [
+      -11.47,
+      -5.59,
+      -2.46
+     ],
+     "open_deg": 137,
+     "surface_mm": 0.202,
+     "depth_mm": 0.036
+    },
+    {
+     "mm": 0.116,
+     "at": [
+      -11.21,
+      -3.74,
+      2.56
+     ],
+     "open_deg": 134,
+     "surface_mm": 0.201,
+     "depth_mm": 0.036
+    },
+    {
+     "mm": 0.116,
+     "at": [
+      -9.17,
+      -3.51,
+      4.44
+     ],
+     "open_deg": 134,
+     "surface_mm": 0.212,
+     "depth_mm": 0.049
+    },
+    {
+     "mm": 0.116,
+     "at": [
+      0.16,
+      -4.09,
+      13.89
+     ],
+     "open_deg": 142,
+     "surface_mm": 0.215,
+     "depth_mm": 0.04
+    },
+    {
+     "mm": 0.116,
+     "at": [
+      9.37,
+      -0.13,
+      22.41
+     ],
+     "open_deg": 133,
+     "surface_mm": 0.248,
+     "depth_mm": 0.049
+    },
+    {
+     "mm": 0.117,
+     "at": [
+      -11.5,
+      -3.37,
+      -1.38
+     ],
+     "open_deg": 130,
+     "surface_mm": 0.253,
+     "depth_mm": 0.054
+    },
+    {
+     "mm": 0.117,
+     "at": [
+      -1.46,
+      5.6,
+      11.49
+     ],
+     "open_deg": 122,
+     "surface_mm": 0.241,
+     "depth_mm": 0.064
+    },
+    {
+     "mm": 0.117,
+     "at": [
+      7.27,
+      4.29,
+      15.18
+     ],
+     "open_deg": 137,
+     "surface_mm": 0.242,
+     "depth_mm": 0.044
+    },
+    {
+     "mm": 0.117,
+     "at": [
+      8.08,
+      -0.69,
+      5.7
+     ],
+     "open_deg": 125,
+     "surface_mm": 0.269,
+     "depth_mm": 0.061
+    },
+    {
+     "mm": 0.118,
+     "at": [
+      -11.51,
+      5.7,
+      12.07
+     ],
+     "open_deg": 136,
+     "surface_mm": 0.227,
+     "depth_mm": 0.046
+    },
+    {
+     "mm": 0.118,
+     "at": [
+      10.27,
+      0.18,
+      2.93
+     ],
+     "open_deg": 123,
+     "surface_mm": 0.199,
+     "depth_mm": 0.06
+    },
+    {
+     "mm": 0.119,
+     "at": [
+      -4.22,
+      -3.81,
+      -8.94
+     ],
+     "open_deg": 146,
+     "surface_mm": 0.229,
+     "depth_mm": 0.033
+    },
+    {
+     "mm": 0.12,
+     "at": [
+      -10.97,
+      -1.09,
+      1.32
+     ],
+     "open_deg": 141,
+     "surface_mm": 0.233,
+     "depth_mm": 0.041
+    },
+    {
+     "mm": 0.12,
+     "at": [
+      -9.05,
+      1.2,
+      4.14
+     ],
+     "open_deg": 144,
+     "surface_mm": 0.245,
+     "depth_mm": 0.036
+    },
+    {
+     "mm": 0.12,
+     "at": [
+      -2.24,
+      1.25,
+      12.37
+     ],
+     "open_deg": 142,
+     "surface_mm": 0.227,
+     "depth_mm": 0.035
+    },
+    {
+     "mm": 0.121,
+     "at": [
+      -10.79,
+      -2.5,
+      5.1
+     ],
+     "open_deg": 153,
+     "surface_mm": 0.201,
+     "depth_mm": 0.025
+    },
+    {
+     "mm": 0.121,
+     "at": [
+      -10.72,
+      -4.6,
+      2.1
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.243,
+     "depth_mm": 0.064
+    },
+    {
+     "mm": 0.122,
+     "at": [
+      -7.85,
+      3.72,
+      7.98
+     ],
+     "open_deg": 151,
+     "surface_mm": 0.22,
+     "depth_mm": 0.031
+    },
+    {
+     "mm": 0.122,
+     "at": [
+      8.08,
+      -0.13,
+      11.64
+     ],
+     "open_deg": 136,
+     "surface_mm": 0.195,
+     "depth_mm": 0.047
+    },
+    {
+     "mm": 0.123,
+     "at": [
+      -1.46,
+      0.89,
+      12.18
+     ],
+     "open_deg": 133,
+     "surface_mm": 0.233,
+     "depth_mm": 0.053
+    },
+    {
+     "mm": 0.124,
+     "at": [
+      -8.69,
+      1.67,
+      4.74
+     ],
+     "open_deg": 148,
+     "surface_mm": 0.239,
+     "depth_mm": 0.034
+    },
+    {
+     "mm": 0.124,
+     "at": [
+      -4.42,
+      5.32,
+      9.81
+     ],
+     "open_deg": 128,
+     "surface_mm": 0.239,
+     "depth_mm": 0.061
+    },
+    {
+     "mm": 0.127,
+     "at": [
+      -6.02,
+      -1.58,
+      20.28
+     ],
+     "open_deg": 121,
+     "surface_mm": 0.261,
+     "depth_mm": 0.071
+    },
+    {
+     "mm": 0.129,
+     "at": [
+      -11.59,
+      -1.21,
+      3.24
+     ],
+     "open_deg": 143,
+     "surface_mm": 0.261,
+     "depth_mm": 0.041
+    },
+    {
+     "mm": 0.13,
+     "at": [
+      1.84,
+      5.03,
+      11.35
+     ],
+     "open_deg": 128,
+     "surface_mm": 0.268,
+     "depth_mm": 0.063
+    },
+    {
+     "mm": 0.13,
+     "at": [
+      8.75,
+      3.38,
+      14.64
+     ],
+     "open_deg": 133,
+     "surface_mm": 0.242,
+     "depth_mm": 0.056
+    },
+    {
+     "mm": 0.131,
+     "at": [
+      7.45,
+      5.52,
+      12.43
+     ],
+     "open_deg": 142,
+     "surface_mm": 0.273,
+     "depth_mm": 0.043
+    },
+    {
+     "mm": 0.132,
+     "at": [
+      -4.34,
+      -4.06,
+      13.4
+     ],
+     "open_deg": 132,
+     "surface_mm": 0.262,
+     "depth_mm": 0.057
+    },
+    {
+     "mm": 0.132,
+     "at": [
+      1.72,
+      -6.01,
+      13.48
+     ],
+     "open_deg": 140,
+     "surface_mm": 0.242,
+     "depth_mm": 0.046
+    },
+    {
+     "mm": 0.133,
+     "at": [
+      -5.82,
+      4.61,
+      8.55
+     ],
+     "open_deg": 147,
+     "surface_mm": 0.233,
+     "depth_mm": 0.037
+    },
+    {
+     "mm": 0.133,
+     "at": [
+      -1.76,
+      5.47,
+      10.56
+     ],
+     "open_deg": 125,
+     "surface_mm": 0.241,
+     "depth_mm": 0.067
+    },
+    {
+     "mm": 0.134,
+     "at": [
+      -3.59,
+      3.47,
+      8.25
+     ],
+     "open_deg": 147,
+     "surface_mm": 0.247,
+     "depth_mm": 0.04
+    },
+    {
+     "mm": 0.139,
+     "at": [
+      -2.72,
+      0.78,
+      11.28
+     ],
+     "open_deg": 140,
+     "surface_mm": 0.259,
+     "depth_mm": 0.051
+    },
+    {
+     "mm": 0.14,
+     "at": [
+      -9.17,
+      3.42,
+      9.26
+     ],
+     "open_deg": 128,
+     "surface_mm": 0.275,
+     "depth_mm": 0.065
+    },
+    {
+     "mm": 0.14,
+     "at": [
+      -4.88,
+      -6.83,
+      -9.39
+     ],
+     "open_deg": 139,
+     "surface_mm": 0.288,
+     "depth_mm": 0.049
+    },
+    {
+     "mm": 0.144,
+     "at": [
+      -10.6,
+      0.05,
+      6.12
+     ],
+     "open_deg": 129,
+     "surface_mm": 0.266,
+     "depth_mm": 0.06
+    },
+    {
+     "mm": 0.145,
+     "at": [
+      8.83,
+      2.99,
+      15.39
+     ],
+     "open_deg": 127,
+     "surface_mm": 0.301,
+     "depth_mm": 0.072
+    },
+    {
+     "mm": 0.147,
+     "at": [
+      -11.26,
+      -1.54,
+      10.38
+     ],
+     "open_deg": 131,
+     "surface_mm": 0.286,
+     "depth_mm": 0.067
+    },
+    {
+     "mm": 0.148,
+     "at": [
+      -1.83,
+      2.0,
+      24.6
+     ],
+     "open_deg": 126,
+     "surface_mm": 0.344,
+     "depth_mm": 0.075
+    },
+    {
+     "mm": 0.148,
+     "at": [
+      6.01,
+      5.46,
+      14.45
+     ],
+     "open_deg": 132,
+     "surface_mm": 0.281,
+     "depth_mm": 0.061
+    },
+    {
+     "mm": 0.149,
+     "at": [
+      -1.68,
+      -0.43,
+      23.31
+     ],
+     "open_deg": 128,
+     "surface_mm": 0.287,
+     "depth_mm": 0.061
+    },
+    {
+     "mm": 0.15,
+     "at": [
+      5.62,
+      -1.72,
+      -9.93
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.265,
+     "depth_mm": 0.065
+    },
+    {
+     "mm": 0.151,
+     "at": [
+      9.75,
+      0.53,
+      15.78
+     ],
+     "open_deg": 122,
+     "surface_mm": 0.296,
+     "depth_mm": 0.073
+    },
+    {
+     "mm": 0.152,
+     "at": [
+      6.87,
+      -3.19,
+      14.7
+     ],
+     "open_deg": 128,
+     "surface_mm": 0.335,
+     "depth_mm": 0.075
+    },
+    {
+     "mm": 0.152,
+     "at": [
+      9.25,
+      4.29,
+      18.54
+     ],
+     "open_deg": 120,
+     "surface_mm": 0.32,
+     "depth_mm": 0.087
+    },
+    {
+     "mm": 0.153,
+     "at": [
+      -7.52,
+      1.25,
+      4.86
+     ],
+     "open_deg": 152,
+     "surface_mm": 0.277,
+     "depth_mm": 0.038
+    },
+    {
+     "mm": 0.157,
+     "at": [
+      11.11,
+      -0.06,
+      2.02
+     ],
+     "open_deg": 145,
+     "surface_mm": 0.321,
+     "depth_mm": 0.047
+    },
+    {
+     "mm": 0.158,
+     "at": [
+      8.95,
+      2.81,
+      14.95
+     ],
+     "open_deg": 133,
+     "surface_mm": 0.279,
+     "depth_mm": 0.065
+    },
+    {
+     "mm": 0.163,
+     "at": [
+      -7.19,
+      1.73,
+      5.43
+     ],
+     "open_deg": 152,
+     "surface_mm": 0.254,
+     "depth_mm": 0.04
+    },
+    {
+     "mm": 0.164,
+     "at": [
+      -8.69,
+      3.65,
+      9.54
+     ],
+     "open_deg": 127,
+     "surface_mm": 0.308,
+     "depth_mm": 0.079
+    },
+    {
+     "mm": 0.164,
+     "at": [
+      5.83,
+      -3.36,
+      15.54
+     ],
+     "open_deg": 126,
+     "surface_mm": 0.32,
+     "depth_mm": 0.083
+    },
+    {
+     "mm": 0.165,
+     "at": [
+      -9.99,
+      7.3,
+      19.36
+     ],
+     "open_deg": 125,
+     "surface_mm": 0.323,
+     "depth_mm": 0.085
+    },
+    {
+     "mm": 0.167,
+     "at": [
+      -8.21,
+      3.84,
+      9.97
+     ],
+     "open_deg": 130,
+     "surface_mm": 0.305,
+     "depth_mm": 0.067
+    }
    ]
   },
   "printers": {
    "asiga_max_x27": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "gap 0.00 mm at [-11.39, 6.43, 14.73] is under 0.054 mm (2 x the 27 \u00b5m pixel)"
+    ],
     "risks": [
-     "casting: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "casting: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_pro4k": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "gap 0.00 mm at [-11.39, 6.43, 14.73] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+     "V cut 0.06 mm wide at half its depth (0.20 mm at the surface, 102 degrees open) at [-10.18, 4.2, 21.6] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+    ],
     "risks": [
-     "a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.13 mm: a short pin, a tip or a sharp edge",
-     "casting: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.13 mm: a short pin, a tip or a sharp edge",
+     "casting: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "74 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.07 mm wide at half its depth (0.14 mm at the surface, 128 degrees open) at [8.92, -0.24, -6.42]"
     ]
    },
    "formlabs_form4": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "gap 0.00 mm at [-11.39, 6.43, 14.73] is under 0.1 mm (2 x the 50 \u00b5m pixel)",
+     "V cut 0.06 mm wide at half its depth (0.20 mm at the surface, 102 degrees open) at [-10.18, 4.2, 21.6] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
+    ],
     "risks": [
-     "a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.1 mm: a short pin, a tip or a sharp edge",
-     "casting: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "casting: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "11 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.07 mm wide at half its depth (0.14 mm at the surface, 128 degrees open) at [8.92, -0.24, -6.42]"
     ]
    },
    "formlabs_form3": {
     "answer": "no",
     "why": [
-     "wire 0.27 mm at [-5.42, 4.52, 22.58] is under 0.3 mm (Formlabs filigree figure, Castable Wax)",
-     "gap 0.14 mm at [-9.77, 0.86, 20.62] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
-     "detail 0.12 mm at [-5.86, 4.49, 22.36] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+     "gap 0.00 mm at [-11.39, 6.43, 14.73] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+     "V cut 0.06 mm wide at half its depth (0.20 mm at the surface, 102 degrees open) at [-10.18, 4.2, 21.6] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
     ],
     "risks": [
-     "a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.3 mm: a short pin, a tip or a sharp edge",
-     "casting: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.3 mm: a short pin, a tip or a sharp edge",
+     "casting: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "107 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.07 mm wide at half its depth (0.14 mm at the surface, 128 degrees open) at [8.92, -0.24, -6.42]"
     ]
    },
    "dws_xfab": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "gap 0.00 mm at [-11.39, 6.43, 14.73] is under 0.04 mm (2 x the 20 \u00b5m pixel)"
+    ],
     "risks": [
-     "casting: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "casting: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "solidscape_s300": {
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wire 0.27 mm at [-5.42, 4.52, 22.58] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "mjp_2500w": {
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wire 0.27 mm at [-5.42, 4.52, 22.58] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_max2_62": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "gap 0.00 mm at [-11.39, 6.43, 14.73] is under 0.124 mm (2 x the 62 \u00b5m pixel)",
+     "V cut 0.06 mm wide at half its depth (0.20 mm at the surface, 102 degrees open) at [-10.18, 4.2, 21.6] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+    ],
     "risks": [
-     "a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.124 mm: a short pin, a tip or a sharp edge",
-     "casting: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.124 mm: a short pin, a tip or a sharp edge",
+     "casting: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "53 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.07 mm wide at half its depth (0.14 mm at the surface, 128 degrees open) at [8.92, -0.24, -6.42]"
     ]
    },
    "b9_core_xl": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "gap 0.00 mm at [-11.39, 6.43, 14.73] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+     "V cut 0.06 mm wide at half its depth (0.20 mm at the surface, 102 degrees open) at [-10.18, 4.2, 21.6] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+    ],
     "risks": [
-     "a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.13 mm: a short pin, a tip or a sharp edge",
-     "casting: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "casting: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.13 mm: a short pin, a tip or a sharp edge",
+     "casting: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "74 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.07 mm wide at half its depth (0.14 mm at the surface, 128 degrees open) at [8.92, -0.24, -6.42]"
     ]
    },
    "flashforge_wj530": {
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wire 0.27 mm at [-5.42, 4.52, 22.58] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
      "no maker figure for the smallest wire",
      "no maker figure for the smallest gap",
-     "no maker figure for the smallest detail"
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    }
   },
@@ -361,17 +1651,14 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge"
     ]
    },
    "wax": {
-    "answer": "no",
-    "why": [
-     "wire 0.27 mm at [-5.42, 4.52, 22.58] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
-    ],
+    "answer": "yes",
+    "why": [],
     "risks": [
-     "a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ]
    }
   },
@@ -380,9 +1667,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "resin pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge",
+     "wax pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -394,9 +1680,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "resin pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge",
+     "wax pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -408,9 +1693,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "resin pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge",
+     "wax pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -422,9 +1706,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "resin pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge",
+     "wax pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "flask size not fully published",
@@ -437,9 +1720,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "resin pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge",
+     "wax pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -451,9 +1733,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "resin pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge",
+     "wax pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "flask size not fully published",
@@ -466,9 +1747,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "resin pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge",
+     "wax pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -480,9 +1760,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "resin pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge",
+     "wax pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -494,9 +1773,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "resin pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge",
+     "wax pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -508,9 +1786,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "fills only from resin patterns",
-     "resin pattern: wire 0.27 mm at [-5.42, 4.52, 22.58]: inside the 0.2-0.3 mm range where the fill depends on the thin area",
-     "resin pattern: a small spot 0.08 mm at [-4.75, 3.21, 23.42] is under 0.2 mm: a short pin, a tip or a sharp edge"
+     "resin pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.2 mm: a short pin, a tip or a sharp edge",
+     "wax pattern: a small spot 0.10 mm at [-9.53, 5.82, 19.46] is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -522,19 +1799,54 @@
  },
  "judged": {
   "card": "agent/JUDGE.md",
-  "date": null,
-  "round": null,
+  "date": "2026-12-22",
+  "round": 3,
   "yes": 0,
   "of": 3,
   "same_piece": false,
   "wrong": [
-   "upper forehead plate (WRONG, main): 3 of 3 readers",
-   "lower plate (WRONG, main): 3 of 3 readers",
-   "lower mane (WRONG, main): 1 of 3 readers"
+   [
+    "manes of both lions (WRONG, main)",
+    "band surface texture (WRONG, main)"
+   ],
+   [
+    "upper head mane (WRONG, main)",
+    "shank surface texture (WRONG, main)"
+   ],
+   [
+    "manes of both heads (WRONG, main)",
+    "band surface texture (WRONG, main)"
+   ]
   ],
   "weak": [
-   "manes' groove depth",
-   "shank bark texture"
+   [
+    "upper lion head and face (WEAK, main)",
+    "lower lion head (WEAK, main)",
+    "upper forehead diamond plate (WEAK, main)",
+    "lower forehead diamond plate (WEAK, main)",
+    "whisker lines on the muzzles (WEAK, minor)"
+   ],
+   [
+    "lower lion head form (WEAK, main)",
+    "whisker pads and mouth of the upper head (WEAK, minor)",
+    "visible eye of the lower head (WEAK, minor)",
+    "diamond blaze on the upper head (WEAK, main)",
+    "diamond blaze on the lower head (WEAK, main)",
+    "lower head mane ruff (WEAK, main)"
+   ],
+   [
+    "lower lion head form (WEAK, main)",
+    "upper head diamond blaze (white metal) (WEAK, main)",
+    "lower head diamond blaze (white metal) (WEAK, main)",
+    "lower head emerald eye (WEAK, minor)",
+    "upper muzzle, whiskers and open mouth (WEAK, minor)",
+    "band form and diagonal wrapping grooves (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "Re-cut the manes of both lions as long, raised, pointed locks in overlapping layers with deep continuous grooves, replacing the scattered shallow nicks (then give the band the same continuous fine hatching).",
+   "re-cut the textures as dense, deep, continuous grooves, starting with the shank strands (no pits or short dashes) and carrying the same treatment into the upper mane locks.",
+   "recut both manes as raised, layered pointed locks with long, deep, continuous V-grooves as in the photo, replacing the shallow scratches and pits; then give the band the same continuous fine line texture."
   ]
  }
 }

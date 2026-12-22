@@ -73,3 +73,7 @@ into the clay, so every seat has metal beside and behind it (17 stones, no casta
 **21:03 UTC:** nothing new judged. Running: CB04 full sign-off of the rebuilt-plate build, then CB23's; the mane and band
 re-carving (CB04); the depth-of-field work (its newest edits are not on this branch yet). From the coordinator: record each
 card verdict with `bench.judging.record`; done = card pass and a castable lightweight version, or the tool's reason.
+
+**21:05 UTC:** the rebuilt-plate build (third card reading) is signed off: castable, 27.45 g cast, printers and casters
+say yes. Verdict recorded in sign_off.json: 0 of 3 (round 3). That sign-off and verdict are of this build, not of the
+re-carved one that is still running. Lightweight: not run for this build.
