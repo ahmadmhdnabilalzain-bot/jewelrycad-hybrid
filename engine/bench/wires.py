@@ -124,6 +124,11 @@ def solid(chart, wires, base=None, fillet: float = 0.12, step: float = 0.05) -> 
 
 
 def surface(field: np.ndarray, lo, step: float, names=()) -> trimesh.Trimesh:
+    """The skin of a distance field as ONE closed body, or it raises."""
+    return one_body(skin(field, lo, step), names)
+
+
+def skin(field: np.ndarray, lo, step: float) -> trimesh.Trimesh:
     """The closed skin where a distance field is zero; `lo` is the place of its first grid point."""
     from skimage.measure import marching_cubes
     tiny = 1e-3 * step
@@ -132,7 +137,7 @@ def surface(field: np.ndarray, lo, step: float, names=()) -> trimesh.Trimesh:
     m = trimesh.Trimesh(v + lo, f[:, ::-1], process=False)
     if m.volume < 0:
         m.invert()
-    return one_body(m, names)
+    return m
 
 
 def one_body(m: trimesh.Trimesh, names=()) -> trimesh.Trimesh:
