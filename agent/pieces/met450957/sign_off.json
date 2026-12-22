@@ -1316,10 +1316,64 @@
  },
  "lightweight_reason": null,
  "judged": {
-  "by": "card agent/JUDGE.md, 3 fresh readers, round 2",
-  "same_piece": false,
+  "card": "agent/JUDGE.md",
+  "date": "2026-12-22",
+  "round": 2,
   "yes": 0,
   "of": 3,
-  "worst": "face scrollwork unreadable (2 of 3 readers name it first); shoulder beasts read as thin hoops with loose balls"
+  "same_piece": false,
+  "wrong": [
+   [
+    "shoulder beasts and scrolls (WRONG, main)",
+    "engraved scrollwork on the face (WRONG, main)",
+    "pierced ground between the interlace (WRONG, main)",
+    "boss at the middle of the top edge (WRONG, minor)",
+    "tab at the middle of the bottom edge (EXTRA, minor)",
+    "band seen behind the head (WRONG, minor)"
+   ],
+   [
+    "engraved scrollwork on the hexagon face (WRONG, main)",
+    "quatrefoil frame around the openwork (WRONG, main)",
+    "piercings around the knot (WRONG, minor)",
+    "six corner knobs (WRONG, main)",
+    "boss at the middle of the bottom edge (EXTRA, minor)",
+    "sculpted beast shoulders (WRONG, main)",
+    "band arc above the head (EXTRA, minor)"
+   ],
+   [
+    "engraved scrollwork on the face (WRONG, main)",
+    "shoulder sculptures upper left and right (WRONG, main)",
+    "side sculptures left and right (WRONG, main)",
+    "corner knobs of the hexagon (WRONG, main)",
+    "lobed quatrefoil frame (WRONG, main)",
+    "stud at the middle of the bottom edge (EXTRA, minor)",
+    "ring band seen behind the head (WRONG, minor)"
+   ]
+  ],
+  "weak": [
+   [
+    "six corner knobs (WEAK, main)",
+    "quatrefoil frame (WEAK, main)",
+    "central interlace (WEAK, main)",
+    "notched border along the hexagon edges (WEAK, minor)"
+   ],
+   [
+    "hexagonal head outline (WEAK, main)",
+    "central openwork knot (WEAK, main)",
+    "boss at the middle of the top edge (WEAK, minor)",
+    "nicked border (WEAK, minor)"
+   ],
+   [
+    "central openwork knot (WEAK, main)",
+    "pierced holes around the knot (WEAK, minor)",
+    "notched border along the hex rim (WEAK, minor)",
+    "stud at the middle of the top edge (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "the engraved scrollwork on the face: rebuild the S-scrolls in every field as bold raised relief with clear curls.",
+   "rebuild the shoulders as large continuous carved beasts with curled upper tips; then smooth corner knobs and deep bold scrollwork.",
+   "the face engraving: bold deep curling foliate scrolls, and a narrower, softer quatrefoil frame."
+  ]
  }
 }
