@@ -33,6 +33,15 @@ def test_open_shank_keeps_its_finger_size():
     assert P.request_for(spec, 17.3, None, 18).finger_hole.id_mm == 17.3
 
 
+def test_verify_reads_the_general_body_step():
+    """Without this the delivery check does not know the pair count or how the general body's stones are cast."""
+    import verify
+    report = {"steps": [{"step": "cad_build", "status": "failed", "report": "PlanGap: x"},
+                        {"step": "general_body", "report": {"cast_bodies": 2, "stone_rows": [{"cast_in_place": True}]}}]}
+    view = verify.JobView(Path("."), report=report)
+    assert verify.cast_bodies(view) == 2 and verify.stones_cast_in_place(view) is True
+
+
 def test_takeover_only_on_a_named_gap():
     gap = [{"step": "cad_intent", "report": {}}, {"step": "cad_build", "report": "PlanGap: no builder"}]
     crash = [{"step": "cad_build", "report": "BuildCrash: the CAD kernel crashed"}]

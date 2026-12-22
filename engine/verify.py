@@ -223,7 +223,7 @@ def read_stones(v: JobView):
             for g in groups]
 
 
-BODY_STEPS = ('findings', 'cad_build')  # the steps that build the castings and declare how many there are
+BODY_STEPS = ('findings', 'cad_build', 'general_body')  # the steps that build the castings and declare how many there are
 
 
 def cast_bodies(v: JobView) -> int | None:
@@ -252,7 +252,8 @@ def expected_delivery(v: JobView):
 def stones_cast_in_place(v: JobView) -> bool | None:
     """Whether the job says it casts any stone with the metal, from the rows of the stones it placed: the seats step's
     or, for a CAD piece, the build's. None: it did not say (stone_options only answers what the policy would allow)."""
-    rows = (v.step_report('seats') or {}).get('stones') or (v.step_report('cad_build') or {}).get('stone_rows')
+    rows = (v.step_report('seats') or {}).get('stones') or next(
+        (r['stone_rows'] for r in map(v.step_report, BODY_STEPS) if r and r.get('stone_rows')), None)
     return any(r.get('cast_in_place') for r in rows) if rows else None
 
 
