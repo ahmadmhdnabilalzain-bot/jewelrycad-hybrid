@@ -81,17 +81,24 @@ Mistakes already made:
   inside the gold look the same as cloth.
 - **`belly` gives each lock its own roundness.** Heights at the seams decide which lock lies over which; one photo does not
   tell them, so write them down as decisions.
-- **`scales` reads a hundred petals or leaves**: place, size and direction from the photo, a clean dome as form. Clicked
-  flower hearts turn the petals round them into flowers. Never carve the photo's brightness itself: that is noise in gold.
+- **Petals and flowers: `bench.petal_field`, each one placed as a form.** Reading them off the photo's light and dark
+  (`scales`) gave loose round pebbles, and three of three readers refused the piece for that alone. What reads as a flower:
+  pointed ovals (half width .30 of the length) round a small sunk heart, clicked on the photo with the way each petal
+  points. A few whole flowers lie a layer higher than the rest. Curls: `rows` along the traced middle, half width .235.
+- **Judge relief on the matt view, not on the coloured one.** A painted flower can look right while its form is a pebble.
+- **A face:** a thin-plate skin through about a hundred height points, then only the few features that have an edge (lid,
+  nostril, lips, brow folds). Lay a pixel grid over the enlarged photo first; guessed places were off by 10 px and more.
+- **Enamel that runs:** one body with a colour at every vertex, named `enamel_painted`. Nine tones in nine bodies show steps.
 - **Even wall:** `under` measures it square to the skin. A back that is only "front minus 0.6" is too thin on slopes.
-- **Ring beside the centre of mass:** the wall may grow towards the ring's side. `pendant.tilt` turns the whole casting about
-  the ring's crest; a ring that is loose in a hook lets the body turn about the hook instead, which hangs further off. Work
-  that angle out yourself and report it.
+- **Ring beside the centre of mass:** let the wall grow towards the ring's side, late and steep (thin for most of the way,
+  thick at the far end): that moves the centre further per gram than an even slope. `pendant.tilt` turns the whole casting
+  about the ring's crest; a ring that is loose in a hook lets the body turn about the hook instead, which hangs further off.
+  Work that angle out yourself (the wire rests at the highest place its centre can reach in the opening) and report it.
 - **Bail of a leaning ring:** give the point under the ring's crest, not its middle, or the chain is tested against its flank.
 - **A loose ring cast in place:** scan its clearance to every body (0.3 mm or more) before the long run. A squarer oval clears
   more than an ellipse of the same size.
 - **Enamel over relief:** lower the gold by the cell depth, divided by the slope, and let `tiles` fill between the two maps,
-  one body per tone. Cells of 0.25 mm are encrusted enamel, not champleve: say that a test firing comes first.
+  one body. Cells of 0.25 mm are encrusted enamel, not champleve: say that a test firing comes first.
 - **Lightweight version** is the same build with a thinner wall: `versions.two_versions(piece, out, lighter=...)`.
 - **No switch in a height map.** A rim that was turned off inside a circle round an opening left a 0.14 mm fin on the circle;
   the machines table refused the light version. Measure the distance with that opening filled instead.

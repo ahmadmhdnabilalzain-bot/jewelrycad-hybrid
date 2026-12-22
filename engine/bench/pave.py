@@ -948,11 +948,11 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     grains: True sets a raised grain on every bare spot left between the stones, clear of them, where the photo shows the
     ground all beaded; 'round' packs small ones round every stone, biting its edge, and on over the whole field, where the
     photo shows no bare gold at all and stones with nibbled outlines.
+    gap_mm: girdle to girdle; 0.07 where the photo's stones nearly touch and little gold shows between them.
     normal_mm: radius of the skin a seat is squared to; None: about one stone, which bridges a sculpted clay's noise. On
     exact faces inside raised frames give 0.45, so that the frame's step does not tilt the stones.
     leave_out: a stone that fewer than BEADS hold on the finished metal (a wall of the form took a bead's place) is not
-    set, and the report counts it in `left_out_unheld`; False reports it as a problem.
-    gap_mm: girdle to girdle; 0.07 where the photo's stones nearly touch and little gold shows between them."""
+    set, and the report counts it in `left_out_unheld`; False reports it as a problem."""
     if not GAP_RANGE_MM[0] <= gap_mm <= GAP_RANGE_MM[1]:
         raise ValueError(f'gap_mm={gap_mm}: stones on a sculpted skin stand {GAP_RANGE_MM[0]} to {GAP_RANGE_MM[1]} mm apart')
     if grains not in (False, True, 'round'):

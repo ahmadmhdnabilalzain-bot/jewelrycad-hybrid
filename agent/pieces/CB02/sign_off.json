@@ -542,5 +542,13 @@
   }
  },
  "stones": 185,
- "pave_crevices_under_0.13_mm": 7
+ "pave_crevices_under_0.13_mm": 7,
+ "same_piece": false,
+ "judged": {
+  "by": "agent/JUDGE.md card, 3 fresh readers, by hand",
+  "same_piece": false,
+  "yes": 0,
+  "of": 3,
+  "worst": "pave (fewer, larger stones in loose clusters, wide bare margins) and head (hard pyramid, not a blunt domed head); scales lack waisted sides"
+ }
 }
