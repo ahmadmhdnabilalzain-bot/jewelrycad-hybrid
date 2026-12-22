@@ -70,6 +70,7 @@ BBOX_MM = 0.01
 CLAIM_REL, CLAIM_G = 0.01, 0.02     # the quoted grams are rounded to 0.01 g
 INTENT_REL = 0.15           # delivered volume against the builder's intent (JUDGE-19)
 GEM_BBOX_MM = 0.05          # a gem in the 3DM against its place in the manifest (a round gem's B-Rep is exact)
+GEM_SAMPLES = 129           # points each way on a gem's surface for its box: within 4 um of the exact one
 HEAD_HALF_DEG = 35.0        # the sector under the head: the band may narrow there
 HEAD_BAND = {'warn': 0.90, 'fail': 0.60}      # CONVENTIONS §2: 0.9 under the head; openwork rails 0.6
 RAIL_BAND = {'warn': 0.60, 'fail': 0.51}      # CONVENTIONS §2: openwork rails 0.6; less castability.PROVEN_MARGIN
@@ -209,10 +210,24 @@ def read_3dm(path) -> ThreeDM:
         if layer == 'Metal':
             metal.append(_from_rhino(o.Geometry))
         elif layer == 'Stones':
-            b = o.Geometry.GetTightBoundingBox()  # the plain one holds a tilted B-Rep's control points, off the gem
-            gems.append(np.array([[b.Min.X, b.Min.Y, b.Min.Z], [b.Max.X, b.Max.Y, b.Max.Z]]))
+            gems.append(_gem_box(o.Geometry))
     whole = None if not metal else metal[0] if len(metal) == 1 else trimesh.util.concatenate(metal)
     return ThreeDM(None if whole is None else E.snap_weld(whole, drop=False), gems)
+
+
+def _gem_box(g) -> np.ndarray:
+    """(min, max) of a gem in the 3DM. A B-Rep is measured on its surfaces: rhino3dm's bounding boxes, the tight one
+    too, hold a tilted surface of revolution up to 0.18 mm too wide."""
+    import rhino3dm
+    if not isinstance(g, rhino3dm.Brep):
+        b = g.GetTightBoundingBox()
+        return np.array([[b.Min.X, b.Min.Y, b.Min.Z], [b.Max.X, b.Max.Y, b.Max.Z]])
+    points = []
+    for face in g.Faces:
+        surface = face.UnderlyingSurface()
+        u, v = (np.linspace(d.T0, d.T1, GEM_SAMPLES) for d in (surface.Domain(0), surface.Domain(1)))
+        points += [(p.X, p.Y, p.Z) for p in (surface.PointAt(float(a), float(c)) for a in u for c in v)]
+    return np.array([np.min(points, axis=0), np.max(points, axis=0)])
 
 
 def _from_rhino(g) -> trimesh.Trimesh:
