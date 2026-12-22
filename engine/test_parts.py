@@ -227,6 +227,24 @@ CB16 = {"size_mm_est": 20.0, "width_mm": 20.0}  # its segment.scale: 20 mm wide;
 CB17 = {"size_mm_est": 14.0, "width_mm": 13.6}
 
 
+def test_drop_stones_sit_in_their_seats():
+    """Every stone of a drop passes the delivered file's seat check (final_check: held all round, not sunk, culet
+    free); a cut with no seat is refused, never sunk into solid metal."""
+    import final_check as FC
+    for shape, length, karat in (("round", 1.5, 18), ("round", 2.4, 22), ("pear", 3.0, 18), ("pear", 6.0, 14),
+                                 ("marquise", 4.0, 18), ("oval", 5.0, 18), ("cushion", 4.0, 18),
+                                 ("emerald", 5.0, 18), ("cabochon", 4.0, 18)):
+        part = PT.drop(shape, length, karat=karat)
+        bad = [x for x in FC._seated(S.manifold_to_trimesh(part.man), part.stones) if x.status != FC.PASS]
+        assert not bad and len(PT.solid_bodies(part.man)) == 1, (shape, length, karat, [x.line() for x in bad])
+    try:
+        PT.drop("trillion", 4.0)
+    except ValueError as e:
+        assert "trillion" in str(e) and "4" in str(e), e
+    else:
+        raise AssertionError("a trillion drop was built with no seat")
+
+
 def test_recorded_pair():
     """CB17's recorded reading: 11 parts per earring, 22 bodies, every stone in its own laid-out casting."""
     spec = recorded_spec('CB17', **CB17)
@@ -384,7 +402,8 @@ def _assert_delivery_expects_the_joints_bodies(report: dict, job_dir: Path, stl:
     assert report['output']['solid'], report['output'].get('stl_integrity')
     view = V.JobView(job_dir)
     assert V.cast_bodies(view) == want, V.cast_bodies(view)
-    # check_stone_seats is not asserted: stones.seated still fails on the drops' bezels (see the pull request)
+    seated = [x for x in view.final_gate.group('stone_seats') if x.name == 'stones.seated']
+    assert seated and all(x.status == FC.PASS for x in seated), [x.line() for x in seated]
     status, reason, _ = V.check_watertight(view)
     assert status in (V.PASS, V.WARN), (status, reason)
     manifest = json.loads(view.file('manifest').read_text())
@@ -444,6 +463,7 @@ def main():
     test_bottom_eyes_on_a_round_part()
     test_finding_when_the_graph_has_none()
     test_drop_stones_leave_the_head_reading()
+    test_drop_stones_sit_in_their_seats()
     test_recorded_pair()
     test_customer_job()
     test_open_back()
