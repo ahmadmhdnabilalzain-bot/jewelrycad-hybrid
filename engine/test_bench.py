@@ -175,6 +175,7 @@ def test_sign_off_passes_a_sound_ring_and_stops_a_thin_or_wrong_one():
     with tempfile.TemporaryDirectory() as d:
         good = checklist.sign_off(metal, gems, order, f'{d}/good')
         assert good['castable'], good['failing']
+        assert good['stone_plan']['stone_type'] == 'cz' and not good['stone_plan']['problems'], good['stone_plan']
         assert '18R' in good['files']['stl'], good['files']['stl']
         small = checklist.sign_off(metal, gems, checklist.Order('ring', inner_diameter_mm=18.2), f'{d}/size')
         assert not small['castable'] and any('ring.size' in f for f in small['failing']), small['failing']
