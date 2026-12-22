@@ -854,7 +854,63 @@
  },
  "judged": {
   "same_piece": false,
-  "worst_difference": "The face and hair are a hard narrow mask under a tight cap, not a soft tilted face with thick locks flowing over the raised arm.",
-  "by": "by hand, not the product's judge"
+  "yes": 0,
+  "of": 3,
+  "wrong": [
+   [
+    "Mermaid's face (WRONG, main)",
+    "Ground behind the letters, right half (WRONG, main)"
+   ],
+   [
+    "Mermaid's face (upper left) (WRONG, main)",
+    "Mermaid's hair (WRONG, minor)",
+    "Ground behind the letters (centre to right) (WRONG, main)",
+    "Central rock or coral-like form (between the arm and the lower letters) (WRONG, minor)"
+   ],
+   [
+    "Mermaid's face (WRONG, main)",
+    "Ground behind the letters (centre to right) (WRONG, main)",
+    "Smooth branching form at centre bottom (between arm and B) (WRONG, minor)"
+   ]
+  ],
+  "weak": [
+   [
+    "Mermaid's hair (WEAK, main)",
+    "Mermaid's torso and arms (WEAK, main)",
+    "Mermaid's hand at the shell (WEAK, minor)",
+    "Scaled fish tail, lower left (WEAK, main)",
+    "Three applied letters (E, middle letter, K) running diagonally down the right half (WEAK, main)",
+    "Open shell or mouth-like form, upper right (WEAK, main)",
+    "Fine lined ground around the mermaid (WEAK, minor)",
+    "Smooth ragged patch and branching ridges, bottom centre (WEAK, minor)",
+    "Net or fin ridges at the right and left edges (WEAK, minor)"
+   ],
+   [
+    "Mermaid's torso and arms (WEAK, main)",
+    "Scaled fish tail (lower left edge) (WEAK, main)",
+    "Tail end (bottom left, under the shell) (WEAK, minor)",
+    "Three applied letters running diagonally on the right (E, a D/B-like letter with an angled bracket, K) (WEAK, main)",
+    "Large open shell or mouth-like form (upper right) (WEAK, minor)",
+    "Net or web lines (lower right, behind and below the K) (WEAK, minor)",
+    "Ribbed ground around the mermaid (between torso and arm, and behind the shell) (WEAK, minor)",
+    "Fin or wave ridges on the left and right shoulders (WEAK, minor)"
+   ],
+   [
+    "Mermaid's body and arms (left half) (WEAK, main)",
+    "Mermaid's hair (WEAK, main)",
+    "Scaled fish tail (lower left edge) (WEAK, main)",
+    "Raised letters E, B, K (diagonal, right half) (WEAK, main)",
+    "Lined ground on the left and centre (around the torso, between arm and body, around the shell) (WEAK, minor)",
+    "Open shell / toothed oval motif (upper right) (WEAK, main)",
+    "Net or fin ribs at right and lower right (WEAK, minor)",
+    "Fin or wave lines on the left edge (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "the mermaid's face: remodel it as a soft, rounded, natural face with small, half-closed sunken eyes, full cheeks and lips and a rounded chin, with hair falling over the right eye, in place of the flat angular mask with outlined eyes.",
+   "the ground behind the three letters: remove the smooth black flat panel and its hard border, and carry the fine horizontal ribbing and rough modelled metal texture through between the letters, with the web strands running continuously over it to the right edge. The mermaid's face comes next.",
+   "The ground behind the letters E, B, K: remove the smooth, black, sunken, hard-bordered panel and carry the fine horizontal line-textured metal ground through behind the letters and ribs, level with the rest of the plate. Next, remodel the mermaid's face softer and rounder."
+  ],
+  "by": "agent/JUDGE.md, three fresh readers, run by hand"
  }
 }

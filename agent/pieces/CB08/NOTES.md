@@ -11,3 +11,4 @@
 - The photo's dark recesses are patina: order the ground oxidised; in plain polish the letters read much weaker.
 - Judges: first and second round NOT the same piece (initials; then initials flat and sunk, face smeared, net broken); third round not judged yet. Build script, traces, STL, 3DM and pictures stay outside the repo.
 - Third round, independent judge: NOT the same piece (face and hair; ornament, net, ground and initials also differ); outline and small crescent judged same.
+- Third round re-read on the workshop card (agent/JUDGE.md), three fresh readers: not the same piece. Main elements named wrong by all three: the mermaid's face, and the ground behind the letters (smooth black sunk panel instead of lined, worked ground). Minor: the central rock-like patch, the hair (one reader). Earlier yes/no verdicts no longer count.
