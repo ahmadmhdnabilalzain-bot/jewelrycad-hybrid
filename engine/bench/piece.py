@@ -1,0 +1,70 @@
+"""The contract between a hand-built piece and the exam (analysis/proof_plan/20_agent.md, tools/bench_exam.py).
+
+agent/pieces/<id>/build.py defines
+
+    def build(photo: Path) -> Piece
+
+from the photo alone: it writes nothing, renders nothing and reads no file of its own apart from the photo and code.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+
+import numpy as np
+import trimesh
+
+import export
+import final_check
+
+from .camera import Camera
+from .checklist import Order
+
+
+@dataclass(frozen=True)
+class Piece:
+    metal: trimesh.Trimesh                  # the finished casting(s), finger hole and seats cut, no stones in it
+    stones: list[export.Stone]
+    order: Order                            # order.design is the piece's id
+    camera: Camera                          # the camera every comparison with the photo used
+    # counted on the PHOTO, never taken from `stones`: [final_check.ReadStones(role, shape, count, size)], [] for none
+    photo_stones: list[final_check.ReadStones]
+    findings: tuple = ()                    # bought parts in place, (name, trimesh): 3DM only, never in the STL
+    assembly: object = None                 # a bracelet's linked bodies (cad.bracelets.model.Piece); metal = its parts
+    # how each casting lies in the photo when that is not how it is delivered (a pair of earrings, a chain laid down):
+    # one 4x4 per separate casting, castings counted by their middle along X, then Y. () = as delivered
+    poses: tuple = ()
+
+
+def _castings(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:
+    return sorted(metal.split(only_watertight=False), key=lambda m: tuple(m.bounds.mean(0).round(3)))
+
+
+def as_photographed(piece: Piece) -> Piece:
+    """The delivered castings moved to where the photo shows them; each stone and bought part goes with its casting.
+    Only moved, turned or scaled as a whole: a picture never shows another shape than the file's."""
+    if not piece.poses:
+        return piece
+    castings, poses = _castings(piece.metal), [np.asarray(p, float) for p in piece.poses]
+    if len(castings) != len(poses):
+        raise ValueError(f'{len(poses)} poses for {len(castings)} castings')
+    for p in poses:
+        r = p[:3, :3] if p.shape == (4, 4) else np.zeros((3, 3))
+        k = np.cbrt(np.linalg.det(r))
+        if not (k > 0 and np.allclose(r @ r.T, k * k * np.eye(3), atol=1e-3 * k * k) and np.allclose(p[3], (0, 0, 0, 1))):
+            raise ValueError('a pose may only move, turn and scale a casting as a whole')
+
+    def owner(points) -> np.ndarray:
+        """The casting whose box is nearest."""
+        at = np.atleast_2d(points).mean(0)
+        gap = [np.linalg.norm(np.maximum(0, np.maximum(c.bounds[0] - at, at - c.bounds[1]))) for c in castings]
+        return poses[int(np.argmin(gap))]
+
+    def stone(s: export.Stone) -> export.Stone:
+        m = owner(s.position)
+        r, k = m[:3, :3], np.cbrt(np.linalg.det(m[:3, :3]))
+        return replace(s, position=tuple(r @ s.position + m[:3, 3]), direction=tuple(r @ s.direction / k),
+                       x_axis=None if s.x_axis is None else tuple(r @ s.x_axis / k),
+                       size_mm=tuple(float(v) * k for v in np.atleast_1d(s.size_mm)))
+    return replace(piece, poses=(), stones=[stone(s) for s in piece.stones],
+                   metal=trimesh.util.concatenate([c.copy().apply_transform(p) for c, p in zip(castings, poses)]),
+                   findings=tuple((n, f.copy().apply_transform(owner(f.vertices))) for n, f in piece.findings))

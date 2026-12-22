@@ -110,10 +110,12 @@ def test_a_tilted_round_gem_is_found_in_its_3dm():
 
 
 def test_the_casting_answer_of_a_cad_job_is_yes_or_no():
-    for policy, want in (("all", True), ("some", True), ("none", False), (None, None)):
-        report = {"cast_in_place": policy}
-        view = SimpleNamespace(step_report=lambda name: report if name == "stone_options" else None)
-        assert verify.stones_cast_in_place(view) is want, (policy, want)
+    """It is read from the stones the CAD build placed, not from what the policy would allow."""
+    for rows, want in (([{"cast_in_place": True}, {"cast_in_place": False}], True), ([{"cast_in_place": False}], False),
+                       ([], None), (None, None)):
+        report = {"stone_rows": rows}
+        view = SimpleNamespace(step_report=lambda name: report if name == "cad_build" else None)
+        assert verify.stones_cast_in_place(view) is want, (rows, want)
 
 
 def band(perimeter, opening_deg=0.0):

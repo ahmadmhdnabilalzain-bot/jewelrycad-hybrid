@@ -1,0 +1,26 @@
+# Heads: clusters, grilles and what sits under them
+
+Read with `wires.md`. Exact CAD for prongs and seats comes from `engine/seats.py`; this page is about reading a head.
+
+## A flower of rounds (1 + 6)
+Read the seven stone centres and call `bench/cluster.fit_flower(cam, centre_px, petal_px)`. It gives the place, pitch,
+turn and how far the middle stone stands above the six. Do not assume one plane: on rg193 the flat fit was out by
+22 px, the flat fit with a free height by 8 px, and with the raised middle by 2 px.
+
+`seats.cluster_head` at its default 50 degree cone leaves a sliver of metal along each pavilion (the cone matches the
+pavilion and the faceting does the rest), and the gate fails the culets. `cone_half_angle_deg=47` clears them.
+
+`export.Stone` places a stone by its girdle's middle: girdle bottom + 0.01 x D.
+
+## A pierced head
+A sheet with windows and a frame of wires look alike in a small picture. Enlarge first (`trace.zoom`). Rounded windows
+with filleted corners mean a sheet; round wires crossing mean wires. On rg193 two judges refused thin wires and then
+bars for a head that is a sheet.
+
+Windows seen through a head are smaller than the windows themselves: walls, stones and the band hide parts. Outlines
+copied from what shows through give a plate that is far too solid.
+
+## Under the head
+`final_check`'s under-head band width is read at half the metal's depth. A post's tapering edge, or a prong foot just
+outside the post, reads as a band thinner than 0.6 mm. Make the post a square-cornered block wide enough to carry
+whatever comes down to the band.

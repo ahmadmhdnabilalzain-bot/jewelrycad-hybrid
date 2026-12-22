@@ -18,6 +18,28 @@ Deliver in `agent/pieces/<id>/`:
 - `sign_off.json` and `sheet.jpg` (at most 150 KB), nothing larger. STL and 3DM stay out of git.
 - `NOTES.md`, ten lines: elements counted on the photo, hidden sides decided, changes made for casting, what still differs.
 
+**The contract of `build.py`** (so that the exam can rerun it; `agent/examples/scroll_ring.py` shows it):
+
+```python
+from bench.piece import Piece          # engine/ is on sys.path when the exam imports the file
+def build(photo: Path) -> Piece:       # Piece(metal, stones, order, camera, photo_stones)
+```
+
+- `metal`: the finished casting(s), finger hole and seats cut, no stones in it. `stones`: `export.Stone` placements.
+- `order`: `checklist.Order`; `design` is the id, `kind` is ring | bracelet | pendant | necklace | earrings (a bangle
+  is a bracelet with `bangle=True`).
+- `photo_stones`: `final_check.ReadStones(role, shape, count, size)` counted on the photo, never made from `stones`;
+  `[]` when there are none.
+- `build` uses the photo and code only: no designer file, no mesh or CAD file, no network. It writes and renders nothing.
+  Pictures and `sign_off.json` come from a `main()` of your own.
+- `sign_off.json` is the one `checklist.sign_off` wrote with that `photo_stones`, plus
+  `"judged": {"same_piece": true|false, "worst_difference": "...", "build": "<digest>", "by": "by hand, not the product's judge"}`.
+  The judge gets the digest from `uv run python tools/bench_exam.py --digest <id>`; change a script and the piece has
+  to be judged again.
+- A piece of someone else's design (the CB set) is not committed: keep its folder outside git and examine it with
+  `--pieces agent/pieces --pieces <folder>`; the table marks it "outside git".
+- Run it: `uv run python tools/bench_exam.py --out jobs/bench_exam/r1 [--only <id>]` (one table, `EXAM_TABLE.md`).
+
 Then improve what the agent will hold: a technique you had to invent becomes a function in `engine/bench/` (or in the
 CAD module that owns it) with a test, and a page in `agent/skills/`. A mistake you made becomes a line in that page.
 **Three pieces that truly look like the photo and are signed off beat ten that nearly do.** Say plainly which do not.

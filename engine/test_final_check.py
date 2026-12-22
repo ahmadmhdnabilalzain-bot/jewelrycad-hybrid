@@ -261,6 +261,14 @@ def test_wrong_size(tmp):
 
 # ---------------------------------------------------------------- one defect at a time: the stones
 
+def test_a_deep_post_does_not_narrow_the_band():
+    """A claw leg running far out of the band at one angle must not be read as the band's whole width there (H6)."""
+    leg = m3d.Manifold.cylinder(6.0, 0.25, 0.25, 48).translate([0.0, 0.0, R + 0.1])  # up, at the head
+    piece = band() + leg.rotate([0, 12, 0])
+    width = FC.measure_band(seats.manifold_to_trimesh(piece)).width
+    assert abs(width.min() - 2.6) < 0.15, width.min()
+
+
 def test_stones(tmp):
     man, gems = solitaire()
     exp = expected(man, SOLITAIRE)
