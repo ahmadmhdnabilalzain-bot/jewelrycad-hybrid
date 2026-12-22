@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import numpy as np
-import pytest
 import repair
 import trimesh
 
@@ -22,7 +21,7 @@ def test_leaves_stand_proud_and_carry_flush_fills():
     leaves = feathering.rows(REGION, size_px=(24, 36), pitch_px=(28, 40))
     metal, fills = feathering.chase(block(), CAM, [('enamel_green', q) for q in leaves], rim_mm=.2)
     assert metal.is_watertight and len(metal.split(only_watertight=False)) == 1
-    assert metal.bounds[1][2] == pytest.approx(1.5 + 0.18, abs=0.06)          # raised on the front
+    assert abs(metal.bounds[1][2] - (1.5 + 0.18)) < 0.06                       # raised on the front
     assert len(fills) >= len(leaves)                                           # front and back cells
     solid = repair.to_manifold(metal)
     for _, mesh in fills:
@@ -34,14 +33,18 @@ def test_spared_place_is_untouched():
     leaves = feathering.rows(REGION, size_px=(24, 36), pitch_px=(28, 40))
     front = repair.to_manifold(trimesh.creation.box((12, 12, 2)).apply_translation((0, 0, 1.5)))
     metal, _ = feathering.chase(block(), CAM, [('enamel_red', q) for q in leaves], spare=[front])
-    assert metal.bounds[1][2] == pytest.approx(1.5, abs=0.01)
+    assert abs(metal.bounds[1][2] - 1.5) < 0.01
 
 
 def test_holes_and_bad_input_are_refused():
     assert not feathering.rows(REGION, (24, 36), (28, 40), holes=[REGION])
-    with pytest.raises(ValueError, match='no leaves'):
+    try:
         feathering.chase(block(), CAM, [])
-    assert np.ptp(feathering.leaf((0, 0), (10, 20)), 0) == pytest.approx((10, 20))
+    except ValueError as e:
+        assert 'no leaves' in str(e), e
+    else:
+        raise AssertionError('a skin without leaves was not refused')
+    assert np.allclose(np.ptp(feathering.leaf((0, 0), (10, 20)), 0), (10, 20))
 
 
 def test_overlapping_leaves_lie_in_layers_without_pinches():
@@ -74,3 +77,10 @@ def test_a_roofed_cell_takes_no_enamel():
     buried = trimesh.creation.box((1, 1, .3))                                        # inside it
     kept = feathering._laid_open([('a', open_cell), ('b', buried)], repair.to_manifold(block()))
     assert [n for n, _ in kept] == ['a']
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print('ok', name)
