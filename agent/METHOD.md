@@ -100,6 +100,9 @@ Balls and capsules made with manifold (beads, granules, a disc's edge) need thei
 between facets wider than 0.1 mm, so 48 round a 2 mm edge and 80 round a 0.7 mm bead; the default 20 fails it. A failure goes back to the
 step that caused it: a wall that is too thin is a gauge or a layout decision, not something to patch on the mesh.
 Every note that stays is explained in words the caster understands.
+**Closing slits (`bench.crevices`) is not a routine step**: it costs minutes per casting. Sign off without it first. Run it
+only when the sign-off's `machines:` line (no route: nobody can make the piece) names a slit, and then only at the places it
+names: `close_solid(..., ours=lambda at: <at is one of those places>)`. A slit that only loses some printers is no reason.
 
 ## 7. Hand over
 
