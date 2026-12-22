@@ -104,3 +104,12 @@ Mistakes already made:
   the machines table refused the light version. Measure the distance with that opening filled instead.
 - Round the edge between side and back (0.16 mm): the sharp one failed the detail gate.
 - Run one heavy job at a time: a render beside other builds of this size ran the machine out of memory.
+
+## A hanging figure on baroque pearls (rehearsal_r2)
+
+- **Split by part.** One frame file (origin, scale from the ordered height, `Parts`: metal, cuts, fills, findings), one module
+  per part, one `build.py`. The parts can then be built side by side.
+- **A baroque pearl** is a domed slab over its traced outline (`Pillow` in `pieces/rehearsal_r2/body.py`): the pearl is a
+  fill, its seat a cut 0.06 mm larger, a cast peg holds it. A drop pearl on a bought pin is a fill held by the finding.
+- **Lay the plumage with `bench.feathering` from the start.** Cells cut by colour read as blobs: three of three readers named it.
+- **A head made of one pearl still needs its beak and brow** as forms of their own; a smooth ball with a knob reads as a button.
