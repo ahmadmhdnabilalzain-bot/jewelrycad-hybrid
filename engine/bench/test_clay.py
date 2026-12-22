@@ -261,6 +261,16 @@ def test_sharpen():
     raises('no edge', C.sharpen, melted, side, 1.0)
 
 
+def test_polish():
+    """A cross-shaped bar: its outer edges are worn round, its inner corners stay as sharp as they were."""
+    a, b = trimesh.creation.box((8, 2, 3)), trimesh.creation.box((2, 8, 3))
+    cut = C._from_mesh(trimesh.boolean.union([a, b], engine='manifold'), STEP, None)
+    worn = C.polish(cut, C.Ball([0, 0, 0], 9), .25)
+    assert worn.distance(np.array([[4, 1, 1.5]]))[0] > .1, 'an outer corner is worn'
+    assert np.abs(worn.distance(np.array([[1, 1, 0.], [3, 1, 0]])) - cut.distance(np.array([[1, 1, 0.], [3, 1, 0]]))).max() < .03
+    assert (worn.field >= cut.field).all(), 'metal only comes off'
+
+
 def test_join_and_finish(clay):
     head = C._from_mesh(form(), STEP, [[-5, -6, 7.5], [5, 5, 17]])
     band = wires.RingBand(BORE, 4.0, 1.8)
@@ -358,6 +368,7 @@ if __name__ == '__main__':
     test_carve_over_lumps(CLAY)
     test_patch(CLAY)
     test_sharpen()
+    test_polish()
     test_morph(CLAY)
     test_join_and_finish(CLAY)
     test_engrave_and_inlay(CLAY)

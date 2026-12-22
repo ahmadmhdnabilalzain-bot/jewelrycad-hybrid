@@ -1,13 +1,13 @@
 # CB14: hand-engraved acanthus signet, US 7, 18k white with a rose panel (hand-built from one photo taken straight above the head)
 
-- On the photo: 1 cushion head, 1 white bevel frame, 1 rose bevel, 1 sunk engraved panel of acanthus scrolls, 2 smooth shoulders; no stones.
-- Every graver's line was traced on the photo and pulled onto its own dark lines; 125 strokes, 6 sunk pockets, 20 rounded leaf ends. The clay was only looked at; none of it is in the metal.
-- Two-tone: one white casting; the panel is told apart by a finish, rose plating masked along a small modelled step. The photo cannot show whether the original panel is a separate piece of rose gold.
-- Changed for casting: 110 of the 125 lines widened to 0.25 mm (the photo's finest are about 0.18 mm) and cut 0.14-0.35 mm deep, so after about 0.1 mm of polishing they still read; line ends taper and will fade first.
-- Decided, not seen: size US 7 (none ordered), head height, shank 6.2 mm wide and 1.9 mm thick at the bottom, rounded finger edges.
-- Standard 25.87 g, lightweight 20.77 g as cast (19.7 percent less); the lightweight is hollowed from the finger side, at least 1.0 mm left under the deepest cut.
-- Both pass the sign-off. All listed printers and casters accept both; a wax pattern is refused for the lightweight only (0.37 mm measured at the sharp frame corner), so print it in resin. Casters: several heavy places need their own feeder.
-- Still differs: the engraving is softer and coarser than the hand work, with rounder leaf ends, less crisp overlaps and no fine texture; the top left corner flower is only roughly like the photo; the frame is cleaner and sharper at its corners.
-- The photo's dark recesses are shadow and tarnish: ask for darkening after plating, or the scrolls read weaker.
-- Build script, traces, STL, 3DM and pictures are kept outside the repo; independent judge: not judged yet.
-- Independent judge: NOT the same piece (no leaf overlap, corner flowers unreadable, fine line cuts missing).
+- On the photo: 1 cushion head, 1 white bevel frame, 1 rose bevel, 1 sunk engraved panel of acanthus scrolls with 2 corner flowers, 2 smooth shoulders; no stones. The clay was only looked at; none of it is in the metal.
+- Third carving: 67 broad leaves, petals and buds placed by eye, then every dark stroke of the photo cut where it lies. Darkness is a cue for depth, not a measurement; curl heads that are dark only by reflection were named and kept raised.
+- Two-tone: one white casting; the panel is told apart by a finish, rose plating masked along a 0.12 mm step (0.05 before). The photo cannot show whether the original panel is a separate piece of rose gold.
+- Decided, not seen: every depth (cuts 0.12 mm in the middle case, 0.37 at most), size US 7 (none ordered), head height, shank 6.2 mm wide and 1.9 mm thick at the bottom, rounded edges.
+- Changed for casting: all cuts are V-shaped, open 73 degrees, so they get shallower as they narrow; narrow dark strokes are wider or shallower than on the photo. No crevice had to be filled afterwards.
+- Polishing takes about 0.1 mm: about 40 percent of the cut area is shallower than that and may vanish. Polish the panel by hand, or have the fine strokes recut after casting.
+- Standard 26.68 g, lightweight 21.46 g as cast (19.6 percent less), hollowed from the finger side; at least 1.05 mm of metal under the carving in both. Casters: some heavy places need their own feeder.
+- Both pass the sign-off on engine base ba25496 and no machine refuses either, but the machine check does not measure cuts open wider than 60 degrees, and these are. Measured apart: a 0.13 mm tool loses over half the depth in 2 percent of the cut area, a 0.17 mm one in 7 percent.
+- Still differs: flower petals and small leaves are softer, the graver's bright facets are missing, the frame is cleaner. The dark recesses in the comparison picture are painted in: ask for darkening after plating.
+- Independent judge: first carving NOT the same piece (no leaf overlap, flowers unreadable, fine cuts missing); second NOT the same piece (leaves read as cords and pods, right scroll cluttered); third below.
+- Third round, independent judge: NOT the same piece (leaves merged and lumpy, top-left flower unreadable); head, two-tone and shoulders judged same.

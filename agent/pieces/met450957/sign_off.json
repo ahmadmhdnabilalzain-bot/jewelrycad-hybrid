@@ -758,5 +758,11 @@
    "specks_dropped_mm3": 0.0
   }
  },
- "lightweight_reason": null
+ "lightweight_reason": null,
+ "same_piece": false,
+ "judged": {
+  "by": "by hand, not the product's judge",
+  "same_piece": false,
+  "worst": "the bezel centre: the deeply pierced quatrefoil with chiselled interlaced dragons became a shallow busy plate with wire loops; corner heads are smooth pegs"
+ }
 }

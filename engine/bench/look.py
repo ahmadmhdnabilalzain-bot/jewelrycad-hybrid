@@ -25,6 +25,8 @@ SCRIPT = Path(__file__).resolve().parents[2] / 'render' / 'bench_look.py'
 RAKING_DEG = 15              # a wall's shadow is then 3.7 times as wide as the wall is high
 VIEWS = ('photo', 'front', 'top', 'side', 'back', 'under')
 TIMEOUT_S = 600
+ROOMS = ('studio', 'tent')
+DARK, TENT_DARK_SHARE = 90, 0.05        # a photo in a light tent: under this share of the piece is darker than 90 of 255
 MATT = 0.5
 
 
@@ -77,10 +79,14 @@ def gems(stones) -> list[trimesh.Trimesh]:
 
 
 def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', views=VIEWS, size: int = 900,
-           samples: int = 24, extras=(), light: dict | None = None, box=None) -> dict[str, Path]:
+           samples: int = 24, extras=(), light: dict | None = None, box=None, room: str = 'studio') -> dict[str, Path]:
     """gems: trimeshes in place (`gems`). extras: more bodies in place, (name for finish.material, trimesh): bought parts,
     enamel, plated areas. light: see `raking`. box: (lo, hi) corners in mm that the free views show instead of the whole
-    piece. Raises with Blender's own words when it fails."""
+    piece. room: what the metal mirrors, 'studio' (dark and light, shows every bump) or 'tent' (white all round, as in most
+    shop photos): take the photo's kind for the picture a judge holds beside it. Raises with Blender's own words when it
+    fails."""
+    if room not in ROOMS:
+        raise ValueError(f'room {room!r}: one of {ROOMS}')
     from render import SCENE_SCRIPT, find_blender
     out_dir = Path(out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -101,7 +107,7 @@ def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', v
                 body['material'] = body['material'] | {'Roughness': MATT}
         bounds = np.array([box] if box is not None else [m.bounds for m in (metal, *(m for _, m in extras))], float)
         job = {'bodies': bodies, 'camera': cam.to_dict(), 'views': list(views), 'size': size, 'samples': samples,
-               'light': light, 'out': str(out_dir), 'bounds': [bounds[:, 0].min(0).tolist(), bounds[:, 1].max(0).tolist()]}
+               'light': light, 'room': room, 'out': str(out_dir), 'bounds': [bounds[:, 0].min(0).tolist(), bounds[:, 1].max(0).tolist()]}
         Path(f'{tmp}/look.json').write_text(json.dumps(job), encoding='utf-8')
         args = [str(SCRIPT) if a == str(SCENE_SCRIPT) else a for a in cmd]
         r = subprocess.run([*args, f'{tmp}/look.json'], capture_output=True, text=True, timeout=TIMEOUT_S, check=False)
@@ -148,18 +154,30 @@ def sheet(photo, views: dict, width: int = 2000) -> Image.Image:
     return out
 
 
+def photo_room(photo) -> str:
+    """The kind of light a cut-out photo was taken in: 'tent' where next to nothing on the piece is dark, else 'studio'.
+    A photo that is not cut out cannot tell (its background counts as metal): 'studio'."""
+    from .camera import photo_mask
+    im = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    if 'A' not in im.getbands():
+        return 'studio'
+    brightest = np.asarray(im.convert('RGB')).max(-1)[photo_mask(im)]
+    return 'tent' if (brightest < DARK).mean() < TENT_DARK_SHARE else 'studio'
+
+
 def beside_photo(photo, piece, out_dir, views=VIEWS, size: int = 900) -> tuple[Image.Image, dict]:
     """The side-by-side sheet of a finished piece (bench.piece.Piece) and its pictures by name. First the piece as it lies
-    in the photo, then the delivered metal from the free views; bought parts are drawn, they are part of the piece."""
+    in the photo and in its kind of light, then the delivered metal from the free views; bought parts are drawn, they are
+    part of the piece."""
     from .piece import as_photographed
     colour, out_dir = piece.order.colour, Path(out_dir)
 
-    def draw(p, which):
+    def draw(p, which, room='studio'):
         if not which:
             return {}
         plain, plated = finish.areas(p.metal, p.plated)
         return render(plain, gems(p.stones), p.camera, out_dir, colour, views=which, size=size,
-                      extras=[*plated, *p.fills, *((colour, f) for _, f in p.findings)])
-    made = draw(as_photographed(piece), [v for v in views if v == 'photo'])
+                      extras=[*plated, *p.fills, *((colour, f) for _, f in p.findings)], room=room)
+    made = draw(as_photographed(piece), [v for v in views if v == 'photo'], photo_room(photo))
     made |= draw(piece, [v for v in views if v != 'photo'])
     return sheet(photo, made), made

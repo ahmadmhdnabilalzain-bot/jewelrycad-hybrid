@@ -18,7 +18,7 @@ import seats as S
 ROUNDS = (1.2, 3.0, 6.5, 9.0)
 FANCY = {"oval": (8.0, 6.0), "pear": (9.0, 6.0), "marquise": (10.0, 5.0), "cushion": (6.0, 6.0),
          "princess": (5.5, 5.5), "emerald": (7.0, 5.0), "radiant": (7.0, 5.0), "asscher": (6.0, 6.0),
-         "heart": (6.0, 6.0)}
+         "heart": (6.0, 6.0), "lozenge": (7.6, 4.88)}
 BURIED_MAX = 0.005
 UP = S.frame_at([0, 0, 0], [0, 0, 1], [1, 0, 0])
 

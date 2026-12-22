@@ -33,6 +33,7 @@ import detail_metrics
 import factory_notes
 import gem_weight
 import printers
+import rays
 
 # Gold metals, the default metal and export/hallmark policy come from the gold-production knowledge base
 # (founder rule #38: always gold, mostly 18/21/22k, rarely 14k).
@@ -74,7 +75,10 @@ CUTS = {'round': (0.56, 0.15, 0.03, 0.431), 'oval': (0.55, 0.14, 0.03, 0.43), 'p
         'princess': (0.70, 0.10, 0.03, 0.60), 'emerald': (0.65, 0.12, 0.03, 0.47),
         'asscher': (0.65, 0.12, 0.03, 0.47), 'radiant': (0.65, 0.12, 0.03, 0.49),
         'baguette': (0.65, 0.10, 0.03, 0.45), 'heart': (0.55, 0.14, 0.03, 0.43),
-        'trillion': (0.60, 0.10, 0.03, 0.27)}  # total 0.40 of the width (tr_depth_kd)
+        'trillion': (0.60, 0.10, 0.03, 0.27),  # total 0.40 of the width (tr_depth_kd)
+        # a rhombus: no published range. On a stone 1.56 x as long as wide its flat sides slope as a brilliant's do
+        # (crown 35 deg, pavilion 41 deg): they lie nearer the axis than half the width, so it is cut shallower
+        'lozenge': (0.62, 0.11, 0.03, 0.36)}
 LAYERS = [('Metal', (212, 175, 55)), ('Stones', (185, 225, 255)), ('Findings', (160, 160, 160)),
           ('Reference', (255, 90, 90)), ('Inlays', (20, 20, 20))]
 TRILLION_BOW = 0.10  # a trillion's sides swell by this share of their length
@@ -213,26 +217,18 @@ def _manifold(mesh):
                                                tri_verts=np.asarray(mesh.faces, np.uint32)))
 
 
-RAY_FACES = 12_000_000    # rays x faces in one go: session peaks of 7 GB on dense sculpted pieces came down to about 3
+RAY_FACES = 12_000_000    # rays x faces in one go where the mesh is no solid: 3,000 at once on 500k faces took 64 GB (CB01)
 
 
 def min_wall_estimate(mesh, samples=3000, seed=0):
     """Wall thickness between opposing walls, in mm: inward rays from area-weighted surface samples, kept only
     when the hit face faces back (normals within ~45° of anti-parallel), so rays that cross a fillet or run into
-    an adjacent face at a concave corner do not count. Returns the 1st percentile (a robust minimum).
-    Rays go in chunks: trimesh's ray-triangle candidates grow with rays × faces, and 3000 rays at once on a
-    500k-face AI mesh took a 64 GB runner down (launch gate, CB01)."""
+    an adjacent face at a concave corner do not count. Returns the 1st percentile (a robust minimum)."""
     pts, fi = trimesh.sample.sample_surface(mesh, samples, seed=seed)
     n = mesh.face_normals[fi]
-    o = pts - n * 1e-4
-    out = []
-    chunk = int(np.clip(RAY_FACES // max(len(mesh.faces), 1), 8, 100))
-    for i in range(0, len(o), chunk):
-        loc, ri, ti = mesh.ray.intersects_location(o[i:i + chunk], -n[i:i + chunk], multiple_hits=False)
-        keep = np.einsum('ij,ij->i', mesh.face_normals[ti], n[i:i + chunk][ri]) < -0.7
-        out.append(np.linalg.norm(loc - o[i:i + chunk][ri], axis=1)[keep])
-    t = np.concatenate(out) if out else np.zeros(0)
-    return float(np.percentile(t, 1)) if len(t) else None
+    wall, facing = rays.first_hit(mesh, pts - n * 1e-4, -n, chunk=int(np.clip(RAY_FACES // max(len(mesh.faces), 1), 8, 100)))
+    wall = wall[np.einsum('ij,ij->i', facing, n) < -0.7]
+    return float(np.percentile(wall, 1)) if len(wall) else None
 
 
 PINCH_ROD_R = 0.12  # mm: a rod this thick fuses two sheets that meet along a bare edge
@@ -372,7 +368,7 @@ def _outline(shape, L, W, n=64):
     """The girdle outline, about n points, counter-clockwise, length along x."""
     t = np.linspace(0, 2 * np.pi, n, endpoint=False)
     c, s = np.cos(t), np.sin(t)
-    if shape in ('round', 'oval'):
+    if shape in ('round', 'oval', 'cabochon'):
         return np.c_[L / 2 * c, W / 2 * s]
     if shape in ('marquise', 'pear', 'heart'):  # the curve their seats are cut to (a second formula here left a 2:1
         # pear 8 % in its own bezel); point at +x
@@ -393,6 +389,10 @@ def _outline(shape, L, W, n=64):
                      (-a + k, -b), (a - k, -b)])
     if shape == 'triangle':  # an inlay cell (a panther's nose), point at +x
         poly = np.array([(a, 0.0), (-a, b), (-a, -b)])
+    if shape == 'lozenge':
+        import seats
+        poly = seats.stone_outline(shape, L, W)
+        n = 4 * max(n // 4, 1)  # the same number of points on each side, so that all four corners are among them
     seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[poly, poly[:1]], axis=0), axis=1))]
     u = np.linspace(0, seg[-1], n, endpoint=False)
     closed = np.r_[poly, poly[:1]]
@@ -1098,7 +1098,8 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
                                       'direction': [round(float(v), 4) for v in s.direction],
                                       'x_axis': None if s.x_axis is None else [round(float(v), 4) for v in s.x_axis],
                                       'material': s.material, 'setting': s.setting,
-                                      'cast_in_place': bool(s.extra.get('cast_in_place'))} for s in stones],
+                                      'cast_in_place': bool(s.extra.get('cast_in_place')),
+                                      **({'dome_mm': s.extra['dome_mm']} if 'dome_mm' in s.extra else {})} for s in stones],
                 **({'casting': meta['casting']} if meta.get('casting') else {}),
                 **({'inlays': inlay_table(inlays)} if inlays else {}),
                 'files': {k: (Path(v).name if not isinstance(v, list) else [f'previews/{Path(p).name}' for p in v])

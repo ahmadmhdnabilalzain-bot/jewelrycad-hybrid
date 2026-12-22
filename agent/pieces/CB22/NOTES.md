@@ -1,10 +1,10 @@
-1. State: castable by the sign-off on the written files, nothing failing, but the look was not carried to two rounds without change; time ran out.
-2. Counted on the photo: 26 stones, per head 1 dark rhombus, 9 small rounds behind it, 1 in the V before it, 2 eyes. The lower eye shows only edge-on, so it is partly inferred.
-3. The engine has no rhombus cut. The build registers one for itself (outline, proportions, carat weight from its volume, a picture). No check or limit was touched, but without that registration the sign-off stops with an error.
-4. The engine measures how the rhombus is held against an ellipse. Measured on the true rhombus, the collet's lip stands straight up all round and holds nothing until the setter pushes it over.
-5. The rhombus bearing is left slightly proud for the setter's bur. The first, looser seat was refused by the stone plan, which takes the closing-over test from a circle.
-6. Machine table: four of ten printers say yes. Both casting routes, printed resin and wax, say no, for fine wire and wall sizes in the plates and beads. Read this beside "castable".
-7. Decided, not seen: hollow tube with a slotted, bridged channel on the hidden side, heads open to the wrist, everything one yellow casting, the pale plates and eye collets as rhodium.
-8. Assumed: the dark stone is drawn as sapphire, the small stones as modern brilliants; the photo looks like old rose cuts, and neither is identified.
-9. Looks wrong: small stones too small and beads too open and regular, neck scales too even and flat, lip scales only notched, heads too soft, the plate's side arms too blunt, the V's rails too thin.
-10. Both heads are the clay's own, bent to the photo; the bangle is built flat although the photographed one is slightly sprung. The nose gap is tiny, so it goes on over the hand like a closed bangle.
+1. State: castable by the sign-off on the written files, nothing failing. The look still differs from the photo (lines 7 to 9); it was not carried to two rounds without change.
+2. Machines: five of ten pattern machines say yes (Formlabs Form 4, DWS XFAB, Solidscape S300, ProJet MJP 2500W, Flashforge WaxJet 530). All ten casting machines say yes, but only from printed resin; wax is refused for fine wire. So the real routes are Form 4 or XFAB. The thinnest wire sits right at the resin limit.
+3. Crevices: the neck scales and the collet were reopened, the head's scale lines made wider and shallower. Narrow lines under 0.13 mm remain in the heads, so the 62 and 65 micron printers still say no. The full crevice list was not run again on the final metal. Filling them with small balls was tried and thrown away: it ruined the scales.
+4. Counted on the photo: 26 stones, per head 1 dark rhombus, 9 small rounds behind it, 1 in the V before it, 2 eyes. The lower eye shows only edge-on, so it is partly inferred.
+5. The rhombus is the engine's own lozenge cut now. Its bearing is left slightly proud for the setter's bur.
+6. The scale edges are traced on the enlarged photo and cut into the ironed clay; most are mirrored to the far cheek, which is therefore invented. Rhodium on the plates and eye collets and blackening in the recesses are on the spec sheet.
+7. Looks wrong, heads: scale lines are even channels, not overlapping chased plates with a sharp lip; the skin is smooth where the photo is satin and scratched; the nostrils are nearly lost, the snout planes too clean.
+8. Looks wrong, plates: beads too round and regular on a flat dark floor, the wings pierced only by two small holes, the V mostly plain rail, the tail's front third without stones.
+9. Looks wrong, stones: bright modern brilliants where the photo has grey old cuts; the dark stone has an even step border instead of the photo's uneven facets. Its kind is assumed to be sapphire.
+10. Decided, not seen: hollow tube with a slotted, bridged channel on the hidden side, heads open to the wrist, everything one yellow casting, the bangle flat although the photographed one is slightly sprung.
