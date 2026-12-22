@@ -37,6 +37,27 @@ def mask(*boxes) -> np.ndarray:
     return m
 
 
+def test_colour_masks_part_enamel_from_gold():
+    rgb = np.full((60, 200, 3), (212, 170, 80), np.uint8)                       # gold
+    patches = {'enamel_green': (10, (30, 140, 60)), 'enamel_red': (60, (170, 25, 35)),
+               'enamel_blue': (110, (40, 80, 170))}
+    for x, colour in patches.values():
+        rgb[20:40, x:x + 20] = colour
+    rgb[20:40, 160:180] = (170, 30, 25)                                         # a red on the far side of hue 0
+    rgb[5, 190] = (170, 25, 35)                                                 # one stray pixel
+    masks = P.colour_masks(rgb, P.ENAMEL_HUES)
+    assert set(masks) == set(patches)
+    for name, (x, _) in patches.items():
+        assert masks[name][23:37, x + 3:x + 17].all(), name
+        assert not masks[name][:, :x - 3].any(), f'{name}: gold or another colour taken'
+    assert masks['enamel_red'][30, 170], 'the hue range wraps round 0'
+    assert not masks['enamel_red'][:15].any(), 'a single pixel is no cell'
+    within = np.zeros((60, 200), bool)
+    within[:, :80] = True
+    held = P.colour_masks(rgb, P.ENAMEL_HUES, within=within)
+    assert held['enamel_red'][30, 70] and not held['enamel_red'][30, 170] and not held['enamel_blue'].any()
+
+
 def test_walls_and_slivers():
     mm = P.signed_mm(mask((60, 80), (84, 104), (150, 153)), CAM, wall=0.45, least=0.35)
     row = mm[100] > 0

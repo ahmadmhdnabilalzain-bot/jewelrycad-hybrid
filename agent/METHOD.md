@@ -52,6 +52,7 @@ are placed whole, never scaled or bent. All metal is added before anything is cu
 
 ## 5. Build in layers and look after each one
 
+Pictures need `bash render/setup.sh` once on the machine (`agent/machine/setup.sh` runs it too).
 Coarse first (step 0.07 mm, seconds), in this order: band or base, main shape, setting, secondary shapes, detail. After
 each layer:
 

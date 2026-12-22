@@ -95,6 +95,19 @@ def test_enamel_needs_a_cell():
     assert 'touches no metal' in finish.fill_problems(p.metal, [('onyx', box((1, 1, 1), (0, 0, 5)))])[0]
 
 
+def test_a_pearl_on_a_bought_pin_is_held():
+    p = plaque()
+    pearl = seats.manifold_to_trimesh(seats.trimesh_to_manifold(trimesh.creation.icosphere(3, 2.0))
+                                      - seats.trimesh_to_manifold(box((1.0, 1.0, 6), (0, 0, 0)))).apply_translation((0, 0, 8))
+    pin = box((0.8, 0.8, 9), (0, 0, 5))                       # from the plaque up through the drill hole
+    assert 'touches no metal' in finish.fill_problems(p.metal, [('pearl', pearl)])[0]
+    assert finish.fill_problems(p.metal, [('pearl', pearl)], findings=[('pin', pin)]) == []
+    far = pin.copy().apply_translation((5, 0, 0))
+    assert 'touches no' in finish.fill_problems(p.metal, [('pearl', pearl)], findings=[('pin', far)])[0]
+    sunk = [('enamel_red', box((2, 2, 1), (0, 0, .5)))]
+    assert 'cut its cell' in finish.fill_problems(p.metal, sunk, findings=[('pin', pin)])[0]
+
+
 def test_the_picture_shows_the_colours():
     p = plaque()
     with tempfile.TemporaryDirectory() as d:
