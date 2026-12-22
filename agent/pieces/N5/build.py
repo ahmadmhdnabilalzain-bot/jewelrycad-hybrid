@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
 import trimesh
-from bench import camera, checklist, look
+from bench import camera, checklist, claws, look
 from bench.piece import Piece
 from cad import chains
 from cad import contour as K
@@ -144,9 +144,14 @@ def build_piece() -> Piece:
     return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)], tuple(chain(cam)))
 
 
-def build(photo) -> Piece:
+def closed(photo) -> Piece:
     """The exam's contract: everything is read on the photo already, so `photo` only names what it came from."""
     return build_piece()
+
+
+def build(photo) -> Piece:
+    """As drawn (`closed`, what the pictures show), with the claws cast open for the setter."""
+    return claws.open_piece(closed(photo))
 
 
 def main(photo: str, out: str) -> int:
@@ -155,16 +160,18 @@ def main(photo: str, out: str) -> int:
     piece = build(photo)
     piece.camera.save(out / 'camera.json')
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones,
-                             findings=piece.findings)
+                             findings=piece.findings,
+                             as_set=piece.as_set)
     print('castable', rep['castable'], '| grams', rep['grams'], '| size', rep['size_mm'])
     print('failing', rep['failing'], '| notes', rep['notes'])
-    shown = trimesh.util.concatenate([piece.metal, *[m for _, m in piece.findings]])
+    drawn = piece.shown().metal
+    shown = trimesh.util.concatenate([drawn, *[m for _, m in piece.findings]])
     over = look.outline(photo, piece.camera, shown)
     over['image'].save(out / 'outline.png')
     print('outline', over['overlap'])
     gems = [export.gem_mesh(g) for g in piece.stones]
     views = look.render(shown, gems, piece.camera, out / 'views', 'rose', views=('photo',))
-    views |= look.render(piece.metal, gems, piece.camera, out / 'views', 'rose', views=look.VIEWS[1:])
+    views |= look.render(drawn, gems, piece.camera, out / 'views', 'rose', views=look.VIEWS[1:])
     look.sheet(photo, views).save(out / 'sheet.png')
     return 0 if rep['castable'] else 1
 

@@ -54,7 +54,8 @@ exact CAD, cut after `finish`.
    Seat depth: `seats.girdle_level(shape, d) + 0.02`, so the girdle lies level with the skin, with beads of
    `seats.pave_bead_height(d)`; stones that stand higher on tall beads look like bristles. Then
    `bench.crevices.close(metal, stones, order, limit_mm=.13)` fills the chance slits between beads, seats and walls.
-9. **Look again** with `picture`, then `look.render`, from the photo's camera and from the free side.
+9. **Look again** with `picture`, then `look.render`, from the photo's camera and from the free side. Judge a hollow
+   interior as matt metal (`look.raking`, `views=('under',)`): a jagged patch in the polished picture can be only a reflection.
 
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
 (CD-050), so a line the customer must see is deeper than that.
@@ -71,7 +72,8 @@ first; fragmented hair and a flattened shoulder were named too but did not decid
 - A round dome-shaped eye is a cabochon in a collar (`seats.stone_rim('cabochon', ...)` + `seats.cabochon_seat`), with
   no carved lid ring round it. A faceted stone there reads as a different jewel.
 - Eyes and plates changed in the same round, so which of the two turned the verdict is not known.
-- A judge sees only the side-by-side sheet: no earlier verdicts, and not how many must agree.
+- Every reading goes by the card and the rule of `agent/JUDGE.md` (`bench.judging.pack`, then `tally`): no own question, no
+  earlier verdicts, nobody told how many must agree. The elements graded WEAK are the list for the next round.
 
 ## A thick body (body as the shank, a head with no open back)
 
@@ -91,7 +93,8 @@ solid 41 hot spots (fail), open back 41, shell 0.9 with 0.5 cells 20, shell 1.1 
 shallower than the 0.5 to 0.7 of `techniques.yaml` for champleve: tell the enameller, or thicken the wall and check again.
 
 The sign-off says `turn p95 .. deg > 5`: `bench.facets.report(metal)` names the places and tells the three causes apart
-(cut edges, thinned too hard, a rough skin). Do that before any smoothing.
+(cut edges, thinned too hard, a rough skin). Do that before any smoothing. On finely carved
+heads the grid itself is the cause: the double lion (CB04) read 16 degrees at a clay step of 0.08 mm and 3.3 at 0.06.
 
 Two traps found on the same piece: keep enamel cells off an exact liner (a cell cut into it leaves too little to read as
 band), and deliver the mesh at `clay.SIMPLIFY_MM`; more merging makes facets over 0.1 mm, which the sign-off refuses.

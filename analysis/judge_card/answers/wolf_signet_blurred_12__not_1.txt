@@ -1,0 +1,12 @@
+SAME | main | Signet outline and proportions | both have a wide octagonal-head signet tapering to a narrower band
+SAME | main | Band and faceted shoulders | both have a plain smooth band with chamfered shoulders rising to the head, plain inside
+WEAK | minor | Stepped grooves under the head | photo has crisp double lines around the head's side; build has faint, soft ones
+WRONG | main | Head border | photo has square, flat-topped blocks with clear gaps; build has a row of round beads
+WEAK | main | Sunburst rays behind the wolf | photo has thin, crisp raised lines; build has broad, soft wedge flutes that barely show in polish
+WEAK | main | Wolf head, profile with open jaws | same pose and place; build's ears, eye, muzzle and teeth are soft and blurred
+WRONG | main | Wolf's fur of layered pointed leaves | photo has sharp, separate leaf scales with centre ridges; build has rounded, melted bumps
+WEAK | main | Shield plaque on the shoulder | same outline and place; build's raised rim is soft and rounded, and the field reads shallow
+WRONG | main | "WINTER / FELL" lettering | photo has crisp serif capitals; build's letters are mushy and run together, barely readable, especially "FELL"
+WEAK | minor | Two rivet dots on the shield | both present at top and bottom; build's are less distinct
+EXTRA | minor | Milled, ribbed edge along the band | photo has smooth edges; build has coin-like notches around the bore rim and on the shoulder edge
+WORST: re-cut the wolf's fur as sharp, separate, layered leaf scales with centre ridges, and crisp the head with them.

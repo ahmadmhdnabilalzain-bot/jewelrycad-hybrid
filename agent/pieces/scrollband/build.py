@@ -21,6 +21,7 @@ import camera_fit
 import export
 import seats
 from bench import camera, checklist, look, trace, wires
+from bench.piece import Piece
 from final_check import ReadStones
 
 BORE = camera_fit.BORE
@@ -157,7 +158,7 @@ def stones(settings) -> list[export.Stone]:
     return out
 
 
-def build(step: float = STEP) -> tuple[trimesh.Trimesh, list[export.Stone]]:
+def castings(step: float = STEP) -> tuple[trimesh.Trimesh, list[export.Stone]]:
     relief = wires.solid(FIELD, ornament(), Backing(), fillet=0.10, step=step)
     settings = stations()
     metal = seats.trimesh_to_manifold(relief).simplify(SIMPLIFY) + rail_band()
@@ -168,6 +169,13 @@ def build(step: float = STEP) -> tuple[trimesh.Trimesh, list[export.Stone]]:
     return mesh, stones(settings)
 
 
+def build(photo) -> Piece:
+    """The exam's contract: the camera fitted to this photo is kept beside this file (camera_fit.py)."""
+    metal, gems = castings()
+    order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=BORE, design='scrollband')
+    return Piece(metal, gems, order, camera.Camera.load(Path(__file__).with_name('camera.json')),
+                 [ReadStones('accent', 'round', REPEATS, STONE)])
+
 def main(photo: str, out: str, step: str = str(STEP)) -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -175,7 +183,7 @@ def main(photo: str, out: str, step: str = str(STEP)) -> int:
     if cam is None:
         camera_fit.main(photo, str(out))
         cam = camera.Camera.load(out / 'camera.json')
-    metal, gems = build(float(step))
+    metal, gems = castings(float(step))
     over = look.outline(photo, cam, metal)
     over['image'].save(out / 'outline.png')
     order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=BORE, design='scrollband')

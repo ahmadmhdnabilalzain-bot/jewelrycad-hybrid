@@ -162,6 +162,16 @@ def test_broken_pieces_say_what_is_wrong(tmp):
     assert has(exam(tmp, tmp / 'pieces' / 'p1'), 'no build.py')
 
 
+def test_a_build_py_with_a_dataclass_loads(tmp):
+    """A dataclass looks its module up in sys.modules while the class is made: an unregistered module crashed."""
+    folder = tmp / 'piece'
+    folder.mkdir()
+    (folder / 'build.py').write_text('from __future__ import annotations\nfrom dataclasses import dataclass\n\n\n'
+                                     '@dataclass(frozen=True)\nclass Size:\n    mm: float = 1.0\n\n\n'
+                                     'def build(photo):\n    return Size()\n')
+    assert B.load_build(folder)(None).mm == 1.0
+
+
 def test_an_endless_build_is_stopped(tmp):
     res = exam(tmp, make(tmp, source='import time\ndef build(photo):\n    time.sleep(60)\n'), limit=2)
     assert has(res, 'killed: wall time'), res

@@ -1,14 +1,13 @@
 # CB08: antique mermaid signet, US 7, 18k rose (hand-built from one top photo and its paid-for clay)
 
 - Counted on the photo: 1 mermaid (raised arm, reaching arm, scaled tail), 1 round shell, 3 raised letters read as E B K, 1 oval ornament with a bead row and thin ribs, net and ribbed shoulders, ruled ground, wavy outline; no stones.
-- Clay used for the large forms only, unrolled round the finger as a radius map. Second round: each letter stroke is its own exact bevelled bar with walls along the camera's rays; scales, beads, ribs and straight ruling are drawn, not taken from the clay.
-- Decided, not seen: size US 7 (none ordered), so the head is about 20 mm across; plain domed shank 3.3 x 1.45 mm; smooth finger hole.
-- Changed for casting: gaps between strokes opened a little, net ridges lower and wider, ground ruling slightly coarser than the photo's (7 lines for its 7.5).
-- Standard 11.12 g and lightweight 9.00 g as cast; lightweight is scooped from the finger side, aimed at 0.9 mm under the relief (least measured 0.74 mm), rims, shoulders and shank solid.
-- Both pass the sign-off; the caster needs feeders for 4 heavy places (standard) or 3 (lightweight).
-- Machines: every listed caster accepts both, resin or wax pattern. Form 3, Asiga Pro 4K and B9 Core XL refuse both; Asiga Max 2 refuses the standard one only (finest groove at sign-off 0.10 mm standard, 0.12 mm lightweight).
-- Still differs: letters flatter and cleaner than the hand-cut ones; face not a likeness; skin smoother; right-hand net and ornament softer.
-- The photo's dark recesses are patina: ask for oxidising after casting, or the relief reads much weaker in plain polish.
-- Build script, traces, STL, 3DM and pictures are kept outside the repo; first judge: not the same piece (initials).
-- Second round, independent judge: NOT the same piece (initials flat and sunk, face smeared, net broken).
-- Re-signed on base 3ca12a6: both still castable, weights unchanged; Asiga Pro 4K and B9 Core XL now refuse the lightweight one too. Crevices under 0.13 / 0.17 mm, borderline ones included: standard 8 / 15 (finest 0.08 mm), lightweight 6 / 14 (finest 0.10 mm).
+- The clay gives only the outline, the shank and the camera. All relief is drawn as smooth forms in one height picture over the photo, laid on an even ground along the camera's rays; each letter is its whole filled outline raised as one body with rounded shoulders.
+- Fifth round, only what three readers marked wrong: hair is a solid mass of combed strands, a swept fringe, both sides on the face, a thick wavy lock down to the first letter; the raised arm is one bent arm with a full elbow; the letters are single heavy bodies, no longer strokes laid side by side; the middle patch spreads at its foot.
+- Decided, not seen: size US 7 (none ordered), head about 20 mm across, plain domed shank 3.3 x 1.45 mm, smooth finger hole; heights over the ground: letters about 0.7 mm, body and head about 1 to 2 mm, net ridges about 0.35 to 0.45 mm, ruling about 0.1 mm deep, worked swells 0.1 mm up and down.
+- Changed for casting: ribs and slots narrower than about 0.3 mm are held to 0.2 mm high or deep, B openings enlarged a little, ruling slightly coarser than the photo's.
+- Standard 10.39 g and lightweight 8.51 g as cast; least wall over the scoop 0.71 mm, median 0.98 mm. Both pass the sign-off (base c42d857); feeders: 3 heavy places standard, 1 lightweight.
+- Machines: every listed caster accepts both, resin or wax. Form 3, Form 4, Asiga Pro 4K, Asiga Max 2 and B9 Core XL refuse both: the finest V cut is 0.08 mm at half depth (Form 3 also: finest detail 0.15 mm). Asiga Max X27, DWS XFAB, Solidscape S300, MJP 2500W and FlashForge WJ530 accept both.
+- too_fine under 0.13 / 0.17 mm: standard 2 / 4 (finest 0.12 mm), lightweight 2 / 8 (finest 0.12 mm).
+- Still differs: face not a likeness, hair smoother and more orderly than the worn original, letters flat-topped and even where the photo's are faceted, tail scales shallow, ornament beads partly merge, ground more regular than the hand-worked one.
+- Finish: oxidise the grooves only, not whole floors.
+- Judges: rounds one to three NOT the same piece (third: letter ground and face wrong); fourth 0 of 3 on the workshop card (agent/JUDGE.md): face and letter ground now read weak, not wrong; wrong are the hair (no strands, hollow round the face), the raised left arm (pointed stump, no elbow) and the three letters (thin rods and wedges, not fused). Fifth: SAME PIECE, 2 of 3; one reader grades the third letter wrong (strokes fused into an X shape), two readers name the lowered hand as a blunt stump (minor). Build script, traces, STL, 3DM and pictures stay outside the repo.

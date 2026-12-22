@@ -1,12 +1,11 @@
 # CB17, pair of panther-head tassel earrings (18k white)
 
-- **Counted on the photo, per earring:** four tassels (the right earring shows the fourth; on the left it hides behind), 13 links, 2 pear eyes, 5 black spots, black nose, pave strap with a square end, 2 stones per pave bar, 1 large and 1 small per drop. The head pave is too blurred to count: about 100 is an estimate.
-- **Built:** head and 13 links = 14 castings per earring, 28 per pair. Every link hangs by a closed ring through a closed window: 0.33 mm of play, linked, cannot come out, swings 45 degrees each way.
-- **Head:** the paid 3D sketch was used as clay only: fitted to the photo, ironed, made mirror-true. Brow and nose line, collar, eyes, spots, nose and every stone seat are exact work on top.
-- **Hidden sides, decided:** open hollow back, bought post with clip high on the head, fourth tassel hung behind the others.
-- **Red bars:** built as polished white gold. The collar and nose line show the same red, so it is read as a reflection. If the owner says lacquer, that bar needs a cell.
-- **Stones:** zirconia, eyes in emerald colour, black onyx; all set after casting (the glued onyx last).
-- **Not castable yet, both versions, for two reasons.** (1) Real: a sliver 0.11 mm thick by a spot's rim and a wall of 0.20 mm under the neck; the machine table answers no for every casting machine, although some printers can print it. The rims need wider ground between the notches and the pave seats. (2) A fault in the check: it refuses the four pear eyes as "closed over". Measured with the pear's own outline no metal stands over any eye, and it refuses the engine's own open pear seat too.
-- **Lightweight:** thinner head walls and bars hollowed behind save only about 6 %. The first try had metal in one seat and was rebuilt.
-- **Still differs:** the links are flat and square where the photo's are twisted, rounded ribbons, and their joints show too much; the strap and drops carry fewer, smaller stones; the far ear shows above the crown; the spots' rims are plain with small notches, not rope; the nose sticks out.
-- Judged by hand by a fresh reader: not the same piece yet. Worst: the head (long snout, no lip line, soft ear); then flat links, proud stones, strap as a separate plank.
+- **Counted on the photo, per earring:** four tassels (the right earring shows the fourth; on the left it hides), 13 links, 2 pear eyes, 5 black spots, black nose, pave strap with a square end. The head pave is too blurred to count: about 100 is an estimate.
+- **Built:** a head and 13 links = 14 castings per earring, 28 per pair, none touching. Every link is chained by closed loops with about 0.32 mm of play, cannot come out, and swings freely fore and aft and sideways. Post and clip are bought parts.
+- **Head:** the paid 3D sketch was clay only, fitted to the photo and mirrored true. Brow and nose line, ears, collar, strap, eyes, spots, nose and every seat are built on top. The pave is laid by the bench tool with round grains; stones beside crevices too narrow to cast were left out.
+- **Decided, not seen:** open hollow back, the clip, the fourth tassel behind the others and its folded place behind the strap on the left (picture only).
+- **Red bars:** polished white gold; the red is read as a reflection, as told.
+- **Castable, both versions,** nothing failing. Resin patterns only: wax casting is refused for thin walls, and half the listed printers are refused for one shallow V groove finer than their pixels. Stones are set after casting, the onyx glued last.
+- **Lightweight** saves only about 5 %: thinner head walls and hollowed bars.
+- **Still differs:** the head pave stands bumpier than the photo's; cheeks show gaps between stones; the lip line is faint and the chin a little heavy; the spots' rims are fine grains, not rope; links have sharper corners, and their loops read as rings, not curled ends; the eyes are darker green.
+- Judged by the card (agent/JUDGE.md): 1 of 3 say same piece. WRONG: the muzzle and mouth read blunt and melted; the top metal links look dented with ragged ends.

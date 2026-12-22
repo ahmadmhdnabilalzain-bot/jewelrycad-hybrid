@@ -23,7 +23,7 @@ the file that owns them, and that file wins.
 ## Stones
 - [ ] M As many stones as the PHOTO shows, right cut and size (count them yourself, before building)
 - [ ] M Each one held: girdle supported all round, enough metal over it, culet free, none touching (`cad/quality` stones)
-- [ ] E The setter can reach every prong and bead with a tool; the stone goes in from above
+- [ ] E The setter can reach every prong and bead with a tool; the stone goes in from above (`bench.claws` opens them)
 - [ ] E Soft or treated stones: the setting and the casting schedule suit them (`stone_policy`)
 - [ ] E Light reaches the back of every transparent stone, and a cloth can clean it
 
@@ -37,6 +37,6 @@ the file that owns them, and that file wins.
 
 ## The design
 - [ ] E Element by element against the list of step 1: present, right place, right size, right side up
-- [ ] E From the photo's camera a stranger says "the same piece"
+- [ ] E `judging.tally` of three fresh readers says the same piece (card: `agent/JUDGE.md`)
 - [ ] E The hidden sides look designed, not left over
 - [ ] E Nothing looks melted, swollen or copied by a machine: lines run clean, curves are one curve, repeats are equal

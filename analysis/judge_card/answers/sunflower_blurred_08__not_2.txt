@@ -1,0 +1,15 @@
+SAME | main | outline and proportions | wide domed flower head on a band that is broad at the shoulders, with a wavy lower edge | same silhouette, head size and wavy edge
+WEAK | main | central granulated dome (top of the flower) | a full, rounded mound of many distinct polished balls in tight rows | the mound is there but its balls are coarser and uneven, run into each other, and it reads smaller and flatter
+WEAK | main | pointed petals around the dome, over the open basket | sharp, slender leaf petals in tiers with clean ridges and points, over an open cage | same tiers and cage, but the petals are blunter and rougher, with softer ridges and tips
+WRONG | main | outer ring of looped petals | each loop is framed in twisted rope wire and filled with a row of large graduated balls | smooth loops with only a thin strip of tiny dots inside; the rope twist is gone and the big balls do not read
+WRONG | main | teardrop bead clusters on the shoulders (front one beside the loop petals, plus the side ones) | domed pads packed with clearly separate round balls in rows | lumpy pods with a fine pimpled skin, like strawberries; the separate balls are melted away
+WRONG | main | curved fluted leaf beside the right-hand bead cluster | a fan of smooth, fat, curved, pointed ribs in a neat overlapping row | small ragged spikes and dots; the smooth ribs do not read
+WRONG | minor | round rosette at the lower right of the shoulder | a flat disc with a rope rim, clearly separated radiating petals around one round centre ball | a disc with a centre knob and a ring of holes or dots; the petals are melted
+SAME | minor | S-scrolls beside the rosette and front bead cluster | thin curled wire scrolls | same scrolls in the same places
+WEAK | minor | straight diagonal bar crossing the right shoulder | a crisp, clean blade edged with a fine wire | same bar in place, rough and covered in coarse beading
+WEAK | main | openwork gallery of oval links along the front shoulder edge | clean, upright oval wire rings, evenly spaced, with round section | same run and count in appearance, but flatter, thinner-reading slots with rough walls
+WRONG | minor | edging wires bordering the gallery and band | continuous twisted rope wire | rows of separate small beads; no twist
+SAME | minor | ladder of oblong openings down the front of the band | a single row of oval or rounded slots between two rails | same row of openings
+SAME | minor | inner mesh lining seen through the ring | a fine rectangular grid | the same fine grid
+WRONG | minor | outer face of the band on the right side | smooth, parallel fine wires flowing along the band, with a beaded outer edge | a cross-hatched, pitted mesh texture; the clean long wires do not read
+WORST: rebuild the granulation on the teardrop clusters (then the looped petals and centre dome) as separate, full-round, smooth balls in tight rows, at the photo's ball size, with a visible gap or crease around each so none melt together.

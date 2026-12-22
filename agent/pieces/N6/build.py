@@ -19,7 +19,7 @@ sys.path[:0] = [str(ROOT / 'engine')]
 
 import export
 import seats
-from bench import camera, checklist, look, rods
+from bench import camera, checklist, claws, look, rods
 from bench.piece import Piece
 from cad import heads
 from final_check import ReadStones
@@ -92,8 +92,8 @@ def build(photo) -> Piece:
     cam = camera.facing((PHOTO_PX, PHOTO_PX), 1 / PX_PER_MM, (PHOTO_PX / 2, PHOTO_PX / 2))
     metal, stones, posts = pair(*stud())
     order = checklist.Order('earrings', '18k', 'white', bodies=2, design='N6')
-    return Piece(metal, stones, order, cam, [ReadStones('centre', 'round', 2, STONE)], tuple(posts),
-                 poses=poses())
+    return claws.open_piece(Piece(metal, stones, order, cam, [ReadStones('centre', 'round', 2, STONE)], tuple(posts),
+                                  poses=poses()))
 
 
 def main(photo: str, out: str) -> int:
@@ -101,7 +101,8 @@ def main(photo: str, out: str) -> int:
     out.mkdir(parents=True, exist_ok=True)
     piece = build(photo)
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones,
-                             findings=piece.findings)
+                             findings=piece.findings,
+                             as_set=piece.as_set)
     print('castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'], '| g', rep['grams'])
     look.beside_photo(photo, piece, out / 'views')[0].save(out / 'sheet.png')
     return 0 if rep['castable'] else 1

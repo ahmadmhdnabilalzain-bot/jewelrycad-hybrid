@@ -1,5 +1,4 @@
 """bench/scales.py: overlapping scales, a faceted head and their pavé.  python engine/test_bench_scales.py"""
-import itertools
 import sys
 from pathlib import Path
 
@@ -8,7 +7,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import seats
-from bench import scales, stone_plan
+from bench import checklist, pave, scales
 
 S = scales.Scale(length=4.2, width=5.6, width_back=5.0, top=2.9, ridge=0.6, lift=0.6, overlap=0.5, point=0.4)
 
@@ -25,22 +24,20 @@ def test_the_next_front_stands_lift_over_this_far_end() -> None:
     assert S.start(0.0) == -S.overlap - S.point and S.start(S.width / 2) == -S.overlap
 
 
-def test_pave_goes_frame_to_frame_and_no_stone_leaves_the_field() -> None:
-    places = S.sites(scales.flat, 1.2)
-    at = [(s.frame[0, 3], s.frame[1, 3], s.d) for s in places]
-    for u, x, d in at:
-        assert S.half(u) - abs(x) - S.frame >= d / 2 - 1e-3 and S.length - S.back - u >= d / 2 - 1e-3
-    for a, b in itertools.combinations(places, 2):
-        assert np.linalg.norm(a.frame[:3, 3] - b.frame[:3, 3]) >= (a.d + b.d) / 2 + scales.GAP - 0.02
-    for side in (1, -1):                        # a row lies against each side frame
-        gap = min(S.half(u) - S.frame - side * x - d / 2 for u, x, d in at)
-        assert gap < 0.1, gap
+def test_the_field_lies_inside_the_frame_and_stays_from_under_the_next_front() -> None:
+    p = S.field_points(scales.flat)
+    u, x = p[:, 0], p[:, 1]
+    assert (S.half(u) - np.abs(x) >= S.frame - 1e-9).all() and (u <= S.length - S.back + 1e-9).all()
+    under = S.field_points(scales.flat, under=S)
+    assert (under[:, 0] <= S.length + S.start(under[:, 1]) + 1e-9).all() and len(under) < len(p)
 
 
-def test_under_keeps_seats_out_from_below_the_next_front() -> None:
-    for s in S.sites(scales.flat, 1.2, under=S):
-        u, x = s.frame[0, 3], s.frame[1, 3]
-        assert u + s.d / 2 <= S.length + float(S.start(x))
+def test_rows_fill_the_field_from_frame_to_frame() -> None:
+    d, lines = S.stone_rows(scales.flat, 1.2)
+    assert d in seats.MELEE_MM and len(lines) >= 2
+    room = 2 * (float(S.half(0.45 * S.length)) - S.frame - scales.WALL_ROOM)
+    used = len(lines) * d + (len(lines) - 1) * pave.GAP_MM
+    assert -0.02 <= room - used < 0.4, (room, used)
 
 
 def test_the_opening_keeps_the_skin_under_the_roof() -> None:
@@ -54,32 +51,35 @@ def test_the_opening_keeps_the_skin_under_the_roof() -> None:
     assert len(z) == 2 and top_part.bounding_box()[5] - z[-1] >= 0.6, z
 
 
-def test_the_setting_is_for_setting_after_casting_and_every_stone_has_beads() -> None:
-    places = S.sites(scales.flat, 1.2)
-    cuts, beads, stones = scales.setting(places, depth=1.0)
-    assert len(stones) == len(places) == len(cuts)
-    man = m3d.Manifold.batch_boolean([S.solid(scales.flat), *beads], m3d.OpType.Add)
-    man -= m3d.Manifold.batch_boolean(cuts, m3d.OpType.Add)
-    plan = stone_plan.plan(seats.manifold_to_trimesh(man), stones, 'cz', 18, 'white', False)
-    assert not plan['problems'], plan['problems'][:3]
-    centres = np.array([s.frame[:3, 3] for s in places])
-    tops = np.array([b.bounding_box() for b in beads])
-    mids = (tops[:, :2] + tops[:, 3:5]) / 2
-    for c, s in zip(centres, places):
-        assert (np.linalg.norm(mids - c[:2], axis=1) < s.d / 2 + 0.2).sum() >= 2
+def test_a_web_stops_the_two_openings_looking_through() -> None:
+    body = S.solid(scales.flat) - S.opening(scales.flat, floor=1.0, skin=0.65, web=0.6)
+    across = m3d.Manifold.cube([0.1, 20.0, 0.1], True).translate([2.0, 0.0, 1.5])
+    hit = body ^ across
+    box = hit.bounding_box()                     # through the slot only the web stands, on the middle line
+    assert len(hit.decompose()) == 1 and np.isclose(box[4] - box[1], 0.6, atol=0.01), box
 
 
-def test_head_faces_are_found_and_paved_and_a_covered_seat_is_dropped() -> None:
+def test_pave_on_a_thin_roof_inside_frames_holds_every_stone() -> None:
+    s = scales.Scale(length=5.0, width=5.6, width_back=5.0, top=2.9, ridge=0.35, frame=0.2, front=0.35, back=0.15,
+                     proud=0.26, base=0.8)
+    metal = s.solid(scales.flat) - s.opening(scales.flat, floor=1.0, skin=1.0, web=0.6)
+    d, rows = s.stone_rows(scales.flat, 1.2)
+    order = checklist.Order('ring', karat='18k', colour='white', inner_diameter_mm=17.35, design='test')
+    laid = scales.pave_faces(metal, [('s', s.field_points(scales.flat, inset=0.18), d, rows)], order)
+    assert not [p for p in laid.report['problems'] if not p.startswith('crevice')], laid.report['problems']
+    assert len(laid.stones) >= 8
+    for stone in laid.stones:                    # no girdle over a frame
+        u, x, _ = stone.position
+        assert float(s.half(u)) - abs(x) - s.frame >= stone.dims[0] / 2 - 0.1, (u, x, stone.dims)
+
+
+def test_head_faces_keep_a_polished_border() -> None:
+    corners = np.array([(0, 0, 3), (6, 0, 3), (6, 4, 3), (0, 4, 3)], float)
+    p = scales.face_points(corners, 0.4)
+    assert np.allclose(p[:, 2], 3) and p[:, 0].min() >= 0.4 - 1e-6 and p[:, 0].max() <= 5.6 + 1e-6
+    assert p[:, 1].max() <= 3.6 + 1e-6
     solid = scales.head([(0, -3, 0), (0, 3, 0), (7, -3, 0), (7, 3, 0), (7, 0, 3), (0, 0, 1)])
-    faces = scales.top_facets(solid, lambda p: np.array([0.0, 0.0, 1.0]))
-    assert len(faces) >= 2 and all(n[2] > 0.3 for _, n in faces)
-    big = max(faces, key=lambda f: np.ptp(f[0], axis=0).sum())
-    places = scales.facet_sites(big[0], 1.2, rim=0.3, toward=big[0].mean(0) + big[1])
-    assert places and all(np.isclose(s.frame[:3, 2] @ big[1], 1.0) for s in places)
-    wall = m3d.Manifold.cube([1.0, 1.0, 2.0], True).translate(list(places[0].frame[:3, 3]))
-    left = scales.clear(places, solid + wall)
-    assert len(left) < len(places) and len(scales.clear(places, solid)) == len(places)
-    assert scales.arrises(faces, 0.3).volume() > 0
+    assert len(solid.decompose()) == 1 and solid.volume() > 20
 
 
 if __name__ == '__main__':

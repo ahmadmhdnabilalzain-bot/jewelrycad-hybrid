@@ -47,6 +47,18 @@ def test_every_colour_of_the_trade_has_a_look():
     raises('no render material', finish.material, 'kryptonite')
 
 
+def test_enamel_runs_from_pale_to_dark_and_old_gold_is_brown():
+    def light(name):
+        return sum(finish.material(name)['Base Color'][:3])
+    blues = [light(f'enamel_{n}') for n in ('ice_blue', 'sky_blue', 'cornflower', 'denim_blue', 'navy', 'midnight')]
+    assert blues == sorted(blues, reverse=True)
+    assert light('enamel_moss_green') > light('enamel_forest_green')
+    red, green, blue = finish.material('antiqued')['Base Color'][:3]
+    assert red > green > blue and finish.material('antiqued')['Roughness'] > finish.POLISHED and 'patina' in finish.AFTER['antiqued']
+    assert finish.material('satin_yellow')['Base Color'] == finish.material('yellow')['Base Color']
+    assert finish.material('satin_yellow')['Roughness'] > finish.POLISHED and 'satin' in finish.AFTER['satin_yellow']
+
+
 def test_a_plated_area_is_cut_out_exactly():
     p = plaque()
     plain, plated = finish.areas(p.metal, p.plated)
@@ -94,6 +106,19 @@ def test_the_picture_shows_the_colours():
     assert enamel[0] > 1.5 * enamel[2], enamel
     assert gold[0] > 1.3 * gold[2] and abs(rhodium[0] - rhodium[2]) < .1 * rhodium[0], (gold, rhodium)
     assert stone[1] > 1.15 * stone[0], stone
+
+
+def test_a_painted_mesh_keeps_its_own_colours():
+    """Red left, blue right, running into each other: the picture shows it, with a plain metal beside it."""
+    p, plate = plaque(), box((12, 8, 1), (0, 0, 2)).subdivide_to_size(.5)
+    k = np.clip(plate.vertices[:, 0] / 12 + .5, 0, 1)[:, None]
+    plate.visual.vertex_colors = np.c_[(1 - k) * (200, 30, 30) + k * (30, 30, 200), np.full(len(k), 255)].astype(np.uint8)
+    with tempfile.TemporaryDirectory() as d:
+        views = look.render(p.metal, [], p.camera, d, views=('photo',), size=240, extras=[('enamel_painted', plate)])
+        im = np.asarray(Image.open(views['photo']).convert('RGB').resize((240, 160)), float)
+    left, middle, right = (im[76:84, x - 4:x + 4].mean((0, 1)) for x in (20, 120, 220))
+    assert left[0] > 2 * left[2] and right[2] > 2 * right[0], (left, right)
+    assert left[0] > middle[0] > right[0] and left[2] < middle[2] < right[2], (left, middle, right)
 
 
 def test_the_photo_tells_its_room():

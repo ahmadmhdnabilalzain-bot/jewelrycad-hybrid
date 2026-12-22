@@ -235,10 +235,11 @@ Image.new('RGB', (3000, 1500), 'red').save('a.png')
 def test_the_checker_rebuilds_and_measures_for_itself():
     """A plain band goes through the real rebuild and the real casting standard; only drawing and judge are stand-ins."""
     from bench import look
-    real, verdicts = look.beside_photo, [{'same_piece': False, 'worst_difference': 'no stone', 'workmanship': 'nothing',
-                                          'differences': [{'element': 'stone', 'photo': 'one', 'build': 'none'}]},
+    real, matt, verdicts = look.beside_photo, look.matt, [{'same_piece': False, 'worst_difference': 'no stone', 'workmanship': 'nothing',
+                                          'differences': [{'grade': 'MISSING', 'element': 'stone', 'photo': 'one', 'build': 'none'}]},
                                          {'same_piece': True}]
     look.beside_photo = lambda photo, piece, out: (Image.new('RGB', (9, 9)), {})
+    look.matt = lambda piece, out: {}
     try:
         with tempfile.TemporaryDirectory() as d:
             j, _ = job(d, [])
@@ -253,7 +254,7 @@ def test_the_checker_rebuilds_and_measures_for_itself():
                               "Import.sign_off = lambda *a, **k: {'castable': True}\n")      # changes nothing out here
             rep = check('')
             assert not rep['accepted'] and rep['measured']['castable'], rep['reasons']
-            assert 'stone: the photo shows one; the build shows none' in rep['reasons'], rep['reasons']
+            assert 'stone (missing): the photo shows one; the build shows none' in rep['reasons'], rep['reasons']
             rep = check('open back')
             assert rep['accepted'] and rep['notes_for_the_factory'] == 'open back'
             stl = Path(rep['files']['stl'])
@@ -264,7 +265,7 @@ def test_the_checker_rebuilds_and_measures_for_itself():
             assert '| standard | **' in page and 'Can make it: ' in page and 'None' not in page, page
             assert rep['lightweight'] or rep['lightweight_reason'], 'the second version, or why there is none'
     finally:
-        look.beside_photo = real
+        look.beside_photo, look.matt = real, matt
 
 
 def test_a_form_is_paid_once_and_stays_with_the_job():
@@ -297,16 +298,25 @@ def test_a_form_is_paid_once_and_stays_with_the_job():
             assert 'all 1 forms' in str(e)
 
 
-def test_a_serious_difference_is_never_a_yes():
-    yes = {'photo_elements': [], 'stones_in_photo': '', 'worst_difference': 'x', 'workmanship': '', 'same_piece': True,
-           'differences': [{'element': 'e', 'photo': 'p', 'build': 'b', 'serious': True}]}
+def test_the_rule_says_yes_or_no_and_two_readings_settle_it():
+    def reading(*grades):
+        return text(json.dumps({'worst': 'the claws', 'workmanship': 'nothing', 'elements': [
+            {'grade': g, 'main': main, 'element': f'e{i}', 'photo': 'p', 'build': 'b'} for i, (g, main) in enumerate(grades)]}))
+    good, bad = reading(('SAME', True), ('WEAK', True), ('MISSING', False)), reading(('SAME', True), ('WEAK', False), ('WRONG', True))
     with tempfile.TemporaryDirectory() as d:
         Image.new('RGB', (50, 50)).save(f'{d}/p.png')
-        client = Recorded([text(json.dumps(yes)), text(json.dumps({**yes, 'differences': []}))])
-        m = model.Model(client, 'recorded')
-        assert judge.judge(m, f'{d}/p.png', {'photo': f'{d}/p.png'}, {})['same_piece'] is False
-        assert judge.judge(m, f'{d}/p.png', {}, {})['same_piece'] is True
-        assert client.requests[0]['output_config']['format']['schema'] == judge.SCHEMA
+
+        def ask(*answers):
+            client = Recorded(list(answers))
+            return judge.judge(model.Model(client, 'recorded'), f'{d}/p.png', {'photo': f'{d}/p.png'}, {}), client.requests
+        no, asked = ask(bad, bad)
+        assert (no['same_piece'], no['yes'], no['of'], len(asked)) == (False, 0, 2, 2), no
+        assert no['differences'][0]['grade'] == 'WRONG' and no['worst_difference'] == 'the claws', no
+        assert asked[0]['output_config']['format']['schema'] == judge.SCHEMA
+        assert asked[0]['messages'] == asked[1]['messages'], 'a reader is never told what the first one said'
+        yes, asked = ask(good, bad, good)
+        assert (yes['same_piece'], yes['yes'], len(asked)) == (True, 2, 3), yes
+        assert [e['grade'] for e in yes['differences'][:2]] == ['MISSING', 'MISSING'], yes
 
 
 def test_a_pose_moves_a_casting_but_never_reshapes_it():

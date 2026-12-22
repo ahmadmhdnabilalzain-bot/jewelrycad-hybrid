@@ -1,13 +1,12 @@
-# CB13: intaglio signet ring with a sunk trench, 18k yellow, US 8 (third round, drawing traced as areas)
-1. Both versions sign off castable: standard 12.97 g, lightweight 11.97 g as cast. All three rounds were judged NOT the same piece.
-2. Every letter, the skull, both crowns and the banners are closed areas with the photo's own widths, taken from the straightened photo.
-3. Depth, mm from the rim's lip, asked / measured in the STL: trench -0.80 / -0.80; medallion +0.34 / +0.34; medallion over trench floor 1.14 / 1.14; letters, skull, crowns 0.38 / 0.38 deep; banner lines 0.27 / 0.27 deep.
-4. Read on the photo: the trench floor lies about 1.0 or more under the medallion. The exact 1.14 and all engraving depths are decided.
-5. Trench and cuts oxidised soft black after casting; medallion and rim rubbed bright. No enamel, no stones.
-6. Assumed: US 8, 18k yellow, the back, the inside and the far shoulder.
-7. Joined by hand where the photo is broken or unsure: the skull's right side, the banner ends, the teeth, the first and fourth letters of the second word.
-8. Left out: burr lines, two dots over the skull, the tiny marks inside the small crown.
-9. Formlabs Form 3 refuses both (detail 0.13 to 0.14 mm); every other printer and all casters accept. No crevice under 0.13 mm in either version.
-10. Against the house floors, kept for the photo: cuts from about 0.16 wide yet 0.27 to 0.38 deep, metal between cuts from 0.15. The caster must be told.
-11. The facet gate first refused it: the outlines were straight pieces with corners. They were made smooth curves; dividing facets would only have hidden it.
-- Third round, independent judge: NOT the same piece (lower crown inside; also soft shoulder, toothy jaw, closed banners).
+# CB13: intaglio signet ring with a sunk trench, 18k yellow, US 8 (fifth round, body as one loft)
+1. Both versions sign off castable: standard 13.04 g, lightweight 12.35 g as cast. Round 5 is the same piece for 3 of 3 readers on the workshop card (last line); rounds 1 to 4 were not.
+2. Head and shoulders are one skin: the band's section turns into ovals that widen on one smooth curve up to the rim. The curve was fitted to the photo's outline, then eased a little; overlap 0.969.
+3. The rim is a soft, slightly uneven lip that rolls down into the trench, with shallow pits and rubbed places up to 0.12 deep. The trench's mouth is a clean oval.
+4. Depth, mm from the rim's lip, asked / measured in the STL: trench -0.80 / -0.80; medallion +0.34 / +0.34; medallion over trench floor 1.14 / 1.14; letters, skull, crowns 0.38 / 0.38 deep; inner banner lines, pits and small marks 0.25 / 0.25; outer banner lines 0.16 / 0.16.
+5. Read on the photo: the trench floor lies about 1.0 or more under the medallion. The exact 1.14 and all engraving depths are decided.
+6. Trench and cuts oxidised soft black after casting, the rest polished. The outer banner lines are under the 0.2 that surely outlasts polishing: polish the medallion lightly.
+7. Assumed: US 8, 18k yellow, the back, the inside and the far shoulder. The pictures use a paler gold tone matched to the photo; the alloy is unchanged.
+8. The lightweight has one round pocket under the table.
+9. Formlabs Form 3 refuses both (cuts and gaps of 0.13 to 0.15 mm); every other printer and all casters accept. Crevices under 0.13 mm: standard one of 0.124, lightweight none.
+10. Against the house floors, kept for the photo: cuts from about 0.15 wide at half depth, metal between cuts from 0.14. The caster must be told.
+- Fifth round re-read on the workshop card (agent/JUDGE.md), three fresh readers: SAME PIECE, 3 of 3. No main element wrong; each named one minor fault (outer banner lines read as dashes) and small lumps on the rim. Shoulders graded weak. Earlier yes/no verdicts no longer count. Read through the camera fitted on outline and engraved lines.

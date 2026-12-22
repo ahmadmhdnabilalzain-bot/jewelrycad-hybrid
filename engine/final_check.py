@@ -650,6 +650,12 @@ def _main_stone(stones, reading) -> list[Result]:
                    '' if big >= want else 'the centre stone is missing or far too small')]
 
 
+def judge_held_as_set(report: Report, as_set, stones) -> None:
+    """For claws cast open (bench.claws): whether the stones are held is read on `as_set`, the metal with the claws
+    pushed over, in place of the delivered file's. Every other result stays the file's."""
+    report.results = [r for r in report.results if r.name != 'stones.seated'] + _seated(as_set, stones)
+
+
 def _seated(metal, stones) -> list[Result]:
     from cad import quality as Q
     man = E._manifold(metal)

@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
 from bench import checklist, look
+from bench import claws as cast_claws
 from bench.camera import Camera
 from bench.piece import Piece
 from cad.bracelets import model, seat
@@ -291,7 +292,7 @@ def photo_camera() -> Camera:
                   PHOTO_PX, PHOTO_PX)
 
 
-def build(photo) -> Piece:
+def closed(photo) -> Piece:
     made = bracelet()
     order = checklist.Order('bracelet', '18k', 'rose', bodies=len(made.parts), design='glbr0031', length_mm=LENGTH,
                             built_length_mm=made.size_mm)
@@ -300,13 +301,18 @@ def build(photo) -> Piece:
                  [ReadStones('centre', 'princess', 31, STONE)], pins, made)
 
 
+def build(photo) -> Piece:
+    """As drawn (`closed`, what the pictures show), with the claws cast open for the setter."""
+    return cast_claws.open_piece(closed(photo))
+
+
 def pictures(photo, piece: Piece, out: Path) -> None:
     import trimesh
     gems = look.gems(piece.stones)
-    over = look.outline(photo, piece.camera, trimesh.util.concatenate([piece.metal, *gems]))
+    over = look.outline(photo, piece.camera, trimesh.util.concatenate([piece.shown().metal, *gems]))
     over['image'].save(out / 'outline.png')
     print('outline', over['overlap'])
-    shown = trimesh.util.concatenate([piece.metal, *[m for _, m in piece.findings]])
+    shown = trimesh.util.concatenate([piece.shown().metal, *[m for _, m in piece.findings]])
     views = look.render(shown, gems, piece.camera, out / 'views', 'rose', size=1000, samples=16)
     look.sheet(photo, views).save(out / 'sheet.jpg', quality=52, optimize=True)
 
@@ -321,7 +327,8 @@ def main(photo: str, out: str, what: str = 'all') -> int:
     if what == 'look':
         return 0
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones,
-                             findings=piece.findings, assembly=piece.assembly)
+                             findings=piece.findings, assembly=piece.assembly,
+                             as_set=piece.as_set)
     print('castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'], '| g', rep['grams'])
     return 0 if rep['castable'] else 1
 

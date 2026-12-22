@@ -100,6 +100,16 @@ def tray() -> tuple[C.Clay, P._Skin]:
     return clay, P._Skin(clay, [P.Field('petal', (C.patch(clay, FROM_ABOVE, drawn),), (1.2,), clear_mm=3)], (), None)
 
 
+def test_beads_do_not_bury_a_small_stone():
+    clay = dome(1.6)
+    field = P.Field('dome', (C.patch(clay, FROM_ABOVE, circle(2.6)),), (.8,))
+    skin = P._Skin(clay, [field], (), None, .07)
+    bed = P._fill(skin, P._thin_out(skin, P._bed(skin, [field]), [field]), [field])
+    laid, beads, _ = P._hold_all(skin, P._seats(skin, bed), over_mm=.25)
+    over = P._reach(laid, beads.p, beads.n, beads.size)[1]
+    assert over.max() < .1 and len(laid.d) > 10, f'a bead reaches {over.max():.3f} mm over a 0.8 mm stone'
+
+
 def test_a_thin_rim_does_not_hide_the_outline():
     _, skin = tray()
     foot = skin.drop(np.c_[np.linspace(-1.5, 1.5, 5), np.full(5, 2.1), np.full(5, -.4)])      # low on the inner flank
@@ -136,6 +146,15 @@ def test_iron_under_an_outline_two_fields_share():
     assert (once.field == both.field).all(), 'an outline that two fields share is ironed once'
 
 
+def test_a_stone_clicked_over_its_outline_is_named():
+    clay = dome(1.6)
+    at = C.pick(clay, FROM_ABOVE, np.array([[450, 450], [450 + 60 * 2.6, 450]], float))
+    field = P.Field('coat', (C.patch(clay, FROM_ABOVE, circle(3.0)),), (1.2,), lay='centres', at=at, seen_mm=(1.2, 1.2), gives_mm=.3)
+    skin = P._Skin(clay, [field], (), None)
+    named = P._over_outline(skin, P._bed(skin, [field]))
+    assert len(named) == 1 and np.linalg.norm(np.subtract(named[0]['at'], at[1])) < .1 and .25 < named[0]['over_mm'] < .6, named
+
+
 def test_snout_as_clicked():
     clay = snout()
     seen = np.array([(x, y) for x in (1, 2.4, 3.8, 5.2) for y in (0, -1.35)], float)
@@ -152,6 +171,7 @@ def test_snout_as_clicked():
     assert np.linalg.norm(at_mm[:, None] - image[None], axis=2).min(1).max() < 1e-6
     for p in at:                                      # each clicked stone is where it was clicked, or made room a little
         assert np.linalg.norm(at_mm - p, axis=1).min() < field.gives_mm + .05
+    assert isinstance(laid.report['clicked_over_the_outline'], list)
     assert laid.report['stones'] > 12, 'the ground between the clicked stones is filled'
     print('snout', laid.report)
 
@@ -205,6 +225,26 @@ def test_rows():
     holds_every_rule(laid)
     y = np.array([s.position[1] for s in laid.stones])
     assert (np.abs(y[:, None] - (-1.15, 0, 1.15)).min(1) < .2).sum() >= 15, 'three rows of five or more'
+
+
+def test_rows_closer_than_the_stones_keep_their_lines():
+    clay = C._from_mesh(repair.from_manifold(m3d.Manifold.cube([10, 8, 3], True)), .05, None)
+    x = np.linspace(-3.4, 3.4, 41)
+    lines = tuple(C.Line(np.c_[x, np.full(41, y), np.full(41, 1.5)], np.tile([0, 0, 1.0], (41, 1))) for y in (-1.28, 0, 1.28))
+    field = P.Field('rows', (C.Box((-4, -2.6, 1), (4, 2.6, 2), .02),), (1.3, 1.25, 1.2, 1.1), lay='rows', lines=lines)
+    skin = P._Skin(clay, [field], (), None)
+    bed = P._thin_out(skin, P._bed(skin, [field]), [field])
+    off = np.abs(bed.p[:, 1:2] - (-1.28, 0, 1.28)).min(1)
+    assert off.max() < .05 and len(set(bed.d)) == 1, f'{off.max():.2f} mm off the lines, sizes {set(bed.d)}'
+
+
+def test_a_closer_gap_covers_more():
+    clay = dome(1.6)
+    field = P.Field('dome', (C.patch(clay, FROM_ABOVE, circle(4.2)),), P.fillers(1.2))
+    laid = P.pave(clay, [field], ORDER, bead_over_mm=.25, gap_mm=.07)
+    holds_every_rule(laid)
+    assert laid.report['cover'] > .6 and laid.report['girdle_gap_mm']['median'] < .09, laid.report
+    refused(lambda: P.pave(clay, [field], ORDER, gap_mm=.03), '0.05')
 
 
 def test_refusals():
