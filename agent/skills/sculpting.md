@@ -91,7 +91,8 @@ solid 41 hot spots (fail), open back 41, shell 0.9 with 0.5 cells 20, shell 1.1 
 shallower than the 0.5 to 0.7 of `techniques.yaml` for champleve: tell the enameller, or thicken the wall and check again.
 
 The sign-off says `turn p95 .. deg > 5`: `bench.facets.report(metal)` names the places and tells the three causes apart
-(cut edges, thinned too hard, a rough skin). Do that before any smoothing.
+(cut edges, thinned too hard, a rough skin). Do that before any smoothing. On finely carved
+heads the grid itself is the cause: the double lion (CB04) read 16 degrees at a clay step of 0.08 mm and 3.3 at 0.06.
 
 Two traps found on the same piece: keep enamel cells off an exact liner (a cell cut into it leaves too little to read as
 band), and deliver the mesh at `clay.SIMPLIFY_MM`; more merging makes facets over 0.1 mm, which the sign-off refuses.
