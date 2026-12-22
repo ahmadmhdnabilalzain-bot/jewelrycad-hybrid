@@ -98,7 +98,8 @@ def licence_allowed(licence: str) -> bool:
     name = ' '.join(licence.lower().replace('-', ' ').split())
     if name in ('cc0', 'cc0 1.0', 'public domain', 'pd', 'pdm 1.0'):
         return True
-    return re.fullmatch(r'cc by(?: \d\.\d)?(?: [a-z]{2})?', name) is not None
+    # A country code is allowed only after a version: without one, 'sa', 'nc' and 'nd' would read as countries.
+    return re.fullmatch(r'cc by(?: \d\.\d(?: (?!sa|nc|nd)[a-z]{2})?)?', name) is not None
 
 
 def _plain(text: str) -> str:
