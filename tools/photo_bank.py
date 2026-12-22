@@ -7,6 +7,8 @@
     uv run python tools/photo_bank.py build          # labels → sealed set, rounds, refusals, public counts
     uv run python tools/photo_bank.py audit          # large sheets of the chosen photos, for a second reader
     uv run python tools/photo_bank.py verify         # every listed link opens and still has its hash
+    uv run python tools/photo_bank.py restore        # lists from the backup zip → check digests, download the photos
+    uv run python tools/photo_bank.py scorable SPLIT # the records of one split that may still count in the proof
 
 The bank is a sealed exam. Its queries, photos and lists live in PHOTO_BANK_DIR (default ~/photo_bank), never in
 the repository: the only committed file is analysis/proof_plan/photos/manifest.yaml with counts and digests.
@@ -14,6 +16,9 @@ the repository: the only committed file is analysis/proof_plan/photos/manifest.y
 A label is one line of <bank>/labels/*.jsonl:
     {"id", "accept", "kind", "difficulty", "hard", "view", "background", "worn", "phone", "refusal"}
 `refusal` is null for a jewelry photo, else why the engine must answer with a polite request for a better photo.
+
+A photo that was shown to anyone who builds gets one line {"id", ...} in <bank>/used.jsonl. It no longer counts:
+`verify`, `restore` and `scorable` leave its object out, and `build` refuses to deal the lists again.
 """
 from __future__ import annotations
 
@@ -48,6 +53,7 @@ REFUSAL_REASONS = ('no jewelry', 'too blurred', 'drawing', 'watch', 'pile of pie
 NEAR_DUPLICATE_BITS = 40      # of 256, the rule of tools/bench_complex.py
 BEING_BUILT = frozenset({'met:451447', 'met:450957', 'met:446732', 'met:238030'})  # coordinator: not blind
 PICTURE_PX = 1280
+PHOTO_ID = re.compile(r'[a-z]+:[A-Za-z0-9]+:[0-9]+')  # <source>:<object>:<image number>
 
 
 def bank_dir() -> Path:
@@ -356,8 +362,34 @@ def public_manifest(splits: dict[str, list[dict]], digests: dict[str, str]) -> s
     return '# Written by `tools/photo_bank.py build`: do not edit by hand.\n' + yaml.safe_dump(body, sort_keys=False)
 
 
+def object_of(row: dict) -> str:
+    return row['id'].rsplit(':', 1)[0]
+
+
+def read_lists(bank: Path) -> dict[str, list[dict]]:
+    lists = {p.stem: yaml.safe_load(p.read_text()) for p in sorted((bank / 'lists').glob('*.yaml'))}
+    if not any(lists.values()):
+        raise SystemExit(f'photo_bank: no lists in {bank / "lists"}; run `build` or unzip the backup first')
+    return lists
+
+
+def unused_rows(bank: Path) -> dict[str, list[dict]]:
+    """Every split without the objects named in used.jsonl. A used line that matches nothing stops the run: a typo
+    there would let a shown photo count in the proof."""
+    lists = read_lists(bank)
+    used = read_jsonl(bank / 'used.jsonl')
+    listed = {object_of(row) for rows in lists.values() for row in rows}
+    unknown = sorted(row['id'] for row in used if object_of(row) not in listed)
+    if unknown:
+        raise SystemExit(f'photo_bank: used.jsonl names photos that are in no list: {", ".join(unknown)}')
+    out = {object_of(row) for row in used}
+    return {name: [row for row in rows if object_of(row) not in out] for name, rows in lists.items()}
+
+
 def build() -> None:
     bank = bank_dir()
+    if read_jsonl(bank / 'used.jsonl'):
+        raise SystemExit('photo_bank: used.jsonl has photos: `build` would re-deal the lists, the sealed set too')
     splits = split_bank(records(bank))
     lists = bank / 'lists'
     lists.mkdir(exist_ok=True)
@@ -396,9 +428,9 @@ def check_links(http: Http, row: dict) -> list[str]:
 def verify(http: Http) -> None:
     """A photo that passed is noted in verified.jsonl, so a run stopped by a throttle is finished by the next."""
     bank = bank_dir()
-    rows = [row for path in sorted((bank / 'lists').glob('*.yaml')) for row in yaml.safe_load(path.read_text())]
-    if not rows:
-        raise SystemExit(f'photo_bank: no lists in {bank / "lists"}; run `build` first')
+    unused = unused_rows(bank)
+    rows = [row for split in unused.values() for row in split]
+    used = sum(map(len, read_lists(bank).values())) - len(rows)
     passed = {(r['id'], r['sha256']) for r in read_jsonl(bank / 'verified.jsonl')}
     bad, waiting, throttled = [], 0, set()
     for row in rows:
@@ -419,9 +451,53 @@ def verify(http: Http) -> None:
             append_jsonl(bank / 'verified.jsonl', {'id': row['id'], 'sha256': row['sha256']})
     print('\n'.join(bad))
     print(f'{len(rows)} photos listed, {len(rows) - len(bad) - waiting} good, {len(bad)} failures, '
-          f'{waiting} not checked yet')
+          f'{waiting} not checked yet, {used} used and left out')
     if bad or waiting:
         sys.exit(1)
+
+
+def restore(http: Http, manifest: Path = MANIFEST) -> None:
+    """The lists alone rebuild the bank: each must be the one the public file names, and each photo must still have
+    its hash. Photos already there are kept, so a run stopped by a throttle is finished by the next."""
+    bank = bank_dir()
+    public = yaml.safe_load(manifest.read_text())['splits']
+    extra = sorted(p.stem for p in (bank / 'lists').glob('*.yaml') if p.stem not in public)
+    if extra:  # no digest vouches for it
+        raise SystemExit(f'photo_bank: lists/ holds splits that {manifest} does not name: {", ".join(extra)}')
+    for name, split in public.items():
+        path = bank / 'lists' / f'{name}.yaml'
+        if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != split['list_sha256']:
+            raise SystemExit(f'photo_bank: {path} is missing or does not match the digest in {manifest}')
+    bad, count = [], 0
+    for name, rows in unused_rows(bank).items():
+        folder = bank / 'photos' / name
+        folder.mkdir(parents=True, exist_ok=True)
+        for row in rows:
+            if not PHOTO_ID.fullmatch(row['id']):  # it becomes a file name
+                raise SystemExit(f'photo_bank: {name}: {row["id"]!r} is not a photo id')
+            path = folder / (row['id'].replace(':', '_') + '.jpg')
+            if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != row['sha256']:
+                try:
+                    data = http.get(row['image_url']).content
+                except SourceError as error:
+                    bad.append(f'{row["id"]}: {error}')
+                    continue
+                if hashlib.sha256(data).hexdigest() != row['sha256']:
+                    bad.append(f'{row["id"]}: the image changed (SHA-256)')
+                    continue
+                path.write_bytes(data)
+            count += 1
+    print(f'{count} photos in {bank / "photos"}, {len(bad)} missing')
+    if bad:
+        raise SystemExit('\n'.join(['photo_bank: restore is not complete:', *bad]))
+
+
+def scorable(split: str) -> None:
+    rows = unused_rows(bank_dir())
+    if split not in rows:
+        raise SystemExit(f'photo_bank: no split {split!r}; there are {", ".join(rows)}')
+    for row in rows[split]:
+        print(json.dumps(row, default=str))
 
 
 def main() -> None:
@@ -430,8 +506,9 @@ def main() -> None:
     commands.add_parser('known').add_argument('folders', nargs='+')
     commands.add_parser('search')
     commands.add_parser('fetch').add_argument('--sources', default=','.join(SOURCES))
-    for name in ('sheets', 'build', 'audit', 'verify'):
+    for name in ('sheets', 'build', 'audit', 'verify', 'restore'):
         commands.add_parser(name)
+    commands.add_parser('scorable').add_argument('split')
     args = parser.parse_args()
     if args.command == 'known':
         known(args.folders)
@@ -445,6 +522,10 @@ def main() -> None:
         build()
     elif args.command == 'audit':
         audit()
+    elif args.command == 'restore':
+        restore(Http())
+    elif args.command == 'scorable':
+        scorable(args.split)
     else:
         verify(Http())
 
