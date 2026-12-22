@@ -2,12 +2,12 @@
  "castable": true,
  "failing": [],
  "notes": [
-  "casting: flow: 6 masses need their own feeder (0 severe)"
+  "casting: flow: 5 masses need their own feeder (0 severe)"
  ],
- "grams": 26.679,
+ "grams": 26.682,
  "findings": [],
  "remarks": [],
- "faces": 748176,
+ "faces": 782798,
  "size_mm": [
   21.91,
   16.33,
@@ -30,36 +30,55 @@
  "machines": {
   "measures": {
    "wall": {
-    "mm": 1.21,
+    "mm": 1.202,
     "at": [
-     -0.1,
-     0.76,
+     0.03,
+     0.73,
      8.67
     ]
    },
    "wire": {
-    "mm": 1.305,
+    "mm": 1.294,
     "at": [
-     0.44,
-     -4.43,
+     -0.4,
+     -4.41,
      8.66
     ]
    },
    "gap": null,
-   "detail": null,
-   "spot": {
-    "mm": 1.104,
+   "detail": {
+    "mm": 0.139,
     "at": [
-     -2.28,
-     7.92,
-     11.15
+     2.81,
+     -3.57,
+     9.92
+    ]
+   },
+   "spot": {
+    "mm": 1.06,
+    "at": [
+     -4.39,
+     -7.6,
+     11.17
     ]
    },
    "size_mm": [
     21.91,
     16.33,
     21.88
-   ]
+   ],
+   "cut": {
+    "mm": 0.164,
+    "at": [
+     0.29,
+     4.16,
+     9.91
+    ],
+    "open_deg": 96,
+    "surface_mm": 0.3,
+    "depth_mm": 0.147
+   },
+   "unmeasured_cuts_count": 16
   },
   "printers": {
    "asiga_max_x27": {
@@ -67,7 +86,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_pro4k": {
@@ -75,7 +94,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form4": {
@@ -83,15 +102,18 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form3": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "detail 0.14 mm at [2.81, -3.57, 9.92] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+    ],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "12 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.14 mm wide at half its depth (0.21 mm at the surface, 160 degrees open) at [4.12, 0.89, 10.03]"
     ]
    },
    "dws_xfab": {
@@ -99,7 +121,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "solidscape_s300": {
@@ -107,9 +129,10 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
-     "no maker figure for the smallest wire"
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "mjp_2500w": {
@@ -117,9 +140,10 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
-     "no maker figure for the smallest wire"
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "asiga_max2_62": {
@@ -127,7 +151,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "b9_core_xl": {
@@ -135,7 +159,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "flashforge_wj530": {
@@ -143,9 +167,10 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with walls open wider than 60 degrees are not measured",
      "no maker figure for the smallest wall",
-     "no maker figure for the smallest wire"
+     "no maker figure for the smallest wire",
+     "no maker figure for the smallest detail",
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    }
   },
@@ -267,17 +292,17 @@
   }
  },
  "weight": {
-  "cast_g": 26.679,
+  "cast_g": 26.682,
   "stones_g": 0.0,
-  "total_g": 26.679,
-  "polished_g": 26.079,
+  "total_g": 26.682,
+  "polished_g": 26.082,
   "polished_g_range": [
-   25.879,
-   26.279
+   25.882,
+   26.282
   ],
   "melt_g": [
-   53.358,
-   58.694
+   53.364,
+   58.7
   ]
  },
  "lightweight": {
@@ -286,10 +311,10 @@
   "notes": [
    "casting: flow: 2 masses need their own feeder (0 severe)"
   ],
-  "grams": 21.46,
+  "grams": 21.463,
   "findings": [],
   "remarks": [],
-  "faces": 733452,
+  "faces": 777578,
   "size_mm": [
    21.91,
    16.33,
@@ -312,36 +337,55 @@
   "machines": {
    "measures": {
     "wall": {
-     "mm": 1.16,
+     "mm": 1.158,
      "at": [
-      3.49,
-      -0.03,
+      3.27,
+      -0.2,
       8.68
      ]
     },
     "wire": {
-     "mm": 1.229,
+     "mm": 1.187,
      "at": [
-      1.21,
-      -4.28,
+      -3.77,
+      -2.11,
       8.68
      ]
     },
     "gap": null,
-    "detail": null,
-    "spot": {
-     "mm": 1.005,
+    "detail": {
+     "mm": 0.147,
      "at": [
-      -4.51,
-      7.59,
-      11.16
+      -2.23,
+      4.9,
+      10.01
+     ]
+    },
+    "spot": {
+     "mm": 1.081,
+     "at": [
+      -1.45,
+      8.01,
+      11.15
      ]
     },
     "size_mm": [
      21.91,
-     16.33,
+     16.32,
      21.88
-    ]
+    ],
+    "cut": {
+     "mm": 0.164,
+     "at": [
+      0.29,
+      4.16,
+      9.91
+     ],
+     "open_deg": 96,
+     "surface_mm": 0.3,
+     "depth_mm": 0.147
+    },
+    "unmeasured_cuts_count": 16
    },
    "printers": {
     "asiga_max_x27": {
@@ -349,7 +393,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "asiga_pro4k": {
@@ -357,7 +401,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "formlabs_form4": {
@@ -365,15 +409,18 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "formlabs_form3": {
-     "answer": "yes",
-     "why": [],
+     "answer": "no",
+     "why": [
+      "detail 0.15 mm at [-2.23, 4.9, 10.01] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+     ],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+      "12 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.14 mm wide at half its depth (0.21 mm at the surface, 160 degrees open) at [4.12, 0.89, 10.03]"
      ]
     },
     "dws_xfab": {
@@ -381,7 +428,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "solidscape_s300": {
@@ -389,9 +436,10 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured",
       "no maker figure for the smallest wall",
-      "no maker figure for the smallest wire"
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "mjp_2500w": {
@@ -399,9 +447,10 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured",
       "no maker figure for the smallest wall",
-      "no maker figure for the smallest wire"
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "asiga_max2_62": {
@@ -409,7 +458,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "b9_core_xl": {
@@ -417,7 +466,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "flashforge_wj530": {
@@ -425,9 +474,10 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with walls open wider than 60 degrees are not measured",
       "no maker figure for the smallest wall",
-      "no maker figure for the smallest wire"
+      "no maker figure for the smallest wire",
+      "no maker figure for the smallest detail",
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     }
    },
@@ -549,17 +599,17 @@
    }
   },
   "weight": {
-   "cast_g": 21.46,
+   "cast_g": 21.463,
    "stones_g": 0.0,
-   "total_g": 21.46,
-   "polished_g": 20.977,
+   "total_g": 21.463,
+   "polished_g": 20.98,
    "polished_g_range": [
-    20.816,
-    21.138
+    20.819,
+    21.141
    ],
    "melt_g": [
-    42.92,
-    47.212
+    42.926,
+    47.219
    ]
   },
   "saved_pct": 19.6
@@ -570,7 +620,7 @@
  },
  "judged": {
   "same_piece": false,
-  "worst_difference": "The engraved leaves and scroll centres are soft, lumpy and merged instead of separate, smooth, crisply cut overlapping acanthus lobes.",
+  "worst_difference": "Crisp slim overlapping hand-cut acanthus leaves have become soft swollen lobes with ball and snail-shell centres.",
   "by": "by hand, not the product's judge"
  }
 }
