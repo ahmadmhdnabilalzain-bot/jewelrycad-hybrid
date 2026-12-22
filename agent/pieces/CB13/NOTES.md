@@ -10,3 +10,4 @@
 9. Formlabs Form 3 refuses both (cuts and gaps of 0.13 to 0.15 mm); every other printer and all casters accept. Crevices under 0.13 mm: standard one of 0.124, lightweight none.
 10. Against the house floors, kept for the photo: cuts from about 0.15 wide at half depth, metal between cuts from 0.14. The caster must be told.
 - Fifth round, independent judge: NOT the same piece (shoulder ridge and hollow, flat rim); every engraved element and the trench judged same.
+- Fifth round re-read on the workshop card (agent/JUDGE.md), three fresh readers: SAME PIECE, 3 of 3. No main element wrong; each named one minor fault (outer banner lines read as dashes) and small lumps on the rim. Shoulders graded weak. Earlier yes/no verdicts no longer count. Read through the camera fitted on outline and engraved lines.

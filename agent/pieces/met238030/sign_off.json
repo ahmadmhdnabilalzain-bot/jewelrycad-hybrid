@@ -1003,8 +1003,35 @@
   }
  },
  "judged": {
-  "same_piece": false,
-  "worst_difference": "Away from the forehead the feather scales break into loose wavy open rope squiggles with gaps, not closed tightly overlapping scales up to the border.",
-  "by": "by hand, not the product's judge"
+  "same_piece": true,
+  "yes": 3,
+  "of": 3,
+  "wrong": [
+   [],
+   [],
+   []
+  ],
+  "weak": [
+   [
+    "Rope-edged feather scales over the dome (WEAK, main)",
+    "Collets holding the eye stones (WEAK, main)"
+   ],
+   [
+    "Scale feathers over forehead and crown (WEAK, main)",
+    "Scale feathers on cheeks, sides and below the eyes (WEAK, main)",
+    "Scalloped collars gripping the eye stones (WEAK, minor)",
+    "Eye discs around the stones (WEAK, main)"
+   ],
+   [
+    "Scale feathers over the head (WEAK, main)",
+    "Scalloped bezel holding each eye stone (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "The feather scales at the outer upper side of the right-hand eye: fill the smooth bare patch with complete, evenly spaced rope-edged arches running up to the eye ring, and clear the broken and colliding arches towards the right edge.",
+   "The scale feathers on the cheeks and sides: fill the bare patch above and to the outer right of the right-hand eye with complete twisted-wire scales in regular rows, clean up the broken and tangled arcs along the lower edge and right side, and give each scale its own slightly dished, overlapping plate.",
+   "Close up the scale rows above and outside the viewer's right eye: replace the bare patches and loose rope ends with complete, regular overlapping scales that run up to the eye disc, as in the photo."
+  ],
+  "by": "agent/JUDGE.md, three fresh readers, run by hand"
  }
 }
