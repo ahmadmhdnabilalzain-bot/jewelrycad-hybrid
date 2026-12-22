@@ -2,11 +2,10 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { expect, test } from "@playwright/test";
 import { createJob, PNG } from "../helpers";
-import { approved, AUTH, BUILD_FILES, BUILD_RESULT, CHOICES, control, finishBuild, getJob, lastRun, newVisitor, readPhoto, RENDERS, report, sendFiles, SPEC, startBuild, state, webhook } from "./shop";
+import { approved, AUTH, BUILD_FILES, BUILD_RESULT, CHOICES, control, finishBuild, getJob, lastRun, newVisitor, readPhoto, RENDERS, report, sendFiles, SPEC, startBuild, state, webhook, work } from "./shop";
 
 test.beforeEach(() => control({ reset: true }));
 
-const work = async (request: Parameters<typeof report>[0], run: string) => (await request.get(`/api/engine/runs/${run}`, { headers: AUTH })).json();
 
 test("TOOLS-01: the public side of a design is one opaque id", async ({ request }) => {
   const { id, run } = await approved(request);

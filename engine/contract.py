@@ -32,13 +32,17 @@ import time
 import traceback
 import urllib.error
 import urllib.request
-import zipfile
 from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parent
 ROOT = ENGINE.parent
 sys.path.insert(0, str(ENGINE))
 sys.path.insert(0, str(ROOT / 'tools'))
+
+import pieces  # noqa: E402
+import saved_work  # noqa: E402 - stdlib only, like all that `start` and `close` need
+from deadline import Deadline  # noqa: E402
+from gate_rules import NEW_ATTEMPT_SECONDS  # noqa: E402
 
 NAME_RE = re.compile(r'[^A-Za-z0-9._-]')
 READINGS = (ROOT / 'analysis' / 'understanding' / 'readings.json',
@@ -47,10 +51,10 @@ HEARTBEAT_S = 240                 # the app calls a run lost after 45 silent min
 RETRY_WAITS = (2, 5, 10, 20, 30, 60, 60, 60, 120, 120, 120)  # about 10 minutes: an app redeploy or a short outage
 MULTIPART_OVER = 100 * 1024 ** 2  # above this a file goes up in parts
 PART_BYTES = 8 * 1024 ** 2
-MAX_SECONDS = 2700                # when the app names no budget: no new build attempt after 45 min (one hour a design)
+MIN_RENDERS = 6                   # the pictures the app needs to sell a design (web/lib/engineReports.ts)
 ETA_MINUTES = 240
 PREVIEW_SIDE = 1200
-SAVED_WORK_BYTES = 1024 ** 3      # an unfinished build's folder is kept up to this size
+DOWNLOAD_WAITS = (2, 10, 30)      # between the tries of a download that got no clear answer
 OTHER_STEP = 'Working on the details'
 # job.py step -> what the customer reads while it runs (<= 140 chars), in the order the steps run
 STEP_PLAIN = {
@@ -69,8 +73,7 @@ STEP_PLAIN = {
     'quality': 'Checking every detail', 'render': 'Rendering photos of your design',
     'export': 'Preparing the factory files', 'judge': 'Comparing the design with your photo',
 }
-LOOK_DEV_PRESETS = ('preview',)  # engine/render.py LOOK_DEV_PRESETS (test_render_step keeps them equal)
-NEEDS_SIZE = ('ring', 'bracelet', 'bangle', 'necklace')
+LOOK_DEV_PRESETS = ('preview', 'check')  # engine/render.py LOOK_DEV_PRESETS (test_render_step keeps them equal)
 # stone_policy's price words -> the contract's `$`...`$$$$`; the word is kept as `price_label`
 PRICE_TIER = {'budget': '$', 'budget-mid': '$$', 'mid': '$$', 'mid-premium': '$$$', 'premium': '$$$',
               'luxury': '$$$$'}
@@ -227,6 +230,11 @@ class App:
         say('files_uploaded', run=self.run_id, files=len(listed), bytes=sum(i['size'] for i in listed))
         return listed
 
+    def book(self, records: dict[str, str]):
+        """Tell the app of everything this stage has paid for. Called before each paid request (saved_work.py):
+        when this raises, the request is not sent."""
+        self._json('records', 'POST', '/records', {'records': records})
+
     def _stored(self, send):
         status, body, headers = self._insist('upload', send)
         if status >= 300:
@@ -305,12 +313,18 @@ class Progress:
 # ---------------------------------------------------------------- files
 
 def download(url, dest: Path) -> Path:
-    """Plain GET: the link is signed."""
+    """Plain GET: the link is signed. Tried again unless the answer is a clear no."""
     dest.parent.mkdir(parents=True, exist_ok=True)
-    with urllib.request.urlopen(url, timeout=120) as r, open(dest, 'wb') as f:
-        while chunk := r.read(1 << 20):
-            f.write(chunk)
-    return dest
+    for wait in (*DOWNLOAD_WAITS, None):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r, open(dest, 'wb') as f:
+                while chunk := r.read(1 << 20):
+                    f.write(chunk)
+            return dest
+        except OSError as e:
+            if wait is None or (isinstance(e, urllib.error.HTTPError) and e.code < 500):
+                raise
+            time.sleep(wait)
 
 
 def sha256_file(path) -> str:
@@ -333,6 +347,7 @@ def safe_name(name: str) -> str:
 # ---------------------------------------------------------------- the order
 
 KARATS = ('18k', '21k', '22k', '14k')
+MM_PER = {'cm': 10, 'in': 25.4}
 
 
 def size_of(params: dict):
@@ -352,8 +367,7 @@ def size_of(params: dict):
     if kind == 'length':
         if s.get('length_mm'):
             return {'length_mm': float(s['length_mm'])}
-        mm = {'mm': 1, 'cm': 10, 'in': 25.4}[s.get('unit', 'mm')]
-        return {'length_mm': float(s['value']) * mm}
+        return {'length_mm': float(s['value']) * MM_PER[s['unit']]}
     return None
 
 
@@ -364,19 +378,11 @@ def karat_of(params: dict) -> str:
     return k
 
 
-def piece_type(spec) -> str:
-    cat, t = spec.piece.category, spec.piece.type
-    if cat == 'bracelet' and ('bangle' in t or 'cuff' in t):
-        return 'bangle'
-    return {'earring': 'earrings'}.get(cat, cat)
-
-
 def summary(spec) -> str:
     """One plain sentence (contract §3 analyze)."""
     words = spec.piece.type.split('.')[1:] or [spec.piece.category]
     kind = ' '.join(w.replace('_', ' ') for w in words if w not in ('fashion',))
-    noun = {'earring': 'pair of earrings', 'bracelet': 'bracelet', 'necklace': 'necklace', 'pendant': 'pendant',
-            'ring': 'ring'}[spec.piece.category]
+    noun = pieces.of_spec(spec).noun
     colour = (spec.metal.colour or 'yellow') if spec.metal is not None else 'yellow'
     head = f"A {colour} gold {noun}" + (f" ({kind})" if kind and kind not in noun else '')
     if not spec.stones:
@@ -427,8 +433,9 @@ WEIGHT_WORDS = {'lighter': 'lightest', 'lightest': 'lightest', 'heavier': 'recom
 FILLER = frozenset((
     'please make it all in to the a an of my this i we want would like could can you change switch use go for with be '
     'as possible instead ring bracelet bangle necklace pendant earrings piece design whole entire gold colour color stone '
-    'stones version bit little much have prefer').split())
+    'stones version bit little much have prefer long').split())
 SIZE_LIMITS = {'us': (3, 13), 'eu': (41, 76)}
+LENGTH_UNITS = {'cm': 'cm', 'centimeters': 'cm', 'centimetres': 'cm', 'in': 'in', 'inch': 'in', 'inches': 'in'}
 
 
 def read_clause(clause: str, params: dict) -> dict | None:
@@ -450,8 +457,11 @@ def read_clause(clause: str, params: dict) -> dict | None:
         if re.search(r'\bstones?\b', t) and 'stone_type' not in found:
             return None  # "lighter stones": about the stones, not about the ring's weight
     if size.get('kind') == 'ring':
-        take(r'\b(?:size (?:(us|eu) )?|(us|eu) (?:size )?)(\d+(?:\.\d+)?)(?: (us|eu))?\b', 'size',
+        take(r'\b(?:size (?:to )?(?:(us|eu) )?|(us|eu) (?:size )?)(\d+(?:\.\d+)?)(?: (us|eu))?\b', 'size',
              lambda m: (m[1] or m[2] or m[4] or str(size.get('system')).lower(), float(m[3])))
+    if size.get('kind') == 'length':
+        take(r'\b(?:(?:size|length) (?:to )?)?(\d+(?:\.\d+)?) ?(' + '|'.join(LENGTH_UNITS) + r')\b', 'size',
+             lambda m: (LENGTH_UNITS[m[2]], float(m[1])))
     take(r'\b(\d\d) ?(?:k|kt|karat|carat)\b', 'karat', lambda m: f'{m[1]}k')
     if re.search(r'\bgold\b', t):  # "white" alone may mean a stone
         take(r'\b(' + '|'.join(COLOUR_WORDS) + r')\b', 'gold_colour', lambda m: COLOUR_WORDS[m[1]])
@@ -481,6 +491,11 @@ def refusal(found: dict, params: dict) -> str | None:
         return "that stone doesn't suit this design"
     if 'size' in found:
         system, value = found['size']
+        if system in LENGTH_UNITS.values():
+            piece = piece_ordered(params)
+            lo, hi = piece.length_cm
+            cm = value * MM_PER[system] / 10
+            return None if lo <= cm <= hi else f'a {piece.noun} can be {lo} to {hi} cm long'
         lo, hi = SIZE_LIMITS.get(system, (1, 0))
         if not lo <= value <= hi:
             return 'please tell us a US or EU ring size'
@@ -501,7 +516,8 @@ def plan_changes(params: dict) -> tuple[dict, list[dict], list[dict]]:
             if note is None:
                 if 'size' in found:
                     system, value = found.pop('size')
-                    found['size'] = {'kind': 'ring', 'system': system.upper(), 'value': f'{value:g}'}
+                    found['size'] = ({'kind': 'length', 'value': value, 'unit': system} if system in MM_PER else
+                                     {'kind': 'ring', 'system': system.upper(), 'value': f'{value:g}'})
                 now = {**order, 'gold_colour': order.get('gold_colour') or spec_colour(order)}
                 if all(same_value(k, now.get(k), v) for k, v in found.items()):
                     note = ("it's already our " + ('lightest' if now['weight_version'] == 'lightest' else 'sturdier')
@@ -513,14 +529,26 @@ def plan_changes(params: dict) -> tuple[dict, list[dict], list[dict]]:
     return order, wishes, outcomes
 
 
+def ordered_spec(params: dict) -> dict:
+    """The reading this order builds: the picked variation's, else the photo's."""
+    return (params.get('variation') or {}).get('spec') or params.get('spec') or {}
+
+
 def spec_colour(params: dict) -> str | None:
-    spec = (params.get('variation') or {}).get('spec') or params.get('spec') or {}
-    return (spec.get('metal') or {}).get('colour')
+    return (ordered_spec(params).get('metal') or {}).get('colour')
+
+
+def piece_ordered(params: dict) -> pieces.Piece:
+    if params.get('piece_type') in pieces.PIECES:
+        return pieces.named(params['piece_type'])
+    return pieces.of_spec(_module('understand').parse_spec(ordered_spec(params)))
 
 
 def same_value(key, now, new) -> bool:
     if key != 'size':
         return now == new
+    if new['kind'] == 'length':
+        return abs(size_of({'size': now})['length_mm'] - size_of({'size': new})['length_mm']) < 0.5
     return (now or {}).get('system') == new['system'] and str((now or {}).get('value')) == new['value']
 
 
@@ -541,7 +569,7 @@ class ToldReader:
         self.provider, self.piece, self.name = provider, piece, provider.name
 
     def read(self, image, key=None):
-        return self.provider._ask(self.provider.build_request(image, f'the piece is a {self.piece}'))
+        return self.provider._ask(self.provider.build_request(image, f'the piece is {pieces.named(self.piece).reading}'))
 
 
 class OrderReader:
@@ -615,12 +643,12 @@ def stage_analyze(photo: Path, params: dict, progress: Progress, *, provider=Non
     else:
         wsize = None
     weights = W.estimate(spec, wsize)
-    ptype = piece_type(spec)
+    piece = pieces.of_spec(spec)
     return {'status': 'done', 'result': {
-        'piece_type': ptype, 'summary': summary(spec), 'has_stones': bool(spec.stones),
+        'piece_type': piece.name, 'summary': summary(spec), 'has_stones': bool(spec.stones),
         'stone_options': options, 'weights': {k: weights[k] for k in W.KARATS if k in weights},
         'gold_colour': spec.metal.colour if spec.metal is not None else None, 'spec': spec.to_dict(),
-        'needs_size': ptype in NEEDS_SIZE, 'reader': how}}
+        'needs_size': piece.size is not None, 'reader': how}}
 
 
 def stage_variations(photo: Path, params: dict, progress: Progress, work: Path, *, provider=None, client=None,
@@ -631,8 +659,11 @@ def stage_variations(photo: Path, params: dict, progress: Progress, work: Path, 
     progress.step('Designing variations of your piece', 0.3)
     if judge is None and os.environ.get('ANTHROPIC_API_KEY'):
         judge = VA.AnthropicVariationJudge()
-    res = (vrun or VA.run_job)({'spec': spec.to_dict(), 'photo': str(photo), 'out_dir': str(work / 'variations'),
-                                'n': int(params.get('n') or 4), 'budget_path': str(work / 'variation_credits.json'),
+    paid = saved_work.folder(stage='variations', work=work)  # what earlier runs of this design bought is in there
+    # a picture belongs to the photo and the design it was made from: another one starts an empty folder, on one budget
+    out = paid / saved_work.key_of(photo, spec=spec.to_dict())
+    res = (vrun or VA.run_job)({'spec': spec.to_dict(), 'photo': str(photo), 'out_dir': str(out),
+                                'n': int(params.get('n') or 4), 'budget_path': str(paid / 'credits.json'),
                                 'budget_cap': float(params.get('variation_credit_cap') or 100)},
                                client=client, judge=judge)
     (work / 'variations.json').write_text(json.dumps(res, indent=1, default=str))
@@ -727,7 +758,8 @@ def finished_build(report: dict, job_dir: Path, params: dict, work: Path) -> dic
     order, wishes, outcomes = plan_changes(params)
     result, files = build_result(report, job_dir / 'delivery', karat_of(order))
     checks = result['checks']
-    if not checks['castable'] or not checks['renders_deliverable']:  # a draft (#348) is rendered again, never shown
+    # a draft (#348) is rendered again, never shown; a design is not for sale before the app has its pictures
+    if not checks['castable'] or not checks['renders_deliverable'] or len(result['renders']) < MIN_RENDERS:
         return finalizing(report)
     result['previews'], small = previews(files, result['renders'] + result['renders_metal_only'], work / 'previews')
     if params.get('changes'):
@@ -741,7 +773,26 @@ def finalizing(report: dict) -> dict:
         'eta_minutes': int(report.get('eta_minutes') or ETA_MINUTES), 'attempts': len(report.get('attempts', []))}}}
 
 
-def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, guard=None, vision=None, **_):
+def take_up_saved_work(order: dict, stage: str, work: Path):
+    """Put back what earlier runs of this stage left. When there is something and it cannot be had, this raises: the
+    stage ends before anything is bought, and the app alerts a person."""
+    saved = next((f for f in order.get('saved_files') or [] if f['name'] == 'work.zip'), None)
+    texts = order.get('records') or {}
+    if saved is None and not texts:
+        return
+    zipped = None
+    if saved is not None:
+        try:
+            zipped = download(saved['url'], work / 'input' / 'work.zip')
+        except OSError as e:
+            raise saved_work.Unreadable(f'the saved work cannot be downloaded: {e!r}') from e
+        if sha256_file(zipped) != saved['sha256']:
+            raise saved_work.Unreadable('the saved work is not the file that was uploaded')
+    saved_work.restore(stage, work, zipped, texts)
+
+
+def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, deadline: Deadline | None = None,
+                guard=None, vision=None, **_):
     order, wishes, outcomes = plan_changes(params)
     if any(w['latest'] for w in wishes) and not run_job_takes('changes'):
         outcomes += [{'text': w['text'], 'applied': False} for w in wishes if w['latest']]
@@ -753,8 +804,8 @@ def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, gu
     Rt = _module('retry')
     karat = karat_of(order)
     variation = params.get('variation') or {}
-    kw = {'design': 'design', 'max_seconds': float(params.get('max_seconds') or MAX_SECONDS),
-          'gold_colour': order.get('gold_colour')}
+    kw = {'design': 'design', 'deadline': deadline or Deadline.start(), 'gold_colour': order.get('gold_colour'),
+          'max_seconds': min(float(params.get('max_seconds') or NEW_ATTEMPT_SECONDS), NEW_ATTEMPT_SECONDS)}
     if wishes:
         kw['changes'] = wishes
     spec = variation.get('spec') or params.get('spec')
@@ -778,7 +829,10 @@ def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, gu
         elif os.environ.get('ANTHROPIC_API_KEY'):
             vision = J.AnthropicVisionProvider()
     calls = params.get('max_tripo_calls')
-    job_dir = work / 'build'
+    job_dir = saved_work.folder('build', work)
+    asks = {'order': {k: order.get(k) for k in ORDER_FIELDS}, 'spec': spec, 'wishes': wishes}
+    if saved_work.same_order(work, saved_work.key_of(photo, **asks)):  # nothing that is built or judged is done twice
+        kw['resume'] = True
     progress.step('Starting your design', 0.02)
     progress.watch(job_dir)
     report = (guard or Rt.guarded_job)(
@@ -816,35 +870,44 @@ def mask(value):
         print(f'::add-mask::{value}', flush=True)
 
 
-def saved_work(work: Path) -> list[dict]:
-    """An unfinished stage's log and build folder, for the person who picks it up."""
-    files = [{'name': 'engine.log', 'path': str(work / 'engine.log')}] if (work / 'engine.log').exists() else []
-    build = work / 'build'
-    if build.exists():
-        room = SAVED_WORK_BYTES
-        with zipfile.ZipFile(work / 'work.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-            for p in sorted((p for p in build.rglob('*') if p.is_file()), key=lambda p: p.stat().st_size):
-                room -= p.stat().st_size
-                if room < 0:
-                    say('work_not_all_saved', bytes_over=-room)
-                    break
-                z.write(p, p.relative_to(build))
-        files.append({'name': 'work.zip', 'path': str(work / 'work.zip')})
-    return files
-
-
 def stopped(stage: str) -> dict:
     """What a stage that broke answers: a build goes to a person (ledger #50), the others are offered again."""
     return finalizing({}) if stage == 'build' else {'status': 'failed'}
 
 
-def upload_saved_work(app: App, work: Path) -> list[dict]:
-    """Best effort: the final report must go out even when the folder cannot be saved."""
+def upload_saved_work(app: App, stage: str, work: Path, done=False) -> list[dict]:
+    """What the next run of this stage goes on with, or the person who finishes it: the records of everything paid for,
+    then the work folder (of a finished build only its paid part, for a change round) and the log. Best effort: the
+    final report must go out even when this cannot be saved. The records go first: an archive never says less than they."""
+    log = work / 'engine.log'
+    files = [{'name': log.name, 'path': str(log)}] if log.exists() and not done else []
     try:
-        return app.upload(saved_work(work))
+        if stage in saved_work.FOLDER:
+            if texts := saved_work.records(stage, work):
+                app.book(texts)
+            zipped, left_out = saved_work.archive(stage, work, paid_only=done)
+            if left_out:
+                say('work_not_all_saved', bytes_over=left_out)
+            if zipped is not None:
+                files.append({'name': zipped.name, 'path': str(zipped)})
+        return app.upload(files)
     except (NotAccepted, NotCurrent, OSError) as e:
         say('work_not_saved', run=app.run_id, error=describe(e))
         return []
+
+
+@contextlib.contextmanager
+def booked_first(app: App, stage: str, work: Path):
+    """While a stage that can buy something runs, every paid request is booked with the app before it is sent."""
+    if stage not in saved_work.FOLDER:
+        yield
+        return
+    T = _module('tripo_generate')
+    T.keep_records = lambda: app.book(saved_work.records(stage, work))
+    try:
+        yield
+    finally:
+        T.keep_records = None
 
 
 def run_stage(app: App, work: Path, **kw) -> dict:
@@ -857,14 +920,19 @@ def run_stage(app: App, work: Path, **kw) -> dict:
         mask(url)
     say('stage_started', run=app.run_id, stage=stage, attempt=order['attempt'])
     t0, error = time.time(), None
+    # the hour runs from the moment the workflow began (engine.yml), the install included
+    deadline = Deadline.start(os.environ.get('ENGINE_STARTED_AT') or None)
     with private_output(work / 'engine.log'):
         try:
-            with Progress(app) as progress:
+            with Progress(app) as progress, booked_first(app, stage, work):
+                take_up_saved_work(order, stage, work)
                 photo = download(order['photo_url'], work / 'input' / 'photo')
                 photo = photo.rename(photo.with_suffix(_photo_ext(photo)))
-                out = STAGE_FNS[stage](photo, params, progress, work=work, **kw)
+                out = STAGE_FNS[stage](photo, params, progress, work=work, deadline=deadline, **kw)
                 if out.get('files'):
                     out['files'] = app.upload(out['files'])
+                if stage == 'build' and out['status'] == 'done':
+                    out['files'] += upload_saved_work(app, stage, work, done=True)
             report = None if out['status'] == 'finalizing' else app.finish(**out)
         except NotCurrent:
             raise
@@ -878,7 +946,7 @@ def run_stage(app: App, work: Path, **kw) -> dict:
         if error:
             say('stage_broke', run=app.run_id, stage=stage, error=error)
         if report is None:
-            report = app.finish(**{**out, 'message': error, 'files': upload_saved_work(app, work)})
+            report = app.finish(**{**out, 'message': error, 'files': upload_saved_work(app, stage, work)})
     say('stage_ended', run=app.run_id, stage=stage, reported=report['status'], seconds=round(time.time() - t0))
     return {'stage': stage, 'report': report, 'error': error}
 
@@ -906,7 +974,8 @@ def close(app: App, work: Path):
     if kept:
         app.finish(**kept['body'])
     else:
-        app.finish(**{**stopped(app.order()['stage']), 'message': 'cut off', 'files': upload_saved_work(app, work)})
+        stage = app.order()['stage']
+        app.finish(**{**stopped(stage), 'message': 'cut off', 'files': upload_saved_work(app, stage, work)})
 
 
 def deliver(app: App, job_dir: Path, work: Path):

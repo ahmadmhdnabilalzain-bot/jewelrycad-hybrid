@@ -64,7 +64,7 @@ g = FR.proven_guard('thickness.prong', 0.60, reports)
 assert not g['ok'] and any(f['file'] == 'GLBR-0020' for f in g['failing_files']), g
 g = FR.proven_guard('thickness.prong', 0.30, reports)
 assert g['ok'] and g['fail'] == 0 and g['files'] == 47, g
-g = FR.proven_guard('flow.hot_feeders', 10, reports)   # dragon needs 19 feeders: a limit of 10 fails it
+g = FR.proven_guard('flow.hot_feeders', 10, reports)   # dragon measures 13 feeders: a limit of 10 fails it
 assert not g['ok'] and g['failing_files'][0]['file'] == 'dragon', g
 print('2 guard: ok', g['fail'], 'files fail a 10-feeder limit')
 

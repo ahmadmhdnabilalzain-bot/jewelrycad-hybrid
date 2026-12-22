@@ -67,6 +67,9 @@ from scipy.spatial import cKDTree
 STONE = {
     "sunk": 0.08,          # share of the stone's volume inside metal: prongs and beads bite the crown edge (≈ 1-4 %
     #                        on a designer pavé seat), a stone with no seat cut is ≈ 40-60 % in metal
+    "culet": 0.005,        # ... and of its volume below the girdle: the pavilion's lower part stands free, a band or post
+    #                        in it chips the culet as the stone is pressed home (STONES-02)
+    "culet_below": 0.15,   # ... from this far under the girdle, x the stone's width (above it the seat bears on it)
     "contact_mm": 0.06,    # metal this close to the stone's surface touches it (a seat's fit tolerance)
     "max_gap_deg": 150.0,  # the contacts must surround the stone: their widest angular gap about its axis
     "spacing_mm": 0.02,    # sampling of the stone surface and of the metal near it
@@ -134,6 +137,15 @@ def _metal_near(metal: trimesh.Trimesh, lo, hi, spacing: float, centres: cKDTree
     return np.asarray(trimesh.sample.sample_surface(sub, n, seed=0)[0]) if sub.area > 0 else np.zeros((0, 3))
 
 
+def culet_in_metal(metal_man, stone_man, stone, rules: dict = STONE) -> float:
+    """The volume (mm3) of the stone's lower pavilion inside the metal."""
+    d = np.asarray(stone.direction, float)
+    d /= np.linalg.norm(d)
+    W = min(stone.dims)
+    level = float(np.asarray(stone.position, float) @ d) - (0.5 * GIRDLE + rules["culet_below"]) * W
+    return float((stone_man.trim_by_plane((-d).tolist(), -level) ^ metal_man).volume())
+
+
 def inside_volumes(metal_man, mans, centres) -> np.ndarray:
     """Each stone body's volume inside the metal, from ONE boolean: all stones (unioned) ∩ metal, its pieces
     assigned to the stone whose centre is nearest (a per-stone boolean against the whole piece costs ~0.15 s each,
@@ -144,20 +156,45 @@ def inside_volumes(metal_man, mans, centres) -> np.ndarray:
     if inter.volume() <= 0:
         return out
     boxes = np.array([np.r_[m.bounding_box()] for m in mans])  # (n, 6): min xyz, max xyz
-    for piece in inter.decompose():
-        v = float(piece.volume())
-        if v <= 0:
-            continue
-        b = np.r_[piece.bounding_box()]
-        near = np.nonzero(np.all(boxes[:, :3] <= b[3:], axis=1) & np.all(boxes[:, 3:] >= b[:3], axis=1))[0]
-        if len(near) == 1:
+    nearest = cKDTree(np.asarray(centres, float))
+    V, F, piece_of, volumes, lo, hi = _pieces(inter)
+    order = np.argsort(piece_of, kind="stable")
+    ends = np.cumsum(np.bincount(piece_of, minlength=len(volumes)))
+    for p, v in enumerate(volumes):
+        near = np.nonzero(np.all(boxes[:, :3] <= hi[p], axis=1) & np.all(boxes[:, 3:] >= lo[p], axis=1))[0]
+        if len(near) == 1 or (len(near) and v < SLIVER_MM3):  # a sliver at a seat's wall is not worth a split
             out[near[0]] += v
         elif len(near):  # a bead or wall touching several stones: split it exactly (a small piece, cheap booleans)
+            f = F[order[ends[p - 1] if p else 0:ends[p]]]
+            used, f = np.unique(f, return_inverse=True)
+            piece = m3d.Manifold(m3d.Mesh64(V[used], f.reshape(-1, 3).astype(np.uint64)))
+            if piece.status() != m3d.Error.NoError:
+                raise ValueError(f"a piece of metal inside the stones is not a solid: {piece.status()}")
             for k in near:
                 out[k] += float((piece ^ mans[k]).volume())
         else:
-            out[cKDTree(np.asarray(centres, float)).query((b[:3] + b[3:]) / 2)[1]] += v
+            out[nearest.query((lo[p] + hi[p]) / 2)[1]] += v
     return out
+
+
+def _pieces(man):
+    """A manifold's separate shells: vertices, faces, the shell of each face, and per shell its signed volume and its
+    box. Manifold.decompose() rebuilds a whole solid per shell: on the thousands of slivers of 290 pavé seats it did
+    not finish in 7 minutes."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    mesh = man.to_mesh64()
+    V, F = np.asarray(mesh.vert_properties, float)[:, :3], np.asarray(mesh.tri_verts, np.int64)
+    n = len(V)
+    a, b = np.r_[F[:, 0], F[:, 1]], np.r_[F[:, 1], F[:, 2]]
+    count, shell = connected_components(coo_matrix((np.ones(len(a), np.int8), (a, b)), shape=(n, n)), directed=False)
+    piece_of = shell[F[:, 0]]
+    T = V[F] - V.mean(axis=0)
+    volumes = np.bincount(piece_of, np.einsum("ij,ij->i", T[:, 0], np.cross(T[:, 1], T[:, 2])) / 6, minlength=count)
+    lo, hi = np.full((count, 3), np.inf), np.full((count, 3), -np.inf)
+    np.minimum.at(lo, shell, V)
+    np.maximum.at(hi, shell, V)
+    return V, F, piece_of, volumes, lo, hi
 
 
 def inside_convex(body: trimesh.Trimesh, pts, tol: float = 1e-6) -> np.ndarray:
@@ -174,6 +211,7 @@ def inside_convex(body: trimesh.Trimesh, pts, tol: float = 1e-6) -> np.ndarray:
     return out
 
 
+SLIVER_MM3 = 1e-6  # a shell of metal inside a stone smaller than this is the boolean's dust
 SQUARE_CUTS = ("princess", "emerald", "asscher", "radiant", "baguette", "square", "trillion")
 
 
@@ -363,6 +401,11 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
             why.append(f"sunk: {100 * inside / vol:.0f} % of the stone inside metal (no seat cut)")
             rejects.append(reject("stones", f"{tag} sunk, share inside metal", pos, round(100 * inside / vol, 1),
                                   round(100 * rules["sunk"], 1), " %"))
+        deep = culet_in_metal(metal_man, sm, se, rules) / vol if vol > 0 and inside / vol > rules["culet"] else 0.0
+        if deep > rules["culet"]:
+            why.append(f"culet buried: {100 * deep:.1f} % of the stone, below its girdle, inside metal")
+            rejects.append(reject("stones", f"{tag} culet buried, share inside metal", pos, round(100 * deep, 2),
+                                  round(100 * rules["culet"], 2), " %"))
         if not touch.any():
             why.append("floating: no metal touches it")
             # the gap to the nearest metal: its surface points near the stone, else the nearest vertex of the piece
@@ -491,10 +534,13 @@ def surface_check(mesh: trimesh.Trimesh, measured: dict | None = None, polish: d
             "rejects": rejects}
 
 
-def provenance_check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None, rules: dict = PROVENANCE) -> dict:
-    """Raw reference (Tripo) surface in the delivered mesh: the share of its vertices on a reference vertex."""
+def provenance_check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None, rules: dict = PROVENANCE,
+                     sketched: bool = False) -> dict:
+    """Raw reference (Tripo) surface in the delivered mesh: the share of its vertices on a reference vertex.
+    sketched: the piece was designed from a sketch, so a missing reference is a warning, not a check without a case."""
     if reference is None:
-        return {"pass": True, "graded": False}
+        warn = "a sketch exists, but not in the piece's frame: not checked for raw reference surface"
+        return {"pass": True, "graded": False, **({"warning": warn} if sketched else {})}
     d, _ = cKDTree(np.asarray(reference.vertices)).query(np.asarray(mesh.vertices),
                                                          distance_upper_bound=rules["tol_mm"])
     on = np.isfinite(d)
@@ -574,11 +620,12 @@ def edge_check(mesh: trimesh.Trimesh, intent: trimesh.Trimesh | None = None,
 
 
 def gate(mesh: trimesh.Trimesh, stones=(), *, metal=None, kind=None, karat=None, intent=None, designer=None,
-         castability=None, regions=None, reference=None, expected_stones=None, reading=None, sketch=None, checks=CHECKS) -> dict:
+         castability=None, regions=None, reference=None, expected_stones=None, reading=None, sketch=None, claims=None,
+         checks=CHECKS) -> dict:
     """Grade a delivered piece. mesh: the metal (trimesh, mm); stones: StonePlacements / export.Stones; metal: its
     manifold3d Manifold when the caller has one; reference: the Tripo sketch in the job's frame (provenance);
     expected_stones: the intent's stone count (missing seats); reading: the DesignSpec the piece was designed from
-    (content); sketch: the Tripo sketch at any pose and scale (content: its head surface). Returns {'verdict': 'pass' | 'escalate', 'failing',
+    (content); claims: the reading's fields the build answers (cad.plan report); sketch: the Tripo sketch at any pose and scale (content: its head surface). Returns {'verdict': 'pass' | 'escalate', 'failing',
     'checks'}."""
     import time
 
@@ -610,10 +657,10 @@ def gate(mesh: trimesh.Trimesh, stones=(), *, metal=None, kind=None, karat=None,
     if "detail" in checks:
         timed("detail", detail_check, mesh, designer, regions=regions)
     if "provenance" in checks:
-        timed("provenance", provenance_check, mesh, reference)
+        timed("provenance", provenance_check, mesh, reference, sketched=sketch is not None)
     if "content" in checks:
         from cad import content as CT
-        timed("content", CT.check, mesh, stones, reading, sketch=sketch)
+        timed("content", CT.check, mesh, stones, reading, sketch=sketch, claims=claims)
     secs["total"] = round(time.time() - t0, 2)
     failing = [k for k, c in out.items() if not c["pass"]]
     rejects = [r for k in failing for r in (out[k].get("rejects") or [])]
@@ -637,7 +684,7 @@ def gate_assembly(asm, **kw) -> dict:
 
 
 def step_quality(mesh, stones=(), kind="ring", karat=None, intent=None, designer=None, castability=None,
-                 reference=None, expected_stones=None, metal=None, checks=CHECKS, reading=None, sketch=None):
+                 reference=None, expected_stones=None, metal=None, checks=CHECKS, reading=None, sketch=None, claims=None):
     """The job's hook (engine/job.py Steps convention): (gate report, step report). The step's verdict is 'fail'
     when the gate escalates, so the job's escalation takes it and the piece is never delivered (ledger #50).
 
@@ -653,7 +700,7 @@ def step_quality(mesh, stones=(), kind="ring", karat=None, intent=None, designer
     karat = int(str(karat).lower().rstrip("k")) if karat is not None else None
     rep = gate(mesh, stones, metal=metal, kind=kind, karat=karat, intent=intent, designer=designer,
                castability=castability, reference=reference, expected_stones=expected_stones, reading=reading,
-               sketch=sketch, checks=checks)
+               sketch=sketch, claims=claims, checks=checks)
     record = {"verdict": "pass" if rep["verdict"] == "pass" else "fail", "gate": rep["verdict"],
               "failing": rep["failing"], "summary": summary(rep), "rejects": rep["rejects"][:20],
               "seconds": rep["seconds"],
@@ -673,7 +720,8 @@ def _brief(checks: dict) -> dict:
     for k, c in checks.items():
         why = c.get("problems") or c.get("failing") or []
         out[k] = {"pass": c["pass"], **({"graded": c["graded"]} if "graded" in c else {}),
-                  **({"why": list(map(str, why[:5]))} if why else {})}
+                  **({"why": list(map(str, why[:5]))} if why else {}),
+                  **({"warning": c["warning"]} if c.get("warning") else {})}
     return out
 
 

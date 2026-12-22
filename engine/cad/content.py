@@ -18,6 +18,9 @@ reading (understand.py's DesignSpec) implies and measures it on the built metal:
              wire of diameter d reads 4/d, a plate of thickness t about 2/t) must reach CONTENT['fine_ss'].
     motif    a motif, figurative or openwork head, relief or a pavé field (MOTIF): the head region must carry built
              metal: `surface_density` >= CONTENT['motif_density'].
+    built    with the build's own claims (`claims`, a full-CAD job): every head style, band style, section, motif and
+             technique the reading names must be answered by an element with metal in the piece (cad.coverage). The
+             density bars above cannot tell a signet from the bare band built in its place: a band's own top meets them.
     sketch   with the job's sketch (the Tripo reference, never delivered): the built head carries at least
              CONTENT['sketch_area'] of the sketch's own head surface (a head region the sketch fills and the build
              leaves empty is missing content).
@@ -40,6 +43,9 @@ import math
 
 import numpy as np
 import trimesh
+
+from cad import coverage
+from design_spec import from_dict
 
 # techniques (engine/knowledge techniques.yaml keys) that make metal fine where they are
 # (a twisted rope is not: EE1/EE2 carry a 1-2 mm rope on a solid bangle)
@@ -203,10 +209,11 @@ def _stone_rows(stones, exact_want: int, pave_want: int):
 
 def check(mesh: trimesh.Trimesh, stones=None, spec=None, *, sketch: trimesh.Trimesh | None = None,
           measured: dict | None = None, sketch_measured: dict | None = None, rules: dict = CONTENT,
-          stone_rules: dict = STONES) -> dict:
+          stone_rules: dict = STONES, claims: list[str] | None = None) -> dict:
     """The design-content check. stones: the placements (None: the piece carries none, e.g. a designer STL: the
     stone count is not graded); spec: the reading (None: nothing to grade against); sketch: the job's reference
-    mesh. {'pass', 'graded', 'failing', 'rejects', 'measured', 'needs'}."""
+    mesh; claims: the reading's fields the build answers (cad.plan's report; None: not a CAD build).
+    {'pass', 'graded', 'failing', 'rejects', 'measured', 'needs'}."""
     from cad.quality import reject
     need = requirements(spec)
     if spec is None:
@@ -229,6 +236,12 @@ def check(mesh: trimesh.Trimesh, stones=None, spec=None, *, sketch: trimesh.Trim
         elif not st["pave"] and pave:
             failing.append(f"pavé: {pave} stones where the reading has none")
             rejects.append(reject("content", "pavé stones the reading does not have", None, pave, 0))
+    if claims is not None:
+        graded.append("built")
+        for ask in coverage.asks(spec if not isinstance(spec, dict) else from_dict(_spec(spec))):
+            if ask.key not in claims:
+                failing.append(f"not built: {ask.key} = {ask.what}")
+                rejects.append(reject("content", f"{ask.key} = {ask.what}", None, "not built", "built"))
     ss, dens = m.get("specific_surface"), m.get("surface_density")
     if need["fine"]:
         # a ring: its head must be dense with metal (a filigree head on a heavy shank, R46, dilutes the whole piece's

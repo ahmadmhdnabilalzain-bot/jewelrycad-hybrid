@@ -3,9 +3,12 @@ import glob
 import io
 import json
 import os
+import sys
 import tempfile
+from pathlib import Path
 
 import numpy as np
+import requests
 from PIL import Image, ImageDraw
 
 import variations as V
@@ -271,7 +274,7 @@ def test_generate_and_handoff():
         tight = V.CreditBudget(None, cap=4, default_estimate=5)
         res3 = V.run_job({**job, "out_dir": os.path.join(d, "out3")}, client, tight)
         st = [v["image_status"] for v in res3["variations"]]
-        assert st[0] == "ok" and all(s.startswith("budget") for s in st[1:]), st
+        assert st[0] == "ok" and st[1:] == ["budget", "budget"], st
         assert sum(1 for m, u in fake.calls if u.endswith("image-to-image")) == n_submit
         try:
             V.choose(res3, "v2")
@@ -281,7 +284,96 @@ def test_generate_and_handoff():
         # no client and no key: the plan still comes back, paid images are skipped
         os.environ.pop("TRIPO_API_KEY", None)
         res4 = V.run_job({**job, "out_dir": os.path.join(d, "out4")})
-        assert [v["image_status"].split(":")[0] for v in res4["variations"]] == ["ok", "skipped", "skipped"]
+        assert [v["image_status"] for v in res4["variations"]] == ["ok", "skipped", "skipped"]
+
+
+class UnclearTripo(FakeTripo):
+    """`lost`: a paid request gets no answer; `refuses`: what is asked about a started task is refused (a free GET)."""
+    lost = refuses = False
+
+    def request(self, method, url, **kw):
+        if self.lost and "/generation/" in url:
+            self.calls.append((method, url))
+            raise requests.ReadTimeout("no answer")
+        if self.refuses and "/tasks/" in url:
+            return FakeResp(403, {"code": 2010, "message": "no"})
+        if "/account/usage/history" in url:
+            return FakeResp(404, {"code": 1, "message": "no"})
+        return super().request(method, url, **kw)
+
+    @property
+    def paid(self):
+        return sum(1 for _m, u in self.calls if u.endswith("image-to-image"))
+
+
+class PaidSet:
+    """run_job on one work folder: a local recolour and two paid edits, two candidates each."""
+
+    def __init__(self, d):
+        self.dir, self.photo, self.out = d, os.path.join(d, "src.png"), Path(d) / "out"
+        gold_image().save(self.photo)
+        self.fake, self.budget = UnclearTripo(), V.CreditBudget(None, cap=1000)
+
+    def run(self):
+        client = V.TripoImageClient("k", session=self.fake, sleep=lambda s: None)
+        client.connect()
+        res = V.run_job({"spec": solitaire(), "photo": self.photo, "out_dir": str(self.out), "n": 3,
+                         "max_candidates": 2}, client, self.budget)
+        return ["ok" if v["image_status"] == "exists" else v["image_status"] for v in res["variations"]]
+
+
+def test_lost_paid_request_buys_nothing_more():
+    """ORCH-02: no second candidate, no other variation, no back-fill, and no rerun pays beside it."""
+    with tempfile.TemporaryDirectory() as d:
+        job = PaidSet(d)
+        job.fake.lost = True
+        assert job.run() == ["ok", "waiting", "waiting"] and job.fake.paid == 1, job.fake.paid
+        job.fake.lost = False
+        assert job.run() == ["ok", "waiting", "waiting"] and job.fake.paid == 1, job.fake.paid
+        assert job.budget.spent == job.budget.default_estimate  # perhaps charged: counted once
+        # a person finds the task: the next run fetches it, and only then buys the other image
+        (job.out / "v2.c1.started.json").unlink()
+        (job.out / "v2.c1.task.json").write_text('{"task_id": "task-9"}')
+        assert job.run() == ["ok", "ok", "ok"] and job.fake.paid == 2
+
+
+def test_refused_status_call_is_not_a_refused_purchase():
+    with tempfile.TemporaryDirectory() as d:
+        job = PaidSet(d)
+        job.fake.refuses = True
+        assert job.run() == ["ok", "waiting", "waiting"] and job.fake.paid == 1, job.fake.paid
+        job.fake.refuses = False
+        assert job.run() == ["ok", "ok", "ok"] and job.fake.paid == 2, job.fake.paid
+
+
+def test_every_lost_request_is_booked():
+    with tempfile.TemporaryDirectory() as d:
+        job = PaidSet(d)
+        job.fake.lost = True
+        job.run()
+        (job.out / "v2.c1.started.json").unlink()  # sent again by hand, and lost again: perhaps charged twice
+        job.run()
+        job.run()
+        assert job.fake.paid == 2 and job.budget.spent == 2 * job.budget.default_estimate, job.budget.data
+
+
+def test_calibration_keeps_every_paid_record():
+    sys.path.insert(0, os.path.join(HERE, "..", "analysis", "variations"))
+    import calibrate as C
+    with tempfile.TemporaryDirectory() as d:
+        kept, work = Path(d) / "repo", Path(d) / "work"
+        kept.mkdir()
+        (kept / "v1.c1.started.json").write_text("old")
+        (kept / "v2.c1.task.json").write_text("known")
+        C.seed_paid(kept, work, C.paid_candidates(kept))
+        assert (work / "v1.c1.started.json").exists() and (work / "v2.c1.task.json").exists()
+        (work / "v1.c1.started.json").rename(work / "v1.c1.task.json")  # found
+        (work / "v2.c1.task.json").unlink()  # failed
+        (work / "v3.c2.started.json").write_text("lost")
+        C.keep_paid(kept, work, C.paid_candidates(kept, work))
+        assert sorted(f.name for f in kept.iterdir()) == ["v1.c1.task.json", "v3.c2.started.json"]
+        C.seed_paid(kept, work, C.paid_candidates(kept))
+        assert not (work / "v1.c1.started.json").exists()
 
 
 def test_variation_verdict():
@@ -349,6 +441,30 @@ def test_screen_candidate():
     assert not r["ok"] and "outline" in r["reason"]
 
 
+def test_screen_patterned_backdrop():
+    """JUDGE-08: a redrawn piece on a busy backdrop was let through (its overlap was set to 1)."""
+    busy = Image.fromarray(np.random.default_rng(0).integers(0, 255, (200, 200, 3), np.uint8), "RGB")
+
+    def on(shape, box, colour):
+        im = busy.copy()
+        getattr(ImageDraw.Draw(im), shape)(box, fill=colour)
+        return im
+
+    ring, bar = on("ellipse", (40, 40, 160, 160), (212, 168, 74)), on("rectangle", (10, 95, 190, 105), (30, 160, 40))
+    ring2 = on("ellipse", (42, 42, 162, 162), (230, 170, 150))
+    masks = {im.tobytes(): np.abs(np.asarray(im, int) - np.asarray(busy, int)).sum(-1) > 0 for im in (ring, bar, ring2)}
+    by_model = lambda im: masks[im.tobytes()]  # noqa: E731
+    assert not V.plain_backdrop(ring)
+    r = V.screen_candidate(ring, bar, "metal_colour", segment=by_model)
+    assert not r["ok"] and "outline" in r["reason"], r
+    assert V.screen_candidate(ring, ring2, "metal_colour", segment=by_model)["ok"]
+
+    def missing(im):
+        raise FileNotFoundError("model")
+    r = V.screen_candidate(ring, bar, "metal_colour", segment=missing)
+    assert r["ok"] and r["iou"] is None and "model" in r["unmeasured"]  # said, and the judge decides
+
+
 def test_build_route():
     p = V.plan_variations(solitaire(), 6)
     route = {v.attribute: V.build_route(v) for v in p.variations}
@@ -379,7 +495,7 @@ def test_judge_filter_and_backfill():
         res = V.run_job({"spec": solitaire(), "photo": photo, "out_dir": out, "n": 3, "max_candidates": 2},
                         client, budget, judge=V.RecordedVariationJudge(rec))
         st = {v["id"]: (v["attribute"], v["image_status"]) for v in res["variations"]}
-        assert st["v2"][0] == "stone_shape" and st["v2"][1].startswith("withheld"), st
+        assert st["v2"][0] == "stone_shape" and st["v2"][1] == "withheld", st
         assert res["withheld"] == ["stone_shape"] and st["x_metal_colour_white"] == ("metal_colour", "ok"), st
         assert res["variations"][3]["method"] == "recolour" and res["variations"][3]["spec"]["metal"]["colour"] == "white"
         assert fake.models[:2] == ["banana", V.CHAT_IMAGE]  # the retry used the next model of the ladder
@@ -392,13 +508,13 @@ def test_judge_filter_and_backfill():
         tight = V.CreditBudget(None, cap=0)
         res3 = V.run_job({"spec": solitaire(), "photo": photo, "out_dir": out + "_b", "n": 3, "max_candidates": 2},
                          client, tight, judge=V.RecordedVariationJudge({"out_b/v1.c1": ok}))
-        assert [v["image_status"].split(":")[0] for v in res3["variations"]] == ["ok", "budget", "budget"]
+        assert [v["image_status"] for v in res3["variations"]] == ["ok", "budget", "budget"]
         # an unjudged candidate (no recording yet) is held back, never shown, and it fills its slot: no back-fill
         # is paid while judgments are pending
         res2 = V.run_job({"spec": solitaire(), "photo": photo, "out_dir": os.path.join(d, "o2"), "n": 3},
                          client, budget, judge=V.RecordedVariationJudge({}))
         assert all(v["image"] is None for v in res2["variations"][1:])
-        assert len(res2["variations"]) == 3 and all(v["image_status"].startswith("pending") for v in res2["variations"][1:])
+        assert len(res2["variations"]) == 3 and all(v["image_status"] == "pending" for v in res2["variations"][1:])
 
 
 if __name__ == "__main__":

@@ -1,12 +1,27 @@
 import { useState } from "react";
 import { COLOUR_LABEL, KARAT_INFO, PIECE_LABEL, PRICE_TIER, WEIGHT_INFO } from "@/lib/copy";
-import { sizeKind } from "@/lib/sizes";
+import { sizeKind, sizeWanted } from "@/lib/sizes";
 import { GOLD_COLOURS, KARATS, PIECE_TYPES, WEIGHT_VERSIONS, type GoldColour, type Karat, type WeightVersion } from "@/lib/types";
 import { Radio } from "../Radio";
 import { SizeInput, emptySize, sizeMissing, type SizeValue } from "../SizeInput";
 import { useAction, type StepProps } from "./useAction";
 
-export function Choices({ job, onJob }: StepProps) {
+export function Choices(props: StepProps) {
+  return props.job.analysis ? <Order {...props} /> : <WhatIsIt {...props} />;
+}
+
+/** The photo alone did not tell us what the piece is. We ask; we never guess. */
+function WhatIsIt(props: StepProps) {
+  return (
+    <section className="card">
+      <h2>What is it?</h2>
+      <p className="lead">We can&apos;t tell from the photo what kind of piece this is. Tell us, and we&apos;ll read it again.</p>
+      <PieceChoice {...props} />
+    </section>
+  );
+}
+
+function Order({ job, onJob }: StepProps) {
   const a = job.analysis!;
   const [karat, setKarat] = useState<Karat>("18k");
   const [colour, setColour] = useState<GoldColour | null>(null);
@@ -15,7 +30,7 @@ export function Choices({ job, onJob }: StepProps) {
   const [variations, setVariations] = useState(false);
   const [email, setEmail] = useState("");
   const kind = sizeKind(a.piece_type);
-  const needsSize = kind !== "none" && job.size.kind !== kind;
+  const needsSize = sizeWanted(job, a.piece_type);
   const [size, setSize] = useState<SizeValue>(emptySize(a.piece_type));
   const [missing, setMissing] = useState<string | null>(null);
   const { busy, error, run } = useAction(onJob);
@@ -136,12 +151,20 @@ export function Choices({ job, onJob }: StepProps) {
 }
 
 /** We read the photo wrong: say what it is, and we read it again. */
-function WrongPiece({ job, onJob }: StepProps) {
-  const [piece, setPiece] = useState("");
-  const { busy, error, run } = useAction(onJob);
+function WrongPiece(props: StepProps) {
   return (
     <details className="guide">
       <summary>That&apos;s not what it is</summary>
+      <PieceChoice {...props} />
+    </details>
+  );
+}
+
+function PieceChoice({ job, onJob }: StepProps) {
+  const [piece, setPiece] = useState("");
+  const { busy, error, run } = useAction(onJob);
+  return (
+    <>
       <div className="row">
         <select aria-label="What is it?" value={piece} onChange={(e) => setPiece(e.target.value)}>
           <option value="">It&apos;s a…</option>
@@ -150,6 +173,6 @@ function WrongPiece({ job, onJob }: StepProps) {
         <button type="button" className="btn btn-ghost" disabled={busy || !piece} onClick={() => run(`/api/jobs/${job.id}/piece`, { piece_type: piece })}>Look again</button>
       </div>
       {error && <div className="error" role="alert">{error}</div>}
-    </details>
+    </>
   );
 }

@@ -28,10 +28,6 @@ from pathlib import Path
 
 import numpy as np
 
-DENSITY = {'gold_24k': 19.32, 'gold_22k_yellow': 17.8, 'gold_18k_yellow': 15.5, 'gold_18k_white': 14.7,
-           'gold_14k_yellow': 13.1, 'gold_10k_yellow': 11.5, 'silver_925': 10.36, 'platinum_950': 20.7,
-           'palladium_950': 12.0, 'brass': 8.5}  # g/cm3 (CONVENTIONS uses 18k Y 15.5, 925 10.36)
-
 # Each value cites where it comes from. "warn" = below the engine floor but inside what designers ship and cast;
 # "fail" = below anything seen in a production-proven file.
 THRESHOLDS = {
@@ -196,7 +192,7 @@ def _weld(V, F, tol):
     return V[used], remap[F]
 
 
-def prepare(tris, scale=None, closed=False):
+def prepare(tris, scale=None, closed=False, designer_file=False):
     """Repair-lite. Returns a dict with the union solid and everything the repair had to drop or flag.
     Vertices are welded at 1e-5 mm (designer STLs: float32, small seams). When that leaves no solid or an open
     shell, the weld is retried on exact duplicates only, and kept if every shell then closes: an engine mesh
@@ -205,21 +201,21 @@ def prepare(tris, scale=None, closed=False):
     closed: the caller holds the triangles as one watertight mesh at full precision (finish.py's guard), so the
     exact-duplicate weld is tried first; the 1e-5 weld runs only if that leaves an open shell. On H6's finish
     input (1.22 M faces) the 1e-5 weld pinched 12 open shells in 56 s before the exact weld closed it in 20 s (#312)."""
-    r9 = _prepare(tris, scale, 9) if closed else None
+    r9 = _prepare(tris, scale, 9, designer_file) if closed else None
     if r9 is not None and r9['ok'] and not r9['open_shells']:
         r9['weld'] = 'exact duplicates (a closed engine mesh)'
         return r9
-    r = _prepare(tris, scale, 5)
+    r = _prepare(tris, scale, 5, designer_file)
     if r['ok'] and not r['open_shells']:
         return r
-    r9 = r9 or _prepare(tris, scale, 9)
+    r9 = r9 or _prepare(tris, scale, 9, designer_file)
     if r9['ok'] and not r9['open_shells']:
         r9['weld'] = 'exact duplicates (the 1e-5 weld left an open shell)'
         return r9
     return r
 
 
-def _prepare(tris, scale, weld_digits):
+def _prepare(tris, scale, weld_digits, designer_file=False):
     import manifold3d as mf
     import trimesh
     t0 = time.time()
@@ -297,7 +293,8 @@ def _prepare(tris, scale, weld_digits):
                 'open_shells': open_shells, 'n_input_faces': len(tris), 'n_degenerate': n_degen, 'debris': debris}
     return _assemble(solids, inverted, {'units': units, 'scale': scale or 1.0, 'n_input_faces': len(tris),
                                         'n_degenerate': n_degen, 'n_shells': len(comps), 'debris': debris,
-                                        'open_shells': open_shells, 'n_capped_holes': n_capped_holes[0]}, t0)
+                                        'open_shells': open_shells, 'n_capped_holes': n_capped_holes[0]}, t0,
+                     designer_file=designer_file)
 
 
 def _vertex_mean(c):
@@ -306,9 +303,11 @@ def _vertex_mean(c):
     return np.asarray(v, np.float64).mean(0)
 
 
-def _assemble(solids, inverted, base, t0, whole=None):
+def _assemble(solids, inverted, base, t0, whole=None, designer_file=False):
     """The union solid from the closed shells: solids [(Manifold, shell)] of positive volume, inverted
     [(Manifold, trimesh)] of negative volume; nested shells, enclosed cavities and stone placeholders as below.
+    designer_file: only an imported designer file holds inverted stone placeholders; in the engine's own metal the same
+    shape is a sealed cavity (trapped resin, and weight that is not there).
     whole: the valid solid the shells were decomposed from. It is the union with its cavities already cut, so no
     boolean runs on it (every negative shell of a valid solid lies inside its metal); a stone placeholder is filled."""
     import manifold3d as mf
@@ -345,7 +344,7 @@ def _assemble(solids, inverted, base, t0, whole=None):
             continue
         # stone placeholder (CONVENTIONS §7.7, 03.stl Ø1.9 disc): convex, flat like a stone, stone-sized
         convex = flipped.volume() >= 0.9 * float(c.convex_hull.volume)
-        if convex and ext[0] <= 0.65 * ext[2] and 0.8 <= ext[2] <= 12:
+        if designer_file and convex and ext[0] <= 0.65 * ext[2] and 0.8 <= ext[2] <= 12:
             rec['why'] = 'stone placeholder (inverted, convex, flat): removed'
             placeholders.append(rec)
             if whole is not None:
@@ -361,7 +360,7 @@ def _assemble(solids, inverted, base, t0, whole=None):
             'prepare_s': round(time.time() - t0, 1)}
 
 
-def prepare_solid(tris, solid, scale=None):
+def prepare_solid(tris, solid, scale=None, designer_file=False):
     """Repair-lite for a caller's valid solid (lighten's versions, the job's own mesh: `analyse(solid=...)` with
     the triangles of that solid, in mm): its shells come from manifold3d's decompose, not from welding and splitting
     the triangles again, and go through the same nested-shell, cavity and placeholder rules (`_assemble`). On a closed
@@ -380,10 +379,16 @@ def prepare_solid(tris, solid, scale=None):
     inverted = [(M, _to_trimesh(M)) for M in comps if M.volume() < 0]
     if not solids:
         return None
+    whole = solid
+    if len(solids) > 1:     # manifold3d accepts overlapping shells as one valid solid and counts their metal twice
+        united = mf.Manifold.batch_boolean([M for M, _ in solids], mf.OpType.Add)
+        if united.volume() < sum(M.volume() for M, _ in solids) * (1 - 1e-6):
+            whole = None
     out = _assemble(solids, inverted, {'units': 'mm' if scale is None else f'scaled ×{scale:g}', 'scale': 1.0, 'n_input_faces': len(tris),
                                         'n_degenerate': n_degen, 'n_shells': len(comps), 'debris': [],
                                         'open_shells': [], 'n_capped_holes': 0,
-                                        'from_solid': "the caller's valid solid (no weld)"}, t0, whole=solid)
+                                        'from_solid': "the caller's valid solid (no weld)"}, t0, whole=whole,
+                    designer_file=designer_file)
     if out['solid'] is solid:
         out['_pieces'] = comps    # analyse's own decompose of the union: these parts (no second copy)
     return out
@@ -1342,11 +1347,12 @@ def check_clearance(pairs, thickness):
 
 
 def check_weight(U, prep, n_bodies):
+    from weight import densities
     vol = float(U.volume())
     return {'verdict': 'pass', 'volume_mm3': round(vol, 2), 'surface_mm2': round(float(U.surface_area()), 1),
             'summed_shell_volume_mm3': round(prep['summed_shell_volume_mm3'], 2),
             'shell_overlap_pct': round(100 * (prep['summed_shell_volume_mm3'] / vol - 1), 1) if vol else None,
-            'bodies': n_bodies, 'grams': {k: round(vol * d / 1000, 2) for k, d in DENSITY.items()},
+            'bodies': n_bodies, 'grams': {k: round(vol * d / 1000, 2) for k, d in densities().items()},
             'note': 'union volume; sacrificial sprues/supports in the file are included'}
 
 
@@ -1481,7 +1487,8 @@ def exact_solid(tris):
     return man if man.status() == mf.Error.NoError and man.volume() > 0 else None
 
 
-def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=None, solid=None, closed=False, seed=0):
+def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=None, solid=None, closed=False, seed=0,
+            designer_file=False):
     """Run every check. src: path or (n,3,3) triangles. kind: 'ring' forces the shank rule, anything else
     (e.g. 'earring', 'pendant') disables it; None = auto (finger hole 12-26 mm found).
     karat: the ordered karat (18/21/22/14) → rep['karat_warnings'] (SOFT_KARAT etc., engine/karat.py); parts:
@@ -1491,16 +1498,17 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     job). A valid one is the union itself (`prepare_solid`: no weld, no re-split of the triangles); an invalid one
     sends the triangles through repair-lite, and is used only if that differs from it by more than 1 % of the volume
     (`_solid_fallback`).
+    designer_file: src is an imported designer file, which may hold inverted stone placeholders (`_assemble`).
     seed: the sample pattern's offset (`_sample_mesh`); the verdict does not depend on it.
     closed: the triangles are one watertight mesh at full precision; the exact weld runs first (`prepare`)."""
     import trimesh  # noqa: F401
     t0 = time.time()
     tris = read_triangles(src) if isinstance(src, (str, Path)) else np.asarray(src, np.float64)
-    prep = prepare_solid(tris, solid, scale) if solid is not None and scale in (None, 1.0) else None
+    prep = prepare_solid(tris, solid, scale, designer_file) if solid is not None and scale in (None, 1.0) else None
     if prep is not None:
         solid = None            # the solid itself is the union: nothing for _solid_fallback to recover
     else:
-        prep = prepare(tris, scale=scale, closed=closed)
+        prep = prepare(tris, scale=scale, closed=closed, designer_file=designer_file)
     if solid is None and prep.get('scale', 1.0) == 1.0 and not (prep.get('ok') and not prep.get('open_shells')):
         solid = exact_solid(tris)   # only when repair-lite lost something: the weld may have broken a valid solid
     if solid is not None:
@@ -1550,6 +1558,9 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     F['cls'] = cls
     F['cells'] = cell_graph(F, g)
     thick = check_thickness(F, g, cls, prongs, shank)
+    if kind == 'ring' and ring is None:
+        thick['verdict'] = _verdict(thick['verdict'], 'warn')
+        thick['reasons'].append('no finger hole along a world axis: the shank was not graded')
     flow = check_flow(F, g, ring)
     prn = check_print(F, g, prep, binfo, inner)
     clr = check_clearance(pairs, thick)
@@ -1684,11 +1695,12 @@ def main(argv):
     ap.add_argument('--scale', type=float, default=None, help='unit scale (Tripo GLB: ai_scale_factor)')
     ap.add_argument('--kind', default=None, help='ring | earring | pendant | bracelet | ... (default auto)')
     ap.add_argument('--karat', type=int, default=None, help='ordered karat → SOFT_KARAT warnings (never failures)')
+    ap.add_argument('--engine-mesh', action='store_true', help="the engine's own metal: every sealed cavity counts")
     ap.add_argument('--no-png', action='store_true')
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     for f in a.files:
-        rep, F = analyse(f, kind=a.kind, scale=a.scale, karat=a.karat)
+        rep, F = analyse(f, kind=a.kind, scale=a.scale, karat=a.karat, designer_file=not a.engine_mesh)
         stem = Path(f).stem
         with open(os.path.join(a.out, stem + '.json'), 'w') as fh:
             json.dump(rep, fh, indent=1, default=_json_default)

@@ -49,6 +49,9 @@ REAL_PRE = sys.modules['preprocess_real'] = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(REAL_PRE)
 
 
+REAL_REC, REAL_CAST = (importlib.import_module(m) for m in ('recommend', 'castability'))
+
+
 def install_fakes():
     """Fakes for the modules still in open PRs, with the call signatures job.py uses."""
     def preprocess(path, copies=1):
@@ -130,7 +133,7 @@ def install_fakes():
         light = mesh.copy()
         return {'recommended': Res(mesh, 0.0), 'lightest': Res(light, 0.3)}
 
-    def exact(rec, light):
+    def exact(rec, light, colour):
         v = float(rec.volume)
         return {k: {'recommended': round(v * d / 1000, 2), 'lightest': round(0.7 * v * d / 1000, 2)}
                 for k, d in (('18k', 15.5), ('21k', 16.9), ('22k', 17.8), ('14k', 13.1))}
@@ -141,13 +144,14 @@ def install_fakes():
 
     def analyse(tris, kind=None, scale=None, solid=None, **_):
         CALLS.append(('castability', kind, len(tris)))
-        return {'verdict': 'pass', 'checks': {'thickness': {'thickness_mm': {'p1': 0.9}}}}, None
+        return {'verdict': 'pass', 'checks': {'thickness': {'thickness_mm': {'p1': 0.9},
+                                                               'thin_area_mm2': {'below_fail': 0.0}}}}, None
 
     sys.modules.update({
         'preprocess': fake('preprocess', preprocess=preprocess),
         'photo_gate': fake('photo_gate', check_many=check_many),
         'understand': fake('understand', understand=understand, AnthropicProvider=None),
-        'recommend': fake('recommend', recommend=recommend),
+        'recommend': fake('recommend', recommend=recommend, snap_stone=REAL_REC.snap_stone),
         'repair': fake('repair', load_mesh=lambda p, units='auto': trimesh.load(p, force='mesh'), scale_to=scale_to,
                        repair=repair),
         'pipeline': fake('pipeline', canonicalise=canonicalise),
@@ -156,7 +160,7 @@ def install_fakes():
                       resize_ring=resize_ring, measure_id=bore_id, make_shank=make_shank),
         'lighten': fake('lighten', versions=versions, to_trimesh=lambda m: m),
         'weight': fake('weight', exact=exact),
-        'castability': fake('castability', analyse=analyse),
+        'castability': fake('castability', prepare=REAL_CAST.prepare, analyse=analyse),
         'render': None,  # Blender renders not merged: the marked stub runs
     })
 
@@ -211,7 +215,11 @@ with tempfile.TemporaryDirectory() as tmp:
     assert s['canonicalise']['report']['id_after_scale_mm'] == round(ID7, 4)
     assert s['stone_options']['report']['chosen'] == 'cz' and 'diamond_natural' in s['stone_options']['report']['offered']
     assert s['seats']['report']['gems_placed'] == 1 and s['seats']['report']['solid']
-    assert s['seats']['report']['stones'][0]['seat'] == 'cut at the head centre'
+    # this ring's dome has no claw beside it: the opening gets a rim, or the stone would lift out; its 12 read accents
+    # are not on the form, and the band's edges are no place for them
+    centre, accents = s['seats']['report']['stones']
+    assert centre['seat'] == 'cut at the head centre, opening re-walled' and centre['seats_cut'] == 1, centre
+    assert accents['seats_cut'] == 0 and accents['count_read'] == 12 and accents['seat'].startswith('not cut'), accents
     assert 'floor_depth_mm' in s['gallery']['report'] or 'skipped' in s['gallery']['status'], s['gallery']
     assert s['lighten']['report']['version'] == 'lightest'
     # #280: every mesh step records its face count, so a reduction of the deliverable shows in the report
@@ -235,6 +243,8 @@ with tempfile.TemporaryDirectory() as tmp:
     man = json.loads((d / out['files']['manifest']).read_text())
     assert man['meta']['metal'] == 'gold_18k_yellow' and man['metal']['min_wall_mm'] == 0.9
     assert 'lightest' in man['meta']['notes'] and 'cz' in man['meta']['notes']
+    # DOCS-01: the caster's temperatures reach the factory's sheet, whichever way the stones are set
+    assert man.get('casting') or 'standard burnout' in man['meta']['notes'], man['meta']['notes']
 
     # 2. no GLB: one (mocked) Tripo generation from the preprocessed photo, budget passed through; 22k
     CALLS.clear()
@@ -377,23 +387,24 @@ import seats  # noqa: E402
 r = ID7 / 2
 band = m3.Manifold.cylinder(2.6, r + 1.7, r + 1.7, 192) - m3.Manifold.cylinder(2.6, r, r, 192)
 band = band.translate([0, 0, -1.3]).rotate([90, 0, 0])
-neck = m3.Manifold.cylinder(1.6, 1.4, 1.4, 64).translate([0, 0, r + 1.5])           # z r+1.5 … r+3.1
-basket = m3.Manifold.cube([7.6, 7.6, 2.6], center=True).translate([0, 0, r + 4.3])  # z r+3.0 … r+5.6
+neck = m3.Manifold.cylinder(2.6, 1.4, 1.4, 64).translate([0, 0, r + 1.5])           # z r+1.5 … r+4.1
+basket = m3.Manifold.cube([7.6, 7.6, 4.4], center=True).translate([0, 0, r + 6.2])  # z r+4.0 … r+8.4: over the culet
 piece = band + neck + basket
-seat = seats.frame_at(np.array([0, 0, r + 5.6]), np.array([0, 0, 1.0]), np.array([1.0, 0, 0]))
+seat = seats.frame_at(np.array([0, 0, r + 8.4]), np.array([0, 0, 1.0]), np.array([1.0, 0, 0]))
 cut = seats.apply_settings(piece, [seats.fancy_seat('princess', 7.0, 7.0, seat, 1.0, hole_ratio=0.45)])
+assert len(cut.decompose()) == 1, 'the seat alone leaves the head on its shank'
 rec = NS(shank={'thickness_top': 1.2})
 gal_mesh, rep = job.step_gallery(job._trimesh(cut), {'shape': 'princess', 'size_mm': (7.0, 7.0), 'seat_frame': seat,
                                                      'setting': 'prong'}, rec, 18, ID7)
 assert any(t.get('skipped') == 'severs the head from the shank' for t in rep['tried']), rep
-assert rep.get('removed_mm3', 0) > 0 and rep['floor_depth_mm'] < 5.6 - 1.7 - 1e-6, rep
+assert rep.get('removed_mm3', 0) > 0 and rep['floor_depth_mm'] < 8.4 - 1.7 - 1e-6, rep
 assert len(job._manifold(gal_mesh).decompose()) == 1
 
 # a flat-backed cabochon centre sits on the seat plane; seats has no pavilion depth for it (#209: CB05, KeyError)
-import seats as _seats  # noqa: E402
-assert job.girdle_z(_seats, 'cabochon', 6.0) == 0.0
-assert job.girdle_z(_seats, 'oval', 6.0) == _seats.fancy_girdle_height('oval', 6.0) > 0
-assert job.girdle_z(_seats, 'round', 6.0) == _seats.girdle_height(6.0)
+assert seats.girdle_level('cabochon', 6.0) == 0.0
+assert seats.girdle_level('oval', 6.0) > seats.fancy_girdle_height('oval', 6.0) > 0
+assert seats.girdle_level('round', 6.0) > seats.girdle_height(6.0)
+assert job._level(seats.girdle_level, 'trillion', 6.0) == seats.girdle_level('round', 6.0)
 
 print('ok: job orchestration, photo gate (decline / second photo), one copy of several views, reuse/generate/budget, skipped modules, validation, '
       'attach_parts, gallery never severs the head')

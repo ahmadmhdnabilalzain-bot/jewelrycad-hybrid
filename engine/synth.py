@@ -1009,6 +1009,10 @@ def plant_defect(case: dict, b: Built) -> m3d.Manifold:
     return man
 
 
+# the castability checks that must fail for each planted defect
+DEFECT_CHECK = {"thin_wire": ("thickness",), "thin_fin": ("thickness",), "fused_gap": ("clearance",)}
+
+
 def check_castability(case: dict, b: Built) -> dict:
     man = plant_defect(case, b)
     tm = S.manifold_to_trimesh(man)
@@ -1026,28 +1030,25 @@ def check_castability(case: dict, b: Built) -> dict:
              for k, v in rep.get("checks", {}).items() if v.get("verdict") == "fail"}
     if fails:
         checks["fail_reasons"] = {k: (json.dumps(v, default=str)[:300]) for k, v in fails.items()}
-    ok = got_fail == expect_fail
-    return {"status": _status(ok), "checks": checks,
-            "failed": [] if ok else ["missed_defect" if expect_fail else "false_alarm"]}
+    if expect_fail:  # caught by the check that is there for it; another check failing is luck, not a catch
+        missed = fails.keys().isdisjoint(DEFECT_CHECK[case["defect"]])
+        failed = ["missed_defect"] if missed else []
+    else:
+        failed = ["false_alarm"] if got_fail else []
+    return {"status": _status(not failed), "checks": checks, "failed": failed}
 
 
-def render_images(b: Built, size: int = 320) -> tuple[list[np.ndarray], str]:
-    """Photo-like images of the built piece. engine/render.py (Blender) when merged; else the judge's preview."""
+def render_images(b: Built, size: int = 320) -> list[np.ndarray]:
+    """The judge's quick preview of the built piece, in seconds; hundreds of cases a shard are never path traced."""
     meshes = [S.manifold_to_trimesh(b.metal)] + list(b.gems)
     tm = trimesh.util.concatenate(meshes)
-    blender = _optional("render")
-    if blender is not None and hasattr(blender, "render_views"):
-        try:
-            return blender.render_views(tm, size=size), "blender"
-        except Exception:  # noqa: BLE001 - no Blender binary on this runner: fall back
-            pass
     views = [(35.0, 22.0, 0.0), (0.0, 0.0, 0.0)]
-    return J.render_mesh(tm, views, size=size, frame_R=b.frame_R, n_points=600_000), "preview"
+    return J.render_mesh(tm, views, size=size, frame_R=b.frame_R, n_points=600_000)
 
 
 def check_render(case: dict, b: Built, out_dir: Path | None) -> tuple[dict, list]:
-    imgs, renderer = render_images(b)
-    checks = {"renderer": renderer if renderer == "blender" else "preview (engine/judge.py render_points)"}
+    imgs = render_images(b)
+    checks = {"renderer": "preview (engine/judge.py render_points)"}
     oks = []
     for i, im in enumerate(imgs):
         mask = np.any(im < 245, axis=2)
@@ -1246,6 +1247,19 @@ CASE_TIMEOUT_S = 900
 CASE_MEMORY_GB = 5.0
 
 
+def _child_result(p, q, deadline: float):
+    """What the child put in the queue, or None once it died without a result (it ran out of memory, was killed) or the
+    deadline passed. Waiting on the queue alone held the shard the full CASE_TIMEOUT_S for a child long dead."""
+    import queue
+    while True:
+        alive = p.is_alive()  # read before the queue: a child that ends in between has already put its result
+        try:
+            return q.get(timeout=1.0)
+        except queue.Empty:
+            if not alive or time.time() > deadline:
+                return None
+
+
 def _isolated(case, meta, readings, foil, render_dir):
     """run_case in a child process with a memory cap and a timeout: one runaway case (a huge boolean) must not take
     the whole shard (and the runner) down. A crash is recorded as an error of that case."""
@@ -1262,21 +1276,20 @@ def _isolated(case, meta, readings, foil, render_dir):
             pass
         q.put(run_case(case, meta, readings, foil, render_dir))
     p = ctx.Process(target=child)
+    start = time.time()
     p.start()
-    try:
-        res = q.get(timeout=CASE_TIMEOUT_S)
-    except Exception:  # noqa: BLE001 - timeout or the child died (MemoryError, killed)
-        res = None
+    res = _child_result(p, q, start + CASE_TIMEOUT_S)
+    seconds = round(time.time() - start, 1)
     p.join(5)
     if p.is_alive():
         p.kill()
     if res is not None:
         return res
-    why = f"case exceeded {CASE_TIMEOUT_S} s or {CASE_MEMORY_GB:g} GB (exit code {p.exitcode})"
+    why = f"no result after {seconds:g} s (limits {CASE_TIMEOUT_S} s, {CASE_MEMORY_GB:g} GB; exit code {p.exitcode})"
     out = {"id": case["id"], "key": case_key(case), "blocks": case["blocks"], "defect": case.get("defect"),
            "config": {k: case.get(k) for k in ("piece", "shank", "head", "pave", "ornament", "finding", "resize")},
            "stages": {s: {"status": "error" if s == "build" else "not_run", "checks": {"error": why}} for s in STAGES},
-           "seconds": CASE_TIMEOUT_S}
+           "seconds": seconds}
     out["block_status"] = _attribute(out, {b: meta.get(b, {}).get("status", "built") for b in case["blocks"]})
     return out, None
 
