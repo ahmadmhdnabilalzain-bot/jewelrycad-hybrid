@@ -53,3 +53,10 @@ cut-out photo (with alpha), save it, and measure everything through it. A number
 3. Red and blue side by side: the element is there but placed or sized wrong. Move it, do not add one.
 4. No red does not prove nothing is missing: gold lying on gold is too faint to be asked for. Also look at the render.
 5. Compare before and after a change: which lines appeared or went says more than the score.
+
+## 6. Memory of a run
+
+Measure the whole process tree while it runs (add up `/proc/<pid>/smaps_rollup` Pss of the run and its children):
+`ru_maxrss` of the script leaves out Blender and other child processes. On hand-built signets sign-off and pictures each
+took about 3 to 4 GB; on a brooch of 1.5 million faces the sign-off took 7.8 GB and the pictures 3.3. Run one heavy stage
+at a time, each in a process of its own.

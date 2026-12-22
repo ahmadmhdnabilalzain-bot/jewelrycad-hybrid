@@ -29,6 +29,10 @@ sizes (`knowledge/expert/gems_settings`), designers' gauges (`analysis/CONVENTIO
 (`engine/castability.py`). Where the photo asks for less metal than casts, use the floor and write it in the notes. Where
 it asks for more, build what the photo shows.
 
+A field of small stones (pave): trace it, then `stones_on_photo.find_stones` gives every stone's place and size. Look at
+`over_photo` before you use them; where it refuses, or a circle is wrong, click the stones. They are the `at` and `seen_mm` of
+`pave.Field` ([page](skills/stones.md)).
+
 ## 4. Choose the construction for each element
 
 | It looks like | Build it with |
@@ -62,6 +66,9 @@ each layer:
    (`look.photo_room` tells): in dark studio light the same good surface looks harder and rougher than the photo's. Look in
    both: 'studio' shows every bump, 'tent' shows the likeness.
 4. The free views: does every wire end where a jeweller would end it? Does anything float, or cross through?
+5. Every element of small stones: `stones_compare.compare` lays the built stones beside the photo's inside the same outline
+   (count, cover, size, spacing, rows, widest bare place), `beside` draws it. A FAIL goes back to the lay. A PASS says that the
+   stones lie as in the photo, not that beads, ground or light look right: hold the picture beside the photo for those.
 
 Correct the trace or the construction, never the picture. Stop looking for more only when two rounds change nothing.
 
