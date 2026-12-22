@@ -8,4 +8,4 @@
 - The ring is cast in place, loose, 0.34 mm clear of the hook. Look there first on the print, and clear the investment out.
 - Enamel is laid in after casting, never in the STL: 0.25 mm over the carved petals, 0.15 mm on the back, about 1.2 to 1.7 g (estimate). The cells are shallower than champleve: a test firing comes first. Satin face and brown patina are bench work after the last firing.
 - Differs from the photo: face softer than round 1 but the eye and brow still weak, curl petals more regular than the original, green pools bluer and less deep, small flowers in the shade only half legible, gold rim smoother.
-- Round 1 judged with the workshop card: 0 of 3, all three for the blossoms, one also for the curl petals. Round 2 rebuilt both; not judged yet. Build script, traces, pictures and files stay outside git.
+- Round 1 judged with the workshop card: 0 of 3, all three for the blossoms, one also for the curl petals. Round 2 rebuilt both: 1 of 3, the other two fail on the eye and brow only. Build script, traces, pictures and files stay outside git.
