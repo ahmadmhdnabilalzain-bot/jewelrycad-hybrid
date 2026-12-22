@@ -10,6 +10,7 @@ the delivered STL, read back: closed, the right number of bodies, engine/castabi
 """
 from __future__ import annotations
 
+import gc
 import json
 import math
 import resource
@@ -101,6 +102,7 @@ def check_stl(path: Path, bodies: int) -> dict:
 
 
 def run_one(pid: str, folder: Path, out: Path) -> None:
+    import trimesh
     from cad import freeform as FF
     entry = manifest()[pid]
     t0 = time.time()
@@ -114,9 +116,11 @@ def run_one(pid: str, folder: Path, out: Path) -> None:
         rec["build_peak_gb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 2)
         stl = out / f"{pid}.stl"
         result.mesh.export(stl)
+        del result                             # the checks read the file: the build's meshes (GBs) are not needed
+        gc.collect()
         rec["stl"] = check_stl(stl, request.bodies)
         placed, _ = FF.place_sketch(sketch, request)
-        picture(placed, result.mesh, out / f"{pid}.jpg", pid)
+        picture(placed, trimesh.load(str(stl), force="mesh"), out / f"{pid}.jpg", pid)
         rec["status"] = "solid" if rec["stl"]["ok"] else "bad_file"
     except Exception as e:  # noqa: BLE001 - the bench records every stop; nothing is hidden
         rec["status"] = "stop"
