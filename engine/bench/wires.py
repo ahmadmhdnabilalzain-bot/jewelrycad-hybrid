@@ -96,6 +96,19 @@ def _square_to(xyz: np.ndarray, normal: np.ndarray, name: str) -> np.ndarray:
     return up / size
 
 
+def layered(name: str, corners, width: float, height: float, over: float, crown: float, closed: bool = False,
+            drop: float = 0.0) -> list[Wire]:
+    """A rounded wire (width x height) with a narrower one, `over` wide, lying on it: its round top stands `crown` over the
+    wire below, so a line of shadow runs along both sides. The highest point lies `drop` under the chart. Each side
+    between two corners is a wire of its own: a lattice keeps its corners, one long wire would round them."""
+    p = np.asarray(corners, float)
+    ends = np.vstack([p, p[:1]]) if closed else p
+    tall = 2 * crown + 0.1                       # the upper wire's middle lies just inside the lower one
+    return [Wire(f'{name} {i} {part}', (a, b), w, h, lift - drop, 0.0)
+            for i, (a, b) in enumerate(zip(ends[:-1], ends[1:]))
+            for part, w, h, lift in (('under', width, height, -crown - height / 2), ('over', over, tall, -tall / 2))]
+
+
 @dataclass(frozen=True)
 class RingBand:
     """A plain band: width and thickness at the head and at the back (mm), rounded outside edges."""

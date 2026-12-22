@@ -20,8 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import final_check
 import seats
-from bench import camera, checklist, look, straps, trace
-from cad import pendant_hang
+from bench import camera, checklist, look, straps, trace, wires
+from cad import chains, pendant_hang
 from cad import pendants as PD
 
 # ---- scale: ASSUMED from the stone. Its bezel is 61 px across; the stone shows 41 px inside the lip. A calibrated 2.0 mm
@@ -39,18 +39,30 @@ R = 148 * MM_PER_PX
 DEEP = 82 * MM_PER_PX           # the head's depth: 18.5 px of side wall seen at 13 deg
 RIM_FLAT, RIM_WALL, RIM_STEP = 0.30, 0.82, 0.35     # the flat edge 7 px, the wall 18 px; the ledge lies one step lower
 RISE = 1.35                     # the lattice's middle stands 6 to 7 px right of the rim's: 30 px nearer to the lens
-DEPTH = 1.1                     # wall seen inside the lattice's holes: 5 to 7 px at 13 deg
-STAR = 133 * MM_PER_PX          # middle line of the outer star at its tips (outer edge 145, inner 120 px)
+DEPTH = 1.2                     # wall seen inside the lattice's holes: 5 to 7 px at 13 deg
+STAR = 136 * MM_PER_PX          # middle line of the outer star at its tips, which run into the rim
 INNER = 77 * MM_PER_PX          # the inner star's (85 and 69 px)
-SPOKE_DROP = 0.25               # spokes and the ties between the stars lie under the stars' tops
+SPOKE_DROP = 0.20               # spokes and the ties between the stars lie under the stars' tops
+# each wire: width, height, the width of the wire lying on it, how far that one stands proud (its shadow lines on both sides)
+OUTER_WIRE = (21.5 * MM_PER_PX, DEPTH - .22, 13.5 * MM_PER_PX, .22)
+INNER_WIRE = (17.5 * MM_PER_PX, DEPTH - .20, 11 * MM_PER_PX, .20)
+SPOKE_WIRE = (16 * MM_PER_PX, DEPTH - SPOKE_DROP - .18, 9 * MM_PER_PX, .18)
+BEADS = [(INNER + .38, .52), (INNER + .74, .60)]    # from the middle, size: two knobs on each tie
+GROOVE, GRID = 0.04, 0.04       # the fillet between two wires, small so that the shadow line stays; the solid's grid
+LEDGE_WIRE, LEDGE_CROWN = 7 * MM_PER_PX, 0.16       # the half-round wire on the rim's ledge, a groove of 0.13 beside it
 BEZEL_OVER = 0.50               # the bezel's rim stands 10 px right of the head's rim: 1.85 mm in front of it
 
 # ---- the bit: corners on its front face, px
 BIT_Z = 0.6                     # half its thickness: 5 to 6 px of wall at 13 deg
-PLATE = [(1567, 2388), (1668, 2388), (1686, 2406), (1686, 2497), (1668, 2516.5), (1567, 2516.5)]
+PLATE = [(1550, 2388), (1668, 2388), (1686, 2406), (1686, 2497), (1668, 2516.5), (1550, 2516.5)]     # from inside the stem's waist: beside it a slit stayed open
 SLOT = [(1700, 2439), (1638.8, 2439), (1619.4, 2420), (1592.1, 2452.5), (1618.1, 2483.1), (1639.5, 2461.9), (1700, 2461.9)]
 MOTIF = (1623.75, 2451.0)       # the middle of the eight-point star sunk in the bit
 CHAIN = 1.0                     # mm, room asked in the loop: the bought jump ring's wire has 0.6
+
+# ---- the loop: 70 px over all, two ridged rims, front and back, on a band. px from its middle
+LOOP_BAND = 0.45                # half the band's depth; the photo shows about 1.3 mm over both ridges
+RIDGE_AT, RIDGE, RIDGE_CROWN = 24 * MM_PER_PX, 9.5 * MM_PER_PX, 0.20
+RING_SITS = 0.10                # the jump ring rests on the band's two edges, this far under the opening's top
 
 # ---- bought: a cable chain and a jump ring, px. The chain is modelled as far as the photo shows it
 LINK = [q * MM_PER_PX for q in (66, 40, 11)]       # a link's length and width outside, and its wire
@@ -59,7 +71,7 @@ JUMP_RING = (1.9, 0.6)          # inside, wire: 71 px high over all, a 14 px wir
 
 # ---- the bit's borders: raised rounded ribs, their middle lines this far from the motif's middle
 STAR_RIB, OCTAGON_RIB = 40.9 * MM_PER_PX, 34.2 * MM_PER_PX
-RIB, RIB_CROWN = 0.24, 0.12
+RIB, RIB_CROWN = 0.34, 0.16
 SUNK = 0.30
 
 
@@ -84,16 +96,14 @@ def _polygon(p) -> m3d.CrossSection:
     return m3d.CrossSection([np.asarray(p, float)], m3d.FillRule.NonZero)
 
 
-def _sector_bars(r0: float, r1: float, section, turn: float) -> list[m3d.Manifold]:
-    a = np.radians(turn + 45.0 * np.arange(8))
-    return [straps.strap([(r0 * np.cos(t), r0 * np.sin(t)), (r1 * np.cos(t), r1 * np.sin(t))], section) for t in a]
-
-
 def rim() -> m3d.Manifold:
+    """The round frame: a flat edge in front and, one step lower inside it, a ledge that carries a half-round wire."""
     front, back, inside = DEEP / 2, -DEEP / 2, R - RIM_WALL
+    ledge = front - RIM_STEP
     q = [(inside, back), (R - .1, back), (R, back + .1), (R, front - .1), (R - .1, front), (R - RIM_FLAT, front),
-         (R - RIM_FLAT - .08, front - RIM_STEP), (inside + .1, front - RIM_STEP), (inside, front - RIM_STEP - .1)]
-    return _polygon(q).revolve(256) - _side_openings()
+         (R - RIM_FLAT - .08, ledge), (inside + .1, ledge), (inside, ledge - .1)]
+    wire = straps.rounded(LEDGE_WIRE, .2, LEDGE_CROWN) + [inside + .04 + LEDGE_WIRE / 2, ledge]
+    return (_polygon(q) + _polygon(wire)).revolve(256) - _side_openings()
 
 
 def _side_openings() -> m3d.Manifold:
@@ -117,21 +127,19 @@ def _area(q) -> float:
 
 
 def lattice() -> m3d.Manifold:
-    outer, inner = straps.bevelled(.80, DEPTH, bevel=.15), straps.bevelled(.56, DEPTH, bevel=.12)
-    low = straps.bevelled(.60, DEPTH - SPOKE_DROP, bevel=.16)
-    tie = straps.bevelled(.55, DEPTH - SPOKE_DROP, bevel=.14)
-    parts = [straps.strap(straps.star(STAR), outer, closed=True),
-             straps.strap(straps.star(INNER, turn_deg=22.5), inner, closed=True)]
+    """Two stars, spokes and beaded ties of round wire laid over the dome, a narrower wire lying on each."""
     neck = np.cos(np.pi / 4) / np.cos(np.pi / 8)            # a star's inner corners over its tips
-    bars = _sector_bars(.5, INNER * neck, low, 0) + _sector_bars(INNER, STAR * neck, tie, 22.5)
-    ball = m3d.Manifold.sphere(.28, 40)
-    t = np.radians(22.5 + 45 * np.arange(8))
-    bead = [ball.translate([(INNER + .52) * np.cos(q), (INNER + .52) * np.sin(q), 0.02]) for q in t]
-    parts += [b.translate([0, 0, -SPOKE_DROP]) for b in bars + bead]
-    over = straps.dome(R, RISE)
-    whole = m3d.Manifold.batch_boolean([straps.lift(p, over) for p in parts], m3d.OpType.Add)
-    inside = m3d.Manifold.cylinder(20, R - .12, R - .12, 256, True)
-    return whole.translate([0, 0, DEEP / 2]) ^ inside
+    ray = [np.array([np.cos(t), np.sin(t)]) for t in np.radians(22.5 * np.arange(16))]
+    laid = wires.layered('outer star', straps.star(STAR), *OUTER_WIRE, closed=True)
+    laid += wires.layered('inner star', straps.star(INNER, turn_deg=22.5), *INNER_WIRE, closed=True)
+    for k in range(8):
+        spoke, tie = ray[2 * k], ray[2 * k + 1]
+        laid += wires.layered(f'spoke {k}', (.5 * spoke, INNER * neck * spoke), *SPOKE_WIRE, drop=SPOKE_DROP)
+        laid += [wires.Wire(f'tie {k}', (INNER * tie, STAR * neck * tie), .50, .80, -SPOKE_DROP - .45)]
+        laid += [wires.Wire(f'bead {k} {r}', (r * tie, (r + .02) * tie), d, d, -.30) for r, d in BEADS]
+    over = trace.Dome(DEEP / 2, straps.dome(R, RISE))
+    whole = seats.trimesh_to_manifold(wires.solid(over, laid, fillet=GROOVE, step=GRID))
+    return whole ^ m3d.Manifold.cylinder(20, R - .12, R - .12, 256, True)
 
 
 def bit(cam) -> m3d.Manifold:
@@ -146,7 +154,7 @@ def bit(cam) -> m3d.Manifold:
     sunk = (_polygon(star) - _polygon(octagon)).extrude(1).translate([0, 0, -SUNK])
     border = straps.rounded(RIB, SUNK + .1, RIB_CROWN)
     ribs = straps.strap(star, border, closed=True) + straps.strap(octagon, border, closed=True)
-    window = _polygon([(1.78, -.46), (2.26, 0), (1.78, .46)])
+    window = _polygon([(1.87, -.38), (2.26, 0), (1.87, .38)])
     window = window.offset(-.06, m3d.JoinType.Round, 2, 24).offset(.06, m3d.JoinType.Round, 2, 24)
     windows = m3d.CrossSection.batch_boolean([window.rotate(45.0 * k) for k in range(1, 8)], m3d.OpType.Add).translate(mid.tolist())
     at = [*mid, BIT_Z]
@@ -173,34 +181,64 @@ def build(photo: Image.Image, cam):
                        tuple(seat[:3, 2]), 'bezel', tuple(seat[:3, 0]))
     # the loop stands in the face plane as in the photo; the jump ring through it is bought, with the chain
     hung = pendant_hang.hang(body, 'fixed', plane='face', chain_width=CHAIN, inner_d=1.5, wire=0.8)
-    return hung, [gem]
+    return hung, hung.metal + ridged_loop(hung.dims), [gem]
+
+
+def ridged_loop(loop) -> m3d.Manifold:
+    """The loop's double rim: a band as wide as its wire, a half-round ridge on the front and on the back."""
+    inside, outside = loop['id'] / 2 + .03, loop['id'] / 2 + loop['wire'] + .03      # clear of the loop's own skin
+    e = .1
+    band = _polygon([(inside, -LOOP_BAND + e), (inside + e, -LOOP_BAND), (outside - e, -LOOP_BAND), (outside, -LOOP_BAND + e),
+                     (outside, LOOP_BAND - e), (outside - e, LOOP_BAND), (inside + e, LOOP_BAND), (inside, LOOP_BAND - e)])
+    ridge = _polygon(straps.rounded(RIDGE, .2, RIDGE_CROWN) + [RIDGE_AT, LOOP_BAND])
+    return (band + ridge + ridge.mirror((0, 1))).revolve(256).translate(list(loop['centre']))
+
+
+def chain_line(photo: str) -> np.ndarray:
+    """The middle of the chain in the photo, mm: through its flat links, whose openings are painted black."""
+    a = np.asarray(Image.open(photo).convert('RGBA'))
+    seen = (a[..., :3] == 0).all(-1) & (a[..., 3] > 128)
+    blobs, n = ndimage.label(seen[:int(HEAD_PX[1] - 220)])
+    size = ndimage.sum_labels(np.ones_like(blobs), blobs, np.arange(1, n + 1))
+    px = np.array(ndimage.center_of_mass(blobs > 0, blobs, 1 + np.flatnonzero(size > 100)))[:, ::-1]
+    y, x = np.nonzero(a[:ALONE_Y, :, 3] > 128)
+    ends = [(x[near].mean(), y[near].mean()) for near in (x < x.min() + 15, x > x.max() - 15)]     # cut by the picture
+    px = np.vstack([px[np.abs(px[:, 0] - MIDDLE_LINK[0]) > 40], MIDDLE_LINK, *ends])
+    return trace.to_chart(front_camera(), trace.Flat(0.0), px[np.argsort(px[:, 0])] - CROP[:2])
+
+
+def drape_over(line: np.ndarray, x: float) -> tuple[chains.Chain, np.ndarray]:
+    """The cable chain on that line and the middle of its flat link nearest to x. drape() begins with a flat link and
+    spaces whole links over the line, so the line's first end is cut back until a flat one lies at x."""
+    length, width, wire = LINK
+    way = (line[1] - line[0]) / np.linalg.norm(line[1] - line[0])
+    tries = []
+    for cut in np.arange(0, 2 * (length - 2 * wire), .25):
+        points = np.vstack([line[0] + cut * way, line[line[:, 0] > (line[0] + (cut + .2) * way)[0]]])
+        drawn = chains.drape('cable', np.column_stack([points, 0 * points[:, 0]]), wire, width, length, up=(0, 0, 1))
+        tries.append((drawn, min((_middle(m) for m in drawn.links[::2]), key=lambda c: abs(c[0] - x))))
+    return min(tries, key=lambda t: abs(t[1][0] - x))
+
+
+def _middle(solid: m3d.Manifold) -> np.ndarray:
+    return np.reshape(solid.bounding_box(), (2, 3)).mean(0)
 
 
 def chain(photo: str, loop) -> list[tuple[str, trimesh.Trimesh]]:
     """The jump ring and the chain as the photo shows them, moved so that they hang on the built loop. Both are bought."""
-    a = np.asarray(Image.open(photo).convert('RGBA'))
-    seen = (a[..., :3] == 0).all(-1) & (a[..., 3] > 128)            # one sees through each flat link: painted black
-    blobs, n = ndimage.label(seen[:int(HEAD_PX[1] - 220)])
-    size = ndimage.sum_labels(np.ones_like(blobs), blobs, np.arange(1, n + 1))
-    px = np.array(ndimage.center_of_mass(blobs > 0, blobs, 1 + np.flatnonzero(size > 100)))[:, ::-1]
-    px = px[np.abs(px[:, 0] - MIDDLE_LINK[0]) > 40]
-    px = np.vstack([px, MIDDLE_LINK])
-    px = px[np.argsort(px[:, 0])]
-    flat = trace.to_chart(front_camera(), trace.Flat(0.0), px - CROP[:2])
-    top, (inside, wire) = loop['ring_top_y'] - loop['wire'], JUMP_RING
-    x, _, z = loop['centre']
-    ring = PD.torus(inside, wire, 'X', (x, top - .05 + inside / 2, z))
-    carried = top - .05 + inside - .05 + LINK[1] / 2 - LINK[2]       # the middle link hangs in the ring's top
-    middle = flat[np.flatnonzero(px[:, 0] == MIDDLE_LINK[0])[0]]
-    links = straps.spaced(flat, middle, LINK[0] - 2 * LINK[2] - .11)
-    places = np.column_stack([links + [x, carried] - middle, np.full(len(links), z)])
-    solids = straps.cable(places, *LINK)
-    step = np.linalg.norm(np.diff(places, axis=0), axis=1)
-    clash = max((p ^ q).volume() for p, q in zip([ring, *solids[:-1]], [solids[np.abs(places[:, 0] - x).argmin()], *solids[1:]]))
-    print(f'{len(solids)} links, {step.min():.2f} to {step.max():.2f} mm apart, largest overlap {clash:.4f} mm3')
-    whole = trimesh.util.concatenate([seats.manifold_to_trimesh(q) for q in solids])
+    (inside, wire), (x, _, z) = JUMP_RING, loop['centre']
+    low = loop['ring_top_y'] - loop['wire'] - RING_SITS             # the lowest point of the ring's opening
+    ring = PD.torus(inside, wire, 'X', (x, low + inside / 2, z))
+    line = chain_line(photo)
+    middle = line[np.abs(line[:, 0] - trace.to_chart(front_camera(), trace.Flat(0.0), np.subtract(MIDDLE_LINK, CROP[:2]))[0, 0]).argmin()]
+    drawn, carrier = drape_over(line, middle[0])
+    to = np.array([x, low + inside - .05 + LINK[1] / 2 - LINK[2], z]) - carrier     # the middle link hangs in the ring's top
+    links = [m.translate(to.tolist()) for m in drawn.links]
+    print(f'{drawn.count} links, pitch {drawn.pitch:.2f}, off the photo by {carrier[0] - middle[0]:.3f};',
+          f'ring in chain {sum((ring ^ m).volume() for m in links):.4f} mm3', *drawn.notes)
     return [(f'bought: jump ring {inside} x {wire} mm, 18k rose', seats.manifold_to_trimesh(ring)),
-            (f'bought: cable chain 18k rose, links {LINK[0]:.1f} x {LINK[1]:.1f} mm, wire {LINK[2]:.2f} mm (the part in the photo)', whole)]
+            (f'bought: cable chain 18k rose, links {LINK[0]:.1f} x {LINK[1]:.1f} mm, wire {LINK[2]:.2f} mm (the part in the photo)',
+             seats.manifold_to_trimesh(m3d.Manifold.compose(links)))]
 
 
 def bezel_zone() -> m3d.Manifold:
@@ -213,14 +251,15 @@ def main(photo: str, out: str, draft: bool = False) -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     cam, seen = front_camera(), key_photo(photo)
-    hung, gems = build(seen, cam)
-    print('\n'.join(hung.report), '\nbodies', len(hung.metal.decompose()), 'tris', hung.metal.num_tri())
-    metal, bought = seats.manifold_to_trimesh(hung.metal), chain(photo, hung.dims)
+    hung, solid, gems = build(seen, cam)
+    print('\n'.join(hung.report), '\nbodies', len(solid.decompose()), 'tris', solid.num_tri())
+    metal, bought = seats.manifold_to_trimesh(solid), chain(photo, hung.dims)
+    print('jump ring in the loop', (seats.trimesh_to_manifold(bought[0][1]) ^ solid).volume(), 'mm3')
     gem = [export.gem_mesh(g) for g in gems]
     over = look.outline(seen, cam, trimesh.util.concatenate([metal, *gem]))
     over['image'].save(out / 'outline.png')
     print('outline', over['overlap'])
-    white = seats.manifold_to_trimesh(hung.metal ^ bezel_zone())
+    white = seats.manifold_to_trimesh(solid ^ bezel_zone())
     if not draft:
         order = checklist.Order('pendant', '18k', 'rose', design='neck10010',
                                 bail=checklist.Bail(tuple(hung.dims['centre']), 'Z', CHAIN))
@@ -230,7 +269,7 @@ def main(photo: str, out: str, draft: bool = False) -> int:
             remarks=['Bezel: rhodium-plate white after setting, mask the rose key (3DM: Findings, white rhodium plate).',
                      'Chain and jump ring are bought in 18k rose; the 3DM shows the chain only as far as the photo does.'])
         print('castable', rep['castable'], '\nfailing', *rep['failing'], '\nnotes', *rep['notes'], rep['grams'], rep['size_mm'], sep='\n ')
-    rose = seats.manifold_to_trimesh(hung.metal - bezel_zone())
+    rose = seats.manifold_to_trimesh(solid - bezel_zone())
     extras = [('rhodium', white), *(('rose', m) for _, m in bought)]
     full = Image.open(photo).convert('RGBA')
     wide = camera.facing(full.size, MM_PER_PX, HEAD_PX, TILT, LENS)
