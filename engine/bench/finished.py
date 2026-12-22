@@ -565,9 +565,13 @@ def public_ids() -> list[str]:
 
 
 def _makers(data: dict, group: str) -> str:
-    answers = (data.get('machines') or {}).get(group)
+    table = data.get('machines') or {}
+    answers = table.get(group)
     if not answers:
         return '-'
+    if group == 'printers' and table.get('casting_process'):
+        from . import machines                  # only this table needs the measuring code
+        return f'{len(machines.usable_printers(table))}/{len(answers)}'
     said = [a['answer'] if isinstance(a, dict) else a for a in answers.values()]       # an old record holds the word
     return f"{said.count('yes')}/{len(said)}"
 
