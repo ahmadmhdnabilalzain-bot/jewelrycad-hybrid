@@ -75,7 +75,8 @@ def _head_params(spec, i: int, g, size: float) -> dict:
     style = "halo" if halo else "cluster" if cluster else "bezel" if g.setting == "bezel" else "claw"
     p = {"setting": style, "shape": g.shape, "size_mm": d, "prongs": g.prongs or 4, "ring_group": None}
     if halo:
-        p |= {"melee_count": halo.count, "melee_mm": _stone_mm(halo, size)[0] if halo.size_mm_est else None,
+        # cad.heads.halo_head does not hold 0.9 mm melee (no metal over the girdle): 1.2 unless the reading says
+        p |= {"melee_count": halo.count, "melee_mm": _stone_mm(halo, size)[0] if halo.size_mm_est else MELEE_MM,
               "ring_group": halo_i}
     if cluster:
         p |= {"cluster_count": side.count, "ring_group": side_i}

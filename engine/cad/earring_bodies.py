@@ -27,8 +27,8 @@ def _field(face_d: float, p: dict) -> list[dict]:
     """Stone dicts for a pave field on a round face of face_d, nearest the centre first, `count` of them."""
     d, count = float(p["melee_mm"]), int(p["field_count"])
     face = m3d.CrossSection.circle(max(face_d / 2 - PB.PAVE_MARGIN_MM, d / 2), 96)
-    points = PB._field_points(face, d + PB.PAVE_WEB_MM)[:count]
-    z = BUTTON_T / 2 + seats.girdle_level("round", d)
+    points = PB._field_points(face, seats.pave_pitch(d))[:count]
+    z = BUTTON_T / 2
     return [{"shape": "round", "size_mm": (d,), "position": (float(x), float(y), z), "direction": (0.0, 0.0, 1.0),
              "setting": "pave"} for x, y in points]
 

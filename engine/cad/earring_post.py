@@ -26,6 +26,7 @@ STEP_MM = 0.25          # grid of the search over the back face
 SINK_MM = 0.3           # the boss stands this deep in the face (findings.post_seat: z 0.3)
 HOLE_TOP_MM = 0.1       # findings.post_seat: the blind hole ends this far in front of the face
 CLEAR_MM3 = 1e-3        # mesh noise: a boss sharing less than this with a seat cutter is clear of it
+BAR_BACK = (0.0, 0.4, 0.8, 1.0)  # own choice: how far a bar is set back; over BAR_T it would not touch
 BAR_TRIES = (0.15, 0.0, 0.3, 0.45)  # own choice: bar height above the centre of mass, share of the body's height
 
 
@@ -123,6 +124,18 @@ def _bar(body: m3d.Manifold, com: np.ndarray, width: float, rise: float) -> m3d.
     return bar if min(part.volume() for part in held) >= PH.MIN_OVERLAP_MM3 else None
 
 
+def _bars(body: m3d.Manifold, com: np.ndarray, width: float, height: float, clear: m3d.Manifold):
+    """Bridge bars to try, in order: level with the back first, then set further back (behind a stone's culet)."""
+    for back in BAR_BACK:
+        for share in BAR_TRIES:
+            bar = _bar(body, com, width, share * height)
+            if bar is None:
+                continue
+            bar = bar.translate([0.0, 0.0, -back])
+            if (bar ^ clear).volume() <= CLEAR_MM3:
+                yield bar
+
+
 def _real(solid: m3d.Manifold) -> tuple[list[m3d.Manifold], list[m3d.Manifold]]:
     """(bodies, closed voids) without the kernel's crumbs; decompose lists a void as a piece of negative volume."""
     pieces = [p for p in solid.decompose() if abs(p.volume()) >= PH.CRUMB_MM3]
@@ -161,11 +174,11 @@ def post_seat(body: m3d.Manifold, karat: int = 18, keep_clear: m3d.Manifold | No
     spot = _find(body, com, r, clear, boss)
     if spot is None:
         height = body.bounding_box()[4] - body.bounding_box()[1]
-        for share in BAR_TRIES:
-            made = _bar(body, com, 2 * r, share * height)
-            if made is None or (made ^ clear).volume() > CLEAR_MM3:
-                continue
-            bridged = _join(body, made, "post bridge bar")
+        for made in _bars(body, com, 2 * r, height, clear):
+            try:
+                bridged = _join(body, made, "post bridge bar")
+            except PostError:
+                continue  # set this far back it no longer holds: try the next place
             spot = _find(bridged, com, r, clear, boss)
             if spot is not None:
                 metal, bar = bridged, made
