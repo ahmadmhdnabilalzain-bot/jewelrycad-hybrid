@@ -74,5 +74,9 @@ Every note that stays is explained in words the caster understands.
 STL, 3DM, spec sheet, the side-by-side sheet, and a short page: what was built, what was decided for hidden sides, what
 was changed for casting and why. Someone who did not build the piece compares it with the photo.
 
+**Castable is half of it.** Three people who did not build the piece see only the photo and the sheet; two must say "the
+same piece". Until then the piece is not finished: take their worst difference first, change the construction (not the
+picture), sign off again. Give up only after two rounds that brought no gain, and hand over with the difference named.
+
 **Stop and report, never deliver,** when: a check fails that the design itself causes, two elements of the photo cannot be
 told apart, a stone has no safe seat, or the hour is nearly used. Say which, with the picture.
