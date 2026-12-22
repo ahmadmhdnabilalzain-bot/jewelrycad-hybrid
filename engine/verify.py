@@ -248,7 +248,10 @@ def expected_delivery(v: JobView):
 
 def stones_cast_in_place(v: JobView) -> bool | None:
     rows = (v.step_report('seats') or {}).get('stones')
-    return any(r.get('cast_in_place') for r in rows) if rows else (v.step_report('stone_options') or {}).get('cast_in_place')
+    if rows:
+        return any(r.get('cast_in_place') for r in rows)
+    policy = (v.step_report('stone_options') or {}).get('cast_in_place')  # stone_policy: 'all' / 'some' / 'none'
+    return None if policy is None else policy != 'none'
 
 
 _GATES: dict = {}  # retry verifies an attempt twice (before and after its render): the same files are measured once

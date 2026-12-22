@@ -3,13 +3,20 @@ reaches the metal, the bench list and the cast solids are declared, and no 3D sk
 import json
 import math
 import sys
+import tempfile
 from pathlib import Path
+from types import SimpleNamespace
+
+import rhino3dm
 
 ENGINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE))
 import design_spec  # noqa: E402
+import export  # noqa: E402
+import final_check  # noqa: E402
 import nonring  # noqa: E402
 import recommend  # noqa: E402
+import verify  # noqa: E402
 from cad import categories, intent as I, plan  # noqa: E402
 from cad.bracelets import sizing  # noqa: E402
 from cad.bracelets.model import Order  # noqa: E402
@@ -54,6 +61,29 @@ def test_an_order_becomes_a_built_piece_with_its_bench_list():
     checked = rep["report"][0]["checked"]
     assert abs(checked["target_mm"] - sizing.oval_inner(Order(length_mm=200.0))[0][0]) < 0.01, checked
     assert [b["item"] for b in rep["bought"]] == ["hinge pin wire", "safety catch"], rep["bought"]
+
+
+def test_a_tilted_round_gem_is_found_in_its_3dm():
+    stone = export.Stone("round", (2.2, 2.2), (10.0, 0.0, 20.0), (0.35, 0.0, 0.94), "flush")
+    gem = rhino3dm.File3dm()
+    layer = rhino3dm.Layer()
+    layer.Name = "Stones"
+    at = rhino3dm.ObjectAttributes()
+    at.LayerIndex = gem.Layers.Add(layer)
+    gem.Objects.AddBrep(export.gem_brep(stone), at)
+    with tempfile.TemporaryDirectory() as tmp:
+        gem.Write(f"{tmp}/g.3dm", 7)
+        boxes = final_check.read_3dm(f"{tmp}/g.3dm").gems
+    assert final_check._gems_match(boxes, [stone]).status == final_check.PASS
+    moved = export.Stone("round", (2.2, 2.2), (10.2, 0.0, 20.0), (0.35, 0.0, 0.94), "flush")
+    assert final_check._gems_match(boxes, [moved]).status == final_check.FAIL
+
+
+def test_the_casting_answer_of_a_cad_job_is_yes_or_no():
+    for policy, want in (("all", True), ("some", True), ("none", False), (None, None)):
+        report = {"cast_in_place": policy}
+        view = SimpleNamespace(step_report=lambda name: report if name == "stone_options" else None)
+        assert verify.stones_cast_in_place(view) is want, (policy, want)
 
 
 def test_an_intent_without_the_bracelet_element_is_a_named_gap():
