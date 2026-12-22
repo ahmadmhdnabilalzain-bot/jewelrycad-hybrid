@@ -23,6 +23,7 @@ from cad.freeform_types import FreeformError
 MAX_FACES = 1_500_000      # delivered faces of one piece: beyond this boolean and castability time grows past budget
 CAGE_PER_EDGE = 8.0        # cage edge / delivered edge (sculpt: 0.40 / 0.05, three subdivision levels)
 CAGE_LADDER = (1.0, 0.9, 1.15, 0.8, 1.3, 0.65)  # factors on the cage edge tried until the decimation closes
+PRESIMPLIFY_MM = (0.01, 0.02, 0.04)  # ... and then on the body simplified this far first
 SEAL_TOL_MM = (1e-4, 5e-4, 2e-3, 5e-3)  # edge collapse that closes a pinched surface, smallest first
 SLIVER_MM3 = 0.01
 SIMPLIFY_TOL_MM = 0.02     # last rung: manifold3d simplification within this, then long edges split
@@ -67,21 +68,43 @@ def sealed(mesh: trimesh.Trimesh, part: str, step: str = "surface") -> tuple[tri
                                          f"{pinches} pinch edges stay")
 
 
+def _simplified(body: trimesh.Trimesh, tol_mm: float) -> trimesh.Trimesh:
+    out = _manifold_of(body).simplify(tol_mm).to_mesh()
+    return trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
+
+
 def robust_cage(body: trimesh.Trimesh, cage_mm: float, part: str) -> tuple[trimesh.Trimesh, dict]:
-    """A closed manifold cage of `body` (one body) with edges about `cage_mm`, and how it was made."""
+    """A closed manifold cage of `body` (one body) with edges about `cage_mm`, and how it was made. Where the quadric
+    decimation tears the body itself at every edge of the ladder (CB17, an earring of 450 k faces), it is run on the
+    body simplified within a few hundredths of a mm; manifold3d's simplification alone is the last rung, its cage
+    several times finer than asked."""
     tried = []
-    for k in CAGE_LADDER:
-        try:
-            return S.decimate(body, cage_mm * k), {"method": "quadric", "edge_mm": round(cage_mm * k, 3),
-                                                    "refused": tried}
-        except ValueError:
-            tried.append(round(cage_mm * k, 3))
+    for pre in (0.0, *PRESIMPLIFY_MM):
+        source = _simplified(body, pre) if pre else body
+        for k in CAGE_LADDER:
+            try:
+                cage = S.decimate(source, cage_mm * k)
+            except ValueError:
+                tried.append((pre, round(cage_mm * k, 3)))
+                continue
+            return cage, {"method": "quadric", "edge_mm": round(cage_mm * k, 3), "presimplified_mm": pre,
+                          "refused": len(tried)}
     man = _manifold_of(body).simplify(SIMPLIFY_TOL_MM).refine_to_length(cage_mm)
     if man.status().name != "NoError" or man.is_empty():
-        raise FreeformError("cage", part, f"no closed cage at any edge of {tried} mm: {man.status().name}")
+        raise FreeformError("cage", part, f"no closed cage in {len(tried)} tries around {cage_mm:.3f} mm: "
+                                          f"{man.status().name}")
     out = man.to_mesh()
     cage = trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
-    return cage, {"method": "manifold_simplify", "edge_mm": round(cage_mm, 3), "refused": tried}
+    return cage, {"method": "manifold_simplify", "edge_mm": round(float(cage.edges_unique_length.mean()), 3),
+                  "refused": len(tried)}
+
+
+def refine(poly, levels: int):
+    """`levels` Catmull-Clark steps, keeping only the surface: sculpt.subdivide also composes the cage-to-surface
+    matrix, which at a delivered face count takes over 3 GB and is not used."""
+    for _ in range(levels):
+        poly, _ = S.subdivide_step(poly)
+    return poly
 
 
 def fit_surface(body: trimesh.Trimesh, cage_mm: float, final_edge: float, part: str,
@@ -106,6 +129,8 @@ def fit_surface(body: trimesh.Trimesh, cage_mm: float, final_edge: float, part: 
         anchors = (ids[ok], targets[ok])
         poly.V[ids[ok]] = targets[ok]
     poly = S.fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, anchors=anchors)
-    fine, _ = S.subdivide(poly, S._levels_for(cage_mm, final_edge))
+    # a last-rung cage is finer than asked: as many levels as its own edge needs, or memory runs out
+    levels = S._levels_for(cinfo["edge_mm"] if cinfo["method"] == "manifold_simplify" else cage_mm, final_edge)
+    fine = refine(poly, levels)
     out, seal = sealed(trimesh.Trimesh(fine.V, fine.triangles(), process=False), part)
     return out, {"cage": cinfo, "creases": len(poly.sharp), "faces": len(out.faces), "seal": seal}
