@@ -41,6 +41,7 @@
   "engine/test_envelope.py": 15,
   "engine/test_escalate.py": 192,
   "engine/test_export.py": 5,
+  "engine/bench/test_crevices.py": 60,
   "engine/test_machines.py": 300,
   "engine/test_face_features.py": 3,
   "engine/test_factory_notes.py": 9,
