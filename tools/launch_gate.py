@@ -320,31 +320,23 @@ def design_judge(design_id: str, source: dict, mode: str):
     return judge.RecordedVisionProvider({'judgments': recorded}), f"recorded ({source.get('judgment')}: the Tripo form)"
 
 
+RECHECKED = ('castability', 'ring_id', 'watertight', 'weight', 'stone_seats')
+
+
 def recheck_delivery(job_dir: Path) -> dict:
-    """Open the delivered files again from disk and run the checks a factory depends on: castability, ring ID, weight, stones, one
-    clean closed solid, a 3DM that opens with its metal in it. → {'problems': [...], 'stl', 'stl_sha256', ...}."""
-    import render as R
+    """Open the delivered files again from disk and run the checks a factory depends on, all measured on those files
+    (engine/final_check.py through verify): castability, ring size, closed solids, the 3DM against the STL, weight and
+    stone seats. → {'problems': [...], 'stl', 'stl_sha256', ...}."""
     import verify as V
     d = Path(job_dir) / 'delivery'
-    view = V.JobView(d)
     try:
-        stl = view.stl_path()
+        stl = V.JobView(d).stl_path()
     except V.Unverifiable as e:
         return {'problems': [f'delivery: {e}']}
-    v = V.verify(d, checks=('castability', 'ring_id', 'watertight', 'weight', 'stone_seats'), rerun_castability=True, write=False)
-    problems = [f'{c.name}: {c.reason}' for c in v.checks if not c.ok]
-    models = sorted(d.glob('*.3dm'))
-    if not models:
-        problems.append('3dm: no file delivered')
-    for f in models:
-        try:
-            metal, _ = R.load_3dm(f)
-            if not len(metal.faces):
-                problems.append(f'3dm: {f.name} has no metal')
-        except Exception as e:  # any reader error means the factory cannot open the file either
-            problems.append(f'3dm: {f.name} does not open ({type(e).__name__}: {e})'[:300])
-    return {'problems': problems, 'stl': stl.name, 'stl_sha256': GR.file_sha256(stl),
-            'models_sha256': {f.name: GR.file_sha256(f) for f in models}}
+    v = V.verify(d, checks=RECHECKED, rerun_castability=True, write=False)
+    return {'problems': [f'{c.name}: {c.reason}' for c in v.checks if not c.ok], 'stl': stl.name,
+            'stl_sha256': GR.file_sha256(stl),
+            'models_sha256': {f.name: GR.file_sha256(f) for f in sorted(d.glob('*.3dm'))}}
 
 
 DELIVERED_AS = {'delivered': Outcome.PASS, 'declined': Outcome.DECLINED_PHOTO, 'render_pending': Outcome.RENDER_PENDING}
