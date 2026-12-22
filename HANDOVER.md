@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-22 22:56 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-22 22:57 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -112,8 +112,9 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 - No photo the builders had never seen has been finished within the hour: three tried on 2026-12-22 (brief 22), none passed.
   Swivel ring: castable in both weights (92.4 / 44.6 g, 4 of 10 printers, all 10 casters) and 3 of 3 readers, but at about minute
   155. Figure pendant: not castable,
-  0 of 3 after 81 minutes. Earrings: **castable in both weights after 23 minutes**, the same piece (2 of 3) only at minute 73, final files
-  (13.46 / 8.90 g the pair, 5 of 10 printers, all 10 casters) at about minute 125.
+  0 of 3 after 81 minutes. Earrings: **castable in both weights after 23 minutes**, but the
+  delivered files (13.46 / 8.90 g the pair, 5 of 10 printers, all 10 casters, about minute 155) are the same piece for only 1 of 3; an
+  earlier build had 2 of 3 at minute 73. Not passed. The hinge is not proven to work either.
   What was missing went into the tools; the next rehearsals run on new photos with those tools, once the quick check is in.
 - The API agent has only run on recorded answers, never live. `agent/machine/setup.sh` was never tried on a rented machine.
 - No physical piece was cast. "Castable" means our checks against published machine limits.
@@ -156,7 +157,7 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | `proof-18-design-brief` | swivel rings, hoop closures (cut or buy) and `bench.pin_catch` are in; now the check for holes that break through the metal |
 | `rehearsal-r1` | done: castable in both weights and the same piece (3 of 3), 155 minutes, so the hour is missed. Now: where the minutes of all three rehearsals went, and a faster sign-off |
 | `rehearsal-r2` | its hour is over (failed); building a quick check to run between sign-offs (`bench.quick_check`), better plumage, then the parrot again |
-| `rehearsal-r3` | pair of earrings: castable in both weights at minute 23, but same piece (2 of 3) only after the hour, at minute 73: the hour is missed. `bench.openings` (see-through holes against the photo) and `needles.py` came out of it and are in the base. Now a check of repeated elements (domes, beads, rows) against the photo |
+| `rehearsal-r3` | pair of earrings: castable in both weights at minute 23, the delivered files only 1 of 3 readers: not passed. `bench.openings` and `needles.py` came out of it. Now a check of repeated elements (domes, beads, rows) against the photo |
 
 A branch disappears when its pull request is merged and comes back with the next one, so a missing name means "merged, new work not
 pushed yet". `proof-08-relief` now lowers the memory a sign-off needs (2.8 GB in place of 4.6 GB on CB08, same answers).
