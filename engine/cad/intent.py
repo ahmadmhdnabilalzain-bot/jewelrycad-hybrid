@@ -45,6 +45,7 @@ from cad import heads as H
 from cad import reading_heads, side_stones
 from cad import shank_crossover as SX
 from cad import shank_designs as SD
+from cad import shank_types as ST
 from cad.types import PlanGap
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -2344,7 +2345,9 @@ def ring_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, kar
     if whole is not None:
         return designed_intent(it, spec, rec, whole, arch, report)
     els, jts, binfo = band(spec, rec, fit, arch, report, overrides)
+    ST.shape(spec, els, binfo, report)
     hels, hjts, hst, hinfo = head(spec, rec, fit, arch, binfo, report, overrides)
+    ST.add_arches(spec, els, hels, report)
     if hinfo.get("culet_pocket") and not any(e.template.endswith(".arm") for e in els):
         for e in els:
             if e.name == "shank":

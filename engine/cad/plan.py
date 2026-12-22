@@ -44,6 +44,7 @@ from shank import PROFILE as S_PROFILE
 
 from cad import blend, categories, contour as K, coverage, end_heads as EH, quality, reading_heads, row_head as RH
 from cad import shank_designs as SD
+from cad import shank_types as ST
 from cad.types import Assembly, Part, PlanGap, StonePlacement
 
 log = logging.getLogger("cad.plan")  # each element as its build starts: cad.isolate names a crash by the last one
@@ -1736,6 +1737,9 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
             asm.add(build_posts(d, feet, e["name"], 1.0, [_loose_placement(s, e["name"]) for s in _stones_of(d, e["name"])]))
             report.append({"element": e["name"], "built": f"{tp}: outline wire Ø {part.meta['wire_d']} on "
                                                           f"{len(feet)} posts"})
+        elif tp == ST.ARCH:
+            asm.add(ST.build_arches(d, e, asm))
+            report.append({"element": e["name"], "built": tp})
         elif tp in ("head.prong_4", "head.prong_6", "head.bezel") or tp.startswith("shank"):
             continue
         elif tp == "head.dome_pave":
