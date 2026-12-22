@@ -6,12 +6,13 @@ Four castings, delivered closed: two halves and two removable pins. frame.py hol
 """
 from __future__ import annotations
 
+import gc
 import json
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parents[2] / 'engine'), str(HERE.parents[2] / 'engine' / 'cad')]
+sys.path[:0] = [str(HERE), str(HERE.parents[2] / 'engine')]
 
 import clasp
 import frame
@@ -22,8 +23,7 @@ import seats
 from bench import checklist, look, versions
 from bench.camera import Camera
 from bench.piece import Piece
-from bracelet import ellipse_perimeter
-from bracelets import bangle, model
+from cad.bracelets import bangle, model
 from scipy.spatial.transform import Rotation
 
 CLASP_STEP = 0.12                           # mm, sets the facets of the clasp's large round walls
@@ -33,7 +33,10 @@ CLASP_TILT_DEG = -22.76                     # the clasp's face leans back from t
 CAMERA_TURN = (0.7423, -0.0293, 0.0597)     # rotation vector, piece to camera
 CAMERA_MM, CAMERA_FOCAL_PX, CAMERA_CENTRE = 602.46, 12000.0, (1928.08, 1452.44)
 PHOTO_PX = (3811, 3049)
+INSIDE_MM = 250.4                           # round the inside, read off the finished metal at 3 million even points: the
+                                            # museum gives none. Collar and clasp stand into the bare hoop's 256.4
 SPECK_MM3 = 0.01                            # a union can pinch off a film or a pore this small: it is no casting, no hollow
+GC_EVERY = (200, 2, 2)                      # new objects, and rounds, between two collections; Python waits 25 times that
 LINKS = [(half, pin) for pin in ('pin_front', 'pin_rear') for half in ('left', 'right')]
 
 
@@ -78,13 +81,23 @@ def build(photo: Path) -> Piece:
     size = bangle.inner_axis([m for name, m in parts if not name.startswith('pin')], inner)
     linked = model.Piece('bangle_hinged', parts, size, inner[0], links=LINKS)
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=len(parts), design='met451447', bangle=True,
-                            length_mm=ellipse_perimeter(inner[0] / 2, inner[1] / 2))
+                            length_mm=INSIDE_MM)
     return Piece(seats.manifold_to_trimesh(linked.metal()), [], order, photo_camera(), [], assembly=linked)
+
+
+def free_meshes_early() -> None:
+    """A trimesh refers to itself, so only Python's full garbage collection frees it, and that waits for many objects. This
+    piece has few and huge ones (4 million facets): without this the sign-off needs more than 16 GB."""
+    gc.collect()
+    gc.freeze()                 # what is loaded by now stays; it need not be looked through each time
+    gc.collect()                # and no longer counts in the share of new objects that a full collection waits for
+    gc.set_threshold(*GC_EVERY)
 
 
 def main(photo: str, out: str) -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
+    free_meshes_early()
     piece = build(Path(photo))
     sheet, _ = look.beside_photo(Path(photo), piece, out / 'views', size=1800)
     sheet.save(out / 'sheet.png')

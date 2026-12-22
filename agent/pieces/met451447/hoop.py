@@ -11,6 +11,7 @@ Read from the photographs (DT485 unwrapped onto the hoop, wb-57.88d, e, f, i):
 Decided here, because no photograph shows it:
 - the right half ends in a ball inside the collar, whose lip is cut back outside: the hinge opens 30 degrees;
 - three knuckles inside (right, left, right) between the collar's two walls;
+- the pin leans, as the dome's place in DT485 asks: no other picture shows how far;
 - the ball on top is a blind socket of the left half. The pin goes in from below with its lug along the keyway (towards
   the left half, hinge closed), then half a turn: the lug lies on the left knuckle and the pin cannot drop out.
   The right half holds it too: the lug has one knuckle of the right half close above it and one close below the left's.
@@ -44,18 +45,19 @@ RIB = PITCH * INNER_SQUEEZE * np.cos(np.arctan2(LEAD, 2 * np.pi * F.TUBE_R))    
 FADE = (F.COLLAR_OVERLAP, F.COLLAR_OVERLAP + 1.5)     # from the clasp end: plain round tube, then full flutes
 
 # The wires in the grooves
-ROPE, ROPE_LEAD = 0.52, 1.1     # over all; the original is about 0.45 with a turn in 0.7
+ROPE, ROPE_LEAD = 0.6, 1.2      # over all; the original is about 0.45 with a turn in 0.7
 ROPE_STEP = 0.08                # mesh length along a rope: its outer side bends away from the hoop
-ROPE_CORE = 0.41                # diameter of the rope's solid heart: a strand alone, 0.29, is too thin for wax casting
+ROPE_CORE = 0.41                # diameter of the rope's solid heart: a strand alone, 0.33, is too thin for wax casting
 WRIST_DEG = 100                 # from here on round the tube the groove lies on the wrist: the rope's heart alone goes on
                                 # there. It does not chafe, and saves 0.4 M facets
 PLAIN = 0.5                     # half sunk in its groove, or it would hang free between two ribs
 PLAIN_START = 0                 # this one of the five grooves has the plain wire
-WIRE_R = F.TUBE_R - 0.25        # the wires' middle line, from the hoop's: their tops are level with the ribs
-PLAIN_R = WIRE_R - 0.13         # and the plain wire's
+WIRE_R = F.TUBE_R - 0.2         # the wires' middle line, from the hoop's: their tops are level with the ribs
+PLAIN_R = WIRE_R - 0.18         # and the plain wire's
 WIRE_SUNK = 0.25                # deeper by this at the clasp end, inside the wall
 WIRE_FROM = 0.6                 # mm from the clasp end
-OUTER_STEP, INNER_STEP, BEND_STEP = 0.12, 0.12, 0.075     # between mesh lines across the grooves; the last inside, under a groove
+# between mesh lines across the grooves; the last one inside, under a groove
+OUTER_STEP, INNER_STEP, BEND_STEP = 0.12, 0.12, 0.075
 WIRE_STEP, TUBE_STEP = 0.5, 0.21     # mesh length along a plain wire, and along the tube, whose grid follows the grooves
 
 # The rear joint, in its own axes: u along the hoop towards the left half, y up, z outwards; the pin is u = z = 0
@@ -79,8 +81,10 @@ PIN_R = 1.0
 LUG_REACH, LUG_WIDTH, LUG_HEIGHT = 1.75, 1.1, 1.0
 SOCKET_R, SOCKET_Y = 2.2, COLLAR_R + 1.3
 SOCKET_END = SOCKET_Y + SOCKET_R - 1.0      # the pin's hole runs up to one wall under the socket's top
-SHANK_SHOWN = 0.9               # bare pin between collar and dome
-DOME_R, DOME_RIM = 1.8, 0.5
+PIN_LEAN = 14.0                 # degrees: the pin's lower end leans to the wrist, so that its dome shows inside the hoop
+SHANK_SHOWN = 0.8               # bare pin between collar and dome
+DOME_OFF = 1.3                  # the dome's middle beside the pin's, towards the wrist: 57.88e shows it off centre
+DOME_R, DOME_RIM = 2.8, 0.5     # the dome is a hollow cup round the pin's end, open to the hoop
 GRAIN = 0.45                    # the original's are about 0.36, too small to cast
 
 ROUND = 96                      # facets of the hinge's round surfaces
@@ -174,8 +178,8 @@ def _inner_rib(x: np.ndarray) -> np.ndarray:
 
 
 def _rib_grid(inner: bool) -> np.ndarray:
-    """Mesh lines over one pitch, 0 to 1 from groove to groove. Inside, under a groove, the wall
-    bends round it on a radius of one WALL: there the lines stand closer."""
+    """Mesh lines over one pitch, 0 to 1 from groove to groove. Inside, under a groove, the wall bends
+    round it on a radius of one WALL: there the lines stand closer."""
     if not inner:
         return np.arange(round(PITCH / OUTER_STEP)) / round(PITCH / OUTER_STEP)
     bend = F.WALL * np.sin(np.arctan(np.pi * FLUTE / RIB)) / RIB     # half the bend's width, in pitches
@@ -242,7 +246,7 @@ def _tube(name: str, arc: Arc, half: Half, inner: bool) -> m3d.Manifold:
         lo, hi = lo - TUBE_STEP, hi + TUBE_STEP
     x = np.concatenate([k + _rib_grid(inner) for k in range(STARTS)])
     around = 2 * np.pi * F.TUBE_R
-    shift = round(LEAD * around ** 2 / (around ** 2 + LEAD ** 2) / TUBE_STEP)      # rows that a square line drops in one turn
+    shift = round(LEAD * around ** 2 / (around ** 2 + LEAD ** 2) / TUBE_STEP)  # rows that a square line drops in one turn
     s = np.arange(lo - TUBE_STEP, hi + (shift + 2) * TUBE_STEP, TUBE_STEP)
     ss = s[:, None] - shift * TUBE_STEP * x / STARTS
     phi = np.broadcast_to(2 * np.pi * x / STARTS, ss.shape)
@@ -250,7 +254,8 @@ def _tube(name: str, arc: Arc, half: Half, inner: bool) -> m3d.Manifold:
     plain = F.TUBE_R - (half.end_wall(ss) if inner else 0)
     radius = plain + full * ((_inner_rib(x % 1) if inner else _outer_rib(x)) - plain)
     ends = np.array([ss[0].mean(), ss[-1].mean()])
-    points = np.concatenate([arc.place(ss, arc.twist(ss, phi), radius).reshape(-1, 3), arc.place(ends, np.zeros(2), np.zeros(2))])
+    skin = arc.place(ss, arc.twist(ss, phi), radius).reshape(-1, 3)
+    points = np.concatenate([skin, arc.place(ends, np.zeros(2), np.zeros(2))])
     solid = _manifold(name, points, _outward(points, _net(len(s), len(x), shift)))
     return solid - _beyond(arc, lo, -1) - _beyond(arc, hi, 1)
 
@@ -333,6 +338,11 @@ def _in_place(solid: m3d.Manifold) -> m3d.Manifold:
     return solid.transform(np.column_stack([u, y, np.cross(u, y), F.hoop_point(F.HINGE_DEG)]))
 
 
+def _on_pin(solid: m3d.Manifold) -> m3d.Manifold:
+    """In place, for what follows the pin: it leans about u, the axis of the round ball and collar, which therefore fit."""
+    return _in_place(solid.rotate((PIN_LEAN, 0, 0)))
+
+
 def _post(r: float, y0: float, y1: float) -> m3d.Manifold:
     return m3d.Manifold.cylinder(y1 - y0, r, r, ROUND).rotate((-90, 0, 0)).translate((0, y0, 0))
 
@@ -381,7 +391,7 @@ def _bore() -> m3d.Manifold:
     half = LUG_WIDTH / 2 + F.CLEAR
     top = KNUCKLE_Y + LUG_HEIGHT + 2 * F.CLEAR
     return _join([_post(PIN_R + F.CLEAR, -20, SOCKET_END), _box((0, LUG_REACH + F.CLEAR), (-20, top), (-half, half)),
-                  _box((0, KNUCKLE_R + 0.1), (F.WALL - BALL_R, top), (-half, half)),        # leaves no sliver of the knuckles
+                  _box((0, KNUCKLE_R + 0.1), (F.WALL - BALL_R, top), (-half, half)),    # leaves no sliver of the knuckles
                   _box((0, BRIDGE_U[0]), (-KNUCKLE_Y, KNUCKLE_Y), (-half, half))])          # the arm is two plates
 
 
@@ -401,7 +411,7 @@ def _right(arc: Arc) -> m3d.Manifold:
     low = _post(KNUCKLE_R, -20, -KNUCKLE_Y - F.CLEAR)
     high = _post(KNUCKLE_R, KNUCKLE_Y + LUG_HEIGHT + 2 * F.CLEAR, 20)
     knuckles = (low + high) ^ _ball(BALL_R - 0.1)
-    return skin - hollow + _in_place(knuckles) - _in_place(_bore())
+    return skin - hollow + _on_pin(knuckles) - _on_pin(_bore())
 
 
 def _left(arc: Arc) -> m3d.Manifold:
@@ -413,9 +423,9 @@ def _left(arc: Arc) -> m3d.Manifold:
     hollow = _tube('left inside', arc, half, inner=True) + _in_place(_capsule(CAVITY_R) + _before_lip())
     arm = _box((0, BRIDGE_U[1]), (-KNUCKLE_Y, KNUCKLE_Y), (-WEB_Z, WEB_Z))
     bridge = _box(BRIDGE_U, (-BRIDGE_Y, BRIDGE_Y), (-20, 20))
-    knuckle = _in_place(_post(KNUCKLE_R, -KNUCKLE_Y, KNUCKLE_Y) + arm + bridge) ^ (tube + collar)
-    socket = _in_place(_ball(SOCKET_R, (0, SOCKET_Y, 0)) - _capsule(CAVITY_R))
-    return skin - hollow + knuckle + socket - _in_place(_bore())
+    knuckle = _on_pin(_post(KNUCKLE_R, -KNUCKLE_Y, KNUCKLE_Y) + arm + bridge) ^ (tube + collar)
+    socket = _on_pin(_ball(SOCKET_R, (0, SOCKET_Y, 0)) - _capsule(CAVITY_R))
+    return skin - hollow + knuckle + socket - _on_pin(_bore())
 
 
 def _dome_grains(name: str, y: float) -> list[m3d.Manifold]:
@@ -440,9 +450,11 @@ def _pin() -> m3d.Manifold:
     lug = (_post(LUG_REACH, KNUCKLE_Y + F.CLEAR, KNUCKLE_Y + F.CLEAR + LUG_HEIGHT)
            ^ _box((-LUG_REACH, 0), (-20, 20), (-LUG_WIDTH / 2, LUG_WIDTH / 2)))
     rim = _post(DOME_R + GRAIN - SINK, head - DOME_RIM, head)
-    dome = _ball(DOME_R, (0, head - DOME_RIM, 0)) ^ _box((-9, 9), (-20, head), (-9, 9))
-    shank = _post(PIN_R, head - DOME_RIM, SOCKET_END - F.CLEAR)
-    return _in_place(_join([shank, lug, rim, dome, *_dome_grains('pin_rear', head - DOME_RIM)]))
+    middle, below = (0, head - DOME_RIM, 0), _box((-9, 9), (-30, head), (-9, 9))
+    dome = _join([_ball(DOME_R, middle) ^ below, rim, *_dome_grains('pin_rear', head - DOME_RIM)])
+    room = _ball(DOME_R - F.WALL, middle) + _post(DOME_R - F.WALL, head - DOME_RIM, head + 1)
+    shank = _post(PIN_R, head - DOME_RIM - DOME_R + F.WALL / 2, SOCKET_END - F.CLEAR)
+    return _on_pin(_join([shank, lug, (dome - room).translate((0, 0, -DOME_OFF))]))
 
 
 def _casting(name: str, solid: m3d.Manifold) -> trimesh.Trimesh:
