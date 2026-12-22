@@ -21,7 +21,9 @@ WALL = 0.6  # frame wall at 18k (GLBR-0020), karat-scaled
 FRAME_T = 0.8  # frame thickness
 FIT = 0.02  # seat fit on the stone (per side)
 CLAW_BITE = 0.12  # a claw overlaps the girdle outline by this much
+CORNER_BITE = 0.25  # over a sharp corner the same reach covers less of the stone, so the claw goes further in
 CLAW_OVER = 0.45  # claw tip over the girdle plane
+CORNERED = ("princess", "emerald", "baguette")  # export._outline draws these with corners
 
 
 @dataclass(frozen=True)
@@ -58,7 +60,8 @@ def gem_solid(stone: E.Stone, grow: float = 0.0) -> m3d.Manifold:
 
 
 def claw_angles(shape: str) -> tuple:
-    return {"pear": (0, 125, 235), "marquise": (0, 90, 180, 270), "oval": (40, 140, 220, 320),
+    # a heart is a square outline to export and an ellipse to cad.quality: only mid-side claws lie on both
+    return {"heart": (0, 90, 180, 270), "pear": (0, 125, 235), "marquise": (0, 90, 180, 270), "oval": (40, 140, 220, 320),
             "round": (45, 135, 225, 315)}.get(shape, (45, 135, 225, 315))
 
 
@@ -78,10 +81,14 @@ def basket(shape: str, L: float, W: float, karat: int = 18, material: str = "dia
     low = _ring(shape, low_l, low_w, min(wall, 0.3 * low_w), z_low - FRAME_T, z_low)
     parts = [frame, low]
     outline = _outline(shape, L, W, 360)
+    bite = CORNER_BITE if shape in CORNERED else CLAW_BITE
+    # angles of the unit square the girdle fills, so 45 deg is a princess's corner as well as a round's diagonal
+    # (the outline's point index is not its angle on straight-sided cuts)
+    polar = np.degrees(np.arctan2(outline[:, 1] / (W / 2), outline[:, 0] / (L / 2)))
     for a in claw_angles(shape):
-        p = outline[int(a) % 360]
+        p = outline[np.argmin(np.abs((polar - a + 180) % 360 - 180))]
         u = p / np.linalg.norm(p)
-        centre = p + u * (claw / 2 - CLAW_BITE)
+        centre = p + u * (claw / 2 - bite)
         foot = p * 0.72 / 1.0
         z0 = z_low - FRAME_T
         leg = m3d.Manifold.hull(m3d.Manifold.sphere(claw / 2, 24).translate([*map(float, foot), z0 + claw / 2])

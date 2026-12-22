@@ -11,9 +11,12 @@ from .model import BraceletError, Design, Gem, Order
 # words in the piece type / subtypes / techniques / notes / findings -> the surface or family (whole words only)
 _SURFACE_WORDS = {"braid": ("braid", "braided", "plait", "plaited", "woven", "weave"),
                   "rope": ("rope", "twisted")}
-# a "mixed" group is cycled through GLBR-0013's repeating sequence of cuts, with each cut's length / width
-MIXED_CYCLE = (("oval", 1.0, 0.8), ("pear", 1.25, 0.8), ("emerald", 1.0, 0.75), ("heart", 1.0, 1.0),
-               ("round", 1.0, 1.0))
+# each cut's length and width as shares of the group's read size
+CUT_ASPECT = {"round": (1.0, 1.0), "oval": (1.0, 0.8), "pear": (1.25, 0.8), "emerald": (1.0, 0.75),
+              "heart": (1.0, 1.0), "marquise": (1.6, 0.8), "princess": (1.0, 1.0), "baguette": (1.5, 0.6),
+              "cushion": (1.0, 1.0)}
+# a "mixed" group that names fewer than two cuts is cycled through these (GLBR-0013's sequence)
+MIXED_DEFAULT = ("oval", "pear", "emerald", "heart", "round")
 _UNBUILT = {"relief.figurative": "figurative relief (general body / figure path, briefs 01, 02)",
             "texture.hammered": "hammered texture (brief 08)", "texture.scale": "scale texture (brief 08)",
             "granulation": "granulation (ornament)", "engraving.hand": "hand engraving (brief 08)",
@@ -34,6 +37,8 @@ def _has(text: str, words) -> str | None:
 def _kind(spec, text: str) -> tuple[str, str]:
     t = spec.piece.type
     types = (t, *spec.piece.subtypes)
+    if t.startswith(("bracelet.tennis", "bracelet.line")) and any(g.arrangement == "cluster" for g in spec.stones):
+        return "station", f"{t}, but its stones are read in clusters"
     for prefix, kind in (("bracelet.tennis", "tennis"), ("bracelet.line", "line"), ("bracelet.station", "station"),
                          ("bracelet.charm", "charm"), ("bracelet.cuff", "cuff"),
                          ("bracelet.bangle.hinged", "bangle_hinged"), ("bracelet.bangle.slip_on", "bangle_slip_on"),
@@ -63,6 +68,24 @@ def _surface(spec, text: str) -> tuple[str, str]:
     return "plain", "no surface technique read"
 
 
+def _mixed_cuts(detail: str) -> tuple:
+    """The cuts a mixed group names, in the order named (GLBR-0013: "round, oval, pear, ..."), else MIXED_DEFAULT."""
+    found = [(m.start(), cut) for cut in CUT_ASPECT for m in [re.search(rf"\b{cut}\b", detail.lower())] if m]
+    return tuple(cut for _, cut in sorted(found)) if len(found) > 1 else MIXED_DEFAULT
+
+
+def _unbuilt(spec, gems: list) -> tuple:
+    """Everything read that no bracelet builder makes."""
+    out = [_UNBUILT[x] for x in [*spec.techniques, *(f.type for f in spec.findings)] if x in _UNBUILT]
+    if any("double strand" in f.detail.lower() for f in spec.findings):
+        out.append("second chain strand (one strand is built)")
+    if any(f.type == "chain_station" for f in spec.findings):
+        out.append("tube stations on the chain")
+    if any(g.shape == "heart" for g in gems):
+        out.append("heart cut (export.py has no heart outline: built square)")
+    return tuple(dict.fromkeys(out))
+
+
 def read(spec, order: Order = Order(), karat: int = 18) -> Design:
     if spec.piece.category != "bracelet":
         raise BraceletError(f"reading: category {spec.piece.category!r} is not a bracelet")
@@ -80,14 +103,13 @@ def read(spec, order: Order = Order(), karat: int = 18) -> Design:
         material = "diamond" if g.colour in ("colourless", "white") else g.colour
         L, W = float(size["length"]), float(size["width"])
         if g.shape == "mixed":
-            n = len(MIXED_CYCLE)
-            gems += [Gem(g.role, shape, round(L * fl, 2), round(L * fw, 2), (g.count + n - 1 - k) // n, g.setting,
-                         g.arrangement, material) for k, (shape, fl, fw) in enumerate(MIXED_CYCLE)]
-            decisions.append(("stones", "mixed cuts cycled " + ", ".join(c[0] for c in MIXED_CYCLE), "GLBR-0013"))
+            cuts = _mixed_cuts(g.setting_detail or "")
+            n = len(cuts)
+            gems += [Gem(g.role, cut, round(L * CUT_ASPECT[cut][0], 2), round(L * CUT_ASPECT[cut][1], 2),
+                         (g.count + n - 1 - k) // n, g.setting, g.arrangement, material) for k, cut in enumerate(cuts)]
+            decisions.append(("stones", "mixed cuts cycled " + ", ".join(cuts), g.setting_detail or "GLBR-0013"))
         else:
             gems.append(Gem(g.role, g.shape, L, W, int(g.count), g.setting, g.arrangement, material))
         decisions.append(("stones", f"{g.count} x {g.shape} {size['length']}x{size['width']}", str(size["rule"])))
-    found = [*spec.techniques, *(f.type for f in spec.findings)]
-    unbuilt = tuple(dict.fromkeys(_UNBUILT[x] for x in found if x in _UNBUILT))
     return Design(kind, order, tuple(gems), int(karat), surface, frozenset(f.type for f in spec.findings),
-                  tuple(decisions), unbuilt)
+                  tuple(decisions), _unbuilt(spec, gems))

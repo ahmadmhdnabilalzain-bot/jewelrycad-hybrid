@@ -57,7 +57,8 @@ class Piece:
     """A built bracelet, in its closed (worn) position.
     parts: (name, Manifold) the cast metal, each entry ONE closed body; the STL is their disjoint union.
     hardware: (name, Manifold) bought solids in place (pins, jump rings): in the 3DM, never cast.
-    links: (name_a, name_b) pairs of parts/hardware that must hold each other (check.py pulls them apart).
+    links: (name_a, name_b) pairs of parts/hardware that must hold each other; a is the end a bought pin is fixed
+    at, so declare a pin as (body it sits in, pin) (check.link_failures).
     size_mm: the measured closed size: the centreline length of a flexible bracelet, the inner diameter or inner
     major axis of a bangle / cuff; target_mm: what the order asks for. stones: export.Stone, one per seat."""
     kind: str

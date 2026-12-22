@@ -155,7 +155,7 @@ def hinged(design: Design) -> Piece:
                f"({100 * halves.strain:.2f} % strain in the arms)")
     return Piece(design.kind, parts, inner_axis([m for _, m in parts], inner), inner[0], body.stones,
                  hardware=[("hinge_pin", halves.pin)],
-                 links=[("bangle_bottom", "bangle_top"), ("bangle_top", "hinge_pin")], bought=halves.bought,
+                 links=[("bangle_top", "bangle_bottom"), ("bangle_top", "hinge_pin")], bought=halves.bought,
                  notes=[*_notes(design, body, how), opening])
 
 
