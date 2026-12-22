@@ -331,25 +331,46 @@ def _point_in(outline, p, margin=0.0) -> bool:
     return Polygon(outline).buffer(-margin).contains(Point(*p))
 
 
+DROP_HOLE = 0.55  # the light opening of a drop's bezel, x the stone's outline
+
+
+def _bezel_seat(shape: str, length: float, width: float) -> tuple[float, float, float]:
+    """(girdle bottom, wall top, stone position) of a stone in a closed bezel, above its seat plane (z = 0): the
+    levels engine/seats.py cuts and engine/seat_rules.py gives the lip (BZ-001). A cabochon lies on its flat back."""
+    if shape == "cabochon":
+        return 0.0, S.table_level(shape, width) * S.CABOCHON_IN_BEZEL, 0.0
+    if shape not in S.FANCY_SHAPES:
+        raise ValueError(f"no bezel seat for a {shape} stone {length:g} x {width:g} mm; known: {S.FANCY_SHAPES}")
+    zg = S.fancy_girdle_height(shape, width)
+    lip = S.seat_rules.bezel_lip_height(S.crown_height(width), girdle=S.GEM["girdle"] * width)
+    return zg, zg + lip, S.girdle_level(shape, width)
+
+
 def drop(shape: str = "pear", length: float = 3.0, width: float | None = None, karat: int = 18,
          wall: float = 0.45, height: float | None = None, last: bool = True, material: str = "diamond") -> Part:
-    """Bezel drop (CB16/CB17 pear drops): a closed bezel wall of the stone outline with a seat ledge and a light
-    opening, the point up under the top eye; `last=False` adds a bottom eye to hang more below."""
+    """Bezel drop (CB16/CB17 pear drops): a closed bezel wall of the stone outline round a cut seat (the pavilion on
+    its bearing, the light opening through), the point up under the top eye; `last=False` adds a bottom eye to hang
+    more below."""
     width = width or {"pear": 0.62, "marquise": 0.5, "oval": 0.7}.get(shape, 1.0) * length
+    if shape in ("round", "asscher"):
+        width = length
     w = F.karat_value(wall, "flat", karat)
     # open-back collet: about the stone's pavilion depth (0.43 × width) + the ledge and the lip over the girdle
     height = height or round(max(1.0, 0.43 * width + 0.6), 2)
-    stone = _vertical(_outline(shape, length, width, 96))  # _outline's pear point +x becomes +y: point up
-    outer = _vertical(_outline(shape, length + 2 * w, width + 2 * w, 96))
-    seat = np.asarray(stone) * 0.82
-    light = np.asarray(stone) * 0.55
     z0, z1 = -height / 2, height / 2
-    bezel = _plate(outer, z0, z1) - _plate(stone, z0 + 0.6, z1 + 1) - _plate(seat, z0 + 0.35, z1 + 1) \
-        - _plate(light, z0 - 1, z1)
-    bezel = bezel.translate([0, -(length / 2 + w), 0])
+    _, top, level = _bezel_seat(shape, length, width)
+    seat = S.frame_at((0.0, 0.0, z1 - top), (0, 0, 1), (0, 1, 0))  # the stone's length runs up the drop
+    under = z1 - top - z0  # metal under the seat plane
+    outer = _vertical(_outline("round" if shape == "cabochon" else shape, length + 2 * w, width + 2 * w, 96))
+    if shape == "cabochon":
+        inner = _vertical(_outline("round", length, width, 96))
+        cutter = _plate(inner, z1 - top, z1 + 1) + _plate(np.asarray(inner) * DROP_HOLE, z0 - 1, z1)
+    else:
+        cutter = S.place(S.fancy_seat_cutter(shape, length, width, under + 1.0, DROP_HOLE, clearance=top), seat)
+    bezel = (_plate(outer, z0, z1) - cutter).translate([0, -(length / 2 + w), 0])
     man, bottom = _with_eyes(bezel, karat, () if last else (0.0,))
     dy = -eye_offset(karat) - (length / 2 + w)
-    st = [Stone(shape, (length, width), (0.0, dy, z0 + 0.6), (0, 0, 1), "bezel", (0, 1, 0), material)]
+    st = [Stone(shape, (length, width), (0.0, dy, z1 - top + level), (0, 0, 1), "bezel", (0, 1, 0), material)]
     return Part(f"{shape} drop", "drop", man, stones=st, bottom=bottom,
                 dims={"shape": shape, "stone": (length, round(width, 2)), "wall": w, "height": height})
 
