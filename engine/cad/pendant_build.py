@@ -1,109 +1,78 @@
-"""A pendant's design intent (cad.pendant_intent) -> the assembly of its parts. cad.plan.build hands pendants here."""
+"""A pendant's design intent (cad.pendant_intent) -> the assembly of its parts. cad.plan.build hands pendants here.
+
+Order: the body (and a rail), bent when the intent says so; what sits on its face (a centre head, a pave field); then
+the bail on the finished metal (cad.pendant_hang), which proves it is attached and hangs straight.
+Frame: hanging along +Y, face XY, front +Z (findings.py). Every failure is a PlanGap naming the element and number.
+"""
 from __future__ import annotations
 
+import math
 import time
 
 import manifold3d as m3d
 import numpy as np
 
+import export as E
+import seats
+from cad import pendant_forms as PF
+from cad import pendant_hang as PH
 from cad import pendants as PD
 from cad import plan as CP
-from cad.types import Assembly, Part
+from cad.types import Assembly, Part, Ref
 
 TEMPLATES = ("pendant.", "bail.")
-SETTING_SINK_MM = 0.3  # a pendant's head stands this deep in the face it sits on
-MAX_EDGE_WIRE_MM = 0.095  # wire work: under detail_metrics.PRINTER's 0.1 mm detail edge (plan.to_mesh)
+SETTING_SINK_MM = 0.3      # a head stands this deep in the face it sits on
+MAX_EDGE_WIRE_MM = 0.095   # wire work: under detail_metrics.PRINTER's 0.1 mm detail edge (plan.to_mesh)
+PAVE_WEB_MM = 0.2          # metal left between two seats of a pave field
+PAVE_MIN_D_MM = 0.8        # CONVENTIONS §3: no melee under 0.8 mm
+PAVE_MARGIN_MM = 0.5       # metal left between a field and the body's edge
+HEAD_TURN_Z = 90.0         # cad.heads lays a fancy stone's length along x (a pear's point +x): hang it along +Y
+AXES = {"X": (1.0, 0.0, 0.0), "Y": (0.0, 1.0, 0.0), "Z": (0.0, 0.0, 1.0)}
 
 
 def handles(d: dict) -> bool:
     return any(e["template"].startswith(TEMPLATES) for e in d["elements"])
 
 
-AXES = {"X": (1.0, 0.0, 0.0), "Y": (0.0, 1.0, 0.0), "Z": (0.0, 0.0, 1.0)}
-
-
-def _outline_of(p: dict):
-    return PD.outline(p.get("outline", "teardrop"), float(p["length"]), float(p["width"]),
-                      points=p.get("points"), asym=float(p.get("asym", 0.0)), curl=float(p.get("curl", 0.0)))
-
-
-def build(d: dict, karat: int, t0: float) -> tuple[Assembly, dict]:
-    """A pendant from its intent (cad.pendant_intent): the body (rods, plate or openwork on an outline, an outer
-    rail), bent when the intent says so, then its bail and a centre stone's head. Frame: hanging along +Y, face XY,
-    front +Z (findings.py)."""
+def build(d: dict, karat: int, t0: float, ref: Ref | None = None) -> tuple[Assembly, dict]:
     report: list = []
     asm = Assembly(meta={"intent": {"piece": d.get("piece"), "id_mm": None, "karat": karat,
                                     "symmetry": d.get("symmetry")}, "kind": "pendant"})
-    els = d["elements"]
-    body_parts, outline, bend_r, bend_x0 = [], None, None, 0.0
-    for e in els:  # the body first; its bail and head below, on the finished body
-        tp, p, name = e["template"], dict(e.get("params") or {}), e["name"]
-        if tp == "pendant.rods":
-            if p.get("structure", "hyperboloid") != "hyperboloid":
-                raise CP.PlanGap(f"no builder for rod structure {p.get('structure')!r}")
-            man, dims = PD.hyperboloid(int(p.get("n", 15)), float(p.get("d", 2.0)), p.get("length"),
-                                       float(p.get("tilt_deg", 33.0)), p.get("waist_r"),
-                                       axis=AXES[p.get("axis", "X")])
-        elif tp == "pendant.plate":
-            outline = _outline_of(p)
-            man = PD.plate(outline, float(p.get("thickness", 1.2)))
-            dims = {"outline": p.get("outline"), "thickness": p.get("thickness", 1.2)}
-            bend_r = p.get("bend_r") or bend_r
-        elif tp == "pendant.openwork":
-            outline = _outline_of(p)
-            man, dims = PD.openwork(outline, float(p.get("rim_d", 0.65)), p.get("fill"), p.get("vein"))
-            bend_r, bend_x0 = p.get("bend_r") or bend_r, float(p.get("bend_x0", 0.0))
-        elif tp == "pendant.rail":
-            if outline is None:
-                raise CP.PlanGap("a rail needs the body's outline")
-            man, dims = PD.rail(outline, p["start"], p["end"], float(p.get("gap", 3.4)), float(p.get("d", 1.6)),
-                                int(p.get("spokes", 6)), float(p.get("spoke_d", 0.9)), p.get("side", "left"))
-        elif tp in ("bail.loop", "bail.jump_ring", "bail.tube", "pendant.setting"):
-            continue
-        else:
-            raise CP.PlanGap(f"no builder for {tp} ({name})")
-        asm.add(Part(name, "ornament", man, meta=dims))
-        body_parts.append(man)
-        report.append({"element": name, "built": f"{tp}: {dims}"})
-    if not body_parts:
-        raise CP.PlanGap("a pendant needs a body")
-    if any(e["template"] == "pendant.openwork" for e in els):
-        asm.meta["max_edge_mm"] = MAX_EDGE_WIRE_MM  # wire work: see to_mesh
-    if bend_r:  # the face curved onto a cylinder (KOCANLi is cupped about its long axis)
-        for part in asm.parts:
-            part.shape = PD.bend(part.shape, float(bend_r), bend_x0)
-        body_parts = [p_.shape for p_ in asm.parts]
-        report.append({"element": "body", "built": f"bent onto R {bend_r} about the vertical axis"})
-    body = PD.union(body_parts)
-    for e in els:
-        tp, p, name = e["template"], dict(e.get("params") or {}), e["name"]
-        if tp.startswith("bail."):
-            # on the body itself: a rail beside it (KOCANLi) may stand higher than the leaf's stem
-            ref = next((q.shape for q in asm.parts if q.name == "body"), body)
-            anchor = _anchor(ref, p.get("anchor", "top"))
-            if tp == "bail.tube":
-                man, dims = PD.tube_bail(anchor, p.get("chain_width"), float(p.get("wall", 0.8)),
-                                         float(p.get("length", 4.0)), p.get("where", "top"))
-                asm.add(Part(name, "finding", man, meta=dims))
-            else:
-                idd, wire = PD.bail_size(p.get("chain_width"), p.get("inner_d"), p.get("wire"))
-                man, dims = PD.loop_bail(anchor, idd, wire, p.get("plane", "face"), p.get("post"))
-                asm.add(Part(name, "finding", man, meta=dims))
-                jr = p.get("jump_ring")
-                if tp == "bail.jump_ring" and jr:
-                    jman, jd = PD.jump_ring(dims, float(jr.get("inner_d", 2.2)), max(PD.BAIL_WIRE_MIN, float(jr.get("wire", 0.8))))
-                    jd["gap_to_loop"] = round(float(man.min_gap(jman, 2.0)), 3)
-                    jd["cast"] = bool(jr.get("cast", False))
-                    if jd["cast"]:
-                        asm.add(Part(f"{name}_jump_ring", "finding", jman, meta=jd))
-                    else:
-                        asm.meta.setdefault("bought", []).append({"item": "jump ring", "spec": f"ID {jd['id']} × wire "
-                                                                  f"{jd['wire']} mm", "qty": 1, "solid": jman})
-                    dims["jump_ring"] = {k: v for k, v in jd.items() if k != "solid"}
-            report.append({"element": name, "built": f"{tp}: {dims}"})
-        elif tp == "pendant.setting":
-            asm.add(_setting(p, body, karat, name))
+    elements = [(e["template"], dict(e.get("params") or {}), e["name"]) for e in d["elements"]]
+    outline, bend = None, None
+    for tp, p, name in elements:
+        if tp.startswith("bail.") or tp in ("pendant.setting", "pendant.pave"):
+            continue  # on the finished body, below
+        if tp == "pendant.head":
+            asm.add(*_head_parts(p, karat, name))
             report.append({"element": name, "built": f"{tp}: {p.get('setting')} {p.get('shape')} {p.get('size_mm')}"})
+            continue
+        if tp == "pendant.rail" and outline is None:
+            raise CP.PlanGap(f"{name}: a rail needs the body's outline")
+        man, dims, out = _solid(tp, p, name, outline, ref)
+        outline = out if out is not None else outline
+        bend = (float(p["bend_r"]), float(p.get("bend_x0", 0.0))) if p.get("bend_r") else bend
+        asm.add(Part(name, "ornament", man, meta=dims))
+        report.append({"element": name, "built": f"{tp}: {dims}"})
+    if not asm.parts:
+        raise CP.PlanGap("a pendant needs a body")
+    if any(tp == "pendant.openwork" or p.get("pierced") for tp, p, _ in elements):
+        asm.meta["max_edge_mm"] = MAX_EDGE_WIRE_MM
+    if bend:  # the face curved onto a cylinder (KOCANLi is cupped about its long axis)
+        for part in asm.parts:
+            part.shape = PD.bend(CP.robust_manifold(part.shape), *bend)
+        report.append({"element": "body", "built": f"bent onto R {bend[0]} about the vertical axis"})
+    for tp, p, name in elements:
+        if tp == "pendant.setting":
+            asm.add(_setting(p, asm, karat, name))
+            report.append({"element": name, "built": f"{tp}: {p.get('setting')} {p.get('shape')} {p.get('size_mm')}"})
+        elif tp == "pendant.pave":
+            part = _pave(p, asm.parts[0], karat, name)
+            asm.add(part)
+            report.append({"element": name, "built": f"{tp}: {len(part.stones)} stones Ø {part.meta['stone_d']}"})
+    for tp, p, name in elements:
+        if tp.startswith("bail."):
+            report.append({"element": name, "built": f"{tp}: {_bail(asm, tp[5:], p, karat, name)}"})
     asm.meta["report"] = report
     asm.meta["seconds"] = round(time.time() - t0, 1)
     asm.meta["expected_bodies"] = (d.get("expect") or {}).get("bodies", 1)
@@ -111,29 +80,173 @@ def build(d: dict, karat: int, t0: float) -> tuple[Assembly, dict]:
                  "seconds": asm.meta["seconds"]}
 
 
-def _anchor(man, how: str) -> np.ndarray:
-    """Where a finding meets the body: 'top_centre' (on the vertical centre line of the bounding box: the crossrod's
-    waist between its splayed rods) or 'top' (the highest point: a leaf's stem)."""
-    bb = np.asarray(man.bounding_box())
-    if how == "top_centre":
-        return PD.top_on_line(man, float((bb[0] + bb[3]) / 2))
-    v = np.asarray(man.to_mesh().vert_properties)[:, :3]
-    top = v[v[:, 1] >= v[:, 1].max() - 0.05]
-    x = float(top[:, 0].mean())
-    return PD.top_on_line(man, x)
+def _solid(tp: str, p: dict, name: str, outline, ref):
+    """(solid, dims, outline) of one body element."""
+    if tp == "pendant.rods":
+        if p.get("structure", "hyperboloid") != "hyperboloid":
+            raise CP.PlanGap(f"{name}: no builder for rod structure {p.get('structure')!r}")
+        man, dims = PD.hyperboloid(int(p.get("n", 15)), float(p.get("d", 2.0)), p.get("length"),
+                                   float(p.get("tilt_deg", 33.0)), p.get("waist_r"), axis=AXES[p.get("axis", "X")])
+        return man, dims, None
+    if tp == "pendant.plate":
+        out = _outline_of(p)
+        return PD.plate(out, float(p.get("thickness", 1.2))), {"outline": p["outline"],
+                                                               "thickness": p.get("thickness", 1.2)}, out
+    if tp == "pendant.openwork":
+        out = _outline_of(p)
+        man, dims = PD.openwork(out, float(p.get("rim_d", 0.65)), p.get("fill"), p.get("vein"))
+        return man, dims, out
+    if tp == "pendant.rail":
+        man, dims = PD.rail(outline, p["start"], p["end"], float(p.get("gap", 3.4)), float(p.get("d", 1.6)),
+                            int(p.get("spokes", 6)), float(p.get("spoke_d", 0.9)), p.get("side", "left"))
+        return man, dims, None
+    if tp == "pendant.form":
+        kw = {k: v for k, v in p.items() if k not in ("kind", "size", "thickness")}
+        try:
+            form = PF.build_form(p["kind"], size=float(p["size"]), thickness=p.get("thickness"), **kw)
+        except ValueError as e:
+            raise CP.PlanGap(f"{name}: {e}") from e
+        return form.body, form.info, None
+    if tp == "pendant.figure":
+        return _figure(p, name, ref)
+    raise CP.PlanGap(f"no builder for {tp} ({name})")
 
 
-def _setting(p: dict, body, karat: int, name: str) -> Part:
-    """The centre stone's head on the pendant's face: its basket foot SETTING_SINK_MM into the body at the body's
-    centre (cad.heads bezel / claw head)."""
+def _figure(p: dict, name: str, ref):
+    """A sculpted body: the general body (brief 01, cad.freeform) rebuilt from the sketch at the pendant's size."""
+    if ref is None or getattr(ref, "mesh", None) is None:
+        raise CP.PlanGap(f"{name}: a sculpted pendant needs the 3D sketch (general body)")
+    try:
+        from cad import freeform as FF
+    except ImportError as e:
+        raise CP.PlanGap(f"{name}: the general body (cad.freeform, brief 01) is not in this checkout") from e
+    try:
+        res = FF.build(ref.mesh, FF.Request(part="body", kind="pendant", size_mm=float(p["size"])))
+    except FF.FreeformError as e:
+        raise CP.PlanGap(f"{name}: {e}") from e
+    return res.solid, {"path": "general body", **res.report}, None
+
+
+def _outline_of(p: dict):
+    if p.get("outline") == "square":
+        half_w, half_l = float(p["width"]) / 2, float(p["length"]) / 2
+        return np.array([[-half_w, -half_l], [half_w, -half_l], [half_w, half_l], [-half_w, half_l]])
+    return PD.outline(p.get("outline", "teardrop"), float(p["length"]), float(p["width"]),
+                      points=p.get("points"), asym=float(p.get("asym", 0.0)), curl=float(p.get("curl", 0.0)))
+
+
+def _head_of(p: dict, karat: int, name: str) -> Part:
+    """The centre stone's head (cad.heads), its length along +Y."""
     from cad import heads as H
     size = p.get("size_mm", 6.0)
     L, W = (size, size) if not isinstance(size, (list, tuple)) else (max(size), min(size))
     shape = p.get("shape", "round")
-    part = (H.bezel_head(shape, L, W, karat=karat, name=name) if p.get("setting") == "bezel"
-            else H.claw_head(shape, L, W, n_claws=int(p.get("prongs", 4)), karat=karat, name=name))
-    lo = np.asarray(CP.robust_manifold(part.shape).bounding_box())[2]
-    bb = np.asarray(body.bounding_box())
+    if p.get("setting") == "bezel":
+        part = H.bezel_head(shape, L, W, karat=karat, name=name)
+    else:
+        part = H.claw_head(shape, L, W, n_claws=int(p.get("prongs", 4)), karat=karat, name=name)
+    return H.place(part, _frame(0.0, 0.0, 0.0))
+
+
+def _frame(x: float, y: float, z: float) -> np.ndarray:
+    a = math.radians(HEAD_TURN_Z)
     M = np.eye(4)
-    M[:3, 3] = [(bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2, bb[5] - SETTING_SINK_MM - lo]
+    M[:2, :2] = [[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]]
+    M[:3, 3] = [x, y, z]
+    return M
+
+
+def _head_parts(p: dict, karat: int, name: str) -> list:
+    """A solitaire's whole body: the head, with its halo or its cluster stones."""
+    from cad import heads as H
+    style = p.get("setting")
+    size = float(p.get("size_mm", 6.0))
+    if style == "cluster":
+        melee = 0.55 * size
+        ring = [{"shape": "round", "W": melee, "L": melee,
+                 "x": math.cos(a) * (size + melee) / 2, "y": math.sin(a) * (size + melee) / 2}
+                for a in np.linspace(0, 2 * math.pi, int(p.get("cluster_count", 6)), endpoint=False) + math.pi / 2]
+        return [H.cluster_head([{"shape": p["shape"], "W": size, "L": size, "x": 0.0, "y": 0.0}] + ring,
+                               karat=karat, name=name)]
+    if style == "halo":
+        centre = _head_of({**p, "setting": "claw"}, karat, f"{name}_centre")
+        halo = H.place(H.halo_head(p["shape"], size, size, melee_d=p.get("melee_mm"), count=p.get("melee_count"),
+                                   karat=karat, name=name), _frame(0.0, 0.0, 0.0))
+        return [centre, halo]
+    return [_head_of(p, karat, name)]
+
+
+def _setting(p: dict, asm: Assembly, karat: int, name: str) -> Part:
+    """The centre stone's head on the body's face, its foot SETTING_SINK_MM into the metal: at the point a named form
+    gives for a stone (a key's bow), else at the body's centre."""
+    from cad import heads as H
+    body = CP.union(asm)
+    form = asm.parts[0].meta
+    bb = np.asarray(body.bounding_box())
+    if "stone_xy" in form:
+        if form["stone_xy"] is None:
+            raise CP.PlanGap(f"{name}: a {form['kind']} of this make has no face for a centre stone")
+        x, y = form["stone_xy"]
+    else:
+        x, y = (bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2
+    part = _head_of(p, karat, name)
+    lo = np.asarray(CP.robust_manifold(part.shape).bounding_box())[2]
+    M = np.eye(4)
+    M[:3, 3] = [x, y, bb[5] - SETTING_SINK_MM - lo]
     return H.place(part, M)
+
+
+def _field_points(face: m3d.CrossSection, pitch: float) -> np.ndarray:
+    """Hex-packed points `pitch` apart inside the face, nearest the centre first."""
+    lo_x, lo_y, hi_x, hi_y = face.bounds()
+    cx, cy = (lo_x + hi_x) / 2, (lo_y + hi_y) / 2
+    dy = pitch * math.sqrt(3) / 2
+    pts = []
+    for j in range(-int((hi_y - lo_y) / 2 / dy), int((hi_y - lo_y) / 2 / dy) + 1):
+        for i in range(-int((hi_x - lo_x) / pitch), int((hi_x - lo_x) / pitch) + 1):
+            x, y = cx + i * pitch + (pitch / 2 if j % 2 else 0.0), cy + j * dy
+            dot = m3d.CrossSection.circle(0.01, 8).translate([x, y])
+            if (dot - face).area() < 1e-9:
+                pts.append((x, y))
+    pts = np.asarray(pts).reshape(-1, 2)
+    return pts[np.argsort(np.hypot(pts[:, 0] - cx, pts[:, 1] - cy))]
+
+
+def _pave(p: dict, body: Part, karat: int, name: str) -> Part:
+    """A field of bead-set seats in the body's front face: every stone of the reading, none dropped."""
+    man = CP.robust_manifold(body.shape)
+    bb = np.asarray(man.bounding_box())
+    top = float(bb[5])
+    face = man.slice(top - 0.05)
+    count, d = int(p["count"]), float(p["size_mm"])
+    d = max(PAVE_MIN_D_MM, d)
+    while True:
+        inner = face.offset(-(d / 2 + PAVE_MARGIN_MM), m3d.JoinType.Round, 2.0, 48)
+        pts = _field_points(inner, d + PAVE_WEB_MM) if not inner.is_empty() else np.zeros((0, 2))
+        if len(pts) >= count:
+            break
+        if d <= PAVE_MIN_D_MM:
+            raise CP.PlanGap(f"{name}: only {len(pts)} of {count} stones of Ø {d:g} fit the face: the pendant is too small")
+        d = max(PAVE_MIN_D_MM, d - 0.05)
+    stones = [{"shape": "round", "size_mm": [round(d, 2)], "position": [float(x), float(y), top],
+               "direction": [0, 0, 1], "part": name} for x, y in pts[:count]]
+    cutters, retainers, placed = CP.seat_stones(stones, name, karat)
+    return Part(name, "setting", m3d.Manifold(), placed, cutters=cutters, retainers=retainers,
+                meta={"stone_d": round(d, 2)})
+
+
+def _bail(asm: Assembly, kind: str, p: dict, karat: int, name: str) -> dict:
+    """The bail on the finished metal; its bought findings go to asm.meta['bought']."""
+    placed = asm.stones()  # exact gem solids: the bail and its opening stay out of them
+    gems = PD.union([seats.trimesh_to_manifold(E.gem_mesh(q.to_export())) for q in placed]) if placed else None
+    try:
+        hung = PH.hang(CP.union(asm), kind, stones=gems, chain_width=p.get("chain_width"), karat=karat,
+                       bridge=p.get("bridge", True), post=p.get("post"), inner_d=p.get("inner_d"), wire=p.get("wire"),
+                       plane=p.get("plane", "side"))
+    except ValueError as e:
+        raise CP.PlanGap(f"{name}: {e}") from e
+    asm.add(Part(name, "finding", hung.bail, meta=hung.dims))
+    asm.meta.setdefault("bought", []).extend(hung.bought)
+    asm.meta["pivot"] = np.round(hung.pivot, 3).tolist()
+    asm.meta["tilt_deg"] = round(float(hung.tilt_deg), 2)
+    return {**hung.dims, "tilt_deg": asm.meta["tilt_deg"], "notes": hung.report}

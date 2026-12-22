@@ -99,7 +99,7 @@ def test_reading_routes_crossrod_to_cad():
     spec = U.understand(None, key="crossrod")
     it = I.design_intent(spec, None, karat=18)
     tps = [e.template for e in it.elements]
-    assert tps == ["pendant.rods", "bail.loop"], tps
+    assert tps == ["pendant.rods", "bail.fixed"], tps
     body = it.element("body").params
     assert body["n"] == 16 and body["structure"] == "hyperboloid"
     d = json.loads(it.to_json())
@@ -116,7 +116,7 @@ def test_reading_routes_crossrod_to_cad():
 def test_rules():
     spec = U.understand(None, key="crossrod")
     assert PI.count_of(spec) == 16
-    assert PI.bail_of(spec) == "loop"
+    assert PI.bail_of(spec) == "fixed"
 
 
 if __name__ == "__main__":

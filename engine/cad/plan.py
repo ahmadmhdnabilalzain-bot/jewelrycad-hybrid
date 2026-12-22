@@ -1453,7 +1453,7 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     karat = int(karat or d.get("karat") or 18)
     from cad import pendant_build as PB
     if PB.handles(d):
-        return PB.build(d, karat, t0)
+        return PB.build(d, karat, t0, ref)
     els = {e["name"]: e for e in d["elements"]}
     report: list = []
     asm = Assembly(meta={"intent": {k: d.get(k) for k in ("piece", "id_mm", "karat", "symmetry")}})
