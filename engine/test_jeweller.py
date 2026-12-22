@@ -257,7 +257,10 @@ def test_the_checker_rebuilds_and_measures_for_itself():
             rep = check('open back')
             assert rep['accepted'] and rep['notes_for_the_factory'] == 'open back'
             stl = Path(rep['files']['stl'])
-            assert stl.parent.name == 'try_4' and stl.name.startswith('___x') and not (stl.parent / 'packed').exists()
+            assert stl.parts[-3:-1] == ('try_4', 'standard') and stl.name.startswith('___x'), stl
+            assert not (stl.parents[1] / 'packed').exists()
+            assert rep['measured']['weight']['total_g'] == rep['measured']['grams'] > 1
+            assert rep['lightweight'] or rep['lightweight_reason'], 'the second version, or why there is none'
     finally:
         look.beside_photo = real
 

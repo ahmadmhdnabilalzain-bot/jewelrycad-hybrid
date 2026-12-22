@@ -7,7 +7,8 @@ For each agent/pieces/<id>/: the photo is fetched by the id's row of analysis/pr
 signed off again with the stone count the piece read on the photo, and compared with the committed sign_off.json.
 
 A piece PASSES only when the rerun is castable, sign_off.json matches it, no designer file was read and a judge who did
-not build it answered "the same piece". Everything else is named in the table's Problems column.
+not build it answered "the same piece" about these very scripts: `judged.build` holds their digest, printed by
+`bench_exam.py --digest <id>`. Everything else is named in the table's Problems column.
 
 The designer-file guard watches what build.py opens (and names in its source). It notices mistakes, it is no sandbox:
 code that hides a read on purpose can get past it.
@@ -17,6 +18,8 @@ Debugging: <out>/<id>/<run>/ holds result.json, log.txt and rerun/ (the files of
 from __future__ import annotations
 
 import argparse
+import ast
+import hashlib
 import importlib.util
 import json
 import os
@@ -120,9 +123,10 @@ def load_build(folder: Path):
     return module.build
 
 
-def rebuild(folder: Path, photo: Path, out: Path, guard: Guard) -> dict:
-    """build(photo) under the guard, then the casting standard on the written files."""
-    from bench import checklist
+def rebuild(folder: Path, photo: Path, out: Path, guard: Guard, save) -> None:
+    """build(photo) under the guard, then both versions signed off (engine/bench/versions.py). save(part) keeps what is
+    measured so far: a lightening that runs out of time does not lose the standard version's row."""
+    from bench import versions
     from bench.piece import Piece
     guard.active = True
     try:
@@ -133,9 +137,12 @@ def rebuild(folder: Path, photo: Path, out: Path, guard: Guard) -> dict:
         raise TypeError(f'build(photo) returned {type(piece).__name__}, not bench.piece.Piece')
     if piece.photo_stones is None:
         raise ValueError('photo_stones is None: the stones counted on the photo are required ([] for none)')
-    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out / 'rerun', photo_stones=piece.photo_stones,
-                             findings=piece.findings, assembly=piece.assembly)
-    return {k: rep[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm')} | {'order_kind': piece.order.kind}
+    std = versions.standard(piece, out / 'rerun')
+    save({'rerun': {k: std[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight')} | {
+        'order_kind': piece.order.kind, 'bangle': piece.order.bangle, 'machines': std.get('machines'),
+        'stone_plan': std.get('stone_plan')}})
+    light, reason = versions.lightweight(piece, std, out / 'rerun')
+    save({'lightweight': light['weight'] if light else None, 'lightweight_reason': reason})
 
 
 def child(spec_file: Path) -> int:
@@ -144,26 +151,56 @@ def child(spec_file: Path) -> int:
     guard = Guard(photo)
     guard.install()
     result = {}
+
+    def save(part: dict):
+        result.update(part, reads=guard.seen)
+        GR.write_json(out / 'result.json', result)
+
     try:
-        result['rerun'] = rebuild(folder, photo, out, guard)
+        rebuild(folder, photo, out, guard, save)
     except Exception as e:  # noqa: BLE001 - a broken build is the piece's result, its traceback is in the log
         traceback.print_exc()
-        result['error'] = f'{type(e).__name__}: {e}'[:400]
-    result['reads'] = guard.seen
-    GR.write_json(out / 'result.json', result)
+        save({'error': f'{type(e).__name__}: {e}'[:400]})
+    save({})
     return 0
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # judging what came back
 # ---------------------------------------------------------------------------------------------------------------
+def _not_the_build(tree: ast.Module) -> set[int]:
+    """Lines that build() does not run or that are only prose: docstrings, main() and the `if __name__` block."""
+    skip = set()
+    for node in ast.walk(tree):
+        prose = isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)
+        entry = node in tree.body and (
+            (isinstance(node, ast.FunctionDef) and node.name == 'main')
+            or (isinstance(node, ast.If) and '__name__' in ast.dump(node.test)))
+        if prose or entry:
+            skip.update(range(node.lineno, node.end_lineno + 1))
+    return skip
+
+
 def source_signs(folder: Path) -> list[str]:
     found = []
     for f in sorted(folder.rglob('*.py')):
-        for n, line in enumerate(f.read_text(errors='replace').splitlines(), 1):
-            if m := SOURCE_SIGNS.search(line.split('#')[0]):
+        text = f.read_text(errors='replace')
+        try:
+            skip = _not_the_build(ast.parse(text))
+        except SyntaxError:
+            skip = set()  # the build fails on it anyway; scan every line
+        for n, line in enumerate(text.splitlines(), 1):
+            if n not in skip and (m := SOURCE_SIGNS.search(line.split('#')[0])):
                 found.append(f'{f.relative_to(folder)}:{n} names {m[0]}')
     return found
+
+
+def build_digest(folder: Path) -> str:
+    """Of the piece's own scripts: a judgement holds for the build it looked at, not for a later one."""
+    h = hashlib.sha256()
+    for f in sorted(folder.rglob('*.py')):
+        h.update(f.relative_to(folder).as_posix().encode() + b'\0' + f.read_bytes() + b'\0')
+    return h.hexdigest()[:12]
 
 
 def mismatches(committed: dict, rerun: dict) -> list[str]:
@@ -171,25 +208,28 @@ def mismatches(committed: dict, rerun: dict) -> list[str]:
     out = []
     if committed.get('castable') != rerun['castable']:
         out.append(f"castable {committed.get('castable')} committed, {rerun['castable']} rerun")
-    a, b = set(committed.get('failing') or []), set(rerun['failing'])
-    if {f.split(':')[0] for f in a} != {f.split(':')[0] for f in b}:
-        out.append(f'failing checks differ ({len(a)} committed, {len(b)} rerun)')
+    a, b = committed.get('failing') or [], rerun['failing']
+    if not isinstance(a, list) or {str(f).split(':')[0] for f in a} != {f.split(':')[0] for f in b}:
+        out.append(f'failing checks differ ({a!s:.80} committed, {len(b)} rerun)')
     grams = committed.get('grams')
     if not isinstance(grams, (int, float)) or abs(grams - rerun['grams']) > GRAMS_TOLERANCE:
         out.append(f"grams {grams} committed, {rerun['grams']} rerun")
     size = committed.get('size_mm')
-    if not (isinstance(size, list) and len(size) == 3
+    if not (isinstance(size, list) and len(size) == 3 and all(isinstance(x, (int, float)) for x in size)
             and all(abs(x - y) <= SIZE_TOLERANCE_MM for x, y in zip(size, rerun['size_mm']))):
         out.append(f"size_mm {size} committed, {rerun['size_mm']} rerun")
     return out
 
 
-def judgement(committed: dict) -> tuple[str, str]:
-    """(yes | no | not judged, worst difference) from sign_off.json's `judged`."""
+def judgement(committed: dict, digest: str) -> tuple[str, str]:
+    """(yes | no | not judged | judged an older build, worst difference) from sign_off.json's `judged`."""
     j = committed.get('judged')
     if not isinstance(j, dict) or not isinstance(j.get('same_piece'), bool):
         return 'not judged', ''
-    return 'yes' if j['same_piece'] else 'no', str(j.get('worst_difference') or '')
+    worst = str(j.get('worst_difference') or '')
+    if j.get('build') != digest:
+        return 'judged an older build', worst
+    return 'yes' if j['same_piece'] else 'no', worst
 
 
 def read_sign_off(folder: Path) -> tuple[dict, str | None]:
@@ -213,7 +253,7 @@ def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.L
     res = {'id': folder.name, 'kind': row['kind'] if row else '?', 'castable': False, 'notes': [], 'minutes': 0.0,
            'peak_rss_gb': 0.0, 'problems': []}
     committed, broken = read_sign_off(folder)
-    res['same'], res['worst'] = judgement(committed)
+    res['same'], res['worst'] = judgement(committed, build_digest(folder))
     if broken:
         res['problems'].append(broken)
     if not (folder / 'build.py').exists():
@@ -237,13 +277,20 @@ def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.L
     res['problems'] += got.get('reads', [])
     if m['killed']:
         res['problems'].append(f"killed: {m['killed']}")
+    elif got.get('error'):
+        res['problems'].append(got['error'])
     elif 'rerun' not in got:
-        res['problems'].append(got.get('error') or f"the build process exited {m['exit']} without a result")
-    else:
+        res['problems'].append(f"the build process exited {m['exit']} without a result")
+    if 'rerun' in got:
         rerun = got['rerun']
         res['castable'], res['notes'] = rerun['castable'], rerun['notes']
+        res.update(weight=rerun['weight'], lightweight=got.get('lightweight'),
+                   lightweight_reason=got.get('lightweight_reason'), machines=rerun['machines'],
+                   stone_plan=rerun['stone_plan'])
         if rerun['order_kind'] != ORDER_KIND[row['kind']]:
             res['problems'].append(f"order kind {rerun['order_kind']}, the set says {row['kind']}")
+        if rerun['bangle'] != (row['kind'] == 'bangle'):  # a bangle is measured inside, not by its builder's length
+            res['problems'].append(f"order.bangle is {rerun['bangle']}, the set says {row['kind']}")
         res['problems'] += [f'check: {f}' for f in rerun['failing']]
         if not broken:
             res['problems'] += [f'sign_off.json: {x}' for x in mismatches(committed, rerun)]
@@ -259,17 +306,67 @@ def pieces(folder: Path) -> list[Path]:
     return sorted(p for p in folder.glob('*') if p.is_dir() and not p.name.startswith(('.', '_')))
 
 
+def find_pieces(roots: list[Path], only: str) -> list[tuple[Path, str]]:
+    """(folder, 'repo' | 'outside git') of every piece asked for. Pieces of other people's designs are kept outside
+    this public repository; the table says which those are, never where they lie."""
+    found: dict[str, tuple[Path, str]] = {}
+    for root in roots:
+        if not root.is_dir():
+            raise SystemExit(f'--pieces: {root} is not a folder')
+        source = 'repo' if root.resolve() == PIECES.resolve() else 'outside git'
+        for folder in pieces(root):
+            if folder.name in found:
+                raise SystemExit(f'--pieces: {folder.name} is in two folders; which one is meant?')
+            found[folder.name] = (folder, source)
+    want = only.replace(',', ' ').split()
+    if missing := sorted(set(want) - set(found)):
+        raise SystemExit(f"--only: no piece folder for {', '.join(missing)}")
+    chosen = [found[n] for n in sorted(want or found)]
+    if not chosen:
+        raise SystemExit(f"no pieces under {', '.join(map(str, roots))}")
+    return chosen
+
+
+def exam_row(folder: Path, row: dict | None, out: Path) -> dict:
+    """exam_piece that never costs the other pieces their rows: the exam's own crash is this piece's problem."""
+    try:
+        return exam_piece(folder, row, out)
+    except Exception as e:  # noqa: BLE001 - reported in the table, traceback on stderr
+        traceback.print_exc()
+        return {'id': folder.name, 'kind': row['kind'] if row else '?', 'castable': False, 'notes': [], 'minutes': 0.0,
+                'same': 'not judged', 'worst': '', 'problems': [f'exam crashed: {type(e).__name__}: {e}'[:400]]}
+
+
+def grams(w: dict | None) -> str:
+    """cast / with stones; polished and to-melt are estimates (engine/bench/versions.py)."""
+    if not w:
+        return ''
+    return (f"{w['cast_g']:.2f} cast, {w['stones_g']:.2f} stones, {w['total_g']:.2f} total; "
+            f"~{w['polished_g']:.2f} polished, ~{w['melt_g'][0]:.1f}-{w['melt_g'][1]:.1f} to melt")
+
+
+def machine_answers(machines) -> str:
+    """bench/machines.py owns the shape; shown as it is until then 'not stated' says nobody asked."""
+    if not machines:
+        return 'not stated'
+    return machines if isinstance(machines, str) else json.dumps(machines, default=str)[:300]
+
+
 def table(results: list[dict], commit: str) -> str:
     def cell(x) -> str:
         return P.one_line(x).replace('|', '/') if x else ''
 
-    L = ['# Bench exam', '', f'**{sum(map(passes, results))} of {len(results)} pieces pass.** Commit {commit}.', '',
-         '| Piece | Kind | Pass | Castable | Notes | Minutes | Judged same piece | Worst difference | Problems |',
-         '|---|---|---|---|---|---|---|---|---|']
+    L = ['# Bench exam', '', f'**{sum(map(passes, results))} of {len(results)} pieces pass.** Commit {commit}.',
+         'Grams of gold in the ordered karat. "~" marks an estimate (sources in engine/bench/versions.py).', '',
+         '| Piece | From | Kind | Pass | Castable | Standard g | Lightweight g (or why not) | Machines | Stone plan | Notes | '
+         'Minutes | Judged same piece | Worst difference | Problems |',
+         '|' + '---|' * 14]
     for r in results:
-        L.append(f"| {r['id']} | {r['kind']} | {'yes' if passes(r) else 'no'} | {'yes' if r['castable'] else 'no'} | "
-                 f"{cell('; '.join(r['notes']))} | {r['minutes']} | {r['same']} | {cell(r['worst'])} | "
-                 f"{'<br>'.join(cell(p) for p in r['problems'])} |")
+        light = grams(r.get('lightweight')) or cell(r.get('lightweight_reason'))
+        L.append(f"| {r['id']} | {r.get('source', 'repo')} | {r['kind']} | {'yes' if passes(r) else 'no'} | {'yes' if r['castable'] else 'no'} | "
+                 f"{grams(r.get('weight'))} | {light} | {cell(machine_answers(r.get('machines')))} | "
+                 f"{cell(r.get('stone_plan') or 'not stated')} | {cell('; '.join(r['notes']))} | {r['minutes']} | "
+                 f"{r['same']} | {cell(r['worst'])} | {'<br>'.join(cell(p) for p in r['problems'])} |")
     return '\n'.join(L) + '\n'
 
 
@@ -278,26 +375,29 @@ def main(argv=None) -> int:
     if argv[:1] == ['_child']:
         return child(Path(argv[1]))
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--out', type=Path, required=True)
-    ap.add_argument('--pieces', type=Path, default=PIECES)
+    ap.add_argument('--out', type=Path)
+    ap.add_argument('--pieces', type=Path, action='append',
+                    help='a folder of pieces; repeat for a second one outside git (default: agent/pieces)')
     ap.add_argument('--set', type=Path, default=KNOWN)
     ap.add_argument('--only', default='')
+    ap.add_argument('--digest', metavar='ID', help="print the piece's build digest for judged.build")
     a = ap.parse_args(argv)
+    roots = a.pieces or [PIECES]
+    if a.digest:
+        (folder, _), = find_pieces(roots, a.digest)
+        if not (folder / 'build.py').exists():
+            raise SystemExit(f'--digest: {a.digest} has no build.py')
+        print(build_digest(folder))
+        return 0
+    if not a.out:
+        ap.error('--out is required')
     rows = {r['id']: r for r in P.load_set(a.set)}
-    folders = pieces(a.pieces)
-    if a.only:
-        want = a.only.replace(',', ' ').split()
-        missing = sorted(set(want) - {f.name for f in folders})
-        if missing:
-            raise SystemExit(f"--only: no piece folder for {', '.join(missing)}")
-        folders = [f for f in folders if f.name in want]
-    if not folders:
-        raise SystemExit(f'no pieces under {a.pieces}')
+    chosen = find_pieces(roots, a.only)
     a.out.mkdir(parents=True, exist_ok=True)
     nonce = f'{int(time.time())}-{os.getpid()}'
     results = []
-    for folder in folders:
-        res = exam_piece(folder, rows.get(folder.name), a.out / folder.name / nonce)
+    for folder, source in chosen:
+        res = exam_row(folder, rows.get(folder.name), a.out / folder.name / nonce) | {'source': source}
         results.append(res)
         print(f"{res['id']}: {'pass' if passes(res) else 'FAIL'} castable={res['castable']} "
               f"judged={res['same']} {res['minutes']} min | {'; '.join(res['problems'])[:200]}", flush=True)

@@ -2,7 +2,8 @@
 
     1. rebuild   build.py runs once more, alone, in the sandbox, from the photo; it leaves plain geometry and numbers
     2. order     metal, size and kind are the customer's, whatever the script says
-    3. standard  bench.checklist.sign_off on files written here, outside the agent's reach
+    3. standard  bench.versions on files written here, outside the agent's reach: the piece as built, and once it is
+                 accepted its lightweight version, each with its own files, checks and weight
     4. pictures  drawn here from those files' geometry
     5. judge     a jeweller who did not build it and sees only the photo, the pictures and the measurements
 
@@ -23,7 +24,7 @@ import numpy as np
 import trimesh
 
 import seats
-from bench import checklist, look
+from bench import checklist, look, versions
 from bench.camera import Camera
 from bench.piece import Piece
 from cad.bracelets import model
@@ -142,12 +143,11 @@ class Handover:
         if wrong:
             return no(*wrong)
         try:
-            rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones,
-                                     findings=piece.findings, assembly=piece.assembly)
+            rep = versions.standard(piece, out)
         except Exception as e:  # noqa: BLE001 - geometry no check can measure is a failed piece, not a failed job
             (out / 'error.txt').write_text(traceback.format_exc(), encoding='utf-8')
             return no(f'the standard could not be measured on this geometry: {type(e).__name__}: {e}')
-        measured = {k: rep[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm')}
+        measured = {k: rep[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight')}
         try:
             sheet, pictures = look.beside_photo(self.photo, piece, out / 'pictures')
         except ValueError as e:                              # poses that do not fit the castings
@@ -162,7 +162,10 @@ class Handover:
                       *(f'{d["element"]}: the photo shows {d["photo"]}; the build shows {d["build"]}'
                         for d in verdict['differences']), f'workmanship: {verdict["workmanship"]}',
                       verdict=verdict, **more)
-        return {'accepted': True, 'reasons': [], 'verdict': verdict, **more}
+        # the second version last, it takes minutes: the look is the same, so the judgement holds for it
+        light, why_not = versions.lightweight(piece, rep, out)
+        more['lightweight'] = {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None
+        return {'accepted': True, 'reasons': [], 'verdict': verdict, 'lightweight_reason': why_not, **more}
 
 
 def _count(stones) -> dict:
