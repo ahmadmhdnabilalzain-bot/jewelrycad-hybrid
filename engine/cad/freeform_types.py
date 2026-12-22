@@ -113,6 +113,8 @@ class Request:
     min_wall_mm: float = MIN_WALL_MM
     bodies: int = 1                # separate bodies the piece is made of (a pair of earrings: 2)
     karat: int = 18
+    framed: bool = False           # the sketch already stands in the canonical frame at the ordered size (the ring's
+    #                                hole on its axis at id_mm): it is placed as given, so places measured on it hold
 
     def __post_init__(self):
         if self.size_mm is None and self.finger_hole is None:

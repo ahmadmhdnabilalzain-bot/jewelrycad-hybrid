@@ -74,6 +74,8 @@ def place_sketch(sketch: trimesh.Trimesh, request: Request) -> tuple[trimesh.Tri
     if len(sketch.faces) < 4 or not np.isfinite(sketch.vertices).all() or sketch.extents.max() <= 0:
         raise FreeformError("place", request.part, f"the sketch has {len(sketch.faces)} faces and no usable extent")
     mesh = sketch.copy()
+    if request.framed:
+        return mesh, {"framed": True, "extents_mm": np.round(mesh.extents, 2).tolist()}
     hole = request.finger_hole
     mesh.apply_translation(-mesh.bounds.mean(axis=0))
     mesh.apply_scale((request.size_mm or NOMINAL_MM) / mesh.extents.max())
