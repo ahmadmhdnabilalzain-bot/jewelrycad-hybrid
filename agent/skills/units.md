@@ -1,0 +1,24 @@
+# Skill: many small repeated shapes (spikes, pyramids) rebuilt exactly on a rough form
+
+Tool: `bench.units` (its first page shows the run). Use it where a rough form carries dozens of small shapes and has them
+melted. `clay.crisp` sharpens what is already there; `units` throws the melted relief away and sets exact shapes in its
+place, so their number, rows and sizes are yours. Test: `python engine/test_bench_units.py`.
+
+1. **Fit the clay and mirror it** ([sculpting](sculpting.md)). Model at a step of 1/20 of the smallest unit or finer.
+2. **The skin they stand on**: `units.skin(clay, part, radius, sink)`. radius: about half a unit's width, so that the melted
+   relief is gone and the body's own curve is left. sink: down to the valley floors, 0.1 to 0.3 mm. part: a `Ball` or
+   `Box` round the whole field.
+3. **The units the photo shows**: click every tip, `units.from_photo(base, cam, tip_px, aspect=.6)`. Each tip is built
+   under its pixel. Give `height` (mm) where the photo lets you read it; without it, height is `aspect` x width.
+4. **The units it does not show**: `units.row(base, path_mm, first, last, fade=2)` along a path over the skin; widths
+   shrink evenly from `first` to `last`, the last `fade` sink away into the plain skin. Neighbouring rows: `shift=.5`.
+5. **Mirror**: `units.mirrored(base, units, plane)`. A unit on the plane is moved on to it, not doubled.
+6. **Cells**: `units.cells(base, units, sides=4)`: valley lines half way to the neighbours, shared by size. Where the photo
+   shows the valleys, click their corner points (`clay.pick`) and give `valleys_mm`.
+7. **Build**: `clay2, report = units.build(clay, base, cells)`, then `clay.finish(clay2, bore_mm)` as always. `edge`, `tip`:
+   rounding as polished (0.08). `hollow`: faces dished in, 0.03 to 0.08. `valley`: fillet between units (0.13, not less for
+   casting). It raises where the wall under the field is thinner than `leave`.
+
+Look at it (`clay.picture` or `look.render` from the photo's camera) before anything else, then `bench.crevices.close` and
+the sign-off. Numbers that hold: height 0.5 to 0.8 x width (steeper than 0.87 makes the valley between two faces a groove
+under 60 degrees, which the printers judge; over 1.2 is refused); a unit under 0.4 mm high is all rounding.

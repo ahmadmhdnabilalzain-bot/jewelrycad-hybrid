@@ -34,6 +34,8 @@ exact CAD, cut after `finish`.
    round forms come out faceted. Look at every tip afterwards. Then `smooth` the same part by 0.075 mm: real facets were
    polished, and an edge without that small round looks like a computer drew it. Spikes under 1 mm: `smooth` 0.1, no `crisp`.
 
+   Dozens of small spikes or pyramids in rows, melted beyond sharpening: rebuild them with `bench.units` ([page](units.md)).
+
    A line that belongs to a mirror pair is carved twice: `line` and `line.mirrored(plane)`.
 6. **Into the shank.** A plain generated shank wobbles: `morph` it into an exact band with no seam (a `Box` whose `soft` is
    the run-over, 2 mm). Or `trim` the clay's own shank off and `join` the exact one with a fillet. `finish` cuts the finger hole.
