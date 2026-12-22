@@ -16,8 +16,9 @@ The engine can build good simple rings, but **a "pass" does not yet prove that a
 | Package | State |
 |---|---|
 | H. Web app and payments | merged into the fix branch; reviewed independently, 60 browser and contract tests pass against stand-ins. Not proven: real Vercel, Stripe, GitHub dispatch and email. Open: free-text design changes need the engine side (G) |
-| A, B, C, F, I | being fixed |
-| D, E, G, J | waiting |
+| I. Launch gate, tools, workflows and CI | merged into the fix branch; reviewed independently in four rounds, all 19 tool test files pass. Not proven: no workflow has run on GitHub yet. Open: the missing paid meshes and a new sealed set (founder) |
+| A, B, C, F, G | being fixed |
+| D, E, J | waiting |
 
 ## Findings
 
