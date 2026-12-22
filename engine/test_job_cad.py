@@ -58,6 +58,23 @@ def test_a_crash_or_an_endless_build_is_a_named_failure():
                 isolate.sys.executable = python
 
 
+def test_no_sketch_needed_when_every_part_has_a_builder():
+    """The sketch service is down: a ring the exact CAD builds whole goes on from its reading, any other piece stops."""
+    import design_spec as D
+    readings = json.loads((ROOT / 'analysis' / 'understanding' / 'readings.json').read_text())['readings']
+    spec = {k: D.finalize(D.from_dict(json.loads(json.dumps(readings[k]['spec'])))) for k in ('ring021', 'rg158', 'gpd0006')}
+    assert job.designs_without_sketch(spec['ring021'], 17.32, '18k', 'cz')
+    assert not job.designs_without_sketch(spec['rg158'], 17.32, '18k', 'cz')    # crossover and swirl: no builder yet
+    assert not job.designs_without_sketch(spec['gpd0006'], None, '18k', 'cz') and not job.designs_without_sketch(None, 17, '18k', 'cz')
+    steps = job.Steps()
+    for alone in (True, False):
+        try:
+            got = steps.run('image_to_3d', job.step_image_to_3d, [], None, None, Path('.'), None, 0, required=not alone)
+            assert alone and got is None and steps.records[-1]['status'] == 'failed'
+        except RuntimeError:
+            assert not alone, 'a covered ring stopped for want of a sketch'
+
+
 def test_full_cad_never_falls_back():
     with tempfile.TemporaryDirectory() as tmp:
         try:
@@ -141,7 +158,6 @@ assert job.gem_material('diamond', 'pink') == 'pink_diamond'  # the stone ordere
 assert job.gem_material('sapphire', 'colourless') == 'white_sapphire' and job.gem_material('garnet', 'green') == 'tsavorite'
 assert job.gem_material('moissanite', None) == 'moissanite'
 assert job.gem_material('cz', 'blue') == 'sapphire'
-from types import SimpleNamespace as NS  # noqa: E402
 dd = {'stones': [{'group': 0}, {'group': 1}, {'group': None}]}
 job.colour_stones(dd, NS(stones=[NS(colour='pink'), NS(colour='colourless')]), 'cz')
 assert [s.get('material') for s in dd['stones']] == ['pink_cz', 'cubic_zirconia', None], dd
@@ -154,6 +170,18 @@ assert dd['stones'][0]['material'] == 'peach_cz', dd
 import render as _R  # noqa: E402
 assert _R.gem_key('peach_cz') == 'peach_cz'
 print('gem colours: OK')
+
+# the castings of an order are those its builder declared: a CAD pair of earrings is two, not a broken ring
+def declared(**reports):
+    st = job.Steps()
+    for name, rep in reports.items():
+        st.run(name, lambda rep=rep: (None, rep), required=False)
+    return job.cast_bodies(st)
+
+
+assert declared(cad_build={'cast_bodies': 2}) == 2 and declared(findings={'cast_bodies': 30}) == 30
+assert declared(cad_build={'stones': 1}) == declared() == 1
+print('declared castings: OK')
 
 # a doomed attempt never renders (#361: about 17 min a view in-session)
 assert job.attempt_failed([{'step': 'castability', 'verdict': 'fail'}]) == 'castability failed this attempt'

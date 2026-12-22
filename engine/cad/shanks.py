@@ -460,6 +460,16 @@ def flare_w(theta, w, head_w, start_deg, head_deg):
     return np.where(a < start_deg, w0 + (head_w - w0) * k, w)
 
 
+PULL_UP_DEG = 30.0  # a cathedral's shoulders leave the finger this far from the head (pairs/ring021)
+
+
+def pulled_up(theta, r_in, foot_deg, from_deg=PULL_UP_DEG):
+    """The bore line of a band whose shoulders are pulled up into a high head: from from_deg they leave the finger along
+    their tangents, straight up to the head's foot (foot_deg), an open arch beneath; under the foot the band is level."""
+    a = np.maximum(head_angle(np.asarray(theta, float)), foot_deg)
+    return np.asarray(r_in, float) / np.cos(np.radians(np.maximum(from_deg - a, 0.0)))
+
+
 def path_points(path):
     """A ring-frame path dict -> points in this library's frame (finger axis Z, head +Y), as cad.plan's sweep maps
     them: (r sin theta, r cos theta, -y)."""

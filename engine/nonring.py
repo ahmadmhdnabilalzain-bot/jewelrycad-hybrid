@@ -479,7 +479,8 @@ def pendant_bail(spec) -> str:
 
 
 def build(man: m3d.Manifold, spec, karat: int, rec=None):
-    """The category builder on the trimmed cast part → (metal manifold, bought list, report)."""
+    """The category builder on the trimmed cast part → (metal manifold, bought list, report, the AI form in that metal:
+    both earrings of a pair)."""
     import bracelet as B
     import earring as E
     import pendant as P
@@ -487,11 +488,11 @@ def build(man: m3d.Manifold, spec, karat: int, rec=None):
     if cat == 'earring':
         e = E.make_earring(man, finding=earring_finding(spec), karat=karat)
         metal = e.left + e.right
-        return metal, e.bought, {'builder': 'earring.make_earring', **e.dims, 'notes': e.notes}
+        return metal, e.bought, {'builder': 'earring.make_earring', **e.dims, 'notes': e.notes}, e.paired(man)
     if cat in ('pendant', 'necklace'):
         chain_mm = P.CHAIN_DEFAULT_MM if cat == 'pendant' else 457.2
         p = P.make_pendant(man, bail=pendant_bail(spec), chain_length=chain_mm, karat=karat)
-        return p.metal, p.bought, {'builder': 'pendant.make_pendant', **p.dims, 'notes': p.notes}
+        return p.metal, p.bought, {'builder': 'pendant.make_pendant', **p.dims, 'notes': p.notes}, man
     if cat == 'bracelet':
         bought = []
         t = finding_types(spec)
@@ -501,7 +502,7 @@ def build(man: m3d.Manifold, spec, karat: int, rec=None):
             bought.append(B.station_chain(float(max(bb[3] - bb[0], bb[5] - bb[2])), length))
         if 'clasp.lobster' in t:
             bought.append({'item': 'lobster clasp', 'spec': '10.25 mm', 'qty': 1})
-        return man, bought, {'builder': 'AI loop at the ordered size', 'bodies': len(man.decompose())}
+        return man, bought, {'builder': 'AI loop at the ordered size', 'bodies': len(man.decompose())}, man
     raise ValueError(f'no builder for category {cat!r}')
 
 
