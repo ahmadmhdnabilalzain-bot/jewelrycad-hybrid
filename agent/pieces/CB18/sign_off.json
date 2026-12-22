@@ -233,13 +233,28 @@
  "peak_memory_gb": 8.28,
  "judged": {
   "round": 4,
-  "same_piece": false,
-  "judges_saying_same": "1 of 3",
-  "worst_difference": "The top ring lining: the photo has a broad polished liner running down both sides into the clip walls; the model has a short thin crescent.",
-  "next": [
-   "Rope is coarser, sharper and more regular than the photo's soft fine twist, and depends on blackening.",
-   "Clip bars thin and pale; the central circles crowd less than in the photo."
+  "same_piece": true,
+  "yes": 3,
+  "of": 3,
+  "rule": "agent/JUDGE.md, bench.judging.tally; three fresh readers",
+  "main_elements_wrong": [],
+  "weak": [
+   "rope lines coarser and softer than the photo's",
+   "top ring lining reads thin",
+   "left earring centre knot a little more open",
+   "clip fitting seen in the gap is thinner"
   ],
   "by": "by hand, not the product's judge"
+ },
+ "rechecked": {
+  "on": "fca4d8e",
+  "version": "standard",
+  "castable": true,
+  "printers_yes": [
+   "solidscape_s300",
+   "mjp_2500w",
+   "flashforge_wj530"
+  ],
+  "casters_yes": 10
  }
 }
