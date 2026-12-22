@@ -1,7 +1,7 @@
 """Pendants: attach the right finding to a repaired AI (or designer) mesh; the chain is bought, never cast.
 
-Steps (GROUP_nonring §5): repair the mesh (engine/repair.py), find the attachment point at the top of the piece,
-build the finding from engine/findings.py, overlap it 0.3 into the piece and union with manifold3d, then run
+Steps (GROUP_nonring §5): repair the mesh (engine/repair.py), put the bail on with cad.pendant_hang (the seat under
+the balance line, the bridge over a notch, the proof that it is attached, open and hangs straight), then run
 the castability check (engine/castability.py) when it is available. The chain only appears on the spec sheet
 (CONVENTIONS §5 "Pendant chain length: not geometry; only the bail is sized"; default 18 in = 457.2 mm,
 vs_chain_length).
@@ -23,6 +23,7 @@ import trimesh
 
 import findings as F
 import seats as S
+from cad import pendant_hang as PH
 
 try:  # engine/repair.py (PR "engine/repair.py: raw Tripo mesh or dirty designer STL → watertight solid")
     import repair as R
@@ -49,16 +50,15 @@ def repaired(mesh: trimesh.Trimesh, floor: bool = False) -> tuple[m3d.Manifold, 
     return man, {"path": "already manifold (engine/repair.py not available)"}
 
 
-def attachment_point(man: m3d.Manifold, up=(0, 1, 0), band: float = 0.4) -> dict:
-    """Top of the piece along `up`: the centre of the vertices within `band` of the highest one, plus the back
-    (min Z) and front (max Z) of the piece at that height."""
+def attachment_point(man: m3d.Manifold) -> dict:
+    """Where a finding meets the piece (cad.pendant_hang.find_seat): the first metal on the vertical line through the
+    centre of mass, plus the back (min Z) and front (max Z) of the piece there. In a notch (heart, V) this is the
+    notch's floor; make_pendant bridges it."""
+    x, y, z = PH.find_seat(man, bridge=False).anchor
     v = np.asarray(man.to_mesh().vert_properties)[:, :3]
-    up = np.asarray(up, float) / np.linalg.norm(up)
-    h = v @ up
-    top = v[h >= h.max() - band]
-    near = v[h >= h.max() - 2.5]
-    return {"top": top.mean(axis=0), "height": float(h.max()), "z_back": float(near[:, 2].min()),
-            "z_front": float(near[:, 2].max()), "x_mid": float(top[:, 0].mean())}
+    near = v[v[:, 1] >= y - 2.5]
+    return {"top": np.array([x, y, z]), "height": float(y), "z_back": float(near[:, 2].min()),
+            "z_front": float(near[:, 2].max()), "x_mid": float(x)}
 
 
 def attach(man: m3d.Manifold, finding_man: m3d.Manifold, origin) -> m3d.Manifold:
@@ -80,51 +80,54 @@ def chain_note(length_mm: float = CHAIN_DEFAULT_MM, width_mm: float | None = Non
             + (f", ≤ {width_mm:.1f} mm wide" if width_mm else ""), "karat": karat, "qty": 1}
 
 
+def _flat_ring(man: m3d.Manifold, chain_width: float | None, karat: int) -> tuple[PH.Hung, list]:
+    """12#10010P: the flat ring on its two lugs, with the bought jump ring as findings.flat_ring_bail places it."""
+    flat, jr = F.flat_ring_bail(chain_width, karat)
+    seat = PH.find_seat(man, karat=karat)
+    placed = PH.stand(seat, PH.flat_ring_top(flat), PH.NO_STONES)
+    hung = PH.finish(seat, placed, "flat_ring", chain_width, karat)
+    by = placed.centre - [0, flat.dims["centre_y"], 0]
+    jr.solid = jr.manifold().translate(by.tolist())
+    return hung, [F.Finding(flat.name, flat.kind, True, {**flat.dims, **hung.dims}, hung.bail), jr]
+
+
+def _hang(man: m3d.Manifold, bail: str, chain_width: float | None, karat: int) -> tuple[PH.Hung, list]:
+    """The hung piece and its findings, the cast bail first."""
+    if bail == "flat_ring":
+        return _flat_ring(man, chain_width, karat)
+    if bail == "drop_eye":
+        eye_d, wire = F.RULES["drop_eye"]
+        hung = PH.hang(man, "jump_ring", chain_width=chain_width, karat=karat,
+                       inner_d=F.bail_opening(chain_width, eye_d), wire=wire)
+        ring_dims, line = hung.dims.pop("jump_ring"), dict(hung.bought[0])
+        ring = F.Finding("jump ring", "jump_ring", False, ring_dims, line.pop("solid"), bought=line)
+        return hung, [F.Finding("drop eye", "drop_eye", True, hung.dims, hung.bail), ring]
+    hung = PH.hang(man, bail, chain_width=chain_width, karat=karat)
+    return hung, [F.Finding(f"{bail} bail", f"{bail}_bail", True, hung.dims, hung.bail)]
+
+
 def make_pendant(mesh, bail: str = "drop_eye", chain_width: float | None = None, chain_length: float = CHAIN_DEFAULT_MM,
                  karat: int = 18, repair: bool = True) -> Pendant:
     """bail: 'rabbit_ear' (GPD-0006, behind a stone head), 'flat_ring' (12#10010P, + bought jump ring),
     'drop_eye' (KOCANLı / 122: an eye in the face plane, + bought jump ring), 'hidden' (tube behind the head),
-    'none' (the piece already has its eyes; only the chain is listed)."""
+    'none' (the piece already has its eyes; only the chain is listed). A bail that cannot be attached raises."""
+    if bail not in ("rabbit_ear", "flat_ring", "drop_eye", "hidden", "none"):
+        raise ValueError(f"unknown bail {bail!r}")
     if isinstance(mesh, m3d.Manifold):
         man, rep = mesh, {"path": "manifold input"}
     else:
         man, rep = repaired(mesh) if repair else (S.trimesh_to_manifold(mesh), {})
-    ap = attachment_point(man)
-    x, y, zb, zf = ap["x_mid"], ap["height"], ap["z_back"], ap["z_front"]
-    zm = (zb + zf) / 2
-    found, bought, notes = [], [], []
-    if bail == "rabbit_ear":
-        f = F.rabbit_ear_bail(chain_width, karat)
-        # block behind the head, 2 mm below the top; the ears rise above it (GPD-0006: 4.0 above the head)
-        man = attach(man, f.manifold(), (x, y - 2.0 - EMBED, zb + EMBED))
-        found.append(f)
-    elif bail == "hidden":
-        f = F.hidden_bail(chain_width, karat)
-        man = attach(man, f.manifold(), (x, y - f.dims["od"] / 2 - 1.0, zb + EMBED))
-        found.append(f)
-    elif bail == "flat_ring":
-        flat, jr = F.flat_ring_bail(chain_width, karat)
-        man = attach(man, flat.manifold(), (x, y - EMBED, zm))
-        jr.solid = jr.manifold().translate([x, y - EMBED, zm])
-        found += [flat, jr]
-        bought.append(jr.bought)
-    elif bail == "drop_eye":
-        idd = F.bail_opening(chain_width, F.RULES["drop_eye"][0])
-        f = F.drop_eye(idd, karat=karat)
-        man = attach(man, f.manifold(), (x, y - EMBED, zm))
-        jr = F.jump_ring(max(1.0, idd), F.RULES["jump_ring_wire"], karat, axis="X")
-        jr.solid = jr.manifold().translate([x, y - EMBED + f.dims["id"] / 2 + f.dims["wire"] + jr.dims["od"] / 2 - jr.dims["wire"], zm])
-        found += [f, jr]
-        bought.append(jr.bought)
-    elif bail != "none":
-        raise ValueError(f"unknown bail {bail!r}")
-    bought.append(chain_note(chain_length, chain_width, karat))
+    dims, found, notes = {"bail": bail}, [], []
+    if bail != "none":
+        hung, found = _hang(man, bail, chain_width, karat)
+        man, notes = hung.metal, hung.report
+        dims |= {"attachment": hung.dims["anchor"], "tilt_deg": hung.tilt_deg}
+    bought = [f.bought for f in found if not f.cast] + [chain_note(chain_length, chain_width, karat)]
     pieces = man.decompose()
     if len(pieces) > 1:
-        notes.append(f"{len(pieces)} separate bodies after attaching the bail (kept as separate cast parts)")
-    dims = {"bail": bail, "attachment": [round(float(v), 3) for v in ap["top"]],
-            "volume_mm3": round(man.volume(), 2), "weight_g": F.weight_g(man.volume(), karat), "karat": karat,
-            "bodies": len(pieces)}
+        notes.append(f"{len(pieces)} separate bodies in the piece (kept as separate cast parts)")
+    dims |= {"volume_mm3": round(man.volume(), 2), "weight_g": F.weight_g(man.volume(), karat), "karat": karat,
+             "bodies": len(pieces)}
     for f in found:
         dims[f.kind] = f.dims
     return Pendant(man, found, bought, dims, notes, rep)

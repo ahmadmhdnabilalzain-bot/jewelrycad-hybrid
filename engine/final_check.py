@@ -48,6 +48,7 @@ import trimesh
 ENGINE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ENGINE))
 
+import bracelet as BR  # noqa: E402
 import castability as CA  # noqa: E402
 import export as E  # noqa: E402
 import factory_notes as FN  # noqa: E402
@@ -59,6 +60,8 @@ PASS, WARN, FAIL = 'pass', 'warn', 'fail'
 GROUPS = ('watertight', 'ring_id', 'castability', 'weight', 'stone_seats')
 
 ID_TOL_MM = 0.05            # PLAN §2 step 7: ring size +-0.05 mm
+LENGTH_TOL_MM = math.pi * 0.5  # a bracelet's length or a bangle's inside: cad.bracelets.check.SIZE_TOL on a diameter
+BANGLE_SECTORS = 360  # directions the inside of a bangle is measured in
 OVERLAP_MM3 = 0.02          # two rays' worth of doubled metal: above the lattice's own noise (0 on a clean solid)
 VOLUME_REL = 0.002          # STL against 3DM: the same mesh written twice (float32 in the STL)
 BBOX_MM = 0.01
@@ -102,6 +105,9 @@ class Expected:
     open_shank: bool = False
     cast_in_place: bool | None = None            # stones cast with the metal; None = as the manifest marks them
     scale: float = 1.0                           # shrink factor written into the STL
+    bangle: bool = False                         # a rigid bracelet: its inside size is measured on the metal
+    length_mm: float | None = None               # a bracelet's ordered length; a bangle's: around the hand
+    built_length_mm: float | None = None         # the builder's measured length of a flexible bracelet, clasp included
 
 
 @dataclass
@@ -388,6 +394,45 @@ def _ring_size(band: Band, expected: Expected) -> Result:
                   '', f'inner diameter {err:+.3f} mm off')
 
 
+def inside_perimeter(metal: trimesh.Trimesh) -> float | None:
+    """Around the inside of a bangle: an ellipse fitted to the metal nearest its centre, seen along its width (the
+    thinnest principal axis), so a cuff's opening and a hinge do not shorten it. None: not a loop."""
+    p = np.asarray(metal.vertices) - metal.bounds.mean(axis=0)
+    axes = np.linalg.eigh(np.cov(p.T))[1]  # ascending spread: axes[:, 0] is the width
+    q = p @ axes[:, [2, 1]]
+    q -= (q.min(axis=0) + q.max(axis=0)) / 2
+    radius = np.hypot(q[:, 0], q[:, 1])
+    sector = ((np.arctan2(q[:, 1], q[:, 0]) + math.pi) / (2 * math.pi) * BANGLE_SECTORS).astype(int) % BANGLE_SECTORS
+    order = np.lexsort((radius, sector))
+    inner = q[order[np.unique(sector[order], return_index=True)[1]]]
+    if len(inner) < BANGLE_SECTORS / 2:
+        return None
+    x, y = inner[:, 0], inner[:, 1]
+    A, C, D, E_ = np.linalg.lstsq(np.c_[x * x, y * y, x, y], np.ones(len(x)), rcond=None)[0]
+    if A <= 0 or C <= 0:
+        return None
+    k = 1 + D * D / (4 * A) + E_ * E_ / (4 * C)
+    return float(BR.ellipse_perimeter(math.sqrt(k / A), math.sqrt(k / C)))
+
+
+def check_bracelet_size(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
+    """A bangle goes round the ordered hand; a flexible bracelet is the ordered length."""
+    name = 'bangle.inside' if expected.bangle else 'bracelet.length'
+    if expected.length_mm is None:  # ordered by the wrist, or not at all: nothing to hold the metal to
+        return [Result(name, 'ring_id', WARN, reason='the order has no length: check the size at the bench')]
+    got = inside_perimeter(metal) if expected.bangle else expected.built_length_mm
+    if got is None and expected.bangle:
+        return [not_measured(name, 'ring_id', 'the metal is not a loop')]
+    if got is None:  # the mesh path's station piece: its length is the bought chain the bench cuts
+        return [Result(name, 'ring_id', WARN, None, expected.length_mm, 'mm', 'the order', '',
+                       'no builder measured the length: check it at the bench')]
+    err = got - expected.length_mm
+    source = f'the order, +-{LENGTH_TOL_MM:.1f} mm' + ('' if expected.bangle else '; measured by the builder (bought '
+                                                    'clasp and chain are not in the files)')
+    return [Result(name, 'ring_id', PASS if abs(err) <= LENGTH_TOL_MM else FAIL, got, expected.length_mm, 'mm', source,
+                   '', f'{err:+.2f} mm off')]
+
+
 def _band_section(band: Band, expected: Expected) -> list[Result]:
     t, w = band.per_angle, band.width
     gap = t <= 0
@@ -560,6 +605,8 @@ def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) 
         out.append(not_measured('ring.size', 'ring_id', 'the kind of piece is unknown'))
     elif expected.category == 'ring':
         out += check_band(metal, expected)
+    elif expected.category == 'bracelet':
+        out += check_bracelet_size(metal, expected)
     out += check_weight(float(Shells.of(metal).volume.sum()), expected)
     return out + check_stones(metal, stones, expected.stones)
 

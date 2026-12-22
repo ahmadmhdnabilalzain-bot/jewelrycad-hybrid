@@ -26,6 +26,8 @@ class Builder:
     design: str           # "module:function", imported when used (the modules import this one)
     build: str
     on_finger: bool       # sized by an inner diameter, finger along Y, head at +Z: the ring-only rules apply
+    sized_by_order: bool = False  # design takes order={'length_mm'|'wrist_mm': mm}: the ordered length or hand size
+    needs_sketch: bool = True     # False: designed from the reading alone, so the job buys no 3D sketch
 
     def designer(self) -> Callable:
         return _function(self.design)
@@ -36,6 +38,9 @@ class Builder:
 
 BUILDERS = {
     "ring": Builder("cad.intent:ring_intent", "cad.plan:build_ring", on_finger=True),
+    "pendant": Builder("cad.pendant_intent:design", "cad.pendant_build:build", on_finger=False),
+    "bracelet": Builder("cad.bracelets.planner:design", "cad.bracelets.planner:build", on_finger=False,
+                        sized_by_order=True, needs_sketch=False),
 }
 
 

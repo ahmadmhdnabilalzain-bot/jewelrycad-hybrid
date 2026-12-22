@@ -9,6 +9,8 @@ DesignSpec's stone groups. This module builds the seats there, with the engine's
   ratio, cone angle, cast in place or set after);
 - **single round stones** (a centre, round eyes) → `seats.seat_only` at the dome's apex, normal to the
   surface;
+- **the main stone** of a pendant, necklace, earring or bracelet → `main_stones` finds it where that kind of piece
+  carries it (MAIN_STONE_SIDE); a ring's stands at the top of its head (job.head_apex);
 - **fancy and cabochon singles** (marquise/pear eyes, a cabochon nose) → the gem is placed on its dome for
   the 3DM and the spec sheet; the setter cuts a fancy seat (stone_policy: seats are cut for rounds only).
 
@@ -32,6 +34,7 @@ import numpy as np
 import trimesh
 from scipy.spatial import cKDTree
 
+import design_spec
 import seat_rules
 import seats
 import stone_policy as S
@@ -165,7 +168,7 @@ def prehollow(mesh, det, spec, karat: int, d: float, skin: float):
     open back channel, rails): a wall of seat depth + skin + PREHOLLOW['wall_over'] stays under every visible
     face, so each seat's cavity opens into the channel. Returns (mesh, det, report) or None."""
     import lighten as LG
-    if ring_bore(mesh) is not None:
+    if ring_bore(mesh, category_of(spec)) is not None:
         return None
     back = _pose_back(det)
     sd = sp.SURFACE_RULES["seat_depth_ratio_ai"] * d
@@ -180,14 +183,12 @@ def prehollow(mesh, det, spec, karat: int, d: float, skin: float):
     return new, _remap_fields(det, mesh, new), rep
 
 
-def hidden_exit(mesh, det=None):
-    """f(points) -> bool: where a cavity under the pavé may open. A ring: on the finger side (within the bore
-    radius + 1.5 mm of its axis). Other pieces: the back, the far 45 % of the piece from the photo's camera.
-    Never the visible far side of a sculpted figure. None when neither is known."""
+def hidden_exit(mesh, bore, det=None):
+    """f(points) -> bool: where a cavity under the pavé may open. A ring (`bore`: ring_bore): on the finger side
+    (within the bore radius + 1.5 mm of its axis). Other pieces: the back, the far 45 % of the piece from the photo's
+    camera. Never the visible far side of a sculpted figure. None when neither is known."""
     import judge
-    pts = mesh.sample(60000, seed=0)
-    bore = judge.find_bore(pts)
-    if bore is not None and 3.5 <= bore["radius"] <= 13.0:  # nominal-scale AI rings read 4.5–9
+    if bore is not None:
         z = np.asarray(bore["axis"], float) / np.linalg.norm(bore["axis"])
         c, r = np.asarray(bore["center"], float), float(bore["radius"])
 
@@ -198,8 +199,7 @@ def hidden_exit(mesh, det=None):
     pose = ((getattr(det, "report", None) or {}).get("label") or {}).get("pose") if det is not None else None
     if pose:
         v = judge.view_rotation(pose["azim"], pose["elev"], pose.get("roll", 0.0))[2]  # towards the camera
-        depth = pts @ v
-        cut = np.percentile(depth, 45)
+        cut = np.percentile(mesh.sample(60000, seed=0) @ v, 45)
         return lambda p: np.asarray(p) @ v <= cut
     return None
 
@@ -207,11 +207,31 @@ def hidden_exit(mesh, det=None):
 DRAIN_R = 0.35
 
 
-def ring_bore(mesh):
-    """The finger hole of a ring-like AI mesh (judge.find_bore), or None."""
+FINGER_HOLE_R = (3.5, 13.0)  # mm, a finger hole's radius: nominal-scale AI rings read 4.5–9
+
+
+def category_of(spec) -> str | None:
+    """The reading's category (design_spec.CATEGORIES), None without a reading."""
+    if spec is None:
+        return None
+    if spec.piece.category not in design_spec.CATEGORIES:
+        raise ValueError(f"seats: unknown category {spec.piece.category!r}, one of {design_spec.CATEGORIES}")
+    return spec.piece.category
+
+
+def ring_bore(mesh, category: str | None):
+    """The finger hole of a ring's AI mesh (judge.find_bore), or None. Only a ring has one: the same hole in a pendant,
+    an earring or a bracelet is part of the design. Without a category such a hole cannot be told: an error."""
+    if category not in (None, "ring"):
+        return None
     import judge
     bore = judge.find_bore(mesh.sample(60000, seed=0))
-    return bore if bore is not None and 3.5 <= bore["radius"] <= 13.0 else None
+    if bore is None or not FINGER_HOLE_R[0] <= bore["radius"] <= FINGER_HOLE_R[1]:
+        return None
+    if category is None:
+        raise ValueError(f"seats: the form has a hole of radius {bore['radius']:.1f} mm and no reading says whether it "
+                         "is a ring's finger hole: pass the design's spec")
+    return bore
 
 
 def _tube_exit(mesh, start, dirn, seam: float = 0.2):
@@ -409,6 +429,9 @@ TABLE_BOW = 0.10    # ... within this x the stone's width, a cabochon's dome inc
 FOOT_REACH = 0.15   # x the width outside the outline, where the metal beside a stone lies lower ...
 FOOT_DROP = 0.08    # ... by this x the width (half a crown's height) ...
 FOOT_SHARE = 0.6    # ... on this share of the way round: claws and neighbours take the rest
+BODY_REACH = 0.85   # of the outline: inside it the stone itself is there, no lower than ...
+BODY_DROP = 0.3     # ... this x the width under its top (a crown falls 0.16 to the girdle) ...
+BODY_SHARE = 0.85   # ... nearly all the way round: a plate's edge or a wire is flat too, but narrower than the stone
 
 
 def _around(section, n: int = 48) -> np.ndarray:
@@ -420,10 +443,11 @@ def _around(section, n: int = 48) -> np.ndarray:
     return np.c_[np.interp(at, s, p[:, 0]), np.interp(at, s, p[:, 1])]
 
 
-def not_a_stone(mesh, shape: str, L: float, W: float, frame) -> str | None:
-    """Why the bump under `frame` (origin: its top, z out of the metal, x its long axis) is no stone of that size, or
-    None. seat_detect names every bump of about the right width: a band's sharp edge too, and a seat there is a hole
-    in plain metal."""
+def stone_likeness(mesh, shape: str, L: float, W: float, frame,
+                   holder: float = 0.0) -> tuple[float, float, float]:
+    """(how far the top under `frame` bows, mm; the share of the way round on which there is a body as wide as the
+    stone, and on which the metal falls away beside it).
+    frame: origin its top, z out of the metal, x its long axis. holder: the width of the wall round the stone."""
     near = np.linalg.norm(mesh.triangles_center - frame[:3, 3], axis=1) < max(L, W) + mesh.edges_unique_length.max()
     local = mesh.submesh([np.flatnonzero(near)], append=True)
     local.apply_transform(np.linalg.inv(frame))
@@ -433,7 +457,8 @@ def not_a_stone(mesh, shape: str, L: float, W: float, frame) -> str | None:
         o = np.c_[xy, np.full(len(xy), W)]
         hit, ray, _ = local.ray.intersects_location(o, np.tile([0.0, 0.0, -1.0], (len(o), 1)), multiple_hits=True)
         z = np.full(len(xy), -W)
-        np.maximum.at(z, ray, hit[:, 2])
+        if len(hit):
+            np.maximum.at(z, ray, hit[:, 2])
         return z
 
     rim = _around(seats._stone_section(shape, L, W))
@@ -441,10 +466,19 @@ def not_a_stone(mesh, shape: str, L: float, W: float, frame) -> str | None:
     z = heights(inner)
     plane = np.linalg.lstsq(np.c_[inner, np.ones(len(inner))], z, rcond=None)[0]
     bow = np.ptp(z - np.c_[inner, np.ones(len(inner))] @ plane)
+    foot = _around(seats._stone_section(shape, L, W, FOOT_REACH * W + holder))
+
+    def drop(xy):
+        return np.c_[xy, np.ones(len(xy))] @ plane - heights(xy)
+    return bow, float((drop(rim * BODY_REACH) < BODY_DROP * W).mean()), float((drop(foot) > FOOT_DROP * W).mean())
+
+
+def not_a_stone(mesh, shape: str, L: float, W: float, frame) -> str | None:
+    """Why the bump under `frame` (see stone_likeness) is no stone of that size, or None. seat_detect names every bump
+    of about the right width: a band's sharp edge too, and a seat there is a hole in plain metal."""
+    bow, _body, share = stone_likeness(mesh, shape, L, W, frame)
     if bow > TABLE_BOW * W:
         return f"the bump there is an edge or a ridge, not a stone (its top bows {bow:.2f} mm)"
-    foot = _around(seats._stone_section(shape, L, W, FOOT_REACH * W))
-    share = float((np.c_[foot, np.ones(len(foot))] @ plane - heights(foot) > FOOT_DROP * W).mean())
     if share < FOOT_SHARE:
         return f"no stone stands out of the metal there (it falls away on {share:.0%} of the way round)"
     return None
@@ -546,6 +580,217 @@ def single_settings(mesh, solid, det, group, stone_type, karat, taken=(), bore=N
         if not why:
             break
     return best
+
+
+# --- the main stone of a piece that is no ring --------------------------------------------------------
+
+def _on_the_face(p, n, centre):
+    """The front or the back: the piece hangs along Y with its face in XY (nonring.face_frame), and which of its two
+    sides the photo shows is not known there."""
+    return np.abs(n[:, 2]) > FACING
+
+
+def _on_any_side(p, n, centre):
+    """A stud or drop carries it on its face, a hoop on the outside of its loop."""
+    return np.ones(len(p), bool)
+
+
+def _outside_the_loop(p, n, centre):
+    """The outside of the loop round the arm axis Y (nonring.cast_part), never the wrist side or an edge."""
+    out = (p - centre) * [1.0, 0.0, 1.0]
+    return (np.einsum("ij,ij->i", n, out) > 0) & (np.abs(n[:, 1]) < FACING)
+
+
+FACING = 0.7  # cos 45 deg: a stone's axis nearer to a direction than that faces it
+MAIN_STONE_SIDE = {"pendant": _on_the_face, "necklace": _on_the_face, "earring": _on_any_side,
+                   "bracelet": _outside_the_loop}  # a ring's is at the head's top: job.head_apex
+LOCATE_FIT = (1.0, 0.9, 1.1, 0.8, 1.2)  # the form's stone is looked for at these fractions of the read size
+
+
+@dataclass
+class Place:
+    """Where a form carries a stone."""
+    top: np.ndarray     # the middle of its table
+    normal: np.ndarray  # out of the metal
+    long: np.ndarray    # the direction of its length
+
+
+def _table_seeds(mesh, side, centre, L: float, W: float, holder: float) -> np.ndarray:
+    """Points of the surface with a nearly flat top of the stone's width round them and lower metal beyond it: a quick
+    sieve before stone_likeness, about one point a stone."""
+    step = W / 10
+    P, fid = trimesh.sample.sample_surface(mesh, int(mesh.area / step ** 2), seed=0)
+    N = mesh.face_normals[fid]
+    tree, taken = cKDTree(P), np.zeros(len(P), bool)
+    foot = W / 2 + holder
+    lower = 0.7 * FOOT_SHARE * W / L  # less than the final share: a seed is off the middle, and a long stone passes its ring
+    found = []
+    for i in np.flatnonzero(side(P, N, centre)):
+        if taken[i]:
+            continue
+        taken[tree.query_ball_point(P[i], W / 6)] = True
+        q = tree.query_ball_point(P[i], foot + 0.35 * W)
+        d, faces_out = P[q] - P[i], N[q] @ N[i] > 0
+        h = d @ N[i]
+        flat = np.linalg.norm(d - np.outer(h, N[i]), axis=1)
+        table = h[(flat < 0.3 * W) & faces_out]
+        if len(table) < 5 or np.ptp(table) > 2 * TABLE_BOW * W:
+            continue
+        ring = flat > foot + 0.1 * W
+        x, y = seats.frame_at(P[i], N[i])[:3, :2].T
+        sector = ((np.arctan2(d @ y, d @ x) / (2 * np.pi) + 0.5) * 12).astype(int) % 12
+
+        def highest(where):
+            high = np.full(12, -np.inf)
+            np.maximum.at(high, sector[where], h[where])
+            return high
+        if (highest((flat > 0.2 * W) & (flat < 0.4 * W)) < -BODY_DROP * W).sum() > 2:
+            continue
+        share = float((highest(ring) < -FOOT_DROP * W / 2).mean())
+        if share >= lower:
+            found.append((-share, np.ptp(table), i))
+    kept = []
+    for _share, _bow, i in sorted(found):
+        if all(np.linalg.norm(P[i] - P[k]) > W / 2 for k in kept):
+            kept.append(i)
+    return np.column_stack([P[kept], N[kept]]) if kept else np.zeros((0, 6))
+
+
+def _settle(mesh, point, normal, shape: str, L: float, W: float) -> Place:
+    """The place of the stone whose table `point` lies on: moved to the table's middle, its axis the table's own."""
+    import seat_detect
+    reach = np.linalg.norm(mesh.triangles_center - point, axis=1) < 2 * max(L, W) + mesh.edges_unique_length.max()
+    local = mesh.submesh([np.flatnonzero(reach)], append=True).subdivide_to_size(W / 6, max_iter=20)
+    for _ in range(3):
+        top, long = dome_frame(local, seat_detect.Dome(point, normal, W, 0.0), shape, L, W)
+        d = local.triangles_center - top
+        on = (np.linalg.norm(d, axis=1) < 0.3 * W) & (local.face_normals @ normal > 0.9)
+        if on.any():
+            normal = (local.face_normals[on] * local.area_faces[on, None]).sum(0)
+            normal /= np.linalg.norm(normal)
+        point = top
+    return Place(top, normal, long)
+
+
+SQUARE_CUTS = ("princess", "radiant", "cushion")
+
+
+def _turned(mesh, place: Place, shape: str, L: float, W: float, holder: float) -> Place:
+    """The place turned the way its cut lies there, in steps of 45 deg: the table of a cut as long as it is wide does
+    not tell its direction (dome_frame). A square lies along the way its table is narrowest, a heart as its outline
+    fits the form best."""
+    if L > 1.02 * W or shape not in (*SQUARE_CUTS, "heart"):
+        return place
+    n, top = place.normal, place.top
+    ways = [math.cos(a) * place.long + math.sin(a) * np.cross(n, place.long)
+            for a in np.arange(2 if shape in SQUARE_CUTS else 8) * math.pi / 4]
+    if shape == "heart":
+        def fit(way):
+            _bow, body, share = stone_likeness(mesh, shape, L, W, seats.frame_at(top, n, way), holder)
+            return body + share
+        return Place(top, n, max(ways, key=fit))
+    d = mesh.triangles_center - top
+    table = d[(np.linalg.norm(d, axis=1) < 0.75 * W) & (np.abs(d @ n) < TABLE_BAND * seats.crown_height(W))
+              & (mesh.face_normals @ n > 0.9)]
+    if not len(table):  # a bump that _main_stone turns down: it has no table at all
+        return place
+    return Place(top, n, min(ways, key=lambda way: round(np.percentile(np.abs(table @ way), 99), 2)))
+
+
+def _rank(at, side) -> float:
+    """Among stones of one size the main stone (lowest first): the furthest out on a loop, else nearest the middle of
+    the piece's face."""
+    return -float(np.hypot(at[0], at[2])) if side is _outside_the_loop else float(np.hypot(at[0], at[1]))
+
+
+def _main_stone(mesh, side, shape: str, L: float, W: float, holder: float) -> Place | None:
+    """The place on one piece where a stone of about this size stands (the nearest size first, then _rank)."""
+    centre = mesh.bounding_box.centroid
+    for f in LOCATE_FIT:
+        found = []
+        for seed in _table_seeds(mesh, side, centre, f * L, f * W, holder):
+            place = _settle(mesh, seed[:3], seed[3:], shape, f * L, f * W)
+            if not side(place.top[None], place.normal[None], centre)[0]:
+                continue
+            place = _turned(mesh, place, shape, f * L, f * W, holder)
+            bow, body, share = stone_likeness(mesh, shape, f * L, f * W,
+                                              seats.frame_at(place.top, place.normal, place.long), holder)
+            if bow > TABLE_BOW * f * W or body < BODY_SHARE or share < FOOT_SHARE:
+                continue
+            found.append((bow, place))
+        if found:
+            main = min((place for _, place in found), key=lambda p: _rank(p.top - centre, side))
+            # the same stone met twice, once off its middle: the flatter table
+            same = [(bow, place) for bow, place in found if np.linalg.norm(place.top - main.top) < f * W]
+            return min(same, key=lambda x: x[0])[1]
+    return None
+
+
+def _pieces(mesh, category: str) -> list:
+    """The pair of earrings one by one (earring.make_earring lays them side by side along X), else the piece."""
+    middle = mesh.bounds[:, 0].mean()
+    lo, hi = mesh.triangles[:, :, 0].min(1), mesh.triangles[:, :, 0].max(1)
+    if category != "earring" or ((lo <= middle) & (hi >= middle)).any():
+        return [mesh]
+    return [mesh.submesh([np.flatnonzero(half)], append=True) for half in (hi < middle, lo > middle)]
+
+
+def main_stones(mesh, category: str, shape: str, L: float, W: float, setting: str | None = None,
+                karat: int = 18) -> tuple[list[Place], str | None]:
+    """Where a pendant, necklace, earring or bracelet carries its main stone, one place on each earring of a pair, or
+    ([], why it was not found). A ring's is at the top of its head (job.head_apex)."""
+    if category not in MAIN_STONE_SIDE:
+        raise ValueError(f"main stone: no place known for a {category!r}, only for {tuple(MAIN_STONE_SIDE)}")
+    outline = shape if shape in seats.SEATED_SHAPES else "round"  # located all the same; the seat says it is unknown
+    holder = seat_rules.bezel_walls(W, karat)[0] if setting == "bezel" else 0.0
+    pieces = _pieces(mesh, category)
+    places = [_main_stone(p, MAIN_STONE_SIDE[category], outline, L, W, holder) for p in pieces]
+    if None in places:
+        which = f" on {places.count(None)} of the {len(pieces)} earrings" if len(pieces) > 1 else ""
+        return [], f"no {shape} stone of about {L:g} x {W:g} mm stands out of the {category}{which}"
+    return places, None
+
+
+def seat_alike(metal, places, shape: str, size, rules: dict, karat: int):
+    """The same seat at further places (the other earring of a pair): (metal, one settings list per stone seated,
+    reasons a place was not)."""
+    L, W = size
+    kw = rules["seats_kwargs"]["seat_only"]
+    level = seats.table_level(shape, W, kw.get("pavilion_deg", seats.GEM["pavilion_deg"]),
+                              kw.get("crown_deg", seats.GEM["crown_deg"]))
+    solid, done, why = seats.trimesh_to_manifold(metal), [], []
+    for p in places:
+        sets, reason = fit_single(solid, shape, L, W, seats.frame_at(p.top - p.normal * level, p.normal, p.long), rules,
+                                  karat)
+        if reason:
+            why.append(reason)
+            continue
+        sets[-1].meta["policy"] = rules
+        done.append(sets)
+        solid = seats.apply_settings(solid, sets)
+    return (seats.manifold_to_trimesh(solid) if done else metal), done, why
+
+
+def with_main_stone(mesh, det, spec, karat: int):
+    """det with the single centre stone of a piece that is no ring moved from the largest bump to where main_stones
+    finds it. The centre of a ring, or without a reading, stays where the detection saw it."""
+    category = category_of(spec)
+    centres = [g for g in det.groups if g.get("role") == "centre" and int(g.get("count") or 1) == 1
+               and g.get("found") == "domes" and g.get("width_mm")]
+    if category in (None, "ring") or not centres:
+        return det
+    import copy
+    import recommend
+    import seat_detect
+    out = copy.copy(det)
+    out.domes, out.groups = list(det.domes), [dict(g) for g in det.groups]
+    for g in (g for g in out.groups if any(g["group"] == c["group"] for c in centres)):
+        shape, W = g.get("shape") or "round", float(g["width_mm"])
+        L = float(recommend.snap_stone(shape, W)["length"]) if shape in seats.SEATED_SHAPES else W
+        places, g["not_located"] = main_stones(mesh, category, shape, L, W, g.get("setting"), karat)
+        g["domes"] = list(range(len(out.domes), len(out.domes) + len(places)))
+        out.domes += [seat_detect.Dome(p.top, p.normal, W, 0.0) for p in places]
+    return out
 
 
 def _girdle_overlaps(st) -> int:
@@ -1039,8 +1284,9 @@ def _bare_fields(skipped, settings) -> list[str]:
 
 
 def _single_row(group, seated, r, size, why) -> dict:
-    asked = int(group.get("count") or 1)
+    asked = max(int(group.get("count") or 1), len(group.get("domes") or []))  # a pair carries the reading's stone twice
     n = len(seated)
+    why = [*why, group["not_located"]] if group.get("not_located") else why
     missing = asked - n - len(why)
     if missing > 0:
         why = [*why, f"{missing} not located on the form"]
@@ -1060,6 +1306,7 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
     Every row says how many seats were cut (`seats_cut`) and why the others were not."""
     t0 = time.time()
     settings, rows = [], []
+    det = with_main_stone(mesh, det, spec, karat)
     photo_mm = photo_mm or {}
     hollow = None
     pave_d = [g["width_mm"] for g in det.groups if g.get("found") == "pave_fields" and g.get("width_mm")]
@@ -1072,8 +1319,8 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
             if ph:
                 mesh, det = ph[0], ph[1]
                 hollow["applied"] = True
-    exit_ok = hidden_exit(mesh, det)
-    bore = ring_bore(mesh)
+    bore = ring_bore(mesh, category_of(spec))
+    exit_ok = hidden_exit(mesh, bore, det)
     solid, regions = working_solid(mesh), Regions(mesh)
     man, taken = seats.trimesh_to_manifold(solid), list(taken)
     singles = {}  # first: the pavé is laid round them
@@ -1209,5 +1456,6 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
     bodies = len([p for p in seats.trimesh_to_manifold(metal).decompose() if p.volume() > 1e-3])
     rep = {"stones": rows, "gems_placed": len(gems), "chips_dropped": chips, "bodies": bodies, "finish": fin,
            "bodies_in": n_in, "closed_back_fields": closed_back, "prehollow": hollow,
-           "core_scoop": scoop, "watertight": bool(metal.is_watertight), "seconds": round(time.time() - t0, 1)}
+           "core_scoop": scoop, "watertight": bool(metal.is_watertight), "seconds": round(time.time() - t0, 1),
+           "finger_hole_mm": round(2 * float(bore["radius"]), 2) if bore is not None else None}
     return Built(metal, settings, gems, rows, rep)

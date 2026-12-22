@@ -98,6 +98,7 @@ def crop_one_copy(img, mask: np.ndarray, copies: dict, pad: float = 0.06):
 # --- 2. Parts and joints -----------------------------------------------------------------------------------
 
 import math  # noqa: E402
+import re  # noqa: E402
 from dataclasses import dataclass, field  # noqa: E402
 
 import manifold3d as m3d  # noqa: E402
@@ -151,6 +152,14 @@ def eye(centre, karat: int = 18) -> m3d.Manifold:
 def eye_offset(karat: int = 18) -> float:
     """Distance from a part's edge to the centre of an eye that overlaps the part by EMBED."""
     return joint_sizes(karat)["eye_od"] / 2 - EMBED
+
+
+SPECK_MM3 = 1e-3  # a decompose part this small is a zero-volume boolean sliver, not a body (lighten.SPECK_MM3)
+
+
+def solid_bodies(man: m3d.Manifold) -> list:
+    """The separate metal bodies of a solid (no slivers, no inner void shells)."""
+    return [b for b in man.decompose() if b.volume() >= SPECK_MM3]
 
 
 @dataclass
@@ -214,25 +223,33 @@ def _with_eyes(body: m3d.Manifold, karat: int, bottom_x=(0.0,)) -> tuple[m3d.Man
     return m3d.Manifold.batch_boolean(parts, m3d.OpType.Add), bottom
 
 
-def bar_link(length: float, width: float, thick: float = 1.4, karat: int = 18, inlay: str = "onyx",
+BAR_FLOOR = 0.8  # metal left in front of a plain bar's back relief (audit SURFACE-26)
+
+
+def bar_link(length: float, width: float, thick: float = 1.4, karat: int = 18, inlay: str | None = "onyx",
              wall: float = 0.5, cell_depth: float = 0.8) -> Part:
     """Bezel bar link with an inlay cell (CB17's onyx / lacquer bars): a rounded-rectangle bar, a cell cut from
     the front leaving a `wall` rim (karat-scaled flat), a light opening through the cell floor, eyes top and
-    bottom. The inlay (stone or lacquer) is a 3DM stone, never in the cast STL."""
+    bottom. The inlay (stone or lacquer) is a 3DM stone, never in the cast STL. inlay=None: a plain polished bar,
+    its front closed; the back is relieved to BAR_FLOOR, blind, so nothing opens through (SURFACE-26)."""
     w = F.karat_value(wall, "flat", karat)
     outer = _vertical(_outline("emerald", length, width, 96))
     cell = _vertical(_outline("emerald", length - 2 * w, width - 2 * w, 96))
     light = _vertical(_outline("emerald", max(length - 2 * w - 1.2, 0.6), max(width - 2 * w - 1.2, 0.4), 96))
     z0, z1 = -thick / 2, thick / 2
-    body = _plate(outer, z0, z1) - _plate(cell, z1 - cell_depth, z1 + 1) - _plate(light, z0 - 1, z1)
+    body = _plate(outer, z0, z1)
+    if inlay is not None:
+        body = body - _plate(cell, z1 - cell_depth, z1 + 1) - _plate(light, z0 - 1, z1)
+    elif thick > BAR_FLOOR:
+        body = body - _plate(light, z0 - 1, z1 - BAR_FLOOR)
     body = body.translate([0, -length / 2, 0])
     man, bottom = _with_eyes(body, karat)
     dy = -eye_offset(karat) - length / 2
     st = [Stone("baguette", (length - 2 * w, width - 2 * w), (0.0, dy, z1 - cell_depth), (0, 0, 1), "bezel",
-                (0, 1, 0), inlay)]
+                (0, 1, 0), inlay)] if inlay is not None else []
     return Part("bar link", "link", man, stones=st, bottom=bottom,
-                dims={"length": length, "width": width, "thick": thick, "wall": w, "cell_depth": cell_depth,
-                      "inlay": inlay})
+                dims={"length": length, "width": width, "thick": thick, "wall": w,
+                      "cell_depth": cell_depth if inlay is not None else 0.0, "inlay": inlay})
 
 
 def _pave_in(outline, melee: float, z_face: float, depth: float, rim: float = 0.35):
@@ -314,25 +331,46 @@ def _point_in(outline, p, margin=0.0) -> bool:
     return Polygon(outline).buffer(-margin).contains(Point(*p))
 
 
+DROP_HOLE = 0.55  # the light opening of a drop's bezel, x the stone's outline
+
+
+def _bezel_seat(shape: str, length: float, width: float) -> tuple[float, float, float]:
+    """(girdle bottom, wall top, stone position) of a stone in a closed bezel, above its seat plane (z = 0): the
+    levels engine/seats.py cuts and engine/seat_rules.py gives the lip (BZ-001). A cabochon lies on its flat back."""
+    if shape == "cabochon":
+        return 0.0, S.table_level(shape, width) * S.CABOCHON_IN_BEZEL, 0.0
+    if shape not in S.FANCY_SHAPES:
+        raise ValueError(f"no bezel seat for a {shape} stone {length:g} x {width:g} mm; known: {S.FANCY_SHAPES}")
+    zg = S.fancy_girdle_height(shape, width)
+    lip = S.seat_rules.bezel_lip_height(S.crown_height(width), girdle=S.GEM["girdle"] * width)
+    return zg, zg + lip, S.girdle_level(shape, width)
+
+
 def drop(shape: str = "pear", length: float = 3.0, width: float | None = None, karat: int = 18,
          wall: float = 0.45, height: float | None = None, last: bool = True, material: str = "diamond") -> Part:
-    """Bezel drop (CB16/CB17 pear drops): a closed bezel wall of the stone outline with a seat ledge and a light
-    opening, the point up under the top eye; `last=False` adds a bottom eye to hang more below."""
+    """Bezel drop (CB16/CB17 pear drops): a closed bezel wall of the stone outline round a cut seat (the pavilion on
+    its bearing, the light opening through), the point up under the top eye; `last=False` adds a bottom eye to hang
+    more below."""
     width = width or {"pear": 0.62, "marquise": 0.5, "oval": 0.7}.get(shape, 1.0) * length
+    if shape in ("round", "asscher"):
+        width = length
     w = F.karat_value(wall, "flat", karat)
     # open-back collet: about the stone's pavilion depth (0.43 × width) + the ledge and the lip over the girdle
     height = height or round(max(1.0, 0.43 * width + 0.6), 2)
-    stone = _vertical(_outline(shape, length, width, 96))  # _outline's pear point +x becomes +y: point up
-    outer = _vertical(_outline(shape, length + 2 * w, width + 2 * w, 96))
-    seat = np.asarray(stone) * 0.82
-    light = np.asarray(stone) * 0.55
     z0, z1 = -height / 2, height / 2
-    bezel = _plate(outer, z0, z1) - _plate(stone, z0 + 0.6, z1 + 1) - _plate(seat, z0 + 0.35, z1 + 1) \
-        - _plate(light, z0 - 1, z1)
-    bezel = bezel.translate([0, -(length / 2 + w), 0])
+    _, top, level = _bezel_seat(shape, length, width)
+    seat = S.frame_at((0.0, 0.0, z1 - top), (0, 0, 1), (0, 1, 0))  # the stone's length runs up the drop
+    under = z1 - top - z0  # metal under the seat plane
+    outer = _vertical(_outline("round" if shape == "cabochon" else shape, length + 2 * w, width + 2 * w, 96))
+    if shape == "cabochon":
+        inner = _vertical(_outline("round", length, width, 96))
+        cutter = _plate(inner, z1 - top, z1 + 1) + _plate(np.asarray(inner) * DROP_HOLE, z0 - 1, z1)
+    else:
+        cutter = S.place(S.fancy_seat_cutter(shape, length, width, under + 1.0, DROP_HOLE, clearance=top), seat)
+    bezel = (_plate(outer, z0, z1) - cutter).translate([0, -(length / 2 + w), 0])
     man, bottom = _with_eyes(bezel, karat, () if last else (0.0,))
     dy = -eye_offset(karat) - (length / 2 + w)
-    st = [Stone(shape, (length, width), (0.0, dy, z0 + 0.6), (0, 0, 1), "bezel", (0, 1, 0), material)]
+    st = [Stone(shape, (length, width), (0.0, dy, z1 - top + level), (0, 0, 1), "bezel", (0, 1, 0), material)]
     return Part(f"{shape} drop", "drop", man, stones=st, bottom=bottom,
                 dims={"shape": shape, "stone": (length, round(width, 2)), "wall": w, "height": height})
 
@@ -399,7 +437,7 @@ def hang(parent_eye, child: Part, karat: int = 18, ring_name: str = "jump ring",
     j = joint_sizes(karat)
     p = np.asarray(parent_eye, float)
     R = j["pitch"] / 2
-    ring = F.jump_ring(j["ring_id"], j["ring_wire"], karat, axis="X")
+    ring = F.jump_ring(j["ring_id"], F.RULES["jump_ring_wire"], karat, axis="X")
     rman = ring_solid(ring.dims["id"], ring.dims["wire"], "X").transform(_rot_y(yaw)).translate([float(p[0]), float(p[1] - R), float(p[2])])
     placed = turned(child, yaw).moved(p - np.array([0.0, 2 * R, 0.0]))
     return placed, (ring_name, rman), dict(ring.dims, bought=ring.bought)
@@ -462,21 +500,27 @@ def sibling_gaps(mans: list, search: float = 2.0) -> float:
 
 # --- 6. Layout for casting and the pair --------------------------------------------------------------------
 
-def layout_flat(parts: list, gap: float = PART_GAP, cols: int | None = None, origin=(0.0, 0.0)) -> list:
+def layout_parts(parts: list, gap: float = PART_GAP, cols: int | None = None, origin=(0.0, 0.0)) -> list:
     """Cast parts laid out flat for casting (face down on the XY plane, as the designer files): rows of
-    bracelet.layout_flat, largest first, `gap` between bounding boxes. Returns [(name, manifold)]."""
-    items = sorted(((p.name, p.man) for p in parts), key=lambda t: -t[1].volume())
+    bracelet.layout_flat, largest first, `gap` between bounding boxes. Returns the Parts moved there, each with its
+    stones, so the 3DM gems sit in the laid-out metal."""
+    items = sorted(parts, key=lambda p: -p.man.volume())
     cols = cols or max(1, math.ceil(math.sqrt(len(items))))
     out, y = [], origin[1]
     for r in range(0, len(items), cols):
-        row = B.layout_flat(items[r:r + cols], gap)
+        row = B.layout_flat([(p.name, p.man) for p in items[r:r + cols]], gap)
         bbs = [m.bounding_box() for _, m in row]
         top = max(b[4] for b in bbs)
         bot = min(b[1] for b in bbs)
-        for (n, m), b in zip(row, bbs):
-            out.append((n, m.translate([origin[0], y - top, -b[2]])))  # rows downwards, every part on z = 0
+        for p, b in zip(items[r:r + cols], bbs):  # rows downwards, every part on z = 0
+            out.append(p.moved((origin[0] + b[0] - p.man.bounding_box()[0], y - top, -b[2])))
         y -= (top - bot) + gap
     return out
+
+
+def layout_flat(parts: list, gap: float = PART_GAP, cols: int | None = None, origin=(0.0, 0.0)) -> list:
+    """`layout_parts` as [(name, manifold)]."""
+    return [(p.name, p.man) for p in layout_parts(parts, gap, cols, origin)]
 
 
 def mirror_pair(asm: Assembly) -> Assembly:
@@ -627,7 +671,6 @@ def bottom_eyes(head: m3d.Manifold, n: int, karat: int = 18, layout: str = "row"
     surface at each x (CB17's three tassels); 'arc': spread over the front `arc_deg` of the part's bottom outline,
     each eye turned to face outwards (CB16's drops around the round collar). Each eye overlaps the part by
     `embed`. Returns (part + eyes, eye centres, yaw per eye)."""
-    import trimesh
     tm = S.manifold_to_trimesh(head)
     v = np.asarray(tm.vertices)
     y0 = v[:, 1].min()
@@ -654,7 +697,10 @@ def bottom_eyes(head: m3d.Manifold, n: int, karat: int = 18, layout: str = "row"
             ys = band[sel, 1].min() if sel.any() else y0
             rr = r - j["eye_wire"]  # the eye sits under the rim, its outer wire flush with it
             ar = math.radians(a)
-            pts.append((cx + rr * math.sin(ar), float(ys) - r_eye + embed, cz + rr * math.cos(ar)))
+            x, z = cx + rr * math.sin(ar), cz + rr * math.cos(ar)
+            here = band[np.hypot(band[:, 0] - x, band[:, 2] - z) < 0.6]  # the metal over the eye, not the sector's
+            ys = here[:, 1].min() if len(here) else ys  # lowest point (a round bottom: the eye came out loose)
+            pts.append((x, float(ys) - r_eye + embed, z))
             yaws.append(float(a))
     else:
         raise ValueError(f"unknown layout {layout!r}")
@@ -679,20 +725,66 @@ def clip_bail(height: float = 9.0, width: float = 4.2, wire: float = 1.1, karat:
                 notes=["the clip's hinged spring tongue is a bought enhancer-clip option; the loop is cast"])
 
 
+TOP_BAR = 1.2  # the riser or bridge that carries a top eye over a notch (audit SURFACE-04: bar >= 1.2 mm)
+NOTCH_BRIDGE = 1.5  # a notch deeper than this is bridged peak to peak, a shallower one filled by a riser
+
+
+def _top_near(v: np.ndarray, x: float, half: float) -> np.ndarray | None:
+    """The highest point of the vertices `v` within `half` of x, its z the middle of the metal there."""
+    col = v[np.abs(v[:, 0] - x) <= half]
+    if not len(col):
+        return None
+    top = col[col[:, 1] >= col[:, 1].max() - 0.3]
+    return np.array([x, col[:, 1].max(), (top[:, 2].min() + top[:, 2].max()) / 2])
+
+
+def _slab_vertices(man: m3d.Manifold, x0: float, x1: float) -> np.ndarray:
+    """Vertices of the solid between two X planes, the cut faces' included (a big flat face has none inside)."""
+    cut = man.trim_by_plane([1, 0, 0], x0).trim_by_plane([-1, 0, 0], -x1)
+    return np.asarray(cut.to_mesh().vert_properties)[:, :3].reshape(-1, 3)
+
+
 def top_eye_xy(head: m3d.Manifold, karat: int = 18, embed: float = 0.5) -> tuple[m3d.Manifold, tuple]:
-    """A cast eye in the face plane on top of the part, for a bail or clip on a jump ring."""
-    v = np.asarray(S.manifold_to_trimesh(head).vertices)
-    top = v[v[:, 1] > v[:, 1].max() - 0.6]
-    c = top.mean(0)
-    p = (float(c[0]), float(v[:, 1].max()) + joint_sizes(karat)["eye_od"] / 2 - embed, float(c[2]))
-    return head + eye(p, karat), p
+    """A cast eye in the face plane on top of the part, over its balance line (the centre of mass, so it hangs
+    straight), for a bail or clip on a jump ring. Where the top dips there (a heart, a V, ears), the eye stays at the
+    height of the lower peak and TOP_BAR metal carries it: a riser out of a notch up to NOTCH_BRIDGE deep, a bridge
+    between the two peaks over a deeper one. Raises when the eye still comes out loose."""
+    bodies = len(solid_bodies(head))
+    bb = np.asarray(head.bounding_box())
+    tm = S.manifold_to_trimesh(head)
+    cx = float(np.clip(tm.center_mass[0], bb[0] + TOP_BAR, bb[3] - TOP_BAR))
+    mid = _top_near(_slab_vertices(head, cx - 0.1, cx + 0.1), cx, 0.2)
+    left, right = _slab_vertices(head, bb[0] - 1, cx), _slab_vertices(head, cx, bb[3] + 1)
+    level = float(min(left[:, 1].max(), right[:, 1].max()))
+    r, carry = TOP_BAR / 2, []
+    if mid is not None and mid[1] >= level - 0.05:
+        base = mid
+    elif mid is not None and level - mid[1] <= NOTCH_BRIDGE:
+        base = np.array([cx, level, mid[2]])
+        h = level - mid[1] + 2 * embed
+        carry.append(m3d.Manifold.cube([TOP_BAR, h, TOP_BAR]).translate([cx - r, level - h, mid[2] - r]))
+    else:
+        ends = []
+        for v in (left, right):  # the bar ends centred on each peak, on the side of the notch
+            tops = v[v[:, 1] >= v[:, 1].max() - 0.05]
+            x = float(tops[np.argmin(np.abs(tops[:, 0] - cx)), 0])
+            ends.append(m3d.Manifold.cube([TOP_BAR] * 3).translate(
+                [x - r, level - TOP_BAR, float(_top_near(v, x, 0.3)[2]) - r]))
+        carry.append(m3d.Manifold.batch_hull(ends))
+        base = _top_near(_slab_vertices(carry[0], cx - 0.1, cx + 0.1), cx, 0.2)
+    p = (cx, float(base[1]) + joint_sizes(karat)["eye_od"] / 2 - embed, float(base[2]))
+    out = m3d.Manifold.batch_boolean([head, *carry, eye(p, karat)], m3d.OpType.Add)
+    if len(solid_bodies(out)) > bodies:
+        raise ValueError(f"top eye at ({p[0]:.2f}, {p[1]:.2f}, {p[2]:.2f}) is loose: {len(solid_bodies(out))} bodies, "
+                         f"{bodies} before it")
+    return out, p
 
 
 def bail_above(head_eye, bail: Part, karat: int = 18) -> tuple[Part, tuple, dict]:
     """Place a bail (foot eye at its origin) one ring pitch above the part's top eye, joined by a jump ring."""
     j = joint_sizes(karat)
     p = np.asarray(head_eye, float)
-    ring = F.jump_ring(j["ring_id"], j["ring_wire"], karat, axis="X")
+    ring = F.jump_ring(j["ring_id"], F.RULES["jump_ring_wire"], karat, axis="X")
     rman = ring_solid(ring.dims["id"], ring.dims["wire"], "X").translate([float(p[0]), float(p[1] + j["pitch"] / 2), float(p[2])])
     return bail.moved(p + np.array([0.0, j["pitch"], 0.0])), ("bail jump ring", rman), dict(ring.dims, bought=ring.bought)
 
@@ -729,10 +821,7 @@ def _build_part(spec: dict, karat: int, last: bool) -> Part:
     kind = spec["shape"]
     L, W = spec.get("size_mm_est"), spec.get("width_mm")
     if kind == "bar_link":
-        p = bar_link(L, W, spec.get("thick", 1.4), karat, spec.get("inlay") or "metal",
-                     cell_depth=0.8 if spec.get("inlay") else 0.0001)
-        if not spec.get("inlay"):  # plain polished bar: no cell, no stone
-            p.stones = []
+        p = bar_link(L, W, spec.get("thick", 1.4), karat, spec.get("inlay") or None)
     elif kind == "pave_link":
         p = pave_link(L, W, spec.get("thick", 1.3), spec.get("stone_mm") or 0.9, karat, spec.get("outline", "lozenge"))
     elif kind == "drop":
@@ -750,16 +839,24 @@ def _build_part(spec: dict, karat: int, last: bool) -> Part:
 def assemble_piece(head: m3d.Manifold, parts: list, karat: int = 18, head_stones: list | None = None) -> Assembly:
     """Assemble one piece from its part graph (DesignSpec.parts dicts): the sculpted root (already segmented,
     scaled and in the engine frame, top at y = 0), its findings (post on the back, bail on top), and the strands of
-    engineered parts hanging from it on jump rings, each strand a chain (every engineered part has one child)."""
-    by_id = {p["id"]: p for p in parts}
+    engineered parts hanging from it on jump rings or interlocked eyes, each strand a chain (every engineered part
+    has one child). `build_piece` checks the result; call that for anything delivered."""
     root = next(p for p in parts if p.get("build") == "sculpted" and not p.get("parent"))
     kids = lambda pid: [p for p in parts if p.get("parent") == pid]  # noqa: E731
-    strands = [k for k in kids(root["id"]) if k.get("joint") == "jump_ring"]
+    seqs = strands_of(parts, root["id"])
+    strands = [[build_part(sp, karat, last=(n == len(seq) - 1)) for n, sp in enumerate(seq)] for seq in seqs]
     rings, joints, finds, bought, notes = [], [], [], [], list(joint_sizes(karat)["notes"])
     eyes, yaws = [], []
     if strands:
-        head, eyes, yaws = bottom_eyes(head, len(strands), karat, root.get("hang", "row"), root.get("spacing"),
-                                       root.get("arc_deg", 150.0))
+        hang_, spacing = root.get("hang"), root.get("spacing")
+        if hang_ is None:  # DesignSpec.parts does not carry the layout: a row where the strands fit under the part
+            wide = max(np.ptp(np.asarray(p.man.bounding_box())[[0, 3]]) for st in strands for p in st)
+            spacing = max(wide, joint_sizes(karat)["eye_od"]) + CL + 0.5
+            bb = head.bounding_box()
+            fits = (len(strands) - 1) * spacing + joint_sizes(karat)["eye_od"] <= bb[3] - bb[0]
+            hang_ = "row" if fits else "arc"
+            notes.append(f"{len(strands)} strands hung in {'a row' if fits else 'an arc'} (not in the reading)")
+        head, eyes, yaws = bottom_eyes(head, len(strands), karat, hang_, spacing, root.get("arc_deg", 150.0))
     extra = []
     for k in kids(root["id"]):
         if k.get("joint") == "post":
@@ -770,7 +867,7 @@ def assemble_piece(head: m3d.Manifold, parts: list, karat: int = 18, head_stones
                 bought.append({"item": k["clip"], "spec": "for the ear post", "karat": karat, "qty": 1})
         elif k.get("build") == "bought":
             bought.append({"item": k["id"], "spec": k.get("detail", ""), "karat": karat, "qty": 1})
-        elif k.get("joint") == "bail":
+        elif is_bail(k):
             head, te = top_eye_xy(head, karat)
             b = clip_bail(k.get("size_mm_est", 9.0), k.get("width_mm", 4.2), k.get("wire", 1.1), karat)
             b.name = k["id"]
@@ -787,25 +884,370 @@ def assemble_piece(head: m3d.Manifold, parts: list, karat: int = 18, head_stones
     joints += [{"parent": head_part.name, "child": e.name, "kind": "jump_ring",
                 **joint_gaps(head_part.man, e.man, r[1])} for e, r in zip(extra, rings)]
     hanging = []
-    for i, s in enumerate(strands):
-        seq, cur = [], s
-        while cur is not None:
-            seq.append(cur)
-            nxt = [k for k in kids(cur["id"]) if k.get("joint") in ("jump_ring", "interlock")]
-            cur = nxt[0] if nxt else None
-        built = [build_part(sp, karat, last=(n == len(seq) - 1)) for n, sp in enumerate(seq)]
+    for i, (seq, built) in enumerate(zip(seqs, strands)):
         ps, rs, js = chain(head_part, i, built, karat, f"strand {i + 1} ", yaws[i], [sp["joint"] for sp in seq])
         for p_ in ps:
             p_.dims["strand"] = i + 1
         hanging += ps
         rings += rs
         joints += js
-    jr = F.jump_ring(joint_sizes(karat)["ring_id"], joint_sizes(karat)["ring_wire"], karat).bought
+    jr = F.jump_ring(joint_sizes(karat)["ring_id"], F.RULES["jump_ring_wire"], karat).bought
     bought = ([dict(jr, qty=len(rings))] if rings else []) + [b for b in bought if b.get("item") != "jump ring"]
     asm = Assembly([head_part] + extra + hanging, rings, joints, finds, bought, notes)
-    asm.missing = [p["id"] for p in parts if p.get("build") == "engineered" and p["id"] not in
+    asm.missing = [p["id"] for p in parts if p.get("build") != "bought" and p["id"] not in
                    {q.name for q in asm.parts}]
     return asm
+
+
+# --- 6b. The whole piece, for the bench and the customer job ------------------------------------------------
+
+MOVING_JOINTS = ("jump_ring", "interlock", "hinge", "pin")  # design_spec.JOINTS whose two sides must stay two bodies
+STRAND_JOINTS = ("jump_ring", "interlock")  # the ones a strand is built with (`chain`)
+COPY_GAP = 4.0  # flat layout: gap between the castings of the two earrings
+MIRROR_SAME = 0.02  # earring.make_earring: a part this mirror-symmetric is copied, not mirrored
+HEAD_TOL = 0.12  # the kept sculpt's height:width may differ this much from the reading's
+
+
+class PartsError(ValueError):
+    """A jointed piece that cannot be built as separate parts. Names the step and the part; never caught to deliver
+    the fused AI mesh instead."""
+
+    def __init__(self, step: str, part: str, why: str):
+        super().__init__(f"step {step}, part {part!r}: {why}")
+        self.step, self.part = step, part
+
+
+def is_bail(p: dict) -> bool:
+    return p.get("build") != "bought" and (p.get("joint") == "bail" or p.get("role") == "bail")
+
+
+def strands_of(parts: list, root_id: str) -> list:
+    """The strands hanging from the root: each a list of part dicts from the top down (first child of each)."""
+    hangs = lambda pid: [p for p in parts if p.get("parent") == pid and p.get("joint") in STRAND_JOINTS  # noqa: E731
+                         and p.get("build") != "bought" and not is_bail(p)]
+    out = []
+    for top in hangs(root_id):
+        seq = [top]
+        while (nxt := hangs(seq[-1]["id"])):
+            seq.append(nxt[0])
+        out.append(seq)
+    return out
+
+
+def jointed(spec) -> bool:
+    """The reading describes cast parts that move against each other (DesignSpec.parts): built by this module."""
+    return any(p.joint in MOVING_JOINTS and p.build != "bought" for p in getattr(spec, "parts", None) or [])
+
+
+PART_SIZES = {"bar_link": ("size_mm_est", "width_mm"), "pave_link": ("size_mm_est", "width_mm"),
+              "drop": ("stone_mm|size_mm_est",), "pave_drop": ("size_mm_est",)}
+
+
+def part_graph(spec) -> list:
+    """The reading's parts as the dicts `assemble_piece` takes, checked before any mesh work: raises PartsError on
+    the first part this module cannot build, so a jointed design is never delivered as its fused AI mesh."""
+    step = "part_graph"
+    parts = [{k: v for k, v in vars(p).items() if v is not None} for p in spec.parts]
+    moving = next(p["id"] for p in parts if p.get("joint") in MOVING_JOINTS and p["build"] != "bought")
+    if spec.piece.category not in ("pendant", "necklace", "earring"):
+        raise PartsError(step, moving, f"no builder closes a {spec.piece.category} from jointed parts "
+                                       "(hanging pieces only)")
+    roots = [p for p in parts if not p.get("parent")]
+    if len(roots) != 1 or roots[0]["build"] != "sculpted":
+        raise PartsError(step, roots[0]["id"] if roots else moving,
+                         f"{len(roots)} root parts, first build {roots[0]['build'] if roots else None!r}: "
+                         "one sculpted root is needed to hang the others from")
+    root = roots[0]
+    reached = {root["id"]} | {p["id"] for seq in strands_of(parts, root["id"]) for p in seq} \
+        | {p["id"] for p in parts if is_bail(p) and p.get("parent") == root["id"]}
+    for p in parts:
+        if p["build"] == "bought":
+            continue
+        if p.get("joint") in ("hinge", "pin"):
+            raise PartsError(step, p["id"], f"no builder for a {p['joint']} from a reading: it carries neither the "
+                                            "hinge's place nor the link's stone layout")
+        if p["id"] not in reached:
+            raise PartsError(step, p["id"], f"joint {p.get('joint')!r} to {p.get('parent')!r} is not built (one child "
+                                            f"per link, joined by {' or '.join(STRAND_JOINTS)})")
+        if p is root or is_bail(p):
+            need = ("size_mm_est", "width_mm") if p is root else ()
+        elif p.get("shape") not in PART_SIZES:
+            raise PartsError(step, p["id"], f"no engineered builder for shape {p.get('shape')!r}")
+        else:
+            need = PART_SIZES[p["shape"]]
+        lack = [n for n in need if not any(p.get(k) for k in n.split("|"))]
+        if lack:
+            raise PartsError(step, p["id"], f"the reading gives no {', '.join(lack)}")
+    return parts
+
+
+def _strand_length(seq: list, karat: int) -> float:
+    """How far a strand hangs below its parent, from the reading's sizes and the joints it is built with."""
+    j = joint_sizes(karat)
+    return sum((p.get("size_mm_est") or p.get("stone_mm")) + j["eye_od"] - EMBED
+               + (j["pitch"] if p["joint"] == "jump_ring" else 0.0) for p in seq)
+
+
+def front_transform(scene_to_part: np.ndarray) -> np.ndarray:
+    """The turn about +Y that brings the sculpt's front to +Z. Tripo's front is the scene's +X (`reframe`);
+    `scene_to_part` is the frame change already applied (nonring.CastPart.transform)."""
+    d = np.asarray(scene_to_part, float)[:3, 0]
+    return _rot_y(-math.degrees(math.atan2(d[0], d[2])))
+
+
+def sculpted_head(man: m3d.Manifold, parts: list, karat: int = 18) -> tuple[m3d.Manifold, dict]:
+    """The sculpted root out of the whole AI mesh (front +Z, up +Y), at the reading's size, top at y = 0. What Tripo
+    fused onto it (strands, a bail) is cut away because those parts are engineered: at the thin necks when that
+    leaves the root, else at the heights the reading's sizes give. The kept body's height for its width must be the
+    reading's; otherwise the fused parts are still on it, or the root is not whole, and this raises."""
+    root = next(p for p in parts if not p.get("parent"))
+    L, W = root["size_mm_est"], root["width_mm"]
+    pitch = joint_sizes(karat)["pitch"]
+    lengths = [_strand_length(s, karat) for s in strands_of(parts, root["id"])]
+    above = max((p.get("size_mm_est", 9.0) + pitch for p in parts if is_bail(p)), default=0.0)
+    below = max(lengths, default=0.0)
+    extra = [*lengths, *([above] if above else [])]
+    tol = min([HEAD_TOL * L, *(0.5 * e for e in extra)])
+    bb = man.bounding_box()
+    k = (bb[4] - bb[1]) / (above + L + below)
+    window = man.trim_by_plane([0, 1, 0], bb[1] + below * k).trim_by_plane([0, -1, 0], -(bb[4] - above * k))
+    tried = []
+    for how, cut in (("necks", lambda: segment(man)[0]["man"]), ("reading's heights", lambda: window)):
+        body = max(cut().decompose(), key=lambda b: b.volume())
+        b = body.bounding_box()
+        scale = W / (b[3] - b[0])
+        height = scale * (b[4] - b[1])
+        tried.append(f"cut at the {how}: {height:.1f} mm high")
+        if abs(height - L) <= tol:
+            head = recentre(body.scale([scale] * 3))
+            return head, {"cut": how, "tried": tried, "scale": round(scale, 4), "read_mm": [W, L],
+                          "extents_mm": np.round(np.ptp(np.asarray(head.bounding_box()).reshape(2, 3), 0), 2).tolist()}
+    raise PartsError("sculpted_part", root["id"], f"not found in the AI mesh: the reading is {L} mm high at {W} mm wide "
+                                                  f"(+-{tol:.1f}); " + "; ".join(tried))
+
+
+@dataclass
+class Piece:
+    """A finished multi-part piece: one Assembly per copy (the hang) and every casting laid out flat."""
+    sides: list  # Assembly, side by side
+    layout: list  # Part, the castings on z = 0 with their stones
+    bought: list
+    pair: dict | None = None
+
+    @property
+    def flat(self) -> m3d.Manifold:
+        return m3d.Manifold.batch_boolean([p.man for p in self.layout], m3d.OpType.Add)
+
+    @property
+    def stones(self) -> list:
+        """Every stone, in its laid-out casting."""
+        return [s for p in self.layout for s in p.stones]
+
+    @property
+    def findings(self) -> list:
+        """The bought findings in the hang, for the 3DM Findings layer."""
+        return [f for a in self.sides for f in a.rings + a.findings]
+
+    def hang(self) -> m3d.Manifold:
+        return m3d.Manifold.batch_boolean([p.man for a in self.sides for p in a.parts]
+                                          + [m for _, m in self.findings], m3d.OpType.Add)
+
+    def report(self) -> dict:
+        a = self.sides[0]
+        return {"parts": [p.name for p in a.parts], "copies": len(self.sides), "castings": len(self.layout),
+                "bodies": sum(len(s.parts) for s in self.sides), "joints": a.joints, "pair": self.pair,
+                "min_gap_assembled_mm": sibling_gaps([p.man for p in a.parts] + [m for _, m in a.rings]),
+                "min_gap_flat_mm": sibling_gaps([p.man for p in self.layout], 3.0), "notes": a.notes}
+
+
+def _check_assembly(asm: Assembly) -> None:
+    """Every part of the graph built, each one closed body, and no two of them (or a jump ring) closer than CL."""
+    step = "assemble"
+    if asm.missing:
+        raise PartsError(step, asm.missing[0], f"not built ({len(asm.missing)} parts of the graph missing)")
+    for p in asm.parts:
+        n = len(solid_bodies(p.man))
+        if n != 1 or p.man.status() != m3d.Error.NoError:
+            raise PartsError(step, p.name, f"{n} bodies instead of 1 (status {p.man.status().name})")
+    named = [(p.name, p.man) for p in asm.parts] + list(asm.rings)
+    for i, (a, m) in enumerate(named):
+        for b, q in named[i + 1:]:
+            gap = sibling_gaps([m, q], 2 * CL)
+            if gap < CL:
+                raise PartsError(step, a, f"{gap} mm from {b!r}: under {CL}, they would cast as one")
+
+
+def build_piece(head: m3d.Manifold, parts: list, karat: int = 18, head_stones: list | None = None, copies: int = 1,
+                pair: str | None = None, findings: list = (), bought: list = ()) -> Piece:
+    """The one construction of a multi-part piece, for tools/multipart_bench.py and engine/job.py: the sculpted root
+    and its part graph assembled (`assemble_piece`), checked (`_check_assembly`), paired (`copies` 2: 'mirror' or
+    'copy', from the head's own symmetry when `pair` is None) and laid out flat for casting. findings, bought: what
+    is already on the head (`attach_to_wear`), one copy's worth."""
+    asm = assemble_piece(head, parts, karat, head_stones)
+    asm.findings += findings
+    asm.bought += bought
+    _check_assembly(asm)
+    sides, info = [asm], None
+    if copies >= 2:
+        import earring as E
+        score = E.mirror_score(head)
+        mode = pair or ("copy" if score < MIRROR_SAME else "mirror")
+        info = {"mode": mode, "mirror_score": round(score, 4), "tripo_generations": 1}
+        other = mirror_pair(asm) if mode == "mirror" else asm
+        shift = asm.metal().bounding_box()[3] - other.metal().bounding_box()[0] + E.PAIR_GAP
+        move = lambda ms: [(n, m.translate([shift, 0, 0])) for n, m in ms]  # noqa: E731
+        sides.append(Assembly([p.moved((shift, 0, 0)) for p in other.parts], move(other.rings), other.joints,
+                              move(other.findings), other.bought, other.notes))
+    layout, x = [], 0.0
+    for i, side in enumerate(sides):  # one block of castings per copy, side by side
+        block = layout_parts(side.cast_groups(), origin=(x, 0.0))
+        for p in block:
+            p.name = p.name if len(sides) == 1 else f"E{i + 1} {p.name}"
+        layout += block
+        x = max(p.man.bounding_box()[3] for p in block) + COPY_GAP
+    piece = Piece(sides, layout, [dict(b, qty=b.get("qty", 1) * len(sides)) for b in asm.bought], info)
+    want, got = sum(len(s.parts) for s in sides), len(solid_bodies(piece.flat))
+    if got != want:
+        raise PartsError("assemble", asm.parts[0].name, f"{got} bodies in the casting layout for {want} parts")
+    return piece
+
+
+def carried_groups(spec, parts: list, copies: int = 1) -> list:
+    """Indexes of the reading's stone groups that sit in the engineered parts, not in the sculpted root. The two lists
+    are read separately and disagree (CB16: 4 pear "pendant drops" in the stones, 7 round drops in the parts), so a
+    group belongs to the parts when its detail names one of their kinds ("drops", "bars", "links"), or when its cut
+    and count are those of the drops (per copy or over the pair)."""
+    kinds, drops = set(), {}
+    for p in parts:
+        if p.get("build") == "engineered" and not is_bail(p):
+            kinds |= set(p["shape"].split("_")) - {"pave"}
+        if p.get("shape") == "drop":
+            cut = p.get("stone", "pear")
+            drops[cut] = drops.get(cut, 0) + 1
+    out = []
+    for i, g in enumerate(spec.stones):
+        words = {w.rstrip("s") for w in re.findall("[a-z]+", (g.setting_detail or "").lower())}
+        n = drops.get(g.shape)
+        if g.role in ("accent", "side") and (words & kinds or (n and g.count in (n, n * copies))):
+            out.append(i)
+    return out
+
+
+def head_reading(spec, rec, stones, parts: list, copies: int = 1) -> tuple:
+    """(spec, rec, stones) of the sculpted root alone, so the job seats no drop's stone in it: the carried groups
+    taken out of the reading, the recommendation and the stone rules together."""
+    import copy
+    out = set(carried_groups(spec, parts, copies))
+    if not out:
+        return spec, rec, stones
+    keep = lambda xs: [x for i, x in enumerate(xs) if i not in out]  # noqa: E731
+    spec, rec = copy.copy(spec), copy.copy(rec)
+    spec.stones = keep(spec.stones)
+    if rec is not None:
+        rec.stones = keep(rec.stones)
+    if stones is not None:
+        stones = dict(stones, rules=keep(stones["rules"]))
+    return spec, rec, stones
+
+
+def order_part_stones(piece: Piece, spec, parts: list, stone_type: str, karat: int) -> None:
+    """Gives every stone of the engineered parts, hanging and laid out, what the head's stones get from the stone
+    policy (engine/stone_policy.py): the ordered material, its density and the cast-in-place answer of its own cut, size,
+    setting and colour. The colour is that of the carried reading group of its cut, else of the first carried group.
+    Inlay cells keep their own material."""
+    import factory_notes as FN
+    import stone_policy as SP
+    carried = [spec.stones[i] for i in carried_groups(spec, parts, copies_of(spec))]
+    colours = {g.shape: g.colour for g in carried}
+    other = carried[0].colour if carried else "colourless"
+    delivered = [p for side in piece.sides for p in side.parts] + piece.layout
+    stones = {id(s): s for p in delivered if p.build == "engineered" for s in p.stones}
+    for s in stones.values():
+        if s.material != "diamond":  # an inlay: parts carry their own colour as the material
+            continue
+        colour = SP.COLOUR_ALIASES.get(colours.get(s.shape, other), colours.get(s.shape, other))
+        rules = SP.construction_rules(stone_type, FN.POLICY_CUT.get(s.shape, s.shape), float(s.dims[-1]), karat,
+                                      s.setting, stone_colour=colour)
+        s.material = rules["export_stone"]["material"]
+        s.extra.update(rules["export_stone"]["extra"], colour=colour)
+
+
+def stone_rows(piece: Piece, head_rows: list) -> list:
+    """Spec-sheet rows of the whole order: the root's rows (`head_rows`, one copy's) and the stones the engineered
+    parts carry (after `order_part_stones`), grouped by what the sheet says of them; both counted over every copy."""
+    groups, copies = {}, len(piece.sides)
+    for p in piece.sides[0].parts:
+        for s in p.stones if p.build == "engineered" else ():
+            key = (s.shape, tuple(round(float(v), 3) for v in s.dims), s.setting, s.material,
+                   s.extra.get("colour"), bool(s.extra.get("cast_in_place")))
+            groups[key] = groups.get(key, 0) + copies
+    return [dict(r, count=r["count"] * copies) for r in head_rows] + [
+        {"role": "side", "shape": shape, "count": n, "size_mm": [dims[0], dims[-1]], "setting": setting,
+         "material": material, "colour": colour, "cast_in_place": cast, "seat": "built with its part (engine/parts.py)"}
+        for (shape, dims, setting, material, colour, cast), n in groups.items()]
+
+
+def attach_to_wear(head: m3d.Manifold, parts: list, spec, karat: int) -> tuple[m3d.Manifold, list, list, list]:
+    """What the piece is worn on when its part graph names no bail or post: the category's own finding
+    (nonring.earring_finding / pendant_bail, as a one-piece job). Returns (head, bought findings placed, bought,
+    factory notes)."""
+    import earring as E
+    import nonring as N
+    import pendant as P
+    root = next(p for p in parts if not p.get("parent"))["id"]
+    worn = any(p.get("parent") == root and (is_bail(p) or p.get("joint") == "post") for p in parts)
+    if N.category_of(spec) == "earring":
+        if worn:
+            return head, [], [], []
+        e = E.make_earring(head, finding=N.earring_finding(spec), pair="copy", karat=karat)
+        return e.left, e.findings[:len(e.findings) // 2], [dict(b, qty=1) for b in e.bought], list(e.notes)
+    chain = [] if any(p.get("joint") == "chain" for p in parts) else [P.chain_note(karat=karat)]
+    if worn:
+        return head, [], chain, []
+    p = P.make_pendant(head, bail=N.pendant_bail(spec), karat=karat)
+    return p.metal, [(f.name, f.manifold()) for f in p.findings if not f.cast], \
+        [b for b in p.bought if not b["item"].startswith("chain")] + chain, list(p.notes)
+
+
+def build_from_reading(head: m3d.Manifold, parts: list, spec, karat: int = 18, head_stones: list | None = None) -> Piece:
+    """`build_piece` for a customer job: the head from `sculpted_head` (its own stones seated), the reading's part
+    graph, and the category's finding when the graph has none. Earrings come out as the pair."""
+    head, placed, bought, notes = attach_to_wear(head, parts, spec, karat)
+    piece = build_piece(head, parts, karat, head_stones, copies_of(spec), findings=placed, bought=bought)
+    piece.sides[0].notes.extend(n for n in notes if n not in piece.sides[0].notes)
+    return piece
+
+
+# The three steps of engine/job.py non_ring_geometry (job.Steps: result, report). An error in any of them stops the job.
+
+def step_part_graph(spec):
+    parts = part_graph(spec)
+    return parts, {"parts": [{k: p.get(k) for k in ("id", "build", "shape", "parent", "joint")} for p in parts],
+                   "stones_in_parts": [{"shape": g.shape, "count": g.count, "detail": g.setting_detail} for g in
+                                       (spec.stones[i] for i in carried_groups(spec, parts, copies_of(spec)))]}
+
+
+def step_sculpted_part(mesh, cp, parts, karat):
+    """The sculpted root out of the trimmed AI mesh. cp: nonring.CastPart, for the frame it turned the scene into."""
+    man = S.trimesh_to_manifold(mesh).transform(front_transform(cp.transform))
+    head, rep = sculpted_head(man, parts, int(karat.rstrip("k")))
+    return S.manifold_to_trimesh(head), rep
+
+
+def step_assemble(head, gems, head_rows, parts, spec, stone_type, karat):
+    """((castings laid out flat, gems in them, stone rows, bought, the hang), report). spec: the whole reading."""
+    k = int(karat.rstrip("k"))
+    piece = build_from_reading(S.trimesh_to_manifold(head), parts, spec, k, gems)
+    order_part_stones(piece, spec, parts, stone_type, k)
+    rows, rep = stone_rows(piece, head_rows), piece.report()
+    report = rep | {"bought": piece.bought, "cast_bodies": rep["bodies"], "stones": rows}
+    return (S.manifold_to_trimesh(piece.flat), piece.stones, rows, piece.bought,
+            S.manifold_to_trimesh(piece.hang())), report
+
+
+def copies_of(spec) -> int:
+    """How many finished pieces one order delivers: earrings are sold as the pair (earring.make_earring)."""
+    return 2 if spec.piece.category == "earring" else 1
 
 
 # --- 7. Per-part judging (#96 rule) -------------------------------------------------------------------------

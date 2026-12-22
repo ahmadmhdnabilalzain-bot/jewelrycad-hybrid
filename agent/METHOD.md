@@ -1,0 +1,70 @@
+# Method
+
+One rule above all: **the photo is the order.** Measure it, build it, put the build back over it. Never build from a
+description of the photo, and never from another ring that looks like it.
+
+## 1. Look (before any geometry)
+
+Open the photo, then enlarge every part of it (`trace.zoom`). Write down:
+
+1. The kind of piece, and how it is worn.
+2. Every element, each with a count: stones (cut, setting, how many), wires, leaves, links, texture, findings.
+3. How the elements meet: what lies over what, what grows out of what, where light comes through.
+4. What the photo hides (back, inside, far shoulder), and what a jeweller puts there. Say that it is a decision.
+5. Is the photo good enough? Blurred, cut off or no jewelry in it: ask for a better photo. Do not guess.
+
+## 2. Find the camera
+
+- A ring or bangle: `camera.fit_ring` with the ordered finger size. Take the first reading, check `overlap` >= 0.95 and
+  `head_lean_deg` small. The better outline score is NOT always the right reading; the way the head stands decides.
+- A flat piece (pendant, earring, brooch): `camera.facing`, scale from a known stone, chain or ordered size.
+- A flexible piece (bracelet, chain): one camera per link you can see well; build the link, repeat it to the length.
+- Save the camera. Every later comparison uses the same one.
+
+## 3. Read the sizes
+
+Measure stones, wires, walls and heights in mm through the camera. Then hold each against the trade: calibrated stone
+sizes (`knowledge/expert/gems_settings`), designers' gauges (`analysis/CONVENTIONS.md`), casting floors
+(`engine/castability.py`). Where the photo asks for less metal than casts, use the floor and write it in the notes. Where
+it asks for more, build what the photo shows.
+
+## 4. Choose the construction for each element
+
+| It looks like | Build it with |
+|---|---|
+| Scrolls, vines, openwork, wire heads, plain bands | `bench.wires`: trace the middle lines, one filleted solid |
+| Prongs, bezels, channels, pavé, halos | `engine/seats.py`, `engine/cad/heads.py`, `rows.py`, `clusters.py`: exact CAD, never traced |
+| Shanks with a profile, signets, cathedral shoulders | `engine/cad/shanks.py` |
+| Leaves, petals, animals, faces, drapery | sculpted surface: `engine/cad/sculpt.py`, `freeform*.py` |
+| Relief, engraving, lettering, texture | `engine/cad/ornaments.py`, `surface_detail.py` |
+| Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
+
+Rules of construction: the finger hole, stone seats and moving parts are always exact CAD, cut or added last. Settings
+are placed whole, never scaled or bent. All metal is added before anything is cut. Stones are never in the cast STL.
+
+## 5. Build in layers and look after each one
+
+Coarse first (step 0.07 mm, seconds), in this order: band or base, main shape, setting, secondary shapes, detail. After
+each layer:
+
+1. `look.wires_over`: do the red edges run on the wire's real edges in the photo?
+2. `look.outline`: red is missing metal, blue is too much. Find the cause of each patch larger than a wire's width.
+3. `look.render` from the photo's camera, beside the photo: what lies over what? The numbers do not see a scroll that has
+   sunk into the band. That mistake passed every gate on the first ring.
+4. The free views: does every wire end where a jeweller would end it? Does anything float, or cross through?
+
+Correct the trace or the construction, never the picture. Stop looking for more only when two rounds change nothing.
+
+## 6. Finish
+
+Build fine (step 0.04 mm or finer), cut the finger hole and seats, then `checklist.sign_off`. A failure goes back to the
+step that caused it: a wall that is too thin is a gauge or a layout decision, not something to patch on the mesh.
+Every note that stays is explained in words the caster understands.
+
+## 7. Hand over
+
+STL, 3DM, spec sheet, the side-by-side sheet, and a short page: what was built, what was decided for hidden sides, what
+was changed for casting and why. Someone who did not build the piece compares it with the photo.
+
+**Stop and report, never deliver,** when: a check fails that the design itself causes, two elements of the photo cannot be
+told apart, a stone has no safe seat, or the hour is nearly used. Say which, with the picture.
