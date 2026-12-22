@@ -275,6 +275,23 @@ def test_restore_gets_the_unused_photos_and_refuses_changed_lists_or_images(tmp)
     assert 'does not match' in refused(B.restore, Pictures(), manifest)
 
 
+@in_bank
+def test_restore_takes_nothing_from_a_list_the_public_file_does_not_name(tmp):
+    bank, rows, manifest = listed_bank()
+    (bank / 'lists' / 'extra.yaml').write_text(yaml.safe_dump([{**rows[0], 'id': 'commons:x:0'}]))
+    assert 'extra' in refused(B.restore, Pictures(), manifest)
+
+
+@in_bank
+def test_restore_never_writes_outside_its_folder(tmp):
+    bank, rows, manifest = listed_bank()
+    text = yaml.safe_dump([{**rows[0], 'id': '../../../escaped:1:0'}])
+    (bank / 'lists' / 'sealed.yaml').write_text(text)
+    manifest.write_text(yaml.safe_dump({'splits': {'sealed': {'list_sha256': hashlib.sha256(text.encode()).hexdigest()}}}))
+    assert 'not a photo id' in refused(B.restore, Pictures(a=b'a'), manifest)
+    assert not list(tmp.rglob('*.jpg'))
+
+
 class Museum:
     def __init__(self, answers):
         self.answers = answers

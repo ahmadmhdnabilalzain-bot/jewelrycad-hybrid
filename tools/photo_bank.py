@@ -53,6 +53,7 @@ REFUSAL_REASONS = ('no jewelry', 'too blurred', 'drawing', 'watch', 'pile of pie
 NEAR_DUPLICATE_BITS = 40      # of 256, the rule of tools/bench_complex.py
 BEING_BUILT = frozenset({'met:451447', 'met:450957', 'met:446732', 'met:238030'})  # coordinator: not blind
 PICTURE_PX = 1280
+PHOTO_ID = re.compile(r'[a-z]+:[A-Za-z0-9]+:[0-9]+')  # <source>:<object>:<image number>
 
 
 def bank_dir() -> Path:
@@ -460,6 +461,9 @@ def restore(http: Http, manifest: Path = MANIFEST) -> None:
     its hash. Photos already there are kept, so a run stopped by a throttle is finished by the next."""
     bank = bank_dir()
     public = yaml.safe_load(manifest.read_text())['splits']
+    extra = sorted(p.stem for p in (bank / 'lists').glob('*.yaml') if p.stem not in public)
+    if extra:  # no digest vouches for it
+        raise SystemExit(f'photo_bank: lists/ holds splits that {manifest} does not name: {", ".join(extra)}')
     for name, split in public.items():
         path = bank / 'lists' / f'{name}.yaml'
         if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != split['list_sha256']:
@@ -469,6 +473,8 @@ def restore(http: Http, manifest: Path = MANIFEST) -> None:
         folder = bank / 'photos' / name
         folder.mkdir(parents=True, exist_ok=True)
         for row in rows:
+            if not PHOTO_ID.fullmatch(row['id']):  # it becomes a file name
+                raise SystemExit(f'photo_bank: {name}: {row["id"]!r} is not a photo id')
             path = folder / (row['id'].replace(':', '_') + '.jpg')
             if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != row['sha256']:
                 try:
