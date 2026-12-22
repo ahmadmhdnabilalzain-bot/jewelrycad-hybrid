@@ -1,7 +1,16 @@
 """Self-checks for engine/parts.py (offline, no credits). Issue #68 synthetic acceptance: a 3-link tassel and an
 earring pair; every part a separate watertight body; every joint ≥ 0.3; the castability `clearance` check passes
 with 0 fusing pairs on the cast-in-place assembly."""
+import json
+import math
+import sys
+import tempfile
+import types
+from pathlib import Path
+from types import SimpleNamespace
+
 import numpy as np
+import trimesh
 from PIL import Image
 import manifold3d as m3d
 
@@ -10,6 +19,7 @@ import parts as PT
 import seats as S
 
 CL = PT.CL
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def _blob(mask, cx, cy, rx, ry):
@@ -160,7 +170,257 @@ def test_open_back():
         rep['checks']['thickness']['verdict']
 
 
+def test_plain_bar_is_closed():
+    """SURFACE-26: a bar without inlay is a closed bar (its two eyes are its only holes), 0.8 mm at the front."""
+    bar = PT.bar_link(6.0, 2.2, inlay=None)
+    assert bar.man.genus() == 2 and len(PT.solid_bodies(bar.man)) == 1 and bar.stones == [], bar.man.genus()
+    built = PT.build_part({"id": "b", "shape": "bar_link", "size_mm_est": 6.0, "width_mm": 2.2}, 18)
+    assert built.man.genus() == 2 and built.stones == [], built.man.genus()
+    mid = bar.man.bounding_box()
+    core = m3d.Manifold.cube([0.1, 0.1, 9], True).translate([0, (mid[1] + mid[4]) / 2, 0]) ^ bar.man
+    assert abs(core.volume() / 0.01 - PT.BAR_FLOOR) < 0.02, core.volume()  # the metal through the middle of the bar
+    assert PT.bar_link(6.0, 2.2, inlay="onyx").man.genus() == 3  # the inlay cell keeps its light opening
+
+
+def _plate(pts, t=2.0):
+    return PT._plate(np.asarray(pts, float), -t / 2, t / 2)
+
+
+def test_top_eye_on_notched_tops():
+    """SURFACE-04, parts.top_eye_xy: on a heart, a V, a crescent and uneven horns the eye is one body with the part,
+    over its centre of mass, and a bail still hangs free on its jump ring."""
+    a = np.linspace(0, 2 * np.pi, 120, endpoint=False)
+    heart = np.c_[16 * np.sin(a) ** 3, 13 * np.cos(a) - 5 * np.cos(2 * a) - 2 * np.cos(3 * a) - np.cos(4 * a)] * 0.5
+    v = [[-8, 8], [-5, 8], [0, -3], [5, 8], [8, 8], [1.5, -8], [-1.5, -8]]
+    shapes = {'heart': _plate(heart), 'v': _plate(v), 'uneven': _plate([[x, 5 if x > 4 else y] for x, y in v]),
+              'shallow': _plate([[x, 7 if x == 0 else y] for x, y in v]),
+              'crescent': m3d.Manifold.cylinder(2, 8, 8, 96)
+              - m3d.Manifold.cylinder(4, 6.5, 6.5, 96).translate([0, 4, -1])}
+    for name, head in shapes.items():
+        for karat in (18, 22):
+            out, p = PT.top_eye_xy(head, karat)
+            assert len(PT.solid_bodies(out)) == 1, (name, len(PT.solid_bodies(out)))
+            assert abs(p[0] - S.manifold_to_trimesh(head).center_mass[0]) < 0.05, (name, p)
+            bail, ring, _ = PT.bail_above(p, PT.clip_bail(karat=karat), karat)
+            assert min(PT.joint_gaps(out, bail.man, ring[1]).values()) >= CL, name
+    halves = _plate([[-8, 0], [-5, 0], [-5, 8], [-8, 8]])
+    try:  # an eye that touches nothing is refused, not returned
+        PT.top_eye_xy(halves, embed=-1.0)
+    except ValueError as e:
+        assert 'loose' in str(e), e
+    else:
+        raise AssertionError('a loose eye was accepted')
+
+
+def recorded_spec(cid, **root):
+    """The recorded bench reading with its recorded part graph, as a customer job reads it (DesignSpec keeps no
+    layout keys: hang, spacing, segment). root: the root's size, recorded in 'segment', not in the part."""
+    import design_spec as D
+    reads = json.loads((ROOT / 'analysis' / 'bench_complex' / 'readings.json').read_text())['readings']
+    pieces = json.loads((ROOT / 'analysis' / 'multipart' / 'part_readings.json').read_text())['pieces']
+    graph = [dict(p) for p in pieces[cid]['parts']]
+    graph[0].update(root)
+    return D.from_dict(dict(reads[cid]['design_spec'], parts=graph))
+
+
+CB16 = {"size_mm_est": 20.0, "width_mm": 20.0}  # its segment.scale: 20 mm wide; 160 px high at 0.125 mm/px
+CB17 = {"size_mm_est": 14.0, "width_mm": 13.6}
+
+
+def test_recorded_pair():
+    """CB17's recorded reading: 11 parts per earring, 22 bodies, every stone in its own laid-out casting."""
+    spec = recorded_spec('CB17', **CB17)
+    graph = PT.part_graph(spec)
+    assert PT.build_from_reading(HEAD, graph, spec, 22).report()["min_gap_assembled_mm"] >= CL  # wire scaled once
+    piece = PT.build_from_reading(HEAD, graph, spec, 18)
+    rep = piece.report()
+    assert rep['copies'] == 2 and rep['castings'] == 8 and len(PT.solid_bodies(piece.flat)) == 22, rep
+    assert rep['min_gap_assembled_mm'] >= CL and rep['min_gap_flat_mm'] >= 1.0, rep
+    assert {b['item']: b['qty'] for b in piece.bought} == {'jump ring': 6, 'ear post (friction, notched)': 2,
+                                                          'friction ear back': 2}, piece.bought
+    for p in piece.layout:
+        bb = np.asarray(p.man.bounding_box())
+        for s in p.stones:
+            q = np.asarray(s.position)
+            assert (q[:2] > bb[:2]).all() and (q[:2] < bb[3:5]).all(), (p.name, s)
+    rows = PT.stone_rows(piece, [], None, 18)
+    assert sum(r['count'] for r in rows) == len(piece.stones) > 40, rows
+
+
+def _refused(fn, *words):
+    try:
+        fn()
+    except PT.PartsError as e:
+        assert all(w in str(e) for w in words), (words, str(e))
+        return
+    raise AssertionError(f'not refused: {words}')
+
+
+def test_refusals_name_step_and_part():
+    """What cannot be built as separate parts is refused by name; a one-piece reading does not come here."""
+    assert not PT.jointed(recorded_spec('CB18')) and not PT.jointed(recorded_spec('CB10'))
+    assert all(PT.jointed(recorded_spec(c)) for c in ('CB16', 'CB17', 'CB23'))
+    _refused(lambda: PT.part_graph(recorded_spec('CB23')), 'part_graph', "'next link'", 'bracelet')
+    _refused(lambda: PT.part_graph(recorded_spec('CB16')), 'part_graph', "'head'", 'size_mm_est')
+    hinged = recorded_spec('CB17', **CB17)
+    hinged.parts[3].joint = 'hinge'
+    _refused(lambda: PT.part_graph(hinged), 'part_graph', "'s1 pavé link'", 'hinge')
+    welded = recorded_spec('CB17', **CB17)
+    welded.parts[3].joint = 'weld'
+    _refused(lambda: PT.part_graph(welded), 'part_graph', "'s1 pavé link'", 'weld')
+    # a head too narrow for its strands: the assembly is refused, not fused
+    spec = recorded_spec('CB16', **CB16)
+    _refused(lambda: PT.build_piece(m3d.Manifold.sphere(3, 48).translate([0, -3, 0]), PT.part_graph(spec), 18),
+             'assemble', 'part ')
+
+
+def cb16_lump():
+    """What Tripo returned for CB16, in outline: the collared head with its drops and an oversized bail fused on
+    (front +Z, mm); one body."""
+    head = m3d.Manifold.sphere(1, 64).scale([9, 9, 7]).translate([0, -9, 0])
+    head += m3d.Manifold.cylinder(5, 10, 10, 96).rotate([90, 0, 0]).translate([0, -15, 0]).scale([1, 1, 0.9])
+    head += m3d.Manifold.sphere(2.5, 32).translate([0, -10, 7])
+    for a in np.radians(np.linspace(-80, 80, 7)):
+        x, z = 8.8 * math.sin(a), 7.9 * math.cos(a)
+        head += m3d.Manifold.cylinder(4, 0.6, 0.6, 24).rotate([90, 0, 0]).translate([x, -19.5, z])
+        head += m3d.Manifold.sphere(1.6, 32).translate([x, -24.4, z])
+    return head + PT.ring_solid(8, 1.2).scale([0.6, 1.4, 1]).translate([0, 6.5, 0])
+
+
+def test_sculpted_head():
+    """The head alone comes out of the fused mesh, at the reading's size; a mesh without it is refused."""
+    graph = PT.part_graph(recorded_spec('CB16', **CB16))
+    lump = cb16_lump()
+    assert len(lump.decompose()) == 1
+    head, rep = PT.sculpted_head(lump.scale([1.3] * 3), graph)
+    bb = head.bounding_box()
+    assert len(PT.solid_bodies(head)) == 1 and abs(bb[3] - bb[0] - 20) < 1e-3 and abs(bb[4]) < 1e-3, rep
+    assert abs(bb[4] - bb[1] - 20) <= 0.12 * 20, rep
+    _refused(lambda: PT.sculpted_head(lump.scale([1, 0.6, 1]), graph), 'sculpted_part', "'head'", 'mm high')
+    # the scene's +X is Tripo's front: whatever turn nonring made, it ends on +Z
+    for turn in (0, 90, 200):
+        T = np.eye(4)
+        T[:3] = PT._rot_y(turn)
+        assert np.allclose(PT.front_transform(T)[:, :3] @ T[:3, 0], [0, 0, 1])
+
+
+def _fake(name, **attrs):
+    mod = types.ModuleType(name)
+    mod.__dict__.update(attrs)
+    return mod
+
+
+def run_customer_job(spec, scene, out):
+    """engine/job.py run_job on a fused scene and a recorded reading. Replaced: the photo gate, the preprocessor and
+    the renderer (offline); lighten, seat_detect and finish (their own tests; minutes each on this mesh)."""
+    import job
+    import understand as U
+
+    def preprocess(path, copies=1):
+        im = Image.open(path).convert('RGBA')
+        return SimpleNamespace(image=im, mask=np.asarray(im)[..., :3].min(2) < 200, info={'method': 'fake', 'copies': {}})
+
+    def check_many(photos, views=None):
+        res = [SimpleNamespace(ok=True, reasons=[], pre=preprocess(p)) for p in photos]
+        return SimpleNamespace(ok=True, primary=0, extra_views=[], results=res, requests=[], to_json=lambda: {'ok': True})
+    out = Path(out)
+    im = Image.new('RGB', (256, 256), 'white')
+    im.paste((200, 160, 60), (70, 60, 186, 200))
+    im.save(out / 'p.png')
+    tm = S.manifold_to_trimesh(scene.rotate([0, 90, 0]))  # Tripo's front: +X
+    tm.apply_scale(1.0 / tm.extents.max())
+    tm.export(out / 's.glb')
+    fakes = {'preprocess': _fake('preprocess', preprocess=preprocess), 'render': None, 'lighten': None,
+             'photo_gate': _fake('photo_gate', check_many=check_many), 'seat_detect': None, 'finish': None}
+    before = {k: sys.modules.get(k) for k in fakes}
+    sys.modules.update(fakes)
+    try:
+        job.run_job(out / 'p.png', None, 18, 'recommended', 'cz', out / 'job', glb=out / 's.glb', spec_key='K',
+                    understand_provider=U.RecordedProvider({'K': {'spec': spec.to_dict()}}), design='K')
+    except PT.PartsError:
+        pass  # the job stopped: its report says where
+    finally:
+        for k, m in before.items():
+            sys.modules.pop(k, None)
+            if m is not None:
+                sys.modules[k] = m
+    return json.loads((out / 'job' / 'job_report.json').read_text())
+
+
+def test_customer_job():
+    """NOTESA-01: the recorded CB16 reading through job.run_job delivers head, bail and 7 drops as 9 separate bodies
+    in the written STL, with no fusing pair; a hinge no builder makes stops the job and delivers nothing."""
+    with tempfile.TemporaryDirectory() as tmp:
+        r = run_customer_job(recorded_spec('CB16', **CB16), cb16_lump(), tmp)
+        steps = {x['step']: x for x in r['steps']}
+        assert [s for s in steps if s in ('part_graph', 'sculpted_part', 'assemble', 'findings')] == \
+            ['part_graph', 'sculpted_part', 'assemble'], (list(steps), r.get('error'))
+        stl = next((Path(tmp) / 'job').glob('*.stl'))
+        bodies = trimesh.load(stl).split(only_watertight=False)
+        assert len(bodies) == 9 and all(b.is_watertight for b in bodies), len(bodies)
+        cl = steps['castability']['report']['checks']['clearance']
+        assert cl['n_fusing_pairs'] == 0 and cl['touching_pairs'] == 0, cl
+        assert min(steps['assemble']['report']['joints'][0][k] for k in ('ring_parent', 'ring_child')) >= CL
+        took = {k: x['seconds'] for k, x in steps.items()}
+    with tempfile.TemporaryDirectory() as tmp:
+        spec = recorded_spec('CB16', **CB16)
+        spec.parts[2].joint = 'hinge'
+        r = run_customer_job(spec, cb16_lump(), tmp)
+        assert r['status'] == 'failed' and 'part_graph' in r['error'] and "'drop 1'" in r['error'], r.get('error')
+        assert not list((Path(tmp) / 'job').glob('*.stl'))
+    print('customer job seconds:', took)
+
+
+def test_bottom_eyes_on_a_round_part():
+    """Seven eyes in an arc under a ball: each one holds, although the lowest point of its sector is further in."""
+    ball = m3d.Manifold.sphere(10, 96).translate([0, -10, 0])
+    out, eyes, _ = PT.bottom_eyes(ball, 7, 18, "arc", None, 180.0)
+    assert len(eyes) == 7 and len(PT.solid_bodies(out)) == 1, len(PT.solid_bodies(out))
+
+
+def test_finding_when_the_graph_has_none():
+    """A graph without bail or post still gets what the piece is worn on: the category's own finding, bought parts
+    counted for every copy."""
+    for cid, size, gone, item in (('CB16', CB16, 'bail', 'chain'), ('CB17', CB17, 'post', 'ear post')):
+        spec = recorded_spec(cid, **size)
+        spec.parts = [p for p in spec.parts if p.joint != gone]
+        spec.findings = [f for f in spec.findings if not f.type.startswith('bail.')]
+        graph = PT.part_graph(spec)
+        head = m3d.Manifold.cylinder(18, 10, 10, 96).rotate([90, 0, 0])  # round from above, like CB16's collar
+        bare = len(head.decompose())
+        worn, _, bought = PT.attach_to_wear(head, graph, spec, 18)
+        assert len(PT.solid_bodies(worn)) == bare == 1 and worn.volume() != head.volume(), cid
+        assert any(b['item'].startswith(item) for b in bought), (cid, bought)
+        piece = PT.build_from_reading(head, graph, spec, 18)
+        copies = 2 if cid == 'CB17' else 1
+        got = {b['item']: b['qty'] for b in piece.bought}
+        assert next(q for i, q in got.items() if i.startswith(item)) == copies, (cid, got)
+
+
+def test_drop_stones_leave_the_head_reading():
+    """The stones the hanging parts carry are not seated in the sculpted root a second time (CB16's reading counts
+    4 pear drops, its graph 7 round ones); the root's own pavé, eyes and accents stay."""
+    for cid, size, copies in (('CB16', CB16, 1), ('CB17', CB17, 2)):
+        spec = recorded_spec(cid, **size)
+        graph = PT.part_graph(spec)
+        rules = {'rules': [g.role for g in spec.stones], 'option': {}}
+        left, _, stones = PT.head_reading(spec, None, rules, graph, copies)
+        assert [g.role for g in left.stones] == stones['rules'] == ['melee', 'eye'], (cid, stones)
+        assert len(spec.stones) == len(rules['rules']) > 2, 'the whole reading was changed'
+    spec.stones[2].setting_detail = 'on the forehead'
+    assert [g.role for g in PT.head_reading(spec, None, None, graph, 2)[0].stones] == ['melee', 'eye', 'accent']
+
+
 def main():
+    test_plain_bar_is_closed()
+    test_top_eye_on_notched_tops()
+    test_refusals_name_step_and_part()
+    test_sculpted_head()
+    test_bottom_eyes_on_a_round_part()
+    test_finding_when_the_graph_has_none()
+    test_drop_stones_leave_the_head_reading()
+    test_recorded_pair()
+    test_customer_job()
     test_open_back()
     test_hinged_line()
     test_part_readings_are_valid_specs()

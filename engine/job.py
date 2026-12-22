@@ -1818,8 +1818,13 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
     """Steps 6-9 for pendants, necklaces, earrings and bracelets (#208): the cast part out of the whole-photo AI
     mesh at real size (engine/nonring.py), repaired at full resolution and trimmed to its hull, symmetry, then the
     category's findings (Phase 4 builders) and the stone rows. Tennis and line bracelets are rebuilt as standard
-    links. No bore, no shank. Returns (mesh, gems, stone_rows, bought, seat_settings)."""
+    links. A reading with jointed parts is built from them (engine/parts.py, NOTESA-01) or the job fails, never the
+    fused AI mesh. No bore, no shank. Returns (mesh, gems, stone_rows, bought, seat_settings)."""
     N = _need('nonring', '#208')
+    import parts as PT
+    graph = None  # the reading's jointed parts, checked before any mesh work
+    if PT.jointed(spec) and not N.is_line_bracelet(spec):
+        graph = steps.run('part_graph', PT.step_part_graph, spec, module_name='parts')
     ai_form = None  # what finish polishes (#312): the cast part's Tripo skin; a line bracelet is all standard links
     if N.is_line_bracelet(spec):
         mesh, bought = steps.run('findings', step_line_bracelet, spec, rec, karat, module_name='bracelet')
@@ -1830,13 +1835,24 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
         mesh = keep('trim', steps.run('trim', step_trim, mesh, cp.hull, module_name='nonring'))
         mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, False, required=False,
                                           module_name='symmetry') or mesh)
+        whole = spec, stones
+        if graph:
+            mesh = keep('sculpted_part', steps.run('sculpted_part', PT.step_sculpted_part, mesh, cp, graph, karat,
+                                                   module_name='parts'))
+            spec, rec, stones = PT.head_reading(spec, rec, stones, graph, PT.copies_of(spec))
         ai_form = mesh
-        mesh, bought = steps.run('findings', step_findings, mesh, spec, rec, karat, module_name='nonring')
-        keep('findings', mesh)
+        if not graph:
+            mesh, bought = steps.run('findings', step_findings, mesh, spec, rec, karat, module_name='nonring')
+            keep('findings', mesh)
     mesh, gems, rows, _centre, seat_settings = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
                                                                cut_seats, karat, ring_size, pre)
     mesh = keep('finish', steps.run('finish', step_finish, mesh, ai_form, spec, gems, required=False,
                                     module_name='finish') or mesh)
+    if graph:
+        mesh, gems, rows, bought, hang = steps.run('assemble', PT.step_assemble, mesh, gems, rows, graph, *whole, karat,
+                                                   module_name='parts')
+        keep('assemble', mesh), keep('hang', hang)
+        seat_settings = []  # they are in the head's own frame; the castings are laid out flat
     return mesh, gems, rows, bought, seat_settings
 
 
