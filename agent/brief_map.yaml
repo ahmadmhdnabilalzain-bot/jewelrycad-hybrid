@@ -1,0 +1,301 @@
+# Where the brief of a piece finds what it prints (engine/bench/brief.py). Nothing here is a fact: every entry is a pointer
+# (path#anchor?word, see engine/bench/refs.py) to the one place that holds it. A moved or renamed place fails
+# engine/test_bench_brief.py. To add a kind or an element, add pointers; write the fact in the file that owns the subject.
+
+everything:                    # said for every piece
+  floors: [agent/CHECKLIST.md#Metal]
+  usually_wrong: ['agent/METHOD.md#5. Build in layers and look after each one']
+  order_of_building: ['agent/METHOD.md#5. Build in layers and look after each one?Coarse', 'agent/METHOD.md#6. Finish']
+  open_questions: ['agent/METHOD.md#1. Look (before any geometry)?hides', 'agent/METHOD.md#1. Look (before any geometry)?photo']
+
+stones:                        # when an element or the piece carries stones
+  rules: ['agent/skills/stones.md#Which way', 'agent/CHECKLIST.md#Stones?stone']
+  skills: [agent/skills/stones.md]
+  tools: ['engine/bench/stone_plan.py#plan', 'engine/stone_policy.py#construction_rules']
+
+machines:                      # when an element has detail that a printer or caster may not hold
+  rules: ['agent/skills/machines.md#Reading an answer']
+  skills: [agent/skills/machines.md]
+  tools: ['engine/bench/machines.py#table']
+
+kinds:                         # keyed by a family or an id of taxonomy piece_types; a kind gets every key it starts with
+  ring:
+    sizes:
+      - 'knowledge/expert/design_vocabulary/proportions.yaml#ring_size'
+      - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Thin fashion shank'
+      - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Classic'
+    comfort:
+      - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Inside profile'
+      - 'agent/CHECKLIST.md#Worn?Ring'
+      - 'agent/CHECKLIST.md#Worn?scratches'
+    floors: ['knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.shank_thickness_fashion']
+    weight: ['analysis/CONVENTIONS.md#8. Weight sanity table (18k yellow, union volume)?ring']
+  ring.signet:
+    sizes: ['analysis/CONVENTIONS.md#2. Ring sizing and shank?signet']
+    recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.signet']
+  ring.solitaire:
+    recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.solitaire']
+  ring.halo:
+    recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.halo']
+  ring.eternity:
+    recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.eternity_band']
+  ring.cluster:
+    recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.cluster']
+  bracelet:
+    sizes:
+      - 'knowledge/expert/sizing_findings/other_sizes.csv#bracelet_std_lengths'
+      - 'knowledge/expert/sizing_findings/other_sizes.csv#bracelet_allow_comfort'
+    closes:
+      - 'knowledge/expert/sizing_findings/findings.csv#FCW-064'
+      - 'knowledge/expert/sizing_findings/findings.csv#FCW-065'
+      - 'agent/CHECKLIST.md#Worn?Clasp'
+    comfort: ['agent/CHECKLIST.md#Worn?Bracelet']
+    floors: ['analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Hinge']
+    weight: ['analysis/CONVENTIONS.md#8. Weight sanity table (18k yellow, union volume)?bracelet']
+    tools: ['engine/cad/bracelets/planner.py', 'engine/joints/box_clasp.py']
+  bracelet.tennis:
+    recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.tennis_bracelet']
+  bracelet.bangle:
+    sizes:
+      - 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_rio_medium_id'
+      - 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_indian_2_6_id'
+      - 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_gauge_range'
+      - 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Bangle'
+    closes: ['knowledge/expert/sizing_findings/findings.csv#FCW-089']
+    weight: ['analysis/CONVENTIONS.md#8. Weight sanity table (18k yellow, union volume)?bangle']
+    tools: ['engine/joints/bangle.py', 'engine/joints/hinge.py', 'engine/cad/bracelets/bangle.py',
+            'engine/cad/bracelets/bangle_hinge.py']
+  necklace:
+    sizes:
+      - 'knowledge/expert/sizing_findings/other_sizes.csv#necklace_princess'
+      - 'knowledge/expert/sizing_findings/other_sizes.csv#necklace_clasp_included'
+    closes:
+      - 'knowledge/expert/sizing_findings/findings.csv#FCW-043'
+      - 'knowledge/expert/sizing_findings/findings.csv#FCW-061'
+    hangs: ['agent/CHECKLIST.md#Worn?Bracelet, bangle, chain']
+    bought:
+      - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-06'
+      - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-07'
+      - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-08'
+    skills: [agent/skills/necklaces.md]
+    tools: ['engine/cad/necklaces.py', 'engine/cad/chains.py']
+  pendant:
+    hangs:
+      - 'agent/CHECKLIST.md#Worn?Pendant'
+      - 'knowledge/expert/design_vocabulary/proportions.yaml#non_ring.bail_opening'
+      - 'knowledge/expert/sizing_findings/findings.csv#FCW-042'
+      - 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Bail'
+      - 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Pendant chain'
+    bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-02']
+    recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.pendant_with_bail']
+    skills: [agent/skills/pendants.md]
+    tools: ['engine/cad/pendant_hang.py', 'engine/bench/bail.py', 'engine/bench/straps.py']
+  earring:
+    sizes:
+      - 'knowledge/expert/sizing_findings/other_sizes.csv#earring_drop_comfort'
+      - 'knowledge/expert/sizing_findings/earring_findings.csv#post_dia_standard_0p76'
+    comfort:
+      - 'agent/CHECKLIST.md#Worn?Earrings'
+      - 'knowledge/expert/sizing_findings/earring_findings.csv#lobe_thickness'
+    floors: ['knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.ear_post_diameter']
+    bought:
+      - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-09'
+      - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-10'
+    skills: [agent/skills/prongs_and_studs.md]
+    tools: ['engine/findings.py#ear_post', 'engine/findings.py#french_hook']
+  brooch:
+    closes:
+      - 'knowledge/expert/sizing_findings/findings.csv#FCW-110'
+      - 'knowledge/expert/sizing_findings/findings.csv#FCW-111'
+      - 'knowledge/expert/sizing_findings/findings.csv#FCW-112'
+    skills: [agent/skills/pendants.md]
+  earring.stud:
+    recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.stud_earring']
+  earring.drop:
+    recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.drop_earring']
+
+# A part is matched by its id or by its start: `head.prong` covers head.prong_4 and head.prong_6.
+# stage: order of building (1 base, 2 main shape, 3 setting, 4 secondary, 5 detail).
+parts:
+  - match: [head.prong, head.double_claw, head.v_prong, head.compass, head.basket, head.trellis, head.crown, head.peg,
+            head.shared_prong, head.tulip, shank.shared_prong]
+    stage: 3
+    stones: true
+    rules:
+      - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_diameter'
+      - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_count'
+      - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_length_above_girdle'
+    skills: [agent/skills/prongs_and_studs.md, agent/skills/heads.md]
+    tools: ['engine/seats.py#prong_head', 'engine/cad/heads.py', 'engine/bench/claws.py']
+  - match: [head.bezel, setting.bezel_tube, head.illusion]
+    stage: 3
+    stones: true
+    rules:
+      - 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_thickness'
+      - 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_above_girdle'
+      - 'analysis/CONVENTIONS.md#3. Stone settings?Tube'
+    skills: [agent/skills/stones.md, agent/skills/heads.md]
+    tools: ['engine/seats.py#collet_setting', 'engine/cad/heads.py']
+  - match: [pave.bead_set, shank.pave, head.dome_pave, head.bar]
+    stage: 3
+    stones: true
+    fine: true
+    rules:
+      - 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.layout'
+      - 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads'
+      - 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.plate'
+      - 'analysis/CONVENTIONS.md#3. Stone settings?Pavé beads'
+    skills: [agent/skills/stones.md]
+    tools: ['engine/bench/pave.py#pave', 'engine/seats.py#pave_field', 'engine/cad/rows.py']
+  - match: [shank.channel]
+    stage: 3
+    stones: true
+    rules: ['knowledge/expert/bench_setting/engine_defaults.yaml#channel']
+    skills: [agent/skills/stones.md]
+    tools: ['engine/cad/rows.py']
+  - match: [head.halo, head.cluster, head.flower_cluster, gallery.hidden_halo]
+    stage: 3
+    stones: true
+    fine: true
+    rules:
+      - 'analysis/CONVENTIONS.md#3. Stone settings?Halo'
+      - 'knowledge/expert/design_vocabulary/taxonomy.yaml#heads.head.halo'
+      - 'knowledge/expert/design_vocabulary/taxonomy.yaml#heads.head.cluster'
+    skills: [agent/skills/heads.md]
+    tools: ['engine/cad/clusters.py', 'engine/seats.py#halo_head', 'engine/seats.py#cluster_head']
+  - match: [shank.plain, shank.knife_edge, shank.cathedral, shank.tapered, shank.reverse_tapered, shank.euro, shank.split,
+            gallery.cathedral_arch, profile]
+    stage: 1
+    rules:
+      - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Measure size'
+      - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?Inside profile'
+      - 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.shank_thickness_fashion'
+    skills: [agent/skills/shanks.md]
+    tools: ['engine/cad/shanks.py']
+  - match: [shank.split, shank.bypass, shank.crossover]        # a band traced by its two edges
+    stage: 1
+    rules: ['agent/skills/shanks.md?Split']
+    tools: ['engine/bench/plates.py']
+  - match: [shank.bypass, shank.crossover, shank.figure, motif.serpent]
+    stage: 1
+    rules:
+      - 'knowledge/expert/design_vocabulary/taxonomy.yaml#shanks.shank.figure'
+      - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Hollow'
+    skills: [agent/skills/shanks.md, agent/skills/sculpting.md]
+    tools: ['engine/bench/coil.py', 'engine/bench/clay.py']
+  - match: [shank.twisted, shank.wire_bundle, twisted_wire]
+    stage: 2
+    fine: true
+    rules:
+      - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.twisted_wire.rope'
+      - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Gauge hierarchy'
+    skills: [agent/skills/wires.md]
+    tools: ['engine/bench/wires.py', 'engine/bench/strands.py', 'engine/bench/rods.py']
+  - match: [filigree, openwork.motif_frame, head.none_openwork, gallery.filigree_scroll, motif.scroll, motif.whiplash,
+            motif.swirl, motif.garland, motif.fleur_de_lis, motif.flower_of_life]
+    stage: 2
+    fine: true
+    rules:
+      - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.filigree'
+      - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Gauge hierarchy'
+      - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Engine floor'
+    skills: [agent/skills/wires.md, agent/skills/filigree.md]
+    tools: ['engine/bench/wires.py', 'engine/bench/rods.py']
+  - match: [openwork.lattice, openwork.pierced_sheet, motif.star_rosette, motif.quatrefoil, motif.sunburst]
+    stage: 2
+    fine: true
+    rules:
+      - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.openwork.lattice'
+      - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.openwork.pierced_sheet'
+      - 'agent/CHECKLIST.md#Metal?Openings'
+    skills: [agent/skills/filigree.md, agent/skills/museum_views.md]
+    tools: ['engine/bench/pierced.py', 'engine/bench/prism.py', 'engine/bench/wires.py']
+  - match: [motif.acanthus, motif.ginkgo, motif.wing, motif.ribbed_rosette, motif.leaf, motif.flower, motif.butterfly]
+    stage: 4
+    rules:
+      - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Hollow'
+      - 'agent/CHECKLIST.md#Metal?fillet'
+    skills: [agent/skills/petals.md, agent/skills/sculpting.md]
+    tools: ['engine/bench/trays.py', 'engine/cad/sculpt.py', 'engine/bench/clay.py']
+  - match: [head.figurative, relief.figurative, motif.animal, motif.human]
+    stage: 2
+    rules:
+      - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.relief.figurative'
+      - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Hollow'
+    skills: [agent/skills/sculpting.md, agent/skills/figures.md]
+    tools: ['engine/bench/clay.py', 'engine/bench/forms.py', 'engine/bench/figure.py']
+  - match: [relief.repousse_style, relief.sigil, engraving.relief_cast, head.signet_table, head.dome_plate, motif.lettering]
+    stage: 4
+    rules:
+      - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.relief_cast'
+      - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?signet'
+    skills: [agent/skills/relief.md]
+    tools: ['engine/bench/relief.py', 'engine/bench/heights.py']
+  - match: [engraving.hand, engraving.bright_cut, engraving.laser, engraving.machine]
+    stage: 5
+    rules: ['knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.hand']
+    skills: [agent/skills/relief.md]
+    tools: ['engine/bench/chase.py', 'engine/cad/relief.py']
+  - match: [granulation, milgrain]
+    stage: 5
+    fine: true
+    rules:
+      - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.granulation'
+      - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.milgrain'
+    skills: [agent/skills/filigree.md]
+    tools: ['engine/cad/ornaments.py', 'engine/surface_detail.py']
+  - match: [texture]
+    stage: 5
+    fine: true
+    rules: ['knowledge/expert/design_vocabulary/techniques.yaml#techniques.texture.scale']
+    skills: [agent/skills/colour_and_finish.md, agent/skills/scales.md]
+    tools: ['engine/bench/scales.py', 'engine/bench/patterns.py', 'engine/surface_detail.py']
+  - match: [enamel, blind_pocket.cutout]
+    stage: 5
+    rules:
+      - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.enamel.champleve'
+      - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.blind_pocket.cutout'
+    skills: [agent/skills/colour_and_finish.md]
+    tools: ['engine/bench/finish.py']
+  - match: [head.none_band]
+    stage: 1
+    rules: ['analysis/CONVENTIONS.md#2. Ring sizing and shank?Inside profile']
+    skills: [agent/skills/shanks.md]
+    tools: ['engine/cad/shanks.py']
+  - match: [gallery.open, gallery.rail, gallery.peekaboo_windows, gallery.bridge]
+    stage: 4
+    rules:
+      - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.gallery'
+      - 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.culet_to_finger'
+    skills: [agent/skills/heads.md]
+    tools: ['engine/cad/heads.py']
+  - match: [chain]
+    stage: 4
+    rules:
+      - 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Pendant chain'
+      - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-06'
+    skills: [agent/skills/necklaces.md]
+    tools: ['engine/cad/chains.py']
+  - match: [bail]
+    stage: 4
+    rules:
+      - 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Bail'
+      - 'knowledge/expert/sizing_findings/findings.csv#FCW-042'
+    skills: [agent/skills/pendants.md]
+    tools: ['engine/cad/pendant_hang.py', 'engine/bench/bail.py']
+  - match: [finding.french_hook, finding.kidney_wire, finding.lever_back, finding.omega, finding.push_back, finding.screw_back]
+    stage: 4
+    rules:
+      - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-09'
+      - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-10'
+      - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-11'
+    skills: [agent/skills/prongs_and_studs.md]
+    tools: ['engine/findings.py#ear_post', 'engine/findings.py#french_hook', 'engine/findings.py#lever_back']
+
+# Words for a technique that the vocabulary does not name: a reading may say them; the brief prints what they point to.
+constructions:
+  plain: {rules: ['agent/METHOD.md#4. Choose the construction for each element?plain bands'], tools: ['engine/bench/wires.py']}
+  sculpted:
+    rules: ['agent/METHOD.md#4. Choose the construction for each element?sculpted']
+    skills: [agent/skills/sculpting.md]
+    tools: ['engine/bench/clay.py']

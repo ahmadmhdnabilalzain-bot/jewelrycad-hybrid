@@ -1,0 +1,185 @@
+"""The design brief (analysis/proof_plan/23, part A): the reading is checked, every line has its place, gaps are said,
+and a piece is checked against its own reading. Run: python test_bench_brief.py"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from bench import brief, finished, refs, vocabulary
+from bench.know import ROOT
+from bench.reading import (
+    Element,
+    Reading,
+    ReadingError,
+    differences,
+    load,
+    parse,
+)
+
+EXAMPLES = sorted((ROOT / 'agent/examples/readings').glob('*.yaml'))
+QUOTE = re.compile(r'^- \[(rule|recipe|research|lesson|tool)\] .+  \((?P<path>[^():]+):(?P<line>\d+)\)$')
+
+
+def reading_of(**changed) -> dict:
+    element = {'name': 'head.prong_4', 'count': 1, 'technique': 'plain', 'role': 'main', 'stones': 1}
+    return {'kind': 'ring.solitaire', 'worn': 'on a finger', 'metal': '18k yellow', 'size': 'US 7',
+            'elements': [element]} | changed
+
+
+def refused(data: dict) -> str:
+    try:
+        parse(data, 'r.yaml')
+    except ReadingError as e:
+        return str(e)
+    raise AssertionError(f'accepted: {data}')
+
+
+def test_every_pointer_of_the_map_leads_somewhere():
+    found: list[str] = []
+
+    def walk(node):
+        if isinstance(node, str) and node.split('?')[0].split('#')[0].endswith(('.md', '.py', '.yaml', '.csv')):
+            found.append(node)
+        elif isinstance(node, dict):
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+    book = brief.brief_map()
+    walk(book)
+    assert len(found) > 150
+    broken = []
+    for ref in dict.fromkeys(found):
+        try:
+            refs.follow(ref)
+        except refs.BrokenRef as e:
+            broken.append(str(e))
+    assert not broken, '\n'.join(broken)
+    for entry in book['parts']:
+        for prefix in entry['match']:
+            assert any(brief.covers(prefix, i) for i in vocabulary.parts()), f'{prefix} matches no name'
+    for key in book['kinds']:
+        assert any(brief.covers(key, i) for i in [*vocabulary.kinds(), *vocabulary.families()]), f'kind {key}'
+
+
+def test_a_pointer_that_leads_nowhere_is_loud():
+    for ref in ('nowhere.md', 'agent/METHOD.md#No such heading', 'agent/METHOD.md#1. Look (before any geometry)?zebra',
+                'engine/bench/wires.py#no_function', 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.nothing'):
+        try:
+            refs.follow(ref)
+        except refs.BrokenRef:
+            continue
+        raise AssertionError(f'{ref} was followed')
+
+
+def test_a_name_outside_the_vocabulary_is_refused_with_the_nearest():
+    said = refused(reading_of(elements=[{'name': 'head.prong4', 'count': 1, 'technique': 'plain', 'role': 'main'}]))
+    assert 'element 1 (head.prong4)' in said and 'head.prong_4' in said, said
+    assert 'nearest' in refused(reading_of(kind='ring.solitare'))
+    assert 'nearest' in refused(reading_of(elements=[{'name': 'head.prong_4', 'count': 1, 'technique': 'plian',
+                                                      'role': 'main'}]))
+
+
+def test_the_reading_is_checked_field_by_field():
+    assert "missing ['size']" in refused({k: v for k, v in reading_of().items() if k != 'size'})
+    assert "unknown ['colour']" in refused(reading_of(colour='red'))
+    element = dict(reading_of()['elements'][0])
+    for changed, word in (({'count': 0}, 'count'), ({'count': True}, 'count'), ({'role': 'big'}, 'role'),
+                          ({'stones': -1}, 'stones'), ({'name': 'not in the vocabulary'}, 'words')):
+        assert word in refused(reading_of(elements=[element | changed])), changed
+    assert 'at least one element' in refused(reading_of(elements=[]))
+
+
+def test_every_quoted_line_names_its_file_and_line():
+    text = brief.brief(load(ROOT / 'agent/examples/readings/ring_halo.yaml'))
+    quotes = [l for l in text.splitlines() if l.startswith('- [')]
+    assert len(quotes) > 40
+    for line in quotes:
+        m = QUOTE.match(line)
+        assert m, line
+        path = ROOT / m['path']
+        assert path.is_file() and int(m['line']) <= len(path.read_text(encoding='utf-8').splitlines()), line
+
+
+def test_the_ten_readings_give_briefs():
+    assert len(EXAMPLES) == 10
+    for path in EXAMPLES:
+        reading = load(path)
+        text = brief.brief(reading)
+        for part in ('## This kind', '## Elements', '## Finished pieces most like it', '## Questions', '## Gaps'):
+            assert part in text, f'{path.name}: no {part}'
+        for element in reading.elements:
+            assert element.said in text, f'{path.name}: {element.said}'
+        assert len(text) < 30_000, f'{path.name}: {len(text)} characters is more than a brief'
+
+
+def test_an_element_with_nothing_behind_it_is_a_gap():
+    data = reading_of(elements=[{'name': 'not in the vocabulary', 'words': 'silk cord', 'count': 1,
+                                 'technique': 'not in the vocabulary', 'role': 'minor'}])
+    gaps = brief.brief(parse(data, 'r.yaml')).split('## Gaps')[1]
+    assert 'silk cord' in gaps and 'no rule' in gaps and 'no tool' in gaps, gaps
+    gaps = brief.brief(parse(reading_of(kind='brooch'), 'r.yaml')).split('## Gaps')[1]
+    assert 'only its family' in gaps, gaps
+
+
+def test_stones_and_machines_come_only_when_called_for():
+    plain = brief.brief(load(ROOT / 'agent/examples/readings/ring_plain.yaml'))
+    assert '## Stones' not in plain and '## Machines' not in plain
+    halo = brief.brief(load(ROOT / 'agent/examples/readings/ring_halo.yaml'))
+    assert '## Stones' in halo and '## Machines' in halo
+
+
+def test_a_piece_left_out_is_named_nowhere_and_its_tools_still_come():
+    """Done-when 2: the brief of a finished piece, without that piece, names the tools its build really used."""
+    generic = {'bench.camera', 'bench.piece', 'bench.look', 'bench.trace', 'bench.checklist', 'export', 'final_check'}
+    by_id = {p.id: p for p in finished.index()}
+    misses = []
+    for pid, (kind, elements), used in LEFT_OUT:
+        data = reading_of(kind=kind, elements=[{'name': n, 'count': 1, 'technique': t, 'role': 'main'} for n, t in elements])
+        text = brief.brief(parse(data, pid), without=(pid,))
+        assert pid not in text, f'{pid} is named in its own brief'
+        missing = [t for t in used if t not in generic and not _names_tool(text, t)]
+        if missing:
+            misses.append(f'{pid}: the brief misses {missing} (index says {by_id[pid].tools})')
+    assert not misses, '\n'.join(misses)
+
+
+def _names_tool(text: str, tool: str) -> bool:
+    """The tool as a module path (cad.chains, `bench.wires`, engine/cad/chains.py), not as a part of a longer word."""
+    path = tool.replace('.', '/') + '.py'
+    return path in text or bool(re.search(rf'(?<![\w.]){re.escape(tool)}(?![\w])', text))
+
+
+def test_a_piece_is_held_to_its_reading():
+    reading = Reading('ring.solitaire', 'w', 'm', 's', (Element('head.prong_4', '', 1, 'plain', 'main', 1),))
+    assert differences(reading, 'ring', (('head.prong_4', 1),), 1) == []
+    wrong = differences(reading, 'pendant', (('head.prong_4', 2), ('bail.fixed', 1)), 0)
+    assert len(wrong) == 4 and any('bail.fixed' in w for w in wrong), wrong
+
+
+# (piece, (kind, [(element, technique)]), tools its build.py imports and calls). The elements are what a reader would
+# write from the photo (the piece's NOTES "counted on the photo"); the tools are read off its build.py.
+LEFT_OUT = [
+    ('rg230', ('ring', [('shank.plain', 'plain'), ('motif.scroll', 'filigree'), ('head.bezel', 'setting.bezel_tube')]),
+     ('bench.wires',)),
+    ('rg158', ('ring', [('shank.split', 'plain'), ('relief.figurative', 'sculpted'), ('head.prong_3', 'plain')]),
+     ('bench.wires', 'bench.plates')),
+    ('neck10010', ('pendant', [('motif.star_rosette', 'openwork.lattice'), ('head.bezel', 'setting.bezel_tube'),
+                               ('bail.jump_ring_fixed', 'plain'), ('chain.cable', 'plain')]),
+     ('bench.wires', 'bench.straps', 'cad.chains', 'cad.pendant_hang')),
+    ('N5', ('necklace', [('head.prong_4', 'plain'), ('chain.cable', 'plain')]), ('cad.heads', 'cad.chains', 'bench.claws')),
+    ('glbr0031', ('bracelet', [('head.prong_4', 'plain')]), ('cad.bracelets.seat', 'bench.claws')),
+    ('N7', ('bracelet.bangle.hinged', [('twisted_wire.rope', 'twisted_wire.rope'), ('head.prong_6', 'plain')]),
+     ('cad.bracelets.bangle_hinge', 'bench.claws')),
+    ('panther', ('ring', [('head.figurative', 'sculpted'), ('pave.bead_set', 'pave.bead_set')]),
+     ('bench.figure', 'bench.forms', 'bench.wires')),
+]
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print('ok', name)
