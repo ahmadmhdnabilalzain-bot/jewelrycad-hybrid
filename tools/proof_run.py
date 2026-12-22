@@ -12,6 +12,10 @@ Failure rules: only a delivered piece that passes again from its files, inside o
 `expect: refusal` passes only when it is declined). No result, a crash, a time-out, a memory kill, a pending render and
 an unknown outcome word are failures.
 
+The hour is judged by the job's own clock: `verified_after_s` (photo to verified STL) plus the generation time of the
+cached sketch. Pictures may follow it, so the process is killed only after the job's own last deadline.
+Each design is ordered in the size of its kind (ORDER_SIZES; a set row's `size` overrides it), written in its result.
+
 Offline by default: recorded readings, cached 3D sketches, recorded judgments; the job may make 0 Tripo calls and API
 keys are removed from its environment. The one paid step is a Tripo sketch for a design that has none: --paid AND
 --budget-credits N, N being all this --out may ever spend (every sketch is reserved in <out>/spend before it is made).
@@ -21,6 +25,7 @@ Where things are, for debugging (<key> = engine tree + run options):
     <out>/inputs/<key>/<id>.<run>.json   its photo or sketch could not be fetched: tried again on the next run
     <out>/jobs/<key>/<id>.<run>/         its whole job folder (result.json, job/attempts/NN/job_report.json)
     <out>/logs/<key>/<id>.<run>.log      its output; the last "[job] <step> ..." line is the step that was running
+    <out>/jobs/<key>/<id>.<run>/memory.json   peak GB per step, sampled (tools/proof_mem.py)
 One run per machine: a design may use up to --kill-gb, so two runs side by side can get each other's designs killed.
 To run one design again after a fix: commit the fix (a new engine gets a new key), then `run --only <id>`.
 <key> also changes with this file, with a reading file and with the environment's engine overrides.
@@ -34,6 +39,7 @@ Set file (YAML):
         reading: {file: analysis/understanding/readings.json, key: CB01} | null
         judgment: gate | bench | phase0b | none
         tripo_seconds: 300               # optional: generation time of the cached sketch
+        size: {us: 7}                    # optional: the order size; default ORDER_SIZES[kind]
         expect: piece | refusal          # refusal: a person labelled the photo as one that must be asked again
 """
 from __future__ import annotations
@@ -45,6 +51,7 @@ import json
 import os
 import re
 import statistics
+import subprocess
 import sys
 import time
 import zipfile
@@ -56,6 +63,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 sys.path.insert(0, str(ROOT / 'tools'))
 import gate_rules as GR  # noqa: E402
+from deadline import PICTURES_SECONDS  # noqa: E402
 import launch_gate as G  # noqa: E402
 import launch_gate_local as GL  # noqa: E402
 from gate_rules import Outcome  # noqa: E402
@@ -67,6 +75,13 @@ CREDITS_PER_SKETCH = 40                         # one Tripo generation (analysis
 ALLOWED = GR.AB_OUTCOMES                        # every other outcome word is a crash (gate_rules.checked)
 SECRET_ENV = re.compile(r'(API_KEY|APIKEY|TOKEN|SECRET|TRIPO_KEY)', re.I)
 CAUSE_CHARS = 150
+KILL_SPARE_SECONDS = 5 * 60   # the job stops itself at its deadline; a process still there this much later is killed
+# the order of each kind: a ring's size is the benchmark order's, the lengths are a common adult's (engine/recommend:
+# wrist 16 cm + 1.9 cm); a pendant and earrings have none
+ORDER_SIZES = {'ring': G.RING_SIZE, 'bracelet': {'length_mm': 180}, 'bangle': {'length_mm': 180},
+               'necklace': {'length_mm': 450}, 'pendant': {}, 'earrings': {}}
+SIZE_KEYS = {'ring': {'us', 'eu', 'uk', 'id_mm'}, 'bracelet': {'length_mm', 'wrist_mm'},
+             'bangle': {'length_mm', 'wrist_mm'}, 'necklace': {'length_mm'}, 'pendant': set(), 'earrings': set()}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -86,6 +101,12 @@ def load_set(path: Path) -> list[dict]:
             bad.append(f"{i}: kind {r.get('kind')!r}, one of {', '.join(KINDS)}")
         if r.get('expect', 'piece') not in ('piece', 'refusal'):
             bad.append(f"{i}: expect {r.get('expect')!r}, piece or refusal")
+        size = r.get('size')
+        if size is not None and r.get('kind') in KINDS and not (
+                isinstance(size, dict) and set(size) <= SIZE_KEYS[r['kind']] and len(size) <= 1
+                and (size or r['kind'] != 'ring')
+                and all(isinstance(v, (int, float)) and v > 0 for v in size.values())):
+            bad.append(f"{i}: size {size!r} is not a size of a {r['kind']}")
         if not r.get('photo'):
             bad.append(f'{i}: no photo')
         for kind in ('photo', 'glb'):
@@ -246,13 +267,18 @@ def recorded_spec(row: dict) -> dict:
     return {r['key']: {'spec': rec.get('design_spec', rec.get('spec', rec))}}
 
 
+def order_size(row: dict) -> dict:
+    """What run_job takes as ring_size: the row's own size, else the default of its kind."""
+    return dict(row['size'] if row.get('size') is not None else ORDER_SIZES[row['kind']])
+
+
 def run_design(row: dict, inputs: dict, out: Path, run: dict, options: dict, guarded=None,
                recheck=G.recheck_delivery) -> dict:
     """The customer job of one design → its result (also <out>/result.json, written first as `crashed`)."""
     import retry
     import understand as U
     out.mkdir(parents=True, exist_ok=True)
-    res = {'id': row['id'], 'kind': row['kind'], 'run': run}
+    res = {'id': row['id'], 'kind': row['kind'], 'order_size': order_size(row), 'run': run}
     GR.write_json(out / 'result.json', res | {'outcome': Outcome.CRASHED, 'reason': 'the run ended before a verdict'})
     t0 = time.time()
     try:
@@ -263,7 +289,7 @@ def run_design(row: dict, inputs: dict, out: Path, run: dict, options: dict, gua
         calls = 1 if options['paid'] and not inputs['glb'] else 0
         stone = G.pick_stone(reader.read(None, key=key))
         rep = (guarded or retry.guarded_job)(
-            Path(inputs['photo']), G.RING_SIZE, G.KARAT, G.WEIGHT, stone, out / 'job',
+            Path(inputs['photo']), order_size(row), G.KARAT, G.WEIGHT, stone, out / 'job',
             glb=Path(inputs['glb']) if inputs['glb'] else None, vision=vision, vision_key=row['id'],
             max_tripo_calls=calls, escalation_tripo_calls=0, max_seconds=GR.NEW_ATTEMPT_SECONDS,
             record_regression=False, final_render=options['render'], spec_key=key,
@@ -273,7 +299,9 @@ def run_design(row: dict, inputs: dict, out: Path, run: dict, options: dict, gua
         res |= {'status': rep['status'], 'failing': rep.get('failing', []), 'reasons': rep.get('reasons', {}),
                 'stone_type': stone, 'conditions': conditions | {'judge_words': vision_words},
                 'tripo_credits': (rep.get('tripo') or {}).get('credits', 0)}
-        outcome, res['times'] = GR.timed_outcome(outcome, time.time() - t0, row.get('tripo_seconds'))
+        res['verified_after_s'], res['stopped'] = rep.get('verified_after_s'), rep.get('stopped')
+        took = time.time() - t0 if res['verified_after_s'] is None else res['verified_after_s']
+        outcome, res['times'] = GR.timed_outcome(outcome, took, row.get('tripo_seconds'))
         if outcome in (Outcome.PASS, Outcome.OVER_TIME):
             res['delivery'] = recheck(out / 'job')
             if res['delivery']['problems']:
@@ -292,8 +320,8 @@ def run_design(row: dict, inputs: dict, out: Path, run: dict, options: dict, gua
 def child_env(paid: bool, env: dict | None = None) -> dict:
     """The design process's environment. Offline: no API key or token reaches it, so no paid call can be made."""
     env = dict(os.environ if env is None else env)
-    if not paid:
-        env = {k: v for k, v in env.items() if not SECRET_ENV.search(k)}
+    if not paid:  # and no shared sketch cache: an offline run sees the set's own sketches only
+        env = {k: v for k, v in env.items() if not SECRET_ENV.search(k)} | {'TRIPO_CACHE': 'off'}
     return env | {'PYTHONUNBUFFERED': '1', 'MALLOC_ARENA_MAX': env.get('MALLOC_ARENA_MAX', '2'),
                   'JEWELRY_MODELS': env.get('JEWELRY_MODELS', str(DATA / 'models'))}
 
@@ -311,7 +339,8 @@ def launch(row: dict, inputs: dict, out: Path, log: Path, run: dict, options: di
     m = GL.watch(command(spec), child_env(options['paid']), log, options['mem_cap_gb'], options['kill_gb'],
                  options['time_limit'])
     res = GL.child_result(row['id'], out, m, run)
-    res = GR.checked(res, ALLOWED) | {'kind': row['kind'], 'seconds': m['seconds'], 'peak_rss_gb': m['peak_rss_gb']}
+    res = GR.checked(res, ALLOWED) | {'kind': row['kind'], 'order_size': order_size(row), 'seconds': m['seconds'],
+                                     'peak_rss_gb': m['peak_rss_gb'], 'step_peak_gb': _read_json(out / 'memory.json')}
     res.update(diagnose(row, res, out / 'job', log))
     return res
 
@@ -401,7 +430,8 @@ def diagnose(row: dict, res: dict, job_dir: Path, log: Path) -> dict:
     elif outcome == Outcome.RENDER_PENDING:  # an attempt passed every other check: earlier attempts are not the cause
         step, cause = 'render', 'render checks pending: the piece was not rendered'
     else:
-        step, cause = first_failure(job_dir) or ('job', one_line(reason or f'{outcome} without a failing step'))
+        step, cause = first_failure(job_dir) or \
+            ('job', one_line(reason or res.get('stopped') or f'{outcome} without a failing step'))
         if step == 'image_to_3d' and not row.get('glb'):
             cause = 'no cached 3D sketch of this photo (offline: none is generated)'
     return out | {'failing_step': step, 'cause': cause}
@@ -424,11 +454,17 @@ def files_digest(paths) -> str:
 
 def options_of(a, rows: list[dict]) -> dict:
     """Everything besides the engine and the set that can change a verdict."""
+    import render
     if a.paid != (a.budget_credits is not None):
         raise SystemExit('a paid step needs both --paid and --budget-credits N')
     readings = {r['reading']['file'] for r in rows if r.get('reading')}
-    return {'render': a.render, 'paid': a.paid, 'time_limit': a.time_limit, 'mem_cap_gb': a.mem_cap_gb,
-            'kill_gb': a.kill_gb, 'runner': files_digest([Path(__file__).resolve()]),
+    limit = a.time_limit
+    if limit is None:
+        limit = GR.LIMIT_SECONDS + (PICTURES_SECONDS if a.render else 0) + KILL_SPARE_SECONDS
+    if a.render and render.find_blender() is None:
+        raise SystemExit('--render: no Blender found (bash render/setup.sh installs it)')
+    return {'render': a.render, 'paid': a.paid, 'time_limit': limit, 'mem_cap_gb': a.mem_cap_gb,
+            'kill_gb': a.kill_gb, 'runner': files_digest([Path(__file__).resolve(), ROOT / 'tools' / 'proof_mem.py']),
             'readings': files_digest(readings), 'overrides': GR.overrides()}
 
 
@@ -480,7 +516,7 @@ def run_shard(rows: list[dict], shard: tuple[int, int], out: Path, options: dict
         except InputProblem as e:  # often passing (network): not a verdict, so the next run fetches again
             res = {'id': d, 'kind': row['kind'], 'outcome': Outcome.NOT_RUNNABLE, 'run': run, 'seconds': 0.0,
                    'peak_rss_gb': 0.0, 'reason': str(e), 'step_seconds': {}, 'failing_step': 'inputs',
-                   'cause': one_line(e)} | stamp
+                   'cause': one_line(e), 'order_size': order_size(row), 'step_peak_gb': {}} | stamp
             GR.write_json(out / 'inputs' / key / f'{d}.{identity.nonce}.json', res)
         else:
             paid = options['paid'] and not row.get('glb') and reserve_sketch(out, d, identity.nonce, budget_credits)
@@ -535,6 +571,16 @@ def _cell(text) -> str:
     return str(text or '').replace('|', '/')
 
 
+def size_words(size: dict) -> str:
+    return ', '.join(f'{k} {v}' for k, v in size.items()) or 'no size'
+
+
+def peak_words(res: dict) -> str:
+    """The design's peak memory and the step it was reached in."""
+    total, steps = res.get('peak_rss_gb', ''), res.get('step_peak_gb') or {}
+    return f'{total} ({max(steps, key=steps.get)})' if steps else str(total)
+
+
 def cause_group(cause: str) -> str:
     """The cause without its numbers, so that one cause on many designs is one line."""
     return re.sub(r'-?\d+(\.\d+)?', 'N', cause)
@@ -551,8 +597,8 @@ def report_md(m: dict) -> str:
          f"{', '.join(s[:9] for s in m['engine_sha'])} (key {m['key']}{', DIRTY' if m['dirty'] else ''}), "
          f"set {m['set_sha']}.", '',
          f"Conditions: recorded readings and judgments, cached 3D sketches, {'PAID sketches allowed' if o['paid'] else 'no paid call'}; "
-         f"catalogue render {'on' if o['render'] else 'OFF (render checks stay pending: nothing can pass)'}; "
-         f"limits per design {o['time_limit']:.0f} s, {o['kill_gb']} GB.", '',
+         f"renders {'on' if o['render'] else 'OFF (render checks stay pending: nothing can pass)'}; "
+         f"one hour judged on the job's clock, process killed after {o['time_limit']:.0f} s or {o['kill_gb']} GB.", '',
          '## By kind', '', '| Kind | Designs | Pass | Fail |', '|---|---|---|---|']
     for k in KINDS:
         of = [r for r in rows if r['kind'] == k]
@@ -571,20 +617,28 @@ def report_md(m: dict) -> str:
         of = [r for r in rows if r['kind'] == k]
         if not of:
             continue
-        L += ['', f'## {k.capitalize()}', '', '| Design | Outcome | First failing step | Cause | Seconds | Peak GB |',
-              '|---|---|---|---|---|---|']
+        L += ['', f'## {k.capitalize()}', '',
+              '| Design | Order | Outcome | First failing step | Cause | Seconds | Peak GB (step) |',
+              '|---|---|---|---|---|---|---|']
         for r in of:
             g = got[r['id']]
-            L.append(f"| {r['id']} | {g['outcome']} | {g.get('failing_step') or ''} | {_cell(g.get('cause'))} | "
-                     f"{g.get('seconds', '')} | {g.get('peak_rss_gb', '')} |")
+            L.append(f"| {r['id']} | {size_words(order_size(r))} | {g['outcome']} | {g.get('failing_step') or ''} | "
+                     f"{_cell(g.get('cause'))} | {g.get('seconds', '')} | {peak_words(g)} |")
     times: dict[str, list[float]] = {}
+    peaks: dict[str, float] = {}
     for res in results.values():
         for step, s in (res.get('step_seconds') or {}).items():
             times.setdefault(step, []).append(s)
-    L += ['', '## Seconds per step (all attempts of a design summed)', '', '| Step | Designs | Median | Max |',
-          '|---|---|---|---|']
-    for step, ss in sorted(times.items(), key=lambda kv: -max(kv[1])):
-        L.append(f'| {step} | {len(ss)} | {statistics.median(ss):.1f} | {max(ss):.1f} |')
+        for step, gb in (res.get('step_peak_gb') or {}).items():
+            peaks[step] = max(gb, peaks.get(step, 0))
+    L += ['', '## Time and memory per step', '',
+          'Seconds: all attempts of a design summed. Peak GB: of the whole process tree while the step ran, sampled '
+          f'(a step shorter than the sampling period has none).', '',
+          '| Step | Designs | Median s | Max s | Peak GB |', '|---|---|---|---|---|']
+    for step in sorted({*times, *peaks}, key=lambda k: (-max(times.get(k, [0])), k)):
+        ss = times.get(step)
+        L.append(f"| {step} | {len(ss or [])} | {f'{statistics.median(ss):.1f}' if ss else ''} | "
+                 f"{f'{max(ss):.1f}' if ss else ''} | {peaks.get(step, '')} |")
     return '\n'.join(L) + '\n'
 
 
@@ -599,10 +653,11 @@ def main(argv=None) -> int:
     r.add_argument('--shard', default='1/1')
     r.add_argument('--out', type=Path, required=True)
     r.add_argument('--only', default='')
-    r.add_argument('--render', action='store_true', help='run the catalogue render and its checks (needs a GPU)')
+    r.add_argument('--render', action='store_true',
+                   help='check renders, render checks and catalogue pictures (needs Blender: render/setup.sh)')
     r.add_argument('--paid', action='store_true', help='allow Tripo sketches; needs --budget-credits')
     r.add_argument('--budget-credits', type=int, help='Tripo credits this --out may spend in total')
-    r.add_argument('--time-limit', type=float, default=GR.LIMIT_SECONDS)
+    r.add_argument('--time-limit', type=float, help='kill after this many seconds (default: past the job\'s deadline)')
     r.add_argument('--mem-cap-gb', type=float, default=13.0)
     r.add_argument('--kill-gb', type=float, default=14.0)
     g = sub.add_parser('merge', help='join the results of several --out folders and write the report')
@@ -619,6 +674,9 @@ def main(argv=None) -> int:
         import faulthandler
         faulthandler.enable()  # a native crash (OCC) leaves its Python stack in the design's log
         s = json.loads(a.spec.read_text())
+        out = Path(s['out'])
+        subprocess.Popen([sys.executable, str(ROOT / 'tools' / 'proof_mem.py'), str(os.getpid()), str(out / 'job'),
+                          str(out / 'memory.json')])
         run_design(s['row'], s['inputs'], Path(s['out']), s['run'], s['options'])
     elif a.cmd == 'known-set':
         rows = known_set()

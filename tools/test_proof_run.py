@@ -32,7 +32,10 @@ def refused(fn, *args, word=''):
 def test_set_checks(tmp):
     f = tmp / 's.yaml'
     for bad, word in (([row('a'), row('a')], 'twice'), ([row('a', kind='watch')], 'kind'), ([row('../a')], 'letters'),
-                      ([row('a', photo={'path': 'x', 'sha256': '12'})], 'sha256'), ([], 'no designs')):
+                      ([row('a', photo={'path': 'x', 'sha256': '12'})], 'sha256'), ([], 'no designs'),
+                      ([row('a', size={'length_mm': 180})], 'not a size'), ([row('a', size={})], 'not a size'),
+                      ([row('a', kind='earrings', size={'us': 7})], 'not a size'),
+                      ([row('a', size={'us': -1})], 'not a size')):
         f.write_text(json.dumps({'designs': bad}))
         refused(P.load_set, f, word=word)
 
@@ -95,6 +98,55 @@ def test_customer_path_offline_and_verdicts(tmp):
 
     res = P.run_design(row('a'), inputs, tmp / 'b', run, OPTIONS, guarded=boom)
     assert res['outcome'] == Outcome.CRASHED and 'ZeroDivisionError' in res['reason']
+
+
+def test_every_kind_is_ordered_in_its_own_size(tmp):
+    sizes = []
+
+    def job(photo, size, *a, **kw):
+        sizes.append(size)
+        return {'status': 'escalated'}
+
+    rows = [row(k, kind=k) for k in P.KINDS] + [row('own', kind='bracelet', size={'wrist_mm': 170})]
+    for n, r in enumerate(rows):
+        res = P.run_design(r, {'photo': 'p.png', 'glb': None}, tmp / str(n), ENGINE.as_dict(), OPTIONS, guarded=job)
+        assert res['order_size'] == sizes[-1] == P.order_size(r), res
+    assert sizes == [{'us': 7}, {'length_mm': 180}, {'length_mm': 180}, {'length_mm': 450}, {}, {}, {'wrist_mm': 170}]
+
+
+def test_the_hour_is_the_jobs_clock_not_the_pictures(tmp):
+    def job(verified_after_s):
+        return lambda *a, **kw: {'status': 'delivered', 'verified_after_s': verified_after_s}
+
+    def run(name, seconds):
+        return P.run_design(row('a', tripo_seconds=600), {'photo': 'p.png', 'glb': None}, tmp / name, ENGINE.as_dict(),
+                            OPTIONS, guarded=job(seconds), recheck=lambda d: {'problems': []})
+
+    assert run('in', 2999.0)['outcome'] == Outcome.PASS
+    assert run('late', 3001.0)['outcome'] == Outcome.OVER_TIME  # + 600 s of sketch generation
+    ns = __import__('argparse').Namespace(paid=False, budget_credits=None, render=False, time_limit=None,
+                                          mem_cap_gb=1, kill_gb=1)
+    assert P.options_of(ns, [])['time_limit'] == P.GR.LIMIT_SECONDS + P.KILL_SPARE_SECONDS
+
+
+def test_stopped_job_says_why(tmp):
+    got = P.diagnose(row('a'), {'outcome': Outcome.ESCALATED, 'stopped': "check was stopped: the job's time is over"},
+                     tmp, tmp / 'none.log')
+    assert "job's time is over" in got['cause'], got
+
+
+def test_peak_memory_is_booked_on_the_running_step(tmp):
+    import proof_mem
+    out = tmp / 'job'
+    code = ('import json,time,sys;from pathlib import Path\n'
+            f'd=Path({str(out)!r})/"attempts"/"00";d.mkdir(parents=True)\n'
+            '(d/"step_now.json").write_text(json.dumps({"step":"cad_build"}));x=bytearray(300*2**20);time.sleep(2)\n')
+    child = __import__('subprocess').Popen([sys.executable, '-c', code])
+    proof_mem.main(child.pid, out, tmp / 'memory.json')  # ends with the process it watches
+    child.wait()
+    assert json.loads((tmp / 'memory.json').read_text())['cad_build'] > 0.29
+    words = P.peak_words({'peak_rss_gb': 0.4, 'step_peak_gb': {'cad_build': 0.3, 'check': 0.1}})
+    assert words == '0.4 (cad_build)'
 
 
 def script(code):
@@ -183,7 +235,7 @@ def test_resume_merge_report(tmp):
     lost = sorted(m['results'])[0]
     del m['results'][lost]
     md = P.report_md(m)
-    assert '0 of 9 designs pass, 9 fail' in md and f'| {lost} | no result |' in md
+    assert '0 of 9 designs pass, 9 fail' in md and f'| {lost} | us 7 | no result |' in md
     assert '| 8 | cad_build | wall N mm |' in md, md  # one cause on eight designs is one line, counted
     assert '| earrings | 1 | 0 | 1 |' in md and '| cad_build | 8 | 2.0 | 2.0 |' in md
 
