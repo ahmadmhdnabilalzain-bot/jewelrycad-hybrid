@@ -1093,7 +1093,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                  fill_sizes=None, conform: bool = True, back_exit_ok=None,
                  back_max_hidden: float = 16.0, closed_near=None, closed_r: float = 2.5,
                  exclude_near=None, size_at=None, row_offsets=(0.0,),
-                 max_stones: int | None = None, nearest=None) -> Setting:
+                 max_stones: int | None = None, nearest=None, outlier_deg: float = 15.0) -> Setting:
     """Pavé over the region's reference surface S. Returns a seats.Setting (apply with
     seats.apply_settings); meta['report'] has the counts and measured rule numbers.
 
@@ -1118,7 +1118,9 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     row_offsets: lattice row offsets (× pitch, across seed_dir) tried, the most stones kept (best_hex_pack);
     (0, √3/4) puts two staggered rows on a narrow blade where a centred seed sets one.
     max_stones: keep at most this many stones, the ones nearest `nearest` (a point, or a k x 3 point set: the
-    nearest of them; default: the packing seed), so a covering field stops at its stone count where it should (the head first, not wherever the gap fill reached)."""
+    nearest of them; default: the packing seed), so a covering field stops at its stone count where it should (the head first, not wherever the gap fill reached).
+    outlier_deg: smooth_normals' own: 180 on clean skin, where a border stone on a tight curve rightly leans away from
+    its neighbours, who all stand on one side of it."""
     lo, hi = SURFACE_RULES["skin_range"]
     if not lo - 1e-9 <= skin <= hi + 1e-9:
         raise ValueError(f"skin {skin} outside the designer range {lo}–{hi}")
@@ -1171,7 +1173,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
         n_lattice, n_main = int(np.sum(near < n_lattice)), int(np.sum(near < n_main))
         P, N, Dirs, sizes = P[near], N[near], Dirs[near], sizes[near]
     n_total = len(P)
-    N = smooth_normals(region, P, N, p, max(region.smooth, 1.5 * D))
+    N = smooth_normals(region, P, N, p, max(region.smooth, 1.5 * D), outlier_deg)
     Dirs = np.array([_tangent(d, n) if _tangent(d, n) is not None else _tangent(np.array([1.0, 0.3, 0.1]), n)
                      for d, n in zip(Dirs, N)])
     # at the girdles' real height: the seats go sd under S, where on a convex form (a snout, R ≈ 2) the
