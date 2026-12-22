@@ -1,5 +1,5 @@
 # CB09: flower and two-leaf ring, pavé, US 7, 18k white (hand-built from one photo) - round 4, castable
-1. Counted on the photo: 10 petals in two layers of five and 2 leaves, about 114 stones. Set: 136 = 1 centre, 5 bezel, 5 small ones under the centre's edge, 125 pavé.
+1. Counted on the photo: 10 petals in two layers of five and 2 leaves. Stones: 114 at first; two later independent counts by eye on 4x crops gave 115 and 118 (each +-4), so 114 is kept. Set: 136 = 1 centre, 5 bezel, 5 small ones under the centre's edge, 125 pavé.
 2. State: castable, nothing fails. The stone count is a warning, not a clean pass: 22 over the photo's 114, exactly the most that is allowed.
 3. How: round 3 with the 20 pavé stones the photo's camera sees least taken out and their seats filled with the petal's own metal. Seven were hidden or nearly so, the other thirteen were small ones in view, twelve of them 0.8-0.9 mm; together 3 % of the pavé area the camera sees.
 4. Judges (agent/JUDGE.md, three fresh readers, on this build): same piece, 2 of 3. One reader graded the leaf pavé wrong.
