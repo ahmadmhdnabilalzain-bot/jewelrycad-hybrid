@@ -129,6 +129,28 @@ def test_a_stone_in_the_finger_hole_is_not_held():
     assert RJ.gem_containment(seated & ~band, band) == 1.0
 
 
+def test_a_vision_reject_blocks_the_view():
+    """RENDER-16: the rubric's opinion was not read in the default studio."""
+    class Rubric:
+        def __init__(self, gems):
+            self.gems = gems
+
+        def judge_render(self, image, metal, has_stones, key=None):
+            scores = dict.fromkeys(RJ.RENDER_CRITERIA, 5) | {"gem_realism": self.gems}
+            return RJ.RenderJudgment(scores, "catalogue", reason="stones missing")
+
+    with tempfile.TemporaryDirectory() as d:
+        png = Path(d) / "hero.png"
+        Image.new("RGB", (64, 64)).save(png)
+        judged = lambda verdict, gems: R.vision_row({"view": "hero", "verdict": verdict, "failures": []},  # noqa: E731
+                                                    Rubric(gems), png, "18k yellow gold", True, "t")
+        assert judged("catalogue", 5)["verdict"] == "catalogue"
+        bad = judged("catalogue", 1)
+        assert bad["verdict"] == "reject" and bad["failures"] == ["vision: stones missing"], bad
+        assert judged("reject", 5)["verdict"] == "reject", "the rubric never rescues a measured reject"
+    views = R.vision_views([{"name": "side"}, {"name": "top"}, {"name": "hero"}], "ring")
+    assert views == ["hero", "side"], views
+
 if __name__ == "__main__":
     for f in [v for k, v in dict(globals()).items() if k.startswith("test_")]:
         f()
