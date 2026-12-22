@@ -346,6 +346,13 @@ def prepare(mesh, category: str | None = None, frame: Frame | None = None, pitch
                  vis[:: max(1, len(vis) // 200000)])
 
 
+def keep_visible(f: Field, points: np.ndarray) -> None:
+    """Take the skin at these points for a visible face from now on, whatever `classify_faces` made of it (an inner wall
+    seen through an openwork head): it keeps its full wall like every other one."""
+    f.d_top = np.minimum(f.d_top, _edt_to(points, f.origin, f.pitch, f.inside.shape))
+    f.visible_pts = np.concatenate([f.visible_pts, points])
+
+
 def _grid_points(origin, pitch, shape) -> np.ndarray:
     ii = [origin[a] + np.arange(shape[a]) * pitch for a in range(3)]
     return np.stack(np.meshgrid(*ii, indexing="ij"), -1).reshape(-1, 3)

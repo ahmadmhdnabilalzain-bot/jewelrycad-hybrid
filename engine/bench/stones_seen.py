@@ -32,10 +32,11 @@ class Stones:
 
 
 @nb.njit(cache=True)
-def nearest(uvz, faces, x0, y0, w, h):
-    """Depth of the metal nearest to the lens at every pixel's middle of a window, -inf where there is none."""
-    out = np.full((h, w), -np.inf)
-    for f in faces:
+def nearest_face(uvz, faces, x0, y0, w, h):
+    """(depth, face) of the metal nearest to the lens at every pixel's middle of a window, -inf and -1 where there is none."""
+    out, face = np.full((h, w), -np.inf), np.full((h, w), -1)
+    for k in range(len(faces)):
+        f = faces[k]
         a, b, c = uvz[f[0]], uvz[f[1]], uvz[f[2]]
         i0 = max(int(np.ceil(min(a[0], b[0], c[0]) - x0 - .5)), 0)
         i1 = min(int(np.floor(max(a[0], b[0], c[0]) - x0 - .5)), w - 1)
@@ -49,9 +50,15 @@ def nearest(uvz, faces, x0, y0, w, h):
                 x, y = i + x0 + .5, j + y0 + .5
                 p = ((b[0] - x) * (c[1] - y) - (b[1] - y) * (c[0] - x)) / area
                 q = ((c[0] - x) * (a[1] - y) - (c[1] - y) * (a[0] - x)) / area
-                if p >= 0 and q >= 0 and p + q <= 1:
-                    out[j, i] = max(out[j, i], p * a[2] + q * b[2] + (1 - p - q) * c[2])
-    return out
+                depth = p * a[2] + q * b[2] + (1 - p - q) * c[2]
+                if p >= 0 and q >= 0 and p + q <= 1 and depth > out[j, i]:
+                    out[j, i], face[j, i] = depth, k
+    return out, face
+
+
+def nearest(uvz, faces, x0, y0, w, h) -> np.ndarray:
+    """The depth of `nearest_face` alone."""
+    return nearest_face(uvz, faces, x0, y0, w, h)[0]
 
 
 def girdles(stones, cam: Camera) -> tuple[Stones, np.ndarray]:

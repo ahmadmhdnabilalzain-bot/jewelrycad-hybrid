@@ -20,6 +20,7 @@
     swivel      a swivel ring: band and bezel close the opening, the pins hold the bezel (Order.swivel)
     bail        how a pendant hangs: closed loop, chain passes, weight under it (Order.bail)
     versions    the standard and the lightweight version, each signed off and weighed
+    shown_loss  whether a lighter version shows, from the photo's camera or a free side, that metal is gone
     know        one question to all the trade knowledge
     finish      stone colours, plated areas, enamel and stone inlays: how they look and what the factory lays in later
     piece       what build.py gives back

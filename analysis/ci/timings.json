@@ -5,6 +5,8 @@
   "engine/test_bench_finished.py": 5,
   "engine/test_bench_lessons.py": 1,
   "engine/bench/test_pearls.py": 5,
+  "engine/bench/test_shown_loss.py": 253,
+  "tools/test_check_lighter.py": 5,
   "engine/bench/test_links.py": 9,
   "engine/bench/test_flat_plate.py": 5,
   "engine/bench/test_cutout.py": 19,
