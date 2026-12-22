@@ -17,13 +17,14 @@ Open the photo, then enlarge every part of it (`trace.zoom`). Write down:
 
 - A ring or bangle: `camera.fit_ring` with the ordered finger size. Take the first reading, check `overlap` >= 0.95 and
   `head_lean_deg` small. The better outline score is NOT always the right reading; the way the head stands decides.
-- A flat piece (pendant, earring, brooch): `camera.facing`, scale from a known stone, chain or ordered size.
+- A flat piece (pendant, earring, brooch): `camera.facing`, or `bench.flat_camera` when it was taken at a slant; scale from a known stone, chain or ordered size.
 - A flexible piece (bracelet, chain): one camera per link you can see well; build the link, repeat it to the length.
 - Save the camera. Every later comparison uses the same one.
 
 ## 3. Read the sizes
 
-Measure stones, wires, walls and heights in mm through the camera. Then hold each against the trade: calibrated stone
+Measure stones, wires, walls and heights in mm through the camera (`bench.measure`; `bench.snap` pulls a line you
+clicked onto the wire's real middle). Then hold each against the trade: calibrated stone
 sizes (`knowledge/expert/gems_settings`), designers' gauges (`analysis/CONVENTIONS.md`), casting floors
 (`engine/castability.py`). Where the photo asks for less metal than casts, use the floor and write it in the notes. Where
 it asks for more, build what the photo shows.
@@ -35,7 +36,7 @@ it asks for more, build what the photo shows.
 | Scrolls, vines, openwork, wire heads, plain bands | `bench.wires`: trace the middle lines, one filleted solid |
 | Prongs, bezels, channels, pavé, halos | `engine/seats.py`, `engine/cad/heads.py`, `rows.py`, `clusters.py`: exact CAD, never traced |
 | Shanks with a profile, signets, cathedral shoulders | `engine/cad/shanks.py` |
-| Leaves, petals, animals, faces, drapery | sculpted surface: `engine/cad/sculpt.py`, `freeform*.py` |
+| Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); a plain leaf or petal: `engine/cad/sculpt.py` |
 | Relief, engraving, lettering, texture | `engine/cad/ornaments.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
 | Round bars free in space: prong baskets, galleries, cages, hooks, posts | `bench.rods` |
@@ -51,7 +52,7 @@ Coarse first (step 0.07 mm, seconds), in this order: band or base, main shape, s
 each layer:
 
 1. `look.wires_over`: do the red edges run on the wire's real edges in the photo?
-2. `look.outline`: red is missing metal, blue is too much. Find the cause of each patch larger than a wire's width.
+2. `look.outline` and `bench.edges.compare` (lines of the photo missing from the build, and lines too many): red is missing metal, blue is too much. Find the cause of each patch larger than a wire's width.
 3. `look.render` from the photo's camera, beside the photo: what lies over what? The numbers do not see a scroll that has
    sunk into the band. That mistake passed every gate on the first ring.
 4. The free views: does every wire end where a jeweller would end it? Does anything float, or cross through?
