@@ -12,7 +12,7 @@ Tools: `camera.facing`, `bench.straps`, `bench.wires`, `cad.chains.drape`, `pend
 4. **Scale** from a stone: try the calibrated sizes and keep the one whose bezel or prongs also come out normal. Say that it
    is an assumption.
 5. **Fretwork: stars, lattices, Greek keys.** Enlarge one strap 7 times first. Shadow lines along both sides of a round
-   highlight mean a narrower wire lying on a wider one: `wires.layered` on a `trace.Dome`, one wire per side, so the corners
+   highlight mean a narrower wire lying on a wider one: `wires.layered` on a `trace.Lifted`, one wire per side, so the corners
    stay. Fillet 0.04, or the shadow line fills up. A flat, sharp strap (`straps.strap` with a `bevelled` section, then
    `straps.lift`) is right only where the photo shows a flat top with one hard edge. Half-round rings: `straps.rounded`.
 6. **Stems, finials, balusters:** `straps.read_profile` on the side that nothing covers, then `straps.turned`. Never type a

@@ -137,7 +137,7 @@ def lattice() -> m3d.Manifold:
         laid += wires.layered(f'spoke {k}', (.5 * spoke, INNER * neck * spoke), *SPOKE_WIRE, drop=SPOKE_DROP)
         laid += [wires.Wire(f'tie {k}', (INNER * tie, STAR * neck * tie), .50, .80, -SPOKE_DROP - .45)]
         laid += [wires.Wire(f'bead {k} {r}', (r * tie, (r + .02) * tie), d, d, -.30) for r, d in BEADS]
-    over = trace.Dome(DEEP / 2, straps.dome(R, RISE))
+    over = trace.Lifted(DEEP / 2, straps.dome(R, RISE))
     whole = seats.trimesh_to_manifold(wires.solid(over, laid, fillet=GROOVE, step=GRID))
     return whole ^ m3d.Manifold.cylinder(20, R - .12, R - .12, 256, True)
 

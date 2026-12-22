@@ -263,7 +263,7 @@ def test_layered_wires_on_a_dome_keep_their_height_and_their_shadow_line():
     side, rise, over, crown = 3.0, .6, .5, .22
     square = [(-side, -side), (side, -side), (side, side), (-side, side)]
     laid = wires.layered('square', square, .95, .9, over, crown, closed=True)
-    got = wires.solid(trace.Dome(1.0, straps.dome(6, rise)), laid, fillet=.04, step=.05)
+    got = wires.solid(trace.Lifted(1.0, straps.dome(6, rise)), laid, fillet=.04, step=.05)
     x = np.array([0, .19, .30, -.30])                      # across the middle of one side, whose top is 1 + rise * (1 - 9/36)
     down = np.tile([0.0, 0, -1], (len(x), 1))
     at, ray, _ = got.ray.intersects_location(np.column_stack([x + side, 0 * x, 0 * x + 9]), down, multiple_hits=False)
