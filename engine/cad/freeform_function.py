@@ -1,0 +1,577 @@
+"""The exact functional CAD on top of a general body (brief 01, engine/cad/freeform.py calls `apply`).
+
+`apply(body, request)` takes a closed solid (manifold3d, mm, canonical frame) and adds, in this order: the back
+(flat cut or scooped hollow), the attachment pads, the finger bore, the stone seats. It returns the finished metal,
+the stone placements and one record per exact element {element, detail, ...numbers}. A feature that cannot be built
+raises FreeformError(step="function", part, message with the number); nothing is skipped.
+
+Seats are engine/seats.py's parts; the voxel raster of the scoop is engine/lighten.py's. A `footing` is a column that
+carries a pad or a setting down into the body where the surface falls away; a `bridge` joins it where no level of the
+column lies wholly in metal; a `boss_behind` adds metal under a stone where the body is too thin for the pavilion and
+the wall. Prong, claw, bead and pave stones have metal over the girdle. Bezel and flush stones have a rim above the
+girdle beside them that the setter burnishes over (seats.collet_setting, CIP-031); as built they do not yet hold
+against lifting. Each seat's record says which.
+"""
+from __future__ import annotations
+
+import math
+
+import lighten
+import manifold3d as m3d
+import numpy as np
+import seats as S
+import trimesh
+from scipy import ndimage
+from scipy.spatial import ConvexHull, cKDTree
+from skimage.measure import marching_cubes
+
+from cad.freeform_types import FreeformError, Request
+from cad.types import StonePlacement
+
+EMBED_MM = 0.2           # how far added metal reaches into the body (seats.RULES['prong_embed'])
+CONTAINED_MM3 = 1e-4     # a base slice with less than this outside the metal is wholly inside it
+MAX_LOST_MM3 = 0.01      # loose slivers up to this may be dropped after a boolean; more is a broken piece
+STONE_OVERLAP_MAX = 0.02  # metal inside the stone, as a share of the stone (brief: <= 2 %)
+BORE_SEGMENTS = 720      # facet sag of an 18 mm bore 0.0001 mm
+BAND_SECTORS = 180
+BAND_GAP_MAX_DEG = 30.0  # a longer arc without metal is not a band that can be completed
+SCOOP_PITCH_MM = 0.1
+SCOOP_SAFETY_VOXELS = 2.0  # the raster fills every pixel the outline touches (up to 1 voxel) and smoothing moves the skin
+
+
+def apply(body: m3d.Manifold, request: Request) -> tuple[m3d.Manifold, list[StonePlacement], list[dict]]:
+    """The finished metal, its stones and the exact elements added (module docstring)."""
+    if body.status() != m3d.Error.NoError or body.is_empty():
+        raise _fail(request.part, f"the body is not a solid ({body.status()})")
+    n = lighten.n_solids(body)
+    if n != request.bodies:
+        raise _fail(request.part, f"the body is {n} bodies, the request is for {request.bodies}")
+    elements: list[dict] = []
+    stones: list[StonePlacement] = []
+    if request.back:
+        body = _whole(_back(body, request, elements), n, "back")
+    for i, pad in enumerate(request.pads):
+        body = _whole(_pad(body, pad, f"pad_{i}", elements), n, f"pad_{i}")
+    if request.finger_hole:
+        body = _whole(_finger_hole(body, request.finger_hole, elements), n, "finger_hole")
+    if request.seats:
+        body, stones = _seats(body, request, elements)
+        body = _whole(body, n, "seats")
+    return body, stones, elements
+
+
+def _fail(part: str, message: str) -> FreeformError:
+    return FreeformError("function", part, message)
+
+
+def _whole(man: m3d.Manifold, n_bodies: int, part: str) -> m3d.Manifold:
+    """`man` with boolean slivers dropped; raises when a real piece came loose or the body count changed."""
+    if man.status() != m3d.Error.NoError or man.is_empty():
+        raise _fail(part, f"the boolean result is not a solid ({man.status()})")
+    kept, lost = lighten._drop_specks(man, n_bodies)
+    count = lighten.n_solids(kept)
+    if lost > MAX_LOST_MM3 or count != n_bodies:
+        raise _fail(part, f"the piece falls into pieces: {count} bodies instead of {n_bodies}, {lost:.3f} mm3 loose")
+    return kept
+
+
+# --- Surface queries ----------------------------------------------------------------------------------------------
+
+def _line_hits(body: m3d.Manifold, point, direction) -> list[tuple[float, float]]:
+    """(t, outwardness) of every surface crossing of the line point + t * direction; outwardness = normal . direction."""
+    bb = np.asarray(body.bounding_box(), float)
+    point, d = np.asarray(point, float), np.asarray(direction, float)
+    reach = np.linalg.norm(bb[3:] - bb[:3]) + np.linalg.norm(point - (bb[:3] + bb[3:]) / 2) + 1.0
+    # off the exact line by 0.1 um so a ray never runs along a mesh edge
+    q = point + np.array([1.3e-4, 0.7e-4, 0.9e-4])
+    hits = body.ray_cast(tuple(q - reach * d), tuple(q + reach * d))
+    return [((h.distance * 2 - 1) * reach, float(np.dot(h.normal, d))) for h in hits]
+
+
+def _surface_t(body, point, direction) -> float | None:
+    """Signed distance along `direction` from `point` to the nearest surface that faces that way."""
+    out = [t for t, o in _line_hits(body, point, direction) if o > 0]
+    return min(out, key=abs) if out else None
+
+
+def _anchor(body, point, direction, part: str) -> np.ndarray:
+    t = _surface_t(body, point, direction)
+    if t is None:
+        raise _fail(part, f"no surface of the body faces {np.round(direction, 3)} on the line through "
+                          f"{np.round(point, 3)}")
+    return np.asarray(point, float) + t * np.asarray(direction, float)
+
+
+def _thickness(body, frame: np.ndarray, x: float = 0.0, y: float = 0.0) -> float:
+    """Metal under the point (x, y, 0) of a surface frame, straight down the frame's -z."""
+    p, n = (frame @ [x, y, 0, 1])[:3], frame[:3, 2]
+    top = _surface_t(body, p, n)
+    if top is None:
+        return 0.0
+    below = [t for t, o in _line_hits(body, p, n) if o < 0 and t < top - 1e-3]
+    return float(top - max(below)) if below else 0.0
+
+
+def _footprint(body, frame: np.ndarray, radius: float) -> list[float]:
+    """Surface height (frame z) over a disk of `radius`: centre and two rings; points off the body are left out."""
+    pts = [(0.0, 0.0)] + [(r * math.cos(a), r * math.sin(a)) for r in (radius / 2, radius)
+                          for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)]
+    heights = []
+    for x, y in pts:
+        t = _surface_t(body, (frame @ [x, y, 0, 1])[:3], frame[:3, 2])
+        if t is not None and abs(t) <= 2 * radius + 2.0:  # further off is another limb of the piece
+            heights.append(float(t))
+    return heights
+
+
+# --- Added metal --------------------------------------------------------------------------------------------------
+
+def _column(frame: np.ndarray, radius: float, z0: float, z1: float) -> m3d.Manifold:
+    return S.place(m3d.Manifold.cylinder(z1 - z0, radius, radius, 128).translate((0, 0, z0)), frame)
+
+
+def _footing(body, frame: np.ndarray, radius: float, top: float) -> tuple[m3d.Manifold, float, bool]:
+    """A column of `radius` from inside the body up to frame z = `top`: (solid, base z, bridged). The base is the
+    highest level whose whole disk lies in metal; where there is none, a bridge (hull of the base disk and a ball
+    inside the wall under the anchor) joins the column to the body."""
+    heights = _footprint(body, frame, radius)
+    start = min(heights + [0.0]) - EMBED_MM
+    for base in np.arange(start, start - 2 * radius - 0.01, -0.1):
+        if (_column(frame, radius, base - 0.05, base) - body).volume() < CONTAINED_MM3:
+            return _column(frame, radius, base - 0.05, top), float(base), False
+    t = _thickness(body, frame)
+    if t <= 0:
+        raise _fail("footing", f"no metal under the anchor at {np.round(frame[:3, 3], 2)}")
+    depth = min(t / 2, 2 * radius)  # never a ball as wide as the piece: the line may run along a whole plate
+    ball = m3d.Manifold.sphere(min(0.45 * t, radius / 2), 48).translate((0, 0, -depth))
+    disk = m3d.Manifold.cylinder(0.05, radius, radius, 128).translate((0, 0, -EMBED_MM))
+    bridge = S.place(m3d.Manifold.batch_hull([ball, disk]), frame)
+    return bridge + _column(frame, radius, -EMBED_MM, top), float(-depth), True
+
+
+# --- Back ---------------------------------------------------------------------------------------------------------
+
+def _back(body: m3d.Manifold, request: Request, elements: list) -> m3d.Manifold:
+    back = request.back
+    if back.style == "flat":
+        return _flat_back(body, back, elements)
+    return _scooped_back(body, back, max(back.wall_mm, request.min_wall_mm), elements)
+
+
+def _flat_back(body, back, elements):
+    n = np.asarray(back.normal)
+    top = float((np.asarray(body.to_mesh().vert_properties)[:, :3] @ n).max())
+    level = top - back.depth_mm
+    out = body.trim_by_plane(tuple(-n), -level)  # keeps p . n <= level
+    removed = body.volume() - out.volume()
+    if out.is_empty() or removed <= 0:
+        raise _fail("back", f"a flat cut {back.depth_mm} mm deep removes {removed:.3f} mm3 and leaves "
+                            f"{out.volume():.3f} mm3")
+    tm = lighten.to_trimesh(out)
+    face = (tm.face_normals @ n > 0.999) & (np.abs(tm.triangles_center @ n - level) < 1e-3)
+    elements.append({"element": "back", "detail": "flat", "depth_mm": back.depth_mm,
+                     "face_mm2": round(float(tm.area_faces[face].sum()), 3), "removed_mm3": round(removed, 3)})
+    return out
+
+
+def _scooped_back(body, back, wall: float, elements: list) -> m3d.Manifold:
+    """Hollow from behind: the body swept towards the back, eroded by the wall, is cut away. The sweep makes the back
+    open (every cavity point has a clear way out along the normal) while front and sides keep `wall`."""
+    n = np.asarray(back.normal)
+    rot = trimesh.geometry.align_vectors(n, [0, 0, 1.0])  # the back looks along +z
+    local = body.transform(rot[:3])
+    bb = np.asarray(local.bounding_box(), float)
+    size = bb[3:] - bb[:3] + [0, 0, wall]
+    pitch = max(min(SCOOP_PITCH_MM, wall / 6), (np.prod(size + 1) / lighten.RULES["max_voxels"]) ** (1 / 3))
+    origin = bb[:3] - 3 * pitch
+    hi = bb[3:] + [3 * pitch, 3 * pitch, wall + 6 * pitch]
+    shape = tuple(int(x) for x in np.ceil((hi - origin) / pitch) + 1)
+    swept = np.logical_or.accumulate(lighten._rasterize(local, origin, pitch, shape), axis=2)
+    deep = ndimage.distance_transform_edt(swept) * pitch
+    cavity = _surface_of(deep - (wall + SCOOP_SAFETY_VOXELS * pitch), origin, pitch)
+    cavity = cavity.transform(np.linalg.inv(rot)[:3])
+    out = body if cavity.is_empty() else lighten.cut(body, cavity)
+    removed = body.volume() - out.volume()
+    if removed < 0.5:
+        raise _fail("back", f"nothing to scoop with a {wall} mm wall: only {removed:.3f} mm3 is deeper than the wall")
+    measured = _scoop_wall(body, cavity, n, pitch)
+    if measured < wall - 0.02:
+        raise _fail("back", f"the scoop leaves a {measured:.3f} mm wall, asked {wall} mm")
+    elements.append({"element": "back", "detail": "scooped", "wall_mm": wall, "wall_measured_mm": round(measured, 3),
+                     "removed_mm3": round(removed, 3), "voxel_mm": round(pitch, 4)})
+    return out
+
+
+def _surface_of(field: np.ndarray, origin, pitch: float) -> m3d.Manifold:
+    """The solid where `field` (mm, on the voxel grid) is positive, smoothed by the safety voxels (marching cubes;
+    lighten's level set calls Python per point and takes minutes at this pitch)."""
+    if not (field > 0).any():
+        return m3d.Manifold()
+    soft = ndimage.gaussian_filter(np.minimum(field, 3 * pitch), lighten.RULES["smooth_vox"], mode="nearest")
+    v, f, _, _ = marching_cubes(np.pad(soft, 1, constant_values=-3 * pitch), level=0.0)
+    tm = trimesh.Trimesh(origin + (v - 1) * pitch, f, process=False)
+    if tm.volume < 0:
+        tm.invert()
+    return S.trimesh_to_manifold(tm).simplify(pitch / 20)
+
+
+def _scoop_wall(body, cavity, n, pitch: float) -> float:
+    """Smallest distance from the cavity's skin inside the body to the body's front and side faces."""
+    tm = lighten.to_trimesh(body)
+    front = tm.triangles[tm.face_normals @ n < 0.2]
+    pts = np.asarray(cavity.to_mesh().vert_properties)[:, :3]
+    pts = pts[:: max(1, len(pts) // 4000)]
+    inside = np.array([sum(t > 0 for t, _ in _line_hits(body, p, n)) % 2 == 1 for p in pts])
+    if not inside.any():
+        return float("inf")
+    dist, _ = cKDTree(lighten._surface_points(front, pitch / 2)).query(pts[inside])
+    return float(dist.min())
+
+
+# --- Pads ---------------------------------------------------------------------------------------------------------
+
+def _outermost(body, direction, part: str) -> np.ndarray:
+    """The outermost surface point along `direction` over the centre of mass; where that line misses the body (the
+    centre of a ring), the point of the outermost 0.05 mm nearest to the line."""
+    d = np.asarray(direction, float)
+    com = lighten.to_trimesh(body).center_mass
+    out = [t for t, o in _line_hits(body, com, d) if o > 0]
+    if out:
+        return com + max(out) * d
+    v = np.asarray(body.to_mesh().vert_properties)[:, :3].astype(float)
+    h = v @ d
+    top = v[h > h.max() - 0.05]
+    q = top - com
+    return _anchor(body, top[np.argmin(np.linalg.norm(q - np.outer(q @ d, d), axis=1))], d, part)
+
+
+def _pad(body, pad, part: str, elements: list) -> m3d.Manifold:
+    p = (_outermost(body, pad.direction, part) if pad.position is None
+         else _anchor(body, pad.position, pad.direction, part))
+    frame = S.frame_at(p, pad.direction)
+    radius = pad.diameter_mm / 2
+    # height_mm is measured from the highest surface under the pad, so a notch cannot swallow it
+    top = max(_footprint(body, frame, radius) + [0.0]) + pad.height_mm
+    solid, base, bridged = _footing(body, frame, radius, top)
+    out = body + solid
+    elements.append({"element": "pad", "detail": pad.purpose, "diameter_mm": pad.diameter_mm,
+                     "height_mm": pad.height_mm, "surface": _rounded(p), "top": _rounded((frame @ [0, 0, top, 1])[:3]),
+                     "base_below_surface_mm": round(-base, 3), "bridged": bridged,
+                     "added_mm3": round(out.volume() - body.volume(), 3)})
+    return out
+
+
+def _rounded(v) -> list[float]:
+    return [round(float(x), 4) for x in v]
+
+
+# --- Finger hole --------------------------------------------------------------------------------------------------
+
+def _bore(body, frame: np.ndarray, radius: float) -> m3d.Manifold:
+    bb = np.asarray(body.bounding_box(), float)
+    half = np.linalg.norm(bb[3:] - bb[:3]) + np.linalg.norm(frame[:3, 3] - (bb[:3] + bb[3:]) / 2) + 1.0
+    return S.place(m3d.Manifold.cylinder(2 * half, radius, radius, BORE_SEGMENTS, True), frame)
+
+
+def _band_extent(local: m3d.Manifold, radius: float, min_band: float) -> np.ndarray:
+    """(sectors, 2): the axial extent of the body's inner band in each sector around the bore axis (local z);
+    NaN where the sector has no metal near the bore."""
+    tm = lighten.to_trimesh(local)
+    pts, _ = trimesh.sample.sample_surface(tm, int(min(600_000, max(100_000, tm.area / 0.003))), seed=0)
+    pts = np.r_[pts, tm.vertices]
+    r = np.hypot(pts[:, 0], pts[:, 1])
+    sector = ((np.arctan2(pts[:, 1], pts[:, 0]) / (2 * math.pi)) % 1 * BAND_SECTORS).astype(int) % BAND_SECTORS
+    inner = np.full(BAND_SECTORS, np.inf)
+    np.minimum.at(inner, sector, r)
+    start = np.maximum(inner, radius)[sector]
+    window = (r >= start - 0.5) & (r <= start + min_band)
+    lo, hi = np.full(BAND_SECTORS, np.inf), np.full(BAND_SECTORS, -np.inf)
+    np.minimum.at(lo, sector[window], pts[window, 2])
+    np.maximum.at(hi, sector[window], pts[window, 2])
+    empty = hi - lo < 0.1
+    return np.where(empty[:, None], np.nan, np.c_[lo, hi])
+
+
+def _radial_spans(local, angle: float, z: float, far: float) -> list[tuple[float, float]]:
+    """Metal intervals (r_in, r_out) along the ray from the bore axis at `angle`, height z."""
+    end = (far * math.cos(angle), far * math.sin(angle), z)
+    spans, enter = [], None
+    for h in local.ray_cast((0.0, 0.0, z), end):
+        outward = h.normal[0] * end[0] + h.normal[1] * end[1]
+        r = h.distance * far
+        if outward < 0:
+            enter = r
+        else:
+            spans.append((0.0 if enter is None else enter, r))
+            enter = None
+    return spans
+
+
+def _band_holds(local, angle, extent, radius, min_band, far, heights=((0.5, 0.05), (0.25, 0.25), (0.75, 0.25))) -> bool:
+    """True when metal reaches from the bore to min_band across the band: exactly at mid-width, and within 0.25 mm
+    at the quarter widths (a comfort-fit inside curves away there)."""
+    lo, hi = extent
+    for f, slack in heights:
+        spans = _radial_spans(local, angle, lo + f * (hi - lo), far)
+        need = min_band if f == 0.5 else 0.7 * min_band
+        if not any(a <= radius + slack and b - max(a, radius) >= need - 0.02 for a, b in spans):
+            return False
+    return True
+
+
+def _longest_run(flags: np.ndarray) -> int:
+    if flags.all():
+        return len(flags)
+    rolled = np.roll(flags, -int(np.argmin(flags)))
+    best = run = 0
+    for f in rolled:
+        run = run + 1 if f else 0
+        best = max(best, run)
+    return best
+
+
+def _wedge(angles, extents, r_in: float, r_out: float) -> m3d.Manifold:
+    pts = [(r * math.cos(a), r * math.sin(a), z) for a, ext in zip(angles, extents) for z in ext
+           for r in (r_in, r_out / math.cos(math.pi / BAND_SECTORS))]
+    hull = ConvexHull(np.array(pts))
+    return m3d.Manifold.hull_points(np.array(pts)[hull.vertices].tolist())
+
+
+def _finger_hole(body, hole, elements: list) -> m3d.Manifold:
+    radius, band = hole.id_mm / 2, hole.min_band_mm
+    frame = S.frame_at(hole.centre, hole.axis)
+    local = body.transform(np.linalg.inv(frame)[:3])
+    bb = np.asarray(local.bounding_box(), float)
+    far = 2 * float(np.abs(bb).max()) + radius + band + 1.0
+    extent = _band_extent(local, radius, band)
+    empty = np.isnan(extent[:, 0])
+    gap = _longest_run(empty) * 360 / BAND_SECTORS
+    if gap > BAND_GAP_MAX_DEG:
+        raise _fail("finger_hole", f"the body has no band over {gap:.0f} degrees around the {hole.id_mm} mm hole")
+    idx = np.arange(BAND_SECTORS)
+    extent = np.stack([np.interp(idx, idx[~empty], extent[~empty, k], period=BAND_SECTORS) for k in (0, 1)], 1)
+    step = 2 * math.pi / BAND_SECTORS
+    wedges = []
+    for i in range(BAND_SECTORS):
+        mid = (i + 0.5) * step
+        if _band_holds(local, mid, extent[i], radius, band, far):
+            continue
+        spans = _radial_spans(local, mid, float(extent[i].mean()), far)
+        reach = min((a for a, b in spans if b > radius + band), default=0.0)  # a hole wider than the finger
+        edges = [(extent[i] + extent[(i + k) % BAND_SECTORS]) / 2 for k in (-1, 1)]
+        wedges.append(_wedge((i * step, (i + 1) * step), edges, radius - 0.1, max(radius + band, reach + EMBED_MM)))
+    filled = local
+    if wedges:
+        filled = m3d.Manifold.batch_boolean([local, *wedges], m3d.OpType.Add)
+    out = filled - _bore(filled, np.eye(4), radius)
+    bad = [i for i in range(BAND_SECTORS)
+           if not _band_holds(out, (i + 0.5) * step, extent[i], radius, band, far, heights=((0.5, 0.05),))]
+    if bad:
+        raise _fail("finger_hole", f"less than {band} mm of metal stays around the hole in {len(bad)} of "
+                                   f"{BAND_SECTORS} sectors (first at {bad[0] * 360 / BAND_SECTORS:.0f} degrees)")
+    elements.append({"element": "finger_hole", "detail": "exact cylinder bore", "id_mm": hole.id_mm,
+                     "min_band_mm": band, "sectors_filled": len(wedges),
+                     "added_mm3": round(filled.volume() - local.volume(), 3),
+                     "removed_mm3": round(filled.volume() - out.volume(), 3)})
+    return out.transform(frame[:3])
+
+
+# --- Seats --------------------------------------------------------------------------------------------------------
+
+def _stone_metrics(seat, part: str) -> tuple[float, float, float, float]:
+    """(L, W, girdle bottom above the seat plane, culet below the seat plane) of the requested stone."""
+    W = min(seat.size_mm)
+    L = max(seat.size_mm)
+    if seat.shape not in S.FANCY_SHAPES:
+        raise _fail(part, f"unknown cut {seat.shape!r}")
+    if seat.shape == "round":
+        L = W = seat.size_mm[0]
+        girdle = S.girdle_height(W, "collet" if seat.setting == "bezel" else "seat")  # a collet's girdle sits on the ledge
+        pavilion = W / 2 * math.tan(math.radians(S.GEM["pavilion_deg"]))
+    else:
+        girdle = S.fancy_girdle_height(seat.shape, W)
+        pavilion = S.pavilion_depth(seat.shape, W)
+    return L, W, girdle, pavilion - girdle
+
+
+def _prong_height(W: float, girdle: float, part: str) -> float:
+    lo, hi = S.RULES["prong_height_range"]
+    top = girdle + S.GEM["girdle"] * W
+    if top + 0.15 > hi:
+        raise _fail(part, f"a {W} mm stone's girdle top stands {top:.2f} mm over the seat: prongs up to {hi} mm "
+                          "cannot close over it")
+    return float(min(hi, max(S.RULES["prong_height"], top + 0.25, lo)))
+
+
+def _outline(shape: str, L: float, W: float) -> m3d.CrossSection:
+    return m3d.CrossSection([S.stone_outline(shape, L, W).tolist()])
+
+
+def _fancy_setting(seat, frame, L, W, girdle, culet, part) -> tuple[S.Setting, float, float]:
+    """Prong or bezel head of a non-round cut: a solid body of the stone's outline up to the seat plane
+    (seats.fancy_seat cuts the stone into it) with seats.prong pins or a burnish wall. Returns the setting,
+    the seat plane's height over the surface and the footprint radius."""
+    sink = S.RULES["sink"]
+    height = max(S.RULES["cup_height"], culet + sink + 0.1) - sink
+    plane = S.offset_frame(frame, dz=height)
+    lip = girdle + S.GEM["girdle"] * W + S.RULES["collet_seat_below_lip"]
+    st = S.fancy_seat(seat.shape, L, W, plane, height + sink)
+    foot = _outline(seat.shape, L, W)
+    if seat.setting == "bezel":
+        wall = foot.offset(S.RULES["collet_base_wall"], m3d.JoinType.Round, 2.0, 48)
+        st.bases.append(S.place(m3d.Manifold.extrude(wall, height + sink + lip).translate((0, 0, -height - sink)),
+                                plane))
+        radius = math.hypot(L, W) / 2
+    else:
+        pd = S.prong_diameter(W)
+        style = "tapered" if seat.setting == "claw" else "waisted"
+        pin = S.cq_to_manifold(S.prong(pd, _prong_height(W, girdle, part), height + sink + EMBED_MM, style))
+        outline = S.stone_outline(seat.shape, L, W, 360)
+        outline = np.concatenate([outline + f * (np.roll(outline, -1, 0) - outline) for f in np.arange(20) / 20])
+        unit = outline / [L, W]
+        for k in range(seat.n_prongs):
+            a = math.pi / seat.n_prongs + 2 * math.pi * k / seat.n_prongs
+            i = int(np.argmax(unit @ [math.cos(a), math.sin(a)] / np.linalg.norm(unit, axis=1)))
+            xy = outline[i]
+            xy = xy + xy / np.linalg.norm(xy) * (pd / 2 - S.RULES["prong_girdle_overlap"] * pd)
+            st.retainers.append(S.place(pin, S.offset_frame(plane, dx=xy[0], dy=xy[1])))
+        st.bases.append(S.place(m3d.Manifold.extrude(foot, height + sink).translate((0, 0, -height - sink)), plane))
+        radius = max(L, W) / 2 + pd * 2 / 3
+    return st, height, radius
+
+
+def _bead_setting(body, frame, W, culet, part) -> S.Setting:
+    """A seat cut into the surface with four bead pins (seats' pave bead size and height), each pin long enough
+    to reach into a surface that falls away."""
+    bd = S.bead_diameter(W)
+    st = S.seat_only(W, frame, culet + 0.2)
+    for x, y in S.prong_positions(W, 4, prong_d=bd):
+        t = _surface_t(body, (frame @ [x, y, 0, 1])[:3], frame[:3, 2])
+        if t is None or t < -1.5:
+            raise _fail(part, f"a bead of the {W} mm stone falls off the body")
+        pin = S.bead_pin(bd, S.pave_bead_height(W), S.RULES["bead_embed"] + max(0.0, -t))
+        st.retainers.append(S.place(S.cq_to_manifold(pin, *S.bead_tess(bd)), S.offset_frame(frame, dx=x, dy=y)))
+    return st
+
+
+def _setting(body, seat, frame, part, metrics) -> tuple[S.Setting, float, float]:
+    """The seats.Setting of one request, the seat plane's height over the surface and the radius of its base."""
+    L, W, girdle, culet = metrics
+    kind, sink = seat.setting, S.RULES["sink"]
+    if kind == "flush":
+        low = min(_footprint(body, frame, max(L, W) / 2), default=0.0)
+        height = low - girdle - S.GEM["girdle"] * W - 0.1  # girdle top 0.1 under the lowest rim: burnished over
+        if -height > 1.0:
+            raise _fail(part, f"a flush seat would sit {-height:.2f} mm deep on this curve; its mouth reaches 1.0 mm")
+        plane = S.offset_frame(frame, dz=height)
+        if seat.shape == "round":
+            return S.seat_only(W, plane, culet + 0.2), height, 0.0
+        return S.fancy_seat(seat.shape, L, W, plane, culet + 0.2), height, 0.0
+    if kind in ("pave", "bead"):
+        if seat.shape != "round":
+            raise _fail(part, f"{kind} setting takes round stones, not {seat.shape}")
+        return _bead_setting(body, frame, W, culet, part), 0.0, 0.0
+    if kind not in ("prong", "claw", "bezel"):
+        raise _fail(part, f"setting {kind!r} is not prong, claw, bezel, pave, bead or flush")
+    if seat.shape != "round":
+        return _fancy_setting(seat, frame, L, W, girdle, culet, part)
+    if kind == "bezel":
+        ledge = S.RULES["collet_height"] - S.RULES["collet_seat_below_lip"] - sink
+        st = S.collet_setting(W, frame, host_depth=max(0.5, culet - ledge + 0.1))
+        return st, ledge, (W + S.RULES["collet_od_add"]) / 2
+    cup = max(S.RULES["cup_height"], culet + sink + 0.1)
+    st = S.prong_head(W, frame, n_prongs=seat.n_prongs, style="tapered" if kind == "claw" else "waisted",
+                      cup_height=cup, prong_height=_prong_height(W, girdle, part))
+    return st, cup - sink, W / 2  # the prongs are fused to the cup's side: the cup is what needs footing
+
+
+def _seat(body, seat, part: str, min_wall: float, finger_hole, elements: list):
+    """One seat on the body's surface: (setting, placement, gem frame). Adds the footing and the boss behind to the
+    setting's bases."""
+    p = _anchor(body, seat.position, seat.direction, part)
+    frame = S.frame_at(p, seat.direction, seat.x_axis)
+    metrics = _stone_metrics(seat, part)
+    L, W, girdle, culet = metrics
+    st, height, radius = _setting(body, seat, frame, part, metrics)
+    record = {"element": "seat", "detail": f"{seat.setting} {seat.shape}", "name": part,
+              "size_mm": list(seat.size_mm), "surface": _rounded(p), "seat_height_mm": round(height, 3)}
+    if radius and min(_footprint(body, frame, radius), default=-1.0) < -0.05:
+        solid, base, bridged = _footing(body, frame, radius, 0.0)
+        st.bases.append(solid)
+        record.update(footing_mm=round(-base, 3), bridged=bridged)
+    culet_below = culet - height
+    if finger_hole:
+        a = np.asarray(finger_hole.axis)
+        tip = p - culet_below * frame[:3, 2] - np.asarray(finger_hole.centre)
+        wall = float(np.linalg.norm(tip - (tip @ a) * a)) - finger_hole.id_mm / 2
+        if wall < min_wall:
+            raise _fail(part, f"the pavilion leaves {wall:.2f} mm to the finger hole, the wall is {min_wall} mm")
+    need = max(culet_below, 0.0) + min_wall
+    have = min(_thickness(body, frame, x, y) for x, y in ((0, 0), (W / 4, 0), (-W / 4, 0), (0, W / 4), (0, -W / 4)))
+    record["metal_under_mm"] = round(max(have, need), 3)
+    if have < need:
+        if have <= 0:
+            raise _fail(part, f"no metal under the stone at {np.round(p, 2)}")
+        st.bases.append(_column(frame, max(L, W) / 2 + min_wall / 2, -need, -have / 2))
+        elements.append({"element": "boss_behind", "detail": part, "needed_mm": round(need, 3),
+                         "body_mm": round(have, 3), "diameter_mm": round(max(L, W) + min_wall, 3)})
+    elements.append(record)
+    centre = S.offset_frame(frame, dz=height + girdle + S.GEM["girdle"] * W / 2)
+    placement = StonePlacement(seat.shape, (W,) if seat.shape == "round" else (L, W), tuple(centre[:3, 3]),
+                               seat.direction, seat.setting,
+                               None if seat.shape == "round" else tuple(frame[:3, 0]), seat.material, part)
+    if seat.setting not in ("bezel", "flush"):
+        # prongs and beads are notched to the stone they hold (seats' cast-in-place post cut): as measured designer
+        # overlaps (a third of a prong) alone a small stone would sit in 4 % metal
+        st.post_cutters.append(_gem(placement))
+    return st, placement
+
+
+def _gem(placement: StonePlacement) -> m3d.Manifold:
+    """The stone body where the placement puts it (seats' gem of the cut, girdle bottom at z = 0)."""
+    W = min(placement.size_mm)
+    L = max(placement.size_mm)
+    frame = S.frame_at(placement.position, placement.direction, placement.x_axis)
+    body = S.round_brilliant(W) if placement.shape == "round" else S.fancy_body(placement.shape, L, W)
+    return S.place(body, S.offset_frame(frame, dz=-S.GEM["girdle"] * W / 2))
+
+
+def _over_girdle(metal, placement: StonePlacement, grow: float) -> float:
+    """Metal (mm3) standing above the stone's girdle top inside its girdle outline grown by `grow`."""
+    W = min(placement.size_mm)
+    frame = S.frame_at(placement.position, placement.direction, placement.x_axis)
+    prism = m3d.Manifold.extrude(_outline(placement.shape, max(placement.size_mm), W)
+                                 .offset(grow, m3d.JoinType.Round, 2.0, 64), 1.0)
+    return (metal ^ S.place(prism.translate((0, 0, S.GEM["girdle"] * W / 2)), frame)).volume()
+
+
+def _check_stone(metal, gem, placement: StonePlacement, record: dict) -> None:
+    """Stone free of metal (<= 2 %) and held: prongs, claws and beads stand over its girdle; a bezel or flush rim
+    stands above the girdle right beside it, for the setter to burnish."""
+    share = (metal ^ gem).volume() / gem.volume()
+    if share > STONE_OVERLAP_MAX:
+        raise _fail(placement.part, f"metal fills {100 * share:.1f} % of the stone")
+    burnished = placement.setting in ("bezel", "flush")
+    holding = _over_girdle(metal, placement, 0.15 if burnished else 0.0)
+    if holding < 1e-3:
+        raise _fail(placement.part, f"the stone is not retained: {holding:.4f} mm3 of metal above its girdle")
+    held = "rim above the girdle, burnished by the setter" if burnished else "metal over the girdle"
+    record.update(overlap_pct=round(100 * share, 3), retained=held, holding_mm3=round(holding, 4))
+
+
+def _seats(body, request: Request, elements: list) -> tuple[m3d.Manifold, list[StonePlacement]]:
+    hole = request.finger_hole
+    built = [_seat(body, seat, f"seat_{i}", request.min_wall_mm, hole, elements)
+             for i, seat in enumerate(request.seats)]
+    metal = S.apply_settings(body, [st for st, _ in built], max_faces=None)
+    if hole:  # heads, footings and bosses stay out of the finger
+        metal = metal - _bore(metal, S.frame_at(hole.centre, hole.axis), hole.id_mm / 2)
+    stones = [p for _, p in built]
+    gems = [_gem(p) for p in stones]
+    records = {e["name"]: e for e in elements if e["element"] == "seat"}
+    for i, (gem, placement) in enumerate(zip(gems, stones)):
+        for j in range(i):
+            if (gem ^ gems[j]).volume() > 1e-3:
+                raise _fail(placement.part, f"its stone runs into the stone of seat_{j}")
+        _check_stone(metal, gem, placement, records[placement.part])
+    return metal, stones
