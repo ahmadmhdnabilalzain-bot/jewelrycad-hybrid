@@ -594,6 +594,42 @@ def halo_gallery(halo: Part, room: float, collet: float, frame_d: float, name: s
                       "prong_d": frame_d})
 
 
+def gap_beads(centres: np.ndarray, stone_d: float, bead_d: float, bite: float, share_gap: float = 0.45) -> np.ndarray:
+    """Where a cluster of equal rounds is held by the fewest beads: one in every gap between three stones and one
+    outside every two neighbours on the cluster's edge (pairs/rg173: 6 + 6 pins on its 1 + 6), each leaning `bite` over
+    the girdles it holds; a stone still held on one side only gets a bead of its own opposite. (n, 2)."""
+    from scipy.spatial import Delaunay
+    P = np.asarray(centres, float)
+    reach, near = (stone_d + bead_d) / 2 - bite, stone_d + share_gap
+    out, edges = [], {}
+    if len(P) >= 3 and np.linalg.matrix_rank(P - P.mean(0), tol=1e-6) == 2:
+        for tri in Delaunay(P).simplices:
+            pairs = [tuple(sorted((int(tri[a]), int(tri[b])))) for a, b in ((0, 1), (1, 2), (0, 2))]
+            if max(np.linalg.norm(P[a] - P[b]) for a, b in pairs) > near:
+                continue
+            out.append(P[tri].mean(0))
+            for e in pairs:
+                edges.setdefault(e, []).append(P[tri].mean(0))
+    for a in range(len(P)):
+        for b in range(a + 1, len(P)):
+            v, inner = P[b] - P[a], edges.get((a, b), [])
+            if np.linalg.norm(v) > near or len(inner) > 1:
+                continue
+            mid, n = (P[a] + P[b]) / 2, np.array([-v[1], v[0]]) / np.linalg.norm(v)
+            off = _hold_offset(np.linalg.norm(v) / 2, stone_d / 2, bead_d / 2, bite)
+            out += [mid + k * off * n for k in (1, -1) if all((g - mid) @ (k * n) <= 0 for g in inner)]
+    for c in P:
+        on = [q - c for q in out if np.linalg.norm(q - c) < reach + bead_d / 4]
+        turns = sorted(math.atan2(v[1], v[0]) for v in on)
+        gaps = [(b - a, a) for a, b in zip(turns, turns[1:] + [turns[0] + 2 * math.pi])] if turns else []
+        if not turns:
+            out += [c + reach * np.array([math.cos(t), math.sin(t)]) for t in np.arange(4) * math.pi / 2 + math.pi / 4]
+        elif max(gaps)[0] > math.pi + 1e-6:
+            t = max(gaps)[1] + max(gaps)[0] / 2
+            out.append(c + reach * np.array([math.cos(t), math.sin(t)]))
+    return np.array(out)
+
+
 def cluster_head(stones_spec: list[dict], karat: int = 18, material: str = "diamond", name: str = "cluster",
                  share_gap: float = 0.45) -> Part:
     """Packed stones of any cuts held by SHARED claws: one claw where two girdles come within `share_gap` (it holds
