@@ -77,6 +77,7 @@
   "engine/test_lozenge.py": 5,
   "engine/test_bench_form.py": 4,
   "engine/test_bench_scales.py": 60,
+  "engine/test_bench_rectify.py": 60,
   "engine/bench/test_chase.py": 3,
   "engine/bench/test_crevices.py": 60,
   "engine/test_machines.py": 300,
