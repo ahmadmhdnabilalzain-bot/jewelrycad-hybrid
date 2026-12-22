@@ -18,7 +18,7 @@ cut-out photo (with alpha), save it, and measure everything through it. A number
 6. **Then `camera.refine` on the first coarse build** (or the clay): it turns, shifts and also finds how far away the lens
    was, in seconds. It is needed for every piece with a tall head: from a lens taken too far away a head looks up to 14 % too
    small on its band, and a true build is read as "wrong proportions". Trace again through the result, or measure what moved.
-6. The fitted band width reads low (8 to 13 % on two photos). It is not the width to build.
+7. The fitted band width reads low (8 to 13 % on two photos). It is not the width to build.
 
 ## 2. Camera of a flat piece
 
