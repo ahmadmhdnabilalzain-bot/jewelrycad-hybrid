@@ -62,7 +62,8 @@ CATCH_DEPTH = 0.55                     # blind seat for the post's tip in the ba
 WALL = 0.70                            # lightweight: wall of the hollow tube
 VENT_D = 1.6                           # holes that let the investment out, on the back face
 VENT_AT = (-10.0, 175.0)
-SLIT_MM = 0.10                         # slits narrower than this are filled (twice the finest common resin pixel)
+SLIT_MM = 0.13                         # slits narrower than this are filled (twice the finest common resin pixel)
+NEEDLE_MM = 0.0002                     # simplify after filling: collapses zero-area triangles, moves nothing visible
 STEP = 0.05                            # field step, mm
 SEG = 20                               # facets round a granule or a bar: narrower than the printer resolves
 SEG_DISC = 48                          # round the disc's edge and its wire: detail_metrics bars 5 deg between wide facets
@@ -286,9 +287,11 @@ def sized(light: bool) -> tuple[trimesh.Trimesh, float, float]:
         kz += (SIZE_Z - ext[2]) / (2 * HOOP_B)
     fine = earring(light, kx, kz)
     order = checklist.Order('earrings', '18k', 'yellow', design='rehearsal_r3')
-    closed, report = crevices.close(fine, [], order, SLIT_MM)
-    print(f"slits under {SLIT_MM} mm: {len(report['closed'])} closed, {len(report['left'])} left")
-    return closed, kx, kz
+    # close_solid, not close: only it simplifies what was filled; a filled slit can leave a needle the STL gate refuses
+    solid, closed, left = crevices.close_solid(seats.trimesh_to_manifold(fine), [], order, SLIT_MM,
+                                               simplify_mm=NEEDLE_MM)
+    print(f"slits under {SLIT_MM} mm: {len(closed)} closed, {len(left)} left")
+    return seats.manifold_to_trimesh(solid), kx, kz
 
 
 def hinge_parts(kx: float, kz: float) -> trimesh.Trimesh:

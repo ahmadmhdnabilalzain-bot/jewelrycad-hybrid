@@ -22,3 +22,6 @@
 | 51 | packed for the judges (round 2), three fresh readers | |
 | 55 | judges round 2: 0 of 3 | one main WRONG, the same from all three: dome rows of the lower right pack into one cluster instead of single files. WEAK: granules irregular, disc beads far apart. Outline, opening, disc: SAME/WEAK |
 | 55 | round 3 edit | rows apart with smooth gold between, granules in even rows, closer ridged disc beads; preview shows the single files |
+| 73 | judges round 3: 2 of 3, PASS | reader 8 alone: WRONG neck (no crosswise dome row above the granules). WEAK: granules in too regular a grid, domes a bit small. Built with slits under 0.10 mm filled |
+| 75 | trap | closer disc beads left a 0.07 mm V cut: castable, but 5 of 10 printers. Raised the slit limit to 0.13 mm (another 13 min a casting) |
+| 90 | trap, tool | `crevices.close` left one zero-area face (STL gate FAIL). It drops the `simplify_mm` that `close_solid` has; calling `close_solid` |
