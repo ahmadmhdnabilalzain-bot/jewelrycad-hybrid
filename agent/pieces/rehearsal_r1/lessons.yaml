@@ -1,0 +1,15 @@
+- what: two sunk discs broke into the ring round them, so disc and ring were one cut
+  seen: flattening the engraved face and measuring the built outlines; five rounds of readers had not named it
+  cause: signs were placed by eye on an oblique crop of the photo
+  cure: rectify the face with bench.rectify, trace on the flat picture, compare the built outlines with the trace
+  proof: before the retrace the large disc overlapped its trace 0.16; after 0.98, with 0.37 mm of metal to the ring
+  element: engraving.hand
+  piece: rehearsal_r1
+
+- what: the detail grade failed and the gate pointed at a place that was not the coarse surface
+  seen: measuring each casting alone
+  cause: the grade is read on the whole mesh and its place is the coarsest 2 mm cell
+  cure: run bench.detail_report before the sign-off and tessellate the casting it names
+  proof: the shank alone read detail edge p95 0.14 mm; with a finer mesh 0.098 mm, and the whole ring passed
+  element: shank.tapered
+  piece: rehearsal_r1

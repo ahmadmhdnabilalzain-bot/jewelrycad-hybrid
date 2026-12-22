@@ -371,6 +371,9 @@ def machine_answers(machines: dict | None) -> str:
         cannot = [name for name, a in answers.items() if a.get('answer') != 'yes']
         said.append(f"{group.replace('_', ' ')} {len(answers) - len(cannot)}/{len(answers)}"
                     + (f" (not: {', '.join(cannot)})" if cannot else ''))
+    if machines.get('printers') and machines.get('casting_process'):
+        from bench.machines import usable_printers
+        said.insert(0, f"printers whose pattern also casts: {', '.join(usable_printers(machines)) or 'none'}")
     return '; '.join(said)
 
 

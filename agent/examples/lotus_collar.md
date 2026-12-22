@@ -55,7 +55,7 @@ The roll is measured about the middle of the ring, without the ring's own play.
 The caster's check notes four masses that need their own feeder, none severe, and one closed bubble under 0.01 mm3.
 
 - **Prints on:** Solidscape S300, ProJet MJP 2500W, Flashforge WJ530 (wax jet). **Casts on:** all ten casting machines.
-- **Not on the resin printers:** Asiga PRO 4K, MAX 2 and MAX X27, Formlabs Form 3 and 4, B9 Core XL, DWS XFAB. Where two
+- **Not on the resin printers:** Asiga PRO 4K, MAX 2 and MAX X27, Formlabs Form 3 and 4, B9 Core XL, DWS DW 029MKIII HR. Where two
   leaves part, the slot starts at 0.02 mm, under two of their pixels.
 
 ## What still falls short

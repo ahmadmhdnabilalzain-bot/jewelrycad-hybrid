@@ -51,10 +51,7 @@ def build(photo: Path) -> Piece:
     low, top, eyes = perch.build(), hanging.build(), body.eye_parts()
     bird = _cast([mount, *low.metal], [], 'bird')
     cam = frame.camera()
-    regions = [(body.NECK_OUTLINE, ()), (body.GOLD_OUTLINE, (body.PEARL_RIM, body.NECK_OUTLINE)),
-               (perch.TAIL_OUTLINE_PX, (body.GOLD_OUTLINE,))]
-    spare = [*body.cell_spares(), feathers.below(1655, -0.6)]
-    bird, enamel = feathers.cut(bird, cam, feathers.leaves(photo, regions), spare=spare)
+    bird, enamel = feathers.cut(bird, cam, feathers.leaves(photo), spare=body.cell_spares())
     bird = _cast([bird], low.cuts, 'bird with perch cells')
     cartouche = _cast(top.metal, top.cuts, 'cartouche')
 
