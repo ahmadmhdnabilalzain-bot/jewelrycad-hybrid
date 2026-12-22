@@ -8,11 +8,14 @@ from __future__ import annotations
 
 import manifold3d as m3d
 import numpy as np
+from cad.plan import MAX_EDGE_MM
 
 from .model import BraceletError
 
 
 SHARD_MM3 = 0.01
+SLIVER_MM = 0.001  # vertices closer than this are one: a boolean leaves them, and they print as degenerate STL faces
+# (the part is cut to cad.plan's longest edge first, so the delivery's own refine makes no new sliver)
 
 
 def manifold(V, F) -> m3d.Manifold:
@@ -35,7 +38,8 @@ def one_body(m: m3d.Manifold, name: str) -> m3d.Manifold:
     if len(real) != 1:
         raise BraceletError(f"bangle: {name} is {len(real)} bodies ({[round(b.volume(), 3) for b in real]} mm3), "
                             "expected 1")
-    return m if len(bodies) == 1 else real[0]
+    body = m if len(bodies) == 1 else real[0]
+    return body.refine_to_length(MAX_EDGE_MM).simplify(SLIVER_MM)
 
 
 class Curve:
@@ -109,12 +113,13 @@ def straight_curve(length: float) -> Curve:
     return Curve(np.c_[np.linspace(0, length, 9), np.zeros(9), np.zeros(9)], False, 0.0, (0.0, 1.0, 0.0))
 
 
-def stations(u0: float, u1: float, step: float, closed: bool = False, dense_end: float = 0.0) -> np.ndarray:
-    """Where the section is laid along the band. dense_end: length at each end sampled on a cosine (rounded ends)."""
+def stations(u0: float, u1: float, step: float, closed: bool = False, dense_end: float = 0.0,
+             end_step: float = np.inf) -> np.ndarray:
+    """Where the section is laid along the band. dense_end: length at each end sampled on a cosine (rounded ends), its steps at most end_step."""
     if closed or dense_end <= 0:
         n = max(3, int(np.ceil((u1 - u0) / step)))
         return np.linspace(u0, u1, n, endpoint=not closed)
-    k = max(12, int(np.ceil(np.pi / 2 * dense_end / step)))
+    k = max(12, int(np.ceil(np.pi / 2 * dense_end / min(step, end_step))))
     end = dense_end * (1 - np.cos(np.linspace(np.pi / 2 / k, np.pi / 2, k)))
     mid = np.linspace(u0 + dense_end, u1 - dense_end, max(3, int(np.ceil((u1 - u0 - 2 * dense_end) / step))))
     return np.r_[u0 + end[:-1], mid, (u1 - end[:-1])[::-1]]

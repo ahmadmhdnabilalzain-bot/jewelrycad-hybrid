@@ -24,7 +24,7 @@ WIRES = 3
 WIRE_OFFSET = 1.05  # wire axis to bar axis, in wire radii (2 / sqrt 3 = 1.155 would only touch)
 TWIST_DEG = 42.0  # angle of the wires to the bar at its surface
 FACET_MM = 0.09  # widest facet across a curve: under detail_metrics.PRINTER["detail_edge_mm"] (0.1)
-STEP = {"plain": 0.4, "pave": 0.4, "braid": 0.11, "rope": 0.16}
+STEP = {"plain": 0.4, "pave": 0.4, "braid": 0.06, "rope": 0.16}
 
 
 @dataclass(frozen=True)
@@ -73,13 +73,16 @@ def arc_samples(arch: Arch) -> np.ndarray:
 
 
 def _closed_section(crown: np.ndarray) -> np.ndarray:
-    """Crown lines (n, m, 2) from -y to +y closed by the wrist face, counter-clockwise."""
-    n = len(crown)
+    """Crown lines (n, m, 2) from -y to +y closed by the wrist face, counter-clockwise. The broken wrist-side edges
+    are cut in facets as fine as the crown's: one wide facet there reads as a coarse curve to the detail check."""
     half = np.abs(crown[:, 0, 0]) - WRIST_CHAMFER
-    feet = np.empty((n, 2, 2))
+    feet = np.zeros((len(crown), 2, 2))
     feet[:, 0, 0], feet[:, 1, 0] = half, -half
-    feet[:, :, 1] = 0.0
-    return np.concatenate([crown, feet], axis=1)[:, ::-1]
+    ends = (crown[:, -1], feet[:, 0]), (feet[:, 1], crown[:, 0])
+    widest = max(np.linalg.norm(b - a, axis=1).max() for a, b in ends)
+    t = np.linspace(0, 1, max(2, int(np.ceil(widest / FACET_MM)) + 1))[None, :, None]
+    down, up = (a[:, None] + (b - a)[:, None] * t for a, b in ends)
+    return np.concatenate([crown, down[:, 1:], up[:, :-1]], axis=1)[:, ::-1]
 
 
 def plain_sections(band: Band, us) -> np.ndarray:
@@ -161,7 +164,7 @@ def _round_ends(band: Band, us, secs, u0: float, u1: float) -> np.ndarray:
 def solid_band(curve: Curve, band: Band, u0: float, u1: float, rounded: bool = False) -> m3d.Manifold:
     """The band from u0 to u1 (the whole loop when that is the curve's length), without its hollow back."""
     closed = curve.closed and u1 - u0 >= curve.length - 1e-9
-    us, seam = stations(u0, u1, STEP[band.surface], closed, band.width / 2 if rounded else 0.0), 0
+    us, seam = stations(u0, u1, STEP[band.surface], closed, band.width / 2 if rounded else 0.0, FACET_MM), 0
     if band.surface == "braid":
         secs = braid_sections(band, us, curve.length, closed)
     elif band.surface == "rope":
