@@ -70,7 +70,7 @@ def link_failures(piece: Piece) -> list[str]:
             out.append(f"holds: {a} / {b}: no such part")
             continue
         holder = J.base.union([solids[n] for n in _holder(piece, a, b, hardware)])
-        key = _shape_key(holder, solids[b])  # repeated identical links are searched once
+        key = shape_key(holder, solids[b])  # repeated identical links are searched once
         if key not in seen:
             seen[key] = J.escape_offset(holder, solids[b], tilts=False)
         if seen[key] is not None:
@@ -78,7 +78,7 @@ def link_failures(piece: Piece) -> list[str]:
     return out
 
 
-def _shape_key(a, b) -> tuple:
+def shape_key(a, b) -> tuple:
     bb_a, bb_b = np.array(a.bounding_box()), np.array(b.bounding_box())
     rel = np.r_[bb_a[3:] - bb_a[:3], bb_b[3:] - bb_b[:3], bb_b[:3] - bb_a[:3]]
     return (round(a.volume(), 2), round(b.volume(), 2), *np.round(rel, 2).tolist())
