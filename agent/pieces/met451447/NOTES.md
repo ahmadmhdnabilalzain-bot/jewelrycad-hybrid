@@ -21,6 +21,11 @@ Judge pictures: `bench.judging.pack(photo, build.build(photo), folder)`; rules i
 
 ## Next
 
+**Judge round 3, 2026-12-22: 3 of 3 "same piece" (passes), on the shape with the rear collar overlap fixed.** It replaces
+round 2 for this shape. No element WRONG, MISSING or EXTRA. WEAK in several readings: dome ribs are flat dotted bands
+without raised wire edges, dome rims fine and faint, groove wires smooth, cups read as rings, pin ornament shallow.
+Open: sign-off of this shape, lightweight step, then `bench.judging.record` of round 3.
+
 **Judge round 2, 2026-12-22: 2 of 3 "same piece" (passes; `agent/JUDGE.md`).** Readers: fresh agent sessions by hand, same
 camera and card as round 1. The one "no" graded the domes' openwork ribs WRONG (flat cross-hatched strips, not separate
 beaded and twisted wires round clean teardrop openings). WEAK in several readings: dome rims narrow and faint, ornament on
