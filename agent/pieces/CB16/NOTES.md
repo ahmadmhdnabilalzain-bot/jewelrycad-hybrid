@@ -6,7 +6,7 @@
 - The drops swing 60 degrees in and out and 20 sideways without touching; the gate opens to 65 degrees (measured on an earlier build).
 - Two versions that differ only in the hollow head's wall: 1.35 mm standard, 0.95 mm lightweight. Weights are volume x density, not weighed.
 - Stones: zirconia unless the order says otherwise, set after casting. The pear 4 x 2.5 is not in the calibrated table: cut to size.
-- NOT castable yet: nine collar stones had no metal over their girdle. Grains raised since; new sign-off still running.
+- Both versions pass the full sign-off: 21.95 g and 17.02 g as cast. Some resin printers say no: `machines` in sign_off.json.
 - Not built: the clip's spring or snap; the bench fits it and proves that it holds.
 - Look at the print first: the metal lip under the point of the nose is only about 0.1 mm (a warning, not a failed check).
 - Differs from the photo: bare metal between muzzle and chin stones, narrower knuckled hinge seen from the front, plainer ears, deeper drop bezels, eyes in a bed instead of claws, spikes a little shorter.

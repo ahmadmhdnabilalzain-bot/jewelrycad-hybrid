@@ -1,27 +1,16 @@
 {
  "standard": {
-  "castable": false,
-  "failing": [
-   "quality gate: escalate (stones: stone 196 (round 2.2 bead) not retained, metal points over the girdle 0 vs bar >= 1 at (0, -10.2, 5.68) mm | stones: stone 198 (round 2.2 bead) not retained, metal points over the girdle 0 vs bar >= 1 at (4.74, -10.2, 3.95) mm | stones: stone 200 (round 2.2 bead) not retained, metal points over the girdle 0 vs bar >= 1 at (7.27, -10.2, -0.42) mm | stones: stone 202 (round 2.2 bead) not retained, metal points over the girdle 0 vs bar >= 1 at (6.39, -10.2, -5.39) mm | +5 more)",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (0.00, -10.20, 5.68): stone 196 (round 2.2×2.2 bead) not retained, metal points over the girdle",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (4.74, -10.20, 3.95): stone 198 (round 2.2×2.2 bead) not retained, metal points over the girdle",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (7.27, -10.20, -0.42): stone 200 (round 2.2×2.2 bead) not retained, metal points over the girdle",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (6.39, -10.20, -5.39): stone 202 (round 2.2×2.2 bead) not retained, metal points over the girdle",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (2.52, -10.20, -8.63): stone 204 (round 2.2×2.2 bead) not retained, metal points over the girdle",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (-2.52, -10.20, -8.63): stone 206 (round 2.2×2.2 bead) not retained, metal points over the girdle",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (-6.39, -10.20, -5.39): stone 208 (round 2.2×2.2 bead) not retained, metal points over the girdle",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (-7.27, -10.20, -0.42): stone 210 (round 2.2×2.2 bead) not retained, metal points over the girdle",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (-4.74, -10.20, 3.95): stone 212 (round 2.2×2.2 bead) not retained, metal points over the girdle"
-  ],
+  "castable": true,
+  "failing": [],
   "notes": [
-   "casting: thickness: 4 small thin tips/rims (cosmetic); 6 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
-   "casting: flow: 7 masses need their own feeder (0 severe)",
-   "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 79 debris triangles/fragments dropped",
-   "casting: clearance: 2 thin prongs",
+   "casting: thickness: 4 small thin tips/rims (cosmetic); 7 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
+   "casting: flow: 8 masses need their own feeder (0 severe)",
+   "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 80 debris triangles/fragments dropped",
+   "casting: clearance: 3 thin prongs",
    "stones.count: 226 stones (limit 215 stones; the photo reading, +-43): +11 stones"
   ],
   "grams": 21.947,
-  "faces": 1560900,
+  "faces": 1560404,
   "size_mm": [
    18.81,
    39.25,
@@ -59,7 +48,7 @@
    "printers": {
     "asiga_max_x27": "yes",
     "asiga_pro4k": "no",
-    "formlabs_form4": "yes",
+    "formlabs_form4": "no",
     "formlabs_form3": "no",
     "dws_xfab": "yes",
     "solidscape_s300": "yes",
@@ -83,27 +72,17 @@
   }
  },
  "lightweight": {
-  "castable": false,
-  "failing": [
-   "quality gate: escalate (stones: stone 196 (round 2.2 bead) not retained, metal points over the girdle 0 vs bar >= 1 at (0, -10.2, 5.68) mm | stones: stone 198 (round 2.2 bead) not retained, metal points over the girdle 0 vs bar >= 1 at (4.74, -10.2, 3.95) mm | stones: stone 200 (round 2.2 bead) not retained, metal points over the girdle 0 vs bar >= 1 at (7.27, -10.2, -0.42) mm | stones: stone 202 (round 2.2 bead) not retained, metal points over the girdle 0 vs bar >= 1 at (6.39, -10.2, -5.39) mm | +5 more)",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (0.00, -10.20, 5.68): stone 196 (round 2.2×2.2 bead) not retained, metal points over the girdle",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (4.74, -10.20, 3.95): stone 198 (round 2.2×2.2 bead) not retained, metal points over the girdle",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (7.27, -10.20, -0.42): stone 200 (round 2.2×2.2 bead) not retained, metal points over the girdle",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (6.39, -10.20, -5.39): stone 202 (round 2.2×2.2 bead) not retained, metal points over the girdle",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (2.52, -10.20, -8.63): stone 204 (round 2.2×2.2 bead) not retained, metal points over the girdle",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (-2.52, -10.20, -8.63): stone 206 (round 2.2×2.2 bead) not retained, metal points over the girdle",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (-6.39, -10.20, -5.39): stone 208 (round 2.2×2.2 bead) not retained, metal points over the girdle",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (-7.27, -10.20, -0.42): stone 210 (round 2.2×2.2 bead) not retained, metal points over the girdle",
-   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (-4.74, -10.20, 3.95): stone 212 (round 2.2×2.2 bead) not retained, metal points over the girdle"
-  ],
+  "castable": true,
+  "failing": [],
   "notes": [
-   "casting: thickness: 5 small thin tips/rims (cosmetic); 10 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
-   "casting: flow: 7 masses need their own feeder (0 severe)",
-   "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 74 debris triangles/fragments dropped",
+   "casting: thickness: 6 small thin tips/rims (cosmetic); 7 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
+   "casting: flow: 7 masses need their own feeder (0 severe); 2 abrupt thick-to-thin steps",
+   "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 75 debris triangles/fragments dropped",
+   "casting: clearance: 1 thin prongs",
    "stones.count: 226 stones (limit 215 stones; the photo reading, +-43): +11 stones"
   ],
   "grams": 17.022,
-  "faces": 1570882,
+  "faces": 1570386,
   "size_mm": [
    18.81,
    39.25,
