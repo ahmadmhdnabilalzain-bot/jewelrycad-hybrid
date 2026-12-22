@@ -12,3 +12,4 @@
 Judged by hand, round 4: NOT yet the same piece (1 of 3; striped cuts and finish).
 Judged by hand, round 5: NOT the same piece (0 of 3; chip-like cuts, blunt end). Worse than round 4 (1 of 3).
 Judged by hand, round 6: THE SAME PIECE (3 of 3). Open: less streaked sparkle than the photo; thin lip at the point.
+New card (agent/JUDGE.md), round 6: SAME PIECE, 3 of 3, no element WRONG/MISSING/EXTRA. WEAK: facet cuts, rim lip, inner recess texture.
