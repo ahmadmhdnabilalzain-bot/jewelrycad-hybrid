@@ -146,8 +146,11 @@ class App:
     def __init__(self, run_id, url=None, secret=None, work=None, waits=RETRY_WAITS):
         if not re.fullmatch(r'[0-9a-f-]{36}', run_id or ''):
             raise ValueError('run id: a UUID')
+        url = url or os.environ.get('ENGINE_APP_URL') or ''
+        if not re.match(r'https://|http://(localhost|127\.0\.0\.1)[:/]', url):  # the secret travels in every request
+            raise ValueError('ENGINE_APP_URL: the https address of the app')
         self.run_id, self.waits = run_id, waits
-        self.base = f"{(url or os.environ['ENGINE_APP_URL']).rstrip('/')}/api/engine/runs/{run_id}"
+        self.base = f"{url.rstrip('/')}/api/engine/runs/{run_id}"
         self.auth = {'Authorization': f"Bearer {secret or os.environ['ENGINE_CALLBACK_SECRET']}",
                      'Content-Type': 'application/json'}
         self.outbox = Path(work) / 'report.json' if work else None  # the final report until the app has taken it

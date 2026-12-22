@@ -50,6 +50,7 @@ test("WEB-01: a report from an older run is ignored", async ({ request }) => {
 test("WEB-08: two submits at once start one build", async ({ request }) => {
   const job = await readPhoto(request);
   const before = (await state()).dispatches.length;
+  await control({ slowWrites: 100 });
   const answers = await Promise.all([1, 2, 3].map(() => request.post(`/api/jobs/${job.id}/choices`, { data: CHOICES })));
   expect(answers.map((r) => r.status()).sort()).toEqual([200, 409, 409]);
   expect((await state()).dispatches.length).toBe(before + 1);

@@ -399,6 +399,14 @@ app.upload([{"name": "big.stl", "path": TMP / "big.stl"}])
 assert APP.files["big.stl"] == big and len(APP.parts) == 3
 (C.MULTIPART_OVER, C.PART_BYTES), APP.multipart = limits, False
 
+for url in ("", "http://shop.example"):  # not set, or an address that would send the secret in the open
+    os.environ["ENGINE_APP_URL"] = url
+    try:
+        C.App("0" * 36, secret="x")
+        raise AssertionError(f"ENGINE_APP_URL {url!r} was accepted")
+    except ValueError:
+        pass
+
 # 12. sizes, names, karats
 assert C.size_of({"size": RING}) == {"id_mm": 17.83}
 assert C.size_of({"size": {"kind": "ring", "system": "US", "value": "7"}}) == {"us": 7.0}

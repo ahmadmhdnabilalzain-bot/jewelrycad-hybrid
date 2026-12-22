@@ -18,7 +18,7 @@ export type Shop = {
 };
 
 export const state = async (): Promise<Shop> => (await fetch(`${FAKE_URL}/_state`)).json();
-export const control = (body: { reset?: boolean; fail?: Record<string, number>; pay?: string }) =>
+export const control = (body: { reset?: boolean; fail?: Record<string, number>; pay?: string; slowWrites?: number }) =>
   fetch(`${FAKE_URL}/_control`, { method: "POST", body: JSON.stringify(body) });
 export const lastRun = async () => (await state()).dispatches.at(-1)!.inputs.run_id;
 

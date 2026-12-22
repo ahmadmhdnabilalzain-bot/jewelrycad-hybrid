@@ -3,7 +3,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 
-const fresh = () => ({ dispatches: [], issues: [], alerts: [], mails: [], sessions: {}, idempotency: {}, stripeCreates: 0, fail: {}, blobWrites: [] });
+const fresh = () => ({ dispatches: [], issues: [], alerts: [], mails: [], sessions: {}, idempotency: {}, stripeCreates: 0, fail: {}, slowWrites: 0, blobWrites: [] });
 let state = fresh();
 const blobs = new Map(); // path → { data, etag, type }
 
@@ -92,9 +92,14 @@ createServer(async (req, res) => {
     const c = JSON.parse(body);
     if (c.reset) state = fresh();
     if (c.fail) state.fail = c.fail;
+    if (c.slowWrites !== undefined) state.slowWrites = c.slowWrites;
     if (c.pay) Object.assign(state.sessions[c.pay], { status: "complete", payment_status: "paid", url: null });
     answer = [200, {}];
-  } else answer = (services[req.headers["x-fake-host"]] ?? blob)(req, url, body);
+  } else {
+    // a write that takes a moment lets requests that arrive together all read the old record first
+    if (req.method === "PUT" && state.slowWrites) await new Promise((r) => setTimeout(r, state.slowWrites));
+    answer = (services[req.headers["x-fake-host"]] ?? blob)(req, url, body);
+  }
   const [status, data, headers = {}] = answer;
   const raw = Buffer.isBuffer(data) || typeof data === "string";
   res.writeHead(status, { ...(raw ? {} : { "content-type": "application/json" }), ...headers });
