@@ -198,6 +198,10 @@ def test_first_failing_step(tmp):
     no_sketch = job({'steps': [{'step': 'image_to_3d', 'status': 'failed', 'report': 'Tripo budget spent'}]})
     got = P.diagnose(row('a', glb=None), {'outcome': Outcome.ESCALATED}, no_sketch, tmp / 'none.log')
     assert got['failing_step'] == 'image_to_3d' and 'no cached 3D sketch' in got['cause']
+    went_on = job({'sketch': 'none: designed from the reading alone', 'steps': [
+        {'step': 'image_to_3d', 'status': 'failed', 'report': 'Tripo budget spent'},
+        {'step': 'quality', 'status': 'ok', 'verdict': 'fail', 'report': 'detail'}]})
+    assert P.first_failure(went_on)[0] == 'quality', 'a piece designed without a sketch fails for its own reason'
 
 
 def test_a_pending_judge_does_not_hide_the_defect(tmp):

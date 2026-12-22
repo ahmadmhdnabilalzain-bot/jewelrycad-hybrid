@@ -1880,6 +1880,19 @@ def step_cad_reference(mesh, spec, target_id, floor, photo=None):
                'notes': f.notes, 'canonicalise': {k: v for k, v in rep_c.items() if not isinstance(v, (list, dict))}}
 
 
+def designs_without_sketch(spec, target_id, karat, stone_type) -> bool:
+    """Whether the exact CAD has a builder for everything the reading names, so the piece can be designed from the
+    reading's own proportions when there is no 3D sketch. Asked before the sketch is made: a no costs nothing."""
+    I = module('cad.intent')
+    if I is None or spec is None or spec.piece.category != 'ring':
+        return False
+    try:
+        return not I.design_intent(spec, None, id_mm=target_id, karat=int(str(karat).rstrip('k')),
+                                   stone_type=stone_type).missing
+    except Exception:  # noqa: BLE001 - the designer cannot place it without a sketch
+        return False
+
+
 def step_cad_intent(spec, fit, target_id, karat, job_dir, replay=None, overrides=None, stone_type=None):
     """The design intent (cad.intent.design_intent), or a recorded one (development, like spec_key). Saved as
     cad/intent.json in the job. overrides: the photo-vs-CAD judge's corrections (always designed afresh)."""
@@ -2266,8 +2279,11 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             raise RuntimeError(f'full CAD failed (no mesh fallback): {report["cad_escalation"]}')
         mesh = None
         if not (cad and intent is not None and not glbs):  # a recorded intent needs no sketch: 0 credits
+            alone = cad and designs_without_sketch(spec, target_id, karat, stone_type)
             mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
-                             module_name='tripo_generate')
+                             required=not alone, module_name='tripo_generate')
+            if mesh is None:  # the sketch service is down or the credit cap is reached: no reason to fail this piece
+                report['sketch'] = 'none: designed from the reading alone'
         gems, stone_rows, bought, inlay_solids = [], [], [], []
         if non_ring and not cad:
             mesh, gems, stone_rows, bought, seat_settings = non_ring_geometry(steps, keep, mesh, spec, rec, stones,

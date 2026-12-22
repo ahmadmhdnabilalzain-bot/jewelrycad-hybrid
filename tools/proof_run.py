@@ -390,6 +390,8 @@ def first_failure(job_dir: Path) -> tuple[str, str] | None:
     if a0.get('status') == 'declined':
         return 'photo_gate', one_line(a0.get('requests'))
     for s in a0.get('steps', []):
+        if s.get('step') == 'image_to_3d' and a0.get('sketch'):
+            continue  # the piece was designed without a sketch: its want is not why it failed
         if s.get('status') == 'failed' or s.get('verdict') == 'fail':
             return s['step'], one_line(s.get('report'))
     if esc := a0.get('cad_escalation'):
