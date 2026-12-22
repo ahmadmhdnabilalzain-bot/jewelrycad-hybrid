@@ -1121,12 +1121,11 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                                      "od": rec.construction["halo_od"].value if "halo_od" in rec.construction else None,
                                      "beads_per_gap": 1, "z_table": round(z, 3)},
                                     None, _surface("halo_frame"), list(G["heads"]["head.halo"]["hidden"]), hdec,
-                                    covers=(["head.style"] if hs == "head.halo" else []) + bead_set(hg)))
+                                    covers=(["head.style"] if hs == "head.halo" else []) + bead_set(hg) + open_gallery(spec)))
             elements.append(Element("under_gallery", "gallery", "head.halo.gallery", "heads",
                                     {"frames": 2, "frame_t": float(np.mean(G["heads"]["head.halo"]["under_gallery"]["frame_t"])),
                                      "between_z": [round(r0 + bandinfo["tt"], 3), round(z - 0.6, 3)]},
-                                    None, _surface("shank"), ["open between the frames for light and weight"],
-                                    covers=open_gallery(spec)))
+                                    None, _surface("shank"), ["open between the frames for light and weight"]))
             joints.append(Joint("halo", sname, "weld", None, {"sink": 0.1}, "grammar.yaml joints.weld"))
             footprint = (2 * a + hW + 0.4, 2 * b + hW + 0.4)
             report.append({"element": "halo", "photo": f"{hg.count} x {hg.shape} {hg.setting} halo",
@@ -1217,10 +1216,10 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                                 {"stone": [L, W], "shape": g.shape, "count": g.count, "dome_radius": round(R_dome, 3),
                                  "claws": cl["claws"], "pitch_gap": 0.06, "girdle_above_finger": round(girdle, 3)},
                                 None, _surface("cluster"), list(cl["hidden"]), dec,
-                                covers=cluster_covers(spec, hs) + bead_set(g)))
+                                covers=cluster_covers(spec, hs) + bead_set(g) + open_gallery(spec)))
         elements.append(Element("cluster_gallery", "gallery", "head.cluster.gallery", "heads",
                                 {"rails": "under every row", "above_finger": 0.55, "wire": 0.8}, None, _surface("shank"),
-                                ["open basket under the cluster"], covers=open_gallery(spec)))
+                                ["open basket under the cluster"]))
         joints.append(Joint("cluster_gallery", "cluster", "weld", None, {"sink": 0.1}, "grammar.yaml joints.weld"))
         joints.append(Joint("shank", "cluster_gallery", "shoulder_blend",
                             round(math.degrees(math.atan2(ext_u / 2, r0 + bandinfo["tt"])), 1),
@@ -1312,9 +1311,11 @@ def is_full_round(spec, g) -> bool:
 
 
 def field_rows(count: int, d: float, w_band: float, arc_mm: float) -> int:
-    """A pave field on a band: the fewest rows side by side that hold the count over `arc_mm`, as many as the width
+    """A pave field on a band (one row when no arc is left for it): the fewest rows side by side that hold the count over `arc_mm`, as many as the width
     takes at most."""
     most = max(1, int((w_band - 2 * PAVE_WALL_MM + PAVE_ROW_GAP_MM) // (d + PAVE_ROW_GAP_MM)))
+    if arc_mm <= 0:
+        return 1
     return min(most, max(1, math.ceil(count * (d + PAVE_PITCH_ADD_MM) / arc_mm)))
 
 
@@ -2082,9 +2083,10 @@ def nest_in_eye(elements: list, head_stones: list, headinfo: dict, report: list)
 
 
 def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, karat: int = 18,
-                  overrides: dict | None = None) -> DesignIntent:
+                  overrides: dict | None = None, stone_type: str | None = None) -> DesignIntent:
     """The complete design intent of a ring from its reading and (optionally) the fit of its sketch. `overrides`:
-    the photo-vs-CAD judge's corrections (engine/cad/compare.py: layout, turns, arms, motifs, petals, petal_line)."""
+    the photo-vs-CAD judge's corrections (engine/cad/compare.py: layout, turns, arms, motifs, petals, petal_line).
+    stone_type: the ordered stone (engine/stone_policy.py): a fragile one changes its own claws, walls and setting."""
     import recommend as R
     if spec.piece.category != "ring":
         raise PlanGap(f"piece.category = {spec.piece.category}: the CAD library builds rings only")
@@ -2092,7 +2094,7 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     spec = reimagine(spec, filled)
     if id_mm is None and us_size is None:
         id_mm = fit.id_mm if fit is not None else 17.32
-    rec = R.recommend(spec, us_size=us_size, id_mm=id_mm, karat=karat)
+    rec = R.recommend(spec, us_size=us_size, id_mm=id_mm, karat=karat, stone_type=stone_type)
     id_mm = float(rec.size["id_mm"])
     main = spec.main_stone()
     c_mm = None
