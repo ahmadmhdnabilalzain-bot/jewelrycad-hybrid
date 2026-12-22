@@ -10,14 +10,14 @@ import trimesh
 from matplotlib.path import Path as Outline
 from scipy.interpolate import PchipInterpolator
 
-from bench.forms import Limb
+from bench.forms import Ball, Limb
 from bench.wires import _without_pinholes, blend, one_body, skin
 
 import frame
 from frame import PX_PER_MM, mm
 
 STEP = 0.05
-CELL_DEPTH = 0.28                       # champleve cell
+CELL_DEPTH = 0.25                       # champleve cell
 FILL_UNDER = 0.02                       # enamel is stoned just under the gold
 
 # ---- perch: middle line and size read on the photo (dia. about 3.3 mm), z = +1 by order
@@ -26,27 +26,38 @@ PERCH_LINE = [(505, 1716), (530, 1727), (580, 1743), (650, 1753), (730, 1759), (
               (1003, 1783), (1048, 1788)]
 LEFT_END = ((537, 1722), (-.92, -.39, 0.0))         # oblique plane: (pixel on it, outward direction)
 RIGHT_END = ((1001, 1783), (.72, .22, .66))         # the face that looks at the viewer
-STRIPES, STRIPE_W = 16, .36                         # 16 x (0.36 blue + 0.29 gold)
-BORE_R, BORE_DEPTH = PERCH_R - .55, .65             # wall 0.55
+STRIPES, STRIPE_W = 18, .28                         # walls stay >= 0.25 gold and about 0.25 enamel at the floor
+BORE_R, BORE_DEPTH = PERCH_R - .75, .65             # wall 0.75, 0.5 under an enamel cell
 HATCH_PITCH, HATCH_W, HATCH_DEPTH = .45, .2, .15
 
 # ---- legs and toes: (u, v, z, radius mm); toe z = None means "lying on the perch's front"
-LEGS = [[(712, 1500, .9, .85), (710, 1570, 1.5, .8), (704, 1625, 1.7, .66), (690, 1665, 1.9, .6), (676, 1688, 2.0, .72)],
-        [(838, 1500, .9, .85), (840, 1572, 1.5, .8), (841, 1628, 1.7, .66), (843, 1668, 1.9, .6), (846, 1692, 2.0, .72)]]
+LEGS = [[(714, 1500, .8, 1.35), (712, 1575, 1.25, 1.35), (708, 1618, 1.45, 1.25), (697, 1652, 1.75, .95), (680, 1686, 1.9, .9)],
+        [(836, 1500, .8, 1.35), (838, 1578, 1.25, 1.35), (840, 1620, 1.45, 1.25), (842, 1655, 1.75, .95), (846, 1690, 1.9, .9)]]
 FRONT_TOES = [[(674, 1684), (648, 1698), (640, 1720), (636, 1748), (632, 1772)],
               [(682, 1686), (706, 1698), (710, 1726), (704, 1756), (698, 1784)],
               [(838, 1690), (820, 1702), (810, 1726), (804, 1750), (801, 1772)],
               [(854, 1694), (874, 1707), (880, 1734), (881, 1764), (880, 1791)]]
-TOE_R = [.55, .5, .46, .36, .24]                    # knuckle to claw tip (tip 0.48 mm across)
+TOE_R = [.66, .56, .52, .4, .23]                    # knuckle to claw tip (tip 0.46 mm across)
+KNUCKLES = {1: .68, 2: .64, 3: .5}                  # joint: ball radius mm, proud of the toe so that it reads
 TOE_SUNK = .35                                      # share of a toe's radius that stands out of the perch's middle
 HIND_TOES = [(676, 1688), (846, 1692)]
 
-# ---- tail: outline read on the photo, a flat slab behind the perch
-TAIL = [(690, 1545), (815, 1545), (822, 1650), (820, 1760), (810, 1812), (790, 1840), (765, 1856), (730, 1857),
-        (702, 1845), (683, 1822), (672, 1780), (668, 1700), (674, 1620)]
-TAIL_Z, TAIL_T, TAIL_EDGE = (-2.2, -.55), 1.65, .3
-TAIL_STRIPES = [('enamel_green', 678, 688), ('enamel_red', 697, 716), ('enamel_green', 724, 740),
-                ('enamel_red', 748, 772), ('enamel_blue', 781, 808)]     # gaps 8-9 px = gold ridges >= 0.3 mm
+# ---- tail: outline read on the photo, a smoothly rounded slab behind the perch (feather cells are added by others)
+_TAIL_CORNERS = [(690, 1545), (815, 1545), (822, 1650), (820, 1760), (810, 1812), (790, 1842), (765, 1857),
+                 (730, 1858), (702, 1845), (683, 1822), (672, 1780), (668, 1700), (674, 1620)]
+
+
+def _rounded_outline(corners, times: int = 3) -> list:
+    """Corner cutting: the clicked outline as one smooth closed curve."""
+    p = np.asarray(corners, float)
+    for _ in range(times):
+        q = np.roll(p, -1, 0)
+        p = np.stack([.75 * p + .25 * q, .25 * p + .75 * q], 1).reshape(-1, 2)
+    return [(round(float(u), 1), round(float(v), 1)) for u, v in p]
+
+
+TAIL_OUTLINE_PX = _rounded_outline(_TAIL_CORNERS)
+TAIL_Z, TAIL_T, TAIL_EDGE = (-2.2, -.55), 1.65, .75  # front face at z = -0.55
 
 # ---- eye (cast), jump ring and pin (bought), pearl
 EYE_AT, EYE_R, EYE_WIRE, EYE_Z = (757, 1835), .8, .3, .5
@@ -73,9 +84,9 @@ def perch_front(u: float, v: float) -> float:
     return PERCH_Z + float(np.sqrt(max(PERCH_R ** 2 - d ** 2, 0.0)))
 
 
-def toe(points) -> Limb:
+def toe(points) -> list:
     xyz = [mm(u, v, perch_front(u, v) + r * TOE_SUNK) for (u, v), r in zip(points, TOE_R)]
-    return Limb(xyz, TOE_R)
+    return [Limb(xyz, TOE_R)] + [Ball(tuple(xyz[i]), (r, r, r)) for i, r in KNUCKLES.items()]
 
 
 def hind_toe(u: float, v: float) -> Limb:
@@ -136,7 +147,7 @@ def perch_fields(g: Grid):
     raw = g.field(rod, pad=.6)
     planes = [((g.points - mm(*px, z=PERCH_Z)) @ unit(n).astype(np.float32)) for px, n in (LEFT_END, RIGHT_END)]
     ends = np.maximum(*planes)
-    body = np.maximum(raw, ends)
+    body = (-blend(-raw, -ends, .3)).astype(np.float32)     # rounded rims: the oblique cuts leave no knife edge
     line = rod._line
     near = np.abs(raw) < .8
     p = g.points[near].astype(float)
@@ -165,7 +176,7 @@ def bore_field(g: Grid, raw):
 
 def tail_fields(g: Grid):
     """(rounded flat slab, its 2-D outline distance)."""
-    flat = outline_field(g.axes[0], g.axes[1], TAIL)[..., None].astype(np.float32)
+    flat = outline_field(g.axes[0], g.axes[1], TAIL_OUTLINE_PX)[..., None].astype(np.float32)
     z = g.points[..., 2]
     mid = sum(TAIL_Z) / 2
     a = flat + TAIL_EDGE
@@ -179,7 +190,10 @@ def feet_field(g: Grid):
     for points, toes in zip(LEGS, (FRONT_TOES[:2], FRONT_TOES[2:])):
         foot = g.field(leg(points))
         for t in toes:
-            foot = blend(foot, g.field(toe(t)), .12).astype(np.float32)
+            digit, *joints = [g.field(f) for f in toe(t)]
+            for j in joints:
+                digit = blend(digit, j, .05)
+            foot = blend(foot, digit, .1).astype(np.float32)
         out = np.minimum(out, foot)
     for u, v in HIND_TOES:
         out = blend(out, g.field(hind_toe(u, v)), .12).astype(np.float32)
@@ -203,20 +217,6 @@ def cells_mesh(g: Grid, field) -> trimesh.Trimesh:
     m = skin(pad, g.lo - g.step, g.step)
     keep = [b for b in m.split(only_watertight=False) if abs(b.volume) > .02]
     return trimesh.util.concatenate(keep)
-
-
-def tail_cells(g: Grid, slab, flat, others):
-    """(colour, field of cut, field of fill) for each lengthwise stripe on the tail's front."""
-    x = g.points[..., 0]
-    front = TAIL_Z[1] - g.points[..., 2]                         # depth under the front face
-    rim = np.broadcast_to(flat + .35, g.shape)
-    for colour, u0, u1 in TAIL_STRIPES:
-        x0, x1 = mm(u0, 0)[0], mm(u1, 0)[0]
-        stripe = np.maximum(x0 - x, x - x1)
-        walls = np.maximum.reduce([stripe, rim, .06 - others])
-        cut = np.maximum.reduce([walls, front - CELL_DEPTH, -front - .12])
-        fill = np.maximum.reduce([walls, front - CELL_DEPTH, FILL_UNDER - front])
-        yield colour, cut, fill
 
 
 def ring(centre, radius, wire, axis) -> trimesh.Trimesh:
@@ -257,7 +257,7 @@ def pearl(shaft) -> trimesh.Trimesh:
 
 
 def build() -> frame.Parts:
-    g = Grid(mm(488, 1875, -2.45), mm(1058, 1470, 3.6))
+    g = Grid(mm(488, 1875, -2.45), mm(1058, 1435, 3.8))
     rod, raw, stripe, ends = perch_fields(g)
     rod = np.maximum(rod, -bore_field(g, raw))
     feet, eye = feet_field(g), eye_field(g)
@@ -275,13 +275,6 @@ def build() -> frame.Parts:
     perch_fill = cell(raw, along, others, -FILL_UNDER)
     parts.cuts.append(cells_mesh(g, perch_cut))
     parts.fills.append(('enamel_blue', cells_mesh(g, perch_fill)))
-
-    tail_others = np.minimum.reduce([feet, eye, rod])
-    by_colour: dict[str, list] = {}
-    for colour, cut, fill in tail_cells(g, slab, flat, tail_others):
-        parts.cuts.append(cells_mesh(g, cut.astype(np.float32)))
-        by_colour.setdefault(colour, []).append(cells_mesh(g, fill.astype(np.float32)))
-    parts.fills += [(c, trimesh.util.concatenate(m)) for c, m in by_colour.items()]
 
     parts.findings, shaft = drop_findings()
     parts.fills.append(('pearl', pearl(shaft)))

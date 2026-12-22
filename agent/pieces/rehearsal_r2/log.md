@@ -30,3 +30,9 @@
   FIRST FULL RESULT ends here (minute 26). Elements graded per reader: 13, 13, 14.
 - min 26: what I did wrong: did not read skills/scales.md before feathers (it is about snakes; no tool lays raised enamel
   feathers on a sculpted skin): that is the root fix, bench/feathering.py.
+- min 30: root fixes in engine/pages with tests (feathering, enamel colour masks, pearls on bought pins); piece: rounded collar,
+  beak and brow, thicker legs with knuckled toes, finer perch stripes. Second build started.
+- min 37: second build failed at export: closing the STL pinches added 12.5 mm3 (764 pinch rods) on the raised feathers.
+- min 38: cause: bench.feathering filled overlapping leaves even-odd, so overlaps cancelled into slivers; fix: leaves layer, cells never meet (test added).
+- min 41: overlap fix alone left 475 pinches; stage test shows they come only from the feathering on the curved bird (>2 min search).
+- min 46: pinches fixed at the root (bench.feathering: overlaps layer, no offset-minus-body wall; 2 tests fail without it). 475 -> 5 pinches, export clean. Second build restarted.

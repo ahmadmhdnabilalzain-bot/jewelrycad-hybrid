@@ -29,7 +29,6 @@ import frame
 import hanging
 import perch
 
-PHOTO_SIZE = frame.PHOTO_SIZE
 CHAIN_MM = 1.0                  # the neck chain the top loop must take (not part of the order; trade's thin chain)
 
 
@@ -51,15 +50,15 @@ def build(photo: Path) -> Piece:
     mount, _ = body.mount()
     low, top, eyes = perch.build(), hanging.build(), body.eye_parts()
     bird = _cast([mount, *low.metal], [], 'bird')
-    masks = feathers.colour_masks(photo, [body.GOLD_OUTLINE, body.NECK_OUTLINE])
-    for name, back in feathers.back_leaves(PHOTO_SIZE, body.PEARL_OUTLINE).items():
-        masks[name] |= back
     cam = frame.camera()
-    bird, enamel = feathers.cut(bird, cam, masks, spare=body.cell_spares())
+    regions = [(body.NECK_OUTLINE, ()), (body.GOLD_OUTLINE, (body.PEARL_RIM, body.NECK_OUTLINE)),
+               (perch.TAIL_OUTLINE_PX, (body.GOLD_OUTLINE,))]
+    spare = [*body.cell_spares(), feathers.below(1655, -0.6)]
+    bird, enamel = feathers.cut(bird, cam, feathers.leaves(photo, regions), spare=spare)
     bird = _cast([bird], low.cuts, 'bird with perch cells')
     cartouche = _cast(top.metal, top.cuts, 'cartouche')
 
-    fills = [*enamel, *low.fills, *top.fills, *eyes.fills, *body.pearls(bird)]
+    fills = [*enamel, *low.fills, *top.fills, *eyes.fills, *body.pearls(bird, eyes.metal)]
     castings = [bird, cartouche, *eyes.metal]
     order = checklist.Order('pendant', '18k', 'yellow', bodies=len(castings), design='rehearsal_r2',
                             bail=checklist.Bail(tuple(float(q) for q in frame.mm(*hanging.LOOP_C)), 'Z', CHAIN_MM))

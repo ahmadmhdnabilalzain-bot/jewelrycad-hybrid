@@ -22,11 +22,13 @@ GOLD_OUTLINE = [(778, 1150), (870, 1140), (935, 1155), (975, 1205), (1010, 1240)
 PEARL_OUTLINE = [(704, 1200), (765, 1187), (829, 1188), (893, 1200), (956, 1237), (983, 1262), (1001, 1303),
                  (1003, 1362), (985, 1415), (956, 1462), (908, 1509), (861, 1548), (814, 1567), (770, 1564),
                  (728, 1538), (691, 1495), (659, 1431), (646, 1374), (643, 1309), (648, 1262), (670, 1225)]
-NECK_OUTLINE = [(781, 1022), (850, 1038), (931, 1050), (948, 1105), (990, 1200), (975, 1218), (905, 1192),
-                (840, 1186), (770, 1194), (700, 1222), (706, 1175), (752, 1140), (770, 1095)]
-HEAD_CENTRE, HEAD_HALF_PX = (862, 970), (88, 74)        # head pearl: half width, half height
+NECK_OUTLINE = [(781, 1024), (850, 1038), (930, 1050), (940, 1090), (956, 1140), (978, 1195), (950, 1208), (890, 1188),
+                (840, 1184), (780, 1190), (722, 1212), (706, 1190), (738, 1145), (764, 1095)]
+HEAD_CENTRE, HEAD_HALF_PX = (862, 976), (88, 74)        # head pearl: half width, half height
 HEAD_HALF_Z, HEAD_Z = 3.0, 0.6
-BEAK_AT, BEAK_R_PX = (851, 1003), 31
+# the beak: (u, v, z mm, radius mm) from the brow down to its point; the point turns back to the breast
+BEAK = [(852, 955, 2.6, 1.45), (851, 985, 3.6, 1.35), (851, 1010, 4.1, 1.1), (854, 1032, 3.9, 0.45)]
+BROWS = [[(815, 945, 2.7), (840, 925, 3.2), (875, 935, 3.0), (905, 975, 2.4)]]      # the pearl's own ridge
 EYES_PX = [(788, 976), (937, 1008)]
 RINGS_PX = [(632, 1223), (1027, 1263)]
 RING_OUTER, RING_WIRE = 2.6, 0.55
@@ -75,9 +77,10 @@ def body_pearl(grow: float = 0.0) -> Pillow:
 def _head_work(grow: float = 0.0) -> list:
     head = forms.Ball(tuple(mm(*HEAD_CENTRE, HEAD_Z)),
                       (length(HEAD_HALF_PX[0]) + grow, length(HEAD_HALF_PX[1]) + grow, HEAD_HALF_Z + grow))
-    beak = forms.Ball(tuple(mm(*BEAK_AT, HEAD_Z + 2.7)),
-                      (length(BEAK_R_PX) + grow, length(BEAK_R_PX) * 1.1 + grow, 1.2 + grow))
-    return [forms.Stroke(head), forms.Stroke(beak, blend=0.3)]
+    beak = forms.Limb([tuple(mm(u, v, z)) for u, v, z, _ in BEAK], [r + grow for *_, r in BEAK], side=(1, 0, 0))
+    ridges = [forms.Stroke(forms.Limb([tuple(mm(u, v, z)) for u, v, z in line], 0.55 + grow, side=(0, 0, 1)), blend=0.35)
+              for line in BROWS]
+    return [forms.Stroke(head), *ridges, forms.Stroke(beak, blend=0.15)]
 
 
 def _rod(a, b, d: float) -> forms.Stroke:
@@ -127,9 +130,11 @@ def _as_mesh(solid) -> trimesh.Trimesh:
     return seats.manifold_to_trimesh(solid)
 
 
-def pearls(metal: trimesh.Trimesh) -> list:
+def pearls(metal: trimesh.Trimesh, others=()) -> list:
     """(material, mesh) of the two pearls as they sit on their pegs: what the metal holds is drilled out of them."""
     gold = _as_manifold(metal)
+    for mesh in others:                                     # the eye cups are castings of their own
+        gold += _as_manifold(mesh)
     out = []
     for work in ([forms.Stroke(body_pearl())], _head_work()):
         pearl = _as_manifold(forms.mesh(work, STEP)) - gold
@@ -184,3 +189,6 @@ def cell_spares() -> list:
     seat = _as_manifold(forms.mesh([forms.Stroke(body_pearl(0.35))], STEP))
     spots = [_as_manifold(trimesh.creation.icosphere(2, 0.9).apply_translation(at)) for at in THIN_SPOTS]
     return [seat, *spots]
+
+
+PEARL_RIM = [(u + 9 * np.sign(u - 822), v + 9 * np.sign(v - 1370)) for u, v in PEARL_OUTLINE]   # no leaf hangs into the pearl

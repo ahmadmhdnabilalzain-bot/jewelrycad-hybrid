@@ -59,10 +59,35 @@ def _inset(outline: np.ndarray, by: float) -> np.ndarray | None:
     return None if scale.min() <= 0.15 else middle + (outline - middle) * scale
 
 
+def _shape(outline: np.ndarray) -> m3d.CrossSection:
+    return m3d.CrossSection([np.asarray(outline, float).tolist()], m3d.FillRule.NonZero)
+
+
+def _contours(shape: m3d.CrossSection) -> list[np.ndarray]:
+    """Contours that do not cross each other, as `prisms` (even-odd) needs them."""
+    return [np.asarray(c, float) for c in shape.to_polygons()]
+
+
+def layered(leaves, rim_px: float) -> tuple[m3d.CrossSection, dict]:
+    """(the ground all leaves cover, {material: its cells}). An earlier leaf lies over a later one: a cell is its
+    own leaf shrunk by the rim, less every earlier leaf grown by the rim, so no two cells ever meet."""
+    covered, cells = m3d.CrossSection(), {}
+    for name, outline in leaves:
+        inner = _inset(outline, rim_px)
+        if inner is not None:
+            cell = _shape(inner) - covered.offset(rim_px, m3d.JoinType.Round)
+            cells[name] = cells.get(name, m3d.CrossSection()) + m3d.CrossSection.compose(
+                [c for c in cell.decompose() if c.area() >= (2 * rim_px) ** 2])
+        else:
+            cells.setdefault(name, m3d.CrossSection())
+        covered = covered + _shape(outline)
+    return covered, cells
+
+
 def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth: float = 0.30, rim_mm: float = 0.16,
           spare=()) -> tuple[trimesh.Trimesh, list]:
     """(metal with the raised leaves and their cells, [(enamel material, fill mesh)]).
-    leaves: (material, outline in photo pixels). spare: manifolds where the skin is not touched at all."""
+    leaves: (material, outline in photo pixels), upper ones first: where two overlap, the earlier lies on top. spare: manifolds where the skin is not touched at all."""
     if not len(leaves):
         raise ValueError('feathering.chase: no leaves to lay')
     pad = lift + 1.0
@@ -78,10 +103,12 @@ def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth
     near, far = float(depth_along.min()) - 1.0, float(depth_along.max()) + 1.0
     body = repair.to_manifold(metal)
     keep_off = [s for s in spare]
-    whole = prisms([o for _, o in leaves], cam, near, far)
+    rim_px = rim_mm * cam.px_per_mm
+    covered, cells = layered(leaves, rim_px)
+    whole = prisms(_contours(covered), cam, near, far)
     for s in keep_off:
         whole = whole - s
-    full = body + ((offset(lift) - body) ^ whole)
+    full = body + (offset(lift) ^ whole)    # never (offset - body): its inner wall pinches on the old skin
 
     half = (depth + KEEP_MM) / 2
     thick = ndimage.distance_transform_edt(skin.field >= -half) * skin.step - half - lift - 3 * skin.step     # to over the leaf
@@ -89,13 +116,11 @@ def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth
     band = (offset(lift + 0.1) - offset(lift - depth)) ^ deep_enough
     for s in keep_off:
         band = band - s
-    rim_px = rim_mm * cam.px_per_mm
     fills, cut = [], full
-    for name in sorted({n for n, _ in leaves}):
-        inner = [q for q in (_inset(o, rim_px) for n, o in leaves if n == name) if q is not None]
-        if not inner:
+    for name, shape in sorted(cells.items()):
+        if shape.is_empty():
             raise ValueError(f'feathering.chase: a rim of {rim_mm} mm leaves no cell in any {name} leaf')
-        pockets = prisms(inner, cam, near, far) ^ band
+        pockets = prisms(_contours(shape), cam, near, far) ^ band
         fill = full ^ pockets
         cut = cut - pockets
         if not fill.is_empty():

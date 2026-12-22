@@ -6,6 +6,7 @@ import pytest
 import repair
 import trimesh
 
+import export
 from bench import feathering
 from bench.camera import facing
 
@@ -41,3 +42,20 @@ def test_holes_and_bad_input_are_refused():
     with pytest.raises(ValueError, match='no leaves'):
         feathering.chase(block(), CAM, [])
     assert np.ptp(feathering.leaf((0, 0), (10, 20)), 0) == pytest.approx((10, 20))
+
+
+def test_overlapping_leaves_lie_in_layers_without_pinches():
+    leaves = [('enamel_green', q) for q in feathering.rows(REGION, size_px=(24, 36), pitch_px=(22, 24))]
+    covered, cells = feathering.layered(leaves, rim_px=3)
+    assert covered.area() > 0.9 * 100 * 100                       # overlaps add up, they do not cancel out
+    metal, fills = feathering.chase(block(), CAM, leaves, rim_mm=.15)
+    assert not len(export.pinch_edges(metal))
+    solids = [repair.to_manifold(f) for _, f in fills]
+    assert all((a ^ b).volume() < 1e-3 for i, a in enumerate(solids) for b in solids[i + 1:])
+
+
+def test_a_curved_skin_takes_the_rows_without_pinches():
+    ball = trimesh.creation.icosphere(subdivisions=5, radius=4)
+    leaves = [('enamel_green', q) for q in feathering.rows(REGION, size_px=(24, 36), pitch_px=(22, 24))]
+    metal, _ = feathering.chase(ball, CAM, leaves, rim_mm=.12)
+    assert not len(export.pinch_edges(metal))
