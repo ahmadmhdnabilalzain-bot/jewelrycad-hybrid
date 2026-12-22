@@ -1,48 +1,51 @@
-# Web app secrets and settings
+# Web app settings
 
-Secrets live only in Vercel (project → Settings → Environment Variables) and GitHub (repo → Settings →
-Secrets and variables → Actions). **Never commit them.** `web/.env*` is git-ignored.
+Secrets live only in Vercel (project → Settings → Environment Variables) and GitHub (repo → Settings → Secrets and
+variables → Actions). **Never commit them.** `web/.env*` is git-ignored. `/api/health` names what is missing, never a
+value, and answers 503 until the setup is complete.
 
-## Secrets (the founder pastes these)
+## Needed for real orders
 
-| Name | Where | What it is | How to get it |
-|---|---|---|---|
-| `GITHUB_TOKEN` | Vercel | Fine-grained token that starts the engine job and reads its result files | github.com → Settings → Developer settings → Fine-grained tokens → *Generate*: Repository access **Only `jewelrycad-hybrid`**; permissions **Actions: Read and write**, **Contents: Read-only**, **Issues: Read and write** (factory casting reports open a `field-report` issue); expiry 1 year |
-| `STRIPE_SECRET_KEY` | Vercel | Stripe **test** key, `sk_test_…` (live keys are refused by the app on purpose) | dashboard.stripe.com → toggle **Test mode** → Developers → API keys → Secret key |
-| `BLOB_READ_WRITE_TOKEN` | Vercel | Storage for photos, renders and files | Set automatically when a Blob store is connected (step 2 below); nothing to paste |
-| `ENGINE_CALLBACK_SECRET` | Vercel **and** GitHub Actions secrets | Shared password the engine job uses to report back | Any long random string (at least 32 characters); paste the **same** value in both places |
+| Name | Where | What it is |
+|---|---|---|
+| `BLOB_READ_WRITE_TOKEN` | Vercel | Private storage for photos, renders, files and orders. Set by connecting a **private** Blob store |
+| `ENGINE_CALLBACK_SECRET` | Vercel **and** GitHub Actions secrets | The password between the app and the engine: a long random string (32 characters or more), the same in both places |
+| `ENGINE_APP_URL` | GitHub Actions **variable** (not a secret) | The app's address, e.g. `https://example.com`. The engine only ever talks to this address |
+| `GITHUB_TOKEN` | Vercel | Fine-grained token for only this repository, with **Actions: read and write** (starts the engine) and **Issues: read and write** (alerts). It needs no access to contents |
+| `STRIPE_SECRET_KEY` | Vercel | Stripe **test** key, `sk_test_…` (the app refuses live keys on purpose) |
+| `STRIPE_WEBHOOK_SECRET` | Vercel | Signing secret, `whsec_…`, of a Stripe webhook to `https://<app>/api/stripe/webhook` with the events `checkout.session.completed` and `checkout.session.async_payment_succeeded` |
+| `PUBLIC_APP_URL` | Vercel | The app's public address, used in Stripe's return links and in emails. Default: Vercel's production address |
 
-## Settings (optional, with defaults)
+The engine also needs `ANTHROPIC_API_KEY` and `TRIPO_API_KEY` as GitHub Actions secrets.
+
+## Recommended
+
+| Name | Where | What it is |
+|---|---|---|
+| `ALERT_WEBHOOK_URL` | Vercel | Gets a short JSON message (`text`, `kind`, `reference`) when an order needs a person, e.g. a Slack incoming webhook. GitHub issues are opened as well |
+| `SUPPORT_EMAIL` | Vercel | Shown with the order number on the payment and files pages, and in emails |
+| `RESEND_API_KEY`, `MAIL_FROM` | Vercel | Email through Resend. With both set, the customer may leave an address and gets three messages: the link, "ready", and the files. Without them the app does not ask |
+
+## Optional
 
 | Name | Default | Meaning |
 |---|---|---|
-| `ENGINE_MODE` | `github` if `GITHUB_TOKEN` is set, else `mock` | `mock` runs the built-in test engine (no real designs) |
-| `GITHUB_REPO` | `ahmadmhdnabilalzain-bot/jewelrycad-hybrid` | Where `engine.yml` lives |
-| `ENGINE_WORKFLOW` | `engine.yml` | Workflow file name |
-| `ENGINE_REF` | `main` | Branch the job runs from |
-| `PUBLIC_APP_URL` | Vercel production URL | Address the engine calls back to. Set it if you use a custom domain |
-| `ALLOW_MOCK_PAYMENTS` | off | `1` = a test "pay" button without Stripe. Dev and tests only; never in production |
-| `MOCK_SPEED` | `1` | Mock engine speed factor (tests use `0.15`) |
+| `ENGINE_MODE` | `github` if `GITHUB_TOKEN` is set, else `mock` | `mock` is the built-in test engine. It makes no real designs, so Stripe is off with it |
+| `ENGINE_MAX_SECONDS` | `2700` | No new build attempt starts after this many seconds |
+| `MAX_DESIGNS_PER_CLIENT_PER_DAY` | `10` | Designs one visitor (IP address) may start in a day |
+| `MAX_REPORTS_PER_CLIENT_PER_DAY` | `10` | Casting reports one visitor may send in a day |
+| `MAX_RUNS_PER_DAY`, `MAX_BUILDS_PER_DAY` | `200`, `40` | Engine runs, and builds, for all visitors together: the most a day can cost |
+| `GITHUB_REPO`, `ENGINE_WORKFLOW`, `ENGINE_REF` | this repository, `engine.yml`, `main` | What the app starts |
+| `ALLOW_MOCK_PAYMENTS` | off | `1` = a pay button without Stripe. Development and tests only |
+| `MOCK_SPEED` | `1` | Speed of the test engine (the tests use `0.15`) |
 
-## One-time deployment (about 5 minutes, only pasting)
+## First deployment
 
-1. **Create the project:** open <https://vercel.com/new>, import `ahmadmhdnabilalzain-bot/jewelrycad-hybrid`,
-   set **Root Directory** to `web`, and click **Deploy**. Framework, install and build commands come from
-   `web/vercel.json`.
-2. **Storage:** in the project, open **Storage → Create → Blob**, choose **Private** access, and connect it to
-   the project (all environments). This adds `BLOB_READ_WRITE_TOKEN`. From here the app works end to end with the test engine (Vercel's
-   disk is read-only, so storage is required).
-3. **Secrets:** in **Settings → Environment Variables**, paste `GITHUB_TOKEN`, `STRIPE_SECRET_KEY` and
-   `ENGINE_CALLBACK_SECRET` (Production and Preview).
-4. **Engine secret:** in GitHub, **Settings → Secrets and variables → Actions → New repository secret**:
-   `ENGINE_CALLBACK_SECRET`, the same value as in step 3.
-5. **Redeploy** (Deployments → ⋯ → Redeploy). Check `https://<your-app>/api/health`: it should say
-   `"engine":"github","payments":"stripe","storage":"blob"`.
+1. **Project:** <https://vercel.com/new>, import the repository, **Root Directory** `web`, **Deploy**.
+2. **Storage:** Storage → Create → Blob, access **Private**, connect it to the project.
+3. **Vercel:** add the settings above. **GitHub:** add the secrets, and the variable `ENGINE_APP_URL`.
+4. **Stripe** (test mode): Developers → Webhooks → add the endpoint and the two events, and copy its signing secret.
+5. **Redeploy**, then open `https://<app>/api/health`: `"ok": true, "engine": "github", "payments": "stripe", "storage": "blob"`.
 
-Notes:
-- Until `engine.yml` is merged, keep `ENGINE_MODE=mock` in Vercel, or the app tries to start a workflow that does
-  not exist yet.
-- Preview deployments sit behind Vercel's login (Deployment Protection), so the engine cannot call back to
-  them. Run real engine jobs against the production URL, or add a Protection Bypass for Automation.
-- Payment is confirmed when the customer returns from Stripe Checkout (the app asks Stripe directly), so no
-  webhook is needed for test mode.
+Preview deployments sit behind Vercel's login, so neither the engine nor Stripe can reach them. Use the production address
+for real runs, or set a Protection Bypass for Automation.
