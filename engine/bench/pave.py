@@ -400,6 +400,14 @@ def _bed(skin: _Skin, fields) -> _Bed:
     return bed.keep(~under)
 
 
+def _over_outline(skin: _Skin, bed: _Bed) -> list[dict]:
+    """Clicked stones that do not keep EDGE_MM to the outline where they were clicked. They are pushed inwards, and the stones
+    behind them may lose their place for it: [{at, size, over_mm}]."""
+    over = bed.d / 2 + EDGE_MM - skin.edge(bed.p)[0]
+    return [{'at': bed.p[k].round(2).tolist(), 'size': float(bed.d[k]), 'over_mm': round(float(over[k]), 2)}
+            for k in np.flatnonzero(bed.seen & (over > .05))]
+
+
 def _gaps(p, n, d, i, j) -> tuple[np.ndarray, np.ndarray]:
     """Girdle to girdle along the line between two stones, each tilted with the skin: (mm, unit vector from i to j)."""
     c = p[j] - p[i]
@@ -961,6 +969,7 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     fields = list(fields)
     skin = _Skin(clay, fields, free, mirror)
     first = _bed(skin, fields)
+    hanging = _over_outline(skin, first)
     bed = _thin_out(skin, first, fields)
     no_room = first.home[cKDTree(bed.home).query(first.home)[0] > 1e-6] if len(bed) else first.home
     bed, thin = _keep_off_thin(skin, bed, fields)
@@ -990,6 +999,7 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
                            material=str(m)) for p, n, d, m in zip(laid.p, laid.n, laid.d, laid.material)]
     gaps = _girdle_gaps(laid)
     report = {'stones': len(stones), 'laid_as_seen': laid_first, 'left_out_no_room': no_room.round(2).tolist(),
+              'clicked_over_the_outline': hanging,
               'left_out_unheld': left_out, 'left_out_thin': [c for c in thin if not c['now']],
               'smaller_for_metal': [c for c in thin + thin_fillers if c['now']],
               'sizes': {float(k): int(v) for k, v in zip(*np.unique(laid.d, return_counts=True))},
