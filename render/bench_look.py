@@ -19,31 +19,21 @@ LAMP = 0.6
 TENT = [(-1.0, .30), (-.25, .50), (.10, .74), (.55, .95), (1.0, .86)]   # a light tent, floor to top: how white it is by height
 FLAGS = [((-.75, -.45, .48), 9), ((.85, -.2, .5), 7), ((.1, .75, .65), 8)]     # dark cards in it: (towards, half width deg)
 FLAG, FLAG_EDGE_DEG = .15, 9
-PAINT = 'paint'
 SHADE, SUN = 0.12, 2.2                                     # light in the shadows and of the low lamp
 
 
-def material(inputs, painted=False):
+def material(inputs):
     m = bpy.data.materials.new('look')
     m.use_nodes = True
     b = m.node_tree.nodes['Principled BSDF']
     for k, v in inputs.items():
         b.inputs[k].default_value = v
-    if painted:                                            # its own colour at every vertex, smooth from one to the next
-        paint = m.node_tree.nodes.new('ShaderNodeVertexColor')
-        paint.layer_name = PAINT
-        m.node_tree.links.new(paint.outputs['Color'], b.inputs['Base Color'])
     return m
 
 
 def load(path, mat, smooth):
-    if path.endswith('.ply'):
-        bpy.ops.wm.ply_import(filepath=path, import_colors='SRGB')
-    else:
-        bpy.ops.wm.stl_import(filepath=path)
+    bpy.ops.wm.stl_import(filepath=path)
     o = bpy.context.selected_objects[0]
-    for layer in o.data.color_attributes:
-        layer.name = PAINT
     o.data.materials.append(mat)
     if smooth:
         bpy.context.view_layer.objects.active = o
@@ -127,14 +117,17 @@ def aim(sun, cam, light):
     sun.matrix_world = (cam.matrix_world.to_3x3() @ to_lamp).to_track_quat('Z', 'Y').to_matrix().to_4x4()
 
 
-def photo_camera(obj, c):
-    """The fitted pinhole camera (engine/bench/camera.py), pixel for pixel."""
+def photo_camera(obj, c, lens=None):
+    """The fitted pinhole camera (engine/bench/camera.py), pixel for pixel, or with the photo's lens (engine/bench/lens.py)."""
     data, side = obj.data, max(c['width'], c['height'])
     data.type, data.sensor_width, data.clip_end = 'PERSP', 36, 1e4
     data.lens = c['focal'] * 36 / side
     data.shift_x, data.shift_y = (c['width'] / 2 - c['cx']) / side, (c['cy'] - c['height'] / 2) / side
     rows = [Vector(r) for r in c['rot']]
     obj.matrix_world = Matrix.Translation(rows[2] * c['dist']) @ Matrix(rows).transposed().to_4x4()
+    if lens:                                               # Blender takes `lens` as mm and the scene as metres
+        data.dof.use_dof, data.dof.focus_distance = True, lens['focus_mm']
+        data.dof.aperture_fstop = data.lens / 1000 / lens['aperture_mm']
 
 
 def free_camera(obj, view, bounds):
@@ -146,6 +139,7 @@ def free_camera(obj, view, bounds):
     corners = [Vector((a, b, c)) for a in (lo.x, hi.x) for b in (lo.y, hi.y) for c in (lo.z, hi.z)]
     spans = [[c.dot(a) for c in corners] for a in (x, y)]
     obj.data.type, obj.data.shift_x, obj.data.shift_y = 'ORTHO', 0, 0
+    obj.data.dof.use_dof = False                           # the lens is the photo's: no other view has it
     obj.data.ortho_scale = 1.06 * max(max(s) - min(s) for s in spans)
     mid = sum((a * (max(s) + min(s)) / 2 for a, s in zip((x, y), spans)), Vector())
     obj.matrix_world = Matrix.Translation(mid + z * 500) @ Matrix((x, y, z)).transposed().to_4x4()
@@ -157,7 +151,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     for body in job['bodies']:                             # {'stl', 'smooth', 'material': Principled BSDF inputs}
-        load(body['stl'], material(body['material'], body.get('painted', False)), body['smooth'])
+        load(body['stl'], material(body['material']), body['smooth'])
     light = job.get('light')
     if light:
         sun = low_sun(sc, light)
@@ -174,7 +168,7 @@ def main():
         sc.render.resolution_x = round(c['width'] * k) if v == 'photo' else size
         sc.render.resolution_y = round(c['height'] * k) if v == 'photo' else size
         if v == 'photo':
-            photo_camera(cam, c)
+            photo_camera(cam, c, job.get('lens'))
         else:
             cam.data.clip_end = 1e4
             free_camera(cam, v, job['bounds'])

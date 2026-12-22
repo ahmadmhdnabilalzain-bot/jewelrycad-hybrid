@@ -4,6 +4,7 @@
     views = render(metal, gems, cam, out_dir)          # {'photo': png, 'top': png, 'side': png, 'back': png, ...}
     sheet(photo, views).save('sheet.png')              # photo | build | free views
     raking(metal, cam, out_dir)                        # relief under a low light: is it as deep as the photo's?
+    fit_lens(photo, piece, out_dir)                    # the photo's depth of field (bench.lens), for `lens=`
 
 The free views show what the photo cannot: a wire that floats, a scroll sunk into the band, a joint that is not one.
 Blender draws them (found as engine/render.py finds it). These are working pictures; customer pictures come from render.py.
@@ -13,6 +14,7 @@ from __future__ import annotations
 import json
 import subprocess
 import tempfile
+from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +22,7 @@ import trimesh
 from PIL import Image, ImageDraw
 
 from . import finish
+from .lens import Fit, Lens, fit, work_scale
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'render' / 'bench_look.py'
 RAKING_DEG = 15              # a wall's shadow is then 3.7 times as wide as the wall is high
@@ -80,14 +83,14 @@ def gems(stones) -> list[trimesh.Trimesh]:
 
 
 def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', views=VIEWS, size: int = 900,
-           samples: int = 24, extras=(), light: dict | None = None, box=None, room: str = 'studio') -> dict[str, Path]:
+           samples: int = 24, extras=(), light: dict | None = None, box=None, room: str = 'studio',
+           lens: Lens | None = None) -> dict[str, Path]:
     """gems: trimeshes in place (`gems`). extras: more bodies in place, (name for finish.material, trimesh): bought parts,
-    enamel, plated areas. A mesh with vertex colours (sRGB) is drawn in them, with the other properties of its material:
-    enamel that runs from tone to tone, patina that fades out. light: see `raking`. box: (lo, hi) corners in mm that the
-    free views show instead of the whole piece. room: what the metal mirrors, 'studio' (dark and light, shows every bump) or
-    'tent' (white all round, as in most shop photos): take the photo's kind for the picture a judge holds beside it. Raises
-    with Blender's own words when it
-    fails."""
+    enamel, plated areas. light: see `raking`. box: (lo, hi) corners in mm that the free views show instead of the whole
+    piece. room: what the metal mirrors, 'studio' (dark and light, shows every bump) or 'tent' (white all round, as in most
+    shop photos): take the photo's kind for the picture a judge holds beside it. lens: the photo's own (`fit_lens`), for the
+    'photo' view alone; the free views are always sharp, and without it so is every view. Raises with Blender's own words when
+    it fails."""
     if room not in ROOMS:
         raise ValueError(f'room {room!r}: one of {ROOMS}')
     from render import SCENE_SCRIPT, find_blender
@@ -102,19 +105,17 @@ def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', v
                 + [(n, m, True) for n, m in extras]:
             by_look.setdefault((name, smooth), []).append(mesh)
         bodies = []
-        for (name, smooth), meshes in by_look.items():
-            for painted in (False, True):                                      # a mesh with a colour at every vertex keeps it
-                some = [m for m in meshes if (m.visual.kind == 'vertex') == painted]
-                if some:
-                    path = f"{tmp}/{len(bodies)}.{'ply' if painted else 'stl'}"
-                    trimesh.util.concatenate(some).export(path)
-                    bodies.append({'stl': path, 'smooth': smooth, 'painted': painted, 'material': finish.material(name)})
+        for i, ((name, smooth), meshes) in enumerate(by_look.items()):
+            trimesh.util.concatenate(meshes).export(f'{tmp}/{i}.stl')
+            bodies.append({'stl': f'{tmp}/{i}.stl', 'smooth': smooth, 'material': finish.material(name)})
         if light:                                                              # a mirror shows the room, not its relief
             for body in bodies:
                 body['material'] = body['material'] | {'Roughness': MATT}
         bounds = np.array([box] if box is not None else [m.bounds for m in (metal, *(m for _, m in extras))], float)
         job = {'bodies': bodies, 'camera': cam.to_dict(), 'views': list(views), 'size': size, 'samples': samples,
                'light': light, 'room': room, 'out': str(out_dir), 'bounds': [bounds[:, 0].min(0).tolist(), bounds[:, 1].max(0).tolist()]}
+        if lens:
+            job['lens'] = asdict(lens)
         Path(f'{tmp}/look.json').write_text(json.dumps(job), encoding='utf-8')
         args = [str(SCRIPT) if a == str(SCENE_SCRIPT) else a for a in cmd]
         r = subprocess.run([*args, f'{tmp}/look.json'], capture_output=True, text=True, timeout=TIMEOUT_S, check=False)
@@ -139,9 +140,8 @@ def matt(piece, out_dir, size: int = 900) -> dict[str, Path]:
     mirror makes of it. Stones and bought parts are drawn too."""
     from .piece import as_photographed
     p, made = as_photographed(piece.shown()), {}
-    bare = trimesh.Trimesh(p.metal.vertices, p.metal.faces, process=False)      # no painted patina: it would pass for depth
     for name, clock in MATT_LIGHTS.items():
-        shot = render(bare, gems(p.stones), p.camera, Path(out_dir) / name, p.order.colour, views=('photo',), size=size,
+        shot = render(p.metal, gems(p.stones), p.camera, Path(out_dir) / name, p.order.colour, views=('photo',), size=size,
                       extras=[*p.fills, *((p.order.colour, f) for _, f in p.findings)],
                       light={'clock': clock, 'above_deg': RAKING_DEG})
         made[name] = shot['photo']
@@ -186,20 +186,31 @@ def photo_room(photo) -> str:
     return 'tent' if (brightest < DARK).mean() < TENT_DARK_SHARE else 'studio'
 
 
-def beside_photo(photo, piece, out_dir, views=VIEWS, size: int = 900) -> tuple[Image.Image, dict]:
+def _draw(p, views, out_dir, size: int, room: str = 'studio', lens: Lens | None = None) -> dict[str, Path]:
+    """The piece as it is given, with its stones, fills, plated areas and bought parts."""
+    if not views:
+        return {}
+    plain, plated = finish.areas(p.metal, p.plated)
+    return render(plain, gems(p.stones), p.camera, out_dir, p.order.colour, views=views, size=size,
+                  extras=[*plated, *p.fills, *((p.order.colour, f) for _, f in p.findings)], room=room, lens=lens)
+
+
+def fit_lens(photo, piece, out_dir) -> Fit:
+    """The lens of the photo (bench.lens), read against the bench's own sharp picture, which goes to out_dir. Raises
+    lens.NoLens when the photo has no blur that grows with depth."""
+    from .piece import as_photographed
+    p = as_photographed(piece.shown())
+    cam = p.camera
+    sharp = _draw(p, ('photo',), out_dir, round(max(cam.width, cam.height) * work_scale(cam)), photo_room(photo))['photo']
+    return fit(photo, sharp, cam, [p.metal, *(m for _, m in (*p.fills, *p.findings))], gems(p.stones))
+
+
+def beside_photo(photo, piece, out_dir, views=VIEWS, size: int = 900, lens: Lens | None = None) -> tuple[Image.Image, dict]:
     """The side-by-side sheet of a finished piece (bench.piece.Piece) and its pictures by name. First the piece as it lies
-    in the photo and in its kind of light, then the delivered metal from the free views; bought parts are drawn, they are
-    part of the piece."""
+    in the photo and in its kind of light, through `lens` when the photo's was fitted (`fit_lens`), then the delivered metal
+    from the free views, always sharp; bought parts are drawn, they are part of the piece."""
     from .piece import as_photographed
     piece = piece.shown()
-    colour, out_dir = piece.order.colour, Path(out_dir)
-
-    def draw(p, which, room='studio'):
-        if not which:
-            return {}
-        plain, plated = finish.areas(p.metal, p.plated)
-        return render(plain, gems(p.stones), p.camera, out_dir, colour, views=which, size=size,
-                      extras=[*plated, *p.fills, *((colour, f) for _, f in p.findings)], room=room)
-    made = draw(as_photographed(piece), [v for v in views if v == 'photo'], photo_room(photo))
-    made |= draw(piece, [v for v in views if v != 'photo'])
+    made = _draw(as_photographed(piece), [v for v in views if v == 'photo'], out_dir, size, photo_room(photo), lens)
+    made |= _draw(piece, [v for v in views if v != 'photo'], out_dir, size)
     return sheet(photo, made), made

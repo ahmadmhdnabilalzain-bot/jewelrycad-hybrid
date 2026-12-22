@@ -2,10 +2,13 @@
 pieces can be compared. Readers grade elements; the rule says yes or no.
 
     pack(photo, piece, folder)      # the pictures A, B, C and the text for a fresh reader
+    pack(.., fit_lens=True)         # the same, A drawn through the photo's own lens
     tally([answers])                # the rule over the readings
 """
 from __future__ import annotations
 
+import json
+import sys
 from functools import cache
 from pathlib import Path
 
@@ -90,12 +93,25 @@ def _row(pictures: list[Image.Image], side: int) -> Image.Image:
     return out
 
 
-def pack(photo, piece, out_dir, size: int = 1000) -> str:
-    """Writes A.jpg, B.jpg and C.jpg into out_dir and returns the text to give, word for word, to each fresh reader."""
+def _photo_lens(photo, piece, out: Path):
+    """The photo's lens, for the maker: said on stderr and kept in lens.json, never in the reader's text."""
+    from . import look
+    found = look.fit_lens(photo, piece, out / 'views' / 'sharp')
+    print(found, file=sys.stderr)
+    (out / 'lens.json').write_text(json.dumps(found.to_dict(), indent=1), encoding='utf-8')
+    return found.lens
+
+
+def pack(photo, piece, out_dir, size: int = 1000, fit_lens: bool = False) -> str:
+    """Writes A.jpg, B.jpg and C.jpg into out_dir and returns the text to give, word for word, to each fresh reader.
+    fit_lens: the photo is soft with depth; draw the build in A through the photo's own lens (bench.lens). There is no lens to
+    hand in: it is fitted here or refused (lens.NoLens). B and C stay sharp, so that no blur hides melted relief."""
     from . import look
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    made = look.beside_photo(photo, piece, out / 'views', size=size)[1] | look.matt(piece, out / 'views', size=size)
+    (out / 'lens.json').unlink(missing_ok=True)
+    lens = _photo_lens(photo, piece, out) if fit_lens else None
+    made = look.beside_photo(photo, piece, out / 'views', size=size, lens=lens)[1] | look.matt(piece, out / 'views', size=size)
     shot = photo if isinstance(photo, Image.Image) else Image.open(photo)
     box = _crop(shot)
 
@@ -118,6 +134,4 @@ def elements_schema() -> dict:
 
 
 if __name__ == '__main__':          # python -m bench.judging answer_1.txt answer_2.txt ..
-    import json
-    import sys
     print(json.dumps(tally([Path(p).read_text(encoding='utf-8') for p in sys.argv[1:]]), indent=1))
