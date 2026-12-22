@@ -11,3 +11,6 @@
 - m16 judge reading 1 (three fresh readers on judge2): 0 of 3. All: crocodile WRONG, scarab WRONG; WEAK: sun discs read as rings, cartouche and bar thin, knob ends pointed, foot without its lengthwise crease
 - m16 guess: relief.Level with a round edge does not make a dished disc (flat floor, reads as a ring); cut ellipsoids after `laid` instead
 - m21 FIRST FULL RESULT. std 97.1 g, light 45.9 g, both NOT castable; readers 0 of 3 (judge2). Failing: ring.size +0.11 mm, band.closed, band.width, detail p95; light also a loose crumb. Sign-off takes 315 to 330 s per variant with two at once
+- m29 judge round 2 (judge3): no reading passes; each has exactly one main WRONG (scarab drawn as two striped ovals), no other WRONG
+- m29 root fix: dished hollows are now `bench.relief.dished` with a test; METHOD says to run render/setup.sh before the first look
+- m35 judge round 3 (judge4): beetle and zigzag WRONG in two or more readings. Cause: a sunk sign with a bright floor shows only its edges; the photo's cuts carry brown patina. Fix: every sign a solid Level with `recess` antiqued

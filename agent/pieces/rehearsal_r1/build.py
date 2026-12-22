@@ -16,6 +16,7 @@ import numpy as np
 import trimesh
 from scipy.interpolate import PchipInterpolator, splev, splprep
 from shapely.geometry import LineString
+from shapely.ops import unary_union
 
 import seats
 from bench import camera, relief
@@ -29,7 +30,7 @@ BORE_MM = 18.14                       # US 8
 # ---------------------------------------------------------------- the reading of the photo
 
 PIVOT_Y_PX = 378                      # the pivot axis (middle of the knob ends)
-FOOT_INNER_Y_PX = 777                 # inner edge of the foot at its lowest: the finger hole is cut just into it
+FOOT_INNER_Y_PX = 788                 # lowest point of the finger hole: 0.25 mm below the foot's inner edge, so it is cut
 MIDDLE_X_PX = 648
 BOX_X_PX = (439, 867)                 # the bezel's two ends
 BOX_WIDE_PX, BOX_HIGH_PX = 240, 170   # section of the box lying flat (seen turned: 165 px of top, 125 px of front)
@@ -49,8 +50,9 @@ WRAP_END_PX = ((405, 757), (866, 787))   # where each wire wrapping ends above t
 WIRE_PITCH_MM, WIRE_DEEP_MM = 0.62, 0.30
 CREASE_MM, CREASE_AT_DEG = 0.35, 290  # the foot's lengthwise groove
 # knob ends, from the shank to the tip: (x, y, d) px
-KNOB_PX = [(391, 436, 74), (397, 405, 80), (401, 375, 80), (404, 346, 74)]
-KNOB_RIGHT_PX = [(904, 440, 76), (902, 408, 81), (899, 379, 81), (895, 348, 76)]
+KNOB_PX = [(390, 436, 70), (395, 405, 86), (399, 376, 88), (403, 346, 76)]
+KNOB_RIGHT_PX = [(905, 440, 72), (904, 408, 87), (901, 379, 89), (896, 348, 78)]
+KNOB_PLAY_MM = 0.15                   # beside the bezel: two castings, fitted on their pins
 
 PIN_MM, PIN_BORE_MM, PIN_DEPTH_MM = 1.2, 1.3, 2.6
 
@@ -123,60 +125,68 @@ def _ribbon(name, line_px, width_px, height, to):
     return relief.Level(name, to(list(outline)), height, edge=0.05, foot=0.08)
 
 
-SCARAB_BODY_PX = [(612, 343), (618, 334), (632, 329), (650, 329), (666, 334), (667, 346), (662, 357), (648, 362),
-                  (632, 360), (618, 353)]
-SCARAB_HEAD_PX = [(672, 332), (680, 327), (690, 328), (698, 337), (699, 350), (694, 362), (684, 367), (674, 361),
-                  (670, 348)]
-JAR_PX = [(754, 289), (782, 288), (781, 294), (768, 297), (756, 310), (746, 318), (738, 330), (737, 348), (740, 364),
-          (750, 368), (758, 375), (752, 378), (734, 372), (728, 362), (727, 334), (731, 318), (742, 308), (753, 297)]
-TIE_PX = [(474, 276), (483, 277), (480, 306), (483, 322), (492, 324), (492, 331), (482, 333), (479, 350), (481, 377),
-          (470, 379), (473, 350), (471, 330), (472, 305)]
+# the beetle: wing case, neck and head as one silhouette; only the parting before the head stays bright
+SCARAB_PX = [(611, 344), (617, 333), (631, 328), (650, 328), (664, 332), (673, 332), (682, 326), (692, 328), (699, 337),
+             (700, 351), (694, 362), (684, 367), (674, 362), (668, 358), (658, 363), (644, 365), (630, 362), (617, 355)]
+SCARAB_BRIGHT_PX = [[(673, 340), (671, 353)]]
+JAR_PX = [(754, 289), (782, 288), (781, 295), (770, 299), (759, 311), (749, 319), (743, 331), (742, 348), (745, 362),
+          (754, 367), (761, 373), (753, 375), (733, 372), (726, 362), (725, 334), (730, 317), (741, 307), (752, 298)]
+TIE_PX = [(470, 276), (483, 277), (479, 306), (480, 320), (483, 323), (483, 333), (480, 335), (478, 350), (481, 377),
+          (465, 379), (469, 350), (466, 328), (468, 305)]
+WATER_PX = [(538, 293), (525, 303), (540, 312), (525, 322), (540, 331), (525, 341), (540, 350), (527, 362)]
+ARM_PX = [(553, 286), (562, 297), (566, 317), (579, 331), (597, 339), (596, 349), (575, 349)]
+GATE_PX = [[(573, 338), (560, 338), (558, 361), (573, 361)], [(560, 350), (577, 351)]]
+CARTOUCHE_PX = (496, 833, 270, 386)          # its middle line
+CARTOUCHE_WIDE_PX = 15
+
+
+def _pressed(lines_px, width_px, to=top, mitre=False):
+    """The one outline round strokes of the graver that touch, `width_px` wide."""
+    style = {'join_style': 'mitre', 'mitre_limit': 2.0} if mitre else {}
+    shape = unary_union([LineString(line).buffer(width_px / 2, quad_segs=6, **style) for line in lines_px])
+    return to(list(shape.exterior.coords[:-1]))
 
 
 def top_motif() -> relief.Motif:
     """The cartouche of the upper face: every sign sunk, as a seal is cut."""
+    x0, x1, y0, y1 = CARTOUCHE_PX
+    half = CARTOUCHE_WIDE_PX / 2
     levels = (
         _box_field(BOX_W),
-        _sunk('scarab', _smooth(SCARAB_BODY_PX), 0.55, 0.15),
-        *(_ribbon(f'wing{i}', line, 3.2, -0.15, top) for i, line in enumerate(
-            ([(620, 339), (634, 335), (652, 336), (661, 340)], [(621, 347), (636, 345), (648, 347), (660, 350)],
-             [(628, 354), (640, 354), (650, 356)]))),
-        _sunk('scarab_head', _smooth(SCARAB_HEAD_PX), 0.55, 0.2),
-        *(_ribbon(f'brow{i}', line, 3.2, -0.12, top) for i, line in enumerate(
-            ([(678, 337), (677, 349), (680, 359)], [(688, 336), (687, 348), (689, 357)]))),
-        _sunk('jar', JAR_PX, 0.55, 0.15),
+        _sunk('cartouche', _stadium(x0 - half, x1 + half, y0 - half, y1 + half), 0.5, 0.15),
+        relief.Level('inside', top(_stadium(x0 + half, x1 - half, y0 + half, y1 - half)), 0.0, edge=0.12, foot=0.08),
+        _sunk('scarab', _smooth(SCARAB_PX), 0.55, 0.15),
+        *(_ribbon(f'neck{i}', line, 2.4, -0.2, top) for i, line in enumerate(SCARAB_BRIGHT_PX)),
+        _sunk('jar', JAR_PX, 0.5, 0.12),
         _sunk('tie', TIE_PX, 0.5, 0.1),
+        relief.Level('water', _pressed([WATER_PX], 9.5, mitre=True), -0.45, edge=0.05, foot=0.08),
+        relief.Level('arm', _pressed([ARM_PX, *GATE_PX], 10.5), -0.45, edge=0.1, foot=0.08),
     )
     strokes = [
-        _cut('frame', [(458, 260), (849, 263), (851, 400), (455, 398), (458, 260)], 0.40, 0.35),
-        _cut('cartouche', _stadium(494, 838, 270, 387), 0.95, 0.5),
-        _cut('water', [(534, 294), (526, 304), (539, 312), (526, 322), (538, 331), (526, 340), (537, 350), (528, 361)], 0.55),
-        _cut('arm', [(545, 286), (558, 297), (564, 317), (579, 331), (597, 339), (596, 349), (575, 349)], 0.78, smooth=0.01),
-        _cut('gate', [(563, 337), (550, 337), (548, 362), (563, 362)], 0.62),
-        _cut('gate_bar', [(553, 349), (567, 351)], 0.42),
-        _cut('antenna', [(650, 316), (664, 322), (672, 331)], 0.36),
+        _cut('frame', [(458, 258), (849, 259), (851, 401), (455, 400), (458, 258)], 0.45, 0.35),
+        _cut('antenna', [(650, 316), (662, 320), (668, 322)], 0.36),
     ]
     for i, y in enumerate((284, 296, 308)):
         strokes.append(_cut(f'plural{i}', [(663, y), (704, y + 1)], 0.44))
-    dashes = [((600, 324), (623, 321)), ((693, 323), (719, 328)), ((601, 365), (628, 369)), ((645, 371), (663, 368)),
-              ((695, 372), (721, 370)), ((766, 375), (806, 374))]
-    strokes += [_cut(f'dash{i}', list(d), 0.46, 0.4) for i, d in enumerate(dashes)]
+    dashes = [((600, 324), (623, 321)), ((693, 323), (719, 328)), ((601, 365), (626, 369)), ((645, 371), (663, 369)),
+              ((695, 372), (721, 370)), ((773, 373), (792, 371))]
+    strokes += [_cut(f'dash{i}', list(d), 0.42, 0.4) for i, d in enumerate(dashes)]
     return relief.Motif(levels=levels, strokes=tuple(strokes))
 
+
+PATINA_LEVELS = ('cartouche', 'scarab', 'jar', 'tie', 'water', 'arm')
 
 # the two sun discs, dished hollows: (x, y, half width, half height) px and depth mm
 DISCS_PX = (((604, 296, 30, 20), 0.75), ((791, 336, 35, 31), 1.0))
 
 
-def _dishes() -> m3d.Manifold:
-    """Cutters for the discs, on the upper face (z = BOX_H / 2)."""
+def _dishes() -> list:
+    """The discs on the upper face."""
     out = []
-    for (x, y, rx, ry), deep in DISCS_PX:
+    for k, ((x, y, rx, ry), deep) in enumerate(DISCS_PX):
         (s, v), (s1, v1) = top([(x, y), (x + rx, y - ry)])
-        # an ellipsoid sunk so that its section at the face has the disc's size and `deep` below it
-        out.append(m3d.Manifold.sphere(1.0, 96).scale((s1 - s, v1 - v, deep * 1.25))
-                   .translate((s, v, BOX_H / 2 + deep * 0.25)))
-    return out[0] + out[1]
+        out.append(relief.Dish(f'disc{k}', (s, v), (s1 - s, v1 - v), deep))
+    return out
 
 
 # body, snout and tail with the two hooked legs under the belly: one sunk silhouette
@@ -186,13 +196,18 @@ CROCODILE_PX = [(471, 502), (476, 488), (492, 479), (515, 473), (545, 473), (580
                 (760, 512), (779, 517), (760, 518), (742, 516), (726, 510), (712, 502), (704, 502), (692, 509),
                 (674, 510), (660, 505), (656, 504), (662, 510), (668, 515), (655, 514), (644, 508), (636, 501),
                 (615, 503), (585, 501), (550, 499), (520, 498), (500, 500), (485, 505), (473, 507)]
+def _serrated(outline):
+    """The ridge of the tail's back: small teeth along the upper edge."""
+    return [(x, y - (2.6 * abs((x % 9) / 4.5 - 1) - 1.3 if 492 < x < 640 and y < 486 else 0)) for x, y in outline]
+
+
 # what stays bright inside it: the lines that part the legs from the body, the jaw, the eye, the scales of the tail
 CROCODILE_BRIGHT_PX = [[(648, 472), (658, 478), (660, 487)], [(644, 489), (652, 497)],
                        [(709, 474), (700, 479), (696, 488), (698, 496)], [(728, 471), (733, 480), (731, 489)],
                        [(752, 485), (770, 479), (795, 474)], [(757, 468), (762, 468)]]
-CROCODILE_BRIGHT_PX += [[(x, 479), (x + 3, 485)] for x in range(500, 636, 16)]
-CROCODILE_BRIGHT_PX += [[(x, 491), (x + 4, 494)] for x in range(508, 630, 16)]
-CROCODILE_BRIGHT_PX += [[(x, 469), (x + 2, 478)] for x in (668, 681)]
+CROCODILE_BRIGHT_PX += [[(x, y), (x + 3, y + 4)] for x, y in
+                        [(x, 480) for x in range(500, 636, 11)] + [(x, 489) for x in range(506, 634, 11)]]
+CROCODILE_BRIGHT_PX += [[(x, y), (x + 2, y + 6)] for x, y in [(664, 468), (675, 470), (686, 468), (669, 488), (683, 490)]]
 
 
 def _rect(x0, x1, y0, y1):
@@ -203,8 +218,8 @@ def front_motif() -> relief.Motif:
     """The front face: a framed crocodile, sunk and blackened."""
     levels = (_box_field(BOX_H), _sunk('frame', _rect(455, 855, 427, 529), 0.4, 0.08, to=front),
               relief.Level('panel', front(_rect(464, 846, 434, 522)), 0.0, edge=0.05, foot=0.08),
-              _sunk('crocodile', _smooth(CROCODILE_PX, 400), 0.45, 0.08, to=front),
-              *(_ribbon(f'scale{i}', line, 3.6, -0.05, front) for i, line in enumerate(CROCODILE_BRIGHT_PX)))
+              _sunk('crocodile', _serrated(_smooth(CROCODILE_PX, 700)), 0.45, 0.08, to=front),
+              *(_ribbon(f'scale{i}', line, 2.8, -0.05, front) for i, line in enumerate(CROCODILE_BRIGHT_PX)))
     return relief.Motif(levels=levels)
 
 
@@ -226,11 +241,13 @@ def _rounded_box(r: float = 0.35) -> m3d.Manifold:
     return m3d.Manifold.batch_hull(corners)
 
 
-def bezel(light: bool) -> tuple[trimesh.Trimesh, list]:
+def bezel(light: bool) -> tuple[trimesh.Trimesh, dict]:
     """The engraved box about the pivot (z = 0), and the blackened recesses of its front face."""
     mesh = seats.manifold_to_trimesh(_rounded_box())
-    mesh = relief.laid(mesh, Flat(BOX_H / 2), top_motif())
-    mesh = seats.manifold_to_trimesh(seats.trimesh_to_manifold(mesh) - _dishes())
+    motif = top_motif()
+    mesh = relief.laid(mesh, Flat(BOX_H / 2), motif)
+    patina = [relief.recess(Flat(BOX_H / 2), motif, name, share=0.85) for name in PATINA_LEVELS]
+    mesh = relief.dished(mesh, Flat(BOX_H / 2), _dishes())
     quarter = trimesh.transformations.rotation_matrix(-np.pi / 2, (1, 0, 0))     # front face (-Y) turned up
     mesh.apply_transform(quarter)
     motif = front_motif()
@@ -249,7 +266,7 @@ def bezel(light: bool) -> tuple[trimesh.Trimesh, list]:
         solid -= hollow
     for x0 in (BOX_X[0] - 0.1, BOX_X[1] - PIN_DEPTH_MM):
         solid -= _cylinder_x(x0, x0 + PIN_DEPTH_MM + 0.1, 0, PIN_BORE_MM)
-    return seats.manifold_to_trimesh(solid), dark
+    return seats.manifold_to_trimesh(solid), {'oxidised': dark, 'antiqued': patina}
 
 
 # ---------------------------------------------------------------- the shank
@@ -306,7 +323,7 @@ def _knob(points_px, pin_side: float) -> m3d.Manifold:
     balls = [m3d.Manifold.sphere(d / 2 / PX_PER_MM, 128).translate((xz(x, y)[0], 0, xz(x, y)[1])) for x, y, d in points_px]
     knob = m3d.Manifold.batch_boolean([m3d.Manifold.batch_hull([a, b]) for a, b in zip(balls, balls[1:])],
                                       m3d.OpType.Add)
-    face = BOX_X[0] - 0.35 if pin_side < 0 else BOX_X[1] + 0.35      # 0.35 mm of play beside the bezel
+    face = BOX_X[0] - KNOB_PLAY_MM if pin_side < 0 else BOX_X[1] + KNOB_PLAY_MM      # flat towards the bezel
     keep = (-40, face) if pin_side < 0 else (face, 40)
     return knob ^ _box(*keep, 20, -40, 40)
 
@@ -330,12 +347,12 @@ def shank(light: bool) -> trimesh.Trimesh:
                                                .apply_translation(path[i]))
     # the bezel turns: nothing of the shank stands inside its swing
     swing = float(np.hypot(BOX_W, BOX_H)) / 2 + 0.35
-    metal -= _cylinder_x(BOX_X[0] - 0.35, BOX_X[1] + 0.35, PIVOT_Z, 2 * swing)
+    metal -= _cylinder_x(BOX_X[0] - KNOB_PLAY_MM, BOX_X[1] + KNOB_PLAY_MM, PIVOT_Z, 2 * swing)
     # the finger hole, cut last
     bore = m3d.Manifold.cylinder(30, BORE_MM / 2, BORE_MM / 2, 256).translate((0, 0, -15)).rotate((90, 0, 0))
     metal -= bore
     # pivot pins go in from outside (left) and from inside the knob (right): a through hole left, a blind one right
-    left_face, right_face = BOX_X[0] - 0.35, BOX_X[1] + 0.35
+    left_face, right_face = BOX_X[0] - KNOB_PLAY_MM, BOX_X[1] + KNOB_PLAY_MM
     metal -= _cylinder_x(left_face - 7, left_face + 0.1, PIVOT_Z, PIN_BORE_MM)
     metal -= _cylinder_x(right_face - 0.1, right_face + 7, PIVOT_Z, PIN_BORE_MM)
     return seats.manifold_to_trimesh(metal)
@@ -364,9 +381,9 @@ def _about_pivot(deg: float) -> np.ndarray:
 
 
 def build(photo: Path, light: bool = False) -> Piece:
-    head, dark = bezel(light)
+    head, finishes = bezel(light)
     head.apply_translation((0, 0, PIVOT_Z))
-    for m in dark:
+    for m in (m for parts in finishes.values() for m in parts):
         m.apply_translation((0, 0, PIVOT_Z))
     body = shank(light)
     castings = sorted([head, body], key=lambda m: tuple(m.bounds.mean(0).round(3)))
@@ -374,7 +391,8 @@ def build(photo: Path, light: bool = False) -> Piece:
     poses = tuple(_about_pivot(TURN_DEG) if m is head else np.eye(4) for m in castings)
     order = Order('ring', karat='18k', colour='yellow', inner_diameter_mm=BORE_MM, bodies=2, design='rehearsal_r1')
     return Piece(metal=metal, stones=[], order=order, camera=_camera(), photo_stones=[], findings=pins(),
-                 plated=tuple(('oxidised', m) for m in [trimesh.util.concatenate(dark)]), poses=poses,
+                 plated=tuple((name, trimesh.util.concatenate(parts)) for name, parts in finishes.items()), poses=poses,
                  remarks=('Two castings: shank and bezel. Join with two 1.2 mm 18k pins: through each knob into the bezel, '
                           'soldered in the knob only, filed flush. The bezel must turn freely.',
-                          'The crocodile is blackened after casting; the rest is bright.'))
+                          'The crocodile and its frame are blackened after casting; the signs of the seal keep a brown patina; '
+                          'the rest is bright.'))
