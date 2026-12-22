@@ -1,3 +1,4 @@
+import { createHash, createHmac } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { FAKE_URL } from "../../playwright.config";
 import { createJob } from "../helpers";
@@ -45,4 +46,13 @@ test("WEB-07: one visitor can use only a share of the day's builds, over all the
   expect((await state()).dispatches).toHaveLength(dispatched);
   const other = await readPhoto(request);
   expect((await request.post(`/api/jobs/${other.id}/choices`, { data: CHOICES })).status()).toBe(200);
+});
+
+test("WEB-07: a visitor stays the same visitor on every day, so designs from several days share one daily limit", async ({ request }) => {
+  const visitor = newVisitor();
+  const { id } = await readPhoto(request, visitor);
+  const ref = createHash("sha256").update(`job:${id}`).digest("hex").slice(0, 32);
+  const { client } = await (await fetch(`${FAKE_URL}/_blob?path=jobs/${ref}/job.json`)).json();
+  // made from the address and the secret alone: nothing in it changes with the date
+  expect(client).toBe(createHmac("sha256", "test-callback-secret").update(visitor["x-real-ip"]).digest("hex").slice(0, 24));
 });

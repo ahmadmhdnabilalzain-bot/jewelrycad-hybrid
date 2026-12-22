@@ -9,11 +9,14 @@ import { Refusal } from "./http";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-/** The caller's address, hashed: we count visitors, we don't keep their addresses. Vercel sets these headers itself. */
+/**
+ * The caller's address, hashed: we count visitors, we don't keep their addresses. The same on every day, because a
+ * design keeps it and may be built days later; the counters carry the date. Vercel sets these headers itself.
+ */
 export function clientKey(req: Request): string {
   const h = req.headers;
   const ip = h.get("x-vercel-forwarded-for") ?? h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-  return createHmac("sha256", engineSecret()).update(`${today()}:${ip}`).digest("hex").slice(0, 24);
+  return createHmac("sha256", engineSecret()).update(ip).digest("hex").slice(0, 24);
 }
 
 /** Count one use; false when the cap was already reached. */
