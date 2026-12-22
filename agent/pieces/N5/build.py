@@ -16,9 +16,13 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
+import trimesh
 from bench import camera, checklist, look
+from bench.piece import Piece
+from cad import chains
 from cad import contour as K
 from cad import heads
+from final_check import ReadStones
 
 STONE = 6.5                     # mm, 1.00 ct brilliant: the order's decision, the photo gives no scale
 PX = 134                        # the stone's width on the photo, and the head's: the stone reaches the box's faces
@@ -39,8 +43,10 @@ RING_R, RING_D = 2.3, 0.9       # seat ring under the stone that joins the four 
 TIP_R = 0.42 * STONE            # claw tips reach this radius: 0.5 over the girdle
 CAP_D = 0.65                    # height of the claw's pad over the girdle top
 EYE_ID, EYE_WIRE = 0.6, 0.55    # a soldered ring each side for the chain's end ring
+EYE_SINK = 0.27                 # half the wire, so the hole stays clear
 EYE_Y = (CENTRE[1] - 583) * MM  # the chain leaves the head here
 SIGNS = [(-1, 1), (1, 1), (1, -1), (-1, -1)]
+CHAIN_LINK = (5.1 * MM, 18 * MM, 40 * MM)    # machine cable chain: width and length read on the photo; a wire over width / 3.5 does not link
 CHAIN_PX = {                    # the chain's middle line, from each eye upwards
     'left': [(337, 583), (300, 535), (250, 465), (200, 385), (150, 300), (100, 210), (60, 140)],
     'right': [(488, 581), (515, 545), (560, 478), (620, 385), (680, 295), (740, 195), (770, 140)]}
@@ -79,31 +85,30 @@ def seat_ring() -> m3d.Manifold:
 
 
 def caps() -> list[m3d.Manifold]:
-    """The claw tips as the photo shows them: a flat polished pad over the post, drawn to a point over the crown."""
-    out, r = [], 0.12
+    """The claw tips as the photo shows them: a domed polished pad over the post, tapering as it curves over the crown."""
+    out, r = [], 0.34
     z_tip = ZT + (HALF - TIP_R) * np.tan(np.radians(34.5))
     for sx, sy in SIGNS:
         corner = np.array([sx, sy]) * HALF
-        along_x = corner - [sx * POST, 0]
-        along_y = corner - [0, sy * POST]
         inset = np.array([sx, sy]) * r
-        pad = [corner - inset, along_x + inset * [1, -1], along_y + inset * [-1, 1]]
-        balls = [K.ball(r, (*p, z)) for p in pad for z in (ZT, ZT + CAP_D - r)]
-        tip = np.array([sx, sy]) / np.sqrt(2) * TIP_R
-        balls += [K.ball(0.2, (*tip, z_tip + 0.1))]
-        out.append(m3d.Manifold.batch_hull(balls))
+        pad = [corner - inset, corner - [sx * POST, 0] + inset * [1, -1], corner - [0, sy * POST] + inset * [-1, 1]]
+        base = [K.ball(r, (*p, z)) for p in pad for z in (ZT, ZT + CAP_D - r)]
+        out_way = np.array([sx, sy]) / np.sqrt(2)
+        mid = [K.ball(0.46, (*(out_way * (TIP_R + 0.6)), z_tip + 0.18))]
+        tip = [K.ball(0.3, (*(out_way * (TIP_R + 0.1)), z_tip + 0.1))]
+        out += [m3d.Manifold.batch_hull(base + mid), m3d.Manifold.batch_hull(mid + tip)]
     return out
 
 
 def eyes() -> list[m3d.Manifold]:
-    """A small ring each side, in the face plane, a quarter of its wire sunk into the post."""
+    """A small ring each side, in the face plane, tucked half its wire into the post."""
     r = (EYE_ID + EYE_WIRE) / 2
     circle = m3d.CrossSection.circle(EYE_WIRE / 2, 64).translate([r, 0])
     ring = circle.revolve(128)
-    return [ring.translate([sx * (HALF + r - 0.1), EYE_Y, 0.0]) for sx in (-1, 1)]
+    return [ring.translate([sx * (HALF + r - EYE_SINK), EYE_Y, 0.0]) for sx in (-1, 1)]
 
 
-def build():
+def build_head():
     frame = np.eye(4)
     frame[2, 3] = ZG
     metal = K.union([*posts(), *feet(), seat_ring()])
@@ -121,29 +126,46 @@ def photo_camera() -> camera.Camera:
     return camera.facing((834, 834), MM, CENTRE, tilt_deg=(TILT, 0.0))
 
 
-def chain_paths(cam) -> dict[str, np.ndarray]:
-    """The bought chain's middle lines in the piece's frame, in the plane of the eyes (for pictures only)."""
-    out = {}
+def chain(cam) -> list[tuple[str, trimesh.Trimesh]]:
+    """The bought chain as the photo shows it, from each eye upwards, in the plane of the eyes (not in the STL)."""
+    wire, width, length = CHAIN_LINK
+    out = []
     for side, px in CHAIN_PX.items():
         origin, dirs = cam.rays(np.array(px, float))
-        out[side] = origin + dirs * ((0.0 - origin[2]) / dirs[:, 2])[:, None]
+        path = origin + dirs * ((0.0 - origin[2]) / dirs[:, 2])[:, None]
+        links = chains.drape('cable', path, wire, width, length, up=(0.0, 0.0, 1.0)).links
+        out.append((f'chain_{side}', seats.manifold_to_trimesh(m3d.Manifold.compose(links))))
     return out
+
+
+def build_piece() -> Piece:
+    cam = photo_camera()
+    metal, gems = build_head()
+    order = checklist.Order('pendant', '18k', 'rose', design='N5')
+    return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)], tuple(chain(cam)))
+
+
+def build(photo) -> Piece:
+    """The exam's contract: everything is read on the photo already, so `photo` only names what it came from."""
+    return build_piece()
 
 
 def main(photo: str, out: str) -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    cam = photo_camera()
-    cam.save(out / 'camera.json')
-    metal, gems = build()
-    over = look.outline(photo, cam, metal)
-    over['image'].save(out / 'outline.png')
-    order = checklist.Order('necklace', '18k', 'yellow', design='N5_solitaire')
-    photo_stones = checklist.read_stones(gems)
-    rep = checklist.sign_off(metal, gems, order, out, photo_stones=photo_stones)
-    print('outline', over['overlap'], '| castable', rep['castable'], '| grams', rep['grams'], '| size', rep['size_mm'])
+    piece = build(photo)
+    piece.camera.save(out / 'camera.json')
+    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones,
+                             findings=piece.findings)
+    print('castable', rep['castable'], '| grams', rep['grams'], '| size', rep['size_mm'])
     print('failing', rep['failing'], '| notes', rep['notes'])
-    views = look.render(metal, [export.gem_mesh(g) for g in gems], cam, out / 'views', 'yellow')
+    shown = trimesh.util.concatenate([piece.metal, *[m for _, m in piece.findings]])
+    over = look.outline(photo, piece.camera, shown)
+    over['image'].save(out / 'outline.png')
+    print('outline', over['overlap'])
+    gems = [export.gem_mesh(g) for g in piece.stones]
+    views = look.render(shown, gems, piece.camera, out / 'views', 'rose', views=('photo',))
+    views |= look.render(piece.metal, gems, piece.camera, out / 'views', 'rose', views=look.VIEWS[1:])
     look.sheet(photo, views).save(out / 'sheet.png')
     return 0 if rep['castable'] else 1
 
