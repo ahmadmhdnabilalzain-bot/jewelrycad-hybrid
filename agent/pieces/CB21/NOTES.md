@@ -1,10 +1,10 @@
-1. State: castable, no failing check on the written files; standard version only. Not at the two-rounds-without-change stop: time ran out with visible differences left (lines 7 to 9).
+1. State: castable, no failing check on the written files, second round (face only); standard version only. The machine table has yes answers for printers and for casting machines, and yes for burn-out from resin; the finest-pixel resin printers and casting from a wax pattern say no, because of small gaps, fine detail and one thin wire of metal by the brow.
 2. The paid 3D form gave the camera and the band's volume; its head was another animal with an open mouth, so the head was sculpted new from places solved on the photo and mirrored over the cuff's own plane.
-3. Counted on the photo: five rows on the tail, seven on the neck (rows times pitch), about 64 stones seen on the head; the 24 on its hidden side are taken as the mirror image. Two green eyes, one of them hidden.
-4. The coat is white in the photo: one yellow casting with rhodium over the pave (Piece.plated); lines, ears' rims and eyes stay yellow. No enamel or onyx spots were seen, so there are no fills.
-5. Decided, not seen: the open back under the pave, the hollow head open to the wrist, the wider hollow behind the photo's slot, zirconia in emerald colour for the eyes.
-6. Changed for casting and setting: every stone sits in its own seat with shared cast beads; the beads are coarser than the photo's; a few corners behind the ears carry plain metal because no bead could hold a stone there.
-7. Head stones were packed by machine: their places do not match the photo's one by one, tail and neck rows do closely.
-8. Looks wrong: the eye's rim is broader than the photo's thin lower lid; the nose field has two stones and a bare corner; the near ear shows more bare gold outside its rim.
-9. Looks wrong: the tail stops a little short and its end face has no stones; the mouth line ends in a blunt knob; no nostrils are carved (none could be read).
-10. Lightweight version: not made, the time was used up (one sign-off of this mesh takes about sixteen minutes). Standard is 28.8 g cast in 18k, 0.8 g of stones as zirconia.
+3. Counted on the photo: five rows on the tail, seven on the neck (rows times pitch), about 64 stones seen on the head; the 24 on its hidden side are taken as the mirror image. Two green eyes, one of them hidden. The build has one stone more than that reading.
+4. The coat is white in the photo: one yellow casting with rhodium over the pave (Piece.plated); lines, ears' rims and eyes stay yellow. The signed spec sheet was written before the sheet could carry the plating, so it does not say so yet. No spots were seen, so there are no fills.
+5. Changed this round: a slimmer eye tucked under the brow with a thin lid; flat gold lines meeting at a corner on a squared nose; a lip line that runs into the nose line; full paved ears; larger stones on nose and whisker pad; plain grains where the pave left bare metal; smaller beads on the head.
+6. Decided, not seen: the open back under the pave, the hollow head open to the wrist, the wider hollow behind the photo's slot, zirconia in emerald colour for the eyes.
+7. Smaller beads were tried on the band too and taken back: the outer rows lost their hold. The beads there stay coarser than the photo's and make the outline spiky.
+8. Looks wrong: the gold lines are still slightly uneven and heavier than the photo's; a strip of bare metal shows between the whisker pad and the nose line, and another under the near ear's rim; the eye still shows a gold ring all round.
+9. Looks wrong: the corners of the tail's end are plain gold and its end face has no stones; head stones do not match the photo's one by one; no nostrils are carved (none could be read).
+10. Lightweight version: not made, one sign-off of this mesh takes about fifteen minutes. Standard is 29.0 g cast in 18k, 0.8 g of stones as zirconia.
