@@ -77,6 +77,17 @@ def test_a_centre_stone_stands_in_the_middle_of_a_flat_top():
         assert np.hypot(at[0], at[1]) < 0.4, at
 
 
+def test_the_first_stone_goes_to_the_middle_of_a_flat_top_not_its_rim():
+    """The highest sample of a fitted flat top is a corner: a stone there had no metal under it."""
+    table = trimesh.creation.box((7.0, 5.0, 1.6))
+    table.apply_translation((0, 0, 10.6))
+    table = table.subdivide_to_size(0.5)
+    table.vertices[np.argmax(table.vertices @ [1.0, 1.0, 1.0])] += (0, 0, 0.05)  # one corner stands proud
+    seats, _ = P.seats_for(_spec([StoneGroup(role="centre", shape="round", count=1, arrangement="solitaire", setting="bezel")]), [(2.6,)],
+                           None, [], table, ring=True)
+    assert np.hypot(*seats[0].position[:2]) < 0.4, seats[0].position
+
+
 def test_bead_stones_on_bare_wire_get_prong_heads_and_say_so():
     """Seen on rg168: a bead pin beside a stone laid on openwork falls off the body."""
     wire = trimesh.creation.torus(9.6, 0.4, major_sections=200, minor_sections=24)
@@ -84,6 +95,17 @@ def test_bead_stones_on_bare_wire_get_prong_heads_and_say_so():
     stone = StoneGroup(role="accent", shape="round", count=3, arrangement="row", setting="bead")
     seats, places = P.seats_for(_spec([stone]), [(1.0,)], None, [], wire, ring=True)
     assert {s.setting for s in seats} == {"prong"} and "prong heads in place of bead" in places[0], places
+
+
+def test_a_measured_stone_facing_the_finger_is_laid_on_the_head():
+    """rg230: the sketch's one stone was read with its table looking into the finger."""
+    from types import SimpleNamespace
+    stone = StoneGroup(role="accent", shape="round", count=1, arrangement="single", setting="bezel")
+    read = SimpleNamespace(group=0, position=(0.0, -0.59, 8.78), direction=(0.0, -0.68, -0.73), x_axis=None)
+    seats, places = P.seats_for(_spec([stone]), [(1.2,)], None, [read], _ring(), ring=True)
+    assert seats[0].direction[2] > 0 and "faced the finger" in places[0], (seats, places)
+    out = SimpleNamespace(group=0, position=(0.0, -0.59, 8.78), direction=(0.0, -0.68, 0.73), x_axis=None)
+    assert P.seats_for(_spec([stone]), [(1.2,)], None, [out], _ring(), ring=True)[1] == {0: "sketch"}
 
 
 def test_whole_ring_with_a_stone():

@@ -1,0 +1,312 @@
+"""The bench exam: every hand-built piece rebuilt and signed off again, in one table (analysis/proof_plan brief 20).
+
+    uv run python tools/bench_exam.py --out jobs/bench_exam/r1 [--only rg230,CB17]
+
+For each agent/pieces/<id>/: the photo is fetched by the id's row of analysis/proof_plan/sets/known.yaml, build.py's
+`build(photo)` (engine/bench/piece.py) runs in a process of its own under the one-hour and memory limits, the result is
+signed off again with the stone count the piece read on the photo, and compared with the committed sign_off.json.
+
+A piece PASSES only when the rerun is castable, sign_off.json matches it, no designer file was read and a judge who did
+not build it answered "the same piece". Everything else is named in the table's Problems column.
+
+The designer-file guard watches what build.py opens (and names in its source). It notices mistakes, it is no sandbox:
+code that hides a read on purpose can get past it.
+
+Debugging: <out>/<id>/<run>/ holds result.json, log.txt and rerun/ (the files of the rerun sign-off).
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import os
+import re
+import sys
+import sysconfig
+import time
+import traceback
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'engine'))
+sys.path.insert(0, str(ROOT / 'tools'))
+import gate_rules as GR  # noqa: E402
+import launch_gate_local as GL  # noqa: E402
+import proof_run as P  # noqa: E402
+
+PIECES = ROOT / 'agent' / 'pieces'
+KNOWN = ROOT / 'analysis' / 'proof_plan' / 'sets' / 'known.yaml'
+MEM_CAP_GB, KILL_GB = 13.0, 14.0
+# order.kind of each kind of the set: a bangle is a bracelet with order.bangle
+ORDER_KIND = {'ring': 'ring', 'bracelet': 'bracelet', 'bangle': 'bracelet', 'necklace': 'necklace',
+              'pendant': 'pendant', 'earrings': 'earrings'}
+DESIGN_SUFFIXES = ('.3dm', '.3dmz', '.stl', '.obj', '.step', '.stp', '.iges', '.igs', '.brep', '.glb', '.gltf', '.ply',
+                   '.3mf', '.fbx', '.jcd', '.zip', '.rar', '.7z')
+# calls and names that have no place in a build from a photo
+SOURCE_SIGNS = re.compile(
+    r'holdout|training_(?:originals|pairs)|gh release download|load_3dm|File3dm|importStep|import_step|STEPControl'
+    r'|StlAPI_Reader|trimesh\.load|load_mesh'
+    r'|[\'"][^\'"\n]*\.(?:3dmz?|stl|obj|step|stp|iges|igs|glb|gltf|ply|3mf|jcd|zip|rar)[\'"]', re.I)
+FETCHERS = re.compile(r'\b(gh|curl|wget|unzip|unar|7z)\b')
+SIZE_TOLERANCE_MM = 0.05
+GRAMS_TOLERANCE = 0.02
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# inside the piece's process
+# ---------------------------------------------------------------------------------------------------------------
+class Guard:
+    """What build.py opened that it must not: designer files, the network, downloaders."""
+
+    def __init__(self, photo: Path):
+        self.photo = str(photo.resolve())
+        self.seen: list[str] = []
+        self.written: set[str] = set()
+        self.active = False
+        # code and libraries may ship meshes of their own; a designer's file is never among them
+        self.libraries = tuple(str(Path(p).resolve()) + os.sep for p in
+                               {sys.prefix, sys.base_prefix, sysconfig.get_paths()['purelib'],
+                                ROOT / 'engine', ROOT / 'render'})
+
+    def note(self, what: str):
+        if what not in self.seen:
+            self.seen.append(what)
+
+    def file(self, path, writing: bool):
+        if not isinstance(path, (str, bytes, os.PathLike)):
+            return
+        full = os.path.abspath(os.fsdecode(path))
+        if writing:
+            self.written.add(full)
+        elif (full.lower().endswith(DESIGN_SUFFIXES) and full != self.photo and full not in self.written
+                and not full.startswith(self.libraries)):
+            self.note(f'read {full.replace(str(ROOT) + os.sep, "")}')
+
+    def hook(self, event: str, args):
+        if not self.active:
+            return
+        if event == 'open':
+            path, mode, flags = args
+            writing = bool(flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT)) or any(c in (mode or '') for c in 'wax+')
+            self.file(path, writing)
+        elif event == 'socket.connect':
+            self.note('opened a network connection')
+        elif event in ('subprocess.Popen', 'os.system') and FETCHERS.search(str(args)):
+            self.note(f'ran a downloader or unpacker: {str(args)[:120]}')
+
+    def install(self):
+        sys.addaudithook(self.hook)
+        try:
+            import rhino3dm  # reads in C++: no audit event
+        except ImportError:
+            return
+        read = rhino3dm.File3dm.Read
+
+        def watched_read(path, *a):
+            if self.active:
+                self.file(path, writing=False)
+            return read(path, *a)
+
+        rhino3dm.File3dm.Read = staticmethod(watched_read)
+
+
+def load_build(folder: Path):
+    spec = importlib.util.spec_from_file_location('piece_build', folder / 'build.py')
+    module = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(folder))
+    spec.loader.exec_module(module)
+    if not callable(getattr(module, 'build', None)):
+        raise TypeError('build.py has no build(photo) function (engine/bench/piece.py)')
+    return module.build
+
+
+def rebuild(folder: Path, photo: Path, out: Path, guard: Guard) -> dict:
+    """build(photo) under the guard, then the casting standard on the written files."""
+    from bench import checklist
+    from bench.piece import Piece
+    guard.active = True
+    try:
+        piece = load_build(folder)(photo)
+    finally:
+        guard.active = False
+    if not isinstance(piece, Piece):
+        raise TypeError(f'build(photo) returned {type(piece).__name__}, not bench.piece.Piece')
+    if piece.photo_stones is None:
+        raise ValueError('photo_stones is None: the stones counted on the photo are required ([] for none)')
+    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out / 'rerun', photo_stones=piece.photo_stones,
+                             findings=piece.findings)
+    return {k: rep[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm')} | {'order_kind': piece.order.kind}
+
+
+def child(spec_file: Path) -> int:
+    s = json.loads(spec_file.read_text())
+    folder, photo, out = Path(s['folder']), Path(s['photo']), Path(s['out'])
+    guard = Guard(photo)
+    guard.install()
+    result = {}
+    try:
+        result['rerun'] = rebuild(folder, photo, out, guard)
+    except Exception as e:  # noqa: BLE001 - a broken build is the piece's result, its traceback is in the log
+        traceback.print_exc()
+        result['error'] = f'{type(e).__name__}: {e}'[:400]
+    result['reads'] = guard.seen
+    GR.write_json(out / 'result.json', result)
+    return 0
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# judging what came back
+# ---------------------------------------------------------------------------------------------------------------
+def source_signs(folder: Path) -> list[str]:
+    found = []
+    for f in sorted(folder.rglob('*.py')):
+        for n, line in enumerate(f.read_text(errors='replace').splitlines(), 1):
+            if m := SOURCE_SIGNS.search(line.split('#')[0]):
+                found.append(f'{f.relative_to(folder)}:{n} names {m[0]}')
+    return found
+
+
+def mismatches(committed: dict, rerun: dict) -> list[str]:
+    """Where sign_off.json does not say what the rerun measured."""
+    out = []
+    if committed.get('castable') != rerun['castable']:
+        out.append(f"castable {committed.get('castable')} committed, {rerun['castable']} rerun")
+    a, b = set(committed.get('failing') or []), set(rerun['failing'])
+    if {f.split(':')[0] for f in a} != {f.split(':')[0] for f in b}:
+        out.append(f'failing checks differ ({len(a)} committed, {len(b)} rerun)')
+    grams = committed.get('grams')
+    if not isinstance(grams, (int, float)) or abs(grams - rerun['grams']) > GRAMS_TOLERANCE:
+        out.append(f"grams {grams} committed, {rerun['grams']} rerun")
+    size = committed.get('size_mm')
+    if not (isinstance(size, list) and len(size) == 3
+            and all(abs(x - y) <= SIZE_TOLERANCE_MM for x, y in zip(size, rerun['size_mm']))):
+        out.append(f"size_mm {size} committed, {rerun['size_mm']} rerun")
+    return out
+
+
+def judgement(committed: dict) -> tuple[str, str]:
+    """(yes | no | not judged, worst difference) from sign_off.json's `judged`."""
+    j = committed.get('judged')
+    if not isinstance(j, dict) or not isinstance(j.get('same_piece'), bool):
+        return 'not judged', ''
+    return 'yes' if j['same_piece'] else 'no', str(j.get('worst_difference') or '')
+
+
+def read_sign_off(folder: Path) -> tuple[dict, str | None]:
+    f = folder / 'sign_off.json'
+    if not f.exists():
+        return {}, 'no sign_off.json'
+    try:
+        data = json.loads(f.read_text())
+    except ValueError as e:
+        return {}, f'sign_off.json is not JSON: {e}'
+    return (data, None) if isinstance(data, dict) else ({}, 'sign_off.json is not an object')
+
+
+def child_command(spec_file: Path) -> list[str]:
+    return [sys.executable, str(Path(__file__).resolve()), '_child', str(spec_file)]
+
+
+def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.LIMIT_SECONDS,
+               fetch=P.fetch_file) -> dict:
+    """One row of the table. `problems` empty and `same` yes is a pass."""
+    res = {'id': folder.name, 'kind': row['kind'] if row else '?', 'castable': False, 'notes': [], 'minutes': 0.0,
+           'peak_rss_gb': 0.0, 'problems': []}
+    committed, broken = read_sign_off(folder)
+    res['same'], res['worst'] = judgement(committed)
+    if broken:
+        res['problems'].append(broken)
+    if not (folder / 'build.py').exists():
+        res['problems'].append('no build.py')
+        return res
+    res['problems'] += source_signs(folder)
+    if row is None:
+        res['problems'].append('id is not in the set: no photo to rebuild from')
+        return res
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        photo = fetch(row['photo'], P.DATA / 'in' / row['id'])
+    except P.InputProblem as e:
+        res['problems'].append(f'photo: {P.one_line(e)}')
+        return res
+    spec = out / 'child.json'
+    GR.write_json(spec, {'folder': str(folder.resolve()), 'photo': str(Path(photo).resolve()), 'out': str(out.resolve())})
+    m = GL.watch(child_command(spec), P.child_env(False), out / 'log.txt', MEM_CAP_GB, KILL_GB, limit)
+    res['minutes'], res['peak_rss_gb'] = round(m['seconds'] / 60, 1), m['peak_rss_gb']
+    got = P._read_json(out / 'result.json')
+    res['problems'] += got.get('reads', [])
+    if m['killed']:
+        res['problems'].append(f"killed: {m['killed']}")
+    elif 'rerun' not in got:
+        res['problems'].append(got.get('error') or f"the build process exited {m['exit']} without a result")
+    else:
+        rerun = got['rerun']
+        res['castable'], res['notes'] = rerun['castable'], rerun['notes']
+        if rerun['order_kind'] != ORDER_KIND[row['kind']]:
+            res['problems'].append(f"order kind {rerun['order_kind']}, the set says {row['kind']}")
+        res['problems'] += [f'check: {f}' for f in rerun['failing']]
+        if not broken:
+            res['problems'] += [f'sign_off.json: {x}' for x in mismatches(committed, rerun)]
+    return res
+
+
+def passes(res: dict) -> bool:
+    return res['castable'] and not res['problems'] and res['same'] == 'yes'
+
+
+# ---------------------------------------------------------------------------------------------------------------
+def pieces(folder: Path) -> list[Path]:
+    return sorted(p for p in folder.glob('*') if p.is_dir() and not p.name.startswith(('.', '_')))
+
+
+def table(results: list[dict], commit: str) -> str:
+    def cell(x) -> str:
+        return P.one_line(x).replace('|', '/') if x else ''
+
+    L = ['# Bench exam', '', f'**{sum(map(passes, results))} of {len(results)} pieces pass.** Commit {commit}.', '',
+         '| Piece | Kind | Pass | Castable | Notes | Minutes | Judged same piece | Worst difference | Problems |',
+         '|---|---|---|---|---|---|---|---|---|']
+    for r in results:
+        L.append(f"| {r['id']} | {r['kind']} | {'yes' if passes(r) else 'no'} | {'yes' if r['castable'] else 'no'} | "
+                 f"{cell('; '.join(r['notes']))} | {r['minutes']} | {r['same']} | {cell(r['worst'])} | "
+                 f"{'<br>'.join(cell(p) for p in r['problems'])} |")
+    return '\n'.join(L) + '\n'
+
+
+def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ['_child']:
+        return child(Path(argv[1]))
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--pieces', type=Path, default=PIECES)
+    ap.add_argument('--set', type=Path, default=KNOWN)
+    ap.add_argument('--only', default='')
+    a = ap.parse_args(argv)
+    rows = {r['id']: r for r in P.load_set(a.set)}
+    folders = pieces(a.pieces)
+    if a.only:
+        want = a.only.replace(',', ' ').split()
+        missing = sorted(set(want) - {f.name for f in folders})
+        if missing:
+            raise SystemExit(f"--only: no piece folder for {', '.join(missing)}")
+        folders = [f for f in folders if f.name in want]
+    if not folders:
+        raise SystemExit(f'no pieces under {a.pieces}')
+    a.out.mkdir(parents=True, exist_ok=True)
+    nonce = f'{int(time.time())}-{os.getpid()}'
+    results = []
+    for folder in folders:
+        res = exam_piece(folder, rows.get(folder.name), a.out / folder.name / nonce)
+        results.append(res)
+        print(f"{res['id']}: {'pass' if passes(res) else 'FAIL'} castable={res['castable']} "
+              f"judged={res['same']} {res['minutes']} min | {'; '.join(res['problems'])[:200]}", flush=True)
+    commit = (GR._git('rev-parse', '--short', 'HEAD').stdout or '?').strip()
+    GR.write_json(a.out / 'exam.json', {'commit': commit, 'results': results})
+    (a.out / 'EXAM_TABLE.md').write_text(table(results, commit))
+    print(a.out / 'EXAM_TABLE.md')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
