@@ -28,9 +28,17 @@ public references and our heroes.
 ## 2. The library (free and legal sources only)
 
 ### Gold: every karat and colour we sell (always gold, ledger #38/#40)
-Normal-incidence reflectance F0 = CIELAB → linear sRGB (D65). The grazing-angle colour (F82) comes from the conductor
-Fresnel curve of Au, or of Rh for white gold (Johnson & Christy 1972, Weaver 1981). Rendered with Blender's Metallic
-BSDF in F82 mode at GGX roughness 0.045, a mirror polish.
+Normal-incidence reflectance F0 = CIELAB → linear sRGB (D65). At grazing angles the renderer follows Schlick's curve
+times an edge tint, and the tint is how far the real metal falls below that curve at 82°: Au, or Rh for white gold
+(Johnson & Christy 1972, Weaver 1981). The model then stays within 0.03 of the real metal at every angle
+(engine/test_render_library.py). Before RENDER-12 the wanted reflectance itself was passed as the tint and multiplied in
+twice: 18k yellow reflected 0.80 / 0.57 / 0.38 at 82° instead of 0.91 / 0.80 / 0.63, a brown rim on every edge. Rendered
+with Blender's Metallic BSDF in F82 mode at GGX roughness 0.025, a mirror polish.
+
+The finish is drawn in the shader, never in the geometry (`FINISH`): edges mirror as if broken by 0.05 mm, and the surface
+waves by 2.5 µm. `TENT_MM` gives the reflections the parallax of a tent 12 cm away, so a flat band shows a gradient
+instead of one even tone. `engine/render_normals.py` computes the shading normals: without them a polished bore mirrors its
+own triangles as a ragged highlight.
 
 | Gold | L\* a\* b\* | F0 (linear) | Source |
 |---|---|---|---|
@@ -58,7 +66,14 @@ stones take V from their published B–G dispersion (gemmological tables; C–F 
 | moissanite | 2.648 | 26 | 0.104 | faintly warm |
 | sapphire / ruby / pink sapphire | 1.766 | 71 | 0.018 | blue / red / pink |
 | emerald, morganite (beryl) | 1.577 / 1.585 | 69 | 0.014 | green / peach-pink |
-| pink CZ, amethyst, citrine, aquamarine, peridot | … | … | … | `render/library.py` GEMS |
+| every other stone the shop sells, and onyx, pearl, opal, turquoise … | … | … | … | `render/library.py` GEMS |
+
+A stone without a material is an error (RENDER-09); it used to render as a diamond. Opaque stones have a body colour and a
+polish instead of refraction. A coloured stone is as deep in colour at 2 mm as at 8 mm, as a setter matches a parcel, and is
+photographed through a polarising filter, so the crown's white glare does not cover its colour.
+
+The stones are cut by planes (`engine/render_gems.py`): a round brilliant has its 57 flat facets, and the oval, pear,
+marquise, cushion and heart are true brilliants inside the cone of the seat.
 
 Rays leaving a stone see the tent cut into 12 bright and dark sectors, as a jeweller surrounds a diamond with white
 and black cards. That is what gives the crisp white/black facet pattern instead of a milky grey. The gold look is
@@ -84,11 +99,11 @@ The layer is **off** in the proof run: the cloud sessions where the tent was tun
 an untested layer would change the look unseen.
 
 ### Camera and film
-- **Frame:** square 4000 × 4000 px, the piece filling 76 % of the frame (#296: 70–80 %).
+- **Frame:** square, 4000 px for the hero and 2048 px for the other views (`analysis/RENDER_CHECK.md`), the piece filling 76 % of the frame (#296: 70–80 %).
 - **Depth of field:** a slight one, about 1.6 px of blur at the piece's near and far ends.
 - **Exposure:** set on the white sweep, as a photographer exposes a light tent; the sweep's unshadowed median
   displays at 0.945.
-- **Noise:** OIDN with albedo and normal passes, and adaptive sampling to a 0.01 noise floor.
+- **Noise:** OIDN with albedo and normal passes, and adaptive sampling to a 0.02 noise floor.
 - **Options:** both options from the same cameras: with stones, and metal only.
 
 ## 3. The Matrix Gold / Rhino bar (render_judge)
@@ -142,6 +157,9 @@ Each sheet shows:
 - the frame: fill and a light seamless background;
 - **a gold-colour floor:** mid-tone saturation ≥ 0.35 for yellow and ≥ 0.25 for rose. This guards against the
   founder's khaki "Windows 98" gold; the old H1 measured 0.25.
+
+**Since RENDER-02 the gate also blocks** on black, flat, grainy, missing and wrongly coloured pictures; the limits and what
+they were set between are in `analysis/RENDER_CHECK.md`.
 
 The other look bounds (hue, contrast, the dark and white band shares, grain) are **advisories** until #340
 calibrates them. They are recorded with every view, and they never reject a customer's job.

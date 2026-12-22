@@ -1351,6 +1351,32 @@ def _skip_render(why):
     raise Skip(f'skipped: {why}; it cannot be delivered, so no catalogue renders')
 
 
+def step_check_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None):
+    """The check renders (engine/render_schedule.py stage 1): the four small views the verdict is taken from."""
+    R = module('render')
+    if R is None or not hasattr(R, 'job_piece') or R.find_blender() is None:
+        return step_render(mesh, gems, job_dir, gold_colour, karat, render_kwargs)  # the stub's views, as before
+    import render_schedule
+    kw = {k: v for k, v in (render_kwargs or {}).items() if k in ('exposure', 'reframe', 'kind', 'conventional')}
+    piece = R.job_piece(mesh, gems, metal=gold_colour, karat=karat, name=job_dir.name, invent_stones=False, **kw)
+    files, rep = render_schedule.render_checks(piece, job_dir / 'renders', R.vision_provider())
+    return files, _blender_record(rep, files, job_dir)
+
+
+def _blender_record(rep, files, job_dir):
+    """The render step's record from a set's summary (render_schedule.collect)."""
+    options = rep.get('options') or {}
+    return {'renderer': 'blender', 'metal': rep.get('metal'), 'preset': rep.get('preset'),
+            'render_s': rep.get('render_s'), 'verdict_renders': rep.get('verdict'), 'seats': rep.get('seats'),
+            'gate': {opt: {k: o.get(k) for k in ('gate', 'catalogue_views')} for opt, o in options.items()},
+            'missing': rep.get('missing') or [], 'rejected': rep.get('rejected') or [],
+            'files': [str(Path(f).relative_to(job_dir)) for f in files],
+            # verify takes a view's recorded verdict only for these very pictures
+            'sha256': {str(Path(f).relative_to(job_dir)): hashlib.sha256(Path(f).read_bytes()).hexdigest()
+                       for f in files},
+            'verdict': 'pass' if rep.get('verdict') == 'catalogue' else 'fail'}
+
+
 def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None, sub='renders'):
     out_dir = job_dir / sub
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1362,16 +1388,7 @@ def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None
                              invent_stones=False, **(render_kwargs or {}))
         # render_job's two-option summary (#302, ledger #53): renders/with_stones/ and renders/metal_only/, one
         # gate per option; the verdict is catalogue only when both options are (#346)
-        rep = json.loads((out_dir / 'render_report.json').read_text())
-        options = rep.get('options') or {}
-        return files, {'renderer': 'blender', 'metal': rep.get('metal'), 'preset': rep.get('preset'),
-                       'render_s': rep.get('render_s'), 'verdict_renders': rep.get('verdict'), 'seats': rep.get('seats'),
-                       'gate': {opt: {k: o.get(k) for k in ('gate', 'catalogue_views')} for opt, o in options.items()},
-                       'files': [str(Path(f).relative_to(job_dir)) for f in files],
-                       # verify takes a view's recorded verdict only for these very pictures
-                       'sha256': {str(Path(f).relative_to(job_dir)): hashlib.sha256(Path(f).read_bytes()).hexdigest()
-                                  for f in files},
-                       'verdict': 'pass' if rep.get('verdict') == 'catalogue' else 'fail'}
+        return files, _blender_record(json.loads((out_dir / 'render_report.json').read_text()), files, job_dir)
     J = _need('judge', 'main')
     from PIL import Image
     imgs = J.render_mesh(mesh, list(RENDER_VIEWS.values()), size=768, n_points=1_500_000, metal=gold_colour)
@@ -1397,24 +1414,50 @@ def step_defer_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwarg
     raise Skip(DEFERRED)
 
 
+def render_check(job_dir, render_kwargs=None) -> dict:
+    """The check renders of a run_job(render=False) job; the inputs stay for the catalogue renders. render_kwargs: the
+    set-up changed after a failed check; the catalogue renders then use it too."""
+    import pickle
+    f = Path(job_dir) / RENDER_INPUT
+    if render_kwargs:
+        a = pickle.loads(f.read_bytes())
+        f.write_bytes(pickle.dumps(a | {'render_kwargs': {**(a['render_kwargs'] or {}), **render_kwargs}}))
+    return _render_saved(job_dir, step_check_render)
+
+
 def render_deferred(job_dir) -> dict:
-    """The catalogue render of a run_job(render=False) job: step_render on the saved inputs; its record replaces the
-    deferred one in job_report.json, with the renders in output and the status summarised again."""
+    """The catalogue render of a run_job(render=False) job; its inputs stay in the folder when pictures are missing, so
+    the same call (or engine/render_schedule.py on another runner) goes on with those."""
+    rec = _render_saved(job_dir, step_render)
+    if rec['status'] != 'failed' and not rec['report'].get('missing'):
+        (Path(job_dir) / RENDER_INPUT).unlink()
+    return rec
+
+
+def _render_saved(job_dir, step) -> dict:
+    """`step` on the saved render inputs: its record replaces the render step's in job_report.json, with the renders in
+    output and the status summarised again. Catalogue renders (step_render) come after the verdict, so only the views that
+    passed go to output, and a run that crashed leaves the check renders and their record as they were."""
     import pickle
     job_dir = Path(job_dir)
-    f = job_dir / RENDER_INPUT
-    a = pickle.loads(f.read_bytes())
+    a = pickle.loads((job_dir / RENDER_INPUT).read_bytes())
     report = json.loads((job_dir / 'job_report.json').read_text())
     steps = Steps()
-    renders = steps.run('render', step_render, a['mesh'], a['gems'], job_dir, a['gold_colour'], a['karat'],
+    renders = steps.run('render', step, a['mesh'], a['gems'], job_dir, a['gold_colour'], a['karat'],
                         a['render_kwargs'], required=False, module_name='render')
     rec = steps.records[0]
+    if step is step_render:
+        if rec['status'] == 'failed':
+            report['catalogue_render_error'] = rec['report']
+            (job_dir / 'job_report.json').write_text(json.dumps(report, indent=1, default=_jsonable))
+            return rec
+        below = set(rec['report'].get('rejected') or [])
+        renders = [p for p in renders or [] if str(Path(p).relative_to(job_dir / 'renders')) not in below]
     report['steps'] = [rec if s.get('step') == 'render' else s for s in report.get('steps', [])]
     report.setdefault('output', {})['renders'] = [str(Path(p).relative_to(job_dir)) for p in renders or []]
     if report.get('status') in ('ok', 'partial'):
         report['status'] = summarise(report['steps'])
     (job_dir / 'job_report.json').write_text(json.dumps(report, indent=1, default=_jsonable))
-    f.unlink()
     return rec
 
 
@@ -1828,13 +1871,14 @@ def gem_material(stone_type, colour):
     stone of that type renders as the coloured gem the photo reads (render/library.py GEMS)."""
     c = str(colour or 'colourless').lower().replace(' ', '_').replace('-', '_')
     base = ORDERED_GEMS.get(str(stone_type or 'cz').lower(), str(stone_type or 'diamond'))
-    if c in ('colourless', 'white', 'clear', 'none', ''):
-        return base
+    if c in ('colourless', 'white', 'clear', 'none', ''):  # a colourless sapphire is not a blue one
+        return module('render').LIB.coloured_gem(base, 'white') or base
     if c == 'pink' and base == 'cubic_zirconia':
         return 'pink_cz'
     if c in PALE_CZ and base == 'cubic_zirconia':
         return 'peach_cz'
-    return COLOURED_GEMS.get(c, base)
+    own = module('render').LIB.coloured_gem(base, c)  # a green garnet is a tsavorite, a yellow diamond a diamond
+    return own or COLOURED_GEMS.get(c, base)
 
 
 def colour_stones(d, spec, stone_type):

@@ -76,20 +76,32 @@ def object_noise(rgb: np.ndarray, mask: np.ndarray) -> float:
     return float(1.4826 * np.median(np.abs(r - np.median(r))))
 
 
+SEAT_FILL = 0.4  # a stone covers at least this share of its own seat's opening; a loose one far less of a finger hole
+
+
+def _seat_openings(gem_mask: np.ndarray, metal_mask: np.ndarray) -> np.ndarray:
+    """The holes of the metal silhouette that a stone fills (`SEAT_FILL`): seats, not finger holes."""
+    holes, n = ndimage.label(ndimage.binary_fill_holes(metal_mask) & ~metal_mask)
+    if n == 0:
+        return np.zeros_like(metal_mask)
+    filled = ndimage.mean(gem_mask, holes, np.arange(1, n + 1))
+    return np.isin(holes, 1 + np.nonzero(filled >= SEAT_FILL)[0])
+
+
 def gem_containment(gem_mask: np.ndarray, metal_mask: np.ndarray, contact_px: float | None = None) -> float:
-    """Share of gem pixels that belong to a seated gem: inside the filled metal silhouette, or part of a gem
-    (connected gem region) that touches the metal within `contact_px`. A gem floating outside the piece (lost
-    seat, wrong pose) lowers it; set gems in their seats and claws stay at ~1. "Touches" matters for crowns that
-    stand above the claws: between two prongs the stone is open to the top, so it is never inside the filled
-    silhouette, yet it is held (#162)."""
+    """Share of gem pixels that belong to a held gem: on the metal silhouette, or part of a gem (connected gem region)
+    that touches the metal within `contact_px`. A gem floating outside the piece or inside the finger hole (lost seat,
+    wrong pose) lowers it; set gems in their seats and claws stay at ~1, also between two prongs, where the stone is
+    open to the top (#162), and a stone that fills the opening it lies in. A larger hole is not metal: filling the whole
+    silhouette counted a stone hanging in the finger hole as seated (RENDER-03). A gem in front of the metal looks held in any picture; its seat is measured in 3D
+    (engine/final_check.py)."""
     gem_mask, metal_mask = gem_mask.astype(bool), metal_mask.astype(bool)
     if gem_mask.sum() == 0:
         return 1.0
     if contact_px is None:
         contact_px = GEM_CONTACT_PX * max(gem_mask.shape)
-    # the metal silhouette filled (a gem sits inside a ring of claws or a bezel), then grown by the contact gap
-    filled = ndimage.binary_fill_holes(metal_mask)
-    near = ndimage.binary_dilation(filled, iterations=max(1, int(round(contact_px))))
+    holding = metal_mask | _seat_openings(gem_mask, metal_mask)
+    near = ndimage.binary_dilation(holding, iterations=max(1, int(round(contact_px))))
     lab, n = ndimage.label(gem_mask)
     touching = np.unique(lab[near & gem_mask])
     seated = np.isin(lab, touching[touching > 0])
@@ -444,7 +456,27 @@ def _hsv(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return h, s, mx
 
 
-def look_metrics(img, mask: np.ndarray | None = None, neutral: bool = False) -> dict:
+OUTLINE_STEP = 0.02  # colour step (largest channel) across the piece's edge that an eye still sees
+
+
+def outline_visible(rgb: np.ndarray, mask: np.ndarray) -> float:
+    """Share of the piece's outline where the picture really changes from just outside to just inside it. A blank frame
+    with a perfect object mask has none."""
+    r = max(2, mask.shape[1] // 256)
+    inner, outer = ndimage.binary_erosion(mask, iterations=r), ndimage.binary_dilation(mask, iterations=r)
+    edge = mask & ~ndimage.binary_erosion(mask)
+    if not edge.any():
+        return 0.0
+
+    def nearest(where):
+        return ndimage.distance_transform_edt(~where, return_distances=False, return_indices=True)
+    i, o = nearest(inner), nearest(~outer)
+    ys, xs = np.nonzero(edge)
+    a, b = rgb[i[0][ys, xs], i[1][ys, xs]], rgb[o[0][ys, xs], o[1][ys, xs]]
+    return float((np.abs(a - b).max(-1) > OUTLINE_STEP).mean())
+
+
+def look_metrics(img, mask: np.ndarray | None = None, neutral: bool = False, metal: np.ndarray | None = None) -> dict:
     """What makes a render read as a Matrix Gold / V-Ray catalogue shot, as numbers:
     - fill_side: the piece's box over the frame on its tighter side (the piece fills 70-80 %);
     - bg_level / bg_spread: the background's median luma and its 5-95 % spread (light grey-white, seamless);
@@ -453,7 +485,10 @@ def look_metrics(img, mask: np.ndarray | None = None, neutral: bool = False) -> 
     - metal_contrast: V range p5-p95 on the metal; dark_share / bright_share: metal at V < 0.35 / > 0.9 (the
       dark and white bands of polished metal in a softbox studio);
     - shadow: how much the contact shadow darkens the background just under the piece (0 = none);
-    - noise: the object's high-frequency residual (grain)."""
+    - noise: the object's high-frequency residual (grain);
+    - outline: the share of the piece's outline the picture shows.
+    `metal`: the pixels where the renderer saw metal. The metal is then measured on all of them, whatever their colour;
+    without it (reference photos) it is guessed by saturation, and black or grey pixels drop out of the measure."""
     rgb, alpha, (w0, h0) = _rgb_alpha(img)
     m = J.object_mask(rgb, alpha) if mask is None else np.asarray(mask, bool)
     if m.shape != rgb.shape[:2]:
@@ -476,7 +511,11 @@ def look_metrics(img, mask: np.ndarray | None = None, neutral: bool = False) -> 
         yb = y[min(h - 1, y1 - h // 40): min(h, y1 + h // 25), xs.min(): xs.max() + 1][band]
         out["shadow"] = round(float(out["bg_level"] - np.percentile(yb, 5)), 4) if yb.size > 20 else 0.0
     hue, sat, val = _hsv(rgb)
-    metal = m & ((sat > 0.18) if not neutral else (sat < 0.25))
+    if metal is None:
+        metal = m & ((sat > 0.18) if not neutral else (sat < 0.25))
+    else:  # one pixel in from the edge, where the metal mixes with the background and the stones
+        out["outline"] = round(outline_visible(rgb, m), 4)
+        metal = ndimage.binary_erosion(np.asarray(metal, bool), iterations=1)
     if metal.sum() > 50:
         v = val[metal]
         mid = (v > 0.35) & (v < 0.85)
@@ -509,27 +548,51 @@ MATRIX_RANGES_ROSE = {**MATRIX_RANGES, "metal_hue": (10.0, 32.0), "metal_sat": (
 MATRIX_SKIP_NEUTRAL = ("metal_hue", "metal_sat")  # white gold: colour bounds do not apply
 
 
-# Which bounds BLOCK a render until the reference calibration (#340) is recorded. Blocking: the frame (fill, a
-# light seamless background) and the gold's colour floor, the founder's "Windows 98" khaki (old H1: sat 0.25;
-# the matrix studio's gold measures 0.43-0.53). The other bounds (hue, contrast, dark / white band shares, grain)
-# are provisional: reported as advisories, never a reason to reject a customer's job. #296's runner proof showed
-# why: the uncalibrated white-band ceiling 0.40 failed bright but correct views of H1 and rg188.
+# Which bounds BLOCK a render. Only fill and background used to: a black, a flat, a noisy and a wrongly coloured render
+# all passed (RENDER-02). These are the wide limits of what is still a picture of the ordered metal, set between every
+# correct render of the #296 studio measured in analysis/RENDER_CHECK.md and the planted failures of
+# test_render_check.py; the catalogue look (MATRIX_RANGES) stays an advisory until its reference calibration (#340).
 MATRIX_BLOCKING = {"fill_side", "bg_level"}
+MATRIX_LIMITS = {
+    "dark_share": (0.0, 0.70),  # black or unlit metal
+    "metal_contrast": (0.12, 1.0),  # flat, reflectionless metal; a plate that faces the lens is calm, never even
+    "noise": (0.0, 0.02),  # grain
+    "outline": (0.60, 1.0),  # the piece is not in the picture
+}
+# degrees; disjoint, so one gold never passes as the other: the reddest yellow (22k) reads 37.0, the yellowest rose
+# (22k) 31.0
+MATRIX_HUE = {"yellow": (34.0, 50.0), "rose": (8.0, 34.0)}
 MATRIX_SAT_FLOOR = {"yellow": 0.35, "rose": 0.25}
+WHITE_SAT_MAX = 0.12  # rhodium white: any more colour is another metal
+
+
+def _blocking(metrics: dict, colour: str) -> list[str]:
+    fails = []
+    limits = dict(MATRIX_LIMITS)
+    if colour in MATRIX_HUE:
+        limits |= {"metal_hue": MATRIX_HUE[colour], "metal_sat": (MATRIX_SAT_FLOOR[colour], 1.0)}
+    else:
+        limits["metal_sat"] = (0.0, WHITE_SAT_MAX)
+    for k, (lo, hi) in limits.items():
+        v = metrics.get(k)
+        if v is None and k in ("metal_hue", "metal_sat"):
+            fails.append(f"no {colour} gold colour on the piece (no metal mid-tones)")
+        elif v is not None and not lo <= v <= hi:
+            fails.append(f"{k} {v} outside [{lo}, {hi}] for {colour} gold")
+    return list(dict.fromkeys(fails))
 
 
 def matrix_check(metrics: dict, colour: str = "yellow") -> PreCheck:
-    """The look metrics against MATRIX_RANGES (rose: its hue/saturation; white: no colour bounds). failures =
-    the blocking ones (MATRIX_BLOCKING, the gold-colour floor); the provisional bounds go to values['advisories']."""
+    """The look metrics of one view. failures: outside the limits of a picture of the ordered metal (`_blocking`, and
+    MATRIX_BLOCKING of the catalogue look); values['advisories']: outside the rest of MATRIX_RANGES (rose: its
+    hue/saturation; white: no colour bounds)."""
+    if metrics.get("empty"):
+        return PreCheck(False, ["empty frame: no piece in the picture"], dict(metrics) | {"advisories": []})
     rng = MATRIX_RANGES_ROSE if colour == "rose" else MATRIX_RANGES
-    fails, adv = [], []
-    if colour != "white" and metrics.get("metal_sat") is None:
-        fails.append(f"no {colour} gold colour on the piece (grey or washed-out metal)")
-    floor = MATRIX_SAT_FLOOR.get(colour)
-    if floor is not None and metrics.get("metal_sat") is not None and metrics["metal_sat"] < floor:
-        fails.append(f"metal_sat {metrics['metal_sat']} < {floor}: khaki / washed-out gold")
+    fails, adv = _blocking(metrics, colour), []
+    blocked = {f.split(" ")[0] for f in fails}
     for k, (lo, hi) in rng.items():
-        if colour == "white" and k in MATRIX_SKIP_NEUTRAL:
+        if k in blocked or (colour == "white" and k in MATRIX_SKIP_NEUTRAL):
             continue
         v = metrics.get(k)
         if v is None or lo <= v <= hi:

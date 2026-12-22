@@ -69,7 +69,7 @@ STEP_PLAIN = {
     'quality': 'Checking every detail', 'render': 'Rendering photos of your design',
     'export': 'Preparing the factory files', 'judge': 'Comparing the design with your photo',
 }
-LOOK_DEV_PRESETS = ('preview',)  # engine/render.py LOOK_DEV_PRESETS (test_render_step keeps them equal)
+LOOK_DEV_PRESETS = ('preview', 'check')  # engine/render.py LOOK_DEV_PRESETS (test_render_step keeps them equal)
 NEEDS_SIZE = ('ring', 'bracelet', 'bangle', 'necklace')
 # stone_policy's price words -> the contract's `$`...`$$$$`; the word is kept as `price_label`
 PRICE_TIER = {'budget': '$', 'budget-mid': '$$', 'mid': '$$', 'mid-premium': '$$$', 'premium': '$$$',
