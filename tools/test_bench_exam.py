@@ -53,7 +53,7 @@ def test_rerun_matches_its_own_sign_off_and_passes_when_judged(tmp):
     folder = make(tmp, sign_off={})
     first = exam(tmp, folder)
     assert has(first, 'sign_off.json: grams') and first['same'] == 'not judged' and not B.passes(first), first
-    signed = json.loads((tmp / 'run' / 'rerun' / 'sign_off.json').read_text())
+    signed = json.loads((tmp / 'run' / 'rerun' / 'standard' / 'sign_off.json').read_text())
     signed['judged'] = {'same_piece': True, 'worst_difference': 'none', 'build': B.build_digest(folder)}
     make(tmp, sign_off=signed)
     res = exam(tmp, folder)
@@ -147,7 +147,7 @@ def test_table_counts_passes_and_keeps_its_columns():
          'problems': []}
     text = B.table([r, r | {'id': 'p2', 'problems': ['check: x']}], 'abc')
     assert '**1 of 2 pieces pass.**' in text and 'a / b' in text
-    assert {line.count('|') for line in text.splitlines() if line.startswith('|')} == {10}
+    assert {line.count('|') for line in text.splitlines() if line.startswith('|')} == {14}
 
 
 if __name__ == '__main__':

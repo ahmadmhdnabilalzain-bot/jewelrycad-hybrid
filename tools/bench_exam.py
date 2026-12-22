@@ -123,9 +123,10 @@ def load_build(folder: Path):
     return module.build
 
 
-def rebuild(folder: Path, photo: Path, out: Path, guard: Guard) -> dict:
-    """build(photo) under the guard, then the casting standard on the written files."""
-    from bench import checklist
+def rebuild(folder: Path, photo: Path, out: Path, guard: Guard, save) -> None:
+    """build(photo) under the guard, then both versions signed off (engine/bench/versions.py). save(part) keeps what is
+    measured so far: a lightening that runs out of time does not lose the standard version's row."""
+    from bench import versions
     from bench.piece import Piece
     guard.active = True
     try:
@@ -136,10 +137,12 @@ def rebuild(folder: Path, photo: Path, out: Path, guard: Guard) -> dict:
         raise TypeError(f'build(photo) returned {type(piece).__name__}, not bench.piece.Piece')
     if piece.photo_stones is None:
         raise ValueError('photo_stones is None: the stones counted on the photo are required ([] for none)')
-    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out / 'rerun', photo_stones=piece.photo_stones,
-                             findings=piece.findings)
-    return {k: rep[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm')} | {
-        'order_kind': piece.order.kind, 'bangle': piece.order.bangle}
+    std = versions.standard(piece, out / 'rerun')
+    save({'rerun': {k: std[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight')} | {
+        'order_kind': piece.order.kind, 'bangle': piece.order.bangle, 'machines': std.get('machines'),
+        'stone_plan': std.get('stone_plan')}})
+    light, reason = versions.lightweight(piece, std, out / 'rerun')
+    save({'lightweight': light['weight'] if light else None, 'lightweight_reason': reason})
 
 
 def child(spec_file: Path) -> int:
@@ -148,13 +151,17 @@ def child(spec_file: Path) -> int:
     guard = Guard(photo)
     guard.install()
     result = {}
+
+    def save(part: dict):
+        result.update(part, reads=guard.seen)
+        GR.write_json(out / 'result.json', result)
+
     try:
-        result['rerun'] = rebuild(folder, photo, out, guard)
+        rebuild(folder, photo, out, guard, save)
     except Exception as e:  # noqa: BLE001 - a broken build is the piece's result, its traceback is in the log
         traceback.print_exc()
-        result['error'] = f'{type(e).__name__}: {e}'[:400]
-    result['reads'] = guard.seen
-    GR.write_json(out / 'result.json', result)
+        save({'error': f'{type(e).__name__}: {e}'[:400]})
+    save({})
     return 0
 
 
@@ -270,11 +277,16 @@ def exam_piece(folder: Path, row: dict | None, out: Path, *, limit: float = GR.L
     res['problems'] += got.get('reads', [])
     if m['killed']:
         res['problems'].append(f"killed: {m['killed']}")
+    elif got.get('error'):
+        res['problems'].append(got['error'])
     elif 'rerun' not in got:
-        res['problems'].append(got.get('error') or f"the build process exited {m['exit']} without a result")
-    else:
+        res['problems'].append(f"the build process exited {m['exit']} without a result")
+    if 'rerun' in got:
         rerun = got['rerun']
         res['castable'], res['notes'] = rerun['castable'], rerun['notes']
+        res.update(weight=rerun['weight'], lightweight=got.get('lightweight'),
+                   lightweight_reason=got.get('lightweight_reason'), machines=rerun['machines'],
+                   stone_plan=rerun['stone_plan'])
         if rerun['order_kind'] != ORDER_KIND[row['kind']]:
             res['problems'].append(f"order kind {rerun['order_kind']}, the set says {row['kind']}")
         if rerun['bangle'] != (row['kind'] == 'bangle'):  # a bangle is measured inside, not by its builder's length
@@ -304,17 +316,36 @@ def exam_row(folder: Path, row: dict | None, out: Path) -> dict:
                 'same': 'not judged', 'worst': '', 'problems': [f'exam crashed: {type(e).__name__}: {e}'[:400]]}
 
 
+def grams(w: dict | None) -> str:
+    """cast / with stones; polished and to-melt are estimates (engine/bench/versions.py)."""
+    if not w:
+        return ''
+    return (f"{w['cast_g']:.2f} cast, {w['stones_g']:.2f} stones, {w['total_g']:.2f} total; "
+            f"~{w['polished_g']:.2f} polished, ~{w['melt_g'][0]:.1f}-{w['melt_g'][1]:.1f} to melt")
+
+
+def machine_answers(machines) -> str:
+    """bench/machines.py owns the shape; shown as it is until then 'not stated' says nobody asked."""
+    if not machines:
+        return 'not stated'
+    return machines if isinstance(machines, str) else json.dumps(machines, default=str)[:300]
+
+
 def table(results: list[dict], commit: str) -> str:
     def cell(x) -> str:
         return P.one_line(x).replace('|', '/') if x else ''
 
-    L = ['# Bench exam', '', f'**{sum(map(passes, results))} of {len(results)} pieces pass.** Commit {commit}.', '',
-         '| Piece | Kind | Pass | Castable | Notes | Minutes | Judged same piece | Worst difference | Problems |',
-         '|---|---|---|---|---|---|---|---|---|']
+    L = ['# Bench exam', '', f'**{sum(map(passes, results))} of {len(results)} pieces pass.** Commit {commit}.',
+         'Grams of gold in the ordered karat. "~" marks an estimate (sources in engine/bench/versions.py).', '',
+         '| Piece | Kind | Pass | Castable | Standard g | Lightweight g (or why not) | Machines | Stone plan | Notes | '
+         'Minutes | Judged same piece | Worst difference | Problems |',
+         '|' + '---|' * 13]
     for r in results:
+        light = grams(r.get('lightweight')) or cell(r.get('lightweight_reason'))
         L.append(f"| {r['id']} | {r['kind']} | {'yes' if passes(r) else 'no'} | {'yes' if r['castable'] else 'no'} | "
-                 f"{cell('; '.join(r['notes']))} | {r['minutes']} | {r['same']} | {cell(r['worst'])} | "
-                 f"{'<br>'.join(cell(p) for p in r['problems'])} |")
+                 f"{grams(r.get('weight'))} | {light} | {cell(machine_answers(r.get('machines')))} | "
+                 f"{cell(r.get('stone_plan') or 'not stated')} | {cell('; '.join(r['notes']))} | {r['minutes']} | "
+                 f"{r['same']} | {cell(r['worst'])} | {'<br>'.join(cell(p) for p in r['problems'])} |")
     return '\n'.join(L) + '\n'
 
 
