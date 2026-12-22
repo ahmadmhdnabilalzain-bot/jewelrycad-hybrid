@@ -79,3 +79,6 @@ say yes. Verdict recorded in sign_off.json: 0 of 3 (round 3). That sign-off and 
 re-carved one that is still running. Lightweight: not run for this build.
 
 **21:35 UTC:** the mane and band re-carving has a new build in work; not checked or judged yet.
+
+**22:33 UTC:** the mane and band re-carving is on its trial build of about the fourth number and has reached judge pictures;
+not yet signed off or read. **Next:** check it against the photo, sign off (standard, then lightweight), three fresh readers.
