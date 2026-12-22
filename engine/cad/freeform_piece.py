@@ -40,6 +40,7 @@ ENGINE = Path(__file__).resolve().parents[1]
 BUILD_LIMIT_S = 1500      # within the job's hour, with the gates after it
 CANDIDATES = 40_000        # surface points a stone without a measured place may sit on
 STONE_GAP = 1.15           # centre distance of laid stones / their mean size: room for the prongs
+BEAD_SUPPORT = 0.8        # share of the disc around a bead-set stone that must be surface
 SEAT_SETTINGS = {"prong": "prong", "claw": "claw", "bezel": "bezel", "pave": "pave", "bead": "bead", "flush": "flush",
                  # a setting family the body has no rails or bars for is held stone by stone, and the report says so
                  "halo": "prong", "cluster": "claw", "channel": "flush", "bar": "bead", "tension": "bezel"}
@@ -98,6 +99,12 @@ def _lay(pts: np.ndarray, nrm: np.ndarray, count: int, size: float, taken: list)
     return rows
 
 
+def _supported(pts: np.ndarray, at: tuple, size: float, area_per_point: float) -> bool:
+    """True when the face around `at` is there to carry a stone of `size`: bead pins stand beside the stone."""
+    near = int((np.linalg.norm(pts - np.asarray(at), axis=1) <= size * 0.7).sum())
+    return near * area_per_point >= BEAD_SUPPORT * np.pi * (size * 0.7) ** 2
+
+
 def seats_for(spec, sizes: list[tuple], intent: dict | None, fit_stones: list, body: trimesh.Trimesh,
               ring: bool) -> tuple:
     """One Seat per stone of the reading, and where each group's places came from: the exact design intent, else the
@@ -119,6 +126,11 @@ def seats_for(spec, sizes: list[tuple], intent: dict | None, fit_stones: list, b
                 raise FreeformError("piece", "stones", f"no face to lay {g.count} stones on")
             rows = [(p, n, None) for p, n in _lay(*face, g.count, max(size), taken)]
             places[i] = "laid on the face"
+            per_point = float(body.area) / CANDIDATES
+            if setting in ("bead", "pave") and not all(_supported(face[0], p, max(size), per_point)
+                                                       for p, _, _ in rows):
+                places[i] += f", prong heads in place of {setting} (no face beside the stones for beads)"
+                setting = "prong"
         seats += [Seat(shape, size, tuple(p), tuple(n), setting, None if x is None else tuple(x),
                        n_prongs=g.prongs or 4) for p, n, x in rows[:g.count]]
     return seats, places

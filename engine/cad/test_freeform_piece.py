@@ -51,6 +51,15 @@ def test_stones_are_laid_on_the_head_without_overlap():
     assert min(gaps) >= 1.3 * P.STONE_GAP - 1e-6, gaps
 
 
+def test_bead_stones_on_bare_wire_get_prong_heads_and_say_so():
+    """Seen on rg168: a bead pin beside a stone laid on openwork falls off the body."""
+    wire = trimesh.creation.torus(9.6, 0.4, major_sections=200, minor_sections=24)
+    wire.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
+    stone = StoneGroup(role="accent", shape="round", count=3, arrangement="row", setting="bead")
+    seats, places = P.seats_for(_spec([stone]), [(1.0,)], None, [], wire, ring=True)
+    assert {s.setting for s in seats} == {"prong"} and "prong heads in place of bead" in places[0], places
+
+
 def test_whole_ring_with_a_stone():
     """The finished solid: closed, one body, the hole at the size, the stone seated, the report naming the path."""
     stone = StoneGroup(role="centre", shape="round", count=1, arrangement="solitaire", setting="bezel", size_rel=0.15)
