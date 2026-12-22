@@ -60,6 +60,32 @@ def test_pave_that_cannot_clear_the_head_is_a_gap():
         raise AssertionError("20 stones beside a 5 mm head on a 10 mm disc were accepted")
 
 
+def test_pave_is_laid_at_the_pitch_its_count_was_derived_with():
+    """stone_count derives a field's count at seats.pave_pitch (stone + 0.05): 7 x 7 of 1.3 mm go on a 12.8 mm
+    square, which holds only 45 with a 0.2 web between seats."""
+    asm = _build(("pendant.plate", {"outline": "square", "length": 12.8, "width": 12.8, "thickness": 1.6}, "body"),
+                 ("pendant.pave", {"count": 49, "size_mm": 1.3}, "pave"))
+    pave = asm.parts[1]
+    xy = np.array([s.position[:2] for s in pave.stones])
+    near = np.sort(np.linalg.norm(xy[:, None] - xy[None], axis=2), axis=1)[:, 1]
+    assert len(xy) == 49 and pave.meta["stone_d"] == 1.3, pave.meta
+    np.testing.assert_allclose(near, seats.pave_pitch(1.3), atol=1e-6)
+
+
+def test_pave_on_a_named_form_is_set_in_its_face_inside_the_frame():
+    asm = _build(("pendant.form", {"kind": "medallion", "size": 25.0}, "body"),
+                 ("pendant.pave", {"count": 40, "size_mm": 1.2}, "pave"))
+    body, pave = asm.parts
+    face = body.meta["face_z"]
+    top = CP.robust_manifold(body.shape).bounding_box()[5]
+    assert top > face + 0.3, "the medallion's bead ring stands over its face"
+    frame = CP.robust_manifold(body.shape).trim_by_plane((0.0, 0.0, 1.0), face + 0.05).project()
+    assert len(pave.stones) == 40 and pave.meta["stone_d"] == 1.2, pave.meta
+    for s in pave.stones:
+        dot = m3d.CrossSection.circle(0.6, 24).translate(list(s.position[:2]))
+        assert (dot ^ frame).area() < 1e-6 and abs(s.position[2] - face) < 1.0, np.round(s.position, 2)
+
+
 def test_one_size_is_the_stone_width():
     [head] = PB._head_parts({"setting": "claw", "shape": "oval", "size_mm": 6.0}, 18, "body")
     np.testing.assert_allclose(head.stones[0].size_mm, (8.4, 6.0))
