@@ -358,10 +358,16 @@
   }
  },
  "judged": {
-  "by": "bench.judging card, three fresh readers, round five",
-  "same_piece": false,
+  "card": "agent/JUDGE.md",
+  "date": "2026-12-22",
+  "round": 5,
   "yes": 1,
   "of": 3,
-  "worst_difference": "The scarab reads as a peanut shape with loose dashes for legs; the crocodile has saw teeth and a beak."
+  "same_piece": false,
+  "wrong": [
+   "scarab (2 of 3 readers)",
+   "crocodile (1 of 3 readers)"
+  ],
+  "weak": null
  }
 }
