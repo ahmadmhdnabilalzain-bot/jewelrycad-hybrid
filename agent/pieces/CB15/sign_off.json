@@ -3,9 +3,9 @@
   "castable": true,
   "failing": [],
   "notes": [
-   "casting: flow: 4 masses need their own feeder (0 severe)"
+   "casting: flow: 3 masses need their own feeder (0 severe)"
   ],
-  "grams": 36.296,
+  "grams": 36.301,
   "findings": [],
   "remarks": [
    "Enamel is not cast. After casting: clean and pickle, then fire opaque and transparent blues, greens and clear flux in thin coats over the carved petals and leaves, inside the gold rim (cell 0.25 mm deep, colours as in the picture).",
@@ -28,43 +28,43 @@
   "machines": {
    "measures": {
     "wall": {
-     "mm": 0.676,
+     "mm": 0.683,
      "at": [
-      15.46,
-      -12.03,
-      2.64
+      7.0,
+      -0.2,
+      1.87
      ]
     },
     "wire": {
-     "mm": 0.649,
+     "mm": 0.652,
      "at": [
-      3.03,
-      -18.52,
-      1.01
+      2.44,
+      -22.28,
+      0.96
      ]
     },
     "gap": {
-     "mm": 0.196,
+     "mm": 0.203,
      "at": [
-      3.71,
-      1.77,
-      2.72
+      3.55,
+      1.84,
+      2.77
      ]
     },
     "detail": {
-     "mm": 0.188,
+     "mm": 0.2,
      "at": [
-      5.97,
-      7.8,
-      3.55
+      5.94,
+      7.83,
+      3.57
      ]
     },
     "spot": {
-     "mm": 0.568,
+     "mm": 0.579,
      "at": [
-      3.73,
-      -18.58,
-      0.97
+      3.72,
+      -18.57,
+      0.96
      ]
     },
     "size_mm": [
@@ -73,15 +73,15 @@
      8.53
     ],
     "cut": {
-     "mm": 0.242,
+     "mm": 0.276,
      "at": [
-      -12.96,
-      -8.99,
-      3.37
+      -4.19,
+      -17.78,
+      3.71
      ],
-     "open_deg": 113,
-     "surface_mm": 0.455,
-     "depth_mm": 0.145
+     "open_deg": 111,
+     "surface_mm": 0.535,
+     "depth_mm": 0.189
     },
     "unmeasured_cuts": []
    },
@@ -297,17 +297,17 @@
    }
   },
   "weight": {
-   "cast_g": 36.296,
+   "cast_g": 36.301,
    "stones_g": 0.0,
-   "total_g": 36.296,
-   "polished_g": 35.479,
+   "total_g": 36.301,
+   "polished_g": 35.484,
    "polished_g_range": [
-    35.207,
-    35.752
+    35.212,
+    35.756
    ],
    "melt_g": [
-    72.592,
-    79.851
+    72.602,
+    79.862
    ],
    "enamel_g_estimate": [
     1.17,
@@ -321,7 +321,7 @@
   "notes": [
    "casting: flow: 4 masses need their own feeder (0 severe)"
   ],
-  "grams": 31.897,
+  "grams": 31.901,
   "findings": [],
   "remarks": [
    "Enamel is not cast. After casting: clean and pickle, then fire opaque and transparent blues, greens and clear flux in thin coats over the carved petals and leaves, inside the gold rim (cell 0.25 mm deep, colours as in the picture).",
@@ -344,43 +344,43 @@
   "machines": {
    "measures": {
     "wall": {
-     "mm": 0.527,
+     "mm": 0.524,
      "at": [
-      7.39,
-      -0.99,
-      2.07
+      15.36,
+      -11.98,
+      2.79
      ]
     },
     "wire": {
-     "mm": 0.496,
+     "mm": 0.519,
      "at": [
-      1.63,
-      -19.07,
-      1.08
+      7.8,
+      -3.18,
+      2.19
      ]
     },
     "gap": {
-     "mm": 0.207,
+     "mm": 0.201,
      "at": [
-      3.71,
-      1.97,
-      2.67
+      3.75,
+      1.8,
+      2.73
      ]
     },
     "detail": {
-     "mm": 0.211,
+     "mm": 0.209,
      "at": [
-      5.94,
-      7.82,
-      3.55
+      5.85,
+      7.56,
+      3.59
      ]
     },
     "spot": {
      "mm": 0.432,
      "at": [
-      -7.89,
-      -22.13,
-      2.43
+      -7.88,
+      -22.12,
+      2.45
      ]
     },
     "size_mm": [
@@ -389,15 +389,15 @@
      8.53
     ],
     "cut": {
-     "mm": 0.238,
+     "mm": 0.278,
      "at": [
-      -12.99,
-      -9.06,
-      3.34
+      -4.22,
+      -17.75,
+      3.74
      ],
-     "open_deg": 108,
-     "surface_mm": 0.452,
-     "depth_mm": 0.152
+     "open_deg": 110,
+     "surface_mm": 0.531,
+     "depth_mm": 0.193
     },
     "unmeasured_cuts": []
    },
@@ -446,7 +446,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "casting: wall 0.52 mm at [15.36, -11.98, 2.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the smallest wall",
@@ -460,7 +460,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "casting: wall 0.52 mm at [15.36, -11.98, 2.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the smallest wall",
@@ -490,7 +490,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "casting: wall 0.52 mm at [15.36, -11.98, 2.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the smallest wall",
@@ -511,7 +511,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wall 0.52 mm at [15.36, -11.98, 2.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ]
     }
    },
@@ -520,7 +520,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.52 mm at [15.36, -11.98, 2.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -532,7 +532,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.52 mm at [15.36, -11.98, 2.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -544,7 +544,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.52 mm at [15.36, -11.98, 2.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -556,7 +556,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.52 mm at [15.36, -11.98, 2.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "flask size not fully published",
@@ -569,7 +569,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.52 mm at [15.36, -11.98, 2.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -581,7 +581,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.52 mm at [15.36, -11.98, 2.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "flask size not fully published",
@@ -594,7 +594,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.52 mm at [15.36, -11.98, 2.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -606,7 +606,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.52 mm at [15.36, -11.98, 2.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -618,7 +618,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.52 mm at [15.36, -11.98, 2.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -630,7 +630,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.53 mm at [7.39, -0.99, 2.07]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.52 mm at [15.36, -11.98, 2.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -641,17 +641,17 @@
    }
   },
   "weight": {
-   "cast_g": 31.897,
+   "cast_g": 31.901,
    "stones_g": 0.0,
-   "total_g": 31.897,
-   "polished_g": 31.179,
+   "total_g": 31.901,
+   "polished_g": 31.183,
    "polished_g_range": [
-    30.94,
-    31.419
+    30.944,
+    31.422
    ],
    "melt_g": [
-    63.794,
-    70.173
+    63.802,
+    70.182
    ],
    "enamel_g_estimate": [
     1.18,
