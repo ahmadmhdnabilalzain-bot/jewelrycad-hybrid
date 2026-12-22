@@ -26,8 +26,11 @@ from .stone_plan import OVER_SHARE
 FILING_MM = 0.2             # PR-028: cleanup takes up to this; added to prong tips and bead pins only
 REACH_MM, REACH_D = 0.6, 0.25   # a claw over a stone stands at most this far outside its girdle: mm, share of the width
 FIT_MM = 0.02               # the drop path is this much wider than the girdle, per side
-SECTION_MM = 0.005          # the girdle section is smoothed by this, so the riser leaves no needle faces
-INSET_MM = 0.01             # the riser stands this far inside the claw's own walls: no two faces on one plane
+SECTION_MM = 0.0002         # the girdle section is smoothed by this: finer facets than the surface check counts
+INSET_MM = 0.005            # the riser stands this far inside the claw's own walls: no two faces on one plane
+DOME_MM, DOME_SHARE, DOME_STEPS = 0.4, 0.4, 48     # the claw's end: radius, its share of the section, smoothness
+SOFT_MM = 0.3               # radius that turns the section's facets into small arcs
+PRONG_MM, BEAD_MM = 0.45, 0.25    # casting floors (CHECKLIST, Metal): a thinner riser does not fill
 SEEN_MM3 = 1e-4             # as stone_plan._closed_over
 ELSEWHERE_MM3 = 0.05        # boolean noise and dropped crumbs, not a change anyone sees
 
@@ -65,6 +68,38 @@ def _reach_in(part: m3d.Manifold, outline: np.ndarray) -> float:
     return float(max(0.0, (edge - np.hypot(v[:, 0], v[:, 1])).max()))
 
 
+def _claw_end(section: m3d.CrossSection, length: float) -> m3d.Manifold:
+    """The riser with a domed end, as a claw is cast: a flat cut end has a hard edge and reads as unfinished. One loft
+    of rings with the same corners, so that the faces are even strips and the dome reads as one smooth surface."""
+    soft = min(SOFT_MM, DOME_SHARE * float(np.sqrt(section.area())) / 2)      # the section's facets become small arcs
+    rounded = section.offset(-soft, m3d.JoinType.Miter, 2.0).offset(soft, m3d.JoinType.Round, 2.0, 360)
+    section = rounded if rounded.area() > 0 else section
+    points = np.asarray(max(section.to_polygons(), key=len), float)
+    middle = points.mean(0)
+    reach = float(np.linalg.norm(points - middle, axis=1).min())
+    dome = min(DOME_MM, DOME_SHARE * float(np.sqrt(section.area())), DOME_SHARE * 2 * reach, length / 2)
+    angles = np.linspace(0.0, np.pi / 2, DOME_STEPS)
+    rings = [(1.0, -0.02)] + [(1.0 - dome * (1.0 - np.cos(a)) / reach, length - dome + dome * np.sin(a)) for a in angles]
+    n = len(points)
+    verts = np.vstack([np.column_stack([middle + (points - middle) * k, np.full(n, z)]) for k, z in rings])
+    i, j = np.arange(n), (np.arange(n) + 1) % n
+    faces = []
+    for r in range(len(rings) - 1):
+        low, high = r * n, (r + 1) * n
+        faces += [np.column_stack([low + i, low + j, high + j]), np.column_stack([low + i, high + j, high + i])]
+    caps = np.asarray(m3d.triangulate([points]))
+    faces += [caps[:, ::-1], caps + (len(rings) - 1) * n]
+    end = m3d.Manifold(m3d.Mesh(np.asarray(verts, np.float32), np.asarray(np.vstack(faces), np.uint32)))
+    if end.status() != m3d.Error.NoError or end.volume() <= 0:
+        raise ClawError(f'the claw end does not close ({end.status()}, {end.volume():.3f} mm3)')
+    return end
+
+
+def _floor(stone) -> float:
+    """The thinnest riser that fills: a prong's floor (CHECKLIST, Metal), a bead's or lip's is the wire's."""
+    return PRONG_MM if stone.setting == 'prong' else BEAD_MM
+
+
 def _claws_of(local: m3d.Manifold, stone, path: m3d.CrossSection) -> list[tuple[m3d.Manifold, float]]:
     """(riser that carries the claw up again, reach in) for each claw over this stone, in the stone's frame."""
     outline = _outline(stone)
@@ -75,13 +110,14 @@ def _claws_of(local: m3d.Manifold, stone, path: m3d.CrossSection) -> list[tuple[
     for part in (local ^ _prism(near, 0.0, d)).decompose():
         if (part ^ over).volume() <= SEEN_MM3:
             continue                                        # stands beside the stone: not over it
-        section = (part.slice(0.01).simplify(SECTION_MM) - path).offset(-INSET_MM, m3d.JoinType.Miter, 2.0)
-        if section.area() <= 0:
-            raise ClawError(f'{stone.shape} {d:g} mm at {np.round(stone.position, 2).tolist()}: metal over the stone '
-                            'does not stand on anything at its girdle; no claw to raise')
+        section = (part.slice(0.01) - path).offset(-INSET_MM, m3d.JoinType.Miter, 2.0).simplify(SECTION_MM)
+        if section.offset(-_floor(stone) / 2, m3d.JoinType.Miter, 2.0).area() <= 0:
+            raise ClawError(f'{stone.shape} {d:g} mm at {np.round(stone.position, 2).tolist()}: less than {_floor(stone)} mm '
+                            'of the drawn claw stands beside the girdle, so no claw can be cast for a setter; make room '
+                            'for it, share it with the next stone, or order the stones cast in place')
         reach = _reach_in(part, outline)
         length = part.bounding_box()[5] + reach + FILING_MM
-        out.append((_prism(section, -0.02, length), reach))
+        out.append((_claw_end(section, length), reach))
     return out
 
 

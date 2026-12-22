@@ -1,0 +1,20 @@
+# rehearsal_r1 log (minute 0 = photo on the bench, 2026-12-22 20:04:46 UTC)
+
+- m1 photo fetched, sha256 matches, `uv sync` 16 s
+- m2 guess: photo has a full background; `camera.photo_mask` needs alpha and `fit_ring` a plain band (here: swivel bezel, wire wraps, thick foot). No page for a face-on ring photo of this kind: camera built by hand (square-on, finger axis along the view)
+- m4 missing page: swivel / pivot bezel. No tool in `engine/joints` for it; decided two castings + two pivot pins
+- m6 missing page: what ring size means when the bezel hangs into the opening. Decided: the largest circle that passes (band to bezel underside, bezel flat) is the ordered size; proportions of the photo kept, so the ring is large
+- m7 read: swivel signet, cartouche intaglio on top, crocodile intaglio (dark) on the front face, frame lines, two knob ends, wire wrap on both shoulders, plain swelling foot, no stones
+- m5 built first solid (2 closed castings, 3002 + 3127 mm3). Tool: relief refuses field/levels one rule at a time (edge+foot, overlap, field off chart, stroke crossing a level), 4 rebuilds of 20 s
+- m5 missing step: Blender is not installed by `uv sync`; METHOD/README do not send a hand player to agent/machine/setup.sh or render/setup.sh before look.render
+- m10 first sign-off (237 s, 3.3 GB): 95.0 g, NOT castable: flow (heavy solid), detail 0.1018 > 0.1, overlap at the bezel (real: arm tube enters the bezel), band.closed 183 deg + band.width (the ring checks expect a round hole with band all round; a swivel ring's opening is oval and closed by the bezel)
+- m16 judge reading 1 (three fresh readers on judge2): 0 of 3. All: crocodile WRONG, scarab WRONG; WEAK: sun discs read as rings, cartouche and bar thin, knob ends pointed, foot without its lengthwise crease
+- m16 guess: relief.Level with a round edge does not make a dished disc (flat floor, reads as a ring); cut ellipsoids after `laid` instead
+- m21 FIRST FULL RESULT. std 97.1 g, light 45.9 g, both NOT castable; readers 0 of 3 (judge2). Failing: ring.size +0.11 mm, band.closed, band.width, detail p95; light also a loose crumb. Sign-off takes 315 to 330 s per variant with two at once
+- m29 judge round 2 (judge3): no reading passes; each has exactly one main WRONG (scarab drawn as two striped ovals), no other WRONG
+- m29 root fix: dished hollows are now `bench.relief.dished` with a test; METHOD says to run render/setup.sh before the first look
+- m35 judge round 3 (judge4): beetle and zigzag WRONG in two or more readings. Cause: a sunk sign with a bright floor shows only its edges; the photo's cuts carry brown patina. Fix: every sign a solid Level with `recess` antiqued
+- m38 judge round 4 (judge5): 1 of 3; all three fault the central sign (smooth keyhole). Fix: hatched wing case, folded head. Fourth sign-off: ring.size now passes
+- m50 judge round 5 (judge6): 1 of 3 (scarab in two readings, crocodile in one). Readers for this round ran on a larger model than earlier rounds. Shape frozen; final sign-off of it
+- tool a jeweller should have had: a standalone per-casting detail report; the gate's "at" is the coarsest 2 mm cell, not the failing surface, so the detail fail could not be located from it
+- m56 final sign-off of the frozen shape (350 s per variant): std 92.01 g, light 44.23 g, both NOT castable (detail, band.closed; light also band.width); notes written
