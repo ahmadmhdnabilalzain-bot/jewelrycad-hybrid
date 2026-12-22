@@ -248,16 +248,18 @@ def test_signature_matches_job(tmp):
 
 
 def test_render_after_the_checks(tmp):
-    """#361: the catalogue render runs only on an attempt whose other checks all passed. A failing attempt is not
-    rendered and its verdict lists only the checks that ran (the render checks pick no strategy); a passing one is
-    rendered (job.render_deferred) and verified in full; render_deferred replaces the deferred step record."""
+    """#361, RENDER-05: only an attempt whose other checks all passed is rendered, first the few check views
+    (job.render_check) the full verdict is taken from, then, once the STL is verified, the catalogue views
+    (job.render_deferred), which never change the verdict. A failing attempt is not rendered and its verdict lists only
+    the checks that ran (the render checks pick no strategy)."""
     import pickle
     import trimesh
     J = R.module('job')
     assert 'render' in inspect.signature(J.run_job).parameters
     calls, rendered = [], []
-    orig = J.render_deferred
-    J.render_deferred = lambda d: rendered.append(Path(d))
+    orig, orig_check = J.render_deferred, J.render_check
+    J.render_deferred = lambda d: rendered.append('catalogue')
+    J.render_check = lambda d, kw=None: rendered.append(kw or Path(d))
     try:
         for geometry_ok in (False, True):
             adir = tmp / f'defer_{geometry_ok}'
@@ -277,8 +279,18 @@ def test_render_after_the_checks(tmp):
             else:
                 assert not rendered and len(calls) == 1 and verdict.failing == ['watertight'], (calls, verdict)
                 assert what.startswith('not rendered') and not (adir / J.RENDER_INPUT).exists()
+        # RENDER-14: a check render that is only too dark is made once more, lighter, on the same geometry
+        dark = {'renders': {'hero.png': {'failures': ['dark_share 0.81 outside [0.0, 0.7] for yellow gold']}}}
+
+        def dark_once(d, checks=V.CHECKS, **kw):
+            bad = 'render_quality' in checks and rendered == [adir]
+            return V.Verdict([V.Check(c, V.FAIL if bad and c == 'render_quality' else V.PASS, '',
+                                      dark if c == 'render_quality' else {}) for c in checks])
+        rendered.clear()
+        verdict, what = R._verify_then_render(adir, dark_once, None, None, None)
+        assert verdict.passed and rendered == [adir, {'exposure': 0.5}] and 'again' in what, (rendered, what)
     finally:
-        J.render_deferred = orig
+        J.render_deferred, J.render_check = orig, orig_check
     # render_deferred on a real deferred record: step_render's record replaces it, the status is summarised again
     jd = tmp / 'defer_job'
     jd.mkdir()
@@ -299,6 +311,27 @@ def test_render_after_the_checks(tmp):
     assert rec['status'] == 'ok' and [s['status'] for s in rep['steps']] == ['ok', 'ok'], rep
     assert rep['status'] == 'ok' and rep['output']['renders'] == ['renders/hero.png'] and \
         not (jd / J.RENDER_INPUT).exists(), rep
+    # catalogue renders that crash or miss a picture leave the check renders in place and keep the inputs for a resume
+    (jd / J.RENDER_INPUT).write_bytes(pickle.dumps({'mesh': trimesh.creation.box(), 'gems': [], 'gold_colour': 'yellow',
+                                                    'karat': '18k', 'render_kwargs': None}))
+
+    def crash(*a):
+        raise RuntimeError('Blender stopped with code 137')
+    try:
+        J.step_render = crash
+        J.render_deferred(jd)
+        after = json.loads((jd / 'job_report.json').read_text())
+        assert after['steps'] == rep['steps'] and after['output'] == rep['output'] and (jd / J.RENDER_INPUT).exists()
+        assert '137' in after['catalogue_render_error'], after
+        J.step_render = lambda mesh, gems, job_dir, *a: (
+            [job_dir / 'renders' / 'with_stones' / f for f in ('render_01.png', 'render_02.png')],
+            {'renderer': 'blender', 'verdict': 'fail', 'missing': [{'view': 'side'}], 'rejected': ['with_stones/render_02.png']})
+        J.render_deferred(jd)
+        after = json.loads((jd / 'job_report.json').read_text())
+        assert after['output']['renders'] == ['renders/with_stones/render_01.png'], 'a picture below the bar is not output'
+        assert (jd / J.RENDER_INPUT).exists(), 'a missing picture can still be rendered'
+    finally:
+        J.step_render = orig
     # guarded_job with the default job and verifier: every attempt runs render=False, the render checks wait
     photo, cache = setup(tmp)
     seen = []
@@ -307,21 +340,30 @@ def test_render_after_the_checks(tmp):
                         glb=None, generate=None, render=True):
         seen.append(render)
         write_job(job_dir, photo, glb, generate, weight_version=weight_version)
+        if keep_inputs:
+            (Path(job_dir) / J.RENDER_INPUT).write_bytes(b'x')
 
+    keep_inputs = True
     real_runner, real_verify = R.default_runner, V.verify
     R.default_runner = lambda: job_with_render
     V.verify = lambda adir, checks=V.CHECKS, **kw: V.Verdict([V.Check(c, V.PASS, 'mock') for c in checks])
-    renders = []
-    J.render_deferred = lambda d: renders.append(Path(d))
+    lost = [{'option': 'with_stones', 'view': 'side', 'why': 'Blender stopped with code 137'}]
+    J.render_check = lambda d, kw=None: None
+    J.render_deferred = lambda d: {'status': 'ok', 'verdict': 'fail', 'report': {'missing': lost, 'render_s': 9.0}}
     try:
         rep = R.guarded_job(photo, 7, job_dir=tmp / 'jdefer', cache=cache)
+        keep_inputs = False
         # final_render=False (the scoreboard before GPU renders): never rendered, never delivered; the render checks
         # are pending, not passed
         seen.clear()
         nr = R.guarded_job(photo, 7, job_dir=tmp / 'jnorender', cache=cache, final_render=False)
     finally:
         R.default_runner, V.verify = real_runner, real_verify
-        J.render_deferred = orig
+        J.render_deferred, J.render_check = orig, orig_check
+    # a lost catalogue picture is reported; the verified STL is delivered all the same
+    assert rep['deliver'] and rep['catalogue_renders'] == {'status': 'incomplete', 'missing': lost, 'gate': None,
+                                                           'render_s': 9.0}, rep['catalogue_renders']
+    assert not list((tmp / 'jdefer' / 'delivery').rglob(J.RENDER_INPUT)), 'the inputs are not a deliverable'
     assert rep['status'] == 'delivered' and rep['attempts'][0]['render'].startswith('rendered'), rep['attempts'][0]
     assert nr['status'] == 'render_pending' and not nr['deliver'] and not nr['charge'] and seen == [False], nr
     assert nr['pending'] == list(R.RENDER_CHECKS) and nr['attempts'][0]['render'] == R.RENDER_PENDING

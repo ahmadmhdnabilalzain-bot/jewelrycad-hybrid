@@ -328,7 +328,8 @@ def plan_holder(ctx, attempt_dir):
     return {'glb': ctx.glb, 'cut_seats': False, '_note': 'seats placed only, cut by the setter'}
 
 
-_RANGE_FAIL = re.compile(r"(\w+)=(-?[\d.]+) outside \[(-?[\d.]+), (-?[\d.]+)\]")  # judge.render_quality's failures
+# judge.render_quality's failures ("fill=0.1 outside [..]") and render_judge.matrix_check's ("fill_side 0.1 outside [..]")
+_RANGE_FAIL = re.compile(r"(\w+)[= ](-?[\d.]+) outside \[(-?[\d.]+), (-?[\d.]+)\]")
 
 
 def plan_rerender(ctx, attempt_dir):
@@ -337,6 +338,12 @@ def plan_rerender(ctx, attempt_dir):
     (Phase 3b): the judge.render_mesh preview stub is never catalogue quality."""
     _need_params(ctx, 'render_kwargs')
     c = ctx.last.get('render_quality')
+    kw = rerender_kwargs(c)
+    return {'glb': ctx.glb, 'render_kwargs': kw or {'exposure': 0.3}, '_note': f'render {kw}'}
+
+
+def rerender_kwargs(c) -> dict:
+    """The studio set-up that answers the failures of a render_quality check (its CheckResult or None)."""
     fails = ' '.join(f for r in ((c.data or {}).get('renders') or {}).values() for f in r.get('failures', [])) \
         if c else ''
     kw = {}
@@ -351,9 +358,13 @@ def plan_rerender(ctx, attempt_dir):
         kw['exposure'] = -0.2 if max(over.values()) < 0.05 else -0.5
     if 'clip_high' in fails:
         kw['exposure'] = -0.5
-    if any(k in fails for k in ('fill', 'edge_touch', 'center_offset')):
+    # the matrix studio (render_judge.MATRIX_LIMITS): mostly dark metal wants light; reframing only makes a piece smaller
+    if any(m.group(1) == 'dark_share' for m in _RANGE_FAIL.finditer(fails)):
+        kw['exposure'] = 0.5
+    small = any(m.group(1) == 'fill_side' and float(m.group(2)) < float(m.group(3)) for m in _RANGE_FAIL.finditer(fails))
+    if any(k in fails for k in ('fill', 'edge_touch', 'center_offset')) and not small:
         kw['reframe'] = True
-    return {'glb': ctx.glb, 'render_kwargs': kw or {'exposure': 0.3}, '_note': f'render {kw}'}
+    return kw
 
 
 LADDER = (
@@ -503,14 +514,17 @@ def cad_inputs_key(kw: dict) -> str | None:
     return json.dumps(keyed, sort_keys=True, default=str)
 
 
+CHECK_RENDERED = 'rendered after the other checks passed: the check views'
 RENDER_PENDING = 'not rendered: the other checks passed, the render checks are pending (final_render=False)'
 
 
 def _verify_then_render(adir: Path, verifier, photo, vision, vision_key, render=True):
-    """Verify a run_job(render=False) attempt without the render checks; render (job.render_deferred) and verify
-    in full only when every other check passed. A failing attempt is not rendered: its verdict holds the checks that
-    ran, so the render checks never pick its next strategy. render=False: a passing attempt is not rendered either
-    (RENDER_PENDING; its verdict holds only the checks that ran). → (verdict, what happened to the render)."""
+    """Verify a run_job(render=False) attempt without the render checks; only when every other check passed, make the
+    check renders (job.render_check: four small views, minutes) and verify in full on them. A failing attempt is not
+    rendered: its verdict holds the checks that ran, so the render checks never pick its next strategy. A set of check
+    renders that only misses its light or framing is made once more with that corrected, on the same geometry.
+    render=False: a passing attempt is not rendered either (RENDER_PENDING; its verdict holds only the checks that ran).
+    → (verdict, what happened to the render). The catalogue renders follow the verdict (`_catalogue_renders`)."""
     J = module('job')
     checks = tuple(c for c in V.CHECKS if c not in RENDER_CHECKS)
     first = verifier(adir, photo=photo, vision=vision, vision_key=vision_key, checks=checks)
@@ -520,9 +534,28 @@ def _verify_then_render(adir: Path, verifier, photo, vision, vision_key, render=
         return first, f"not rendered: {', '.join(first.failing)} failed first"
     if not render:
         return first, RENDER_PENDING
-    if inp.exists():
-        J.render_deferred(adir)
-    return verifier(adir, photo=photo, vision=vision, vision_key=vision_key), 'rendered after the other checks passed'
+    if not inp.exists():
+        return verifier(adir, photo=photo, vision=vision, vision_key=vision_key), CHECK_RENDERED
+    J.render_check(adir)
+    full = verifier(adir, photo=photo, vision=vision, vision_key=vision_key)
+    kw = rerender_kwargs(full.get('render_quality')) if full.failing == ['render_quality'] else {}
+    if kw:
+        J.render_check(adir, kw)
+        full = verifier(adir, photo=photo, vision=vision, vision_key=vision_key)
+    return full, CHECK_RENDERED + (f', again with {kw}' if kw else '')
+
+
+def _catalogue_renders(adir: Path) -> dict:
+    """The catalogue renders of a passed attempt (job.render_deferred). They never change its verdict: what is missing or
+    below the bar is reported, the inputs stay in the attempt's folder and engine/render_schedule.py renders the rest."""
+    J = module('job')
+    if not (adir / J.RENDER_INPUT).exists():
+        return {'status': 'none', 'why': 'no render inputs kept'}
+    rec = J.render_deferred(adir)
+    rep = rec.get('report') if isinstance(rec.get('report'), dict) else {}
+    done = rec.get('verdict') == 'pass' and not rep.get('missing')
+    return {'status': 'complete' if done else 'incomplete', 'missing': rep.get('missing') or [],
+            'gate': rep.get('gate'), 'render_s': rep.get('render_s'), **({} if rep else {'why': str(rec.get('report'))})}
 
 
 def _verdict_record(v: V.Verdict) -> dict:
@@ -675,6 +708,9 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
             report['status'] = 'delivered'
             report['delivered_attempt'] = n
             report.update(deliver=True, charge=True)
+            if defer:  # the STL is verified; its catalogue pictures can only add to it
+                write()
+                report['catalogue_renders'] = _catalogue_renders(adir)
             _promote(adir, job_dir / 'delivery')
             break
         strategy = pick()
@@ -797,7 +833,7 @@ def _all_glbs(job_dir: Path, glb) -> list[Path]:
 def _promote(src: Path, dst: Path):
     if dst.exists():
         shutil.rmtree(dst)
-    shutil.copytree(src, dst, ignore=shutil.ignore_patterns('work'))
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns('work', module('job').RENDER_INPUT))
 
 
 def main(argv=None):
