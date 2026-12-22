@@ -311,7 +311,7 @@ SEAT = {
 # Settings that are never cast in place: a full bezel/collet (CIP-037: bezels broke most often;
 # CIP-031 the stone must be open to the investment), tension and invisible (fitted at the bench).
 NO_CIP_SETTINGS = ("bezel", "collet", "tension", "invisible")
-POINTED_CUTS = ("pear", "marquise", "princess", "heart", "trillion")
+POINTED_CUTS = ("pear", "marquise", "princess", "heart", "trillion", "lozenge")
 CORNERED_CUTS = ("emerald", "asscher", "radiant", "baguette", "cushion")  # guarded on fragile stones (BZ-053)
 
 
