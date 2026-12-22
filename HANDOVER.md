@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-22 21:44 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-22 21:52 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -58,10 +58,10 @@ says why no lighter one is safe. Print the score from the records:
 
 | State | Pieces |
 |---|---|
-| **Done: 8** | CB03 hedgehog ring, CB07 pierced leaf band, CB08 mermaid signet, CB09 flower ring, CB11 lattice bombé ring, CB13 intaglio signet, CB14 acanthus signet, Met 238030 owl brooch |
+| **Done: 9** | CB03 hedgehog ring, CB07 pierced leaf band, CB08 mermaid signet, CB09 flower ring, CB11 lattice bombé ring, CB13 intaglio signet, CB14 acanthus signet, CB15 enamel head pendant (every one of the 10 printers and 10 casting machines says yes, both weights), Met 238030 owl brooch |
 | **Done, but signed before the machine table was last changed (16:52 UTC): 1** | CB18 chandelier earrings; to be signed again, does not count until then |
 | **Castable and the same piece, only the lightweight version is missing: 4** | CB06 skull and snake ring (3 of 3 readers, 30.58 g), CB21 panther cuff, CB22 double snake cuff, Met 446732 kada (being made, in the order kada, CB22, CB21) |
-| **Castable, not yet the same piece: 9** | CB02, CB04, CB05, CB10, CB15, CB16 (light version fails its stone count), CB17, CB23, Met 450957 |
+| **Castable, not yet the same piece: 8** | CB02, CB04, CB05, CB10, CB16 (light version fails its stone count), CB17, CB23, Met 450957 |
 | **Not signed for casting: 2** | CB01; Met 451447 (3 of 3 readers already say the same piece) |
 | Dropped | CB19 |
 | Simple public pieces, signed and read again: 15 | 6 castable and the same piece: H5, N6, neck10010, rg154, rg173, ring008 (no lightweight versions yet); table with every fault: [SCOREBOARD.md](analysis/bench_complex/SCOREBOARD.md). N7 and glbr0031 have no room beside the stones for a claw that a setter can close: they are tried with the zirconia cast in place |
@@ -76,6 +76,7 @@ Weights of the finished ones, 18k as cast, standard / lightweight in grams:
 | CB09 | 20.05 | none safe | Met 238030 | 26.68 | 21.98 |
 | CB11 | 4.67 | none safe | Met 446732 | 53.40 | being made |
 | CB13 | 13.04 | 12.35 | CB22 | 37.67 | being made |
+| CB15 | 36.30 | 31.90 | | | |
 
 Each piece has `agent/pieces/<name>/NOTES.md` and `sign_off.json` (weight, machines, stone plan, findings).
 
@@ -95,7 +96,6 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 | CB04 double lion ring | 0 of 3 | castable at 27.45 g; the manes and the line texture of the band, being carved again |
 | CB05 tiger ring | 0 of 3 | muzzle, eye, collar |
 | CB10 openwork pendant | 0 of 3 | stopped after round 7: the photo is too small, a larger one is needed |
-| CB15 enamel head pendant | 1 of 3 | the eye reads frontal, the brow is weak; castable 36.30 / 31.90 g |
 | CB16 panther pendant | 1 of 3 | stones on the face, drop bezels; standard castable at 21.59 g, the light one fails its stone count |
 | CB17 panther tassel earrings | 1 of 3 | muzzle and mouth, the plain top links |
 | CB23 floral bracelet | 0 of 3 (round 2) | third build signed castable, 45.1 g; waits for the photo's lens blur in the comparison picture (`bench/lens.py`, not calibrated yet), light version running |
@@ -139,7 +139,7 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | `proof-01-general-body` | CB01 |
 | `proof-02-figures` | memory and time of `bench.pave` and `crevices.close` on heavy pave (were 8 to 10 GB and 30 minutes). Its change to `castability.py` is marked untested and is held out of the base until it shows equal numbers on five signed pieces |
 | `proof-03-bracelets` | lightweight versions of the kada, CB22, CB21 |
-| `proof-04-pendants` | CB15 round 4 (face), CB16 round 3 |
+| `proof-04-pendants` | CB15 is done; CB16 round 3 |
 | `proof-05-earrings` | CB17 next round, then CB18 signed again |
 | `proof-06-necklaces` | Met 451447 |
 | `proof-10-reader-judges` | CB05, the face |
