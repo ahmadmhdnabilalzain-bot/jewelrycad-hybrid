@@ -14,3 +14,7 @@
 - m29 judge round 2 (judge3): no reading passes; each has exactly one main WRONG (scarab drawn as two striped ovals), no other WRONG
 - m29 root fix: dished hollows are now `bench.relief.dished` with a test; METHOD says to run render/setup.sh before the first look
 - m35 judge round 3 (judge4): beetle and zigzag WRONG in two or more readings. Cause: a sunk sign with a bright floor shows only its edges; the photo's cuts carry brown patina. Fix: every sign a solid Level with `recess` antiqued
+- m38 judge round 4 (judge5): 1 of 3; all three fault the central sign (smooth keyhole). Fix: hatched wing case, folded head. Fourth sign-off: ring.size now passes
+- m50 judge round 5 (judge6): 1 of 3 (scarab in two readings, crocodile in one). Readers for this round ran on a larger model than earlier rounds. Shape frozen; final sign-off of it
+- tool a jeweller should have had: a standalone per-casting detail report; the gate's "at" is the coarsest 2 mm cell, not the failing surface, so the detail fail could not be located from it
+- m56 final sign-off of the frozen shape (350 s per variant): std 92.01 g, light 44.23 g, both NOT castable (detail, band.closed; light also band.width); notes written
