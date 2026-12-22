@@ -32,6 +32,7 @@ class Gem:
     setting: str  # design_spec.SETTINGS
     arrangement: str  # design_spec.ARRANGEMENTS
     material: str = "diamond"
+    group: int = 0  # the reading's stone group (a "mixed" group is split into one Gem per cut)
 
 
 @dataclass(frozen=True)

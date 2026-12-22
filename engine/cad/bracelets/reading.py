@@ -11,6 +11,7 @@ from .model import BraceletError, Design, Gem, Order
 # words in the piece type / subtypes / techniques / notes / findings -> the surface or family (whole words only)
 _SURFACE_WORDS = {"braid": ("braid", "braided", "plait", "plaited", "woven", "weave"),
                   "rope": ("rope", "twisted")}
+DOUBLE_STRAND = "second chain strand (on the bench list; one strand is modelled)"
 # each cut's length and width as shares of the group's read size
 CUT_ASPECT = {"round": (1.0, 1.0), "oval": (1.0, 0.8), "pear": (1.25, 0.8), "emerald": (1.0, 0.75),
               "heart": (1.0, 1.0), "marquise": (1.6, 0.8), "princess": (1.0, 1.0), "baguette": (1.5, 0.6),
@@ -78,9 +79,7 @@ def _unbuilt(spec, gems: list) -> tuple:
     """Everything read that no bracelet builder makes."""
     out = [_UNBUILT[x] for x in [*spec.techniques, *(f.type for f in spec.findings)] if x in _UNBUILT]
     if any("double strand" in f.detail.lower() for f in spec.findings):
-        out.append("second chain strand (one strand is built)")
-    if any(f.type == "chain_station" for f in spec.findings):
-        out.append("tube stations on the chain")
+        out.append(DOUBLE_STRAND)
     if any(g.shape == "heart" for g in gems):
         out.append("heart cut (export.py has no heart outline: built square)")
     return tuple(dict.fromkeys(out))
@@ -106,10 +105,10 @@ def read(spec, order: Order = Order(), karat: int = 18) -> Design:
             cuts = _mixed_cuts(g.setting_detail or "")
             n = len(cuts)
             gems += [Gem(g.role, cut, round(L * CUT_ASPECT[cut][0], 2), round(L * CUT_ASPECT[cut][1], 2),
-                         (g.count + n - 1 - k) // n, g.setting, g.arrangement, material) for k, cut in enumerate(cuts)]
+                         (g.count + n - 1 - k) // n, g.setting, g.arrangement, material, i) for k, cut in enumerate(cuts)]
             decisions.append(("stones", "mixed cuts cycled " + ", ".join(cuts), g.setting_detail or "GLBR-0013"))
         else:
-            gems.append(Gem(g.role, g.shape, L, W, int(g.count), g.setting, g.arrangement, material))
+            gems.append(Gem(g.role, g.shape, L, W, int(g.count), g.setting, g.arrangement, material, i))
         decisions.append(("stones", f"{g.count} x {g.shape} {size['length']}x{size['width']}", str(size["rule"])))
     return Design(kind, order, tuple(gems), int(karat), surface, frozenset(f.type for f in spec.findings),
                   tuple(decisions), _unbuilt(spec, gems))

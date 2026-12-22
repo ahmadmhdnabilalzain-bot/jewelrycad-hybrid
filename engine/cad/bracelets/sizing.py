@@ -1,6 +1,8 @@
 """The ordered size of every bracelet family. One rule each, with its source; the text says what was assumed."""
 from __future__ import annotations
 
+import numpy as np
+
 import bracelet as BR  # the oval bangle rules (EE1/EE2) live there
 
 from .model import BraceletError, Design, Order
@@ -24,7 +26,10 @@ def flexible_length(design: Design, spec=None) -> tuple[float, str]:
 
 
 def round_inner(order: Order) -> tuple[float, str]:
-    """Inner diameter of a closed slip-on bangle; raises when the hand could not pass."""
+    """Inner diameter of a closed slip-on bangle. An order's length for a bangle is "around the hand (widest part)"
+    (web/lib/sizes.ts): the inside goes all the way round it. Raises when a hand could not pass."""
+    if order.length_mm is not None:
+        return float(order.length_mm / np.pi), f"around the hand {order.length_mm:.0f} mm"
     if order.inner_mm is not None:
         d, how = float(order.inner_mm), "ordered inner diameter"
     else:
@@ -39,7 +44,12 @@ def round_inner(order: Order) -> tuple[float, str]:
 
 
 def oval_inner(order: Order) -> tuple[tuple[float, float], str]:
-    """Inner (major, minor) axes of a hinged bangle or cuff (it opens, so it follows the wrist)."""
+    """Inner (major, minor) axes of a hinged bangle or cuff (it opens, so it follows the wrist). An ordered length is
+    the inside perimeter, as for a slip-on."""
+    if order.length_mm is not None:
+        per = BR.ellipse_perimeter(1.0, OVAL_ASPECT)  # perimeter of the oval with semi-axes 1 and the aspect
+        a = 2.0 * order.length_mm / per
+        return (round(a, 3), round(a * OVAL_ASPECT, 3)), f"inside perimeter {order.length_mm:.0f} mm"
     if order.inner_mm is not None:
         a = float(order.inner_mm)
         return (a, round(a * OVAL_ASPECT, 2)), "ordered inner major axis"

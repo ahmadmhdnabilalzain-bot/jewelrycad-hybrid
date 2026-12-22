@@ -2105,14 +2105,17 @@ def nest_in_eye(elements: list, head_stones: list, headinfo: dict, report: list)
 
 
 def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, karat: int = 18,
-                  overrides: dict | None = None, stone_type: str | None = None) -> DesignIntent:
+                  overrides: dict | None = None, stone_type: str | None = None,
+                  order: dict | None = None) -> DesignIntent:
     """The complete design intent of a piece from its reading and (optionally) the fit of its sketch, by its category's
     designer (cad.categories). `overrides`: the photo-vs-CAD judge's corrections (engine/cad/compare.py: layout, turns,
     arms, motifs, petals, petal_line). stone_type: the ordered stone (engine/stone_policy.py): a fragile one changes
     its own claws, walls and setting."""
     category = spec.piece.category
-    it = categories.of(category).designer()(spec, fit, id_mm=id_mm, us_size=us_size, karat=karat, overrides=overrides,
-                                            stone_type=stone_type)
+    kind = categories.of(category)
+    sizes = {"order": order} if kind.sized_by_order else {}
+    it = kind.designer()(spec, fit, id_mm=id_mm, us_size=us_size, karat=karat, overrides=overrides,
+                         stone_type=stone_type, **sizes)
     if it.category != category:
         raise ValueError(f"the {category} designer returned a design for a {it.category}")
     return it
