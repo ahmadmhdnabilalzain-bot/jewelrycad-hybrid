@@ -23,6 +23,7 @@ DEFAULT_INTERVAL_SECONDS = 1.0
 RETRIES = 3
 LONGEST_WAIT_SECONDS = 120.0
 COMMONS_THUMB_WIDTH = 1280  # one of the standard widths (wikitech.wikimedia.org/wiki/Robot_policy)
+PICTURES = ('.jpg', '.jpeg', '.png', '.webp')
 IMAGES_PER_OBJECT = 2  # the main view and one more (often the side): only one of them can enter the bank
 
 
@@ -164,7 +165,7 @@ def commons(http: Http, query: str, limit: int, skip: int = 0) -> list[Candidate
     out: list[Candidate] = []
     for page in (found.get('query') or {}).get('pages', {}).values():
         info = (page.get('imageinfo') or [{}])[0]
-        if not info.get('url', '').lower().endswith(('.jpg', '.jpeg', '.png', '.webp')):
+        if not urlsplit(info.get('url', '')).path.lower().endswith(PICTURES):  # Commons adds a query to the address
             continue
         meta = {key: value.get('value', '') for key, value in info.get('extmetadata', {}).items()}
         licence = meta.get('LicenseShortName', '')

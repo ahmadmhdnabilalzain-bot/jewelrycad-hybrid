@@ -54,6 +54,24 @@ def test_one_host_is_asked_slowly_and_a_429_is_obeyed():
     assert 'asked to wait 77751' in refused(http.get, 'https://api.openverse.org/x')
 
 
+class Listing:
+    """Answers one Commons listing."""
+    def __init__(self, *files):
+        self.pages = {str(n): {'pageid': n, 'title': url, 'imageinfo': [{
+            'url': url, 'descriptionurl': f'https://commons.wikimedia.org/{n}',
+            'extmetadata': {'LicenseShortName': {'value': licence}, 'Artist': {'value': '<a>A. Maker</a>'}}}]}
+            for n, (url, licence) in enumerate(files)}
+
+    def json(self, *_):
+        return {'query': {'pages': self.pages}}
+
+
+def test_commons_keeps_reusable_pictures_only():
+    found = S.commons(Listing(('https://u/ring.jpg?utm_source=x', 'CC BY 2.0'), ('https://u/film.ogv', 'CC0'),
+                              ('https://u/other.jpg', 'CC BY-SA 4.0')), 'Category:Gold rings', 10)
+    assert [(c.title, c.credit) for c in found] == [('https://u/ring.jpg?utm_source=x', 'A. Maker')]
+
+
 def test_the_bank_is_never_inside_the_repository():
     os.environ['PHOTO_BANK_DIR'] = str(B.ROOT / 'analysis' / 'bank')
     try:
