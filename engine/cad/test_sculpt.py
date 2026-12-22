@@ -50,6 +50,18 @@ def test_split_pinches():
     assert S.is_closed_manifold(np.c_[F2, -np.ones(len(F2), int)]) and len(V2) == len(V) + 2
 
 
+def test_touching_sheets_stay_apart_in_the_stl():
+    """The pinch repair leaves two vertices on one spot; an STL welds them back into a four-face edge."""
+    V = np.array([[0, 0, 0], [0, 0, 1], [1, 0, 0.5], [0, 1, 0.5], [-1, 0, 0.5], [0, -1, 0.5]], float)
+    F = np.array([[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2], [0, 4, 1], [0, 5, 4], [1, 4, 5], [0, 1, 5]])
+    V = np.vstack([V, V[:2]])                       # the second tetrahedron gets its own copy of the shared edge
+    F[4:] = np.where(F[4:] < 2, F[4:] + 6, F[4:])
+    touching = trimesh.Trimesh(V, F, process=False)
+    welded = lambda m: trimesh.Trimesh(np.asarray(m.vertices, np.float32), m.faces, process=True)
+    assert not welded(touching).is_watertight
+    assert welded(S.separate_touches(touching)).is_watertight
+
+
 def test_cage_closes_between_thin_walls():
     """A comb of 0.5 walls 0.1 apart: the decimation presses neighbouring sheets onto shared edges; the pinch repair
     must still give every edge two faces."""
