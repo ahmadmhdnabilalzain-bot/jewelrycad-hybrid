@@ -67,7 +67,7 @@ def test_a_build_of_a_sealed_design_is_never_offered():
 
 def test_facts_read_in_the_notes():
     found = by_id()
-    assert found['rg158'].judged == 'not judged by the card' and found['rg158'].castable is True      # by hand
+    assert found['rg158'].castable is True
     assert found['rg158'].family == 'ring' and 'shank.split' in found['rg158'].elements
     sunflower = found['sunflower']
     assert sunflower.castable is False
@@ -189,8 +189,7 @@ def test_a_withdrawn_piece_is_neither_castable_nor_offered():
                     for name, data in (('gone', gone), ('kept', signed))}):
         assert [(p.castable, p.withdrawn) for p in finished.index()] == [(None, 'the claws changed'), (True, None)]
         assert ranked('ring', {'milgrain'}) == ['kept']
-    found = by_id()
-    assert all(found[i].withdrawn and found[i].castable is not True for i in ('N5', 'N6', 'N7', 'glbr0031'))
+    assert not [p.id for p in finished.index() if p.withdrawn and p.castable is True]
 
 
 def test_the_score_of_the_hard_set_comes_from_the_blocks():

@@ -24,7 +24,7 @@ import final_check  # noqa: E402
 import proof_score_piece  # noqa: E402
 import seats  # noqa: E402
 import weight  # noqa: E402
-from bench import judging, stone_plan, versions  # noqa: E402
+from bench import judging, machines, stone_plan, versions  # noqa: E402
 
 VERSIONS = ('standard', 'lightweight')
 SAME_VOLUME = 0.005          # share: the STL is the built metal cleaned for export, never more than this apart
@@ -141,8 +141,8 @@ def check_version(piece, folder: Path, scratch: Path, standard_metal=None) -> di
     failing = [f'delivered files: {r.line()}' for r in files if r.status == 'fail'] + signed['failing']
     grams = round(abs(metal.volume) * weight.density(piece.order.karat, piece.order.colour) / 1000, 3)
     made_by = signed['machines']
-    yes = {group: sorted(n for n, a in made_by[group].items() if a['answer'] == 'yes')
-           for group in ('printers', 'casters')}
+    yes = {'printers': sorted(machines.usable_printers(made_by)),            # those whose pattern casting can fill
+           'casters': sorted(n for n, a in made_by['casters'].items() if a['answer'] == 'yes')}
     return {'castable': signed['castable'] and not failing, 'failing': failing[:SHOWN], 'failing_count': len(failing),
             'grams': grams, **yes}
 

@@ -96,42 +96,40 @@ def coarse_turns(metal: trimesh.Trimesh) -> list[str]:
 
 
 def _near(solid: m3d.Manifold, bounds: np.ndarray) -> m3d.Manifold:
-    """The metal inside a box wide enough that whatever fill_problems measures there is unchanged."""
+    """The metal inside a box wide enough that whatever finish.fill_problem measures there is unchanged."""
     lo, hi = bounds[0] - 2 * finish.TOUCH_MM, bounds[1] + 2 * finish.TOUCH_MM
     return solid ^ m3d.Manifold.cube(tuple(hi - lo)).translate(tuple(lo))
 
 
-def _fill_problem(solid: m3d.Manifold, number: int, fill: tuple, findings) -> list[str]:
-    name, mesh = fill
-    lo, hi = mesh.bounds[0] - finish.TOUCH_MM, mesh.bounds[1] + finish.TOUCH_MM
-    near = [(n, m) for n, m in findings if (m.bounds[1] >= lo).all() and (m.bounds[0] <= hi).all()]
-    at = ', '.join(f'{v:.2f}' for v in mesh.bounds.mean(0))
+def _fill_problem(solid: m3d.Manifold, number: int, fill: tuple, held: list, floating: list[str]) -> list[str]:
+    at = ', '.join(f'{v:.2f}' for v in fill[1].bounds.mean(0))
     return [f'{said} (fill {number} of the list, middle at ({at}))'
-            for said in finish.fill_problems(seats.manifold_to_trimesh(solid), [fill], near)]
+            for said in finish.fill_problem(solid, held, floating, fill)]
 
 
-def _fills_in(solid: m3d.Manifold, numbered: list[tuple[int, tuple]], findings) -> list[str]:
-    """Divided by place until one fill is left with the metal round it: a boolean against the whole piece per fill is
+def _fills_in(solid: m3d.Manifold, numbered: list[tuple[int, tuple]], held: list, floating: list[str]) -> list[str]:
+    """held, floating: the bought parts, told apart on the whole piece. Divided by place until one fill is left with the metal round it: a boolean against the whole piece per fill is
     most of the time sign_off spends here. A box without any metal keeps the metal it was cut from."""
     bounds = np.array([mesh.bounds for _, (_, mesh) in numbered])
     box = np.array([bounds[:, 0].min(0), bounds[:, 1].max(0)])
     cropped = _near(solid, box)
     solid = solid if cropped.is_empty() else cropped
     if len(numbered) == 1:
-        return _fill_problem(solid, *numbered[0], findings)
+        return _fill_problem(solid, *numbered[0], held, floating)
     axis = int(np.ptp(box, 0).argmax())
     long = np.ptp(bounds, 1)[:, axis] > np.ptp(box, 0)[axis] / 2        # one long fill would keep its half's box whole
     order = np.argsort(bounds.mean(1)[:, axis])
     order = order[~long[order]]
     parts = [[i] for i in np.flatnonzero(long)] + [half for half in np.array_split(order, 2) if len(half)]
-    return [said for part in parts for said in _fills_in(solid, [numbered[i] for i in part], findings)]
+    return [said for part in parts for said in _fills_in(solid, [numbered[i] for i in part], held, floating)]
 
 
 def buried_or_loose(piece: Piece) -> list[str]:
     """finish.fill_problems for each fill, which names it by its number and place."""
     if not piece.fills:
         return []
-    return _fills_in(seats.trimesh_to_manifold(piece.metal), list(enumerate(piece.fills, 1)), piece.findings)
+    solid = seats.trimesh_to_manifold(piece.metal)
+    return _fills_in(solid, list(enumerate(piece.fills, 1)), *finish.held_findings(solid, piece.findings))
 
 
 def _thin_patches(cast: dict, level: str) -> list[dict]:
