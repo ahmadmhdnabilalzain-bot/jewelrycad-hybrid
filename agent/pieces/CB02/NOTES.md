@@ -8,4 +8,4 @@
 7. Differs most: the head is lower than on the photo and has bare triangular panels under its pavé, not one tall paved point over a polished jaw.
 8. Also differs: pavé looks less dense (more bead and metal between stones); frames are straighter and more even; the gap under the lower coil differs.
 9. Flow and thickness are warnings (feeders are the caster's to place). Resizing: a coiled stone-set band is rebuilt, not stretched.
-10. Build script and pictures are kept out of the public repository. The independent judge has not seen this version.
+10. The build script and pictures are kept out of the public repository. Independent judge (second version): NOT the same piece; the head reads as an open wire cage instead of a solid paved point; pave is thin with bare floor on every scale.

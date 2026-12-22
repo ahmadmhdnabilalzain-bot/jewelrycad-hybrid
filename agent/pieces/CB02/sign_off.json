@@ -371,8 +371,9 @@
   }
  },
  "judged": {
-  "same_piece": null,
-  "worst_difference": "the head: lower than on the photo, with bare triangular panels under its pave instead of one tall paved point and a polished jaw band",
-  "by": "builder, after the fix round; not independent. The independent judge saw only the earlier version (not the same piece)"
- }
+  "by": "by hand, not the product's judge",
+  "same_piece": false,
+  "worst": "the head reads as an open wire cage instead of a solid paved point; pave is thin with bare floor on every scale"
+ },
+ "same_piece": false
 }

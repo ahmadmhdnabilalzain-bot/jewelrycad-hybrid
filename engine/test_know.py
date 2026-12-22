@@ -28,7 +28,7 @@ BANK = [
     ('channel setting overlap on the girdle', 'bezel_channel|pave_channel|bench_setting/engine_defaults'),
     ('can an emerald be cast in place', 'casting_rules|stone_types|rules_casting'),
     ('cubic zirconia cast in place burnout temperature', 'stone_types|casting_rules'),
-    ('stones set before casting in the wax', 'stone_types|casting_rules|rules_casting|stone_policy'),
+    ('stones set before casting in the wax', 'skills/stones|stone_types|casting_rules|rules_casting|stone_policy'),
     ('how to protect an opal', 'bench_setting|stone_types|gems_settings'),
     ('marquise stone tip protection', 'bench_setting|gems_settings|seats|heads|CONVENTIONS'),
     # worn
@@ -38,7 +38,7 @@ BANK = [
     ('bail opening for a chain', 'findings|vs_designer|recipes|bail'),
     ('hinge pin of a bangle', 'findings|hinge|cast_vs_bought'),
     ('bangle inner size for a 17 cm wrist', 'sizing_findings|bangle|CONVENTIONS'),
-    ('which parts are bought and not cast', 'cast_vs_bought|CONVENTIONS|recipes'),
+    ('which parts are bought and not cast', 'cast_vs_bought|sizing_findings/README|earring_findings|CONVENTIONS|recipes'),
     # delivery
     ('density of 18k yellow gold', 'metal_densities|alloys|engine_defaults|weight'),
     ('resolution of the Asiga printer', 'printers|printer_profiles'),

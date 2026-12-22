@@ -18,6 +18,10 @@ import castability
 import printers
 
 CASTING_YAML = printers.PROFILES_YAML.with_name('casting_machines.yaml')
+SEEDS = 3                    # samplings of the skin that a crevice is looked for in
+BORDERLINE = 0.5             # `too_fine` also names crevices of this share of the smallest patch that counts: the next mesh
+                             # of the same piece (written, read, simplified) may put them over it
+SAME_PLACE_MM = 0.4          # two finds nearer than this are one crevice
 QUANTITIES = ('wall', 'wire', 'gap', 'detail')
 TOLERANCE_MM = 0.01          # the measurement's own noise (sample spacing): a section this close to a limit meets it
 GAP_REACH_MM = 1.0           # gaps wider than twice this are not looked for: every machine resolves them
@@ -55,6 +59,20 @@ def _thinnest(F, graph, mask, value, min_area=castability.MIN_PATCH_AREA) -> dic
     return found
 
 
+def _through(F) -> np.ndarray:
+    """Per sample: does a wall of its thickness stand behind it, with a face across that looks the other way? The
+    flank of a raised V or a filleted ridge has none: its section widens into the metal below, so it is not a wall."""
+    P, N, T, tree = F['P'], F['N'], F['T'], F['tree']
+    opposite = P - N * T[:, None]
+    _, near = tree.query(opposite, k=8, workers=-1)
+    near = np.minimum(near, len(P) - 1)
+    offset = P[near] - opposite[:, None, :]
+    off_plane = np.abs(np.einsum('ikj,ikj->ik', offset, N[near]))
+    close = np.linalg.norm(offset, axis=2) <= T[:, None]
+    facing = np.einsum('ikj,ij->ik', N[near], N) < FACING['detail'] - 0.2
+    return (close & facing & (off_plane <= 0.15 * T[:, None])).any(1)
+
+
 def _outside_widths(F) -> tuple[np.ndarray, np.ndarray]:
     """Per sample: the width of the empty space in front of it, and the cosine between it and the wall across."""
     P, N, tree = F['P'], F['N'], F['tree']
@@ -74,21 +92,45 @@ def _outside_widths(F) -> tuple[np.ndarray, np.ndarray]:
     return width, across[row, pick]
 
 
-def _narrowest_groove(F, graph, width, mask) -> dict | None:
-    """The narrowest engraved groove: per connected patch the area-median width (a groove's floor closes to nothing, so its
-    smallest width says nothing), then the narrowest patch."""
+def _grooves(F, graph, width, mask, min_area=castability.MIN_PATCH_AREA) -> list[dict]:
+    """Every engraved groove, crevice and slit, narrowest first: per connected patch the area-median width (a groove's
+    floor closes to nothing, so its smallest width says nothing)."""
     if not mask.any():
-        return None
+        return []
     labels, areas = _patch_area(graph, mask, F['A'])
-    best = None
-    for patch in np.flatnonzero(areas >= castability.MIN_PATCH_AREA):
+    out = []
+    for patch in np.flatnonzero(areas >= min_area):
         here = np.flatnonzero(labels == patch)
         order = here[np.argsort(width[here])]
         half = np.searchsorted(np.cumsum(F['A'][order]), areas[patch] / 2)
-        mm = float(width[order[min(half, len(order) - 1)]])
-        if best is None or mm < best['mm']:
-            best = {'mm': round(mm, 3), 'at': np.round(F['P'][here].mean(0), 2).tolist()}
-    return best
+        out.append({'mm': round(float(width[order[min(half, len(order) - 1)]]), 3), 'at': np.round(F['P'][here].mean(0), 2).tolist()})
+    return sorted(out, key=lambda g: g['mm'])
+
+
+def _all_grooves(metal, order, first=None, min_area=castability.MIN_PATCH_AREA) -> list[dict]:
+    """`_grooves` over SEEDS samplings of the skin, narrowest first, each place once. A crevice between a bead and a wall
+    covers about as much as the smallest patch that counts, so one sampling finds it and the next does not: the same
+    file was a yes and a no on seven printers. first: the thickness field already measured (seed 0)."""
+    found = []
+    for seed in range(SEEDS):
+        field = first if seed == 0 and first is not None else castability.analyse(
+            metal.triangles, kind=order.kind, karat=int(order.karat.rstrip('k')), scale=1.0, seed=seed)[1]
+        width, cosine = _outside_widths(field)
+        mask = (width < 2 * GAP_REACH_MM - 1e-6) & (cosine < FACING['detail'])
+        found += _grooves(field, castability.sample_graph(field), width, mask, min_area)
+    out = []
+    for g in sorted(found, key=lambda g: g['mm']):
+        if all(np.linalg.norm(np.subtract(g['at'], h['at'])) > SAME_PLACE_MM for h in out):
+            out.append(g)
+    return out
+
+
+def too_fine(metal, order, limit_mm: float) -> list[dict]:
+    """All grooves and crevices narrower than limit_mm at once, narrowest first: [{mm, at}]. A sign-off names only the
+    narrowest and takes minutes; this takes one. limit_mm: twice the pixel of the printer that says no (its 'why' gives
+    the figure). Most are chance crevices between a bead, a seat and a wall: close or widen them, then ask again."""
+    found = _all_grooves(metal, order, min_area=BORDERLINE * castability.MIN_PATCH_AREA)
+    return [g for g in found if g['mm'] < limit_mm]
 
 
 def measure(field) -> dict:
@@ -99,11 +141,12 @@ def measure(field) -> dict:
     thickness, classes = field['T'], field['cls']
     width, cosine = _outside_widths(field)
     open_space = width < 2 * GAP_REACH_MM - 1e-6
-    out = {'wall': _thinnest(field, graph, np.isin(classes, WALL_CLASSES), thickness),
-           'wire': _thinnest(field, graph, np.isin(classes, ROD_CLASSES), thickness)}
+    through = _through(field)
+    out = {'wall': _thinnest(field, graph, through & np.isin(classes, WALL_CLASSES), thickness),
+           'wire': _thinnest(field, graph, through & np.isin(classes, ROD_CLASSES), thickness)}
     out['gap'] = _thinnest(field, graph, open_space & (cosine < FACING['gap']), width)
-    out['detail'] = _narrowest_groove(field, graph, width, open_space & (cosine < FACING['detail']))
-    out['spot'] = _thinnest(field, graph, np.ones(len(thickness), bool), thickness, SPOT_AREA_MM2)
+    out['detail'] = next(iter(_grooves(field, graph, width, open_space & (cosine < FACING['detail']))), None)
+    out['spot'] = _thinnest(field, graph, through, thickness, SPOT_AREA_MM2)
     out['size_mm'] = np.ptp(field['P'], 0).round(2).tolist()
     return out
 
@@ -223,8 +266,32 @@ def table(metal, order, field=None) -> dict:
                 'casting_process': {p: dict(refused) for p in data['process_floor']},
                 'casters': {n: dict(refused) for n in casters}}
     measures = measure(field)
+    measures['detail'] = next(iter(_all_grooves(metal, order, field)), None)
     sections = {p: judge_section(measures, p, data) for p in data['process_floor']}
     return {'measures': measures,
             'printers': {n: judge_printer(measures, p, sections[p['pattern']]) for n, p in machines.items()},
             'casting_process': sections,
             'casters': {n: judge_caster(measures, m, sections) for n, m in casters.items()}}
+
+
+def no_route(answers: dict) -> list[str]:
+    """Why nobody can make the piece: 'castable' names a machine, so a piece needs a printer whose pattern a casting
+    machine can fill. Empty when there is such a pair. answers: `table`."""
+    patterns = {n: p['pattern'] for n, p in pattern_machines().items()}
+    filled = {p for p, a in answers['casting_process'].items() if a['answer'] == 'yes'}
+    printed = {patterns[n] for n, a in answers['printers'].items() if a['answer'] == 'yes'}
+    if printed & filled and any(a['answer'] == 'yes' for a in answers['casters'].values()):
+        return []
+    def why(answered) -> str:
+        return '; '.join(sorted({w for a in answered for w in a['why']})[:3])
+    if not printed:
+        return [f'machines: no pattern machine prints it: {why(answers["printers"].values())}']
+    if not filled:
+        return [f'machines: no casting machine fills it: {why(answers["casting_process"].values())}']
+    if not printed & filled:            # each half can be done, but by machines that do not go together
+        unprinted = why(a for n, a in answers['printers'].items() if patterns[n] in filled)
+        unfilled = why(a for p, a in answers['casting_process'].items() if p in printed)
+        return [f'machines: only {" / ".join(sorted(printed))} patterns print it and only {" / ".join(sorted(filled))} patterns '
+                f'fill, so put one side right. {" / ".join(sorted(filled))} printers: {unprinted}. '
+                f'{" / ".join(sorted(printed))} casting: {unfilled}']
+    return [f'machines: no casting machine takes it: {why(answers["casters"].values())}']

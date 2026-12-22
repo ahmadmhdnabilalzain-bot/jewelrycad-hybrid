@@ -3,6 +3,7 @@
     over = outline(photo, cam, metal)                  # {'overlap': .., 'image': ..}: red = missing, blue = too much
     views = render(metal, gems, cam, out_dir)          # {'photo': png, 'top': png, 'side': png, 'back': png, ...}
     sheet(photo, views).save('sheet.png')              # photo | build | free views
+    raking(metal, cam, out_dir)                        # relief under a low light: is it as deep as the photo's?
 
 The free views show what the photo cannot: a wire that floats, a scroll sunk into the band, a joint that is not one.
 Blender draws them (found as engine/render.py finds it). These are working pictures; customer pictures come from render.py.
@@ -21,8 +22,10 @@ from PIL import Image, ImageDraw
 from . import finish
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'render' / 'bench_look.py'
+RAKING_DEG = 15              # a wall's shadow is then 3.7 times as wide as the wall is high
 VIEWS = ('photo', 'front', 'top', 'side', 'back', 'under')
 TIMEOUT_S = 600
+MATT = 0.5
 
 
 def silhouette(cam, mesh: trimesh.Trimesh, width: int = 1000) -> np.ndarray:
@@ -74,9 +77,10 @@ def gems(stones) -> list[trimesh.Trimesh]:
 
 
 def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', views=VIEWS, size: int = 900,
-           samples: int = 24, extras=()) -> dict[str, Path]:
+           samples: int = 24, extras=(), light: dict | None = None, box=None) -> dict[str, Path]:
     """gems: trimeshes in place (`gems`). extras: more bodies in place, (name for finish.material, trimesh): bought parts,
-    enamel, plated areas. Raises with Blender's own words when it fails."""
+    enamel, plated areas. light: see `raking`. box: (lo, hi) corners in mm that the free views show instead of the whole
+    piece. Raises with Blender's own words when it fails."""
     from render import SCENE_SCRIPT, find_blender
     out_dir = Path(out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -92,9 +96,12 @@ def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', v
         for i, ((name, smooth), meshes) in enumerate(by_look.items()):
             trimesh.util.concatenate(meshes).export(f'{tmp}/{i}.stl')
             bodies.append({'stl': f'{tmp}/{i}.stl', 'smooth': smooth, 'material': finish.material(name)})
-        bounds = np.array([m.bounds for m in (metal, *(m for _, m in extras))])
+        if light:                                                              # a mirror shows the room, not its relief
+            for body in bodies:
+                body['material'] = body['material'] | {'Roughness': MATT}
+        bounds = np.array([box] if box is not None else [m.bounds for m in (metal, *(m for _, m in extras))], float)
         job = {'bodies': bodies, 'camera': cam.to_dict(), 'views': list(views), 'size': size, 'samples': samples,
-               'out': str(out_dir), 'bounds': [bounds[:, 0].min(0).tolist(), bounds[:, 1].max(0).tolist()]}
+               'light': light, 'out': str(out_dir), 'bounds': [bounds[:, 0].min(0).tolist(), bounds[:, 1].max(0).tolist()]}
         Path(f'{tmp}/look.json').write_text(json.dumps(job), encoding='utf-8')
         args = [str(SCRIPT) if a == str(SCENE_SCRIPT) else a for a in cmd]
         r = subprocess.run([*args, f'{tmp}/look.json'], capture_output=True, text=True, timeout=TIMEOUT_S, check=False)
@@ -102,6 +109,16 @@ def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', v
     if r.returncode or len(made) < len(views):
         raise RuntimeError(f'Blender drew {sorted(made)} of {list(views)}: {(r.stderr or r.stdout)[-800:]}')
     return made
+
+
+def raking(metal: trimesh.Trimesh, cam, out_dir, clock: float = 10.5, above_deg: float = RAKING_DEG, views=('photo', 'top'),
+           **more) -> dict[str, Path]:
+    """The metal, matt, under one low light: every wall throws a shadow as wide as its height / tan(above_deg), so relief that
+    is flat looks flat. Hold it beside the photo. clock: the hour the light comes from in the picture (12 = from above, 3 =
+    from the right); above_deg: its height over the picture's plane, so look square on to the face (`top`)."""
+    if not 0 < above_deg < 90:
+        raise ValueError(f'light {above_deg} degrees over the face: between 0 and 90')
+    return render(metal, [], cam, out_dir, views=views, light={'clock': clock, 'above_deg': above_deg}, **more)
 
 
 def _white(im) -> Image.Image:

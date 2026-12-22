@@ -26,6 +26,7 @@ import stone_policy
 CLIP_SHARE = 0.005          # stone volume inside metal: above this the stone does not press into a printed seat
 HOLE_R, HOLE_LEN = 0.12, 0.35       # mm: the investment's way to the culet, probed just under it
 GAP_SLACK = 0.002           # mm
+OVER_SHARE = 0.96           # of the girdle outline: metal inside it, above the girdle, is over the crown
 SHRINK = ('the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on '
           'request (export shrink_factor)')
 BENCH_TOOL = {      # what the setter cuts the seat with, bur diameter against the stone's
@@ -69,11 +70,13 @@ def _probe_under(stone) -> m3d.Manifold:
 
 
 def _closed_over(man: m3d.Manifold, stone) -> bool:
-    """Metal stands above the girdle, inside the girdle's own circle: tips that close over the crown."""
-    axis = np.asarray(stone.direction, float) / np.linalg.norm(stone.direction)
+    """Metal stands above the girdle, inside the girdle's own outline: tips that close over the crown."""
+    x, y, axis = export._frame(stone)
+    length, width = stone.dims
     d = float(min(stone.dims))
-    base = seats.frame_at(np.asarray(stone.position, float) + axis * 0.05 * d, axis)
-    over = m3d.Manifold.cylinder(0.5 * d, 0.48 * d, 0.48 * d, 48).transform(base[:3, :4])
+    outline = m3d.CrossSection([(OVER_SHARE * export._outline(stone.shape, length, width, 48)).tolist()])
+    frame = np.column_stack([x, y, axis, np.asarray(stone.position, float) + axis * 0.05 * d])
+    over = m3d.Manifold.extrude(outline, 0.5 * d).transform(frame)
     return (man ^ over).volume() > 1e-4
 
 
