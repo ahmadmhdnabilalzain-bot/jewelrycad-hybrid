@@ -28,9 +28,10 @@ REACH_MM, REACH_D = 0.6, 0.25   # a claw over a stone stands at most this far ou
 FIT_MM = 0.02               # the drop path is this much wider than the girdle, per side
 SECTION_MM = 0.0002         # the girdle section is smoothed by this: finer facets than the surface check counts
 INSET_MM = 0.005            # the riser stands this far inside the claw's own walls: no two faces on one plane
-DOME_MM, DOME_SHARE, DOME_STEPS = 0.4, 0.4, 48     # the claw's end: radius, its share of the section, smoothness
+DOME_MM, DOME_SHARE, DOME_STEPS = 0.4, 0.4, 24     # the claw's end: radius, its share of the section, smoothness
 SOFT_MM = 0.3               # radius that turns the section's facets into small arcs
 PRONG_MM, BEAD_MM = 0.45, 0.25    # casting floors (CHECKLIST, Metal): a thinner riser does not fill
+ARC_SEGMENTS = 180          # facets of a rounded corner: 2 degrees, under the surface check's 5
 SEEN_MM3 = 1e-4             # as stone_plan._closed_over
 ELSEWHERE_MM3 = 0.05        # boolean noise and dropped crumbs, not a change anyone sees
 
@@ -72,8 +73,8 @@ def _claw_end(section: m3d.CrossSection, length: float) -> m3d.Manifold:
     """The riser with a domed end, as a claw is cast: a flat cut end has a hard edge and reads as unfinished. One loft
     of rings with the same corners, so that the faces are even strips and the dome reads as one smooth surface."""
     soft = min(SOFT_MM, DOME_SHARE * float(np.sqrt(section.area())) / 2)      # the section's facets become small arcs
-    rounded = section.offset(-soft, m3d.JoinType.Miter, 2.0).offset(soft, m3d.JoinType.Round, 2.0, 360)
-    section = rounded if rounded.area() > 0 else section
+    rounded = section.offset(-soft, m3d.JoinType.Miter, 2.0).offset(soft, m3d.JoinType.Round, 2.0, ARC_SEGMENTS)
+    section = rounded.simplify(SECTION_MM) if rounded.area() > 0 else section
     points = np.asarray(max(section.to_polygons(), key=len), float)
     middle = points.mean(0)
     reach = float(np.linalg.norm(points - middle, axis=1).min())
