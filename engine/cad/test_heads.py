@@ -109,6 +109,17 @@ def styles():
     check(tips(n_claws=4) == 4, "four claws are four tips")
     check(tips(n_claws=4, double=True) == 8, "double claws: a pair of tips at each of four places, daylight between")
     check(tips(n_claws=8, double="alternate") == 12, "a crown: twelve tips at eight places")
+    for shape, L, W in (("round", 6.5, 6.5), ("round", 3.0, 3.0), ("oval", 8.0, 6.0), ("princess", 5.0, 5.0)):
+        deep = H.proportions(shape, W)["pavilion"] + 1.0
+        crown = H.claw_head(shape, L, W, n_claws=8, double="alternate", crown_depth=deep)
+        basket = H.claw_head(shape, L, W, n_claws=8, double="alternate")
+        foot = lambda q, z: np.ptp(np.array(q.shape.slice(z).bounds()).reshape(2, 2)[:, 0])  # noqa: E731
+        check(foot(crown, 0.2 - deep) < 0.75 * foot(basket, basket.meta["basket_z"] + 0.2), f"{shape} {W}: a crown opens from a small ring")
+        check(np.allclose(crown.shape.bounding_box()[5], basket.shape.bounding_box()[5], atol=0.05), f"{shape} {W}: its tips hold as a basket's")
+        left = crown.shape - crown.cutters[0]
+        check(len([q for q in left.decompose() if q.volume() > 1e-3]) == 1, f"{shape} {W}: the stone's seat leaves the crown whole")
+    lone = [c for c in H.claw_layout("round", 6.5, 6.5, 8, double="alternate") if not c.foot]
+    check(all(min(abs(c.xy[0]), abs(c.xy[1])) < 0.02 for c in lone) and len(lone) == 4, "a crown's single claws stand on the axes")
     a = np.degrees([np.arctan2(*c.xy[::-1]) for c in H.claw_layout("round", 6.5, 6.5, 4, compass=True)]) % 90
     check(np.allclose(np.minimum(a, 90 - a), 0, atol=1e-6), "compass claws stand on the axes")
     gap(lambda: H.claw_head("trilliant-x", 5, 5), "an unknown cut")

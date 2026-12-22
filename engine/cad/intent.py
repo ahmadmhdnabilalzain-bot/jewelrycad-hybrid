@@ -1178,6 +1178,8 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                       "prong_d": rec.stones[i]["setting"].get("prong_d").value if "prong_d" in rec.stones[i]["setting"] else None,
                       "tip_above_girdle": float(np.mean(pt.get("tip_above_girdle", [0.6, 1.0]))),
                       "gallery_rail": {"wire": 1.1, "above_finger": 0.55}, "girdle_above_finger": round(girdle, 3)}
+            if hs == "head.crown":  # opens like a tulip from a small ring on the band (cad.heads.Stance.crown)
+                params["crown"] = True
             hr = (overrides or {}).get("head_rails")
             if hr is not None:  # the judge counted the basket's rails (H6's photo: the claws stand alone)
                 params["rails"] = max(0, int(hr) - 1)           # under-girdle rails ...
