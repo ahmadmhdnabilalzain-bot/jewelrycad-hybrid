@@ -223,9 +223,12 @@ def read_stones(v: JobView):
             for g in groups]
 
 
+BODY_STEPS = ('findings', 'assemble', 'cad_build')  # the steps that build the castings and declare how many there are
+
+
 def cast_bodies(v: JobView) -> int | None:
     """The solids this delivery holds on purpose: what its builder declared, else the category's (None: undeclared)."""
-    declared = [r['cast_bodies'] for r in map(v.step_report, ('findings', 'assemble', 'cad_build')) if r and r.get('cast_bodies')]
+    declared = [r['cast_bodies'] for r in map(v.step_report, BODY_STEPS) if r and r.get('cast_bodies')]
     return declared[0] if declared else CAST_BODIES.get(v.category)
 
 
@@ -252,8 +255,10 @@ def delivered_stone_rows(v: JobView) -> list | None:
 
 
 def stones_cast_in_place(v: JobView) -> bool | None:
-    rows = delivered_stone_rows(v)
-    return any(r.get('cast_in_place') for r in rows) if rows else (v.step_report('stone_options') or {}).get('cast_in_place')
+    """Whether the job says it casts any stone with the metal, from the rows of the stones it placed: the seats step's
+    or, for a CAD piece, the build's. None: it did not say (stone_options only answers what the policy would allow)."""
+    rows = delivered_stone_rows(v) or (v.step_report('cad_build') or {}).get('stone_rows')
+    return any(r.get('cast_in_place') for r in rows) if rows else None
 
 
 _GATES: dict = {}  # retry verifies an attempt twice (before and after its render): the same files are measured once
@@ -740,6 +745,8 @@ def undeliverable_steps(steps) -> list[str]:
         elif name == 'export' and s.get('verdict') == 'fail' and isinstance(s.get('report'), dict):
             integ = s['report'].get('stl_integrity') or {}  # the written STL read back (Phase 0 step 0.4)
             why.append(f"the delivered STL is not one clean closed solid: {'; '.join(integ.get('why') or ['?'])}")
+        elif name == 'photo_match' and st == 'failed':  # the judge still sees another piece than the photo's
+            why.append(rep)
         elif name == 'quality' and (st == 'failed' or s.get('verdict') == 'fail'):  # cad.quality's gate (#294)
             why.append(f'quality gate rejected the piece: {(s.get("report") or {}).get("summary", rep)}'
                        if isinstance(s.get('report'), dict) else f'quality {st}: {rep}')
