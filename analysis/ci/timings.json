@@ -21,6 +21,7 @@
   "engine/test_bench_patterns.py": 50,
   "engine/test_bench_pierced.py": 6,
   "engine/test_bench_units.py": 160,
+  "engine/test_bench_studded.py": 12,
   "engine/test_bench_even_skin.py": 8,
   "engine/test_bench_prism_views.py": 4,
   "engine/test_gem_box.py": 4,

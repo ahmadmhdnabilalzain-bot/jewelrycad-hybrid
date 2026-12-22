@@ -79,6 +79,8 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
    with flush beads that looks like bristles: `bead_over_mm=.25`. `bright_cut_mm=.3` draws the bright line round the field
    when the photo shows one. `grains=True` sets a raised grain (0.25 to 0.40 mm) on every bare spot left between the
    stones, when the photo's ground is all beaded; a 0.25 mm grain is under a wax printer's wire, fine for resin.
+   `grains='round'` goes further: small grains ring every stone and bite its edge. Take it when the photo shows no bare
+   gold in the field and the coloured stones' outlines look nibbled (look at the eye of an animal: eight bites, not four).
    **A coloured stone in the coat** (a sapphire eye): a field of its own over the same region, `lay='centres'`, one click,
    `click_materials=('sapphire',)`. It shares the coat's beads, and its material goes to `export.Stone` on both halves.
 6. **Report**: `cover` (stone area / region area; 0.5 to 0.65 on tight curves), `left_out_no_room` (stones of the lay

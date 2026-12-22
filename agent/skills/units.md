@@ -19,6 +19,13 @@ place, so their number, rows and sizes are yours. Test: `python engine/test_benc
    rounding as polished (0.08). `hollow`: faces dished in, 0.03 to 0.08. `valley`: fillet between units (0.13, not less for
    casting). It raises where the wall under the field is thinner than `leave`.
 
+**A whole ring shoulder or band in rows that shrink towards the back**: `bench.studded.StuddedBand` (its first page shows
+the run) builds band, rows and the scooped inside from numbers: per row the degrees from the top, the tip's radius, the
+height and the pitch. Read them off the photo with `clay.pick` on every tip. Rows alternate by half a pitch by themselves;
+Look at the inside in the photo: where a plain slope lies
+between the last spikes and the inner rim, the band is narrower at the finger (`at_finger`, a share of 0.6 to 0.8) and the
+hollow (`inside`) is only as wide as that. `tip_on_middle=False` when the first row has a valley on the middle line (one wrong step here loses a spike at the join).
+
 Look at it (`clay.picture` or `look.render` from the photo's camera) before anything else, then `bench.crevices.close` and
 the sign-off. Numbers that hold: height 0.5 to 0.8 x width (steeper than 0.87 makes the valley between two faces a groove
 under 60 degrees, which the printers judge; over 1.2 is refused); a unit under 0.4 mm high is all rounding.

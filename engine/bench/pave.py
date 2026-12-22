@@ -57,6 +57,9 @@ FUSED = 0.8                  # beads nearer than this x their diameter are one l
 GRAIN_SIZES = (0.40, 0.35, 0.30, 0.25)  # raised grains that hold nothing: the largest that fits
 GRAIN_OVER_MM = 0.25         # a grain's top over the skin where `bead_over_mm` does not say
 GRAIN_REACH_MM = 0.60        # bare ground lies between stones where three girdles are nearer than this
+ROUND_SIZES = (0.30, 0.25)   # grains='round': a ring of small ones that nibble each stone's edge
+ROUND_OVER_MM = 0.09         # how far such a grain reaches over a girdle: under HOLD_MM's most, so it moves like a bead
+ROUND_OVER_SHARE = 0.08      # and at most this share of the stone: five grains on a 0.8 mm stone else bury 8 % of it
 SETTLE_ROUNDS = 160
 SETTLE_REACH_MM = 3.0        # stones further than this from a new filler stay put
 SQUEEZE_MM = 0.30            # a filler may start this much too large for its place: its neighbours move over
@@ -460,7 +463,8 @@ def _crowding(skin: _Skin, bed: _Bed) -> np.ndarray:
 
 
 def _thin_out(skin: _Skin, bed: _Bed, fields) -> _Bed:
-    """Settled, and where stones still crowd each other the worst one takes the next smaller size of its field, or goes."""
+    """Settled, and where stones still crowd each other the worst one takes the next smaller size of its field, or goes. A
+    stone that may move less than the neighbour it lacks room beside (an eye among its coat) stays: the neighbour pays."""
     for _ in range(3 * len(bed) + 1):
         bed = _settle(skin, bed)
         lack = _crowding(skin, bed)
@@ -472,7 +476,11 @@ def _thin_out(skin: _Skin, bed: _Bed, fields) -> _Bed:
             if all(np.linalg.norm(bed.p[k] - bed.p[c]) > 3 for c in chosen):
                 chosen.append(k)
         keep = np.ones(len(bed), bool)
+        i, j, gap, _ = _neighbours(skin, bed, LEAST_GAP_MM)
         for k in chosen:
+            by = [m for m in j[i == k] if bed.gives[m] > bed.gives[k]]
+            if by:
+                k = max(by, key=lambda m: (bed.gives[m], bed.d[m]))
             smaller = [s for s in fields[bed.field[k]].sizes if s < bed.d[k]]
             if not smaller:
                 keep[k] = False
@@ -670,8 +678,9 @@ def _reach(laid: _Seats, p, n, size) -> tuple[np.ndarray, np.ndarray, np.ndarray
     return at, laid.d[at] / 2 + size[:, None] / 2 - np.linalg.norm(aside, axis=2), turn
 
 
-def _bead_plan(skin: _Skin, laid: _Seats) -> tuple[_Beads, np.ndarray]:
-    """Shared beads, those first that hold the most stones: (beads, held beads per stone, well apart round it)."""
+def _bead_plan(skin: _Skin, laid: _Seats, small: bool = False) -> tuple[_Beads, np.ndarray]:
+    """Shared beads, those first that hold the most stones: (beads, held beads per stone, well apart round it). small: the
+    smallest size wherever it holds as many."""
     p, size = _bead_places(skin, laid)
     n = skin.clay.normal(p)
     at, over, turn = _reach(laid, p, n, size)
@@ -683,9 +692,9 @@ def _bead_plan(skin: _Skin, laid: _Seats) -> tuple[_Beads, np.ndarray]:
     use = np.where(holds, 1.0, 0.0)                     # what a bead adds: 1 for each stone that still needs it there
     for _ in range(BEADS * len(laid.d)):
         # between equals the bead that sits deepest between its stones, so the next ones keep room
-        worth = np.where(free, use.sum(1) + .02 * holds.sum(1) - .1 * size, -1)
+        worth = np.where(free, use.sum(1) + .02 * holds.sum(1) - (2 if small else .1) * size, -1)
         best = int(worth.argmax()) if len(worth) else -1
-        if best < 0 or use[best].sum() < .5:
+        if best < 0 or worth[best] <= -1 or use[best].sum() < .5:
             break
         chosen.append(best)
         apart = np.linalg.norm(p - p[best], axis=1)
@@ -711,14 +720,14 @@ def _apart(turns) -> int:
     return len(kept)
 
 
-def _hold_all(skin: _Skin, laid: _Seats) -> tuple[_Seats, _Beads, list]:
+def _hold_all(skin: _Skin, laid: _Seats, small: bool = False) -> tuple[_Seats, _Beads, list]:
     """Beads for every stone. A stone that three beads cannot reach is left out, with its mirror image: (seats, beads,
     places left out)."""
     left_out = []
     while True:
         if not len(laid.d):
             raise ValueError('no stone of these fields can be held by three beads: the outlines are too narrow for these sizes')
-        beads, count = _bead_plan(skin, laid)
+        beads, count = _bead_plan(skin, laid, small)
         short = count < BEADS
         if not short.any():
             return laid, beads, left_out
@@ -741,25 +750,41 @@ def _bead_solids(beads: _Beads, over_mm: float | None) -> m3d.Manifold:
     return m3d.Manifold.batch_boolean(pins, m3d.OpType.Add)
 
 
-def _grains(skin: _Skin, laid: _Seats, beads: _Beads, edge_mm: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Raised grains for the ground left bare between stones, the widest place first: (places, normals, diameters). Each
-    keeps off every girdle, off the outline by `edge_mm`, and CREVICE_MM clear of every bead and grain."""
+def _grains(skin: _Skin, laid: _Seats, beads: _Beads, edge_mm: float, round_stones: bool = False,
+            ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Raised grains for the ground left bare: (places, normals, diameters). Each keeps off the outline by `edge_mm` and
+    CREVICE_MM clear of every bead and grain. Between the stones the widest place comes first, clear of every girdle;
+    round_stones: the places nearest a girdle come first, ROUND_OVER_MM over it."""
     q = skin.drop(skin.all.rpts[::max(1, len(skin.all.rpts) // 60_000)])
     n = skin.normal(q)
-    girdle = np.sort(-_reach(laid, q, n, np.zeros(len(q)))[1], axis=1)       # mm to the girdles, nearest first
+    near, reach, _ = _reach(laid, q, n, np.zeros(len(q)))
+    stone = laid.d[np.take_along_axis(near, reach.argmax(1)[:, None], 1)[:, 0]]
+    girdle = np.sort(-reach, axis=1)                                         # mm to the girdles, nearest first
     clear = CREVICE_MM + .02
-    room = np.minimum(girdle[:, 0], skin.edge(q)[0] - edge_mm)
-    room[girdle[:, min(2, girdle.shape[1] - 1)] > GRAIN_REACH_MM] = 0
-    for p, size in zip(beads.p, beads.size):
-        room = np.minimum(room, np.linalg.norm(q - p, axis=1) - size / 2 - clear)
-    chosen, sizes = [], []
-    while 2 * room.max() >= min(GRAIN_SIZES):
-        best = int(room.argmax())
-        size = max(g for g in GRAIN_SIZES if g <= 2 * room[best])
-        chosen.append(best)
-        sizes.append(size)
-        room = np.minimum(room, np.linalg.norm(q - q[best], axis=1) - size / 2 - clear)
-    return q[chosen], n[chosen], np.array(sizes)
+    over = np.minimum(ROUND_OVER_MM, ROUND_OVER_SHARE * stone) if round_stones else 0
+    room = np.minimum(girdle[:, 0] + over, skin.edge(q)[0] - edge_mm)
+    if not round_stones:
+        room[girdle[:, min(2, girdle.shape[1] - 1)] > GRAIN_REACH_MM] = 0
+    raised = [(p, s) for p, s in zip(beads.p, beads.size)]
+    first = len(raised)
+    for size in ROUND_SIZES if round_stones else GRAIN_SIZES:
+        free = 2 * room >= size
+        for p, s in raised:
+            free &= _stands_by(np.linalg.norm(q - p, axis=1), (size + s) / 2, round_stones)
+        while free.any():
+            # round the stones: as near to a girdle as it may; else the widest place first
+            wide = np.minimum(room, np.min([np.linalg.norm(q - p, axis=1) - s / 2 - clear for p, s in raised], axis=0))
+            best = int(np.where(free, girdle[:, 0] if round_stones else -wide, np.inf).argmin())
+            raised.append((q[best], size))
+            free &= _stands_by(np.linalg.norm(q - q[best], axis=1), size, round_stones)
+    at = np.array([p for p, _ in raised[first:]]).reshape(-1, 3)
+    return at, skin.normal(at) if len(at) else at, np.array([s for _, s in raised[first:]])
+
+
+def _stands_by(apart, mean, may_touch: bool) -> np.ndarray:
+    """Whether a grain may stand this far from another: clear of it for the investment, or grown together with it."""
+    ok = apart >= mean + CREVICE_MM + .02
+    return ok | ((apart <= FUSED * mean) & (apart >= .55 * mean)) if may_touch else ok
 
 
 def _grain_solids(p, n, sizes, over_mm: float) -> list:
@@ -854,14 +879,18 @@ def _largest(man: m3d.Manifold) -> m3d.Manifold:
 
 def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimesh.Trimesh | None = None,
          bright_cut_mm: float | None = None, bead_over_mm: float | None = None,
-         grains: bool = False) -> Laid:
+         grains: bool | str = False) -> Laid:
     """Stones, seats and beads over the fields. clay: ironed (`iron`) and carved. metal: the solid to cut, where something
     was cut into it since clay.finish (inlays, the finger hole); None finishes the clay here. free: parts that stay
     polished. mirror: clay.find_mirror's plane; the fields are then given on the half that is seen.
     bright_cut_mm: width of a bright line along the fields' outline (0.3), when the photo shows one.
     bead_over_mm: height of the bead tops over the skin; None: seats.pave_bead_height (0.3 to 0.45), and 0.25 where the
     photo's beads lie flush.
-    grains: a raised grain on every bare spot left between the stones, where the photo shows the ground all beaded."""
+    grains: True sets a raised grain on every bare spot left between the stones, clear of them, where the photo shows the
+    ground all beaded; 'round' packs small ones round every stone, biting its edge, and on over the whole field, where the
+    photo shows no bare gold at all and stones with nibbled outlines."""
+    if grains not in (False, True, 'round'):
+        raise ValueError(f"grains={grains!r}: False, True or 'round'")
     fields = list(fields)
     skin = _Skin(clay, fields, free, mirror)
     first = _bed(skin, fields)
@@ -871,7 +900,7 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     bed = _fill(skin, bed, fields)
     laid = _seats(skin, bed)
     _refuse_thin(clay, laid, fields)
-    laid, beads, left_out = _hold_all(skin, laid)
+    laid, beads, left_out = _hold_all(skin, laid, small=grains == 'round')
     depth, through = _hole_depths(skin, laid)
     cutters = _cutters(laid, depth)
     if metal is None:
@@ -886,7 +915,7 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     if grains and not 0 < over < seats.RULES['bead_height_min']:
         raise ValueError(f'bead_over_mm={over}: grains stand more than 0 and less than {seats.RULES["bead_height_min"]} mm over '
                          'the skin; 0.25 looks flush')
-    at, way, size = _grains(skin, laid, beads, bright_cut_mm or 0) if grains else (np.zeros((0, 3)), np.zeros((0, 3)), [])
+    at, way, size = _grains(skin, laid, beads, bright_cut_mm or 0, grains == 'round') if grains else (np.zeros((0, 3)), np.zeros((0, 3)), [])
     raised = m3d.Manifold.batch_boolean([_bead_solids(beads, bead_over_mm)] + _grain_solids(at, way, size, over), m3d.OpType.Add)
     pins = m3d.Manifold.batch_boolean([raised] + _cutters(laid, depth, 0.0), m3d.OpType.Subtract)
     man, ours, elsewhere = _mend(_largest(man + pins), cutters, skin, order)

@@ -58,7 +58,9 @@ each layer:
 1. `look.wires_over`: do the red edges run on the wire's real edges in the photo?
 2. `look.outline` and `bench.edges.compare` (lines of the photo missing from the build, and lines too many): red is missing metal, blue is too much. Find the cause of each patch larger than a wire's width.
 3. `look.render` from the photo's camera, beside the photo: what lies over what? The numbers do not see a scroll that has
-   sunk into the band. That mistake passed every gate on the first ring.
+   sunk into the band. That mistake passed every gate on the first ring. `room='tent'` when the photo is bright all round
+   (`look.photo_room` tells): in dark studio light the same good surface looks harder and rougher than the photo's. Look in
+   both: 'studio' shows every bump, 'tent' shows the likeness.
 4. The free views: does every wire end where a jeweller would end it? Does anything float, or cross through?
 
 Correct the trace or the construction, never the picture. Stop looking for more only when two rounds change nothing.

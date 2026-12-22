@@ -15,7 +15,8 @@ exact CAD, cut after `finish`.
    hole), `find_camera` (7 clicks or more), `tune_camera` (onto the outline). One part leans the wrong way: `bend` it.
 3. **Choose the step.** 0.05 mm draws a 0.15 mm line. A piece too large for one grid: `box` round the sculpted part.
 4. **Iron, then mirror, then carve.** `smooth` takes melted stones off (0.1 to 0.2 mm; it rounds edges too, so it never
-   comes after carving). A face with its own outline is a `patch`: iron it alone, `spare` it, or `press` it in or out. Where
+   comes after carving). After carving it is `polish`: points and ridges are worn round, metal only comes off, valleys stay
+   sharp (0.10 mm; 0.17 for points as worn as a coat hook). A face with its own outline is a `patch`: iron it alone, `spare` it, or `press` it in or out. Where
    the photo's lines will replace a melted detail, iron that detail away first: an old edge 0.1 mm beside the new one reads
    as damage. `find_mirror` on a ball that holds the head and no neck; `mirror` keeps the half the photo shows.
 5. **Trace each line on the enlarged photo** and carve it:
@@ -89,3 +90,5 @@ in a shell of wall w leaves ridges (w + d) / w thick beside it, so keep d under 
 solid 41 hot spots (fail), open back 41, shell 0.9 with 0.5 cells 20, shell 1.1 with 0.35 cells 13 (pass). 0.35 mm is
 shallower than the 0.5 to 0.7 of `techniques.yaml` for champleve: tell the enameller, or thicken the wall and check again.
 
+Two traps found on the same piece: keep enamel cells off an exact liner (a cell cut into it leaves too little to read as
+band), and deliver the mesh at `clay.SIMPLIFY_MM`; more merging makes facets over 0.1 mm, which the sign-off refuses.
