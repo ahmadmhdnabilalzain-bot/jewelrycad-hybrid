@@ -15,7 +15,7 @@ The engine can build good simple rings, but **a "pass" does not yet prove that a
 
 | Package | State |
 |---|---|
-| H. Web app and payments | merged into the fix branch; reviewed independently, 58 browser and contract tests pass against stand-ins. Not proven: real Vercel, Stripe, GitHub dispatch and email. Open: free-text design changes need the engine side (G) |
+| H. Web app and payments | merged into the fix branch; reviewed independently, 60 browser and contract tests pass against stand-ins. Not proven: real Vercel, Stripe, GitHub dispatch and email. Open: free-text design changes need the engine side (G) |
 | A, B, C, F, I | being fixed |
 | D, E, G, J | waiting |
 
