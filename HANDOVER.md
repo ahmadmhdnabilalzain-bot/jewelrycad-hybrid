@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-22 22:37 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-22 22:39 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -103,7 +103,8 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
 
 **Not proven, say so when asked:**
 - No photo the builders had never seen has been finished within the hour: three tried on 2026-12-22 (brief 22), none passed.
-  Ring: castable only on the detail check, 3 of 3 readers, both after the hour; it is being signed again. Figure pendant: not castable,
+  Swivel ring: castable in both weights (92.4 / 44.6 g, 4 of 10 printers, all 10 casters) and 3 of 3 readers, but at about minute
+  155. Figure pendant: not castable,
   0 of 3 after 81 minutes. Earrings: **castable in both weights after 23 minutes**, the same piece (2 of 3) only at minute 73, final files
   (13.46 / 8.90 g the pair, 5 of 10 printers, all 10 casters) at about minute 125.
   What was missing went into the tools; the next rehearsals run on new photos with those tools, once the quick check is in.
@@ -146,7 +147,7 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | `proof-16-ring-bands` | CB02, Met 450957 |
 | `proof-17-ring-heads` | CB06 done. Now `bench.versions`: a lighter version could show its hollow through an openwork head and still pass; it must leave that metal in. Then every lightweight version already signed is checked with it |
 | `proof-18-design-brief` | `Order(swivel=True)` and the rule that a floating finding holds nothing are in; next: when to buy a hoop closure, a check for holes that break through the metal, brooch pin and catch |
-| `rehearsal-r1` | its hour is over; the ring now has 3 of 3 readers; signing again with the swivel check and `bench.detail_report`, both in the base |
+| `rehearsal-r1` | done: castable in both weights and the same piece (3 of 3), 155 minutes, so the hour is missed |
 | `rehearsal-r2` | its hour is over (failed); building a quick check to run between sign-offs (`bench.quick_check`), better plumage, then the parrot again |
 | `rehearsal-r3` | pair of earrings: castable in both weights at minute 23, but same piece (2 of 3) only after the hour, at minute 73: the hour is missed. `bench.openings` (see-through holes against the photo) and `needles.py` came out of it and are in the base. Now a check of repeated elements (domes, beads, rows) against the photo |
 
