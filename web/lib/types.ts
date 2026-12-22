@@ -115,6 +115,17 @@ export type FieldReport = {
 
 export type StoredFile = { name: string; path: string; contentType: string; size: number; sha256?: string };
 
+/** What the runs of one stage of a design leave for its next run. Only the engine ever gets it (lib/savedWork.ts). */
+export type SavedWork = {
+  /** The last run that left something, and its attempt. */
+  run_id: string;
+  attempt: number;
+  /** The archive of its work folder and its log. */
+  files: StoredFile[];
+  /** The records of every paid request of this stage, path in the work folder → text: what was paid for and how much. */
+  records?: Record<string, string>;
+};
+
 export type Payment = {
   mode: "stripe" | "mock";
   amount_cents: number;
@@ -163,7 +174,10 @@ export type Job = {
   /** The design shown before a change round, kept while the new one is made. */
   previous_build?: BuildResult;
   change_requests: ChangeRequest[];
+  /** The photo and what the customer may see or buy. */
   files: Record<string, StoredFile>;
+  /** Apart from `files` on purpose: nothing that lists, shows or links a file of the order can reach it. */
+  saved_work?: Partial<Record<Stage, SavedWork>>;
   payment?: Payment;
   /** Casting problems the customer's factory reported on the delivered files (lib/reports.ts, issue #133). */
   field_reports?: FieldReport[];

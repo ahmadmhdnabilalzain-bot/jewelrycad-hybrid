@@ -18,7 +18,7 @@ type MockFile = { name: string; data: Buffer; contentType: string };
 const svgFile = (name: string, svg: string): MockFile => ({ name, data: Buffer.from(svg), contentType: "image/svg+xml" });
 
 function weights(job: Job): WeightTable {
-  const piece = job.analysis?.piece_type ?? (job.piece_type === "auto" ? "ring" : job.piece_type);
+  const piece = job.analysis?.piece_type ?? job.piece_type;
   const vol: Record<string, number> = { ring: 300, bracelet: 900, bangle: 1300, necklace: 1100, pendant: 220, earrings: 260 };
   const v = vol[piece] ?? 300;
   const out: WeightTable = {};
@@ -105,10 +105,11 @@ export function simplePdf(lines: string[]): Buffer {
 export function mockResult(job: Job): { result: Record<string, unknown>; files: MockFile[] } {
   const stage = job.stage;
   if (stage === "analyze") {
-    const piece = job.piece_type === "auto" ? "ring" : job.piece_type;
+    if (job.piece_type === "auto") return { result: {}, files: [] }; // the mock sees nothing: the customer is asked
+    const piece = job.piece_type;
     const a: Analysis = {
       piece_type: piece,
-      summary: `A ${piece} with one round centre stone in a four-prong setting and a smooth, rounded band.`,
+      summary: `A ${piece} with one round centre stone in a four-prong setting.`,
       has_stones: true,
       gold_colour: "yellow",
       stone_options: [

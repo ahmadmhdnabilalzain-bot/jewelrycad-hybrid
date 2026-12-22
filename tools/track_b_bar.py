@@ -60,9 +60,9 @@ CUT_STANDARDS = {
     "radiant": {"table": (0.61, 0.69), "depth": (0.61, 0.67)}, "asscher": {"table": (0.61, 0.68), "depth": (0.60, 0.68)},
 }
 GIRDLE = (0.02, 0.045)
-# the faceting each cut is rendered with: a princess is a square brilliant (chevron pavilion mains), the emerald and
-# asscher step cuts (render.stone_render_mesh)
-FACETING = {"round": "brilliant", "princess": "brilliant", "emerald": "step", "asscher": "step"}
+# the faceting each cut is rendered with (render_gems.cut_mesh): only the emerald and the asscher are step cuts
+FACETING = {**dict.fromkeys(("round", "oval", "pear", "marquise", "cushion", "princess", "radiant"), "brilliant"),
+            "emerald": "step", "asscher": "step"}
 
 # B4: the designer seats (analysis/seats/results.json, SEATS_RESULTS.md) as ratios of the stone
 DESIGNER = {"cup": {"file": "1 (180).stl", "D": 1.5, "rim": 0.729, "bore": 0.411, "depth": 0.184 / 1.5},
@@ -78,7 +78,7 @@ BEZEL_LIP = (0.15, 0.5)  # the wall over the girdle top that the setter burnishe
 
 def b5() -> list[dict]:
     import export
-    import render
+    import render_gems
     from cad import heads as H
     rows = []
     for sh, std in CUT_STANDARDS.items():  # the cuts the heads build, and the renderer's stone of the same cut
@@ -97,7 +97,7 @@ def b5() -> list[dict]:
             for k in ("crown_deg", "pavilion_deg"):
                 if not std[k][0] <= r[k] <= std[k][1]:
                     r["fails"].append(f"{k} {r[k]} not in {std[k]}")
-        r["faceting"] = ("brilliant" if sh == "round" or sh in render.BRILLIANT_FANCY else "step")
+        r["faceting"] = "brilliant" if sh in render_gems.BRILLIANTS else "step"
         if sh in FACETING and r["faceting"] != FACETING[sh]:
             r["fails"].append(f"rendered as a {r['faceting']} cut, the standard {sh} is a {FACETING[sh]}")
         if export.CUTS.get(sh, export.CUTS["round"]) != H.CUTS[sh]:

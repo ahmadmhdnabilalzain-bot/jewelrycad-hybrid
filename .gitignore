@@ -10,5 +10,6 @@ data/
 /phase0b/
 /bench/
 jobs/
+!web/app/api/jobs/
 regression/
 .cache/

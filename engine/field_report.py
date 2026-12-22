@@ -42,6 +42,8 @@ ENGINE = Path(__file__).resolve().parent
 ROOT = ENGINE.parent
 sys.path.insert(0, str(ENGINE))
 
+import pieces  # noqa: E402
+
 PROVEN_REPORTS = ROOT / 'analysis' / 'castability' / 'out'   # the 47 designer files' castability reports
 LABEL = 'field-report'
 STEP_MM = 0.02        # a candidate floor sits this much above the value that broke, rounded up to 0.01 mm
@@ -69,7 +71,6 @@ CATEGORIES = {
     'print_failed': {'label': 'The resin print failed', 'checks': ['print'], 'feature': 'print.min_feature'},
     'other': {'label': 'Other', 'checks': ['thickness', 'flow', 'print', 'clearance'], 'feature': None},
 }
-PIECES = ('ring', 'bracelet', 'bangle', 'necklace', 'pendant', 'earrings')   # web/ENGINE_CONTRACT.md piece_type
 # the part the factory points at (optional) → castability's region class
 PART_CLASS = {'prong': 'prong', 'bead': 'prong', 'shank': 'shank', 'band': 'shank', 'filigree': 'wire',
               'openwork': 'wire', 'wall': 'plate', 'gallery': 'plate', 'head': None, 'stone': 'prong', 'other': None}
@@ -97,7 +98,7 @@ def validate(d: dict) -> dict:
         raise ValueError(f"bad job_id {d.get('job_id')!r}")
     out = dict(d, category=cat, job_id=str(d['job_id']))
     piece = str(d.get('piece') or '').strip().lower() or None
-    out['piece'] = piece if piece in PIECES else None
+    out['piece'] = piece if piece in pieces.PIECES else None
     part = str(d.get('part') or '').strip().lower() or None
     out['part'] = part if part in PART_CLASS else None
     if d.get('near_mm') is not None:   # a spot in the delivered file's own frame (mm), when the report gives one
@@ -344,7 +345,8 @@ def run(report: dict, job_dir, *, out=None, suite=None, reports=None, kind=None)
     # verify on the same castability report (no second analysis)
     steps = list(jr.get('steps') or [])
     if report.get('piece') and not any(x.get('step') == 'understand' for x in steps):   # the web's piece type
-        steps.append({'step': 'understand', 'report': {'spec': {'piece': {'category': report['piece']}}}})
+        category = pieces.named(report['piece']).category
+        steps.append({'step': 'understand', 'report': {'spec': {'piece': {'category': category}}}})
     vrep = dict(jr, order=order, status='delivered', steps=steps + [{'step': 'castability', 'report': rep}])
     vd = V.verify(job_dir, report=vrep, mesh=tm, checks=('castability', 'ring_id', 'watertight'), write=False)
     ver = {c.name: {'status': c.status, 'reason': c.reason, 'data': c.data} for c in vd.checks}

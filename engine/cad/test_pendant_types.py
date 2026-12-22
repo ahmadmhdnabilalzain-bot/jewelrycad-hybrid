@@ -89,12 +89,12 @@ def stones_wanted(spec) -> int:
 def check(name: str, raw: dict, renders: str | None) -> list:
     """Failures of one case (empty when it passes)."""
     spec = parse_spec(raw)
-    intent = PI.pendant_intent(spec)
+    intent = PI.design(spec)
     if any(e.template == "pendant.figure" for e in intent.elements):
         print(f"SKIP {name}: a sculpted figure needs the 3D sketch and the general body (brief 01)")
         return []
     t0 = time.time()
-    asm, info = CP.build(intent.to_dict(), karat=18)
+    asm, info = CP.build(intent, karat=18)
     mesh = CP.to_mesh(asm)
     clean, rep = clean_for_stl(mesh)
     problems = stl_ok(rep["topology"])

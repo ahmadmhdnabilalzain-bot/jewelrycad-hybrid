@@ -1,5 +1,8 @@
 # Complex seats: stone detection and seats on the complex benchmark (#113, #67)
 
+> 2026-12-22: feeder counts and the limit 21.85 below predate the re-baseline. The limit is `castability.MAX_FEEDERS` (16) and
+> dragon measures 13 (`engine/castability_proven.json`), so a piece called near the limit here is over it.
+
 Written 2026-10-20 by agent gap-seats-complex (issues #113, #67; PR #124). Founder rules #48 (the mermaid ring is
 the minimum difficulty), #49 (no paying to learn: cached Tripo only), #31 (no human judges), #35 (the vision judge
 in development is a Claude session).

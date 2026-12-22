@@ -21,8 +21,9 @@ from __future__ import annotations
 
 import re
 
+from cad import coverage
 from cad import pendant_size as PS
-from cad.intent import DesignIntent, Element
+from cad.intent import DesignIntent, Element, StoneIntent
 
 # Designer rules (sources in the comments)
 LEAF_ASPECT = 0.54         # leaf width / length (KOCANLi 24.4 / 45.4)
@@ -42,12 +43,17 @@ CHAIN_DEFAULT_MM = 1.5     # crossrod §7: "pendant bail: wire 1.0, ID 2.0 (chai
 STONE_DEFAULT_MM = 5.0     # a centre stone the reading gives no size for (flagged in the report)
 
 ROD_WORDS = ("rod", "rods", "crossed_rod", "crossed_rods", "hyperboloid", "bar_bundle", "sticks")
-OPEN_WORDS = ("lattice", "filigree", "leaf", "openwork", "mesh", "voronoi", "cell")
+OPEN_WORDS = ("lattice", "filigree", "leaf", "openwork", "pierced", "mesh", "voronoi", "cell")
 FIGURE_WORDS = ("woman", "man", "face", "profile", "head", "panther", "animal", "figure", "figurative", "cat", "dog",
                 "bird", "horse", "elephant", "lion", "tiger", "snake", "serpent", "angel", "cherub", "buddha")
 NUMBER_WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
                 "twelve": 12, "fifteen": 15, "sixteen": 16, "twenty": 20}
 POLYGONS = {"triangle": 3, "pentagon": 5, "hexagon": 6, "octagon": 8}  # a geometric body the notes name by its sides
+BAIL_FINDINGS = ("bail", "chain", "jump_ring", "clasp")  # finding families a bail element answers (chain: bought)
+_SETTING = ("prong", "claw", "bezel", "basket", "halo")
+BODY_WORDS = {"pendant.rods": ROD_WORDS, "pendant.figure": FIGURE_WORDS, "pendant.openwork": OPEN_WORDS,
+              "pendant.head": _SETTING + ("pave", "micro", "cluster"), "pendant.setting": _SETTING,
+              "pendant.pave": ("pave", "micro", "bead")}
 # (form, words that name it); the first hit wins, so the more specific names come first
 FORM_WORDS = (("key", ("key",)), ("locket", ("locket",)), ("cross", ("cross", "crucifix")),
               ("heart", ("heart",)), ("name", ("name", "nameplate", "script")),
@@ -141,6 +147,76 @@ def _el(name, role, template, params, why, report, photo="-"):
     report.append({"element": name, "photo": photo, "sketch": "- (no sketch: 0 credits)", "intent": f"{template} {params}",
                    "why": why})
     return Element(name, role, template, "pendants", params)
+
+
+def design(spec, fit=None, *, id_mm: float | None = None, us_size=None, karat: int = 18,
+           overrides: dict | None = None, stone_type: str | None = None) -> DesignIntent:
+    """The pendant's row of cad.categories: the intent with what each element answers of the reading, its stones per
+    group, and what nothing here builds (`missing`, which cad.plan refuses by name). A pendant has no finger: fit,
+    id_mm and us_size do not apply."""
+    it = pendant_intent(spec, karat=karat, overrides=overrides)
+    it.category = "pendant"
+    it.stones = _laid(it.elements, spec)
+    _claim(it.elements, spec)
+    it.counts = coverage.counts(spec, it.stones)
+    it.missing = coverage.gaps(spec, it.elements, it.counts)
+    if stone_type:
+        it.notes.append(f"stone_type {stone_type}: pendant heads are not adapted to it (not built yet)")
+    return it
+
+
+def _laid(elements: list, spec) -> list:
+    """One StoneIntent per stone the elements will seat, named after the part that seats it (cad.plan.check_counts).
+    The position is the builder's to decide, so none is given here."""
+    by_name = {e.name: e for e in elements}
+    out: list = []
+
+    def lay(group, part: str, count: int) -> None:
+        g = spec.stones[group]
+        size = float(g.size_mm_est or 0.0)
+        out.extend(StoneIntent(g.shape, (size, size), (0.0, 0.0, 0.0), (0.0, 0.0, 1.0), g.setting, part, group)
+                   for _ in range(count))
+
+    index = {id(g): i for i, g in enumerate(spec.stones)}
+    centre, halo, side = (_group(spec, r) for r in ("centre", "halo", "side"))
+    head = by_name.get("body") if by_name["body"].template == "pendant.head" else None
+    if head is not None:
+        style = head.params.get("setting")
+        lay(index[id(centre)], "body_centre" if style == "halo" else "body", 1)
+        if style == "halo":
+            lay(index[id(halo)], "body", int(head.params["melee_count"]))
+        if style == "cluster":
+            lay(index[id(side)], "body", int(head.params["cluster_count"]))
+    if "setting" in by_name:
+        lay(index[id(centre)], "setting", 1)
+    if "pave" in by_name:
+        field = next(g for g in spec.stones if g.arrangement == "pave_field")
+        lay(index[id(field)], "pave", int(by_name["pave"].params["count"]))
+    return out
+
+
+def _claim(elements: list, spec) -> None:
+    """Each element's `covers`: the reading's asks (cad.coverage keys) that its metal answers. An ask no element claims
+    stays unclaimed and becomes a gap by name."""
+    for e in elements:
+        if e.template.startswith("bail."):
+            e.covers = [f"finding:{f.type}" for f in spec.findings if f.type.split(".")[0] in BAIL_FINDINGS]
+            continue
+        words = set(BODY_WORDS.get(e.template, ()))
+        if e.template == "pendant.form":
+            words = set(dict(FORM_WORDS).get(e.params["kind"], ())) | {"geometric"}
+            if e.params.get("rosette"):
+                words.add("rosette")
+        if e.template in ("pendant.plate", "pendant.openwork"):
+            words |= {e.params["outline"], "geometric"}
+        covers = [f"motif:{m}" for m in spec.motifs if words & set(re.split(r"[^a-z]+", m.lower()))]
+        covers += [f"technique:{t}" for t in spec.techniques
+                   if words & set(re.split(r"[^a-z]+", t.lower()))]
+        if spec.openwork and (e.template == "pendant.openwork" or e.params.get("pierced")):
+            covers.append("openwork")
+        if e.template in ("pendant.head", "pendant.setting"):
+            covers += ["head.style", "head.gallery"]
+        e.covers = covers
 
 
 def pendant_intent(spec, *, karat: int = 18, overrides: dict | None = None, order_mm: float | None = None,

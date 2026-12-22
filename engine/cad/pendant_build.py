@@ -1,4 +1,4 @@
-"""A pendant's design intent (cad.pendant_intent) -> the assembly of its parts. cad.plan.build hands pendants here.
+"""A pendant's design intent (cad.pendant_intent) -> the assembly of its parts: the pendant's row of cad.categories.
 
 Order: the body (and a rail), bent when the intent says so; what sits on its face (a centre head, a pave field); then
 the bail on the finished metal (cad.pendant_hang), which proves it is attached and hangs straight.
@@ -7,7 +7,6 @@ Frame: hanging along +Y, face XY, front +Z (findings.py). Every failure is a Pla
 from __future__ import annotations
 
 import math
-import time
 
 import manifold3d as m3d
 import numpy as np
@@ -20,24 +19,22 @@ from cad import pendants as PD
 from cad import plan as CP
 from cad.types import Assembly, Part, Ref
 
-TEMPLATES = ("pendant.", "bail.")
 SETTING_SINK_MM = 0.3      # a head stands this deep in the face it sits on
+FACE_PROBE_R_MM = 0.5      # the face under a centre stone is read over a disc this wide
 MAX_EDGE_WIRE_MM = 0.095   # wire work: under detail_metrics.PRINTER's 0.1 mm detail edge (plan.to_mesh)
 PAVE_WEB_MM = 0.2          # metal left between two seats of a pave field
 PAVE_MIN_D_MM = 0.8        # CONVENTIONS §3: no melee under 0.8 mm
 PAVE_MARGIN_MM = 0.5       # metal left between a field and the body's edge
 HEAD_TURN_Z = 90.0         # cad.heads lays a fancy stone's length along x (a pear's point +x): hang it along +Y
+# length / width of an elongated cut given one size (trade-standard proportions)
+CUT_ASPECT = {"oval": 1.4, "pear": 1.55, "marquise": 2.0, "emerald": 1.4, "radiant": 1.25, "baguette": 2.0}
 AXES = {"X": (1.0, 0.0, 0.0), "Y": (0.0, 1.0, 0.0), "Z": (0.0, 0.0, 1.0)}
 
 
-def handles(d: dict) -> bool:
-    return any(e["template"].startswith(TEMPLATES) for e in d["elements"])
-
-
-def build(d: dict, karat: int, t0: float, ref: Ref | None = None) -> tuple[Assembly, dict]:
+def build(d: dict, ref: Ref | None, karat: int) -> Assembly:
+    """The pendant's parts (cad.categories), each named after its element."""
     report: list = []
-    asm = Assembly(meta={"intent": {"piece": d.get("piece"), "id_mm": None, "karat": karat,
-                                    "symmetry": d.get("symmetry")}, "kind": "pendant"})
+    asm = Assembly(meta={"report": report, "kind": "pendant"})
     elements = [(e["template"], dict(e.get("params") or {}), e["name"]) for e in d["elements"]]
     outline, bend = None, None
     for tp, p, name in elements:
@@ -73,11 +70,7 @@ def build(d: dict, karat: int, t0: float, ref: Ref | None = None) -> tuple[Assem
     for tp, p, name in elements:
         if tp.startswith("bail."):
             report.append({"element": name, "built": f"{tp}: {_bail(asm, tp[5:], p, karat, name)}"})
-    asm.meta["report"] = report
-    asm.meta["seconds"] = round(time.time() - t0, 1)
-    asm.meta["expected_bodies"] = (d.get("expect") or {}).get("bodies", 1)
-    return asm, {"report": report, "parts": [q.name for q in asm.parts], "stones": len(asm.stones()),
-                 "seconds": asm.meta["seconds"]}
+    return asm
 
 
 def _solid(tp: str, p: dict, name: str, outline, ref):
@@ -139,8 +132,8 @@ def _head_of(p: dict, karat: int, name: str) -> Part:
     """The centre stone's head (cad.heads), its length along +Y."""
     from cad import heads as H
     size = p.get("size_mm", 6.0)
-    L, W = (size, size) if not isinstance(size, (list, tuple)) else (max(size), min(size))
     shape = p.get("shape", "round")
+    L, W = (size, size / CUT_ASPECT.get(shape, 1.0)) if not isinstance(size, (list, tuple)) else (max(size), min(size))
     if p.get("setting") == "bezel":
         part = H.bezel_head(shape, L, W, karat=karat, name=name)
     else:
@@ -189,10 +182,14 @@ def _setting(p: dict, asm: Assembly, karat: int, name: str) -> Part:
         x, y = form["stone_xy"]
     else:
         x, y = (bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2
+    probe = m3d.Manifold.cylinder(bb[5] - bb[2] + 2.0, FACE_PROBE_R_MM).translate([x, y, bb[2] - 1.0])
+    under = body ^ probe
+    if under.is_empty():
+        raise CP.PlanGap(f"{name}: no metal under the centre stone at ({x:.1f}, {y:.1f})")
     part = _head_of(p, karat, name)
     lo = np.asarray(CP.robust_manifold(part.shape).bounding_box())[2]
     M = np.eye(4)
-    M[:3, 3] = [x, y, bb[5] - SETTING_SINK_MM - lo]
+    M[:3, 3] = [x, y, under.bounding_box()[5] - SETTING_SINK_MM - lo]
     return H.place(part, M)
 
 

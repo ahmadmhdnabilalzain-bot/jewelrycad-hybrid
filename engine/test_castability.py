@@ -2,7 +2,8 @@
 import numpy as np
 import trimesh
 
-from castability import analyse, fill_length, prepare, read_triangles  # noqa: F401
+import castability
+from castability import analyse, fill_length, prepare, read_triangles, solid_of  # noqa: F401
 
 
 def tris(*meshes):
@@ -63,6 +64,39 @@ rep, _ = analyse(tris(outer, trimesh.creation.box((2, 2, 2))), kind='pendant', s
 pr = rep['checks']['print']
 assert pr['verdict'] == 'warn' and len(pr['nested_shells']) == 1, pr
 print('ok nested shell flagged')
+
+# 2c. a flat, stone-sized void in our own metal is a sealed cavity (GEOM-06); only a designer file has placeholders
+import manifold3d as m3
+slab = m3.Manifold.cube([10, 10, 4], True)
+disc = m3.Manifold.cylinder(1.0, 1.5, 1.5, 48, True)
+holed = solid_of(trimesh.Trimesh(*(lambda q: (np.asarray(q.vert_properties)[:, :3], q.tri_verts))((slab - disc).to_mesh())))
+for kw in ({'solid': holed}, {}):
+    src_ = np.asarray(castability._to_trimesh(holed).triangles)
+    rep, _ = analyse(src_, kind='pendant', scale=1.0, max_points=200_000, **kw)
+    pr = rep['checks']['print']
+    assert pr['verdict'] == 'fail' and pr['n_sealed_cavities'] == 1, (kw, pr)
+    assert abs(rep['checks']['weight']['volume_mm3'] - holed.volume()) < 0.01, rep['checks']['weight']
+    rep, _ = analyse(src_, kind='pendant', scale=1.0, max_points=200_000, designer_file=True, **kw)
+    assert rep['checks']['print']['n_sealed_cavities'] == 0 and rep['checks']['weight']['volume_mm3'] == 400.0
+print('ok a flat void is a cavity in our metal, a placeholder in a designer file')
+
+# 2d. two shells that overlap are one valid manifold3d solid; their metal counts once (GEOM-07)
+b1, b2 = trimesh.creation.box((6, 6, 3)), trimesh.creation.box((6, 6, 3)).apply_translation([3, 0, 0])
+both = trimesh.util.concatenate([b1, b2])
+rep, _ = analyse(np.asarray(both.triangles), kind='pendant', scale=1.0, max_points=200_000, solid=solid_of(both))
+wt = rep['checks']['weight']
+assert abs(wt['volume_mm3'] - 162.0) < 0.01 and wt['bodies'] == 1, wt
+from weight import density
+assert wt['grams']['gold_21k_yellow'] == round(162.0 * density('21k') / 1000, 2), wt['grams']   # one density table
+print('ok overlapping shells counted once')
+
+# 2e. a ring whose finger axis is no world axis: the shank is not graded, and the report says so (GEOM-16)
+tilted = trimesh.creation.annulus(r_min=8.5, r_max=10.0, height=3.0, sections=128)
+tilted.apply_transform(trimesh.transformations.rotation_matrix(np.radians(40), [1, 1, 0]))
+rep, _ = analyse(tilted.triangles, kind='ring', scale=1.0, max_points=200_000)
+th = rep['checks']['thickness']
+assert th['verdict'] == 'warn' and any('not graded' in r for r in th['reasons']), th['reasons']
+print('ok unseen finger hole is said')
 
 # 3. uniform band, ID 17, 1.5 thick, 3 wide → everything passes; ring frame and shank found
 band = trimesh.creation.annulus(r_min=8.5, r_max=10.0, height=3.0, sections=256)

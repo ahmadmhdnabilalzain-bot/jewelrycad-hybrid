@@ -81,7 +81,7 @@ def run(script, prior=False):
     try:
         sts = [setting(0), setting(1)]
         if prior:
-            sts[0].meta.update(closed_near=(PRIOR, np.array([0.3])), exclude_near=EXCL)
+            sts[0].meta.update(closed_near=(PRIOR, np.array([0.3])), exclude_near=EXCL, back="keep")
         det = SimpleNamespace(groups=[{"fields": [0, 1]}])
         rows = [{"group": "pave", "_settings": list(sts)}]
         closed_back, metal0 = [], Metal(())
@@ -131,6 +131,9 @@ def main():
     ok &= check(r["closed_back"] == [0] and len(cn) == 2 and np.allclose(cn[0], PRIOR[0]) and np.allclose(cn[1], WEB)
                 and np.allclose(cr, [0.3, 2.5]) and ex is not None and np.allclose(ex, EXCL),
                 f"4. earlier closures kept: points {cn.tolist()}, radii {cr.tolist()}, excluded kept")
+
+    ok &= check(r["kws"] and r["kws"][0].get("back") == "keep",
+                "5. a back kept because opening it severed the piece stays kept in a guard round (STONES-11)")
 
     print(f"{'PASS' if ok else 'FAIL'} ({time.time() - t0:.1f} s)")
     sys.exit(0 if ok else 1)
