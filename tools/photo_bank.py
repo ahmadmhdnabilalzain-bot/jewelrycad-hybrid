@@ -5,6 +5,7 @@
     uv run python tools/photo_bank.py fetch          # download, hash, drop near-duplicates
     uv run python tools/photo_bank.py sheets         # contact sheets of the photos that still need a label
     uv run python tools/photo_bank.py build          # labels → sealed set, rounds, refusals, public counts
+    uv run python tools/photo_bank.py audit          # large sheets of the chosen photos, for a second reader
     uv run python tools/photo_bank.py verify         # every listed link opens and still has its hash
 
 The bank is a sealed exam. Its queries, photos and lists live in PHOTO_BANK_DIR (default ~/photo_bank), never in
@@ -167,7 +168,21 @@ def read_labels(bank: Path) -> dict[str, dict]:
     return {row['id']: row for path in sorted((bank / 'labels').glob('*.jsonl')) for row in read_jsonl(path)}
 
 
-def sheets(columns: int = 4, rows: int = 3, cell: int = 480) -> None:
+def draw_sheet(bank: Path, group: list[dict], captions: list[str], path: Path, columns: int, cell: int) -> None:
+    """The photos of `group` on one picture, cell [n] left to right; beside it the ids in the same order."""
+    sheet = Image.new('RGB', (columns * cell, -(-len(group) // columns) * cell), 'white')
+    draw = ImageDraw.Draw(sheet)
+    for n, (row, caption) in enumerate(zip(group, captions)):
+        x, y = n % columns * cell, n // columns * cell
+        with Image.open(bank / 'images' / row['file']) as image:
+            picture = ImageOps.contain(image.convert('RGB'), (cell - 8, cell - 30))
+        sheet.paste(picture, (x + 4, y + 26))
+        draw.text((x + 6, y + 6), f'[{n}] {caption}', fill='black')
+    sheet.save(path, quality=85)
+    path.with_suffix('.json').write_text(json.dumps([r['id'] for r in group]))
+
+
+def sheets() -> None:
     bank = bank_dir()
     out = bank / 'sheets'
     out.mkdir(exist_ok=True)
@@ -177,20 +192,28 @@ def sheets(columns: int = 4, rows: int = 3, cell: int = 480) -> None:
                if 'file' in r and r['id'] not in labelled and r['id'] not in listed]
     titles = {r['id']: r['title'] for r in read_jsonl(bank / 'candidates.jsonl')}
     start = len(list(out.glob('*.json')))
-    size = columns * rows
-    for number, first in enumerate(range(0, len(waiting), size), start):
-        sheet = Image.new('RGB', (columns * cell, rows * cell), 'white')
-        draw = ImageDraw.Draw(sheet)
-        group = waiting[first:first + size]
-        for n, row in enumerate(group):
-            x, y = n % columns * cell, n // columns * cell
-            with Image.open(bank / 'images' / row['file']) as image:
-                picture = ImageOps.contain(image.convert('RGB'), (cell - 8, cell - 30))
-            sheet.paste(picture, (x + 4, y + 26))
-            draw.text((x + 6, y + 6), f'[{n}] {titles[row["id"]][:60]}', fill='black')
-        sheet.save(out / f'sheet{number:03d}.jpg', quality=85)
-        (out / f'sheet{number:03d}.json').write_text(json.dumps([r['id'] for r in group]))
-    print(f'{len(waiting)} photos on {-(-len(waiting) // size)} new sheets in {out}')
+    groups = [waiting[n:n + 12] for n in range(0, len(waiting), 12)]
+    for number, group in enumerate(groups, start):
+        draw_sheet(bank, group, [titles[r['id']][:60] for r in group], out / f'sheet{number:03d}.jpg', 4, 480)
+    print(f'{len(waiting)} photos on {len(groups)} new sheets in {out}')
+
+
+def audit() -> None:
+    """Large sheets of the chosen photos for a second reader, by kind then title so that twins sit together."""
+    bank = bank_dir()
+    files = {r['id']: r['file'] for r in read_jsonl(bank / 'fetched.jsonl') if 'file' in r}
+    chosen = [row | {'file': files[row['id']], 'split': path.stem} for path in sorted((bank / 'lists').glob('*.yaml'))
+              for row in yaml.safe_load(path.read_text())]
+    chosen.sort(key=lambda r: (str(r.get('kind')), r['title'], r['id']))
+    out = bank / 'audit'
+    out.mkdir(exist_ok=True)
+    for old in out.glob('audit*'):
+        old.unlink()
+    groups = [chosen[n:n + 6] for n in range(0, len(chosen), 6)]
+    for number, group in enumerate(groups):
+        captions = [f'{r.get("kind") or r["refusal"]} | {r.get("difficulty") or ""} | {r["title"][:50]}' for r in group]
+        draw_sheet(bank, group, captions, out / f'audit{number:02d}.jpg', 3, 640)
+    print(f'{len(chosen)} chosen photos on {len(groups)} sheets in {out}')
 
 
 def records(bank: Path) -> list[dict]:
@@ -342,7 +365,7 @@ def main() -> None:
     commands.add_parser('known').add_argument('folders', nargs='+')
     commands.add_parser('search')
     commands.add_parser('fetch').add_argument('--sources', default=','.join(SOURCES))
-    for name in ('sheets', 'build', 'verify'):
+    for name in ('sheets', 'build', 'audit', 'verify'):
         commands.add_parser(name)
     args = parser.parse_args()
     if args.command == 'known':
@@ -355,6 +378,8 @@ def main() -> None:
         sheets()
     elif args.command == 'build':
         build()
+    elif args.command == 'audit':
+        audit()
     else:
         verify(Http())
 
