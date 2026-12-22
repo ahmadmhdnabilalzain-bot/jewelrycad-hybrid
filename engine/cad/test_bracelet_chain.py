@@ -10,8 +10,12 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import design_spec as DS  # noqa: E402
+import detail_metrics  # noqa: E402
+import export  # noqa: E402
 import joints as J  # noqa: E402
+import seats  # noqa: E402
 from cad import bracelets as K  # noqa: E402
+from cad import quality  # noqa: E402
 from cad.bracelets import chain, check, ends  # noqa: E402
 
 KINDS = ("curb", "cable")
@@ -110,6 +114,24 @@ def sets_stones(kind):
     is_the_ordered_length_taut(piece, 179.0)
 
 
+def passes_the_delivery_gates(kind, karat=18, gems=()):
+    """What the job grades on the delivered metal (a short chain: every link is the same solid): print detail, a clean
+    STL, the CAD quality gate's wall, surface and detail, and castability's 0.3 mm between bodies."""
+    piece = chain.build(design(kind, 80.0, karat, gems))
+    mesh = seats.manifold_to_trimesh(piece.metal())
+    detail = detail_metrics.printer_ready(detail_metrics.measure(mesh))
+    assert detail["pass"], (kind, karat, detail["fails"])
+    bodies = len(piece.parts)
+    topology = export.clean_for_stl(mesh, bodies=bodies)[1]["topology"]
+    assert not export.stl_ok(topology, export.STL_INTEGRITY | {"bodies": bodies}), (kind, karat, topology)
+    assert topology["degenerate"] == 0, (kind, karat, topology)
+    graded = quality.gate(mesh, kind="bracelet", karat=karat, checks=("gauges", "surface", "detail"))
+    assert graded["verdict"] == "pass", (kind, karat, graded["failing"], graded["rejects"][:3])
+    gap = min(a.min_gap(b, 1.0) for (_, a), (_, b) in zip(piece.parts, piece.parts[1:]))
+    assert gap >= 0.3, f"{kind} {karat}k: links {gap:.4f} mm apart, the castability rule is 0.3"
+    print(f"  {kind} {karat}k{' with stones' if gems else ''}: gates pass, {len(mesh.faces)} faces, gap {gap:.3f}")
+
+
 def refuses_what_does_not_fit():
     for kind in KINDS:
         for order, word in ((design(kind, gems=(K.Gem("accent", "round", 2.0, 2.0, 200, "prong", "line"),)), "places"),
@@ -130,6 +152,9 @@ def main():
             builds_to_the_ordered_length(kind, length)
         builds_to_the_ordered_length(kind, None, 22)
         sets_stones(kind)
+        for karat in (18, 22):
+            passes_the_delivery_gates(kind, karat)
+        passes_the_delivery_gates(kind, gems=(K.Gem("accent", "round", 2.0, 2.0, 4, "prong", "line"),))
     refuses_what_does_not_fit()
     print(f"test_bracelet_chain: OK (peak {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024:.0f} MB)")
 

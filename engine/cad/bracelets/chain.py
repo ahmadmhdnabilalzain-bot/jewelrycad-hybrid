@@ -20,9 +20,11 @@ import findings as F
 from . import check, ends, seat, sizing
 from .model import BraceletError, Design, Gem, Piece
 
-GAP = 0.3  # cast clearance between neighbouring links at 18k
+GAP = 0.305  # cast clearance: the castability rule's 0.3 mm, plus what a faceted wire takes off it
 CUT_DEPTH = 0.4  # flat cut: what stays above the highest centreline point, in wire radii
 SEAT_SINK = 0.4  # a basket's lower gallery sinks this far into the link's side
+# the print-detail bar (detail_metrics.PRINTER: edges <= 0.1 mm, turns <= 5 deg): sides round the wire, spacing along it
+SIDES, STEP = 76, 0.095
 
 
 CURB_WIRE, CABLE_WIRE = 1.8, 1.4  # round wire at 18k
@@ -65,27 +67,27 @@ def scaled(kind: str, karat: int) -> Link:
     return style(F.karat_value(wire, "round", karat))
 
 
-def centreline(link: Link, stretch: float = 0.0, side: int = 1, n: int = 240) -> np.ndarray:
-    """The closed wire axis, centred on the link. `stretch` lengthens the half on the `side` end (+1 / -1) by a
-    straight piece at the middle, where the twist is zero; the other half keeps its shape."""
+def evenly(loop: np.ndarray, step: float = STEP) -> np.ndarray:
+    """A closed polyline resampled at an even spacing of at most `step`."""
+    closed = np.vstack([loop, loop[:1]])
+    along = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(closed, axis=0), axis=1))]
+    at = np.linspace(0.0, along[-1], int(np.ceil(along[-1] / step)), endpoint=False)
+    return np.column_stack([np.interp(at, along, axis) for axis in closed.T])
+
+
+def centreline(link: Link, stretch: float = 0.0, side: int = 1, n: int = 4000) -> np.ndarray:
+    """The closed wire axis, centred on the link, evenly spaced. `stretch` lengthens the half on the `side` end
+    (+1 / -1) by a straight piece at the middle, where the twist is zero; the other half keeps its shape."""
     t = np.linspace(-np.pi / 2, np.pi / 2, n // 2 + 1)
     bulge = 2 / link.squareness
     near = np.c_[link.half_length * np.abs(np.cos(t)) ** bulge,  # the +x half, from -y to +y
                  link.half_width * np.sign(np.sin(t)) * np.abs(np.sin(t)) ** bulge]
-    far = -near  # the -x half, from +y to -y
     shift = {1: (stretch, 0.0), -1: (0.0, -stretch)}[side]
-    loop = [near + [shift[0], 0.0]]
-    for half, here, there, y in ((far, shift[0], shift[1], 1.0), (None, shift[1], shift[0], -1.0)):
-        steps = int(np.ceil(stretch / 0.2))
-        xs = np.linspace(here, there, steps + 1)[1:-1]
-        loop.append(np.c_[xs, np.full(len(xs), y * link.half_width)])
-        if half is not None:
-            loop.append(half + [shift[1], 0.0])
-    xy = np.vstack(loop)
+    xy = np.vstack([near + [shift[0], 0.0], -near + [shift[1], 0.0]])  # the straight pieces join the halves
     xy = xy[np.r_[True, np.linalg.norm(np.diff(xy, axis=0), axis=1) > 1e-9]]
     nominal = xy[:, 0] - np.clip(xy[:, 0], min(shift), max(shift))
     angle = -np.radians(link.twist_deg) / link.pitch * nominal
-    return np.c_[xy[:, 0], xy[:, 1] * np.cos(angle), xy[:, 1] * np.sin(angle) * link.flatten]
+    return evenly(np.c_[xy[:, 0], xy[:, 1] * np.cos(angle), xy[:, 1] * np.sin(angle) * link.flatten])
 
 
 def _frames(path: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -106,7 +108,7 @@ def _frames(path: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return u * np.cos(a) + v * np.sin(a), v * np.cos(a) - u * np.sin(a)
 
 
-def tube(path: np.ndarray, diameter: float, sides: int = 32) -> m3d.Manifold:
+def tube(path: np.ndarray, diameter: float, sides: int = SIDES) -> m3d.Manifold:
     """A closed round wire along a closed path."""
     u, v = _frames(path)
     a = np.linspace(0, 2 * np.pi, sides, endpoint=False)
