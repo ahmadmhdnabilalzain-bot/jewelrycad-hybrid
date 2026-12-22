@@ -277,4 +277,11 @@ assert abs(abs(far[0]) - abs(far[1])) > 0.5 * np.linalg.norm(far), far  # i.e. n
 s9b = spec(stones=[dict(s9.stones[0].__dict__, orientation=None), dict(s9.stones[1].__dict__)])
 assert next(s_ for s_ in I.design_intent(s9b, None, id_mm=ID).stones if s_.group == 0).x_axis is None
 
+# a cut without the bench rule's claw count takes the nearest the trade makes: a trillion's halo centre asked no head
+for cut, claws in (("trillion", 3), ("heart", 3), ("round", 4)):
+    g = D.StoneGroup(role="centre", shape=cut, count=1, arrangement="single", setting="prong")
+    assert I.claw_params(g, "head.halo", 4)["prongs"] == claws, cut
+g = D.StoneGroup(role="centre", shape="trillion", count=1, arrangement="single", setting="prong", prongs=6)
+assert I.claw_params(g, None, 4)["prongs"] == 6  # the photo's count wins
+
 print("test_intent: all checks passed")

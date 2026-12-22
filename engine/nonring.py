@@ -226,6 +226,9 @@ def bracelet_target(spec, rec=None) -> tuple[str, float]:
     """(which loop perimeter, mm) the photo's loop is scaled to."""
     import bracelet as B
     if is_bangle(spec):
+        ordered = getattr(rec, 'construction', {}).get('length') if rec is not None else None
+        if ordered is not None and ordered.source == 'order':  # "around the hand": the inside is that long
+            return 'inner', float(ordered.value)
         a, b = B.oval_for_wrist()
         return 'inner', B.ellipse_perimeter(a / 2, b / 2)
     length = None

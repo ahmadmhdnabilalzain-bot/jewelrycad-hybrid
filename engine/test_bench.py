@@ -1,0 +1,169 @@
+"""engine/bench: the photo's camera, the flattened photo, the wire solids, the comparison and the sign-off.
+
+    python test_bench.py            # from engine/, no Blender, no network
+"""
+from __future__ import annotations
+
+import sys
+import tempfile
+
+import numpy as np
+from PIL import Image
+
+import export
+import seats
+from bench import camera, checklist, look, trace, wires
+
+BORE = 17.35
+BAND = wires.RingBand(BORE, width=1.6, thickness=1.3)
+CHART = trace.Finger(10.4)
+LOOP = wires.Wire('loop', [(0, 0), (.9, 1.2), (.4, 2.4), (-.6, 2.4), (-1, 1.2), (0, 0)], width=.7, height=.8)
+_shared: dict = {}
+
+
+def ring():
+    if 'ring' not in _shared:
+        man = seats.trimesh_to_manifold(wires.solid(CHART, [LOOP], BAND, step=.1)) - wires.finger_hole(BORE)
+        _shared['ring'] = seats.manifold_to_trimesh(max(man.decompose(), key=lambda m: m.volume()))
+    return _shared['ring']
+
+
+def seen(tilt=0.95, az=1.9, phase=0.6, size=900):
+    """A camera we know, and the photo it takes: the ring's outline as a cut-out."""
+    cam = camera.Camera(camera._rotation(tilt, az, phase), 260.0, 260 * 36.0, 460.0, 440.0, size, size)
+    mask = look.silhouette(cam, ring(), size)
+    rgba = np.zeros((size, size, 4), np.uint8)
+    rgba[mask] = (220, 170, 90, 255)
+    return cam, Image.fromarray(rgba)
+
+
+def test_pixel_and_place_are_inverse():
+    cam, _ = seen()
+    p = CHART.place([-1.0, 0.3, 1.2], [0.2, 1.0, -0.4])
+    px, depth = cam.project(p)
+    o, d = cam.rays(px)
+    assert np.abs(np.linalg.norm(np.cross(p - o, d), axis=1)).max() < 1e-9, 'the ray of a pixel misses its place'
+    assert np.allclose(depth, cam.dist - (p - o) @ -cam.towards_viewer), 'depth is not the distance along the view'
+    for chart in (CHART, trace.Flat(1.0)):
+        s, v = np.array([.4, -.8]), np.array([.5, 1.1])
+        back = trace.to_chart(cam, chart, cam.project(chart.place(s, v))[0])
+        assert np.allclose(back, np.stack([s, v], 1), atol=1e-6), (chart, back)
+
+
+def test_the_ring_camera_is_found_and_not_its_mirror():
+    cam, photo = seen()
+    foot, top = cam.project(np.array([[0, 0, 10.0], [0, 0, 13.0]]))[0]
+    q = cam.project(CHART.place(*np.meshgrid(np.linspace(-2, 2, 9), np.linspace(-1, 3.2, 9))))[0].reshape(-1, 2)
+    box = (*q.min(0), *q.max(0))
+    first, second = camera.fit_ring(camera.photo_mask(photo), BORE, foot, top, ignore=[box])
+    assert first.overlap > 0.98, first.overlap
+    assert first.band['head_lean_deg'] < 10 < camera.MAX_LEAN_DEG < second.band['head_lean_deg'], (first.band, second.band)
+    # the finger axis has no front of its own: +Y may come out as -Y, and then X turns with it
+    turn = np.sign(first.rot[:, 1] @ cam.rot[:, 1])
+    off = [np.degrees(np.arccos(np.clip(first.rot[:, k] @ cam.rot[:, k] * s, -1, 1))) for k, s in ((1, turn), (2, 1))]
+    assert max(off) < 3, f'camera off by {off} degrees'
+    mm = np.linalg.norm(first.project(np.array([[0, 0, 10.0]]))[0] - foot) / cam.px_per_mm
+    assert mm < 0.2, f'the head lands {mm:.2f} mm from where it is'
+
+
+def test_a_photo_with_a_background_is_refused():
+    try:
+        camera.photo_mask(Image.new('RGB', (10, 10)))
+    except ValueError as e:
+        assert 'preprocess' in str(e)
+    else:
+        raise AssertionError('a photo without a cut-out was read as a piece')
+
+
+def test_a_pixel_that_misses_the_surface_is_refused():
+    cam, _ = seen()
+    middle, along = cam.project(np.array([[0, 0, 0], [0, 1.0, 0]]))[0]
+    beside = middle + (along - middle)[::-1] * (1, -1) * 12 / np.linalg.norm(along - middle) * cam.px_per_mm
+    try:
+        trace.to_chart(cam, CHART, [beside])
+    except ValueError as e:
+        assert 'miss the surface' in str(e)
+    else:
+        raise AssertionError('a pixel beside the ring got a place on it')
+
+
+def test_unwrapped_photo_shows_the_mark_where_it_is():
+    cam, photo = seen()
+    q = cam.project(CHART.place(0.5, 1.0))[0].round().astype(int)
+    a = np.asarray(photo).copy()
+    a[q[1] - 3:q[1] + 4, q[0] - 3:q[0] + 4] = (0, 0, 0, 255)
+    im = np.asarray(trace.unwrap(Image.fromarray(a), cam, CHART, (-1, 2), (-1, 2), 100, grid_mm=9))
+    yy, xx = np.nonzero((im < 40).all(-1))
+    assert len(yy) and abs(xx.mean() / 100 - 1 - 0.5) < .06 and abs(2 - yy.mean() / 100 - 1.0) < .06, (xx.mean(), yy.mean())
+
+
+def test_wires_keep_their_gauge_and_the_joint_is_filleted():
+    line = [wires.Wire('bar', [(-4, 0), (0, 0), (4, 0)], width=.8, height=1.0)]
+    m = wires.solid(trace.Flat(), line, step=.05)
+    size = np.ptp(m.section([1, 0, 0], [0, 0, 0]).bounds, 0)
+    assert np.allclose(size[1:], (.8, 1.0), atol=.02), f'section {size[1:]} mm, asked .8 x 1.0'
+    cross = [*line, wires.Wire('post', [(0, 0), (0, 3)], width=.8, height=1.0)]
+    sharp, soft = (wires.solid(trace.Flat(), cross, fillet=f, step=.05) for f in (.01, .3))
+    assert soft.body_count == 1 and soft.volume > sharp.volume + .01, 'no metal was added in the corner'
+
+
+def test_a_wire_that_touches_nothing_is_refused_by_place():
+    far = wires.Wire('loose', [(4, 6), (5, 7)])
+    try:
+        wires.solid(CHART, [LOOP, far], BAND, step=.12)
+    except ValueError as e:
+        assert '2 separate bodies' in str(e) and 'mm3 at' in str(e), e
+    else:
+        raise AssertionError('a wire floating beside the ring was accepted')
+
+
+def test_a_long_scroll_is_never_cut_by_the_grid():
+    m = wires.solid(CHART, [wires.Wire('tall', [(0, 0), (.3, 4), (0, 9)])], BAND, step=.12)
+    assert m.is_watertight and m.bounds[1][1] > 9.2, m.bounds
+
+
+def test_outline_names_missing_and_extra_metal():
+    cam, photo = seen()
+    same = look.outline(photo, cam, ring())
+    assert same['overlap'] > .99, same['overlap']
+    bare = look.outline(photo, cam, wires.solid(CHART, [], BAND, step=.12))
+    red = (np.asarray(bare['image']) == (230, 40, 40)).all(-1).sum()
+    assert bare['overlap'] < same['overlap'] and red > 500, 'the missing scroll is not shown'
+
+
+def _finished(width=1.6):
+    band = wires.RingBand(BORE, width=width, thickness=1.3)
+    metal = wires.solid(CHART, [], band, step=.06)
+    foot = trace.Finger(BORE / 2 - .12)
+    st = seats.collet_setting(1.5, seats.frame_at(foot.place(0, 0), foot.normal(0, 0)), height=2.2, sink=0., host_depth=1.0)
+    man = seats.apply_settings(seats.trimesh_to_manifold(metal), [st], max_faces=None) - wires.finger_hole(BORE)
+    seat = st.stones[0][1]
+    gem = export.Stone('round', (1.5,), tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(1.5, 'collet')),
+                       tuple(seat[:3, 2]), 'bezel', tuple(seat[:3, 0]))
+    return seats.manifold_to_trimesh(max(man.decompose(), key=lambda q: q.volume())), [gem]
+
+
+def test_sign_off_passes_a_sound_ring_and_stops_a_thin_or_wrong_one():
+    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='bench')
+    metal, gems = _finished()
+    with tempfile.TemporaryDirectory() as d:
+        good = checklist.sign_off(metal, gems, order, f'{d}/good')
+        assert good['castable'], good['failing']
+        assert '18R' in good['files']['stl'], good['files']['stl']
+        small = checklist.sign_off(metal, gems, checklist.Order('ring', inner_diameter_mm=18.2), f'{d}/size')
+        assert not small['castable'] and any('ring.size' in f for f in small['failing']), small['failing']
+        from final_check import ReadStones
+        two = checklist.sign_off(metal, gems, order, f'{d}/two', photo_stones=[ReadStones('centre', 'round', 2, 1.5)])
+        assert not two['castable'] and any('stones.count' in f for f in two['failing']), two['failing']
+        thin, stones = _finished(width=.55)
+        weak = checklist.sign_off(thin, stones, order, f'{d}/thin')
+        assert not weak['castable'] and any('band.width' in f for f in weak['failing']), weak['failing']
+
+
+if __name__ == '__main__':
+    tests = [(n, f) for n, f in list(globals().items()) if n.startswith('test_') and callable(f)]
+    for name, fn in tests:
+        fn()
+        print('ok', name, flush=True)
+    print(f'{len(tests)} tests passed')
+    sys.exit(0)
