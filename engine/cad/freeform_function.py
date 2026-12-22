@@ -34,6 +34,7 @@ MAX_LOST_MM3 = 0.01      # loose slivers up to this may be dropped after a boole
 STONE_OVERLAP_MAX = 0.02  # metal inside the stone, as a share of the stone (brief: <= 2 %)
 BORE_SEGMENTS = 720      # facet sag of an 18 mm bore 0.0001 mm
 BAND_SECTORS = 180
+TUCK_MM = 0.01           # how far inside the body's outline the fill of the band runs
 BAND_GAP_MAX_DEG = 30.0  # a longer arc without metal is not a band that can be completed
 SCOOP_PITCH_MM = 0.1
 SCOOP_SAFETY_VOXELS = 2.0  # the raster fills every pixel the outline touches (up to 1 voxel) and smoothing moves the skin
@@ -347,11 +348,75 @@ def _longest_run(flags: np.ndarray) -> int:
     return best
 
 
-def _wedge(angles, sections) -> m3d.Manifold:
-    """The hull of one (r, z) section at each of two angles about the bore axis."""
-    pts = np.array([(r * math.cos(a), r * math.sin(a), z) for a, sec in zip(angles, sections) for r, z in sec])
-    hull = ConvexHull(pts)
-    return m3d.Manifold.hull_points(pts[hull.vertices].tolist())
+def _zip(p: np.ndarray, q: np.ndarray, i0: int, j0: int) -> list[tuple[int, int, int]]:
+    """The band of triangles between two convex counter-clockwise (r, z) rings at successive angles; vertex indices
+    start at i0 and j0. Both rings are walked by their direction from their own centre."""
+    orders = []
+    for ring in (p, q):
+        d = ring - ring.mean(axis=0)
+        turn = np.arctan2(d[:, 1], d[:, 0])
+        first = int(np.argmin(turn))
+        order = np.roll(np.arange(len(ring)), -first)
+        orders.append((order, turn[order]))
+    (a, ta), (b, tb) = orders
+    n, m, i, j, faces = len(a), len(b), 0, 0, []
+    while i < n or j < m:
+        next_a = ta[i + 1] if i + 1 < n else ta[0] + 2 * math.pi if i < n else math.inf
+        next_b = tb[j + 1] if j + 1 < m else tb[0] + 2 * math.pi if j < m else math.inf
+        here_a, here_b = i0 + a[i % n], j0 + b[j % m]
+        if next_a <= next_b:
+            faces.append((here_a, here_b, i0 + a[(i + 1) % n]))
+            i += 1
+        else:
+            faces.append((here_b, j0 + b[(j + 1) % m], here_a))
+            j += 1
+    return faces
+
+
+def _loft(angles: np.ndarray, rings: list[np.ndarray], closed: bool) -> m3d.Manifold:
+    """One solid through the convex (r, z) rings standing at `angles` about the bore axis. Neighbouring angles share
+    their ring's vertices: separate wedges would meet in faces that differ in the last bit and leave slivers that
+    pinch the file."""
+    pts = np.concatenate([np.c_[r[:, 0] * math.cos(a), r[:, 0] * math.sin(a), r[:, 1]] for a, r in zip(angles, rings)])
+    start = np.r_[0, np.cumsum([len(r) for r in rings])]
+    faces = []
+    for k in range(len(rings) - (0 if closed else 1)):
+        j = (k + 1) % len(rings)
+        faces += _zip(rings[k], rings[j], start[k], start[j])
+    if not closed:
+        first, last = len(rings[0]), len(rings[-1])
+        faces += [(0, i, i + 1) for i in range(1, first - 1)]
+        faces += [(start[-2], start[-2] + i + 1, start[-2] + i) for i in range(1, last - 1)]
+    solid = m3d.Manifold(m3d.Mesh64(vert_properties=pts, tri_verts=np.asarray(faces, np.uint64)))
+    if solid.status() != m3d.Error.NoError or solid.volume() <= 0:
+        raise _fail("finger_hole", f"the fill of the band is not a solid ({solid.status()}, {solid.volume():.3f} mm3)")
+    return solid
+
+
+def _sleeves(sections: dict[int, tuple], extent, outlines, radius: float) -> list[m3d.Manifold]:
+    """The fill of every run of neighbouring sectors that need it. `sections`: sector -> (r_out,). The ring on the
+    boundary of two sectors is shared by both: their outlines together, the mean of their widths, the further r_out."""
+    n = BAND_SECTORS
+    full = len(sections) == n
+    starts = [0] if full else [i for i in sections if (i - 1) % n not in sections]
+    out = []
+    for s in starts:
+        length = n if full else next(k for k in range(1, n) if (s + k) % n not in sections)
+        rings, angles = [], []
+        for b in range(s, s + length + (0 if full else 1)):
+            lo, hi = (b - 1) % n, b % n
+            joined = [o for o in (outlines[lo], outlines[hi]) if o is not None]
+            r_out = max(sections[k] for k in (lo, hi) if k in sections)
+            pts = _sleeve_section(np.concatenate(joined) if joined else None, (extent[lo] + extent[hi]) / 2,
+                                  radius, r_out)
+            ring = pts[ConvexHull(pts).vertices]                 # counter-clockwise in 2D
+            # the outline is points of the body's own surface: held just inside it, or the two surfaces graze and the
+            # boolean leaves slivers between them
+            inward = ring.mean(axis=0) - ring
+            rings.append(ring + inward * (TUCK_MM / np.maximum(np.linalg.norm(inward, axis=1), TUCK_MM))[:, None])
+            angles.append(2 * math.pi * hi / n)                  # the same float for both of a boundary's sectors
+        out.append(_loft(angles, rings, full))
+    return out
 
 
 def _finger_hole(body, hole, elements: list) -> m3d.Manifold:
@@ -368,24 +433,17 @@ def _finger_hole(body, hole, elements: list) -> m3d.Manifold:
     idx = np.arange(BAND_SECTORS)
     extent = np.stack([np.interp(idx, idx[~empty], extent[~empty, k], period=BAND_SECTORS) for k in (0, 1)], 1)
     step = 2 * math.pi / BAND_SECTORS
-    wedges = []
+    reaches: dict[int, float] = {}
     for i in range(BAND_SECTORS):
         mid = (i + 0.5) * step
         if _band_holds(local, mid, extent[i], radius, band, far):
             continue
         spans = _radial_spans(local, mid, float(extent[i].mean()), far)
         reach = min((a for a, b in spans if b > radius + band), default=0.0)  # a hole wider than the finger
-        r_out = max(radius + band, reach + EMBED_MM) / math.cos(math.pi / BAND_SECTORS)
-        sections = []
-        for k in (-1, 1):  # each face of the wedge is the mean of this sector and its neighbour there
-            j = (i + k) % BAND_SECTORS
-            joined = [o for o in (outlines[i], outlines[j]) if o is not None]
-            sections.append(_sleeve_section(np.concatenate(joined) if joined else None, (extent[i] + extent[j]) / 2,
-                                            radius, r_out))
-        wedges.append(_wedge((i * step, (i + 1) * step), sections))
+        reaches[i] = max(radius + band, reach + EMBED_MM) / math.cos(math.pi / BAND_SECTORS)
     filled = local
-    if wedges:
-        filled = m3d.Manifold.batch_boolean([local, *wedges], m3d.OpType.Add)
+    if reaches:
+        filled = m3d.Manifold.batch_boolean([local, *_sleeves(reaches, extent, outlines, radius)], m3d.OpType.Add)
     out = filled - _bore(filled, np.eye(4), radius)
     bad = [i for i in range(BAND_SECTORS)
            if not _band_holds(out, (i + 0.5) * step, extent[i], radius, band, far, heights=((0.5, 0.05),))]
@@ -393,7 +451,7 @@ def _finger_hole(body, hole, elements: list) -> m3d.Manifold:
         raise _fail("finger_hole", f"less than {band} mm of metal stays around the hole in {len(bad)} of "
                                    f"{BAND_SECTORS} sectors (first at {bad[0] * 360 / BAND_SECTORS:.0f} degrees)")
     elements.append({"element": "finger_hole", "detail": "exact cylinder bore", "id_mm": hole.id_mm,
-                     "min_band_mm": band, "sectors_filled": len(wedges),
+                     "min_band_mm": band, "sectors_filled": len(reaches),
                      "added_mm3": round(filled.volume() - local.volume(), 3),
                      "removed_mm3": round(filled.volume() - out.volume(), 3)})
     return out.transform(frame[:3])

@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:] = [p for p in sys.path if Path(p or ".").resolve() != HERE]
 sys.path.insert(0, str(HERE.parent))
 
+import export  # noqa: E402
 import manifold3d as m3d  # noqa: E402
 import numpy as np  # noqa: E402
 import seats  # noqa: E402
@@ -139,6 +140,15 @@ def test_finger_hole_exact():
     one_body(man)
     assert abs(bore_diameter(man) - 17.4) < 2e-3, bore_diameter(man)
     assert records(elements, "finger_hole")[0]["id_mm"] == 17.4
+
+
+def test_finger_hole_leaves_no_pinch_edge():
+    """The band is filled down to the bore without slivers between neighbouring sectors or against the body: the
+    file a reader welds has no edge with more than two faces."""
+    for name, body in (("thin", torus(9.0, 0.4)), ("wide", torus(10.5, 1.0))):
+        man, _, _ = built(f"pinch_{name}", body, finger_hole=FingerHole(17.0))
+        mesh = seats.manifold_to_trimesh(man)
+        assert len(export.pinch_edges(mesh)) == 0, (name, len(export.pinch_edges(mesh)))
 
 
 def test_finger_hole_adds_metal():
