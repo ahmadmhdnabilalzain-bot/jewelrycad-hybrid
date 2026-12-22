@@ -1,6 +1,6 @@
 """Run: uv run python engine/test_job_cad.py: the job's full-CAD steps (#288) without Blender or Tripo. The build
-itself is engine/cad/test_plan.py's; here: a design no builder covers escalates to the mesh path (never a half-CAD
-ring), a recorded intent must be the order's size, and the spec sheet's stone rows of a CAD ring."""
+itself is engine/cad/test_plan.py's; here: a design no builder covers stops the job by name (never a half-CAD ring,
+never the mesh path's piece), a crash of the CAD kernel is the step's failure and not the job's, a recorded intent must be the order's size, and the spec sheet's stone rows of a CAD ring."""
 import json
 import sys
 import tempfile
@@ -24,6 +24,75 @@ def test_plan_gap_escalates():
     rec = steps.records[-1]
     assert rec['step'] == 'cad_build' and rec['status'] == 'failed', rec
     assert 'PlanGap' in rec['report'] and 'unheard_of' in rec['report'], rec['report']
+
+
+def test_an_unbuilt_category_escalates_by_name():
+    """A category without a CAD builder stops at cad_build with its name; it is never built as a ring."""
+    d = json.loads(H3.read_text()) | {'category': 'bracelet', 'id_mm': None}
+    steps = job.Steps()
+    with tempfile.TemporaryDirectory() as tmp:
+        got = job.cad_geometry(steps, lambda n, m: m, None, None, None, '18k', True, None, None, Path(tmp), d)
+    rec = steps.records[-1]
+    assert got is None and rec['step'] == 'cad_build' and 'PlanGap' in rec['report'] and 'bracelet' in rec['report'], rec
+
+
+def test_a_crash_or_an_endless_build_is_a_named_failure():
+    """The CAD kernel can die (SIGSEGV) or never return: in a child process, both are one failed step."""
+    from cad import isolate
+    d = json.loads(H3.read_text())
+    python = isolate.sys.executable
+    with tempfile.TemporaryDirectory() as tmp:
+        fake = Path(tmp) / 'python'
+        for script, words in (("echo 'cad step: centre_setting (head.prong_4)' >&2; kill -SEGV $$", ('SIGSEGV', 'centre_setting')),
+                              ('exec sleep 30', ('limit', 'start-up'))):
+            fake.write_text(f'#!/bin/bash\n{script}\n')
+            fake.chmod(0o755)
+            isolate.sys.executable = str(fake)
+            try:
+                isolate.build(d, 18, limit_s=2)
+            except isolate.BuildCrash as e:
+                assert all(w in str(e) for w in words), e
+            else:
+                raise AssertionError('a dead child came back as a build')
+            finally:
+                isolate.sys.executable = python
+
+
+def test_full_cad_never_falls_back():
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            job.run_job('photo.jpg', 7, job_dir=tmp, cad=True, cad_only=False)
+        except ValueError as e:
+            assert 'no mesh fallback' in str(e), e
+        else:
+            raise AssertionError('a full-CAD job accepted a mesh fallback')
+
+
+def test_a_mismatch_left_open_is_a_failure():
+    """The judge's last answers differ from the photo: the job says so by name, and expects the corrected count."""
+    from cad import compare as C
+    seen = []
+    d0 = {'stones': [{}] * 5, 'counts': [{'asked': 5}], 'expected_stones': 5}
+    d1 = {'stones': [{}] * 9, 'counts': [{'asked': 9}], 'expected_stones': 9}
+    mesh = lambda n: NS(faces=[0] * n, volume=float(n))  # noqa: E731
+    real = job.step_cad_intent, job.step_cad_build, job.step_compare
+    job.step_cad_intent = lambda *a: ((d1 if a[6] else d0), {})
+    job.step_cad_build = lambda d, *a: ((mesh(len(seen) + 1), [], [], ['head.style']), {})
+
+    def compare(*a):
+        seen.append(a[5])
+        return ({'pave_per_side': 4 + len(seen)}, [], [{'key': 'pave_per_side', 'photo': 7, 'cad': 5}]), {'verdict': 'warn'}
+    job.step_compare = compare
+    steps = job.Steps()
+    try:
+        got = job.cad_geometry(steps, lambda n, m: m, None, None, None, '18k', True, 17.32, 'photo', Path('.'), None, 'session')
+    finally:
+        job.step_cad_intent, job.step_cad_build, job.step_compare = real
+    assert seen == list(range(C.ROUNDS + 1)), f'the last rebuild was never judged: {seen}'
+    last = steps.records[-1]
+    assert last['step'] == 'photo_match' and last['status'] == 'failed' and 'pave_per_side' in last['report'], last
+    assert job.attempt_failed(steps.records) == 'photo_match failed this attempt'
+    assert got[5]['expected_stones'] == 9, got[5]['expected_stones']
 
 
 def test_intent_must_fit_the_order():
@@ -59,6 +128,10 @@ if __name__ == '__main__':
     test_intent_must_fit_the_order()
     test_stone_rows()
     test_plan_gap_escalates()
+    test_an_unbuilt_category_escalates_by_name()
+    test_a_crash_or_an_endless_build_is_a_named_failure()
+    test_full_cad_never_falls_back()
+    test_a_mismatch_left_open_is_a_failure()
     print('PASS')
 
 # gem colours (W3: a pink cushion ordered in CZ rendered white): the ordered type in the photo's colour

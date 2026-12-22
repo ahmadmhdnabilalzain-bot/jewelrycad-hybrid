@@ -41,6 +41,19 @@ def metal_of(part):
     return Assembly([part]).union()
 
 
+def test_culet_buried():
+    """STONES-02: metal in the lower pavilion alone (a post under the culet: about 1 % of the stone) fails the stone."""
+    claw = H.claw_head("round", 6.5, 6.5)
+    s = claw.stones[0]
+    metal = metal_of(claw)
+    assert Q.stone_checks(metal, [s])["pass"]
+    culet = s.position[2] - 0.44 * 6.5
+    post = m3d.Manifold.cylinder(2.0, 1.2, 1.2, 48).translate([0, 0, culet - 1.2])
+    rep = Q.stone_checks(metal + post, [s])
+    assert rep["rows"][0]["metal_share"] < Q.STONE["sunk"]
+    assert any("culet buried" in p for p in rep["problems"]), rep["problems"]
+
+
 def moved(s: StonePlacement, dz=0.0, dx=0.0) -> StonePlacement:
     p = np.asarray(s.position) + np.asarray(s.direction) * dz + np.array([dx, 0, 0])
     return StonePlacement(s.shape, s.size_mm, tuple(p), s.direction, s.setting, s.x_axis, s.material, s.part)
@@ -263,6 +276,7 @@ def delivery():
 def main():
     t = time.time()
     assert Q.max_angular_gap([]) == 360.0 and abs(Q.max_angular_gap(np.radians([0, 90, 180, 270])) - 90) < 1e-9
+    test_culet_buried()
     g = good()
     d = defects()
     e = gate_checks()
