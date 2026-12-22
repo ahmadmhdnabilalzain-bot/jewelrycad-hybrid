@@ -212,6 +212,7 @@ def test_each_damage_fails_by_its_own_number():
               'size mm': (places, .7 * size), 'cover': (places, .7 * size),
               'size spread': (places, size * np.exp(rng.normal(0, .35, len(size)))),
               'rows turned, deg': (turned[kept], usual), 'rows': (places + rng.normal(0, 11, places.shape), usual),
+              'pitch spread': (places + rng.normal(0, 11, places.shape), usual),
               'widest bare mm': (places[corner], usual)}
     for number, (at, across) in damage.items():
         c = _against(at, across[:len(at)])

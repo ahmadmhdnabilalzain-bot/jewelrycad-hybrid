@@ -133,11 +133,22 @@ A true copy is the photo's own stones as a person marked them, against the finde
 stones wider than a person does, so cover and size sit under 1 for a perfect copy.
 
 **What it fails**, on 6 of those elements with 15 stones or more, damaged on purpose (made up, no reader saw them):
-@@TABLE@@
 
-**What it does not see.** The leaves one reader refused pass: their stones do lie as in the photo. That reader's words were bare
-gold beside the ribs and beads too large, and beads and ground are not measured. No pave was ever graded WRONG by a majority,
-so every failing end of a band rests on the damaged copies, and the row bands on drawn fields alone.
+| Damage | How often it fails |
+|---|---|
+| 10, 20, 30 % of the stones gone, here and there | 77 %, 98 %, 100 % |
+| the same, all in one patch | 88 %, 100 %, 100 % |
+| every stone 10, 20, 30 % smaller | 67 %, 100 %, 100 % |
+| every stone 20, 40 % larger | 0 %, 67 % |
+| 30, 60 % more stones, each smaller, same ground | 94 %, 100 % |
+| sizes mixed by 0.15, 0.3 (log) | 12 %, 72 % |
+| stones moved by 0.1, 0.2, 0.3 of their diameter | 11 %, 47 %, 91 % |
+
+**What it does not see.** The leaves one reader refused pass, the left one of the last round only just (cover 0.69, bare 1.62).
+Against stones clicked by hand their cover is 0.98 to 1.09. The build's own notes name bare gold beside the ribs and beads too
+large: beads and ground are not measured. No pave was graded WRONG by a majority, so every failing end of a band rests on
+the damaged copies, and the row bands on drawn fields alone. In one round the back petals alone fail (1.52 times the stones)
+while the petals as a whole pass: compare the element a reader would name.
 
 ### How far to trust the stone finder (`bench.stones_on_photo`)
 Scored against a hand count by eye on three real photos (the photos and the clicks stay out of the repo). A find counts when
