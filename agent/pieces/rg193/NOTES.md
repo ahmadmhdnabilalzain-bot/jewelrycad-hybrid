@@ -9,3 +9,5 @@
 8. Differs: webs and prongs heavier; long window's notch blunter and lower; tip and right-hand windows smaller; post 0.1 mm short to the eye; rim's lower-left bend 0.1 mm tight.
 9. Outline overlap 0.844 before, 0.898 now. 1.67 g. Caster: feed the mass under the middle stone (one warning, not severe); the sheet measures 0.48 to 0.55; a few edge spots by the tips are under 0.45 (0.3 % of the head).
 10. No STL or 3DM in git: `python agent/pieces/rg193/build.py <photo> <out>` rebuilds them in about 7 minutes (`--look` after them skips the sign-off).
+
+**Scoreboard:** castable yes (1.67 g standard, - g lightweight, printers 9/10, casters 10/10); same piece 0/3 by the card; worst: openwork plate and its windows.

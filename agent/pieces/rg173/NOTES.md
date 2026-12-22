@@ -9,3 +9,5 @@
 8. Differs: the pockets round the stones are shallower, and the rim's lower step sits about 0.1 mm off the photo's line.
 9. Differs: the band's sides have a narrow flat where the photo rolls softly; faint facet streaks there want polishing.
 10. No STL or 3DM in git: `python agent/pieces/rg173/build.py <photo> <out>` rebuilds them in about four minutes.
+
+**Scoreboard:** castable yes (1.37 g standard, - g lightweight, printers 5/10, casters 10/10); same piece 3/3 by the card; worst: front arms of the band too wide.

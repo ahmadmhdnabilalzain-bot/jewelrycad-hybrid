@@ -753,13 +753,16 @@
   }
  },
  "judged": {
-  "same_piece": true,
+  "card": "agent/JUDGE.md",
+  "date": null,
+  "round": null,
   "yes": 3,
   "of": 3,
-  "main_wrong": [],
-  "minor_wrong": [
+  "same_piece": true,
+  "wrong": [
    "mouth corner beside the hinge pin: hollow socket with a bead, not a solid rounded knob (3 of 3 readers)"
   ],
+  "weak": null,
   "by": "agent/JUDGE.md card, three fresh readers"
  }
 }

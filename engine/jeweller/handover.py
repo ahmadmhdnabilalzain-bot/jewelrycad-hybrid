@@ -24,7 +24,7 @@ import numpy as np
 import trimesh
 
 import seats
-from bench import checklist, look, versions
+from bench import checklist, look, reading, versions
 from bench.camera import Camera
 from bench.piece import Piece
 from cad.bracelets import model
@@ -55,7 +55,7 @@ def pack(script: Path, photo: Path, out: Path) -> None:
     np.savez(out / 'solids.npz', **{f'{n}.{k}': v for n, m in solids.items()
                                     for k, v in (('v', np.asarray(m.vertices, float)), ('f', np.asarray(m.faces, np.int64)))})
     facts = {'order': asdict(piece.order), 'camera': piece.camera.to_dict(), 'stones': [asdict(s) for s in piece.stones],
-             'photo_stones': [asdict(s) for s in piece.photo_stones], **{group: [n for n, _ in getattr(piece, group)] for group in NAMED},
+             'photo_stones': [asdict(s) for s in piece.photo_stones], 'built': piece.built, **{group: [n for n, _ in getattr(piece, group)] for group in NAMED},
              'poses': [np.asarray(p, float).tolist() for p in piece.poses],
              'assembly': None if linked is None else {
                  'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
@@ -98,7 +98,8 @@ def unpack(folder: Path) -> Piece:
     order = replace(order, design=re.sub(r'[^A-Za-z0-9-]', '_', order.design)[:40] or 'design')      # becomes a file name
     return Piece(metal, stones, order, Camera(**{**cam, 'rot': np.array(cam['rot'], float)}),
                  [final_check.ReadStones(**s) for s in facts['photo_stones']], assembly=linked or None,
-                 poses=tuple(np.array(p, float) for p in facts['poses']), **named)
+                 poses=tuple(np.array(p, float) for p in facts['poses']),
+                 built=tuple((str(n), int(c)) for n, c in facts['built']), **named)
 
 
 def _order(facts: dict) -> checklist.Order:
@@ -135,10 +136,18 @@ class Handover:
         def no(*reasons, **more):
             return {'accepted': False, 'reasons': list(reasons), **more}
         script, photo = self.workshop.folder / 'build.py', self.workshop.folder / 'photo.png'
+        said = self.workshop.folder / 'reading.yaml'
         # the agent's folder can hold links its scripts planted; this process follows none of them
         if script.is_symlink() or not script.is_file():
             return no('build.py must be a file of its own, not a link')
         shutil.copy(script, out / 'build.py')                                  # what runs is what is kept
+        if said.is_symlink() or not said.is_file():
+            return no('reading.yaml is missing: write what you saw on the photo and ask for the brief')
+        shutil.copy(said, out / 'reading.yaml')
+        try:
+            seen = reading.load(out / 'reading.yaml')
+        except reading.ReadingError as e:
+            return no(str(e))
         if photo.is_dir() and not photo.is_symlink():
             shutil.rmtree(photo)
         photo.unlink(missing_ok=True)
@@ -158,6 +167,7 @@ class Handover:
             return no(f'the piece could not be read: {type(e).__name__}: {e}')
         shutil.rmtree(packed)
         wrong = order_differences(self.order, piece.order)
+        wrong += reading.differences(seen, piece.order.kind, piece.built, sum(s.count for s in piece.photo_stones))
         if wrong:
             return no(*wrong)
         try:

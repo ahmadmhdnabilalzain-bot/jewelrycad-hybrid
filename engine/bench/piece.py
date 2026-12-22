@@ -41,6 +41,9 @@ class Piece:
     # this, the files and the sign-off are `metal` (bench.claws makes `metal` from it)
     as_set: trimesh.Trimesh | None = None
     remarks: tuple = ()                     # lines for the bench: what is done after casting, how enamel goes on
+    # what was made of the reading, (element name, or its words when outside the vocabulary, count): the checker holds it
+    # against reading.yaml
+    built: tuple = ()
 
     def shown(self) -> Piece:
         """The piece as the pictures show it."""

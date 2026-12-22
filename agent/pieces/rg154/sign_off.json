@@ -357,7 +357,7 @@
    }
   }
  },
- "judged": {
+ "hand_verdict": {
   "by": "by hand, not the product's judge",
   "same_piece": true,
   "worst_difference": "The beads on the pave row are larger and heavier than in the photo, so the row reads as more bead and less stone.",

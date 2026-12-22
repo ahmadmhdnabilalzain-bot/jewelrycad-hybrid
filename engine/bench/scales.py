@@ -21,6 +21,7 @@ import manifold3d as m3d
 import numpy as np
 import seats
 import trimesh
+from scipy.interpolate import PchipInterpolator
 from scipy.spatial import cKDTree
 
 from bench import clay, coil, pave
@@ -60,11 +61,16 @@ class Scale:
     bevel: float = 0.14            # slope from frame down to field
     round_r: float = 0.30          # the frame's outer edge
     base: float = 0.8              # underside (inside the shank under it)
+    waist: float = 0.0             # the sides curve in by this much at mid length (concave flanks)
+    flare: float = 0.0             # and flare out by this much at the front corners
+    dome: float = 1.0              # the roof's section: 1 two flat slopes and a ridge line, 2 a round back
+    lip: float = 0.0               # a rounded bead this much over the frame, along the front edge
 
     # ---- the shape -------------------------------------------------------------------------------------------
     def half(self, u):
         f = np.clip((np.asarray(u, float) + self.overlap) / (self.length + self.overlap), 0, 1)
-        return (self.width + (self.width_back - self.width) * f) / 2
+        flare = self.flare * np.exp(-f * (self.length + self.overlap) / 0.6)
+        return (self.width + (self.width_back - self.width) * f) / 2 - self.waist * np.sin(np.pi * f) + flare
 
     def start(self, x):
         """u of the front edge at x."""
@@ -74,7 +80,7 @@ class Scale:
         """The field's height (under the frame too): a roof falling from the front to the far end."""
         u = np.asarray(u, float)
         f = (u + self.overlap) / (self.length + self.overlap)
-        return self.top - self.lift * f + self.ridge * (1 - np.clip(np.abs(x) / self.half(u), 0, 1))
+        return self.top - self.lift * f + self.ridge * (1 - np.clip(np.abs(x) / self.half(u), 0, 1) ** self.dome)
 
     def outer(self, u, x):
         """The top surface: field, frame and rounded edge."""
@@ -85,7 +91,11 @@ class Scale:
             ramp = np.maximum(ramp, np.clip((w - d) / self.bevel, 0, 1))
         edge = np.clip(np.minimum(np.minimum(side, fr), bk), 0, self.round_r)
         r = self.round_r
-        return self.face(u, x) + self.proud * ramp - (r - np.sqrt(np.maximum(r * r - (r - edge) ** 2, 0)))
+        raised = self.proud * ramp
+        if self.lip > 0:                                 # half round across the front frame
+            across = np.clip(1 - fr / (self.front / 2), -1, 1)
+            raised = raised + self.lip * np.sqrt(1 - across * across) * (fr < self.front)
+        return self.face(u, x) + raised - (r - np.sqrt(np.maximum(r * r - (r - edge) ** 2, 0)))
 
     def solid(self, place) -> m3d.Manifold:
         def samples(span, edges):
@@ -96,12 +106,14 @@ class Scale:
                 out += [w - self.bevel, w]
             return [m for m in out if 0 <= m < span]
 
-        hw = min(self.width, self.width_back) / 2
+        hw = min(self.width, self.width_back) / 2 - self.waist
         near = [1 - m / hw for m in samples(hw * 0.9, (self.frame,))]
         half = np.unique(np.round(np.concatenate([near, np.linspace(0, 1, 25)]), 4))
         xi = np.unique(np.concatenate([-half, half]))
         total = self.length + self.overlap
+        bead = self.front / 2 * (1 - np.cos(np.radians(np.arange(0.0, 180.1, 4.5)))) if self.lip > 0 else []
         v = np.unique(np.round(np.concatenate([
+            np.asarray(bead) / total,
             [m / total for m in samples(total / 2, (self.front,))],
             [1 - m / total for m in samples(total / 2, (self.back,))],
             np.linspace(0, 1, max(12, int(total / 0.12)))]), 4))
@@ -157,7 +169,8 @@ class Scale:
         end. inset: mm further in than the foot of the frame's slope (negative: out on to it)."""
         side, fr, bk = self.frame + inset, self.front + inset, self.back + inset
         out = []
-        for x in np.arange(-self.width / 2, self.width / 2 + step, step):
+        widest = float(np.max(self.half(np.linspace(-self.overlap, self.length, 64))))
+        for x in np.arange(-widest, widest + step, step):
             end = self.length - bk
             if under is not None:
                 end = min(end, self.length + float(under.start(x)) - inset)
@@ -192,6 +205,24 @@ class Scale:
             normals = p - place(u, across(u), np.zeros_like(u))
             lines.append(clay.Line(p, normals / np.linalg.norm(normals, axis=1)[:, None], False))
         return d, lines
+
+
+@dataclass(frozen=True)
+class Snout(Scale):
+    """A blunt domed head as one long scale with its own outline: stations = ((u, half_width, top), ...) from the nose
+    (u = 0) to the neck, drawn through smoothly. Give it length = the last u, width = twice the first half width,
+    overlap = point = lift = 0. The pavé, the openings and the solid follow as for any scale."""
+    stations: tuple = ()
+
+    def _curve(self, u, column: int):
+        at = np.array(self.stations, float)
+        return PchipInterpolator(at[:, 0], at[:, column])(np.clip(np.asarray(u, float), at[0, 0], at[-1, 0]))
+
+    def half(self, u):
+        return self._curve(u, 1)
+
+    def face(self, u, x):
+        return self._curve(u, 2) + self.ridge * (1 - np.clip(np.abs(x) / self.half(u), 0, 1) ** self.dome)
 
 
 def _grid_solid(top: np.ndarray, low: np.ndarray) -> m3d.Manifold:

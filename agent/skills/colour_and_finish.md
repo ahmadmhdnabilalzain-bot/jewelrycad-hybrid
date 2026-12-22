@@ -18,10 +18,13 @@ that is white on the photo and rose in the build is judged a different piece.
    cells: `knowledge/expert/design_vocabulary/techniques.yaml`, enamel.champleve), then give what fills it as
    `fills=(('enamel_black', mesh),)`. It goes on the 3DM's Inlays layer and never into the STL. The sign-off fails a fill
    that lies in solid metal or touches none.
+   A drilled pearl on a bought pin is a fill too: it is held by the pin, given in `findings`.
    - **Cells whose outline is on the photo** (stripes, spots, rosettes): `bench.photo_cells`. `stripe_mask` reads the
      black off the photo's cut-out, `signed_mm` leaves the metal walls, `cut_cells` sinks them along the camera's rays with
      a flat floor and returns the fill. Edit the mask by hand where it took an eye or the finger hole for enamel.
      `photo_cells.beads` sets a milled row along a traced line.
+   - **Coloured enamel cells:** `photo_cells.colour_masks(rgb, photo_cells.ENAMEL_HUES, within=...)` gives one mask per
+     colour (yellow enamel cannot be told from gold by hue: draw it).
    - **A tall cabochon:** `extra={'dome_mm': h}` on the stone, read off the photo; the default is 0.4 x its width.
    Enamel in many tones over a relief is one body whose vertices carry the colours, `enamel_painted`: [CB15](pendants.md).
 6. **Order at the bench** (practice, low confidence; the workshop decides):

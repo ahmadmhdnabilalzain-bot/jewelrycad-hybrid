@@ -20,3 +20,8 @@ Tools: `bench.trace`, `bench.wires`, `bench.look`. Worked example: `pieces/rg230
 
 Mistakes already made: scroll sunk into the band after "improving" the outline (step 2), a vine's end stuck out in front of
 the band (step 5), a wire traced on its edge at the far side (step 3), scrolls cut off by the grid (now automatic).
+
+## A tapered round wire through points in space (`bench.links.tapered_wire`)
+`tapered_wire(points, (d0, d1))`, or one diameter per point; `closed=True` for a loop. It is one `rods.Rod` on its own,
+with the 0.5 mm floor checked (`floor=.25` for filigree). Where it joins other bars, give them all to one `rods.solid`;
+where it flows into carved metal, use `forms.Limb`. Test: `engine/bench/test_links.py`.

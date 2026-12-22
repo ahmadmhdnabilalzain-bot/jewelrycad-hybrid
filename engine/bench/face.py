@@ -29,7 +29,7 @@ WIDTH_MM = 0.3           # the surface's turn is read over this width
 TURN_DEG = 28.0          # ... and must be at least this: a radius under 0.6 mm reads as a line, a wider one as a swell
 STEP_MM = 0.2            # or the depth steps by this much over the same width (a lid, a lip, the outline)
 CHANCE_MM = 2.5          # the line is moved this far (past its own reach) to see what an unrelated place gives
-HIDDEN_MM = 0.25         # a landmark this far behind what the lens sees is not visible
+HIDDEN_MM = 0.25         # a landmark this far behind or before what the lens sees is not on the build's surface
 
 
 @dataclass(frozen=True)
@@ -101,7 +101,7 @@ def _mark(cam, seen: Seen, mark: Mark) -> dict:
     miss = float(np.linalg.norm(u - mark.px) / cam.px_per_mm)
     i, j = np.floor(u[::-1] * seen.k).astype(int)
     near = seen.depth[max(i - 1, 0):i + 2, max(j - 1, 0):j + 2]
-    visible = bool(np.isfinite(near).any() and z > np.nanmin(near) - HIDDEN_MM)
+    visible = bool((np.abs(near - z) < HIDDEN_MM).any())          # on what the lens sees: neither under it nor in air
     return dict(miss_mm=round(miss, 3), visible=visible, ok=visible and miss <= mark.tol_mm,
                 px=tuple(map(float, mark.px)), built_px=tuple(map(float, u)))
 

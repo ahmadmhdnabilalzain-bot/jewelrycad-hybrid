@@ -17,9 +17,12 @@
   "pdf": "N5_spec.pdf",
   "manifest": "N5_manifest.json"
  },
- "judged": {
+ "hand_verdict": {
   "same_piece": false,
   "worst_difference": "claws read as faceted pyramids where the photo's are smooth and rounded; the two chain eyes stand proud of the head",
   "by": "a fresh agent session by hand, not the product's judge"
+ },
+ "withdrawn": {
+  "reason": "signed with the claws drawn already closed over the stone, so no setter could put the stone in; bench.claws now hands claws over open: session 13 is signing this piece again"
  }
 }

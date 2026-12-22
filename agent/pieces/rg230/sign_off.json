@@ -400,7 +400,7 @@
    }
   }
  },
- "judged": {
+ "hand_verdict": {
   "by": "by hand, not the product's judge",
   "same_piece": false,
   "build": "cf32ec26b648",

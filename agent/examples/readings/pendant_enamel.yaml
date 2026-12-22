@@ -1,0 +1,8 @@
+kind: pendant.medallion
+worn: on a chain
+metal: 18k yellow
+size: 45 mm high
+elements:
+  - {name: motif.human, count: 1, technique: relief.figurative, role: main}
+  - {name: enamel.champleve, count: 6, technique: enamel.champleve, role: main}
+  - {name: bail.fixed, count: 1, technique: plain, role: minor}
