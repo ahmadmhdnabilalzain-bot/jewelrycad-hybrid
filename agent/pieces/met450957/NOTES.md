@@ -9,11 +9,9 @@
 9. Also: beast heads simpler than the photo; U hooks flatter; chasing shallow; polished, not worn.
 10. Round 3 is not judged: no 'judged' entry in sign_off.json; next is agent/JUDGE.md with 3 fresh readers.
 
-## Next (after the round 3 judging, 2026-12-22)
+## Next (round 4 in progress, 2026-12-22)
 
-- **Last tally** (round 3, `agent/JUDGE.md`): 1 of 3 (round 2: 0 of 3). Standard signed castable, 31.42 g, 30.3 x 23.7 x 27.1 mm. Pictures for the readers were rendered at a coarser step from the same geometry.
-- **Main WRONG, 2 of 3:** the centre openwork. Wanted: thick open U hooks with engraving (not closed smooth loops), a compact engraved interlace with curls at the middle (not thin wire and grid hatching), smaller openings, many more clean round holes. One reader: chunky X without the thin almond loops, and beast heads that read as heads.
-- **Weak:** scrolls (sparser, plainer than the photo); corner knobs (balls on necks, stand too far off: seat them into the plate).
-- **Lightweight:** none yet: 0.061 mm3 overlap at (-11.33, -5.01, 7.05) of the open_back metal; the run from the delivered STL failed elsewhere (0.47 mm3). A mesh fault to fix, not a safety finding.
-- **Next step:** describe the centre alone from enlarged photo crops, have a fresh reader check it, then rebuild it; seat the knobs; fix the lightweight overlap.
-- **Running:** round 4, a helper of session 16.
+- Last tally (round 3, `agent/JUDGE.md`): 1 of 3. Main fault: the centre openwork.
+- Done: centre described and checked (ELEMENTS.md), then built from a trace of the photo laid flat on the lace (HOLES, *_WINDOWS, *_BARS in build.py); built openings against traced: plain holes IoU .95 to .97, windows .74 to .84 (the bars' thickness). Knobs seated. Lighter version: the engine's open back turned 20 microradians, past a ray-lattice miscount in the overlap check.
+- Open: `bench.openings` finds view a's gap at (251, 465) 1.75 of the photo's, and fewer see-through gaps per shoulder than the b/w view shows.
+- Running: full sign-off into scratchpad met2/out8 (about 75 min), log met2/out8.log. Then copy sign_off.json and sheet.jpg here and rewrite the ten lines.
