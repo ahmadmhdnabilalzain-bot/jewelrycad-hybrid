@@ -102,6 +102,7 @@ PROVENANCE = {"tol_mm": 1e-3, "max_share": 0.01}
 # dragon's coils at 0.015-0.07 mm), so sub-floor walls are reported (`sub_floor_walls`, with places), not gated, and
 # castability's grading against proven files (bridges, webs, the solid-shank floor) is the gauge floor.
 WALL_GATE_CLASSES: tuple = ()
+PLACE_MIN_SAMPLES = 12  # a 2 mm cell of fewer samples is no place to name (unless every cell is that small)
 
 
 def _export_stone(s):
@@ -262,7 +263,7 @@ def reject_text(r: dict) -> str:
     return f"{r['check']}: {r['what']} {r['value']}{r['unit']} vs bar {r['bar']}{r['unit']} {at}"
 
 
-def worst_cell(P, vals, higher_is_worse: bool = True, cell: float = 2.0, min_n: int = 12):
+def worst_cell(P, vals, higher_is_worse: bool = True, cell: float = 2.0, min_n: int = PLACE_MIN_SAMPLES):
     """The cell-mm cube whose median value is worst: (its points' median position, that median)."""
     P, vals = np.asarray(P, float), np.asarray(vals, float)
     ok = np.isfinite(vals)

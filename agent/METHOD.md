@@ -58,6 +58,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
 | Enamel, onyx, mother-of-pearl laid in; white or black plated fields; coloured stones | cut the cell in the metal, then `Piece.fills`, `Piece.plated`, `Stone(material='emerald')`: `bench.finish` draws them and tells the factory |
 | Round bars free in space: prong baskets, galleries, cages, hooks, posts | `bench.rods` |
+| A `detail` reject, or before the sign-off: which casting is coarse, in which measure, and where | `python -m bench.detail_report piece.stl`, or `detail_report.text(detail_report.report(metal))` |
 
 Not in this table, or not sure which: ask the knowledge ([KNOWLEDGE.md](KNOWLEDGE.md)), first the recipe, then the tool.
 
@@ -73,6 +74,9 @@ each layer:
 
 1. `look.wires_over`: do the red edges run on the wire's real edges in the photo?
 2. `look.outline` and `bench.edges.compare` (lines of the photo missing from the build, and lines too many): red is missing metal, blue is too much. Find the cause of each patch larger than a wire's width.
+   A hoop, a link or any pierced piece: `openings.compare`. The outline can be right while the see-through hole is a third as
+   wide (the section along the sight line decides it); change the section until no problem is left. It needs the photo cut
+   out (`bench.cutout`).
 3. `look.render` from the photo's camera, beside the photo: what lies over what? The numbers do not see a scroll that has
    sunk into the band. That mistake passed every gate on the first ring. `room='tent'` when the photo is bright all round
    (`look.photo_room` tells): in dark studio light the same good surface looks harder and rougher than the photo's. Look in
@@ -88,7 +92,10 @@ Correct the trace or the construction, never the picture. Stop looking for more 
 
 ## 6. Finish
 
-Build fine (step 0.04 mm or finer), cut the finger hole and seats, then `checklist.sign_off`. A failure goes back to the
+Build fine (step 0.04 mm or finer), cut the finger hole and seats, run `python -m bench.detail_report` (seconds; it names a
+coarse casting and the place), then `checklist.sign_off`.
+Balls and capsules made with manifold (beads, granules, a disc's edge) need their segments given: the detail bar is 5 degrees
+between facets wider than 0.1 mm, so 48 round a 2 mm edge and 80 round a 0.7 mm bead; the default 20 fails it. A failure goes back to the
 step that caused it: a wall that is too thin is a gauge or a layout decision, not something to patch on the mesh.
 Every note that stays is explained in words the caster understands.
 

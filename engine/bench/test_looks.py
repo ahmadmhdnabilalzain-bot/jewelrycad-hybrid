@@ -108,6 +108,17 @@ def test_a_pearl_on_a_bought_pin_is_held():
     assert 'cut its cell' in finish.fill_problems(p.metal, sunk, findings=[('pin', pin)])[0]
 
 
+def test_only_a_held_bought_part_holds_a_pearl():
+    p = plaque()
+    pearl = seats.manifold_to_trimesh(seats.trimesh_to_manifold(trimesh.creation.icosphere(3, 2.0))).apply_translation((0, 0, 14))
+    wire = box((0.8, 0.8, 5), (0, 0, 3))                      # from the plaque up
+    hook = box((0.8, 0.8, 7), (0, 0, 9))                      # on the wire, up into the pearl: a chain of two
+    fills = [('pearl', pearl)]
+    assert finish.fill_problems(p.metal, fills, findings=[('hook', hook), ('wire', wire)]) == []
+    said = finish.fill_problems(p.metal, fills, findings=[('hook', hook)])[0]      # the hook alone floats
+    assert 'touches no' in said and 'float themselves: hook' in said, said
+
+
 def test_the_picture_shows_the_colours():
     p = plaque()
     with tempfile.TemporaryDirectory() as d:

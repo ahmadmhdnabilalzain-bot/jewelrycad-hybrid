@@ -218,7 +218,7 @@ def lace():
     right = [(1.75, 1.05), (3.05, .65), (4.05, -.05), (4.4, -.9), (3.95, -1.55), (2.95, -1.45), (1.4, -.7)]
     for path in (left, right):
         px = [(785 + 90 * x, 840 - 90 * y) for x, y in path]
-        out.append(ribbon(px, .4, 12.2, .55, 2.3))
+        out.append(ribbon(px, .52, 12.25, .62, 2.3))
     for y_top, y_low in ((305, 525), (1045, 1220)):
         for u0, u1, lift in ((685, 865, .12), (865, 685, -.12)):
             out.append(ribbon([(u0, y_top), (775, (y_top + y_low) / 2), (u1, y_low)], .27,
@@ -286,7 +286,7 @@ LOWER_FIELD = [
     [(495, 1462), (432, 1468), (395, 1428), (410, 1385), (448, 1388)],
     [(640, 1555), (642, 1495), (602, 1462), (567, 1482), (577, 1512)],
 ]
-LEAF_HALF = .44
+LEAF_HALF = .52
 
 
 def leaf_paths(traced):
@@ -304,7 +304,7 @@ def scrolls():
 
     z1 = TABLE_Z[1]
     frame_line = Polygon([tuple(p) for lobe in LOBE_LINES for p in offset(lobe, 1.0)[:-1]]).buffer(0)
-    room = Polygon([(x * .855, y * .855) for x, y in HEX]).difference(frame_line)
+    room = Polygon([(x * .876, y * .876) for x, y in HEX]).difference(frame_line)
     out = []
     for sx in (1, -1):
         for traced in (UPPER_FIELD, LOWER_FIELD):
@@ -322,11 +322,11 @@ def scrolls():
                         continue
                     n = max(int(ring.length / .16), 8)
                     pts = [tuple(ring.interpolate(ring.length * i / n).coords[0]) for i in range(n + 1)]
-                    out.append(Stroke(line(pts, (.45, .17), z1 + .1), 'cut', .02))
+                    out.append(Stroke(line(pts, (.6, .23), z1 + .1), 'cut', .02))
             for p, w in cores:
                 pts = [tuple(at) for at in p[::3]]
                 if len(pts) > 3:
-                    out.append(Stroke(line(pts, (.32, .12), z1 + .08), 'cut', .02))
+                    out.append(Stroke(line(pts, (.46, .2), z1 + .08), 'cut', .02))
                     for i in range(1, len(pts) - 1, 2):
                         d = np.subtract(pts[i + 1], pts[i - 1])
                         side = np.array([-d[1], d[0]]) / np.linalg.norm(d) * .2
@@ -342,11 +342,11 @@ def table():
     out += lace()
     out += scrolls()
     # the outer fillet: two incised lines with fine nicks between them
-    for scale in (.868, .925):
+    for scale in (.89, .945):
         ring = [(x * scale, y * scale) for x, y in HEX]
         for a, b in zip(ring, ring[1:] + ring[:1]):
             out.append(Stroke(line([a, b], (.35, .12), z1 + .1), 'cut', .02))
-    ring = np.array([(x * .897, y * .897) for x, y in HEX] + [(HEX[0][0] * .897, HEX[0][1] * .897)])
+    ring = np.array([(x * .917, y * .917) for x, y in HEX] + [(HEX[0][0] * .917, HEX[0][1] * .917)])
     for a, b in zip(ring, ring[1:]):
         d = (b - a) / np.linalg.norm(b - a)
         n = np.array([-d[1], d[0]])
@@ -437,7 +437,7 @@ def band_distance(p):
 # casting change: the museum ring's finger hole is open in the two upper corners, between table and shoulder. A liner
 # behind each head carries the hoop round (final_check band.closed) and holds the table; the head hides it from the front
 LINER_R, LINER_T, LINER_W = BORE_MM / 2, 1.35, 5.8
-LINER_DEG = (47, 70)                  # from the top of the ring
+LINER_DEG = (22, 70)                  # from the top of the ring
 
 
 def liner(sx):
