@@ -7,4 +7,4 @@
 7. Form 3 says no: a 0.14-0.15 mm gap in the lace (under 2 x its 85 um pixel). bench.machines.too_fine(0.17) lists no crevice; the gap is not closed.
 8. Differs most: the lace is a plainer, flatter sheet than the deeply cut and feathered weave of the original; side lobes and loops especially.
 9. Also differs: eyes and cap of the heads, simpler serpent heads, smoother chasing, polished instead of worn; face sits less prominent in the top-shoulder view.
-10. Not judged: no "judged" entry, the builder does not judge. Not in sets/known.yaml yet, so tools/bench_exam.py has no photo row for it.
+10. Not judged: no "judged" entry, the builder does not judge. Not in sets/known.yaml yet, so tools/bench_exam.py has no photo row for it. Independent judge: NOT the same piece; the bezel centre: the deeply pierced quatrefoil with chiselled interlaced dragons became a shallow busy plate with wire loops; corner heads are smooth pegs.
