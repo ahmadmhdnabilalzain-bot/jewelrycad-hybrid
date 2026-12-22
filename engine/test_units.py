@@ -96,4 +96,20 @@ rep, _ = analyse(cm_ring, kind='ring', scale=1.0, max_points=200_000)
 assert rep['units'] == 'scaled ×1', rep['units']
 print('ok load_mesh auto + castability scale=1')
 
+# every caller that measures geometry in memory says that it is mm: left to guess, a small thin piece reads as cm, is
+# measured ten times too thick and passes
+import ast  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+guessing = []
+for f in [*(ROOT := Path(__file__).resolve().parents[1]).glob('engine/**/*.py'), *ROOT.glob('tools/*.py')]:
+    if f.name.startswith('test_') or f.name == 'castability.py':
+        continue
+    for n in ast.walk(ast.parse(f.read_text(encoding='utf-8'))):
+        if (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == 'analyse'
+                and 'scale=' not in (src := ast.unparse(n)) and 'path' not in src):
+            guessing.append(f'{f.relative_to(ROOT)}:{n.lineno}')
+assert not guessing, f'castability.analyse without scale=1.0: {guessing}'
+print('ok nobody lets castability guess the unit of an engine mesh')
+
 print('units self-check OK')

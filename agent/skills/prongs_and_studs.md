@@ -1,0 +1,27 @@
+# Skill: prong heads, baskets and stud earrings from a photo
+
+Tools: `bench.rods` for the bars, `cad.heads.seat_cutter` for the seat, `bench.checklist` with `bodies=2` for a pair.
+Worked example: `pieces/N6/build.py` (diamond studs).
+
+1. **The camera from the piece's own points.** A prong head gives them for free: the prong tips sit on a known square or
+   circle round the stone, the post lies on the axis, the stone's edge is a circle. Solve rotation, middle and scale by
+   least squares from their pixels. A pair in one photo is solved together with one shared shape: two views of the same
+   object fix heights that one view leaves open. Check: both scales agree within a few percent, no point off by more than
+   0.1 mm.
+2. **The size.** Without an ordered size, use the trade part in the photo: an ear post is 0.8 to 0.9 mm, a screw post
+   0.9 to 1.0. Then snap to a stone size that exists (6.5 mm = 1 ct round). Write it down as a decision.
+3. **Draw circles, not lines, over the photo:** the bar's true diameter at five places along each prong. The bar must fill
+   them edge to edge. A thin middle line hides a prong that is 20 % too slim, and slim prongs make a cheap-looking stud.
+4. **Rails:** two unknowns each (radius, height), two views, two equations. A rail seen only from the front looks
+   right at any height.
+5. **Behind the stone** (never in the photo): each claw runs on under the basket as one bar, bending in from its foot to a
+   round button (a ball of 1.7 mm with a rim) that holds the bought post in a blind hole 1.2 mm deep. Keep it 0.4 mm
+   clear of the stone's tip: a round diamond reaches 0.43 of its diameter below the girdle.
+6. **Post, screw back and butterfly are bought**, shown in the 3DM on the findings layer, never in the STL.
+7. **Order of work:** all bars as one filleted solid, then the seat cut with the stone's own shape, then the post hole.
+
+Mistakes already made: front rail as wide as the stone, so that it showed as a gold ring round it (it sits just inside
+the edge); post ball touching the diamond's tip (rule 5, found by the sign-off). Claws drawn as one
+even arc where the photo has an elbow at the stone and a straight leg below it; arms laid over the claws' feet as extra
+bars, which made four different lumps: one bar per claw from tip to button. Post without its thread
+(`rods.threaded_post`, pitch measured on the photo). All found by a judge who had not built the pair.

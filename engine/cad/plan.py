@@ -43,6 +43,9 @@ import numpy as np
 from shank import PROFILE as S_PROFILE
 
 from cad import blend, categories, contour as K, coverage, end_heads as EH, quality, reading_heads, row_head as RH
+from cad import shank_designs as SD
+from cad import shank_types as ST
+from cad import shank_types_bands as STB
 from cad.types import Assembly, Part, PlanGap, StonePlacement
 
 log = logging.getLogger("cad.plan")  # each element as its build starts: cad.isolate names a crash by the last one
@@ -349,7 +352,7 @@ def build_bands(d: dict, report: list) -> list[Part]:
             for b in bars[1:]:
                 sh = sh.union(cq.Workplane("XY").add(b))
             parts.append(Part("turn_bars", "shank", sh, meta={"how": f"{len(bars)} bars Ø{bar_d:.2f} between the turns"}))
-    elif shank["params"].get("layout") == "rows":
+    elif shank["params"].get("layout") in ("rows", "crossover"):
         # a wrap / stacked ring: every row a whole band at its own place along the finger, bars between neighbouring
         # rows at the back
         from cad import ornaments as O
@@ -361,7 +364,8 @@ def build_bands(d: dict, report: list) -> list[Part]:
         t = float(shank["params"].get("thickness_bottom") or 1.0)
         bar_d = min(t, float(shank["params"].get("row_w") or t))
         bars = []
-        for deg in shank["params"].get("bars_deg") or [180.0]:
+        rows_only = shank["params"]["layout"] == "rows"  # crossover strands are already one band at the back
+        for deg in (shank["params"].get("bars_deg") or [180.0]) if rows_only else []:
             for side in ((1,) if abs(deg - 180) < 1e-6 else (1, -1)):
                 a_ = math.radians(side * deg)
                 rr = r0 + t / 2
@@ -1485,7 +1489,9 @@ def _shared_beads(placed: list[StonePlacement], field: bool = False,
         off = max(0.5 * np.sqrt(max((dm / 2 + bd / 2) ** 2 - h ** 2, 0.0)) + 0.05, np.sqrt(max(reach ** 2 - h ** 2, 0.0)))
         held |= {i, j}
         if math.hypot(h, off) <= reach + 1e-9:
-            beads += [(0.5 * (P[i] + P[j]) + sgn * off * side, n, dm) for sgn in (1, -1)]
+            # in the middle of the gap between the girdles, not of the centres: graded stones' beads met only the larger
+            gap_middle = 0.5 * (P[i] + P[j]) + (D[i] - D[j]) / 4 * (P[j] - P[i]) / (2 * h)
+            beads += [(gap_middle + sgn * off * side, n, dm) for sgn in (1, -1)]
             continue
         # a wide pitch (H1's 1.2 mm stones at 1.8): the shared bead stood off both girdles, holding neither; each stone
         # gets its own pair, 45 deg either side of the row
@@ -1643,7 +1649,21 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
     """The ring's parts (cad.categories): bands, heads, what joins them, and the loose stones' seats."""
     report: list = []
     asm = Assembly(meta={"report": report})
+    if any(e["template"] == "head.dome_plate" for e in d["elements"]):
+        # an oval dome ring (track J): plate, rim, gallery fans, shank and rosette from cad.dome, one chart solid each
+        from cad import dome as DM
+        log.info("the oval dome head")
+        asm.add(*DM.build_from_intent(d, report))
+        asm.meta["mesh_post"] = "cad.dome.finish_mesh"  # chart solids: no wide facet beside a turning edge
+        return asm
     dome = next((e for e in d["elements"] if e["template"] == "head.dome_pave"), None)
+    whole = next((e for e in d["elements"] if SD.builder_for(e["template"])), None)
+    if whole is not None:
+        for e in d["elements"]:
+            log.info("%s (%s)", e["name"], e["template"])
+            asm.add(*SD.builder_for(e["template"]).build(d, e, karat))
+            report.append({"element": e["name"], "built": e["template"]})
+        return asm
     log.info("the bands")
     bands = [build_dome(d, dome, karat, report)] if dome else build_bands(d, report)
     asm.add(*bands)
@@ -1725,6 +1745,9 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
             asm.add(build_posts(d, feet, e["name"], 1.0, [_loose_placement(s, e["name"]) for s in _stones_of(d, e["name"])]))
             report.append({"element": e["name"], "built": f"{tp}: outline wire Ø {part.meta['wire_d']} on "
                                                           f"{len(feet)} posts"})
+        elif tp == ST.ARCH:
+            asm.add(ST.build_arches(d, e, asm))
+            report.append({"element": e["name"], "built": tp})
         elif tp in ("head.prong_4", "head.prong_6", "head.bezel") or tp.startswith("shank"):
             continue
         elif tp == "head.dome_pave":
@@ -1872,7 +1895,8 @@ def union(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
         # itself shaved them into slivers all round (W3: 1 190 facet pairs turning 5-15 deg, the gate's DETAIL)
         n = max(256, int(math.pi / math.acos(1 - chord / (id_mm / 2))))
         bore = m3d.Manifold.cylinder(200.0, id_mm / 2 - chord, id_mm / 2 - chord, n, True).rotate([90.0, 0.0, 0.0])
-        metal = metal - bore
+        for x in STB.bores(asm):
+            metal = metal - bore.translate([x, 0.0, 0.0])
     return metal
 
 
@@ -1898,7 +1922,7 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
         raise PlanGap(f"the assembly is not a solid: {man.status()}")
     # long thin triangles (a swept band's flat side, up to 2 mm) take their smooth-shading normal from the edge round
     # they end on: the render streaked every flat side like a comb (H2, H1). Splitting edges keeps the shape exact
-    man = man.refine_to_length(asm.meta.get("max_edge_mm") or MAX_EDGE_MM)
+    man = man.refine_to_length(float(asm.meta.get("max_edge_mm") or MAX_EDGE_MM))
     parts = sorted(man.decompose(), key=lambda q: -q.volume())
     # a loose piece under DEBRIS_MM3 holds nothing (a post's end a seat cut through): dropped, recorded; a larger one
     # is a real second body and stays, for the job's one-body check to flag
@@ -1912,4 +1936,11 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
                       + "; ".join(_where(q) for q in keep[designed:][:4]))
     asm.meta["debris_mm3"] = [round(q.volume(), 3) for q in parts[1:] if SPECK_MM3 <= q.volume() < DEBRIS_MM3]
     man = m3d.Manifold.batch_boolean(keep, m3d.OpType.Add) if len(keep) > 1 else keep[0]
-    return seats.manifold_to_trimesh(man)
+    mesh = seats.manifold_to_trimesh(man)
+    del man, parts, keep  # a builder's finishing below is the memory peak: not beside the solids
+    post = asm.meta.get("mesh_post")
+    if post:  # a builder's own finishing of its tessellation (named, so the meta stays plain data)
+        import importlib
+        mod, fn = post.rsplit(".", 1)
+        mesh = getattr(importlib.import_module(mod), fn)(mesh)
+    return mesh

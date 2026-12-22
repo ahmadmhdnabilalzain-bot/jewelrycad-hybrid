@@ -86,7 +86,7 @@ def wall_setting(setting) -> bool:
 # soft edges: the delivered piece may lose at most this share of its intent's / the designer's edge crispness
 CRISP_KEEP = 0.85
 EDGE_SHARE_MAX = 0.9
-CHECKS = ("stones", "gauges", "surface", "detail", "edges", "provenance", "content")
+CHECKS = ("stones", "gauges", "surface", "detail", "edges", "provenance", "blemish", "content")
 # lumpy surfaces: engine/finish_surface.curvature_noise's plain-metal wobble (µm), calibrated on 49 designer STLs and
 # 15 raw Tripo GLBs (repaired, the mesh the job holds; analysis/finish/calibration.jsonl, analysis/QUALITY_GATE.md):
 # - broad plain metal (plain_frac >= 0.25): designer max 0.345 (fivestone; 47 files), raw Tripo min 0.935 (CB09)
@@ -445,7 +445,7 @@ def gauge_check(mesh: trimesh.Trimesh, kind=None, karat=None, report=None, solid
     """castability's verdict: FAIL is not castable; WARN passes (flow warnings, as in every engine step)."""
     if report is None:
         import castability as CA
-        report, _ = CA.analyse(np.asarray(mesh.triangles), kind=kind, karat=karat, solid=solid)
+        report, _ = CA.analyse(np.asarray(mesh.triangles), kind=kind, karat=karat, solid=solid, scale=1.0)
     checks = report.get("checks") or {}
     fails = [k for k, c in checks.items() if (c or {}).get("verdict") == "fail"]
     if report.get("verdict") == "fail" and not fails:
@@ -621,11 +621,12 @@ def edge_check(mesh: trimesh.Trimesh, intent: trimesh.Trimesh | None = None,
 
 def gate(mesh: trimesh.Trimesh, stones=(), *, metal=None, kind=None, karat=None, intent=None, designer=None,
          castability=None, regions=None, reference=None, expected_stones=None, reading=None, sketch=None, claims=None,
-         checks=CHECKS) -> dict:
+         rebuilt_from=None, checks=CHECKS) -> dict:
     """Grade a delivered piece. mesh: the metal (trimesh, mm); stones: StonePlacements / export.Stones; metal: its
     manifold3d Manifold when the caller has one; reference: the Tripo sketch in the job's frame (provenance);
     expected_stones: the intent's stone count (missing seats); reading: the DesignSpec the piece was designed from
-    (content); claims: the reading's fields the build answers (cad.plan report); sketch: the Tripo sketch at any pose and scale (content: its head surface). Returns {'verdict': 'pass' | 'escalate', 'failing',
+    (content); rebuilt_from: the framed sketch a general-body piece was rebuilt from (blemish; None: an exact build,
+    not graded for it); claims: the reading's fields the build answers (cad.plan report); sketch: the Tripo sketch at any pose and scale (content: its head surface). Returns {'verdict': 'pass' | 'escalate', 'failing',
     'checks'}."""
     import time
 
@@ -658,6 +659,9 @@ def gate(mesh: trimesh.Trimesh, stones=(), *, metal=None, kind=None, karat=None,
         timed("detail", detail_check, mesh, designer, regions=regions)
     if "provenance" in checks:
         timed("provenance", provenance_check, mesh, reference, sketched=sketch is not None)
+    if "blemish" in checks:
+        from cad import freeform_blemish as BL
+        timed("blemish", BL.check, mesh, rebuilt_from, stones)
     if "content" in checks:
         from cad import content as CT
         timed("content", CT.check, mesh, stones, reading, sketch=sketch, claims=claims)
@@ -684,7 +688,8 @@ def gate_assembly(asm, **kw) -> dict:
 
 
 def step_quality(mesh, stones=(), kind="ring", karat=None, intent=None, designer=None, castability=None,
-                 reference=None, expected_stones=None, metal=None, checks=CHECKS, reading=None, sketch=None, claims=None):
+                 reference=None, expected_stones=None, metal=None, checks=CHECKS, reading=None, sketch=None, claims=None,
+                 rebuilt_from=None):
     """The job's hook (engine/job.py Steps convention): (gate report, step report). The step's verdict is 'fail'
     when the gate escalates, so the job's escalation takes it and the piece is never delivered (ledger #50).
 
@@ -700,7 +705,7 @@ def step_quality(mesh, stones=(), kind="ring", karat=None, intent=None, designer
     karat = int(str(karat).lower().rstrip("k")) if karat is not None else None
     rep = gate(mesh, stones, metal=metal, kind=kind, karat=karat, intent=intent, designer=designer,
                castability=castability, reference=reference, expected_stones=expected_stones, reading=reading,
-               sketch=sketch, claims=claims, checks=checks)
+               sketch=sketch, claims=claims, rebuilt_from=rebuilt_from, checks=checks)
     record = {"verdict": "pass" if rep["verdict"] == "pass" else "fail", "gate": rep["verdict"],
               "failing": rep["failing"], "summary": summary(rep), "rejects": rep["rejects"][:20],
               "seconds": rep["seconds"],

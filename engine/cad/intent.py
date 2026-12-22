@@ -43,6 +43,9 @@ import seat_rules as SR
 from cad import band_field, categories, coverage, end_heads as EH, row_head as RH, rows as RW
 from cad import heads as H
 from cad import reading_heads, side_stones
+from cad import shank_crossover as SX
+from cad import shank_designs as SD
+from cad import shank_types as ST
 from cad.types import PlanGap
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -672,6 +675,20 @@ def band(spec, rec, fit, archetype: str, report: list, overrides: dict | None = 
             elements.append(Element("arm_1", "shank", "shank.bypass.arm", "shanks",
                                     params={"wire_w": round(wt, 3), "wire_t": round(tt, 3), "layout": "eye"},
                                     path=SH.eye_strand(id_mm, wb, tb, wt, tt, 3.0, 35.0), surface=_surface("shank", S)))
+    elif style == "shank.crossover":
+        fork, arms_n = None, 2
+        dec.pop("fork_deg", None)
+        half = round(SX.strand_width(wb), 3)
+        elements.append(Element("shank", "shank", style, "shanks",
+                                params={**rec.shank_kwargs(), "thickness_bottom": round(tb, 3), "thickness_top": round(tt, 3),
+                                        "style": style, "arms": arms_n, "layout": SX.LAYOUT, "band_w": round(wb, 3),
+                                        "profile": sh.profile if sh else None},
+                                path=path, surface=_surface("shank", S), hidden=hidden, decisions=dec))
+        for i, strand in enumerate(SX.strand_paths(path, wb, half, SX.CROSS_DEG[0])):
+            elements.append(Element(f"arm_{i + 1}", "shank", f"{style}.arm", "shanks",
+                                    params={"wire_w": strand["w"][0], "wire_t": round(tb, 3), "layout": SX.LAYOUT,
+                                            "offset_at_head": strand["y"][0]},
+                                    path=strand, surface=_surface("shank", S)))
     elif arms_n == 1:
         elements.append(Element("shank", "shank", style, "shanks",
                                 params={**rec.shank_kwargs(), "thickness_bottom": round(tb, 3), "thickness_top": round(tt, 3), "style": style,
@@ -780,7 +797,7 @@ def band(spec, rec, fit, archetype: str, report: list, overrides: dict | None = 
                    "why": dec["curve"].source})
     # the wires fit counts outside the head: a bypass's two ends overlap inside the head sector (H2: 1)
     arms_fit = 1 if style == "shank.bypass" else arms_n
-    layout = "spiral" if spiral else "rows" if rows else (elements[0].params.get("layout") if bypass else None)
+    layout = "spiral" if spiral else "rows" if rows else (elements[0].params.get("layout") if bypass or style == "shank.crossover" else None)
     elements[0].covers += shank_covers(spec, style, layout, arms_n, bool(said or sk_arms >= 2))
     info = {"r0": r0, "wb": wb, "tb": tb, "wt": wt, "tt": tt, "w": w, "t": t, "arms": arms_n, "arms_fit": arms_fit,
             "fork": fork, "floor": floor, "layout": layout, "open_bands": arms_n > 1 or layout is not None}
@@ -799,7 +816,7 @@ def shank_covers(spec, style: str, layout: str | None, arms: int, counted: bool)
     if sh and sh.profile in PROFILES:
         out.append("shank.profile")
     several = arms > 1 or layout is not None
-    if style in ONE_BAND_STYLES or (style in ("shank.split", "shank.bypass") and several) or \
+    if style in ONE_BAND_STYLES or (style in ("shank.split", "shank.bypass", "shank.crossover") and several) or \
             (style == "shank.wire_bundle" and several and counted):
         out.append("shank.style")
     if several:
@@ -2174,6 +2191,15 @@ def fit_bypass(elements: list, head_stones: list, headinfo: dict, report: list):
                    "why": "cad.shanks.eye_strand"})
 
 
+def claim_framing(elements: list, spec, head_stones: list) -> None:
+    """Strands opened round the head draw the reading's motif: a crossover's eye, a bypass's swirl (seen from above,
+    its two passes curl round the head in an S)."""
+    sh = next((e for e in elements if e.name == "shank"), None)
+    word = {SX.LAYOUT: "eye", "eye": "swirl"}.get(sh.params.get("layout")) if sh is not None else None
+    if word and head_stones:
+        sh.covers += [f"motif:{m}" for m in spec.motifs if word in m]
+
+
 EYE_CULET_MM = 0.8   # under an open eye no band runs below the head: the culet clears only the finger (VS-15 0.8)
 
 
@@ -2272,6 +2298,19 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     return it
 
 
+def designed_intent(it: DesignIntent, spec, rec, module, arch: str, report: list) -> DesignIntent:
+    """The intent of a ring a design module draws whole (cad.shank_designs): its elements and stones, graded as any."""
+    made = module.design(SD.Context(spec, rec, it.id_mm, it.karat, report))
+    it.elements, it.joints, it.stones, it.archetype = made.elements, made.joints, made.stones, arch
+    it.counts = coverage.counts(spec, made.stones)
+    it.missing = coverage.gaps(spec, made.elements, it.counts, made.stones)
+    complete_sides(it, spec, report)
+    it.notes += [w for w in rec.warnings]
+    it.expect = expectations(it, {"wb": made.band_w, "tb": made.band_t, "arms_fit": 1},
+                             {"top": made.top, "footprint": made.footprint})
+    return it
+
+
 def ring_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, karat: int = 18,
                 overrides: dict | None = None, stone_type: str | None = None) -> DesignIntent:
     """design_intent of a ring."""
@@ -2288,6 +2327,9 @@ def ring_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, kar
         c_mm = float(rec.stones[spec.stones.index(main)]["size"]["width"])
     arch = R.archetype(spec, c_mm)
     report = list(filled)
+    from cad import dome as DM
+    if DM.is_dome(spec):  # an oval dome / signet-cocktail plate (track J): its own elements, built by cad.dome
+        return DM.dome_intent(spec, rec, id_mm, int(rec.metal["karat"].value), report, overrides)
     arch, why = statement_archetype(spec, rec, arch, id_mm)
     if why:
         report.append({"element": "archetype", "photo": spec.piece.type + (f" {spec.piece.subtypes}" if spec.piece.subtypes else ""),
@@ -2302,8 +2344,13 @@ def ring_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, kar
             import copy
             spec = copy.deepcopy(spec)
             spec.head.height_class = overrides["head_height"]
+    whole = SD.designer_for(spec)
+    if whole is not None:
+        return designed_intent(it, spec, rec, whole, arch, report)
     els, jts, binfo = band(spec, rec, fit, arch, report, overrides)
+    ST.shape(spec, els, binfo, report)
     hels, hjts, hst, hinfo = head(spec, rec, fit, arch, binfo, report, overrides)
+    ST.add_arches(spec, els, hels, report)
     if hinfo.get("culet_pocket") and not any(e.template.endswith(".arm") for e in els):
         for e in els:
             if e.name == "shank":
@@ -2328,6 +2375,8 @@ def ring_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, kar
         shank_el.params = {**shank_el.params, "layout": "ends", "strand": EH.strand(hinfo["ends"], shank_el.path)}
         shank_el.path = {**shank_el.path, "y": [0.0] * len(shank_el.path["theta"]), "mirror": True}
     fit_bypass(els, hst, hinfo, report)
+    SX.fit_to_head(els, hst, binfo["r0"], report)
+    claim_framing(els, spec, hst)
     nest_in_eye(els + hels, hst, hinfo, report)
     if (overrides or {}).get("band_width") == "wide":
         fit_flare(els, hinfo, report)

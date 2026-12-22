@@ -146,8 +146,8 @@ def measure(name, fn, how, family, rep_el):
     m = as_manifold(part.shape)
     alone = seats.manifold_to_trimesh(m)
     fused = seats.manifold_to_trimesh(band() + on_band(m, how))
-    ca, _ = C.analyse(alone.triangles, kind="pendant")
-    cf, _ = C.analyse(fused.triangles, kind="ring")
+    ca, _ = C.analyse(alone.triangles, kind="pendant", scale=1.0)
+    cf, _ = C.analyse(fused.triangles, kind="ring", scale=1.0)
     th = ca["checks"]["thickness"]
     # house level is a finished piece's bar (calibrated on whole designer pieces): the ornament on its band. Alone,
     # a row of 0.5 beads is all curvature and its normal spread reads as jitter (milgrain alone: 6.8°)

@@ -346,6 +346,7 @@ def top_point(P: np.ndarray) -> np.ndarray:
 # Bodies
 # ---------------------------------------------------------------------------------------------------------
 
+HEAD_BACK_CLEAR_MM = 0.05  # a head's flat foot stays this far inside the back under it: tangent to a wire, it pinches
 PLATE_FLAT_GAP_MM = 0.01  # measured: tangent faces gave 671 pinched edges on a 20 mm disc, a 0.004 gap none
 
 

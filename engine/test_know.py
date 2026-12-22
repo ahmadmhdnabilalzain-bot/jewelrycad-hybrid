@@ -1,0 +1,111 @@
+"""The agent finds the right source for the questions a jeweller asks (ledger #84). Run: python test_know.py
+
+Each line is a question in plain words and where the answer stands. It must be among the first eight answers. Add the
+question whenever the agent, or a session playing it, could not find something that is in the repository.
+"""
+from __future__ import annotations
+
+import re
+
+from bench import know
+
+BANK = [
+    # casting floors and gauges
+    ('minimum wall thickness for cast 18k gold', 'karat_min_dimensions|gold_production/engine_defaults'),
+    ('thinnest filigree wire that casts', 'CONVENTIONS|techniques.yaml|gold_production/engine_defaults'),
+    ('how thick must a ring shank be', 'gold_production/engine_defaults|CONVENTIONS|CHECKLIST'),
+    ('prong diameter for a 6.5 mm round stone', 'bench_setting/engine_defaults|seat_rules'),       # seat_rules.prong_diameter reads the table
+    ('smallest gap between parts that stays open in casting', 'CHECKLIST|casting_rules|resin_printing|rules_casting'),
+    ('where to put the sprue on a heavy piece', 'rules_casting_design|bench_setting/engine_defaults|casting_rules'),
+    ('shrinkage of gold after casting', 'casting_rules|CONVENTIONS|gold_production|factory_file'),
+    # stones
+    ('diameter of a 1 carat round diamond', 'cuts_mm_carat|settings_prong|diamond_round|calibrated'),
+    ('weight of a 6 x 4 mm oval stone', 'cuts_mm_carat|calibrated|cut_proportions|gems_settings'),
+    ('hole under a small pavé stone', 'CONVENTIONS|pave|heads|seats'),
+    ('bead diameter for 1.5 mm pavé stones', 'pave|CONVENTIONS|bench_setting/engine_defaults'),
+    ('distance between pavé stones', 'rules_pave_bead|bench_setting/engine_defaults|CONVENTIONS'),
+    ('bezel wall for a round stone', 'bezel|bench_setting/engine_defaults|CONVENTIONS|karat_min'),
+    ('channel setting overlap on the girdle', 'bezel_channel|pave_channel|bench_setting/engine_defaults'),
+    ('can an emerald be cast in place', 'casting_rules|stone_types|rules_casting'),
+    ('cubic zirconia cast in place burnout temperature', 'stone_types|casting_rules'),
+    ('stones set before casting in the wax', 'stone_types|casting_rules|rules_casting|stone_policy'),
+    ('how to protect an opal', 'bench_setting|stone_types|gems_settings'),
+    ('marquise stone tip protection', 'bench_setting|gems_settings|seats|heads|CONVENTIONS'),
+    # worn
+    ('inner diameter of a US size 7 ring', 'ring_size|sizing_findings'),
+    ('usual necklace length', 'sizing_findings'),
+    ('ear post diameter and length', 'earring_findings|gold_production/engine_defaults|findings'),
+    ('bail opening for a chain', 'findings|vs_designer|recipes|bail'),
+    ('hinge pin of a bangle', 'findings|hinge|cast_vs_bought'),
+    ('bangle inner size for a 17 cm wrist', 'sizing_findings|bangle|CONVENTIONS'),
+    ('which parts are bought and not cast', 'cast_vs_bought|CONVENTIONS|recipes'),
+    # delivery
+    ('density of 18k yellow gold', 'metal_densities|alloys|engine_defaults|weight'),
+    ('resolution of the Asiga printer', 'printers|printer_profiles'),
+    ('Solidscape wax printer smallest detail', 'printers|printer_profiles'),
+    ('lightweight version how to remove gold safely', 'lighten|WEIGHT|sculpt|CONVENTIONS'),
+    ('gold hallmark stamp size', 'hallmarking|gold_production'),
+    ('which file does the factory need', 'factory_file|factory_files|CONVENTIONS|EXPORT'),
+    # building
+    ('steps to build a solitaire ring', 'recipes'),
+    ('how do designers build a panther ring', 'GROUP_figurative|panther|sculpt|recipes'),
+    ('trace scrolls from the photo into wires', 'agent/METHOD|skills/wires|bench/'),
+    ('sculpted figure clean surface from a mesh', 'sculpt|freeform|GROUP_figurative|repair'),
+    ('texture with scales or fur', 'texture|techniques|relief|ornaments|building_blocks'),
+    ('milgrain edge', 'milgrain|techniques|lattice|ornaments|surface_detail'),
+    ('hollow the back of a signet', 'CONVENTIONS|lighten|taxonomy|metals_casting|seats'),
+    ('pavé on a curved sculpted surface', 'CONVENTIONS|pave|freeform|complex_seats|GROUP_figurative|heads'),
+]
+
+
+def test_the_question_bank():
+    missed = []
+    for question, where in BANK:
+        found = know.ask(question)
+        if not any(re.search(where, f.where, re.I) for f in found):
+            missed.append(f'{question}: got {[f.where for f in found]}')
+    assert not missed, f'{len(missed)} of {len(BANK)} not found:\n' + '\n'.join(missed)
+
+
+def test_every_answer_can_be_opened():
+    for question, _ in BANK[::4]:
+        for f in know.ask(question):
+            name, line = f.where.rsplit(':', 1)
+            lines = (know.ROOT / name).read_text(encoding='utf-8').splitlines()
+            assert 1 <= int(line) <= len(lines), f.where
+            assert f.where in f.show()
+
+
+def test_our_own_rule_comes_before_the_source_it_overrules():
+    kinds = [f.kind for f in know.ask('distance between pavé stones')]
+    assert kinds == sorted(kinds, key=list(know.KINDS).index) and kinds[0] == 'rule', kinds
+    fact = next(f for f in know.ask('stone to stone spacing pave', kinds=('rule',)) if 'CONFLICTS' in f.text)
+    assert 'our decision' in fact.text, 'a source that was overruled is shown without the decision'
+
+
+def test_the_sealed_designs_stay_sealed():
+    facts, *_ = know.index()
+    assert not [f.where for f in facts if know.SEALED.search(f.text)]
+
+
+def test_an_exam_piece_hides_its_own_measurements():
+    question = 'panther ring head height and back channel'
+    assert any('panther' in f.where + f.text.lower() for f in know.ask(question))
+    assert not any('panther' in (f.where + f.title + f.text).lower() for f in know.ask(question, hide=('panther',)))
+
+
+def test_a_question_without_an_answer_says_so():
+    assert know.ask('xylophone quarterback') == []
+    for bad in (lambda: know.ask('the of and'), lambda: know.ask('prong', kinds=('gossip',))):
+        try:
+            bad()
+        except ValueError:
+            continue
+        raise AssertionError('a bad question was accepted')
+
+
+if __name__ == '__main__':
+    for name, fn in list(globals().items()):
+        if name.startswith('test_'):
+            fn()
+            print(name, 'ok')

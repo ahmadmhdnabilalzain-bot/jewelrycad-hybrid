@@ -10,6 +10,7 @@ feature creases, subdivide. What this module adds is what a *general* path needs
 """
 from __future__ import annotations
 
+import heapq
 import math
 
 import numpy as np
@@ -25,8 +26,11 @@ CAGE_PER_EDGE = 8.0        # cage edge / delivered edge (sculpt: 0.40 / 0.05, th
 CAGE_LADDER = (1.0, 0.9, 1.15, 0.8, 1.3, 0.65)  # factors on the cage edge tried until the decimation closes
 PRESIMPLIFY_MM = (0.01, 0.02, 0.04)  # ... and then on the body simplified this far first
 SEAL_TOL_MM = (1e-4, 5e-4, 2e-3, 5e-3)  # edge collapse that closes a pinched surface, smallest first
+PLUG_MM = (0.01, 0.02)
 SLIVER_MM3 = 0.01
 SIMPLIFY_TOL_MM = 0.02     # last rung: manifold3d simplification within this, then long edges split
+CAGE_MAX = 1.6             # no cage edge longer than this x the cage edge (_even_cage)
+FLAT_DEG = 8.0             # two cage faces this close to one plane may swap their diagonal
 
 
 def edges_for(area_mm2: float, max_faces: int = MAX_FACES) -> tuple[float, float]:
@@ -51,9 +55,15 @@ def sealed(mesh: trimesh.Trimesh, part: str, step: str = "surface") -> tuple[tri
     man = _manifold_of(mesh)
     if man.status().name != "NoError" or man.is_empty():
         raise FreeformError(step, part, f"the surface is not a solid: {man.status().name}")
-    pinches = None
-    for tol in SEAL_TOL_MM:
-        pieces = man.simplify(tol).decompose()
+    pinches, solid = 0, man
+    # Where two sheets only touch (a seat cutter grazing the surface) no small collapse parts them, and a large one
+    # coarsens the whole body past the detail gate (rg168: 2 µm took 562k faces to 136k). The contact is filled with
+    # a bead of PLUG_MM there instead, and everything else stays as fitted.
+    for plug, tol in [(0.0, t) for t in SEAL_TOL_MM[:1]] + [(r, SEAL_TOL_MM[0]) for r in PLUG_MM] + \
+                     [(0.0, t) for t in SEAL_TOL_MM[1:]]:
+        if plug:
+            solid = solid + _beads(bad, plug)
+        pieces = (solid if plug else man).simplify(tol).decompose()
         real = [p for p in pieces if abs(p.volume()) > SLIVER_MM3]
         if not real:
             break
@@ -61,16 +71,165 @@ def sealed(mesh: trimesh.Trimesh, part: str, step: str = "surface") -> tuple[tri
         sealed_mesh = trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
         welded = sealed_mesh.copy()
         welded.merge_vertices()
-        pinches = len(E.pinch_edges(welded))
+        pinched = E.pinch_edges(welded)
+        pinches = len(pinched)
         if welded.is_watertight and not pinches:
-            return sealed_mesh, {"tol_mm": tol, "slivers_dropped": len(pieces) - len(real)}
+            info = {"tol_mm": tol, "slivers_dropped": len(pieces) - len(real)}
+            return sealed_mesh, {**info, "plugged_mm": plug} if plug else info
+        edges, count = np.unique(np.sort(welded.edges, axis=1), axis=0, return_counts=True)
+        bad = welded.vertices[edges[count != 2]]
     raise FreeformError(step, part, f"the surface does not weld closed within {SEAL_TOL_MM[-1]} mm: "
                                          f"{pinches} pinch edges stay")
+
+
+def _beads(edges: np.ndarray, radius_mm: float):
+    """One small rounded bar over each edge (n, 2, 3)."""
+    import manifold3d as m3d
+    ball = m3d.Manifold.sphere(radius_mm, 8)
+    return m3d.Manifold.batch_boolean([m3d.Manifold.batch_hull([ball.translate(tuple(map(float, a))),
+                                                                ball.translate(tuple(map(float, b)))])
+                                       for a, b in edges], m3d.OpType.Add)
 
 
 def _simplified(body: trimesh.Trimesh, tol_mm: float) -> trimesh.Trimesh:
     out = _manifold_of(body).simplify(tol_mm).to_mesh()
     return trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
+
+
+def _sub(a, b):
+    return a[0] - b[0], a[1] - b[1], a[2] - b[2]
+
+
+def _cross(a, b):
+    return a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]
+
+
+def _dot(a, b):
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def _normal(a, b, c):
+    n = _cross(_sub(b, a), _sub(c, a))
+    length = math.sqrt(_dot(n, n)) or 1.0
+    return n[0] / length, n[1] / length, n[2] / length
+
+
+def _least_angle(a, b, c) -> float:
+    out = math.pi
+    for p, q, r in ((a, b, c), (b, c, a), (c, a, b)):
+        u, w = _sub(q, p), _sub(r, p)
+        n = _cross(u, w)
+        out = min(out, math.atan2(math.sqrt(_dot(n, n)), _dot(u, w)))
+    return out
+
+
+class _Cage:
+    """A closed triangle mesh under edge splits and diagonal flips; both keep it closed."""
+
+    def __init__(self, mesh: trimesh.Trimesh):
+        self.V = [tuple(map(float, v)) for v in mesh.vertices]
+        self.F: list = []
+        self.E: dict = {}
+        for f in mesh.faces.tolist():
+            self._add(len(self.F), f)
+
+    def _add(self, i: int, f: list) -> None:
+        if i == len(self.F):
+            self.F.append(f)
+        self.F[i] = f
+        for k in range(3):
+            self.E.setdefault(frozenset((f[k], f[(k + 1) % 3])), set()).add(i)
+
+    def _drop(self, i: int) -> None:
+        f = self.F[i]
+        for k in range(3):
+            key = frozenset((f[k], f[(k + 1) % 3]))
+            self.E[key].discard(i)
+            if not self.E[key]:
+                del self.E[key]
+
+    def _turned(self, i: int, a: int, b: int) -> tuple:
+        """(p, q, o) of face i: p -> q is its side of the edge a-b, o the third corner."""
+        f = self.F[i]
+        k = next(k for k in range(3) if {f[k], f[(k + 1) % 3]} == {a, b})
+        return f[k], f[(k + 1) % 3], f[(k + 2) % 3]
+
+    def length(self, a: int, b: int) -> float:
+        return math.dist(self.V[a], self.V[b])
+
+    def split(self, a: int, b: int) -> list[tuple]:
+        """The edge a-b halved: the new edges and the old ones around them. Nothing for a two-face pocket."""
+        faces = list(self.E[frozenset((a, b))])
+        if len({self._turned(i, a, b)[2] for i in faces}) < len(faces):
+            return []
+        m = len(self.V)
+        self.V.append(tuple((x + y) / 2 for x, y in zip(self.V[a], self.V[b])))
+        around = [(m, a), (m, b)]
+        for i in faces:
+            p, q, o = self._turned(i, a, b)
+            self._drop(i)
+            self._add(i, [p, m, o])
+            self._add(len(self.F), [m, q, o])
+            around += [(m, o), (p, o), (q, o)]
+        return around
+
+    def flip(self, a: int, b: int, flat: float) -> list[tuple]:
+        """The diagonal a-b of two nearly coplanar faces swapped where that opens the smallest angle: the four
+        edges around them and the new diagonal, or nothing."""
+        faces = self.E.get(frozenset((a, b)), ())
+        if len(faces) != 2:
+            return []
+        i, j = faces
+        p, q, o = self._turned(i, a, b)
+        r = self._turned(j, a, b)[2]
+        if o == r or frozenset((o, r)) in self.E:
+            return []
+        V = self.V
+        n1 = _normal(V[p], V[q], V[o])
+        new = ((o, p, r), (r, q, o))
+        if _dot(n1, _normal(V[q], V[p], V[r])) < flat or any(_dot(n1, _normal(*(V[k] for k in f))) < flat for f in new):
+            return []
+        before = min(_least_angle(V[p], V[q], V[o]), _least_angle(V[q], V[p], V[r]))
+        if min(_least_angle(*(V[k] for k in f)) for f in new) <= before + 1e-6:
+            return []
+        self._drop(i)
+        self._drop(j)
+        self._add(i, list(new[0]))
+        self._add(j, list(new[1]))
+        return [(o, p), (p, r), (r, q), (q, o), (o, r)]
+
+
+def _even_cage(mesh: trimesh.Trimesh, max_mm: float) -> trimesh.Trimesh:
+    """`mesh` with no edge over `max_mm`, longest split first, diagonals swapped on the flat. Quadric decimation
+    leaves triangles of several mm on an exact face (the filled finger band); Catmull-Clark over those slivers fits
+    pits and creases into a surface that is smooth (rg112: a 9.7 mm cage edge, a pit at the top of the bore)."""
+    cage = _Cage(mesh)
+    flat = math.cos(math.radians(FLAT_DEG))
+    long: list = []
+
+    def queue(a, b):
+        length = cage.length(a, b)
+        if length > max_mm:
+            heapq.heappush(long, (-length, a, b))
+
+    for edge in list(cage.E):
+        queue(*edge)
+    while long:
+        _, a, b = heapq.heappop(long)
+        if frozenset((a, b)) not in cage.E:
+            continue
+        around = cage.split(a, b)
+        for edge in around:
+            queue(*edge)
+        stack = around[2:]
+        for _ in range(200):
+            if not stack:
+                break
+            swapped = cage.flip(*stack.pop(), flat)
+            if swapped:
+                queue(*swapped[-1])
+                stack += swapped[:4]
+    return trimesh.Trimesh(np.array(cage.V), np.array(cage.F), process=False)
 
 
 def robust_cage(body: trimesh.Trimesh, cage_mm: float, part: str) -> tuple[trimesh.Trimesh, dict]:
@@ -87,7 +246,7 @@ def robust_cage(body: trimesh.Trimesh, cage_mm: float, part: str) -> tuple[trime
             except ValueError:
                 tried.append((pre, round(cage_mm * k, 3)))
                 continue
-            return cage, {"method": "quadric", "edge_mm": round(cage_mm * k, 3), "presimplified_mm": pre,
+            return _even_cage(cage, CAGE_MAX * cage_mm), {"method": "quadric", "edge_mm": round(cage_mm * k, 3), "presimplified_mm": pre,
                           "refused": len(tried)}
     man = _manifold_of(body).simplify(SIMPLIFY_TOL_MM).refine_to_length(cage_mm)
     if man.status().name != "NoError" or man.is_empty():

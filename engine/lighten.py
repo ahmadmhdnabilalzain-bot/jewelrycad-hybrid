@@ -636,7 +636,7 @@ def castability_verdict(man: m3d.Manifold, kind: str | None = None, karat: str |
     tris = np.asarray(m.vert_properties)[:, :3].astype(np.float64)[np.asarray(m.tri_verts)]
     del m
     k = int(str(karat).rstrip("k")) if karat else None
-    rep, _ = C.analyse(tris, kind=kind, karat=k, max_points=max_points, solid=man)
+    rep, _ = C.analyse(tris, kind=kind, karat=k, max_points=max_points, solid=man, scale=1.0)
     del tris
     checks = {n: c.get("verdict") for n, c in (rep.get("checks") or {}).items()}
     return {"source": "engine/castability.py", "verdict": rep["verdict"], "passed": rep["verdict"] != "fail",

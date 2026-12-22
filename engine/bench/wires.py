@@ -28,6 +28,7 @@ BLOCK = 32                   # the grid is worked in cubes of this many cells, o
 PINHOLE = 0.005              # mm3: a sealed hollow under this (a ball of 0.2 mm) is where two surfaces nearly
                              # touched on the grid; it is filled, a larger one is the design's and is refused
 MAX_CELLS = 120_000_000      # cells in those cubes: about four minutes on four cores
+SLAB = 40                    # grid layers worked at once by a dense field (bench.rods)
 
 
 @dataclass(frozen=True, eq=False)
@@ -257,6 +258,18 @@ def solid(chart, wires, base=None, fillet: float = 0.12, step: float = 0.05) -> 
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         pieces = [q for q in pool.map(work, sorted(blocks.items())) if q is not None]
     return one_body(_without_pinholes(_joined(pieces)), [w.name for w in wires])
+
+
+def surface(field: np.ndarray, lo, step: float, names=()) -> trimesh.Trimesh:
+    """The closed skin where a distance field is zero; `lo` is the place of its first grid point."""
+    from skimage.measure import marching_cubes
+    tiny = 1e-3 * step
+    field[np.abs(field) < tiny] = tiny        # a surface through a grid point makes slivers that weld into bare edges
+    v, f, _, _ = marching_cubes(field, 0, spacing=(step,) * 3)
+    m = trimesh.Trimesh(v + lo, f[:, ::-1], process=False)
+    if m.volume < 0:
+        m.invert()
+    return one_body(m, names)
 
 
 def _bodies(m: trimesh.Trimesh) -> list[tuple[float, np.ndarray]]:
