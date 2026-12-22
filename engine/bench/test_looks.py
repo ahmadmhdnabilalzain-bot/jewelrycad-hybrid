@@ -47,6 +47,18 @@ def test_every_colour_of_the_trade_has_a_look():
     raises('no render material', finish.material, 'kryptonite')
 
 
+def test_enamel_runs_from_pale_to_dark_and_old_gold_is_brown():
+    def light(name):
+        return sum(finish.material(name)['Base Color'][:3])
+    blues = [light(f'enamel_{n}') for n in ('ice_blue', 'sky_blue', 'cornflower', 'denim_blue', 'navy', 'midnight')]
+    assert blues == sorted(blues, reverse=True)
+    assert light('enamel_moss_green') > light('enamel_forest_green')
+    red, green, blue = finish.material('antiqued')['Base Color'][:3]
+    assert red > green > blue and finish.material('antiqued')['Roughness'] > finish.POLISHED and 'patina' in finish.AFTER['antiqued']
+    assert finish.material('satin_yellow')['Base Color'] == finish.material('yellow')['Base Color']
+    assert finish.material('satin_yellow')['Roughness'] > finish.POLISHED and 'satin' in finish.AFTER['satin_yellow']
+
+
 def test_a_plated_area_is_cut_out_exactly():
     p = plaque()
     plain, plated = finish.areas(p.metal, p.plated)

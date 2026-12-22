@@ -3,6 +3,7 @@ both files pass the same sign-off rules; a thin one stays one version with the r
 import json
 import sys
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -43,6 +44,22 @@ def test_a_thin_band_is_one_version_with_the_reason(tmp):
     assert rep['standard']['castable'], rep['standard']['failing']
     assert rep['lightweight'] is None and rep['lightweight_reason'], rep
     assert not (tmp / 'lightweight').exists() and json.loads((tmp / 'versions.json').read_text())['lightweight'] is None
+
+
+def test_the_builders_own_lighter_piece_is_signed_like_the_standard(tmp):
+    enamel = trimesh.creation.annulus(r_min=10.51, r_max=10.8, height=1.5, sections=192)
+    enamel.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    heavy, light = (replace(band(r, 4.0), fills=(('enamel_blue', enamel),), remarks=('fire the enamel after casting',))
+                    for r in (10.5, 10.45))
+    rep = versions.two_versions(heavy, tmp, lighter=light)
+    assert rep['standard']['castable'] and rep['lightweight']['castable'], rep['standard']['failing']
+    assert rep['lightweight']['grams'] < rep['standard']['grams'] and rep['lightweight']['lightening']['strategy'] == 'built lighter'
+    for v in (rep['standard'], rep['lightweight']):
+        low, high = v['weight']['enamel_g_estimate']
+        assert np.isclose(low, enamel.volume * .0024, atol=.01) and high > low
+        assert v['weight']['total_g'] == v['weight']['cast_g'] and v['remarks'] == ['fire the enamel after casting']
+    none = versions.lightweight(heavy, rep['standard'], tmp / 'same', lighter=heavy)
+    assert none[0] is None and '0.0 %' in none[1]
 
 
 def test_a_heavy_band_gives_a_lighter_signed_version(tmp):
