@@ -3,41 +3,41 @@
   "castable": true,
   "failing": [],
   "notes": [
-   "casting: flow: 4 masses need their own feeder (0 severe)"
+   "casting: flow: 3 masses need their own feeder (0 severe)"
   ],
-  "one_earring_cast_g": 16.053,
+  "one_earring_cast_g": 14.909,
   "weight": {
-   "cast_g": 16.053,
+   "cast_g": 14.909,
    "stones_g": 0.0,
-   "total_g": 16.053,
-   "polished_g": 15.692,
+   "total_g": 14.909,
+   "polished_g": 14.574,
    "polished_g_range": [
-    15.571,
-    15.812
+    14.462,
+    14.685
    ],
    "melt_g": [
-    32.106,
-    35.317
+    29.818,
+    32.8
    ]
   },
   "proof": {
    "circles": 20,
    "links_as_read_on_the_photo": 28,
    "cast_bodies": 17,
-   "smallest_gap_mm": 0.33,
+   "smallest_gap_mm": 0.322,
    "smallest_gap_to_clip_mm": 1.0
   },
   "machines": {
    "printers": {
-    "asiga_max_x27": "yes",
-    "asiga_pro4k": "yes",
-    "formlabs_form4": "yes",
+    "asiga_max_x27": "no",
+    "asiga_pro4k": "no",
+    "formlabs_form4": "no",
     "formlabs_form3": "no",
-    "dws_xfab": "yes",
+    "dws_xfab": "no",
     "solidscape_s300": "yes",
     "mjp_2500w": "yes",
-    "asiga_max2_62": "yes",
-    "b9_core_xl": "yes",
+    "asiga_max2_62": "no",
+    "b9_core_xl": "no",
     "flashforge_wj530": "yes"
    },
    "casters": {
@@ -58,41 +58,41 @@
   "castable": true,
   "failing": [],
   "notes": [
-   "casting: flow: 6 masses need their own feeder (0 severe)"
+   "casting: flow: 3 masses need their own feeder (0 severe)"
   ],
-  "one_earring_cast_g": 16.064,
+  "one_earring_cast_g": 14.909,
   "weight": {
-   "cast_g": 16.064,
+   "cast_g": 14.909,
    "stones_g": 0.0,
-   "total_g": 16.064,
-   "polished_g": 15.703,
+   "total_g": 14.909,
+   "polished_g": 14.574,
    "polished_g_range": [
-    15.582,
-    15.823
+    14.462,
+    14.685
    ],
    "melt_g": [
-    32.128,
-    35.341
+    29.818,
+    32.8
    ]
   },
   "proof": {
    "circles": 20,
    "links_as_read_on_the_photo": 28,
    "cast_bodies": 17,
-   "smallest_gap_mm": 0.324,
+   "smallest_gap_mm": 0.323,
    "smallest_gap_to_clip_mm": 1.0
   },
   "machines": {
    "printers": {
-    "asiga_max_x27": "yes",
-    "asiga_pro4k": "yes",
-    "formlabs_form4": "yes",
-    "formlabs_form3": "yes",
-    "dws_xfab": "yes",
+    "asiga_max_x27": "no",
+    "asiga_pro4k": "no",
+    "formlabs_form4": "no",
+    "formlabs_form3": "no",
+    "dws_xfab": "no",
     "solidscape_s300": "yes",
     "mjp_2500w": "yes",
-    "asiga_max2_62": "yes",
-    "b9_core_xl": "yes",
+    "asiga_max2_62": "no",
+    "b9_core_xl": "no",
     "flashforge_wj530": "yes"
    },
    "casters": {
@@ -113,41 +113,41 @@
   "castable": true,
   "failing": [],
   "notes": [
-   "casting: flow: 3 masses need their own feeder (0 severe)"
+   "casting: flow: 63 masses need their own feeder (0 severe); 1183 abrupt thick-to-thin steps"
   ],
-  "one_earring_cast_g": 13.449,
+  "one_earring_cast_g": 13.396,
   "weight": {
-   "cast_g": 13.449,
+   "cast_g": 13.396,
    "stones_g": 0.0,
-   "total_g": 13.449,
-   "polished_g": 13.146,
+   "total_g": 13.396,
+   "polished_g": 13.095,
    "polished_g_range": [
-    13.046,
-    13.247
+    12.994,
+    13.195
    ],
    "melt_g": [
-    26.898,
-    29.588
+    26.792,
+    29.471
    ]
   },
   "proof": {
    "circles": 20,
    "links_as_read_on_the_photo": 28,
    "cast_bodies": 17,
-   "smallest_gap_mm": 0.33,
+   "smallest_gap_mm": 0.322,
    "smallest_gap_to_clip_mm": 1.0
   },
   "machines": {
    "printers": {
-    "asiga_max_x27": "yes",
-    "asiga_pro4k": "yes",
-    "formlabs_form4": "yes",
-    "formlabs_form3": "yes",
-    "dws_xfab": "yes",
+    "asiga_max_x27": "no",
+    "asiga_pro4k": "no",
+    "formlabs_form4": "no",
+    "formlabs_form3": "no",
+    "dws_xfab": "no",
     "solidscape_s300": "yes",
     "mjp_2500w": "yes",
-    "asiga_max2_62": "yes",
-    "b9_core_xl": "yes",
+    "asiga_max2_62": "no",
+    "b9_core_xl": "no",
     "flashforge_wj530": "yes"
    },
    "casters": {
@@ -168,41 +168,41 @@
   "castable": true,
   "failing": [],
   "notes": [
-   "casting: flow: 3 masses need their own feeder (0 severe)"
+   "casting: flow: 55 masses need their own feeder (0 severe); 1248 abrupt thick-to-thin steps"
   ],
-  "one_earring_cast_g": 13.459,
+  "one_earring_cast_g": 13.397,
   "weight": {
-   "cast_g": 13.459,
+   "cast_g": 13.397,
    "stones_g": 0.0,
-   "total_g": 13.459,
-   "polished_g": 13.156,
+   "total_g": 13.397,
+   "polished_g": 13.096,
    "polished_g_range": [
-    13.055,
-    13.257
+    12.995,
+    13.196
    ],
    "melt_g": [
-    26.918,
-    29.61
+    26.794,
+    29.473
    ]
   },
   "proof": {
    "circles": 20,
    "links_as_read_on_the_photo": 28,
    "cast_bodies": 17,
-   "smallest_gap_mm": 0.324,
+   "smallest_gap_mm": 0.323,
    "smallest_gap_to_clip_mm": 1.0
   },
   "machines": {
    "printers": {
-    "asiga_max_x27": "yes",
-    "asiga_pro4k": "yes",
-    "formlabs_form4": "yes",
-    "formlabs_form3": "yes",
-    "dws_xfab": "yes",
+    "asiga_max_x27": "no",
+    "asiga_pro4k": "no",
+    "formlabs_form4": "no",
+    "formlabs_form3": "no",
+    "dws_xfab": "no",
     "solidscape_s300": "yes",
     "mjp_2500w": "yes",
-    "asiga_max2_62": "yes",
-    "b9_core_xl": "yes",
+    "asiga_max2_62": "no",
+    "b9_core_xl": "no",
     "flashforge_wj530": "yes"
    },
    "casters": {
@@ -226,17 +226,19 @@
   "polished_g": "estimate: cast less 1.5-3 % lost in filing and polishing (casting_rules.csv cast.finish.loss_polish, low confidence)",
   "melt_g": "estimate: piece plus sprue and button of 1.0-1.2 x its weight, which return to stock (vs_designer_files.csv vs.tree_volume, low confidence)"
  },
+ "signed_on_base": "16b36da",
  "scale": "decided, not given: total height about 61 mm",
  "bought_parts_not_weighed": "omega clip and post",
- "seconds": 3097,
- "peak_memory_gb": 7.62,
+ "seconds": 3794,
+ "peak_memory_gb": 8.28,
  "judged": {
-  "round": 3,
+  "round": 4,
   "same_piece": false,
-  "worst_difference": "The rope texture: the photo shows a crisp cord with deep, dark, separate slanted grooves; the model's grooves are shallow and wash out, reading as softly ribbed polished wire.",
+  "judges_saying_same": "1 of 3",
+  "worst_difference": "The top ring lining: the photo has a broad polished liner running down both sides into the clip walls; the model has a short thin crescent.",
   "next": [
-   "Top ring lining reads as a thin detached strip, not a broad polished band; clip bars are thin and pale.",
-   "Left earring centre pair does not nest as tightly as in the photo."
+   "Rope is coarser, sharper and more regular than the photo's soft fine twist, and depends on blackening.",
+   "Clip bars thin and pale; the central circles crowd less than in the photo."
   ],
   "by": "by hand, not the product's judge"
  }

@@ -1,10 +1,10 @@
 # CB18: pair of chandelier earrings of interlocking rope-textured circles (hand-built from one photo)
-- Counted on the photo: 20 circles in each earring, 28 links, 3 soldered touches; an omega clip with post behind.
-- Decided, not seen: total height about 61 mm (no size is given), shape of the clip bridge, the back, how far circles tilt or bend.
-- Cast: 17 bodies per earring, 34 for the pair, 18k yellow, interlocked: cast them linked, or cut, link and laser-close.
-- Bought: post and omega clip with two curved, tapering arms, 3DM only; the arms are drawn after the photo, so match a real clip to them.
-- Proof: links as read on the photo; every circle hangs from the top one; smallest gap about 0.32 mm. Printers: Form 3 says no to the standard left one.
-- ONE earring as cast (volume x density, not weighed, no clip): standard 16.1 g, lightweight (wire backs flat) 13.5 g; very heavy for an ear.
-- At the bench: 3 to 6 feeders per earring; polish only the top circle's inner band bright; keep polish out of the coils, about 0.15 mm deep.
-- Judged, round 3 (by hand): not the same piece, narrowly; rope grooves too shallow, lining and clip bars too thin. Rope grooves are open V cuts: steeper round coils looked closer to the photo but left crevices no resin printer resolves.
-- Rebuild: `python agent/pieces/CB18/build.py <photo> <out>` (local, not in git); the sheet uses lamps, contrast and gold set to the photo.
+- Counted on the photo: 20 circles in each earring, 28 links, 3 soldered touches; an omega clip with post behind. Proof: linked as read, every circle hangs from the top one, smallest gap about 0.32 mm.
+- Decided, not seen: total height about 61 mm (no size is given), clip bridge, wire backs filed flat, how far circles tilt or bend, and that the grooves are blackened (on the photo it may be only shadow).
+- Cast: 17 bodies per earring, 34 for the pair, 18k yellow gold, interlocked: cast them linked, or cut, link and laser-close. Post and omega clip are bought, 3DM only, drawn after the photo: match a real clip to them.
+- ONE earring as cast (volume x density, not weighed, no clip): standard 14.9 g, lightweight (backs filed flatter) 13.4 g; still very heavy for an ear.
+- Printers: only the wax printers in the table say yes (Solidscape S300, ProJet MJP 2500W, Flashforge WaxJet 530); all seven resin printers say no, the groove bottoms are too narrow for them. All ten casting machines say yes, but the table does not test grooves for them: cast one circle first, thin investment between the coils can break off.
+- At the bench: grooves are about 0.21 mm deep and polishing takes 0.1 to 0.15 mm, so they survive only a light finish. Soft brush or short, fine barrel finish; no felt or hard wheel, no cutting compound, no long tumbling on the rope. Mirror-polish only the band inside the top circle.
+- After casting: blacken the groove bottoms, rub the coils bright. 18k gold hardly blackens in the solution used for silver, so the workshop must choose its own way; the sheet also shows the pair as cast, not blackened.
+- Judged, round 4 (by hand): 1 of 3 say same piece; the others: top ring lining too thin and short, rope too sharp. Lightweight casts harder: many small feeders and thick-to-thin steps are noted, none severe.
+- Rebuild: `python agent/pieces/CB18/build.py <photo> <out>` (local, not in git).
