@@ -66,13 +66,13 @@ def _cs(P: np.ndarray) -> m3d.CrossSection:
     return m3d.CrossSection([np.asarray(P, float).tolist()], m3d.FillRule.EvenOdd)
 
 
-def _offset(cs: m3d.CrossSection, by: float) -> m3d.CrossSection:
-    return cs.offset(by, m3d.JoinType.Round, 2.0, PD.segments(abs(by)))
+def _offset(cs: m3d.CrossSection, by: float, n: int | None = None) -> m3d.CrossSection:
+    return cs.offset(by, m3d.JoinType.Round, 2.0, n or PD.segments(abs(by)))
 
 
-def _open(cs: m3d.CrossSection, r: float) -> m3d.CrossSection:
+def _open(cs: m3d.CrossSection, r: float, n: int | None = None) -> m3d.CrossSection:
     """Round convex corners to radius r and drop what is narrower than 2 r."""
-    return _offset(_offset(cs, -r), r)
+    return _offset(_offset(cs, -r, n), r, n)
 
 
 def _close(cs: m3d.CrossSection, r: float) -> m3d.CrossSection:
@@ -98,6 +98,13 @@ def _stroke(lines: list, width: float) -> m3d.CrossSection:
     for poly in getattr(merged, "geoms", [merged]):
         rings += [np.asarray(r.coords)[:-1].tolist() for r in (poly.exterior, *poly.interiors)]
     return m3d.CrossSection(rings, m3d.FillRule.EvenOdd)
+
+
+def _turned_segments(r: float) -> int:
+    """Facets round a turned part of radius r, each under the printer's detail edge: beside its long narrow facets
+    the gate reads the radius small (fine detail), so the chord and angle bounds alone leave them too wide."""
+    n = max(PD.segments(r), math.ceil(2 * math.pi * r / PD.DETAIL_EDGE_MM))
+    return n + (-n) % 4
 
 
 def _circle(r: float, c=(0.0, 0.0), n: int = 180) -> np.ndarray:
@@ -330,7 +337,9 @@ def _build_key(size: float, t: float, *, rosette: int = 8):
     rim = max(WALL_MIN, 0.04 * size)
     front = t / 2 - 0.1                    # lattice front, just behind the rim's
     R, ri = head / 2, head / 2 - rim
-    profile = _open(_cs(np.array([(ri, -t / 2), (R, -t / 2), (R, t / 2), (ri, t / 2)])), 0.3)
+    # the key's roundings at the 5 deg bound: coarser arcs end on wide flats, which then turn over it
+    fine = int(360 / PD.ANGLE_DEG)
+    profile = _open(_cs(np.array([(ri, -t / 2), (R, -t / 2), (R, t / 2), (ri, t / 2)])), 0.3, fine)
     bow = m3d.Manifold.revolve(profile, PD.segments(R))
 
     a = math.pi / 2 + np.arange(2 * rosette) * math.pi / rosette
@@ -339,7 +348,7 @@ def _build_key(size: float, t: float, *, rosette: int = 8):
     boss = max(0.9, 0.3 * ri)
     spokes = [[(0, 0), tuple(p)] for p in star[1::2]]
     bars = _stroke(spokes + [_closed_line(star)], DETAIL_MIN) + _cs(_circle(boss))
-    holes = _open(_cs(_circle(ri)) - bars, 0.25)
+    holes = _open(_cs(_circle(ri)) - bars, 0.25, fine)
     lattice = _extrude(_cs(_circle(ri + rim / 2)) - holes, front - LATTICE_DEPTH_MIN, front)
     face = front + 0.35
     parts = [bow, lattice, _extrude(_cs(_circle(boss - 0.06)), front - 0.2, face)]
@@ -357,11 +366,11 @@ def _build_key(size: float, t: float, *, rosette: int = 8):
               (collar, end - ridge - 0.4), (collar, end - 0.4), (shaft * 0.8, end)]
     start = -math.acos(0.8 / 1.05)
     ball = 1.05 * shaft
-    steps = math.ceil((0.5 * math.pi - start) / (2 * math.pi / PD.segments(ball)))  # the finial's arc, as fine as a circle
+    steps = math.ceil((0.5 * math.pi - start) / (2 * math.pi / _turned_segments(ball)))  # the finial's arc
     turned += [(ball * math.cos(q), end + 0.68 * shaft + ball * math.sin(q))
                for q in np.linspace(start, 0.5 * math.pi, steps + 1)[1:]]
     turned[-1] = (0.0, turned[-1][1])
-    stem = m3d.Manifold.revolve(_cs(np.array(turned)), PD.segments(collar)).rotate([90, 0, 0])
+    stem = m3d.Manifold.revolve(_cs(np.array(turned)), _turned_segments(collar)).rotate([90, 0, 0])
 
     bw, bh = max(3.0, 0.17 * size), max(3.0, 0.17 * size)
     bt = max(1.0, 0.045 * size)
@@ -369,7 +378,7 @@ def _build_key(size: float, t: float, *, rosette: int = 8):
     x0, x1 = shaft * 0.3, shaft + bw
     notch = _cs(np.array([(x1 - 0.42 * bw, low + 0.34 * bh), (x1 + 1, low + 0.34 * bh), (x1 + 1, low + 0.66 * bh),
                           (x1 - 0.42 * bw, low + 0.66 * bh)]))
-    plate = _open(_cs(np.array([(x0, low), (x1, low), (x1, low + bh), (x0, low + bh)])) - notch, 0.25)
+    plate = _open(_cs(np.array([(x0, low), (x1, low), (x1, low + bh), (x0, low + bh)])) - notch, 0.25, fine)
     bit = _extrude(plate, -bt / 2, bt / 2)
     cx = shaft + 0.22 * bw
     chevron = _stroke([[(cx, low + 0.2 * bh), (cx + 0.2 * bw, low + 0.5 * bh), (cx, low + 0.8 * bh)]], 0.45)
