@@ -17,6 +17,8 @@ import yaml
 import castability
 import printers
 
+from . import cuts
+
 CASTING_YAML = printers.PROFILES_YAML.with_name('casting_machines.yaml')
 SEEDS = 3                    # samplings of the skin that a crevice is looked for in
 BORDERLINE = 0.5             # `too_fine` also names crevices of this share of the smallest patch that counts: the next mesh
@@ -28,7 +30,9 @@ GAP_REACH_MM = 1.0           # gaps wider than twice this are not looked for: ev
 FACING = {'gap': -0.8, 'detail': -0.5}   # cosine between the two walls: parallel slots; steep grooves too
 ROD_CLASSES, WALL_CLASSES = (0, 3), (1, 2, 4)   # castability.classify_regions: wire, prong / plate, structural, shank
 SPOT_AREA_MM2 = 0.05         # a thin spot this small (a short pin, a prong tip) is reported as a risk, not a refusal
-OPEN_GROOVES = 'engraved lines with walls open wider than 60 degrees are not measured'
+ROWS = 400_000               # samples measured at a time (`_by_rows`)
+OPEN_GROOVES = 'engraved lines with walls open wider than 60 degrees are not measured'       # `measure` alone: no mesh
+ROUND_GROOVES = 'engraved lines with a round floor, open wider than 60 degrees, are not measured'
 
 
 # ---------------------------------------------------------------------------------------------------- measuring
@@ -59,37 +63,52 @@ def _thinnest(F, graph, mask, value, min_area=castability.MIN_PATCH_AREA) -> dic
     return found
 
 
+def _by_rows(count: int, step) -> tuple:
+    """step(rows) -> arrays, over ROWS samples at a time and joined: eight neighbours of three million samples at once are
+    several GB."""
+    parts = [step(slice(a, a + ROWS)) for a in range(0, count, ROWS)]
+    return tuple(np.concatenate(column) for column in zip(*parts))
+
+
 def _through(F) -> np.ndarray:
     """Per sample: does a wall of its thickness stand behind it, with a face across that looks the other way? The
     flank of a raised V or a filleted ridge has none: its section widens into the metal below, so it is not a wall."""
     P, N, T, tree = F['P'], F['N'], F['T'], F['tree']
-    opposite = P - N * T[:, None]
-    _, near = tree.query(opposite, k=8, workers=-1)
-    near = np.minimum(near, len(P) - 1)
-    offset = P[near] - opposite[:, None, :]
-    off_plane = np.abs(np.einsum('ikj,ikj->ik', offset, N[near]))
-    close = np.linalg.norm(offset, axis=2) <= T[:, None]
-    facing = np.einsum('ikj,ij->ik', N[near], N) < FACING['detail'] - 0.2
-    return (close & facing & (off_plane <= 0.15 * T[:, None])).any(1)
+
+    def step(rows):
+        opposite = P[rows] - N[rows] * T[rows, None]
+        _, near = tree.query(opposite, k=8, workers=-1)
+        near = np.minimum(near, len(P) - 1)
+        offset = P[near] - opposite[:, None, :]
+        off_plane = np.abs(np.einsum('ikj,ikj->ik', offset, N[near]))
+        close = np.linalg.norm(offset, axis=2) <= T[rows, None]
+        facing = np.einsum('ikj,ij->ik', N[near], N[rows]) < FACING['detail'] - 0.2
+        return ((close & facing & (off_plane <= 0.15 * T[rows, None])).any(1),)
+    return _by_rows(len(P), step)[0]
 
 
 def _outside_widths(F) -> tuple[np.ndarray, np.ndarray]:
     """Per sample: the width of the empty space in front of it, and the cosine between it and the wall across."""
     P, N, tree = F['P'], F['N'], F['tree']
-    radius, centre = castability.shrinking_ball(P, -N, tree, GAP_REACH_MM)
-    _, near = tree.query(centre, k=8, workers=-1)
-    near = np.minimum(near, len(P) - 1)
-    off = np.linalg.norm(P[near] - centre[:, None, :], axis=2)
-    across = np.einsum('ikj,ij->ik', N[near], N)
-    touching = (off <= radius[:, None] * 1.15) & (near != np.arange(len(P))[:, None])
-    across = np.where(touching, across, 1.0)
-    pick = across.argmin(1)
-    row = np.arange(len(P))
-    # the ball overshoots a narrow slot by s^2 / gap when the sample across sits s to the side; the height of that
-    # sample above this wall does not
-    height = np.einsum('ij,ij->i', P[near[row, pick]] - P, N)
-    width = np.where((height > 0) & (across[row, pick] < 1.0), np.minimum(height, 2 * radius), 2 * radius)
-    return width, across[row, pick]
+    radii, centres = castability.shrinking_ball(P, -N, tree, GAP_REACH_MM)
+
+    def step(rows):
+        radius, centre = radii[rows], centres[rows]
+        own = np.arange(len(P))[rows]
+        _, near = tree.query(centre, k=8, workers=-1)
+        near = np.minimum(near, len(P) - 1)
+        off = np.linalg.norm(P[near] - centre[:, None, :], axis=2)
+        across = np.einsum('ikj,ij->ik', N[near], N[rows])
+        touching = (off <= radius[:, None] * 1.15) & (near != own[:, None])
+        across = np.where(touching, across, 1.0)
+        pick = across.argmin(1)
+        row = np.arange(len(own))
+        # the ball overshoots a narrow slot by s^2 / gap when the sample across sits s to the side; the height of that
+        # sample above this wall does not
+        height = np.einsum('ij,ij->i', P[near[row, pick]] - P[rows], N[rows])
+        width = np.where((height > 0) & (across[row, pick] < 1.0), np.minimum(height, 2 * radius), 2 * radius)
+        return width, across[row, pick]
+    return _by_rows(len(P), step)
 
 
 def _grooves(F, graph, width, mask, min_area=castability.MIN_PATCH_AREA) -> list[dict]:
@@ -128,7 +147,8 @@ def _all_grooves(metal, order, first=None, min_area=castability.MIN_PATCH_AREA) 
 def too_fine(metal, order, limit_mm: float) -> list[dict]:
     """All grooves and crevices narrower than limit_mm at once, narrowest first: [{mm, at}]. A sign-off names only the
     narrowest and takes minutes; this takes one. limit_mm: twice the pixel of the printer that says no (its 'why' gives
-    the figure). Most are chance crevices between a bead, a seat and a wall: close or widen them, then ask again."""
+    the figure). Most are chance crevices between a bead, a seat and a wall: close or widen them, then ask again. Open V
+    cuts are left out (`cuts.find` lists them): `crevices.close` fills what is named here, and must not fill an engraving."""
     found = _all_grooves(metal, order, min_area=BORDERLINE * castability.MIN_PATCH_AREA)
     return [g for g in found if g['mm'] < limit_mm]
 
@@ -173,6 +193,28 @@ def _spot_risk(measures: dict, limit: float | None) -> list:
     return [f"a small spot {spot['mm']:.2f} mm at {spot['at']} is under {limit:g} mm: a short pin, a tip or a sharp edge"]
 
 
+def _cut_said(cut: dict) -> str:
+    return (f"{cut['mm']:.2f} mm wide at half its depth ({cut['surface_mm']:.2f} mm at the surface, {cut['open_deg']} degrees "
+            f"open) at {cut['at']}")
+
+
+def _judge_cuts(measures: dict, limit: tuple | None) -> tuple[list, list]:
+    """(why, unknown) for the open engraved cuts. limit: the machine's smallest detail (mm, basis), None where no maker
+    states one: a line narrower than that at half its depth closes over the deeper half (bench.cuts)."""
+    if 'cut' not in measures:
+        return [], [OPEN_GROOVES]
+    why, unknown, cut = [], [ROUND_GROOVES], measures['cut']
+    if limit is None:
+        return why, unknown + (['no maker figure for the smallest detail'] if cut and not measures['detail'] else [])
+    if cut and cut['mm'] < limit[0] - TOLERANCE_MM:
+        why.append(f'V cut {_cut_said(cut)} is under {limit[0]:g} mm ({limit[1]})')
+    narrow = [c for c in measures['unmeasured_cuts'] if c['mm'] < limit[0] - TOLERANCE_MM]
+    if narrow:
+        unknown.append(f'{len(narrow)} narrow mark(s) too open or too round for a V cut, not judged: the narrowest '
+                       f'{_cut_said(narrow[0])}')
+    return why, unknown
+
+
 def printer_limits(profile: dict) -> dict:
     """{quantity: (mm, basis)} for one machine: the maker's figures, and for pixel machines the 2 x pixel rule."""
     limits = {q: (float(v['mm']), v['basis']) for q, v in (profile.get('minimums') or {}).items()}
@@ -187,7 +229,7 @@ def printer_limits(profile: dict) -> dict:
 def judge_printer(measures: dict, profile: dict, section: dict) -> dict:
     """section: judge_section for the machine's pattern. A machine that prints it says `yes`, and still names what may
     not cast from that pattern."""
-    why, unknown = [], [OPEN_GROOVES]
+    why, unknown = [], []
     size, room = sorted(measures['size_mm']), sorted(profile['build_mm'])
     if any(s > r for s, r in zip(size, room)):
         why.append(f"size {measures['size_mm']} mm does not fit the build volume {profile['build_mm']} mm")
@@ -200,6 +242,8 @@ def judge_printer(measures: dict, profile: dict, section: dict) -> dict:
             unknown.append(f'no maker figure for the smallest {q}')
         elif found['mm'] < limits[q][0] - TOLERANCE_MM:
             why.append(_short(q, found, *limits[q]))
+    for told, more in zip((why, unknown), _judge_cuts(measures, limits.get('detail'))):
+        told += more
     risks = _spot_risk(measures, limits.get('wire', (None,))[0])
     risks += [f'casting: {r}' for r in section['why'] + section['risks']]
     return {'answer': 'no' if why else 'yes', 'why': why, 'risks': risks, 'unknown': unknown}
@@ -267,6 +311,10 @@ def table(metal, order, field=None) -> dict:
                 'casters': {n: dict(refused) for n in casters}}
     measures = measure(field)
     measures['detail'] = next(iter(_all_grooves(metal, order, field)), None)
+    found, unmeasured = cuts.find(metal)
+    coarsest = max(limit['detail'][0] for p in machines.values() if 'detail' in (limit := printer_limits(p)))
+    measures['cut'] = next(iter(found), None)
+    measures['unmeasured_cuts'] = [c for c in unmeasured if c['mm'] < coarsest]
     sections = {p: judge_section(measures, p, data) for p in data['process_floor']}
     return {'measures': measures,
             'printers': {n: judge_printer(measures, p, sections[p['pattern']]) for n, p in machines.items()},

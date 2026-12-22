@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
+import numba as nb
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -35,6 +36,7 @@ CLICK_MM = 0.1               # how well a click lands on an edge: clicks this fa
 CLICK_COST = 0.01
 MIN_HOLE = 0.002             # share of the picture: less background than this is no finger hole
 EDGE_SHARE = 0.01            # of the picture: the rim of a hole that a click's error can reach
+REFINE_LENSES = (.4, 1.0, 2.2)       # times the lens distance that `refine` was given
 START_BAND = (2.0, 1.3)      # mm, width and thickness that the search starts from
 
 
@@ -427,33 +429,54 @@ def band_over(photo, cam: Camera, bore_mm: float) -> Image.Image:
 
 # ---------------------------------------------------------------- a camera corrected on the build itself
 
+@nb.njit(cache=False)
+def _shadow(tri, height: int, width: int):
+    """The pixels that the triangles (px) cover, their edges included."""
+    out = np.zeros((height, width), np.bool_)
+    for t in range(len(tri)):
+        (ax, ay), (bx, by), (cx, cy) = tri[t]
+        area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay)
+        if not np.isfinite(area) or area == 0.0:
+            continue
+        x0, x1 = max(0, int(np.ceil(min(ax, bx, cx)))), min(width - 1, int(np.floor(max(ax, bx, cx))))
+        for y in range(max(0, int(np.ceil(min(ay, by, cy)))), min(height - 1, int(np.floor(max(ay, by, cy)))) + 1):
+            for x in range(x0, x1 + 1):
+                if out[y, x]:
+                    continue
+                u = ((bx - x) * (cy - y) - (cx - x) * (by - y)) / area
+                v = ((cx - x) * (ay - y) - (ax - x) * (cy - y)) / area
+                out[y, x] = u >= 0 and v >= 0 and u + v <= 1
+    return out
+
+
 def refine(cam: Camera, mask: np.ndarray, mesh, width: int = 650) -> Camera:
     """The camera that lays the BUILD's outline best on the photo's: for a piece whose band alone does not fix it (split,
-    crossed or covered bands). Turns, shifts and rescales `cam` a little. Trace points are read through the camera, so
+    crossed or covered bands). Turns, shifts and rescales `cam` a little and moves the lens nearer or farther: a head drawn
+    from too far away looks 14 % too small on its band (ring021). Trace points are read through the camera, so
     build again with the result and look again. mesh: a coarse or simplified build (its faces are all drawn)."""
     from scipy.optimize import minimize
     from scipy.spatial.transform import Rotation
-    k = width / cam.width
-    want = np.asarray(Image.fromarray(np.asarray(mask, bool)).resize((width, round(cam.height * k))))
 
     def moved(q) -> Camera:
         rot = Rotation.from_rotvec(q[:3]).as_matrix() @ cam.rot
-        return Camera(rot, cam.dist, cam.focal * float(np.exp(q[3])), cam.cx + q[4], cam.cy + q[5], cam.width, cam.height)
+        lens = float(np.exp(q[6]))
+        return Camera(rot, cam.dist * lens, cam.focal * lens * float(np.exp(q[3])), cam.cx + q[4], cam.cy + q[5], cam.width,
+                      cam.height)
 
-    def miss(q) -> float:
-        u = moved(q).project(mesh.vertices)[0] * k
-        im = Image.new('1', want.shape[::-1])
-        draw = ImageDraw.Draw(im)
-        for tri in u[mesh.faces]:
-            draw.polygon([tuple(v) for v in tri], fill=1)
-        have = np.asarray(im)
-        return 1.0 - (have & want).sum() / max((have | want).sum(), 1)
+    def search(q, step, width: int) -> tuple[float, np.ndarray]:
+        k = width / cam.width
+        want = np.asarray(Image.fromarray(np.asarray(mask, bool)).resize((width, round(cam.height * k))))
 
-    q = np.zeros(6)
-    for step in ((.03, .03, .03, .02, 20, 20), (.01, .01, .01, .007, 6, 6)):
-        q = minimize(miss, q, method='Nelder-Mead',
-                     options={'initial_simplex': np.vstack([q, q + np.diag(step)]), 'maxiter': 600,
-                              'xatol': 1e-4, 'fatol': 1e-5}).x
+        def miss(q) -> float:
+            have = _shadow((moved(q).project(mesh.vertices)[0] * k)[mesh.faces], *want.shape)
+            return 1.0 - (have & want).sum() / max((have | want).sum(), 1)
+        got = minimize(miss, q, method='Nelder-Mead', options={'initial_simplex': np.vstack([q, q + np.diag(step)]),
+                                                              'maxiter': 600, 'xatol': 1e-4, 'fatol': 1e-5})
+        return float(got.fun), got.x
+
+    # the lens is started at several distances: from one, the search trades it against the scale and stays where it is
+    rough = [search(np.r_[np.zeros(6), np.log(lens)], (.03, .03, .03, .02, 20, 20, .1), width // 2) for lens in REFINE_LENSES]
+    miss, q = search(min(rough, key=lambda r: r[0])[1], (.01, .01, .01, .007, 6, 6, .1), width)
     out = moved(q)
-    return Camera(out.rot, out.dist, out.focal, out.cx, out.cy, out.width, out.height, round(1 - float(miss(q)), 4),
+    return Camera(out.rot, out.dist, out.focal, out.cx, out.cy, out.width, out.height, round(1 - miss, 4),
                   dict(cam.band))

@@ -792,7 +792,12 @@ def _recess_floors(motif: Motif, lv: Level, deep: float) -> list[str]:
     inner = [Polygon(q.outline).buffer((q.height - lv.height) * WALL_LEAN) for q in motif.levels
              if q is not lv and q.height > lv.height and Polygon(lv.outline).covers(Polygon(q.outline))]
     outer = Polygon(lv.outline).buffer(-deep * WALL_LEAN)
-    gaps = [q.distance(outer.exterior) for q in inner] or [2 * shapely.length(shapely.maximum_inscribed_circle(outer, .02))]
+    if outer.is_empty or len(shapely.get_parts(outer)) > 1:        # the walls meet: nowhere left of its floor, or a pinch
+        gaps = [0.0]
+    elif inner:
+        gaps = [q.distance(outer.boundary) for q in inner]
+    else:
+        gaps = [2 * shapely.length(shapely.maximum_inscribed_circle(outer, .02))]
     out = []
     if min(gaps) < max(deep * MAX_ASPECT, GAP_MIN) - 1e-6:
         out.append(f'{lv.name}: {min(gaps):.2f} mm wide on its floor and {deep:.2f} mm deep: wider than deep, and '

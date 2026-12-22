@@ -33,6 +33,7 @@ import detail_metrics
 import factory_notes
 import gem_weight
 import printers
+import rays
 
 # Gold metals, the default metal and export/hallmark policy come from the gold-production knowledge base
 # (founder rule #38: always gold, mostly 18/21/22k, rarely 14k).
@@ -216,26 +217,18 @@ def _manifold(mesh):
                                                tri_verts=np.asarray(mesh.faces, np.uint32)))
 
 
-RAY_FACES = 12_000_000    # rays x faces in one go: session peaks of 7 GB on dense sculpted pieces came down to about 3
+RAY_FACES = 12_000_000    # rays x faces in one go where the mesh is no solid: 3,000 at once on 500k faces took 64 GB (CB01)
 
 
 def min_wall_estimate(mesh, samples=3000, seed=0):
     """Wall thickness between opposing walls, in mm: inward rays from area-weighted surface samples, kept only
     when the hit face faces back (normals within ~45° of anti-parallel), so rays that cross a fillet or run into
-    an adjacent face at a concave corner do not count. Returns the 1st percentile (a robust minimum).
-    Rays go in chunks: trimesh's ray-triangle candidates grow with rays × faces, and 3000 rays at once on a
-    500k-face AI mesh took a 64 GB runner down (launch gate, CB01)."""
+    an adjacent face at a concave corner do not count. Returns the 1st percentile (a robust minimum)."""
     pts, fi = trimesh.sample.sample_surface(mesh, samples, seed=seed)
     n = mesh.face_normals[fi]
-    o = pts - n * 1e-4
-    out = []
-    chunk = int(np.clip(RAY_FACES // max(len(mesh.faces), 1), 8, 100))
-    for i in range(0, len(o), chunk):
-        loc, ri, ti = mesh.ray.intersects_location(o[i:i + chunk], -n[i:i + chunk], multiple_hits=False)
-        keep = np.einsum('ij,ij->i', mesh.face_normals[ti], n[i:i + chunk][ri]) < -0.7
-        out.append(np.linalg.norm(loc - o[i:i + chunk][ri], axis=1)[keep])
-    t = np.concatenate(out) if out else np.zeros(0)
-    return float(np.percentile(t, 1)) if len(t) else None
+    wall, facing = rays.first_hit(mesh, pts - n * 1e-4, -n, chunk=int(np.clip(RAY_FACES // max(len(mesh.faces), 1), 8, 100)))
+    wall = wall[np.einsum('ij,ij->i', facing, n) < -0.7]
+    return float(np.percentile(wall, 1)) if len(wall) else None
 
 
 PINCH_ROD_R = 0.12  # mm: a rod this thick fuses two sheets that meet along a bare edge

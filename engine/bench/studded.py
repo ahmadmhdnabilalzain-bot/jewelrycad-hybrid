@@ -51,9 +51,9 @@ class StuddedBand:
     radius the underside is scooped to at the middle (the finger hole's: not scooped). middle: the band's middle on Y.
     tip_on_middle: whether a pyramid of the first row stands on the middle line; every next row alternates.
     at_finger: (degrees, share) pairs: the width at the finger hole as a share of the outer one; under 1 the flanks lean in
-    under the pyramids, as on most heavy rings that must sit well between the fingers (seen from the side: a plain slope
-    between the last pyramids and the inner rim). edge_mm: from the foot of the section along its skin, no pyramid before
-    the first, a whole one after the second."""
+    and the pyramids follow them, as on most heavy rings that must sit well between the fingers. edge_mm: from the foot of
+    the section along its skin, no pyramid before the first, a whole one after the second: (-.3, .3) carries them to the
+    finger's edge, the default leaves a plain rim."""
     bore_mm: float
     rows: tuple
     half_width: tuple
@@ -107,21 +107,20 @@ class StuddedBand:
         deg = np.degrees(np.arctan2(np.abs(p[..., 0]), p[..., 2]))
         foot = self.bore_mm / 2 - UNDER_BORE
         w, high = np.interp(deg, *zip(*self.half_width)), self._crest(deg) - foot
-        ey, er = np.abs(d) / w, np.maximum(r - foot, 0) / high
+        bore = self.bore_mm / 2
+        share = np.interp(deg, *zip(*self.at_finger))
+        leaned = share + (1 - share) * np.clip((r - bore) / FLARE_MM, 0, 1)          # the section's width at this radius
+        ey, er = np.abs(d) / (w * leaned), np.maximum(r - foot, 0) / high
         rho = (ey ** ROUND + er ** ROUND) ** (1 / ROUND)
         angle = np.arctan2(ey ** (ROUND / 2), er ** (ROUND / 2))
         along, full = self._arc(angle, w, high), self._arc(np.full_like(angle, np.pi / 2), w, high)
         edge = np.clip((full - along - self.edge_mm[0]) / (self.edge_mm[1] - self.edge_mm[0]), 0, 1)
         rise = self._row('height', deg) * edge * edge * (3 - 2 * edge) * self._pyramid(deg, np.sign(d) * along)
-        slope = np.hypot(ey ** (ROUND - 1) / w, er ** (ROUND - 1) / high) / np.maximum(rho, 1e-3) ** (ROUND - 1)
+        slope = np.hypot(ey ** (ROUND - 1) / (w * leaned), er ** (ROUND - 1) / high) / np.maximum(rho, 1e-3) ** (ROUND - 1)
         out = np.maximum(((rho - 1) / np.maximum(slope, .2) - rise) * SHARP, foot - .35 - r)
-        bore = self.bore_mm / 2
-        foot_w = w * np.interp(deg, *zip(*self.at_finger))
-        lean = (w - foot_w) / FLARE_MM
-        out = np.where(lean > 1e-3, _larger(out, (np.abs(d) - foot_w - lean * np.maximum(r - bore, 0)) / np.hypot(1, lean), .15), out)
         if not self.inside:
             return out
-        half = np.maximum(foot_w - RIM_MM, .05)
+        half = np.maximum(w * share - RIM_MM, .05)
         roof = bore + (self._inside(deg) - bore) * (1 - np.clip(np.abs(d) / half, 0, 1) ** 2)
         scoop = np.where(np.abs(d) < half, (roof - r) * .85, -np.hypot(np.abs(d) - half, np.maximum(0, r - bore)))
         return _larger(out, scoop, .10)

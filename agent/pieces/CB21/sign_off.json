@@ -4,16 +4,16 @@
  "notes": [
   "casting: thickness: 2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
   "casting: flow: 3 masses need their own feeder (0 severe)",
-  "stones.count: 378 stones (limit 377 stones; the photo reading, +-75): +1 stones"
+  "stones.count: 441 stones (limit 377 stones; the photo reading, +-75): +64 stones"
  ],
- "grams": 29.047,
+ "grams": 28.624,
  "findings": [],
  "remarks": [],
- "faces": 1542298,
+ "faces": 2247584,
  "size_mm": [
-  66.03,
-  11.17,
-  65.18
+  65.8,
+  10.97,
+  64.94
  ],
  "stone_plan": {
   "stone_type": "cz",
@@ -24,46 +24,10 @@
     "kind": "Cubic zirconia",
     "shape": "round",
     "size_mm": [
-     1.2,
-     1.2
-    ],
-    "count": 351,
-    "setting": "pave",
-    "set": "after casting",
-    "why": [
-     "setter-set by choice"
-    ],
-    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
-    "seat_allowance_mm": 0.0,
-    "heat": "the stone never sees the flask: it is set after casting",
-    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
-   },
-   {
-    "kind": "Cubic zirconia",
-    "shape": "round",
-    "size_mm": [
-     1.4,
-     1.4
-    ],
-    "count": 12,
-    "setting": "pave",
-    "set": "after casting",
-    "why": [
-     "setter-set by choice"
-    ],
-    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
-    "seat_allowance_mm": 0.0,
-    "heat": "the stone never sees the flask: it is set after casting",
-    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
-   },
-   {
-    "kind": "Cubic zirconia",
-    "shape": "round",
-    "size_mm": [
      1.1,
      1.1
     ],
-    "count": 4,
+    "count": 106,
     "setting": "pave",
     "set": "after casting",
     "why": [
@@ -81,7 +45,25 @@
      1.0,
      1.0
     ],
-    "count": 3,
+    "count": 36,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     1.5,
+     1.5
+    ],
+    "count": 1,
     "setting": "pave",
     "set": "after casting",
     "why": [
@@ -99,7 +81,79 @@
      0.9,
      0.9
     ],
-    "count": 6,
+    "count": 28,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     1.3,
+     1.3
+    ],
+    "count": 53,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     1.4,
+     1.4
+    ],
+    "count": 3,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     1.2,
+     1.2
+    ],
+    "count": 205,
+    "setting": "pave",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, or slightly under (PV012, PV-036)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "round",
+    "size_mm": [
+     0.8,
+     0.8
+    ],
+    "count": 7,
     "setting": "pave",
     "set": "after casting",
     "why": [
@@ -114,8 +168,8 @@
     "kind": "Cubic zirconia",
     "shape": "oval",
     "size_mm": [
-     2.2,
-     1.15
+     1.7,
+     1.0
     ],
     "count": 2,
     "setting": "bezel",
@@ -151,32 +205,31 @@
  "machines": {
   "measures": {
    "wall": {
-    "mm": 0.416
+    "mm": 0.621
    },
    "wire": {
-    "mm": 0.434
+    "mm": 0.399
    },
    "gap": {
-    "mm": 0.076
+    "mm": 0.345
    },
    "detail": {
-    "mm": 0.038
+    "mm": 0.266
    },
    "spot": {
-    "mm": 0.232
+    "mm": 0.234
    },
    "size_mm": [
-    66.03,
-    11.17,
-    65.17
+    65.79,
+    10.97,
+    64.93
    ]
   },
   "printers": {
    "asiga_max_x27": {
     "answer": "no",
     "why": [
-     "size [66.03, 11.17, 65.17] mm does not fit the build volume [51.8, 29.2, 75] mm",
-     "detail 0.04 mm is under 0.054 mm (2 x the 27 \u00b5m pixel)"
+     "size [65.79, 10.97, 64.93] mm does not fit the build volume [51.8, 29.2, 75] mm"
     ],
     "risks": [],
     "unknown": [
@@ -184,33 +237,24 @@
     ]
    },
    "asiga_pro4k": {
-    "answer": "no",
-    "why": [
-     "gap 0.08 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)",
-     "detail 0.04 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)"
-    ],
+    "answer": "yes",
+    "why": [],
     "risks": [],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured"
     ]
    },
    "formlabs_form4": {
-    "answer": "no",
-    "why": [
-     "gap 0.08 mm is under 0.1 mm (2 x the 50 \u00b5m pixel)",
-     "detail 0.04 mm is under 0.1 mm (2 x the 50 \u00b5m pixel)"
-    ],
+    "answer": "yes",
+    "why": [],
     "risks": [],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured"
     ]
    },
    "formlabs_form3": {
-    "answer": "no",
-    "why": [
-     "gap 0.08 mm is under 0.17 mm (2 x the 85 \u00b5m pixel)",
-     "detail 0.04 mm is under 0.17 mm (2 x the 85 \u00b5m pixel)"
-    ],
+    "answer": "yes",
+    "why": [],
     "risks": [
      "a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
@@ -230,7 +274,6 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.42 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
      "casting: a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
@@ -245,7 +288,6 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.42 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
      "casting: a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
@@ -257,22 +299,16 @@
     ]
    },
    "asiga_max2_62": {
-    "answer": "no",
-    "why": [
-     "gap 0.08 mm is under 0.124 mm (2 x the 62 \u00b5m pixel)",
-     "detail 0.04 mm is under 0.124 mm (2 x the 62 \u00b5m pixel)"
-    ],
+    "answer": "yes",
+    "why": [],
     "risks": [],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured"
     ]
    },
    "b9_core_xl": {
-    "answer": "no",
-    "why": [
-     "gap 0.08 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)",
-     "detail 0.04 mm is under 0.13 mm (2 x the 65 \u00b5m pixel)"
-    ],
+    "answer": "yes",
+    "why": [],
     "risks": [],
     "unknown": [
      "engraved lines with walls open wider than 60 degrees are not measured"
@@ -282,7 +318,6 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.42 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
      "casting: a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
@@ -304,7 +339,6 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wall 0.42 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
      "a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ]
    }
@@ -314,7 +348,6 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.42 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
      "wax pattern: a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
@@ -327,7 +360,6 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.42 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
      "wax pattern: a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
@@ -340,7 +372,6 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.42 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
      "wax pattern: a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
@@ -353,7 +384,6 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.42 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
      "wax pattern: a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
@@ -367,7 +397,6 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.42 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
      "wax pattern: a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
@@ -380,7 +409,6 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.42 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
      "wax pattern: a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
@@ -394,7 +422,6 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.42 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
      "wax pattern: a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
@@ -407,7 +434,6 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.42 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
      "wax pattern: a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
@@ -420,7 +446,6 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.42 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
      "wax pattern: a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
@@ -433,7 +458,6 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.42 mm: inside the 0.4-0.6 mm range where the fill depends on the thin area",
      "wax pattern: a small spot 0.23 mm is under 0.3 mm: a short pin, a tip or a sharp edge"
     ],
     "unknown": [
@@ -445,22 +469,17 @@
   }
  },
  "weight": {
-  "cast_g": 29.047,
-  "stones_g": 0.809,
-  "total_g": 29.856,
-  "polished_g": 28.393,
+  "cast_g": 28.624,
+  "stones_g": 0.844,
+  "total_g": 29.468,
+  "polished_g": 27.98,
   "polished_g_range": [
-   28.176,
-   28.611
+   27.765,
+   28.195
   ],
   "melt_g": [
-   58.094,
-   63.903
+   57.248,
+   62.973
   ]
- },
- "judged": {
-  "same_piece": false,
-  "worst_difference": "The pave is a coarse, mechanical grid with beads bristling off every edge, so the head looks spiky instead of smooth.",
-  "by": "by hand, not the product's judge"
  }
 }
