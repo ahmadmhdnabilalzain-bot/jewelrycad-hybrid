@@ -1,0 +1,239 @@
+{
+ "standard left": {
+  "castable": true,
+  "failing": [],
+  "notes": [
+   "casting: flow: 2 masses need their own feeder (0 severe)"
+  ],
+  "one_earring_cast_g": 13.968,
+  "weight": {
+   "cast_g": 13.968,
+   "stones_g": 0.0,
+   "total_g": 13.968,
+   "polished_g": 13.654,
+   "polished_g_range": [
+    13.549,
+    13.758
+   ],
+   "melt_g": [
+    27.936,
+    30.73
+   ]
+  },
+  "proof": {
+   "circles": 20,
+   "links_as_read_on_the_photo": 28,
+   "cast_bodies": 17,
+   "smallest_gap_mm": 0.321,
+   "smallest_gap_to_clip_mm": 1.0
+  },
+  "machines": {
+   "printers": {
+    "asiga_max_x27": "yes",
+    "asiga_pro4k": "yes",
+    "formlabs_form4": "yes",
+    "formlabs_form3": "yes",
+    "dws_xfab": "yes",
+    "solidscape_s300": "yes",
+    "mjp_2500w": "yes",
+    "asiga_max2_62": "yes",
+    "b9_core_xl": "yes",
+    "flashforge_wj530": "yes"
+   },
+   "casters": {
+    "indutherm_vc500": "yes",
+    "schultheiss_vpc100": "yes",
+    "topcast_tvc5d": "yes",
+    "galloni_g5": "yes",
+    "yasui_k2": "yes",
+    "italimpianti_fim10": "yes",
+    "neutec_j2r": "yes",
+    "alexmakina_vacuum": "yes",
+    "hasung_vpc": "yes",
+    "superbmelt_dm2": "yes"
+   }
+  }
+ },
+ "standard right": {
+  "castable": true,
+  "failing": [],
+  "notes": [
+   "casting: flow: 3 masses need their own feeder (0 severe)"
+  ],
+  "one_earring_cast_g": 13.969,
+  "weight": {
+   "cast_g": 13.969,
+   "stones_g": 0.0,
+   "total_g": 13.969,
+   "polished_g": 13.655,
+   "polished_g_range": [
+    13.55,
+    13.759
+   ],
+   "melt_g": [
+    27.938,
+    30.732
+   ]
+  },
+  "proof": {
+   "circles": 20,
+   "links_as_read_on_the_photo": 28,
+   "cast_bodies": 17,
+   "smallest_gap_mm": 0.313,
+   "smallest_gap_to_clip_mm": 1.0
+  },
+  "machines": {
+   "printers": {
+    "asiga_max_x27": "yes",
+    "asiga_pro4k": "yes",
+    "formlabs_form4": "yes",
+    "formlabs_form3": "yes",
+    "dws_xfab": "yes",
+    "solidscape_s300": "yes",
+    "mjp_2500w": "yes",
+    "asiga_max2_62": "yes",
+    "b9_core_xl": "yes",
+    "flashforge_wj530": "yes"
+   },
+   "casters": {
+    "indutherm_vc500": "yes",
+    "schultheiss_vpc100": "yes",
+    "topcast_tvc5d": "yes",
+    "galloni_g5": "yes",
+    "yasui_k2": "yes",
+    "italimpianti_fim10": "yes",
+    "neutec_j2r": "yes",
+    "alexmakina_vacuum": "yes",
+    "hasung_vpc": "yes",
+    "superbmelt_dm2": "yes"
+   }
+  }
+ },
+ "lightweight left": {
+  "castable": true,
+  "failing": [],
+  "notes": [
+   "casting: flow: 2 masses need their own feeder (0 severe)"
+  ],
+  "one_earring_cast_g": 11.623,
+  "weight": {
+   "cast_g": 11.623,
+   "stones_g": 0.0,
+   "total_g": 11.623,
+   "polished_g": 11.361,
+   "polished_g_range": [
+    11.274,
+    11.449
+   ],
+   "melt_g": [
+    23.246,
+    25.571
+   ]
+  },
+  "proof": {
+   "circles": 20,
+   "links_as_read_on_the_photo": 28,
+   "cast_bodies": 17,
+   "smallest_gap_mm": 0.321,
+   "smallest_gap_to_clip_mm": 1.0
+  },
+  "machines": {
+   "printers": {
+    "asiga_max_x27": "yes",
+    "asiga_pro4k": "yes",
+    "formlabs_form4": "yes",
+    "formlabs_form3": "yes",
+    "dws_xfab": "yes",
+    "solidscape_s300": "yes",
+    "mjp_2500w": "yes",
+    "asiga_max2_62": "yes",
+    "b9_core_xl": "yes",
+    "flashforge_wj530": "yes"
+   },
+   "casters": {
+    "indutherm_vc500": "yes",
+    "schultheiss_vpc100": "yes",
+    "topcast_tvc5d": "yes",
+    "galloni_g5": "yes",
+    "yasui_k2": "yes",
+    "italimpianti_fim10": "yes",
+    "neutec_j2r": "yes",
+    "alexmakina_vacuum": "yes",
+    "hasung_vpc": "yes",
+    "superbmelt_dm2": "yes"
+   }
+  }
+ },
+ "lightweight right": {
+  "castable": true,
+  "failing": [],
+  "notes": [
+   "casting: flow: 2 masses need their own feeder (0 severe)"
+  ],
+  "one_earring_cast_g": 11.624,
+  "weight": {
+   "cast_g": 11.624,
+   "stones_g": 0.0,
+   "total_g": 11.624,
+   "polished_g": 11.362,
+   "polished_g_range": [
+    11.275,
+    11.45
+   ],
+   "melt_g": [
+    23.248,
+    25.573
+   ]
+  },
+  "proof": {
+   "circles": 20,
+   "links_as_read_on_the_photo": 28,
+   "cast_bodies": 17,
+   "smallest_gap_mm": 0.313,
+   "smallest_gap_to_clip_mm": 1.0
+  },
+  "machines": {
+   "printers": {
+    "asiga_max_x27": "yes",
+    "asiga_pro4k": "yes",
+    "formlabs_form4": "yes",
+    "formlabs_form3": "yes",
+    "dws_xfab": "yes",
+    "solidscape_s300": "yes",
+    "mjp_2500w": "yes",
+    "asiga_max2_62": "yes",
+    "b9_core_xl": "yes",
+    "flashforge_wj530": "yes"
+   },
+   "casters": {
+    "indutherm_vc500": "yes",
+    "schultheiss_vpc100": "yes",
+    "topcast_tvc5d": "yes",
+    "galloni_g5": "yes",
+    "yasui_k2": "yes",
+    "italimpianti_fim10": "yes",
+    "neutec_j2r": "yes",
+    "alexmakina_vacuum": "yes",
+    "hasung_vpc": "yes",
+    "superbmelt_dm2": "yes"
+   }
+  }
+ },
+ "castable": true,
+ "signed_as": "one file per earring and version; the pair is two files",
+ "estimate_sources": {
+  "polished_g": "estimate: cast less 1.5-3 % lost in filing and polishing (casting_rules.csv cast.finish.loss_polish, low confidence)",
+  "melt_g": "estimate: piece plus sprue and button of 1.0-1.2 x its weight, which return to stock (vs_designer_files.csv vs.tree_volume, low confidence)"
+ },
+ "scale": "decided, not given: total height about 61 mm",
+ "bought_parts_not_weighed": "omega clip and post",
+ "seconds": 2101,
+ "peak_memory_gb": 7.61,
+ "judged": {
+  "same_piece": false,
+  "worst_difference": "the rope engraving is a shallow surface hatch on slightly thin wire, not deep crisp coils; straight clip bars second",
+  "by": "by hand, not the product's judge",
+  "round": 2,
+  "earlier": "round 1 was judged the same piece by a less strict reader"
+ }
+}

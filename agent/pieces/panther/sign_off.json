@@ -1,19 +1,16 @@
 {
- "castable": false,
- "failing": [
-  "stones.files: 0.23 mm (limit 0.05 mm; the manifest's stone_placements) at round 1.70 mm (8.81, 3.55, 5.42)"
- ],
+ "castable": true,
+ "failing": [],
  "notes": [
-  "casting: thickness: 2 small thin tips/rims (cosmetic); 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
-  "casting: flow: 4 masses need their own feeder (0 severe); 6 abrupt thick-to-thin steps",
-  "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 4 debris triangles/fragments dropped"
+  "casting: thickness: 5 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
+  "casting: flow: 6 masses need their own feeder (0 severe); 51 abrupt thick-to-thin steps"
  ],
- "grams": 11.868,
- "faces": 435432,
+ "grams": 12.275,
+ "faces": 415826,
  "size_mm": [
   22.28,
-  10.75,
-  26.12
+  10.84,
+  25.79
  ],
  "files": {
   "stl": "panther_ring_US7.04_18R_v1_mm.stl",
@@ -21,10 +18,30 @@
   "pdf": "panther_spec.pdf",
   "manifest": "panther_manifest.json"
  },
+ "casting_process": {
+  "resin": {
+   "answer": "yes",
+   "why": []
+  },
+  "wax": {
+   "answer": "no",
+   "why": [
+    "wall 0.28 mm at [-3.42, 0.86, 9.82] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+    "wire 0.21 mm at [-11.09, 1.88, 7.44] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+   ]
+  }
+ },
  "judged": {
   "by": "by hand, not the product's judge",
   "same_piece": false,
+  "worst_difference": "the face is a narrow faceted wedge with a flat cheek plate, not a broad sculpted panther face",
+  "also": "round bead eye instead of a hooded slit; chest opening much more open; thin toes"
+ },
+ "judged_before": {
+  "by": "by hand, not the product's judge",
+  "same_piece": false,
   "worst_difference": "the head and shoulders are a thin, lumpy, see-through figure, not a solid muscular cat",
-  "also": "ears are round knobs, paws and claws melted, rails beside the stones missing, one colour instead of two"
+  "also": "ears are round knobs, paws and claws melted, rails beside the stones missing, one colour instead of two",
+  "version": "the inflated panther, before the head was built from planes"
  }
 }

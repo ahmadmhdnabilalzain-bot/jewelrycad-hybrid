@@ -1,6 +1,6 @@
-"""bench.pierced: openings that cast, solid places where asked, a bent sheet that stays one watertight body."""
+"""bench.pierced: openings that cast, solid places where asked, a bent sheet that stays one watertight body.
+Run: python engine/test_bench_pierced.py"""
 import numpy as np
-import pytest
 import shapely
 from bench import pierced
 from shapely.geometry import Point, Polygon
@@ -26,10 +26,13 @@ def test_the_same_seed_gives_the_same_sheet():
     assert shapely.equals_exact(a, b, 1e-9).all()
 
 
-@pytest.mark.parametrize('pitch, web', [(1.35, 0.2), (0.6, 0.28)])
-def test_what_cannot_be_cast_is_refused(pitch, web):
-    with pytest.raises(ValueError):
-        pierced.openings(EDGE, pitch, web, rim=0.5)
+def test_what_cannot_be_cast_is_refused():
+    for pitch, web in ((1.35, 0.2), (0.6, 0.28)):
+        try:
+            pierced.openings(EDGE, pitch, web, rim=0.5)
+        except ValueError:
+            continue
+        raise AssertionError(f'pitch {pitch}, web {web} was not refused')
 
 
 def test_the_bent_sheet_is_one_body_with_its_front_on_the_pillow():
@@ -39,6 +42,13 @@ def test_the_bent_sheet_is_one_body_with_its_front_on_the_pillow():
     v = np.asarray(metal.to_mesh().vert_properties)[:, :3]
     under = v[:, 2] - pillow.height(v[:, :2])
     assert np.all((under > -0.5 - 0.02) & (under < 0.02))
-    assert v[:, 2].max() == pytest.approx(1.8, abs=0.02)
-    assert pillow.normal(0, 0) == pytest.approx([0, 0, 1])
+    assert abs(v[:, 2].max() - 1.8) < 0.02
+    assert np.allclose(pillow.normal(0, 0), [0, 0, 1])
     assert pillow.normal(5.0, 0)[0] > 0.2          # the right side faces right
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+    print('ok')

@@ -17,6 +17,7 @@ Format description: analysis/EXPORT_FORMAT.md.
 """
 import json
 import math
+import re
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -73,7 +74,10 @@ CUTS = {'round': (0.56, 0.15, 0.03, 0.431), 'oval': (0.55, 0.14, 0.03, 0.43), 'p
         'princess': (0.70, 0.10, 0.03, 0.60), 'emerald': (0.65, 0.12, 0.03, 0.47),
         'asscher': (0.65, 0.12, 0.03, 0.47), 'radiant': (0.65, 0.12, 0.03, 0.49),
         'baguette': (0.65, 0.10, 0.03, 0.45), 'heart': (0.55, 0.14, 0.03, 0.43),
-        'trillion': (0.60, 0.10, 0.03, 0.27)}  # total 0.40 of the width (tr_depth_kd)
+        'trillion': (0.60, 0.10, 0.03, 0.27),  # total 0.40 of the width (tr_depth_kd)
+        # a rhombus: no published range. On a stone 1.56 x as long as wide its flat sides slope as a brilliant's do
+        # (crown 35 deg, pavilion 41 deg): they lie nearer the axis than half the width, so it is cut shallower
+        'lozenge': (0.62, 0.11, 0.03, 0.36)}
 LAYERS = [('Metal', (212, 175, 55)), ('Stones', (185, 225, 255)), ('Findings', (160, 160, 160)),
           ('Reference', (255, 90, 90)), ('Inlays', (20, 20, 20))]
 TRILLION_BOW = 0.10  # a trillion's sides swell by this share of their length
@@ -212,7 +216,10 @@ def _manifold(mesh):
                                                tri_verts=np.asarray(mesh.faces, np.uint32)))
 
 
-def min_wall_estimate(mesh, samples=3000, seed=0, chunk=100):
+RAY_FACES = 12_000_000    # rays x faces in one go: session peaks of 7 GB on dense sculpted pieces came down to about 3
+
+
+def min_wall_estimate(mesh, samples=3000, seed=0):
     """Wall thickness between opposing walls, in mm: inward rays from area-weighted surface samples, kept only
     when the hit face faces back (normals within ~45° of anti-parallel), so rays that cross a fillet or run into
     an adjacent face at a concave corner do not count. Returns the 1st percentile (a robust minimum).
@@ -222,6 +229,7 @@ def min_wall_estimate(mesh, samples=3000, seed=0, chunk=100):
     n = mesh.face_normals[fi]
     o = pts - n * 1e-4
     out = []
+    chunk = int(np.clip(RAY_FACES // max(len(mesh.faces), 1), 8, 100))
     for i in range(0, len(o), chunk):
         loc, ri, ti = mesh.ray.intersects_location(o[i:i + chunk], -n[i:i + chunk], multiple_hits=False)
         keep = np.einsum('ij,ij->i', mesh.face_normals[ti], n[i:i + chunk][ri]) < -0.7
@@ -388,6 +396,10 @@ def _outline(shape, L, W, n=64):
                      (-a + k, -b), (a - k, -b)])
     if shape == 'triangle':  # an inlay cell (a panther's nose), point at +x
         poly = np.array([(a, 0.0), (-a, b), (-a, -b)])
+    if shape == 'lozenge':
+        import seats
+        poly = seats.stone_outline(shape, L, W)
+        n = 4 * max(n // 4, 1)  # the same number of points on each side, so that all four corners are among them
     seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[poly, poly[:1]], axis=0), axis=1))]
     u = np.linspace(0, seg[-1], n, endpoint=False)
     closed = np.r_[poly, poly[:1]]
@@ -404,10 +416,11 @@ def _frame(stone):
 
 
 def cabochon_mesh(stone, n=64, rings=8):
-    """Cabochon: flat base at the girdle plane (position), elliptical dome CABOCHON_DOME × W high."""
+    """Cabochon: flat base at the girdle plane (position), elliptical dome CABOCHON_DOME × W high, or the
+    extra['dome_mm'] a photo shows."""
     L, W = stone.dims
     o = _outline('oval', L, W, n)
-    h = CABOCHON_DOME * W
+    h = stone.extra.get('dome_mm', CABOCHON_DOME * W)
     lv = [np.c_[o, np.zeros(n)]]
     for k in range(1, rings):
         t = k / rings
@@ -888,6 +901,13 @@ def _preview_meshes(mesh, stones, meta):
     return out
 
 
+def _plain(value) -> str:
+    """Text for a PDF paragraph. A paragraph reads markup, and an <img> in it fetches files and addresses: names, notes and
+    stone kinds come from the order and from the agent's sandbox, so nothing but this module's own <b> stays markup."""
+    from xml.sax.saxutils import escape
+    return re.sub(r'&lt;(/?b)&gt;', r'<\1>', escape(str(value)))
+
+
 def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None, crops=()):
     """One-page A4 PDF (fields from engine_defaults.yaml spec_sheet_fields): style, size, karat + stamp, finish,
     units/scale, part list, weights per karat, stone list, dimensions, wall, watertight, hallmark notes, previews, and
@@ -913,7 +933,7 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
     cell = st['Normal'].clone('cell', fontSize=8.5, leading=10)
 
     def table(rows, widths):
-        rows = [[Paragraph(str(v), cell) for v in r] for r in rows]
+        rows = [[Paragraph(_plain(v), cell) for v in r] for r in rows]
         t = Table(rows, colWidths=[w * MM for w in widths], hAlign='LEFT')
         t.setStyle(grid)
         return t
@@ -955,8 +975,8 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
 
     w_img = 43
     imgs = [RLImage(str(p), width=w_img * MM, height=w_img * MM) for p in previews[:4]]
-    caps = [Paragraph(f'<font size=7>{Path(p).stem}</font>', st['Normal']) for p in previews[:4]]
-    story = [Paragraph(f"Factory spec sheet: {meta.get('design', 'design')}", st['Title']),
+    caps = [Paragraph(f'<font size=7>{_plain(Path(p).stem)}</font>', st['Normal']) for p in previews[:4]]
+    story = [Paragraph(f"Factory spec sheet: {_plain(meta.get('design', 'design'))}", st['Title']),
              Paragraph(f"Units mm · finger axis Y · generated {date.today().isoformat()} by jewelrycad-hybrid. "
                        'Files: metal STL (cast), 3DM (metal + gem solids on layers). Stones are not part of the '
                        'cast STL.', st['Normal']),
@@ -976,19 +996,19 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
                   colWidths=[(w_crop + 2) * MM] * len(crops[:3]), hAlign='LEFT')]
     if meta.get('casting'):  # boxed, above the general notes: a standard burnout destroys the stones (CIP-024)
         box = Table([[Paragraph(f'<b>{factory_notes.TITLE}</b>', cell)]]
-                    + [[Paragraph(f'• {x}', cell)] for x in factory_notes.schedule_lines(meta['casting'])],
+                    + [[Paragraph(f'• {_plain(x)}', cell)] for x in factory_notes.schedule_lines(meta['casting'])],
                     colWidths=[180 * MM], hAlign='LEFT')
         box.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 1.2, colors.black), ('TOPPADDING', (0, 0), (-1, -1), 1),
                                  ('BOTTOMPADDING', (0, 0), (-1, -1), 1)]))
         story += [Spacer(1, 3 * MM), box]
     story += [Spacer(1, 3 * MM), Paragraph('<b>Casting and hallmark</b>', st['Normal'])]
-    story += [Paragraph(f'• {n}', cell) for n in spec_notes(meta) + inlay_lines(meta) + list(meta.get('warnings') or ())
+    story += [Paragraph(f'• {_plain(n)}', cell) for n in spec_notes(meta) + inlay_lines(meta) + list(meta.get('warnings') or ())
                                                       + ([f"WARNING: {check['warning']}"] if check['warning'] else [])]
     if meta.get('handwork'):
         story += [Spacer(1, 3 * MM), Paragraph('<b>Finish and handwork after casting</b>', st['Normal'])]
-        story += [Paragraph(f'• {n}', cell) for n in meta['handwork']]
+        story += [Paragraph(f'• {_plain(n)}', cell) for n in meta['handwork']]
     if meta.get('notes'):
-        story += [Spacer(1, 3 * MM), Paragraph(f"Notes: {meta['notes']}", st['Normal'])]
+        story += [Spacer(1, 3 * MM), Paragraph(f"Notes: {_plain(meta['notes'])}", st['Normal'])]
     story += [Spacer(1, 3 * MM), Paragraph(
         '<font size=7>Weights are estimates: metal volume × alloy density (casting loss and sprues not included). '
         'Carats are the trade formulas for the cut at the density of the stone listed (about 10 % either way). Previews are simple renders of the delivered mesh.</font>',
@@ -1085,7 +1105,8 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
                                       'direction': [round(float(v), 4) for v in s.direction],
                                       'x_axis': None if s.x_axis is None else [round(float(v), 4) for v in s.x_axis],
                                       'material': s.material, 'setting': s.setting,
-                                      'cast_in_place': bool(s.extra.get('cast_in_place'))} for s in stones],
+                                      'cast_in_place': bool(s.extra.get('cast_in_place')),
+                                      **({'dome_mm': s.extra['dome_mm']} if 'dome_mm' in s.extra else {})} for s in stones],
                 **({'casting': meta['casting']} if meta.get('casting') else {}),
                 **({'inlays': inlay_table(inlays)} if inlays else {}),
                 'files': {k: (Path(v).name if not isinstance(v, list) else [f'previews/{Path(p).name}' for p in v])

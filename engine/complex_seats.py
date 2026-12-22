@@ -831,9 +831,10 @@ def skin_between(metal, st) -> np.ndarray:
     return out
 
 
-def plate_under(metal, st, n_dir: int = 6) -> np.ndarray:
+def plate_under(metal, st, n_dir: int = 6, reach: float = 4.0) -> np.ndarray:
     """Metal under each seat (#67: plate ≥ 0.40 under every seat): along the seat axis at n_dir points just
-    outside the through-hole, from the seat cone down to the first air; the minimum per stone."""
+    outside the through-hole, from the seat cone down to the first air; the minimum per stone.
+    NaN: no metal there, or metal without an end within `reach`."""
     fr = st.meta["seat_frames"]
     hole = st.meta.get("hole_d") or 0.45 * st.stone_d
     sizes = st.meta.get("sizes") or [st.stone_d] * len(fr)
@@ -845,7 +846,7 @@ def plate_under(metal, st, n_dir: int = 6) -> np.ndarray:
             d.append(-f[:3, 2])
             own.append(i)
     out = np.full(len(fr), np.nan)
-    for k, iv in enumerate(sp.metal_intervals(metal, np.array(o), np.array(d), reach=4.0)):
+    for k, iv in enumerate(sp.metal_intervals(metal, np.array(o), np.array(d), reach=reach)):
         if iv:
             t = iv[0][1] - iv[0][0]
             i = own[k]

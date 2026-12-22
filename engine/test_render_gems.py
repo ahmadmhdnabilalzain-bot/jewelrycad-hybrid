@@ -11,7 +11,8 @@ from cad import heads as H
 from export import CUTS
 
 SIZES = {"round": (6.5, 6.5), "oval": (8, 6), "pear": (9, 6), "marquise": (10, 5), "cushion": (7, 6), "princess": (5.5, 5.5),
-         "radiant": (7, 5.5), "heart": (6, 6), "emerald": (8, 6), "asscher": (6, 6), "baguette": (4, 2), "triangle": (4, 3)}
+         "radiant": (7, 5.5), "heart": (6, 6), "emerald": (8, 6), "asscher": (6, 6), "baguette": (4, 2), "triangle": (4, 3),
+         "lozenge": (7.6, 4.88)}
 # facets besides the girdle: 33 on a brilliant's crown and 24 on its pavilion. A princess or radiant has straight sides,
 # where the upper halves lie in the bezel (crown 17), and on each side three pairs of V's plus one facet per corner (28)
 FACETS = {**dict.fromkeys(("round", "oval", "pear", "marquise", "cushion"), 57), "princess": 45, "radiant": 45}
