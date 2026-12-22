@@ -126,14 +126,15 @@ def _grooves(F, graph, width, mask, min_area=castability.MIN_PATCH_AREA) -> list
     return sorted(out, key=lambda g: g['mm'])
 
 
-def _all_grooves(metal, order, first=None, min_area=castability.MIN_PATCH_AREA) -> list[dict]:
+def _all_grooves(metal, first=None, min_area=castability.MIN_PATCH_AREA) -> list[dict]:
     """`_grooves` over SEEDS samplings of the skin, narrowest first, each place once. A crevice between a bead and a wall
     covers about as much as the smallest patch that counts, so one sampling finds it and the next does not: the same
-    file was a yes and a no on seven printers. first: the thickness field already measured (seed 0)."""
-    found = []
+    file was a yes and a no on seven printers. first: the thickness field already measured (seed 0).
+    The metal is read once and only its skin is sampled: a whole `castability.analyse` for each sampling read a pave ring
+    of 1.6 M faces three times over, and measured walls and flow that nobody asked for."""
+    found, bodies = [], castability.solid_bodies(metal.triangles)
     for seed in range(SEEDS):
-        field = first if seed == 0 and first is not None else castability.analyse(
-            metal.triangles, kind=order.kind, karat=int(order.karat.rstrip('k')), scale=1.0, seed=seed)[1]
+        field = first if seed == 0 and first is not None else castability.skin_samples(bodies, seed=seed)[0]
         width, cosine = _outside_widths(field)
         mask = (width < 2 * GAP_REACH_MM - 1e-6) & (cosine < FACING['detail'])
         found += _grooves(field, castability.sample_graph(field), width, mask, min_area)
@@ -149,7 +150,7 @@ def too_fine(metal, order, limit_mm: float) -> list[dict]:
     narrowest and takes minutes; this takes one. limit_mm: twice the pixel of the printer that says no (its 'why' gives
     the figure). Most are chance crevices between a bead, a seat and a wall: close or widen them, then ask again. Open V
     cuts are left out (`cuts.find` lists them): `crevices.close` fills what is named here, and must not fill an engraving."""
-    found = _all_grooves(metal, order, min_area=BORDERLINE * castability.MIN_PATCH_AREA)
+    found = _all_grooves(metal, min_area=BORDERLINE * castability.MIN_PATCH_AREA)
     return [g for g in found if g['mm'] < limit_mm]
 
 
@@ -310,7 +311,7 @@ def table(metal, order, field=None) -> dict:
                 'casting_process': {p: dict(refused) for p in data['process_floor']},
                 'casters': {n: dict(refused) for n in casters}}
     measures = measure(field)
-    measures['detail'] = next(iter(_all_grooves(metal, order, field)), None)
+    measures['detail'] = next(iter(_all_grooves(metal, field)), None)
     found, unmeasured = cuts.find(metal)
     coarsest = max(limit['detail'][0] for p in machines.values() if 'detail' in (limit := printer_limits(p)))
     measures['cut'] = next(iter(found), None)

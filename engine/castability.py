@@ -193,6 +193,16 @@ def _weld(V, F, tol):
     return V[used], remap[F]
 
 
+def _split(m):
+    """The shells of a trimesh, without the arrays trimesh keeps from finding them: a mesh is part of a reference cycle, so
+    those stay in memory until Python's collector happens to run, 0.7 GB for each split of 1.6 M faces and four splits in
+    one reading."""
+    shells = m.split(only_watertight=False)
+    for used in (m, *shells):
+        used._cache.clear()
+    return shells
+
+
 def prepare(tris, scale=None, closed=False, designer_file=False):
     """Repair-lite. Returns a dict with the union solid and everything the repair had to drop or flag.
     Vertices are welded at 1e-5 mm (designer STLs: float32, small seams). When that leaves no solid or an open
@@ -237,7 +247,8 @@ def _prepare(tris, scale, weld_digits, designer_file=False):
     m.merge_vertices(digits_vertex=weld_digits)
     m.update_faces(m.unique_faces())
     m.remove_unreferenced_vertices()
-    comps = m.split(only_watertight=False)
+    comps = _split(m)
+    del m
     solids, inverted, opened, debris = [], [], [], []
     for c in comps:
         if len(c.faces) < 4:
@@ -253,7 +264,7 @@ def _prepare(tris, scale, weld_digits, designer_file=False):
         for tol in (1e-4, 1e-3, 5e-3):
             V, F = _weld(V, F, tol)
             rest = []
-            for c in trimesh.Trimesh(V, F, process=False).split(only_watertight=False):
+            for c in _split(trimesh.Trimesh(V, F, process=False)):
                 if len(c.faces) < 4:
                     debris.append({'faces': len(c.faces), 'centre': c.vertices.mean(0).round(3).tolist()})
                 elif not _classify_closed(c, solids, inverted):
@@ -422,10 +433,11 @@ def _sample_mesh(m, face_spacing, rng):
     return pts, m.face_normals[f], face_spacing[f]
 
 
-def thickness_field(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.0, seed=0):
+def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.0, seed=0):
     """Two-pass adaptive sampling: a coarse pass finds where the piece is thin, the fine pass samples at
     spacing ≈ thickness / 7 (0.035-0.12 mm) so a 0.2 mm wire gets ~18 samples round its circumference.
-    Returns dict with points P, normals N, body label L, area per sample A, thickness T, medial radius R/centre C."""
+    Returns (field, start): the field holds points P, normals N, body label L, spacing S, area per sample A, their tree
+    and the whole area; start is the radius that each sample's medial ball may start from (`thickness_field`)."""
     from scipy.spatial import cKDTree
     rng = np.random.default_rng(seed)
     meshes = [_to_trimesh(b) for b in bodies]
@@ -440,7 +452,7 @@ def thickness_field(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap
     tc = cKDTree(Pc)
     Rc, Cc = shrinking_ball(Pc, Nc, tc, r_cap)
     Tc = local_thickness(Pc, Cc, Rc, np.full(len(Pc), coarse), tc)
-    P, N, L, S, M = [], [], [], [], []
+    P, N, L, S = [], [], [], []
     budget = []
     for m in meshes:
         _, j = tc.query(m.triangles_center, workers=-1)
@@ -462,10 +474,18 @@ def thickness_field(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap
     # each ball starts at 3 x its nearest coarse ball + 0.5 mm instead of r_cap: the coarse (sparser) balls are
     # never smaller, so the shrink ends at the same ball (TAKIM 6 R: every radius equal), but the first k-NN query is
     # no longer from 3 mm out past a 0.25 mm sheet (2.7x faster, #368)
-    R, C = shrinking_ball(P, N, tree, np.minimum(r_cap, 3 * Rc[tc.query(P, workers=-1)[1]] + 0.5))
-    T, owner = local_thickness(P, C, R, S, tree, return_owner=True)
+    start = np.minimum(r_cap, 3 * Rc[tc.query(P, workers=-1)[1]] + 0.5)
     A = S ** 2 * (area / float((S ** 2).sum()))   # area represented by each sample
-    return {'P': P, 'N': N, 'L': L, 'S': S, 'A': A, 'T': T, 'R': R, 'C': C, 'owner': owner, 'tree': tree, 'area': area}
+    return {'P': P, 'N': N, 'L': L, 'S': S, 'A': A, 'tree': tree, 'area': area}, start
+
+
+def thickness_field(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.0, seed=0):
+    """`skin_samples` with the metal behind each of them: thickness T, medial radius R / centre C, and the sample whose
+    ball sets the thickness (owner)."""
+    F, start = skin_samples(bodies, fine, coarse, max_points, r_cap, seed)
+    R, C = shrinking_ball(F['P'], F['N'], F['tree'], start)
+    T, owner = local_thickness(F['P'], C, R, F['S'], F['tree'], return_owner=True)
+    return {**F, 'T': T, 'R': R, 'C': C, 'owner': owner}
 
 
 def _shrink_step(P, N, tree, r, act, k):
@@ -1522,6 +1542,43 @@ def exact_solid(tris):
     return man if man.status() == mf.Error.NoError and man.volume() > 0 else None
 
 
+def _read_solid(tris, scale=None, solid=None, closed=False, designer_file=False):
+    """(prep, bodies, inner) of triangles as every reading here takes them: repair-lite or the caller's `solid`
+    (`analyse`), its bodies from the largest down, and its sealed cavities. prep['ok'] is False, and both lists empty,
+    where there is no closed solid."""
+    prep = prepare_solid(tris, solid, scale, designer_file) if solid is not None and scale in (None, 1.0) else None
+    if prep is not None:
+        solid = None            # the solid itself is the union: nothing for _solid_fallback to recover
+    else:
+        prep = prepare(tris, scale=scale, closed=closed, designer_file=designer_file)
+    if solid is None and prep.get('scale', 1.0) == 1.0 and not (prep.get('ok') and not prep.get('open_shells')):
+        solid = exact_solid(tris)   # only when repair-lite lost something: the weld may have broken a valid solid
+    if solid is not None:
+        prep = _solid_fallback(prep, solid)
+    pieces = prep.pop('_pieces', None) or (prep['solid'].decompose() if prep['ok'] else [])
+    if prep['ok'] and not any(b.volume() > MIN_SOLID_MM3 for b in pieces):
+        prep['ok'], prep['reason'] = False, 'no closed solid larger than 0.01 mm3'
+    if not prep['ok']:
+        return prep, [], []
+    bodies = [b for b in pieces if b.volume() > 1e-4]       # zero-volume slivers drop out
+    # sealed cavities for the print check, from the same decompose: no trimesh split of the whole union (12 of
+    # 011.stl's 14 s print check; a full-size copy of CB18's 4.2 M faces, #368, #376)
+    # (a flat, double-sided sliver decomposes as a shell of ±1e-18 mm3: noise, not a cavity; trimesh's split of the
+    # union, which this replaces, read those signs as >= 0)
+    inner = [b for b in pieces if b.volume() < -1e-15]
+    bodies.sort(key=lambda b: -b.volume())
+    return prep, bodies, inner
+
+
+def solid_bodies(tris):
+    """The bodies that `analyse` measures for triangles in mm: read once, they can be sampled with many seeds
+    (`skin_samples`)."""
+    prep, bodies, _ = _read_solid(np.asarray(tris, np.float64), 1.0)
+    if not bodies:
+        raise ValueError(f"castability: {len(tris)} triangles hold no closed solid to measure: {prep['reason']}")
+    return bodies
+
+
 def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=None, solid=None, closed=False, seed=0,
             designer_file=False):
     """Run every check. src: path or (n,3,3) triangles. kind: 'ring' forces the shank rule, anything else
@@ -1539,20 +1596,9 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     import trimesh  # noqa: F401
     t0 = time.time()
     tris = read_triangles(src) if isinstance(src, (str, Path)) else np.asarray(src, np.float64)
-    prep = prepare_solid(tris, solid, scale, designer_file) if solid is not None and scale in (None, 1.0) else None
-    if prep is not None:
-        solid = None            # the solid itself is the union: nothing for _solid_fallback to recover
-    else:
-        prep = prepare(tris, scale=scale, closed=closed, designer_file=designer_file)
-    if solid is None and prep.get('scale', 1.0) == 1.0 and not (prep.get('ok') and not prep.get('open_shells')):
-        solid = exact_solid(tris)   # only when repair-lite lost something: the weld may have broken a valid solid
-    if solid is not None:
-        prep = _solid_fallback(prep, solid)
+    prep, bodies, inner = _read_solid(tris, scale, solid, closed, designer_file)
     rep = {'file': str(src) if isinstance(src, (str, Path)) else None, 'units': prep['units'],
            'input_faces': prep['n_input_faces'], 'degenerate_faces': prep.get('n_degenerate', 0)}
-    pieces = prep.pop('_pieces', None) or (prep['solid'].decompose() if prep['ok'] else [])
-    if prep['ok'] and not any(b.volume() > MIN_SOLID_MM3 for b in pieces):
-        prep['ok'], prep['reason'] = False, 'no closed solid larger than 0.01 mm3'
     if not prep['ok']:
         rep.update({'verdict': 'fail', 'reason': prep['reason'],
                     'open_surfaces': [{k: v for k, v in o.items() if k != '_mesh'} for o in prep['open_shells']][:10],
@@ -1561,14 +1607,6 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
                                          'open_surface_area_mm2': round(sum(o['area_mm2'] for o in prep['open_shells']), 2)}}})
         return rep, None
     U = prep['solid']
-    bodies = [b for b in pieces if b.volume() > 1e-4]       # zero-volume slivers drop out
-    # sealed cavities for the print check, from the same decompose: no trimesh split of the whole union (12 of
-    # 011.stl's 14 s print check; a full-size copy of CB18's 4.2 M faces, #368, #376)
-    # (a flat, double-sided sliver decomposes as a shell of ±1e-18 mm3: noise, not a cavity; trimesh's split of the
-    # union, which this replaces, read those signs as >= 0)
-    inner = [b for b in pieces if b.volume() < -1e-15]
-    del pieces
-    bodies.sort(key=lambda b: -b.volume())
     rep['repair'] = {'shells_in': prep['n_shells'], 'closed_shells': prep['n_solid_shells'],
                      'holes_capped': prep['n_capped_holes'], 'open_shells': len(prep['open_shells']),
                      'debris_dropped': len(prep['debris']), 'inverted_placeholders': len(prep['inverted_placeholders']),
