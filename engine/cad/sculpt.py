@@ -103,6 +103,7 @@ ZONE_CLOSE_MM = 1.2       # holes and pits narrower than this are closed under a
 ANALYSIS_FAIR = 2.0       # the relief is read against a fit this fair (the form at ~1 mm)
 MIN_WALL_MM = 0.5         # thinnest sheet or wire delivered (CONVENTIONS §4 figure shell 0.45–0.6; castability
                           # fails a structural wall below 0.18)
+CLASSIFY_SIMPLIFY_MM = 0.02  # the copy the back opening labels its faces on: the labels only need 0.02 mm
 CUT_SEGMENTS = 1440       # facets of the exact finger hole: sag 0.02 µm at Ø 20
 MAX_VOLUME_DRIFT = 0.10   # delivered volume against the clean reference volume
 
@@ -1487,13 +1488,25 @@ def guards(out: trimesh.Trimesh, ref: trimesh.Trimesh, bodies: int = 1) -> dict:
     return g
 
 
+def _classify_on_copy(tm: trimesh.Trimesh, frame, man):
+    """lighten.classify_faces casts two rays per inward face in Python: many minutes on a 2 M-face figure. The labels
+    are read on a copy simplified by CLASSIFY_SIMPLIFY_MM and carried to each face from the nearest copy face; walls
+    are still measured from the full surface."""
+    import lighten
+    small_man = man.simplify(CLASSIFY_SIMPLIFY_MM)
+    small = lighten.to_trimesh(small_man)
+    concealed, side = lighten.classify_faces(small, frame, small_man)
+    near = cKDTree(small.triangles_center).query(tm.triangles_center)[1]
+    return concealed[near], side[near]
+
+
 def open_heavy_back(mesh: trimesh.Trimesh, karat: int, ring: bool) -> tuple[trimesh.Trimesh, dict]:
     """Open a heavy figure from its concealed side to save gold (KNOWDATA-08; GROUP_figurative §4.5): the finger
     side of a ring, the flat back of anything else. lighten.open_back keeps the karat's recommended wall (1.25 mm in
     18k) under every visible face, leaves the sizing segment solid and never makes a sealed hollow. `mesh` must be
     the whole piece: a cavity cut into one region of it could be sealed by the union. Returns (mesh, report)."""
     import lighten
-    field_ = lighten.prepare(mesh, "ring" if ring else None)
+    field_ = lighten.prepare(mesh, "ring" if ring else None, classify=_classify_on_copy)
     res = lighten.lighten(field_, "open_back", karat=f"{karat}k", version="recommended")
     opened = not res.checks.get("fallback") and res.volume_mm3 < res.volume_in_mm3
     report = {"opened": opened, "wall_floor_mm": res.params["wall"], "least_wall_mm": res.checks.get("min_wall_mm"),
