@@ -73,6 +73,7 @@ ENGINE = Path(__file__).resolve().parent
 ROOT = ENGINE.parent
 sys.path.insert(0, str(ENGINE))
 sys.path.insert(0, str(ROOT / 'tools'))
+import tripo_settings  # noqa: E402
 
 KARATS = (18, 21, 22, 14)
 WEIGHT_VERSIONS = ('recommended', 'lightest')
@@ -89,7 +90,7 @@ FIGURE_GOAL_MIN_MM = 11.0  # the scaled bore stays inside shank.RING_ID_RANGE (1
 # The photo's bore: the largest enclosed background hole, round (a view within ~45 deg of the finger axis), filled
 # like an ellipse and at least PHOTO_BORE_MIN of the piece's extent (smaller holes are openwork, CB02's gap 0.22 round)
 PHOTO_BORE_ROUND, PHOTO_BORE_FILL, PHOTO_BORE_MIN = 0.7, 0.8, 0.3
-TRIPO_CREDITS = 40      # one v3.1 detailed-geometry generation (Phase 0)
+TRIPO_CREDITS = tripo_settings.credits()      # one detailed-geometry generation
 GOLD_COLOURS = ('yellow', 'rose', 'white')
 NON_RING_SIZE_KEYS = ('length_mm', 'wrist_mm')  # bracelets: the ordered length or the wrist; pendants, earrings: none
 
@@ -382,7 +383,7 @@ def tripo_generate(image_path, out_dir, budget=TRIPO_CREDITS):
     if before < need or need > budget:
         raise RuntimeError(f'Tripo budget: balance {before}, one generation needs {need}, job budget {budget}')
     out_dir.mkdir(parents=True, exist_ok=True)
-    T.generate(base, 'tripo', Path(image_path), 'v3.1-20260211', hdr, out_dir)
+    T.generate(base, 'tripo', Path(image_path), tripo_settings.MODEL, hdr, out_dir)
     after = T.balance(base, hdr)
     return out_dir / 'tripo.glb', {'region': base, 'balance_before': before, 'balance_after': after,
                                    'credits': round(before - after, 1)}
