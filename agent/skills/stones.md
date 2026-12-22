@@ -187,7 +187,8 @@ Ours stand alone on smooth metal, the photo's are packed. No reader stands behin
 | CB04 lower plate | 3 of 3 WRONG | by hand, the builder | 1.33 | 0.80 | 0.64* | 0.21* | 0.08 | 1.12 |
 | CB02 head | 3 of 3 WRONG | finder | 0.17* | 0.47* | 1.76* | -0.07 | 0.02 | 2.36* |
 | CB02 lower scales | 3 of 3 WRONG | finder | 0.27* | 0.79 | 1.85* | 0.00 | -0.02 | 1.43 |
-| CB22 collar and point | 3 of 3 WRONG | by hand | 0.86 | 1.99* | 1.47* | -0.04 | 0.03 | 1.16 |
+| CB22 collar and point, round 2 | 3 of 3 WRONG | by hand | 0.86 | 1.99* | 1.47* | -0.04 | 0.03 | 1.16 |
+| CB22 collar and point, round 3 | piece passed 2 of 3; stones WEAK | by hand | 1.81* | 3.92* | 1.50* | 0.02 | 0.08 | 0.68 |
 | CB06 side wall | 2 WRONG | by hand | 1.36 | 1.18 | | -0.28* | | |
 | CB06 coil at the mouth | SAME x3 | finder | 0.76 | | 1.30* | | | |
 | CB06 coil at the brow | WEAK, SAME, SAME | by hand | | | fails | fails | | |
@@ -195,13 +196,19 @@ Ours stand alone on smooth metal, the photo's are packed. No reader stands behin
 | CB06 cheeks | WEAK | finder, by hand | FAIL both ways, numbers not given | | | | | |
 | CB06 coil, upper left | WEAK, a bare band | by hand | | fails | fails | fails | | fails |
 
-Unresolved: CB22's readers saw fewer and smaller stones, yet its size and cover ratios say ours are larger. The hand marks or the
-order of the reported pair may be wrong; do not set a band from that row.
+**Read only the count against hand marks.** CB22's marks were one width per stone typed by eye, and the finder draws
+stones 4 to 29 % wider than a person does, so its size and cover ratios are inflated; set no band from them. That is why
+round 2 read as larger stones while its readers saw smaller ones. Its counts agree with the readers both times: fewer
+in round 2 (0.86, inside the band), much denser in round 3 (1.81). Bare metal in round 3: +0.15, inside the band.
 
 So the failing ends of count, cover, size, both spreads and bare circle now rest on fields that readers refused. They refuse too
 much as well: the last five CB06 fields were passed or graded WEAK. The bands were not widened for them. The CB06
 side wall was refused for bare metal and small stones and fails on size spread alone: a field to try the bare metal measure on,
 not done. CB21 was passed by readers and failed, with stones from another detector: not counted.
+
+**CB06 gives the bare metal measure no second piece.** Its photo has 4.8 px a bead where 6 are needed, so every field reads
+NOT READ, the side wall among them. The band still rests on one piece. Bead width there, from beads 3.5 to 6.5 px wide
+(about 25 % uncertain), failed the forehead at 1.41 although its readers passed it: do not judge beads from under 6 px.
 
 **What else it does not see.** The row bands rest on drawn fields alone. In one round the back petals alone fail (1.52 times
 the stones) while the petals as a whole pass: compare the element a reader would name.
