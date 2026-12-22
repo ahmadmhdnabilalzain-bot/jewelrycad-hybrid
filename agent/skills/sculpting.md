@@ -62,3 +62,5 @@ in a shell of wall w leaves ridges (w + d) / w thick beside it, so keep d under 
 solid 41 hot spots (fail), open back 41, shell 0.9 with 0.5 cells 20, shell 1.1 with 0.35 cells 13 (pass). 0.35 mm is
 shallower than the 0.5 to 0.7 of `techniques.yaml` for champleve: tell the enameller, or thicken the wall and check again.
 
+Two traps found on the same piece: keep enamel cells off an exact liner (a cell cut into it leaves too little to read as
+band), and deliver the mesh at `clay.SIMPLIFY_MM`; more merging makes facets over 0.1 mm, which the sign-off refuses.
