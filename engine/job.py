@@ -201,9 +201,10 @@ def last_report(steps, name):
 
 
 def _verdict_of(rep):
-    if isinstance(rep, dict) and rep.get('verdict') in ('pass', 'warn', 'fail', 'n/a'):
-        return rep['verdict']
-    return 'pass'
+    """A step's own verdict; no verdict is a pass, a word this list does not know ('skip') is a warning, not a pass."""
+    if not isinstance(rep, dict) or rep.get('verdict') is None:
+        return 'pass'
+    return rep['verdict'] if rep['verdict'] in ('pass', 'warn', 'fail', 'n/a') else 'warn'
 
 
 def _need(name, pr):
