@@ -16,7 +16,7 @@ came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 
 One photo of **any** jewelry becomes a **castable, checked gold STL**, plus 3DM and spec sheet, within **one hour**, at the
 level of the best luxury houses. Prove it, do not claim it: 60 sealed never-seen photos with zero failures.
 
-In the end an **agent through the API on Opus 5.6** does the whole conversion alone, on a permanent rented machine with
+In the end an **agent through the API** ("an agent with api using opus 5.6") does the whole conversion alone, on a permanent rented machine with
 Blender and every tool, using only what is in this repo. The work sessions build its tools, knowledge and proof.
 
 **Only castable STLs count as progress.** Tests, tools and nice pictures do not.
@@ -38,7 +38,7 @@ Blender and every tool, using only what is in this repo. The work sessions build
 | No runs (GitHub workflows, launch gate, rented machines, paid calls) until the audit's fixes are fully applied; then each paid step only after a price and a yes. Offline tests in the sessions are fine | #71 |
 | Workflows start by hand only, on GitHub's own runners | #63, #68 |
 | The repo stays public, no private repo for the brand pieces; so no customer data, photo, order or key ever goes in here | #73, #87 |
-| Work in parallel cloud sessions (up to 20, on Sonnet 5.6), not subagents | #76 |
+| Work in parallel cloud sessions, up to 20 ("use sonnet 5.6 for the sub sessions"), not subagents | #76 |
 | Never pause, stop or touch the founder's other projects, sessions or rented machines | chat 02:02 |
 | Runpod may be used: say the price per hour first, wait for a yes | #78 |
 | This handover every 30 minutes, detailed, with the chat | #89 |
@@ -70,7 +70,7 @@ Weights of the finished ones, 18k as cast, standard / lightweight in grams:
 | CB07 | about 9.2 | none safe | CB18, one earring | 14.9 | 13.4 |
 | CB08 | 10.39 | 8.51 | CB21 | 28.6 | not made |
 | CB09 | 20.05 | none safe | Met 238030 | 26.68 | 21.98 |
-| CB11 | 4.67 | none safe | Met 446732 | 53.40 | see its notes |
+| CB11 | 4.67 | none safe | Met 446732 | 53.40 | not made |
 | CB13 | 13.04 | 12.35 | | | |
 
 Each piece has `agent/pieces/<name>/NOTES.md` and `sign_off.json` (weight, machines, stone plan, findings).
@@ -131,7 +131,7 @@ pushed yet". `proof-08-relief` now lowers the memory a sign-off needs. Finished:
   `tools/photo_bank.py`; whoever builds must never see the sealed part;
 - anything not pushed in the last half hour.
 
-A new account then opens its own sessions: one per open row above, on Sonnet 5.6, starting from this branch, with
+A new account then opens its own sessions: one per open row above, on the model named in section 2, starting from this branch, with
 [RULES.md](analysis/proof_plan/RULES.md), the brief of its topic, and the "Next" part of the piece's NOTES.md.
 
 ## 6. Next steps, in order

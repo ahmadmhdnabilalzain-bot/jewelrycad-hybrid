@@ -123,7 +123,7 @@ Since then the work goes to cloud sub-sessions, not to subagents inside one sess
 
 > Use sonnet 5.6 for the sub sessions
 
-All sub-sessions run on Sonnet 5.6.
+Done: every sub-session since runs on it.
 
 **02:02**
 
@@ -165,7 +165,7 @@ Simple pieces stopped counting; the test set was changed to luxury pieces (see 0
 
 > Have you upgraded blender skills in the code? Eventually an agent with api using opus 5.6 will do the conversion from image to stl
 
-Honest answer then: no, Blender was used for little more than pictures. Since then `engine/bench` gives the agent tools for clay, figures, faces, relief, wires, pavé, coils, petals, claws and more, and `agent/` tells it how to use them (ledger #79). The final converter is an agent through the API on Opus 5.6.
+Honest answer then: no, Blender was used for little more than pictures. Since then `engine/bench` gives the agent tools for clay, figures, faces, relief, wires, pavé, coils, petals, claws and more, and `agent/` tells it how to use them (ledger #79). The final converter is that agent.
 
 **07:25**
 
