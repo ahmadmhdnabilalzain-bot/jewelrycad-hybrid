@@ -12,7 +12,7 @@ from types import ModuleType
 
 from cad.types import PlanGap
 
-MODULES: tuple[str, ...] = ("cad.shank_loop",)
+MODULES: tuple[str, ...] = ("cad.shank_loop", "cad.shank_wire")
 
 
 @dataclass(frozen=True)
