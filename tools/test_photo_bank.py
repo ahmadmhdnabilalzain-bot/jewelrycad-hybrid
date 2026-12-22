@@ -224,6 +224,57 @@ def test_a_throttled_link_is_not_a_failure_and_is_not_asked_again(tmp):
     assert '2 good, 1 failures, 0 not checked' in out.getvalue(), out.getvalue()
 
 
+def listed_bank():
+    """A bank as the backup zip restores it: the lists, their digests in a public file, and nothing else."""
+    bank = B.bank_dir()
+    (bank / 'lists').mkdir()
+    rows = [{**candidate(n), 'sha256': hashlib.sha256(n.encode()).hexdigest()} for n in ('a', 'b')]
+    text = yaml.safe_dump(rows)
+    (bank / 'lists' / 'sealed.yaml').write_text(text)
+    manifest = bank / 'public.yaml'
+    manifest.write_text(yaml.safe_dump({'splits': {'sealed': {'list_sha256': hashlib.sha256(text.encode()).hexdigest()}}}))
+    return bank, rows, manifest
+
+
+@in_bank
+def test_a_used_photo_is_neither_checked_nor_scored(tmp):
+    bank, rows, _ = listed_bank()
+    B.append_jsonl(bank / 'used.jsonl', {'id': 'commons:a:0', 'sha256': rows[0]['sha256']})
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        B.verify(Pictures(a=S.SourceError('a used photo must not be asked'), b=b'b'))
+    assert '1 photos listed, 1 good' in out.getvalue() and '1 used' in out.getvalue(), out.getvalue()
+    assert [r['id'] for r in B.unused_rows(bank)['sealed']] == ['commons:b:0']
+
+
+@in_bank
+def test_a_used_line_that_matches_no_photo_stops_the_run(tmp):
+    bank, _, _ = listed_bank()
+    B.append_jsonl(bank / 'used.jsonl', {'id': 'commons:typo:0'})
+    assert 'commons:typo:0' in refused(B.unused_rows, bank)
+
+
+@in_bank
+def test_lists_with_used_photos_are_not_dealt_again(tmp):
+    bank, _, _ = listed_bank()
+    B.append_jsonl(bank / 'used.jsonl', {'id': 'commons:a:0'})
+    assert 'would re-deal' in refused(B.build)
+
+
+@in_bank
+def test_restore_gets_the_unused_photos_and_refuses_changed_lists_or_images(tmp):
+    bank, _, manifest = listed_bank()
+    B.append_jsonl(bank / 'used.jsonl', {'id': 'commons:a:0'})
+    with contextlib.redirect_stdout(io.StringIO()):
+        B.restore(Pictures(b=b'b'), manifest)
+    assert [p.name for p in (bank / 'photos' / 'sealed').iterdir()] == ['commons_b_0.jpg']
+    (bank / 'photos' / 'sealed' / 'commons_b_0.jpg').unlink()
+    assert 'SHA-256' in refused(B.restore, Pictures(b=b'changed'), manifest)
+    assert not list((bank / 'photos' / 'sealed').iterdir())
+    (bank / 'lists' / 'sealed.yaml').write_text('[]')
+    assert 'does not match' in refused(B.restore, Pictures(), manifest)
+
+
 class Museum:
     def __init__(self, answers):
         self.answers = answers
