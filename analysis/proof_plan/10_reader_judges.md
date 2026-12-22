@@ -9,3 +9,6 @@ documentation for schema and output limits before you change a request.
 - Do not edit `web/` or `engine/job.py`: list what they need in the pull request.
 
 **Ends when** every finding is fixed with a test, or shown to be wrong.
+
+**Handed over from the packages (2026-12-22):** `engine/cad/compare.py` (about line 316) accepts a truncated answer; the
+reading gives a cushion no length; `cad/intent.py` ignores what `compare.corrections` asks for on anything but a ring.

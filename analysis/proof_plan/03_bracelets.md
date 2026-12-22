@@ -16,3 +16,10 @@
 **Test on** readings glbr0013, glbr0020, glbr0031, H4 (reading and photo only) and the bracelets and bangles of the benchmark.
 
 **Ends when** each type above is built from a reading to a solid at the right length, with stones seated and counted.
+
+**Handed over from the packages (2026-12-22):** `engine/cad/categories.py` is where a kind of piece plugs in: one row,
+a `design` and a `build` function; copy the toy pendant in `engine/cad/test_categories.py`. An articulated piece declares
+its number of cast solids (`cast_bodies`); `plan.to_mesh` drops pieces under 1 mm3, so small links need that rule per
+declared body. `engine/final_check.py` has no inside size for bangles and no length for bracelets: add both. Hinges,
+clasps and tennis links come from `engine/joints/` (brief 15). `engine/complex_seats.py` looks for the main stone at the
+top of a ring head only: see brief 04.

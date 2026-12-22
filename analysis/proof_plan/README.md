@@ -7,7 +7,7 @@ proven, not claimed. This page is the plan of record. It replaces "fix the audit
 
 | Question | Answer today |
 |---|---|
-| Which recorded photo readings does the CAD planner accept? | 26 of 26 rings; **0 of 10 other pieces** (4 bracelets, 3 pendants, 2 earrings, 1 necklace: `PlanGap: the CAD library builds rings only`) |
+| Which recorded photo readings are built as a whole piece? | **6 of 26 rings** (H1, H2, H3, H6, ring021, pavedome; the other 20 stop at a named missing part); **0 of 10 other pieces** (4 bracelets, 3 pendants, 2 earrings, 1 necklace: no builder for their kind). The planner used to accept all 26 rings by dropping what it could not build |
 | Of the last full-CAD sample, how many were built? | 2 of 4 reached "render pending" (both rings), 2 stopped. No design has yet been delivered by the full-CAD engine through every check |
 | What happens with a shape that no builder knows? | The job stops. There is no general way to build an unknown shape |
 | Kinds of pieces in the 49 known test designs | mostly rings; no necklace is labelled |
@@ -37,7 +37,7 @@ report names every element built by the general path.
 | Stage | Work | Ends when |
 |---|---|---|
 | 1. Foundations | audit packages A, B, C, F, G (final check, stones, CAD builder, renderer, job flow) | merged, reviewed, own tests pass |
-| 2. All kinds of pieces | briefs 01-15 below, in parallel, one cloud session each | every recorded reading of every kind gets a built piece that passes the final check offline |
+| 2. All kinds of pieces | briefs 01-18 below, in parallel, one cloud session each | every recorded reading of every kind gets a built piece that passes the final check offline |
 | 3. Known designs | the 49 benchmark designs and the designer pairs, run in the sessions, no paid calls | zero failures in the final check; every photo-match failure has a cause and a fix |
 | 4. Learning rounds | 30 never-seen photos a round, 5 of each kind (ring, bracelet, bangle, necklace, pendant, earrings), full path from photo to STL. Each failure is fixed at its cause; the next round uses new photos | one round with zero failures |
 | 5. Proof | 60 never-seen photos, 10 of each kind, engine frozen, judged by someone who did not build it | **zero failures**, each within one hour |
@@ -79,3 +79,6 @@ Rules for all: [RULES.md](RULES.md). Shared files (`engine/job.py`, `engine/cad/
 | [13](13_proof_runner.md) | One command: photo to verdict, many machines | new `tools/proof_run.py` |
 | [14](14_full_suite.md) | Whole test suite on the joined code | no engine file |
 | [15](15_joints.md) | Hinges, clasps, jump rings, links that hold | `engine/findings.py`, `engine/parts.py` |
+| [16](16_ring_bands.md) | Ring bands and shanks of every type | `engine/cad/shanks.py`, new `engine/cad/shank_*.py` |
+| [17](17_ring_heads.md) | Heads, clusters and stone rows | `engine/cad/heads.py`, `engine/cad/rows.py`, `engine/complex_seats.py` |
+| [18](18_pictures.md) | Pictures that look photographed, in time | `engine/render*.py`, `render/library.py` |
