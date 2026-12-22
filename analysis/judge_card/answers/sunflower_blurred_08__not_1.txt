@@ -1,0 +1,14 @@
+SAME | main | outline and proportions | wide openwork ring, large domed flower head, wavy shoulder edge, band narrowing toward the bottom | same silhouette, head size, wave and band widths
+WEAK | main | central flower (bead dome and pointed-petal cup) | tight dome of distinct round beads over two tiers of sharp, separate pointed petals on an open cage | same design; beads are fewer to the eye and merge, petal tips are blunter and softer
+WRONG | main | outer ring of looped petals around the head | each loop is a clear twisted-rope wire with a row of bold round beads, graded in size, filling its middle | loops are there, but the rope twist is lost and the bead row has shrunk to a thin line of tiny dots
+WRONG | main | beaded pod/leaf clusters beside the head (front and right side) | teardrop mounds packed with separate, raised round beads of even size | smooth mounds with shallow pimples; the individual beads have melted into a rough texture
+WRONG | main | large ribbed leaf/plume on the right side of the head | a row of long, smooth, curved, clearly separated ridged lobes beside a bead cluster, inside a rope and bead border | broken into small bumpy points and fragments; the sweeping lobes do not read
+WRONG | minor | round rosette disc on the front shoulder | flat disc with a rope rim, a ring of clearly cut radiating petals and a beaded centre button | a knob on a disc with a few holes and dots; the petals do not read
+WEAK | minor | small curled scrolls beside the rosette and below the pod | crisp round wire curls | same curls in the same places, thinner and less crisp
+WEAK | main | wavy gallery of oval openings along the shoulder | graduated upright oval wire rings, smooth and clearly rounded, between two rails | same ovals and wave; the rings are flatter and rougher, less like separate round wires
+WRONG | minor | twisted-rope borders (gallery rails, leaf outlines, frames) | continuous twisted rope wire with a clear diagonal twist | rows of small beads or lumpy dots in place of the twist
+SAME | minor | side ladder of openings down the band | row of elongated slots between raised rails, running down the shoulder and round the band | same row of slots in the same place and of the same size
+WRONG | minor | outer face of the band at the right shoulder | long, smooth, parallel curved wires (fine flutes) running down the side | a woven, gridded, perforated texture; the continuous lines do not read
+SAME | minor | lattice on the inside of the band | fine rectangular grid of openings | same grid
+WEAK | minor | bead edging on the outer rims of the band | even row of distinct round beads | same row, beads smaller and less round
+WORST: restore crisp, separate, raised round beads on the pod clusters and inside the looped petals (full-size graded beads, not a rough skin or a line of tiny dots).

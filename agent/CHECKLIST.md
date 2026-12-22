@@ -37,6 +37,6 @@ the file that owns them, and that file wins.
 
 ## The design
 - [ ] E Element by element against the list of step 1: present, right place, right size, right side up
-- [ ] E From the photo's camera a stranger says "the same piece"
+- [ ] E `judging.tally` of three fresh readers says the same piece (card: `agent/JUDGE.md`)
 - [ ] E The hidden sides look designed, not left over
 - [ ] E Nothing looks melted, swollen or copied by a machine: lines run clean, curves are one curve, repeats are equal

@@ -174,10 +174,11 @@ class Handover:
         more = {'measured': measured, 'sheet': str(out / 'sheet.png'), 'files': rep['files']}
         if not rep['castable']:                              # nobody judges the looks of a piece that cannot be cast
             return no(*rep['failing'], **more)
+        pictures |= look.matt(piece, out / 'pictures')          # a mirror polish hides how deep the relief is
         verdict = self.judge(self.photo, pictures, measured | {'stones': _count(piece.stones)})
         if not verdict['same_piece']:
             return no(f'the second jeweller says it is not the same piece. Worst: {verdict["worst_difference"]}',
-                      *(f'{d["element"]}: the photo shows {d["photo"]}; the build shows {d["build"]}'
+                      *(f'{d["element"]} ({d["grade"].lower()}): the photo shows {d["photo"]}; the build shows {d["build"]}'
                         for d in verdict['differences']), f'workmanship: {verdict["workmanship"]}',
                       verdict=verdict, **more)
         # the second version last, it takes minutes: the look is the same, so the judgement holds for it
