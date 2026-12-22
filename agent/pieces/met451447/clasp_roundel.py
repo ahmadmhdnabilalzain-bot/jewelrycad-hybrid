@@ -8,7 +8,7 @@ import numpy as np
 import shapely
 from clasp_forms import (GRAIN, LIFT, PITCH, Bulb, Solid, along, apart, circle_row, cylinder, grains, loft, pear_outline,
                          prism, ring_wire, tube)
-from frame import WALL
+from frame import FACET, WALL, ball_facets
 
 PLATE = 0.7                     # disc and coin in one sheet: the original's two thin sheets, about 0.4 together
 DOME_CUT = -0.05                # the dome's hollow goes this far into the disc: two faces in one plane leave folds
@@ -87,7 +87,7 @@ def _drop() -> shapely.Polygon:
 
 
 def _opening(turn_deg: float, name: str) -> Solid:
-    flat = along(np.asarray(_drop().exterior.coords)[:-1], 0.3, closed=True)
+    flat = along(np.asarray(_drop().exterior.coords)[:-1], FACET, closed=True)
     return loft(np.stack([_on_dome(flat, r, turn_deg) for r in (DOME_R - 2.2, DOME_R + 1.5)]), name)
 
 
@@ -107,14 +107,14 @@ def _dome(r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     at = np.array([*r.lean, BOSS_Z])
     rows = np.vstack([_dome_rows(t) for t in turns])
     rows = rows[(rows[:, 2] > 0.25) & (np.linalg.norm(rows - at, axis=1) > BOSS_R - 0.2)]
-    rows = rows[apart(rows, 0.9 * PITCH)]
+    rows = rows[apart(rows, 0.95 * PITCH)]
     foot = np.vstack([_on_dome([(x, 13.9) for x in (-2.2, 2.2)], DOME_R, t + 180 / OPENINGS) for t in turns])
     tips = np.vstack([_on_dome([(0, TIP - 0.75)], DOME_R, t) for t in turns])
     metal = [shell, boss.body(r.name + ' boss').translate(at)]
-    metal += [g.translate(at) for g in boss.granulated(step)]
-    metal += grains(at + (0, 0, BOSS_H + 0.65), (0, 0, 1), KNOB, step)
-    metal += grains(rows, rows, GRAIN, step, -LIFT)
-    metal += grains(foot, foot, FOOT_BEAD, step, -0.15) + grains(tips, tips, TIP_BEAD, step, -0.1)
+    metal += [g.translate(at) for g in boss.granulated()]
+    metal += grains(at + (0, 0, BOSS_H + 0.65), (0, 0, 1), KNOB)
+    metal += grains(rows, rows, GRAIN, -LIFT)
+    metal += grains(foot, foot, FOOT_BEAD, -0.15) + grains(tips, tips, TIP_BEAD, -0.1)
     air = [room, boss.inside(WALL, r.name + ' boss').translate(at)]          # the boss opens into the dome over its whole foot
     return metal, air + [_opening(t, f'{r.name} opening {i + 1}') for i, t in enumerate(turns)]
 
@@ -125,12 +125,12 @@ def _stroke(points, width: float) -> list[Solid]:
     for _ in range(2):          # corners cut twice: a struck line has none
         quarters = np.stack([0.75 * p[:-1] + 0.25 * p[1:], 0.25 * p[:-1] + 0.75 * p[1:]], 1).reshape(-1, 2)
         p = np.vstack([p[:1], quarters, p[-1:]])
-    ball = Solid.sphere(width / 2, 20)
+    ball = Solid.sphere(width / 2, ball_facets(width / 2))
     joints = [ball.translate((x, y, -PLATE - RELIEF + width / 2)) for x, y in p]
     return [Solid.batch_hull([a, b]) for a, b in zip(joints, joints[1:])]
 
 
-def _coin(die: str, step: float) -> list[Solid]:
+def _coin(die: str) -> list[Solid]:
     out = [s for line in LINES[die] for s in _stroke(line, 1.0)]
     out += [s for line in MARGIN[die] for s in _stroke(line, 0.55)]
     a = np.linspace(0, 2 * np.pi, 17)
@@ -147,8 +147,8 @@ def roundel(r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     """(metal, air to cut out of it afterwards) of one roundel."""
     metal, air = _dome(r, step)
     metal.append(cylinder(r.radius, -PLATE, 0, step, r.name + ' disc'))
-    metal += circle_row(r.radius - 0.3, 0.05, GRAIN, step) + circle_row(DOME_R + 0.4, 0.05, GRAIN, step)
-    metal += circle_row(r.radius - 1.6, 0.35, BEAD, step, BEAD_PITCH) + _coin(r.coin, step)
+    metal += circle_row(r.radius - 0.3, 0.05, GRAIN) + circle_row(DOME_R + 0.4, 0.05, GRAIN)
+    metal += circle_row(r.radius - 1.6, 0.35, BEAD, BEAD_PITCH) + _coin(r.coin)
     return metal, air
 
 

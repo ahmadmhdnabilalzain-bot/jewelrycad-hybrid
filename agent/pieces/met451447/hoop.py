@@ -13,6 +13,7 @@ Decided here, because no photograph shows it:
 - three knuckles inside (right, left, right) between the collar's two walls;
 - the ball on top is a blind socket of the left half. The pin goes in from below with its lug along the keyway (towards
   the left half, hinge closed), then half a turn: the lug lies on the left knuckle and the pin cannot drop out.
+  The right half holds it too: the lug has one knuckle of the right half close above it and one close below the left's.
 """
 from __future__ import annotations
 
@@ -42,20 +43,21 @@ FADE = (F.COLLAR_OVERLAP, F.COLLAR_OVERLAP + 1.5)     # from the clasp end: plai
 
 # The wires in the grooves
 ROPE, ROPE_LEAD = 0.56, 1.1     # over all; the original is about 0.45 with a turn in 0.7
-ROPE_RINGS = 9                  # mesh rings in one turn
+ROPE_STEP = 0.085               # mesh length along a rope: its outer side bends away from the hoop
+ROPE_CORE = 0.41                # diameter of the rope's solid heart: a strand alone, 0.31, is too thin for wax casting
 PLAIN = 0.5                     # half sunk in its groove, or it would hang free between two ribs
 PLAIN_START = 0                 # this one of the five grooves has the plain wire
 WIRE_R = F.TUBE_R - 0.25        # the wires' middle line, from the hoop's: their tops are level with the ribs
 BED_R, BED = WIRE_R - 0.13, 0.42 # solder under each rope: without it closed pockets stay between the strands
 WIRE_SUNK = 0.25                # deeper by this at the clasp end, inside the wall
 WIRE_FROM = 0.6                 # mm from the clasp end
-WIRE_SIDES = 6
-WIRE_STEP, TUBE_STEP = 0.5, 0.35     # mesh length along a plain wire, and along the tube, whose grid follows the grooves
+BEND_STEP = 0.06                # mesh lines of the inner skin where it bends round a groove
+WIRE_STEP, TUBE_STEP = 0.5, 0.25     # mesh length along a plain wire, and along the tube, whose grid follows the grooves
 
 # The rear joint, in its own axes: u along the hoop towards the left half, y up, z outwards; the pin is u = z = 0
 BALL_R, BALL_FROM = F.TUBE_R - 0.07, -0.5   # the right half's end, a ball round the hinge from this u on
 BALL_END = 3.0                  # it is cut open here
-CAVITY_R = F.TUBE_R + 0.45      # inside of the collar: the bent tube comes 0.2 nearer to it at the lip
+CAVITY_R = F.TUBE_R + 0.6       # inside of the collar: the bent tube comes 0.3 nearer to it at the lip
 COLLAR_R = CAVITY_R + F.WALL
 SHOULDER = 2.0                  # beyond this u the collar closes, as a ball, onto the left tube
 LIP, LIP_SLOPE = -3.3, 0.91     # the lip's u at the wrist side, and how it falls back towards the outside
@@ -63,8 +65,9 @@ LIP_BEND = 0.6                  # 1/mm: how soon it goes from one to the other
 RIDGE = 0.5                     # wire diameter of the ridges along the lip
 RIDGES = (0.3, 0.8, 1.3)        # from the lip; the rope lies behind them
 ROPE_AT = 1.85
-KNUCKLE_R, KNUCKLE_Y = 1.95, 2.0            # one wall round the bore; the left knuckle is |y| < KNUCKLE_Y
-WEB_Z, WEB_Y = 1.5, 1.2                     # half width and half height of the arm that carries it
+KNUCKLE_R, KNUCKLE_Y = 2.1, 0.85            # one wall round the bore; the left knuckle is |y| < KNUCKLE_Y, so low
+                                            # that the lug above it also meets the right knuckle under it
+WEB_Z = 1.65                                # half width of the arm that carries it, as high as the knuckle
 BRIDGE_U, BRIDGE_Y = (6.6, 7.6), 0.6        # the cross plate the arm stands on, and its half height
 
 # The pin
@@ -162,6 +165,19 @@ def _inner_rib(x: np.ndarray) -> np.ndarray:
     return np.min(_outer_rib(x[..., None] + d / across) - np.sqrt(F.WALL ** 2 - d ** 2), axis=-1)
 
 
+def _rib_grid(step: float, inner: bool) -> np.ndarray:
+    """Mesh lines over one pitch, 0 to 1 from groove to groove. Inside, under a groove, the wall bends round it on a
+    radius of one WALL: there the lines stand closer."""
+    even = np.arange(round(PITCH / step)) / round(PITCH / step)
+    if not inner:
+        return even
+    bend = F.WALL * np.pi * FLUTE / (PITCH * PITCH)              # half the bend's width, in pitches
+    n = int(np.ceil(bend * PITCH / BEND_STEP))
+    near = np.linspace(-bend, bend, 2 * n + 1)
+    far = np.linspace(bend, 1 - bend, round((1 - 2 * bend) * PITCH / step * 1.5) + 1)[1:-1]
+    return np.sort(np.r_[near % 1, far])
+
+
 def _manifold(name: str, vertices: np.ndarray, faces: np.ndarray) -> m3d.Manifold:
     solid = m3d.Manifold(m3d.Mesh(np.asarray(vertices, np.float32), np.asarray(faces, np.uint32)))
     if solid.status() != m3d.Error.NoError or solid.volume() <= 0:
@@ -188,13 +204,13 @@ def _skin(name: str, rings: np.ndarray, caps: np.ndarray) -> m3d.Manifold:
 
 def _tube(name: str, arc: Arc, half: Half, step: float, inner: bool) -> m3d.Manifold:
     """The solid inside the hoop's outer or inner skin. Its grid lines run along the grooves: each stays one sharp line."""
-    m = STARTS * max(8, round(PITCH / step))
+    x = np.concatenate([k + _rib_grid(step, inner) for k in range(STARTS)])
     lo, hi = sorted((half.clasp, half.rear))
     s = np.linspace(lo, hi, round((hi - lo) / TUBE_STEP) + 1)
     if inner:
         s = np.r_[lo - TUBE_STEP, s, hi + TUBE_STEP]
-    ss, phi = np.meshgrid(s, np.arange(m) * 2 * np.pi / m, indexing='ij')
-    x = STARTS * phi / (2 * np.pi)
+    ss, x = np.meshgrid(s, x, indexing='ij')
+    phi = 2 * np.pi * x / STARTS
     pp = arc.twist(ss, phi)
     full = half.full(ss) * _depth(ss, phi)
     plain = F.TUBE_R - (half.end_wall(ss) if inner else 0)
@@ -203,35 +219,44 @@ def _tube(name: str, arc: Arc, half: Half, step: float, inner: bool) -> m3d.Mani
     return _skin(name, arc.place(ss, pp, r), arc.place(s[[0, -1]], zero, zero))
 
 
-def _wire(name: str, middle: np.ndarray, up: np.ndarray, diameter: float) -> m3d.Manifold:
-    """A round wire along points; up: a direction square to the wire at each point."""
-    if diameter < WIRE_MIN:
-        raise ValueError(f'{name}: wire {diameter:.3f} mm, at least {WIRE_MIN} mm casts')
+def _swept(name: str, middle: np.ndarray, up: np.ndarray, section: np.ndarray, turn: np.ndarray) -> m3d.Manifold:
+    """A section, given as points (angle, radius), swept along points; it is turned by `turn` at each of them.
+    up: a direction square to the path at each point, where the section's angle is 0."""
     along = np.gradient(middle, axis=0)
     along /= np.linalg.norm(along, axis=1, keepdims=True)
     up = up - (up * along).sum(1, keepdims=True) * along
     up /= np.linalg.norm(up, axis=1, keepdims=True)
     side = np.cross(along, up)
-    a = np.arange(WIRE_SIDES) * 2 * np.pi / WIRE_SIDES
-    r = diameter / 2 / np.sqrt(np.sinc(2 / WIRE_SIDES))           # the polygon has the round wire's section
-    rings = middle[:, None] + r * (np.cos(a)[None, :, None] * up[:, None] + np.sin(a)[None, :, None] * side[:, None])
+    a, r = section[None, :, 0] + turn[:, None], section[:, 1, None]
+    rings = middle[:, None] + r * (np.cos(a)[..., None] * up[:, None] + np.sin(a)[..., None] * side[:, None])
     return _skin(name, rings, middle[[0, -1]])
 
 
-def _rope(name: str, middle: np.ndarray, up: np.ndarray) -> list[m3d.Manifold]:
-    """Two strands turned round each other along points."""
+def _wire(name: str, middle: np.ndarray, up: np.ndarray, diameter: float) -> m3d.Manifold:
+    """A round wire along points; up: a direction square to the wire at each point."""
+    if diameter < WIRE_MIN:
+        raise ValueError(f'{name}: wire {diameter:.3f} mm, at least {WIRE_MIN} mm casts')
+    n = F.wire_facets(diameter / 2)
+    section = np.column_stack([np.arange(n) * 2 * np.pi / n, np.full(n, diameter / 2)])
+    return _swept(name, middle, up, section, np.zeros(len(middle)))
+
+
+def _rope_section() -> np.ndarray:
+    """(angle, radius) round two strands that lie on a solid heart."""
+    n = 2 * int(np.ceil(F.wire_facets(ROPE / 2) / 2))
+    a = np.arange(n) * 2 * np.pi / n
+    off, r = STRAND_OFF * ROPE, STRAND * ROPE / 2
+    strands = off * np.abs(np.cos(a)) + np.sqrt(np.clip(r ** 2 - (off * np.sin(a)) ** 2, 0, None))
+    return np.column_stack([a, np.maximum(strands, ROPE_CORE / 2)])
+
+
+def _rope(name: str, middle: np.ndarray, up: np.ndarray) -> m3d.Manifold:
+    """Two strands turned round each other along points, as one body."""
     length = np.r_[0, np.cumsum(np.linalg.norm(np.diff(middle, axis=0), axis=1))]
-    at = np.linspace(0, length[-1], max(8, round(length[-1] / ROPE_LEAD * ROPE_RINGS)))
+    at = np.linspace(0, length[-1], int(np.ceil(length[-1] / ROPE_STEP)) + 1)
     middle = np.stack([np.interp(at, length, c) for c in middle.T], -1)
     up = np.stack([np.interp(at, length, c) for c in up.T], -1)
-    along = np.gradient(middle, axis=0)
-    side = np.cross(along / np.linalg.norm(along, axis=1, keepdims=True), up)
-    out = []
-    for k in range(2):
-        a = (2 * np.pi * at / ROPE_LEAD + k * np.pi)[:, None]
-        off = np.cos(a) * up + np.sin(a) * side
-        out.append(_wire(f'{name} strand {k}', middle + STRAND_OFF * ROPE * off, off, STRAND * ROPE))
-    return out
+    return _swept(name, middle, up, _rope_section(), 2 * np.pi * at / ROPE_LEAD)
 
 
 def _groove_wires(name: str, arc: Arc, half: Half) -> list[m3d.Manifold]:
@@ -252,7 +277,7 @@ def _groove_wires(name: str, arc: Arc, half: Half) -> list[m3d.Manifold]:
             out.append(_wire(f'{name} plain wire', bed, up, PLAIN))
         else:
             out.append(_wire(f'{name} bed {k}', bed, up, BED))
-            out += _rope(f'{name} rope {k}', bed + (WIRE_R - BED_R) * up, up)
+            out.append(_rope(f'{name} rope {k}', bed + (WIRE_R - BED_R) * up, up))
     return out
 
 
@@ -306,7 +331,7 @@ def _lip_trim() -> list[m3d.Manifold]:
     ridges = [_wire(f'collar ridge {i}', *line(back), RIDGE) for i, back in enumerate(RIDGES)]
     middle, up = line(ROPE_AT)
     bed = _wire('collar rope bed', middle - (WIRE_R - BED_R) * up, up, BED)
-    return [*ridges, bed, *_rope('collar rope', middle, up)]
+    return [*ridges, bed, _rope('collar rope', middle, up)]
 
 
 def _bore() -> m3d.Manifold:
@@ -344,7 +369,7 @@ def _left(arc: Arc, step: float) -> m3d.Manifold:
     trim = [_in_place(w) for w in _lip_trim()]
     skin = _join([tube, collar, *_groove_wires('left', arc, half), *trim])
     hollow = _tube('left inside', arc, half, step, inner=True) + _in_place(_capsule(CAVITY_R) + _before_lip())
-    arm = _box((0, BRIDGE_U[1]), (-WEB_Y, WEB_Y), (-WEB_Z, WEB_Z))
+    arm = _box((0, BRIDGE_U[1]), (-KNUCKLE_Y, KNUCKLE_Y), (-WEB_Z, WEB_Z))
     bridge = _box(BRIDGE_U, (-BRIDGE_Y, BRIDGE_Y), (-20, 20))
     knuckle = _in_place(_post(KNUCKLE_R, -KNUCKLE_Y, KNUCKLE_Y) + arm + bridge) ^ (tube + collar)
     socket = _in_place(_ball(SOCKET_R, (0, SOCKET_Y, 0)) - _capsule(CAVITY_R))
@@ -357,7 +382,7 @@ def _dome_grains(name: str, y: float) -> list[m3d.Manifold]:
         raise ValueError(f'{name}: granules {GRAIN} mm, at least {GRANULE_MIN} mm casts')
     r = DOME_R + GRAIN / 2 - SINK
     top = np.arcsin(GRAIN / 2 / r)
-    grain = m3d.Manifold.sphere(GRAIN / 2, 16)
+    grain = m3d.Manifold.sphere(GRAIN / 2, F.ball_facets(GRAIN / 2))
     out = []
     for i, down in enumerate(np.linspace(top, np.pi / 2, round((np.pi / 2 - top) * r / GRAIN) + 1)):
         ring = r * np.cos(down)

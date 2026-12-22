@@ -22,11 +22,13 @@ import seats
 from bench import checklist, look, versions
 from bench.camera import Camera
 from bench.piece import Piece
+from bracelet import ellipse_perimeter
 from bracelets import bangle, model
 from scipy.spatial.transform import Rotation
 
-CLASP_STEP, HOOP_STEP = 0.12, 0.25          # mm, facet size of each module: finer meshes pass 4 M faces and the
-SIMPLIFY_MM = 0.01                          # sign-off runs out of memory. Collapses no detail above this
+CLASP_STEP, HOOP_STEP = 0.12, 0.17          # mm, facet size of each module's large surfaces: finer meshes pass 4 M faces
+SIMPLIFY_MM = 0.004                         # and the sign-off runs out of memory. A coarser clean-up joins facets that
+                                            # the detail check needs
 CLASP_TILT_DEG = -22.76                     # the clasp's face leans back from the hoop's plane, about the hoop's two ends
 # fitted to 13 points of DT485 (3811 x 3049): four disc middles, both finials, both collars, the hoop's outline; 9.8 px
 CAMERA_TURN = (0.7423, -0.0293, 0.0597)     # rotation vector, piece to camera
@@ -77,7 +79,7 @@ def build(photo: Path) -> Piece:
     size = bangle.inner_axis([m for name, m in parts if not name.startswith('pin')], inner)
     linked = model.Piece('bangle_hinged', parts, size, inner[0], links=LINKS)
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=len(parts), design='met451447', bangle=True,
-                            length_mm=inner[0])
+                            length_mm=ellipse_perimeter(inner[0] / 2, inner[1] / 2))
     return Piece(seats.manifold_to_trimesh(linked.metal()), [], order, photo_camera(), [], assembly=linked)
 
 

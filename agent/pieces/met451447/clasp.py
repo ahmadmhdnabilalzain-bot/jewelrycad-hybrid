@@ -2,8 +2,8 @@
 hinge between them with its removable pin. Read off wb-57.88c (front), h and i (heights), b and g (back). Lengths in mm.
 
 Each half's `panel` frame: x to the picture's right, y up, z out of the clasp's face, the origin between its two discs.
-The front pin is a bayonet: two lugs at its foot pass the keyways of all seven knuckles, and a quarter turn of the
-finial locks them under the lowest one. It is delivered locked. How the original's pin came out is not visible.
+The front pin is a bayonet: two lugs at its foot and two at its middle pass the keyways of the knuckles, and a quarter
+turn of the finial locks them, the lower ones under the lowest knuckle (left half), the others inside the fourth (right). It is delivered locked. How the original's pin came out is not visible.
 
 Coarser than the original, so that it casts: granules 0.52 (about 0.42), sheet and discs 0.8 (about 0.2 to 0.4),
 filigree wire 0.45 (about 0.25), cup walls 0.6 (about 0.2). Every mass is hollow with one wall, 0.8, so that the sleeve
@@ -36,10 +36,11 @@ CUP_FOOT = 0.6
 WIRE = 0.45                                        # filigree
 
 PITCH_Y, KNUCKLES = 5.83, 7                        # the odd knuckles, from the top, belong to the picture's left half
-KNUCKLE_R, BORE_R, KEY_R, KEY_W = 3.0, 1.5, 2.1, 1.4
+KNUCKLE_R, BORE_R, KEY_R, KEY_W = 3.0, 1.45, 2.15, 1.7
 HEM_X, HEM_Y = 3.9, 26.5                           # the upright sheet along the hinge: its inner face, half its length
 NECK_R, FINIAL_R, FINIAL_H = 2.9, 3.3, 4.3
-LUG_H = 1.2
+LUG_H, LUG_W = 1.2, 1.1                             # height and width of the pin's lugs
+MIDDLE = 4                                         # the pin has lugs in the hollow of this knuckle of the right half too
 WEB = 1.7                                          # half the width of the box between a knuckle and the hem
 HINGE = Frame(np.array([0.0, 0.0, FRONT_HINGE_Z]), np.array([[0.0, 1, 0], [0, 0, 1], [1, 0, 0]]))   # x: to the viewer
 # the three large granules on the first and last knuckle: (degrees round from the front, height)
@@ -118,10 +119,10 @@ def _collar(side: int, step: float, name: str) -> tuple[list[Solid], list[Solid]
     metal = [cylinder(COLLAR_R, -COLLAR_W, COLLAR_OVERLAP, step, name)]
     around = along([(0.0, 0.0), (2 * np.pi * COLLAR_R, 0.0)])[:-1, 0]
     for z in (-COLLAR_W + 0.3, -COLLAR_W + 0.75, COLLAR_OVERLAP - 0.75, COLLAR_OVERLAP - 0.3):
-        metal += grains(*barrel(around, np.full_like(around, z)), GRAIN, step)
+        metal += grains(*barrel(around, np.full_like(around, z)), GRAIN)
     middle, reach = COLLAR_OVERLAP - wide / 2, np.radians(118) * COLLAR_R
     beads = along([(-reach, 0.0), (reach, 0.0)], 1.45)[:, 0]
-    metal += grains(*barrel(beads, np.full_like(beads, middle)), 1.3, step, -0.2)
+    metal += grains(*barrel(beads, np.full_like(beads, middle)), 1.3, -0.2)
     rest = 2 * np.pi * COLLAR_R - 2 * reach
     count = round(rest / 1.9)
     for i in range(count):
@@ -139,7 +140,7 @@ def _boss(b: Boss, at: Frame, step: float, name: str) -> tuple[list[Solid], list
     and through a stem where the ball stands beside the sleeve."""
     body = Bulb(pear_outline(b.width * BOSS_SCALE, b.length * BOSS_SCALE, b.tip_deg), BOSS_H, below_deg=155)
     middle, sleeve = at.points((b.x, b.y, b.z)), at.points((b.x, 0, SLEEVE_AXIS))
-    metal = [body.body(name), *body.granulated(step), *grains((0, 0, BOSS_H + 0.6), (0, 0, 1), KNOB, step)]
+    metal = [body.body(name), *body.granulated(), *grains((0, 0, BOSS_H + 0.6), (0, 0, 1), KNOB)]
     return ([m.translate(middle) for m in metal] + [rod(middle, sleeve, 2.2, step, name + ' stem')],
             [body.inside(WALL, name).translate(middle), rod(middle, sleeve, 1.3, step, name + ' drain')])
 
@@ -182,8 +183,8 @@ def _knuckle(number: int, side: int, step: float) -> list[Solid]:
     metal = [cylinder(KNUCKLE_R, -half, half, step, name)]
     around = along([(0.0, 0.0), (2 * np.pi * KNUCKLE_R, 0.0)])[:-1, 0]
     for z in (half - 0.27, half - 0.71, half - 1.15):
-        metal += grains(*barrel(around, np.full_like(around, z)), GRAIN, step)
-        metal += grains(*barrel(around, np.full_like(around, -z)), GRAIN, step)
+        metal += grains(*barrel(around, np.full_like(around, z)), GRAIN)
+        metal += grains(*barrel(around, np.full_like(around, -z)), GRAIN)
     trio = TRIOS.get(number, ())
     for i in range(6):
         turn = 60 * i + 30
@@ -193,7 +194,7 @@ def _knuckle(number: int, side: int, step: float) -> list[Solid]:
     for turn, z in trio:
         s = np.radians(turn) * KNUCKLE_R
         metal += curl(barrel, s, z, 2.8, WIRE, True, f'{name} collet')
-        metal += grains(*barrel(np.array([s]), np.array([z])), TRIO_D, step, -TRIO_OUT)
+        metal += grains(*barrel(np.array([s]), np.array([z])), TRIO_D, -TRIO_OUT)
     return [HINGE.place(m.translate((0, 0, _knuckle_y(number)))) for m in [*metal, _web(WEB, HEM_X + 0.4, half, side)]]
 
 
@@ -224,11 +225,11 @@ def _finial_dome() -> Bulb:
 def _finial(step: float, name: str) -> list[Solid]:
     """The granulated cap of the pin, its flat side at z = 0."""
     dome = _finial_dome()
-    a = np.linspace(0, 2 * np.pi, 64, endpoint=False)
+    a = np.linspace(0, 2 * np.pi, 80, endpoint=False)
     edge = np.stack([np.cos(a), np.sin(a), 0 * a], 1)
-    return [dome.body(name), *dome.granulated(step, end_deg=86),
+    return [dome.body(name), *dome.granulated(end_deg=86),
             ring_wire(edge * FINIAL_R + (0, 0, 0.25), edge, 0.5, name + ' edge'),
-            *grains((0, 0, FINIAL_H + 0.7), (0, 0, 1), 1.3, step)]
+            *grains((0, 0, FINIAL_H + 0.7), (0, 0, 1), 1.3)]
 
 
 ENDS = PITCH_Y * KNUCKLES / 2 - CLEAR / 2                       # the outer faces of the first and last knuckle
@@ -248,12 +249,16 @@ def _pin_seat(step: float) -> tuple[list[Solid], list[Solid]]:
     return [HINGE.place(m) for m in [neck, *cap]], [HINGE.place(room), HINGE.place(dome.transform(over))]
 
 
+def _lugs(z: float, step: float) -> Solid:
+    """Two lugs of the pin, from height z up, turned across the keyways."""
+    bar = Solid.cube((LUG_W, 2 * KEY_R, LUG_H)).translate((-LUG_W / 2, -KEY_R, z))
+    return bar ^ cylinder(KEY_R - CLEAR, z, z + LUG_H, step, 'pin lugs')
+
+
 def pin_front(step: float) -> trimesh.Trimesh:
     """Locked: its lugs lie across the keyways."""
     r, foot = BORE_R - CLEAR, CHAMBER[1] + CLEAR
-    lugs = prism([(-0.55, -KEY_R + CLEAR), (0.55, -KEY_R + CLEAR), (0.55, KEY_R - CLEAR), (-0.55, KEY_R - CLEAR)], foot,
-                 foot + LUG_H) ^ cylinder(KEY_R - CLEAR, foot, foot + LUG_H, step, 'pin lugs')
-    solids = [cylinder(r, foot, HEAD_Y, step, 'pin'), lugs,
+    solids = [cylinder(r, foot, HEAD_Y, step, 'pin'), _lugs(foot, step), _lugs(_knuckle_y(MIDDLE) - LUG_H / 2, step),
               cylinder(NECK_R, ENDS + CLEAR, HEAD_Y + 0.4, step, 'pin neck'),
               *(m.translate((0, 0, HEAD_Y)) for m in _finial(step, 'upper finial'))]
     return one_body(HINGE.place(union(solids)), 'pin_front')
@@ -265,7 +270,7 @@ def _hem(side: int, step: float) -> tuple[list[Solid], list[Solid]]:
     """The upright sheet along the hinge, the beads on the sleeve's edge, and the drain behind the knuckles."""
     sheet = Solid.cube((WALL, 2 * HEM_Y, 6.3)).translate((HEM_X, -HEM_Y, 30.4))
     end = axis_frame((SLEEVE_IN[0] + 0.3, 0, SLEEVE_IN[1]), (1, 0, 0))
-    beads = [end.place(g) for g in circle_row(SLEEVE_R, 0, GRAIN, step)]
+    beads = [end.place(g) for g in circle_row(SLEEVE_R, 0, GRAIN)]
     drain = Solid.cube((3, 5.0, 1.2)).translate((HEM_X - 1, -2.5, 28.7))
     turn = np.diag([side, 1.0, 1.0]) @ np.eye(3, 4)
     return [m.transform(turn) for m in [sheet, *beads]], [drain.transform(turn)]

@@ -1,7 +1,7 @@
 """Solids for the Met armlet's clasp: granules, beaded wires, granulated bosses and frames. Lengths in mm.
 
-Everything is an exact mesh in manifold3d. A granule is sunk half-way into its carrier and touches its neighbours, so no
-slot stays open between them.
+Everything is an exact mesh in manifold3d. A granule is sunk half-way into its carrier and stands just free of its
+neighbours: where they overlapped, the unions left thousands of slivers and tunnels.
 """
 from __future__ import annotations
 
@@ -12,13 +12,16 @@ import manifold3d as m3d
 import numpy as np
 import shapely
 import trimesh
+from frame import ball_facets, wire_facets
 
-GRAIN = 0.52                    # granule diameter; about 0.42 on the original
-PITCH = 0.48                    # granule spacing along a row: neighbours overlap by 0.04
-ROW = 0.43                      # spacing of the rows of a granulated field
+GRAIN = 0.488                  # granule diameter; about 0.42 on the original
+PITCH = 0.55                    # granule spacing along a row
+ROW = 0.48                      # spacing of the rows of a granulated field
 LIFT = 0.04                     # a field's granules stand this much prouder than half: deeper, darker valleys
-FINE_STEP = 0.06                # steps below this give rounder granules
-BEAD_MIN = 1.0                  # granules from this size on are seen one by one, and get more facets
+SKIRT = 0.2                     # a small granule's sides go straight down this far, into its carrier
+# a small granule's points: (degrees from its top, how many, turned by this share of a step). The fewest that keep every
+# facet under 0.1 mm, found by trying
+GRAIN_RINGS = ((24.1, 6, 0.26), (44.5, 12, 0.96), (67.0, 15, 0.06), (90.0, 17, 0.04))
 CRUMB_MM3 = 0.05                # shavings a cut leaves behind; anything larger must hang together
 
 Solid = m3d.Manifold
@@ -51,7 +54,7 @@ def axis_frame(origin, z_axis, x_hint=(0.0, 1.0, 0.0)) -> Frame:
 
 def sides(radius: float, step: float) -> int:
     """Facets round a circle: more for a finer step, within what still looks round and stays light."""
-    return int(np.clip(np.ceil(2 * np.pi * radius / (8 * step)), 48, 160))
+    return int(np.clip(np.ceil(2 * np.pi * radius / (8 * step)), 72, 160))
 
 
 def solid(vertices, faces, name: str) -> Solid:
@@ -102,9 +105,9 @@ def prism(polygon, z0: float, z1: float) -> Solid:
     return m3d.CrossSection([ring]).extrude(z1 - z0).translate((0, 0, z0))
 
 
-def loft(rings: np.ndarray, name: str, closed: bool = False, tips: np.ndarray | None = None) -> Solid:
-    """Skin over rings (rows, points, 3), capped at both ends by a fan from the ring's middle or from the two `tips`, or
-    closed on itself like a wire ring."""
+def loft(rings: np.ndarray, name: str, closed: bool = False) -> Solid:
+    """Skin over rings (rows, points, 3), capped at both ends by a fan from the ring's middle, or closed on itself like
+    a wire ring."""
     rows, n = rings.shape[:2]
     i, k = np.meshgrid(np.arange(rows if closed else rows - 1), np.arange(n), indexing='ij')
     a, b = i * n + k, i * n + (k + 1) % n
@@ -113,7 +116,7 @@ def loft(rings: np.ndarray, name: str, closed: bool = False, tips: np.ndarray | 
     v = rings.reshape(-1, 3)
     if not closed:
         k, first, last = np.arange(n), rows * n, rows * n + 1
-        v = np.vstack([v, rings[[0, -1]].mean(1) if tips is None else tips])
+        v = np.vstack([v, rings[[0, -1]].mean(1)])
         end = (rows - 1) * n
         faces = np.vstack([faces, np.stack([(k + 1) % n, k, np.full(n, first)], 1),
                            np.stack([end + k, end + (k + 1) % n, np.full(n, last)], 1)])
@@ -122,32 +125,32 @@ def loft(rings: np.ndarray, name: str, closed: bool = False, tips: np.ndarray | 
     return solid(v, faces, name)
 
 
-def ring_wire(path: np.ndarray, normals: np.ndarray, diameter: float, name: str, facets: int = 10) -> Solid:
+def ring_wire(path: np.ndarray, normals: np.ndarray, diameter: float, name: str) -> Solid:
     """A round wire along a closed path; `normals` point away from the carrier."""
     t = np.roll(path, -1, 0) - np.roll(path, 1, 0)
     across = np.cross(t, normals)
     across /= np.linalg.norm(across, axis=1, keepdims=True)
     up = np.cross(across, t)
     up /= np.linalg.norm(up, axis=1, keepdims=True)
-    a = np.linspace(0, 2 * np.pi, facets, endpoint=False)[None, :, None]
+    a = np.linspace(0, 2 * np.pi, wire_facets(diameter / 2), endpoint=False)[None, :, None]
     return loft(path[:, None] + diameter / 2 * (np.cos(a) * across[:, None] + np.sin(a) * up[:, None]), name, True)
 
 
-def _grain(facets: int, lowest_deg: float) -> np.ndarray:
-    """Rings of points of a ball of radius 1 below its upper pole, down to `lowest_deg`. They lie a little
-    outside the ball, so that the facets keep its size and neighbours in a row still overlap."""
-    colat = np.radians(np.linspace(0, lowest_deg, facets // 2))[1:, None]
-    a = np.linspace(0, 2 * np.pi, facets, endpoint=False)[None]
-    ball = np.stack([np.sin(colat) * np.cos(a), np.sin(colat) * np.sin(a), np.cos(colat) * np.ones_like(a)], -1)
-    return ball / np.sqrt(np.cos(np.pi / facets))
+def _grain() -> Solid:
+    """The half ball that shows of a small granule, on a straight skirt: half the triangles of a whole ball's cut."""
+    r = GRAIN / 2
+    points = [[(0.0, 0.0, r)]]
+    for down, count, turn in GRAIN_RINGS:
+        t, a = np.radians(down), 2 * np.pi * (np.arange(count) + turn) / count
+        points.append(r * np.stack([np.sin(t) * np.cos(a), np.sin(t) * np.sin(a), np.full(count, np.cos(t))], 1))
+    points.append(points[-1] - (0, 0, SKIRT))
+    return Solid.hull_points(np.vstack(points))
 
 
-def grains(points, normals, diameter: float, step: float, sink: float = 0.0) -> list[Solid]:
+def grains(points, normals, diameter: float, sink: float = 0.0) -> list[Solid]:
     """Granules with their middle on the points (or `sink` below), their poles along the normals."""
-    small = 14 if step < FINE_STEP else 8
-    # a small granule's lower half lies in its carrier: all its rings go to the half that shows
-    rings = _grain(small + 10, 160) if diameter >= BEAD_MIN else _grain(small, 100)
-    ball = loft(rings * diameter / 2, 'granule', tips=np.array([(0, 0, diameter / 2), (0, 0, -diameter / 2)]))
+    r = diameter / 2
+    ball = _grain() if diameter == GRAIN else Solid.sphere(r, ball_facets(r))
     points, normals = np.asarray(points, float).reshape(-1, 3), np.asarray(normals, float).reshape(-1, 3)
     out = []
     for p, n in zip(points, normals):
@@ -175,11 +178,11 @@ def apart(points: np.ndarray, gap: float) -> np.ndarray:
     return np.array(kept, int)
 
 
-def circle_row(radius: float, z: float, diameter: float, step: float, pitch: float = PITCH) -> list[Solid]:
+def circle_row(radius: float, z: float, diameter: float, pitch: float = PITCH) -> list[Solid]:
     """Granules in a circle about the z axis, poles along z."""
     a = np.linspace(0, 2 * np.pi, round(2 * np.pi * radius / pitch), endpoint=False)
     p = np.stack([radius * np.cos(a), radius * np.sin(a), np.full_like(a, z)], 1)
-    return grains(p, np.tile((0.0, 0.0, 1.0), (len(p), 1)), diameter, step)
+    return grains(p, np.tile((0.0, 0.0, 1.0), (len(p), 1)), diameter)
 
 
 def pear_outline(width: float, length: float, towards_deg: float, tip_r: float = 1.1) -> np.ndarray:
@@ -222,7 +225,7 @@ class Bulb:
             raise ValueError(f'{name}: too small to be hollow with a {wall} mm wall')
         return Bulb(self.outline * (1 - wall / r), self.height - wall, self.point, self.below_deg).body(name)
 
-    def granulated(self, step: float, start: float = 0.75, end_deg: float = 112.0) -> list[Solid]:
+    def granulated(self, start: float = 0.75, end_deg: float = 112.0) -> list[Solid]:
         """Granules in rings round the top, `start` mm from it, each ring turned half a pitch against the last."""
         t = np.linspace(0, np.radians(end_deg), 400)
         mid = self.at(np.full(400, 0.25), t)
@@ -236,7 +239,7 @@ class Bulb:
             lower, e = np.full(count, turn), 1e-3
             p = self.at(u, lower)
             normal = np.cross(self.at(u, lower + e) - p, self.at((u + e) % 1, lower) - p)
-            out += grains(p, normal, GRAIN, step, -LIFT)
+            out += grains(p, normal, GRAIN, -LIFT)
         return out
 
 
@@ -254,11 +257,11 @@ def on_barrel(radius: float) -> Place:
 
 def curl(place: Place, s: float, z: float, size: float, wire: float, up: bool, name: str) -> list[Solid]:
     """One filigree ring with the small curl inside it, bent onto a carrier."""
-    a = np.linspace(0, 2 * np.pi, 28, endpoint=False)
     out = []
     small = 0.46 * size
     for k, (d, dz) in enumerate(((size, 0.0), (small, (1 if up else -1) * (size - small) / 2))):
         r = (d - wire) / 2
+        a = np.linspace(0, 2 * np.pi, wire_facets(d / 2), endpoint=False)
         p, n = place(s + r * np.cos(a), z + dz + r * np.sin(a))
         out.append(ring_wire(p, n, wire, f'{name}, ring {k + 1}'))
     return out
