@@ -58,6 +58,20 @@ exact CAD, cut after `finish`.
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
 (CD-050), so a line the customer must see is deeper than that.
 
+## When the judges say "not the same piece": rebuild what reads first
+
+A figural ring with paved forehead plates and gem eyes (CB04) failed three blind judgements while the chasing was being
+improved, and passed the next one 3 of 3 after its **stones** were rebuilt. Judges named the stone fields and the eyes
+first; fragmented hair and a flattened shoulder were named too but did not decide the verdict.
+
+- A plate the photo shows packed with stones is a `bench.pave` field, not a few drilled stones on a raised rim:
+  `pave.Field(lay='centres', at=clicked stones, seen_mm=, sizes=clicked + fillers)` over the plate's outline, on a plate
+  ironed with `pave.IRON_MM`, then `pave.pave(..., grains=True, bead_over_mm=.22)`.
+- A round dome-shaped eye is a cabochon in a collar (`seats.stone_rim('cabochon', ...)` + `seats.cabochon_seat`), with
+  no carved lid ring round it. A faceted stone there reads as a different jewel.
+- Eyes and plates changed in the same round, so which of the two turned the verdict is not known.
+- A judge sees only the side-by-side sheet: no earlier verdicts, and not how many must agree.
+
 ## A thick body (body as the shank, a head with no open back)
 
 A generated form is solid. The casting-flow check then finds dozens of heavy places that freeze last. In this order, all on
