@@ -45,6 +45,7 @@ from shank import PROFILE as S_PROFILE
 from cad import blend, categories, contour as K, coverage, end_heads as EH, quality, reading_heads, row_head as RH
 from cad import shank_designs as SD
 from cad import shank_types as ST
+from cad import shank_types_bands as STB
 from cad.types import Assembly, Part, PlanGap, StonePlacement
 
 log = logging.getLogger("cad.plan")  # each element as its build starts: cad.isolate names a crash by the last one
@@ -1887,7 +1888,8 @@ def union(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
         # itself shaved them into slivers all round (W3: 1 190 facet pairs turning 5-15 deg, the gate's DETAIL)
         n = max(256, int(math.pi / math.acos(1 - chord / (id_mm / 2))))
         bore = m3d.Manifold.cylinder(200.0, id_mm / 2 - chord, id_mm / 2 - chord, n, True).rotate([90.0, 0.0, 0.0])
-        metal = metal - bore
+        for x in STB.bores(asm):
+            metal = metal - bore.translate([x, 0.0, 0.0])
     return metal
 
 
