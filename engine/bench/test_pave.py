@@ -136,6 +136,15 @@ def test_iron_under_an_outline_two_fields_share():
     assert (once.field == both.field).all(), 'an outline that two fields share is ironed once'
 
 
+def test_a_stone_clicked_over_its_outline_is_named():
+    clay = dome(1.6)
+    at = C.pick(clay, FROM_ABOVE, np.array([[450, 450], [450 + 60 * 2.6, 450]], float))
+    field = P.Field('coat', (C.patch(clay, FROM_ABOVE, circle(3.0)),), (1.2,), lay='centres', at=at, seen_mm=(1.2, 1.2), gives_mm=.3)
+    skin = P._Skin(clay, [field], (), None)
+    named = P._over_outline(skin, P._bed(skin, [field]))
+    assert len(named) == 1 and np.linalg.norm(np.subtract(named[0]['at'], at[1])) < .1 and .25 < named[0]['over_mm'] < .6, named
+
+
 def test_snout_as_clicked():
     clay = snout()
     seen = np.array([(x, y) for x in (1, 2.4, 3.8, 5.2) for y in (0, -1.35)], float)
@@ -152,6 +161,7 @@ def test_snout_as_clicked():
     assert np.linalg.norm(at_mm[:, None] - image[None], axis=2).min(1).max() < 1e-6
     for p in at:                                      # each clicked stone is where it was clicked, or made room a little
         assert np.linalg.norm(at_mm - p, axis=1).min() < field.gives_mm + .05
+    assert isinstance(laid.report['clicked_over_the_outline'], list)
     assert laid.report['stones'] > 12, 'the ground between the clicked stones is filled'
     print('snout', laid.report)
 

@@ -83,7 +83,8 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
    gold in the field and the coloured stones' outlines look nibbled (look at the eye of an animal: eight bites, not four).
    **A coloured stone in the coat** (a sapphire eye): a field of its own over the same region, `lay='centres'`, one click,
    `click_materials=('sapphire',)`. It shares the coat's beads, and its material goes to `export.Stone` on both halves.
-6. **Report**: `cover` (stone area / region area; 0.5 to 0.65 on tight curves), `left_out_no_room` (stones of the lay
+6. **Report**: `cover` (stone area / region area; 0.5 to 0.65 on tight curves), `clicked_over_the_outline` (these are pushed inwards and the row
+   behind them loses a stone: widen the outline there by `over_mm`), `left_out_no_room` (stones of the lay
    that met a neighbour or the outline: move the click or the outline), `left_out_unheld` (three beads had no room),
    `smaller_for_metal` and `left_out_thin` (under 0.35 mm of metal behind the seat: which stone took a smaller size or went; to
    keep it, `pave.thicken` before any line is carved),
