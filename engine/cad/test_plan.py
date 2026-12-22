@@ -59,6 +59,17 @@ def test_h3_motif():
     print(f"H3 {len(m.faces)} faces, {m.volume:.1f} mm3, {time.time() - t:.0f} s")
 
 
+def test_h3_stones_stand_clear():
+    """Every stone on H3's bent wire is seated: no bead of the stones beside it and no post under it stands in it."""
+    import seats
+    from cad import quality
+    d = json.loads((ROOT / "analysis" / "design_intent" / "H3.intent.json").read_text())
+    asm, _ = plan.build(d, karat=18)
+    rep = quality.stone_checks(seats.trimesh_to_manifold(plan.to_mesh(asm)), [s.to_export() for s in asm.stones()],
+                               expected=len(d["stones"]))
+    assert rep["pass"], rep["problems"]
+
+
 def test_shoulder_flare():
     """A low bezel (its cup into the band) wider than a thin band: the shoulders flare to the cup's width at the head
     (no bare cup wall seen from the front) and taper back to the band's own width; one cast body."""
@@ -229,4 +240,5 @@ if __name__ == "__main__":
     test_shoulders_rise_in_one_crest()
     test_shoulder_flare()
     test_h3_motif()
+    test_h3_stones_stand_clear()
     print("PASS")

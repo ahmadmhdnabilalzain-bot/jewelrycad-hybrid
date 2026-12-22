@@ -1381,6 +1381,14 @@ def clear_collisions(stones: list[dict], band_parts: set, report: list, fixed: l
     return [s for s in stones if any(s is k for k in kept[len(fixed):])]
 
 
+def _loose_placement(s: dict, name: str) -> StonePlacement:
+    """A loose stone of the intent, as it lies in its seat."""
+    from cad import heads as H
+    M = stone_frame(s["position"], s.get("direction") or (0, 0, 1), s.get("x_axis"))
+    return StonePlacement(s["shape"], tuple(s["size_mm"]), tuple(s["position"]), tuple(M[:3, 2]), "pave",
+                          None if s["shape"] in H.SQUARE else tuple(M[:3, 0]), s.get("material", "diamond"), name)
+
+
 def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, list, list[StonePlacement]]:
     """Cutters (seat + light hole) and retainers (shared beads) for stones set into metal that no head library
     seats: pavé on a band, flower and outline stones. Each stone's seat is the library's (cad.heads.seat_cutter) in a
@@ -1397,8 +1405,7 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, l
         M = stone_frame(s["position"], s.get("direction") or (0, 0, 1), s.get("x_axis"),
                         (0.0, 0.0, H.girdle_z(shape, W) + H.proportions(shape, W)["girdle"] / 2))
         cutters.append(seats.place(H.seat_cutter(shape, L, W, depth=3.0, clear_above=1.5), M))
-        placed.append(StonePlacement(shape, tuple(sz), tuple(s["position"]), tuple(M[:3, 2]), "pave",
-                                     None if shape in H.SQUARE else tuple(M[:3, 0]), s.get("material", "diamond"), name))
+        placed.append(_loose_placement(s, name))
     made, retainers = {}, []
     for b, n, dm in _shared_beads(placed):
         bd = seats.bead_diameter(dm)
@@ -1429,7 +1436,12 @@ def _shared_beads(placed: list[StonePlacement]) -> list[tuple[np.ndarray, np.nda
     beads, held = [], set()
     # neighbours: stones whose girdles are within BEAD_REACH_MM (a counted French row spaces them wider than 1.6 x
     # the stone: H6's 1.06 mm stones at 1.8 mm got no bead along the row and sat bare in their holes)
-    for i, j in sorted(cKDTree(P).query_pairs(float(longest) + BEAD_REACH_MM)):
+    tree = cKDTree(P)
+    for i, j in sorted(tree.query_pairs(float(longest) + BEAD_REACH_MM)):
+        middle = 0.5 * (P[i] + P[j])
+        if any(k not in (i, j) and np.linalg.norm(P[k] - middle) < D[k] / 2
+               for k in tree.query_ball_point(middle, float(longest) / 2)):
+            continue  # not neighbours: a third stone lies between them, and their bead would stand in it (H3's bend)
         n = N[i] + N[j]
         n /= np.linalg.norm(n)
         side = np.cross(n, P[j] - P[i])
@@ -1618,7 +1630,7 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
                 continue
             part, feet = build_motif(d, e)
             asm.add(part)
-            asm.add(build_posts(d, feet, e["name"], 1.0))
+            asm.add(build_posts(d, feet, e["name"], 1.0, [_loose_placement(s, e["name"]) for s in _stones_of(d, e["name"])]))
             report.append({"element": e["name"], "built": f"{tp}: outline wire Ø {part.meta['wire_d']} on "
                                                           f"{len(feet)} posts"})
         elif tp in ("head.prong_4", "head.prong_6", "head.bezel") or tp.startswith("shank"):
