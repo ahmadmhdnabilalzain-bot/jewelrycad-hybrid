@@ -1,11 +1,17 @@
 """The photo bank keeps only reusable licences, stays polite, never lands in the repository, and splits into a sealed
 set and three rounds of the stated mix.
 Run: uv run python test_photo_bank.py"""
+import contextlib
 import hashlib
+import io
 import os
+import random
+import tempfile
 from collections import Counter
+from pathlib import Path
 
 import yaml
+from PIL import Image
 
 import photo_bank as B
 import photo_bank_sources as S
@@ -22,7 +28,7 @@ def refused(f, *a) -> str:
 def test_only_reusable_licences_pass():
     for good in ('CC0', 'Public domain', 'CC BY 4.0', 'cc-by-2.0', 'CC BY 3.0 de'):
         assert S.licence_allowed(good), good
-    for bad in ('CC BY-SA 4.0', 'CC BY-NC 2.0', 'CC BY-ND 4.0', 'GFDL', 'All rights reserved', ''):
+    for bad in ('CC BY-SA', 'CC BY-NC', 'CC BY-ND', 'CC BY 4.0 nc', 'CC BY-SA 4.0', 'CC BY-NC 2.0', 'CC BY-ND 4.0', 'GFDL', 'All rights reserved', ''):
         assert not S.licence_allowed(bad), bad
 
 
@@ -82,7 +88,7 @@ def test_the_bank_is_never_inside_the_repository():
 
 def photo(n, kind='ring', difficulty='very_complex', refusal=None):
     return {'id': f'met:{n}:0', 'sha256': hashlib.sha256(str(n).encode()).hexdigest(), 'licence': 'CC0',
-            'kind': kind, 'difficulty': difficulty, 'refusal': refusal, 'source': 'met'}
+            'kind': kind, 'difficulty': difficulty, 'refusal': refusal, 'source': 'met', 'hard': 'openwork'}
 
 
 def stock():
@@ -141,6 +147,102 @@ def test_the_public_file_names_no_photo():
 def test_objects_being_built_are_not_blind():
     seen = B.seen_objects()
     assert {'met:451447', 'met:238030', 'met:16849'} <= seen
+    assert B.is_seen({'id': 'met:238030:1', 'source': 'met', 'source_page': 'https://x/1'}, seen)
+
+
+class Pictures:
+    """Serves made-up photos by address."""
+    def __init__(self, **files):
+        self.files = files
+
+    def get(self, url, params=None):
+        answer = self.files[url.rsplit('/', 1)[-1]]
+        if isinstance(answer, Exception):
+            raise answer
+        return type('Answer', (), {'content': answer})()
+
+
+def picture(seed, exif_turn=False):
+    pixels = random.Random(seed).randbytes(32 * 24)
+    image = Image.frombytes('L', (32, 24), pixels).resize((640, 480), Image.BILINEAR).convert('RGB')
+    out, exif = io.BytesIO(), Image.Exif()
+    if exif_turn:  # stored lying on its side, with the note a camera writes
+        image, exif[274] = image.transpose(Image.ROTATE_90), 6
+    image.save(out, 'JPEG', quality=92, exif=exif)
+    return out.getvalue()
+
+
+def in_bank(test):
+    def run():
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ['PHOTO_BANK_DIR'] = tmp + '/bank'
+            try:
+                test(Path(tmp))
+            finally:
+                del os.environ['PHOTO_BANK_DIR']
+    return run
+
+
+def candidate(name):
+    return {'id': f'commons:{name}:0', 'source': 'commons', 'source_page': f'https://x/{name}',
+            'image_url': f'https://x/{name}', 'licence': 'CC0', 'credit': '', 'title': name, 'note': ''}
+
+
+@in_bank
+def test_seen_and_double_photos_stay_out(tmp):
+    (tmp / 'seen').mkdir()
+    (tmp / 'seen' / 'old.jpg').write_bytes(picture(1, exif_turn=True))
+    assert 'no photos in' in refused(B.known, [str(tmp / 'nowhere')])
+    assert 'run `known' in refused(B.known_hashes, B.bank_dir())
+    B.known([str(tmp / 'seen')])
+    for name in ('seen', 'new', 'again'):
+        B.append_jsonl(B.bank_dir() / 'candidates.jsonl', candidate(name))
+    B.fetch(Pictures(seen=picture(1), new=picture(2), again=picture(2)), ['commons'])
+    held = {r['id']: 'file' in r for r in B.read_jsonl(B.bank_dir() / 'fetched.jsonl')}
+    assert held == {'commons:seen:0': False, 'commons:new:0': True, 'commons:again:0': False}, held
+    (B.bank_dir() / 'labels').mkdir()
+    B.append_jsonl(B.bank_dir() / 'labels' / 'a.jsonl', {'id': 'commons:new:0', 'accept': True, 'kind': 'ring'})
+    assert [r['id'] for r in B.records(B.bank_dir())] == ['commons:new:0']
+    B.append_jsonl(B.bank_dir() / 'labels' / 'z.jsonl', {'id': 'commons:new:0', 'accept': False})
+    assert B.records(B.bank_dir()) == [], 'a later label line wins'
+
+
+@in_bank
+def test_a_throttled_link_is_not_a_failure_and_is_not_asked_again(tmp):
+    (B.bank_dir() / 'lists').mkdir()
+    rows = [{**candidate(n), 'sha256': hashlib.sha256(n.encode()).hexdigest()} for n in ('a', 'b', 'c')]
+    (B.bank_dir() / 'lists' / 'sealed.yaml').write_text(yaml.safe_dump(rows))
+    web = Pictures(a=b'a', b=S.Throttled('wait'), c=b'c')
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        refused(B.verify, web)
+    assert '1 good, 0 failures, 2 not checked' in out.getvalue(), out.getvalue()
+    web.files |= {'a': S.SourceError('must not be asked twice'), 'b': b'b', 'c': b'changed'}
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        refused(B.verify, web)
+    assert '2 good, 1 failures, 0 not checked' in out.getvalue(), out.getvalue()
+
+
+class Museum:
+    def __init__(self, answers):
+        self.answers = answers
+
+    def json(self, url, params=None):
+        return next(v for k, v in self.answers.items() if k in url)
+
+
+def test_museum_adapters_take_open_images_only():
+    met = Museum({'/search': {'objectIDs': [1, 2]},
+                  '/objects/1': {'isPublicDomain': False, 'primaryImage': 'https://i/x.jpg'},
+                  '/objects/2': {'isPublicDomain': True, 'primaryImage': 'https://i/a b.jpg', 'objectURL': 'https://o/2',
+                                 'additionalImages': ['https://i/c.jpg', 'https://i/d.jpg']}})
+    assert [(c.id, c.image_url) for c in S.met(met, 'ring', 5)] == [
+        ('met:2:0', 'https://i/a%20b.jpg'), ('met:2:1', 'https://i/c.jpg')]
+    cleveland = Museum({'artworks': {'data': [
+        {'id': 3, 'share_license_status': 'Copyrighted', 'url': 'u', 'images': {'web': {'url': 'n'}}},
+        {'id': 4, 'share_license_status': 'CC0', 'url': 'u', 'images': {'web': {'url': 'y'}}}]}})
+    assert [c.id for c in S.cleveland(cleveland, 'ring', 5)] == ['cleveland:4:0']
 
 
 if __name__ == '__main__':

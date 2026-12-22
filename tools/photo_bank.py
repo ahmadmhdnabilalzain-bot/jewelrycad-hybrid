@@ -22,6 +22,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -30,8 +31,8 @@ from pathlib import Path
 import yaml
 from PIL import Image, ImageDraw, ImageOps
 
-from bench_complex import dhash, training_hashes
-from photo_bank_sources import SOURCES, Candidate, Http, SourceError, Throttled, licence_allowed
+from bench_complex import dhash
+from photo_bank_sources import PICTURES, SOURCES, Http, SourceError, Throttled, licence_allowed
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'analysis' / 'proof_plan' / 'photos' / 'manifest.yaml'
@@ -77,25 +78,54 @@ def distance(a: str, b: str) -> int:
 
 
 def seen_objects() -> set[str]:
-    """Museum objects the repository already names: a builder may have looked at them."""
-    found = subprocess.run(
-        ['git', 'grep', '-hIoE', r'(metmuseum\.org/art/collection/search|clevelandart\.org/art)/[0-9.]+'],
-        cwd=ROOT, capture_output=True, text=True).stdout.split()
-    ids = {f'{"met" if "metmuseum" in hit else "cleveland-accession"}:{hit.rsplit("/", 1)[1]}' for hit in found}
-    return ids | BEING_BUILT
+    """Museum objects the repository already names, as a page address or as 'met 123456': a builder may have looked
+    at them."""
+    patterns = r'(metmuseum\.org/art/collection/search/|clevelandart\.org/art/|\bmet[ _:#-]*(object )?)[0-9][0-9.]{3,}'
+    run = subprocess.run(['git', 'grep', '-hIioE', patterns], cwd=ROOT, capture_output=True, text=True)
+    if run.returncode not in (0, 1):  # 1: nothing found
+        raise SystemExit(f'photo_bank: cannot list the museum objects the repository names: {run.stderr.strip()}')
+    ids = set(BEING_BUILT)
+    for hit in run.stdout.splitlines():
+        number = re.search(r'[0-9][0-9.]*$', hit).group().rstrip('.')
+        if 'clevelandart' in hit.lower():
+            ids.add(f'cleveland-accession:{number}')  # accession numbers carry dots: 1928.234
+        else:
+            ids.add(f'met:{number.split(".")[0]}')  # 'met 238030.3' is object 238030
+    return ids
 
 
-def is_seen(candidate: Candidate, seen: set[str]) -> bool:
-    accession = f'cleveland-accession:{candidate.source_page.rsplit("/", 1)[-1]}'
-    return candidate.object_id in seen or (candidate.source == 'cleveland' and accession in seen)
+def is_seen(row: dict, seen: set[str]) -> bool:
+    accession = f'cleveland-accession:{row["source_page"].rsplit("/", 1)[-1]}'
+    return row['id'].rsplit(':', 1)[0] in seen or (row['source'] == 'cleveland' and accession in seen)
+
+
+def picture_of(source) -> Image.Image:
+    """A photo as a person sees it: turned as its camera says. Known and new photos must be read the same way."""
+    with Image.open(source) as image:
+        return ImageOps.exif_transpose(image).convert('RGB')
 
 
 def known(folders: list[str]) -> None:
     hashes = {}
     for folder in folders:
-        hashes |= {f'{folder}/{name}': to_hex(bits) for name, bits in training_hashes(folder).items()}
+        found = [p for p in sorted(Path(folder).rglob('*'))
+                 if p.suffix.lower() in PICTURES and not p.name.startswith('._')]  # '._': macOS zip leftovers
+        if not found:
+            raise SystemExit(f'photo_bank: known: no photos in {folder}')
+        for path in found:
+            try:
+                hashes[str(path)] = to_hex(dhash(picture_of(path)))
+            except OSError as error:
+                raise SystemExit(f'photo_bank: known: cannot read {path}: {error}') from error
     (bank_dir() / 'known.json').write_text(json.dumps(hashes))
     print(f'{len(hashes)} known photos hashed')
+
+
+def known_hashes(bank: Path) -> list[str]:
+    path = bank / 'known.json'
+    if not path.exists():
+        raise SystemExit('photo_bank: run `known DIR...` first; a photo the engine has seen must not get in')
+    return list(json.loads(path.read_text()).values())
 
 
 def search(http: Http) -> None:
@@ -118,7 +148,7 @@ def search(http: Http) -> None:
         except SourceError as error:
             print(f'FAILED {source} {job["query"]!r}: {error}', flush=True)
             continue
-        new = [c for c in found if c.id not in have and not is_seen(c, seen)]
+        new = [c for c in found if c.id not in have and not is_seen(c.as_dict(), seen)]
         for candidate in new:
             append_jsonl(path, candidate.as_dict())
             have.add(candidate.id)
@@ -130,10 +160,7 @@ def fetch(http: Http, sources: list[str]) -> None:
     pictures = bank / 'images'
     pictures.mkdir(exist_ok=True)
     done = {row['id'] for row in read_jsonl(bank / 'fetched.jsonl')}
-    known_path = bank / 'known.json'
-    if not known_path.exists():
-        raise SystemExit('photo_bank: run `known DIR...` first; a photo the engine has seen must not get in')
-    hashes = list(json.loads(known_path.read_text()).values())
+    hashes = known_hashes(bank)
     hashes += [row['dhash'] for row in read_jsonl(bank / 'fetched.jsonl') if row.get('dhash')]
     throttled: set[str] = set()
     for row in read_jsonl(bank / 'candidates.jsonl'):
@@ -141,8 +168,7 @@ def fetch(http: Http, sources: list[str]) -> None:
             continue
         try:
             data = http.get(row['image_url']).content
-            with Image.open(io.BytesIO(data)) as image:
-                picture = ImageOps.exif_transpose(image).convert('RGB')
+            picture = picture_of(io.BytesIO(data))
         except Throttled as error:
             throttled.add(row['source'])
             print(f'THROTTLED {row["source"]}: {error}', flush=True)
@@ -218,15 +244,20 @@ def audit() -> None:
 
 
 def records(bank: Path) -> list[dict]:
-    """Every held photo with its source facts and its label."""
+    """Every held photo with its source facts and its label. Checked again here, because the repository and the
+    known photos grow after a photo was fetched."""
     sources = {r['id']: r for r in read_jsonl(bank / 'candidates.jsonl')}
     labels = read_labels(bank)
+    seen, hashes = seen_objects(), known_hashes(bank)
     out = []
     for row in read_jsonl(bank / 'fetched.jsonl'):
         label = labels.get(row['id'])
-        if 'file' in row and label and label['accept']:
-            out.append({**sources[row['id']], **{k: v for k, v in label.items() if k not in ('id', 'accept')},
-                        'sha256': row['sha256']})
+        if 'file' not in row or not label or not label['accept'] or is_seen(sources[row['id']], seen):
+            continue
+        if any(distance(row['dhash'], other) <= NEAR_DUPLICATE_BITS for other in hashes):
+            continue
+        out.append({**sources[row['id']], **{k: v for k, v in label.items() if k not in ('id', 'accept')},
+                    'sha256': row['sha256']})
     return out
 
 
@@ -238,6 +269,8 @@ def check_record(record: dict) -> None:
     if record.get('refusal') is None and (record['kind'] not in KINDS or record['difficulty'] not in DIFFICULTIES):
         raise SystemExit(f'photo_bank: {record["id"]}: kind {record["kind"]!r} / difficulty '
                          f'{record["difficulty"]!r} is not one of {KINDS} / {DIFFICULTIES}')
+    if record.get('refusal') is None and not record.get('hard'):
+        raise SystemExit(f'photo_bank: {record["id"]}: the label does not say what makes it hard')
 
 
 def one_per_object(rows: list[dict]) -> list[dict]:
@@ -338,25 +371,48 @@ def build() -> None:
     print(f'lists in {lists}; counts and digests in {MANIFEST.relative_to(ROOT)}')
 
 
-def verify(http: Http) -> None:
-    lists = bank_dir() / 'lists'
-    rows = [row for path in sorted(lists.glob('*.yaml')) for row in yaml.safe_load(path.read_text())]
-    if not rows:
-        raise SystemExit(f'photo_bank: no lists in {lists}; run `build` first')
+def check_links(http: Http, row: dict) -> list[str]:
+    """What is wrong with one listed photo. Raises Throttled: that is not the photo's fault."""
     bad = []
+    try:
+        http.get(row['source_page'])
+        if hashlib.sha256(http.get(row['image_url']).content).hexdigest() != row['sha256']:
+            bad.append(f'{row["id"]}: the image changed (SHA-256)')
+    except Throttled:
+        raise
+    except SourceError as error:
+        bad.append(f'{row["id"]}: {error}')
+    return bad
+
+
+def verify(http: Http) -> None:
+    """A photo that passed is noted in verified.jsonl, so a run stopped by a throttle is finished by the next."""
+    bank = bank_dir()
+    rows = [row for path in sorted((bank / 'lists').glob('*.yaml')) for row in yaml.safe_load(path.read_text())]
+    if not rows:
+        raise SystemExit(f'photo_bank: no lists in {bank / "lists"}; run `build` first')
+    passed = {(r['id'], r['sha256']) for r in read_jsonl(bank / 'verified.jsonl')}
+    bad, waiting, throttled = [], 0, set()
     for row in rows:
+        if (row['id'], row['sha256']) in passed:
+            continue
+        if row['source'] in throttled:
+            waiting += 1
+            continue
         try:
-            http.get(row['source_page'])
-        except SourceError as error:
-            bad.append(f'{row["id"]} source page: {error}')
-        try:
-            if hashlib.sha256(http.get(row['image_url']).content).hexdigest() != row['sha256']:
-                bad.append(f'{row["id"]} image: its SHA-256 changed')
-        except SourceError as error:
-            bad.append(f'{row["id"]} image: {error}')
+            found = check_links(http, row)
+        except Throttled as error:
+            throttled.add(row['source'])
+            waiting += 1
+            print(f'THROTTLED {row["source"]}: {error}', flush=True)
+            continue
+        bad += found
+        if not found:
+            append_jsonl(bank / 'verified.jsonl', {'id': row['id'], 'sha256': row['sha256']})
     print('\n'.join(bad))
-    print(f'{len(rows)} photos checked, {len(bad)} failures')
-    if bad:
+    print(f'{len(rows)} photos listed, {len(rows) - len(bad) - waiting} good, {len(bad)} failures, '
+          f'{waiting} not checked yet')
+    if bad or waiting:
         sys.exit(1)
 
 
