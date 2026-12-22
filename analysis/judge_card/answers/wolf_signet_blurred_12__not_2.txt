@@ -1,0 +1,13 @@
+SAME | main | ring outline and proportions | heavy signet with broad head and tapering shank, matched in the build
+SAME | main | band | smooth, wide shank with plain inner face in both (the rim texture is listed separately)
+SAME | main | octagonal head | cut-corner rectangular table in the same place and size, with faceted shoulders
+WEAK | minor | stepped grooves under the head | photo has two crisp parallel lines around the head's side; build's are faint and soft, almost gone in C
+WRONG | main | border around the face | photo has a ring of square block teeth (castellations); build has a ring of small round beads
+WRONG | main | wolf head | photo has sharp ears, eye, snout, open jaws and fangs; build is a soft lump where jaws and a row of teeth barely read and ears and eye run together
+WRONG | main | wolf's fur/mane | photo has layered, pointed leaf-like scales with centre ridges; build has rounded pebbles and dimples
+WEAK | minor | sunburst rays | photo has thin, sharp lines on a flat field; build has broader, soft wedge flutes, faint in polish
+WEAK | minor | shield plaque on the shoulder | same shield shape and place; build's rim and recess are shallower and rounded
+SAME | minor | two rivets on the shield | two small dots in the same spots
+WRONG | main | "WINTER FELL" lettering | photo has crisp raised serif capitals; build's are melted and merged, "FELL" especially hard to read
+EXTRA | minor | serrated edge on the band and shoulder | photo has smooth rims; build has coin-like ribbing around the bore edge and up the shoulder, visible in A and C
+WORST: resculpt the wolf (head and pointed fur scales) with crisp, deep, separated relief.
