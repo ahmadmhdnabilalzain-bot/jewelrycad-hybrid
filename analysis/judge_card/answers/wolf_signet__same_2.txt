@@ -1,0 +1,13 @@
+SAME | main | signet outline and proportions | Both: broad squared signet head, shoulders tapering to a narrower shank, same stance and opening.
+SAME | minor | band with bevelled edges | Both: plain shank with chamfered edges and a smooth inside.
+SAME | main | octagonal head | Both: cut-corner rectangular table raised above the shoulders, same size and place.
+WEAK | minor | stepped grooves on head sides | Photo: two bold, deep lines under the table. Build: same lines, shallow and faint.
+SAME | main | crenellated border | Both: ring of square merlons around the table, with matching spacing and placement.
+WEAK | main | wolf head (eye, ear, open jaws, teeth) | Photo: crisp open mouth with separate fangs and a clear jaw line. Build: same profile, but teeth and lower jaw are softer and crowded, and the eye and ear run together under the matt light.
+WEAK | main | wolf mane scales | Photo: overlapping pointed leaves with a sharp midrib. Build: same rows and sweep, but the leaves read as faceted diamonds with less separation.
+WEAK | main | radiating rays behind wolf | Photo: distinct raised ribs. Build: same fan, but hair-thin lines that nearly vanish.
+WEAK | main | shield plaque on shoulder | Photo: bold raised rim around a clearly sunk field. Build: same shield shape, with a thinner, shallower rim and little depth in the field.
+WEAK | main | "WINTER FELL" lettering | Photo: tall, crisp raised serif letters. Build: same words and layout, but lower, with soft strokes and serifs; FELL is the weakest.
+SAME | minor | two rivet dots on shield | Both: one dot at upper right and one at lower left.
+EXTRA | minor | relief on far shoulder edge | Photo: clean silhouette beside the head. Build: a toothed or textured strip shows past the upper right edge of the head.
+WORST: deepen and sharpen the shoulder shield and its WINTER FELL lettering (taller letters with clean edges, a bolder rim, a sunk field), since they barely hold up in the matt low-light view.

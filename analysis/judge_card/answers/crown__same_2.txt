@@ -1,0 +1,11 @@
+SAME | main | band outline and proportions | plain ring, rounded lower shank, narrowing at the shoulders in a concave sweep up to a small raised head | same outline, sweep and head-to-ring proportion
+SAME | main | band section and edges | flat rectangular band of even, moderate width, flat side faces and sharp edges, no decoration | same flat section, width and sharp edges
+SAME | main | shoulder junction with head | both shoulders run in under the basket at mid-height of its lower part | same entry point and angle on both sides
+SAME | main | crown head, overall form | open flower-like crown of upswept claws flaring outward from a narrow base, empty (no stone) | same flared open crown, empty
+SAME | main | claw tips, count and arrangement | ring of rounded bead tips: single at back centre, a pair back left and back right, a single plus a pair on each side, single at front | same count, grouping and positions
+WEAK | main | front centre claw | straight upright smooth cylinder rod, clearly separate domed tip, a distinct step or collar where it meets the basket | curved, lumpier, oval-looking claw bulging forward; the tip merges into the shaft and the base step is lost
+WEAK | minor | paired forked claw stems (back left, back right, sides) | two stems with clean waisted swellings and crisp creases, each ending in its own bead | same forked design, but the surfaces are soft and lumpy and the groove between the two stems is shallower in places
+SAME | minor | back centre claw with collar | single straight post with a square band across it and a domed tip | same post, band and tip
+WEAK | minor | lower basket crossing struts | interlaced struts with flat faces and defined edges forming V and arch shapes under the claws | same interlacing, but rounded, blobby struts that run into each other at the crossings, with edges softened
+WEAK | minor | base gallery and small opening | small base ring with a clear opening and a flat horizontal bar beneath it | opening present and in place, but the bar and base ring are rounded and less defined, so the lower window reads less clearly
+WORST: the front centre claw: make it a straight, smooth upright rod with a distinct domed tip and a clean step at its base, like the other posts in the photo.
