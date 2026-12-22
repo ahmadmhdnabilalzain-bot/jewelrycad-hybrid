@@ -12,3 +12,5 @@
 - Machines: yes on Asiga Max X27, DWS XFAB, Solidscape S300, MJP 2500W, Flashforge WJ530 and all ten casters; no on
   Asiga Pro 4K, Max 2 62, B9 Core XL, Formlabs Form 3 and 4 (0.06 mm gaps and detail round the beads).
 - Rebuild: `python agent/pieces/H5/build.py <photo> <out>`; outlines and places are photo px at the top of build.py.
+
+**Scoreboard:** castable yes (2.69 g standard, - g lightweight, printers 5/10, casters 10/10); same piece 3/3 by the card; worst: small drop butterflies: rims and bodies too heavy.

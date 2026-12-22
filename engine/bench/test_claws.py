@@ -112,6 +112,17 @@ def test_the_sign_off_judges_holding_on_the_set_form_only():
     assert not not_held(checklist._quality(metal, as_set, [STONE], 'pendant', 18))
 
 
+def test_a_claw_with_no_room_beside_the_stone_is_refused():
+    lips = [box((2.2, 3.2), (-0.45, 0.45), (-3.1, 1.6)).rotate([0, 0, turn]) for turn in (0, 90, 180, 270)]
+    drawn = box((-4, 4), (-4, 4), (-4, -3)) + m3d.Manifold.batch_boolean(lips, m3d.OpType.Add)
+    try:
+        opened(drawn)
+    except claws.ClawError as error:
+        assert 'beside the girdle' in str(error)
+    else:
+        raise AssertionError('a claw thinner than its casting floor was written')
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

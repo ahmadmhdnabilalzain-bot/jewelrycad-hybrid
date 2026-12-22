@@ -22,7 +22,7 @@
   "seconds": 256,
   "peak_gb": 3.38
  },
- "judged": {
+ "hand_verdict": {
   "by": "by hand, not the product's judge",
   "same_piece": false,
   "passes": "band, rails, repeats, scroll layout, stone places, prong count",

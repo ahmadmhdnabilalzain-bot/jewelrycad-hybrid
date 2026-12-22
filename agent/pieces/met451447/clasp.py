@@ -19,7 +19,7 @@ import numpy as np
 import trimesh
 from clasp_forms import (GRAIN, Bulb, Frame, Solid, along, axis_frame, circle_row, curl, cylinder, grains, loft,
                          on_barrel, one_body, pear_outline, prism, ring_wire, rod, sides, union)
-from clasp_roundel import KNOB, Roundel, gusset, rim, roundel
+from clasp_roundel import Roundel, gusset, knob, rim, roundel
 from frame import (CLASP_DEG, CLEAR, COLLAR_OVERLAP, END_WALL, FRONT_HINGE_Z, TUBE_R, WALL, hoop_point,
                    hoop_tangent)
 
@@ -36,7 +36,7 @@ SLEEVE_IN = (3.9, 35.0)                            # x, z of the sleeve's middle
 SLEEVE_AXIS = 2.8                                  # height of the sleeve's middle over the discs' front
 COLLAR_R, COLLAR_W = 8.6, 2.7
 CUP_R, CUP_DEEP, CUP_FULL = 3.2, 3.4, 2.6          # a bowl open to the viewer: radius and depth outside; 2 = half a ball,
-CUP_WALL, CUP_FOOT = 0.6, 0.8                      # more = steeper walls on a flatter floor. CUP_FOOT: its stem's radius
+CUP_WALL, CUP_FOOT = 0.6, 0.6                      # more = steeper walls on a flatter floor. CUP_FOOT: its stem's radius
 CUP_SIDES = 112
 WIRE = 0.45                                        # filigree
 
@@ -155,9 +155,11 @@ def _boss(b: Boss, at: Frame, step: float, name: str) -> tuple[list[Solid], list
     and through a stem where the ball stands beside the sleeve."""
     body = Bulb(pear_outline(b.width * BOSS_SCALE, b.length * BOSS_SCALE, b.tip_deg), BOSS_H, below_deg=155)
     middle, sleeve = at.points((b.x, b.y, b.z)), at.points((b.x, 0, SLEEVE_AXIS))
-    metal = [body.body(name), *body.granulated(), *grains((0, 0, BOSS_H + 0.5), (0, 0, 1), KNOB)]
+    ball, bore = knob(BOSS_H, step, name)
+    metal = [body.body(name), *body.granulated(), ball]
     return ([m.translate(middle) for m in metal] + [rod(middle, sleeve, 2.2, step, name + ' stem')],
-            [body.inside(WALL, name).translate(middle), rod(middle, sleeve, 1.3, step, name + ' drain')])
+            [body.inside(WALL, name).translate(middle), bore.translate(middle),
+             rod(middle, sleeve, 1.3, step, name + ' drain')])
 
 
 def _cup(c: Cup, step: float, name: str) -> tuple[Solid, Solid]:
@@ -254,7 +256,7 @@ def _finial(step: float, name: str) -> list[Solid]:
     edge = np.stack([np.cos(a), np.sin(a), 0 * a], 1)
     return [dome.body(name), *dome.granulated(end_deg=86),
             ring_wire(edge * FINIAL_R + (0, 0, 0.25), edge, 0.5, name + ' edge'),
-            *grains((0, 0, FINIAL_H + 0.5), (0, 0, 1), KNOB)]
+            knob(FINIAL_H, step, name)[0]]
 
 
 ENDS = PITCH_Y * KNUCKLES / 2 - CLEAR / 2                       # the outer faces of the first and last knuckle
@@ -271,6 +273,7 @@ def _pin_seat(step: float) -> tuple[list[Solid], list[Solid]]:
     neck = cylinder(NECK_R, FOOT_Y - 0.5, -ENDS + 0.3, step, 'lower neck')
     room = cylinder(KEY_R, FOOT_Y - WALL - 0.1, CHAMBER[0], step, 'lug chamber')
     dome = _finial_dome().inside(WALL, 'lower finial') ^ cylinder(FINIAL_R, WALL, FINIAL_H, step, 'finial room')
+    dome += knob(FINIAL_H, step, 'lower finial')[1]
     return [HINGE.place(m) for m in [neck, *cap]], [HINGE.place(room), HINGE.place(dome.transform(over))]
 
 

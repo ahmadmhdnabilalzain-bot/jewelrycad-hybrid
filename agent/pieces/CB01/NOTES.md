@@ -2,12 +2,13 @@
 
 Build scripts, traces and pictures of this piece are kept out of the public repository.
 
-## State (2026-12-22 20:10 UTC)
-- Last signed round: **not castable**, 13.5 g as built, 170 stones, median girdle gap 0.075 mm.
-- Judges by `agent/JUDGE.md`: **1 of 3** "same piece" (2 needed). Card verdicts older than this card do not count.
-- Failing checks: band thickness 0.303 mm and width 0.5 mm (both limit 0.6) at the chin tip, 17 deg from the head
-  (bead tops reach past the end plane); 8 black enamel fills 25-58 % inside solid metal (they were sunk 0.03 mm to clean
-  their edges: undo, cut the cells); 1 degenerate STL face.
+## State (2026-12-22 20:21 UTC)
+- Last **signed** round (the one judged): not castable, 13.5 g as built, 170 stones, median girdle gap 0.075 mm. Judges
+  **1 of 3** by `agent/JUDGE.md` (2 needed).
+- It failed on: band 0.303 mm thick and 0.5 mm wide at the chin tip (limit 0.6); 8 enamel fills in solid metal; 1
+  degenerate STL face.
+- Round in work, not signed, not judged. A trial coat of it: 175 stones (0.8: 45, 0.9: 28, 1.0: 28, 1.1: 26, 1.2: 10,
+  1.3: 18, 1.4: 13, 1.5: 7), 305 beads, 112 grains, median gap 0.067 mm, no crevice, `machines.no_route` empty.
 
 ## What the readers named wrong
 1. Mouth and chin (WRONG, all 3): lip line melted, chin barely paved, lower part a bare rounded shelf. Wanted: crisp
@@ -25,7 +26,18 @@ Build scripts, traces and pictures of this piece are kept out of the public repo
 - A recut of the chin rim flattened its front and lost stones.
 - `bead_over_mm` was not obeyed on small stones (0.15 asked, 0.28 stood proud): fixed in `bench/pave.py`.
 
+- Hull patches over the pits in the band's free end: worse, they left rings. A closing (grow 0.8 mm, shrink 0.8 mm), a
+  plug between the side faces and one smoothing gave a clean end; the two recesses are then cut anew.
+- A raised wire round the eye plate: reads as a frame the photo does not have. Only smoothed now.
+- Enamel sunk 0.03 mm to hide ragged edges: sign-off refuses it. Cut each cell with a clean tapered groove and take the
+  fill as exactly what was cut out.
+- `warp` was not needed: `face.check` finds all 9 creases within 0.05 to 0.18 mm and the marks within 0.23 mm (one mark is
+  hidden behind the lip). Chance is high (54 to 98 %), so the overlay decides, not the percentages.
+
 ## Next
-Rebuild jaw, lip wire and tail end as forms; run `bench.face.check` and `bench.warp` on mouth and chin
-(`agent/skills/figures.md`); then beads, cheek cover, lid and lashes; sign off; judge pack with `judging.pack`.
-Finger hole 16.23 mm (first round). Running: the builder is on the jaw rebuild.
+1. Coat running on the new jaw: four 0.8 mm stones a side round a squared chin, on a 0.2 mm base rim. Then sign off and
+   `judging.pack`.
+2. Look at: last degree of the upper lip (0.24 to 0.52 mm in the trial, limit 0.6; its underside is flatter now), jaw row,
+   bare gold beside the bridge.
+3. Not started: openings under the head; the stray step line inside the shank still shows.
+Camera: lens 311 mm. Finger hole 16.23 mm. `bead_over_mm` 0.15, `gap_mm` 0.06, `grains` True.

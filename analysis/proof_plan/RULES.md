@@ -24,6 +24,7 @@ moves, merge it into your branch (no rebase, no force push).
   call it good. Metrics alone have passed ugly pieces before.
 - Small functions, clear names, types, each rule in one place with its source, errors that name the step, the part and the
   number. No silent fallback, no swallowed error, no dead code, no copied code.
+- A new public module in `engine/bench` goes into `agent/brief_map.yaml` in the same pull request: under `tools:` of the element it serves, or in `left_out:`.
 - Change only the files your brief owns. In shared files add only the lines that call your module, and list them in the
   pull request. If you need more from another brief's file, write it in the pull request under "Needs".
 - Every kind of jewelry counts: no assumption of a finger, a shank or a ring size outside ring code.

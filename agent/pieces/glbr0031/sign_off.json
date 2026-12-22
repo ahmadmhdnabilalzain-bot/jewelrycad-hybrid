@@ -19,9 +19,12 @@
   "pdf": "glbr0031_spec.pdf",
   "manifest": "glbr0031_manifest.json"
  },
- "judged": {
+ "hand_verdict": {
   "same_piece": true,
   "worst_difference": "The inside of the clasp box reads as a nearly flat plate; the photo shows a deep open recess with a raised corner block.",
   "by": "by hand, not the product's judge"
+ },
+ "withdrawn": {
+  "reason": "signed with the claws drawn already closed over the stone, so no setter could put the stone in; bench.claws now hands claws over open: session 13 is signing this piece again"
  }
 }

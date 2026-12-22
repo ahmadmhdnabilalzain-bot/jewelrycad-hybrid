@@ -18,10 +18,9 @@
   "manifest": "rg158_manifest.json"
  },
  "camera_overlap": 0.9131,
- "judged": {
+ "hand_verdict": {
   "by": "by hand, not the product's judge",
   "same_piece": true,
   "worst": "narrowly: the diamonds are undersized and weakly graded, set apart by metal and prongs; centre stones about 20% larger in the photo (judge estimate)"
- },
- "same_piece": true
+ }
 }

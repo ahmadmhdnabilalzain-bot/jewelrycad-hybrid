@@ -203,3 +203,27 @@ def grains(places, normals, sizes, grain: float, bite=0.08, widest: float = 125.
                 raise_grain(j)
     up = np.stack([n[np.unique(s[g == i])].mean(0) for i in chosen]) if chosen else np.empty((0, 3))
     return spot[chosen], up / np.linalg.norm(up, axis=1, keepdims=True), arcs[:, 1]
+
+
+def fillers(places, normals, stones, sizes, held, grain: float, diameters=(.46, .36), snug: float = .90) -> list:
+    """Grains for the skin that is left bare between the stones and their own grains, shoulder to shoulder and of falling
+    size, as a setter raises them: a paved field then shows no plain metal.
+
+    places, normals: skin that may carry a grain; stones, sizes: what is set; held: places of the grains that hold it, of
+    diameter `grain`. snug: distance of two grains in their mean diameters (under 1 they fuse: no crevice between them).
+    Returns [(places, normals, diameter)]; none reaches more than 0.02 mm over a stone's edge."""
+    from scipy.spatial import cKDTree
+    p, n = np.asarray(places, float), np.asarray(normals, float)
+    edge = np.min([np.linalg.norm(p - a, axis=1) - d / 2 for a, d in zip(np.asarray(stones, float), sizes)], 0)
+    others = cKDTree(np.asarray(held, float)).query(p)[0] - snug * grain / 2
+    out = []
+    for d in diameters:
+        room, chosen = np.minimum(edge - d / 2 + .02, others - snug * d / 2), []
+        while room.max() > 0:
+            i = int(np.argmin(np.where(room > 0, room, np.inf)))               # snug against what stands there
+            chosen.append(i)
+            far = np.linalg.norm(p - p[i], axis=1)
+            room, others = np.minimum(room, far - snug * d), np.minimum(others, far - snug * d / 2)
+            room[i] = -1
+        out.append((p[chosen], n[chosen], d))
+    return out

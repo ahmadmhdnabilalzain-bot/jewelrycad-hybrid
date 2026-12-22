@@ -1,0 +1,9 @@
+kind: ring.halo
+worn: on the ring finger
+metal: 18k white
+size: US 7
+elements:
+  - {name: head.halo, count: 1, technique: pave.bead_set, role: main, stones: 16}
+  - {name: head.prong_4, count: 1, technique: plain, role: main, stones: 1}
+  - {name: shank.pave, count: 1, technique: pave.bead_set, role: minor, stones: 10}
+  - {name: gallery.open, count: 1, technique: plain, role: minor}

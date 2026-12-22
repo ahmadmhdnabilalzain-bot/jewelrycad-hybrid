@@ -11,7 +11,8 @@ import findings as F
 from .base import (Anchor, Body, CLEARANCE, Joint, JointError, Motion, RIVET_HEAD_OVER, box, cylinder_x, rivet,
                    union)
 
-SCALES = {"rivet": {"pin": 0.8, "wall": 0.74}, "bangle": {"pin": None, "wall": None}}  # None: findings defaults
+SCALES = {"rivet": {"pin": 0.8, "wall": 0.74}, "bangle": {"pin": None, "wall": None},  # None: findings defaults
+          "earring": {"pin": 0.6, "wall": 0.5}}  # cad/earring_hoop's pin, agent/CHECKLIST.md's wall
 BANGLE_FROM_MM = 12.0  # hinges at least this long take the bangle pin by default
 FIVE_KNUCKLES_FROM_MM = 12.0  # FCW-073: 5-7 knuckles for long hinges
 ROOT_EMBED = 0.1  # overlap that fuses a web into its knuckle

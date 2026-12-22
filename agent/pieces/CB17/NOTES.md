@@ -11,11 +11,14 @@
 - Judged by the card (agent/JUDGE.md): 1 of 3 say same piece. WRONG: the muzzle and mouth read blunt and melted; the top metal links look dented with ragged ends.
 
 ## Next
-- Last tally (by the card, fca4d8e): 1 of 3 say same piece; 2 of 3 needed. Castable yes, standard and lightweight (resin patterns only).
-- Readers named WRONG: (1) muzzle and mouth: blunt stone-covered wedge, no lip line, lump chin; (2) plain polished top links: dented faces, ragged ends.
-- All three graded WEAK: drop rims thin and flat; forehead spot hidden over the crown; nose a bulging bead instead of a flush inlay.
-- Tried, did not work: splitting long facets to pass the facet-size gate (links then read crumpled); one-go builds killed at exit 137 (build the head first, then sign from the saved one).
-- Numbers: per earring 4 tassels, 13 links, 14 castings, 153 stones standard / 157 lightweight plus onyx; 9.54 g / 9.08 g; thinnest wall 0.32 mm; smallest gap 0.30 mm; sign-off 979 s and 6.4 GB, head about 25 min more.
-- Pictures need care: as_photographed gives inlays and clip parts to the wrong link when tassel boxes overlap; move each with its own link when packing.
-- Next step: muzzle and mouth with bench.face.check and bench.warp (agent/skills/figures.md), check the numbers before judging; plain links as exact swept wires, not clay; then judging.pack and three fresh readers.
-- Running: one builder on exactly that step, started about 19:25 UTC on 2026-12-22.
+- Last tally (by the card, base fca4d8e): 1 of 3 say same piece; 2 of 3 needed. That build was castable, standard and lightweight (resin patterns only).
+- Readers named WRONG: (1) muzzle and mouth, a blunt wedge without a lip line; (2) the plain polished top links, dented with ragged ends.
+- Cause of (2): not the facet splitting. The links were drawn as one waving ribbon, so their mirror face was never a plane. Now two exact plates: a slanted bar, and on it a flat mirror plate with S-cut ends and a 0.17 mm bevel swept round the outline. All five kinds pass the detail gate and every printer; only the onyx bar still refuses wax (wall 0.33 mm).
+- A bevel made from one hull per layer leaves hollow curves square and ragged; a swept (Minkowski) bevel does not.
+- Muzzle rebuilt on the clay: two whisker pads, a chin of its own, a mouth cut 0.45 mm deep and about 0.35 mm wide, the nose cut flat with a flush onyx. bench.face on the bare form: nose tip 0.05 mm, chin 0.06 mm, eye 0.12 mm off; lip outline 0.07 mm, mouth line 0.15 mm (its chance figure is high, so look at the picture too).
+- Also changed: drop rims are a full 0.30 mm round; the forehead spot sits where the photo shows it, as a pair; link ends reach down over the joints; onyx field shorter.
+- Pave now: 0.8 mm stones on the muzzle (the smallest the tool sets), 0.9 and 0.8 mm elsewhere, 0.07 mm apart, beads 0.08 mm over the skin (0.12 and 0.15 read as bristles).
+- Camera: straight on, lens 2000 mm away, 15.5 px per mm; the right earring is turned about 31 degrees in the picture plane, 3 degrees out of it.
+- Pictures need care: the photo pose must move each inlay and clip part with its own link (the tool takes the nearest box).
+- Next step: see the paved head, sign standard and lightweight from the saved heads (two at once ran out of memory in one go), judging.pack, three fresh readers.
+- Running at 21:04 UTC on 2026-12-22: the standard and lightweight heads are being paved and checked on the current base; no sign-off or judging of this round yet. A piece now also needs a castable lightweight version, or the tool's reason why none is safe (agent/skills/reading_the_card.md for what passes the card).
