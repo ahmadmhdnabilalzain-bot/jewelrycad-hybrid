@@ -243,3 +243,16 @@ def table(metal, order, field=None) -> dict:
             'printers': {n: judge_printer(measures, p, sections[p['pattern']]) for n, p in machines.items()},
             'casting_process': sections,
             'casters': {n: judge_caster(measures, m, sections) for n, m in casters.items()}}
+
+
+def no_route(answers: dict) -> list[str]:
+    """Why nobody can make the piece: 'castable' names a machine, so a piece needs a printer whose pattern a casting
+    machine can fill. Empty when there is such a pair. answers: `table`."""
+    patterns = {n: p['pattern'] for n, p in pattern_machines().items()}
+    filled = {p for p, a in answers['casting_process'].items() if a['answer'] == 'yes'}
+    printed = {patterns[n] for n, a in answers['printers'].items() if a['answer'] == 'yes'}
+    if printed & filled and any(a['answer'] == 'yes' for a in answers['casters'].values()):
+        return []
+    group = ('printers', 'no pattern machine prints it') if not printed else ('casters', 'no casting machine fills it')
+    why = sorted({w for a in answers[group[0]].values() for w in a['why']})
+    return [f'machines: {group[1]}: {"; ".join(why[:3]) or "the patterns that print do not fill"}']

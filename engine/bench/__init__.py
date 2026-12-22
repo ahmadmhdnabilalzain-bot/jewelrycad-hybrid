@@ -12,6 +12,7 @@
     figure      a figure on the photo: its camera, landmarks in mm, lines laid on the clay, inner lines compared
     relief      letters with a section, crossing strokes, nested levels; their depth read back from the STL
     clay        a rough form fitted to the photo, smoothed, carved and joined to exact CAD: animals, figures, petals
+    plates      split, pointed and swelling bands from their two edges, the base of such a solid
     look        the build drawn from the photo's own camera, over the photo and beside it
     edges       which lines of the photo the build misses, and which it has too many
     machines    which of ten printers and ten casting machines can make it, each limit with its source
