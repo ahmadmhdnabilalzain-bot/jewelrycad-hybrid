@@ -30,12 +30,11 @@ def forbidden(seen: list[str], delivery: Path) -> list[str]:
 def main(argv: list[str]) -> int:
     spec = json.loads(Path(argv[0]).read_text(encoding='utf-8'))
     delivery, photo, out = Path(spec['delivery']).resolve(), Path(spec['photo']), Path(spec['out'])
-    build = bench_exam.load_build(delivery)
     guard = bench_exam.Guard(photo)
     guard.install()
     guard.active = True
-    try:
-        piece = build(photo)
+    try:                                                # build.py's import-time code is watched as well
+        piece = bench_exam.load_build(delivery)(photo)
     finally:
         guard.active = False
     proof_score_piece.save(piece, out)

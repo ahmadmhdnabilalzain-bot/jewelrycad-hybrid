@@ -219,6 +219,20 @@ def test_the_manifest_names_the_stone_of_the_order(tmp):
         raise AssertionError(f'{wrong.dims} {wrong.material} passed')
 
 
+def test_nan_and_a_path_for_a_name_get_nowhere(tmp):
+    from bench.checklist import Order
+
+    class Built:
+        order = Order('ring', design='../../run/clock/p01')
+    assert C.held_to_order(Built, S.order_of('ring', None)).design == C.DESIGN
+    nan = C.export.Stone('round', (float('nan'),), (0.0, 0.0, 10.0), material='cz')
+    try:
+        C.same_stones([C.export.Stone('round', (1.6,), (0.0, 0.0, 10.0), material='cz')], [nan])
+    except C.Refused:
+        return
+    raise AssertionError('a stone of size NaN passed')
+
+
 def test_a_real_delivery(tmp):
     """The whole path on a small ring: build, deliver, check from the files, then the same files tampered with."""
     from bench import versions
@@ -235,7 +249,7 @@ def test_a_real_delivery(tmp):
             shutil.rmtree(folder / 'lightweight', ignore_errors=True)
         if spoil == 'record':
             record = json.loads((folder / 'versions.json').read_text())
-            record['standard']['grams'] += 1.0
+            record['standard']['grams'] = float('nan')              # no number at all
             record['lightweight'], record['lightweight_reason'] = None, ''
             (folder / 'versions.json').write_text(json.dumps(record))
         if spoil == 'stl':

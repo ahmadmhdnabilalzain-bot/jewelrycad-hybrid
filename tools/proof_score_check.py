@@ -33,6 +33,7 @@ SAME_PLACE_MM = 0.05         # a stone of the build and of the manifest
 SAME_GRAMS = 0.01            # g: the record's weight against the STL's own
 SAME_SIZE_MM = 0.02          # a stone's own dimensions, build against manifest
 OUTSIDE = 0.005              # share of the lighter metal that may lie outside the standard one
+DESIGN = 'scored'            # never the build's own name: it becomes a path when the sign-off writes its files
 SHOWN = 3                    # failing lines carried into the table
 
 
@@ -63,7 +64,7 @@ def _same_stone(built, delivered) -> bool:
     """Everything a setter orders and sets by."""
     if (built.shape, built.material, built.setting) != (delivered.shape, delivered.material, delivered.setting):
         return False
-    if len(built.dims) != len(delivered.dims) or np.abs(np.subtract(built.dims, delivered.dims)).max() > SAME_SIZE_MM:
+    if len(built.dims) != len(delivered.dims) or not np.abs(np.subtract(built.dims, delivered.dims)).max() <= SAME_SIZE_MM:
         return False
     turn = np.dot(built.direction, delivered.direction) / np.linalg.norm(built.direction) / np.linalg.norm(delivered.direction)
     return bool(np.linalg.norm(np.subtract(built.position, delivered.position)) <= SAME_PLACE_MM and turn > 0.999)
@@ -88,7 +89,7 @@ def as_exported(piece) -> list:
 def same_metal(built, delivered) -> None:
     volume = abs(delivered.volume - built.volume) / built.volume
     extent = float(np.abs(np.sort(np.ptp(delivered.bounds, 0)) - np.sort(np.ptp(built.bounds, 0))).max())
-    if volume > SAME_VOLUME or extent > SAME_EXTENT_MM:
+    if not (volume <= SAME_VOLUME and extent <= SAME_EXTENT_MM):
         raise Refused(f'the STL is not the build: volume {100 * volume:.2f} % and size {extent:.2f} mm apart')
 
 
@@ -99,7 +100,7 @@ def held_to_order(piece, order: dict):
         raise Refused(f"built as a {'bangle' if piece.order.bangle else piece.order.kind}, the order is a {order['kind']}")
     if order.get('length_mm') and not piece.order.bangle and piece.order.built_length_mm is None:
         raise Refused(f"a {order['kind']} of {order['length_mm']} mm, and the build does not say what length it built")
-    return replace(piece.order, karat=order['karat'], colour=order['colour'],
+    return replace(piece.order, karat=order['karat'], colour=order['colour'], design=DESIGN,      # it names the files
                    inner_diameter_mm=order.get('inner_diameter_mm') or piece.order.inner_diameter_mm,
                    length_mm=order.get('length_mm') or piece.order.length_mm)
 
@@ -112,10 +113,10 @@ def outside_share(light, standard) -> float:
 
 def lighter_than(light, standard) -> None:
     saved = 1 - abs(light.volume) / abs(standard.volume)
-    if saved < versions.MIN_SAVING:
+    if not saved >= versions.MIN_SAVING:
         raise Refused(f'saves {100 * saved:.1f} % of the gold: it is not a lighter version')
     extent = float(np.abs(np.ptp(light.bounds, 0) - np.ptp(standard.bounds, 0)).max())
-    if extent > SAME_EXTENT_MM or outside_share(light, standard) > OUTSIDE:
+    if not (extent <= SAME_EXTENT_MM and outside_share(light, standard) <= OUTSIDE):
         raise Refused('is not the same piece with metal taken out')
 
 
@@ -186,7 +187,7 @@ def check(spec: dict) -> dict:
         if name == 'standard':
             standard_metal = final_check.read_stl(one_file(folder, '*.stl'))
         said = (record.get(name) or {}).get('grams')
-        if said is None or abs(float(said) - got['grams']) > SAME_GRAMS:
+        if said is None or not abs(float(said) - got['grams']) <= SAME_GRAMS:
             result['problems'].append(f"{name}: the record says {said} g, the STL weighs {got['grams']} g")
         if not got['castable']:
             result['problems'].append(f"{name} not castable: {'; '.join(got['failing'])}")
