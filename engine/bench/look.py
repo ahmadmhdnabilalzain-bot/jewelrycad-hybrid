@@ -23,6 +23,7 @@ from . import finish
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'render' / 'bench_look.py'
 RAKING_DEG = 15              # a wall's shadow is then 3.7 times as wide as the wall is high
+MATT_LIGHTS = {'matt, light from the upper left': 10.5, 'matt, light from the lower right': 4.5}      # o'clock in the picture
 VIEWS = ('photo', 'front', 'top', 'side', 'back', 'under')
 TIMEOUT_S = 600
 ROOMS = ('studio', 'tent')
@@ -127,7 +128,20 @@ def raking(metal: trimesh.Trimesh, cam, out_dir, clock: float = 10.5, above_deg:
     return render(metal, [], cam, out_dir, views=views, light={'clock': clock, 'above_deg': above_deg}, **more)
 
 
-def _white(im) -> Image.Image:
+def matt(piece, out_dir, size: int = 900) -> dict[str, Path]:
+    """The finished piece from the photo's camera as matt metal, under each of MATT_LIGHTS: what its relief is, not what a
+    mirror makes of it. Stones and bought parts are drawn too."""
+    from .piece import as_photographed
+    p, made = as_photographed(piece), {}
+    for name, clock in MATT_LIGHTS.items():
+        shot = render(p.metal, gems(p.stones), p.camera, Path(out_dir) / name, p.order.colour, views=('photo',), size=size,
+                      extras=[*p.fills, *((p.order.colour, f) for _, f in p.findings)],
+                      light={'clock': clock, 'above_deg': RAKING_DEG})
+        made[name] = shot['photo']
+    return made
+
+
+def on_white(im) -> Image.Image:
     im = (im if isinstance(im, Image.Image) else Image.open(im)).convert('RGBA')
     bg = Image.new('RGBA', im.size, (255, 255, 255, 255))
     bg.alpha_composite(im)
@@ -142,7 +156,7 @@ def sheet(photo, views: dict, width: int = 2000) -> Image.Image:
     d = ImageDraw.Draw(out)
 
     def put(im, box, title):
-        im = _white(im)
+        im = on_white(im)
         k = (box[2] - 20) / max(im.size)
         im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
         out.paste(im, (box[0] + (box[2] - im.width) // 2, box[1] + 48))

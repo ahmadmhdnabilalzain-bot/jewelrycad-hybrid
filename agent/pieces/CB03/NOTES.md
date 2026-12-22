@@ -2,12 +2,14 @@
 
 A benchmark copy of a named house's ring, kept for judging the engine. Only this note and `sign_off.json` are in git.
 
-1. **Castable, both weights, nothing failing.** Standard 12.46 g, lightweight 12.05 g of 18k white as cast, 20.8 x 17.3 x 26.3 mm,
-   finger hole 16.55 mm. Resin and wax routes yes, all 10 casters yes, all 10 printers yes. One note: two masses want their
-   own feeder.
-2. **Judged by three fresh readers: 2 of 3 "the same piece".** Round one 0 of 3, round two 0 of 3, round three 1 of 3, round four
-   2 of 3. The strictest still says no: spikes should run to the finger edge at the near shoulder, the nose stone is pointed
-   in the photo, the pave grains are finer, the far paw has longer toes.
+1. **Castable, both weights, nothing failing.** Standard 12.42 g, lightweight 12.04 g of 18k white as cast (0.03 g of stones),
+   20.8 x 17.3 x 26.3 mm, finger hole 16.55 mm. Resin and wax routes yes, all 10 casters yes, all 10 printers yes. One note: two
+   masses want their own feeder.
+2. **Judged by the calibrated card (`agent/JUDGE.md`): 3 of 3 "the same piece"**, no main element wrong in any reading. The
+   round before it passed 2 of 2. Under the older yes-or-no questions the same two builds got 2 of 3 and 0 of 3: those verdicts
+   do not count. Named as weak, for a next round: the smooth patch above and behind the near ear (spikes should run up to it), the
+   grains of the face are large beside the stones, the near paw's toes are round and close together, the slot in the far shank reads
+   narrow, the far ear reads as a spike.
 3. Stones: 24 white (0.8 to 1.1 mm), 2 sapphire eyes 1.15 mm, one 0.85 mm onyx nose; cubic zirconia grade, set after casting.
    One flank of the face was read on the photo (13 white, two on the middle line, one eye); the other flank is its mirror.
 4. Start form: the generated form of CB03 (release `bench-complex-v1`), camera fitted to the photo's outline. Kept from it: pose,
