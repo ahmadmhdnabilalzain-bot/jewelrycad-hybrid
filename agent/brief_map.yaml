@@ -157,10 +157,10 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     tools: ['engine/findings.py#french_hook', 'engine/bench/pearls.py']
   earring.huggie:
     closes: ['knowledge/expert/sizing_findings/earring_findings.csv#huggie_stuller_20120', 'knowledge/expert/sizing_findings/earring_findings.csv#huggie_id_range', 'knowledge/expert/sizing_findings/earring_findings.csv#hinged_hoop_construction', 'knowledge/expert/sizing_findings/findings.csv#FCW-073']
-    tools: ['engine/cad/earring_hoop.py']
+    tools: ['engine/cad/earring_hoop.py', 'engine/bench/hoop_closure.py']
   earring.hoop:
     closes: ['knowledge/expert/sizing_findings/earring_findings.csv#hoop_hinged_stuller', 'knowledge/expert/sizing_findings/earring_findings.csv#hoop_hinged_tube_stuller', 'knowledge/expert/sizing_findings/earring_findings.csv#hinged_hoop_construction', 'knowledge/expert/sizing_findings/findings.csv#FCW-073']
-    tools: ['engine/cad/earring_hoop.py']
+    tools: ['engine/cad/earring_hoop.py', 'engine/bench/hoop_closure.py']
   brooch:
     closes:
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-110'
