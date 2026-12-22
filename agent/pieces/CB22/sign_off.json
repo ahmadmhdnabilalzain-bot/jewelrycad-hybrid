@@ -908,12 +908,15 @@
   }
  },
  "judged": {
-  "same_piece": true,
+  "card": "agent/JUDGE.md",
+  "date": "2026-12-22",
+  "round": 3,
   "yes": 2,
   "of": 3,
-  "main_wrong": [
+  "same_piece": true,
+  "wrong": [
    "white lobed collar behind each dark stone: ragged outline, separate lobes and rim do not read (1 of 3 readers)"
   ],
-  "by": "agent/JUDGE.md card, three fresh readers"
+  "weak": null
  }
 }

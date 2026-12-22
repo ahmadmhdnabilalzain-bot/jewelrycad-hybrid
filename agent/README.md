@@ -8,6 +8,8 @@ look, measure, build, compare with the photo, correct, sign off against the cast
 | [METHOD.md](METHOD.md) | How the agent works, step by step, and when it must stop |
 | [CHECKLIST.md](CHECKLIST.md) | The casting standard it signs before a file leaves the bench |
 | [KNOWLEDGE.md](KNOWLEDGE.md) | How to ask the trade knowledge, and what wins when sources disagree |
+| [brief_map.yaml](brief_map.yaml), `examples/readings/` | The design brief of a new piece: a reading of the photo in, every rule, page, tool and similar piece out |
+| [`lessons/`](lessons) | What finished jobs taught: each job writes its own, `tools/lessons.py` pools them |
 | `skills/` | One page per technique (camera, wires, heads, pavé, relief, figures, chains and findings, pictures), each with a worked example |
 | `examples/` | Finished pieces as runnable scripts, photo to signed-off STL |
 | [`engine/bench/`](../engine/bench) | The tools in its hand; the CAD, seats, checks and export of `engine/` behind them |
@@ -16,6 +18,17 @@ look, measure, build, compare with the photo, correct, sign off against the cast
 | [`machine/setup.sh`](machine/setup.sh) | Everything it needs on a fresh machine; `python -m jeweller.machine` says what is missing |
 | [JUDGE.md](JUDGE.md) | The second jeweller's card: how a build is compared with the photo, the rule, and how it was calibrated |
 | [EXAM.md](EXAM.md) | What it must pass before it is switched on |
+
+## The brief of a piece
+
+    python -m bench.brief ../agent/examples/readings/ring_halo.yaml        (from engine/; the agent's `brief` tool)
+
+The agent writes `reading.yaml` (kind, how worn, metal, size, the elements with counts: format in
+[bench/reading.py](../engine/bench/reading.py), names from the design vocabulary), and the brief quotes each line it
+finds with its file and line. [brief_map.yaml](brief_map.yaml) holds pointers only, no facts; what the repository cannot
+answer is printed under Gaps. The checker holds the finished piece to the reading (`Piece.built`, stone count).
+Tests: `test_bench_brief.py`, `test_bench_finished.py`, `test_bench_lessons.py`.
+Score of the hard set, from the sign-offs (never typed by hand): `python -m bench.finished` (from `engine/`).
 
 ## One job
 

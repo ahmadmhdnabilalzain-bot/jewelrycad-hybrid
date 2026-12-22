@@ -17,9 +17,12 @@
   "pdf": "N5_spec.pdf",
   "manifest": "N5_manifest.json"
  },
- "judged": {
+ "hand_verdict": {
   "same_piece": false,
   "worst_difference": "claws read as faceted pyramids where the photo's are smooth and rounded; the two chain eyes stand proud of the head",
   "by": "a fresh agent session by hand, not the product's judge"
+ },
+ "withdrawn": {
+  "reason": "build.py changed after this sign-off (claws cast open, commits 7855092 and ff6fa6e): sign again"
  }
 }

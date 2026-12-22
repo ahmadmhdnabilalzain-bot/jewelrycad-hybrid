@@ -573,9 +573,12 @@
   "melt_g": "estimate: piece plus sprue and button of 1.0-1.2 x its weight, which return to stock (vs_designer_files.csv vs.tree_volume, low confidence)"
  },
  "judged": {
-  "same_piece": true,
+  "card": "agent/JUDGE.md",
+  "date": null,
+  "round": 5,
   "yes": 3,
   "of": 3,
+  "same_piece": true,
   "wrong": [
    [],
    [

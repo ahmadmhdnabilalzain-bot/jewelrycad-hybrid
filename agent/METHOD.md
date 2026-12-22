@@ -13,6 +13,15 @@ Open the photo, then enlarge every part of it (`trace.zoom`). Write down:
 4. What the photo hides (back, inside, far shoulder), and what a jeweller puts there. Say that it is a decision.
 5. Is the photo good enough? Blurred, cut off or no jewelry in it: ask for a better photo. Do not guess.
 
+## 1b. Ask for the brief
+
+Write what you saw as `reading.yaml` (kind, how worn, metal, size, every element with its count, technique and role;
+format: [`engine/bench/reading.py`](../engine/bench/reading.py)) and get the brief: `python -m bench.brief reading.yaml`
+(as the agent: the `brief` tool). It quotes, with file and line, the standards of this kind of piece, the rule, skill page
+and tool of each element, the finished pieces most like it and what went wrong there, and lists what the repository does
+not know. Read it before any geometry; a gap is yours to decide on the safe side and to write in the notes. `Piece.built`
+repeats the elements you made: the checker refuses a piece that is not what its reading says.
+
 ## 2. Find the camera
 
 - A ring or bangle: `camera.fit_ring` with the ordered finger size. Take the first reading, check `overlap` >= 0.95 and
@@ -79,6 +88,9 @@ step that caused it: a wall that is too thin is a gauge or a layout decision, no
 Every note that stays is explained in words the caster understands.
 
 ## 7. Hand over
+
+Write `lessons.yaml` first, passed or not (format: [`agent/lessons/`](lessons/README.md)): what went wrong, how it was
+seen, the cause, the cure, the measurement that proves it, the element it belongs to.
 
 STL, 3DM, spec sheet, the side-by-side sheet, and a short page: what was built, what was decided for hidden sides, what
 was changed for casting and why. Someone who did not build the piece compares it with the photo.

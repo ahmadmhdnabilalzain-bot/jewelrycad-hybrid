@@ -469,5 +469,23 @@
     "stone_in_place": "no source"
    }
   }
+ },
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": null,
+  "round": 2,
+  "yes": 0,
+  "of": 3,
+  "same_piece": false,
+  "wrong": [
+   "the loop's opening from the photo's camera (main): 3 of 3 readers",
+   "band too wide (main): 1 of 3 readers"
+  ],
+  "weak": [
+   "claws",
+   "ribbed clasp too bold",
+   "far side's open lattice",
+   "stones spaced apart"
+  ]
  }
 }

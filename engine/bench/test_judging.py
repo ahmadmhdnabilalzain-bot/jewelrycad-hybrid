@@ -1,4 +1,5 @@
 """The judge's card, the reading of an answer and the rule.  python engine/bench/test_judging.py"""
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -65,6 +66,23 @@ def test_the_rule_is_right_on_every_recorded_reading_of_a_known_case():
     assert len(answers) >= 20
     for path in answers:
         assert judging.read(path.read_text(encoding='utf-8'))['same_piece'] == ('__same_' in path.name), path.name
+
+
+def test_the_verdict_is_recorded_in_the_sign_off_and_a_wrong_count_is_refused():
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / 'sign_off.json'
+        path.write_text('{"castable": true}', encoding='utf-8')
+        judged = judging.record(path, judging.tally([TRUE, MELTED, TRUE]), date='2026-12-22', round=2)
+        assert json.loads(path.read_text(encoding='utf-8')) == {'castable': True, 'judged': judged}
+        assert (judged['card'], judged['round'], judged['yes'], judged['of'], judged['same_piece']) == (
+            'agent/JUDGE.md', 2, 2, 3, True)
+        for wrong in ({'same_piece': False}, {'yes': 1, 'of': 2}, {'of': 4}, {'card': 'by hand'}):
+            try:
+                judging.check(judged | wrong, str(path))
+            except ValueError as e:
+                assert str(path) in str(e) and 'judged.' in str(e), e
+            else:
+                raise AssertionError(f'{wrong} was accepted')
 
 
 if __name__ == '__main__':
