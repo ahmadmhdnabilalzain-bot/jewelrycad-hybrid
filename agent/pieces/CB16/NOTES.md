@@ -14,11 +14,12 @@
 
 ## Next
 
-State 2026-12-22 20:05 UTC. The text above is the first version; the second round is not committed yet.
+State 2026-12-22 20:15 UTC. The text above is the first version; round 2 is committed only in the session so far.
 
-- Last tally: the workshop card has not been used on CB16 yet. The first version was judged "not the same piece" by the older free question.
-- Named wrong (first version): bare polished gold and clustered stones on muzzle and chin; ears rounded hoops instead of pointed with stones inside; mouth thin wavy wires instead of two broad bars meeting in a peak; eyes small and dark; side spikes stubby; a large hinge crossbar and a bare post under the jump ring.
-- Tried, did not work: pave placed without small grains left bare metal between the stones; use bench.pave grains='round' and widen an outline where pave.pave reports clicked_over_the_outline.
-- Numbers: about 93 pave stones facing the camera, 2 pear eyes 4.4 x 2.8 mm, drop stones 3.0 mm, 13 separate bodies; head wall 1.35 mm standard, 0.95 mm light (scale and depth are decisions, not seen).
-- Next step: finish signing the second round, camera.refine, judging.pack, three fresh readers, then fix what they name wrong.
-- Running: the second round's judging pictures are being made.
+- Last tally (workshop card, agent/JUDGE.md): round 2, 1 of 3 readers pass.
+- Named wrong: face and neck pave stones small, even and too many (main, two readings); drop bezels deep heavy drums, side drops turned edge-on (main, one reading); a thick plain post under the ring (all three).
+- Named weak: mouth a shallow ledge with no groove; muzzle pads, chin and nose bridge flat; nose a sharp pyramid in a visible frame; a smooth rim round the eyes; hard facets and seam lines on the clasp.
+- Tried, did not work: fillers push the stone count past the reading (246 standard, 249 light, limit 206 +/- 41); bench.pave _mend ran out of memory at 8 to 10 GB on this head (run crevices.close separately, about 30 min); camera.refine without the stones in its mesh turns the piece; clay.Ball at default softness does nothing for small free balls.
+- Numbers: round 2 standard castable at 21.59 g; light 18.39 g fails only stones.count; outline overlap 0.93; 2 pear eyes 4.4 x 2.8 mm; drop stones 3.0 mm; head wall 1.35 mm standard, 0.95 mm light.
+- Next step: larger mixed round stones on muzzle, cheeks, chin and neck with few fillers; ring on a low foot with pave up to it; thin bezels and side drops turned less; then the weak list; re-sign both, judging.pack, three fresh readers.
+- Running: the light version's rebuild, then round 3.

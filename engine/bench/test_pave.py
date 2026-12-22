@@ -100,6 +100,14 @@ def tray() -> tuple[C.Clay, P._Skin]:
     return clay, P._Skin(clay, [P.Field('petal', (C.patch(clay, FROM_ABOVE, drawn),), (1.2,), clear_mm=3)], (), None)
 
 
+def test_a_low_bead_stands_as_low_as_asked():
+    """The shortest pin is 0.40 mm: it once stood 0.28 over the skin beside a 0.8 mm stone, whatever was asked."""
+    for stone in (.8, 1.0, 1.5):
+        for over in (.15, .25):
+            under, high = P._pin(stone, over)
+            assert abs(high - under - over) < 1e-6 and high >= .40, (stone, over, under, high)
+
+
 def test_beads_do_not_bury_a_small_stone():
     clay = dome(1.6)
     field = P.Field('dome', (C.patch(clay, FROM_ABOVE, circle(2.6)),), (.8,))
@@ -199,6 +207,17 @@ def test_eye_and_grains():
     assert clear > (min(P.GRAIN_SIZES) + min(P.BEAD_SIZES)) / 2 + .13 - .01, clear
     assert (np.linalg.norm(laid.grains[:, None] - stones[None], axis=2) - [s.dims[0] / 2 for s in laid.stones]).min() > .1
     print('eye and grains', laid.report, 'eye drift', round(drift, 3))
+
+
+def test_grains_beside_a_polished_part():
+    """The strip along the outline is bare ground too: grains once stood only where three stones were near."""
+    clay = dome(1.6)
+    free = C.Box((-4, 1.0, -1), (4, 4, 4), .05)
+    field = P.Field('dome', (C.patch(clay, FROM_ABOVE, circle(3.0)),), (1.5,), lay='centres', seen_mm=[1.5, 1.5], gives_mm=.05,
+                    at=C.pick(clay, FROM_ABOVE, np.array([[376.0, 450], [524.0, 450]])))
+    laid = P.pave(clay, [field], ORDER, free=(free,), bead_over_mm=.15, grains=True)
+    edge = P._Skin(clay, [field], (free,), None).edge(laid.grains)[0]
+    assert (edge < .4).sum() >= 2 and not laid.report['problems'], (edge, laid.report)
 
 
 def test_grains_round_the_stones():

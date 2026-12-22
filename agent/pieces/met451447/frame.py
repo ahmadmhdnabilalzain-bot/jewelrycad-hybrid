@@ -1,0 +1,47 @@
+"""The shared frame of the Met armlet (57.88a-c): what hoop.py and clasp.py must agree on. All lengths in mm.
+
+Axes (the ring convention of bench.camera): the wrist runs along Y, the clasp faces +Z, +X is the wearer's picture right.
+theta is measured in the XZ plane from +Z towards +X. The hoop's middle line is the ellipse (A sin t, 0, B cos t).
+Sizes come from the museum's two figures (clasp 64 high, 105 across at most) and pixel ratios on its photographs.
+
+Four castings, delivered closed: 'right', 'left' (one half each: hoop plus clasp half), 'pin_front', 'pin_rear'.
+hoop.py owns theta in [CLASP_DEG, 360 - CLASP_DEG] and the rear hinge; clasp.py owns everything in front of that.
+Each module has parts() -> dict[str, trimesh.Trimesh] with the keys above that it owns.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+A, B = 58.0, 37.5               # semi-axes of the hoop's middle line, X and Z
+TUBE_R = 7.6                    # hoop tube radius over the flutes
+FACET = 0.096                   # widest facet across a bead or wire: over 0.1 a printer shows it and the detail check fails
+WALL = 0.8                      # one wall everywhere, under granules too: the original is hollow sheet gold. A thinner
+                                # one is a neck that freezes before the knobs and joints behind it are fed
+CLASP_DEG = 30.0                # the hoop ends and the clasp's beaded collar sits here, both sides
+HINGE_DEG = 113.0               # rear hinge: axis parallel to Y, on the back right
+FRONT_HINGE_Z = 34.0            # front hinge: axis parallel to Y at x = 0, at this z
+CLEAR = 0.3                     # gap between parts that move against each other: cast in place, a narrower one fuses
+COLLAR_OVERLAP = 1.0            # the collar reaches this far along the hoop, so the union is one body
+END_WALL = WALL / 2             # the hoop's wall at its very end, inside the collar, which adds its own there
+
+
+def ball_facets(radius: float) -> int:
+    """Segments round a manifold3d sphere whose triangles are at most FACET across."""
+    return 4 * int(np.ceil(radius / (0.52 * FACET)))
+
+
+def wire_facets(radius: float) -> int:
+    """Facets round a wire or a small ring of that radius."""
+    return int(np.ceil(2 * np.pi * radius / FACET))
+
+
+def hoop_point(theta_deg: float) -> np.ndarray:
+    t = np.radians(theta_deg)
+    return np.array([A * np.sin(t), 0.0, B * np.cos(t)])
+
+
+def hoop_tangent(theta_deg: float) -> np.ndarray:
+    """Unit tangent towards increasing theta."""
+    t = np.radians(theta_deg)
+    v = np.array([A * np.cos(t), 0.0, -B * np.sin(t)])
+    return v / np.linalg.norm(v)
