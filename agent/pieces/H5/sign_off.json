@@ -16,5 +16,10 @@
   "3dm": "H5.3dm",
   "pdf": "H5_spec.pdf",
   "manifest": "H5_manifest.json"
+ },
+ "judged": {
+  "same_piece": true,
+  "worst_difference": "marginal: the pav\u00e9 reads sparser than the photo's solid white fill; holds only with the fields rhodium plated as on the photo",
+  "by": "a fresh agent session by hand, not the product's judge"
  }
 }
