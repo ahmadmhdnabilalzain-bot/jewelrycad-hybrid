@@ -37,6 +37,17 @@ class Piece:
     # how each casting lies in the photo when that is not how it is delivered (a pair of earrings, a chain laid down):
     # one 4x4 per separate casting, castings counted by their middle along X, then Y. () = as delivered
     poses: tuple = ()
+    # `metal` as it looks with the stones set (claws pushed over), where that is not how it is cast: the pictures show
+    # this, the files and the sign-off are `metal` (bench.claws makes `metal` from it)
+    as_set: trimesh.Trimesh | None = None
+
+    def shown(self) -> Piece:
+        """The piece as the pictures show it."""
+        if self.as_set is None:
+            return self
+        from .claws import check_as_set                  # claws imports stone_plan, which imports this package
+        check_as_set(self.as_set, self.metal, self.stones)
+        return replace(self, metal=self.as_set, as_set=None)
 
 
 def _castings(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:

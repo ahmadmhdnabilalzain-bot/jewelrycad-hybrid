@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
 from bench import camera, checklist, look, plates, trace, wires
+from bench.piece import Piece
 from final_check import ReadStones
 
 BORE = 17.35                                    # US 7
@@ -169,7 +170,7 @@ def settings(cam):
     return stones
 
 
-def build(cam, step: float = 0.032):
+def castings(cam, step: float = 0.032):
     metal = wires.solid(HEAD, curves(cam), head(cam), fillet=0.12, step=step)
     sets = settings(cam)
     man = seats.apply_settings(seats.trimesh_to_manifold(metal).simplify(0.0004), sets, max_faces=None)
@@ -182,6 +183,18 @@ def build(cam, step: float = 0.032):
     return seats.manifold_to_trimesh(man), gems
 
 
+def order_and_count() -> tuple[checklist.Order, list]:
+    return (checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg158'),
+            [ReadStones('centre', 'round', 1, 1.3), ReadStones('accent', 'round', 5, 1.1)])     # counted on the photo
+
+
+def build(photo) -> Piece:
+    """The exam's contract: the camera is fitted already (CAMERA), so `photo` only names what it came from."""
+    cam = cam_from_photo()
+    metal, gems = castings(cam)
+    order, counted = order_and_count()
+    return Piece(metal, gems, order, cam, counted)
+
 def main(photo: str, out: str, step: str = '0.032') -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -191,11 +204,10 @@ def main(photo: str, out: str, step: str = '0.032') -> int:
     a[..., 3] = np.where(a[..., 3] > 240, 255, 0)        # the photo's floor shadow is not metal
     clean = Image.fromarray(a)
     look.wires_over(photo, cam, HEAD, curves(cam)).save(out / 'wires.png')
-    metal, gems = build(cam, float(step))
+    metal, gems = castings(cam, float(step))
     over = look.outline(clean, cam, metal)
     over['image'].save(out / 'outline.png')
-    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg158')
-    counted = [ReadStones('centre', 'round', 1, 1.3), ReadStones('accent', 'round', 5, 1.1)]     # counted on the photo
+    order, counted = order_and_count()
     rep = checklist.sign_off(metal, gems, order, out, photo_stones=counted)
     rep['camera_overlap'] = over['overlap']
     (out / 'sign_off.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
