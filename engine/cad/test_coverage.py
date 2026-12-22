@@ -97,6 +97,25 @@ def test_split_is_exact():
             assert sum(RW.split(n, k)) == n and max(RW.split(n, k)) - min(RW.split(n, k)) <= 1
 
 
+def test_a_stone_wider_than_the_band_ends():
+    """A pitch no chord of the band reaches ends the row short instead of marching for ever; a pitch, size or count
+    that is no positive number is refused by name."""
+    from cad import ornaments as O
+    r = ID / 2
+    path = {"theta": [0.0, 180.0], "w": [2.0] * 2, "t": [1.6] * 2, "y": [0.0] * 2, "r_in": [r] * 2, "mirror": True}
+    track = RW.Track(path)
+    wide = 2 * (r + 1.6) + 5.0                                       # wider than the band's outside diameter
+    assert len(RW.lay(track, 5, wide)) <= 1 and len(RW.lay(track, 5, wide, start=20.0)) <= 2
+    assert RW.lay(track, 5, wide, full=True) == []
+    assert RW.fitting_pitch(track, 5, wide, 0.85) < wide             # it steps down to a pitch that fits
+    for bad in (math.inf, math.nan, 0.0, -1.0):
+        refused(lambda b=bad: RW.lay(track, 5, b), "pitch")
+        refused(lambda b=bad: RW.fitting_pitch(track, 5, b, 0.85), "pitch")
+        refused(lambda b=bad: O.butterfly_pave(22, b), "stone")
+    refused(lambda: O.butterfly_pave(-1, 1.0), "count")
+    assert O.butterfly_pave(22, 500.0)[1]                            # a huge read size steps down as well
+
+
 def test_every_profile_has_its_own_section():
     known = {plan.band_section(p) for p in D.vocabulary()["profile"]}
     assert len(known) == len(D.vocabulary()["profile"]), known

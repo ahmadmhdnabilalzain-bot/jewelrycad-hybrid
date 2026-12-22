@@ -38,16 +38,7 @@ ENGINE = Path(__file__).resolve().parents[1]
 if str(ENGINE) not in sys.path:
     sys.path.insert(0, str(ENGINE))
 
-try:  # track A's contract (engine/cad/types.py); until it lands, a compatible stand-in
-    from cad.types import Part  # type: ignore
-except Exception:  # pragma: no cover - replaced when track A lands
-    @dataclass
-    class Part:
-        name: str
-        role: str
-        shape: object
-        stones: list = field(default_factory=list)
-        meta: dict = field(default_factory=dict)
+from cad.types import Part, PlanGap  # noqa: E402
 
 # --- Gauges ----------------------------------------------------------------------------------------------------
 
@@ -970,6 +961,7 @@ BUTTERFLY = {
     "pitch_gap": 0.12,      # pavé pitch = stone + this (CONV §3: pitch ≥ 1.05 × the stone)
     "girdle_below_top": 0.06,  # a pavé stone's girdle centre under the wall top (the crown stands proud)
     "pave_min_mm": 0.8,     # the smallest pavé stone the head steps down to, to carry the reading's count
+    "pave_max_mm": 3.0,     # the largest calibrated melee (seats.MELEE_MM): a larger read size steps down from here
     "base_above_finger": 0.6,  # the wall's foot over the finger (inside the band's 1.0, so the band ends fuse)
     "refine_mm": 0.25,      # edge length before bending: sagitta 0.25² / (8 R) < 0.001 mm on a ring
     "half_span": 5.6,       # H3: the butterfly ~0.6 of the ring's outside across (7.5 spanned the whole top)
@@ -1086,7 +1078,12 @@ def butterfly_pave(count: int, stone_d: float, half_span: float = BUTTERFLY["hal
     """The melee size that carries `count` stones on the pave wings, stepping down from `stone_d` to pave_min_mm (the
     count is what the photo shows), how many each wing carries, and the stones' flat (x, y): fewer than `count` when
     even the smallest do not fit."""
+    if not (math.isfinite(stone_d) and stone_d > 0):
+        raise PlanGap(f"butterfly pave: a stone of {stone_d} mm")
+    if count < 0:
+        raise PlanGap(f"butterfly pave: a count of {count} stones")
     loops = butterfly_loops(half_span)
+    stone_d = min(stone_d, BUTTERFLY["pave_max_mm"])
     while True:
         share = {w: len(wing_pave(loops[w], half_span, stone_d, 0.0)) for w in wings}
         if sum(share.values()) >= count or stone_d - 0.025 < BUTTERFLY["pave_min_mm"] - 1e-9:

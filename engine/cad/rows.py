@@ -15,6 +15,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from cad.types import PlanGap
+
 DOME_OVER_T = 0.55       # a D / court band's dome over its thickness (H6's built section: 0.15 mm down at 0.6 of a
 #                          1.36 half width, 0.6 at 1.2, on T 2.3)
 SHOULDER_END_DEG = 150.0  # a row beside a head never runs further round: the back stays a sizing segment (CONV §2)
@@ -64,6 +66,12 @@ class Track:
         return radial(a) * math.cos(tilt) + np.array([0.0, math.sin(tilt), 0.0])
 
 
+def _positive(name: str, value: float) -> None:
+    """A size read off a photo is refused by name when it is no positive finite number: every march steps by it."""
+    if not (math.isfinite(value) and value > 0):
+        raise PlanGap(f"a row of stones: its {name} is {value} mm, not a positive length")
+
+
 def split(n: int, k: int) -> list[int]:
     """n shared over k places as evenly as whole stones allow, the first places taking the extra ones."""
     return [n // k + (i < n % k) for i in range(k)]
@@ -74,7 +82,8 @@ def _march(track: Track, first: float, n: int, pitch: float, sign: float, limit:
     `limit`, short of n."""
     out, a, prev = [], first, None
     for _ in range(n):
-        while prev is not None and np.linalg.norm(track.point(sign * a) - prev) < pitch:
+        # past the limit the row is over: a pitch wider than the band is never reached by any chord of it
+        while prev is not None and a <= limit + 1e-6 and np.linalg.norm(track.point(sign * a) - prev) < pitch:
             a += _STEP_DEG
         if a > limit + 1e-6:
             return out
@@ -112,6 +121,7 @@ def lay(track: Track, n: int, pitch: float, *, start: float | None = None, full:
         limit: float | None = None) -> list[float]:
     """The angles of n stones at `pitch`. start: the first stone beside a head (None: no head, the row runs through
     the top); full: all the way round. Fewer than n only when the arc up to `limit` is used up."""
+    _positive("pitch", pitch)
     if n < 1:
         return []
     if full:
@@ -123,11 +133,13 @@ def lay(track: Track, n: int, pitch: float, *, start: float | None = None, full:
 
 def fitting_pitch(track: Track, n: int, pitch: float, least: float, **where) -> float:
     """The largest pitch <= `pitch` (and >= `least`) at which the whole count fits the row's arc; `least` when none."""
+    _positive("pitch", pitch)
+    _positive("least pitch", least)
     if where.get("full"):
         return max(least, min(pitch, round_pitch(track, n)))
     if len(lay(track, n, pitch, **where)) == n:
         return pitch
-    lo, hi = least, pitch
+    lo, hi = least, min(pitch, 2 * float(np.linalg.norm(track.point(0.0))))  # no chord is longer than the band is across
     if len(lay(track, n, lo, **where)) < n:
         return least
     while hi - lo > 0.005:
