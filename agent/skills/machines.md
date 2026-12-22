@@ -29,6 +29,14 @@ On a mesh alone: `bench.machines.table(metal, order)`.
 - A printer or caster `yes` still lists, in `risks`, what may not cast: a wall of 0.32 mm is inside the range where the
   fill depends on how large the thin area is. Read the risks to the factory with the answer.
 
+- `only wax patterns print it and only resin patterns fill`: each half works, the pair does not. Usually chance crevices keep
+  the resin printers out and a wall under 0.4 mm keeps wax out. Close the crevices: that opens seven printers at once.
+- All crevices at once, in about a minute: `bench.machines.too_fine(metal, order, limit_mm=0.13)`. The sign-off names only
+  the narrowest one. They sit where a bead nearly touches a wall, a seat or another bead: overlap the two by 0.05 mm or
+  part them by the printer's limit.
+  `bench.crevices.close(metal, stones, order, .13)` does the first for all of them (four minutes on a pave ring) and names
+  what it could not close.
+
 ## Where the numbers come from
 
 - Printers and wax machines: `knowledge/expert/gold_production/printer_profiles.yaml` (`table: true`), sources in
@@ -46,5 +54,5 @@ On a mesh alone: `bench.machines.table(metal, order)`.
 - Wall / wire: the thinnest connected patch of at least 0.25 mm² in that shape class; a single sharp edge is not a spot.
 - A wall or wire counts only where a face stands across it: the flank of a raised V is not one.
 - Gap: between nearly parallel walls, at the narrowest place (where a slot closes, it fuses). Detail: the narrowest
-  groove between steep walls (its median width, because a V closes to nothing at its floor). Both up to 2 mm.
+  groove between steep walls (its median width, because a V closes to nothing at its floor), the worst of three samplings. Both up to 2 mm.
 - Size: the piece's own box. No investment margin in the flask is added, because no source gives one.

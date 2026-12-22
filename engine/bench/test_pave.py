@@ -1,0 +1,185 @@
+"""Pave on sculpted skin, on forms we know: a dome, a snout, a slit, two walls that face each other.
+
+    uv run python engine/bench/test_pave.py            # no Blender, no network; about three minutes
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import manifold3d as m3d
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import repair
+import symmetry
+from cad import quality
+
+from bench import clay as C
+from bench import machines
+from bench import pave as P
+from bench.camera import Camera
+from bench.checklist import Order
+
+ORDER = Order('pendant')
+FROM_ABOVE = Camera(np.eye(3), 300.0, 18000.0, 450, 450, 900, 900)      # 60 px to the mm
+MIDDLE = symmetry.Plane((0, 1, 0), 0.0, 1.0, 0.0, 0.0)
+
+
+def circle(radius_mm: float) -> np.ndarray:
+    a = np.linspace(0, 2 * np.pi, 40, endpoint=False)
+    return 450 + 60 * radius_mm * np.c_[np.cos(a), np.sin(a)]
+
+
+def dome(wall: float) -> C.Clay:
+    """A cap of a 7 mm ball, hollow behind."""
+    box = m3d.Manifold.cube([20, 20, 20], True).translate([0, 0, -7])
+    cap = m3d.Manifold.sphere(7.0, 160) - m3d.Manifold.sphere(7.0 - wall, 160) - box
+    return C._from_mesh(repair.from_manifold(cap.translate([0, 0, -3])), .06, None)
+
+
+def snout() -> C.Clay:
+    """A solid cone from 1.5 mm radius at the nose to 3.2 mm, 7 mm long, flat under it."""
+    ends = [m3d.Manifold.sphere(r, 96).translate([x, 0, 0]) for x, r in ((0, 1.5), (7, 3.2))]
+    form = m3d.Manifold.batch_hull(ends) - m3d.Manifold.cube([30, 30, 20], True).translate([0, 0, -10.6])
+    return C._from_mesh(repair.from_manifold(form), .05, None)
+
+
+def holds_every_rule(laid: P.Laid) -> None:
+    """Asked of the finished metal itself, not of the report."""
+    man = repair.to_manifold(laid.metal)
+    assert laid.metal.is_watertight and len(man.decompose()) == 1
+    stones = quality.stone_checks(man, laid.stones)
+    assert stones['pass'], stones['problems']
+    assert P.held_beads(man, laid.stones).min() >= 3
+    assert machines.too_fine(laid.metal, ORDER, .13) == []
+    assert laid.report['problems'] == [], laid.report['problems']
+    assert laid.report['girdle_gap_mm']['median'] < .15
+
+
+def test_dome_honeycomb():
+    clay = dome(1.6)
+    field = P.Field('dome', (C.patch(clay, FROM_ABOVE, circle(4.2)),), P.fillers(1.2))
+    laid = P.pave(clay, [field], ORDER)
+    holds_every_rule(laid)
+    assert laid.report['cover'] > .55 and laid.report['open_holes'] > 0, laid.report
+    top = max(laid.stones, key=lambda s: s.position[2])
+    level = np.linalg.norm(np.add(top.position, (0, 0, 3)))
+    assert abs(level - (7 - P.SEAT_UNDER_MM)) < .03, 'the girdle lies level with the skin'
+    print('dome', laid.report)
+
+
+def test_iron_under_an_outline_two_fields_share():
+    clay = dome(1.6)
+    outline = (C.patch(clay, FROM_ABOVE, circle(4.2)),)
+    fields = [P.Field(name, outline, P.fillers(1.2)) for name in ('eye', 'coat')]
+    once, both = P.iron(clay, fields[:1]), P.iron(clay, fields)
+    assert (once.field == both.field).all(), 'an outline that two fields share is ironed once'
+
+
+def test_snout_as_clicked():
+    clay = snout()
+    seen = np.array([(x, y) for x in (1, 2.4, 3.8, 5.2) for y in (0, -1.35)], float)
+    at = C.pick(clay, FROM_ABOVE, seen * [60, -60] + 450)
+    nose = C.Ball((-1.4, 0, .6), 1.4, .05)
+    field = P.Field('snout', (C.Box((-3, -5, .3), (6.5, .1, 5), .05),), (1.2, 1.1, 1.0), lay='centres', at=at,
+                    seen_mm=np.where(seen[:, 1] == 0, 1.2, 1.0), gives_mm=.3)
+    clay = P.iron(clay, [field], (nose,), MIDDLE, .1)
+    laid = P.pave(clay, [field], ORDER, free=(nose,), mirror=MIDDLE, bright_cut_mm=.3, bead_over_mm=.25)
+    holds_every_rule(laid)
+    at_mm = np.array([s.position for s in laid.stones])
+    assert np.linalg.norm(at_mm - nose.centre, axis=1).min() > 1.4 + .5, 'a stone lies on the nose, which stays polished'
+    image = symmetry.reflect(at_mm, MIDDLE.normal, MIDDLE.offset)
+    assert np.linalg.norm(at_mm[:, None] - image[None], axis=2).min(1).max() < 1e-6
+    for p in at:                                      # each clicked stone is where it was clicked, or made room a little
+        assert np.linalg.norm(at_mm - p, axis=1).min() < field.gives_mm + .05
+    assert laid.report['stones'] > 12, 'the ground between the clicked stones is filled'
+    print('snout', laid.report)
+
+
+def test_eye_and_grains():
+    """A sapphire eye and its mirror image, clicked into a honeycomb coat: they stay where they were clicked, share the
+    coat's beads, and grains stand on the ground left bare."""
+    clay = dome(1.6)
+    eye = C.pick(clay, FROM_ABOVE, np.array([[450 + 25, 450 + 90]], float))
+    outline = (C.patch(clay, FROM_ABOVE, circle(4.2)),)
+    fields = [P.Field('eye', outline, (1.5,), lay='centres', at=eye, seen_mm=[1.5], gives_mm=.05,
+                      click_materials=('sapphire',)),
+              P.Field('coat', outline, P.fillers(1.2))]
+    laid = P.pave(clay, fields, ORDER, mirror=MIDDLE, bead_over_mm=.25, grains=True)
+    holds_every_rule(laid)
+    blue = [s for s in laid.stones if s.material == 'sapphire']
+    assert len(blue) >= 2 and {s.material for s in laid.stones} == {'sapphire', 'diamond'}
+    pair = np.array([s.position for s in blue])
+    assert np.linalg.norm(symmetry.reflect(pair, MIDDLE.normal, MIDDLE.offset)[:, None] - pair, axis=2).min(1).max() < 1e-6
+    drift = np.linalg.norm(pair - eye[0], axis=1).min()
+    assert drift < fields[0].gives_mm + .03, f'the eye drifted {drift:.2f} mm while the coat could give way'
+    man, stones = repair.to_manifold(laid.metal), np.array([s.position for s in laid.stones])
+    assert len(laid.grains) == laid.report['grains'] > 5 and P._lost(man, laid.grains, clay.normal(laid.grains), .25) == []
+    clear = np.linalg.norm(laid.grains[:, None] - laid.beads[None], axis=2).min()
+    assert clear > (min(P.GRAIN_SIZES) + min(P.BEAD_SIZES)) / 2 + .13 - .01, clear
+    assert (np.linalg.norm(laid.grains[:, None] - stones[None], axis=2) - [s.dims[0] / 2 for s in laid.stones]).min() > .1
+    print('eye and grains', laid.report, 'eye drift', round(drift, 3))
+
+
+def test_rows():
+    clay = dome(1.6)
+    x = np.linspace(-3, 3, 61)
+    lines = []
+    for y in (-1.15, 0, 1.15):
+        p = np.c_[x, np.full(61, y), np.sqrt(49 - x ** 2 - y ** 2) - 3]
+        lines.append(C.Line(p, clay.normal(p)))
+    laid = P.pave(clay, [P.Field('rows', (C.patch(clay, FROM_ABOVE, circle(4.2)),), (1.0,), lay='rows', lines=tuple(lines))], ORDER)
+    holds_every_rule(laid)
+    y = np.array([s.position[1] for s in laid.stones])
+    assert (np.abs(y[:, None] - (-1.15, 0, 1.15)).min(1) < .2).sum() >= 15, 'three rows of five or more'
+
+
+def test_refusals():
+    thin = dome(.45)
+    field = P.Field('cheek', (C.patch(thin, FROM_ABOVE, circle(2.5)),), (1.2,))
+    refused(lambda: P.pave(thin, [field], ORDER), 'cheek', '0.35 mm', 'mm at [')
+    thick = P._Skin(P.thicken(thin, [field]), [field], (), None)
+    middle = np.array([[0, 0, 4.0]])
+    assert abs(thick.drop(middle)[0, 2] - 4) < .02, 'the skin that is seen stays'
+    P._refuse_thin(thick.clay, P._seats(thick, P._bed(thick, [field])), [field])
+    walls = m3d.Manifold.cube([8, 8, 6], True) - m3d.Manifold.cube([4, 10, 6], True).translate([0, 0, 1])
+    clay = C._from_mesh(repair.from_manifold(walls), .08, None)
+    between = P.Field('slot', (C.Box((-1.8, -3, -2.3), (1.8, 3, -1.7), .05),), (1.0,))
+    refused(lambda: P._Skin(clay, [P.Field('slot', (C.Box((1.8, -3, -1), (2.2, 3, 2.5), .05),), (1.0,))], (), None),
+            'slot', 'setter')
+    assert P._Skin(clay, [between], (), None).area > 5, 'the floor of the slot looks out'
+    refused(lambda: P.Field('coat', (), (1.23,)), 'coat', 'MELEE_MM', '1.25')
+    refused(lambda: P.Field('coat', (), (1.2,), 'centres', at=np.zeros((2, 3)), seen_mm=(1.2, 1.2), click_materials=('sapphire',)),
+            'coat', 'one for each')
+
+
+def refused(call, *words):
+    try:
+        call()
+    except ValueError as e:
+        assert all(w in str(e) for w in words), e
+        return
+    raise AssertionError(f'not refused: {words}')
+
+
+def test_crevice_is_closed():
+    """A slit 0.10 mm wide beside a seat: filled, and the seat stays as it was cut."""
+    slit = m3d.Manifold.cube([.10, 1.6, .8], True).translate([1.35, 0, 1.5])
+    block = m3d.Manifold.cube([6, 6, 3], True) - slit
+    clay = C._from_mesh(repair.from_manifold(m3d.Manifold.cube([6, 6, 3], True)), .08, None)
+    skin = P._Skin(clay, [P.Field('top', (C.Box((-2, -2, 1), (2, 2, 2), .05),), (1.0,))], (), None)
+    laid = P._Seats(np.array([[.6, 0, 1.5]]), np.array([[0, 0, 1.0]]), np.array([1.0]), np.array([0]), np.array(['diamond']))
+    cutters = P._cutters(laid, np.array([.45]))
+    block = block - cutters[0]
+    assert machines.too_fine(repair.from_manifold(block), ORDER, .13)
+    mended, left, _ = P._mend(block, cutters, skin, ORDER)
+    assert not left and not machines.too_fine(repair.from_manifold(mended), ORDER, .13)
+    assert (mended ^ cutters[0]).volume() < 1e-4 and mended.volume() - block.volume() > .8 * slit.volume() / 2
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print(name, 'ok')

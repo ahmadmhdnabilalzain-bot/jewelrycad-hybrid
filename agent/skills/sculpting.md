@@ -31,16 +31,29 @@ exact CAD, cut after `finish`.
 
    `crisp` lays one plane through every flat. `reach` is the width of the melted edges (0.3 mm on a hedgehog's 2 mm spikes),
    and under half of the smallest flat; larger loses the small facets. Always `spare` the face, the paws and the plain shank:
-   round forms come out faceted. Look at every tip afterwards.
+   round forms come out faceted. Look at every tip afterwards. Then `smooth` the same part by 0.075 mm: real facets were
+   polished, and an edge without that small round looks like a computer drew it. Spikes under 1 mm: `smooth` 0.1, no `crisp`.
+
+   Dozens of small spikes or pyramids in rows, melted beyond sharpening: rebuild them with `bench.units` ([page](units.md)).
 
    A line that belongs to a mirror pair is carved twice: `line` and `line.mirrored(plane)`.
 6. **Into the shank.** A plain generated shank wobbles: `morph` it into an exact band with no seam (a `Box` whose `soft` is
    the run-over, 2 mm). Or `trim` the clay's own shank off and `join` the exact one with a fillet. `finish` cuts the finger hole.
-7. **On the finished solid**, never in the clay: lines under 0.15 mm (lashes, hatching) with `engrave`; an eye, nose or
+7. **Fur, mane, hatching**: dozens of short cuts are not traced by hand. `bench.chase.dark_lines(photo,
+   chase.gold_mask(photo))` reads them off the photo's grooves; look at `chase.overlay` first, leave stones, white metal
+   and eyes out, then `chase.on_clay(clay, cam, paths)` and `engrave` them (0.28 wide, 0.18 deep). Single lines that
+   carry the face (brow, lip, eyelid) stay hand-traced. Many cuts 0.3 mm or wider go into the clay instead (`carve`,
+   'v'): cut into the solid they failed the sign-off's facet-turn bar (31 degrees against 5 on CB04; 2.6 in the clay).
+   Do not `simplify` the finished mesh by microns either: facets over 0.1 mm are refused.
+   Hollowing by a voxel distance leaves terraces that fail the plain-metal wobble bar: smooth the distance first.
+8. **On the finished solid**, never in the clay: lines under 0.15 mm (lashes, hatching) with `engrave`; an eye, nose or
    enamel field with its own outline with `inlay`, which also returns the stone cut to fit; then the stone seats. Pave on
    a figure: iron the melted stones flat first (0.35 to 0.4 mm, everything polished `spare`d), then seat one stone per
    stone clicked on the photo (`pick`), mirrored; give every stone 3 beads or more spread round it, or leave it out.
-8. **Look again** with `picture`, then `look.render`, from the photo's camera and from the free side.
+   Seat depth: `seats.girdle_level(shape, d) + 0.02`, so the girdle lies level with the skin, with beads of
+   `seats.pave_bead_height(d)`; stones that stand higher on tall beads look like bristles. Then
+   `bench.crevices.close(metal, stones, order, limit_mm=.13)` fills the chance slits between beads, seats and walls.
+9. **Look again** with `picture`, then `look.render`, from the photo's camera and from the free side.
 
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
 (CD-050), so a line the customer must see is deeper than that.

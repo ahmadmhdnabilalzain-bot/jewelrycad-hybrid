@@ -136,7 +136,20 @@ def test_castable_names_a_printer_and_a_casting_machine():
     pattern = machines.pattern_machines()
     good['printers'] = {n: a | {'answer': 'yes' if pattern[n]['pattern'] == 'resin' else 'no'} for n, a in good['printers'].items()}
     good['casting_process']['resin'] = good['casting_process']['resin'] | {'answer': 'no'}
-    assert machines.no_route(good), 'a pattern that no casting fills counts as a route'
+    told = machines.no_route(good)
+    assert told and told[0].startswith('machines: only resin patterns print it and only wax patterns fill'), told
+
+
+def test_a_crevice_does_not_depend_on_where_the_samples_fall():
+    """A round pin 0.04 mm off a wall, about the smallest crevice that counts: every shift of the piece finds it."""
+    pin = trimesh.creation.cylinder(radius=.25, height=1.0, sections=64)
+    pin.apply_translation((0, .29, .4))
+    piece = joined(box(4, 4, 1, (0, 0, -.5)), box(4, 1, 1, (0, -.5, .4)), pin)
+    for shift in (0, .013, .029):
+        at = piece.copy()
+        at.apply_translation((shift, 0, 0))
+        near = [g for g in machines.too_fine(at, PENDANT, .13) if np.linalg.norm(np.subtract(g['at'], (shift, 0, .4))) < .4]
+        assert near and near[0]['mm'] < .13, (shift, near)
 
 
 def test_every_limit_has_a_source():

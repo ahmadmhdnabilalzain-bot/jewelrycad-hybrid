@@ -54,3 +54,36 @@ After casting, inspect every stone (cracks, clouding, frosting), tighten prongs,
 Before casting: stone volume inside metal (a printed seat must take the stone), a free way under the culet, metal over
 the crown, girdle gaps. After casting: a seat already closed over the crown is refused. Limit of the check: it reads the
 geometry, not the stones the factory bought; buy them before printing and test-fit a printed seat (ST-E04).
+
+## Pave on sculpted skin
+Tool: `bench.pave` (its first page shows the run). For every coat of stones on clay: animal, cheek, snout, petal, dome.
+Flat plates, bands and straight rows on a band stay with `seats.pave_field` and `cad/rows.py`.
+
+    coat = pave.Field('coat', (clay.patch(form, cam, OUTLINE),), (1.5, 1.4, 1.3, 1.2, 1.1, 1.0, .9, .8), lay='centres',
+                      at=clay.pick(form, cam, clicks), seen_mm=diameters)
+    form = pave.iron(form, [coat], free=(eye_plate, nose), mirror=plane)       # before any line is carved
+    laid = pave.pave(form, [coat], order, free=(eye_plate, nose), mirror=plane, metal=metal, bead_over_mm=.25)
+    laid.report['problems']        # must be empty; then laid.metal and laid.stones go into the Piece
+
+1. **Region and free places** are parts of the clay. A `Patch` takes only the skin the camera sees; a `Ball` or `Box` also
+   takes the back of a thin wall, so keep its far side out. Skin that meets metal within 9 mm in front of it is left out by
+   itself: no setter reaches it. With a mirror give everything on the half the photo shows.
+2. **The lay is read off the photo**, not chosen: `honeycomb` (`along` = direction of its rows), `rows` (one
+   `clay.trace_line` per row), `centres` (stones clicked one by one, each with its diameter; the only lay for mixed sizes).
+   One `Field` per area with a size or lay of its own; all fields are settled together.
+3. **Sizes** are calibrated (`seats.MELEE_MM`), the photo's first, then the fillers: `pave.fillers(1.2)` gives 1.2, 1.15, 1.1.
+   A clicked stone gives way `gives_mm` at most (0.15; 0.05 for an eye, 0.3 for a coat clicked by hand), fillers do the
+   rest and take the ground between. Girdles stand 0.10 mm apart.
+4. **`metal`**: the solid with its inlays, engraving and finger hole. Left out, the clay is finished here.
+5. **Beads**: 0.35 to 0.45 mm, shared, three or more over every girdle. Their height is `seats.pave_bead_height`; on a photo
+   with flush beads that looks like bristles: `bead_over_mm=.25`. `bright_cut_mm=.3` draws the bright line round the field
+   when the photo shows one. `grains=True` sets a raised grain (0.25 to 0.40 mm) on every bare spot left between the
+   stones, when the photo's ground is all beaded; a 0.25 mm grain is under a wax printer's wire, fine for resin.
+   **A coloured stone in the coat** (a sapphire eye): a field of its own over the same region, `lay='centres'`, one click,
+   `click_materials=('sapphire',)`. It shares the coat's beads, and its material goes to `export.Stone` on both halves.
+6. **Report**: `cover` (stone area / region area; 0.5 to 0.65 on tight curves), `left_out_no_room` (stones of the lay
+   that met a neighbour or the outline: move the click or the outline), `left_out_unheld` (three beads had no room),
+   `grains`, `open_holes` and `blind_holes` (a hole stays blind where it would come within 0.35 mm of another hole or skin), `crevices_elsewhere` (under 0.13 mm, outside the field: widen that engraving yourself).
+
+It refuses, with field and place: metal under 0.35 mm behind or beside a seat (`pave.thicken` before
+any line is carved, or name the place in `free`), clicks off the skin, sizes not in the table. Crevices under 0.13 mm in the field are closed.

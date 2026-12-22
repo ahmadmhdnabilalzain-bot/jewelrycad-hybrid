@@ -74,7 +74,10 @@ CUTS = {'round': (0.56, 0.15, 0.03, 0.431), 'oval': (0.55, 0.14, 0.03, 0.43), 'p
         'princess': (0.70, 0.10, 0.03, 0.60), 'emerald': (0.65, 0.12, 0.03, 0.47),
         'asscher': (0.65, 0.12, 0.03, 0.47), 'radiant': (0.65, 0.12, 0.03, 0.49),
         'baguette': (0.65, 0.10, 0.03, 0.45), 'heart': (0.55, 0.14, 0.03, 0.43),
-        'trillion': (0.60, 0.10, 0.03, 0.27)}  # total 0.40 of the width (tr_depth_kd)
+        'trillion': (0.60, 0.10, 0.03, 0.27),  # total 0.40 of the width (tr_depth_kd)
+        # a rhombus: no published range. On a stone 1.56 x as long as wide its flat sides slope as a brilliant's do
+        # (crown 35 deg, pavilion 41 deg): they lie nearer the axis than half the width, so it is cut shallower
+        'lozenge': (0.62, 0.11, 0.03, 0.36)}
 LAYERS = [('Metal', (212, 175, 55)), ('Stones', (185, 225, 255)), ('Findings', (160, 160, 160)),
           ('Reference', (255, 90, 90)), ('Inlays', (20, 20, 20))]
 TRILLION_BOW = 0.10  # a trillion's sides swell by this share of their length
@@ -213,7 +216,10 @@ def _manifold(mesh):
                                                tri_verts=np.asarray(mesh.faces, np.uint32)))
 
 
-def min_wall_estimate(mesh, samples=3000, seed=0, chunk=100):
+RAY_FACES = 12_000_000    # rays x faces in one go: session peaks of 7 GB on dense sculpted pieces came down to about 3
+
+
+def min_wall_estimate(mesh, samples=3000, seed=0):
     """Wall thickness between opposing walls, in mm: inward rays from area-weighted surface samples, kept only
     when the hit face faces back (normals within ~45° of anti-parallel), so rays that cross a fillet or run into
     an adjacent face at a concave corner do not count. Returns the 1st percentile (a robust minimum).
@@ -223,6 +229,7 @@ def min_wall_estimate(mesh, samples=3000, seed=0, chunk=100):
     n = mesh.face_normals[fi]
     o = pts - n * 1e-4
     out = []
+    chunk = int(np.clip(RAY_FACES // max(len(mesh.faces), 1), 8, 100))
     for i in range(0, len(o), chunk):
         loc, ri, ti = mesh.ray.intersects_location(o[i:i + chunk], -n[i:i + chunk], multiple_hits=False)
         keep = np.einsum('ij,ij->i', mesh.face_normals[ti], n[i:i + chunk][ri]) < -0.7
@@ -389,6 +396,10 @@ def _outline(shape, L, W, n=64):
                      (-a + k, -b), (a - k, -b)])
     if shape == 'triangle':  # an inlay cell (a panther's nose), point at +x
         poly = np.array([(a, 0.0), (-a, b), (-a, -b)])
+    if shape == 'lozenge':
+        import seats
+        poly = seats.stone_outline(shape, L, W)
+        n = 4 * max(n // 4, 1)  # the same number of points on each side, so that all four corners are among them
     seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[poly, poly[:1]], axis=0), axis=1))]
     u = np.linspace(0, seg[-1], n, endpoint=False)
     closed = np.r_[poly, poly[:1]]
