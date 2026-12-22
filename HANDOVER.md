@@ -74,15 +74,15 @@ wax printer is no use to a piece that fills from resin alone (`machines.usable_p
 | CB03 | 12.42 | 12.04 | 10 | 10 |
 | CB05 | 37.93 | none safe | 3: Solidscape S300, MJP 2500W, WaxJet 530 | 10 |
 | CB06 | 30.58 | 29.00 | 5 | 10 |
-| CB07 | 9.18 | none safe | 2: Asiga Max X27, DWS XFAB | 10 |
+| CB07 | 9.18 | none safe | 2: Asiga Max X27, DWS DW 029MKIII HR | 10 |
 | CB08 | 10.39 | 8.51 | 5 | 10 |
-| CB09 | 20.05 | none safe | 2: Asiga Max X27, DWS XFAB | 10 |
+| CB09 | 20.05 | none safe | 2: Asiga Max X27, DWS DW 029MKIII HR | 10 |
 | CB11 | 4.67 | none safe | 9 | 10 |
 | CB13 | 13.04 | 12.35 | 9 | 10 |
 | CB14 | 26.67 | 21.46 | 9 | 10 |
 | CB15 | 36.30 | 31.90 | 10 | 10 |
-| CB22 | 37.67 | 32.08 | 1: DWS XFAB | 10 |
-| CB23 | 45.10 | none safe | 1: DWS XFAB | 10 |
+| CB22 | 37.67 | 32.08 | 1: DWS DW 029MKIII HR | 10 |
+| CB23 | 45.10 | none safe | 1: DWS DW 029MKIII HR | 10 |
 | Met 238030 | 26.68 | 21.98 | 5 | 10 |
 | Met 446732 | 53.40 | 42.53 | 5 | 10 |
 | Met 451447 | 304.54 | none safe | 3: Solidscape S300, MJP 2500W, WaxJet 530 | 7 |

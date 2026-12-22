@@ -147,6 +147,8 @@ def test_a_printer_counts_only_when_its_pattern_casts():
     assert set(machines.usable_printers(rep)) == {n for n, a in rep['printers'].items() if a['answer'] == 'yes'}
     rep['casting_process']['wax'] = rep['casting_process']['wax'] | {'answer': 'no'}
     usable = machines.usable_printers(rep)
+    old = rep | {'printers': {'dws_xfab' if n == 'dws_029mkiii_hr' else n: a for n, a in rep['printers'].items()}}
+    assert machines.usable_printers(old) == usable      # a record signed under the machine's former name
     assert usable and all(kinds[n] == 'resin' for n in usable)
     can, wasted = (next(x for x in factory.machines_said(rep) if x.startswith(said)) for said in ('Can make it', 'Prints it, but'))
     wax = [machines.pattern_machines()[n]['label'] for n in kinds if kinds[n] == 'wax' and rep['printers'][n]['answer'] == 'yes']

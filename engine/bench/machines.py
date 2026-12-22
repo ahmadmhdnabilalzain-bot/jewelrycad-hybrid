@@ -326,7 +326,7 @@ def usable_printers(answers: dict) -> list[str]:
     """The printers whose pattern casting can also fill. A printer's own `yes` says only that it can print the piece: a wax
     printer is no use to a piece that fills from resin alone. answers: `table`."""
     patterns = pattern_machines()
-    return [n for n, a in answers['printers'].items()
+    return [n for n, a in ((printers.current_name(n), a) for n, a in answers['printers'].items())
             if a['answer'] == 'yes' and answers['casting_process'][patterns[n]['pattern']]['answer'] == 'yes']
 
 
