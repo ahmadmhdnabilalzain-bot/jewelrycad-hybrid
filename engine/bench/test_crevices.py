@@ -1,4 +1,5 @@
 """python bench/test_crevices.py (from engine/)"""
+import dataclasses
 import sys
 from pathlib import Path
 
@@ -75,6 +76,14 @@ def test_plug_fills_a_slit_with_a_ball_and_keeps_the_stones_room():
     stone = export.Stone('round', (.8,), (0, .55, 1.3), (0, 0, 1), 'pave', (1, 0, 0))
     metal, _ = crevices.plug(seats.manifold_to_trimesh(before - crevices._room(stone)), [stone], ORDER, .06)
     assert (seats.trimesh_to_manifold(metal) ^ seats.trimesh_to_manifold(export.gem_mesh(stone))).volume() < 1e-6
+
+
+
+def test_plug_keeps_every_casting_of_a_piece_in_two():
+    before = _plate_with_beads(.03)
+    two = m3d.Manifold.compose([before, before.translate((50, 0, 0))])
+    metal, left = crevices.plug(seats.manifold_to_trimesh(two), [], dataclasses.replace(ORDER, bodies=2), .06)
+    assert not left and len(seats.trimesh_to_manifold(metal).decompose()) == 2
 
 
 if __name__ == '__main__':
