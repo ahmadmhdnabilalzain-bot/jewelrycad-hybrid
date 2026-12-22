@@ -1,0 +1,20 @@
+{
+ "castable": true,
+ "failing": [],
+ "notes": [
+  "casting: flow: 2 masses need their own feeder (0 severe); 24 abrupt thick-to-thin steps"
+ ],
+ "grams": 4.377,
+ "faces": 167090,
+ "size_mm": [
+  13.02,
+  39.04,
+  5.5
+ ],
+ "files": {
+  "stl": "neck10010_piece_18R_v1_mm.stl",
+  "3dm": "neck10010.3dm",
+  "pdf": "neck10010_spec.pdf",
+  "manifest": "neck10010_manifest.json"
+ }
+}

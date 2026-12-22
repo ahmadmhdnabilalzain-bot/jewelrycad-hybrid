@@ -13,6 +13,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+import manifold3d
 import numpy as np
 import trimesh
 
@@ -20,7 +21,19 @@ import castability
 import export
 import final_check
 import weight
-from cad import quality
+from cad import pendant_hang, quality
+from seats import trimesh_to_manifold
+
+BAIL_RAYS = 72
+
+
+@dataclass(frozen=True)
+class Bail:
+    """Where a pendant hangs: the middle of its cast opening, the way the opening runs ('X' side to side, 'Z' front to
+    back) and the chain or jump-ring wire that goes through it."""
+    centre: tuple[float, float, float]
+    axis: str
+    chain_mm: float
 
 
 @dataclass(frozen=True)
@@ -35,6 +48,7 @@ class Order:
     bangle: bool = False
     length_mm: float | None = None            # a bracelet's or necklace's
     built_length_mm: float | None = None
+    bail: Bail | None = None                  # a pendant's: without it the piece is not signed off
 
     @property
     def metal(self) -> str:
@@ -51,6 +65,37 @@ def read_stones(stones) -> list:
     big = max(range(len(stones)), key=lambda i: max(stones[i].dims))
     return [final_check.ReadStones('centre' if i == big else 'accent', s.shape, 1, max(s.dims))
             for i, s in enumerate(stones)]
+
+
+def check_bail(metal: trimesh.Trimesh, bail: Bail | None) -> list[str]:
+    """What is wrong with the way a pendant hangs, measured on its metal: the opening must be closed all round, the
+    chain must pass it, and the centre of gravity must lie under it (cad/pendant_hang.py owns the limits)."""
+    if bail is None:
+        return ['pendant.bail: not measured: the order does not say where the piece hangs (Order.bail)']
+    if bail.axis not in ('X', 'Z'):
+        return [f'pendant.bail: the opening runs along {bail.axis!r}, not X or Z']
+    c, k = np.asarray(bail.centre, float), 'XYZ'.index(bail.axis)
+    solid = trimesh_to_manifold(metal)
+    turn = np.linspace(0, 2 * np.pi, BAIL_RAYS, endpoint=False)
+    out = np.zeros((BAIL_RAYS, 3))
+    out[:, 2 - k], out[:, 1] = np.sin(turn), np.cos(turn)          # the first ray goes straight up
+    at, ray, _ = metal.ray.intersects_location(np.tile(c, (BAIL_RAYS, 1)), out)
+    away = np.full(BAIL_RAYS, np.inf)
+    np.minimum.at(away, ray, np.linalg.norm(at - c, axis=1))
+    if not np.isfinite(away).all():
+        return [f'pendant.bail: the opening at {np.round(c, 2).tolist()} is not closed all round: the chain falls out']
+    bad, r = [], bail.chain_mm / 2
+    pivot = c + [0, away[0], 0]
+    # the chain lies against the top of the opening; 1 % under its size, to stay off the opening's own facets
+    room = manifold3d.Manifold.cylinder(2 * away.max() + 2 * bail.chain_mm, .99 * r, .99 * r, 48, True)
+    room = (room.rotate([0, 90, 0]) if k == 0 else room).translate((pivot - [0, r * 1.02, 0]).tolist())
+    blocked = (solid ^ room).volume()
+    if blocked > pendant_hang.MAX_BLOCK_MM3:
+        bad.append(f'pendant.chain: a {bail.chain_mm} mm chain does not pass, {blocked:.3f} mm3 of metal in its way')
+    tilt = pendant_hang.hang_tilt_deg(solid, pivot)
+    if tilt > pendant_hang.MAX_TILT_DEG:
+        bad.append(f'pendant.tilt: hangs {tilt:.1f} deg off, limit {pendant_hang.MAX_TILT_DEG}')
+    return bad
 
 
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None) -> dict:
@@ -78,6 +123,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                for k, v in cast['checks'].items() if v['verdict'] == 'fail']
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
     failing += [r.line() for r in gate.results if r.status == 'fail']
+    if order.kind == 'pendant':
+        failing += check_bail(trimesh.load(files['stl']), order.bail)
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
