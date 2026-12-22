@@ -25,5 +25,15 @@
   "3dm": "neck10010.3dm",
   "pdf": "neck10010_spec.pdf",
   "manifest": "neck10010_manifest.json"
+ },
+ "judged": {
+  "by": "by hand, not the product's judge",
+  "same_piece": false,
+  "worst_difference": "head fretwork reads as flat, hard-edged strips where the photo shows rounded, layered wire; chain links smaller and squarer",
+  "other": [
+   "stone reads flat",
+   "loop is a plain torus, photo has a ridged double rim",
+   "dark seam where the bit meets the shaft"
+  ]
  }
 }
