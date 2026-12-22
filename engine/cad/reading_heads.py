@@ -37,10 +37,12 @@ def _heads() -> list[tuple[str, str, Designer, Builder]]:
     """(style, template, designer, builder). Several heads may share a style: each designer reads the reading's
     motifs and stones and returns None when the head it draws is not that one."""
     from cad import clusters as C
+    from cad import eye_halo as V
     from cad import eye_head as E
     from cad import motif_heads as M
     return [("head.flower_cluster", C.FLOWER, C.design_flower, C.build_flower),
             ("head.dome_pave", E.EYE, E.design_eye, E.build_eye),
+            ("head.halo", V.EYE_HALO, V.design_eye_halo, V.build_eye_halo),
             ("head.none_openwork", M.STAR, M.design_star, M.build_star),
             ("head.none_openwork", M.LOOPS, M.design_loops, M.build_loops),
             ("head.none_openwork", M.SCROLLS, M.design_scrolls, M.build_scrolls),
