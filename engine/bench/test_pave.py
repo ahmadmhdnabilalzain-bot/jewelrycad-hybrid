@@ -13,12 +13,13 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import repair
 import symmetry
+from cad import quality
+
 from bench import clay as C
 from bench import machines
 from bench import pave as P
 from bench.camera import Camera
 from bench.checklist import Order
-from cad import quality
 
 ORDER = Order('pendant')
 FROM_ABOVE = Camera(np.eye(3), 300.0, 18000.0, 450, 450, 900, 900)      # 60 px to the mm
@@ -105,6 +106,10 @@ def test_refusals():
     thin = dome(.45)
     field = P.Field('cheek', (C.patch(thin, FROM_ABOVE, circle(2.5)),), (1.2,))
     refused(lambda: P.pave(thin, [field], ORDER), 'cheek', '0.35 mm', 'mm at [')
+    thick = P._Skin(P.thicken(thin, [field]), [field], (), None)
+    middle = np.array([[0, 0, 4.0]])
+    assert abs(thick.drop(middle)[0, 2] - 4) < .02, 'the skin that is seen stays'
+    P._refuse_thin(thick.clay, P._seats(thick, P._bed(thick, [field])), [field])
     walls = m3d.Manifold.cube([8, 8, 6], True) - m3d.Manifold.cube([4, 10, 6], True).translate([0, 0, 1])
     clay = C._from_mesh(repair.from_manifold(walls), .08, None)
     between = P.Field('slot', (C.Box((-1.8, -3, -2.3), (1.8, 3, -1.7), .05),), (1.0,))

@@ -77,8 +77,8 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
 5. **Beads**: 0.35 to 0.45 mm, shared, three or more over every girdle. Their height is `seats.pave_bead_height`; on a photo
    with flush beads that looks like bristles: `bead_over_mm=.25`. `bright_cut_mm=.3` draws the bright line round the field
    when the photo shows one.
-6. **Report**: `cover` (stone area / region area; 0.5 to 0.65 on tight curves), `left_out_unheld` (places where three beads
-   had no room), `open_holes` and `blind_holes` (a hole stays blind where it would come within 0.35 mm of another hole or
+6. **Report**: `cover` (stone area / region area; 0.5 to 0.65 on tight curves), `left_out_no_room` (stones of the lay
+   that met a neighbour or the outline: move the click or the outline), `left_out_unheld` (three beads had no room), `open_holes` and `blind_holes` (a hole stays blind where it would come within 0.35 mm of another hole or
    skin), `crevices_elsewhere` (under 0.13 mm, outside the field: widen that engraving yourself).
 
 It refuses, with field and place: metal under 0.35 mm behind or beside a seat (thicken it: `clay.press` with a negative depth,
