@@ -42,6 +42,7 @@ MAX_SHOWS_MM2 = 0.05      # own choice: a back bail showing less than this from 
 SINK_MAX_MM = 1.5         # own choice: a back bail goes at most this far into a round back
 LIFT_MAX_MM = 1.2          # own choice: a bail is raised at most this much more to clear a stone
 NO_STONES = m3d.Manifold()
+CRUMB_MM3 = 1e-3            # a piece of a boolean under this is a zero-volume crumb of the kernel, not a body or void
 STEP_MM = 0.2             # search step of the seat, bridge and root levels
 
 
@@ -228,9 +229,14 @@ def find_seat(body: m3d.Manifold, bridge: bool = True, karat: int = 18) -> Seat:
 
 def _shells(man: m3d.Manifold) -> tuple[int, list[m3d.Manifold]]:
     """(number of bodies, the closed voids inside them): decompose lists a void as a piece of negative volume."""
-    pieces = man.decompose()
+    pieces = [p for p in man.decompose() if abs(p.volume()) >= CRUMB_MM3]
     voids = [p for p in pieces if p.volume() < 0]
     return len(pieces) - len(voids), voids
+
+
+def _solid(man: m3d.Manifold) -> m3d.Manifold:
+    """`man` without its crumbs: they cannot be cast and read as extra shells in the STL."""
+    return PD.union([p for p in man.decompose() if abs(p.volume()) >= CRUMB_MM3])
 
 
 def fuse(body: m3d.Manifold, part: m3d.Manifold, name: str) -> tuple[m3d.Manifold, m3d.Manifold]:
@@ -245,7 +251,7 @@ def fuse(body: m3d.Manifold, part: m3d.Manifold, name: str) -> tuple[m3d.Manifol
                          f"(needs {MIN_OVERLAP_MM3})")
     kept = {round(v.volume(), 4) for v in own_voids}
     fill = [v.hull() for v in voids if round(v.volume(), 4) not in kept]
-    return PD.union([metal, *fill]), PD.union([part, *fill])
+    return _solid(PD.union([metal, *fill])), PD.union([part, *fill])
 
 
 def _free(near: m3d.Manifold, bail: Bail, stones: m3d.Manifold) -> bool:

@@ -94,7 +94,8 @@ def check(name: str, body: m3d.Manifold, hung: H.Hung, chain: float) -> None:
     mesh = seats.manifold_to_trimesh(hung.metal)
     assert mesh.is_watertight and len(mesh.split(only_watertight=False)) == 1, f"{name}: not one closed body"
     assert abs((body + hung.bail).volume() - hung.metal.volume()) < 1e-3, f"{name}: body + bail is not the metal"
-    assert len((body + hung.bail).decompose()) == 1, f"{name}: body + bail falls apart"
+    # bodies, not the kernel's zero-volume crumbs of a claw head's union (under H.CRUMB_MM3; to_mesh drops them)
+    assert H._shells(body + hung.bail)[0] == 1, f"{name}: body + bail falls apart"
     joint = body.volume() + hung.bail.volume() - (body + hung.bail).volume()
     assert joint > 0.1, f"{name}: the bail shares {joint:.3f} mm³ with the body"
     assert chain_passes(hung, chain), f"{name}: a {chain} mm chain does not pass"
