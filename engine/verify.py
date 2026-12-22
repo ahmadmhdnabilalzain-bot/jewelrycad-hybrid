@@ -265,12 +265,10 @@ def bracelet_size(v: JobView) -> dict:
 
 def delivered_stone_rows(v: JobView) -> list | None:
     """The stone rows of the whole order: a jointed piece's assembly adds its parts' stones to the seats step's, a CAD
-    piece's build brings its own."""
-    for step, key in (('assemble', 'stones'), ('seats', 'stones'), ('cad_build', 'stone_rows')):
-        rows = (v.step_report(step) or {}).get(key)
-        if rows:
-            return rows
-    return None
+    piece's build brings its own. []: that step placed none; None: no step said."""
+    rows = [(v.step_report(step) or {}).get(key)
+            for step, key in (('assemble', 'stones'), ('seats', 'stones'), ('cad_build', 'stone_rows'))]
+    return next((r for r in rows if r), next((r for r in rows if r is not None), None))
 
 
 def stones_cast_in_place(v: JobView) -> bool | None:

@@ -453,6 +453,9 @@ def decimate(mesh: trimesh.Trimesh, edge_mm: float = CAGE_MM):
     red = 1.0 - min(1.0, target / len(mesh.faces))
     V, F = fs.simplify(np.asarray(mesh.vertices, np.float32), np.asarray(mesh.faces, np.int32), red, agg=5)
     out = trimesh.Trimesh(np.asarray(V, float), np.asarray(F), process=True)
+    # two corners merged into one: the triangle is empty, its other two edges are one edge of its neighbours
+    corners = np.sort(np.asarray(out.faces), axis=1)
+    out.update_faces((corners[:, 1:] != corners[:, :-1]).all(axis=1))
     out.remove_unreferenced_vertices()
     V, F = split_pinches(np.asarray(out.vertices), np.asarray(out.faces))
     u, cnt = _edge_counts(F)
