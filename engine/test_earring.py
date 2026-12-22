@@ -30,6 +30,9 @@ def main():
                 b = np.asarray(e.right.to_mesh().vert_properties)[:, 0]
                 la, lb = a.max() - np.median(a), np.median(b) - b.min()
                 assert abs(la - lb) < 0.5, (la, lb)
+            both = e.paired(piece)  # the form as it was before its finding: on both earrings, inside their metal
+            assert len(both.decompose()) == 2 and abs(both.volume() - 2 * piece.volume()) < 1e-3
+            assert (both - (e.left + e.right)).volume() < 0.05 * piece.volume(), (finding, pair)
             if finding in ("french_hook", "lever_back"):
                 assert len(e.findings) == 2  # one wire per earring, for the 3DM only
     e = E.make_earring(sym, finding="post", karat=22)

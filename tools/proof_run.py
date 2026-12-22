@@ -390,6 +390,8 @@ def first_failure(job_dir: Path) -> tuple[str, str] | None:
     if a0.get('status') == 'declined':
         return 'photo_gate', one_line(a0.get('requests'))
     for s in a0.get('steps', []):
+        if s.get('step') == 'image_to_3d' and a0.get('sketch'):
+            continue  # the piece was designed without a sketch: its want is not why it failed
         if s.get('status') == 'failed' or s.get('verdict') == 'fail':
             return s['step'], one_line(s.get('report'))
     if esc := a0.get('cad_escalation'):
@@ -656,7 +658,7 @@ def report_md(m: dict) -> str:
             peaks[step] = max(gb, peaks.get(step, 0))
     L += ['', '## Time and memory per step', '',
           'Seconds: all attempts of a design summed. Peak GB: of the whole process tree while the step ran, sampled '
-          f'(a step shorter than the sampling period has none).', '',
+          '(a step shorter than the sampling period has none).', '',
           '| Step | Designs | Median s | Max s | Peak GB |', '|---|---|---|---|---|']
     for step in sorted({*times, *peaks}, key=lambda k: (-max(times.get(k, [0])), k)):
         ss = times.get(step)

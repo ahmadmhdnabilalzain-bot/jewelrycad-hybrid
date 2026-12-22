@@ -34,6 +34,12 @@ class Earring:
     dims: dict
     notes: list = field(default_factory=list)
     repair_report: dict = field(default_factory=dict)
+    shift: float = 0.0  # mm the second earring lies along X from the first
+
+    def paired(self, man: m3d.Manifold) -> m3d.Manifold:
+        """A solid in the first earring's frame (the bare form it was made from) and its twin on the second."""
+        twin = man.mirror([1, 0, 0]) if self.dims["pair"] == "mirror" else man
+        return man + twin.translate([self.shift, 0, 0])
 
 
 def mirror_score(man: m3d.Manifold, n: int = 20000) -> float:
@@ -104,4 +110,4 @@ def make_earring(mesh, finding: str = "french_hook", pair: str = "auto", karat: 
                  "volume_mm3_each": round(man.volume(), 2), "volume_mm3": round(2 * man.volume(), 2),
                  "weight_g_pair": F.weight_g(2 * man.volume(), karat),
                  "pair_gap": round(F.min_gap(man, right, PAIR_GAP + 1), 3)})
-    return Earring(man, right, layout, findings_pair, bought, dims, notes, rep)
+    return Earring(man, right, layout, findings_pair, bought, dims, notes, rep, float(shift))

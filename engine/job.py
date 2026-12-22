@@ -1039,7 +1039,8 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
     if spec is None or rec is None or stones is None:
         raise Skip('skipped: no stones chosen')
     from cad.quality import STONE
-    seat_rules, bodies = _need('seat_rules', 'main'), _need('complex_seats', '#67')._bodies
+    seat_rules, CS = _need('seat_rules', 'main'), _need('complex_seats', '#67')
+    bodies, places = CS._bodies, None
     gems, rows, out, guard, centre, built, halo = [], [], mesh, None, None, [], None
     karat = int(str(stones['input']['karat']).rstrip('k'))
     for i, (g, s) in enumerate(zip(spec.stones, rec.stones)):
@@ -1054,11 +1055,17 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
             halo = (i, int(g.count), w, colour)
         if g.role != 'centre' or g.count != 1:
             continue  # seated below, where seat_detect found them
-        d, seat, u = w, None, np.array([1.0, 0, 0])
+        d, seat, u, up, apex_of = w, None, np.array([1.0, 0, 0]), np.array([0.0, 0, 1]), lambda d: head_apex(mesh, d)
+        if spec.piece.category != 'ring':  # no head on top: the stone stands where that kind of piece carries it
+            places, why = CS.main_stones(mesh, spec.piece.category, g.shape, L, w, g.setting, karat)
+            if why:
+                rows[-1]['seat'] = f'not cut: {why}'
+                continue
+            u, up, apex_of = places[0].long, places[0].normal, lambda d: places[0].top
         if cut and g.shape in seats.SEATED_SHAPES:
             before = thin_area(mesh)
             guard = {'thin_below_fail_mm2_before': before, 'tried': []}
-            u = _length_axis(mesh, head_apex(mesh, w)) if g.shape not in ('round', 'asscher') else u
+            u = _length_axis(mesh, head_apex(mesh, w)) if places is None and g.shape not in ('round', 'asscher') else u
             for f in SEAT_FIT:
                 Lf, d = _snap_lw(g.shape, w * f)
                 if guard['tried'] and d >= guard['tried'][-1]['stone_mm']:
@@ -1066,9 +1073,8 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
                 r_d = S.construction_rules(stone_type, g.shape, d, karat, g.setting, stone_colour=colour)
                 kw = r_d['seats_kwargs']['seat_only']
                 pav = kw.get('pavilion_deg', seats.GEM['pavilion_deg'])
-                apex = head_apex(mesh, d)
-                seat = seats.frame_at(apex - np.array([0, 0, seats.table_level(
-                    g.shape, d, pav, kw.get('crown_deg', seats.GEM['crown_deg']))]), np.array([0.0, 0.0, 1.0]), u)
+                seat = seats.frame_at(apex_of(d) - up * seats.table_level(
+                    g.shape, d, pav, kw.get('crown_deg', seats.GEM['crown_deg'])), up, u)
                 walls = seat_rules.bezel_walls(d, karat)
                 form = _manifold(mesh)
                 bare = seats.apply_settings(form, [seats.single_seat(g.shape, Lf, d, seat, **kw)])
@@ -1105,21 +1111,25 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
         elif cut:
             rows[-1]['seat'] = f'not cut: no seat is known for a {g.shape} stone'
         if out is mesh or seat is None:
-            apex = head_apex(mesh, d)
-            seat = seats.frame_at(apex - np.array([0, 0, _level(seats.table_level, g.shape, d)]),
-                                  np.array([0.0, 0.0, 1.0]), u)
+            seat = seats.frame_at(apex_of(d) - up * _level(seats.table_level, g.shape, d), up, u)
         zg = _level(seats.girdle_level, g.shape, d)
         gems.append(export.Stone(g.shape, (d,) if g.shape == 'round' else (L, d),
-                                 tuple(seat[:3, 3] + seat[:3, 2] * zg), (0.0, 0.0, 1.0),
+                                 tuple(seat[:3, 3] + seat[:3, 2] * zg), tuple(up),
                                  rules['setting'], tuple(u), **rules.get('export_stone', {})))
+        if centre is not None and places is not None and places[1:]:  # the other earring carries the same stone
+            out, pair, why = CS.seat_alike(out, places[1:], g.shape, centre['size_mm'], rules, karat)
+            built += [sets[-1] for sets in pair]
+            gems += [CS._gem(sets[-1].stones[0], sets[-1], stone_type) for sets in pair]
+            rows[-1].update(count=len(places), seats_cut=1 + len(pair),
+                            seat='; '.join([rows[-1]['seat'], f'{1 + len(pair)} of {len(places)} earrings', *why]))
     found = _seat_groups(det, spec) if cut else []
     halo_paved = False
     if found:  # detected pavé fields and single stones → complex_seats.build, as on the bench (#67)
-        CS = _need('complex_seats', '#67')
         import copy
         det_p = copy.copy(det)
         det_p.groups = found
-        taken = [(centre['seat_frame'][:3, 3], max(centre['size_mm']) / 2)] if centre is not None else []
+        taken = [(st.meta['seat_frame'][:3, 3], max(centre['size_mm']) / 2) for st in [centre['stone'], *built]] \
+            if centre is not None else []
         b = CS.build(out, det_p, spec, stone_type=stone_type, karat=karat, taken=taken)
         out = b.metal
         for br in b.rows:
@@ -1358,10 +1368,16 @@ def sheet_warnings(metal_note, cast, rec) -> list:
     return texts + [FN.plain_warning(w) for w in (rec.warnings if rec is not None else [])]
 
 
+def cast_bodies(steps) -> int:
+    """The separate castings of this order, as its builder declared them (verify.cast_bodies expects the same)."""
+    V = _need('verify', '#137')
+    return next((n for step in V.BODY_STEPS for n in [last_report(steps, step).get('cast_bodies')] if n), 1)
+
+
 def handwork(steps) -> list:
     """What the factory finishes by hand after casting: the notes of every step that leaves something to it."""
     FN = _need('factory_notes', 'main')
-    notes = [n for step in ('texture', 'fine_detail', 'inlays', 'findings') for n in last_report(steps, step).get('notes') or []]
+    notes = [n for step in ('texture', 'fine_detail', 'inlays', 'findings', 'assemble') for n in last_report(steps, step).get('notes') or []]
     return list(dict.fromkeys(FN.plain_warning(str(n)) for n in notes))
 
 
@@ -1794,9 +1810,9 @@ def step_finish(mesh, base, spec, gems=(), inlays=(), shank_rep=None, target_id=
     return out, rep
 
 
-def step_cast_part(mesh, spec, rec):
+def step_cast_part(mesh, spec, rec, order_mm=None):
     N = _need('nonring', '#208')
-    cp = N.cast_part(mesh, spec, rec)
+    cp = N.cast_part(mesh, spec, rec, order_mm=order_mm)
     return cp, cp.report
 
 
@@ -1816,11 +1832,13 @@ def step_trim(mesh, hull):
 
 def step_findings(mesh, spec, rec, karat):
     """The Phase 4 builder of the category: a pendant's bail, an earring's eye or post seat and the pair, a
-    bracelet's bought chain and clasp (engine/pendant.py, earring.py, bracelet.py via engine/nonring.py)."""
+    bracelet's bought chain and clasp (engine/pendant.py, earring.py, bracelet.py via engine/nonring.py).
+    Returns (metal, bought findings, the AI form in that metal: the skin the finish polishes, on both earrings)."""
     N, S = _need('nonring', '#208'), _need('seats', 'main')
-    metal, bought, rep = N.build(S.trimesh_to_manifold(mesh), spec, int(karat.rstrip('k')), rec)
+    metal, bought, rep, form = N.build(S.trimesh_to_manifold(mesh), spec, int(karat.rstrip('k')), rec)
     pair = spec.piece.category == 'earring'
-    return (S.manifold_to_trimesh(metal), bought), rep | {'bought': bought, 'cast_bodies': 2 if pair else 1}
+    return ((S.manifold_to_trimesh(metal), bought, S.manifold_to_trimesh(form) if pair else mesh),
+            rep | {'bought': bought, 'cast_bodies': 2 if pair else 1})
 
 
 LINE_CLASP_BODIES = 2  # bracelet.line_bracelet's layout: the links, then the clasp's box and its tongue
@@ -1837,25 +1855,43 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
     """Steps 6-9 for pendants, necklaces, earrings and bracelets (#208): the cast part out of the whole-photo AI
     mesh at real size (engine/nonring.py), repaired at full resolution and trimmed to its hull, symmetry, then the
     category's findings (Phase 4 builders) and the stone rows. Tennis and line bracelets are rebuilt as standard
-    links. No bore, no shank. Returns (mesh, gems, stone_rows, bought, seat_settings)."""
+    links. A reading with jointed parts is built from them (engine/parts.py, NOTESA-01) or the job fails, never the
+    fused AI mesh. No bore, no shank. Returns (mesh, gems, stone_rows, bought, seat_settings)."""
     N = _need('nonring', '#208')
+    import parts as PT
+    graph = None  # the reading's jointed parts, checked before any mesh work
+    if PT.jointed(spec) and not N.is_line_bracelet(spec):
+        graph = steps.run('part_graph', PT.step_part_graph, spec, module_name='parts')
     ai_form = None  # what finish polishes (#312): the cast part's Tripo skin; a line bracelet is all standard links
     if N.is_line_bracelet(spec):
         mesh, bought = steps.run('findings', step_line_bracelet, spec, rec, karat, module_name='bracelet')
         keep('findings', mesh)
     else:
-        cp = steps.run('cast_part', step_cast_part, mesh, spec, rec, module_name='nonring')
+        order_mm = ring_size.get('length_mm') if isinstance(ring_size, dict) else None
+        cp = steps.run('cast_part', step_cast_part, mesh, spec, rec, order_mm, module_name='nonring')
         mesh = keep('repair', steps.run('repair', step_repair_part, cp, floor, module_name='nonring'))
         mesh = keep('trim', steps.run('trim', step_trim, mesh, cp.hull, module_name='nonring'))
         mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, False, required=False,
                                           module_name='symmetry') or mesh)
+        whole = spec
+        if graph:
+            mesh = keep('sculpted_part', steps.run('sculpted_part', PT.step_sculpted_part, mesh, cp, graph, karat,
+                                                   module_name='parts'))
+            spec, rec, stones = PT.head_reading(spec, rec, stones, graph, PT.copies_of(spec))
         ai_form = mesh
-        mesh, bought = steps.run('findings', step_findings, mesh, spec, rec, karat, module_name='nonring')
-        keep('findings', mesh)
+        if not graph:
+            mesh, bought, ai_form = steps.run('findings', step_findings, mesh, spec, rec, karat, module_name='nonring')
+            keep('findings', mesh)
     mesh, gems, rows, _centre, seat_settings, _rec = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
                                                                      cut_seats, karat, ring_size, pre)
     mesh = keep('finish', steps.run('finish', step_finish, mesh, ai_form, spec, gems, required=False,
                                     module_name='finish') or mesh)
+    if graph:
+        mesh, gems, rows, bought, hang = steps.run('assemble', PT.step_assemble, mesh, gems, rows, graph, whole,
+                                                   stone_type, karat,
+                                                   module_name='parts')
+        keep('assemble', mesh), keep('hang', hang)
+        seat_settings = []  # they are in the head's own frame; the castings are laid out flat
     return mesh, gems, rows, bought, seat_settings
 
 
@@ -1880,7 +1916,21 @@ def step_cad_reference(mesh, spec, target_id, floor, photo=None):
                'notes': f.notes, 'canonicalise': {k: v for k, v in rep_c.items() if not isinstance(v, (list, dict))}}
 
 
-def step_cad_intent(spec, fit, target_id, karat, job_dir, replay=None, overrides=None, stone_type=None, order=None):
+def designs_without_sketch(spec, target_id, karat, stone_type) -> bool:
+    """Whether the exact CAD has a builder for everything the reading names, so the piece can be designed from the
+    reading's own proportions when there is no 3D sketch. Asked before the sketch is made: a no costs nothing."""
+    I = module('cad.intent')
+    if I is None or spec is None or spec.piece.category != 'ring':
+        return False
+    try:
+        return not I.design_intent(spec, None, id_mm=target_id, karat=int(str(karat).rstrip('k')),
+                                   stone_type=stone_type).missing
+    except Exception:  # noqa: BLE001 - the designer cannot place it without a sketch
+        return False
+
+
+def step_cad_intent(spec, fit, target_id, karat, job_dir, replay=None, overrides=None, stone_type=None,
+                    order=None):
     """The design intent (cad.intent.design_intent), or a recorded one (development, like spec_key). Saved as
     cad/intent.json in the job. overrides: the photo-vs-CAD judge's corrections (always designed afresh)."""
     I = _need('cad.intent', '#295')
@@ -2004,8 +2054,9 @@ def step_cad_build(d, karat, stones):
     gems = [s.to_export() for s in placed]
     bodies = len(mesh.split(only_watertight=False))
     solid = bool(mesh.is_watertight)
-    return (mesh, gems, cad_stone_rows(gems, stones), rep['claims']), {
-        **rep, 'faces': len(mesh.faces), 'watertight': solid, 'bodies': bodies,
+    rows = cad_stone_rows(gems, stones)
+    return (mesh, gems, rows, rep['claims']), {
+        **rep, 'stone_rows': rows, 'faces': len(mesh.faces), 'watertight': solid, 'bodies': bodies,
         'volume_mm3': round(float(mesh.volume), 2) if solid else None,
         'verdict': 'pass' if solid and bodies == rep['cast_bodies'] else 'warn'}
 
@@ -2081,13 +2132,21 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
     d = steps.run('cad_intent', step_cad_intent, spec, fit, target_id, karat, job_dir, intent, own or None, stone_type,
                   order,
                   required=False, module_name='cad.intent')
-    if d is None:
-        return None
-    category = module('cad.categories').of_intent(d)
-    colour_stones(d, spec, stone_type)
-    built = steps.run('cad_build', step_cad_build, d, karat, stones, required=False, module_name='cad.plan')
-    if built is None:
-        return None
+    category = module('cad.categories').of_intent(d) if d else spec.piece.category if spec is not None else 'ring'
+    built = None
+    if d is not None:
+        colour_stones(d, spec, stone_type)
+        built = steps.run('cad_build', step_cad_build, d, karat, stones, required=False, module_name='cad.plan')
+    general = built is None
+    if general:  # a named gap in the exact CAD: the general body builds the whole piece (cad.freeform_piece)
+        F = module('cad.freeform_piece')
+        body = spec is not None and F.is_gap(steps.records) and steps.run(
+            'general_body', F.step_general_body, spec, framed if framed is not None else mesh, d, fit, target_id,
+            karat, {}, lambda c: gem_material(stone_type, c), required=False, module_name='cad.freeform_piece')
+        if not body:
+            return None
+        built = body[0], body[1], cad_stone_rows(body[1], stones), body[2]
+        steps.records[-1]['report']['stone_rows'] = built[2]  # verify reads how the stones are cast from them
     overrides = {}
     if judge is not None and photo is not None:
         C = module('cad.compare')
@@ -2098,7 +2157,7 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
             if not res:
                 break  # pending (the session answers), skipped or failed: the build stands as it is
             ov, open_, still = res
-            if not still or rnd == C.ROUNDS or not ov or all(overrides.get(k) == v for k, v in ov.items()):
+            if general or not still or rnd == C.ROUNDS or not ov or all(overrides.get(k) == v for k, v in ov.items()):
                 break  # the same ring, the last round, or nothing a correction changes
             overrides.update(ov)
             d2 = steps.run(f'cad_intent_{rnd + 1}', step_cad_intent, spec, fit, target_id, karat, job_dir, None,
@@ -2116,7 +2175,7 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
         if still:
             steps.run('photo_match', step_photo_match, still, required=False, module_name='cad.compare')
     said = None
-    if plan is not None and plan.edits:
+    if plan is not None and plan.edits and not general:  # the general body is not measured for a wish: unanswered
         said = steps.run('changes_made', step_changes_made, plan, plain_spec, fit, target_id, karat, stone_type, overrides,
                          built, required=False, module_name='changes')
     if plan is not None and said is None:  # not measured: nobody may say that it was made
@@ -2125,10 +2184,11 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
     # the exact build and the intent's stone count, for the quality gate (engine/cad/quality.py, track G)
     # and the reading and the sketch, for its design-content check (cad.content: is everything the reading asks for
     # built, and as much head as the sketch shows?)
+    expected = sum(g.count for g in spec.stones) if general else module('cad.coverage').expected_stones(d)
     return keep('cad', m), gems, rows, [], [], {'cad_mesh': m, 'category': category,
-                                                'expected_stones': module('cad.coverage').expected_stones(d),
+                                                'expected_stones': expected,
                                                 'reading': spec, 'sketch': mesh, 'reference': framed,
-                                                'claims': claims if d.get('counts') else None,
+                                                'claims': claims if general or d.get('counts') else None,
                                                 'changes': said}
 
 
@@ -2261,17 +2321,25 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         colour = gold_colour or (spec.metal.colour if spec is not None and spec.metal.colour in GOLD_COLOURS
                                  else 'yellow')
         report['order']['gold_colour'] = colour
-        if cad and spec is not None and spec.piece.category not in _need('cad.categories', 'full CAD').BUILDERS:
+        # a kind with no exact builder is built by the general body from a sketch the job already holds (--glb):
+        # without one it stops here by name, before any paid generation
+        if cad and not glbs and spec is not None and spec.piece.category not in _need('cad.categories', 'full CAD').BUILDERS:
             report['cad_escalation'] = {'step': 'cad_intent', 'why': f'no CAD path for a {spec.piece.category}',
                                         'to': 'none (cad_only)', 'no_builder_for': spec.piece.category}
             raise RuntimeError(f'full CAD failed (no mesh fallback): {report["cad_escalation"]}')
+        if (pp := module('preprocess')) is not None:  # the photo is cut out: the model's memory is the CAD's now
+            pp.release_models()
+            release_memory()
         mesh = None
         builders = _need('cad.categories', 'full CAD').BUILDERS
-        sketchless = cad and not glbs and (intent is not None or
-                                           spec is not None and not builders[spec.piece.category].needs_sketch)
-        if not sketchless:  # a recorded intent and a reading-only category need no sketch: 0 credits
+        sketchless = cad and not glbs and (intent is not None or spec is not None
+                                           and not builders[spec.piece.category].needs_sketch)
+        if not sketchless:  # a recorded intent and a kind designed from the reading alone need no sketch: 0 credits
+            alone = cad and designs_without_sketch(spec, target_id, karat, stone_type)
             mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
-                             module_name='tripo_generate')
+                             required=not alone, module_name='tripo_generate')
+            if mesh is None:  # the sketch service is down or the credit cap is reached: no reason to fail this piece
+                report['sketch'] = 'none: designed from the reading alone'
         gems, stone_rows, bought, inlay_solids = [], [], [], []
         if non_ring and not cad:
             mesh, gems, stone_rows, bought, seat_settings = non_ring_geometry(steps, keep, mesh, spec, rec, stones,
@@ -2336,15 +2404,11 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                                 required=False, module_name='render')
         weights = grams[karat] if grams else None
         metal, metal_note = metal_key(karat, colour)
-        findings = next((r['report'] for r in steps.records
-                         if r['step'] == 'findings' and isinstance(r['report'], dict)), {})
         FN, k = _need('factory_notes', 'main'), int(karat.rstrip('k'))
         casting = FN.casting_of_rows(stone_rows, stone_type, k, colour)  # a block of its own on the sheet
-        built = next((r['report'] for r in reversed(steps.records)  # a CAD build declares its bodies and bench list
-                      if r['step'].startswith('cad_build') and r['status'] == 'ok'), {})
-        bought = bought or built.get('bought', [])
+        bought = bought or last_report(steps, 'cad_build').get('bought') or []  # a CAD build declares its bench list
         meta = {'design': design, 'metal': metal, 'inner_diameter_mm': target_id,
-                'cast_bodies': built.get('cast_bodies') or findings.get('cast_bodies', 1),
+                'cast_bodies': cast_bodies(steps),
                 # the canonical frame (pipeline.canonicalise): the finger hole is on +Y through the origin;
                 # a non-ring piece has none
                 'finger_hole': None if non_ring else {'id_mm': target_id, 'center': (0.0, 0.0, 0.0),

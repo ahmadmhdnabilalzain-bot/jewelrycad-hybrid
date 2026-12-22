@@ -223,9 +223,12 @@ def read_stones(v: JobView):
             for g in groups]
 
 
+BODY_STEPS = ('findings', 'assemble', 'cad_build', 'general_body')  # the steps that build the castings and declare how many there are
+
+
 def cast_bodies(v: JobView) -> int | None:
     """The solids this delivery holds on purpose: what its builder declared, else the category's (None: undeclared)."""
-    declared = [r['cast_bodies'] for r in map(v.step_report, ('findings', 'cad_build')) if r and r.get('cast_bodies')]
+    declared = [r['cast_bodies'] for r in map(v.step_report, BODY_STEPS) if r and r.get('cast_bodies')]
     return declared[0] if declared else CAST_BODIES.get(v.category)
 
 
@@ -260,12 +263,21 @@ def bracelet_size(v: JobView) -> dict:
             'built_length_mm': None if bangle else built}
 
 
+def delivered_stone_rows(v: JobView) -> list | None:
+    """The stone rows of the whole order: a jointed piece's assembly adds its parts' stones to the seats step's, a CAD
+    piece's build brings its own. []: that step placed none; None: no step said."""
+    rows = [(v.step_report(step) or {}).get(key)
+            for step, key in (('assemble', 'stones'), ('seats', 'stones'), ('cad_build', 'stone_rows'),
+                              ('general_body', 'stone_rows'))]
+    return next((r for r in rows if r), next((r for r in rows if r is not None), None))
+
+
 def stones_cast_in_place(v: JobView) -> bool | None:
-    rows = (v.step_report('seats') or {}).get('stones')
-    if rows:
-        return any(r.get('cast_in_place') for r in rows)
-    policy = (v.step_report('stone_options') or {}).get('cast_in_place')  # stone_policy: 'all' / 'some' / 'none'
-    return None if policy is None else policy != 'none'
+    """Whether the job says it casts any stone with the metal, from the rows of the stones it placed: the seats step's,
+    a joined piece's assembly or a CAD piece's build. None: it did not say (stone_options only answers what the policy
+    would allow)."""
+    rows = delivered_stone_rows(v)
+    return any(r.get('cast_in_place') for r in rows) if rows else None
 
 
 _GATES: dict = {}  # retry verifies an attempt twice (before and after its render): the same files are measured once
@@ -572,7 +584,7 @@ def stone_rows_answer(v: JobView):
         return cad_stone_seats(v)
     seats = v.step(name='seats')
     stones = v.step_report('stone_options')
-    rows = (seats or {}).get('report', {}).get('stones') if isinstance((seats or {}).get('report'), dict) else None
+    rows = delivered_stone_rows(v)
     if seats is None or seats.get('status') == 'skipped':
         if stones is None and (v.step('stone_options') or {}).get('status') == 'skipped':
             return PASS, 'no stones in the design', {'stones': 0}
@@ -754,6 +766,8 @@ def undeliverable_steps(steps) -> list[str]:
         elif name == 'export' and s.get('verdict') == 'fail' and isinstance(s.get('report'), dict):
             integ = s['report'].get('stl_integrity') or {}  # the written STL read back (Phase 0 step 0.4)
             why.append(f"the delivered STL is not one clean closed solid: {'; '.join(integ.get('why') or ['?'])}")
+        elif name == 'photo_match' and st == 'failed':  # the judge still sees another piece than the photo's
+            why.append(rep)
         elif name == 'quality' and (st == 'failed' or s.get('verdict') == 'fail'):  # cad.quality's gate (#294)
             why.append(f'quality gate rejected the piece: {(s.get("report") or {}).get("summary", rep)}'
                        if isinstance(s.get('report'), dict) else f'quality {st}: {rep}')
