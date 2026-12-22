@@ -24,7 +24,7 @@ import final_check  # noqa: E402
 import proof_score_piece  # noqa: E402
 import seats  # noqa: E402
 import weight  # noqa: E402
-from bench import judging, versions  # noqa: E402
+from bench import judging, stone_plan, versions  # noqa: E402
 
 VERSIONS = ('standard', 'lightweight')
 SAME_VOLUME = 0.005          # share: the STL is the built metal cleaned for export, never more than this apart
@@ -80,6 +80,11 @@ def same_stones(built: list, delivered: list | None) -> None:
         left.pop(found)
 
 
+def as_exported(piece) -> list:
+    """The build's stones as the export writes them: an unsaid 'diamond' takes the order's stone."""
+    return stone_plan.marked(piece.stones, piece.order.stone, piece.order.before_casting)
+
+
 def same_metal(built, delivered) -> None:
     volume = abs(delivered.volume - built.volume) / built.volume
     extent = float(np.abs(np.sort(np.ptp(delivered.bounds, 0)) - np.sort(np.ptp(built.bounds, 0))).max())
@@ -121,7 +126,7 @@ def check_version(piece, folder: Path, scratch: Path, standard_metal=None) -> di
     pdf = one_file(folder, '*_spec.pdf')
     metal = final_check.read_stl(stl)
     stones = final_check.placements(manifest) or []
-    same_stones(piece.stones, stones)
+    same_stones(as_exported(piece), stones)
     if standard_metal is None:
         same_metal(piece.metal, metal)
         read = piece

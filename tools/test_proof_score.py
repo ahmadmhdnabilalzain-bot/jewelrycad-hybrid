@@ -202,6 +202,23 @@ def test_a_bangle_and_a_length_are_held_to_the_order(tmp):
             raise AssertionError(word)
 
 
+def test_the_manifest_names_the_stone_of_the_order(tmp):
+    from bench.checklist import Order
+
+    class Built:
+        order = Order('ring')                                   # cubic zirconia until the order says
+        stones = [C.export.Stone('round', (1.6,), (0.0, 0.0, 10.0))]        # the builder says nothing: 'diamond'
+    delivered = [C.export.Stone('round', (1.6,), (0.0, 0.0, 10.0), material='cz')]
+    C.same_stones(C.as_exported(Built), delivered)
+    for wrong in (C.export.Stone('round', (1.0,), (0.0, 0.0, 10.0), material='cz'),
+                  C.export.Stone('round', (1.6,), (0.0, 0.0, 10.0), material='ruby_cz')):
+        try:
+            C.same_stones(C.as_exported(Built), [wrong])
+        except C.Refused:
+            continue
+        raise AssertionError(f'{wrong.dims} {wrong.material} passed')
+
+
 def test_a_real_delivery(tmp):
     """The whole path on a small ring: build, deliver, check from the files, then the same files tampered with."""
     from bench import versions
