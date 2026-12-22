@@ -98,24 +98,44 @@ OPENING = [tuple(p) for lobe in LOBE_LINES for p in offset(lobe, -.3)[:-1]]
 
 
 # the nine round piercings: (centre, length, width, turn in degrees from the x axis)
-PIERCINGS = [((0, 7.6), 1.9, .62, 0, False),
-             ((-2.85, 6.05), 1.25, 1.0, 125, True), ((2.85, 6.05), 1.25, 1.0, 55, True),
-             ((-5.5, 3.0), 1.4, 1.1, 40, False), ((5.5, 3.0), 1.4, 1.1, 140, False),
-             ((-7.05, .1), 1.5, .8, 100, True), ((7.05, .1), 1.5, .8, 80, True),
-             ((-2.15, -6.2), 1.15, 1.15, 0, False), ((2.15, -6.2), 1.15, 1.15, 0, False)]
-# the lace's four windows, each with a bar across it: (centre, half width, half height, turn), its ends pointed or not
-ALMONDS = [(0.0, 4.45, 1.55, 1.9), (0.0, -3.2, 1.45, 1.85)]           # centre x, y; half width, half height
-U_WINDOW = (3.65, -.65, 1.5, 1.7, 28.0)                               # the right one; the left is its mirror
-U_BAR = [(2.7, .3), (3.9, -.2), (4.85, -1.0), (4.9, -1.75), (4.2, -2.05), (3.1, -1.7), (2.05, -.95)]
+# the centre's openings and bars, traced on sf48-154-10b laid flat on the lace's face (bench.rectify.from_camera,
+# 100 px/mm, s -9..9, v 10..-10): pixels of that picture
+HOLES = [  # the nine plain holes: far slot, far drops, upper side pair, outer tip drops, near pair
+    [(805, 282), (880, 248), (985, 222), (1010, 243), (1078, 266), (1000, 298), (885, 318), (835, 305)],
+    [(692, 388), (713, 422), (700, 505), (668, 588), (622, 615), (580, 588), (596, 505), (642, 412)],
+    [(1185, 332), (1233, 392), (1268, 478), (1250, 538), (1165, 548), (1118, 470), (1130, 382)],
+    [(308, 828), (332, 778), (392, 722), (450, 706), (458, 772), (420, 838), (362, 853)],
+    [(1342, 630), (1400, 627), (1478, 665), (1488, 700), (1440, 733), (1382, 728), (1342, 688)],
+    [(200, 1002), (240, 1042), (283, 1128), (287, 1208), (250, 1228), (216, 1170), (182, 1062)],
+    [(1580, 822), (1618, 882), (1618, 978), (1570, 1068), (1508, 1068), (1502, 982), (1532, 872)],
+    [(690, 1530), (740, 1550), (760, 1600), (740, 1650), (690, 1670), (640, 1650), (620, 1600), (640, 1550)],
+    [(1095, 1510), (1145, 1530), (1165, 1580), (1145, 1630), (1095, 1650), (1045, 1630), (1025, 1580), (1045, 1530)],
+]
+ALMOND_WINDOWS = [
+    [(915, 408), (988, 452), (1038, 522), (1056, 600), (1046, 690), (988, 750), (900, 796), (832, 786), (778, 700),
+     (768, 600), (802, 502), (860, 432)],
+    [(900, 1137), (972, 1190), (1013, 1282), (1018, 1370), (978, 1448), (900, 1507), (822, 1496), (782, 1400),
+     (778, 1300), (812, 1202)],
+]
+U_WINDOWS = [
+    [(545, 952), (620, 976), (678, 1050), (713, 1150), (718, 1228), (650, 1288), (542, 1298), (452, 1258),
+     (408, 1150), (416, 1042), (482, 982)],
+    [(1255, 852), (1308, 930), (1328, 1050), (1308, 1158), (1220, 1198), (1122, 1198), (1048, 1130), (1062, 1050),
+     (1112, 962), (1182, 882)],
+]
+FAR_BARS = [[(818, 503), (893, 600), (890, 640), (808, 742)], [(1008, 498), (932, 600), (940, 648), (988, 745)]]
+NEAR_BARS = [[(818, 1213), (897, 1328), (978, 1442)], [(978, 1238), (897, 1328), (818, 1457)]]
+U_BARS = [[(668, 1022), (530, 1108), (465, 1150), (450, 1208), (508, 1258), (600, 1240), (708, 1158)],
+          [(1122, 990), (1210, 984), (1290, 1038), (1302, 1108), (1252, 1160), (1160, 1155), (1068, 1100)]]
+
+
+def traced(points):
+    """Pixels of the flat picture -> the build's x, y, before it is drawn in along the finger."""
+    return [(u / 100 - 9, (10 - v / 100) / ALONG_FINGER) for u, v in points]
+
+
 LACE_TOP = 12.05                       # the lace's face, a millimetre under the frame's: it lies sunk inside its wall
 FRAME_TOP = 13.0
-
-
-def almond(x, y, w, h):
-    """A pointed oval standing upright: two arcs from tip to tip."""
-    t = np.linspace(-1, 1, 25)
-    half = w * (1 - t ** 2) ** .75
-    return np.r_[np.c_[x + half, y + h * t], np.c_[x - half, y + h * t][::-1][1:-1]]
 
 
 def oval(x, y, a, b, turn, n=48):
@@ -150,12 +170,11 @@ def lace():
                         (2.2 * sx, -2.6), (2.9 * sx, -4.4), (3.6 * sx, -5.0)], .2)
         out.append(flat(strap, .62, top + .25 + (.04 if sx > 0 else 0)))
     # the almond loops' thin bands round the far and near windows, their strands running on to the middle
-    for x, y, w, h in ALMONDS:
-        ring = almond(x, y, w + .36, h + .48)
-        out.append(flat(np.r_[ring, ring[:1]], .36, top + .3))
-    for x, y, w, h in ALMONDS:
-        ring = almond(x, y, w + .36, h + .48)
-        out.append(groove(np.r_[ring, ring[:1]], .09, top + .3, .2))
+    bands = [ringed(window, .34) for window in ALMOND_WINDOWS]
+    for ring in bands:
+        out.append(flat(ring, .34, top + .3))
+    for ring in bands:
+        out.append(groove(ring, .09, top + .3, .2))
     for sx in (1, -1):
         for off in (-.4, .4):
             strap = smooth([(-4.5 * sx, 4.35), (-2.6 * sx, 2.45), (-1.1 * sx, 1.0), (-.3 * sx, .28)], .2)
@@ -221,41 +240,39 @@ def lace():
             out.append(Stroke(Ball((sx * (2.05 + dx), -2.0 + dy - (.2 if sx > 0 else 0), top + .02), (.19, .19, .2)),
                               'cut', .02))
 
-    # the four windows, the nine plain holes, and the dishes round the near pair
-    rings = [almond(*a) for a in ALMONDS]
-    ux, uy, ua, ub, turn = U_WINDOW
-    for sx in (1, -1):
-        rim = oval(sx * ux, uy, ua + .34, ub + .34, sx * turn)
-        out.append(groove(np.r_[rim, rim[:1]], .14, top, .32))
-        rings.append(oval(sx * ux, uy, ua, ub, sx * turn))
-    for (x, y), length, width, angle, point in PIERCINGS:
-        ring = oval(x, y, length / 2, width / 2, angle, 40)
-        if point:                                  # drawn out to a drop: the far end in a point
-            c, d = np.cos(np.radians(angle)), np.sin(np.radians(angle))
-            ring = np.r_[ring[2:-1], [[x + c * length * .74, y + d * length * .74]]]
-        rings.append(ring)
-    for ring in rings:
-        out.append(Stroke(Prism([tuple(p) for p in ring], z0 - 1.0, 14.0, round=.1), 'cut', .08))
-    for sx in (1, -1):
-        out.append(Stroke(Ball((2.15 * sx, -6.2, top + .75), (1.05, 1.05, 1.0)), 'cut', .1))
+    # the four windows and the nine plain holes, and the dishes round the near pair
+    for window in U_WINDOWS:
+        out.append(groove(ringed(window, .3), .14, top, .32))
+    for ring in ALMOND_WINDOWS + U_WINDOWS + HOLES:
+        line_ = smooth(traced(ring), .15, closed=True)
+        out.append(Stroke(Prism([tuple(p) for p in line_[:-1]], z0 - 1.0, 14.0, round=.1), 'cut', .08))
+    for ring in HOLES[-2:]:
+        x, y = np.mean(traced(ring), 0)
+        out.append(Stroke(Ball((x, y, top + .75), (1.05, 1.05, 1.0)), 'cut', .1))
 
     # the bars across the windows, proud of the lace
     def bar(path, half, lift=.0):
-        pts = [(x, y, top - .05 + lift) for x, y in path]
+        pts = [(x, y, top - .05 + lift) for x, y in traced(path)]
         return Stroke(rod(pts, half), blend=.12)
 
-    for sx in (1, -1):                                              # far: two chevrons back to back  > <
-        out.append(bar([(1.7 * sx, 5.55), (.85 * sx, 5.05), (.24 * sx, 4.7), (.22 * sx, 4.2), (.85 * sx, 3.85),
-                        (1.7 * sx, 3.35)], .39))
-    out.append(Stroke(Ball((0, 4.45, top - .05), (.45, .5, .38)), blend=.15))                    # their neck
-    out.append(groove([(0, 4.0), (0, 4.9)], .09, top + .33, .2))
-    for sx in (1, -1):                                              # near: a true cross
-        out.append(bar([(-1.6 * sx, -2.05), (0, -3.25), (1.6 * sx, -4.45)], .4, .02 * sx))
-    for sx in (1, -1):                                              # the U hooks, mouths up and in
-        pts = [(sx * x, y, top + .02) for x, y in U_BAR]
-        out.append(Stroke(rod(pts, .5), blend=.12))
-    out.append(groove([(-2.95, .2), (-3.9, -.2), (-4.55, -.75)], .1, top + .48, .22))
+    for path in FAR_BARS:                                           # far: two chevrons back to back  > <
+        out.append(bar(path, .39))
+    out.append(Stroke(Ball((*traced([(912, 620)])[0], top - .05), (.45, .5, .38)), blend=.15))   # their neck
+    for k, path in enumerate(NEAR_BARS):                            # near: a true cross
+        out.append(bar(path, .4, .04 * k - .02))
+    for path in U_BARS:                                             # the U hooks, mouths up and in
+        out.append(bar(path, .47, .07))
+    out.append(groove([(*p,) for p in traced([(910, 575), (914, 665)])], .09, top + .33, .2))
+    out.append(groove(traced(U_BARS[0][:3]), .1, top + .48, .22))
     return out
+
+
+def ringed(window, out_):
+    """The closed line `out_` mm outside a traced window."""
+    from shapely.geometry import Polygon
+
+    ring = Polygon(traced(window)).buffer(out_, 8).exterior
+    return np.array([ring.interpolate(t, normalized=True).coords[0] for t in np.linspace(0, 1, 70)])
 
 
 def oval_prism(at, r, top):
