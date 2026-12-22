@@ -1911,7 +1911,8 @@ def designs_without_sketch(spec, target_id, karat, stone_type) -> bool:
         return False
 
 
-def step_cad_intent(spec, fit, target_id, karat, job_dir, replay=None, overrides=None, stone_type=None):
+def step_cad_intent(spec, fit, target_id, karat, job_dir, replay=None, overrides=None, stone_type=None,
+                    order=None):
     """The design intent (cad.intent.design_intent), or a recorded one (development, like spec_key). Saved as
     cad/intent.json in the job. overrides: the photo-vs-CAD judge's corrections (always designed afresh)."""
     I = _need('cad.intent', '#295')
@@ -1922,7 +1923,7 @@ def step_cad_intent(spec, fit, target_id, karat, job_dir, replay=None, overrides
         if spec is None:
             raise Skip('skipped: no DesignSpec to design from')
         it = I.design_intent(spec, fit, id_mm=target_id, karat=int(str(karat).rstrip('k')), overrides=overrides,
-                             stone_type=stone_type)
+                             stone_type=stone_type, order=order)
         d, source = json.loads(it.to_json()), 'designed' + (f' with corrections {overrides}' if overrides else '')
     if target_id and abs(float(d['id_mm'] or 0.0) - target_id) > 0.05:
         raise ValueError(f"the intent's finger hole {d['id_mm']} mm is not the order's {target_id:.2f} mm")
@@ -2098,7 +2099,7 @@ def step_photo_match(still):
 
 
 def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo, job_dir, intent=None,
-                 judge=None, design='design', colour='yellow', stone_type='cz', wishes=None):
+                 judge=None, design='design', colour='yellow', stone_type='cz', wishes=None, order=None):
     """The full-CAD steps for a piece of any category cad.categories builds: (mesh, gems, stone_rows, inlay_solids,
     seat_settings, cad_info), or None when it cannot be built (the failed step's record says why). With a judge, the build is compared with the photo and
     rebuilt with the judge's corrections, at most cad.compare.ROUNDS times, and the last rebuild is judged too; what
@@ -2111,6 +2112,7 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
         fit, framed = steps.run('cad_reference', step_cad_reference, mesh, spec, target_id, floor, photo,
                                 required=False, module_name='cad.fit') or (None, None)
     d = steps.run('cad_intent', step_cad_intent, spec, fit, target_id, karat, job_dir, intent, own or None, stone_type,
+                  order,
                   required=False, module_name='cad.intent')
     category = module('cad.categories').of_intent(d) if d else spec.piece.category if spec is not None else 'ring'
     built = None
@@ -2140,7 +2142,7 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
                 break  # the same ring, the last round, or nothing a correction changes
             overrides.update(ov)
             d2 = steps.run(f'cad_intent_{rnd + 1}', step_cad_intent, spec, fit, target_id, karat, job_dir, None,
-                           {**overrides, **own}, stone_type, required=False, module_name='cad.intent')
+                           {**overrides, **own}, stone_type, order, required=False, module_name='cad.intent')
             if d2:
                 colour_stones(d2, spec, stone_type)
             b2 = d2 and steps.run(f'cad_build_{rnd + 1}', step_cad_build, d2, karat, stones, required=False,
@@ -2310,7 +2312,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             pp.release_models()
             release_memory()
         mesh = None
-        if not (cad and intent is not None and not glbs):  # a recorded intent needs no sketch: 0 credits
+        builders = _need('cad.categories', 'full CAD').BUILDERS
+        sketchless = cad and not glbs and (intent is not None or spec is not None
+                                           and not builders[spec.piece.category].needs_sketch)
+        if not sketchless:  # a recorded intent and a kind designed from the reading alone need no sketch: 0 credits
             alone = cad and designs_without_sketch(spec, target_id, karat, stone_type)
             mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
                              required=not alone, module_name='tripo_generate')
@@ -2324,7 +2329,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         else:
             built = cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, pre or photo, job_dir,
                                  intent, judge, design, colour, stone_type,
-                                 (plan, plain_spec) if plan is not None else None) if cad else None
+                                  (plan, plain_spec) if plan is not None else None,
+                                  ring_size if isinstance(ring_size, dict) else None) if cad else None
             if cad and built is None:
                 failed = next((r for r in reversed(steps.records) if r['step'].startswith('cad_')), None)
                 report['cad_escalation'] = {'step': failed and failed['step'], 'why': failed and failed['report'],
@@ -2381,6 +2387,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         metal, metal_note = metal_key(karat, colour)
         FN, k = _need('factory_notes', 'main'), int(karat.rstrip('k'))
         casting = FN.casting_of_rows(stone_rows, stone_type, k, colour)  # a block of its own on the sheet
+        bought = bought or last_report(steps, 'cad_build').get('bought') or []  # a CAD build declares its bench list
         meta = {'design': design, 'metal': metal, 'inner_diameter_mm': target_id,
                 'cast_bodies': cast_bodies(steps),
                 # the canonical frame (pipeline.canonicalise): the finger hole is on +Y through the origin;

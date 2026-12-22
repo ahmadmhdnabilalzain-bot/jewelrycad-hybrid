@@ -1589,6 +1589,7 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
                  "cast_bodies": int(d.get("cast_bodies") or 1), "seconds": round(time.time() - t0, 1)}
     return asm, {"report": asm.meta["report"], "parts": [p.name for p in asm.parts], "stones": len(asm.stones()),
                  "claims": built_claims(d["elements"], asm.parts), "category": category,
+                 "bought": asm.meta.get("bought", []),
                  "cast_bodies": asm.meta["cast_bodies"], "seconds": asm.meta["seconds"]}
 
 
