@@ -777,5 +777,10 @@
     }
    }
   }
+ },
+ "judged": {
+  "same_piece": false,
+  "worst_difference": "The beak is a broad angular wedge cut off from the brow with filled nostrils, instead of a slender rounded hooked beak with open nostrils and brow wires running down onto it.",
+  "by": "by hand, not the product's judge"
  }
 }

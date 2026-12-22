@@ -29,3 +29,5 @@ The back photo shows a hollow shell with a hinge, a tube catch and a small loop.
 an open C hook replaces the tube catch. The pin stem is a separate finding (3DM only). The maker's mark is left out on purpose.
 
     .venv/bin/python agent/pieces/met238030/build.py DP-12990-011.jpg out/
+
+Independent judge, first round: NOT the same piece (beak; ear granulation also wrong).
