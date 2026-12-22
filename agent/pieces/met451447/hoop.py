@@ -84,7 +84,8 @@ SOCKET_END = SOCKET_Y + SOCKET_R - 1.0      # the pin's hole runs up to one wall
 PIN_LEAN = 14.0                 # degrees: the pin's lower end leans to the wrist, so that its dome shows inside the hoop
 SHANK_SHOWN = 0.8               # bare pin between collar and dome
 DOME_OFF = 1.3                  # the dome's middle beside the pin's, towards the wrist: 57.88e shows it off centre
-DOME_R, DOME_RIM = 2.8, 0.5     # the dome is a hollow cup round the pin's end, open to the hoop
+DOME_R, DOME_RIM = 2.8, 0.5     # the dome is hollow under a flat lid, with two drains of this radius and place
+DRAIN_R, DRAIN_AT = 0.5, ((-1.3, -0.3), (1.3, -0.3))
 GRAIN = 0.45                    # the original's are about 0.36, too small to cast
 
 ROUND = 96                      # facets of the hinge's round surfaces
@@ -392,7 +393,8 @@ def _bore() -> m3d.Manifold:
     top = KNUCKLE_Y + LUG_HEIGHT + 2 * F.CLEAR
     return _join([_post(PIN_R + F.CLEAR, -20, SOCKET_END), _box((0, LUG_REACH + F.CLEAR), (-20, top), (-half, half)),
                   _box((0, KNUCKLE_R + 0.1), (F.WALL - BALL_R, top), (-half, half)),    # leaves no sliver of the knuckles
-                  _box((0, BRIDGE_U[0]), (-KNUCKLE_Y, KNUCKLE_Y), (-half, half))])          # the arm is two plates
+                  # the arm is two plates; a cut just as high as the arm would leave a film
+                  _box((0, BRIDGE_U[0]), (-KNUCKLE_Y - F.CLEAR, KNUCKLE_Y + F.CLEAR), (-half, half))])
 
 
 def _join(solids: list[m3d.Manifold]) -> m3d.Manifold:
@@ -452,9 +454,10 @@ def _pin() -> m3d.Manifold:
     rim = _post(DOME_R + GRAIN - SINK, head - DOME_RIM, head)
     middle, below = (0, head - DOME_RIM, 0), _box((-9, 9), (-30, head), (-9, 9))
     dome = _join([_ball(DOME_R, middle) ^ below, rim, *_dome_grains('pin_rear', head - DOME_RIM)])
-    room = _ball(DOME_R - F.WALL, middle) + _post(DOME_R - F.WALL, head - DOME_RIM, head + 1)
+    room = _ball(DOME_R - F.WALL, middle) ^ _box((-9, 9), (-30, head - F.WALL), (-9, 9))
+    drains = [_post(DRAIN_R, head - DOME_RIM - 1, head + 1).translate((u, 0, z)) for u, z in DRAIN_AT]
     shank = _post(PIN_R, head - DOME_RIM - DOME_R + F.WALL / 2, SOCKET_END - F.CLEAR)
-    return _on_pin(_join([shank, lug, (dome - room).translate((0, 0, -DOME_OFF))]))
+    return _on_pin(_join([shank, lug, (dome - _join([room, *drains])).translate((0, 0, -DOME_OFF))]))
 
 
 def _casting(name: str, solid: m3d.Manifold) -> trimesh.Trimesh:

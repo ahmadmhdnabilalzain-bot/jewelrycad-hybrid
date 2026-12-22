@@ -37,20 +37,20 @@ The sign-off alone peaked at 13.5 GB and took 32 minutes before base fca4d8e.
 
 **Round 1 fixes, in the code, not yet signed or judged:**
 
-- cups: round bowls 6.4 mm wide and 3.4 deep on 1.6 mm stems, mouths turned to the photo's lens, clear of the collar
-- rear pin: granulated dome 5.6 mm wide, off the pin's middle (57.88e), the pin leaning 14 degrees so that it shows inside
+- cups: round bowls 6.4 mm wide and 3.4 deep on 1.2 mm stems, mouths turned to the photo's lens, clear of the collar
+- rear pin: granulated dome 5.6 mm wide, off the pin's middle (57.88e), under a flat lid with two drains, the pin leaning 14 degrees so that it shows inside
   the oval; the lean is a guess, no picture measures it
 - the two strips (`HEM_Y`) end behind the discs: 39 mm tall, were 53
 - apex bosses, buds and finials without a point, one 1.6 mm ball on top
 - domes 4 % larger (radius 9.9, was 9.5), rim beads closer (1.2 mm at 1.3), groove ropes 0.6 mm (were 0.52)
 
-Quick checks on this shape: detail passes (chord p95 7.33 of 10 um, edge p95 0.0986 of 0.10 mm, turn p95 4.89 of 5 degrees,
-4.25 M faces), parts hold (left to right 0.30 mm, pins 0.28 to 0.30). These numbers are from just before the last edit below.
+Quick checks on this shape (all but the rear pin's lid, added after them): walls 0.40 and wires 0.41 mm at the thinnest that
+count, no patch too thin for the wax printers; hot spots 11 feeders in the median of nine grids (limit 16); chord p95 7.33 of
+10 um, edge p95 0.0986 of 0.10 mm, turn p95 4.90 of 5 degrees; 4.26 M faces. With the lid: parts hold.
 
-**Running / next step.** The wire check found 0.268 mm (0.29 needed) where the lower right disc's rim ended in a blade along
-the sleeve. The rims now stop straight at `RIM_Y` 8.7; the wall, wire and hot-spot check of that is running. Then: one
-sign-off (32 minutes, 13.5 GB at 3.93 M faces, so 4.25 M may be tight in 15 GB), the lightweight version, new judge
-pictures, three fresh readers. Stop only after two rounds without gain.
+**Running, 2026-12-22 from about 20:30 UTC:** the full standard sign-off of this shape. It may be tight in 15 GB (13.5 GB at
+3.93 M faces). **Next:** the lightweight version, and round 2 with three fresh readers on new judge pictures. Stop only
+after two rounds without gain.
 
 **Tried, and what it showed**
 
@@ -62,6 +62,9 @@ pictures, three fresh readers. Stop only after two rounds without gain.
   detail check (facet edge and turn).
 - `camera.refine` doubles the lens distance for 0.8 points of overlap, inside the noise of the photo mask: the 13-point
   camera in build.py is kept.
+- the first cut of the round 1 fixes needed 22 feeders: solid 1.6 mm balls on the bosses, 1.6 mm cup stems and a film in the
+  rear joint. The balls are now bored from inside, the stems 1.2 mm, the bore's cut higher than the arm it cuts.
+- a disc's rim cut along the sleeve's round ends in a blade (0.268 mm, 0.29 needed); it now stops straight at `RIM_Y`.
 - cups with flat floors read as trays, and turned less than about 30 degrees up they read as rings: the lens looks 43
   degrees down on the panel.
 
