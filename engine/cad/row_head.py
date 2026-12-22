@@ -4,8 +4,8 @@ head.bar).
 - `head.shared_prong`  the stones follow the finger. The band itself widens and thickens under them (`carry`), every
                        stone sits in a cone cut into it with a light hole below, and at each joint a pair of claws
                        holds both neighbours. Gauges: pairs/adcad323 (head width = stone + 0.95, tips over the crowns).
-- `head.bar`           the stones stand in one plane on a straight block with a rim on both sides, blind seats, a pair
-                       of beads in every gap. Gauges: pairs/fivestone; bench_setting channel.bead_set_bar.
+- `head.bar`           the stones stand in one plane on a straight block with a rim on both sides and a pair of
+                       beads in every gap. Gauges: pairs/fivestone; bench_setting channel.bead_set_bar.
 
 `layout` is the one place that decides where the stones stand; the intent writes its stones down from it and `build`
 makes the metal for exactly those. Ring frame (cad.types.FRAME: finger axis Y, head +Z), mm. Stone width = across the
@@ -30,8 +30,9 @@ TEMPLATES = (SHARED, BAR)
 
 GAP_MM = {SHARED: 0.12, BAR: 0.2}  # girdle to girdle: a shared claw or bead reaches over both stones across it
 BITE_MM = {SHARED: 0.18, BAR: 0.12}  # how far a claw or bead leans over each girdle it holds
-CULET_MM = 0.6           # a culet over the finger, above an open light hole
-BLIND_FLOOR_MM = 1.2     # metal under a culet without a hole (bead_set_bar blind_seat_floor)
+# A culet over the finger, above its light hole. pairs/fivestone has blind seats under its 1.5 mm stones; ours are
+# open: a stone never stands on its culet, it can be cleaned, and one cast in place needs the hole (CIP-034).
+CULET_MM = {SHARED: 0.6, BAR: 1.2}
 SIDE_MM = {SHARED: 0.47, BAR: 0.6}  # metal beside a stone: the shoulder a claw stands on, the bar's rim
 SINK_OVER_W = 0.10       # a shared-prong girdle stands this x the stone's width over the band, light from the side
 CHANNEL_MM = 0.3         # the bar's stones stand in a channel this deep, its rim level with the girdles
@@ -106,8 +107,7 @@ def layout(template: str, shape: str, count: int, row_mm: float, across_mm: floa
         raise PlanGap(f"no stone row for {template}")
     r_in, w = id_mm / 2, min(row_mm, across_mm)
     pr = H.proportions(shape, w)
-    floor = BLIND_FLOOR_MM if template == BAR else CULET_MM
-    girdle = floor + pr["pavilion"] + pr["girdle"] / 2
+    girdle = CULET_MM[template] + pr["pavilion"] + pr["girdle"] / 2
     # the girdles of a row round the finger lean together under their middle: the gap is kept at their lower edges
     r = r_in + girdle
     lean = pr["girdle"] / 2 * row_mm / r if template == SHARED else 0.0
@@ -235,8 +235,10 @@ def build(name: str, lay: Layout, path: dict, karat: int, material: str = "diamo
         metal = metal + _block(lay, band_t)
     L, W = max(lay.row_mm, lay.across_mm), lay.width
     middle = (0.0, 0.0, H.girdle_z(lay.shape, W) + H.proportions(lay.shape, W)["girdle"] / 2)
-    hole = None if lay.template == BAR else H.HEAD_RULES["hole_ratio"]
-    cutter = H.seat_cutter(lay.shape, L, W, depth=lay.girdle + 1.0, hole_ratio=hole)
+    # a bar's end stones stand higher over the finger than its middle one
+    x = lay.bar_length / 2 if lay.template == BAR else 0.0
+    rise = lay.r_in - math.sqrt(max(lay.r_in ** 2 - x ** 2, 0.0))
+    cutter = H.seat_cutter(lay.shape, L, W, depth=lay.girdle + rise + 1.0)
     stones, cutters = [], []
     for s in lay.seats:
         x = s.along if lay.row_mm >= lay.across_mm else np.array([0.0, 1.0, 0.0])

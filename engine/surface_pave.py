@@ -994,10 +994,11 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
                min_beads: int = 3, sizes=None):
     """Shared bead sites: centroids of packing triangles chosen so each stone gets 3 (up to 4) beads,
     then edge beads for border stones. Returns (sites (m, 3), normals (m, 3), per-stone counts). A bead counts for a
-    stone only when it reaches BEAD_HOLD over its girdle: between three stones spread by a curved or uneven field
-    it can miss one of them."""
+    stone only when it reaches BEAD_HOLD over its girdle, at the girdle's height: on a domed field the beads lean away
+    from the stones, and between three stones spread by a curved or uneven field one can miss a stone."""
     sizes = np.full(len(P), stone_d) if sizes is None else np.asarray(sizes, float)
     gap = pitch - stone_d
+    girdle_top = np.array([seats.girdle_level("round", d) + seats.girdle_half("round", d) for d in sizes.tolist()])
     tree = cKDTree(P)
     nbr = {i: set() for i in range(len(P))}
     for i, j in tree.query_pairs(pitch * 1.3):
@@ -1015,15 +1016,18 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
     def far_from_sites(c, dmin):
         return not sites or np.min(np.linalg.norm(np.array(sites) - c, axis=1)) >= dmin
 
-    def held(c):
-        rel = c - P
-        aside = np.linalg.norm(rel - np.einsum("ij,ij->i", rel, N)[:, None] * N, axis=1)
+    def held(c, n):
+        """The stones a bead at c along n reaches over: its axis is followed up to each stone's girdle."""
+        rel, lean = c - P, np.maximum(N @ n, 0.5)
+        at = rel + ((girdle_top - np.einsum("ij,ij->i", rel, N)) / lean)[:, None] * n
+        aside = np.linalg.norm(at - np.einsum("ij,ij->i", at, N)[:, None] * N, axis=1)
         return (np.linalg.norm(rel, axis=1) < pitch * 1.3) & (aside <= sizes / 2 + bead_d / 2 - BEAD_HOLD)
 
     def add(t, c):
         n = N[list(t)].sum(0)
-        sites.append(c), normals.append(n / np.linalg.norm(n))
-        count[held(c)] += 1
+        n /= np.linalg.norm(n)
+        sites.append(c), normals.append(n)
+        count[held(c, n)] += 1
         used_edges.update({(t[0], t[1]), (t[0], t[2]), (t[1], t[2])})
 
     def centre(t):
@@ -1066,7 +1070,7 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
                 if region is not None and not region.inside(c, n):
                     continue
                 sites.append(c), normals.append(n)
-                count[held(c)] += 1
+                count[held(c, n)] += 1
     return np.array(sites), np.array(normals), count
 
 
