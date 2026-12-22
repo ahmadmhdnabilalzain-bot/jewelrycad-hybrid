@@ -1778,7 +1778,9 @@ def step_cad_intent(spec, fit, target_id, karat, job_dir, replay=None, overrides
 
 def cad_stone_rows(gems, stones):
     """The spec sheet's rows of a CAD-built ring: its stones grouped by shape, size and setting."""
-    cast = bool(((stones or {}).get('option') or {}).get('cast_in_place', False))
+    read = (stones or {}).get('input') or {}
+    kind = ((stones or {}).get('option') or {}).get('stone_type')
+    colours = {s['cut']: s.get('colour') for s in read.get('stones', [])}
     groups = {}
     for g in gems:
         groups.setdefault((g.shape, tuple(round(float(v), 3) for v in g.size_mm), g.setting), []).append(g)
@@ -1786,8 +1788,11 @@ def cad_stone_rows(gems, stones):
     rows = []
     for (shape, size, setting), gs in sorted(groups.items(), key=lambda kv: -max(kv[0][1])):
         role = 'centre' if len(gs) == 1 and max(size) == biggest else 'pave' if setting == 'pave' else 'side'
-        rows.append({'role': role, 'shape': shape, 'count': len(gs), 'size_mm': [size[0], size[-1]],
-                     'setting': setting, 'cast_in_place': cast, 'seat': 'built with the ring (full CAD)'})
+        cast = kind is not None and _need('stone_policy', 'main').construction_rules(
+            kind, shape, size[-1], read['karat'], setting, stone_colour=colours.get(shape))['cast_in_place']
+        rows.append({'role': role, 'shape': shape, 'colour': colours.get(shape), 'count': len(gs),
+                     'seats_cut': len(gs), 'size_mm': [size[0], size[-1]], 'setting': setting, 'cast_in_place': cast,
+                     'seat': 'built with the ring (full CAD)'})
     return rows
 
 
@@ -1809,6 +1814,12 @@ def gem_material(stone_type, colour):
     if c == 'pink' and base == 'cubic_zirconia':
         return 'pink_cz'
     if c in PALE_CZ and base == 'cubic_zirconia':
+def casting_sheet(stone_type, stone_rows, karat, colour):
+    """The caster's instructions for the stones the piece carries (stone_policy.casting_sheet, DOCS-01)."""
+    set_rows = [r for r in stone_rows if r.get('seats_cut', r.get('count')) and r['size_mm'][1] is not None]
+    return _need('stone_policy', 'main').casting_sheet(stone_type, set_rows, int(str(karat).rstrip('k')), colour)
+
+
         return 'peach_cz'
     return COLOURED_GEMS.get(c, base)
 
@@ -2181,6 +2192,9 @@ def summarise(records):
     if any(r['status'] in ('skipped', 'stub', 'failed') for r in records):
         return 'partial'
     return 'ok'
+        casting = casting_sheet(stone_type, stone_rows, karat, colour)
+        meta['casting'] = casting
+        meta['notes'] += '; ' + ' '.join(casting['lines'])
 
 
 def main(argv=None):

@@ -243,6 +243,8 @@ with tempfile.TemporaryDirectory() as tmp:
     r, s = check_report(d)
     assert ('tripo', 'preprocessed.png', 40) in CALLS and not s['image_to_3d']['report']['reused']
     assert abs(s['shank']['report']['id_measured_mm'] - 18.0) < 0.05 and r['order']['karat'] == '22k'
+    casting = man['meta']['casting']  # DOCS-01: the caster's temperatures reach the factory's sheet
+    assert casting['lines'] and all(line in man['meta']['notes'] for line in casting['lines']), man['meta']['notes']
 
     # 2b. shank mode 'rebuild': an exact band (shank.make_shank) + the AI head, one body, exact ID
     CALLS.clear()

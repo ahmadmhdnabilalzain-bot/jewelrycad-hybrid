@@ -41,10 +41,17 @@ def test_intent_must_fit_the_order():
 def test_stone_rows():
     g = lambda shape, size, setting: NS(shape=shape, size_mm=size, setting=setting)  # noqa: E731
     gems = [g('cushion', (7.0, 6.0), 'prong')] + [g('round', (1.2,), 'pave')] * 18 + [g('round', (1.0,), 'pave')] * 4
-    rows = job.cad_stone_rows(gems, {'option': {'cast_in_place': True}})
+    order = {'option': {'stone_type': 'diamond_lab', 'cast_in_place': 'some'},
+             'input': {'karat': 18, 'stones': [{'cut': 'cushion', 'colour': 'colourless'},
+                                               {'cut': 'round', 'colour': 'colourless'}]}}
+    rows = job.cad_stone_rows(gems, order)
     assert [(r['role'], r['shape'], r['count']) for r in rows] == [('centre', 'cushion', 1), ('pave', 'round', 18),
                                                                     ('pave', 'round', 4)], rows
-    assert rows[0]['size_mm'] == [7.0, 6.0] and all(r['cast_in_place'] for r in rows)
+    assert rows[0]['size_mm'] == [7.0, 6.0] and [r['cast_in_place'] for r in rows] == [False, True, True], rows
+    order['option'] = {'stone_type': 'emerald', 'cast_in_place': 'none'}  # the word 'none' once read as True
+    rows = job.cad_stone_rows(gems, order)
+    assert not any(r['cast_in_place'] for r in rows), rows
+    assert [r['seats_cut'] for r in rows] == [1, 18, 4]
 
 
 if __name__ == '__main__':
