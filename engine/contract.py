@@ -40,6 +40,9 @@ ROOT = ENGINE.parent
 sys.path.insert(0, str(ENGINE))
 sys.path.insert(0, str(ROOT / 'tools'))
 
+from deadline import Deadline  # noqa: E402 - stdlib only, like all that `start` and `close` need
+from gate_rules import NEW_ATTEMPT_SECONDS  # noqa: E402
+
 NAME_RE = re.compile(r'[^A-Za-z0-9._-]')
 READINGS = (ROOT / 'analysis' / 'understanding' / 'readings.json',
             ROOT / 'analysis' / 'bench_complex' / 'readings.json')
@@ -47,7 +50,7 @@ HEARTBEAT_S = 240                 # the app calls a run lost after 45 silent min
 RETRY_WAITS = (2, 5, 10, 20, 30, 60, 60, 60, 120, 120, 120)  # about 10 minutes: an app redeploy or a short outage
 MULTIPART_OVER = 100 * 1024 ** 2  # above this a file goes up in parts
 PART_BYTES = 8 * 1024 ** 2
-MAX_SECONDS = 2700                # when the app names no budget: no new build attempt after 45 min (one hour a design)
+MIN_RENDERS = 6                   # the pictures the app needs to sell a design (web/lib/engineReports.ts)
 ETA_MINUTES = 240
 PREVIEW_SIDE = 1200
 SAVED_WORK_BYTES = 1024 ** 3      # an unfinished build's folder is kept up to this size
@@ -727,7 +730,8 @@ def finished_build(report: dict, job_dir: Path, params: dict, work: Path) -> dic
     order, wishes, outcomes = plan_changes(params)
     result, files = build_result(report, job_dir / 'delivery', karat_of(order))
     checks = result['checks']
-    if not checks['castable'] or not checks['renders_deliverable']:  # a draft (#348) is rendered again, never shown
+    # a draft (#348) is rendered again, never shown; a design is not for sale before the app has its pictures
+    if not checks['castable'] or not checks['renders_deliverable'] or len(result['renders']) < MIN_RENDERS:
         return finalizing(report)
     result['previews'], small = previews(files, result['renders'] + result['renders_metal_only'], work / 'previews')
     if params.get('changes'):
@@ -741,7 +745,21 @@ def finalizing(report: dict) -> dict:
         'eta_minutes': int(report.get('eta_minutes') or ETA_MINUTES), 'attempts': len(report.get('attempts', []))}}}
 
 
-def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, guard=None, vision=None, **_):
+def restored(saved_files: list[dict], job_dir: Path) -> bool:
+    """Put back what the last run of this build left (`saved_work`) -> whether there was anything."""
+    saved = next((f for f in saved_files if f['name'] == 'work.zip'), None)
+    if saved is None:
+        return False
+    archive = download(saved['url'], job_dir.parent / 'input' / 'work.zip')
+    if sha256_file(archive) != saved['sha256']:
+        raise RuntimeError('the saved work is not the file that was uploaded')
+    with zipfile.ZipFile(archive) as z:
+        z.extractall(job_dir)
+    return True
+
+
+def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, deadline: Deadline | None = None,
+                saved_files=(), guard=None, vision=None, **_):
     order, wishes, outcomes = plan_changes(params)
     if any(w['latest'] for w in wishes) and not run_job_takes('changes'):
         outcomes += [{'text': w['text'], 'applied': False} for w in wishes if w['latest']]
@@ -753,8 +771,8 @@ def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, gu
     Rt = _module('retry')
     karat = karat_of(order)
     variation = params.get('variation') or {}
-    kw = {'design': 'design', 'max_seconds': float(params.get('max_seconds') or MAX_SECONDS),
-          'gold_colour': order.get('gold_colour')}
+    kw = {'design': 'design', 'deadline': deadline or Deadline.start(), 'gold_colour': order.get('gold_colour'),
+          'max_seconds': min(float(params.get('max_seconds') or NEW_ATTEMPT_SECONDS), NEW_ATTEMPT_SECONDS)}
     if wishes:
         kw['changes'] = wishes
     spec = variation.get('spec') or params.get('spec')
@@ -779,6 +797,8 @@ def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, gu
             vision = J.AnthropicVisionProvider()
     calls = params.get('max_tripo_calls')
     job_dir = work / 'build'
+    if restored(saved_files, job_dir):  # nothing that is built, judged or paid for is done twice
+        kw['resume'] = True
     progress.step('Starting your design', 0.02)
     progress.watch(job_dir)
     report = (guard or Rt.guarded_job)(
@@ -857,12 +877,15 @@ def run_stage(app: App, work: Path, **kw) -> dict:
         mask(url)
     say('stage_started', run=app.run_id, stage=stage, attempt=order['attempt'])
     t0, error = time.time(), None
+    # the hour runs from the moment the workflow began (engine.yml), the install included
+    deadline = Deadline.start(os.environ.get('ENGINE_STARTED_AT') or None)
     with private_output(work / 'engine.log'):
         try:
             with Progress(app) as progress:
                 photo = download(order['photo_url'], work / 'input' / 'photo')
                 photo = photo.rename(photo.with_suffix(_photo_ext(photo)))
-                out = STAGE_FNS[stage](photo, params, progress, work=work, **kw)
+                out = STAGE_FNS[stage](photo, params, progress, work=work, deadline=deadline,
+                                       saved_files=order.get('saved_files') or (), **kw)
                 if out.get('files'):
                     out['files'] = app.upload(out['files'])
             report = None if out['status'] == 'finalizing' else app.finish(**out)
