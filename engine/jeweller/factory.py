@@ -1,13 +1,14 @@
 """The page a gold factory reads first: what it is, what each version weighs, which machines can make it, what to watch.
 
-    page(order, standard, lightweight, why_no_lightweight, notes)  ->  markdown
+    page(piece, standard, lightweight, why_no_lightweight, notes)  ->  markdown
 
 Everything on it was measured on the written files (bench.versions, bench.machines); nothing is worded stronger here than
 it was found there.
 """
 from __future__ import annotations
 
-from bench import machines
+import stone_policy
+from bench import finish, machines
 
 
 def _weights(versions: dict[str, dict]) -> list[str]:
@@ -38,15 +39,47 @@ def machines_said(table: dict) -> list[str]:
     return [*out, *(['', 'Not published by the maker: ' + '; '.join(unknown) + '.'] if unknown else [])]
 
 
-def page(order, standard: dict, lightweight: dict | None, why_not: str | None, notes: str) -> str:
-    versions = {'standard': standard} | ({'lightweight': lightweight} if lightweight else {})
+def _stones(plan: dict, order) -> list[str]:
+    if not plan['stone_type']:
+        return []
+    way = 'BEFORE casting, in the printed pattern' if plan['cast_in_place'] else 'AFTER casting, by the setter'
+    schedule = [f'- {k.replace("_", " ")}: {v}' for k, v in (plan['casting'] or {}).items() if not isinstance(v, list)]
+    table = [f'| {r["count"]} | {r["kind"]} | {r["shape"]} {" x ".join(f"{d:g}" for d in r["size_mm"])} | {r["setting"]} | '
+             f'{r["tool"]} | {r["heat"]} |' for r in plan['rows']]
+    return ['', '## Stones', '', f'{stone_policy.STONE_TYPES[order.stone]["name"]} unless the table names another '
+            f'kind. Set {way}.', '', '| How many | Stone | Cut, mm | Setting | Tool | Heat |', '|---|---|---|---|---|---|',
+            *table, '', *(f'{i}. {step}' for i, step in enumerate(plan['steps'], 1)),
+            *(['', *schedule] if schedule else []), '', *(f'- {n}' for n in plan['notes'])]
+
+
+def _after_casting(piece) -> list[str]:
+    """What the workshop lays in or plates once the casting is polished."""
+    rows = [f'- {name.replace("_", " ")}: {len(m)} area(s), {sum(i["area_mm2"] for i in m):.0f} mm2, about '
+            f'{max(i["depth"] for i in m):.2f} mm deep, laid in after polishing (3DM layer Inlays, not in the STL)'
+            for name, m in _grouped((i['material'], i) for _, _, i in finish.fill_table(piece.fills)).items()]
+    rows += [f'- {name.replace("_", " ")} plate: {len(m)} area(s), mask the rest; see the picture'
+             for name, m in _grouped(piece.plated).items()]
+    return ['', '## After casting', '', *rows] if rows else []
+
+
+def _grouped(pairs) -> dict:
+    out: dict = {}
+    for name, thing in pairs:
+        out.setdefault(name, []).append(thing)
+    return out
+
+
+def page(piece, standard: dict, lightweight: dict | None, why_not: str | None, notes: str) -> str:
+    order, versions = piece.order, {'standard': standard} | ({'lightweight': lightweight} if lightweight else {})
     size = ' x '.join(f'{x:g}' for x in standard['size_mm'])
     out = [f'# {order.design}', '', f'{order.kind}, {order.karat} {order.colour} gold, {size} mm'
            + (f', inside {order.inner_diameter_mm:g} mm' if order.inner_diameter_mm else ''), '', '## Weight', '',
            *_weights(versions)]
     out += [] if lightweight else ['', f'No lightweight version: {why_not}']
+    out += _stones(standard['stone_plan'], order)
     for name, rep in versions.items():
         out += ['', f'## Machines, {name}', '', *machines_said(rep['machines'])]
         if rep['notes']:
             out += ['', '### To watch', '', *(f'- {n}' for n in rep['notes'])]
+    out += _after_casting(piece)
     return '\n'.join([*out, '', '## From the designer', '', notes.strip() or '(nothing)', ''])

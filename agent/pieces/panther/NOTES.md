@@ -1,0 +1,10 @@
+Panther ring, US 7, 18k rose, 11.87 g as cast. **Not signed off, and not yet the photo's panther.** The face and the body are blocked out, not finished.
+1. Counted on the photo: one head (brow, left eye, 2 ears, nose, mouth, jaw), 2 forelegs, 2 paws of 4 toes and a dewclaw with claws, shoulder fold, hollow body, arch, gap of light, chest strands, 10 cracks, 5 round stones in 12 shared beads, 2 rails, crossbar window.
+2. Built: all of these except the two rails (the seat's clearance cuts them nearly away) and the strands (one plain pillar). The mouth, the crease under the eye and the shoulder fold are too faint.
+3. Hidden sides decided: right half of the face mirrored; far shoulder has the same arch; no hind legs or tail, since the photo shows none.
+4. Metal: the photo is white and rose; this is one rose casting, the panther to be rhodium plated.
+5. For casting: 1.1 mm walls round the hollow, shank at least 1.0 mm before rounding, thicker toes and claws, stones 1.7 mm at 1.8 mm pitch. Sign-off notes 4 masses that need feeders, 2 small thin tips and print detail under 0.20 mm.
+6. Failing check: `stones.files`, 0.23 mm against 0.05. The gems written to the 3DM sit within 0.0004 mm of the manifest when their surfaces are sampled; `final_check.read_3dm` reads too large a box for stones tilted in two directions. The check was left alone.
+7. Against the photo: outline 0.947. Inner lines on average 0.26 mm off, where any point of the build is 0.37 mm from a line by chance, so that average proves little. Good: cracks 0.05, toes 0.09 to 0.15. Bad: body end 0.97, shoulder fold 0.51, top of the foreleg 0.42.
+8. Worst difference: the head. The brow reads as a cap, the eyes are closed beads, and the photo's flat planes and sharp cheek edge are missing; cheek 0.50 mm, eye, mouth and jaw 0.33 to 0.36 mm out of place.
+9. Next: the near foreleg reads as a tube set on the body, the body's opening is too small and lacks its angular rim, the window is smaller than the photo's. No lightweight version was made.

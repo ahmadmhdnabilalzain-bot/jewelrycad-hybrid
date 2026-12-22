@@ -32,10 +32,10 @@ def test_weights_are_marked_and_add_up():
 
 def test_stones_are_zirconia_unless_they_say_otherwise():
     stone = export.Stone('round', (3.0,), (0, 0, 0))
-    cz, diamond = versions.stones_grams([stone], 'cubic_zirconia'), versions.stones_grams([stone], 'diamond')
+    cz, diamond = versions.stones_grams([stone], 'cz'), versions.stones_grams([stone], 'diamond')
     assert cz > diamond * 1.5, (cz, diamond)  # zirconia is that much denser
     named = export.Stone('round', (3.0,), (0, 0, 0), material='pink_sapphire')
-    assert versions.stones_grams([named], 'cubic_zirconia') == versions.stones_grams([named], 'diamond')
+    assert versions.stones_grams([named], 'cz') == versions.stones_grams([named], 'diamond')
 
 
 def test_a_thin_band_is_one_version_with_the_reason(tmp):

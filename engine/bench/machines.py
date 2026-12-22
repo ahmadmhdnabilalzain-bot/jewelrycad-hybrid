@@ -141,7 +141,9 @@ def printer_limits(profile: dict) -> dict:
     return limits
 
 
-def judge_printer(measures: dict, profile: dict) -> dict:
+def judge_printer(measures: dict, profile: dict, section: dict) -> dict:
+    """section: judge_section for the machine's pattern. A machine that prints it says `yes`, and still names what may
+    not cast from that pattern."""
     why, unknown = [], [OPEN_GROOVES]
     size, room = sorted(measures['size_mm']), sorted(profile['build_mm'])
     if any(s > r for s, r in zip(size, room)):
@@ -156,6 +158,7 @@ def judge_printer(measures: dict, profile: dict) -> dict:
         elif found['mm'] < limits[q][0] - TOLERANCE_MM:
             why.append(_short(q, found, *limits[q]))
     risks = _spot_risk(measures, limits.get('wire', (None,))[0])
+    risks += [f'casting: {r}' for r in section['why'] + section['risks']]
     return {'answer': 'no' if why else 'yes', 'why': why, 'risks': risks, 'unknown': unknown}
 
 
@@ -185,14 +188,16 @@ def judge_caster(measures: dict, machine: dict, sections: dict) -> dict:
         why += [w for s in sections.values() for w in s['why']]
     elif len(filled) < len(sections):
         risks.append(f"fills only from {' / '.join(filled)} patterns")
+    risks += [f'{p} pattern: {r}' for p, s in sections.items() if s['answer'] == 'yes' for r in s['risks']]
     a, b, c = measures['size_mm']
     height, diameter = machine.get('flask_h_mm'), machine.get('flask_dia_mm')
     if height is None or diameter is None:
         unknown.append('flask size not fully published')
     # the best of the three ways to stand the piece: two extents across the flask, the third along it
     stood = [float(np.hypot(x, y)) for x, y, z in ((a, b, c), (a, c, b), (b, c, a)) if height is None or z <= height]
-    across = min(stood, default=float('inf'))      # no way to stand it inside the flask's height
-    if diameter is not None and across > diameter:
+    if not stood:
+        why.append(f"size {measures['size_mm']} mm: every way of standing it is taller than the {height:g} mm flask")
+    elif diameter is not None and min(stood) > diameter:
         why.append(f"size {measures['size_mm']} mm does not fit a {diameter:g} mm flask")
     claim = machine.get('min_section_mm')
     if claim is None:
@@ -220,6 +225,6 @@ def table(metal, order, field=None) -> dict:
     measures = measure(field)
     sections = {p: judge_section(measures, p, data) for p in data['process_floor']}
     return {'measures': measures,
-            'printers': {n: judge_printer(measures, p) for n, p in machines.items()},
+            'printers': {n: judge_printer(measures, p, sections[p['pattern']]) for n, p in machines.items()},
             'casting_process': sections,
             'casters': {n: judge_caster(measures, m, sections) for n, m in casters.items()}}

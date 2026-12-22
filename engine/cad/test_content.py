@@ -113,13 +113,33 @@ def test_a_signet_built_as_a_bare_band_fails():
 
 
 def test_sketch_head_surface():
-    sketch = trimesh.util.concatenate([band(), trimesh.creation.icosphere(subdivisions=4, radius=6.0)
-                                       .apply_translation([0, 0, 13.0])])
-    sketch.apply_scale(0.05)  # a Tripo sketch at its nominal size: the check sizes it by its bore
+    sketch = trimesh.util.concatenate([band(), trimesh.creation.icosphere(subdivisions=4, radius=7.5)
+                                       .apply_translation([0, 0, 16.6])])  # clear of the 9 mm finger hole
+    sketch.apply_scale(0.05)  # a Tripo sketch at its nominal size: the check sizes it by its hole
     thin = C.check(piece(outline_head(r=6.0, z=13.0)), [], FILIGREE, sketch=sketch)
     assert "sketch" in thin["grades"] and thin["measured"]["vs_sketch_head_area"] < C.CONTENT["sketch_area"], thin
     full = C.check(piece(lattice_head()), [], FILIGREE, sketch=sketch)
     assert full["measured"]["vs_sketch_head_area"] >= C.CONTENT["sketch_area"], full["measured"]
+
+
+def test_sketch_with_an_oval_hole_is_sized_by_its_area():
+    """rg173: the sketch's hole is about 24.7 x 18.8 mm against a round one in the build. Its inscribed circle
+    understates it, which scales the sketch up and fails a head that carries enough."""
+    def ringed(stretch):
+        b = band()
+        b.apply_scale([stretch, 1.0, 1.0])  # the finger axis is Y, the head is +Z
+        ball = trimesh.creation.icosphere(subdivisions=4, radius=6.0).apply_translation([0, 0, 16.0])
+        return trimesh.util.concatenate([b, ball])
+
+    build = piece([trimesh.creation.icosphere(subdivisions=4, radius=2.7).apply_translation([0, 0, 13.0])])
+    round_m, oval_m = C.measures(ringed(1.0)), C.measures(ringed(1.31))
+    assert round_m["hole_mm"] == round_m["bore_mm"], round_m  # a round hole: nothing changes
+    assert abs(oval_m["hole_mm"] - 18.0 * math.sqrt(1.31)) < 0.5 < oval_m["hole_mm"] - oval_m["bore_mm"], oval_m
+    rep = C.check(build, [], FILIGREE, sketch=ringed(1.31))
+    m = rep["measured"]
+    by_inscribed = m["vs_sketch_head_area"] * (oval_m["bore_mm"] / oval_m["hole_mm"]) ** 2
+    assert by_inscribed < C.CONTENT["sketch_area"] <= m["vs_sketch_head_area"], (by_inscribed, m)
+    assert not any("sketch" in f for f in rep["failing"]), rep["failing"]
 
 
 def test_quality_gate_carries_it():
@@ -157,6 +177,7 @@ if __name__ == "__main__":
     test_stone_counts()
     test_a_signet_built_as_a_bare_band_fails()
     test_sketch_head_surface()
+    test_sketch_with_an_oval_hole_is_sized_by_its_area()
     test_quality_gate_carries_it()
     test_designer_files_pass_and_agent15_fails()
     print("PASS")
