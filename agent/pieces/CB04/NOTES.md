@@ -28,7 +28,8 @@ web by 0.08 mm.
 Standard version: **castable**, no failing check, 27.4 g cast in 18k, printers and casting machines say yes
 (`sign_off.json`). Three fresh blind judges answered "same piece" (3 of 3). The mesh they judged lacks the 0.08 mm
 web thickening that the signed mesh has. Worst difference, all three: the upper lion's plaque is narrower than the photo's, with smaller stones.
-Lightweight: not yet decided.
+Lightweight: not delivered. `bench.versions.lightweight` answers "no lighter safe option than
+recommended" (40 min on 2.3M faces, nearly all in `lighten.classify_faces`): the heads are already opened to 0.95 mm.
 
 ## Traps met
 - Cut lines read from the photo run across stones and split an eye into slivers. Mask eyes and plaques first.
