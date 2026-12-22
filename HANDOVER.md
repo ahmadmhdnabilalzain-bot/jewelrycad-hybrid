@@ -115,7 +115,7 @@ Last readings by the card of the open pieces, and what is wrong (details and nex
   0 of 3 after 81 minutes. Earrings: castable in both weights after 23 minutes, but the
   first delivered files were the same piece for only 1 of 3; the fourth round (14.63 / 10.04 g the pair, 4 of 10 printers, all 10
   casters) has 2 of 3 on the delivered files, after about 225 minutes. The post behind the ear was never tried on an ear.
-  What was missing went into the tools (`bench.quick_check`, `openings`, `repeats`, `detail_report`); two more photos started at 23:45 UTC: R4 a bangle, R5 a bracelet.
+  What was missing went into the tools (`bench.quick_check`, `openings`, `repeats`, `detail_report`); two more photos started at 23:40 UTC: R4 a bangle, R5 a bracelet.
 - The API agent has only run on recorded answers, never live. `agent/machine/setup.sh` was never tried on a rented machine.
 - No physical piece was cast. "Castable" means our checks against published machine limits.
 - No GitHub workflow, real payment or real delivery has run on this code.
@@ -158,7 +158,7 @@ One coordinating session reviews, merges and tests; the others each own one topi
 | `rehearsal-r1` | done: castable in both weights and the same piece (3 of 3), 155 minutes, so the hour is missed. Now: where the minutes of all three rehearsals went, and a faster sign-off |
 | `rehearsal-r2` | its hour is over (failed); building a quick check to run between sign-offs (`bench.quick_check`), better plumage, then the parrot again |
 | `rehearsal-r3` | pair of earrings: castable in both weights, 2 of 3 readers on the delivered files in round 4, 225 minutes. `openings`, `needles`, `repeats` came out of it; now mending the size reading of `repeats` |
-| `rehearsal-r4`, `rehearsal-r5` | never-seen bangle and bracelet, started 23:45 UTC with all new tools |
+| `rehearsal-r4`, `rehearsal-r5` | never-seen bangle and bracelet, started 23:40 UTC with all new tools |
 
 A branch disappears when its pull request is merged and comes back with the next one, so a missing name means "merged, new work not
 pushed yet". `proof-08-relief` now lowers the memory a sign-off needs (2.8 GB in place of 4.6 GB on CB08, same answers).
