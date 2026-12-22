@@ -129,7 +129,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
     failing += [r.line() for r in gate.results if r.status == 'fail']
     failing += [f'stones: {problem}' for problem in plan['problems']]
-    failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills)
+    failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
     if order.kind == 'pendant':
         failing += check_bail(trimesh.load(files['stl']), order.bail)
     made_by = machines.table(metal, order, field)

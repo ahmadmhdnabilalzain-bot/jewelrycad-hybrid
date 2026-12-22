@@ -111,20 +111,30 @@ def _ruler(im: Image.Image, x, y, label) -> Image.Image:
     return im
 
 
-def unwrap(photo, cam, chart, s, v, px_per_mm: int = 100, grid_mm: float = 0.5) -> Image.Image:
-    """The photo as seen square on to the chart, +v up, with a mm grid. What faces away from the lens is grey."""
+def sampled(photo, px, order: int = 1) -> np.ndarray:
+    """The photo's colours (.., 3) at pixels (.., 2). order: 1 = straight lines between pixels, 3 = smooth, for enlarging."""
     from scipy.ndimage import map_coordinates
     img = np.asarray(_photo(photo), float)
+    out = [map_coordinates(img[..., k], [px[..., 1], px[..., 0]], order=order, mode='nearest') for k in range(3)]
+    return np.clip(np.stack(out, -1), 0, 255).astype(np.uint8)
+
+
+def mm_grid(im: Image.Image, s, v, px_per_mm: float, grid_mm: float) -> Image.Image:
+    """Lines every `grid_mm` on a picture of s × v mm, +v up."""
+    marks = [np.arange(np.ceil(a / grid_mm) * grid_mm, b, grid_mm) for a, b in (s, v)]
+    return _ruler(im, [(m, (m - s[0]) * px_per_mm) for m in marks[0]], [(m, (v[1] - m) * px_per_mm) for m in marks[1]],
+                  '{:g}'.format)
+
+
+def unwrap(photo, cam, chart, s, v, px_per_mm: int = 100, grid_mm: float = 0.5) -> Image.Image:
+    """The photo as seen square on to the chart, +v up, with a mm grid. What faces away from the lens is grey."""
     ss, vv = np.meshgrid(np.arange(*s, 1 / px_per_mm), np.arange(v[1], v[0], -1 / px_per_mm))
     p = chart.place(ss, vv)
-    u, _ = cam.project(p)
     lens, _ = cam.rays(np.zeros(2))
     seen = ((lens - p) * chart.normal(ss, vv)).sum(-1) > 0
-    out = np.stack([map_coordinates(img[..., k], [u[..., 1], u[..., 0]], order=1, mode='nearest') for k in range(3)], -1)
+    out = sampled(photo, cam.project(p)[0])
     out[~seen] = 128
-    marks = [np.arange(np.ceil(a / grid_mm) * grid_mm, b, grid_mm) for a, b in (s, v)]
-    return _ruler(Image.fromarray(out.astype(np.uint8)), [(m, (m - s[0]) * px_per_mm) for m in marks[0]],
-                  [(m, (v[1] - m) * px_per_mm) for m in marks[1]], '{:g}'.format)
+    return mm_grid(Image.fromarray(out), s, v, px_per_mm, grid_mm)
 
 
 def zoom(photo, box, scale: int = 3, every: int = 40) -> Image.Image:
