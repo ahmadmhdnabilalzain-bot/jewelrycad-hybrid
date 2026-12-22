@@ -7,6 +7,7 @@ import { findRun, isCurrent, type EngineRun } from "./engine";
 import { Refusal } from "./http";
 import { log } from "./log";
 import { sendMail } from "./mail";
+import { setAside } from "./savedWork";
 import { filePath, loadByRef, updateJob } from "./store";
 import { parseSize } from "./sizes";
 import {
@@ -70,7 +71,7 @@ export async function receiveReport(runId: string, report: EngineReport): Promis
   const job = await updateJob(run.ref, (j) => {
     outcome = null;
     if (!isCurrent(j, runId)) return false;
-    outcome = apply(j, report, files);
+    outcome = apply(j, report, setAside(j, run, files));
   });
   const o = outcome as Outcome | null; // set inside the callback, which TypeScript cannot see
   if (!job || !o) return { ignored: "not the current run, or already received" };
@@ -119,7 +120,7 @@ const count = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? n :
 function finalize(job: Job, info: FinalizingInfo, files: StoredFile[], problem: string): Outcome {
   const eta = Math.max(1, Math.min(10080, Math.round(count(info.eta_minutes) ?? DEFAULT_ETA_MINUTES)));
   const now = Date.now();
-  keep(job, files); // the work so far, for whoever finishes it
+  keep(job, files);
   job.status = "finalizing";
   job.error = job.attention = job.build = undefined;
   job.step = FINALIZING_MESSAGE;

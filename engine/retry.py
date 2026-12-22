@@ -208,6 +208,16 @@ class Budget:
             return []
         return [e for e in self.log if e.get('tripo_calls') and self.state(e) in (states or ('unanswered', 'waiting'))]
 
+    def bought(self, entry: dict) -> dict | None:
+        """The purchase that brought a mesh from the same photo with the same settings."""
+        if self.folder is None or not entry.get('source_sha256'):
+            return None
+        return next((e for e in self.log if e.get('tripo_calls') and e.get('source_sha256') == entry['source_sha256']
+                     and e['options'] == entry['options'] and self.state(e) == 'done'), None)
+
+    def credits_of(self, key: str) -> float:
+        return sum(float(e.get('credits') or 0) for e in self.log if e['cache_key'] == key and e['cache'] == 'miss')
+
     def paid(self, key: str) -> bool:
         return any(e.get('tripo_calls') and e['cache_key'] == key for e in self.log)
 
@@ -224,14 +234,17 @@ class Budget:
         return self.max_calls - self.calls
 
 
-def cached_generate(options: dict, cache, budget: Budget, call=None):
+def cached_generate(options: dict, cache, budget: Budget, call=None, source=None):
     """A `generate` for run_job (signature generate(image, out_dir, credit_budget) → (glb, report)) that looks the
     upload up in the job's folder and in the cache first and pays (and counts) only on a miss. The paid task's records
     go to <budget folder>/<key>, the same for every attempt, so one request is never sent by two of them. While another
-    paid request of the job has not brought its mesh, that one is fetched and used, and nothing more is bought."""
+    paid request of the job has not brought its mesh, that one is fetched and used, and nothing more is bought.
+    source: the photo the upload is made from. A later run cuts it out again, and on another processor the cut-out can
+    differ in a few pixels: the same photo with the same settings is still the same purchase."""
     def generate(image_path, out_dir, _credit_budget=None):
         key = cache.key(image_path, options)
-        entry = {'cache_key': key, 'options': options, 'image_sha256': sha256_file(image_path)}
+        entry = {'cache_key': key, 'options': options, 'image_sha256': sha256_file(image_path),
+                 'source_sha256': source and sha256_file(source)}
         folder = budget.folder_of(entry) if budget.folder is not None else Path(out_dir)
         folder.mkdir(parents=True, exist_ok=True)
         glb = folder / 'tripo.glb'
@@ -239,6 +252,10 @@ def cached_generate(options: dict, cache, budget: Budget, call=None):
             hit = {**entry, 'cache': 'hit', 'tripo_calls': 0}
             budget.write(hit)
             return glb, hit
+        if (bought := budget.bought(entry)) is not None:
+            hit = {**bought, 'cache': 'hit', 'tripo_calls': 0, 'credits': 0}
+            budget.write(hit)
+            return budget.folder_of(bought) / 'tripo.glb', hit
         others = [e for e in budget.pending() if e['cache_key'] != key]
         if any(budget.state(e) == 'unanswered' for e in others):
             raise RuntimeError(f'{LOST_REQUEST} ({budget.folder_of(others[0])})')
@@ -251,6 +268,7 @@ def cached_generate(options: dict, cache, budget: Budget, call=None):
     def fetch(entry, image_path, folder):
         """Send the paid request, or go on with it when `folder` holds its records."""
         entry = {**entry, 'cache': 'miss', 'tripo_calls': 1}
+        before = budget.credits_of(entry['cache_key'])  # fetched again by its id, a task costs nothing more
         T, glb = module('tripo_generate'), folder / 'tripo.glb'
         budget.write({**entry, 'state': 'sent'})
         try:
@@ -263,7 +281,7 @@ def cached_generate(options: dict, cache, budget: Budget, call=None):
             raise
         if Path(made) != glb:
             shutil.copy(made, glb)
-        done = {**entry, **rep, 'state': 'done'}
+        done = {**entry, **rep, 'credits': before + float(rep.get('credits') or 0), 'state': 'done'}
         budget.write(done)
         cache.put(entry['cache_key'], glb, {k: entry[k] for k in ('options', 'image_sha256')} | rep)
         return glb, done
@@ -341,7 +359,7 @@ def _tripo(ctx, attempt_dir, **opts):
     if ctx.budget.pending('unanswered'):
         raise Unavailable(LOST_REQUEST)
     options = {**ctx.tripo_options, **opts}
-    return {'glb': None, 'generate': cached_generate(options, ctx.cache, ctx.budget)}, options
+    return {'glb': None}, options
 
 
 PREPROCESS_VARIANTS = ({'method': 'auto', 'margin': 0.15, 'background': 'white'},
@@ -867,8 +885,9 @@ class GuardedRun:
                'what': strategy.what if strategy else 'the job as engine/job.py runs it',
                'note': overrides.pop('_note', None)}
         options = overrides.pop('_options', None) or self.ctx.tripo_options
-        base = {**self.ctx.base, 'generate': cached_generate(options, self.ctx.cache, budget)}
-        kw = {k: v for k, v in {**base, **overrides}.items() if not k.startswith('_')}
+        base = {**self.ctx.base, **overrides}
+        base['generate'] = cached_generate(options, self.ctx.cache, budget, source=base['photo'])
+        kw = {k: v for k, v in base.items() if not k.startswith('_')}
         if self.defer:
             kw['render'] = False
         kw['clock'] = StepClock(adir, self.deadline.build_by)

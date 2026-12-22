@@ -32,7 +32,6 @@ import time
 import traceback
 import urllib.error
 import urllib.request
-import zipfile
 from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parent
@@ -40,7 +39,8 @@ ROOT = ENGINE.parent
 sys.path.insert(0, str(ENGINE))
 sys.path.insert(0, str(ROOT / 'tools'))
 
-from deadline import Deadline  # noqa: E402 - stdlib only, like all that `start` and `close` need
+import saved_work  # noqa: E402 - stdlib only, like all that `start` and `close` need
+from deadline import Deadline  # noqa: E402
 from gate_rules import NEW_ATTEMPT_SECONDS  # noqa: E402
 
 NAME_RE = re.compile(r'[^A-Za-z0-9._-]')
@@ -50,11 +50,10 @@ HEARTBEAT_S = 240                 # the app calls a run lost after 45 silent min
 RETRY_WAITS = (2, 5, 10, 20, 30, 60, 60, 60, 120, 120, 120)  # about 10 minutes: an app redeploy or a short outage
 MULTIPART_OVER = 100 * 1024 ** 2  # above this a file goes up in parts
 PART_BYTES = 8 * 1024 ** 2
-WORK_FOLDER = {'build': 'build', 'variations': 'variations'}  # stage -> the part of the work folder it saves
 MIN_RENDERS = 6                   # the pictures the app needs to sell a design (web/lib/engineReports.ts)
 ETA_MINUTES = 240
 PREVIEW_SIDE = 1200
-SAVED_WORK_BYTES = 1024 ** 3      # an unfinished build's folder is kept up to this size
+DOWNLOAD_WAITS = (2, 10, 30)      # between the tries of a download that got no clear answer
 OTHER_STEP = 'Working on the details'
 # job.py step -> what the customer reads while it runs (<= 140 chars), in the order the steps run
 STEP_PLAIN = {
@@ -231,6 +230,11 @@ class App:
         say('files_uploaded', run=self.run_id, files=len(listed), bytes=sum(i['size'] for i in listed))
         return listed
 
+    def book(self, records: dict[str, str]):
+        """Tell the app of everything this stage has paid for. Called before each paid request (saved_work.py):
+        when this raises, the request is not sent."""
+        self._json('records', 'POST', '/records', {'records': records})
+
     def _stored(self, send):
         status, body, headers = self._insist('upload', send)
         if status >= 300:
@@ -309,12 +313,18 @@ class Progress:
 # ---------------------------------------------------------------- files
 
 def download(url, dest: Path) -> Path:
-    """Plain GET: the link is signed."""
+    """Plain GET: the link is signed. Tried again unless the answer is a clear no."""
     dest.parent.mkdir(parents=True, exist_ok=True)
-    with urllib.request.urlopen(url, timeout=120) as r, open(dest, 'wb') as f:
-        while chunk := r.read(1 << 20):
-            f.write(chunk)
-    return dest
+    for wait in (*DOWNLOAD_WAITS, None):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r, open(dest, 'wb') as f:
+                while chunk := r.read(1 << 20):
+                    f.write(chunk)
+            return dest
+        except OSError as e:
+            if wait is None or (isinstance(e, urllib.error.HTTPError) and e.code < 500):
+                raise
+            time.sleep(wait)
 
 
 def sha256_file(path) -> str:
@@ -628,17 +638,18 @@ def stage_analyze(photo: Path, params: dict, progress: Progress, *, provider=Non
 
 
 def stage_variations(photo: Path, params: dict, progress: Progress, work: Path, *, provider=None, client=None,
-                     vrun=None, judge=None, saved_files=(), **_):
+                     vrun=None, judge=None, **_):
     VA = _module('variations')
     progress.step(STEP_PLAIN['understand'], 0.1)
     spec, _how = read_spec(photo, params, provider)
     progress.step('Designing variations of your piece', 0.3)
     if judge is None and os.environ.get('ANTHROPIC_API_KEY'):
         judge = VA.AnthropicVariationJudge()
-    out = work / WORK_FOLDER['variations']
-    restored(saved_files, out)  # an image that is paid for is fetched, not bought again
+    paid = saved_work.folder(stage='variations', work=work)  # what earlier runs of this design bought is in there
+    # a picture belongs to the photo and the design it was made from: another one starts an empty folder, on one budget
+    out = paid / saved_work.key_of(photo, spec=spec.to_dict())
     res = (vrun or VA.run_job)({'spec': spec.to_dict(), 'photo': str(photo), 'out_dir': str(out),
-                                'n': int(params.get('n') or 4), 'budget_path': str(out / 'credits.json'),
+                                'n': int(params.get('n') or 4), 'budget_path': str(paid / 'credits.json'),
                                 'budget_cap': float(params.get('variation_credit_cap') or 100)},
                                client=client, judge=judge)
     (work / 'variations.json').write_text(json.dumps(res, indent=1, default=str))
@@ -748,21 +759,26 @@ def finalizing(report: dict) -> dict:
         'eta_minutes': int(report.get('eta_minutes') or ETA_MINUTES), 'attempts': len(report.get('attempts', []))}}}
 
 
-def restored(saved_files: list[dict], folder: Path) -> bool:
-    """Put back what the last run of this stage left (`saved_work`) -> whether there was anything."""
-    saved = next((f for f in saved_files if f['name'] == 'work.zip'), None)
-    if saved is None:
-        return False
-    archive = download(saved['url'], folder.parent / 'input' / 'work.zip')
-    if sha256_file(archive) != saved['sha256']:
-        raise RuntimeError('the saved work is not the file that was uploaded')
-    with zipfile.ZipFile(archive) as z:
-        z.extractall(folder)
-    return True
+def take_up_saved_work(order: dict, stage: str, work: Path):
+    """Put back what earlier runs of this stage left. When there is something and it cannot be had, this raises: the
+    stage ends before anything is bought, and the app alerts a person."""
+    saved = next((f for f in order.get('saved_files') or [] if f['name'] == 'work.zip'), None)
+    texts = order.get('records') or {}
+    if saved is None and not texts:
+        return
+    zipped = None
+    if saved is not None:
+        try:
+            zipped = download(saved['url'], work / 'input' / 'work.zip')
+        except OSError as e:
+            raise saved_work.Unreadable(f'the saved work cannot be downloaded: {e!r}') from e
+        if sha256_file(zipped) != saved['sha256']:
+            raise saved_work.Unreadable('the saved work is not the file that was uploaded')
+    saved_work.restore(stage, work, zipped, texts)
 
 
 def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, deadline: Deadline | None = None,
-                saved_files=(), guard=None, vision=None, **_):
+                guard=None, vision=None, **_):
     order, wishes, outcomes = plan_changes(params)
     if any(w['latest'] for w in wishes) and not run_job_takes('changes'):
         outcomes += [{'text': w['text'], 'applied': False} for w in wishes if w['latest']]
@@ -799,8 +815,9 @@ def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, de
         elif os.environ.get('ANTHROPIC_API_KEY'):
             vision = J.AnthropicVisionProvider()
     calls = params.get('max_tripo_calls')
-    job_dir = work / WORK_FOLDER['build']
-    if restored(saved_files, job_dir):  # nothing that is built, judged or paid for is done twice
+    job_dir = saved_work.folder('build', work)
+    asks = {'order': {k: order.get(k) for k in ORDER_FIELDS}, 'spec': spec, 'wishes': wishes}
+    if saved_work.same_order(work, saved_work.key_of(photo, **asks)):  # nothing that is built or judged is done twice
         kw['resume'] = True
     progress.step('Starting your design', 0.02)
     progress.watch(job_dir)
@@ -839,36 +856,44 @@ def mask(value):
         print(f'::add-mask::{value}', flush=True)
 
 
-def saved_work(work: Path) -> list[dict]:
-    """An unfinished stage's log and its folder (`WORK_FOLDER`), for the person or the run that picks it up: the records
-    of its paid requests are in there, those without an answer included."""
-    files = [{'name': 'engine.log', 'path': str(work / 'engine.log')}] if (work / 'engine.log').exists() else []
-    folder = next((work / f for f in WORK_FOLDER.values() if (work / f).exists()), None)
-    if folder is not None:
-        room = SAVED_WORK_BYTES
-        with zipfile.ZipFile(work / 'work.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-            for p in sorted((p for p in folder.rglob('*') if p.is_file()), key=lambda p: p.stat().st_size):
-                room -= p.stat().st_size
-                if room < 0:
-                    say('work_not_all_saved', bytes_over=-room)
-                    break
-                z.write(p, p.relative_to(folder))
-        files.append({'name': 'work.zip', 'path': str(work / 'work.zip')})
-    return files
-
-
 def stopped(stage: str) -> dict:
     """What a stage that broke answers: a build goes to a person (ledger #50), the others are offered again."""
     return finalizing({}) if stage == 'build' else {'status': 'failed'}
 
 
-def upload_saved_work(app: App, work: Path) -> list[dict]:
-    """Best effort: the final report must go out even when the folder cannot be saved."""
+def upload_saved_work(app: App, stage: str, work: Path, done=False) -> list[dict]:
+    """What the next run of this stage goes on with, or the person who finishes it: the records of everything paid for,
+    then the work folder (of a finished build only its paid part, for a change round) and the log. Best effort: the
+    final report must go out even when this cannot be saved. The records go first: an archive never says less than they."""
+    log = work / 'engine.log'
+    files = [{'name': log.name, 'path': str(log)}] if log.exists() and not done else []
     try:
-        return app.upload(saved_work(work))
+        if stage in saved_work.FOLDER:
+            if texts := saved_work.records(stage, work):
+                app.book(texts)
+            zipped, left_out = saved_work.archive(stage, work, paid_only=done)
+            if left_out:
+                say('work_not_all_saved', bytes_over=left_out)
+            if zipped is not None:
+                files.append({'name': zipped.name, 'path': str(zipped)})
+        return app.upload(files)
     except (NotAccepted, NotCurrent, OSError) as e:
         say('work_not_saved', run=app.run_id, error=describe(e))
         return []
+
+
+@contextlib.contextmanager
+def booked_first(app: App, stage: str, work: Path):
+    """While a stage that can buy something runs, every paid request is booked with the app before it is sent."""
+    if stage not in saved_work.FOLDER:
+        yield
+        return
+    T = _module('tripo_generate')
+    T.keep_records = lambda: app.book(saved_work.records(stage, work))
+    try:
+        yield
+    finally:
+        T.keep_records = None
 
 
 def run_stage(app: App, work: Path, **kw) -> dict:
@@ -885,13 +910,15 @@ def run_stage(app: App, work: Path, **kw) -> dict:
     deadline = Deadline.start(os.environ.get('ENGINE_STARTED_AT') or None)
     with private_output(work / 'engine.log'):
         try:
-            with Progress(app) as progress:
+            with Progress(app) as progress, booked_first(app, stage, work):
+                take_up_saved_work(order, stage, work)
                 photo = download(order['photo_url'], work / 'input' / 'photo')
                 photo = photo.rename(photo.with_suffix(_photo_ext(photo)))
-                out = STAGE_FNS[stage](photo, params, progress, work=work, deadline=deadline,
-                                       saved_files=order.get('saved_files') or (), **kw)
+                out = STAGE_FNS[stage](photo, params, progress, work=work, deadline=deadline, **kw)
                 if out.get('files'):
                     out['files'] = app.upload(out['files'])
+                if stage == 'build' and out['status'] == 'done':
+                    out['files'] += upload_saved_work(app, stage, work, done=True)
             report = None if out['status'] == 'finalizing' else app.finish(**out)
         except NotCurrent:
             raise
@@ -905,7 +932,7 @@ def run_stage(app: App, work: Path, **kw) -> dict:
         if error:
             say('stage_broke', run=app.run_id, stage=stage, error=error)
         if report is None:
-            report = app.finish(**{**out, 'message': error, 'files': upload_saved_work(app, work)})
+            report = app.finish(**{**out, 'message': error, 'files': upload_saved_work(app, stage, work)})
     say('stage_ended', run=app.run_id, stage=stage, reported=report['status'], seconds=round(time.time() - t0))
     return {'stage': stage, 'report': report, 'error': error}
 
@@ -933,7 +960,8 @@ def close(app: App, work: Path):
     if kept:
         app.finish(**kept['body'])
     else:
-        app.finish(**{**stopped(app.order()['stage']), 'message': 'cut off', 'files': upload_saved_work(app, work)})
+        stage = app.order()['stage']
+        app.finish(**{**stopped(stage), 'message': 'cut off', 'files': upload_saved_work(app, stage, work)})
 
 
 def deliver(app: App, job_dir: Path, work: Path):

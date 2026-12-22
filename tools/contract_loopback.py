@@ -26,6 +26,7 @@ class LoopbackApp:
         self.secret = secret
         self.public, self.files, self.reports, self.seen = {}, {}, [], []
         self.order, self.current, self.answers = None, True, {}
+        self.booked = []  # the records of paid requests, as often as the engine sent them
         self.parts, self.multipart = {}, False
         self.server = ThreadingHTTPServer(('127.0.0.1', 0), self._handler())
         self.url = f'http://127.0.0.1:{self.server.server_port}'
@@ -35,13 +36,14 @@ class LoopbackApp:
         """The app has a new run for the engine -> its run id."""
         run_id = str(uuid.uuid4())
         self.public['photo'] = photo
-        self.files, self.reports, self.seen, self.current, self.answers = {}, [], [], True, {}
+        self.files, self.reports, self.seen, self.current, self.answers, self.booked = {}, [], [], True, {}, []
         self.order = {'run_id': run_id, 'stage': stage, 'attempt': attempt, 'photo_url': f'{self.url}/photo?sig=secret',
                       'params': {'stage': stage, 'attempt': attempt, 'changes': [], **params}, **more}
         return run_id
 
     def answer(self, what: str, *statuses: int):
-        """Answer the next requests of a kind ('order', 'files', 'report', 'final', 'put') with these statuses."""
+        """Answer the next requests of a kind ('order', 'files', 'report', 'records', 'final',
+        'put') with these statuses."""
         self.answers[what] = list(statuses)
 
     def _handler(app):
@@ -86,6 +88,9 @@ class LoopbackApp:
                     return self.report(body)
                 if not app.current:
                     return self.reply(409)
+                if what == 'records':
+                    app.booked.append(body['records'])
+                    return self.reply(200, {'ok': True})
                 if what == 'files':
                     return self.reply(200, {'uploads': [
                         {'name': f['name'], 'url': f"{app.url}/put/{f['name']}", 'headers': {},

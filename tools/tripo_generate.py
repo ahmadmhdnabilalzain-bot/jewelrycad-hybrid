@@ -152,6 +152,20 @@ def find_started(base, hdr, record, ask=None):
     return (ask or call)('GET', f'{base}/account/usage/history', hdr, params=window)['items']
 
 
+# Set by a run whose folder can be lost with its machine (engine/contract.py): called without arguments when a paid
+# request is written down and not yet sent, and again when it is known what became of it. What the first call raises
+# stops the request; the second only brings the copy up to date.
+keep_records = None
+
+
+def tell_keeper():
+    try:
+        if keep_records is not None:
+            keep_records()
+    except Exception as e:  # noqa: BLE001 - the task is paid for and its id is on disk: go on and fetch the result
+        print(f'the paid records could not be brought up to date: {e!r}')
+
+
 def paid_task(base, route, body, hdr, meta, info, ask=None):
     """Start one paid task and write its id to `meta` before anything else can fail. Returns the task id.
     ask: `call` over another session."""
@@ -168,17 +182,25 @@ def paid_task(base, route, body, hdr, meta, info, ask=None):
             f"around that time: {'; '.join(found) or 'none listed'}. Write the right one as {{\"task_id\": ...}} to "
             f'{meta.name} and delete {started.name}; delete it alone only when no task was charged')
     started.write_text(json.dumps({'route': route, 'started_at': datetime.now(timezone.utc).isoformat(), **info}))
+    if keep_records is not None:
+        try:
+            keep_records()
+        except BaseException:
+            started.unlink()  # never sent
+            raise
     try:
         answer = (ask or call)('POST', f'{base}/generation/{route}', hdr, timeout=60, json=body)
     except TripoUnknownCharge:
         raise
     except TripoError:
         started.unlink()
+        tell_keeper()
         raise
     if not (answer or {}).get('task_id'):
         raise TripoUnknownCharge(f'{route}: accepted without a task id: {answer!r:.200}')
     meta.write_text(json.dumps({'task_id': answer['task_id'], **info}))
     started.unlink()
+    tell_keeper()
     return answer['task_id']
 
 

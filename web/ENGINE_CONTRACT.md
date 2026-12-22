@@ -31,7 +31,10 @@ Every request below needs `Authorization: Bearer $ENGINE_CALLBACK_SECRET`; witho
 {
   "run_id": "…", "stage": "build", "attempt": 3,
   "photo_url": "https://…",              // signed, 6 hours, plain GET
-  "saved_files": [{"name", "size", "sha256", "url"}],  // only while a build is being finalized: what the last try left
+  // only when an earlier run of this stage of this design left something ("Saved work", §3):
+  "saved_from": {"run_id": "…", "attempt": 2},         // the last run that did
+  "saved_files": [{"name", "size", "sha256", "url"}],  // its work.zip and engine.log
+  "records": {"tripo/ledger.json": "…"},               // everything this stage has paid for so far, path → text
   "params": {
     "piece_type": "ring",                // ring | bracelet | bangle | necklace | pendant | earrings, or auto. Not auto:
                                          //   the customer said it, so the reader is told
@@ -47,7 +50,9 @@ Every request below needs `Authorization: Bearer $ENGINE_CALLBACK_SECRET`; witho
     "changes": [{"id": "c2", "text": "white gold and a thinner band", "latest": true}],
                                          // the open request in full; of earlier ones, what was made (latest: false),
                                          //   to be made again
-    "max_seconds": 2700                  // no new build attempt starts after this
+    "max_seconds": 2700                  // no new build attempt starts after this. It can only shorten the engine's own
+                                         //   limit: one hour per design, counted from the start of the workflow
+                                         //   (tools/gate_rules.py)
   }
 }
 ```
@@ -58,6 +63,28 @@ Ask with `{"files": [{"name", "size", "sha256"}]}` (names `[A-Za-z0-9][A-Za-z0-9
 The answer is `{"uploads": [{"name", "url", "headers", "multipart_url"?}]}`: `PUT` each file to its `url` with exactly
 those `headers`, within an hour. No file passes through the app itself. Files over 100 MB go to `multipart_url` in 8 MB
 parts, as `App._upload_parts` in `engine/contract.py` does.
+
+### Saved work: `POST /api/engine/runs/<run_id>/records`
+
+A stage can run more than once for one design: the customer starts it again, a build is finished by hand, a change is
+asked for. No request that costs credits is ever sent twice, and the credit caps count the whole design:
+
+- **Before every paid request** the engine posts `{"records": {path: text}}`: the records of everything this stage has paid
+  for in all runs of the design, the request it is about to send included. Only a `200` lets it send the request. `409`:
+  nobody waits for this run any more. No answer: nothing is bought. At most 200 records, 500 000 characters.
+- `work.zip` and `engine.log` come with the final report. `work.zip` holds the whole work folder of a stage that did not
+  finish, and of a finished build what was paid for (the 3D mesh).
+- The app keeps both per design and stage (`web/lib/savedWork.ts`), apart from the order's own files. They are given to
+  the next run of the same stage of the same design, whatever its run id, and to nobody else: they are on no page, in no
+  download and in no casting report.
+- The engine decides what fits. A build of exactly the same order goes on where it stopped. After a change only the paid
+  part is used, each mesh for the photo and settings it was made from. Pictures belong to their photo and reading.
+- **Earlier work that is announced and cannot be downloaded or read stops the stage before anything is bought**: `failed`
+  or `finalizing`, which alerts a person. The saved work stays as it was.
+
+**A run that is killed before it could upload anything** loses its files, never its records. The next run asks for each
+result again by its task id, which is free. A request whose answer nobody got counts as paid, and as long as it is open
+nothing else is bought for this design: a person looks it up in the provider's history and completes the record.
 
 ## 4. Reports: `POST /api/engine/runs/<run_id>/report`
 
@@ -87,8 +114,9 @@ Sending a report twice does no harm.
   `result.needs_attention = {"photo": true, "reasons": ["…"]}`.
 - **`finalizing`**: the build did not pass its checks, ran out of time, or broke. The customer reads "Your design is being
   finalized" with an expected time (`result.finalizing.eta_minutes`, default 240) and pays nothing. `engine.log` and
-  `work.zip` (the build folder) are saved with it, and we are alerted (below).
-- **`failed`** is for `analyze` and `variations`: the customer may start the stage again. A `failed` build is taken as
+  `work.zip` (the build folder) are saved with it (§3), and we are alerted (below).
+- **`failed`** is for `analyze` and `variations`: the customer may start the stage again, up to 3 times, on one credit
+  budget. We are alerted. A `failed` build is taken as
   `finalizing`.
 - **`unchanged`**: none of the requested changes can be made. Nothing was built, and the customer keeps the design they
   had, with `result.changes` telling them so.
@@ -140,7 +168,9 @@ The app raises an alert once per event: to `ALERT_WEBHOOK_URL` if set, and as a 
 
 1. `GET /api/engine/runs/<reference>` gives the work, the photo and `saved_files`.
 2. After a fix in the engine, start the same run again: `gh workflow run engine.yml -f run_id=<reference>`. It is still the
-   current run, so its `done` moves the customer to their renders.
+   current run, so its `done` moves the customer to their renders. It goes on with the saved work: a design that only
+   lacks its pictures gets them, nothing that is built or judged is done again (a newer engine builds again, from the
+   mesh that is paid).
 3. Or finish it on your own machine, with `ENGINE_APP_URL` and `ENGINE_CALLBACK_SECRET` set:
    `uv run python engine/contract.py deliver --run-id <reference> --job-dir <delivered guarded job>`. The same checks apply.
 

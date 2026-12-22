@@ -20,6 +20,16 @@ def alive(pid):
         return False
 
 
+def all_dead(pids: str, within=10) -> bool:
+    """A killed process is gone when the kernel gets to it: on a loaded machine that is not the same instant."""
+    end = time.time() + within
+    while any(alive(p) for p in pids.split()):
+        if time.time() > end:
+            return False
+        time.sleep(0.05)
+    return True
+
+
 def stopped(fn, by, folder=None):
     t = time.time()
     try:
@@ -66,7 +76,7 @@ def test_step_limit_kills_everything():
     finally:
         D.STEP_SECONDS.update(kept)
     assert str(e) == 'castability ran past its 1 s limit' and not e.out_of_time and took < 15, (e, took)
-    assert len(pids.read_text().split()) == 3 and not any(alive(p) for p in pids.read_text().split())
+    assert len(pids.read_text().split()) == 3 and all_dead(pids.read_text())
     assert not (TMP / 'a' / D.STEP_FILE).exists()
 
 
@@ -74,7 +84,7 @@ def test_job_limit_kills_everything():
     pids = TMP / 'pids2'
     e, took = stopped(hang(TMP / 'b', pids), time.time() + 2, TMP / 'b')
     assert str(e) == "castability was stopped: the job's time is over" and e.out_of_time and took < 15, (e, took)
-    assert not any(alive(p) for p in pids.read_text().split())
+    assert all_dead(pids.read_text())
 
 
 def test_crash_names_the_step():
@@ -110,8 +120,7 @@ def test_killed_parent_leaves_no_orphan():
         time.sleep(0.1)
     p.kill()
     p.wait()
-    time.sleep(1)
-    assert not alive(pids.read_text())
+    assert all_dead(pids.read_text())
 
 
 if __name__ == '__main__':
