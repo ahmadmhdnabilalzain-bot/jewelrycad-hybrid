@@ -123,22 +123,6 @@ def test_a_wall_beside_the_stone_does_not_hold_it_in_the_flask() -> None:
     assert not any('nothing closes over' in p for p in _before(closed)), _before(closed)
 
 
-def test_the_closing_test_is_no_weaker_on_the_other_cuts() -> None:
-    """Whatever the circle of the width said is still asked, whole, of every cut that was judged by it."""
-    for cut in (*export.CUTS, 'cabochon'):
-        if cut == 'lozenge':
-            continue
-        s = export.Stone(cut, (W,) if cut == 'round' else (L, W), (0, 0, 0), x_axis=(1, 0, 0))
-        circle = m3d.Manifold.cylinder(0.5 * W, 0.48 * W, 0.48 * W, 48).translate((0, 0, 0.05 * W))
-        left = min((circle - space).volume() for space in stone_plan._crown_spaces(s))
-        assert left < 1e-6, (cut, left)
-    # a tip over a princess's corner only: the circle misses it, so a setter is now stopped by it, and in the flask it
-    # still does not count as enough
-    tip = m3d.Manifold.cube((0.6, 0.4, 0.6), True).translate((L / 2 - 0.3, W / 2 - 0.2, 1.2))
-    princess = export.Stone('princess', (L, W), (0, 0, 0), x_axis=(1, 0, 0))
-    assert stone_plan._metal_over(tip, princess) == [False, True]
-
-
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

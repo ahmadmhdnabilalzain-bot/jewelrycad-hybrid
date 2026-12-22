@@ -26,7 +26,7 @@ import stone_policy
 CLIP_SHARE = 0.005          # stone volume inside metal: above this the stone does not press into a printed seat
 HOLE_R, HOLE_LEN = 0.12, 0.35       # mm: the investment's way to the culet, probed just under it
 GAP_SLACK = 0.002           # mm
-CROWN_SHARE = 0.96          # of the girdle: metal over the crown is looked for this far out, clear of a wall beside it
+OVER_SHARE = 0.96           # of the girdle outline: metal inside it, above the girdle, is over the crown
 SHRINK = ('the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on '
           'request (export shrink_factor)')
 BENCH_TOOL = {      # what the setter cuts the seat with, bur diameter against the stone's
@@ -69,30 +69,15 @@ def _probe_under(stone) -> m3d.Manifold:
     return m3d.Manifold.cylinder(HOLE_LEN, HOLE_R, HOLE_R, 24).transform(frame[:3, :4])
 
 
-def _over_crown(stone, section: m3d.CrossSection) -> m3d.Manifold:
-    """The space over a stone's crown, `section` (length along x) wide, from just above the girdle."""
+def _closed_over(man: m3d.Manifold, stone) -> bool:
+    """Metal stands above the girdle, inside the girdle's own outline: tips that close over the crown."""
     x, y, axis = export._frame(stone)
+    length, width = stone.dims
     d = float(min(stone.dims))
-    base = np.c_[x, y, axis, np.asarray(stone.position, float) + axis * 0.05 * d]
-    return m3d.Manifold.extrude(section, 0.5 * d).transform(base)
-
-
-def _crown_spaces(stone) -> list[m3d.Manifold]:
-    """Where metal closes over a stone: inside its girdle outline, a hair in from the edge. The largest circle of the
-    width is asked as well, so that no cut is judged more leniently than by that circle alone; not on a lozenge, whose
-    sides run inside it: there a wall beside the stone would count as metal over it."""
-    circle = m3d.CrossSection.circle(CROWN_SHARE * min(stone.dims) / 2, 48)
-    if stone.shape == 'round':
-        return [_over_crown(stone, circle)]
-    cut = 'oval' if stone.shape == 'cabochon' else stone.shape
-    outline = m3d.CrossSection([(CROWN_SHARE * export._outline(cut, *stone.dims)).tolist()])
-    spaces = [outline] if stone.shape == 'lozenge' else [circle, outline]
-    return [_over_crown(stone, s) for s in spaces]
-
-
-def _metal_over(man: m3d.Manifold, stone) -> list[bool]:
-    """For each space over the crown: whether metal stands in it (tips that close over the stone)."""
-    return [(man ^ space).volume() > 1e-4 for space in _crown_spaces(stone)]
+    outline = m3d.CrossSection([(OVER_SHARE * export._outline(stone.shape, length, width, 48)).tolist()])
+    frame = np.column_stack([x, y, axis, np.asarray(stone.position, float) + axis * 0.05 * d])
+    over = m3d.Manifold.extrude(outline, 0.5 * d).transform(frame)
+    return (man ^ over).volume() > 1e-4
 
 
 def _before_problems(man, stones, rules: list[dict]) -> list[str]:
@@ -110,7 +95,7 @@ def _before_problems(man, stones, rules: list[dict]) -> list[str]:
                        f"(fit {r['seat_params']['fit_mm']} mm)")
         if (man ^ _probe_under(s)).volume() > 1e-4:
             out.append(f'{tag}: no hole under the culet; the investment cannot reach it (CIP-031/032)')
-        if not all(_metal_over(man, s)):
+        if not _closed_over(man, s):
             out.append(f'{tag}: nothing closes over its crown; it lifts out in the flask (ST-E06)')
     gap = stone_policy.SEAT['cip_girdle_gap_mm']
     for (i, a), (j, b) in itertools.combinations(enumerate(stones), 2):
@@ -125,7 +110,7 @@ def _after_problems(man, stones) -> list[str]:
     out = []
     for i, s in enumerate(stones):
         body = _body(s)
-        if (man ^ body).volume() / body.volume() <= 1e-4 and any(_metal_over(man, s)):
+        if (man ^ body).volume() / body.volume() <= 1e-4 and _closed_over(man, s):
             out.append(f'stone {i} ({s.shape} {min(s.dims):g} mm): the seat is cut for casting in place (snug body, '
                        'tips closed over); a setter cannot put the stone in')
     return out

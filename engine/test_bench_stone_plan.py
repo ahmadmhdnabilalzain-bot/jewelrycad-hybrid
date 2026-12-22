@@ -82,6 +82,17 @@ def test_the_gems_carry_kind_and_way() -> None:
     assert gem.material == 'cz' and gem.extra['cast_in_place'] is True
 
 
+def test_an_open_pear_seat_is_not_closed_over_and_a_tip_over_it_is() -> None:
+    """The stone's own outline is asked, not a circle: a pear is narrower than the circle of its width."""
+    pear = export.Stone('pear', (3.0, 1.8), (0.0, 0.0, 0.0), (0.0, 0.0, 1.0), 'prong', (1.0, 0.0, 0.0))
+    # a rim beside the blunt-to-point flank: inside the circle of 0.96 x W, outside the stone
+    beside = m3d.Manifold.cube((0.3, 0.1, 0.3), True).translate((0.55, 0.75, 0.3))
+    assert not stone_plan._closed_over(beside, pear), 'metal beside the flank is not over the crown'
+    over = m3d.Manifold.cube((0.3, 0.3, 0.3), True).translate((1.2, 0.0, 0.3))
+    assert stone_plan._closed_over(over, pear), 'metal over the point closes the seat'
+
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
