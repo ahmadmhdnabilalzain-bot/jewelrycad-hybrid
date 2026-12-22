@@ -119,8 +119,37 @@ def test_run_cap_format_and_merge():
         assert [f["error"] for f in s3["failed"]] == ["refusal"] and s3["judged"] == 3
 
 
+class BadAnswers(FakeClient):
+    """Four paid calls: good, cut off (thinking only), not JSON, then the run is killed."""
+
+    def create(self, **kw):
+        resp = super().create(**kw)
+        n = len(self.calls)
+        if n == 2:
+            resp.stop_reason, resp.content = "max_tokens", resp.content[:1]
+        if n == 3:
+            resp.content = [NS(type="text", text='{"photo": ')]
+        if n == 4:
+            raise KeyboardInterrupt
+        return resp
+
+
+def test_a_bad_answer_never_loses_the_paid_ones():
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        try:
+            JS.run(_sheets(tmp, 4), tmp / "j.json", client=BadAnswers(), run_id="r")
+        except KeyboardInterrupt:
+            pass
+        assert list(json.loads((tmp / "j.json").read_text())) == ["D0"]
+        s = json.loads((tmp / "j_summary.json").read_text())
+        assert [f["design"] for f in s["failed"]] == ["D1", "D2"] and s["failed"][0]["error"] == "max_tokens", s["failed"]
+        assert s["calls"] == 3 and s["judged"] == 1 and s["usage"]["output_tokens"] == 9000  # failures cost too
+
+
 if __name__ == "__main__":
     test_tiles_and_request()
     test_dry_run_costs_nothing()
     test_run_cap_format_and_merge()
+    test_a_bad_answer_never_loses_the_paid_ones()
     print("PASS")

@@ -29,7 +29,7 @@ on:
         default: 10
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: judge-${{ inputs.release }}
@@ -41,9 +41,10 @@ defaults:
 
 jobs:
   judge:
-    # ledger #66: GitHub runners, never Namespace
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     env:  # passed via env, never interpolated into shell
       REL: ${{ inputs.release }}
       SHEETS: ${{ inputs.sheets }}
@@ -54,7 +55,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
+      - run: uv sync --locked
       - name: Sheets
         env:
           GH_TOKEN: ${{ github.token }}
