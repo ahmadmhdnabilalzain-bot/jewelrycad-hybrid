@@ -19,6 +19,8 @@ import printers
 
 CASTING_YAML = printers.PROFILES_YAML.with_name('casting_machines.yaml')
 SEEDS = 3                    # samplings of the skin that a crevice is looked for in
+BORDERLINE = 0.5             # `too_fine` also names crevices of this share of the smallest patch that counts: the next mesh
+                             # of the same piece (written, read, simplified) may put them over it
 SAME_PLACE_MM = 0.4          # two finds nearer than this are one crevice
 QUANTITIES = ('wall', 'wire', 'gap', 'detail')
 TOLERANCE_MM = 0.01          # the measurement's own noise (sample spacing): a section this close to a limit meets it
@@ -90,14 +92,14 @@ def _outside_widths(F) -> tuple[np.ndarray, np.ndarray]:
     return width, across[row, pick]
 
 
-def _grooves(F, graph, width, mask) -> list[dict]:
+def _grooves(F, graph, width, mask, min_area=castability.MIN_PATCH_AREA) -> list[dict]:
     """Every engraved groove, crevice and slit, narrowest first: per connected patch the area-median width (a groove's
     floor closes to nothing, so its smallest width says nothing)."""
     if not mask.any():
         return []
     labels, areas = _patch_area(graph, mask, F['A'])
     out = []
-    for patch in np.flatnonzero(areas >= castability.MIN_PATCH_AREA):
+    for patch in np.flatnonzero(areas >= min_area):
         here = np.flatnonzero(labels == patch)
         order = here[np.argsort(width[here])]
         half = np.searchsorted(np.cumsum(F['A'][order]), areas[patch] / 2)
@@ -105,7 +107,7 @@ def _grooves(F, graph, width, mask) -> list[dict]:
     return sorted(out, key=lambda g: g['mm'])
 
 
-def _all_grooves(metal, order, first=None) -> list[dict]:
+def _all_grooves(metal, order, first=None, min_area=castability.MIN_PATCH_AREA) -> list[dict]:
     """`_grooves` over SEEDS samplings of the skin, narrowest first, each place once. A crevice between a bead and a wall
     covers about as much as the smallest patch that counts, so one sampling finds it and the next does not: the same
     file was a yes and a no on seven printers. first: the thickness field already measured (seed 0)."""
@@ -115,7 +117,7 @@ def _all_grooves(metal, order, first=None) -> list[dict]:
             metal.triangles, kind=order.kind, karat=int(order.karat.rstrip('k')), scale=1.0, seed=seed)[1]
         width, cosine = _outside_widths(field)
         mask = (width < 2 * GAP_REACH_MM - 1e-6) & (cosine < FACING['detail'])
-        found += _grooves(field, castability.sample_graph(field), width, mask)
+        found += _grooves(field, castability.sample_graph(field), width, mask, min_area)
     out = []
     for g in sorted(found, key=lambda g: g['mm']):
         if all(np.linalg.norm(np.subtract(g['at'], h['at'])) > SAME_PLACE_MM for h in out):
@@ -127,7 +129,8 @@ def too_fine(metal, order, limit_mm: float) -> list[dict]:
     """All grooves and crevices narrower than limit_mm at once, narrowest first: [{mm, at}]. A sign-off names only the
     narrowest and takes minutes; this takes one. limit_mm: twice the pixel of the printer that says no (its 'why' gives
     the figure). Most are chance crevices between a bead, a seat and a wall: close or widen them, then ask again."""
-    return [g for g in _all_grooves(metal, order) if g['mm'] < limit_mm]
+    found = _all_grooves(metal, order, min_area=BORDERLINE * castability.MIN_PATCH_AREA)
+    return [g for g in found if g['mm'] < limit_mm]
 
 
 def measure(field) -> dict:

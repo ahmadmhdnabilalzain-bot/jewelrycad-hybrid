@@ -34,6 +34,8 @@ On a mesh alone: `bench.machines.table(metal, order)`.
 - All crevices at once, in about a minute: `bench.machines.too_fine(metal, order, limit_mm=0.13)`. The sign-off names only
   the narrowest one. They sit where a bead nearly touches a wall, a seat or another bead: overlap the two by 0.05 mm or
   part them by the printer's limit.
+  `bench.crevices.close(metal, stones, order, .13)` does the first for all of them (four minutes on a pave ring) and names
+  what it could not close.
 
 ## Where the numbers come from
 
