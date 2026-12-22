@@ -6,6 +6,7 @@ import os
 import tempfile
 
 import numpy as np
+import requests
 from PIL import Image, ImageDraw
 
 import variations as V
@@ -282,6 +283,53 @@ def test_generate_and_handoff():
         os.environ.pop("TRIPO_API_KEY", None)
         res4 = V.run_job({**job, "out_dir": os.path.join(d, "out4")})
         assert [v["image_status"].split(":")[0] for v in res4["variations"]] == ["ok", "skipped", "skipped"]
+
+
+class UnclearTripo(FakeTripo):
+    """`lost`: the paid request gets no answer; `silent`: the started task cannot be asked about."""
+    lost = silent = False
+
+    def request(self, method, url, **kw):
+        if self.lost and "/generation/" in url:
+            self.calls.append((method, url))
+            raise requests.ReadTimeout("no answer")
+        if self.silent and "/tasks/" in url:
+            raise requests.ConnectionError("gone")
+        if "/account/usage/history" in url:
+            return FakeResp(200, {"code": 0, "data": {"items": []}})
+        return super().request(method, url, **kw)
+
+    @property
+    def paid(self):
+        return sum(1 for _m, u in self.calls if u.endswith("image-to-image"))
+
+
+def test_paid_edit_is_never_bought_twice():
+    """ORCH-02: tools/tripo_generate.py's rule holds for the variation images too."""
+    with tempfile.TemporaryDirectory() as d:
+        photo = os.path.join(d, "src.png")
+        gold_image().save(photo)
+        plan = V.plan_variations(solitaire(), 3)
+        edit = next(v.id for v in plan.variations if v.method == "image_edit")
+
+        def make(fake, folder, budget):
+            client = V.TripoImageClient("k", session=fake, sleep=lambda s: None)
+            client.connect()
+            return V.generate_concept_images(plan, photo, os.path.join(d, folder), client, budget, only=[edit],
+                                             max_candidates=2)[0]
+
+        fake, budget = UnclearTripo(), V.CreditBudget(None, cap=100)
+        fake.lost = True
+        for _ in range(2):  # and not by a rerun either
+            r = make(fake, "lost", budget)
+            assert r["status"].startswith("withheld") and fake.paid == 1, (r["status"], fake.paid)
+        assert budget.spent == budget.default_estimate  # perhaps charged: counted once
+
+        fake, budget = UnclearTripo(), V.CreditBudget(None, cap=100)
+        fake.silent = True
+        assert make(fake, "silent", budget)["status"].startswith("withheld") and fake.paid == 1 and budget.spent
+        fake.silent = False
+        assert make(fake, "silent", budget)["status"] == "ok" and fake.paid == 1  # the same task's image
 
 
 def test_variation_verdict():

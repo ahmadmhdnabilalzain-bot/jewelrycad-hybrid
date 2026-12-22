@@ -92,21 +92,23 @@ def never_sent(e):
     return isinstance(reason, NewConnectionError)
 
 
-def call(method, url, hdr, tries=5, **kw):
+def call(method, url, hdr, tries=5, send=None, pause=None, **kw):
     """One API call. Backoff on 1007/2000/429 (refused before a start); on network errors and 5xx only when the
-    request is free: a paid one raises TripoUnknownCharge after its first unclear answer."""
+    request is free: a paid one raises TripoUnknownCharge after its first unclear answer. send, pause: another
+    session's request and sleep (engine/variations.py)."""
+    send, pause = send or requests.request, pause or time.sleep
     timeout = kw.pop('timeout', 120)
     paid = method == 'POST' and '/generation/' in url
     for attempt in range(tries):
         last = attempt == tries - 1
         try:
-            r = requests.request(method, url, headers=hdr, timeout=timeout, **kw)
+            r = send(method, url, headers=hdr, timeout=timeout, **kw)
         except requests.RequestException as e:
             if paid and not never_sent(e):
                 raise TripoUnknownCharge(f'no answer from {url}: {e!r}') from e
             if last:
                 raise TripoError(f'network error at {url}: {e!r}') from e
-            time.sleep(2 ** attempt * 3)
+            pause(2 ** attempt * 3)
             continue
         try:
             body = r.json()
@@ -124,7 +126,7 @@ def call(method, url, hdr, tries=5, **kw):
             raise TripoUnknownCharge(f'unclear answer from {url}: {message}')
         if last or not (refused or r.status_code >= 500):
             raise TripoRefused(message, code)
-        time.sleep(2 ** attempt * 3)
+        pause(2 ** attempt * 3)
 
 
 def started_path(meta):
@@ -132,28 +134,29 @@ def started_path(meta):
     return meta.with_name(meta.name.removesuffix('.task.json') + '.started.json')
 
 
-def find_started(base, hdr, record):
+def find_started(base, hdr, record, ask=None):
     """Tasks of this key created around the request in `record`. The history lists successful tasks only, some
     30 minutes after they end (developers.tripo3d.ai, account usage history, read 2026-12-22)."""
     t = datetime.fromisoformat(record['started_at'])
     window = {'start_time': (t - timedelta(minutes=1)).isoformat(), 'end_time': (t + timedelta(minutes=10)).isoformat()}
-    return call('GET', f'{base}/account/usage/history', hdr, params=window)['items']
+    return (ask or call)('GET', f'{base}/account/usage/history', hdr, params=window)['items']
 
 
-def paid_task(base, route, body, hdr, meta, info):
-    """Start one paid task and write its id to `meta` before anything else can fail. Returns the task id."""
+def paid_task(base, route, body, hdr, meta, info, ask=None):
+    """Start one paid task and write its id to `meta` before anything else can fail. Returns the task id.
+    ask: `call` over another session."""
     started = started_path(meta)
     if started.exists():
         record = json.loads(started.read_text())
         found = [f"{t['task_id']} ({t['type']}, {t['created_at']}, {t['credits_consumed']} credits)"
-                 for t in find_started(base, hdr, record)]
+                 for t in find_started(base, hdr, record, ask)]
         raise TripoUnknownCharge(
             f"{started}: a paid {record['route']} was sent at {record['started_at']} and may have been charged. Tasks "
             f"around that time: {'; '.join(found) or 'none listed'}. Write the right one as {{\"task_id\": ...}} to "
             f'{meta.name} and delete {started.name}; delete it alone only when no task was charged')
     started.write_text(json.dumps({'route': route, 'started_at': datetime.now(timezone.utc).isoformat(), **info}))
     try:
-        answer = call('POST', f'{base}/generation/{route}', hdr, timeout=60, json=body)
+        answer = (ask or call)('POST', f'{base}/generation/{route}', hdr, timeout=60, json=body)
     except TripoUnknownCharge:
         raise
     except TripoError:

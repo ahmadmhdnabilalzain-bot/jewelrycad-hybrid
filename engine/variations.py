@@ -31,6 +31,7 @@ import io
 import json
 import os
 import re
+import sys
 import time
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
@@ -38,10 +39,16 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import requests
 import yaml
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import tripo_generate  # noqa: E402
+from tripo_generate import TripoError, TripoUnknownCharge  # noqa: E402
+
 GRAMMAR_PATH = ROOT / "knowledge" / "expert" / "design_vocabulary" / "variation_grammar.yaml"
 
 MIN_VARIATIONS, MAX_VARIATIONS = 3, 6
@@ -841,16 +848,13 @@ class CreditBudget:
             self.path.write_text(json.dumps(self.data, indent=1), encoding="utf-8")
 
 
-class TripoError(RuntimeError):
-    pass
+class TaskFailed(TripoError):
+    """The task ended without an image: another one may be started."""
 
 
 class TripoImageClient:
-    """Minimal Tripo V3 client for image-to-image (same conventions as tools/tripo_generate.py: the region is
-    picked by a balance probe, international first; 401 by HTTP status; retry only 1007/2000/429/5xx)."""
-
-    BASES = ("https://openapi.tripo3d.ai/v3", "https://openapi.tripo3d.com/v3")
-    RETRY_CODES = {1007, 2000}
+    """Minimal Tripo V3 client for image-to-image; every call follows tools/tripo_generate.py's rules (the region
+    is picked by a balance probe, a paid request is never sent again after an unclear answer)."""
 
     def __init__(self, api_key: str | None = None, base: str | None = None, session=None, sleep=time.sleep):
         key = api_key or os.environ.get("TRIPO_API_KEY")
@@ -862,32 +866,15 @@ class TripoImageClient:
             session = requests.Session()
         self.http, self.base, self.sleep = session, base, sleep
 
+    def _ask(self, method, url, hdr, tries=5, **kw):
+        """tripo_generate.call over this client's session: one rule for what may be sent again."""
+        return tripo_generate.call(method, url, hdr, tries, send=self.http.request, pause=self.sleep, **kw)
+
     def _call(self, method, path, tries=5, base=None, **kw):
-        url = f"{base or self.base}{path}"
-        for attempt in range(tries):
-            try:
-                r = self.http.request(method, url, headers=self.hdr, timeout=kw.pop("timeout", 120), **kw)
-            except Exception as e:  # network blip
-                if attempt == tries - 1:
-                    raise TripoError(f"network error at {url}: {e!r}")
-                self.sleep(2 ** attempt * 3)
-                continue
-            try:
-                body = r.json()
-            except ValueError:
-                body = {}
-            if r.status_code == 200 and body.get("code") == 0:
-                return body.get("data")
-            if r.status_code == 401:
-                raise TripoError(f"401 unauthorized at {url} (wrong key or region)")
-            retry = r.status_code == 429 or r.status_code >= 500 or body.get("code") in self.RETRY_CODES
-            if not retry or attempt == tries - 1:
-                raise TripoError(f"HTTP {r.status_code} code {body.get('code')}: {body.get('message')} "
-                                 f"| suggestion: {body.get('suggestion')}")
-            self.sleep(2 ** attempt * 3)
+        return self._ask(method, f"{base or self.base}{path}", self.hdr, tries, **kw)
 
     def connect(self) -> dict:
-        for base in ([self.base] if self.base else self.BASES):
+        for base in ([self.base] if self.base else tripo_generate.BASES):
             try:
                 bal = self._call("GET", "/account/balance", tries=2, base=base)
             except TripoError:
@@ -908,10 +895,11 @@ class TripoImageClient:
         p = Path(path)
         return self._call("POST", "/files", files={"file": (p.name, p.read_bytes())})["file_token"]
 
-    def image_to_image(self, file_token: str, prompt: str, model: str) -> str:
-        data = self._call("POST", "/generation/image-to-image", timeout=60,
-                          json={"input": file_token, "prompt": prompt, "model": model})
-        return data["task_id"]
+    def image_to_image(self, file_token: str, prompt: str, model: str, meta: Path) -> str:
+        """Start one paid edit; `meta` gets its task id, or its .started.json stays when nobody knows."""
+        return tripo_generate.paid_task(self.base, "image-to-image",
+                                        {"input": file_token, "prompt": prompt, "model": model}, self.hdr, meta,
+                                        {"model": model, "prompt": prompt}, ask=self._ask)
 
     def wait(self, task_id: str, timeout_s: int = 900, poll_s: float = 4.0) -> dict:
         t0 = time.time()
@@ -919,8 +907,10 @@ class TripoImageClient:
             d = self._call("GET", f"/tasks/{task_id}", timeout=60)
             if d["status"] == "success":
                 return d
-            if d["status"] not in ("queued", "running") or time.time() - t0 > timeout_s:
-                raise TripoError(f"task {task_id} {d['status']} error {d.get('error_code')}: {d.get('error_message')}")
+            if d["status"] not in ("queued", "running"):
+                raise TaskFailed(f"task {task_id} {d['status']} error {d.get('error_code')}: {d.get('error_message')}")
+            if time.time() - t0 > timeout_s:
+                raise TripoError(f"task {task_id} is still {d['status']} after {timeout_s} s")
             self.sleep(poll_s)
 
     @staticmethod
@@ -932,8 +922,11 @@ class TripoImageClient:
         raise TripoError(f"no image in task output keys {sorted(out)}")
 
     def download(self, url: str) -> bytes:
-        r = self.http.get(url, timeout=300)
-        r.raise_for_status()
+        try:
+            r = self.http.get(url, timeout=300)
+            r.raise_for_status()
+        except requests.RequestException as e:
+            raise TripoError(f"image download failed: {e!r}") from e
         return r.content
 
     def credits_of(self, task_id: str, task: dict | None = None) -> float | None:
@@ -950,33 +943,37 @@ class TripoImageClient:
 
 
 def _paid_edit(client, budget, src_png: Path, prompt: str, model: str, meta: Path, key: str) -> Image.Image:
-    """One paid image-to-image task, resumable from `meta` (a started task is never paid twice)."""
-    tid = None
+    """One paid image-to-image task, resumable from `meta`. Only a task that ended without an image is ever started
+    again; one that may have been charged is booked at once, so the cap holds."""
+    budget = budget or CreditBudget()
+
+    def book(task_id, task=None, **more):
+        credits = client.credits_of(task_id, task) if not more.get("unknown") else None
+        budget.measured(model, credits)
+        budget.record(task_id=task_id, key=key, model=model, measured=credits is not None,
+                      credits=credits if credits is not None else budget.estimate_for(model), **more)
+
+    if meta.exists():
+        tid = json.loads(meta.read_text())["task_id"]
+    else:
+        budget.reserve(key, model)
+        try:
+            tid = client.image_to_image(client.upload(src_png), prompt, model, meta)
+        except TripoUnknownCharge:
+            book(f"unknown:{key}", unknown=True)
+            raise
     try:
-        if meta.exists():
-            tid = json.loads(meta.read_text())["task_id"]
-        else:
-            (budget or CreditBudget()).reserve(key, model)
-            tid = client.image_to_image(client.upload(src_png), prompt, model)
-            meta.write_text(json.dumps({"task_id": tid, "model": model, "prompt": prompt}))
         task = client.wait(tid)
         img = Image.open(io.BytesIO(client.download(client.image_url(task)))).convert("RGB")
-        credits = client.credits_of(tid, task)
-        if budget is not None:
-            budget.measured(model, credits)
-            budget.record(task_id=tid, key=key, model=model,
-                          credits=credits if credits is not None else budget.estimate_for(model),
-                          measured=credits is not None)
-        return img
-    except TripoError:
-        if tid is not None:  # a submitted task may still be charged: book it, and let a rerun start afresh
-            credits = client.credits_of(tid)
-            if budget is not None:
-                budget.record(task_id=tid, key=key, model=model, failed=True,
-                              credits=credits if credits is not None else budget.estimate_for(model),
-                              measured=credits is not None)
-            meta.unlink(missing_ok=True)
+    except TaskFailed:
+        book(tid, failed=True)
+        meta.unlink()
         raise
+    except TripoError:
+        book(tid)
+        raise
+    book(tid, task)
+    return img
 
 
 def generate_concept_images(plan: VariationPlan, photo, out_dir, client: TripoImageClient | None = None,
@@ -1040,7 +1037,11 @@ def generate_concept_images(plan: VariationPlan, photo, out_dir, client: TripoIm
                 crec["error"] = str(e)[:200]
                 rec["candidates"].append(crec)
                 hint = ""
-                continue
+                if isinstance(e, (TaskFailed, tripo_generate.TripoRefused)):
+                    continue
+                # paid for, or perhaps paid for: no second candidate is bought beside it
+                status = "withheld: the paid image has not arrived"
+                break
             cand = Image.open(cpath).convert("RGB")
             crec["screen"] = screen_candidate(src, cand, v.attribute)
             if not crec["screen"]["ok"]:
