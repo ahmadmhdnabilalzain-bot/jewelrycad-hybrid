@@ -7,3 +7,4 @@
   with two enamel eyes and the beak; two legs, four-toed feet (two toes seen per foot); perch = blue-striped enamel
   tube with an open cut end; striped enamel tail behind; pear pearl drop on a ring under the perch.
 - min 1: no cut stone anywhere on the photo, so no zirconia is set (the order asks zirconia only where cut stones show).
+- min 6: needed pictures; Blender missing after `uv sync` (RULES names only that): ran render/setup.sh.

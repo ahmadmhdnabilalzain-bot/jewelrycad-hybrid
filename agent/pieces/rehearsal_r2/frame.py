@@ -36,3 +36,11 @@ class Parts:
     cuts: list = field(default_factory=list)        # taken out of the metal (enamel cells, pearl seats)
     fills: list = field(default_factory=list)       # (material, mesh): enamel_<colour> in a cell, or pearl
     findings: list = field(default_factory=list)    # (name, mesh): bought parts, never cast
+
+
+def camera(size_px: tuple[int, int] = PHOTO_SIZE):
+    """The square-on camera in the photo's own pixels: its centre is shown pixel CENTRE, the frame's origin."""
+    from bench import flat_camera
+
+    ends = [(CENTRE[0] / SHOWN, TOP_V / SHOWN), (CENTRE[0] / SHOWN, BOTTOM_V / SHOWN)]
+    return flat_camera.camera_from_length(size_px, ends, HEIGHT_MM)
