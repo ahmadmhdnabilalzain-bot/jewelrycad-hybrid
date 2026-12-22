@@ -66,8 +66,10 @@ rims, flat ribs on the domes, the band's ribbing, the pin's ornament.
 rear collar are loops whose ends overlap, and leaning the pin had moved the ball that covers them. 304.5 g, 3 wax printers and
 7 casters yes, 37 minutes, 13.9 GB. Fixed after the judging: the loops now start under the ball. The judge pictures made
 before and after differ in 2, 16 and 31 pixels (A, B, C; more than 24 of 255), so the look is the one judged, but the
-scripts are not the same bytes: round 2 does not carry over (judged digest d8c9a4aac2c9). Round 3 judges the fixed shape
+scripts are not the same bytes: round 2 does not carry over (judged digest d8c9a4aac2c9). Round 3 judged the fixed shape
 (digest 33aaabdbcaad).
+
+**Judge round 3, 2026-12-22: 3 of 3, passed.** No geometry changes from here, or the verdict lapses.
 
 **Running, 2026-12-22 from about 21:10 UTC:** the sign-off with that fix, then the lightweight version.
 
