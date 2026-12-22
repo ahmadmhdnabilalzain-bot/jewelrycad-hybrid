@@ -37,6 +37,7 @@ class Piece:
     # how each casting lies in the photo when that is not how it is delivered (a pair of earrings, a chain laid down):
     # one 4x4 per separate casting, castings counted by their middle along X, then Y. () = as delivered
     poses: tuple = ()
+    remarks: tuple = ()                     # lines for the bench: what is done after casting, how enamel goes on
 
 
 def _castings(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:

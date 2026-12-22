@@ -23,6 +23,7 @@ that is white on the photo and rose in the build is judged a different piece.
      a flat floor and returns the fill. Edit the mask by hand where it took an eye or the finger hole for enamel.
      `photo_cells.beads` sets a milled row along a traced line.
    - **A tall cabochon:** `extra={'dome_mm': h}` on the stone, read off the photo; the default is 0.4 x its width.
+   Enamel in many tones over a relief is one body per tone (`heightmap.tiles`): [CB15](pendants.md).
 6. **Order at the bench** (practice, low confidence; the workshop decides):
    - Enamel is fired in a kiln, so stones that do not stand that heat go in afterwards. Some makers fire a zirconia or
      diamond together with the enamel on purpose (ganoksin.com/article/setting-cz-enamel).
