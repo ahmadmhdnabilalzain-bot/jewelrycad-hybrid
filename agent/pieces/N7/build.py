@@ -21,7 +21,7 @@ sys.path[:0] = [str(ROOT / 'engine')]
 
 import export
 import seats
-from bench import checklist, look
+from bench import checklist, claws, look
 from bench.camera import Camera
 from bench.piece import Piece
 from cad.bracelets import bangle, bangle_hinge, model, seat, sizing
@@ -171,7 +171,7 @@ def castings(cam: Camera) -> tuple[bangle_hinge.Halves, list[export.Stone], tupl
     return bangle_hinge.close_halves(body, end, joint, inner, KARAT), stones, inner
 
 
-def build(photo: Path) -> Piece:
+def closed(photo: Path) -> Piece:
     cam = photo_camera()
     halves, stones, inner = castings(cam)
     parts = [('bangle_top', halves.top), ('bangle_bottom', halves.bottom)]
@@ -184,6 +184,11 @@ def build(photo: Path) -> Piece:
                  (('hinge pin', seats.manifold_to_trimesh(halves.pin)),), linked)
 
 
+def build(photo: Path) -> Piece:
+    """As drawn (`closed`, what the pictures show), with the claws cast open for the setter."""
+    return claws.open_piece(closed(photo))
+
+
 def main(photo: str, out: str) -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -194,7 +199,7 @@ def main(photo: str, out: str) -> int:
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones,
                              findings=piece.findings, assembly=piece.assembly)
     print(json.dumps({k: rep[k] for k in ('castable', 'failing', 'notes', 'grams')}, indent=1), flush=True)
-    views = look.render(piece.metal, look.gems(piece.stones), piece.camera, out / 'views', 'yellow')
+    views = look.render(piece.shown().metal, look.gems(piece.stones), piece.camera, out / 'views', 'yellow')
     look.sheet(photo, views).save(out / 'sheet.png')
     return 0 if rep['castable'] else 1
 

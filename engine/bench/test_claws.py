@@ -11,6 +11,7 @@ import export  # noqa: E402
 import seats  # noqa: E402
 from bench import claws, stone_plan  # noqa: E402
 from bench.piece import Piece  # noqa: E402
+from cad.bracelets import model  # noqa: E402
 
 STONE = export.Stone('round', (6.0,), (0.0, 0.0, 0.0), (0.0, 0.0, 1.0), 'prong', (1.0, 0.0, 0.0))
 
@@ -74,6 +75,27 @@ def test_the_pictures_show_the_closed_claws_and_the_files_the_cast_ones():
     cast, _ = claws.open_claws(closed, [STONE])
     piece = Piece(cast, [STONE], None, None, [], as_set=closed)
     assert piece.shown().metal is closed and piece.metal is cast and piece.shown().shown().metal is closed
+
+
+def test_a_drawn_look_that_differs_away_from_the_stones_is_refused():
+    closed = seats.manifold_to_trimesh(head(bend=True))
+    cast = seats.manifold_to_trimesh(opened(head(bend=True))[0] + box((6, 8), (0, 1), (-4, -3)))
+    try:
+        Piece(cast, [STONE], None, None, [], as_set=closed).shown()
+    except claws.ClawError as error:
+        assert 'away from the stones' in str(error)
+    else:
+        raise AssertionError('a picture of another piece was accepted')
+
+
+def test_a_linked_piece_is_opened_part_by_part():
+    far = head(bend=False).translate([30, 0, 0])
+    linked = model.Piece('tennis', [('a', head(bend=True)), ('b', far)], 180.0, 180.0, [STONE])
+    piece = Piece(seats.manifold_to_trimesh(linked.metal()), [STONE], None, None, [], assembly=linked)
+    out = claws.open_piece(piece)
+    assert not stone_plan._closed_over(seats.trimesh_to_manifold(out.metal), STONE) and out.as_set is piece.metal
+    assert dict(out.assembly.parts)['b'] is far and dict(out.assembly.parts)['a'] is not None
+    assert claws.open_piece(out) is out
 
 
 if __name__ == '__main__':

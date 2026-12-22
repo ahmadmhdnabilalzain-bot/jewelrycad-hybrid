@@ -12,6 +12,8 @@ Debugging: `report` has one row per opened claw (stone, tip length, how far it r
 """
 from __future__ import annotations
 
+from dataclasses import replace
+
 import manifold3d as m3d
 import numpy as np
 import trimesh
@@ -25,6 +27,7 @@ FILING_MM = 0.2             # PR-028: cleanup takes up to this; added to prong t
 REACH_MM, REACH_D = 0.6, 0.25   # a claw over a stone stands at most this far outside its girdle: mm, share of the width
 FIT_MM = 0.02               # the drop path is this much wider than the girdle, per side
 SEEN_MM3 = 1e-4             # as stone_plan._closed_over
+ELSEWHERE_MM3 = 0.05        # boolean noise and dropped crumbs, not a change anyone sees
 
 
 class ClawError(ValueError):
@@ -81,6 +84,23 @@ def _claws_of(local: m3d.Manifold, stone) -> list[tuple[m3d.Manifold, m3d.Manifo
     return out
 
 
+def check_as_set(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones) -> None:
+    """The drawn look may differ from the cast metal only where claws stand: over and just round each stone, above its
+    girdle. Else the judge would see another piece than the file."""
+    if not len(stones):
+        raise ClawError('as_set without stones: there is no claw that could differ')
+    zones = []
+    for stone in stones:
+        d = float(min(stone.dims))
+        near = m3d.CrossSection([_outline(stone).tolist()]).offset(max(REACH_MM, REACH_D * d) + 0.1,
+                                                                   m3d.JoinType.Round, 2.0, 96)
+        zones.append(_prism(near, -0.05, 2 * d).transform(_placement(stone)))
+    a, b = seats.trimesh_to_manifold(as_set), seats.trimesh_to_manifold(metal)
+    outside = ((a - b) + (b - a)) - m3d.Manifold.batch_boolean(zones, m3d.OpType.Add)
+    if outside.volume() > ELSEWHERE_MM3:
+        raise ClawError(f'as_set differs from the cast metal by {outside.volume():.2f} mm3 away from the stones')
+
+
 def open_claws(metal: trimesh.Trimesh, stones) -> tuple[trimesh.Trimesh, list[dict]]:
     """(the metal as cast, one report row per claw raised). Stones with nothing over them change nothing."""
     man = seats.trimesh_to_manifold(metal)
@@ -107,3 +127,24 @@ def open_claws(metal: trimesh.Trimesh, stones) -> tuple[trimesh.Trimesh, list[di
         raise ClawError(f'opening the claws left {len(bodies) - len(crumbs)} bodies where there were {before}')
     cast = union([b for b in bodies if b.volume() >= 0.01])
     return seats.manifold_to_trimesh(cast), report
+
+
+def open_piece(piece):
+    """A bench.piece.Piece drawn closed: the same piece with `metal` as cast and `as_set` as drawn. A linked piece is
+    opened part by part, so the assembly checks see the metal that is delivered."""
+    stones = list(piece.stones)
+    if piece.assembly is None:
+        cast, report = open_claws(piece.metal, stones)
+        return replace(piece, metal=cast, as_set=piece.metal) if report else piece
+    parts, changed = [], False
+    for name, body in piece.assembly.parts:
+        lo, hi = np.array(body.bounding_box()).reshape(2, 3)
+        near = [s for s in stones if np.all(np.asarray(s.position) > lo - max(s.dims))
+                and np.all(np.asarray(s.position) < hi + max(s.dims))]
+        cast, report = open_claws(seats.manifold_to_trimesh(body), near)
+        changed |= bool(report)
+        parts.append((name, seats.trimesh_to_manifold(cast) if report else body))
+    if not changed:
+        return piece
+    assembly = replace(piece.assembly, parts=parts)
+    return replace(piece, metal=seats.manifold_to_trimesh(assembly.metal()), assembly=assembly, as_set=piece.metal)
