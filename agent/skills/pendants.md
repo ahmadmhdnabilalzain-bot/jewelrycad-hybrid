@@ -66,5 +66,9 @@ Mistakes already made:
 - **Hanging:** the loop goes over the centre of mass in depth, or the face nods. Check it with `pendant_hang`.
 - **Clip bail:** body and gate with three knuckles, 0.3 mm free everywhere, a bought pin. Its spring or snap is not cast.
 - **Spikes** are round stones set upside down: table on the metal, point out, held by tall grains.
-- A stone reads as its colour in the working picture when `export.Stone(material=...)` names it.
-- Size: over a million facets do not leave memory for two sign-offs at once. Merge facets at 0.002 mm, run one at a time.
+- Inlaid stones (a nose, a tile) are `Piece.fills`, coloured stones `Stone(material=...)` ([page](colour_and_finish.md)).
+- **Hundreds of coarse grains fail the whole piece.** The detail check looks at the 95th percentile, and grains are most of the
+  curved skin. Turn each pin as one profile: 24 sides, 9 degrees a step over the dome, no seam between pin and dome.
+- Merge facets at 0.0005 mm: at 0.002 mm the skin's facets grew past the printer's 0.1 mm.
+- Size: a piece over a million facets takes its sign-off a quarter of an hour and several GB. Check stones, links and
+  `quality.gate` on their own first.

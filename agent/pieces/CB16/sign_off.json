@@ -1,0 +1,168 @@
+{
+ "standard": {
+  "castable": false,
+  "failing": [
+   "quality gate: escalate (stones: stone 196 (round 2.2 bead) not retained, metal points over the girdle 0 vs bar >= 1 at (0, -10.2, 5.68) mm | stones: stone 198 (round 2.2 bead) not retained, metal points over the girdle 0 vs bar >= 1 at (4.74, -10.2, 3.95) mm | stones: stone 200 (round 2.2 bead) not retained, metal points over the girdle 0 vs bar >= 1 at (7.27, -10.2, -0.42) mm | stones: stone 202 (round 2.2 bead) not retained, metal points over the girdle 0 vs bar >= 1 at (6.39, -10.2, -5.39) mm | +5 more)",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (0.00, -10.20, 5.68): stone 196 (round 2.2×2.2 bead) not retained, metal points over the girdle",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (4.74, -10.20, 3.95): stone 198 (round 2.2×2.2 bead) not retained, metal points over the girdle",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (7.27, -10.20, -0.42): stone 200 (round 2.2×2.2 bead) not retained, metal points over the girdle",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (6.39, -10.20, -5.39): stone 202 (round 2.2×2.2 bead) not retained, metal points over the girdle",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (2.52, -10.20, -8.63): stone 204 (round 2.2×2.2 bead) not retained, metal points over the girdle",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (-2.52, -10.20, -8.63): stone 206 (round 2.2×2.2 bead) not retained, metal points over the girdle",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (-6.39, -10.20, -5.39): stone 208 (round 2.2×2.2 bead) not retained, metal points over the girdle",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (-7.27, -10.20, -0.42): stone 210 (round 2.2×2.2 bead) not retained, metal points over the girdle",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (-4.74, -10.20, 3.95): stone 212 (round 2.2×2.2 bead) not retained, metal points over the girdle"
+  ],
+  "notes": [
+   "casting: thickness: 4 small thin tips/rims (cosmetic); 6 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
+   "casting: flow: 7 masses need their own feeder (0 severe)",
+   "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 79 debris triangles/fragments dropped",
+   "casting: clearance: 2 thin prongs",
+   "stones.count: 226 stones (limit 215 stones; the photo reading, +-43): +11 stones"
+  ],
+  "grams": 21.947,
+  "faces": 1560900,
+  "size_mm": [
+   18.81,
+   39.25,
+   19.89
+  ],
+  "findings": [
+   "hinge pin"
+  ],
+  "remarks": [
+   "Rhodium plate all over after setting.",
+   "The clip has no spring in the casting: fit the catch at the lap by hand and prove it closes before delivery.",
+   "Rivet the hinge pin; keep the drops free of investment and polishing paste."
+  ],
+  "weight": {
+   "cast_g": 21.947,
+   "stones_g": 1.171,
+   "total_g": 23.118,
+   "polished_g": 21.453,
+   "polished_g_range": [
+    21.289,
+    21.618
+   ],
+   "melt_g": [
+    43.894,
+    48.283
+   ]
+  },
+  "files": {
+   "stl": "CB16_piece_18W_v1_mm.stl",
+   "3dm": "CB16.3dm",
+   "pdf": "CB16_spec.pdf",
+   "manifest": "CB16_manifest.json"
+  },
+  "machines": {
+   "printers": {
+    "asiga_max_x27": "yes",
+    "asiga_pro4k": "no",
+    "formlabs_form4": "yes",
+    "formlabs_form3": "no",
+    "dws_xfab": "yes",
+    "solidscape_s300": "yes",
+    "mjp_2500w": "yes",
+    "asiga_max2_62": "no",
+    "b9_core_xl": "no",
+    "flashforge_wj530": "yes"
+   },
+   "casters": {
+    "indutherm_vc500": "no",
+    "schultheiss_vpc100": "no",
+    "topcast_tvc5d": "no",
+    "galloni_g5": "no",
+    "yasui_k2": "no",
+    "italimpianti_fim10": "no",
+    "neutec_j2r": "no",
+    "alexmakina_vacuum": "no",
+    "hasung_vpc": "no",
+    "superbmelt_dm2": "no"
+   }
+  }
+ },
+ "lightweight": {
+  "castable": false,
+  "failing": [
+   "quality gate: escalate (stones: stone 196 (round 2.2 bead) not retained, metal points over the girdle 0 vs bar >= 1 at (0, -10.2, 5.68) mm | stones: stone 198 (round 2.2 bead) not retained, metal points over the girdle 0 vs bar >= 1 at (4.74, -10.2, 3.95) mm | stones: stone 200 (round 2.2 bead) not retained, metal points over the girdle 0 vs bar >= 1 at (7.27, -10.2, -0.42) mm | stones: stone 202 (round 2.2 bead) not retained, metal points over the girdle 0 vs bar >= 1 at (6.39, -10.2, -5.39) mm | +5 more)",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (0.00, -10.20, 5.68): stone 196 (round 2.2×2.2 bead) not retained, metal points over the girdle",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (4.74, -10.20, 3.95): stone 198 (round 2.2×2.2 bead) not retained, metal points over the girdle",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (7.27, -10.20, -0.42): stone 200 (round 2.2×2.2 bead) not retained, metal points over the girdle",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (6.39, -10.20, -5.39): stone 202 (round 2.2×2.2 bead) not retained, metal points over the girdle",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (2.52, -10.20, -8.63): stone 204 (round 2.2×2.2 bead) not retained, metal points over the girdle",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (-2.52, -10.20, -8.63): stone 206 (round 2.2×2.2 bead) not retained, metal points over the girdle",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (-6.39, -10.20, -5.39): stone 208 (round 2.2×2.2 bead) not retained, metal points over the girdle",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (-7.27, -10.20, -0.42): stone 210 (round 2.2×2.2 bead) not retained, metal points over the girdle",
+   "stones.seated: 0 (limit >= 1; cad.quality.STONE) at (-4.74, -10.20, 3.95): stone 212 (round 2.2×2.2 bead) not retained, metal points over the girdle"
+  ],
+  "notes": [
+   "casting: thickness: 5 small thin tips/rims (cosmetic); 10 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
+   "casting: flow: 7 masses need their own feeder (0 severe)",
+   "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 74 debris triangles/fragments dropped",
+   "stones.count: 226 stones (limit 215 stones; the photo reading, +-43): +11 stones"
+  ],
+  "grams": 17.022,
+  "faces": 1570882,
+  "size_mm": [
+   18.81,
+   39.25,
+   19.89
+  ],
+  "findings": [
+   "hinge pin"
+  ],
+  "remarks": [
+   "Rhodium plate all over after setting.",
+   "The clip has no spring in the casting: fit the catch at the lap by hand and prove it closes before delivery.",
+   "Rivet the hinge pin; keep the drops free of investment and polishing paste."
+  ],
+  "weight": {
+   "cast_g": 17.022,
+   "stones_g": 1.171,
+   "total_g": 18.193,
+   "polished_g": 16.639,
+   "polished_g_range": [
+    16.511,
+    16.767
+   ],
+   "melt_g": [
+    34.044,
+    37.448
+   ]
+  },
+  "files": {
+   "stl": "CB16_piece_18W_v1_mm.stl",
+   "3dm": "CB16.3dm",
+   "pdf": "CB16_spec.pdf",
+   "manifest": "CB16_manifest.json"
+  },
+  "machines": {
+   "printers": {
+    "asiga_max_x27": "yes",
+    "asiga_pro4k": "no",
+    "formlabs_form4": "no",
+    "formlabs_form3": "no",
+    "dws_xfab": "yes",
+    "solidscape_s300": "yes",
+    "mjp_2500w": "yes",
+    "asiga_max2_62": "no",
+    "b9_core_xl": "no",
+    "flashforge_wj530": "yes"
+   },
+   "casters": {
+    "indutherm_vc500": "no",
+    "schultheiss_vpc100": "no",
+    "topcast_tvc5d": "no",
+    "galloni_g5": "no",
+    "yasui_k2": "no",
+    "italimpianti_fim10": "no",
+    "neutec_j2r": "no",
+    "alexmakina_vacuum": "no",
+    "hasung_vpc": "no",
+    "superbmelt_dm2": "no"
+   }
+  }
+ },
+ "judged": "not judged: the maker does not judge the piece"
+}
