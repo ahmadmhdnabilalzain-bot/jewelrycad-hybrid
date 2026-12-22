@@ -12,12 +12,12 @@
 
 ## Next
 
-State 2026-12-22 20:22 UTC.
+State 2026-12-22 20:45 UTC.
 
-- Last tally (workshop card, agent/JUDGE.md): round 2, 1 of 3 readers pass. Round 1: 0 of 3. Round 3: no reader yet.
-- Answered in round 3, for the readers to confirm: brow crest, lid crease, upper lid, ball and lower lid each read in the matt view; cheek one plane (0.03 mm rms); pool edge scalloped by petals; straps flat and of changing width; shell domes with flutes; ten broad flowers; rim up to 0.16 mm wider at the lower left, the bottom and under the right hook.
-- Still weak: small flowers and curl petals too regular; lower right green pale; eye a little too clean.
-- Face check (bench.face): lids, mouth, band and jaw found 100 %, 0.02 to 0.17 mm off. The brow proves little: 93 % found, but 85 % by chance, 0.2 mm off.
-- Tried, did not work: relief from the photo's light and dark (hard face); petals by a program as beads; heights set on the photo's highlights (rippled cheek, crumpled eye); a deep eye socket (one black patch in the matt view); round tubes as straps, and fillets laid strap by strap (lumps at the joints); a pool with ripples, on the lock's slope or swelling (grey mirror); ring wire 1.25 mm (0.19 mm clear of the hook, kept 1.10 mm); a back rim that left a 0.14 mm fin in the light version.
-- Numbers: 56 x 51 mm in the museum record, build 51.7 x 55.4 x 8.5 mm; outline overlap 0.989; brow and lids stand 0.08 to 0.17 mm proud; no stones.
-- Next step: three fresh readers on the round 3 pack. If the eye is named again: lower the lower lid under 0.08 mm and let the brow run out at its outer end. If only the weak list is left: vary the curl petals' length and angle by a third, then thin out the small flowers. Keep outline, curls' lines, openings, ring and hang.
+- Last tally (workshop card, agent/JUDGE.md): round 3, 1 of 3 readers pass. Round 2: 1 of 3. Round 1: 0 of 3.
+- Named wrong: only the face (two readings): the eye reads as a large flush almond seen from the front, set out on the cheek; brow weak; a second nose-like bulge; nostril and lips soft; cheek a flat plane; jaw a straight bevel.
+- Named weak: petals narrow, pointed and regular; blossoms crowded and bead-like; hammered relief in the headdress cells mostly lost; green pools with hard jagged borders.
+- Tried, did not work: relief from the photo's light and dark (hard face); petals as beads by a program (pebbles); eye by hand in round 2 (lumps) and as a clean open almond in round 3 (frontal eye); ring wire 1.25 mm (0.19 mm clear only); extending the green pool to the bottom loop (turned grey).
+- Numbers: 56 x 51 mm in the museum record, build 51.7 x 55.4 x 8.5 mm, 36.30 g and 31.90 g; lens about 820 to 860 mm; outline overlap 0.989; no stones.
+- Next step: a small deep-set profile eye close under a heavy knitted brow by the nose bridge; one nose with a cut nostril wing; crisp lips; cheekbone and hollow; round jaw. Compare a zoomed face crop beside the photo in matt light before signing. Then judging.pack, three fresh readers.
+- Running: nothing until round 4 starts.

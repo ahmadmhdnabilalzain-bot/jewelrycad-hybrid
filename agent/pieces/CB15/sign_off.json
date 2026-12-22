@@ -674,7 +674,21 @@
  },
  "judged": {
   "by": "readers with the workshop card (agent/JUDGE.md)",
-  "round_3": "not judged yet",
+  "round_3": {
+   "same_piece": false,
+   "readings_yes": 1,
+   "readings": 3,
+   "wrong": [
+    "face: a flush frontal almond eye, weak brow, second nose bulge, soft nostril and lips, flat cheek (main, two readings)"
+   ],
+   "weak": [
+    "petals narrow and regular",
+    "blossoms crowded and bead-like",
+    "headdress ribs even, hammered relief in the cells mostly lost",
+    "green pools with hard borders",
+    "green touches as separate chips"
+   ]
+  },
   "round_2": {
    "same_piece": false,
    "readings_yes": 1,
