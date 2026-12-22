@@ -196,9 +196,51 @@ def test_the_score_of_the_hard_set_comes_from_the_blocks():
     one_weight = {'CB02': {'castable': True, 'judged': card(True)}}
     with pieces_in({name: {'sign_off.json': json.dumps(data)} for name, data in one_weight.items()}):
         assert finished.hard_set_score()[finished.CASTABLE_ONLY] == ['CB02']
-    one_weight = {'CB02': {'castable': True, 'judged': card(True)}}
-    with pieces_in({name: {'sign_off.json': json.dumps(data)} for name, data in one_weight.items()}):
-        assert finished.hard_set_score()[finished.CASTABLE_ONLY] == ['CB02']
+
+
+def pair(version: str, left: bool, right: bool) -> dict:
+    return {f'{version} left': {'castable': left}, f'{version} right': {'castable': right}}
+
+
+def score_of(signed: dict[str, dict]) -> dict[str, list[str]]:
+    with pieces_in({name: {'sign_off.json': json.dumps(data)} for name, data in signed.items()}):
+        return finished.hard_set_score()
+
+
+def test_a_pair_is_done_only_with_both_sides():
+    judged = {'judged': card(True)}
+    both = judged | pair('standard', True, True)
+    score = score_of({'CB02': both | pair('lightweight', True, True),
+                      'CB03': both | pair('lightweight', True, False),
+                      'CB04': both | {'lightweight left': {'castable': True}, 'lightweight_reason': 'x'},
+                      'CB05': judged | pair('standard', True, False) | pair('lightweight', True, True),
+                      'CB06': judged | {'castable': True, 'standard left': {'castable': True}}})
+    assert score[finished.DONE] == ['CB02']
+    assert score[finished.CASTABLE_ONLY] == ['CB03', 'CB04']
+    assert {'CB05', 'CB06'} <= set(score[finished.NOT_SIGNED])
+    assert finished._both_weights(by_id()['CB18'])                     # the real pair
+
+
+def test_a_broken_side_is_named():
+    try:
+        score_of({'CB02': {'standard left': {'castable': 'yes'}, 'standard right': {'castable': True}}})
+    except ValueError as e:
+        assert 'CB02/sign_off.json: standard left.castable' in str(e)
+    else:
+        raise AssertionError('a castable of "yes" was accepted')
+
+
+def test_the_museum_pieces_are_in_the_table():
+    signed = {'castable': True, 'judged': card(True), 'lightweight_reason': 'no lighter safe option'}
+    files = {name: {'sign_off.json': json.dumps(signed)} for name in ('CB02', 'met1')}
+    files['met2'] = {'build.py': ''}                                   # nothing signed: still part of the set
+    with pieces_in(files):
+        assert finished.museum_score() == {finished.DONE: ['met1'], finished.CASTABLE_ONLY: [],
+                                           finished.NOT_SIGNED: ['met2']}
+        header, done, _, not_signed = finished.score_table().splitlines()
+    assert header.endswith('museum pieces: 2')
+    assert done.split()[:2] == ['done', '2'] and done.endswith('CB02  met1 (museum)')
+    assert not_signed.endswith('met2 (museum)')
 
 
 def test_a_broken_file_is_named():
