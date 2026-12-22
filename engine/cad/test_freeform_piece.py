@@ -67,6 +67,16 @@ def test_stones_are_laid_on_the_head_without_overlap():
     assert min(gaps) >= 1.3 * P.STONE_GAP - 1e-6, gaps
 
 
+def test_a_centre_stone_stands_in_the_middle_of_a_flat_top():
+    """The highest point of a flat table is roughness: a centre stone was set 3.4 mm off, at the table's edge."""
+    body = _ring()
+    rough = body.subdivide_to_size(0.4)
+    rough.vertices = rough.vertices + np.random.default_rng(0).normal(0.0, 0.004, rough.vertices.shape)
+    for piece in (body, rough):
+        (at, _), = P._lay(*P._face_candidates(piece, ring=True), 1, 1.3, [])
+        assert np.hypot(at[0], at[1]) < 0.4, at
+
+
 def test_bead_stones_on_bare_wire_get_prong_heads_and_say_so():
     """Seen on rg168: a bead pin beside a stone laid on openwork falls off the body."""
     wire = trimesh.creation.torus(9.6, 0.4, major_sections=200, minor_sections=24)
