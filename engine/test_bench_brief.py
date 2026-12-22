@@ -189,7 +189,7 @@ def test_rivals_are_printed_with_the_one_that_rules():
 
 def test_a_hostile_reading_is_refused_and_not_crashed_on():
     bomb = 'a: &a [x, x]\nb: *a\n'
-    for text in (bomb, 'kind: !!bool maybe\n', 'kind: !!int ""\n', 'kind: ' + '[' * 5000, 'x' * 200_000):
+    for text in (bomb, 'kind: ' + '1:' * 200 + '1.0\n', 'kind: 0x' + 'f' * 5000, 'kind: !!bool maybe\n', 'kind: !!int ""\n', 'kind: ' + '[' * 5000, 'x' * 200_000):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'reading.yaml'
             path.write_text(text, encoding='utf-8')
@@ -205,6 +205,15 @@ def test_a_hostile_reading_is_refused_and_not_crashed_on():
         except ReadingError:
             continue
         raise AssertionError(f'{field} took a structure')
+
+
+def test_a_size_outside_the_table_is_a_gap_and_an_exam_takes_no_lesson():
+    text = brief.brief(parse(reading_of(size='US 99'), 'x'))
+    assert 'ring size table has no row' in text
+    assert brief.filled(['b.csv#{us}'], Reading('ring', 'w', 'm', 'US 7.25', ())) == []
+    assert brief.filled(['b.csv#{us}'], Reading('ring', 'w', 'm', 'US 7.0', ())) == ['b.csv#7']
+    enamel = load(ROOT / 'agent/examples/readings/pendant_enamel.yaml')
+    assert '[lesson] (' in brief.brief(enamel) and '[lesson] (' not in brief.brief(enamel, without=('job-17',))
 
 
 def test_a_piece_is_held_to_its_reading():

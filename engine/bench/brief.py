@@ -19,7 +19,7 @@ import yaml
 from . import finished, lessons, vocabulary
 from .know import SEALED
 from .reading import BRIEF_MAP, OUTSIDE, Element, Reading, ReadingError, load
-from .refs import Line, follow, rank
+from .refs import BrokenRef, Line, follow, rank
 
 LONGEST = 400                               # characters of one quoted line
 SIMILAR = 3                                 # finished pieces shown
@@ -33,18 +33,28 @@ def brief_map() -> dict:
 
 
 KARAT = re.compile(r'\b(14|18|21|22)\s*(?:k|kt|ct|carat|karat)\b', re.IGNORECASE)
-US_SIZE = re.compile(r'\bUS\s*(\d+(?:\.5)?)\b', re.IGNORECASE)
+US_SIZE = re.compile(r'\bUS\s*(\d+(?:\.\d+)?)\b', re.IGNORECASE)
 DEFAULT_KARAT = '18'                        # engine_defaults default_metal
 SOFT_KARATS = ('21', '22')
 NEEDED = {'ring': ('shank', 'weight'), 'bracelet': ('weight',), 'necklace': (), 'pendant': (), 'earring': (),
           'brooch': ()}                     # what a family's brief says it lacks when no row is for this kind
 
 
+def _table_size(us: str) -> str | None:
+    """The size as the table writes it (7.0 is 7); None when the table has no row for it."""
+    size = f'{float(us):g}' if len(us) < 8 else us
+    try:
+        follow(f'knowledge/reference/ring_sizes_us.csv#{size}')
+    except BrokenRef:
+        return None
+    return size
+
+
 def filled(refs: list[str], reading: Reading) -> list[str]:
     """Pointers with the order's own karat and US size put in; a pointer whose value the order does not give is dropped."""
     karat = KARAT.search(reading.metal)
     us = US_SIZE.search(reading.size)
-    values = {'{karat}': karat.group(1) if karat else DEFAULT_KARAT, '{us}': us.group(1) if us else None}
+    values = {'{karat}': karat.group(1) if karat else DEFAULT_KARAT, '{us}': _table_size(us.group(1)) if us else None}
     out = []
     for ref in refs:
         for name, value in values.items():
@@ -110,6 +120,12 @@ def _term(page: Page, term) -> None:
 
 # ---- the sections ------------------------------------------------------------------------------------------------
 
+def _size_gap(page: Page, reading: Reading) -> None:
+    us = US_SIZE.search(reading.size)
+    if reading.family == 'ring' and us and not _table_size(us.group(1)):
+        page.gaps.append(f'size {reading.size!r}: the ring size table has no row for it')
+
+
 def _kind(page: Page, reading: Reading, book: dict) -> None:
     page.head(f'## This kind: {reading.kind}')
     if reading.kind in vocabulary.kinds():
@@ -126,6 +142,7 @@ def _kind(page: Page, reading: Reading, book: dict) -> None:
         elif key in NEEDED.get(reading.family, ()):
             page.gaps.append(f'kind {reading.kind!r}: no {label.lower()} row is for this kind; rows of other kinds '
                              'are not its standard')
+    _size_gap(page, reading)
     _own_weights(page, reading)
     page.refs('Floors for every piece', book['everything']['floors'])
     karat = KARAT.search(reading.metal)
@@ -217,23 +234,24 @@ def _similar(page: Page, reading: Reading, without: tuple[str, ...]) -> None:
         page.add(f'  read: agent/pieces/{piece.id}/')
 
 
-def _taught_by_closed(pieces: tuple[str, ...], without: tuple[str, ...]) -> bool:
-    """A lesson from a sealed design, or from a piece left out of this brief, would give that piece away."""
-    hidden = {w.lower() for w in without}
-    return any(SEALED.search(p) or p.lower() in hidden for p in pieces)
+def _lessons_of(reading: Reading, without: tuple[str, ...]) -> list:
+    """The pool's lessons on these elements. None in an exam (`without`): a job's lesson is filed under the job's name,
+    not the design's, so no filter could tell which of them the hidden piece taught."""
+    if without:
+        return []
+    found = {x.where: x for name in sorted(_names(reading) | {reading.kind}) for x in lessons.for_element(name)}
+    return [x for x in found.values() if not any(SEALED.search(p) for p in x.pieces)]
 
 
 def _wrong(page: Page, reading: Reading, book: dict, without: tuple[str, ...]) -> None:
     page.head('## What goes wrong')
-    seen: dict = {}
-    for name in sorted(_names(reading) | {reading.kind}):
-        for lesson in lessons.for_element(name):
-            if not _taught_by_closed(lesson.pieces, without):
-                seen[lesson.where] = lesson
-    for lesson in seen.values():
+    found = _lessons_of(reading, without)
+    for lesson in found:
         page.quote([Line(f'({lesson.status}; {lesson.element}) {lesson.what} Cure: {lesson.cure} '
                          f'Proof: {lesson.proof}', lesson.where, 'lesson')])
-    if not seen:
+    if without:
+        page.gaps.append('lessons of earlier jobs are not quoted while a piece is left out (an exam)')
+    elif not found:
         page.gaps.append('no lesson of an earlier job belongs to these elements yet')
     page.refs('On every piece', book['everything']['usually_wrong'])
 
