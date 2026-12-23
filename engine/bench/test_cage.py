@@ -7,6 +7,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import manifold3d as m3d
 import numpy as np
 from PIL import Image, ImageDraw
 from skimage.measure import find_contours
@@ -168,6 +169,15 @@ def test_an_unreachable_trace_is_refused_in_words():
     wild = np.array([[800 + 40 * x, 600 - 40 * 9 * (x % 2)] for x in range(-8, 8)], float)   # a saw blade of 9 mm
     said = raises('not converged', G.fit, head(), [G.View(FRONT, outline=wild)])
     assert 'mm' in said and 'photo 1 at px (' in said, 'where to look is not said'
+
+
+def test_the_pages_example_runs():
+    page = (Path(__file__).resolve().parents[2] / 'agent/skills/cage.md').read_text(encoding='utf-8')
+    code = page.split('```python\n')[1].split('```')[0]
+    seen: dict = {}
+    exec(compile(code, 'agent/skills/cage.md', 'exec'), seen)
+    assert seen['metal'].status() == m3d.Error.NoError and seen['metal'].volume() > 0
+    assert max(e.after_rms for e in seen['report'].parts.values()) < .3
 
 
 def main():

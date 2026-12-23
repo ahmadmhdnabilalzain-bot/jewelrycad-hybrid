@@ -1,3 +1,7 @@
+"""How cameras.json was found (run once, kept as the record): the old build's two cameras, scaled and shifted until the old
+build's silhouette lies on its own render in agent/pieces/met446732/sheet.jpg. Needs, in the folder it is run from,
+small.stl: the old build's metal simplified to about 40k faces. Writes cams.json there. The paths are this repository's
+in a cloud session; edit them elsewhere."""
 import sys, json, numpy as np, trimesh
 from PIL import Image, ImageDraw
 from scipy.optimize import minimize
