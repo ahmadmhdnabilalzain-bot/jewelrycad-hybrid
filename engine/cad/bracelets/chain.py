@@ -214,7 +214,7 @@ def set_stones(link: Link, links: list, gems: tuple, karat: int) -> list:
         metal, stone = seat.placed(b, (bb[0] + bb[3]) / 2, side * link.half_width,
                                    link.wire / 2 - SEAT_SINK - b.bottom)
         links[i] = links[i] + metal
-        gap = min(links[i].min_gap(links[j], 1.0) for j in (i - 1, i + 1))
+        gap = min(check.gap_under(links[i], links[j], check.MIN_GAP) for j in (i - 1, i + 1))
         if gap < check.MIN_GAP:
             raise BraceletError(f"chain: the {gem.length} x {gem.width} {gem.shape} basket on link {i} leaves "
                                 f"{gap:.3f} mm to its neighbour (needs {check.MIN_GAP})")
