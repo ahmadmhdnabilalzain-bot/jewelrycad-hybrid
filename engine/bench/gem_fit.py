@@ -7,8 +7,8 @@ the gem; a pave seat bears on its cone, whose radius there says which gem it was
 reads as a gap. Limits: round gems only, and only where a seat is seen (a wall round the girdle, a pave cone, or the
 cone of a claw stone's cup as the library places it): others are NOT checked, and `unchecked` counts those. A gem too BIG is
 cad.quality's clash and sinking. 3 % small is told from 0.5 mm up (bezel, claw, cup) and 0.9 mm up (pave); under
-that it is inside the seat's own slack. Tilt (5 degrees) needs a seat round at four depths; a stone 0.1 mm high or deep is
-told only against two or more others of its size and setting. A single stone's height is not checked.
+that it is inside the seat's own slack. Tilt (5 degrees) needs a seat round at four depths; a stone's height is read only against the
+record of the seat cut for it (seats.tag_seat): without one it is an open line, though a group still names its odd one.
 """
 from __future__ import annotations
 
@@ -132,12 +132,12 @@ def _rings(metal, stones) -> list[list[tuple[float, np.ndarray, float] | None]]:
     return out
 
 
-def _seating(metal, rounds) -> tuple[list[str], set[int], set[int]]:
-    """Gems tilted against their seat's own axis, and gems of one size and setting that sit unlike the others; then the
-    stones whose height and whose tilt could be read."""
+def _seating(metal, rounds) -> tuple[list[str], set[int]]:
+    """Gems tilted against their seat's own axis, and gems of one size and setting that sit unlike the others (a second
+    look: only a seat record says how high a gem belongs); then the stones whose tilt could be read."""
     stones = [s for _, s in rounds]
     rings = _rings(metal, stones)
-    out, high, tilt = [], set(), set()
+    out, tilt = [], set()
     for (k, s), mine in zip(rounds, rings):
         at = [r for r in mine if r]
         if len(at) >= 4 and at[-1][0] - at[0][0] >= .08 * s.size_mm[0]:
@@ -155,14 +155,13 @@ def _seating(metal, rounds) -> tuple[list[str], set[int], set[int]]:
             here = [(n, rings[i][j][2]) for n, i in enumerate(members) if rings[i][j]]
             if len(here) >= 3:                           # two cannot say which of them is out
                 middle = np.median([r for _, r in here])
-                high.update(rounds[members[n]][0] for n, _ in here)
                 for n, r in here:
                     off[n] = max(off[n], abs(r - middle))
         for n in np.flatnonzero(off > ALIKE_MM):
             k, s = rounds[members[n]]
             out.append(f'stone {k} (round {s.size_mm[0]:g} mm) sits higher or lower than the others of its size: its seat '
                        f'reads {off[n]:.3f} mm off theirs')
-    return out, high, tilt
+    return out, tilt
 
 
 def _on_metal(surface: trimesh.Trimesh, points: np.ndarray) -> float:
@@ -265,14 +264,14 @@ def check(metal, stones, as_set=None) -> tuple[list[str], list[str]]:
         surface, metal = metal, seats.trimesh_to_manifold(metal)
     cuts = surface.metadata.get('seats') or (as_set.metadata.get('seats', ()) if as_set is not None else ())
     record = _recorded(surface, stones, cuts)
-    seating, high, tilt = _seating(metal, [(k, s) for k, s in enumerate(stones) if s.shape == 'round'])
+    seating, tilt = _seating(metal, [(k, s) for k, s in enumerate(stones) if s.shape == 'round'])
     read = _read(metal, stones)
     faults = seating + [f'stone {k} (round {s.size_mm[0]:g} mm) is too small for its seat: the seat stands {gap:.3f} mm '
                         f'off it, {most:.3f} is allowed' for k, s, gap, most in read if gap is not None and gap > most]
     small = {k for k, _, gap, most in read if gap is not None and gap > most}
     faults += [line for k, (faulty, _) in record.items() for line in faulty if not (k in small and 'another size' in line)]
     sized = {k for k, _, gap, _ in read if gap is not None} | set(record)
-    high, tilt = high | set(record), tilt | set(record)
+    high, tilt = set(record), tilt | set(record)
     unread: dict[tuple, list[int]] = {}
     for k, s in enumerate(stones):
         missing = tuple(what for what, done in (('size', sized), ('height', high), ('tilt', tilt)) if k not in done)

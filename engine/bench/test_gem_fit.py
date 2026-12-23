@@ -209,6 +209,22 @@ def test_claws_opened_for_casting_keep_the_record_of_the_closed_mesh():
     assert gem_fit.check(cast, [_as_export(stone)], closed) == ([], [])
 
 
+def test_a_pave_field_names_the_small_the_large_and_the_unrecorded_stone():
+    seats_at = [_pave(1.5, (x, 11.0)) for x in (0.0, 5.0, 10.0, 15.0, 20.0)]
+    metal = m3d.Manifold.batch_boolean([m for m, _ in seats_at], m3d.OpType.Add)
+    stones = [s for _, s in seats_at]
+    assert gem_fit.check(metal, stones) == ([], [])
+    by_hand = m3d.Manifold.cylinder(1.6, .2, .75, 96, True).translate((25.0, 11.0, -.6))      # no library cutter
+    plate = m3d.Manifold.cube((4.5, 4.5, 1.5), True).translate((25.0, 11.0, -.73))
+    metal += plate - by_hand
+    drawn = [_shrunk(stones[0], .97), _shrunk(stones[1], 1.03), *stones[2:],
+             export.Stone('round', (1.5,), (25.0, 11.0, 0.0), (0, 0, 1), 'pave')]
+    found, still_open = gem_fit.check(metal, drawn)
+    assert any(line.startswith('stone 0 ') for line in found) and any(line.startswith('stone 1 ') for line in found), found
+    assert not any(line.startswith(('stone 2 ', 'stone 3 ', 'stone 4 ')) for line in found), found
+    assert len(still_open) == 1 and still_open[0].startswith('open: stone 5 ') and 'height' in still_open[0], still_open
+
+
 def _as_export(stone):
     from cad import quality
     return quality._export_stone(stone)
