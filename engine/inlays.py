@@ -1474,7 +1474,7 @@ def groove_cell(mesh: trimesh.Trimesh, ip: InlayPlan, rule: dict, px_per_mm: flo
     cutter = _place(_prism(cs, floor, hi), c, x, y, n)
     fill = _place(_prism(cs, floor, level), c, x, y, n)
     probe_uv = ictr + (iax[0] + width / 2) * idir[:, 0]
-    info = {"material": ip.region.material or "enamel", "depth": depth, "wall": rule["wall"],
+    info = {"material": ip.region.material or "enamel", "colour": ip.region.colour, "depth": depth, "wall": rule["wall"],
             "area_mm2": float(ring.area), "origin": c + floor * n, "normal": n,
             "probe": c + probe_uv[0] * x + probe_uv[1] * y + level * n, "keys": 0, "groove": True,
             "width_mm": round(width, 3), "edge_share": round(float(keep.sum()) / GROOVE_RAYS, 3),
@@ -1627,15 +1627,16 @@ def build(mesh: trimesh.Trimesh, plan: Plan, karat: int = 18) -> Result:
     inlays, by_mat = [], {}
     cells: dict[int, list] = {}
     for k, cid, mat, fill, area, depth, wall in fills:  # the flat pieces of one cell → one fill solid
-        cells.setdefault(cid, []).append((mat, fill, area, depth, wall))
+        cells.setdefault(cid, []).append((mat, fill, area, depth, wall, plan.inlays[k].region.colour))
     for cid, parts in sorted(cells.items()):
-        mat, _, _, depth, wall = parts[0]
+        mat, _, _, depth, wall, colour = parts[0]
         area = sum(p[2] for p in parts)
         fill = m3d.Manifold.batch_boolean([p[1] for p in parts], m3d.OpType.Add)
         solid = seats.manifold_to_trimesh(fill ^ metal)
         if solid.volume <= 1e-4:
             continue
-        inlays.append((f"{mat} cell {len(inlays) + 1}", solid, {"material": mat, "area_mm2": round(area, 3),
+        inlays.append((f"{mat} cell {len(inlays) + 1}", solid, {"material": mat, "colour": colour,
+                                                      "area_mm2": round(area, 3),
                                                       "volume_mm3": round(float(solid.volume), 4),
                                                       "depth": depth, "wall": wall}))
         b = by_mat.setdefault(mat, {"cells": 0, "area_mm2": 0.0, "volume_mm3": 0.0, "depth": depth, "wall": wall})
