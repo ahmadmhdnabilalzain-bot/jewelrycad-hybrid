@@ -10,7 +10,7 @@ of points, manifold3d: cad.contour) and returned as `cad.types.Part`s with their
                   shared claws, on a halo plate under the centre's basket.
 - `cluster_head`  packed stones of any cuts (W2's 10 ovals) held by SHARED claws where two girdles meet and single
                   claws on the outer edge, over one gallery plate.
-- `pave_field`    hex-packed melee on a flat or cylindrical plate with real seats (cone + through-hole) and
+- `pave_field`    hex-packed melee on a flat plate with real seats (cone + through-hole) and
                   four shared beads per stone.
 
 Every stone sits in a real seat: a cutter of the stone's own girdle outline (grown by the setter's fit), the
@@ -745,12 +745,21 @@ def pave_seat(d: float) -> tuple[float, dict]:
                         max(0.02, HEAD_RULES["pave_cone_depth"] * d - HEAD_RULES["rim_below_surface"]))}
 
 
-def pave_field(width: float, length: float, stone_d: float, radius: float | None = None, plate: float | None = None,
+def _pave_room(name: str, what: str, have: float, d: float) -> None:
+    """A pavé stone needs half a bead of metal each side of it: less cannot be set."""
+    need = d + seats.bead_diameter(d)
+    if have < need - 1e-6:
+        raise PlanGap(f"{name}: {what} {have:.2f} mm, a {d:g} mm stone and its beads need {need:.2f}")
+
+
+def pave_field(width: float, length: float, stone_d: float, plate: float | None = None,
                karat: int = 18, material: str = "diamond", name: str = "pave") -> Part:
     """A pavé plate width × length (along x) with hex-packed melee: each stone in a real seat (cone + hole), four
-    shared beads per stone at the triangle centres of the lattice, a rim of `edge` along the borders. radius: a
-    cylindrical plate bent around the finger axis (Y of the ring frame → here x is the arc length); None = flat."""
+    shared beads per stone at the triangle centres of the lattice, a rim of `edge` along the borders. A curved
+    field on a band is `pave_band`."""
     d = float(seats.snap_stone(stone_d))
+    _pave_room(name, "width", width, d)
+    _pave_room(name, "length", length, d)
     plate = plate or max(HEAD_RULES["plate"], seats.RULES["pave_plate"] + 0.2)
     pitch = seats.pave_pitch(d)
     bd = seats.bead_diameter(d)
@@ -796,12 +805,9 @@ def pave_field(width: float, length: float, stone_d: float, radius: float | None
     body = body.edges("|Z").fillet(min(0.3, width / 4)).faces(">Z").edges().fillet(0.1)
     beads = [_bead(st, bd, zs + retainer_top(d, zt - zs, bd), -plate / 2) for st in sites]
     body = K.union([_tessellated(body), *beads])
-    part = Part(name, "setting", body, stones, cutters=cutters,
+    return Part(name, "setting", body, stones, cutters=cutters,
                 meta={"kind": "pave", "stone_d": d, "stones": len(stones), "beads": len(beads),
                       "pitch": round(pitch, 3), "bead_d": round(bd, 3)})
-    if radius:
-        part.meta["bend_radius"] = radius  # bending onto the band is done by cad.assembly / shanks (track C)
-    return part
 
 
 def _frame_on_band(theta: float, r: float, y: float) -> np.ndarray:
@@ -830,6 +836,8 @@ def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, ston
     rows = max(1, int((width - 2 * edge - d) // (pitch * math.sqrt(3) / 2)) + 1)
     full = arc_deg >= 359.9
     arc_len = math.radians(arc_deg) * r_out
+    _pave_room(name, "width", width, d)
+    _pave_room(name, f"an arc of {arc_deg:g} deg is", arc_len, d)
     per = max(1, int(arc_len // pitch) if full else int((arc_len - 2 * edge - d) // pitch) + 1)
     if full:
         pitch_s = arc_len / per  # close the ring evenly

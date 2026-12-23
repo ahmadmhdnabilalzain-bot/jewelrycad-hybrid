@@ -11,7 +11,7 @@ from pathlib import Path  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cad import heads as H, quality as Q  # noqa: E402
-from cad.types import Assembly  # noqa: E402
+from cad.types import Assembly, PlanGap  # noqa: E402
 
 SPECK_MM3 = 0.05  # a union's slivers are not bodies (plan.SPECK_MM3)
 
@@ -35,6 +35,34 @@ def test_single_row_strips():
         finished(part)
     for width, length, d in ((10.0, 1.8, 0.9), (24.0, 4.0, 3.0)):  # one stone to a row: collinear across the width
         finished(H.pave_field(width, length, d))
+
+
+def refused(build, what):
+    try:
+        build()
+    except PlanGap as err:
+        assert what in str(err), str(err)
+    else:
+        raise AssertionError(f"built instead of a PlanGap about {what}")
+
+
+def test_sizes_that_cannot_be_made():
+    """CC-09: a stone the plate or band cannot hold, or an arc under one stone, is refused by name and number."""
+    refused(lambda: H.pave_field(1.0, 1.0, 1.5), "width 1.00 mm")
+    refused(lambda: H.pave_field(4.0, 1.2, 1.0), "length 1.20 mm")
+    refused(lambda: H.pave_band(17.3, 1.8, 1.0, 90, 2.0), "width 1.00 mm")
+    for arc in (0, 3):
+        refused(lambda: H.pave_band(17.3, 1.8, 3.0, arc, 1.2), "arc of")
+    finished(H.pave_field(1.5, 1.5, 1.0))  # the least plate of a 1.0 stone
+
+
+def test_no_flat_plate_for_a_curved_one():
+    """CC-09: radius only ever reached meta; asking for it now fails instead of handing over a flat plate."""
+    try:
+        H.pave_field(8.0, 8.0, 1.2, radius=9)
+    except TypeError:
+        return
+    raise AssertionError("radius accepted")
 
 
 def main():
