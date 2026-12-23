@@ -19,6 +19,9 @@ nothing: take the nearest one and adjust its landmarks.
   the head's frame) each landmark was then bent. A large number in one place is a wrong click or the wrong side; a click
   more than a third of the head away is refused and named.
 - `near` fixes how far from the lens the head is: the one thing a photo cannot say. Check the side view.
+- **Then trace the head's outline and let the number judge** (the clicks land on their pixels whatever the proportions):
+  `fit_photo.head_miss(rig, fit_photo.outline(cam, HEAD_PX), strict=True)` raises with the region and the mm when the
+  outline is further out than 0.08 of the head's length. Then click more landmarks there, or the head is another animal.
 - The panther also takes traced lines: `lines={'slit': [...], 'lid': [...], 'bag': [...], 'crest': [...]}` (px).
 
 ## Without a photo of the head

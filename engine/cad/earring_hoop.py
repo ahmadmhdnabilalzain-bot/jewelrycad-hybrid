@@ -17,6 +17,7 @@ import manifold3d as m3d
 import numpy as np
 
 import findings as F
+import joints.base as J
 import seats
 from cad.earring_item import Item, Made, one_body, seated
 from cad import earring_fit as FIT
@@ -26,7 +27,7 @@ PIN_D = 0.6          # own choice: hinge pin of a huggie; findings.hinge_knuckle
 PIN_WALL = 0.45      # own choice: knuckle wall
 KNUCKLES = 3         # FCW-073: at least three
 WIRE_D = 0.8         # the hinged post: drawn wire (findings ear_post 0.80), never cast (CVB-09)
-SNAP_MM = 0.1        # the catch neck is this much narrower than the wire
+SNAP_MM = J.MIN_ENGAGE  # the catch neck is this much narrower than the wire: finishing widens it by J.FINISH_LOSS
 CATCH_WALL = 0.5     # metal round the catch pocket
 GAP_DEG = 70.0       # own choice: opening of a hoop
 CUFF_GAP_DEG = 100.0 # own choice: opening of an ear cuff, to slide over the rim
@@ -119,12 +120,12 @@ def _catch(at: np.ndarray, u: np.ndarray, width: float) -> tuple[m3d.Manifold, m
     block = m3d.Manifold.cylinder(float(width), r, r, 48, True).translate([float(v) for v in at])
     reach = 2 * r
     pocket = _rod(at - u * reach, at + u * reach, WIRE_D + 0.02)
-    inward = -at / np.linalg.norm(at)
-    side = np.cross(u, inward)
+    side = np.cross(u, -at)
     side /= np.linalg.norm(side)
+    inward = np.cross(side, u)  # square to u: a skewed frame narrows the neck
     neck = m3d.Manifold.cube([2 * reach, r + 0.2, WIRE_D - SNAP_MM], False).translate(
         [-reach, 0.0, -(WIRE_D - SNAP_MM) / 2])
-    neck = neck.transform(np.column_stack([u, inward, np.cross(u, inward), at]).tolist())
+    neck = neck.transform(np.column_stack([u, inward, side, at]).tolist())
     return block, pocket + neck
 
 

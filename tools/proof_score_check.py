@@ -187,7 +187,11 @@ def check(spec: dict) -> dict:
                 raise Refused('no standard/ folder with the STL')
             reason = str(record.get('lightweight_reason') or '').strip()
             result['lightweight_reason'] = reason
-            if not reason:
+            grams = result.get('standard', {}).get('grams')
+            heavy = bench_exam.missing_weight(grams, None) if grams is not None else None
+            if heavy:
+                result['problems'].append(heavy)
+            elif not reason:
                 result['problems'].append('no lightweight version and no reason why none is safe')
             elif (standard_metal is not None and result['standard']['castable']
                   and lighter_exists(piece, standard_metal, out / 'signed' / 'recheck', spec['photo'])):
