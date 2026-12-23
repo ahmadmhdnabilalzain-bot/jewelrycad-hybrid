@@ -84,11 +84,15 @@ def read_stones(stones) -> list:
             for i, s in enumerate(stones)]
 
 
-def _ripple(metal, order: Order) -> tuple[list[str], list[str]]:
+def _ripple(metal, order: Order, elements=None) -> tuple[list[str], list[str]]:
     """(failing, notes) of the faces declared plain: a ripple there shows in the reflection."""
     if order.kind != 'ring':
         return [], []
     if order.plain_arc_deg is None:
+        named = [e.get('name', '') if isinstance(e, dict) else getattr(e, 'name', '') for e in elements or ()]
+        if 'shank.plain' in named:
+            return ['ripple: the reading names a plain band: give Order.plain_arc_deg, the arc each side of the bottom '
+                    'that is plain and polished'], []
         return [], ['no face was declared plain (Order.plain_arc_deg): ripple not measured']
     worst = ripple.measure(metal, order.plain_arc_deg)
     if worst is None:
@@ -405,7 +409,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += crowded
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
-    rippled, unmeasured = _ripple(sent, order)
+    rippled, unmeasured = _ripple(sent, order, elements)
     failing += rippled
     failing += sheet_problems(files['pdf'], sent, stones, order)
     # seal is named only for a seal order: a bench.words that cannot read one raises, rather than read it as plain text

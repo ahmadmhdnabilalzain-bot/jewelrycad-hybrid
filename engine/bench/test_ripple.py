@@ -59,6 +59,15 @@ def test_the_sign_off_stops_a_rippled_plain_band_and_says_when_none_was_declared
         assert any('ripple not measured' in line for line in unsaid['notes']), unsaid['notes']
 
 
+def test_a_band_the_reading_calls_plain_must_declare_its_arc():
+    """A note guards nothing: where the reading names a plain band, saying no arc is an open line at sign-off."""
+    plain = [{'name': 'shank.plain', 'technique': 'plain'}]
+    with tempfile.TemporaryDirectory() as out:
+        unsaid = checklist.sign_off(_waved(0.05), [], checklist.Order('ring', inner_diameter_mm=17.25), out,
+                                    photo_stones=[], elements=plain)
+        assert not unsaid['castable'] and any('plain_arc_deg' in line for line in unsaid['failing']), unsaid['failing']
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
