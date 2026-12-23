@@ -20,6 +20,8 @@ Everything is a distance field in mm (metal is negative). Exact parts (finger ho
 """
 from __future__ import annotations
 
+import sys
+
 from dataclasses import dataclass
 from functools import cached_property
 from itertools import combinations
@@ -27,6 +29,7 @@ from itertools import combinations
 import numpy as np
 import trimesh
 
+from . import side_by_side
 from .wires import MAX_CELLS, one_body, skin
 
 FAR = 9.0                    # mm: "no metal near" in a field
@@ -302,8 +305,14 @@ def field(work, lo, shape, step: float) -> np.ndarray:
     near = corners[np.abs(middle) <= far]
     _job = (work, np.asarray(lo, float), shape, step)
     with multiprocessing.get_context('fork').Pool(WORKERS) as pool:
-        for c, d in zip(near, pool.imap(_fill, near, chunksize=32)):
-            out[tuple(slice(a, a + n) for a, n in zip(c, d.shape))] = d
+        try:
+            filled = pool.map_async(_fill, near, chunksize=32).get(side_by_side.LIMIT_S)
+        except multiprocessing.TimeoutError:          # a forked worker stuck on a library thread's lock (side_by_side)
+            print(f'forms: the workers gave no grid in {side_by_side.LIMIT_S:g} s: they are killed and it is filled '
+                  f'in this process', file=sys.stderr, flush=True)
+            filled = None
+    for c, d in zip(near, filled if filled is not None else map(_fill, near)):
+        out[tuple(slice(a, a + n) for a, n in zip(c, d.shape))] = d
     _job = ()
     return out
 

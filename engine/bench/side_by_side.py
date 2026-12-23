@@ -13,10 +13,15 @@ The pipe carries pickle: it is private to this process and its own fork, nothing
 
 A branch gets a copy of the caller's memory: what it changes there is lost, so it must RETURN what it found (picklable)
 or write it to disk. Its exception is raised by `result`, with its own type. Leaving the `with` kills an unread branch.
+
+A fork copies one thread. A lock that another thread held (the geometry libraries keep pools of native threads) stays
+shut in the child, which then hangs; spawn is no way out, as a branch is a closure over live meshes. So `result` waits
+LIMIT_S at most, then kills the child, says so on stderr (the child dumps where it stood) and runs the function here.
 """
 from __future__ import annotations
 
 import ctypes
+import faulthandler
 import multiprocessing
 import os
 import pickle
@@ -26,6 +31,7 @@ import traceback
 from pathlib import Path
 
 LIMIT_ENV = 'SIGN_OFF_GB'
+LIMIT_S = 600.0                          # the longest wait for a branch's answer; the slowest sampling takes minutes
 _claimed: dict[int, float] = {}          # pid -> gb of the branches still running
 _free_before = 0.0                       # free memory when the first of them started
 
@@ -49,6 +55,7 @@ def _child(fn, send, parent: int):
     ctypes.CDLL(None).prctl(1, signal.SIGKILL)        # PR_SET_PDEATHSIG: a killed caller leaves no orphan
     if os.getppid() != parent:
         os._exit(1)
+    faulthandler.dump_traceback_later(LIMIT_S, file=2)          # where a stuck child stood, for the log
     try:
         send.send_bytes(pickle.dumps((True, fn())))
     except BaseException as error:  # noqa: BLE001 - every failure crosses to the caller, by its own type
@@ -86,6 +93,12 @@ class Branch:
         if self._process is None:
             return self._fn()
         try:
+            if not self._receive.poll(LIMIT_S):
+                self._process.kill()
+                self._process.join()
+                print(f'side_by_side: {self.name} gave no answer in {LIMIT_S:g} s: its process was killed and it runs '
+                      f'in this one (a fork can deadlock on a library thread\'s lock)', file=sys.stderr, flush=True)
+                return self._fn()
             ok, value = pickle.loads(self._receive.recv_bytes())
         except EOFError:
             self._process.join()
