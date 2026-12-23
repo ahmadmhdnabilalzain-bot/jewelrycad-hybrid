@@ -248,9 +248,18 @@
   "by": "by hand, not the product's judge"
  },
  "rechecked": {
-  "on": "fca4d8e",
-  "version": "standard",
+  "on": "7a50d88",
+  "versions": [
+   "standard",
+   "lightweight"
+  ],
   "castable": true,
+  "grams_each": {
+   "standard left": 14.91,
+   "standard right": 14.91,
+   "lightweight left": 13.4,
+   "lightweight right": 13.4
+  },
   "printers_yes": [
    "solidscape_s300",
    "mjp_2500w",
