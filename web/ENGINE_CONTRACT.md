@@ -36,7 +36,7 @@ Every request below needs `Authorization: Bearer $ENGINE_CALLBACK_SECRET`; witho
   "saved_files": [{"name", "size", "sha256", "url"}],  // its work.zip and engine.log
   "records": {"tripo/ledger.json": "…"},               // everything this stage has paid for so far, path → text
   "params": {
-    "piece_type": "ring",                // ring | bracelet | bangle | necklace | pendant | earrings | anklet, or auto. Not auto:
+    "piece_type": "ring",                // ring | bracelet | bangle | necklace | pendant | earrings, or auto. Not auto:
                                          //   the customer said it, so the reader is told
     "size": {"kind": "ring", "system": "EU", "value": "56", "inner_diameter_mm": 17.83, "us_size": 7.75},
                                          // or {"kind": "length", "value": 18, "unit": "cm", "length_mm": 180} (bracelet:
