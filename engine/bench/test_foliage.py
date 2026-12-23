@@ -120,6 +120,21 @@ def test_flutes_are_cut_beside_the_midrib():
     assert abs(hits(leaf, 6, 0.6)[0] - valley - 0.25) < 0.03
 
 
+def test_the_face_is_hollowed_between_the_midrib_and_the_edge():
+    plain = dict(cup_mm=-.4, ridge_mm=0, tilt_mm=(0, 0), arch_mm=0, lip_mm=0)
+    at = lambda **more: np.array([hits(build([LEAF], F.Style(**plain, **more)), 6, y)[0] for y in (0.0, 1.4, 2.6)])
+    flat, dished = at(), at(hollow_mm=.25)
+    assert abs(flat[0] - dished[0]) < 0.01 and abs(flat[1] - dished[1] - 0.25) < 0.02, (flat, dished)
+    assert flat[0] - flat[2] > 0.25, flat                                     # the thickness falls to the edge
+
+
+def test_the_midrib_dies_out_at_the_tip():
+    s = F.Style(cup_mm=0, ridge_mm=.3, fade=.4, tilt_mm=(0, 0), arch_mm=0, lip_mm=0)
+    leaf = build([LEAF], s)
+    ridge = [hits(leaf, x, 0)[0] - hits(leaf, x, 0.45)[0] for x in (4.0, 9.6, 11.4)]
+    assert abs(ridge[0] - 0.3) < 0.03 and 0.05 < ridge[1] < 0.25 and ridge[2] < 0.06, ridge
+
+
 def test_an_s_scroll_from_a_line_and_widths():
     t = np.linspace(0, 1, 9)
     line = px(*zip(16 * t, 3 * np.sin(2 * np.pi * t)))

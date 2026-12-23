@@ -513,7 +513,7 @@ def _closed(design: Design, core: Core, tags: list, run: float, target: float, n
     return Piece(design.kind, parts, size, target, [s for u in core.units for s in u.stones],
                  [*core.hardware, *((e.ring_name, e.ring) for e in fits)],
                  [*core.links, (parts[0][0], fits[0].ring_name), (parts[-1][0], fits[1].ring_name)],
-                 [*core.bought, *ends.bought(karat)], notes=notes)
+                 [*core.bought, *ends.bought(karat, design.findings)], notes=notes)
 
 
 # --- layouts -------------------------------------------------------------------------------------------------------
@@ -615,12 +615,9 @@ def _charms(design: Design, run: float) -> tuple[Core, list]:
 
 
 def _notes(design: Design, core: Core, how: str) -> list[str]:
-    """What was assumed, and a clasp other than the one read (reading.py lists the rest in Design.unbuilt)."""
+    """What was assumed (reading.py lists what is not built in Design.unbuilt)."""
     lo, hi = (f([u.span(1)[i] for u in core.units]) for i, f in enumerate((min, max)))
     out = [f"closed length: {how}", f"{len(core.units)} cast stations, {hi - lo:.1f} mm wide"]
-    other = sorted(f for f in design.findings if f.startswith("clasp.") and f != "clasp.lobster")
-    if other:
-        out.append(f"read {', '.join(other)}: closed with a lobster clasp instead")
     return out
 
 
