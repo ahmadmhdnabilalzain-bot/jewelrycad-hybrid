@@ -41,7 +41,7 @@ decisions:
     grade: C
     basis: caster pages read as excerpts (casting_rules cast.hollow.escape); wall limits are engine/castability.py
     agrees: []
-    supersedes: [cast.hollow.core_bridge]
+    supersedes: [cast.hollow.core_bridge, CD-024, CD-025, CD-027, CD-028, file.shell.formlabs, vs.hollow_shell, vs.hollow_link_vents, vs.solid_figurative]
 
   cast_apart_and_locate:
     question: Which parts are cast separately, and how do they find their place?
@@ -84,3 +84,43 @@ decisions:
     basis: our finished pieces' two weights (HANDOVER) and computed band weights; no code holds it
     agrees: []
     supersedes: []
+
+  engraving_and_text:
+    question: How fine can engraving, raised detail and lettering be?
+    when: text, an engraved pattern or small relief
+    page: 'agent/skills/surface.md'
+    answer: "Stroke 0.3 to 0.5 mm, recess 0.15 to 0.5 deep, raised detail 0.1 to 0.5 high; finer is lost in casting and polishing. ask the caster, and print a test if it is a name"
+    grade: C
+    basis: printer and bureau guides read as excerpts; the spread is theirs
+    agrees: []
+    supersedes: [CD-040, CD-042, CD-043, file.detail.sculpteo, file.detail.imaterialise, resin.form4.engraved, resin.form4.embossed, resin.form4l.engraved]
+
+  printed_pattern_minimums:
+    question: What are the smallest wall, claw and hole a printed resin pattern or a casting bureau takes?
+    when: the file goes to a printer or bureau we have not used
+    page: 'agent/skills/machines.md'
+    answer: "Structural wall 0.5 to 0.8 mm (ring band 0.8 to 1.0), claw or prong 0.45 to 0.7, printed hole 0.5 or more; the designers cast filigree at 0.25 (thinnest wire and wall), so ask the caster before going under these and check the printer with bench.machines"
+    grade: C
+    basis: bureau and resin guides read as excerpts; they disagree, so a range
+    agrees: []
+    supersedes: [CD-029, CD-030, CD-031, CD-033, CD-034, CD-035, PV-064, file.wall.imaterialise.gold, file.wall.imaterialise.silver, file.wall.shapeways.gold, file.wall.shapeways.silver, file.wall.sculpteo, file.wall.cooksongold, file.wall.formlabs_test, resin.design.min_wall, resin.design.min_prong, resin.design.filigree_wire, resin.form2.wall_generic, resin.facfox.cw_walls, resin.form4.hole]
+
+  sprues_and_supports:
+    question: Do I draw sprues and print supports in the file?
+    when: before the file is handed over
+    page: 'agent/skills/assembly.md'
+    answer: "No: the file is the piece; the caster sprues and the printer supports it. Say where not to touch: supports on the back or inside, never a polished face or a seat. If a sprue is asked for: 12.7 mm or longer, 2.5 to 3 mm across, into the heaviest section; ask the caster"
+    grade: C
+    basis: caster and resin guides read as excerpts
+    agrees: []
+    supersedes: [cast.sprue.min_length, CD-010, resin.supports.touch_form3, resin.supports.touch_min]
+
+  clasp_tongue_and_end_ring:
+    question: How thick is a box clasp tongue, and what wire for the end jump ring of a chain?
+    when: a box clasp is made, or a chain is closed with a clasp
+    page: 'agent/skills/findings.md'
+    answer: "Tongue: wrought sheet 0.4 to 0.7 mm (small to usual). End ring wire at most 0.4 on a 1.1 cable chain and 0.8 on a 1.5 one. Prefer the bought finding; ask the caster or maker"
+    grade: C
+    basis: findings suppliers, read as excerpts
+    agrees: []
+    supersedes: [FCW-028, FCW-044, FCW-067, FCW-068]

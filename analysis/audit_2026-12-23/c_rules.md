@@ -1,10 +1,10 @@
 # Grade C figures in mm that can decide a build (made by tools/list_c_rules.py)
 
 Rows in mm: A 86, B 193, C 1000. Grades: knowledge/source_grades.yaml.
-Shown to the builder, after the rows that knowledge/decisions/ replaces: A 85, B 193, C 923.
+Shown to the builder, after the rows that knowledge/decisions/ replaces: A 85, B 193, C 879.
 Each is to be replaced by an A or B source, or written as a range with "ask the caster" or "measure".
 
-## fails or breaks: bench_setting (31)
+## fails or breaks: bench_setting (17)
 
 - BZ-004 bezel_total_depth_min: 4.0 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:5)
 - BZ-007 bezel_wall_thickness_min: 0.45 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:8)
@@ -12,20 +12,7 @@ Each is to be replaced by an A or B source, or written as a range with "ask the 
 - BZ-036 pinpoint_channel_wall_min: 0.4 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:36)
 - BZ-038 channel_table_to_wall_top_offset: 0 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:38)
 - BZ-041 channel_min_stone_size: 1.5 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:41)
-- CD-010 sprue_dia_dental_ref: 2.75 (knowledge/expert/bench_setting/rules_casting_design.csv:11)
-- CD-024 resin_shell_threshold_thickness: 3.5 (knowledge/expert/bench_setting/rules_casting_design.csv:25)
-- CD-025 resin_hollow_shell_wall: 0.7 (knowledge/expert/bench_setting/rules_casting_design.csv:26)
-- CD-027 truecast_wall_range: 2.75 (knowledge/expert/bench_setting/rules_casting_design.csv:28)
-- CD-028 thick_section_threshold: 1.2 (knowledge/expert/bench_setting/rules_casting_design.csv:29)
-- CD-029 min_structural_wall: 0.8 (knowledge/expert/bench_setting/rules_casting_design.csv:30)
-- CD-030 min_element_thickness: 0.5 (knowledge/expert/bench_setting/rules_casting_design.csv:31)
-- CD-031 min_element_depth: 0.6 (knowledge/expert/bench_setting/rules_casting_design.csv:32)
-- CD-033 min_prong_dia: 0.45 (knowledge/expert/bench_setting/rules_casting_design.csv:33)
-- CD-034 min_claw_thickness: 0.5 (knowledge/expert/bench_setting/rules_casting_design.csv:34)
-- CD-035 min_wall_resin: 0.5 (knowledge/expert/bench_setting/rules_casting_design.csv:35)
 - CD-037 min_opening: 0.45 (knowledge/expert/bench_setting/rules_casting_design.csv:37)
-- CD-042 min_text_stroke: 0.3 (knowledge/expert/bench_setting/rules_casting_design.csv:42)
-- CD-043 min_detail_gold: 0.35 (knowledge/expert/bench_setting/rules_casting_design.csv:43)
 - CD-044 min_element_overlap: 0.15 (knowledge/expert/bench_setting/rules_casting_design.csv:44)
 - CD-046 min_gallery_rail_gap: 0.4 (knowledge/expert/bench_setting/rules_casting_design.csv:45)
 - CD-048 min_shank_thickness: 1.2 (knowledge/expert/bench_setting/rules_casting_design.csv:46)
@@ -34,7 +21,6 @@ Each is to be replaced by an A or B source, or written as a range with "ask the 
 - PV-002 bright_cut_side_allowance_min: 0.5 (knowledge/expert/bench_setting/rules_pave_bead.csv:3)
 - PV-019 bead_diameter_min_cad: 0.4 (knowledge/expert/bench_setting/rules_pave_bead.csv:15)
 - PV-048 bright_cut_floor_vs_girdle: 0 (knowledge/expert/bench_setting/rules_pave_bead.csv:38)
-- PV-064 printed_hole_min: 0.5 (knowledge/expert/bench_setting/rules_pave_bead.csv:50)
 - PR-023 culet_to_finger_rail_min: 0.5 (knowledge/expert/bench_setting/rules_prong_head.csv:23)
 - PR-042 head_od_minus_stone_dia: 1.2 (knowledge/expert/bench_setting/rules_prong_head.csv:38)
 
@@ -102,39 +88,14 @@ Each is to be replaced by an A or B source, or written as a range with "ask the 
 - printer.phrozen_mini8ks.build Build volume: 165 x 72 x 170 (knowledge/expert/gold_production/printers.csv:109)
 - printer.table.dws_029mkiii_hr.wall Smallest wall: 0.1 (knowledge/expert/gold_production/printers.csv:196)
 
-## fails or breaks: metals_casting (29)
+## fails or breaks: metals_casting (4)
 
-- cast.sprue.min_length Minimum sprue length: 12.7 (knowledge/expert/metals_casting/casting_rules.csv:11)
 - cast.finish.cleanup_prong Cleanup allowance on prongs: 0.1 (knowledge/expert/metals_casting/casting_rules.csv:53)
 - file.bbox.shapeways Min / max bounding box, lost wax (Au, Pt, Ag): min 2.4x2.4x0.6; max 89x89x100 (knowledge/expert/metals_casting/factory_files.csv:24)
-- file.wall.imaterialise.gold Min wall, gold (ring band): 0.8 (1.0 ring band) (knowledge/expert/metals_casting/factory_files.csv:26)
-- file.wall.imaterialise.silver Min wall, silver gloss / high gloss: 0.6 / 0.8 (knowledge/expert/metals_casting/factory_files.csv:27)
-- file.wall.shapeways.gold Min wall, gold (supported & unsupported): 0.8 (knowledge/expert/metals_casting/factory_files.csv:28)
-- file.wall.shapeways.silver Min wall, silver natural / polished: 0.6 / 0.8 (knowledge/expert/metals_casting/factory_files.csv:29)
-- file.wall.sculpteo Min wall / stemmed elements, silver: 0.8 / 1.0 (2 for rigidity) (knowledge/expert/metals_casting/factory_files.csv:30)
-- file.wall.cooksongold Min wall external / claws & bezels: 0.8 / 0.5 (knowledge/expert/metals_casting/factory_files.csv:31)
-- file.detail.sculpteo Min detail / clearance, silver: detail 0.4 (emboss 0.5); clearance 0.3 (knowledge/expert/metals_casting/factory_files.csv:32)
-- file.detail.imaterialise Min detail size, gold/silver: 0.35 (knowledge/expert/metals_casting/factory_files.csv:33)
-- file.shell.formlabs Shell parts thicker than 3 mm; hollow wall 0.7 mm + drain holes: 3 / 0.7 (knowledge/expert/metals_casting/factory_files.csv:39)
-- file.wall.formlabs_test Formlabs cast test: 0.3 mm walls failed, 0.75 mm good: 0.3 fail / 0.75 ok (knowledge/expert/metals_casting/factory_files.csv:40)
-- resin.design.min_wall Minimum wall thickness for structural/stone-setting walls: 0.5 (knowledge/expert/metals_casting/resin_printing.csv:31)
-- resin.design.min_prong Minimum prong diameter: 0.5 (knowledge/expert/metals_casting/resin_printing.csv:32)
 - resin.design.prong_25stone Prong diameter used for 2.5 mm side stones: 0.7 (knowledge/expert/metals_casting/resin_printing.csv:33)
 - resin.design.bezel Bezel wall thickness (0.3 prints but hard to cast): 0.4 (knowledge/expert/metals_casting/resin_printing.csv:34)
-- resin.design.filigree_wire Minimum wire diameter for filigree/mesh: 0.3 (knowledge/expert/metals_casting/resin_printing.csv:35)
-- resin.form4.engraved Minimum engraved (recessed) detail depth/width: 0.15 (knowledge/expert/metals_casting/resin_printing.csv:37)
-- resin.form4.embossed Minimum embossed (raised) detail height/width: 0.1 (knowledge/expert/metals_casting/resin_printing.csv:38)
-- resin.form4.hole Minimum hole diameter: 0.5 (knowledge/expert/metals_casting/resin_printing.csv:39)
-- resin.form4l.engraved Minimum engraved detail: 0.2 (knowledge/expert/metals_casting/resin_printing.csv:40)
-- resin.form2.wall_generic Min supported / unsupported wall (generic, Clear resin): 0.4 (knowledge/expert/metals_casting/resin_printing.csv:41)
-- resin.facfox.cw_walls Min supported / unsupported wall (Castable Wax): 0.15 (knowledge/expert/metals_casting/resin_printing.csv:42)
-- resin.supports.touch_form3 Default minimum touchpoint (smaller for Castable Wax): 0.35 (knowledge/expert/metals_casting/resin_printing.csv:47)
-- resin.supports.touch_min Minimum allowed touchpoint in PreForm 2.19+: 0.10 (knowledge/expert/metals_casting/resin_printing.csv:48)
-- vs.hollow_shell Hollow shell wall + drain holes (resin/bureau): 0.7 wall + drain holes (Formlabs, shell parts > 3 mm); escape holes 1 x 4 mm or 2 x 2 mm (Shapeways) (knowledge/expert/metals_casting/vs_designer_files.csv:7)
-- vs.hollow_link_vents Vent / escape hole size for hollow parts: 2.0 each (two holes) or 4.0 (one); 2.5 drain hole for printed cavities (knowledge/expert/metals_casting/vs_designer_files.csv:8)
-- vs.solid_figurative Thick solid sections in castable resin: hollow sections thicker than 4 mm (Castable Wax); shell parts > 3 mm (knowledge/expert/metals_casting/vs_designer_files.csv:10)
 
-## fails or breaks: sizing_findings (19)
+## fails or breaks: sizing_findings (16)
 
 - hook_dia_rio wire_diameter: 0.76 (knowledge/expert/sizing_findings/earring_findings.csv:54)
 - lobe_thickness earlobe_thickness: 2.5..3.6 (knowledge/expert/sizing_findings/earring_findings.csv:69)
@@ -142,9 +103,6 @@ Each is to be replaced by an A or B source, or written as a range with "ask the 
 - FCW-007 bs_sheet_18ga_thickness: 1.02 (knowledge/expert/sizing_findings/findings.csv:8)
 - FCW-008 bs_sheet_22ga_thickness: 0.643 (knowledge/expert/sizing_findings/findings.csv:9)
 - FCW-027 end_link_jump_ring_max_wire_1.5mm_cable: 0.81 (knowledge/expert/sizing_findings/findings.csv:28)
-- FCW-028 end_link_jump_ring_max_wire_1.12mm_cable: 0.4 (knowledge/expert/sizing_findings/findings.csv:29)
-- FCW-067 box_clasp_tongue_thickness_small: 0.4 (knowledge/expert/sizing_findings/findings.csv:68)
-- FCW-068 box_clasp_tongue_thickness_std: 0.7 (knowledge/expert/sizing_findings/findings.csv:69)
 - FCW-110 pin_stem_gauge: 0.6..1.5 (knowledge/expert/sizing_findings/findings.csv:111)
 - bangle_gauge_range Bangle gauge inner diameter range: 54.0..76.2 (knowledge/expert/sizing_findings/other_sizes.csv:23)
 - bangle_oval_missoma_xss_minor Hinged oval bangle inner dims XS/S: 42 (knowledge/expert/sizing_findings/other_sizes.csv:24)
@@ -657,13 +615,12 @@ Each is to be replaced by an A or B source, or written as a range with "ask the 
 - ST-117 calibrated_tolerance_diameter_precise: 0.05 (knowledge/expert/stone_types/rules.csv:203)
 - ST-122 melee_sieve_band_width: 0.10 (knowledge/expert/stone_types/rules.csv:208)
 
-## stone lost: bench_setting (12)
+## stone lost: bench_setting (11)
 
 - BZ-014 bezel_height_above_stone_edge_max: 1.0 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:14)
 - BZ-037 stone_spacing_girdle_to_girdle: 0.15 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:37)
 - BZ-039 channel_seat_depth_per_side: 0.125 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:39)
 - BZ-040 channel_seat_top_below_surface: 0.5 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:40)
-- CD-040 max_recessed_text_depth: 0.5 (knowledge/expert/bench_setting/rules_casting_design.csv:40)
 - PV-017 bead_spacing: 0.01 (knowledge/expert/bench_setting/rules_pave_bead.csv:13)
 - PV-041 beading_tool_rio_base: 0.25 (knowledge/expert/bench_setting/rules_pave_bead.csv:31)
 - PV-042 beading_tool_step: 0.05 (knowledge/expert/bench_setting/rules_pave_bead.csv:32)
@@ -698,9 +655,8 @@ Each is to be replaced by an A or B source, or written as a range with "ask the 
 
 - ffr.stuller.customer_stone_tol Customer-stone tolerance vs CAD stone: 0.1 (knowledge/expert/gold_production/factory_file_requirements.csv:6)
 
-## stone lost: sizing_findings (2)
+## stone lost: sizing_findings (1)
 
-- FCW-044 bead_chain_end_ring_OD: 2.3 (knowledge/expert/sizing_findings/findings.csv:45)
 - FCW-091 link_pitch_over_stone: 0.4..0.45 (knowledge/expert/sizing_findings/findings.csv:92)
 
 ## stone lost: stone_types (1)
