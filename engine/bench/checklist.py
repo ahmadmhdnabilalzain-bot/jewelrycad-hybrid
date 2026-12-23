@@ -21,6 +21,7 @@ import castability
 import export
 import factory_notes
 import final_check
+import seats
 import weight
 from bench import claws, finish, machines, stone_gap, stone_plan, swivel
 from bench.camera import Camera
@@ -151,15 +152,21 @@ def expected(order: Order, reading, grams: float | None = None,
 PLAY_REACH_MM = 3.0      # no joint of a jewellery chain pulls out further
 
 
-def straight_length(assembly) -> float | None:
+def straight_length(assembly, sent: trimesh.Trimesh | None = None) -> float | None:
     """A chain cast laid straight along X (cad.bracelets.chain): pulled taut, as a jeweller measures it, it is its span
-    end to end, plus the play of every joint between the cast links, plus the bought clasp. None: not such a run."""
+    end to end, plus the play of every joint between the cast links, plus the bought clasp. None: not such a run.
+    sent: the written STL, whose bodies are then the links measured; the assembly gives only the bought end fittings."""
     bodies = [m for _, m in (*assembly.parts, *assembly.hardware)]
     box = np.array([m.bounding_box() for m in bodies])
     mid = (box[:, :3] + box[:, 3:]) / 2
     if np.ptp(mid[:, 1:], axis=0).max() > 0.05 * np.ptp(mid[:, 0]):
         return None
-    links = sorted((m for _, m in assembly.parts), key=lambda m: m.bounding_box()[0])
+    cast = [m for _, m in assembly.parts]
+    overhang = 0.0                  # how far the bought end fittings reach past the cast links
+    if sent is not None:
+        overhang = float(np.ptp(box[:, [0, 3]]) - np.ptp(np.array([m.bounding_box() for m in cast])[:, [0, 3]]))
+        cast = [seats.trimesh_to_manifold(b) for b in sent.split(only_watertight=False)]
+    links = sorted(cast, key=lambda m: m.bounding_box()[0])
     plays: dict = {}
     for a, b in zip(links, links[1:]):
         key = bracelet_check.shape_key(a, b)
@@ -169,17 +176,19 @@ def straight_length(assembly) -> float | None:
             except BraceletError:       # two links that overlap or do not hold each other: no length can be read
                 return None
     clasp = ends.LOBSTER_MM if any('clasp' in b['item'] for b in assembly.bought) else 0.0
-    return float(box[:, 3].max() - box[:, 0].min()
+    ends_of = np.array([m.bounding_box() for m in (links if sent is not None else
+                                                   [m for _, m in (*assembly.parts, *assembly.hardware)])])
+    return float(ends_of[:, 3].max() - ends_of[:, 0].min() + overhang
                  + sum(plays[bracelet_check.shape_key(a, b)] for a, b in zip(links, links[1:])) + clasp)
 
 
-def loop_length(assembly) -> float | None:
+def loop_length(assembly, sent: trimesh.Trimesh | None = None) -> float | None:
     """Around the closed loop an assembly's cast and bought bodies make: an ellipse through their middles, seen flat.
     None: they make no loop (fewer than 8 bodies, or a gap of a quarter turn), so nothing shows the length."""
     bodies = [m for _, m in (*assembly.parts, *assembly.hardware)] if assembly is not None else []
     if len(bodies) < 8:
         return None
-    if (straight := straight_length(assembly)) is not None:
+    if (straight := straight_length(assembly, sent)) is not None:
         return straight
     mid = np.array([np.reshape(m.bounding_box(), (2, 3)).mean(0) for m in bodies])
     mid -= mid.mean(0)
@@ -216,7 +225,7 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
     files = export.deliver(out_dir, metal, list(stones), meta, findings=list(findings), inlays=finish.fill_table(fills))
     grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
     # None stones: the gate says they were not counted, and fails
-    exp = expected(order, photo_stones, grams, loop_length(assembly))
+    exp = expected(order, photo_stones, grams, loop_length(assembly, trimesh.load(files['stl'])))
     # the quote checked is the one the manifest and spec sheet state, not one reckoned here from the same file
     stated = json.loads(Path(files['manifest']).read_text(encoding='utf-8'))['metal']
     exp = replace(exp, grams=stated['weights_g'][order.metal])
