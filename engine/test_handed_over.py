@@ -7,6 +7,7 @@ that a test can afford them. It needs Blender and Node 22.6 or newer.
 
     PYTHONPATH=engine uv run python engine/test_handed_over.py
 """
+import functools
 import hashlib
 import io
 import json
@@ -28,9 +29,11 @@ import field_report as FR
 import handed_over as H
 import render as R
 import saved_work
+import jeweller.loop as L
 from jeweller.form import Forms
 from jeweller.handover import Handover
 from jeweller.loop import ORDER_FIELDS
+from jeweller.model import Meter
 from jeweller.workshop import Workshop
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -312,6 +315,93 @@ def test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root: Path)
     print('ok test_a_form_bought_for_a_design_is_booked_and_never_bought_again')
 
 
+class Scripted:
+    """Stands where the model stands: each turn is the next list of tool calls, a dollar apiece; None is a lost machine."""
+    name, until = 'scripted', None
+
+    def __init__(self, *turns):
+        self.turns, self.meter, self.seen = list(turns), Meter((0, 0, 0)), []
+
+    def say(self, messages, system, tools=(), schema=None, max_tokens=0):
+        self.seen.append(len(messages))
+        calls = self.turns.pop(0)
+        if calls is None:
+            raise RuntimeError('the machine is lost')
+        self.meter.dollars += 1
+        return {'content': [{'type': 'tool_use', 'id': f'c{len(messages)}_{i}', 'name': name, 'input': given}
+                            for i, (name, given) in enumerate(calls)], 'stop_reason': 'tool_use', 'usage': {}}
+
+
+def build_run(root: Path, name: str, model, **saved) -> tuple[LoopbackApp, dict]:
+    server = LoopbackApp()
+    saved_zip = saved.pop('zip', None)
+    if saved_zip:
+        saved['saved_files'] = [{'name': 'work.zip', 'sha256': hashlib.sha256(saved_zip).hexdigest(), 'url': f'{server.url}/saved'}]
+        server.public['saved'] = saved_zip
+    run = server.offer('build', photo(root / 'cut.png').read_bytes(), PARAMS, **saved)
+    os.environ.update(ENGINE_APP_URL=server.url, ENGINE_CALLBACK_SECRET=server.secret, ENGINE_AGENT_BUILD='on')
+    work = root / name
+    work.mkdir()
+    out = C.run_stage(C.App(run, work=work), work, model=model)
+    os.environ.pop('ENGINE_AGENT_BUILD')
+    return server, out
+
+
+def test_a_mistyped_setting_is_not_taken_for_off():
+    os.environ['ENGINE_AGENT_BUILD'] = 'yes'
+    try:
+        C.agent_build_on()
+    except ValueError:
+        print('ok test_a_mistyped_setting_is_not_taken_for_off')
+    else:
+        raise AssertionError('a mistyped setting chose a builder')
+    finally:
+        os.environ.pop('ENGINE_AGENT_BUILD')
+
+
+def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: Path):
+    bought = []
+
+    def buy(picture, name, folder):
+        bought.append(name)
+        (folder / f'{name}.task.json').write_text(json.dumps({'task_id': 't-1'}))
+        sys.modules['tripo_generate'].keep_records()                 # what tripo_generate does before it sends
+        assert f'tripo/forms/{name}.task.json' in server_booked(), 'bought before it was booked'
+        shutil.copy(ROOT / 'engine/test_handed_over.py', folder / f'{name}.glb')
+
+    servers = []
+    server_booked = lambda: servers[-1].booked[-1]
+    real, offer, workshop, judge = L.Forms, LoopbackApp.offer, L.Workshop, L.judge
+    L.judge = lambda *a: VERDICT
+
+    def offered(self, *a, **k):
+        servers.append(self)
+        return offer(self, *a, **k)
+
+    L.Forms, LoopbackApp.offer = functools.partial(Forms, buy=buy), offered
+    # as the fixture below: the worked example this build reads lies outside what the sandbox shows an agent
+    L.Workshop = lambda folder, hide, sandbox, **k: workshop(folder, hide, False, **k)
+    try:
+        write = [('write', {'path': 'build.py', 'text': BUILD.format(example=str(RG230 / 'build.py'))}),
+                 ('write', {'path': 'reading.yaml', 'text': READING}),
+                 ('form', {'picture': 'photo.png', 'path': 'form.glb'})]
+        first, out = build_run(root, 'first', Scripted(write, None))
+        assert out['report']['status'] == 'finalizing', (out, first.finished)
+        assert len(bought) == 1 and first.booked, bought
+        again = Scripted([('form', {'picture': 'photo.png', 'path': 'form.glb'}),
+                          ('write', {'path': 'lessons.yaml', 'text': '[]'}),
+                          ('hand_over', {'notes': 'the worked example'})])
+        second, out = build_run(root, 'second', again, records=first.booked[-1], zip=first.files['work.zip'])
+    finally:
+        L.Forms, LoopbackApp.offer, L.Workshop, L.judge = real, offer, workshop, judge
+    assert out['report']['status'] == 'done', (out, (root / 'second/engine.log').read_text()[-3000:])
+    assert len(bought) == 1, bought
+    assert again.seen[0] > 1, 'the first turn was paid for again'
+    result = json.loads((root / 'second/build/agent/result.json').read_text())
+    assert result['turns'] == 2 and result['dollars'] >= 2, result   # one bill, the lost run's turn in it
+    print('ok test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice')
+
+
 if __name__ == '__main__':
     R.PRESETS['final'] = R.PRESETS['final'] | {'size': 512, 'samples': 8}
     with tempfile.TemporaryDirectory() as d:
@@ -319,6 +409,8 @@ if __name__ == '__main__':
         test_the_order_goes_in_as_the_customer_left_it(root)
         test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer(root)
         test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root)
+        test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root)
+        test_a_mistyped_setting_is_not_taken_for_off()
         job = handed_over(root)
         test_a_handed_over_folder_is_a_delivery_the_app_sells(job, root)
         test_a_folder_that_is_not_what_was_signed_off_is_refused(job, root)

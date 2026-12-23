@@ -19,6 +19,7 @@ from pathlib import Path
 
 FOLDER = {'build': 'build', 'variations': 'variations'}  # stage -> its part of the run's work folder
 PAID = {'build': 'tripo', 'variations': '.'}  # the paid part of that: good for any order of the design, see below
+AGENT = 'agent'  # the jeweller agent's job folder: a lost run goes on from it, for the same order only
 ACCEPTED = 'accepted'  # the build's last delivered piece (handed_over.py): a change round starts from it, so it is kept
 RECORDS = ('*.started.json', '*.task.json', 'ledger.json', 'credits.json')
 ORDER_FILE = 'order.json'
@@ -47,7 +48,7 @@ def archive(stage: str, work: Path, paid_only: bool) -> tuple[Path | None, int]:
     """The stage's folder as <work>/work.zip -> (the file, or None when there is nothing, bytes left out for its size).
     The smallest files go in first: a mesh that finds no room is fetched again by its task id."""
     root = folder(stage, work)
-    parts = [root / PAID[stage], root / ACCEPTED] if paid_only else [root]
+    parts = [root / PAID[stage], root / ACCEPTED, root / AGENT] if paid_only else [root]
     files = sorted({p for part in parts for p in part.rglob('*') if p.is_file()})
     if not files:
         return None, 0
