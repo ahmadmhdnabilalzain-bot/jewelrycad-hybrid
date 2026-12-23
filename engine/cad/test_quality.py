@@ -106,9 +106,12 @@ def test_retention_is_counted_round_the_stone():
     marquise = H.claw_head("marquise", 8.0, 4.0, 4)
     tips = without_claws(marquise, lambda x, y: abs(y) < 0.5)
     assert tips["pass"], tips["problems"]
+    # a heart's point and cleft alone leave the stone free to rock about the line between them: no setter does that
     heart = H.claw_head("heart", 7.0, 7.0, 6)
     ends = without_claws(heart, lambda x, y: abs(y) < 0.5)
-    assert ends["pass"], ends["problems"]
+    assert any("not retained" in p for p in ends["problems"]), ends["problems"]
+    three = without_claws(heart, lambda x, y: (x > 3 and abs(y) < 0.5) or (x < -3 and abs(y) > 2.5))  # point and lobes
+    assert three["pass"], three["problems"]
 
 
 def test_an_open_side_near_half_a_turn_is_refused():
@@ -121,6 +124,29 @@ def test_an_open_side_near_half_a_turn_is_refused():
     rep = without_claws(six, lambda x, y: (x, y) in kept)
     assert 150 < rep["rows"][0]["hold_gap_deg"] < 180, rep["rows"][0]["hold_gap_deg"]
     assert any("not retained" in p for p in rep["problems"]), rep["problems"]
+
+
+def _arc_of(shape, L, W, at):
+    """bare_arc_deg for a stone flat at the origin, held by a small patch of metal over each point of `at`."""
+    import export
+    st = export.Stone(shape, (L, W), (0.0, 0.0, 0.0), (0.0, 0.0, 1.0))
+    body = export.gem_mesh(st)
+    x, y, d = Q.export_frame(st)
+    patch = [(i, j) for i in (-0.05, 0.0, 0.05) for j in (-0.05, 0.0, 0.05)]
+    pts = np.array([(u + i) * x + (v + j) * y + 0.6 * Q.GIRDLE * W * d for u, v in at for i, j in patch])
+    return Q.bare_arc_deg(body, st, pts)
+
+
+def test_a_long_stone_is_judged_by_its_outline_not_by_angles():
+    """An angle seen from the centre is right for a round stone, not a long one: a 4:1 baguette with a claw on each
+    corner has over 150 deg open along each long side and is held."""
+    u, v = 3.7, 0.8  # just inside the corners of an 8 x 2
+    limit = Q.STONE["hold_gap_deg"]
+    assert _arc_of("baguette", 8.0, 2.0, [(u, v), (-u, v), (-u, -v), (u, -v)]) <= limit
+    assert _arc_of("baguette", 8.0, 2.0, [(u, v), (-u, v)]) > limit, "two corners on one side"
+    assert _arc_of("baguette", 8.0, 2.0, [(u, v), (-u, -v)]) > limit, "two opposite corners: it rocks about them"
+    ends = [(s * u, k * v) for s in (1, -1) for k in (-1, -0.5, 0, 0.5, 1)]
+    assert _arc_of("baguette", 8.0, 2.0, ends) <= limit, "both ends in bars"
 
 
 def test_beads_on_one_side_hold_nothing():
@@ -354,6 +380,7 @@ def main():
     test_metal_inside_many_stones()
     test_retention_is_counted_round_the_stone()
     test_an_open_side_near_half_a_turn_is_refused()
+    test_a_long_stone_is_judged_by_its_outline_not_by_angles()
     test_beads_on_one_side_hold_nothing()
     g = good()
     d = defects()

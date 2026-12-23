@@ -961,7 +961,7 @@ def _assigned(options: tuple, laid: _Seats, taken: np.ndarray, short: np.ndarray
     """The beads round the short stones chosen again, exactly (bead_choice); every other bead stands. None: some stone
     there still cannot be held, with the second result saying which."""
     p, n, size, big, at, turn, holds = options
-    wanted = short
+    wanted = stuck = short
     for widen in range(3):  # the short stones' own beads first, then their neighbours' too, then the whole field
         freed = taken[(holds[taken] & wanted[at[taken]]).any(1)]
         fixed = np.setdiff1d(taken, freed)

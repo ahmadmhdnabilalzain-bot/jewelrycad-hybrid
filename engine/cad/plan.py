@@ -1570,10 +1570,14 @@ def _close_sides(placed: list[StonePlacement], beads: list, standing: list = ())
         return set(np.flatnonzero(np.linalg.norm(P - at, axis=1)
                                   < D / 2 + seats.bead_diameter(dm) / 2 - BEAD_BITE_MM + 0.01))
 
-    for s, q, d in zip(placed, P, D):
-        if s.shape == "round":
-            beads = _close_side(s, q, float(d), beads, lambda b: not _in_a_stone(b, tree, D) and all(
-                np.linalg.norm(b[0] - a) > BEAD_SHARE_MM for a in standing), holds)
+    for _ in range(3):  # moving a shared bead in can reopen the neighbour that was closed before it
+        was = beads
+        for s, q, d in zip(placed, P, D):
+            if s.shape == "round":
+                beads = _close_side(s, q, float(d), beads, lambda b: not _in_a_stone(b, tree, D) and all(
+                    np.linalg.norm(b[0] - a) > BEAD_SHARE_MM for a in standing), holds)
+        if len(beads) == len(was) and all(x is y for x, y in zip(beads, was)):
+            break
     return beads
 
 

@@ -747,8 +747,8 @@ def halo_gallery(halo: Part, room: float, collet: float, frame_d: float, name: s
 
 
 def _close_round(centres, beads, reach: float, bead_d: float, within=None, most_deg: float = 180.0) -> list:
-    """`beads` and one more for every stone whose beads all stand to one side of it (a gap over `most_deg`), in the
-    middle of that side at `reach` from its centre, or as near as `within` (half-extents of the plate) lets it."""
+    """`beads` and one more for every stone whose beads all stand to one side of it (a gap over `most_deg`) or are
+    only two, in the middle of its widest side at `reach` from its centre, or as near as `within` (half-extents of the plate) lets it."""
     out = list(beads)
     for c in np.asarray(centres, float):
         for _ in range(3):  # one bead a pass: an end stone can be bare on both sides after the first
@@ -757,7 +757,7 @@ def _close_round(centres, beads, reach: float, bead_d: float, within=None, most_
             gaps = [(b - a, a) for a, b in zip(turns, turns[1:] + [turns[0] + 2 * math.pi])] if turns else []
             if not turns:
                 new = [c + reach * np.array([math.cos(t), math.sin(t)]) for t in np.arange(4) * math.pi / 2 + math.pi / 4]
-            elif max(gaps)[0] > math.radians(most_deg) + 1e-6:
+            elif len(turns) < 3 or max(gaps)[0] > math.radians(most_deg) + 1e-6:
                 t = max(gaps)[1] + max(gaps)[0] / 2
                 new = [c + reach * np.array([math.cos(t), math.sin(t)])]
             else:

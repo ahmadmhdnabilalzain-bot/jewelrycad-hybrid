@@ -1000,6 +1000,7 @@ HELD_BY = 3        # separate places without which a stone is not set at all (be
 
 HOLD_MARGIN_DEG = 20.0  # the layout closes a stone this much tighter than the rule: the cut metal reads wider; none under 1 mm, where it sinks the stone
 BEAD_MOST = 0.18   # mm a bead may reach over another girdle than its own: one set mid-gap is shared by both
+BEAD_MOST_SMALL = 0.11  # ... and over a girdle under 1 mm: 0.18 there put 9 % of a 0.8 stone in metal
 
 
 def own_place(c, holders, bead_d: float) -> bool:
@@ -1130,7 +1131,7 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
                 c = P[i] + r * (math.cos(middle + off) * u + math.sin(middle + off) * v)
                 into = sizes / 2 + bead_d / 2 - np.linalg.norm(P - c, axis=1)  # over each girdle, seen from above
                 into[i] = 0.0
-                if into.max() > BEAD_MOST or not held(c, n)[i] or not (region is None or region.inside(c, n)):
+                if (into - np.where(sizes < 1.0, BEAD_MOST_SMALL, BEAD_MOST)).max() > 0 or not held(c, n)[i] or not (region is None or region.inside(c, n)):
                     continue
                 # a neighbour's bead just short of this stone is moved in, if it still holds what it held
                 near = [j for j, q in enumerate(sites) if np.linalg.norm(q - c) < bead_d / 2]

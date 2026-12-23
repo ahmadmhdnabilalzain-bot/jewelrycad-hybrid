@@ -65,7 +65,7 @@ import numpy as np
 import trimesh
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
-from scipy.spatial import ConvexHull, cKDTree
+from scipy.spatial import ConvexHull, QhullError, cKDTree
 
 STONE = {
     "sunk": 0.08,          # share of the stone's volume inside metal: prongs and beads bite the crown edge (≈ 1-4 %
@@ -286,8 +286,25 @@ def bare_arc_deg(body: trimesh.Trimesh, stone, points: np.ndarray, rules: dict =
     open side, so the arc must stay under 180; STONE['hold_gap_deg'] = 150 keeps a margin (CC-01)."""
     x, y, _d = export_frame(stone)
     rel = holding_points(body, stone, points, rules) - np.asarray(stone.position, float)
+    u, v = rel @ x, rel @ y
     L, W = stone.dims
-    return max_angular_gap(np.arctan2((rel @ y) / W, (rel @ x) / L))
+    if stone.shape == "round":
+        return max_angular_gap(np.arctan2(v / W, u / L))
+    outline = (body.vertices - np.asarray(stone.position, float)) @ np.c_[x, y]
+    return _outline_arc_deg(outline, np.c_[u, v])
+
+
+def _outline_arc_deg(outline: np.ndarray, held: np.ndarray) -> float:
+    """A stone that is not round, where an angle from the middle says little: join the holding points by straight
+    lines; the nearest of these lines to the stone's axis, as a share of the stone's half width that way (negative: the
+    axis lies outside them), told as the bare arc a round stone has at that share, cos(arc / 2)."""
+    try:
+        lines = ConvexHull(held).equations  # (n, 3): unit normal outwards, offset
+    except (QhullError, ValueError):  # no three points off one line: nothing closes round the stone
+        return 360.0
+    reach = (outline @ lines[:, :2].T).max(axis=0)
+    share = float(np.min(-lines[:, 2] / reach))
+    return float(2 * np.degrees(np.arccos(np.clip(share, -1.0, 1.0))))
 
 
 def rho_per_mm(shape: str, L: float, W: float) -> float:
