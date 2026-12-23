@@ -108,6 +108,8 @@ def test_a_stuck_branch_is_killed_said_and_done_here():
             assert branch.result() == here
         assert time.time() - started < 30 and not process.is_alive() and not side_by_side._claimed
         assert 'stuck' in said.getvalue() and 'killed' in said.getvalue(), said.getvalue()
+        assert f'{process.pid} stood at' in said.getvalue() and 'test_bench_side_by_side.py' in said.getvalue(), \
+            said.getvalue()                                     # which child, and where
     finally:
         side_by_side.LIMIT_S = limit
 

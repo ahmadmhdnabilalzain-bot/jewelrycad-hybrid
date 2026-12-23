@@ -34,7 +34,7 @@ def test_a_stuck_worker_is_killed_said_and_the_grid_filled_here():
         with contextlib.redirect_stderr(said):
             grid = forms.field(work, np.zeros(3), (24, 24, 24), .05)
         assert time.time() - started < 30 and grid.shape == (24, 24, 24) and not grid.any()
-        assert 'killed' in said.getvalue(), said.getvalue()
+        assert 'killed' in said.getvalue() and '_stuck_in_a_worker' in said.getvalue(), said.getvalue()
     finally:
         forms.distance, forms._fill, side_by_side.LIMIT_S = real, FILL, limit
 

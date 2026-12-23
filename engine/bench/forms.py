@@ -21,6 +21,7 @@ Everything is a distance field in mm (metal is negative). Exact parts (finger ho
 from __future__ import annotations
 
 import sys
+import tempfile
 
 from dataclasses import dataclass
 from functools import cached_property
@@ -304,12 +305,14 @@ def field(work, lo, shape, step: float) -> np.ndarray:
                     BLOCK, 0), BLOCK, 1), BLOCK, 2)[tuple(slice(n) for n in shape)]
     near = corners[np.abs(middle) <= far]
     _job = (work, np.asarray(lo, float), shape, step)
-    with multiprocessing.get_context('fork').Pool(WORKERS) as pool:
+    fork = multiprocessing.get_context('fork')
+    with tempfile.TemporaryFile('w+') as trace, fork.Pool(WORKERS, side_by_side.listen, (trace,)) as pool:
         try:
             filled = pool.map_async(_fill, near, chunksize=32).get(side_by_side.LIMIT_S)
         except multiprocessing.TimeoutError:          # a forked worker stuck on a library thread's lock (side_by_side)
+            where = '; '.join(side_by_side.stood(w.pid, trace) for w in pool._pool)    # Pool has no public list
             print(f'forms: the workers gave no grid in {side_by_side.LIMIT_S:g} s: they are killed and it is filled '
-                  f'in this process', file=sys.stderr, flush=True)
+                  f'in this process. Workers: {where}', file=sys.stderr, flush=True)
             filled = None
     for c, d in zip(near, filled if filled is not None else map(_fill, near)):
         out[tuple(slice(a, a + n) for a, n in zip(c, d.shape))] = d
