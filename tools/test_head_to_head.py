@@ -125,6 +125,10 @@ except ValueError:
 else:
     raise AssertionError('wrote inside the repository')
 
+# ---- a piece's build.py may declare dataclasses: its module must be importable by name while it runs
+(tmp / 'build.py').write_text('from __future__ import annotations\nfrom dataclasses import dataclass\n@dataclass\nclass P:\n    x: int = 1\n')
+assert H.load_build(tmp).P().x == 1
+
 # ---- sheets (Blender)
 if find_blender():
     case = {'id': 'synthetic', 'kind': 'sculpted', 'honest': True, 'photo': str(photo), 'camera': cam.to_dict(),

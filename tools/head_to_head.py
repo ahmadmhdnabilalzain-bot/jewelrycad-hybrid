@@ -337,16 +337,21 @@ def read_case(sheet_dir: Path, keys: Path) -> dict:
 
 # ---------------------------------------------------------------- our build as files
 
-def piece(folder, photo, out) -> None:
-    """agent/pieces/<id>/build.py run on the photo, written as the files a case needs. Imports and runs that build."""
+def load_build(folder: Path):
+    """A piece's build.py as a module, its own folder importable beside it."""
     import importlib.util
-    out = outside(out)
-    out.mkdir(parents=True, exist_ok=True)
-    folder = Path(folder).resolve()
     sys.path.insert(0, str(folder))
     spec = importlib.util.spec_from_file_location('piece_build', folder / 'build.py')
-    module = importlib.util.module_from_spec(spec)
+    module = sys.modules['piece_build'] = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    return module
+
+
+def piece(folder, photo, out) -> None:
+    """agent/pieces/<id>/build.py run on the photo, written as the files a case needs. Imports and runs that build."""
+    out = outside(out)
+    out.mkdir(parents=True, exist_ok=True)
+    module = load_build(Path(folder).resolve())
     made = module.build(Path(photo).resolve())
     from bench.piece import as_photographed
     made = as_photographed(made)
