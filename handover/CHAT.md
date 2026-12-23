@@ -551,3 +551,8 @@ Told: for the sessions yes, only saving and a page each; the project itself stil
 
 (asked four times between about 21:29 and 22:13 UTC) Told each time: which merges are in, which are being tested, that the handover is saved, and
 that the founder gets an all-clear for the change of account when the last merge is in.
+
+> i will keep the account open till you finish
+
+(about 22:26 UTC) Told: it is safe to change accounts already; meanwhile the whole test suite runs once on the last version and its exact
+result, failures too, goes into the handover.

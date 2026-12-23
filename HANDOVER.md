@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 23 December 2026, 23:05 UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
+**Last refreshed: 23 December 2026, 23:20 UTC, at the close of the first account.** Written so that a new Claude on another account goes on without asking
 the founder anything again. That account has none of: this account's memory notes, chats, sub sessions, machines, connected keys. Everything
 needed is in this repository; what could not be put here is listed in section 11.
 
@@ -60,7 +60,7 @@ anything is needed from them. They check often whether sessions stall and how th
 **The one branch that counts: `claude/eloquent-mccarthy-i5h0l3`** (draft PR #548). `main` is far behind; nothing went there, because it needs
 one GitHub check and the founder said no runs yet (#71).
 
-**Code tip: `e101715b`**: `f58dbb43` (the second merge of 23 December) + the ram's and griffin's heads as they stand, bench B's facet check of a
+**Code tip: `eec66eb1`** (two mends on top of the merge `e101715b`; see the tests below). `e101715b` is `f58dbb43` (the second merge of 23 December) + the ram's and griffin's heads as they stand, bench B's facet check of a
 lock, results shard 3, the checks half `fb01e295` (sessions 11, D, 26, 27, 04, 08), the agent half `4f853b06` (01, 30 without its last commit, the
 knowledge pool), 03's hand-over of the setting record `e79103c8`, and CI in 32 shards.
 
@@ -68,7 +68,11 @@ Tests on `35cbe4ad`, the same code (only this page, README, one session page, th
 them test_jeweller (all), test_handed_over, test_job, test_bench, test_flow_steady, test_seat_detect, test_verify, cad/test_quality. On the tip itself:
 ci_shards, image_sources, findings_fixed, knowledge_agrees, workflows. The parts alone: 128 files on f58dbb43, 65 of 68 plus 46 of 47 on 03's merge.
 All five `engine/test_nonring*` files are green on 35cbe4ad too (cuff 3114 s, earring 2508 s, pendant 2295 s, tennis 1157 s, unit file).
-The rest of the suite was started on 7b1b7e8b at 23:00 UTC on three machines; its result stands here once it is in. **Not run on this tip:** the web tests, and the whole suite in one go (step 8 of section 5). No GitHub check has run on it.
+The rest of the suite was started on 7b1b7e8b at 23:00 UTC on three machines; its result stands here once it is in. It has found two true
+faults that came with the merges, both mended on `eec66eb1`, the code tip since then: every granule and end ball had vanished without a word
+(`engine/bench/wires.py`, a path of one point, since abb929bc; new test `test_a_grain_is_built`), and a shallow `lace_dome` ended in a knife
+edge at its foot (0.056 mm; now an upright foot of 0.3 mm). **A stored or practice piece with granules built between abb929bc (16:03 UTC) and
+`eec66eb1` must be built again** (step 6). **Not run on this tip:** the web tests, and the whole suite in one go (step 8 of section 5). No GitHub check has run on it.
 
 ### Not merged, in the order to merge
 
