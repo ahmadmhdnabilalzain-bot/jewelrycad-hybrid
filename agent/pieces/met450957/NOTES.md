@@ -9,9 +9,9 @@
 9. Also: built openings against the traced ones IoU 0.77 to 0.97 (windows lowest); lower beasts set back 1.45 mm under the table; finger hole round, not D-shaped; polished, not worn.
 10. Round 5 is not judged: no 'judged' entry in sign_off.json; next is agent/JUDGE.md with 3 fresh readers.
 
-## Next (after round 5 was signed, 2026-12-23)
+## Next (round 6 in work, 2026-12-23)
 
-- **Done:** U hooks compact (`u_hook`); upper beasts with brow, ringed eye, muzzle, nostril, parted jaw and a broad cross-scored neck arching down the shoulder; side-corner knobs bigger, all knobs drop-shaped; scroll leaves wider (`LEAF_HALF` .7); 20-microradian turn removed (engine fixed). Both versions signed castable: 31.92 g and 28.72 g.
-- **Tried, failed:** a head grown about its middle stayed small blobs; muzzle at x 10.55 ran under the table edge; a neck level at z 11 up to y 10.3 stuck out as prongs in view a.
-- **Next step:** judge by `agent/JUDGE.md`. Likely faults: scrolls and engraving shallower and more regular than the photo; lower beasts busy at the lower side corners (set `back` further in).
-- **Running:** nothing.
+- **Round 5 judged:** 0 of 3, one fault: the upper shoulder heads read as stacked small parts (comb, eye on a strut, separate jaw) with gaps. U hooks passed.
+- **Done in build.py:** both shoulders traced on the main photo laid flat at z 11.3 (`UPPER_RIBS`, `LOWER_RIBS`); each upper head and neck is one broad body to that outline, with a hooked snout, one ringed eye, a mouth line and one neck line; a web under the table's edge; lower pair one plain rounded body a side; chevrons only low on the serpent's body. The built silhouette covers the traces (checked by overlay).
+- **Next step:** read the full sign-off of both versions, then NOTES, sign_off.json and sheet.jpg.
+- **Running:** full sign-off into the helper's scratch folder.
