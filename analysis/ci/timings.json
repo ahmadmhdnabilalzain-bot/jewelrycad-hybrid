@@ -7,6 +7,7 @@
   "tools/test_bench_exam.py": 521,
   "engine/test_know.py": 3,
   "engine/bench/test_looks.py": 6,
+  "engine/test_mesh_rays.py": 1,
   "engine/test_bench_brief.py": 36,
   "engine/test_bench_finished.py": 5,
   "engine/test_bench_lessons.py": 1,

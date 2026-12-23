@@ -400,6 +400,9 @@ def _note_lines(lines: list[str], folder: Path) -> Iterator[Line]:
     """What the notes say still differs; a line that only opens a list gives the list's items."""
     opened = False
     for i, line in enumerate(lines):
+        if line.startswith('**Scoreboard:**'):              # a copy of sign_off.json by hand, which goes stale: never quoted
+            opened = False
+            continue
         item = re.match(r'\s*(?:[-*]|\d+\.)\s', line)
         listed = opened and item
         if not listed and HARD.search(line):
