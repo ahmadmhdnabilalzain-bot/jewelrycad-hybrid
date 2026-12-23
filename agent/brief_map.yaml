@@ -87,18 +87,21 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     comfort: ['agent/CHECKLIST.md#Worn?Bracelet']
     floors: ['analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Hinge tab']
     weight: ['analysis/CONVENTIONS.md#8. Weight sanity table (18k yellow, union volume)?bracelet']
-    tools: ['engine/cad/bracelets/planner.py']
+    skills: [agent/skills/clasps.md]
+    tools: ['engine/cad/bracelets/model.py', 'engine/joints/box_clasp.py', 'engine/joints/fold_clasp.py', 'engine/joints/rings.py']
   bracelet.tennis:
     sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bracelet_std_lengths', 'knowledge/expert/sizing_findings/other_sizes.csv#bracelet_allow_comfort']
     closes: ['knowledge/expert/sizing_findings/findings.csv#FCW-064', 'knowledge/expert/sizing_findings/findings.csv#FCW-065', 'knowledge/expert/sizing_findings/findings.csv#FCW-092', 'agent/CHECKLIST.md#Worn?Clasp']
     recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.tennis_bracelet.steps']
     weight: ['knowledge/expert/sizing_findings/findings.csv#FCW-090', 'knowledge/expert/sizing_findings/findings.csv#FCW-091']
     bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-03']
+    skills: [agent/skills/clasps.md]
     tools: ['engine/joints/tennis.py', 'engine/cad/bracelets/line.py', 'engine/joints/box_clasp.py']
   bracelet.link:
     sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bracelet_std_lengths', 'knowledge/expert/sizing_findings/other_sizes.csv#bracelet_allow_comfort']
     closes: ['knowledge/expert/sizing_findings/findings.csv#FCW-064', 'knowledge/expert/sizing_findings/findings.csv#FCW-065', 'agent/CHECKLIST.md#Worn?Clasp']
-    tools: ['engine/joints/box_clasp.py']
+    skills: [agent/skills/clasps.md]
+    tools: ['engine/joints/box_clasp.py', 'engine/joints/fold_clasp.py']
   bracelet.bangle:
     sizes:
       - 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_gauge_range'
@@ -130,8 +133,9 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-06'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-07'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-08'
-    skills: [agent/skills/necklaces.md]
-    tools: ['engine/cad/necklaces.py', 'engine/cad/chains.py', 'engine/bench/links.py#figure_eight', 'engine/bench/hanging.py']
+    skills: [agent/skills/necklaces.md, agent/skills/clasps.md]
+    tools: ['engine/cad/necklaces.py', 'engine/cad/chains.py', 'engine/bench/links.py#figure_eight', 'engine/bench/hanging.py',
+            'engine/joints/rings.py', 'engine/joints/box_clasp.py']
   pendant:
     hangs:
       - 'agent/skills/necklaces.md#Does it hang right'
@@ -387,8 +391,9 @@ parts:
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-09'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-10'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-11'
-    skills: [agent/skills/prongs_and_studs.md]
-    tools: ['engine/findings.py#ear_post', 'engine/findings.py#french_hook', 'engine/findings.py#lever_back']
+    skills: [agent/skills/prongs_and_studs.md, agent/skills/clasps.md]
+    tools: ['engine/findings.py#ear_post', 'engine/findings.py#french_hook', 'engine/joints/earwire.py#lever_back',
+            'engine/joints/earwire.py#omega_back']
 
 # Words for a technique that the vocabulary does not name: a reading may say them; the brief prints what they point to.
 constructions:

@@ -257,6 +257,18 @@ def test_a_piece_is_held_to_its_reading():
     assert len(wrong) == 4 and any('bail.fixed' in w for w in wrong), wrong
 
 
+def test_the_clasp_page_runs_and_reaches_the_agent():
+    """WN-07, WN-08: the working clasps, backs and bracelet builders are named in the brief, and the examples run."""
+    page = (ROOT / 'agent/skills/clasps.md').read_text(encoding='utf-8')
+    for block in re.findall(r'```python\n(.*?)```', page, re.S):
+        exec(block, {})
+    book = brief.brief_map()
+    for kind in ('bracelet', 'bracelet.tennis', 'bracelet.link', 'necklace'):
+        assert 'agent/skills/clasps.md' in book['kinds'][kind]['skills'], kind
+    backs = next(e for e in book['parts'] if 'finding.lever_back' in e['match'])
+    assert 'agent/skills/clasps.md' in backs['skills'] and 'engine/joints/earwire.py#lever_back' in backs['tools']
+
+
 def test_a_brooch_is_its_own_kind_of_order():
     reading = Reading('brooch', 'w', 'm', 's', ())
     assert differences(reading, 'brooch', (), 0) == []
