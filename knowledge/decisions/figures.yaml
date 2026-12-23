@@ -23,12 +23,12 @@ decisions:
     supersedes: []
 
   carved_groove_depth:
-    question: How deep and how wide are the grooves between toes, petals, scales, granules and scroll leaves?
+    question: How deep and how wide are the grooves between toes, petals, scales, hair strands, granules and scroll leaves?
     when: before texturing or carving a figure, a flower or a scroll
     page: 'agent/skills/living_form.md#How deep things are carved'
-    answer: "Median depth x width in mm: petals 0.29 x 0.74; low scroll 0.22 x 1.00; scale over neighbour 0.19 x 0.80; toes and seed granules 0.12 x 0.92 and 0.58. Depth is 0.2-0.33 of the width between crests"
+    answer: "Median depth x width in mm: petals 0.29 x 0.74; low scroll 0.22 x 1.00; scale over neighbour 0.19 x 0.80; hair strands 0.21 x 1.05; toes and seed granules 0.12 x 0.92 and 0.58. Depth is 0.2-0.33 of the width between crests"
     grade: A
-    basis: four designer training meshes, one motif each; no code holds it
+    basis: five designer training meshes, one motif each; no code holds it
     agrees: []
     supersedes: []
 

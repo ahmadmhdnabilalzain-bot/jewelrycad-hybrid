@@ -65,6 +65,7 @@ heights in `analysis/pairs/GROUP_figurative.md`, section 4. Share = depth / the 
 | Between seed granules | 13 | 0.12 (0.04 to 0.34) | 0.58 | 0.19 | 139° | 0.28 |
 | Scale over its neighbour | 25 | 0.19 (0.05 to 0.73) | 0.80 | 0.29 | 120° | 0.06 |
 | Grooves of a low-relief scroll | 25 | 0.22 (0.19 to 0.34) | 1.00 | 0.28 | 122° | 0.10 |
+| Between hair strands (figure head about 4 mm wide) | 18 | 0.21 (0.11 to 0.31) | 1.05 | 0.21 | not taken | not taken |
 
 Scales lie on a curved flank measured from above, so their depth may read high.
 
@@ -72,7 +73,8 @@ Eyes (one big cat head 5 mm wide, 2 eyes, 3 sections each): the eye is 1.3 mm, 0
 (0.38 to 0.58) over the lid groove, 0.40 of the eye's width; the eyeball rises only 0.08 mm (0.01 to 0.12), 0.06 of it.
 So cut the socket under a strong brow; do not set a ball on the face.
 
-Not measured: undercut, feathers (no practice model), a second animal for any row.
+Not measured: feathers (no practice model), a second animal for any row. The hair row is one mermaid, sections with the dome
+removed, script not kept.
 
 ## Measured proportions
 **A**, measured on the picture; pixels, errors and object numbers in `knowledge/expert/design_vocabulary/animal_measures.yaml`.
@@ -128,7 +130,7 @@ thickness within 3 mm of the middle line): 0.70 mm under the deepest channel (5t
 through the relief (95th). Cuts go down into the relief, not into the wall. The casting minimum is not set by this; take it
 from the casting rules.
 
-Not measured: undercut of scales, hair strands, feathers.
+Not measured: undercut of scales and hair, feathers.
 
 ## Measure on the model
 - **Ratios:** render from the photo's camera and from the side (`bench.look`), measure the same two points on photo and
