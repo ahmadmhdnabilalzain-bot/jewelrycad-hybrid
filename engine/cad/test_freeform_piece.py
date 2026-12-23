@@ -10,7 +10,7 @@ import trimesh
 
 from cad import freeform_piece as P
 from cad.freeform_types import FreeformError
-from design_spec import DesignSpec, Piece, Shank, StoneGroup
+from design_spec import DesignSpec, Head, Piece, Shank, StoneGroup
 
 
 def _ring() -> trimesh.Trimesh:
@@ -46,6 +46,23 @@ def test_takeover_only_on_a_named_gap():
     gap = [{"step": "cad_intent", "report": {}}, {"step": "cad_build", "report": "PlanGap: no builder"}]
     crash = [{"step": "cad_build", "report": "BuildCrash: the CAD kernel crashed"}]
     assert P.is_gap(gap) and not P.is_gap(crash) and not P.is_gap([])
+
+
+def test_only_what_was_measured_is_claimed_as_built():
+    """A plain band with a ball was reported as carrying an owl, openwork, enamel and a hammered texture (FF-01)."""
+    from cad import content
+    ball = trimesh.creation.icosphere(subdivisions=3, radius=2.0)
+    ball.apply_translation((0, 0, 11.0))
+    mesh = trimesh.boolean.union([_ring(), ball], engine="manifold")
+    spec = _spec()
+    spec.shank, spec.head = Shank(style="shank.plain", profile="profile.d_shape"), Head(style="head.figurative")
+    spec.motifs, spec.techniques, spec.openwork = ["custom:owl"], ["enamel.champleve", "texture.hammered"], True
+    claims, _ = P._claims(spec, mesh, [], mesh)
+    assert {"shank.style", "head.style"} <= set(claims), claims  # carried by the sketch
+    unbuilt = {"motif:custom:owl", "openwork", "technique:enamel.champleve", "technique:texture.hammered"}
+    assert not unbuilt & set(claims), claims
+    failing = content.check(mesh, [], spec, claims=claims)["failing"]
+    assert all(any(f.startswith(f"not built: {k}") for f in failing) for k in unbuilt), failing
 
 
 def test_no_sketch_stops_by_name():

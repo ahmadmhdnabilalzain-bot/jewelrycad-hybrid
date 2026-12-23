@@ -167,13 +167,37 @@ def request_for(spec, id_mm: float | None, size_mm: float | None, karat: int, fr
 
 
 def _claims(spec, mesh: trimesh.Trimesh, stones: list, sketch: trimesh.Trimesh) -> tuple[list[str], dict]:
-    """The reading's shape fields the built solid carries: every field but the findings, when the content check's own
-    measurements of the metal pass (fine work, motif, as much head as the sketch)."""
+    """The reading's fields something measured on the built solid: the shank and head (their shape is the sketch's,
+    when the built head carries as much surface as the sketch's), fine work and a library motif (content's density
+    bars), pavé (the stone count), openwork (holes through the metal). Enamel, texture, a custom motif and every
+    other technique have no measure here, so nothing claims them and the content gate reports them not built."""
     from cad import content
     rep = content.check(mesh, stones, spec, sketch=sketch)
-    shape_ok = not [f for f in rep.get("failing", []) if f != "stones"]
-    keys = [a.key for a in coverage.asks(spec) if not a.key.startswith(("finding:", "part:"))] if shape_ok else []
-    return sorted(keys), {"content_pass": rep.get("pass"), "failing": rep.get("failing", [])}
+    failed = rep.get("failing", [])
+
+    def passed(grade: str, failure: str) -> bool:
+        return grade in rep["grades"] and not any(f.startswith(failure) for f in failed)
+
+    bodies = mesh.split(only_watertight=False)
+    holes = sum((2 - b.euler_number) // 2 for b in bodies)
+    measured = set()
+    for ask in coverage.asks(spec):
+        key = ask.key
+        if key.startswith(("shank.", "head.")):
+            ok = not any(f.startswith("head surface") for f in failed)
+        elif key == "openwork":
+            ok = holes > (1 if spec.piece.category == "ring" else 0)  # a ring's finger hole is not openwork
+        elif key in ("technique:pave", "technique:micro_pave"):
+            ok = bool(rep["needs"]["stones"]["pave"]) and passed("stones", "pavé")
+        elif key.startswith("technique:") and ask.what in rep["needs"]["fine"]:
+            ok = passed("fine", "fine metal")
+        elif key.startswith("motif:") and not ask.what.startswith("custom:"):
+            ok = passed("motif", "motif (")
+        else:
+            ok = False
+        if ok:
+            measured.add(key)
+    return sorted(measured), {"content_pass": rep.get("pass"), "failing": failed}
 
 
 def build_piece(spec, sketch: trimesh.Trimesh, *, id_mm: float | None = None, size_mm: float | None = None,
