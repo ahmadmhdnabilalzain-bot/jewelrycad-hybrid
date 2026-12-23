@@ -84,8 +84,8 @@ def test_mismatches_and_judgement():
 def read_by(yes: int) -> dict:
     """The verdict of three readers, as engine/bench/judging.py records it."""
     element = {'grade': 'SAME', 'main': True, 'element': 'band', 'photo': 'a band', 'build': 'a band'}
-    reading = lambda said: {'elements': [element], 'worst': '', 'same_piece': said}
-    return judging.block(judging.tally([reading(i < yes) for i in range(3)]))
+    reading = lambda said, i: {'elements': [element], 'worst': str(i), 'same_piece': said}     # three readers, three answers
+    return judging.block(judging.tally([reading(i < yes, i) for i in range(3)]))
 
 
 def test_a_yes_that_no_reader_wrote_is_not_judged():
