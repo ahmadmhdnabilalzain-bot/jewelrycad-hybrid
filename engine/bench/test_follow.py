@@ -87,16 +87,17 @@ def test_a_ring_that_takes_its_size_follows_and_one_that_typed_it_does_not():
         assert 'nothing moved' in said and 'size' in said, rows
 
 
-def test_links_keep_their_pitch_and_the_clasp_takes_the_rest():
-    assert follow.links_for(180.0, 5.765, 15.0, 22.0) == (28, 18.58)
-    n, clasp = follow.links_for(190.0, 5.765, 15.0, 22.0)
-    assert n == 30 and 15.0 <= clasp <= 22.0 and round(n * 5.765 + clasp, 2) == 190.0
+def test_the_link_pitch_comes_from_the_ordered_length():
+    """Length less the clasp over the number of links, the number that keeps the pitch nearest the photo's."""
+    for length, links in ((160.0, 25), (170.0, 26), (180.0, 28), (190.0, 30), (200.0, 31)):
+        n, pitch = follow.links_for(length, 5.765, 18.59)
+        assert n == links and abs(n * pitch + 18.59 - length) < 1e-9 and abs(pitch / 5.765 - 1) < 0.03, (length, n, pitch)
     try:
-        follow.links_for(180.0, 9.0, 15.0, 16.0)
+        follow.links_for(30.0, 9.0, 16.0)
     except ValueError as e:
-        assert 'pitch' in str(e) and 'clasp' in str(e)
+        assert 'link' in str(e) and 'clasp' in str(e)
     else:
-        raise AssertionError('a length that no number of links makes was accepted')
+        raise AssertionError('a length that no whole number of links makes was accepted')
 
 
 def test_a_full_eternity_lays_its_stones_anew_on_a_new_size():

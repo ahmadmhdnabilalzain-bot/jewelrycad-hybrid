@@ -27,6 +27,7 @@ from bench import checklist, sizes
 US_SIZE_MM = 0.8128                 # inner diameter from one US ring size to the next (knowledge ring_sizes_us.csv)
 MELEE_UNDER = 2.0                   # mm: a smaller stone steps by 0.1, a larger one by 0.5
 ANGLES = (90.0, 120.0, 180.0, 270.0, 360.0)
+PITCH_PLAY = 0.04                   # how far a link may differ from the photo's to make the length come out
 SMALL = 4.0                         # mm: under this a literal repeats a size only under that size's name
 NAMES = {'finger': r'BORE|FINGER|(^|_)ID($|_)', 'length': r'LEN', 'stone': r'STONE|PAVE|MELEE|GEM|_D($|_)'}
 
@@ -46,15 +47,15 @@ def changes(rows: list[dict]) -> list[tuple[str, float, float]]:
     return [(name, mm, round(mm + step[kind](mm), 3)) for name, kind, mm in _ordered(rows)]
 
 
-def links_for(length: float, pitch: float, clasp_min: float, clasp_max: float) -> tuple[int, float]:
-    """(links, clasp length) for a bracelet or necklace of `length`: the link keeps its pitch, the count changes and
-    the clasp takes what is left."""
-    n = math.floor((length - clasp_min) / pitch + 1e-9)
-    clasp = round(length - n * pitch, 2)
-    if n < 1 or clasp > clasp_max:
-        raise ValueError(f'{length} mm is no whole number of {pitch} mm links and a clasp of {clasp_min} to {clasp_max} mm '
-                         f'({n} links leave {clasp}): change the link pitch or let the clasp be longer')
-    return n, clasp
+def links_for(length: float, photo_pitch: float, clasp: float) -> tuple[int, float]:
+    """(links, pitch) for a bracelet or necklace of `length` with `clasp` mm of clasp: the number of links keeps the
+    pitch nearest the photo's, and the pitch then follows from the length. Never type a pitch."""
+    n = round((length - clasp) / photo_pitch)
+    pitch = (length - clasp) / n if n >= 3 else 0.0
+    if abs(pitch / photo_pitch - 1) > PITCH_PLAY:
+        raise ValueError(f'{length} mm with a {clasp} mm clasp is no whole number of links near {photo_pitch} mm: change '
+                         'the link size or the clasp')
+    return n, pitch
 
 
 # ---------------------------------------------------------------- numbers written twice

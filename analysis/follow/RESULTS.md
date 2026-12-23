@@ -22,10 +22,13 @@ N5 fails unchanged too: its order has no `length_mm`, which the checker now asks
 | rg230 | finger 17.35 → 18.976; stone 1.5 → 1.6 | both follow |
 | rg154 | finger 17.35 → 18.976; centre 1.75 → 1.85; melee 0.9 → 1.0 | all three follow |
 | N5 | stone 6.5 → 7.0 | follows but for the missing `length_mm` it has as ordered |
-| glbr0031 | length 180 → 190 | NOT passing: every check but length, 188.40 mm against 190 ± 1.6 (the piece as signed reads 178.57 for 180) |
+| glbr0031 | length 180 → 190 | passes: the pitch follows from the length (28 links to 30), all checks |
 
 Not done: a main-stone change on glbr0031 (5.5 → 6.0 does not fit the link: pitch and width would have to come from the
 stone). The static list does not see a number derived by hand in another form (`Finger(9.66)`, `30.6`); the changed
 build does. `bench.follow` is not part of the hand-over gate.
 
 Re-apply: `git apply analysis/follow/cured.patch`, then `python -m bench.follow ...` from `engine/`.
+
+The checklist's loop length reads about 1.5 mm short on glbr0031 at every length (an ellipse through the middles of
+every body, hardware included). The built change is right to 0.07 mm: 180 to 190 reads +10.07.

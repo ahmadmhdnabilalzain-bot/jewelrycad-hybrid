@@ -28,7 +28,7 @@ MM = size('photo stone') / PX                   # never size('stone') / PX: that
 | `Finger(9.66)` | `Finger(BORE / 2 + 0.985)` |
 | `GIRDLE = 30.6` (a bracelet's radius) | `R0 + 1.95`, with `R0 = LENGTH / (2 pi)`; every radius from the wrist's axis |
 | `UNITS = 31.2253` (loop in link pitches) | `LENGTH / PITCH` |
-| `LINKS = 28` | `bench.follow.links_for(LENGTH, PITCH, clasp_min, clasp_max)`: the link keeps its pitch |
+| `LINKS = 28` | `LINKS, PITCH = bench.follow.links_for(LENGTH, PHOTO_PITCH, CLASP)`: the count keeps the pitch near the photo's, the pitch follows from the length |
 | `RING_R = 2.3` under a stone | `STONE / 2 - 0.95` |
 | `PAVE_N = 13` | the same run, laid anew: `int(run / seats.pave_pitch(size('stone melee')))`, or a rail `pave_field` over the run |
 | a band width read off the photo beside pavé | `max(read, stone + 2 rails)` |
