@@ -59,6 +59,11 @@ repeats the elements you made: the checker refuses a piece that is not what its 
   `head_lean_deg` small. The better outline score is NOT always the right reading; the way the head stands decides.
 - A flat piece (pendant, earring, brooch): `camera.facing`, or `bench.flat_camera` when it was taken at a slant; scale from a known stone, chain or ordered size.
 - A flexible piece (bracelet, chain): one camera per link you can see well; build the link, repeat it to the length.
+- No camera yet and a generated form (`bench.fit_photo.auto_camera`): **you** mark 6 or more places, the customer is
+  never asked. Look at two views of the form (`clay.picture`), take places you can name on both (rim corners and tips,
+  where the head meets the band, the band's far left, bottom and far right), over the whole piece and its depth, `clay.pick`
+  them and pass `marks=[(place, photo pixel), ..]`. About 1 to 2 minutes (7 marks on one ring took 1). With the marks it
+  refuses on their miss, not on the outline, which an unfinished form cannot fill; without them it needs 0.95 overlap.
 - Save the camera. Every later comparison uses the same one.
 
 ## 3. Read the sizes
