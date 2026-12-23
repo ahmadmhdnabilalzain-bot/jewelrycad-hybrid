@@ -94,7 +94,7 @@ def design(ctx: Context) -> Design:
                           "star_head", ci)]
     r = r0 + BAND_T - GIRDLE_SINK
     for x in row_arcs(int(row.count), rw, k):
-        a = x / r0
+        a = x / r  # at the stones' own radius: measured at the finger they stood 1.13x too far apart
         stones.append(StoneIntent(row.shape, (rw,), (round(r * math.sin(a), 4), round(y_row, 4), round(r * math.cos(a), 4)),
                                   (round(math.sin(a), 6), 0.0, round(math.cos(a), 6)), "pave", "shank", ri))
     soft = {"edges": "soft", "edge_radius": SL.EDGE}
@@ -178,8 +178,9 @@ def build(d: dict, e: dict, karat: int) -> list[Part]:
     if e["template"] == "shank.star.band":
         solid = _band(r0, float(p["w"]), float(p["t"]), float(p["y"]))
         stones = P._stones_of(d, e["name"])
-        cutters, beads, placed = P.seat_stones(stones, e["name"], karat)
-        return [Part(e["name"], "shank", solid, placed, cutters=cutters, retainers=beads + _outer_beads(placed))]
+        cutters, _, placed = P.seat_stones(stones, e["name"], karat)
+        return [Part(e["name"], "shank", solid, placed, cutters=cutters, retainers=SL._row_beads(placed),
+                     meta={"row_beads": True})]
     if e["template"] == "shank.star.strand":
         return [Part(e["name"], "shank", _strand(r0, float(p["w"]), float(p["t"]), float(p["y_row"]),
                                                  float(p["y_stone"])))]
@@ -188,11 +189,3 @@ def build(d: dict, e: dict, karat: int) -> list[Part]:
     if e["template"] == "shank.star.head":
         return [_centre_head(p["shape"], float(p["stone"]), int(p["claws"]), id_mm, karat, float(p["y"]))]
     raise PlanGap(f"{e['name']}: cad.shank_star builds no {e['template']}")
-
-
-def _outer_beads(placed: list) -> list:
-    """The row's stones at the end of a run are beaded on one side only by the shared beads: two more beads on each
-    side that faces no neighbour (cad.shank_loop._end_beads for each run; the window stone beads itself)."""
-    ordered = sorted(placed, key=lambda s: math.atan2(s.position[0], s.position[2]))
-    mid = len(ordered) // 2
-    return [b for run in (ordered[:mid], ordered[mid + 1:]) if len(run) > 1 for b in SL._end_beads(run)]

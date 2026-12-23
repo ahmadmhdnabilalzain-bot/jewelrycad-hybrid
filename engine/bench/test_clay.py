@@ -361,6 +361,100 @@ def _band_field(band):
     return band.distance(np.stack(np.meshgrid(*axes, indexing='ij'), -1)).astype(np.float32), lo, .08
 
 
+def dome() -> C.Clay:
+    """The top of an 8 mm ball: a form whose every distance is known."""
+    return C._from_mesh(trimesh.creation.icosphere(subdivisions=6, radius=8.0), .07, np.array([[-7, -2, 0], [7, 9, 11.]]))
+
+
+def around(az, el) -> np.ndarray:
+    """Unit directions from the ball's middle: az round the upright axis, el above the equator (rad)."""
+    az, el = np.broadcast_arrays(az, el)
+    return np.stack([np.cos(el) * np.sin(az), np.sin(el), np.cos(el) * np.cos(az)], -1)
+
+
+def proud(clay, az, el) -> np.ndarray:
+    """mm that the skin stands over the ball in these directions."""
+    d = around(az, el)
+    lo, hi = np.full(d.shape[:-1], 7.0), np.full(d.shape[:-1], 10.5)
+    for _ in range(30):
+        m = (lo + hi) / 2
+        metal = clay.distance(d * m[..., None]) < 0
+        lo, hi = np.where(metal, m, lo), np.where(metal, hi, m)
+    return lo - 8
+
+
+def test_a_wide_stroke_has_no_ripples():
+    az = np.linspace(-.5, .5, 200)
+    p = 8 * around(az, .45)                                                  # a curved line
+    for sharp in (1.0, .3):
+        c = C.raise_(dome(), C.Line(p, p / 8), 4.0, 1.0, sharp=sharp)
+        along = np.linspace(-.3, .3, 600)
+        for off in (0, .6, 1.2):                                             # the crest and down the flank
+            h = proud(c, along, .45 + off / 8)
+            assert np.ptp(h - np.polyval(np.polyfit(along, h, 2), along)) < .005, (sharp, off)
+        assert abs(proud(c, [0.0], .45)[0] - 1.0) < .008
+
+
+DOWN = Camera(np.eye(3), 200.0, 10000.0, 400, 700, 800, 900)                # looks along -z at the dome, 52 px to the mm
+
+
+def px(az, el) -> np.ndarray:
+    return DOWN.project(8 * around(az, el).reshape(-1, 3))[0]
+
+
+def oval(az, el, across, along, turn=np.linspace(0, 2 * np.pi, 40, endpoint=False)) -> np.ndarray:
+    """An outline on the ball: half `across` mm sideways and `along` mm up, round (az, el)."""
+    return px(az + across / 8 * np.cos(turn), el + along / 8 * np.sin(turn))
+
+
+def test_a_mass_is_as_high_as_asked_and_smooth():
+    for wide in (1.0, 6.0):
+        c = C.masses(dome(), DOWN, [C.Mass(oval(0, .45, wide / 2, wide / 2), .7)])
+        assert abs(proud(c, [0.0], .45)[0] - .7) < .03, wide
+        assert abs(proud(c, [0.0], .45 + (wide / 2 + .3) / 8)[0]) < .01, 'nothing outside the outline'
+    az = np.linspace(-.35, .35, 100)
+    bent = np.concatenate([px(az, .6), px(az[::-1], .3)])                     # a lock 2.4 mm wide along a curve
+    c = C.masses(dome(), DOWN, [C.Mass(bent, .8, crest=px(az, .45))])
+    along = np.linspace(-.25, .25, 500)
+    h = proud(c, along, .45)
+    assert abs(h.mean() - .8) < .03 and np.ptp(h - np.polyval(np.polyfit(along, h, 2), along)) < .005, (h.mean(), np.ptp(h))
+
+
+def test_two_masses_meet_in_a_crisp_valley():
+    left, right = (C.Mass(oval(a, .45, 1.2, 1.5), .8) for a in (-1.2 / 8 / np.cos(.45), 1.2 / 8 / np.cos(.45)))
+    c = C.masses(dome(), DOWN, [left, right])
+    x = np.array([-.25, 0, .25]) / 8 / np.cos(.45)
+    h = proud(c, x, .45)
+    assert h[1] < .12 and h[0] - h[1] > .15 and h[2] - h[1] > .15, h          # a V, not a saddle
+
+
+def test_the_later_mass_lies_over_the_earlier():
+    a = C.Mass(oval(-.06, .45, 1.5, 1.5), .9)
+    b = C.Mass(oval(.06, .45, 1.5, 1.5), .5)
+    at = [.06]                                                               # b's middle, inside a too
+    assert abs(proud(C.masses(dome(), DOWN, [a, b]), at, .45)[0] - .5) < .03
+    assert proud(C.masses(dome(), DOWN, [b, a]), at, .45)[0] > .6
+
+
+def test_a_mass_runs_out_softly_where_its_trace_is_open():
+    out = oval(0, .45, 1.2, 2.0)
+    firm, soft = (C.masses(dome(), DOWN, [C.Mass(out, .8, open_at=o)]) for o in (None, (22, 38)))   # open: the lower end
+    low = .45 - 1.7 / 8
+    assert proud(soft, [0.0], low)[0] < proud(firm, [0.0], low)[0] - .1
+    assert abs(proud(soft, [0.0], .45 + .5 / 8)[0] - proud(firm, [0.0], .45 + .5 / 8)[0]) < .05
+
+
+def test_a_long_mass_is_whole_and_smooth_where_the_form_curves_away():
+    az = np.linspace(-.8, .8, 160)
+    lock = np.concatenate([px(az, .6), px(az[::-1], .3)])
+    c = C.masses(dome(), DOWN, [C.Mass(lock, .8, crest=px(az, .45))])
+    assert np.abs(proud(c, [-.6, -.3, 0, .3, .6], .45) - .8).max() < .03          # whole, to both sides of the ball
+    along = np.linspace(-.6, .6, 900)
+    for el in (.45, .45 + .7 / 8):                                                # the crest and a flank
+        h = proud(c, along, el)
+        assert np.ptp(h - np.polyval(np.polyfit(along, h, 6), along)) < .008, (el, np.ptp(h))
+
+
 if __name__ == '__main__':
     test_fit()
     test_camera_and_bend()
@@ -368,6 +462,12 @@ if __name__ == '__main__':
     test_hole_open_to_one_side()
     test_a_fine_box_of_a_large_piece()
     test_crisp()
+    test_a_wide_stroke_has_no_ripples()
+    test_a_mass_is_as_high_as_asked_and_smooth()
+    test_two_masses_meet_in_a_crisp_valley()
+    test_the_later_mass_lies_over_the_earlier()
+    test_a_mass_runs_out_softly_where_its_trace_is_open()
+    test_a_long_mass_is_whole_and_smooth_where_the_form_curves_away()
     CLAY = true_clay()
     test_look_and_pick(CLAY)
     test_tune_camera(CLAY)

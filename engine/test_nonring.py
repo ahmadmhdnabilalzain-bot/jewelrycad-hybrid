@@ -1,78 +1,18 @@
 """Run: uv run python engine/test_nonring.py (offline, synthetic whole-photo scenes like Tripo makes them: a pendant
-on its chain, an earring pair with ear wires, a bracelet loop, a cuff; then non-ring customer jobs end to end with
-only the photo gate, the photo reader and Blender replaced)."""
-import json
+on its chain, an earring pair with ear wires, a bracelet loop, a cuff, and the builders on them; the non-ring customer
+jobs end to end are engine/test_nonring_job_*.py)."""
 import math
 import sys
-import tempfile
-import types
 from pathlib import Path
 from types import SimpleNamespace as NS
 
 import numpy as np
 import trimesh
-from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
 import nonring as N  # noqa: E402
-
-
-def union(parts):
-    return trimesh.boolean.union(parts, engine='manifold')
-
-
-def cyl(a, b, r, sections=24):
-    return trimesh.creation.cylinder(radius=r, segment=[a, b], sections=sections)
-
-
-def disc(c, r=6.0, h=2.0):
-    d = trimesh.creation.cylinder(radius=r, height=h, sections=96)  # face XY, normal Z
-    d.apply_translation(c)
-    return d
-
-
-def chain_scene():
-    """A 12 mm pendant disc hanging at the bottom of a V chain (Ø 0.6 wire) 80 mm across, Y up, face XY."""
-    top = np.array([0, 6.5, 0])
-    parts = [disc([0, 0, 0]), cyl([0, 5.5, 0], top, 0.6)]
-    for s in (-1, 1):
-        parts.append(cyl(top, [s * 40, 70, 0], 0.3))
-    return union(parts)
-
-
-def pair_scene():
-    """Two 12 mm drops 30 mm apart, each with a Ø 0.5 French-hook-like wire rising 14 mm above it, face YZ like
-    Tripo's H7 (normal X)."""
-    parts = []
-    for z in (-15, 15):
-        d = disc([0, 0, 0])
-        d.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 1, 0]))
-        d.apply_translation([0, 0, z])
-        parts += [d, cyl([0, 5.5, z], [0, 20, z], 0.25), cyl([0, 20, z], [0, 20, z + 5], 0.25)]
-    return union(parts)
-
-
-def loop_scene(r=30.0, minor=2.5):
-    """A bracelet loop of centreline radius r, axis Z."""
-    return trimesh.creation.torus(major_radius=r, minor_radius=minor, major_sections=128, minor_sections=24)
-
-
-def spec(category, ptype, findings=(), stones=(), symmetry='mirror'):
-    st = [NS(role=s[0], shape=s[1], count=s[2], size_mm_est=s[3]) for s in stones]
-    return NS(piece=NS(category=category, type=ptype), findings=[NS(type=t) for t in findings], stones=st,
-              symmetry=symmetry, main_stone=lambda: st[0] if st else None)
-
-
-def repaired(cp):
-    """The job's repair of the cast part (floor=True as in run_job: the caps must not read as a photo floor, H4)."""
-    out, rep = N.repair_part(cp, floor=True)
-    assert rep['solid'] and not rep.get('floor_sheets'), (rep['volume_mm3'], rep['solid_mm3_grid'], rep.get('floor_sheets'))
-    return out
-
-
-def grid(m, cells=160):
-    return N.analysis_grid(m, cells=cells, repaired=m)
-
+from nonring_scenes import (chain_scene, cuff_scene, grid, loop_scene, pair_scene, repaired,  # noqa: E402
+                           spec)
 
 # 1. chain stripped: the kept part is the disc (+ its short bail stub), not the chain
 m = chain_scene()
@@ -146,10 +86,7 @@ print('loop', cpl.report['size'])
 
 # 5. a cuff (gap at one side): the inner perimeter = the medium oval's (bracelet.oval_for_wrist)
 import bracelet as B  # noqa: E402
-cuff = loop_scene()
-cut = trimesh.creation.box([20, 20, 10])
-cut.apply_translation([30, 0, 0])
-cuff = trimesh.boolean.difference([cuff, cut], engine='manifold')
+cuff = cuff_scene()
 gc = grid(cuff, 200)
 cpc = N.cast_part(cuff, spec('bracelet', 'bracelet.cuff'), grid=gc)
 a, b = B.oval_for_wrist()
@@ -183,83 +120,5 @@ metal_l, _, lrep = N.line_bracelet(spec('bracelet', 'bracelet.tennis', stones=[(
 assert lrep['links'] == 28 and abs(lrep['length_mm'] - 165) < 5.4, lrep  # GLBR-0031: 28 links for 165 mm
 print('builders ok', brep['pair'], prep_['bail'], lrep['links'])
 
-
-# 8. the customer job end to end on non-ring pieces (real repair, nonring, findings, seats, castability, export;
-#    the photo gate, the photo reader and Blender replaced), with a ring size in the order like the gate sends
-def fake(name, **attrs):
-    mod = types.ModuleType(name)
-    mod.__dict__.update(attrs)
-    return mod
-
-
-def preprocess(path):
-    im = Image.open(path).convert('RGBA')
-    a = np.asarray(im)[..., :3].min(2) < 200
-    return NS(image=im, mask=a, info={'method': 'fake'})
-
-
-def check_many(photos, views=None):
-    res = [NS(ok=True, reasons=[], pre=preprocess(p)) for p in photos]
-    return NS(ok=True, primary=0, extra_views=[], results=res, requests=[], to_json=lambda: {'ok': True})
-
-
-READINGS = {
-    'P1': {'piece': {'category': 'necklace', 'type': 'pendant.drop'}, 'symmetry': 'mirror',
-           'stones': [{'role': 'melee', 'shape': 'round', 'count': 12, 'arrangement': 'pave_field', 'setting': 'pave',
-                       'size_ref': 'piece_width', 'size_mm_est': 1.2}],
-           'findings': [{'type': 'chain.cable'}]},
-    'E1': {'piece': {'category': 'earring', 'type': 'earring.drop'}, 'symmetry': 'mirror', 'stones': [],
-           'findings': [{'type': 'finding.french_hook'}]},
-    'B1': {'piece': {'category': 'bracelet', 'type': 'bracelet.cuff'}, 'symmetry': 'mirror', 'stones': []},
-    'T1': {'piece': {'category': 'bracelet', 'type': 'bracelet.tennis'}, 'symmetry': 'polar',
-           'stones': [{'role': 'station', 'shape': 'princess', 'count': 28, 'arrangement': 'line', 'setting': 'prong',
-                       'size_ref': 'link_width', 'size_mm_est': 5.0, 'prongs': 4}],
-           'findings': [{'type': 'clasp.box'}]},
-}
-import understand as U  # noqa: E402
-import job  # noqa: E402
-
-sys.modules.update({'preprocess': fake('preprocess', preprocess=preprocess, release_models=lambda: None),
-                    'photo_gate': fake('photo_gate', check_many=check_many), 'render': None,
-                    'lighten': None})  # weight versions are engine/test_lighten.py's (a 65 mm cuff takes ~15 min)
-reader = U.RecordedProvider({k: {'spec': v} for k, v in READINGS.items()})
-
-
-def photo(path):
-    im = Image.new('RGB', (256, 256), 'white')
-    im.paste((200, 160, 60), (70, 60, 186, 200))
-    im.save(path)
-    return path
-
-
-with tempfile.TemporaryDirectory() as tmp:
-    tmp = Path(tmp)
-    ph = photo(tmp / 'p.png')
-    for key, scene, size in (('P1', chain_scene(), {'us': 7}), ('E1', pair_scene(), None),
-                             ('B1', cuff, {'wrist_mm': 165.0}), ('T1', loop_scene(), {'length_mm': 165.0})):
-        glb = tmp / f'{key}.glb'
-        s = scene.copy()
-        s.apply_scale(1.0 / s.extents.max())  # unitless, ~1 across, like a Tripo GLB
-        s.export(glb)
-        d = job.run_job(ph, size, 18, 'recommended', 'cz', tmp / key, glb=glb, spec_key=key,
-                        understand_provider=reader, design=key)
-        r = json.loads((d / 'job_report.json').read_text())
-        steps = {x['step']: x for x in r['steps']}
-        names = [x['step'] for x in r['steps']]
-        assert 'canonicalise' not in names and 'shank' not in names and 'gallery' not in names, names
-        assert r['order']['target_id_mm'] is None and r['order']['category'] == READINGS[key]['piece']['category']
-        assert steps['findings']['status'] == 'ok', steps['findings']
-        assert steps['export']['status'] == 'ok', steps['export']
-        assert steps['castability']['status'] == 'ok'
-        assert steps['castfix']['status'] == 'ok', steps['castfix']  # NOTESA-04: repaired like a ring, without its shank
-        assert r['output']['solid'], r['output']
-        if key != 'T1':
-            assert names[names.index('image_to_3d') + 1:names.index('findings') + 1] == \
-                ['cast_part', 'repair', 'trim', 'symmetry', 'findings'], names
-        if key == 'E1':
-            assert steps['findings']['report']['pair'] in ('mirror', 'copy')
-        if key == 'T1':
-            assert steps['findings']['report']['links'] == 28
-        print(key, r['status'], [(x['step'], x['status'], x['verdict']) for x in r['steps']][5:])
 
 print('test_nonring: all checks passed')

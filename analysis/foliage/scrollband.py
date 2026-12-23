@@ -21,18 +21,17 @@ from bench import camera, checklist, foliage as F, forms, look, trace, wires  # 
 GROUND = band.FIELD_T - 0.05                    # mm over the bore: the carving's ground, just under the field's face
 AXIS = 4.65                                     # s of the fleur's middle line
 ROLL = .06                                      # mm: the rounded edge of a carved leaf
-FULL = 1.35                                     # traced widths are a blade's bright middle; its edges are fainter
 STYLE = F.Style(rise_mm=.24, layer_mm=.05, tilt_mm=(0, .08), arch_mm=.08, cup_mm=-.14, hollow_mm=.07, fade=.35,
-                ridge_mm=.12, ridge_half_mm=.10, point_mm=.8, wall_mm=.25, lip_mm=0,
+                ridge_mm=.12, ridge_half_mm=.10, point_mm=.8, wall_mm=.22, lip_mm=.10,
                 back_mm=.35, tip_mm=.16)
 # the two round drops beside the fleur: (s, v, height over the ground, radius), root first
-DROP = [(2.68, .42, .16, .11), (2.50, .90, .26, .24), (2.40, 1.18, .24, .19)]
+DROP = [(2.72, .36, .14, .07), (2.52, .86, .24, .27), (2.44, 1.13, .25, .24)]
 
 
 def blade(points, layer):
     """points: (s, v, width) in mm, root first."""
     s, v, width = np.array(points, float).T
-    left, right = F.rails(np.stack([s, -v], 1), width * FULL)
+    left, right = F.rails(np.stack([s, -v], 1), width)
     return F.Blade(left, right, layer=layer, roll_mm=(ROLL, ROLL))
 
 
@@ -72,6 +71,10 @@ FLEUR_MIDDLE = [
     ([(4.15, .72, .46), (4.65, .72, .58), (5.20, .80, .42)], 4),                         # the knot's band
     ([(4.65, -.55, .34), (4.65, .20, .26), (4.65, .75, .34), (4.65, 1.20, .28)], 1),     # stem
 ]
+
+# below what can be cast, so the workshop is told (spacing read off the photo, near its 0.044 mm a pixel; depth a CAD default)
+HATCHING = ('Hand engraving after casting: fine parallel lines inside each leaf, about 0.15 mm apart, running along the leaf '
+            'as in the photo, depth 0.1-0.3 mm; the leaf faces are cast smooth for it.')
 
 
 def blades():
@@ -147,7 +150,7 @@ def main(photo: str, out: str, sign: bool) -> int:
         return 0
     order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=band.BORE, design='foliage_scroll')
     start = time.time()
-    rep = checklist.sign_off(metal, [], order, out / 'signoff', photo_stones=[])
+    rep = checklist.sign_off(metal, [], order, out / 'signoff', photo_stones=[], remarks=(HATCHING,))
     print(f'sign_off {time.time() - start:.0f} s, castable {rep["castable"]}, failing {rep["failing"]}, notes {rep["notes"]}')
     return 0 if rep['castable'] else 1
 

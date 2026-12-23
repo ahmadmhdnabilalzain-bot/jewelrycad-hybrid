@@ -130,6 +130,28 @@ def test_a_sketch_that_is_no_manifold_is_repaired_before_its_frame_is_read():
     assert abs(info["hole_found_mm"] * info["scale"] - 17.0) < 0.01, info
 
 
+def test_a_dense_seamed_sketch_is_read_light_and_stays_closed():
+    """FF-06: a sketch arrives at 2 M faces with its texture seams unwelded, and every step paid for them (CB03
+    270 s, 5.9 GB). It is read at SKETCH_FACES, welded first so that no seam tears open, and the built solid is the
+    same piece."""
+    band = trimesh.creation.torus(9.5, 1.0, major_sections=1400, minor_sections=400)
+    band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    loose = band.copy()                                   # a seam: every corner of these faces has its own copy
+    seam = np.flatnonzero(loose.triangles_center[:, 0] > 9.0)
+    faces = loose.faces.copy()
+    faces[seam] = len(loose.vertices) + np.arange(3 * len(seam)).reshape(-1, 3)
+    sketch = trimesh.Trimesh(np.r_[loose.vertices, loose.triangles[seam].reshape(-1, 3)], faces, process=False)
+    assert len(sketch.faces) > 2 * FF.SKETCH_FACES and not sketch.is_watertight
+
+    result = FF.build(sketch, Request(part="ring", finger_hole=FingerHole(17.0), framed=True))
+
+    assert len(result.placed.faces) <= FF.SKETCH_FACES, len(result.placed.faces)
+    assert result.placed.is_watertight, "the seam tore open"
+    assert result.mesh.is_watertight and result.report["bodies"] == 1
+    assert abs(result.mesh.extents[0] - band.extents[0]) < 0.05, result.mesh.extents
+    assert result.report["sketch_missed_p99_mm"] < 0.1, result.report["sketch_missed_p99_mm"]
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

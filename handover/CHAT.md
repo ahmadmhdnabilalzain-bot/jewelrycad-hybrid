@@ -417,3 +417,86 @@ Ledger #110. The lead answers with what the sessions' own meters show; the true 
 > i need the actual cost once all fixes are done and the design generated is 100% accurate. then we test 5 different designs and check the average cost then divide that to get rate per minute
 
 Ledger #111: the cost is measured on five different designs that pass everything, after the merge and the round-trip test.
+
+No typed message between 13:23 and 13:45 UTC. Told in the chat: two stone-setting tools pass the sign-off on a small ring; a wrong rule of the lead (no claw tip above the stone) is taken out again; the animal head is rebuilt with deeper heads and its fold edges still wobble; stone size ranges are narrow for claws and wide for the rest; our lattice and spray fall short of the designer's in numbers; the merge waits for the last commits.
+
+> any sub session stalling or waiting on you?
+
+Yes: four, held back by the limit of sessions at once; the knowledge exam had been told as running but had not begun. It and a first judge were started.
+
+> all public and dont delete till you are done with them fully
+
+Answer to: private, or public with the 232 photos without a recorded licence removed? Ledger #112: public, photos stay until the work with them is done.
+
+> any sub session stalling or waiting on you?
+
+None then; two that had been refused a machine had been started again. (about 13:58 UTC)
+
+> so many sub sessions are showing yellow dot which usually means waiting for input from your side
+
+All open sessions were looked at: none waited for the founder, their questions had been answered. One real hold-up: 24 had not made the blind pictures 02 needs; ordered first. (about 14:11 UTC)
+
+> the knowledge pool need to match the brain of all the top jewelry designer in the world.
+
+Ledger #113. The lead opened three more knowledge sessions and split the whole field into six areas; the proof is exam round 4 with new sealed cases. (about 14:14 UTC)
+
+> we wont put a limit of hours. we basically quote per minute
+
+Ledger #114. Replaces the three hours. Session 30 changes the code; limits per step stay, to catch a step that hangs. (about 14:24 UTC)
+
+> any sub session waiting on you?
+
+None. All working except the examiner, who waits for the frozen pool, and the Blender session, kept open for the founder. (asked about 15:08 and again about 15:21 UTC)
+
+> so where did you reach with the upgrade of the knowledge pool
+
+57 pages instead of 27; 64 % of the numbers still from weak sources; last exam 44 %, the bar is 95 %. (about 15:13 UTC)
+
+> this picture is too bad too judge on. even with my eyes its not so clear
+
+Ledger #115. Right: the lead stopped the work on that photo; its verdicts do not count. (about 15:33 UTC)
+
+> isnt their any other 3d tough model?
+
+Yes: a ram's head and a griffin head from the Met, gold, four sharp photos each. Two sculptors work on them. (about 15:34 UTC)
+
+> add these to the tests later (two photos of rings, not in git)
+
+Ledger #116: added to the founder's own test, now 13 photos; nobody works on them before everything is confirmed. (about 15:38 UTC)
+
+> any sub session waiting on you? (twice)
+
+None waits on the founder. All 28 looked at, 25 at work, one running tests, two paused on purpose; one waited for the lead's go on #114 and got it. (about 16:05 and 16:10 UTC)
+
+> what is the status of the knowledge pool
+
+Much larger (guide pages 67,000 to 115,000 words), not finished and not at the level of #113: last sealed exam 44 % with the pool, 14 % without, mark 95 %. Open: decision table, weak numbers, hidden sides, makers, examples being tested, Arabic cut-outs. Then freeze, exam round 4. (about 16:13 UTC)
+
+> designers who use matrix gold or rhino. what advantages they have over our agent with blender
+
+The eye and constant correction (88 of 96 recorded misses are shape, count, place, depth), depth, free sculpture and rich openwork, experience, mature tools and parts. We can lead in checking, smoothness, scale, no forgotten mistakes. (about 16:17 UTC)
+
+> is there anything online to fill in the gaps of the tools available in matrix gold and rhino and add them to our disk and blender?
+
+Free: Instant Meshes, ocp-gordon (trial), SAM 3 later (rented machine, price first). JewelCraft duplicates ours. No free parts library or form-to-Rhino-surface tool found. (about 16:21 UTC)
+
+> i wont buy neither softwares, you have to build the gaps.
+> reverse engineer or find something useful online to save you time
+
+Ledger #117. Three sessions started. (about 16:25 UTC)
+
+> customer will be asked for these: weight preference: light weight or standard / size / gold karat / stones or diamond or what he needs if applicable / different angles of the picture if he has them. and what he gets before paying: weight range expectation / expected cost / expected completion time. then he pays. no refunds. and once we take an order we have to do it
+
+Ledger #118. Web part waits (#107); the weight range before the design is engine work, queued with session 30 after #114. (about 16:42 UTC)
+
+> thats why we cant have a faulty design since we dont refund.
+
+Added to ledger #118. (about 16:46 UTC)
+
+> how are the upgrades going.
+
+Answered about 16:47 UTC: three merges, the first in its last tests; 140 of 165 findings fixed; no finished piece proven yet; what is new and what is still weak.
+
+> any sub session waiting on you?
+
+Answered about 17:43 UTC: none on me; one (gaps A) waits for the founder's own go-ahead to open the designer practice files in `training_originals.zip`, to be typed in that session. Not given yet.

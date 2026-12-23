@@ -1,6 +1,6 @@
 """Animal heads for bangle and bracelet terminals, from landmarks named on the photo. Page: agent/skills/animal_heads.md.
 
-    rig = heads.fit(heads.species('ram'), cam, PIXELS, near=figure.place(cam, PIXELS['brow'], x=4))
+    rig = heads.fit(heads.species('ram'), cam, PIXELS, near=figure.place(cam, PIXELS['brow'], x=4), outline=HEAD_PX)
     work = [..., forms.Stroke(heads.head(rig), blend=0.3)]                    # joined to the neck
     rig = heads.stand(heads.species('snake'), at=end, forward=tangent, up=out, length_mm=14)     # no photo to fit
 """

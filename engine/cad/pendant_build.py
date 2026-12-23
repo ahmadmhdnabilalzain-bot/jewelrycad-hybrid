@@ -79,7 +79,20 @@ def build(d: dict, ref: Ref | None, karat: int) -> Assembly:
     for tp, p, name in elements:
         if tp.startswith("bail."):
             report.append({"element": name, "built": f"{tp}: {_bail(asm, tp[5:], p, karat, name)}"})
+    if "hang_on" in asm.meta:
+        _lay_apart(asm)
     return asm
+
+
+def _lay_apart(asm: Assembly) -> None:
+    """A locket's lid clear of its case, as the caster gets it: shut, the two would fuse in the mould. It moves
+    straight to the front, so the balance on the chain reads as the shut locket's. The move is in meta["shut_mm"], for
+    cad.locket.shut to undo."""
+    lid = next(q for q in asm.parts if q.name == asm.meta["hang_on"].removesuffix("_case"))
+    rest = [CP.robust_manifold(q.shape).bounding_box() for q in asm.parts if q is not lid]
+    dz = max(b[5] for b in rest) - CP.robust_manifold(lid.shape).bounding_box()[2] + LK.LAY_MM
+    lid.shape = CP.robust_manifold(lid.shape).translate([0.0, 0.0, float(dz)])
+    asm.meta["shut_mm"] = float(dz)
 
 
 def _locket(asm: Assembly, p: dict, karat: int, name: str) -> dict:
@@ -92,7 +105,7 @@ def _locket(asm: Assembly, p: dict, karat: int, name: str) -> dict:
         raise CP.PlanGap(f"{name}: " + "; ".join(bad))
     dims = {"kind": "locket", "stone_xy": None, "face_z": float(it.lid.bounding_box()[5]),
             "cavity_mm3": round(it.cavity_mm3), "play_mm": LK.PLAY,
-            "note": "two castings, shown shut: set them apart on the tree, at this gap a print of them shut fuses"}
+            "note": "two castings, laid apart in the file; fitted shut at the bench on the hinge pin"}
     asm.add(Part(name, "ornament", it.lid, meta=dims), Part(f"{name}_case", "ornament", it.case))
     asm.meta.setdefault("bought", []).extend(it.bought)
     asm.meta["hang_on"] = f"{name}_case"

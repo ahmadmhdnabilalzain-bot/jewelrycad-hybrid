@@ -5,6 +5,7 @@ import { canEmail, orderNumber } from "./mail";
 import { paymentsMode, PRICE_CENTS } from "./payments";
 import { loadJob } from "./store";
 import { WEIGHT_VERSIONS, type BuildResult, type Job, type PublicFile, type PublicFiles, type PublicJob } from "./types";
+import { offeredKinds } from "./kinds";
 
 /** The customer's job, brought up to date when the mock engine is playing it. */
 export async function getJob(id: string): Promise<Job> {
@@ -75,7 +76,7 @@ export function toPublic(job: Job): PublicJob {
   const paid = job.status === "paid";
   return {
     id: job.id, createdAt: job.createdAt, updatedAt: job.updatedAt, status: job.status, piece_type: job.piece_type,
-    size: job.size, photo: job.photo, attempt: job.attempt, stage: job.stage, progress: job.progress, step: job.step,
+    size: job.size, photo: job.photo, attempt: job.attempt, stage: job.stage, progress: job.progress, step: job.step, work: job.work, kinds: offeredKinds(),
     error: job.error, attention: job.attention, finalizing: job.finalizing, choices: job.choices, change_requests: job.change_requests,
     analysis: job.analysis && without(job.analysis, "spec"),
     variations: job.variations?.map((v) => without(v, "spec")),
