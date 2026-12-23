@@ -520,11 +520,11 @@ def _across(x, y, d):
     return [(x - d / 2, y), (x + d / 2, y)]
 
 
-def test_a_white_seat_read_as_stone_is_caught_by_the_pitch():
+def test_a_white_seat_read_as_stone_is_flagged_by_the_pitch_and_the_mark_stands():
     photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
     xs = [150, 191.5, 233]                                   # 2.0 mm stones, 0.075 mm apart, 20 px per mm
     got = S.marked(photo, OUTLINE, [_across(x, 200, 50) for x in xs], px_per_mm=20)       # each edge read 25 % wide
-    assert np.allclose(got.seen_px, 40), got.seen_px
+    assert np.allclose(got.seen_px, 50), got.seen_px
     assert got.doubt == 'size uncertain: 2.0 to 2.5 mm (3 of 3 stones)', got.doubt
 
 
@@ -540,9 +540,9 @@ def test_a_lone_stone_is_bounded_by_its_table_and_claw_tips():
     alone = S.marked(photo, OUTLINE, edge, px_per_mm=20)
     assert alone.doubt == 'size uncertain: one measure only, 6.2 mm (1 of 1 stones)', alone.doubt
     table = S.marked(photo, OUTLINE, edge, px_per_mm=20, table=[_across(200, 200, 57)])
-    assert np.allclose(table.seen_px, 100) and table.doubt == 'size uncertain: 5.0 to 6.2 mm (1 of 1 stones)', table.doubt
+    assert np.allclose(table.seen_px, 123) and table.doubt == 'size uncertain: 5.0 to 6.2 mm (1 of 1 stones)', table.doubt
     claws = S.marked(photo, OUTLINE, [_across(200, 200, 90)], px_per_mm=20, claws=[_across(200, 200, 96)])
-    assert np.allclose(claws.seen_px, 96) and not claws.doubt, (claws.seen_px, claws.doubt)
+    assert np.allclose(claws.seen_px, 90) and not claws.doubt, (claws.seen_px, claws.doubt)
 
 
 def test_stones_far_apart_are_no_row():
@@ -567,9 +567,16 @@ def test_the_pitch_is_measured_where_the_stones_sit_not_in_a_tilted_picture():
     photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
     ends = [_across(200, y, 40) for y in (170, 200, 230)]                    # 30 px apart in the picture, seen at a slant
     flat = S.marked(photo, OUTLINE, ends, px_per_mm=20)
-    assert np.allclose(flat.seen_px, 30, atol=3), flat.seen_px               # the picture's pitch cuts the size
+    assert np.allclose(flat.seen_px, 40) and flat.doubt, (flat.seen_px, flat.doubt)     # the picture's pitch only flags
     there = S.marked(photo, OUTLINE, ends, px_per_mm=20, places=[(10, y) for y in (0, 2.075, 4.15)])
     assert np.allclose(there.seen_px, 40) and not there.doubt, (there.seen_px, there.doubt)
+
+
+def test_a_pitch_a_hair_from_the_mark_snaps_it_to_a_melee_size_and_a_further_one_does_not():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    for edge, want, doubted in ((41, 40, False), (43, 43, True)):            # 2.05 and 2.15 mm, the pitch says 2.0
+        got = S.marked(photo, OUTLINE, [_across(x, 200, edge) for x in (150, 191.5, 233)], px_per_mm=20)
+        assert np.allclose(got.seen_px, want) and bool(got.doubt) == doubted, (edge, got.seen_px, got.doubt)
 
 
 if __name__ == '__main__':

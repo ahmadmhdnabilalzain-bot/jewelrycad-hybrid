@@ -633,38 +633,46 @@ def enlarged(rgba: np.ndarray, outline_px) -> Image.Image:
 
 
 GIRDLE_GAP_MM = (seats.RULES['pave_gap'] + 0.10) / 2       # pave 0.05, cast in place 0.10 (CIP-029/030)
+PITCH_SURE_MM = 0.075      # what the pitch cannot say: 0.025 of the gap, and 0.05 of the two marked middles
 AGREE = 1.08               # two measures of one stone further apart than this: its size is uncertain
 
 
-def _checked_size(at: np.ndarray, edge: np.ndarray, px_per_mm: float, table, claws, places) -> tuple[np.ndarray, str]:
+def _checked_size(edge: np.ndarray, px_per_mm: float, table, claws, places) -> tuple[np.ndarray, str]:
     """Each hand-marked edge held against a second measure: the pitch to the neighbours in a row, the table facet, the
-    claw tips. An edge alone is read short where claws hide it and long where a white seat looks like stone. Returns the
-    sizes in px (a melee size where one lies in the range) and what is uncertain."""
+    claw tips. An edge alone is read short where claws hide it and long where a white seat looks like stone. A careful
+    mark is never overruled: where a measure disagrees by more than its own uncertainty the size is left as marked and
+    flagged. Where all agree, a melee size that close replaces it. Returns the sizes in px and what is uncertain."""
     sizes, unsure = edge.copy(), []
-    for i in range(len(at)):
+    for i in range(len(edge)):
         far = np.linalg.norm(places - places[i], axis=1) * px_per_mm
         like = (np.maximum(edge, edge[i]) < 1.3 * np.minimum(edge, edge[i])) & (far < 1.5 * np.maximum(edge, edge[i]))
         like[i] = False
-        # neighbours need not touch, so the pitch only caps a size; a tilted view shortens it, so the longer of two counts
-        pitch = np.sort(far[like])[:2].max() - GIRDLE_GAP_MM * px_per_mm if like.any() else np.inf
-        second = [pitch] if pitch <= AGREE * edge[i] else []
+        marked_mm = edge[i] / px_per_mm
+        values, off = [marked_mm], []                     # (mm) every measure; off: does each second one disagree
+        # neighbours need not touch, so a longer pitch says nothing; a tilt shortens it, so the longer of two counts
+        pitch = np.sort(far[like])[:2].max() / px_per_mm - GIRDLE_GAP_MM if like.any() else np.inf
+        if pitch <= marked_mm + PITCH_SURE_MM:
+            values.append(pitch)
+            off.append(marked_mm - pitch > PITCH_SURE_MM)
         if table is not None and table[i] is not None:
-            second.append(np.linalg.norm(np.subtract(*np.asarray(table[i], float))) / seats.GEM['table'])
-        least = 0 if claws is None or claws[i] is None else np.linalg.norm(np.subtract(*np.asarray(claws[i], float)))
-        values = [edge[i], *second]
-        if least > min(values):
-            values.append(least)
-        lo, hi = max(min(values), least) / px_per_mm, max(values) / px_per_mm
-        best = np.clip((np.median(second) if second else edge[i]) / px_per_mm, lo, hi)
-        melee = [m for m in seats.MELEE_MM if lo - .025 <= m <= hi + .025]
-        sizes[i] = (min(melee, key=lambda m: abs(m - best)) if melee else best) * px_per_mm
-        if len(values) == 1 or max(values) > AGREE * min(values):
-            unsure.append((min(values) / px_per_mm, max(values) / px_per_mm, len(values) == 1))
+            values.append(np.linalg.norm(np.subtract(*np.asarray(table[i], float))) / seats.GEM['table'] / px_per_mm)
+            off.append(max(values[-1], marked_mm) > AGREE * min(values[-1], marked_mm))
+        if claws is not None and claws[i] is not None:
+            least = np.linalg.norm(np.subtract(*np.asarray(claws[i], float))) / px_per_mm
+            if least > min(values):                       # claw tips stand inside the girdle: only a bound from below
+                values.append(least)
+                off.append(least > AGREE * marked_mm)
+        if not off or any(off):
+            unsure.append((min(values), max(values), not off))
+            continue
+        near = [m for m in seats.MELEE_MM if abs(m - marked_mm) <= PITCH_SURE_MM]
+        if near:
+            sizes[i] = min(near, key=lambda m: abs(m - marked_mm)) * px_per_mm
     if not unsure:
         return sizes, ''
     lo, hi = min(u[0] for u in unsure), max(u[1] for u in unsure)
     said = f'one measure only, {hi:.1f} mm' if all(u[2] for u in unsure) else f'{lo:.1f} to {hi:.1f} mm'
-    return sizes, f'size uncertain: {said} ({len(unsure)} of {len(at)} stones)'
+    return sizes, f'size uncertain: {said} ({len(unsure)} of {len(edge)} stones)'
 
 
 def marked(rgba: np.ndarray, outline_px, ends, px_per_mm: float | None = None, table=None, claws=None, places=None) -> Found:
@@ -696,7 +704,7 @@ def marked(rgba: np.ndarray, outline_px, ends, px_per_mm: float | None = None, t
     places = at / px_per_mm if places is None else np.asarray(places, float)
     if len(places) != len(at):
         raise ValueError(f'stones_on_photo.marked: {len(places)} places for {len(at)} stones')
-    sizes, doubt = _checked_size(at, across, px_per_mm, table, claws, places)
+    sizes, doubt = _checked_size(across, px_per_mm, table, claws, places)
     return Found(at, sizes, np.ones(len(at)), f'{why}; {doubt}' if doubt else why, across, doubt=doubt)
 
 
