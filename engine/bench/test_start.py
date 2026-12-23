@@ -359,6 +359,60 @@ def test_a_dome_with_windows_is_an_open_shell_and_a_solid_one_says_so():
         assert '## Not finished' in text and 'head: a solid dome' in text and 'ASSUMED' in text and '`scale:`' in text, text
 
 
+def test_an_element_on_the_band_is_seated_where_the_photo_shows_it():
+    with tempfile.TemporaryDirectory() as tmp:
+        cam = camera.facing((900, 500), .1, (450, 250), (14.0, 0.0))
+        band = start.oval([58.0, 58.0 * .85], 6.0)
+        at = 58 * .85 / 2 + 6                                    # the front of the tube; a box 8 x 8 mm, 14 mm off middle
+        z = at - 6 * (14 / 32) ** 2                              # near enough the oval's surface there
+        box = [[14 + dx, dy, z] for dx, dy in ((-4, -4), (4, -4), (4, 4), (-4, 4))]
+        have = fit_photo.shadow(cam, band, 900)
+        im = Image.new('RGBA', (900, 500))
+        im.paste((210, 170, 80, 255), (0, 0), Image.fromarray((have * 255).astype(np.uint8)))
+        outline = np.round(cam.project(np.array(box, float))[0], 1).tolist()
+        ImageDraw.Draw(im).polygon([tuple(q) for q in outline], fill=(210, 170, 80, 255))
+        folder = Path(tmp)
+        im.save(folder / 'photo.png')
+        (folder / 'order.json').write_text(json.dumps({'kind': 'bracelet', 'bangle': True, 'inner_diameter_mm': 58.0}))
+        t = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+        middle = np.stack([32 * np.cos(t), np.zeros_like(t), (58 * .85 / 2 + 3) * np.sin(t)], 1)
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
+            {'name': 'band', 'shape': 'oval', 'points': np.round(cam.project(middle)[0], 1).tolist(), 'width_px': 60},
+            {'name': 'box', 'shape': 'plate', 'on': 'band', 'points': outline, 'thick_mm': 2.0}]}))
+        got = start.start(folder)
+        assert got['regions']['overlap'] > .93, got['regions']
+        piece = run_build(folder)
+        assert piece.metal.is_watertight and len(piece.metal.split(only_watertight=False)) == 1
+        mid = loaded(folder)['part_box'](None).bounds.mean(0)
+        assert abs(mid[0] - 14) < 1.5 and 27 < mid[2] < 33, mid          # on the front of the band, not in its middle
+        assert 'weld' not in (folder / 'start.md').read_text()
+
+
+def test_on_band_needs_a_band():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'pendant'})
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
+            {'name': 'box', 'shape': 'plate', 'on': 'band', 'points': [[0, 0], [9, 0], [9, 9]]}]}))
+        try:
+            start.start(folder)
+        except ValueError as e:
+            assert 'band' in str(e), e
+        else:
+            raise AssertionError('placed on a band that is not there')
+
+
+def test_on_a_round_band_an_element_stands_on_its_outside_at_the_angle_seen():
+    cam = camera.facing((900, 900), .05, (450, 450))                  # looking down the z axis, the finger axis upright
+    a, r = np.radians(35.0), 11.0
+    spot = np.array([r * np.sin(a), 1.0, r * np.cos(a)])
+    along = np.array([np.cos(a), 0.0, -np.sin(a)])
+    box = [spot + along * u + np.array([0.0, v, 0.0]) for u, v in ((-2, -2), (2, -2), (2, 2), (-2, 2))]
+    made = start.on_band(cam.project(np.array(box))[0], cam, dict(r_mm=r, width_mm=5.0, deep_mm=2.0), 1.5)
+    mid = made.bounds.mean(0)
+    assert made.is_watertight and np.linalg.norm(mid - (spot + np.array([np.sin(a), 0, np.cos(a)]) * .25)) < .5, mid
+    assert abs(np.ptp(made.vertices @ along) - 4) < .2 and abs(np.ptp(made.vertices[:, 1]) - 4) < .2
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

@@ -281,6 +281,44 @@ def oval(inner, tube_mm: float) -> trimesh.Trimesh:
     return _mesh(bangle_curves.sweep(curve, us, np.tile(section, (len(us), 1, 1)), closed=True), 'oval band')
 
 
+def on_band(points, cam: camera.Camera, band: dict, thick_mm: float = THICK_MM) -> trimesh.Trimesh:
+    """An element read on the photo, seated on the band: flat, on the plane that touches the band where the camera sees
+    the middle of its outline, standing thick_mm out of it and sunk to the band's middle to weld. band: {'inner': [a, b],
+    'tube_mm': d} for an oval, {'r_mm': outer radius, 'width_mm': w, 'deep_mm': t} for a ring (finger axis +Y)."""
+    t = np.linspace(0, 2 * np.pi, 1440, endpoint=False)[:, None]
+    across = np.linspace(-.5, .5, 15)[None]
+    if 'inner' in band:
+        a, b = (v / 2 + band['tube_mm'] / 2 for v in band['inner'])
+        n = np.stack([np.cos(t) / a, 0 * t, np.sin(t) / b], -1)
+        n = n / np.linalg.norm(n, axis=-1, keepdims=True)
+        deep = band['tube_mm']
+        on = np.stack([a * np.cos(t), 0 * t, b * np.sin(t)], -1) + n * deep / 2
+        width = deep
+    else:
+        n = np.stack([np.sin(t), 0 * t, np.cos(t)], -1)
+        on, deep, width = n * band['r_mm'], band['deep_mm'], band['width_mm']
+    on = on + np.array([0.0, 1.0, 0.0]) * (across * width)[..., None]
+    normals = np.broadcast_to(n, on.shape)
+    px, _ = cam.project(on.reshape(-1, 3))
+    lens = cam.rot[2] * cam.dist
+    facing = ((lens - on) * normals).sum(-1) / np.linalg.norm(lens - on, axis=-1) > .2
+    want = np.asarray(points, float)
+    want = (want.min(0) + want.max(0)) / 2
+    miss = np.where(facing.ravel(), np.linalg.norm(px - want, axis=1), np.inf)
+    k = int(np.argmin(miss))
+    spot, up = on.reshape(-1, 3)[k], normals.reshape(-1, 3)[k]
+    along = np.cross((0.0, 1.0, 0.0), up)
+    along = along / np.linalg.norm(along)
+    frame = np.stack([along, np.cross(up, along), up], 1)                       # element (u, v, w) -> piece
+    origin, d = cam.rays(points)
+    hit = origin + d * (((spot - origin) @ up) / (d @ up))[..., None]
+    face = m3d.CrossSection([((hit - spot) @ frame)[:, :2]], m3d.FillRule.EvenOdd)
+    if face.area() <= 0:
+        raise ValueError('this outline on the band encloses nothing: it crosses itself or lies edge-on to the camera')
+    made = face.extrude(thick_mm + deep / 2).translate((0.0, 0.0, -deep / 2))
+    return _mesh(made.transform(np.column_stack([frame, spot]).tolist()), 'element on the band')
+
+
 def _oval_camera(order: dict, element: dict, size) -> tuple[camera.Camera, dict, str, str | None]:
     """(camera, the band's inner axes and tube, what was assumed, the question). The tube's middle line, marked on the
     photo, is an ellipse: its long axis gives the scale, how open it is gives the lean over the band."""
@@ -369,6 +407,10 @@ def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
             raise ValueError(f'element {name!r} has no points')
         made = {k: e[k] for k in ('thick_mm', 'height_mm', 'width_px', 'z_mm', 'holes') if k in e}
         part = dict(name=name, shape=shape, points=e.get('points', []), args=made)
+        if on := e.get('on'):
+            if on != 'band' or shape != 'plate':
+                raise ValueError(f'element {name!r}: `on: band` seats a plate on the band; got on {on!r}, shape {shape!r}')
+            part['on'] = on
         if shape == 'stones':
             got = stones_on_photo.find_stones(np.asarray(cut), e['points'])
             made['stones'] = [[round(float(x), 1), round(float(y), 1), round(float(d), 1)]
@@ -398,6 +440,7 @@ def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, he
         made = (f"start.hoop(CAMERA['band']['shape'], {bore / 2!r}, camera_of(photo), {heads!r})" if p['shape'] == 'hoop' else
                 f"start.bail(**{p['args']!r})" if p['shape'] == 'bail' else
                 f"start.oval(**{p['args']!r})" if p['shape'] == 'oval' else
+                f"start.on_band({p['points']}, camera_of(photo), **{p['args']!r})" if p.get('on') else
                 f"start.solid({p['shape']!r}, {p['points']}, camera_of(photo), {p['plane']!r}{args})")
         body += [f"def part_{p['name']}(photo):", f'    return {made}', '', '']
     listed = ', '.join(f"Part('{p['name']}', part_{p['name']}, photo" + (", material='white')" if p['shape'] == 'stones' else ')')
@@ -525,10 +568,21 @@ def start(folder) -> dict:
         if p['shape'] == 'plate' and (p['args'].get('holes') or p['plane'][0] == 'top') and 'thick_mm' not in p['args']:
             wide = _stroke_px(mask, p['points']) / cam.px_per_mm
             p['args']['thick_mm'] = round(float(np.clip(wide, FLOOR_MM, THICK_MM)), 2)          # a thin part is as deep as wide
+    if seated := [p for p in parts if p.get('on')]:
+        if any(p['shape'] == 'oval' for p in parts):
+            under = dict(made_oval)
+        elif ringed:
+            width, thick = float(cam.band['shape'][0]), float(cam.band['shape'][3])         # camera._band_loops
+            under = dict(r_mm=round(float(top), 3), width_mm=round(width, 3), deep_mm=round(thick, 3))
+        else:
+            raise ValueError('`on: band` needs a band under it: a shape: oval element, or a ring\'s camera')
+        for p in seated:
+            p['args'] = dict(band=under, thick_mm=p['args'].get('thick_mm', THICK_MM))
+            p['plane'] = ('on the band', 0.0)
     drawn = [p for p in parts if p['shape'] != 'stones' or p['args'].get('stones')]
     heads = []
     for p in drawn if ringed else ():                    # a head stands over the finger's middle line: it takes the band there
-        if p['shape'] not in ('plate', 'dome'):
+        if p.get('on') or p['shape'] not in ('plate', 'dome'):
             continue
         if p['plane'][0] == 'top':
             p['plane'] = ('top', round(float(top) - FLOOR_MM, 3))           # sunk into the band, to weld
@@ -541,6 +595,7 @@ def start(folder) -> dict:
     if not drawn:
         raise ValueError('nothing to build: ' + '; '.join(f"{p['name']}: {p.get('read')}" for p in parts))
     solids = {p['name']: hoop(cam.band['shape'], r_in, cam, heads) if p['shape'] == 'hoop'
+              else on_band(p['points'], cam, **p['args']) if p.get('on')
               else oval(**p['args']) if p['shape'] == 'oval'
               else solid(p['shape'], p['points'], cam, p['plane'], **p['args']) for p in drawn}
     hung = None

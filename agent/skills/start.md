@@ -61,3 +61,5 @@ on an outline, so that shape, count and place are wrong only where the reading i
   a depth, plate instead of dome: a dome only where the face visibly swells), run again. Three passes is normal.
 - **The overlap says nothing about depth or likeness.** A plate is a slab cut to the outline: it can score 0.9 and look
   nothing like a claw setting. Turn it in the live bench and build the real parts.
+- **Stone boxes, motifs and heads on a band**: `{shape: plate, on: band, points: its outline, thick_mm: how far it stands out}`.
+  It is seated flat where the camera sees it, on an oval band or a ring's. For a bangle, ask the wearer's size (`inner_mm:`).
