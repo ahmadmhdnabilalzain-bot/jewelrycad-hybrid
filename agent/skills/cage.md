@@ -18,28 +18,43 @@ is crisp, smooth everywhere else. The cage is yours; `fit` only moves it onto wh
 
 ## One full example
 
-A side view (no Blender needed): three rings, an eye, the outline traced in pixels.
+A `build.py` for a side view: three rings, an eye, the outline traced in pixels. Change a number, then
+`bench_look` (or `python -m bench.live look build.py photo.png`): the fit runs again and the head is beside the photo.
+The fit's table is printed: read it. `NotFitted` stops the look and says what to repair.
 
 ```python
 import numpy as np
 from bench import cage
 from bench.camera import Camera
-
-head = cage.loft([('neck', (-6, 0, 0), 3, 3, 3), ('brow', (0, 0, 0), 3.4, 3, 3), ('nose', (6, 0, 0), 1.6, 1.6, 1.6)],
-                 up=(0, 1, 0), around=12, mirror='z')
-head.split('brow', 'nose', .5, 'eyes')
-head.inset('neck', 'brow', cols=(1, 3), by=.4, name='eye')
-head.crease('eye', 2.0)
+from bench.live import Part
 
 # 10 px to the mm, looking along -z, the piece's origin at pixel (400, 300)
-cam = Camera(np.eye(3), 200.0, 2000.0, 400, 300, 800, 600)
-brow = np.array([(342, 268), (370, 263), (400, 262), (430, 270), (452, 282)], float)     # traced: the upper outline
-jaw = np.array([(342, 332), (370, 333), (400, 332), (430, 326), (452, 316)], float)      # traced: the lower outline
+CAMERA = Camera(np.eye(3), 200.0, 2000.0, 400, 300, 800, 600)
+BROW = np.array([(342, 268), (370, 263), (400, 262), (430, 270), (452, 282)], float)     # traced: the upper outline
+JAW = np.array([(342, 332), (370, 333), (400, 332), (430, 326), (452, 316)], float)      # traced: the lower outline
 
-fitted, report = cage.fit(head, [cage.View(cam, outline=[brow, jaw])])
-print(report)                        # mm per part, before -> after, and what no photo sees
-metal = fitted.solid()
+
+def head():
+    c = cage.loft([('neck', (-6, 0, 0), 3, 3, 3), ('brow', (0, 0, 0), 3.4, 3, 3), ('nose', (6, 0, 0), 1.6, 1.6, 1.6)],
+                  up=(0, 1, 0), around=12, mirror='z')
+    c.split('brow', 'nose', .5, 'eyes')
+    c.inset('neck', 'brow', cols=(1, 3), by=.4, name='eye')
+    c.crease('eye', 2.0)
+    fitted, report = cage.fit(c, [cage.View(CAMERA, outline=[BROW, JAW])])
+    print(report)                                    # mm per part, before -> after, and what no photo sees
+    return fitted.solid(step=.2)
+
+
+def parts(photo):
+    return [Part('head', head)]                      # build(photo) unites the parts and cuts what is exact
+
+
+def camera_of(photo):
+    return CAMERA
 ```
+
+**Rings of a beast head**, neck to nose: `neck`, `mane`, `cheek`, `brow`, `eye` (the socket ring), `muzzle`, `nostril`
+(the tip). The ear and the eye are cut into the patch between two of them.
 
 ## What it does not know
 
