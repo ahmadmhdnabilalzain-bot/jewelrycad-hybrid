@@ -1,6 +1,6 @@
 """Closed bodies in space as one distance field (mm, negative inside), joined and cut softly. Undercuts and openings are natural here."""
 import numpy as np
-from scipy.interpolate import CubicSpline, PchipInterpolator
+from scipy.interpolate import CubicSpline, PchipInterpolator, RegularGridInterpolator
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
 from scipy.spatial import cKDTree
 from skimage.measure import marching_cubes
@@ -84,25 +84,38 @@ class Clay:
         ok = size > 1e-7
         p, nrm = fine[ok], nrm[ok] / size[ok][:, None]
         cut, g = s.region(p.min(0) - 1.6, p.max(0) + 1.6)
-        q = g.reshape(-1, 3)
-        far, i = cKDTree(p).query(q, k=5, workers=-1)
-        side = ((q[:, None] - p[i]) * nrm[i]).sum(-1)
-        w = 1 / (far + .02) ** 2
-        flat = (side * w).sum(1) / w.sum(1)
-        return cut, np.where(far[:, 0] < .25, flat, np.sign(flat) * far[:, 0]).reshape(g.shape[:3])
+        tree = cKDTree(p)
+
+        def reach(q):
+            far, i = tree.query(q, k=5, workers=-1)
+            side = ((q[:, None] - p[i]) * nrm[i]).sum(-1)
+            w = 1 / (far + .02) ** 2
+            flat = (side * w).sum(1) / w.sum(1)
+            return np.where(far[:, 0] < .25, flat, np.sign(flat) * far[:, 0])
+        k = max(int(.5 / s.step), 1)                         # coarse first, fine only near the skin
+        axes = [np.unique(np.r_[np.arange(0, m, k), m - 1]) for m in g.shape[:3]]
+        c = g[np.ix_(*axes)]
+        rough = RegularGridInterpolator(axes, reach(c.reshape(-1, 3)).reshape(c.shape[:3]))
+        d = rough(np.stack(np.meshgrid(*[np.arange(m) for m in g.shape[:3]], indexing='ij'), -1).reshape(-1, 3)).reshape(g.shape[:3])
+        near = np.abs(d) < BAND + .4
+        d[near] = reach(g[near])
+        return cut, d
 
     def plate(s, outline, faces, round_=.5):
         """An outline in the y z plane made thick along x: faces(y, z, mm inside the outline) gives its two x faces."""
         from matplotlib.path import Path as Shape
         o = np.asarray(outline, float)
-        n = len(o)
-        o = CubicSpline(np.arange(n + 1), np.vstack([o, o[:1]]), bc_type='periodic')(np.linspace(0, n, 900, endpoint=False))
+        o = np.vstack([o, o[:1]])
+        t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(o, axis=0), axis=1))]
+        o = CubicSpline(t, o, bc_type='periodic')(np.linspace(0, t[-1], 1200, endpoint=False))
         cut, g = s.region(np.r_[-6, o.min(0) - 1.6], np.r_[6, o.max(0) + 1.6])
         yz = g[0, :, :, 1:].reshape(-1, 2)
         d = cKDTree(o).query(yz)[0] * np.where(Shape(o).contains_points(yz), -1, 1)
         d = d.reshape(g.shape[1:3])[None]
-        lo, hi = faces(g[:1, :, :, 1], g[:1, :, :, 2], -d)
-        e = np.maximum(lo - g[..., 0], g[..., 0] - hi)
+        lo, hi = (gaussian_filter(np.broadcast_to(q, d.shape), (0, .12 / s.step, .12 / s.step)) for q in faces(g[:1, :, :, 1], g[:1, :, :, 2], -d))
+        # a sloping face is nearer than it looks along x
+        true = lambda q: gaussian_filter(1 / np.sqrt(1 + sum(k ** 2 for k in np.gradient(np.broadcast_to(q, d.shape)[0], s.step))), .3 / s.step)[None]
+        e = np.maximum((lo - g[..., 0]) * true(lo), (g[..., 0] - hi) * true(hi))
         a, b = d + round_, e + round_
         return cut, np.minimum(np.maximum(a, b), 0) + np.hypot(np.maximum(a, 0), np.maximum(b, 0)) - round_
 
@@ -118,6 +131,49 @@ class Clay:
         a = s.f[cut]
         h = np.clip(.5 - .5 * (a + d) / soft, 0, 1)
         s.f[cut] = np.clip(a * (1 - h) - d * h + soft * h * (1 - h), -BAND, BAND)
+
+    def pocket(s, cam, outline, deep, side, soft=.08, slope=.5):
+        """Cut straight in along the sight lines of a photo: inside `outline` (its pixels) down to `deep` mm under the skin; walls steep, floor
+        reached over `slope` mm. `side`: +-1 along x or z, e.g. ('x', 1): only the clay on that side."""
+        from matplotlib.path import Path as Shape
+        o = np.asarray(outline, float)
+        n = len(o)
+        o = PchipInterpolator(np.arange(n + 1), np.vstack([o, o[:1]]))(np.linspace(0, n, 600, endpoint=False))
+        k = 'xyz'.index(side[0])
+        g = np.argwhere(np.abs(s.f) < BAND)
+        p = g * s.step + s.lo
+        ok = p[:, k] * side[1] > 0
+        g, p = g[ok], p[ok]
+        px, z = cam.project(p)
+        mm = -np.asarray(z).ravel() / cam.f                 # mm per pixel at that distance
+        near = np.all((px > o.min(0) - 40) & (px < o.max(0) + 40), 1)
+        g, px, mm, z = g[near], px[near], mm[near], np.asarray(z).ravel()[near]
+        cell = tuple(((px - px.min(0)) // (2.5 * s.step / mm.mean())).astype(int).T)        # only the first skin the camera meets
+        first = np.full([k.max() + 1 for k in cell], -np.inf)
+        full = s.f[tuple(g.T)] < 0
+        np.maximum.at(first, tuple(k[full] for k in cell), z[full])
+        near = z > first[cell] - deep - .5
+        g, px, mm = g[near], px[near], mm[near]
+        d = cKDTree(o).query(px, workers=-1)[0] * mm * np.where(Shape(o).contains_points(px), -1, 1)
+        i = tuple(g.T)
+        a = s.f[i]
+        floor = deep * np.sqrt(np.clip(-d / slope, 0, 1))
+        b = np.maximum(d, -a - floor)
+        h = np.clip(.5 - .5 * (a + b) / soft, 0, 1)
+        s.f[i] = np.clip(a * (1 - h) - b * h + soft * h * (1 - h), -BAND, BAND)
+
+    def hollow(s, cam, outline, inner, middle):
+        """What to take out of a shell: inside a photo's `outline`, as deep as the `inner` body goes; open to the front of its `middle` (x -> z)."""
+        from matplotlib.path import Path as Shape
+        cut, d = inner
+        _, g = s.region(s.lo + np.array([k.start for k in cut]) * s.step, s.lo + np.array([k.stop - 2 for k in cut]) * s.step)
+        g = g[:d.shape[0], :d.shape[1], :d.shape[2]]
+        o = np.asarray(outline, float)
+        n = len(o)
+        o = PchipInterpolator(np.arange(n + 1), np.vstack([o, o[:1]]))(np.linspace(0, n, 600, endpoint=False))
+        px, z = cam.project(g.reshape(-1, 3))
+        e = cKDTree(o).query(px, workers=-1)[0] * -np.asarray(z).ravel() / cam.f * np.where(Shape(o).contains_points(px), -1, 1)
+        return cut, np.maximum(e.reshape(d.shape), np.minimum(d, middle(g[..., 0]) - g[..., 2]))
 
     def hit(s, eye, rays):
         """Where sight lines meet the clay, and the outward direction there."""

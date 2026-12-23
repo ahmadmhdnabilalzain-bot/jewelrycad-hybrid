@@ -1,17 +1,11 @@
 import sys; sys.path.insert(0,'.')
 import numpy as np, cams, look, form
-from marks import MARKS,_AT
+from marks import _AT
 from scipy.optimize import least_squares
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as Ro
 folder=sys.argv[1]
-_,_,_,x=cams.fit(MARKS); base=cams.fit(MARKS)[0]
-# cobra foot - left out, but started from the full answer instead of from scratch
-names=[n for n in MARKS if len(MARKS[n])>1]; i=names.index('cobra foot -')
-x1=np.delete(x,np.arange(26+3*i,29+3*i))
-c=cams.fit({k:m for k,m in MARKS.items() if k!='cobra foot -'},x1)[0]
 dg=lambda A,B:np.degrees(np.linalg.norm(Ro.from_matrix(A.R@B.R.T).as_rotvec()))
-print('cobra foot - out, good start: turn deg',{v:round(dg(c[v],base[v]),1) for v in 'LRQ'},'its miss mm',round(cams.meet(c,MARKS['cobra foot -'])[1],2))
 mesh=form.build(.15).mesh(); C=cams.load()
 parts={'ring':lambda p:(p[:,2]<-9)&(p[:,1]<12.3),'cobra+disc':lambda p:p[:,1]>7,'muzzle':lambda p:(p[:,2]>6)&(p[:,0]>-5)&(p[:,0]<6)}
 for name,part in parts.items():

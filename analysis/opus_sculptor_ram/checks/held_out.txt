@@ -1,7 +1,6 @@
-cobra foot - out, good start: turn deg {'L': np.float64(1.4), 'R': np.float64(3.8), 'Q': np.float64(3.4)} its miss mm 0.3
-ring        held out, L: turned 0.5 deg; held-out miss median 0.20, 90 % 0.29; shift forward -0.10, down +0.02 mm
-ring        held out, R: turned 0.7 deg; held-out miss median 0.07, 90 % 0.26; shift forward -0.00, down -0.03 mm
-cobra+disc  held out, L: turned 0.2 deg; held-out miss median 0.17, 90 % 0.37; shift forward +0.05, down -0.00 mm
-cobra+disc  held out, R: turned 0.4 deg; held-out miss median 0.05, 90 % 0.24; shift forward -0.00, down -0.00 mm
-muzzle      held out, L: turned 0.3 deg; held-out miss median 0.16, 90 % 0.35; shift forward -0.02, down -0.07 mm
-muzzle      held out, R: turned 0.7 deg; held-out miss median 0.17, 90 % 0.32; shift forward +0.10, down -0.07 mm
+ring        held out, L: turned 0.7 deg; held-out miss median 0.14, 90 % 0.27; shift forward +0.05, down +0.02 mm
+ring        held out, R: turned 1.9 deg; held-out miss median 0.18, 90 % 0.41; shift forward +0.10, down -0.00 mm
+cobra+disc  held out, L: turned 0.7 deg; held-out miss median 0.14, 90 % 0.38; shift forward -0.02, down -0.02 mm
+cobra+disc  held out, R: turned 0.6 deg; held-out miss median 0.25, 90 % 0.39; shift forward -0.08, down +0.00 mm
+muzzle      held out, L: turned 0.7 deg; held-out miss median 0.12, 90 % 0.22; shift forward +0.02, down -0.05 mm
+muzzle      held out, R: turned 2.8 deg; held-out miss median 0.32, 90 % 0.44; shift forward +0.24, down -0.18 mm

@@ -1,9 +1,10 @@
-size x y z [35.9 37.3 30. ] mm, volume 3.98 cm3, 68 to 76 g if solid gold (recorded 65 g)
-F outline miss: median 0.15  90 % under 0.61  worst 2.77 mm
-   over .6 mm at (crop px): 780,507 (1 mm long), 753,534 (2 mm long), 578,535 (1 mm long), 292,689 (6 mm long), 437,655 (0 mm long), 363,676 (0 mm long), 1074,722 (3 mm long), 434,702 (0 mm long), 1038,712 (0 mm long), 483,875 (5 mm long), 922,840 (1 mm long), 314,902 (2 mm long), 352,906 (0 mm long), 1080,920 (2 mm long), 900,961 (0 mm long), 572,1046 (0 mm long), 549,1055 (0 mm long), 1125,1153 (4 mm long), 1152,1167 (4 mm long), 384,1353 (0 mm long), 665,1367 (1 mm long), 376,1376 (0 mm long)
-L outline miss: median 0.12  90 % under 0.35  worst 4.36 mm
-   over .6 mm at (crop px): 613,488 (2 mm long), 636,510 (1 mm long), 915,1016 (2 mm long), 768,1040 (1 mm long), 263,1305 (2 mm long), 276,1364 (0 mm long), 292,1385 (0 mm long)
-R outline miss: median 0.08  90 % under 0.26  worst 0.87 mm
-   over .6 mm at (crop px): 740,519 (2 mm long), 724,543 (2 mm long)
-Q outline miss: median 0.16  90 % under 0.45  worst 4.46 mm
-   over .6 mm at (crop px): 1263,1089 (13 mm long), 1068,1242 (0 mm long), 1619,1272 (0 mm long), 1644,1296 (1 mm long), 1302,1372 (1 mm long), 648,2117 (0 mm long), 658,2148 (0 mm long)
+size x y z [35.9 37.  30.7] mm, volume 4.23 cm3, 72 to 80 g if solid gold (recorded 65 g)
+F outline miss: median 0.14  90 % under 0.45  worst 2.69 mm
+   over .6 mm at (crop px): 781,508 (0 mm long), 767,530 (1 mm long), 348,651 (0 mm long), 1031,694 (2 mm long), 325,729 (2 mm long), 441,758 (1 mm long), 478,890 (4 mm long), 329,877 (0 mm long), 353,884 (0 mm long), 165,891 (0 mm long), 1201,915 (1 mm long), 1228,928 (0 mm long), 897,959 (0 mm long), 575,1051 (0 mm long), 553,1061 (0 mm long), 1085,1210 (1 mm long), 1109,1220 (1 mm long), 653,1359 (0 mm long)
+L outline miss: median 0.12  90 % under 0.31  worst 3.86 mm
+   over .6 mm at (crop px): 1175,305 (0 mm long), 1161,328 (1 mm long), 814,1037 (0 mm long)
+R outline miss: median 0.17  90 % under 0.48  worst 0.86 mm
+   over .6 mm at (crop px): 209,336 (0 mm long), 220,356 (0 mm long), 787,544 (4 mm long), 775,569 (4 mm long)
+Q outline miss: median 0.16  90 % under 0.48  worst 4.21 mm
+   over .6 mm at (crop px): 1182,1100 (8 mm long), 285,1268 (0 mm long), 1312,1357 (2 mm long), 1256,1364 (1 mm long)
+all 76.8 s

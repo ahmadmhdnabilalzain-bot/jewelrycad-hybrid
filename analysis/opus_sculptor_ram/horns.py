@@ -87,8 +87,8 @@ def fit(sign, folder, c, x0=None):
         if whole:
             return [(v, 'inner' if s else 'outer', g) for (v, s, *_), g in zip(seen, r)]
         y = x.reshape(K, 6)
-        bend = np.diff(y, 2, axis=0) * [.09, .09, .09, .8, .8, .6]
-        return np.r_[np.concatenate(r), bend.ravel(), (y[:, 3] - y[:, 4]) * .35, ((y[:-2, 3:5] - np.log([[2.], [2.6], [2.8], [2.5], [2.3], [2.3], [2.4], [2.3]])) * [[1.5], [.6], [.3], [.6], [.8], [.8], [.3], [.1]]).ravel(), y[:, 5] * .15, (y[0, :3] - np.array([4.9, 3., .6]) * [1 if sign == '+' else -1, 1, 1]) * .5, (np.linalg.norm(np.diff(y[:, :3], axis=0), axis=1) - np.linalg.norm(np.diff(y[:, :3], axis=0), axis=1).mean()) * .4]
+        bend = np.diff(y, 2, axis=0) * [.09, .09, .09, 2., 2., 1.2]
+        return np.r_[np.concatenate(r), bend.ravel(), (y[:, 3] - y[:, 4]) * 2., ((y[:-2, 3:5] - np.log([[2.8], [2.8], [2.8], [2.6], [2.45], [2.4], [2.4], [2.3]])) * [[2.5], [1.5], [1.], [4.], [4.], [2.], [.5], [.1]]).ravel(), y[:, 5] * .4, (y[0, :3] - np.array([4.9, 3., .6]) * [1 if sign == '+' else -1, 1, 1]) * .5, (np.linalg.norm(np.diff(y[:, :3], axis=0), axis=1) - np.linalg.norm(np.diff(y[:, :3], axis=0), axis=1).mean()) * .4]
     o = least_squares(miss, x0, loss='soft_l1', f_scale=.15, max_nfev=80)
     return o.x, miss(o.x, True)
 

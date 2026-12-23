@@ -6,9 +6,12 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy.ndimage import gaussian_filter1d
+from scipy.spatial.transform import Rotation
 
 import cams
 import horns
+import place
 from clay import Clay
 from traces import full
 
@@ -28,28 +31,38 @@ def sh(s, h):
 SKULL = [
     (-3.6, -3.4, -6.5, [(1.0, 0), (1.6, -.3), (1.9, -.8), (2.0, -1.4), (1.8, -2.0), (1.4, -2.5), (.7, -2.9)]),
     (-2.4, -.6, -9.0, [(2.4, -.2), (3.9, -1.0), (4.7, -2.4), (4.8, -4.0), (4.3, -5.8), (3.1, -7.4), (1.6, -8.2)]),
-    (0, 3.25, -9.8, [(3.0, -.1), (5.1, -.7), (5.9, -2.0), (5.8, -4.4), (5.2, -7.4), (3.8, -10.6), (1.9, -12.5)]),
-    (2.2, 4.22, -10., [(3.2, -.1), (5.5, -.7), (6.6, -2.1), (6.2, -4.2), (5.4, -7.4), (3.9, -11.0), (2.0, -13.5)]),
-    (4.4, 4.95, -9.7, [(3.4, -.1), (6.0, -.8), (7.15, -2.3), (6.1, -4.3), (5.7, -7.4), (4.6, -11.0), (2.3, -13.8)]),
-    (6.1, 5.45, -8.3, [(3.0, -.2), (5.0, -1.1), (6.2, -2.8), (5.7, -4.9), (5.9, -7.9), (5.0, -11.0), (2.3, -13.0)]),
-    (8.5, 5.92, -6.6, [(2.7, -.2), (4.2, -.9), (5.1, -2.7), (5.6, -5.0), (5.6, -7.6), (4.7, -10.1), (2.4, -11.9)]),
-    (11.4, 5.93, -4.9, [(2.4, -.2), (3.6, -.8), (4.4, -2.5), (4.3, -4.5), (4.7, -6.6), (4.0, -8.8), (1.5, -10.3)]),
-    (14.4, 5.59, -3.2, [(2.2, -.2), (3.1, -.7), (3.7, -2.1), (3.6, -3.9), (3.2, -5.7), (2.3, -7.4), (1.2, -8.4)]),
-    (17.1, 5.12, -2.4, [(2.1, -.2), (2.9, -.6), (3.4, -1.9), (3.4, -3.5), (3.0, -5.1), (2.1, -6.5), (1.1, -7.2)]),
+    (0, 3.25, -9.8, [(3.2, -.1), (5.5, -.7), (6.5, -2.0), (6.4, -4.2), (5.2, -7.4), (3.8, -10.6), (1.9, -12.5)]),
+    (2.2, 4.22, -10., [(3.4, -.1), (6.0, -.7), (7.0, -2.1), (6.8, -4.0), (5.4, -7.4), (3.9, -11.0), (2.0, -13.5)]),
+    (4.4, 4.95, -9.7, [(3.4, -.1), (6.2, -.9), (7.0, -2.3), (7.05, -3.6), (6.3, -4.9), (6.1, -7.4), (4.9, -11.0), (2.3, -13.8)]),
+    (5.6, 5.30, -8.7, [(3.2, -.1), (5.7, -.9), (6.8, -2.1), (7.05, -3.1), (6.4, -4.2), (6.2, -7.2), (5.1, -11.0), (2.3, -13.2)]),
+    (6.7, 5.58, -7.8, [(3.0, -.15), (5.2, -.9), (6.25, -2.2), (6.55, -3.0), (6.3, -4.2), (6.2, -7.0), (5.1, -10.8), (2.4, -12.8)]),
+    (7.6, 5.76, -7.2, [(2.8, -.2), (4.7, -.8), (5.5, -2.1), (5.75, -3.0), (5.9, -4.3), (6.0, -6.8), (4.9, -10.5), (2.4, -12.4)]),
+    (8.5, 5.92, -6.6, [(2.7, -.2), (4.0, -.8), (4.6, -2.1), (4.85, -2.9), (5.4, -4.6), (5.6, -7.0), (4.7, -10.0), (2.4, -11.9)]),
+    (11.4, 5.93, -4.9, [(2.2, -.25), (3.5, -1.0), (4.3, -2.5), (4.4, -4.5), (4.7, -6.6), (4.0, -8.8), (1.5, -10.3)]),
+    (14.4, 5.59, -3.2, [(2.0, -.25), (3.0, -.9), (3.65, -2.1), (3.6, -3.9), (3.2, -5.7), (2.3, -7.4), (1.2, -8.4)]),
+    (17.1, 5.12, -2.4, [(1.9, -.25), (2.8, -.75), (3.4, -1.9), (3.4, -3.5), (3.0, -5.1), (2.1, -6.5), (1.1, -7.2)]),
     (19.8, 4.71, -2.3, [(2.0, -.15), (3.0, -.5), (3.75, -1.7), (3.8, -3.4), (3.3, -5.0), (2.2, -6.2), (1.1, -6.8)]),
     (21.8, 4.12, -1.9, [(1.7, -.15), (2.7, -.5), (3.4, -1.5), (3.4, -3.0), (2.9, -4.4), (1.8, -5.4), (.9, -5.8)]),
     (23.1, 3.0, -.9, [(1.1, -.1), (1.8, -.4), (2.3, -1.1), (2.3, -2.0), (1.8, -2.9), (1.1, -3.5), (.5, -3.8)])]
-MIDDLE = [(-5, .1), (0, .1), (4.4, .2), (12, .5), (17, .5), (24, .5)]      # the nose leans to +x
+MIDDLE = [(-5, .1), (0, .1), (4.4, .0), (7, 0), (10, .35), (12, .5), (17, .5), (24, .5)]      # the nose leans to +x
+
+# the head's outline against the sky, read again from both profiles with the cameras of the shared marks: s, top, under the chin
+EDGE = [(-3.6, -3.3, -6.5), (-2.4, -.3, -9.0), (0, 3.53, -9.8), (2.2, 4.5, -10), (4.4, 5.41, -9.7), (6.1, 5.95, -8.3), (8.5, 6.5, -6.8), (11.4, 6.7, -5.3), (14.4, 6.48, -3.5), (17.1, 6.02, -2.7), (19.8, 5.47, -2.3), (21.8, 4.85, -1.65), (23.1, 3.78, -.45)]
 
 
 def skull(c):
     rings = []
-    for s, top, low, half in SKULL:
+    for s, old, was, half in SKULL:
+        top, low = (np.interp(s, [e[0] for e in EDGE], [e[k] for e in EDGE]) for k in (1, 2))
+        up, k = top - old, (top - low) / (old - was)        # the first two points ride on the top, the lowest two on the underside
+        half = half[:2] + [(x, d - up) for x, d in half[2:-2]] + [(x, d * k) for x, d in half[-2:]]
+        if len(half) == 7:                                  # as many points in each ring
+            half = half[:3] + [tuple(np.mean(half[2:4], 0))] + half[3:]
         x0 = np.interp(s, *zip(*MIDDLE))
         right = [(0, 0)] + half + [(0, low - top)]
         loop = right + [(-x, d) for x, d in half[::-1]]
         rings.append([[x0 + x, *sh(s, top + d)] for x, d in loop])
-    for i, (ds, h) in ((0, (-4.4, -5.0)), (-1, (23.9, 1.2))):
+    for i, (ds, h) in ((0, (-4.4, -5.0)), (-1, (24.0, 1.5))):
         p = np.array([np.interp(ds, *zip(*MIDDLE)), *sh(ds, h)])
         ring = [p + (np.array(q) - np.mean(rings[i], 0)) * .02 for q in rings[i]]
         rings = [ring] + rings if i == 0 else rings + [ring]
@@ -70,84 +83,140 @@ def face(c):
     # the pad between the nostrils; the ledge across the top of the forehead
     p, n = at(c, 'F', [(704, 1085), (705, 1130), (707, 1185), (708, 1235), (709, 1275)])
     c.add(c.strip(p - n * .25, n, [.3, 1.3, 1.9, 1.3, .4], [.03, .3, .58, .4, .1]), .9)
-    groove(c, 'F', [(565, 555), (620, 551), (755, 551), (810, 555)], [.12, .3, .3, .12], [.03, .18, .18, .03])
-    # eyes: a hollow under the brow, the almond in it, its front corner drawn out
-    for v, k, middle, front, back in (('L', 1, (562, 814), (522, 832), (600, 795)), ('R', -1, (782, 801), (822, 815), (742, 789))):
-        p, n = at(c, v, [front, middle, back])
-        long, m = p[2] - p[0], n[1]
-        up = np.cross(m, long)
-        up *= np.sign(up[1]) / np.linalg.norm(up)
-        c.cut(c.egg(p[1] + m * .2 - up * .15, (2.4, 1.3, 1.05), long, m), .5)
-        c.add(c.egg(p[1] - m * .6, (1.4, .85, .7), long, m), .08)
-    groove(c, 'L', [(528, 836), (490, 852), (462, 878), (436, 908)], [.3, .42, .4, .15], [.3, .4, .35, .1])
-    groove(c, 'R', [(818, 818), (846, 832), (872, 856), (892, 880)], [.3, .42, .4, .15], [.3, .4, .35, .1])
-    # nostrils: slits in a V from outside down to the lip, a deep place at the top; then the mouth
-    groove(c, 'F', [(822, 1162), (812, 1200), (778, 1252), (738, 1298)], [.45, .5, .34, .12], [.75, .7, .42, .12])
-    groove(c, 'F', [(592, 1178), (604, 1214), (638, 1258), (684, 1290)], [.45, .5, .34, .12], [.75, .7, .42, .12])
-    groove(c, 'L', [(50, 1306), (80, 1291), (104, 1277), (128, 1262)], [.12, .3, .3, .15], [.1, .3, .3, .12])
-    c.add(c.strip([(.8, -15.6, 8.8), (.75, -16.4, 7.2), (.75, -16.5, 5.2)], (0, 1, .1), [1.5, 1.45, 1.0], [.8, 1.0, .8]), .3)       # the stub under the chin
+    groove(c, 'F', [(540, 558), (620, 552), (755, 551), (840, 557)], .16, .15)          # the straight border of the hair
+    # eyes: cut straight in under the edge of the brow and above the lower lid, with the trench down the cheek; the ball fills most of it
+    for v, k, line, ball, r in (
+            ('L', 1, [(650, 790), (636, 757), (614, 747), (588, 755), (558, 766), (527, 775), (504, 787), (488, 804), (478, 828), (468, 850), (446, 873), (424, 897), (426, 907), (448, 897), (474, 882), (499, 868), (516, 876), (546, 882), (575, 876), (606, 864), (638, 838)],
+             [(512, 828), (572, 817), (636, 803)], (1.0, .75)),
+            ('R', -1, [(694, 780), (706, 752), (724, 750), (757, 762), (800, 770), (833, 777), (846, 797), (858, 810), (872, 828), (890, 850), (908, 870), (900, 880), (880, 875), (856, 863), (832, 850), (818, 845), (800, 850), (770, 852), (735, 840), (706, 818)],
+             [(829, 806), (774, 806), (712, 798)], (.86, .75))):
+        p, n = at(c, v, ball)                               # the skin as it is before the cut
+        c.pocket(CAM[v], full(v, line), .85, ('x', k))
+        long = p[0] - p[2]
+        c.add(c.egg(p[1] - n[1] * (r[1] - .12), (np.linalg.norm(long) / 2, *r), long, n[1]), .05)
+    c.pocket(CAM['R'], full('R', [(840, 792), (866, 803), (893, 804), (894, 830), (902, 862), (880, 850), (858, 826)]), .45, ('x', -1), .25, .8)   # its broad shallow end on this side
+    # nostrils: a deep round hole, seen from the side, that runs out into a slit, seen from the front
+    m = np.array([-1., 1, 1])                               # the three-quarter camera, and the same looked at from the other side
+    other = cams.Camera(Rotation.from_matrix(CAM['Q'].R * m[:, None] * m).as_rotvec(), CAM['Q'].t * m, CAM['Q'].f, CAM['Q'].c * 2)
+    rim = np.vstack([at(c, v, p)[0] for v, p in (
+        ('R', [(1204, 1112), (1183, 1104), (1168, 1112), (1162, 1130), (1166, 1149), (1182, 1160)]),
+        ('F', [(600, 1246), (624, 1271), (658, 1289), (704, 1303), (667, 1275), (642, 1257), (623, 1232)]),
+        ('R', [(1209, 1138)]))])
+    slit = [(545, 1972), (560, 1954), (585, 1942), (607, 1943), (625, 1962), (634, 1990), (627, 2012), (600, 2045), (560, 2085), (522, 2114), (494, 2129), (514, 2092), (552, 2050), (574, 2018), (580, 1992)]
+    c.pocket(CAM['Q'], full('Q', slit), 1., ('z', 1), .1, .6)
+    c.pocket(other, other.project(rim)[0], 1., ('z', 1), .1, .6)
+    # the mouth: a short broad cut on each side, and the thin line of the lower lip
+    c.pocket(CAM['L'], full('L', [(57, 1311), (56, 1302), (77, 1288), (95, 1267), (112, 1253), (132, 1251), (124, 1268), (102, 1285), (78, 1304)]), .35, ('x', 1), .1, .3)
+    groove(c, 'R', [(1172, 1228), (1198, 1244), (1226, 1250)], [.1, .22, .1], [.1, .25, .1])
+    groove(c, 'F', [(622, 1328), (645, 1338), (672, 1344)], [.08, .16, .08], [.08, .18, .06])
+    groove(c, 'F', [(735, 1346), (775, 1334), (812, 1308)], [.08, .16, .08], [.06, .18, .08])
+    # the tab under the chin: a flat plate, square at its edges, slanting down and back
+    side = place.on('L', [(140, 1318), (160, 1350), (186, 1375), (208, 1387), (236, 1389), (262, 1376), (284, 1356), (302, 1332), (300, 1290), (220, 1275), (150, 1290)], 0, .7)[:, 1:]
+    x = place.on('F', [(658, 1382), (759, 1382)], 2, side[3, 1])[:, 0]
+    c.add(c.plate(side, lambda y, z, inside: (x[0], x[1]), .2), .12)
 
 
 def faces_of_horns(c):
     """The edge that parts the ribbed outside from the plain inner face near the tips."""
-    groove(c, 'Q', [(1100, 1550), (1055, 1610), (1012, 1682), (968, 1765), (937, 1862), (920, 1960)], [.15, .3, .35, .35, .3, .12], [.1, .28, .32, .32, .25, .1])
-    groove(c, 'F', [(378, 1005), (392, 1070), (399, 1156), (392, 1230), (376, 1297)], [.15, .3, .35, .3, .12], [.1, .28, .32, .28, .1])
+    groove(c, 'Q', [(1100, 1550), (1055, 1610), (1012, 1682), (968, 1765), (940, 1850), (928, 1910)], [.15, .3, .35, .35, .25, .1], [.1, .28, .32, .32, .18, .04])
+    groove(c, 'F', [(378, 1005), (392, 1070), (399, 1140), (396, 1200), (388, 1250)], [.15, .3, .35, .25, .1], [.1, .28, .32, .18, .04])
+
+
+# ears: across the front photo (px): top and bottom edge there, front and back edge in the profile
+EARS = {'+': ('L', 945, [(890, 752, 842, 735, 890), (960, 748, 846, 735, 900), (1040, 723, 878, 748, 915), (1100, 723, 893, 750, 935), (1150, 733, 902, 765, 942), (1200, 741, 908, 785, 938), (1250, 753, 897, 800, 918), (1300, 768, 875, 808, 893), (1335, 778, 857, 812, 882), (1352, 785, 845, 816, 876)],
+              [(1106, 798), (1122, 783), (1150, 776), (1200, 779), (1260, 791), (1295, 803), (1318, 815), (1300, 836), (1276, 860), (1250, 877), (1205, 887), (1150, 882), (1122, 868), (1108, 846), (1102, 820)]),
+        '-': ('R', 890, [(500, 768, 835, 642, 510), (430, 766, 838, 642, 495), (395, 760, 840, 638, 485), (340, 745, 857, 632, 480), (300, 732, 885, 622, 468), (250, 720, 900, 612, 468), (200, 715, 898, 598, 474), (150, 720, 880, 588, 490), (100, 737, 850, 580, 510), (60, 753, 822, 572, 525), (46, 757, 812, 573, 522), (31, 762, 804, 570, 526)],
+              [(80, 791), (100, 772), (140, 761), (200, 764), (260, 768), (300, 779), (325, 797), (318, 830), (300, 862), (268, 878), (215, 882), (165, 868), (116, 836), (90, 811)])}
 
 
 def ears(c):
-    for k, root, tip in ((1, (5.2, -1.4, -4.4), (17.75, -2.0, -5.4)), (-1, (-5.2, -1.0, -3.0), (-17.65, -1.45, -1.0))):
-        r, t = np.array(root), np.array(tip)
-        spot = lambda e, dy=0, dz=0: r + (t - r) * e + [0, dy, dz]
-        c.add(c.strip([spot(0, 0, -.2), spot(.22, -.2, -.3), spot(.4, -.85, -.45), spot(.57, -.8, -.45), spot(.75, -.6, -.3), spot(.9, -.25, -.1), spot(1)], (0, .25, 1), [1.5, 1.75, 2.4, 2.6, 2.3, 1.4, .35], [1.4, 1.6, 1.85, 1.8, 1.4, .85, .35]), .4)
-        c.cut(c.strip([spot(.36, -.8, 1.4), spot(.55, -1.05, 1.35), spot(.75, -.8, 1.15), spot(.95, -.25, .8)], (0, .35, 1), [.3, 1.6, 1.45, .15], [.6, 1.55, 1.35, .4]), .15)
+    """A round cone out of the side of the head, fused to the horn behind it, hollowed from the front: thick rolled rim above, thin edge below."""
+    for v, row, rows, hollow in EARS.values():
+        line, half, deep = [], [], []
+        for x, top, low, front, back in rows:
+            z = -4.
+            for _ in range(3):
+                a = place.on('F', [(x, top), (x, low)], 2, z)
+                e = place.on(v, [(front, row), (back, row)], 0, a[0, 0])[:, 2]
+                z = e.mean()
+            line.append([a[0, 0], a[:, 1].mean(), z]), half.append(np.ptp(a[:, 1]) / 2), deep.append(np.ptp(e) / 2)
+        line, half, deep = map(np.array, (line, half, deep))
+        c.add(c.strip(line, (0, 1, 0), deep, half, 2.2), .35)
+        o = np.argsort(line[:, 0])
+        inner = c.strip(line, (0, 1, 0), np.maximum(deep - .5, .08), np.maximum(half - .1, .1), 2.2)
+        c.cut(c.hollow(CAM['F'], full('F', hollow), inner, lambda x: np.interp(x, line[o, 0], line[o, 2])), .15)
+
+    # behind the ears solder and gold close the gap to the horn; only next to the head it stays open
+    c.add(c.strip([(8.3, 1.1, -7.3), (10.8, .5, -7.4), (13.2, -.1, -7.2)], (0, 1, 0), [.7, 1.3, 1.3], [.8, 1.4, 1.4]), .7)
+    c.add(c.strip([(-9.4, 1.4, -4.2), (-11.2, .9, -4.6), (-13.0, .3, -4.9)], (0, 1, 0), [.6, 1.2, 1.3], [.6, 1.2, 1.3]), .7)
 
 
 def horn(c, sign):
     x = np.array(json.loads((HERE / 'horns.json').read_text())[sign])
-    p, d, n1, n2, a, b = horns.body(x)
-    k = 30                                                  # the root goes on into the skull and is lost there
-    w = np.linspace(1, 0, k, endpoint=False)[:, None]
-    inside = p[0] * (1 - w) + np.array([.45 * p[0, 0], p[0, 1] - 3.2, p[0, 2] - 2.4]) * w
-    p, n1, n2 = np.vstack([inside, p]), np.vstack([np.repeat(n1[:1], k, 0), n1]), np.vstack([np.repeat(n2[:1], k, 0), n2])
-    a, b = np.r_[np.linspace(1.2, a[0], k), a], np.r_[np.linspace(1.2, b[0], k), b]
-    e, f = np.linspace(0, 1, len(p)), np.linspace(0, 1, 800)
-    close = np.sqrt(np.clip(1 - np.clip((f - .955) / .045, 0, 1) ** 2, .01, 1))         # the tip closes round
-    fine = lambda q: np.stack([np.interp(f, e, q[:, k]) for k in range(3)], 1)
-    c.add(c.tube(fine(p), fine(n1), fine(n2), np.minimum(np.interp(f, e, a), 3.4) * close, np.minimum(np.interp(f, e, b), 3.4) * close), .8)
+    p, d, n1, n2, a, b = (q[4 if sign == '-' else 0:] for q in horns.body(x))      # this one was drawn 1 mm too far on to the brow
+    # the root goes on straight into the skull, as full as it starts, and is lost there
+    k = 14
+    inside = p[0] + np.array([-.5 * np.sign(p[0, 0]), -.6, -.6]) * (np.arange(k, 0, -1)[:, None] * .2)
+    p = np.vstack([inside, p])
+    n1 = np.vstack([np.repeat(n1[:1], k, 0), n1])
+    a, b = np.r_[np.linspace(a[0] * .75, a[0], k), a], np.r_[np.linspace(b[0] * .75, b[0], k), b]
+    e = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+    f = np.linspace(0, e[-1], 900)
+    fine = lambda q: gaussian_filter1d(np.stack([np.interp(f, e, r) for r in q.T], 1), 18, axis=0, mode='nearest')
+    line, n1 = fine(p), fine(n1)
+    d = np.gradient(line, axis=0)
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    n1 -= d * (n1 * d).sum(1, keepdims=True)
+    n1 /= np.linalg.norm(n1, axis=1, keepdims=True)
+    a, b = np.maximum(a, 1.), np.maximum(b, 1.)             # blunt, not a point
+    left = np.clip((f - f[-1] + 1.1) / 1.1, 0, 1)            # the last 1.1 mm closes blunt
+    close = np.maximum(1 - left ** 3, .01) ** (1 / 3)
+    c.add(c.tube(line, n1, np.cross(d, n1), *(np.minimum(np.interp(f, e, w), 3.4) * close for w in (a, b))), .3)
 
 
 HOLE = (5.65, -10.4), 1.85
-RING = [(11.9, -9.6), (12.2, -12.6), (11.1, -14.7), (8.2, -16.7), (5.0, -17.0), (2.0, -15.6), (-.4, -12.6), (-1.0, -10.4), (.0, -7.0), (2.5, -3.0), (4.8, -.2), (5.9, -.1), (8.1, -3.1), (10.8, -7.2)]
+# cobra and ring are one body: its outline in the side view (y, z), read from both profiles
+FRONT = [(4.0, 1.5), (5.5, .88), (6.25, .37), (7, -.09), (7.75, -.84), (8.5, -1.94), (9.25, -3.3), (10, -4.8), (10.75, -6.27), (11.5, -7.37), (12.25, -7.87), (13, -7.57), (13.75, -6.97), (14.5, -6.6), (15.4, -6.7)]
+BACK = [(16.2, -7.6), (16.5, -9.2), (16.1, -11.2), (15.2, -11.4), (14.5, -10.85), (13, -10.7), (12.35, -10.75), (12.1, -11.8), (11.5, -13.7), (10.75, -15.1), (10, -15.8), (8.5, -16.6), (7, -17), (5.25, -17.15), (4, -16.9), (2.5, -16.2), (1, -15), (0, -13.8), (-1, -12.3), (-1, -9.5), (0, -6), (1.8, -2.5), (2.6, .5)]
+# the hood from the front: y, middle, half width
+HOOD = [(4, .1, 1.68), (5.3, .07, 1.68), (6.2, 0, 1.68), (7.7, -.24, 2.15), (8.8, -.46, 2.9), (9.6, -.62, 3.35), (10.5, -.76, 3.5), (11.2, -.74, 3.15), (11.9, -.76, 2.68), (13.1, -.66, 2.25), (14.2, -.7, 2.18), (15.8, -.7, 2.1), (16.6, -.75, 1.8)]
 
 
 def ring(c):
     def faces(y, z, inside):
-        web = 1 / (1 + np.exp(-(z + 7.4) / .6))                          # thinner web under the cobra
-        rim = np.clip(1 - inside / 3.2, 0, 1) ** 1.6 / (1 + np.exp((z + 9.5) / .8))       # the +x face falls away to the back edge
-        return (-2.75 + 1.4 * web), (.85 - .2 * web - 1.5 * rim)
-    c.add(c.plate(RING, faces, .5), .4)
+        neck = 1 / (1 + np.exp(-(y - 12.1) / .2))
+        web = 1 / (1 + np.exp(-(z + 7.4) / .7))              # thinner under the cobra
+        r = np.hypot(y - HOLE[0][0], z - HOLE[0][1])
+        step = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
+        dish = .38 * step(r, 2.2, 3.9) * step(inside, .3, 2.2) * (1 - web)      # hollow between the collar of the hole and the thick rim
+        turn = .5 * np.clip(1 - inside / .7, 0, 1) ** 2 * (1 - web)             # the rim's edge is rounded over
+        back = 1.3 * np.clip(1 - inside / 3.2, 0, 1) ** 1.5 / (1 + np.exp((z + 9.5) / .8))       # on +x the rim leans in towards the back edge
+        lo, hi = -2.8 + .9 * web + dish + turn, .9 - .5 * web - dish * .8 - np.maximum(turn, back)
+        middle, half = (np.interp(y, [h[0] for h in HOOD], [h[k] for h in HOOD]) for k in (1, 2))
+        lo, hi = lo * (1 - neck) + (middle - 1.5) * neck, hi * (1 - neck) + (middle + 1.5) * neck
+        behind = np.clip(np.interp(y, *zip(*FRONT)) - z, 0, None)
+        t = np.clip(1 - np.maximum(behind - .25, 0) / 4.2, 0, 1) ** 1.8         # full width at the hood's edge, flowing back into the web
+        throat = .55 * np.clip(1 - behind / 1.1, 0, 1) ** 2 * np.clip((y - 12.2) / .7, 0, 1)        # round at the front of the neck
+        return lo + (middle - half - lo) * t + throat, hi + (middle + half - hi) * t - throat
+    c.add(c.plate(FRONT + BACK, faces, .18), .3)
 
 
 def hole(c):
     a = np.array([[-6., *HOLE[0]], [4., *HOLE[0]]])
-    c.cut(c.strip(a, (0, 1, 0), HOLE[1], HOLE[1]), .2)
+    c.cut(c.strip(a, (0, 1, 0), HOLE[1], HOLE[1]), .12)
 
 
 def cobra(c):
-    # front of the hood: read off both profiles (y, z) and the front photo (middle x, half width)
-    at = np.array([(-.05, 5.45, .75), (-.4, 6.5, -.7), (-.55, 7.95, -2.4), (-.65, 9.4, -5.0), (-.72, 10.9, -7.5), (-.7, 12.0, -8.5), (-.65, 13.3, -8.3), (-.68, 15.7, -7.0)])
-    up = np.array([(0, .7, .7), (0, .7, .7), (0, .78, .62), (0, .83, .56), (0, .8, .6), (0, .25, .97), (0, -.35, .93), (0, -.3, .95)])
-    wide = np.array([1.75, 2.15, 2.6, 3.0, 3.05, 2.6, 2.2, 2.1])
-    c.add(c.strip(at, up, wide, .5, 2.6), .12)
-    n = up / np.linalg.norm(up, axis=1, keepdims=True)
-    c.cut(c.strip((at + n * .75)[1:7], up[1:7], wide[1:7] * [.6, .8, .84, .84, .8, .6], [.27, .5, .55, .5, .4, .27]), .35)             # hollow between its raised edges
-    c.add(c.strip((at + n * .1)[:6], up[:6], [1.0, 1.0, 1.05, 1.05, .95, .5], [.35, .45, .5, .5, .45, .3], 3.), .12)       # the middle strip that carries the ribs
-    c.add(c.strip([(-.7, 11.3, -9.4), (-.68, 13.2, -9.6), (-.68, 15.4, -9.3)], (0, 0, 1), [1.5, 1.25, 1.6], [1.0, 1.0, 1.3]), .5)       # the neck behind the hood
-    c.add(c.strip([(-.68, 15.7, -9.3), (-.68, 16.15, -7.8), (-.68, 16.1, -6.6)], (0, 1, .1), [1.7, 1.75, 1.5], [1.2, 1.3, 1.1], 2.4), .5)       # head
-    c.add(c.egg((-.68, 16.3, -6.7), (1.45, 1.25, 1.05), (1, 0, 0), (0, 0, 1)), .4)                    # snout
-    for x in (.95, -2.3):
-        c.add(c.egg((x, 15.95, -7.85), (.85, .62, .68), (0, .2, 1), (1, 0, 0)), .05)
-    c.add(c.egg((-.85, 17.65, -10.35), (2.15, 2.0, 2.15), (0, 1, 0), (0, 0, 1)), .25)                       # the disc
+    # the hood is shallow between its edge and the middle strip that carries the ribs
+    groove(c, 'F', [(608, 298), (606, 350), (620, 410), (637, 465)], [.3, .5, .4, .2], [.12, .24, .24, .12], .25)
+    groove(c, 'F', [(736, 298), (742, 350), (738, 410), (735, 470)], [.25, .42, .3, .15], [.12, .24, .2, .1], .25)
+    c.add(c.strip([(-.7, 14.9, -9.0), (-.7, 15.75, -8.0), (-.7, 15.9, -7.1)], (0, 1, .1), [1.7, 1.75, 1.5], [1.1, 1.15, 1.0], 2.4), .5)       # head
+    c.add(c.egg((-.7, 15.85, -7.0), (1.75, 1.05, 1.1), (1, 0, 0), (0, 0, 1)), .4)                    # snout
+    for x in (.95, -2.35):
+        c.add(c.egg((x, 15.75, -8.1), (.85, .62, .68), (0, .2, 1), (1, 0, 0)), .05)
+    # the disc: an egg, its thick end up and back, on a thick neck that grows out of the head
+    c.add(c.egg((-.85, 17.6, -10.85), (1.95, 1.95, 1.85), (0, .7, -.7), (0, .7, .7)), .1)
+    c.add(c.strip([(-.75, 15.6, -8.9), (-.8, 16.6, -9.7), (-.85, 17.5, -10.5)], (0, .7, .7), [1.7, 1.6, 1.45], [1.6, 1.45, 1.35]), .3)
 
 
 def build(step=.1):
