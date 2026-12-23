@@ -450,7 +450,8 @@ def start(folder) -> dict:
     solids = {p['name']: hoop(cam.band['shape'], r_in, cam, heads) if p['shape'] == 'hoop'
               else solid(p['shape'], p['points'], cam, p['plane'], **p['args']) for p in drawn}
     welds: list = []
-    join([solids[p['name']] for p in drawn if p['shape'] != 'stones'], welds, weld=order['kind'] != 'earrings')
+    if metal := [solids[p['name']] for p in drawn if p['shape'] != 'stones']:     # a field alone has nothing to weld
+        join(metal, welds, weld=order['kind'] != 'earrings')
     width = min(cut.width, fit_photo.WIDTH)
     have = np.logical_or.reduce([fit_photo.shadow(cam, s, width) for s in solids.values()])
     regions = fit_photo.regions(fit_photo._shrunk(mask, width), have, cut.width / width / cam.px_per_mm)
