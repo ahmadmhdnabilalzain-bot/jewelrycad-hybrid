@@ -300,6 +300,15 @@ def test_any_living_thing_brings_the_reading_method():
         {'name': 'motif.animal', 'count': 1, 'technique': 'sculpted', 'role': 'main'}]), 'r.yaml'))
 
 
+def test_old_and_regional_types_bring_their_pages():
+    def page(kind, name):
+        element = {'name': name, 'count': 1, 'technique': 'plain', 'role': 'main'}
+        return brief.brief(parse(reading_of(kind=kind, elements=[element]), 'r.yaml'))
+    for name in ('motif.clasped_hands', 'motif.buckle', 'motif.coil', 'style.najdi'):
+        assert 'agent/skills/old_types.md' in page('ring', name), name
+    assert 'agent/skills/old_types.md' in page('brooch', 'motif.leaf')
+
+
 def test_a_style_a_figure_and_the_back_bring_their_pages():
     def element(name):
         return {'name': name, 'count': 1, 'technique': 'plain', 'role': 'main'}

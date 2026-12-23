@@ -239,7 +239,8 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-111'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-112'
     bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-12']
-    skills: [agent/skills/pendants.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/flat_layered.md, agent/skills/metal_choice.md]
+    skills: [agent/skills/pendants.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/flat_layered.md, agent/skills/metal_choice.md,
+             'agent/skills/old_types.md#Fibula (safety-pin brooch, penannular)', 'agent/skills/old_types.md#Disc brooch (cast disc, rosette, medallion brooch)']
     tools: ['engine/bench/pin_catch.py', 'engine/joints/hinge.py']
 
 # Lines of the repository that give different numbers for one thing. A brief that quotes either one prints both and which
@@ -419,6 +420,18 @@ parts:
   - match: [style.maghreb]
     rules: ['agent/skills/styles_eastern.md#Maghreb (Morocco)?Wrong']
     skills: ['agent/skills/styles_eastern.md#Maghreb (Morocco)']
+  - match: [motif.clasped_hands]
+    stage: 2
+    skills: ['agent/skills/old_types.md#Clasped-hand ring (fede, claddagh, gimmel)']
+  - match: [motif.buckle]
+    stage: 2
+    skills: ['agent/skills/old_types.md#Buckle ring (garter, belt)']
+  - match: [motif.coil]
+    stage: 2
+    skills: ['agent/skills/old_types.md#Coiled-wire work']
+  - match: [style.najdi]
+    stage: 2
+    skills: ['agent/skills/old_types.md#Central Arabian (Najd) geometry']
   - match: [style.victorian]
     skills: ['agent/skills/styles_western.md#Victorian']
   - match: [style.art_nouveau]
