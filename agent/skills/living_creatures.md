@@ -54,6 +54,10 @@ letter is C. Copy the photo's counts; numbers here check them.
 | Line that reads | the gill-cover curve and the forked or round tail |
 | Mistake and mend | a fish-shaped pillow, or scales facing the head: cut the gill cover as a step, turn the rows |
 
+- Measured on the picture (**A**, 3 fish on 2 pieces, error about 5 %): head 0.35 to 0.40 of the length to the tail root,
+  body depth 0.45 to 0.50, tail 0.28 to 0.38; eye 0.19 of the head on one
+  ([Met 1971.272.2](https://www.metmuseum.org/art/collection/search/548409),
+  [Met 2022.463.5](https://www.metmuseum.org/art/collection/search/881760)).
 - Two recorded gold fish brooches are 2.6 to 2.9 times as long as tall (44 x 15 and 51 x 20 mm; **A**, computed from V&A
   [O117303](https://collections.vam.ac.uk/item/O117303/brooch-unknown/), O73756; the second marks scales with diamonds
   in granulation lozenges).
