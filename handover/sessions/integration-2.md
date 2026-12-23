@@ -2,21 +2,28 @@
 
 ## Branch and hashes
 Branch `claude/fix-28-proof-run`.
-- **4f853b06, safe to merge**: second tip f58dbb43 + 30 0b0913af + 01 bcebefd6, `fits` named in the handbook,
-  `bench.estimate` renamed `bench.grams` (lead said design_time, but the module gives grams; it hid engine/estimate.py,
-  which does design time), single-file widths out of `agent/skills/openwork.md` (they remain in git history).
-- **Left out: 30's b6ee6c88** (#114, no total time): it left the hour-cut test in `test_handed_over` red and 30 sent no
-  mend. It IS in the history but not in the files, so merging it again brings nothing: re-apply it (take
-  `git diff 0b0913af b6ee6c88`), with that test re-aimed. 01's job-clock test is back with it gone.
-- Above 4f853b06: only this file.
+- **4f853b06**: the agent half, green alone (second tip + 30 0b0913af + 01 bcebefd6).
+- **9c5f229e**: 4f853b06 + the lead's tip + audit 12 fb01e295 + audit 03 e79103c8. Green but for ONE test (shards,
+  below). Commit subjects still say "WIP, not for merging" for that reason.
+- **Left out: 30's b6ee6c88** (#114, no total time): red hour-cut test in `test_handed_over`, no mend. It IS in the
+  history but not in the files, so merging it again brings nothing: re-apply `git diff 0b0913af b6ee6c88` by hand.
+- Above 9c5f229e: only this file.
 
 ## Tests
-Set up: `export PYTHONPATH=engine:tools; .venv/bin/python <file>` (plain scripts, no pytest, run from their folder).
-On 4f853b06, **all green**: engine/test_jeweller.py (60/60, in three parts), test_jeweller_play, test_bench_brief,
-test_handed_over, test_knowledge_pages, test_grams; tools/test_ci_shards, test_knowledge_agrees.
-- Earlier, on 67c0d5ff: 33 files, 29 green, 4 red (test_bench_brief, test_jeweller_play, test_handed_over,
-  test_ci_shards). I first reported 3: I had missed test_ci_shards. All four are settled on 4f853b06.
-- Not run on 4f853b06: the other files of that 33, and the whole suite (ruled: once, on the final tip).
+`export PYTHONPATH=engine:tools; .venv/bin/python <file>` (plain scripts, run from their folder).
+- On 35cbe4ad (the merge): green test_jeweller (all, two halves), test_handed_over, test_handover_fields,
+  test_jeweller_handover, test_jeweller_play, test_bench_brief, bench/test_gem_fit, bench/test_sign_off_written,
+  test_knowledge_pages, test_agent_shapes, tools/test_knowledge_agrees.
+- On 9c5f229e (only tools/image_sources.tsv differs): green tools/test_image_sources, tools/test_findings_fixed.
+- **RED tools/test_ci_shards** `test_the_shards_are_balanced`: a shard needs 936 s, limit 900. Mend: 32 shards (31
+  still gives 906): `.github/workflows/ci.yml` lines 27 and 29, and `SHARDS` in `tools/test_ci_shards.py`. Not done:
+  this session was told never to touch a GitHub workflow. Do not raise the limit.
+- Not run: every other test file, and the whole suite (once, on the final tip).
+
+## Merge choices
+- `jeweller/handover.py` packed `Piece.words` twice (ours and audit 03's); kept 03's, which checks the values.
+- `agent/skills/living_form.md`: the newer page whole; every fact of the other was already there or in the creature
+  and plant pages.
 
 ## Done
 - TD-06, TD-07 (the proof score cannot be bettered by leaving a failed job out).
