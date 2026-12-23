@@ -186,9 +186,9 @@ decisions:
     when: the file carries a seat or bore
     for: [stones]
     page: 'agent/skills/stones.md'
-    answer: "Setter cuts it: draw it 0.1 to 0.2 mm under the girdle so there is metal to cut. Cast in place: girdle plus 0.03 to 0.1 and a printed test first. Calibrated stones run 0.02 to 0.05 off. Sources disagree: ask the setter or ask the caster, and keep an open line on the piece"
+    answer: "In our file the seat is drawn to the set stone, girdle plus 0.03, and the setter trues it with a bur. Some setters want 0.1 to 0.2 left under the girdle: leave it only if the workshop asks. Calibrated stones run 0.02 to 0.05 off: measure the stone and ask the setter"
     grade: C
-    basis: engine/seats.py and its tests (cast in place +0.03) and forum or vendor excerpts
+    basis: our builder (engine/cad/heads.py fit, engine/seats.py) and its tests; not yet measured against designer seats
     agrees: []
     supersedes: [SPB-118, PR-070, ST-114, ST-117]
 

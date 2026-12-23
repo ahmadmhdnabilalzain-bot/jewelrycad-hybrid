@@ -50,7 +50,7 @@ questions:
 - row: seat_size_against_the_stone
   matters: stone lost
   kind: any stone setting
-  to_close: a setter's word on how much metal to leave
+  to_close: "measure seat against stone size on the 29 training designs; if designers draw seats under the girdle, the builder is wrong. Also a setter's word"
   times: 0
   improvised: ''
   status: open
@@ -330,6 +330,50 @@ questions:
   matters: breaks
   kind: brooch
   to_close: a findings maker's drawing
+  times: 0
+  improvised: ''
+  status: open
+- row: head_wall
+  matters: breaks
+  kind: ring, pendant
+  to_close: "a measured designer file or a caster, for tension ends, open galleries and hidden halos"
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_gauge
+  matters: does not fit
+  kind: necklace, bracelet, anklet
+  to_close: "a supplier's gauge table per chain type"
+  times: 0
+  improvised: ''
+  status: open
+- row: motif_depth_and_wall
+  matters: looks
+  kind: any piece with ornament
+  to_close: "a caster's word on the depth of machine engraving"
+  times: 0
+  improvised: ''
+  status: open
+- row: thickness_of_a_style
+  matters: looks
+  kind: any piece in a period or regional style
+  to_close: "measured examples or a book per style"
+  times: 0
+  improvised: ''
+  status: open
+- row: size_by_kind
+  matters: does not fit
+  kind: any piece ordered without a size
+  to_close: "the founder's usual size per kind for his market"
+  times: 0
+  improvised: ''
+  status: open
+- row: piece_weights
+  question: What should a necklace, anklet, cufflink or tie bar weigh?
+  proposal: No number in the pool
+  matters: looks
+  kind: necklace, anklet, cufflinks, tie bar
+  to_close: "real weights from the founder's or a maker's pieces"
   times: 0
   improvised: ''
   status: open
