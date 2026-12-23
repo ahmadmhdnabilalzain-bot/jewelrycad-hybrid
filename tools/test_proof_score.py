@@ -54,6 +54,12 @@ def rows_file(tmp: Path, kinds) -> Path:
     return tmp / 'rows.yaml'
 
 
+def whole_piece(first: str) -> str:
+    """A reading of as many elements as the card asks, the first graded `first` and the others SAME."""
+    grades = [first] + ['SAME'] * 5
+    return '\n'.join(f'{g} | main | element {i} | there | there' for i, g in enumerate(grades))
+
+
 def made_up(run: Path, code: str, minutes=10.0, problems=(), yes=3, lightweight='0.2 % could come out'):
     """A photo delivered and checked without running a build: what the checker and the readers would have left."""
     folder = run.parent / f'delivery_{code}'
@@ -67,7 +73,7 @@ def made_up(run: Path, code: str, minutes=10.0, problems=(), yes=3, lightweight=
     S._write(run / 'checks' / code / 'result.json', result)
     (run / 'checks' / code / 'card.txt').write_text('card')
     if yes is not None:
-        texts = [f'{"SAME" if i < yes else "WRONG"} | main | ring | a ring | a ring' for i in range(3)]
+        texts = [whole_piece("SAME" if i < yes else "WRONG") for i in range(3)]
         texts = [f'{t}\nWORST: reader {i}' for i, t in enumerate(texts)]
         files = [run.parent / f'{code}_{i}.txt' for i in range(3)]
         for f, text in zip(files, texts):

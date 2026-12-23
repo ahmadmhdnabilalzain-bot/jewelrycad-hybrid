@@ -380,6 +380,7 @@ def test_a_form_is_paid_once_and_stays_with_the_job():
 
 def test_the_rule_says_yes_or_no_and_two_readings_settle_it():
     def reading(*grades):
+        grades = (*grades, *[('SAME', True)] * 3)        # a whole piece: the card asks for six elements at least
         return text(json.dumps({'worst': 'the claws', 'workmanship': 'nothing', 'elements': [
             {'grade': g, 'main': main, 'element': f'e{i}', 'photo': 'p', 'build': 'b'} for i, (g, main) in enumerate(grades)]}))
     good, bad = reading(('SAME', True), ('WEAK', True), ('MISSING', False)), reading(('SAME', True), ('WEAK', False), ('WRONG', True))
