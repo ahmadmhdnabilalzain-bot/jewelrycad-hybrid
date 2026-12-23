@@ -39,6 +39,14 @@ def test_an_element_outside_the_vocabulary_is_said_loudly_with_what_search_finds
     assert 'colour_and_finish.md' in line
 
 
+def test_cufflinks_and_a_piece_with_no_name_get_a_brief():
+    """Examiner round 3: a cufflinks reading crashed the brief, a head ornament could not be written down."""
+    assert 'cufflinks' in brief.brief(parse(reading_of(kind='cufflinks.swivel', worn='shirt cuff', size='18 mm'), 'r.yaml'))
+    text = brief.brief(parse(reading_of(kind=OUTSIDE, words='forehead ornament', worn='on the forehead'), 'r.yaml'))
+    assert 'forehead ornament' in text and 'no id for this piece' in text
+    assert 'words' in refused(reading_of(kind=OUTSIDE))
+
+
 def refused(data: dict) -> str:
     try:
         parse(data, 'r.yaml')
@@ -298,6 +306,15 @@ def test_any_living_thing_brings_the_reading_method():
         assert 'agent/skills/living_form.md' in text, name
     assert 'human eye on an animal' in brief.brief(parse(reading_of(kind='pendant', elements=[
         {'name': 'motif.animal', 'count': 1, 'technique': 'sculpted', 'role': 'main'}]), 'r.yaml'))
+
+
+def test_each_kind_of_living_thing_brings_its_page():
+    for name, page in (('motif.fish', 'living_creatures'), ('motif.sea_life', 'living_creatures'),
+                       ('motif.wing', 'living_creatures'), ('motif.leaf', 'living_plants'),
+                       ('motif.seed_head', 'living_plants')):
+        element = {'name': name, 'count': 1, 'technique': 'sculpted', 'role': 'main'}
+        text = brief.brief(parse(reading_of(kind='pendant', elements=[element]), 'r.yaml'))
+        assert f'agent/skills/{page}.md' in text, name
 
 
 def test_old_and_regional_types_bring_their_pages():

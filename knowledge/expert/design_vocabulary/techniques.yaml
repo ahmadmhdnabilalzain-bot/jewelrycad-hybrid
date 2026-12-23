@@ -278,6 +278,9 @@ techniques:
     sources: [repo.group_figurative]
 
 motifs:
+  motif.fish: {name: Fish, definition: "A fish, whole or as a repeated unit.", sources: [gk]}
+  motif.sea_life: {name: Sea life, definition: "Shell, seahorse, octopus, crab and other sea forms.", sources: [gk]}
+  motif.seed_head: {name: Seed head, definition: "A disc or cone of packed seeds: sunflower, pine cone, pod.", sources: [gk]}
   motif.plait: {name: Plait / braid, definition: "Strands crossing over and under in turn, as a braided band, basket weave or Turk's head.", sources: [repo.patterns]}
   motif.knotwork: {name: Knotwork / interlace, definition: "One or more cords woven over and under filling a panel or ring, with bights and breaks: Celtic, Viking, Byzantine.", sources: [repo.patterns]}
   motif.star_strap: {name: Star and strap geometry, definition: "Star polygons and straight straps woven into a tiling: Islamic, Mudejar.", sources: [repo.patterns]}

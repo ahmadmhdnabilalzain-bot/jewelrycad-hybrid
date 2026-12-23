@@ -41,7 +41,7 @@ def questions(reading: Reading) -> list[Search]:
             out.append(Search(f'{key}.technique', _label(element.technique)))
         if element.stones:
             out.append(Search(f'{key}.stones', f'{part} stone seat setting'))
-    kind = reading.kind.replace('.', ' ').replace('_', ' ')
+    kind = reading.words if reading.kind == OUTSIDE else reading.kind.replace('.', ' ').replace('_', ' ')
     out += [Search('piece.metal', f'{reading.metal} {kind} casting finishing'),
             Search('piece.weight', f'{kind} weight grams'),
             Search('piece.wear', f'{kind} worn comfort catches'),

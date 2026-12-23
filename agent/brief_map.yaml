@@ -6,6 +6,7 @@ everything:                    # said for every piece
   size:                        # how far the sizes can be trusted, and what to ask
     - 'agent/skills/measuring.md#7. How sure a size is from one front photo'
     - engine/bench/estimate.py
+    - 'agent/skills/weight.md#Estimate grams first?When'
   soft_gold:                   # said when the order is 21k or 22k
     - 'knowledge/expert/gold_production/engine_defaults.yaml#functional_parts.springs_clasp_tongues_lever_backs'
     - 'knowledge/expert/gold_production/engine_defaults.yaml#karat_multipliers.not_scaled'
@@ -14,9 +15,12 @@ everything:                    # said for every piece
   design:                      # how a designer composes it, finishes it and completes what the photo hides
     - agent/skills/composition.md
     - agent/skills/back.md
+    - agent/skills/wear_repair.md
+    - agent/skills/other_pieces.md
     - 'knowledge/expert/design_vocabulary/design_craft.yaml#polish_access'
     - 'knowledge/expert/design_vocabulary/design_craft.yaml#depth_and_thickness_from_one_photo'
     - 'knowledge/expert/design_vocabulary/design_craft.yaml#reading_a_photo_honestly'
+    - 'agent/skills/judgement.md#The master''s check, one line a kind?Every piece'
   usually_wrong: ['agent/METHOD.md#5. Build in layers and look after each one']
   order_of_building: ['agent/METHOD.md#5. Build in layers and look after each one?Coarse', 'agent/METHOD.md#6. Finish']
   photo:                       # reading the photo, before any geometry
@@ -53,7 +57,7 @@ stones:                        # when an element or the piece carries stones
   tools: ['engine/bench/stone_plan.py#plan', 'engine/bench/stone_gap.py#problems', 'engine/stone_policy.py#construction_rules']
 
 # Modules of engine/bench a builder never calls for an element: they serve the brief and the job itself.
-left_out: [brief, brief_page, coarse_look, must, finished, judging, know, lessons, live, piece, reading, refs, safe_yaml, searches, side_by_side, vocabulary]
+left_out: [brief, brief_page, coarse_look, must, finished, grade, judging, know, lessons, live, piece, reading, refs, safe_yaml, searches, side_by_side, vocabulary]
 
 machines:                      # when an element has detail that a printer or caster may not hold
   rules: ['agent/skills/machines.md#Reading an answer']
@@ -62,7 +66,9 @@ machines:                      # when an element has detail that a printer or ca
 
 kinds:                         # keyed by a family or an id of taxonomy piece_types; a kind gets every key it starts with
   ring:
+    skills: [agent/skills/weight.md, agent/skills/wear_repair.md, agent/skills/assembly.md]
     design:
+      - 'agent/skills/judgement.md#The master''s check, one line a kind?Ring, master'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#completing_the_far_side_of_a_ring'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#ring_shank_taper'
     sizes:
@@ -76,6 +82,8 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#ring_that_does_not_spin'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#comfort_between_fingers'
     tools: ['engine/bench/wires.py#finger_hole', 'engine/bench/ring_opening.py', 'engine/bench/swivel.py']
+  ring.band.wide:
+    weight: ["agent/skills/weight.md#Wide men's bands"]
   ring.band:
     floors: ['knowledge/expert/metals_casting/casting_rules.csv#cast.finish.stuller_removal']
     skills: [agent/skills/wearing.md, agent/skills/finish_plan.md]
@@ -118,10 +126,11 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.cluster.steps', 'knowledge/expert/cad_workflow/recipes.yaml#recipes.cluster.hidden']
   bracelet:
     comfort: ['agent/CHECKLIST.md#Worn?Bracelet']
-    design: ['knowledge/expert/design_vocabulary/design_craft.yaml#rhythm_and_graduation', 'knowledge/expert/design_vocabulary/design_craft.yaml#pendant_and_bangle_weight', 'knowledge/expert/design_vocabulary/design_craft.yaml#bracelet_comfort_under_wrist']
+    design: ['agent/skills/judgement.md#The master''s check, one line a kind?Bracelet or bangle, master', 'knowledge/expert/design_vocabulary/design_craft.yaml#rhythm_and_graduation', 'knowledge/expert/design_vocabulary/design_craft.yaml#pendant_and_bangle_weight', 'knowledge/expert/design_vocabulary/design_craft.yaml#bracelet_comfort_under_wrist']
     floors: ['analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Hinge tab']
     weight: ['analysis/CONVENTIONS.md#8. Weight sanity table (18k yellow, union volume)?bracelet']
-    skills: [agent/skills/clasps.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/moving_parts.md]
+    skills: [agent/skills/clasps.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/moving_parts.md, agent/skills/hang.md, agent/skills/weight.md, agent/skills/assembly.md]
+    hangs: ['agent/skills/hang.md#The curve of the neck and the wrist', 'agent/skills/hang.md#Clasp and safety: where it sits and what holds if it opens']
     tools: ['engine/cad/bracelets/model.py', 'engine/joints/box_clasp.py', 'engine/joints/fold_clasp.py', 'engine/joints/rings.py']
   bracelet.tennis:
     sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bracelet_std_lengths', 'knowledge/expert/sizing_findings/other_sizes.csv#bracelet_allow_comfort']
@@ -157,6 +166,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bangle_rio_medium_id', 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_indian_2_6_id', 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Bangle']
   necklace:
     design:
+      - 'agent/skills/judgement.md#The master''s check, one line a kind?Necklace, master'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#necklace_drape'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#rhythm_and_graduation'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#name_necklace_construction'
@@ -167,16 +177,20 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-061'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-027'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-093'
-    hangs: ['agent/skills/necklaces.md#Does it hang right', 'agent/CHECKLIST.md#Worn?Bracelet, bangle, chain']
+    hangs: ['agent/skills/necklaces.md#Does it hang right', 'agent/CHECKLIST.md#Worn?Bracelet, bangle, chain',
+            'agent/skills/hang.md#A link that must not turn over', 'agent/skills/hang.md#The curve of the neck and the wrist', 'agent/skills/hang.md#Several rows',
+            'agent/skills/hang.md#Graduated rows', 'agent/skills/hang.md#Clasp and safety: where it sits and what holds if it opens']
     bought:
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-06'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-07'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-08'
-    skills: [agent/skills/suites.md, agent/skills/necklaces.md, agent/skills/clasps.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/assembly.md, agent/skills/finish_plan.md, agent/skills/moving_parts.md]
+      - 'agent/skills/hang.md#Chain order sheet (the chain is bought, never in the STL)'
+    skills: [agent/skills/hang.md, agent/skills/weight.md, agent/skills/suites.md, agent/skills/necklaces.md, agent/skills/clasps.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/assembly.md, agent/skills/finish_plan.md, agent/skills/moving_parts.md]
     tools: ['engine/cad/necklaces.py', 'engine/cad/chains.py', 'engine/bench/links.py#figure_eight', 'engine/bench/hanging.py',
             'engine/joints/rings.py', 'engine/joints/box_clasp.py']
   pendant:
     design:
+      - 'agent/skills/judgement.md#The master''s check, one line a kind?Pendant, master'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#bail_and_jump_ring_for_pendant'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#pendant_back'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#pendant_and_bangle_weight'
@@ -188,12 +202,14 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-043'
       - 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Bail'
       - 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Pendant chain'
-    bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-02']
+      - 'agent/skills/hang.md#Slider: a pendant that runs on the chain'
+    bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-02', 'agent/skills/hang.md#Chain order sheet (the chain is bought, never in the STL)']
     recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.pendant_with_bail.steps', 'knowledge/expert/cad_workflow/recipes.yaml#recipes.pendant_with_bail.hidden']
-    skills: [agent/skills/pendants.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/flat_layered.md, agent/skills/metal_choice.md]
+    skills: [agent/skills/pendants.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/flat_layered.md, agent/skills/metal_choice.md, agent/skills/weight.md, agent/skills/assembly.md]
     tools: ['engine/cad/pendant_hang.py', 'engine/bench/bail.py', 'engine/bench/straps.py', 'engine/bench/pearls.py', 'engine/bench/hanging.py']
   earring:
     design:
+      - 'agent/skills/judgement.md#The master''s check, one line a kind?Earring, master'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#earring_pair_and_drop'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#leverback_construction'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#hollow_hoop_construction'
@@ -202,7 +218,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'agent/skills/wearing.md#How many grams can an earring weigh (heavy earrings, the ear lobe)?One earring'
       - 'knowledge/expert/sizing_findings/earring_findings.csv#lobe_thickness'
     floors: ['knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.ear_post_diameter.by_karat.{karat}']
-    skills: [agent/skills/suites.md, agent/skills/prongs_and_studs.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md]
+    skills: [agent/skills/suites.md, agent/skills/prongs_and_studs.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/weight.md, agent/skills/assembly.md]
     tools: ['engine/cad/earring_post.py', 'engine/cad/earring_build.py', 'engine/bench/hanging.py']
     hangs: ['agent/skills/necklaces.md#Does it hang right']
   earring.stud:
@@ -228,19 +244,27 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     skills: [agent/skills/moving_parts.md]
     recipe: ['knowledge/expert/design_vocabulary/design_craft.yaml#locket_construction']
   cufflinks:
+    design: ['agent/skills/judgement.md#The master''s check, one line a kind?Cufflinks, tie bar']
     recipe: ['knowledge/expert/design_vocabulary/design_craft.yaml#cufflink_construction']
+    closes: ['agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)']
+    skills: [agent/skills/findings.md, agent/skills/weight.md, agent/skills/wear_repair.md]
   tie_bar:
+    design: ['agent/skills/judgement.md#The master''s check, one line a kind?Cufflinks, tie bar']
     recipe: ['knowledge/expert/design_vocabulary/design_craft.yaml#tie_bar_construction']
+    skills: [agent/skills/findings.md, agent/skills/weight.md, agent/skills/wear_repair.md]
   anklet:
+    design: ['agent/skills/judgement.md#The master''s check, one line a kind?Cufflinks, tie bar']
     sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#anklet_rio_len', 'knowledge/expert/sizing_findings/other_sizes.csv#anklet_allow']
-    skills: [agent/skills/clasps.md, agent/skills/necklaces.md]
+    skills: [agent/skills/clasps.md, agent/skills/necklaces.md, agent/skills/other_pieces.md, agent/skills/hang.md]
   brooch:
+    design: ['agent/skills/judgement.md#The master''s check, one line a kind?Brooch, master']
     closes:
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-110'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-111'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-112'
+      - 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)?Mechanism'
     bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-12']
-    skills: [agent/skills/pendants.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/flat_layered.md, agent/skills/metal_choice.md,
+    skills: [agent/skills/pendants.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/flat_layered.md, agent/skills/metal_choice.md, agent/skills/weight.md, agent/skills/assembly.md, agent/skills/other_pieces.md,
              'agent/skills/old_types.md#Fibula (safety-pin brooch, penannular)', 'agent/skills/old_types.md#Disc brooch (cast disc, rosette, medallion brooch)']
     tools: ['engine/bench/pin_catch.py', 'engine/joints/hinge.py']
 
@@ -380,9 +404,15 @@ parts:
     skills: [agent/skills/filigree.md, agent/skills/museum_views.md, agent/LIBRARY.md]
     tools: ['engine/bench/pierced.py', 'engine/bench/prism.py', 'engine/bench/flat_plate.py', 'engine/bench/wires.py', 'engine/bench/part_library/filigree.py#petal',
             'engine/bench/part_library/shank.py#lattice']
-  - match: [motif.flower]
-    stage: 4
+  - match: [motif.animal, motif.serpent, motif.butterfly, motif.wing, motif.fish, motif.sea_life]
+    stage: 2
+    skills: [agent/skills/living_creatures.md]
+  - match: [motif.fish, motif.sea_life]
+    stage: 2
     skills: [agent/skills/living_form.md]
+  - match: [motif.flower, motif.leaf, motif.garland, motif.seed_head, motif.sea_life]
+    stage: 4
+    skills: [agent/skills/living_form.md, agent/skills/living_plants.md]
   - match: [motif.acanthus, motif.ginkgo, motif.wing, motif.ribbed_rosette, motif.leaf, motif.flower, motif.butterfly]
     stage: 4
     rules:
@@ -548,6 +578,9 @@ parts:
     stage: 3
     stones: true
     skills: [agent/skills/settings_rare.md]
+  - match: [head.bezel, head.v_prong, shank.pave, head.dome_pave, head.signet_table]     # rough stones, cameo, coin, old cuts, tilt
+    stage: 3
+    skills: [agent/skills/uncut_stones.md]
   - match: [bail.hinged]     # parts that move
     stage: 4
     skills: [agent/skills/moving_parts.md]
@@ -617,6 +650,50 @@ parts:
     skills: [agent/skills/prongs_and_studs.md, agent/skills/clasps.md]
     tools: ['engine/findings.py#ear_post', 'engine/findings.py#french_hook', 'engine/joints/earwire.py#lever_back',
             'engine/joints/earwire.py#omega_back']
+  - match: [motif.flower, motif.leaf, motif.garland, motif.ginkgo]     # masters' judgement
+    rules: ['agent/skills/motif.md#Decide the level before carving?Living repeats']
+  - match: [motif.animal, motif.serpent, motif.butterfly, motif.wing, motif.human, motif.fleur_de_lis]     # masters' judgement
+    rules: ['agent/skills/motif.md#Decide the level before carving?Silhouette']
+  - match: [motif.scroll, motif.acanthus, motif.whiplash, motif.swirl]     # masters' judgement
+    rules: ['agent/skills/motif.md#By school?Islamic']
+  - match: [motif.star_rosette, motif.quatrefoil, motif.sunburst, motif.flower_of_life, motif.ribbed_rosette]     # masters' judgement
+    rules: ['agent/skills/motif.md#By school?Akan']
+  - match: [head.prong, head.double_claw, head.v_prong, head.compass, head.basket, head.trellis, head.crown, head.peg, head.tulip, head.tension]     # masters' judgement
+    rules: ['agent/skills/light_and_stone.md#How the metal serves the stone?claw solitaire']
+  - match: [head.bezel]     # masters' judgement
+    rules: ['agent/skills/light_and_stone.md#How the metal serves the stone?collet']
+  - match: [pave, head.dome_pave, shank.pave]     # masters' judgement
+    rules: ['agent/skills/light_and_stone.md#How the metal serves the stone?darkened alloy']
+  - match: [shank.channel, head.bar]     # masters' judgement
+    rules: ['agent/skills/light_and_stone.md#How the metal serves the stone?knife edges']
+  - match: [granulation]     # masters' judgement
+    rules: ['agent/skills/light_and_stone.md#Plan the light?Granules']
+  - match: [milgrain]     # masters' judgement
+    rules: ['agent/skills/light_and_stone.md#Plan the light?Milled']
+  - match: [texture]     # masters' judgement
+    rules: ['agent/skills/light_and_stone.md#Plan the light?Engraved sheens']
+  - match: [enamel]     # masters' judgement
+    rules: ['agent/skills/light_and_stone.md#Plan the light?Colour by metal']
+  - match: [style.georgian, style.victorian]     # masters' judgement
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?Castellani']
+  - match: [style.art_nouveau]     # masters' judgement
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?Lalique']
+  - match: [style.edwardian, style.classic]     # masters' judgement
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?Fabergé']
+  - match: [style.art_deco]     # masters' judgement
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?strict geometry']
+  - match: [style.retro, style.mid_century]     # masters' judgement
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?David Webb']
+  - match: [style.contemporary, style.minimal]     # masters' judgement
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?Torun']
+  - match: [style.botanical]     # masters' judgement
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?Schlumberger']
+  - match: [style.gulf_bridal, style.arabian_amulet, style.maghreb, style.ottoman]     # masters' judgement
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Asia, Africa, the Arab and Ottoman world, antiquity?Seljuq']
+  - match: [style.kundan_meenakari]     # masters' judgement
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Asia, Africa, the Arab and Ottoman world, antiquity?Mughal']
+  - match: [style.indian_temple]     # masters' judgement
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Asia, Africa, the Arab and Ottoman world, antiquity?temple']
 
 # Words for a technique that the vocabulary does not name: a reading may say them; the brief prints what they point to.
 constructions:

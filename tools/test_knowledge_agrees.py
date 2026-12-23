@@ -78,6 +78,7 @@ def test_one_number_for_each_use():
 ONE_VALUE = {
     'smallest plate opening, mm': (r'openings?(?: at least| under)? (0\.\d+)', '0.4'),
     'gold shrinkage, %': (r'(\d(?:\.\d+)?) ?% (?:for )?gold', '1'),
+    'rubber-mould shrinkage, %': (r'rubber-mould[^.\n]{0,40}?(\d+ to \d+) ?%', '6 to 12'),
 }
 
 

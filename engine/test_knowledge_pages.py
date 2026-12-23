@@ -73,6 +73,17 @@ def test_flat_and_metal():
     found('metal_choice.md', 'platinum or silver wall and claw thickness')
 
 
+def test_uncut_stones():
+    assert 'agent/skills/uncut_stones.md' in brief_of('pendant', 'head.bezel', stones=1)
+    assert 'agent/skills/uncut_stones.md' in brief_of('ring.cocktail', 'head.dome_pave', stones=30)
+    found('uncut_stones.md', 'rough crystal uncut stone setting', 'shell cameo mount', 'coin pendant held without solder',
+          'star setting rays round a small stone', 'side stones tilt in a three stone ring', 'rose cut old mine cut depth')
+
+
+def test_foreign_signs():
+    found('lettering.md', 'Chinese or Hebrew characters customer approval', 'smallest lettering height that casts')
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

@@ -1,5 +1,10 @@
 # The knowledge, and how to ask it
 
+**Grades of a figure** (one definition; `knowledge/source_grades.yaml` grades the sites):
+**A** measured by us, a standard, a patent, a textbook, a trade school or a laboratory, the page opened (museum records
+with sizes count as measured). **B** the maker's or caster's own data sheet, opened. **C** everything else, any search
+result not opened included: a range, never a bare figure, and **ask the caster** or **measure** before it decides the build.
+
 **Never answer a trade question from memory.** Ask:
 
     python -m bench.know "bead size for 1.3 mm pavé stones"          (from engine/; as the agent: the `ask` tool)
