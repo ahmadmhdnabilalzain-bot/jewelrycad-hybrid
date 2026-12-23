@@ -494,6 +494,13 @@ with tempfile.TemporaryDirectory() as tmp:
         big = R.render(R.RenderJob(ring, stones, "gold_18k_yellow", preset="smoke_big", views=["hero"], name="smoke_big",
                                    studio="matrix"), tmp / "smoke_big")["views"][0]
         assert big["sweep_px"] == 384, big.get("sweep_px")
+        # a flat polished side face square to the lens mirrors the front card: graded, so it does not read as paint
+        band = trimesh.creation.annulus(r_min=9.4, r_max=10.4, height=5.0, sections=256)
+        band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+        flat = R.render(R.RenderJob(band, [], "gold_18k_yellow", kind="ring", preset="smoke_big", views=["front"],
+                                    name="smoke_flat", studio="matrix", conventional=True), tmp / "smoke_flat")
+        contrast = flat["views"][0]["look"]["metal_contrast"]
+        assert contrast >= R.RJ.MATRIX_LIMITS["metal_contrast"][0] + 0.02, contrast
         a = np.asarray(__import__("PIL.Image", fromlist=["Image"]).open(tmp / "smoke_big" / big["png"]), float).mean(-1)
         assert a.shape == (512, 512) and a[380:].min() < a[:20, :20].mean() - 4, "the piece still stands on a shadow"
         print("matrix smoke render:", rep["views"][0]["seconds"], rep["views"][0]["look"])
