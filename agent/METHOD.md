@@ -20,6 +20,9 @@ parts of `build.py` from the first element on, so that only the changed one is b
 | 35 | first sign-off running, and the three readers packed from the same build | 70 | no new detail; finish what is in the build |
 | 45 | readings in; only the worst difference and the failing checks fixed; final sign-off running | 100: after each fix, in its `box` | hand over that build with its differences and failures named |
 
+**The first step** (seconds a run): `python -m bench.start <job>` (from `engine/`) writes a first `build.py` on the photo's
+outline and a page of what was read ([how](skills/start.md)).
+
 **The coarse look** (about 1.5 minutes): `python -m bench.coarse_look <piece>/build.py photo.jpg out/` (from `engine/`)
 draws one sheet and prints the text for one reader who has not built the piece. (As the agent: the `coarse_look` tool does both.) It asks for shape, count, place and depth
 only. It is **not** the verdict: the rule of `agent/JUDGE.md` with its three readers is unchanged. Do no casting work
@@ -68,7 +71,7 @@ it asks for more, build what the photo shows.
 
 A field of small stones (pave): trace it, then `stones_on_photo.find_stones` gives every stone's place and size. Look at
 `over_photo` before you use them; where it refuses, or a circle is wrong, click the stones. They are the `at` and `seen_mm` of
-`pave.Field` ([page](skills/stones.md)).
+`pave.Field` ([page](skills/stones.md)); with every stone given, `pave.pave(.., fill=False)`.
 
 ## 4. Choose the construction for each element
 
@@ -78,6 +81,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Prongs, bezels, channels, pavé, halos | `engine/seats.py`, `engine/cad/heads.py`, `rows.py`, `clusters.py`: exact CAD, never traced |
 | Shanks with a profile, signets, cathedral shoulders | `engine/cad/shanks.py` |
 | Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); by your own strokes, `bench.forms` and `bench.figure` ([page](skills/figures.md)); a plain leaf or petal: `engine/cad/sculpt.py`; crisp petals that carry pavé inside a polished rim: `bench.trays` ([page](skills/petals.md)); a beast head at a bangle or bracelet end: `bench.heads` ([page](skills/animal_heads.md)) |
+| A closed sculpted form that must land on the photo and on known sizes (beast head, face, paw, bud), crisp where the metal is | `bench.cage`: a subdivision cage along the form, fitted to the traced outline and lines, mm per part ([page](skills/cage.md)). No trace can hold it, build it by strokes: `bench.forms`. Flat-backed layers over one another: `bench.foliage` |
 | A whole organic piece that no tool above can make, with a generated form of it | `bench.general`: the form in the photo's pose and the order's size as one solid ([page](skills/general_body.md)); not for wires, chains, pavé or claws |
 | Curl, twist or taper a part; a surface into a wall; a part laid on a curved skin; a cord of changing section; relief from a picture; draped folds | `bench.blender` ([page](skills/blender.md)) |
 | Flat-backed leaves, feathers or scrolls lying over one another, traced by their edges | `bench.foliage` ([page](skills/foliage.md)) |
@@ -86,7 +90,8 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Signs, monograms drawn by hand, crossed strokes, rim, trench and medallion; dished discs (`relief.dished`) | `bench.relief` ([page](skills/relief.md)) |
 | A museum piece seen from several sides; a traced sheet with openings | `bench.views`, `bench.prism` ([page](skills/museum_views.md)) |
 | Plumage, scales or locks in rows, raised, with enamel cells | `bench.feathering` (`rows` lays them on the photo's outline, `chase` raises and fills) |
-| Repeating relief, engraving, texture | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
+| Hammered, bark and other textures; engraving on a face | `texture.apply_layers` ([page](skills/surface.md)) |
+| Repeating relief | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
 | Enamel, onyx, mother-of-pearl laid in; white or black plated fields; coloured stones | cut the cell in the metal, then `Piece.fills`, `Piece.plated`, `Stone(material='emerald_cz')` (`_cz`: zirconia in that colour; without it the stone is planned and weighed as a natural one): `bench.finish` draws them and tells the factory |
 | Raised leaves or petals wrapped round a turned form: a collar, a bangle's side, a bail | `bench.wrapped_leaf.leaf(place, Leaf(...))`: midrib, grooves and rim, facets already under the detail bar |

@@ -45,7 +45,8 @@ ring drawn on a face. The outline was right; the depth was missing. So depth is 
    **A refusal lists every fault it could see before building** (chart, field, levels, strokes; dish sizes in `dished`):
    fix all the lines, then rebuild. A further one may still follow, where a fault hid it or only the built solid shows it
    (bodies cut apart or standing clear).
-8. **Casting:** `floors(motif)` lists what may not cast. The photo decides; what stays goes into NOTES.
+8. **Casting:** `plaque` and `laid` print every `relief, may not cast:` line (`floors(motif)`). The photo decides; what stays
+   goes into NOTES.
 
    | | Raised stroke | Groove |
    |---|---|---|

@@ -109,6 +109,27 @@ def test_a_tilted_stone_keeps_its_diameter():
     assert abs(np.median(found.seen_px[i] / size) - 1) < .08, 'the long axis is the diameter'
 
 
+def test_rows_with_bare_gold_round_them():
+    """A loose outline takes in bare metal: discs twice as wide as the stones lie over a row and must not win."""
+    across, rng = 36, np.random.default_rng(3)
+    for rows in (1, 3):
+        x, y = _grid()
+        img = np.empty((*x.shape, 3))
+        img[:] = GOLD * .8
+        xs = np.arange(68, 337, across + 3.0)
+        ys = 200 + 80 * (np.arange(rows) - (rows - 1) / 2)
+        places = np.array([(a, b) for b in ys for a in xs])
+        for b in ys:                                   # two shared claws at each junction, above and below the line
+            for a in np.r_[xs[0] - 19.5, xs + 19.5]:
+                for side in (-1, 1):
+                    _bead(img, x, y, (a, b + side * across * .45), across * .3, GOLD)
+        for at in places:
+            _stone(img, x, y, at, across, rng)
+        found = S.find_stones(_photo(img), OUTLINE)
+        assert len(found.pixels) == len(places), f'{rows} rows: {len(found.pixels)} of {len(places)}, {found.why}'
+        assert _matched(found, places)[0].max() < 5 and abs(np.median(found.seen_px) / across - 1) < .15, found.why
+
+
 def test_polished_balls_are_no_stones():
     x, y = _grid()
     img = np.empty((*x.shape, 3))
