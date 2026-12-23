@@ -193,16 +193,19 @@ class App:
         return self._json('order', 'GET', '')
 
     def running(self, step, progress=None, stage=None, files=None):
-        """Progress is a courtesy: one that gets lost is replaced by the next."""
+        """Progress is a courtesy: one that gets lost is replaced by the next. False: nobody waits for this run."""
         body = {'status': 'running', 'step': step[:140], 'progress': progress} | ({'stage': stage} if stage else {})
         body |= {'files': files} if files else {}
         try:
             with self._lock:
-                status, _, _ = http('POST', self.base + '/report', json.dumps(body).encode(), self.auth, timeout=20)
+                status, raw, _ = http('POST', self.base + '/report', json.dumps(body).encode(), self.auth, timeout=20)
             if status >= 300:
                 say('progress_not_taken', run=self.run_id, status=status)
-        except OSError as e:
+                return status != 409
+            return 'ignored' not in json.loads(raw)
+        except (OSError, ValueError) as e:
             say('progress_not_taken', run=self.run_id, error=type(e).__name__)
+            return True
 
     def finish(self, status, **fields) -> dict:
         """The final report. Kept in the outbox until the app has it, so `close` can send it again."""
@@ -993,7 +996,15 @@ def agent_build(photo: Path, params: dict, progress: Progress, work: Path, deadl
     progress.step('Designing your piece', 0.1, 'building')
     progress.watch(job_dir, work)
     order = json.loads((job_dir / 'order.json').read_text())
-    made = L.Job(job_dir, order, model or _module('jeweller.model').Model(), L.Limits(minutes=minutes)).run()
+    model = model or _module('jeweller.model').Model()
+    ask = model.say
+
+    def ask_while_wanted(*a, **k):                                   # a replaced run pays for no more turns
+        if not progress.app.running(progress.last, progress.at, progress.stage):
+            raise NotCurrent('progress')
+        return ask(*a, **k)
+    model.say = ask_while_wanted
+    made = L.Job(job_dir, order, model, L.Limits(minutes=minutes)).run()
     if made['status'] != 'delivered':
         return not_delivered(made)
     progress.step('Drawing your pictures', 0.8, 'pictures')

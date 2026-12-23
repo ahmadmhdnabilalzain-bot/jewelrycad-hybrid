@@ -353,6 +353,35 @@ def build_run(root: Path, name: str, model, **saved) -> tuple[LoopbackApp, dict]
     return server, out
 
 
+def test_a_replaced_run_makes_no_more_model_calls(root: Path):
+    """The customer started again while the agent worked: the app says so, and the next turn is never asked."""
+    servers, offer = [], LoopbackApp.offer
+
+    def offered(self, *a, **k):
+        servers.append(self)
+        return offer(self, *a, **k)
+
+    class Replaced(Scripted):
+        def say(self, *a, **k):
+            got = super().say(*a, **k)
+            servers[-1].current = False
+            return got
+
+    turn = [('write', {'path': 'reading.yaml', 'text': READING})]
+    model, LoopbackApp.offer = Replaced(turn, turn), offered
+    try:
+        build_run(root, 'replaced', model)
+    except C.NotCurrent:
+        pass
+    else:
+        raise AssertionError('the replaced run went on')
+    finally:
+        LoopbackApp.offer = offer
+        os.environ.pop('ENGINE_AGENT_BUILD', None)
+    assert len(model.seen) == 1, f'{len(model.seen)} turns were paid for'
+    print('ok test_a_replaced_run_makes_no_more_model_calls')
+
+
 def test_a_mistyped_setting_is_not_taken_for_off():
     os.environ['ENGINE_AGENT_BUILD'] = 'yes'
     try:
@@ -418,6 +447,7 @@ if __name__ == '__main__':
         test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer(root)
         test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root)
         test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root)
+        test_a_replaced_run_makes_no_more_model_calls(root)
         test_a_mistyped_setting_is_not_taken_for_off()
         job = handed_over(root)
         test_a_handed_over_folder_is_a_delivery_the_app_sells(job, root)
