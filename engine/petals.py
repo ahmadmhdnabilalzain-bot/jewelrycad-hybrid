@@ -1,5 +1,8 @@
 """Layered petals: parametric pavé blades stacked in rings with a castable gap (issue #73 item 4).
 
+NOT ON ANY PATH (analysis/retired_path): only its test calls it, and its constants are one piece's (CB09). Check it on a
+second piece before using it.
+
 Tripo merges overlapping petals into one lump: on CB09 (a lotus of two stacked rings of eight pavé
 petals, the back ring turned half a petal) the layers came back as flat plates and one leaf was lost
 (judge PARTIAL). A petal is a small, regular part, so it is built, not repaired:

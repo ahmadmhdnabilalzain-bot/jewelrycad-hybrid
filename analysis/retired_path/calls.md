@@ -119,35 +119,35 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/cad/band_field.py | 53 | yes | yes | yes |  |
 | engine/cad/blend.py | 91 | yes | yes | yes |  |
 | engine/cad/bracelets/__init__.py | 34 | yes | yes | yes |  |
-| engine/cad/bracelets/bangle.py | 196 | yes | yes | yes | 122 |
+| engine/cad/bracelets/bangle.py | 196 | yes | yes | yes |  |
 | engine/cad/bracelets/bangle_curves.py | 146 | yes | yes | yes |  |
 | engine/cad/bracelets/bangle_hinge.py | 165 | yes | yes | yes |  |
 | engine/cad/bracelets/bangle_stones.py | 315 | yes | yes | yes |  |
 | engine/cad/bracelets/bangle_surfaces.py | 192 | yes | yes | yes |  |
-| engine/cad/bracelets/chain.py | 273 | yes | yes | yes | 119 |
+| engine/cad/bracelets/chain.py | 273 | yes | yes | yes |  |
 | engine/cad/bracelets/check.py | 159 | yes | yes | yes |  |
-| engine/cad/bracelets/ends.py | 68 | yes | yes | yes | 34 |
-| engine/cad/bracelets/line.py | 275 |  |  |  | 181 |
+| engine/cad/bracelets/ends.py | 68 | yes | yes | yes |  |
+| engine/cad/bracelets/line.py | 275 | yes | yes | yes |  |
 | engine/cad/bracelets/model.py | 88 | yes | yes | yes |  |
-| engine/cad/bracelets/planner.py | 127 |  |  |  | 90 |
+| engine/cad/bracelets/planner.py | 127 | yes | yes | yes |  |
 | engine/cad/bracelets/reading.py | 128 | yes | yes | yes |  |
-| engine/cad/bracelets/seat.py | 164 | yes | yes | yes | 7 |
-| engine/cad/bracelets/sizing.py | 61 | yes | yes | yes | 25 |
-| engine/cad/bracelets/station.py | 635 |  |  |  | 435 |
+| engine/cad/bracelets/seat.py | 164 | yes | yes | yes |  |
+| engine/cad/bracelets/sizing.py | 61 | yes | yes | yes |  |
+| engine/cad/bracelets/station.py | 635 | yes | yes | yes |  |
 | engine/cad/categories.py | 64 | yes | yes | yes |  |
 | engine/cad/chains.py | 743 | yes | yes | yes |  |
 | engine/cad/clusters.py | 169 | yes | yes | yes |  |
-| engine/cad/compare.py | 455 | yes |  | yes |  |
+| engine/cad/compare.py | 455 | yes | yes | yes |  |
 | engine/cad/content.py | 305 | yes | yes | yes |  |
 | engine/cad/contour.py | 176 | yes | yes | yes |  |
 | engine/cad/coverage.py | 110 | yes | yes | yes |  |
 | engine/cad/dome.py | 612 | yes | yes | yes |  |
-| engine/cad/earring_bodies.py | 173 |  |  |  | 120 |
-| engine/cad/earring_build.py | 75 |  |  |  | 43 |
-| engine/cad/earring_fit.py | 89 |  | yes |  |  |
-| engine/cad/earring_hoop.py | 218 |  | yes |  |  |
-| engine/cad/earring_intent.py | 194 |  |  |  | 145 |
-| engine/cad/earring_item.py | 76 |  | yes |  | 8 |
+| engine/cad/earring_bodies.py | 173 | yes | yes | yes |  |
+| engine/cad/earring_build.py | 75 | yes | yes | yes |  |
+| engine/cad/earring_fit.py | 89 | yes | yes | yes |  |
+| engine/cad/earring_hoop.py | 218 | yes | yes | yes |  |
+| engine/cad/earring_intent.py | 194 | yes | yes | yes |  |
+| engine/cad/earring_item.py | 76 | yes | yes | yes | 3 |
 | engine/cad/earring_post.py | 198 | yes | yes | yes |  |
 | engine/cad/end_heads.py | 267 | yes | yes | yes |  |
 | engine/cad/eye_halo.py | 136 | yes | yes | yes |  |
@@ -165,12 +165,12 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/cad/intent.py | 2411 | yes | yes | yes |  |
 | engine/cad/isolate.py | 84 | yes |  | yes |  |
 | engine/cad/motif_heads.py | 378 | yes | yes | yes |  |
-| engine/cad/necklaces.py | 1190 |  | yes |  |  |
-| engine/cad/ornaments.py | 1342 | yes | yes | yes |  |
-| engine/cad/pendant_build.py | 298 |  | yes |  |  |
-| engine/cad/pendant_forms.py | 570 |  | yes |  |  |
+| engine/cad/necklaces.py | 1190 | yes | yes | yes |  |
+| engine/cad/ornaments.py | 1345 | yes | yes | yes |  |
+| engine/cad/pendant_build.py | 298 | yes | yes | yes |  |
+| engine/cad/pendant_forms.py | 570 | yes | yes | yes |  |
 | engine/cad/pendant_hang.py | 562 | yes | yes | yes |  |
-| engine/cad/pendant_intent.py | 439 |  | yes |  |  |
+| engine/cad/pendant_intent.py | 439 | yes | yes | yes |  |
 | engine/cad/pendant_size.py | 86 | yes | yes | yes |  |
 | engine/cad/pendants.py | 716 | yes | yes | yes |  |
 | engine/cad/plan.py | 1946 | yes | yes | yes |  |
@@ -188,12 +188,12 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/cad/shank_types.py | 164 | yes | yes | yes |  |
 | engine/cad/shank_types_bands.py | 272 | yes | yes | yes |  |
 | engine/cad/shank_wire.py | 246 | yes | yes | yes |  |
-| engine/cad/shanks.py | 745 | yes | yes | yes | 383 |
+| engine/cad/shanks.py | 749 | yes | yes | yes | 387 |
 | engine/cad/side_stones.py | 49 | yes | yes | yes |  |
 | engine/cad/types.py | 186 | yes | yes | yes | 10 |
 | engine/castability.py | 1791 | yes | yes | yes |  |
 | engine/castfix.py | 212 | yes |  | yes |  |
-| engine/changes.py | 397 | yes |  | yes | 166 |
+| engine/changes.py | 397 | yes | yes | yes |  |
 | engine/channel_band.py | 334 | yes |  | yes |  |
 | engine/complex_seats.py | 1466 | yes |  | yes |  |
 | engine/contract.py | 1096 | yes |  | yes |  |
@@ -243,7 +243,7 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/judge.py | 1557 | yes | yes | yes |  |
 | engine/karat.py | 192 | yes | yes | yes |  |
 | engine/lattice.py | 1010 | yes | yes | yes |  |
-| engine/lettering.py | 642 |  | yes |  | 58 |
+| engine/lettering.py | 642 | yes | yes | yes | 58 |
 | engine/lighten.py | 943 | yes | yes | yes |  |
 | engine/mesh_rays.py | 167 | yes | yes | yes |  |
 | engine/needles.py | 47 | yes | yes | yes |  |
@@ -256,7 +256,7 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/photo_gate.py | 355 | yes |  | yes |  |
 | engine/photo_map.py | 324 | yes |  | yes |  |
 | engine/pieces.py | 50 | yes |  | yes |  |
-| engine/pipeline.py | 457 | yes |  | yes |  |
+| engine/pipeline.py | 457 | yes |  | yes | 189 |
 | engine/preprocess.py | 387 | yes | yes | yes |  |
 | engine/printers.py | 151 | yes | yes | yes |  |
 | engine/rays.py | 97 | yes | yes | yes |  |
@@ -291,14 +291,14 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/understand.py | 346 | yes |  | yes |  |
 | engine/units.py | 66 | yes | yes | yes |  |
 | engine/variations.py | 1465 | yes |  |  | 54 |
-| engine/verify.py | 851 | yes |  | yes |  |
+| engine/verify.py | 851 | yes |  | yes | 22 |
 | engine/weight.py | 316 | yes | yes | yes |  |
 | tools/before_after.py | 40 |  |  |  | 9 |
 | tools/bench_complex.py | 521 |  |  |  | 398 |
 | tools/bench_exam.py | 470 | yes | yes | yes |  |
 | tools/cad_compare.py | 93 |  |  |  | 63 |
 | tools/cad_samples.py | 104 |  |  |  | 70 |
-| tools/call_table.py | 270 |  |  |  | 222 |
+| tools/call_table.py | 291 |  |  |  | 239 |
 | tools/ci_shards.py | 104 |  |  |  | 58 |
 | tools/cluster_pack_proof.py | 70 |  |  |  | 45 |
 | tools/complex_multiview.py | 228 |  |  |  | 140 |

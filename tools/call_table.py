@@ -31,6 +31,25 @@ def _is_main(node) -> bool:
     return isinstance(node, ast.If) and '__name__' in ast.dump(node.test) and '__main__' in ast.dump(node.test)
 
 
+def _assigned(node) -> dict[str, tuple[str, None]]:
+    """J = _module('job'); G, J = _module('a'), _module('b'): the names this code binds to modules."""
+    out = {}
+    for sub in ast.walk(node):
+        if isinstance(sub, ast.Assign):
+            for target in sub.targets:
+                tuples = isinstance(target, ast.Tuple) and isinstance(sub.value, ast.Tuple)
+                for name, value in (zip(target.elts, sub.value.elts) if tuples else [(target, sub.value)]):
+                    if isinstance(name, ast.Name) and _loaded(value):
+                        out[name.id] = (_loaded(value), None)
+    return out
+
+
+def _family(node) -> bool:
+    """import_module(f"{__name__}.{kind}"): one of this package's modules, picked while running."""
+    return (isinstance(node, ast.Call) and getattr(node.func, 'id', getattr(node.func, 'attr', None)) in LOADERS
+            and bool(node.args) and isinstance(node.args[0], ast.JoinedStr) and '__name__' in ast.dump(node.args[0]))
+
+
 def _loaded(node) -> str | None:
     """The module a call such as _module('job') gives, else None."""
     if isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Constant):
@@ -95,13 +114,9 @@ class Tracer:
                 for a in node.names:
                     sub = f'{base}.{a.name}' if base else a.name
                     out[a.asname or a.name] = (sub, None) if sub in self.mods else (base, a.name)
-            elif isinstance(node, ast.Assign):                  # J = _module('job'); G, J = _module('a'), _module('b')
-                for target in node.targets:
-                    tuples = isinstance(target, ast.Tuple) and isinstance(node.value, ast.Tuple)
-                    pairs = zip(target.elts, node.value.elts) if tuples else [(target, node.value)]
-                    for name, value in pairs:
-                        if isinstance(name, ast.Name) and _loaded(value):
-                            out[name.id] = (_loaded(value), None)
+        for node in m.tree.body:
+            if isinstance(node, ast.Assign):
+                out |= _assigned(node)
         return out
 
     def add(self, module: str, symbol: str) -> None:
@@ -124,8 +139,11 @@ class Tracer:
         self.add(module, '<main>')
 
     def _named(self, text: str, after_m: bool) -> None:
-        """A string that starts another program: `-m a.b`, a dotted module name, or a .py file."""
-        if text in self.mods and after_m:
+        """A string that names code: `-m a.b`, "a.b:function", a dotted module name, or a .py file."""
+        module, colon, function = text.partition(':')
+        if colon and module in self.mods:
+            self.add(module, function)
+        elif text in self.mods and after_m:
             self.run(text)
         elif text in self.mods and '.' in text:               # a row of a registry: which function, the trace cannot tell
             self.whole(text)
@@ -134,7 +152,7 @@ class Tracer:
                 self.run(name)
 
     def _walk(self, module: str, node) -> None:
-        bound, mine = self.bound[module], self.mods[module].symbols
+        bound, mine = self.bound[module] | _assigned(node), self.mods[module].symbols
         attribute_of, consumed = set(), set()
         for sub in ast.walk(node):                            # J = _module('job') binds a name: what it calls is traced there
             if isinstance(sub, ast.Assign):
@@ -166,6 +184,9 @@ class Tracer:
                 for flag, value in zip(sub.elts, sub.elts[1:]):
                     if getattr(flag, 'value', None) == '-m' and isinstance(getattr(value, 'value', None), str):
                         self._named(value.value, True)
+            elif _family(sub):
+                for name in [n for n in self.mods if n.startswith(f'{module}.')]:
+                    self.whole(name)
             elif _loaded(sub) and id(sub) not in consumed:
                 consumed.add(id(sub.args[0]))
                 self.whole(_loaded(sub))                      # handed on as a value: any of it may be called
