@@ -120,7 +120,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     design: ['knowledge/expert/design_vocabulary/design_craft.yaml#rhythm_and_graduation', 'knowledge/expert/design_vocabulary/design_craft.yaml#pendant_and_bangle_weight', 'knowledge/expert/design_vocabulary/design_craft.yaml#bracelet_comfort_under_wrist']
     floors: ['analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Hinge tab']
     weight: ['analysis/CONVENTIONS.md#8. Weight sanity table (18k yellow, union volume)?bracelet']
-    skills: [agent/skills/clasps.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md]
+    skills: [agent/skills/clasps.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/moving_parts.md]
     tools: ['engine/cad/bracelets/model.py', 'engine/joints/box_clasp.py', 'engine/joints/fold_clasp.py', 'engine/joints/rings.py']
   bracelet.tennis:
     sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bracelet_std_lengths', 'knowledge/expert/sizing_findings/other_sizes.csv#bracelet_allow_comfort']
@@ -150,6 +150,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     tools: ['engine/joints/bangle.py', 'engine/joints/hinge.py', 'engine/cad/bracelets/bangle.py',
             'engine/cad/bracelets/bangle_hinge.py']
   bracelet.bangle.hinged:
+    skills: [agent/skills/moving_parts.md]
     sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bangle_cartier_love_tight', 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_oval_missoma_xss_minor', 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_oval_missoma_xss_major', 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_oval_missoma_sm_minor', 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_oval_missoma_sm_major']
   bracelet.bangle.slip_on:
     sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bangle_rio_medium_id', 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_indian_2_6_id', 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Bangle']
@@ -170,7 +171,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-06'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-07'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-08'
-    skills: [agent/skills/suites.md, agent/skills/necklaces.md, agent/skills/clasps.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md]
+    skills: [agent/skills/suites.md, agent/skills/necklaces.md, agent/skills/clasps.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/moving_parts.md]
     tools: ['engine/cad/necklaces.py', 'engine/cad/chains.py', 'engine/bench/links.py#figure_eight', 'engine/bench/hanging.py',
             'engine/joints/rings.py', 'engine/joints/box_clasp.py']
   pendant:
@@ -188,7 +189,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Pendant chain'
     bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-02']
     recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.pendant_with_bail.steps', 'knowledge/expert/cad_workflow/recipes.yaml#recipes.pendant_with_bail.hidden']
-    skills: [agent/skills/pendants.md, agent/skills/wearing.md, agent/skills/finish_plan.md]
+    skills: [agent/skills/pendants.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/flat_layered.md, agent/skills/metal_choice.md]
     tools: ['engine/cad/pendant_hang.py', 'engine/bench/bail.py', 'engine/bench/straps.py', 'engine/bench/pearls.py', 'engine/bench/hanging.py']
   earring:
     design:
@@ -217,11 +218,13 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     closes: ['agent/skills/prongs_and_studs.md#Hinged closure on a sculpted hoop?Cut or buy', 'knowledge/expert/sizing_findings/earring_findings.csv#huggie_stuller_20120', 'knowledge/expert/sizing_findings/earring_findings.csv#huggie_id_range', 'knowledge/expert/sizing_findings/earring_findings.csv#hinged_hoop_construction', 'knowledge/expert/sizing_findings/findings.csv#FCW-073']
     tools: ['engine/cad/earring_hoop.py', 'engine/bench/hoop_closure.py']
   earring.hoop:
+    skills: [agent/skills/moving_parts.md]
     closes: ['agent/skills/prongs_and_studs.md#Hinged closure on a sculpted hoop?Cut or buy', 'knowledge/expert/sizing_findings/earring_findings.csv#hoop_hinged_stuller', 'knowledge/expert/sizing_findings/earring_findings.csv#hoop_hinged_tube_stuller', 'knowledge/expert/sizing_findings/earring_findings.csv#hinged_hoop_construction', 'knowledge/expert/sizing_findings/findings.csv#FCW-073']
     tools: ['engine/cad/earring_hoop.py', 'engine/bench/hoop_closure.py']
   pendant.medallion:
     skills: [agent/skills/medals.md]
   pendant.locket:
+    skills: [agent/skills/moving_parts.md]
     recipe: ['knowledge/expert/design_vocabulary/design_craft.yaml#locket_construction']
   cufflinks:
     recipe: ['knowledge/expert/design_vocabulary/design_craft.yaml#cufflink_construction']
@@ -236,7 +239,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-111'
       - 'knowledge/expert/sizing_findings/findings.csv#FCW-112'
     bought: ['knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-12']
-    skills: [agent/skills/pendants.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md]
+    skills: [agent/skills/pendants.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/flat_layered.md, agent/skills/metal_choice.md]
     tools: ['engine/bench/pin_catch.py', 'engine/joints/hinge.py']
 
 # Lines of the repository that give different numbers for one thing. A brief that quotes either one prints both and which
@@ -456,6 +459,13 @@ parts:
     stage: 3
     stones: true
     skills: [agent/skills/settings_rare.md]
+  - match: [head.bar, head.illusion, head.cluster, head.flower_cluster]   # settings outside claws and pave
+    stage: 3
+    stones: true
+    skills: [agent/skills/settings_rare.md]
+  - match: [bail.hinged]     # parts that move
+    stage: 4
+    skills: [agent/skills/moving_parts.md]
   - match: [engraving.hand, engraving.bright_cut, engraving.laser, engraving.machine]
     stage: 5
     rules: ['knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.hand']

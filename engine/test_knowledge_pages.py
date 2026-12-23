@@ -56,6 +56,23 @@ def test_finish_plan():
           'matte where no tool reaches')
 
 
+def test_settings_outside_claws():
+    assert 'agent/skills/settings_rare.md' in brief_of('ring.cocktail', 'head.bar', stones=5)
+    found('settings_rare.md', 'bar setting between stones', 'illusion plate small stone looks large')
+
+
+def test_moving_parts():
+    assert 'agent/skills/moving_parts.md' in brief_of('pendant.locket', 'bail.hinged')
+    found('moving_parts.md', 'spinner fidget ring clearance', 'tremblant flower that shakes')
+
+
+def test_flat_and_metal():
+    text = brief_of('brooch', 'motif.lettering')
+    assert 'agent/skills/flat_layered.md' in text and 'agent/skills/metal_choice.md' in text
+    found('flat_layered.md', 'layered brooch back plate and frame')
+    found('metal_choice.md', 'platinum or silver wall and claw thickness')
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

@@ -63,3 +63,16 @@ source; never build a number from it. Where "no tool", say it in the remarks and
 
 Check that the girdle rests all round, every point is covered and the culet is free. Wrong: a bare sharp point, a round
 claw at a corner, a briolette drawn as a pear held in claws.
+
+## Bar, gypsy (flush), illusion, cluster over a plate, drilled stones, cabochon in a rubbed bezel
+
+| On the photo | Build | Numbers, source | Wrong when |
+|---|---|---|---|
+| **Bar** setting: upright bars between the stones, their ends open | one bar each side of every stone, a seat notched into both; a bar between two stones serves both | 3 x 1.75 baguettes: band 2.0 wide, 1.9 tall (BR005, BR006, one maker) | built as a straight row of bead-set stones; walls along the stone ends |
+| **Gypsy, flush**: stone sunk in smooth metal, no claw | hole under the stone, level seat, thin rim burnished over | hole 0.75 x stone (BZ-021, PV-057); ledge 0.3 (BZ-022); rim over girdle 0.02 (FL012); metal deeper than the stone or a through-hole (PV-058) | a raised collar; culet standing into the finger |
+| **Illusion** plate: a small stone that looks large, bright facets cut in the metal round it | a plate under and round the stone, faceted rays to the outer edge; 4 to 8 tips on the girdle (judgement) | the plate's size is read from the photo against the stone (judgement); no tool | the whole plate modelled as one big stone |
+| **Cluster over a plate**: stones level or with the middle high | one seat each, neighbours 0.15 apart (PV001), open under every stone; `bench.cluster.fit_flower` reads seven places from the photo | middle height from the photo, never one flat plane (`cluster.py`) | one solid disc with holes not drilled; all stones flat when the middle stands up |
+| **Drilled** pearl or bead | `bench.pearls.drilled_pearl`, peg or wire through it ([stones](stones.md)) | the peg is a finding or cast with the mount | claws round a drilled stone |
+| **Cabochon, rubbed-over bezel** (rub-over, collet) | wall all round on a flat ledge, height about 0.33 x stone height (BZ-015, low confidence) | `seat_rules.bezel_walls`: base 0.45, lip 0.25 up to 5 mm stones at 18k | faceted-stone seat under a flat-backed cab; lip as thick as the base |
+
+**Seen from the side**, a full row shows an opening under each stone and no culet below the inner face (judgement).
