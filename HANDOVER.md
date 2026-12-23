@@ -1,10 +1,10 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 06:18 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 07:45 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
-came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #95),
+came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #100),
 [analysis/proof_plan/README.md](analysis/proof_plan/README.md) (the plan of record), [agent/README.md](agent/README.md).
 [CHECKPOINT.md](CHECKPOINT.md) and [PLAN.md](PLAN.md) are older and only history where they disagree with this page.
 
@@ -35,6 +35,14 @@ Blender's modelling tools are merged (`bench.blender`, page `agent/skills/blende
 `bench.forms`. That session now builds scrolls and layered leaves on `claude/blender-skills`.
 **The bar (#96): better than a senior designer on MatrixGold.** The fixes alone do not reach it; the way there is
 [MASTER_BENCH.md](analysis/audit_2026-12-23/MASTER_BENCH.md), four sessions on it since 2026-12-23 06:42 UTC, then a pilot on `panther` and `scrollband` (#98).
+Merged since 07:00: head to head tool with a practice class, clasps and pins (07), the app that starts a stopped run again and never shows a failed
+page (13), the "same piece" rule that takes no unseen main element (10: CB07 and CB13 lose their yes, CB03, CB18, CB21 must be read again), the
+general body that claims only what was measured (06), seats and claws of fancy cuts (08), the live bench (a changed part beside the photo in 3 to
+9 s), the outline of the build laid over the photo's before any reader (01), library parts (granules, rope wire), and the way back from the agent to
+the app (09, not switched on). In work: 04 (its hollow rule is now checked on 39 designer files; full run pending), 05, the sculpting surface with the
+panther head, the designers' files as the agent's standard of a good STL (#100). No more designer files exist: do not ask.
+Pictures: 505 s a view at 3000 px and 854 s at 4000 px on 4 cores, 16 views a version: far over the hour. 09 looks for the fastest setting first;
+renting a GPU is the founder's decision, with a price.
 **Until 04 is merged and every piece signed again, no earlier "castable" is to be trusted or sent to a caster.** Main gap: no path from
 a new photo to a build; every `build.py` was written by hand from one photo, and no piece was finished within the hour.
 

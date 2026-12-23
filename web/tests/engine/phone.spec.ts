@@ -1,7 +1,7 @@
 // The customer's way on a phone, for the pieces that are not rings, through the same reports the engine sends.
 import { devices, expect, test, type Page } from "@playwright/test";
 import { createJob } from "../helpers";
-import { ANALYSIS, BUILD_RESULT, BUILD_FILES, CHOICES, control, lastRun, newVisitor, picturesLoad, report, sendFiles, servePictures, state, webhook } from "./shop";
+import { ANALYSIS, BUILD_RESULT, BUILD_FILES, CHOICES, control, lastRun, newVisitor, picturesLoad, report, sendFiles, servePictures, state, webhook, finishTwo, startBuild } from "./shop";
 
 test.use({ ...devices["Pixel 7"] });
 test.beforeEach(async ({ page }) => {
@@ -71,3 +71,28 @@ for (const [piece, label, size, shown] of PIECES) {
     await fits(page);
   });
 }
+
+test("WB-03: two weights on the phone, both sets of files and the factory page after payment", async ({ page, request }) => {
+  const { id, run } = await startBuild(request);
+  await finishTwo(request, run);
+  await page.goto(`/design/${id}`);
+  const facts = page.getByTestId("facts");
+  await expect(facts).toContainText("Recommended: 4.2 g of 18k gold");
+  await expect(facts).toContainText("Lightest possible: 3.1 g of 18k gold");
+  await expect(page.getByAltText("Your photo beside your design")).toBeVisible();
+  await picturesLoad(page);
+  await fits(page);
+
+  await page.getByRole("button", { name: "I love it, continue" }).click();
+  await expect(page.getByRole("heading", { name: "Get your factory files" })).toBeVisible();
+  await request.post(`/api/jobs/${id}/checkout`);
+  const [session] = Object.keys((await state()).sessions);
+  await control({ pay: session });
+  await webhook(request, session);
+  await page.reload();
+  for (const v of ["recommended", "lightest"])
+    for (const kind of ["stl", "3dm", "pdf"]) await expect(page.getByTestId(`download-${v}-${kind}`)).toBeVisible();
+  await expect(page.getByTestId("download-factory")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Lightest possible.*3\.1 g/ })).toBeVisible();
+  await fits(page);
+});

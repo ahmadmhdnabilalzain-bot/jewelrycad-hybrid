@@ -96,10 +96,12 @@ def handed_over(root: Path) -> Path:
 def apps_refusal(result: dict, files: list[dict]) -> str | None:
     """web/lib/engineReports.ts whyNotForSale, the app's own code, on this report."""
     source = (ROOT / 'web/lib/engineReports.ts').read_text(encoding='utf-8')
-    rule = re.search(r'export const MIN_RENDERS.*?^}\n', source, re.S | re.M).group(0)
+    types = (ROOT / 'web/lib/types.ts').read_text(encoding='utf-8')
+    rule = re.search(r'export const MIN_RENDERS.*?(?=^function finishBuild)', source, re.S | re.M).group(0)
+    weights = re.search(r'^(export )?const WEIGHT_VERSIONS.*?;\n', types, re.S | re.M).group(0)
     with tempfile.TemporaryDirectory() as d:
         script = Path(d) / 'rule.mts'
-        script.write_text(rule.replace('export ', '') + 'const [b, f] = JSON.parse(process.argv[2]);\n'
+        script.write_text((weights + rule).replace('export ', '') + 'const [b, f] = JSON.parse(process.argv[2]);\n'
                           'console.log(JSON.stringify(whyNotForSale(b, f)));\n', encoding='utf-8')
         out = subprocess.run(['node', '--experimental-strip-types', str(script), json.dumps([result, files])],
                              capture_output=True, text=True, check=True)

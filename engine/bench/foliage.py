@@ -21,13 +21,13 @@ from dataclasses import dataclass
 import manifold3d as m3d
 import numpy as np
 import trimesh
-from scipy.interpolate import PchipInterpolator
+from scipy.interpolate import CubicSpline
 
-ALONG = 0.1                 # mm between stations from root to tip
+ALONG = 0.07                # mm between stations from root to tip
 ACROSS = 0.1                # mm between points across the face
-ARC = 8                     # steps round an edge
+ARC = 24                    # steps round an edge: its last step meets the side wall, which the printer grades
 MIN_EDGE_ROLL = 0.06        # mm: an edge with no roll is eased by this much
-BACKWARDS = 0.02            # mm an edge may step back against the midrib before the blade counts as folded
+BACKWARDS = 0.2             # share of the midrib's own step an edge may step back before the blade counts as folded
 OVERLAP = 1.05              # a blade whose pieces cover this much more than its silhouette lies over itself
 
 
@@ -68,10 +68,11 @@ def _to_mm(points, px_per_mm: float, origin_px) -> np.ndarray:
 
 
 def _curve(points: np.ndarray, at: np.ndarray) -> np.ndarray:
-    """The traced line at these shares of its length: through every point, without overshoot."""
+    """The traced line at these shares of its length: through every point, its curvature unbroken (a fit that holds
+    each coordinate monotone squares a spiral off at its four extremes)."""
     run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
     keep = np.r_[True, np.diff(run) > 1e-9]
-    return PchipInterpolator(run[keep] / run[-1], points[keep])(at)
+    return CubicSpline(run[keep] / run[-1], points[keep], bc_type='natural')(at)
 
 
 def _left_of(line: np.ndarray) -> np.ndarray:
@@ -118,7 +119,7 @@ def _flat_check(middle, left, right, number: int, px_per_mm: float, origin_px) -
         area = 0.5 * np.sum(x * np.roll(y, -1, 1) - np.roll(x, -1, 1) * y, 1)
         sign = np.sign(area.sum())
         way = np.diff(middle, axis=0)
-        back = np.sum(np.diff(edge, axis=0) * way, 1) / np.linalg.norm(way, axis=1) < -BACKWARDS
+        back = np.sum(np.diff(edge, axis=0) * way, 1) < -BACKWARDS * np.sum(way * way, 1)
         bad = np.flatnonzero(back | (area * sign < -1e-4))
         if len(bad):
             where = middle[bad[0]] * (1.0, -1.0) * px_per_mm + origin_px
@@ -210,7 +211,7 @@ def build(blades, px_per_mm: float, origin_px, style: Style = Style(), plate=Non
         outline = _to_mm(plate, px_per_mm, origin_px)
         parts.append(m3d.CrossSection([outline], m3d.FillRule.EvenOdd).extrude(style.back_mm)
                      .translate((0, 0, -style.back_mm)))
-    whole = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add).simplify(0.001)
+    whole = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add).simplify(1e-4)
     bodies = len(whole.decompose())
     if bodies != 1:
         raise FoliageError(f'{bodies} separate bodies: give a plate, or trace the blades so that they overlap')

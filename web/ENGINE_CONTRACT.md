@@ -116,9 +116,10 @@ Sending a report twice does no harm.
 - **`finalizing`**: the build did not pass its checks, ran out of time, or broke. The customer reads "Your design is being
   finalized" with an expected time (`result.finalizing.eta_minutes`, default 240) and pays nothing. `engine.log` and
   `work.zip` (the build folder) are saved with it (§3), and we are alerted (below).
-- **`failed`** is for `analyze` and `variations`: the customer may start the stage again, up to 3 times, on one credit
-  budget. We are alerted. A `failed` build is taken as
-  `finalizing`.
+- **`failed`** is for `analyze` and `variations`: the app starts the stage again itself, once per run, up to 3 times on
+  one credit budget, and the customer only sees it going on. The same happens to any run silent for 45 minutes, when the
+  page is next looked at. After that, and for a `failed` build, the design is `finalizing`, and a later `done` of the
+  last run is still accepted. A replaced run gets `409` or `ignored` from here on.
 - **`cannot_be_made`** (a build): taken as `finalizing`. The customer is never told (founder rule 50). `message` is the
   reason, for us only: it is kept on the order, returned by §2 as `escalation.reason`, logged, and sent with an urgent
   alert to `ALERT_WEBHOOK_URL`. The public GitHub issue carries only the reference. A change that cannot be made is
@@ -149,12 +150,20 @@ Only pictures the variation judge passed are sent; without a judge, only exact r
   "deliverables": {"stl": "design_metal.stl", "3dm": "design.3dm", "pdf": "design_spec.pdf"},
   "checks": {"castable": true, "renders_deliverable": true, "notes": ["…"]},
   "changes": [{"text": "white gold", "applied": true}, {"text": "engrave Sara", "applied": false, "note": "…"}],
-  "order": {"gold_colour": "white"}                       // what a request changed in the order itself
+  "order": {"gold_colour": "white"},                      // what a request changed in the order itself
+  "versions": {                                           // optional: each weight's own files
+    "recommended": {"stl": "…", "3dm": "…", "pdf": "…"},
+    "lightest": {"stl": "…", "3dm": "…", "pdf": "…"}
+  },
+  "factory_page": "FACTORY.md",                           // optional, sold with the files
+  "comparison": "sheet.png"                               // optional, the photo beside the design, shown before payment
 }
 ```
 
 The app offers a build for sale only when `castable` is `true`, the renders are not drafts, at least 6 renders and all
-three deliverables are in storage and not empty. Anything else becomes `finalizing`.
+three deliverables are in storage and not empty. With `versions`, both weights must be there. Each version, the factory page and the comparison must be there too when
+named, and no two versions may share a file. Anything else becomes `finalizing`. All production files, the factory page
+included, are served only after payment.
 
 ### Requested changes
 

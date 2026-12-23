@@ -92,6 +92,19 @@ def test_inner_landmarks_settle_which_side_is_seen():
     assert got.overlap > .97 and off.max() * MM_PX < .15, (got.overlap, off * MM_PX)
 
 
+def test_a_view_the_outline_cannot_settle_is_refused_without_marks():
+    body = trimesh.creation.box((12, 6, 4))
+    knob = trimesh.creation.icosphere(3, 1.0).apply_translation((3, 1, 2))
+    mesh = trimesh.util.concatenate([body, knob])
+    mask = F.shadow(seen((0, 0, 0)), mesh)
+    try:
+        F.auto_camera(mesh, mask)
+    except ValueError as e:
+        assert 'marks' in str(e), e
+    else:
+        raise AssertionError('a box seen face on was placed from its outline alone')
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
