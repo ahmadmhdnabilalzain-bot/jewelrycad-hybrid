@@ -1,8 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { createJob } from "../helpers";
-import { ANALYSIS, approved, BUILD_FILES, CHOICES, control, finishBuild, lastRun, newVisitor, readPhoto, report, startBuild, state, webhook } from "./shop";
+import { ANALYSIS, approved, BUILD_FILES, CHOICES, control, finishBuild, lastRun, newVisitor, picturesLoad, readPhoto, report, servePictures, startBuild, state, webhook } from "./shop";
 
-test.beforeEach(() => control({ reset: true }));
+test.beforeEach(async ({ page }) => {
+  await control({ reset: true });
+  await servePictures(page);
+});
+// a picture still being fetched when the test ends must not fail the next one
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
 
 test("a design being finalized shows an ETA, no failure, and the renders once they land", async ({ page, request }) => {
   const { id, run } = await startBuild(request);
@@ -81,6 +86,7 @@ test("WEB-22: the page loads small previews and opens the full picture", async (
   await report(request, run, { status: "done", files, result: { ...BUILD_RESULT, previews: { [RENDERS[0]]: "small_01.webp" }, renders_metal_only: ["metal_only_render_01.png"] } });
   await page.goto(`/design/${id}`);
   await expect(page.getByTestId("main-render")).toHaveAttribute("src", /small_01\.webp/);
+  await picturesLoad(page);
   await page.getByRole("button", { name: /Look closer/ }).click();
   await expect(page.getByRole("dialog").getByRole("img")).toHaveAttribute("src", /render_01\.png/);
   await page.getByRole("button", { name: "Close", exact: true }).click();
