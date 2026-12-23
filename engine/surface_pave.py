@@ -42,6 +42,7 @@ from scipy.spatial import cKDTree
 
 import seats
 import stone_policy
+from cad.quality import STONE
 from seats import RULES, Setting, StoneSlot
 
 # --- Measured rules -------------------------------------------------------------------------------
@@ -997,6 +998,10 @@ BEAD_REACH = 0.075  # mm a bead laid for one border stone reaches over it, howev
 HELD_BY = 3        # separate places without which a stone is not set at all (bench.pave.BEADS, the same gate)
 
 
+HOLD_MARGIN_DEG = 20.0  # the layout closes a stone this much tighter than the rule: the cut metal reads wider
+BEAD_MOST = 0.18   # mm a bead may reach over another girdle than its own: one set mid-gap is shared by both
+
+
 def own_place(c, holders, bead_d: float) -> bool:
     """Whether a bead at c holds beside the beads already on a stone: one that touches another holds as one with it
     (bench.pave.held_beads counts separate places), and the third of a straight line leaves the stone to tip."""
@@ -1049,6 +1054,16 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
                 count[i] += 1
         sites.append(c), normals.append(n)
 
+    def recount():
+        """holders and count from the beads as they stand now."""
+        for i in range(len(P)):
+            holders[i], count[i] = [], 0
+        for c, n in zip(sites, normals):
+            for i in np.flatnonzero(held(c, n)):
+                if own_place(c, holders[i], bead_d):
+                    holders[i].append(c)
+                    count[i] += 1
+
     def add(t, c):
         n = N[list(t)].sum(0)
         n /= np.linalg.norm(n)
@@ -1095,6 +1110,44 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
                 if region is not None and not region.inside(c, n):
                     continue
                 lay(c, n)
+    # pass 5: a stone held from one side only (cad.quality.STONE's hold_gap_deg) takes a bead on its open side; one
+    # that has no place for it counts as unheld, and the caller leaves it out and says how many
+    loose = set()
+    for i in range(len(P)):
+        n = N[i]
+        u = _tangent(np.array([1.0, 0.3, 0.1]), n)
+        v = np.cross(n, u)
+        r = (sizes[i] + bead_d) / 2 - BEAD_REACH
+        while count[i] >= HELD_BY - 1:  # a stone on two places gets its third here too
+            turns = np.sort([math.atan2((c - P[i]) @ v, (c - P[i]) @ u) for c, m in zip(sites, normals)
+                             if held(c, m)[i]])
+            gaps = np.diff(np.r_[turns, turns[0] + 2 * math.pi])
+            k = int(np.argmax(gaps))
+            if count[i] >= HELD_BY and math.degrees(gaps[k]) <= STONE["hold_gap_deg"] - HOLD_MARGIN_DEG:
+                break
+            middle = turns[k] + gaps[k] / 2
+            for off in sorted(np.radians(np.arange(-60, 61, 10)), key=abs):
+                c = P[i] + r * (math.cos(middle + off) * u + math.sin(middle + off) * v)
+                into = sizes / 2 + bead_d / 2 - np.linalg.norm(P - c, axis=1)  # over each girdle, seen from above
+                into[i] = 0.0
+                if into.max() > BEAD_MOST or not held(c, n)[i] or not (region is None or region.inside(c, n)):
+                    continue
+                # a neighbour's bead just short of this stone is moved in, if it still holds what it held
+                near = [j for j, q in enumerate(sites) if np.linalg.norm(q - c) < bead_d / 2]
+                if any((held(sites[j], normals[j]) & ~held(c, n)).any() for j in near):
+                    continue
+                stay = [h for h in holders[i] if np.linalg.norm(h - c) >= bead_d / 2]
+                if count[i] < HELD_BY and not own_place(c, stay, bead_d):  # it must be the third, not one more of two
+                    continue
+                for j in reversed(near):
+                    del sites[j], normals[j]
+                sites.append(c), normals.append(n)
+                recount()
+                break
+            else:
+                loose.add(i)
+                break
+    count[list(loose)] = 0
     return np.array(sites), np.array(normals), count
 
 
