@@ -11,6 +11,11 @@ features alone on a plain head (a tool picture, not used on this head).
 **Result: not passed. The old head is clearly better** (judged by the builder; no independent eye yet). The old head stays
 the delivered one; nothing in `agent/pieces/met446732` changed. No sign-off and no bangle build for the new head.
 
+## Locks with `clay.masses` (`locks.py`, `locks.jpg`)
+
+The three locks of view 1 as overlapping domed bodies from outlines and crests, on the same big form: whole, smooth,
+crisp valleys. Closer to the photo than the strokes of `relief.py`; still without the photo's waves and curled tips.
+
 ## Big form (cage)
 
 Eight rings, no mirror, 10 mm held, outlines only. Converges at 0.3 mm: rings 0.06-0.13 mm rms, worst 0.31. View 2's
