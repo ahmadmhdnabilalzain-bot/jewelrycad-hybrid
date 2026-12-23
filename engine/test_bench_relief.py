@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import resource
 import tempfile
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 
 import numpy as np
@@ -160,6 +162,13 @@ def test_floors_are_named():
     assert 'between them' in say(Stroke('a', line, .5, .4), Stroke('b', [(-2, .7), (2, .7)], .5, .4))
     assert 'trench' in say(more=(Level('trench', disc(3), -.6), Level('top', disc(2.6), 0)))
     assert say(Stroke('a', line, .5, .4)) == ''
+
+
+def test_building_a_relief_says_what_may_not_cast():
+    thin = Motif(levels=(Level('field', disc(3), 0),), strokes=(Stroke('hair', [(-2, 0), (2, 0)], .2, .2),))
+    with redirect_stdout(StringIO()) as said:
+        relief.plaque(Flat(), thin, step=.05)
+    assert 'may not cast: hair' in said.getvalue() and 'CD-042' in said.getvalue(), said.getvalue()
 
 
 def test_a_trench_that_pinches_shut_is_named_not_a_crash():

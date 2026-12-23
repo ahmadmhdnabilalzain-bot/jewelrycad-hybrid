@@ -635,6 +635,7 @@ def _checked(chart, motif: Motif, below: float | None, step: float,
 def plaque(chart, motif: Motif, below: float | None = None, step: float = STEP) -> trimesh.Trimesh:
     """The relief alone as one closed body, `below` mm thick under the chart (None: LEFT_MM under the deepest place)."""
     worked, below = _checked(chart, motif, below, step)
+    _say_floors(motif)
     return one_body(seats.manifold_to_trimesh(_block(chart, motif, worked, below, step)))
 
 
@@ -645,6 +646,7 @@ def laid(metal: trimesh.Trimesh, chart, motif: Motif, below: float | None = None
     solid = seats.trimesh_to_manifold(metal)
     before = len(solid.decompose())
     worked, below = _checked(chart, motif, below, step, metal)
+    _say_floors(motif)
     if motif.levels:
         block = _block(chart, motif, worked, below, step)
         area = Polygon(motif.levels[0].outline)
@@ -921,6 +923,12 @@ def depth_from_shadow(shadow_mm: float, light_deg: float) -> float:
 
 
 # ---------------------------------------------------------------- what casts
+
+def _say_floors(motif: Motif) -> None:
+    """Said with every build: the photo decides what stays, but no line that may not cast goes by unread."""
+    for line in floors(motif):
+        print(f'relief, may not cast: {line}')
+
 
 def floors(motif: Motif) -> list[str]:
     """What may not cast or not survive polishing, one line each, for NOTES: the photo decides, the caster is told."""
