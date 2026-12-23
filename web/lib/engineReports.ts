@@ -15,7 +15,7 @@ import {
   type Analysis, type BuildResult, type ChangeOutcome, type GoldColour, type Job, type Karat, type StoredFile, type Variation, type WeightVersion,
 } from "./types";
 
-const STATUSES = ["running", "done", "failed", "finalizing", "needs_attention", "unchanged"] as const;
+const STATUSES = ["running", "done", "failed", "finalizing", "needs_attention", "unchanged", "cannot_be_made"] as const;
 export type ReportedFile = { name: string; size: number; sha256?: string };
 export type EngineReport = {
   status: (typeof STATUSES)[number];
@@ -77,8 +77,12 @@ export async function receiveReport(runId: string, report: EngineReport): Promis
   if (!job || !o) return { ignored: "not the current run, or already received" };
   if (report.status !== "running")
     log("stage_reported", { job: run.ref, run: runId, stage: run.stage, attempt: run.attempt, reported: report.status, status: job.status, problem: o.problem });
-  if (job.status === "finalizing") await raiseAlert("design_needs_a_person", runId);
+  if (report.status === "cannot_be_made") await raiseAlert("design_cannot_be_made", runId, job.escalation!.reason);
+  else if (job.status === "finalizing") await raiseAlert("design_needs_a_person", runId);
+  // one calm mail when it goes to a person, so that nobody waits in silence
+  if (job.status === "finalizing" && seen.status !== "finalizing") await sendMail("finalizing", job);
   if (job.status === "review") await sendMail("ready", job);
+  if (job.status === "needs_attention") await sendMail("needs_attention", job);
   if (job.status === "failed") await raiseAlert("stage_stopped", runId);
   return { status: job.status };
 }
@@ -104,6 +108,8 @@ export function apply(job: Job, report: EngineReport, files: StoredFile[]): Outc
       return finalize(job, (result.finalizing ?? {}) as FinalizingInfo, files, "engine: finalizing");
     case "needs_attention":
       return askForPhoto(job, (result.needs_attention ?? {}) as AttentionInfo, files, report.message);
+    case "cannot_be_made":
+      return escalate(job, files, report.message);
     case "unchanged":
       return keepDesign(job, result);
     case "done":
@@ -181,6 +187,12 @@ function keepDesign(job: Job, result: Record<string, unknown>): Outcome {
   job.finalizing = undefined;
   job.status = "review";
   return { problem: "no requested change could be made" };
+}
+
+/** The customer is never told a design cannot be made (founder rule 50): it is finalizing, and a person takes it over. */
+function escalate(job: Job, files: StoredFile[], message?: string): Outcome {
+  job.escalation = { reason: message?.slice(0, 300) || "no reason given" };
+  return finalize(job, {}, files, `engine: cannot be made: ${job.escalation.reason}`);
 }
 
 const isPiece = (p?: Job["piece_type"]): p is Analysis["piece_type"] => p !== undefined && p !== "auto" && PIECE_TYPES.includes(p);
