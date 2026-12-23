@@ -29,6 +29,8 @@ BORE_SPARE = 0.4             # mm of metal inside the finger hole, so that the e
 BLOCK = 32                   # the grid is worked in cubes of this many cells, only where metal has a surface
 PINHOLE = 0.005              # mm3: a sealed hollow under this (a ball of 0.2 mm) is where two surfaces nearly
                              # touched on the grid; it is filled, a larger one is the design's and is refused
+BENT_DEG = 25.0              # `_mend` moves a point onto a crease where its faces turn more than this
+MEND_PULL = 0.2              # how much `_mend` holds a point where it is, against its faces' tangent planes
 MAX_CELLS = 120_000_000      # cells in those cubes: about four minutes on four cores
 SLAB = 40                    # grid layers worked at once by a dense field (bench.rods)
 
@@ -264,6 +266,48 @@ def _joined(pieces) -> trimesh.Trimesh:
     return trimesh.Trimesh(np.concatenate([v for v, _, _ in pieces])[first], faces, process=False)
 
 
+def _near(p: np.ndarray, blocks: dict, lo, step: float, paths, base, fillet: float) -> np.ndarray:
+    """`_field` at places spread over the whole piece: each against the wires of its own block only."""
+    keys = ((p - lo) // (BLOCK * step)).astype(int)
+    order = np.lexsort(keys.T)
+    starts = np.r_[0, np.flatnonzero((np.diff(keys[order], axis=0) != 0).any(1)) + 1, len(p)]
+
+    def one(k):
+        rows = order[starts[k]:starts[k + 1]]
+        near = blocks.get(tuple(keys[rows[0]]), ())
+        return rows, _field(p[rows], [paths[i] for i in near], base, fillet, step)
+
+    d = np.empty(len(p), np.float32)
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        for rows, got in pool.map(one, range(len(starts) - 1)):
+            d[rows] = got
+    return d
+
+
+def _mend(m: trimesh.Trimesh, distance, step: float, rounds: int = 2) -> trimesh.Trimesh:
+    """The mesh without the saw teeth that the grid leaves along a sharp line: each point of a face that turns sharply
+    moves to where its faces' tangent planes on the true surface meet, which on a crease is the crease itself. Nothing
+    moves more than half a step."""
+    V, F, h = m.vertices.copy(), m.faces, step / 10
+    for _ in range(rounds):
+        shape = trimesh.Trimesh(V, F, process=False)
+        bent = np.zeros(len(V), bool)
+        bent[shape.face_adjacency_edges[shape.face_adjacency_angles > np.radians(BENT_DEG)]] = True
+        del shape                                                    # its cached tables are large
+        faces = F[bent[F].any(1)]
+        at = V[faces].mean(1)
+        g = np.stack([distance(at + e) - distance(at - e) for e in np.eye(3) * h], 1)
+        n = g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)   # the true surface's normal by each face
+        onto = (n * at).sum(1) - distance(at)                                 # and its tangent plane there: n . x
+        A, r = np.zeros((len(V), 3, 3)), np.zeros((len(V), 3))
+        for k in range(3):
+            np.add.at(A, faces[:, k], n[:, :, None] * n[:, None, :])
+            np.add.at(r, faces[:, k], onto[:, None] * n)
+        move = np.linalg.solve(A[bent] + MEND_PULL * np.eye(3), (r[bent] + MEND_PULL * V[bent])[..., None])[..., 0] - V[bent]
+        V[bent] += move * np.minimum(1, step / 2 / np.maximum(np.linalg.norm(move, axis=1, keepdims=True), 1e-12))
+    return trimesh.Trimesh(V, F, process=False)
+
+
 def solid(chart, wires, base=None, fillet: float = 0.12, step: float = 0.05) -> trimesh.Trimesh:
     """One closed mesh of the wires and the base, facets about `step` mm. Raises when it is not one closed body: a wire
     that touches nothing falls off in the flask. Only the blocks of the grid that hold a surface are worked out, so time
@@ -281,7 +325,10 @@ def solid(chart, wires, base=None, fillet: float = 0.12, step: float = 0.05) -> 
     work = partial(_block_surface, lo=lo, step=step, paths=paths, base=base, fillet=fillet)
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         pieces = [q for q in pool.map(work, sorted(blocks.items())) if q is not None]
-    return one_body(_without_pinholes(_joined(pieces)), [w.name for w in wires])
+    mesh = _without_pinholes(_joined(pieces))
+    if any(p.shape < SHAPE for p in paths):          # a crest: its ridge and creases are lines the grid saws
+        mesh = _mend(mesh, partial(_near, blocks=blocks, lo=lo, step=step, paths=paths, base=base, fillet=fillet), step)
+    return one_body(mesh, [w.name for w in wires])
 
 
 def surface(field: np.ndarray, lo, step: float, names=()) -> trimesh.Trimesh:

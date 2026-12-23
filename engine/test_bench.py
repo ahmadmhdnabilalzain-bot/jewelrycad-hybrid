@@ -159,6 +159,17 @@ def test_a_carved_crest_stays_crisp_where_a_round_wire_blurs():
     assert turns[0] < 30 and turns[1] > 45, turns
 
 
+def test_a_ridge_askew_to_the_grid_has_no_saw_teeth():
+    """A straight crest at 27 degrees to the grid: its top is one line, so it stands as high in every cut across it."""
+    way = np.array([np.cos(np.radians(27)), np.sin(np.radians(27))])
+    line = [tuple(-3 * way), tuple(3 * way)]
+    metal = wires.solid(trace.Flat(), [wires.Wire('bed', line, width=1.6, height=.8),
+                                       wires.crest('crest', line, .6, .8, lift=.4)], fillet=.04, step=.04)
+    tops = [trimesh.intersections.mesh_plane(metal, (*way, 0), (*(t * way), 0))[:, :, 2].max()
+            for t in np.linspace(-2, 2, 81)]
+    assert np.ptp(tops) < .008, np.ptp(tops)             # .020 as the grid leaves it
+
+
 def test_a_speck_the_grid_leaves_is_dropped_and_a_real_piece_is_not():
     ball, speck, stud = (trimesh.creation.icosphere(2, r) for r in (2.0, .05, .3))
     speck.apply_translation((3, 0, 0))
