@@ -92,10 +92,10 @@ def text(words, stop='end_turn'):
     return {'content': [{'type': 'text', 'text': words}], 'stop_reason': stop, 'usage': {}}
 
 
-def a_photo(path):
+def a_photo(path, width_px=50):
     """BUILD's band edge-on in gold on a white cloth, where BUILD's camera sees it."""
     im = Image.new('RGB', (400, 400), (236, 236, 236))
-    ImageDraw.Draw(im).rectangle((27, 175, 373, 225), fill=(188, 148, 62))
+    ImageDraw.Draw(im).rectangle((27, 200 - width_px // 2, 373, 200 + width_px // 2), fill=(188, 148, 62))
     im.save(path)
 
 
@@ -304,6 +304,42 @@ def test_the_checker_rebuilds_and_measures_for_itself():
         look.beside_photo, look.matt = real, matt
 
 
+def test_a_build_that_lacks_part_of_the_photos_piece_is_refused_before_any_judge():
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        a_photo(d / 'head.png')
+        im = Image.open(d / 'head.png')
+        ImageDraw.Draw(im).ellipse((140, 80, 260, 200), fill=(188, 148, 62))       # a head the bare band does not have
+        im.save(d / 'head.png')
+        j, _ = job(d, [], photo=d / 'head.png')
+        asked = []
+        j.shop.handover.judge = lambda *a: asked.append(1) or {'same_piece': True}
+        (j.bench / 'build.py').write_text(BUILD % 17.35)
+        (j.bench / 'reading.yaml').write_text(READING)
+        rep = j.shop.handover('')
+        assert not rep['accepted'] and not asked, rep
+        assert "covers only" in rep['reasons'][0] and Path(rep['sheet']).name == 'likeness.png', rep
+
+
+def test_a_lighter_version_of_another_shape_is_not_delivered():
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    narrow = (BUILD % 17.35).replace('def build(photo):', 'def build(photo, light=False):').replace('10.4, 3.0', '10.4, 1.1 if light else 3.0')
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'build.py').write_text(narrow)
+            (j.bench / 'reading.yaml').write_text(READING)
+            rep = j.shop.handover('')
+            assert rep['accepted'] and rep['lightweight'] is None, rep
+            assert 'another shape' in rep['lightweight_reason'], rep['lightweight_reason']
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
     with tempfile.TemporaryDirectory() as d:
         j, _ = job(d, [])
@@ -324,7 +360,8 @@ def test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once():
     light = heavy.replace('def build(photo):', 'def build(photo, light=False):').replace('9.75', '(9.7 if light else 9.75)')
     try:
         with tempfile.TemporaryDirectory() as d:
-            j, client = job(d, [call('hand_over', notes='one weight'), text('Done.'), text('Done.')], limits=loop.Limits(reminders=1))
+            a_photo(Path(d) / 'wide.png', 150)
+            j, client = job(d, [call('hand_over', notes='one weight'), text('Done.'), text('Done.')], limits=loop.Limits(reminders=1), photo=Path(d) / 'wide.png')
             check = j.shop.handover
             check.judge = lambda *a: asked.append(1) or {'same_piece': True}
             (j.bench / 'reading.yaml').write_text(READING)
@@ -380,6 +417,7 @@ def test_a_form_is_paid_once_and_stays_with_the_job():
 
 def test_the_rule_says_yes_or_no_and_two_readings_settle_it():
     def reading(*grades):
+        grades = (*grades, *[('SAME', True)] * 3)        # a whole piece: the card asks for six elements at least
         return text(json.dumps({'worst': 'the claws', 'workmanship': 'nothing', 'elements': [
             {'grade': g, 'main': main, 'element': f'e{i}', 'photo': 'p', 'build': 'b'} for i, (g, main) in enumerate(grades)]}))
     good, bad = reading(('SAME', True), ('WEAK', True), ('MISSING', False)), reading(('SAME', True), ('WEAK', False), ('WRONG', True))

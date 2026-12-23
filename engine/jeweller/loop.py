@@ -168,6 +168,8 @@ class Job:
             outcome = self._work()
         except NoAnswer as e:
             outcome = {'status': 'not_finished', 'why': str(e)}
+        finally:
+            self.shop.close()
         if outcome['status'] == 'not_finished' and (kept := self.shop.handover.kept()):
             outcome |= {'status': 'standard_only', 'folder': kept['folder'], **kept['more']}      # one weight of the two
         result = {**outcome, 'minutes': round((self.clock() - self.start) / 60, 1),
