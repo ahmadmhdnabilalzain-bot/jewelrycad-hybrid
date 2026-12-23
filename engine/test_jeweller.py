@@ -125,7 +125,7 @@ def test_a_piece_goes_out_only_through_the_checker():
                             call('hand_over', notes='too early'),
                             call('write', path='build.py', text='x = 1\n'), text('Finished.'),
                             call('hand_over', notes='first'), call('hand_over', notes='second')])
-        j.shop.handover = type('H', (), {'tries': 0, '__call__': lambda self, notes: replies.pop(0)})()
+        j.shop.handover = type('H', (), {'tries': 0, '__call__': lambda self, notes, changes=(): replies.pop(0)})()
         out = j.run()
         assert out['status'] == 'delivered', out
         asked = [said(r) for r in client.requests]
@@ -201,7 +201,7 @@ def test_the_allowance_ends_a_job_and_warns_before():
 
 
 def test_a_fault_in_the_workshop_is_told_and_logged_and_the_job_goes_on():
-    def broken(self, notes):
+    def broken(self, notes, changes=()):
         raise KeyError('casting')
     with tempfile.TemporaryDirectory() as d:
         j, client = job(d, [call('hand_over', notes='x'), call('stop', reason='unsafe', needed='x')])
@@ -477,6 +477,118 @@ def test_the_pictures_are_drawn_from_the_written_stl():
                 (written, [m.extents for m in drawn])
     finally:
         look.beside_photo, look.matt, versions.standard = real
+
+
+def _read_as(*wrong):
+    """A judge's verdict of two readers; the first grades each element named in `wrong` MISSING."""
+    from bench import judging
+    def one(extra, who):
+        els = [{'grade': 'SAME', 'main': True, 'element': f'e{i}', 'photo': 'p', 'build': f'{who}{i}'} for i in range(6)]
+        els += [{'grade': 'MISSING', 'main': False, 'element': x, 'photo': 'a claw', 'build': 'none'} for x in extra]
+        return {'elements': els, 'worst': extra[0] if extra else 'nothing', 'workmanship': 'nothing',
+                'same_piece': judging.verdict(els)}
+    readings = [one(wrong, 'a'), one((), 'b')]
+    counted = judging.tally(readings)
+    return counted | {'readings': readings, 'differences': counted['remarks'], 'worst_difference': readings[0]['worst'],
+                      'workmanship': 'nothing'}
+
+
+def test_the_closing_judge_sees_one_remark_and_is_not_told_what_the_builder_hopes():
+    with tempfile.TemporaryDirectory() as d:
+        Image.new('RGB', (60, 30)).save(f'{d}/sheet.png')
+        client = Recorded([text(json.dumps({'answer': 'STILL THERE', 'seen': 'no claw'}))])
+        reply, _ = judge.close(model.Model(client, 'recorded'), f'{d}/sheet.png',
+                               {'element': 'claw', 'grade': 'MISSING', 'photo': 'four', 'build': 'three', 'id': '1.7'},
+                               {'before': '3 claws', 'after': '4 claws'})
+        request = client.requests[0]
+        assert reply == 'STILL THERE: no claw' and request['output_config']['format']['schema'] == judge.CLOSE_SCHEMA
+        assert '4 claws' in said(request) and '1.7' not in said(request), said(request)
+        from jeweller import play
+        ask = Path(d) / 'ask_001'
+        ask.mkdir()
+        (ask / 'schema.json').write_text(json.dumps(judge.CLOSE_SCHEMA))
+        try:
+            play.answer(ask, '{"answer": "fine", "seen": ""}')
+            raise AssertionError('a word the closing judge may not say was recorded')
+        except ValueError:
+            pass
+        play.answer(ask, '{"answer": "GONE", "seen": "four claws"}')
+
+
+def test_an_open_remark_is_closed_only_by_a_closing_judge_on_a_changed_build():
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+
+    def drawn(photo, piece, out):
+        out.mkdir(parents=True, exist_ok=True)
+        Image.new('RGB', (90, 90), 'gold').save(out / 'photo.png')
+        return Image.new('RGB', (9, 9)), {'photo': out / 'photo.png'}
+
+    look.beside_photo, look.matt = drawn, lambda piece, out: {}
+    change = [{'remark': '1.7', 'box': [20, 20, 120, 120], 'before': '0 claws', 'after': '4 claws'}]
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            check, asked, seen = j.shop.handover, [], []
+            (j.bench / 'reading.yaml').write_text(READING)
+            verdicts = [_read_as('claw'), _read_as('bead'), _read_as()]
+            check.judge = lambda *a: seen.append(1) or verdicts.pop(0)
+            replies = ['STILL THERE: none', 'GONE: four claws', 'GONE: claws still there', 'GONE: the bead is there']
+            check.closer = lambda sheet, remark, measure: asked.append((remark['element'], measure)) or replies.pop(0)
+
+            def build(diameter, changes=()):
+                (j.bench / 'build.py').write_text(BUILD % 17.35 + f'\nimport os  # {diameter}\n' if diameter == 0 else
+                                                  (BUILD % 17.35).replace('10.4, 3.0', f'10.4, {diameter}'))
+                return check('', list(changes))
+
+            rep = build(3.0)
+            assert not rep['accepted'] and any(r.startswith('remark 1.7: claw') for r in rep['reasons']), rep['reasons']
+            rep = build(3.05)                                   # changed, but nothing said about the remark: no judge is spent
+            assert not rep['accepted'] and not asked and len(seen) == 1, rep['reasons']
+            rep = build(3.0, change)                            # nothing changed: it cannot be gone
+            assert not rep['accepted'] and not asked, rep['reasons']
+            rep = build(3.1, change)
+            assert not rep['accepted'] and asked[-1] == ('claw', {'before': '0 claws', 'after': '4 claws'}), rep['reasons']
+            assert len(seen) == 1, 'fresh readers come only when every remark is closed'
+            rep = build(3.2, change)                            # closed; the fresh readers then raise another
+            assert not rep['accepted'] and len(seen) == 2, rep['reasons']
+            bead = next(r for r in rep['reasons'] if r.startswith('remark ') and 'bead' in r).split(':')[0].removeprefix('remark ')
+            rep = build(3.3, [change[0] | {'remark': bead}])    # the claw's closing was for another build: asked again
+            assert rep['accepted'] or rep.get('standard_accepted'), rep['reasons']
+            assert [a[0] for a in asked[-2:]] == ['claw', 'bead'] and len(seen) == 3 and not j.shop.outcome, asked
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
+def test_a_remark_that_is_never_closed_holds_the_piece_and_says_so():
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+
+    def drawn(photo, piece, out):
+        out.mkdir(parents=True, exist_ok=True)
+        Image.new('RGB', (90, 90), 'gold').save(out / 'photo.png')
+        return Image.new('RGB', (9, 9)), {'photo': out / 'photo.png'}
+
+    look.beside_photo, look.matt = drawn, lambda piece, out: {}
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            check = j.shop.handover
+            (j.bench / 'reading.yaml').write_text(READING)
+            check.judge = lambda *a: _read_as('claw')
+            check.closer = lambda *a: 'STILL THERE: none'
+            change = [{'remark': '1.7', 'box': [20, 20, 120, 120], 'before': '0', 'after': '1'}]
+            said = []
+            for i in range(5):
+                (j.bench / 'build.py').write_text((BUILD % 17.35).replace('10.4, 3.0', f'10.4, {3 + i / 20}'))
+                rep = check('', change if i else [])
+                said.append(' '.join(rep['reasons']))
+                assert not rep['accepted'], said
+            assert 'another way' not in said[1] and 'another way' in said[2], said
+            assert j.shop.outcome['status'] == 'not_finished' and 'held' in j.shop.outcome['why'], j.shop.outcome
+            assert 'held' in said[-1], said[-1]
+    finally:
+        look.beside_photo, look.matt = real, matt
 
 
 def test_a_build_that_lacks_part_of_the_photos_piece_is_refused_before_any_judge():

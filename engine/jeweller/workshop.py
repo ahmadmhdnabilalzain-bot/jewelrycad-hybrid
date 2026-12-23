@@ -73,8 +73,10 @@ TOOLS = [
           ['picture', 'path'], picture=TEXT, path={'type': 'string', 'description': 'where to put it, ending in .glb'}),
     _spec('hand_over', 'Give `build.py` to the checker: rebuilt from the photo, measured, drawn, judged by someone else. '
           'It takes several minutes of the job: not for the last ones. '
-          'Accepted, or the reasons. `notes`: what you decided for hidden sides and for casting, for the factory.',
-          ['notes'], notes=TEXT),
+          'Accepted, or the reasons. `notes`: what you decided for hidden sides and for casting, for the factory. '
+          'What a judge names stays open as a numbered remark: after changing what it names, give `changes`, one '
+          '{"remark", "box": [left, top, right, bottom] in photo pixels, "before", "after"} for each open one.',
+          ['notes'], notes=TEXT, changes={'type': 'array', 'items': {'type': 'object'}}),
     _spec('stop', 'End the job without a piece. Only for a photo without readable jewelry, or a piece that cannot be made '
           'safely.', ['reason', 'needed'], reason={'type': 'string', 'enum': ['photo', 'unsafe']},
           needed={'type': 'string', 'description': 'what the customer must send or change'}),
@@ -295,11 +297,11 @@ class Workshop:
             raise ToolError('no forms can be bought in this job; build the part by hand')
         return _text(f'{path}: {self.forms(source, target)}')
 
-    def _hand_over(self, notes):
+    def _hand_over(self, notes, changes=()):
         if not self._mine('build.py').is_file():
             raise ToolError('there is no build.py in your job folder yet')
         self._lessons_written()
-        rep = self.handover(notes)
+        rep = self.handover(notes, changes)
         if rep['accepted']:
             self.outcome = {'status': 'delivered', **rep}
             return _text('Accepted. The piece is handed over.')

@@ -18,7 +18,9 @@ contradicts itself and is refused: ask another reader. The same answer twice is 
 element any reader grades WRONG, MISSING, EXTRA or WEAK, and a main one they could not see. Another reader's "nothing" never
 outvotes it, and a fresh reading does not wipe it. It closes only when the reader who raised it, asked again, answers GONE
 (the piece changed, the place shown enlarged) or ACCEPT (a measurement on the delivered STL against the photo decides it):
-`judging.settle`. If reader and measurement stay apart the piece is held for a person. What an eye cannot see at this size
+`judging.settle`. In a job (`hand_over`) a closing judge stands for that reader: not the builder, given only the remark, the
+photo and the new build at the same place, and the measure before and after; it answers GONE, STILL THERE or NEW FAULT HERE,
+and nothing is accepted on a measure there. If reader and measurement stay apart the piece is held for a person. What an eye cannot see at this size
 (a stone 8 % small, a band 10 % thin) is measured; what cannot be measured is told to the customer as not checked.
 
 <!-- card -->

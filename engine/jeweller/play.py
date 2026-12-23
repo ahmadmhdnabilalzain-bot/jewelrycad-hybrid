@@ -71,8 +71,11 @@ def answer(ask: Path, text: str) -> None:
         lost = [k for k in schema['required'] if k not in said]
         if lost:
             raise ValueError(f'the answer lacks {", ".join(lost)}')
-        keys = set(schema['properties']['elements']['items']['required'])
-        for e in said['elements']:
+        for k, rule in schema['properties'].items():
+            if 'enum' in rule and said[k] not in rule['enum']:
+                raise ValueError(f'{k} is one of {", ".join(rule["enum"])}')
+        keys = set(schema['properties'].get('elements', {}).get('items', {}).get('required', ()))
+        for e in said.get('elements', ()):
             if set(e) != keys or e['grade'] not in judging.GRADES or not isinstance(e['main'], bool):
                 raise ValueError(f'an element needs {", ".join(sorted(keys))}; grade one of {", ".join(judging.GRADES)}: {e}')
     elif not text.strip():

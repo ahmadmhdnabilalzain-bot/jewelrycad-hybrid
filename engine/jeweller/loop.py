@@ -30,7 +30,7 @@ from bench import cutout
 from . import handbook
 from .form import Forms
 from .handover import Handover
-from .judge import coarse, judge
+from .judge import close, coarse, judge
 from .model import Model, NoAnswer
 from .workshop import TOOLS, ToolError, Workshop, picture
 
@@ -73,7 +73,8 @@ class Job:
         self.shop.forms = Forms(self.folder / 'forms', limits.forms)
         asked = {k: v for k, v in order.items() if k in ORDER_FIELDS}
         self.shop.handover = Handover(self.shop, self.folder / 'photo.png', asked, self.folder / 'handover',
-                                      self._judge, tries=self.state['tries'], records=self._records)
+                                      self._judge, tries=self.state['tries'], records=self._records,
+                                      closer=self._close)
 
     # ---- who answered ----
     def _credit(self, role: str, models: list) -> None:
@@ -82,6 +83,11 @@ class Job:
     def _records(self) -> dict:
         """The models that answered, which after a refusal is not the one that was asked."""
         return {role: self.state.get(role, []) for role in ('designed_by', 'judged_by')}
+
+    def _close(self, sheet, remark: dict, measure: dict) -> str:
+        reply, answered = close(self.judging, sheet, remark, measure)
+        self._credit('judged_by', [answered] if answered else [])
+        return reply
 
     def _judge(self, photo, pictures: dict, facts: dict) -> dict:
         verdict = judge(self.judging, photo, pictures, facts)

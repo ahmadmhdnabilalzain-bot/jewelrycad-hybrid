@@ -48,6 +48,34 @@ def _reading(model, content: list[dict]) -> dict:
     return said | {'same_piece': judging.verdict(said['elements']), 'model': answered}
 
 
+CLOSE_CARD = (
+    'A judge raised one remark against an earlier copy of the piece in a photo. The picture shows one place, enlarged '
+    "alike: the customer's photo on the left, the new build on the right. Judge that remark only and nothing else.\n"
+    'GONE: the build now has at this place what the photo has there.\n'
+    'STILL THERE: it does not, or the picture does not show the thing the remark is about.\n'
+    "NEW FAULT HERE: the remark's fault is gone, and the build now has another fault at this place.")
+CLOSE_SCHEMA = {
+    'type': 'object', 'additionalProperties': False, 'required': ['answer', 'seen'],
+    'properties': {'answer': {'type': 'string', 'enum': ['GONE', 'STILL THERE', 'NEW FAULT HERE']},
+                   'seen': {'type': 'string', 'description': 'what the right half shows there, in a few words'}}}
+
+
+def close(model, sheet, remark: dict, measure: dict) -> tuple[str, str | None]:
+    """(the answer for bench.judging.settle, the model that gave it) on one remark. Not the builder, and not told what
+    the builder changed or hopes: only the remark, the two halves and the measure before and after."""
+    text = (f'The remark: {remark["element"]} ({remark["grade"].lower()}). The photo has: {remark["photo"]}. The earlier '
+            f'build had: {remark["build"]}.\nMeasured before: {measure["before"]}. After: {measure["after"]}.')
+    content = [{'type': 'text', 'text': text}, picture(preprocess.open_photo(sheet).convert('RGB'))]
+    texts, answered = _finished('closing judge', model, content, CLOSE_CARD, schema=CLOSE_SCHEMA, max_tokens=8_000)
+    try:
+        said = json.loads(texts[-1])
+        if said['answer'] not in CLOSE_SCHEMA['properties']['answer']['enum']:
+            raise ValueError(said['answer'])
+        return f'{said["answer"]}: {said["seen"]}', answered
+    except (IndexError, KeyError, ValueError) as e:
+        raise ToolError(f'the closing judge gave no usable answer ({e!r:.200}); nothing is wrong with your files') from e
+
+
 def coarse(model, sheet: dict) -> str:
     """One reader's words on a rough build. sheet: the picture block of bench.coarse_look's sheet. Nothing is tallied."""
     texts, _ = _finished('coarse reader', model, [sheet], coarse_look.CARD.format(sheet='below'), max_tokens=16_000)

@@ -38,7 +38,9 @@ job; looking at your own work is free.
 be constructed: bands, settings, wires, links.
 - `hand_over`: gives your `build.py` to the workshop's checker. It rebuilds the piece from the photo in a fresh process, \
 measures the casting standard on the written files, draws it, and shows it to a jeweller who did not build it. It is \
-accepted, or you get the reasons and go on working. Before that it lays the outline of your build, on your camera, over \
+accepted, or you get the reasons and go on working. What the jeweller names stays open as numbered remarks: change what \
+each names, then give `changes` with the place on the photo and the measure before and after. Another jeweller looks at \
+each remark alone. Back twice as still there: build that part another way. Four times and the piece is held. Before that it lays the outline of your build, on your camera, over \
 the piece in the photo: a build that lacks part of the piece, or has much the photo does not show, is refused. So is a \
 `light=True` version whose outline, seen from the photo\'s camera, front, top or side, is not the standard\'s. There is no other way to finish a piece.
 - `stop`: only for a photo that shows no jewelry or cannot be read, or a piece that cannot be made safely as it is \

@@ -170,9 +170,9 @@ def record(sign_off, counted: dict, *, date: str | None = None, round: int | Non
     judged = block(counted, date=date, round=round) | {'build': build, 'finish': finish}
     before = json.loads(text).get('judged')
     if 'remarks' in judged:                  # a fresh reading never wipes what an earlier judge still holds against it
-        standing = open_remarks(before) if isinstance(before, dict) and 'remarks' in before else []
+        kept = before.get('remarks', []) if isinstance(before, dict) else []       # closed ones too: see open_remarks
         judged['remarks'] = ([r | {'id': r['id'] if r['id'].startswith('held ') else f'held {before["round"]}/{r["id"]}'}
-                              for r in standing] + [r | {'on': build} for r in judged['remarks']])
+                              for r in kept] + [r | {'on': build} for r in judged['remarks']])
         judged['same_piece'] = passes(judged)
     check(judged, str(path))
     _write(path, text, judged)
@@ -189,7 +189,8 @@ def settle(sign_off, remark: str, reply: str, *, build: str, shown: str | None =
     """What the judge who raised a remark answers when asked again, and nobody else's word. reply starts with GONE (the
     piece was changed and the judge, shown the place enlarged (`shown`), no longer sees it), ACCEPT (`measurement`, taken
     on the delivered STL against the photo, decides it and the judge accepts) or STILL (it stays; with a measurement
-    against it, the piece is held for the lead or a person). Returns the block as written."""
+    against it, the piece is held for the lead or a person) or NEW (NEW FAULT HERE: this one is gone and the change put
+    another fault at the place, which is opened as a remark of its own). Returns the block as written."""
     path = Path(sign_off)
     text = path.read_text(encoding='utf-8')
     judged = json.loads(text)['judged']
@@ -201,15 +202,18 @@ def settle(sign_off, remark: str, reply: str, *, build: str, shown: str | None =
         one.pop('closed', None)
         one['disputed'] = reply if measurement is None else f'{reply} | measured: {measurement}'
     else:
-        if word == 'GONE' and (not shown or build == one.get('on')):
-            raise ValueError(f'{path}: GONE needs a changed build and the enlarged picture the judge was shown')
+        if word in ('GONE', 'NEW') and (not shown or build == one.get('on')):
+            raise ValueError(f'{path}: {word} needs a changed build and the enlarged picture the judge was shown')
         if word == 'ACCEPT' and not measurement:
             raise ValueError(f'{path}: ACCEPT needs the measurement the judge accepted')
-        if word not in ('GONE', 'ACCEPT'):
-            raise ValueError(f'{path}: the reply starts with GONE, ACCEPT or STILL, not {reply[:40]!r}')
+        if word not in ('GONE', 'ACCEPT', 'NEW'):
+            raise ValueError(f'{path}: the reply starts with GONE, ACCEPT, STILL or NEW, not {reply[:40]!r}')
         one.pop('disputed', None)
-        one['closed'] = {'how': 'changed' if word == 'GONE' else 'measured', 'build': build, 'answer': reply,
+        one['closed'] = {'how': 'measured' if word == 'ACCEPT' else 'changed', 'build': build, 'answer': reply,
                          'shown': shown, 'measurement': measurement}
+        if word == 'NEW':
+            judged['remarks'].append({k: one[k] for k in ('grade', 'main', 'element', 'photo')}
+                                     | {'id': f'{one["id"]}+', 'grade': 'WRONG', 'build': reply, 'on': build})
     judged['build'] = build
     judged['same_piece'] = passes(judged)
     check(judged, str(path))
