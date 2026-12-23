@@ -271,6 +271,8 @@ way (95 in 100 on rendered stones), narrowed to the sizes that are sold. A stone
 **The order's stone size wins** over anything read off a photo; without one, compare with the seat or cup round the
 stone. The 11 % and the 40 px were set on the clean renders and a first set of 7 library pieces. No real photo with known stone
 sizes has been tried.
+**On the phone-like pictures the range does not hold:** the truth lay inside 25 of 32 (random settings) and 15 of 25
+(library pieces), not 95 in 100. Bezel and pave stones were the misses.
 
 ## A drilled pearl on its peg (`bench.pearls`)
 `p = drilled_pearl(size, at, axis, baroque=0)`: `axis` runs from the metal into the pearl. Cut `p.seat()` from the mount,
