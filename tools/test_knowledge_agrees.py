@@ -24,6 +24,12 @@ def test_one_pave_gap():
         assert 'new layouts **0.10**' not in read(rel) and 'new layouts use 0.10' not in read(rel), rel
         assert '= 0.10 for new layouts' not in read(rel), rel
 
+def test_claw_text_says_the_table():
+    """TD-13: no page gives a claw of 0.15 x stone, or 0.2 x stone past the sizes the table has it."""
+    assert seats.prong_diameter(10.0) == 1.3
+    assert 'about 0.15 × stone' not in read('knowledge/expert/bench_setting/README.md')
+    assert '3–6 mm: **0.2 × D**' not in read('knowledge/expert/gems_settings/README.md')
+
 
 if __name__ == '__main__':
     for name, test in list(globals().items()):
