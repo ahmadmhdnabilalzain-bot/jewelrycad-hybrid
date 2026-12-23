@@ -1,0 +1,129 @@
+{
+ "design": "wires",
+ "facts": {
+  "sculpted": false,
+  "kind": "ring",
+  "stones": 0,
+  "castings": 1,
+  "faces": 154490,
+  "grams": 3.608,
+  "castable": true,
+  "failing": []
+ },
+ "steps": [
+  {
+   "phase": "build",
+   "step": "build the solid",
+   "seconds": 4.9,
+   "peak_gb": 1.1
+  },
+  {
+   "phase": "standard",
+   "step": "outline against photo",
+   "seconds": 0.6,
+   "peak_gb": 0.9
+  },
+  {
+   "phase": "standard",
+   "step": "sign-off: holes against photo",
+   "seconds": 0.8,
+   "peak_gb": 0.9
+  },
+  {
+   "phase": "standard",
+   "step": "sign-off: files",
+   "seconds": 12.5,
+   "peak_gb": 1.2
+  },
+  {
+   "phase": "standard",
+   "step": "sign-off: analysis",
+   "seconds": 7.3,
+   "peak_gb": 1.4
+  },
+  {
+   "phase": "standard",
+   "step": "sign-off: quality",
+   "seconds": 6.8,
+   "peak_gb": 1.4
+  },
+  {
+   "phase": "standard",
+   "step": "sign-off: machines",
+   "seconds": 4.9,
+   "peak_gb": 3.3
+  },
+  {
+   "phase": "standard",
+   "step": "sign-off: built against written",
+   "seconds": 0.5,
+   "peak_gb": 1.3
+  },
+  {
+   "phase": "standard",
+   "step": "WHOLE sign-off",
+   "seconds": 33.1,
+   "peak_gb": 1.3
+  },
+  {
+   "phase": "pictures",
+   "step": "sheet beside the photo",
+   "seconds": 54.6,
+   "peak_gb": 2.8
+  },
+  {
+   "phase": "pictures",
+   "step": "matt pictures",
+   "seconds": 13.0,
+   "peak_gb": 2.5
+  },
+  {
+   "phase": "light",
+   "step": "build the light solid",
+   "seconds": 4.1,
+   "peak_gb": 1.3
+  },
+  {
+   "phase": "light",
+   "step": "sign-off: holes against photo",
+   "seconds": 0.7,
+   "peak_gb": 1.3
+  },
+  {
+   "phase": "light",
+   "step": "sign-off: files",
+   "seconds": 11.7,
+   "peak_gb": 1.6
+  },
+  {
+   "phase": "light",
+   "step": "sign-off: analysis",
+   "seconds": 5.2,
+   "peak_gb": 1.6
+  },
+  {
+   "phase": "light",
+   "step": "sign-off: quality",
+   "seconds": 5.4,
+   "peak_gb": 1.6
+  },
+  {
+   "phase": "light",
+   "step": "sign-off: machines",
+   "seconds": 3.9,
+   "peak_gb": 4.0
+  },
+  {
+   "phase": "light",
+   "step": "sign-off: built against written",
+   "seconds": 0.4,
+   "peak_gb": 1.6
+  },
+  {
+   "phase": "light",
+   "step": "WHOLE lighter version",
+   "seconds": 27.7,
+   "peak_gb": 1.6
+  }
+ ]
+}

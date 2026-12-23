@@ -1,0 +1,129 @@
+{
+ "design": "r5",
+ "facts": {
+  "sculpted": true,
+  "kind": "bracelet",
+  "stones": 4,
+  "castings": 5,
+  "faces": 1400314,
+  "grams": 71.57,
+  "castable": true,
+  "failing": []
+ },
+ "steps": [
+  {
+   "phase": "build",
+   "step": "build the solid",
+   "seconds": 104.0,
+   "peak_gb": 2.5
+  },
+  {
+   "phase": "standard",
+   "step": "outline against photo",
+   "seconds": 7.3,
+   "peak_gb": 2.6
+  },
+  {
+   "phase": "standard",
+   "step": "sign-off: holes against photo",
+   "seconds": 11.4,
+   "peak_gb": 3.0
+  },
+  {
+   "phase": "standard",
+   "step": "sign-off: files",
+   "seconds": 166.8,
+   "peak_gb": 5.5
+  },
+  {
+   "phase": "standard",
+   "step": "sign-off: analysis",
+   "seconds": 67.7,
+   "peak_gb": 5.5
+  },
+  {
+   "phase": "standard",
+   "step": "sign-off: quality",
+   "seconds": 20.9,
+   "peak_gb": 5.3
+  },
+  {
+   "phase": "standard",
+   "step": "sign-off: machines",
+   "seconds": 69.1,
+   "peak_gb": 15.5
+  },
+  {
+   "phase": "standard",
+   "step": "sign-off: built against written",
+   "seconds": 7.9,
+   "peak_gb": 5.1
+  },
+  {
+   "phase": "standard",
+   "step": "WHOLE sign-off",
+   "seconds": 403.8,
+   "peak_gb": 5.2
+  },
+  {
+   "phase": "pictures",
+   "step": "sheet beside the photo",
+   "seconds": 82.2,
+   "peak_gb": 7.6
+  },
+  {
+   "phase": "pictures",
+   "step": "matt pictures",
+   "seconds": 23.4,
+   "peak_gb": 7.2
+  },
+  {
+   "phase": "light",
+   "step": "build the light solid",
+   "seconds": 91.1,
+   "peak_gb": 5.8
+  },
+  {
+   "phase": "light",
+   "step": "sign-off: holes against photo",
+   "seconds": 12.0,
+   "peak_gb": 5.3
+  },
+  {
+   "phase": "light",
+   "step": "sign-off: files",
+   "seconds": 158.4,
+   "peak_gb": 9.0
+  },
+  {
+   "phase": "light",
+   "step": "sign-off: analysis",
+   "seconds": 75.5,
+   "peak_gb": 7.7
+  },
+  {
+   "phase": "light",
+   "step": "sign-off: quality",
+   "seconds": 21.7,
+   "peak_gb": 7.6
+  },
+  {
+   "phase": "light",
+   "step": "sign-off: machines",
+   "seconds": 75.5,
+   "peak_gb": 22.3
+  },
+  {
+   "phase": "light",
+   "step": "sign-off: built against written",
+   "seconds": 6.5,
+   "peak_gb": 7.6
+  },
+  {
+   "phase": "light",
+   "step": "WHOLE lighter version",
+   "seconds": 412.1,
+   "peak_gb": 7.6
+  }
+ ]
+}
