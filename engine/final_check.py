@@ -203,7 +203,10 @@ def not_measured(name, group, why) -> Result:
 
 def read_stl(path, scale: float = 1.0) -> trimesh.Trimesh:
     """The STL as the factory's software welds it (export.snap_weld), at true size."""
-    m = E.snap_weld(trimesh.load(path, file_type='stl', force='mesh', process=False), drop=False)
+    return _true_size(E.snap_weld(trimesh.load(path, file_type='stl', force='mesh', process=False), drop=False), scale)
+
+
+def _true_size(m: trimesh.Trimesh, scale: float) -> trimesh.Trimesh:
     if scale != 1.0:
         m.apply_scale(1.0 / scale)
     return m
@@ -886,8 +889,9 @@ def check_files(stl, threedm, expected: Expected, *, manifest=None, spec_pdf=Non
     out, files = [], {'stl': stl and Path(stl).name, '3dm': threedm and Path(threedm).name}
     if not stl or not Path(stl).exists():
         return Report([not_measured('stl.closed', 'watertight', 'no STL delivered')], time.time() - t0, files)
-    out.append(check_closed(E.stl_topology(stl)))
-    metal = read_stl(stl, expected.scale)
+    welded = read_stl(stl)                                      # read and welded once, for its topology and its shape
+    out.append(check_closed(E.welded_topology(welded)))
+    metal = _true_size(welded, expected.scale)
     man = json.loads(Path(manifest).read_text()) if manifest and Path(manifest).exists() else None
     stones = placements(man)
     out += check_mesh(metal, expected, stones) + check_casting(man, spec_pdf, expected.cast_in_place)

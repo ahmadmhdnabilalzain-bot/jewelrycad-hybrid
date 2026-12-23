@@ -229,6 +229,52 @@ def test_surface_points_thinning():
     assert d.max() <= 0.05, d.max()
 
 
+def _cavity_as_first_written(mask: np.ndarray, f: L.Field) -> m3d.Manifold:
+    """`L._to_manifold` with its distance read by a Python function, as it was until December 2026."""
+    from scipy import ndimage
+    idx = np.argwhere(mask)
+    lo = np.maximum(idx.min(0) - 4, 0)
+    sub = mask[tuple(slice(a, b) for a, b in zip(lo, np.minimum(idx.max(0) + 5, mask.shape)))]
+    sd = ndimage.distance_transform_edt(sub) - ndimage.distance_transform_edt(~sub)
+    sd = ndimage.gaussian_filter(np.where(sd > 0, sd - 0.5, sd + 0.5), L.RULES["smooth_vox"], mode="nearest") * f.pitch
+    p = f.pitch
+    sd = np.pad(np.clip(sd, -3 * p, 3 * p), 1, constant_values=-3 * p)
+    o = f.origin + (lo - 1) * p
+
+    def distance(*at):
+        q = [(a - b) / p for a, b in zip(at, o)]
+        i, j, k = (int(v) for v in q)
+        if min(i, j, k) < 0 or i >= sd.shape[0] - 1 or j >= sd.shape[1] - 1 or k >= sd.shape[2] - 1:
+            return -3 * p
+        a, b, c = q[0] - i, q[1] - j, q[2] - k
+        near, far = ((sd[i, j, z] * (1 - a) + sd[i + 1, j, z] * a) * (1 - b)
+                     + (sd[i, j + 1, z] * (1 - a) + sd[i + 1, j + 1, z] * a) * b for z in (k, k + 1))
+        return near * (1 - c) + far * c
+    return m3d.Manifold.level_set(distance, [*(o + 0.5 * p), *(o + (np.array(sd.shape) - 1.5) * p)],
+                                  p * L.RULES["level_set_frac"])
+
+
+def test_cavity_is_not_read_point_by_point_in_python():
+    """The level set of a scoop asks for millions of points. None of them may run Python code (it was 192 of the 211 s that
+    `lighten` took on a ring), and the cavity is the same to the last bit."""
+    f = L.prepare(pendant(), "pendant", pitch=0.25)
+    mask = L.open_back_mask(f, 0.6, 1.0, 0.5)
+    assert mask.sum() > 1000, mask.sum()
+    L._to_manifold(mask, f)                                   # compiled here, which is not what is counted
+    calls = [0]
+
+    def count(_frame, event, _arg):
+        calls[0] += event == "call"
+    sys.setprofile(count)
+    try:
+        cavity = L._to_manifold(mask, f)
+    finally:
+        sys.setprofile(None)
+    assert calls[0] < mask.sum(), f"{calls[0]} Python calls for a cavity of {mask.sum()} voxels"
+    new, old = cavity.to_mesh(), _cavity_as_first_written(mask, f).to_mesh()
+    assert np.array_equal(new.vert_properties, old.vert_properties) and np.array_equal(new.tri_verts, old.tri_verts)
+
+
 def test_rules():
     for k in L.KARATS:
         assert 0.6 <= L.KARAT_FLOORS[k]["wall"] <= 1.2  # brief: wall about 0.6–1.2 by karat
@@ -246,6 +292,7 @@ def test_rules():
 if __name__ == "__main__":
     test_rules()
     test_surface_points_thinning()
+    test_cavity_is_not_read_point_by_point_in_python()
     test_sealed_void_detected()
     test_signet()
     test_thin_band_stays_solid()

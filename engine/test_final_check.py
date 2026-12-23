@@ -364,6 +364,27 @@ def test_open_stl(tmp):
     assert 'stl.closed' in {r.name for r in gate(files, expected(band())).failing}
 
 
+def _counted(module, name, run) -> int:
+    """How often run() calls module.name."""
+    kept, calls = getattr(module, name), []
+    try:
+        setattr(module, name, lambda *a, **k: calls.append(1) or kept(*a, **k))
+        run()
+    finally:
+        setattr(module, name, kept)
+    return len(calls)
+
+
+def test_the_delivered_files_are_welded_once_each(tmp):
+    """Welding is most of what reading a file of 2 million faces costs: once for the STL, once for the 3DM's metal."""
+    files = deliver(tmp, band())
+    assert _counted(E, 'snap_weld', lambda: gate(files, expected(band()))) == 2
+
+
+def test_a_clean_mesh_is_graded_once_before_it_is_written():
+    assert _counted(E, 'stl_topology', lambda: E.clean_for_stl(mesh_of(band()))) == 1
+
+
 def main():
     tests = [(n, f) for n, f in globals().items() if n.startswith('test_') and callable(f)]
     with tempfile.TemporaryDirectory() as tmp:

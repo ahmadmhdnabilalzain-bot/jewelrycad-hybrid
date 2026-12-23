@@ -52,8 +52,10 @@ from __future__ import annotations
 import gc
 import math
 from dataclasses import asdict, dataclass, field, is_dataclass
+from functools import partial
 
 import manifold3d as m3d
+import numba as nb
 import numpy as np
 import trimesh
 from PIL import Image, ImageDraw
@@ -388,6 +390,23 @@ def _clean(mask: np.ndarray, f: Field, min_depth: float) -> np.ndarray:
     return solid
 
 
+@nb.njit(cache=True)
+def _between_voxels(sd: np.ndarray, ox: float, oy: float, oz: float, p: float, x: float, y: float, z: float) -> float:
+    """sd at the point (x, y, z), linear between its voxels: ox, oy, oz is where voxel 0 lies, p the pitch; far outside
+    the grid. Compiled because `Manifold.level_set` asks for one point at a time, 50 million of them for the scoop of a
+    ring: as Python that took 192 s of the 211 s `lighten` needed, the same arithmetic to the last bit."""
+    u, v, w = (x - ox) / p, (y - oy) / p, (z - oz) / p
+    i, j, k = int(u), int(v), int(w)
+    if i < 0 or j < 0 or k < 0 or i >= sd.shape[0] - 1 or j >= sd.shape[1] - 1 or k >= sd.shape[2] - 1:
+        return -3 * p
+    a, b, c = u - i, v - j, w - k
+    c00 = sd[i, j, k] * (1 - a) + sd[i + 1, j, k] * a
+    c10 = sd[i, j + 1, k] * (1 - a) + sd[i + 1, j + 1, k] * a
+    c01 = sd[i, j, k + 1] * (1 - a) + sd[i + 1, j, k + 1] * a
+    c11 = sd[i, j + 1, k + 1] * (1 - a) + sd[i + 1, j + 1, k + 1] * a
+    return (c00 * (1 - b) + c10 * b) * (1 - c) + (c01 * (1 - b) + c11 * b) * c
+
+
 def _to_manifold(mask: np.ndarray, f: Field) -> m3d.Manifold:
     """Binary voxel cavity → watertight manifold via level set of a signed distance (positive inside)."""
     if not mask.any():
@@ -404,26 +423,12 @@ def _to_manifold(mask: np.ndarray, f: Field) -> m3d.Manifold:
     sd = sd * f.pitch
     sd = np.clip(sd, -3 * f.pitch, 3 * f.pitch)
     sd = np.pad(sd, 1, constant_values=-3 * f.pitch)
-    mv = memoryview(np.ascontiguousarray(sd))
     o = f.origin + (lo - 1) * f.pitch
     p = f.pitch
-    nx, ny, nz = sd.shape
-
-    def fn(x, y, z):
-        u, v, w = (x - o[0]) / p, (y - o[1]) / p, (z - o[2]) / p
-        i, j, k = int(u), int(v), int(w)
-        if i < 0 or j < 0 or k < 0 or i >= nx - 1 or j >= ny - 1 or k >= nz - 1:
-            return -3 * p
-        a, b, c = u - i, v - j, w - k
-        c00 = mv[i, j, k] * (1 - a) + mv[i + 1, j, k] * a
-        c10 = mv[i, j + 1, k] * (1 - a) + mv[i + 1, j + 1, k] * a
-        c01 = mv[i, j, k + 1] * (1 - a) + mv[i + 1, j, k + 1] * a
-        c11 = mv[i, j + 1, k + 1] * (1 - a) + mv[i + 1, j + 1, k + 1] * a
-        return (c00 * (1 - b) + c10 * b) * (1 - c) + (c01 * (1 - b) + c11 * b) * c
-
+    distance = partial(_between_voxels, sd, float(o[0]), float(o[1]), float(o[2]), float(p))
     b0 = o + 0.5 * p
     b1 = o + (np.array(sd.shape) - 1.5) * p
-    return m3d.Manifold.level_set(fn, [*b0, *b1], p * RULES["level_set_frac"])
+    return m3d.Manifold.level_set(distance, [*b0, *b1], p * RULES["level_set_frac"])
 
 
 def cut(man: m3d.Manifold, cavity: m3d.Manifold) -> m3d.Manifold:
