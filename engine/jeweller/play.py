@@ -18,7 +18,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from bench import judging
+from bench import judging, live
 
 from . import handbook
 from .__main__ import order_arguments, order_of
@@ -102,6 +102,12 @@ def start(argv) -> int:
     return 0
 
 
+def _closed(job: Job, outcome: dict) -> None:
+    """End the job, and the Blender that bench_look keeps open from one command to the next."""
+    live.Bench(job.shop.folder / 'live', job.folder / 'bench_live').close()
+    job.close(outcome)
+
+
 def use(folder: Path, name: str, given: str) -> int:
     if (folder / 'result.json').exists():
         print('the job is closed:', (folder / 'result.json').read_text(encoding='utf-8'))
@@ -119,7 +125,7 @@ def use(folder: Path, name: str, given: str) -> int:
     share, _ = job.used()
     if share >= 1:
         print("the job's time is over")
-        job.close({'status': 'not_finished', 'why': "the job's time is over"})
+        _closed(job, {'status': 'not_finished', 'why': "the job's time is over"})
         return 3
     code, blocks = 0, []
     try:
@@ -127,11 +133,9 @@ def use(folder: Path, name: str, given: str) -> int:
     except (ToolError, json.JSONDecodeError) as e:
         code, blocks = 1, [{'type': 'text', 'text': str(e)}]
     except NoAnswer as e:
-        job.close({'status': 'not_finished', 'why': str(e)})
+        _closed(job, {'status': 'not_finished', 'why': str(e)})
         print(e)
         return 3
-    finally:
-        job.shop.close()                                   # bench_look's open Blender does not outlive its command
     seen = folder / 'seen'
     seen.mkdir(exist_ok=True)
     for block in blocks:
@@ -144,7 +148,7 @@ def use(folder: Path, name: str, given: str) -> int:
     state.write_text(json.dumps(saved), encoding='utf-8')
     job.state.update(saved)
     if job.shop.outcome:
-        job.close(job.shop.outcome)
+        _closed(job, job.shop.outcome)
     else:
         print(job.used()[1])
     return code
