@@ -147,6 +147,18 @@ def cluster_links():
     assert rep["pass"] and rep["stones"] in (share, share + 1), (rep["stones"], share, rep["problems"])
 
 
+def builds_each_cluster_link_once():
+    """CB23 repeats a few links: each different one is built once in a bracelet, and none is kept for the next."""
+    real, built = station._cluster_link, []
+    station._cluster_link = lambda stones, karat: built.append(stones) or real(stones, karat)
+    try:
+        piece = station.build(reading("readings_r2.json", "CB23"))
+    finally:
+        station._cluster_link = real
+    links = sum(n.startswith("station_") for n, _ in piece.parts)
+    assert len(built) == len(set(built)) and built and links > 0, (len(built), len(set(built)), links)
+
+
 def refusals():
     order = K.Order(length_mm=170.0)
     refused(K.Design("station", order), "no stones")
@@ -167,6 +179,7 @@ def main():
     other_karats()
     charms()
     cluster_links()
+    builds_each_cluster_link_once()
     refusals()
     prints_clean("H4 at 180 mm", K.build(reading("readings_r2.json", "H4", 180.0)))
     prints_clean("H4", halos)

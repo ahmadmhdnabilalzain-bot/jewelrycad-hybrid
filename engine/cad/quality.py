@@ -147,6 +147,12 @@ def culet_in_metal(metal_man, stone_man, stone, rules: dict = STONE) -> float:
     return float((stone_man.trim_by_plane((-d).tolist(), -level) ^ metal_man).volume())
 
 
+def within(surface: np.ndarray, points: np.ndarray, reach: float) -> np.ndarray:
+    """Which `points` lie within `reach` of a sample of `surface`. The search stops just past `reach`: most of the
+    metal round a stone is farther, and finding how much farther cost 30 times the whole answer."""
+    return cKDTree(surface).query(points, distance_upper_bound=reach * (1 + 1e-9))[0] <= reach
+
+
 def inside_volumes(metal_man, mans, centres) -> np.ndarray:
     """Each stone body's volume inside the metal, from ONE boolean: all stones (unioned) ∩ metal, its pieces
     assigned to the stone whose centre is nearest (a per-stone boolean against the whole piece costs ~0.15 s each,
@@ -375,7 +381,7 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
         # the metal touching the stone: within contact_mm of its surface, or inside it (a prong tip biting the crown)
         touch = np.zeros(len(M), bool)
         if len(M):
-            touch = cKDTree(S).query(M)[0] <= rules["contact_mm"]
+            touch = within(S, M, rules["contact_mm"])
             if inside > 0:
                 touch |= inside_convex(b, M)
         T = M[touch]

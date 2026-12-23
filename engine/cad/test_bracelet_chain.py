@@ -5,6 +5,7 @@ import sys
 import time
 from pathlib import Path
 
+import manifold3d as m3d
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -127,9 +128,19 @@ def passes_the_delivery_gates(kind, karat=18, gems=()):
     assert topology["degenerate"] == 0, (kind, karat, topology)
     graded = quality.gate(mesh, kind="bracelet", karat=karat, checks=("gauges", "surface", "detail"))
     assert graded["verdict"] == "pass", (kind, karat, graded["failing"], graded["rejects"][:3])
-    gap = min(a.min_gap(b, 1.0) for (_, a), (_, b) in zip(piece.parts, piece.parts[1:]))
+    gap = min(a.min_gap(b, 0.5) for (_, a), (_, b) in zip(piece.parts, piece.parts[1:]))
     assert gap >= 0.3, f"{kind} {karat}k: links {gap:.4f} mm apart, the castability rule is 0.3"
     print(f"  {kind} {karat}k{' with stones' if gems else ''}: gates pass, {len(mesh.faces)} faces, gap {gap:.3f}")
+
+
+def reports_a_close_gap():
+    """check.clearance_failures searches only as far as its rule: a gap under it is still reported exactly."""
+    cube = m3d.Manifold.cube([1.0, 1.0, 1.0])
+    for gap, said in ((0.05, "gap 0.050 < 0.1"), (0.11, None), (0.6, None)):
+        parts = [("a", cube), ("b", cube.translate([1.0 + gap, 0, 0]))]
+        found = check.clearance_failures(K.Piece("curb", parts, 0.0, 0.0))
+        assert (not found) if said is None else (len(found) == 1 and said in found[0]), (gap, found)
+        assert abs(check.gap_under(parts[0][1], parts[1][1], 0.1) - min(gap, 0.1)) < 1e-6, gap
 
 
 def refuses_what_does_not_fit():
@@ -145,6 +156,7 @@ def refuses_what_does_not_fit():
 
 
 def main():
+    reports_a_close_gap()
     centrelines_are_linked()
     neighbours_cannot_separate()
     for kind in KINDS:
