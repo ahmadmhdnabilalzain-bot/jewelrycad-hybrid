@@ -188,7 +188,7 @@ def check_report(d):
     names = [s['step'] for s in r['steps']]
     assert names == ['photo_gate', 'preprocess', 'understand', 'photo_detail', 'recommend', 'stone_options', 'image_to_3d', 'repair',
                      'canonicalise', 'symmetry', 'shank', 'seat_detect', 'seats', 'gallery', 'inlays', 'finish', 'texture',
-                     'lighten', 'castfix', 'castability', 'render', 'export', 'judge'], names
+                     'lighten', 'castfix', 'castability', 'export', 'render', 'judge'], names
     assert all({'step', 'status', 'verdict', 'seconds'} <= set(s) for s in r['steps'])
     return r, {s['step']: s for s in r['steps']}
 
@@ -203,8 +203,13 @@ with tempfile.TemporaryDirectory() as tmp:
     tri.export(glb)
 
     # 1. a reused GLB, US 7, 18k, lightest, CZ: the full job, no credits
+    drawn, real_render = [], job.step_render
+    job.step_render = lambda mesh, *a, **k: drawn.append(mesh) or real_render(mesh, *a, **k)
     d = job.run_job(ph, 7, 18, 'lightest', 'cz', tmp / 'job1', glb=glb, spec_key='T1',
                     generate=lambda *a: (_ for _ in ()).throw(AssertionError('Tripo must not run')))
+    job.step_render = real_render
+    written = trimesh.load(next(d.glob('*.stl')), force='mesh')  # what the customer gets, to the last float32
+    assert len(drawn) == 1 and np.array_equal(drawn[0].triangles, written.triangles), 'drawn from memory, not the STL'
     r, s = check_report(d)
     assert r['status'] == 'partial', r['status']  # the render step is a marked stub
     assert s['render']['status'] == 'stub' and 'STUB' in s['render']['report']['stub']
