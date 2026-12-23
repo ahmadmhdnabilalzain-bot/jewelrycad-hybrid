@@ -305,6 +305,7 @@ test("WB-03: a version or page that is not all there is not for sale", async ({ 
   const without = (name: string) => Object.fromEntries(Object.entries(TWO_FILES).filter(([n]) => n !== name));
   const cases: [string, Record<string, unknown>, Record<string, Buffer>][] = [
     ["a lightest file is missing", {}, without("light.3dm")],
+    ["only one weight", { versions: { recommended: TWO_RESULT.versions.recommended } }, TWO_FILES],
     ["the factory page is missing", {}, without("FACTORY.md")],
     ["the comparison is missing", {}, without("sheet.png")],
     ["both versions name one file", { versions: { recommended: TWO_RESULT.deliverables, lightest: TWO_RESULT.deliverables } }, TWO_FILES],
@@ -364,6 +365,14 @@ test("WB-12: a silent run is started again once, even when two pages look at onc
   }
   expect(await runs()).toBe(4);
   expect((await getJob(request, id)).status).toBe("finalizing");
+});
+
+test("WB-03: the engine's own notes never reach the customer", async ({ request }) => {
+  const { id, run } = await startBuild(request);
+  await finishTwo(request, run, { checks: { ...TWO_RESULT.checks, notes: ["wall 0.6 mm fails at the gallery"] } });
+  const job = await getJob(request, id);
+  expect(job.status).toBe("review");
+  expect(JSON.stringify(job)).not.toContain("gallery");
 });
 
 test("WB-02: a new time given with cannot_be_made is the one the customer reads", async ({ request }) => {

@@ -279,12 +279,11 @@ export function whyNotForSale(b: Partial<BuildResult>, files: StoredFile[]): str
 /** A second weight and the factory page are promised only when they are all there and are separate files. */
 function whyNotBothWeights(b: Partial<BuildResult>, has: (name?: string | null) => boolean): string | null {
   const names: string[] = [];
-  for (const v of WEIGHT_VERSIONS) {
-    const files = b.versions?.[v];
-    if (!files) continue;
+  for (const v of b.versions ? WEIGHT_VERSIONS : []) {
+    const files = b.versions![v]; // a delivery in versions always has both
     for (const kind of ["stl", "3dm", "pdf"] as const) {
-      if (!has(files[kind])) return `missing: ${v} ${kind}`;
-      names.push(files[kind]!);
+      if (!has(files?.[kind])) return `missing: ${v} ${kind}`;
+      names.push(files![kind]!);
     }
   }
   if (new Set(names).size !== names.length) return "the two weights share a file";
