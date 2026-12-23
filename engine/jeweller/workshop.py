@@ -6,15 +6,20 @@ nothing runs, unless a test asks for `sandbox=False`.
 """
 from __future__ import annotations
 
+import atexit
 import base64
+import functools
 import io
+import json
 import os
 import re
 import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
+import tokenize
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -154,7 +159,8 @@ class Workshop:
         hidden = any(h.lower() in rel.lower() for h in (*CLOSED, *self.hide))
         hidden = hidden or bool(self.hide) and rel.startswith(LESSONS)     # an exam piece may have taught one
         if self.hide:    # the reserved designer files are the blind test: their pages and measured curves stay shut
-            hidden = hidden or rel == MEASURED_RINGS or rel.startswith('analysis/') and rel != 'analysis/CONVENTIONS.md'
+            hidden = hidden or rel == MEASURED_RINGS or rel.startswith(('analysis/', 'agent/pieces/')) and (
+                rel != 'analysis/CONVENTIONS.md')
         if rel.split('/')[0] not in READABLE or hidden:
             raise ToolError(f'{path} is not a file of the workshop or of your job folder')
         if not shop.is_file():
@@ -357,6 +363,9 @@ class Workshop:
         for p in _programs():
             walls += ['--ro-bind-try', p, p]
         walls += [x for d in (*UNSEEN, *([LESSONS] if self.hide else [])) if (ROOT / d).is_dir() for x in ('--tmpfs', str(ROOT / d))]
+        walls += _no_business()
+        if self.hide:
+            walls += _exam_copies()
         for p in (self.folder, *([writable] if writable else [])):
             walls += ['--bind', str(p), str(p)]
         return [*walls, '--chdir', str(self.folder), '--', *limited]
@@ -370,6 +379,7 @@ TOOL_VARS = ('BLENDER', 'JEWELRY_BPY_PYTHON', 'JEWELRY_FONTS')
 # be seen of them), other customers' jobs, history
 UNSEEN = ('analysis', 'agent/pieces', 'jobs', '.git')
 LESSONS = 'agent/lessons'
+ALSO_RUN = ('tools', 'uv.lock', 'pyproject.toml')          # not the agent's to read; the checks hash and import them
 RESERVED_NAMES = 'analysis/reserved_names.txt'
 MEASURED_RINGS = 'knowledge/design_grammar/rings.json'     # curves and heads of single designer rings, two reserved
 
@@ -377,6 +387,64 @@ MEASURED_RINGS = 'knowledge/design_grammar/rings.json'     # curves and heads of
 def _reserved_names() -> re.Pattern:
     lines = (ROOT / RESERVED_NAMES).read_text(encoding='utf-8').splitlines()
     return re.compile('|'.join(x for x in lines if x and not x.startswith('#')), re.IGNORECASE)
+
+
+def _no_business() -> list[str]:
+    """Walls over everything else in the repository: tools, unpacked training releases (data/), the founder's notes."""
+    programs = [Path(p) for p in _programs() if Path(p) != ROOT]
+    out = []
+    for p in ROOT.iterdir():
+        if p.name in (*READABLE, *ALSO_RUN, *UNSEEN) or p.is_symlink() or any(x.is_relative_to(p) for x in programs):
+            continue
+        out += ['--tmpfs', str(p)] if p.is_dir() else ['--ro-bind', '/dev/null', str(p)]
+    return out
+
+
+def _unnamed_source(path: Path, text: str) -> str:
+    """`text` without the reserved names. Python: in its comments and strings only, so that it still runs."""
+    names = _reserved_names()
+    if path.suffix == '.json' and path == ROOT / MEASURED_RINGS:          # their curves and heads go, not only the name
+        return json.dumps({k: v for k, v in json.loads(text).items() if not names.search(k)})
+    if path.suffix != '.py':
+        return names.sub('a designer file', text)
+    starts = [0]
+    for line in io.StringIO(text):
+        starts.append(starts[-1] + len(line))
+    out, done = [], 0
+    for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+        if tok.type in (tokenize.COMMENT, tokenize.STRING, getattr(tokenize, 'FSTRING_MIDDLE', -1)):
+            a, b = (starts[row - 1] + col for row, col in (tok.start, tok.end))
+            out += [text[done:a], names.sub('a designer file', text[a:b])]
+            done = b
+    return ''.join(out) + text[done:]
+
+
+@functools.cache
+def _exam_copies() -> list[str]:
+    """Binds for an exam's scripts: over every file of the workshop that names a reserved piece lies a copy without the
+    name, and over compiled Python (it keeps the docstrings) nothing."""
+    names, folder, out = _reserved_names(), Path(tempfile.mkdtemp(prefix='exam-shop-')), []
+    atexit.register(shutil.rmtree, folder, True)
+    for top in (*READABLE, 'tools'):
+        for here, dirs, files in os.walk(ROOT / top):
+            rel = Path(here).relative_to(ROOT).as_posix()
+            if any(rel == u or rel.startswith(u + '/') for u in UNSEEN) or '.venv' in dirs and dirs.remove('.venv'):
+                continue
+            if '__pycache__' in dirs:
+                dirs.remove('__pycache__')
+                out += ['--tmpfs', str(Path(here) / '__pycache__')]
+            for f in files:
+                path = Path(here) / f
+                try:
+                    text = path.read_text(encoding='utf-8')
+                except (UnicodeDecodeError, OSError):
+                    continue
+                if not names.search(text):
+                    continue
+                copy = folder / str(len(out))
+                copy.write_text(_unnamed_source(path, text), encoding='utf-8')
+                out += ['--ro-bind', str(copy), str(path)]
+    return out
 
 
 def _programs() -> list[str]:
