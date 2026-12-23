@@ -25,6 +25,7 @@ from pathlib import Path
 from PIL import Image
 
 import preprocess
+from deadline import LIMIT_SECONDS
 from bench import cutout, shape_map
 
 from . import handbook
@@ -37,7 +38,7 @@ from .workshop import SHAPE_TOOL, TOOLS, ToolError, Workshop, picture
 
 @dataclass(frozen=True)
 class Limits:
-    minutes: float = 60
+    minutes: float = LIMIT_SECONDS / 60          # the ceiling (tools/gate_rules.py), not a time to fill
     dollars: float = 25
     turns: int = 400
     forms: int = 3                               # rough 3D forms it may buy

@@ -31,6 +31,10 @@ class NotDeliverable(Exception):
     """The folder may not be sold as this order."""
 
 
+class PicturesLate(Exception):
+    """The pictures outlasted their time. The signed-off files are untouched; a later `render` goes on where it was."""
+
+
 def order_of(order: dict, size: dict | None) -> dict:
     """The app's order (every change applied, `size` as contract.size_of gives it) -> the agent's order.json fields."""
     import job
@@ -107,8 +111,10 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def render(job_dir: Path, version: str = 'recommended') -> Path:
-    """Draw the catalogue renders of one signed-off version from its STL and stone placements -> their folder."""
+def render(job_dir: Path, version: str = 'recommended', by: float | None = None) -> Path:
+    """Draw the catalogue renders of one signed-off version from its STL and stone placements -> their folder.
+    `by` (time.time()): Blender is stopped then and PicturesLate is raised, before the run itself is killed."""
+    import deadline
     import render as R
     import trimesh
     attempt, rep = _signed_off(job_dir)
@@ -125,13 +131,24 @@ def render(job_dir: Path, version: str = 'recommended') -> Path:
     kind = RENDER_KIND['bangle' if worked.get('bangle') else worked['kind']]
     out = attempt / 'catalogue' / version
     # seats=[]: only the piece's own stones, as for the older pipeline's CAD (job.py); a search finds false seats
-    mesh = trimesh.load(stl, force='mesh')
-    if rep.get('shut_mm'):      # a locket is cast with its lid laid clear of the case, and pictured shut
-        from cad import locket
-        mesh = locket.shut(mesh, rep['shut_mm'])
-    R.render_job(mesh, R.stones_from_manifest(manifest), out,
-                 metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind, preset=PRESET,
-                 invent_stones=False, seats=[], conventional=kind == 'ring', inlays=fills)
+    def draw():
+        mesh = trimesh.load(stl, force='mesh')
+        if rep.get('shut_mm'):      # a locket is cast with its lid laid clear of the case, and pictured shut
+            from cad import locket
+            mesh = locket.shut(mesh, rep['shut_mm'])
+        R.render_job(mesh, R.stones_from_manifest(manifest), out,
+                     metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind, preset=PRESET,
+                     invent_stones=False, seats=[], conventional=kind == 'ring', inlays=fills)
+
+    if by is None:
+        draw()
+    else:
+        try:
+            deadline.watched(draw, by)
+        except deadline.Stopped as e:
+            if not e.out_of_time:
+                raise
+            raise PicturesLate(f'the {version} pictures are not finished, {e}; the signed-off files are kept') from e
     (out / 'drawn.sha256').write_text(_sha256(stl), encoding='utf-8')
     return out
 

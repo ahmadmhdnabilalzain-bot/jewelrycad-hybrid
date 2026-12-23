@@ -489,6 +489,13 @@ with tempfile.TemporaryDirectory() as tmp:
         assert im.shape == (256, 256, 3), im.shape
         assert abs(np.median(im[:20, :20].mean(-1)) / 255 - R.LIB.BACKGROUND_DISPLAY) < 0.05, "sweep exposed white"
         assert "look" in rep["views"][0]
+        # RJ-01: the sweep is rendered on its own, small; a picture larger than that would otherwise sample it in full
+        R.PRESETS["smoke_big"] = {**R.PRESETS["smoke"], "size": 512}
+        big = R.render(R.RenderJob(ring, stones, "gold_18k_yellow", preset="smoke_big", views=["hero"], name="smoke_big",
+                                   studio="matrix"), tmp / "smoke_big")["views"][0]
+        assert big["sweep_px"] == 384, big.get("sweep_px")
+        a = np.asarray(__import__("PIL.Image", fromlist=["Image"]).open(tmp / "smoke_big" / big["png"]), float).mean(-1)
+        assert a.shape == (512, 512) and a[380:].min() < a[:20, :20].mean() - 4, "the piece still stands on a shadow"
         print("matrix smoke render:", rep["views"][0]["seconds"], rep["views"][0]["look"])
         files = R.render_job(ring, stones, tmp / "job", metal="yellow", karat=22, preset="smoke", name="smoke",
                              views=["hero", "top"])
