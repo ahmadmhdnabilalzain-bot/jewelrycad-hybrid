@@ -6,14 +6,16 @@
     coat = Field('coat', (C.patch(clay, cam, OUTLINE),), (1.2, 1.1, 1.0), lay='centres', at=at,
                  seen_mm=found.seen_mm(cam, at))
 
+On coloured gold a stone alone, or one far larger than its neighbours, is found as a patch of another colour that is a
+solid ellipse full of facets; on white metal lone stones are not seen.
+
 A stone is a disc, seen as an ellipse where the skin turns away, that stands out from the ring round it. On gold it is less
 yellow than the metal; on white metal it is lighter than the dark ground between the stones, or coloured. That contrast is
 taken at every place, size and tilt; the size that explains the most of the field is the field's size, then the stones are
 chosen the strongest first, none over another, each near the size of its neighbours. Beads drop out by their size, and a
 polished ball as large as a stone by having no facets.
 
-Where the outline shows no such field (fretwork, engraving, burnt-out white on white, too few pixels per stone, one or two
-stones alone) nothing comes back and `why` starts "none found, look yourself" and says what was measured: that is never a
+Where the outline shows no such field (fretwork, engraving, burnt-out white on white, too few pixels per stone) nothing comes back and `why` starts "none found, look yourself" and says what was measured: that is never a
 finding that the piece has no stones. Trace the outline on the metal round the stones: ground beyond it is not read.
 """
 from __future__ import annotations
@@ -25,7 +27,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.fft import irfft2, next_fast_len, rfft2
-from scipy.spatial import cKDTree
+from scipy.optimize import least_squares
+from scipy.spatial import ConvexHull, cKDTree
 from shapely import contains_xy
 from shapely.geometry import Polygon
 from skimage import color
@@ -54,6 +57,12 @@ NEARLY = 0.6                 # see `_field_size`
 AS_CLEAR = 0.9               # a stone against its facets stands out more; a disc over a row and its gold, 0.8 of it
 CLUMP = 4.0                  # stones under SEARCH_PX can run together into discs up to this x SEARCH_PX
 TINY = 1.3                   # and explain this many times more than those discs; facets of true stones 0.9 and less
+PATCH_PX = 20.0              # across the patch of one stone seen by its colour; claw beads and glints are smaller
+SOLID, FILL = 0.87, 0.93     # share of its hull, and of the ellipse of its moments, that a stone's patch fills
+ROUGH, ROUGH_SHARE = 3.0, 0.25   # facets: share of pixels this many Lab units off their surroundings; glints under 0.16
+METAL_IN = 0.1               # share of metal inside a patch: more, and it is several stones with beads between them
+WEAK = 0.85                  # median confidence under which the finds are facets or claws: real fields 0.94 and up,
+                             # a large stone's facets 0.75, empty claws 0.67 (TODO: set on those two photos)
 CLEAR = 48.0                 # fields of stones explain 56 and more, fretwork, engraving and white on white 41 and less
 FACETED = 4.0                # Lab units
 LEAST_STONES = 3             # one disc over a whole blurred field stands out too
@@ -66,11 +75,14 @@ ANGLES = 4 * SECTORS
 @dataclass(frozen=True)
 class Found:
     """pixels: (n, 2) centres, x right and y down as clay.pick takes them. seen_px: the long axis of each, which is the
-    stone's diameter however the skin is turned. confidence: 0 to 1. why: what was found, or why nothing was."""
+    stone's diameter however the skin is turned; upto_px: the same read from the arc that shows, larger where claws or a
+    tilt hide part of it (the true size lies between, so neither is an order's size). confidence: 0 to 1. why: what was
+    found, or why nothing was."""
     pixels: np.ndarray
     seen_px: np.ndarray
     confidence: np.ndarray
     why: str
+    upto_px: np.ndarray | None = None          # set by find_stones; None on a Found put together by a caller
 
     def seen_mm(self, cam: Camera, at: np.ndarray) -> np.ndarray:
         """The diameters in mm. at: the same stones on the clay, from clay.pick."""
@@ -91,6 +103,7 @@ class _View:
     maps: tuple              # where a stone is a high place: its colour off the metal's, and on white metal its lightness
     inside: np.ndarray
     stretch: float           # by how much the colour of pale gold was multiplied; 1 otherwise
+    gold: np.ndarray | None  # on coloured metal, the pixels of another colour: stones and their shine
 
 
 def _checked(rgba, outline_px) -> tuple[np.ndarray, Polygon]:
@@ -128,13 +141,14 @@ def _view(a: np.ndarray, poly: Polygon) -> _View:
     metal = np.median(ab[inside & (yellow >= np.percentile(yellow[inside], METAL_SHARE))], axis=0)
     off = np.linalg.norm(ab - metal, axis=-1)
     chroma = np.hypot(*metal)
-    stretch = 1.0
+    stretch, gold = 1.0, None
     if chroma > WARM:                              # a clear stone stands out from gold by the gold's own colour
         stretch = max(RICH / chroma, 1.0)
         maps = (off * stretch,)
+        gold = ndimage.binary_opening(inside & (off > .5 * chroma), iterations=2)
     else:
         maps = (off, lab[..., 0])
-    return _View(np.array([x0, y0], float), lab[..., 0], maps, inside, stretch)
+    return _View(np.array([x0, y0], float), lab[..., 0], maps, inside, stretch, gold)
 
 
 # ---------------------------------------------------------------- the ring and disc response
@@ -397,16 +411,141 @@ def _confidence(view: _View, c: np.ndarray) -> np.ndarray:
             * _near(2 * c[:, 2], _neighbours_size(c, c), 2 * NEAR_SPREAD))
 
 
+# ---------------------------------------------------------------- stones seen as patches of another colour, on gold
+
+@dataclass(frozen=True)
+class _Patch:
+    at: np.ndarray           # in the view's pixels
+    across: float            # the widest span: the girdle's long axis, read from the arc that shows
+    moments: float           # the long axis of the ellipse with the same spread
+
+
+def _span(mask: np.ndarray) -> tuple[float, float]:
+    """(widest span of the mask, share of its convex hull that it fills)."""
+    y, x = np.nonzero(mask)
+    pts = np.stack([x, y], 1).astype(float)
+    hull = ConvexHull(pts)
+    turn = np.linspace(0, np.pi, 180, endpoint=False)
+    along = pts[hull.vertices] @ np.stack([np.cos(turn), np.sin(turn)])
+    return float(np.ptp(along, axis=0).max()) + 1, float(mask.sum() / hull.volume)
+
+
+def _lone(view: _View) -> tuple[list[_Patch], int]:
+    """(patches that can each only be one stone: another colour than the gold, a solid ellipse, full of facets;
+    how many faceted patches there are of any shape)."""
+    if view.gold is None:
+        return [], 0
+    label, _ = ndimage.label(view.gold)
+    rough = np.abs(view.light - ndimage.gaussian_filter(view.light, 1.5)) > ROUGH
+    out, faceted = [], []
+    for i, box in enumerate(ndimage.find_objects(label), 1):
+        here = label[box] == i
+        if here.sum() < PATCH_PX ** 2 / 2 or min(here.shape) < 3:
+            continue
+        whole = ndimage.binary_fill_holes(here)
+        y, x = np.nonzero(whole)
+        low, high = np.sqrt(np.linalg.eigvalsh(np.cov(np.stack([x, y]))))
+        across, solid = _span(whole)
+        core = ndimage.binary_erosion(np.pad(whole, 1), iterations=max(int(across / 20), 2))[1:-1, 1:-1]
+        if across < PATCH_PX or not core.any() or rough[box][core].mean() < ROUGH_SHARE:
+            continue
+        faceted.append(across)
+        if (low < .5 * high or solid < SOLID or whole.sum() / (4 * np.pi * low * high) < FILL
+                or 1 - here.sum() / whole.sum() > METAL_IN):
+            continue
+        out.append(_Patch(np.array([x.mean() + box[1].start + .5, y.mean() + box[0].start + .5]), across, float(4 * high)))
+    largest = max((p.across for p in out), default=0.0)
+    return out, sum(across > .5 * largest for across in faceted)      # specks beside a stone are not company
+
+
+def _alone(view: _View, patches: list[_Patch]) -> Found:
+    size = np.array([min(p.across, p.moments) for p in patches])
+    upto = np.array([p.across for p in patches])
+    return Found(np.array([p.at for p in patches]) + view.corner, size, np.full(len(patches), .8),
+                 f'{len(patches)} stones alone, seen by their colour; a white metal rim round one is read as part of it'
+                 + _range(size, upto), upto)
+
+
+def _range(seen: np.ndarray, upto: np.ndarray) -> str:
+    """Said when the two readings of the sizes part: the order's size lies between them, not at either for sure."""
+    low, high = float(np.median(seen)), float(np.median(upto))
+    return f'; sizes read {low:.0f} px, up to {high:.0f} px by the arc that shows' if high > 1.05 * low else ''
+
+
+def _girdle(mask: np.ndarray) -> float:
+    """The long axis of the ellipse through the arc that shows. The hull's corners lie on the stone's rim; the notches
+    claws cut are bridged by straight sides, which have none. The widest span if no ellipse fits them well."""
+    y, x = np.nonzero(mask ^ ndimage.binary_erosion(mask))
+    pts = np.stack([x, y], 1).astype(float)
+    across = _span(mask)[0]
+    rim = pts[ConvexHull(pts).vertices]
+    if len(rim) < 6:
+        return across
+
+    def off(e):                                        # distance of each corner from the ellipse (x, y, a, b, turn)
+        u, v = rim[:, 0] - e[0], rim[:, 1] - e[1]
+        u, v = u * np.cos(e[4]) + v * np.sin(e[4]), v * np.cos(e[4]) - u * np.sin(e[4])
+        return (np.hypot(u / e[2], v / e[3]) - 1) * np.sqrt(abs(e[2] * e[3]))
+
+    best = min((least_squares(off, (*rim.mean(0), across / 2, across / 3, turn), loss='soft_l1',
+                              bounds=((-np.inf, -np.inf, 2, 2, -np.inf), (np.inf, np.inf, across, across, np.inf)))
+                for turn in (0.0, np.pi / 2)), key=lambda fit: fit.cost)
+    long = 2 * max(best.x[2:4]) + 1
+    return float(long) if across <= long <= 1.3 * across else across
+
+
+def _shown(view: _View, at: np.ndarray, seen: np.ndarray) -> np.ndarray:
+    """Each stone's long axis from all of it that shows: a disc laid on a tilted stone under claws sits inside it."""
+    if view.gold is None:
+        return seen
+    y, x = np.nonzero(view.gold)
+    far, mine = cKDTree(at - view.corner).query(np.stack([x + .5, y + .5], 1))
+    out = seen.copy()
+    for k in range(len(at)):
+        take = (mine == k) & (far < .75 * seen[k])
+        patch = np.zeros(view.gold.shape, bool)
+        patch[y[take], x[take]] = True
+        label, n = ndimage.label(patch)
+        if not n:
+            continue
+        across = _girdle(label == 1 + np.argmax(ndimage.sum_labels(patch, label, range(1, n + 1))))
+        out[k] = max(out[k], across)                   # never past 1.5 x the disc: the patch is cut off there
+    return out
+
+
+def _with_lone(view: _View, found: Found) -> Found:
+    """The field's stones, and the lone ones beside them or in place of the facets taken for stones."""
+    patches, faceted = _lone(view)
+    if not len(found.pixels):                          # one or two stones: nothing else faceted may lie in the outline
+        return _alone(view, patches) if patches and faceted <= 2 else found
+    usual, usual_upto = np.median(found.seen_px), np.median(found.upto_px)
+    keep, at, seen, upto, sure = np.ones(len(found.pixels), bool), [], [], [], []
+    for p in patches:
+        under = np.linalg.norm(found.pixels - view.corner - p.at, axis=1) < p.moments / 2
+        size = min(p.across, p.moments)
+        if under.sum() == 1:                                       # the field has this stone already
+            continue
+        if under.any() and size < 1.2 * np.median(found.seen_px[under]):
+            continue
+        keep &= ~under
+        hidden = not under.any() and p.across < .8 * usual         # metal over it: it takes its neighbours' size
+        at.append(p.at + view.corner)
+        seen.append(usual if hidden else size)
+        upto.append(usual_upto if hidden else p.across)
+        sure.append(.5 if hidden else .8)
+    if not at:
+        return found
+    seen, upto = np.r_[found.seen_px[keep], seen], np.r_[found.upto_px[keep], upto]
+    return Found(np.vstack([found.pixels[keep], at]), seen, np.r_[found.confidence[keep], sure],
+                 f'{len(seen)} stones, {len(at)} of them added from patches of their colour' + _range(seen, upto), upto)
+
+
 def _nothing(why: str) -> Found:
     """The reader failing is not the photo having no stones, and the words must not say it is."""
-    return Found(np.zeros((0, 2)), np.zeros(0), np.zeros(0), f'none found, look yourself: {why}')
+    return Found(np.zeros((0, 2)), np.zeros(0), np.zeros(0), f'none found, look yourself: {why}', np.zeros(0))
 
 
-def find_stones(rgba: np.ndarray, outline_px) -> Found:
-    """The stones of one field. rgba: the photo at its full size, uint8, with its cut-out alpha if it has one.
-    outline_px: the field's outline, (x, y) corners in order. A wrong outline raises; a field that cannot be trusted
-    comes back empty with the reason in `why`."""
-    view = _view(*_checked(rgba, outline_px))
+def _field(view: _View) -> Found:
     widest = min(2 * ndimage.distance_transform_edt(np.pad(view.inside, 1)).max(),
                  np.sqrt(4 * view.inside.sum() / (np.pi * LEAST_STONES)))
     sizes = SEARCH_PX * STEP ** np.arange(max(int(np.log(widest / SEARCH_PX) / np.log(STEP)) + 1, 1))
@@ -442,8 +581,21 @@ def find_stones(rgba: np.ndarray, outline_px) -> Found:
     order = np.argsort(-sure)
     order = order[sure[order] >= LEAST_SURE]
     laid, sure = laid[order], sure[order]
-    return Found(laid[:, :2] + view.corner, 2 * laid[:, 2], sure,
-                 f'{len(laid)} stones of about {seen:.0f} px, clearness {clear:.0f}')
+    if np.median(sure) < WEAK:
+        return _nothing(f'{len(laid)} poor matches, as the facets of one large stone or empty claws give')
+    at = laid[:, :2] + view.corner
+    disc = 2 * laid[:, 2]
+    upto = _shown(view, at, disc)
+    return Found(at, disc, sure, f'{len(laid)} stones of about {seen:.0f} px, clearness {clear:.0f}' + _range(disc, upto),
+                 upto)
+
+
+def find_stones(rgba: np.ndarray, outline_px) -> Found:
+    """The stones inside an outline. rgba: the photo at its full size, uint8, with its cut-out alpha if it has one.
+    outline_px: (x, y) corners in order, on the metal round the stones. A wrong outline raises; a field that cannot be
+    trusted comes back empty with the reason in `why`."""
+    view = _view(*_checked(rgba, outline_px))
+    return _with_lone(view, _field(view))
 
 
 def over_photo(rgba: np.ndarray, found: Found, outline_px, scale: float = 2.0) -> Image.Image:

@@ -132,6 +132,75 @@ def test_glints_on_pale_gold_are_no_stones():
     assert not len(found.pixels), found.why
 
 
+def _brilliant(img, x, y, at, across, rng, tilt=1.0):
+    """A large stone as a sharp photo shows it: many small facets, each its own grey."""
+    far = np.hypot(x - at[0], (y - at[1]) / tilt) < across / 2
+    seeds = np.array(at) + (rng.uniform(-.5, .5, (int(across ** 2 / 40), 2)) * across)          # as fine as real ones: 0.4 of pixels on an edge
+    _, i = cKDTree(seeds).query(np.stack([x[far], y[far]], 1))
+    img[far] = rng.uniform(150, 255, len(seeds))[i][:, None] * [.97, .99, 1.0]
+
+
+def _lone(places, across, metal=ROSE):
+    x, y = _grid()
+    rng = np.random.default_rng(4)
+    img = np.empty((*x.shape, 3))
+    img[:] = metal * .85
+    for at in places:
+        _brilliant(img, x, y, at, across, rng)
+    return img, x, y
+
+
+def test_one_or_two_lone_stones_are_found_and_sized():
+    for places, across in (([(200, 200)], 90), ([(130, 200), (280, 200)], 80), ([(200, 200)], 220)):
+        found = S.find_stones(_photo(_lone(places, across)[0]), OUTLINE)
+        assert len(found.pixels) == len(places), f'{len(found.pixels)} of {len(places)} at {across} px: {found.why}'
+        assert _matched(found, np.array(places))[0].max() < 4, found.why
+        assert np.abs(found.seen_px / across - 1).max() < .05, f'{found.seen_px.round()} for {across}'
+
+
+def test_a_smooth_bright_oval_on_gold_is_no_stone():
+    x, y = _grid()
+    img = np.empty((*x.shape, 3))
+    img[:] = ROSE * .85
+    here = np.hypot((x - 200) / 60, (y - 200) / 42) < 1
+    img[here] = (235 - .3 * np.abs(x - 190))[here][:, None]
+    found = S.find_stones(_photo(img), OUTLINE)
+    assert not len(found.pixels), found.why
+
+
+def test_a_stone_under_claws_keeps_its_size():
+    """Seven tilted stones with claws over their rims: a disc sits inside them, so the reader gives a range, the disc's
+    size to the one read from the arc that shows, and says so."""
+    places = [(200, 200)] + [(200 + 92 * np.cos(a), 200 + 92 * np.sin(a)) for a in np.arange(6) * np.pi / 3]
+    x, y = _grid()
+    rng = np.random.default_rng(4)
+    img = np.empty((*x.shape, 3))
+    img[:] = ROSE * .85
+    for at in places:
+        _brilliant(img, x, y, at, 76, rng, tilt=.7)
+    for px, py in places:
+        for a in np.radians([30, 150, 210, 330]):
+            img[np.hypot(x - px - 38 * np.cos(a), y - py - 38 * .7 * np.sin(a)) < 9] = ROSE       # a prong a quarter of the stone across
+    found = S.find_stones(_photo(img), OUTLINE)
+    assert len(found.pixels) == 7, f'{len(found.pixels)} of 7: {found.why}'
+    low, high = np.median(found.seen_px), np.median(found.upto_px)
+    assert low < 1.05 * 76 and abs(high / 76 - 1) < .05 and 'up to' in found.why, f'{low:.0f} to {high:.0f} px for 76'
+
+
+def test_the_facets_of_one_large_stone_are_not_given_as_stones():
+    """One large brilliant on white metal reads as a scatter of small discs, each a poor match: none is reported."""
+    x, y = _grid()
+    out = np.hypot(x - 200, y - 200)
+    turn = (np.arctan2(y - 200, x - 200) + np.pi) / (2 * np.pi)
+    grey = np.random.default_rng(2).uniform(40, 255, (5, 24))
+    img = np.empty((*x.shape, 3))
+    img[:] = WHITE * .9
+    far = out < 130
+    img[far] = grey[np.minimum((out / 130 * 4).astype(int), 4), (turn * 24).astype(int) % 24][far][:, None]
+    found = S.find_stones(_photo(img), OUTLINE)
+    assert not len(found.pixels) and 'look yourself' in found.why, f'{len(found.pixels)}: {found.why}'
+
+
 def test_finding_none_never_says_there_are_none():
     x, y = _grid()
     plain = np.empty((*x.shape, 3))

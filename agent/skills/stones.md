@@ -254,16 +254,25 @@ its middle is within half a stone of a counted one.
 94 stones, 80 found, 7 false; without the two refused fields 80 of 83. It needs 15 px a stone.
 
 **"None found, look yourself" is not "no stones".** Then count them on the photo and give their places by hand.
-On nine public pieces (38 stones by eye, one empty mount): 32 found, 6 missed, 66 false.
+The three photos above were not rerun after the lone-stone path was added. On public pieces, stones by eye:
 
-- **A field is 3 stones or more.** One or two stones alone are usually refused (5 of the 6 misses): place them by hand.
-- **A lone large stone can come back as dozens of small ones** (its facets: 57 for one stud), and beads or bright spots
-  on yellow gold as stones (6 beside 4). Count the circles on `over_photo` against the stones you see.
-- Pale and rose gold are read relative to the metal's colour, with a higher bar against glints. That bar rests on these
-  photos only.
-- **Its size in mm is a reading, not the order's size.** Against designer files: 0.91 for 0.90 (band row), 1.03 for 1.05
-  (cluster), 1.40 for 1.6 (tilted stones under claws: one stone 19% small). Scale from the fitted ring camera. Take the
-  size from the order; without one, round up to a trade size only after comparing with the seat or cup round the stone.
+| Photos | Stones | Found | Missed | False |
+|---|---|---|---|---|
+| 9 the limits were set on (and an empty mount) | 38 | 37 | 1 | 8 |
+| 9 they were not (2 with no stones) | 38 | 19 | 19 | 0 |
+
+The second row is the one to expect on a new photo: whole fields are sometimes refused (a halo, a tilted flower).
+
+- **One or two lone stones are found on yellow and rose gold only**, by their colour. Not on white metal, and a square
+  stone in pale prongs can be missed. A white metal rim round a stone is read as part of it (one bezel 49% large).
+- **A lone large stone on white metal is never read as one stone.** Its facets are refused when they match poorly
+  (median confidence under 0.85, a bar set on two photos); a few small ones can still come through. Count the circles
+  on `over_photo` against the stones you see.
+- Pale and rose gold are read relative to the metal's colour, with a higher bar against glints.
+- **Its size in mm is a reading, not the order's size.** Where claws or a tilt hide the rim it gives a range in `why`
+  ("sizes read A px, up to B px"): the disc that fits, and the widest arc that shows (`upto_px`). The designer's sizes
+  fell inside on three pieces: 0.91 to 0.94 for 0.90, 1.03 to 1.19 for 1.05, 1.40 to 1.60 for 1.6. Take the size from
+  the order; without one, compare with the seat or cup round the stone. Scale from the fitted ring camera.
 
 ## A drilled pearl on its peg (`bench.pearls`)
 `p = drilled_pearl(size, at, axis, baroque=0)`: `axis` runs from the metal into the pearl. Cut `p.seat()` from the mount,
