@@ -1,4 +1,4 @@
-# The first step: from a photo to a first shape
+# Starting: from a photo to a rough shape
 
     python -m bench.start <job folder>          # from engine/; the folder holds order.json and photo.png
 

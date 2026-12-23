@@ -128,6 +128,10 @@ in them are one training piece at its own size: do not take them for your piece.
 | `intent`, `plan`, `fit`, `coverage`, `content`, `compare`, `categories`, `isolate` | the path itself; of `plan` take only `union` and `to_mesh` |
 | `rows` | where stones of a row sit; it builds no metal |
 
+**Backs and shanks** are a design step like any other: [`skills/back.md`](skills/back.md) (no honeycomb on the finger
+side; what is hollowed, what stays solid, wall gauges). A back left solid under a tall head needs its reason written at
+the hand-over.
+
 ## 5. Build in layers and look after each one
 
 The pictures need Blender, which `uv sync` does not bring: run `bash render/setup.sh` once, before the first look.
@@ -182,7 +186,8 @@ plate, the underside of a band.
 ## 7. Hand over
 
 The workshop's `hand_over` is refused, and says what is missing, until: `brief` was called for this `reading.yaml` and the
-skill pages it names were opened; `sizes.yaml` holds the deciding sizes with their sources and `build.py` takes them
+skill pages it names were opened; `knows` was called for it and `applied.yaml` names, for every search with answers, one
+answer you opened and what you apply from it (`python -m bench.searches reading.yaml` outside the workshop); `sizes.yaml` holds the deciding sizes with their sources and `build.py` takes them
 (`bench.sizes`); and there are both weights.
 
 Write `lessons.yaml` first, passed or not (format: [`agent/lessons/`](lessons/README.md)): what went wrong, how it was

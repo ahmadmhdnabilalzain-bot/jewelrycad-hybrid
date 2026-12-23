@@ -251,6 +251,12 @@ def test_a_hostile_reading_is_refused_and_not_crashed_on():
         raise AssertionError(f'{field} took a structure')
 
 
+def test_a_kind_outside_the_vocabulary_says_that_no_family_rules_apply():
+    text = brief.brief(parse(reading_of(kind='not in the vocabulary', words='hair comb'), 'x'))
+    assert 'hair comb' in text and 'no family rules apply' in text and 'ask the customer' in text
+    assert 'only its family' not in text
+
+
 def test_every_brief_says_how_sure_its_sizes_are():
     for path in sorted((ROOT / 'agent/examples/readings').glob('*.yaml')):
         text = brief.brief(load(path))

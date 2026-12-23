@@ -217,6 +217,7 @@ sources:
   ufes.golden_ratio: {title: "UFES thesis (Dias 2019): golden ratio preference in jewelry", url: "https://gemologia.ufes.br/sites/gemologia.ufes.br/files/field/anexo/tcc_2019-1_gabriela_rossi_dias.pdf", tier: A, access: snippet}
   nivara.resizing: {title: "Nivara: Diamond ring resizing", url: "https://nivara.diamonds/blogs/jewellery-care-guide/diamond-ring-resizing-how-it-works-what-it-costs-and-when-not-to-do-it", tier: C, access: snippet}
   skyjems.iso8653: {title: "Skyjems encyclopedia: ISO 8653 ring sizes", url: "https://skyjems.ca/pages/encyclopedia-iso-8653", tier: C, access: snippet}
+  atolea.anklet: {title: "Atolea: average length of an anklet", url: "https://atoleajewelry.com/blogs/waterproof-jewelry-blog/average-length-of-an-anklet", tier: C, access: snippet}
 
   # ---------------- design_craft.yaml (2026-12-23, read as web-search extracts) ----------------
   brite.design_principles: {title: "Brite: Jewelry design, principles and history", url: "https://brite.co/education/jewelry-design-principles-and-history/", tier: C, access: snippet}
@@ -260,6 +261,5 @@ sources:
   instagram.eternity: {title: "Seller post: radiant cut eternity band", url: "https://www.instagram.com/reel/DUZo1loj2j3/", tier: C, access: snippet}
   usajewels.cluster: {title: "USA Jewels: 18k two stone cluster ring", url: "https://www.usajewels.com/rings/2-stone-cluster-diamond-ring/rovr-84798/drngprg8i2l13084798", tier: C, access: snippet}
   ebay.cluster: {title: "eBay: 18k cluster ring listing with weight by size", url: "https://www.ebay.com/itm/267496149443", tier: C, access: snippet}
-  atolea.anklet: {title: "Atolea: average length of an anklet", url: "https://atoleajewelry.com/blogs/waterproof-jewelry-blog/average-length-of-an-anklet", tier: C, access: snippet}
   sizecharts.cufflinks: {title: "size-charts.com: cufflinks size chart", url: "https://size-charts.com/size-charts/cufflinks-size-chart-and-buying-guide", tier: C, access: snippet}
   otaa.tie_bar: {title: "OTAA: correct tie bar length", url: "https://otaa.com/blogs/gentlemans-guide/correct-tie-bar-length", tier: C, access: snippet}
