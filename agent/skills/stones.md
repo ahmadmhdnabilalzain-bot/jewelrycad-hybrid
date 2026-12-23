@@ -62,6 +62,11 @@ Before casting: stone volume inside metal (a printed seat must take the stone), 
 the crown, girdle gaps. After casting: a seat already closed over the crown is refused. Limit of the check: it reads the
 geometry, not the stones the factory bought; buy them before printing and test-fit a printed seat (ST-E04).
 
+## A full shared-prong eternity (`cad.eternity`)
+`eternity.build(stone_d, id_mm)` is the whole ring: rounds 1.5 to 3.5 mm all round an inside of 14 to 22 mm, two
+claws at every joint, seats open to the finger. It cannot be resized after: order the finger's size. A half row
+across the top is `head.shared_prong` (`cad.row_head.ring`).
+
 ## A channel along any line (`cad.channel_path`)
 Trace the middle of the channel in 3D at the wall top and give the surface's outward normal at each point:
 `channel_path.build(points, up, 'round', 2.0)`; `count=` for the photo's number, `closed=True` for an eternity,

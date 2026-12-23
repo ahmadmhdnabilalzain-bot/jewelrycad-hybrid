@@ -53,7 +53,7 @@ asscher, radiant, baguette and trillion at W 2, 4 and 7 mm: all pass, widest cla
 | Locked stones, border distance | keep clicked stones, margin to the edge | `bench/pave.Field` `lay='centres'`, `gives_mm` (pave.py:82) | `bench/test_pave` | PARTLY: border set by rule, not asked | - | pave |
 | Fancy-cut pavé | pavé of baguette, princess, pear | none | - | **MISSING** | 0 (CB17 asks pear pavé drops, rounds) | B |
 | Invisible / mystery | no metal seen between stones | none | - | **MISSING** | 0 | B, last |
-| Eternity | full / half row round the band | `channel_band.build:179`, `cad/heads.pave_band:982` | `test_channel_band`, `cad/test_heads` | PARTLY: channel and pavé; no shared-prong eternity one call | 1 | B |
+| Eternity | full / half row round the band | `channel_band.build:179`, `cad/heads.pave_band:982`, `cad/eternity.build`, `row_head.ring` (half) | shared prong: 1.5-3.5 mm, inside 14-22, `cad/test_eternity` | HAVE | 1 | B |
 
 ## Shanks, form and surface
 

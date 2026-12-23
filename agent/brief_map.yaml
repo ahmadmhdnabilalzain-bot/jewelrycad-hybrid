@@ -247,7 +247,7 @@ parts:
     stage: 3
     stones: true
     skills: [agent/skills/stones.md]
-    tools: ['engine/cad/row_head.py']
+    tools: ['engine/cad/row_head.py', 'engine/cad/eternity.py#build']
   - match: [pave.bead_set, shank.pave, head.dome_pave, head.bar]
     stage: 3
     stones: true
