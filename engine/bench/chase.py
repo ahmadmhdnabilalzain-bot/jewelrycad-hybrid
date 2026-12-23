@@ -23,6 +23,7 @@ LUMA = (.299, .587, .114)
 RIDGE_SIGMAS_PX = (1.2, 1.8, 2.4)     # groove half-widths looked for
 STRONGEST = 80                        # percentile of the ridge response inside the mask above which a pixel is a groove
 MIN_PX = 14                           # a shorter run is noise, not a cut
+YELLOW_SHARE = .2                     # less of the cut-out than this is yellow or rose: the metal is white
 FIT_PX = 1.0                          # how far the simplified polyline may leave the skeleton
 NORMAL_SMOOTH_MM = .15
 
@@ -33,14 +34,18 @@ def _rgba(photo) -> np.ndarray:
 
 
 def gold_mask(photo, erode_px: int = 3) -> np.ndarray:
-    """The yellow metal of a cut-out photo: saturated, red over blue, not green. White metal, stones and the rim of the
-    outline are left out."""
+    """The metal of a cut-out photo, without the rim of the outline. Yellow and rose metal: saturated, red over blue, not
+    green. White metal (hardly any of the piece is yellow): everything without a colour of its own, so a colourless stone
+    is taken for metal there: take those out of the mask yourself."""
     rgba = _rgba(photo)
     r, g, b = rgba[..., 0], rgba[..., 1], rgba[..., 2]
     top, low = rgba[..., :3].max(-1), rgba[..., :3].min(-1)
-    gold = (rgba[..., 3] > .5) & ((top - low) / np.maximum(top, 1e-3) > .35) & (r > b) & (g <= r * 1.05)
-    gold = ndimage.binary_opening(gold)
-    return ndimage.binary_erosion(gold, iterations=erode_px) if erode_px else gold
+    opaque, strong = rgba[..., 3] > .5, (top - low) / np.maximum(top, 1e-3) > .35
+    metal = opaque & strong & (r > b) & (g <= r * 1.05)
+    if metal.sum() < YELLOW_SHARE * opaque.sum():
+        metal = opaque & ~strong
+    metal = ndimage.binary_opening(metal)
+    return ndimage.binary_erosion(metal, iterations=erode_px) if erode_px else metal
 
 
 def dark_lines(photo, mask: np.ndarray, strongest: float = STRONGEST) -> list[np.ndarray]:

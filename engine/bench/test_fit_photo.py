@@ -105,6 +105,17 @@ def test_a_view_the_outline_cannot_settle_is_refused_without_marks():
         raise AssertionError('a box seen face on was placed from its outline alone')
 
 
+def test_a_filled_hole_and_a_missing_middle_are_errors():
+    ring = np.zeros((200, 200), bool)
+    y, x = np.mgrid[:200, :200]
+    r = np.hypot(x - 100, y - 100)
+    disc, ring = r < 80, (r < 80) & (r > 50)
+    filled = F.regions(ring, disc, .1)
+    assert filled['regions']['middle']['wider_mm'] > 3.0 and filled['worst_mm'] > 3.0, filled
+    holed = F.regions(disc, ring, .1)
+    assert holed['regions']['middle']['narrower_mm'] > 3.0, holed
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

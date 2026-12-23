@@ -49,6 +49,7 @@ NEAR_SPREAD = 0.25           # of log size, between a stone and its neighbours
 TOUCH = 0.92                 # two stones nearer than this x their radii lie over one another
 FAINT = 0.35                 # a stone fainter than this share of the field's clear ones is none
 NEARLY = 0.6                 # see `_field_size`
+AS_CLEAR = 0.9               # a stone against its facets stands out more; a disc over a row and its gold, 0.8 of it
 CLUMP = 4.0                  # stones under SEARCH_PX can run together into discs up to this x SEARCH_PX
 TINY = 1.3                   # and explain this many times more than those discs; facets of true stones 0.9 and less
 CLEAR = 48.0                 # fields of stones explain 56 and more, fretwork, engraving and white on white 41 and less
@@ -301,21 +302,27 @@ def _near(size_px: np.ndarray, wanted_px, spread: float) -> np.ndarray:
 
 
 def _explained(view: _View, c: np.ndarray, sizes: np.ndarray) -> np.ndarray:
-    """How much of the field stones of about each size explain: contrast squared, averaged over the outline."""
-    out = np.zeros(len(sizes))
+    """(how much of the field stones of about each size explain: contrast squared, averaged over the outline; the
+    typical contrast of those discs: half of what they explain is by stronger ones)."""
+    out, contrast = np.zeros(len(sizes)), np.zeros(len(sizes))
     for k, size in enumerate(sizes):
         score = c[:, 5] * _near(2 * c[:, 2], size, SIZE_SPREAD)
         some = score > .1 * LEAST_CONTRAST
         laid = c[some][_apart(c[some], np.argsort(-score[some]))]
-        out[k] = (np.pi * laid[:, 2] ** 2 * laid[:, 3] * laid[:, 5] ** 2).sum() / view.inside.sum()
-    return out
+        by = np.pi * laid[:, 2] ** 2 * laid[:, 3] * laid[:, 5] ** 2
+        out[k] = by.sum() / view.inside.sum()
+        if len(laid):
+            order = np.argsort(laid[:, 5])
+            contrast[k] = laid[order, 5][np.searchsorted(np.cumsum(by[order]), by.sum() / 2)]
+    return out, contrast
 
 
-def _field_size(sizes: np.ndarray, explained: np.ndarray) -> int:
+def _field_size(sizes: np.ndarray, explained: np.ndarray, contrast: np.ndarray) -> int:
     """Which size is the field's: the one that explains the most. Facets and beads are small discs too, so a size at least
-    twice as large that explains nearly as much is the stones'."""
+    twice as large that explains nearly as much, with discs as clear, is the stones'."""
     best = int(explained.argmax())
-    while (larger := np.flatnonzero((sizes >= 2 * sizes[best]) & (explained >= NEARLY * explained[best]))).size:
+    while (larger := np.flatnonzero((sizes >= 2 * sizes[best]) & (explained >= NEARLY * explained[best])
+                                   & (contrast >= AS_CLEAR * contrast[best]))).size:
         best = larger[explained[larger].argmax()]
     return best
 
@@ -396,15 +403,15 @@ def find_stones(rgba: np.ndarray, outline_px) -> Found:
     c = _seen_on_maps(view, sizes)
     if not len(c):
         return _nothing(f'no disc stands {LEAST_CONTRAST} Lab units out from its ring anywhere in the outline')
-    explained = _explained(view, c, sizes)
-    best = _field_size(sizes, explained)
+    explained, contrast = _explained(view, c, sizes)
+    best = _field_size(sizes, explained, contrast)
     size, clear = sizes[best], explained[best]
     if clear < CLEAR:
         return _nothing(f'the best discs, {size:.0f} px wide, explain {clear:.0f} of the {CLEAR:.0f} a field of stones '
                         'shows: no stones here, or stone and metal look alike')
     if size < CLUMP * SEARCH_PX:
         tiny = SEARCH_PX / STEP ** np.arange(1, 7)
-        below = _explained(view, _seen_on_maps(view, tiny), tiny)
+        below = _explained(view, _seen_on_maps(view, tiny), tiny)[0]
         if below.max() > TINY * clear:
             return _nothing(f'{tiny[below.argmax()]:.0f} px per stone, {LEAST_PX:.0f} are needed: take a larger photo')
     laid = _settled(view, c, size)
