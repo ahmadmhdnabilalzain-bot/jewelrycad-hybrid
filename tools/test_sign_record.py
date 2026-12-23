@@ -2,6 +2,7 @@
 
     python tools/test_sign_record.py
 """
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -32,6 +33,23 @@ def test_the_builders_own_lightweight_is_taken():
         return 'standard'
     assert R.own_lighter(two_weights, Path('p')) == 'light'
     assert R.own_lighter(one_weight, Path('p')) is None
+
+
+def test_the_card_command_records_a_verdict_with_its_finish():
+    element = 'SAME | main | element {i} | there | there {r}'
+    rows = [{'name': 'k01', 'answers': ['\n'.join(element.format(i=i, r=r) for i in range(6)) for r in range(2)]}]
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / 'X1').mkdir()
+        (Path(tmp) / 'X1' / 'sign_off.json').write_text('{}', encoding='utf-8')
+        (Path(tmp) / 'r.json').write_text(json.dumps(rows), encoding='utf-8')
+        real = R.PIECES, R.bench_exam.build_digest
+        R.PIECES, R.bench_exam.build_digest = Path(tmp), lambda folder: 'd1'
+        try:
+            R.main(['card', f'{tmp}/r.json', 'k01=X1', '--finish', 'as delivered'])
+        finally:
+            R.PIECES, R.bench_exam.build_digest = real
+        judged = json.loads((Path(tmp) / 'X1' / 'sign_off.json').read_text())['judged']
+        assert (judged['same_piece'], judged['finish'], judged['remarks']) == (True, 'as delivered', []), judged
 
 
 if __name__ == '__main__':

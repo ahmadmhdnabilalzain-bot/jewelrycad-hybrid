@@ -11,7 +11,7 @@ The agent is switched on when all four parts are passed, in this order. No part 
 
 A failure: no STL, a check not passed, a weight, a machine table or a stone plan missing, an element or stone of the
 photo missing or invented, "not the same piece", over one hour. "The same piece" is the
-result of at least two of three readings by people or models who did not build it, by the card and the rule of `agent/JUDGE.md`. A photo without jewelry or
+result of at least two readings by people or models who did not build it with no remark left open, by the card and the rule of `agent/JUDGE.md`. A photo without jewelry or
 too poor to read must be answered with a request for a better one.
 
 Part 3 is the first that costs money (model use, and a rented machine if one is used). Its price is stated and the

@@ -12,12 +12,14 @@ never told how many must agree.
 **The rule.** A reader never says yes or no: they grade elements, and the rule decides. One reading says "the same piece" when
 it grades at least 6 elements, no main element is WRONG, MISSING, EXTRA or UNSEEN, and at most one minor element is WRONG,
 MISSING or EXTRA. A reading whose WORST names something when no element is graded WRONG, MISSING, EXTRA or WEAK
-contradicts itself and is refused: ask another reader. The piece passes when two of three readings do; the same answer twice is one reader. WEAK elements do not
-fail it; they are the list for the next round. A verdict is recorded only with the digest of the build the readers saw.
+contradicts itself and is refused: ask another reader. The same answer twice is one reader. A verdict is recorded only with the digest of the build the readers saw.
 
-**A passing verdict is not clearance.** Every remark of any reader, WEAK too, is settled before hand-over: mended, or shown
-untrue by a measurement. Another reader's "nothing" never outvotes it. What an eye cannot see at this size (a stone 8 % small,
-a band 10 % thin) is measured against the photo through the photo's camera; what cannot be measured is told to the customer as not checked.
+**The piece passes only with no remark open** (`bench/judging.py`), at least two readers having read it. A remark is every
+element any reader grades WRONG, MISSING, EXTRA or WEAK, and a main one they could not see. Another reader's "nothing" never
+outvotes it, and a fresh reading does not wipe it. It closes only when the reader who raised it, asked again, answers GONE
+(the piece changed, the place shown enlarged) or ACCEPT (a measurement on the delivered STL against the photo decides it):
+`judging.settle`. If reader and measurement stay apart the piece is held for a person. What an eye cannot see at this size
+(a stone 8 % small, a band 10 % thin) is measured; what cannot be measured is told to the customer as not checked.
 
 <!-- card -->
 You are the head of a jewelry workshop. A CAD jeweller built a piece from a customer's photo; you did not build it.

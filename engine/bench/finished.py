@@ -359,7 +359,10 @@ def _judged(data: dict, folder: Path) -> str:
     if not (isinstance(judged, dict) and 'card' in judged):
         return 'not judged by the card'
     judging.check(judged, str(folder / 'sign_off.json'))
-    return 'same piece' if judged['same_piece'] else 'not the same piece'
+    if not judged['same_piece']:
+        return 'not the same piece'
+    now = judging.recount(judged)                     # a block of before the open-remark rule is read by today's
+    return 'not judged by the card' if now is None else 'same piece' if now else 'not the same piece'
 
 
 def _withdrawn(data: dict, folder: Path) -> str | None:

@@ -2,7 +2,7 @@
 
     uv run python tools/sign_record.py sign H5 N5 ...                      # sign both weights and record them
     uv run python tools/sign_record.py sign rehearsal_r1=ring.jpg          # a piece with no photo row: give its photo
-    uv run python tools/sign_record.py card <readings.json> k01=H5 ...     # record what the card readers answered
+    uv run python tools/sign_record.py card <readings.json> k01=H5 .. --finish "as delivered"  # record what the card readers answered
 
 `sign` builds the piece from its own build.py and its photo (analysis/proof_plan/sets/known.yaml, or ID=PHOTO) and signs
 the two weights in two processes, so a large mesh does not hold both in memory. A build.py that takes `light=True` builds
@@ -105,7 +105,7 @@ def sign(piece_id: str, photo: Path | None = None) -> dict:
     return record
 
 
-def card(readings: Path, names: dict[str, str]) -> None:
+def card(readings: Path, names: dict[str, str], finish: str) -> None:
     raw = json.loads(readings.read_text(encoding='utf-8'))
     rows = {r['name']: r['answers'] for r in (raw.get('result', raw) if isinstance(raw, dict) else raw)}
     missing = sorted(set(names) - set(rows))
@@ -113,7 +113,8 @@ def card(readings: Path, names: dict[str, str]) -> None:
         raise KeyError(f'{readings}: no answers for {missing}')
     for name, piece_id in names.items():
         judged = judging.record(PIECES / piece_id / 'sign_off.json', judging.tally(rows[name]),
-                                date=dt.date.today().isoformat(), build=bench_exam.build_digest(PIECES / piece_id))
+                                date=dt.date.today().isoformat(), build=bench_exam.build_digest(PIECES / piece_id),
+                                finish=finish)
         print(f"{piece_id}: {judged['yes']}/{judged['of']} same piece")
 
 
@@ -124,6 +125,7 @@ def main(argv: list[str] | None = None) -> int:
     cards = sub.add_parser('card')
     cards.add_argument('readings', type=Path)
     cards.add_argument('names', nargs='+', metavar='NAME=ID')
+    cards.add_argument('--finish', required=True, help='what the pictures showed on top of the files, or "as delivered"')
     one = sub.add_parser('_step')
     one.add_argument('id')
     one.add_argument('name', choices=STEPS)
@@ -132,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == '_step':
         step(args.id, args.name, args.photo)
     elif args.command == 'card':
-        card(args.readings, dict(pair.split('=', 1) for pair in args.names))
+        card(args.readings, dict(pair.split('=', 1) for pair in args.names), args.finish)
     else:
         failed = []
         for given in args.ids:

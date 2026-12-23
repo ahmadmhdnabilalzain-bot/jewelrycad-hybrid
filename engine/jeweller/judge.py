@@ -68,12 +68,12 @@ def judge(model, photo, pictures: dict, facts: dict) -> dict:
         reading = _reading(model, content)
         answered.setdefault(judging._same(reading), reading)
         readings = list(answered.values())
-        yes = sum(r['same_piece'] for r in readings)
-        if judging.NEEDED in (yes, len(readings) - yes):              # a further reading could not change it
+        if len(readings) >= judging.NEEDED:
             break
-    same = yes >= judging.NEEDED
-    told = [r for r in readings if r['same_piece'] == same] or readings
-    found = [e for r in told for e in r['elements'] if e['grade'] in (*judging.FAULTS, 'WEAK')]
+    counted = judging.tally(readings)
+    same, yes = counted['same_piece'], counted['yes']
+    told = [r for r in readings if bool(judging.remarks([r])) is not same] or readings
+    found = [e for e in counted['remarks']]
     found.sort(key=lambda e: (e['grade'] == 'WEAK', not e['main']))
     return {'same_piece': same, 'yes': yes, 'of': len(readings), 'worst_difference': told[0]['worst'], 'differences': found,
             'workmanship': '; '.join(r['workmanship'] for r in told), 'readings': readings,

@@ -84,16 +84,20 @@ def test_mismatches_and_judgement():
 def read_by(yes: int) -> dict:
     """The verdict of three readers, as engine/bench/judging.py records it."""
     element = {'grade': 'SAME', 'main': True, 'element': 'band', 'photo': 'a band', 'build': 'a band'}
-    reading = lambda said, i: {'elements': [element], 'worst': str(i), 'same_piece': said}     # three readers, three answers
+    whole = [element] * judging.MIN_ELEMENTS
+
+    def reading(said: bool, i: int) -> dict:                                                   # three readers, three answers
+        return {'elements': whole + ([] if said else [element | {'grade': 'WRONG'}]), 'worst': str(i), 'same_piece': said}
     return judging.block(judging.tally([reading(i < yes, i) for i in range(3)]))
 
 
 def test_a_recorded_yes_is_counted_again_by_the_rule_of_today():
-    """A yes of an older rule (RJ-07) counts only if its recorded readings still say so."""
-    said = read_by(yes=3) | {'build': 'd1'}
+    """A yes of an older rule (RJ-07) counts only if no reader named anything: it was never closed."""
+    said = {k: v for k, v in read_by(yes=3).items() if k not in ('remarks', 'short')} | {'build': 'd1'}
     minor, main = ['rim (EXTRA, minor)'], ['slats (EXTRA, main)']
-    assert B.judgement({'judged': said | {'wrong': [minor, [], main]}}, 'd1')[0] == 'yes'
-    assert B.judgement({'judged': said | {'wrong': [minor * 2, minor * 2, []]}}, 'd1')[0] == 'no'
+    assert B.judgement({'judged': said}, 'd1')[0] == 'yes'
+    assert B.judgement({'judged': said | {'wrong': [minor, [], []]}}, 'd1')[0] == 'no'
+    assert B.judgement({'judged': said | {'wrong': [[], [], main]}}, 'd1')[0] == 'no'
     for kept_nothing in (None, [], ['a lobed collar reads badly (one reader)']):
         same, why = B.judgement({'judged': said | {'wrong': kept_nothing}}, 'd1')
         assert same == 'not judged' and 'read it again' in why, (kept_nothing, same, why)

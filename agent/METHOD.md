@@ -164,7 +164,7 @@ was changed for casting and why. Someone who did not build the piece compares it
 Claws and beads of stones set after casting are handed over open (`bench.claws`, `Piece.as_set` keeps the closed look).
 
 **Castable is half of it.** Three readers who did not build the piece grade it by the card of `agent/JUDGE.md`
-(`bench.judging.pack` makes their pictures and text, `tally` applies the rule); two readings must pass. Until then the piece is not finished: take their worst difference first, change the construction (not the
+(`bench.judging.pack` makes their pictures and text, `tally` applies the rule); at least two read it and no remark stays open (`judging.settle` closes one). Until then the piece is not finished: take their worst difference first, change the construction (not the
 picture), sign off again. Give up only after two rounds that brought no gain, and hand over with the difference named.
 
 **Stop and report, never deliver,** when: a check fails that the design itself causes, two elements of the photo cannot be

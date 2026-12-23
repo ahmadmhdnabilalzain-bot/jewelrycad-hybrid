@@ -74,7 +74,8 @@ def made_up(run: Path, code: str, minutes=10.0, problems=(), yes=3, lightweight=
     (run / 'checks' / code / 'card.txt').write_text('card')
     if yes is not None:
         texts = [whole_piece("SAME" if i < yes else "WRONG") for i in range(3)]
-        texts = [f'{t}\nWORST: reader {i}' for i, t in enumerate(texts)]
+        texts = [t.replace('| there\n', f'| there, reader {i}\n', 1) +           # three readers, three answers
+                 ('\nWORST: nothing' if i < yes else '\nWORST: element 0') for i, t in enumerate(texts)]
         files = [run.parent / f'{code}_{i}.txt' for i in range(3)]
         for f, text in zip(files, texts):
             f.write_text(text)

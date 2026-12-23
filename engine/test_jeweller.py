@@ -636,10 +636,14 @@ def test_the_rule_says_yes_or_no_and_two_readings_settle_it():
         assert no['differences'][0]['grade'] == 'WRONG' and no['worst_difference'] == 'the claws', no
         assert asked[0]['output_config']['format']['schema'] == judge.SCHEMA
         assert asked[0]['messages'] == asked[1]['messages'], 'a reader is never told what the first one said'
-        yes, asked = ask(good, bad, good2)
-        assert (yes['same_piece'], yes['yes'], len(asked)) == (True, 2, 3), yes
-        assert [e['grade'] for e in yes['differences'][:2]] == ['MISSING', 'MISSING'], yes
-        twice, asked = ask(good, good, good)
+        held, asked = ask(good, good2)                     # both say yes; what they named is open and holds the piece
+        assert (held['same_piece'], held['yes'], len(asked)) == (False, 2, 2), held
+        assert [e['grade'] for e in held['differences'][:2]] == ['MISSING', 'MISSING'], held
+        clean = reading(('SAME', True), ('SAME', True), ('SAME', False), worst='nothing')
+        other = reading(('SAME', True), ('SAME', False), ('SAME', False), worst='nothing')
+        yes, asked = ask(clean, clean, other)
+        assert (yes['same_piece'], yes['yes'], yes['differences'], len(asked)) == (True, 2, [], 3), yes
+        twice, asked = ask(clean, clean, clean)
         assert (twice['same_piece'], twice['of'], len(asked)) == (False, 1, 3), twice
 
 

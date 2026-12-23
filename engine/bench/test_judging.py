@@ -31,10 +31,41 @@ WORST: re-cut the border"""
 SIX = '\n'.join(f'SAME | main | element {i} | there | the same' for i in range(6))
 
 
+def test_one_readers_open_remark_holds_the_piece_whatever_the_count():
+    claw = SIX + '\nMISSING | minor | claw | four claws | three\nWORST: set the fourth claw'
+    got = judging.tally([SIX, SIX.replace('the same', 'alike'), claw])
+    assert got['yes'] == 3 and got['same_piece'] is False, got
+    assert [(r['id'], r['element']) for r in got['remarks']] == [('3.7', 'claw')]
+    assert judging.tally([SIX, SIX.replace('the same', 'alike')])['same_piece']
+
+
+def test_a_remark_is_closed_only_by_its_judge_and_a_fresh_reading_does_not_wipe_it():
+    claw = SIX + '\nMISSING | minor | claw | four claws | three\nWORST: set the fourth claw'
+    clean = [SIX, SIX.replace('the same', 'alike')]
+    said = {'date': '2026-12-23', 'finish': 'as delivered'}
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / 'sign_off.json'
+        path.write_text('{}', encoding='utf-8')
+        assert not judging.record(path, judging.tally([*clean, claw]), round=1, build='a', **said)['same_piece']
+        again = judging.record(path, judging.tally(clean), round=2, build='b', **said)
+        assert not again['same_piece'] and [r['id'] for r in again['remarks']] == ['held 1/3.7'], again
+        for bad in ({'reply': 'GONE', 'build': 'a', 'shown': 'x.jpg'}, {'reply': 'GONE', 'build': 'b'},
+                    {'reply': 'ACCEPT', 'build': 'b'}, {'reply': 'fine by me', 'build': 'b'}):
+            try:
+                judging.settle(path, 'held 1/3.7', **bad)
+                raise AssertionError(f'{bad} closed a remark')
+            except ValueError:
+                pass
+        assert not judging.settle(path, 'held 1/3.7', 'STILL three claws', build='b')['same_piece']
+        done = judging.settle(path, 'held 1/3.7', 'GONE', build='b', shown='claw.jpg')
+        assert done['same_piece'] and judging.recount(done) is True
+        assert judging.open_remarks(done | {'build': 'c'}), 'closed on another build is open again'
+
+
 def test_the_rule_on_real_answers():
     assert judging.read(TRUE)['same_piece'] and not judging.read(MELTED)['same_piece']
     got = judging.tally([TRUE, MELTED, TRUE_AGAIN])
-    assert (got['same_piece'], got['yes'], got['of']) == (True, 2, 3) and got['wrong'][1] == ['border (WRONG, main)'], got
+    assert (got['same_piece'], got['yes'], got['of']) == (False, 2, 3) and got['wrong'][1] == ['border (WRONG, main)'], got
     assert not judging.tally([TRUE, MELTED, MELTED.replace('re-cut', 'cut')])['same_piece']
 
 
@@ -139,8 +170,8 @@ def test_the_verdict_is_recorded_in_the_sign_off_and_a_wrong_count_is_refused():
         assert judged['finish'] == 'plain polished gold'
         assert json.loads(path.read_text(encoding='utf-8')) == {'castable': True, 'judged': judged}
         assert (judged['card'], judged['round'], judged['yes'], judged['of'], judged['same_piece']) == (
-            'agent/JUDGE.md', 2, 2, 3, True)
-        for wrong in ({'same_piece': False}, {'yes': 1, 'of': 2}, {'of': 4}, {'card': 'by hand'}):
+            'agent/JUDGE.md', 2, 2, 3, False)
+        for wrong in ({'same_piece': True}, {'yes': 4}, {'of': 4}, {'card': 'by hand'}):
             try:
                 judging.check(judged | wrong, str(path))
             except ValueError as e:
