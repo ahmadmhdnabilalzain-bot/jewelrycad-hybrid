@@ -271,6 +271,31 @@ def assert_sawn(p):
     assert worst <= 0.02, (p.text, "an inside corner under the radius", round(float(worst), 3))
 
 
+DOTS = {"محمد": 0, "زينب": 5, "خديجة": 6, "يوسف": 3, "زكرياء": 3, "فاطمة": 3}     # as each name is written
+
+
+def test_every_dot_stands_on_its_own_neck(tmp=None):
+    for name, count in DOTS.items():
+        s = L.name_plate(name).strokes if name != "محمد" else L.name_plate(name, font="naskh").strokes
+        # a round wider than the neck leaves the diamonds; the two dots of a pair touch, so each is counted by its own
+        # middle: the places furthest from the outline, which a pair run into one bar has only one of
+        dots, _ = ndi.label(ndi.binary_opening(s.marks, SD._disk(int(0.34 / L.PITCH))))
+        depth = ndi.distance_transform_edt(dots > 0) * L.PITCH
+        middle = (depth > 0.4) & (depth == ndi.maximum_filter(depth, size=int(0.6 / L.PITCH) | 1))
+        n = ndi.label(middle, np.ones((3, 3)))[1]
+        assert n == count, (name, "dots", int(n), count)
+        lab, n = ndi.label(dots > 0)
+        strokes = ndi.binary_opening(s.bodies, SD._disk(int(0.34 / L.PITCH)))     # without the rounded foot of a neck
+        metal = s.letters | s.joints
+        for k in range(1, n + 1):
+            dot = lab == k
+            assert (s.marks & ~dot & ndi.binary_dilation(dot, iterations=2)).any(), (name, "a dot has no neck")
+            away = ndi.distance_transform_edt(~dot) * L.PITCH
+            assert away[strokes].min() >= L.NECK - 0.2, (name, "a dot merged into a stroke", float(away[strokes].min()))
+            ring = (away > 0.3) & (away <= 0.35)
+            assert (metal & ring).sum() <= 0.3 * ring.sum(), (name, "a dot is not whole", float((metal & ring).sum() / ring.sum()))
+
+
 def added_strokes(mesh, p):
     """The patches of the finished outline that the font's letters do not have and that run slanted or long: what is
     added may only be upright (narrow) or level (low). Bail eyes are fittings, not strokes. → [(wide, high)] in mm"""
@@ -326,6 +351,7 @@ if __name__ == "__main__":
         test_scripts(Path(d))
         test_added_strokes(Path(d))
         test_seal(Path(d))
+    test_every_dot_stands_on_its_own_neck()
     test_limits()
     test_least_height()
     test_face_text()

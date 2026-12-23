@@ -39,8 +39,8 @@ No answer yet: hand over with the word named as open. A wrong sacred word is not
   one `height` gives the same alif in each. **No thuluth, no diwani, no stacked composition:** say so in the remarks;
   offer a traced drawing (`bench.rectify`, strokes checked sign by sign) only when the photo is sharp and the word is
   confirmed, or naskh named as naskh. Never pass another script off as the one in the photo.
-- **Cut-out plates: naskh, `script`, and kufic only for a word without dots** (محمد). No pins: each dot or pair is moved
-  straight up or down over its own tooth until it melts about 0.35 into its letter. `name_plate` refuses ruqah, nastaliq,
+- **Cut-out plates: naskh, `script`, and kufic only for a word without dots** (محمد). Each dot or pair stays a whole diamond: it
+  is moved straight up or down over its own tooth until it stands 0.55 off the letter, on one neck 0.6 wide. `name_plate` refuses ruqah, nastaliq,
   dotted kufic, a dot that would touch a wrong letter, and a slanted bridge. Then raise or engrave it on a plate. A stroke's
   point is ended in a round 0.6 end, never a spike; no inside corner is under radius 0.25, a mouth too narrow
   for that is widened to 0.5 and never filled, the two dots of a pair stay two touching lozenges; a jump ring round an eye of a 0.9 plate needs an inner diameter of 1.2. Letters
@@ -60,7 +60,7 @@ No answer yet: hand over with the word named as open. A wrong sacred word is not
 
 Trade floors for comparison: raised text 0.3 stroke, at most 0.6 high, 0.3 apart; recessed 0.3 stroke, at most 0.5 deep
 (`metals_casting/casting_rules.csv` cast.detail.raised_text, recessed_text). Dots no smaller than the stroke is wide; raised and
-engraved, a clear gap between a dot and its letter, or it reads as a blot; cut out, the dot touches its letter (judgement).
+engraved, a clear gap between a dot and its letter, or it reads as a blot; cut out, the dot stands off its letter on one thin neck (judgement).
 
 ## 4. Seal or not: when it is mirrored
 - **Seal or stamp** (the photo shows a sunk, reversed word, or the order says it prints wax or ink): cut it **mirrored**,
@@ -93,12 +93,12 @@ a mirrored word that should read, a word sitting low.
 ## 8. Another script or a foreign sign (Chinese, Japanese, Hebrew, Cyrillic, runes, symbols)
 Take it as **typed characters** (pasted, never retyped or copied by eye from a picture), send a proof drawn in the very
 font and size to be cast, and have the customer confirm it character by character before anything is made (jewellers ask
-for this before engraving: grade B search results, <https://www.bjamil.com/blogs/expertise-en/engraving-guide>). A translation is
+for this before engraving: grade C, search results, <https://www.bjamil.com/blogs/expertise-en/engraving-guide>). A translation is
 the customer's to vouch for, not yours. The tool refuses a character its font lacks: **no tool**, say so; never swap in a
 look-alike or draw the sign freehand.
 
 ## 9. Smallest safe sizes
-Start from the floors of section 3 (the tool's own, grade A); no sourced least letter height for gold (a laser engraver's service floor is 1.5 mm high,
+Start from the floors of section 3 (the tool's own); no sourced least letter height for gold (a laser engraver's service floor is 1.5 mm high,
 0.2 lines: <https://help.printify.com/hc/en-us/articles/39536650178193-What-are-the-design-guidelines-for-fiber-laser-engraved-jewelry>,
-search result; not a casting rule; grade B). Under the floors, enlarge the word or the piece, or drop to hand engraving after
+search result; not a casting rule; grade C: ask the caster). Under the floors, enlarge the word or the piece, or drop to hand engraving after
 casting and say so. A child's piece: [wearing](wearing.md).

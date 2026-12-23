@@ -65,7 +65,8 @@ DOT_JOINT = _PIERCED["bridge"]                          # the narrowest patch co
 JOINT = max(SD.TECHNIQUES["openwork.lattice"]["dims"]["web_bridge_proxy"])      # the bar between letters: it carries the chain
 TOUCH, SLANT = 0.3, 10  # a bridge longer than TOUCH mm must run within SLANT degrees of level
 DOT_PAIR = 1.0          # dots this close (mm) are one mark
-SEAT = 0.35              # how deep a dot or a bail eye of a cut-out plate runs into a letter: 0.3 to 0.4 (judgement)
+SEAT = 0.35              # how deep a bail eye of a cut-out plate runs into a letter, and a pair's dots into each other
+NECK = 0.55              # how far a dot of a cut-out plate stands off its letter, on one bridge of the pierced floor
 NOTCH = 0.25             # no inside corner of a cut-out plate is sharper: a saw and a file cannot work it (judgement)
 FILLET = 0.6             # the radius with which a letter's stroke flows into a bail eye (judgement)
 OVERLAP = 0.2           # how far neighbouring letters of a cut-out plate run into each other
@@ -349,10 +350,10 @@ def _bridged(p: np.ndarray, q: np.ndarray) -> tuple[float, float]:
 
 
 def _seated(body: np.ndarray, marks: np.ndarray, what: str) -> np.ndarray:
-    """The dots and accents of a cut-out plate moved into their letter, as the trade makes name necklaces: no pins. A
-    pair first closes up until its two dots run into each other; then each mark goes straight up or down, so that it
-    stays over its own tooth, until it is SEAT deep in the letter. Raises when it would have to move sideways, or
-    would come near another mark. Other letters are kept off it by _columns."""
+    """The dots and accents of a cut-out plate, each kept whole beside its letter on one thin neck, as a goldsmith joins
+    them. A pair first closes up until its two dots run into each other; then each mark goes straight up or down, so
+    that it stays over its own tooth, until it stands NECK off the letter. Raises when no such place exists straight
+    above or below, or when it would come near another mark. Other letters are kept off it by _columns."""
     deep, web = round(SEAT / PITCH), SD._disk(math.ceil(SD.RULES["web_min"] / PITCH))
     groups = []
     for part in _firm_parts(marks, DOT_JOINT) if marks.any() else []:
@@ -368,23 +369,20 @@ def _seated(body: np.ndarray, marks: np.ndarray, what: str) -> np.ndarray:
                 part = near | groups.pop(k)
         groups.append(part)
     out = np.zeros_like(marks)
+    away = ndi.distance_transform_edt(~body) * PITCH
     for k, group in enumerate(groups):
         rows = np.flatnonzero(group.any(1))
-        moves = []
-        for way, room in ((-1, rows[0]), (1, len(group) - 1 - rows[-1])):
-            for step in range(room + 1):
-                at = np.roll(group, way * step, 0)
-                if (at & body).sum(0).max() >= deep:
-                    moves.append((step, at))
-                    break
-        if not moves:
-            raise LetteringError(f"lettering, dots of {what}: a dot has no letter above or below it to touch")
-        at = min(moves, key=lambda m: m[0])[1]
+        fits = [(abs(s), np.roll(group, s, 0)) for s in range(-rows[0], len(group) - rows[-1])
+                if abs(away[np.roll(group, s, 0)].min() - NECK) <= PITCH]
+        if not fits:
+            raise LetteringError(f"lettering, dots of {what}: a dot has no letter above or below it to hang from")
+        at = min(fits, key=lambda f: f[0])[1]
         rest = out | np.logical_or.reduce([np.zeros_like(marks), *groups[k + 1:]])
         if (ndi.binary_dilation(at, web) & rest).any():
-            raise LetteringError(f"lettering, dots of {what}: a dot cannot touch its letter without touching a wrong "
+            raise LetteringError(f"lettering, dots of {what}: a dot cannot join its letter without touching a wrong "
                                  f"one; raise or engrave it on a plate")
-        out |= at
+        p, q, _ = _nearest(at, body)
+        out |= at | _bar(body.shape, p, q, _PIERCED["bridge"])
     return out
 
 
