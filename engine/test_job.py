@@ -50,6 +50,7 @@ _s.loader.exec_module(REAL_PRE)
 
 
 REAL_REC, REAL_CAST = (importlib.import_module(m) for m in ('recommend', 'castability'))
+importlib.import_module('bench.pave')  # the gate before export is real: loaded here, before castability is faked
 
 
 def install_fakes():
@@ -148,7 +149,7 @@ def install_fakes():
                                                                'thin_area_mm2': {'below_fail': 0.0}}}}, None
 
     sys.modules.update({
-        'preprocess': fake('preprocess', preprocess=preprocess, release_models=lambda: None),
+        'preprocess': fake('preprocess', preprocess=preprocess, open_photo=REAL_PRE.open_photo, release_models=lambda: None),
         'photo_gate': fake('photo_gate', check_many=check_many),
         'understand': fake('understand', understand=understand, AnthropicProvider=None),
         'recommend': fake('recommend', recommend=recommend, snap_stone=REAL_REC.snap_stone),
@@ -404,7 +405,9 @@ assert len(job._manifold(gal_mesh).decompose()) == 1
 assert seats.girdle_level('cabochon', 6.0) == 0.0
 assert seats.girdle_level('oval', 6.0) > seats.fancy_girdle_height('oval', 6.0) > 0
 assert seats.girdle_level('round', 6.0) > seats.girdle_height(6.0)
-assert job._level(seats.girdle_level, 'trillion', 6.0) == seats.girdle_level('round', 6.0)
+assert job._level(seats.girdle_level, 'kite', 6.0) == seats.girdle_level('round', 6.0)  # no kite seat: round
+assert job._level(seats.girdle_level, 'trillion', 6.0) == seats.girdle_level('trillion', 6.0)  # it has one (SP-05): 0.51, not a round's 0.76
+assert abs(seats.pavilion_depth('trillion', 6.0) / 6.0 - 0.27) < 0.001  # total 0.40 W, cut_proportions.csv tr_depth_kd
 
 print('ok: job orchestration, photo gate (decline / second photo), one copy of several views, reuse/generate/budget, skipped modules, validation, '
       'attach_parts, gallery never severs the head')

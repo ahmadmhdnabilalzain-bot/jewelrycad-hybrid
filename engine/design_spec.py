@@ -479,12 +479,48 @@ def finalize(spec: DesignSpec) -> DesignSpec:
 # JSON schema (for structured output of a vision provider)
 # ---------------------------------------------------------------------------------------------------------
 
+# Structured outputs take at most 16 union-typed fields on Claude 5.5 and earlier
+# (platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models#complexity-limits), so only the three
+# whole objects (shank, head, net) are nullable; every other "not known" is one of these values.
+_UNKNOWN = {"integer": (-1, {"type": "integer"}), "number": (-1, {"type": "number"}),
+            "string": ("", {"type": "string"}), "numbers": ([], {"type": "array", "items": {"type": "number"}})}
+
+
+def _unknown(sentinel) -> str:
+    return f"Write {json.dumps(sentinel)} when this does not apply or cannot be read."
+
+
+def from_wire(value, schema: dict | None = None):
+    """An answer written to json_schema(), with each "not known" value back as None."""
+    schema = schema or json_schema()
+    if value is None:
+        return None
+    if "anyOf" in schema:
+        return from_wire(value, schema["anyOf"][0])
+    sentinel = next((s for s in ("none", "", -1, []) if schema.get("description") == _unknown(s)), None)
+    if sentinel is not None:
+        said = value.lower() if isinstance(value, str) else value    # Claude 5.5 may change an enum's capitals
+        if said == sentinel:
+            return None
+    if schema.get("type") == "object":
+        return {k: from_wire(x, schema["properties"][k]) if k in schema["properties"] else x for k, x in value.items()}
+    if schema.get("type") == "array":
+        return [from_wire(x, schema["items"]) for x in value]
+    return value
+
+
 def json_schema() -> dict:
     v = vocabulary()
 
+    def known(kind):
+        """A field that may be unknown, written as an ordinary value: from_wire turns it back into None."""
+        sentinel, extra = _UNKNOWN[kind]
+        return {**extra, "description": _unknown(sentinel)}
+
     def enum(vals, nullable=False):
-        s = {"type": "string", "enum": sorted(vals)}
-        return {"anyOf": [s, {"type": "null"}]} if nullable else s
+        if not nullable:
+            return {"type": "string", "enum": sorted(vals)}
+        return {"type": "string", "enum": [*sorted(vals), "none"], "description": _unknown("none")}
 
     def obj(props, required=None):
         return {"type": "object", "properties": props, "required": required or list(props),
@@ -492,16 +528,16 @@ def json_schema() -> dict:
 
     stone = obj({
         "role": enum(ROLES), "shape": enum(SHAPES), "count": {"type": "integer"},
-        "count_visible": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+        "count_visible": known("integer"),
         "arrangement": enum(ARRANGEMENTS), "setting": enum(SETTINGS),
-        "size_rel": {"anyOf": [{"type": "number"}, {"type": "null"}]}, "size_ref": enum(SIZE_REFS),
-        "size_mm_est": {"anyOf": [{"type": "number"}, {"type": "null"}]},
-        "setting_detail": {"anyOf": [{"type": "string"}, {"type": "null"}]},
-        "prongs": {"anyOf": [{"type": "integer"}, {"type": "null"}]}, "colour": {"type": "string"},
-        "field_rel": {"anyOf": [{"type": "array", "items": {"type": "number"}}, {"type": "null"}]},
-        "rows": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
-        "per_row": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
-        "confidence": {"anyOf": [{"type": "number"}, {"type": "null"}]},
+        "size_rel": known("number"), "size_ref": enum(SIZE_REFS),
+        "size_mm_est": known("number"),
+        "setting_detail": known("string"),
+        "prongs": known("integer"), "colour": {"type": "string"},
+        "field_rel": known("numbers"),
+        "rows": known("integer"),
+        "per_row": known("integer"),
+        "confidence": known("number"),
         "orientation": enum(ORIENTATIONS, True)})
     return obj({
         "piece": obj({"category": enum(CATEGORIES), "type": enum(v["piece_type"]),
@@ -522,11 +558,11 @@ def json_schema() -> dict:
         "findings": {"type": "array", "items": obj({"type": enum(v["finding"]), "detail": {"type": "string"}})},
         "parts": {"type": "array", "items": obj({
             "id": {"type": "string"}, "role": enum(PART_ROLES), "build": enum(PART_BUILDS),
-            "shape": enum(PART_SHAPES, True), "parent": {"anyOf": [{"type": "string"}, {"type": "null"}]},
-            "joint": enum(JOINTS, True), "size_mm_est": {"anyOf": [{"type": "number"}, {"type": "null"}]},
-            "width_mm": {"anyOf": [{"type": "number"}, {"type": "null"}]}, "stone": enum(SHAPES, True),
-            "stone_mm": {"anyOf": [{"type": "number"}, {"type": "null"}]},
-            "inlay": {"anyOf": [{"type": "string"}, {"type": "null"}]}, "detail": {"type": "string"}})},
+            "shape": enum(PART_SHAPES, True), "parent": known("string"),
+            "joint": enum(JOINTS, True), "size_mm_est": known("number"),
+            "width_mm": known("number"), "stone": enum(SHAPES, True),
+            "stone_mm": known("number"),
+            "inlay": known("string"), "detail": {"type": "string"}})},
         "net": {"anyOf": [obj({"pattern": enum(NET_PATTERNS), "holes_along": {"type": "integer"},
                                "holes_across": {"type": "integer"}, "profile": enum(NET_PROFILES),
                                "skew_deg": {"type": "number"}}), {"type": "null"}]},

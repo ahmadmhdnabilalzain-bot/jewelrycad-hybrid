@@ -62,6 +62,64 @@ def test_field_says_it_is_set_after_casting():
     assert out.gems and not any(g.extra["cast_in_place"] for g in out.gems)
 
 
+def test_job_pave_passes_the_agents_gate():
+    """Audit SP-09: the job path's pave is held to bench.pave.check, and surface_pave lays it to pass: every stone set
+    stands on three beads of its own and clear of its neighbours, and one that cannot is left out by name and place."""
+    from bench import pave
+    left = 0
+    for size, patch, d in ((10, 5.0, 1.2), (10, 6.0, 1.0), (16, 12.0, 1.0), (14, 9.0, 2.0)):
+        mesh = plate(size, size)
+        out = CS.build(mesh, sd.Detection([field(mesh, 0, 0, patch)], [], [group(1, d)]), None, stone_type="cz",
+                       karat=18, guard=False)
+        row = out.rows[0]
+        assert pave.check(seats.trimesh_to_manifold(out.metal), out.gems) == [], (size, d)
+        # a few 2 mm stones read a pitch under the rule on so small a field: the layout's own measure, not a hold
+        assert all(p.startswith("pitch") for p in row["measured"]["problems"]), (size, d, row["measured"]["problems"])
+        for one in row["left_out_unheld"]:
+            assert len(one["at"]) == 3 and one["size_mm"] > 0, one
+        if row["left_out_unheld"]:
+            assert f"{len(row['left_out_unheld'])} left out" in row["seat"], row["seat"]
+        left += len(row["left_out_unheld"])
+        assert len(row["left_out_unheld"]) <= 0.1 * row["count"] + 2, (size, d, row["left_out_unheld"])
+    assert left, "the 2.0 mm field has places no three beads fit"
+
+
+def test_a_third_bead_on_the_line_of_two_does_not_hold():
+    """A stone on three beads in a straight line tips off that line, so the third does not count; neither does a bead
+    that touches one already there (the two hold as one)."""
+    import numpy as np
+    two = [np.array([0.0, 0, 0]), np.array([1.0, 0, 0])]
+    d = 0.4
+    assert not sp.own_place(np.array([2.0, 0.05, 0]), two, d)
+    assert not sp.own_place(np.array([1.2, 0.1, 0]), two, d)
+    assert sp.own_place(np.array([0.5, 0.8, 0]), two, d)
+    assert sp.own_place(np.array([0.0, 0.9, 0]), two[:1], d)
+
+
+def test_beads_the_finish_shaves_off_get_the_row_refused():
+    """The customer gets the finished mesh, so the holding check reads that one: a finish that takes the bead tops
+    off must not pass on the strength of the mesh before it."""
+    real = CS.finish
+
+    def shaving(metal):
+        done, info = real(metal)
+        man = seats.trimesh_to_manifold(done)
+        top = done.bounds[1][2]
+        slab = m3d.Manifold.cube([40, 40, 2]).translate([-20, -20, top - 0.5])  # down to the girdles (-0.25; bead tops +0.23)
+        return seats.manifold_to_trimesh(man - slab), info
+
+    mesh = plate(10, 10)
+    CS.finish = shaving
+    try:
+        out = CS.build(mesh, sd.Detection([field(mesh, 0, 0, 5.0)], [], [group(1, 1.2)]), None, stone_type="cz",
+                       karat=18, guard=False)
+    finally:
+        CS.finish = real
+    measured = out.rows[0]["measured"]
+    assert not measured["ok"], measured
+    assert any("not retained" in p or "beads hold" in p for p in measured["problems"]), measured["problems"]
+
+
 def test_count_refit_never_moves_a_stone_against_the_count():
     """Audit SP-04: a 3 mm field is outside the melee table's 0.8-2.0; whichever way its count is off, the refit must
     not cut it down to 2.0."""

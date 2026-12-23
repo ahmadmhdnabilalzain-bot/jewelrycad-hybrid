@@ -1,4 +1,6 @@
-"""The open crossover with a swirl (brief 16; training pair rg158): a flat band open at the head; from one end a flat
+"""Built for one photo's ring (rg158), not a ring style: do not pick it for a new ring.
+
+The open crossover with a swirl (brief 16; training pair rg158): a flat band open at the head; from one end a flat
 strip rises to a pointed tip and comes down into an S-shaped pave ribbon that dives into the other end, and a round wire
 loop sweeps from the strip round to that end.
 

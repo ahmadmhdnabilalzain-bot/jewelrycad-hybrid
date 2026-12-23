@@ -40,6 +40,7 @@ import time
 
 import numpy as np
 
+import seats
 from shank import PROFILE as S_PROFILE
 
 from cad import blend, categories, contour as K, coverage, end_heads as EH, quality, reading_heads, row_head as RH
@@ -1732,9 +1733,12 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
                  "cast_bodies": int(d.get("cast_bodies") or 1), "seconds": round(time.time() - t0, 1)}
     from cad.shank_loop import ROW_BEAD_NOTE
     return asm, {"report": asm.meta["report"], "parts": [p.name for p in asm.parts], "stones": len(asm.stones()),
-                 "notes": [ROW_BEAD_NOTE] if any(p.meta.get("row_beads") for p in asm.parts) else [],
+                 "notes": ([ROW_BEAD_NOTE] if any(p.meta.get("row_beads") for p in asm.parts) else [])
+                 + [f"{p.name}: claw stock, {p.meta['stock_mm']:.2f} mm over the table, cut after setting."
+                    for p in asm.parts if p.meta.get("stock_mm", 0) > 0],
                  "claims": built_claims(d["elements"], asm.parts), "category": category,
                  "bought": asm.meta.get("bought", []),
+                 **({"shut_mm": asm.meta["shut_mm"]} if "shut_mm" in asm.meta else {}),
                  "cast_bodies": asm.meta["cast_bodies"], "seconds": asm.meta["seconds"]}
 
 
@@ -1922,7 +1926,7 @@ def _empty():
 
 
 MAX_EDGE_MM = 0.25  # no delivered edge longer than this (to_mesh)
-DEBRIS_MM3 = 1.0  # loose pieces smaller than this are cut-off ends, not designed bodies (to_mesh)
+DEBRIS_MM3 = seats.CRUMB_MM3  # loose pieces smaller than this are cut-off ends, not designed bodies (to_mesh)
 LEAST_BEAD_MM3 = 0.01  # a bead of 0.3 mm, the smallest anyone sets, holds 0.014: less than this is a boolean's sliver
 SPECK_MM3 = 0.1   # union slivers (a claw tip's zero-volume shard) are not metal anyone designed
 

@@ -299,4 +299,8 @@ def build(name: str, lay: Layout, path: dict, karat: int, material: str = "diamo
     return Part(name, "head", metal, stones, cutters, meta={
         "kind": "row", "template": lay.template, "holders": 2 * (len(stones) + 1),
         "holder_d": round(2 * holder_radius(lay, karat), 3),
+        "stock_mm": round(H.retainer_top(lay.width, H.proportions(lay.shape, lay.width)["girdle"] / 2,
+                                         2 * holder_radius(lay, karat))
+                          - H.proportions(lay.shape, lay.width)["girdle"] / 2
+                          - H.proportions(lay.shape, lay.width)["crown"], 2),
         **({"said": lay.note} if lay.asked else {})})

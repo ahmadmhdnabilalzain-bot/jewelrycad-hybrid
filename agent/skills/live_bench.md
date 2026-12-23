@@ -22,6 +22,8 @@ As the agent: the `bench_look` tool. From a shell, in the job folder (engine env
 which parts changed. The text gives the outline error in mm for nine regions, `wider` or `narrower` than the photo (98th percentile,
 the same measure as `bench.fit_photo`; a region without a line is at 0). It needs a cut-out photo and reads the
 outline only, never depth.
+`covered` and `inside` are the two numbers the hand-over refuses by; it takes them from the finished casting, so a part
+that skips a cut can differ a little.
 
 ## Name the parts, so that only the changed one is built again
 
@@ -51,6 +53,10 @@ def build(photo):      # as ever: unite the same functions' solids, cut seats an
 Worked example: `agent/pieces/scrollband/build.py`. A wing edit there computes one repeat of the wing and nothing
 else: split by what you change together, compute a repeat once and turn it, leave out what no view can see, and use a
 coarse step (`LOOK_STEP`) for the look.
+
+A part that is slow by itself (a sculpted head): wrap its long early steps in `live.kept(step, args)`. It gives what
+`step(args)` gave before while its code and inputs are the same, so a later change starts from there
+(`agent/pieces/met446732/build.py`, `rolled_clay`).
 
 Coarse parts (step 0.07 mm) while shaping. The sign-off and the hand-over do not use this bench: they build afresh.
 

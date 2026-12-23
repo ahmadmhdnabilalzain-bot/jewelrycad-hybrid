@@ -543,12 +543,13 @@ def _placements(shape, L, W, setting, material, name, xy=(0.0, 0.0), z=0.0, angl
 def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double: bool | str = False,
               rails: int = 1, gallery_rail: bool = True, karat: int = 18, compass: bool = False, v_tips: bool = False,
               claw_d: float | None = None, material: str = "diamond", name: str = "head",
-              crown_depth: float | None = None) -> Part:
+              crown_depth: float | None = None, base_mm: float | None = None) -> Part:
     """A claw (prong) head for any faceted cut: the claws, `rails` basket rails under the girdle, an optional gallery
     rail at the basket's foot, and the seat (cutter) of the stone. The stone sits on the seat plane z = 0; the basket
     foot is at z = -basket_depth × pavilion. n_claws: the photo's count (None: the bench rule's); claw_d: the design's
     claw Ø, a fragile stone's for one (None: the bench rule's). crown_depth: a crown instead of a basket: the claws
-    open like a tulip from a small ring this far under the seat plane, with no rail between."""
+    open like a tulip from a small ring this far under the seat plane, with no rail between. base_mm: the basket's
+    foot this far under the seat plane, as measured on the piece (None: the bench rule's)."""
     n_claws = claw_count(shape, L, W, n_claws)
     L, W = dims(shape, L, W)
     pr = proportions(shape, W)
@@ -560,7 +561,7 @@ def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double
     if crown:
         stance, rails = Stance.crown(crown_depth, zg, pr["pavilion"]), 0
     else:  # a shallow cut still stands on a basket
-        stance = Stance(-max(HEAD_RULES["basket_depth"] * pr["pavilion"], 1.5 * wire))
+        stance = Stance(-(base_mm or max(HEAD_RULES["basket_depth"] * pr["pavilion"], 1.5 * wire)))
     base_z = stance.base_z
     layout = claw_layout(shape, L, W, n_claws, double, compass, v_tips, single)
     z_mid = zg + pr["girdle"] / 2

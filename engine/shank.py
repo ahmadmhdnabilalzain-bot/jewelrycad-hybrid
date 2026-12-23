@@ -21,6 +21,7 @@ import math
 import warnings
 from dataclasses import dataclass
 
+import numba as nb
 import numpy as np
 import trimesh
 
@@ -405,13 +406,25 @@ def _r_window(P, id_range):
     return 0.5 * id_range[0], 0.5 * id_range[1]
 
 
+@nb.njit(cache=True)
+def _nearest(P, x, y):
+    """Distance from (x, y) to the nearest of the points P (n, 2). By brute force: from the middle of a ring every
+    point of the wall is about as near as the next, a k-d tree visits them all, and the search took 30 s a sketch."""
+    best = np.inf
+    for i in range(len(P)):
+        dx, dy = P[i, 0] - x, P[i, 1] - y
+        best = min(best, dx * dx + dy * dy)
+    return math.sqrt(best)
+
+
 def _mic_2d(P, start=None, id_range=RING_ID_RANGE):
     """Largest empty circle among 2D points whose centre is enclosed by material, diameter within id_range."""
     from scipy.optimize import minimize
     from scipy.spatial import cKDTree
 
     tree = cKDTree(P)
-    f = lambda c: tree.query(c)[0]  # noqa: E731
+    P = np.ascontiguousarray(P, float)
+    f = lambda c: _nearest(P, c[0], c[1])  # noqa: E731
     r_lo, r_hi = _r_window(P, id_range)
     if start is None:
         lo, hi = P.min(0), P.max(0)

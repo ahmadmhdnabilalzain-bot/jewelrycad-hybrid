@@ -22,3 +22,14 @@ if __name__ == '__main__':
             failed.append(check)
             print(run.stdout + run.stderr)
     assert not failed, failed
+
+    # CS-15: a printer limit cited from another machine's row, or from another build of it, is refused
+    sys.path.insert(0, str(EXPERT / 'gold_production'))
+    from validate import check_printers
+    rows = {'printer.other_x.layer': {'value_min': '', 'value_max': ''},
+            'printer.mine.xy': {'value_min': '62', 'value_max': '62'}}
+    mine = {'xy_um': 65, 'rows': ['printer.other_x.layer', 'printer.mine.xy']}
+    assert len(check_printers({'mine': mine}, rows)) == 2, check_printers({'mine': mine}, rows)
+    told = {**mine, 'xy_um': 62, 'note': 'layer from printer.other_x.layer'}
+    assert not check_printers({'mine': told}, rows)
+    print('ok   check_printers')
