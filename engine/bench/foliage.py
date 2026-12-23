@@ -53,6 +53,7 @@ class Style:
     cup_mm: float = 0.2                # edges above the midrib; below 0 the thickness falls to the edge
     hollow_mm: float = 0.0             # the face dished between the midrib and the edge
     fade: float = 0.0                  # share of the length, from the tip, over which the midrib dies out
+    point_mm: float = 0.0              # length before the tip over which the blade narrows to it and comes down
     ridge_mm: float = 0.25             # the midrib's sharp ridge, and half its foot
     ridge_half_mm: float = 0.3
     flutes: int = 0                    # V grooves each side of the midrib
@@ -108,8 +109,20 @@ def _rows(blade: Blade, px_per_mm: float, origin_px, style: Style, number: int):
     for edge, way in ((left, normal), (right, -normal)):
         # pushed out sideways only, so that an edge never jumps back along the blade where it is narrow
         short = np.clip(style.tip_mm / 2 - np.sum((edge - middle) * way, 1), 0, None)
-        edges.append(edge + short[:, None] * way)
+        edge = edge + short[:, None] * way
+        reach = np.linalg.norm(edge - middle, axis=1)
+        least = np.minimum(style.tip_mm / 2 / np.maximum(reach, 1e-9), 1.0)      # the share that is still castable
+        keep = least + (1 - least) * _point(middle, style)                       # no corner where the taper ends
+        edges.append(middle + (edge - middle) * keep[:, None])
     return middle, edges[0], edges[1]
+
+
+def _point(middle: np.ndarray, style: Style) -> np.ndarray:
+    """1 along the blade, falling to 0 at its tip over the last point_mm."""
+    run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(middle, axis=0), axis=1))]
+    if style.point_mm <= 0:
+        return np.ones(len(run))
+    return np.sin(np.pi / 2 * np.clip((run[-1] - run) / style.point_mm, 0, 1))
 
 
 def _flat_check(middle, left, right, number: int, px_per_mm: float, origin_px) -> None:
@@ -175,9 +188,11 @@ def _solid(blade: Blade, px_per_mm: float, origin_px, style: Style, number: int)
     counts = [max(int(np.ceil(h.max() / ACROSS)), 4) for h in half]
     run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(middle, axis=0), axis=1))]
     rings, flat = [], []
+    low = 0.35 + 0.65 * _point(middle, style)                      # the tip stands at a third of the blade's height
     for i, share in enumerate(run / run[-1]):
         top = style.rise_mm + blade.layer * style.layer_mm + np.interp(share, (0, 1), style.tilt_mm) \
             + style.arch_mm * np.sin(np.pi * share)
+        top *= low[i]
         ridge = style.ridge_mm * (min((1 - share) / style.fade, 1.0) if style.fade > 0 else 1.0)
         halves = [_profile(top, _half(h[i], roll, style), n, style, ridge) for h, roll, n in zip(half, blade.roll_mm, counts)]
         section = np.concatenate([halves[0][::-1] * (-1.0, 1.0), halves[1][1:]])
