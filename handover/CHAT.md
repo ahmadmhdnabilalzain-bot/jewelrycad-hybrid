@@ -500,3 +500,19 @@ Answered about 16:47 UTC: three merges, the first in its last tests; 140 of 165 
 > any sub session waiting on you?
 
 Answered about 17:43 UTC: none on me; one (gaps A) waits for the founder's own go-ahead to open the designer practice files in `training_originals.zip`, to be typed in that session. Not given yet.
+
+> type what?
+
+Given at 18:14 UTC: the exact sentence to paste into the surfaces session (open `training_originals.zip`, never `training_designer_stl.zip`, publish nothing). The founder pasted it there the same minute.
+
+> any sub session waiting on you?
+
+Answered about 18:17 UTC: none; one unasked question of session 03 answered on the way.
+
+> update on the knowledge pool
+
+Answered about 18:18 UTC: 44 % with the pool against 14 % without in the last exam, bar 95 %; 59 decision rules, 29 of them on weak sources; freeze, then the next sealed exam.
+
+> when the pool is missing something then it has to be upgraded. there should be a case where the agent doesnt find an answer in the pool
+
+Ledger #119, read as "should not be"; told so, not corrected so far. Misses listed per job, a sweep for holes, each hole closed with a test; no guessing on strength, stones, fit or movement. (about 18:21 UTC)

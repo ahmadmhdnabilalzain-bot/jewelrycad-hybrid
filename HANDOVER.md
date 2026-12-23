@@ -1,10 +1,10 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 17:55 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 18:25 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
-came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #118),
+came of it), [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #119),
 [analysis/proof_plan/README.md](analysis/proof_plan/README.md) (the plan of record), [agent/README.md](agent/README.md).
 [CHECKPOINT.md](CHECKPOINT.md) and [PLAN.md](PLAN.md) are older and only history where they disagree with this page.
 
@@ -119,6 +119,17 @@ Second tip (28, `claude/fix-28-proof-run`, `6e7e41c7`): waits for a ray check th
 Third tip (about 20:30): newest since 17:32 are 11 `0daccb3f` (suites run again), 08 `4c240554`, 02 `1f3b0d48` (not frozen), 24 `089c95b3`, workshop `85a1f45` (final, into the pool). NOT yet: gaps B `3616a09` (corner claws like sticks, foot in the air, 0.09 mm slivers under the light hole), gaps A `b540fd6`, 10 `176e980f` (photo gate refuses 15 clear photos; becomes a check per part).
 Measured: from one photo, within 3 %: stone 16 of 20, band width 10 of 20, thickness 3 of 20, so the builder chooses thickness inside a range and the sheet says so. A wrong stone size: claws from 3 %, bezel 5 %, 27 of 37 pavé stones not checked (03's seat record closes it). A part 5 % too big is not seen by the camera score (24 tries a signed edge measure).
 The wall check does not see a hollow from the inside (reads 1.256 for a real 0.72): 04 mends it. Gaps A was refused the designer files in `training_originals.zip` by its permission check: only the founder can allow it, by typing in that session; do not work round it.
+
+**18:25 UTC:** the second tip is `23814dd1` (`claude/fix-28-proof-run`): merged without conflict in the lead's worktree, tests running (lead 78 files, 23 passed so far; session 12 the job and picture tests; 28 `test_jeweller`). Then published to the work branch.
+It refuses a lighter band whose metal over the scoop is under the floor. A band of 21.0 x 1.3 mm gets no lighter version: the customer must see one weight before paying (30). After it 28 takes 30's `17cc038d` (memory, two readers), 01, the pool.
+**Third tip, newest:** 02 `405a5d36` (frozen; its conflict solution with tip 1 and page lines follow), 05 not final (bead chooser, holding rule also for long stones; a heart needs both lobes held; seven real fields left), 08 waits for 05, 06 b7004b53 + 058d692e,
+26 68be5ed, 24 19c4a518 (when green), 03 about 20:30, gaps C 63f4ad3 + acb8c1c (when green), knowledge workshop d81bba9 (session closed, merged by the pool). The other hashes stand in the entries above.
+**Found:** the link bracelet glbr0031 is about 172.6 mm long, ordered 180, and was signed: the pitch was laid outside the joint line and the ruler measured along a similar wrong line. Gaps C builds the ruler through the joints, a second way from the metal and a list of all linked pieces; the bracelet is rebuilt after the third tip.
+The stricter holding rule refuses 25 stones of H5 and 5 of rg173: work list of the rebuild. Marbled wires came from slivers in `wires.solid`, mended in the shared tool (B), hash to follow.
+**Round trip:** a ring built from a drawing alone by a second session passes lines 8 and 9 with no patch at all, so another kernel or facets don't trip the mark. It does not show that a build from a picture passes. An original with open edges is closed on a copy for weighing only.
+**Sculpting:** griffin b9a61a4 seen by the lead, a big step; brows, lids, lower lip, locks and bags go back, then two new judges. Ram: new pictures awaited.
+**Knowledge:** 59 decision rows (29 still on a weak source). New rule #119: no question without an answer. Every job lists its misses (01), a sweep finds holes first (masters), the pool closes them with a test. Freeze about 20:00, then exam round 4.
+**Founder** typed the go-ahead for `training_originals.zip` in the surfaces session at 18:14; it measures the designer's files now. Blind test of the size reader on five pictures (24 gives, 02 reads) is running. Nothing waits for the founder.
 
 ## 1. The goal
 
@@ -283,7 +294,7 @@ One coordinating session reviews, merges and tests; each other session owns one 
 | Session | Work now |
 |---|---|
 | 01 agent | the "Decided" section of the brief: decisions and lessons reach the agent |
-| 02 bench form | sizes from one photo, ring head as a start tool |
+| 02 bench form | blind reading of five pictures, then its merge with tip 1 |
 | 03 stones | a record of every seat, so every gem is compared with its own seat |
 | 04 castable | wall check from inside, short wires, bending and wear, separate bodies |
 | 05 cad core | one bead chooser, one measure of how a stone is held |
@@ -296,7 +307,7 @@ One coordinating session reviews, merges and tests; each other session owns one 
 | B, C, D | wire skin and joints; scroll ring rg230; round-trip mark |
 | gaps A, B, C | surfaces, stone settings, worn parts that MatrixGold has and we lacked (#117) |
 | two sculptors | griffin and ram heads |
-| pool, craft, masters, workshop | knowledge, Arabic cut-outs; freeze about 19:30, then the examiner's sealed round 4 |
+| pool, craft, masters | knowledge without holes (#119), Arabic cut-outs; freeze about 20:00, then the examiner's sealed round 4 |
 
 **If this account is lost,** these are lost with it, because they live only in its cloud sessions:
 - the build scripts of the CB pieces (their notes, weights and lessons are in the repo);
