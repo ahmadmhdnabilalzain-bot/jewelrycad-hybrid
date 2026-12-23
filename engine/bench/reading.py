@@ -36,7 +36,7 @@ ROLES = ('main', 'minor')
 LONGEST_FIELD = 200
 MOST = {'elements': 30, 'questions': 30}      # in one reading: the brief has one page for them
 REQUIRED = ('kind', 'worn', 'metal', 'size', 'elements')
-OPTIONAL = ('questions',)
+OPTIONAL = ('questions', 'words')   # words: what the piece is, when its kind is outside the vocabulary
 ELEMENT_REQUIRED = ('name', 'count', 'technique', 'role')
 ELEMENT_OPTIONAL = ('words', 'stones', 'made_of', 'relief', 'lies')
 MADE_OF = ('stone', 'grain', 'wire', 'leaf', 'sheet', 'solid')
@@ -76,6 +76,11 @@ class Reading:
     size: str
     elements: tuple[Element, ...]
     questions: tuple[str, ...] = ()
+    words: str = ''
+
+    @property
+    def said(self) -> str:
+        return f'{self.words} ({OUTSIDE})' if self.kind == OUTSIDE else self.kind
 
     @property
     def family(self) -> str:
@@ -156,7 +161,9 @@ def _not_too_many(items: list, what: str, source: str) -> None:
 
 def parse(data, source: str) -> Reading:
     f = _fields(data, REQUIRED, OPTIONAL, source)
-    kind = _known(_scalar(f['kind'], f'{source}', 'kind'), vocabulary.kinds(), tuple(vocabulary.families()), f'{source}: kind', 'kind of piece')
+    kind = _known(_scalar(f['kind'], f'{source}', 'kind'), vocabulary.kinds(), (OUTSIDE, *vocabulary.families()), f'{source}: kind', 'kind of piece')
+    if kind == OUTSIDE and not f.get('words'):
+        raise ReadingError(f'{source}: a piece outside the vocabulary needs `words` saying what it is')
     if not isinstance(f['elements'], list) or not f['elements']:
         raise ReadingError(f'{source}: elements must be a list with at least one element')
     _not_too_many(f['elements'], 'elements', source)
@@ -167,13 +174,14 @@ def parse(data, source: str) -> Reading:
         raise ReadingError(f'{source}: questions must be a list')
     _not_too_many(questions, 'questions', source)
     worn, metal, size = (_scalar(f[k], source, k) for k in ('worn', 'metal', 'size'))
-    return Reading(kind, worn, metal, size, elements, tuple(_scalar(q, source, 'a question') for q in questions))
+    return Reading(kind, worn, metal, size, elements, tuple(_scalar(q, source, 'a question') for q in questions),
+                   _scalar(f.get('words', ''), source, 'words'))
 
 
 # the order's kind is one of checklist.Order.kind. A brooch is its own kind; a pendant order still takes a brooch
 # reading, for a brooch also worn on a chain
 ORDER_FAMILIES = {'brooch': ('brooch',), 'ring': ('ring',), 'bracelet': ('bracelet',), 'necklace': ('necklace',), 'earrings': ('earring',),
-                  'pendant': ('pendant', 'brooch')}
+                  'pendant': ('pendant', 'brooch'), 'cufflinks': ('cufflinks',), 'tie_bar': ('tie_bar',)}
 
 
 def differences(reading: Reading, order_kind: str, built: tuple, photo_stones: int) -> list[str]:

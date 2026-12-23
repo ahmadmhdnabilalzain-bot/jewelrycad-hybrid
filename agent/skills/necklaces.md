@@ -1,7 +1,8 @@
 # Skill: necklaces, stations, chains and charms from a photo
 
-Tools: `bench.camera.facing`, `bench.trace.zoom`, `cad.chains`, `cad.heads`. Worked examples: `pieces/N5` (solitaire
-between two chain ends), `pieces/H5` (Y-necklace of pavé butterflies).
+Tools: `bench.camera.facing`, `bench.trace.zoom`, `cad.chains`, `cad.heads`.
+
+Worked examples: `pieces/N5` (solitaire between two chain ends), `pieces/H5` (Y-necklace of pavé butterflies).
 
 1. **Split the piece first: cast or bought.** Heads, charms, station bars and their eyes are cast. A machine chain (wire
    under about 0.5 mm, hundreds of equal links) and the clasp are bought; they go on the spec sheet and into the picture,
@@ -46,18 +47,5 @@ examples: `pieces/neck10010/worn.py` (pendant), `pieces/rehearsal_r3/worn.py` (e
 - The pivot and which hinges are free are your reading of the joint: say them.
 
 
-## Links that must not turn over, several rows, sliders
-- A link rolls about the line through its two joints. Join the neighbours in the front half of its thickness, so its
-  weight hangs on the body side of that line, and make it wider than it is thick (geometry, our reading; no source).
-- A narrow link or a small centre pendant on a fine chain has nothing to stop a twist: give it two points of hang, one at
-  each side (one forum jeweller, UNCONFIRMED, [Orchid](https://orchid.ganoksin.com/t/necklace-engineering/36529)).
-  Rigid runs soldered out of one plane set off a flip; more joints follow the neck better
-  (UNCONFIRMED: [Orchid](https://orchid.ganoksin.com/t/necklace-that-flips/44160)). End links that turn up: try the joint
-  lower or more weight low (UNCONFIRMED: [Orchid](https://orchid.ganoksin.com/t/necklace-links-flipping/58008)).
-- **Several rows:** end bars with one ring for each row and a single ring to the clasp
-  ([stringing guide](https://blog.landofodds.com/2023/02/18/basics-of-bead-stringing-and-attaching-clasps-how-to-design-take-measurements-forand-finish-off-multi-strand-pieces/),
-  UNCONFIRMED: search preview). Each row longer than the one above; no standard step, read it off the photo (judgement).
-- **Slider** (a pendant that runs on the chain): its tube passes the chain but not the clasp end only if the clasp is
-  fitted after; say which. One that must stay where it is put needs a bought slider with a grip insert (judgement).
-- **Chain order, on the spec sheet:** pattern, wire and width, length with or without the clasp, karat and colour, clasp
-  type, end rings, how many pieces. It is bought: never in the STL.
+## Links that must not turn over, rows, graduation, sliders, clasps, chain order
+All on one page: [hang](hang.md).

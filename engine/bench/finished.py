@@ -9,7 +9,8 @@ Nothing is listed here by hand. A folder with NOTES.md or sign_off.json is a pie
 are read from NOTES.md, sign_off.json and its python files each time, so a new piece is found by itself.
 The verdict is only the card reading in sign_off.json's "judged" block (bench.judging.record). A verdict in the notes, or
 by hand ("hand_verdict"), does not count. A sign-off marked "withdrawn" counts for nothing until the piece is signed again,
-which writes sign_off.json anew.
+which writes sign_off.json anew. A sign-off not made under the rules as they are now reads "outdated, sign again" and
+scores as not signed; the piece is still offered as a lesson.
 A pair signed one side at a time has "standard left"/"standard right" (and "lightweight left"/"lightweight right"): a
 version is castable only when both sides are.
 The words matched are those of bench.vocabulary; ELEMENT_WORDS adds only what cannot be derived from a term's name.
@@ -17,6 +18,7 @@ The words matched are those of bench.vocabulary; ELEMENT_WORDS adds only what ca
 from __future__ import annotations
 
 import ast
+import functools
 import json
 import math
 import re
@@ -27,12 +29,14 @@ from pathlib import Path
 
 from . import judging, vocabulary
 from .know import ROOT, SEALED, words
+from .reading import OUTSIDE
 from .refs import Line
 
 PIECES = ROOT / 'agent/pieces'
 SKILLS = ROOT / 'agent/skills'
 ENGINE = ROOT / 'engine'
 HARD_SET = ROOT / 'analysis/bench_complex/selection.json'      # bench-complex-v1, "the hard set" (agent/EXAM.md)
+OUTDATED = 'outdated, sign again'          # a sign-off made under other rules (checklist.rules_version) says nothing
 
 # Every build frames its piece, fits or draws through a camera, traces, signs off and exports: these say nothing about
 # how one piece differs from another. bench.judging is how a verdict is counted, not a tool that builds.
@@ -44,11 +48,13 @@ TOOL_PACKAGES = ('bench', 'cad', 'joints', 'seats')             # dotted names l
 
 FAMILY_WORDS = {
     'ring': r'(?<!jump )(?<!seat )(?<!gallery )(?<!rail )\b(?:ring|signet)s?\b',
-    'bracelet': r'\b(?:bracelet|bangle|kada|cuff)s?\b',
+    'bracelet': r'\b(?:bracelet|bangle|kada|cuff(?![ -]?link))s?\b',
     'necklace': r'\bnecklaces?\b',
     'pendant': r'\b(?:pendant|key)\b',
     'earring': r'\b(?:earrings?|studs)\b',
     'brooch': r'\bbrooch\b',
+    'cufflinks': r'\bcuff ?links?\b',
+    'tie_bar': r'\btie[ _-](?:bar|clip)s?\b',
 }
 WEAK_FAMILY_WORDS = {'ring': r'\b(?:band|shank)\b', 'bracelet': r'\bwrist\b'}       # only when no word above is found
 
@@ -123,9 +129,21 @@ class Finished:
     hard: tuple[Line, ...]                       # what was hard, at most 3
     grams: float | None = None                   # the delivered casting, as signed off
     withdrawn: str | None = None                 # why the sign-off no longer holds
+    tied: bool = False                           # the verdict is for the signed shape (bench.piece.shape_of)
+    outdated: bool = False                       # signed under other rules: castable is what was said then, not now
 
 
 # ---- reading a folder -------------------------------------------------------------------------------------------------
+
+@functools.cache
+def _rules_now() -> str:
+    from .checklist import rules_version       # the measuring code is heavy: only when there is a sign-off to date
+    return rules_version()
+
+
+def _outdated(data: dict) -> bool:
+    signed = {v['rules'] for v in (data, *data.values()) if isinstance(v, dict) and 'rules' in v}
+    return bool(data) and signed != {_rules_now()}
 
 def _rel(path: Path) -> str:
     return path.relative_to(PIECES.parent.parent).as_posix()
@@ -362,6 +380,12 @@ def _judged(data: dict, folder: Path) -> str:
     return 'same piece' if judged['same_piece'] else 'not the same piece'
 
 
+def _tied(data: dict) -> bool:
+    """The readers' verdict belongs to the shape that was signed. A verdict from before shapes were recorded does not."""
+    judged = data.get('judged')
+    return bool(data.get('shape')) and isinstance(judged, dict) and judged.get('build') == data['shape']
+
+
 def _withdrawn(data: dict, folder: Path) -> str | None:
     """Why the sign-off was withdrawn: {"withdrawn": {"reason": ..}}."""
     if 'withdrawn' not in data:
@@ -436,7 +460,7 @@ def _read(folder: Path) -> Finished:
                     skills=_skills(tools, [notes, sign_text, *(p.read_text(encoding='utf-8') for p in trees)]),
                     castable=None if withdrawn and castable else castable, judged=_judged(data, folder),
                     title=_title(folder, lines, family), hard=_hard(data, sign_text, lines, folder),
-                    grams=_grams(data, folder), withdrawn=withdrawn)
+                    grams=_grams(data, folder), withdrawn=withdrawn, tied=_tied(data), outdated=_outdated(data))
 
 
 def index(without: tuple[str, ...] = ()) -> list[Finished]:
@@ -478,8 +502,9 @@ def most_like(family: str, elements: set[str], without: tuple[str, ...] = (), n:
     First those the readers passed as the same piece, then, if there is room, one refused or unjudged for its lesson.
     A build of a sealed design is never offered: it would be the answer to a blind exam. Nor is a withdrawn one.
     """
-    if family not in FAMILY_WORDS:
-        raise ValueError(f'no such family: {family!r}; there are {list(FAMILY_WORDS)}')
+    known = {*FAMILY_WORDS, *vocabulary.families(), OUTSIDE}   # a family no past piece belongs to still has parts in common
+    if family not in known:
+        raise ValueError(f'no such family: {family!r}; there are {sorted(known)}')
     unknown = sorted(set(elements) - set(vocabulary.parts()))
     if unknown:
         raise ValueError(f'not in the design vocabulary: {unknown}')
@@ -492,7 +517,8 @@ def most_like(family: str, elements: set[str], without: tuple[str, ...] = (), n:
 
 # ---- the score of the set we answer for: the hard set and the museum pieces -------------------------------------
 
-DONE, ONE_WEIGHT, CASTABLE_ONLY, NOT_SIGNED = 'done', 'standard only', 'castable only', 'not signed'
+DONE, ONE_WEIGHT, UNTIED, CASTABLE_ONLY, NOT_SIGNED = (
+    'done', 'standard only', 'judged, shape unknown', 'castable only', 'not signed')
 # Every design is delivered in two weights. Below this a ring or stud is a wire frame that already stands at the casting
 # floor, and the reason why nothing comes out is an answer; above it `lighten` finding no thick back is none: the walls and
 # the section can be built thinner by hand (bench.versions, `lighter`)
@@ -533,18 +559,21 @@ def _both_weights(piece: Finished) -> bool:
 
 def _standing(piece: Finished | None) -> str:
     """done: castable, the same piece by the card, both weights signed. standard only: the lighter weight is missing.
+    judged, shape unknown: the same piece by the card, but nothing shows the readers saw the shape now signed.
     castable only: not the same piece, or not judged."""
-    if piece is None or not piece.castable:
+    if piece is None or not piece.castable or piece.outdated:
         return NOT_SIGNED
     if piece.judged != 'same piece':
         return CASTABLE_ONLY
+    if not piece.tied:
+        return UNTIED
     return DONE if _both_weights(piece) else ONE_WEIGHT
 
 
 def _score(names: list[str]) -> dict[str, list[str]]:
     """The names under each standing; not signed: no sign-off, not castable or withdrawn."""
     pieces = {p.id: p for p in index()}
-    score = {DONE: [], ONE_WEIGHT: [], CASTABLE_ONLY: [], NOT_SIGNED: []}
+    score = {DONE: [], ONE_WEIGHT: [], UNTIED: [], CASTABLE_ONLY: [], NOT_SIGNED: []}
     for name in names:
         score[_standing(pieces.get(name))].append(name)
     return score
@@ -565,7 +594,7 @@ def score_table() -> str:
     rows = [f'hard set (bench-complex-v1): {counts[0]} pieces; museum pieces: {counts[1]}']
     for standing, names in hard.items():
         said = [*names, *(f'{name} (museum)' for name in museum[standing])]
-        rows.append(f'{standing:14}{len(said):3}  {"  ".join(said)}')
+        rows.append(f'{standing:22}{len(said):3}  {"  ".join(said)}')
     return '\n'.join(rows)
 
 
@@ -605,7 +634,7 @@ def _public_row(piece: Finished) -> str:
     data, _ = _sign_off(PIECES / piece.id)
     judged = data.get('judged') if piece.judged != 'not judged by the card' else None
     worst = (judged or {}).get('worst') or data.get('failing') or ['-']
-    cells = [piece.id, _standing(piece), 'withdrawn' if piece.withdrawn else {True: 'yes', False: 'no'}.get(piece.castable, '-'),
+    cells = [piece.id, _standing(piece), 'withdrawn' if piece.withdrawn else OUTDATED if piece.outdated else {True: 'yes', False: 'no'}.get(piece.castable, '-'),
              f'{piece.grams:g}' if piece.grams else '-', _lighter(data), _makers(data, 'printers'),
              _makers(data, 'casters'), f"{judged['yes']}/{judged['of']}" if judged else '-',
              'yes' if 'machines' in data else 'old record',

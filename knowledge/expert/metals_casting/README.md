@@ -71,7 +71,7 @@ Expert notes, all sourced in the CSV:
   - Au/Ag shrink 5–6 % by volume going from liquid to solid, which is why sprues must feed from thick to thin.
   - Metal alone contracts about 1 % linear.
   - Caster rule for patterns printed directly: **~1 % Au/Ag, ~2 % Pt**.
-  - The rubber-mould chain adds 5–8 %.
+  - A rubber-mould master runs 6 to 12 % over (Stuller); the mould maker's figure decides (`agent/skills/metal_choice.md`).
 - **Hardness and minimum dimensions.** No supplier publishes a minimum gauge per metal. Bureaus use one minimum for every metal (0.8 wall, 0.5 claw). Hardness is still the reason to go thicker:
   - **Soft metals** need more section to resist bending: 925 at ~55 HV, Pd-white at 70–115, Pt950Ir at ~80. The one per-metal ratio found (cast hinges) asks silver for ~1.5× the gold/Pt section.
   - **Ni-white gold** (170–230 HV) springs back, is hard to set and gets firescale.
@@ -154,6 +154,9 @@ Expert notes, all sourced in the CSV:
   - Shapeways escape holes: one of 4 mm or two of 2 mm each.
   - Formlabs: shell parts thicker than 3 mm, with a 0.7 wall plus drain holes.
   - Bureaus such as Cooksongold and Sculpteo reject enclosed hollows and interlocked parts.
+  - What the engine does, in this order: open the back (the designer's way, `vs.weight_reduction`: open backs, never a
+    sealed hollow, 7 of 7 files); where that cannot reach, two 2.5 mm vents on a face nobody sees (`resin.cupping.drain`,
+    stricter than `cast.hollow.escape`'s two of 2 mm, and it applies because we print the pattern); else leave it solid.
 - **Finishing allowance:**
   - Stuller production finishing removes **up to 0.2 mm** on average.
   - Prong cleanup takes about 0.1 mm.

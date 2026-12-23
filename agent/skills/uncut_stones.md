@@ -1,4 +1,6 @@
-# Skill: stones not cut to standard and their settings: rough (uncut) crystal, shell cameo, coin mount, flush inlay, old cuts (old mine, rose cut), star setting, side stones tilt, narrowing pavé, calibré
+# Skill: stones not cut to standard, and their settings
+
+Words asked with: rough (uncut) crystal, shell cameo, coin mount, flush inlay, old cuts (old mine, rose cut), star setting, side stones tilt, narrowing pavé, calibré.
 
 Cabochon, invisible, tension, trillion, half moon, briolette, gypsy, illusion: [settings_rare](settings_rare.md). Pearls:
 [stones](stones.md), "A drilled pearl on its peg". "judgement" = no source; never build a number from it.

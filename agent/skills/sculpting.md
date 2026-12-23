@@ -14,8 +14,8 @@ exact CAD, cut after `finish`.
    cut only grazes one side. No camera from the band (open, flared or hidden shank)? Clay that is true to the photo gives it: `stand` (from the finger
    hole), `find_camera` (7 clicks or more), `tune_camera` (onto the outline). One part leans the wrong way: `bend` it.
    No clicks yet, or to check what you clicked: `bench.fit_photo`. `auto_camera(sketch.mesh, camera.photo_mask(cut_out))`
-   finds the turn, size and place from the outline alone (about a minute; `.overlap` under 0.9 means the clay is not this
-   shape). `miss(cam, mesh, mask)` gives the error in mm in nine regions of the picture, `refuse(.., limit_mm)` raises on
+   finds the turn, size and place from the outline alone (about a minute). With under 6 marks it refuses below 0.95
+   overlap; with 6 or more it judges by the marks (METHOD.md, step 2). `accept_low=True` to look or to `stretch`. `miss(cam, mesh, mask)` gives the error in mm in nine regions of the picture, `refuse(.., limit_mm)` raises on
    it, `stretch` puts the width and height of a form right (never the depth). One outline can look the same from two
    sides: give `marks=[(place, pixel), ..]`, two or three points well inside the outline (eye, nostril), and look. mm are read through the camera, so size it from a hard dimension first.
 3. **Choose the step.** 0.05 mm draws a 0.15 mm line. A piece too large for one grid: `box` round the sculpted part.
@@ -64,6 +64,19 @@ exact CAD, cut after `finish`.
 
 Numbers: a cut or ridge no deeper than it is wide (CD-039); 0.6 mm of metal stays under a cut; polishing takes about 0.1 mm
 (CD-050), so a line the customer must see is deeper than that.
+
+## Mass or stroke
+
+A sculpted head is **masses that overlap** (locks, cheek, brow, lobe), not lines on a smooth body. Build the masses
+first, then cut.
+
+- `masses(clay, cam, [Mass(outline_px, height, crest=px, flank='full'|'flat', open_at=(i, j)), ...])`: a domed body from
+  a closed traced outline, listed **from the lowest to the highest**: the later lies over, the earlier falls to the skin
+  along its edge, so they meet in a crisp valley. Trace neighbours so that they overlap. `open_at`: the run of outline
+  points with no edge in the photo, where it runs out softly. About 1 to 6 mm wide.
+- `raise_` / `carve`: what is a line in the metal (a vein, a lid, a lip, a hair cut, a punched dot). A wide `raise_` reads
+  as a hose laid on the body.
+- Widths are read across the line of sight: a face turned far from the camera comes out wider.
 
 ## When the judges say "not the same piece": rebuild what reads first
 

@@ -44,7 +44,8 @@ before reads as another animal.
    names the species more than any detail. `figure.place` turns the pixels into mm.
 2. **Big planes:** skull, muzzle block, lower jaw, cheek, as `forms.Facets` (`Facets.around` from corner points), not balls.
 3. **Brow and eye sockets:** the brow is the lower edge of the forehead, one form; the socket a flat-floored almond cut
-   into it; the eyeball a round form that leaves the corners open. A cheek, brow or lip that is a body of its own is a
+   into it; the eyeball a round dome held by thick lids, never a human almond with a white showing
+   ([living form](living_form.md), section 5). A cheek, brow or lip that is a body of its own is a
    `clay.masses` part (not approved for locks or blossoms), not a stroke.
 4. **Muzzle:** two whisker pads as low swellings either side of a shallow middle groove; the nose leather a flat triangle
    plane on top; nostrils at its **sides**, under its edge; the mouth line one crisp cut running back under the eye.

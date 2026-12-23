@@ -21,7 +21,7 @@ sys.path[:0] = [str(HERE.parents[2] / 'engine'), str(HERE)]
 import camera_fit
 import export
 import seats
-from bench import camera, checklist, look, trace, wires
+from bench import camera, checklist, look, solids, trace, wires
 from bench.live import Part
 from bench.piece import Piece
 from final_check import ReadStones
@@ -41,9 +41,11 @@ BLADE_FULL = 1.25                             # traced widths are a blade's brig
 RIB_W, RIB_H, RIB_LIFT = 0.34, 0.55, 0.38     # mm: the raised midrib that reads as carving (floor 0.25)
 TIP_W = 0.45                                  # mm: a blade's tip is no sharper than this (polish, finish check)
 RIB_FROM = 0.55                               # mm: blades this wide carry a midrib
+ON_AXIS = 0.1                                 # mm: a traced point this near the fleur's mirror line lies on it
 PEG_D, PEG_OVERLAP, PEG_ABOVE = 0.90, 0.15, 0.35   # mm: flat-topped round pegs, as the photo shows
 SEAT_OVER_FIELD = 0.30                        # mm: the seat plane stands this high over the field
-STEP = 0.055
+STEP = 0.04                     # mm: the carving's ridges stay edges and the surface passes; .055 passes neither
+BLEND = 0.04                    # mm, blade into blade and field: carved edges, not flowing metal
 BAND_SEGMENTS = 540             # facets round the band
 SIMPLIFY = 0.0004               # mm the relief may move when its facets are merged; 0.002 fails the finish check
 
@@ -108,11 +110,12 @@ def _wire(name: str, traced, offset: float, flip_s: bool = False, flip_v: bool =
     """A traced blade and, when it is wide enough to show one, its midrib."""
     points, width = traced
     p = np.asarray(points, float) - [PHOTO_S0, 0]
+    p[np.abs(p[:, 0]) < ON_AXIS, 0] = 0          # else the two halves draw its ridge twice, with a nick between
     p *= [-1 if flip_s else 1, -1 if flip_v else 1]
     p += [offset, 0]
     out = [wires.Wire(name, p, width=list(np.clip(np.multiply(width, BLADE_FULL), TIP_W, None)), height=RELIEF_H, lift=RELIEF_LIFT, smooth=0.002)]
     if max(width) >= RIB_FROM:
-        out.append(wires.Wire(f'{name} rib', p, width=RIB_W, height=RIB_H, lift=RIB_LIFT, smooth=0.002))
+        out.append(wires.crest(f'{name} rib', p, RIB_W, RIB_H, RIB_LIFT, smooth=0.002))     # the photo's sharp line
     return out
 
 
@@ -161,11 +164,11 @@ def stones(settings) -> list[export.Stone]:
 
 
 def castings(step: float = STEP) -> tuple[trimesh.Trimesh, list[export.Stone]]:
-    relief = wires.solid(FIELD, ornament(), Backing(), fillet=0.10, step=step)
+    relief = wires.solid(FIELD, ornament(), Backing(), fillet=BLEND, step=step)
     settings = stations()
     metal = seats.trimesh_to_manifold(relief).simplify(SIMPLIFY) + rail_band()
     man = seats.apply_settings(metal, settings, max_faces=None)
-    man = max((man - wires.finger_hole(BORE)).decompose(), key=lambda m: m.volume())
+    man = solids.only_body(man - wires.finger_hole(BORE), 'scrollband')
     mesh = seats.manifold_to_trimesh(man)
     mesh.apply_transform(turn())
     return mesh, stones(settings)
@@ -213,7 +216,7 @@ class OneRepeat(Backing):
 def _carving(traced: dict, mirrors, step: float):
     """One ornament, computed once and set at every repeat, on the hidden shell that joins its blades."""
     found = [w for name, t in traced.items() for flip_s, flip_v in mirrors for w in _wire(name, t, 0, flip_s, flip_v)]
-    carved = seats.trimesh_to_manifold(wires.solid(FIELD, found, OneRepeat(), fillet=0.10, step=step))
+    carved = seats.trimesh_to_manifold(wires.solid(FIELD, found, OneRepeat(), fillet=BLEND, step=step))
     under = manifold3d.Manifold.cylinder(WIDTH, FIELD.r - 0.03, FIELD.r - 0.03, BAND_SEGMENTS, True)
     carved -= under.rotate((90, 0, 0))                     # the shell hides under the field: not drawn
     return _placed(manifold3d.Manifold.batch_boolean(

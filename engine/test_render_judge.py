@@ -150,20 +150,30 @@ def test_providers():
 def test_recorded_calibration():
     """The recorded calibration (analysis/RENDER_JUDGE_CALIBRATION.md) holds: every recorded judgment parses,
     ≥ 95 % of designer positives reach ACCEPTABLE, no degraded negative is rated CATALOGUE."""
-    if not os.path.exists(REC):
-        return
     with open(REC, encoding="utf-8") as f:
         data = json.load(f)
-    res = data.get("results")
+    res = data["results"]
     for k, rec in data["judgments"].items():
         R.parse_render_judgment(rec)
-    if not res:
-        return
     pos = [r for r in res if r["set"] == "positive"]
     neg = [r for r in res if r["set"].startswith("negative")]
     ok = sum(r["verdict"] in (R.CATALOGUE, R.ACCEPTABLE) for r in pos)
     assert ok >= 0.95 * len(pos), (ok, len(pos))
     assert not [r for r in neg if r["verdict"] == R.CATALOGUE]
+
+
+def test_recorded_calibration_needs_its_record():
+    """With the file gone the calibration test used to pass (RJ-10)."""
+    global REC
+    kept, REC = REC, REC + ".gone"
+    try:
+        test_recorded_calibration()
+    except FileNotFoundError:
+        pass
+    else:
+        raise AssertionError("the calibration passed without its record")
+    finally:
+        REC = kept
 
 
 if __name__ == "__main__":

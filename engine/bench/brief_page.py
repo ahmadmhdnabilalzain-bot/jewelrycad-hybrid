@@ -14,7 +14,7 @@ import functools
 import re
 from dataclasses import dataclass
 
-from . import know, must
+from . import grade, know, must
 from .know import SEALED
 from .refs import Line, follow, rank
 
@@ -42,7 +42,10 @@ class Quote:
         said = _flat(self.line.text)
         if not self.kept and len(said) > LONGEST:
             said = said[:LONGEST].rsplit(' ', 1)[0] + ' ...'
-        return f'- [{self.line.kind}] {said}  ({self.line.where})'
+        graded = ''                                                     # a csv row already says its own
+        if grade.FIGURE.search(said) and '[grade ' not in said:
+            graded = f' [grade {grade.of_text(self.line.text, self.line.where)}]'
+        return f'- [{self.line.kind}] {said}{graded}  ({self.line.where})'
 
 
 def _flat(text: str) -> str:

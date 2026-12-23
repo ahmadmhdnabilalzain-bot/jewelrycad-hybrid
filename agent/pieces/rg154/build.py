@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
 from bench import camera, checklist, look, trace, wires
+from bench.coil import loft
 from bench.piece import Piece
 from final_check import ReadStones
 
@@ -127,22 +128,6 @@ def about_finger(man: m3d.Manifold) -> m3d.Manifold:
         a = p[:, 0] / MID_R
         return np.stack([p[:, 2] * np.sin(a), p[:, 1], p[:, 2] * np.cos(a)], 1)
     return man.warp_batch(bend)
-
-
-def loft(rings: np.ndarray) -> m3d.Manifold:
-    """A closed solid through equal rings of points (section, point, xyz), flat at both ends."""
-    n, k = rings.shape[:2]
-    a = np.arange(n - 1)[:, None] * k + np.arange(k)
-    b = np.arange(n - 1)[:, None] * k + (np.arange(k) + 1) % k
-    sides = np.concatenate([np.stack([a, b, b + k], -1).reshape(-1, 3), np.stack([a, b + k, a + k], -1).reshape(-1, 3)])
-    fan = np.stack([np.zeros(k - 2, int), np.arange(2, k), np.arange(1, k - 1)], 1)
-    faces = np.concatenate([sides, fan, fan[:, ::-1] + (n - 1) * k]).astype(np.uint32)
-    man = m3d.Manifold(m3d.Mesh64(rings.reshape(-1, 3).astype(np.float64), faces.astype(np.uint64)))
-    if man.status() != m3d.Error.NoError:
-        raise ValueError(f'the loft is not closed: {man.status()}')
-    if man.volume() < 0:
-        raise ValueError('the loft is inside out')
-    return man
 
 
 def band(width: float) -> m3d.Manifold:

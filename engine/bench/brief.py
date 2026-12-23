@@ -38,7 +38,7 @@ US_SIZE = re.compile(r'\bUS\s*(\d+(?:\.\d+)?)\b', re.IGNORECASE)
 DEFAULT_KARAT = '18'                        # engine_defaults default_metal
 SOFT_KARATS = ('21', '22')
 NEEDED = {'ring': ('shank', 'weight'), 'bracelet': ('weight',), 'necklace': (), 'pendant': (), 'earring': (),
-          'brooch': ()}                     # what a family's brief says it lacks when no row is for this kind
+          'brooch': (), 'cufflinks': (), 'tie_bar': ()}                     # what a family's brief says it lacks when no row is for this kind
 
 
 def _table_size(us: str) -> str | None:
@@ -84,11 +84,11 @@ def _size_gap(page: Page, reading: Reading) -> None:
 
 
 def _kind(page: Page, reading: Reading, book: dict) -> None:
-    page.head(f'## This kind: {reading.kind}', 'kind')
+    page.head(f'## This kind: {reading.said}', 'kind')
     if reading.kind in vocabulary.kinds():
         _term(page, vocabulary.kinds()[reading.kind])
     else:
-        page.gaps.append(f'kind {reading.kind!r}: the vocabulary has no id for this piece, only its family')
+        page.gaps.append(f'kind {reading.said!r}: the vocabulary has no id for this piece, only its family')
     entries = [body for key, body in book['kinds'].items() if covers(key, reading.kind)]
     if not entries:
         page.gaps.append(f'kind {reading.kind!r}: no standards (sizes, weight, how it is worn) for this family')
@@ -111,6 +111,13 @@ def _entries(element: Element, book: dict) -> list[dict]:
     names = [n for n in (element.name, element.technique) if n != OUTSIDE]
     found = [e for e in book['parts'] if any(covers(m, n) for m in e['match'] for n in names)]
     return found + [book['constructions'][n] for n in names if n in book['constructions']]
+
+
+def skill_pages(reading: Reading) -> list[str]:
+    """The skill pages the brief names for the elements of this reading."""
+    book = brief_map()
+    return list(dict.fromkeys(re.split('[#?]', ref)[0] for element in reading.elements for entry in _entries(element, book)
+                              for ref in filled(entry.get('skills', []), reading)))
 
 
 def _element(page: Page, number: int, element: Element, book: dict, reading: Reading) -> None:
@@ -217,6 +224,8 @@ def _similar(page: Page, reading: Reading, without: tuple[str, ...]) -> None:
         page.gaps.append('no finished piece shares an element with this one')
     for piece, shared in found:
         castable = {True: 'castable', False: 'NOT castable', None: 'castable not recorded'}[piece.castable]
+        if piece.outdated:
+            castable = finished.OUTDATED
         page.add(f'**{piece.id}** ({piece.family}; {castable}; {piece.judged}); shares {", ".join(shared) or "the family"}')
         page.quote([piece.title, *piece.hard], GENERAL)
         if piece.tools:
@@ -278,8 +287,10 @@ def _questions(page: Page, reading: Reading, book: dict) -> None:
 def brief(reading: Reading, without: tuple[str, ...] = ()) -> str:
     hidden = '|'.join(rf'\b{re.escape(w)}\b' for w in without)
     book, page = brief_map(), Page(re.compile(hidden, re.IGNORECASE) if hidden else None, without)
-    page.add(f'# Design brief: {reading.kind}, {reading.worn}, {reading.metal}, size {reading.size}')
+    page.add(f'# Design brief: {reading.said}, {reading.worn}, {reading.metal}, size {reading.size}')
     page.add('Quoted lines, each with its place. The photo and the order come first; then rule, recipe, research, lesson.')
+    page.add('Grade of a figure: A measured, standard, museum, laboratory or patent; B a maker\'s or caster\'s data; C forum, '
+             'shop or our judgement: ask the caster or measure before it decides the build.')
     _kind(page, reading, book)
     _elements(page, reading, book)
     _conditional(page, reading, book)
