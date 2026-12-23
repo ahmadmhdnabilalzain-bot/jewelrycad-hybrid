@@ -108,13 +108,13 @@ def blender_a_handed_over_folder_shows_the_enamel():
         (job / 'result.json').write_text(json.dumps({'status': 'delivered', 'folder': 'try_1'}))
         (attempt / 'handover.json').write_text(json.dumps({'accepted': True, 'files': files}))
         (job / 'order.json').write_text(json.dumps({'kind': 'ring', 'karat': '18k', 'colour': 'yellow'}))
-        kept = H.PRESET
-        R.PRESETS['smoke'] = {**R.PRESETS['preview'], 'size': 384, 'samples': 16}
+        kept = dict(R.PRESETS)
+        for name in ('final', 'catalogue'):   # the two sizes a handed-over set is drawn at
+            R.PRESETS[name] = {**R.PRESETS['preview'], 'size': 384, 'samples': 16}
         try:
-            H.PRESET = 'smoke'
             out = H.render(job)
         finally:
-            H.PRESET = kept
+            R.PRESETS.update(kept)
         shown = red_share(out / 'with_stones/top.png')
         cast = red_share(out / 'metal_only/top.png')
     assert shown > RED_SHARE and cast == 0, (shown, cast)
