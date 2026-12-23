@@ -15,6 +15,7 @@ import numpy as np
 from scipy.interpolate import CubicSpline
 
 sys.path.insert(0, str(Path(__file__).parent))
+import body  # noqa: E402
 import clasp  # noqa: E402
 
 ARM_END = {'left': np.array([-27.6, -1.7, 0.0]), 'right': np.array([26.5, -1.7, 0.0])}
@@ -78,11 +79,8 @@ def cross_rail(side: str) -> tuple[np.ndarray, np.ndarray]:
     return ARM_END[side] - (0, CROSS_DROP, 0), np.array([np.cos(turn), 0.0, np.sin(turn)])
 
 
-def _flower(centre, petals: int = 6) -> list[m3d.Manifold]:
-    ring = [_ball(centre + 1.15 * np.array([np.cos(a), np.sin(a), 0]), 0.6)
-            for a in np.linspace(0, 2 * np.pi, petals, endpoint=False)]
-    return [*ring, m3d.Manifold.cylinder(0.5, 1.15, 1.15, 72, center=True).translate(tuple(centre)),
-            _ball(centre + (0, 0, 0.35), 0.65)]
+def _flower(centre) -> list[m3d.Manifold]:
+    return [*body.petals(centre, 2.1), _ball(centre + (0, 0, 0.45), 0.65)]
 
 
 def _rope(a, b, r: float) -> list[m3d.Manifold]:

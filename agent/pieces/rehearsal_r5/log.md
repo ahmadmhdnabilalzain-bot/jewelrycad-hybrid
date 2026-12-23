@@ -22,3 +22,5 @@
 | 48 | signed off (METHOD 6), standard, round 1 files | castable, 70.164 g, nothing failing; flow note names 1 severe mass of 34 |
 | 51-58 | trap | thicker chains overlapped; `assembly_failures` says so only after 95 s. Fitted strand depths in a scratch script |
 | 55 | wrong tool output | stone plan read "natural ruby": a red stone must be `ruby_cz`, not `ruby`, or the order's zirconia is lost. METHOD shows only `Stone(material='emerald')` |
+| 63 | compared, three readers (round 2) | 0 of 3 pass on one main element: collars WRONG (faceted lumps: two tiers of leaves cut into each other). Minors: ball flowers, square tongue. Top stones and band now SAME |
+| 63 | quick_check | only thin metal refused (one resin detail 0.02 mm in the arc); 110 s |

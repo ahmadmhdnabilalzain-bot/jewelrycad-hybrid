@@ -20,10 +20,10 @@ COLLAR_D, COLLAR_T = 2.6, 0.3                  # wider than a ring is open: a st
 COLLAR_AT = (-6.2, -3.1, 0.0, 3.1, 6.2)       # mm along a rail, between the strands
 STRAND_AT = (-4.7, -1.55, 1.55, 4.7)          # mm along a rail, left strand first
 POST_AT = 6.3                                 # mm along a rail: the posts that carry it
-STONE_L, STONE_W = 4.0, 3.1                   # photo: the three cabochons, long axis across the box
+STONE_L, STONE_W = 4.1, 3.3                   # photo: the three cabochons, long axis across the box
 STONE_AT = (-4.0, 0.0, 4.0)
 BOX_HALF = (6.4, 2.8)
-FLOOR_Z, FACE_Z, LIP_Z, SEAT_Z = -2.1, 1.4, 2.4, 1.2      # a deep frame: rim and dividers 1 mm over the face
+FLOOR_Z, FACE_Z, LIP_Z, SEAT_Z = -2.1, 1.4, 2.4, 1.7      # a deep frame: rim and dividers 1 mm over the face
 SLOT_HALF_X, SLOT_Z = 2.4, (-1.5, 0.2)        # the tongue's cavity
 LEAF, LEAF_Z = 0.5, (-1.35, -0.45)            # the folded tongue spring: two leaves, 0.4 apart
 
@@ -142,11 +142,14 @@ def _tongue_bar() -> m3d.Manifold:
     half_len, half_t = 6.6, 0.45
     body = [_box((-half_len, half_len), (-half_t, half_t), (FLOOR_Z, FACE_Z)), *_rail(TONGUE.rail_y, 0.0)]
     body += _knob(-7.3, 0.0, 0.8) + _knob(7.3, 0.0, 0.8)
-    wide = SLOT_HALF_X - 0.2
+    wide, round_r = SLOT_HALF_X - 0.6, 0.9
     tip = -3.4
-    for z in LEAF_Z:
-        body.append(_box((-wide, wide), (tip, -half_t + 0.1), (z, z + LEAF)))
-    body.append(_box((-wide, wide), (tip, tip + 0.6), (LEAF_Z[0], LEAF_Z[1] + LEAF)))     # the fold
+    for z in LEAF_Z:                                             # photo: the tongue's end is rounded
+        corners = [m3d.Manifold.cylinder(LEAF, round_r, round_r, 72).translate((x, tip + round_r, z))
+                   for x in (-wide + round_r, wide - round_r)]
+        root = _box((-wide, wide), (-half_t, -half_t + 0.1), (z, z + LEAF))
+        body.append(m3d.Manifold.batch_hull([*corners, root]))
+    body.append(_box((-wide, wide), (tip + round_r - .1, tip + round_r + .3), (LEAF_Z[0], LEAF_Z[1] + LEAF)))     # the fold
     return _union(body)
 
 
