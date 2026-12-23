@@ -7,6 +7,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import design_spec as D  # noqa: E402
+import joints as J  # noqa: E402
 import seats  # noqa: E402
 from cad import earring_build as EBU, earring_hoop as EH, intent as I, plan, quality as Q  # noqa: E402
 from cad import earring_post as POST  # noqa: E402
@@ -140,6 +141,18 @@ def test_a_hoop_keeps_its_hoop_and_its_catch_holds():
     assert max(clash(-d) for d in (20, 30, 40)) < CLASH_MM3, [clash(-d) for d in (20, 30, 40)]
     assert {line["item"] for line in bought} == {"hinge pin wire", "hinged hoop post"}, bought
     assert len(arm.solid.decompose()) == 1
+
+
+def test_the_hoop_catch_survives_finishing():
+    """WN-06: polishing eats a catch (joints.base.FINISH_LOSS), so the neck is at least MIN_ENGAGE narrower than
+    the post, and it is built as wide as it is said to be."""
+    import manifold3d as m3d
+    catch, u = np.array([5.0, 8.0, 0.0]), np.array([1.0, 0.0, 0.0])  # u not square to the radius, as on a hoop
+    block, cut = EH._catch(catch, u, 3.2)
+    bar = m3d.Manifold.cube([0.02, 0.02, 2.0], True).translate((catch + [0.0, -0.65, 0.0]).tolist())
+    neck = 2.0 - (bar ^ (block - cut)).volume() / 0.02 ** 2
+    assert abs(neck - (EH.WIRE_D - EH.SNAP_MM)) < 1e-3, f"the neck is {neck:.3f}, said {EH.WIRE_D - EH.SNAP_MM:.3f}"
+    assert EH.WIRE_D - neck >= J.MIN_ENGAGE - 1e-3, f"the catch is {EH.WIRE_D - neck:.3f} mm"
 
 
 def test_what_is_not_built_is_named():
