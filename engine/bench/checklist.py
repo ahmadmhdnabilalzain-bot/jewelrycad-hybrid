@@ -53,6 +53,8 @@ class Order:
     # a ring's band declared plain and polished for this many degrees each side of the bottom (180: all round): measured
     # for ripple (bench.ripple). None: hammered, fluted, relief or not said, and the report says it was not measured
     plain_arc_deg: float | None = None
+    # ... and its thickness as meant, (degrees from the bottom, mm) samples: a wave too long to be ripple shows only here
+    plain_section: tuple | None = None
     # a bracelet's or necklace's length; a pendant's or earring's size (the body, a hoop's outer diameter)
     length_mm: float | None = None
     built_length_mm: float | None = None
@@ -97,9 +99,16 @@ def _ripple(metal, order: Order, elements=None) -> tuple[list[str], list[str]]:
     worst = ripple.measure(metal, order.plain_arc_deg)
     if worst is None:
         return [f'ripple: no single band found over {order.plain_arc_deg:g} degrees each side of the bottom'], []
-    if worst <= ripple.LIMIT_MM:
-        return [], []
-    return [f'ripple: {worst:.3f} mm on a face declared plain, {ripple.LIMIT_MM} mm allowed'], []
+    failing = [] if worst <= ripple.LIMIT_MM else \
+        [f'ripple: {worst:.3f} mm on a face declared plain, {ripple.LIMIT_MM} mm allowed']
+    if order.plain_section is None:
+        return failing, ['no section was declared (Order.plain_section): a wave longer than a third of the arc was not '
+                         'measured']
+    off = ripple.off_section(metal, order.plain_arc_deg, order.plain_section)
+    if off is None or off > ripple.LIMIT_MM:
+        failing.append('ripple: the thickness is ' + ('not measurable' if off is None else f'{off:.3f} mm')
+                       + f' off the declared section, {ripple.LIMIT_MM} mm allowed')
+    return failing, []
 def _groups(assembly) -> int:
     """How many separate things the declared links make of the parts and bought bodies."""
     group = {n: n for n, _ in (*assembly.parts, *assembly.hardware)}

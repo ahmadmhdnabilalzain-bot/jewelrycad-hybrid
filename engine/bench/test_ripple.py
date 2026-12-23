@@ -59,6 +59,24 @@ def test_the_sign_off_stops_a_rippled_plain_band_and_says_when_none_was_declared
         assert any('ripple not measured' in line for line in unsaid['notes']), unsaid['notes']
 
 
+def test_a_long_wave_is_caught_against_the_declared_section():
+    """A wave longer than a third of the arc is form, not ripple: only the section the band was meant to have shows it.
+    Planted: 0.1 mm, one period over three quarters of the declared arc (over half it, ripple reads 0.030: the limit)."""
+    ring = _waved(0.0)
+    v = np.array(ring.vertices)
+    theta, r = np.arctan2(v[:, 0], -v[:, 2]), np.hypot(v[:, 0], v[:, 2])
+    on = (np.abs(theta) < np.radians(90)) & (r > R_IN + 1.69)
+    v[:, [0, 2]] *= ((r + on * 0.05 * np.sin(2 * theta)) / r)[:, None]
+    waved = trimesh.Trimesh(v, ring.faces)
+    assert ripple.measure(waved, 120.0) <= ripple.LIMIT_MM, 'ripple alone would catch it: the test says nothing'
+    section = ((0.0, 1.7), (180.0, 1.7))
+    assert ripple.off_section(_waved(0.0), 120.0, section) < 0.005
+    order = checklist.Order('ring', inner_diameter_mm=17.25, plain_arc_deg=120.0, plain_section=section)
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(waved, [], order, out, photo_stones=[])
+        assert any('declared section' in line for line in rep['failing']), rep['failing']
+
+
 def test_a_band_the_reading_calls_plain_must_declare_its_arc():
     """A note guards nothing: where the reading names a plain band, saying no arc is an open line at sign-off."""
     plain = [{'name': 'shank.plain', 'technique': 'plain'}]

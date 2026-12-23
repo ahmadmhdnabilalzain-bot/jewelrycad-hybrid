@@ -27,6 +27,8 @@ catalogue's exact band, not the form's surface, with inner corners at its two en
 A plain polished band, however it was built: declare it on the order, `Order(..., plain_arc_deg=120)` (degrees each side
 of the bottom; 180 all round), and the sign-off refuses a ripple over 0.03 mm on it. Hammered, fluted or relief: leave it
 out; the report then says ripple was not measured.
+Give `plain_section=((0, t), (90, t), (180, t))` too, the thickness meant at degrees from the bottom: a wave longer than
+a third of the arc is form, and only this shows it.
 
 Where the form holds no band round the finger, one is added and `report['remarks']` says so: look at the photo (open
 by design: photo wins, say so), and pass those lines to `sign_off(..., remarks=...)` so the sheet says it.

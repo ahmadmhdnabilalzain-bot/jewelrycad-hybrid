@@ -11,6 +11,7 @@ import itertools
 
 import numpy as np
 import trimesh
+from scipy.interpolate import PchipInterpolator
 
 LIMIT_MM = 0.03          # peak to trough: honest plain bands measure under 0.02 with their mesh error
 FIT_DEGREE = 8           # over the whole declared arc: follows a taper, not a wave of a few mm
@@ -37,6 +38,24 @@ def measure(metal: trimesh.Trimesh, arc_deg: float) -> float | None:
             spread = float(np.percentile(left, 99.5) - np.percentile(left, 0.5))
             worst = spread if worst is None else max(worst, spread)
     return worst
+
+
+def off_section(metal: trimesh.Trimesh, arc_deg: float, section) -> float | None:
+    """Peak-to-trough, mm, of (thickness at mid-width - the declared one) over `arc_deg` each side of the bottom: what
+    `measure`'s fit follows as form. `section`: (degrees from the bottom, thickness) samples, the band as meant; between
+    them a monotone cubic, as cad.shanks sweeps it. None where no band is found."""
+    grid = np.radians(np.arange(-arc_deg, arc_deg + 0.25, 0.5))
+    if arc_deg >= 180:
+        grid = grid[:-1]
+    cut = metal.section(plane_normal=(0, 1, 0), plane_origin=(0, 0, 0))
+    faces = None if cut is None else _faces(cut.discrete, grid)
+    if faces is None:
+        return None
+    (ti, ri), (to, ro) = faces
+    have = np.interp(grid, to, ro, period=2 * np.pi) - np.interp(grid, ti, ri, period=2 * np.pi)
+    deg, want = np.asarray(sorted(section), float).T
+    off = have - PchipInterpolator(deg, want, extrapolate=True)(np.abs(np.degrees(grid)))
+    return float(np.percentile(off, 99.5) - np.percentile(off, 0.5))
 
 
 def _faces(loops: list, grid: np.ndarray) -> list | None:
