@@ -20,6 +20,8 @@ import shutil
 from dataclasses import replace
 from pathlib import Path
 
+import numpy as np
+
 import export
 import lighten
 import seats
@@ -28,6 +30,7 @@ from . import break_through, checklist
 from .piece import Piece
 
 CARAT_G = 0.2
+SAME_PLACE_MM = 0.05       # a stone of the lighter version lies this near to its twin in the standard
 MIN_SAVING = 0.01          # under 1 % of the gold the two files would be the same piece twice
 # Estimates, never measurements. Both sources are confidence L in knowledge/expert/metals_casting.
 POLISH_LOSS = (0.015, 0.0225, 0.03)  # low, typical, high share of the cast weight (casting_rules cast.finish.loss_polish)
@@ -107,9 +110,26 @@ def lighter_metal(piece: Piece) -> tuple:
                                                'saved_pct': round(100 * best.saved_frac, 1), **best.params}
 
 
+def stones_changed(standard, lighter) -> str | None:
+    """What differs between the stones of the two versions, or None. Lighter means less gold behind the same design: a
+    pave laid again on a thinner wall comes out with other stones, and is then another piece."""
+    if len(standard) != len(lighter):
+        return f'the lighter version has {len(lighter)} stones, the standard {len(standard)}'
+    left = list(lighter)
+    for stone in standard:
+        near = min(left, key=lambda s: np.linalg.norm(np.subtract(s.position, stone.position)))
+        moved = float(np.linalg.norm(np.subtract(near.position, stone.position)))
+        if moved > SAME_PLACE_MM or near.name != stone.name:
+            at = [round(float(v), 2) for v in stone.position]
+            return f'the {stone.name} at {at} has no twin in the lighter version (nearest: {near.name}, {moved:.2f} mm away)'
+        left.remove(near)
+    return None
+
+
 def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None = None,
                 photo=None) -> tuple[dict | None, str | None]:
-    """(report, None) or (None, reason)."""
+    """(report, None) or (None, reason). A `lighter` with other stones raises: that is the builder's mistake to mend, not a
+    reason why the piece has no lighter version."""
     if not standard_rep['castable']:
         return None, 'the standard version does not pass the sign-off; it is fixed before gold comes out'
     if lighter is None:
@@ -118,6 +138,8 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
             return None, how
         lighter = replace(piece, metal=metal, as_set=_set_form(piece, metal))
     else:
+        if changed := stones_changed(piece.stones, lighter.stones):
+            raise ValueError(f'versions.lightweight: {changed}. Lay the stones once and reuse the layout')
         saved = 1 - lighter.metal.volume / piece.metal.volume
         if saved < MIN_SAVING:
             return None, f"the builder's lighter piece saves {100 * saved:.1f} % of the gold"

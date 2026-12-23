@@ -77,6 +77,16 @@ def test_a_stone_that_names_its_kind_keeps_it() -> None:
     assert not after['problems'] and 'onyx' in after['notes'][0], after
 
 
+def test_a_red_stone_in_a_zirconia_order_is_said_to_be_planned_as_a_natural_ruby() -> None:
+    import dataclasses
+    metal, stones = _piece(False)
+    red, cz = ([dataclasses.replace(s, material=m) for s in stones] for m in ('ruby', 'ruby_cz'))
+    said = [n for n in stone_plan.plan(metal, red, 'cz', 18, 'yellow', False)['notes'] if "material='ruby_cz'" in n]
+    assert len(said) == 1 and said[0].startswith(f'{len(stones)} x ruby'), said
+    for these, order in ((cz, 'cz'), (stones, 'cz'), (red, 'ruby')):
+        assert not [n for n in stone_plan.plan(metal, these, order, 18, 'yellow', False)['notes'] if '_cz' in n], order
+
+
 def test_the_gems_carry_kind_and_way() -> None:
     gem = stone_plan.marked(_piece(True)[1], 'cz', True)[0]
     assert gem.material == 'cz' and gem.extra['cast_in_place'] is True

@@ -3,6 +3,22 @@
 One rule above all: **the photo is the order.** Measure it, build it, put the build back over it. Never build from a
 description of the photo, and never from another ring that looks like it.
 
+## The hour
+
+One finished piece in 60 minutes. Look at the clock at each mark and write the minute in `log.md`
+([where the minutes went](../analysis/proof_plan/runs/rehearsal_minutes.md)).
+
+| By minute | Must be true | If it is not |
+|---|---|---|
+| 10 | photo read, brief read, camera saved, every element listed with its tool | decide hidden sides and open questions yourself, write the decisions, start building |
+| 20 | a coarse build (step 0.07) of every element, looked at over the photo once | an element without a tool gets its nearest plain form, named in the notes; write no tool now |
+| 35 | first sign-off running, and the readers packed from the same build | no new detail; finish what is in the build |
+| 45 | readings in; only the worst difference and the failing checks fixed; final sign-off running | hand over that build with its differences and failures named |
+
+While a sign-off or the readers run, keep working: the other weight, the notes, `lessons.yaml`. Both weights are part of
+the order. When late, drop in this order: texture finer than the readers see, a third judge round, a tool that could be
+written after the hand-over. Never drop: the sign-off of what is delivered, the readers, saying what is not done.
+
 ## 1. Look (before any geometry)
 
 Open the photo, then enlarge every part of it (`trace.zoom`). Write down:
@@ -56,7 +72,7 @@ A field of small stones (pave): trace it, then `stones_on_photo.find_stones` giv
 | Plumage, scales or locks in rows, raised, with enamel cells | `bench.feathering` (`rows` lays them on the photo's outline, `chase` raises and fills) |
 | Repeating relief, engraving, texture | `engine/cad/ornaments.py`, `engine/cad/relief.py`, `surface_detail.py` |
 | Links, hinges, clasps, bails, posts | `engine/findings.py`, `parts.py`, `joints/`, `cad/pendant_hang.py` |
-| Enamel, onyx, mother-of-pearl laid in; white or black plated fields; coloured stones | cut the cell in the metal, then `Piece.fills`, `Piece.plated`, `Stone(material='emerald')`: `bench.finish` draws them and tells the factory |
+| Enamel, onyx, mother-of-pearl laid in; white or black plated fields; coloured stones | cut the cell in the metal, then `Piece.fills`, `Piece.plated`, `Stone(material='emerald_cz')` (`_cz`: zirconia in that colour; without it the stone is planned and weighed as a natural one): `bench.finish` draws them and tells the factory |
 | Round bars free in space: prong baskets, galleries, cages, hooks, posts | `bench.rods` |
 | A `detail` reject, or before the sign-off: which casting is coarse, in which measure, and where | `python -m bench.detail_report piece.stl`, or `detail_report.text(detail_report.report(metal))` |
 
@@ -105,8 +121,11 @@ Every note that stays is explained in words the caster understands.
 only when the sign-off's `machines:` line (no route: nobody can make the piece) names a slit, and then only at the places it
 names: `close_solid(..., ours=lambda at: <at is one of those places>)`. A slit that only loses some printers is no reason.
 Between sign-offs run `python -m bench.quick_check <piece>/build.py photo.jpg` (from `engine/`): thin metal, stray bodies,
-overlaps, fills and coarse turns at the sign-off's own limits, each with its place. What it refuses the sign-off refuses;
+overlaps, fills, coarse turns and stones closer than 0.05 mm (`bench.stone_gap`) at the sign-off's own limits, each with its place. What it refuses the sign-off refuses;
 a pass is not a sign-off, and it lists what it left out.
+**The lighter version is the same design, only with less gold behind it.** Lay the stones and beads once, on the standard, and
+reuse that layout: a pave laid again on the thinner wall came out with 199 stones for 211 (CB16) and 168 for 157 (CB17), another
+piece. `versions` refuses other stones; that it looks the same from the photo's camera is yours to look at.
 
 ## 7. Hand over
 

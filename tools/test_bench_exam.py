@@ -185,6 +185,10 @@ def test_table_counts_passes_and_keeps_its_columns():
     assert {line.count('|') for line in text.splitlines() if line.startswith('|')} == {16}
 
 
+def test_a_piece_signs_off_in_one_process_under_the_watchdog():
+    assert B.child_env()['SIGN_OFF_GB'] == '0'
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
