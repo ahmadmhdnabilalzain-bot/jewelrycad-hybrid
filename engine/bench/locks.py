@@ -17,11 +17,12 @@ One example, two locks of a mane, the second over the first:
                 high=[.65, 1.4, .5], side='right', tip=1.5)
     base = ground(form)
     field = lay(base, form, base.field, [under, over], cam)                # lowest first; cam reads the pixels
-    metal, report = clay.finish(on(base, field, even=.7))
+    metal, report = clay.finish(on(base, field, even=1.0))
     facets.teeth(metal)                                                     # before any render: the places listed
 
 Measured limits: at a .07 mm step, on `ground`, a crest ripples under 0.005 mm (0.04 on the grid's own distances); unevened, two locks keep 13 edges over 60 degrees at CRISP
-and 137 at .07; with even=.7 they keep 0 and 2; 8 locks on a 25 mm head take about 70 s; a lock
+and 137 at .07, with even=.7 0 and 2; a whole head of 23
+locks keeps 202 to 297 at even=.7, 67 to 138 at 1.0 and 46 to 56 at 1.4 (mesh steps .1 and .06); 8 locks on a 25 mm head take about 70 s; a lock
 narrower than 3 steps is not drawn. An eye is `eye`, a mane's row `fan`; a cut leaf is two or three short locks whose
 roots lie inside a big one, lower than it, tips past its end. Punched matting and cut rays: `clay.punch`, `clay.rays`.
 
@@ -310,8 +311,8 @@ def fan(root_px, from_deg: float, to_deg: float, n: int, long: float, px_per_mm:
 
 
 def on(form: clay.Clay, field: np.ndarray, even: float = 0.0) -> clay.Clay:
-    """The form with this field. even: cells over which the field is evened, the last step of a head of locks: .7 takes
-    the saw teeth out of the valleys (`facets.teeth` counts them) and rounds every edge as much."""
+    """The form with this field. even: cells over which the field is evened, the last step of a head of locks: 1.0 as
+    the sculptor uses it takes most saw teeth out of the valleys (`facets.teeth` counts them) and rounds every edge as much."""
     if even:
         field = gaussian_filter(field.astype(np.float32), even)
     return replace(form, field=field.astype(np.float32))
