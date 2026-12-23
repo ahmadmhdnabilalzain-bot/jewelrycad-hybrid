@@ -18,6 +18,7 @@ Thresholds are the designer minimums from analysis/CONVENTIONS.md; see THRESHOLD
 Calibration on the production-proven designer files: analysis/CASTABILITY_CALIBRATION.md.
 """
 import gc
+import heapq
 import itertools
 import json
 import math
@@ -493,6 +494,19 @@ def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.
         N.append(n)
         S.append(si)
         L.append(np.full(len(p), i, np.int32))
+    # finer samples where a ball is under the printer's feature, for free_hair alone: T lets the root of a hair borrow
+    # the body's thickness, and the grades are calibrated on the sampling above, which stays as it is
+    thin_at = np.flatnonzero(Rc < THRESHOLDS['print_min_feature']['fail'] / 2)
+    thin_at = Pc[thin_at[_goes_round(Cc[thin_at], Nc[thin_at], THRESHOLDS['print_min_feature']['fail'])]]
+    more = [], [], []
+    if len(thin_at):
+        hairlike = cKDTree(thin_at)
+        for m, sp in zip(meshes, budget):
+            near = np.flatnonzero((sp * k > 1.5 * fine) &
+                                  (hairlike.query(m.triangles_center, workers=-1)[0] < SAMPLE_FACE_MM / 2))
+            if len(near):
+                for keep, got in zip(more, _sample_mesh(m.submesh([near], append=True), np.full(len(near), fine), rng)):
+                    keep.append(got)
     P, N, S, L = np.concatenate(P), np.concatenate(N), np.concatenate(S), np.concatenate(L)
     # the per-body meshes (with trimesh's cached triangles, normals, centres: 1-2 GB on CB18's 4.2 M faces) are
     # not needed past sampling; their caches hold reference cycles, so they go only when collected (#376)
@@ -504,7 +518,28 @@ def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.
     # no longer from 3 mm out past a 0.25 mm sheet (2.7x faster, #368)
     start = np.minimum(r_cap, 3 * Rc[tc.query(P, workers=-1)[1]] + 0.5)
     A = S ** 2 * (area / float((S ** 2).sum()))   # area represented by each sample
-    return {'P': P, 'N': N, 'L': L, 'S': S, 'A': A, 'tree': tree, 'area': area}, start
+    extra = tuple(np.concatenate(x) for x in more) if more[0] else None
+    return {'P': P, 'N': N, 'L': L, 'S': S, 'A': A, 'tree': tree, 'area': area, 'extra': extra}, start
+
+
+def _goes_round(C, N, limit, chunk=20_000):
+    """Which of these thin medial centres have surface round them: among the normals of the samples whose centres lie
+    within `limit`, at least three of the four quarters across. A sharp edge or a blade has two faces only."""
+    from scipy.spatial import cKDTree
+    out = np.zeros(len(C), bool)
+    tree = cKDTree(C) if len(C) else None
+    for a in range(0, len(C), chunk):
+        near = tree.query_ball_point(C[a:a + chunk], limit, workers=-1)
+        lens = np.fromiter(map(len, near), int, len(near))
+        j = np.fromiter(itertools.chain.from_iterable(near), np.int64, int(lens.sum()))
+        k = np.repeat(np.arange(len(near)), lens)
+        M = np.stack([np.bincount(k, N[j, x] * N[j, y], len(near)) for x in range(3) for y in range(3)], 1)
+        ways = np.linalg.eigh(M.reshape(-1, 3, 3))[1]
+        du, dv = (N[j] * ways[k, :, 1]).sum(1), (N[j] * ways[k, :, 2]).sum(1)
+        sides = np.zeros(len(near), int)
+        np.bitwise_or.at(sides, k, 1 << ((du > 0) + 2 * (dv > 0)))
+        out[a:a + chunk] = np.isin(sides, (7, 11, 13, 14, 15))
+    return out
 
 
 def thickness_field(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.0, seed=0):
@@ -513,7 +548,21 @@ def thickness_field(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap
     F, start = skin_samples(bodies, fine, coarse, max_points, r_cap, seed)
     R, C = shrinking_ball(F['P'], F['N'], F['tree'], start)
     T, owner = local_thickness(F['P'], C, R, F['S'], F['tree'], return_owner=True)
-    return {**F, 'T': T, 'R': R, 'C': C, 'owner': owner}
+    F = {**F, 'T': T, 'R': R, 'C': C, 'owner': owner}
+    return {**F, 'hair': _hair_field(F, F.pop('extra'), r_cap)}
+
+
+def _hair_field(F, extra, r_cap):
+    """F with the extra fine samples, as `free_hair` reads it."""
+    from scipy.spatial import cKDTree
+    if extra is None:
+        return {k: F[k] for k in ('P', 'N', 'S', 'R', 'C', 'tree')}
+    p, n, s = extra
+    P, N = np.concatenate([F['P'], p]), np.concatenate([F['N'], n])
+    tree = cKDTree(P)
+    R = np.concatenate([F['R'], np.full(len(p), r_cap)])
+    R, C = shrinking_ball(P, N, tree, R, only=np.arange(len(F['P']), len(P)))
+    return {'P': P, 'N': N, 'S': np.concatenate([F['S'], s]), 'R': R, 'C': C, 'tree': tree}
 
 
 def _shrink_step(P, N, tree, r, act, k):
@@ -531,15 +580,15 @@ def _shrink_step(P, N, tree, r, act, k):
     return np.where(inside, num / np.where(den > 1e-15, den, 1.0), np.inf).min(1)
 
 
-def shrinking_ball(P, N, tree, r0, max_iter=40, k=8, chunk=100_000):
+def shrinking_ball(P, N, tree, r0, max_iter=40, k=8, chunk=100_000, only=None):
     """Largest empty ball tangent at each sample (centre = p - r n), Ma et al. 2012, taking the tightest of the
-    k nearest samples to the current centre each step. r0: the start radius, one or per sample. Returns radii and
-    centres. Each step runs in chunks on every core: a sample's step reads only its own radius, so the result is
+    k nearest samples to the current centre each step. r0: the start radius, one or per sample; only: the samples to
+    shrink, the others keep r0. Returns radii and centres. Each step runs in chunks on every core: a sample's step reads only its own radius, so the result is
     the same as one pass (the single-threaded numpy half of it was 19 of EE1's 31 s, #368)."""
     from concurrent.futures import ThreadPoolExecutor
     n = len(P)
     r = np.broadcast_to(np.asarray(r0, float), (n,)).copy()
-    active = np.arange(n)
+    active = np.arange(n) if only is None else only
     with ThreadPoolExecutor(os.cpu_count() or 1) as ex:
         for _ in range(max_iter):
             if not len(active):
@@ -968,11 +1017,17 @@ def narrow_gaps(F) -> list[str]:
             f'narrowest {2 * float(np.percentile(R[at], 5)):.2f} mm: it may fill in the casting']
 
 
-def _section(F, c, limit):
+def _reach(R, limit):
+    """How far from a medial centre the surface round it is looked for: its own ball and a little, so that the face of
+    the body a hair stands on does not outweigh the hair."""
+    return np.minimum(1.8 * R + .02, limit)
+
+
+def _section(F, c, limit, reach):
     """(axis, diameter) of the metal round centre c, cut across: its connected samples in a slab; None when they reach
     further than `limit` across (a blade, a strand against its neighbour, a hair on a surface) or do not go round."""
     P, N, S, tree = F['P'], F['N'], F['S'], F['tree']
-    near = np.asarray(tree.query_ball_point(c, limit), int)
+    near = np.asarray(tree.query_ball_point(c, reach), int)
     if len(near) < 4:
         return None
     turn, ways = np.linalg.eigh(N[near].T @ N[near])
@@ -988,17 +1043,19 @@ def _section(F, c, limit):
     if not len(ring):
         return None
     seen = {int(ring[np.argmin(np.linalg.norm((P[ring] - c) @ flat.T, axis=1))])}
-    todo = list(seen)
-    while todo:
-        i = todo.pop()
+    todo = [(0.0, i) for i in seen]
+    while todo:         # the farthest out first: what runs on past `limit` is then refused in a few steps
+        i = heapq.heappop(todo)[1]
         # generous reach: a chain broken by sparse samples would cut a blade's tip off and call it a wire
         for j in tree.query_ball_point(P[i], 2.5 * S[i]):
-            if j in seen or abs((P[j] - c) @ axis) > 1.5 * max(S[i], S[j]):
+            # never wider than the floor: a coarsely sampled body would reach up a short hair and widen its root
+            if j in seen or abs((P[j] - c) @ axis) > min(1.5 * max(S[i], S[j]), limit / 2):
                 continue
-            if np.linalg.norm((P[j] - c) @ flat.T) > limit:
+            out = float(np.linalg.norm((P[j] - c) @ flat.T))
+            if out > limit:
                 return None
             seen.add(j)
-            todo.append(j)
+            heapq.heappush(todo, (-out, j))
     q = (P[list(seen)] - c) @ flat.T
     a = np.linspace(0, np.pi, 8, endpoint=False)
     width = np.ptp(q @ np.stack([np.cos(a), np.sin(a)]), axis=0).max()
@@ -1014,7 +1071,7 @@ def _surrounded(F, at, limit, chunk=20_000):
     keep = np.zeros(len(at), bool)
     for a in range(0, len(at), chunk):
         c = F['C'][at[a:a + chunk]]
-        near = F['tree'].query_ball_point(c, limit, workers=-1)
+        near = F['tree'].query_ball_point(c, _reach(F['R'][at[a:a + chunk]], limit), workers=-1)
         lens = np.fromiter(map(len, near), int, len(near))
         j = np.fromiter(itertools.chain.from_iterable(near), np.int64, int(lens.sum()))
         k = np.repeat(np.arange(len(c)), lens)
@@ -1023,7 +1080,7 @@ def _surrounded(F, at, limit, chunk=20_000):
         turn, ways = np.linalg.eigh(M.reshape(-1, 3, 3))
         axis, u, v = ways[:, :, 0], ways[:, :, 1], ways[:, :, 2]
         d = F['P'][j] - c[k]
-        slab = np.abs((d * axis[k]).sum(1)) <= 1.5 * F['S'][j]
+        slab = np.abs((d * axis[k]).sum(1)) <= np.minimum(1.5 * F['S'][j], limit / 2)
         side = ((d * u[k]).sum(1) > 0) + 2 * ((d * v[k]).sum(1) > 0)
         sides = np.zeros(len(c), int)
         np.bitwise_or.at(sides, k[slab], 1 << side[slab])
@@ -1032,11 +1089,12 @@ def _surrounded(F, at, limit, chunk=20_000):
 
 
 def free_hair(F, limit):
-    """[(samples, mm)]: metal standing free that is under `limit` both ways across, over at least three times that
+    """[(points, mm)]: metal standing free that is under `limit` both ways across, over at least three times that
     thickness; one or both ends may be held."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     from scipy.spatial import cKDTree
+    P_ = F['P']
     thin = np.flatnonzero(F['R'] < limit / 2)
     if not len(thin):
         return []
@@ -1044,7 +1102,7 @@ def free_hair(F, limit):
     at, wide = [], []
     stations = thin[np.sort(first)]
     for i in stations[_surrounded(F, stations, limit)]:
-        got = _section(F, F['C'][i], limit)
+        got = _section(F, F['C'][i], limit, _reach(F['R'][i], limit))
         if got:
             at.append(int(i))
             wide.append(got[1])
@@ -1061,7 +1119,7 @@ def free_hair(F, limit):
         mm = float(np.median(wide[m]))
         along = np.linalg.svd(C[m] - C[m].mean(0), full_matrices=False)[2][0] if m.sum() > 1 else np.zeros(3)
         if np.ptp(C[m] @ along) + mm >= 3 * mm:      # the metal reaches half its thickness past the end stations
-            out.append((at[m], mm))
+            out.append((P_[at[m]], mm))
     return out
 
 
@@ -1109,8 +1167,9 @@ def check_thickness(F, g, cls, prongs, shank):
         locs.append(_loc(F, sel, {'level': 'warn', 'class': c, 'thickness_mm': round(v_, 3),
                                   'floor_mm': THRESHOLDS[c]['warn'], 'below': 'engine floor'}))
     floor = THRESHOLDS['print_min_feature']['fail']
-    hair = free_hair(F, floor)
-    for sel, mm in hair:
+    hair = free_hair(F['hair'], floor)
+    for points, mm in hair:
+        sel = np.unique(np.fromiter(itertools.chain.from_iterable(F['tree'].query_ball_point(points, floor)), np.int64))
         in_fail[sel] = True
         locs.append(_loc(F, sel, {'level': 'fail', 'class': CLASS_NAMES[np.bincount(cls[sel], minlength=5).argmax()],
                                   'kind': 'hair', 'thickness_mm': round(mm, 3), 'floor_mm': floor,
