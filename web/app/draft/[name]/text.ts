@@ -59,9 +59,11 @@ export const DRAFTS: Record<string, Draft> = {
         text: [
           "Vercel hosts the site and stores the files. Stripe takes payments. Resend sends email.",
           "The design work runs on GitHub's machines. Anthropic's model reads and checks the photo and pictures, and Tripo makes 3D shapes and picture versions from them.",
+          // NOT TO BE PUBLISHED until the shape reading from the photo is switched on (founder ledger #102).
+          "Your photo may be sent to Google to read the shape of the piece, for making it.",
           "Alerts to our team carry a reference code, not your photo or email.",
         ],
-        open: ["Data processing agreements with each of them, and the countries the data goes to.", "What Anthropic and Tripo may keep, and whether they may train on it."],
+        open: ["Data processing agreements with each of them, and the countries the data goes to.", "What Anthropic and Tripo may keep, and whether they may train on it.", "What Google may keep, and whether it may train on it: confirm on its API terms, and that our key is on a paid account."],
       },
       {
         heading: "Your rights",
