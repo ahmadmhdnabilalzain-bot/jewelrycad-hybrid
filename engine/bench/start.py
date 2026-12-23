@@ -9,6 +9,7 @@ bangle's stand round the finger. Depth and thickness are starting values that no
 """
 from __future__ import annotations
 
+import itertools
 import hashlib
 import json
 import sys
@@ -36,6 +37,7 @@ SHAPES = ('plate', 'dome', 'wire', 'stones', 'hoop', 'oval', 'head')
 BEAD_MAX_MM = 1.4        # the library's shared beads hold up to here; a larger stone takes claws
 BEAD_STONE_MIN_MM = 0.6   # under it the library's bead seat fails its own stone check: beads are too big for the stone
 HAND_SET_MIN_MM = 0.8     # under it nobody sets beads by hand: the reading is doubted, not the bench
+CROWD_MOVE_MM = 0.1       # the most a crowded stone moves from where it was read
 HEAD_SINK_MM = 0.3       # a claw head's basket foot this far into the body
 OVAL_RATIO = .85               # inner minor over major of a bangle where the order does not say: a common oval
 SHELL_MM = .8                  # the wall of a dome with windows
@@ -490,6 +492,24 @@ def _cups(metal: trimesh.Trimesh, cam: camera.Camera, px: np.ndarray, origin, d)
     return join([metal, *cups]) if cups else metal
 
 
+def _give_way(specs: list) -> None:
+    """Stones read closer than their widths move apart along the line between them, each at most CROWD_MOVE_MM from
+    where it was read. One that still crowds stays: the stone check lists it."""
+    read = [np.array(s['position'], float) for s in specs]
+    now = [p.copy() for p in read]
+    for _ in range(20):
+        for i, j in itertools.combinations(range(len(specs)), 2):
+            apart = now[j] - now[i]
+            far = np.linalg.norm(apart)
+            short = (specs[i]['size_mm'][0] + specs[j]['size_mm'][0]) / 2 - far
+            if short > 0 and far > 1e-6:
+                for k, way in ((i, -1), (j, 1)):
+                    moved = now[k] + way * apart / far * short / 2 - read[k]
+                    now[k] = read[k] + moved * min(1.0, CROWD_MOVE_MM / max(np.linalg.norm(moved), 1e-9))
+    for spec, p in zip(specs, now):
+        spec['position'] = p.tolist()
+
+
 def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 18) -> tuple[trimesh.Trimesh, list, list, list]:
     """Read stones ([x, y, diameter] in photo px) as round stones on the front of the drafted body: up to BEAD_MAX_MM in
     pave seats with shared beads (cad.earring_item.seated), larger ones in the library's claw head (cad.heads.claw_head),
@@ -528,6 +548,7 @@ def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 
         whole, stones = item.solid, [placed.to_export() for placed, _ in item.stones]
         order = [i for i, _ in big]
     if melee:
+        _give_way([spec for _, spec in melee])
         item = earring_item.seated(whole, [s for _, s in melee], 'body', karat, None)
         whole = item.solid
         stones += [placed.to_export() for placed, _ in item.stones]
@@ -717,7 +738,7 @@ def unfinished(parts, scale_from: str, setting: tuple | None = None) -> list[str
     lines = ['', '## Not finished: a draft, not the piece', '',
              '- stones: ' + (f'{heads} stones set in library claw heads (round; check the cut and the claw count)' if heads else
                              (f'{seen} stones seen, {len(setting[0])} set in the body (beads up to {BEAD_MAX_MM} mm, claws above; a smaller stone than {BEAD_STONE_MIN_MM} mm is set at that size); '
-                              f'miss the body at photo px {setting[1] or "none"}; not held by the stone check at '
+                              f'miss the body at photo px {setting[1] or "none"}; not held, size or place to be decided, at '
                               f'{setting[2] or "none"}') if setting else
                              f'{seen} stones seen, none set' if seen else 'none read (name each field as shape: stones)') +
              '; other seats, prongs and bezels are yours (engine/seats.py, engine/cad/heads.py)',

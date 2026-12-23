@@ -500,6 +500,19 @@ def test_stones_too_small_to_be_set_by_hand_are_named_as_a_doubtful_reading():
     assert 'under 0.8 mm' not in '\n'.join(start.unfinished(parts, 'ring', setting=(sized(1.0, 1.1, 1.1), [], [])))
 
 
+def test_crowded_stones_move_apart_at_most_a_tenth_each_and_none_is_dropped():
+    import manifold3d as m3d
+    cam = camera.facing((800, 400), .025, (400, 200), (0.0, 0.0))
+    slab = m3d.Manifold.cube((16, 6, 2.5), True)
+    body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
+    at = lambda x: [*cam.project(np.array([[x, -3.0, 0.0]]))[0][0].tolist(), 1.0 / .025]     # the face toward the lens
+    _, stones, missed, _ = start.seated(body, cam, [at(-.43), at(.43), at(4.0), at(4.4)])
+    x = [s.position[0] for s in stones]
+    assert len(stones) == 4 and missed == []
+    assert abs((x[1] - x[0]) - 1.0) < .02, x                                     # .86 apart: each gives way .07
+    assert abs((x[3] - x[2]) - .6) < .02, x                                      # .4 apart: .1 each, no more
+
+
 def test_a_stone_above_bead_size_stands_in_the_librarys_claws():
     import manifold3d as m3d
     from cad import quality as Q
