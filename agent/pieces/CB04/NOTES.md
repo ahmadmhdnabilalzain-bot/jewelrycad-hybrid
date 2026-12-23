@@ -100,3 +100,5 @@ collars; broken, irregular chasing.
 with no gain.
 
 **00:33 UTC:** fifth build restarted its carving after an early change; no pictures yet. Next step unchanged.
+
+**01:03 UTC:** fifth build is in its third carving round; no pictures yet. Next step unchanged.
