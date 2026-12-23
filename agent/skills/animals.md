@@ -103,6 +103,16 @@ A 4 mm head has no room for soft lids ([figures](figures.md), "Not solved"): the
 - At small size merge the covert rows into one smooth field and keep the flight feathers.
 - The underside is seen on a wing that stands free: a smooth hollowed back with the main feather lines, not a flat slab.
 
+## A whole bird or insect
+
+- What makers keep: one clear silhouette with the head in profile and the tail or wing as the big shape: a
+  [peacock standing on a pearl, tail raised in a V, 135 x 60 mm](https://collections.vam.ac.uk/item/O107784/brooch-ashbee-charles-robert/);
+  a [dove with an olive branch, 26 x 58 x 14 mm](https://collections.vam.ac.uk/item/O112995/brooch-unknown), diamonds as feathers, emerald leaves, a ruby eye; a
+  [gold-sheet bird only 20 x 32 x 7 mm](https://www.metmuseum.org/art/collection/search/464858), filigree and grains on
+  a plain outline.
+- Under 30 mm: beak, eye, wing edge and tail; feathers only as a few groups (judgement).
+- Thin parts (legs, beak, antennae): merge legs into the branch or perch; never free wire under the casting floor.
+
 ## Paws, talons, claws
 
 - A paw is a broad pad, narrower at the wrist, with toes as separate rounded knuckles fanned a little, valleys between

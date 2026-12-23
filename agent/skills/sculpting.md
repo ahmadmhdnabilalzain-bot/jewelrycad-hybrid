@@ -92,6 +92,10 @@ the clay, after the carving and before `finish`:
 4. `tidy.clear_loose`: lumps the cuts set free. Read what it took and say it in the notes.
 5. Behind a large centre stone and its halo, cut an azure down into the cavity: the CAD pedestal is a solid lump too.
 
+Which wall for a figure: a shell whose back is open or barred takes the designers' 0.45 to 0.6
+(`analysis/CONVENTIONS.md`, Hollow shells); a closed body drained from the finger hole takes the 1.1 above, so the
+casting-flow check passes.
+
 The flow check accepts a neck down to 1/1.3 of the section it feeds (`castability.FEED_RATIO`). A groove or cell of depth d
 in a shell of wall w leaves ridges (w + d) / w thick beside it, so keep d under 0.3 w. On the first piece (38 mm tall):
 solid 41 hot spots (fail), open back 41, shell 0.9 with 0.5 cells 20, shell 1.1 with 0.35 cells 13 (pass). 0.35 mm is
