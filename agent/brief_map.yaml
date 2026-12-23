@@ -317,7 +317,7 @@ parts:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.relief.figurative'
       - 'analysis/CONVENTIONS.md#4. Wire and wall gauges?Hollow shells'
     skills: [agent/skills/sculpting.md, agent/skills/figures.md, agent/skills/blender.md]
-    tools: ['engine/bench/clay.py', 'engine/bench/forms.py', 'engine/bench/figure.py', 'engine/bench/face.py', 'engine/bench/warp.py', 'engine/bench/form.py', 'engine/bench/heightmap.py', 'engine/bench/blender.py']
+    tools: ['engine/bench/clay.py', 'engine/bench/fit_photo.py', 'engine/bench/forms.py', 'engine/bench/figure.py', 'engine/bench/face.py', 'engine/bench/warp.py', 'engine/bench/form.py', 'engine/bench/heightmap.py', 'engine/bench/blender.py']
   - match: [relief.repousse_style, relief.sigil, engraving.relief_cast, head.signet_table, head.dome_plate, motif.lettering]
     stage: 4
     rules:
@@ -396,4 +396,4 @@ constructions:
   sculpted:
     rules: ['agent/METHOD.md#4. Choose the construction for each element?sculpted']
     skills: [agent/skills/sculpting.md, agent/skills/blender.md]
-    tools: ['engine/bench/clay.py', 'engine/bench/blender.py']
+    tools: ['engine/bench/clay.py', 'engine/bench/fit_photo.py', 'engine/bench/blender.py']
