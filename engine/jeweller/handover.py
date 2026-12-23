@@ -216,7 +216,7 @@ class Handover:
             shutil.rmtree(photo)
         photo.unlink(missing_ok=True)
         shutil.copy(self.photo, photo)                                         # the customer's, whatever became of it
-        if self.photo.with_name('photo_sent.png').is_file() and Image.open(self.photo).mode != 'RGBA':
+        if self.photo.with_name('photo_sent.png').is_file() and preprocess.open_photo(self.photo).mode != 'RGBA':
             return no('photo.png is not cut out yet: trace the piece with the `cut` tool, then hand over')
         listed = self.workshop.folder / sizes.FILE
         if not listed.is_symlink() and listed.is_file():
