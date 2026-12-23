@@ -469,7 +469,10 @@ class Bench:
                 mask = np.asarray(Image.fromarray(photo_mask(photo)).resize((w, h)))
                 mm = 1 / (cam['focal'] / cam['dist'] * w / cam['width'])
                 measured = fit_photo.regions(mask, ids > 0, mm)
-                out['regions'], out['overlap'] = measured['regions'], measured['overlap']
+                out |= {k: measured[k] for k in ('regions', 'overlap', 'covered', 'inside')}
+                lines.append(f'covered {100 * out["covered"]:.0f} % of the photo, inside it {100 * out["inside"]:.0f} % of '
+                             f'the build (the checker refuses under {100 * fit_photo.MIN_COVERED:.0f} and '
+                             f'{100 * fit_photo.MIN_INSIDE:.0f}, measured on the finished casting)')
                 lines.append(f'outline against the photo, mm (98th percentile), overlap {out["overlap"]}, '
                              f'worst {measured["worst"]}:')
                 lines += [f'  {name}: wider {v["wider_mm"]}, narrower {v["narrower_mm"]}'

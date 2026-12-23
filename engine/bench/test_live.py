@@ -96,6 +96,7 @@ def test_the_picture_stands_beside_the_photo_and_says_what_changed():
             # the right box and the stone are not in the photo: too much metal there, none missing on the left
             assert shot['regions']['right']['wider_mm'] > 1 and shot['regions']['left']['narrower_mm'] < .3
             assert 'top left' in shot['regions'] and 0 < shot['overlap'] < 1
+            assert 0 < shot['covered'] <= 1 and 0 < shot['inside'] < 1 and 'covered' in shot['words'] and 'inside' in shot['words']
             assert 'right: wider' in shot['words'] and 'mm' in shot['words'] and 'changed: left, right, stone' in shot['words']
             again = bench.look(d / 'photo.png', view='over', size=400)
             assert again['changed'] == [] and set(again['outlined']) == {'left', 'right', 'stone'}

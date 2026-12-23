@@ -22,6 +22,8 @@ As the agent: the `bench_look` tool. From a shell, in the job folder (engine env
 which parts changed. The text gives the outline error in mm for nine regions, `wider` or `narrower` than the photo (98th percentile,
 the same measure as `bench.fit_photo`; a region without a line is at 0). It needs a cut-out photo and reads the
 outline only, never depth.
+`covered` and `inside` are the two numbers the hand-over refuses by; it takes them from the finished casting, so a part
+that skips a cut can differ a little.
 
 ## Name the parts, so that only the changed one is built again
 
