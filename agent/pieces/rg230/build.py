@@ -12,21 +12,26 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import castability as c
 import export
 import manifold3d as m3d
 import seats
-from bench import camera, checklist, crevices, look, solids, strands, trace, wires
+from bench import camera, checklist, crevices, look, solids, trace, wires
 from bench.piece import Piece
 from final_check import ReadStones
 
 BORE = 17.35                                    # US 7
 SCROLL = trace.Finger(9.66)                     # the wires' middle: they ride on the band, as the photo shows
 FOOT, TOP = (1160, 519), (1151, 350)            # the tube: where it meets the finger, and its rim
-TIPS, BALL = 'ABCE', 0.95                        # the curls that end in a ball on the wire's last point, and its mm
-PROUD = 0.08                                    # a ball's middle over the wires' middle: it reads above the wire
+TIPS = 'ABCE'                                   # the curls: each swells into its rounded end, one flowing piece
+END, END_HIGH, SWELL = 0.95, 1.04, 1.3          # mm across and high at a curl's end, and the length it swells over
+# The band's (head, back) mm, fitted to the photo's silhouette: 0.75 wide at the head on the photo, built 0.8, the floor
+# castability.THRESHOLDS['shank'] fails under.
+WIDTH, THICK = (0.8, 1.05), (1.05, 1.00)
+PROUD = 0.02
 STONE = 1.4                                     # mm, a brilliant: the tube's opening is 144 px at 102 px/mm
 RIM = 0.36                                      # mm, the tube's wall at the lip: it is 216 px across outside
 WIRE = 0.62                                     # mm across, measured on the photo (A, B, C: 0.72 to 0.83 with shading)
@@ -39,8 +44,27 @@ TRACE = {  # middle lines read on the photo, px
     'E': [(896, 226), (886, 197), (910, 175), (962, 171), (1021, 179), (1057, 199), (1051, 224), (1012, 231)],
     'D': [(1486, 340), (1446, 318), (1396, 291), (1352, 272), (1310, 258), (1268, 250), (1236, 248)],
     'H': [(1392, 352), (1345, 336), (1294, 311), (1256, 286), (1236, 256)],       # the upper side of the V behind the tube
-    'F': [(1140, 330), (1185, 297), (1236, 248)],
+    'F': [(1138, 362), (1140, 330), (1185, 297), (1236, 248)],
     'G': [(1445, 336), (1400, 319), (1345, 303), (1290, 284), (1236, 256)]}
+
+
+def crisp_band(n: int = 1440) -> m3d.Manifold:
+    """The band as an exact ring of rectangular section: its faces meet in the photo's crisp edges, which the blended
+    solid's grid can only round. Proud of the blended band, so that the blended skin, uneven by a few um, never breaks through it."""
+    a = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    f = (1 + np.sin(a)) / 2                                        # 0 at the back, 1 at the head
+    half = (WIDTH[1] * (1 - f) + WIDTH[0] * f) / 2 + PROUD
+    out = BORE / 2 + THICK[1] * (1 - f) + THICK[0] * f + PROUD
+    r = np.stack([np.full(n, BORE / 2 - 0.2), out, out, np.full(n, BORE / 2 - 0.2)], 1)
+    y = np.stack([-half, -half, half, half], 1)
+    points = np.stack([r * np.cos(a)[:, None], y, r * np.sin(a)[:, None]], 2).reshape(-1, 3)
+    i = np.arange(n)[:, None] * 4 + np.arange(4)
+    j, k = np.roll(i, -1, 0), np.roll(i, -1, 1)
+    faces = np.r_[np.stack([i, j, np.roll(j, -1, 1)], 2), np.stack([i, np.roll(j, -1, 1), k], 2)].reshape(-1, 3)
+    ring = trimesh.Trimesh(points, faces, process=False)
+    if ring.volume < 0:
+        ring.invert()
+    return seats.trimesh_to_manifold(ring)
 
 
 def curves(cam) -> list[wires.Wire]:
@@ -51,7 +75,15 @@ def curves(cam) -> list[wires.Wire]:
             away = np.sign(p[0, 0])
             p = np.vstack([[p[0, 0] + away * 0.9, 0.0], [p[0, 0] + away * 0.2, 0.05], p])
             lift = np.interp(np.arange(len(p)), [0, 1, 4], [-0.45, -0.4, 0])
-        out.append(wires.Wire(name, p, width=WIRE, height=0.86, lift=lift))
+        width, height = WIRE, 0.86
+        if name in TIPS:
+            along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+            # points close enough for the swell to be smooth, wherever the trace's own are
+            at = np.union1d(along, np.arange(along[-1] - SWELL, along[-1], 0.1).clip(0))
+            p = np.stack([np.interp(at, along, q) for q in p.T], 1)
+            swell = np.clip((at - along[-1] + SWELL) / SWELL, 0, 1) ** 2
+            width, height = WIRE + (END - WIRE) * swell, 0.86 + (END_HIGH - 0.86) * swell
+        out.append(wires.Wire(name, p, width=width, height=height, lift=lift))
     return out
 
 
@@ -69,17 +101,15 @@ def tube(cam) -> tuple[np.ndarray, float, float]:
 
 def solid(cam, step: float = 0.04):
     """(metal, stones, each element's own metal: the shank as built, and what the tube setting adds to it)."""
-    # fitted to the photo's silhouette (0.75 at the head, raised to the casting limit); 0.34 is about the crispest corner the gate passes
-    band = wires.RingBand(BORE, width=0.95, thickness=1.05, back_width=1.10, back_thickness=1.00, corner=0.34)
+    band = wires.RingBand(BORE, width=WIDTH[0], thickness=THICK[0], back_width=WIDTH[1], back_thickness=THICK[1])
     scrolls = curves(cam)
-    tips = strands.Dots('tips', [w.points[-1] for w in scrolls if w.name in TIPS], BALL, PROUD)
-    metal = wires.solid(SCROLL, [*scrolls, tips], band, fillet=0.12, step=step)
+    metal = wires.solid(SCROLL, scrolls, band, fillet=0.12, step=step)
     (s, v), rim, _ = tube(cam)
     foot = trace.Finger(BORE / 2 - 0.12)
     frame = seats.frame_at(foot.place(s, v), foot.normal(s, v))
     setting = seats.collet_setting(STONE, frame, height=rim - foot.r, sink=0.0, host_depth=1.0, base_wall=0.46, lip_wall=RIM)
     bare = seats.trimesh_to_manifold(metal).simplify(0.0004)
-    man = seats.apply_settings(bare, [setting], max_faces=None)
+    man = seats.apply_settings(bare + crisp_band(), [setting], max_faces=None)
     seat = setting.stones[0][1]
     # the photo's lip is round inside and out: the tube's flat top gives way to a torus as wide as its wall
     r, top = RIM / 2, setting.meta['lip'] - RIM / 2
