@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import sys
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 
 import numpy as np
@@ -19,7 +20,7 @@ import export
 import final_check
 import seats
 from bench import camera, checklist, figure, forms, look, piece, wires
-from bench.forms import Ball, Facets, Half, Limb, Shape, Stroke
+from bench.forms import Ball, Half, Limb, Shape, Stroke
 
 BORE = 17.35                                    # US 7
 R = BORE / 2
@@ -111,38 +112,109 @@ def cracks(cam, on) -> list:
 
 # ---------------------------------------------------------------- the panther's head
 
-# its own frame, mm: x forward, y its left, z up, from the middle of the brow. Pairs read on the photo fix the turn (30 degrees)
-HEAD = dict(brow=(0, 0, 0), browL=(-1.7, 1.9, -.03), browR=(-1.7, -1.9, .08), nose=(.84, 0, -1.43), noseL=(.85, .55, -1.5),
-            noseR=(.85, -.6, -1.4), earL=(-2.8, 1.9, 1.75), earR=(-2.95, -1.9, 1.85), jaw=(-.9, 1.9, -1.7),
-            cheek=(-3.0, 2.35, -1.1))
-HEAD_PX = dict(brow=(274, 204), browL=(345, 190), browR=(252, 193), nose=(271, 250), noseL=(285, 253), noseR=(255, 250),
-               earL=(347, 130), earR=(260, 137), jaw=(342, 238), cheek=(378, 205))
-EDGE = .09                                      # mm: the radius left on a polished edge of the head
-CREST = .16                                     # blend of a plane cut: 0.14 mm of radius where the planes stand square
-NECK = [(-1.7, 0, -.15), (-2.5, 0, .30), (-3.4, 0, .80)]                      # its middle line behind the brow, head frame
-# planes as (point, direction out of the metal), y the panther's left: the eye's plane, the cheek, and what closes them inside
-MASK = [((.35, .50, -1.25), (1.70, 1.89, .71)), ((-.95, 1.78, -1.55), (.99, 3.46, .46)), ((.35, 0, -1.25), (1.35, 0, .45)),
-        ((0, 0, .5), (0, 0, 1)), ((0, -.6, 0), (0, -1, 0)), ((-3.6, 0, 0), (-1, 0, 0)), ((0, 0, -2.4), (0, 0, -1))]
-FOREHEAD = [(.36, .40, -.5), (-1.42, 2.06, -.5), (-3.6, 2.2, -.1), (.12, .55, .16), (-1.55, 1.78, .55), (-3.6, 1.45, 2.05)]
-MUZZLE = [(.88, .64, -1.36), (.70, .80, -2.4), (.05, .72, -.80), (-1.0, 1.25, -.95), (-1.0, 1.50, -2.3)]         # and their mirror image
-BRIDGE = [(.10, .22, .04), (.94, .32, -1.38), (-.3, .62, -.2), (.45, .62, -1.42)]
-NOSE = [(1.03, .42, -1.34), (.96, .46, -1.48), (.97, .12, -1.80), (.5, .42, -1.28), (.4, .2, -1.8)]
-JAW = [(.45, .50, -1.7), (.34, .40, -2.42), (-1.8, 1.35, -1.3), (-1.6, 1.0, -2.0)]
-EAR = [(-2.36, 1.93, 1.84), (-2.95, 1.86, 2.02), (-2.05, 1.5, 1.15), (-2.65, 2.20, .52), (-3.58, 1.85, 1.32), (-3.0, 1.2, 1.1)]
-EYE = [(-.21, .72, -.54), (-1.27, 1.60, -.34)]                                 # its two corners, on the first plane of MASK
-ALMOND = [(-.5, 0), (-.16, .23), (.20, .27), (.5, .03), (.16, -.23), (-.18, -.22)]           # outline: part of its length, mm across
-UNDER_EYE = [(.25, .62, -.98), (-.12, 1.02, -.92), (-.5, 1.42, -.82)]
-NOSTRIL = [(1.02, .27, -1.62), (.88, .50, -1.50)]
-EAR_CUP = [(-2.50, 2.03, 1.60), (-2.38, 2.02, 1.0)]
-SOCKET = .20                                    # mm deep; the eyeball stands in it, its corners stay open
-# the polished cuts: under the brow, behind the cheek, along the lip
-UNDER_BROW = [((0, 0, -.06), (0, .10, -1)), ((-1.5, 1.9, .13), (-.24, .05, -1))]
-CHEEK_CUTS = [((-3.05, 2.1, .5), (-1, .12, 0)), ((-.95, 1.8, -1.62), (-.2, .1, -1))]
-LIP = ((.80, 0, -1.98), (-.19, 0, -1))
+# its own frame, mm: x forward, y its left, z up, from the middle of the brow. Named points and where the photo has them.
+# FACE and CAP are the few points a side that the two smooth forms of the head run through. Across the picture they lie on the
+# photo; how deep they lie one photo cannot tell, so it was measured on the generated reference form fitted to the same
+# landmarks. The surface between them, its folds, eyes, nose and ears are built here
+HEAD = dict(earR=(-2.32, -2.38, 1.23), earL=(-2.26, 2.43, 1.58), brow=(-.14, .96, -.08), browR=(.14, -.61, .08),
+            cheek=(-3.23, 2.11, -.57), noseR=(.50, -.43, -1.75), mouth=(.14, .82, -2.05), eye=(-.82, 1.27, -.24),
+            jaw=(-1.60, 1.72, -1.68))
+HEAD_PX = dict(earR=(260.6, 137.2), earL=(371, 150.5), brow=(297.5, 205.5), browR=(255, 196),
+               cheek=(377.5, 203.7), noseR=(256, 252), mouth=(292.5, 261), eye=(318.7, 206.2), jaw=(342.5, 237))
+FACE = [(-2.4, 1, 0.75), (-2.57, 2.11, 0.56), (-3.2, 0.9, 0.5), (-2.11, 2.1, 0.41), (-3.1, 1.73, 0.39), (-2.76, 0, 0.36),
+        (-3.29, 0, 0.16), (-2.73, 2.15, 0.15), (-3.24, 1.85, 0), (-1.67, 1.92, -0.02), (-1.24, 1.77, -0.05),
+        (-1.04, 1.47, -0.07), (-0.78, 1.22, -0.15), (-0.16, 0, -0.25), (-2.78, 2.14, -0.26), (-1.99, 2.09, -0.3),
+        (-0.23, 0.38, -0.31), (-0.78, 0.56, -0.32), (-0.57, 0.44, -0.38), (-1.13, 1.77, -0.43), (-3.36, 1.92, -0.44),
+        (-0.71, 0.55, -0.46), (-0.82, 0.71, -0.46), (-0.96, 1.23, -0.52), (-1.6, 1.91, -0.54), (-0.63, 0.66, -0.61),
+        (-0.87, 0.99, -0.62), (-1.31, 1.82, -0.65), (-0.4, 0.47, -0.66), (-0.9, 1.5, -0.67), (0.01, 0, -0.68),
+        (-0.03, 0.32, -0.7), (-3.19, 2.13, -0.71), (-0.72, 0.9, -0.73), (-0.68, 1.27, -0.83), (-2.57, 2.17, -0.84),
+        (-0.45, 0.76, -0.85), (-0.83, 1.42, -0.94), (-0.06, 0.5, -0.96), (0.21, 0.28, -0.99), (0.24, 0, -1), (-0.4, 1.1, -1),
+        (-1.48, 1.91, -1), (-0.12, 0.74, -1.03), (-1.9, 2.1, -1.04), (-1.04, 1.55, -1.06), (-3.33, 1.89, -1.09),
+        (-0.55, 1.2, -1.15), (-1.33, 1.72, -1.2), (0.14, 0.59, -1.26), (0.39, 0.16, -1.31), (-0.97, 1.53, -1.36),
+        (-0.2, 0.87, -1.5), (-2.58, 1.98, -1.5), (-3.15, 1.45, -1.5), (-0.66, 1.28, -1.51), (0.17, 0.65, -1.55),
+        (-1.57, 1.81, -1.55), (-1.9, 2.02, -1.55), (-3.3, 0.9, -1.6), (0.46, 0.09, -1.61), (-0.39, 1.06, -1.71),
+        (-2.7, 1.55, -1.75), (0.48, 0.45, -1.78), (-2.3, 1.6, -1.8), (-1.6, 1.5, -1.86), (-0.1, 0.96, -1.88),
+        (-1.22, 1.5, -1.95), (-2.6, 0.95, -1.95), (0.25, 0.71, -2.01), (0.59, 0.21, -2.02), (-2, 1, -2.1), (0, 0.83, -2.16),
+        (-0.33, 1.14, -2.16), (0.2, 0.33, -2.18), (-1.2, 1.25, -2.25), (-1.5, 1.05, -2.25), (0.39, 0, -2.38),
+        (0.05, 0.53, -2.39), (-0.17, 0.96, -2.4), (-0.05, 0, -2.48), (-1.19, 0.95, -2.68), (-0.41, 0.68, -2.7),
+        (-0.59, 0.1, -2.73), (-0.74, 0.97, -2.74), (-0.39, 0.39, -2.75)]
+CAP = [(-3.2, 0.12, 2.65), (-2.95, 1.14, 2.47), (-2.15, 0.49, 2.23), (-1.69, 0, 1.97), (-2.04, 1.18, 1.89),
+       (-2.74, 1.5, 1.62), (-0.96, 0.07, 1.53), (-1.8, 1.58, 1.43), (-0.91, 0.82, 1.42), (-1.27, 1.3, 1.39), (-0.48, 0, 1.09),
+       (-0.57, 0.75, 1.02), (-0.91, 1.35, 0.97), (-1.6, 1.73, 0.74), (-0.18, 0, 0.73), (-0.22, 0.87, 0.59),
+       (-1.1, 1.61, 0.59), (-0.41, 1.28, 0.36), (0.2, 0, 0.29), (-0.72, 1.67, 0.26), (-1.32, 1.92, 0.24), (0.15, 0.54, 0.19),
+       (-0.25, 1.19, -0.02), (0.19, 0, -0.12)]
+NECK = [(-2.5, -.1, 1.0), (-3.4, -.05, 1.4)]                                  # its middle line behind the ears, head frame
 
 
 def head_pose(cam) -> figure.Pose:
-    return figure.pose(cam, HEAD, HEAD_PX, near=figure.place(cam, HEAD_PX['brow'], x=1.91), scale=(.97, 1.03), start=(0, -30, 20))
+    """One photo cannot tell how near the lens the head is; `near` puts its brow as far from the finger as the reference form has
+    it. 2.5 mm nearer looks the same from the lens, and the head floats over the ring from the side."""
+    return figure.pose(cam, HEAD, HEAD_PX, near=(2.02, .49, 15.10), scale=(.98, 1.05), start=(0, -30, 20))
+
+
+def _bend(d: np.ndarray) -> np.ndarray:
+    return d ** 3
+
+
+@dataclass(frozen=True)
+class Skin:
+    """A smooth closed form through points: its radius round `centre` is the smoothest function of the direction that has the
+    given value at each of them (a cubic radial spline)."""
+    centre: tuple
+    points: object
+
+    @cached_property
+    def _spline(self) -> tuple:
+        v = np.asarray(self.points, float) - self.centre
+        r = np.linalg.norm(v, axis=1)
+        u, n = v / r[:, None], len(v)
+        a = np.zeros((n + 4, n + 4))
+        a[:n, :n] = _bend(np.linalg.norm(u[:, None] - u[None], axis=2))
+        a[:n, n:] = np.c_[np.ones(n), u]
+        a[n:, :n] = a[:n, n:].T
+        return u, np.linalg.solve(a, np.r_[r, np.zeros(4)]), (r.min() * .8, r.max() * 1.05)
+
+    @property
+    def box(self) -> np.ndarray:
+        r = self._spline[2][1]
+        return np.asarray(self.centre, float) + [[-r] * 3, [r] * 3]
+
+    def on(self, points) -> np.ndarray:
+        """Points moved along their radius on to the skin."""
+        v = np.asarray(points, float) - self.centre
+        at, w, _ = self._spline
+        u = v / np.linalg.norm(v, axis=1, keepdims=True)
+        return self.centre + u * (_bend(np.linalg.norm(u[:, None] - at[None], axis=2)) @ w[:-4] + w[-4] + u @ w[-3:])[:, None]
+
+    def distance(self, p: np.ndarray) -> np.ndarray:
+        at, w, (low, high) = self._spline
+        v = p - np.asarray(self.centre, float)
+        r = np.maximum(np.linalg.norm(v, axis=1), 1e-6)
+        u = v / r[:, None]
+        gap = u[:, None] - at[None]
+        d = np.linalg.norm(gap, axis=2)
+        size = np.clip(_bend(d) @ w[:-4] + w[-4] + u @ w[-3:], low, high)
+        slope = np.einsum('ij,ijk,j->ik', 3 * d, gap, w[:-4]) + w[-3:]
+        slope -= (slope * u).sum(1, keepdims=True) * u
+        return (r - size) / np.sqrt(1 + (slope ** 2).sum(1) / size ** 2)
+
+
+FACE_MIDDLE, CAP_MIDDLE = (-1.5, 0, -1.0), (-1.7, 0, -.3)
+# the brow's edge seen from the side: x, z
+BROW = [(-4.2, 2.4), (-2.5, 1.5), (-2.1, 1.0), (-1.75, .5), (-1.3, .17), (-.6, 0), (0, -.15), (.3, -.20), (.9, -.22)]
+# lines read on the photo, px; the right side of the head is the mirror image
+EYE = [(307, 206.5), (312.5, 206), (319, 205.5), (325, 203.5)]                # the slit between the lids, inner corner to outer
+LID = [(303, 211), (309, 213), (317, 213), (325, 209), (330, 203)]            # the fold under the lower lid
+BAG = [(297, 216), (303, 222.5), (310, 224.5), (317, 222.5), (323, 219)]      # the fold from the bridge under the eye
+CHEEK_BACK = (-3.22, 0, -.6), (-1, 0, .12)              # the plane its cheeks end at: a point, the way out
+CREST = [(324, 199.5), (334, 196), (346, 189)]                                 # the brow's edge running up into the ear
+EARS = {1: [(-1.90, 1.66, .58), (-2.12, 2.00, 1.12), (-2.28, 2.34, 1.52)],
+        -1: [(-1.90, 1.66, .50), (-2.15, 2.00, .90), (-2.32, 2.32, 1.20)]}
+EAR_WIDE, EAR_CUP = (.8, -.45, -.1), [(.10, .09, -.08), (.12, .03, -.08)]      # its flat side looks at the lens, hollowed
+NOSE = [(.24, -.50, -1.90), (.38, -.25, -1.90), (.42, 0, -1.98), (.38, .25, -1.90), (.24, .50, -1.90)]
+NOSE_HALF = [.12, .19, .24, .19, .12]
+NOSTRIL = [(.62, .25, -2.22), (.52, .52, -2.10), (.30, .72, -1.95)]
+MOUTH = [(.36, .0, -2.55), (.20, .45, -2.45), (-.10, .80, -2.45), (-.6, 1.05, -2.4), (-1.1, 1.3, -2.15)]
 
 
 @dataclass(frozen=True)
@@ -151,68 +223,80 @@ class HeadSide:
     pose: figure.Pose
     s: int = 1
 
-    def local(self, points) -> np.ndarray:
-        return np.asarray(points, float) * [1, self.s, 1]
+    def at(self, points) -> np.ndarray:
+        return self.pose(np.asarray(points, float) * [1, self.s, 1])
 
-    @property
-    def box(self) -> list:
-        p = self.pose([(x, y, z) for x in (-3.8, 1.2) for y in (-2.6, 2.6) for z in (-2.6, 2.3)])
-        return [p.min(0), p.max(0)]
-
-    def plane(self, point, out) -> tuple:
-        return tuple(self.pose(self.local(point))), tuple(self.local(out) @ self.pose.axes)
-
-    def facets(self, corners, edge: float = EDGE) -> Facets:
-        return Facets.around(self.pose(self.local(corners)), edge)
-
-    def block(self, corners, edge: float = EDGE) -> Facets:
-        """A cell across the middle of the head, from the corners of its left side."""
-        return self.facets(np.vstack([corners, np.asarray(corners, float) * [1, -1, 1]]), edge)
-
-    def cut(self, point, out) -> Stroke:
-        """Everything beyond a plane taken off, leaving an edge."""
-        point, out = self.plane(point, out)
-        return Stroke(Half(point, tuple(-np.array(out)), self.box), 'cut', CREST)
+    def way(self, v) -> np.ndarray:
+        return np.asarray(v, float) * [1, self.s, 1] @ self.pose.axes
 
     def limb(self, points, half, side=(0, 0, 1), power: float = 2.0) -> Limb:
-        return Limb(self.pose(self.local(points)), half, np.asarray(side, float) @ self.pose.axes, power)
+        return Limb(self.at(points), half, self.way(side), power)
+
+    def ball(self, centre, half, axes=None) -> Ball:
+        return Ball(tuple(self.at(centre)), half, np.array([self.way(a) for a in (np.eye(3) if axes is None else axes)]))
 
 
-def cheek(h: HeadSide) -> Stroke:
-    face = Facets([h.plane(p, out) for p, out in MASK], .30, h.box)
-    return Stroke((Stroke(face), *[h.cut(p, out) for p, out in CHEEK_CUTS]), blend=.05)
+def local(pose, points) -> np.ndarray:
+    return (np.asarray(points, float) - pose.origin) @ pose.axes.T / pose.scale
 
 
-def eye(h: HeadSide) -> list:
-    """An almond cut into the face with a flat floor, and a round eyeball in it."""
-    a, b = np.array(EYE)
-    out = np.array(MASK[0][1]) / np.linalg.norm(MASK[0][1])
-    up = np.cross(out, b - a) / np.linalg.norm(b - a)
-    rim = [(a + b) / 2 + u * (b - a) + v * up for u, v in ALMOND]
-    ball = h.pose(h.local((a + b) / 2 - .13 * out))
-    return [Stroke(h.facets([p + depth * out for p in rim for depth in (-SOCKET, .5)], .04), 'cut', .09),
-            Stroke(Ball(tuple(ball), (.29, .29, .29)), blend=.05)]
+def skin(pose, centre, points) -> Skin:
+    """A form from the points of the head's left side and their mirror images, in the ring."""
+    p = np.asarray(points, float)
+    p = np.vstack([p, p[p[:, 1] > 0] * [1, -1, 1]])
+    return Skin(tuple(pose(centre)), pose(p))
 
 
-def forehead(left: HeadSide, right: HeadSide) -> Stroke:
-    """One smooth form from the neck to the brow, whose lower edge two planes on each side leave sharp."""
-    brow = [h.cut(p, out) for p, out in UNDER_BROW for h in (left, right)]
-    skull = left.limb(NECK, [(.80, 1.3), (1.05, 1.6), (1.25, 1.85)], power=2.6)
-    return Stroke((Stroke(left.block(FOREHEAD, .45)), *brow, Stroke(skull, blend=.5)), blend=.14)
+def under_brow(pose) -> Shape:
+    """All that lies under the brow's edge: cut off the forehead, it leaves the overhang the eyes look out from."""
+    from scipy.interpolate import PchipInterpolator
+    x, z = np.array(BROW).T
+    edge = PchipInterpolator(x, z)
+    slope = edge.derivative()
+
+    def of(p):
+        q = local(pose, p)
+        a = np.clip(q[:, 0], x[0], x[-1])
+        return (q[:, 2] - edge(a)) / np.sqrt(1 + slope(a) ** 2) * pose.scale
+    c = pose((-1.5, 0, 0))
+    return Shape(of, [c - 5, c + 5])
 
 
 def head(cam) -> tuple:
-    """The head in planes: cheeks, muzzle block and bridge, eyes, jaw and nose, then the forehead over them, then the ears."""
+    """The face as one swelling form, the folds round its eyes, nose and mouth, then the forehead over it, then the ears."""
     pose = head_pose(cam)
-    left, right = sides = HeadSide(pose), HeadSide(pose, -1)
-    philtrum = left.limb([(.94, 0, -1.78), (.84, 0, -2.0)], .07, (0, 1, 0))
-    return (*map(cheek, sides), Stroke((Stroke(left.block(MUZZLE, .34)), left.cut(*LIP)), blend=.30),
-            Stroke(left.block(BRIDGE, .13), blend=.15), *[stroke for h in sides for stroke in eye(h)],
-            *[Stroke(h.limb(UNDER_EYE, [.05, .11, .04]), 'cut', .08) for h in sides],
-            Stroke(left.block(JAW, .15), blend=.08), Stroke(left.block(NOSE), blend=.08),
-            *[Stroke(h.limb(NOSTRIL, .07), 'cut', .08) for h in sides], Stroke(philtrum, 'cut', .08), forehead(left, right),
-            *[Stroke(h.facets(EAR, .13), blend=.12) for h in sides],
-            *[Stroke(h.limb(EAR_CUP, [.15, .20], (0, 1, 0)), 'cut', .08) for h in sides])
+    sides = HeadSide(pose), HeadSide(pose, -1)
+    form = skin(pose, FACE_MIDDLE, FACE)
+    edge, back = pose(CHEEK_BACK[0]), np.array(CHEEK_BACK[1]) @ pose.axes
+    brow = (Stroke(skin(pose, CAP_MIDDLE, CAP)), Stroke(under_brow(pose), 'cut', .10))
+
+    def seen(px, *over, lift=0.0):
+        return local(pose, figure.on_surface(cam, (Stroke(form), *over), px, lift=lift))
+
+    def laid(points):
+        return local(pose, form.on(pose(points)))
+    slit, lid, bag, crest = seen(EYE), seen(LID), seen(BAG), seen(CREST, Stroke(brow), lift=-.02)
+    crest = np.vstack([crest, (-1.95, 1.82, .66)])
+    nose, nostril, mouth = np.array(NOSE), laid(NOSTRIL), laid(MOUTH)
+    along, out = slit[-1] - slit[0], np.array([.75, .62, .10])
+    axes = np.stack([along, np.cross(out, along), np.cross(along, np.cross(out, along))])
+    ball = slit[1:3].mean(0) - .19 * out / np.linalg.norm(out)
+    work = [Stroke(form), Stroke(Half(tuple(edge), tuple(-back), form.box), 'cut', .14)]
+    for h in sides:
+        work += [Stroke(h.limb(slit, [.10, .19, .19, .09]), 'cut', .10),
+                 Stroke(h.ball(ball, (.38, .25, .23), axes), blend=.06),
+                 Stroke(h.limb(lid, [.05, .08, .09, .08, .05]), 'cut', .12),
+                 Stroke(h.limb(bag, [.06, .10, .12, .09, .05]), 'cut', .16)]
+    work += [Stroke(sides[0].limb(nose, NOSE_HALF), blend=.12)]
+    work += [Stroke(h.limb(line, half), 'cut', .10) for h in sides
+             for line, half in ((nostril, [.07, .10, .08]), (mouth, .08))]
+    work.append(Stroke(brow, blend=.08))
+    work += [Stroke(h.limb(crest, [.05, .10, .13, .15]), blend=.15) for h in sides]
+    for h in sides:
+        ear = np.array(EARS[h.s])
+        work.append(Stroke(h.limb(ear, [(.26, .20), (.34, .17), (.25, .13)], EAR_WIDE), blend=.14))
+        work.append(Stroke(h.limb(ear[1:] + EAR_CUP, [(.17, .10), (.13, .08)], EAR_WIDE), 'cut', .14))
+    return tuple(work)
 
 
 # ---------------------------------------------------------------- its body
@@ -248,7 +332,7 @@ def body(cam) -> tuple:
     q = head_pose(cam)
     arch = figure.through(cam, ARCH, [[-12, 1.2, 8], [6, 7, 18]])
     neck = Limb([polar(-44, 12.8), polar(-34, 13.6), polar(-24, 14.0, -.1), q(NECK[-1]), q(NECK[-2])],
-                [(3.7, 2.0), (3.4, 2.0), (2.7, 1.75), (1.9, 1.35), (1.6, 1.0)], (0, 1, 0), 2.5)
+                [(3.7, 2.0), (3.4, 2.0), (2.7, 1.7), (1.95, 1.3), (1.75, 1.1)], (0, 1, 0), 2.5)
     chest = Limb([figure.place(cam, px, y=y) for px, y in (((405, 82), .1), ((414, 150), .1), ((432, 200), .1), ((446, 238), .1))],
                  [(1.2, .7), (1.2, .7), (1.1, .65), (1.2, .7)], (0, 1, 0))
     return (Stroke(trunk(BACK, 0)), Stroke(neck, blend=.7),
@@ -301,7 +385,7 @@ def arms(cam, on) -> list:
     fore = Limb([at((503, 260), 4.5), at((470, 281), 4.7), at((430, 295), 4.5), low((388, 307), .85), low((358, 317), .62), low((335, 324), .35)],
                 [(1.0, .95), (1.12, 1.0), (1.08, .95), (.95, .80), (.85, .62), (.55, .38)], (0, .5, .85), 2.6)
     right = Limb([at((318, 135), -1.4), at((262, 188), -3.0), at((224, 228), -4.0), at((211, 265), -4.2), low((199, 302), .7),
-                  low((193, 325), .55)], [1.25, 1.2, .95, .78, .70, .62])
+                  low((193, 325), .55)], [1.15, 1.02, .86, .78, .70, .62])
     return [Stroke(upper, blend=.8), Stroke(fore, blend=.5), Stroke(right, blend=.45)]
 
 
