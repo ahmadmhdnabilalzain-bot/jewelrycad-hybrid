@@ -7,6 +7,7 @@ import json
 import sys
 
 import stone_policy
+from bench.checklist import Order
 
 from .loop import Job, Limits, new_job
 from .model import Model
@@ -29,6 +30,10 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     if a.kind == 'ring' and not a.diameter:
         ap.error('a ring needs --diameter')
+    try:
+        Order(a.kind, a.karat, a.colour)
+    except ValueError as refused:
+        ap.error(str(refused))
     order = {'kind': a.kind, 'karat': a.karat, 'colour': a.colour, 'inner_diameter_mm': a.diameter, 'length_mm': a.length,
              'bangle': a.bangle, 'stone': a.stone, 'wish': a.wish}
     new_job(a.out, a.photo, order)

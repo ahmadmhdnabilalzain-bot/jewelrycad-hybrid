@@ -21,6 +21,7 @@ import seats  # noqa: E402
 import weight  # noqa: E402
 import final_check  # noqa: E402
 from bench import break_through, checklist, stone_plan  # noqa: E402
+from jeweller import __main__ as jeweller  # noqa: E402
 from test_break_through import drill, piece as drilled  # noqa: E402
 from cad.bracelets import model  # noqa: E402
 
@@ -179,6 +180,25 @@ def test_a_photo_that_could_not_be_compared_stops_the_sign_off():
     with tempfile.TemporaryDirectory() as d:
         rep = checklist.sign_off(p.metal, [], p.order, d, photo_stones=[], holes=break_through.check(p, noise))
     assert [f for f in rep['failing'] if f.startswith('holes: not measured')], rep['failing']
+
+
+def test_a_gold_nobody_makes_is_refused_when_the_order_is_taken():
+    for karat in ('22k', '21k'):
+        for colour in ('white', 'rose'):
+            try:
+                checklist.Order('ring', karat, colour)
+            except ValueError as refused:
+                assert f'no {karat} {colour} gold' in str(refused)
+            else:
+                raise AssertionError(f'{karat} {colour} was taken')
+    with tempfile.TemporaryDirectory() as d:
+        out = Path(d) / 'job'
+        try:
+            jeweller.main(['--photo', 'none.png', '--out', str(out), '--kind', 'pendant', '--karat', '22k', '--colour', 'rose'])
+        except SystemExit as stop:
+            assert stop.code == 2 and not out.exists(), stop.code
+        else:
+            raise AssertionError('the command line took 22k rose')
 
 
 if __name__ == '__main__':

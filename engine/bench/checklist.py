@@ -51,6 +51,9 @@ class Order:
     before_casting: bool = False              # stones in the print before casting; after (bench set) is the safe way
     bail: Bail | None = None                  # a pendant's: without it the piece is not signed off
 
+    def __post_init__(self):
+        self.metal      # an alloy with no row (21k or 22k white or rose) is refused when the order is taken, not after the build
+
     @property
     def metal(self) -> str:
         names = sorted((n for n in export.METALS if n.startswith(f'gold_{self.karat}_{self.colour}')),
