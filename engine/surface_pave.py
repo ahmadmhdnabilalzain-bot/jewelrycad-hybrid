@@ -997,6 +997,17 @@ BEAD_REACH = 0.075  # mm a bead laid for one border stone reaches over it, howev
 HELD_BY = 3        # separate places without which a stone is not set at all (bench.pave.BEADS, the same gate)
 
 
+def own_place(c, holders, bead_d: float) -> bool:
+    """Whether a bead at c holds beside the beads already on a stone: one that touches another holds as one with it
+    (bench.pave.held_beads counts separate places), and the third of a straight line leaves the stone to tip."""
+    if any(np.linalg.norm(c - h) < bead_d for h in holders):
+        return False
+    if len(holders) != 2:
+        return True
+    a, b = holders
+    return bool(np.linalg.norm(np.cross(c - a, b - a)) / np.linalg.norm(b - a) >= bead_d / 2)
+
+
 def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: SurfaceRegion | None = None,
                min_beads: int = 3, sizes=None):
     """Shared bead sites: centroids of packing triangles chosen so each stone gets 3 (up to 4) beads,
@@ -1031,13 +1042,9 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
         aside = np.linalg.norm(at - np.einsum("ij,ij->i", at, N)[:, None] * N, axis=1)
         return (np.linalg.norm(rel, axis=1) < pitch * 1.3) & (aside <= sizes / 2 + bead_d / 2 - BEAD_HOLD)
 
-    def new_place(i, c):
-        """Two beads that touch hold as one: bench.pave.held_beads counts the separate places on the finished metal."""
-        return all(np.linalg.norm(c - s) >= bead_d for s in holders[i])
-
     def lay(c, n):
         for i in np.flatnonzero(held(c, n)):
-            if new_place(i, c):
+            if own_place(c, holders[i], bead_d):
                 holders[i].append(c)
                 count[i] += 1
         sites.append(c), normals.append(n)
@@ -1083,7 +1090,7 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
                 c = P[i] + r * (math.cos(a) * u + math.sin(a) * v)
                 d_st = np.linalg.norm(P - c, axis=1) - (sizes + gap) / math.sqrt(3)
                 d_st[i] = np.inf
-                if d_st.min() < -0.03 or not far_from_sites(c, apart) or not new_place(i, c):
+                if d_st.min() < -0.03 or not far_from_sites(c, apart) or not own_place(c, holders[i], bead_d):
                     continue
                 if region is not None and not region.inside(c, n):
                     continue
