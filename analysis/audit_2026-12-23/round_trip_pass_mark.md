@@ -21,6 +21,10 @@ Changed by the lead on 2026-12-23 12:52 UTC, before any real run: line 3's patch
 missing leaf stood 0.30 mm and passed. Tighter, never looser again. The non-ring numbers in line 1 were added the
 same day, also before any real run.
 
+8. Local miss, added 2026-12-23 before any real run: on the seen side, on either surface, no connected patch of more
+   than 0.15 mm2 lies more than 0.12 mm off the other, after the overall size (line 1's business) is taken out. A lost
+   claw, bead or line must not drown in an average. Frozen at the commit that adds this line.
+
 The hidden side is reported apart. Time is written down: photo to finished file, target one hour.
 
 Planted on practice files (one each, 2026-12-23): a motif moved 1 mm, a claw cut off, relief 30 % shallower and one

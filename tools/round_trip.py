@@ -29,6 +29,8 @@ import numpy as np
 import trimesh
 from PIL import Image
 from scipy.optimize import minimize
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
@@ -47,6 +49,8 @@ BANDS = (0.1, 0.2, 0.3)         # mm
 SEEN_CELL, SEEN_DEPTH = 0.08, 0.25
 PATCH_MM = 2.0                  # the pass mark's patch: its side
 PATCH_LIMIT = 0.25              # mm, the pass mark's worst patch
+LOCAL_DEPTH, LOCAL_AREA = 0.12, 0.15    # mm, mm2: the largest patch of the seen side that may lie that far off
+DENSE, LOCAL_POINTS = 2_000_000, 200_000
 KINDS = {'ring': 'finger size: inner diameter', 'bangle': 'inner width across', 'bracelet': 'worn length',
          'station': 'largest outer width of a station', 'pendant': 'largest outer width'}
 KEEP, CAP = 0.97, 1.0           # a step ignores the worst 3 %; in the score no miss counts for more than CAP mm
@@ -285,6 +289,45 @@ def worst_patch(points, d) -> float | None:
     return round(max(medians), 4) if medians else None
 
 
+def _unsized(ours: trimesh.Trimesh, original: trimesh.Trimesh) -> trimesh.Trimesh:
+    """Ours with its overall size fitted to the original (size is line 1's business, and must not read as a fault of
+    shape everywhere). Beyond the 3 % line 1 allows, it stays as it is."""
+    q, n = _points(original, 100_000, 7)
+    tree, middle = cKDTree(q), original.bounds.mean(0)
+    out = ours.copy()
+    for _ in range(4):
+        p = _points(out, 20_000, 8)[0]
+        d, i = tree.query(p)
+        keep = d <= np.quantile(d, 0.8)
+        a = np.hstack([np.einsum('ij,ij->i', p - middle, n[i])[:, None], n[i]])[keep]
+        grow, *move = np.linalg.lstsq(a, np.einsum('ij,ij->i', q[i] - p, n[i])[keep], rcond=1e-6)[0]
+        out.vertices = (out.vertices - middle) * (1 + grow) + middle + move
+    return out if abs(np.linalg.norm(out.extents) / np.linalg.norm(ours.extents) - 1) <= 0.03 else ours
+
+
+def local_miss(ours: trimesh.Trimesh, original: trimesh.Trimesh, towards) -> dict:
+    """The largest connected patch of the seen side, on either surface, that lies more than LOCAL_DEPTH off the other:
+    its area, its depth and its place. An average hides a lost claw; this does not. `ours` is already laid on."""
+    ours = _unsized(ours, original)
+    worst = {'area_mm2': 0.0, 'depth_mm': 0.0, 'at': None, 'on': None}
+    for on, mesh, other in (('original', original, ours), ('ours', ours, original)):
+        p, normals = _points(mesh, LOCAL_POINTS, 9)
+        seen = seen_from(mesh, p, normals, towards)
+        d = cKDTree(_points(other, DENSE, 10)[0]).query(p[seen])[0]      # the sample spacing adds about 0.02 mm
+        off, depth = p[seen][d > LOCAL_DEPTH], d[d > LOCAL_DEPTH]
+        if not len(off):
+            continue
+        each = mesh.area / LOCAL_POINTS                                  # mm2 a point stands for
+        pairs = cKDTree(off).query_pairs(2.5 * math.sqrt(each), output_type='ndarray')
+        graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(off), len(off)))
+        label = connected_components(graph, directed=False)[1]
+        big = label == np.bincount(label).argmax()
+        if big.sum() * each > worst['area_mm2']:
+            worst = {'area_mm2': round(float(big.sum() * each), 3), 'depth_mm': round(float(depth[big].max()), 3),
+                     'at': off[big].mean(0).round(2).tolist(), 'on': on}
+    return worst
+
+
 def facts(mesh: trimesh.Trimesh, ring: bool = True) -> dict:
     """Volume, weight, openings, stone seats and walls of one file."""
     closed = mesh.is_volume
@@ -324,6 +367,7 @@ def compare_solids(ours_stl, original_stl, *, towards, unit: float | None = None
         'worst_patch_mm': worst_patch(p[seen], to_ours[seen]),
         'number': {'kind': kind, 'ours': round(number_mm(ours, kind), 3), 'by_hand': told is not None,
                    'told': told if told is not None else round(number_mm(original, kind), 1)},
+        'local': local_miss(ours, original, towards),
         'volume_mm3': {'ours': a['volume_mm3'], 'original': b['volume_mm3']},
         'ours': a | {'notes': a['notes'] + notes_u}, 'original': b | {'notes': b['notes'] + notes_o},
         'align': move.tolist(),
@@ -347,6 +391,9 @@ def judge(record: dict) -> list[tuple[str, bool, str]]:
         ('outline', outline is not None and outline >= 0.92, f'{outline} (0.92 or more)'),
         ('seen side', seen['median'] is not None and seen['median'] <= 0.20 and seen['95%'] <= 0.60 and patch is not None
          and patch <= PATCH_LIMIT, f"median {seen['median']} mm, 95 % {seen['95%']} mm, worst 2 mm patch {patch} mm"),
+        ('local miss', record['local']['area_mm2'] <= LOCAL_AREA,
+         f"largest patch {record['local']['area_mm2']} mm2 more than {LOCAL_DEPTH} mm off (on {record['local']['on']}, "
+         f"depth {record['local']['depth_mm']} mm, at {record['local']['at']}; {LOCAL_AREA} mm2 or less)"),
         ('castable', measured and ours['castable'] == 'pass', str(ours['castable'] if measured else 'not measured')),
         ('weight', grams is not None and abs(grams) <= 15.0,
          'unmeasured' if grams is None else f"{grams:+.0f} % (within 15{', give the reason' if abs(grams) > 10 else ''})"),
