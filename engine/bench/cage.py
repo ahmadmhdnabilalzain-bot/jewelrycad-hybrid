@@ -37,7 +37,8 @@ from .camera import Camera, _to_line
 WALL_MM = S.MIN_WALL_MM          # thinnest delivered section
 FIT_LEVEL = 3                    # subdivision level that is fitted: 64 surface faces for each cage face
 MAX_LEVEL = 6
-WALL_STEP_MM = .25               # the walls are measured on a surface this fine
+WALL_STEP_MM = .25               # the walls are measured on a surface this fine,
+WALL_LEVEL = 5                   # but never finer than this level: a 6th costs 40 s and finds no other wall
 ITERATIONS = 45
 FAR_MM, NEAR_MM = 8.0, 1.0       # a trace point further than this from the model is not paired, early and late
 FAIR = (.5, .02)                 # weight of a smooth correction, early and late
@@ -288,12 +289,12 @@ class Cage:
 
     def thin(self, step: float, wall: float) -> dict[str, float]:
         """mm² of skin per part whose section is thinner than `wall`."""
-        poly, matrix = self.surface(self._level(step))
+        poly, matrix = self.surface(min(self._level(step), WALL_LEVEL))
         mesh = poly.to_trimesh()
         P, N = np.asarray(mesh.vertices), np.asarray(mesh.vertex_normals)
         tree = cKDTree(P)
         R, C = castability.shrinking_ball(P, N, tree, 3.0)
-        T = castability.local_thickness(P, C, R, step, tree)
+        T = castability.local_thickness(P, C, R, float(np.median(mesh.edges_unique_length)), tree)
         area = np.zeros(len(P))
         np.add.at(area, mesh.faces.ravel(), np.repeat(mesh.area_faces / 3, 3))
         low, label = T < wall, self.labels(matrix)
