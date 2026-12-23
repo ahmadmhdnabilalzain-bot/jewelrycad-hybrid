@@ -60,6 +60,7 @@ class Wire:
     lift: object = 0.0
     smooth: float | None = 0.004  # mm^2 that the curve may leave the traced points by, in all; 0 = exactly through
     #                               them, None = straight from point to point
+    shape: float = SHAPE
 
     def curve(self) -> np.ndarray:
         """Rows of s, v, half width, half height, lift."""
@@ -82,7 +83,7 @@ class Wire:
     def paths(self, chart) -> list[Path]:
         c = self.curve()
         xyz = chart.place(c[:, 0], c[:, 1], c[:, 4])
-        return [Path(xyz, _square_to(xyz, chart.normal(c[:, 0], c[:, 1]), self.name), c[:, 2], c[:, 3])]
+        return [Path(xyz, _square_to(xyz, chart.normal(c[:, 0], c[:, 1]), self.name), c[:, 2], c[:, 3], self.shape)]
 
 
 def _square_to(xyz: np.ndarray, normal: np.ndarray, name: str) -> np.ndarray:

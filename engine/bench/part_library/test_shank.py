@@ -89,6 +89,16 @@ def test_whole_equal_cells_between_the_plate():
         assert not len(half) or np.ptp(half) < .15 * full, (kw, np.round(np.sort(half), 2))
 
 
+def test_rails_and_wires_have_flat_faces_and_crisp_edges():
+    metal = shank.lattice(17.3, 7.0, cell=2.0)
+    cut = metal.section(plane_origin=(0, 0, 0), plane_normal=(1, 0, 0))     # through both rails at the two sides
+    loops = [c[np.abs(c[:, 2]) < 100] for c in cut.discrete if c[:, 2].mean() > 8]     # the head side
+    rail = max(loops, key=lambda c: np.ptp(c[:, 1]))
+    y, z = rail[:, 1], rail[:, 2]
+    area = .5 * abs(np.dot(y, np.roll(z, 1)) - np.dot(z, np.roll(y, 1)))
+    assert area > .9 * np.ptp(y) * np.ptp(z), area / (np.ptp(y) * np.ptp(z))
+
+
 def test_outside_the_range_it_says_why():
     ok = {'bore': 17.3, 'width': 7.0}
     refused('14 to 23', shank.lattice, **ok | {'bore': 12.0})

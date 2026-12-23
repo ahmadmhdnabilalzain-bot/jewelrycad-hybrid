@@ -24,6 +24,7 @@ WINDOW_FROM = 1.5         # mm between the rails, or there is nothing to look th
 PLATE_FROM = 6.0          # mm of arc: one ring size up or down is about 1 mm
 SHOULDER = 2.5            # mm the plate runs out along the rails
 FLARE = 2.0               # mm in from a rail where that shoulder begins
+CRISP = 16.0              # the wires' section: flat faces, edges that stay edges (2 = round)
 
 
 @dataclass(frozen=True)
@@ -91,7 +92,9 @@ def lattice(bore: float, width: float, *, thickness: float = 1.3, rail: float = 
     for w in drawn:                                             # wires, and the dots that web a sliver over
         at = 'points' if isinstance(w, wires.Wire) else 'places'
         fill.append(replace(w, lift=(thickness - wire) / 2, **{at: np.asarray(getattr(w, at)) * (stretch, 1)}))
-    metal = wires.solid(chart, [*panel.frame_wires(thickness), *fill],
+    drawn = [replace(w, shape=CRISP) if isinstance(w, wires.Wire) else w
+             for w in (*panel.frame_wires(thickness), *fill)]
+    metal = wires.solid(chart, drawn, fillet=0.01,
                         base=_SizingPlate(chart.r, width, thickness, plate, 0.45 * min(rail, thickness), rail + FLARE),
                         step=step)
     metal = repair.from_manifold(repair.to_manifold(metal) - wires.finger_hole(bore))     # where wires blend, they swell

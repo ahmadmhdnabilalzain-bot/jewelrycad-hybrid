@@ -70,7 +70,8 @@ metal = rope.ring(mm, base, tip, 5, centre=middle, rope=.8, cup=1.0)      # one 
 
 ## Lattice shank (`shank.lattice`)
 
-**Draft, not for a finished piece:** unequal cells are mended (whole cells between the plates); not yet looked at again.
+**Draft, not for a finished piece:** cells are whole and equal, edges crisp; the measures reach the standard at
+cell 0.9, not yet looked at beside a real one.
 
 An openwork ring shank: two rails, a lattice between them flush with the outside, and a solid sizing plate at the back.
 It goes once round the finger; fuse the head on top. Read off the photo: width, cell, pattern, rail.
@@ -205,7 +206,7 @@ Draft parts (marked above) are not for a finished piece, whatever this table say
 | filigree.petal | filigree | passes |
 | granules.dome | filigree | short: no openings, detail 0.79 (from 0.90) |
 | rope.ring | filigree | short: openings 2.6 per cm2 (from 23), depth 0.44 (from 0.73) |
-| shank.lattice | openwork | short: openings 5.9 (from 9.9), detail 0.68 (from 0.73), edges 0.02 (from 0.23) |
+| shank.lattice | openwork | passes at cell 0.9: openings 23 (from 9.9), detail 0.75 (from 0.73), edges 0.34 (from 0.23); larger cells fall short |
 | lace_dome.dome | openwork | short: openings 5.5 (from 9.9), detail 0.65 (from 0.73), with edges |
 | gallery.ring, loops | openwork | short: openings 5.4 (from 9.9) |
 | gallery.ring, trellis | openwork | short: edges 0.11 (from 0.23) |
