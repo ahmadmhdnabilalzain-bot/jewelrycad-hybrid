@@ -22,7 +22,7 @@ sys.path[:0] = [str(ROOT / 'engine')]
 
 import export
 import seats
-from bench import camera, checklist, versions
+from bench import camera, checklist, solids, versions
 from bench.piece import Piece
 from final_check import ReadStones
 
@@ -255,10 +255,7 @@ def earring(x: float, depth: float):
 
 def body_of(man: m3d.Manifold, name: str) -> trimesh.Trimesh:
     """The one casting: crumbs under 0.5 mm3 that a cut leaves are dropped, a second real body is an error."""
-    bodies = sorted(man.decompose(), key=lambda m: -m.volume())
-    if len(bodies) > 1 and bodies[1].volume() > 0.5:
-        raise ValueError(f'{name}: falls apart, second body {bodies[1].volume():.2f} mm3 at {bodies[1].bounding_box()}')
-    return seats.manifold_to_trimesh(bodies[0].simplify(0.0005))
+    return seats.manifold_to_trimesh(solids.only_body(man, name).simplify(0.0005))
 
 
 def build(photo, light: bool = False) -> Piece:

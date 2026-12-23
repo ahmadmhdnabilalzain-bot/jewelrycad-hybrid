@@ -16,7 +16,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
-from bench import camera, checklist, look, trace, wires
+from bench import camera, checklist, look, solids, trace, wires
 from bench.piece import Piece
 from final_check import ReadStones
 
@@ -69,7 +69,7 @@ def solid(cam, step: float = 0.04):
     frame = seats.frame_at(foot.place(s, v), foot.normal(s, v))
     setting = seats.collet_setting(STONE, frame, height=rim - foot.r, sink=0.0, host_depth=1.0, base_wall=0.4)
     man = seats.apply_settings(seats.trimesh_to_manifold(metal).simplify(0.0004), [setting], max_faces=None)
-    man = max((man - wires.finger_hole(BORE)).decompose(), key=lambda m: m.volume())
+    man = solids.only_body(man - wires.finger_hole(BORE), 'rg230')
     seat = setting.stones[0][1]
     gem = export.Stone('round', (STONE,), tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(STONE, 'collet')),
                        tuple(seat[:3, 2]), 'bezel', tuple(seat[:3, 0]))

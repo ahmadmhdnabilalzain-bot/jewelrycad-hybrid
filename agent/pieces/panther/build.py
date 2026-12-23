@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import final_check
 import seats
-from bench import camera, checklist, figure, forms, look, piece, wires
+from bench import camera, checklist, figure, forms, look, piece, solids, wires
 from bench.forms import Ball, Half, Limb, Shape, Stroke
 
 BORE = 17.35                                    # US 7
@@ -439,7 +439,7 @@ def build(photo: Path) -> piece.Piece:
     clay = seats.trimesh_to_manifold(forms.solid([*ring_work(cam), *panther], 0.045)).simplify(FACET)
     rail = seats.trimesh_to_manifold(rails()).simplify(FACET)
     metal = seats.apply_settings(clay, [setting], max_faces=None) + rail - wires.finger_hole(BORE)
-    metal = seats.manifold_to_trimesh(max(metal.decompose(), key=lambda m: m.volume()))
+    metal = seats.manifold_to_trimesh(solids.only_body(metal, 'panther'))
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='panther')
     counted = [final_check.ReadStones('accent', 'round', len(STONES), SEAT['stone'])]
     return piece.Piece(metal, gems, order, cam, counted, plated=(('rhodium', coat(panther)),))

@@ -33,6 +33,7 @@ everything:                    # said for every piece
     - engine/bench/facets.py
     - engine/bench/detail_report.py
     - engine/bench/cuts.py
+    - engine/bench/solids.py    # only_body: keep the casting, raise on loose metal
   versions:
     - engine/bench/versions.py
   open_questions: ['agent/METHOD.md#1. Look (before any geometry)?hides', 'agent/METHOD.md#1. Look (before any geometry)?photo']
