@@ -39,7 +39,6 @@ from dataclasses import dataclass, replace
 
 import numba as nb
 import numpy as np
-from PIL import Image, ImageDraw
 from scipy.interpolate import PchipInterpolator, splev, splprep
 from scipy.ndimage import gaussian_filter, gaussian_filter1d
 from scipy.spatial import cKDTree
@@ -203,47 +202,6 @@ def lay(base: clay.Clay, seen: clay.Clay, field: np.ndarray, locks, cam, mirrore
             mix = np.maximum(blend - np.abs(old - dist), 0)
             part[at] = np.minimum(old, dist) - mix ** 2 / (4 * blend)
     return field
-
-
-def which(base: clay.Clay, seen: clay.Clay, locks, cam, places, mirrored: bool = False, keep: dict | None = None) -> list:
-    """For each place in mm (a thin wall's, a tooth's): the index of the lock that makes the skin there, the one whose own
-    surface runs nearest to it or deepest round it; None where no lock reaches. keep: as for `lay`."""
-    keep, owed = {} if keep is None else keep, set(facets._owed)
-    lay(base, seen, base.field, locks, cam, mirrored, keep)
-    facets._owed.intersection_update(owed)                                    # only asked, nothing sculpted
-    cells = np.clip(np.rint((np.asarray(places, float) - base.lo) / base.step).astype(int), 0,
-                    np.array(base.field.shape) - 1)
-    best, found = np.full(len(cells), np.inf), [None] * len(cells)
-    for i, k in enumerate(locks):
-        for win, at, dist, blend in keep[pickle.dumps((k, mirrored))]:
-            own = np.full(base.field[win].shape, np.inf, np.float32)
-            own[at] = dist
-            for n, cell in enumerate(cells - [w.start for w in win]):
-                if (cell >= 0).all() and (cell < own.shape).all() and own[tuple(cell)] < min(best[n], np.max(blend)):
-                    best[n], found[n] = own[tuple(cell)], i
-    return found
-
-
-def overlay(photo, cam, base: clay.Clay, seen: clay.Clay, locks, read_on) -> Image.Image:
-    """The photo with every crest drawn on it and numbered, as `cam` sees them. read_on: the camera of the photo the lines
-    were drawn on; give another photo and its camera to check one form against two."""
-    out = photo.convert('RGB').copy()
-    draw = ImageDraw.Draw(out)
-    for i, k in enumerate(locks):
-        feet, _ = place(base, seen, read_on, k)
-        px = cam.project(feet + seen.normal(feet) * np.mean(k.high))[0]
-        draw.line([tuple(q) for q in px], fill=(0, 255, 255), width=3)
-        draw.text(tuple(px[0]), str(i), fill=(255, 255, 0))
-    return out
-
-
-def share_at(cam, axis, px) -> float:
-    """The share of the length of a form's own axis (points in mm, root first) that lies under a pixel of the photo."""
-    axis = np.asarray(axis, float)
-    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(axis, axis=0), axis=1))]
-    at = np.linspace(0, s[-1], 1000)
-    dense = np.stack([np.interp(at, s, axis[:, k]) for k in range(3)], 1)
-    return float(at[np.linalg.norm(cam.project(dense)[0] - px, axis=1).argmin()] / s[-1])
 
 
 def _one(base, k: Lock, c, u, side: str) -> tuple:

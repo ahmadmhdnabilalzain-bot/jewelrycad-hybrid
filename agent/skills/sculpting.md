@@ -83,9 +83,6 @@ folds), masses for what is broad (cheek, brow, body); build those first, then cu
 - An eye: `locks.eye(base, seen, field, cam, ball_px, lower_px, upper_px, half=1.5)`, each lid's crest drawn corner to
   corner, the upper's ends beyond the lower's. A mane or a run of leaves: curved parallel locks, each drawn. A cut leaf: two or
   three short locks rooted inside a big one, lower than it. `ridge=.55` sharpens a fold's crest.
-- Two photos: `locks.overlay(photo_2, cam_2, base, seen, ls, cam_1)` draws every crest, numbered, over the other one;
-  lay a lock seen better there with its own camera. A thin wall or a tooth: `locks.which(base, seen, ls, cam, places)`
-  names the lock. A pixel to a share of the form's own axis: `locks.share_at(cam, axis, px)`.
 - A matt ground: `clay.punch(form, own)`, `own` the form of the lock to be matted alone (`lay` on a field of 10s,
   `mirrored` as the form is); a rosette of cuts: `clay.rays(clay, cam, centre_px, inner, outer, n)`.
   Seen on the kada head: the eye is as the sculptor's. Rays not yet seen on a piece.

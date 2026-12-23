@@ -1,0 +1,4 @@
+out: nostril + 0.17, nostril - 0.22, muzzle 0.11, slit + 0.04 | cameras turn L 0.6 R 0.8 Q 0.7
+out: solder - 0.05, break + 0.11, hole 0.03 | cameras turn L 0.2 R 0.7 Q 0.5
+out: eye + 0.02, eye - 0.23, lid + 0.09, lid - 0.16, tear - 0.02 | cameras turn L 0.0 R 0.1 Q 0.1
+out: nostril - 0.24, muzzle 0.14, tear - 0.04, solder - 0.06, break + 0.15, hole 0.05, disc on neck 0.03, hairline 0.06 | cameras turn L 0.3 R 1.9 Q 1.5

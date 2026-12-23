@@ -54,6 +54,8 @@ def job_folder(job: Path, kind: str, params: dict) -> Path:
     (job / 'result.json').write_text(json.dumps({'status': 'delivered', 'folder': 'try_1'}), encoding='utf-8')
     (attempt / 'handover.json').write_text(json.dumps({
         'accepted': True, 'files': files, 'measured': standard, 'lightweight': light,
+        'order': order, 'sha256': {f'{v}/{f.name}': H._sha256(f) for v in ('standard', 'lightweight')
+                                   for f in (attempt / v).iterdir()},
         'changes': [{'text': WISH, 'applied': True}]}), encoding='utf-8')
     (attempt / 'FACTORY.md').write_text('# For the factory\n', encoding='utf-8')
     square = Image.new('RGBA', (32, 32), (200, 160, 80, 255))
@@ -65,6 +67,7 @@ def job_folder(job: Path, kind: str, params: dict) -> Path:
         (drawn / which).mkdir(parents=True)
         for i in range(1, count + 1):
             square.convert('RGB').save(drawn / which / f'render_{i:02d}.png')
+    (drawn / 'render_report.json').write_text(json.dumps({'options': {'with_stones': {}, 'metal_only': {}}}), encoding='utf-8')
     (drawn / 'drawn.sha256').write_text(H._sha256(attempt / 'standard/design.stl'), encoding='utf-8')
     return job
 
