@@ -133,6 +133,19 @@ def test_a_decision_agrees_with_what_is_enforced_and_names_real_rows():
             assert node == a['value'], f'{key}: {a["at"]} is {node}, the answer says {a["value"]}'
 
 
+def test_a_retired_id_hides_only_its_own_row():
+    retired = yaml.safe_load((ROOT / 'knowledge/retired.yaml').read_text(encoding='utf-8'))
+    where: dict[str, list[str]] = {}
+    for path in (ROOT / 'knowledge').rglob('*.csv'):
+        with path.open(encoding='utf-8', errors='replace', newline='') as f:
+            for row in csv.reader(f):
+                if row:
+                    where.setdefault(row[0], []).append(path.relative_to(ROOT).as_posix())
+    for file, ids in retired.items():
+        for i in ids:
+            assert where.get(i) and set(where[i]) == {file}, (i, file, where.get(i))
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

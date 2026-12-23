@@ -178,7 +178,7 @@ decisions:
     page: 'analysis/CONVENTIONS.md#4. Wire and wall gauges'
     answer: "Filigree wire 0.25 mm; load-bearing wall 0.8; hollow shell 0.45-0.6, never under 0.3; plate opening 0.4 (a stone's light hole 0.35)"
     grade: A
-    basis: designer files (CONVENTIONS §4); 0.4 opening is the caster Stuller's figure
+    basis: designer files (CONVENTIONS §4); 0.4 opening is the caster Stuller's CAD sheet (its other sheet says 0.5, not followed; ask the caster for cut-outs under 0.5)
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#casting_design.floors.decorative_infill.value', value: 0.25}
       - {at: 'castability:MIN_OPENING_MM', value: 0.4}
