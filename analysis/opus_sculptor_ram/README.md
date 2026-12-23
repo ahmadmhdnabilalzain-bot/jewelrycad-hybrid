@@ -1,7 +1,7 @@
 # Ram's-head amulet, Met 547771 (1989.281.98), public domain: the form in clay
 
 State: masses in clay, second round after the judge's "mend first". Not judged again yet. No ribs, no scratches, no metal.
-Size recorded: H 42, W 36, D 20 mm, 65 g. Only W sets the scale; H and D depend on how the museum held the piece.
+Size recorded: H 42, W 36, D 20 mm, 65 g. Clay across the ears: 36.2. Only W sets the scale; H and D depend on how the museum held the piece.
 
 ## Pictures
 `clay_front.jpg`, `clay_left_profile.jpg`, `clay_right_profile.jpg`, `clay_three_quarter.jpg`: photo beside clay, same camera, 3012 px.
@@ -10,10 +10,10 @@ Size recorded: H 42, W 36, D 20 mm, 65 g. Only W sets the scale; H and D depend 
 ## Outline miss, mm (photo to clay and back, openings included, places touched by the stand left out)
 | view | median | 90 % under | worst |
 |---|---|---|---|
-| front | 0.14 | 0.45 | 2.69 |
+| front | 0.13 | 0.45 | 2.69 |
 | left profile | 0.12 | 0.31 | 3.86 |
 | right profile | 0.17 | 0.48 | 0.86 |
-| three-quarter | 0.16 | 0.48 | 4.21 |
+| three-quarter | 0.15 | 0.48 | 4.38 |
 
 The cameras now come from 32 marks alone; no outline took part. (Before, they were settled on the clay's own outline, which made the
 right profile look better, 0.08, than it was.) The clay itself was shaped to these photos, so the table shows fit, not proof.
