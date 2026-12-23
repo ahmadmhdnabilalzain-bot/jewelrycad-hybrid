@@ -1,0 +1,67 @@
+# Skill: a sculpted part as a subdivision cage (beast head, face, paw, scroll, petal)
+
+Tool: `bench.cage`. The way a senior models it: a light cage whose rings and loops follow the form, creases where the metal
+is crisp, smooth everywhere else. The cage is yours; `fit` only moves it onto what the photo shows.
+
+1. **Camera first** (`bench.camera`), one for each photo. A fit is no better than its camera.
+2. **Loft** rings along the part's middle line: name, centre, mm above, mm below, half width. 6 to 10 rings, `around` 12
+   or 16. `mirror='z'` builds one half and keeps the two exactly equal.
+3. **Block in the features** before fitting: `split` (a ring where a form turns), `extrude` (ear, brow ridge, lobe),
+   `inset` (eye, mouth), `line` (a loop of your own), `crease` (a crisp edge, sharpness 1 to 3), `move` (mm).
+4. **Trace** on the enlarged photo (`bench.trace.zoom`): `outline` (the parts of it that are this form's own, not where it
+   runs into another part), `lines` (a loop's name → the edge it follows), `marks` (a point → its pixel). A twin's loop is
+   `name~`.
+5. **Fit** and read the table: mm per named part, before → after, and the worst pixel. `NotFitted` says what to repair:
+   move those rings nearer, add a ring, or check the trace. A trace line must not run past the end of its loop.
+6. **Look** at the result beside the photo. The numbers cover only what was traced.
+7. **Deliver** `fitted.solid()`: one closed manifold; a section under 0.5 mm is refused with the part's name.
+
+## One full example
+
+A `build.py` for a side view: three rings, an eye, the outline traced in pixels. Change a number, then
+`bench_look` (or `python -m bench.live look build.py photo.png`): the fit runs again and the head is beside the photo.
+The fit's table is printed: read it. `NotFitted` stops the look and says what to repair.
+
+```python
+import numpy as np
+from bench import cage
+from bench.camera import Camera
+from bench.live import Part
+
+# 10 px to the mm, looking along -z, the piece's origin at pixel (400, 300)
+CAMERA = Camera(np.eye(3), 200.0, 2000.0, 400, 300, 800, 600)
+BROW = np.array([(342, 268), (370, 263), (400, 262), (430, 270), (452, 282)], float)     # traced: the upper outline
+JAW = np.array([(342, 332), (370, 333), (400, 332), (430, 326), (452, 316)], float)      # traced: the lower outline
+
+
+def head():
+    c = cage.loft([('neck', (-6, 0, 0), 3, 3, 3), ('brow', (0, 0, 0), 3.4, 3, 3), ('nose', (6, 0, 0), 1.6, 1.6, 1.6)],
+                  up=(0, 1, 0), around=12, mirror='z')
+    c.split('brow', 'nose', .5, 'eyes')
+    c.inset('neck', 'brow', cols=(1, 3), by=.4, name='eye')
+    c.crease('eye', 2.0)
+    fitted, report = cage.fit(c, [cage.View(CAMERA, outline=[BROW, JAW])])
+    print(report)                                    # mm per part, before -> after, and what no photo sees
+    return fitted.solid(step=.2)
+
+
+def parts(photo):
+    return [Part('head', head)]                      # build(photo) unites the parts and cuts what is exact
+
+
+def camera_of(photo):
+    return CAMERA
+```
+
+**Rings of a beast head**, neck to nose: `neck`, `mane`, `cheek`, `brow`, `eye` (the socket ring), `muzzle`, `nostril`
+(the tip). The ear and the eye are cut into the patch between two of them.
+
+## What it does not know
+
+- **Depth one photo does not show** stays where you built it; the report says `depth not seen`. A second photo from
+  another side, or a rough form (`fit(..., reference=mesh)`, never delivered), moves it. A wrong depth cannot be read off
+  one photo: do not claim it.
+- **Inner relief** (mouth, fur, teeth) moves only where you traced a line on a cage loop. Fine chasing goes on afterwards
+  (`bench.chase`, `bench.blender`).
+- **The delivered solid is full.** Hollow it before casting if it is heavy.
+- Proof on a museum piece, with its numbers and limits: `analysis/cage_proof/README.md`.

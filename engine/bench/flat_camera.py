@@ -64,10 +64,11 @@ def camera_line(cam: Camera) -> tuple[str, bool]:
     known length came out within it."""
     pct = cam.band.get('scale_error_pct')
     if pct is None:
-        return 'camera: scale error not stated (only camera_from_stone and camera_from_length state one)', False
+        return 'camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)', False
     check = cam.band.get('check_pct')
     said = 'no second known length' if check is None else f'a second known length is {check:.1f} % off'
-    return f'camera: millimetres may be off by {pct:.1f} % ({said})', pct > WARN_PCT and (check is None or check > WARN_PCT)
+    asked = f'; {cam.band["question"]}' if 'question' in cam.band else ''
+    return f'camera: millimetres may be off by {pct:.1f} % ({said}){asked}', pct > WARN_PCT and (check is None or check > WARN_PCT)
 
 
 def _stated(band: dict, reference_px: float, focal_px: float | None, dist: float, tilt_known: bool) -> dict:
