@@ -15,3 +15,18 @@ Not shown by this: only one pose came out wrong, so "no wrong pose taken" rests 
 96a0531's work has 17 wrong cameras). No second hand. No real photograph. A real photo's mask and a real first-draft
 form are both worse than these. glbr0031, the one bracelet, passes at .063, close under .065: the limit may refuse
 right poses on large repeating pieces. Every right pose here overlaps .78 to .93, so the old .95 refused all of them.
+
+## Planted wrong poses against the measured score (453af2dd)
+
+The piece turned about its own middle by a known angle, re-centred on the photo, scored by overlap against the true
+silhouette (an ideal cut-out; a camera not solved from marks; floor .95, whatever the build records).
+
+| piece | lean | swing | spin | 3, 5, 8, 12 deg refused, worst axis |
+|---|---|---|---|---|
+| ring rg154 | 1 | 1 | 1 | 4 of 4 |
+| bracelet glbr0031 | 1 | 1 | 1 | 4 of 4 |
+| flat pendant (blind24 pend1) | 8 | 2 | 1 | 2 of 4 |
+
+Cells: smallest planted error refused, degrees (1, 2, 3, 5, 8, 12 tried). 10 of the 12 refused on the worst axes.
+The gap is a flat piece leaning towards the lens: its outline only shortens by the cosine (.968 at 3, .950 at 5).
+Not tried: cameras solved from marks, a turn about a ring's finger hole (.9776 against .9788 true at 8 degrees).
