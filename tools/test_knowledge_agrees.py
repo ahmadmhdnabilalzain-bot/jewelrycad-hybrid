@@ -63,6 +63,15 @@ def test_the_exceptions_an_examiner_found_stay_stated():
     assert '**top third**' in read('agent/skills/pendants.md')
 
 
+def test_one_number_for_each_use():
+    """The examiner's contradictions: the page that lost says which use it is, or says it is not the number to build."""
+    assert 'flat rows and layouts' in read('knowledge/expert/cad_workflow/tools.yaml') and seats.RULES['pave_gap'] == 0.05
+    cap = yaml.safe_load(read('knowledge/expert/gold_production/engine_defaults.yaml'))
+    assert '3000000' in read('knowledge/expert/cad_workflow/production.yaml') and '5000000' in str(cap)
+    assert 'NOT the number to build' in read('knowledge/expert/bench_setting/rules_bezel_channel_flush.csv')
+    assert 'not the number to build' in read('knowledge/expert/metals_casting/casting_rules.csv')
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
