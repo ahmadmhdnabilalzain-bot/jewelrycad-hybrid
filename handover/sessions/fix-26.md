@@ -26,7 +26,7 @@ lattice: 85-322 s a picture while sharing cores, 8 pictures 26 min.
   graded front card only helps a face that mirrors its range; it did not mend this.
 - The gate does not catch it: no check for a large flat metal area far darker than the metal.
 - 16 against 32 samples, blind, 14 pairs at 1:1: stones 0 of 6 told apart; 1 of 8 dark crops picked rightly, low
-  confidence (a one-pixel bright rim). 16 kept on this session's judgement; the question was not answered.
+  confidence (a one-pixel bright rim). The lead decided: it does not count, 16 samples stays.
 - The 4000 px hero was not compared 16 against 32. First sample was not timed apart.
 - Among many stones of one kind a single grey or wrong-coloured one still passes the gate.
 
@@ -43,7 +43,10 @@ lattice: 85-322 s a picture while sharing cores, 8 pictures 26 min.
 
 ## Decisions and numbers
 - Load once for all shots was not built: loading is about 2 % of the time (measured above).
-- rg154's front view failed before the graded card because of the light, not the piece: same mesh, contrast 0.11 -> 0.24.
+- rg154's front view failed before because of the light, not the piece (same mesh): its flat face mirrored the even
+  front fill card. The fix is the entry `("grade", 30.0, 2.0, 30.0, 8.0, 12.0, 0.6)` in `render/library.py`
+  `STUDIOS["tent"]["env"]`; the check is `metal_contrast` (limit 0.12, `render_judge.MATRIX_LIMITS`): 0.11 -> 0.24.
+- A merge must watch three points: the first three under Traps.
 - Pictures may start after the standard passes (agreed with session 30), large pieces only after the light sign-off.
   Picture memory peaks measured: 5.2 GB (311k faces, 240 stones), 6.7 GB (3.1M faces).
 
