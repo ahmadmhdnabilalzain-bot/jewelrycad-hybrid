@@ -112,6 +112,22 @@ run("analyze", {"piece_type": "pendant", "size": {"kind": "none"}}, gate_method=
 C.live_reader = kept
 assert Reader.notes == ["the piece is a pendant"], Reader.notes
 
+# a paid reading is booked as soon as it is bought: the next run of the design reads it there and asks nobody
+Reader.notes = []
+kept, C.live_reader = C.live_reader, Reader
+ASK = {"piece_type": "pendant", "size": {"kind": "none"}}
+first, *_ = run("analyze", ASK, gate_method="classical")
+booked = APP.booked[-1]
+assert list(booked) == ["ledger.json"] and len(Reader.notes) == 1, booked
+APP.offer("analyze", PHOTO, ASK, records=booked)
+work = Path(tempfile.mkdtemp(dir=TMP))
+os.environ["ENGINE_DEV_PARAMS"] = json.dumps({"gate_method": "classical"})
+C.run_stage(C.App(APP.order["run_id"], APP.url, APP.secret, work, waits=NO_WAIT), work)
+assert len(Reader.notes) == 1, "the reading was bought twice"
+assert APP.reports[-1]["result"]["spec"] == first["result"]["spec"]
+C.live_reader = kept
+print("analyze: a reading is bought once")
+
 # 2. a blurred photo: the one allowed decline, before any reading
 t, got, r, _ = run("analyze", {"size": RING}, photo=BLURRY, dev=READ, gate_method="classical")
 assert t["status"] == "needs_attention" and t["message"] and t["result"]["needs_attention"]["photo"] is True, t

@@ -17,8 +17,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-FOLDER = {'build': 'build', 'variations': 'variations'}  # stage -> its part of the run's work folder
-PAID = {'build': 'tripo', 'variations': '.'}  # the paid part of that: good for any order of the design, see below
+FOLDER = {'build': 'build', 'variations': 'variations', 'analyze': 'analyze'}  # stage -> its part of the work folder
+PAID = {'build': 'tripo', 'variations': '.', 'analyze': '.'}  # the paid part of that: good for any order of the design, see below
 AGENT = 'agent'  # the jeweller agent's job folder: a lost run goes on from it, for the same order only
 ACCEPTED = 'accepted'  # the build's last delivered piece (handed_over.py): a change round starts from it, so it is kept
 RECORDS = ('*.started.json', '*.task.json', 'ledger.json', 'credits.json')

@@ -618,6 +618,21 @@ def read_spec(photo: Path, params: dict, provider=None):
     return U.understand(photo, provider=reader if piece == 'auto' else ToldReader(reader, piece)), reader.name
 
 
+def bought_reading(photo: Path, params: dict, work: Path, provider=None):
+    """read_spec, bought once per photo and piece: it is booked with the app as soon as it is there, and a later run of
+    the design takes it from the record."""
+    note = saved_work.folder('analyze', work) / 'ledger.json'
+    key = saved_work.key_of(photo, piece_type=params.get('piece_type'))
+    if note.exists() and (kept := json.loads(note.read_text()))['key'] == key:
+        return OrderReader(kept['spec']).read(), kept['how']
+    spec, how = read_spec(photo, params, provider)
+    note.parent.mkdir(parents=True, exist_ok=True)
+    note.write_text(json.dumps({'key': key, 'spec': spec.to_dict(), 'how': how}))
+    if keep := _module('tripo_generate').keep_records:           # set by booked_first while a stage runs
+        keep()
+    return spec, how
+
+
 def _module(name):
     import importlib
     return importlib.import_module(name)
@@ -625,7 +640,7 @@ def _module(name):
 
 # ---------------------------------------------------------------- stages
 
-def stage_analyze(photo: Path, params: dict, progress: Progress, *, provider=None, gate_method=None, **_):
+def stage_analyze(photo: Path, params: dict, progress: Progress, work: Path, *, provider=None, gate_method=None, **_):
     G, J, S, W = _module('photo_gate'), _module('job'), _module('stone_policy'), _module('weight')
     progress.step(STEP_PLAIN['photo_gate'], 0.1)
     g = G.check_many([photo], method=gate_method or params.get('gate_method') or 'auto')
@@ -633,7 +648,7 @@ def stage_analyze(photo: Path, params: dict, progress: Progress, *, provider=Non
         return {'status': 'needs_attention', 'message': ' '.join(g.requests),
                 'result': {'needs_attention': {'photo': True, 'reasons': g.requests}}}
     progress.step(STEP_PLAIN['understand'], 0.4)
-    spec, how = read_spec(photo, params, provider)
+    spec, how = bought_reading(photo, params, work, provider)
     karat = karat_of(params)
     size = size_of(params)
     progress.step(STEP_PLAIN['stone_options'], 0.7)
