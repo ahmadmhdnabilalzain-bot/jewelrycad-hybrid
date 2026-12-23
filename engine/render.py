@@ -35,6 +35,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from scipy.spatial.transform import Rotation
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import judge as J  # noqa: E402
@@ -675,6 +676,78 @@ def world_rotation(cam_rotation: np.ndarray, ref=WORLD_REF_VIEW) -> np.ndarray:
     """Rotation applied to the world lookup vector (Blender Mapping node, type Point) so the environment
     sits around each camera exactly as around the reference view: world → camera → reference frame."""
     return look_rotation(*ref) @ cam_rotation.T
+# A broad flat polished face mirrors one patch of the tent, and where that patch is a black flag the picture shows a dark
+# brown plate (.72 of a pendant's metal). The photographer then moves a white card into the mirror: the tent is turned
+# round that view until the face shows a lit gradient. A piece without such a face is lit as before.
+FACE_SHARE = .30        # of the metal's area in the picture, to call it the face of the view
+FACE_DARK = .5          # of the sweep's white: a mirror direction darker than this draws the face dark
+FACE_GRADIENT = .10     # (p95 - p5) / p95 of the levels across the face: less is one flat colour
+FACE_GRADIENT_SET = .50 # what a turned tent must give: the picture's own spread is well under the levels'
+FACE_LEVELS = (.6, 2.5)  # the median the turned tent must give: lit, not burnt out
+TURNS = sorted(((yaw, pitch) for yaw in range(-70, 71, 5) for pitch in range(-45, 46, 5)),
+               key=lambda t: (abs(t[0]) + abs(t[1]), abs(t[1]), t))
+
+
+@functools.cache
+def _tent_level() -> np.ndarray:
+    return LIB.tent_envmap(MATRIX_STUDIO, 720)[..., 0] / LIB.SWEEP_WHITE
+
+
+def _flat_face(metal: trimesh.Trimesh, cam: "Camera"):
+    """(points spread evenly over it, normal) of the broad flat face this camera sees, or None."""
+    n, centre, area = metal.face_normals, metal.triangles_center, metal.area_faces
+    seen = np.clip(np.einsum("ij,ij->i", n, cam.location - centre) / np.linalg.norm(cam.location - centre, axis=1), 0, None)
+    shown = area * seen
+    keys, of = np.unique(np.round(n, 2), axis=0, return_inverse=True)
+    sums = np.bincount(of.ravel(), shown, len(keys))
+    best = int(np.argmax(sums))
+    if shown.sum() <= 0 or sums[best] / shown.sum() < FACE_SHARE:
+        return None
+    on = of.ravel() == best
+    rng = np.random.default_rng(0)
+    pick = rng.choice(np.nonzero(on)[0], 2000, p=area[on] / area[on].sum())
+    a, b = rng.random((2, len(pick), 1))
+    a, b = np.where(a + b > 1, 1 - a, a), np.where(a + b > 1, 1 - b, b)
+    v0, v1, v2 = np.moveaxis(metal.triangles[pick], 1, 0)
+    return v0 + a * (v1 - v0) + b * (v2 - v0), n[on][0]
+
+
+def face_levels(metal: trimesh.Trimesh, cam: "Camera", turn: np.ndarray, face=None) -> np.ndarray:
+    """What the flat face of this view mirrors, point by point, with the tent turned by `turn`."""
+    points, normal = face or _flat_face(metal, cam)
+    view = cam.location - points
+    view /= np.linalg.norm(view, axis=1, keepdims=True)
+    mirrored = 2 * (view @ normal)[:, None] * normal - view
+    d = mirrored @ (turn @ world_rotation(cam.rotation)).T
+    env = _tent_level()
+    u = (0.5 - np.arctan2(d[:, 1], d[:, 0]) / (2 * np.pi)) % 1
+    v = 0.5 + np.arcsin(np.clip(d[:, 2], -1, 1)) / np.pi
+    return env[np.minimum((v * env.shape[0]).astype(int), env.shape[0] - 1), (u * env.shape[1]).astype(int) % env.shape[1]]
+
+
+def _spread(levels: np.ndarray) -> float:
+    lo, hi = np.percentile(levels, [5, 95])
+    return float((hi - lo) / max(hi, 1e-9))
+
+
+def tent_turn(metal: trimesh.Trimesh, cam: "Camera") -> np.ndarray:
+    """The turn of the tent for this view: none, unless a broad flat face would be drawn dark or as one flat colour."""
+    face = _flat_face(metal, cam)
+    if face is None:
+        return np.eye(3)
+
+    def lit(levels, gradient=FACE_GRADIENT) -> bool:
+        return (levels < FACE_DARK).mean() < .02 and _spread(levels) >= gradient
+    if lit(face_levels(metal, cam, np.eye(3), face)):
+        return np.eye(3)
+    for yaw, pitch in TURNS:
+        turn = Rotation.from_euler("zx", (yaw, pitch), degrees=True).as_matrix()
+        levels = face_levels(metal, cam, turn, face)
+        if lit(levels, FACE_GRADIENT_SET) and FACE_LEVELS[0] <= np.median(levels) <= FACE_LEVELS[1]:
+            return turn
+    return np.eye(3)
+
+
 LIGHT_POWER = 25.0  # watts per (distance in scene units)^2; 1 unit = 1 mm, so Blender sees metres
 
 # The catalogue studio (#194, ledger #53/#54: "contrasty, sculpted reflections, dark and light bands, not a flat,
@@ -987,6 +1060,7 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
             cam["resolution"] = resolution(preset["size"], c.aspect)
             cam["dof"] = dof_for(c, hull, preset["size"])
         if mx:
+            cam["world_rotation"] = (tent_turn(metal, c) @ world_rotation(c.rotation)).tolist()
             cam |= sweep_camera(c, size) | {"mask_out": str(work / "masks" / f"{n}.png")}
         cams.append(cam)
     if job.turntable:
