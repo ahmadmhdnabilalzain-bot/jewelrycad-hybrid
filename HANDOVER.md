@@ -92,7 +92,7 @@ How to answer them: short, plain words, the result first, honest about what is n
 **Sessions since 08:33 UTC** (30 at once is the platform's ceiling, ledger #101): slices 01 to 14, Blender, master bench A to E as before; new:
 `fix-21` pave field, `fix-22` row heads, `fix-23` checks at hand-over (CS-03, CC-06), `fix-24` general body, `fix-26` pictures, `fix-27` reader
 answers, `fix-28` proof run, `fix-29` fine-detail reader, `fix-30` examples and gates; `integration-1` (session 12) and `integration-2` merge and
-test the others. Waiting for a place: `fix-25` retired path, `fix-31` cufflinks, tie bar, anklet, `master-c2` galleries and filigree.
+test the others. `fix-25` retired path is with session A. Waiting for a place: `fix-31` cufflinks, tie bar, anklet, `master-c2` galleries and filigree.
 
 **The hard set** (luxury and museum pieces, one photo each; the list is in
 [21_luxury.md](analysis/proof_plan/21_luxury.md)). "Done" = signed off castable on the delivered files AND at least two of
