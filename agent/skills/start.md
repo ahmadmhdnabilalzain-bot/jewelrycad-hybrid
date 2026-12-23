@@ -76,3 +76,7 @@ on an outline, so that shape, count and place are wrong only where the reading i
 - **Stones**: each `shape: stones` field is seated in the front of the drafted body (beads up to 1.4 mm, the
   library's claw head above). start.md names, by their place on the photo, the ones off the body or not held.
 - **A domed body with an open back** (from a photo of the back, or the customer): `back: hollow` on the dome, 0.8 mm wall.
+- **Shoulders that swell towards the head:** box them in `camera: ring: ignore` with the head (they are not plain band),
+  then `{shape: hoop, shoulders: {outside: [[x, y], ..], across: [[x, y], [x, y]]}}`. `outside`: points on the outline of
+  both shoulders, where no head covers it (thickness). `across`: the two edges of the band at one swollen place, near the
+  head (width; without it the plain band's width is kept and start.md says so).

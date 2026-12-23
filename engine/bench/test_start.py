@@ -542,6 +542,30 @@ def test_a_domes_back_is_hollowed_when_asked_and_the_wall_stays_castable():
     assert volumes[True] < .55 * volumes[False], volumes
 
 
+def test_shoulders_take_their_thickness_from_the_outline_and_their_width_from_two_marks():
+    cam = camera.facing((900, 900), .03, (450, 450), (-58.0, 0.0))
+    r_in, shape = 8.6, [2.2, 0, 0, 1.3, 0, 0, 0.3]
+    flare = lambda d: np.exp(-(d / np.radians(45)) ** 2)                        # d: angle from the head  # noqa: E731
+    at = lambda d, t, y: [(r_in + t) * np.sin(d), y, (r_in + t) * np.cos(d)]    # noqa: E731
+    outline = []
+    for d in np.radians([-75, -55, -35, -15, 0, 15, 35, 55, 75]):
+        both = cam.project(np.array([at(d, 1.3 + flare(d), y * (2.2 + 3 * flare(d)) / 2) for y in (-1, 1)]))[0]
+        outline.append(max(both, key=lambda q: np.linalg.norm(q - (450, 450))).tolist())
+    d = np.radians(35)
+    w, t = 2.2 + 3 * flare(d), 1.3 + flare(d)
+    across = cam.project(np.array([at(d, t, -w / 2), at(d, t, w / 2)]))[0].tolist()
+    m = start.hoop(shape, r_in, cam, shoulders={'outside': outline, 'across': across})
+    assert m.is_watertight
+    v = m.vertices
+    ang = np.arctan2(v[:, 0], v[:, 2])
+    for deg in (0, 35, -55, 180):
+        near = np.abs(np.angle(np.exp(1j * (ang - np.radians(deg))))) < np.radians(1.6)     # sections are 3 degrees apart
+        f = flare(np.angle(np.exp(1j * np.radians(deg))))
+        thick = np.linalg.norm(v[near][:, [0, 2]], axis=1).max() - r_in
+        assert abs(thick - (1.3 + f)) < .2, (deg, thick, 1.3 + f)
+        assert abs(np.ptp(v[near, 1]) - (2.2 + 3 * f)) < .5, (deg, np.ptp(v[near, 1]), 2.2 + 3 * f)
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

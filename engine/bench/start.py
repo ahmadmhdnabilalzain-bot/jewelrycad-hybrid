@@ -57,6 +57,8 @@ TEMPLATE = """# What the photo shows. Fill this in from the photo, then run `pyt
 # scale: {from: [x, y], to: [x, y], mm: 17.3}        # any one dimension, if the order states one
 # A ring or a bangle: mark where the head leaves the band and where it ends, and box everything that is not plain band.
 #   camera: {ring: {head_foot: [x, y], head_top: [x, y], ignore: [[x0, y0, x1, y1]]}}      # + {shape: hoop} is its band
+#   shoulders swelling by the head: box them too, and on the hoop give
+#     shoulders: {outside: [[x, y], ..], across: [[x, y], [x, y]]}   # the outline of both shoulders; two points across one
 # A turned flat piece: a round stone of known size, or a known length with the outline of anything round in the face.
 #   camera: {stone: {outline: [[x, y], ..], mm: 6.5, nearer: [x, y]}}
 #   camera: {length: {ends: [[x, y], [x, y]], mm: 18}, round: [[x, y], ..], nearer: [x, y]}
@@ -252,7 +254,75 @@ def solid(shape: str, points, cam: camera.Camera, plane=('top', 0.0), *, thick_m
     return _mesh(made, shape)
 
 
-def hoop(shape, r_in: float, cam: camera.Camera | None = None, heads=()) -> trimesh.Trimesh:
+def _shoulder_marks(shape, r_in: float, cam: camera.Camera, outside, across) -> tuple:
+    """(angle from the head, thickness) at each marked point of the outline, and the width where `across` was marked
+    (None without). The outline is made by whichever side edge of the band reaches further out, so of the two edges
+    that could explain a point the one needing less thickness is it."""
+    d = np.linspace(-np.pi, np.pi, 1441)[:-1][:, None]
+    t = np.linspace(.4, 8, 381)[None]
+    w, base = float(shape[0]), float(shape[3])
+    wide, slope = None, 0.0                                         # slope: mm of width for each mm of thickness
+    for _ in range(8):                                              # the width moves the edges, the edges the thickness
+        half = 0 * d * t + np.maximum(w + slope * (t - base), FLOOR_MM) / 2
+        sheets = [cam.project(np.stack([(r_in + t) * np.sin(d) + 0 * half, y, (r_in + t) * np.cos(d) + 0 * half],
+                                       -1).reshape(-1, 3))[0] for y in (-half, half)]
+        read = []
+        for q in np.atleast_2d(np.asarray(outside, float)):
+            fits = []
+            for px in sheets:
+                miss = np.linalg.norm(px - q, axis=1)
+                i, j = np.unravel_index(int(np.argmin(miss)), (d.shape[0], t.shape[1]))
+                fits.append((miss.min() > 4, float(t[0, j]), float(d[i, 0])))
+            far, thick, angle = min(fits)
+            if far:
+                raise ValueError(f'shoulders: outside point {q.round().tolist()} is not on the band\'s outline')
+            read.append((angle, thick))
+        read = np.array(sorted(read))
+        if across is None:
+            return read, None, None
+        ys, angles = [], []
+        for q in np.asarray(across, float):
+            origin, ray = (np.atleast_2d(a)[0] for a in cam.rays([q]))
+            thick = float(np.interp(0 if not ys else angles[0], read[:, 0], read[:, 1], left=base, right=base))
+            for _ in range(3):                                      # where the ray meets the outside of the band there
+                a, b = ray[[0, 2]] @ ray[[0, 2]], 2 * origin[[0, 2]] @ ray[[0, 2]]
+                c = origin[[0, 2]] @ origin[[0, 2]] - (r_in + thick) ** 2
+                if b * b < 4 * a * c:
+                    raise ValueError(f'shoulders: across point {q.round().tolist()} is not on the band')
+                hits = [origin + ray * (-b + s * np.sqrt(b * b - 4 * a * c)) / (2 * a) for s in (-1, 1)]
+                angle, hit = min(((float(np.arctan2(h[0], h[2])), h) for h in hits), key=lambda q: abs(q[0]))     # the head's side
+                thick = float(np.interp(angle, read[:, 0], read[:, 1], left=base, right=base))
+            ys.append(hit[1])
+            angles.append(angle)
+        wide, where = float(abs(ys[1] - ys[0])), float(np.mean(angles))
+        there = float(np.interp(where, read[:, 0], read[:, 1], left=base, right=base)) - base
+        if there < .15:
+            raise ValueError('shoulders: mark `across` where the band has thickened, near the head')
+        slope = .5 * slope + .5 * float(np.clip((wide - w) / there, 0, 8))
+    return read, wide, where
+
+
+def _shouldered(v: np.ndarray, shape, r_in: float, cam: camera.Camera, marks: dict) -> np.ndarray:
+    """The band's vertices with the marked shoulders: thickness from the outline, easing back to the fitted band 30
+    degrees beyond the outermost marks; width grows with the thickness, by what `across` shows at its place."""
+    read, wide, where = _shoulder_marks(shape, r_in, cam, marks['outside'], marks.get('across'))
+    angle = np.arctan2(v[:, 0], v[:, 2])
+    r = np.linalg.norm(v[:, [0, 2]], axis=1)
+    band_t = shape[3] + shape[4] * np.cos(np.arctan2(v[:, 2], v[:, 0])) + shape[5] * np.sin(np.arctan2(v[:, 2], v[:, 0]))
+    band_w = shape[0] + shape[1] * np.cos(np.arctan2(v[:, 2], v[:, 0])) + shape[2] * np.sin(np.arctan2(v[:, 2], v[:, 0]))
+    ease = np.radians(30)
+    at = np.r_[read[0, 0] - ease, read[:, 0], read[-1, 0] + ease]
+    extra = np.interp(angle, at, np.r_[0.0, read[:, 1] - shape[3], 0.0], left=0.0, right=0.0)
+    thick = np.maximum(band_t + extra, FLOOR_MM)
+    out = v.copy()
+    out[:, [0, 2]] *= ((r_in + (r - r_in) * thick / band_t) / r)[:, None]
+    if wide is not None:
+        there = float(np.interp(where, at, np.r_[0.0, read[:, 1] - shape[3], 0.0]))
+        out[:, 1] *= 1 + np.clip(extra * (wide - shape[0]) / there, 0, None) / band_w
+    return out
+
+
+def hoop(shape, r_in: float, cam: camera.Camera | None = None, heads=(), shoulders: dict | None = None) -> trimesh.Trimesh:
     """The band that `camera.fit_ring` found on the photo (`cam.band['shape']`), round the finger hole of radius r_in.
     heads: (outline on the photo, mm towards the lens, mm along the finger) of each head across the finger: the band is
     cut away from its underside up, kept FLOOR_MM inside it so that the two weld."""
@@ -262,6 +332,8 @@ def hoop(shape, r_in: float, cam: camera.Camera | None = None, heads=()) -> trim
     i, j = np.meshgrid(np.arange(len(loops)), np.arange(n), indexing='ij')
     a, b = (i * n + j).ravel(), ((i + 1) % len(loops) * n + j).ravel()
     c, d = ((i + 1) % len(loops) * n + (j + 1) % n).ravel(), (i * n + (j + 1) % n).ravel()
+    if shoulders:
+        v = _shouldered(v, shape, r_in, cam, shoulders)
     m = trimesh.Trimesh(v, np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)]))
     if m.volume < 0:
         m.invert()
@@ -485,7 +557,7 @@ def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
             raise ValueError(f'element {name!r}: shape {shape!r} is not one of {SHAPES}')
         if not e.get('points') and shape != 'hoop':
             raise ValueError(f'element {name!r} has no points')
-        made = {k: e[k] for k in ('thick_mm', 'height_mm', 'width_px', 'z_mm', 'holes', 'back') if k in e}
+        made = {k: e[k] for k in ('thick_mm', 'height_mm', 'width_px', 'z_mm', 'holes', 'back', 'shoulders') if k in e}
         part = dict(name=name, shape=shape, points=e.get('points', []), args=made)
         if on := e.get('on'):
             if on != 'band' or shape != 'plate':
@@ -517,7 +589,8 @@ def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, he
             'def camera_of(photo):', "    return camera.Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})", '', '']
     for p in drawn:
         args = ''.join(f', {k}={v!r}' for k, v in p['args'].items())
-        made = (f"start.hoop(CAMERA['band']['shape'], {bore / 2!r}, camera_of(photo), {heads!r})" if p['shape'] == 'hoop' else
+        made = (f"start.hoop(CAMERA['band']['shape'], {bore / 2!r}, camera_of(photo), {heads!r}, {p['args'].get('shoulders')!r})"
+                if p['shape'] == 'hoop' else
                 f"start.bail(**{p['args']!r})" if p['shape'] == 'bail' else
                 f"start.oval(**{p['args']!r})" if p['shape'] == 'oval' else
                 f"start.on_band({p['points']}, camera_of(photo), **{p['args']!r})" if p.get('on') else
@@ -585,6 +658,12 @@ def unfinished(parts, scale_from: str, setting: tuple | None = None) -> list[str
               'if its back is open (ask, or a photo of the back), `back: hollow`'
               for p in parts if p['shape'] == 'dome' and not p['args'].get('holes') and p['args'].get('back') != 'hollow']
     lines += [f"- {p['name']}: back hollowed to {SHELL_MM} mm wall" for p in parts if p['args'].get('back') == 'hollow']
+    for p in parts:
+        if p['shape'] == 'hoop' and p['args'].get('shoulders'):
+            if not p['args']['shoulders'].get('across'):
+                lines.append(f"- {p['name']}: shoulder width not seen (mark `across:`, or ask): the plain band's width is kept")
+        elif p['shape'] == 'hoop':
+            lines.append(f"- {p['name']}: if the band swells into shoulders by the head, mark them (`shoulders:`)")
     if scale_from.startswith('ASSUMED'):
         lines += [f'- every size is {scale_from}: give one real dimension as `scale:` in elements.yaml']
     return lines
@@ -693,7 +772,7 @@ def start(folder) -> dict:
             heads.append((p['points'], p['args'].get('z_mm', 0.0), thick))
     if not drawn:
         raise ValueError('nothing to build: ' + '; '.join(f"{p['name']}: {p.get('read')}" for p in parts))
-    solids = {p['name']: hoop(cam.band['shape'], r_in, cam, heads) if p['shape'] == 'hoop'
+    solids = {p['name']: hoop(cam.band['shape'], r_in, cam, heads, p['args'].get('shoulders')) if p['shape'] == 'hoop'
               else on_band(p['points'], cam, **p['args']) if p.get('on')
               else oval(**p['args']) if p['shape'] == 'oval'
               else solid(p['shape'], p['points'], cam, p['plane'], **p['args']) for p in drawn}
