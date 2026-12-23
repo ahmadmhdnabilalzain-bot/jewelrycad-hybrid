@@ -213,6 +213,11 @@ def test_the_weight_the_files_state_is_checked_against_the_stl():
     assert [f for f in failing if 'weight.claim' in f], failing
 
 
+def test_a_flat_thin_sheet_is_not_called_lumpy():
+    failing = signed(m3d.Manifold.cube([12, 12, 0.2], True), checklist.Order('pendant', length_mm=12))
+    assert not [f for f in failing if 'lumpy' in f], failing
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
