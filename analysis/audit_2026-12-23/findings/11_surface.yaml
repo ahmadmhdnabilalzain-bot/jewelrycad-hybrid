@@ -164,6 +164,19 @@ findings:
       a guard on groove depth before and after the finish. Test: the 0.05 mm plate keeps 90%.
     minutes_saved: 0
     effort: M
+  - id: FIX27-FINISH-TIME
+    severity: P3
+    state: closed
+    title: Old path, finish.apply took 694 s on E1; finish.wall_thickness is 69 % of it (466 s).
+    where: engine/finish.py
+    evidence: >
+      Profile of one run; the same face count at 72903595 and no commit found that made it slower. Inside the old
+      path's limit, and the old finish path retires after the switch.
+    effect: None on the agent path, which does not call finish.apply.
+    fix: "old path: not changed."
+    minutes_saved: 0
+    effort: S
+
 earlier:
   SURFACE-12: [partly, "called for customer jobs at engine/job.py:2381-2383; no reader implements read_detail (SF-02)"]
   SURFACE-13: [fixed, "engine/fine_detail.py:309-312 measures per mode; engine/test_fine_detail.py:53-60"]
