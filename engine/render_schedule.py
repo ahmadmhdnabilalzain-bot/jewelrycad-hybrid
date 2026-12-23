@@ -2,7 +2,7 @@
 
 1. CHECK renders, before the verdict: four views at 1024 px, one of them from below. The design judge and the picture
    check read them; a few minutes on a 4-core runner.
-2. CATALOGUE renders, after the verified STL exists: the hero at 4000 px, the other views at 2048 px, and a few views of
+2. CATALOGUE renders, after the verified STL exists: the hero at 4000 px, the other views at 3000 px, and a few views of
    the metal alone. Each picture is one Shot that can be rendered on its own: a finished shot is kept (its record holds
    the digest of what was rendered and of the file), so several runners can share the list and a stopped run goes on
    where it was. A shot that fails is tried again, then reported; it never touches the STL.

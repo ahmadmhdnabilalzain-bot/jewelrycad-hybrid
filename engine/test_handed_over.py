@@ -141,7 +141,11 @@ def refused(job: Path, params: dict, work: Path, *said: str) -> None:
 
 def test_a_handed_over_folder_is_a_delivery_the_app_sells(job: Path, root: Path):
     refused(job, PARAMS, root / 'unrendered', 'catalogue renders')        # the workshop's pictures are never sold
-    H.render(job, 'recommended')
+    drawn = H.render(job, 'recommended')
+    # RJ-01: one 4000 px hero, the rest at the catalogue's size; all at 4000 did not fit the time
+    used = {f.stem: json.loads(f.read_text())['preset'] for f in (drawn / 'with_stones').glob('*.json')
+            if f.name != 'render_report.json'}
+    assert used.pop('hero') == 'final' and used and set(used.values()) == {'catalogue'}, used
     server, report = deliver(job, PARAMS, root / 'work')
     assert report['status'] == 'done', report
     result, files = report['result'], report['files']
@@ -344,7 +348,8 @@ def test_a_form_bought_for_a_design_is_booked_and_never_bought_again(root: Path)
 
 
 if __name__ == '__main__':
-    R.PRESETS['final'] = R.PRESETS['final'] | {'size': 512, 'samples': 8}
+    for name in ('final', 'catalogue'):
+        R.PRESETS[name] = R.PRESETS[name] | {'size': 512, 'samples': 8}
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         test_the_order_goes_in_as_the_customer_left_it(root)

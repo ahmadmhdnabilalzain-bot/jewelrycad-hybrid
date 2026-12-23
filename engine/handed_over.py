@@ -22,7 +22,7 @@ DOWNLOADS = ('stl', '3dm', 'pdf')
 # render.py has no necklace views; a necklace lies flat, as a bracelet does
 RENDER_KIND = {'ring': 'ring', 'bracelet': 'bracelet', 'bangle': 'bracelet', 'necklace': 'bracelet', 'pendant': 'pendant',
                'earrings': 'earring'}
-PRESET = 'final'          # every view at the hero's size: FOUNDER_INSTRUCTIONS row 53 wants 3000 px or more
+PRESET = 'final'          # what the delivery's report names: the hero's preset; the other views are 3000 px (RJ-01)
 SETS = ('with_stones', 'metal_only')
 SAME_MM, SAME_G = 0.05, 0.01
 
@@ -129,7 +129,7 @@ def render(job_dir: Path, version: str = 'recommended', by: float | None = None)
     # seats=[]: only the piece's own stones, as for the older pipeline's CAD (job.py); a search finds false seats
     def draw():
         R.render_job(trimesh.load(stl, force='mesh'), R.stones_from_manifest(manifest), out,
-                     metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind, preset=PRESET,
+                     metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind,
                      invent_stones=False, seats=[], conventional=kind == 'ring', inlays=fills)
 
     if by is None:

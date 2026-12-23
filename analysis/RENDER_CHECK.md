@@ -5,7 +5,7 @@
 | Stage | When | Pictures |
 |---|---|---|
 | check | before the verdict, only when every other check passed | 4 views at 1024 px: hero, front and top with stones, the underside of the metal |
-| catalogue | after the STL is verified | the hero at 4000 px, the other views at 2048 px, 3 views of the metal alone |
+| catalogue | after the STL is verified | the hero at 4000 px, the other views at 3000 px, 3 views of the metal alone |
 
 - Each picture is one shot with its own record: what was rendered (a digest of mesh, stones and light) and the file's
   SHA-256. A finished shot is never rendered twice; another build or a damaged file is.
