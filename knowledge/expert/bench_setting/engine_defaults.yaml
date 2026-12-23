@@ -5,6 +5,7 @@
 # Every value lists the rule ids it rests on (`rules`); designer evidence is cited as `designer`.
 # Units: mm unless stated. "x stone" = multiple of the stone's girdle diameter (or width for fancy shapes).
 # check_rules.py verifies every id listed under `rules` exists in a rules_*.csv file.
+# engine/seat_rules.py loads the prong, bezel, bead and count numbers from here: change a number here, not in code.
 
 version: 2026-10-20
 
@@ -19,15 +20,31 @@ prong_head:
   prong_diameter:
     rules: [CD-033, PR-069, PR-071, PR-072]
     designer: "CONVENTIONS §3 claw/prong row; GROUP_nonring prong row"
-    table:  # stone diameter upper bound -> prong diameter
-      - {stone_max: 1.6, value: 0.58, min: 0.55, max: 0.62}
+    table:  # stone width -> prong diameter (stone_max: up to and including; stone_below: not including)
+      # min 0.53: the smallest prong measured in a designer file (rg173 inner pins Ø0.53-0.55, B C14). The 0.55 of
+      # gold_production engine_defaults is CONVENTIONS §3's usual range, not an 18k floor enforced over this one.
+      - {stone_max: 1.6, value: 0.37, unit: x stone, min: 0.53, designer: "0.35-0.38 x stone (0.55-0.62); floor 0.53, rg173"}
       - {stone_max: 3.0, value: 0.60}
-      - {stone_max: 5.0, value: 0.70}
-      - {stone_max: 8.0, value: 0.20, unit: x stone, note: "designer 0.84 at 4 mm round, 1.07 at 5 mm princess"}
-      - {stone_max: 99, value: 0.15, unit: x stone, note: ">= 1.2 for ~2 ct (PR-069)"}
+      - {stone_below: 5.0, value: 0.70}
+      - {stone_max: 8.0, value: 0.17, unit: x stone, min: 0.85, max: 1.08, designer: "princess 0.85-1.08 (CONVENTIONS §3)"}
+      - {stone_max: 99, value: 0.13, unit: x stone, min: 1.2, rules: [PR-069],
+         designer: "r46 pear 1.5 on 11.3 wide, mermaid 1.0-1.4 on ~10: 0.10-0.14 x stone, so 0.15 is overruled"}
+    cornered: {stone_min: 5.0, value: 1.07, shapes: [princess, asscher, radiant, cushion],
+               designer: "1.07 at 5 mm princess (GROUP_nonring)"}
     waist_floor: {value: 0.50, rules: [CD-033], note: "0.45 is Stuller's absolute minimum"}
   prong_length_above_girdle:
-    rule: max(crown_height + 0.3, designer value)
+    rule: "small stones: the designer height above the seat; from small_below up: crown_height + over_crown above the girdle top"
+    small_below: 3.0
+    above_seat: {value: 0.8, min: 0.6, max: 1.0, designer: "CONVENTIONS §3 prong height above the cup/seat"}
+    over_crown: 0.3
+    # A tip modelled in its SET position (a CAD claw, a cast-in-place prong), and the lowest a caller may ask:
+    # top of the tip = girdle top + set_over_girdle + half the prong (its domed end); `small` below small_below,
+    # where the top is also held within above_seat min-max (seat_rules.prong_tip_set). Over the girdle that top is
+    # about 0.4 mm on melee, 0.86 at 6 mm (97 % of the crown) and 0.89 at 8 mm (75 %); PR-004's finished 75-85 %
+    # is what a setter trims to.
+    # Not the 0.12 of stone_types ST-E06: that is the least any retainer must reach over the girdle in a
+    # cast-in-place print. seats takes the higher of the two, so on a prong this one decides.
+    set_over_girdle: {value: 0.35, small: 0.1, rules: [PR-004]}
     designer: "tips 0.6-1.0 above the cup rim for stones <= 2 mm; rise 0.47 x stone above the upper gallery"
     rules: [PR-025, PR-046, CD-054]
     note: "left long on purpose: the setter trims to 75-85% of table height (PR-004)"
@@ -38,7 +55,11 @@ prong_head:
     tip_void: required (the stone point must touch no metal)
     rules: [PR-020, PR-049, PR-055, PR-014]
   prong_count:
-    default: "follow the photo; if unseen: 4 below 0.5 ct, 6 at 0.5 ct and above"
+    default: "follow the photo; if unseen: `count` below `six_from_ct`, 6 from it up; cornered stones 4, pears 5"
+    count: 4
+    six_from_ct: 0.5
+    cornered: 4
+    pear: 5
     pear_open_platinum_head: 5
     rules: [PR-019, PR-016, PR-073]
   gallery:
@@ -58,12 +79,15 @@ prong_head:
 bezel_tube_flush:
   seat_diameter: {value: 0.0, unit: mm over stone, melee_bezel: -0.05, rules: [PR-070], designer: "cup OD = stone; GS VS-01"}
   wall_above_girdle: {value: 0.5, unit: x crown height, min_for_melee: 0.15, rules: [BZ-001]}
+  crown_contact: {value: 0.10, unit: x crown distance girdle to table, rules: [BZ-002, BZ-003]}
+  culet_clearance: {value: 0.10, unit: mm under the culet to the metal below, rules: [BZ-024, PV-058, PV-059],
+                    note: "the rules say the culet must clear, not by how much; 0.10 is our engineering pick"}
   wall_thickness:
     rules: [BZ-007, BZ-009, BZ-017, BZ-018, BZ-010]
     designer: "5 (7) tube 0.4-0.5 -> 0.25 lip; stock tube OD 2.0 bore 1.2; R46 collet 0.8"
     table:
       - {stone_max: 5.0, base: 0.45, lip: 0.25}
-      - {stone_max: 8.0, base: interpolate 0.45 -> 0.8, lip: 0.3}
+      - {stone_max: 8.0, base: [0.45, 0.8], lip: 0.3}  # a pair: linear over the row's stone range
       - {stone_max: 99, base: 0.8, lip: 0.4}
   tube_od: {value: 0.9, unit: mm over stone, min: 0.8, max: 1.0, designer: "CONVENTIONS §3 tube/collet"}
   cabochon_inside_bezel: {value: 0.33, unit: x stone height, rules: [BZ-015], confidence: L}
@@ -105,7 +129,9 @@ pave:
     table: flush with the plate surface (melee <= 1.5)
     rules_extra: [PV-031, PV-038]
   beads:
-    diameter: {value: 0.4, unit: x stone, min_mm: 0.43, figurative_min_mm: 0.35, rules: [PV-040, PV-019, PV-024]}
+    diameter: {value: 0.5, unit: x stone, min_mm: 0.43, max_mm: 0.65, rules: [PV-040, PV-019, PV-024],
+               designer: "rg154 beads 0.5 x stone; 50/51 Ø0.60 on 1.2 stones; CONVENTIONS §3 Ø0.43-0.65",
+               figurative: {value: 0.4, min_mm: 0.35, max_mm: 0.45, designer: "CONVENTIONS §3 curved surfaces Ø0.35-0.45"}}
     proud: {value: 0.6, unit: fraction of bead height above the surface, rules: [PV-018, PV-020]}
     gap_between_beads_min: {value: 0.05, rules: [PV-017]}
     per_stone: {square: 4, hex: 6, single_row: 2 per gap, rules: [PV-045, PV-046]}

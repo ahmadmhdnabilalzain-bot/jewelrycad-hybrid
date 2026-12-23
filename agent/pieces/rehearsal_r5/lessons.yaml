@@ -1,0 +1,28 @@
+- what: carved foliage collars were built as smooth cups, then as overlapping flat blades, then as broad smooth petals, and failed every reading
+  seen: three rounds of three fresh readers, 0 of 3 each, the same main element WRONG
+  cause: no page or tool for layered relief on a turned form; the leaves were invented one construction at a time and only the readers said what they read as
+  cure: not cured in round 3; narrow layered leaves with rim and midrib are the next build
+  proof: judged 0 of 3 at round 3 (sign_off.json)
+  element: motif.leaf
+  piece: rehearsal_r5
+- what: a raised petal failed the print-detail edge bar, and more stations along it made the figure worse
+  seen: detail edge p95 0.12 to 0.16 mm against 0.10
+  cause: the coarse facets ran across the petal where its profile drops steeply, not along it
+  cure: cross-section points spaced by a sine, close at the two edges
+  proof: casting figure 0.150 to 0.097 mm
+  element: motif.leaf
+  piece: rehearsal_r5
+- what: red cubic zirconia named as ruby put natural ruby on the stone plan
+  seen: stone plan rows read Ruby (natural) on an order for zirconia
+  cause: the stone material names the species; the colour of a zirconia is written ruby_cz
+  cure: material ruby_cz
+  proof: plan rows Cubic zirconia, 4 stones
+  element: setting.bezel_tube
+  piece: rehearsal_r5
+- what: the chain clusters' rail rings cut into the rails after the wire was thickened
+  seen: assembly check, overlaps of 0.004 mm3 per strand
+  cause: end ring inner radius minus its offset from the rail was under the rail radius
+  cure: end ring outer diameter 4.2
+  proof: overlap 0.0041 to 0.0 mm3
+  element: chain.rolo
+  piece: rehearsal_r5

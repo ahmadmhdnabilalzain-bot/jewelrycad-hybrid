@@ -221,6 +221,23 @@ piece_types:
     sources: [robinsons.lariat]
     conflicts: "Y-necklace is called a lariat synonym by some sources and a clasped fixed drop by others."
 
+  necklace.station:
+    name: Station necklace
+    definition: "Stone or ornament elements spaced along a chain."
+    sources: [repo.group_nonring, repo.pieces]
+  necklace.y_drop:
+    name: Y-necklace
+    definition: "Two chain sides that meet in front with a drop hanging below; clasped, unlike a lariat."
+    photo_cues: ["a Y shape: elements hang in a line below the neck line"]
+    sources: [repo.pieces]
+
+  # ------------------------------------------------------------- brooches
+  brooch.pin:
+    name: Brooch / pin
+    definition: "An ornament fastened to clothing by a pin stem on its back that closes into a catch."
+    photo_cues: ["no shank, bail or post; an ornament seen from the front"]
+    sources: [repo.pieces]
+
   # ------------------------------------------------------------- earrings
   earring.stud:
     name: Stud
@@ -324,6 +341,7 @@ heads:
   head.shared_prong: {name: Shared-prong row, definition: "Row of stones with U-prong bars between neighbours.", sources: [repo.group_classic]}
   head.bar: {name: Bar, definition: "Straight bar carrying a row of bead-set stones.", sources: [repo.group_classic]}
   head.signet_table: {name: Signet table, definition: "Flat or domed plate for engraving/relief.", sources: [repo.group_classic]}
+  head.dome_plate: {name: Oval dome plate, definition: "Bombe or saddle oval plate over a flared gallery onto a tapered shank, pierced or carved with a motif, often a rosette centrepiece (cocktail / signet).", sources: [repo.takim6, repo.group_classic]}
   head.dome_pave: {name: Pave dome, definition: "Dome of pave tiles.", sources: [repo.group_figurative]}
   head.figurative: {name: Figurative head, definition: "Sculpted figure replaces the head.", sources: [repo.group_figurative]}
   head.none_band: {name: No head (band), definition: "Band ornament only.", sources: [repo.group_figurative]}

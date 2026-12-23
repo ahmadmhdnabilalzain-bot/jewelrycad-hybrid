@@ -1,0 +1,163 @@
+"""Self-check for cad/bracelets/line.py on the finished solids: the tennis (GLBR-0031) and bar-link (GLBR-0013)
+readings at the assumed and at ordered lengths, small and wide stones, heavy karats, links that hold and still turn.
+
+    python cad/test_bracelet_line.py          every size; the slow stone check on short bracelets of the same links
+    python cad/test_bracelet_line.py --full   cad.bracelets.verify, stones included, on every reading and length"""
+import json
+import sys
+import time
+from dataclasses import replace
+from pathlib import Path
+
+import manifold3d as m3d
+
+ENGINE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ENGINE))
+import detail_metrics  # noqa: E402
+import export  # noqa: E402
+import joints as J  # noqa: E402
+import design_spec as D  # noqa: E402
+import seats  # noqa: E402
+from cad import bracelets as K  # noqa: E402
+from cad import plan  # noqa: E402
+from cad.bracelets import check, line, seat  # noqa: E402
+
+READINGS = ENGINE.parent / "analysis" / "understanding"
+CURL_DEG = 25.0  # a closed bracelet of 15 links turns 24 deg per joint; the longest pitch here needs less
+SHORT_MM = 62.0  # a few links: every rule but the count
+
+
+def read(file: str, key: str, length: float | None = None, karat: int = 18) -> K.Design:
+    spec = json.loads((READINGS / file).read_text())["readings"][key]["spec"]
+    return K.read(D.from_dict(spec), K.Order(length_mm=length), karat)
+
+
+def tennis(shape: str, length: float, width: float, karat: int = 18) -> K.Design:
+    return K.Design("tennis", K.Order(length_mm=SHORT_MM), (K.Gem("station", shape, length, width, 30, "prong", "line"),),
+                    karat)
+
+
+def metal_failures(piece: K.Piece) -> list:
+    """Every check of cad.bracelets.failures but the stones, and every joint on its own."""
+    return (check.body_failures(piece) or check.clearance_failures(piece) + check.link_failures(piece)
+            + check.size_failures(piece))
+
+
+def checks_the_readings(full: bool):
+    for file in ("readings.json", "readings_r2.json"):
+        for key in ("glbr0013", "glbr0031"):
+            for length in (None, 165.0, 200.0):
+                t0 = time.monotonic()
+                design = read(file, key, length)
+                piece = K.build(design)
+                built = time.monotonic() - t0
+                assert abs(piece.size_mm - (length or 179.0)) < 1e-6, (key, length, piece.size_mm)
+                shapes = [s.shape for s in piece.stones]
+                cycle = [g.shape for g in design.gems]
+                assert shapes == [cycle[i % len(cycle)] for i in range(len(shapes))], shapes
+                sizes = {(g.shape, g.length, g.width) for g in design.gems}
+                assert {(s.shape, *s.dims) for s in piece.stones} == sizes, "a stone is not the size that was read"
+                pins = next(b for b in piece.bought if b["item"] == "hinge pin wire")
+                assert pins["qty"] == len(piece.parts) - 1 == len(piece.stones) - 1, pins
+                if full:
+                    K.verify(piece, design)
+                assert metal_failures(piece) == [], metal_failures(piece)
+                print(f"  {file} {key} {piece.size_mm:.0f} mm: {len(piece.parts)} links, built in {built:.1f} s, "
+                      f"checked in {time.monotonic() - t0 - built:.0f} s", flush=True)
+
+
+def seats_every_stone():
+    """The whole of verify, stones included, on short bracelets of the same links."""
+    designs = [tennis("round", 2.5, 2.5), tennis("round", 3, 3), tennis("princess", 5, 5), tennis("oval", 5, 4),
+               tennis("round", 4, 4, 22), tennis("emerald", 5, 3.75, 14),
+               replace(read("readings.json", "glbr0013"), order=K.Order(length_mm=SHORT_MM + 10))]
+    for design in designs:
+        piece = K.build(design)
+        report = K.verify(piece, design)
+        assert check.link_failures(piece) == [], check.link_failures(piece)
+        for stone in piece.stones:
+            inside = (seat.gem_solid(stone) ^ piece.metal()).volume()
+            assert inside < 1e-3, f"{stone.name} at x = {stone.position[0]:.1f}: {inside:.4f} mm3 inside metal"
+        print(f"  {design.kind} {design.karat}k {design.gems[0].shape} {design.gems[0].length}: {report}", flush=True)
+
+
+def links_curl():
+    """Each link turns CURL_DEG round its hinge, towards the wrist, without touching its neighbour."""
+    for design in (tennis("princess", 5, 5), tennis("round", 2.5, 2.5), read("readings.json", "glbr0013", 80.0)):
+        piece = K.build(design)
+        for i in range(len(piece.parts) - 1):
+            a, b, pin = piece.parts[i][1], piece.parts[i + 1][1], piece.solid(f"pin_{i:02d}")
+            bb = pin.bounding_box()
+            axis = ((bb[0] + bb[3]) / 2, 0, (bb[2] + bb[5]) / 2)
+            for deg in range(0, int(CURL_DEG) + 1, 5):
+                turned = b.transform(J.rotation_about(axis, (0, 1, 0), deg))
+                hit = J.check.overlap(a + pin, turned)
+                assert hit < 1e-4, f"{design.kind} joint {i}: {hit:.4f} mm3 collide at {deg} deg"
+
+
+def prints_fine():
+    """The delivery gates on the mesh the job delivers: claws and seats as fine as the printer resolves (GLBR-0031 read
+    detail edge 0.167 mm and turn 14.5 deg, GLBR-0013 0.14 and 18), and an STL with no face of no area and no pinch."""
+    for name, design in (("tennis", read("readings.json", "glbr0031", SHORT_MM)),
+                         ("line", read("readings_r2.json", "glbr0013", 200.0))):
+        piece = K.build(design)
+        solid = m3d.Manifold.batch_boolean([m for _, m in piece.parts], m3d.OpType.Add)
+        mesh = seats.manifold_to_trimesh(solid.refine_to_length(plan.MAX_EDGE_MM))
+        grade = detail_metrics.printer_ready(detail_metrics.measure(mesh))
+        assert grade["pass"], (name, grade["fails"])
+        _, rep = export.clean_for_stl(mesh, bodies=len(piece.parts))
+        bad = export.stl_ok(rep["topology"], export.STL_INTEGRITY | {"bodies": len(piece.parts)})
+        assert bad == [] and rep["rods"] == 0, (name, bad, f"{rep['rods']} pinches sealed")
+        print(f"  {name}: printer ready, {rep['topology']['faces']} faces", flush=True)
+
+
+def loose_joints(piece: K.Piece, pins: dict) -> list:
+    """check.link_failures of the piece with these pins: {name: solid}."""
+    hardware = [*((n, pins[n]) for n, _ in piece.hardware if n in pins),
+                *((n, m) for n, m in piece.hardware if not n.startswith("pin"))]
+    links = [(a, b) for a, b in piece.links if not b.startswith("pin") or b in pins]
+    return check.link_failures(replace(piece, hardware=hardware, links=links))
+
+
+def needs_its_joint():
+    """SURFACE-01: neighbours hold by their hinge alone; without the pin, or with one that has no heads, they fail."""
+    piece = K.build(tennis("princess", 5, 5))
+    joints = len(piece.parts) - 1
+    pins = {n: m for n, m in piece.hardware if n.startswith("pin")}
+    assert loose_joints(piece, pins) == [], loose_joints(piece, pins)
+    bad = loose_joints(piece, {})
+    assert len(bad) == joints and all(b.startswith("holds: link_") for b in bad), bad
+    d = line.link_joint(18).dims["pin"]
+    rods = {}
+    for name, m in pins.items():
+        bb = m.bounding_box()
+        rod = J.base.cylinder_x(bb[1], bb[4], d / 2).rotate([0, 0, 90])
+        rods[name] = rod.translate([(bb[0] + bb[3]) / 2, 0, (bb[2] + bb[5]) / 2])
+    bad = loose_joints(piece, rods)
+    assert sum(b.startswith("holds: pin_") for b in bad) == joints, f"pins with no heads were accepted: {bad}"
+
+
+def refuses_what_it_cannot_build():
+    good = tennis("round", 4, 4)
+    for design, word in ((replace(good, gems=()), "at least one stone"), (replace(good, kind="curb"), "curb"),
+                         (replace(good, order=K.Order(length_mm=24.0)), "at least 2")):
+        try:
+            line.build(design)
+        except K.BraceletError as e:
+            assert word in str(e), e
+        else:
+            raise AssertionError(f"built a bracelet that cannot be made: {word}")
+
+
+def main():
+    refuses_what_it_cannot_build()
+    needs_its_joint()
+    links_curl()
+    prints_fine()
+    checks_the_readings("--full" in sys.argv)
+    seats_every_stone()
+    print("test_bracelet_line: OK")
+
+
+if __name__ == "__main__":
+    main()

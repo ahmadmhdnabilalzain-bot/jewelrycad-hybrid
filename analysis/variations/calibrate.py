@@ -25,7 +25,7 @@ Outputs:
 
 Stages (run from engine/):  python ../analysis/variations/calibrate.py <stage> [--zip training_originals.zip]
   plan      write plans.json
-  generate  needs TRIPO_API_KEY (Ubicloud workflow .github/workflows/variations.yml): concept images
+  generate  needs TRIPO_API_KEY (workflow .github/workflows/variations.yml): concept images
   grids     image grids
   report    verdicts from judgments.json → results.json, printed as a table
 """
@@ -36,6 +36,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import sys
 import time
 import zipfile
@@ -120,21 +121,14 @@ def stage_generate(a):
             budget.save()
             print("region", client.base, "balance", bal.get("balance"))
         work = os.path.join(a.work, k)
-        # task metadata lives in the repo so a paid task is resumed, never paid twice
-        for v in p.variations:
-            tj = os.path.join(d, f"{v.id}.task.json")
-            if os.path.exists(tj):
-                os.makedirs(work, exist_ok=True)
-                with open(tj) as f, open(os.path.join(work, f"{v.id}.task.json"), "w") as g:
-                    g.write(f.read())
-        recs = V.generate_concept_images(p, src_png, work, client, budget, a.model, only=todo)
+        # paid records live in the repo so a paid task is resumed, never paid twice (one candidate: <id> is <id>.c1)
+        stems = [(vid, f"{vid}.c1") for vid in todo]
+        seed_paid(d, work, stems)
+        try:
+            recs = V.generate_concept_images(p, src_png, work, client, budget, a.model, only=todo)
+        finally:
+            keep_paid(d, work, stems)
         for r in recs:
-            tj, keep = os.path.join(work, f"{r['id']}.task.json"), os.path.join(d, f"{r['id']}.task.json")
-            if os.path.exists(tj):
-                with open(tj) as f, open(keep, "w") as g:
-                    g.write(f.read())
-            elif os.path.exists(keep):  # the task failed and was booked: a rerun starts a fresh one
-                os.remove(keep)
             if r.get("image") and os.path.exists(r["image"]):
                 save_jpg(Image.open(r["image"]).convert("RGB"), os.path.join(d, f"{r['id']}.jpg"))
             print(k, r["id"], r["attribute"], r["method"], r["status"], "credits", r.get("credits"))
@@ -287,6 +281,36 @@ def source_image2(k, zf, bench):
     return source_image(k, zf)
 
 
+PAID_RECORDS = (".task.json", ".started.json")  # tools/tripo_generate.py paid_task: known task | no clear answer
+
+
+def seed_paid(kept, work, stems):
+    """Put a paid request's record from the repo into the work folder, unless the work folder knows more."""
+    os.makedirs(work, exist_ok=True)
+    for a, b in stems:
+        if not any(os.path.exists(os.path.join(work, b + x)) for x in PAID_RECORDS):
+            for x in PAID_RECORDS:
+                if os.path.exists(os.path.join(kept, a + x)):
+                    shutil.copyfile(os.path.join(kept, a + x), os.path.join(work, b + x))
+
+
+def keep_paid(kept, work, stems):
+    """The repo's records say what the work folder's say: a failed task's is gone (a rerun starts a fresh one)."""
+    for a, b in stems:
+        for x in PAID_RECORDS:
+            src, dst = os.path.join(work, b + x), os.path.join(kept, a + x)
+            if os.path.exists(src):
+                shutil.copyfile(src, dst)
+            elif os.path.exists(dst):
+                os.remove(dst)
+
+
+def paid_candidates(*folders):
+    """The (<id>.c<k>, <id>.c<k>) pairs that have a record in one of the folders."""
+    names = {f[:-len(x)] for d in folders if os.path.isdir(d) for f in os.listdir(d) for x in PAID_RECORDS if f.endswith(x)}
+    return [(n, n) for n in sorted(names) if n.rpartition(".c")[2].isdigit()]
+
+
 def stage_probe2(a):
     client = V.TripoImageClient()
     bal = client.connect()
@@ -316,10 +340,7 @@ def stage_generate2(a):
         if not os.path.exists(os.path.join(d, "src.jpg")):
             save_jpg(src, os.path.join(d, "src.jpg"))
         # seed the work dir with every candidate and paid task already on the branch (never paid twice)
-        for f in os.listdir(d):
-            if f.endswith(".task.json"):
-                with open(os.path.join(d, f)) as fi, open(os.path.join(work, f), "w") as fo:
-                    fo.write(fi.read())
+        seed_paid(d, work, paid_candidates(d))
         for vid in sorted({f.split(".")[0] for f in os.listdir(d) if f.startswith(("v", "x_"))}):
             for c in range(1, MAX_CANDIDATES + 2):
                 rp = repo_cand(k, vid, c)
@@ -327,7 +348,10 @@ def stage_generate2(a):
                     Image.open(rp).convert("RGB").save(os.path.join(work, f"{vid}.c{c}.png"))
         job = {"spec": load_spec(k)["spec"], "photo": src_png, "out_dir": work, "n": N, "model": a.model,
                "max_candidates": MAX_CANDIDATES}
-        res = V.run_job(job, client, budget, judge=judge)
+        try:
+            res = V.run_job(job, client, budget, judge=judge)
+        finally:
+            keep_paid(d, work, paid_candidates(d, work))
         for v in res["variations"]:
             for c in v["candidates"]:
                 if os.path.exists(c["image"]):
@@ -335,10 +359,6 @@ def stage_generate2(a):
                     if not os.path.exists(rp):
                         save_jpg(Image.open(c["image"]).convert("RGB"), rp)
                     c["image"] = os.path.relpath(rp, HERE)
-                tj = os.path.join(work, f"{v['id']}.c{c['k']}.task.json")
-                if os.path.exists(tj):
-                    with open(tj) as fi, open(os.path.join(d, os.path.basename(tj)), "w") as fo:
-                        fo.write(fi.read())
             v["image"] = os.path.relpath(repo_cand(k, v["id"], next(
                 c["k"] for c in v["candidates"] if (c.get("verdict") or {}).get("passed"))), HERE) \
                 if v["image_status"] == "ok" else None
@@ -376,10 +396,8 @@ def stage_image3d2(a):
             if v["route"] != "sculpt_3d":
                 continue
             hid = f"{k}_{v['id']}"
-            tj = os.path.join(IMG, k, f"{v['id']}.3d.task.json")
-            if os.path.exists(tj):  # resume a paid task, never pay twice
-                with open(tj) as fi, open(os.path.join(out, f"{hid}.task.json"), "w") as fo:
-                    fo.write(fi.read())
+            stems = [(f"{v['id']}.3d", hid)]
+            seed_paid(os.path.join(IMG, k), out, stems)  # resume a paid task, never pay twice
             png = T.preprocess_photo(hid, Path(os.path.join(HERE, v["image"])), Path(out))
 
             def before_paid(step, hid=hid):
@@ -389,12 +407,12 @@ def stage_image3d2(a):
             except V.BudgetExceeded as e:
                 print(hid, "budget:", e)
                 continue
+            finally:
+                keep_paid(os.path.join(IMG, k), out, stems)
             if d is not None:  # paid now (None = cache hit)
                 budget.record(task_id=d.get("task_id"), key=f"{k}/{v['id']}.3d", model="v3.1-20260211 image-to-model",
                               credits=float(d.get("credits_consumed") or TRIPO_3D_CREDITS),
                               measured=d.get("credits_consumed") is not None)
-            with open(os.path.join(out, f"{hid}.task.json")) as fi, open(tj, "w") as fo:
-                fo.write(fi.read())
             print(hid, "glb", os.path.exists(os.path.join(out, f"{hid}.glb")))
     print(f"round 2 spent {budget.spent} / {CAP2}")
 

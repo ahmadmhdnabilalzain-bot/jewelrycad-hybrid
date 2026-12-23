@@ -26,18 +26,23 @@ designer STL and a 2 M-face Tripo mesh are measured the same way). All lengths a
 
 `score(mesh, ring, symmetric)` runs all four and `grade(metrics)` compares them with `HOUSE`, the house-level
 bounds calibrated on the designer STLs of training-data-v1 (`analysis/FINISH_RESULTS.md` §2: every designer file
-inside, every raw Tripo GLB outside). `grade` returns {metric: pass|fail|n/a} and `house_level` (no fail).
+inside, every raw Tripo GLB outside). `grade` returns {metric: pass|fail|n/a} and `house_level` (no fail; None: nothing measured).
 
     m = finish_surface.score(mesh, ring=True, symmetric=True)
     finish_surface.grade(m)["house_level"]
 """
 from __future__ import annotations
 
+import os
+from concurrent.futures import ThreadPoolExecutor
+
 import numpy as np
 import trimesh
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
+
+import surface_kernels
 
 FEATURE_DEG = 30.0      # a neighbourhood whose normals spread more than this is a feature, not plain metal
 MAX_SAMPLES = 3_000_000
@@ -100,21 +105,7 @@ def quadric_fit(q, qn, P, N, idx, ok, robust: int = 0, same_side: float = 0.3):
     part of this surface). robust > 0: Tukey re-weighting passes, so a bead does not pull its own base.
     Returns (coefficients (n, 6), residuals (n, k), weights (n, k), frame u, v)."""
     u, v = _frame(qn)
-    D = P[idx] - q[:, None, :]
-    x, y = np.einsum("nkj,nj->nk", D, u), np.einsum("nkj,nj->nk", D, v)
-    h = np.einsum("nkj,nj->nk", D, qn)
-    w = (ok & (np.einsum("nkj,nj->nk", N[idx], qn) > same_side)).astype(float)
-    A = np.stack([np.ones_like(x), x, y, x * x, x * y, y * y], -1)
-    for it in range(robust + 1):
-        AtA = np.einsum("nki,nk,nkj->nij", A, w, A) + 1e-9 * np.eye(6)
-        Atb = np.einsum("nki,nk,nk->ni", A, w, h)
-        coef = np.linalg.solve(AtA, Atb[..., None])[..., 0]
-        res = h - np.einsum("nki,ni->nk", A, coef)
-        if it < robust:
-            s = 1.4826 * np.median(np.abs(np.where(w > 0, res, np.nan)), axis=1, keepdims=True)
-            s = np.nan_to_num(s, nan=1.0) + 1e-6
-            c = 4.685 * s
-            w = (w > 0) * np.clip(1 - (res / c) ** 2, 0, None) ** 2
+    coef, res, w = surface_kernels.fit(q, qn, u, v, P, N, idx, ok, robust, same_side)
     return coef, res, w, u, v
 
 
@@ -122,14 +113,24 @@ def _chunks(n, size=4000):
     return [slice(a, min(n, a + size)) for a in range(0, n, size)]
 
 
+def _each(work, chunks):
+    """work(chunk) for every chunk, on all cores: the kernels and the tree let go of the GIL, and each chunk writes its
+    own rows, so the numbers do not depend on the number of threads (FINISH_THREADS, as in finish)."""
+    threads = int(os.environ.get("FINISH_THREADS", "0")) or os.cpu_count() or 1
+    if threads < 2 or len(chunks) < 2:
+        for c in chunks:
+            work(c)
+        return
+    with ThreadPoolExecutor(min(threads, len(chunks))) as pool:
+        list(pool.map(work, chunks))
+
+
 # --- 1. curvature noise on plain metal --------------------------------------------------------------------------
 
 def _spread(qn, N, idx, ok):
     """Largest angle (deg) between each query normal and its same-surface neighbours (dot > -0.5: not the far
     skin of a thin wall)."""
-    dots = np.einsum("nkj,nj->nk", np.take(N, idx, axis=0), qn)   # np.take: the same rows, 2.5x faster (#312)
-    dots = np.where(ok & (dots > -0.5), dots, 1.0)
-    return np.degrees(np.arccos(np.clip(dots.min(1), -1, 1)))
+    return np.degrees(np.arccos(np.clip(surface_kernels.least_dot(qn, N, idx, ok), -1, 1)))
 
 
 NOISE_R = 0.12        # graded: a designer export's facets (0.2–1 mm) barely register; the AI wobble (0.1–0.3 mm) does
@@ -154,7 +155,8 @@ def _noise(mesh, radius, seed, plain_r=PLAIN_R):
     rms, spread, kmax = np.empty(len(qi)), np.empty(len(qi)), np.empty(len(qi))
     Pc, Nc, _ = samples(mesh, plain_r / 6.5, seed + 3)
     tc = cKDTree(Pc)
-    for c in _chunks(len(qi)):
+
+    def at(c):
         q, qn = P[qi[c]], N[qi[c]]
         _, idx, ok = _neighbours(tree, q, 128, radius)
         coef, res, w, _, _ = quadric_fit(q, qn, P, N, idx, ok)
@@ -164,6 +166,7 @@ def _noise(mesh, radius, seed, plain_r=PLAIN_R):
         # principal curvatures of the fit: 2 x eigenvalues of [[d, e/2], [e/2, f]]
         d_, e_, f_ = coef[:, 3], coef[:, 4] / 2, coef[:, 5]
         kmax[c] = 2 * (np.abs(d_ + f_) / 2 + np.sqrt(((d_ - f_) / 2) ** 2 + e_ ** 2))
+    _each(at, _chunks(len(qi)))
     # plain metal is gently curved: a quadric cannot follow a 0.13 mm wire within 0.12 mm (≈ 1 µm of pure fit error)
     plain = (spread <= FEATURE_DEG) & (kmax <= 1 / (2 * radius))
     vals = rms[plain] * 1000
@@ -248,17 +251,16 @@ def heights(mesh_or_pts, base_r: float, spacing: float, seed: int = 0, query=Non
     tree = cKDTree(B)
     h = np.empty(len(P))
     bn = np.empty_like(N)
-    for c in _chunks(len(P), 3000):
-        q, qn = P[c], N[c]
+
+    def at(c):
+        q = P[c]
         _, idx, ok = _neighbours(tree, q, 160, base_r)
-        nb = BN[idx] * (ok & (np.einsum("nkj,nj->nk", BN[idx], qn) > 0.0))[..., None]
-        fn = nb.sum(1) + 1e-9 * qn   # the base's own normal: a bead flank's tilted normal would skew the height
-        fn /= np.linalg.norm(fn, axis=1, keepdims=True)
-        coef, _, w, u, v = quadric_fit(q, fn, B, BN, idx, ok, robust=2)
-        qn = fn
+        qn = surface_kernels.mean_normal(N[c], BN, idx, ok)   # the base's own: a bead flank's would skew the height
+        coef, _, _, u, v = quadric_fit(q, qn, B, BN, idx, ok, robust=2)
         h[c] = -coef[:, 0]   # the query point sits at height 0 in its own frame: the base is at coef[0]
         g = qn - coef[:, 1:2] * u - coef[:, 2:3] * v  # base surface normal at the query (gradient of h)
         bn[c] = g / np.linalg.norm(g, axis=1, keepdims=True)
+    _each(at, _chunks(len(P), 3000))
     return P, N, h, s, bn
 
 
@@ -436,5 +438,6 @@ def flat(m: dict) -> dict:
 def grade(m: dict, house: dict = HOUSE) -> dict:
     f = flat(m)
     g = {k: ("n/a" if v is None else ("pass" if v <= house[k] else "fail")) for k, v in f.items()}
-    g["house_level"] = all(v != "fail" for v in g.values())
+    graded = [v for v in g.values() if v != "n/a"]
+    g["house_level"] = all(v == "pass" for v in graded) if graded else None  # None: nothing could be measured
     return g

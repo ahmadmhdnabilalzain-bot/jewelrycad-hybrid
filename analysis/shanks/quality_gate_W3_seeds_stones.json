@@ -1,0 +1,132 @@
+{
+ "0": {
+  "verdict": "escalate",
+  "castability": "warn",
+  "checks": {
+   "stones": true,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": false,
+   "provenance": true
+  },
+  "rejects": [
+   {
+    "check": "detail",
+    "what": "less detail: turn p95 7.59 deg > 5.0 (coarsest 2 mm cell: chord 3.4 um)",
+    "where": [
+     -3.38,
+     -4.22,
+     14.04
+    ],
+    "value": 7.59,
+    "bar": 5.0,
+    "unit": ""
+   }
+  ]
+ },
+ "1": {
+  "verdict": "escalate",
+  "castability": "warn",
+  "checks": {
+   "stones": true,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": false,
+   "provenance": true
+  },
+  "rejects": [
+   {
+    "check": "detail",
+    "what": "less detail: turn p95 7.59 deg > 5.0 (coarsest 2 mm cell: chord 3.4 um)",
+    "where": [
+     -3.38,
+     -4.22,
+     14.04
+    ],
+    "value": 7.59,
+    "bar": 5.0,
+    "unit": ""
+   }
+  ]
+ },
+ "2": {
+  "verdict": "escalate",
+  "castability": "warn",
+  "checks": {
+   "stones": true,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": false,
+   "provenance": true
+  },
+  "rejects": [
+   {
+    "check": "detail",
+    "what": "less detail: turn p95 7.59 deg > 5.0 (coarsest 2 mm cell: chord 3.4 um)",
+    "where": [
+     -3.38,
+     -4.22,
+     14.04
+    ],
+    "value": 7.59,
+    "bar": 5.0,
+    "unit": ""
+   }
+  ]
+ },
+ "3": {
+  "verdict": "escalate",
+  "castability": "warn",
+  "checks": {
+   "stones": true,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": false,
+   "provenance": true
+  },
+  "rejects": [
+   {
+    "check": "detail",
+    "what": "less detail: turn p95 7.59 deg > 5.0 (coarsest 2 mm cell: chord 3.4 um)",
+    "where": [
+     -3.38,
+     -4.22,
+     14.04
+    ],
+    "value": 7.59,
+    "bar": 5.0,
+    "unit": ""
+   }
+  ]
+ },
+ "4": {
+  "verdict": "escalate",
+  "castability": "warn",
+  "checks": {
+   "stones": true,
+   "gauges": true,
+   "surface": true,
+   "edges": true,
+   "detail": false,
+   "provenance": true
+  },
+  "rejects": [
+   {
+    "check": "detail",
+    "what": "less detail: turn p95 7.59 deg > 5.0 (coarsest 2 mm cell: chord 3.4 um)",
+    "where": [
+     -3.38,
+     -4.22,
+     14.04
+    ],
+    "value": 7.59,
+    "bar": 5.0,
+    "unit": ""
+   }
+  ]
+ }
+}

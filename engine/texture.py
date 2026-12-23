@@ -15,15 +15,18 @@ module does the same, on the surface that is delivered (the AI's sculpt or #194'
 2. **Clean base.** The region's old AI skin is smoothed away first (masked Taubin, each vertex moves at most
    CLEAN_CAP), so the new texture is regenerated, never laid over Tripo's noise.
 3. **Chart.** Each vertex gets 2-D coordinates in mm on the surface: around a ring or bangle (s = θ·R, t = along
-   the axis), or on a plane. Every pattern's pitch is rounded so the band closes seamlessly.
+   the axis), or on any other piece the face plane (s = x, t = y; front +Z, the findings.py frame). Every pattern's pitch is rounded so the band closes seamlessly.
 4. **Field.** An exact height field h(s, t) ≤ 0 (mm into the metal): hammered (overlapping spherical dimples on a
    jittered hex lattice, crisp ridges where they meet), florentine (two crossed sets of V graver lines), rigato
    (one set, Buccellati), bark (ridged anisotropic noise: vertical cracks), diamond-cut (pyramidal facets, flat
    planes, crisp ridges), scale (overlapping fish scales, each rim a step), fur (staggered short chasing strokes),
-   and grooves along any polyline (V for a graver cut, flat-bottomed for an enamel channel), with a scroll /
-   acanthus generator for bands. Satin, brushed and sandblast are 1.5–5 µm: below what a printer resolves and
-   removed by any finish; they are a FINISH (spec-sheet note + a per-face finish map for the renders), never
-   geometry, exactly as designers deliver them (techniques.yaml build: post_cast).
+   brushed (fine parallel grooves round the band), and grooves along any polyline (V for a graver cut, flat-bottomed
+   for an enamel channel), with a scroll / acanthus generator for bands. Milgrain is a row of beads (union, not a
+   cut) along a band's edges or a face's rim. Every modelled cut is at least SURVIVE_MIN deep, so a
+   polish leaves it. Satin and sandblast are 1.5–5 µm: below what a printer resolves and removed by any finish; they
+   are a FINISH (spec-sheet note + a per-face finish map for the renders), never geometry, exactly as designers
+   deliver them (techniques.yaml texture.satin_brushed build: post_cast). A design that asks for "brushed" (metal
+   finish or reading) asks for visible lines: those are cut as real grooves.
 5. **Castable.** Gauges from techniques.yaml and the building-block ledger: grooves 0.25–0.5 wide (the designers'
    0.25 stroke floor), 0.15–0.5 deep, depth ≤ aspect 1.0 × width, ≥ 0.35 metal between strokes, texture
    0.10–0.30 deep; each vertex's cut is capped so ≥ MIN_WALL of metal stays behind it (finish.wall_thickness), and
@@ -43,6 +46,7 @@ All lengths are mm.
 from __future__ import annotations
 
 import math
+import re
 import time
 
 import numpy as np
@@ -50,12 +54,8 @@ import trimesh
 from scipy import sparse
 from scipy.spatial import cKDTree
 
-try:  # engine/ on sys.path (CI runs tests from engine/) or the package layout
-    import finish as Fi
-    import surface_detail as SD
-except ImportError:  # pragma: no cover
-    from . import finish as Fi
-    from . import surface_detail as SD
+import finish as Fi
+import surface_detail as SD
 
 # --- Rules -----------------------------------------------------------------------------------------------------
 
@@ -66,6 +66,9 @@ ASPECT_MAX = SD.RULES["aspect_max"]          # 1.0: a cut no deeper than it is w
 DEPTH_MIN = SD.RULES["depth_min"]            # 0.15: the shallowest engraving that stays legible after polishing
 DEPTH_MAX = 0.50                             # engraving.relief_cast cad_default / Rg112 measured
 TEXTURE_MIN = SD.RULES["texture_model_min_depth"]  # 0.10: a shallower texture is a finish, not geometry
+# a polish takes up to polishing_loss off the surface (techniques.yaml, the casting limits): a cut texture keeps a
+# visible remainder under that, so this is the shallowest one that is modelled
+SURVIVE_MIN = max(SD._CAST["web_reference_limits"]["polishing_loss"]) + 0.05
 MIN_WALL = 0.8        # metal left behind any cut (web_reference_limits wall 0.8); a ring shank keeps 1.0
 RAISE_SHARE = 0.30    # a layer whose cut the wall would cap on more than this share of its area is raised instead
 WIRE_MIN = 0.6        # a non-ring piece's wire / wall behind a cut: the designers' outline gauge (lattice 0.62)
@@ -73,23 +76,25 @@ SHANK_MIN = float(SD._CAST["engine_floors"]["shank_thickness"])
 CLEAN_CAP = 0.10      # how far the base clean may move a vertex: after #197's polish only fine noise is left (0.3 bulged N8)
 FADE_MM = 0.06        # the texture's border: crisp, one or two mesh edges wide
 BORE_CLEAR = 0.25     # never touch the bore, or anything within this of it
+FRONT_MIN = 0.5       # a flat piece's textures must cover this share of its visible front (SURFACE-16)
 
 # hammered: techniques.yaml texture.hammered cad_default dimple_d 1.5–4, depth 0.05–0.15. A modelled dimple is at
 # least TEXTURE_MIN deep (shallower is a hand-hammering note).
 _HAM = _TECH["texture.hammered"]["cad_default"]
 _SCALE = _TECH["texture.scale"]["designer_measured"]
 _FLOR = _TECH["texture.florentine"]["dims"]
+_MILG = SD.RULES["milgrain"]
 
 # Every modelled texture with its defaults (mm) and where they come from.
 TEXTURES = {
-    "hammered": {"pitch": 2.5, "depth": max(TEXTURE_MIN, float(max(_HAM["depth"]))),
+    "hammered": {"pitch": 2.5, "depth": max(SURVIVE_MIN, float(max(_HAM["depth"]))),
                  "source": "techniques.yaml texture.hammered: dimple 1.5–4, depth 0.05–0.15"},
     # Buccellati florentine / rigato: graver lines cast in at the stroke floor (0.25), webs ≥ 0.35 → pitch 0.6;
     # the house re-cuts them by hand after casting (post_cast), so the cast lines are the guide, at full gauge.
-    "florentine": {"pitch": 0.60, "width": STROKE_MIN, "depth": 0.12, "angle_deg": 45.0,
+    "florentine": {"pitch": 0.60, "width": STROKE_MIN, "depth": 0.20, "angle_deg": 45.0,
                    "cross_deg": float(max(_FLOR["cross_angle_deg"])),
                    "source": "techniques.yaml texture.florentine (crossed 45–90°); stroke 0.25 / web 0.35 floors"},
-    "rigato": {"pitch": 0.60, "width": STROKE_MIN, "depth": 0.12, "angle_deg": 60.0,
+    "rigato": {"pitch": 0.60, "width": STROKE_MIN, "depth": 0.20, "angle_deg": 60.0,
                "source": "Buccellati rigato: one set of parallel graver lines; stroke 0.25 / web 0.35 floors"},
     "bark": {"pitch": 1.6, "width": 0.30, "depth": 0.25, "stretch": 4.0,
              "source": "texture class depth 0.10–0.30 (building_blocks texture.surface); crack ≥ 0.25 wide"},
@@ -97,13 +102,18 @@ TEXTURES = {
                     "source": "knurled bright-cut facets; facet ≥ 4 × depth so each plane reads (texture 0.10–0.30)"},
     "scale": {"pitch": float(np.mean(_SCALE["pitch"])), "depth": 0.30,
               "source": "techniques.yaml texture.scale (designer: pitch 2–3, proud 0.37, skin 0.3)"},
+    # brushed as a design asks for it: directional lines a polish cannot remove, so cast at the stroke / web floors
+    "brushed": {"pitch": STROKE_MIN + WEB_MIN, "width": STROKE_MIN, "depth": 0.20, "angle_deg": 0.0,
+                "source": "directional lines of texture.satin_brushed, cut at the castable stroke 0.25 / web 0.35, "
+                          "depth in the texture class 0.10–0.30 (the µm scratches of the finish do not survive)"},
+    "milgrain": {"bead_d": float(_MILG["bead_d"]),
+                 "source": "techniques.yaml milgrain: bead 0.5, pitch 1.0 × bead, overlap 0.05, ridge 0.5 × bead"},
     "fur": {"pitch": 0.60, "width": 0.30, "depth": 0.20, "length": 1.6, "angle_deg": 90.0,
             "source": "chased fur 0.15–0.3 deep (bench CB04 reading); stroke 0.25 / web 0.35 floors"},
 }
-# 1.5–5 µm finishes: never geometry (a printer resolves ~25 µm; polishing removes 0.10–0.15). A finish map + note.
+# 1.5–5 µm finishes: never geometry (a printer resolves ~25 µm; a polish removes them). A finish map + note.
 FINISHES = {
     "satin": "satin (fine brushed, 3–5 µm): finish after casting; polished edges",
-    "brushed": "brushed (directional 1.5–4 µm lines): finish after casting; polished edges",
     "sandblast": "sandblast / glass-bead matte: finish after casting; mask the polished areas",
     "high_polish": "high polish",
     # chasing on a sculpted figure, or a field the reading cannot bound away from the stones: the master chases it by
@@ -113,8 +123,10 @@ FINISHES = {
     "hand_scale": "scales: chased by hand on the cast body (pitch 2–3 mm)",
     "hand_hammered": "hammered: by hand on the cast body, the stones and their plates masked",
     "hand_bark": "bark: chased by hand on the cast surface",
+    "hand_brushed": "brushed: brushed by hand on the cast figure",
+    "hand_milgrain": "milgrain: rolled by hand with the wheel after casting",
 }
-HAND = {"fur", "scale", "hammered", "bark"}   # textures a master chases by hand on a sculpt (see FINISHES hand_*)
+HAND = {"fur", "scale", "hammered", "bark", "brushed", "milgrain"}   # textures a master chases by hand on a sculpt (see FINISHES hand_*)
 GROOVE = {"width": 0.30, "depth": 0.25, "profile": "v",
           "source": "building_blocks engraving.groove: depth 0.15–0.50, width 0.25–0.5, aspect ≤ 1, web ≥ 0.35"}
 CHANNEL = {"width": 0.40, "depth": 0.40, "profile": "flat",
@@ -154,6 +166,17 @@ def refine(mesh: trimesh.Trimesh, face_mask: np.ndarray, max_edge: float, max_fa
 LOCAL_REFINE_FACES = 100_000   # above this a mesh is the AI's (even, well-shaped triangles): refined locally
 
 
+def _edges(F: np.ndarray, n: int):
+    """The unique edges (E, 2), low vertex first and sorted, and each face's three edge numbers (F, 3). One int64 key
+    per edge: np.unique over rows cost about 1 GB more on a 4 M face dome."""
+    a = F.ravel()
+    b = F[:, [1, 2, 0]].ravel()
+    key = np.minimum(a, b) * n + np.maximum(a, b)
+    del a, b
+    uniq, inv = np.unique(key, return_inverse=True)
+    return np.stack(np.divmod(uniq, n), 1), inv.reshape(-1, 3)
+
+
 def bisect_local(mesh: trimesh.Trimesh, face_mask: np.ndarray, max_edge: float, max_faces: int = 6_000_000,
                  rounds: int = 12):
     """Longest-edge bisection of the faces in `face_mask` until their edges are ≤ `max_edge`, conforming (a face
@@ -163,9 +186,7 @@ def bisect_local(mesh: trimesh.Trimesh, face_mask: np.ndarray, max_edge: float, 
     F = np.asarray(mesh.faces, np.int64).copy()
     fm = np.asarray(face_mask, bool).copy()
     for _ in range(rounds):
-        E = np.sort(np.stack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], 1), axis=2)
-        uniq, inv = np.unique(E.reshape(-1, 2), axis=0, return_inverse=True)
-        inv = inv.reshape(-1, 3)
+        uniq, inv = _edges(F, len(V))
         length = np.linalg.norm(V[uniq[:, 0]] - V[uniq[:, 1]], axis=1)
         lf = inv[np.arange(len(F)), np.argmax(length[inv], 1)]
         mark = np.zeros(len(uniq), bool)
@@ -326,19 +347,14 @@ class BandChart:
         return np.stack([th * self.radius, d @ self.axis], 1)
 
 
-class PlaneChart:
-    """A plane through the region (PCA): (s, t) in mm on it. No period."""
-
-    def __init__(self, P):
-        P = np.asarray(P, float)
-        self.centre = P.mean(0)
-        _, _, vt = np.linalg.svd(P - self.centre, full_matrices=False)
-        self.e1, self.e2, self.normal = vt
-        self.period = None
+class FrontChart:
+    """The face of a flat piece (pendant, earring, necklace element) seen from +Z (findings.py frame): s = x,
+    t = y in mm. No period."""
+    period = None
+    front = True
 
     def __call__(self, P):
-        d = np.asarray(P, float) - self.centre
-        return np.stack([d @ self.e1, d @ self.e2], 1)
+        return np.asarray(P, float)[:, :2]
 
 
 def seamless(pitch: float, period: float | None, along: float = 1.0) -> float:
@@ -640,7 +656,31 @@ def stroke_webs(polylines, width: float, period=None, step: float = 0.05, joints
 
 # --- Regions --------------------------------------------------------------------------------------------------
 
-REGIONS = ("outer", "rails", "flanks", "all", "band_field", "head")
+REGIONS = ("outer", "rails", "flanks", "all", "band_field", "head", "shank", "front")
+EDGE_SAMPLES = 200_000     # area samples that find a band's two edges, however coarse its tessellation
+
+
+def band_samples(mesh: trimesh.Trimesh, chart: BandChart):
+    """Area samples of the band's outer skin: (s, t, r) per sample, and the two edges tmin, tmax in 180 bins round
+    the band (NaN nowhere: empty bins take their neighbours'). Read from samples, not vertices: a CAD band has
+    vertices only on its edges, too few per bin."""
+    P, fid = trimesh.sample.sample_surface(mesh, EDGE_SAMPLES, seed=3)
+    r, rhat, t = chart.radial(P)
+    sel = np.einsum("ij,ij->i", mesh.face_normals[fid], rhat) > 0.65
+    if not sel.any():
+        raise ValueError("band edges: no outward-facing surface round the chart axis")
+    s, t, r = chart(P[sel])[:, 0], t[sel], r[sel]
+    b = np.clip(((s / chart.radius + np.pi) / (2 * np.pi) * 180).astype(int), 0, 179)
+    tmin, tmax = np.full(180, np.nan), np.full(180, np.nan)
+    for k in range(180):
+        m = b == k
+        if m.sum() > 10:
+            tmin[k], tmax[k] = np.percentile(t[m], 0.1), np.percentile(t[m], 99.9)
+    ok = np.isfinite(tmin)
+    kk = np.arange(180)
+    tmin = np.interp(kk, kk[ok], tmin[ok], period=180)
+    tmax = np.interp(kk, kk[ok], tmax[ok], period=180)
+    return (s, t, r), (tmin, tmax)
 
 
 def region_weight(mesh: trimesh.Trimesh, region, chart: BandChart | None, ring: bool, rail_width: float = 1.2,
@@ -650,7 +690,9 @@ def region_weight(mesh: trimesh.Trimesh, region, chart: BandChart | None, ring: 
     V = np.asarray(mesh.vertices, float)
     N = np.asarray(mesh.vertex_normals, float)
     nv = len(V)
-    if isinstance(region, np.ndarray) and region.dtype == bool and len(region) == len(mesh.faces):
+    if isinstance(region, str) and region == "front":
+        w = np.clip((N[:, 2] - 0.35) / 0.3, 0, 1)
+    elif isinstance(region, np.ndarray) and region.dtype == bool and len(region) == len(mesh.faces):
         w = np.zeros(nv)
         w[np.unique(mesh.faces[region])] = 1.0
     elif isinstance(region, np.ndarray) and len(region) == nv:
@@ -670,23 +712,16 @@ def region_weight(mesh: trimesh.Trimesh, region, chart: BandChart | None, ring: 
                 up = (V - chart.centre) @ chart.e1
                 ref = bore_r if bore_r is not None else float(np.percentile(r, 5))
                 w = outer * np.clip((up - 0.6 * ref) / 0.5, 0, 1)
+            elif region == "shank":   # a signet's band: everything outer below the head
+                up = (V - chart.centre) @ chart.e1
+                ref = bore_r if bore_r is not None else float(np.percentile(r, 5))
+                w = outer * np.clip((0.6 * ref + 0.5 - up) / 0.5, 0, 1)
             elif region == "flanks":
                 w = flank
             elif region == "rails":
-                th = np.arctan2((V - chart.centre) @ chart.e2, (V - chart.centre) @ chart.e1)
+                _, (tmin, tmax) = band_samples(mesh, chart)
+                th = chart(V)[:, 0] / chart.radius
                 b = np.clip(((th + np.pi) / (2 * np.pi) * 180).astype(int), 0, 179)
-                sel = outer > 0.5
-                tmin = np.full(180, np.nan)
-                tmax = np.full(180, np.nan)
-                for k in range(180):
-                    m = sel & (b == k)
-                    if m.sum() > 10:
-                        tmin[k], tmax[k] = np.percentile(t[m], 0.5), np.percentile(t[m], 99.5)
-                ok = np.isfinite(tmin)
-                if ok.any():
-                    kk = np.arange(180)
-                    tmin = np.interp(kk, kk[ok], tmin[ok], period=180)
-                    tmax = np.interp(kk, kk[ok], tmax[ok], period=180)
                 edge = np.minimum(t - tmin[b], tmax[b] - t)
                 w = outer * np.clip((rail_width - edge) / FADE_MM, 0, 1)
                 if region == "band_field":
@@ -695,8 +730,6 @@ def region_weight(mesh: trimesh.Trimesh, region, chart: BandChart | None, ring: 
                 w = np.ones(nv)
             else:
                 raise ValueError(f"unknown region {region!r}: one of {REGIONS}, a face mask or a vertex weight")
-            if region == "band_field":
-                pass
     if chart is not None and (ring or getattr(chart, "bangle", False)):   # never the bore / a bangle's inside
         r, rhat, _ = chart.radial(V)
         nr = np.einsum("ij,ij->i", N, rhat)
@@ -715,6 +748,72 @@ def region_weight(mesh: trimesh.Trimesh, region, chart: BandChart | None, ring: 
     return w
 
 
+# --- Zones and milgrain -----------------------------------------------------------------------------------------
+
+def zone_fn(mesh: trimesh.Trimesh, protect):
+    """`protect` (None, a function of points, a face mask or a vertex weight on `mesh`) as a function of points."""
+    if protect is None or callable(protect):
+        return protect
+    p = np.asarray(protect)
+    if p.dtype == bool and len(p) == len(mesh.faces):
+        tree, hit = cKDTree(mesh.triangles_center), p
+    else:
+        tree, hit = cKDTree(mesh.vertices), p > 0.5
+    return lambda P: hit[tree.query(np.asarray(P, float), workers=-1)[1]]
+
+
+def band_beads(mesh: trimesh.Trimesh, chart: BandChart, bead_d: float) -> list:
+    """Milgrain bead centres along both edges of a band's outer face, on the surface (ridge 0.5 × bead proud),
+    inset half a bead + 0.05 from the edge, lattice.milgrain's even positions on each closed row."""
+    (s, t, r), (tmin, tmax) = band_samples(mesh, chart)
+    wrap = np.stack([s, t], 1)
+    tree = cKDTree(np.vstack([wrap, wrap + [chart.period, 0], wrap - [chart.period, 0]]))
+    rr = np.tile(r, 3)
+    th = np.linspace(-np.pi, np.pi, max(180, int(chart.period / 0.2)) + 1)
+    bins = np.linspace(-np.pi, np.pi, 180, endpoint=False) + np.pi / 180
+    inset = bead_d / 2 + 0.05
+    centres = []
+    for edge, sign in ((tmin, 1.0), (tmax, -1.0)):
+        tt = np.interp(th, bins, edge, period=2 * np.pi) + sign * inset
+        _, i = tree.query(np.stack([th * chart.radius, tt], 1), workers=-1)
+        path = (chart.centre + rr[i, None] * (np.cos(th)[:, None] * chart.e1 + np.sin(th)[:, None] * chart.e2)
+                + tt[:, None] * chart.axis)
+        length = float(np.linalg.norm(np.diff(path, axis=0), axis=1).sum())
+        n = int(math.ceil(length / (bead_d - _MILG["overlap"])))   # fused: pitch ≤ bead − overlap, closing evenly
+        centres += SD.L.milgrain(path, bead_d, length / n)
+    return centres
+
+
+def milgrain_layer(mesh: trimesh.Trimesh, lay: dict, chart, protect=None):
+    """Milgrain as geometry: beads unioned onto the piece, along a band's edges (ring, bangle) or round the rim of
+    the face of a flat piece (surface_detail.milgrain_beads). Under milgrain_model_min a note, never geometry.
+    Returns (mesh, layer report)."""
+    import manifold3d as m3d
+    d = float(lay.get("bead_d") or TEXTURES["milgrain"]["bead_d"])
+    lr = {"kind": "milgrain", "bead_d": d, "source": TEXTURES["milgrain"]["source"]}
+    if d < SD.RULES["milgrain_model_min"]:
+        return mesh, {**lr, "build": "finish", "note": f"hand milgrain Ø{d:.2f} after casting"}
+    if isinstance(chart, BandChart):
+        balls = [m3d.Manifold.sphere(d / 2, 16).translate(tuple(c)) for c in band_beads(mesh, chart, d)]
+    else:
+        balls, _ = SD.milgrain_beads(SD.top_face(mesh, up=(0.0, 0.0, 1.0)), d)
+    box = [np.asarray(b.bounding_box()) for b in balls]
+    C = np.array([(b[:3] + b[3:]) / 2 for b in box]).reshape(-1, 3)
+    if protect is not None and len(C):
+        keep = ~np.asarray(protect(C), bool)
+        balls, C = [b for b, k in zip(balls, keep) if k], C[keep]
+    if not balls:
+        raise ValueError(f"milgrain: no bead of Ø{d} fits outside the protected zones")
+    man = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
+                                tri_verts=np.asarray(mesh.faces, np.uint32)))
+    if man.status() != m3d.Error.NoError:
+        raise ValueError(f"milgrain: the piece is not a solid ({man.status()})")
+    o = m3d.Manifold.batch_boolean([man] + balls, m3d.OpType.Add).to_mesh()
+    out = trimesh.Trimesh(np.asarray(o.vert_properties[:, :3], float), np.asarray(o.tri_verts), process=False)
+    proud = float(trimesh.proximity.closest_point(mesh, C)[1].max() + d / 2)
+    return out, {**lr, "build": "modelled", "mode": "beads", "beads": len(balls), "proud_mm": round(proud, 3)}
+
+
 # --- Layers ----------------------------------------------------------------------------------------------------
 
 def layer_field(kind: str, st: np.ndarray, period, lay: dict):
@@ -724,7 +823,7 @@ def layer_field(kind: str, st: np.ndarray, period, lay: dict):
         return field_hammered(st, d["pitch"], d["depth"], period, d.get("seed", 0))
     if kind == "florentine":
         return field_florentine(st, d["pitch"], d["width"], d["depth"], d["angle_deg"], d["cross_deg"], period)
-    if kind == "rigato":
+    if kind in ("rigato", "brushed"):
         return v_lines(st, d["pitch"], d["width"], d["depth"], d["angle_deg"], period)
     if kind == "bark":
         return field_bark(st, d["pitch"], d["width"], d["depth"], d["stretch"], period, d.get("seed", 0))
@@ -751,11 +850,11 @@ def check_layer(kind: str, lay: dict) -> dict:
         if kind in ("groove", "scroll", "channel"):
             d["depth"] = float(np.clip(d["depth"], DEPTH_MIN, min(DEPTH_MAX, ASPECT_MAX * d["width"])))
         else:
-            d["depth"] = float(np.clip(d["depth"], TEXTURE_MIN, ASPECT_MAX * d["width"]))
+            d["depth"] = float(np.clip(d["depth"], SURVIVE_MIN, ASPECT_MAX * d["width"]))
         if "pitch" in d and d["pitch"] - d["width"] < WEB_MIN - 1e-9:
             d["pitch"] = d["width"] + WEB_MIN
     elif "depth" in d:
-        d["depth"] = float(max(d["depth"], TEXTURE_MIN))
+        d["depth"] = float(max(d["depth"], SURVIVE_MIN))
     return d
 
 
@@ -763,9 +862,11 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
                  bore_r: float | None = None, min_wall: float | None = None, clean: bool = True,
                  max_faces: int = 6_000_000, wall=None):
     """Apply texture / groove layers to a closed mesh. Each layer: {"kind": hammered | florentine | rigato | bark |
-    diamond_cut | scale | fur | groove | channel | scroll | satin | brushed | sandblast, "region": name or mask,
-    gauges...}. Returns (mesh, report); the report carries the per-layer gauges, the cap from the wall, notes for
-    the spec sheet and `finish_map` (per face: 0 polish, else 1 + index into report["finishes"])."""
+    diamond_cut | scale | brushed | fur | groove | channel | scroll | milgrain | satin | sandblast, "region": name or
+    mask, gauges...}. Returns (mesh, report); the report carries the per-layer gauges, the cap from the wall, notes
+    for the spec sheet, `finish_map` (per face: 0 polish, else 1 + index into report["finishes"]) and, on a flat
+    piece, `front_share`: the share of the visible front the textures cover. Milgrain beads are unioned last, so a
+    mesh with beads no longer carries the per-vertex texture_h / texture_n."""
     t0 = time.time()
     V = np.asarray(mesh.vertices, float)
     if chart is None:
@@ -773,14 +874,21 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
             r = np.hypot(V[:, 0], V[:, 2])
             chart = BandChart(radius=float(np.percentile(r, 90)))
         else:
-            chart = PlaneChart(V)
+            chart = FrontChart()
+    front = isinstance(chart, FrontChart)
+
+    def on_chart(region):   # a flat piece has a face, no outer band
+        flat = front and isinstance(region, str) and region in ("outer", "head", "band_field", "rails", "shank")
+        return "front" if flat else region
     rep = {"layers": [], "notes": [], "finishes": []}
     finish_layers = [ly for ly in layers if ly["kind"] in FINISHES]
-    geo_layers = [ly for ly in layers if ly["kind"] not in FINISHES]
+    bead_layers = [ly for ly in layers if ly["kind"] == "milgrain"]
+    geo_layers = [dict(ly, region=on_chart(ly.get("region", "outer"))) for ly in layers
+                  if ly["kind"] not in FINISHES and ly["kind"] != "milgrain"]
     out = mesh
     face_finish = np.zeros(len(mesh.faces), np.int8)
     for ly in finish_layers:   # a finish: a note + where it goes (renders), never geometry
-        w = region_weight(mesh, ly.get("region", "outer"), chart if isinstance(chart, BandChart) else None, ring,
+        w = region_weight(mesh, on_chart(ly.get("region", "outer")), chart if isinstance(chart, BandChart) else None, ring,
                           ly.get("rail_width", 1.2), bore_r, protect)
         rep["finishes"].append(ly["kind"])
         face_finish[w[mesh.faces].mean(1) > 0.5] = len(rep["finishes"])
@@ -788,6 +896,11 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
         rep["layers"].append({"kind": ly["kind"], "build": "finish", "region": str(ly.get("region", "outer")),
                               "faces": int((w[mesh.faces].mean(1) > 0.5).sum())})
     if not geo_layers:
+        for ly in bead_layers:
+            out, lr = milgrain_layer(out, ly, chart, zone_fn(mesh, protect))
+            rep["layers"].append(lr)
+            if "note" in lr:
+                rep["notes"].append(lr["note"])
         rep["finish_map"] = face_finish
         return out, rep
     band = isinstance(chart, BandChart)
@@ -795,6 +908,13 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
     ws = [region_weight(out, ly.get("region", "outer"), chart if band else None, ring, ly.get("rail_width", 1.2),
                         bore_r, protect) for ly in geo_layers]
     wall_all = np.maximum.reduce(ws)
+    # which faces to refine: a narrow region (rails, a field) has no vertex inside a coarse CAD face, so take the whole
+    # outer skin it lies on
+    if band and any(isinstance(ly["region"], str) and ly["region"] in ("rails", "band_field", "head", "shank")
+                    for ly in geo_layers):
+        refine_w = np.maximum(wall_all, region_weight(out, "outer", chart, ring, bore_r=bore_r, protect=protect))
+    else:
+        refine_w = wall_all
     if clean:
         out, crep = clean_region(out, wall_all)
         rep["clean"] = crep
@@ -802,7 +922,7 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
               for ly in geo_layers]
     feat = min(min(g.get("width", g.get("pitch", 1.0)), g.get("pitch", 9.0) / 4) for g in gauges)
     max_edge = float(np.clip(feat / 5, 0.025, 0.08))
-    fm = (wall_all[out.faces] > 0).any(1)
+    fm = (refine_w[out.faces] > 0).any(1)
     n0 = len(out.faces)
     out, fm, used = refine(out, fm, max_edge, max_faces=max_faces)
     rep["refine"] = {"max_edge_mm": round(max_edge, 3), "length_used_mm": used, "faces": [n0, len(out.faces)]}
@@ -810,7 +930,7 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
     ws = [region_weight(out, (ly.get("region", "outer") if not isinstance(ly.get("region"), np.ndarray)
                               else _lift_mask(mesh, out, ly["region"])), chart if band else None, ring,
                         ly.get("rail_width", 1.2), bore_r, protect if protect is None or callable(protect)
-                        or len(protect) != len(mesh.faces) else _lift_mask(mesh, out, protect)) for ly in geo_layers]
+                        else _lift_mask(mesh, out, protect)) for ly in geo_layers]
     ws = [smooth_weight(out, w, 1) for w in ws]
     if band and (ring or getattr(chart, "bangle", False)):   # after the smoothing: the bore edge is never moved
         zone = bore_zone(out, chart, bore_r)
@@ -833,6 +953,8 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
                          if k in ("pitch", "width", "depth", "angle_deg", "cross_deg", "length", "stretch", "profile")},
               "pitch_used_mm": round(float(pitch), 4), "vertices": int((w > 0.5).sum()),
               "source": TEXTURES.get(ly["kind"], CHANNEL if ly["kind"] == "channel" else GROOVE).get("source")}
+        if ly["kind"] == "brushed":
+            rep["notes"].append(f"brushed: lines cast {g['depth']:.2f} mm deep; polish lightly, never across them")
         if ly["kind"] in ("florentine", "rigato", "fur", "groove", "scroll"):
             lr["finish_after_casting"] = "re-cut by hand (graver) after casting; the cast lines are the guide"
             rep["notes"].append(f"{ly['kind']}: cast at {g['depth']:.2f} mm, re-cut by hand after casting")
@@ -885,16 +1007,38 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
     out = trimesh.Trimesh(V + h[:, None] * N, out.faces, process=False)
     out.metadata["texture_h"] = h          # the cut (mm, ≤ 0) per vertex, along texture_n: V − h·n is the base
     out.metadata["texture_n"] = N
+    if front:
+        rep["front_share"] = round(front_share(trimesh.Trimesh(V, out.faces, process=False),
+                                               np.maximum.reduce(ws), zone_fn(mesh, protect)), 3)
     rep["depth_mm"] = {"p50": round(float(np.median(-h[cut])), 3) if cut.any() else 0.0,
                        "max": round(float(max(0.0, -h.min())), 3)}
     if (raised > 0).any():
         rep["raised_mm"] = {"max": round(float(raised.max()), 3), "vertices": int((raised > 1e-6).sum())}
+    for ly in bead_layers:
+        out, lr = milgrain_layer(out, ly, chart, zone_fn(mesh, protect))
+        rep["layers"].append(lr)
+        if "note" in lr:
+            rep["notes"].append(lr["note"])
     rep["watertight"] = bool(out.is_watertight)
     rep["seconds"] = round(time.time() - t0, 1)
     rep["finish_map"] = None  # finishes are on the input faces; geometry layers do not change their labels' meaning
     if finish_layers:
         rep["finish_map_input"] = face_finish
     return out, rep
+
+
+def front_share(mesh: trimesh.Trimesh, weight, protect=None, cell: float = 0.15) -> float:
+    """The share of the visible front (the topmost skin seen along −Z, on a `cell` mm grid, protected zones left out)
+    that a texture's region covers."""
+    P, fid = trimesh.sample.sample_surface(mesh, 200_000, seed=4)
+    order = np.argsort(-P[:, 2])
+    _, first = np.unique(np.floor(P[order, :2] / cell).astype(np.int64), axis=0, return_index=True)
+    top = order[first]
+    if protect is not None:
+        top = top[~np.asarray(protect(P[top]), bool)]
+    if not len(top):
+        return 0.0
+    return float((np.asarray(weight)[mesh.faces[fid[top]]].mean(1) > 0.5).mean())
 
 
 def wall_at(mesh: trimesh.Trimesh, idx, spacing: float = 0.03, lam: float = 2.0, seed: int = 5) -> np.ndarray:
@@ -919,11 +1063,15 @@ def wall_at(mesh: trimesh.Trimesh, idx, spacing: float = 0.03, lam: float = 2.0,
 
 
 def _lift_mask(src: trimesh.Trimesh, dst: trimesh.Trimesh, mask):
-    """A face mask on `src` carried to `dst` (refined: every new face lies inside an old one) by nearest centroid."""
+    """A face mask or vertex weight on `src` carried to `dst` (refined: every new face lies inside an old one) by the
+    nearest face centroid or vertex."""
     mask = np.asarray(mask)
-    if len(mask) == len(dst.faces):
+    if len(src.faces) == len(dst.faces) and len(src.vertices) == len(dst.vertices):
         return mask
-    _, idx = cKDTree(src.triangles_center).query(dst.triangles_center, workers=-1)
+    if mask.dtype == bool and len(mask) == len(src.faces):
+        _, idx = cKDTree(src.triangles_center).query(dst.triangles_center, workers=-1)
+    else:
+        _, idx = cKDTree(src.vertices).query(dst.vertices, workers=-1)
     return mask[idx]
 
 
@@ -1006,14 +1154,29 @@ def solid_ok(mesh: trimesh.Trimesh) -> bool:
 
 # --- The plan from a DesignSpec, and the job hook --------------------------------------------------------------
 
-_KEYWORDS = (  # (words in the reading's notes / techniques / finish, layer)
-    (("hammered",), {"kind": "hammered", "region": "outer"}),
-    (("florentine",), {"kind": "florentine", "region": "outer"}),
-    (("rigato", "telato"), {"kind": "rigato", "region": "rails"}),
-    (("bark",), {"kind": "bark", "region": "outer"}),
-    (("diamond-cut", "diamond_cut", "diamond cut", "knurl"), {"kind": "diamond_cut", "region": "outer"}),
-    (("fur",), {"kind": "fur", "region": "outer"}),
+_KEYWORDS = (  # (the words for it in the reading's notes / techniques / finish, layer)
+    (r"hammered|hammering", {"kind": "hammered", "region": "outer"}),
+    (r"florentine", {"kind": "florentine", "region": "outer"}),
+    (r"rigato|telato", {"kind": "rigato", "region": "rails"}),
+    (r"bark", {"kind": "bark", "region": "outer"}),
+    (r"diamond[- ]cut|knurl(?:ed|ing)?", {"kind": "diamond_cut", "region": "outer"}),
+    (r"fur(?:ry)?", {"kind": "fur", "region": "outer"}),
+    (r"(?<!satin )(?<!satin/)(?<!satin-)brushed", {"kind": "brushed", "region": "outer"}),   # "satin brushed" = satin
+    (r"mill?grain(?:ed)?", {"kind": "milgrain", "region": "rails"}),
 )
+_NEGATIONS = {"not", "no", "without", "free", "never"}
+
+
+def says(text: str, words: str) -> bool:
+    """Whether `text` asks for `words` (a regex): whole words only, and not denied within the same clause by one of
+    _NEGATIONS up to 3 words before it or a following "free" ("not hammered", "bark-free")."""
+    for clause in re.split(r"[,.;:()\n]", text):
+        for m in re.finditer(rf"\b(?:{words})\b", clause):
+            if not (_NEGATIONS & set(clause[:m.start()].split()[-3:]) or re.match(r"[\s-]*free\b", clause[m.end():])):
+                return True
+    return False
+
+
 _TEXTURED_WIRE = {"kind": "rigato", "region": "all", "angle_deg": 90.0}   # Buccellati's textured wire: graver lines
 
 
@@ -1026,6 +1189,11 @@ def _spec_get(spec, *path, default=None):
     return default if cur is None else cur
 
 
+def surfaced(layers: list[dict]) -> bool:
+    """Whether the plan already textures a surface (a milgrain edge leaves the field free for engraving)."""
+    return any(ly["kind"] != "milgrain" for ly in layers)
+
+
 def plan_from_spec(spec, ring: bool = True) -> list[dict]:
     """Texture and groove layers from a DesignSpec (or its dict): the techniques, the metal finish and the reading's
     notes. Signet tables, photo-traced motifs and lettering are surface_detail's (planar face + photo); here: the
@@ -1033,12 +1201,12 @@ def plan_from_spec(spec, ring: bool = True) -> list[dict]:
     tech = [str(t) for t in (_spec_get(spec, "techniques") or [])]
     fin = [str(f) for f in (_spec_get(spec, "metal", "finish") or [])]
     motifs = [str(m) for m in (_spec_get(spec, "motifs") or [])]
-    text = " ".join([str(_spec_get(spec, "notes") or ""), " ".join(tech), " ".join(fin), " ".join(motifs)]).lower()
+    text = " , ".join([str(_spec_get(spec, "notes") or ""), *tech, *fin, *motifs]).lower().replace("_", " ")
     ptype = str(_spec_get(spec, "piece", "type") or "")
     signet = "signet" in ptype or _spec_get(spec, "head", "style") == "head.signet"
     layers = []
     for words, lay in _KEYWORDS:
-        if any(w in text for w in words) and not any(lay["kind"] == x["kind"] for x in layers):
+        if says(text, words):
             layers.append(dict(lay))
     figure = ring and ("figurative" in ptype or any(t.startswith(("relief.figurative", "sculpted")) for t in tech))
     if "texture.hammered" in tech and not any(x["kind"] == "hammered" for x in layers):
@@ -1046,21 +1214,20 @@ def plan_from_spec(spec, ring: bool = True) -> list[dict]:
     if "texture.florentine" in tech and not any(x["kind"] == "florentine" for x in layers):
         layers.append({"kind": "florentine", "region": "outer"})
     if not ring and "textured" in text and any(t.startswith(("engraving.", "twisted_wire")) for t in tech) \
-            and not layers:
+            and not surfaced(layers):
         layers.append(dict(_TEXTURED_WIRE))
     pave = any(t.startswith("pave") for t in tech)
     if "texture.scale" in tech and not pave and not signet:
         layers.append({"kind": "scale", "region": "outer"})   # a pavé serpent's scales are tiles (construction)
     wide = _spec_get(spec, "shank", "width_class") in ("wide", "very_wide")
     engraved = any(t.startswith("engraving.") for t in tech)
-    scrolly = any(m in ("motif.scroll", "motif.acanthus") or "scroll" in m or "acanthus" in m for m in motifs) \
-        or "scroll" in text or "acanthus" in text
+    scrolly = says(text.replace(".", " "), r"scroll(?:s|ed|ing|work)?|acanthus")
     if ring and engraved and scrolly and wide and not signet and not any(x["kind"] == "rigato" for x in layers):
         layers.append({"kind": "scroll", "region": "band_field"})
-    if ring and engraved and wide and not signet and not scrolly and not layers:
+    if ring and engraved and wide and not signet and not scrolly and not surfaced(layers):
         layers.append({"kind": "rigato", "region": "rails"})
     for f in fin:
-        if f in ("satin", "brushed", "sandblast"):
+        if f in ("satin", "sandblast"):
             layers.append({"kind": f, "region": "outer"})
     if figure:   # a figure's texture (fur, scales, hammering) is on the figure; its shank stays polished
         for ly in layers:
@@ -1109,11 +1276,40 @@ def signet_layers(spec, face) -> tuple[list[dict], bool]:
     return layers, flatten
 
 
-def apply_signet(mesh: trimesh.Trimesh, spec, up=(0.0, 0.0, 1.0)):
+def _clear_of(face, layers: list[dict], protect) -> list[dict]:
+    """The table layers with their strokes cut away wherever `protect` covers the face (a stone beside or on the
+    table is never engraved into); a layer with nothing left is dropped."""
+    import manifold3d as m3d
+    step = 0.1
+    u, v = np.meshgrid(np.arange(face.lo[0], face.hi[0] + step, step), np.arange(face.lo[1], face.hi[1] + step, step))
+    uv = np.stack([u.ravel(), v.ravel()], 1)
+    hit = np.asarray(protect(face.to3d(uv[:, 0], uv[:, 1], 0.0)), bool).reshape(u.shape)
+    if not hit.any():
+        return layers
+    cells = []
+    for row, (hu, hv) in enumerate(zip(u, v)):   # one rectangle per run of protected cells in a row
+        edges = np.flatnonzero(np.diff(np.r_[0, hit[row].astype(int), 0]))
+        for i, j in zip(edges[::2], edges[1::2]):
+            x0, x1, y = hu[i] - step, hu[j - 1] + step, hv[i]
+            cells.append(np.array([[x0, y - step], [x1, y - step], [x1, y + step], [x0, y + step]]))
+    blocked = m3d.CrossSection(cells, m3d.FillRule.NonZero)
+    out = []
+    for lay in layers:
+        rings = lay["rings"] if "rings" in lay else SD.border_groove(face, lay["inset"], lay["width"])
+        left = (m3d.CrossSection([np.asarray(r) for r in rings], m3d.FillRule.NonZero) - blocked).to_polygons()
+        if left:
+            out.append(dict(lay, rings=[np.asarray(p) for p in left]))
+    return out
+
+
+def apply_signet(mesh: trimesh.Trimesh, spec, up=(0.0, 0.0, 1.0), protect=None):
     """A signet's table (canonical ring frame: head +Z): surface_detail.top_face, then the layers of
-    signet_layers through surface_detail.build_detail / apply (stepped V cuts, ≥ 0.9 metal under every cut)."""
+    signet_layers through surface_detail.build_detail / apply (stepped V cuts, ≥ 0.9 metal under every cut), no
+    stroke inside `protect`."""
     face = SD.top_face(mesh, up=up)
     layers, flatten = signet_layers(spec, face)
+    if protect is not None:
+        layers = _clear_of(face, layers, protect)
     if not layers:
         return mesh, {"layers": [], "note": "signet: the engraving is photo-traced (surface_detail), not planned here"}
     st, rep = SD.build_detail(mesh, face, layers, flatten_face=flatten)
@@ -1140,64 +1336,105 @@ def castability_of(mesh: trimesh.Trimesh, ring: bool) -> tuple[str, list]:
 
 
 def step_texture(mesh: trimesh.Trimesh, spec, target_id: float | None = None, protect=None, layers=None,
-                 check_castability: bool = True):
+                 check_castability: bool = True, baseline: dict | None = None):
     """The job hook; see _step_texture. With check_castability (the default), the result is kept only when
     castability.analyse is no worse than on the input: a band texture that makes it worse is retried once at half
-    depth, then the input is kept (verdict warn, the reason in the report). Returns (mesh, report)."""
+    depth, then the input is kept (verdict warn, the reason in the report). The input is analysed only when the
+    result is not a clean pass (a clean pass cannot be worse), and only if `baseline` does not already hold it:
+    a dict {"verdict", "failing"} the caller keeps with the input mesh. Returns (mesh, report)."""
     out, rep = _step_texture(mesh, spec, target_id, protect, layers)
     if out is mesh or not check_castability:
         return out, rep
     ring = str(_spec_get(spec, "piece", "category") or "ring") == "ring"
-    v0, f0 = castability_of(mesh, ring)
-    v1, f1 = castability_of(out, ring)
-    rep["castability"] = {"before": v0, "after": v1, "failing_after": f1}
-    if _RANK.get(v1, 2) <= _RANK.get(v0, 2) and set(f1) <= set(f0):
+    base = baseline if baseline is not None else {}
+    t0, runs = time.time(), 0
+
+    def judge(m):
+        nonlocal runs
+        v, f = castability_of(m, ring)
+        runs += 1
+        if v == "pass" and not f:
+            return True, v, f
+        if "verdict" not in base:
+            base["verdict"], base["failing"] = castability_of(mesh, ring)
+            runs += 1
+        return _RANK.get(v, 2) <= _RANK.get(base["verdict"], 2) and set(f) <= set(base["failing"]), v, f
+
+    def record(r, v, f, **more):
+        r["castability"] = {"before": base.get("verdict", "not needed: the result passes"), "after": v,
+                            "failing_after": f, "runs": runs, "seconds": round(time.time() - t0, 1), **more}
+
+    ok, v1, f1 = judge(out)
+    record(rep, v1, f1)
+    if ok:
         return out, rep
-    if rep.get("layers") and any(ly.get("build") == "modelled" and "gauges" in ly for ly in rep["layers"]):
-        half = [dict(ly, depth=0.5 * check_layer(ly["kind"], {k: v for k, v in ly.items()
-                                                              if k not in ("kind", "region")}).get("depth", 0.2))
-                for ly in (layers if layers is not None else plan_from_spec(spec, ring)) if ly["kind"] not in FINISHES] \
-            + [ly for ly in (layers if layers is not None else plan_from_spec(spec, ring)) if ly["kind"] in FINISHES]
-        out2, rep2 = _step_texture(mesh, spec, target_id, protect, half)
+    if any(ly.get("build") == "modelled" and "gauges" in ly for ly in rep.get("layers", [])):
+        out2, rep2 = _step_texture(mesh, spec, target_id, protect, layers, depth_scale=0.5)
         if out2 is not mesh:
-            v2, f2 = castability_of(out2, ring)
-            if _RANK.get(v2, 2) <= _RANK.get(v0, 2) and set(f2) <= set(f0):
-                rep2["castability"] = {"before": v0, "after": v2, "failing_after": f2, "retry": "half depth"}
+            ok, v2, f2 = judge(out2)
+            if ok:
+                record(rep2, v2, f2, retry="half depth")
                 return out2, rep2
     return mesh, {**rep, "verdict": "warn",
-                  "kept": f"input (castability {v0} → {v1}, failing {f1}: the texture made the casting worse)"}
+                  "kept": f"input (castability {base['verdict']} → {v1}, failing {f1}: the texture made the casting "
+                          "worse)"}
 
 
-def _step_texture(mesh: trimesh.Trimesh, spec, target_id: float | None = None, protect=None, layers=None):
+def _signet(mesh: trimesh.Trimesh, spec, target_id, protect, depth_scale: float):
+    """A signet: its table (apply_signet), then the design's textures and finishes on the shank below it."""
+    zones = zone_fn(mesh, protect)
+    try:
+        out, rep = apply_signet(mesh, spec, protect=zones)
+    except Exception as e:  # a table surface_detail cannot fit: keep the table, say why, still texture the shank
+        out, rep = mesh, {"verdict": "warn", "table": f"not engraved (signet: {type(e).__name__}: {e})", "layers": []}
+    if out is not mesh and not solid_ok(out):
+        out, rep = mesh, {"verdict": "warn", "table": "not engraved (the engraved signet is not a valid solid)",
+                          "layers": []}
+    verdict = rep.pop("verdict", "pass")
+    shank = [dict(ly, region="shank") if ly["region"] in ("outer", "head") else ly
+             for ly in plan_from_spec(spec, True) if ly["kind"] != "scroll"]
+    if not shank:
+        return out, {"verdict": verdict, **rep}
+    out2, rep2 = _step_texture(out, spec, target_id, zones, shank, depth_scale)
+    both = {**rep2, **{k: v for k, v in rep.items() if k not in ("layers", "notes")},
+            "layers": rep["layers"] + rep2["layers"], "notes": rep.get("notes", []) + rep2.get("notes", []),
+            "verdict": max(verdict, rep2["verdict"], key=_RANK.get)}
+    return out2, both
+
+
+def _step_texture(mesh: trimesh.Trimesh, spec, target_id: float | None = None, protect=None, layers=None,
+                  depth_scale: float = 1.0):
     """The job hook (after the seats / regions, before lighten and castability):
 
         mesh = steps.run('texture', T.step_texture, mesh, spec, target_id, required=False, module_name='texture') or mesh
 
     Plans the layers from the DesignSpec (or takes `layers`), applies them in the ring's canonical frame (finger axis
-    Y, bore centre at the origin) or on a plane for other pieces, and keeps the input unless the result is a closed,
-    valid solid. Returns (mesh, report)."""
-    ring = str(_spec_get(spec, "piece", "category") or "ring") == "ring"
+    Y, bore centre at the origin), round a bracelet, or on the front face of any other piece, and keeps the input
+    unless the result is a closed, valid solid. A flat piece whose textures cover under FRONT_MIN of its visible
+    front fails. Returns (mesh, report)."""
+    category = str(_spec_get(spec, "piece", "category") or "ring")
+    ring = category == "ring"
     ptype = str(_spec_get(spec, "piece", "type") or "")
     if layers is None and ring and ("signet" in ptype or _spec_get(spec, "head", "style") == "head.signet"):
-        try:
-            out, rep = apply_signet(mesh, spec)
-        except Exception as e:  # a table surface_detail cannot fit: keep the input, say why
-            return mesh, {"verdict": "warn", "kept": f"input (signet: {type(e).__name__}: {e})", "layers": []}
-        if out is mesh:
-            return mesh, {"verdict": "pass", **rep}
-        if not solid_ok(out):
-            return mesh, {"verdict": "warn", "kept": "input (the engraved signet is not a valid solid)", **rep}
-        return out, {"verdict": "pass", **rep}
-    layers = list(layers if layers is not None else plan_from_spec(spec, ring))
+        return _signet(mesh, spec, target_id, protect, depth_scale)
+    layers = [dict(ly) for ly in (layers if layers is not None else plan_from_spec(spec, ring))]
     if not layers:
         return mesh, {"verdict": "pass", "layers": [], "note": "no texture or band engraving in the design"}
+    if depth_scale != 1.0:
+        for ly in layers:
+            if ly["kind"] not in FINISHES and ly["kind"] != "milgrain":
+                gauges = check_layer(ly["kind"], {k: v for k, v in ly.items() if k not in ("kind", "region")})
+                ly["depth"] = depth_scale * gauges.get("depth", 0.2)
     V = np.asarray(mesh.vertices, float)
+    bore = None
     if ring:
         r = np.hypot(V[:, 0], V[:, 2])
         chart = BandChart(radius=float(np.percentile(r, 90)))
         bore = target_id / 2 if target_id else None
+    elif category == "bracelet":
+        chart = bangle_chart(mesh)
     else:
-        chart, bore = bangle_chart(mesh), None
+        chart = FrontChart()
     for ly in layers:
         if ly["kind"] == "scroll" and "polylines" not in ly and isinstance(chart, BandChart):
             t = chart(V)[:, 1]
@@ -1211,9 +1448,12 @@ def _step_texture(mesh: trimesh.Trimesh, spec, target_id: float | None = None, p
     rep.pop("finish_map_input", None)
     if out is mesh:   # finishes and hand-chasing only: notes for the spec sheet, the geometry untouched
         return mesh, {"verdict": "pass", **rep}
-    solid = keeps_solid(mesh, out)
-    if not solid:
+    if not keeps_solid(mesh, out):
         return mesh, {"verdict": "warn", "kept": "input (the textured mesh is not a valid solid)", **rep}
+    share = rep.get("front_share")
+    if share is not None and share < FRONT_MIN:
+        return out, {"verdict": "fail", "why": f"texture covers {share:.0%} of the visible front "
+                                               f"(under {FRONT_MIN:.0%})", **rep}
     return out, {"verdict": "pass", **rep}
 
 

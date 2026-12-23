@@ -23,7 +23,8 @@ def config_path() -> str:
     return argv[argv.index("--") + 1] if "--" in argv else argv[-1]
 
 
-def add_mesh(name: str, npz: str, smooth_angle: float):
+def add_mesh(name: str, npz: str):
+    """A mesh from the arrays engine/render.py wrote: V, F and, for a smooth surface, N (one normal per corner)."""
     d = np.load(npz)
     V, F = d["V"].astype(np.float32), d["F"].astype(np.int32)
     me = bpy.data.meshes.new(name)
@@ -34,12 +35,13 @@ def add_mesh(name: str, npz: str, smooth_angle: float):
     me.polygons.add(len(F))
     me.polygons.foreach_set("loop_start", np.arange(0, F.size, 3, dtype=np.int32))
     me.update(calc_edges=True)
-    me.validate(clean_customdata=False)
-    if smooth_angle > 0:
+    if "N" in d:
         me.shade_smooth()
-        me.set_sharp_from_angle(angle=math.radians(smooth_angle))
+        normals = me.attributes.new("custom_normal", "FLOAT_VECTOR", "CORNER")  # engine/render_normals.py
+        normals.data.foreach_set("vector", d["N"].astype(np.float32).ravel())
     else:
         me.shade_flat()
+    me.validate(clean_customdata=False)
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
     return ob
@@ -57,15 +59,17 @@ def metal_material(name: str, m: dict):
     mat.use_nodes = True
     nt, N, L = _nodes(mat)
     out = N.new("ShaderNodeOutputMaterial")
-    if m.get("f82"):
+    if m.get("edge_tint"):
         # measured colour (render/library.py: CIELAB of the standard gold colours → F0) with the conductor's own
         # grazing-angle tint (F82), Blender's Metallic BSDF in F82 mode
         p = N.new("ShaderNodeBsdfMetallic")
         p.fresnel_type = "F82"
         p.distribution = "MULTI_GGX"
         p.inputs["Base Color"].default_value = (*m["f0"], 1.0)
-        p.inputs["Edge Tint"].default_value = (*m["f82"], 1.0)
+        p.inputs["Edge Tint"].default_value = (*m["edge_tint"], 1.0)
         p.inputs["Roughness"].default_value = m["roughness"]
+        if m.get("finish"):
+            L.new(polish_normal(N, L, m["finish"]), p.inputs["Normal"])
         _seat_shadow(N, L, p.outputs["BSDF"], out)
         return mat
     if m.get("nk"):
@@ -85,6 +89,45 @@ def metal_material(name: str, m: dict):
     p.inputs["Specular Tint"].default_value = (*m["tint"], 1.0)  # F82 edge tint for metals
     _seat_shadow(N, L, p.outputs["BSDF"], out)
     return mat
+
+
+def polish_normal(N, L, f: dict):
+    """The finish of a hand-polished casting, in the shading only (the geometry stays the delivered one): every razor
+    edge mirrors a highlight as if broken by `edge_mm`, and the surface waves by `wave_um` over `wave_mm`, so a flat
+    face never mirrors the studio as ruler-straight as a computer's plane."""
+    bevel = N.new("ShaderNodeBevel")
+    bevel.samples = f["edge_samples"]
+    bevel.inputs["Radius"].default_value = f["edge_mm"]
+    coord = N.new("ShaderNodeTexCoord")
+    wave = N.new("ShaderNodeTexNoise")
+    wave.inputs["Scale"].default_value = 1.0 / f["wave_mm"]
+    wave.inputs["Detail"].default_value = 1.0
+    L.new(coord.outputs["Object"], wave.inputs["Vector"])
+    bump = N.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 1.0
+    bump.inputs["Distance"].default_value = f["wave_um"] / 1000.0
+    L.new(wave.outputs["Fac"], bump.inputs["Height"])
+    L.new(bevel.outputs["Normal"], bump.inputs["Normal"])
+    return _parallax(N, L, bump.outputs["Normal"], f["centre"], f["tent_mm"])
+
+
+def _parallax(N, L, normal, centre, distance: float):
+    """The mirror image of a studio `distance` away, from an environment map: a point P off the piece's centre sees the
+    studio turned by P / distance, which is the normal turned by half of that."""
+    geo = N.new("ShaderNodeNewGeometry")
+    off = N.new("ShaderNodeVectorMath")
+    off.operation = "SUBTRACT"
+    L.new(geo.outputs["Position"], off.inputs[0])
+    off.inputs[1].default_value = centre
+    tilt = N.new("ShaderNodeVectorMath")
+    tilt.operation = "MULTIPLY_ADD"
+    L.new(off.outputs["Vector"], tilt.inputs[0])
+    tilt.inputs[1].default_value = (0.5 / distance,) * 3
+    L.new(normal, tilt.inputs[2])
+    unit = N.new("ShaderNodeVectorMath")
+    unit.operation = "NORMALIZE"
+    L.new(tilt.outputs["Vector"], unit.inputs[0])
+    return unit.outputs["Vector"]
 
 
 SEAT_GREY = 0.6
@@ -108,6 +151,49 @@ def _seat_shadow(N, L, bsdf, out):
     L.new(bsdf, mix.inputs[1])
     L.new(dark.outputs["BSDF"], mix.inputs[2])
     L.new(mix.outputs["Shader"], out.inputs["Surface"])
+
+
+def opaque_gem_material(name: str, g: dict):
+    """A polished opaque or translucent stone (onyx, turquoise, pearl, opal): a diffuse body under its own polish;
+    `translucent` lets light into the body, `sheen` (nm) is the thin film that gives nacre and opal their orient."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt, N, L = _nodes(mat)
+    out = N.new("ShaderNodeOutputMaterial")
+    p = N.new("ShaderNodeBsdfPrincipled")
+    p.inputs["Base Color"].default_value = (*g["body"], 1.0)
+    p.inputs["Roughness"].default_value = g["roughness"]
+    p.inputs["IOR"].default_value = g["n"]
+    if g.get("translucent"):
+        p.inputs["Subsurface Weight"].default_value = g["translucent"]
+        p.inputs["Subsurface Radius"].default_value = (0.6, 0.5, 0.4)
+        p.inputs["Subsurface Scale"].default_value = 1.0
+    if g.get("sheen"):
+        p.inputs["Thin Film Thickness"].default_value = g["sheen"]
+        p.inputs["Thin Film IOR"].default_value = 1.33
+    L.new(p.outputs["BSDF"], out.inputs["Surface"])
+    return mat
+
+
+POLARISER = 0.65  # share of a coloured stone's surface glare the lens filter takes away
+
+
+def _polariser(N, L, glass, ior: float):
+    """The polarising filter on the lens of a coloured-stone photograph: the white softboxes mirrored by the crown
+    covered the body colour with grey. Only the first reflection of a camera ray is weakened."""
+    lp = N.new("ShaderNodeLightPath")
+    k = N.new("ShaderNodeMath")
+    k.operation = "MULTIPLY"
+    k.inputs[1].default_value = POLARISER
+    L.new(lp.outputs["Is Camera Ray"], k.inputs[0])
+    through = N.new("ShaderNodeBsdfRefraction")
+    through.inputs["Roughness"].default_value = 0.0
+    through.inputs["IOR"].default_value = ior
+    mix = N.new("ShaderNodeMixShader")
+    L.new(k.outputs["Value"], mix.inputs["Fac"])
+    L.new(glass, mix.inputs[1])
+    L.new(through.outputs["BSDF"], mix.inputs[2])
+    return mix.outputs["Shader"]
 
 
 def gem_material(name: str, g: dict):
@@ -140,6 +226,8 @@ def gem_material(name: str, g: dict):
         L.new(prev, add.inputs[0])
         L.new(glass.outputs["BSDF"], add.inputs[1])
         prev = add.outputs["Shader"]
+    if g.get("density", 0) > 0:
+        prev = _polariser(N, L, prev, g["ior"][1])
     L.new(prev, out.inputs["Surface"])
     if g.get("density", 0) > 0:
         absorb = N.new("ShaderNodeVolumeAbsorption")
@@ -150,6 +238,9 @@ def gem_material(name: str, g: dict):
         absorb.inputs["Density"].default_value = smax * g["density"]
         L.new(absorb.outputs["Volume"], out.inputs["Volume"])
     return mat
+
+
+MATERIALS = {"metal": metal_material, "gem": gem_material, "opaque_gem": opaque_gem_material}
 
 
 def gradient_world(N, L, out, g: dict):
@@ -354,11 +445,37 @@ def setup_world(w: dict):
     return mapping
 
 
-def setup_render(r: dict):
+def setup_device(c, device: str) -> str:
+    """The device Cycles renders on: "CPU", or "GPU" (OptiX, else CUDA). A GPU that was asked for and is not there is an
+    error: a silent fall back to the CPU would bill a GPU machine for a render hours long."""
+    if device == "CPU":
+        c.device = "CPU"
+        return "CPU"
+    if device != "GPU":
+        raise ValueError(f"unknown render device {device!r}; CPU or GPU")
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    offered = [t[0] for t in prefs.get_device_types(bpy.context)]
+    for kind in ("OPTIX", "CUDA"):
+        if kind not in offered:
+            continue
+        prefs.compute_device_type = kind
+        prefs.refresh_devices()
+        found = [d for d in prefs.devices if d.type == kind]
+        if found:
+            for d in prefs.devices:
+                d.use = d.type == kind
+            c.device = "GPU"
+            return f"{kind}: " + ", ".join(d.name for d in found)
+    raise RuntimeError("a GPU render was asked for (render device GPU), but Cycles finds no OptiX or CUDA device here")
+
+
+def setup_render(r: dict) -> str:
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     c = sc.cycles
-    c.device = "CPU"
+    device = setup_device(c, r["device"])
+    if r.get("threads"):
+        sc.render.threads_mode, sc.render.threads = "FIXED", int(r["threads"])
     c.samples = r["samples"]
     c.use_adaptive_sampling = True
     c.adaptive_threshold = r["adaptive_threshold"]
@@ -388,6 +505,7 @@ def setup_render(r: dict):
             sc.cycles.denoising_quality = "HIGH"
         except (AttributeError, TypeError):
             pass
+        sc.cycles.denoising_use_gpu = r["device"] == "GPU"
     sc.render.resolution_percentage = 100
     sc.render.use_persistent_data = True
     sc.render.image_settings.file_format = "PNG"
@@ -399,6 +517,7 @@ def setup_render(r: dict):
     except TypeError:
         pass
     sc.view_settings.exposure = r["exposure"]
+    return device
 
 
 def set_format(sc, fmt: str):
@@ -563,37 +682,40 @@ def add_cyc(c: dict):
     return ob
 
 
-def _flat(name: str, value: float):
+def _flat(name: str, colour: tuple):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt, N, L = _nodes(mat)
     out = N.new("ShaderNodeOutputMaterial")
     em = N.new("ShaderNodeEmission")
-    em.inputs["Color"].default_value = (value, value, value, 1.0)
+    em.inputs["Color"].default_value = (*colour, 1.0)
     em.inputs["Strength"].default_value = 1.0
     L.new(em.outputs["Emission"], out.inputs["Surface"])
     return mat
 
 
-def render_gem_mask(path: str, pieces, cyc):
-    """Which pixels show a stone, with occlusion (a stone behind the shank is not one): one sample, no bounces,
-    the stones flat white, the metal and the sweep flat black, the world black. engine/render.py develops the
-    stones without the gold look from this mask."""
+def render_object_mask(path: str, pieces, cyc):
+    """What the camera really sees, with occlusion: one sample, no bounces, stones red, metal green, the sweep and the
+    world black. engine/render.py develops the stones without the gold look from it and checks the picture by it."""
     sc = bpy.context.scene
     c = sc.cycles
     keep = (c.samples, c.use_adaptive_sampling, c.use_denoising, c.max_bounces, sc.world)
-    white, black = _flat("mask_white", 1.0), _flat("mask_black", 0.0)
+    paint = {"gem": _flat("mask_gem", (1, 0, 0)), "metal": _flat("mask_metal", (0, 1, 0)),
+             "sweep": _flat("mask_sweep", (0, 0, 0))}
     saved = []
     for ob in list(pieces) + ([cyc] if cyc is not None else []):
         saved.append((ob, list(ob.data.materials)))
         ob.data.materials.clear()
-        ob.data.materials.append(white if ob.name.startswith("gem_") else black)
+        ob.data.materials.append(paint["sweep" if ob is cyc else "gem" if ob.name.startswith("gem_") else "metal"])
     w = bpy.data.worlds.new("mask_world")
     sc.world = w
     c.samples, c.use_adaptive_sampling, c.use_denoising, c.max_bounces = 1, False, False, 0
+    view = sc.view_settings.view_transform
+    sc.view_settings.view_transform = "Raw"
     set_format(sc, "PNG")
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
+    sc.view_settings.view_transform = view
     for ob, mats in saved:
         ob.data.materials.clear()
         for m in mats:
@@ -612,19 +734,17 @@ def main():
     cfg = json.loads(Path(config_path()).read_text())
     t0 = time.time()
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    setup_render(cfg["render"])
+    device = setup_render(cfg["render"])
     mapping = setup_world(cfg["world"])
     pieces = []
     for o in cfg["objects"]:
-        ob = add_mesh(o["name"], o["mesh"], o["smooth_angle"])
+        ob = add_mesh(o["name"], o["mesh"])
         pieces.append(ob)
         m = o["material"]
-        mat = metal_material(o["name"], m) if m["type"] == "metal" else gem_material(o["name"], m)
+        mat = MATERIALS[m["type"]](o["name"], m)
         ob.data.materials.append(mat)
     floor = add_floor(cfg["floor"]) if cfg.get("floor") else None
     cyc = add_cyc(cfg["cyc"]) if cfg.get("cyc") else None
-    if cyc is not None:
-        bpy.context.scene.render.film_transparent = False
     sc = bpy.context.scene
     r = cfg["render"]
     cam_data = bpy.data.cameras.new("cam")
@@ -635,7 +755,7 @@ def main():
     cam_data.clip_end = cfg["render"]["clip_end"]
     cam_data.sensor_fit = "HORIZONTAL"
     lights = {}
-    timings = {"build_s": round(time.time() - t0, 2), "views": {}}
+    timings = {"build_s": round(time.time() - t0, 2), "views": {}, "device": device}
     for c in cfg["cameras"]:
         t = time.time()
         cam_data.lens = c["lens_mm"]
@@ -674,6 +794,8 @@ def main():
             ob.matrix_world = Matrix.Translation(Vector(lj["location"])) @ Matrix(lj["rotation"]).to_4x4()
         if cyc is not None:
             cyc.matrix_world = Matrix(c["cyc_matrix"])
+            cyc.hide_render = not c["sweep"]
+            sc.render.film_transparent = not c["sweep"]
         if mapping is not None:
             mapping.inputs["Rotation"].default_value = Matrix(c["world_rotation"]).to_euler("XYZ")
         Path(c["out"]).parent.mkdir(parents=True, exist_ok=True)
@@ -692,8 +814,8 @@ def main():
             set_format(sc, "PNG")
             sc.render.filepath = c["out"]
             bpy.ops.render.render(write_still=True)
-        if c.get("gem_mask_out"):
-            render_gem_mask(c["gem_mask_out"], pieces, cyc)
+        if c.get("mask_out"):
+            render_object_mask(c["mask_out"], pieces, cyc)
         if floor is not None and c.get("shadow_out"):
             # soft contact shadow: low frequency, so a small, quick render is enough (upscaled in render.py)
             shadow_mode(floor, pieces, True)

@@ -1,34 +1,27 @@
-"""Phase 5: the engine side of web/ENGINE_CONTRACT.md. One stage of a customer's design job, started by the web app's
-`workflow_dispatch` of .github/workflows/engine.yml, reported back by callbacks.
+"""Phase 5: the engine side of web/ENGINE_CONTRACT.md. One run = one stage of one customer's design. The repository
+and its workflow logs are public, so a run knows only an opaque id: it asks the app for the work, uploads the files
+straight to the app's private storage and reports back, all with the shared secret.
 
-usage (what engine.yml runs; inputs arrive through env, never interpolated into the shell):
-    uv run python engine/contract.py --job-id J --stage analyze|variations|build --photo-url URL \
-        --params '{"attempt": 1, ...}' --callback-url URL [--work jobs/J]
-    ENGINE_CALLBACK_SECRET   the callback bearer secret (a repository secret, referenced by name only)
-    GITHUB_TOKEN, GITHUB_REPOSITORY   where build/variation files are published (release `job-<job_id>`)
+usage (engine.yml):
+    python3 engine/contract.py start  --run-id R             tell the app the run has begun (stdlib only)
+    uv run python engine/contract.py run --run-id R --work DIR   do the stage
+    python3 engine/contract.py close  --run-id R --work DIR  after a stop: send what is still unsent (stdlib only)
+by hand, for a build a person finished (web/ENGINE_CONTRACT.md, "Finishing a design by hand"):
+    uv run python engine/contract.py deliver --run-id R --job-dir <guarded job folder> --work DIR
+env: ENGINE_APP_URL, ENGINE_CALLBACK_SECRET; ENGINE_DEV_PARAMS (JSON, development only, see dev_params)
 
-Stages (contract §3), each calling the module that owns the work; nothing here re-implements it:
-    analyze     photo_gate.check_many → understand → recommend → stone_policy.options_for → weight.estimate
-    variations  understand → variations.run_job → variations.to_contract
-    build       retry.guarded_job (job.run_job → verify → retry ladder → escalation), then the delivered files
+Stages, each calling the module that owns the work; nothing here re-implements it:
+    analyze     photo_gate.check_many -> understand -> recommend -> stone_policy.options_for -> weight.estimate
+    variations  understand -> variations.run_job -> variations.to_contract
+    build       the requested changes -> retry.guarded_job (run_job -> verify -> retry ladder) -> the delivered files
 
-Callbacks (contract §2): `running` at each pipeline step (plain-language `step`), then EXACTLY ONE terminal
-callback (`done`, `failed`, `finalizing` or `needs_attention`), every one echoing `job_id`, `stage`, `attempt`.
-- A photo too poor to use is the only decline: `needs_attention` with `result.needs_attention.photo = true`.
-- A build that verify has not passed after its retries is `finalizing` (retry.callback_body): no files, no charge.
-- An uncaught exception is `failed` with a plain message (the traceback stays in the workflow log).
-
-Development knobs the web app never sends (ledger #35: no Anthropic key during development):
-    params.spec_key   replay a recorded DesignSpec reading; without it a photo whose sha256 is recorded in
-                      analysis/understanding or analysis/bench_complex readings is replayed, else the Anthropic
-                      reader runs (needs ANTHROPIC_API_KEY)
-    params.glb_url    reuse a Tripo GLB (no credits), e.g. a tripo-cache or gate-meshes release asset
-    params.judgments + params.judgment_key   recorded vision judgments for verify's design match
-    params.max_tripo_calls   0 for runs that must spend no credits (default retry.MAX_TRIPO_CALLS)
+A stage ends in exactly one final report. A photo too poor to use is the only decline (`needs_attention`); a build
+that did not pass, or that broke, is `finalizing` and goes to a person (ledger #50), never `failed`.
+Everything the engine prints goes to DIR/engine.log, which is uploaded privately; the public log gets `say` lines.
 """
 from __future__ import annotations
 
-import base64
+import contextlib
 import hashlib
 import json
 import os
@@ -37,6 +30,7 @@ import sys
 import threading
 import time
 import traceback
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -45,90 +39,294 @@ ROOT = ENGINE.parent
 sys.path.insert(0, str(ENGINE))
 sys.path.insert(0, str(ROOT / 'tools'))
 
-STAGES = ('analyze', 'variations', 'build')
-TERMINAL = ('done', 'failed', 'finalizing', 'needs_attention')
-MAX_BODY = 4 * 1024 * 1024        # contract §2: the callback body stays under 4 MB
-INLINE_MAX = 512 * 1024           # files inlined as data_base64 only when this small
+import pieces  # noqa: E402
+import saved_work  # noqa: E402 - stdlib only, like all that `start` and `close` need
+from deadline import Deadline  # noqa: E402
+from gate_rules import NEW_ATTEMPT_SECONDS  # noqa: E402
+
 NAME_RE = re.compile(r'[^A-Za-z0-9._-]')
 READINGS = (ROOT / 'analysis' / 'understanding' / 'readings.json',
             ROOT / 'analysis' / 'bench_complex' / 'readings.json')
-FAILED_MESSAGE = "Something went wrong on our side while working on your design. Please try again in a few minutes."
-# job.py step → what the customer reads while it runs (≤ 140 chars)
+HEARTBEAT_S = 240                 # the app calls a run lost after 45 silent minutes
+RETRY_WAITS = (2, 5, 10, 20, 30, 60, 60, 60, 120, 120, 120)  # about 10 minutes: an app redeploy or a short outage
+MULTIPART_OVER = 100 * 1024 ** 2  # above this a file goes up in parts
+PART_BYTES = 8 * 1024 ** 2
+MIN_RENDERS = 6                   # the pictures the app needs to sell a design (web/lib/engineReports.ts)
+ETA_MINUTES = 240
+PREVIEW_SIDE = 1200
+DOWNLOAD_WAITS = (2, 10, 30)      # between the tries of a download that got no clear answer
+OTHER_STEP = 'Working on the details'
+# job.py step -> what the customer reads while it runs (<= 140 chars), in the order the steps run
 STEP_PLAIN = {
     'photo_gate': 'Checking your photo', 'preprocess': 'Preparing your photo', 'understand': 'Reading your design',
+    'reading_check': 'Reading your design', 'photo_detail': 'Reading the fine details',
     'recipe': 'Planning the construction', 'recommend': 'Working out every dimension',
-    'stone_options': 'Choosing the stone holders', 'image_to_3d': 'Building the 3D model',
-    'repair': 'Cleaning up the 3D model', 'canonicalise': 'Sizing the piece', 'symmetry': 'Balancing both sides',
-    'shank': 'Fitting the band to your size', 'seats': 'Adding stone holders', 'gallery': 'Finishing the setting',
-    'regions': 'Rebuilding the fine details', 'lighten': 'Optimising the gold weight',
-    'castability': 'Checking that it casts cleanly in gold', 'render': 'Rendering photos of your design',
+    'stone_options': 'Choosing the stone holders', 'cad_intent': 'Planning the construction',
+    'cad_build': 'Building the 3D model', 'cad_reference': 'Comparing the design with your photo',
+    'image_to_3d': 'Building the 3D model', 'repair': 'Cleaning up the 3D model', 'canonicalise': 'Sizing the piece',
+    'symmetry': 'Balancing both sides', 'shank': 'Fitting the band to your size',
+    'seat_detect': 'Finding every stone', 'seats': 'Adding stone holders', 'gallery': 'Finishing the setting',
+    'regions': 'Rebuilding the fine details', 'detail_reading': 'Reading the fine details',
+    'fine_detail': 'Rebuilding the fine details',
+    'texture': 'Finishing the surfaces', 'finish': 'Finishing the surfaces', 'findings': 'Adding the clasps and loops',
+    'lighten': 'Optimising the gold weight', 'weigh': 'Weighing the gold',
+    'castability': 'Checking that it casts cleanly in gold', 'castfix': 'Checking that it casts cleanly in gold',
+    'quality': 'Checking every detail', 'render': 'Rendering photos of your design',
     'export': 'Preparing the factory files', 'judge': 'Comparing the design with your photo',
 }
-LOOK_DEV_PRESETS = ('preview',)  # engine/render.py LOOK_DEV_PRESETS (test_render_step keeps them equal)
-PIECE_TYPES = ('ring', 'bracelet', 'bangle', 'necklace', 'pendant', 'earrings')
-NEEDS_SIZE = ('ring', 'bracelet', 'bangle', 'necklace')
-# stone_policy's price words → the contract's `$`…`$$$$` (§3 analyze); the word is kept as `price_label`
+LOOK_DEV_PRESETS = ('preview', 'check')  # engine/render.py LOOK_DEV_PRESETS (test_render_step keeps them equal)
+# stone_policy's price words -> the contract's `$`...`$$$$`; the word is kept as `price_label`
 PRICE_TIER = {'budget': '$', 'budget-mid': '$$', 'mid': '$$', 'mid-premium': '$$$', 'premium': '$$$',
               'luxury': '$$$$'}
 
 
-# ---------------------------------------------------------------- callbacks
+# ---------------------------------------------------------------- the public log
 
-class Callbacks:
-    """POSTs contract callbacks; keeps a log (written to callbacks.json by the CLI). Exactly one terminal."""
+_public = None  # where `say` writes while a stage's own output is kept private
 
-    def __init__(self, url, job_id, stage, attempt, secret=None, post=None, tries=4):
-        self.url, self.job_id, self.stage, self.attempt = url, job_id, stage, attempt
-        self.secret = secret if secret is not None else os.environ.get('ENGINE_CALLBACK_SECRET', '')
-        self.post, self.tries = post or http_post, tries
-        self.log, self.terminal = [], None
-        self._lock = threading.Lock()
 
-    def send(self, status, **fields) -> dict:
-        body = {'job_id': self.job_id, 'stage': self.stage, 'attempt': self.attempt, 'status': status,
-                **{k: v for k, v in fields.items() if v is not None}}
-        with self._lock:
-            if self.terminal is not None:
-                raise RuntimeError(f'a terminal callback ({self.terminal}) was already sent')
-            data = json.dumps(body, default=str).encode()
-            if len(data) > MAX_BODY:
-                raise ValueError(f'callback body {len(data)} B is over the contract 4 MB')
-            if status in TERMINAL:
-                self.terminal = status
-            t0, resp, err = time.time(), None, None
-            for i in range(self.tries):
-                try:
-                    resp = self.post(self.url, data, {'Content-Type': 'application/json',
-                                                      'Authorization': f'Bearer {self.secret}'})
-                    if resp[0] != 422:  # 422: the app could not fetch a file yet → retry the callback
-                        break
-                except OSError as e:  # network: retry; a terminal callback must arrive
-                    err = f'{type(e).__name__}: {e}'
-                time.sleep(min(2 ** i, 8) if i + 1 < self.tries else 0)
-            self.log.append({'t': round(t0, 3), 'status': status, 'step': body.get('step'),
-                             'bytes': len(data), 'http': resp[0] if resp else None, 'error': None if resp else err})
-        return body
+def say(event: str, **fields):
+    """One structured line for the public workflow log: never a customer's data, link, file or wording."""
+    print(json.dumps({'event': event, **fields}), file=_public or sys.stdout, flush=True)
+
+
+@contextlib.contextmanager
+def private_output(log: Path):
+    """Send everything the engine and its child processes print to `log`; only `say` still reaches the public log."""
+    global _public
+    sys.stdout.flush()
+    sys.stderr.flush()
+    kept = os.dup(1), os.dup(2)
+    _public = os.fdopen(os.dup(1), 'w')
+    with open(log, 'ab') as f:
+        os.dup2(f.fileno(), 1)
+        os.dup2(f.fileno(), 2)
+    try:
+        yield
+    finally:
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os.dup2(kept[0], 1)
+        os.dup2(kept[1], 2)
+        for fd in kept:
+            os.close(fd)
+        _public.close()
+        _public = None
+
+
+def describe(e: BaseException) -> str:
+    """What may be said about an error in public: its type and the engine line it came from, not its text."""
+    frames = [f for f in traceback.extract_tb(e.__traceback__) if Path(f.filename).parent in (ENGINE, ROOT / 'tools')]
+    return type(e).__name__ + (f' at {Path(frames[-1].filename).name}:{frames[-1].lineno}' if frames else '')
+
+
+# ---------------------------------------------------------------- the app
+
+class NotCurrent(Exception):
+    """The customer moved on, or the run already ended: stop before anything is spent."""
+
+
+class NotAccepted(Exception):
+    """The app did not take a request, also after sending it again."""
+
+    def __init__(self, what, status=None):
+        super().__init__(f'{what}: {status or "no answer"}')
+        self.status = status
+
+
+def http(method, url, data=None, headers=None, timeout=60):
+    """-> (status, body, headers); OSError when there was no answer. `data`: bytes or an open file."""
+    req = urllib.request.Request(url, data=data, headers=headers or {}, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read(), r.headers
+    except urllib.error.HTTPError as e:
+        return e.code, e.read(), e.headers
+
+
+class App:
+    """The web app's engine API (web/ENGINE_CONTRACT.md) for one run."""
+    PART = 'runs'  # field_report.ReportApi speaks to 'reports'
+
+    def __init__(self, run_id, url=None, secret=None, work=None, waits=RETRY_WAITS):
+        if not re.fullmatch(r'[0-9a-f-]{36}', run_id or ''):
+            raise ValueError('run id: a UUID')
+        url = url or os.environ.get('ENGINE_APP_URL') or ''
+        if not re.match(r'https://|http://(localhost|127\.0\.0\.1)[:/]', url):  # the secret travels in every request
+            raise ValueError('ENGINE_APP_URL: the https address of the app')
+        self.run_id, self.waits = run_id, waits
+        self.base = f"{url.rstrip('/')}/api/engine/{self.PART}/{run_id}"
+        self.auth = {'Authorization': f"Bearer {secret or os.environ['ENGINE_CALLBACK_SECRET']}",
+                     'Content-Type': 'application/json'}
+        self.outbox = Path(work) / 'report.json' if work else None  # the final report until the app has taken it
+        self._lock = threading.Lock()  # a heartbeat never overtakes the final report
+
+    def _insist(self, what, send, again=lambda status: status == 429 or status >= 500):
+        """Send until there is an answer that sending again would not change."""
+        status = None
+        for wait in (*self.waits, None):
+            try:
+                status, body, headers = send()
+                if not again(status):
+                    return status, body, headers
+            except OSError as e:
+                status = None
+                say('no_answer', run=self.run_id, what=what, error=type(e).__name__)
+            if wait is not None:
+                time.sleep(wait)
+        raise NotAccepted(what, status)
+
+    def _json(self, what, method, path, body=None):
+        data = None if body is None else json.dumps(body, default=str).encode()
+        status, raw, _ = self._insist(what, lambda: http(method, self.base + path, data, self.auth))
+        if status == 409:
+            raise NotCurrent(what)
+        if status >= 300:
+            raise NotAccepted(what, status)
+        return json.loads(raw)
+
+    def order(self) -> dict:
+        return self._json('order', 'GET', '')
 
     def running(self, step, progress=None):
-        return self.send('running', step=step[:140], progress=None if progress is None else round(progress, 3))
+        """Progress is a courtesy: one that gets lost is replaced by the next."""
+        body = {'status': 'running', 'step': step[:140], 'progress': progress}
+        try:
+            with self._lock:
+                status, _, _ = http('POST', self.base + '/report', json.dumps(body).encode(), self.auth, timeout=20)
+            if status >= 300:
+                say('progress_not_taken', run=self.run_id, status=status)
+        except OSError as e:
+            say('progress_not_taken', run=self.run_id, error=type(e).__name__)
+
+    def finish(self, status, **fields) -> dict:
+        """The final report. Kept in the outbox until the app has it, so `close` can send it again."""
+        body = {'status': status, **{k: v for k, v in fields.items() if v is not None}}
+        if self.outbox:
+            self.outbox.write_text(json.dumps({'body': body, 'accepted': False}, default=str))
+        with self._lock:
+            answer = self._json('final_report', 'POST', '/report', body)
+        if self.outbox:
+            self.outbox.write_text(json.dumps({'body': body, 'accepted': True}, default=str))
+        say('final_report_accepted', run=self.run_id, reported=status, app_status=answer.get('status'),
+            ignored=answer.get('ignored'))
+        return body
+
+    def upload(self, files: list[dict]) -> list[dict]:
+        """[{name, path}] straight to the app's private storage -> what the report says about them."""
+        listed = [{'name': f['name'], 'size': Path(f['path']).stat().st_size, 'sha256': sha256_file(f['path'])}
+                  for f in files]
+        if not listed:
+            return []
+        targets = {u['name']: u for u in self._json('upload_urls', 'POST', '/files', {'files': listed})['uploads']}
+        for f, info in zip(files, listed):
+            t = targets[f['name']]
+            if info['size'] > MULTIPART_OVER and t.get('multipart_url'):
+                self._upload_parts(Path(f['path']), t)
+                continue
+
+            def put(path=f['path'], t=t, size=info['size']):
+                with open(path, 'rb') as data:
+                    return http('PUT', t['url'], data, {**t['headers'], 'Content-Length': str(size)}, timeout=900)
+            self._stored(put)
+        say('files_uploaded', run=self.run_id, files=len(listed), bytes=sum(i['size'] for i in listed))
+        return listed
+
+    def book(self, records: dict[str, str]):
+        """Tell the app of everything this stage has paid for. Called before each paid request (saved_work.py):
+        when this raises, the request is not sent."""
+        self._json('records', 'POST', '/records', {'records': records})
+
+    def _stored(self, send):
+        status, body, headers = self._insist('upload', send)
+        if status >= 300:
+            raise NotAccepted('upload', status)
+        return body, headers
+
+    def _upload_parts(self, path: Path, t: dict):
+        """The storage's multipart protocol: create, the parts, complete."""
+        def step(action, data, **extra):
+            head = {**t['headers'], 'x-mpu-action': action, **extra}
+            return json.loads(self._stored(lambda: http('POST', t['multipart_url'], data, head, timeout=300))[0])
+        up = step('create', b'')
+        ids = {'x-mpu-key': urllib.request.quote(up['key'], safe=''), 'x-mpu-upload-id': up['uploadId']}
+        parts = []
+        with open(path, 'rb') as f:
+            while chunk := f.read(PART_BYTES):
+                n = len(parts) + 1
+                sent = step('upload', chunk, **ids, **{'x-mpu-part-number': str(n)})
+                parts.append({'partNumber': n, 'etag': sent['etag']})
+        step('complete', json.dumps(parts).encode(), **ids, **{'Content-Type': 'application/json'})
 
 
-def http_post(url, data: bytes, headers: dict):
-    req = urllib.request.Request(url, data=data, headers=headers, method='POST')
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return r.status, r.read()
-    except urllib.error.HTTPError as e:
-        return e.code, e.read()
+class Progress:
+    """What the customer sees while a stage runs: each new step, and the same step again when one takes long, so the
+    app never takes a working run for a lost one."""
 
+    def __init__(self, app: App, every=2.0, heartbeat=HEARTBEAT_S):
+        self.app, self.every, self.heartbeat = app, every, heartbeat
+        self.job_dir, self.last, self.at, self.sent = None, None, 0.0, 0.0
+        self._stop, self._seen = threading.Event(), None
+        self.thread = threading.Thread(target=self._loop, daemon=True)
+
+    def step(self, text, progress):
+        self.last, self.at = text, max(self.at, round(progress, 3))  # a second attempt does not move the bar back
+        self.sent = time.monotonic()
+        self.app.running(text, self.at)
+
+    def watch(self, job_dir: Path):
+        """Follow a guarded job's own report from here on."""
+        self.job_dir = job_dir
+
+    def _loop(self):
+        while not self._stop.wait(self.every):
+            self.poll()
+
+    def poll(self):
+        new = self._pipeline_step()
+        if new and new != self._seen:
+            self._seen = new
+            attempt, name = new
+            order = list(STEP_PLAIN)
+            at = 0.05 + 0.9 * order.index(name) / len(order) if name in STEP_PLAIN else self.at
+            self.step(STEP_PLAIN.get(name, OTHER_STEP) + (' (refining the design)' if attempt != '00' else ''), at)
+        elif self.last and time.monotonic() - self.sent >= self.heartbeat:
+            self.step(self.last, self.at)
+
+    def _pipeline_step(self):
+        reports = sorted(self.job_dir.glob('attempts/*/job_report.json')) if self.job_dir else []
+        if not reports:
+            return None
+        try:
+            steps = json.loads(reports[-1].read_text()).get('steps')
+        except (OSError, ValueError):  # caught in the middle of a write: next time
+            return None
+        return (reports[-1].parent.name, steps[-1].get('step')) if steps else None
+
+    def __enter__(self):
+        self.thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        self._stop.set()
+        self.thread.join(timeout=30)
+
+
+# ---------------------------------------------------------------- files
 
 def download(url, dest: Path) -> Path:
-    """Plain GET, no headers (contract §1: the photo URL is signed). file:// works too (tests, local runs)."""
+    """Plain GET: the link is signed. Tried again unless the answer is a clear no."""
     dest.parent.mkdir(parents=True, exist_ok=True)
-    with urllib.request.urlopen(url, timeout=120) as r, open(dest, 'wb') as f:
-        while chunk := r.read(1 << 20):
-            f.write(chunk)
-    return dest
+    for wait in (*DOWNLOAD_WAITS, None):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r, open(dest, 'wb') as f:
+                while chunk := r.read(1 << 20):
+                    f.write(chunk)
+            return dest
+        except OSError as e:
+            if wait is None or (isinstance(e, urllib.error.HTTPError) and e.code < 500):
+                raise
+            time.sleep(wait)
 
 
 def sha256_file(path) -> str:
@@ -140,7 +338,7 @@ def sha256_file(path) -> str:
 
 
 def safe_name(name: str) -> str:
-    """contract §2: files[].name is [A-Za-z0-9._-], at most 120 chars."""
+    """A file name the app takes: [A-Za-z0-9._-], at most 120 characters."""
     n = NAME_RE.sub('_', name)
     if len(n) > 120:
         stem, dot, ext = n.rpartition('.')
@@ -148,66 +346,11 @@ def safe_name(name: str) -> str:
     return n
 
 
-# ---------------------------------------------------------------- files
-
-class InlinePublisher:
-    """Files as data_base64 (tests, and small files when no release can be written)."""
-
-    def publish(self, files: list[dict]) -> list[dict]:
-        out = []
-        for f in files:
-            raw = Path(f['path']).read_bytes()
-            if len(raw) > INLINE_MAX:
-                raise ValueError(f"{f['name']}: {len(raw)} B is too big to inline; publish to a release")
-            out.append({'name': f['name'], 'data_base64': base64.b64encode(raw).decode()})
-        return out
-
-
-class ReleasePublisher:
-    """Files as assets of the release `job-<job_id>` of this (private) repo, linked by the API asset URL, which the
-    app downloads with its GITHUB_TOKEN (contract §2)."""
-
-    def __init__(self, job_id, repo=None, token=None, api='https://api.github.com',
-                 uploads='https://uploads.github.com'):
-        self.tag = safe_name(f'job-{job_id}')
-        self.repo = repo or os.environ.get('GITHUB_REPOSITORY', 'ahmadmhdnabilalzain-bot/jewelrycad-hybrid')
-        self.token = token or os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN')
-        self.api, self.uploads = api, uploads
-
-    def _req(self, method, url, data=None, ctype='application/json'):
-        import requests
-        h = {'Authorization': f'Bearer {self.token}', 'Accept': 'application/vnd.github+json',
-             'X-GitHub-Api-Version': '2022-11-28'}
-        if data is not None:
-            h['Content-Type'] = ctype
-        return requests.request(method, url, headers=h, data=data, timeout=300)
-
-    def release(self) -> dict:
-        r = self._req('GET', f'{self.api}/repos/{self.repo}/releases/tags/{self.tag}')
-        if r.status_code == 200:
-            return r.json()
-        r = self._req('POST', f'{self.api}/repos/{self.repo}/releases',
-                      json.dumps({'tag_name': self.tag, 'name': self.tag, 'prerelease': True,
-                                  'body': 'Files of one web-app design job (engine/contract.py). The app copies '
-                                          'them into its own storage; this release can be deleted afterwards.'}))
-        r.raise_for_status()
-        return r.json()
-
-    def publish(self, files: list[dict]) -> list[dict]:
-        rel = self.release()
-        have = {a['name']: a for a in rel.get('assets', [])}
-        out = []
-        for f in files:
-            if f['name'] in have:  # a re-run of the same attempt: replace the asset
-                self._req('DELETE', f"{self.api}/repos/{self.repo}/releases/assets/{have[f['name']]['id']}")
-            r = self._req('POST', f"{self.uploads}/repos/{self.repo}/releases/{rel['id']}/assets?name={f['name']}",
-                          Path(f['path']).read_bytes(), 'application/octet-stream')
-            r.raise_for_status()
-            out.append({'name': f['name'], 'url': f"{self.api}/repos/{self.repo}/releases/assets/{r.json()['id']}"})
-        return out
-
-
 # ---------------------------------------------------------------- the order
+
+KARATS = ('18k', '21k', '22k', '14k')
+MM_PER = {'cm': 10, 'in': 25.4}
+
 
 def size_of(params: dict):
     """contract `params.size` → the engine's size: ring {'id_mm'|'us'}, length → mm, none → None."""
@@ -226,31 +369,22 @@ def size_of(params: dict):
     if kind == 'length':
         if s.get('length_mm'):
             return {'length_mm': float(s['length_mm'])}
-        mm = {'mm': 1, 'cm': 10, 'in': 25.4}[s.get('unit', 'mm')]
-        return {'length_mm': float(s['value']) * mm}
+        return {'length_mm': float(s['value']) * MM_PER[s['unit']]}
     return None
 
 
 def karat_of(params: dict) -> str:
-    k = str(params.get('karat') or '18k').lower().rstrip('k')
-    if k not in ('18', '21', '22', '14'):
-        raise ValueError(f"karat {params.get('karat')!r}: the product is gold 18k, 21k, 22k (rarely 14k)")
-    return f'{k}k'
-
-
-def piece_type(spec) -> str:
-    cat, t = spec.piece.category, spec.piece.type
-    if cat == 'bracelet' and ('bangle' in t or 'cuff' in t):
-        return 'bangle'
-    return {'earring': 'earrings'}.get(cat, cat)
+    k = params.get('karat') or '18k'
+    if k not in KARATS:
+        raise ValueError(f'karat {k!r}: one of {KARATS}')
+    return k
 
 
 def summary(spec) -> str:
     """One plain sentence (contract §3 analyze)."""
     words = spec.piece.type.split('.')[1:] or [spec.piece.category]
     kind = ' '.join(w.replace('_', ' ') for w in words if w not in ('fashion',))
-    noun = {'earring': 'pair of earrings', 'bracelet': 'bracelet', 'necklace': 'necklace', 'pendant': 'pendant',
-            'ring': 'ring'}[spec.piece.category]
+    noun = pieces.of_spec(spec).noun
     colour = (spec.metal.colour or 'yellow') if spec.metal is not None else 'yellow'
     head = f"A {colour} gold {noun}" + (f" ({kind})" if kind and kind not in noun else '')
     if not spec.stones:
@@ -290,19 +424,192 @@ def recorded(photo: Path, params: dict, paths=READINGS) -> tuple[str, Path] | No
     raise KeyError(f'no recorded reading {key!r}')
 
 
+# ---------------------------------------------------------------- requested changes
+
+STONE_WORDS = {'cz': 'cz', 'cubic zirconia': 'cz', 'moissanite': 'moissanite', 'lab diamond': 'diamond_lab',
+               'lab grown diamond': 'diamond_lab', 'natural diamond': 'diamond_natural'}
+COLOUR_WORDS = {'yellow': 'yellow', 'white': 'white', 'rose': 'rose', 'pink': 'rose'}
+WEIGHT_WORDS = {'lighter': 'lightest', 'lightest': 'lightest', 'heavier': 'recommended', 'sturdier': 'recommended'}
+# words that carry no wish of their own. Any other word means the request is about more than the order (one part of
+# the piece, a "not", another material) and is not read as a change of the order
+FILLER = frozenset((
+    'please make it all in to the a an of my this i we want would like could can you change switch use go for with be '
+    'as possible instead ring bracelet bangle necklace pendant earrings piece design whole entire gold colour color stone '
+    'stones version bit little much have prefer long').split())
+SIZE_LIMITS = {'us': (3, 13), 'eu': (41, 76)}
+LENGTH_UNITS = {'cm': 'cm', 'centimeters': 'cm', 'centimetres': 'cm', 'in': 'in', 'inch': 'in', 'inches': 'in'}
+
+
+def read_clause(clause: str, params: dict) -> dict | None:
+    """One wish -> the parts of the order it changes ({'karat': '21k', ...}), or None when it is about anything else.
+    Strict on purpose: "white gold prongs" is not an order for a white gold ring."""
+    t = clause.lower().replace("i'd", 'i').replace('lab-grown', 'lab grown').strip(' .!?')
+    t = re.sub(r'\binstead of .*$|\bfrom \w+( gold)?(?= to )|\bnot (yellow|white|rose|pink)( gold)?$', '', t)
+    found = {}
+
+    def take(pattern, key, value):
+        nonlocal t
+        m = re.search(pattern, t)
+        if m:
+            found[key] = value(m)
+            t = t[:m.start()] + ' ' + t[m.end():]
+    size = params.get('size') or {}
+    if re.search(r'\bstones?\b', t) or re.search(r'\b(' + '|'.join(STONE_WORDS) + r')s?\b', t):
+        take(r'\b(' + '|'.join(STONE_WORDS) + r')s?\b', 'stone_type', lambda m: STONE_WORDS[m[1]])
+        if re.search(r'\bstones?\b', t) and 'stone_type' not in found:
+            return None  # "lighter stones": about the stones, not about the ring's weight
+    if size.get('kind') == 'ring':
+        take(r'\b(?:size (?:to )?(?:(us|eu) )?|(us|eu) (?:size )?)(\d+(?:\.\d+)?)(?: (us|eu))?\b', 'size',
+             lambda m: (m[1] or m[2] or m[4] or str(size.get('system')).lower(), float(m[3])))
+    if size.get('kind') == 'length':
+        take(r'\b(?:(?:size|length) (?:to )?)?(\d+(?:\.\d+)?) ?(' + '|'.join(LENGTH_UNITS) + r')\b', 'size',
+             lambda m: (LENGTH_UNITS[m[2]], float(m[1])))
+    take(r'\b(\d\d) ?(?:k|kt|karat|carat)\b', 'karat', lambda m: f'{m[1]}k')
+    if re.search(r'\bgold\b', t):  # "white" alone may mean a stone
+        take(r'\b(' + '|'.join(COLOUR_WORDS) + r')\b', 'gold_colour', lambda m: COLOUR_WORDS[m[1]])
+    if not re.search(r'\bcolou?r\b', t):  # "a lighter colour" is not about weight
+        take(r'\b(' + '|'.join(WEIGHT_WORDS) + r')\b', 'weight_version', lambda m: WEIGHT_WORDS[m[1]])
+    if not found or set(re.findall(r"[^\s,]+", t)) - FILLER:
+        return None
+    return found
+
+
+def clauses(text: str) -> list[str]:
+    """A request -> its single wishes. A sentence naming two gold colours stays whole: "yellow and white gold" is one
+    wish for a two-tone piece, not an order for white gold."""
+    out = []
+    for sentence in re.split(r'[;\n]|[.!?](?:\s|$)', text):
+        kept = re.sub(r'\binstead of \w+|\bfrom \w+|\bnot \w+', '', sentence.lower())
+        two_tone = len(set(re.findall(r'\b(yellow|white|rose|pink)\b', kept))) > 1
+        out += [sentence] if two_tone else re.split(r',|\b(?:and|but|also|then)\b', sentence)
+    return [c.strip() for c in out if len(re.findall(r'\w', c)) >= 3]
+
+
+def refusal(found: dict, params: dict) -> str | None:
+    """Why the order cannot take this value, in the customer's words, or None when it can."""
+    if found.get('karat') and found['karat'] not in KARATS:
+        return 'we work in 14k, 18k, 21k and 22k gold'
+    if 'stone_type' in found and found['stone_type'] not in (params.get('stone_types') or []):
+        return "that stone doesn't suit this design"
+    if 'size' in found:
+        system, value = found['size']
+        if system in LENGTH_UNITS.values():
+            piece = piece_ordered(params)
+            lo, hi = piece.length_cm
+            cm = value * MM_PER[system] / 10
+            return None if lo <= cm <= hi else f'a {piece.noun} can be {lo} to {hi} cm long'
+        lo, hi = SIZE_LIMITS.get(system, (1, 0))
+        if not lo <= value <= hi:
+            return 'please tell us a US or EU ring size'
+    return None
+
+
+def plan_changes(params: dict) -> tuple[dict, list[dict], list[dict]]:
+    """The customer's wishes, oldest first -> (the order with every change it can take, the wishes left for the
+    design itself [{id, text, latest}], what became of the latest request so far [{text, applied, note?}])."""
+    order, wishes, outcomes = dict(params), [], []
+    for change in params.get('changes') or []:
+        for clause in clauses(change['text']):
+            found = read_clause(clause, order)
+            if found is None:
+                wishes.append({'id': change['id'], 'text': clause, 'latest': change['latest']})
+                continue
+            note = refusal(found, order)
+            if note is None:
+                if 'size' in found:
+                    system, value = found.pop('size')
+                    found['size'] = ({'kind': 'length', 'value': value, 'unit': system} if system in MM_PER else
+                                     {'kind': 'ring', 'system': system.upper(), 'value': f'{value:g}'})
+                now = {**order, 'gold_colour': order.get('gold_colour') or spec_colour(order)}
+                if all(same_value(k, now.get(k), v) for k, v in found.items()):
+                    note = ("it's already our " + ('lightest' if now['weight_version'] == 'lightest' else 'sturdier')
+                            + ' version') if set(found) == {'weight_version'} else "it's already like that"
+                else:
+                    order.update(found)
+            if change['latest']:
+                outcomes.append({'text': clause, 'applied': note is None, **({'note': note} if note else {})})
+    return order, wishes, outcomes
+
+
+def ordered_spec(params: dict) -> dict:
+    """The reading this order builds: the picked variation's, else the photo's."""
+    return (params.get('variation') or {}).get('spec') or params.get('spec') or {}
+
+
+def spec_colour(params: dict) -> str | None:
+    return (ordered_spec(params).get('metal') or {}).get('colour')
+
+
+def piece_ordered(params: dict) -> pieces.Piece:
+    if params.get('piece_type') in pieces.PIECES:
+        return pieces.named(params['piece_type'])
+    return pieces.of_spec(_module('understand').parse_spec(ordered_spec(params)))
+
+
+def same_value(key, now, new) -> bool:
+    if key != 'size':
+        return now == new
+    if new['kind'] == 'length':
+        return abs(size_of({'size': now})['length_mm'] - size_of({'size': new})['length_mm']) < 0.5
+    return (now or {}).get('system') == new['system'] and str((now or {}).get('value')) == new['value']
+
+
+ORDER_FIELDS = ('karat', 'gold_colour', 'weight_version', 'stone_type', 'size')
+
+
+def run_job_takes(name: str) -> bool:
+    """Whether engine/job.py's run_job has this parameter. retry.guarded_job drops unknown ones without a word, so a
+    request must not be called applied because it was passed along."""
+    import inspect
+    return name in inspect.signature(_module('job').run_job).parameters
+
+
+class ToldReader:
+    """The live reader, told what the piece is: the customer said its first reading was wrong."""
+
+    def __init__(self, provider, piece):
+        self.provider, self.piece, self.name = provider, piece, provider.name
+
+    def read(self, image, key=None):
+        return self.provider._ask(self.provider.build_request(image, f'the piece is {pieces.named(self.piece).reading}'))
+
+
+class OrderReader:
+    """Gives run_job the reading the customer's order was made from (for a variation: with its edit), so the build
+    makes what was shown. A second look at an unsure reading still goes to the live reader."""
+    name = 'order'
+
+    def __init__(self, spec: dict, live=None):
+        self.spec, self.live = spec, live
+
+    def read(self, image=None, key=None):
+        return _module('understand').parse_spec(self.spec)
+
+    def read_views(self, images=None, key=None, stage='views'):
+        if self.live is None:
+            raise KeyError('no live reader for a second look')
+        return self.live.read_views(images, key=key, stage=stage)
+
+
+def live_reader():
+    return _module('understand').AnthropicProvider() if os.environ.get('ANTHROPIC_API_KEY') else None
+
+
 def read_spec(photo: Path, params: dict, provider=None):
-    """→ (DesignSpec, how). The launch reader is the Anthropic API; in development a recorded reading."""
+    """-> (DesignSpec, how it was read): the order's own reading, a recorded one (development), or the live reader."""
     U = _module('understand')
     if provider is not None:
         return U.understand(photo, key=params.get('spec_key'), provider=provider), getattr(provider, 'name', '?')
+    if params.get('spec'):
+        return OrderReader(params['spec']).read(), 'order'
     hit = recorded(photo, params)
     if hit:
         return U.understand(photo, key=hit[0], provider=U.RecordedProvider(hit[1])), f'recorded:{hit[0]}'
-    if os.environ.get('ANTHROPIC_API_KEY'):
-        pr = U.AnthropicProvider()
-        return U.understand(photo, provider=pr), pr.name
-    raise RuntimeError('no photo reader: no recorded reading for this photo and no ANTHROPIC_API_KEY '
-                       '(development uses recorded readings, ledger #35)')
+    reader = live_reader()
+    if reader is None:
+        raise RuntimeError('no photo reader: no recorded reading for this photo and no ANTHROPIC_API_KEY')
+    piece = params.get('piece_type') or 'auto'
+    return U.understand(photo, provider=reader if piece == 'auto' else ToldReader(reader, piece)), reader.name
 
 
 def _module(name):
@@ -312,18 +619,18 @@ def _module(name):
 
 # ---------------------------------------------------------------- stages
 
-def stage_analyze(photo: Path, params: dict, cb: Callbacks, *, provider=None, gate_method='auto', **_):
+def stage_analyze(photo: Path, params: dict, progress: Progress, *, provider=None, gate_method=None, **_):
     G, J, S, W = _module('photo_gate'), _module('job'), _module('stone_policy'), _module('weight')
-    cb.running(STEP_PLAIN['photo_gate'], 0.1)
-    g = G.check_many([photo], method=gate_method)
+    progress.step(STEP_PLAIN['photo_gate'], 0.1)
+    g = G.check_many([photo], method=gate_method or params.get('gate_method') or 'auto')
     if not g.ok:  # the only decline (ledger #50): ask for a better photo, never charged
         return {'status': 'needs_attention', 'message': ' '.join(g.requests),
                 'result': {'needs_attention': {'photo': True, 'reasons': g.requests}}}
-    cb.running(STEP_PLAIN['understand'], 0.4)
+    progress.step(STEP_PLAIN['understand'], 0.4)
     spec, how = read_spec(photo, params, provider)
     karat = karat_of(params)
     size = size_of(params)
-    cb.running(STEP_PLAIN['stone_options'], 0.7)
+    progress.step(STEP_PLAIN['stone_options'], 0.7)
     options = []
     if spec.stones:
         ring = size if spec.piece.category == 'ring' and size else {'us': 7}
@@ -338,71 +645,42 @@ def stage_analyze(photo: Path, params: dict, cb: Callbacks, *, provider=None, ga
     else:
         wsize = None
     weights = W.estimate(spec, wsize)
-    ptype = piece_type(spec)
+    piece = pieces.of_spec(spec)
     return {'status': 'done', 'result': {
-        'piece_type': ptype, 'summary': summary(spec), 'has_stones': bool(spec.stones),
+        'piece_type': piece.name, 'summary': summary(spec), 'has_stones': bool(spec.stones),
         'stone_options': options, 'weights': {k: weights[k] for k in W.KARATS if k in weights},
-        'needs_size': ptype in NEEDS_SIZE, 'reader': how}}
+        'gold_colour': spec.metal.colour if spec.metal is not None else None, 'spec': spec.to_dict(),
+        'needs_size': piece.size is not None, 'reader': how}}
 
 
-def stage_variations(photo: Path, params: dict, cb: Callbacks, work: Path, *, provider=None, publisher=None,
-                     client=None, vrun=None, **_):
+def stage_variations(photo: Path, params: dict, progress: Progress, work: Path, *, provider=None, client=None,
+                     vrun=None, judge=None, **_):
     VA = _module('variations')
-    vrun = vrun or VA.run_job
-    cb.running(STEP_PLAIN['understand'], 0.1)
-    spec, how = read_spec(photo, params, provider)
-    cb.running('Designing variations of your piece', 0.3)
-    res = vrun({'spec': spec.to_dict(), 'photo': str(photo), 'out_dir': str(work / 'variations'),
-                      'n': int(params.get('n') or 4), 'request': '; '.join(params.get('change_requests') or [])
-                      or None, 'budget_path': str(work / 'variation_credits.json'),
-                      'budget_cap': float(params.get('variation_credit_cap') or 100)}, client=client)
-    result, files = VA.to_contract(res)
+    progress.step(STEP_PLAIN['understand'], 0.1)
+    spec, _how = read_spec(photo, params, provider)
+    progress.step('Designing variations of your piece', 0.3)
+    if judge is None and os.environ.get('ANTHROPIC_API_KEY'):
+        judge = VA.AnthropicVariationJudge()
+    paid = saved_work.folder(stage='variations', work=work)  # what earlier runs of this design bought is in there
+    # a picture belongs to the photo and the design it was made from: another one starts an empty folder, on one budget
+    out = paid / saved_work.key_of(photo, spec=spec.to_dict())
+    res = (vrun or VA.run_job)({'spec': spec.to_dict(), 'photo': str(photo), 'out_dir': str(out),
+                                'n': int(params.get('n') or 4), 'budget_path': str(paid / 'credits.json'),
+                                'budget_cap': float(params.get('variation_credit_cap') or 100)},
+                               client=client, judge=judge)
     (work / 'variations.json').write_text(json.dumps(res, indent=1, default=str))
+    if judge is None:  # nobody looked whether an edited picture still shows the customer's design; a recolour is exact
+        for v in res['variations']:
+            if v.get('method') != 'recolour':
+                v['image'] = None
+    result, files = VA.to_contract(res)
     if len(result['variations']) < 2:
-        raise RuntimeError(f"only {len(result['variations'])} variation image(s) were made")
-    cb.running('Uploading the variation images', 0.9)
-    return {'status': 'done', 'result': result, 'files': publisher.publish(files)}
-
-
-class StepWatcher:
-    """Posts a `running` callback each time a guarded attempt's job_report.json reaches a new step."""
-
-    def __init__(self, job_dir: Path, cb: Callbacks, every=2.0):
-        self.job_dir, self.cb, self.every = job_dir, cb, every
-        self.seen, self._stop = set(), threading.Event()
-        self.thread = threading.Thread(target=self._loop, daemon=True)
-
-    def _loop(self):
-        while not self._stop.wait(self.every):
-            self.poll()
-
-    def poll(self):
-        reps = sorted(self.job_dir.glob('attempts/*/job_report.json'))
-        if not reps:
-            return
-        attempt = reps[-1].parent.name
-        try:
-            steps = json.loads(reps[-1].read_text()).get('steps', [])
-        except (OSError, ValueError):  # mid-write
-            return
-        if not steps:
-            return
-        name = steps[-1].get('step')
-        key = (attempt, name)
-        if name in STEP_PLAIN and key not in self.seen:
-            self.seen.add(key)
-            order = list(STEP_PLAIN)
-            step = STEP_PLAIN[name] + (' (refining the design)' if attempt != '00' else '')
-            self.cb.running(step, 0.05 + 0.9 * order.index(name) / len(order))
-
-    def __enter__(self):
-        self.thread.start()
-        return self
-
-    def __exit__(self, *a):
-        self._stop.set()
-        self.thread.join(timeout=5)
-        self.poll()
+        raise RuntimeError(f"only {len(result['variations'])} variation(s) may be shown")
+    specs = {v['id']: v.get('spec') for v in res['variations']}
+    for v in result['variations']:
+        v['spec'] = specs[v['id']]  # what `build` makes when the customer picks this one
+    progress.step('Uploading the variation images', 0.9)
+    return {'status': 'done', 'result': result, 'files': files}
 
 
 def build_result(report: dict, delivery: Path, karat: str) -> tuple[dict, list[dict]]:
@@ -434,7 +712,7 @@ def build_result(report: dict, delivery: Path, karat: str) -> tuple[dict, list[d
     renders_metal_only = [n for n in (add(r) for r in metal_only) if n][:8]
     fl = out.get('files') or {}
     deliverables = {k: add(fl[k]) for k in ('stl', '3dm', 'pdf') if isinstance(fl.get(k), str)}
-    add('job_report.json')  # published, never offered as a download: engine/field_report.py re-checks it (#133)
+    add('job_report.json')  # kept, never offered as a download: a factory's report is checked against it (#133)
     grams = out.get('grams') or {}
     weights = {k: {'recommended': {'g': v['recommended']}, 'lightest': {'g': v['lightest']}}
                for k, v in grams.items() if isinstance(v, dict) and 'recommended' in v}
@@ -442,8 +720,6 @@ def build_result(report: dict, delivery: Path, karat: str) -> tuple[dict, list[d
     checks = (att.get('verify') or {}).get('checks') or {}
     cast = checks.get('castability', {}).get('status')
     notes = [f"{n}: {c.get('reason')}" for n, c in checks.items() if c.get('status') == 'warn' and c.get('reason')]
-    if report.get('change_requests'):
-        notes.append('change requests: ' + '; '.join(report['change_requests']))
     result = {'renders': renders, 'renders_metal_only': renders_metal_only, 'weights': weights, 'deliverables': deliverables,
               'checks': {'castable': cast in ('pass', 'warn') and out.get('castability') != 'fail', 'notes': notes,
                          'renders_deliverable': preset not in LOOK_DEV_PRESETS},
@@ -451,24 +727,103 @@ def build_result(report: dict, delivery: Path, karat: str) -> tuple[dict, list[d
     return result, files
 
 
-def stage_build(photo: Path, params: dict, cb: Callbacks, work: Path, *, publisher=None, guard=None, vision=None,
-                **_):
+def previews(files: list[dict], names: list[str], out: Path) -> tuple[dict, list[dict]]:
+    """A small WebP of each render for the page (the renders themselves are several MB each)."""
+    from PIL import Image
+    out.mkdir(parents=True, exist_ok=True)
+    made, extra = {}, []
+    for f in files:
+        if f['name'] not in names:
+            continue
+        name = safe_name(f"small_{Path(f['name']).stem}.webp")
+        with Image.open(f['path']) as im:
+            im = im.convert('RGB')
+            im.thumbnail((PREVIEW_SIDE, PREVIEW_SIDE))
+            im.save(out / name, 'WEBP', quality=86)
+        made[f['name']] = name
+        extra.append({'name': name, 'path': str(out / name)})
+    return made, extra
+
+
+def change_outcomes(outcomes: list[dict], wishes: list[dict], delivery: Path) -> list[dict]:
+    """Every wish of the latest request gets an answer. The design's own ones are answered by run_job's
+    job_report.json `changes`; one it does not mention was not made."""
+    said = {c.get('text'): c for c in json.loads((delivery / 'job_report.json').read_text()).get('changes') or []}
+    mine = [{'text': w['text'], 'applied': said.get(w['text'], {}).get('applied') is True,
+             **({'note': said[w['text']]['note']} if said.get(w['text'], {}).get('note') else {})}
+            for w in wishes if w['latest']]
+    return outcomes + mine
+
+
+def finished_build(report: dict, job_dir: Path, params: dict, work: Path) -> dict:
+    """A delivered guarded job -> the stage's answer; `finalizing` when it may not be offered for sale."""
+    order, wishes, outcomes = plan_changes(params)
+    result, files = build_result(report, job_dir / 'delivery', karat_of(order))
+    checks = result['checks']
+    # a draft (#348) is rendered again, never shown; a design is not for sale before the app has its pictures
+    if not checks['castable'] or not checks['renders_deliverable'] or len(result['renders']) < MIN_RENDERS:
+        return finalizing(report)
+    result['previews'], small = previews(files, result['renders'] + result['renders_metal_only'], work / 'previews')
+    if params.get('changes'):
+        result['changes'] = change_outcomes(outcomes, wishes, job_dir / 'delivery')
+        result['order'] = {k: order[k] for k in ORDER_FIELDS if order.get(k) != params.get(k)}
+    return {'status': 'done', 'result': result, 'files': files + small}
+
+
+def finalizing(report: dict) -> dict:
+    return {'status': 'finalizing', 'result': {'finalizing': {
+        'eta_minutes': int(report.get('eta_minutes') or ETA_MINUTES), 'attempts': len(report.get('attempts', []))}}}
+
+
+def take_up_saved_work(order: dict, stage: str, work: Path):
+    """Put back what earlier runs of this stage left. When there is something and it cannot be had, this raises: the
+    stage ends before anything is bought, and the app alerts a person."""
+    saved = next((f for f in order.get('saved_files') or [] if f['name'] == 'work.zip'), None)
+    texts = order.get('records') or {}
+    if saved is None and not texts:
+        return
+    zipped = None
+    if saved is not None:
+        try:
+            zipped = download(saved['url'], work / 'input' / 'work.zip')
+        except OSError as e:
+            raise saved_work.Unreadable(f'the saved work cannot be downloaded: {e!r}') from e
+        if sha256_file(zipped) != saved['sha256']:
+            raise saved_work.Unreadable('the saved work is not the file that was uploaded')
+    saved_work.restore(stage, work, zipped, texts)
+
+
+def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, deadline: Deadline | None = None,
+                guard=None, vision=None, **_):
+    order, wishes, outcomes = plan_changes(params)
+    # what the design cannot answer is said before anything is built: a wish that was not understood changes nothing
+    unread = [w for w in wishes if not run_job_takes('changes') or not _module('changes').read(w['text'])]
+    outcomes += [{'text': w['text'], 'applied': False} for w in unread if w['latest']]
+    wishes = [w for w in wishes if w not in unread]
+    asked = any(c['latest'] for c in params.get('changes') or [])
+    if asked and not any(w['latest'] for w in wishes) and not any(o['applied'] for o in outcomes):
+        return {'status': 'unchanged', 'result': {'changes': outcomes}}  # said before anything is built or paid for
+
     Rt = _module('retry')
-    guard = guard or Rt.guarded_job
-    karat = karat_of(params)
-    size = size_of(params)  # a length or no size goes through as is: the non-ring job path is #208 (PR #216);
-    kw = {'design': 'design'}  # until it merges, run_job refuses it, the guarded job escalates, and the app hears
-                               # `finalizing` (ledger #50), never a failure. Files: design_*.stl/.3dm/_spec.pdf
-    hit = recorded(photo, params)
-    if hit:  # development: the recorded reading of the customer's photo (launch: the Anthropic reader in run_job)
+    karat = karat_of(order)
+    variation = params.get('variation') or {}
+    kw = {'design': 'design', 'deadline': deadline or Deadline.start(), 'gold_colour': order.get('gold_colour'),
+          'max_seconds': min(float(params.get('max_seconds') or NEW_ATTEMPT_SECONDS), NEW_ATTEMPT_SECONDS)}
+    if wishes:
+        kw['changes'] = wishes
+    spec = variation.get('spec') or params.get('spec')
+    hit = None if spec else recorded(photo, params)
+    if spec:
+        kw.update(spec_key='order', understand_provider=OrderReader(spec, live_reader()))
+    elif hit:  # development
         kw.update(spec_key=hit[0], understand_provider=_module('understand').RecordedProvider(hit[1]))
-    if params.get('max_seconds'):
-        kw['max_seconds'] = float(params['max_seconds'])
-    tripo_photo = photo
-    var = params.get('variation') or None
-    if var and var.get('image_url'):  # re-enter at image-to-3D with the chosen variation's image
-        tripo_photo = download(var['image_url'], work / 'input' / safe_name(f"variation_{var.get('id', 'v')}.png"))
-        kw['design'] = safe_name(f"design_{var.get('id', 'v')}")
+    if run_job_takes('cad'):  # ledger #59/#66: a customer's piece is CAD, never a repaired mesh
+        kw.update(cad=True, cad_only=True)
+        if os.environ.get('ANTHROPIC_API_KEY'):
+            kw['judge'] = 'anthropic'
+    if variation.get('image_url'):
+        photo = download(variation['image_url'], work / 'input' / 'variation')
+        photo = photo.rename(photo.with_suffix(_photo_ext(photo)))
     glb = download(params['glb_url'], work / 'input' / 'reuse.glb') if params.get('glb_url') else None
     if vision is None:
         J = _module('judge')
@@ -476,65 +831,165 @@ def stage_build(photo: Path, params: dict, cb: Callbacks, work: Path, *, publish
             vision = J.RecordedVisionProvider(ROOT / params['judgments'])
         elif os.environ.get('ANTHROPIC_API_KEY'):
             vision = J.AnthropicVisionProvider()
-    max_calls = int(params['max_tripo_calls']) if params.get('max_tripo_calls') is not None else Rt.MAX_TRIPO_CALLS
-    job_dir = work / 'build'
-    cb.running('Starting your design', 0.02)
-    with StepWatcher(job_dir, cb):
-        report = guard(tripo_photo, size, int(karat.rstrip('k')), params.get('weight_version') or 'recommended',
-                       params.get('stone_type') or 'cz', job_dir, glb=glb, vision=vision,
-                       vision_key=params.get('judgment_key'), max_tripo_calls=max_calls, **kw)
-    report['change_requests'] = list(params.get('change_requests') or [])
-    body = Rt.callback_body(report, cb.job_id, cb.stage, cb.attempt)
-    if body['status'] != 'done':
-        return {k: v for k, v in body.items() if k not in ('job_id', 'stage', 'attempt')}
-    result, files = build_result(report, job_dir / 'delivery', karat)
-    if not result['checks']['castable']:  # contract §2: a non-castable done would be read as finalizing anyway
-        return {'status': 'finalizing', 'message': Rt.FINALIZING_MESSAGE,
-                'result': {'finalizing': {'eta_minutes': 240, 'attempts': len(report.get('attempts', []))}}}
-    if not result['checks']['renders_deliverable']:  # a preview draft (#348): re-rendered at final, never shown
-        return {'status': 'finalizing', 'message': Rt.FINALIZING_MESSAGE,
-                'result': {'finalizing': {'eta_minutes': 240, 'attempts': len(report.get('attempts', []))}}}
-    cb.running('Uploading your renders and files', 0.97)
-    return {'status': 'done', 'result': result, 'files': publisher.publish(files)}
+    calls = params.get('max_tripo_calls')
+    job_dir = saved_work.folder('build', work)
+    asks = {'order': {k: order.get(k) for k in ORDER_FIELDS}, 'spec': spec, 'wishes': wishes}
+    if saved_work.same_order(work, saved_work.key_of(photo, **asks)):  # nothing that is built or judged is done twice
+        kw['resume'] = True
+    progress.step('Starting your design', 0.02)
+    progress.watch(job_dir)
+    report = (guard or Rt.guarded_job)(
+        photo, size_of(order), int(karat.rstrip('k')), order.get('weight_version') or 'recommended',
+        order.get('stone_type') or 'cz', job_dir, glb=glb, vision=vision, vision_key=params.get('judgment_key'),
+        max_tripo_calls=Rt.MAX_TRIPO_CALLS if calls is None else int(calls), **kw)
+    progress.poll()
+    if report['status'] == 'declined':  # the photo gate asks for a better photo (the one allowed decline)
+        return {'status': 'needs_attention', 'message': report['customer_message'],
+                'result': {'needs_attention': {'photo': True, 'reasons': report['requests'], 'attempts': 1}}}
+    if report['status'] != 'delivered':
+        return finalizing(report)
+    progress.step('Uploading your renders and files', 0.97)
+    return finished_build(report, job_dir, params, work)
 
 
 STAGE_FNS = {'analyze': stage_analyze, 'variations': stage_variations, 'build': stage_build}
 
 
-def run_stage(job_id, stage, photo_url, params, callback_url, work=None, *, post=None, secret=None, publisher=None,
-              **kw) -> dict:
-    """One contract stage, start to terminal callback. Returns {'terminal': body, 'log': [...], 'seconds': s}.
-    Never raises for a stage failure: it becomes the `failed` callback (the customer never sees a traceback)."""
-    params = json.loads(params) if isinstance(params, str) else dict(params or {})
-    attempt = int(params.get('attempt') or 1)
-    cb = Callbacks(callback_url, job_id, stage, attempt, secret=secret, post=post)
-    work = Path(work or ROOT / 'jobs' / safe_name(f'{job_id}-{stage}-{attempt}'))
-    work.mkdir(parents=True, exist_ok=True)
-    t0 = time.time()
-    terminal, error = None, None
+# ---------------------------------------------------------------- one run
+
+def dev_params() -> dict:
+    """Development only (ledger #35), never sent by the app:
+    spec_key         replay a recorded DesignSpec reading (without it, one recorded for this exact photo is used)
+    gate_method      'classical': the photo gate without its segmentation model
+    glb_url          reuse a Tripo GLB (no credits)
+    judgments, judgment_key   recorded vision judgments for verify's design match
+    max_tripo_calls  0 for runs that must spend no credits (default retry.MAX_TRIPO_CALLS)"""
+    return json.loads(os.environ.get('ENGINE_DEV_PARAMS') or '{}')
+
+
+def mask(value):
+    """Tell the workflow runner to hide a value should anything print it."""
+    if value and os.environ.get('GITHUB_ACTIONS'):
+        print(f'::add-mask::{value}', flush=True)
+
+
+def stopped(stage: str) -> dict:
+    """What a stage that broke answers: a build goes to a person (ledger #50), the others are offered again."""
+    return finalizing({}) if stage == 'build' else {'status': 'failed'}
+
+
+def upload_saved_work(app: App, stage: str, work: Path, done=False) -> list[dict]:
+    """What the next run of this stage goes on with, or the person who finishes it: the records of everything paid for,
+    then the work folder (of a finished build only its paid part, for a change round) and the log. Best effort: the
+    final report must go out even when this cannot be saved. The records go first: an archive never says less than they."""
+    log = work / 'engine.log'
+    files = [{'name': log.name, 'path': str(log)}] if log.exists() and not done else []
     try:
-        if stage not in STAGES:
-            raise ValueError(f'stage {stage!r}: one of {STAGES}')
-        if params.get('stage') not in (None, stage):
-            raise ValueError(f"params.stage {params.get('stage')!r} is not the dispatched stage {stage!r}")
-        photo = download(photo_url, work / 'input' / 'photo')
-        photo = photo.rename(photo.with_suffix(_photo_ext(photo)))
-        publisher = publisher or ReleasePublisher(job_id)
-        out = STAGE_FNS[stage](photo, params, cb, work=work, publisher=publisher, **kw)
-        status = out.pop('status')
-        terminal = cb.send(status, **out)
-    except Exception as e:
-        error = f'{type(e).__name__}: {e}'
-        traceback.print_exc()
-        if cb.terminal is None:
-            terminal = cb.send('failed', message=FAILED_MESSAGE)
-    seconds = round(time.time() - t0, 2)
-    rec = {'job_id': job_id, 'stage': stage, 'attempt': attempt, 'seconds': seconds, 'error': error,
-           'terminal': {k: v for k, v in (terminal or {}).items() if k != 'files'} | (
-               {'files': [f['name'] for f in terminal['files']]} if terminal and terminal.get('files') else {}),
-           'log': cb.log}
-    (work / 'callbacks.json').write_text(json.dumps(rec, indent=1, default=str))
-    return {**rec, 'terminal': terminal}
+        if stage in saved_work.FOLDER:
+            if texts := saved_work.records(stage, work):
+                app.book(texts)
+            zipped, left_out = saved_work.archive(stage, work, paid_only=done)
+            if left_out:
+                say('work_not_all_saved', bytes_over=left_out)
+            if zipped is not None:
+                files.append({'name': zipped.name, 'path': str(zipped)})
+        return app.upload(files)
+    except (NotAccepted, NotCurrent, OSError) as e:
+        say('work_not_saved', run=app.run_id, error=describe(e))
+        return []
+
+
+@contextlib.contextmanager
+def booked_first(app: App, stage: str, work: Path):
+    """While a stage that can buy something runs, every paid request is booked with the app before it is sent."""
+    if stage not in saved_work.FOLDER:
+        yield
+        return
+    T = _module('tripo_generate')
+    T.keep_records = lambda: app.book(saved_work.records(stage, work))
+    try:
+        yield
+    finally:
+        T.keep_records = None
+
+
+def run_stage(app: App, work: Path, **kw) -> dict:
+    """One stage, from the app's order to the accepted final report -> {'stage', 'report', 'error'}.
+    NotCurrent: there is nothing to do. NotAccepted: the app could not be reached; the report waits in the outbox."""
+    order = app.order()
+    stage, params = order['stage'], {**order['params'], **dev_params()}
+    for url in (order['photo_url'], (params.get('variation') or {}).get('image_url'),
+                *(f['url'] for f in order.get('saved_files') or [])):
+        mask(url)
+    say('stage_started', run=app.run_id, stage=stage, attempt=order['attempt'])
+    t0, error = time.time(), None
+    # the hour runs from the moment the workflow began (engine.yml), the install included
+    deadline = Deadline.start(os.environ.get('ENGINE_STARTED_AT') or None)
+    with private_output(work / 'engine.log'):
+        try:
+            with Progress(app) as progress, booked_first(app, stage, work):
+                take_up_saved_work(order, stage, work)
+                photo = download(order['photo_url'], work / 'input' / 'photo')
+                photo = photo.rename(photo.with_suffix(_photo_ext(photo)))
+                out = STAGE_FNS[stage](photo, params, progress, work=work, deadline=deadline, **kw)
+                if out.get('files'):
+                    out['files'] = app.upload(out['files'])
+                if stage == 'build' and out['status'] == 'done':
+                    out['files'] += upload_saved_work(app, stage, work, done=True)
+            report = None if out['status'] == 'finalizing' else app.finish(**out)
+        except NotCurrent:
+            raise
+        except NotAccepted as e:
+            if e.status is None or e.status == 429 or e.status >= 500:
+                raise
+            error, out, report = describe(e), stopped(stage), None  # refused for what it says: a person looks at it
+        except (Exception, SystemExit) as e:  # noqa: BLE001 - a helper's sys.exit is one more way to break
+            traceback.print_exc()
+            error, out, report = describe(e), stopped(stage), None
+        if error:
+            say('stage_broke', run=app.run_id, stage=stage, error=error)
+        if report is None:
+            report = app.finish(**{**out, 'message': error, 'files': upload_saved_work(app, stage, work)})
+    say('stage_ended', run=app.run_id, stage=stage, reported=report['status'], seconds=round(time.time() - t0))
+    return {'stage': stage, 'report': report, 'error': error}
+
+
+def start(app: App):
+    """Before the long install: the customer sees that work has begun, and a run nobody waits for ends here."""
+    try:
+        order = app.order()
+        current, stage = 'true', order['stage']
+        app.running('Starting', 0.01)
+    except NotCurrent:
+        current, stage = 'false', ''
+    say('run_checked', run=app.run_id, current=current, stage=stage)
+    if os.environ.get('GITHUB_OUTPUT'):
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+            f.write(f'current={current}\nstage={stage}\n')
+
+
+def close(app: App, work: Path):
+    """After the stage was cut off (out of time, cancelled, out of memory): the app still gets its final report."""
+    kept = json.loads(app.outbox.read_text()) if app.outbox.exists() else None
+    if kept and kept['accepted']:
+        say('nothing_to_close', run=app.run_id)
+        return
+    if kept:
+        app.finish(**kept['body'])
+    else:
+        stage = app.order()['stage']
+        app.finish(**{**stopped(stage), 'message': 'cut off', 'files': upload_saved_work(app, stage, work)})
+
+
+def deliver(app: App, job_dir: Path, work: Path):
+    """Send a build a person finished: `job_dir` is a delivered guarded job. It passes the same checks as any other."""
+    order = app.order()
+    if order['stage'] != 'build':
+        raise SystemExit('only a build can be delivered')
+    out = finished_build(json.loads((job_dir / 'job_report.json').read_text()), job_dir, order['params'], work)
+    if out['status'] != 'done':
+        raise SystemExit('not delivered: castability or the final renders are missing')
+    app.finish(**{**out, 'files': app.upload(out['files'])})
 
 
 def _photo_ext(p: Path) -> str:
@@ -550,21 +1005,32 @@ def _photo_ext(p: Path) -> str:
 
 def main(argv=None):
     import argparse
-    ap = argparse.ArgumentParser(description='One web-app job stage (web/ENGINE_CONTRACT.md).')
-    ap.add_argument('--job-id', default=os.environ.get('JOB_ID'))
-    ap.add_argument('--stage', default=os.environ.get('STAGE'))
-    ap.add_argument('--photo-url', default=os.environ.get('PHOTO_URL'))
-    ap.add_argument('--params', default=os.environ.get('PARAMS'))
-    ap.add_argument('--callback-url', default=os.environ.get('CALLBACK_URL'))
-    ap.add_argument('--work')
+    ap = argparse.ArgumentParser(description="One stage of a customer's design (web/ENGINE_CONTRACT.md).")
+    ap.add_argument('command', choices=('start', 'run', 'close', 'deliver'))
+    ap.add_argument('--run-id', default=os.environ.get('RUN_ID'))
+    ap.add_argument('--work', type=Path, default=ROOT / 'jobs' / 'stage')
+    ap.add_argument('--job-dir', type=Path)
     a = ap.parse_args(argv)
-    for k in ('job_id', 'stage', 'photo_url', 'params', 'callback_url'):
-        if not getattr(a, k):
-            ap.error(f'--{k.replace("_", "-")} is required')
-    r = run_stage(a.job_id, a.stage, a.photo_url, a.params, a.callback_url, a.work)
-    print(json.dumps({k: v for k, v in r.items() if k != 'terminal'} |
-                     {'terminal_status': (r['terminal'] or {}).get('status')}, indent=1, default=str))
-    return 0 if r['error'] is None else 1
+    if a.command == 'deliver' and not a.job_dir:
+        ap.error('deliver needs --job-dir')
+    a.work.mkdir(parents=True, exist_ok=True)
+    app = App(a.run_id, work=a.work)
+    os.environ.pop('ENGINE_CALLBACK_SECRET', None)  # nothing the stage starts needs it
+    try:
+        if a.command == 'start':
+            start(app)
+        elif a.command == 'run':
+            run_stage(app, a.work)
+        elif a.command == 'close':
+            close(app, a.work)
+        else:
+            deliver(app, a.job_dir, a.work)
+    except NotCurrent:
+        say('not_current', run=a.run_id)
+    except NotAccepted as e:
+        say('app_did_not_take_it', run=a.run_id, what=str(e))
+        return 1
+    return 0
 
 
 if __name__ == '__main__':

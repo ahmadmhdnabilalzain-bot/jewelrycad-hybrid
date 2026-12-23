@@ -1,7 +1,7 @@
 # shank.thin (#144): local gate results
 
 Launch-gate building block `shank.thin` = H2, ring008, rg168, rg173. The last full gate run (engine 79c5bfe) lost
-ring008, rg168 and rg173 with the Ubicloud runners ("crashed"); H2 passed partial run 12 (#209).
+ring008, rg168 and rg173 when their runners were lost ("crashed"); H2 passed partial run 12 (#209).
 
 ## What failed on main once the runners were back
 rg168 (rose-gold crossover band, illusion halo: 1 centre + 10 halo melee) escalated on every attempt: only

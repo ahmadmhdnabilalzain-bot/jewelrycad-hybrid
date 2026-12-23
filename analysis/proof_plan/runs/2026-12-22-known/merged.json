@@ -1,0 +1,5435 @@
+{
+ "set_sha": "cfd27a69af409007",
+ "key": "990d1eab54b2b548-0d31186e",
+ "engine_sha": [
+  "2aae3a6502f283ca440482881132e6e6dfc8ecc5",
+  "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+  "9dff422659aa07c73a4c795343c8526ee8cb13e8"
+ ],
+ "dirty": false,
+ "options": {
+  "attempts": 1,
+  "render": false,
+  "paid": false,
+  "time_limit": 3900,
+  "mem_cap_gb": 13.0,
+  "kill_gb": 14.0,
+  "runner": "826ae9cabd590bd7",
+  "readings": "c6fbf46b8f1d60a4",
+  "overrides": "none"
+ },
+ "designs": [
+  {
+   "id": "H1",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "shank.resize",
+    "head.halo",
+    "head.prong",
+    "pave.cylindrical"
+   ],
+   "photo": {
+    "release": "phase0b-tripo-pre-autofix",
+    "name": "H1.input.png",
+    "sha256": "93c04d8280a57726148b29a6063641d5d88f432d52a8f9cb946547c0e0d4e6ce"
+   },
+   "glb": {
+    "release": "phase0b-tripo-pre-autofix",
+    "name": "H1.glb",
+    "sha256": "24d5688568a6a30598ba8fb42560039fc4b5d23ec8557a43626ca82a3568d848"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "H1"
+   },
+   "judgment": "phase0b"
+  },
+  {
+   "id": "H2",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "shank.thin",
+    "shank.resize",
+    "head.cluster",
+    "pave.freeform",
+    "sculpted.organic"
+   ],
+   "photo": {
+    "release": "phase0b-tripo-pre-autofix",
+    "name": "H2.input.png",
+    "sha256": "757fe83fa565fafb0d44c127a6271082f89ab5773d4b68f2251c8640c86109ec"
+   },
+   "glb": {
+    "release": "phase0b-tripo-pre-autofix",
+    "name": "H2.glb",
+    "sha256": "e4c5f3c5106b7341d2cfc588925ef5280ecf149b6973e0fc92bccefba598948c"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "H2"
+   },
+   "judgment": "phase0b"
+  },
+  {
+   "id": "H3",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "shank.thin",
+    "shank.split",
+    "shank.resize",
+    "pave.freeform",
+    "openwork.pierced"
+   ],
+   "photo": {
+    "release": "phase0b-tripo-pre-autofix",
+    "name": "H3.input.png",
+    "sha256": "b629cb1d32448b2d3b8e36cf0362af2f36cf5a3da6683ca62755194b423e6280"
+   },
+   "glb": {
+    "release": "phase0b-tripo-pre-autofix",
+    "name": "H3.glb",
+    "sha256": "84601d5d6d72d253e72192c89f4b857f687eb2646bf57a4c9c90eadb329dd19b"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "H3"
+   },
+   "judgment": "phase0b"
+  },
+  {
+   "id": "H4",
+   "kind": "bracelet",
+   "from": "benchmark",
+   "blocks": [
+    "link.chain_clasp",
+    "head.halo",
+    "finding.jump_ring"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "H4.input.png",
+    "sha256": "04cdc47049e09668e058fc647c0568ee722951c44b11d47efaa3fbd08ae87a1a"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "H4.glb",
+    "sha256": "df4127b3bc26b025d64fcc82cfd7560efc6ed2edb20d84c536716ef5639e9d61"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "H4"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "H5",
+   "kind": "necklace",
+   "from": "benchmark",
+   "blocks": [
+    "piece.pendant",
+    "sculpted.organic",
+    "link.chain_clasp",
+    "finding.jump_ring",
+    "pave.freeform"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "H5.input.png",
+    "sha256": "fd9ef7461e141a0fdddf90ee535d35b631a19e8320f10c1c02e775ad35ea1e62"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "H5.glb",
+    "sha256": "b0ba9a556d9d220dc0144b1cbe88a7b5278f928b0768eb6c26a83bb09b919aac"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "H5"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "H6",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "shank.resize",
+    "head.prong",
+    "pave.cylindrical"
+   ],
+   "photo": {
+    "release": "phase0b-tripo-pre-autofix",
+    "name": "H6.input.png",
+    "sha256": "1ce3a261d206c93d3af587deb7f9084cce0ca39a6f5b7cf9b8a6dc7e3884a6e9"
+   },
+   "glb": {
+    "release": "phase0b-tripo-pre-autofix",
+    "name": "H6.glb",
+    "sha256": "5b93c28e3810f2f41d55329bb388f927f5e0d5684a3e0261b9f0ee25e802c485"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "H6"
+   },
+   "judgment": "phase0b"
+  },
+  {
+   "id": "H7",
+   "kind": "earrings",
+   "from": "benchmark",
+   "blocks": [
+    "finding.ear_hook",
+    "head.cluster",
+    "finding.jump_ring"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "H7.input.png",
+    "sha256": "a172a9a69c5762d6c01c40a779734939cf2ea1968ab8a6090646aac38fdfd1f9"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "H7.glb",
+    "sha256": "41d0a5a6f03b1c8c83b4c5ce944fc6ec2ae27f035550eab1dd333545a1a66be4"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "H7"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "CB01",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "sculpted.organic",
+    "pave.freeform",
+    "shank.split",
+    "head.bezel"
+   ],
+   "photo": {
+    "release": "bench-complex-v1",
+    "name": "CB01.input.png",
+    "sha256": "d4ab6fd179717d5c7f6438ab0f836bc6fbe82c6aa3d101b8826e1401ab8d3ac9"
+   },
+   "glb": {
+    "release": "bench-complex-v1",
+    "name": "CB01.glb",
+    "sha256": "35d4762ef4d35180cc2fe419c2527dcf2b6fd27d1feb627f411425bb4066eae0"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB01"
+   },
+   "judgment": "bench"
+  },
+  {
+   "id": "CB02",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "sculpted.organic",
+    "pave.freeform",
+    "texture.surface",
+    "shank.twisted"
+   ],
+   "photo": {
+    "release": "bench-complex-v1",
+    "name": "CB02.input.png",
+    "sha256": "236fecca274109ef771c9a150f5acf21ee8abd2466d11d451e1a4bc4c5db99d2"
+   },
+   "glb": {
+    "release": "bench-complex-v1",
+    "name": "CB02.glb",
+    "sha256": "89f35aaa4caad8af5da7d1ad125d6703ec6168a6939e1ed20f288fd8d8c2011a"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB02"
+   },
+   "judgment": "bench"
+  },
+  {
+   "id": "CB03",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "sculpted.organic",
+    "pave.freeform",
+    "texture.surface",
+    "head.bezel"
+   ],
+   "photo": {
+    "release": "bench-complex-v1",
+    "name": "CB03.input.png",
+    "sha256": "0ef18f2f0188ef4bc0c5837a4d6f63c5fc19a1153e5b1a33bc008cf37d15bd9c"
+   },
+   "glb": {
+    "release": "bench-complex-v1",
+    "name": "CB03.glb",
+    "sha256": "d8ce19ea277110c7f4beea65f8a93d1fd04eb12c8f5c6098680b1c27d5183fce"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB03"
+   },
+   "judgment": "bench"
+  },
+  {
+   "id": "CB04",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "sculpted.organic",
+    "texture.surface",
+    "shank.split"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "CB04.input.png",
+    "sha256": "e5f14dda3043804fa473280c725a45465fd0ab57e6a56b323c74029da520e082"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "CB04.glb",
+    "sha256": "f64cb267a2e1f13999230ebf6cbf7aa1b016906669f798f7010335083b3d6a9a"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB04"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "CB05",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "sculpted.organic",
+    "pave.freeform",
+    "engraving.groove",
+    "head.bezel"
+   ],
+   "photo": {
+    "release": "bench-complex-v1",
+    "name": "CB05.input.png",
+    "sha256": "1cb5a2645e213b66e54342b02cab1f6f5b689c586dc6aa30f30a1c5525c4b36c"
+   },
+   "glb": {
+    "release": "bench-complex-v1",
+    "name": "CB05.glb",
+    "sha256": "540c57807dc709f11a4137432dba788a802793406287dabee9395726b9b2783f"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB05"
+   },
+   "judgment": "bench"
+  },
+  {
+   "id": "CB07",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "openwork.pierced",
+    "engraving.groove",
+    "texture.surface",
+    "shank.wide"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "CB07.input.png",
+    "sha256": "9355eb8274f359ad36adfd69d10fd60c214da8967fa2add5ab7304b5eeda1791"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "CB07.glb",
+    "sha256": "318f3b92951c210aa5439e1f9aed1290408317cd570514277e61dd9cddbaf1de"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB07"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "CB08",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "sculpted.organic",
+    "shank.split"
+   ],
+   "photo": {
+    "release": "bench-complex-v1",
+    "name": "CB08.input.png",
+    "sha256": "328077a9463c28adc634a4702000edf210be3c75e2f2e39d11d238bdd21774fa"
+   },
+   "glb": {
+    "release": "bench-complex-v1",
+    "name": "CB08.glb",
+    "sha256": "d6ad3a143199313602638c28c59ef962a1d869caefcf4ec7c7923a88824150e1"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB08"
+   },
+   "judgment": "bench"
+  },
+  {
+   "id": "CB09",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "pave.freeform",
+    "sculpted.organic",
+    "shank.split",
+    "head.cluster"
+   ],
+   "photo": {
+    "release": "bench-complex-v1",
+    "name": "CB09.input.png",
+    "sha256": "3a9b0f048191c3dd0a9844eafac5ae3b060b4682a925411d4bed7e4f509f3a39"
+   },
+   "glb": {
+    "release": "bench-complex-v1",
+    "name": "CB09.glb",
+    "sha256": "c8d2a6c3d6722f70e2a0451ddda4764a97ed1da493e07507229b8097fe9196a1"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB09"
+   },
+   "judgment": "bench"
+  },
+  {
+   "id": "CB10",
+   "kind": "pendant",
+   "from": "benchmark",
+   "blocks": [
+    "piece.pendant",
+    "lattice.grid",
+    "filigree.scroll",
+    "finding.bail"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "CB10.input.png",
+    "sha256": "9aeabf1e75e50c791f3c5d30b2174ed354a14ca8d07e00540cc019d360e8bbbf"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "CB10.glb",
+    "sha256": "964356aba70cc348ab51c80e231f4ce069f6c73730f98a5f6345eb50619a7532"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB10"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "CB11",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "lattice.grid",
+    "shank.classic",
+    "shank.resize"
+   ],
+   "photo": {
+    "release": "bench-complex-v1",
+    "name": "CB11.input.png",
+    "sha256": "72cf2a874aaadf8a8602f723601e78caefa3e3b5f3e781b59084f6188a9524eb"
+   },
+   "glb": {
+    "release": "bench-complex-v1",
+    "name": "CB11.glb",
+    "sha256": "8ab149983ec8ca578546198d34a5c8f85411781cd87311c85c01cf84bcfb9739"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB11"
+   },
+   "judgment": "bench"
+  },
+  {
+   "id": "CB12",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "filigree.scroll",
+    "openwork.pierced",
+    "shank.thin"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "CB12.input.png",
+    "sha256": "c514c5e7808856f4d7a747059d9deff30cd0a11bc40010c913dbf19877cdba14"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "CB12.glb",
+    "sha256": "9615cc806f50ddfe91b1ae0ede2eb985d3257daa1bbab5fe82e05e58b0d7b0ab"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB12"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "CB13",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "head.signet",
+    "engraving.groove",
+    "shank.tapered",
+    "shank.resize"
+   ],
+   "photo": {
+    "release": "bench-complex-v1",
+    "name": "CB13.input.png",
+    "sha256": "e3533bebe4d81c2c5b1b029a8d16edda2fdbcea85ae2795a62fa9e5b492c3ecb"
+   },
+   "glb": {
+    "release": "bench-complex-v1",
+    "name": "CB13.glb",
+    "sha256": "0abc9e3adb013a8396d661aa797dddcd51f11ba2948034938c46966dc54d4207"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB13"
+   },
+   "judgment": "bench"
+  },
+  {
+   "id": "CB14",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "head.signet",
+    "engraving.groove",
+    "shank.tapered"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "CB14.input.png",
+    "sha256": "89acc5fff3248c1409e7e0530c602d678332e76f045341f929a1171289afb09a"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "CB14.glb",
+    "sha256": "6c987928ee2ead04965f5eeec5e47f1e97347950411fd149280ee7ed2e0d90db"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB14"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "CB16",
+   "kind": "pendant",
+   "from": "benchmark",
+   "blocks": [
+    "piece.pendant",
+    "sculpted.organic",
+    "pave.freeform",
+    "finding.bail",
+    "head.bezel"
+   ],
+   "photo": {
+    "release": "bench-complex-v1",
+    "name": "CB16.input.png",
+    "sha256": "9269d3b164c8034b9a9bf38a6fc81a4d9ace2ac883f64622cddbf0e32b7410be"
+   },
+   "glb": {
+    "release": "bench-complex-v1",
+    "name": "CB16.glb",
+    "sha256": "9f405ddfd94a0bad73064b8a3cbfff440df02ef12c5ed12c91daf73d1d26da5e"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB16"
+   },
+   "judgment": "bench"
+  },
+  {
+   "id": "CB17",
+   "kind": "earrings",
+   "from": "benchmark",
+   "blocks": [
+    "piece.earring_stud",
+    "sculpted.organic",
+    "pave.freeform",
+    "finding.ear_post"
+   ],
+   "photo": {
+    "release": "bench-complex-v1",
+    "name": "CB17.input.png",
+    "sha256": "b3d43eb4850316e96e6e2d71c1c804bd80df6f2fea08a51526409edd72e22d90"
+   },
+   "glb": {
+    "release": "bench-complex-v1",
+    "name": "CB17.glb",
+    "sha256": "242e887212347006ab8505ac851f97b9033ae47c86ad1ae687f3e6758e8621c3"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB17"
+   },
+   "judgment": "bench"
+  },
+  {
+   "id": "CB18",
+   "kind": "earrings",
+   "from": "benchmark",
+   "blocks": [
+    "link.chain_clasp",
+    "finding.ear_hook",
+    "texture.surface"
+   ],
+   "photo": {
+    "release": "bench-complex-v1",
+    "name": "CB18.input.png",
+    "sha256": "da19a9424a400759947ebcccfb6e817b11865abc0cc49ac82db3d44449f48cfc"
+   },
+   "glb": {
+    "release": "bench-complex-v1",
+    "name": "CB18.glb",
+    "sha256": "640dd2653a73f65da0d93efc61deda52729e2b301f14170dedda16815f1d5cd0"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB18"
+   },
+   "judgment": "bench"
+  },
+  {
+   "id": "CB19",
+   "kind": "earrings",
+   "from": "benchmark",
+   "blocks": [
+    "piece.earring_stud",
+    "openwork.pierced",
+    "lattice.grid",
+    "link.hinge",
+    "finding.ear_post"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "CB19.input.png",
+    "sha256": "afcbde400781ff3bb3b7bb9227720676377601b98512ce820f94ade9c8698fb5"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "CB19.glb",
+    "sha256": "3889a554b64a57a9809888e58a223544e71cf7b3ea244f59beb7bd74bb9cd49c"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB19"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "CB20",
+   "kind": "bangle",
+   "from": "benchmark",
+   "blocks": [
+    "piece.bangle",
+    "sculpted.organic",
+    "pave.freeform",
+    "texture.surface"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "CB20.input.png",
+    "sha256": "3cd7cb66f4ba257ae5f427cd8e9691aafbaa96dafc9477dfec3ada38a38c9583"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "CB20.glb",
+    "sha256": "0eed0b7992fc13ac57377f08944493b81927f863db45323a0f08777ef4e01191"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB20"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "CB21",
+   "kind": "bangle",
+   "from": "benchmark",
+   "blocks": [
+    "piece.bangle",
+    "sculpted.organic",
+    "head.bezel"
+   ],
+   "photo": {
+    "release": "bench-complex-v1",
+    "name": "CB21.input.png",
+    "sha256": "7fc68e0cf25119bb9164595505793da2afde6c38e239f6b3de081b89e71aef05"
+   },
+   "glb": {
+    "release": "bench-complex-v1",
+    "name": "CB21.glb",
+    "sha256": "643599b93689c6a3e1de0589efd0ebafddbf060da17621ba2d369920cfa6f191"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB21"
+   },
+   "judgment": "bench"
+  },
+  {
+   "id": "CB22",
+   "kind": "bangle",
+   "from": "benchmark",
+   "blocks": [
+    "piece.bangle",
+    "link.hinge",
+    "sculpted.organic",
+    "head.prong",
+    "engraving.groove"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "CB22.input.png",
+    "sha256": "2826d5d63987ecd8fd83be9e63d7ca153a627143c8a83f23eda2f64ddc843882"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "CB22.glb",
+    "sha256": "61e7a5faa3a77e894fc05817380b2a5704ff9ac054c386753cba662b3eaae773"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB22"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "CB23",
+   "kind": "bracelet",
+   "from": "benchmark",
+   "blocks": [
+    "head.cluster",
+    "link.hinge",
+    "link.chain_clasp"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "CB23.input.png",
+    "sha256": "da502df4a451a8f86dc92633b6d77157a1e1391ddfd1542c9b1ab135c29c12ea"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "CB23.glb",
+    "sha256": "8b793f69c8d19d2b1681e12fd0e81102f42578f4dbd975faa10188dd34b4b74b"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "CB23"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "ring008",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "shank.split",
+    "shank.thin",
+    "lattice.grid"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "ring008.input.png",
+    "sha256": "d3d2568b2291dba7518b3767388216b3ae094d1055751e8f1dfd3047184532b1"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "ring008.glb",
+    "sha256": "d708e4cbe3114c6fb515b63d707a160b4900afe43f7949066b72712387cffd1c"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "ring008"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "rg112",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "head.signet",
+    "engraving.groove",
+    "shank.tapered",
+    "shank.resize"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "rg112.input.png",
+    "sha256": "b3945427540b5b95109ebd265010e72d88f70ea20c6595d9cba42faf526b4f23"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "rg112.glb",
+    "sha256": "0575de492fcdc2f3fe563650ac6dec29331a9053a96360d1b11a09c213aeda39"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "rg112"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "fivestone",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "head.bar",
+    "shank.classic",
+    "shank.resize"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "fivestone.input.png",
+    "sha256": "3be3993e83926c11bc9224e97292e90107182e684c73aae976fadce24d3ece46"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "fivestone.glb",
+    "sha256": "528a9611c0eb5cffee363e1092934f56542d076484869edae4f8e9caeddcd2b4"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "fivestone"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "rg154",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "head.prong",
+    "pave.cylindrical",
+    "openwork.pierced",
+    "shank.split",
+    "head.bar"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "rg154.input.png",
+    "sha256": "01668e317cc0742581fe26b5fd8bb2208ef1ba3df7e0e5f572dab05d33c4f360"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "rg154.glb",
+    "sha256": "9de1cefe54963b930e930a0443f4d59eb86780817d49b499ee77d011ca932e2b"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "rg154"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "rg168",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "head.halo",
+    "shank.split",
+    "shank.thin"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "rg168.input.png",
+    "sha256": "a4128c1fcad5c9dc8edf2276ad84e62c0ddac49479ba1c3f82032f8b12c69323"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "rg168.glb",
+    "sha256": "5a9580656128cba88de6a7881af989f2ef938a3e63915ac877c04cc5a0a2cdd0"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "rg168"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "rg173",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "head.bezel",
+    "head.cluster",
+    "shank.split",
+    "shank.thin"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "rg173.input.png",
+    "sha256": "fed8db4e44f318f5494c379bb69f6c5eb50ad9d731cf9fd45a978be429847ef3"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "rg173.glb",
+    "sha256": "b1a72bba685018eedccb12c558e1f77fa72587c4799de37f3dacebe7a84eedfd"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "rg173"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "rg193",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "lattice.grid",
+    "head.cluster",
+    "shank.openwork"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "rg193.input.png",
+    "sha256": "9989e8e8b81b177a67507e12e2895998b9871b0690df5741d452363fe030fa2e"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "rg193.glb",
+    "sha256": "ff9795f6fc0065d15bf2425022aa5d0c80d54eed8b840eb767be7555ec8c5453"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "rg193"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "rg230",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "filigree.scroll",
+    "head.bezel",
+    "shank.openwork"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "rg230.input.png",
+    "sha256": "936fc8202753aae7ac0819e6ed3320ae2b578f0905d7dc67b2d0b4589bce57ab"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "rg230.glb",
+    "sha256": "b18f694c41a1f47d5c020383b3aca89020c89ded2fe5e9d09c649f8fed459ff1"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "rg230"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "scrollband",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "engraving.groove",
+    "texture.surface",
+    "shank.resize"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "scrollband.input.png",
+    "sha256": "bb7edfd81d50b80aa3b66d601408e8a69cd5301056a12c749ac60cd3f7726c96"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "scrollband.glb",
+    "sha256": "e5debb65bffd7fe08474375ace4aefea91c8521b052cf522f3bda4a32591bd19"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "scrollband"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "pavedome",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "pave.flat",
+    "pave.freeform",
+    "shank.classic"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "pavedome_1c.input.png",
+    "sha256": "4c432c5072a9ea20bf27493ce20f5d3d1c671bf49c01989ce92b902629edd1f0"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "pavedome_1c.glb",
+    "sha256": "b8a3e181def6d9690c33f8ce0ca8858a34c05dedf61041994e1e69a74c8d0e97"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "pavedome"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "mermaid",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "sculpted.organic",
+    "pave.freeform",
+    "head.prong",
+    "shank.openwork"
+   ],
+   "photo": {
+    "release": "complex-multiview",
+    "name": "mermaid.input.png",
+    "sha256": "abfadd428ecae24c0e43a43208da334b4cb30387fa1ec966a752f95ff10e08c7"
+   },
+   "glb": {
+    "release": "complex-multiview",
+    "name": "mermaid-single.glb",
+    "sha256": "96a0bf3c3b6c6271374b062b8dfad652c3324dd0d3ce2a97a2412b2a0093ff28"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "mermaid"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "glbr0031",
+   "kind": "bracelet",
+   "from": "benchmark",
+   "blocks": [
+    "head.prong",
+    "link.hinge",
+    "link.chain_clasp",
+    "head.channel"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "glbr0031.input.png",
+    "sha256": "4d07655fb259dfc53a9809f96d5dcba7396180208cbc44a6d8dbd9a0b941d42a"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "glbr0031.glb",
+    "sha256": "2411368b335d6b1ef03d33edaacb08917173cf09a0f09c208b5652c4080e7d52"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "glbr0031"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "neck10010",
+   "kind": "pendant",
+   "from": "benchmark",
+   "blocks": [
+    "piece.pendant",
+    "lattice.grid",
+    "head.bezel",
+    "finding.bail",
+    "finding.jump_ring"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "neck10010.input.png",
+    "sha256": "3489334aa808b01350cd8b66cda50dc635edea90db954b3b8a73877675bb8e12"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "neck10010.glb",
+    "sha256": "2a3bdddceb516db5086694118f0d54633efb42646d5646ae0a411f2f9b7730d9"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "neck10010"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "N1",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "head.channel",
+    "shank.wide",
+    "shank.euro_knife"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "N1.input.png",
+    "sha256": "b2260fce7f2c02c2faba8261fb315999a5f6a681e2da8032a34eefcc60dabed8"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "N1.glb",
+    "sha256": "13b949d3d86903e26125a6c8aab2c1d2b4416a25adb325d468f82c86e55a6d79"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "N1"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "N2",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "head.tension",
+    "shank.euro_knife",
+    "shank.resize"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "N2.input.png",
+    "sha256": "ea10b58900f2b857cf73f52272c6ab07372518a239448856ee475ca3a5ff70a0"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "N2.glb",
+    "sha256": "695a54a8e5529c739bf0766ff64b4941f5e9a3cb5cbba5e7dca1b2d18ba1e4a0"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "N2"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "N3",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "head.channel",
+    "shank.tapered",
+    "shank.euro_knife"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "N3.input.png",
+    "sha256": "1ad724d3cf4cca7a31fa69f9a853a5d0cfc0e8a5a211e619a198171fce29c6e5"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "N3.glb",
+    "sha256": "989f5d203e5bb7fb0f699fc998b0ca0290c1bcef7290b87d460c679f2b07d1c6"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "N3"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "N4",
+   "kind": "ring",
+   "from": "benchmark",
+   "blocks": [
+    "piece.ring",
+    "head.tension",
+    "shank.split",
+    "shank.twisted"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "N4.input.png",
+    "sha256": "9efacf685a415599b1d08b6938f062bbee2c53a1ea8f0c30aaff7606bdeff8e5"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "N4.glb",
+    "sha256": "5633f0a70b16a93da4d25b36ef438db806c4c6e45f1f493ba14fb85cad3daf96"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "N4"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "N5",
+   "kind": "pendant",
+   "from": "benchmark",
+   "blocks": [
+    "piece.pendant",
+    "head.tension",
+    "finding.bail",
+    "head.bar"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "N5.input.png",
+    "sha256": "f332b67595377d695e2ceaa9000f976d1234169e91e8ea03011dd09deae21f34"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "N5.glb",
+    "sha256": "d7d288bef64cd06a1ff0c0842868f844abf70c9dc2f17bc871c9adc2c300cb01"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "N5"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "N6",
+   "kind": "earrings",
+   "from": "benchmark",
+   "blocks": [
+    "piece.earring_stud",
+    "head.prong",
+    "finding.ear_post",
+    "finding.ear_hook"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "N6.input.png",
+    "sha256": "e417e93fd6d95a3484a0aa83bf951e4d5d25839db5108fc3ade4f83f3c34540e"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "N6.glb",
+    "sha256": "6d50b111601fefa309da7a47a7205f1cdaaee06bb78fb0ae0ab2123615d59ca6"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "N6"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "N7",
+   "kind": "bangle",
+   "from": "benchmark",
+   "blocks": [
+    "piece.bangle",
+    "shank.twisted",
+    "head.bar",
+    "pave.flat",
+    "link.hinge",
+    "filigree.scroll"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "N7.input.png",
+    "sha256": "42ee2f57e59cbffcebcedb1c1e2dfab857dda403d363e9f64e1c3d08955e1568"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "N7.glb",
+    "sha256": "0fcd45f2e94797db704b91ce1e3d5f4bb29657f64eb260f0e0ea7bba9ff3d46d"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "N7"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "N8",
+   "kind": "bangle",
+   "from": "benchmark",
+   "blocks": [
+    "piece.bangle",
+    "head.signet",
+    "pave.flat",
+    "texture.surface"
+   ],
+   "photo": {
+    "release": "gate-meshes",
+    "name": "N8.input.png",
+    "sha256": "827c8c03349384c74ab000132ddaeb538a9f58ac688849c319197a4e0df9b974"
+   },
+   "glb": {
+    "release": "gate-meshes",
+    "name": "N8.glb",
+    "sha256": "612cf5bee29f857094f4f82004ee81f8ffdb1dc6f0a82d22455718fd65d2ed16"
+   },
+   "reading": {
+    "file": "analysis/bench_complex/readings.json",
+    "key": "N8"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "rg158",
+   "kind": "ring",
+   "from": "recorded reading",
+   "blocks": [],
+   "photo": {
+    "release": "training-data-v1",
+    "zip": "training_originals.zip",
+    "sha256": "21eb240ea83eda00cd6b526765989328fc01e2eebc5581d79a9e1cae8983c68b"
+   },
+   "glb": null,
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "rg158"
+   },
+   "judgment": "none"
+  },
+  {
+   "id": "rg180",
+   "kind": "ring",
+   "from": "recorded reading",
+   "blocks": [],
+   "photo": {
+    "release": "training-data-v1",
+    "zip": "training_originals.zip",
+    "sha256": "c66a673a321494e1087f9350ddf0103bc32036a3ee86f04348c900daa327bc3b"
+   },
+   "glb": null,
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "rg180"
+   },
+   "judgment": "none"
+  },
+  {
+   "id": "rg188",
+   "kind": "ring",
+   "from": "recorded reading",
+   "blocks": [],
+   "photo": {
+    "release": "training-data-v1",
+    "zip": "training_originals.zip",
+    "sha256": "eda90dec40067f4ac2e4cfbe87728229e06e6c239acfb7a2201e50fec376ca2d"
+   },
+   "glb": null,
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "rg188"
+   },
+   "judgment": "none"
+  },
+  {
+   "id": "rg190",
+   "kind": "ring",
+   "from": "recorded reading",
+   "blocks": [],
+   "photo": {
+    "release": "training-data-v1",
+    "zip": "training_originals.zip",
+    "sha256": "365ec035aefe2562dda4784278f84bb554a5e6d50572c27613535764a212f8af"
+   },
+   "glb": null,
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "rg190"
+   },
+   "judgment": "none"
+  },
+  {
+   "id": "ring021",
+   "kind": "ring",
+   "from": "recorded reading",
+   "blocks": [],
+   "photo": {
+    "release": "training-data-v1",
+    "zip": "training_originals.zip",
+    "sha256": "684761b7858f410e7679d88fc1631f0bf5194b8a1e59254667d2efabba0e2b86"
+   },
+   "glb": null,
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "ring021"
+   },
+   "judgment": "none"
+  },
+  {
+   "id": "adcad323",
+   "kind": "ring",
+   "from": "recorded reading",
+   "blocks": [],
+   "photo": {
+    "release": "training-data-v1",
+    "zip": "training_originals.zip",
+    "sha256": "7538aea5b033efacf40c287d651bea7d568c045b21fb6805596d47e4c2400dad"
+   },
+   "glb": null,
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "adcad323"
+   },
+   "judgment": "none"
+  },
+  {
+   "id": "stark",
+   "kind": "ring",
+   "from": "recorded reading",
+   "blocks": [],
+   "photo": {
+    "release": "training-data-v1",
+    "zip": "training_originals.zip",
+    "sha256": "4c77cf04cdeff4ec1942ce8544a7fb958200f612a8f11c4cd450373210a04111"
+   },
+   "glb": null,
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "stark"
+   },
+   "judgment": "none"
+  },
+  {
+   "id": "r46",
+   "kind": "ring",
+   "from": "recorded reading",
+   "blocks": [],
+   "photo": {
+    "release": "training-data-v1",
+    "zip": "training_originals.zip",
+    "sha256": "7a1b2742a163a09e547635168778c016674589c7a4c8273fd839812b26dfed5d"
+   },
+   "glb": null,
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "r46"
+   },
+   "judgment": "none"
+  },
+  {
+   "id": "dragon",
+   "kind": "ring",
+   "from": "recorded reading",
+   "blocks": [],
+   "photo": {
+    "release": "complex-multiview",
+    "name": "dragon.input.png",
+    "sha256": "ab99f8bbbd84c0e12506b97b280484db825a29060aad6f7a5a03e3f9e4b18945"
+   },
+   "glb": {
+    "release": "complex-multiview",
+    "name": "dragon-single.glb",
+    "sha256": "a5a099dda3861d9dd6ac91e0d60cc2f8be6ce1941baeea6cc15c2d152fea154d"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "dragon"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "panther",
+   "kind": "ring",
+   "from": "recorded reading",
+   "blocks": [],
+   "photo": {
+    "release": "complex-multiview",
+    "name": "panther.input.png",
+    "sha256": "d43eb0698bd72d97b8e74008e9b5227803642cccc5161415fb89d5b3713a7286"
+   },
+   "glb": {
+    "release": "complex-multiview",
+    "name": "panther-single.glb",
+    "sha256": "65c951e817ae33138486b6a1c4569beeb235076414a55e720e9a9faf987d9a97"
+   },
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "panther"
+   },
+   "judgment": "gate"
+  },
+  {
+   "id": "sunflower",
+   "kind": "ring",
+   "from": "recorded reading",
+   "blocks": [],
+   "photo": {
+    "release": "training-data-v1",
+    "zip": "training_originals.zip",
+    "sha256": "35a689f6fa99149375101c30a7b8aee1d822dea39b0d5c0bd4695072d1f78f79"
+   },
+   "glb": null,
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "sunflower"
+   },
+   "judgment": "none"
+  },
+  {
+   "id": "crossrod",
+   "kind": "pendant",
+   "from": "recorded reading",
+   "blocks": [],
+   "photo": {
+    "release": "training-data-v1",
+    "zip": "training_originals.zip",
+    "sha256": "15f1ecc88b780cec2257eeb619f54a8a8f62b61ed4ece508f136b5b0f6a2ae1f"
+   },
+   "glb": null,
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "crossrod"
+   },
+   "judgment": "none"
+  },
+  {
+   "id": "earring122",
+   "kind": "earrings",
+   "from": "recorded reading",
+   "blocks": [],
+   "photo": {
+    "release": "training-data-v1",
+    "zip": "training_originals.zip",
+    "sha256": "4cea92fff9ffb1360aeafb595db3ce287952a0e461675690baa59f6b042ae71e"
+   },
+   "glb": null,
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "earring122"
+   },
+   "judgment": "none"
+  },
+  {
+   "id": "glbr0013",
+   "kind": "bracelet",
+   "from": "recorded reading",
+   "blocks": [],
+   "photo": {
+    "release": "training-data-v1",
+    "zip": "training_originals.zip",
+    "sha256": "600e68b887f58920e9eab3bc268aa3645ad85f5d241edb0570175b83f7b9526e"
+   },
+   "glb": null,
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "glbr0013"
+   },
+   "judgment": "none"
+  },
+  {
+   "id": "glbr0020",
+   "kind": "bracelet",
+   "from": "recorded reading",
+   "blocks": [],
+   "photo": {
+    "release": "training-data-v1",
+    "zip": "training_originals.zip",
+    "sha256": "276a25ca2a3345262dc6ad0608d13a136e68dcdf07f91c519b3e2be64840ac73"
+   },
+   "glb": null,
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "glbr0020"
+   },
+   "judgment": "none"
+  },
+  {
+   "id": "gpd0006",
+   "kind": "pendant",
+   "from": "recorded reading",
+   "blocks": [],
+   "photo": {
+    "release": "training-data-v1",
+    "zip": "training_originals.zip",
+    "sha256": "b75dedb393e78bab6071adbc88cae5017fd39b1cfaa4c78d2d810411372bdf4b"
+   },
+   "glb": null,
+   "reading": {
+    "file": "analysis/understanding/readings.json",
+    "key": "gpd0006"
+   },
+   "judgment": "none"
+  }
+ ],
+ "results": {
+  "CB01": {
+   "id": "CB01",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "ace9ee8e0aaf75be",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: the reading asks for more than the design carries: technique:relief.figurative = relief.figurative: no builder claims it; stones[0] = 140 x round (melee, pave_field, pave): 48 laid; stones[1] = 2 x marquise (eye, single, bezel): no layout rule for it; stones[2] = 1 x cabochon (accent, single, bezel): no layout rule for it', 'to': 'none (cad_only)'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "ring_id": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (bench: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 330.3,
+    "tripo_seconds": 360.0,
+    "total_seconds": 690.3,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 332.2,
+   "peak_rss_gb": 5.44,
+   "step_peak_gb": {
+    "between steps": 2.34,
+    "photo_gate": 1.04,
+    "preprocess": 0.82,
+    "image_to_3d": 1.17,
+    "cad_reference": 5.48,
+    "cad_intent": 1.72,
+    "cad_build": 2.24
+   },
+   "step_seconds": {
+    "photo_gate": 3.7,
+    "preprocess": 0.41,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.02,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.21,
+    "cad_reference": 314.85,
+    "cad_intent": 0.5,
+    "cad_build": 4.45
+   },
+   "failing_step": "cad_build",
+   "cause": "PlanGap: the reading asks for more than the design carries: technique:relief.figurative = relief.figurative: no builder claims it; stones[0] = 140 x r\u2026",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "CB02": {
+   "id": "CB02",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "35a95792733fe674",
+    "engine_sha": "9dff422659aa07c73a4c795343c8526ee8cb13e8",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: the reading asks for more than the design carries: technique:pave.bead_set = pave.bead_set: no builder claims it; technique:texture.scale = texture.scale: no builder claims it; stones[0] = 160 x round (melee, pave_field, pave): 46 laid', 'to': 'none (cad_only)'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "ring_id": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (bench: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 219.4,
+    "tripo_seconds": 360.0,
+    "total_seconds": 579.4,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 221.3,
+   "peak_rss_gb": 5.82,
+   "step_peak_gb": {
+    "between steps": 1.91,
+    "photo_gate": 0.86,
+    "image_to_3d": 1.23,
+    "cad_reference": 5.8,
+    "cad_build": 2.43
+   },
+   "step_seconds": {
+    "photo_gate": 0.72,
+    "preprocess": 0.14,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.01,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.32,
+    "cad_reference": 207.84,
+    "cad_intent": 0.15,
+    "cad_build": 3.85
+   },
+   "failing_step": "cad_build",
+   "cause": "PlanGap: the reading asks for more than the design carries: technique:pave.bead_set = pave.bead_set: no builder claims it; technique:texture.scale = t\u2026",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "CB03": {
+   "id": "CB03",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "11eed4b775dd439a",
+    "engine_sha": "9dff422659aa07c73a4c795343c8526ee8cb13e8",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: the reading asks for more than the design carries: technique:relief.figurative = relief.figurative: no builder claims it; stones[1] = 2 x round (eye, single, bezel): no layout rule for it; stones[2] = 1 x round (accent, single, bezel): no layout rule for it', 'to': 'none (cad_only)'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "ring_id": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (bench: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 637.0,
+    "tripo_seconds": 360.0,
+    "total_seconds": 997.0,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 639.3,
+   "peak_rss_gb": 5.36,
+   "step_peak_gb": {
+    "between steps": 2.46,
+    "photo_gate": 1.22,
+    "preprocess": 0.83,
+    "image_to_3d": 1.18,
+    "cad_reference": 5.45,
+    "cad_build": 2.37
+   },
+   "step_seconds": {
+    "photo_gate": 5.04,
+    "preprocess": 0.74,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.04,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.25,
+    "cad_reference": 619.9,
+    "cad_intent": 0.25,
+    "cad_build": 4.74
+   },
+   "failing_step": "cad_build",
+   "cause": "PlanGap: the reading asks for more than the design carries: technique:relief.figurative = relief.figurative: no builder claims it; stones[1] = 2 x rou\u2026",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "CB04": {
+   "id": "CB04",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "c3ad352133f117da",
+    "engine_sha": "9dff422659aa07c73a4c795343c8526ee8cb13e8",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: the reading asks for more than the design carries: technique:relief.figurative = relief.figurative: no builder claims it; technique:engraving.hand = engraving.hand: no builder claims it; stones[1] = 4 x round (eye, single, bezel): no layout rule for it', 'to': 'none (cad_only)'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "ring_id": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 232.5,
+    "tripo_seconds": 360.0,
+    "total_seconds": 592.5,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 235.0,
+   "peak_rss_gb": 5.08,
+   "step_peak_gb": {
+    "between steps": 2.21,
+    "photo_gate": 0.87,
+    "image_to_3d": 1.24,
+    "cad_reference": 5.06,
+    "cad_build": 2.18
+   },
+   "step_seconds": {
+    "photo_gate": 0.6,
+    "preprocess": 0.06,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.29,
+    "cad_reference": 220.12,
+    "cad_intent": 0.19,
+    "cad_build": 4.91
+   },
+   "failing_step": "cad_build",
+   "cause": "PlanGap: the reading asks for more than the design carries: technique:relief.figurative = relief.figurative: no builder claims it; technique:engraving\u2026",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "CB05": {
+   "id": "CB05",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "b5959325cb09c506",
+    "engine_sha": "9dff422659aa07c73a4c795343c8526ee8cb13e8",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: the reading asks for more than the design carries: technique:enamel.champleve = enamel.champleve: no builder claims it; technique:relief.figurative = relief.figurative: no builder claims it; stones[2] = 2 x round (eye, single, bezel): no layout rule for it', 'to': 'none (cad_only)'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "ring_id": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (bench: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 390.1,
+    "tripo_seconds": 360.0,
+    "total_seconds": 750.1,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 392.3,
+   "peak_rss_gb": 5.25,
+   "step_peak_gb": {
+    "between steps": 2.52,
+    "photo_gate": 0.89,
+    "image_to_3d": 1.25,
+    "cad_reference": 5.26,
+    "cad_build": 2.26
+   },
+   "step_seconds": {
+    "photo_gate": 1.09,
+    "preprocess": 0.16,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.01,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.47,
+    "cad_reference": 377.57,
+    "cad_intent": 0.01,
+    "cad_build": 4.25
+   },
+   "failing_step": "cad_build",
+   "cause": "PlanGap: the reading asks for more than the design carries: technique:enamel.champleve = enamel.champleve: no builder claims it; technique:relief.figu\u2026",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "CB10": {
+   "id": "CB10",
+   "kind": "pendant",
+   "order_size": {},
+   "run": {
+    "nonce": "a8a5958f5631f2c2",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a pendant', 'to': 'none (cad_only)', 'no_builder_for': 'pendant'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a pendant yet",
+   "times": {
+    "job_seconds": 4.9,
+    "tripo_seconds": 360.0,
+    "total_seconds": 364.9,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 7.0,
+   "peak_rss_gb": 0.96,
+   "step_peak_gb": {
+    "between steps": 0.9,
+    "photo_gate": 0.93
+   },
+   "step_seconds": {
+    "photo_gate": 0.84,
+    "preprocess": 0.07,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a pendant",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "CB16": {
+   "id": "CB16",
+   "kind": "pendant",
+   "order_size": {},
+   "run": {
+    "nonce": "1039f8e2aa355a46",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a pendant', 'to': 'none (cad_only)', 'no_builder_for': 'pendant'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (bench: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a pendant yet",
+   "times": {
+    "job_seconds": 9.0,
+    "tripo_seconds": 360.0,
+    "total_seconds": 369.0,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 11.4,
+   "peak_rss_gb": 1.24,
+   "step_peak_gb": {
+    "between steps": 0.83,
+    "photo_gate": 1.32,
+    "preprocess": 0.83
+   },
+   "step_seconds": {
+    "photo_gate": 4.21,
+    "preprocess": 0.5,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a pendant",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "CB17": {
+   "id": "CB17",
+   "kind": "earrings",
+   "order_size": {},
+   "run": {
+    "nonce": "e80df54aeceb6df1",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a earring', 'to': 'none (cad_only)', 'no_builder_for': 'earring'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (bench: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a earring yet",
+   "times": {
+    "job_seconds": 5.7,
+    "tripo_seconds": 360.0,
+    "total_seconds": 365.7,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 8.1,
+   "peak_rss_gb": 0.85,
+   "step_peak_gb": {
+    "between steps": 0.83,
+    "photo_gate": 0.84
+   },
+   "step_seconds": {
+    "photo_gate": 0.73,
+    "preprocess": 0.08,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "one_copy": 0.31,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a earring",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "CB18": {
+   "id": "CB18",
+   "kind": "earrings",
+   "order_size": {},
+   "run": {
+    "nonce": "c35a2eb37feb7bf4",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a earring', 'to': 'none (cad_only)', 'no_builder_for': 'earring'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: no delivered metal STL in the job folder",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (bench: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a earring yet",
+   "times": {
+    "job_seconds": 6.2,
+    "tripo_seconds": 360.0,
+    "total_seconds": 366.2,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 8.0,
+   "peak_rss_gb": 0.97,
+   "step_peak_gb": {
+    "between steps": 0.81,
+    "photo_gate": 0.98,
+    "preprocess": 0.81,
+    "one_copy": 0.89
+   },
+   "step_seconds": {
+    "photo_gate": 1.38,
+    "preprocess": 0.09,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "one_copy": 0.44,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a earring",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "CB19": {
+   "id": "CB19",
+   "kind": "earrings",
+   "order_size": {},
+   "run": {
+    "nonce": "b26d0a0a738573bc",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a earring', 'to': 'none (cad_only)', 'no_builder_for': 'earring'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a earring yet",
+   "times": {
+    "job_seconds": 5.3,
+    "tripo_seconds": 360.0,
+    "total_seconds": 365.3,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 7.2,
+   "peak_rss_gb": 0.89,
+   "step_peak_gb": {
+    "between steps": 0.83,
+    "photo_gate": 0.87,
+    "check": 0.81
+   },
+   "step_seconds": {
+    "photo_gate": 0.85,
+    "preprocess": 0.11,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "one_copy": 0.28,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a earring",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "CB20": {
+   "id": "CB20",
+   "kind": "bangle",
+   "order_size": {
+    "length_mm": 180
+   },
+   "run": {
+    "nonce": "c2701e2dd23e47d6",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a bracelet', 'to': 'none (cad_only)', 'no_builder_for': 'bracelet'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a bracelet yet",
+   "times": {
+    "job_seconds": 5.4,
+    "tripo_seconds": 360.0,
+    "total_seconds": 365.4,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 7.7,
+   "peak_rss_gb": 0.85,
+   "step_peak_gb": {
+    "between steps": 0.83,
+    "photo_gate": 0.84
+   },
+   "step_seconds": {
+    "photo_gate": 0.79,
+    "preprocess": 0.12,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a bracelet",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "CB21": {
+   "id": "CB21",
+   "kind": "bangle",
+   "order_size": {
+    "length_mm": 180
+   },
+   "run": {
+    "nonce": "343eee18dac0e747",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a bracelet', 'to': 'none (cad_only)', 'no_builder_for': 'bracelet'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (bench: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a bracelet yet",
+   "times": {
+    "job_seconds": 4.1,
+    "tripo_seconds": 360.0,
+    "total_seconds": 364.1,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 5.8,
+   "peak_rss_gb": 0.88,
+   "step_peak_gb": {
+    "between steps": 0.81,
+    "photo_gate": 0.86
+   },
+   "step_seconds": {
+    "photo_gate": 0.84,
+    "preprocess": 0.05,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a bracelet",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "CB22": {
+   "id": "CB22",
+   "kind": "bangle",
+   "order_size": {
+    "length_mm": 180
+   },
+   "run": {
+    "nonce": "7bd2b37d41e12f63",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a bracelet', 'to': 'none (cad_only)', 'no_builder_for': 'bracelet'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a bracelet yet",
+   "times": {
+    "job_seconds": 6.8,
+    "tripo_seconds": 360.0,
+    "total_seconds": 366.8,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 9.3,
+   "peak_rss_gb": 1.13,
+   "step_peak_gb": {
+    "between steps": 0.89,
+    "photo_gate": 1.02
+   },
+   "step_seconds": {
+    "photo_gate": 3.33,
+    "preprocess": 0.23,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a bracelet",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "CB23": {
+   "id": "CB23",
+   "kind": "bracelet",
+   "order_size": {
+    "length_mm": 180
+   },
+   "run": {
+    "nonce": "9ed657ac75221786",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a bracelet', 'to': 'none (cad_only)', 'no_builder_for': 'bracelet'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a bracelet yet",
+   "times": {
+    "job_seconds": 4.5,
+    "tripo_seconds": 360.0,
+    "total_seconds": 364.5,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 6.4,
+   "peak_rss_gb": 0.84,
+   "step_peak_gb": {
+    "between steps": 0.83,
+    "photo_gate": 0.86
+   },
+   "step_seconds": {
+    "photo_gate": 0.53,
+    "preprocess": 0.08,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a bracelet",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "H1": {
+   "id": "H1",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "8960a2b0050064f2",
+    "engine_sha": "2aae3a6502f283ca440482881132e6e6dfc8ecc5",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job"
+   ],
+   "reasons": {
+    "job": "the job is partial: compare_0 ran a stub ({'stub': 'PENDING: the judge has not answered compare/round_0/sheet.jpg (compare/request.json)', 'sheet': 'compare/round_0/sheet.jpg', 'builder_id': 'session_01)"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (phase0b: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 907.8,
+    "tripo_seconds": 360.0,
+    "total_seconds": 1267.8,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 909.9,
+   "peak_rss_gb": 5.31,
+   "step_peak_gb": {
+    "between steps": 3.42,
+    "photo_gate": 0.81,
+    "image_to_3d": 1.18,
+    "cad_reference": 5.37,
+    "cad_build": 3.03,
+    "compare_0": 4.08,
+    "weigh": 2.26,
+    "castfix": 3.27,
+    "castability": 2.8,
+    "quality": 3.0,
+    "render": 2.54,
+    "export": 3.52,
+    "judge": 2.67,
+    "check": 3.73
+   },
+   "step_seconds": {
+    "photo_gate": 0.56,
+    "preprocess": 0.07,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.01,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.18,
+    "cad_reference": 336.25,
+    "cad_intent": 0.09,
+    "cad_build": 32.89,
+    "compare_0": 363.59,
+    "weigh": 0.88,
+    "castfix": 19.77,
+    "castability": 16.27,
+    "quality": 39.48,
+    "render": 0.62,
+    "export": 45.22,
+    "judge": 2.46
+   },
+   "failing_step": "compare",
+   "cause": "no recorded photo-vs-CAD judge answer for this build (offline: a new build is a new sheet)",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "H2": {
+   "id": "H2",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "81b8e9cd733e8128",
+    "engine_sha": "2aae3a6502f283ca440482881132e6e6dfc8ecc5",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job"
+   ],
+   "reasons": {
+    "job": "the job is partial: compare_0 ran a stub ({'stub': 'PENDING: the judge has not answered compare/round_0/sheet.jpg (compare/request.json)', 'sheet': 'compare/round_0/sheet.jpg', 'builder_id': 'session_01)"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (phase0b: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 707.9,
+    "tripo_seconds": 360.0,
+    "total_seconds": 1067.9,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 710.1,
+   "peak_rss_gb": 4.65,
+   "step_peak_gb": {
+    "between steps": 2.13,
+    "photo_gate": 1.42,
+    "preprocess": 0.83,
+    "image_to_3d": 1.21,
+    "cad_reference": 4.63,
+    "cad_build": 2.59,
+    "compare_0": 3.42,
+    "weigh": 1.73,
+    "castfix": 2.21,
+    "castability": 1.98,
+    "quality": 2.4,
+    "export": 2.51,
+    "judge": 2.08,
+    "check": 2.76
+   },
+   "step_seconds": {
+    "photo_gate": 6.09,
+    "preprocess": 0.37,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.04,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.2,
+    "cad_reference": 149.32,
+    "cad_intent": 0.04,
+    "cad_build": 17.66,
+    "compare_0": 444.35,
+    "weigh": 1.09,
+    "castfix": 8.71,
+    "castability": 7.07,
+    "quality": 21.65,
+    "render": 0.23,
+    "export": 24.42,
+    "judge": 3.01
+   },
+   "failing_step": "compare",
+   "cause": "no recorded photo-vs-CAD judge answer for this build (offline: a new build is a new sheet)",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "H3": {
+   "id": "H3",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "3ddf40b9cd6e36cb",
+    "engine_sha": "2aae3a6502f283ca440482881132e6e6dfc8ecc5",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job"
+   ],
+   "reasons": {
+    "job": "the job is partial: compare_0 ran a stub ({'stub': 'PENDING: the judge has not answered compare/round_0/sheet.jpg (compare/request.json)', 'sheet': 'compare/round_0/sheet.jpg', 'builder_id': 'session_01)"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (phase0b: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 655.4,
+    "tripo_seconds": 360.0,
+    "total_seconds": 1015.4,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 657.6,
+   "peak_rss_gb": 4.91,
+   "step_peak_gb": {
+    "between steps": 2.44,
+    "photo_gate": 1.33,
+    "preprocess": 0.83,
+    "image_to_3d": 1.22,
+    "cad_reference": 4.89,
+    "cad_build": 2.27,
+    "compare_0": 3.3,
+    "weigh": 1.7,
+    "castfix": 2.33,
+    "castability": 2.05,
+    "quality": 2.21,
+    "export": 2.48,
+    "judge": 2.13,
+    "check": 2.6
+   },
+   "step_seconds": {
+    "photo_gate": 7.61,
+    "preprocess": 0.51,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.04,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.31,
+    "cad_reference": 244.21,
+    "cad_intent": 0.02,
+    "cad_build": 13.29,
+    "compare_0": 305.61,
+    "weigh": 0.69,
+    "castfix": 8.4,
+    "castability": 7.35,
+    "quality": 23.12,
+    "render": 0.3,
+    "export": 20.57,
+    "judge": 2.33
+   },
+   "failing_step": "compare",
+   "cause": "no recorded photo-vs-CAD judge answer for this build (offline: a new build is a new sheet)",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "H4": {
+   "id": "H4",
+   "kind": "bracelet",
+   "order_size": {
+    "length_mm": 180
+   },
+   "run": {
+    "nonce": "d6431cc8233a279a",
+    "engine_sha": "2aae3a6502f283ca440482881132e6e6dfc8ecc5",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a bracelet', 'to': 'none (cad_only)', 'no_builder_for': 'bracelet'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a bracelet yet",
+   "times": {
+    "job_seconds": 17.7,
+    "tripo_seconds": 360.0,
+    "total_seconds": 377.7,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 19.8,
+   "peak_rss_gb": 2.04,
+   "step_peak_gb": {
+    "between steps": 0.88,
+    "photo_gate": 2.13,
+    "preprocess": 0.86
+   },
+   "step_seconds": {
+    "photo_gate": 12.55,
+    "preprocess": 0.51,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a bracelet",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "H5": {
+   "id": "H5",
+   "kind": "necklace",
+   "order_size": {
+    "length_mm": 450
+   },
+   "run": {
+    "nonce": "17601ea71c063b08",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a necklace', 'to': 'none (cad_only)', 'no_builder_for': 'necklace'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a necklace yet",
+   "times": {
+    "job_seconds": 10.5,
+    "tripo_seconds": 360.0,
+    "total_seconds": 370.5,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 12.8,
+   "peak_rss_gb": 1.55,
+   "step_peak_gb": {
+    "between steps": 0.85,
+    "photo_gate": 1.78,
+    "preprocess": 0.85
+   },
+   "step_seconds": {
+    "photo_gate": 6.11,
+    "preprocess": 0.45,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a necklace",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "H6": {
+   "id": "H6",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "ce6ec11612d95428",
+    "engine_sha": "2aae3a6502f283ca440482881132e6e6dfc8ecc5",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "stone_seats"
+   ],
+   "reasons": {
+    "job": "the job is partial: compare_0 ran a stub ({'stub': 'PENDING: the judge has not answered compare/round_0/sheet.jpg (compare/request.json)', 'sheet': 'compare/round_0/sheet.jpg', 'builder_id': 'session_01); quality gate rejected the piece: quality gate: escalate (stones: stone 0 (princess 7\u00d77 claw) culet buried, share inside metal 0.52 % vs bar 0.5 % at (0, 0, 14.54) mm)",
+    "castability": "band.width.head: 0.5 mm (limit 0.6 mm; CONVENTIONS \u00a72, under the head) at 13 deg from the head, (2.55, -3.13, 10.78): under 0.9 mm over 1 deg of the band",
+    "stone_seats": "CAD stones: stone 0 (princess 7\u00d77 claw): culet buried: 0.5 % of the stone, below its girdle, inside metal; stones.seated: 0.53 % (limit 0.5 %; cad.quality.STONE) at (0.00, 0.00, 14.54): stone 0 (princess 7\u00d77 claw) culet buried, share inside metal; stones.seated: 100 % (limit 50 %; cad.quality.STONE) at (0.00, 0.00, 10.23): stone 0 (princess 7.00x7.00 mm) culet buried in metal"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (phase0b: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 684.8,
+    "tripo_seconds": 360.0,
+    "total_seconds": 1044.8,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 686.8,
+   "peak_rss_gb": 4.71,
+   "step_peak_gb": {
+    "between steps": 2.25,
+    "image_to_3d": 1.15,
+    "cad_reference": 4.7,
+    "cad_build": 2.47,
+    "compare_0": 3.39,
+    "weigh": 1.82,
+    "castfix": 2.58,
+    "castability": 2.38,
+    "quality": 2.44,
+    "export": 2.85,
+    "judge": 2.25,
+    "check": 2.99
+   },
+   "step_seconds": {
+    "photo_gate": 0.21,
+    "preprocess": 0.02,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.2,
+    "cad_reference": 145.22,
+    "cad_intent": 0.08,
+    "cad_build": 15.58,
+    "compare_0": 389.61,
+    "weigh": 1.07,
+    "castfix": 15.09,
+    "castability": 13.17,
+    "quality": 29.43,
+    "render": 0.0,
+    "export": 31.88,
+    "judge": 2.07
+   },
+   "failing_step": "quality",
+   "cause": "{\"verdict\": \"fail\", \"gate\": \"escalate\", \"failing\": [\"stones\"], \"summary\": \"quality gate: escalate (stones: stone 0 (princess 7\\u00d77 claw) culet buri\u2026",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "H7": {
+   "id": "H7",
+   "kind": "earrings",
+   "order_size": {},
+   "run": {
+    "nonce": "5e4222d4b7d6514e",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a earring', 'to': 'none (cad_only)', 'no_builder_for': 'earring'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: no delivered metal STL in the job folder",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a earring yet",
+   "times": {
+    "job_seconds": 5.6,
+    "tripo_seconds": 360.0,
+    "total_seconds": 365.6,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 7.8,
+   "peak_rss_gb": 0.88,
+   "step_peak_gb": {
+    "between steps": 0.86,
+    "photo_gate": 0.88
+   },
+   "step_seconds": {
+    "photo_gate": 0.54,
+    "preprocess": 0.05,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "one_copy": 0.21,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a earring",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "N1": {
+   "id": "N1",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "dfea0a90fa9bd7bb",
+    "engine_sha": "9dff422659aa07c73a4c795343c8526ee8cb13e8",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: the reading asks for more than the design carries: shank.style = shank.channel: no builder claims it', 'to': 'none (cad_only)'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "ring_id": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 124.9,
+    "tripo_seconds": 360.0,
+    "total_seconds": 484.9,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 127.0,
+   "peak_rss_gb": 5.68,
+   "step_peak_gb": {
+    "between steps": 1.93,
+    "photo_gate": 0.87,
+    "image_to_3d": 1.19,
+    "cad_reference": 5.84,
+    "cad_build": 2.01
+   },
+   "step_seconds": {
+    "photo_gate": 0.8,
+    "preprocess": 0.06,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.13,
+    "cad_reference": 113.83,
+    "cad_intent": 0.01,
+    "cad_build": 4.25
+   },
+   "failing_step": "cad_build",
+   "cause": "PlanGap: the reading asks for more than the design carries: shank.style = shank.channel: no builder claims it",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "N2": {
+   "id": "N2",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "26dc2bf706ff6865",
+    "engine_sha": "9dff422659aa07c73a4c795343c8526ee8cb13e8",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: the reading asks for more than the design carries: shank.open = a band open at the head: no builder claims it; head.style = head.tension: no builder claims it', 'to': 'none (cad_only)'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "ring_id": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "moissanite",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 134.7,
+    "tripo_seconds": 360.0,
+    "total_seconds": 494.7,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 136.7,
+   "peak_rss_gb": 5.11,
+   "step_peak_gb": {
+    "between steps": 2.41,
+    "photo_gate": 0.9,
+    "image_to_3d": 1.18,
+    "cad_reference": 5.09,
+    "cad_build": 2.16
+   },
+   "step_seconds": {
+    "photo_gate": 0.69,
+    "preprocess": 0.06,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.01,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.24,
+    "cad_reference": 123.54,
+    "cad_intent": 0.01,
+    "cad_build": 4.05
+   },
+   "failing_step": "cad_build",
+   "cause": "PlanGap: the reading asks for more than the design carries: shank.open = a band open at the head: no builder claims it; head.style = head.tension: no \u2026",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "N3": {
+   "id": "N3",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "d22a29cf01a9baa9",
+    "engine_sha": "9dff422659aa07c73a4c795343c8526ee8cb13e8",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: the reading asks for more than the design carries: shank.style = shank.channel: no builder claims it; technique:milgrain = milgrain: no builder claims it', 'to': 'none (cad_only)'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "ring_id": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 91.0,
+    "tripo_seconds": 360.0,
+    "total_seconds": 451.0,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 92.8,
+   "peak_rss_gb": 4.57,
+   "step_peak_gb": {
+    "between steps": 1.48,
+    "photo_gate": 0.85,
+    "image_to_3d": 1.23,
+    "cad_reference": 4.55,
+    "cad_build": 2.0
+   },
+   "step_seconds": {
+    "photo_gate": 0.58,
+    "preprocess": 0.07,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.29,
+    "cad_reference": 79.87,
+    "cad_intent": 0.08,
+    "cad_build": 3.96
+   },
+   "failing_step": "cad_build",
+   "cause": "PlanGap: the reading asks for more than the design carries: shank.style = shank.channel: no builder claims it; technique:milgrain = milgrain: no build\u2026",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "N5": {
+   "id": "N5",
+   "kind": "pendant",
+   "order_size": {},
+   "run": {
+    "nonce": "ebdcf7e7505e748d",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a pendant', 'to': 'none (cad_only)', 'no_builder_for': 'pendant'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "moissanite",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a pendant yet",
+   "times": {
+    "job_seconds": 4.0,
+    "tripo_seconds": 360.0,
+    "total_seconds": 364.0,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 5.8,
+   "peak_rss_gb": 0.83,
+   "step_peak_gb": {
+    "between steps": 0.81,
+    "photo_gate": 0.84
+   },
+   "step_seconds": {
+    "photo_gate": 0.45,
+    "preprocess": 0.04,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a pendant",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "N6": {
+   "id": "N6",
+   "kind": "earrings",
+   "order_size": {},
+   "run": {
+    "nonce": "5df2c4b1de3abeae",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a earring', 'to': 'none (cad_only)', 'no_builder_for': 'earring'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a earring yet",
+   "times": {
+    "job_seconds": 4.6,
+    "tripo_seconds": 360.0,
+    "total_seconds": 364.6,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 6.2,
+   "peak_rss_gb": 0.88,
+   "step_peak_gb": {
+    "between steps": 0.86,
+    "photo_gate": 0.86
+   },
+   "step_seconds": {
+    "photo_gate": 0.58,
+    "preprocess": 0.08,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "one_copy": 0.27,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a earring",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "N7": {
+   "id": "N7",
+   "kind": "bangle",
+   "order_size": {
+    "length_mm": 180
+   },
+   "run": {
+    "nonce": "92e59c430982f794",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a bracelet', 'to': 'none (cad_only)', 'no_builder_for': 'bracelet'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a bracelet yet",
+   "times": {
+    "job_seconds": 3.5,
+    "tripo_seconds": 360.0,
+    "total_seconds": 363.5,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 5.2,
+   "peak_rss_gb": 0.9,
+   "step_peak_gb": {
+    "between steps": 0.85,
+    "photo_gate": 0.83,
+    "check": 0.81
+   },
+   "step_seconds": {
+    "photo_gate": 0.44,
+    "preprocess": 0.04,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a bracelet",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "N8": {
+   "id": "N8",
+   "kind": "bangle",
+   "order_size": {
+    "length_mm": 180
+   },
+   "run": {
+    "nonce": "2564ea85ca15b820",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a bracelet', 'to': 'none (cad_only)', 'no_builder_for': 'bracelet'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a bracelet yet",
+   "times": {
+    "job_seconds": 4.5,
+    "tripo_seconds": 360.0,
+    "total_seconds": 364.5,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 6.4,
+   "peak_rss_gb": 0.83,
+   "step_peak_gb": {
+    "between steps": 0.87,
+    "photo_gate": 0.87,
+    "check": 0.81
+   },
+   "step_seconds": {
+    "photo_gate": 0.7,
+    "preprocess": 0.09,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a bracelet",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "adcad323": {
+   "id": "adcad323",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "c35e77d3bf818c32",
+    "engine_sha": "2aae3a6502f283ca440482881132e6e6dfc8ecc5",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job"
+   ],
+   "reasons": {
+    "job": "the job is partial: compare_0 ran a stub ({'stub': 'PENDING: the judge has not answered compare/round_0/sheet.jpg (compare/request.json)', 'sheet': 'compare/round_0/sheet.jpg', 'builder_id': 'session_01)"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "none (design_match cannot verify)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 615.1,
+    "tripo_seconds": 360.0,
+    "total_seconds": 975.1,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 617.2,
+   "peak_rss_gb": 7.82,
+   "step_peak_gb": {
+    "between steps": 2.42,
+    "photo_gate": 7.93,
+    "cad_build": 1.55,
+    "compare_0": 2.62,
+    "weigh": 1.01,
+    "castfix": 1.47,
+    "castability": 1.41,
+    "quality": 1.56,
+    "render": 1.15,
+    "export": 1.33,
+    "judge": 1.05,
+    "check": 1.75
+   },
+   "step_seconds": {
+    "photo_gate": 59.2,
+    "preprocess": 0.03,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 0.04,
+    "cad_intent": 0.01,
+    "cad_build": 6.35,
+    "compare_0": 440.01,
+    "weigh": 0.54,
+    "castfix": 13.55,
+    "castability": 12.21,
+    "quality": 33.73,
+    "render": 0.16,
+    "export": 15.57,
+    "judge": 2.98
+   },
+   "failing_step": "compare",
+   "cause": "no recorded photo-vs-CAD judge answer for this build (offline: a new build is a new sheet)",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "crossrod": {
+   "id": "crossrod",
+   "kind": "pendant",
+   "order_size": {},
+   "run": {
+    "nonce": "21865cc9aa4c1223",
+    "engine_sha": "2aae3a6502f283ca440482881132e6e6dfc8ecc5",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a pendant', 'to': 'none (cad_only)', 'no_builder_for': 'pendant'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: no delivered metal STL in the job folder",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "none (design_match cannot verify)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a pendant yet",
+   "times": {
+    "job_seconds": 60.3,
+    "tripo_seconds": 360.0,
+    "total_seconds": 420.3,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 62.6,
+   "peak_rss_gb": 7.91,
+   "step_peak_gb": {
+    "between steps": 2.43,
+    "photo_gate": 8.08
+   },
+   "step_seconds": {
+    "photo_gate": 55.82,
+    "preprocess": 0.03,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a pendant",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "earring122": {
+   "id": "earring122",
+   "kind": "earrings",
+   "order_size": {},
+   "run": {
+    "nonce": "4418b39ef4cf50f8",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a earring', 'to': 'none (cad_only)', 'no_builder_for': 'earring'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: no delivered metal STL in the job folder",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "none (design_match cannot verify)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a earring yet",
+   "times": {
+    "job_seconds": 94.3,
+    "tripo_seconds": 360.0,
+    "total_seconds": 454.3,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 96.2,
+   "peak_rss_gb": 8.03,
+   "step_peak_gb": {
+    "between steps": 2.53,
+    "photo_gate": 8.06,
+    "one_copy": 7.93
+   },
+   "step_seconds": {
+    "photo_gate": 52.82,
+    "preprocess": 0.04,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "one_copy": 36.86,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a earring",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "fivestone": {
+   "id": "fivestone",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "01a3ff49d74800ba",
+    "engine_sha": "2aae3a6502f283ca440482881132e6e6dfc8ecc5",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job"
+   ],
+   "reasons": {
+    "job": "the job is partial: compare_0 ran a stub ({'stub': 'PENDING: the judge has not answered compare/round_0/sheet.jpg (compare/request.json)', 'sheet': 'compare/round_0/sheet.jpg', 'builder_id': 'session_01)"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 609.0,
+    "tripo_seconds": 360.0,
+    "total_seconds": 969.0,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 611.4,
+   "peak_rss_gb": 4.52,
+   "step_peak_gb": {
+    "between steps": 4.07,
+    "photo_gate": 0.93,
+    "image_to_3d": 1.24,
+    "cad_reference": 4.5,
+    "cad_build": 2.21,
+    "compare_0": 3.62,
+    "weigh": 1.61,
+    "castfix": 2.19,
+    "castability": 2.04,
+    "quality": 2.39,
+    "export": 2.21,
+    "judge": 1.93,
+    "check": 2.31
+   },
+   "step_seconds": {
+    "photo_gate": 1.16,
+    "preprocess": 0.09,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.01,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.27,
+    "cad_reference": 100.63,
+    "cad_intent": 0.01,
+    "cad_build": 9.46,
+    "compare_0": 414.17,
+    "weigh": 0.36,
+    "castfix": 13.41,
+    "castability": 11.65,
+    "quality": 20.98,
+    "render": 0.15,
+    "export": 16.24,
+    "judge": 2.44
+   },
+   "failing_step": "compare",
+   "cause": "no recorded photo-vs-CAD judge answer for this build (offline: a new build is a new sheet)",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "glbr0013": {
+   "id": "glbr0013",
+   "kind": "bracelet",
+   "order_size": {
+    "length_mm": 180
+   },
+   "run": {
+    "nonce": "5927c6c62a9a83a5",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a bracelet', 'to': 'none (cad_only)', 'no_builder_for': 'bracelet'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "none (design_match cannot verify)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a bracelet yet",
+   "times": {
+    "job_seconds": 12.2,
+    "tripo_seconds": 360.0,
+    "total_seconds": 372.2,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 14.2,
+   "peak_rss_gb": 1.62,
+   "step_peak_gb": {
+    "between steps": 0.87,
+    "photo_gate": 1.88,
+    "preprocess": 0.86
+   },
+   "step_seconds": {
+    "photo_gate": 7.4,
+    "preprocess": 0.71,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a bracelet",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "glbr0020": {
+   "id": "glbr0020",
+   "kind": "bracelet",
+   "order_size": {
+    "length_mm": 180
+   },
+   "run": {
+    "nonce": "da27ab792fc4f611",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a bracelet', 'to': 'none (cad_only)', 'no_builder_for': 'bracelet'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "none (design_match cannot verify)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a bracelet yet",
+   "times": {
+    "job_seconds": 11.3,
+    "tripo_seconds": 360.0,
+    "total_seconds": 371.3,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 13.3,
+   "peak_rss_gb": 1.81,
+   "step_peak_gb": {
+    "between steps": 0.86,
+    "photo_gate": 1.98,
+    "preprocess": 0.86
+   },
+   "step_seconds": {
+    "photo_gate": 7.07,
+    "preprocess": 0.39,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a bracelet",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "glbr0031": {
+   "id": "glbr0031",
+   "kind": "bracelet",
+   "order_size": {
+    "length_mm": 180
+   },
+   "run": {
+    "nonce": "86f047fa68e3fdeb",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a bracelet', 'to': 'none (cad_only)', 'no_builder_for': 'bracelet'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a bracelet yet",
+   "times": {
+    "job_seconds": 17.8,
+    "tripo_seconds": 360.0,
+    "total_seconds": 377.8,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 19.8,
+   "peak_rss_gb": 1.74,
+   "step_peak_gb": {
+    "between steps": 0.87,
+    "photo_gate": 2.07,
+    "preprocess": 0.86
+   },
+   "step_seconds": {
+    "photo_gate": 12.81,
+    "preprocess": 0.86,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a bracelet",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "gpd0006": {
+   "id": "gpd0006",
+   "kind": "pendant",
+   "order_size": {},
+   "run": {
+    "nonce": "a556410c09f9924a",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a pendant', 'to': 'none (cad_only)', 'no_builder_for': 'pendant'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "none (design_match cannot verify)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a pendant yet",
+   "times": {
+    "job_seconds": 8.6,
+    "tripo_seconds": 360.0,
+    "total_seconds": 368.6,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 10.6,
+   "peak_rss_gb": 1.56,
+   "step_peak_gb": {
+    "between steps": 0.85,
+    "photo_gate": 1.57,
+    "preprocess": 0.85
+   },
+   "step_seconds": {
+    "photo_gate": 4.99,
+    "preprocess": 0.28,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a pendant",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "mermaid": {
+   "id": "mermaid",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "226273b0e0286159",
+    "engine_sha": "9dff422659aa07c73a4c795343c8526ee8cb13e8",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: the reading asks for more than the design carries: stones[2] = 120 x round (melee, pave_field, pave): 100 laid; stones[2] = 120 x round (melee): laid on top of stones[1] (67 pairs overlap)', 'to': 'none (cad_only)'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "ring_id": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 379.4,
+    "tripo_seconds": 360.0,
+    "total_seconds": 739.4,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 381.5,
+   "peak_rss_gb": 5.79,
+   "step_peak_gb": {
+    "between steps": 2.46,
+    "photo_gate": 0.98,
+    "image_to_3d": 1.25,
+    "cad_reference": 5.98,
+    "cad_intent": 2.01,
+    "cad_build": 2.53
+   },
+   "step_seconds": {
+    "photo_gate": 1.88,
+    "preprocess": 0.24,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.01,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.29,
+    "cad_reference": 363.82,
+    "cad_intent": 1.34,
+    "cad_build": 4.54
+   },
+   "failing_step": "cad_build",
+   "cause": "PlanGap: the reading asks for more than the design carries: stones[2] = 120 x round (melee, pave_field, pave): 100 laid; stones[2] = 120 x round (mele\u2026",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "neck10010": {
+   "id": "neck10010",
+   "kind": "pendant",
+   "order_size": {},
+   "run": {
+    "nonce": "f52a5931c361ebfb",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_intent', 'why': 'no CAD path for a pendant', 'to': 'none (cad_only)', 'no_builder_for': 'pendant'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": "the full CAD has no builder for a pendant yet",
+   "times": {
+    "job_seconds": 9.8,
+    "tripo_seconds": 360.0,
+    "total_seconds": 369.8,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 12.2,
+   "peak_rss_gb": 1.71,
+   "step_peak_gb": {
+    "between steps": 0.97,
+    "photo_gate": 1.73,
+    "preprocess": 0.85
+   },
+   "step_seconds": {
+    "photo_gate": 5.16,
+    "preprocess": 0.49,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0
+   },
+   "failing_step": "cad_intent",
+   "cause": "no CAD path for a pendant",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "pavedome": {
+   "id": "pavedome",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "9b629772c452d688",
+    "engine_sha": "2aae3a6502f283ca440482881132e6e6dfc8ecc5",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "stone_seats"
+   ],
+   "reasons": {
+    "job": "the job is partial: compare_0 ran a stub ({'stub': 'PENDING: the judge has not answered compare/round_0/sheet.jpg (compare/request.json)', 'sheet': 'compare/round_0/sheet.jpg', 'builder_id': 'session_01); quality gate rejected the piece: quality gate: escalate (stones: stone 0 (round 0.8 pave) culet buried, share inside metal 0.58 % vs bar 0.5 % at (-12.06, -2.54, -0.61) mm | stones: stone 1 (round 0.8 pave) culet buried, share inside metal 0.58 % vs bar 0.5 % at (-12.07, -2.54, 0.23) mm | stones: stone 2 (round 0.8 pave) sunk, share inside metal 8.8 % vs bar 8.0 % at (-12.18, -1.8, -1.05) mm | stones: stone 2 (round 0.8 pave) culet buried, share inside metal 0.58 % vs bar 0.5 % at (-12.18, -1.8, -1.05) mm | +413 more)",
+    "castability": "band.width: 0.5 mm (limit 0.51 mm; CONVENTIONS \u00a72, openwork rails) at 41 deg from the head, (6.66, 2.62, 7.58): under 0.6 mm over 1 deg of the band; band.width.head: 0.2 mm (limit 0.51 mm; CONVENTIONS \u00a72, under the head) at 12 deg from the head, (2.20, 2.12, 10.51): under 0.6 mm over 5 deg of the band",
+    "stone_seats": "CAD stones: stone 0 (round 0.8 pave): culet buried: 0.6 % of the stone, below its girdle, inside metal; stone 1 (round 0.8 pave): culet buried: 0.6 % of the stone, below its girdle, inside metal; stone 2 (round 0.8 pave): sunk: 9 % of the stone inside metal (no seat cut); stone 2 (round 0.8 pave): culet buried: 0.6 % of the stone, below its girdle, inside metal; stones.count: 290 stones (limit 200 stones; the photo reading, +-40): +90 stones; stones.seated: 0.58 % (limit 0.5 %; cad.quality.STONE) at (-12.06, -2.54, -0.61): stone 0 (round 0.8\u00d70.8 pave) culet buried, share inside metal; stones.seated: 0.58 % (limit 0.5 %; cad.quality.STONE) at (-12.07, -2.54, 0.23): stone 1 (round 0.8\u00d70.8 pave) culet buried, share inside metal; stones.seated: 8.8 % (limit 8 %; cad.quality.STONE) at (-12.18, -1.80, -1.05): stone 2 (round 0.8\u00d70.8 pave) sunk, share inside metal (+414 more)"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 1308.8,
+    "tripo_seconds": 360.0,
+    "total_seconds": 1668.8,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 1310.9,
+   "peak_rss_gb": 5.4,
+   "step_peak_gb": {
+    "between steps": 3.87,
+    "image_to_3d": 1.19,
+    "cad_reference": 5.38,
+    "cad_intent": 1.86,
+    "cad_build": 3.35,
+    "compare_0": 4.55,
+    "weigh": 2.37,
+    "castfix": 3.89,
+    "castability": 2.92,
+    "quality": 3.22,
+    "export": 4.57,
+    "judge": 3.09,
+    "check": 4.53
+   },
+   "step_seconds": {
+    "photo_gate": 0.15,
+    "preprocess": 0.01,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "one_copy": 0.02,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.14,
+    "cad_reference": 379.66,
+    "cad_intent": 3.3,
+    "cad_build": 49.2,
+    "compare_0": 432.93,
+    "weigh": 3.08,
+    "castfix": 32.13,
+    "castability": 23.82,
+    "quality": 131.3,
+    "render": 0.0,
+    "export": 109.95,
+    "judge": 2.81
+   },
+   "failing_step": "quality",
+   "cause": "{\"verdict\": \"fail\", \"gate\": \"escalate\", \"failing\": [\"stones\", \"content\"], \"summary\": \"quality gate: escalate (stones: stone 0 (round 0.8 pave) culet b\u2026",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "r46": {
+   "id": "r46",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "22dfaa20ee7796b9",
+    "engine_sha": "9dff422659aa07c73a4c795343c8526ee8cb13e8",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: Tripo budget spent: 0/0 calls this job",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "ring_id": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "none (design_match cannot verify)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 57.3,
+    "tripo_seconds": 360.0,
+    "total_seconds": 417.3,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 59.6,
+   "peak_rss_gb": 8.02,
+   "step_peak_gb": {
+    "between steps": 2.54,
+    "photo_gate": 8.33
+   },
+   "step_seconds": {
+    "photo_gate": 52.12,
+    "preprocess": 0.13,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.02,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 0.06
+   },
+   "failing_step": "image_to_3d",
+   "cause": "no cached 3D sketch of this photo (offline: none is generated)",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "rg173": {
+   "id": "rg173",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "65ac0f04215dde19",
+    "engine_sha": "2aae3a6502f283ca440482881132e6e6dfc8ecc5",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job"
+   ],
+   "reasons": {
+    "job": "the job is partial: compare_0 ran a stub ({'stub': 'PENDING: the judge has not answered compare/round_0/sheet.jpg (compare/request.json)', 'sheet': 'compare/round_0/sheet.jpg', 'builder_id': 'session_01)"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 649.8,
+    "tripo_seconds": 360.0,
+    "total_seconds": 1009.8,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 651.8,
+   "peak_rss_gb": 4.52,
+   "step_peak_gb": {
+    "between steps": 2.0,
+    "photo_gate": 1.33,
+    "preprocess": 0.83,
+    "image_to_3d": 1.19,
+    "cad_reference": 4.5,
+    "cad_build": 2.08,
+    "compare_0": 3.19,
+    "castfix": 1.91,
+    "castability": 1.7,
+    "quality": 2.04,
+    "export": 2.0,
+    "judge": 1.75,
+    "check": 2.07
+   },
+   "step_seconds": {
+    "photo_gate": 6.0,
+    "preprocess": 0.27,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.02,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.07,
+    "cad_reference": 202.27,
+    "cad_intent": 0.02,
+    "cad_build": 7.88,
+    "compare_0": 366.28,
+    "weigh": 0.28,
+    "castfix": 6.67,
+    "castability": 5.26,
+    "quality": 19.3,
+    "render": 0.28,
+    "export": 15.95,
+    "judge": 2.84
+   },
+   "failing_step": "compare",
+   "cause": "no recorded photo-vs-CAD judge answer for this build (offline: a new build is a new sheet)",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "rg193": {
+   "id": "rg193",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "a61c4ea2da331a4c",
+    "engine_sha": "9dff422659aa07c73a4c795343c8526ee8cb13e8",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: the reading asks for more than the design carries: technique:openwork.motif_frame = openwork.motif_frame: no builder claims it; motif:motif.ginkgo = motif.ginkgo: no builder claims it; openwork = an openwork piece: no builder claims it', 'to': 'none (cad_only)'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "ring_id": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 235.1,
+    "tripo_seconds": 360.0,
+    "total_seconds": 595.1,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 237.3,
+   "peak_rss_gb": 3.86,
+   "step_peak_gb": {
+    "between steps": 2.5,
+    "photo_gate": 1.22,
+    "preprocess": 0.83,
+    "image_to_3d": 1.21,
+    "cad_reference": 4.01,
+    "cad_build": 2.32
+   },
+   "step_seconds": {
+    "photo_gate": 6.84,
+    "preprocess": 0.4,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.03,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.19,
+    "cad_reference": 217.55,
+    "cad_intent": 0.01,
+    "cad_build": 3.94
+   },
+   "failing_step": "cad_build",
+   "cause": "PlanGap: the reading asks for more than the design carries: technique:openwork.motif_frame = openwork.motif_frame: no builder claims it; motif:motif.g\u2026",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "rg230": {
+   "id": "rg230",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "936445f57e547fb7",
+    "engine_sha": "9dff422659aa07c73a4c795343c8526ee8cb13e8",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: the reading asks for more than the design carries: head.style = head.none_openwork: no builder claims it; technique:twisted_wire.round_wire_loop = twisted_wire.round_wire_loop: no builder claims it; technique:setting.bezel_tube = setting.bezel_tube: no builder claims it; motif:motif.scroll = motif.scroll: no builder claims it; openwork = an openwork piece: no builder claims it; stones[0] = 1 x round (accent, single, bezel): no layout rule for it', 'to': 'none (cad_only)'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "ring_id": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 138.9,
+    "tripo_seconds": 360.0,
+    "total_seconds": 498.9,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 140.8,
+   "peak_rss_gb": 4.7,
+   "step_peak_gb": {
+    "between steps": 1.43,
+    "photo_gate": 1.31,
+    "preprocess": 0.83,
+    "image_to_3d": 1.17,
+    "cad_reference": 4.75,
+    "cad_build": 1.96
+   },
+   "step_seconds": {
+    "photo_gate": 6.52,
+    "preprocess": 0.3,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.03,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.0,
+    "cad_reference": 123.82,
+    "cad_intent": 0.01,
+    "cad_build": 3.09
+   },
+   "failing_step": "cad_build",
+   "cause": "PlanGap: the reading asks for more than the design carries: head.style = head.none_openwork: no builder claims it; technique:twisted_wire.round_wire_l\u2026",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "ring021": {
+   "id": "ring021",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "645cf6f58fc50d84",
+    "engine_sha": "2aae3a6502f283ca440482881132e6e6dfc8ecc5",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job"
+   ],
+   "reasons": {
+    "job": "the job is partial: compare_0 ran a stub ({'stub': 'PENDING: the judge has not answered compare/round_0/sheet.jpg (compare/request.json)', 'sheet': 'compare/round_0/sheet.jpg', 'builder_id': 'session_01)"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "none (design_match cannot verify)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 581.4,
+    "tripo_seconds": 360.0,
+    "total_seconds": 941.4,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 583.1,
+   "peak_rss_gb": 8.04,
+   "step_peak_gb": {
+    "between steps": 2.33,
+    "photo_gate": 8.12,
+    "cad_build": 1.6,
+    "compare_0": 2.45,
+    "weigh": 0.97,
+    "castfix": 1.52,
+    "castability": 1.36,
+    "quality": 1.49,
+    "render": 0.93,
+    "export": 1.5,
+    "judge": 1.08,
+    "check": 1.74
+   },
+   "step_seconds": {
+    "photo_gate": 46.62,
+    "preprocess": 0.02,
+    "understand": 0.01,
+    "reading_check": 0.0,
+    "photo_detail": 0.0,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 0.06,
+    "cad_intent": 0.01,
+    "cad_build": 21.58,
+    "compare_0": 401.73,
+    "weigh": 0.76,
+    "castfix": 16.15,
+    "castability": 14.88,
+    "quality": 25.89,
+    "render": 0.31,
+    "export": 25.34,
+    "judge": 3.32
+   },
+   "failing_step": "compare",
+   "cause": "no recorded photo-vs-CAD judge answer for this build (offline: a new build is a new sheet)",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "scrollband": {
+   "id": "scrollband",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "4a20a6fcf7260dc8",
+    "engine_sha": "9dff422659aa07c73a4c795343c8526ee8cb13e8",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: full CAD failed (no mesh fallback): {'step': 'cad_build', 'why': 'PlanGap: the reading asks for more than the design carries: technique:relief.repousse_style = relief.repousse_style: no builder claims it; motif:motif.acanthus = motif.acanthus: no builder claims it; motif:motif.fleur_de_lis = motif.fleur_de_lis: no builder claims it; motif:motif.scroll = motif.scroll: no builder claims it; stones[0] = 4 x round (accent, scatter, prong): no layout rule for it', 'to': 'none (cad_only)'}",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "ring_id": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: stones were chosen but the seats step did not run",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "recorded (gate: the Tripo form)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 372.9,
+    "tripo_seconds": 360.0,
+    "total_seconds": 732.9,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 375.0,
+   "peak_rss_gb": 6.53,
+   "step_peak_gb": {
+    "between steps": 2.16,
+    "photo_detail": 0.81,
+    "image_to_3d": 1.14,
+    "cad_reference": 6.51,
+    "cad_build": 2.68
+   },
+   "step_seconds": {
+    "photo_gate": 0.39,
+    "preprocess": 0.07,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.01,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 1.13,
+    "cad_reference": 362.8,
+    "cad_intent": 0.01,
+    "cad_build": 3.66
+   },
+   "failing_step": "cad_build",
+   "cause": "PlanGap: the reading asks for more than the design carries: technique:relief.repousse_style = relief.repousse_style: no builder claims it; motif:motif\u2026",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "stark": {
+   "id": "stark",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "f5c9f18661163c60",
+    "engine_sha": "7a76e992b8e2af2f9332e2648d73c1bac3fecca6",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: Tripo budget spent: 0/0 calls this job",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "ring_id": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: no delivered metal STL in the job folder",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "none (design_match cannot verify)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 68.5,
+    "tripo_seconds": 360.0,
+    "total_seconds": 428.5,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 77.2,
+   "peak_rss_gb": 8.06,
+   "step_peak_gb": {
+    "between steps": 2.39,
+    "photo_gate": 8.18,
+    "image_to_3d": 0.74
+   },
+   "step_seconds": {
+    "photo_gate": 57.96,
+    "preprocess": 0.18,
+    "understand": 0.05,
+    "reading_check": 0.0,
+    "photo_detail": 0.04,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 2.77
+   },
+   "failing_step": "image_to_3d",
+   "cause": "no cached 3D sketch of this photo (offline: none is generated)",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  },
+  "sunflower": {
+   "id": "sunflower",
+   "kind": "ring",
+   "order_size": {
+    "us": 7
+   },
+   "run": {
+    "nonce": "b0e08e6b76b0e38f",
+    "engine_sha": "9dff422659aa07c73a4c795343c8526ee8cb13e8",
+    "engine_tree": "990d1eab54b2b548",
+    "dirty": false
+   },
+   "status": "escalated",
+   "failing": [
+    "job",
+    "castability",
+    "ring_id",
+    "weight",
+    "stone_seats",
+    "watertight"
+   ],
+   "reasons": {
+    "job": "the job stopped: RuntimeError: Tripo budget spent: 0/0 calls this job",
+    "castability": "could not verify: no delivered metal STL in the job folder",
+    "ring_id": "could not verify: no delivered metal STL in the job folder",
+    "weight": "could not verify: no delivered metal STL in the job folder",
+    "stone_seats": "could not verify: no delivered metal STL in the job folder",
+    "watertight": "could not verify: no delivered metal STL in the job folder"
+   },
+   "stone_type": "cz",
+   "conditions": {
+    "reading": "recorded",
+    "judge": "session",
+    "construction": "cad",
+    "overrides": "none",
+    "judge_words": "none (design_match cannot verify)"
+   },
+   "tripo_credits": 0,
+   "verified_after_s": null,
+   "stopped": null,
+   "times": {
+    "job_seconds": 61.0,
+    "tripo_seconds": 360.0,
+    "total_seconds": 421.0,
+    "limit_seconds": 3600
+   },
+   "outcome": "escalated",
+   "seconds": 63.2,
+   "peak_rss_gb": 7.94,
+   "step_peak_gb": {
+    "between steps": 2.54,
+    "photo_gate": 8.19,
+    "check": 0.86
+   },
+   "step_seconds": {
+    "photo_gate": 56.18,
+    "preprocess": 0.19,
+    "understand": 0.0,
+    "reading_check": 0.0,
+    "photo_detail": 0.01,
+    "recommend": 0.0,
+    "stone_options": 0.0,
+    "image_to_3d": 0.05
+   },
+   "failing_step": "image_to_3d",
+   "cause": "no cached 3D sketch of this photo (offline: none is generated)",
+   "set_sha": "cfd27a69af409007",
+   "key": "990d1eab54b2b548-0d31186e",
+   "options": {
+    "attempts": 1,
+    "render": false,
+    "paid": false,
+    "time_limit": 3900,
+    "mem_cap_gb": 13.0,
+    "kill_gb": 14.0,
+    "runner": "826ae9cabd590bd7",
+    "readings": "c6fbf46b8f1d60a4",
+    "overrides": "none"
+   }
+  }
+ }
+}

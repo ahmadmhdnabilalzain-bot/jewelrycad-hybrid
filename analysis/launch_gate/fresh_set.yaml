@@ -1,8 +1,10 @@
 # Part B of the launch gate (analysis/LAUNCH_GATE.md): a FRESH, never-seen complex set of at least 15 designs,
-# assembled only AFTER the engine freezes (the commit the gate runs on). Mermaid level or harder, at least 3 piece
-# types; never used for development, calibration or any earlier run. Each entry names a cached mesh on the release
+# assembled only AFTER the engine freezes (the commit the gate runs on). Mermaid level or harder, at least one of
+# every piece the app sells (gate_rules.PIECES); never used for development, calibration or any earlier run. Each entry names a cached mesh on the release
 # `launch-gate-fresh` (generated once, through the Tripo cache, after the freeze):
-#   - {id: F01, desc: "...", piece: ring, blocks: [...], glb: F01.glb, photo: F01.input.png, reading: fresh}
+#   - {id: F01, desc: "...", piece: ring, blocks: [...], glb: F01.glb, photo: F01.input.png, reading: fresh,
+#      glb_sha256: <64 hex>, photo_sha256: <64 hex>, tripo_seconds: <of the task record>}
+# `tools/gate_generate.py sources --set fresh` prints these lines. frozen_at is the full 40-character commit id.
 # Empty until the engine is frozen for launch: part B fails until then.
 schema_version: 1
 min_designs: 15

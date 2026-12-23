@@ -1,66 +1,57 @@
-# Photoreal catalogue renders (engine/render.py, PLAN Phase 3b) on Ubicloud, never on the founder's laptop.
-# - examples: the analysis/RENDER_RESULTS.md set from training-data-v1 (never the blind holdout), one runner per
-#   design, scored by the render-quality judge → release "renders-examples-v1".
-# - gold: the karat-gold gate set (analysis/render/gold_gate.py: mermaid, panthers, dragon, bracelets, pendant,
-#   earring in 18k/21k/22k) through render.render_job, as engine/job.py calls it → release "renders-gold-v1" from
-#   main; a branch publishes to its own release "renders-gold-<branch>" (two branches' runs used to overwrite each
-#   other's assets on the shared release, so a round rendered on one branch could not be scored, #162).
-# - single job: any mesh in the repo or on a release → release "renders-jobs-v1" (one zip per run).
-# - library (#296, a push of analysis/render/RUN): ONLY the designs the RUN file lists (cost guard, ledger #56), in
-#   both options, through the render library (render/library.py, studio "matrix"), plus the reference calibration
-#   of the Matrix Gold / Rhino bar (analysis/render_library/calibrate_refs.py) → release "renders-library-<branch>".
-#   RUN is JSON: {"rev": N, "designs": [...gold_gate ids...], "preset": "final", "views": [...], "calibrate": true,
-#   "hdri_weight": 0.0}
+# Catalogue renders with Blender Cycles (engine/render.py), one runner per two views: a view takes 15 to 25 minutes on
+# these runners, so eight views in one job never finished.
+#   mesh:      one mesh, a repo path or "<release>/<asset>[/<file in the zip>]" → release renders-jobs-v1
+#   library:   one design of analysis/render/gold_gate.py through the render library (#296), both options
+#              → release renders-library-<branch>
+#   calibrate: measures the public reference renders and ours the same way (analysis/render_library) → the same release
 name: render
 
 on:
-  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
+  # ledger #63: dispatched by hand only
   workflow_dispatch:
     inputs:
+      what:
+        description: what to render
+        type: choice
+        options: [mesh, library, calibrate]
+        default: mesh
       mesh:
-        description: '"examples", a repo path (STL/GLB/OBJ/PLY/3DM), or a release asset "<tag>/<asset>[/<file inside the zip>]"'
-        default: examples
+        description: 'mesh: a repo path or "<release>/<asset>[/<file in the zip>]"; library: a design id (mermaid, H1)'
+        type: string
+        default: ''
       metal:
-        description: metal (single job)
+        description: metal (mesh only)
         type: choice
         options: [gold_yellow, gold_rose, gold_white, platinum, silver_925]
         default: gold_yellow
       karat:
-        description: gold karat (single job; empty = the 18k-tuned colour)
+        description: gold karat (mesh only; empty = the metal's own colour)
         type: choice
         options: ['', 14k, 18k, 21k, 22k]
-        default: ''
+        default: 18k
       preset:
+        description: render preset
         type: choice
-        options: [final, preview]
+        options: [final, final_2k, preview]
         default: final
       views:
-        description: optional comma-separated view names (single job)
-        default: ''
-      turntable:
-        description: turntable frames (single job; 0 = none)
-        default: '0'
+        description: view names, comma-separated (engine/render.py VIEWS)
+        type: string
+        default: hero,front,three_quarter_left,side,top,back_three_quarter
 
 permissions:
-  contents: write
+  contents: read
 
-# one run per branch: a newer push supersedes the running one (two runs uploading the same release asset race
-# and fail with "ReleaseAsset.name already exists")
 concurrency:
-  group: render-${{ github.ref }}
-  cancel-in-progress: true
+  group: render-${{ github.ref }}-${{ inputs.what }}-${{ inputs.mesh }}
+  cancel-in-progress: false
 
-env:
-  EXAMPLES: renders-examples-v1
-  JOBS: renders-jobs-v1
-  GOLD: renders-gold-v1  # main; branches: renders-gold-<branch>, set per job by the "Gold release" step
-  # inputs reach the shell through env only, never interpolated into scripts
-  MESH: ${{ inputs.mesh || 'examples' }}
-  METAL: ${{ inputs.metal || 'gold_yellow' }}
+env:  # passed via env, never interpolated into shell
+  WHAT: ${{ inputs.what }}
+  MESH: ${{ inputs.mesh }}
+  METAL: ${{ inputs.metal }}
   KARAT: ${{ inputs.karat }}
-  PRESET: ${{ inputs.preset || 'final' }}
-  VIEWS: ${{ inputs.views }}
-  TURNTABLE: ${{ inputs.turntable || '0' }}
+  PRESET: ${{ inputs.preset }}
 
 defaults:
   run:
@@ -68,373 +59,120 @@ defaults:
 
 jobs:
   plan:
-    runs-on: namespace-profile-jc-2
-    timeout-minutes: 10
+    if: inputs.what != 'calibrate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
-      designs: ${{ steps.p.outputs.designs }}
-      examples: ${{ steps.p.outputs.examples }}
-      gold: ${{ steps.p.outputs.gold }}
-      library: ${{ steps.p.outputs.library }}
-      calibrate: ${{ steps.p.outputs.calibrate }}
+      jobs: ${{ steps.plan.outputs.jobs }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
-      - name: Self-check (offline, no Blender)
-        run: cd engine && uv run python test_render.py
-      - id: p
+      - id: plan
+        env:
+          VIEWS: ${{ inputs.views }}
         run: |
-          echo "designs=$(uv run python -c 'import sys; sys.path.insert(0, "analysis/render"); import json, examples; print(json.dumps(list(examples.DESIGNS)))')" >> "$GITHUB_OUTPUT"
-          echo "gold=$(uv run python -c 'import sys; sys.path.insert(0, "analysis/render"); import json, gold_gate; print(json.dumps(list(gold_gate.DESIGNS)))')" >> "$GITHUB_OUTPUT"
-          if [ "$GITHUB_EVENT_NAME" = push ]; then
-            # a RUN-file push renders the listed designs only (never the full examples/gold sets)
-            echo "examples=none" >> "$GITHUB_OUTPUT"
-            uv run python - <<'PY' >> "$GITHUB_OUTPUT"
-          import json
-          cfg = json.load(open("analysis/render/RUN"))
-          lib = [{"design": d, "option": o} for d in cfg.get("designs", []) for o in ("with_stones", "metal_only")]
-          print(f"library={json.dumps(lib)}")
-          print(f"calibrate={json.dumps(bool(cfg.get('calibrate')))}")
-          PY
-          else
-            if [ "$MESH" = examples ]; then echo "examples=true" >> "$GITHUB_OUTPUT"; else echo "examples=false" >> "$GITHUB_OUTPUT"; fi
-            echo "library=[]" >> "$GITHUB_OUTPUT"
-            echo "calibrate=false" >> "$GITHUB_OUTPUT"
-          fi
+          [ -n "$MESH" ] || { echo "::error::nothing to render: fill in mesh"; exit 1; }
+          case "$MESH" in *holdout*) echo "::error::holdout designer files are never rendered"; exit 1 ;; esac
+          options='["metal_only"]'; [ "$WHAT" = library ] && options='["with_stones", "metal_only"]'
+          jobs=$(jq -cn --arg views "$VIEWS" --argjson options "$options" '
+            ($views | split(",") | map(select(test("^[a-z_]+$")))) as $v
+            | [$options[] as $o | range(0; $v | length; 2) | {option: $o, part: (. / 2 + 1), views: ($v[.:. + 2] | join(","))}]')
+          [ "$jobs" != '[]' ] || { echo "::error::no view names in '$VIEWS'"; exit 1; }
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
 
-  examples:
+  render:
     needs: plan
-    if: needs.plan.outputs.examples == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        design: ${{ fromJSON(needs.plan.outputs.designs) }}
-    runs-on: namespace-profile-jc-8
-    timeout-minutes: 180
+        include: ${{ fromJSON(needs.plan.outputs.jobs) }}
     env:
-      DESIGN: ${{ matrix.design }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
-      - name: Blender (bpy wheel)
-        run: bash render/setup.sh
-      - name: Self-check with Blender (includes a small real render)
-        run: cd engine && uv run python test_render.py
-      - name: Fetch designer files (training-data-v1)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download training-data-v1 -p training_originals.zip -p training_designer_stl.zip -p training.sha256 -D /tmp/td
-          (cd /tmp/td && sha256sum -c training.sha256)
-          mkdir -p data
-          unzip -q /tmp/td/training_originals.zip -x '*.zip' -d data
-          unzip -q /tmp/td/training_originals.zip '14k-gold-five-stone-bar-ring*.zip' -d /tmp/td/five
-          unzip -q /tmp/td/five/*.zip -d data/fivestone
-          unzip -q /tmp/td/training_designer_stl.zip '*EE1.stl' '*EE2.stl' -d data/designer
-      - name: Render and judge
-        run: |
-          tt=""; [ "$DESIGN" = rg188 ] && tt="--turntable rg188 --frames 36"
-          uv run python analysis/render/examples.py data out --preset "$PRESET" --only "$DESIGN" $tt
-          cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Publish to release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.sha }}
-        run: |
-          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
-          gh release view "$EXAMPLES" >/dev/null 2>&1 || gh release create "$EXAMPLES" --target "$SHA" \
-            --title "renders-examples-v1: Phase 3b catalogue renders" \
-            --notes "Made by .github/workflows/render.yml from training-data-v1 designer files. See analysis/RENDER_RESULTS.md." || true
-          d="out/$DESIGN"
-          cp out/results.json "results_$DESIGN.json"
-          cp "$d/sheet.jpg" "${DESIGN}_sheet.jpg"
-          for v in hero front top; do [ -f "$d/$v.png" ] && cp "$d/$v.png" "${DESIGN}_$v.png"; done
-          [ -f "$d/turntable.gif" ] && cp "$d/turntable.gif" "${DESIGN}_turntable.gif"
-          (cd out && zip -qr "../${DESIGN}_renders.zip" "$DESIGN" -x '*/turntable/*')
-          up "$EXAMPLES" "results_$DESIGN.json" "${DESIGN}_sheet.jpg" "${DESIGN}"_*.png "${DESIGN}_renders.zip" --clobber
-          if [ -f "${DESIGN}_turntable.gif" ]; then up "$EXAMPLES" "${DESIGN}_turntable.gif" --clobber; fi
-
-  summary:
-    needs: [plan, examples]
-    if: always() && needs.plan.outputs.examples == 'true'
-    runs-on: namespace-profile-jc-2
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
-      - name: Combine the per-design results
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
-          mkdir -p r && gh release download "$EXAMPLES" -p 'results_*.json' -D r --clobber
-          uv run python - <<'EOF' > summary.md
-          import json, glob, sys
-          sys.path.insert(0, "analysis/render")
-          import examples
-          rows = [row for f in sorted(glob.glob("r/results_*.json")) for row in json.load(open(f))]
-          order = list(examples.DESIGNS)
-          rows.sort(key=lambda r: order.index(r["design"]) if r["design"] in order else 99)
-          json.dump(rows, open("results.json", "w"), indent=1)
-          print(examples.summary(rows))
-          EOF
-          cat summary.md >> "$GITHUB_STEP_SUMMARY"
-          up "$EXAMPLES" results.json summary.md --clobber
-
-  gold:
-    needs: plan
-    if: needs.plan.outputs.examples == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        design: ${{ fromJSON(needs.plan.outputs.gold) }}
-    runs-on: namespace-profile-jc-8
-    timeout-minutes: 180
-    env:
-      DESIGN: ${{ matrix.design }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
-      - name: Gold release (renders-gold-v1 on main, renders-gold-<branch> elsewhere)
-        run: |
-          [ "$GITHUB_REF_NAME" = main ] || echo "GOLD=renders-gold-$(echo "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._\n-' '-')" >> "$GITHUB_ENV"
-      - name: Blender (bpy wheel)
-        run: bash render/setup.sh
-      - name: Fetch designer files (training-data-v1; never the blind holdout)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download training-data-v1 -p training_originals.zip -p training_designer_stl.zip -p training.sha256 -D /tmp/td
-          (cd /tmp/td && sha256sum -c training.sha256)
-          mkdir -p data
-          unzip -q /tmp/td/training_originals.zip -x '*.zip' -d data
-          unzip -q /tmp/td/training_designer_stl.zip '*/20.stl' '*EE1.stl' '*EE2.stl' -d data/designer
-          unzip -q /tmp/td/training_originals.zip goddess-of-the-sea.zip 3alola-earning1.zip -d /tmp/td
-          unzip -q /tmp/td/3alola-earning1.zip 3alola-earning1.stl -d data/earring
-          unzip -q /tmp/td/goddess-of-the-sea.zip -d /tmp/td/mermaid
-          sudo apt-get install -y -q unar >/dev/null
-          unar -q -o data/mermaid "$(find /tmp/td/mermaid -name '*.rar')"
-      - name: Render and judge
-        run: |
-          uv run python analysis/render/gold_gate.py data out --preset "$PRESET" --only "$DESIGN"
-          cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Publish to release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.sha }}
-        run: |
-          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
-          gh release view "$GOLD" >/dev/null 2>&1 || gh release create "$GOLD" --target "$SHA" \
-            --title "$GOLD: Phase 3b karat-gold gate" \
-            --notes "Made by .github/workflows/render.yml (gold job) from training-data-v1 designer files. See analysis/RENDER_RESULTS.md." || true
-          d="out/$DESIGN"
-          cp out/results.json "gold_results_$DESIGN.json"
-          cp "$d/sheet.jpg" "${DESIGN}_sheet.jpg"
-          [ -f "$d/render_01.png" ] && cp "$d/render_01.png" "${DESIGN}_render_01.png"
-          (cd out && zip -qr "../${DESIGN}_renders.zip" "$DESIGN")
-          up "$GOLD" "gold_results_$DESIGN.json" "${DESIGN}_sheet.jpg" "${DESIGN}"_render_01.png "${DESIGN}_renders.zip" --clobber
-
-  gold-summary:
-    needs: [plan, gold]
-    if: always() && needs.plan.outputs.examples == 'true'
-    runs-on: namespace-profile-jc-2
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
-      - name: Gold release (renders-gold-v1 on main, renders-gold-<branch> elsewhere)
-        run: |
-          [ "$GITHUB_REF_NAME" = main ] || echo "GOLD=renders-gold-$(echo "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._\n-' '-')" >> "$GITHUB_ENV"
-      - name: Combine the per-design results
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
-          mkdir -p r && gh release download "$GOLD" -p 'gold_results_*.json' -D r --clobber
-          uv run python - <<'EOF' > summary.md
-          import json, glob, sys
-          sys.path.insert(0, "analysis/render")
-          import gold_gate
-          order = list(gold_gate.DESIGNS)
-          rows = [row for f in sorted(glob.glob("r/gold_results_*.json")) for row in json.load(open(f))
-                  if row["design"] in order]  # designs dropped from the set keep stale assets on the release
-          rows.sort(key=lambda r: order.index(r["design"]) if r["design"] in order else 99)
-          json.dump(rows, open("gold_results.json", "w"), indent=1)
-          print(gold_gate.summary(rows))
-          EOF
-          cat summary.md >> "$GITHUB_STEP_SUMMARY"
-          cp summary.md gold_summary.md
-          up "$GOLD" gold_results.json gold_summary.md --clobber
-
-  single:
-    needs: plan
-    if: needs.plan.outputs.examples == 'false'
-    runs-on: namespace-profile-jc-8
-    timeout-minutes: 180
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
-      - name: Blender (bpy wheel)
-        run: bash render/setup.sh
-      - name: Resolve the mesh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ -e "$MESH" ]; then
-            echo "INPUT=$MESH" >> "$GITHUB_ENV"
-          else
-            IFS=/ read -r tag asset member <<< "$MESH"
-            case "$tag" in blind-holdout*) echo "the blind holdout is never rendered here"; exit 1;; esac
-            mkdir -p in && gh release download "$tag" -p "$asset" -D in
-            if [ -n "$member" ]; then
-              unzip -q "in/$asset" "$member" -d in/x
-              echo "INPUT=in/x/$member" >> "$GITHUB_ENV"
-            else
-              echo "INPUT=in/$asset" >> "$GITHUB_ENV"
-            fi
-          fi
-      - name: Render and judge
-        run: |
-          args=(--metal "$METAL" --preset "$PRESET" --turntable "$TURNTABLE" --out out/job)
-          [ -n "$VIEWS" ] && args+=(--views "$VIEWS")
-          [ -n "$KARAT" ] && args+=(--karat "$KARAT")
-          uv run python engine/render.py "$INPUT" "${args[@]}" | tee log.txt
-          { echo '```'; cat log.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - name: Publish to release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.sha }}
-          RUN: ${{ github.run_id }}
-        run: |
-          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
-          gh release view "$JOBS" >/dev/null 2>&1 || gh release create "$JOBS" --target "$SHA" \
-            --title "renders-jobs-v1: on-demand renders" --notes "One zip per run of .github/workflows/render.yml." || true
-          (cd out && zip -qr "../render_${RUN}.zip" job -x 'job/turntable/*')
-          cp out/job/sheet.jpg "render_${RUN}_sheet.jpg"
-          up "$JOBS" "render_${RUN}.zip" "render_${RUN}_sheet.jpg" --clobber
-
-  # #296: the render library on the RUN file's designs only, one runner per design and option
-  library:
-    needs: plan
-    if: needs.plan.outputs.library != '[]' && needs.plan.outputs.library != ''
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.plan.outputs.library) }}
-    runs-on: namespace-profile-jc-8
-    timeout-minutes: 240
-    env:
-      DESIGN: ${{ matrix.design }}
       OPTION: ${{ matrix.option }}
-      JOB_RENDER_STUDIO: matrix
-      JEWELRY_HDRI_DIR: /tmp/hdri
+      PART: ${{ matrix.part }}
+      VIEWS: ${{ matrix.views }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
-      - name: Library release (renders-library-<branch>)
-        run: echo "LIB=renders-library-$(echo "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._\n-' '-')" >> "$GITHUB_ENV"
-      - name: Blender (bpy wheel)
+      - run: uv sync --locked
+      - name: Blender (bpy wheel, for the renders)
         run: bash render/setup.sh
-      - name: CC0 studio HDRIs (Poly Haven, CC0 1.0; render/library.py HDRIS)
+      - name: One mesh
+        if: inputs.what == 'mesh'
         run: |
-          mkdir -p "$JEWELRY_HDRI_DIR"
-          for slug in $(uv run python -c 'import sys; sys.path.insert(0, "render"); import library as L; print(" ".join(L.HDRIS))'); do
-            url="https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/${slug}_2k.exr"
-            curl -fsSL --retry 3 -o "$JEWELRY_HDRI_DIR/${slug}_2k.exr" "$url" && sha256sum "$JEWELRY_HDRI_DIR/${slug}_2k.exr" || echo "could not fetch $slug"
-          done
-      - name: Fetch the design (training-data-v1, or the H1 job package; never the blind holdout)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p data
-          if [ "$DESIGN" = H1 ]; then
-            gh release download phase3-jobs-v3 -p H1_job.zip -D /tmp/h1
-            unzip -q /tmp/h1/H1_job.zip 'H1_ring_*_mm.stl' H1_manifest.json -x '*light*' -d data/h1
-            exit 0
+          input="$MESH"
+          if [ ! -e "$input" ]; then
+            IFS=/ read -r tag asset member <<< "$MESH"
+            gh release download "$tag" -p "$asset" -D in
+            input="in/$asset"
+            if [ -n "$member" ]; then unzip -q "in/$asset" "$member" -d in/x; input="in/x/$member"; fi
           fi
-          gh release download training-data-v1 -p training_originals.zip -p training_designer_stl.zip -p training.sha256 -D /tmp/td
-          (cd /tmp/td && sha256sum -c training.sha256)
-          unzip -q /tmp/td/training_originals.zip -x '*.zip' -d data
-          if [ "$DESIGN" = mermaid ]; then
-            unzip -q /tmp/td/training_originals.zip goddess-of-the-sea.zip -d /tmp/td
-            unzip -q /tmp/td/goddess-of-the-sea.zip -d /tmp/td/mermaid
-            sudo apt-get install -y -q unar >/dev/null
-            unar -q -o data/mermaid "$(find /tmp/td/mermaid -name '*.rar')"
-          fi
-      - name: Render (render library, studio matrix)
-        run: |
-          read -r PRESET VIEWS HW <<< "$(uv run python -c 'import json; c = json.load(open("analysis/render/RUN")); print(c.get("preset", "final"), ",".join(c.get("views", [])) or "-", c.get("hdri_weight", 0.0))')"
-          export JEWELRY_HDRI_WEIGHT="$HW"
-          args=(data out --preset "$PRESET" --only "$DESIGN" --option "$OPTION")
-          [ "$VIEWS" != "-" ] && args+=(--views "$VIEWS")
-          uv run python analysis/render/gold_gate.py "${args[@]}"
-          cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Publish
+          uv run python engine/render.py "$input" --metal "$METAL" ${KARAT:+--karat "$KARAT"} --preset "$PRESET" \
+            --views "$VIEWS" --out "out/part$PART"
+      - name: One design of the render library
+        if: inputs.what == 'library'
         env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.sha }}
+          JOB_RENDER_STUDIO: matrix
         run: |
-          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
-          gh release view "$LIB" >/dev/null 2>&1 || gh release create "$LIB" --target "$SHA" --prerelease \
-            --title "$LIB: render library proof (#296)" --notes "Made by .github/workflows/render.yml (library job). See analysis/RENDER_LIBRARY.md." || true
-          d="out/$DESIGN/$OPTION"
-          cp out/results.json "lib_${DESIGN}_${OPTION}.json"
-          files=("lib_${DESIGN}_${OPTION}.json")
-          [ -f "$d/sheet.jpg" ] && cp "$d/sheet.jpg" "lib_${DESIGN}_${OPTION}_sheet.jpg" && files+=("lib_${DESIGN}_${OPTION}_sheet.jpg")
-          for f in "$d"/render_0[1-8].png; do [ -f "$f" ] && cp "$f" "lib_${DESIGN}_${OPTION}_$(basename "$f")" && files+=("lib_${DESIGN}_${OPTION}_$(basename "$f")"); done
-          up "$LIB" "${files[@]}" --clobber
+          bash tools/render_design.sh "$MESH" data
+          uv run python analysis/render/gold_gate.py data "out/part$PART" --preset "$PRESET" --only "$MESH" \
+            --option "$OPTION" --views "$VIEWS"
+          [ "$(jq length "out/part$PART/results.json")" = 1 ] || { echo "::error::$MESH was not rendered"; exit 1; }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: render-${{ matrix.option }}-${{ matrix.part }}
+          path: out
+          if-no-files-found: error
+          retention-days: 30
 
-  # #296: measure the public Matrix Gold / Rhino references and our hero renders the same way. Only numbers are
-  # published; the side-by-side sheets are a private workflow artifact that expires (reference only, never reused)
+  publish:
+    needs: render
+    if: always() && needs.render.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: |
+          release=renders-jobs-v1
+          [ "$WHAT" = library ] && release="renders-library-$(tr -c 'A-Za-z0-9._\n-' '-' <<< "$GITHUB_REF_NAME")"
+          gh release view "$release" > /dev/null 2>&1 || gh release create "$release" --prerelease --title "$release" \
+            --notes "Made by .github/workflows/render.yml, one zip per run."
+          gh run download "$GITHUB_RUN_ID" -p 'render-*' -D renders
+          name="render_$GITHUB_RUN_ID.zip"; zip -qr "$name" renders
+          gh release upload "$release" "$name" --clobber
+
   calibrate:
-    needs: [plan, library]
-    if: always() && needs.plan.outputs.calibrate == 'true'
-    runs-on: namespace-profile-jc-2
+    if: inputs.what == 'calibrate'
+    runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
-      - name: Library release (renders-library-<branch>)
-        run: echo "LIB=renders-library-$(echo "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._\n-' '-')" >> "$GITHUB_ENV"
-      - name: Measure references and our renders
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - run: uv sync --locked
+      - name: Our heroes of the last library runs, and the references
         run: |
-          mkdir -p ours
-          gh release download "$LIB" -p 'lib_*_render_01.png' -D ours --clobber || true
-          for f in ours/lib_*_render_01.png; do [ -f "$f" ] || continue; n=$(basename "$f" _render_01.png); mkdir -p "ours/$n"; mv "$f" "ours/$n/render_01.png"; done
-          uv run python analysis/render_library/calibrate_refs.py cal --ours ours
-      - name: Publish the numbers
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
-          cp cal/refs_metrics.json refs_metrics.json
-          up "$LIB" refs_metrics.json --clobber || true
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+          release="renders-library-$(tr -c 'A-Za-z0-9._\n-' '-' <<< "$GITHUB_REF_NAME")"
+          gh release download "$release" -p 'render_*.zip' -D zips
+          for z in zips/*.zip; do unzip -q -o "$z" -d ours; done
+          uv run python analysis/render_library/calibrate_refs.py cal --ours ours/renders/render-*-1   # part 1 opens with the hero
+          gh release upload "$release" cal/refs_metrics.json --clobber
+      # reference pictures are for comparison only: a private artifact for three days, never a release asset
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: reference-sheets
           path: cal/sheets

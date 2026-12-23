@@ -3,7 +3,7 @@
 Gap 2 of the complex benchmark (`analysis/COMPLEX_BENCHMARK.md`). Both of its DIFFERENT verdicts came from this
 gap: CB17 (a pair fused into one object, rigid tassels) and CB16 (drops fused into cups, an oversized ring bail,
 a 0.037 mm fusing gap). This report covers `engine/parts.py`, the bench run `tools/multipart_bench.py` and the
-workflow `multipart` (Ubicloud).
+workflow `multipart` (GitHub Actions).
 
 **Answer in one paragraph.**
 - **Construction: done.** Every multi-part bench piece (CB10, CB16, CB17, CB18, CB23) now comes out as separate,
@@ -55,7 +55,7 @@ The multi-part readings of the complex benchmark are CB10, CB16, CB17, CB18 and 
 `analysis/multipart/part_readings.json` (read from the photos in `analysis/multipart/probe/`).
 
 Run `multipart` 39518398619 (CB16, face settings), a local run of `tools/multipart_bench.py run --only CB17` at
-fd68a80 (CB17: tilt, face settings, mirrored pair; the Ubicloud report of run 18 could not commit) and
+fd68a80 (CB17: tilt, face settings, mirrored pair; the report of run 18 could not commit) and
 39479258106 / 39477445422 / 39463490117 (the others). The judge is
 this Claude session scoring the sheets with the calibrated rubric v2 (`analysis/multipart/judgments.json`, ledger
 #35). The verdict is `parts.judge_piece`: the lower of the assembled and the per-part rubric verdicts, a MATCH only
@@ -120,7 +120,7 @@ casting layout), `report.json`, `castability_*.json`.
   segmentation, the synthetic 3-link tassel + earring pair with castability `clearance` PASS and 0 fusing pairs,
   the hinged line, the recorded part graphs as valid DesignSpecs).
 - Bench: edit `analysis/multipart/RUN` on a `claude/**` branch (line 1 the stages, e.g. `run`; line 2 optional
-  ids). One Ubicloud job per piece, then a report job that judges and commits `analysis/multipart/<id>/`
+  ids). One job per piece, then a report job that judges and commits `analysis/multipart/<id>/`
   (report, castability JSON, judge sheets) and `results.md`; the cast STL / 3DM / spec sheets go to release
   `multipart-v1` (`multipart_cast.zip`).
 

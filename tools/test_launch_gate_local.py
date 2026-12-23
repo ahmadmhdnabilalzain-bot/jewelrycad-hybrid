@@ -88,53 +88,53 @@ def test_bundle_and_merge(tmp):
     outcomes = {want[0]: ('pass', []), want[1]: ('escalated', ['watertight', 'weight']),
                 want[2]: ('escalated', ['watertight']), want[3]: ('crashed', [])}
     bundles = tmp / 'bundles'
+    ident = {'engine_sha': 'abc1234def', 'engine_tree': 't1', 'dirty': False}
     for i, d in enumerate(want):  # two "sessions", two designs each
         f = bundles / ('shard-1-of-2.json' if i < 2 else 'shard-2-of-2.json')
         b = json.loads(f.read_text()) if f.exists() else {
-            'kind': L.KIND, 'run': 't', 'shard': [1 if i < 2 else 2, 2], 'engine_sha': 'abc1234def',
-            'dirty': False, 'vision': 'recorded', 'host': {'cpus': 4, 'mem_gb': 15.0},
+            'kind': L.KIND, 'run': 't', 'shard': [1 if i < 2 else 2, 2],
+            'identity': ident | {'nonce': f's{i // 2}'}, 'options': {'cad': True, 'vision': 'recorded'}, 'host': {'cpus': 4, 'mem_gb': 15.0},
             'limits': {'mem_cap_gb': 13, 'kill_gb': 14, 'max_seconds': 100}, 'results': {}, 'metrics': {},
             'finished': f'2026-10-27T0{i}'}
         o, fail = outcomes[d]
         b['results'][d] = {'id': d, 'part': 'A', 'piece': 'ring', 'blocks': ['piece.ring'], 'outcome': o,
-                           'status': o, 'failing': fail, 'reasons': {'watertight': '2 bodies'}, 'seconds': 10.0 * i}
+                           'status': o, 'failing': fail, 'reasons': {'watertight': '2 bodies'}, 'seconds': 10.0 * i,
+                           'run': b['identity']}
         b['metrics'][d] = {'seconds': 10.0 * i + 1, 'peak_rss_gb': 1.5 + i, 'killed': None, 'exit': 0}
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(b))
-    res = L.merge([bundles], tmp / 'rep', only=','.join(want))
-    assert res['verdict'] == 'FAIL' and res['parts']['A']['designs'] == 4 and res['parts']['A']['pass'] == 1
-    assert res['parts']['A']['failures'] == 3 and res['merge']['missing'] == []
-    assert res['engine_sha'] == 'abc1234def'
+    res = L.merge([bundles], tmp / 'rep')
+    a = res['parts']['A']
+    assert res['verdict'] == 'FAIL' and a['pass'] == 1 and a['failures'] == a['designs'] - 1  # no result = crashed
+    assert len(res['merge']['missing']) == len(ids) - 4 and res['engine_sha'] == 'abc1234def'
     md = (tmp / 'rep' / 'RESULTS.md').read_text()
     assert md.startswith('# Launch gate: current numbers') and '**`watertight`** | 2:' in md, md
-    assert '| Part | Designs | Pass | Escalated | Not runnable | Failures | Verdict |' in md
+    assert '| Part | Designs | Pass |' in md and 'evidence only' in md
     for f in ('launch_gate.json', 'LAUNCH_GATE_REPORT.md', 'issues.json', 'timings.json'):
         assert (tmp / 'rep' / f).exists(), f
     t = json.loads((tmp / 'rep' / 'timings.json').read_text())
     assert t['designs'][want[3]]['peak_rss_gb'] == 4.5
     assert L.costs(tmp / 'rep' / 'timings.json')[want[1]] == 11.0
-    # a full merge with a shard missing: the missing designs are crashed, never skipped
-    res = L.merge([bundles / 'shard-1-of-2.json'], tmp / 'rep2')
-    assert len(res['merge']['missing']) == len(ids) - 2 and res['parts']['A']['crashed'] >= len(ids) - 2
-    # --cad needs run_job(cad=...) (#334); shards of both construction paths never merge
-    import argparse
-    if not L.cad_supported():
-        try:
-            L.run_shard(argparse.Namespace(cad=True, shard=None, only=want[0], solo=False), 'ab')
-            raise AssertionError('--cad must stop before any design runs on an engine without the CAD path')
-        except SystemExit as e:
-            assert 'cad' in str(e)
-    b2 = json.loads((bundles / 'shard-2-of-2.json').read_text())
-    (bundles / 'shard-2-of-2.json').write_text(json.dumps(b2 | {'cad': True}))
-    try:
-        L.merge([bundles], tmp / 'rep4')
-        raise AssertionError('CAD and mesh-path shards must not merge')
-    except SystemExit as e:
-        assert 'cad' in str(e)
-    (bundles / 'shard-2-of-2.json').write_text(json.dumps(b2))
-    # shards from two engine commits are refused
-    b = json.loads((bundles / 'shard-2-of-2.json').read_text()) | {'engine_sha': 'other'}
-    (bundles / 'shard-2-of-2.json').write_text(json.dumps(b))
+    # a later pass never erases the failure of an earlier run
+    f1, f2 = bundles / 'shard-1-of-2.json', bundles / 'rerun.json'
+    b1, run2 = json.loads(f1.read_text()), ident | {'nonce': 'later'}
+    again = {want[1]: b1['results'][want[1]] | {'outcome': 'pass', 'run': run2}}
+    f2.write_text(json.dumps(b1 | {'identity': run2, 'results': again, 'finished': '2026-10-28'}))
+    row = next(r for r in L.merge([bundles], tmp / 'rep')['results'] if r['id'] == want[1])
+    assert row['outcome'] == 'escalated' and sorted(row['all_outcomes']) == ['escalated', 'pass'], row
+    f2.unlink()
+    # the report of an earlier merge into the same folder adds nothing
+    assert len(L.merge([f1], tmp / 'rep')['merge']['missing']) == len(ids) - 2
+
+    def first(to):
+        return next(r for r in L.merge([f1], tmp / to)['results'] if r['id'] == want[0])
+    # a result of another run inside a bundle, and a bundle without an identity, count as stale
+    f1.write_text(json.dumps(b1 | {'identity': run2}))
+    assert first('rep5')['outcome'] == 'stale'
+    f1.write_text(json.dumps({k: v for k, v in b1.items() if k != 'identity'}))
+    assert first('rep6')['outcome'] == 'stale'
+    # shards from two engines are refused
+    f1.write_text(json.dumps(b1 | {'identity': ident | {'nonce': 's0', 'engine_tree': 't2'}}))
     try:
         L.merge([bundles], tmp / 'rep3')
         raise AssertionError('mixed engine commits must not merge')
@@ -155,9 +155,7 @@ def test_fetch_refuses_unknown_and_targets():
 
 
 def test_part_c_pack_judge_merge(tmp):
-    """c-pack → the real-judge step (fake API judges) → c-merge --judgments: the judgments land on the right side,
-    the sheet names never say which side is the engine, and the report applies them."""
-    import zipfile
+    """pack → the judge step (fake API judges) → the report's decode: the judgments land on the right side, the names never say which side is the engine, and the report applies them."""
     from PIL import Image
     import ab_judge as A
     import judge as J
@@ -178,16 +176,14 @@ def test_part_c_pack_judge_merge(tmp):
     (c_in / pid).mkdir(parents=True)
     img.save(c_in / pid / row['source']['photo'])
     res = {'id': pid, 'kind': 'training', 'piece': row['piece'], 'outcome': 'worse',
-           'engine': {'render': {'files': [f'{pid}-engine-hero.png', f'{pid}-engine-top.png']}},
+           'run': {'nonce': 'n'}, 'engine': {'render': {'files': [f'{pid}-engine-hero.png', f'{pid}-engine-top.png']}},
            'designer': {'render': {'files': [f'{pid}-designer-hero.png', f'{pid}-designer-top.png']}},
            'ab': {'sheet': f'{pid}_ab.jpg', 'key': A.order(pid)}}
     (d / 'result.json').write_text(json.dumps(res))
-    man = L.c_pack('t', tmp / 'c_judge_inputs.zip', cdir=cdir, c_in=c_in)
+    man = LJ.pack(cdir, c_in, tmp / 'in')
     ent = man['pairs'][pid]
     assert set(ent['sides']) == {'x', 'y'} and ent['ab']
-    with zipfile.ZipFile(tmp / 'c_judge_inputs.zip') as z:
-        names = z.namelist()
-        z.extractall(tmp / 'in')
+    names = [str(f.relative_to(tmp / 'in')) for f in (tmp / 'in').rglob('*') if f.is_file()]
     assert not any('engine' in n or 'designer' in n for n in names if n != 'manifest.json'), names
 
     class Fake:  # one fake for the three Anthropic providers
@@ -218,11 +214,56 @@ def test_part_c_pack_judge_merge(tmp):
     assert set(out['ab']) == {pid} == set(out['house'])
     rec = json.loads((tmp / 'judged' / 'judgments.json').read_text())['judgments'][f'{pid}:engine']
     assert J.parse_judgment(rec, rec['judge']).weighted == 3 and rec['judge'] == 'anthropic:fake'
-    # the recorded format round-trips through the report's own decode
-    C.AB_JUDGMENTS = tmp / 'judged' / 'ab_judgments.json'
-    dec = C.decode_ab(pid, res['ab'])
+    # the recorded format round-trips through the report's own decode, for exactly the images that were judged
+    try:
+        (tmp / 'half').mkdir()
+        C.use_judgments(tmp / 'half', 'n')
+        raise AssertionError('a judge step that left no files must stop the merge')
+    except SystemExit as e:
+        assert 'render_judgments.json' in str(e)
+    try:
+        C.use_judgments(tmp / 'judged', 'another run')
+        raise AssertionError('judgments of another run must be refused')
+    except SystemExit as e:
+        assert 'not judged in this run' in str(e)
+    shas = C.use_judgments(tmp / 'judged', 'n')
+    assert set(shas) == {'judgments.json', 'render_judgments.json', 'ab_judgments.json'}
+    sha = C.GR.file_sha256
+    hero = [sha(d / 'render_engine' / f'{pid}-engine-hero.png')]
+    seen = res['ab'] | {'sheet_sha256': sha(d / 'sheets' / f'{pid}_ab.jpg')}
+    views = [sha(d / 'render_engine' / f'{pid}-engine-{v}.png') for v in ('hero', 'top')]
+    assert C.fidelity_score(f'{pid}:engine', {'render_judge': {'views_sha256': views}})[:2] == (3, 'anthropic:fake')
+    score, _, why = C.fidelity_score(f'{pid}:engine', {'render_judge': {'views_sha256': ['a rebuilt view']}})
+    assert score is None and 'other images' in why, why
+    other = C.decode_ab(pid, seen | {'sheet_sha256': 'a rebuilt sheet'}, ['a rebuilt view'])
+    assert 'preferred' not in other and 'house' not in other and 'other images' in other['unjudged'], other
+    dec = C.decode_ab(pid, seen, hero)
     assert dec['preferred']['factory'] == A.order(pid)['A'] and dec['house']['finish'] == 4
-    print(f'part C: c-pack → judge (6 calls on {pid}) → recorded format, blind file names')
+    print(f'part C: pack → judge (6 calls on {pid}) → recorded format, blind file names')
+
+
+def test_options_reach_the_job(tmp):
+    """The default job is the product's full-CAD path; --no-render, --cad-judge none and --mesh-path change it."""
+    import argparse
+    import inspect
+    seen = []
+    orig = G.run
+    G.run = lambda d, src, out, vision, job_kwargs=None, nonce=None: seen.append((job_kwargs, nonce)) or {'id': d}
+
+    def opts(**kw):
+        return L.run_options(argparse.Namespace(**({'mesh_path': False, 'no_render': False, 'cad_judge': 'session'} | kw)))
+    try:
+        L.main(['_child', '--id', 'rg154', '--src', str(tmp), '--out', str(tmp), '--nonce', 'n', '--job-kwargs',
+                json.dumps(opts(no_render=True, cad_judge='none'))])
+    finally:
+        G.run = orig
+    assert seen == [({'cad': True, 'cad_only': True, 'final_render': False, 'judge': None}, 'n')], seen
+    assert opts() == {'cad': True, 'cad_only': True} and opts(mesh_path=True) == {}
+    import job
+    import retry
+    assert 'cad_only' in inspect.signature(job.run_job).parameters
+    assert 'final_render' in inspect.signature(retry.guarded_job).parameters
+    print('options: full CAD by default; they reach run_job and guarded_job')
 
 
 if __name__ == '__main__':
@@ -234,6 +275,8 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as t:
         test_bundle_and_merge(Path(t))
     test_fetch_refuses_unknown_and_targets()
+    with tempfile.TemporaryDirectory() as t:
+        test_options_reach_the_job(Path(t))
     with tempfile.TemporaryDirectory() as t:
         test_part_c_pack_judge_merge(Path(t))
     print('ok')

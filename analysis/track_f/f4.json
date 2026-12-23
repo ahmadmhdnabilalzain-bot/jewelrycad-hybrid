@@ -1,0 +1,241 @@
+[
+ {
+  "id": "F001",
+  "kind": "synth",
+  "turn_deg": -8.0,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F002",
+  "kind": "synth",
+  "turn_deg": -4.5,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F003",
+  "kind": "synth",
+  "turn_deg": -1.5,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F004",
+  "kind": "synth",
+  "turn_deg": 2.5,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F005",
+  "kind": "synth",
+  "turn_deg": 6.0,
+  "err_deg": 0.135,
+  "pass": true
+ },
+ {
+  "id": "F006",
+  "kind": "synth",
+  "turn_deg": 9.0,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F007",
+  "kind": "synth",
+  "turn_deg": -8.0,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F008",
+  "kind": "synth",
+  "turn_deg": -4.5,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F009",
+  "kind": "synth",
+  "turn_deg": -1.5,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F010",
+  "kind": "synth",
+  "turn_deg": 2.5,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F011",
+  "kind": "synth",
+  "turn_deg": 6.0,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F012",
+  "kind": "synth",
+  "turn_deg": 9.0,
+  "err_deg": 0.176,
+  "pass": true
+ },
+ {
+  "id": "F013",
+  "kind": "synth",
+  "turn_deg": -8.0,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F014",
+  "kind": "synth",
+  "turn_deg": -4.5,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F015",
+  "kind": "synth",
+  "turn_deg": -1.5,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F016",
+  "kind": "synth",
+  "turn_deg": 2.5,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F017",
+  "kind": "synth",
+  "turn_deg": 6.0,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F018",
+  "kind": "synth",
+  "turn_deg": 9.0,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F019",
+  "kind": "synth",
+  "turn_deg": -8.0,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F020",
+  "kind": "synth",
+  "turn_deg": -4.5,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F021",
+  "kind": "synth",
+  "turn_deg": -1.5,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F022",
+  "kind": "synth",
+  "turn_deg": 2.5,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F032",
+  "kind": "synth",
+  "turn_deg": 6.0,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "F033",
+  "kind": "synth, not mirror symmetric",
+  "partner_off_mm": 0.725,
+  "info": true,
+  "pass": true
+ },
+ {
+  "id": "F034",
+  "kind": "synth",
+  "turn_deg": 9.0,
+  "err_deg": 0.0,
+  "pass": true
+ },
+ {
+  "id": "H1",
+  "kind": "sketch, turned",
+  "turn_deg": -6.0,
+  "err_deg": 0.0,
+  "base_plane_deg": 7.318,
+  "pass": true
+ },
+ {
+  "id": "H1",
+  "kind": "sketch, turned",
+  "turn_deg": 4.0,
+  "err_deg": 0.194,
+  "base_plane_deg": 7.318,
+  "pass": true
+ },
+ {
+  "id": "H6",
+  "kind": "sketch, turned",
+  "turn_deg": -6.0,
+  "err_deg": 0.145,
+  "base_plane_deg": 0.849,
+  "pass": true
+ },
+ {
+  "id": "H6",
+  "kind": "sketch, turned",
+  "turn_deg": 4.0,
+  "err_deg": 0.0,
+  "base_plane_deg": 0.849,
+  "pass": true
+ },
+ {
+  "id": "W2",
+  "kind": "sketch, turned",
+  "turn_deg": -6.0,
+  "err_deg": 0.0,
+  "base_plane_deg": -0.036,
+  "pass": true
+ },
+ {
+  "id": "W2",
+  "kind": "sketch, turned",
+  "turn_deg": 4.0,
+  "err_deg": 0.0,
+  "base_plane_deg": -0.036,
+  "pass": true
+ },
+ {
+  "id": "W3",
+  "kind": "sketch, turned",
+  "turn_deg": -6.0,
+  "err_deg": 0.0,
+  "base_plane_deg": 0.581,
+  "pass": true
+ },
+ {
+  "id": "W3",
+  "kind": "sketch, turned",
+  "turn_deg": 4.0,
+  "err_deg": 0.0,
+  "base_plane_deg": 0.581,
+  "pass": true
+ }
+]

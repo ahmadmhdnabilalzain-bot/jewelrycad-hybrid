@@ -1,7 +1,7 @@
 # Textures and engraving (#141 `texture.surface`, #143 `engraving.groove`)
 
 Code: `engine/texture.py` (+ `engine/test_texture.py`), bench `tools/texture_bench.py`, workflow `texture`
-(Ubicloud standard-8, cached meshes only, 0 Tripo credits). Per-design JSON and the before | after renders:
+(8 vCPU runners, cached meshes only, 0 Tripo credits). Per-design JSON and the before | after renders:
 `analysis/texture/bench/`, `analysis/texture/img/`.
 
 ## 1. Diagnosis: what the gate actually charged to these two blocks
@@ -62,7 +62,7 @@ each one also fails a check owned by another block (bore finder, watertight, non
   depth, then dropped (the input is kept, with the reason).
 - Self-check: `engine/test_texture.py` (plain asserts, ~100 s).
 
-## 3. Bench (workflow `texture` run 39601677714, engine `f76111f`, Ubicloud standard-8, 0 Tripo credits)
+## 3. Bench (workflow `texture` run 39601677714, engine `f76111f`, 8 vCPU runners, 0 Tripo credits)
 
 Each cached mesh → `analysis/finish/prep.prepare` (repair, ring frame, US 7) → `finish.apply` (#197) →
 `texture.step_texture` planned from the design's recorded reading (nothing tuned per design) → castability, ring ID,
@@ -137,4 +137,4 @@ below come from `job.step_texture` on those inputs.
 
 CB07's full local gate job, on the head before the pinch fix (texture kept the input), was **delivered** on attempt 1:
 outcome pass, 2858 s on 4 cores. Partial gate run 14 (`only: CB07 CB13 CB14 scrollband CB18 CB22`) checks the full
-job with the texture on Namespace.
+job with the texture on GitHub Actions.

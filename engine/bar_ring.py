@@ -256,7 +256,7 @@ def build(id_mm: float, stone_d: float, count: int = 5, *, rec=None, karat=18, m
     body = (body - bore).simplify(SIMPLIFY_MM)
     gems = []
     for f in m["seat_frames"]:
-        pos = f[:3, 3] + f[:3, 2] * S.girdle_height(stone_d)
+        pos = f[:3, 3] + f[:3, 2] * S.girdle_level("round", stone_d)
         gems.append(X.Stone("round", (float(stone_d),), tuple(float(v) for v in pos),
                             tuple(float(v) for v in f[:3, 2]), "bar", x_axis=(1.0, 0.0, 0.0), material=material))
     rep = {"region": "bar_ring", "stones": count, "stone_mm": round(stone_d, 3), "id_mm": round(id_mm, 3),

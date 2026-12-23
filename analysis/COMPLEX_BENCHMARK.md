@@ -35,7 +35,7 @@ task ids are never paid again, and the total is capped at 12 generations / 480 c
 
 Sources are public product, auction and museum pages (`bench_complex/candidates.json`, with the source URL
 of each photo in `manifest.csv`).
-- **Resolving the pages.** The `fetch` stage runs on Ubicloud, because this session's network policy does not
+- **Resolving the pages.** The `fetch` stage runs on GitHub Actions, because this session's network policy does not
   reach the brand sites. It resolves each page's `og:image` / JSON-LD photo.
 - **Not training designs.** Every photo was perceptual-hashed (16×16 dHash) against all
   `training-data-v1` originals. The nearest distance is 54 of 256 bits (a duplicate is ≤ 40), and every photo
@@ -227,5 +227,5 @@ Already tracked elsewhere and not duplicated here:
 uv run python tools/bench_complex.py evaluate --work bench   # needs bench/{photos,tripo,manifest.csv}
 uv run python tools/bench_complex.py report --work bench     # table from results + recorded judgments
 uv run python tools/test_bench_complex.py                    # offline self-check (CI)
-# Ubicloud: Actions → bench → fetch | probe | generate | evaluate
+# Actions → bench → fetch | probe | generate | evaluate
 ```

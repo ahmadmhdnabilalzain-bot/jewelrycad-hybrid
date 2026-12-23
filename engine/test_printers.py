@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # 1. every profile is complete and cites rows that exist in printers.csv
 rows = {r['id'] for r in csv.DictReader(open(ROOT / 'knowledge/expert/gold_production/printers.csv', encoding='utf-8'))}
-want = {'generic_dlp_50um', 'asiga_max_x27', 'asiga_pro4k', 'formlabs_form4', 'formlabs_form3', 'dws_xfab',
+want = {'generic_dlp_50um', 'asiga_max_x27', 'asiga_pro4k', 'formlabs_form4', 'formlabs_form3', 'dws_029mkiii_hr',
         'phrozen_mini8k', 'solidscape_s300', 'mjp_2500w'}
 assert want <= set(P.PROFILES), want - set(P.PROFILES)
 assert P.DEFAULT_PRINTER == 'generic_dlp_50um'
@@ -32,11 +32,12 @@ try:
 except ValueError:
     pass
 
-# 2. pixel check: 0.05 mm under 2 x 62 µm warns on the Asiga PRO 4K, not on the 10 µm DWS XFAB
+# 2. pixel check: 0.05 mm under 2 x 65 µm warns on the Asiga PRO 4K, not on the 20 µm DWS laser
 c = P.pixel_check(0.05, 'asiga_pro4k')
 assert not c['ok'] and 'may not print' in c['warning'] and c['needs_xy_um'] == 25.0, c
-c = P.pixel_check(0.05, 'dws_xfab')
+c = P.pixel_check(0.05, 'dws_029mkiii_hr')
 assert c['ok'] and c['warning'] is None, c
+assert P.profile('dws_xfab')['name'] == 'dws_029mkiii_hr'     # an older record's name for the same machine
 c = P.pixel_check(0.05)
 assert c['ok'] and c['printer'] is None and c['needs_xy_um'] == 25.0, c
 assert 'XY <= 25 µm' in P.pixel_note(c)

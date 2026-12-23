@@ -1,6 +1,7 @@
 """Run: uv run python tools/test_launch_gate_c.py (offline: the engine job is a stub that writes a synthetic ring; the
 pair plan, the measuring, the comparison, the blind A/B sheet, the recorded judgments and the report run for real)."""
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -12,6 +13,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).parent))
 import launch_gate as G  # noqa: E402,F401  (puts engine/ on the path)
 import launch_gate_c as C  # noqa: E402
+import gate_rules as GR  # noqa: E402
 
 import ab_judge as A  # noqa: E402
 
@@ -31,6 +33,14 @@ def test_plan():
     assert C.pair_of_file('parent__1_(154).stl') == 'rg154' and C.pair_of_file('02.stl') == 'r46'
     assert C.pair_of_file('random.stl') is None
     print(f"plan: {len(tr)} training pairs ({len(run)} runnable), {len(ho)} holdouts")
+
+
+def test_a_partial_plan_says_so():
+    pl = C.plan()
+    assert C.restrict(pl, []) is pl
+    part = C.restrict(pl, ['dragon', 'CB02'])       # CB02 is a design of part A only
+    assert [r['id'] for r in part['pairs']] == ['dragon']
+    assert part['incomplete'][-1] == 'a partial run: only dragon, CB02'
 
 
 def test_refuses_targets():
@@ -99,6 +109,14 @@ def test_run_compare_report(tmp, _):
     (src / 'rg154.glb').write_bytes(b'glTF')
     from PIL import Image
     Image.new('RGB', (64, 64), 'white').save(src / 'rg154.input.png')
+    committed = C.PAIRS
+    unpinned = C.run('rg154', src, tmp, tmp / 'x', engine_runner=lambda *a: {})
+    assert unpinned['outcome'] == 'not_runnable' and 'another file' in unpinned['reason'], unpinned
+    pairs = yaml.safe_load(C.PAIRS.read_text())
+    mesh = pairs['pairs']['rg154']['mesh']
+    mesh |= {f'{k}_sha256': C.GR.file_sha256(src / mesh[k]) for k in ('glb', 'photo')}
+    C.PAIRS = tmp / 'pairs.yaml'
+    C.PAIRS.write_text(yaml.safe_dump(pairs))
     designer = tmp / 'designer'
     designer.mkdir()
     ring().export(designer / 'rg154.stl')
@@ -111,7 +129,7 @@ def test_run_compare_report(tmp, _):
         (out / 'job' / 'job_report.json').write_text(json.dumps({'status': 'delivered', 'attempts': [],
                                                                  'order': {'target_id_mm': 17.35}}))
         return {'status': 'delivered'}
-    r = C.run('rg154', src, designer, tmp / 'out' / 'rg154', engine_runner=fake_engine)
+    r = C.run('rg154', src, designer, tmp / 'out' / 'rg154', engine_runner=fake_engine, nonce='n')
     assert r['outcome'] in ('pass', 'worse'), r
     ax = r['axes']
     assert set(ax) == set(C.AXES), ax.keys()
@@ -123,15 +141,49 @@ def test_run_compare_report(tmp, _):
     assert not ax['detail']['ok'] and 'faces_per_mm2' in ax['detail']['why'], ax['detail']
     assert r['ab']['sheet'] and set(r['ab']['key'].values()) == {'engine', 'designer'}
     assert (tmp / 'out' / 'rg154' / 'sheets' / 'rg154_ab.jpg').exists()
-    nr = C.run('rg158', tmp / 'in' / 'rg158', designer, tmp / 'out' / 'rg158', engine_runner=fake_engine)
+    # a job that ended without a delivery fails, even when its closest attempt measures as well as the designer
+    good = r | {'axes': {k: v | {'ok': True} for k, v in ax.items()}}
+    assert C.pair_outcome(good) == 'pass'
+    for status in ('escalated', 'declined', 'render_pending', None):
+        assert C.pair_outcome(good | {'job': r['job'] | {'status': status}}) == 'not_delivered', status
+        assert C.pair_outcome({'job': r['job'] | {'status': status}}) == 'not_delivered', status   # a holdout
+    assert C.pair_outcome(good | {'job': r['job'] | {'seconds': 3601}}) == 'over_time'
+    assert C.pair_outcome({'job': r['job']}) == 'engine_only'
+    nr = C.run('rg158', tmp / 'in' / 'rg158', designer, tmp / 'out' / 'rg158', engine_runner=fake_engine, nonce='n')
     assert nr['outcome'] == 'not_runnable', nr
-    rep = C.report(C.plan(), tmp / 'out', tmp / 'report')
+    C.PAIRS = committed
+    rep = C.report(C.plan() | {'run': r['run']}, tmp / 'out', tmp / 'report')
     assert rep['verdict'] == 'FAIL' and rep['counts']['worse'] == 1, rep['counts']
-    assert rep['counts']['not_runnable'] >= 16 and rep['failures'] == len(rep['results']), rep['counts']
+    assert rep['counts']['not_runnable'] >= 14 and rep['failures'] == len(rep['results']), rep['counts']
     md = (tmp / 'report' / 'PART_C_REPORT.md').read_text()
     assert 'Launch gate part C: **FAIL**' in md and '| rg154 |' in md
     print(f"run: rg154 {r['outcome']} (failing axes: {[k for k, v in ax.items() if not v['ok']]}); "
           f"report {rep['verdict']}, {rep['failures']} failures")
+
+
+def test_verdict_needs_live_judgments_of_every_pair(tmp):
+    """PASS only when every pair passed and the live judge judged every one of these outputs."""
+    run = {'nonce': 'n', 'engine_sha': 'abc', 'engine_tree': 't', 'dirty': False}
+    live = 'anthropic:x'
+
+    def verdict(judge=live, preferred='engine', house=True, drop=(), judged=True, **row):
+        axes = {a: {'ok': True, 'why': '', 'engine': 1, 'designer': 1, 'judges': [judge, judge]} for a in C.AXES}
+        ab = {'preferred': dict.fromkeys(('factory', 'buyer', 'finish'), preferred), 'judge': judge,
+              'house': {'indistinguishable': house, 'judge': judge}}
+        got = {p['id']: {'id': p['id'], 'kind': p['kind'], 'piece': p['piece'], 'outcome': 'pass', 'run': run,
+                         'conditions': C.GR.LAUNCH_CONDITIONS, 'axes': axes,
+                         'ab': {k: v for k, v in ab.items() if k not in drop}} | row for p in C.plan()['pairs']}
+        res = C.build_report(C.plan() | {'run': run} | ({'judgments_sha256': {'x': 'y'}} if judged else {}), got, tmp / 'v')
+        return res['verdict'], ' '.join(res['incomplete'] + res['broken_rules'])
+    assert verdict()[0] == 'INCOMPLETE' and 'evidence only' in verdict()[1]  # not written by the workflow
+    os.environ.update({'GITHUB_WORKFLOW_REF': f'{GR.REPO}/{GR.WORKFLOW}@refs/heads/main', 'GITHUB_RUN_ATTEMPT': '1'})
+    assert verdict() == ('PASS', '')
+    assert verdict(judge='session')[0] == 'INCOMPLETE' and 'live judge' in verdict(judge='session')[1]
+    assert verdict(drop=('house',))[0] == 'INCOMPLETE' and verdict(drop=('preferred',))[0] == 'INCOMPLETE'
+    assert verdict(judged=False)[0] == 'INCOMPLETE' and 'judge step' in verdict(judged=False)[1]
+    assert verdict(preferred='designer')[0] == 'FAIL' and verdict(house=False)[0] == 'FAIL'
+    assert verdict(outcome='engine_only')[0] == 'INCOMPLETE' and verdict(outcome='not_delivered')[0] == 'FAIL'
+    print('part C verdict: PASS only on live judgments of every compared pair')
 
 
 def test_recorded_judgments_decode(tmp):
@@ -146,9 +198,11 @@ def test_recorded_judgments_decode(tmp):
 if __name__ == '__main__':
     tmp = Path(tempfile.mkdtemp())
     test_plan()
+    test_a_partial_plan_says_so()
     test_refuses_targets()
     test_ab_order_and_sheet(tmp)
     test_house_reference()
     test_recorded_judgments_decode(tmp)
+    test_verdict_needs_live_judgments_of_every_pair(tmp)
     test_run_compare_report(tmp, None)
     print('launch_gate part C: all checks passed')

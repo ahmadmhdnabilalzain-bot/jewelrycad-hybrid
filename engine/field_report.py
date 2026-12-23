@@ -11,17 +11,18 @@ from real casting. Each report becomes:
    that would have stopped this file. A candidate NEVER changes a floor by itself. `proven_guard` first shows how
    many of the 47 production-proven designer files (analysis/castability/out, founder rule #23, #80) the floor
    would FAIL. Only a candidate with 0 such files may then be applied, in a PR that carries that proof;
-4. a **regression case** in the regression suite (engine/regression.py; kind `field_report`): the delivered STL
-   plus the level the check must reach. The suite re-checks it on every engine change. It stays failing until the
-   engine flags the reported spot.
+4. for a piece built in code, a **regression case** in the regression suite (engine/regression.py; kind `field_report`):
+   the STL plus the level the check must reach. The suite is a public release, so a customer's file never goes there:
+   the PR that applies a candidate carries a synthetic piece with the same defect instead.
 
-A report arrives as a GitHub issue labelled `field-report`, opened by the web app (web/app/api/jobs/[id]/report).
-Its body carries one ```json block: {job_id, category, karat, printer, part, photos, text}.
-`.github/workflows/field-report.yml` runs this on the issue and comments the result.
+A report lives in the web app's private storage (web/lib/reports.ts). The GitHub issue labelled `field-report` holds
+its opaque id and nothing else, and so does this repository: the files, the measurements and the answer travel only
+between the app and this process (GET and POST /api/engine/reports/<id> with the engine's secret).
 
 usage:
-    uv run python engine/field_report.py run --issue 123 --out fr/            # needs GITHUB_TOKEN + GITHUB_REPOSITORY
-    uv run python engine/field_report.py run --report r.json --job-dir jobs/x --out fr/
+    uv run python engine/field_report.py recheck --issue 123     # ENGINE_APP_URL, ENGINE_CALLBACK_SECRET, GITHUB_TOKEN
+    uv run python engine/field_report.py recheck --report-id <uuid>
+    uv run python engine/field_report.py run --report r.json --job-dir jobs/x --out fr/   # a piece of your own
     uv run python engine/field_report.py guard --feature thickness.prong --floor 0.40
 """
 from __future__ import annotations
@@ -32,8 +33,8 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 import time
-import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -41,6 +42,9 @@ import numpy as np
 ENGINE = Path(__file__).resolve().parent
 ROOT = ENGINE.parent
 sys.path.insert(0, str(ENGINE))
+
+import contract  # noqa: E402
+import pieces  # noqa: E402
 
 PROVEN_REPORTS = ROOT / 'analysis' / 'castability' / 'out'   # the 47 designer files' castability reports
 LABEL = 'field-report'
@@ -69,7 +73,6 @@ CATEGORIES = {
     'print_failed': {'label': 'The resin print failed', 'checks': ['print'], 'feature': 'print.min_feature'},
     'other': {'label': 'Other', 'checks': ['thickness', 'flow', 'print', 'clearance'], 'feature': None},
 }
-PIECES = ('ring', 'bracelet', 'bangle', 'necklace', 'pendant', 'earrings')   # web/ENGINE_CONTRACT.md piece_type
 # the part the factory points at (optional) → castability's region class
 PART_CLASS = {'prong': 'prong', 'bead': 'prong', 'shank': 'shank', 'band': 'shank', 'filigree': 'wire',
               'openwork': 'wire', 'wall': 'plate', 'gallery': 'plate', 'head': None, 'stone': 'prong', 'other': None}
@@ -77,27 +80,27 @@ PART_CLASS = {'prong': 'prong', 'bead': 'prong', 'shank': 'shank', 'band': 'shan
 
 # ---------------------------------------------------------------- the report
 
-def parse_issue(body: str) -> dict:
-    """The ```json block of a `field-report` issue → the report, validated."""
+def parse_issue(body: str) -> str:
+    """The report id in the ```json block of a `field-report` issue. Everything else in the issue is ignored."""
     for m in re.finditer(r'```json\s*(\{.*?\})\s*```', body or '', re.DOTALL):
         try:
             d = json.loads(m.group(1))
         except json.JSONDecodeError:
             continue
-        if isinstance(d, dict) and 'job_id' in d and 'category' in d:
-            return validate(d)
-    raise ValueError('no ```json block with job_id and category in the issue body')
+        if isinstance(d, dict) and re.fullmatch(r'[0-9a-f-]{36}', str(d.get('report_id', ''))):
+            return d['report_id']
+    raise ValueError('no ```json block with a report_id in the issue body')
 
 
 def validate(d: dict) -> dict:
     cat = str(d.get('category', '')).strip().lower().replace(' ', '_')
     if cat not in CATEGORIES:
         raise ValueError(f"unknown category {d.get('category')!r}; one of {', '.join(CATEGORIES)}")
-    if not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', str(d.get('job_id', ''))):
-        raise ValueError(f"bad job_id {d.get('job_id')!r}")
-    out = dict(d, category=cat, job_id=str(d['job_id']))
+    if not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', str(d.get('report_id', ''))):
+        raise ValueError(f"bad report_id {d.get('report_id')!r}")
+    out = dict(d, category=cat, report_id=str(d['report_id']))
     piece = str(d.get('piece') or '').strip().lower() or None
-    out['piece'] = piece if piece in PIECES else None
+    out['piece'] = piece if piece in pieces.PIECES else None
     part = str(d.get('part') or '').strip().lower() or None
     out['part'] = part if part in PART_CLASS else None
     if d.get('near_mm') is not None:   # a spot in the delivered file's own frame (mm), when the report gives one
@@ -107,31 +110,47 @@ def validate(d: dict) -> dict:
 
 # ---------------------------------------------------------------- the delivered job
 
-def _api(url, token, accept='application/vnd.github+json'):
-    req = urllib.request.Request(url, headers={'Authorization': f'Bearer {token}', 'Accept': accept,
-                                               'X-GitHub-Api-Version': '2022-11-28'})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return r.read()
+class ReportApi(contract.App):
+    """The web app's API for one casting report (web/ENGINE_CONTRACT.md)."""
+    PART = 'reports'
+
+    def fetch(self, dest) -> dict:
+        """The validated report, with the delivered STL and job_report.json written to dest/."""
+        d = self.order()
+        want = [f for f in d.get('files', []) if f['name'].lower().endswith('.stl') or f['name'] == 'job_report.json']
+        if not any(f['name'].lower().endswith('.stl') for f in want):
+            raise FileNotFoundError('the report has no delivered STL')
+        for f in want:
+            path = contract.download(f['url'], Path(dest) / Path(f['name']).name)
+            if f.get('sha256') and contract.sha256_file(path) != f['sha256']:
+                raise OSError(f"{f['name']} is not the file that was delivered")
+        return validate({k: v for k, v in d.items() if k not in ('files', 'photos', 'result')})
+
+    def answer(self, res: dict):
+        """The re-check, back into the app's private storage: the people who run the shop read it there."""
+        keep = {k: res[k] for k in ('category_label', 'caught', 'castability', 'checks_for_category', 'measured',
+                                    'candidate', 'expect', 'at', 'seconds')}
+        self._json('result', 'POST', '', json.loads(json.dumps(dict(keep, summary=comment_md(res)), default=_plain)))
 
 
-def fetch_issue(number: int, repo=None, token=None) -> dict:
-    repo, token = repo or os.environ['GITHUB_REPOSITORY'], token or os.environ['GITHUB_TOKEN']
-    return json.loads(_api(f'https://api.github.com/repos/{repo}/issues/{int(number)}', token))
+def issue_body(number: int) -> str:
+    url = f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/issues/{int(number)}"
+    status, raw, _ = contract.http('GET', url, headers={'Authorization': f"Bearer {os.environ['GITHUB_TOKEN']}",
+                                                        'Accept': 'application/vnd.github+json'})
+    if status != 200:
+        raise contract.NotAccepted('issue', status)
+    return json.loads(raw)['body']
 
 
-def fetch_job(job_id: str, dest, repo=None, token=None) -> Path:
-    """The delivered STL and job_report.json (contract.build_result publishes both) from the job's release
-    `job-<job_id>` (web/ENGINE_CONTRACT.md §2) → dest/."""
-    repo, token = repo or os.environ['GITHUB_REPOSITORY'], token or os.environ['GITHUB_TOKEN']
-    dest = Path(dest)
-    dest.mkdir(parents=True, exist_ok=True)
-    rel = json.loads(_api(f'https://api.github.com/repos/{repo}/releases/tags/job-{job_id}', token))
-    want = [a for a in rel.get('assets', []) if a['name'].lower().endswith('.stl') or a['name'] == 'job_report.json']
-    if not any(a['name'].lower().endswith('.stl') for a in want):
-        raise FileNotFoundError(f'release job-{job_id} has no STL')
-    for a in want:
-        (dest / a['name']).write_bytes(_api(a['url'], token, 'application/octet-stream'))
-    return dest
+def recheck(report_id: str, **api) -> dict:
+    """One customer's report, end to end. Nothing of it is printed or kept: the log and the repository are public."""
+    app = ReportApi(report_id, **api)
+    with tempfile.TemporaryDirectory() as tmp:
+        report = app.fetch(Path(tmp) / 'job')
+        with contract.private_output(Path(tmp) / 'log.txt'):
+            res = run(report, Path(tmp) / 'job')
+    app.answer(res)
+    return res
 
 
 def delivered_stl(job_dir: Path) -> Path:
@@ -220,6 +239,8 @@ def candidate(m: dict | None, category: str, ring: dict | None = None) -> dict:
     """The floor that would have stopped this file. Never applied here (module docstring, step 3)."""
     if category == 'size_wrong':
         r = ring or {}
+        if r.get('status') not in ('pass', 'fail'):
+            return {'kind': 'none', 'note': 'the size of this piece was not measured: measure the file by hand'}
         return {'kind': 'sizing', 'check': 'ring_id', 'measured_mm': r.get('measured_mm'),
                 'target_mm': r.get('target_mm'), 'tolerance_mm': r.get('tolerance_mm'), 'proposed': None,
                 'status': r.get('status'),
@@ -344,7 +365,8 @@ def run(report: dict, job_dir, *, out=None, suite=None, reports=None, kind=None)
     # verify on the same castability report (no second analysis)
     steps = list(jr.get('steps') or [])
     if report.get('piece') and not any(x.get('step') == 'understand' for x in steps):   # the web's piece type
-        steps.append({'step': 'understand', 'report': {'spec': {'piece': {'category': report['piece']}}}})
+        category = pieces.named(report['piece']).category
+        steps.append({'step': 'understand', 'report': {'spec': {'piece': {'category': category}}}})
     vrep = dict(jr, order=order, status='delivered', steps=steps + [{'step': 'castability', 'report': rep}])
     vd = V.verify(job_dir, report=vrep, mesh=tm, checks=('castability', 'ring_id', 'watertight'), write=False)
     ver = {c.name: {'status': c.status, 'reason': c.reason, 'data': c.data} for c in vd.checks}
@@ -353,8 +375,10 @@ def run(report: dict, job_dir, *, out=None, suite=None, reports=None, kind=None)
     spot = (m or {}).get('level')
     caught = spot if spot in ('warn', 'fail') else max(levels.values(), key=LEVELS.get, default='pass')
     ring = dict((ver.get('ring_id') or {}).get('data') or {}, status=(ver.get('ring_id') or {}).get('status'))
+    if ring.get('measured_mm') is None:  # the gate passes a piece without a finger hole: nobody measured its size
+        ring['status'] = None
     if report['category'] == 'size_wrong':
-        caught = 'fail' if ring['status'] == 'fail' else 'file_in_tolerance'
+        caught = {'fail': 'fail', 'pass': 'file_in_tolerance'}.get(ring['status'], 'not_measured')
     cand = candidate(m, report['category'], ring)
     if cand['kind'] == 'floor':
         cand['guard'] = proven_guard(cand['feature'], cand['proposed_fail_mm'], reports)
@@ -418,7 +442,7 @@ def met(rep: dict, expect: dict, ring_status=None) -> tuple[str, bool]:
 # ---------------------------------------------------------------- regression cases (engine/regression.py)
 
 def case_id(report: dict) -> str:
-    return f"fr-{report['job_id'][:12]}-{report['category']}"
+    return f"fr-{report['report_id'][:12]}-{report['category']}"
 
 
 def record_case(res: dict, stl: Path, job_dir: Path, suite) -> str:
@@ -429,7 +453,7 @@ def record_case(res: dict, stl: Path, job_dir: Path, suite) -> str:
     shutil.copy(stl, d / 'delivered.stl')
     (d / 'field_report.json').write_text(json.dumps(res, indent=1, default=_plain))
     item = {'id': iid, 'kind': 'field_report', 'design': f"field report: {res['category_label']}",
-            'job_id': res['report']['job_id'], 'category': res['report']['category'],
+            'report_id': res['report']['report_id'], 'category': res['report']['category'],
             'order': {'target_id_mm': (res['verify'].get('ring_id') or {}).get('data', {}).get('target_mm'),
                       'karat': res['report'].get('karat')},
             'expect': res['expect'], 'stl': 'delivered.stl', 'piece_kind': res.get('kind'),
@@ -470,12 +494,13 @@ def rerun_case(item: dict) -> dict:
 
 # ---------------------------------------------------------------- the issue comment
 
-CAUGHT_MD = {'missed': 'missed it', 'file_in_tolerance': 'delivered a file inside the size gate'}
+CAUGHT_MD = {'missed': 'missed it', 'not_measured': 'did not measure the size',
+             'file_in_tolerance': 'delivered a file inside the size gate'}
 
 
 def comment_md(res: dict) -> str:
     r, cand, m = res['report'], res['candidate'], res['measured'] or {}
-    lines = [f"**Field report: {res['category_label']}** on job `{r['job_id']}`"
+    lines = [f"**Field report: {res['category_label']}** `{r['report_id']}`"
              + (f" ({r.get('karat')})" if r.get('karat') else '') + '.', '',
              f"- Castability re-run on `{res['stl']}`: **{(res['castability']['verdict'] or '?').upper()}** "
              f"({', '.join(f'{k} {v}' for k, v in res['castability']['checks'].items())}).",
@@ -509,9 +534,9 @@ def comment_md(res: dict) -> str:
     else:
         lines.append(f"- No floor candidate: {cand.get('note')}.")
     e = res['expect']
-    lines.append(f"- Regression case `{res.get('regression_item', case_id(r))}`: {e['check']} "
-                 f"{'must stay' if e['level'] == 'pass' else 'must reach'} "
-                 f"**{e['level'].upper()}** on this file (engine/regression.py runs it on every engine change).")
+    lines.append(f"- {'Regression case `' + res['regression_item'] + '`' if 'regression_item' in res else 'Expected'}: "
+                 f"{e['check']} {'must stay' if e['level'] == 'pass' else 'must reach'} "
+                 f"**{e['level'].upper()}** on this file.")
     lines.append('\nNo floor is changed by this run; a candidate is applied only in a PR that carries the guard.')
     return '\n'.join(lines) + '\n'
 
@@ -530,12 +555,15 @@ def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description='Factory casting reports → rule candidates + regression cases.')
     sub = ap.add_subparsers(dest='cmd', required=True)
-    r = sub.add_parser('run')
-    r.add_argument('--issue', type=int)
-    r.add_argument('--report', help='a report JSON instead of an issue')
-    r.add_argument('--job-dir', help='the delivered job folder (else fetched from release job-<job_id>)')
+    c = sub.add_parser('recheck', help="a customer's report, read from and answered to the web app")
+    which = c.add_mutually_exclusive_group(required=True)
+    which.add_argument('--issue', type=int)
+    which.add_argument('--report-id')
+    r = sub.add_parser('run', help='a report and a job folder of your own')
+    r.add_argument('--report', required=True)
+    r.add_argument('--job-dir', required=True)
     r.add_argument('--out', required=True)
-    r.add_argument('--suite', help='write the regression case into this suite folder')
+    r.add_argument('--suite', help='write a regression case into this suite folder: it is published')
     g = sub.add_parser('guard')
     g.add_argument('--feature', required=True)
     g.add_argument('--floor', type=float, required=True)
@@ -543,13 +571,15 @@ def main(argv=None):
     if a.cmd == 'guard':
         print(json.dumps(proven_guard(a.feature, a.floor), indent=1))
         return 0
-    if a.issue:
-        report = parse_issue(fetch_issue(a.issue)['body'])
-        report['issue'] = a.issue
-    else:
-        report = validate(json.loads(Path(a.report).read_text()))
-    job_dir = Path(a.job_dir) if a.job_dir else fetch_job(report['job_id'], Path(a.out) / 'job')
-    res = run(report, job_dir, out=a.out, suite=a.suite)
+    if a.cmd == 'recheck':
+        try:
+            recheck(a.report_id or parse_issue(issue_body(a.issue)))
+        except Exception as e:  # its text can hold something of the order, and this log is public
+            contract.say('recheck_failed', error=contract.describe(e))
+            return 1
+        contract.say('recheck_stored')
+        return 0
+    res = run(validate(json.loads(Path(a.report).read_text())), a.job_dir, out=a.out, suite=a.suite)
     print(comment_md(res))
     return 0
 

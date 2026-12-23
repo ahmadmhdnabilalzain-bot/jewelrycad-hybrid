@@ -1,7 +1,7 @@
 """Real-data check of engine/seats.py: measure the settings in designer STLs, regenerate them from the
 rules at the designer's stone positions, and measure ours with the same code.
 
-Run in the cloud session or on Ubicloud, never on the laptop (embree makes the ray maps fast):
+Run in the cloud session or on GitHub Actions, never on the laptop (embree makes the ray maps fast):
     uv run --with embreex python analysis/seats/compare_seats.py <dir> <out.json>
 <dir> holds '1 (180).stl', '1 (154).stl' and 'five.stl' (Five-Stone Bar Ring) from release
 training-data-v1 (training_originals.zip; the five-stone STL is inside its nested zip).

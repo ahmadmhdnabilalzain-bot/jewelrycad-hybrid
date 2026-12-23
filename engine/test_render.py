@@ -2,6 +2,7 @@
 The real Cycles render at the end runs only when Blender (bpy wheel or binary) is available; otherwise skipped."""
 import json
 import math
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -11,7 +12,7 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).parent))
 import render as R
-from export import Stone
+from export import CUTS, Stone
 
 # --- synthetic pieces in the export convention -------------------------------------------------------
 # US 7 band (ID 17.32), finger axis Y, a bar on top (+Z) with 3 round stones
@@ -250,22 +251,13 @@ for kind in R.ALT_VIEWS:
     assert not set(R.ALT_VIEWS[kind]) & set(R.VIEWS[kind]) and set(R.HERO_VIEWS[kind]) <= set(R.VIEWS[kind]), kind
 
 # --- gem facet meshes --------------------------------------------------------------------------------
-b = R.brilliant_mesh(1.5)
-assert b.is_watertight and b.is_volume, "brilliant must be a closed solid"
-assert len(b.faces) >= 57, len(b.faces)
-assert np.isclose(b.extents[0], 1.5, rtol=0.01) and np.isclose(b.extents[1], 1.5, rtol=0.03)
-table, crown, girdle, pav = (f * 1.5 for f in R.CUTS["round"])
-assert np.isclose(b.bounds[1, 2], girdle / 2 + crown) and np.isclose(b.bounds[0, 2], -girdle / 2 - pav)
-for shape in ("oval", "pear", "marquise", "cushion", "princess", "emerald", "baguette"):
-    f = R.fancy_mesh(shape, 6.0, 4.0)
-    assert f.is_watertight and f.is_volume, shape
-    assert np.isclose(f.extents[0], 6.0, rtol=0.02) and np.isclose(f.extents[1], 4.0, rtol=0.02), (shape, f.extents)
+# (their facets: test_render_gems.py)
 # placed: the table normal and girdle centre come out where the Stone says
 s = Stone("round", (2.0,), (1, 2, 3), (0, 1, 1))
 g = R.stone_render_mesh(s)
 d = np.array([0, 1, 1]) / math.sqrt(2)
 h = (g.vertices - [1, 2, 3]) @ d
-assert np.isclose(h.max(), 2.0 * (R.CUTS["round"][2] / 2 + R.CUTS["round"][1]), atol=1e-6)
+assert np.isclose(h.max(), 2.0 * (CUTS["round"][2] / 2 + CUTS["round"][1]), atol=1e-6)
 
 # --- stone placement recovered from a gem solid (seats.stone_solids / 3DM) ----------------------------
 from export import gem_mesh  # noqa: E402
@@ -338,11 +330,7 @@ try:
     raise AssertionError("unknown metal must fail")
 except ValueError:
     pass
-for g in R.GEMS.values():
-    nC, nD, nF = g["ior"]
-    assert 1.4 < nC < nD < nF < 2.8, g  # normal dispersion: index rises towards blue
-assert np.isclose(R.GEMS["diamond"]["ior"][2] - R.GEMS["diamond"]["ior"][0], 0.025, atol=0.002)  # diamond B-G 0.044 → F-C 0.025
-assert R.gem_key("Ruby") == "ruby" and R.gem_key("unobtainium") == "diamond"
+assert R.gem_key("Ruby") == "ruby"
 # judge ranges: only the saturation bound rose gold cannot calibrate is dropped, and only for that metal
 full = R.J.RENDER_RANGES
 assert R.judge_ranges("gold_rose") == (full, [])
@@ -411,7 +399,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert set(objs) == {"metal", "gem_diamond", "gem_ruby"}
     assert objs["metal"]["material"]["type"] == "metal" and objs["gem_ruby"]["material"]["density"] > 0
     d = np.load(objs["gem_diamond"]["mesh"])
-    assert len(d["F"]) == 3 * len(R.brilliant_mesh(1.5).faces)
+    assert len(d["F"]) == 3 * len(R.cut_mesh("round", 1.5).faces)
     m = np.load(objs["metal"]["mesh"])
     assert abs(m["V"][:, 2].min()) < 1e-4, "metal rests on the floor"
     assert d["V"][:, 2].min() > 0, "stones sit above the floor"
@@ -431,7 +419,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert mx["studio"] == "matrix" and mx["floor"] is None and mx["cyc"]["width"] > 0
     assert Path(mx["world"]["envmap"]).exists() and mx["world"]["diffuse_strength"] < 1
     met = next(o for o in mx["objects"] if o["material"]["type"] == "metal")["material"]
-    assert met["f0"] == R.LIB.gold("18k", "yellow")["f0"] and "f82" in met
+    assert met["f0"] == R.LIB.gold("18k", "yellow")["f0"] and "edge_tint" in met and met["finish"]
     for c in mx["cameras"]:
         assert c["resolution"] == (4000, 4000) and np.asarray(c["cyc_matrix"]).shape == (4, 4)
         assert any(l.get("illuminate_only") for l in c["lights"]), "lamps light the sweep only"
@@ -480,6 +468,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # --- real render, only with Blender ------------------------------------------------------------------
     if R.find_blender() is None:
+        assert not os.environ.get("REQUIRE_BLENDER"), "CI installs Blender for this test, and it was not found"
         print("Blender not available: real render skipped (run render/setup.sh to enable)")
     else:
         R.PRESETS["smoke"] = {**R.PRESETS["preview"], "size": 256, "samples": 8}
@@ -527,12 +516,20 @@ for k in ("18k", "22k"):
     lab = L.linear_srgb_to_lab(g[k])
     assert np.allclose(lab, L.GOLD_LAB[(k, "yellow")], atol=0.5), (k, lab)
 for name in L.GEMS:
+    if "body" in L.GEMS[name]:
+        continue  # opaque: seen by its own body colour, nothing is refracted
     nC, nD, nF = L.gem(name)["ior"]
-    assert 1.5 < nC < nD < nF < 2.8, name
+    assert 1.4 < nC < nD < nF < 2.8, name  # normal dispersion: the index rises towards blue
 d = L.gem("diamond")["ior"]
 assert abs(L.gem("diamond")["n"] - 2.417) < 1e-9 and 0.02 < d[2] - d[0] < 0.035
 assert L.gem("CZ")["key"] == "cubic_zirconia" and L.gem("lab grown")["key"] == "lab_diamond"
-assert R.gem_key("morganite") == "morganite" and R.gem_key("unobtainium") == "diamond"
+assert R.gem_key("morganite") == "morganite"
+# RENDER-09: a stone without a material is an error, never a diamond; every stone the customer can order has its own
+try:
+    R.gem_key("unobtainium")
+    raise AssertionError("an unknown stone rendered as a diamond")
+except ValueError as e:
+    assert "unobtainium" in str(e)
 env = L.tent_envmap("tent", 256)
 assert env.shape == (128, 256, 3) and env.min() < 0.1 * L.SWEEP_WHITE and env.max() > 3 * L.SWEEP_WHITE, \
     "a tent of black flags and bright softboxes"

@@ -17,7 +17,7 @@ Date: 2026-10-20.
 - Harness: [`analysis/variations/calibrate.py`](variations/calibrate.py) (round-2 stages `*2`)
 - Data: `analysis/variations/` (`round2.json`, `judgments_r2.json`, `castability_r2.json`, `results_r2.json`,
   `credits_r2.json`, `grids_r2/`)
-- Everything ran on Ubicloud through [`.github/workflows/variations.yml`](../.github/workflows/variations.yml).
+- Everything ran on GitHub Actions through [`.github/workflows/variations.yml`](../.github/workflows/variations.yml).
 
 ## 1. Why the 5 round-1 sets failed
 
@@ -206,7 +206,7 @@ The account balance fell more than our tasks cost (1270 → 1070). Other workflo
 - **A set that falls back to a second gold colour is a weaker offer.** The web app can show up to 4 variations
   (`CONTRACT_MAX`) and lets the customer ask for a specific edit (`request`).
 
-## 8. Re-running (Ubicloud only)
+## 8. Re-running
 
 Edit `analysis/variations/RUN_GENERATE`:
 - `stage=probe2`: balance only.

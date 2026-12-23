@@ -48,7 +48,7 @@ bearer secret, and ignores stale attempts. It asserts:
 - variations go through `to_contract`;
 - sizes, names, the secret (401) and the 4 MB cap.
 
-## Real runs on Ubicloud
+## Real runs on GitHub Actions
 
 `analysis/engine_contract/run.json` runs analyze and build on rg154 through the `dev` job of `engine.yml`:
 

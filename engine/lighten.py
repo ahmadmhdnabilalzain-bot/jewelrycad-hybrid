@@ -52,20 +52,19 @@ from __future__ import annotations
 import gc
 import math
 from dataclasses import asdict, dataclass, field, is_dataclass
+from functools import partial
 
 import manifold3d as m3d
+import numba as nb
 import numpy as np
 import trimesh
 from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
-try:  # engine/ on sys.path (CI runs tests from engine/) or the package layout
-    import judge as _judge
-    import karat as _karat
-except ImportError:  # pragma: no cover
-    from . import judge as _judge
-    from . import karat as _karat
+import judge as _judge
+import karat as _karat
+import rays
 
 KARATS = ("18k", "21k", "22k", "14k")
 
@@ -179,8 +178,7 @@ def detect_frame(mesh: trimesh.Trimesh, category: str | None = None, back: np.nd
     return Frame("flat", c, np.asarray(back, float) / np.linalg.norm(back))
 
 
-def classify_faces(mesh: trimesh.Trimesh, frame: Frame, man: m3d.Manifold | None = None
-                   ) -> tuple[np.ndarray, np.ndarray]:
+def classify_faces(mesh: trimesh.Trimesh, frame: Frame) -> tuple[np.ndarray, np.ndarray]:
     """(concealed, side) boolean masks per face. Everything not concealed is visible and keeps its wall.
 
     Ring: a face touches the finger when it faces the axis within `bore_tol` of the bore. A deeper inward face
@@ -204,12 +202,8 @@ def classify_faces(mesh: trimesh.Trimesh, frame: Frame, man: m3d.Manifold | None
         concealed = facing & (r < r_bin[b] + RULES["bore_tol"])
         deep = np.flatnonzero(facing & ~concealed & (r < frame.radius + RULES["max_back_depth"]))
         if len(deep):
-            man = man or as_manifold(mesh)
-            L = float(np.ptp(mesh.bounds, axis=0).max())
-            start = c[deep] + 0.02 * n[deep]
-            ax = frame.axis
-            hidden = [bool(man.ray_cast(p, p + L * ax)) and bool(man.ray_cast(p, p - L * ax)) for p in start]
-            concealed[deep[np.asarray(hidden)]] = True
+            above, below = rays.metal_along(mesh, c[deep] + 0.02 * n[deep], frame.axis)
+            concealed[deep[above & below]] = True
         side = np.abs(n @ frame.axis) > RULES["side_dot"]
     else:
         d = n @ frame.axis
@@ -313,7 +307,7 @@ def _edt_to(points: np.ndarray, origin, pitch, shape) -> np.ndarray:
 
 def prepare(mesh, category: str | None = None, frame: Frame | None = None, pitch: float | None = None,
             back=None, classify=None) -> Field:
-    """classify: (trimesh, frame, manifold) -> (concealed, side) in place of `classify_faces` (complex_seats'
+    """classify: (trimesh, frame) -> (concealed, side) in place of `classify_faces` (complex_seats'
     core scoop: a bangle's wrist side seen along the radius)."""
     man = as_manifold(mesh)
     tm = to_trimesh(man)
@@ -327,7 +321,7 @@ def prepare(mesh, category: str | None = None, frame: Frame | None = None, pitch
     origin = lo - pad
     shape = tuple(int(x) for x in np.ceil((hi - lo + 2 * pad) / pitch) + 1)
     inside = _rasterize(man, origin, pitch, shape)
-    concealed, side = (classify or classify_faces)(tm, frame, man)
+    concealed, side = (classify or classify_faces)(tm, frame)
     tri = tm.triangles
     sp = pitch * 0.5
     p_top = _surface_points(tri[~concealed & ~side], sp)
@@ -396,6 +390,23 @@ def _clean(mask: np.ndarray, f: Field, min_depth: float) -> np.ndarray:
     return solid
 
 
+@nb.njit(cache=True)
+def _between_voxels(sd: np.ndarray, ox: float, oy: float, oz: float, p: float, x: float, y: float, z: float) -> float:
+    """sd at the point (x, y, z), linear between its voxels: ox, oy, oz is where voxel 0 lies, p the pitch; far outside
+    the grid. Compiled because `Manifold.level_set` asks for one point at a time, 50 million of them for the scoop of a
+    ring: as Python that took 192 s of the 211 s `lighten` needed, the same arithmetic to the last bit."""
+    u, v, w = (x - ox) / p, (y - oy) / p, (z - oz) / p
+    i, j, k = int(u), int(v), int(w)
+    if i < 0 or j < 0 or k < 0 or i >= sd.shape[0] - 1 or j >= sd.shape[1] - 1 or k >= sd.shape[2] - 1:
+        return -3 * p
+    a, b, c = u - i, v - j, w - k
+    c00 = sd[i, j, k] * (1 - a) + sd[i + 1, j, k] * a
+    c10 = sd[i, j + 1, k] * (1 - a) + sd[i + 1, j + 1, k] * a
+    c01 = sd[i, j, k + 1] * (1 - a) + sd[i + 1, j, k + 1] * a
+    c11 = sd[i, j + 1, k + 1] * (1 - a) + sd[i + 1, j + 1, k + 1] * a
+    return (c00 * (1 - b) + c10 * b) * (1 - c) + (c01 * (1 - b) + c11 * b) * c
+
+
 def _to_manifold(mask: np.ndarray, f: Field) -> m3d.Manifold:
     """Binary voxel cavity → watertight manifold via level set of a signed distance (positive inside)."""
     if not mask.any():
@@ -412,26 +423,12 @@ def _to_manifold(mask: np.ndarray, f: Field) -> m3d.Manifold:
     sd = sd * f.pitch
     sd = np.clip(sd, -3 * f.pitch, 3 * f.pitch)
     sd = np.pad(sd, 1, constant_values=-3 * f.pitch)
-    mv = memoryview(np.ascontiguousarray(sd))
     o = f.origin + (lo - 1) * f.pitch
     p = f.pitch
-    nx, ny, nz = sd.shape
-
-    def fn(x, y, z):
-        u, v, w = (x - o[0]) / p, (y - o[1]) / p, (z - o[2]) / p
-        i, j, k = int(u), int(v), int(w)
-        if i < 0 or j < 0 or k < 0 or i >= nx - 1 or j >= ny - 1 or k >= nz - 1:
-            return -3 * p
-        a, b, c = u - i, v - j, w - k
-        c00 = mv[i, j, k] * (1 - a) + mv[i + 1, j, k] * a
-        c10 = mv[i, j + 1, k] * (1 - a) + mv[i + 1, j + 1, k] * a
-        c01 = mv[i, j, k + 1] * (1 - a) + mv[i + 1, j, k + 1] * a
-        c11 = mv[i, j + 1, k + 1] * (1 - a) + mv[i + 1, j + 1, k + 1] * a
-        return (c00 * (1 - b) + c10 * b) * (1 - c) + (c01 * (1 - b) + c11 * b) * c
-
+    distance = partial(_between_voxels, sd, float(o[0]), float(o[1]), float(o[2]), float(p))
     b0 = o + 0.5 * p
     b1 = o + (np.array(sd.shape) - 1.5) * p
-    return m3d.Manifold.level_set(fn, [*b0, *b1], p * RULES["level_set_frac"])
+    return m3d.Manifold.level_set(distance, [*b0, *b1], p * RULES["level_set_frac"])
 
 
 def cut(man: m3d.Manifold, cavity: m3d.Manifold) -> m3d.Manifold:
@@ -636,7 +633,7 @@ def castability_verdict(man: m3d.Manifold, kind: str | None = None, karat: str |
     tris = np.asarray(m.vert_properties)[:, :3].astype(np.float64)[np.asarray(m.tri_verts)]
     del m
     k = int(str(karat).rstrip("k")) if karat else None
-    rep, _ = C.analyse(tris, kind=kind, karat=k, max_points=max_points, solid=man)
+    rep, _ = C.analyse(tris, kind=kind, karat=k, max_points=max_points, solid=man, scale=1.0)
     del tris
     checks = {n: c.get("verdict") for n, c in (rep.get("checks") or {}).items()}
     return {"source": "engine/castability.py", "verdict": rep["verdict"], "passed": rep["verdict"] != "fail",
@@ -746,6 +743,7 @@ def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightes
     ch["passed"] = ch["passed"] and ch["specks_ok"]
     if not ch["passed"]:  # never deliver an unsafe lightening: fall back to the unchanged metal
         ch["fallback"] = "unchanged (a check failed)"
+        ch["would_save_pct"] = round(100 * (1 - out.volume() / vin), 1)
         out = f.man
     return LightenResult(strategy, karat, version, out, vin, out.volume(), params, ch)
 
@@ -794,6 +792,20 @@ def _cast_ok(f: Field, r: LightenResult) -> bool:
     return not v["regression"]
 
 
+def _why_not(r: LightenResult) -> str:
+    """Why a candidate is not the lighter version, with the numbers a builder needs to make one by hand."""
+    ch = r.checks
+    if ch["passed"]:
+        return f"{r.strategy} takes out {100 * r.saved_frac:.1f} %"
+    said = {"manifold": (not ch["manifold"], "the metal is no closed solid"),
+            "wall": (not ch["visible_unchanged"], f"{ch['min_wall_mm']} mm left under a visible face, "
+                                                  f"{min(r.params['wall'], r.params['rail']):g} needed"),
+            "bodies": (ch["bodies_out"] > ch["bodies_in"], f"it falls into {ch['bodies_out']} bodies, not {ch['bodies_in']}"),
+            "voids": (ch["sealed_voids"] > 0, f"{ch['sealed_voids']} sealed hollows"),
+            "specks": (not ch["specks_ok"], f"{r.params['specks_dropped_mm3']} mm3 comes off loose")}
+    return f"{r.strategy} would take out {ch['would_save_pct']} %, but " + ", ".join(t for bad, t in said.values() if bad)
+
+
 def _unchanged(f: Field, karat: str, version: str, note: str) -> LightenResult:
     return LightenResult("none", karat, version, f.man, f.man.volume(), f.man.volume(), {}, {"passed": True,
                          "note": note})
@@ -828,11 +840,13 @@ def versions(mesh, karat: str = "18k", category: str | None = None, piece_type: 
         rec = _unchanged(f, karat, "recommended", "recommended scoop failed castability: metal as built")
         rec.checks["rejected_castability"] = bad
         _cast_ok(f, rec)
-    cands = []
+    cands, refused = [], []
     for s in strategies or default_strategies(f, category, piece_type, openwork):
         r = lighten(f, s, karat, "lightest")
         if r.checks["passed"] and r.volume_mm3 < rec.volume_mm3:  # a dropped one frees its solid now, not at the end
             cands.append(r)                                       # (CB18: 4.2 M faces a candidate, #376)
+        else:
+            refused.append(_why_not(r))
         del r
     cands.sort(key=lambda r: r.volume_mm3)
     best, rejected = None, []
@@ -846,6 +860,7 @@ def versions(mesh, karat: str = "18k", category: str | None = None, piece_type: 
     if best is None:
         best = LightenResult(rec.strategy, karat, "lightest", rec.manifold, rec.volume_in_mm3, rec.volume_mm3,
                              rec.params, {**rec.checks, "note": "no lighter safe option than recommended"})
+    best.checks["refused"] = refused
     if rejected:
         best.checks["rejected_castability"] = rejected
     return {"recommended": rec, "lightest": best}

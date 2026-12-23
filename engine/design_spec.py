@@ -52,6 +52,9 @@ SHAPES = ("round", "princess", "cushion", "oval", "pear", "marquise", "emerald",
 ROLES = ("centre", "side", "accent", "halo", "melee", "station", "eye")
 ARRANGEMENTS = ("single", "row", "graduated_row", "cluster_hex", "cluster", "halo", "pave_field", "line",
                 "eternity", "scatter", "outline")
+# how a single fancy stone lies on the ring, seen from above: its long side (or a square's sides) along the finger
+# (north_south), across it (east_west), or a square turned 45 deg so its corners point along and across (kite)
+ORIENTATIONS = ("north_south", "east_west", "kite")
 # setting FAMILIES: the axis scored in calibration (PLAN Phase 2 exit "setting type >= 90%").
 # pave = bead / micro-prong / french pave of melee; prong = individual or shared claws on a stone;
 # bezel = a rim (incl. tube/collet); channel = rails; flush = gypsy / burnish; tension = held by the shank.
@@ -108,7 +111,10 @@ def vocabulary() -> dict[str, frozenset]:
 
 
 def piece_category(piece_type: str) -> str:
-    return piece_type.split(".", 1)[0]
+    """The category a type is ordered and built in. A brooch has none of its own: it goes as a pendant, as at the bench
+    (bench.reading.ORDER_FAMILIES); its type keeps saying that it takes a pin and a catch and no bail."""
+    family = piece_type.split(".", 1)[0]
+    return {"brooch": "pendant"}.get(family, family)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -152,6 +158,7 @@ class StoneGroup:
     per_row: int | None = None
     # the reader's confidence 0-1 in this group's role, count, shape and setting (#337); None = the overall one
     confidence: float | None = None
+    orientation: str | None = None  # ORIENTATIONS, for a single fancy stone; None = not read (the designer default)
 
 
 @dataclass
@@ -338,6 +345,7 @@ def validate(spec: DesignSpec) -> list[str]:
         check(g.shape, SHAPES, f"{w}.shape")
         check(g.arrangement, ARRANGEMENTS, f"{w}.arrangement")
         check(g.setting, SETTINGS, f"{w}.setting")
+        check(g.orientation, ORIENTATIONS, f"{w}.orientation")
         check(g.size_ref, SIZE_REFS, f"{w}.size_ref")
         if g.count < 1:
             e.append(f"{w}.count must be >= 1")
@@ -493,7 +501,8 @@ def json_schema() -> dict:
         "field_rel": {"anyOf": [{"type": "array", "items": {"type": "number"}}, {"type": "null"}]},
         "rows": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
         "per_row": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
-        "confidence": {"anyOf": [{"type": "number"}, {"type": "null"}]}})
+        "confidence": {"anyOf": [{"type": "number"}, {"type": "null"}]},
+        "orientation": enum(ORIENTATIONS, True)})
     return obj({
         "piece": obj({"category": enum(CATEGORIES), "type": enum(v["piece_type"]),
                       "subtypes": {"type": "array", "items": {"type": "string"}}}),

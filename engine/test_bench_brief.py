@@ -1,0 +1,282 @@
+"""The design brief (analysis/proof_plan/23, part A): the reading is checked, every line has its place, gaps are said,
+and a piece is checked against its own reading. Run: python test_bench_brief.py"""
+from __future__ import annotations
+
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).parent))
+from bench import brief, brief_page, finished, refs, vocabulary
+from bench.know import ROOT
+from bench.reading import (
+    Element,
+    Reading,
+    ReadingError,
+    differences,
+    load,
+    parse,
+)
+
+EXAMPLES = sorted((ROOT / 'agent/examples/readings').glob('*.yaml'))
+QUOTE = re.compile(r'^- \[(rule|recipe|research|lesson|tool)\] .+  \((?P<path>[^():]+):(?P<line>\d+)\)$')
+
+
+def reading_of(**changed) -> dict:
+    element = {'name': 'head.prong_4', 'count': 1, 'technique': 'plain', 'role': 'main', 'stones': 1}
+    return {'kind': 'ring.solitaire', 'worn': 'on a finger', 'metal': '18k yellow', 'size': 'US 7',
+            'elements': [element]} | changed
+
+
+def refused(data: dict) -> str:
+    try:
+        parse(data, 'r.yaml')
+    except ReadingError as e:
+        return str(e)
+    raise AssertionError(f'accepted: {data}')
+
+
+def test_every_pointer_of_the_map_leads_somewhere():
+    found: list[str] = []
+
+    def walk(node):
+        if isinstance(node, str) and node.split('?')[0].split('#')[0].endswith(('.md', '.py', '.yaml', '.csv')):
+            found.append(node)
+        elif isinstance(node, dict):
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+    book = brief.brief_map()
+    walk(book)
+    order = Reading('ring', 'w', '18k', 'US 7', ())
+    found = brief.filled(found, order)
+    assert len(found) > 150
+    broken = []
+    for ref in dict.fromkeys(found):
+        try:
+            refs.follow(ref)
+        except refs.BrokenRef as e:
+            broken.append(str(e))
+    assert not broken, '\n'.join(broken)
+    for entry in book['parts']:
+        for prefix in entry['match']:
+            assert any(brief.covers(prefix, i) for i in vocabulary.parts()), f'{prefix} matches no name'
+    for key in book['kinds']:
+        assert any(brief.covers(key, i) for i in [*vocabulary.kinds(), *vocabulary.families()]), f'kind {key}'
+
+
+def test_a_pointer_that_leads_nowhere_is_loud():
+    for ref in ('nowhere.md', 'agent/METHOD.md#No such heading', 'agent/METHOD.md#1. Look (before any geometry)?zebra',
+                'engine/bench/wires.py#no_function', 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.nothing'):
+        try:
+            refs.follow(ref)
+        except refs.BrokenRef:
+            continue
+        raise AssertionError(f'{ref} was followed')
+
+
+def test_a_name_outside_the_vocabulary_is_refused_with_the_nearest():
+    said = refused(reading_of(elements=[{'name': 'head.prong4', 'count': 1, 'technique': 'plain', 'role': 'main'}]))
+    assert 'element 1 (head.prong4)' in said and 'head.prong_4' in said, said
+    assert 'nearest' in refused(reading_of(kind='ring.solitare'))
+    assert 'nearest' in refused(reading_of(elements=[{'name': 'head.prong_4', 'count': 1, 'technique': 'plian',
+                                                      'role': 'main'}]))
+
+
+def test_the_reading_is_checked_field_by_field():
+    assert "missing ['size']" in refused({k: v for k, v in reading_of().items() if k != 'size'})
+    assert "unknown ['colour']" in refused(reading_of(colour='red'))
+    element = dict(reading_of()['elements'][0])
+    for changed, word in (({'count': 0}, 'count'), ({'count': True}, 'count'), ({'role': 'big'}, 'role'),
+                          ({'stones': -1}, 'stones'), ({'name': 'not in the vocabulary'}, 'words')):
+        assert word in refused(reading_of(elements=[element | changed])), changed
+    assert 'at least one element' in refused(reading_of(elements=[]))
+
+
+def test_no_key_of_the_map_is_written_twice():
+    """YAML keeps the last of two equal keys and says nothing: the first one's pointers would be gone."""
+    def keys(node, at=''):
+        if isinstance(node, yaml.MappingNode):
+            names = [k.value for k, _ in node.value]
+            assert len(names) == len(set(names)), f'{at}: {sorted(n for n in names if names.count(n) > 1)}'
+            for k, v in node.value:
+                keys(v, f'{at}/{k.value}')
+        elif isinstance(node, yaml.SequenceNode):
+            for i, v in enumerate(node.value):
+                keys(v, f'{at}[{i}]')
+    keys(yaml.compose((ROOT / 'agent/brief_map.yaml').read_text(encoding='utf-8')))
+
+
+def test_every_quoted_line_names_its_file_and_line():
+    text = brief.brief(load(ROOT / 'agent/examples/readings/ring_halo.yaml'))
+    quotes = [l for l in text.splitlines() if l.startswith('- [')]
+    assert len(quotes) > 40
+    for line in quotes:
+        m = QUOTE.match(line)
+        assert m, line
+        path = ROOT / m['path']
+        assert path.is_file() and int(m['line']) <= len(path.read_text(encoding='utf-8').splitlines()), line
+
+
+def test_the_ten_readings_give_briefs():
+    assert len(EXAMPLES) == 10
+    for path in EXAMPLES:
+        reading = load(path)
+        text = brief.brief(reading)
+        for part in ('## This kind', '## Elements', '## Finished pieces most like it', '## Questions', '## Gaps'):
+            assert part in text, f'{path.name}: no {part}'
+        for element in reading.elements:
+            assert element.said in text, f'{path.name}: {element.said}'
+        assert len(text) < brief_page.LIMIT, f'{path.name}: {len(text)} characters is more than a brief'
+
+
+def test_an_element_with_nothing_behind_it_is_a_gap():
+    data = reading_of(elements=[{'name': 'not in the vocabulary', 'words': 'silk cord', 'count': 1,
+                                 'technique': 'not in the vocabulary', 'role': 'minor'}])
+    gaps = brief.brief(parse(data, 'r.yaml')).split('## Gaps')[1]
+    assert 'silk cord' in gaps and 'no rule' in gaps and 'no tool' in gaps, gaps
+    gaps = brief.brief(parse(reading_of(kind='brooch'), 'r.yaml')).split('## Gaps')[1]
+    assert 'only its family' in gaps, gaps
+
+
+def test_the_questions_of_each_element_are_quoted_or_listed_as_open():
+    element = {'name': 'head.prong_4', 'count': 1, 'technique': 'plain', 'role': 'main'}
+    open_ = brief.brief(parse(reading_of(elements=[element]), 'r.yaml'))
+    assert 'reading: made_of, relief, lies not answered for element 1' in open_
+    answered = element | {'made_of': 'stone', 'relief': 0.5, 'lies': 'over the shank'}
+    text = brief.brief(parse(reading_of(elements=[answered]), 'r.yaml'))
+    assert 'Read on the photo: made of stone; relief 0.5 of its width; lies over the shank.' in text
+    assert 'not answered for element' not in text
+    for wrong in ({'made_of': 'pebble'}, {'relief': 'high'}, {'relief': -1}):
+        assert next(iter(wrong)) in refused(reading_of(elements=[element | wrong])), wrong
+
+
+def test_stones_and_machines_come_only_when_called_for():
+    plain = brief.brief(load(ROOT / 'agent/examples/readings/ring_plain.yaml'))
+    assert '## Stones' not in plain and '## Machines' not in plain
+    halo = brief.brief(load(ROOT / 'agent/examples/readings/ring_halo.yaml'))
+    assert '## Stones' in halo and '## Machines' in halo
+
+
+def test_a_piece_left_out_is_named_nowhere_and_its_tools_still_come():
+    """Done-when 2: the brief of a finished piece, without that piece, names the tools its build really used."""
+    generic = {'bench.camera', 'bench.piece', 'bench.look', 'bench.trace', 'bench.checklist', 'export', 'final_check'}
+    by_id = {p.id: p for p in finished.index()}
+    misses = []
+    for pid, (kind, elements), used in LEFT_OUT:
+        data = reading_of(kind=kind, elements=[{'name': n, 'count': 1, 'technique': t, 'role': 'main'} for n, t in elements])
+        text = brief.brief(parse(data, pid), without=(pid,))
+        assert pid not in text, f'{pid} is named in its own brief'
+        missing = [t for t in used if t not in generic and not _names_tool(text, t)]
+        if missing:
+            misses.append(f'{pid}: the brief misses {missing} (index says {by_id[pid].tools})')
+    assert not misses, '\n'.join(misses)
+
+
+def _names_tool(text: str, tool: str) -> bool:
+    """The tool as a module path (cad.chains, `bench.wires`, engine/cad/chains.py), not as a part of a longer word."""
+    path = tool.replace('.', '/') + '.py'
+    return path in text or bool(re.search(rf'(?<![\w.]){re.escape(tool)}(?![\w])', text))
+
+
+def test_every_bench_module_is_in_the_map_or_left_out_on_purpose():
+    """A new tool cannot be forgotten: name it in agent/brief_map.yaml, under an element or under left_out."""
+    book = brief.brief_map()
+    said = (ROOT / 'agent/brief_map.yaml').read_text(encoding='utf-8')
+    modules = {p.stem for p in (ROOT / 'engine/bench').glob('*.py') if not p.stem.startswith(('test_', '__'))}
+    forgotten = sorted(m for m in modules - set(book['left_out']) if f'engine/bench/{m}.py' not in said)
+    assert not forgotten, f'engine/bench modules no brief can name: {forgotten}'
+    assert set(book['left_out']) <= modules, 'left_out names a module that is gone'
+
+
+def test_numbers_are_the_orders_own():
+    refs_ = ['a.yaml#x.by_karat.{karat}', 'b.csv#{us}', 'c.md']
+    order = Reading('ring.band', 'w', '22k yellow', 'US 7.5', ())
+    assert brief.filled(refs_, order) == ['a.yaml#x.by_karat.22', 'b.csv#7.5', 'c.md']
+    assert brief.filled(refs_, Reading('ring.band', 'w', 'gold', 'not given', ())) == ['a.yaml#x.by_karat.18', 'c.md']
+
+
+def test_a_kind_without_its_own_row_is_a_gap_not_another_kinds_row():
+    text = brief.brief(load(ROOT / 'agent/examples/readings/ring_sculpted.yaml'))
+    assert 'no weight row is for this kind' in text and 'no shank row is for this kind' in text
+    assert 'Thin fashion rings' not in text
+
+
+def test_rivals_are_printed_with_the_one_that_rules():
+    text = brief.brief(load(ROOT / 'agent/examples/readings/earrings_pave_huggie.yaml'))
+    part = text[text.index('## Where two lines differ'):]
+    gap = part[part.index('gap between pavé stones'):].splitlines()
+    assert gap[1].strip().startswith('rules:') and 'engine_defaults.yaml' in gap[1], gap[1]
+    assert gap[2].strip().startswith('overruled:') and 'stones.md' in gap[2], gap[2]
+
+
+def test_a_hostile_reading_is_refused_and_not_crashed_on():
+    bomb = 'a: &a [x, x]\nb: *a\n'
+    for text in (bomb, 'kind: ' + '1:' * 200 + '1.0\n', 'kind: 0x' + 'f' * 5000, 'kind: !!bool maybe\n', 'kind: !!int ""\n', 'kind: ' + '[' * 5000, 'x' * 200_000):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'reading.yaml'
+            path.write_text(text, encoding='utf-8')
+            try:
+                load(path)
+            except ReadingError as e:
+                assert len(str(e)) < 600, len(str(e))
+            else:
+                raise AssertionError(f'{text[:20]!r} was read')
+    for field in ('worn', 'metal', 'size'):
+        try:
+            parse(reading_of(**{field: {'nested': ['list']}}), 'x')
+        except ReadingError:
+            continue
+        raise AssertionError(f'{field} took a structure')
+
+
+def test_every_brief_says_how_sure_its_sizes_are():
+    for path in sorted((ROOT / 'agent/examples/readings').glob('*.yaml')):
+        text = brief.brief(load(path))
+        assert 'Ask the customer' in text and 'Only ratios are sure' in text, path.name
+
+
+def test_a_size_outside_the_table_is_a_gap_and_an_exam_takes_no_lesson():
+    text = brief.brief(parse(reading_of(size='US 99'), 'x'))
+    assert 'ring size table has no row' in text
+    assert brief.filled(['b.csv#{us}'], Reading('ring', 'w', 'm', 'US 7.25', ())) == []
+    assert brief.filled(['b.csv#{us}'], Reading('ring', 'w', 'm', 'US 7.0', ())) == ['b.csv#7']
+    enamel = load(ROOT / 'agent/examples/readings/pendant_enamel.yaml')
+    assert '[lesson] (' in brief.brief(enamel) and '[lesson] (' not in brief.brief(enamel, without=('job-17',))
+
+
+def test_a_piece_is_held_to_its_reading():
+    reading = Reading('ring.solitaire', 'w', 'm', 's', (Element('head.prong_4', '', 1, 'plain', 'main', 1),))
+    assert differences(reading, 'ring', (('head.prong_4', 1),), 1) == []
+    wrong = differences(reading, 'pendant', (('head.prong_4', 2), ('bail.fixed', 1)), 0)
+    assert len(wrong) == 4 and any('bail.fixed' in w for w in wrong), wrong
+
+
+# (piece, (kind, [(element, technique)]), tools its build.py imports and calls). The elements are what a reader would
+# write from the photo (the piece's NOTES "counted on the photo"); the tools are read off its build.py.
+LEFT_OUT = [
+    ('rg230', ('ring', [('shank.plain', 'plain'), ('motif.scroll', 'filigree'), ('head.bezel', 'setting.bezel_tube')]),
+     ('bench.wires',)),
+    ('rg158', ('ring', [('shank.split', 'plain'), ('relief.figurative', 'sculpted'), ('head.prong_3', 'plain')]),
+     ('bench.wires', 'bench.plates')),
+    ('neck10010', ('pendant', [('motif.star_rosette', 'openwork.lattice'), ('head.bezel', 'setting.bezel_tube'),
+                               ('bail.jump_ring_fixed', 'plain'), ('chain.cable', 'plain')]),
+     ('bench.wires', 'bench.straps', 'cad.chains', 'cad.pendant_hang')),
+    ('N5', ('necklace', [('head.prong_4', 'plain'), ('chain.cable', 'plain')]), ('cad.heads', 'cad.chains', 'bench.claws')),
+    ('glbr0031', ('bracelet', [('head.prong_4', 'plain')]), ('cad.bracelets.seat', 'bench.claws')),
+    ('N7', ('bracelet.bangle.hinged', [('twisted_wire.rope', 'twisted_wire.rope'), ('head.prong_6', 'plain')]),
+     ('cad.bracelets.bangle_hinge', 'bench.claws')),
+    ('panther', ('ring', [('head.figurative', 'sculpted'), ('pave.bead_set', 'pave.bead_set')]),
+     ('bench.figure', 'bench.forms', 'bench.wires')),
+]
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print('ok', name)

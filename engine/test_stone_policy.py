@@ -66,6 +66,30 @@ def check_founder_verdicts():
     assert not r["cast_in_place"] and any("refused" in n for n in r["notes"])
 
 
+def check_heat_sensitive_colours():
+    """JUDGE-04: tsavorite and demantoid (green garnet) are never cast in place (CIP-075); red garnet may be."""
+    green = P.construction_rules("garnet", "round", 1.5, 18, "pave", stone_colour="green")
+    assert not green["cast_in_place"] and any("not heat safe" in n for n in green["notes"]), green["notes"]
+    assert P.construction_rules("garnet", "round", 1.5, 18, "pave", stone_colour="red")["cast_in_place"]
+    forced = P.construction_rules("garnet", "round", 1.5, 18, "pave", cast_in_place=True, stone_colour="green")
+    assert not forced["cast_in_place"] and any("refused" in n for n in forced["notes"])
+    for colour, cip in (("green", "none"), ("red", "all")):
+        opts = P.options_for({"category": "ring", "stones": [{"role": "melee", "size_mm": 1.5, "setting": "pave",
+                                                               "colour": colour}]})
+        assert next(o for o in opts if o["stone_type"] == "garnet")["cast_in_place"] == cip, colour
+
+
+def check_flask_temperatures():
+    """KNOWDATA-11: the flask follows the alloy's colour and the heaviest section, as the knowledge rows say."""
+    want = {(18, "yellow", 0.4): (593, 704), (18, "yellow", 1.0): (600, 650), (18, "yellow", 2.0): (427, 538),
+            (18, "white", 0.4): (660, 720), (18, "white", 1.0): (580, 650), (18, "white", 2.0): (460, 600),
+            (14, "white", 2.0): (510, 538), (18, "rose", 2.0): (480, 510), (14, "rose", 1.0): (480, 510)}
+    for (karat, colour, section), flask in want.items():
+        r = P.construction_rules("emerald", "round", 3.0, karat, gold_colour=colour, section_mm=section)["casting"]
+        assert r["flask_c"] == flask, (karat, colour, section, r["flask_c"])
+        assert set(r["src"]) <= all_rule_ids()
+
+
 def check_construction_changes():
     cz = P.construction_rules("cz", "round", 1.5, 18, "prong")
     em = P.construction_rules("emerald", "round", 6.0, 18, "prong")
@@ -220,6 +244,8 @@ def check_seats_modes():
 def main():
     n = check_knowledge_table()
     check_founder_verdicts()
+    check_heat_sensitive_colours()
+    check_flask_temperatures()
     check_construction_changes()
     check_karat()
     check_options()

@@ -39,7 +39,6 @@ All dimensions are mm. Numbers name their source; ENGINEERING marks our own, der
 """
 from __future__ import annotations
 
-import csv
 import math
 import sys
 from dataclasses import dataclass, field
@@ -54,6 +53,7 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 import export
+import recommend
 import seats
 import stone_policy
 
@@ -116,37 +116,18 @@ ONYX = {"name": "Onyx (black chalcedony)", "sg": 2.6, "cip": "no",
         "why": "dyed black chalcedony: the dye does not survive the flask (ENGINEERING); set after casting"}
 
 
-@cache
-def calibrated_sizes() -> dict:
-    """{shape: [(L, W), ...]} from gems_settings/calibrated_sizes.csv (rows calibrated_size_length,
-    condition 'shape=X; W=Y'); round from seats' melee/centre tables."""
-    out: dict[str, set] = {}
-    with open(KB / "gems_settings" / "calibrated_sizes.csv", newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if r["parameter"] != "calibrated_size_length" or "shape=" not in r["condition"]:
-                continue
-            kv = dict(p.strip().split("=", 1) for p in r["condition"].split(";") if "=" in p)
-            shape, L = kv.get("shape", ""), float(r["value"])
-            try:
-                W = float(kv["W"].split()[0]) if "W" in kv else L
-            except ValueError:
-                continue
-            out.setdefault(shape, set()).add((L, W))
-    res = {k: sorted(v) for k, v in out.items() if k}
-    res["round"] = sorted({(d, d) for d in seats.MELEE_MM} | set(res.get("round", [])))
-    return res
-
-
 def snap_size(shape: str, L: float, W: float) -> tuple[float, float]:
-    """Nearest calibrated size of the shape (cabochons: round or oval); a stone smaller than 0.75 × the smallest
-    calibrated size keeps its measured size to 0.1 mm (custom cut)."""
+    """Nearest calibrated size of the shape (recommend's table; cabochons: round or oval; a shape without sizes of its
+    own: oval); a stone the table does not reach keeps its measured size to 0.1 mm (custom cut)."""
     key = {"cabochon": "oval", "cabochon_round": "round"}.get(shape, shape)
-    table = calibrated_sizes().get(key) or calibrated_sizes()["oval"]
-    if key == "round" and shape != "cabochon_round":  # faceted round: melee table / 0.05 mm (seats)
+    if shape == "round":  # faceted round: melee table / 0.05 mm (seats)
         d = seats.snap_stone((L + W) / 2)
         return d, d
+    table = [(d, d) for d in seats.MELEE_MM] if key == "round" else []
+    table += [(le, w) for le, w, _ in recommend.calibrated_table().get(key, recommend.calibrated_table()["oval"])]
     arr = np.array(table, float)
-    if L < 0.75 * arr[:, 0].min():  # below every calibrated size: a custom-cut stone (figurative eyes often are)
+    lo, hi = recommend.SNAP_REACH
+    if not lo * arr[:, 1].min() <= W <= hi * arr[:, 1].max():  # figurative eyes are often custom cut
         return round(max(L, 0.8), 1), round(max(W, 0.6), 1)
     i = int(np.argmin(np.hypot(np.log(arr[:, 0] / L), np.log(arr[:, 1] / W))))
     return float(arr[i, 0]), float(arr[i, 1])
@@ -1159,7 +1140,7 @@ def stone_setting(st: StonePlan, karat: int = 18) -> tuple[seats.Setting, export
         s = seats.prong_head(L, frame, **kw)
         s.cutters.insert(0, _place(_prism(_cs(outline, hold.get("prong_d", 0.6) + 0.3), 0.0, clear), st.centre, x, y, n))
         seat_frame = s.meta["seat_frame"]
-        girdle = seat_frame[:3, 3] + seat_frame[:3, 2] * seats.girdle_height(L, "seat")
+        girdle = seat_frame[:3, 3] + seat_frame[:3, 2] * seats.girdle_level("round", L)
         gem = export.Stone("round", (L,), tuple(girdle), tuple(n), "prong", tuple(x), **_gem_kw(rules))
         meta.update(seat_z=float(seat_frame[:3, 3] @ n - st.centre @ n), prong_d=s.meta["prong_d"])
         return s, gem, meta

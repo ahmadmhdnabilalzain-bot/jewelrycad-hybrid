@@ -1,5 +1,8 @@
 # Factory field reports → rule candidates + regression cases (PLAN Phase 6.3, issue #133)
 
+> 2026-12-22: feeder counts and the limit 21.85 below predate the re-baseline. The limit is `castability.MAX_FEEDERS` (16) and
+> dragon measures 13 (`engine/castability_proven.json`), so a piece called near the limit here is over it.
+
 There is no test factory (ledger #30). The only feedback from real casting is a customer's factory reporting a
 problem on a delivered order. This loop turns each report into:
 - a re-check of the delivered file;
@@ -15,12 +18,16 @@ problem on a delivered order. This loop turns each report into:
    - the part (optional): prong, shank, filigree, wall, head, stone…;
    - up to 4 photos and free text.
 
-   The API route opens an issue labelled `field-report`. The body carries one ```json block with the job id, the
-   category, signed photo links and no customer PII beyond the order id.
-2. **Re-check.** `.github/workflows/field-report.yml` runs on Ubicloud, on the label or on dispatch, and calls
-   `engine/field_report.py`:
-   - It fetches the delivered STL and its `job_report.json` from the job's release `job-<job_id>`.
+   The report, its photos and the delivered files stay in the app's private storage. The public issue labelled
+   `field-report` carries one ```json block with an opaque `report_id` and nothing else.
+2. **Re-check.** `.github/workflows/field-report.yml` runs on GitHub Actions. Nothing starts it by itself (ledger
+   #63): dispatch it with the number of every open `field-report` issue. It calls
+   `engine/field_report.py recheck`:
+   - It reads the report, the delivered STL and its `job_report.json` from `GET /api/engine/reports/<id>` with the
+     engine's secret, and refuses a file whose sha256 is not the delivered one.
    - It re-runs `castability.analyse` on it, then `verify` (castability, ring_id, watertight) on that same report.
+   - It stores the answer with the order (`POST` to the same address); the same `GET` then carries it as `result`.
+   - Nothing of the order reaches the log, an artifact, a release or the issue: this repository is public.
 3. **Category → checks → feature** (`CATEGORIES`):
 
    | Category | Checks that should catch it | Feature measured at the reported spot |
@@ -28,7 +35,7 @@ problem on a delivered order. This loop turns each report into:
    | porosity | flow, thickness | `flow.starved_mass`: modulus of a thick mass ÷ modulus of the neck feeding it (the neck freezes first, the mass shrinks without feed metal) |
    | incomplete fill | thickness, flow, print | `thickness.thin`: the thinnest wire/plate patch |
    | broken prong, stone loose | thickness, clearance | `thickness.prong`: the thinnest claw/bead |
-   | size wrong | ring_id | the delivered ID against the ordered one (±0.05 gate) |
+   | size wrong | ring_id | the delivered ID against the ordered one (±0.05 gate); a piece whose size nobody measured is answered "not measured", never "in tolerance" |
    | surface defect, print failed | print (flow) | `print.min_feature` |
    | other | thickness, flow, print, clearance | none (per-check levels only) |
 
@@ -50,8 +57,9 @@ problem on a delivered order. This loop turns each report into:
      can only add files to the FAIL list.
    - **A candidate with even one failing proven file is rejected.** One with 0 may be applied, in a separate PR
      that carries the guard output. Nothing in this loop changes `castability.THRESHOLDS`.
-6. **Regression case** (`regression-suite`, kind `field_report`). The delivered STL plus the level the engine
-   must reach at that spot:
+6. **Regression case** (`regression-suite`, kind `field_report`), only for a piece built in code: the suite is a public
+   release, so a customer's file never goes there. The PR that applies a candidate carries a synthetic piece with the
+   same defect. The case holds the STL plus the level the engine must reach at that spot:
    - **FAIL** when the candidate passed the guard (applying it makes the file fail);
    - else at least **WARN**;
    - for size, the gate's own outcome: an in-tolerance file must stay in tolerance, an off file must fail.
@@ -92,7 +100,9 @@ What the three runs show:
    guards the measurement itself, so a later engine that delivers the same file off-size fails the suite.
 
 `engine/test_field_report.py` checks the same paths on synth data:
-- the issue parser rejects bad blocks and ids;
+- the issue parser takes an id and nothing else;
+- a report end to end against a stand-in for the shop: read with the secret, answered, nothing in the log, and a file
+  that is not the delivered one refused;
 - the guard on known values: a 0.60 prong floor fails GLBR-0020, a 10-feeder limit fails `dragon` (19), and a
   starved-mass ratio of 8.0 passes;
 - the planted Ø0.38 claw is found, gets the 0.40 candidate at 0 / 47, and its case re-runs `still_failing`
@@ -107,10 +117,8 @@ What the three runs show:
   `ReportProblem`).
 - **The API route** is `POST /api/jobs/[id]/report` (`web/lib/reports.ts`). It:
   - validates the category, karat, part, ≤ 4 photos (≤ 8 MB, JPG/PNG/WebP) and ≤ 5 reports per order;
-  - stores the report and photos with the order;
-  - opens the `field-report` issue. The token needs **Issues: write** (`web/ENV.md`); mock mode records `"mock"`.
-- **What the issue carries.** The photo links are signed for 14 days. Emails and phone numbers are cut from the
-  free text. The browser never sees the issue number or the photo paths.
+  - stores the report and photos with the order, emails and phone numbers cut from the free text;
+  - raises the `casting_report` alert (`web/lib/alerts.ts`): a webhook and the `field-report` issue, with the id only.
 - **Playwright** (mock mode, `tests/api.spec.ts`, `tests/flow.spec.ts`):
   - 409 before payment;
   - 400 on a bad category, karat or part;
@@ -119,7 +127,4 @@ What the three runs show:
 
 ## Open
 
-- `job_report.json` is now published to the job release with the renders and deliverables
-  (`engine/contract.py build_result`, never offered as a download). Jobs delivered before that have no report
-  there; for them the re-check uses the order data the issue carries: the target ID and the piece type.
 - The prong candidate (0.33 → 0.40, 0 / 47) is evidence for a separate floor PR once a real report confirms it.

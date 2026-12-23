@@ -1,6 +1,6 @@
 # JewelryCAD Hybrid: an AI jewelry designer
 
-> **▶ RESUMED 2026-10-27** (ledger #63), after a hold from 2026-10-26 ([CHECKPOINT.md](CHECKPOINT.md)). GitHub Actions now run only when Claude dispatches them by hand.
+> **▶ Start with [HANDOVER.md](HANDOVER.md)**: the state now, the founder's rules, what is next. The whole conversation: [handover/CHAT.md](handover/CHAT.md).
 
 **One photo of any jewelry + the main size → design variations → photoreal renders → after approval, a
 factory-ready metal STL + 3DM file and a spec sheet.** For anyone: factories, wholesalers, or a private buyer
@@ -28,7 +28,7 @@ live here. Nothing important exists only on someone's laptop.
 | Phase 3c: concept-preserving variations (plan, concept images, pass rate, image grids) | [`analysis/VARIATIONS_RESULTS.md`](analysis/VARIATIONS_RESULTS.md), code `engine/variations.py` |
 | Self-verification: every job checks itself, retries, then escalates internally (never a customer failure); the regression suite | [`analysis/SELF_VERIFICATION.md`](analysis/SELF_VERIFICATION.md), [`analysis/REGRESSION_SUITE.md`](analysis/REGRESSION_SUITE.md) |
 | **What the engine can and cannot build, per building block** (ledger #49) | [`analysis/COVERAGE.md`](analysis/COVERAGE.md), blocks in [`knowledge/coverage/building_blocks.yaml`](knowledge/coverage/building_blocks.yaml) |
-| Free synthetic tests: hundreds of known-answer pieces, per-block accuracy | [`analysis/SYNTH_RESULTS.md`](analysis/SYNTH_RESULTS.md), code `engine/synth.py`, workflow `synth` |
+| Free synthetic tests: hundreds of known-answer pieces, per-block accuracy | [`analysis/SYNTH_RESULTS.md`](analysis/SYNTH_RESULTS.md), code `engine/synth.py` |
 | The fixed hard benchmark and its one-time Tripo budget; the Tripo cache | [`analysis/BENCHMARK_POLICY.md`](analysis/BENCHMARK_POLICY.md), `engine/tripo_cache.py` (release `tripo-cache`) |
 | The web app (Phase 5): run, deploy, secrets, engine contract | [`web/README.md`](web/README.md), [`web/ENV.md`](web/ENV.md), [`web/ENGINE_CONTRACT.md`](web/ENGINE_CONTRACT.md) |
 | **The LAUNCH GATE** (ledger #50, #54): zero failures on the stratified hard benchmark + a fresh set, and part C: at least as good as the designer at high-jewelry house level (blind A/B); current numbers | [`analysis/LAUNCH_GATE.md`](analysis/LAUNCH_GATE.md), [`analysis/launch_gate/RESULTS.md`](analysis/launch_gate/RESULTS.md), [`analysis/launch_gate/PART_C.md`](analysis/launch_gate/PART_C.md), workflow `launch-gate` |
@@ -154,7 +154,7 @@ live here. Nothing important exists only on someone's laptop.
   (#194).
 - ✅ **Generalisation without Tripo spend** (ledger #49, merged in #61):
   - 36 building blocks (`knowledge/coverage/building_blocks.yaml`).
-  - 320 free synthetic cases covering all 140 block pairs (`engine/synth.py`, workflow `synth`). Results:
+  - 320 free synthetic cases covering all 140 block pairs (`engine/synth.py`). Results:
     build 286/320, recommend 293/293, repair 320/320, castability 319/320 with 0 planted defects missed,
     judge 259/320 (`analysis/SYNTH_RESULTS.md`, `analysis/COVERAGE.md`).
   - Tripo cache: 15 paid outputs backfilled (`engine/tripo_cache.py`, release `tripo-cache`).
@@ -182,7 +182,7 @@ live here. Nothing important exists only on someone's laptop.
   word). Stark: P 0.869 / R 0.796 (Dice 0.831 / 0.779), WINTER / FELL read back. CB13: SECRET 1.16 / DOORS 1.10 inside
   their ribbons (Dice ran SECRET into the crowns), worst glyph IoU 0.809 (Dice 0.675), castability unchanged. #76 done.
 - ✅ **Phase 3b renders** (#79, `analysis/RENDER_RESULTS.md`): `engine/render.py` + `render/scene.py`, Blender
-  Cycles on Ubicloud, rendered from the same mesh that goes into the STL and scored by the render-quality gate.
+  Cycles on GitHub Actions, rendered from the same mesh that goes into the STL and scored by the render-quality gate.
   6/11 designer designs pass at catalogue quality, 48/83 views; release `renders-examples-v1`.
   Calibrated render judge (#63, `engine/render_judge.py`, `analysis/RENDER_JUDGE_CALIBRATION.md`): 18/18 designer
   renders CATALOGUE, 0/36 degraded copies CATALOGUE. **The Phase 3b exit is met** (#166, #162): **5/5** complex gold
@@ -430,10 +430,9 @@ live here. Nothing important exists only on someone's laptop.
     section from the mesh's own bore (`shank.nominal_scale_id`), not from the order, so the band is thinned and the
     shoulders are no longer compressed as band; `resize_shank` keeps the rigid head. New `engine/test_fit_section.py`:
     a synthetic split shank at US 5/9/12 keeps the recommended gauge (main had kt 1.0 at US 9).
-  - **CI moved from Ubicloud to Namespace + a cost guard** (#272, ledger #56): Ubicloud suspended the account, so every
-    workflow now runs on `namespace-profile-jc-2/4/8/16`. The smallest runner that works is used; a full launch-gate run
-    at most once per 20 h; gate jobs time out at 150 min; render/export run only via request files; never 32 vCPU.
-    `self-checks` and `web` are green on jc-4, and the mechanical coordinator runs again.
+  - **All workflows run on GitHub's own runners** (ledger #68): `ubuntu-latest`, 4 vCPU / 16 GB while the repo is
+    public, 6 h per job, 20 jobs at once. Heavy steps run under a 13 GB memory cap, so a runaway step fails its attempt
+    and not the runner.
   - **Bypass / toi-et-moi rings with jaw heads rebuilt as clean CAD** (#258, #245): escalation region `bypass`
     builds the ring from primitives at the exact ID (court wire at the karat floor, jaw heads with a girdle
     groove, a light hole, the culet 0.45 over the bore), instead of Tripo's melted jaws and broken shank. N4's
@@ -473,16 +472,16 @@ live here. Nothing important exists only on someone's laptop.
 | What | Where |
 |---|---|
 | Code: Phase 0 Tripo client, scorer, measuring tool, self-checks | `tools/` |
-| Workflows (on Namespace runners since #272; Ubicloud before) | `.github/workflows/phase0.yml`: stages `probe` / `generate` / `score`; `.github/workflows/bench.yml`: the complex benchmark, stages `fetch` / `probe` / `generate` / `evaluate` |
+| Workflows (GitHub's own `ubuntu-latest` runners only, ledger #68) | started by hand only (ledger #63). `ci`: every test, the required check `self-checks`; `launch-gate`: the launch decision; `engine`: customer jobs (web contract); `regression`: the hard jobs of the regression suite; `field-report`: one casting report; `tripo`: the only one that spends Tripo credits outside customer jobs; `render`: catalogue renders; `judge`: the independent photo-vs-CAD judge. About 30 older experiment workflows (phase0, bench, synth, job, …) were removed on 2026-12-22: result pages in `analysis/` that name them are records, their code is in the git history |
 | Complex benchmark: 20 photos at mermaid level or harder + manifest, Tripo GLBs, evaluation | release **`bench-complex-v1`** (internal evaluation only; do not redistribute the photos) |
 | Training data: designer STLs + photo/STL originals | release **`training-data-v1`** |
-| Blind holdout: 7 photos + sealed targets | release **`blind-holdout-v1`** (targets are downloaded only by the `score` stage, after all 7 are generated) |
+| Blind holdout: 7 photos + sealed targets | release **`blind-holdout-v1`**. H1–H7 are spent: no longer blind (`analysis/BLIND_HOLDOUT.md`) |
 | Phase 0 outputs: Tripo GLBs, task logs, scores, overlays | release **`phase0-tripo`** |
 | Photoreal renders (Blender Cycles via the `bpy` wheel): code, results, examples; karat-gold gate on complex designs (9/9) | `engine/render.py`, `render/`, `analysis/RENDER_RESULTS.md`, `analysis/render/gold_gate.py`, workflow `render.yml`, releases **`renders-examples-v1`**, **`renders-gold-v1`** |
 | Every paid Tripo output, content-addressed (sha256 of photo + model + settings): never paid twice | release **`tripo-cache`** (`engine/tripo_cache.py`) |
 | Secrets | GitHub repo secrets: `TRIPO_API_KEY` |
 
-Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Locally: `uv sync`, then
+Locally: `uv sync`, then
 `uv run python tools/<script>.py`. Python 3.13 is pinned, because manifold3d has no wheel for 3.15.
 
 ## Founder decisions (log)
@@ -495,7 +494,7 @@ Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Local
 | 2026-10-20 | **Users are anyone.** Outputs are a **metal STL + 3DM**, plus **variations** and **photoreal renders with approval** before production files |
 | 2026-10-20 | **The training STLs are valid, production-proven designer work.** Their minimum gauges are the engine's floors, not stricter numbers of our own |
 | 2026-10-20 | **Branded designs:** the engine never refuses. A flag plus a logged user acknowledgment, and legal docs; deferred until the engine works |
-| 2026-10-20 | **GitHub is the source of truth;** CI runs on **Ubicloud**; nothing stays on the laptop |
+| 2026-10-20 | **GitHub is the source of truth;** CI runs on GitHub Actions; nothing stays on the laptop |
 | 2026-10-20 | **AI models:** Claude through the Anthropic API reads the photo; Tripo makes the 3D and (via its image-to-image models) the variation concept images. No OpenRouter for now (only later, for model fallback). All geometry is deterministic code. Keys are GitHub secrets |
 | 2026-10-20 | **Expert knowledge to the level of a 20-year designer:** researched per domain (gems and settings, sizing and findings, metals and casting, design vocabulary, CAD workflow) into `knowledge/expert/`. Every rule has numbers and a cited source, and is checked against the designers' STLs, which win conflicts |
 | 2026-10-20 | **Work runs as parallel cloud agents** (one branch and PR each). Live progress: the pinned **📊 Live project status** issue |
@@ -503,12 +502,11 @@ Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Local
 | 2026-10-20 | **No human judges.** Same-design, render-quality and castability verdicts come from automated judges, calibrated on the training pairs where the answer is known |
 | 2026-10-20 | **AI during development runs on Claude sessions (founder's Max plan), not the API.** Their judgments and readings are recorded as data and replayed by the engine (`RecordedVisionProvider`). The Anthropic API (`AnthropicVisionProvider`) is switched on only at launch (Phase 5) |
 | 2026-10-20 | **Tripo input is preprocessed** (`engine/preprocess.py`: floor/background cut, crop, square, transparent) and sent with `enable_image_autofix`. The floor sheets disappeared; mean ring chamfer 0.60 → 0.39 mm; judge 4/4 rings MATCH (`analysis/PHASE0B_RESULTS.md`) |
-| 2026-10-21 | **CI runs on Namespace, not Ubicloud** (ledger #56, #272), with a cost guard: the smallest runner that works, a full launch gate at most once per 20 h, render/export only via request files |
 
 ## Ground rules for contributors
 
-- **Blind protocol:** never open `blind-holdout-v1/holdout_targets.zip` except through the `score` stage.
-  New test designs go into the holdout **before** anyone looks at their STLs.
-- **Agents: keep your PR as a draft while working; mark it ready (`gh pr ready`) only when its done-criteria are met.** The coordinator (every 15 min) merges ready PRs whose `self-checks` pass.
-- Every module ships with one runnable self-check (`tools/test_*.py`); CI runs them before every stage.
+- **Blind protocol:** `analysis/BLIND_HOLDOUT.md`. Nothing measured from a sealed designer file enters this repo, and
+  `blind-holdout-v1/holdout_targets.zip` is opened only by the launch gate's `c_score` job.
+- **Agents: keep your PR as a draft while working; mark it ready (`gh pr ready`) only when its done-criteria are met.** A person merges it when `self-checks` is green; nothing merges by itself.
+- Every module ships with one runnable self-check (`tools/test_*.py`); the workflow `ci` finds and runs all of them (`tools/ci_shards.py`).
 - Accept work only by measured numbers on real files, not by reports or receipts.

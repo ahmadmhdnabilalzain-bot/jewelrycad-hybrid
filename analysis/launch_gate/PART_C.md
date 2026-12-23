@@ -8,8 +8,8 @@ The rule is in [`../LAUNCH_GATE.md`](../LAUNCH_GATE.md) §5, the code in `tools/
 `engine/finish_metrics.py`. Nothing is excluded: a pair that cannot run counts as a failure.
 
 Run 2, 2026-10-21, engine `4f39f43`, workflow `launch-gate` (part C) run
-[39530929612](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39530929612) on Ubicloud
-standard-16 runners. Cached meshes only: **0 Tripo calls, 0 credits**. Raw results are on the release `launch-gate`
+[39530929612](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39530929612) on GitHub Actions
+16 vCPU / 64 GB runners. Cached meshes only: **0 Tripo calls, 0 credits**. Raw results are on the release `launch-gate`
 (`c-result-39530929612-<id>.json`, and `c-39530929612-<id>.zip` with the engine STL/3DM, both pieces' renders and the
 sheets). A copy of the results and the report is in [`part_c/run_39530929612/`](part_c/run_39530929612/).
 

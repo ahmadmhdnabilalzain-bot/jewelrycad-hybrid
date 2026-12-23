@@ -1,0 +1,41 @@
+"""python -m jeweller --photo ring.png --kind ring --diameter 17.35 --out jobs/a1        (from engine/)
+
+Exit 0 when a piece was handed over, 3 when a customer must send something else, 1 when it was not finished (standard_only: one of the two weights is).
+"""
+import argparse
+import json
+import sys
+
+import stone_policy
+
+from .loop import Job, Limits, new_job
+from .model import Model
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog='jeweller', description=__doc__)
+    ap.add_argument('--photo', required=True)
+    ap.add_argument('--out', required=True, help='the job folder; the same folder again goes on where it stopped')
+    ap.add_argument('--kind', required=True, choices=('ring', 'bracelet', 'pendant', 'necklace', 'earrings'))
+    ap.add_argument('--karat', default='18k')
+    ap.add_argument('--colour', default='yellow', choices=('yellow', 'white', 'rose'))
+    ap.add_argument('--diameter', type=float, help="a ring's inside diameter or a bangle's inside width, mm")
+    ap.add_argument('--length', type=float, help='of a bracelet or necklace, mm')
+    ap.add_argument('--bangle', action='store_true')
+    ap.add_argument('--stone', default='cz', choices=sorted(stone_policy.STONE_TYPES))
+    ap.add_argument('--wish', default='', help="the customer's own words")
+    ap.add_argument('--minutes', type=float, default=Limits.minutes)
+    ap.add_argument('--dollars', type=float, default=Limits.dollars)
+    a = ap.parse_args(argv)
+    if a.kind == 'ring' and not a.diameter:
+        ap.error('a ring needs --diameter')
+    order = {'kind': a.kind, 'karat': a.karat, 'colour': a.colour, 'inner_diameter_mm': a.diameter, 'length_mm': a.length,
+             'bangle': a.bangle, 'stone': a.stone, 'wish': a.wish}
+    new_job(a.out, a.photo, order)
+    result = Job(a.out, order, Model(), Limits(minutes=a.minutes, dollars=a.dollars)).run()
+    print(json.dumps(result, indent=1))
+    return {'delivered': 0, 'not_finished': 1, 'standard_only': 1}.get(result['status'], 3)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

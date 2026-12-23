@@ -83,5 +83,5 @@ at 100%, the per-axis comparison of launch-gate part C, and the founder's eye.
 
 ## Rules
 
-FOUNDER_INSTRUCTIONS.md applies in full. The cost guard (ledger #56): smallest Namespace profile that works, subset
+FOUNDER_INSTRUCTIONS.md applies in full. The cost guard (ledger #56): standard GitHub runners only, subset
 runs, no full-gate reruns. Tripo: cached meshes only (0 credits) unless a brief says otherwise.

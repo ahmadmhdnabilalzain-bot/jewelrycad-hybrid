@@ -34,6 +34,7 @@ from __future__ import annotations
 import math
 import os
 
+import fast_simplification
 import manifold3d as m3d
 import numpy as np
 import trimesh
@@ -149,6 +150,14 @@ def _wls(A, Mon, z, w, rcond, cond_max: float = 1e8):
     return coef
 
 
+def sample_host(mesh: trimesh.Trimesh, spacing: float, seed: int = 0):
+    """(points, normals, face indices, KD-tree) of a host sampled about `spacing` apart."""
+    n = int(min(4_000_000, max(20_000, mesh.area / spacing ** 2)))
+    pts, fid = trimesh.sample.sample_surface(mesh, n, seed=seed)
+    pts = np.asarray(pts)
+    return pts, np.asarray(mesh.face_normals[fid]), fid, cKDTree(pts)
+
+
 class SurfaceRegion:
     """Dense samples of a host mesh, a region on it, and a smooth reference surface S over that region.
 
@@ -157,14 +166,14 @@ class SurfaceRegion:
     0.4–0.7, beads 0.4–0.65, melted stones ≈ D).
     outward: optional f(points) -> rough outward unit vectors (or one vector). Samples facing away
     are left out, so a positional region never takes the inner face of a thin skin (0.6 under the
-    top of a hollow tile)."""
+    top of a hollow tile).
+    samples: `sample_host(mesh, …)`, to share one sampling between the regions of a mesh."""
 
     def __init__(self, mesh: trimesh.Trimesh, region, spacing: float = 0.08, smooth: float = 1.0,
-                 seed: int = 0, outward=None):
+                 seed: int = 0, outward=None, samples=None):
         self.mesh, self.smooth = mesh, float(smooth)
-        n = int(min(4_000_000, max(20_000, mesh.area / spacing ** 2)))
-        pts, fid = trimesh.sample.sample_surface(mesh, n, seed=seed)
-        self.pts, self.nrm = np.asarray(pts), np.asarray(mesh.face_normals[fid])
+        self.pts, self.nrm, fid, self.all_tree = samples or sample_host(mesh, spacing, seed)
+        self.packs, self.shells = {}, {}  # results that repeat when a field is paved again (surface_pave, region_shell)
         if callable(region):
             self.predicate, self.mask = region, None
             self.lab = np.asarray(region(self.pts), bool)
@@ -179,7 +188,6 @@ class SurfaceRegion:
             self.lab &= np.einsum("ij,ij->i", self.nrm, o) > 0.0
         if self.lab.sum() < 50:
             raise ValueError("region is empty or too small to sample")
-        self.all_tree = cKDTree(self.pts)
         self.rpts, self.rnrm = self.pts[self.lab], self.nrm[self.lab]
         self.tree = cKDTree(self.rpts)
         self.area = mesh.area * self.lab.mean()
@@ -540,6 +548,21 @@ def _fill_small_loops(region, P, Nn, F, max_hole: float):
     return np.concatenate(newP), np.concatenate(newN), np.concatenate(newF)
 
 
+PATCH_EDGE = 0.11  # mm: a patch denser than this is thinned before its vertices are projected onto S. S is a fit over a
+#                    ≥ 0.8 mm ball, so a 0.11 mm triangle sags 0.11² / 8R = 1.5 µm from it at R 1
+
+
+def _thin_patch(V, F):
+    """The patch at about PATCH_EDGE, its border kept; as it is when it is not at least twice as dense."""
+    area = trimesh.triangles.area(V[F]).sum()
+    target = int(area / (math.sqrt(3) / 4 * PATCH_EDGE ** 2))
+    if len(F) < 2 * max(target, 200):
+        return V, F
+    v, f = fast_simplification.simplify(V.astype(np.float32), F.astype(np.int64), target_count=target,
+                                        preserve_border=True)
+    return np.asarray(v, float), np.asarray(f, np.int64)
+
+
 def _shell_patch(region: SurfaceRegion, faces=None, max_hole: float = 20.0):
     """The region's faces projected onto S: (points, normals, local faces), or None, with holes
     under `max_hole` perimeter closed (_fill_small_loops). Cached on the region, since the skin and
@@ -556,7 +579,7 @@ def _shell_patch(region: SurfaceRegion, faces=None, max_hole: float = 20.0):
     F = m.faces[faces]
     used, Fl = np.unique(F, return_inverse=True)
     Fl = Fl.reshape(-1, 3)
-    V = m.vertices[used].astype(float)
+    V, Fl = _thin_patch(m.vertices[used].astype(float), Fl)
     vn = trimesh.Trimesh(V, Fl, process=False).vertex_normals
     P, Nn, ok = region.project_many(V, vn)  # region.project on every vertex, batched (#361)
     Nn = np.where(ok[:, None], Nn, vn)
@@ -567,7 +590,7 @@ def _shell_patch(region: SurfaceRegion, faces=None, max_hole: float = 20.0):
     tn = np.cross(P[Fl[:, 1]] - P[Fl[:, 0]], P[Fl[:, 2]] - P[Fl[:, 0]])
     tl = np.linalg.norm(tn, axis=1)
     along = np.einsum("ij,ij->i", tn, fsn) > 0.5 * np.maximum(tl, 1e-12)
-    F = F[along & ok[Fl].all(1)]
+    F = Fl[along & ok[Fl].all(1)]
     e = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
     _, inv, cnt = np.unique(e, axis=0, return_inverse=True, return_counts=True)
     bad = (cnt[inv.ravel()] > 2).reshape(3, -1).any(0)
@@ -576,8 +599,7 @@ def _shell_patch(region: SurfaceRegion, faces=None, max_hole: float = 20.0):
         return None
     keep_v, Fl = np.unique(F, return_inverse=True)
     Fl = Fl.reshape(-1, 3)
-    pos = np.searchsorted(used, keep_v)
-    P, Nn, V = P[pos], Nn[pos], V[pos]
+    P, Nn, V = P[keep_v], Nn[keep_v], V[keep_v]
     n0 = len(P)
     P, Nn, Fl = _fill_small_loops(region, P, Nn, Fl, max_hole)
     V = np.concatenate([V, P[n0:]])  # a closed hole's centre has no original point: S itself
@@ -595,7 +617,17 @@ def region_shell(region: SurfaceRegion, z0: float, z1: float, faces=None, normal
     (flat per-stone discs do). Returns a manifold3d.Manifold, or None if the patch is not a clean
     manifold surface (then the caller falls back to per-stone cells).
     above_original: the bottom never goes below the original mesh, so the shell removes only what
-    stands above it. Not for clearing melted bumps (their tops are original too)."""
+    stands above it. Not for clearing melted bumps (their tops are original too).
+    Remembered on the region for the whole region (faces None)."""
+    if faces is not None:
+        return _offset_shell(region, z0, z1, faces, normal_iters, above_original)
+    key = (float(z0), float(z1), normal_iters, above_original)
+    if key not in region.shells:
+        region.shells[key] = _offset_shell(region, z0, z1, None, normal_iters, above_original)
+    return region.shells[key]
+
+
+def _offset_shell(region: SurfaceRegion, z0: float, z1: float, faces, normal_iters: int, above_original: bool):
     patch = _shell_patch(region, faces)
     if patch is None:
         return None
@@ -953,12 +985,20 @@ def smooth_normals(region: SurfaceRegion, P, N, pitch: float, radius: float, out
 
 # --- Beads ----------------------------------------------------------------------------------------
 
+BEAD_HOLD = 0.06   # mm a bead must reach over a stone's girdle to hold it (cad.quality.stone_checks asks the same)
+BEAD_REACH = 0.075  # mm a bead laid for one border stone reaches over it, however wide the field's gaps are
+HELD_BY = 2        # beads without which a stone is not set at all
+
+
 def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: SurfaceRegion | None = None,
                min_beads: int = 3, sizes=None):
     """Shared bead sites: centroids of packing triangles chosen so each stone gets 3 (up to 4) beads,
-    then edge beads for border stones. Returns (sites (m, 3), normals (m, 3), per-stone counts)."""
+    then edge beads for border stones. Returns (sites (m, 3), normals (m, 3), per-stone counts). A bead counts for a
+    stone only when it reaches BEAD_HOLD over its girdle, at the girdle's height: on a domed field the beads lean away
+    from the stones, and between three stones spread by a curved or uneven field one can miss a stone."""
     sizes = np.full(len(P), stone_d) if sizes is None else np.asarray(sizes, float)
     gap = pitch - stone_d
+    girdle_top = np.array([seats.girdle_level("round", d) + seats.girdle_half("round", d) for d in sizes.tolist()])
     tree = cKDTree(P)
     nbr = {i: set() for i in range(len(P))}
     for i, j in tree.query_pairs(pitch * 1.3):
@@ -976,11 +1016,18 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
     def far_from_sites(c, dmin):
         return not sites or np.min(np.linalg.norm(np.array(sites) - c, axis=1)) >= dmin
 
+    def held(c, n):
+        """The stones a bead at c along n reaches over: its axis is followed up to each stone's girdle."""
+        rel, lean = c - P, np.maximum(N @ n, 0.5)
+        at = rel + ((girdle_top - np.einsum("ij,ij->i", rel, N)) / lean)[:, None] * n
+        aside = np.linalg.norm(at - np.einsum("ij,ij->i", at, N)[:, None] * N, axis=1)
+        return (np.linalg.norm(rel, axis=1) < pitch * 1.3) & (aside <= sizes / 2 + bead_d / 2 - BEAD_HOLD)
+
     def add(t, c):
         n = N[list(t)].sum(0)
-        sites.append(c), normals.append(n / np.linalg.norm(n))
-        for a in t:
-            count[a] += 1
+        n /= np.linalg.norm(n)
+        sites.append(c), normals.append(n)
+        count[held(c, n)] += 1
         used_edges.update({(t[0], t[1]), (t[0], t[2]), (t[1], t[2])})
 
     def centre(t):
@@ -1004,26 +1051,26 @@ def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: Surfac
         if far_from_sites(c, bead_d + 0.1):
             add(t, c)
     # pass 3: stones still short (border, defects): beads in the free directions around the stone,
-    # as far from the girdle as a triangle-centroid bead
-    for i in np.where(count < min_beads)[0]:
-        n = N[i]
-        u = _tangent(np.array([1.0, 0.3, 0.1]), n)
-        v = np.cross(n, u)
-        r = (sizes[i] + gap) / math.sqrt(3)
-        for a in np.linspace(0, 2 * math.pi, 36, endpoint=False):
-            if count[i] >= min_beads:
-                break
-            c = P[i] + r * (math.cos(a) * u + math.sin(a) * v)
-            d_st = np.linalg.norm(P - c, axis=1) - (sizes + gap) / math.sqrt(3)
-            d_st[i] = np.inf
-            if d_st.min() < -0.03 or not far_from_sites(c, bead_d + 0.1):
-                continue
-            if region is not None and not region.inside(c, n):
-                continue
-            sites.append(c), normals.append(n)
-            count[i] += 1
-            for j in np.where(np.abs(d_st) < 0.08)[0]:  # a bead between two stones serves both
-                count[j] += 1
+    # as far from the girdle as a triangle-centroid bead but never out of reach; they may touch a neighbour's bead
+    # pass 4: a stone still under HELD_BY beads takes them closer still
+    for need, apart in ((min_beads, 0.8 * bead_d), (HELD_BY, 0.6 * bead_d)):
+        for i in np.where(count < need)[0]:
+            n = N[i]
+            u = _tangent(np.array([1.0, 0.3, 0.1]), n)
+            v = np.cross(n, u)
+            r = min((sizes[i] + gap) / math.sqrt(3), (sizes[i] + bead_d) / 2 - BEAD_REACH)
+            for a in np.linspace(0, 2 * math.pi, 36, endpoint=False):
+                if count[i] >= need:
+                    break
+                c = P[i] + r * (math.cos(a) * u + math.sin(a) * v)
+                d_st = np.linalg.norm(P - c, axis=1) - (sizes + gap) / math.sqrt(3)
+                d_st[i] = np.inf
+                if d_st.min() < -0.03 or not far_from_sites(c, apart):
+                    continue
+                if region is not None and not region.inside(c, n):
+                    continue
+                sites.append(c), normals.append(n)
+                count[held(c, n)] += 1
     return np.array(sites), np.array(normals), count
 
 
@@ -1046,7 +1093,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                  fill_sizes=None, conform: bool = True, back_exit_ok=None,
                  back_max_hidden: float = 16.0, closed_near=None, closed_r: float = 2.5,
                  exclude_near=None, size_at=None, row_offsets=(0.0,),
-                 max_stones: int | None = None, nearest=None) -> Setting:
+                 max_stones: int | None = None, nearest=None, outlier_deg: float = 15.0) -> Setting:
     """Pavé over the region's reference surface S. Returns a seats.Setting (apply with
     seats.apply_settings); meta['report'] has the counts and measured rule numbers.
 
@@ -1071,7 +1118,9 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     row_offsets: lattice row offsets (× pitch, across seed_dir) tried, the most stones kept (best_hex_pack);
     (0, √3/4) puts two staggered rows on a narrow blade where a centred seed sets one.
     max_stones: keep at most this many stones, the ones nearest `nearest` (a point, or a k x 3 point set: the
-    nearest of them; default: the packing seed), so a covering field stops at its stone count where it should (the head first, not wherever the gap fill reached)."""
+    nearest of them; default: the packing seed), so a covering field stops at its stone count where it should (the head first, not wherever the gap fill reached).
+    outlier_deg: smooth_normals' own: 180 on clean skin, where a border stone on a tight curve rightly leans away from
+    its neighbours, who all stand on one side of it."""
     lo, hi = SURFACE_RULES["skin_range"]
     if not lo - 1e-9 <= skin <= hi + 1e-9:
         raise ValueError(f"skin {skin} outside the designer range {lo}–{hi}")
@@ -1089,7 +1138,12 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     bd = min(bhi, max(blo, SURFACE_RULES["bead_ratio"] * D)) if bead_d is None else float(bead_d)
     mg = D / 2 + SURFACE_RULES["edge_margin_add"] if margin is None else float(margin)
 
-    if size_at is None:
+    # paving a field again with another back or closed spot starts from the same lattice: remembered on the region
+    key = (D, p, mg, bool(fill), None if fill_sizes is None else tuple(fill_sizes), tuple(row_offsets))
+    known = region.packs.get(key) if size_at is None and seed_point is None and seed_dir is None else None
+    if known is not None:
+        P, N, Dirs, sizes, n_lattice, n_main = known
+    elif size_at is None:
         P, N, Dirs, n_lattice = best_hex_pack(region, p, mg, seed_point, seed_dir, fill, row_offsets)
         sizes = np.full(len(P), D)
     else:
@@ -1102,13 +1156,16 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                                         "bead_d": round(bd, 3), "hole_d": round(hole_ratio * D, 3),
                                         "hole_ratio": hole_ratio, "skin": skin,
                                         "region_area_mm2": round(float(region.area), 2)}})
-    n_main = len(P)
-    if fill_sizes is None:
-        lo_d = D if size_at is None else float(sizes.min())
-        fill_sizes = [s for s in seats.MELEE_MM if 0.8 * lo_d - 1e-9 <= s < D - 1e-9]
-    if fill and len(fill_sizes):
-        P, N, Dirs, sizes = fill_smaller(region, P, N, Dirs, sizes, fill_sizes, p - D,
-                                         mg - D / 2, size_at=size_at)
+    if known is None:
+        n_main = len(P)
+        if fill_sizes is None:
+            lo_d = D if size_at is None else float(sizes.min())
+            fill_sizes = [s for s in seats.MELEE_MM if 0.8 * lo_d - 1e-9 <= s < D - 1e-9]
+        if fill and len(fill_sizes):
+            P, N, Dirs, sizes = fill_smaller(region, P, N, Dirs, sizes, fill_sizes, p - D,
+                                             mg - D / 2, size_at=size_at)
+        if size_at is None and seed_point is None and seed_dir is None:
+            region.packs[key] = (P, N, Dirs, sizes, n_lattice, n_main)
     if max_stones is not None and len(P) > max_stones:
         ref = P[0] if nearest is None else np.asarray(nearest, float)
         dist = cKDTree(ref).query(P)[0] if ref.ndim == 2 else np.linalg.norm(P - ref, axis=1)
@@ -1116,7 +1173,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
         n_lattice, n_main = int(np.sum(near < n_lattice)), int(np.sum(near < n_main))
         P, N, Dirs, sizes = P[near], N[near], Dirs[near], sizes[near]
     n_total = len(P)
-    N = smooth_normals(region, P, N, p, max(region.smooth, 1.5 * D))
+    N = smooth_normals(region, P, N, p, max(region.smooth, 1.5 * D), outlier_deg)
     Dirs = np.array([_tangent(d, n) if _tangent(d, n) is not None else _tangent(np.array([1.0, 0.3, 0.1]), n)
                      for d, n in zip(Dirs, N)])
     # at the girdles' real height: the seats go sd under S, where on a convex form (a snout, R ≈ 2) the
@@ -1128,7 +1185,16 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
         far = np.linalg.norm((P[keep] - sd * N[keep])[:, None] - ex[None], axis=2).min(1) > 0.3
         keep = keep[far]
     P, N, Dirs, sizes = P[keep], N[keep], Dirs[keep], sizes[keep]
-    seats_pts = P - sd * N
+    # no stone without beads: one that no pass can hold is left out, and its neighbours' beads are laid again
+    n_unheld = 0
+    while True:
+        seats_pts = P - sd * N
+        sites, snorm, per_stone = bead_sites(seats_pts, N, p, D, bd, None, sizes=sizes)
+        ok = per_stone >= HELD_BY
+        if ok.all():
+            break
+        n_unheld += int((~ok).sum())
+        P, N, Dirs, sizes = P[ok], N[ok], Dirs[ok], sizes[ok]
     frames = [seats.frame_at(s, n, d) for s, n, d in zip(seats_pts, N, Dirs)]
 
     # skin and back from the host along each normal: the metal interval holding the skin middle
@@ -1245,7 +1311,6 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
         cutters.append(seats.place(seats._cached("seat_cutter", float(d), depth, hole_ratio, 1.0,
                                                  cone_half_angle_deg, tess=seats.MELEE_TESS), f))
 
-    sites, snorm, per_stone = bead_sites(seats_pts, N, p, D, bd, None, sizes=sizes)
     # melee tessellation as seats.pave_field (#85): at the default 0.05 rad a bead is ~17 k faces and a paved
     # Tripo head reached 3–11 M faces (#68)
     bead = seats._cached("bead", bd, bead_height, RULES["bead_embed"], tess=seats.bead_tess(bd))
@@ -1253,15 +1318,18 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     retainers = [m3d.Manifold.batch_boolean([seats.place(bead, f) for f in bead_frames], m3d.OpType.Add)] \
         if bead_frames else []
 
-    nn = cKDTree(P).query(P, 2)[0][:, 1] if len(P) > 1 else np.array([np.nan])
+    pitch = [None] * 3  # one stone alone has none
+    if len(P) > 1:
+        pitch = np.round(np.percentile(cKDTree(P).query(P, 2)[0][:, 1], [10, 50, 90]), 3).tolist()
     report = {
         "stones": int(len(P)), "stone_d": D, "pitch_rule": round(p, 3),
-        "pitch_nn_p10_p50_p90": np.round(np.percentile(nn, [10, 50, 90]), 3).tolist(),
+        "pitch_nn_p10_p50_p90": pitch,
         "front_stones": int(n_lattice), "gap_fill_stones": int(n_main - n_lattice),
         "smaller_fill_stones": int(n_total - n_main),
         "sizes": {f"{k:g}": int(v) for k, v in zip(*np.unique(sizes, return_counts=True))},
         "girdle_clash_dropped": len(drop),
         "beads": int(len(sites)), "bead_d": round(bd, 3), "bead_height": bead_height,
+        "left_out_unheld": n_unheld,
         "beads_per_stone": {str(k): int(v) for k, v in zip(*np.unique(per_stone, return_counts=True))},
         "hole_d": round(hole_ratio * D, 3), "hole_ratio": hole_ratio,
         "skin": skin, "seat_depth": round(sd, 3), "conforming_shells": shells, "open_back_or_through": n_open, "blind_holes": n_blind,

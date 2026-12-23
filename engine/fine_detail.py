@@ -22,17 +22,14 @@ It is kept only when every guard holds, else the job delivers its input unchange
 from __future__ import annotations
 
 import json
+import unicodedata
 from pathlib import Path
 
 import numpy as np
 from scipy import ndimage as ndi
 
-try:
-    import judge as J
-    import surface_detail as SD
-except ImportError:  # pragma: no cover
-    from . import judge as J
-    from . import surface_detail as SD
+import judge as J
+import surface_detail as SD
 
 ROOT = Path(__file__).resolve().parents[1]
 READINGS = ROOT / 'analysis' / 'fine_detail' / 'readings.json'
@@ -309,13 +306,15 @@ def rebuild(mesh, rgb, alpha, rd: dict, kind: str = 'ring', finger_id: float | N
     built = SD.apply(work, [setting])
     face, g = A['face'], A['grid']
     depth = max([L.get('depth_mm', 0) for L in rep['layers']] + [0.15])
-    meas, smask, _ = SD.measure(built, face, g, min(depth, 0.3))
-    reads = [SD.read_text(smask, g, lay) for lay in layouts]
+    # raised letters stand above the face and cut ones below it: each word is measured on its own side
+    modes = [L['mode'] for L in rep['layers'] if L['kind'] == 'lettering']
+    meas = {m: SD.measure(built, face, g, min(depth, 0.3), mode=m) for m in dict.fromkeys(modes or ['intaglio'])}
+    reads = [SD.read_text(meas[m][1], g, lay) for lay, m in zip(layouts, modes, strict=True)]
     built.apply_transform(np.linalg.inv(T))
     report = {'pose_iou': A['pose'].to_json().get('iou'), 'photo_px_per_mm': round(float(A['ppm']), 2),
               'layers': rep['layers'], 'layouts': rep['layouts'],
               'read_back': [{'text': lay.text, 'read': r.get('read')} for lay, r in zip(layouts, reads)],
-              'measured': {k: meas.get(k) for k in ('depth_mm', 'stroke') if k in meas},
+              'measured': [{k: d[k] for k in ('mode', 'depth_mm', 'stroke') if k in d} for d, _, _ in meas.values()],
               'volume_change_mm3': round(float(built.volume - m0.volume), 3)}
     bodies0, bodies1 = int(m0.body_count), int(built.body_count)
     report |= {'watertight': bool(built.is_watertight), 'bodies': bodies1}
@@ -337,4 +336,5 @@ def rebuild(mesh, rgb, alpha, rd: dict, kind: str = 'ring', finger_id: float | N
 
 
 def _norm(s) -> str:
-    return ''.join(str(s or '').split()).upper()
+    """Spaces and the way an accent is stored do not count; capitals and small letters do."""
+    return ''.join(unicodedata.normalize('NFC', str(s or '')).split())

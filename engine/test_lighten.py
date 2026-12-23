@@ -117,7 +117,17 @@ def test_thin_band_stays_solid():
     out = L.versions(band, "18k", "ring", field_=f)
     assert abs(out["recommended"].volume_mm3 - v) < 1e-6, out["recommended"].summary()
     assert abs(out["lightest"].volume_mm3 - v) < 1e-6, out["lightest"].summary()
+    assert out["lightest"].checks["refused"] == ["open_back takes out 0.0 %"], out["lightest"].checks
     print(f"thin band 1.2 thick: unchanged in both versions ({v:.0f} mm³)")
+
+
+def test_a_refused_candidate_says_what_failed():
+    checks = {"manifold": True, "min_wall_mm": 0.41, "visible_unchanged": False, "bodies_in": 1, "bodies_out": 2,
+              "sealed_voids": 0, "specks_ok": True, "passed": False, "would_save_pct": 12.5}
+    r = L.LightenResult("open_back", "18k", "lightest", None, 10.0, 10.0, {"wall": 0.6, "rail": 1.0,
+                                                                           "specks_dropped_mm3": 0.0}, checks)
+    assert L._why_not(r) == ("open_back would take out 12.5 %, but 0.41 mm left under a visible face, 0.6 needed, "
+                             "it falls into 2 bodies, not 1"), L._why_not(r)
 
 
 def test_pendant_open_back():
@@ -229,6 +239,52 @@ def test_surface_points_thinning():
     assert d.max() <= 0.05, d.max()
 
 
+def _cavity_as_first_written(mask: np.ndarray, f: L.Field) -> m3d.Manifold:
+    """`L._to_manifold` with its distance read by a Python function, as it was until December 2026."""
+    from scipy import ndimage
+    idx = np.argwhere(mask)
+    lo = np.maximum(idx.min(0) - 4, 0)
+    sub = mask[tuple(slice(a, b) for a, b in zip(lo, np.minimum(idx.max(0) + 5, mask.shape)))]
+    sd = ndimage.distance_transform_edt(sub) - ndimage.distance_transform_edt(~sub)
+    sd = ndimage.gaussian_filter(np.where(sd > 0, sd - 0.5, sd + 0.5), L.RULES["smooth_vox"], mode="nearest") * f.pitch
+    p = f.pitch
+    sd = np.pad(np.clip(sd, -3 * p, 3 * p), 1, constant_values=-3 * p)
+    o = f.origin + (lo - 1) * p
+
+    def distance(*at):
+        q = [(a - b) / p for a, b in zip(at, o)]
+        i, j, k = (int(v) for v in q)
+        if min(i, j, k) < 0 or i >= sd.shape[0] - 1 or j >= sd.shape[1] - 1 or k >= sd.shape[2] - 1:
+            return -3 * p
+        a, b, c = q[0] - i, q[1] - j, q[2] - k
+        near, far = ((sd[i, j, z] * (1 - a) + sd[i + 1, j, z] * a) * (1 - b)
+                     + (sd[i, j + 1, z] * (1 - a) + sd[i + 1, j + 1, z] * a) * b for z in (k, k + 1))
+        return near * (1 - c) + far * c
+    return m3d.Manifold.level_set(distance, [*(o + 0.5 * p), *(o + (np.array(sd.shape) - 1.5) * p)],
+                                  p * L.RULES["level_set_frac"])
+
+
+def test_cavity_is_not_read_point_by_point_in_python():
+    """The level set of a scoop asks for millions of points. None of them may run Python code (it was 192 of the 211 s that
+    `lighten` took on a ring), and the cavity is the same to the last bit."""
+    f = L.prepare(pendant(), "pendant", pitch=0.25)
+    mask = L.open_back_mask(f, 0.6, 1.0, 0.5)
+    assert mask.sum() > 1000, mask.sum()
+    L._to_manifold(mask, f)                                   # compiled here, which is not what is counted
+    calls = [0]
+
+    def count(_frame, event, _arg):
+        calls[0] += event == "call"
+    sys.setprofile(count)
+    try:
+        cavity = L._to_manifold(mask, f)
+    finally:
+        sys.setprofile(None)
+    assert calls[0] < mask.sum(), f"{calls[0]} Python calls for a cavity of {mask.sum()} voxels"
+    new, old = cavity.to_mesh(), _cavity_as_first_written(mask, f).to_mesh()
+    assert np.array_equal(new.vert_properties, old.vert_properties) and np.array_equal(new.tri_verts, old.tri_verts)
+
+
 def test_rules():
     for k in L.KARATS:
         assert 0.6 <= L.KARAT_FLOORS[k]["wall"] <= 1.2  # brief: wall about 0.6–1.2 by karat
@@ -246,9 +302,11 @@ def test_rules():
 if __name__ == "__main__":
     test_rules()
     test_surface_points_thinning()
+    test_cavity_is_not_read_point_by_point_in_python()
     test_sealed_void_detected()
     test_signet()
     test_thin_band_stays_solid()
+    test_a_refused_candidate_says_what_failed()
     test_pendant_open_back()
     test_deep_slab_mouth_square()
     test_pendant_openwork_back()

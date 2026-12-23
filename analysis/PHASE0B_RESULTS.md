@@ -1,6 +1,6 @@
 # Phase 0b results: a clean input removes Tripo's floor sheets
 
-Run 2026-10-20 on Ubicloud. This is PLAN.md Phase 0, next experiment 1 (`PHASE0_RESULTS.md`).
+Run 2026-10-20 on GitHub Actions. This is PLAN.md Phase 0, next experiment 1 (`PHASE0_RESULTS.md`).
 
 **Question.** In Phase 0, H2 and H3 came back from Tripo with the photo's reflective studio floor fused to the
 ring as a flat sheet, and the first judge rated both PARTIAL. Does cleaning the input fix that, and does
@@ -230,7 +230,7 @@ A floor sheet fused to the mesh counts as candidate geometry, as in the first ca
 # no credits
 uv run python analysis/phase0b/compare_preprocess.py <training photos dir> <out>
 uv run python tools/tripo_generate.py --variant pre --only H1,H2,H3,H6 --preprocess-only
-# Ubicloud (Actions → phase0): probe → preprocess → generate (variant, only=H1,H2,H3,H6) → score
+# Actions → phase0: probe → preprocess → generate (variant, only=H1,H2,H3,H6) → score
 # judge: put the GLBs in <data>/{base,pre,pre-autofix}/ and the photos in <data>/hph/, then
 uv run python analysis/phase0b/judge_phase0b.py sheets --data <data> --out <out>
 uv run python analysis/phase0b/judge_phase0b.py report --data <data> --out <out>

@@ -1,13 +1,12 @@
-# Factory casting reports (PLAN Phase 6.3, issue #133). The web app opens an issue labelled `field-report` for each
-# casting problem a factory reports on a delivered order. This re-checks the delivered STL (release job-<job_id>)
-# with engine/castability.py and engine/verify.py, writes a rule candidate with the 47-file proven guard (a
-# candidate never changes a floor here), adds a regression case to the release `regression-suite`, and comments
-# the result on the issue. The issue body is untrusted text: only its ```json block is parsed and validated
-# (engine/field_report.py validate), and nothing from it reaches the shell.
+# Factory casting reports (PLAN Phase 6.3, issue #133). The web app opens an issue labelled field-report for each casting
+# problem; the issue holds an opaque report id and nothing else. This reads the report and the delivered files from the
+# app with the engine's secret, checks them again (engine/castability.py, engine/verify.py), and stores the answer with
+# the order. This repository is public: no file, measurement or word of the order goes to its artifacts, releases,
+# logs or issues. Nothing starts this by itself: dispatch it for every open field-report issue.
 name: field-report
 
 on:
-  # ledger #63: GitHub Actions run only when Claude dispatches them by hand (no push/PR/schedule triggers)
+  # ledger #63: dispatched by hand only
   workflow_dispatch:
     inputs:
       issue:
@@ -16,64 +15,52 @@ on:
         type: string
 
 permissions:
-  contents: write
-  issues: write
+  contents: read
 
 concurrency:
-  group: field-report-${{ github.event.issue.number || inputs.issue }}
+  group: field-report-${{ inputs.issue }}
   cancel-in-progress: false
+
+env:
+  ISSUE: ${{ inputs.issue }}  # passed via env, never interpolated into shell
 
 defaults:
   run:
     shell: bash
 
 jobs:
-  run:
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'field-report'
-    runs-on: namespace-profile-jc-4
-    timeout-minutes: 90
-    env:
-      ISSUE: ${{ github.event.issue.number || inputs.issue }}
-      SUITE_RELEASE: regression-suite
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
-      - name: Self-check (offline)
-        run: cd engine && uv run python test_field_report.py
-      - name: Re-check the delivered job
+      - run: uv sync --locked
+      - name: Check the delivered files again
+        id: recheck
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          ENGINE_APP_URL: ${{ vars.ENGINE_APP_URL }}
+          ENGINE_CALLBACK_SECRET: ${{ secrets.ENGINE_CALLBACK_SECRET }}
         run: |
           [[ "$ISSUE" =~ ^[0-9]+$ ]] || { echo "::error::bad issue number"; exit 1; }
-          mkdir -p fr/suite fr/out
-          uv run python engine/field_report.py run --issue "$ISSUE" --out fr/out --suite fr/suite \
-            || { printf 'Field report re-check failed on run %s: see the workflow log.\n' "$GITHUB_RUN_ID" > fr/out/COMMENT.md; echo FAILED=1 >> "$GITHUB_ENV"; }
-          cat fr/out/COMMENT.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Add the regression case to the suite
-        if: env.FAILED != '1'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          [ -n "$(ls fr/suite 2>/dev/null)" ] || exit 0
-          uv run python engine/regression.py pack --suite fr/suite --out fr/release
-          gh release view "$SUITE_RELEASE" >/dev/null 2>&1 || gh release create "$SUITE_RELEASE" --title "Regression suite" \
-            --notes "Hard jobs and factory field reports, re-run on every engine change (engine/regression.py)."
-          gh release upload "$SUITE_RELEASE" fr/release/*.zip --clobber
-      - name: Comment on the issue
+          uv run python engine/field_report.py recheck --issue "$ISSUE"
+      - name: Say on the issue that it is done
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.recheck.outcome }}
         run: |
-          [ -f fr/out/COMMENT.md ] || exit 0
-          { cat fr/out/COMMENT.md; printf '\n---\n_Workflow run %s/%s/actions/runs/%s_\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"; } > /tmp/c.md
-          gh issue comment "$ISSUE" --body-file /tmp/c.md
-          [ -z "${FAILED:-}" ] || exit 1
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
-        with:
-          name: field-report-${{ env.ISSUE }}
-          path: fr/out
-          if-no-files-found: ignore
+          [[ "$ISSUE" =~ ^[0-9]+$ ]] || exit 1
+          if [ "$OUTCOME" = success ]; then
+            text="Checked again. The result is stored with the order: GET /api/engine/reports/<report_id>, field result."
+          else
+            text="The check did not finish: see the workflow log."
+          fi
+          printf '%s\n\n---\n_Workflow run %s/%s/actions/runs/%s_\n' "$text" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" |
+            gh issue comment "$ISSUE" --body-file -

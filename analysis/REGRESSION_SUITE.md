@@ -18,7 +18,7 @@ The same photo with the same order overwrites its item and keeps the meshes it a
   `RESULTS.md` from the latest re-run
 - this file, for the process and the current table
 
-**How it re-runs.** `.github/workflows/regression.yml` runs on Ubicloud on every engine change on main
+**How it re-runs.** `.github/workflows/regression.yml` runs on GitHub Actions on every engine change on main
 (`engine/**`, `tools/**`, dependencies), and on demand. The cost is zero: each item runs through the whole
 guarded job on its cached mesh, with `max_tripo_calls = 0`. The outcome of each item:
 
@@ -42,7 +42,7 @@ uv run python engine/regression.py table --index <suite.json>
 ## Current items
 
 These four items come from the self-verification demo (`analysis/SELF_VERIFICATION.md` §5): the Phase 0b cached
-meshes of H1, H2, H3 and H6, run on Ubicloud by `regression.yml` (stage `demo`) with 0 Tripo calls. The live
+meshes of H1, H2, H3 and H6, run on GitHub Actions by `regression.yml` (stage `demo`) with 0 Tripo calls. The live
 index is `suite.json` on the release; regenerate this table with `engine/regression.py table`.
 
 | item | design | order | first failing | strategies | final | meshes |

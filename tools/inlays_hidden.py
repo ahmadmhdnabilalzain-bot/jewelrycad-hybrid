@@ -1,6 +1,6 @@
 """Driver for issues #69 (set stones and colour inlays) and #75 (hidden sides) on the complex benchmark.
 
-Stages (all on Ubicloud, workflow `inlays-hidden`; the blind holdout is never touched):
+Stages (run in the retired workflow inlays-hidden, git history; the blind holdout is never touched):
   probe     Tripo balance vs what the plan still needs (no credits)
   generate  the off-angle photos the benchmark never generated or that need a second route:
             PLAN below, hard cap BUDGET credits / MAX_TASKS paid tasks, each paid output cached
@@ -40,11 +40,12 @@ STEPS = {'single': ['image-to-model'], 'multiview': ['image-to-multiview', 'mult
 # budget (counts this work's own credits_consumed, never balance deltas: the account is shared)
 
 def task_files(tripo: Path) -> list[Path]:
-    return sorted(tripo.glob('*.task.json'))
+    import tripo_generate as tg
+    return tg.paid_records(tripo)
 
 
 def step_of(path: Path) -> str:
-    if path.name.endswith('.mv.task.json'):
+    if '.mv.' in path.name:
         return 'image-to-multiview'
     return 'multiview-to-model' if '-multiview' in path.name else 'image-to-model'
 

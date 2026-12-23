@@ -17,16 +17,22 @@ The default variant is pre-autofix, the Phase 0b winner.
 Skips designs whose GLB already exists, so reruns don't spend credits. Before every paid task the balance is
 checked: the run stops if it is below what the remaining tasks need, or if this run would spend more than
 --budget credits.
+A paid request is sent again only when Tripo clearly refused it or was never reached. Any other failure (a timeout, a
+lost connection, a 5xx) may have started a paid task: <H>.started.json stays, and nothing is paid for that design until
+the task is found (find_started) and its id is in <H>.task.json.
 """
 import json
 import os
 import sys
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
+from urllib3.exceptions import NewConnectionError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'engine'))
+import tripo_settings  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PHOTOS = ROOT / 'data' / 'holdout' / 'photos'  # from release blind-holdout-v1/holdout_photos.zip
@@ -41,7 +47,7 @@ HOLDOUT = {  # from analysis/BLIND_HOLDOUT.md
 }
 
 
-CREDITS_PER_RUN = 40  # v3.1, detailed geometry, no texture (Phase 0: 40 per design)
+CREDITS_PER_RUN = tripo_settings.credits()  # detailed geometry, no texture
 # variant → (output folder, release tag, preprocess the photo, enable_image_autofix). Phase 0b (PLAN Phase 0
 # next experiment 1): the same model and settings as Phase 0, only the input changes.
 VARIANTS = {
@@ -56,6 +62,27 @@ class TripoError(Exception):
     pass
 
 
+class TripoAnswer(TripoError):
+    """Tripo answered no to a request. `code` is the body code of the answer."""
+
+    def __init__(self, message, code=None):
+        super().__init__(message)
+        self.code = code
+
+
+class TripoRefused(TripoAnswer):
+    """Tripo said no to a PAID request: nothing started, nothing charged, so another one may be sent. A free request
+    (balance, upload, task status) that is refused says nothing about what was paid for: that is a TripoAnswer."""
+
+
+class TripoTaskFailed(TripoError):
+    """The paid task ended without a result: there is nothing more to wait for."""
+
+
+class TripoUnknownCharge(TripoError):
+    """A paid request got no clear answer: the task may be running and charged. Count it as spent, do not repeat it."""
+
+
 def api_key():
     if os.environ.get('TRIPO_API_KEY'):  # GitHub Actions secret
         return os.environ['TRIPO_API_KEY']
@@ -64,46 +91,141 @@ def api_key():
         k, _, v = line.partition('=')
         if k.strip() == 'TRIPO_API_KEY':
             return v.strip().strip('"\'')
-    sys.exit('TRIPO_API_KEY not set (env var or .env)')
+    raise TripoError('TRIPO_API_KEY not set (env var or .env)')
 
 
-def call(method, url, hdr, tries=5, **kw):
-    """One API call; backoff on 1007/2000/429/5xx, fail fast on everything else."""
+def never_sent(e):
+    """The connection was never made, so the request cannot have started anything."""
+    if isinstance(e, requests.ConnectTimeout):
+        return True
+    reason = getattr(e.args[0], 'reason', None) if e.args else None
+    return isinstance(reason, NewConnectionError)
+
+
+def call(method, url, hdr, tries=5, send=None, pause=None, **kw):
+    """One API call. Backoff on 1007/2000/429 (refused before a start); on network errors and 5xx only when the
+    request is free: a paid one raises TripoUnknownCharge after its first unclear answer. send, pause: another
+    session's request and sleep (engine/variations.py)."""
+    send, pause = send or requests.request, pause or time.sleep
     timeout = kw.pop('timeout', 120)
+    paid = method == 'POST' and '/generation/' in url
+    refusal = TripoRefused if paid else TripoAnswer
     for attempt in range(tries):
+        last = attempt == tries - 1
         try:
-            r = requests.request(method, url, headers=hdr, timeout=timeout, **kw)
-        except requests.RequestException as e:  # network blip: retry like a 5xx
-            if attempt == tries - 1:
-                raise TripoError(f'network error at {url}: {e!r}')
-            time.sleep(2 ** attempt * 3)
+            r = send(method, url, headers=hdr, timeout=timeout, **kw)
+        except requests.RequestException as e:
+            if paid and not never_sent(e):
+                raise TripoUnknownCharge(f'no answer from {url}: {e!r}') from e
+            if last:
+                raise TripoError(f'network error at {url}: {e!r}') from e
+            pause(2 ** attempt * 3)
             continue
         try:
             body = r.json()
         except ValueError:
             body = {}
-        if r.status_code == 200 and body.get('code') == 0:
+        code = body.get('code')
+        if r.status_code == 200 and code == 0:
             return body['data']
         if r.status_code == 401:  # auth failure is detected by HTTP status, not body code (§1)
-            raise TripoError(f'401 unauthorized at {url} (wrong key or wrong region)')
-        retry = r.status_code == 429 or r.status_code >= 500 or body.get('code') in RETRY_CODES
-        if not retry or attempt == tries - 1:
-            raise TripoError(f'HTTP {r.status_code} code {body.get("code")}: {body.get("message")} '
-                             f'| suggestion: {body.get("suggestion")} | request_id: {body.get("request_id")}')
-        time.sleep(2 ** attempt * 3)
+            raise refusal(f'401 unauthorized at {url} (wrong key or wrong region)', code)
+        message = (f'HTTP {r.status_code} code {code}: {body.get("message")} '
+                   f'| suggestion: {body.get("suggestion")} | request_id: {body.get("request_id")}')
+        refused = r.status_code == 429 or code in RETRY_CODES
+        if paid and not refused and (r.status_code >= 500 or code is None):
+            raise TripoUnknownCharge(f'unclear answer from {url}: {message}')
+        if last or not (refused or r.status_code >= 500):
+            raise refusal(message, code)
+        pause(2 ** attempt * 3)
+
+
+def started_path(meta):
+    """<id>.task.json → <id>.started.json: a paid request was sent and its task id is not known (yet)."""
+    return meta.with_name(meta.name.removesuffix('.task.json') + '.started.json')
+
+
+def paid_records(folder):
+    """One record for every paid request of a folder: its task file, or its .started.json while nobody knows whether
+    Tripo charged for it (it has no credits_consumed: a credit cap counts it at its estimate)."""
+    folder = Path(folder)
+    return sorted([*folder.glob('*.task.json'),
+                   *(p for p in folder.glob('*.started.json')
+                     if not p.with_name(p.name.removesuffix('.started.json') + '.task.json').exists())])
+
+
+def find_started(base, hdr, record, ask=None):
+    """Tasks of this key created around the request in `record`. The history lists successful tasks only, some
+    30 minutes after they end (developers.tripo3d.ai, account usage history, read 2026-12-22)."""
+    t = datetime.fromisoformat(record['started_at'])
+    window = {'start_time': (t - timedelta(minutes=1)).isoformat(), 'end_time': (t + timedelta(minutes=10)).isoformat()}
+    return (ask or call)('GET', f'{base}/account/usage/history', hdr, params=window)['items']
+
+
+# Set by a run whose folder can be lost with its machine (engine/contract.py): called without arguments when a paid
+# request is written down and not yet sent, and again when it is known what became of it. What the first call raises
+# stops the request; the second only brings the copy up to date.
+keep_records = None
+
+
+def tell_keeper():
+    try:
+        if keep_records is not None:
+            keep_records()
+    except Exception as e:  # noqa: BLE001 - the task is paid for and its id is on disk: go on and fetch the result
+        print(f'the paid records could not be brought up to date: {e!r}')
+
+
+def paid_task(base, route, body, hdr, meta, info, ask=None):
+    """Start one paid task and write its id to `meta` before anything else can fail. Returns the task id.
+    ask: `call` over another session."""
+    started = started_path(meta)
+    if started.exists():
+        record = json.loads(started.read_text())
+        try:
+            found = [f"{t['task_id']} ({t['type']}, {t['created_at']}, {t['credits_consumed']} credits)"
+                     for t in find_started(base, hdr, record, ask)]
+        except TripoError as e:
+            found = [f'not known, the history did not answer ({e})']
+        raise TripoUnknownCharge(
+            f"{started}: a paid {record['route']} was sent at {record['started_at']} and may have been charged. Tasks "
+            f"around that time: {'; '.join(found) or 'none listed'}. Write the right one as {{\"task_id\": ...}} to "
+            f'{meta.name} and delete {started.name}; delete it alone only when no task was charged')
+    started.write_text(json.dumps({'route': route, 'started_at': datetime.now(timezone.utc).isoformat(), **info}))
+    if keep_records is not None:
+        try:
+            keep_records()
+        except BaseException:
+            started.unlink()  # never sent
+            raise
+    try:
+        answer = (ask or call)('POST', f'{base}/generation/{route}', hdr, timeout=60, json=body)
+    except TripoUnknownCharge:
+        raise
+    except TripoError:
+        started.unlink()
+        tell_keeper()
+        raise
+    if not (answer or {}).get('task_id'):
+        raise TripoUnknownCharge(f'{route}: accepted without a task id: {answer!r:.200}')
+    meta.write_text(json.dumps({'task_id': answer['task_id'], **info}))
+    started.unlink()
+    tell_keeper()
+    return answer['task_id']
 
 
 def pick_base(hdr):
     """Checklist step 1: balance probe decides the region."""
+    why = []
     for base in BASES:
         try:
             bal = call('GET', f'{base}/account/balance', hdr, tries=2)
         except TripoError as e:
-            print(f'{base}: {e}')
+            why.append(f'{base}: {e}')
             continue
         print(f'region {base}: balance {float(bal["balance"])}, frozen {float(bal.get("frozen", 0))}')
         return base
-    sys.exit('key rejected by both regions')
+    raise TripoError('no region accepted the key: ' + '; '.join(why))
 
 
 def balance(base, hdr):
@@ -132,7 +254,7 @@ def request_body(file_token, model, autofix, extra=None):
     if autofix:
         body['enable_image_autofix'] = True
     body.update(extra or {})  # e.g. {'model_seed': 7} from engine/retry.py's Tripo strategies
-    return body
+    return tripo_settings.check(body)
 
 
 def cache_key_for(photo, model, autofix, extra=None):
@@ -146,8 +268,9 @@ def from_cache(cache, hid, photo, model, out, autofix, extra=None):
     """Copy a cached GLB + task record in place of a paid task. True on a hit."""
     if cache is None:
         return False
+    import tripo_cache
     key = cache_key_for(photo, model, autofix, extra)
-    task = cache.get(key, out / f'{hid}.glb')
+    task = tripo_cache.lookup(cache, key, out / f'{hid}.glb')
     if task is None:
         return False
     (out / f'{hid}.task.json').write_text(json.dumps({**task, 'cache_hit': key}, indent=1))
@@ -165,15 +288,24 @@ def wait(base, tid, hdr, label, limit=1800):
         d = call('GET', f'{base}/tasks/{tid}', hdr, timeout=60)
         if d['status'] == 'success':
             return d, time.time() - t0
-        if d['status'] not in ('queued', 'running') or time.time() - t0 > limit:
-            # 2008 = moderation, 2018 = queue timeout
-            raise TripoError(f'{label}: task {tid} {d["status"]} error {d.get("error_code")}: {d.get("error_message")}')
+        if d['status'] not in ('queued', 'running'):  # 2008 = moderation, 2018 = queue timeout
+            raise TripoTaskFailed(
+                f'{label}: task {tid} {d["status"]} error {d.get("error_code")}: {d.get("error_message")}')
+        if time.time() - t0 > limit:
+            raise TripoError(f'{label}: task {tid} is still {d["status"]} after {limit} s')
         time.sleep(5)
 
 
-def download(url, path, magic=None):
-    r = requests.get(url, timeout=300)
-    r.raise_for_status()
+def download(url, path, magic=None, tries=4):
+    for attempt in range(tries):
+        try:
+            r = requests.get(url, timeout=300)
+            r.raise_for_status()
+            break
+        except requests.RequestException as e:
+            if attempt == tries - 1:
+                raise TripoError(f'{path.name}: download failed {tries} times: {e!r}') from e
+            time.sleep(2 ** attempt * 3)
     if magic and r.content[:len(magic)] != magic:
         raise TripoError(f'{path.name}: download is not {magic!r} ({r.content[:40]!r})')
     path.write_bytes(r.content)
@@ -185,10 +317,10 @@ def upload(base, photo, hdr):
 
 
 def generate(base, hid, photo, model, hdr, out=None, autofix=False, before_paid=None, extra=None,
-             cache=DEFAULT_CACHE):
+             cache=DEFAULT_CACHE, limit=1800):
     """Single-image route: image-to-model. before_paid(step), if given, runs right before the paid request
     (budget checks) and may raise to stop. cache: a tripo_cache store, None for no cache, or (default)
-    tripo_cache.default_store(), so every caller (phase0, bench, jobs) looks the content key up before paying."""
+    tripo_cache.default_store(), so every caller (tools, jobs) looks the content key up before paying."""
     out = out or OUT
     if cache is DEFAULT_CACHE:
         import tripo_cache
@@ -203,11 +335,9 @@ def generate(base, hid, photo, model, hdr, out=None, autofix=False, before_paid=
         token = upload(base, photo, hdr)
         if before_paid:
             before_paid('image-to-model')
-        task = call('POST', f'{base}/generation/image-to-model', hdr, timeout=60,
-                    json=request_body(token, model, autofix, extra))
-        tid = task['task_id']
-        meta.write_text(json.dumps({'task_id': tid, 'photo': photo.name, 'model': model, 'autofix': autofix}))
-    d, secs = wait(base, tid, hdr, hid)
+        tid = paid_task(base, 'image-to-model', request_body(token, model, autofix, extra), hdr, meta,
+                        {'photo': photo.name, 'model': model, 'autofix': autofix})
+    d, secs = wait(base, tid, hdr, hid, limit)
     # single merged key in V3 (§5.2); signed URL valid ~24 h, downloaded right away anyway
     download(d['output']['model_url'], out / f'{hid}.glb', b'glTF')
     rec = {'photo': photo.name, 'model': model, 'autofix': autofix, 'seconds': round(secs), **d}
@@ -216,11 +346,9 @@ def generate(base, hid, photo, model, hdr, out=None, autofix=False, before_paid=
     if cache is not None:  # paid once: from now on every rerun of this exact request is free
         import tripo_cache
         key = cache_key_for(photo, model, autofix, extra)
-        cache.put(key, out / f'{hid}.glb', rec, {'model': model, 'source': 'tools/tripo_generate.py',
-                                                 'design': hid, 'photo': photo.name,
-                                                 'settings': tripo_cache.settings_from_body(
-                                                     request_body('-', model, autofix, extra))})
-        print(f'{hid}: stored in the cache as {key[:12]}')
+        tripo_cache.keep(cache, key, out / f'{hid}.glb', rec, {
+            'model': model, 'source': 'tools/tripo_generate.py', 'design': hid, 'photo': photo.name,
+            'settings': tripo_cache.settings_from_body(request_body('-', model, autofix, extra))})
     return d
 
 
@@ -270,10 +398,8 @@ def generate_multiview(base, hid, photo, model, hdr, out=None, autofix=False, be
         token = upload(base, photo, hdr)
         if before_paid:
             before_paid('image-to-multiview')
-        mv_tid = call('POST', f'{base}/generation/image-to-multiview', hdr, timeout=60,
-                      json=multiview_body(token))['task_id']
-        mv = {'task_id': mv_tid, 'photo': photo.name}
-        mv_meta.write_text(json.dumps(mv))
+        mv_tid = paid_task(base, 'image-to-multiview', multiview_body(token), hdr, mv_meta, {'photo': photo.name})
+        mv = json.loads(mv_meta.read_text())
     if mv.get('status') != 'success' or not meta.exists():  # fresh view URLs (signed, ~24 h) for the record
         d, secs = wait(base, mv_tid, hdr, f'{hid} multiview')
         mv = {'photo': photo.name, 'seconds': mv.get('seconds', round(secs)), **d}
@@ -283,7 +409,7 @@ def generate_multiview(base, hid, photo, model, hdr, out=None, autofix=False, be
             if url and not (out / f'{hid}.view_{v}.png').exists():
                 try:
                     download(url, out / f'{hid}.view_{v}.png')
-                except (requests.RequestException, TripoError) as e:  # a record only; step 2 reads the task
+                except TripoError as e:  # a record only; step 2 reads the task
                     print(f'{hid}: view {v} not saved: {e}')
     if meta.exists():
         tid = json.loads(meta.read_text())['task_id']
@@ -291,18 +417,17 @@ def generate_multiview(base, hid, photo, model, hdr, out=None, autofix=False, be
     else:
         if before_paid:
             before_paid('multiview-to-model')
+        def start(fix):
+            return paid_task(base, 'multiview-to-model', multiview_model_body(mv_tid, model, fix), hdr, meta,
+                             {'multiview_task_id': mv_tid, 'photo': photo.name, 'model': model, 'autofix': fix})
         try:
-            tid = call('POST', f'{base}/generation/multiview-to-model', hdr, timeout=60,
-                       json=multiview_model_body(mv_tid, model, autofix))['task_id']
-        except TripoError as e:  # 1004 = invalid parameter (nothing charged): once more without autofix
-            if not autofix or 'code 1004' not in str(e):
+            tid = start(autofix)
+        except TripoRefused as e:  # 1004 = invalid parameter (nothing charged): once more without autofix
+            if not autofix or e.code != 1004:
                 raise
             print(f'{hid}: autofix rejected by multiview-to-model ({e}); retrying without it')
             autofix = False
-            tid = call('POST', f'{base}/generation/multiview-to-model', hdr, timeout=60,
-                       json=multiview_model_body(mv_tid, model, False))['task_id']
-        meta.write_text(json.dumps({'task_id': tid, 'multiview_task_id': mv_tid, 'photo': photo.name,
-                                    'model': model, 'autofix': autofix}))
+            tid = start(autofix)
     d, secs = wait(base, tid, hdr, hid)
     download(d['output']['model_url'], out / f'{hid}.glb', b'glTF')
     meta.write_text(json.dumps({'photo': photo.name, 'model': model, 'autofix': autofix,
@@ -315,8 +440,7 @@ def opt(args, name, default=None):
     return args[args.index(name) + 1] if name in args else default
 
 
-if __name__ == '__main__':
-    args = sys.argv[1:]
+def main(args):
     model = opt(args, '--model', 'v3.1-20260211')
     variant = opt(args, '--variant', DEFAULT_VARIANT)
     if variant not in VARIANTS:
@@ -391,3 +515,10 @@ if __name__ == '__main__':
             cost = before - balance(base, hdr)
             spent, per_run = spent + cost, max(per_run, cost)
             print(f'{hid}: cost {cost:.0f} credits, spent so far {spent:.0f}')
+
+
+if __name__ == '__main__':
+    try:
+        main(sys.argv[1:])
+    except TripoError as e:
+        sys.exit(str(e))

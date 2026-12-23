@@ -1,6 +1,6 @@
 # Phase 1 exit test
 
-**Result (2026-10-20, phase1 run 39477942940 on `728e479`, all 8 Ubicloud shards): 46 of 46 files pass.
+**Result (2026-10-20, phase1 run 39477942940 on `728e479`, all 8 shards): 46 of 46 files pass.
 Phase 1 is passed.** The 48 STLs in `training-data-v1` include 2 byte-identical duplicates, which are
 skipped, leaving 46 unique files. The run before it (39467795005 on `18f1ea9`) gave the same 46/46: 40 rows
 from 7 shards, plus shard 3's rows from its log and this session.
@@ -130,7 +130,7 @@ Each step's report is written to the job's `job_report.json`.
 
 ## How to run
 
-Run it on Ubicloud: Actions → `phase1` → *Run workflow*. The workflow does three things:
+Run it: Actions → `phase1` → *Run workflow*. The workflow does three things:
 - downloads the training STLs, checking them against `training.sha256`
 - runs `tools/phase1_exit.py`
 - uploads `phase1_results_<run id>.json`, `PHASE1_EXIT_TABLE_<run id>.md` and the job reports to the release

@@ -88,17 +88,45 @@ def _circle_fit(p):
     return np.array([cx, cy]), math.sqrt(c + cx * cx + cy * cy)
 
 
+def _enclosed_disc(p, px):
+    """The largest empty disc enclosed by 2D points (a projection's hole): (radius, centre); (0, None) if none."""
+    from scipy import ndimage
+    lo = p.min(0) - 2 * px
+    ij = ((p - lo) / px).astype(int)
+    img = np.zeros(ij.max(0) + 3, bool)
+    img[ij[:, 0], ij[:, 1]] = True
+    img = ndimage.binary_closing(img, iterations=1) | img
+    inside = ndimage.binary_fill_holes(img) & ~img
+    if not inside.any():
+        return 0.0, None
+    dt = ndimage.distance_transform_edt(inside)
+    i, j = np.unravel_index(int(np.argmax(dt)), dt.shape)
+    return float(dt[i, j] * px), lo + np.array([i, j]) * px
+
+
 def rough_frame(mesh):
-    """(centre, axis, head_dir, id_mm): the axis of the smallest bounding-box extent, a circle fitted to the
-    innermost vertices and the head towards the centre of mass. Cheap; good to a few degrees on rings."""
+    """(centre, axis, head_dir, id_mm): the finger axis, a circle fitted to the innermost vertices and the head towards
+    the centre of mass. Cheap; good to a few degrees on rings. The finger axis is the bounding-box axis whose
+    projection encloses the largest empty disc (the bore); the smallest extent when none encloses one. (The smallest
+    extent alone fails on a piece longer along the finger than across it: W1's coiled wrap, 22 mm along the finger,
+    read a 0.018 mm bore.)"""
     to_box, ext = trimesh.bounds.oriented_bounds(mesh)
     R = np.linalg.inv(to_box)
-    axis = R[:3, np.argmin(ext)]
-    u = R[:3, (np.argmin(ext) + 1) % 3]
-    v = np.cross(axis, u)
     V = np.asarray(mesh.vertices, float)
+    Vs = V[:: max(1, len(V) // 200_000)]
+    k, c0, best = int(np.argmin(ext)), None, 0.0
+    for ax in range(3):
+        a_, u_ = R[:3, ax], R[:3, (ax + 1) % 3]
+        v_ = np.cross(a_, u_)
+        q = np.c_[Vs @ u_, Vs @ v_]
+        rad, cen = _enclosed_disc(q, 0.02 * float(np.ptp(q, axis=0).max()))
+        if rad > best:
+            k, c0, best = ax, cen, rad
+    axis = R[:3, k]
+    u = R[:3, (k + 1) % 3]
+    v = np.cross(axis, u)
     p = np.c_[V @ u, V @ v]
-    c = (p.min(0) + p.max(0)) / 2
+    c = c0 if c0 is not None else (p.min(0) + p.max(0)) / 2
     for _ in range(5):
         r = np.linalg.norm(p - c, axis=1)
         c, _ = _circle_fit(p[r <= np.quantile(r, 0.15)])
@@ -258,7 +286,7 @@ def stones_for_export(settings):
     for s in settings:
         for d, seat, kind in s.stones:
             z = seat[:3, 2]
-            pos = seat[:3, 3] + z * seats.girdle_height(d, kind)
+            pos = seat[:3, 3] + z * seats.girdle_level('round', d, kind=kind)
             out.append(export.Stone('round', (d,), tuple(pos), tuple(z), s.kind, tuple(seat[:3, 0])))
     return out
 

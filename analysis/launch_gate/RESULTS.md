@@ -2,7 +2,7 @@
 
 **Verdict: FAIL (run 5, final: all 38 runnable designs reported).** Workflow `launch-gate` run
 [39500670191](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39500670191), 2026-10-20/21,
-engine `8c96046` (#180), Ubicloud standard-16 (64 GB). Cached meshes only: 0 Tripo calls, 0 credits. The 21 meshes
+engine `8c96046` (#180), a 16 vCPU / 64 GB runner. Cached meshes only: 0 Tripo calls, 0 credits. The 21 meshes
 generated for #177 (760 credits, release `gate-meshes`) made 38 of the 49 part-A designs runnable (run 3: 17).
 The report (`LAUNCH_GATE_REPORT.md`, `launch_gate.json`) and the per-design files (`result-39500670191-<id>.json`,
 `job-39500670191-<id>.json`) are on the release `launch-gate`; the report job finished at 01:30Z.

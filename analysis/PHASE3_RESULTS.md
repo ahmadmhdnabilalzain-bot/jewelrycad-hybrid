@@ -10,14 +10,14 @@ MATCH are unchanged (4/4, 4/4, 3/4). H6 is still +27 % and its geometry still ve
 | Weight within ±20 % of the designer's file | **2/4** (H1 +28 %, H6 +98 %) | ❌ |
 | Automated design judge MATCH | **3/4** (H6 PARTIAL) | ✅ (needs ≥ 3) |
 
-The pipeline runs end to end on all four rings, unattended, on Ubicloud. What fails is weight on the two
+The pipeline runs end to end on all four rings, unattended, on GitHub Actions. What fails is weight on the two
 stone-heavy rings. The cause is construction, not shape: Tripo models the centre stone as solid metal, and the
 recommended shank section is heavier than these designers' thin pavé shanks (see *Why*).
 
 ## What was run
 
 `engine/job.py` → `run_job(photo, ring_size, karat, weight_version, stone_type) -> job_dir`, through
-`.github/workflows/job.yml` (Ubicloud):
+`.github/workflows/job.yml` (GitHub Actions):
 - the blind stage ran in [run 39406244895](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39406244895),
   one 8-core runner per ring;
 - the score stage ran in [run 39408984380](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39408984380).

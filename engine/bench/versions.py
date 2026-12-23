@@ -1,0 +1,164 @@
+"""Standard and lightweight versions of one finished piece, each with its own files, sign-off and weights (brief 21).
+
+    rep = two_versions(piece, out_dir)        # writes standard/, lightweight/ and versions.json
+    rep['standard']['weight']['cast_g'], rep['lightweight'] or rep['lightweight_reason']
+    two_versions(piece, out_dir, lighter=build(photo, LIGHT))     # the builder's own lighter build, e.g. a thinner wall
+
+Standard is the piece exactly as built (the one that is judged against the photo). Lightweight takes gold out of
+concealed masses only (engine/lighten.py: walls stay at the karat floors), or is `lighter`: the same piece built with a
+thinner wall, for one that is hollow by design or whose balance decides where gold may go. Either way it is delivered
+only when it saves gold AND passes the whole sign-off; otherwise there is one version and the reason, never two equal
+files with two names.
+
+Debugging: versions.json names the strategy lighten chose, what castability or the printer bar rejected, and every
+failing check of a version that was not delivered.
+"""
+from __future__ import annotations
+
+import json
+import shutil
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+
+import export
+import lighten
+import seats
+
+from . import break_through, checklist
+from .piece import Piece
+
+CARAT_G = 0.2
+SAME_PLACE_MM = 0.05       # a stone of the lighter version lies this near to its twin in the standard
+MIN_SAVING = 0.01          # under 1 % of the gold the two files would be the same piece twice
+# Estimates, never measurements. Both sources are confidence L in knowledge/expert/metals_casting.
+POLISH_LOSS = (0.015, 0.0225, 0.03)  # low, typical, high share of the cast weight (casting_rules cast.finish.loss_polish)
+FEEDERS = (1.0, 1.2)       # sprue and button beside the piece, x its weight (vs_designer_files vs.tree_volume)
+ENAMEL_G_CM3 = (2.4, 3.5)    # estimate: enamel is a glass, the lead-bearing ones the heavier; no source in the knowledge
+SOURCES = {'polished_g': 'estimate: cast less 1.5-3 % lost in filing and polishing (casting_rules.csv '
+                         'cast.finish.loss_polish, low confidence)',
+           'melt_g': 'estimate: piece plus sprue and button of 1.0-1.2 x its weight, which return to stock '
+                     '(vs_designer_files.csv vs.tree_volume, low confidence)'}
+
+
+def stones_grams(stones, material: str) -> float:
+    """A stone that names its own material keeps it; export.Stone's default 'diamond' means nobody said."""
+    said = [s if s.material != 'diamond' else replace(s, material=material) for s in stones]
+    return round(sum(export.carat(s) for s in said) * CARAT_G, 3)
+
+
+def weights(cast_g: float, stones_g: float) -> dict:
+    low, typical, high = POLISH_LOSS
+    return {'cast_g': cast_g, 'stones_g': stones_g, 'total_g': round(cast_g + stones_g, 3),
+            'polished_g': round(cast_g * (1 - typical), 3),
+            'polished_g_range': [round(cast_g * (1 - high), 3), round(cast_g * (1 - low), 3)],
+            'melt_g': [round(cast_g * (1 + f), 3) for f in FEEDERS]}
+
+
+def enamel_grams(fills) -> list[float]:
+    """[low, high] weight of the enamel laid in after casting; [] without any."""
+    mm3 = sum(abs(float(m.volume)) for name, m in fills if name.startswith('enamel_'))
+    return [round(mm3 * g / 1000, 2) for g in ENAMEL_G_CM3] if mm3 else []
+
+
+def _linked(assembly, metal):
+    """The linked bodies as they are in this version: each part keeps the metal that is still there."""
+    if assembly is None:
+        return None
+    left = seats.trimesh_to_manifold(metal)
+    return replace(assembly, parts=[(name, body ^ left) for name, body in assembly.parts])
+
+
+def _set_form(piece: Piece, metal):
+    """piece.as_set with whatever `metal` lost against piece.metal (a lighter version) taken off it too."""
+    if piece.as_set is None:
+        return None
+    removed = seats.trimesh_to_manifold(piece.metal) - seats.trimesh_to_manifold(metal)
+    return seats.manifold_to_trimesh(seats.trimesh_to_manifold(piece.as_set) - removed)
+
+
+def _signed(piece: Piece, out_dir: Path, photo) -> dict:
+    holes = None if photo is None else break_through.check(piece, photo)
+    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
+                             findings=piece.findings, assembly=_linked(piece.assembly, piece.metal), fills=piece.fills,
+                             plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set, holes=holes)
+    rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, piece.order.stone))
+    if enamel := enamel_grams(piece.fills):                  # never cast, never in cast_g or total_g
+        rep['weight'] |= {'enamel_g_estimate': enamel}
+    return rep
+
+
+def standard(piece: Piece, out_dir, photo=None) -> dict:
+    return _signed(piece, Path(out_dir) / 'standard', photo)
+
+
+def lighter_metal(piece: Piece) -> tuple:
+    """(metal, how) or (None, why nothing comes out)."""
+    o = piece.order
+    category = None if o.bangle else o.kind          # a bangle has a bore: lighten finds it like a finger hole
+    found = lighten.versions(piece.metal, karat=o.karat, category=category)
+    found = lighten.printer_guard(piece.metal, found)
+    best = found['lightest']
+    if best.strategy == 'none' or best.saved_frac < MIN_SAVING:
+        rejected = list(best.checks.get('refused') or [])
+        rejected += [f"{r['strategy']} fails castability" for r in best.checks.get('rejected_castability') or []
+                     if isinstance(r, dict) and 'strategy' in r]
+        why = best.checks.get('note') or (f'{100 * best.saved_frac:.1f} % could come out: no concealed mass is thicker '
+                                          f'than the {o.karat} wall floor')
+        return None, '; '.join([why, *rejected])
+    return lighten.to_trimesh(best.manifold), {'strategy': best.strategy,
+                                               'saved_pct': round(100 * best.saved_frac, 1), **best.params}
+
+
+def stones_changed(standard, lighter) -> str | None:
+    """What differs between the stones of the two versions, or None. Lighter means less gold behind the same design: a
+    pave laid again on a thinner wall comes out with other stones, and is then another piece."""
+    if len(standard) != len(lighter):
+        return f'the lighter version has {len(lighter)} stones, the standard {len(standard)}'
+    left = list(lighter)
+    for stone in standard:
+        near = min(left, key=lambda s: np.linalg.norm(np.subtract(s.position, stone.position)))
+        moved = float(np.linalg.norm(np.subtract(near.position, stone.position)))
+        if moved > SAME_PLACE_MM or near.name != stone.name:
+            at = [round(float(v), 2) for v in stone.position]
+            return f'the {stone.name} at {at} has no twin in the lighter version (nearest: {near.name}, {moved:.2f} mm away)'
+        left.remove(near)
+    return None
+
+
+def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None = None,
+                photo=None) -> tuple[dict | None, str | None]:
+    """(report, None) or (None, reason). A `lighter` with other stones raises: that is the builder's mistake to mend, not a
+    reason why the piece has no lighter version."""
+    if not standard_rep['castable']:
+        return None, 'the standard version does not pass the sign-off; it is fixed before gold comes out'
+    if lighter is None:
+        metal, how = lighter_metal(piece)
+        if metal is None:
+            return None, how
+        lighter = replace(piece, metal=metal, as_set=_set_form(piece, metal))
+    else:
+        if changed := stones_changed(piece.stones, lighter.stones):
+            raise ValueError(f'versions.lightweight: {changed}. Lay the stones once and reuse the layout')
+        saved = 1 - lighter.metal.volume / piece.metal.volume
+        if saved < MIN_SAVING:
+            return None, f"the builder's lighter piece saves {100 * saved:.1f} % of the gold"
+        how = {'strategy': 'built lighter', 'saved_pct': round(100 * saved, 1)}
+    folder = Path(out_dir) / 'lightweight'
+    rep = _signed(lighter, folder, photo)
+    if not rep['castable']:
+        shutil.rmtree(folder)  # files that fail the sign-off are not left looking deliverable
+        return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
+    return rep | {'lightening': how}, None
+
+
+def two_versions(piece: Piece, out_dir, lighter: Piece | None = None, photo=None) -> dict:
+    """photo: the one piece.camera was fitted on; both versions are searched for holes it does not show (break_through)."""
+    out_dir = Path(out_dir)
+    std = standard(piece, out_dir, photo)
+    light, reason = lightweight(piece, std, out_dir, lighter, photo)
+    rep = {'karat': piece.order.karat, 'colour': piece.order.colour, 'stone': piece.order.stone,
+           'standard': std, 'lightweight': light, 'lightweight_reason': reason, 'estimate_sources': SOURCES}
+    (out_dir / 'versions.json').write_text(json.dumps(rep, indent=1, default=str), encoding='utf-8')
+    return rep

@@ -241,6 +241,28 @@ def default_store():
 # The one call every Tripo caller makes
 # ---------------------------------------------------------------------------------------------------------
 
+def lookup(store, key: str, dest_glb) -> dict | None:
+    """The cached task with its mesh in dest_glb, or None. A cache that cannot be read is a miss, said aloud: the
+    design is generated again rather than the customer's job lost."""
+    try:
+        return store.get(key, dest_glb)
+    except (CacheError, OSError, ValueError) as e:  # OSError: network errors of requests too
+        Path(dest_glb).unlink(missing_ok=True)
+        print(f"WARNING: Tripo cache {store.name}: reading {key[:12]} failed, counted as a miss: {e!r}", flush=True)
+        return None
+
+
+def keep(store, key: str, glb, task: dict, meta: dict) -> dict:
+    """Store a paid mesh → its record. A failed upload never costs the mesh: it stays in `glb`, and the record says
+    that the cache does not have it."""
+    try:
+        return store.put(key, glb, task, meta)
+    except (CacheError, OSError, ValueError) as e:
+        print(f"WARNING: Tripo cache {store.name}: {key[:12]} was paid for and is NOT cached: {e!r}. "
+              f"The mesh is in {glb}", flush=True)
+        return {**task, "cache_error": repr(e)[:300]}
+
+
 def generate_cached(photo_bytes: bytes, model: str, settings: dict, dest_glb, generate, store=None,
                     meta: dict | None = None) -> tuple[dict, bool]:
     """Look up first; on a miss call generate() → (glb_path, task dict), store it, return (task, hit).
@@ -248,12 +270,12 @@ def generate_cached(photo_bytes: bytes, model: str, settings: dict, dest_glb, ge
     store = default_store() if store is None else store
     key = cache_key(photo_bytes, model, settings)
     if store is not None:
-        task = store.get(key, dest_glb)
+        task = lookup(store, key, dest_glb)
         if task is not None:
             return task, True
     glb, task = generate()
     if store is not None:
-        task = store.put(key, glb, task, {"model": model, "settings": settings, **(meta or {})})
+        task = keep(store, key, glb, task, {"model": model, "settings": settings, **(meta or {})})
     return task, False
 
 

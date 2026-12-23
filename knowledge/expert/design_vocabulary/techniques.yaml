@@ -184,6 +184,12 @@ techniques:
     dims: {web_bridge_proxy: [0.5, 0.8], web_hole_min: 0.5}
     cad_default: {bridge: 0.6, cross_wire: 0.25, hole_min: 0.4}
     sources: [repo.conventions, repo.group_classic, cooksongold.casting, stuller.cadcam]
+  openwork.pierced_sheet:
+    name: Pierced sheet (filigree plate)
+    definition: "A thin sheet pierced with a repeating motif (flower-of-life crescents and triangles), outlines engraved; the plate and gallery of a dome ring."
+    build: modelled
+    designer_measured: {sheet: 0.30, web_min: 0.27, period: 4.37, hole_share: 0.25, engraved_outline_depth: 0.07}
+    sources: [repo.takim6]
   openwork.motif_frame:
     name: Open motif frame
     definition: "A motif (leaf, rhombus, heart) drawn as an outline wire with an open centre."
@@ -252,6 +258,18 @@ techniques:
     definition: "Darkened recesses to bring up relief (mostly silver)."
     build: post_cast
     sources: [repo.group_classic]
+  texture.pebble:
+    name: Pebble / bubble
+    definition: "Close-packed domed bubbles over a field (the TAKIM 6 cuff's leaves); smooth valleys, no crease."
+    build: modelled
+    cad_default: {pitch: 0.9, depth: 0.22}
+    sources: [repo.takim6]
+  texture.bark:
+    name: Bark
+    definition: "Wandering cracks along the piece over gently domed plates."
+    build: modelled
+    cad_default: {pitch: 1.6, crack_width: 0.30, depth: 0.25}
+    sources: [gk]
   texture.scale:
     name: Scale skin
     definition: "Tiled overlapping scale texture (dragon, snake, fish tail)."
@@ -260,6 +278,12 @@ techniques:
     sources: [repo.group_figurative]
 
 motifs:
+  motif.leaf: {name: Leaf, definition: "A single leaf or a spray of leaves, with a midrib; sculpted, pierced or paved.", sources: [repo.pieces]}
+  motif.flower: {name: Flower, definition: "A blossom of petals round a centre.", sources: [repo.pieces, repo.group_rosegold]}
+  motif.butterfly: {name: Butterfly, definition: "Two pairs of wings round a body.", sources: [repo.pieces]}
+  motif.animal: {name: Animal, definition: "An animal or its head, sculpted: cat, lion, owl, hedgehog.", sources: [repo.pieces, repo.group_figurative]}
+  motif.human: {name: Human figure or face, definition: "A figure, head in profile or face, sculpted.", sources: [repo.pieces]}
+  motif.lettering: {name: Lettering / monogram, definition: "Letters or initials, raised, sunk or engraved.", sources: [repo.pieces]}
   motif.scroll: {name: Scroll, definition: "C/S curls, often ball-ended; drawn as 2D curves then embossed or swept as wire.", sources: [repo.group_classic, repo.group_rosegold, met.ornament_scroll]}
   motif.acanthus: {name: Acanthus, definition: "Deeply lobed leaf scroll; essential goldsmith ornament mid-17th to late 18th c., revived 19th c.", sources: [vam.acanthus_cossin, cooperhewitt.acanthus, skyjems.acanthus, repo.group_figurative]}
   motif.fleur_de_lis: {name: Fleur-de-lis, definition: "Stylised three-petal lily, heraldic.", sources: [repo.group_figurative]}
@@ -271,6 +295,8 @@ motifs:
   motif.quatrefoil: {name: Quatrefoil / clover, definition: "Four rounded lobes; Gothic/Moorish generic motif (see brand marker vca.alhambra).", sources: [gk]}
   motif.serpent: {name: Serpent, definition: "Coiled snake; Victorian peak c.1840-1880s; generic (see bulgari.serpenti).", sources: [rapaport.snakes]}
   motif.garland: {name: Garland / bow, definition: "Wreaths, swags, bows, laurel; Edwardian garland style.", sources: [adin.garland, gia.edwardian]}
+  motif.flower_of_life: {name: Flower of life, definition: "Overlapping circles on a triangular lattice: six-petal rosettes of vesicas; pierced or carved as a repeating lattice.", sources: [repo.takim6]}
+  motif.ribbed_rosette: {name: Ribbed rosette, definition: "A multi-petal flower whose petals are ribbed wire cages over a pillow, with a star cone and a centre bead or seat.", sources: [repo.takim6]}
   motif.whiplash: {name: Whiplash line, definition: "Long asymmetric S-curve; Art Nouveau.", sources: [vam.art_nouveau, britannica.art_nouveau]}
 
 styles:

@@ -68,6 +68,7 @@ def test_symmetry_and_grade():
     assert g['passed'] and set(g['metrics']) == {'surface_noise_um', 'castability'}, g  # crispness: same-design only
     g = F.house_level({'surface_noise_um': 99.0, 'normal_jitter_deg': 1.0}, castability='fail')
     assert not g['passed'] and set(g['failing']) == {'surface_noise_um', 'castability'}, g
+    assert F.house_level({})['passed'] is None  # SURFACE-23: nothing measured is no pass
     print(f"symmetry: torus score {s['score']}, error {s['error_mm']} mm; grading ok")
 
 

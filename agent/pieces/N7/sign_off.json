@@ -1,0 +1,28 @@
+{
+ "castable": false,
+ "failing": [
+  "casting: flow: 28 masses need their own feeder (0 severe); 818 abrupt thick-to-thin steps; one part needs 24 hot-spot feeders, more than any proven file (most proven: dragon 13)",
+  "quality gate: escalate (gauges: flow: 28 masses need their own feeder (0 severe) 24 vs bar not fail on the whole piece | detail: less detail: chord p95 10.91 um > 10.0 (coarsest 2 mm cell: chord 19.0 um) 10.91 vs bar 10.0 at (30.82, -0, 3.11) mm)"
+ ],
+ "notes": [
+  "casting: thickness: 4 small thin tips/rims (cosmetic)",
+  "casting: print: features below 0.20 mm (tips/rims below 0.15 print short); 417 debris triangles/fragments dropped",
+  "casting: clearance: 1 gaps, min 0.1191 mm: the parts fuse into one casting, as in the proven file 20 0.0369; open to >= 0.3 if they must move"
+ ],
+ "grams": 44.528,
+ "faces": 533490,
+ "size_mm": [
+  74.97,
+  9.5,
+  65.67
+ ],
+ "files": {
+  "stl": "/tmp/claude-0/s/927313914559/scratchpad/N7hand/N7_piece_L180_18Y_v1_mm.stl",
+  "3dm": "/tmp/claude-0/s/927313914559/scratchpad/N7hand/N7.3dm",
+  "pdf": "/tmp/claude-0/s/927313914559/scratchpad/N7hand/N7_spec.pdf",
+  "manifest": "/tmp/claude-0/s/927313914559/scratchpad/N7hand/N7_manifest.json"
+ },
+ "withdrawn": {
+  "reason": "signed with the claws drawn already closed over the stone, so no setter could put the stone in; bench.claws now hands claws over open: session 13 is signing this piece again"
+ }
+}

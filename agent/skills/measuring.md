@@ -1,0 +1,103 @@
+# Skill: measuring a photo
+
+Tools: `bench.camera`, `bench.flat_camera`, `bench.snap`, `bench.measure`, `bench.edges`, `bench.lens`. Fit the camera once, on the
+cut-out photo (with alpha), save it, and measure everything through it. A number from a photo has no depth of its own:
+1 % error in the distance of the chart is 1 % error in the size.
+
+## 1. Camera of a ring
+
+1. `camera.fit_ring` with `ignore` boxes round everything that is not plain band.
+2. No finger hole in the outline, or a head or object over part of it: click the band's edges on a zoom.
+   `inner_px`: 6 to 15 points on the near rim of the hole (never the far rim seen through it). `outer_px`: points on the
+   band's outside against the background, never on a head or ornament. Spread them as far round as the band is seen.
+3. Seen nearly side-on (over 86 degrees): give `thickness_mm` too, or ask for another photo. Without it the size can be
+   7 % wrong at an overlap of 0.995.
+4. Accept only with `overlap` >= 0.95, a small `head_lean_deg` and `click_miss_mm` under about 0.3, then look at
+   `camera.band_over(photo, cam, bore)`. A low overlap is not raised as an error: check it.
+5. Flared shanks and signets usually fail. Do not trace through such a camera.
+6. **Then `camera.refine` on the first coarse build** (or the clay): it turns, shifts and also finds how far away the lens
+   was, in seconds. It is needed for every piece with a tall head: from a lens taken too far away a head looks up to 14 % too
+   small on its band, and a true build is read as "wrong proportions". Trace again through the result, or measure what moved.
+7. The fitted band width reads low (8 to 13 % on two photos). It is not the width to build.
+
+## 2. Camera of a flat piece
+
+1. Pick the largest, least covered round stone or rim whose diameter is ordered or known.
+2. `flat_camera.camera_from_stone(photo.size, clicks, stone_mm, nearer_px=...)`. The edge whose side wall you can see is
+   the nearer one. Both tilt readings come back: overlay and check a second known size.
+3. Phone close-up: pass `focal_px` from the EXIF, or sizes can be off by about 4 %.
+4. No round stone: `camera_from_length(photo.size, [a, b], mm, tilt_deg=...)`, which assumes square-on unless told.
+
+## 3. Wire widths
+
+1. `snap.snap_all(photo, cam, chart, {'A': pixels, ...})`, then `snap.picture(photo, result)`: red marks on the edges.
+2. Trace every wire that runs within 0.6 mm of another, on the photo the camera was fitted on.
+3. Only edges against background are read. Metal on metal (joints, crossings, wire on band) comes back unread, not zero:
+   take the width from the read stretches.
+4. A pixel trace is taken as a round wire; pass `height_ratio` (height / width) for another section.
+
+## 4. Stones
+
+1. Click 8 points evenly round the girdle (5 at least, over more than half of it).
+2. `measure.measure_stone(cam, clicks, on=trace.Finger(r))` or `on=trace.Flat(z)`, at the girdle's height.
+   `colourless=False` for coloured stones; `shape=` and clicks on corners and tips for fancy cuts.
+3. Clicks on a bezel's outer rim: pass `wall_mm`. An inner lip hides the girdle, so that reading is small.
+4. Draw the seat direction (`best.normal`) on the photo. If it is wrong or `ambiguous` is set, take `readings[1]`.
+5. Write `raw_mm` beside the snapped `size_mm`.
+
+## 5. What the build still misses
+
+1. `edges.compare(photo, cam, metal, gems)`, then look at the picture. Red: in the photo, not in the build. Blue: in the
+   build, not in the photo.
+2. Check every line on a zoom of the photo: a missing wire or hole, a misplaced trace, or only a reflection.
+3. Red and blue side by side: the element is there but placed or sized wrong. Move it, do not add one.
+4. No red does not prove nothing is missing: gold lying on gold is too faint to be asked for. Also look at the render.
+5. Compare before and after a change: which lines appeared or went says more than the score.
+
+## 6. Memory of a run
+
+Measure the whole process tree while it runs (add up `/proc/<pid>/smaps_rollup` Pss of the run and its children):
+`ru_maxrss` of the script leaves out Blender and other child processes. On hand-built signets sign-off and pictures each
+took about 3 to 4 GB; on a brooch of 1.5 million faces the sign-off took 7.8 GB and the pictures 3.3. Run one heavy stage
+at a time, each in a process of its own.
+
+## 7. How sure a size is from one front photo
+
+- **Only ratios are sure** (opening to outside, stone to band), and only across the picture. Say ±5 % at best, and nothing about depth or the back.
+- **Millimetres need one known size:** an ordered inner diameter, ring size, chain or stone. Without one, every size is a guess; say so in the plan.
+- **Never read the opening or the width by eye or off a grey-background picture.** Cut the piece out, fit it (§1, §2), draw the fitted circle back on the photo and look. Readers who skipped this differed by 13 % on one bangle (brief 23 trial, 2026-12-22).
+- **Check a second ratio** that did not set the scale (tube width to opening, stone to band). If the two disagree by over 5 %, measure again before building.
+- **Ask the customer:** the inner diameter or ring size, the outside width or height, one thickness, and the weight they expect; ask for a side photo when depth matters.
+
+## 8. A photo that still has its background
+
+`uv run python engine/bench/cutout.py photo.jpg cut.png` (seconds, no model). Then **look at `cut_overlay.png`, zoomed**,
+before fitting anything: green line on the photo, what was cut on magenta. A clean run can still be wrong.
+
+- Plain background (paper, cloth, sweep, black): soft shadows go, the finger hole stays open. A frame that is not plain,
+  or an outline that runs over smooth picture, is refused.
+- Hard cast shadow or glare, gold on grey or white: add `--coloured`. It loses white or banded stones, silver and black
+  patina on the outline; small dark wedges of shadow can still stay between wires.
+- A glow or reflection came along: raise `--level`. Dim parts missing: lower it, or `--shadow off`.
+- Also check: highlights bitten out of the metal, pale stones gone, out-of-focus parts, a second object.
+- Refused or still wrong: `engine/preprocess.py photo.jpg cut.png` (a matting model; downloads about 1 GB once).
+
+## 9. The lens of a photo that gets softer with depth
+
+Only for a photo whose far side is plainly softer than its near side (a bracelet, a ring close up). Everything else stays sharp.
+
+1. Finish the camera and a first build first: the fit takes the depth of every edge from the build, so a wrong camera or a
+   build turned to the wrong side gives a wrong lens.
+2. `found = look.fit_lens(photo, piece, out_dir)`, then `print(found)`: the distance in focus and the opening in mm with their
+   errors, how many px the fit is off, and the blur read and fitted at each depth. For the judge's pictures use
+   `judging.pack(.., fit_lens=True)`, which does this itself.
+3. How it reads: at each of 10 depths it compares the photo's edges with the bench's own sharp picture, softened step by step.
+   Only places beside an edge of the build's metal count; reflections, stones, the cut-out's outline and jumps in depth do not.
+4. How good it is: on test photos with a known lens, in another light, the opening came back within 16 % and the focus within
+   3 mm of 55 mm depth. The test allows 25 % and 8 % of the depth. The mm hold only with the camera they were fitted with.
+5. `NoLens` says why: sharp, soft all over, too flat, too few edges, or depths that do not agree on one lens. The last is
+   often the build's fault: relief it lacks reads as blur (copies of a filigree ring melted 0.08 and 0.12 mm asked for twice the
+   true opening and are refused). A smooth band shows too little even when it is blurred
+   (a signet with 9 px of blur at the back was refused). Keep the sharp picture then; never choose a lens by eye.
+6. Look at the photo and the picture side by side. "Even softness" is what the photo has at every depth (a small or enlarged
+   file). It is reported and not drawn. A shop's cut-out keeps a hard outline where the picture's is soft: that is scissors.

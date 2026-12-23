@@ -1,6 +1,6 @@
 # Phase 0 results: Tripo v3.1 (Ultra geometry) on the 7 sealed blind photos
 
-Run 2026-10-20 on Ubicloud:
+Run 2026-10-20 on GitHub Actions:
 - Generation: run 39370174267 (H1: run 39369781970)
 - Scoring: run 39372022489
 
@@ -46,7 +46,7 @@ a chamfer of about 0.06 mm.
 5. **No AI mesh is watertight; they have 250–1550 shells and about 1.9M triangles each.** The repair step
    (union, debris removal, remesh) is mandatory, as the plan assumed.
 
-## Next experiments (cheap, all on Ubicloud)
+## Next experiments (cheap, all on GitHub Actions)
 
 1. ~~Re-run with background removal and cropping, plus `enable_image_autofix`, then compare.~~ Done: see
    [`PHASE0B_RESULTS.md`](PHASE0B_RESULTS.md). The floor sheets are gone, mean ring chamfer is 0.60 → 0.39 mm, and the judge

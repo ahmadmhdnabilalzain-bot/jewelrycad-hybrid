@@ -1,7 +1,7 @@
 """Complex designs, hidden sides: Tripo single-image vs multiview on figurative TRAINING pairs.
 
 usage: uv run python tools/complex_multiview.py probe|generate|score
-Run by .github/workflows/complex-multiview.yml, which extracts the 3 training pairs into data/multiview/ and
+Ran in the retired workflow complex-multiview (git history), which extracts the 3 training pairs into data/multiview/ and
 fetches earlier outputs from the release `complex-multiview` into multiview/ first.
 
 Both routes get the same input: the Phase 0b winner, engine/preprocess.py output (<name>.input.png) with
@@ -52,12 +52,12 @@ def request():
 
 
 def task_files():
-    return sorted(OUT.glob('*.task.json'))  # <hid>.task.json and <hid>.mv.task.json: one per paid task
+    return tg.paid_records(OUT)  # <hid>.task.json and <hid>.mv.task.json, or .started.json: one per paid task
 
 
 def step_of(path):
     n = path.name
-    return 'image-to-multiview' if n.endswith('.mv.task.json') else \
+    return 'image-to-multiview' if '.mv.' in n else \
         'multiview-to-model' if '-multiview.' in n else 'image-to-model'
 
 

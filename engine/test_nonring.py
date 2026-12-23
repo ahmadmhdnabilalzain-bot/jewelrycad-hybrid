@@ -98,15 +98,18 @@ assert len(man.decompose()) == 1, len(man.decompose())
 print('chain', rep, cp.report['size'])
 
 # 1b. the box caps survive the repair's debris pass (open scraps under 1 mm2 are dropped; one quad per cell was,
-# and the fill leaked through the cut chain: H5 came back a 3.4 mm3 shell), and a shell is reported as not solid
+# and the fill leaked through the cut chain: H5 came back a 3.4 mm3 shell), and a repair that leaks is refused
 import repair as R  # noqa: E402
 assert cp.report['caps']['sheets'] >= 1, cp.report['caps']
 _, drep = R.drop_debris(R.weld(cp.mesh)[0])
 assert drep['dropped_open_scraps'] == 0, drep
 shell = trimesh.creation.icosphere(subdivisions=3, radius=5.0)
 shell.update_faces(shell.triangles_center[:, 2] < 4.0)  # a sphere with its cap open: the fill leaks
-_, rr = N.repair_part(N.CastPart(shell, None, np.eye(4), {}, 4 / 3 * math.pi * 125), floor=False)
-assert not rr['solid'], rr['volume_mm3']
+try:
+    N.repair_part(N.CastPart(shell, None, np.eye(4), {}, 4 / 3 * math.pi * 125), floor=False)
+    raise AssertionError('a leaked shell came back as a part')
+except RuntimeError as e:
+    assert 'lost the piece' in str(e), e
 _, rr = N.repair_part(N.CastPart(trimesh.creation.icosphere(subdivisions=3, radius=5.0), None, np.eye(4), {},
                                  4 / 3 * math.pi * 125), floor=False)
 assert rr['solid'], rr['volume_mm3']
@@ -167,11 +170,13 @@ assert N.is_line_bracelet(spec('bracelet', 'bracelet.tennis')) and not N.is_line
 
 # 7. builders: an earring pair (2 bodies, bought hooks x2), a pendant with its eye, a tennis bracelet of links
 man, _ = N.trim(repaired(cpe), cpe.hull)
-metal, bought, brep = N.build(man, spec('earring', 'earring.drop', ['finding.french_hook']), 18)
+metal, bought, brep, skin = N.build(man, spec('earring', 'earring.drop', ['finding.french_hook']), 18)
 assert len(metal.decompose()) >= 2 and brep['pair'] in ('mirror', 'copy'), brep
+assert abs(skin.volume() - 2 * man.volume()) < 0.01 * man.volume()  # the AI form of both earrings: both are finished
+assert np.allclose(np.asarray(skin.bounding_box())[[0, 3]], np.asarray(metal.bounding_box())[[0, 3]], atol=0.5)
 assert any('ear wire' in b['item'].lower() and b['qty'] == 2 for b in bought), bought
 pm, _ = N.trim(repaired(cp), cp.hull)
-metal_p, bought_p, prep_ = N.build(pm, spec('necklace', 'pendant.drop', ['chain.cable']), 22)
+metal_p, bought_p, prep_, _ = N.build(pm, spec('necklace', 'pendant.drop', ['chain.cable']), 22)
 assert metal_p.volume() > pm.volume() and any('chain' in b['item'] for b in bought_p)
 metal_l, _, lrep = N.line_bracelet(spec('bracelet', 'bracelet.tennis', stones=[('station', 'princess', 28, 5.0)]),
                                    NS(construction={'length': NS(value=165.0)}), 18)
@@ -214,7 +219,7 @@ READINGS = {
 import understand as U  # noqa: E402
 import job  # noqa: E402
 
-sys.modules.update({'preprocess': fake('preprocess', preprocess=preprocess),
+sys.modules.update({'preprocess': fake('preprocess', preprocess=preprocess, release_models=lambda: None),
                     'photo_gate': fake('photo_gate', check_many=check_many), 'render': None,
                     'lighten': None})  # weight versions are engine/test_lighten.py's (a 65 mm cuff takes ~15 min)
 reader = U.RecordedProvider({k: {'spec': v} for k, v in READINGS.items()})
@@ -246,6 +251,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert steps['findings']['status'] == 'ok', steps['findings']
         assert steps['export']['status'] == 'ok', steps['export']
         assert steps['castability']['status'] == 'ok'
+        assert steps['castfix']['status'] == 'ok', steps['castfix']  # NOTESA-04: repaired like a ring, without its shank
         assert r['output']['solid'], r['output']
         if key != 'T1':
             assert names[names.index('image_to_3d') + 1:names.index('findings') + 1] == \

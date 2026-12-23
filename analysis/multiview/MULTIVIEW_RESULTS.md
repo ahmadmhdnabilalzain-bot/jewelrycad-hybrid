@@ -1,6 +1,6 @@
 # Hidden sides: Tripo single-image vs multiview on figurative pieces
 
-Run 2026-10-20 on Ubicloud, on **training** pairs only (release `training-data-v1`). The blind holdout was not
+Run 2026-10-20 on GitHub Actions, on **training** pairs only (release `training-data-v1`). The blind holdout was not
 touched: only the three named photos and STLs were extracted from `training_originals.zip`.
 
 **Question.** For complex figurative pieces, the photo hides the back and the far side. Tripo V3 can first

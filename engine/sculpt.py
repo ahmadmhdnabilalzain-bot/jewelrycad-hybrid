@@ -42,14 +42,9 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 from skimage.morphology import convex_hull_image
 
-try:  # engine/ on sys.path (CI runs tests from engine/) or the package layout
-    import judge as _judge
-    import karat as _karat
-    import lighten as L
-except ImportError:  # pragma: no cover
-    from . import judge as _judge
-    from . import karat as _karat
-    from . import lighten as L
+import judge as _judge
+import karat as _karat
+import lighten as L
 
 # --- Rules (designer evidence in the module docstring) ---------------------------------------------------------
 # wall: metal left under every visible face (the sculpted skin); rail: behind side faces (ring edges).
@@ -519,7 +514,7 @@ def flow_report(man: m3d.Manifold, kind: str, karat: str) -> dict:
     tm = L.to_trimesh(man)
     k = int(str(karat).rstrip("k"))
     rep, _ = C.analyse(np.asarray(tm.triangles, np.float64), kind=kind, karat=k, max_points=RULES["flow_points"],
-                       solid=man)
+                       solid=man, scale=1.0)
     ch = rep.get("checks") or {}
     fl = ch.get("flow") or {}
     return {"source": "engine/castability.py", "verdict": rep["verdict"], "passed": rep["verdict"] != "fail",

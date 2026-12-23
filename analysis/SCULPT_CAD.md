@@ -28,7 +28,7 @@ What the sculpt cannot do, measured and shown below:
 | Module | `engine/cad/sculpt.py`: `Sculpt().fit(ref, region)`, `.build(params) -> [Part]`, `sculpt_mesh(ref, symmetry, relief)` |
 | Self-checks | `engine/cad/test_sculpt.py`: 7 synthetic known-answer tests, plain asserts, no network, about 80 s. CI's self-checks now also run `engine/cad/test_*.py` |
 | Proof driver | `analysis/sculpt/run.py` (sculpt → finish_metrics and castability against the designer file → renders → sheets); zones in `analysis/sculpt/zones.py` |
-| Proof run | workflow `sculpt` (Namespace `jc-8`, the 4 pieces in parallel, triggered by `analysis/sculpt/RUN`); results in `analysis/sculpt/out/` |
+| Proof run | workflow `sculpt` (8 vCPU / 32 GB runner, the 4 pieces in parallel, triggered by `analysis/sculpt/RUN`); results in `analysis/sculpt/out/` |
 | Contract | `engine/cad/types.py` (track A, #288). Until it is merged, `sculpt.py` uses a local stub with the same names |
 
 ## 1. The pipeline
@@ -61,7 +61,7 @@ everywhere (the mermaid: 1285 of 2186 mm²). So `relief="auto"` only reports wha
 ## 2. Proof (cached meshes, 0 Tripo credits)
 
 Run: `analysis/sculpt/run.py` on this branch's final code, with preview renders (1024 px) on the session's 4-core
-container. The Namespace run (workflow `sculpt`, final 2048 px renders) was still queued behind the shared runners when
+container. The workflow run (`sculpt`, final 2048 px renders) was still queued behind the shared runners when
 this was written; when it runs it commits its own results to `analysis/sculpt/out/`.
 - **Raw data:** `analysis/sculpt/out/<piece>.json` (metrics, castability, the sculpt's stage report).
 - **Sheets:** `analysis/sculpt/out/img/<piece>_<view>.jpg` (photo | raw Tripo | sculpt | designer file).
@@ -159,4 +159,4 @@ What the renders show:
 
     uv run python engine/cad/test_sculpt.py                       # self-checks
     uv run python analysis/sculpt/run.py mermaid GLB PHOTO - out --designer STL --render   # one proof piece
-    # all four on Namespace: change analysis/sculpt/RUN (preview | final) on the branch
+    # all four on GitHub Actions: change analysis/sculpt/RUN (preview | final) on the branch

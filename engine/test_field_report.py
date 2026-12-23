@@ -3,9 +3,14 @@
 A synth ring with one planted thin prong (Ø0.38, under the 0.50 engine floor, above the 0.33 fail floor) is
 reported as "broken prong": the re-check must find that prong, write a rule candidate on prong Ø, evaluate the
 47-file proven guard, and write a regression case that engine/regression.py re-runs."""
+import hashlib
 import json
+import os
+import subprocess
 import sys
 import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import manifold3d as m3d
@@ -43,17 +48,67 @@ def job(tmp, tm, name):
     return d, target
 
 
+SECRET = 'test-secret'
+
+
+class Shop:
+    """The part of the web app a re-check talks to: the report, its files, the answer (web/lib/reports.ts)."""
+
+    def __init__(self, files):
+        self.files, self.sha, self.answers = files, {n: hashlib.sha256(b).hexdigest() for n, b in files.items()}, []
+        shop = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def reply(self, status, body=b''):
+                self.send_response(status)
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def allowed(self):
+                return self.path == f'/api/engine/reports/{RID}' and self.headers['Authorization'] == f'Bearer {SECRET}'
+
+            def do_GET(self):
+                if self.path.startswith('/file/'):
+                    return self.reply(200, shop.files[self.path[6:]])
+                if not self.allowed():
+                    return self.reply(401)
+                files = [{'name': n, 'sha256': shop.sha[n], 'url': f'{shop.url}/file/{n}'} for n in shop.files]
+                self.reply(200, json.dumps({**RAW, 'photos': [], 'result': None, 'files': files}).encode())
+
+            def do_POST(self):
+                if not self.allowed():
+                    return self.reply(401)
+                shop.answers.append(json.loads(self.rfile.read(int(self.headers['Content-Length']))))
+                self.reply(200, b'{"ok": true}')
+
+            def log_message(self, *_):
+                pass
+
+        server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        self.url = f'http://127.0.0.1:{server.server_port}'
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+
+
 reports = FR.proven_reports()
 assert len(reports) == 47, len(reports)
 
-# 1. the issue body the web app writes → a validated report
-body = ('Reported from the app.\n\n<!-- field-report -->\n```json\n{"job_id": "a1b2c3d4-0001", "category": "Broken prong", '
-        '"karat": "18k", "printer": "Asiga Max / castable wax", "part": "prong", "photos": [], "text": "claw snapped"}\n```\n')
-rep = FR.parse_issue(body)
-assert rep['category'] == 'broken_prong' and rep['part'] == 'prong' and rep['job_id'] == 'a1b2c3d4-0001', rep
-for bad in ('no block here', '```json\n{"job_id": "x", "category": "melted"}\n```', '```json\n{"job_id": "../x", "category": "other"}\n```'):
+# 1. the public issue carries an id and nothing else; the report itself is validated when the app hands it over
+RID = 'a1b2c3d4-0001-4000-8000-000000000001'
+assert FR.parse_issue(f'A factory reported a problem.\n\n```json\n{{"report_id":"{RID}"}}\n```\n') == RID
+for bad in ('no block here', '```json\n{"job_id": "x", "category": "other"}\n```', '```json\n{"report_id": "../x"}\n```'):
     try:
         FR.parse_issue(bad)
+        raise AssertionError(f'accepted {bad!r}')
+    except ValueError:
+        pass
+RAW = {'report_id': RID, 'category': 'Broken prong', 'karat': '18k', 'printer': 'Asiga Max / castable wax', 'part': 'prong',
+       'piece': 'ring', 'target_id_mm': None, 'text': 'claw snapped'}
+rep = FR.validate(RAW)
+assert rep['category'] == 'broken_prong' and rep['part'] == 'prong' and rep['report_id'] == RID, rep
+for bad in ({'category': 'melted'}, {'report_id': '../x'}):
+    try:
+        FR.validate({**RAW, **bad})
         raise AssertionError(f'accepted {bad!r}')
     except ValueError:
         pass
@@ -64,7 +119,7 @@ g = FR.proven_guard('thickness.prong', 0.60, reports)
 assert not g['ok'] and any(f['file'] == 'GLBR-0020' for f in g['failing_files']), g
 g = FR.proven_guard('thickness.prong', 0.30, reports)
 assert g['ok'] and g['fail'] == 0 and g['files'] == 47, g
-g = FR.proven_guard('flow.hot_feeders', 10, reports)   # dragon needs 19 feeders: a limit of 10 fails it
+g = FR.proven_guard('flow.hot_feeders', 10, reports)   # dragon measures 13 feeders: a limit of 10 fails it
 assert not g['ok'] and g['failing_files'][0]['file'] == 'dragon', g
 print('2 guard: ok', g['fail'], 'files fail a 10-feeder limit')
 
@@ -97,7 +152,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # 5. a report the engine missed (all claws Ø0.9): candidate above 0.9 → the guard rejects it, case stays WARN
     d2, _ = job(tmp, ring(0.9), 'fine')
-    res2 = FR.run(dict(rep, job_id='a1b2c3d4-0002'), d2, suite=suite, reports=reports)
+    res2 = FR.run(dict(rep, report_id='a1b2c3d4-0002'), d2, suite=suite, reports=reports)
     assert res2['caught'] == 'missed' and res2['measured']['level'] == 'pass', res2['measured']
     assert res2['candidate']['kind'] == 'floor' and not res2['candidate']['guard']['ok'], res2['candidate']
     assert res2['expect']['level'] == 'warn', res2['expect']
@@ -105,11 +160,36 @@ with tempfile.TemporaryDirectory() as tmp:
           res2['candidate']['guard']['fail'], 'proven files')
 
     # 6. wrong size on a file within tolerance: a sizing candidate, no floor
-    res3 = FR.run(dict(rep, job_id='a1b2c3d4-0003', category='size_wrong', part=None), d2, reports=reports)
+    res3 = FR.run(dict(rep, report_id='a1b2c3d4-0003', category='size_wrong', part=None), d2, reports=reports)
     assert res3['candidate']['kind'] == 'sizing' and res3['verify']['ring_id']['status'] == 'pass', res3['candidate']
     assert res3['caught'] == 'file_in_tolerance' and res3['expect'] == {'check': 'ring_id', 'level': 'pass',
                                                                         'target_mm': res3['candidate']['target_mm']}, res3
     print('6 size wrong:', res3['candidate']['measured_mm'], 'vs', res3['candidate']['target_mm'])
+
+    # 6b. a wrong size on a piece whose size nobody measured (a pendant): never called "in tolerance"
+    d4 = Path(tmp) / 'pendant'
+    d4.mkdir()
+    ring(0.9).export(d4 / 'design_metal.stl')
+    res4 = FR.run(FR.validate({**RAW, 'category': 'size_wrong', 'piece': 'pendant'}), d4, reports=reports)
+    assert res4['caught'] == 'not_measured' and res4['candidate']['kind'] == 'none', (res4['caught'], res4['candidate'])
+    assert 'did not measure the size' in FR.comment_md(res4)
+
+    # 6c. a customer's report end to end against a stand-in for the shop: read with the secret, answered privately,
+    # nothing of it in the public log, no file left behind
+    shop = Shop({'design_metal.stl': (d / 'design_metal.stl').read_bytes(), 'job_report.json': (d / 'job_report.json').read_bytes()})
+    env = {**os.environ, 'ENGINE_APP_URL': shop.url, 'ENGINE_CALLBACK_SECRET': SECRET, 'TMPDIR': tmp}
+    before = sorted(p.name for p in Path(tmp).iterdir())
+    done = subprocess.run([sys.executable, FR.__file__, 'recheck', '--report-id', RID], env=env, capture_output=True, text=True)
+    assert done.returncode == 0 and json.loads(done.stdout) == {'event': 'recheck_stored'}, (done.stdout, done.stderr[-800:])
+    assert sorted(p.name for p in Path(tmp).iterdir()) == before
+    [answer] = shop.answers
+    assert answer['caught'] == 'warn' and answer['candidate']['feature'] == 'thickness.prong', answer
+    assert 'claw snapped' not in json.dumps(answer) and 'report' not in answer
+    shop.files['design_metal.stl'] = shop.files['design_metal.stl'][:-50]      # not the file that was delivered
+    done = subprocess.run([sys.executable, FR.__file__, 'recheck', '--report-id', RID], env=env, capture_output=True, text=True)
+    assert done.returncode == 1 and 'recheck_failed' in done.stdout and len(shop.answers) == 1, done.stdout
+    assert 'design_metal' not in done.stdout + done.stderr, done.stdout + done.stderr
+    print('6c the shop: read, checked, answered, nothing published')
 # 7. porosity: the starved mass at the spot (modulus mass / neck), a FAIL-from ratio, and the guard (proven file
 # 20 ships a 7.18 mass on its neck, so 3.0 is rejected and 8.0 passes)
 flow = {'verdict': 'warn', 'hot_spot_sprues_max_per_part': 3, 'isolated_masses': [

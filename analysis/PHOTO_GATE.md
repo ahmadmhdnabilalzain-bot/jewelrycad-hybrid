@@ -36,7 +36,7 @@ second passing photo.
 
 ## Calibration protocol (`analysis/photo_gate/calibrate.py`, `.github/workflows/photo-gate.yml`)
 
-The calibration ran on Ubicloud, in 6 shards with BiRefNet masks, and needed no Tripo credits.
+The calibration ran on GitHub Actions, in 6 shards with BiRefNet masks, and needed no Tripo credits.
 - **Real photos:** every image in `training_originals.zip` and the 7 holdout PHOTOS (`holdout_photos.zip` only;
   the targets are never downloaded). **All must pass.**
   - The training zip holds 36 images: the 29 decoded pairs' photos plus copies of the 7 holdout photos (photos

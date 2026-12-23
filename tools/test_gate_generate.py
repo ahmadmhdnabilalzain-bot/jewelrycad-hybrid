@@ -19,6 +19,8 @@ import gate_generate as G
 import judge  # engine/, on the path via gate_generate
 import launch_gate as L
 
+TOTAL = G.SETS['benchmark'].credits
+
 # --- plan on the real benchmark ---------------------------------------------------------------------------------
 rows = G.plan()
 bench_ids = [d['id'] for d in yaml.safe_load(G.BENCHMARK.read_text())['designs']]
@@ -48,7 +50,7 @@ assert all(r['copies'] == G.copies_of(G._readings(G.UNDERSTANDING).get(r['id']) 
 # ready may be empty: once every design with a photo has its mesh, only the blocked ones are left
 # every design still missing is blocked for want of a photo or a recorded reading (#181), never silently skipped
 assert all('photo' in r['blocked'] or 'reading' in r['blocked'] for r in rows if r['blocked']), rows
-assert len(ready) * G.CREDITS_PER_DESIGN <= G.TOTAL_BUDGET, 'the plan fits the issue #177 budget'
+assert len(ready) * G.CREDITS_PER_DESIGN <= TOTAL, 'the plan fits the issue #177 budget'
 
 # --- photo resolution on a synthetic tree ------------------------------------------------------------------------
 with tempfile.TemporaryDirectory() as td:
@@ -104,13 +106,34 @@ with tempfile.TemporaryDirectory() as td:
     assert todo == ['tp1', 'CB98', 'N10'] and new == ['CB98', 'N10'], (todo, new)
     assert G.spent_so_far(tripo) == 50, 'a cache hit costs 0; a paid task its own credits_consumed'
     assert G.queue(work, only=['CB98'])[1] == ['CB98']
+    (tripo / 'CB98.started.json').write_text('{}')
+    assert G.spent_so_far(tripo) == 50 + G.CREDITS_PER_DESIGN, 'a request without an answer may have been charged'
+    (tripo / 'CB98.started.json').unlink()
+
+    # the paid run: an unclear answer ends it, before any other design is paid for
+    import tripo_generate as T
+    asked = []
+
+    def unclear(base, i, *a, **k):
+        asked.append(i)
+        raise T.TripoUnknownCharge('no answer')
+    keep = {n: getattr(T, n) for n in ('api_key', 'pick_base', 'balance', 'preprocess_photo', 'generate')}
+    T.api_key, T.pick_base, T.balance = lambda: 'k', lambda hdr: 'base', lambda *a: 1000.0
+    T.preprocess_photo, T.generate = lambda *a, **k: None, unclear
+    try:
+        assert G.stage_tripo(work, 480, TOTAL, only=['CB98', 'N10']) == 1 and asked == ['CB98'], asked
+        asked.clear()
+        assert G.stage_tripo(work, 480, 0, only=['CB98', 'N10']) == 0 and asked == [], 'no approved credits, no payment'
+    finally:
+        for n, f in keep.items():
+            setattr(T, n, f)
 
     # source lines: only designs with a GLB and the uploaded photo; parseable as the gate's sources format
     lines = G.source_lines(work)
     assert len(lines) == 1 and lines[0].startswith('  H9: '), lines
     entry = yaml.safe_load('sources:\n' + '\n'.join(lines))['sources']['H9']
-    assert entry == {'release': G.RELEASE, 'glb': 'H9.glb', 'photo': 'H9.input.png', 'reading': 'understanding',
-                     'judgment': 'none'}, entry
+    assert entry == {'release': G.SETS['benchmark'].release, 'glb': 'H9.glb', 'photo': 'H9.input.png', 'glb_sha256': G.sha256(tripo / 'H9.glb'),
+                     'photo_sha256': G.sha256(tripo / 'H9.input.png'), 'reading': 'understanding', 'judgment': 'none'}, entry
     # a design with a recorded judgment (analysis/launch_gate/judgments.json) is verified against it
     jf = Path(td) / 'judgments.json'
     jf.write_text(json.dumps({'judgments': {'H9': {'verdict': 'match'}}}))
@@ -138,13 +161,21 @@ assert L.judgments_for('no-such-design', 'gate') is None
 gate_entries = {k: e for k, e in (G._yaml(G.SOURCES).get('sources') or {}).items() if e.get('judgment') == 'gate'}
 assert set(gate_entries) <= set(recorded), 'every judgment: gate entry has a recorded judgment'
 
+# --- the other sets: every part C pair without a mesh can be generated, none is paid for without an approved budget -----
+pairs = G.plan(which='pairs')
+assert len(pairs) == 14 and not any(r['blocked'] for r in pairs), pairs
+assert {r['id'] for r in pairs} == {r['id'] for r in G.missing_pairs()} and all(len(r['sha256']) == 64 for r in pairs)
+assert [r['id'] for r in G.plan(which='fresh')] == [d['id'] for d in G.missing_fresh()]
+assert G.SETS['pairs'].credits == G.SETS['fresh'].credits == 0
+assert G.SETS['fresh'].release == yaml.safe_load(G.FRESH.read_text())['release']
+
 # --- caps ---------------------------------------------------------------------------------------------------------
-assert G.allowed(30, 10_000, 0) == G.MAX_PER_RUN, 'never more than 12 per run'
-assert G.allowed(5, 120, 0) == 3, 'never more than the run budget'
-assert G.allowed(12, 480, G.TOTAL_BUDGET - 80) == 2, 'never past the total budget over all runs'
-assert G.allowed(12, 480, G.TOTAL_BUDGET) == 0
-assert G.allowed(12, 480, G.TOTAL_BUDGET + 40) == 0
-assert G.MAX_PER_RUN * G.CREDITS_PER_DESIGN <= 480 and G.TOTAL_BUDGET == 1300
+assert G.allowed(30, 10_000, 0, TOTAL) == G.MAX_PER_RUN, 'never more than 12 per run'
+assert G.allowed(5, 120, 0, TOTAL) == 3, 'never more than the run budget'
+assert G.allowed(12, 480, TOTAL - 80, TOTAL) == 2, 'never past the total budget over all runs'
+assert G.allowed(12, 480, TOTAL, TOTAL) == 0
+assert G.allowed(12, 480, TOTAL + 40, TOTAL) == 0
+assert G.MAX_PER_RUN * G.CREDITS_PER_DESIGN <= 480 and TOTAL == 1300
 assert G.MODEL == 'v3.1-20260211' and G.AUTOFIX, 'the one benchmark setting (BENCHMARK_POLICY.md rule 3)'
 
 print(f'test_gate_generate: OK ({len(rows)} missing, {len(ready)} ready ≈ {len(ready) * 40} credits)')

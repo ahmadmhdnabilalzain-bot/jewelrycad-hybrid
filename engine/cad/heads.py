@@ -1,12 +1,11 @@
 """Heads and settings library (full-CAD track B, issue #289; analysis/FULL_CAD.md).
 
-Parametric builders for every head a designer takes from a Matrix Gold / Rhino library, built as exact CadQuery
-solids and returned as `cad.types.Part`s with their stones in real seats:
+Parametric builders for every head a designer takes from a Matrix Gold / Rhino library, built as closed solids (rings
+of points, manifold3d: cad.contour) and returned as `cad.types.Part`s with their stones in real seats:
 
-- `claw_head`     prongs / claws for every cut (round, oval, cushion, pear, marquise, emerald, princess, radiant,
-                  asscher): round, flat-tab, V (pear and marquise points) and double claws; a basket of rails;
-                  an optional lower gallery rail; `cathedral` arches to the shank.
-- `bezel_head`    a full bezel following the cut, with the seat ledge and an open back.
+- `claw_head`     prongs / claws for every faceted cut: round, flat-tab, V (points and sharp corners) and double claws;
+                  a basket of rails; an optional lower gallery rail.
+- `bezel_head`    a full bezel following any cut, a cabochon's too, its wall tapered to the lip, over a tapered collet.
 - `halo_head`     a halo of melee around ANY outline (the centre cut offset), one or two rows, shared beads or
                   shared claws, on a halo plate under the centre's basket.
 - `cluster_head`  packed stones of any cuts (W2's 10 ovals) held by SHARED claws where two girdles meet and single
@@ -20,7 +19,7 @@ renderer's and 3DM export's (export.CUTS: table / crown / girdle / pavilion as f
 round), so the seat matches the stone the customer sees.
 
 Local frame of a head: the seat plane at z = 0 (where the pavilion meets the seat's cone rim), the table up (+z), a
-fancy cut's length along x. `place(part, frame)` moves a part into the ring frame (cad.types.FRAME: finger axis Y,
+fancy cut's length along x (a pear's, heart's or trillion's point at +x). `place(part, frame)` moves a part into the ring frame (cad.types.FRAME: finger axis Y,
 head +Z). Units mm. Gauges come from seats.RULES / CONVENTIONS §3 and engine/karat.py (designer minimums are floors).
 """
 from __future__ import annotations
@@ -29,39 +28,43 @@ import math
 from dataclasses import dataclass
 
 import cadquery as cq
+import manifold3d as m3d
 import numpy as np
 
+import export
+import seat_rules
 import seats
-from cad.types import Part, StonePlacement
+from cad import contour as K
+from cad.types import ANGLE_DEG, CHORD_MM, Part, PlanGap, StonePlacement
 
-try:  # karat-scaled minimums (soft 21k/22k need thicker prongs and bezels)
-    import karat as _karat
-except ImportError:  # pragma: no cover
-    _karat = None
-
-CUTS = {  # table, crown height, girdle thickness, pavilion depth (fractions of the width): export.CUTS
-    "round": (0.57, 0.162, 0.03, 0.431), "oval": (0.55, 0.14, 0.03, 0.43), "pear": (0.55, 0.14, 0.03, 0.43),
-    "marquise": (0.55, 0.14, 0.03, 0.43), "cushion": (0.60, 0.15, 0.03, 0.50), "princess": (0.70, 0.10, 0.03, 0.60),
-    "emerald": (0.65, 0.12, 0.03, 0.45), "radiant": (0.65, 0.12, 0.03, 0.55), "asscher": (0.65, 0.12, 0.03, 0.45),
-}
+# table, crown height, girdle thickness, pavilion depth (fractions of the width): export.CUTS itself, so the seat is
+# cut for exactly the stone the renderer and the 3DM show (the published standard proportions, bar B5)
+CUTS = {**export.CUTS, "cabochon": (0.0, export.CABOCHON_DOME, 0.0, 0.0)}
 SHAPES = tuple(CUTS)
-SQUARE_CORNER = {"princess": 0.02, "radiant": 0.10, "emerald": 0.15, "asscher": 0.20}  # seats.CORNER_CUT
+SQUARE_CORNER = {"princess": 0.02, "radiant": 0.10, "emerald": 0.15, "asscher": 0.20, "baguette": 0.0}  # chamfer / W
+SQUARE = ("round", "asscher")  # cuts as long as they are wide
 
 HEAD_RULES = {
     "fit": 0.03,              # seat = girdle + 0.03 all round (stone_policy cip_fit; setters cut 0.02–0.05)
     "clear_above": 1.5,       # the seat cutter keeps this much room above the girdle (no metal over the crown)
     "hole_ratio": 0.45,       # light hole Ø / width (CONVENTIONS §3: 0.3–0.5)
     "tip_over_crown": 0.25,   # a claw tip leans this far in over the girdle (set position, CONVENTIONS §3)
-    "tip_above_girdle": 0.35,  # claw tip centre above the girdle top
     "basket_depth": 0.9,      # basket bottom below the culet's seat plane, as × pavilion depth
-    "rail_d": 0.55,           # basket / gallery rail Ø (≥ the 0.53 prong floor)
+    "rail_d": (0.17, 0.55, 1.1),  # basket / gallery rail Ø: x the stone's width, least, most (designers' frames 0.8-1.3)
     "rail_gap": 0.25,         # gap between the girdle and the upper rail
-    "bezel_wall": 0.55,       # bezel wall at the girdle (CONVENTIONS: 0.5–0.6; karat floor)
-    "bezel_lip": 0.25,        # bezel wall above the girdle (burnished over the crown)
-    "bezel_ledge": 0.3,       # seat ledge width under the girdle
+    "collet_taper_deg": 9.0,  # a bezel's outside draws in toward its foot by this much (designers' 8-10)
+    "culet_clear": 0.3,       # a bezel ends this far below the culet
     "halo_gap": 0.25,         # centre girdle to halo melee girdle
     "melee_gap": 0.08,        # melee girdle to girdle along the halo / in the cluster
-    "plate": 0.6,             # halo / cluster / pavé plate under the seats
+    "plate": 0.6,             # cluster / pavé plate under the seats
+    "halo_plate": 0.4,        # a halo's plate: the pavé-plate gauge (castability PAVE_PLATE), so the halo hangs less
+    "halo_melee_drop": 0.2,   # a halo's melee girdles sit this far under the centre's (designers: level, <= 0.3)
+    # the designer seats (analysis/SEATS_RESULTS.md, bar B4): rg180's cups (halo, cluster) and rg154's pavé
+    "cup_hole_ratio": 0.411,  # rg180 bore / D
+    "pave_hole_ratio": 0.443,  # rg154 hole / D
+    "pave_rim_ratio": 0.621,  # rg154 cone Ø 0.05 under the surface / D
+    "pave_cone_depth": 0.133,  # rg154 cone depth from the surface / D (a bur cone, steeper than the pavilion on D > 1)
+    "rim_below_surface": 0.05,  # where rg154's rim is measured
 }
 
 
@@ -69,85 +72,26 @@ HEAD_RULES = {
 
 def dims(shape: str, L: float, W: float) -> tuple[float, float]:
     if shape not in CUTS:
-        raise ValueError(f"unknown cut {shape!r}; known: {SHAPES}")
-    return (W, W) if shape in ("round", "asscher") else (float(L), float(W))
+        raise PlanGap(f"no head for the cut {shape!r}; known: {', '.join(SHAPES)}")
+    return (W, W) if shape in SQUARE else (float(L), float(W))
 
 
 def outline_points(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
-    """Girdle outline (n, 2), counter-clockwise, centred, length along x (seats.stone_outline)."""
+    """Girdle outline (n, 2), counter-clockwise, centred, length along x."""
     L, W = dims(shape, L, W)
-    return seats.stone_outline(shape, L, W, n)
+    if shape == "cabochon":
+        shape = "oval"
+    return seats.stone_outline(shape, L, W, n) if shape in seats.FANCY_SHAPES else export._outline(shape, L, W, n)
 
 
-def outline_wire(shape: str, L: float, W: float, z: float = 0.0, grow: float = 0.0) -> cq.Wire:
-    """The girdle outline as an EXACT closed wire at height z: circle, ellipse, two arcs (marquise), an arc and two
-    splines (pear), straight sides with chamfered corners (step cuts), a periodic spline (cushion); grown by
-    `grow` (offset2D, round corners) when given."""
+def outline(shape: str, L: float, W: float, fill: bool = False) -> K.Contour:
+    """The girdle outline as a Contour. fill: a heart's cleft bridged, for the walls and plates that run round it."""
     L, W = dims(shape, L, W)
-    a, b = L / 2, W / 2
-    wp = cq.Workplane("XY")
-    if shape == "round":
-        w = wp.circle(b).val()
-    elif shape == "oval":
-        w = wp.ellipse(a, b).val()
-    elif shape == "marquise":
-        w = wp.moveTo(-a, 0).threePointArc((0, -b), (a, 0)).threePointArc((0, b), (-a, 0)).close().val()
-    elif shape == "pear":
-        x0 = -a + b
-        tip = np.array([a - x0, 2 * b])
-        tip = tuple(tip / np.linalg.norm(tip))
-        xs = np.linspace(x0, a, 7)[1:-1]
-        u = (xs - x0) / (a - x0)
-        lo = [(float(x), float(-b * (1 - t * t))) for x, t in zip(xs, u)]
-        w = (wp.moveTo(x0, b).threePointArc((-a, 0), (x0, -b))
-             .spline(lo + [(a, 0.0)], tangents=[(1, 0), tip], includeCurrent=True)
-             .spline([(x, -y) for x, y in lo[::-1]] + [(x0, b)], tangents=[(-tip[0], tip[1]), (-1, 0)],
-                     includeCurrent=True)
-             .close().val())
-    elif shape == "cushion":
-        p = seats.stone_outline("cushion", L, W, 40)
-        w = cq.Workplane("XY").spline([tuple(q) for q in p], periodic=True).close().val()
-    else:  # princess, radiant, emerald, asscher: straight sides, chamfered corners
-        k = SQUARE_CORNER[shape] * W
-        pts = [(a, -b + k), (a, b - k), (a - k, b), (-a + k, b), (-a, b - k), (-a, -b + k), (-a + k, -b), (a - k, -b)]
-        if k <= 1e-9:
-            pts = pts[::2]
-        w = wp.polyline(pts).close().val()
-    if not isinstance(w, cq.Wire):
-        w = cq.Wire.assembleEdges([w]) if isinstance(w, cq.Edge) else w
-    if grow:  # offset in the XY plane, then lift: OCC's offset of a lifted circle lands at 2z
-        w = w.offset2D(grow, "arc")[0]
-    return w.translate(cq.Vector(0, 0, z)) if z else w
-
-
-def _scaled(w: cq.Wire, s: float, z: float) -> cq.Wire:
-    return w.scale(s).translate(cq.Vector(0, 0, z - w.Center().z * s))
-
-
-def perimeter(shape: str, L: float, W: float, grow: float = 0.0) -> float:
-    return outline_wire(shape, L, W, grow=grow).Length()
-
-
-def points_along(shape: str, L: float, W: float, grow: float, spacing: float, n: int | None = None,
-                 start: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
-    """Evenly spaced points (and outward normals, xy) on the outline grown by `grow`: n points, or as many as fit at
-    `spacing` (arc length). start: fraction of the length where the first point sits."""
-    w = outline_wire(shape, L, W, grow=grow)
-    length = w.Length()
-    n = n or max(3, int(length // spacing))
-    pts, nrm = [], []
-    for i in range(n):
-        t = (start + i / n) % 1.0
-        p = w.positionAt(t)
-        tg = w.tangentAt(t)
-        pts.append((p.x, p.y))
-        nrm.append((tg.y, -tg.x))  # outward for a counter-clockwise wire
-    nrm = np.asarray(nrm)
-    pts = np.asarray(pts)
-    c = pts.mean(0)
-    flip = np.sum((pts - c) * nrm, axis=1) < 0
-    nrm[flip] *= -1
-    return pts, nrm / np.linalg.norm(nrm, axis=1, keepdims=True)
+    if shape == "baguette":
+        p = np.array([(L, W), (-L, W), (-L, -W), (L, -W)]) / 2
+    else:
+        p = outline_points(shape, L, W, 72 if shape == "round" else 144)
+    return K.contour(p, K.CLEFT_FILL_MM if fill and shape == "heart" else 0.0)
 
 
 # --- gems and seats ---------------------------------------------------------------------------------------------
@@ -162,39 +106,46 @@ def girdle_z(shape: str, W: float) -> float:
     return (1 - seats.RULES["cone_rim_ratio"]) * proportions(shape, W)["pavilion"]
 
 
-def gem_solid(shape: str, L: float, W: float, grow: float = 0.0) -> cq.Workplane:
-    """The stone (girdle bottom at z = 0): pavilion lofted to a culet, girdle band, crown lofted to the table."""
-    L, W = dims(shape, L, W)
+CULET = 0.02  # a pavilion ends in a facet this share of the outline
+
+
+def gem_solid(shape: str, L: float, W: float, grow: float = 0.0, pav_grow: float | None = None) -> m3d.Manifold:
+    """The stone (girdle bottom at z = 0): pavilion to a culet, girdle band, crown to the table; a cabochon's flat base
+    and dome. grow: every face offset outward (a seat's clearance); pav_grow: the pavilion's own (default grow)."""
+    c = outline(shape, L, W)
     pr = proportions(shape, W)
-    gw = outline_wire(shape, L, W, 0.0, grow)
-    gt = outline_wire(shape, L, W, pr["girdle"], grow)
-    culet = _scaled(outline_wire(shape, L, W), 0.02, -pr["pavilion"] - grow)
-    table = _scaled(outline_wire(shape, L, W), pr["table"], pr["girdle"] + pr["crown"] + grow)
-    pav = cq.Solid.makeLoft([culet, gw], True)
-    band = cq.Solid.extrudeLinear(cq.Face.makeFromWires(gw), cq.Vector(0, 0, pr["girdle"]))
-    crown = cq.Solid.makeLoft([gt, table], True)
-    return cq.Workplane("XY").add(pav).union(cq.Workplane("XY").add(band)).union(cq.Workplane("XY").add(crown))
+    if shape == "cabochon":
+        q = np.linspace(0.0, 1.0, 13)[1:-1]
+        dome = [(c.at(grow, math.sqrt(1 - t * t)), pr["crown"] * t + grow) for t in q]
+        return K.loft([(c.at(grow), 0.0), (c.at(grow), max(grow, 0.01)), *dome, (c.at(0.0, 0.12), pr["crown"] + grow)])
+    pg = grow if pav_grow is None else pav_grow
+    return K.loft([(c.at(0.0, CULET), -pr["pavilion"] - pg), (c.at(pg), 0.0), *([(c.at(grow), 0.0)] if pg != grow else []),
+                   (c.at(grow), pr["girdle"]), (c.at(0.0, pr["table"]), pr["girdle"] + pr["crown"] + grow)])
 
 
 def seat_cutter(shape: str, L: float, W: float, depth: float, fit: float = HEAD_RULES["fit"],
-                hole_ratio: float | None = HEAD_RULES["hole_ratio"], clear_above: float | None = None
-                ) -> cq.Workplane:
-    """The seat of one stone in its local frame (seat plane z = 0): the stone itself grown by `fit` (claws, beads and
-    bezel walls are modelled in their SET position, so the seat is the stone's negative: their tips keep hugging the
-    crown, the pavilion bears on the metal it touches), plus a light hole (hole_ratio × the outline) from the seat
-    plane down `depth`. clear_above: an extra drop-in column above the girdle (for a seat cut into a plate)."""
-    L, W = dims(shape, L, W)
+                hole_ratio: float | None = HEAD_RULES["hole_ratio"], clear_above: float | None = None,
+                bur: tuple | None = None) -> m3d.Manifold:
+    """The seat of one stone in its local frame (seat plane z = 0): the stone itself, its girdle and crown grown by
+    `fit` (claws, beads and bezel walls are modelled in their SET position, so the seat is the stone's negative: their
+    tips keep hugging the crown) and its pavilion not grown (it bears on the cone, as a setter cuts it: the rim is the
+    stone's 0.74 × D, rg180's cups 0.729), plus a light hole (hole_ratio × the outline) from the seat plane down
+    `depth`. clear_above: an extra drop-in column above the girdle (for a seat cut into a plate). bur: (z_rim,
+    rim_ratio, cone_depth) a round bur cone from rim_ratio × D at z_rim down cone_depth to the hole (rg154's pavé
+    seats are cut steeper than the pavilion)."""
+    c = outline(shape, L, W)
     zg = girdle_z(shape, W)
-    out = gem_solid(shape, L, W, grow=fit).translate((0, 0, zg))
+    out = [gem_solid(shape, L, W, grow=fit, pav_grow=0.0).translate([0, 0, zg])]
+    if bur is not None:
+        z_rim, rim_ratio, cdepth = bur
+        r0, r1 = rim_ratio * W / 2, (hole_ratio or 0.3) * W / 2
+        out.append(m3d.Manifold.cylinder(cdepth, r1, r0, K.segments(r0)).translate([0, 0, z_rim - cdepth]))
     if clear_above:
-        top = outline_wire(shape, L, W, zg + proportions(shape, W)["girdle"], fit)
-        out = out.union(cq.Workplane("XY").add(cq.Solid.extrudeLinear(cq.Face.makeFromWires(top),
-                                                                      cq.Vector(0, 0, clear_above))))
+        z = zg + proportions(shape, W)["girdle"]
+        out.append(K.slab(c, z - 0.01, z + clear_above, fit))
     if hole_ratio:
-        hole = _scaled(outline_wire(shape, L, W), hole_ratio, 0.05)
-        out = out.union(cq.Workplane("XY").add(cq.Solid.extrudeLinear(cq.Face.makeFromWires(hole),
-                                                                      cq.Vector(0, 0, -depth - 0.05))))
-    return out
+        out.append(K.loft([(c.at(0.0, hole_ratio), -float(depth)), (c.at(0.0, hole_ratio), 0.05)]))
+    return K.union(out)
 
 
 def stone(shape: str, L: float, W: float, setting: str, material: str = "diamond", part: str | None = None,
@@ -210,184 +161,279 @@ def stone(shape: str, L: float, W: float, setting: str, material: str = "diamond
 
 # --- claws ------------------------------------------------------------------------------------------------------
 
-def prong_d(W: float, karat: int = 18) -> float:
-    """Claw Ø for a stone of width W (seats.prong_diameter, CONVENTIONS §3), never below the karat's floor."""
-    d = seats.prong_diameter(W)
-    if _karat is not None:
-        try:
-            d = max(d, float(_karat.part_minimum("prong", karat)))
-        except Exception:  # noqa: BLE001  (an unknown karat keeps the designer value)
-            pass
-    return d
+def retainer_top(W: float, zt: float, d: float) -> float:
+    """Height of a claw's or bead's top over the seat plane, modelled closed over the girdle whose top is at `zt`
+    (seat_rules.prong_tip_set)."""
+    return seat_rules.prong_tip_set(W, zt, d)
+
+
+def prong_d(W: float, karat: int = 18, shape: str = "round") -> float:
+    """Claw Ø for a stone of width W (seat_rules.prong_diameter)."""
+    return seat_rules.prong_diameter(W, shape, karat)
 
 
 @dataclass
 class Claw:
     xy: tuple          # where the claw meets the girdle (outline point)
     normal: tuple      # outward direction at that point
-    kind: str = "round"  # round | tab (flat, emerald corners) | v (pear/marquise points) | double
+    kind: str = "round"  # round | tab (flat, a step cut's corners) | v (points and sharp corners)
+    arms: tuple = ()   # a V's two ends along the outline
+    foot: tuple = ()   # (xy, normal) its post springs from, when that is not its own (a double claw's shared foot)
 
 
-def claw_layout(shape: str, L: float, W: float, n: int | None = None, double: bool = False) -> list[Claw]:
-    """Where the claws hold each cut (CONVENTIONS §3 and the trade's standard heads):
-    round 4 (or 6), oval 4 on the diagonals (or 6), cushion 4 on the corners, pear 5 (a V on the point and four on the
-    round end), marquise 6 (two Vs on the points and two pairs on the sides) or 4 (the two Vs and one each side),
-    emerald / radiant / asscher / princess 4 corner tabs (V on a princess). double=True doubles every claw except
-    the Vs (eight-claw double heads)."""
+# the claw counts each cut is held with (the trade's heads: bench_setting prong_count, CONVENTIONS §3)
+CLAW_COUNTS = {"round": tuple(range(3, 13)), "oval": (4, 6, 8), "cushion": (4, 6, 8), "pear": (3, 4, 5, 6, 7),
+               "marquise": (4, 6, 8), "heart": (3, 5, 6), "trillion": (3, 6), "princess": (4, 6, 8),
+               "emerald": (4, 6, 8), "radiant": (4, 6, 8), "asscher": (4, 8), "baguette": (4, 6),
+               "lozenge": (4,)}
+SIX_FROM_LW = 1.2  # six claws on a cornered stone: its corners and the middles of its long sides, on a long one only
+V_ARM = 1.1        # a V claw's arms run this far along the outline each way, x the claw's diameter
+
+
+def claw_count(shape: str, L: float, W: float, photo: int | None = None) -> int:
+    """The claws of a head: what the photo shows (a PlanGap when the cut has no such head), else the bench rule's
+    count (seat_rules.prong_count), on a cut without that head the nearest one the trade makes."""
+    if shape not in CLAW_COUNTS:
+        raise PlanGap(f"no claw head for the cut {shape!r}: a {shape} is held by a bezel")
+    known = [k for k in CLAW_COUNTS[shape] if k != 6 or shape not in SQUARE_CORNER or L >= SIX_FROM_LW * W]
+    if photo:
+        if photo not in known:
+            raise PlanGap(f"no {photo}-claw head for a {shape} {L:g} x {W:g} (known: {known})")
+        return photo
+    asked = 3 if shape == "trillion" else 5 if shape == "heart" else seat_rules.prong_count(W, shape, L)
+    return min(known, key=lambda k: abs(k - asked))
+
+
+def claw_layout(shape: str, L: float, W: float, n: int | None = None, double: bool | str = False, compass: bool = False,
+                v_tips: bool = False, d: float | None = None) -> list[Claw]:
+    """Where the claws hold each cut: evenly round a round; on an oval's and a cushion's diagonals; on the corners of a
+    cornered cut (tabs; a V on a princess), two a corner for eight, the long sides' middles for six; a V on every point
+    of a pear, marquise, heart, trillion and lozenge and round claws between. double: a pair in place of every claw but the Vs ("alternate": of every
+    second one, a crown's: single claws on the axes, pairs between).
+    compass: four claws at the ends of the axes instead of the diagonals. v_tips: a V on every corner. d: claw Ø."""
+    n = claw_count(shape, L, W, n)
     L, W = dims(shape, L, W)
+    d = d or prong_d(W, shape=shape)
+    c = outline(shape, L, W)
+    size = c.length()
+    place = np.linspace(0.0, size, 2880, endpoint=False)
+    pts, nrm = c.along(place)
+    bearing = np.degrees(np.arctan2(pts[:, 1], pts[:, 0]))
+
+    def at(u, kind="round"):
+        (q,), (m,) = c.along(np.array([u]))
+        arms = tuple(map(tuple, c.along(np.array([u - V_ARM * d, u + V_ARM * d]))[0])) if kind == "v" else ()
+        return u, Claw(tuple(q), tuple(m), kind, arms)
+
+    def facing(deg, kind="round"):
+        return at(place[int(np.argmin(np.abs((bearing - deg + 180) % 360 - 180)))], kind)
+
     a, b = L / 2, W / 2
-    out: list[Claw] = []
-
-    def on_outline(angle_deg):
-        # ray from the centre at the angle → the outline point and its outward normal
-        p = outline_points(shape, L, W, 360)
-        ang = np.degrees(np.arctan2(p[:, 1], p[:, 0]))
-        i = int(np.argmin(np.abs((ang - angle_deg + 180) % 360 - 180)))
-        q, q0, q1 = p[i], p[i - 1], p[(i + 1) % len(p)]
-        t = q1 - q0
-        nrm = np.array([t[1], -t[0]])
-        nrm = nrm if nrm @ q >= 0 else -nrm
-        return tuple(q), tuple(nrm / np.linalg.norm(nrm))
-
-    if shape == "round":
-        k = n or 4
-        angs = [45 + 360 * i / k for i in range(k)] if k == 4 else [90 + 360 * i / k for i in range(k)]
-        out = [Claw(*on_outline(t)) for t in angs]
-    elif shape == "oval":
-        k = n or 4
-        if k == 4:
-            ang = math.degrees(math.atan2(b, a))
-            angs = [ang, 180 - ang, 180 + ang, -ang]
-        else:
-            angs = [0, 60, 120, 180, 240, 300]
-        out = [Claw(*on_outline(t)) for t in angs]
-    elif shape == "cushion":
-        ang = math.degrees(math.atan2(b, a))
-        out = [Claw(*on_outline(t)) for t in (ang, 180 - ang, 180 + ang, -ang)]
-    elif shape == "pear":
-        out = [Claw((a, 0.0), (1.0, 0.0), "v")]
-        out += [Claw(*on_outline(t)) for t in (100, 160, 200, 260)]
-    elif shape == "marquise":
-        out = [Claw((a, 0.0), (1.0, 0.0), "v"), Claw((-a, 0.0), (-1.0, 0.0), "v")]
-        if (n or 6) >= 6:
-            out += [Claw(*on_outline(t)) for t in (60, 120, 240, 300)]
-        else:
-            out += [Claw(*on_outline(t)) for t in (90, 270)]
-    else:  # step and princess cuts: the corners
-        kind = "v" if shape == "princess" else "tab"
-        k = SQUARE_CORNER[shape] * W
-        for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
-            c = (sx * (a - k / 2), sy * (b - k / 2))
-            nrm = np.array([sx, sy], float) / math.sqrt(2)
-            out.append(Claw(c, tuple(nrm), kind))
-    if double:
-        split = []
-        for c in out:
-            if c.kind == "v":
-                split.append(c)
-                continue
-            q = np.asarray(c.xy)
-            t = np.array([-c.normal[1], c.normal[0]]) * 0.32 * prong_d(W)
-            split += [Claw(tuple(q + t), c.normal, "round"), Claw(tuple(q - t), c.normal, "round")]
-        out = split
-    return out
-
-
-def _claw_solid(base, girdle_pt, tip, d_base: float, d_tip: float, kind: str, normal) -> cq.Workplane:
-    """One claw: a tapered post lofted from `base` to the girdle contact, then bent in over the crown to the tip
-    (a domed bead for round claws, a flattened tab for step cuts, a pointed V for pear / marquise points)."""
-    base, mid, tip = (np.asarray(v, float) for v in (base, girdle_pt, tip))
-
-    def ring(p, axis, r):
-        axis = axis / np.linalg.norm(axis)
-        return cq.Wire.makeCircle(r, cq.Vector(*p), cq.Vector(*axis))
-
-    d_mid = 0.5 * (d_base + d_tip)
-    ax1 = mid - base
-    post = cq.Solid.makeLoft([ring(base, ax1, d_base / 2), ring(mid, ax1, d_mid / 2)], True)
-    ax2 = tip - mid
-    bend = cq.Solid.makeLoft([ring(mid, ax2, d_mid / 2), ring(tip, ax2, d_tip / 2)], True)
-    out = cq.Workplane("XY").add(post).union(cq.Workplane("XY").add(bend))
-    out = out.union(cq.Workplane("XY").sphere(d_mid / 2).translate(tuple(mid)))
-    if kind == "tab":
-        tabw = cq.Workplane("XY").box(d_tip * 1.6, d_tip * 1.6, d_tip * 0.7).translate(tuple(tip))
-        out = out.union(tabw.edges().fillet(d_tip * 0.3))
-    elif kind == "v":
-        n = np.r_[np.asarray(normal, float), 0.0]
-        side = np.cross(n, [0, 0, 1.0])
-        w = d_tip * 0.9
-        pts = [tip - n * 0.15 + side * w, tip + n * 0.45 * d_tip, tip - n * 0.15 - side * w]
-        v = (cq.Workplane("XY").polyline([tuple(p[:2]) for p in pts]).close()
-             .extrude(d_tip * 0.7).translate((0, 0, tip[2] - d_tip * 0.35)))
-        out = out.union(v.edges("|Z").fillet(min(0.08, d_tip * 0.15)))
+    diagonal = math.degrees(math.atan2(b, a))
+    corners = [diagonal, 180 - diagonal, 180 + diagonal, -diagonal]
+    if compass:
+        if n != 4:
+            raise PlanGap(f"a compass head has 4 claws, not {n}")
+        got = [facing(t) for t in (0, 90, 180, 270)]
+    elif shape == "round":
+        got = [facing((45 if n == 4 else 90) + 360 * i / n) for i in range(n)]
+    elif shape in ("oval", "cushion") and n < 8:
+        got = [facing(t) for t in (corners if n == 4 else [0, 180] + corners if shape == "oval" else corners + [90, 270])]
+    elif shape in ("oval", "cushion"):
+        first = facing(0)[0]
+        got = [at(first + size * (i + 0.5) / 8) for i in range(8)]
+    elif shape in ("pear", "marquise", "heart"):
+        sides = {"pear": {3: (120, 240), 4: (100, 180, 260), 5: (100, 160, 200, 260), 6: (75, 125, 180, 235, 285),
+                          7: (70, 110, 155, 205, 250, 290)},
+                 "marquise": {4: (90, 270), 6: (60, 120, 240, 300), 8: (50, 90, 130, 230, 270, 310)},
+                 "heart": {3: (125, 235), 5: (65, 140, 220, 295), 6: (65, 140, 180, 220, 295)}}[shape][n]
+        got = [facing(0, "v")] + ([facing(180, "v")] if shape == "marquise" else []) + [facing(t) for t in sides]
+    elif shape == "lozenge":
+        got = [facing(t, "v") for t in (0, 90, 180, 270)]
+    elif shape == "trillion":
+        got = [facing(t, "v") for t in (0, 120, 240)] + ([facing(t) for t in (60, 180, 300)] if n == 6 else [])
     else:
-        out = out.union(cq.Workplane("XY").sphere(d_tip / 2).translate(tuple(tip)))
+        kind = "v" if shape == "princess" or v_tips else "tab"
+        got = [facing(t, kind) for t in corners]
+        if n == 6:
+            got += [facing(t, "tab") for t in (90, 270)]
+        elif n == 8:
+            got = [at(u + s * max(0.18 * W, 0.7 * d), "tab") for u, _ in got for s in (-1, 1)]
+    if not double:
+        return [claw for _, claw in got]
+    pair = 0.5 * double_d(d, double) + DOUBLE_GAP_MM / 2
+    out = []
+    for i, (u, claw) in enumerate(got):
+        if claw.kind == "v" or (double == "alternate" and i % 2 == 0):
+            out.append(claw)
+            continue
+        for s in (-1, 1):
+            half = at(u + s * pair)[1]
+            half.foot = (claw.xy, claw.normal)
+            out.append(half)
     return out
+
+
+DOUBLE_GAP_MM = 0.24  # daylight between the two tips of a double claw
+
+
+def double_d(d: float, double: bool | str = True) -> float:
+    """Each claw of a head with pairs, against the single claw it replaces (a crown's are all as thick: ring021)."""
+    return max(seats.RULES["prong_min_d"], (0.9 if double == "alternate" else 0.75) * d)
+
+
+WAIST_FLOOR_MM = 0.5  # a claw is never cut thinner than this (bench_setting waist_floor)
+
+
+def _claw_solid(line, tip, d_base: float, d_tip: float, kind: str, arms=()) -> m3d.Manifold:
+    """One claw: a tube up its post (`line`: points from the foot to the girdle contact), waisted as a designer draws it, to the girdle contact, then bending in
+    over the crown along a circular arc tangent to the post, to the tip (a domed bead for round claws, a flattened tab
+    for step cuts, two arms along the edges from a point or a sharp corner). The tube is the hull of consecutive spheres
+    along that path, so it has no knuckle where the post and the bend meet and only the tip's dome is a cap."""
+    tip = np.asarray(tip, float)
+    strict = kind != "tab"  # see contour.segments
+    pts, _tans, posts = _claw_path(line, tip)
+    arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+    radii = d_base / 2 + (d_tip / 2 - d_base / 2) * arc / arc[-1]
+    s = np.clip(arc / arc[posts], 0.0, 1.0)
+    waisted = radii * (1 - (1 - seats.RULES["prong_waist_ratio"]) * np.sin(math.pi * s))
+    radii = np.maximum(waisted, np.minimum(radii, WAIST_FLOOR_MM / 2))
+    balls = [K.ball(r_, p_, strict) for p_, r_ in zip(pts, radii)]
+    # the foot is cut flat across the post (a disc, not a sphere): a post meets the shank or the gallery square
+    t1 = (pts[1] - pts[0]) / np.linalg.norm(pts[1] - pts[0])
+    u = np.cross(t1, [1.0, 0, 0] if abs(t1[0]) < 0.9 else [0, 1.0, 0])
+    u /= np.linalg.norm(u)
+    w = np.cross(t1, u)
+    a = np.linspace(0, 2 * math.pi, K.segments(radii[0], strict), endpoint=False)[:, None]
+    ring = pts[0] + radii[0] * (np.cos(a) * u + np.sin(a) * w)
+    balls[0] = m3d.Manifold.hull_points(np.vstack([ring, ring + 0.01 * t1]).tolist())
+    pieces = [m3d.Manifold.batch_hull([balls[i], balls[i + 1]]) for i in range(len(balls) - 1)]
+    if kind == "tab":  # a flattened dome over the step cut's corner
+        pieces.append(m3d.Manifold.sphere(1.0, K.segments(0.8 * d_tip, strict))
+                      .scale([0.8 * d_tip, 0.8 * d_tip, 0.35 * d_tip]).translate(tip.tolist()))
+    elif kind == "v":
+        root = K.ball(0.4 * d_tip, tip)
+        pieces += [m3d.Manifold.batch_hull([root, K.ball(0.3 * d_tip, end)]) for end in arms]
+    return K.union(pieces)
+
+
+POST_STEPS = 6  # a claw's post is this many straight pieces
+
+
+def _claw_path(line, tip, n_arc: int = 5):
+    """Points and unit tangents of a claw's centre line: up its post (`line`, foot to girdle contact), then a circular
+    arc leaving the post tangentially and ending at the tip (in the plane of the post's end and the tip); and the index
+    of the girdle contact."""
+    line = np.asarray(line, float)
+    n_post, mid = len(line) - 1, line[-1]
+    steps = np.diff(line, axis=0)
+    steps /= np.linalg.norm(steps, axis=1)[:, None]
+    t1 = steps[-1]
+    v = tip - mid
+    c = float(np.linalg.norm(v))
+    pts = list(line[:-1])
+    tans = list(steps)
+    perp = v - (v @ t1) * t1
+    if np.linalg.norm(perp) < 1e-6 * c:  # the tip straight ahead: a straight claw
+        pts += [mid + v * k / n_arc for k in range(n_arc + 1)]
+        tans += [t1] * (n_arc + 1)
+        return np.asarray(pts), np.asarray(tans), n_post
+    nrm = perp / np.linalg.norm(perp)
+    phi = math.atan2(float(np.linalg.norm(perp)), float(v @ t1))  # half the arc's angle
+    r = c / (2 * math.sin(phi))
+    centre = mid + r * nrm
+    for k in range(n_arc + 1):
+        a = 2 * phi * k / n_arc
+        pts.append(centre + r * (-nrm * math.cos(a) + t1 * math.sin(a)))
+        tans.append(nrm * math.sin(a) + t1 * math.cos(a))
+    pts[-1] = tip
+    return np.asarray(pts), np.asarray(tans), n_post
 
 
 FOOT_SCALE = 0.78  # the basket narrows to 0.78 × the girdle outline at its foot (under the pavilion)
 
 
-def _post(q, n, pd, base_z, z_mid):
+CROWN_FOOT = 0.36  # a crown's claws spring from a ring this much of the girdle outline (pairs/ring021: Ø2.6 under Ø7.2)
+CROWN_BEND = 1.4   # and open like a tulip: upright at the foot, flaring toward the stone
+
+
+@dataclass(frozen=True)
+class Stance:
+    """How a claw head's posts stand: their foot at `base_z`, on the girdle outline scaled by `foot`; straight up to
+    the girdle, or opening out toward it (bend > 1)."""
+    base_z: float
+    foot: float = FOOT_SCALE
+    bend: float = 1.0
+
+    @classmethod
+    def crown(cls, depth: float, zg: float, pavilion: float) -> "Stance":
+        """A crown's: `depth` under the seat plane, flaring no faster than clears the stone's pavilion."""
+        free = 0.85 * (depth + zg) / pavilion / (1 - CROWN_FOOT)
+        return cls(-depth, CROWN_FOOT, max(1.0, min(CROWN_BEND, free)))
+
+
+def _post(q, n, pd, stance: Stance, z_mid):
     """Where a claw post is at height z: the girdle point q (outward normal n) scaled toward the foot."""
     def at(z):
-        t = (z - base_z) / (z_mid - base_z)
-        s = FOOT_SCALE + (1 - FOOT_SCALE) * t
+        t = (z - stance.base_z) / (z_mid - stance.base_z)
+        s = stance.foot + (1 - stance.foot) * max(t, 0.0) ** stance.bend
         o = 0.2 * pd + (pd / 2 - seats.RULES["prong_girdle_overlap"] * pd - 0.2 * pd) * t
         return s, o, np.r_[q * s + n * o, z]
     return at
 
 
-def claws(shape: str, L: float, W: float, layout: list[Claw], base_z: float, karat: int = 18,
-          tip_style: str | None = None) -> cq.Workplane:
-    """The claws of a head from the basket foot (base_z) to their tips over the crown."""
+def _post_line(c: Claw, d: float, stance: Stance, z_mid: float) -> np.ndarray:
+    """The centre line of a claw's post, foot to girdle; one of a pair leans over from the foot it shares."""
+    own = _post(np.asarray(c.xy, float), np.asarray(c.normal, float), d, stance, z_mid)
+    foot = _post(*(np.asarray(v, float) for v in c.foot), d, stance, z_mid) if c.foot else own
+    lean = foot(stance.base_z)[2] - own(stance.base_z)[2]
+    t = np.linspace(0, 1, POST_STEPS + 1)
+    return np.array([own(stance.base_z + (z_mid - stance.base_z) * k)[2] + lean * (1 - k) for k in t])
+
+
+def claws(shape: str, L: float, W: float, layout: list[Claw], stance: Stance, d: float) -> m3d.Manifold:
+    """The claws (Ø d) of a head from the basket's foot to their tips over the crown."""
     L, W = dims(shape, L, W)
-    pd = prong_d(W, karat)
     zg = girdle_z(shape, W)
     pr = proportions(shape, W)
     zt = zg + pr["girdle"]  # girdle top
     z_mid = zg + pr["girdle"] / 2
-    out = None
+    out = []
     for c in layout:
         q, n = np.asarray(c.xy, float), np.asarray(c.normal, float)
-        at = _post(q, n, pd, base_z, z_mid)
-        base, mid = at(base_z)[2], at(z_mid)[2]
-        tip = np.r_[q - n * HEAD_RULES["tip_over_crown"] + n * pd / 2 * 0.5, zt + HEAD_RULES["tip_above_girdle"]]
-        one = _claw_solid(base, mid, tip, pd, pd * seats.RULES["prong_taper_ratio"], tip_style or c.kind, n)
-        out = one if out is None else out.union(one)
-    return out
+        z_tip = retainer_top(W, zt, d) - d / 2
+        tip = np.r_[q - n * HEAD_RULES["tip_over_crown"] + n * d / 2 * 0.5, z_tip]
+        arms = [np.r_[np.asarray(e, float) * (1 - 0.1 / np.linalg.norm(e)), z_tip - 0.1 * d] for e in c.arms]
+        out.append(_claw_solid(_post_line(c, d, stance, z_mid), tip, d, d * seats.RULES["prong_taper_ratio"], c.kind, arms))
+    return K.union(out)
 
 
-def _rail(shape: str, L: float, W: float, z: float, scale: float, offset: float, d: float) -> cq.Workplane:
-    """A rail d wide and d tall centred at height z on the girdle outline scaled by `scale` and offset by
-    `offset` (exactly where the claw posts are at that height, so the rail runs through them): the band between
-    that path offset by ± d/2, edges rounded. (A sweep breaks on a pear's or a marquise's point; the band follows
-    every cut.)"""
-    z0 = z - d / 2
-    lift = cq.Vector(0, 0, z0)  # offset in the XY plane, then lift (a lifted circle offsets to 2z)
-    path = _scaled(outline_wire(shape, L, W), scale, 0.0)
-    outer = path.offset2D(offset + d / 2, "arc")[0].translate(lift)
-    inner = (path.offset2D(offset - d / 2, "arc")[0].translate(lift) if offset - d / 2 > -0.4 * W * scale
-             else None)
-    band = cq.Workplane("XY").add(cq.Solid.extrudeLinear(cq.Face.makeFromWires(outer), cq.Vector(0, 0, d)))
-    if inner is not None:
-        band = band.cut(cq.Workplane("XY").add(cq.Solid.extrudeLinear(
-            cq.Face.makeFromWires(inner.translate(cq.Vector(0, 0, -0.01))), cq.Vector(0, 0, d + 0.02))))
-    for r in (0.45 * d, 0.3 * d, 0.15 * d):
-        try:
-            return band.edges("not |Z").fillet(r)
-        except Exception:  # noqa: BLE001  (a tight corner: a smaller round)
-            continue
-    return band
+def rail_d(W: float) -> float:
+    """A basket or gallery rail's Ø under a stone W wide."""
+    k, lo, hi = HEAD_RULES["rail_d"]
+    return min(hi, max(lo, k * W))
 
 
-def _bead(xy, bd: float, top_z: float, foot_z: float) -> cq.Workplane:
+def _rail(shape: str, L: float, W: float, z: float, scale: float, offset: float, d: float, posts) -> m3d.Manifold:
+    """A round rail of Ø d centred at height z on the girdle outline scaled by `scale` and offset by `offset` (where the
+    claw posts are at that height, so the rail runs through them), tied to a post it does not meet: round a sharp
+    point's inside it turns before the point's own claw. posts: where each stands (xy) at that height."""
+    wire, line = K.rail(outline(shape, L, W, fill=True).at(0.0, scale), offset, z, d)
+    ties = []
+    for q in posts:
+        near = line[int(np.argmin(np.linalg.norm(line - q, axis=1)))]
+        if np.linalg.norm(near - q) > d / 4:
+            ties.append(m3d.Manifold.batch_hull([K.ball(d / 2, (*near, z)), K.ball(d / 2, (*q, z))]))
+    return K.union([wire, *ties])
+
+
+def _bead(xy, bd: float, top_z: float, foot_z: float) -> m3d.Manifold:
     """A bead with its stem: a sphere of Ø bd whose top is at top_z, on a stem (0.8 bd) down to foot_z in the plate
     (seats.bead_pin: the bead is cast on a post, never floating). The seat cutters of its stones notch it where it
     leans over their girdles, as a designer's boolean does."""
     zc = top_z - bd / 2
-    stem = cq.Workplane("XY").circle(0.4 * bd).extrude(zc - foot_z).translate((xy[0], xy[1], foot_z))
-    return stem.union(cq.Workplane("XY").sphere(bd / 2).translate((xy[0], xy[1], zc)))
+    stem = m3d.Manifold.cylinder(zc - foot_z, 0.4 * bd, 0.4 * bd, K.segments(0.4 * bd))
+    return stem.translate([float(xy[0]), float(xy[1]), foot_z]) + K.ball(bd / 2, (xy[0], xy[1], zc))
 
 
 def _hold_offset(h: float, r_stone: float, r_bead: float, overlap: float) -> float:
@@ -402,91 +448,132 @@ def _placements(shape, L, W, setting, material, name, xy=(0.0, 0.0), z=0.0, angl
     return [stone(shape, L, W, setting, material, name, xy, z, angle)]
 
 
-def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double: bool = False,
-              basket: str = "rails", rails: int = 1, gallery_rail: bool = True, karat: int = 18,
-              tip_style: str | None = None, material: str = "diamond", name: str = "head") -> Part:
-    """A claw (prong) head for any cut: the claws, a basket of `rails` rails under the girdle (basket='rails'), an
-    optional gallery rail at the basket's foot, and the seat (cutter) of the stone. The stone sits on the seat
-    plane z = 0; the basket foot is at z = -basket_depth × pavilion. tip_style overrides the claw tips (round, tab)."""
+def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double: bool | str = False,
+              rails: int = 1, gallery_rail: bool = True, karat: int = 18, compass: bool = False, v_tips: bool = False,
+              claw_d: float | None = None, material: str = "diamond", name: str = "head",
+              crown_depth: float | None = None) -> Part:
+    """A claw (prong) head for any faceted cut: the claws, `rails` basket rails under the girdle, an optional gallery
+    rail at the basket's foot, and the seat (cutter) of the stone. The stone sits on the seat plane z = 0; the basket
+    foot is at z = -basket_depth × pavilion. n_claws: the photo's count (None: the bench rule's); claw_d: the design's
+    claw Ø, a fragile stone's for one (None: the bench rule's). crown_depth: a crown instead of a basket: the claws
+    open like a tulip from a small ring this far under the seat plane, with no rail between."""
+    n_claws = claw_count(shape, L, W, n_claws)
     L, W = dims(shape, L, W)
     pr = proportions(shape, W)
-    pd = prong_d(W, karat)
-    base_z = -HEAD_RULES["basket_depth"] * pr["pavilion"]
-    layout = claw_layout(shape, L, W, n_claws, double)
-    metal = claws(shape, L, W, layout, base_z, karat, tip_style)
-    rail_d = max(HEAD_RULES["rail_d"], seats.RULES["prong_min_d"])
+    single = claw_d or prong_d(W, karat, shape)
+    pd = double_d(single, double) if double else single
     zg = girdle_z(shape, W)
+    wire = rail_d(W)
+    crown = crown_depth is not None
+    if crown:
+        stance, rails = Stance.crown(crown_depth, zg, pr["pavilion"]), 0
+    else:  # a shallow cut still stands on a basket
+        stance = Stance(-max(HEAD_RULES["basket_depth"] * pr["pavilion"], 1.5 * wire))
+    base_z = stance.base_z
+    layout = claw_layout(shape, L, W, n_claws, double, compass, v_tips, single)
     z_mid = zg + pr["girdle"] / 2
-    at = _post(np.zeros(2), np.zeros(2), pd, base_z, z_mid)
-    if basket == "rails":
-        for i in range(rails):
-            z = zg - HEAD_RULES["rail_gap"] - rail_d / 2 - i * (rail_d + 0.45)
-            if z - rail_d / 2 <= base_z + rail_d + 0.2:
-                break
-            s_, o_, _ = at(z)
-            metal = metal.union(_rail(shape, L, W, z, s_, o_, rail_d))
-    if gallery_rail:
-        s_, o_, _ = at(base_z + rail_d / 2)
-        metal = metal.union(_rail(shape, L, W, base_z + rail_d / 2, s_, o_, rail_d))
-    cut = seat_cutter(shape, L, W, depth=abs(base_z) + 2.0)
-    return Part(name, "head", metal, _placements(shape, L, W, "claw" if shape != "round" else "prong", material, name),
+    at = _post(np.zeros(2), np.zeros(2), pd, stance, z_mid)
+    posts = [_post(*(np.asarray(v, float) for v in c.foot or (c.xy, c.normal)), pd, stance, z_mid) for c in layout]
+    pieces = [claws(shape, L, W, layout, stance, pd)]
+    levels = [base_z + wire / 2] if gallery_rail or not rails else []
+    for i in range(rails):
+        z = zg - HEAD_RULES["rail_gap"] - wire / 2 - i * (wire + 0.45)
+        if z - wire / 2 > base_z + wire + 0.2 or not levels:
+            levels.append(z)
+    for z in levels:
+        scale, offset, _ = at(z)
+        pieces.append(_rail(shape, L, W, z, scale, offset, wire, [p(z)[2][:2] for p in posts]))
+    # the light hole opens through the basket foot and stops 0.3 under it: 2 mm under it, it cut a slot right across
+    # a 2.2 mm shank top wherever the head stood. The stone's own pavilion in the cutter still clears a culet below
+    # (a crown is open between its claws: the hole would only cut away the ring they spring from)
+    cut = seat_cutter(shape, L, W, depth=abs(base_z) + 0.3, **({"hole_ratio": None} if crown else {}))
+    return Part(name, "head", K.union(pieces), _placements(shape, L, W, "claw" if shape != "round" else "prong", material, name),
                 cutters=[cut], meta={"kind": "claw", "shape": shape, "size": (L, W), "claws": len(layout),
+                                     "feet": [list(f) for f in _feet(layout, pd, stance)],
                                      "prong_d": round(pd, 3), "basket_z": round(base_z, 3)})
 
 
-def bezel_head(shape: str, L: float, W: float, wall: float | None = None, height: float | None = None,
-               karat: int = 18, material: str = "diamond", name: str = "bezel") -> Part:
-    """A full bezel: a wall of `wall` mm around the girdle (karat floor), rising `bezel_lip` above the girdle top
-    (burnished over the crown), down to the seat ledge and an open back; the seat cutter shapes the bearing."""
+def _feet(layout: list[Claw], d: float, stance: Stance) -> list[np.ndarray]:
+    """Where a claw head's posts end, one for each claw (a double claw has one foot)."""
+    springs = {tuple(np.round(np.r_[c.foot or (c.xy, c.normal)].ravel(), 6)) for c in layout}
+    return [np.r_[np.array(s[:2]) * stance.foot + np.array(s[2:]) * 0.2 * d, stance.base_z] for s in sorted(springs)]
+
+
+HALO_EDGE_MM = 0.12  # a halo plate's top edges: the intent's surface.edge_radius when it gives one
+BEZEL_RIM_STEP = 0.1  # a bezel's open back stays this far inside its seat cone's rim: a flat step under the bearing
+BEZEL_LEDGE_MM = 0.5  # metal under the bearing before a bezel's back opens out
+
+
+def bezel_head(shape: str, L: float, W: float, height: float | None = None, karat: int = 18,
+               walls: tuple[float, float] | None = None,
+               material: str = "diamond", name: str = "bezel") -> Part:
+    """A full bezel: the shop rule's wall at the girdle (seat_rules.bezel_walls), tapered to its lip half way up the
+    crown for burnishing, over a collet that draws in toward its foot; the seat cutter shapes the bearing, the back is
+    open. height: the whole head, from the lip down (default: past the culet, so the stone never touches finger or
+    bench; a lower head leaves the culet to the band's own pocket). walls: the design's (wall, lip), a fragile stone's
+    for one (None: the bench rule's)."""
     L, W = dims(shape, L, W)
     pr = proportions(shape, W)
-    wall = wall or HEAD_RULES["bezel_wall"]
-    if _karat is not None:
-        try:
-            wall = max(wall, float(_karat.part_minimum("bezel_wall", karat)))
-        except Exception:  # noqa: BLE001
-            pass
+    wall, lip = walls or seat_rules.bezel_walls(W, karat)
     zg = girdle_z(shape, W)
-    top = zg + pr["girdle"] + HEAD_RULES["bezel_lip"]
-    height = height or (top + 0.6 * pr["pavilion"])
-    bottom = top - height
-    outer = outline_wire(shape, L, W, bottom, HEAD_RULES["fit"] + wall)
-    body = cq.Solid.extrudeLinear(cq.Face.makeFromWires(outer), cq.Vector(0, 0, height))
-    inner = outline_wire(shape, L, W, bottom - 0.1, -HEAD_RULES["bezel_ledge"])
-    back = cq.Solid.extrudeLinear(cq.Face.makeFromWires(inner), cq.Vector(0, 0, -bottom + 0.1))  # open back to z = 0
-    metal = cq.Workplane("XY").add(body).cut(cq.Workplane("XY").add(back))
-    metal = metal.faces(">Z").edges().fillet(min(0.12, wall * 0.25))
-    cut = seat_cutter(shape, L, W, depth=height + 1.0, hole_ratio=None, clear_above=HEAD_RULES["bezel_lip"] + 1.0)
-    return Part(name, "setting", metal, _placements(shape, L, W, "bezel", material, name), cutters=[cut],
-                meta={"kind": "bezel", "shape": shape, "size": (L, W), "wall": round(wall, 3),
-                      "height": round(height, 3)})
+    zt = zg + pr["girdle"]
+    rise = seat_rules.bezel_lip_height(pr["crown"])
+    whole = rise + pr["girdle"] + max(pr["pavilion"] + HEAD_RULES["culet_clear"], BEZEL_LEDGE_MM + wall)
+    height = height or whole
+    bottom = zt + rise - height
+    fit = HEAD_RULES["fit"]
+    out, bare = outline(shape, L, W, fill=True), outline(shape, L, W)
+    foot = max(wall / 2, wall - max(0.0, zg - bottom) * math.tan(math.radians(HEAD_RULES["collet_taper_deg"])))
+    r = min(0.12, 0.4 * lip)
+    top = zt + rise
+    body = K.loft([(out.at(fit + foot - r), bottom), (out.at(fit + foot), bottom + r), (out.at(fit + wall), min(zg, top - 0.02)),
+                   (out.at(fit + lip), top - r), (out.at(fit + lip - 0.3 * r), top - 0.3 * r), (out.at(fit + lip - r), top)])
+    # the open back, inside the seat cone's rim (cone_rim_ratio x the outline, less BEZEL_RIM_STEP): cut at the outline
+    # - 0.3 it ran under the rim and left a knife-edge ring of metal round the bearing (H1)
+    rim = seats.RULES["cone_rim_ratio"] - 2 * BEZEL_RIM_STEP / W
+    under = zg if shape == "cabochon" else 0.0  # what the stone bears on: its flat base, or the cone's rim
+    back = K.loft([(bare.at(0.0, rim), min(bottom, under - BEZEL_LEDGE_MM) - 0.1), (bare.at(0.0, rim), under + 0.01)])
+    cut = seat_cutter(shape, L, W, depth=height + 1.0, hole_ratio=None, clear_above=rise + 1.0)
+    return Part(name, "setting", body - back, _placements(shape, L, W, "bezel", material, name), cutters=[cut],
+                meta={"kind": "bezel", "shape": shape, "size": (L, W), "wall": round(wall, 3), "lip": round(lip, 3),
+                      "height": round(height, 3), "bottom": round(bottom, 3),
+                      "culet_clear_mm": round(zg - pr["pavilion"] - bottom, 3)})
 
 
 def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows: int = 1,
-              retention: str = "beads", karat: int = 18, material: str = "diamond", name: str = "halo") -> Part:
+              retention: str = "beads", karat: int = 18, material: str = "diamond", name: str = "halo",
+              edge: float | None = None, gap: float | None = None, count: int | None = None) -> Part:
     """A halo of melee around ANY centre outline: the melee girdles on the centre outline grown by
     halo_gap + melee/2 (row 2 further out), evenly spaced at melee + melee_gap along it, each in its own seat on a
     halo plate that follows the outline, held by shared beads between neighbours (retention='beads', 2 per gap:
     inner and outer edge) or shared claws ('claws'). The halo plate's top is the melee seat plane, set so the melee
-    tables sit just under the centre's girdle (CONVENTIONS §3 halo tiers)."""
+    girdles sit about level with the centre's (halo_melee_drop under it; seated by their tables under the centre's
+    girdle, on a 0.6 plate, W3's halo hung 1.2 under it and read medium, not low). edge: the plate's top edge round;
+    gap: the centre's girdle to the melee girdles (a bezel's wall is wider than halo_gap); count: the design's melee
+    count in the first row, spread evenly round it (never more than fit at melee + melee_gap: W3's intent asks 26
+    where 28 fit)."""
     L, W = dims(shape, L, W)
     melee_d = float(seats.snap_stone(melee_d or max(0.9, min(1.5, 0.18 * W))))
-    gap, mg = HEAD_RULES["halo_gap"], HEAD_RULES["melee_gap"]
-    plate = HEAD_RULES["plate"]
+    gap, mg = gap or HEAD_RULES["halo_gap"], HEAD_RULES["melee_gap"]
+    plate = HEAD_RULES["halo_plate"]
     zg_c = girdle_z(shape, W)
     pr_m = proportions("round", melee_d)
-    # melee seat plane: the melee table just under the centre's girdle
-    z_m = zg_c - (girdle_z("round", melee_d) + pr_m["girdle"] + pr_m["crown"]) - 0.1
+    # melee seat plane: the melee girdles just under the centre's
+    z_m = zg_c - girdle_z("round", melee_d) - HEAD_RULES["halo_melee_drop"]
     stones, cutters, beads = [], [], []
+    rim = outline(shape, L, W, fill=True)
     bd = seats.bead_diameter(melee_d)
     grow_in = gap - 0.1
     zt_m = z_m + girdle_z("round", melee_d) + pr_m["girdle"]  # melee girdle top
+    top_b = retainer_top(melee_d, zt_m - z_m, bd)  # bead top over the melee seat
     for r in range(rows):
         g = gap + melee_d / 2 + r * (melee_d + mg)
-        pts, nrm = points_along(shape, L, W, g, melee_d + mg)
+        n_fit = max(3, int(rim.length(g) // (melee_d + mg)))
+        pts, nrm = rim.walk(n=min(count, n_fit) if count and r == 0 else n_fit, d=g)
         for (x, y) in pts:
             stones.append(stone("round", melee_d, melee_d, "halo", material, name, (x, y), z_m))
-            cutters.append(seat_cutter("round", melee_d, melee_d, depth=plate + 0.5).translate((x, y, z_m)))
+            cutters.append(seat_cutter("round", melee_d, melee_d, depth=plate + 0.5,
+                                       hole_ratio=HEAD_RULES["cup_hole_ratio"]).translate([x, y, z_m]))
         n = len(pts)
         for i in range(n):
             p, q = pts[i], pts[(i + 1) % n]
@@ -494,26 +581,98 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
             nm = (nrm[i] + nrm[(i + 1) % n])
             nm = nm / np.linalg.norm(nm)
             h = np.linalg.norm(q - p) / 2
-            if retention == "beads":  # one bead on the inner and one on the outer edge of every gap
+            reach = melee_d / 2 + bd / 2 - seats.RULES["halo_bead_overlap"] * bd
+            if retention == "beads" and h <= reach:  # one bead on the inner and one on the outer edge of every gap
                 off = _hold_offset(h, melee_d / 2, bd / 2, seats.RULES["halo_bead_overlap"] * bd)
                 for sgn in (1, -1):
                     c = mid + sgn * nm * off
-                    beads.append(_bead(c, bd, zt_m + 0.12, z_m - plate / 2))
+                    beads.append(_bead(c, bd, z_m + top_b, z_m - plate / 2))
+            elif retention == "beads":  # melee spread wider than a bead spans (H1's 18 where 26 fit): a shared bead
+                # stood off both girdles, holding neither; each stone gets its own pair, 45 deg off the gap's line
+                t = (q - p) / (2 * h)
+                for c0, tt in ((p, t), (q, -t)):
+                    for sgn in (1, -1):
+                        c = c0 + reach * math.sqrt(0.5) * (tt + sgn * nm)
+                        beads.append(_bead(c, bd, z_m + top_b, z_m - plate / 2))
             else:  # a shared claw in every gap, leaning over both girdles
                 cd = max(seats.RULES["prong_min_d"], 0.4 * melee_d)
-                beads.append(_bead(mid, cd, zt_m + 0.25, z_m - plate / 2))
+                beads.append(_bead(mid, cd, z_m + retainer_top(melee_d, zt_m - z_m, cd),
+                                   z_m - plate / 2))
         grow_out = g + melee_d / 2 + 0.3
-    outer = outline_wire(shape, L, W, z_m - plate, grow_out)
-    inner = outline_wire(shape, L, W, z_m - plate - 0.1, grow_in)
-    ring = (cq.Workplane("XY").add(cq.Solid.extrudeLinear(cq.Face.makeFromWires(outer), cq.Vector(0, 0, plate)))
-            .cut(cq.Workplane("XY").add(cq.Solid.extrudeLinear(cq.Face.makeFromWires(inner),
-                                                             cq.Vector(0, 0, plate + 0.2)))))
-    ring = ring.faces(">Z").edges().fillet(0.12)
-    for bdz in beads:
-        ring = ring.union(bdz)
+    edge = min(HALO_EDGE_MM if edge is None else edge, 0.4 * plate)
+    ring = (K.slab(rim, z_m - plate, z_m, grow_out, round_top=edge)
+            - K.slab(rim, z_m - plate - 0.1, z_m + 0.1, max(0.0, grow_in)))
+    ring = K.union([ring, *beads])
     return Part(name, "setting", ring, stones, cutters=cutters,
                 meta={"kind": "halo", "outline": shape, "melee_d": melee_d, "stones": len(stones), "rows": rows,
-                      "retention": retention, "seat_z": round(z_m, 3)})
+                      "retention": retention, "seat_z": round(z_m, 3), "plate_z": round(z_m - plate, 3),
+                      "size": (L, W), "rim": round(grow_out - 0.3, 3)})
+
+
+GALLERY_FRAMES = (0.33, 0.75)  # the two frames under a halo, as a share of the way from its plate down to the band
+GALLERY_LEAST_MM = 2.0         # less room than this has no open gallery
+GALLERY_STRUT_MM = 5.0         # a strut at least this often round the halo, never fewer than eight
+GALLERY_STRUT_D = 0.85         # a strut's Ø, x the frame's
+
+
+def halo_gallery(halo: Part, room: float, collet: float, frame_d: float, name: str = "under_gallery") -> Part:
+    """The open gallery under a halo (in its head frame): two wires that follow its outline, drawing in from the plate
+    to the centre's collet, and the struts that carry the plate on them. room: from the plate's underside down to the
+    band; collet: the centre setting's outer wall, off the girdle outline. meta feet: where it stands on the band."""
+    m = halo.meta
+    if room < GALLERY_LEAST_MM:
+        raise PlanGap(f"{name}: {room:.2f} mm under the halo, an open gallery needs {GALLERY_LEAST_MM}")
+    c = outline(m["outline"], *m["size"], fill=True)
+    z0, d0, d1 = m["plate_z"], m["rim"], collet + 0.3 * frame_d
+    top = z0 + 0.1  # sunk into the plate, whose underside is all it touches
+    levels = [(z0 - f * room, d0 + (d1 - d0) * f / GALLERY_FRAMES[-1]) for f in GALLERY_FRAMES]
+    wires = [K.rail(c.at(), d, z, frame_d)[0] for z, d in levels]
+    n = max(8, 4 * math.ceil(c.length(d0) / GALLERY_STRUT_MM / 4))
+    r = GALLERY_STRUT_D * frame_d / 2
+    nodes = [(top, d0), *levels]
+    lines = [np.c_[c.walk(n=n, d=d, start=0.5 / n)[0], np.full(n, z)] for z, d in nodes]
+    struts = [m3d.Manifold.batch_hull([K.ball(r, a[i]), K.ball(r, b[i])]) for a, b in zip(lines, lines[1:]) for i in range(n)]
+    roof = K.slab(c, z0 + 0.3, z0 + 3.0, d0 + 3.0)  # nothing of it stands through the plate into the melee's seats
+    corners = c.walk(n=4, d=levels[-1][1], start=0.125)[0]
+    return Part(name, "gallery", K.union([*wires, *struts]) - roof,
+                meta={"kind": "halo_gallery", "feet": [[*q, levels[-1][0]] for q in corners], "struts": n,
+                      "prong_d": frame_d})
+
+
+def gap_beads(centres: np.ndarray, stone_d: float, bead_d: float, bite: float, share_gap: float = 0.45) -> np.ndarray:
+    """Where a cluster of equal rounds is held by the fewest beads: one in every gap between three stones and one
+    outside every two neighbours on the cluster's edge (pairs/rg173: 6 + 6 pins on its 1 + 6), each leaning `bite` over
+    the girdles it holds; a stone still held on one side only gets a bead of its own opposite. (n, 2)."""
+    from scipy.spatial import Delaunay
+    P = np.asarray(centres, float)
+    reach, near = (stone_d + bead_d) / 2 - bite, stone_d + share_gap
+    out, edges = [], {}
+    if len(P) >= 3 and np.linalg.matrix_rank(P - P.mean(0), tol=1e-6) == 2:
+        for tri in Delaunay(P).simplices:
+            pairs = [tuple(sorted((int(tri[a]), int(tri[b])))) for a, b in ((0, 1), (1, 2), (0, 2))]
+            if max(np.linalg.norm(P[a] - P[b]) for a, b in pairs) > near:
+                continue
+            out.append(P[tri].mean(0))
+            for e in pairs:
+                edges.setdefault(e, []).append(P[tri].mean(0))
+    for a in range(len(P)):
+        for b in range(a + 1, len(P)):
+            v, inner = P[b] - P[a], edges.get((a, b), [])
+            if np.linalg.norm(v) > near or len(inner) > 1:
+                continue
+            mid, n = (P[a] + P[b]) / 2, np.array([-v[1], v[0]]) / np.linalg.norm(v)
+            off = _hold_offset(np.linalg.norm(v) / 2, stone_d / 2, bead_d / 2, bite)
+            out += [mid + k * off * n for k in (1, -1) if all((g - mid) @ (k * n) <= 0 for g in inner)]
+    for c in P:
+        on = [q - c for q in out if np.linalg.norm(q - c) < reach + bead_d / 4]
+        turns = sorted(math.atan2(v[1], v[0]) for v in on)
+        gaps = [(b - a, a) for a, b in zip(turns, turns[1:] + [turns[0] + 2 * math.pi])] if turns else []
+        if not turns:
+            out += [c + reach * np.array([math.cos(t), math.sin(t)]) for t in np.arange(4) * math.pi / 2 + math.pi / 4]
+        elif max(gaps)[0] > math.pi + 1e-6:
+            t = max(gaps)[1] + max(gaps)[0] / 2
+            out.append(c + reach * np.array([math.cos(t), math.sin(t)]))
+    return np.array(out)
 
 
 def cluster_head(stones_spec: list[dict], karat: int = 18, material: str = "diamond", name: str = "cluster",
@@ -531,8 +690,8 @@ def cluster_head(stones_spec: list[dict], karat: int = 18, material: str = "diam
         p = outline_points(sh, L, W, 120) @ rot.T + [s["x"], s["y"]]
         outlines.append((sh, L, W, p))
         stones.append(stone(sh, L, W, "cluster", material, name, (s["x"], s["y"]), 0.0, s.get("angle", 0.0)))
-        cutters.append(seat_cutter(sh, L, W, depth=2.0).rotate((0, 0, 0), (0, 0, 1), s.get("angle", 0.0))
-                       .translate((s["x"], s["y"], 0)))
+        cutters.append(seat_cutter(sh, L, W, depth=2.0, hole_ratio=HEAD_RULES["cup_hole_ratio"])
+                       .rotate([0, 0, s.get("angle", 0.0)]).translate([s["x"], s["y"], 0]))
     Wmin = min(o[2] for o in outlines)
     pd = prong_d(Wmin, karat)
     zt = max(girdle_z(o[0], o[2]) + proportions(o[0], o[2])["girdle"] for o in outlines)
@@ -558,19 +717,32 @@ def cluster_head(stones_spec: list[dict], karat: int = 18, material: str = "diam
             q = p[np.argmax((p - c) @ v)]
             if all(np.linalg.norm(q - cp) > 1.2 * pd for cp, _ in claw_pts):
                 claw_pts.append((q, 1))
-    import manifold3d as m3d
     cs = m3d.CrossSection.batch_hull([m3d.CrossSection([o[3].tolist()]) for o in outlines]).offset(
-        -0.1, m3d.JoinType.Round, 2.0, 48)
-    poly = [tuple(p) for p in cs.to_polygons()[0]]
+        -0.1, m3d.JoinType.Round, 2.0, 48).simplify(0.01)
     plate = HEAD_RULES["plate"]
-    base = (cq.Workplane("XY").polyline(poly).close().extrude(plate).translate((0, 0, -plate))
-            .edges(">Z").fillet(min(0.15, plate * 0.3)))
-    for q, k in claw_pts:  # a claw leans over the girdle(s) it holds; the seats notch it to the stones
+    pieces = [K.slab(K.contour(np.asarray(cs.to_polygons()[0], float)), -plate, 0.0, round_bottom=0.15)]
+    # a claw leans over the girdle(s) it holds; the seats notch it to the stones
+    for q, k in claw_pts:
         d = pd * (1.15 if k == 2 else 1.0)
-        base = base.union(_bead(q, d, zt + 0.35 + d / 2, -plate / 2))
+        pieces.append(_bead(q, d, retainer_top(Wmin, zt, d), -plate / 2))
+    base = K.union(pieces)
     return Part(name, "head", base, stones, cutters=cutters,
                 meta={"kind": "cluster", "stones": len(stones), "claws": len(claw_pts),
                       "shared_claws": sum(1 for _, k in claw_pts if k == 2), "prong_d": round(pd, 3)})
+
+
+def pave_seat(d: float) -> tuple[float, dict]:
+    """A pavé melee's seat plane under the plate top (z = 0) and its seat_cutter arguments, cut like rg154's
+    (analysis/SEATS_RESULTS.md, bar B4): a bur cone of 0.621 × D at 0.05 under the surface going down 0.133 × D to
+    a 0.443 × D hole. The stone rests on the cone, so its seat plane is where its pavilion is 0.621 × D wide: the
+    stone's own rim (0.74 × D) sits (0.74 − 0.621) × pavilion over it."""
+    pav = proportions("round", d)["pavilion"]
+    z_rim = -HEAD_RULES["rim_below_surface"]
+    u = (seats.RULES["cone_rim_ratio"] - HEAD_RULES["pave_rim_ratio"]) * pav  # stone seat plane over the rim plane
+    zs = z_rim + u
+    return zs, {"hole_ratio": HEAD_RULES["pave_hole_ratio"],
+                "bur": (-u, HEAD_RULES["pave_rim_ratio"],
+                        max(0.02, HEAD_RULES["pave_cone_depth"] * d - HEAD_RULES["rim_below_surface"]))}
 
 
 def pave_field(width: float, length: float, stone_d: float, radius: float | None = None, plate: float | None = None,
@@ -585,7 +757,7 @@ def pave_field(width: float, length: float, stone_d: float, radius: float | None
     edge = bd * 0.6 + 0.1
     rows = max(1, int((width - 2 * edge - d) // (pitch * math.sqrt(3) / 2)) + 1)
     per = max(1, int((length - 2 * edge - d) // pitch) + 1)
-    zs = -0.05  # seat plane just under the plate top so the crown sits at the surface
+    zs, seat_kw = pave_seat(d)  # the seat plane: rg154's cone 0.05 under the plate top
     pts = []
     for r in range(rows):
         y = (r - (rows - 1) / 2) * pitch * math.sqrt(3) / 2
@@ -594,10 +766,10 @@ def pave_field(width: float, length: float, stone_d: float, radius: float | None
         for i in range(n):
             pts.append(((i - (n - 1) / 2) * pitch + off * 0, y))
     pts = np.asarray(pts, float)
-    stones, cutters, beads = [], [], []
+    stones, cutters = [], []
     for x, y in pts:
         stones.append(stone("round", d, d, "pave", material, name, (x, y), zs))
-        cutters.append(seat_cutter("round", d, d, depth=plate + 0.3, hole_ratio=0.4).translate((x, y, zs)))
+        cutters.append(seat_cutter("round", d, d, depth=plate + 0.3, **seat_kw).translate([x, y, zs]))
     # beads: at the centres of the lattice triangles and along the border between edge stones
     from scipy.spatial import Delaunay
     sites = []
@@ -618,9 +790,8 @@ def pave_field(width: float, length: float, stone_d: float, radius: float | None
     zt = zs + girdle_z("round", d) + proportions("round", d)["girdle"]  # girdle top
     body = cq.Workplane("XY").box(length, width, plate).translate((0, 0, -plate / 2))
     body = body.edges("|Z").fillet(min(0.3, width / 4)).faces(">Z").edges().fillet(0.1)
-    for st in sites:
-        beads.append(st)
-        body = body.union(_bead(st, bd, zt + 0.15, -plate / 2))
+    beads = [_bead(st, bd, zs + retainer_top(d, zt - zs, bd), -plate / 2) for st in sites]
+    body = K.union([_tessellated(body), *beads])
     part = Part(name, "setting", body, stones, cutters=cutters,
                 meta={"kind": "pave", "stone_d": d, "stones": len(stones), "beads": len(beads),
                       "pitch": round(pitch, 3), "bead_d": round(bd, 3)})
@@ -636,12 +807,8 @@ def _frame_on_band(theta: float, r: float, y: float) -> np.ndarray:
     return seats.frame_at(n * r + np.array([0.0, y, 0.0]), n, (0.0, 1.0, 0.0))
 
 
-def _moved(w: cq.Workplane, frame: np.ndarray) -> cq.Workplane:
-    from OCP.gp import gp_Trsf
-    t = gp_Trsf()
-    t.SetValues(*[float(v) for v in np.asarray(frame, float)[:3].ravel()])
-    loc = cq.Location(t)
-    return cq.Workplane("XY").add([v.moved(loc) for v in w.vals()])
+def _tessellated(w: cq.Workplane) -> m3d.Manifold:
+    return seats.cq_to_manifold(w, CHORD_MM, math.radians(ANGLE_DEG))
 
 
 def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, stone_d: float, centre_deg: float = 0.0,
@@ -664,7 +831,7 @@ def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, ston
         pitch_s = arc_len / per  # close the ring evenly
     else:
         pitch_s = pitch
-    zs = -0.05
+    zs, seat_kw = pave_seat(d)  # rg154's cone 0.05 under the band surface
     sites = []  # (s, y) of stones
     for r in range(rows):
         y = (r - (rows - 1) / 2) * pitch * math.sqrt(3) / 2
@@ -688,7 +855,7 @@ def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, ston
     for s_, y in sites:
         th = math.radians(centre_deg) + s_ / r_out
         f = _frame_on_band(th, r_out, y)
-        cutters.append(_moved(seat_cutter("round", d, d, depth=thickness + 0.5, hole_ratio=0.4).translate((0, 0, zs)), f))
+        cutters.append(seats.place(seat_cutter("round", d, d, depth=thickness + 0.5, **seat_kw).translate([0, 0, zs]), f))
         p = stone("round", d, d, "pave", material, name, (0.0, 0.0), zs)
         R, t = f[:3, :3], f[:3, 3]
         stones.append(StonePlacement(p.shape, p.size_mm, tuple(R @ np.asarray(p.position) + t), tuple(R[:, 2]),
@@ -722,39 +889,12 @@ def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, ston
                 q[1] = np.sign(q[1]) * hy
                 if all(np.linalg.norm(q - b) > bd for b in beads):
                     beads.append(q)
-    for s_, y in beads:
-        th = math.radians(centre_deg) + s_ / r_out
-        body = body.union(_moved(_bead((0.0, 0.0), bd, zt + 0.15, -thickness / 2), _frame_on_band(th, r_out, y)))
+    bead = _bead((0.0, 0.0), bd, zs + retainer_top(d, zt - zs, bd), -thickness / 2)
+    body = K.union([_tessellated(body), *(seats.place(bead, _frame_on_band(math.radians(centre_deg) + s_ / r_out, r_out, y))
+                                          for s_, y in beads)])
     return Part(name, "setting", body, stones, cutters=cutters,
                 meta={"kind": "pave_band", "stone_d": d, "stones": len(stones), "beads": len(beads), "rows": rows,
                       "pitch_arc": round(pitch_s, 3), "bead_d": round(bd, 3), "id_mm": id_mm, "arc_deg": arc_deg})
-
-
-def cathedral(shape: str, L: float, W: float, shank_w: float, shank_top_z: float, span: float | None = None,
-              thickness: float | None = None, name: str = "cathedral") -> Part:
-    """Cathedral arches: two arched shoulders (in the ring's XZ plane, finger axis Y) rising from the shank top at
-    ±span to the basket foot under the stone, each `shank_w` wide and `thickness` thick (rounded profile)."""
-    L, W = dims(shape, L, W)
-    pr = proportions(shape, W)
-    base_z = -HEAD_RULES["basket_depth"] * pr["pavilion"]
-    span = span or (L / 2 + 2.5)
-    t = thickness or max(1.0, 0.9 * HEAD_RULES["rail_d"] * 2)
-    out = None
-    for sx in (1, -1):
-        p0 = (sx * span, shank_top_z)
-        p2 = (sx * (L / 2 * 0.55), base_z + 0.2)
-        p1 = (sx * (0.5 * (span + L / 2 * 0.55)) * 1.05, 0.5 * (shank_top_z + base_z) + 0.25 * (base_z - shank_top_z))
-        path = cq.Workplane("XZ").moveTo(*p0).threePointArc(p1, p2).val()
-        path = cq.Wire.assembleEdges([path])
-        start = path.startPoint()
-        tg = path.tangentAt(0)
-        prof = cq.Workplane("XY").rect(t, shank_w).val()
-        z = cq.Vector(*tg).normalized()
-        plane = cq.Plane(origin=start, xDir=cq.Vector(0, 1, 0).cross(z).normalized(), normal=z)
-        prof = cq.Workplane(plane).rect(t, shank_w).val()
-        arm = cq.Workplane("XY").add(cq.Solid.sweep(prof, [], path, isFrenet=True, transitionMode="round"))
-        out = arm if out is None else out.union(arm)
-    return Part(name, "gallery", out, meta={"kind": "cathedral", "span": span, "shank_w": shank_w})
 
 
 # --- placement --------------------------------------------------------------------------------------------------
@@ -769,6 +909,9 @@ def place(part: Part, frame: np.ndarray) -> Part:
     loc = cq.Location(trsf)
 
     def mv(s):
+        import manifold3d as m3d
+        if isinstance(s, m3d.Manifold):  # a part unioned in manifold3d (cluster_head): the same 3 × 4 transform
+            return s.transform(M[:3].tolist())
         return s.moved(loc) if hasattr(s, "moved") else s
 
     def mv_wp(w):

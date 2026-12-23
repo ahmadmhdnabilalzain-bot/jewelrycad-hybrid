@@ -51,7 +51,7 @@ def run_one(path, scale=None, kind=None, png=False, karat=None):
                f"src = np.asarray(m.triangles)\n")
         src, kind, scale = 'src', None, 1.0
     code = (f"import sys, json; sys.path.insert(0, {str(ENGINE)!r}); import castability as C\n" + pre +
-            f"rep, F = C.analyse({src}, kind={kind!r}, scale={scale!r}, karat={karat!r})\n"
+            f"rep, F = C.analyse({src}, kind={kind!r}, scale={scale!r}, karat={karat!r}, designer_file=True)\n"
             f"rep['file'] = rep.get('file') or {path!r}\n"
             f"json.dump(rep, open({str(OUT / (name + '.json'))!r}, 'w'), indent=1, default=C._json_default)\n"
             f"if F is not None and {png!r}: C.heatmap(F, {str(OUT / (name + '_heat.png'))!r}, {name!r})\n")

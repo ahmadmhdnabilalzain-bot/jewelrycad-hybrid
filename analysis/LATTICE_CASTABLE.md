@@ -295,7 +295,7 @@ petal is a small, regular part, so it is built:
     (gap 0.0). The stack lifts the upper ring 1.05 mm, to a gap of 0.335 measured with manifold's `min_gap`.
   - The upper ring's tips fall between the lower ring's, and the flower is one body.
 
-**First application to CB09** (`regen.py` `head_petals`, Ubicloud workflow `lattice-regen` run 39516377541, cached
+**First application to CB09** (`regen.py` `head_petals`, workflow `lattice-regen` run 39516377541, cached
 mesh, 0 credits):
 - What it does: the flower stands on the band's top, sized from the AI footprint (two rings of 8, the upper turned
   22.5°). The AI's petal slabs are cut away outside the band, and the upper ring's rise is swept against the photo.
@@ -323,7 +323,7 @@ mesh, 0 credits):
 ### CB09 rebuilt: flower fit, pavé per blade, centre (issue #190): PARTIAL → MATCH
 
 The first application above was PARTIAL because it read the flower wrong and left it bare. #190 re-read it and
-finished it (Ubicloud `lattice-regen` runs 39540829384 and 39542493158, the second confirming with castability on the manifold; cached `bench-complex-v1` mesh, 0 Tripo credits):
+finished it (`lattice-regen` runs 39540829384 and 39542493158, the second confirming with castability on the manifold; cached `bench-complex-v1` mesh, 0 Tripo credits):
 
 - **The reading** (by the building session, on the photo zoomed on the flower): **five** upper petals over **five**
   back petals turned half a petal (36°), not 8 + 8. Both rings lie nearly flat (10° and 12°). A petal is 0.38 × the
@@ -382,7 +382,7 @@ and `CB09_ai_sheet.jpg`.
 
 ### CB09 residuals: graded pavé, centre from the photo, leaf pavé (issue #223)
 
-Ubicloud `lattice-regen` runs 39553096787 → 39557138207 → 39559642297 → 39561964016 → 39564148814 → 39571122571 → 39573962061 → 39585914189 → 39596221955 → **39598968548 = 39600939116** (seeded) on branch
+`lattice-regen` runs 39553096787 → 39557138207 → 39559642297 → 39561964016 → 39564148814 → 39571122571 → 39573962061 → 39585914189 → 39596221955 → **39598968548 = 39600939116** (seeded) on branch
 `claude/builder-b-cb09-residuals` (cached `bench-complex-v1` mesh, 0 Tripo credits).
 
 - **Graded pavé per blade** (`surface_pave(size_at=)`, `graded_pack`, `petals.graded_size`):
@@ -437,7 +437,7 @@ Judgment: `CB09_residuals223` (run 39564148814), `CB09_residuals223_r2` (run 395
 - the leaf beside the band takes only 6 stones.
 
 **Lightest version.** The `Weight versions` step of `lattice-regen` (`weights.py`, karats from `request.json`) took
-57–66 min per piece on Ubicloud (2 M triangles, castability on every candidate). On CB09 no lighter version
+57–66 min per piece on GitHub Actions (2 M triangles, castability on every candidate). On CB09 no lighter version
 passes: the pavé seats and open backs run through the petals, the leaves and the hub, so there is no closed
 solid mass to scoop. Recommended = lightest = 9.48 g at 18k (runs 39573962061 and 39585914189 agree).
 
@@ -486,7 +486,7 @@ design verdict; the IoU is informational (`judge.SIL_MATCH`).
 ### CB09 residuals 2: the back ring's phase, the reach swap, cleaner leaf pavé (issue #279)
 
 Run of record: `regen.py` locally on branch head `5bd0321`, seeded, cached `bench-complex-v1` mesh, 0 credits (the
-Namespace runners were stalled). Results are in `regen_out/CB09_regen.json`, `CB09_regen_sheet.jpg` and
+the runners were stalled). Results are in `regen_out/CB09_regen.json`, `CB09_regen_sheet.jpg` and
 `CB09_outline_gap.png`.
 
 **What the outline gap was.** `outline_gap.py` overlays the photo mask on the piece's silhouette at the refined pose.
@@ -616,7 +616,7 @@ mesh.
 
 `verify` on the v6 delivery, with the gate's recorded judgments: design_match, castability (WARN), ring_id, weight
 (5.67 g, predicted 1.2–6.4), stone_seats and watertight all pass. `render_quality` fails in these local runs only
-because the session has no Blender (stub renders). The gate's Ubicloud runner renders with Cycles.
+because the session has no Blender (stub renders). The gate's runner renders with Cycles.
 
 ![CB11 job, envelope region: photo, then three-quarter, front, top, back, low](lattice_castable/img/CB11_job_envelope.jpg)
 *CB11 delivered by the job with the envelope region (v6). The left image is the photo.*

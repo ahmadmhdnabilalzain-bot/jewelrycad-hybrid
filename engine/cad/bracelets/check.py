@@ -1,0 +1,153 @@
+"""The finished solids of a bracelet: bodies, clearance, links that hold, size, stones."""
+from __future__ import annotations
+
+import itertools
+
+import manifold3d as m3d
+import numpy as np
+
+import joints as J
+import seats as S
+from cad import quality as Q
+
+from .model import BraceletError, Design, Piece
+
+MIN_GAP = 0.1  # smallest clearance between separate bodies (below it they cast as one; track K K5)
+SIZE_TOL = 0.5  # measured closed size against the order
+OVERLAP_MM3 = 1e-4
+SPECK_MM3 = 0.05
+
+
+def _near(a, b, pad: float) -> bool:
+    x, y = np.array(a.bounding_box()), np.array(b.bounding_box())
+    return bool(np.all(x[:3] - pad <= y[3:]) and np.all(y[:3] - pad <= x[3:]))
+
+
+def body_failures(piece: Piece) -> list[str]:
+    out = []
+    for name, m in (*piece.parts, *piece.hardware):
+        if m.status() != m3d.Error.NoError or m.volume() <= 0:
+            out.append(f"body: {name} is not a closed solid")
+            continue
+        n = sum(1 for b in m.decompose() if b.volume() > SPECK_MM3)
+        if n != 1:
+            out.append(f"body: {name} is {n} separate pieces, expected 1")
+    return out
+
+
+def clearance_failures(piece: Piece) -> list[str]:
+    out = []
+    cast = {n for n, _ in piece.parts}
+    for (na, a), (nb, b) in itertools.combinations([*piece.parts, *piece.hardware], 2):
+        if not _near(a, b, MIN_GAP):
+            continue
+        v = abs((a ^ b).volume())
+        if v > OVERLAP_MM3:
+            out.append(f"clearance: {na} and {nb} overlap by {v:.4f} mm3")
+        elif na in cast and nb in cast:
+            gap = a.min_gap(b, 1.0)
+            if gap < MIN_GAP - 0.005:
+                out.append(f"clearance: {na} to {nb} gap {gap:.3f} < {MIN_GAP} mm")
+    return out
+
+
+def _holder(piece: Piece, a: str, b: str, hardware: set) -> list[str]:
+    """What may hold b in the pair (a, b): a, and what is fixed at a's end. A bought pin is declared from the body
+    it sits in, so a cast b gets a's hardware (never its own, which would travel with it); a bought b gets the cast
+    bodies linked from a (a pin bears in both knuckles)."""
+    other_kind = hardware if b not in hardware else {n for n, _ in piece.parts}
+    return [a] + [y for x, y in piece.links if x == a and y != b and y in other_kind]
+
+
+def link_failures(piece: Piece) -> list[str]:
+    """Each declared pair must hold by its own joint: b cannot be taken out of its holder (_holder) alone, so the
+    neighbours on the far side never make up for a missing joint."""
+    out, seen = [], {}
+    solids = dict((*piece.parts, *piece.hardware))
+    hardware = {n for n, _ in piece.hardware}
+    for a, b in piece.links:
+        if a not in solids or b not in solids:
+            out.append(f"holds: {a} / {b}: no such part")
+            continue
+        holder = J.base.union([solids[n] for n in _holder(piece, a, b, hardware)])
+        key = shape_key(holder, solids[b])  # repeated identical links are searched once
+        if key not in seen:
+            seen[key] = J.escape_offset(holder, solids[b], tilts=False)
+        if seen[key] is not None:
+            out.append(f"holds: {b} comes away from {a}: free at offset {seen[key]} mm")
+    return out
+
+
+def shape_key(a, b) -> tuple:
+    bb_a, bb_b = np.array(a.bounding_box()), np.array(b.bounding_box())
+    rel = np.r_[bb_a[3:] - bb_a[:3], bb_b[3:] - bb_b[:3], bb_b[:3] - bb_a[:3]]
+    return (round(a.volume(), 2), round(b.volume(), 2), *np.round(rel, 2).tolist())
+
+
+def connection_failures(piece: Piece) -> list[str]:
+    """The declared links join every part and bought body into one bracelet."""
+    names = [n for n, _ in (*piece.parts, *piece.hardware)]
+    joined, frontier = set(names[:1]), names[:1]
+    while frontier:
+        n = frontier.pop()
+        more = {b if a == n else a for a, b in piece.links if n in (a, b)} - joined
+        joined |= more
+        frontier += more
+    loose = [n for n in names if n not in joined]
+    return [f"connected: {len(loose)} of {len(names)} bodies hang on nothing: {loose[:4]}"] if loose else []
+
+
+def size_failures(piece: Piece) -> list[str]:
+    if abs(piece.size_mm - piece.target_mm) > SIZE_TOL:
+        return [f"size: {piece.size_mm:.2f} mm, ordered {piece.target_mm:.2f} (tolerance {SIZE_TOL})"]
+    return []
+
+
+def assembly_failures(piece: Piece) -> list[str]:
+    """What the caster and the wearer need of the separate bodies: whole, apart, all joined, none comes away."""
+    broken = body_failures(piece)
+    return broken or clearance_failures(piece) + connection_failures(piece) + link_failures(piece)
+
+
+def grade_stones(piece: Piece, design: Design) -> dict:
+    """{'pass', 'placed', 'expected', 'problems'}, the shape verify.cad_stone_seats reads. Every stone read is placed (a line bracelet repeats identical links to the ordered length, so its count
+    follows the length) and sits in a real seat (cad.quality.stone_checks on the cast metal)."""
+    out = []
+    placed = len(piece.stones)
+    want = placed if design.kind in ("tennis", "line") else sum(g.count for g in design.gems)
+    if placed != want:
+        out.append(f"stones: {placed} placed, the reading has {want}")
+    if design.gems and not piece.stones:
+        out.append("stones: none placed")
+    elif design.gems:
+        shapes = {g.shape for g in design.gems}
+        wrong = sorted({s.shape for s in piece.stones} - shapes)
+        if wrong:
+            out.append(f"stones: shapes {wrong} were not read ({sorted(shapes)})")
+        out += [f"stones: {p}" for p in Q.stone_checks(piece.metal(), piece.stones)["problems"][:8]]
+    return {"pass": not out, "placed": placed, "expected": want, "problems": out}
+
+
+def _measure(piece: Piece, design: Design) -> tuple[list[str], dict | None]:
+    """(every failure, the stone grading); a broken body stops the measuring."""
+    broken = body_failures(piece)
+    if broken:
+        return broken, None
+    stones = grade_stones(piece, design)
+    return assembly_failures(piece) + size_failures(piece) + stones["problems"], stones
+
+
+def failures(piece: Piece, design: Design) -> list[str]:
+    return _measure(piece, design)[0]
+
+
+def verify(piece: Piece, design: Design) -> dict:
+    """Raise BraceletError with every failure, else the report of what was measured."""
+    bad, stones = _measure(piece, design)
+    if bad:
+        raise BraceletError(f"{design.kind}: " + "; ".join(bad))
+    mesh = S.manifold_to_trimesh(piece.metal())
+    return {"kind": piece.kind, "bodies": len(piece.parts), "size_mm": round(piece.size_mm, 2),
+            "target_mm": round(piece.target_mm, 2), "stones": len(piece.stones), "links_checked": len(piece.links),
+            "stone_grading": stones,
+            "volume_mm3": round(float(piece.metal().volume()), 1), "faces": len(mesh.faces)}

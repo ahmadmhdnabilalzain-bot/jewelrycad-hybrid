@@ -11,8 +11,8 @@ posts and clasps are bought (CONVENTIONS §1, cast_vs_bought), so the job keeps 
                       pendants with a bought chain in the photo: the chain stripped (the smallest opening after which
                       the largest thick body no longer spans the scene); bracelets: the whole loop, the chain
                       stripped for station bracelets
-    3 real size       pendants / earrings: the part's largest dimension = the class size of engine/weight.py
-                      (pendant 25, earring 25, necklace 30 mm: the same size the weight check predicts from);
+    3 real size       pendants / earrings / necklace centres: the part's largest dimension = cad.pendant_size (the
+                      ordered length, else what the photo's main stone implies, else the type's typical size);
                       bracelets: the loop's mean centreline = the ordered length (bangles and cuffs: the inner
                       perimeter = bracelet.oval_for_wrist's), the one size the photo shows
     4 frame           findings.py frame: hanging +Y (Tripo's up), face XY, front +Z (the thinner horizontal axis);
@@ -28,6 +28,7 @@ stone, one identical link repeated to the ordered length, never from the AI loop
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, field
 
 import manifold3d as m3d
@@ -35,14 +36,19 @@ import numpy as np
 import trimesh
 from scipy import ndimage as ndi
 
+from cad import pendant_size as PS
+
 CELLS = 250                 # analysis grid: the scene's largest extent in voxels
 STRIP_SPAN = 0.5            # a chain is gone once the largest thick body spans < half the scene
 PAIR_RATIO = 0.4            # a second body ≥ 0.4 × the largest is the other earring of the pair
 MAX_OPEN = 12               # largest opening radius tried (voxels)
 KEEP_FRAC = 0.05            # bodies below 5 % of the largest are debris
 BOX_MARGIN = 3              # voxels around the part's box when the raw triangles are cropped (past the hull's 2)
-CLASS_SIZE_MM = {'pendant': 25.0, 'earring': 25.0, 'necklace': 30.0}  # engine/weight.py OTHER_MODEL default_size_mm
-BOUGHT_WIRE = ('finding.french_hook', 'finding.lever_back', 'finding.omega', 'post', 'finding.post', 'finding.hoop')
+BOUGHT_WIRE = ('finding.french_hook', 'finding.lever_back', 'finding.omega', 'post', 'finding.post')
+LETTER_WORDS = re.compile(r'(?<!no )(?<!without )\b(letters?|lettering|initials?|monogram)\b', re.I)
+BAIL_HOLE_MM = 2.5          # SURFACE-21: a modelled bail with no through hole this wide passes no chain
+BAIL_ZONE = 0.3             # SURFACE-21: the bail is in the top 30 % of the piece
+CHAIN_WIDTH_MM = 1.5        # SURFACE-21: the chain a bail must pass when none is ordered
 LINE_TYPES = ('bracelet.tennis', 'bracelet.line')
 
 
@@ -65,6 +71,16 @@ def is_line_bracelet(spec) -> bool:
 
 def is_bangle(spec) -> bool:
     return spec is not None and any(k in spec.piece.type for k in ('bangle', 'cuff'))
+
+
+def is_hoop(spec) -> bool:
+    return spec is not None and (spec.piece.type.startswith(('earring.hoop', 'earring.huggie'))
+                                 or 'finding.hoop' in finding_types(spec))
+
+
+def has_lettering(spec) -> bool:
+    """The reading names letters: a motif, or the reader's notes (it has no field of its own for them)."""
+    return bool(LETTER_WORDS.search(' '.join([*(getattr(spec, 'motifs', None) or []), getattr(spec, 'notes', '') or ''])))
 
 
 # ---------------------------------------------------------------- the analysis grid
@@ -225,6 +241,9 @@ def bracelet_target(spec, rec=None) -> tuple[str, float]:
     """(which loop perimeter, mm) the photo's loop is scaled to."""
     import bracelet as B
     if is_bangle(spec):
+        ordered = getattr(rec, 'construction', {}).get('length') if rec is not None else None
+        if ordered is not None and ordered.source == 'order':  # "around the hand": the inside is that long
+            return 'inner', float(ordered.value)
         a, b = B.oval_for_wrist()
         return 'inner', B.ellipse_perimeter(a / 2, b / 2)
     length = None
@@ -364,7 +383,7 @@ def mask_manifold(grid: Grid, mask) -> m3d.Manifold:
     return man
 
 
-def cast_part(mesh: trimesh.Trimesh, spec, rec=None, grid: Grid | None = None) -> CastPart:
+def cast_part(mesh: trimesh.Trimesh, spec, rec=None, grid: Grid | None = None, order_mm=None) -> CastPart:
     """The cast part of a non-ring piece out of the whole-photo AI mesh (see the module docstring)."""
     cat = category_of(spec)
     grid = grid or analysis_grid(mesh)
@@ -372,7 +391,7 @@ def cast_part(mesh: trimesh.Trimesh, spec, rec=None, grid: Grid | None = None) -
     mask = grid.occ
     if cat == 'earring':
         mask, rep['pair'] = one_of_pair(mask)
-        if finding_types(spec) & set(BOUGHT_WIRE):
+        if finding_types(spec) & set(BOUGHT_WIRE) and not is_hoop(spec):  # a hoop's top is its own metal
             mask, rep['ear_wire'] = strip_wire(mask)  # a post behind the top stays: short, and not above the drop
     elif has_chain(spec):
         mask, rep['chain'] = strip_thin(mask)
@@ -390,9 +409,11 @@ def cast_part(mesh: trimesh.Trimesh, spec, rec=None, grid: Grid | None = None) -
     else:
         R = face_frame(pts)
         ext = np.ptp((pts @ R[:3, :3].T), axis=0) + grid.pitch
-        target = CLASS_SIZE_MM.get(cat, CLASS_SIZE_MM['pendant'])
-        scale = target / float(ext.max())
-        rep['size'] = {'policy': f'largest dimension = {target} mm (the {cat} class size, engine/weight.py)'}
+        # a necklace's ordered length is its chain's, not its centre's: only a pendant is ordered by its own size
+        size = PS.size_of(spec, order_mm=order_mm if cat == 'pendant' else None, rec=rec) if spec is not None else PS.Size(
+            PS.typical('', cat)[0], 'typical', f'{cat}: no reading')
+        scale = size.mm / float(ext.max())
+        rep['size'] = {'policy': f'largest dimension = {size.mm:g} mm ({size.basis})', **size.as_report()}
     T = trimesh.transformations.scale_matrix(scale) @ R
     if mask is not grid.occ:
         lo, hi = grid.box(mask)
@@ -459,6 +480,8 @@ def earring_finding(spec) -> str:
         return 'french_hook'
     if 'finding.lever_back' in t:
         return 'lever_back'
+    if is_hoop(spec):  # it is the earring, not a drop: kept as metal, a bought wire closes it
+        return 'hoop'
     if t & {'post', 'finding.post', 'finding.omega'} or (spec is not None and 'stud' in spec.piece.type):
         return 'post'
     return 'drop_eye'
@@ -471,24 +494,47 @@ def pendant_bail(spec) -> str:
     if 'bail.hidden' in t:
         return 'hidden'
     if any(x.startswith('bail.') for x in t):
-        return 'none'  # the AI modelled the piece's own bail
+        return 'none'  # the AI modelled the piece's own bail; build() checks that a chain passes it
     return 'drop_eye'
 
 
+def bail_opening_mm(man: m3d.Manifold) -> float:
+    """Ø of the largest round bar that passes through the top BAIL_ZONE of the piece, from the front (Z) or from the
+    side (X), in steps of 0.1 up to BAIL_HOLE_MM; 0 without a hole there."""
+    _, y0, _, _, y1, _ = man.bounding_box()
+    floor, best = y1 - BAIL_ZONE * (y1 - y0), 0.0
+    for view in (man, man.rotate([0.0, 90.0, 0.0])):
+        for loop in view.project().to_polygons():
+            hole = m3d.CrossSection([loop[::-1]])  # holes run clockwise: reversed they have an area
+            for d in np.arange(best + 0.1, BAIL_HOLE_MM + 1e-6, 0.1):
+                room = hole.offset(-d / 2, m3d.JoinType.Round)
+                if room.is_empty() or room.bounds()[3] < floor:
+                    break
+                best = float(d)
+    return round(best, 1)
+
+
 def build(man: m3d.Manifold, spec, karat: int, rec=None):
-    """The category builder on the trimmed cast part → (metal manifold, bought list, report)."""
+    """The category builder on the trimmed cast part → (metal manifold, bought list, report, the AI form in that metal:
+    both earrings of a pair)."""
     import bracelet as B
     import earring as E
     import pendant as P
     cat = category_of(spec)
     if cat == 'earring':
-        e = E.make_earring(man, finding=earring_finding(spec), karat=karat)
+        e = E.make_earring(man, finding=earring_finding(spec), karat=karat, symmetry=getattr(spec, 'symmetry', None),
+                           lettered=has_lettering(spec))
         metal = e.left + e.right
-        return metal, e.bought, {'builder': 'earring.make_earring', **e.dims, 'notes': e.notes}
+        return metal, e.bought, {'builder': 'earring.make_earring', **e.dims, 'notes': e.notes}, e.paired(man)
     if cat in ('pendant', 'necklace'):
         chain_mm = P.CHAIN_DEFAULT_MM if cat == 'pendant' else 457.2
-        p = P.make_pendant(man, bail=pendant_bail(spec), chain_length=chain_mm, karat=karat)
-        return p.metal, p.bought, {'builder': 'pendant.make_pendant', **p.dims, 'notes': p.notes}
+        bail, notes = pendant_bail(spec), []
+        if bail == 'none' and (hole := bail_opening_mm(man)) < BAIL_HOLE_MM:
+            bail = 'drop_eye'
+            notes = [f'the modelled bail has a {hole} mm opening (a chain needs {BAIL_HOLE_MM}): a drop eye was added']
+        p = P.make_pendant(man, bail=bail, chain_width=CHAIN_WIDTH_MM, chain_length=chain_mm, karat=karat)
+        p.notes += notes
+        return p.metal, p.bought, {'builder': 'pendant.make_pendant', **p.dims, 'notes': p.notes}, man
     if cat == 'bracelet':
         bought = []
         t = finding_types(spec)
@@ -498,7 +544,7 @@ def build(man: m3d.Manifold, spec, karat: int, rec=None):
             bought.append(B.station_chain(float(max(bb[3] - bb[0], bb[5] - bb[2])), length))
         if 'clasp.lobster' in t:
             bought.append({'item': 'lobster clasp', 'spec': '10.25 mm', 'qty': 1})
-        return man, bought, {'builder': 'AI loop at the ordered size', 'bodies': len(man.decompose())}
+        return man, bought, {'builder': 'AI loop at the ordered size', 'bodies': len(man.decompose())}, man
     raise ValueError(f'no builder for category {cat!r}')
 
 

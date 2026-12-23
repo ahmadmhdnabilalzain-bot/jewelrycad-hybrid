@@ -8,12 +8,12 @@ what is cast. No human reviews them: every image is scored by the render-quality
 
 Code: `engine/render.py` (posing, gems, materials, cameras, lights, metering, judging; tested offline by
 `engine/test_render.py`) and `render/scene.py` (the Blender side). Workflow: `.github/workflows/render.yml` on
-Ubicloud. Examples: release **`renders-examples-v1`**, made by `analysis/render/examples.py` from release
+GitHub Actions. Examples: release **`renders-examples-v1`**, made by `analysis/render/examples.py` from release
 `training-data-v1` only (the blind holdout is never rendered).
 
-## Results (Ubicloud, `final` preset, run 39409394338 at c771840)
+## Results (`final` preset, run 39409394338 at c771840)
 
-Each design ran on its own `ubicloud-standard-8` runner (8 vCPU, CPU only). Every view is 2048 px, rendered at
+Each design ran on its own runner (8 vCPU, CPU only). Every view is 2048 px, rendered at
 128 samples with adaptive sampling, OIDN denoising and a contact-shadow pass.
 
 **The gate for a design:** its hero (first) view passes the judge, and **≥ 75 %** of its views do
@@ -52,7 +52,7 @@ textured yellow-gold surface measures above the rose-gold maximum. Both are expl
 - 26–84 s per 2048 px view in the run above, so 3.5–10 minutes for a full 7–8-view design. The bangle is
   3.3 M triangles and the slowest.
 - A second run on the final code (afb84cb) gave identical verdicts for every view (6/11 designs, 48/83 views),
-  but 22–139 s per view, the bangle 16 min. Shared Ubicloud runners vary by up to ~1.6× between runs.
+  but 22–139 s per view, the bangle 16 min. Shared runners vary by up to ~1.6× between runs.
 - Preparation (posing, gem meshes, scene build) is under 2 s, and 4 s for the bangle.
 - PLAN's guide was "GPU if > 3 min per design". Measured that way it is over, so the options are:
   1. render only the approval set (hero, front, top, side ≈ 2 min) and the rest after approval;
@@ -107,7 +107,7 @@ Pendant 12#10010P, yellow gold: 6/7.
   environment for transmission rays only is the next thing to try.
 
 
-## Karat gold through `render_job`: the complex designs (Ubicloud, `final`, run 39419913431 at 74e8448)
+## Karat gold through `render_job`: the complex designs (`final`, run 39419913431 at 74e8448)
 
 The product is always gold: 18k, 21k and 22k, rarely 14k (ledger #38/#40). Complex designs are the bar, and
 the mermaid ring is the minimum (ledger #48). The set below (`analysis/render/gold_gate.py`, job **`gold`** in
@@ -355,6 +355,6 @@ uv run python analysis/render/gold_gate.py <dir with the designer files> out --p
 uv run python engine/render.py ring.stl --metal yellow --karat 22k --out out/ring22
 ```
 
-On Ubicloud: run the **render** workflow. Use `mesh = examples` for this set (one `standard-8` runner per
+On GitHub Actions: run the **render** workflow. Use `mesh = examples` for this set (one runner per
 design → `renders-examples-v1`), or a repo path or `<release tag>/<asset>[/<file in zip>]` for one piece
 (→ `renders-jobs-v1`). The workflow refuses the blind holdout.

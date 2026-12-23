@@ -1,0 +1,85 @@
+# The independent photo-vs-CAD judge (ledger #66 rule R2: no agent grades its own build; analysis/JUDGE_INDEPENDENT.md).
+# A session packs the compare sheets its jobs left waiting (tools/judge_sheets.py pack -> sheets zip); the coordinator
+# puts the zip on a release and dispatches this workflow. It runs engine/judge.py rubric v3 plus the compare questions
+# through the Anthropic API (secret ANTHROPIC_API_KEY), one call per sheet, and publishes the judgments to the same
+# release in the analysis/compare/answers.json format, judge "anthropic-v3". dry_run (the default) makes no API call
+# and costs $0: it checks every request and prints the call count and the estimated cost. max_calls is hard-capped
+# at 60 by the tool whatever is typed here. 0 Tripo credits, no CAD, no Blender.
+name: judge
+
+on:
+  # ledger #63: dispatched by hand only
+  workflow_dispatch:
+    inputs:
+      release:
+        description: release tag that holds the sheets zip (tools/judge_sheets.py pack)
+        type: string
+        required: true
+      sheets:
+        description: the sheets zip asset on that release
+        type: string
+        default: compare_sheets.zip
+      dry_run:
+        description: no API call ($0); print the call count and the estimated cost
+        type: boolean
+        default: true
+      max_calls:
+        description: API calls at most in this run (hard cap 60)
+        type: number
+        default: 10
+
+permissions:
+  contents: read
+
+concurrency:
+  group: judge-${{ inputs.release }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:  # passed via env, never interpolated into shell
+      REL: ${{ inputs.release }}
+      SHEETS: ${{ inputs.sheets }}
+      DRY: ${{ inputs.dry_run }}
+      MAXC: ${{ inputs.max_calls }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync --locked
+      - name: Sheets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$SHEETS" in *.zip) ;; *) echo "sheets must be a .zip asset"; exit 1;; esac
+          gh release download "$REL" -p "$SHEETS" -D judge_in --clobber
+      - name: Judge (Anthropic API, rubric v3)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          flag=""; [ "$DRY" = "true" ] && flag="--dry-run"
+          uv run python tools/judge_sheets.py run --sheets "judge_in/$SHEETS" --out judge_out/judgments.json \
+            --max-calls "$MAXC" $flag | tee judge_out.log
+      - name: Publish the judgments
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f judge_out/judgments_summary.json ] || exit 0
+          jq '{run_id, dry_run, calls, calls_planned, cap, estimate, usage, failed}' judge_out/judgments_summary.json \
+            >> "$GITHUB_STEP_SUMMARY"
+          [ "$DRY" = "true" ] && exit 0  # a dry run publishes nothing
+          id=$(jq -r .run_id judge_out/judgments_summary.json)
+          cp judge_out/judgments.json "judge_out/judgments_anthropic-v3_$id.json"
+          cp judge_out/judgments_summary.json "judge_out/judgments_anthropic-v3_${id}_summary.json"
+          gh release upload "$REL" "judge_out/judgments_anthropic-v3_$id.json" \
+            "judge_out/judgments_anthropic-v3_${id}_summary.json" --clobber

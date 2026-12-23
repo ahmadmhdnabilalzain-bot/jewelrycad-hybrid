@@ -1,0 +1,306 @@
+"""Ask the repository's trade knowledge a question: one search over every rule, measurement, recipe, lesson and tool.
+
+    python -m bench.know "prong thickness for a 6.5 mm round"
+    python -m bench.know --kind tool "seat for an oval stone"
+
+Every answer names the file and line it came from, and comes in the order of its authority:
+
+    rule        what this engine decided (engine_defaults.yaml, analysis/CONVENTIONS.md, agent/). Follow it.
+    recipe      how a piece is put together, step by step, and the vocabulary of shanks, heads, techniques
+    research    a sourced trade value (the csv files). Where it conflicts with the designers' files, those win: the row
+                says so and gives the decision
+    lesson      what was measured and learned on earlier pieces (analysis/)
+    tool        a function of the engine that builds or checks it
+
+Nothing is copied here: the files are read when asked, so a corrected number is found corrected.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import csv
+import functools
+import math
+import re
+from collections import Counter
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+KINDS = {'rule': 1.35, 'recipe': 1.15, 'research': 1.0, 'lesson': 0.85, 'tool': 1.0}
+SEALED = re.compile(r'\bH[1-7]\b|holdout', re.IGNORECASE)            # measurements of the sealed designs are never handed out
+SKIP_DOCS = ('BLIND_HOLDOUT', 'LAUNCH_GATE', 'JUDGE_', 'PHASE', 'OLD_REPO', 'BENCHMARK_POLICY', 'REGRESSION_SUITE')
+
+# words a jeweller uses for the same thing; the first is the one searched
+SAME = [
+    'prong claw griffe', 'bezel collet rubover', 'pave pavé melee micropave', 'thickness thick gauge wall thin',
+    'width wide broad', 'bore finger-hole inside-diameter inner-diameter', 'shank band hoop-of-ring',
+    'weight gram grams heavy', 'earring earrings stud studs', 'post posts ear-post', 'necklace chain',
+    'bail bale loop-for-chain', 'sprue sprues feeder gate', 'porosity shrinkage', 'openwork filigree lattice ajour',
+    'engraving engrave lettering text inscription', 'stone gem diamond', 'cabochon cab dome-stone', 'karat carat-gold purity',
+    'bracelet bangle', 'clasp lock closure fastener', 'finding findings', 'hole opening gap aperture', 'relief emboss',
+    'milgrain millgrain', 'head setting mount', 'casting cast castable', 'resin print printer printing',
+]
+STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small'])
+SUFFIX = re.compile(r'(?:ings|ing|ies|es|ed|s)$')
+
+
+def _stem(w: str) -> str:
+    short = SUFFIX.sub('', w)
+    return short if len(short) >= 3 else w
+
+
+def _compound(text: str) -> str:
+    for group in SAME:
+        for term in group.split():
+            if '-' in term:
+                text = text.replace(term.replace('-', ' '), group.split()[0])
+    return text
+
+
+_CANON = {_stem(t): _stem(g.split()[0]) for g in SAME for t in g.split() if '-' not in t}
+
+
+def words(text: str) -> list[str]:
+    raw = re.findall(r'[a-zé]+|\d+(?:\.\d+)?', _compound(text.lower().replace('_', ' ')))
+    return [_CANON.get(_stem(w), _stem(w)) for w in raw if w not in STOP]
+
+
+@dataclass(frozen=True)
+class Fact:
+    kind: str
+    title: str
+    text: str
+    where: str                                   # path:line in the repository
+    about: str = field(default='', repr=False)   # further words it is found by
+
+    def show(self, limit: int = 700) -> str:
+        body = re.sub(r'\s+', ' ', self.text).strip()
+        body = body if len(body) <= limit else body[:limit].rsplit(' ', 1)[0] + f' ... (read on in {self.where})'
+        return f'[{self.kind}] {self.title}\n    {body}\n    source: {self.where}'
+
+
+# ---- readers, one per file type ----------------------------------------------------------------------------------------
+
+def _csv_facts(path: Path, rel: str):
+    with path.open(encoding='utf-8', newline='') as f:
+        reader = csv.DictReader(f)
+        rows = []
+        for row in reader:
+            rows.append((reader.line_num, {k: (v or '').strip() for k, v in row.items() if isinstance(v, str) or v is None}))
+    for line, r in rows:
+        name = r.get('rule') or r.get('parameter') or r.get('part') or r.get('topic') or next(iter(r.values()), '')
+        low, high = r.get('value_min', ''), r.get('value_max', '')
+        value = r.get('value', '')
+        if low and high and low != high:
+            value = f'{value} ({low} to {high})'.strip()
+        said = [f'{value} {r.get("unit", "")}'.strip()]
+        for label, keys in (('for', ('applies_to', 'applies_when', 'cut', 'stone_type')), ('when', ('condition',)),
+                            ('our decision', ('engine_rule', 'engine_decision')), ('verdict', ('verdict',)),
+                            ('designers', ('designer_evidence', 'designer_value')), ('note', ('note', 'notes')),
+                            ('confidence', ('confidence',)), ('from', ('source_name', 'source_title'))):
+            got = '; '.join(r[k] for k in keys if r.get(k))
+            if got:
+                said.append(f'{label}: {got}')
+        rest = {k: v for k, v in r.items() if v and k not in ('source_url', 'source', 'id')}
+        if not value:                            # a plain table: give the row as it stands
+            said = [', '.join(f'{k} {v}' for k, v in rest.items())]
+        decided = r.get('engine_rule') or r.get('engine_decision')
+        topic = ' '.join(filter(None, (r.get('topic'), r.get('category'), r.get('setting'), r.get('cut'),
+                                       r.get('stone_type'))))
+        yield Fact('rule' if decided and 'CONFLICT' in r.get('verdict', '') else 'research',
+                   ' '.join(filter(None, (r.get('id'), name.replace('_', ' ')))), ' | '.join(filter(None, said)),
+                   f'{rel}:{line}', f'{topic} {path.stem.replace("_", " ")} {r.get("parameter", "")}')
+
+
+def _node_text(node) -> str:
+    if isinstance(node, yaml.ScalarNode):
+        return str(node.value)
+    if isinstance(node, yaml.SequenceNode):
+        return ', '.join(_node_text(n) for n in node.value)
+    return '; '.join(f'{k.value}: {_node_text(v)}' for k, v in node.value)
+
+
+def _yaml_facts(path: Path, rel: str, kind: str):
+    """One fact per smallest block that still says something whole."""
+    def walk(node, trail, line):
+        text = _node_text(node)
+        whole = len(text) <= 1500 or isinstance(node, yaml.ScalarNode)
+        if whole or (isinstance(node, yaml.MappingNode) and any(k.value == 'steps' for k, _ in node.value)):
+            if text.strip():
+                yield Fact(kind, ' > '.join(trail).replace('_', ' '), text, f'{rel}:{line}', path.stem.replace('_', ' '))
+            if whole:
+                return
+        if isinstance(node, yaml.MappingNode):
+            for k, v in node.value:
+                yield from walk(v, [*trail, str(k.value)], k.start_mark.line + 1)
+        elif isinstance(node, yaml.SequenceNode):
+            for v in node.value:
+                yield from walk(v, trail, v.start_mark.line + 1)
+    root = yaml.compose(path.read_text(encoding='utf-8'), Loader=yaml.SafeLoader)
+    if isinstance(root, yaml.MappingNode):
+        for k, v in root.value:
+            if k.value not in ('version', 'schema_version', 'sources'):
+                yield from walk(v, [str(k.value)], k.start_mark.line + 1)
+
+
+def _doc_facts(path: Path, rel: str, kind: str):
+    """Paragraphs under their headings; a table row or a list item is a fact of its own."""
+    heads: list[str] = []
+    block: list[str] = []
+    start, columns = 0, []
+
+    def flush():
+        text = ' '.join(block).strip()
+        if len(text) > 25:
+            yield Fact(kind, ' > '.join(heads[-2:]) or path.stem, text, f'{rel}:{start}', path.stem.replace('_', ' '))
+    fenced = False
+    for n, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+        s = line.strip()
+        if s.startswith('```'):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        new = re.match(r'(#+)\s+(.*)', s)
+        item = re.match(r'([-*]|\d+\.)\s+', s) and not line.startswith('    ')
+        if new or not s or item or s.startswith('|'):
+            yield from flush()
+            block = []
+        if new:
+            heads = [*heads[:len(new[1]) - 1], new[2]]
+            columns = []
+        elif s.startswith('|'):
+            cells = [c.strip() for c in s.strip('|').split('|')]
+            if not columns:
+                columns = cells
+            elif not set(s) <= set('|-: '):
+                block, start = [' | '.join(f'{c}: {v}' if c else v for c, v in zip(columns, cells, strict=False) if v)], n
+                yield from flush()
+                block = []
+        elif s:
+            if not block:
+                start = n
+                columns = []
+            block.append(s)
+    yield from flush()
+
+
+def _code_facts(path: Path, rel: str):
+    tree = ast.parse(path.read_text(encoding='utf-8'))
+    head = (ast.get_docstring(tree) or '').strip().split('\n\n')[0]
+    module = rel.removeprefix('engine/').removesuffix('.py').replace('/', '.')
+    if head:
+        yield Fact('tool', module, head, f'{rel}:1')
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and not node.name.startswith('_'):
+            doc = (ast.get_docstring(node) or '').strip().split('\n\n')[0]
+            sign = f'({ast.unparse(node.args)})' if isinstance(node, ast.FunctionDef) else ''
+            if doc:
+                yield Fact('tool', f'{module}.{node.name}{sign}', doc, f'{rel}:{node.lineno}', head)
+
+
+# ---- the index ---------------------------------------------------------------------------------------------------------
+
+def _read_all():
+    for path in sorted((ROOT / 'knowledge').rglob('*')):
+        rel = path.relative_to(ROOT).as_posix()
+        if path.suffix == '.csv':
+            yield from _csv_facts(path, rel)
+        elif path.suffix == '.yaml' and path.name not in ('sources.yaml', 'pairs_map.yaml'):
+            yield from _yaml_facts(path, rel, 'rule' if path.name == 'engine_defaults.yaml' else 'recipe')
+        elif path.suffix == '.md':
+            yield from _doc_facts(path, rel, 'research')
+    for path in sorted((ROOT / 'agent').rglob('*.md')):
+        rel = path.relative_to(ROOT).as_posix()
+        if path.name not in ('README.md', 'EXAM.md') and not rel.startswith('agent/pieces/'):
+            yield from _doc_facts(path, rel, 'rule')
+    yield from _doc_facts(ROOT / 'analysis/CONVENTIONS.md', 'analysis/CONVENTIONS.md', 'rule')
+    notes = [*(ROOT / 'analysis').glob('*.md'), *(ROOT / 'analysis').glob('[A-E]_*/notes.md'),
+             *(ROOT / 'analysis/pairs').glob('*.md'), *(ROOT / 'agent/pieces').glob('*/NOTES.md')]
+    for path in sorted(notes):
+        if path.stem != 'CONVENTIONS' and not path.stem.startswith(SKIP_DOCS):
+            yield from _doc_facts(path, path.relative_to(ROOT).as_posix(), 'lesson')
+    for path in sorted((ROOT / 'engine').rglob('*.py')):
+        rel = path.relative_to(ROOT).as_posix()
+        if not path.name.startswith('test_') and '/tests/' not in rel:
+            yield from _code_facts(path, rel)
+    yield from _lesson_facts()
+
+
+def _lesson_facts():
+    """The pool of agent/lessons/, one fact a lesson, titled by its element so it is found by it."""
+    from . import lessons  # lessons reads ROOT from here
+    for l in lessons.pool():
+        if any(SEALED.search(p) for p in l.pieces):
+            continue
+        status = 'checked' if l.checked else 'seen once'
+        # `about` names the pieces, so the sealed-design and hidden-exam filters see them
+        yield Fact('lesson', f'lesson on {l.element} ({status})', f'{l.what}. Cure: {l.cure}. Proof: {l.proof}', l.where,
+                   ' '.join(l.pieces))
+
+
+@functools.lru_cache(maxsize=1)
+def index() -> tuple[list[Fact], list[Counter], Counter, float]:
+    facts = [f for f in _read_all() if not SEALED.search(f.text + f.title)]
+    bags = [Counter(words(f.title)) + Counter(words(f.title)) + Counter(words(f.about)) + Counter(words(f.text))
+            for f in facts]
+    seen = Counter(w for b in bags for w in b)
+    return facts, bags, seen, sum(sum(b.values()) for b in bags) / max(len(bags), 1)
+
+
+def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[str, ...] = ()) -> list[Fact]:
+    """The best facts for a question. `hide`: design ids whose own measurement pages stay closed (an exam on that piece)."""
+    unknown = set(kinds) - set(KINDS)
+    if unknown:
+        raise ValueError(f'no such kind: {sorted(unknown)}; there are {list(KINDS)}')
+    asked = set(words(question))
+    if not asked:
+        raise ValueError('the question has no word to search for')
+    facts, bags, seen, mean = index()
+    closed = re.compile('|'.join(rf'\b{re.escape(h)}\b' for h in hide), re.IGNORECASE) if hide else None
+    scored = []
+    for i, (fact, bag) in enumerate(zip(facts, bags, strict=True)):
+        if kinds and fact.kind not in kinds:
+            continue
+        hits = asked & bag.keys()
+        if not hits:
+            continue
+        size = sum(bag.values()) / mean
+        score = sum(math.log(1 + (len(facts) - seen[w] + .5) / (seen[w] + .5)) * bag[w] * 2.2 / (bag[w] + 1.2 * (.65 + .35 * size))
+                    * (.4 if w[0].isdigit() else 1) for w in hits)         # 6.5 stands in many rows, prong says what is asked
+        scored.append((-score * KINDS[fact.kind] * (len(hits) / len(asked)) ** .5, i))
+    out: list[Fact] = []          # an exam (`hide`) takes no pool lesson: a job's lesson is filed under the job's name
+    per_file: Counter = Counter()
+    for _, i in sorted(scored):
+        fact = facts[i]
+        source = fact.where.rsplit(':', 1)[0]
+        if closed and source.startswith('agent/lessons/'):
+            continue
+        if closed and closed.search(f'{fact.where} {fact.title} {fact.text} {fact.about}'):
+            continue
+        if per_file[source] >= max(3, limit // 2):        # one long page must not push the others out
+            continue
+        per_file[source] += 1
+        out.append(fact)
+        if len(out) == limit:
+            break
+    return sorted(out, key=lambda f: list(KINDS).index(f.kind))
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    p.add_argument('question', nargs='+')
+    p.add_argument('--kind', action='append', default=[], choices=list(KINDS))
+    p.add_argument('--limit', type=int, default=8)
+    p.add_argument('--hide', action='append', default=[], help='a design id whose own measurements stay closed')
+    a = p.parse_args(argv)
+    found = ask(' '.join(a.question), a.limit, tuple(a.kind), tuple(a.hide))
+    print('\n'.join(f.show() for f in found) or 'nothing found: use other words, or fewer')
+    return 0 if found else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

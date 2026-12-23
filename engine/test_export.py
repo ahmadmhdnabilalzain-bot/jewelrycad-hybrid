@@ -129,6 +129,8 @@ assert stl_name({}, 'pendant 1').endswith('_18Y_v1_mm.stl')
 assert spec_notes({})[0] == 'True size, no shrink compensation applied (scale 1.000)'
 assert any('875 is not a legal grade' in n for n in spec_notes({'metal': 'gold_21k_yellow', 'destination': 'EU'}))
 assert not any('875' in n for n in spec_notes({'metal': 'gold_21k_yellow', 'destination': 'UAE'}))
+assert any('confirm the destination' in n for n in spec_notes({'metal': 'gold_21k_yellow'}))  # nobody said where it goes
+assert not any('875' in n for n in spec_notes({'metal': 'gold_18k_yellow'}))
 assert any('1250' in n for n in spec_notes({'metal': 'gold_18k_white_pd'}))
 
 with tempfile.TemporaryDirectory() as d:
@@ -178,9 +180,27 @@ with tempfile.TemporaryDirectory() as d:
     sealed.export(Path(d) / 's.stl')
     back = trimesh.load(Path(d) / 's.stl')
     assert back.is_watertight and back.body_count == 1 and 2.0 < back.volume < 2.05, (back.volume, back.body_count)
+# a face the weld collapses is not written, so its folded edge is no pinch; and a seam too long for one small ball is
+# rodded, never covered with a lump (H3's delivered STL had 63 mm3 more metal than the ring that was graded)
+fold = trimesh.Trimesh(np.r_[a.vertices, a.vertices[:1] + 1e-7], np.r_[a.faces, [[0, 8, 1]]], process=False)
+assert len(X.pinch_edges(fold)) == 0
+b10 = [m.copy().apply_scale([1, 1, 10]) for m in (a, b)]
+seam = trimesh.Trimesh(np.r_[b10[0].vertices, b10[1].vertices], np.r_[a.faces, b.faces + 8], process=False)
+rodded, n = X.seal_pinches(seam, rod_rounds=0)
+assert len(X.pinch_edges(rodded)) == 0 and rodded.volume - 20 < 1.0, rodded.volume  # one ball would add ~500 mm3
+real_seal = X.seal_pinches
+X.seal_pinches = lambda m, **k: (trimesh.creation.box([2.5, 2.5, 1.0]), 1)
+try:
+    X.clean_for_stl(pinched)
+    raise AssertionError('a seal that adds 4 mm3 to a 2 mm3 piece went through')
+except RuntimeError as e:
+    assert 'not the graded piece' in str(e), e
+finally:
+    X.seal_pinches = real_seal
 # rods can go on exposing new pinches in a crevice (#209: the gate's CB14, 10 left after 135 rods); the later rounds
 # fill each cluster of pinch edges with one ball instead: the same pair, sealed by a ball alone
 assert len(X._pinch_clusters(np.r_[X.pinch_edges(pinched), X.pinch_edges(pinched) + 5.0])) == 2
+real_cap, X.SEAL_BALL_MAX_R = X.SEAL_BALL_MAX_R, 0.65  # this pair's whole 1 mm edge under one ball
 balled, n = X.seal_pinches(pinched, rod_rounds=0)
 assert n == 1 and len(X.pinch_edges(balled)) == 0
 with tempfile.TemporaryDirectory() as d:
@@ -205,6 +225,7 @@ assert n >= 1 and len(X.pinch_edges(opened)) == 0 and opened.volume < 2.0, (n, o
 near = dict(wall, center=tuple(np.array([0.5, 0.5, 0.0]) + (R + 0.4) * u))  # 0.4 off the wall: a ball r 0.62 reaches in
 clipped, n = X.seal_pinches(pinched, rod_rounds=0, bore=near)
 assert n == 1 and len(X.pinch_edges(clipped)) == 0 and clipped.volume > 2.0
+X.SEAL_BALL_MAX_R = real_cap
 assert added_dist(clipped, near).min() >= R - 1e-4 and added_dist(balled, near).min() < R - 0.1  # unclipped reaches in
 with tempfile.TemporaryDirectory() as d:
     clipped.export(Path(d) / 'c.stl')
@@ -225,4 +246,58 @@ with tempfile.TemporaryDirectory() as d:
     assert not trimesh.load(raw).is_watertight        # the defect: the sliver's edge on 3 faces
     back = trimesh.load(X.export_stl(split, Path(d) / 's.stl'))
     assert back.is_watertight and back.is_winding_consistent and abs(back.volume - 1.0) < 1e-6, back.volume
+
+# Phase 0 step 0.4 (EXPORT_INTEGRITY.md): 011's STL read back with 677 zero-area needles and 24 non-manifold edges
+# while the job reported a solid. A needle (three distinct collinear corners) is flipped away, a corner a reader's
+# tolerance weld merges (3e-6 mm off: distinct in float32) is welded, and the file read back is the claim.
+box = trimesh.creation.box([1.0, 1.0, 1.0])
+fa = box.face_adjacency[0]
+shared = box.face_adjacency_edges[0]
+t1, t2 = box.faces[fa[0]], box.faces[fa[1]]
+i1 = list(t1).index(shared[0])
+rot = lambda t, a: [int(x) for x in np.roll(t, -list(t).index(a))]  # noqa: E731
+# t1 = (a, b, c) with edge c -> a; t2 holds a -> c; m on a-c: needle (a, c, m), t2 split at m
+for a_ in shared:
+    T1 = rot(t1, a_)
+    if T1[2] in shared:
+        break
+a_, b_, c_ = T1
+T2 = rot(t2, a_)
+assert T2[1] == c_, (T1, T2)
+d_ = T2[2]
+V = np.r_[box.vertices, [(box.vertices[a_] + box.vertices[c_]) / 2]]
+m_ = len(box.vertices)
+keep = [k for k in range(len(box.faces)) if k not in fa]
+F = np.r_[box.faces[keep], [[a_, b_, c_], [a_, c_, m_], [a_, m_, d_], [m_, c_, d_]]]
+needle = trimesh.Trimesh(V, F, process=False)
+topo = X.stl_topology(needle)
+assert topo['degenerate'] == 1 and topo['watertight'] and X.stl_ok(topo), topo  # degenerate share over the 0 bar
+fixed, flips = X.flip_needles(needle)
+assert flips == 1 and X.stl_topology(fixed)['degenerate'] == 0 and abs(fixed.volume - 1.0) < 1e-9
+assert X.stl_topology(fixed)['watertight'] and not X.stl_ok(X.stl_topology(fixed))
+near = trimesh.Trimesh(np.r_[box.vertices, [box.vertices[f0[1]] + 3e-6]], np.r_[box.faces[1:], [[f0[0], n, f0[2]],
+                       [f0[0], f0[1], n]]], process=False)
+assert X.collapsed_faces(near).sum() == 0  # float32 keeps the two corners apart ...
+assert X.stl_ok(X.stl_topology(near)) and len(X.pinch_edges(near)) == 0  # ... the reader's weld does not:
+# the folded face is dropped before writing, so there is nothing to seal
+with tempfile.TemporaryDirectory() as d:
+    clean, rep = X.clean_for_stl(near)
+    assert not X.stl_ok(rep['topology']) and abs(clean.volume - 1.0) < 1e-6, rep
+    out = deliver(d, needle, [], {'design': 'needle', 'metal': 'gold_18k_yellow', 'ring_size_us': 7})
+    man = json.loads(Path(out['manifest']).read_text())
+    si = man['stl_integrity']
+    assert si['clean'] and si['degenerate'] == 0 and si['nonmanifold'] == 0 and si['bodies'] == 1, si
+    assert si['cleaning']['flips'] == 1 and man['metal']['watertight'] is True
+    assert X.stl_topology(out['stl']) == {k: si[k] for k in X.stl_topology(out['stl'])}  # the file is the claim
+# names, notes and stone kinds come from outside: a picture tag in them is printed, never fetched
+tag = '<img src="{}" width="5" height="5"/><b>18K</b> & more'
+with tempfile.TemporaryDirectory() as d:
+    from PIL import Image
+    secret = Path(d) / 'secret.png'
+    Image.new('RGB', (40, 40), 'red').save(secret)
+    bad = tag.format(secret)
+    st_ = [X.Stone('round', (1, 1, .6), (0, 0, 0), setting=bad)]
+    sheet = Path(X.spec_sheet({'design': bad, 'metal': 'gold_18k_yellow', 'ring_size_us': 7, 'notes': bad, 'handwork': [bad]},
+                              box, st_, Path(d) / 'x.pdf', previews=[])).read_bytes()
+    assert sheet.startswith(b'%PDF') and b'/Subtype /Image' not in sheet, 'the sheet fetched a file named in the order'
 print('ok', count, f'{w14:.2f} g 14k', f'{ct:.4f} ct')

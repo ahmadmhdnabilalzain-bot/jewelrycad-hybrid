@@ -12,7 +12,7 @@ model: v3.1-20260211
 credits_per_design: 40      # measured: Phase 0 and 0b, 40 credits per v3.1 detailed generation
 
 designs:
-  # ---- sealed blind holdouts (analysis/BLIND_HOLDOUT.md); targets revealed only by the score stage --------------
+  # ---- H1-H7: SPENT holdouts, seen in development (analysis/BLIND_HOLDOUT.md); not blind evidence any more -------
   - {id: H1, source: blind-holdout-v1, truth: designer_stl, status: cached, desc: "halo solitaire, pavé shank",
      blocks: [piece.ring, shank.classic, shank.resize, head.halo, head.prong, pave.cylindrical]}
   - {id: H2, source: blind-holdout-v1, truth: designer_stl, status: cached, desc: "rose-gold wave ring, pavé marquise cluster",

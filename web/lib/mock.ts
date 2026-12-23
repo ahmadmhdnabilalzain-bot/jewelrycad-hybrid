@@ -1,12 +1,12 @@
 // Fake engine outputs so the whole flow runs without the real job (ENGINE_MODE=mock). Everything here is
 // clearly labelled as a preview; nothing from it should ever reach a paying customer in production.
 import "server-only";
-import type { CallbackFile } from "./engine";
 import { sizeLabel } from "./sizes";
-import type { Analysis, BuildResult, Job, Karat, Stage, Variation, WeightTable } from "./types";
+import type { Analysis, BuildResult, GoldColour, Job, Karat, Variation, WeightTable } from "./types";
 
 // knowledge/expert/gold_production/engine_defaults.yaml (yellow gold)
 const DENSITY: Record<Karat, number> = { "14k": 13.07, "18k": 15.5, "21k": 17.06, "22k": 17.8 };
+const OTHER_COLOURS: Partial<Record<GoldColour, [string, string]>> = { white: ["#f4f4f2", "#8f9296"], rose: ["#f3c1a5", "#a8583a"] };
 const GOLD: Record<Karat, [string, string]> = {
   "14k": ["#f3dc9c", "#a8823a"],
   "18k": ["#f6d77a", "#a77a22"],
@@ -14,11 +14,11 @@ const GOLD: Record<Karat, [string, string]> = {
   "22k": ["#fbcb4f", "#a8650a"],
 };
 
-const b64 = (s: string | Buffer) => (typeof s === "string" ? Buffer.from(s) : s).toString("base64");
-const svgFile = (name: string, svg: string): CallbackFile => ({ name, data_base64: b64(svg), content_type: "image/svg+xml" });
+type MockFile = { name: string; data: Buffer; contentType: string };
+const svgFile = (name: string, svg: string): MockFile => ({ name, data: Buffer.from(svg), contentType: "image/svg+xml" });
 
 function weights(job: Job): WeightTable {
-  const piece = job.analysis?.piece_type ?? (job.piece_type === "auto" ? "ring" : job.piece_type);
+  const piece = job.analysis?.piece_type ?? job.piece_type;
   const vol: Record<string, number> = { ring: 300, bracelet: 900, bangle: 1300, necklace: 1100, pendant: 220, earrings: 260 };
   const v = vol[piece] ?? 300;
   const out: WeightTable = {};
@@ -34,8 +34,8 @@ function weights(job: Job): WeightTable {
   return out;
 }
 
-function ringSvg(angle: number, karat: Karat, label: string, stone: string | null, variant = 0): string {
-  const [hi, lo] = GOLD[karat];
+function ringSvg(angle: number, karat: Karat, label: string, stone: string | null, colour: GoldColour | null, variant = 0): string {
+  const [hi, lo] = (colour && OTHER_COLOURS[colour]) || GOLD[karat];
   const tilt = Math.cos((angle * Math.PI) / 180);
   const ry = 34 + 52 * Math.abs(Math.sin((angle * Math.PI) / 180 + 0.4));
   const stoneFill = stone && /ruby|sapph|emerald|colou?r/i.test(stone) ? "#c2185b" : "#e8f4ff";
@@ -102,13 +102,16 @@ export function simplePdf(lines: string[]): Buffer {
   return Buffer.from(out, "latin1");
 }
 
-export function mockResult(job: Job, stage: Stage): { result: Record<string, unknown>; files: CallbackFile[] } {
+export function mockResult(job: Job): { result: Record<string, unknown>; files: MockFile[] } {
+  const stage = job.stage;
   if (stage === "analyze") {
-    const piece = job.piece_type === "auto" ? "ring" : job.piece_type;
+    if (job.piece_type === "auto") return { result: {}, files: [] }; // the mock sees nothing: the customer is asked
+    const piece = job.piece_type;
     const a: Analysis = {
       piece_type: piece,
-      summary: `A ${piece} with one round centre stone in a four-prong setting and a smooth, rounded band.`,
+      summary: `A ${piece} with one round centre stone in a four-prong setting.`,
       has_stones: true,
+      gold_colour: "yellow",
       stone_options: [
         { stone_type: "cz", name: "Cubic zirconia", recommended: true, fits_as_photographed: true, price_tier: "$", pros: ["Looks like diamond", "Very affordable", "Can be cast in place"], cons: ["Can get scratched over years"], cast_in_place: "all" },
         { stone_type: "moissanite", name: "Moissanite", fits_as_photographed: true, price_tier: "$$", pros: ["Extra sparkle", "Nearly as hard as diamond"], cons: ["Costs more than CZ"], cast_in_place: "all" },
@@ -121,6 +124,7 @@ export function mockResult(job: Job, stage: Stage): { result: Record<string, unk
   }
   const karat = job.choices?.karat ?? "18k";
   const stone = job.choices?.stone_type ?? null;
+  const colour = job.choices?.gold_colour ?? null;
   if (stage === "variations") {
     const titles = ["Pavé shoulders", "Twisted band", "Hidden halo"];
     const variations: Variation[] = titles.map((t, i) => ({
@@ -131,38 +135,39 @@ export function mockResult(job: Job, stage: Stage): { result: Record<string, unk
     }));
     return {
       result: { variations },
-      files: variations.map((v, i) => svgFile(v.image, ringSvg(30, karat, v.title, stone, i + 1))),
+      files: variations.map((v, i) => svgFile(v.image, ringSvg(30, karat, v.title, stone, colour, i + 1))),
     };
   }
   const angles = [0, 45, 90, 135, 180, 225, 270, 315];
   const names = ["Front", "Front right", "Side", "Back right", "Back", "Back left", "Top", "Three quarter"];
   const variant = Number(job.choices?.variation_id?.slice(1) ?? 0);
-  const renders = angles.map((a, i) => svgFile(`render_${String(i + 1).padStart(2, "0")}.svg`, ringSvg(a, karat, names[i], stone, variant)));
+  const renders = angles.map((a, i) => svgFile(`render_${String(i + 1).padStart(2, "0")}.svg`, ringSvg(a, karat, names[i], stone, colour, variant)));
   const d = job.size.kind === "ring" ? job.size.inner_diameter_mm : 17.3;
   const w = weights(job)[karat]?.[job.choices?.weight_version ?? "recommended"];
   const pdf = simplePdf([
     "Factory spec sheet (PREVIEW - test engine)",
-    `Design ${job.id.slice(0, 8)}`,
+    `Design ${job.ref.slice(0, 8)}`,
     `Piece: ${job.analysis?.piece_type ?? job.piece_type}`,
     `Size: ${sizeLabel(job.size)}`,
-    `Gold: ${karat} yellow`,
+    `Gold: ${karat} ${colour ?? "yellow"}`,
     `Version: ${job.choices?.weight_version ?? "recommended"} - about ${w?.g ?? "?"} g`,
     `Stones: ${stone ?? "none"}`,
     "This is a test file from the preview engine, not a production design.",
   ]);
-  const build: BuildResult = {
+  const build: BuildResult & { changes: { text: string; applied: boolean }[] } = {
+    changes: job.change_requests.slice(-1).map((c) => ({ text: c.text, applied: true })),
     renders: renders.map((r) => r.name),
     weights: weights(job),
     deliverables: { stl: "design_metal.stl", "3dm": "design.3dm", pdf: "spec_sheet.pdf" },
-    checks: { castable: true, notes: ["Preview engine: checks are simulated"] },
+    checks: { castable: true, renders_deliverable: true, notes: ["Preview engine: checks are simulated"] },
   };
   return {
     result: build,
     files: [
       ...renders,
-      { name: "design_metal.stl", data_base64: b64(torusStl(d)), content_type: "model/stl" },
-      { name: "design.3dm", data_base64: b64("MOCK 3DM placeholder from the preview engine. The real engine writes a Rhino 3DM.\n"), content_type: "model/vnd.3dm" },
-      { name: "spec_sheet.pdf", data_base64: b64(pdf), content_type: "application/pdf" },
+      { name: "design_metal.stl", data: Buffer.from(torusStl(d)), contentType: "model/stl" },
+      { name: "design.3dm", data: Buffer.from("MOCK 3DM placeholder from the preview engine. The real engine writes a Rhino 3DM.\n"), contentType: "model/vnd.3dm" },
+      { name: "spec_sheet.pdf", data: pdf, contentType: "application/pdf" },
     ],
   };
 }

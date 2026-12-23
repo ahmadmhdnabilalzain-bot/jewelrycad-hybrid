@@ -36,7 +36,7 @@ def test_predicate():
         s = reading(key)
         assert E.main_path_regions(s) == ['channel_band'] and E.replaces_ring(s, ['channel_band']) is None, key
     assert E.replaces_ring(dome(), ['pave_dome', 'surface_pave', 'lattice']) == 'pave_dome'
-    assert E.replaces_ring(dome(), ['surface_pave']) is None  # the pavé dome only when the ladder asks for it
+    assert E.replaces_ring(dome(), ['surface_pave']) is None  # only for a region that is asked for
     plain = reading('N4')
     plain.stones[0].count = 3
     assert E.replaces_ring(plain, E.main_path_regions(plain) + ['surface_pave', 'shank']) is None
@@ -62,6 +62,7 @@ def run(spec, regions, rebuilt):
         return Mesh(mesh.tag + '+fitted'), {'verdict': 'pass'}
 
     def regions_step(mesh, spec, rec, regions, *a):
+        assert rec == 'measured', 'ORCH-26: the rebuilt regions use the stone sizes measured on the mesh'
         if rebuilt is None:
             raise E.NoRegion('nothing to rebuild')
         return (Mesh('cad'), [], bool(rebuilt)), {'verdict': 'pass', 'whole_ring': list(rebuilt)}
@@ -70,9 +71,9 @@ def run(spec, regions, rebuilt):
     J.step_canonicalise = lambda m, *a: (m, {'verdict': 'pass'})
     J.step_symmetry = lambda m, s: (m, {'verdict': 'pass'})
     J.step_shank = shank
-    J.detect_and_seat = lambda steps, keep, m, *a: (m, [], [], None, [])
+    J.detect_and_seat = lambda steps, keep, m, spec, rec, *a: (m, [], [], None, [], 'measured')
     J.step_gallery = lambda m, *a: (None, {'verdict': 'n/a'})
-    J.step_inlays = lambda m, *a: (None, {'verdict': 'n/a'})
+    J.step_inlays = lambda m, *a: ((m, [], [('enamel', m.tag, {})], [], None), {'verdict': 'pass', 'stones': []})
     J.step_regions = regions_step
     J.step_finish = lambda m, base, *a: (None, {'verdict': 'n/a', 'base': None if base is None else base.tag})
     try:
@@ -82,6 +83,8 @@ def run(spec, regions, rebuilt):
     finally:
         for n, f in saved.items():
             setattr(J, n, f)
+    assert [s[1] for s in out[3]] == ['cad' if rebuilt else 'tripo+fitted'], \
+        f'NOTESA-03: the inlays belong in the ring that is delivered: {out[3]}'
     return calls, out[0], steps.records
 
 
@@ -94,13 +97,13 @@ def test_ring_geometry():
     assert sh[0]['report']['replaced_by'] == 'bypass' and J.summarise(recs) == 'ok'
     fin = [r for r in recs if r['step'] == 'finish']  # nothing of the Tripo skin is left to finish (#312)
     assert len(fin) == 1 and fin[0]['report']['base'] is None, fin
-    # a pavé dome asked by the ladder: the same
-    calls, mesh, _ = run(dome(), ['pave_dome', 'surface_pave'], ['pave_dome'])
+    # a pavé dome: the same
+    calls, mesh, _ = run(dome(), ['surface_pave'], ['pave_dome'])
     assert calls == [] and mesh.tag == 'cad'
     # the bypass region found nothing to rebuild: the band is fitted to the order and the rest re-run on it
     calls, mesh, recs = run(reading('N4'), [], None)
     assert calls == ['tripo'] and mesh.tag == 'tripo+fitted', (calls, mesh.tag)
-    assert [r['step'] for r in recs].count('shank') == 2 and [r['step'] for r in recs[-2:]] == ['regions', 'finish']
+    assert [r['step'] for r in recs].count('shank') == 2 and [r['step'] for r in recs[-3:]] == ['regions', 'inlays', 'finish']
     last = next(r for r in reversed(recs) if r['step'] == 'shank')  # verify reads the last record of a step
     assert last['verdict'] == 'pass' and 'replaced_by' not in (last.get('report') or {})
     assert next(r for r in reversed(recs) if r['step'] == 'finish')['report']['base'] == 'tripo+fitted'

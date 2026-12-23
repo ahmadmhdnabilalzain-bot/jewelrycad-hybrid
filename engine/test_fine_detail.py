@@ -2,7 +2,8 @@
 
 Offline and synthetic, on test_surface_detail's flat signet and its independently drawn photo (SECRET DOORS on an
 arc, dark intaglio). The step must:
-1. rebuild the reading's lettering: one closed body that lost metal, the words read back, report applied;
+1. rebuild the reading's lettering: one closed body that lost metal, the words read back, report applied; raised
+   lettering ('mode': 'relief', bright strokes) and small letters the same way, adding metal (SURFACE-13, SURFACE-14);
 2. keep the input when a guard fails: a word that does not read back, or a reading with no detail layer;
 3. in the job: no reading → nothing done (n/a); a reading → the step's report says applied;
 4. verify replays the rebuilt form's judgment ('<key>+fine_detail') only when the step really changed the piece;
@@ -25,9 +26,16 @@ READING = {'polarity': 'dark', 'flatten': True,
                        'segments': [{'text': TS.TEXT, 'layout': 'arc', 'band_mm': [3.3, 5.5]}]}]}
 
 
-def piece():
+def raised(text):
+    """The reading of a photo with raised (bright) letters: the same arc, set as relief."""
+    return READING | {'polarity': 'bright', 'layers': [
+        {'kind': 'lettering', 'from': 'photo', 'mode': 'relief',
+         'segments': [{'text': text, 'layout': 'arc', 'band_mm': [3.3, 5.7]}]}]}
+
+
+def piece(ink=55, text=TS.TEXT, step_mm=1.12):
     mesh = TS.slab()
-    gray, mask = TS.photo(mesh)
+    gray, mask = TS.photo(mesh, ink, text, step_mm)
     return mesh, np.dstack([gray] * 3), mask.astype(float)
 
 
@@ -40,6 +48,16 @@ def test_rebuild(P):
     assert [r['read'].replace(' ', '') for r in rep['read_back']] == [TS.TEXT.replace(' ', '')], rep['read_back']
     # mapped back to the input's frame: the lug and the plate are where they were
     assert np.allclose(out.bounds, mesh.bounds, atol=0.05), (out.bounds, mesh.bounds)
+
+
+def test_rebuild_raised(text, step_mm):
+    mesh, rgb, alpha = piece(250, text, step_mm)
+    out, rep = FD.rebuild(mesh, rgb, alpha, raised(text), kind=None)
+    print('rebuild raised', {k: rep[k] for k in ('read_back', 'volume_change_mm3', 'measured', 'bodies')})
+    assert rep['applied'] and out.is_watertight and out.body_count == 1, rep
+    assert out.volume > mesh.volume + 0.1 * len(text), (out.volume, mesh.volume)
+    assert [r['read'] for r in rep['read_back']] == [text], rep['read_back']
+    assert rep['measured'][0]['mode'] == 'relief' and rep['measured'][0]['depth_mm']['p50'] > 0.15, rep['measured']
 
 
 def test_guards(P):
@@ -112,6 +130,7 @@ if __name__ == '__main__':
     import tempfile
     P = piece()
     test_rebuild(P)
+    test_rebuild_raised('Sara', 1.2)     # raised (SURFACE-13) and with small letters (SURFACE-14)
     test_guards(P)
     with tempfile.TemporaryDirectory() as d:
         test_job_step(P, Path(d))

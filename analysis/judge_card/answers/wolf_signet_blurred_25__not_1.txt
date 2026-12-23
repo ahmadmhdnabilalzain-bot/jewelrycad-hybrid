@@ -1,0 +1,12 @@
+SAME | main | Signet outline and proportions | Both have a broad octagonal flat head with tapered shoulders into a plain band, at matching proportions.
+SAME | main | Band | Both are a wide, smooth, plain shank that narrows toward the back, with the same bore size.
+WRONG | main | Wolf head | Photo has a crisp snarling wolf profile with open jaws, teeth, eye and ears. Build has shallow melted blobs, and no head reads in A or C.
+WRONG | main | Scaled mane | Photo has layered pointed fur blades, each sharply raised. Build has a faint patch of dimples and lumps with no blade shapes or layering.
+WRONG | minor | Radiating lines in the field | Photo has distinct thin straight rays filling the dark field. Build has a soft, barely visible ripple that disappears in the polished view.
+WRONG | main | Head border | Photo has a ring of square, flat-topped crenellation blocks. Build has a string of small round beads.
+WRONG | minor | Stepped grooved edge under the head | Photo has crisp parallel step lines framing the octagon down to the shoulders. Build has only a plain smooth bevel with no double groove.
+WRONG | main | Side shield plaque | Photo has a sharp shield with a raised rim, recessed field and pointed bottom. Build has a faint soft swelling whose outline barely reads.
+WRONG | main | Lettering "WINTER FELL" | Photo has two lines of clear raised serif capitals. Build has illegible lumpy smears.
+MISSING | minor | Two rivet dots on the shield | Photo has two small round studs at the shield's left side. Build has none.
+EXTRA | minor | Line along the bore edge | Photo's band edge rolls smoothly into the inside. Build has a thin raised or grooved rim line around the opening.
+WORST: Re-model the wolf head and mane as crisp, layered raised relief (jaws, teeth, eye, ears, pointed fur blades). It is the piece's identity and currently does not read at all.

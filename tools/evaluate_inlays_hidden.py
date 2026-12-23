@@ -1,4 +1,4 @@
-"""Evaluate issues #69 and #75 on the complex benchmark (run by tools/inlays_hidden.py evaluate, on Ubicloud).
+"""Evaluate issues #69 and #75 on the complex benchmark (run by tools/inlays_hidden.py evaluate, on GitHub Actions).
 
 Per design and route:
   repaired AI mesh (release bench-complex-v1, or this work's GLBs repaired the same way)
