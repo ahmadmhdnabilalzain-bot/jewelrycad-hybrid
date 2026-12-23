@@ -28,7 +28,7 @@ import trimesh
 from PIL import Image
 
 import seats
-from bench import checklist, look, reading, versions
+from bench import checklist, in_solid, look, reading, versions
 from bench.camera import Camera
 from bench.finished import REASON_UP_TO_G
 from bench.piece import Piece, own_lighter
@@ -37,7 +37,7 @@ from cad.bracelets import model
 from . import factory
 
 MAX_FACES = 12_000_000
-NAMED = ('findings', 'fills', 'plated')            # groups of (name, mesh) in a Piece
+NAMED = ('findings', 'fills', 'plated', 'element_metal')   # groups of (name, mesh) in a Piece
 
 
 # ---- inside the sandbox ------------------------------------------------------------------------------------------
@@ -191,17 +191,18 @@ class Handover:
         wrong += reading.differences(seen, piece.order.kind, piece.built, sum(s.count for s in piece.photo_stones))
         if wrong:
             return no(*wrong)
+        digest += hashlib.sha256((out / 'reading.yaml').read_bytes()).hexdigest()     # another reading, another check
         if before := self._kept_as(digest, out):
             rep, more = before['report'], before['more']
         else:
             try:
-                rep, more = self._standard(piece, out)
+                rep, more = self._standard(piece, seen, out)
             except Refused as e:
                 return no(*e.reasons, **e.more)
             (out / KEPT).write_text(json.dumps({'digest': digest, 'report': rep, 'more': more}, default=str), encoding='utf-8')
-        return self._both(piece, rep, more, out, notes)
+        return self._both(piece, seen, rep, more, out, notes)
 
-    def _standard(self, piece: Piece, out: Path) -> tuple[dict, dict]:
+    def _standard(self, piece: Piece, seen: reading.Reading, out: Path) -> tuple[dict, dict]:
         """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
         try:
             rep = versions.standard(piece, out, self.photo)
@@ -215,8 +216,9 @@ class Handover:
             raise Refused(str(e), measured=measured)
         sheet.save(out / 'sheet.png')
         more = {'measured': measured, 'sheet': str(out / 'sheet.png'), 'files': rep['files']}
-        if not rep['castable']:                              # nobody judges the looks of a piece that cannot be cast
-            raise Refused(*rep['failing'], **more)
+        absent = _absent(seen, piece, rep)
+        if not rep['castable'] or absent:          # nobody judges the looks of a piece that cannot be cast or lacks a part
+            raise Refused(*rep['failing'], *absent, **more)
         pictures |= look.matt(piece, out / 'pictures')          # a mirror polish hides how deep the relief is
         verdict = self.judge(self.photo, pictures, measured | {'stones': _count(piece.stones)})
         if not verdict['same_piece']:
@@ -226,9 +228,9 @@ class Handover:
                           verdict=verdict, **more)
         return rep, more | {'verdict': verdict}
 
-    def _both(self, piece: Piece, rep: dict, more: dict, out: Path, notes: str) -> dict:
+    def _both(self, piece: Piece, seen: reading.Reading, rep: dict, more: dict, out: Path, notes: str) -> dict:
         """The accepted standard with its lighter version. The look is the same, so the judgement holds for both."""
-        light, why_not = self._lighter(piece, rep, out)
+        light, why_not = self._lighter(piece, seen, rep, out)
         more |= {'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
                  'lightweight_reason': why_not}
         if light is None and rep['grams'] > REASON_UP_TO_G:
@@ -238,14 +240,18 @@ class Handover:
         (out / 'FACTORY.md').write_text(factory.page(piece, rep, light, why_not, notes), encoding='utf-8')
         return {'accepted': True, 'reasons': [], **more}
 
-    def _lighter(self, piece: Piece, rep: dict, out: Path) -> tuple[dict | None, str | None]:
+    def _lighter(self, piece: Piece, seen: reading.Reading, rep: dict, out: Path) -> tuple[dict | None, str | None]:
         """(report, None) or (None, why not): the builder's own, or what the checker can take out of thick backs."""
         try:
             own = self._rebuilt(out, light=True)
             lighter = own and own[0]
             if lighter and (other := _differs(piece, lighter)):
                 return None, f'it has {other} than the standard'
-            return versions.lightweight(piece, rep, out, lighter, self.photo)
+            light, why_not = versions.lightweight(piece, rep, out, lighter, self.photo)
+            # the checker's own hollowing takes only hidden metal; a builder's lighter build is held to the reading
+            if light and lighter and (absent := _absent(seen, lighter, light)):
+                return None, '; '.join(absent)
+            return light, why_not
         except (Refused, ValueError) as e:                   # ValueError: other stones than the standard's
             return None, str(e)
 
@@ -287,6 +293,15 @@ class Handover:
         text = (before / KEPT).read_text(encoding='utf-8').replace(json.dumps(str(before))[1:-1] + '/', json.dumps(str(out))[1:-1] + '/')
         (out / KEPT).write_text(text, encoding='utf-8')
         return json.loads(text)
+
+
+def _absent(seen: reading.Reading, piece: Piece, rep: dict) -> list[str]:
+    """The elements of the reading that the written STL does not hold."""
+    try:
+        return in_solid.problems(seen, trimesh.load(rep['files']['stl']), piece.element_metal, piece.fills,
+                                 piece.plated, piece.findings)
+    except ValueError as e:
+        return [str(e)]
 
 
 def _digest(packed: Path) -> str:
