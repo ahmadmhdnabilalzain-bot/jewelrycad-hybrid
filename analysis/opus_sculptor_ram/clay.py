@@ -162,6 +162,14 @@ class Clay:
         h = np.clip(.5 - .5 * (a + b) / soft, 0, 1)
         s.f[i] = np.clip(a * (1 - h) - b * h + soft * h * (1 - h), -BAND, BAND)
 
+    def clip(s, body, point, out, soft):
+        """A body ended by a plane: only what lies on the `out` side of it stays, the edge rounded by `soft`."""
+        cut, d = body
+        g = s.lo + s.step * np.stack(np.meshgrid(*(k.start + np.arange(n) for k, n in zip(cut, d.shape)), indexing='ij'), -1)
+        e = -((g - np.asarray(point, float)) @ (np.asarray(out, float) / np.linalg.norm(out)))
+        h = np.maximum(soft - np.abs(d - e), 0) / soft
+        return cut, np.maximum(d, e) + h ** 2 * soft / 4
+
     def hollow(s, cam, outline, inner, middle):
         """What to take out of a shell: inside a photo's `outline`, as deep as the `inner` body goes; open to the front of its `middle` (x -> z)."""
         from matplotlib.path import Path as Shape

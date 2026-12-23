@@ -1,10 +1,10 @@
-size x y z [36.1 37.  30.7] mm, volume 4.27 cm3, 73 to 81 g if solid gold (recorded 65 g)
-F outline miss: median 0.11  90 % under 0.42  worst 2.55 mm
-   over .6 mm at (crop px): 779,507 (0 mm long), 765,530 (1 mm long), 338,654 (1 mm long), 439,657 (0 mm long), 1031,699 (2 mm long), 478,890 (4 mm long), 926,840 (0 mm long), 329,879 (0 mm long), 164,889 (0 mm long), 1202,914 (1 mm long), 1229,926 (0 mm long), 897,959 (0 mm long), 575,1051 (0 mm long), 553,1061 (0 mm long), 1161,1100 (0 mm long), 1085,1209 (1 mm long), 1110,1219 (1 mm long), 653,1359 (0 mm long)
-L outline miss: median 0.10  90 % under 0.31  worst 0.73 mm
+size x y z [36.1 37.  30.7] mm, volume 4.29 cm3, 73 to 81 g if solid gold (recorded 65 g)
+F outline miss: median 0.11  90 % under 0.40  worst 2.56 mm
+   over .6 mm at (crop px): 781,508 (0 mm long), 766,530 (1 mm long), 583,532 (1 mm long), 438,658 (0 mm long), 1035,702 (1 mm long), 478,890 (4 mm long), 926,840 (0 mm long), 330,877 (0 mm long), 165,890 (0 mm long), 1202,913 (1 mm long), 1229,926 (0 mm long), 897,959 (0 mm long), 575,1051 (0 mm long), 553,1061 (0 mm long), 1085,1209 (1 mm long), 1110,1220 (1 mm long), 653,1359 (0 mm long)
+L outline miss: median 0.10  90 % under 0.33  worst 0.73 mm
    over .6 mm at (crop px): 1018,280 (0 mm long), 1043,289 (0 mm long), 1175,305 (0 mm long), 1161,328 (1 mm long)
-R outline miss: median 0.17  90 % under 0.42  worst 0.88 mm
-   over .6 mm at (crop px): 332,326 (2 mm long), 358,316 (1 mm long), 209,336 (0 mm long), 220,357 (0 mm long), 733,518 (1 mm long), 717,541 (1 mm long)
-Q outline miss: median 0.15  90 % under 0.44  worst 1.56 mm
-   over .6 mm at (crop px): 1311,1356 (2 mm long), 1256,1363 (0 mm long)
-all 74.8 s
+R outline miss: median 0.17  90 % under 0.45  worst 0.88 mm
+   over .6 mm at (crop px): 332,326 (2 mm long), 358,316 (1 mm long), 209,336 (0 mm long), 220,357 (0 mm long), 747,527 (2 mm long), 735,550 (2 mm long)
+Q outline miss: median 0.16  90 % under 0.44  worst 1.59 mm
+   over .6 mm at (crop px): 1312,1356 (2 mm long), 1256,1364 (0 mm long)
+all 63.8 s
