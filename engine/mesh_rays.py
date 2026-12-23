@@ -68,17 +68,30 @@ def _batches(lo, hi):
     return np.split(live, edges)
 
 
-def _hit(tri, origin, direction):
-    """(hit mask, distance, +1 entering / -1 leaving) of one ray per triangle."""
+def _side(direction, aside, p, q):
+    """Which side of the edge p-q the ray passes: > 0 or < 0, never 0 for an edge that has a length across the ray. A ray
+    straight through an edge or a corner is read as if it ran a hair beside it, by the same hair for every triangle there:
+    exactly one of the two that share the edge is hit. Swapping p and q only turns the sign."""
+    side = np.einsum('ij,ij->i', direction, np.cross(p, q))
+    on = np.flatnonzero(side == 0)
+    if len(on):
+        d, u, along = direction[on], aside[on], (p - q)[on]
+        first = np.einsum('ij,ij->i', np.cross(d, u), along)        # a hair along `aside`
+        then = np.einsum('ij,ij->i', np.cross(d, np.cross(d, u)), along)          # and a hair of that hair square to it
+        side[on] = np.sign(np.where(first != 0, first, then))
+    return side
+
+
+def _hit(tri, origin, direction, aside):
+    """(hit mask, distance, +1 entering / -1 leaving) of one ray per triangle. aside: a direction square to each ray, the
+    same for every triangle that ray is tested with."""
     a, b, c = tri[:, 0] - origin, tri[:, 1] - origin, tri[:, 2] - origin
-    bc = np.cross(b, c)
-    ea = np.einsum('ij,ij->i', direction, bc)
-    eb = np.einsum('ij,ij->i', direction, np.cross(c, a))
-    ec = np.einsum('ij,ij->i', direction, np.cross(a, b))
-    total = ea + eb + ec    # = direction . (unnormalised face normal)
-    hit = ((ea > 0) & (eb > 0) & (ec > 0)) | ((ea < 0) & (eb < 0) & (ec < 0))
-    dist = np.einsum('ij,ij->i', a, bc)[hit] / total[hit]
-    return hit, dist, np.where(total[hit] < 0, 1, -1)
+    ea, eb, ec = _side(direction, aside, b, c), _side(direction, aside, c, a), _side(direction, aside, a, b)
+    normal = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    total = np.einsum('ij,ij->i', direction, normal)
+    hit = (((ea > 0) & (eb > 0) & (ec > 0)) | ((ea < 0) & (eb < 0) & (ec < 0))) & (total != 0)
+    dist = np.einsum('ij,ij->i', a, normal)[hit] / total[hit]
+    return hit, dist, np.where(ea[hit] < 0, 1, -1)
 
 
 def _sorted(ray, dist, sign, n_rays) -> Crossings:
@@ -96,8 +109,8 @@ def _collect(tri, lo, hi, rays_of, n_rays) -> Crossings:
     out = []
     for batch in _batches(lo, hi):
         own, i, j = _expand(lo[batch], hi[batch])
-        ray, origin, direction = rays_of(i, j)
-        hit, dist, sign = _hit(tri[batch[own]], origin, direction)
+        ray, origin, direction, aside = rays_of(i, j)
+        hit, dist, sign = _hit(tri[batch[own]], origin, direction, aside)
         out.append((ray[hit], dist, sign))
     if not out:
         return _sorted(np.zeros(0, np.int64), np.zeros(0), np.zeros(0, np.int64), n_rays)
@@ -114,7 +127,7 @@ def lattice(tri: np.ndarray, step: float) -> tuple[Crossings, np.ndarray]:
 
     def rays_of(i, j):
         o = np.column_stack([org[0] + i * step, org[1] + j * step, np.zeros(len(i))])
-        return i * ny + j, o, np.broadcast_to([0.0, 0.0, 1.0], o.shape)
+        return i * ny + j, o, np.broadcast_to([0.0, 0.0, 1.0], o.shape), np.broadcast_to([0.0, 1.0, 0.0], o.shape)
 
     i, j = np.divmod(np.arange(nx * ny), ny)
     return _collect(tri, lo, hi, rays_of, int(nx * ny)), np.column_stack([org[0] + i * step, org[1] + j * step])
@@ -147,7 +160,8 @@ def radial(tri: np.ndarray, d_theta: float, step: float) -> RadialGrid:
     def rays_of(i, j):
         th = shift + i * d_theta
         o = np.column_stack([np.zeros(len(i)), y0 + j * step, np.zeros(len(i))])
-        return (i % n_t) * n_y + j, o, np.column_stack([np.cos(th), np.zeros(len(i)), np.sin(th)])
+        return ((i % n_t) * n_y + j, o, np.column_stack([np.cos(th), np.zeros(len(i)), np.sin(th)]),
+                np.broadcast_to([0.0, 1.0, 0.0], o.shape))
 
     cross = _collect(tri, lo.astype(np.int64), hi.astype(np.int64), rays_of, n_t * n_y)
     return RadialGrid(cross, shift + np.arange(n_t) * d_theta, y0 + np.arange(n_y) * step)

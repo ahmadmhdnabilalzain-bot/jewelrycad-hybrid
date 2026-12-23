@@ -939,7 +939,8 @@ def _mend(man: m3d.Manifold, cutters, skin: _Skin, order: Order) -> tuple[m3d.Ma
     def in_field(at) -> bool:
         return skin.all.tree.query(at)[0] < 1.2
 
-    man, _, left = crevices.close_solid(man.simplify(C.SIMPLIFY_MM), cutters, order, CREVICE_MM, in_field, C.SIMPLIFY_MM)
+    man = man.simplify(C.SIMPLIFY_MM)                   # one name: the unsimplified metal need not stay in memory beside it
+    man, _, left = crevices.close_solid(man, cutters, order, CREVICE_MM, in_field, C.SIMPLIFY_MM)
     return man, [g for g in left if in_field(g['at'])], [g for g in left if not in_field(g['at'])]
 
 
@@ -1011,7 +1012,9 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     at, way, size = _grains(skin, laid, beads, bright_cut_mm or 0, grains == 'round') if grains else (np.zeros((0, 3)), np.zeros((0, 3)), [])
     raised = m3d.Manifold.batch_boolean([_bead_solids(beads, bead_over_mm)] + _grain_solids(at, way, size, over), m3d.OpType.Add)
     pins = m3d.Manifold.batch_boolean([raised] + _cutters(laid, depth, 0.0), m3d.OpType.Subtract)
-    man, ours, elsewhere = _mend(_largest(man + pins), cutters, skin, order)
+    parts = [pins, man]
+    del metal, solid, raised, pins, man                 # up to 2 M faces each: none stays in memory beside `_mend`'s own
+    man, ours, elsewhere = _mend(_largest(parts.pop() + parts.pop()), cutters, skin, order)
     stones = [export.Stone('round', (float(d),), tuple(p - SEAT_UNDER_MM * n), tuple(n), 'pave',
                            material=str(m)) for p, n, d, m in zip(laid.p, laid.n, laid.d, laid.material)]
     gaps = _girdle_gaps(laid)

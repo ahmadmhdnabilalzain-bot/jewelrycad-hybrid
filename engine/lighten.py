@@ -60,14 +60,9 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
-try:  # engine/ on sys.path (CI runs tests from engine/) or the package layout
-    import judge as _judge
-    import karat as _karat
-    import rays
-except ImportError:  # pragma: no cover
-    from . import judge as _judge
-    from . import karat as _karat
-    from . import rays
+import judge as _judge
+import karat as _karat
+import rays
 
 KARATS = ("18k", "21k", "22k", "14k")
 

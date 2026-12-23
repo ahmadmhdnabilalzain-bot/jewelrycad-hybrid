@@ -19,6 +19,7 @@
     checklist   the casting standard, measured on the written files
     swivel      a swivel ring: band and bezel close the opening, the pins hold the bezel (Order.swivel)
     bail        how a pendant hangs: closed loop, chain passes, weight under it (Order.bail)
+    hanging     where every free part comes to rest when worn: which way it faces, what it meets, whether a drop swings
     pin_catch   the pin of a brooch: cast pads, bought joint, stem and catch, its swing and hold checked
     versions    the standard and the lightweight version, each signed off and weighed
     shown_loss  whether a lighter version shows, from the photo's camera or a free side, that metal is gone

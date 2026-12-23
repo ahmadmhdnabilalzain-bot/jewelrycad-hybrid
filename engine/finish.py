@@ -42,15 +42,11 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import trimesh
-from scipy.sparse import coo_matrix, csr_matrix
+from scipy.sparse import csr_matrix
 from scipy.spatial import cKDTree
 
-try:  # engine/ on sys.path (CI runs tests from engine/) or the package layout
-    import detail_metrics as D
-    import finish_surface as FM
-except ImportError:  # pragma: no cover
-    from . import detail_metrics as D
-    from . import finish_surface as FM
+import detail_metrics as D
+import finish_surface as FM
 
 POLISH_CAP = 0.08         # mm: Tripo's wobble and terraces: 3–8 µm RMS, steps up to ~0.08 (bench panther, CB05)
 SHARPEN_CAP = 0.12        # mm: a soft Tripo edge sits up to ~0.1 mm inside the crisp corner it stands for

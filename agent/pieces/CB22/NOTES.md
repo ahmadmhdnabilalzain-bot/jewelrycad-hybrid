@@ -16,4 +16,5 @@
 - The photo stone finder from proof session 02 could not be used: its branch was not on the remote when fetched.
 - If it is reopened: old rose cuts instead of brilliants for the small stones, a darker lozenge with facets meeting at the points, a cleaner and slightly wider rail round the collar.
 - To win Form 4 back: close the narrow notch in the collet's milgrain and thicken the finest edge on the neck scales.
+- To open the three wax-jet printers (not done): thicken the lip of the four eye rings from about 0.23 to 0.31 mm and one hidden slot edge; a scratch trial is castable (37.681 g) and wax passes. The eyes look a touch heavier, and it was not judged.
 - Camera: fitted from the photo by bench.camera; look at picture A of bench.judging.pack before judging.

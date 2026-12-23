@@ -30,3 +30,18 @@ spaced 0.095 mm round a 0.26 mm turn facets at 20 deg, space it 0.02 mm; a rim o
 `link, eyes = figure_eight(length, width, wire, turn=90, upper=.5)`: along Y, waist at `at`; `eyes` are where the
 neighbours pass. Cast wire 0.6 mm or more; a finer bought link takes `floor=` and goes into `Piece.findings`. The function
 does not place or check the neighbour. Test: `engine/bench/test_links.py`.
+
+## Does it hang right
+`bench.hanging`: ask it of every finished piece with a part that moves by its own weight: pendant, drop, earring on a post. Worked
+examples: `pieces/neck10010/worn.py` (pendant), `pieces/rehearsal_r3/worn.py` (earrings), `pieces/met446732/worn.py` (bangle).
+
+- A part is `Free(name, solid, pivot)`: the solid with what is soldered to it, the pivot where it bears on its holder;
+  `on=` another part for a drop; `swing_deg=hanging.SWING_DEG` for one that must swing; `density=` for a part of another
+  weight than the metal (a pearl 2.7 against 18k gold 15.5). A cast bail: `from_bail`.
+- **Count the rings.** The chain runs across the wearer and each ring through a ring is a quarter turn: a bail opening
+  front to back needs one jump ring, or the pendant hangs edge on.
+- Roll over 5 degrees or nod over 10 is reported as failing. The 10 and the 20 degrees of swing are our own choice, no
+  source: a warning to look at, never a reason to call a piece not castable. Nod: move the bail or the post towards the centre of mass in depth (a post
+  higher or a longer drop also lowers the angle). The body behind the piece and friction backs are not modelled.
+- The pivot and which hinges are free are your reading of the joint: say them.
+
