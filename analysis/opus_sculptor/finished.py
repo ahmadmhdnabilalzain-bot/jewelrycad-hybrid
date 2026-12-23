@@ -9,9 +9,12 @@ import json
 import sys
 from pathlib import Path
 
+import manifold3d as m3d
 import numpy as np
 import trimesh
 from scipy.spatial import cKDTree
+from shapely import STRtree
+from shapely.affinity import translate
 
 import whole
 from bench import versions
@@ -21,7 +24,8 @@ old = whole.old
 
 def head_walls(metal: trimesh.Trimesh, head: trimesh.Trimesh) -> list[tuple[float, float, float, float]]:
     """(share of the head's axis, least, 1st percentile, median) mm from the left head's inner skin to its chased skin. The
-    first and last tenth are the cuts for the hoop and the clasp: there the cut faces are counted too, not walls."""
+    first and last tenth are the cuts for the hoop and the clasp: there the cut faces are counted too, not walls.
+    A wall under .45 mm is taken for the skin itself and NOT seen: look at the neck and the ends with a section as well."""
     lo, hi = head.bounds
     at = metal.triangles_center
     at = at[((at > lo - .1) & (at < hi + .1)).all(1)]
@@ -33,13 +37,51 @@ def head_walls(metal: trimesh.Trimesh, head: trimesh.Trimesh) -> list[tuple[floa
 
 
 LIGHT_HEAD = .76               # mm: the lighter head's wall; at .70 it read .48 under the trench beside the eye
-HOOP, HEAD_LEFT = .85, .85     # mm: the hoop's tube was .8 and read .577 at its thinnest; the heads' least wall was .75
+HEAD_LEFT = .85                # mm: the standard heads' least wall; it was .75. Both grow inwards: the outside does not move
+BAR = .48                      # mm between two openings of the hoop on its skin; the narrowest were .35 and read .52 to .58 as a wall; .46 read .594
+
+
+def with_bars(lattice):
+    """The hoop's openings with only the ones that crowd a neighbour sawn a little smaller; the pattern stays."""
+    def wider(s0, s1, solid):
+        cells = lattice(s0, s1, solid)
+        turn = 2 * np.pi * old.TUBE_R
+        there = [translate(form, x, y) for x, y, form in cells]
+        every = there + [translate(p, 0, side * turn) for side in (-1, 1) for p in there]
+        tree, out, changed = STRtree(every), [], 0
+        for i, (x, y, form) in enumerate(cells):
+            near = min((there[i].distance(every[j]) for j in tree.query(there[i].buffer(BAR)) if j != i), default=BAR)
+            if near < BAR:
+                form, changed = form.buffer(-(BAR - near) / 2, quad_segs=old.ARC), changed + 1
+            if form.geom_type != 'Polygon' or form.is_empty:
+                raise ValueError(f'the opening at {x:.1f}, {y:.1f} mm of the hoop falls apart when its bars are widened')
+            out.append((x, y, form))
+        print(f'hoop: {changed} of {len(cells)} openings sawn smaller', flush=True)
+        return out
+    return wider
+
+
+def with_full_root(clasp_knuckles):
+    """The left knuckle's root made higher where it stands in the hollow, until it is one with the wall over it: the slimmer
+    head left a wedge of .08 mm there, too narrow for the investment and for a printer."""
+    def fuller():
+        left, *others = clasp_knuckles()
+        x, y = old.on_plane(old.CLASP_AT)
+        clear = old.CLASP_R + old.APART_CLASP + .05                    # the other head's knuckles turn inside this
+        block = m3d.Manifold.cube([3.1 - clear, 2.4, 2 * ROOT_UP]).translate([x - 3.1, y - .6, -ROOT_UP])
+        return left + block, *others
+    return fuller
+
+
+ROOT_UP = 2.45                 # mm over the middle plane: the hollow's roof lies at 2.05 there, 2.29 in the lighter head, the skin over 2.6
 
 
 def main(out: str) -> int:
     old.head_clay = lambda step=old.STEP: whole.head(step)             # everything else of the piece stays as it was signed
-    old.WALL, old.SKIN_LEFT = HOOP, HEAD_LEFT                          # both grow inwards: the outside does not move
-    old.STANDARD = old.Walls(old.SKIN, HEAD_LEFT, HOOP)
+    old.SKIN_LEFT = HEAD_LEFT
+    old.lattice = with_bars(old.lattice)
+    old.clasp_knuckles = with_full_root(old.clasp_knuckles)
+    old.STANDARD = old.Walls(old.SKIN, HEAD_LEFT, old.WALL)
     light = old.Walls(LIGHT_HEAD, LIGHT_HEAD, old.LIGHT.hoop)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)

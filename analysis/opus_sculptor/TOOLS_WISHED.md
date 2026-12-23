@@ -19,6 +19,10 @@
 8. **A run of alike locks** (mane, petals). Wished: `clay.fan(centre, way, from_deg, to_deg, n, long, wide)`, which sets the widths from
    the spacing, so that the valleys stay open.
 9. **A place on the form's own axis from a pixel.** Wished: `share_at(cam, px)`; the crown and fan were set by trial.
+10. **A reading that says what it is.** The machine table's "wall" was the metal beside a pierced opening; a round was spent thickening the wrong part.
+    Wished: `['wall']['kind']` (sheet, bar, edge) with a small section picture of the place.
+11. **Walls where two parts meet.** Wished: `thickness.sections(metal, along=axis, every=.25)`, straight sections down a bore; it would have
+    shown the 0.38 mm neck at once.
 
 `clay.lock()` (branch claude/master-b-sculpting-surface) or `lock.py`: keep `lock.py`'s section as the one tool, because only it has
 two different flanks and an edge that turns back under itself, and take from `clay.lock()` its place in the engine and its tests.

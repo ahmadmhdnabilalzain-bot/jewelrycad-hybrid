@@ -112,6 +112,13 @@ Tried on one region in three ways (`analysis/opus_sculptor/`): even bars read as
 10. **Tool marks last, on the joined and evened field**: matting is even punching (`whole.punched`: 0.33 mm apart, 0.30 wide,
     0.03 deep, 0.45 mm clear of what lies over it), a rosette's strokes are short grooves (`whole.rays`: 0.36 wide, 0.13 deep).
 
+11. **Fetch the original photo before the first crest.** A 527 px copy gave the folds rightly and the nose, lobe end and matting wrongly.
+12. **Size last, with one number**: bring the head to the source's depth by scaling across it (`whole.slim`), blended out before the collar, and
+    smooth that blend: read in steps it left ribs in the polish.
+13. **Section the metal yourself where another part runs into the head** (hoop bore, clasp, pin). Behind the collar the lighter head was 0.38 mm and
+    both the head's own wall table and the first look missed it. And ask what a thin reading is before mending it: 0.58 "wall" was the metal beside a pierced opening.
+    A slimmer head also moves its hollow against the clasp: look for new wedges there.
+
 Did not work: random noise to matt the crown (reads as corrosion), dimples right up to the rim (they bite it), a bead that stands as high
 as it is wide (reads as a pin), cutting the bars of an old build.
 

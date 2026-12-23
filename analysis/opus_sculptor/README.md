@@ -29,46 +29,59 @@ own skin.
 
 (`region.jpg` was made with a valley blend of 0.07 mm; `lock.py` now has 0.18, so a new run comes out a little softer.)
 
-## Step 4: the whole head by way (c) (`whole.jpg`, `kada.jpg`)
+## Step 4: the whole head by way (c), recut on the Met's originals (`sheet.jpg`)
 
 ```
-.venv/bin/python analysis/opus_sculptor/finished.py out/     # about 10 minutes, 7 GB: hollow, clasp, hinge, sign-off
+.venv/bin/python analysis/opus_sculptor/finished.py out/     # about 16 minutes, 7 GB: hollow, clasp, hinge, both sign-offs
+.venv/bin/python analysis/opus_sculptor/sheet.py 15_95_33.jpg 15_95_33_2.jpg out/standard.stl sheet.jpg     # 5 minutes, 3200 px
 ```
 
 `whole.py` makes every form of the head as a crest-led lock or a ball. `finished.py` puts it in the piece's own build
-(`agent/pieces/met446732/build.py`), with no limit changed.
+(`agent/pieces/met446732/build.py`, not changed), with no limit changed. `sheet.jpg` shows the signed metal, from the photos' own
+cameras. `whole.jpg` and `kada.jpg` are the two rounds before it, traced on the soft copy.
 
-**By eye:** closer to the photo than the old head in both views. The eye has an upper lid over a sunk ball, the lobe
-carries the head and ends in claws, and the rims lie over a low crown. **Weak:** the nose is a plain bulb with a ring for a nostril, where
-the maker cut a forked, notched one; the crown is mirror-smooth, where his is matt and punched; the leaves between eye
-and collar are a guess; the claws are longer than his. Nobody but its maker has judged it yet.
+**Its maker does not judge it; another session does.** What anyone can see that still differs from the photo: the lobe is broader and its
+end less round; the nose has two notches, not the forked plate; the eye has no pupil; the leaf under the crown is missing; the rosette
+has 10 strokes, the photo about 14; the whole crown is punched, in the photo its upper part is matt and one row of larger dots runs below.
 
-| Whole piece, standard version | Old heads | New heads |
-|---|---|---|
-| Sign-off | castable, nothing failing | castable, nothing failing |
-| 18k yellow, cast | 53.40 g | **56.97 g** |
-| Thickness across the heads | 10.69 mm | 12.74 mm |
-| Thinnest wall anywhere | 0.605 mm | 0.577 mm, on the pierced hoop, not on a head |
-| Narrowest gap / finest detail | 0.21 / 0.11 mm | 0.23 / 0.10 mm |
-| Pattern printers that say yes | 5 of 10 | 5 of 10 |
+| Whole piece | Old heads, standard | New, standard | New, lightweight |
+|---|---|---|---|
+| Sign-off | castable, nothing failing | castable, nothing failing | castable, nothing failing |
+| 18k yellow, cast | 53.40 g | **55.30 g** | **45.86 g** |
+| Depth across the heads (the museum says 1 cm) | 10.69 mm | 10.80 mm | 10.80 mm |
+| Thinnest "wall" by the machine table | 0.605 mm | 0.593 mm | 0.590 mm |
+| Narrowest gap / finest detail | 0.21 / 0.11 mm | 0.23 / 0.14 mm | 0.25 / 0.13 mm |
+| Pattern printers that say yes | 5 of 10 | 5 of 10 | 5 of 10 |
 
-- **The head's wall** (chased skin to hollow): median 1.05 mm. From 0.1 to 0.9 of its length, 99 % is 0.80 mm or more
-  in every tenth; the least is 0.77 but for about 3.5 mm2 under 0.75 beside the two end cuts. At those cuts (hoop, clasp)
-  this measure counts the cut faces too, so it says nothing about the wall there; the sign-off covers them.
-- **The dark speckle along the valleys was the mesh, not the render**: at a blend of 0.07 mm on a 0.06 mm grid 1449 edges
-  turned over 60 degrees; at 0.18 mm, 287. A few teeth can still be seen at 15 times enlargement.
-- Sign-off notes to read before casting: 8 thin tips, 3 patches under the engine's floor but over its fail floor, 10 masses that need
-  a feeder, 16 abrupt steps from thick to thin, one clearance of 0.299 against 0.3.
-- Not done: the lightweight version, a blind judging, a check of the holes against the photo.
-
-What the soft photo cannot tell: the leaves behind the eye, the lines in the lobe's end, the ring between crown
-and nose, the strokes of the fan (their number is ours), the far cheek (made as a mirror of the near one; the maker's middle lies about 0.8 mm off).
+- **Head walls**, chased skin to hollow, away from the two end cuts: standard 0.74 mm or more, median 1.05; lightweight 0.60 or more, median 0.81.
+- **A thin wall that both sign-offs would have let through:** behind the collar the hoop's bore runs 4 mm into the neck; the lighter head was
+  0.38 mm thick there. The neck is raised by up to 0.4 mm (`whole.over_the_tube`); by section it is now 1.00 / 0.77 mm. The lighter
+  head's wall is 0.76 instead of 0.70 for the same reason (0.48 under the trench beside the eye).
+- **The hoop's thin reading is 0.593 mm; the 0.6 that was asked for is missed by 0.007.** It is not the tube's wall (0.80 mm): it is the metal beside the
+  tapered openings. A tube of 0.85 did not help (0.516). `finished.with_bars` saws the crowded openings smaller (708 of 792; open share 40.5 to
+  37.4 %): the narrowest bar goes from 0.35 to 0.48 mm on the skin and the thinnest wire from 0.47 to 0.53. Going on would close the lace.
+  The piece's own sheet (`NOTES.md`) should name this; it is not edited here.
+- **A hidden wedge closed:** in the slimmer head the clasp's root left a gap of 0.08 mm under the hollow's roof, and one printer (Form 4) said no.
+  The root now reaches the roof (`finished.with_full_root`); the gap reads 0.23 and the printer says yes.
+- **Read before casting:** both: one clearance of 0.299 against 0.3, holes not checked against the photo. Standard: 15 masses need a feeder (none severe), 8 thin tips, 5 patches
+  under the engine's floor but over its fail floor. Lightweight: 13 masses need a feeder, **2 of them severe**; 7 thin tips, 3 patches.
+- The dark speckle along the valleys was the mesh: at a blend of 0.07 mm on a 0.06 mm grid 1449 edges turned over 60 degrees, at 0.18 mm 287; about
+  560 in this head with its cuts and punching. A few teeth show at 15 times enlargement.
+- Not checked: the holes against the photo; the far cheek (made as a mirror of the near one; the maker's middle lies about 0.8 mm off).
+- Depth: "1 cm" is a rounded figure. Laid over view 2, a head of 12.4 mm was if anything a little narrower than the photo's outline, but that
+  view shows the other face, so the photo proves neither. The museum's figure was followed (`whole.SLIM`).
 
 The steps for another agent are in `agent/skills/sculpting.md`, "A head of locks"; what the tools lacked is in `TOOLS_WISHED.md`.
 
-## The photo
+## The photos
 
-The Met's original (2221 px) cannot be reached from this environment: `metmuseum.org` is not on its list of hosts. Used:
-the 527 px copy in `agent/pieces/met446732/sheet.jpg`, about 11 px per mm, which is soft. It is still the only animal
-head with locks among the repository's public photos (the owl met238030 is sharp, but wire and feathers). The crests were
-traced on that copy, within about 0.3 mm. **The original should be used before any judging.**
+The Metropolitan Museum of Art, "Bracelet (Kada), One of a Pair", 19th century, 15.95.33, John Stewart Kennedy Fund, 1915.
+**Public Domain** (the Met's open access, CC0). Object page: https://www.metmuseum.org/art/collection/search/446732. The licence was read in the Met's own data
+service (`isPublicDomain: true`) by the lead session; the page itself answers this environment with a bot check and was not opened.
+Fetched 2026-12-23:
+
+- view 1: https://images.metmuseum.org/CRDImages/is/original/15_95_33.jpg (2221 x 2141 px)
+- view 2: https://images.metmuseum.org/CRDImages/is/original/15_95_33_2.jpg (3264 x 2448 px)
+
+Steps 1 to 3 and the first two rounds used the 527 px copy in `agent/pieces/met446732/sheet.jpg`. It misled in the nose, the lobe's end and
+the crown's matting; the crest lines of folds, rim and eye traced on it held on the originals.
