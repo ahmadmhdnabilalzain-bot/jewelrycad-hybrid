@@ -71,6 +71,8 @@ Flat plates, bands and straight rows on a band stay with `seats.pave_field` and 
 2. **The lay is read off the photo**, not chosen: `honeycomb` (`along` = direction of its rows), `rows` (one
    `clay.trace_line` per row), `centres` (stones clicked one by one, each with its diameter; the only lay for mixed sizes).
    One `Field` per area with a size or lay of its own; all fields are settled together.
+   **Rows seen on the photo need no traced lines:** `find_stones` into `centres` keeps every row, size and spacing
+   (checked on three graded rows: no stone moved). `rows` is for a line of stones that was not found one by one.
 3. **Sizes** are calibrated (`seats.MELEE_MM`), the photo's first, then the fillers: `pave.fillers(1.2)` gives 1.2, 1.15, 1.1.
    A clicked stone seen more than one size outside `sizes` is refused: graded stones need all their sizes listed.
    A clicked stone gives way `gives_mm` at most (0.15; 0.05 for an eye, 0.3 for a coat clicked by hand), fillers do the
