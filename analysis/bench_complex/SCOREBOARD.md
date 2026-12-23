@@ -2,7 +2,7 @@
 
 Made by `PYTHONPATH=engine python -m bench.finished --public` from each piece's `sign_off.json`, on 2026-12-23, commit 3ae77ac. Do not type rows here. The hard set and museum score is `python -m bench.finished`.
 
-public pieces: 19; done 8, castable only 7, not signed 4
+public pieces: 19; done 9, castable only 6, not signed 4
 
 | piece | standing | castable | standard g | lightweight g | printers | casters | card | signed | worst |
 |---|---|---|---|---|---|---|---|---|---|
@@ -14,7 +14,7 @@ public pieces: 19; done 8, castable only 7, not signed 4
 | glbr0031 | done | yes | 26.792 | none safe | 6/10 | 10/10 | 3/3 | yes | The left clasp box link: remove the round hole from the inner panel and sink the panel as a deep, smooth close |
 | neck10010 | done | yes | 4.027 | 3.84 | 5/10 | 10/10 | 3/3 | yes | the chain links: make them plumper ovals with thicker walls and smaller openings, and slightly shorter in pitc |
 | panther | castable only | yes | 12.275 | 10.941 | 2/10 | 10/10 | 0/3 | yes | the panther's head: resculpt it from flat facets into a rounded feline head with a heavy scowling brow, slante |
-| rehearsal_r1 | castable only | yes | 92.395 | not signed | 4/10 | 10/10 | 3/3 | yes | the two round discs, make them clearly sunk bowls |
+| rehearsal_r1 | done | yes | 92.395 | 44.607 | 4/10 | 10/10 | 3/3 | yes | the two round discs, make them clearly sunk bowls |
 | rehearsal_r2 | not signed | - | - | not signed | - | - | - | old record | - |
 | rehearsal_r3 | done | yes | 14.626 | 10.035 | 4/10 | 10/10 | 2/3 | yes | enlarge and flatten the bosses, about a third wider. |
 | rg154 | done | yes | 1.658 | none safe | 10/10 | 10/10 | 3/3 | yes | the prongs are too heavy: reduce the ball size on the band-stone prongs first, then on the three centre-stone  |
