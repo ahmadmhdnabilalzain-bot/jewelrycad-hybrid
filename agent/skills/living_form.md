@@ -123,7 +123,12 @@ Five volume faults to check on a model (which are commonest is judgement):
 from a face-on view (chin, jaw, cheek sides), median 31° past upright (nine tenths under 63°), lying a median 2.0 mm
 (0.39 W) behind what covers it. A head whose every face looks forward is a low relief, not a head.
 
-Not measured: undercut of scales, wall behind a relief, hair strands, feathers.
+**Wall behind a relief** (**A**, one practice band with a low-relief scroll, the only single-shell mesh of four; radial
+thickness within 3 mm of the middle line): 0.70 mm under the deepest channel (5th percentile 0.71), 0.96 mm median, 1.42 mm
+through the relief (95th). Cuts go down into the relief, not into the wall. The casting minimum is not set by this; take it
+from the casting rules.
+
+Not measured: undercut of scales, hair strands, feathers.
 
 ## Measure on the model
 - **Ratios:** render from the photo's camera and from the side (`bench.look`), measure the same two points on photo and
