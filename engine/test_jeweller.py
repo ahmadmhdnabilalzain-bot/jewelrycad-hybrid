@@ -22,6 +22,7 @@ from jeweller import handbook, judge, loop, model, workshop  # noqa: E402
 WALLS = shutil.which('bwrap') is not None
 RING = {'kind': 'ring', 'karat': '18k', 'colour': 'yellow', 'inner_diameter_mm': 17.35}
 BUILD = '''
+from dataclasses import replace
 import numpy as np, trimesh, export
 from bench import camera, checklist
 from bench.piece import Piece
@@ -29,7 +30,7 @@ from final_check import ReadStones
 def build(photo):
     metal = trimesh.creation.annulus(8.675, 10.4, 3.0, sections=256)
     metal.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
-    cam = camera.facing((400, 400), .06, (200, 200))
+    cam = replace(camera.facing((400, 400), .06, (200, 200)), overlap=.97)     # the hand-over takes no camera without a score
     return Piece(metal, [], checklist.Order('ring', inner_diameter_mm=%s, design='../x'), cam, [],
                  built=(('shank.plain', 1),))
 '''

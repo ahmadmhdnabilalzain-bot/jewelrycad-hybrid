@@ -13,7 +13,11 @@ from PIL import Image
 import test_jeweller as at
 from bench import look
 
+# BUILD's camera line, with the score a stored camera must carry to be handed over
+SCORED = 'cam = replace(camera.facing((1200, 1200), .022, (600, 600), (0, 50)), overlap=.97)'
 BUILD = '''
+from dataclasses import replace
+
 import export, seats
 from bench import camera, checklist, trace, wires
 from bench.piece import Piece
@@ -22,7 +26,7 @@ from final_check import ReadStones
 BORE, STONE = 17.35, 1.5
 
 def build(photo, light=False):
-    cam = camera.facing((1200, 1200), .022, (600, 600), (0, 50))
+    cam = replace(camera.facing((1200, 1200), .022, (600, 600), (0, 50)), overlap=.97)
     camera.photo_mask(photo)                                        # build() measures on a cut-out photo
     band = wires.RingBand(BORE, width=2.4, thickness=1.0 if light else 1.15)
     metal = wires.solid(trace.Finger(BORE / 2 + .5), [], band, step=.04)
@@ -59,6 +63,29 @@ def photo_on_a_cloth(folder: Path) -> Path:
     rgb[mask] = (188, 148, 62)
     Image.fromarray(rgb).save(folder / 'sent.jpg', quality=95)
     return folder / 'sent.jpg'
+
+
+def reasons_against(line: str) -> str:
+    """Why the hand-over refuses BUILD with its camera line replaced by `line`."""
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        j, _ = at.job(d, [], photo=photo_on_a_cloth(d))
+        j.shop.handover.judge = lambda *_: {'same_piece': True}
+        assert BUILD.count(SCORED) == 1
+        (j.bench / 'build.py').write_text(BUILD.replace(SCORED, line))
+        (j.bench / 'reading.yaml').write_text(READING)
+        rep = j.shop.handover('set after casting')
+        assert not rep['accepted'], rep
+        return ' | '.join(rep['reasons'])
+
+
+def test_a_camera_solved_from_under_six_marks_is_not_handed_over():
+    assert 'from 5 marks' in reasons_against(SCORED.replace('overlap=.97', 'overlap=.97, marks=5'))
+    assert 'misses its marks' in reasons_against(SCORED.replace('overlap=.97', 'overlap=.97, marks=8, miss=.09'))
+
+
+def test_a_stored_camera_without_a_score_is_not_handed_over():
+    assert 'no recorded score' in reasons_against(SCORED.replace(', overlap=.97', ''))
 
 
 def test_a_ring_with_a_stone_is_handed_over_in_two_weights():

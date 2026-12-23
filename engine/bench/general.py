@@ -73,7 +73,8 @@ def turned_to_photo(form: trimesh.Trimesh, cam: camera.Camera, size_mm: float) -
     middle = centre + off @ turn                        # the placed origin in the first camera's frame
     near = cam.dist - middle[2]
     moved = camera.Camera(turn.T, float(near * k), cam.focal, float(cam.cx + middle[0] * cam.focal / near),
-                          float(cam.cy - middle[1] * cam.focal / near), cam.width, cam.height, cam.overlap)
+                          float(cam.cy - middle[1] * cam.focal / near), cam.width, cam.height, cam.overlap,
+                          marks=cam.marks, miss=cam.miss)
     return placed, moved
 
 

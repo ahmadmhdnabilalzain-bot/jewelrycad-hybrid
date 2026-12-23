@@ -24,9 +24,7 @@ from . import camera, forms
 LENS_MM = 2000.0          # lens distance of a camera found here
 OFF = .08                 # of a head's length: an outline further out than this means other proportions (or another animal)
 RIVAL_DEG, RIVAL_APART = 15.0, .002      # a pose this far round that fits within this much is a second answer
-# measured on six ring forms, each spoiled as a first draft is (slab, head missing, 5 % wide), two views each:
-MARKS_NEEDED = 6      # ... with this many marks all 60 cameras came out right (5 degrees, 0.3 mm) at overlaps .38 to .99
-MARK_MISS = 0.065     # ... their mean miss was at most .055 of sqrt(piece px); a wrong camera's was .079 or more
+MARKS_NEEDED, MARK_MISS = camera.MARKS_NEEDED, camera.MARK_MISS     # the hand-over holds them too (Camera.unproven)
 WIDTH = 800               # px: a larger photo is compared at this width
 NAMES = (('top left', 'top', 'top right'), ('left', 'middle', 'right'), ('bottom left', 'bottom', 'bottom right'))
 
@@ -130,7 +128,8 @@ def auto_camera(mesh: trimesh.Trimesh, mask: np.ndarray, marks=(), tries: int = 
     elif overlap < camera.MIN_OVERLAP and not accept_low:
         raise ValueError(f'no camera found: the best one overlaps the outline {overlap} of {camera.MIN_OVERLAP}. Mark points by hand '
                          f'(marks=): {MARKS_NEEDED} or more places on the form, spread over it, each with its photo pixel')
-    return camera.Camera(best.rot, best.dist, best.focal, best.cx, best.cy, full, height, overlap)
+    return camera.Camera(best.rot, best.dist, best.focal, best.cx, best.cy, full, height, overlap,
+                         marks=len(marks) or None, miss=round(astray(best), 4) if len(marks) else None)
 
 
 def miss(cam: camera.Camera, mesh: trimesh.Trimesh, mask: np.ndarray) -> dict:

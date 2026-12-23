@@ -29,6 +29,9 @@ FINE_PX = 640
 SEGMENTS = 120
 MAX_LEAN_DEG = 30.0          # the head stands this far off the photo's direction: the flipped reading
 MIN_OVERLAP = 0.95           # below this the camera is not found: a pixel would land in the wrong place
+# measured on six ring forms, each spoiled as a first draft is (slab, head missing, 5 % wide), two views each:
+MARKS_NEEDED = 6      # ... with this many marks all 60 cameras came out right (5 degrees, 0.3 mm) at overlaps .38 to .99
+MARK_MISS = 0.065     # ... their mean miss was at most .055 of sqrt(piece px); a wrong camera's was .079 or more
 MIN_CLICKS = 6               # a tilted circle has 5 unknowns; one more click shows a wrong one
 MIN_INNER = 3                # fewer on the hole's edge: a large thin band and a small thick one look the same
 SIDE_ON_DEG = 86.0           # leaning further, 2 px of click error moved the size by 7 % at an overlap of 0.995
@@ -55,6 +58,8 @@ class Camera:
     height: int
     overlap: float | None = None                    # outline of the fitted band against the photo (1 = exact)
     band: dict = field(default_factory=dict)        # the band the outline asks for: width and thickness, mm
+    marks: int | None = None                        # places marked by hand it was solved from; None: not from marks
+    miss: float | None = None                       # their mean miss against the piece's size on the photo
 
     def project(self, points) -> tuple[np.ndarray, np.ndarray]:
         """Piece coordinates → (photo pixels, depth: larger is nearer the viewer)."""
@@ -86,11 +91,30 @@ class Camera:
         rot = np.asarray(self.rot, float)
         if rot.shape != (3, 3) or not np.allclose(rot @ rot.T, np.eye(3), atol=1e-3) or np.linalg.det(rot) < 0:
             out.append('camera rot is not a rotation (three unit axes at right angles, right-handed)')
+        if self.marks is not None and not (isinstance(self.marks, int) and self.marks >= 0):
+            out.append(f'camera marks is {self.marks}, not a count')
+        if self.miss is not None and not (np.isfinite(self.miss) and self.miss >= 0):
+            out.append(f'camera miss is {self.miss}, not a distance')
         return out
+
+    def unproven(self) -> str | None:
+        """Why nothing may be handed over through this camera, or None. One solved from marks needs MARKS_NEEDED of
+        them, met within MARK_MISS; any other needs its own recorded score: `overlap`, or a flat camera's scale error."""
+        if self.marks is not None:
+            if self.marks < MARKS_NEEDED:
+                return f'the camera was solved from {self.marks} marks, {MARKS_NEEDED} are needed: mark more places'
+            if self.miss is not None and self.miss > MARK_MISS:
+                return f"the camera misses its marks by {self.miss:.3f} of the piece's size, {MARK_MISS} allowed"
+            return None
+        if self.overlap is None and 'scale_error_pct' not in self.band:
+            return ('the camera has no recorded score: keep the one it was fitted with, or record its overlap with the '
+                    'photo (dataclasses.replace(cam, overlap=look.outline(photo, cam, metal)[\'overlap\']))')
+        return None
 
     def to_dict(self) -> dict:
         return {'rot': np.asarray(self.rot).tolist(), 'dist': self.dist, 'focal': self.focal, 'cx': self.cx,
-                'cy': self.cy, 'width': self.width, 'height': self.height, 'overlap': self.overlap, 'band': self.band}
+                'cy': self.cy, 'width': self.width, 'height': self.height, 'overlap': self.overlap, 'band': self.band,
+                'marks': self.marks, 'miss': self.miss}
 
     def save(self, path) -> None:
         with open(path, 'w', encoding='utf-8') as f:
