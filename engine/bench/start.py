@@ -255,12 +255,17 @@ def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
             raise ValueError(f'element {name!r} has no points')
         made = {k: e[k] for k in ('thick_mm', 'height_mm', 'width_px', 'z_mm', 'holes') if k in e}
         part = dict(name=name, shape=shape, points=e.get('points', []), args=made)
-        if shape == 'stones':
+        if shape == 'stones' and e.get('beads'):                  # the answer to "polished beads or stones?"
+            made['stones'] = []
+            part['read'] = 'decided: polished beads, no stones'
+        elif shape == 'stones':
             got = (stones_on_photo.marked(np.asarray(cut), e['points'], e['marked']) if 'marked' in e
                    else stones_on_photo.find_stones(np.asarray(cut), e['points']))
             made['stones'] = [[round(float(x), 1), round(float(y), 1), round(float(d), 1)]
                               for (x, y), d in zip(got.pixels, got.seen_px)]
             part['read'] = f'{len(got.pixels)} stones: {got.why}' if len(got.pixels) else got.why
+            if got.ask:
+                part['ask'] = got.ask
         p = np.asarray(part['points'], float)
         part['box_px'] = [*p.min(0).round().tolist(), *p.max(0).round().tolist()] if len(p) else 'the whole band'
         out.append(part)
@@ -392,6 +397,9 @@ def start(folder) -> dict:
     loose = sum((patches == i).sum() > .001 * mask.sum() for i in range(1, n + 1)) - 1
     if question:
         lines += [f'**Ask first: {question}.**', '']
+    for p in (q for q in parts if 'ask' in q):
+        lines += [f"**Decide and write down: {p['name']}: {p['ask']}** Look at `stones_on_photo.enlarged`. In elements.yaml give "
+                  'it `beads: true` (and draw the beads as a plate or dome), or `marked:` with every stone.', '']
     lines += [f'- scale: {1 / cam.px_per_mm:.4f} mm per px, from {scale_from}',
               f'- camera: {camera_note}',
               f'- cut-out: cutout.png, {int(mask.sum())} px of piece; picture: start.png (red: where the shape and the photo differ)',

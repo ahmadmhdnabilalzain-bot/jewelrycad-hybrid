@@ -263,6 +263,7 @@ def test_polished_balls_are_no_stones():
             _bead(img, x, y, (a, b), 40, WHITE * 1.6)
     found = S.find_stones(_photo(img), OUTLINE)
     assert not len(found.pixels) and 'polished' in found.why, found.why
+    assert found.ask == 'polished beads or stones?', found.why
 
 
 def test_too_few_pixels_says_the_number():
