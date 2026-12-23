@@ -6,6 +6,8 @@ import sys
 from pathlib import Path
 
 import manifold3d as m3d
+import numpy as np
+import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import detail_metrics as D
@@ -24,6 +26,18 @@ def figure_ring() -> m3d.Manifold:
 
 def grade(man) -> dict:
     return D.measure(L.to_trimesh(man))
+
+
+def test_a_plain_band_scoops_well_inside_the_turn_limit():
+    """The commonest ring: it must not sit on the 5 deg limit (the scoop once read 5.03 and was refused)."""
+    for inner in (15.0, 17.35, 21.0):
+        for wall in (1.5, 1.7, 2.2):
+            band = trimesh.creation.annulus(inner / 2, inner / 2 + wall, 3.0, sections=256)
+            band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
+            r = L.versions(band, karat="18k", category="ring")["lightest"]
+            turn = D.measure(L.to_trimesh(r.manifold))["turn_surface_deg"]
+            assert r.strategy != "none" and r.saved_frac > 0.08 and turn <= 3.0, \
+                (inner, wall, r.strategy, r.saved_frac, turn)
 
 
 def test_regressions():
