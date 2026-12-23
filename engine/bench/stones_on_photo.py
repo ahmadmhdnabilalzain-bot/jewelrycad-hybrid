@@ -645,7 +645,9 @@ def _checked_size(at: np.ndarray, edge: np.ndarray, px_per_mm: float, table, cla
         far = np.linalg.norm(at - p, axis=1)
         like = (np.maximum(edge, edge[i]) < 1.3 * np.minimum(edge, edge[i])) & (far < 1.5 * np.maximum(edge, edge[i]))
         like[i] = False
-        second = [np.sort(far[like])[:2].mean() - GIRDLE_GAP_MM * px_per_mm] if like.any() else []
+        # neighbours need not touch, so the pitch only caps a size; a tilted view shortens it, so the longer of two counts
+        pitch = np.sort(far[like])[:2].max() - GIRDLE_GAP_MM * px_per_mm if like.any() else np.inf
+        second = [pitch] if pitch <= AGREE * edge[i] else []
         if table is not None and table[i] is not None:
             second.append(np.linalg.norm(np.subtract(*np.asarray(table[i], float))) / seats.GEM['table'])
         least = 0 if claws is None or claws[i] is None else np.linalg.norm(np.subtract(*np.asarray(claws[i], float)))

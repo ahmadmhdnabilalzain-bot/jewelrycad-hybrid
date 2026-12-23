@@ -266,9 +266,12 @@ it; where claws hide it, take the widest arc that shows. Marks on one stone, or 
 
 **Always a second measure on a hand mark.** Give `px_per_mm` (the camera's), and per stone, where it shows, `table=` (two
 ends of the table facet, long axis) and `claws=` (inner tips of two facing claws). In a row the pitch less the gap
-(0.075 mm) is the second measure; a lone stone has its table (0.57 of it) and claws. More than 8 % apart, or only one
+(0.075 mm) caps the size (neighbours need not touch, so a longer pitch says nothing); a lone stone has its table (0.57 of it) and claws. More than 8 % apart, or only one
 measure: `doubt` says "size uncertain: A to B mm". `bench.start` passes it (keys `marked`, `table`, `claws`) to
 `start.md` as a question for the customer and to the spec sheet (`Piece.remarks`); a `build.py` of your own must do so.
+**Not accurate enough to order by.** (The pitch rule was set after these marks, so this is no blind test of it.) A blind reader, 7 rendered white pieces, 44 stones: size within 10 % on 19; median
+error 11 %, worst 28 % (checkerboard, where no pitch caps the edge); a tilted flower (rg193) is capped 20 % low. The
+range and the question to the customer are the result, not the single number.
 
 The three photos above were not rerun after the lone-stone path was added. On public pieces, stones by eye:
 

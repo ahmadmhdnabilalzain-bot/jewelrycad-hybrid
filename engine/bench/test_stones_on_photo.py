@@ -551,6 +551,18 @@ def test_stones_far_apart_are_no_row():
     assert np.allclose(got.seen_px, 40) and 'one measure only' in got.doubt, got.doubt
 
 
+def test_spaced_stones_are_not_sized_by_their_pitch():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    got = S.marked(photo, OUTLINE, [_across(x, 200, 40) for x in (150, 206, 262)], px_per_mm=20)     # 0.8 mm apart
+    assert np.allclose(got.seen_px, 40) and 'one measure only' in got.doubt, (got.seen_px, got.doubt)
+
+
+def test_the_longer_pitch_counts_because_a_tilted_view_only_shortens_it():
+    photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
+    got = S.marked(photo, OUTLINE, [_across(x, 200, 40) for x in (170, 206, 247.5)], px_per_mm=20)
+    assert np.allclose(got.seen_px[1], 40), got.seen_px
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
