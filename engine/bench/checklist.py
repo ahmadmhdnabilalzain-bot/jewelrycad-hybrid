@@ -22,7 +22,7 @@ import export
 import factory_notes
 import final_check
 import weight
-from bench import claws, finish, machines, side_by_side, stone_gap, stone_plan, swivel
+from bench import claws, finish, machines, ripple, side_by_side, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench.bail import Bail, check_bail
@@ -46,6 +46,9 @@ class Order:
     # not be round, inner_diameter_mm is the largest circle that passes with the bezel as delivered (bench.swivel)
     swivel: bool = False
     bangle: bool = False
+    # a ring's band declared plain and polished for this many degrees each side of the bottom (180: all round): measured
+    # for ripple (bench.ripple). None: hammered, fluted, relief or not said, and the report says it was not measured
+    plain_arc_deg: float | None = None
     length_mm: float | None = None            # a bracelet's or necklace's
     built_length_mm: float | None = None
     stone: str = 'cz'                         # a key of stone_policy.STONE_TYPES: cubic zirconia until the order says
@@ -67,6 +70,20 @@ def read_stones(stones) -> list:
     big = max(range(len(stones)), key=lambda i: max(stones[i].dims))
     return [final_check.ReadStones('centre' if i == big else 'accent', s.shape, 1, max(s.dims))
             for i, s in enumerate(stones)]
+
+
+def _ripple(metal, order: Order) -> tuple[list[str], list[str]]:
+    """(failing, notes) of the faces declared plain: a ripple there shows in the reflection."""
+    if order.kind != 'ring':
+        return [], []
+    if order.plain_arc_deg is None:
+        return [], ['no face was declared plain (Order.plain_arc_deg): ripple not measured']
+    worst = ripple.measure(metal, order.plain_arc_deg)
+    if worst is None:
+        return [f'ripple: no single band found over {order.plain_arc_deg:g} degrees each side of the bottom'], []
+    if worst <= ripple.LIMIT_MM:
+        return [], []
+    return [f'ripple: {worst:.3f} mm on a face declared plain, {ripple.LIMIT_MM} mm allowed'], []
 
 
 def assembly_failures(order: Order, assembly) -> list[str]:
@@ -171,6 +188,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += crowded
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
+    rippled, unmeasured = _ripple(metal, order)
+    failing += rippled
     if order.swivel:
         failing += swivel.problems(metal, findings, order)
     if order.kind == 'pendant':
@@ -181,7 +200,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
-    notes += holes['notes'] + near + ([seen_by] if unsure else [])
+    notes += holes['notes'] + near + ([seen_by] if unsure else []) + unmeasured
     if photo_stones is not None and not photo_stones:
         notes.append('no stones seen in the photo')
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,

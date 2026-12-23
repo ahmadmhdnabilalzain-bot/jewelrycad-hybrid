@@ -1,0 +1,66 @@
+"""A plain polished band shows ripple in its reflection: the sign-off measures the faces the builder declares plain."""
+import sys
+import tempfile
+import warnings
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import manifold3d as m3d
+import numpy as np
+import seats
+import trimesh
+from bench import checklist, ripple
+from cad import shanks
+from cad.freeform_types import FingerHole
+
+R_IN = 17.35 / 2
+
+
+def _waved(peak_mm: float, inner: bool = False) -> trimesh.Trimesh:
+    ring = trimesh.creation.annulus(R_IN, R_IN + 1.7, 3.0, sections=720).subdivide_to_size(0.2)
+    v = np.array(ring.vertices)
+    r = np.hypot(v[:, 0], v[:, 1])
+    face = r < R_IN + 0.01 if inner else r > R_IN + 1.69
+    v[:, :2] *= ((r + face * peak_mm / 2 * np.sin(33 * np.arctan2(v[:, 1], v[:, 0]))) / r)[:, None]
+    ring = trimesh.Trimesh(v, ring.faces)
+    ring.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))     # bore along Y
+    return ring
+
+
+def test_honest_plain_bands_are_within_the_limit():
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore')
+        tapered = shanks.build(shanks.ShankParams(style='plain', id_mm=17.35, profile='comfort', width_bottom=2.2,
+                                                  thickness_bottom=1.7, width_top=4.0, thickness_top=2.2))[0]
+    hole = FingerHole(17.35)
+    frame = seats.frame_at(hole.centre, hole.axis)[:3]
+    comfort = seats.manifold_to_trimesh(seats.cq_to_manifold(tapered.shape, 0.005, 0.05).transform(frame))
+    for name, mesh in (('flat', _waved(0.0)), ('tapered comfort', comfort)):
+        worst = ripple.measure(mesh, 120.0)
+        print(name, worst)
+        assert worst is not None and worst < 0.02, (name, worst)
+
+
+def test_ripple_on_a_declared_plain_face_is_caught_outside_and_inside():
+    for peak in (0.05, 0.1, 0.2):
+        for inner in (False, True):
+            worst = ripple.measure(_waved(peak, inner), 120.0)
+            assert worst > ripple.LIMIT_MM, (peak, inner, worst)
+
+
+def test_the_sign_off_stops_a_rippled_plain_band_and_says_when_none_was_declared():
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(_waved(0.05), [], checklist.Order('ring', inner_diameter_mm=17.25, plain_arc_deg=120.0),
+                                 out, photo_stones=[])
+        assert not rep['castable'] and any('ripple' in line for line in rep['failing']), rep['failing']
+        unsaid = checklist.sign_off(_waved(0.05), [], checklist.Order('ring', inner_diameter_mm=17.25), out,
+                                    photo_stones=[])
+        assert any('ripple not measured' in line for line in unsaid['notes']), unsaid['notes']
+
+
+if __name__ == '__main__':
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print('ok', name)

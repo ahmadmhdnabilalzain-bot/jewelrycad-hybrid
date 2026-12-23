@@ -23,6 +23,10 @@ frame). Nothing is thickened inside that sphere; the sign-off still judges what 
 A plain shank: give `shank=(width, thickness)` in mm, read on the photo. The lower half of the hoop is then the
 catalogue's exact band, not the form's surface, with inner corners at its two ends blended (about 2 mm, bore kept round); look at where it meets the head.
 
+A plain polished band, however it was built: declare it on the order, `Order(..., plain_arc_deg=120)` (degrees each side
+of the bottom; 180 all round), and the sign-off refuses a ripple over 0.03 mm on it. Hammered, fluted or relief: leave it
+out; the report then says ripple was not measured.
+
 ## Use it for
 Chunky sculpted solids: a heavy figure or beast head ring, a domed or faceted mass, sections of 1 mm and more.
 
