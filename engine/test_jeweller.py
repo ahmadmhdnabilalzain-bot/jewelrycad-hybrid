@@ -2,6 +2,7 @@
 
     PYTHONPATH=engine python engine/test_jeweller.py
 """
+import hashlib
 import json
 import os
 import shutil
@@ -485,6 +486,37 @@ def test_the_checker_rebuilds_and_measures_for_itself():
         look.beside_photo, look.matt = real, matt
 
 
+def test_the_pictures_are_drawn_from_the_written_stl():
+    """What the judge sees is the file the customer gets: a change to the STL after building shows in the picture."""
+    from bench import look, versions
+    real = look.beside_photo, look.matt, versions.standard
+    drawn = []
+
+    def changed(piece, out, photo=None, elements=None):
+        rep = real[2](piece, out, photo, elements)
+        stl = trimesh.load(rep['files']['stl'], force='mesh')
+        stl.apply_scale(1.01)    # 0.2 mm on the size, and every element still in the metal
+        stl.export(rep['files']['stl'])
+        return rep
+
+    look.beside_photo = lambda photo, piece, out: (drawn.append(piece.metal), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: drawn.append(piece.metal) or {}
+    versions.standard = changed
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': False, 'worst_difference': '-', 'workmanship': '-',
+                                                'differences': []}
+            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            (j.bench / 'reading.yaml').write_text(READING)
+            rep = j.shop.handover('')
+            written = trimesh.load(rep['files']['stl'], force='mesh').extents
+            assert len(drawn) == 2 and all(np.allclose(m.extents, written, atol=1e-3) for m in drawn), \
+                (written, [m.extents for m in drawn])
+    finally:
+        look.beside_photo, look.matt, versions.standard = real
+
+
 def test_a_build_that_lacks_part_of_the_photos_piece_is_refused_before_any_judge():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
@@ -572,10 +604,12 @@ def test_the_lighter_version_is_rebuilt_while_the_pictures_are_drawn():
 
 def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
     import hashlib
+    import detail_metrics as D
     from bench import look, versions
     taker = versions.lighter_metal
-    thin = (BUILD % 17.35).replace('8.675, 10.4', '8.675, 9.975')            # 1.3 mm of metal: nothing to take out
-    thin_sizes = SIZES.replace('mm: 1.5,', 'mm: 1.3,').replace('g: 4.8,', 'g: 3.6,')
+    # 1.1 mm of metal: the 0.6 mm wall floor plus the 0.5 mm shallowest cut, so no cut fits and nothing comes out
+    thin = (BUILD % 17.35).replace('8.675, 10.4', '8.675, 9.775')
+    thin_sizes = SIZES.replace('mm: 1.5,', 'mm: 1.1,').replace('g: 4.8,', 'g: 3.0,')
 
     def signed(rep):
         told = json.loads((Path(rep['folder']) / 'handover.json').read_text())
@@ -602,6 +636,18 @@ def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
             (j.bench / 'sizes.yaml').write_text(SIZES)
             rep = j.shop.handover('')
             assert rep['accepted'] and rep['order'] == j.shop.handover.order, rep
+            signed(rep)
+        with tempfile.TemporaryDirectory() as d:        # 1.3 mm: the tool takes a little out, past the whole sign-off
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'reading.yaml').write_text(READING)
+            (j.bench / 'build.py').write_text((BUILD % 17.35).replace('8.675, 10.4', '8.675, 9.975'))
+            (j.bench / 'sizes.yaml').write_text(SIZES.replace('mm: 1.5,', 'mm: 1.3,').replace('g: 4.8,', 'g: 3.6,'))
+            rep = j.shop.handover('')
+            assert rep['accepted'], rep['reasons']
+            assert 5 <= rep['lightweight']['lightening']['saved_pct'] <= 8, rep['lightweight']['lightening']
+            stl = next(f for f in rep['lightweight']['files'].values() if f.endswith('.stl'))
+            assert D.measure(trimesh.load(Path(rep['folder']) / 'lightweight' / Path(stl).name))['turn_surface_deg'] < 3
             signed(rep)
         with tempfile.TemporaryDirectory() as d:                                   # 1.7 mm: the tool lightens it itself
             j, _ = job(d, [])
@@ -1018,6 +1064,18 @@ def test_the_workshops_own_tools_and_the_coarse_look():
             assert 'no more coarse looks' in str(e)
         else:
             raise AssertionError('a fifth coarse look')
+
+
+def test_the_result_says_what_a_run_hid_and_only_if_every_run_of_it_did():
+    """tools/round_trip.py refuses a blind build whose result.json has no `hide`."""
+    mark = {'names': 1, 'sha256': hashlib.sha256(b'rg230').hexdigest()}       # how many and which, not what: names stay out
+    for first, later, told in ((('rg230',), ('rg230',), mark), ((), ('rg230',), {}), (('rg230',), (), {})):
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [call('write', path='a.py', text='x = 1\n')], limits=loop.Limits(turns=1), hide=first)
+            assert j.run()['hide'] == (mark if first else {})
+            (j.folder / 'result.json').unlink()
+            again, _ = job(d, [call('stop', reason='unsafe', needed='x')], hide=later)
+            assert again.run()['hide'] == told, (first, later)
 
 
 def test_the_handbook_is_whole_and_steady():

@@ -28,10 +28,10 @@ env:
 jobs:
   stage:
     runs-on: ubuntu-latest
-    # A design may take one hour from the first step here to its verified files (ledger #72; tools/gate_rules.py
-    # LIMIT_SECONDS). engine/deadline.py stops the work inside that hour, then gives the last pictures and the upload
+    # A design may take three hours from the first step here to its verified files (the founder's ceiling;
+    # tools/gate_rules.py LIMIT_SECONDS). engine/deadline.py stops the work inside it, then gives the pictures and the upload
     # 20 minutes. The limits below only catch an engine that cannot stop itself. What is not done goes to a person.
-    timeout-minutes: 130
+    timeout-minutes: 250
     steps:
       - name: Start the clock
         run: echo "ENGINE_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
@@ -61,7 +61,7 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0  # Ubuntu 24.04 blocks bwrap without it
       - name: Run the stage
         if: steps.start.outputs.current == 'true'
-        timeout-minutes: 90
+        timeout-minutes: 210
         env:
           ENGINE_CALLBACK_SECRET: ${{ secrets.ENGINE_CALLBACK_SECRET }}
           TRIPO_API_KEY: ${{ secrets.TRIPO_API_KEY }}

@@ -122,8 +122,8 @@ def test_the_hour_is_the_jobs_clock_not_the_pictures(tmp):
         return P.run_design(row('a', tripo_seconds=600), {'photo': 'p.png', 'glb': None}, tmp / name, ENGINE.as_dict(),
                             OPTIONS, guarded=job(seconds), recheck=lambda d: {'problems': []})
 
-    assert run('in', 2999.0)['outcome'] == Outcome.PASS
-    assert run('late', 3001.0)['outcome'] == Outcome.OVER_TIME  # + 600 s of sketch generation
+    assert run('in', P.GR.LIMIT_SECONDS - 601.0)['outcome'] == Outcome.PASS
+    assert run('late', P.GR.LIMIT_SECONDS - 599.0)['outcome'] == Outcome.OVER_TIME  # + 600 s of sketch generation
     ns = __import__('argparse').Namespace(attempts=None, paid=False, budget_credits=None, render=False, time_limit=None,
                                           mem_cap_gb=1, kill_gb=1)
     assert P.options_of(ns, [])['time_limit'] == P.GR.LIMIT_SECONDS + P.KILL_SPARE_SECONDS

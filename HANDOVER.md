@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 14:17 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 15:17 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -79,6 +79,14 @@ Openwork against the designer (ac4d37bb, `analysis/standard/regions.md`): rg193 
 **Photos, answered (#112):** the repo stays public, the 232 photos without a recorded licence stay until the work with them is fully done, then they go. Do not ask again. `claude/guards` may merge once it lists them as "kept until done (#112)".
 Knowledge exam round 3 began only at 13:43 (no free place before); 19 repeated cases are being replaced, so its first result is partial. Places for sessions are the bottleneck: after every wake-up check that the session is RUNNING. Pictures: 11 in 14 min (simple), 20 (pave), 39 (lattice); window 75 min, files first (26).
 Arabic cut-outs: second sheet clean, spikes under 0.6 mm to be rounded, then two blind readers. Round trip: D 59f38a01, four planted faults running. Design time and cost: #110, #111; fix 30 makes the time table.
+
+**15:17 UTC:** tip 1 = `4360ba8c` (session 12, 08's bead layout and all guards in); its last tests run in 12 and in the lead's `wt5` (22 files, 16 done, all green). Green there: publish on the working branch. Never merge `fbcf3a1`, `b33ed80b`, `0104a2a6`, `725004d1`.
+Tip 2 (28) takes 01 `102e02cf` in place of 0875589b. Tip 3 adds 03 `1496dbe7` (rim compare: a build 3 % small seen on 66 of 68 stones), 10 `305e0401` (flat faces lit so honest ones pass; `dark_share` stays .40, 26's .50 is wrong), 06 `7306296f`.
+Findings: `claude/findings-table`, `findings_table.md`: 165 = 140 fixed, 13 partly, 8 open, 2 founder, 2 switch; all 11 P0 fixed.
+Rules set: round trip line 8 (no patch over 0.15 mm2 more than 0.12 mm off) is pass or fail; line 9 (fine lines, soft edges) is being built (D). A gem must fit its own seat, checked without a photo (03). `judging.py` still passes on 2 of 3 judges: 10 makes any open remark hold the piece.
+An added band is graded against the sketch with that same band on it, and by itself as a polished face (06). CB03 and rg154 stay refused until then; rg154's gap under the curl must stay open.
+Knowledge pool `a3f16cbb`: every figure shows its grade; 818 of 1279 figures in mm are weak (C). Ordered: ONE decision table, one answer a question, for all that breaks a piece or loses a stone; the pool is frozen for exam round 4 only after that. New pages wait for the merge: workshop, masters `729089af`, world `09b2452f`.
+Arabic cut-out names: two blind readers refused two of seven (letters that never join were joined, dot pairs melt, rings swallow letters). No name plate passes until the tool is mended and new readers accept seven new names. Kufic: engraving only.
 
 **The bar (#96): better than a senior designer on MatrixGold.** The fixes alone do not reach it; the way there is
 [MASTER_BENCH.md](analysis/audit_2026-12-23/MASTER_BENCH.md), four sessions on it since 2026-12-23 06:42 UTC, then a pilot on `panther` and `scrollband` (#98).
@@ -405,3 +413,12 @@ sculptor 2 works in the new order: traced lines, masses in clay, judge, detail, 
 a stone on two beads, one stone missing. Findings: 146 of 165 rechecked, none with a test that also passes on the old code.
 
 **14:25 UTC, #114: no limit of hours on a design, the customer is quoted per minute.** Every "three hours" and "one hour" as a cut-off in older lines of this page is void. The code still has it (`LIMIT_SECONDS`) until session 30's change lands in the next tip.
+
+**14:47 UTC, three merges in a row.** First tip: 12's `claude/audit-12-tools-docs` (05982063, groups 6, 7, 8 and the guards, plus 08's 1f10145f being tested); the lead checks and publishes it here, nothing red goes in.
+Second tip: 28 on `claude/fix-28-proof-run`, on top of the first (01, knowledge pool, 09, 26, 30, B). Third tip: 30's #114, 06 (e1d22922, stone count, exact shank), 05's 150 degrees, 02 e74bd83c, 24, 27, 04 262b1ce4,
+03 after 02, 08's holding check on the finished mesh, 11, C, the knowledge branches. After the third tip ALL finished pieces are rebuilt and checked once; some that passed will fail.
+**New rules:** the holding check of every stone runs on the FINISHED mesh (it was read before the finish; one stone of the R6 dome stands open by more than 190 degrees there). A hollow or thin wall must be declared by the design:
+undeclared 0.38 mm in the bore is refused, declared is printed on the sheet with a warning when worn and under 0.5. A band we add ourselves is judged as a declared plain polished face, join included, and still counts (CB03, 06).
+Pool sources carry a grade: A measured, standard, patent or trade school; B maker's data sheet; C forum, shop or judgement, always a range with "ask the caster".
+**Sculptor 2** (`claude/opus-sculptor-2`): masses in clay clearly the same animal, but a fresh judge says MEND FIRST (nose, crown, front bead); eight mends run, then the same judge and a new one look.
+**Findings:** shards 1 and 3 done (48 of 48 each), shard 2 at 46 of 48, then one joined table. **Exam round 4:** 60 cases at the examiner, 32 being rewritten, not sealed yet.
