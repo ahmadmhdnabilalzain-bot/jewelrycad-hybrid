@@ -249,7 +249,8 @@ it; where claws hide it, take the widest arc that shows. Marks on one stone, or 
 
 **A size is shown only where its error has been measured; otherwise ask, never guess.** Give `marked` the camera's
 `px_per_mm` and `setting=` (`prong`, `shared_prong`, `bead`, `pave` or `bezel`; `setting:` in elements.yaml). `range_px`
-holds a narrow range only for stones 100 px across or more in a steady setting, as a share of the mark: `prong` 0.91 to
+holds a narrow range only for stones 100 px across or more, with their two facing inner claw tips given (two points,
+never a list of every tip), in a steady setting, as a share of the mark: `prong` 0.91 to
 1.06, `shared_prong` 0.93 to 1.05 (renders only; on a later blind set every range shown
 held, 75 of 232 stones; without the claw measure 158 were shown and lone prongs held 23 of 26, under 95). Every other stone has no
 measured range. In a bezel the girdle is under the lip, so a mark on the
@@ -270,6 +271,9 @@ photo, `stones_on_photo.closer(across_px, px_per_mm, width_px)` says how close i
 Without a measured range it is 0.78 to 1.22 of the mark (223 of 229 blind marks on renders; the worst was 1.7 times
 short). On a later blind set it held 224 of 232, but only 23 of 30 bezel-row stones: one
 row of 1.29 mm stones at 99 px read 1.37 times short. Distrust it for small stones in a bezel.
+
+A bezel stone's size is not proven: its mark lands on the lip's inner edge and reads small, by the lip's width each
+side. The sheet line says "about x mm, not proven; measure or confirm before buying".
 
 **The order's stone size wins** over anything read off a photo; without one, compare with the seat or cup round the
 stone. All of the above comes from renders; no real photo with known stone sizes has been tried.

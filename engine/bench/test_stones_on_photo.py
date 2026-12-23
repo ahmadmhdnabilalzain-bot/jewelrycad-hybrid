@@ -521,11 +521,13 @@ def _across(x, y, d):
     return [(x - d / 2, y), (x + d / 2, y)]
 
 
-def _marked(ends, px_per_mm=20, table=None, claws=None, places=None, setting=None):
+def _marked(ends, px_per_mm=20, table=None, claws='tips', places=None, setting=None):
     """S.marked on a picture 3x finer than the numbers in the test, so that every stone is large enough to read."""
+    if claws == 'tips':                        # two facing inner claw tips, well inside each girdle: a bound that says nothing
+        claws = [[np.mean(e, 0) + .35 * np.subtract(e[0], e[1]), np.mean(e, 0) - .35 * np.subtract(e[0], e[1])] for e in ends]
     k = 3
     photo = np.full((SIDE * k, SIDE * k, 4), 235, np.uint8)
-    big = lambda marks: None if marks is None else [np.multiply(m, k) for m in marks]
+    big = lambda marks: None if marks is None else [None if m is None else np.multiply(m, k) for m in marks]
     got = S.marked(photo, np.multiply(OUTLINE, k), big(ends), px_per_mm * k, big(table), big(claws), places, setting)
     return dataclasses.replace(got, seen_px=got.seen_px / k, range_px=got.range_px / k)
 
@@ -546,6 +548,28 @@ def _buy(*lines) -> str:
                                          for n, size, lo, hi in lines)
 
 
+def test_without_two_facing_claw_tips_no_narrow_range_is_shown():
+    assert _unreadable(_row(41, setting='prong', claws=None))
+    some = _marked([_across(100, 200, 45), _across(300, 200, 45)], setting='prong',
+                   claws=[[(100, 185), (100, 215)], None])
+    assert not np.isnan(some.range_px[0]).any() and np.isnan(some.range_px[1]).all(), some.range_px
+
+
+def test_claws_that_are_not_two_points_are_refused():
+    try:
+        _row(41, setting='prong', claws=[[(0, 0), (1, 1), (2, 2)]] * 3)
+    except ValueError as e:
+        assert 'two facing' in str(e), e
+    else:
+        raise AssertionError('three claw tips were taken')
+
+
+def test_a_bezel_stone_is_listed_as_not_proven_and_the_customer_is_always_asked():
+    got = _row(41, setting='bezel')
+    assert got.doubt == OWN and got.buy == ('stones to buy: 3 stones, size read from the photo, about 2.0 mm, not proven; '
+                                            'measure or confirm before buying'), (got.doubt, got.buy)
+
+
 def test_a_white_seat_read_as_stone_disagrees_with_the_pitch_so_no_size_is_shown_and_the_mark_stands():
     got = _row(50, setting='prong')                                             # each edge read 25 % wide
     assert np.allclose(got.seen_px, 50) and _unreadable(got), (got.seen_px, got.doubt)
@@ -556,7 +580,7 @@ def test_a_calibrated_setting_shows_the_measured_range_and_others_show_none():
     assert np.allclose(got.seen_px, 40) and np.allclose(got.range_px, [41 * .91, 41 * 1.06]), (got.seen_px, got.range_px)
     assert got.doubt == OWN and got.buy == _buy((3, '2.0', '1.87', '2.17')), (got.doubt, got.buy)
     assert np.allclose(_row(41, setting='shared_prong').range_px, [41 * .93, 41 * 1.05])
-    for setting in (None, 'pave', 'bezel', 'bead'):                               # not steady from piece to piece, or unmeasured
+    for setting in (None, 'pave', 'bead'):                               # not steady from piece to piece, or unmeasured
         other = _row(41, setting=setting)
         assert _unreadable(other) and np.allclose(other.seen_px, 40), (setting, other.doubt)
         assert other.buy == _buy((3, '2.0', '1.57', '2.44')), other.buy
@@ -605,7 +629,8 @@ def test_a_pitch_a_hair_from_the_mark_snaps_it_to_a_melee_size_and_a_further_one
 
 def test_a_stone_too_small_in_the_photo_gets_no_size_only_a_question():
     photo = np.full((SIDE, SIDE, 4), 235, np.uint8)
-    got = S.marked(photo, OUTLINE, [_across(100, 200, 99), _across(260, 200, 120)], px_per_mm=40, setting='prong')
+    got = S.marked(photo, OUTLINE, [_across(100, 200, 99), _across(260, 200, 120)], px_per_mm=40, setting='prong',
+                   claws=[_across(100, 200, 70), _across(260, 200, 80)])
     assert _unreadable(got, 0) and np.allclose(got.range_px[1], [120 * .91, 120 * 1.06]), got.range_px
     assert np.isclose(got.seen_px[0], 100), got.seen_px          # 2.475 mm: estimated as the sold 2.5
     assert got.doubt == OWN, got.doubt

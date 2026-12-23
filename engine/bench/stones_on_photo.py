@@ -699,7 +699,7 @@ def _checked_size(edge: np.ndarray, px_per_mm: float, table, claws, places, sett
             if near:
                 sizes[i] = min(near, key=lambda m: abs(m - marked_mm)) * px_per_mm
         flags[i] = bool(setting) or not off or not agree
-        if setting in CALIBRATED and edge[i] >= MIN_PX and agree:
+        if setting in CALIBRATED and edge[i] >= MIN_PX and agree and claws is not None and claws[i] is not None:
             span[i] = edge[i] * np.asarray(CALIBRATED[setting])
     unread = np.isnan(span[:, 0])
     flags |= unread
@@ -718,6 +718,10 @@ def _checked_size(edge: np.ndarray, px_per_mm: float, table, claws, places, sett
     lines = []
     for size in sorted(set(chosen.values())):
         same = [i for i in chosen if chosen[i] == size]
+        if setting == 'bezel':             # under a lip the mark reads small: no range until a new set proves one
+            lines.append(f'{len(same)} stones, size read from the photo, about {_mm(size)} mm, not proven; '
+                         'measure or confirm before buying')
+            continue
         lines.append(f'{len(same)} x {_mm(size)} mm, chosen by us, read from the photo, range {_mm(bounds[same, 0].min())} to '
                      f'{_mm(bounds[same, 1].max())} mm')
     return sizes, 'Do you already have the stones? If so, which sizes?', flags, span, 'stones to buy: ' + '; '.join(lines)
@@ -755,6 +759,8 @@ def marked(rgba: np.ndarray, outline_px, ends, px_per_mm: float | None = None, t
         raise ValueError(f'stones_on_photo.marked: {len(places)} places for {len(at)} stones')
     if setting is not None and setting not in COVERING:
         raise ValueError(f'stones_on_photo.marked: setting {setting!r} is not one of {COVERING}')
+    if claws is not None and any(c is not None and len(c) != 2 for c in claws):
+        raise ValueError('claws: give the inner tips of two facing claws for a stone, or None')
     sizes, doubt, flags, span, buy = _checked_size(across, px_per_mm, table, claws, places, setting)
     return Found(at, sizes, np.ones(len(at)), f'{why}; {doubt}' if doubt else why, across, doubt=doubt, unsure=flags, range_px=span, buy=buy)
 
