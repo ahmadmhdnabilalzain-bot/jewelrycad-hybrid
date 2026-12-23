@@ -183,6 +183,11 @@ def _sizes(page: Page, book: dict) -> None:
     page.refs('From a front photo', book['everything']['size'], WRONG, keep=True)
 
 
+def _design(page: Page, book: dict) -> None:
+    page.head('## How a designer composes it, and what the photo hides', 'design')
+    page.refs('Design', book['everything']['design'], GENERAL)
+
+
 def _photo(page: Page, book: dict) -> None:
     page.head('## Tools for every piece', 'photo')
     for key, label in (('photo', 'Read the photo'), ('compare', 'Compare and sign off'), ('clean', 'Make it castable'),
@@ -274,6 +279,7 @@ def brief(reading: Reading, without: tuple[str, ...] = ()) -> str:
     _elements(page, reading, book)
     _conditional(page, reading, book)
     _sizes(page, book)
+    _design(page, book)
     _photo(page, book)
     _similar(page, reading, without)
     _wrong(page, reading, book, without)
