@@ -71,7 +71,7 @@ def _cups(metal, stones) -> list[float | None]:
         return found
     rise = seats.girdle_height(1.0, 'seat') + seats.GEM['girdle'] / 2
     rim = seats.RULES['cone_rim_ratio'] / 2
-    above = None
+    above, was = None, 0.0
     for depth in CUP_DEPTHS:
         here = _gaps(metal, [stones[i] for i in claws], below=depth)
         whole = [float(np.median(r)) if len(r) and (np.abs(r - np.median(r)) < SAME_MM).sum() >= .9 * AZIMUTHS else None
