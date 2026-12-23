@@ -9,10 +9,10 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from PIL import Image, ImageDraw
 
 import export
-
-from bench import facets, signet, words
+from bench import checklist, detail, facets, rectify, relief, signet, words
 
 ID, TABLE = 18.0, (12.0, 10.0)                       # finger hole; table round the finger x along it (rg112: 12.5 x 10)
 
@@ -134,6 +134,30 @@ def test_the_cut_letters_pass_the_surface_bar_and_show_from_the_front():
         & (cut.face_normals[:, 2] > 0.1) & (cut.face_normals[:, 2] < 0.5) & (np.abs(cut.triangles_center[:, 0]) < 6) \
         & (np.abs(cut.triangles_center[:, 1]) < 4)
     assert cut.area_faces[walls].sum() > 3.0, cut.area_faces[walls].sum()
+
+def test_a_crest_read_off_a_photo_is_cut_into_the_table():
+    photo = Image.new('RGB', (600, 500), (190, 160, 90))                    # the table seen square on, 50 px/mm
+    ImageDraw.Draw(photo).ellipse((225, 175, 375, 325), fill=(70, 50, 20))  # a 3 mm disc in its middle
+    s, v = (-6.0, 6.0), (-5.0, 5.0)
+    field = [(-4.0, -3.0), (4.0, -3.0), (4.0, 3.0), (-4.0, 3.0)]
+    face = rectify.from_corners([(0, 0), (599, 0), (599, 499), (0, 499)], s, v)
+    reading = detail.read_shapes(detail.crop(photo, s, v, face=face, field=field, metal='flat'))
+    metal, table = signet.ring(ID, TABLE)
+    cut = relief.laid(metal, table, relief.Motif((relief.Level('field', field, 0), *reading.levels(-.35))))
+    assert cut.is_watertight and cut.body_count == 1
+    removed = metal.volume - cut.volume
+    assert abs(removed - np.pi * 1.5 ** 2 * .35) < .5, removed
+
+
+def test_the_order_and_sign_off_refuse_a_wrong_letter_and_pass_the_right_one():
+    metal, table = signet.ring(ID, TABLE)
+    order = checklist.Order('ring', inner_diameter_mm=ID, design='signet-order', ordered_text='ALE')
+    for cut_as, ok in (('ALF', False), ('ALE', True)):
+        said = words.Words(cut_as, 'engraved', 3.5, table)
+        with tempfile.TemporaryDirectory() as out:
+            rep = checklist.sign_off(words.lay(metal, said), [], order, out, photo_stones=[], words=(said,))     # none in the photo
+        lettering = [f for f in rep['failing'] if f.startswith('lettering')]
+        assert rep['castable'] == ok and bool(lettering) != ok, (cut_as, rep['failing'])
 
 
 if __name__ == '__main__':

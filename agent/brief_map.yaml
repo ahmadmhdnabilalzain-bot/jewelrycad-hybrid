@@ -347,21 +347,21 @@ parts:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.relief_cast'
       - 'analysis/CONVENTIONS.md#2. Ring sizing and shank?signet'
     skills: [agent/skills/relief.md, agent/skills/surface.md]
-    tools: ['engine/bench/words.py', 'engine/bench/signet.py', 'engine/bench/relief.py', 'engine/bench/heights.py', 'engine/bench/heightmap.py', 'engine/bench/rectify.py']
+    tools: ['engine/bench/words.py', 'engine/bench/signet.py', 'engine/bench/relief.py', 'engine/bench/heights.py', 'engine/bench/heightmap.py', 'engine/bench/rectify.py', 'engine/bench/detail.py']
   - match: [engraving.hand, engraving.bright_cut, engraving.laser, engraving.machine]
     stage: 5
     rules: ['knowledge/expert/design_vocabulary/techniques.yaml#techniques.engraving.hand']
     skills: [agent/skills/relief.md]
-    tools: ['engine/bench/chase.py', 'engine/cad/relief.py', 'engine/bench/rectify.py']
+    tools: ['engine/bench/detail.py', 'engine/bench/chase.py', 'engine/cad/relief.py', 'engine/bench/rectify.py']
   - match: [granulation, milgrain]
     stage: 5
     fine: true
     rules:
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.granulation.cad_default'
       - 'knowledge/expert/design_vocabulary/techniques.yaml#techniques.milgrain'
-    skills: [agent/skills/filigree.md, agent/LIBRARY.md]
+    skills: [agent/skills/filigree.md, agent/LIBRARY.md, agent/skills/surface.md]
     tools: ['engine/bench/part_library/granules.py#dome', 'engine/bench/part_library/granules.py#field', 'engine/bench/part_library/border.py#milgrain', 'engine/bench/part_library/border.py#rope', 'engine/cad/ornaments.py',
-            'engine/surface_detail.py', 'engine/bench/units.py']
+            'engine/surface_detail.py', 'engine/bench/units.py', 'engine/bench/detail.py']
   - match: [texture]
     stage: 5
     fine: true
