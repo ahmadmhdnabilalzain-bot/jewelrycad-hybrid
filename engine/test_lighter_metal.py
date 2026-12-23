@@ -27,6 +27,32 @@ def test_plain_bands_are_lightened_and_keep_the_printer_bar():
             assert turn <= D.PRINTER["turn_deg"], (inner, wall, turn)
 
 
+def grooved(left: float):
+    """lighter_metal of a 1.7 mm band when the cutter hands it a groove, open to the finger, that leaves `left` mm."""
+    piece = band(17.35, 1.7)
+    bore = 17.35 / 2
+
+    def cut(mesh, **kw):
+        man = versions.lighten.as_manifold(mesh)
+        tool = versions.lighten.m3d.Manifold.cylinder(1.0, bore + 1.7 - left, bore + 1.7 - left, 256, center=True) - \
+            versions.lighten.m3d.Manifold.cylinder(2.0, bore - 0.5, bore - 0.5, 256, center=True)
+        out = man - tool.rotate([90, 0, 0])
+        r = versions.lighten.LightenResult("open_back", "18k", "lightest", out, man.volume(), out.volume(), {},
+                                           {"passed": True})
+        return {"lightest": r}
+
+    with patch.object(versions.lighten, "versions", cut), \
+            patch.object(versions.lighten, "printer_guard", lambda mesh, found: found):
+        return versions.lighter_metal(piece)
+
+
+def test_a_scoop_cut_too_deep_gives_no_light_version():
+    metal, how = grooved(0.65)
+    assert metal is not None, how
+    metal, why = grooved(0.5)                                  # 0.1 mm past the 0.6 mm floor of 18k
+    assert metal is None and "0.50 mm of wall over the scoop" in why, why
+
+
 def test_a_piece_too_large_to_mesh_finer_says_why_it_has_no_light_version():
     with patch.object(versions, "FINE_MAX_AREA_MM2", 0):
         metal, why = versions.lighter_metal(band(17.35, 1.7))
