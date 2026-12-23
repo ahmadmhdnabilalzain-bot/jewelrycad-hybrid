@@ -22,6 +22,7 @@ import sys
 # import; the contract is imported as the package module cad.types.
 sys.path[:] = [p for p in sys.path if p not in ("", ".") and not p.replace("\\", "/").rstrip("/").endswith("engine/cad")]
 
+import math  # noqa: E402
 import subprocess  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -66,7 +67,7 @@ def one_cut(shape: str):
     for W, ratios in ((1.2, longs[-1:]), (2.4, longs[:1]), (10.0, longs)):
         for lw in ratios:
             heads = [("bezel", H.bezel_head(shape, W * lw, W))]
-            if shape != "cabochon":
+            if shape not in ("cabochon", "wedge"):  # no claw head: bezel-held
                 heads += [("claws", H.claw_head(shape, W * lw, W)), ("double", H.claw_head(shape, W * lw, W, double=True))]
             for kind, p in heads:
                 metal = p.shape - K.union(p.cutters)
@@ -141,7 +142,13 @@ def main():
             "asscher": 4, "baguette": 4, "lozenge": 4}
     for sh in H.SHAPES:
         L, W = (6.0, 6.0) if sh in (*H.SQUARE, "princess", "heart", "trillion") else (9.0, 6.0) if sh == "pear" else (8.0, 6.0)
-        if sh != "cabochon":
+        if sh == "wedge":  # a set wedge is held by a bezel; no claw head is made for it
+            try:
+                H.claw_head(sh, L, W)
+                check(False, "wedge: a claw head was made")
+            except PlanGap:
+                check(True, "wedge: claw head refused")
+        elif sh != "cabochon":
             p = H.claw_head(sh, L, W)
             check(p.meta["claws"] == want.get(sh, seat_rules.prong_count(W, sh, L)), f"{sh}: {p.meta['claws']} claws")
             seat_checks(Assembly([p]), f"claw {sh}")
@@ -171,8 +178,48 @@ def main():
               f"{lab}: {pb.meta['stones']} stones at arc pitch {pb.meta['pitch_arc']} (≥ stone + 0.05)")
         seat_checks(Assembly([pb]), lab)
     small_heads()
+    test_a_cluster_of_a_large_centre_and_small_stones_holds_the_centre()
+    test_beads_hold_melee_and_large_stones()
+    test_claw_heads_meet_the_printer_detail_bar()
     print(f"{'PASS' if not FAILS else 'FAIL'} in {time.time() - t0:.0f} s")
     return 0 if not FAILS else 1
+
+
+def test_a_cluster_of_a_large_centre_and_small_stones_holds_the_centre():
+    """The claws' height came from the smallest width and was capped under a 10 mm centre's girdle (CC-03)."""
+    ring = [{"shape": "round", "W": 2.0, "x": 6.3 * math.cos(k * math.tau / 14), "y": 6.3 * math.sin(k * math.tau / 14)}
+            for k in range(14)]
+    part = H.cluster_head([{"shape": "round", "W": 10.0, "x": 0.0, "y": 0.0}] + ring)
+    asm = Assembly()
+    asm.add(part)
+    rep = Q.stone_checks(asm.union(), asm.stones())
+    assert rep["pass"], rep["problems"][:3]
+
+
+def held(part, what):
+    asm = Assembly()
+    asm.add(part)
+    rep = Q.stone_checks(asm.union(), asm.stones())
+    assert rep["pass"], (what, rep["problems"][:3])
+
+
+def test_beads_hold_melee_and_large_stones():
+    """Pave and halos held their stones at about 1.2 to 2 mm only: from one side below that, not at all above (CC-02)."""
+    for d in (0.8, 1.0, 2.0, 3.0):
+        held(H.pave_field(8.0, 8.0, d), f"field {d}")
+        held(H.pave_band(17.3, 1.8, max(2.0, d + 1), 90, d), f"band {d}")
+    for centre in (2.0, 5.0, 12.0):
+        held(H.halo_head("round", centre, centre), f"halo {centre}")
+
+
+def test_claw_heads_meet_the_printer_detail_bar():
+    """The commonest solitaires were refused for coarse facets (CS-07)."""
+    import detail_metrics as DM
+    for shape, mm in (("round", 5.0), ("round", 8.0), ("princess", 5.0), ("cushion", 3.0), ("oval", 3.0)):
+        asm = Assembly()
+        asm.add(H.claw_head(shape, mm, mm))
+        fails = DM.printer_ready(DM.measure(asm.to_mesh()))["fails"]
+        assert not fails, (shape, mm, fails)
 
 
 if __name__ == "__main__":
