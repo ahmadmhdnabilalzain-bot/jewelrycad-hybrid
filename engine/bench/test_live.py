@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path[0] = str(Path(__file__).resolve().parents[1])      # not bench/ itself: bench/library would hide render/library
 from bench import live  # noqa: E402
 from jeweller import workshop  # noqa: E402
 

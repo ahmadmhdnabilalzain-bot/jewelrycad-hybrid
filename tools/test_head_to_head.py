@@ -1,0 +1,145 @@
+"""Run: uv run python tools/test_head_to_head.py
+Tests the test: a damaged copy of a file must be caught, the same file twice is a tie, swapping sides changes nothing,
+and "better" is refused below the bar. Synthetic solids only; the two checks that draw pictures need Blender."""
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import trimesh
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'engine')]
+
+import head_to_head as H
+from bench import camera as CAM
+from bench import look
+
+from render import find_blender
+
+tmp = Path(tempfile.mkdtemp())
+
+
+def ring(granules=8) -> trimesh.Trimesh:
+    """A 1.6 mm band round a 17 mm finger (axis Y) with a row of 1.4 mm granules on its head (+Z)."""
+    band = trimesh.creation.torus(major_radius=9.3, minor_radius=0.8, major_sections=96, minor_sections=24)
+    band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
+    parts = [band]
+    for a in np.linspace(-0.55, 0.55, 8)[:granules]:
+        ball = trimesh.creation.icosphere(subdivisions=2, radius=0.7)
+        ball.apply_translation((10.3 * np.sin(a), 0, 10.3 * np.cos(a)))
+        parts.append(ball)
+    return trimesh.boolean.union(parts, engine='manifold')
+
+
+def save(mesh, name) -> Path:
+    mesh.export(tmp / f'{name}.stl')
+    return tmp / f'{name}.stl'
+
+
+cam = CAM.facing((600, 600), 0.04, (300, 300))
+designer = ring()
+alpha = look.silhouette(cam, designer, 600)
+photo = tmp / 'photo.png'
+Image.fromarray(np.dstack([np.full((*alpha.shape, 3), 128, np.uint8), alpha.astype(np.uint8) * 255])).save(photo)
+
+shifted = designer.copy().apply_translation((1.0, 0, 0))
+coarse = designer.simplify_quadric_decimation(face_count=500)
+
+
+def side(mesh, name, stones=None, minutes=20):
+    return H.measure_side(save(mesh, name), photo, cam, stones=stones, minutes=minutes, views=None)
+
+
+D = side(designer, 'designer')
+
+# the same file twice is a tie on every axis
+same = H.compare(D, side(designer.copy(), 'again'), 0)
+assert set(same.values()) <= {'tie', 'unmeasured'}, same
+assert same['outline'] == same['area'] == same['thinnest'] == same['noise'] == same['weight'] == 'tie', same
+
+# damaged copies are caught
+M = side(ring(0), 'missing')
+for name, got, axis in (('shifted', side(shifted, 'shifted'), 'outline'), ('coarse', side(coarse, 'coarse'), 'noise'),
+                        ('missing', M, 'area')):
+    v = H.compare(got, D, 0)
+    assert v[axis] == 'worse', (name, axis, v)
+
+# a dropped stone is caught: two stones listed where the photo has three
+stone = {'shape': 'round', 'size_mm': [1.0], 'position': [0, 0, 11.2]}
+three = [stone | {'position': [x, 0, 11.2]} for x in (-2, 0, 2)]
+two, all3 = side(designer, 'two', three[:2]), side(designer, 'three', three)
+assert H.compare(two, all3, 3)['stones'] == 'worse' and H.compare(all3, two, 3)['stones'] == 'better'
+
+# swapping the sides mirrors every axis
+flip = {'better': 'worse', 'worse': 'better', 'tie': 'tie', 'unmeasured': 'unmeasured'}
+assert H.compare(D, M, 0) == {k: flip[v] for k, v in H.compare(M, D, 0).items()}
+
+# too slow is worse, unrecorded minutes are not measured
+assert H.compare(D | {'minutes': 75}, D, 0)['minutes'] == 'worse'
+assert H.compare(D | {'minutes': None}, D, 0)['minutes'] == 'unmeasured'
+
+
+# ---- reading the answers
+def design(i, closer='ours', better='ours', kind='sculpted', honest=True, readers=3, axes=None):
+    return {'id': f'd{i}', 'kind': kind, 'honest': honest, 'axes': axes or {'outline': 'tie', 'minutes': 'tie'},
+            'answers': [{'closer': closer, 'better': better}] * readers}
+
+
+won = H.tally([design(i) for i in range(10)])
+assert won['verdict'] == 'BETTER', won
+assert won['closer']['ours_share'] == 1.0 and won['closer']['low'] < 1.0 <= won['closer']['high'], won
+
+for bad, word in (([design(i) for i in range(9)], '10'),
+                  ([design(i, honest=i > 0) for i in range(10)], '10'),
+                  ([design(i, kind='stones') for i in range(10)], 'sculpted'),
+                  ([design(i, readers=2) for i in range(10)], 'readers'),
+                  ([design(i, better='designer' if i < 6 else 'ours') for i in range(10)], 'better made'),
+                  ([design(i, axes={'area': 'worse'} if i == 0 else None) for i in range(10)], 'area'),
+                  ([design(i, axes={'detail': 'unmeasured'}) for i in range(10)], 'detail')):
+    t = H.tally(bad)
+    assert t['verdict'] == 'NOT SHOWN' and any(word in r for r in t['reasons']), (word, t['reasons'])
+
+tie = H.tally([design(i, 'tie', 'tie') for i in range(10)])
+assert tie['closer']['ours_share'] == 0.5 and tie['verdict'] == 'BETTER', tie   # "at least as often" (MASTER_BENCH)
+
+# the key: the same letters mean the same thing whichever side each file got
+answer = 'CLOSER: A\nBETTER_MADE: CANNOT TELL\nWHY: crisper'
+assert H.read_answer(answer, {'A': 'ours', 'B': 'designer'}) == {'closer': 'ours', 'better': 'tie'}
+assert H.read_answer(answer, {'A': 'designer', 'B': 'ours'}) == {'closer': 'designer', 'better': 'tie'}
+try:
+    H.read_answer('I like the left one', {'A': 'ours', 'B': 'designer'})
+except ValueError:
+    pass
+else:
+    raise AssertionError('an answer out of form was read')
+
+# ---- guards: a design decoded in analysis/pairs, or a holdout, is never honest; no pictures inside the repository
+assert not H.honest('rg154', True) and not H.honest('H3', True) and H.honest('brand-new', True)
+try:
+    H.outside(ROOT / 'analysis' / 'x')
+except ValueError:
+    pass
+else:
+    raise AssertionError('wrote inside the repository')
+
+# ---- sheets (Blender)
+if find_blender():
+    case = {'id': 'synthetic', 'kind': 'sculpted', 'honest': True, 'photo': str(photo), 'camera': cam.to_dict(),
+            'photo_stones': 0, 'ours': {'stl': str(save(ring(0), 'o')), 'minutes': 20},
+            'designer': {'stl': str(save(designer, 'd'))}}
+    (tmp / 'case.json').write_text(json.dumps(case))
+    H.run(tmp / 'case.json', tmp / 'out0', tmp / 'keys', seed=0, size=300, samples=4)
+    out = tmp / 'out0'
+    text = (out / 'reader.txt').read_text().lower()
+    assert 'ours' not in text and 'designer' not in text, text
+    assert not [p for p in out.iterdir() if 'ours' in p.name or 'designer' in p.name or p.suffix == '.stl']
+    measured = json.loads((tmp / 'keys' / 'synthetic.measure.json').read_text())
+    assert measured['axes']['area'] == 'worse' and measured['axes']['detail'] != 'unmeasured', measured['axes']
+    assert {H.sides(seed)['A'] for seed in range(20)} == {'ours', 'designer'}
+else:
+    print('no Blender: the sheet is not checked')
+
+print('ok')

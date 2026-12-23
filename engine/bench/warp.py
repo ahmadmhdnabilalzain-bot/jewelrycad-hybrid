@@ -16,6 +16,7 @@ from scipy.spatial.distance import cdist
 
 from . import clay as C
 from .camera import Camera
+from .flat_plate import FLOOR_MM
 
 MAX_SLOPE = 0.6              # mm of movement gained per mm: 1 folds the clay, and past this it is stretched over 2.5 times,
                              # too much for the rays of `pick` to stop at its skin
@@ -91,6 +92,52 @@ def move(clay: C.Clay, cam: Camera, marks: dict[str, tuple[object, object]], rea
     names, p, px, held = _read(clay, marks, reach, hold)
     pull = _Pull.through(p, _to_pixels(cam, p, px), held, reach)
     _refuse_fold(pull, names)
+    new = _carry(clay, pull, p, reach)
+    return new, _landed(new, cam, names, p, p + pull(p), px)
+
+
+def deepen(clay: C.Clay, cam: Camera, marks: dict[str, tuple[object, float]], reach: float,
+           hold=()) -> tuple[C.Clay, dict]:
+    """Places pushed or pulled along the line of sight: depth and thickness, which one photo cannot show (read them off
+    a second view, a stated size or the piece's kind). `move` is for across the picture.
+
+    marks: name -> (place on the clay's skin in mm, from `pick`; mm, + towards the lens, - away). reach, hold: as in
+    `move`; one mark alone can move 0.28 of `reach`. Hold places on the far face to thicken or thin a part instead of
+    carrying both faces along.
+
+    The report gives, per mark, `moved_mm` and `thick_mm`: the metal behind the moved skin, along the line of sight. A
+    push that thins a mark below FLOOR_MM is refused. Only the marks are measured: run the casting check on the piece."""
+    if not all(len(m) == 2 and np.ndim(m[1]) == 0 and np.isfinite(m[1]) for m in marks.values()):
+        raise ValueError(f'marks are name -> (place in mm, mm towards the lens), got {marks}')
+    flat = {n: (place, cam.project(np.asarray(place, float))[0]) for n, (place, _) in marks.items()}
+    names, p, px, held = _read(clay, flat, reach, hold)
+    lens, _ = cam.rays(px)
+    away = (p - lens) / np.linalg.norm(p - lens, axis=1)[:, None]           # from the lens into the piece
+    mm = np.array([marks[n][1] for n in names], float)
+    pull = _Pull.through(p, -away * mm[:, None], held, reach)
+    _refuse_fold(pull, names)
+    new = _carry(clay, pull, p, reach)
+    now = p + pull(p)
+    report = {}
+    for name, was, place, way, by in zip(names, p, now, away, mm):
+        before, after = _behind(clay, was, way), _behind(new, place, way)
+        if after < min(before - clay.step, FLOOR_MM):
+            raise ValueError(f'mark {name!r}: the wall would be {after:.2f} mm thick (it is {before:.2f}), under '
+                             f'{FLOOR_MM} mm: move it less, or leave the far face free so that it comes along')
+        report[name] = {'moved_mm': round(float(by), 3), 'thick_mm': round(after, 3)}
+    return new, report
+
+
+def _behind(clay: C.Clay, place: np.ndarray, way: np.ndarray) -> float:
+    """mm of metal from the skin at `place` on along `way`."""
+    t = np.arange(clay.step / 2, float(np.linalg.norm(np.ptp(clay.bounds, axis=0))), clay.step / 2)
+    out = np.nonzero(clay.distance(place + t[:, None] * way) > 0)[0]
+    out = out[t[out] > clay.step]                                           # the skin itself reads about 0
+    return float(t[out[0]]) if len(out) else float(t[-1])
+
+
+def _carry(clay: C.Clay, pull: _Pull, p: np.ndarray, reach: float) -> C.Clay:
+    """The clay after the movement."""
     new = _roomy(clay, pull)
     field = new.field.copy()
     x, y, z = C._window(new, np.stack([p.min(0) - reach, p.max(0) + reach]))
@@ -101,8 +148,7 @@ def move(clay: C.Clay, cam: Camera, marks: dict[str, tuple[object, object]], rea
         part = field[win].reshape(-1)
         part[near] = clay.distance(pull.came_from(q[near], SETTLED * clay.step))
         field[win] = part.reshape(field[win].shape)
-    new = replace(new, field=field)
-    return new, _landed(new, cam, names, p, p + pull(p), px)
+    return replace(new, field=field)
 
 
 def _read(clay: C.Clay, marks: dict, reach: float, hold) -> tuple[list[str], np.ndarray, np.ndarray, np.ndarray]:

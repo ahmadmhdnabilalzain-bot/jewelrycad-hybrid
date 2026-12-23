@@ -34,7 +34,7 @@ yet is "being finalized" for the customer and an urgent alert for us, never a re
 Blender's modelling tools are merged (`bench.blender`, page `agent/skills/blender.md`): good for leaves, curls and cords; heads stay with
 `bench.forms`. That session now builds scrolls and layered leaves on `claude/blender-skills`.
 **The bar (#96): better than a senior designer on MatrixGold.** The fixes alone do not reach it; the way there is
-[MASTER_BENCH.md](analysis/audit_2026-12-23/MASTER_BENCH.md), four sessions on it since 2026-12-23 06:42 UTC, then a pilot on r4 and r5.
+[MASTER_BENCH.md](analysis/audit_2026-12-23/MASTER_BENCH.md), four sessions on it since 2026-12-23 06:42 UTC, then a pilot on `panther` and `scrollband` (#98).
 **Until 04 is merged and every piece signed again, no earlier "castable" is to be trusted or sent to a caster.** Main gap: no path from
 a new photo to a build; every `build.py` was written by hand from one photo, and no piece was finished within the hour.
 

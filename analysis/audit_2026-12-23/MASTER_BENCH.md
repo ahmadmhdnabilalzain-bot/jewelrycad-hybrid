@@ -54,7 +54,7 @@ weight, checking and speed are where we should pass a senior first.
 | B sculpting surface | session "sculpting surface" | a wrong head fitted to a photo, error before and after in mm, castable |
 | C master library | session "master library" | the parts list with gaps, then parts, most wanted first |
 | D head to head | session "head to head" | the test runs on designs we have, and shows where we lose today |
-| E pilot | Opus 5.6 sessions, after A | r4's beast head and collar r5 again, the new way; blind readers compare with the old build |
+| E pilot | Opus 5.6 sessions, after A | the head of `panther` and the carved leaves of `scrollband` again, the new way, from the photo alone (release `gate-meshes`, `<name>.input.png`; never the designer's file); blind readers compare old build, new build and the designer's file. Not the museum panels: the founder calls them unclear (#98). Not r4 and r5: their photos are not here |
 
 The pilot decides. If the new way does not clearly beat the old one there, the plan changes again before more is built on it.
 Running already and part of this: 01 (measured outline), 02 (form fitted to the photo), 03 (pave as in the photo), 06 (thin

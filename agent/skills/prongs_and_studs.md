@@ -40,8 +40,8 @@ flat bands. Test: `python engine/bench/test_hoop_closure.py`.
 3. **Room.** An ear lobe needs 3.6 mm of bare post. The tool refuses a gap that leaves less and says how many degrees are
    missing. A tube under about 2.7 to 3 mm thick has no room for the slot's walls: use a bought hinged hoop or a back post.
 4. **Two castings and two bought parts an earring**: hoop, arm, drawn-wire post, pin. Say in the remarks: solder the post
-   into the arm, rivet the pin, break the sharp edges, fit the snap by hand and do not polish the slot's neck (it is only
-   0.1 mm under the wire, and polishing takes as much).
+   into the arm, rivet the pin, break the sharp edges, fit the snap by hand and do not polish the slot's neck (it is
+   0.3 mm under the wire, joints.base.MIN_ENGAGE, and finishing can take 0.2 of it).
 5. **Bought instead.** A bought hinged hoop brings its own tested snap; no row of `findings.csv` gives a snap alone to
    solder into a sculpted tube. Rows: `earring_findings.csv` `hoop_hinged_stuller`, `hoop_hinged_tube_stuller`,
    `huggie_stuller_20120`; they do not say whether the diameter is inside or outside.

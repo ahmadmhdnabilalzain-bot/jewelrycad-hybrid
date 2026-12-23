@@ -7,6 +7,7 @@ import json
 import shutil
 import sys
 import tempfile
+from dataclasses import make_dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -326,6 +327,32 @@ def test_a_real_delivery(tmp):
     assert any('the record says' in p for p in got['p02']['problems']), got['p02']
     assert any('no lightweight version and no reason' in p for p in got['p02']['problems']), got['p02']
     assert any('not the build' in p for p in got['p03']['problems']), got['p03']
+
+
+def test_a_heavy_piece_with_one_weight_is_not_done(tmp):
+    """TD-03: above 5 g the second STL is required; the reason typed for none does not count."""
+    delivery, work = tmp / 'delivery', tmp / 'work'
+    (delivery / 'standard').mkdir(parents=True)
+    work.mkdir()
+    (delivery / 'standard' / 'a.stl').write_text('')
+    (delivery / 'versions.json').write_text(json.dumps({'standard': {'grams': 53.4}, 'lightweight_reason': 'no time'}))
+    (work / 'guard.json').write_text('[]')
+    piece = make_dataclass('P', ['photo_stones', 'order', 'metal'])([], None, None)
+    stand_ins = {(C.proof_score_piece, 'load'): lambda w: piece, (C, 'held_to_order'): lambda p, o: None,
+                 (C, 'replace'): lambda p, **k: p, (C.final_check, 'read_stl'): lambda p: 'metal',
+                 (C, 'lighter_exists'): lambda *a: False, (C.judging, 'pack'): lambda *a, **k: 'card'}
+    kept = {(where, name): getattr(where, name) for where, name in [*stand_ins, (C, 'check_version')]}
+    try:
+        for (where, name), stand_in in stand_ins.items():
+            setattr(where, name, stand_in)
+        for grams, done in ((53.4, False), (4.9, True)):
+            C.check_version = lambda *a, grams=grams, **k: {'castable': True, 'grams': grams, 'printers': ['x'],
+                                                            'casters': ['y'], 'failing': []}
+            got = C.check({'delivery': str(delivery), 'work': str(work), 'out': str(tmp), 'order': {}, 'photo': 'p'})
+            assert any('two weights' in p for p in got['problems']) is not done, (grams, got['problems'])
+    finally:
+        for (where, name), real in kept.items():
+            setattr(where, name, real)
 
 
 if __name__ == '__main__':
