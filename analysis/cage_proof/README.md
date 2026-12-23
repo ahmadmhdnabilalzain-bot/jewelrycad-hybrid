@@ -1,49 +1,36 @@
 # Cage proof: the kada's beast head (Met 446732, public domain)
 
 ```
-python analysis/cage_proof/head.py out/     # cage from a plain start to fitted, table of mm, start.stl and head.stl
-cd engine && python -m bench.quick_check ../analysis/cage_proof/bangle/build.py photo.png
-python analysis/cage_proof/sign.py out/     # the bangle with this head, full sign-off; writes sign_off.json
+python analysis/cage_proof/head.py out/     # from the root: cage to fitted, table of mm, start.stl and head.stl (~1 min)
 ```
 
-Pictures: `fit.jpg` (photo, start cage, fitted cage, head alone), `sheet.jpg` (photo, old build, bangle with the cage head).
-`bangle/build.py` is the old build with only its base head form swapped for the fitted cage; the chasing is the old one.
+Pictures: `heads.jpg` (photo, old finished head, new cage head, in clay and in gold), `features.jpg` (each face feature
+alone on a plain head).
 
-## Numbers
+## What the head is now
 
-Fit, mm rms / max, before → after (7 s):
+Eight rings, no mirror (the two sides carry different things), the museum's 10 mm held, features cut in (eye, long lobe,
+groove, mouth, rosette, nostril, brow ridge, two locks), and the eye, lobe and mouth lines of view 2 driving theirs.
+Converged within 0.5 mm rms, one closed solid, passes the 0.5 mm wall check, 11 s to fit.
 
-| part | before | after |
+| part | before | after (mm rms / max) |
 |---|---|---|
-| neck | 0.49 / 0.71 | 0.06 / 0.08 |
-| collar | 0.57 / 1.13 | 0.10 / 0.24 |
-| ruff | 0.68 / 1.19 | 0.10 / 0.19 |
-| cheek | 0.80 / 1.28 | 0.07 / 0.17 |
-| brow | 0.88 / 1.26 | 0.08 / 0.17 |
-| eyes | 0.60 / 1.07 | 0.14 / 0.33 |
-| muzzle | 0.66 / 1.04 | 0.10 / 0.31 |
-| nose | 0.90 / 1.56 | 0.18 / 0.48 |
-| ridge | 0.57 / 0.78 | 0.07 / 0.16 |
-| lower lobe line | 1.02 / 1.29 | 0.06 / 0.21 |
+| rings (neck to nose) | 0.12-1.13 / 0.20-1.58 | 0.17-0.34 / 0.24-0.75 |
+| eye line | 0.69 / 1.06 | 0.30 / 0.59 |
+| lobe line | 1.16 / 2.17 | 0.32 / 0.72 |
+| mouth line | 0.44 / 1.41 | 0.28 / 1.04 |
 
-Bangle build 127 s; full sign-off 326 s including the build: castable, nothing failing, 53.0 g 18k (old build 53.4 g).
+## Judged by eye: still far behind the old finished head
 
-**What these numbers are:** distance to lines traced by eye on 10 px/mm crops (good to about 0.3 mm), through cameras
-registered to the old build's renders. They cover the outline and one inner line. They say nothing about depth or relief.
+- The features are pads and slits where the photo has flowing, raised forms. The long lobe is a flat plate, the eye hardly
+  shows, view 1's sweeping locks are mostly missing, and there are no curls, discs or punched dots.
+- A cage of 16 around has faces about 2 to 3 mm wide: it cannot follow lines that run diagonally across its columns.
+- The fit was stopped by the fold limit at eight parts.
+- **The bangle does not build with this head.** The old chasing is traced against the old form and misses the new one.
+  An earlier outline-only head did build and sign off (commit 91a23d2a: castable, 53.0 g); this one has no sign-off.
 
-## Judged by eye: not better than the old build
+## What the numbers rest on
 
-- **The bare cage head is a smooth lump, not a beast.** No mouth, no brow, no ear, no muzzle shape. It lands on the outline
-  and nothing else. Flat facets and a notch on the upper edge are left from the fit.
-- **In the bangle it reads like the old build only because the old chasing is on it.** The collar ribs are weaker, the
-  muzzle end is squarer, and small tabs show beside the hinge.
-- **Too wide:** 13.25 mm against the museum's 10. View 2 is oblique and its outline pulls the width out; `fit` has no way
-  to hold a known size.
-- **No eye loop:** with this start an inset eye folded the cage during the fit at every depth tried (0.45, 0.3, 0.2), so it was
-  taken out. Other muzzle and nose ring sizes folded or were refused as too thin at the nose: the start needs care.
-- **The start is sized off the photo.** A start at half the height gave a smaller error on paper and a crumpled head.
-
-## Next
-
-Trace the inner forms (mouth, brow, lobes) onto their own loops; hold a known width; make the fit keep loops from
-crossing instead of only refusing the fold.
+Lines traced by eye on 10 px/mm crops (about 0.3 mm). Cameras registered to the old build's renders; **view 2's scale was
+then raised 10 %** so that the museum's 10 mm reads as the photo shows it, a correction from a known size, not a measure.
+The limit was raised from 0.3 to 0.5 mm for this head. Nothing here says anything about depth or relief.
