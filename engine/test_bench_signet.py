@@ -33,6 +33,26 @@ def test_initials_are_cut_into_the_table_and_read_back():
     assert words.problems(cut, (said,), 'AZ') == [], words.problems(cut, (said,), 'AZ')
 
 
+def test_seal_text_is_mirrored_only_when_the_order_asks():
+    metal, table = signet.ring(ID, TABLE)
+    said, plain = words.Words('AZ', 'engraved', 5.0, table, mirror=True), words.Words('AZ', 'engraved', 5.0, table)
+    cut = words.lay(metal, said)
+    assert words.problems(cut, (said,), 'AZ', seal=True) == [], words.problems(cut, (said,), 'AZ', seal=True)
+    assert 'mirrored' in words.problems(cut, (said,), 'AZ')[0]                       # the order did not ask
+    assert 'read back' in words.problems(cut, (plain,), 'AZ')[0]                     # it is not the plain word
+    assert 'not mirrored' in words.problems(words.lay(metal, plain), (plain,), 'AZ', seal=True)[0]
+    assert words.remarks((said,)) == ['"AZ" reads mirrored, for wax'] and words.remarks((plain,)) == []
+
+
+def test_a_wrong_letter_is_refused():
+    metal, table = signet.ring(ID, TABLE)
+    built = words.Words('AZ', 'engraved', 5.0, table)
+    cut = words.lay(metal, built)
+    assert 'the order asks for "AK"' in words.problems(cut, (built,), 'AK')[0]       # declared what was built
+    claimed = words.Words('AK', 'engraved', 5.0, table)                             # declared what was ordered
+    assert 'does not read back' in words.problems(cut, (claimed,), 'AK')[0]
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
