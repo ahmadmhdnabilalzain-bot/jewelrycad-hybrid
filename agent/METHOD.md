@@ -51,7 +51,9 @@ for each what it is made of, its relief against its width, and what it lies over
 (as the agent: the `brief` tool). It quotes, with file and line, the standards of this kind of piece, the rule, skill page
 and tool of each element, the finished pieces most like it and what went wrong there, and lists what the repository does
 not know. Read it before any geometry; a gap is yours to decide on the safe side and to write in the notes. `Piece.built`
-repeats the elements you made: the checker refuses a piece that is not what its reading says.
+repeats the elements you made: the checker refuses a piece that is not what its reading says. `Piece.element_metal` carries
+(name, closed mesh) for each copy of each element, its own metal or what an engraving or a hammered skin cut away; an
+element whose solid is not in the finished file is refused by name ([`engine/bench/in_solid.py`](../engine/bench/in_solid.py)).
 
 ## 2. Find the camera
 

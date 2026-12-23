@@ -47,6 +47,9 @@ class Piece:
     # what was made of the reading, (element name, or its words when outside the vocabulary, count): the checker holds it
     # against reading.yaml
     built: tuple = ()
+    # (name or words as in `built`, closed mesh): each element's own metal, or what a cut removed; bench.in_solid holds
+    # the finished file to the reading with it
+    element_metal: tuple = ()
     # the words set into the metal (bench.words.Words): the checker reads each back from the finished file
     words: tuple = ()
 
@@ -117,4 +120,5 @@ def as_photographed(piece: Piece) -> Piece:
         return tuple((n, m.copy().apply_transform(owner(m.vertices))) for n, m in named)
     return replace(piece, poses=(), stones=[stone(s) for s in piece.stones],
                    metal=trimesh.util.concatenate([c.copy().apply_transform(p) for c, p in zip(castings, poses)]),
-                   findings=moved(piece.findings), fills=moved(piece.fills), plated=moved(piece.plated))
+                   findings=moved(piece.findings), fills=moved(piece.fills), plated=moved(piece.plated),
+                   element_metal=moved(piece.element_metal))
