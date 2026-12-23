@@ -225,6 +225,28 @@ def test_a_tool_that_needs_what_the_walls_hide_points_to_the_agents_own():
                 raise AssertionError(f'{script} ran: {said}')
 
 
+def test_the_command_line_hides_a_finished_design_from_its_own_job():
+    from jeweller import __main__ as cli
+    real, seen = cli.Job, []
+
+    def made(folder, order, model, limits, hide=()):
+        shop = workshop.Workshop(Path(folder) / 'bench', hide=hide, sandbox=WALLS)
+        try:
+            shop.use('read', {'path': 'agent/pieces/rg230/build.py'})
+        except workshop.ToolError:
+            seen.append('refused')
+        return type('J', (), {'run': lambda self: {'status': 'delivered'}})()
+    cli.Job = made
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            a_photo(Path(d) / 'p.png')
+            assert cli.main(['--photo', str(Path(d) / 'p.png'), '--out', str(Path(d) / 'j'), '--kind', 'ring',
+                             '--diameter', '17.35', '--hide', 'rg230']) == 0
+        assert seen == ['refused'], 'the finished build.py of the design could be read'
+    finally:
+        cli.Job = real
+
+
 def test_broken_and_cut_tool_calls_never_run():
     with tempfile.TemporaryDirectory() as d:
         cut = call('write', path='a.txt', text='half of')
