@@ -238,6 +238,23 @@ piece_types:
     photo_cues: ["no shank, bail or post; an ornament seen from the front"]
     sources: [repo.pieces]
 
+  # ------------------------------------------------------------- cufflinks, tie bars, anklets
+  cufflinks.swivel:
+    name: Cufflinks
+    definition: "A pair of faces, each on a post with a back that passes both buttonholes and turns across them."
+    photo_cues: ["a face with a short post and a small swivel or whale-tail bar behind it; often a pair"]
+    sources: [gentlemansgazette.cufflinks]
+  tie_bar.clip:
+    name: Tie bar / tie clip
+    definition: "A narrow bar worn across the tie, holding it to the shirt by a sprung clip or slide behind."
+    photo_cues: ["a long narrow face with a clip arm behind it"]
+    sources: [menswearhouse.tie_bar]
+  anklet.chain:
+    name: Anklet
+    definition: "A chain or line bracelet worn round the ankle, longer than a wrist bracelet and with a sturdy clasp."
+    photo_cues: ["a chain worn on the ankle, often with small charms"]
+    sources: [gk]
+
   # ------------------------------------------------------------- earrings
   earring.stud:
     name: Stud

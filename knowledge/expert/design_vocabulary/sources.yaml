@@ -179,3 +179,27 @@ sources:
   ufes.golden_ratio: {title: "UFES thesis (Dias 2019): golden ratio preference in jewelry", url: "https://gemologia.ufes.br/sites/gemologia.ufes.br/files/field/anexo/tcc_2019-1_gabriela_rossi_dias.pdf", tier: A, access: snippet}
   nivara.resizing: {title: "Nivara: Diamond ring resizing", url: "https://nivara.diamonds/blogs/jewellery-care-guide/diamond-ring-resizing-how-it-works-what-it-costs-and-when-not-to-do-it", tier: C, access: snippet}
   skyjems.iso8653: {title: "Skyjems encyclopedia: ISO 8653 ring sizes", url: "https://skyjems.ca/pages/encyclopedia-iso-8653", tier: C, access: snippet}
+
+  # ---------------- design_craft.yaml (2026-12-23, read as web-search extracts) ----------------
+  brite.design_principles: {title: "Brite: Jewelry design, principles and history", url: "https://brite.co/education/jewelry-design-principles-and-history/", tier: C, access: snippet}
+  gia.negative_space: {title: "GIA publication FA06A7 (negative space)", url: "https://www.gia.edu/dam/migrated-assets/_assets/a2bdd0467b0c3fbb-FA06A7.pdf", tier: A, access: snippet}
+  ganoksin.wax_carving: {title: "Ganoksin: Carving a wax model", url: "https://www.ganoksin.com/article/carving-wax-model/", tier: A, access: snippet}
+  posemy.face: {title: "Posemy.art: Face proportions guide", url: "https://posemy.art/blog/face-proportions-guide/", tier: C, access: snippet}
+  drawinglab.face: {title: "University of Evansville drawing lab: The face", url: "https://drawinglab.evansville.edu/face.html", tier: B, access: snippet}
+  wikipedia.covert_feather: {title: "Wikipedia: Covert feather", url: "https://en.wikipedia.org/wiki/Covert_feather", tier: B, access: snippet}
+  fws.feather_glossary: {title: "US Fish and Wildlife Service: Feather Atlas glossary", url: "https://www.fws.gov/lab/featheratlas/glossary.html", tier: A, access: snippet}
+  kalimah.non_connectors: {title: "Kalimah Center: Arabic non-connecting letters", url: "https://kalimah-center.com/non-connecting-letters/", tier: C, access: snippet}
+  bentleyskinner.seal: {title: "Bentley and Skinner: seal and surface engraving on signet rings", url: "https://www.bentley-skinner.co.uk/?p=47444", tier: C, access: snippet}
+  cartier.panthere: {title: "Cartier: Panthere product pages", url: "https://www.cartier.com/en-sa/jewellery/necklaces/panthere-de-cartier-necklace-paved-H7000525.html", tier: A, access: snippet}
+  met.south_asia: {title: "Met Museum: Three jewels from South Asia", url: "https://www.metmuseum.org/fr/perspectives/three-jewels-from-south-asia", tier: A, access: snippet}
+  alromaizan.gulf_gold: {title: "Al Romaizan: Gulf gold motifs", url: "https://www.alromaizan.com/blog/the-hidden-symbolism-in-gulf-gold-motifs-what-your-jewelry-secretly-communicates", tier: C, access: snippet}
+  robinsons.earring_weight: {title: "Robinson's Jewelers: average earring weight", url: "https://robinsonsjewelers.com/blogs/news/what-is-the-average-weight-of-earrings", tier: C, access: snippet}
+  wirejewelry.toggle: {title: "Wire Jewelry: Designing a toggle clasp that works", url: "https://www.wirejewelry.com/jewelry_making_tips_techniques/Designing-a-Toggle-Clasp-That-Works_527.html", tier: C, access: snippet}
+  gentlemansgazette.cufflinks: {title: "Gentleman's Gazette: Cufflinks, the definitive guide", url: "https://www.gentlemansgazette.com/cufflinks-definitive-guide/", tier: B, access: snippet}
+  menswearhouse.tie_bar: {title: "Men's Wearhouse: how to wear a tie bar", url: "https://www.menswearhouse.com/blog/guidelines/how-to-wear-a-tie-bar/", tier: C, access: snippet}
+  tieroom.tie_bar: {title: "Tie Room: where does my tie bar go", url: "https://blog.tieroom.co.uk/where-does-my-tie-bar-go/", tier: C, access: snippet}
+  ganoksin.filigree_lansford: {title: "Ganoksin: Victoria Lansford on the art of filigree", url: "https://www.ganoksin.com/article/victoria-lansford-art-filigree/", tier: A, access: snippet}
+  ganoksin.platinum_filigree: {title: "Ganoksin: Platinum wire filigree", url: "https://frontend.ganoksin.com/article/platinum-wire-filigree", tier: A, access: snippet}
+  ganoksin.polishing_reach: {title: "Ganoksin: Polishing hard to reach areas", url: "https://www.ganoksin.com/article/polishing-hard-reach-areas/", tier: A, access: snippet}
+  romanoff.metal_weight: {title: "Romanoff: how to determine the correct metal weight", url: "https://romanoff.com/help-info/how-to/casting/wax-weight-metal-weight.html", tier: B, access: snippet}
+  gemsociety.wax_ratio: {title: "International Gem Society: metal and wax formulas", url: "https://www.gemsociety.org/article/metal-wax-formulas/", tier: B, access: snippet}

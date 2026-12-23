@@ -18,6 +18,7 @@ prong_head:
   seat_notch_in_stl: {value: none, rules: [PR-022, PR-002],
                       note: "the setter cuts a 40-50% bearing (GIA); the STL carries no notch"}
   prong_diameter:
+    what: "Claw / prong thickness (wire diameter) for a round or fancy stone, by stone width, 18k"
     rules: [CD-033, PR-069, PR-071, PR-072]
     designer: "CONVENTIONS §3 claw/prong row; GROUP_nonring prong row"
     table:  # stone width -> prong diameter (stone_max: up to and including; stone_below: not including)

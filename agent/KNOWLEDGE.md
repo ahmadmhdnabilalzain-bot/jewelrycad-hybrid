@@ -39,6 +39,7 @@ a jeweller on the safe side, and write the decision in the notes. An invented so
 | Casting: feeders, flask, resin, shrinkage, defects | `knowledge/expert/metals_casting/` |
 | Sizes and bought parts: rings, wrists, chains, posts, clasps | `knowledge/expert/sizing_findings/` |
 | Names, styles, techniques, proportions | `knowledge/expert/design_vocabulary/` |
+| Composition, carving order and anatomy, lettering, hidden sides, weight, finish | `knowledge/expert/design_vocabulary/design_craft.yaml` |
 | Build recipes per kind of piece, step by step | `knowledge/expert/cad_workflow/` |
 | What designers really do, measured on their files | `analysis/CONVENTIONS.md`, `analysis/pairs/GROUP_*.md` |
 | How the agent works, techniques, mistakes made | `agent/METHOD.md`, `agent/skills/`, `agent/pieces/*/NOTES.md` |

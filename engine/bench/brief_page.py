@@ -21,7 +21,7 @@ from .refs import Line, follow, rank
 LIMIT = 30_000                              # characters of a whole brief
 LONGEST = 400                               # characters of one quoted line
 WRONG, THIS, GENERAL = 1, 2, 3              # why a line is there: it stops a piece; its own elements need it; advice
-BUDGETS = {'kind': 6000, 'elements': 10000, 'conditional': 3500, 'sizes': 1200, 'photo': 2500, 'similar': 1500,
+BUDGETS = {'design': 1500, 'kind': 6000, 'elements': 10000, 'conditional': 3500, 'sizes': 1200, 'photo': 2500, 'similar': 1500,
            'wrong': 3000}                   # characters of quoted lines a section keeps before others have to give way
 
 

@@ -1,0 +1,234 @@
+# What a designer knows that no measurement holds: how a piece is composed, carved, lettered, worn and finished, and how
+# the hidden side of a photo is completed. One subject per top-level key. `sources` are ids of sources.yaml; `gk` is a
+# TRADE OPINION with no page behind it (an entry that rests only on it says so in `basis`): a starting point, which the photo, the designers' files and every check overrule.
+# No CAD floor lives here (gold_production, bench_setting and metals_casting own those).
+
+# ---- composition -------------------------------------------------------------------------------------------------------
+visual_hierarchy_and_focal_point:
+  text: "Give the piece ONE focal point (centre stone, head, motif) made stronger by size, height, colour or contrast. Secondary elements lead the eye to it and stay smaller and lower; a third rank is texture and grain. If two things compete, shrink or lower one. Gauges show the same ranking (frame thicker than infill)."
+  sources: [brite.design_principles, gk]
+balance_symmetry_asymmetry:
+  text: "Balance is how visual weight is spread: symmetrical (bridal, Art Deco), radial (cluster, rosette, halo) or asymmetrical (Art Nouveau, organic, bypass). An asymmetric piece still balances: a large dark or solid mass on one side is answered by a longer, lighter or busier run on the other, and the real centre of weight stays under the bail or post."
+  sources: [brite.design_principles, gk]
+rhythm_and_graduation:
+  text: "Rhythm is a unit repeated: equal spacing, or large and small alternating. Graduation is smooth, largest at the centre or front, the same steps on both sides, no sudden jump between neighbours. On a ring or bangle choose a whole number of repeats for the circumference, adjust the pitch slightly to fit, and put any odd unit or seam at the back or under the clasp."
+  sources: [brite.design_principles, gk]
+proportion_ratios_odd_numbers:
+  text: "Proportion is each part against its neighbour and the whole. Odd groups (3, 5, 7) read as a composition with a middle; ratios near 1:1.6 are often found pleasing (golden ratio). A guide, never a reason to change what the photo shows."
+  sources: [brite.design_principles, gk]
+negative_space_in_design:
+  text: "Negative space (openings, gaps, plain ground) lets a motif read, makes the piece lighter to the eye and on the scale, and frames the focal point. Keep openings crisp and of related sizes; a gap too narrow to see through reads as dirt, not as space."
+  sources: [gia.negative_space, gk]
+light_on_metal:
+  text: "Metal is read by its reflections. Curved polished surfaces give a moving highlight, crisp ridges and chamfers draw bright lines, deep parts stay dark and give contrast, matte or textured ground makes polished high points stand out. A flat wide polished face mirrors the room and reads blank or dirty: crown it slightly or texture it."
+  basis: trade opinion, no source
+  sources: [gk]
+what_makes_a_piece_look_cheap:
+  text: "Cheap-looking: thin stamped-looking sheet with no thickness at edges; mushy, soft detail and rounded-over ridges; motifs crowded with no focal point; stones uneven in size, gap or height, with much bare metal; heavy blobby claws or claws too thin to read; visible seams and steps where parts meet; unfinished or blank back; symmetry that is nearly but not quite right."
+  basis: trade opinion, no source
+  sources: [gk]
+
+# ---- sculpture: the order of carving and the anatomy -------------------------------------------------------------------
+order_of_carving_any_sculpted_form:
+  text: "Order: 1 centre line, side and top profiles; 2 block the big masses (no features); 3 planes and proportions, check symmetry while the centre line is still there; 4 features as sockets and ridges; 5 eyes, nose, mouth; 6 undercuts and separation between parts; 7 texture (fur, feathers, scales) last; 8 polish and re-cut the lines polishing softened."
+  sources: [ganoksin.wax_carving, gk]
+animal_head_anatomy_and_order:
+  text: "Head = skull ball + muzzle block + lower jaw; neck enters behind and below. Fix the axis and the eye line first, then eye sockets under a brow ridge, cheek bone and jaw, then eyes, nose, mouth, ears, fur last. Big cat: broad short muzzle, round skull, small round ears, eyes forward, whisker pads swell. Horse: long wedge skull, large round jaw, eyes high on the sides, flared nostrils, upright ears, mane in locks. Snake: flat triangular head, eyes on the sides, scales overlapping tailward and smaller toward nose and tail. Ram: horns as tapering spirals with cross ridges."
+  basis: trade opinion, no source
+  sources: [gk]
+human_face_proportions:
+  text: "Head front view: eye line half way between crown of skull and chin; face in thirds (hairline to brow, brow to base of nose, nose to chin); space between the eyes = one eye width; mouth about one third of the way from nose to chin; ears from brow to base of nose. A starting canon; follow the photo where it differs."
+  sources: [posemy.face, drawinglab.face]
+relief_depth_for_faces_and_figures:
+  text: "In small relief the forms read by overlapping steps and shadow, not by true depth: separate planes by about 0.3 to 0.5 mm, cut deeper under brow, lids, nostrils, lips and chin, and give the nearest form the greatest height. Low (bas) relief stays shallow with no undercut; high relief stands more than half its depth with undercuts; repousse is raised from behind in sheet and keeps an even wall."
+  basis: trade opinion, no source
+  sources: [gk]
+bird_wing_feather_groups:
+  text: "A wing from the leading edge back: marginal coverts, then lesser, median and greater coverts in rows like roof tiles, each row overlapping the bases of the next; then the flight feathers: tertials by the body, secondaries (rounded or square ends) on the forearm, primaries (usually pointed, longest, about 9 to 10) on the hand. Carve from the long bottom layer up; give each long feather a midrib."
+  sources: [wikipedia.covert_feather, fws.feather_glossary]
+flower_carving_order:
+  text: "Centre first (stamens, stone or boss), then petal ranks from the inside out, outer ranks lower and larger, each petal cupped with a turned edge, neighbours overlapping the same way round, small differences of angle so it looks alive. Keep petal edges crisp but no thinner than the casting floor."
+  basis: trade opinion, no source
+  sources: [gk]
+leaf_sculpting:
+  text: "A living leaf: midrib ridge or groove, side veins running toward the tip, blade cupped and slightly twisted, one edge turned, root thick and tip thin but rounded."
+  basis: trade opinion, no source
+  sources: [gk]
+drapery_fold_carving:
+  text: "Folds start at tension points (shoulder, knee, clasp, gathering) and fan out from them; vary their width and depth; deep narrow valleys between soft broad ridges; the body under the cloth still shows where cloth lies on it. Block the large folds first, then the small ones."
+  basis: trade opinion, no source
+  sources: [gk]
+fur_mane_scale_texture:
+  text: "Fur and mane: locks that flow along the body, grouped, each lock cut with a few grooves about 0.2 to 0.4 mm wide and deep that taper out; never even noise. Scales: overlapping forms with a middle ridge, graded in size. Texture shallower than about 0.2 mm is lost in casting and polishing."
+  basis: trade opinion, no source
+  sources: [gk]
+thin_sculpted_parts:
+  text: "Ears, tails, antennae, horns, tongues, leaf tips: make them at least about 0.8 mm thick, round the tips, and tie a long one to the body at a second point. The casting checks decide, not this figure."
+  basis: trade opinion, no source
+  sources: [gk]
+butterfly_and_insect_composition:
+  text: "Butterfly: forewings larger and pointed outward-up, hindwings rounder below, mirrored; veins as metal ribs making cells for stones or enamel; a segmented body with head; antennae thick enough to cast, often ending in beads."
+  basis: trade opinion, no source
+  sources: [gk]
+
+# ---- lettering ---------------------------------------------------------------------------------------------------------
+arabic_lettering_rules:
+  text: "Arabic reads right to left and is joined: each letter takes an initial, medial, final or isolated form. Never set it as separate letters or left to right. Let a shaping font set it, then have the word proofread. Dots and hamza must be attached (bridge, frame bar or merge with a stroke) in a cut-out piece."
+  sources: [kalimah.non_connectors, gk]
+arabic_letters_that_do_not_connect:
+  text: "Six Arabic letters never join to the letter after them: alif, dal, dhal, ra, zay (zain), waw. A word breaks after each, so a cut-out name needs a bridge, an overlap or a frame there to stay one piece."
+  sources: [kalimah.non_connectors]
+arabic_scripts_for_jewelry:
+  text: "Diwani and Thuluth: flowing, overlapping, ornate, good for pendants and interlaced compositions. Kufic: square and geometric, good for bands, signets and pierced plates. Naskh and Ruqah: plain and legible, good for small names."
+  basis: trade opinion, no source
+  sources: [gk]
+name_pendant_strokes:
+  text: "A strong name piece: a script whose letters overlap or share a baseline, thick downstrokes, no hairlines, every dot and accent bridged, two loops at the ends placed so the word hangs level (nearly always a bit above and inward of the ends)."
+  basis: trade opinion, no source
+  sources: [gk]
+monogram_composition:
+  text: "Monogram: two or three initials interlaced or nested into one shape; with three, the family initial often larger in the middle. Strokes cross over and under in a consistent order, the outline fits the field (oval, shield, circle), and it is composed, not typed."
+  basis: trade opinion, no source
+  sources: [gk]
+seal_and_signet_intaglio:
+  text: "A seal meant to print in wax is cut mirrored (reversed) and deep, with sloping walls that release the wax; check it as a negative (the impression must read). Surface crests not meant to seal are traditionally not reversed. A working depth of about 0.5 to 1 mm is a trade opinion; follow the photo and keep the table thick enough under the cut."
+  sources: [bentleyskinner.seal, gk]
+
+# ---- houses and periods beyond techniques.yaml and brand_markers.yaml ----------------------------------------------------
+cartier_panthere_construction:
+  text: "Cartier Panthere: a sculpted naturalistic cat, often articulated or wrapping the finger or wrist; pave diamonds (white gold) or plain gold skin with onyx or black lacquer spots, emerald (some tsavorite) eyes, onyx or lacquer nose. Carve the anatomy first; spots are inset stones laid with the pave."
+  sources: [cartier.panthere]
+kundan_and_meenakari:
+  text: "Indian kundan: stones (often flat uncut polki) held by burnished bands of very soft 24k foil in a gold frame, no claws. Meenakari: coloured enamel in engraved or champleve cells, classically on the back, so the reverse is as designed as the front (floral, often red and green on white)."
+  sources: [met.south_asia, gk]
+indian_jhumka:
+  text: "Jhumka: a stud top, a hinged or ringed bell or dome below it (often open underneath, decorated with grain, filigree or stones), and a fringe of small beads or drops on the rim; the dome swings."
+  basis: trade opinion, no source
+  sources: [gk]
+turkish_ottoman_work:
+  text: "Turkish work: Trabzon hasir, gold or silver wire woven into flexible bracelets and sets; filigree (telkari, Mardin); tulip and crescent motifs; cabochons in raised collets; granulation."
+  basis: trade opinion, no source
+  sources: [gk]
+gulf_khaleeji_gold:
+  text: "Gulf (Khaleeji) gold: 21k and 22k bright yellow (18k for stone-set pieces); coins (satami coin necklaces), crescents, openwork and floral or geometric patterns, many hanging drops and balls, large layered collars, bibs, belts and wide bangles, worn as full sets for weddings."
+  sources: [alromaizan.gulf_gold, gk]
+
+# ---- wearing, weight and hidden sides ----------------------------------------------------------------------------------
+earring_pair_and_drop:
+  text: "A pair is mirrored (left and right), never two copies, when the motif has a direction. A drop swings: join its parts by rings or hidden loops, heaviest part lowest. Post above the centre of weight, about the upper third, or it tips forward. Heavy earrings: omega or screw back, large back discs."
+  basis: trade opinion, no source
+  sources: [gk]
+earring_weight_comfort:
+  text: "Comfort per earring: about 1 to 4 g for all-day wear, up to about 6 to 7 g is often quoted as the limit; a front-heavy shape feels heavier than it is."
+  sources: [robinsons.earring_weight]
+pendant_and_bangle_weight:
+  text: "Everyday pendant on a fine chain: under about 10 g. Gold bangle: about 15 to 40 g; Gulf bridal pieces go far heavier. Lighten with hollow backs and pierced galleries before losing the face."
+  basis: trade opinion, no source
+  sources: [gk]
+ring_that_does_not_spin:
+  text: "A ring spins when the head is heavy against a thin shank or the size is loose. Keep the head low and light (hollow it), widen or thicken the lower shank to counterweight, or flatten the bottom (Euro shank); inside the shank, sizing beads."
+  basis: trade opinion, no source
+  sources: [gk]
+comfort_between_fingers:
+  text: "A head or shank that sticks far sideways presses the neighbouring fingers: past about 8 mm of width, taper the shank toward the palm, and round every edge that meets skin."
+  basis: trade opinion, no source
+  sources: [gk]
+necklace_drape:
+  text: "A necklace drapes when it is many short links that turn in the plane of the neck and also twist a little, graduated with the widest at the front centre, weight at the front, a light adjustable back chain, and no rigid run longer than the neck curve allows."
+  basis: trade opinion, no source
+  sources: [gk]
+locket_construction:
+  text: "Locket: two shallow dished halves, a knuckle hinge (3 knuckles) on one side, a snap or lip catch opposite, an inner bezel lip to hold the picture, a bail on the top of the back half. Build it with `engine/cad/locket.py`, never as one solid."
+  basis: trade opinion, no source
+  sources: [gk]
+name_necklace_construction:
+  text: "Name necklace: the word as one cast piece, letters overlapping where they touch, a loop at each end high on the first and last letter, chain joined to both; check it hangs level."
+  basis: trade opinion, no source
+  sources: [gk]
+bail_and_jump_ring_for_pendant:
+  text: "A pendant hangs from a bail whose inner opening passes the chain AND its end (about 3 to 5 mm on a fine chain), on the vertical through the centre of weight, turned so the face looks forward. A jump ring about 4 to 6 mm across in 0.8 to 1 mm wire, soldered closed, turns the hang a quarter."
+  basis: trade opinion, no source
+  sources: [gk]
+toggle_clasp_proportion:
+  text: "Toggle: a bar through a ring. The bar must be clearly longer than the ring's inner opening or it slips back through; bought sets run about 1.5 to 1.7 times the ring's outer diameter. Leave a few small links next to the bar so it can turn and pass."
+  sources: [wirejewelry.toggle]
+magnetic_clasp_limit:
+  text: "Magnetic clasp: only for light pieces that may be lost without harm, or with a safety chain; magnets are bought, set in caps, never cast, and lose strength with casting or soldering heat."
+  basis: trade opinion, no source
+  sources: [gk]
+cufflink_construction:
+  text: "Cufflink: a face, a post, and a back that passes through the buttonholes then turns (swivel or whale back T-bar) or a fixed chain link. Face about 15 to 20 mm (listings run 10 to 25); the post about 10 mm long for a double cuff; the back bar about 15 to 20 mm by 4 to 5 mm; make a pair, mirrored when directional. The swivel is a bought, riveted finding."
+  sources: [gentlemansgazette.cufflinks, gk]
+tie_bar_construction:
+  text: "Tie bar or tie clip: 35 to 55 mm long, never wider than the tie, about three quarters of its width; a face bar with a spring-hinged clip or slide behind it gripping tie and shirt placket. The spring and hinge are bought or sprung wire, not cast."
+  sources: [menswearhouse.tie_bar, tieroom.tie_bar, gk]
+tikka_and_head_ornaments:
+  text: "Maang tikka: a small centre pendant resting on the forehead, on a chain that hooks into the hair at the parting. Keep it light and hollow, with a smooth back against skin."
+  basis: trade opinion, no source
+  sources: [gk]
+
+# ---- openwork, surface and finishing -----------------------------------------------------------------------------------
+filigree_wire_gauges:
+  text: "Filigree is a heavier frame wire holding finer infill: hand work uses e.g. 18 gauge (1 mm) square frame with 26 gauge (0.4 mm) twisted and flattened filler; platinum makers 0.6 to 0.8 mm. For CAST filigree the floors of gold_production and the designers' files decide, not these."
+  sources: [ganoksin.filigree_lansford, ganoksin.platinum_filigree]
+openwork_holds_together:
+  text: "Openwork holds by a continuous frame, every inner element touching the frame or a neighbour at two places at least, joints with a small fillet, and no free end longer than a few wire widths."
+  basis: trade opinion, no source
+  sources: [gk]
+pierced_openings_and_ajour:
+  text: "Ajour (a jour): pierced openings behind stones or through metal to let light through and allow cleaning. An opening narrower than about 0.5 to 0.8 mm may fill with investment and cannot be polished; the casting checks set the real limit."
+  basis: trade opinion, no source
+  sources: [gk]
+scrolls_that_look_hand_made:
+  text: "A good scroll: one spiral that tightens steadily, joins the next curve tangentially (no kink), ends in a ball or a fine taper that stays castable, and is mirrored or answered by a partner."
+  basis: trade opinion, no source
+  sources: [gk]
+azures_behind_stones:
+  text: "Azures are the openings cut on the underside below each stone, under pave and centre stones: they let light in, let the stone be cleaned, and save weight."
+  basis: trade opinion, no source
+  sources: [gk]
+bright_cut_border:
+  text: "Bright cut: an angled cut made with a polished graver that leaves a mirror facet. Around pave it frames the field, throws light into the stones and separates them from the plain metal."
+  basis: trade opinion, no source
+  sources: [gk]
+polish_access:
+  text: "A polisher cannot reach deep narrow slits, sharp inside corners, the floor of a deep cell or the inside under a closed gallery. Design openings wide enough for a thread or brush, round inside corners, open backs, or plan to polish parts before assembly; otherwise leave the place matte on purpose."
+  sources: [ganoksin.polishing_reach, gk]
+matte_and_polished:
+  text: "Finish contrast: polished high points, edges and frames against matte, satin, sandblasted or hammered grounds. Model the levels so the two never share one plane (a step of 0.2 mm or more lets the jeweller mask and polish)."
+  basis: trade opinion, no source
+  sources: [gk]
+surface_finishes:
+  text: "Satin: fine parallel scratches. Sandblast: even frosted matte. Brushed: coarser visible lines. Hammered: small facets (geometry). Florentine: crossed engraved lines. High polish: mirror. Satin and sandblast are applied at the bench, not modelled."
+  basis: trade opinion, no source
+  sources: [gk]
+sharp_edges_on_skin:
+  text: "Break every edge that touches skin or cloth with a radius of about 0.1 to 0.3 mm; a crisp visible ridge may stay crisp where nothing catches on it."
+  basis: trade opinion, no source
+  sources: [gk]
+cast_piece_checks:
+  text: "Before casting, the STL must be watertight and manifold, one closed shell per cast part, no self-intersections or stray bodies, units in mm, facets fine enough that curves do not show flats, and no stones in it."
+  sources: [repo.conventions, gk]
+casting_tree_weight:
+  text: "Metal for a pour: wax or resin weight x about 15.5 gives 18k (density ratio), then add sprue and button, commonly 20 to 50 percent more; weigh the first pour and correct."
+  sources: [romanoff.metal_weight, gemsociety.wax_ratio]
+
+# ---- completing what one photo hides -----------------------------------------------------------------------------------
+scale_from_one_photo:
+  text: "No ruler: take scale from known things, in order of trust: the ordered size; a stated finger size and the hole; a bought part (ear post 0.8 to 1 mm, chain, clasp); calibrated stone sizes; a hand or ear. Say which was used and how far to trust it."
+  sources: [repo.pieces, gk]
+completing_the_far_side_of_a_ring:
+  text: "What one view does not show: shoulders and head are mirrored; a pattern continues at the same pitch; the bottom third of the shank is usually plain or simpler so the ring can be resized and sits comfortably; the inside is flat or rounded and smooth. Write each as a decision."
+  sources: [repo.conventions, gk]
+hidden_back_of_a_piece:
+  text: "A jeweller finishes the back: open (ajour) under every stone, hollowed where thick, the edge stepped in, a flat smooth place for the hallmark, bail or post placed on it, and nothing sharp against skin. Fine pieces may carry a pierced pattern or enamel there."
+  basis: trade opinion, no source
+  sources: [gk]
+depth_and_thickness_from_one_photo:
+  text: "Read depth from highlights, shadows, what overlaps what, and the usual gauges of that kind of piece; where unsure take the thicker value that casts, and say so."
+  basis: trade opinion, no source
+  sources: [gk]
+stones_hidden_by_perspective:
+  text: "Stones that turn away are foreshortened, not smaller: hold the pitch in mm from the clearest run and carry it round the curve, then count; check the count against how far the field must reach."
+  basis: trade opinion, no source
+  sources: [gk]

@@ -37,13 +37,16 @@ SKIP_DOCS = ('BLIND_HOLDOUT', 'LAUNCH_GATE', 'JUDGE_', 'PHASE', 'OLD_REPO', 'BEN
 SAME = [
     'prong claw griffe', 'bezel collet rubover', 'pave pavé melee micropave', 'thickness thick gauge wall thin',
     'width wide broad', 'bore finger-hole inside-diameter inner-diameter', 'shank band hoop-of-ring',
-    'weight gram grams heavy', 'earring earrings stud studs', 'post posts ear-post', 'necklace chain',
-    'bail bale loop-for-chain', 'sprue sprues feeder gate', 'porosity shrinkage', 'openwork filigree lattice ajour',
+    'weight gram grams heavy', 'cufflink cuff-link cuff-links', 'tie-bar tie-clip tie-slide', 'earring earrings stud studs', 'post posts ear-post', 'necklace chain',
+    'bail bale loop-for-chain', 'sprue sprues feeder gate', 'openwork filigree lattice ajour',
     'engraving engrave lettering text inscription', 'stone gem diamond', 'cabochon cab dome-stone', 'karat carat-gold purity',
     'bracelet bangle', 'clasp lock closure fastener', 'finding findings', 'hole opening gap aperture', 'relief emboss',
     'milgrain millgrain', 'head setting mount', 'casting cast castable', 'resin print printer printing',
 ]
-STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small'])
+NEAR, MIN_ANSWERS = .5, 5     # an answer under half the best one's score is left out once there are five
+STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small',
+            'one', 'does', 'differ', 'usual', 'usually', 'typical', 'common', 'make', 'made', 'piece', 'pieces', 'jewelry',
+            'jewellery', 'kind', 'way', 'get', 'used', 'use', 'someone', 'your', 'you'])
 SUFFIX = re.compile(r'(?:ings|ing|ies|es|ed|s)$')
 
 
@@ -263,6 +266,8 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
         raise ValueError('the question has no word to search for')
     facts, bags, seen, mean = index()
     closed = re.compile('|'.join(rf'\b{re.escape(h)}\b' for h in hide), re.IGNORECASE) if hide else None
+    idf = {w: math.log(1 + (len(facts) - seen[w] + .5) / (seen[w] + .5)) * (.4 if w[0].isdigit() else 1) for w in asked}
+    all_said = sum(idf.values())
     scored = []
     for i, (fact, bag) in enumerate(zip(facts, bags, strict=True)):
         if kinds and fact.kind not in kinds:
@@ -271,12 +276,16 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
         if not hits:
             continue
         size = sum(bag.values()) / mean
-        score = sum(math.log(1 + (len(facts) - seen[w] + .5) / (seen[w] + .5)) * bag[w] * 2.2 / (bag[w] + 1.2 * (.65 + .35 * size))
-                    * (.4 if w[0].isdigit() else 1) for w in hits)         # 6.5 stands in many rows, prong says what is asked
-        scored.append((-score * KINDS[fact.kind] * (len(hits) / len(asked)) ** .5, i))
+        score = sum(idf[w] * bag[w] * 2.2 / (bag[w] + 1.2 * (.65 + .35 * size)) for w in hits)  # 6.5 stands in many rows
+        covered = sum(idf[w] for w in hits) / all_said          # a fact without the rare word of the question is beside it
+        scored.append((-score * KINDS[fact.kind] * covered, i))
     out: list[Fact] = []          # an exam (`hide`) takes no pool lesson: a job's lesson is filed under the job's name
     per_file: Counter = Counter()
-    for _, i in sorted(scored):
+    ranked = sorted(scored)
+    floor = ranked[0][0] * NEAR if ranked else 0       # scores are negative: a rule far behind the best does not lead
+    for score, i in ranked:
+        if score > floor and len(out) >= MIN_ANSWERS:
+            break
         fact = facts[i]
         source = fact.where.rsplit(':', 1)[0]
         if closed and source.startswith('agent/lessons/'):
