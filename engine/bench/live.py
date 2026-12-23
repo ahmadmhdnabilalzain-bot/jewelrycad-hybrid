@@ -39,9 +39,9 @@ from pathlib import Path
 import numpy as np
 import trimesh
 from PIL import Image, ImageDraw
-from scipy.ndimage import binary_erosion, distance_transform_edt
+from scipy.ndimage import binary_erosion
 
-from . import finish, look
+from . import finish, fit_photo, look
 from .camera import Camera, photo_mask
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'render' / 'bench_live.py'
@@ -51,7 +51,6 @@ VIEWS = ('photo', 'over', 'front', 'top', 'side', 'back', 'under')
 LIGHT = {'clock': 10.5, 'above_deg': look.RAKING_DEG}
 COLOURS = [(220, 0, 0), (0, 130, 0), (0, 60, 230), (200, 0, 200), (0, 150, 170), (230, 120, 0), (110, 60, 200), (90, 90, 0)]
 NAME = re.compile(r'[A-Za-z0-9_.:-]{1,60}')
-ROWS, COLUMNS = ('upper', 'middle', 'lower'), ('left', 'middle', 'right')
 
 
 class LiveError(Exception):
@@ -142,6 +141,33 @@ def digest(*values, root: Path) -> str:
     h, seen = hashlib.sha256(), {}
     _digest(values, root.resolve(), h, seen)
     return h.hexdigest()[:20]
+
+
+# ---- long steps inside a part ----
+
+_kept: tuple[Path, Path] | None = None        # (where results are kept, the job's code folder), while build() runs
+KEEP = 4                                      # results of one function kept: a few values tried in turn, not every one
+
+
+def kept(make, *args):
+    """make(*args), or what it gave before for the same code and inputs: for a long step inside a part, so that a change
+    after the step does not compute it again. Outside a bench build it just runs. The files are pickles the job's own
+    code wrote; only that code's build reads them."""
+    if _kept is None:
+        return make(*args)
+    folder, root = _kept
+    file = folder / f'{make.__name__}-{digest(make, args, root=root)}.pkl'
+    if file.is_file():
+        os.utime(file)
+        return pickle.loads(file.read_bytes())
+    made = make(*args)
+    folder.mkdir(parents=True, exist_ok=True)
+    tmp = file.with_suffix('.tmp')
+    tmp.write_bytes(pickle.dumps(made))
+    tmp.replace(file)
+    for old in sorted(folder.glob(f'{make.__name__}-*.pkl'), key=lambda f: f.stat().st_mtime_ns)[:-KEEP]:
+        old.unlink()
+    return made
 
 
 # ---- the scene on disk ----
@@ -235,6 +261,7 @@ def _load(build_py: Path):
 
 def build(build_py, photo, folder) -> dict:
     """Bring the scene on disk up to date with build.py: {'changed': names, 'seconds': s}. Runs the job's code."""
+    global _kept
     start = time.monotonic()
     build_py, photo, folder = Path(build_py).resolve(), Path(photo).resolve(), Path(folder).resolve()
     folder.mkdir(parents=True, exist_ok=True)
@@ -249,11 +276,15 @@ def build(build_py, photo, folder) -> dict:
         if not hasattr(module, 'camera_of'):
             raise LiveError('build.py has parts(photo) but no camera_of(photo): the photo\'s camera, a bench.camera.Camera')
         cam = module.camera_of(photo)
-        for part in module.parts(photo):
-            key = digest(part.make, part.args, part.material, part.smooth, root=root)
-            kept = {n: e for n, e in old.items() if e['digest'] == key and e['by'] == 'build'
-                    and (n == part.name or n.startswith(f'{part.name}:')) and (folder / 'parts' / e['file']).is_file()}
-            new |= kept or _part(folder, part, key)
+        _kept = folder / 'kept', root
+        try:
+            for part in module.parts(photo):
+                key = digest(part.make, part.args, part.material, part.smooth, root=root)
+                same = {n: e for n, e in old.items() if e['digest'] == key and e['by'] == 'build'
+                        and (n == part.name or n.startswith(f'{part.name}:')) and (folder / 'parts' / e['file']).is_file()}
+                new |= same or _part(folder, part, key)
+        finally:
+            _kept = None
     else:
         source = digest(*sorted(root.rglob('*.py')), photo, root=root)
         if source == had['source']:
@@ -267,33 +298,6 @@ def build(build_py, photo, folder) -> dict:
     _write(folder / 'manifest.json', {'parts': new, 'camera': cam, 'source': source})
     changed = [n for n, e in new.items() if old.get(n, {}).get('digest') != e['digest']]
     return {'changed': changed + [f'-{n}' for n in old if n not in new], 'seconds': round(time.monotonic() - start, 2)}
-
-
-# ---- the outline ----
-
-def outline_regions(photo: np.ndarray, built: np.ndarray, mm_per_px: float) -> dict:
-    """{'upper left': {'missing_mm', 'too_much_mm'}, ...}: how far the two outlines are apart, 95th percentile, in nine
-    regions of the box round both. None: neither outline runs through the region."""
-    edge = [m & ~binary_erosion(m) for m in (photo, built)]
-    if not all(e.any() for e in edge):
-        raise LiveError('nothing to compare: the photo or the build is empty in this picture')
-    to_built, to_photo = (distance_transform_edt(~e) for e in (edge[1], edge[0]))
-    y, x = np.nonzero(edge[0] | edge[1])
-    y0, y1, x0, x1 = y.min(), y.max() + 1, x.min(), x.max() + 1
-    row = np.minimum((y - y0) * 3 // (y1 - y0), 2)
-    col = np.minimum((x - x0) * 3 // (x1 - x0), 2)
-    on_photo, on_built = edge[0][y, x], edge[1][y, x]
-    missing = np.where(on_photo & ~built[y, x], to_built[y, x], 0)
-    missing = np.maximum(missing, np.where(on_built & photo[y, x], to_photo[y, x], 0))
-    too_much = np.where(on_photo & built[y, x], to_built[y, x], 0)
-    too_much = np.maximum(too_much, np.where(on_built & ~photo[y, x], to_photo[y, x], 0))
-    out = {}
-    for i, r in enumerate(ROWS):
-        for j, c in enumerate(COLUMNS):
-            here = (row == i) & (col == j)
-            out[f'{r} {c}'] = {k: round(float(np.percentile(v[here], 95)) * mm_per_px, 2) if here.any() else None
-                               for k, v in (('missing_mm', missing), ('too_much_mm', too_much))}
-    return out
 
 
 # ---- the pictures ----
@@ -496,11 +500,15 @@ class Bench:
             if 'A' in photo.getbands():
                 mask = np.asarray(Image.fromarray(photo_mask(photo)).resize((w, h)))
                 mm = 1 / (cam['focal'] / cam['dist'] * w / cam['width'])
-                out['regions'] = outline_regions(mask, ids > 0, mm)
-                out['overlap'] = round(float((mask & (ids > 0)).sum() / max((mask | (ids > 0)).sum(), 1)), 4)
-                lines.append(f'outline against the photo, mm (95th percentile), overlap {out["overlap"]}:')
-                lines += [f'  {name}: missing {v["missing_mm"]}, too much {v["too_much_mm"]}'
-                          for name, v in out['regions'].items() if v['missing_mm'] is not None]
+                measured = fit_photo.regions(mask, ids > 0, mm)
+                out |= {k: measured[k] for k in ('regions', 'overlap', 'covered', 'inside')}
+                lines.append(f'covered {100 * out["covered"]:.0f} % of the photo, inside it {100 * out["inside"]:.0f} % of '
+                             f'the build (the checker refuses under {100 * fit_photo.MIN_COVERED:.0f} and '
+                             f'{100 * fit_photo.MIN_INSIDE:.0f}, measured on the finished casting)')
+                lines.append(f'outline against the photo, mm (98th percentile), overlap {out["overlap"]}, '
+                             f'worst {measured["worst"]}:')
+                lines += [f'  {name}: wider {v["wider_mm"]}, narrower {v["narrower_mm"]}'
+                          for name, v in out['regions'].items() if max(v.values()) > 0]
             else:
                 lines.append('outline error not measured: the photo is not cut out (bench.cutout)')
         if view == 'over':
@@ -566,4 +574,5 @@ def main(argv=None) -> int:
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    from bench import live      # under -m this file is __main__: build.py's `from bench.live import kept` is this other one
+    sys.exit(live.main())
