@@ -202,8 +202,12 @@ class Workshop:
         if self.hide:
             found = [f for f in found if not f.where.startswith('analysis/') or f.where.startswith('analysis/CONVENTIONS.md')]
         self._record('ask', question=question, places=[f.where for f in found])
-        key = misses.note(self.folder.parent, question, misses.strength(found), self._kind())
-        told = '\n'.join(f.show() for f in found) or 'Nothing found. Ask once more in other words; then go on with your choice.'
+        have = know.answers(question, found)                 # what carries the question; the rest is only related
+        key = misses.note(self.folder.parent, question, misses.strength(have), self._kind())
+        told = '\n'.join(f.show() for f in have)
+        if not have:
+            told = ('NOT IN THE POOL: no line carries what is asked. Ask once more in other words; take no number from a '
+                    'related line.' + ''.join(f'\n{"related only:" if not i else ""}\n{f.show()}' for i, f in enumerate(found)))
         if key:
             told += (f'\n\nThe pool has no sure answer here ({key}). Choose: a look from the photo; for what breaks, holds a stone, '
                      f'fits or moves, the safer end, measured. Write in applied.yaml `{key}: did: what; measured: with what, or '
