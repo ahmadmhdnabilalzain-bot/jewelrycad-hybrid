@@ -141,10 +141,11 @@ metal = region.textured(metal, traced, 'florentine', angle_deg=30)
 
 ## Petal rosette (`star_rosette.rosette`)
 
-**Draft, not for a finished piece:** every second petal ends in a cut-off corner, and the flower stands on a thick flat slab.
+**Draft, not for a finished piece:** pointed tips and a thin rim are mended; not yet looked at again.
 
 Cupped petals with a midrib crease, a groove each side and a turned lip (`bench.wrapped_leaf`) round a beaded dome, by
-size and petal count. Range: 9 to 25 mm over the tips, 6 to 16 petals. The caged ribbed rosette of a dome ring:
+size and petal count. The petals end in points and thin from 0.7 mm under the face at the root to 0.5 at the tip,
+rising as they go. Range: 9 to 25 mm over the tips, 6 to 16 petals. The caged ribbed rosette of a dome ring:
 `cad.rosette.ribbed_rosette`. Flat star and quatrefoil outlines: `bench.straps.star`.
 
 ```python
@@ -211,7 +212,7 @@ Draft parts (marked above) are not for a finished piece, whatever this table say
 | border.rope | plain | passes |
 | region.textured | plain | passes |
 | cells.field | plain | passes |
-| star_rosette.rosette | filigree | short: no openings, fine detail 0.20 (from 0.62), detail 0.58 (from 0.90) |
+| star_rosette.rosette | filigree | short: no openings, fine detail 0.22 (from 0.62), detail 0.61 (from 0.90) |
 
 What would bring a short part into range (not tried; no range is changed):
 

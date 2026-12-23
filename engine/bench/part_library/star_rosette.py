@@ -18,12 +18,14 @@ from . import border
 ACROSS = (9.0, 25.0)      # mm
 PETALS = (6, 16)
 ROOT = .2                 # where a petal starts, as a share of the radius (under the centre)
-SINK = .7                 # mm of petal under its face
+SINK = .7                 # mm of petal under its face at the root
+RIM = .5                  # mm of petal under its face at the tip
+POINT = .75               # how much the outer end is narrowed, to close in a point
 CURL = .08                # the tip turns up, as a share of the radius
 CUP = .12                 # a petal's sides stand up, as a share of the radius
 GRAIN = (.5, 1.0)         # mm, the beads round the centre
 EDGE = .25                # mm, the radius of a tip's rounded edge
-TAPER = .6                # mm short of the tip where the petal starts to run into it
+TAPER = .9                # mm short of the tip where the petal starts to run into it
 
 
 def _rounded_tip(petal: m3d.Manifold, radius: float) -> m3d.Manifold:
@@ -53,7 +55,10 @@ def rosette(across: float, petals: int = 10) -> trimesh.Trimesh:
         r = radius * (ROOT + (1 - ROOT) * t)
         cup = CUP * radius * (side / half) ** 2 * np.sin(np.pi * min(.1 + .8 * t, 1))
         relief = lift * (1 - .75 * t ** 4) if lift > 0 else lift     # the midrib dies out: a tall one at the narrow tip
-        return np.array([r, side, cup + CURL * radius * t ** 4 + relief])     # is a thin fin; the whole tip curls up
+        if lift < 0:                                     # the underside: thinner towards the tip
+            relief = lift * (1 - (1 - RIM / SINK) * t ** 2)
+        return np.array([r, side * (1 - POINT * t ** 3),           # is a thin fin; the whole petal rises to its tip
+                         cup + CURL * radius * t ** 2 + relief])
 
     one = _rounded_tip(wrapped_leaf.leaf(place, shape), radius)
     parts = [one.rotate((0, 0, 360 * k / petals)) for k in range(petals)]

@@ -58,6 +58,26 @@ def test_a_petal_tip_is_rounded():
     assert np.ptp(end[:, 2]) < np.ptp(tip[:, 2]) - .3, (np.ptp(end[:, 2]), np.ptp(tip[:, 2]))
 
 
+def test_a_petal_ends_in_a_point():
+    metal = star_rosette.rosette(16, 8)
+    tip = metal.section(plane_origin=(8 - 1.0, 0, 0), plane_normal=(1, 0, 0)).vertices
+    wide = np.ptp(tip[np.abs(tip[:, 1]) < 2.0, 1])
+    assert wide < 1.3, f'{wide:.2f} mm wide 1 mm behind the tip'
+
+
+def test_a_petal_is_thin_at_the_rim_and_its_underside_rises():
+    across = 16
+    man = repair.to_manifold(star_rosette.rosette(across, 8))
+    r = .42 * across
+
+    def pin(y):
+        box = (man ^ m3d.Manifold.cylinder(20.0, .02, .02, 8, center=True).translate((r, y, 0)))
+        return None if box.is_empty() else (box.bounding_box()[2], box.bounding_box()[5])
+    edge = [z for z in (pin(y) for y in np.linspace(0, 2.0, 81)) if z][-1]
+    assert edge[1] - edge[0] < .65, f'{edge[1] - edge[0]:.2f} mm thick at the rim'
+    assert pin(0.0)[0] > .4, f'the underside stands {pin(0.0)[0]:.2f} mm over the back'
+
+
 def test_outside_the_range_it_says_why():
     for words, call in (('9 to 25 mm', lambda: star_rosette.rosette(7, 10)),
                         ('6 to 16 petals', lambda: star_rosette.rosette(12, 5))):
