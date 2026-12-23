@@ -9,6 +9,8 @@ from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
+from scipy import ndimage
+from skimage.draw import polygon
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import castability
@@ -58,6 +60,33 @@ def test_shanks_over_the_range_cast_and_keep_the_finger():
         low = [p for p in back.discrete if p[:, 2].mean() < 0]
         span = np.concatenate(low)[:, 1]
         assert len(low) == 1 and np.ptp(span) > kw['width'] - .25, len(low)
+
+
+def openings(metal, r: float, px: float = .03) -> tuple[np.ndarray, np.ndarray]:
+    """The shank laid flat (s from the head, v along the finger): the see-through mask and the areas of its openings."""
+    x, y, z = metal.vertices.T
+    flat = np.stack([np.arctan2(x, z) * r, y], 1)
+    tri = flat[metal.faces]
+    tri = tri[np.ptp(tri[..., 0], axis=1) < 1.0]                      # not the faces over the seam, in the plate
+    lo = flat.min(0) - px
+    img = np.zeros(((np.ptp(flat, axis=0) + 2 * px) / px).astype(int)[::-1] + 2, bool)
+    for t in (tri - lo) / px:
+        img[polygon(t[:, 1], t[:, 0], img.shape)] = True
+    lab, _ = ndimage.label(~img)
+    lab[np.isin(lab, np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]]))] = 0
+    areas = np.bincount(lab.ravel())[1:] * px ** 2
+    return lab > 0, areas[areas > .05]
+
+
+def test_whole_equal_cells_between_the_plate():
+    for kw in (CASES[1], {'bore': 17.3, 'width': 8.0, 'cell': 2.4}, {'bore': 20.0, 'width': 6.0, 'cell': 3.0}):
+        metal = shank.lattice(**kw)
+        _, areas = openings(metal, kw['bore'] / 2 + kw.get('thickness', 1.3) / 2)
+        full = np.median(areas[areas > .8 * areas.max()])
+        whole = areas[areas > .75 * full]
+        assert np.ptp(whole) < .1 * full, (kw, np.round(np.sort(areas), 2))
+        half = areas[(areas <= .75 * full)]
+        assert not len(half) or np.ptp(half) < .15 * full, (kw, np.round(np.sort(half), 2))
 
 
 def test_outside_the_range_it_says_why():
