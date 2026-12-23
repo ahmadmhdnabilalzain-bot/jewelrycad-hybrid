@@ -181,6 +181,15 @@ def test_a_solid_of_manifold3d_is_taken_as_it_is():
     closed(B.bend(m3d.Manifold.cube((10, 2, 1), True), 30))
 
 
+def test_a_result_is_taken_as_input_again():
+    """A chain of calls, and arrays that are read-only."""
+    once = B.bend(BOX, 20)
+    closed(B.twist(once, 20))
+    locked = np.array(BOX.vertices)
+    locked.flags.writeable = False                           # as a mesh cut out of manifold3d's buffers is
+    closed(B.twist(trimesh.Trimesh(locked, BOX.faces, process=False), 20))
+
+
 def test_bad_input_is_refused_with_words_that_help():
     open_box = trimesh.Trimesh(BOX.vertices, BOX.faces[:-2], process=False)
     fails('not a closed solid', B.bend, open_box, 45)

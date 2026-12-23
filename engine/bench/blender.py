@@ -58,7 +58,7 @@ def _array(name: str, value, columns: int, least: int) -> np.ndarray:
 
 
 def _manifold(v, f) -> m3d.Manifold:
-    s = m3d.Manifold(m3d.Mesh64(np.asarray(v, np.float64), np.asarray(f, np.uint64)))
+    s = m3d.Manifold(m3d.Mesh64(np.array(v, np.float64), np.array(f, np.uint64)))       # copies: theirs may be read-only
     if s.status() != m3d.Error.NoError or s.is_empty() or s.volume() <= 0:
         raise BlenderError(f'not a closed solid ({s.status().name}, volume {s.volume():.4g} mm3)')
     return s

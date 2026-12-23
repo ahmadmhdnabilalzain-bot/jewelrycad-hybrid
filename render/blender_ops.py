@@ -16,6 +16,7 @@ from mathutils.bvhtree import BVHTree
 
 
 CLOTH_SCALE = 0.1
+TOUCH_MM = 1e-4
 
 
 class Refused(Exception):
@@ -262,10 +263,22 @@ def cloth(job, a):
     return voxel(fallen, job['voxel'])
 
 
-def crossings(v, f) -> int:
-    """Pairs of triangles that cut each other and share no corner."""
+def crossings(v, f) -> list:
+    """Triangles that cut another one they share no corner with: each has corners on both sides of the other's plane.
+    (Blender's overlap alone also reports slivers that only lie in one plane.)"""
     tree = BVHTree.FromPolygons(v.tolist(), f.tolist())
-    return sum(1 for i, j in tree.overlap(tree) if i < j and not set(f[i]) & set(f[j]))
+    pairs = np.array([(i, j) for i, j in tree.overlap(tree) if i < j and not set(f[i]) & set(f[j])], int).reshape(-1, 2)
+    if not len(pairs):
+        return []
+    a, b = v[f[pairs[:, 0]]], v[f[pairs[:, 1]]]
+
+    def straddles(of, by):
+        n = np.cross(by[:, 1] - by[:, 0], by[:, 2] - by[:, 0])
+        n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
+        side = np.einsum('kij,kj->ki', of - by[:, :1], n)
+        return (side.max(1) > TOUCH_MM) & (side.min(1) < -TOUCH_MM)
+
+    return pairs[straddles(a, b) & straddles(b, a), 0].tolist()
 
 
 OPS = {op.__name__: op for op in (deform, lattice, along_curve, sweep, displace, drape, smooth, remesh, thicken, bevel, cloth)}
@@ -280,8 +293,10 @@ def main(argv):
     v, f = OPS[job['op']](job, a)
     if not len(f):
         raise Refused('nothing is left of the part')
-    if n := crossings(v, f):
-        raise Refused(f'the result crosses itself in {n} places; use a smaller angle, width, depth or thickness')
+    if bad := crossings(v, f):
+        x, y, z = v[f[bad[0]]].mean(0)
+        raise Refused(f'the result crosses itself in {len(bad)} places, the first at ({x:.2f}, {y:.2f}, {z:.2f}); use a '
+                      'smaller angle, width, depth or thickness')
     np.savez(target, v=v, f=f)
 
 
