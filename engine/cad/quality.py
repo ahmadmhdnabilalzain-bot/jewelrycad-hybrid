@@ -610,6 +610,10 @@ def detail_check(mesh: trimesh.Trimesh, designer: trimesh.Trimesh | None = None,
         P, sag = coarse_map(mesh)
         at, worst = worst_cell(P, sag)
         for f in fails:
+            if f.startswith("faceting"):      # its own place and count, not the coarsest chord cell (PC-10)
+                seen = m["faceting"]
+                rejects.append(reject("detail", f"less detail: {f}", seen["places"][0]["at"], seen["n"], 0))
+                continue
             val, bar = _value_bar(f)
             rejects.append(reject("detail", f"less detail: {f} (coarsest 2 mm cell: chord {worst:.1f} um)"
                                   if worst is not None else f"less detail: {f}", at, val, bar))

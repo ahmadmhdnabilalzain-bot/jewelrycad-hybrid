@@ -14,6 +14,7 @@ import shapely
 import trimesh
 from bench import solids
 from frame import ball_facets, wire_facets
+from bench.solids import joined as union
 
 GRAIN = 0.488                  # granule diameter; about 0.42 on the original
 PITCH = 0.55                    # granule spacing along a row
@@ -64,10 +65,6 @@ def solid(vertices, faces, name: str) -> Solid:
     if made.status() != m3d.Error.NoError or made.volume() <= 0:
         raise ValueError(f'{name}: not a closed outward solid ({made.status()}, volume {made.volume():.3f})')
     return made
-
-
-def union(solids: Sequence[Solid]) -> Solid:
-    return Solid.batch_boolean(list(solids), m3d.OpType.Add)
 
 
 def one_body(made: Solid, name: str) -> trimesh.Trimesh:

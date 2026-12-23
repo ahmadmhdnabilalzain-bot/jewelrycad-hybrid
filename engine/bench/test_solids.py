@@ -2,6 +2,7 @@
 
     python engine/bench/test_solids.py
 """
+import ast
 import sys
 from pathlib import Path
 
@@ -68,6 +69,18 @@ def test_the_engines_loft_sweep_and_round_ring_are_found_here():
     assert abs(solids.loft(rings).volume() - 2.0) < 1e-9
     assert solids.sweep([(0, 0, 0), (5, 0, 0)], 1.0).volume() > 3.9
     assert solids.ring_solid(4.0, 0.8).genus() == 1
+
+
+def test_no_piece_writes_the_plain_union_again():
+    """PC-06: that union is solids.joined."""
+    again = []
+    for f in (Path(__file__).parents[2] / 'agent' / 'pieces').glob('*/*.py'):
+        for node in ast.parse(f.read_text(encoding='utf-8')).body:
+            if isinstance(node, ast.FunctionDef) and len(node.body) == 1:
+                code = ast.unparse(node.body[0])
+                if code.startswith('return ') and '.batch_boolean(list(' in code and code.endswith('.OpType.Add)'):
+                    again.append(f'{f.parent.name}/{f.name}:{node.name}')
+    assert not again, again
 
 
 if __name__ == '__main__':

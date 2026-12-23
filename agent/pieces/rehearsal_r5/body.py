@@ -15,6 +15,7 @@ import numpy as np
 import seats
 from bench.wrapped_leaf import Leaf, leaf
 from scipy.interpolate import CubicSpline
+from bench.solids import joined as union
 
 # The centre line of the right half, read on the photo: crown, hinge, arm, arm's end (mm)
 PATH = ((0.0, 36.0), (8.0, 35.1), (15.5, 32.9), (21.5, 29.2), (26.0, 24.6), (27.6, 22.2), (29.7, 17.3),
@@ -98,10 +99,6 @@ def skin(rings, what: str) -> m3d.Manifold:
         if solid.status() == m3d.Error.NoError and solid.volume() > 0:
             return solid
     raise ValueError(f'{what}: the rings do not close to a solid')
-
-
-def union(parts) -> m3d.Manifold:
-    return m3d.Manifold.batch_boolean(list(parts), m3d.OpType.Add)
 
 
 def cylinder_z(x: float, y: float, r: float, z0: float, z1: float) -> m3d.Manifold:
