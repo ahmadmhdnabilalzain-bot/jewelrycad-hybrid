@@ -1,6 +1,6 @@
 # Skill: leaves, feathers and scrolls in layers (`bench.foliage`)
 
-For shapes that are flat-backed blades lying over one another: scalloped feathers, leaves, fan ribs, S and C scrolls with a
+For shapes that are flat-backed blades lying over one another: scalloped feathers, leaves, S and C scrolls with a
 rolled edge. Trace each blade's two edges on the photo, root first, and say which lies over which.
 
 ```python
