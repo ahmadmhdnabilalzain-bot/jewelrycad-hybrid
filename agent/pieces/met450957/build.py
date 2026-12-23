@@ -125,8 +125,18 @@ U_WINDOWS = [
 ]
 FAR_BARS = [[(818, 503), (893, 600), (890, 640), (808, 742)], [(1008, 498), (932, 600), (940, 648), (988, 745)]]
 NEAR_BARS = [[(818, 1213), (897, 1328), (978, 1442)], [(978, 1238), (897, 1328), (818, 1457)]]
-U_BARS = [[(668, 1022), (530, 1108), (465, 1150), (450, 1208), (508, 1258), (600, 1240), (708, 1158)],
-          [(1122, 990), (1210, 984), (1290, 1038), (1302, 1108), (1252, 1160), (1160, 1155), (1068, 1100)]]
+def u_hook(bend, along, arm=200, half_gap=78, sign=1):
+    """A sideways U, pixels of the flat picture: from one arm's end round the bend to the other's. bend: the centre of
+    the bend's half circle; along: the way the mouth looks."""
+    c, d = np.array(bend, float), np.array(along, float) / np.linalg.norm(along)
+    n = np.array([-d[1], d[0]]) * sign
+    out = [c - n * half_gap + d * arm * f for f in (1.0, .5)]
+    out += [c - half_gap * (n * np.cos(a) + d * np.sin(a)) for a in np.linspace(0, np.pi, 7)]
+    out += [c + n * half_gap + d * arm * f for f in (.5, 1.0)]
+    return [tuple(map(float, p)) for p in out]
+
+
+U_BARS = [u_hook((520, 1180), (.84, -.55)), u_hook((1245, 1130), (-.86, -.51), sign=-1)]
 
 
 def traced(points):
@@ -242,7 +252,7 @@ def lace():
 
     # the four windows and the nine plain holes, and the dishes round the near pair
     for window in U_WINDOWS:
-        out.append(groove(ringed(window, .3), .14, top, .32))
+        out.append(groove(ringed(window, .42), .1, top, .24))
     for ring in ALMOND_WINDOWS + U_WINDOWS + HOLES:
         line_ = smooth(traced(ring), .15, closed=True)
         out.append(Stroke(Prism([tuple(p) for p in line_[:-1]], z0 - 1.0, 14.0, round=.1), 'cut', .08))
@@ -261,9 +271,9 @@ def lace():
     for k, path in enumerate(NEAR_BARS):                            # near: a true cross
         out.append(bar(path, .4, .04 * k - .02))
     for path in U_BARS:                                             # the U hooks, mouths up and in
-        out.append(bar(path, .47, .07))
+        out.append(Stroke(line(traced(path), (.6, .5), top + .1, power=3.2), blend=.08))
     out.append(groove([(*p,) for p in traced([(910, 575), (914, 665)])], .09, top + .33, .2))
-    out.append(groove(traced(U_BARS[0][:3]), .1, top + .48, .22))
+    out.append(groove(traced(U_BARS[0][:3]), .08, top + .7, .18))
     return out
 
 
@@ -341,7 +351,7 @@ LOWER_FIELD = [
     [(495, 1462), (432, 1468), (395, 1428), (410, 1385), (448, 1388)],
     [(640, 1555), (642, 1495), (602, 1462), (567, 1482), (577, 1512)],
 ]
-LEAF_HALF = .52
+LEAF_HALF = .7
 
 
 def leaf_paths(traced):
@@ -381,7 +391,7 @@ def scrolls():
             for p, w in cores:
                 pts = [tuple(at) for at in p[::3]]
                 if len(pts) > 3:
-                    out.append(Stroke(line(pts, (.46, .2), z1 + .08), 'cut', .02))
+                    out.append(Stroke(line(pts, (.5, .26), z1 + .08), 'cut', .02))
                     for i in range(1, len(pts) - 1, 2):
                         d = np.subtract(pts[i + 1], pts[i - 1])
                         side = np.array([-d[1], d[0]]) / np.linalg.norm(d) * .2
@@ -458,8 +468,9 @@ def dome(x, y):
         return tuple(c + out_ * d + side * t + (0, 0, z))
 
     axes = (tuple(d), tuple(t), (0, 0, 1))
-    out = [Stroke(Ball(at(0, 0, z1 - .2), (1.6, 1.4, .9), axes, 2.4), blend=.35),
-           Stroke(rod([at(.05, 0, z0 + .85), at(-.1, 0, z1 - .25)], [1.05, 1.3]), blend=.35)]
+    drop = [at(-1.55, 0, z1 - .45), at(-.75, 0, z1 - .25), at(.05, 0, z1 - .2), at(.45, 0, z1 - .25)]
+    out = [Stroke(Limb(drop, [(.42, .45), (.82, .7), (1.38, .92), (1.18, .8)], tuple(t)), blend=.25),
+           Stroke(rod([at(.15, 0, z0 + .85), at(.05, 0, z1 - .35)], [.85, 1.05]), blend=.4)]
     for k in (1, -1):
         out.append(Stroke(rod([at(1.3, .75 * k, z0 + 1.2), at(1.34, .3 * k, z0 + .7), at(1.25, .5 * k, z0 + .45)], .11),
                           'cut', .02))
@@ -620,8 +631,8 @@ def band():
 
 # ---------------------------------------------------------------- the figures on the shoulders
 
-HEAD = np.array([12.25, 0.0, 8.1])
-HEAD_HALF = np.array([2.15, 3.55, 3.95])
+HEAD = np.array([12.25, 0.0, 7.5])
+HEAD_HALF = np.array([2.15, 3.2, 3.75])
 FACE = (1.18, 1.1)                   # the features spread with the head: along the finger, up and down
 TILT = 0.32                           # the face looks a little upwards: the chin stands out, the brow draws back
 
@@ -715,19 +726,50 @@ def serpent(sx, sy):
 
     out = [
         Stroke(rod(pts, half), blend=.15),
-        Stroke(Ball(at(10.85, 5.75, 11.3), (1.5, 1.3, 1.25), power=2.4), blend=.25),                        # the head
-        Stroke(rod([at(10.6, 5.6, 11.55), at(9.5, 5.1, 11.75)], [.95, .7]), blend=.2),                      # to the plate
-        # the blunt muzzle, turned down on itself in a curl
-        Stroke(rod([at(11.15, 5.5, 11.55), at(11.55, 4.7, 11.55), at(11.55, 4.3, 11.0), at(11.35, 4.55, 10.55)],
-                   [1.0, .82, .66, .48]), blend=.2),
-        Stroke(rod([at(12.25, 5.0, 11.75), at(12.45, 4.45, 11.35), at(12.3, 4.45, 10.9), at(12.15, 4.9, 10.85)], .13),
-               'cut', .03),                                                                                 # its curl
-        Stroke(Ball(at(12.3, 5.9, 11.75), (.34, .34, .3)), blend=.05),                                      # the eye
-        Stroke(rod([at(12.4, 6.35, 11.75), at(12.62, 5.9, 12.15), at(12.55, 5.45, 11.8)], .11), 'cut', .03),
-        Stroke(Ball(at(12.68, 5.9, 11.75), (.14, .14, .14)), 'cut', .02),
-        Stroke(rod([at(12.0, 4.4, 10.85), at(12.45, 5.25, 10.85), at(12.3, 6.2, 10.7), at(11.9, 6.75, 10.9)],
-                   [.14, .2, .2, .13]), 'cut', .04),                                                        # the mouth
+        # the head, placed on the main camera's photo: skull under a brow ridge, one big eye, a long blunt muzzle
+        # down and in toward the bezel, and the lower jaw parted from it by the mouth
+        Stroke(Ball(at(11.90, 6.45, 11.1), (1.45, 1.25, 1.15), power=2.4), blend=.2),
+        Stroke(rod([at(11.05, 6.00, 11.4), at(9.4, 5.4, 11.7)], [.8, .65]), blend=.2),                       # to the plate
+        Stroke(Limb([at(11.90, 5.85, 11.25), at(11.45, 5.10, 11.3), at(11.00, 4.25, 11.2)],
+                    [(1.05, .9), (.9, .82), (.72, .7)], [at(.85, -.53, 0)] * 3, 3.0), blend=.1),           # muzzle
+        Stroke(rod([at(13.1, 5.75, 10.9), at(12.65, 4.9, 11.05), at(11.95, 4.1, 11.05)], [.55, .46, .38]),
+               blend=.06),                                                                                  # the jaw
+        Stroke(rod([at(12.75, 5.75, 11.95), at(12.1, 5.0, 11.95), at(11.45, 4.1, 11.7), at(11.2, 3.65, 11.3)], .34),
+               'cut', .02),                                                                                 # the mouth
+        Stroke(rod([at(12.55, 5.1, 11.45), at(12.0, 4.4, 11.3), at(11.55, 3.75, 11.2)], [.3, .34, .34]), 'cut', .02),
+        Stroke(rod([at(10.70, 6.15, 11.95), at(11.40, 6.75, 12.3), at(12.40, 6.75, 12.3), at(13.15, 6.00, 11.8)],
+                   [.22, .38, .38, .22]), blend=.05),                                                        # the brow
+        Stroke(rod([at(10.75, 5.75, 12.15), at(11.55, 6.25, 12.45), at(12.45, 6.30, 12.4), at(13.10, 5.65, 12.0)], .17),
+               'cut', .02),                                                                                 # under it
+        Stroke(Ball(at(12.00, 5.75, 12.0), (.58, .5, .48)), blend=.02),                                    # the eye
+        Stroke(rod([at(12.0 + .64 * np.cos(a), 5.75 + .56 * np.sin(a), 12.15) for a in np.linspace(0, 2 * np.pi, 15)],
+                   .14), 'cut', .02),
+        Stroke(Ball(at(12.00, 5.75, 12.5), (.22, .22, .22)), 'cut', .02),                                  # its pupil
+        Stroke(Ball(at(10.90, 4.40, 11.95), (.22, .26, .25)), 'cut', .02),                                  # nostril
+        Stroke(rod([at(10.45, 5.05, 11.8), at(11.00, 4.85, 12.15), at(11.55, 4.50, 11.95)], .12), 'cut', .02),  # snout fold
+        Stroke(rod([at(12.45, 6.95, 11.9), at(12.90, 7.45, 12.2)], [.34, .12]), blend=.08),                  # the ear
     ]
+    # the neck, broad and blunt, rising past the head and cross-scored; the lower beasts' stops short
+    run_ = [at(12.0, 6.8, 10.6), at(12.45, 7.9, 11.0), at(12.4, 9.0, 11.0), at(12.0, 9.9, 10.8), at(11.7, 10.3, 10.7)]
+    size = [(1.0, 1.0), (1.45, .9), (1.4, .75), (1.15, .65), (.8, .55)]
+    if sy < 0:
+        run_, size = run_[:3], [(1.0, 1.0), (1.2, .85), (.85, .7)]
+    horn = Limb(run_, size, [(1.0, 0.0, 0.0)] * len(run_), 2.4)
+    out.append(Stroke(horn, blend=.12))
+    mid = horn.middle
+    wide, tall = (np.interp(np.linspace(0, 1, len(mid)), np.linspace(0, 1, len(size)), [h[k] for h in size])
+               for k in (0, 1))
+    run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(mid, axis=0), axis=1))]
+    for place in np.arange(.9, run[-1] - .8, .62):
+        k = int(np.searchsorted(run, place))
+        d = mid[min(k + 3, len(mid) - 1)] - mid[max(k - 3, 0)]
+        d = d / np.linalg.norm(d)
+        across = np.cross(d, (0, 0, 1.0))
+        across /= np.linalg.norm(across)
+        for lean_ in (1, -1):
+            cut = [mid[k] + wide[k] * .97 * np.sin(a) * across + np.array([0, 0, tall[k] * .97 * np.cos(a)])
+                   + d * lean_ * .42 * a for a in sx * np.array([.05, .4, .75, 1.15])]
+            out.append(Stroke(rod([tuple(q) for q in cut], .13), 'cut', .02))
     line_ = rod(pts, half).middle
     radius = np.interp(np.linspace(0, 1, len(line_)), np.linspace(0, 1, len(half)), half)
     length = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line_, axis=0), axis=1))]
@@ -735,7 +777,8 @@ def serpent(sx, sy):
         i = min(int(np.searchsorted(length, run)), len(line_) - 4)
         p, d = line_[i], line_[i + 3] - line_[i - 3]
         d /= np.linalg.norm(d)
-        out_ = np.array([sx, 0.0, 0.0]) - d * d[0] * sx
+        out_ = np.array([.6 * sx, 0.0, .8])
+        out_ = out_ - d * (d @ out_)
         out_ /= np.linalg.norm(out_)
         across = np.cross(d, out_)
         r = radius[i] * .98
