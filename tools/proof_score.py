@@ -51,7 +51,7 @@ MIN_HARD = 40                # of the 60: sculptural or luxury work (agent/EXAM.
 HOUR_S = 3600
 CHECK_LIMIT_S = 2 * 3600     # the checker's own limit; not part of the photo's hour
 READINGS = 3
-ORDER = {'karat': '18k', 'colour': 'yellow'}
+ORDER = {'karat': '18k'}             # an order names no colour: it is read on the photo
 
 
 def fail(message: str):

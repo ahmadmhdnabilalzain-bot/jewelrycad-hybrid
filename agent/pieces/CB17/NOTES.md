@@ -12,6 +12,7 @@
 
 ## Next
 
+- Since 2026-12-23 round 3 no longer counts as castable: 11 pairs of stones an earring are closer than 0.05 mm (`bench.stone_gap`). Round 4 must pass it before signing.
 - Last tally (round 3, by the card, on 2026-12-22): 0 of 3 say same piece; the round before: 1 of 3. One round without gain.
 - All three readers name WRONG: (1) muzzle, mouth and jaw: the mouth gapes, a thin ragged lower lip sticks out, the muzzle is narrow and pointed, the skin lumpy; (2) the plain top links: flat straight-cut plates with a scratched arc. The photo has bevelled faces and deep S-shaped scooped, curving ends that flow into the joints. One reader also names the joints (bare rings, straight pegs, gaps; minor).
 - Tried and did not work: a mouth cut 0.45 mm deep (reads as gaping); two exact flat plates with an arc (reads as flat slabs); a thin flush onyx slab for the nose (ragged sliver).

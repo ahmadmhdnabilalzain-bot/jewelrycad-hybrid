@@ -115,6 +115,7 @@ def _entries(element: Element, book: dict) -> list[dict]:
 def _element(page: Page, number: int, element: Element, book: dict, reading: Reading) -> None:
     stones = f', {element.stones} stones' if element.stones else ''
     page.head(f'### {number}. {element.said} x{element.count}, {element.role}; {element.technique}{stones}')
+    _seen(page, element)
     for name in dict.fromkeys((element.name, element.technique)):
         if name in vocabulary.parts():
             _term(page, vocabulary.parts()[name])
@@ -128,6 +129,24 @@ def _element(page: Page, number: int, element: Element, book: dict, reading: Rea
             page.gaps.append(f'element {number} ({element.said}): {missing} in agent/brief_map.yaml')
 
 
+def _seen(page: Page, element: Element) -> None:
+    seen = [f'made of {element.made_of}' if element.made_of else '',
+            '' if element.relief is None else f'relief {element.relief:g} of its width',
+            f'lies {element.lies}' if element.lies else '']
+    if any(seen):
+        page.add(f'Read on the photo: {"; ".join(filter(None, seen))}.')
+
+
+def _unanswered(page: Page, ordered: list[Element]) -> None:
+    """One gap line for all the elements: the questions of bench.reading that the reading left open."""
+    open_: dict[tuple, list] = {}
+    for number, element in enumerate(ordered, 1):
+        if element.unanswered:
+            open_.setdefault(element.unanswered, []).append(str(number))
+    for asked, numbers in open_.items():
+        page.gaps.append(f'reading: {", ".join(asked)} not answered for element {", ".join(numbers)}')
+
+
 def _stage(element: Element, book: dict) -> int:
     return min((e['stage'] for e in _entries(element, book) if 'stage' in e), default=4)
 
@@ -136,8 +155,10 @@ def _elements(page: Page, reading: Reading, book: dict) -> None:
     page.head('## Elements, in the order of building', 'elements')
     page.add('Only the first line of a skill page is quoted: read each page named below whole before building it.')
     page.refs('Order', book['everything']['order_of_building'], GENERAL)
-    for number, element in enumerate(sorted(reading.elements, key=lambda e: _stage(e, book)), 1):
+    ordered = sorted(reading.elements, key=lambda e: _stage(e, book))
+    for number, element in enumerate(ordered, 1):
         _element(page, number, element, book, reading)
+    _unanswered(page, ordered)
 
 
 def _conditional(page: Page, reading: Reading, book: dict) -> None:

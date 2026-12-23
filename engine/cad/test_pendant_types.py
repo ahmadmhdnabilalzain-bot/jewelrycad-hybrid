@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 
 from cad import pendant_intent as PI  # noqa: E402
 from cad import plan as CP  # noqa: E402
+from cad.types import PlanGap  # noqa: E402
 from export import clean_for_stl, stl_ok  # noqa: E402
 from understand import parse_spec  # noqa: E402
 
@@ -80,6 +81,11 @@ WRITTEN = {
     "locket": _written("pendant.locket"),
     "bar": _written("pendant.bar"),
 }
+
+
+# Readings that ask for work this route has no builder for: it must say what, not build the piece without it.
+REFUSED = {"CB10": ("engraving.hand", "texture.florentine", "motif.acanthus", "7 x round"),
+           "quatrefoil": ("milgrain", "motif.quatrefoil")}
 
 
 def stones_wanted(spec) -> int:
@@ -157,6 +163,11 @@ def main(names: list) -> None:
     for name in names or cases:
         try:
             fails = check(name, cases[name], renders)
+            fails += ["built, though it is listed in REFUSED"] if name in REFUSED else []
+        except PlanGap as e:
+            fails = [f"refused without naming {want}" for want in REFUSED.get(name, ("why (not in REFUSED)",))
+                     if want not in str(e)]
+            print(f"{'FAIL' if fails else 'PASS'} {name}: refused, {e}")
         except Exception as e:  # report every case before failing the run
             fails = [f"{type(e).__name__}: {e}"]
             print(f"FAIL {name}: {fails[0]}")
