@@ -120,6 +120,7 @@ CODE_PATHS = (
     'tools/gate_rules.py', 'tools/launch_gate.py', 'tools/launch_gate_c.py', 'tools/launch_gate_local.py',
     'tools/launch_gate_judge.py', 'tools/gate_workflow.py', 'tools/known_inputs.py', WORKFLOW,
     'tools/score_phase0.py', 'tools/tripo_generate.py',  # imported by engine/inlays.py and engine/tripo_cache.py
+    'tools/bench_exam.py', 'tools/proof_run.py',         # by engine/bench/coarse_look.py and quick_check.py
 )
 INPUT_PATHS = (
     'analysis/benchmark', 'analysis/understanding', 'analysis/design_intent',
