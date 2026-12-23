@@ -95,6 +95,7 @@ folds), masses for what is broad (cheek, brow, body); build those first, then cu
   `base`: the plain form the heights are read on; `seen`: the form at crest height, on which pixels are read.
   `base = ground(form)` first, `on(base, field, even=1.0)` last, then
   `metal = locks.finish(form)[0]`: it works a coarse grid finer (so build at .06 to .08),
+  evens the triangles (their zigzag showed on polished gold),
   mends the valleys and refuses saw teeth; bore, seats and prongs are cut after it. Name a rosette's cuts in
   `wanted=[(place, mm)]`, or their rims are rounded.
   While placing: `lay(..., keep=kept)` works out only the lock you changed, and `clay.sheet(photos, {'old': a, 'new': b},

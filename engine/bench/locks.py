@@ -386,7 +386,9 @@ def finish(form: clay.Clay, wanted=()) -> tuple:
         n = np.array(form.field.shape)
         form = replace(form, field=zoom(form.field, (2 * n - 1) / n, order=3).astype(np.float32), step=form.step / 2)
     metal, report = clay.finish(form)
+    rough = metal.vertices.view(np.ndarray).copy()
     metal = facets.mend(metal, 1.5 * form.step, wanted)         # one step leaves a whole head's last teeth
+    metal = facets.even(metal, form, hold=np.any(metal.vertices != rough, axis=1))
     facets.refuse_teeth(metal, wanted)
     facets._owed.clear()
     return metal, report | {'teeth': facets.teeth(metal, wanted=wanted)['count'], 'volume_mm3': round(float(metal.volume), 2)}

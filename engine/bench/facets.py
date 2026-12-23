@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 import trimesh
 from scipy.signal import savgol_filter
-from scipy.sparse import coo_matrix
+from scipy.sparse import coo_matrix, diags
 from scipy.spatial import cKDTree
 
 if __name__ == '__main__':
@@ -83,6 +83,33 @@ def mend(mesh: trimesh.Trimesh, reach: float, wanted=(), rounds: int = 60) -> tr
         v[on] = mesh.vertices[on] + moved * np.minimum(1, reach / np.maximum(far, 1e-12))
         out.vertices = v
     return out
+
+
+def even(mesh: trimesh.Trimesh, form, hold=False, rounds: int = 5) -> trimesh.Trimesh:
+    """Each point slid along the form's surface to the middle of its neighbours, and at most one step of the form's grid.
+    Marching cubes lays its triangles along the grid, their lean alternating; polished gold shows that as a zigzag,
+    though the surface is within a micron of the form. The form does not move: the points stay on it. `hold`: per point, leave it (one `mend` moved off the form)."""
+    e, n = mesh.edges_unique, len(mesh.vertices)
+    near = coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n, n)).tocsr()
+    near = diags(1 / np.maximum(np.asarray(near.sum(1)).ravel(), 1)) @ near
+    was, v = mesh.vertices.view(np.ndarray), mesh.vertices.view(np.ndarray).copy()
+    free = ~(np.zeros(n, bool) | hold)                                      # a point on a crisp edge holds its line
+    free[mesh.face_adjacency_edges[mesh.face_adjacency_angles > np.radians(MEND_DEG)]] = False
+    for _ in range(rounds):
+        normal = form.normal(v)
+        slide = near @ v - v
+        v = v + slide - normal * (slide * normal).sum(1)[:, None]
+        v = v - form.distance(v)[:, None] * form.normal(v)
+        moved = v - was
+        v = was + moved * (free * np.minimum(1, form.step / np.maximum(np.linalg.norm(moved, axis=1), 1e-12)))[:, None]
+    crisp = mesh.face_adjacency_angles > np.radians(MEND_DEG)
+    while True:                                                             # where a slide folded the skin, undo it
+        out = trimesh.Trimesh(v, mesh.faces, process=False)
+        folded = (out.face_adjacency_angles > np.radians(MEND_DEG)) & ~crisp
+        back = mesh.faces[out.face_adjacency[folded]].ravel()
+        if np.array_equal(v[back], was[back]):
+            return out
+        v[back] = was[back]
 
 
 def refuse_teeth(mesh: trimesh.Trimesh, wanted=()) -> None:

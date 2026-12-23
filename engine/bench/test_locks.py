@@ -204,6 +204,25 @@ def test_the_hand_over_of_a_coarse_form_wobbles_less_than_its_own_grid():
     assert after < .75 * before, (before, after)
 
 
+def test_the_hand_over_evens_the_triangles_without_moving_the_form():
+    from trimesh.proximity import closest_point
+    form, _ = bars(.04)                                                      # fine enough to be handed over as it is
+    way = clay._unit(np.array([1.0, .37, .21]))
+    ends = [(end * 3.5 * way, 1.7) for end in (-1, 1)]
+    rough, metal = clay.finish(form)[0], locks.finish(form, ends)[0]
+
+    def turned(m):                                                    # the smooth skin: a face on a crease leans by right
+        crisp = m.face_adjacency_edges[m.face_adjacency_angles > np.radians(facets.MEND_DEG)]
+        smooth = ~np.isin(m.faces, crisp).any(1)
+        cos = (m.face_normals * form.normal(m.triangles_center)).sum(1)[smooth]
+        return np.percentile(np.degrees(np.arccos(np.clip(cos, -1, 1))), 95)
+
+    assert turned(metal) < .9 * turned(rough), (turned(rough), turned(metal))  # a mirror shows each face's lean
+    assert metal.is_watertight and np.abs(form.distance(facets.even(rough, form).vertices)).max() < .01, 'points stay on the form'
+    shift = closest_point(rough, metal.vertices[::7])[1].max()
+    assert shift < .05, f'no line on the piece may move: {shift}'
+
+
 def test_a_sculpted_piece_that_skipped_the_hand_over_is_refused_by_sign_off():
     import tempfile
     base = dome()
