@@ -62,7 +62,7 @@ def stud(step: float = 0.035):
     man -= heads.seat_cutter('round', STONE, STONE, depth=0.1, hole_ratio=None).translate([0, 0, drop])
     back = SEAT_AT - SEAT_D / 2
     man -= m3d.Manifold.cylinder(SEAT_HOLE + 1, (POST_D + 0.05) / 2, (POST_D + 0.05) / 2, 64).translate([0, 0, back - 1])
-    man = max(man.decompose(), key=lambda m: m.volume())
+    man = seats.one_casting(man, 'N6')
     post = rods.threaded_post(POST_D, back + SEAT_HOLE, POST_END, THREAD, plain=SEAT_HOLE + SMOOTH)
     return seats.manifold_to_trimesh(man), export.Stone('round', (STONE,), (0, 0, 0), (0, 0, 1), 'prong'), post
 

@@ -57,6 +57,9 @@ def plug(metal: trimesh.Trimesh, stones, order, limit_mm: float, ball_mm: float 
             near = _near(rooms, [ball])
             fill = m3d.Manifold.batch_boolean([ball, *near], m3d.OpType.Subtract) if near else ball
             bodies = sorted((solid + fill).decompose(), key=lambda b: b.volume())
+            if any(b.volume() >= seats.CRUMB_MM3 for b in bodies[:-order.bodies]):
+                raise ValueError(f'crevices: filling would drop a body of {bodies[-order.bodies - 1].volume():.2f} mm3; '
+                                 f'the order has {order.bodies}')
             solid = m3d.Manifold.compose(bodies[-order.bodies:])          # a crumb of a cut ball is not a casting
         left = _search(solid, order, limit_mm)
     return seats.manifold_to_trimesh(solid), left
@@ -75,7 +78,7 @@ def close_solid(solid: m3d.Manifold, rooms, order, limit_mm: float, ours=lambda 
             break
         filler = m3d.Manifold.batch_boolean([m3d.Manifold.batch_boolean(fillers, m3d.OpType.Add)] + _near(rooms, fillers),
                                             m3d.OpType.Subtract)
-        solid = max((solid + filler).simplify(simplify_mm).decompose(), key=lambda b: b.volume())
+        solid = seats.one_casting((solid + filler).simplify(simplify_mm), 'crevices.close_solid')
         after = _search_round(solid, todo, order, limit_mm)
         if not after or turn == ROUNDS - 1:
             left = _search_whole(solid, order, limit_mm)

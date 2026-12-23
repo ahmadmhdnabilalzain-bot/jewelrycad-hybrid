@@ -439,7 +439,7 @@ def build(photo: Path, step: float = 0.045) -> piece.Piece:
     clay = seats.trimesh_to_manifold(forms.solid([*ring_work(cam), *panther], step)).simplify(FACET)
     rail = seats.trimesh_to_manifold(rails()).simplify(FACET)
     metal = seats.apply_settings(clay, [setting], max_faces=None) + rail - wires.finger_hole(BORE)
-    metal = seats.manifold_to_trimesh(max(metal.decompose(), key=lambda m: m.volume()))
+    metal = seats.manifold_to_trimesh(seats.one_casting(metal, 'panther'))
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='panther')
     counted = [final_check.ReadStones('accent', 'round', len(STONES), SEAT['stone'])]
     return piece.Piece(metal, gems, order, cam, counted, plated=(('rhodium', coat(panther)),))

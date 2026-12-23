@@ -174,7 +174,7 @@ def castings(cam, step: float = 0.032):
     metal = wires.solid(HEAD, curves(cam), head(cam), fillet=0.12, step=step)
     sets = settings(cam)
     man = seats.apply_settings(seats.trimesh_to_manifold(metal).simplify(0.0004), sets, max_faces=None)
-    man = max((man - wires.finger_hole(BORE)).decompose(), key=lambda m: m.volume())
+    man = seats.one_casting(man - wires.finger_hole(BORE), 'rg158')
     gems = []
     for s in sets:
         d, seat, _ = s.stones[0]

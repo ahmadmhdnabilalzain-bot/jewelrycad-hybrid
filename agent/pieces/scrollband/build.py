@@ -163,7 +163,7 @@ def castings(step: float = STEP) -> tuple[trimesh.Trimesh, list[export.Stone]]:
     settings = stations()
     metal = seats.trimesh_to_manifold(relief).simplify(SIMPLIFY) + rail_band()
     man = seats.apply_settings(metal, settings, max_faces=None)
-    man = max((man - wires.finger_hole(BORE)).decompose(), key=lambda m: m.volume())
+    man = seats.one_casting(man - wires.finger_hole(BORE), 'scrollband')
     mesh = seats.manifold_to_trimesh(man)
     mesh.apply_transform(turn())
     return mesh, stones(settings)
