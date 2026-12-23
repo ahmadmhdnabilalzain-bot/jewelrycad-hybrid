@@ -2151,7 +2151,7 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
         F = module('cad.freeform_piece')
         body = spec is not None and F.is_gap(steps.records) and steps.run(
             'general_body', F.step_general_body, spec, framed if framed is not None else mesh, d, fit, target_id,
-            karat, {}, lambda c: gem_material(stone_type, c), required=False, module_name='cad.freeform_piece')
+            karat, order or {}, lambda c: gem_material(stone_type, c), required=False, module_name='cad.freeform_piece')
         if not body:
             return None
         built, placed = (body[0], body[1], cad_stone_rows(body[1], stones), body[2]), body[3]

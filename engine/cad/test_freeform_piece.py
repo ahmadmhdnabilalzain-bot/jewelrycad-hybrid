@@ -97,6 +97,13 @@ def test_a_non_ring_general_body_is_compared_with_its_placed_sketch():
     assert info["rebuilt_from"] is placed, info["rebuilt_from"]
 
 
+def test_the_order_reaches_the_general_body():
+    """An ordered bracelet length was dropped and every bracelet was built at 65 mm (FF-08)."""
+    spec = DesignSpec(piece=Piece(category="bracelet", type="bracelet.bangle"))
+    got, _, _ = _through_the_job(spec, {"length_mm": 200.0})
+    assert got["order"] == {"length_mm": 200.0}, got
+
+
 def test_no_sketch_stops_by_name():
     try:
         P.step_general_body(_spec(), None, None, None, 17.3, "18", {}, lambda c: c)
