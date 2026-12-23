@@ -174,6 +174,39 @@ class Clay:
         e = cKDTree(o).query(px, workers=-1)[0] * -np.asarray(z).ravel() / cam.f * np.where(Shape(o).contains_points(px), -1, 1)
         return cut, np.maximum(e.reshape(d.shape), np.minimum(d, middle(g[..., 0]) - g[..., 2]))
 
+    def meet(s, line, wide):
+        """Bring the skin to a line lying near it, fading out over `wide` mm and towards the line's ends."""
+        cut, g = s.region(line.min(0) - 2.5 * wide, line.max(0) + 2.5 * wide)
+        far, i = cKDTree(line).query(g.reshape(-1, 3), workers=-1)
+        t = np.linspace(0, 1, len(line))
+        off = gaussian_filter1d(map_coordinates(s.f, ((line - s.lo) / s.step).T, order=1), len(line) / 12, mode='nearest')
+        off = (np.clip(off, -.6, .3) * np.clip(4 * np.minimum(t, 1 - t), 0, 1))[i] * np.exp(-(far / wide) ** 2)
+        f = s.f[cut]
+        s.f[cut] = np.where(np.abs(f) < BAND, np.clip(f - off.reshape(f.shape), -BAND, BAND), f)
+
+    def behind(s, form, line, ahead, wide):
+        """The part of a form on the `ahead` side of a line drawn on the skin, cut straight in; the form's own skin comes to the line over `wide` mm."""
+        cut, d = form
+        g = np.stack(np.meshgrid(*[s.lo[k] + np.arange(cut[k].start, cut[k].start + d.shape[k]) * s.step for k in range(3)], indexing='ij'), -1).reshape(-1, 3)
+        n = s.onto(line)[1].mean(0)
+        n /= np.linalg.norm(n)
+        a, b = np.array([0, .4, -.9]), line[-1] - line[-2]      # past its start it goes back over the top
+        t = np.linspace(8, .1, 40)[:, None]
+        long = np.vstack([line[0] + a / np.linalg.norm(a) * t, line, line[-1] + b / np.linalg.norm(b) * t[::-1]])
+        flat = lambda q: q - (q @ n)[:, None] * n
+        along = np.gradient(flat(long), axis=0)
+        side = np.cross(along, n)
+        side *= np.sign((side @ ahead).sum())
+        side /= np.linalg.norm(side, axis=1, keepdims=True)
+        i = cKDTree(flat(long)).query(flat(g), workers=-1)[1]
+        past = ((flat(g) - flat(long)[i]) * side[i]).sum(1)
+        far, i = cKDTree(line).query(g, workers=-1)
+        past += 2 * np.clip((g - line.mean(0)) @ ahead - 2, 0, None) + 20 * np.clip(far - 7, 0, None)       # cut only beside the line itself
+        at = ((line - s.lo) / s.step - [k.start for k in cut]).T
+        off = gaussian_filter1d(np.clip(map_coordinates(d, at, order=1, mode='nearest'), -.6, .6), len(line) / 12, mode='nearest')
+        d = d - (off[i] * np.exp(-(far / wide) ** 2)).reshape(d.shape)
+        return cut, np.maximum(d, -past.reshape(d.shape))
+
     def onto(s, p):
         """Places near the skin, moved onto it, with the outward direction."""
         f, p = gaussian_filter(s.f, .15 / s.step), np.array(p, float)
