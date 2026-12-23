@@ -168,4 +168,46 @@ findings:
     fix: Pass the photo's size to unpack in the test.
     minutes_saved: 0
     effort: S
+  - id: AG-13
+    severity: P2
+    state: CONFIRMED
+    title: A job or a judgement that a refusal moved to the fallback model reports the primary model.
+    where: engine/jeweller/loop.py:163
+    evidence: |
+      Scripted answer with a fallback block and model claude-opus-5-5: result.json says model claude-opus-5-6 and names no other.
+      model.py:90 drops got['model']. A sticky later turn has no fallback block, so talk.jsonl cannot tell either.
+      Traced: Meter.add reads top-level usage only, so the declined attempts in usage.iterations are not counted in dollars.
+    effect: The exam gates one model; a piece designed or passed by another is indistinguishable from it.
+    fix: |
+      say() returns got['model']; result.json and handover.json list every model that designed and that judged. Test with a
+      fallback answer for each.
+    minutes_saved: 0
+    effort: S
+  - id: AG-14
+    severity: P2
+    state: CONFIRMED
+    title: One unusable answer of the judge or the coarse reader ends the whole job, without asking again.
+    where: engine/jeweller/model.py:88
+    evidence: |
+      Scripted reader: schema_enforcement_failed -> NoAnswer after 1 request; refusal -> the same; max_tokens with only
+      thinking -> StopIteration (judge.py:26); max_tokens in the JSON -> JSONDecodeError. Traced: _answers catches ToolError
+      only, so NoAnswer ends the job (loop.py:157) even from the advisory coarse look, and the other two are a traceback.
+    effect: A passing piece can be lost at the last step; the API says a schema failure can succeed when sent again.
+    fix: |
+      Send the request once more on schema_enforcement_failed or max_tokens, then turn it into a ToolError so the job goes on.
+      Test each stop reason through coarse_look and hand_over.
+    minutes_saved: 0
+    effort: S
+  - id: AG-15
+    severity: P3
+    state: TRACED
+    title: A resumed job builds the system prompt anew from the repository, which edits the history if a page changed.
+    where: engine/jeweller/loop.py:169
+    evidence: |
+      system_prompt() reads METHOD, CHECKLIST, KNOWLEDGE, the skill list and piece.py at each start; talk.jsonl keeps only
+      messages. claude-opus-5-6 rejects replayed thinking after a changed system prompt or tool list (400), not caught.
+    effect: A job resumed after an update of the repository fails on every retry. Within one process the history is append-only.
+    fix: Store the system prompt and tools with the talk and reuse them. Test a resume after a changed page.
+    minutes_saved: 0
+    effort: S
 earlier: {}
