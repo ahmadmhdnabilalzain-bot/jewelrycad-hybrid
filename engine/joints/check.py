@@ -25,6 +25,7 @@ MOTION_STEPS = 25
 STEP = 0.15
 REACH = 2.5
 TILT_DEG = 12.0  # the search repeats with the body tipped this far about each axis
+MOVES = tuple(itertools.product(range(3), (-1, 1)))  # (axis, sign): every way a body can creep
 
 
 def overlap(a: m3d.Manifold, b: m3d.Manifold) -> float:
@@ -32,22 +33,23 @@ def overlap(a: m3d.Manifold, b: m3d.Manifold) -> float:
 
 
 def escape_offset(fixed: m3d.Manifold, moving: m3d.Manifold, reach: float = REACH, step: float = STEP,
-                  tilts: bool = True) -> tuple | None:
+                  tilts: bool = True, moves: tuple = MOVES) -> tuple | None:
     """The offset at which `moving` has left `fixed`, or None when `fixed` holds it. Best-first search (farthest
     first) over the collision-free translations on a `step` lattice, repeated for small tilts about the body's own
-    centre."""
+    centre. moves: the directions it may creep in, where only those matter (a toggle is loose when slack; what counts
+    is that it does not follow the pull)."""
     bb = np.array(moving.bounding_box())
     centre = (bb[:3] + bb[3:]) / 2
     poses = [None] + ([(axis, s * TILT_DEG) for axis in np.eye(3) for s in (-1, 1)] if tilts else [])
     for pose in poses:
         body = moving if pose is None else moving.transform(rotation_about(centre, pose[0], pose[1]))
-        out = _search(fixed, body, reach, step)
+        out = _search(fixed, body, reach, step, moves)
         if out is not None:
             return out
     return None
 
 
-def _search(fixed, body, reach, step) -> tuple | None:
+def _search(fixed, body, reach, step, moves) -> tuple | None:
     def free(cell):
         return overlap(fixed, body.translate([c * step for c in cell])) <= OVERLAP_MM3
 
@@ -58,7 +60,7 @@ def _search(fixed, body, reach, step) -> tuple | None:
     queue = [(0.0, next(tick), start)]
     while queue:
         _, _, cell = heapq.heappop(queue)
-        for axis, sign in itertools.product(range(3), (-1, 1)):
+        for axis, sign in moves:
             nxt = tuple(c + (sign if i == axis else 0) for i, c in enumerate(cell))
             if nxt in seen:
                 continue

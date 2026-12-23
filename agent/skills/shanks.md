@@ -2,6 +2,7 @@
 
 Built by the planner, not listed elsewhere: cathedral shoulders `cad/shank_types.add_arches`; a flower-of-life or star
 rosette `cad/rosette` (one design, fixed size). Measured wall by width, and what to hollow under a tall head: [back](back.md#under-a-tall-head-and-the-plain-shank-measured-on-designer-ring-files).
+Ring too loose on a finished piece: `worn.ring_guard`, in `agent/skills/clasps.md`.
 
 ## Coiled and overlapping-segment bands (serpent, spiral, bypass): `bench.coil`
 

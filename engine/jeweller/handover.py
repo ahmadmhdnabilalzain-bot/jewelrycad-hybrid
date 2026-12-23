@@ -31,7 +31,7 @@ import yaml
 from PIL import Image
 
 import seats
-from bench import checklist, in_solid, look, reading, sizes, trace, versions, words
+from bench import checklist, follow, in_solid, look, reading, sizes, trace, versions, words
 from bench.camera import Camera
 from bench.pin_catch import PinBack
 from bench.piece import Piece, own_lighter
@@ -266,6 +266,7 @@ class Handover:
                 piece, digest, taken = self._rebuilt(out)
         except Refused as e:
             return no(str(e))
+        piece = replace(piece, remarks=(*piece.remarks, *follow.said(self.workshop.folder)))
         wrong = order_differences(self.order, piece.order)
         wrong += reading.differences(seen, piece.order.kind, piece.built, sum(s.count for s in piece.photo_stones))
         wrong += self._unsized(out, piece, taken)
@@ -278,6 +279,7 @@ class Handover:
         if wrong:
             return no(*wrong)
         digest += hashlib.sha256((out / 'reading.yaml').read_bytes()).hexdigest()     # another reading, another check
+        digest += ''.join(follow.said(self.workshop.folder))                           # a new line, a new sheet
         if before := self._kept_as(digest, out):
             rep, more = before['report'], before['more']
         else:

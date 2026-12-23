@@ -190,6 +190,12 @@ skill pages it names were opened; `knows` was called for it and `applied.yaml` n
 answer you opened and what you apply from it (`python -m bench.searches reading.yaml` outside the workshop); `sizes.yaml` holds the deciding sizes with their sources and `build.py` takes them
 (`bench.sizes`); and there are both weights.
 
+**One size changes, all follows** ([page](skills/resize.md)): the ordered `finger`, `length` and `stone` rows are apart from
+the rows the photo was read at (`photo finger`, `photo stone`), and every other length is worked out from them, never
+typed. A chain's or bracelet's pitch is worked out from the ordered length, never typed. Before you hand over, once:
+`python -m bench.follow build.py photo.png out/`. A size it says does not follow is built anew for that order, never
+scaled; the spec sheet says which.
+
 Write `lessons.yaml` first, passed or not (format: [`agent/lessons/`](lessons/README.md)): what went wrong, how it was
 seen, the cause, the cure, the measurement that proves it, the element it belongs to.
 
