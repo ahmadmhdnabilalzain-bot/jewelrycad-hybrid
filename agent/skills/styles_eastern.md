@@ -37,14 +37,42 @@ the British Museum's Omani necklaces found are silver with amulet cases.
 
 ## Ottoman and Turkish
 
-- **Know it:** floral ornament in gold set with turquoise and red cabochons or glass, favoured for brides
-  ([Met, late 18th century pendant](https://www.metmuseum.org/art/collection/search/881757)); wirework (telkari) of
-  thin twisted silver from Mardin and Midyat ([shop page, weak](https://www.nadirum.gold/blog/gerdanlik-ottoman-choker-necklace)).
-- **Layout** (judgement): a rosette or blossom centre, sprays or a crescent around it, drops below.
-- **Build:** a frame wire first, then the infill one gauge thinner (`bench.patterns`, `bench.strands`, gauge ladder in
-  `analysis/CONVENTIONS.md`); cabochons in collets; the blossom domed, not flat.
+Two different things: the old court and bridal work, and today's Turkish 22 k work. Say which the photo shows.
+
+- **Know it, old:** gold flowers and leaf tendrils set with coloured stones: turquoise on 3 of 3 Met records below, rubies
+  on the 2 court objects; rose-cut diamonds round a large foiled stone on an aigrette; grounds of green enamel.
+- **Know it, modern:** *Trabzon hasırı*, a fabric-like woven band; *burma*, a bangle of twisted doubled wire; *telkari*,
+  fine twisted wire bent into small motifs and soldered together (Mardin, Midyat; also silver).
+- **Layout** (judgement): old work has one rosette or blossom leading, sprays or a crescent round it, drops below; a
+  girdle clasp is wide and low (12.1 x 4.4 cm, Met 881755). Modern bands repeat without a centre.
+- **Build, flowers:** domed blossoms and separate leaves over one another (`clay.masses` where on the branch, else
+  `bench.foliage`); cabochons in collets, never faceted stones where the photo has domes.
+- **Build, filigree:** a frame wire, then the infill one gauge thinner (`bench.patterns`, `bench.strands`, gauge ladder in
+  `analysis/CONVENTIONS.md`); every wire soldered to its neighbour along a length.
+- **Build, hasır:** the real wire is 31 to 32 microns, far below any casting: model the band solid-backed with the weave
+  as surface rows, 1 to 1.5 mm a row, an odd number of rows from 5 to 19
+  ([TÜRKPATENT no. 94](https://ci.turkpatent.gov.tr/Files/GeographicalSigns/ae18fe14-323c-463c-b264-b8a04c2562e5.pdf):
+  22 k, an average bracelet 80 to 120 g). Tell the customer a cast copy does not flex.
+- **Build, burma:** two strands twisted together (the Erzurum registration: 22 to 28 twists,
+  [TÜRKPATENT no. 1681](https://ci.turkpatent.gov.tr/cografi-isaretler/8323));
+;
+  count the twists on the photo.
 - **Back** (judgement): filigree shows its own back, so every wire is finished; a solid dome is hollowed.
-- **Wrong when:** filigree read as a flat lace of one gauge; wires that only touch; faceted stones where the photo has domes.
+- **Wrong when:** filigree read as flat lace of one gauge; wires that only touch; the weave as a smooth band.
+
+## Ottoman and Turkish reference pieces
+
+Read through search results; open the record before quoting more.
+
+| Piece, date | What it is |
+|---|---|
+| [Girdle clasp, late 18th c., Turkey or Iraq](https://www.metmuseum.org/art/collection/search/881755) | gold, inlaid turquoise, glass cabochons; 4.4 x 12.1 x 1.1 cm |
+| [Pendant, late 18th c.](https://www.metmuseum.org/art/collection/search/881757) | gold floral work, turquoise and red stones or glass, bridal |
+| Girdle clasp, Met 91.1.1104a, attributed to Turkey | gold, coral, turquoise, pearl; date very broad |
+| [Aigrette holders, court](https://islamicart.museumwnf.org/database_item.php?id=object%3BISL%3Btr%3BMus01%3B28%3Ben) | gold, a moulded flower with gold leaves, diamonds, rubies, green enamel ground |
+| [Belts, court](https://islamicart.museumwnf.org/database_item.php?id=object%3BISL%3Btr%3BMus01%3B31%3Ben) | layered; gold flowers with ruby and turquoise centres on leaf tendrils |
+| [Aigrette, 18th c. (auction record)](https://www.sothebys.com/en/auctions/ecatalogue/2016/arts-islamic-world-l16220/lot.162.html) | rose-cut diamonds, emeralds, rubies, large foiled emerald; gold and silver |
+| [Earring, 1860-67](https://collections.vam.ac.uk/item/O79278/earring-earring-unknown/) | silver-gilt, red and green pastes; Turkey or the Balkans |
 
 ## Kundan and meenakari
 
