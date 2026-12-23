@@ -62,7 +62,7 @@ and joints.
 
 - **Know it** (judgement): few elements, clean continuous curves, open space, pavé against mirror polish, one idea
   repeated exactly. Vocabulary: `style.contemporary`, `style.minimal`.
-- **Under the stones:** an opening under each small stone, 0.3 to 0.5 of the stone's diameter; a halo or centre gallery
+- **Under the stones:** an opening under each small stone ([openwork](openwork.md), Azures); a halo or centre gallery
   is two frames 0.8 to 1.3 thick. High jewellery pierces behind stones for light (*à jour*) and hides the joins
   ([GIA](https://www.gia.edu/gia-news-research/metalwork-takes-bow-techniques-enhance-gemstone-jewelry)).
 - **Weight:** taken out with open backs or openwork, never with sealed hollows.
