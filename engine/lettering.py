@@ -23,6 +23,7 @@ rings have the finger axis Y and the word at the top, +Z (the ring frame).
 """
 from __future__ import annotations
 
+import itertools
 import math
 from dataclasses import dataclass, field, replace
 from itertools import pairwise
@@ -70,7 +71,7 @@ NECK = 0.55              # the air round a dot, an eye and an unjoined letter of
 BACK, SETBACK = 0.8, 0.6    # thickness of the hidden structure, and how far it lies behind the front (judgement)
 BAR, NECK_W = 1.0, 0.8      # width of a bar between letters (it carries the chain) and of a dot's neck (judgement)
 BAR_REACH = 5.0             # the longest open bar between two letters: longer bends in wear (judgement)
-RING_AIR = 0.25             # a ring stands this far off its end letter, held from behind
+RING_AIR = 0.55             # a ring stands this far off its end letter, held from behind
 NOTCH = 0.25             # no inside corner of a cut-out plate is sharper: a saw and a file cannot work it (judgement)
 HAMZA = 3.6             # the height of the lone hamza over or under an alif on a cut-out plate (judgement)
 FILLET = 0.6             # the radius with which a letter's stroke flows into a bail eye (judgement)
@@ -332,10 +333,15 @@ def _nearest(a: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, np.ndarray, floa
 
 def _bar(shape, p: np.ndarray, q: np.ndarray, width: float) -> np.ndarray:
     """A round-ended bar between two cells."""
-    P = np.stack(np.mgrid[:shape[0], :shape[1]], -1) - p
+    out = np.zeros(shape, bool)
+    reach = width / 2 / PITCH + 1       # only the cells round the bar can belong to it
+    lo = np.maximum(np.floor(np.minimum(p, q) - reach), 0).astype(int)
+    hi = np.maximum(np.minimum(np.ceil(np.maximum(p, q) + reach) + 1, shape), 0).astype(int)
+    P = np.stack(np.mgrid[lo[0]:hi[0], lo[1]:hi[1]], -1) - p
     d = q - p
     t = np.clip(P @ d / max(float(d @ d), 1e-9), 0, 1)
-    return np.linalg.norm(P - t[..., None] * d, axis=-1) * PITCH <= width / 2
+    out[lo[0]:hi[0], lo[1]:hi[1]] = np.linalg.norm(P - t[..., None] * d, axis=-1) * PITCH <= width / 2
+    return out
 
 
 def _join(a: np.ndarray, b: np.ndarray, width: float) -> np.ndarray:
@@ -449,7 +455,7 @@ def _hamza(r: _Raster) -> _Raster:
     """The alif's hamza drawn larger and free above (أ) or below (إ) it; the other marks stay."""
     above = "أ" in r.text
     parts = sorted(r.parts, key=lambda q: np.argwhere(q)[:, 0].mean())
-    old, parts = (parts[-1], parts[:-1]) if above else (parts[0], parts[1:])
+    _old, parts = (parts[-1], parts[:-1]) if above else (parts[0], parts[1:])
     shape = TS.shape("ء", "naskh").outline
     x0, y0, x1, y1 = shape.bounds()
     k = HAMZA / (y1 - y0)
@@ -483,20 +489,18 @@ def _runs(mask: np.ndarray, rows) -> dict:
 
 def _span(a: np.ndarray, b: np.ndarray, bad: np.ndarray, band: range, what: str) -> np.ndarray:
     """The shortest level bar from letter `a` to letter `b` on its right, behind both, never across an open eye."""
-    half, sink = round(BAR / 2 / PITCH), round(0.6 / PITCH)
-    best = None
+    half = round(BAR / 2 / PITCH)
     for rows in (band, range(half, len(a) - half)):      # beside the baseline if it can, else where the letters meet
         left, right = _runs(a, rows), _runs(b, rows)
-        for row in left.keys() & right.keys():
+        both = sorted(left.keys() & right.keys(), key=lambda row: (right[row][0] - left[row][1], row))
+        for row in both:
             c0, c1 = left[row][1], right[row][0]
-            start, end = c0 - sink, c1 + sink
-            gap = (c1 - c0) * PITCH
-            if gap <= BAR_REACH and not bad[row - half:row + half + 1, start:end + 1].any() \
-                    and (best is None or gap < best[0]):
-                best = gap, row, start, end
-        if best:
-            _, row, start, end = best
-            return _bar(a.shape, np.array([row, start], float), np.array([row, end], float), BAR)
+            if (c1 - c0) * PITCH > BAR_REACH:
+                break
+            for sink in (round(0.6 / PITCH), round(0.3 / PITCH)):      # into the letters: less where an eye is near
+                bar = _bar(a.shape, np.array([row, c0 - sink], float), np.array([row, c1 + sink], float), BAR)
+                if not (bar & bad).any():
+                    return bar
     raise LetteringError(f"lettering, back bar of {what}: no level bar of {BAR_REACH:.0f} mm or less between two letters "
                          f"that keeps out of the eyes; raise or engrave it on a plate")
 
@@ -509,21 +513,19 @@ def _held_from_behind(split: list, style: Style, base: int, what: str) -> tuple[
     eyes = ndi.binary_fill_holes(body) & ~body
     band = range(base, base + int(0.4 * style.height / PITCH))
     back = np.zeros_like(body)
-    for a, b in zip(bodies, bodies[1:]):
+    for a, b in itertools.pairwise(bodies):
         back |= _span(a, b, eyes, band, what)
     lab, n = ndi.label(marks, np.ones((3, 3)))
-    # a neck ends well inside a letter or the bar, never on the crumbs that rounding leaves beside a mark
-    firm = ndi.binary_opening(body & ~_dilated(marks, SD._disk(round(0.35 / PITCH))), SD._disk(round(0.25 / PITCH)))
-    target = np.argwhere((firm | back) & ~eyes)
+    target = np.argwhere((body | back) & ~eyes)
     for k in range(1, n + 1):
         dot = lab == k
         middle = np.argwhere(dot).mean(0)
         far = np.hypot(*(target - middle).T)
-        for end in target[np.argsort(far)][:int((far * PITCH <= REACH).sum())][::7]:
-            path = np.round(middle + np.linspace(0, 1, 80)[:, None] * (end - middle)).astype(int)
-            if not eyes[path[:, 0], path[:, 1]].any():      # behind: it may pass under a dot
-                deeper = end + (end - middle) / max(np.linalg.norm(end - middle), 1e-9) * (0.4 / PITCH)
-                back |= _bar(body.shape, middle, deeper, NECK_W)
+        for end in target[np.argsort(far)][:int((far * PITCH <= REACH).sum())][::4]:
+            deeper = end + (end - middle) / max(np.linalg.norm(end - middle), 1e-9) * (0.3 / PITCH)
+            neck = _bar(body.shape, middle, deeper, NECK_W)
+            if not (neck & eyes).any():      # behind: it may pass under a dot, never across an eye
+                back |= neck
                 break
         else:
             raise LetteringError(f"lettering, dots of {what}: a dot has no short way behind to a letter; raise or "
@@ -540,12 +542,15 @@ def _rings(split: list, back: np.ndarray, what: str) -> tuple[tuple, list]:
     marks = np.logical_or.reduce([m for _, m in split])
     eyes = ndi.binary_fill_holes(letters) & ~letters
     rows, cols = np.ogrid[:letters.shape[0], :letters.shape[1]]
-    outer, out, sink = EYE_HOLE_R + EYE_WALL, round((EYE_HOLE_R + EYE_WALL) / PITCH), round(0.6 / PITCH)
-    low = int(np.argwhere(letters)[:, 0].mean() + 0.6 / PITCH)
+    outer, out, sink = EYE_HOLE_R + EYE_WALL, round((EYE_HOLE_R + EYE_WALL) / PITCH), round(0.4 / PITCH)
+    low = int(np.argwhere(letters)[:, 0].mean() + 0.5 / PITCH)
     tall = int(0.8 / PITCH)
-    ends = (bodies[0], -1), (bodies[-1], 1)
+    name = np.logical_or.reduce(bodies)     # at this height the outermost letter may be the next one in
+    ends = (name, -1), (name, 1)
     wanted = low + round(1.0 / PITCH)
-    near = _dilated(letters, SD._disk(round(RING_AIR / PITCH) - 1))
+    # how far each cell is from the writing kept at its distance, and from a dot: a ring fits where both exceed its radius
+    near = ndi.distance_transform_edt(~_dilated(letters, SD._disk(round(RING_AIR / PITCH) - 1))) * PITCH
+    dot = ndi.distance_transform_edt(~marks) * PITCH
     for stem in (True, False):      # first on a stroke that runs on above and below, never on a tail's tip
         best = None
         for row in range(low, int(np.flatnonzero(letters.any(1))[-1]), 4):
@@ -560,13 +565,16 @@ def _rings(split: list, back: np.ndarray, what: str) -> tuple[tuple, list]:
                     break
                 column = edge + side * (out + round(RING_AIR / PITCH))
                 for _ in range(400):       # outward until nothing of the name is under it
-                    disc = np.hypot(rows - row, cols - column) * PITCH <= outer
-                    if not (disc & near).any():
+                    if not 0 <= column < near.shape[1] or near[row, column] > outer:
                         break
                     column += side * 2
-                if abs(column - edge) * PITCH > outer + 2.0:
+                if abs(column - edge) * PITCH > BAR_REACH:
                     break
-                found.append((row, column, edge, side, disc))
+                bar = _bar(letters.shape, np.array([row, edge - side * sink], float),
+                           np.array([row, column - side * round((EYE_HOLE_R + 0.45) / PITCH)], float), BAR)
+                if not out <= column < near.shape[1] - out or (bar & eyes).any() or dot[row, column] <= outer:    # eye, dot, off the canvas
+                    break
+                found.append((row, column, edge, side, bar))
             if len(found) == 2:
                 cost = abs(row - wanted) * PITCH + sum(abs(f[1] - f[2]) for f in found) * PITCH
                 if best is None or cost < best[0]:
@@ -577,14 +585,11 @@ def _rings(split: list, back: np.ndarray, what: str) -> tuple[tuple, list]:
         raise LetteringError(f"lettering, rings of {what}: no height at which both stand beside the end letters; raise "
                              f"or engrave it on a plate")
     rings, bars, centres = np.zeros_like(letters), np.zeros_like(letters), []
-    for row, column, edge, side, disc in best[1]:
-        hole = np.hypot(rows - row, cols - column) * PITCH < EYE_HOLE_R
-        rings |= disc & ~hole
-        bars |= _bar(letters.shape, np.array([row, edge - side * sink], float),
-                     np.array([row, column - side * round((EYE_HOLE_R + 0.45) / PITCH)], float), BAR)
+    for row, column, edge, side, bar in best[1]:
+        disc = np.hypot(rows - row, cols - column) * PITCH <= outer
+        rings |= disc & (np.hypot(rows - row, cols - column) * PITCH >= EYE_HOLE_R)
+        bars |= bar
         centres.append((row, column))
-    if (bars & eyes).any() or (rings & marks).any():
-        raise LetteringError(f"lettering, rings of {what}: a ring's bar would show in an eye; raise or engrave it")
     return (rings, bars), centres
 
 
@@ -664,8 +669,13 @@ def set_strokes(text: str, style: Style) -> Strokes:
             r.marks = _seated(r.body, r.parts, repr(word.text), necked=not layered)
             if r.hamza is not None:
                 r.marks |= r.hamza
-            r.mask = _cleaned(r.body | r.marks, r.body, GAUGES["cut_out"].eye)
-            r.body = r.mask & ~(r.marks & ~r.body)
+            if layered:     # the dots stand free: nothing between a dot and its letter is filled
+                clean = _mouths_opened(_cleaned(r.body, r.body, GAUGES["cut_out"].eye))
+                r.body = _closed(clean, NOTCH) & ~r.marks     # no inside corner a file cannot work
+                r.mask = r.body | r.marks
+            else:
+                r.mask = _cleaned(r.body | r.marks, r.body, GAUGES["cut_out"].eye)
+                r.body = r.mask & ~(r.marks & ~r.body)
     layered = style.mode == "cut_out" and _set_back(word)
     cols = _columns(rasters, style, word.text, layered)
     pad = int(math.ceil((5.0 if layered else 1.0) / PITCH))     # room for the rings beside the ends

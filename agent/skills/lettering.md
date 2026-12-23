@@ -41,19 +41,19 @@ No answer yet: hand over with the word named as open. A wrong sacred word is not
   confirmed, or naskh named as naskh. Never pass another script off as the one in the photo.
 - **Arabic cut-out plates are not delivered until outside readers pass the reworked tool** (they refused the earlier one,
   2026-12-23: false joins, dot pairs in one lump, rings swallowing end letters). Until then raise the name on a plate.
-- **Cut-out plates: naskh and `script`; never kufic** (two outside readers took a ha's foot for a dot). `name_plate` builds:
-  - **No false joins.** Alif, dal, dhal, ra, zay, waw and a hamza on the line never join on their left: they stay 0.55 apart,
-    and the word is held by a level 0.8 rail **under all the writing**, one 0.6 neck up to each joined group. A bar along
-    the baseline reads as lam: a spelling fault.
-  - **Dots** stay whole diamonds with 0.55 of air, pairs and triples keeping their arrangement, each on its own neck no
-    longer than 3; one group goes over its own tooth.
-  - **Eyes** stand 0.55 off the end letters on their own neck; a jump ring round one of a 0.9 plate needs an inner diameter of 1.2.
-  - It refuses (raise or engrave on a plate, or offer the other construction): kufic, ruqah, nastaliq, a dot, letter or eye
-    with no clear neck, and ؤ, whose hamza in this font hangs on a hairline.
-  - **The other construction, offer it too:** the whole name raised on a plate (`lettered_plate(name, 'raised')`): nothing
-    joins or hangs. The customer chooses.
-  - A stroke's point is ended in a round 0.6 end, never a spike; no inside corner is under radius 0.25. Have someone who is
-    not told the name read it.
+- **Cut-out plates: naskh and `script`; never kufic** (two outside readers took a ha's foot for a dot). For an Arabic name
+  `name_plate` builds two layers, 1.4 thick (sizes: judgement, ask the caster):
+  - **In front only the name**, the dots and two rings. Letters that do not join keep 0.55 of air; a bar along the baseline
+    reads as lam, a spelling fault. Dots are true rhombi, one, two or three, at their places: no dash, no caret, no stalk
+    in front. The hamza on an alif is drawn larger and free above it.
+  - **Behind**, 0.6 back and 0.8 thick: a level 1.0 bar on the shortest way between letters (5 at most, never in an open
+    eye) and a 0.8 neck from each dot to a letter or the bar.
+  - **Rings** at one height above the middle of the metal, 0.55 off the end letters, held from behind, so the name hangs
+    level; a jump ring round one needs an inner diameter of 1.6.
+  - It refuses (raise or engrave on a plate): kufic, ruqah, nastaliq, or a bar, neck or ring with no place.
+  - **The other construction, offer it too:** the whole name raised on a plate (`lettered_plate(name, 'raised')`).
+  - What is behind shows a little from the front and fully from a slant: show the customer the render at an angle too.
+    Have someone who is not told the name read it.
 - Kufic (raised or engraved) sets dots as rhombs side by side; ة keeps the font's tall stroke, so its dots sit high: show
   the customer the render first. Nastaliq needs 4.5 mm letters.
 - Joins and baseline at 5 to 15 mm: the joins between letters are part of the stroke, as wide as it; keep one baseline
@@ -63,7 +63,7 @@ No answer yet: hand over with the word named as open. A wrong sacred word is not
 ## 3. Sizes that cast (the tool's floors; it widens or refuses)
 | | stroke | eye inside a letter | gap between letters | stands up / goes in |
 |---|---|---|---|---|
-| cut-out plate | 0.6 | 0.4 | 0.55, on a rail | plate 1.2 thick as built |
+| cut-out plate | 0.6 | 0.4 | Latin joined; Arabic 0.55, held behind | 1.2 thick; Arabic 1.4 |
 | raised | 0.4 | 0.25 | 0.35 | up to 0.45 |
 | engraved | 0.4 | 0.25 | 0.35 | up to 0.5, 0.9 metal left under |
 

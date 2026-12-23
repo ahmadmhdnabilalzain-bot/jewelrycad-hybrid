@@ -1,10 +1,11 @@
-"""Run: uv run python test_lettering_cut.py (from engine/). The cut-out name plate. Flat outline checks on nine
-Arabic names (no solid): dots, false joins, rings, rail, saw and file. Built solids, read back, for three of them and
-for Latin names (nothing added that reads as a stroke)."""
+"""Run: uv run python test_lettering_cut.py (from engine/). The cut-out name plate. Arabic, flat checks on nine names (no
+solid): true dots held from behind, no false joins, the hidden structure, level rings, saw and file; three of them
+built and read back. Latin plates built: seated, nothing added that reads as a stroke."""
 import functools
 import math
 import tempfile
 import types
+from dataclasses import replace
 from pathlib import Path
 
 import manifold3d as m3d
@@ -13,7 +14,7 @@ from scipy import ndimage as ndi
 
 import lettering as L
 import surface_detail as SD
-from test_lettering import SARA, check, from_stl
+from test_lettering import SARA, check, from_stl, refused
 
 NAMES = ("محمد", "زينب", "خديجة", "يوسف", "زكرياء", "فاطمة")
 NOT_IT = {"محمد": "محمر", "زينب": "زينت", "خديجة": "حديجة", "يوسف": "يوسق", "زكرياء": "زكريا", "فاطمة": "فاطمه"}
@@ -82,79 +83,105 @@ def plates():
     return [(name, built(name).strokes) for name in NAMES + THREE_DOTS]
 
 
-def test_dots_are_separate_bodies(tmp=None):
+def dots_of(mask):
+    """The dots of a mask one by one: a round wider than a crumb leaves the diamonds."""
+    lab, n = ndi.label(ndi.binary_opening(mask, SD._disk(int(0.34 / L.PITCH))))
+    return [lab == k for k in range(1, n + 1)]
+
+
+def dots_held(s):
+    """Every dot of the front is reached from behind by metal that runs on into a letter or the bar."""
+    body, _ = ndi.label(s.back | s.bodies | (s.marks & s.back), np.ones((3, 3)))
+    main = 1 + int(np.argmax(ndi.sum(s.bodies, body, range(1, body.max() + 1))))
+    return all((dot & s.back).sum() * L.PITCH ** 2 > 0.1 and (body[dot] == main).any() for dot in dots_of(s.marks))
+
+
+def test_dots_are_true_dots(tmp=None):
     """Each joined piece shows as many dots as its letters have, each whole, at least the floor across, with air round
-    it and on its own short neck."""
+    it in front and held from behind."""
     for name, s in plates():
-        strokes = ndi.binary_opening(s.bodies, SD._disk(int(0.34 / L.PITCH)))     # without the rounded foot of a neck
-        necks, n = ndi.label(s.marks & ~ndi.binary_opening(s.marks, SD._disk(int(0.34 / L.PITCH))), np.ones((3, 3)))
-        for rows, cols in ndi.find_objects(necks):
-            reach = math.hypot(rows.stop - rows.start, cols.stop - cols.start) * L.PITCH
-            assert reach <= 3.2, (name, "a neck that runs across the writing", round(reach, 1))
         for text, piece in s.pieces:
             want = sum(DOTS.get(c, 0) for c in text)
-            # a round wider than the neck leaves the diamonds
-            lab, n = ndi.label(ndi.binary_opening(piece & s.marks, SD._disk(int(0.34 / L.PITCH))))
-            assert n == want, (name, text, "dots", int(n), want)
-            for k in range(1, n + 1):
-                dot = lab == k
+            found = dots_of(piece & s.marks)
+            assert len(found) == want, (name, text, "dots", len(found), want)
+            for dot in found:
                 assert 2 * ndi.distance_transform_edt(dot).max() * L.PITCH >= 0.6, (name, text, "a dot under the floor")
-                assert (s.marks & ~dot & ndi.binary_dilation(dot, iterations=2)).any(), (name, text, "a dot has no neck")
                 away = ndi.distance_transform_edt(~dot) * L.PITCH
-                assert away[strokes].min() >= L.NECK - 0.2, (name, text, "a dot on a stroke", float(away[strokes].min()))
-                rest = (lab > 0) & ~dot
-                assert not rest.any() or away[rest].min() >= L.GAUGES["cut_out"].eye - L.PITCH, (name, text, "dots run together", float(away[rest].min()))
+                assert away[s.bodies].min() >= L.NECK - 0.2, (name, text, "a dot on a stroke", float(away[s.bodies].min()))
+                rest = s.marks & ~ndi.binary_dilation(dot, iterations=2)
+                assert not rest.any() or away[rest].min() >= L.GAUGES["cut_out"].eye - L.PITCH, (name, text, "dots touch")
+        assert dots_held(s), (name, "a dot hangs on nothing")
+    s = dict(plates())["زينب"]          # planted: a dot with its neck filed off
+    cut = replace(s, back=s.back & ~ndi.binary_dilation(dots_of(s.marks)[0], SD._disk(20)))
+    assert not dots_held(cut), "a loose dot was not seen"
 
 
 def test_no_false_joins(tmp=None):
-    """A letter that does not join on its left stays apart from the next one: what holds the plate together runs under
-    all the writing and nowhere else."""
+    """In front, a letter that does not join on its left stays apart from the next one."""
     for name, s in plates():
-        _, V = s.grid.centres()
-        writing = V >= V[s.letters].min() - 0.1
-        lab, _ = ndi.label((s.letters | s.joints) & writing, np.ones((3, 3)))
+        lab, _ = ndi.label(s.letters | s.joints, np.ones((3, 3)))
         for k, (text, piece) in enumerate(s.pieces):
             for other, mask in s.pieces[k + 1:]:
-                assert not set(lab[piece & writing]) & set(lab[mask & writing]), (name, "joined", text, other)
+                assert not set(lab[piece]) - {0} & set(lab[mask]), (name, "joined", text, other)
                 gap = ndi.distance_transform_edt(~piece)[mask].min() * L.PITCH
                 assert gap >= L.GAUGES["cut_out"].eye, (name, "no gap", text, other, float(gap))
 
 
-def test_rings_stand_off(tmp=None):
+def back_faults(s):
+    """What is wrong with the metal behind: seen in an open eye, thinner than a neck, outside the writing's height, or
+    a long open run that would bend."""
+    eyes = ndi.binary_fill_holes(s.bodies) & ~s.bodies
+    faults = []
+    if (s.back & eyes).sum() * L.PITCH ** 2 > 0.02:
+        faults.append("seen in an eye")
+    firm = ndi.binary_opening(s.back, SD._disk(int(0.5 * L.NECK_W / L.PITCH) - 2))
+    if (s.back & ~ndi.binary_dilation(firm, SD._disk(4))).sum() * L.PITCH ** 2 > 0.05:
+        faults.append("thinner than a neck")
+    rows, front = np.flatnonzero(s.back.any(1)), np.flatnonzero((s.letters | s.joints).any(1))
+    if rows[0] < front[0] or rows[-1] > front[-1]:
+        faults.append("lower or higher than the letters")
+    open_run, _ = ndi.label(s.back & ~(s.letters | s.joints))
+    if any(math.hypot(a.stop - a.start, b.stop - b.start) * L.PITCH > L.BAR_REACH + 0.6
+           for a, b in ndi.find_objects(open_run)):
+        faults.append("a long open run")
+    return faults
+
+
+def test_back_is_hidden_and_firm():
     for name, s in plates():
-        U, V = s.grid.centres()
-        for u, v in s.bails:
-            away = np.hypot(U - u, V - v)[s.letters].min() - (L.EYE_HOLE_R + L.EYE_WALL)
-            assert away >= L.NECK - 0.15, (name, "a ring on a letter", float(away))
+        assert not back_faults(s), (name, back_faults(s))
+    s = dict(plates())["محمد"]           # planted: a bar drawn straight across the letters and their eyes
+    eyes = ndi.binary_fill_holes(s.bodies) & ~s.bodies
+    across = s.back.copy()
+    row = int(np.argwhere(eyes)[:, 0].mean())
+    across[row - 20:row + 20, np.flatnonzero(s.bodies.any(0))] = True
+    assert "seen in an eye" in back_faults(replace(s, back=across)), "a bar across an eye was not seen"
 
 
-def rail_of(s):
-    """The long level runs of what holds the plate, clear of the two rings: the rail, not the short upright necks."""
+def ring_faults(s):
+    """Two rings, level, above the middle of the metal, clear of the writing and held from behind."""
+    (_, vl), (_, vr) = s.bails
     U, V = s.grid.centres()
-    rings = np.logical_or.reduce([np.hypot(U - u, V - v) <= L.EYE_HOLE_R + L.EYE_WALL + L.NECK + L.JOINT for u, v in s.bails])
-    return ndi.binary_opening(s.joints & ~rings, np.ones((1, round(3.0 / L.PITCH))))
+    faults = []
+    if abs(vl - vr) > 0.05:
+        faults.append("not level")
+    if min(vl, vr) < V[s.letters | s.joints | s.back].mean() + 0.3:
+        faults.append("not above the middle")
+    for u, v in s.bails:
+        r = np.hypot(U - u, V - v)
+        if r[s.letters].min() < L.EYE_HOLE_R + L.EYE_WALL:
+            faults.append("on a letter or dot")
+        if not (s.back & (r < L.EYE_HOLE_R + L.EYE_WALL) & s.joints).any():
+            faults.append("not held")
+    return faults
 
 
-def rail_air(s, rail):
-    """The least distance (mm) from the rail to a dot or a letter's ink."""
-    return float(ndi.distance_transform_edt(~rail)[s.letters].min()) * L.PITCH
-
-
-def test_rail_keeps_off_dots_and_tails():
-    """A rail that swallows a dot or a tail changes the letter."""
-    railed = 0
+def test_rings_level():
     for name, s in plates():
-        rail = rail_of(s)
-        if rail.any():
-            railed += 1
-            assert rail_air(s, rail) >= L.NECK - 0.2, (name, "the rail touches the writing", rail_air(s, rail))
-    assert railed >= 5, ("names that need a rail", railed)
-    s = dict(plates())["زينب"]                  # planted: the rail run through the dot under the ba
-    rows = np.flatnonzero(rail_of(s).any(1))
-    dot_row = int(np.flatnonzero(s.marks.any(1))[0]) + round(0.3 / L.PITCH)
-    planted = np.roll(rail_of(s), dot_row - int(rows.mean()), axis=0)
-    planted |= planted.any(1)[:, None]
-    assert rail_air(s, planted) < L.NECK - 0.2, "a rail through a dot was not seen"
+        assert not ring_faults(s), (name, ring_faults(s))
+    s = dict(plates())["زينب"]
+    (ul, vl), right = s.bails
+    assert "not level" in ring_faults(replace(s, bails=[(ul, vl - 0.5), right])), "a crooked pair was not seen"
 
 
 def added_strokes(mesh, p):
@@ -175,12 +202,10 @@ def added_strokes(mesh, p):
 
 def test_added_strokes(tmp):
     """Latin name plates too add nothing that reads as a stroke, and a slanted bridge is seen."""
-    for name in ("Sara", "José", "Zoë", "Fatima", "1989", f"Sara {SARA}"):
+    for name in ("Sara", "José", "Zoë", "Fatima", "1989"):
         p = L.name_plate(name)
         assert not added_strokes(from_stl(p.solid, tmp), p), name
         assert_seated(p)
-    z = L.name_plate("زكرياء").strokes
-    assert not z.bars, ("no bar between letters that do not join", z.bars)
     p = L.name_plate("Sara")
     u0, (u1, v1) = p.strokes.grid.lo[0], p.strokes.grid.lo + np.array(p.strokes.grid.shape[::-1]) * L.PITCH
     bridge = m3d.Manifold.cube((8, p.top, 0.8), True).rotate((0, 45, 0)).translate(((u0 + u1) / 2, -p.top / 2, v1 - 1))
@@ -188,27 +213,31 @@ def test_added_strokes(tmp):
 
 
 def test_solids(tmp):
-    """Three names built, written to STL, read back as their own word and not as its neighbour."""
+    """Three names built, written to STL, read from the front as their own word and not as its neighbour; what holds
+    them lies the set-back behind the front face."""
     for name in SOLIDS:
         p = L.name_plate(name, font="naskh")
         mesh, _ = check(p, (NOT_IT[name],), tmp)
-        assert not added_strokes(mesh, p), (name, added_strokes(mesh, p))
+        grid, w = L._surface(mesh, p.chart, 0.04)
+        hidden = L._on(grid, p.strokes.grid, ndi.binary_erosion(p.strokes.back & ~(p.strokes.letters | p.strokes.joints),
+                                                              SD._disk(6)))
+        assert hidden.any() and w[hidden].max() <= p.top - L.SETBACK + 0.05, (name, "not set back", float(w[hidden].max()))
+        assert abs(p.top - (L.BACK + L.SETBACK)) < 1e-9 and mesh.center_mass[2] < p.strokes.bails[0][1], name
         print(f"solid {name}: ok")
+    refused("an Arabic plate too thin for two layers", lambda: L.name_plate(SARA, thickness=1.0), "1.00", "0.80")
 
 
 def test_outlines():
     for name, s in plates():
         if name in NAMES:
-            p = built(name)
-            assert_seated(p)
-            assert_sawn(p)
+            assert_sawn(built(name))
 
 
 if __name__ == "__main__":
-    test_dots_are_separate_bodies()
+    test_dots_are_true_dots()
     test_no_false_joins()
-    test_rings_stand_off()
-    test_rail_keeps_off_dots_and_tails()
+    test_back_is_hidden_and_firm()
+    test_rings_level()
     test_outlines()
     with tempfile.TemporaryDirectory() as d:
         test_solids(Path(d))
