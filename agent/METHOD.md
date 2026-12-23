@@ -20,6 +20,9 @@ parts of `build.py` from the first element on, so that only the changed one is b
 | 35 | first sign-off running, and the three readers packed from the same build | 70 | no new detail; finish what is in the build |
 | 45 | readings in; only the worst difference and the failing checks fixed; final sign-off running | 100: after each fix, in its `box` | hand over that build with its differences and failures named |
 
+**The first step** (seconds a run): `python -m bench.start <job>` (from `engine/`) writes a first `build.py` on the photo's
+outline and a page of what was read ([how](skills/start.md)).
+
 **The coarse look** (about 1.5 minutes): `python -m bench.coarse_look <piece>/build.py photo.jpg out/` (from `engine/`)
 draws one sheet and prints the text for one reader who has not built the piece. (As the agent: the `coarse_look` tool does both.) It asks for shape, count, place and depth
 only. It is **not** the verdict: the rule of `agent/JUDGE.md` with its three readers is unchanged. Do no casting work
