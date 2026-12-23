@@ -492,7 +492,8 @@ def _band_filled(body, hole, band: float,
                  floor: float | None = None) -> tuple[m3d.Manifold, m3d.Manifold, np.ndarray, list, int]:
     """(body, the same with its band filled to `band` mm around the hole, the band's axial extent per sector, its
     openings per sector, the sectors filled), both in the bore's frame (axis z). No bore is cut.
-    `floor`: a sector that already holds this much is left as the sketch has it (default: `band`)."""
+    `floor`: sectors are filled only within BAND_SMOOTH of one that holds less than this (default: every one under
+    `band`), so a band that is nowhere under its floor stays as the sketch has it."""
     radius = hole.id_mm / 2
     frame = S.frame_at(hole.centre, hole.axis)
     local = body.transform(np.linalg.inv(frame)[:3])
@@ -512,17 +513,23 @@ def _band_filled(body, hole, band: float,
     slots = _open_slots(local, breaks, extent, radius, band, far)
     reaches: dict[int, float] = {}
     head = _under_head(frame)
-    for i in range(BAND_SECTORS):
+    def short(of: float) -> np.ndarray:
+        return np.array([not all(_band_holds(local, (i + 0.5) * step, arm, radius, of, far)
+                                 for arm in _arms(extent[i], slots[i])) for i in range(BAND_SECTORS)])
+
+    wanted = short(band)
+    if floor is not None:  # only near a place under the floor, and running into it, so the fill makes no steps
+        near = short(floor)
+        wanted &= np.any([np.roll(near, k) for k in range(-BAND_SMOOTH, BAND_SMOOTH + 1)], axis=0)
+    for i in np.flatnonzero(wanted):
         mid = (i + 0.5) * step
-        if all(_band_holds(local, mid, arm, radius, floor or band, far) for arm in _arms(extent[i], slots[i])):
-            continue
         spans = [s for arm in _arms(extent[i], slots[i]) for s in _radial_spans(local, mid, sum(arm) / 2, far)]
         reach = min((a for a, b in spans if b > radius + band), default=0.0)  # a hole wider than the finger
         if any(a <= radius + band for a, _ in spans):
             reach = 0.0  # the band is here already, only thinner than asked: nothing above it to join
         if head[i] and reach > radius + band + SLOT_DEPTH_MM:
             reach = 0.0  # a hollow under the head: the band alone, not a block up to the head's far wall
-        reaches[i] = max(radius + band, reach + EMBED_MM) / math.cos(math.pi / BAND_SECTORS)
+        reaches[int(i)] = max(radius + band, reach + EMBED_MM) / math.cos(math.pi / BAND_SECTORS)
     filled = local
     if reaches:
         fill = m3d.Manifold.batch_boolean(_sleeves(reaches, extent, outlines, radius), m3d.OpType.Add)
