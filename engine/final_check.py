@@ -634,10 +634,10 @@ def check_bracelet_size(metal: trimesh.Trimesh, expected: Expected) -> list[Resu
         return [not_measured(name, 'ring_id', 'the metal is not a loop')]
     if got is None:  # the mesh path's station piece: its length is the bought chain the bench cuts
         return [Result(name, 'ring_id', WARN, None, expected.length_mm, 'mm', 'the order', '',
-                       'no builder measured the length: check it at the bench')]
+                       'no closed loop to measure the length on')]
     err = got - expected.length_mm
-    source = f'the order, +-{LENGTH_TOL_MM:.1f} mm' + ('' if expected.bangle else '; measured by the builder (bought '
-                                                    'clasp and chain are not in the files)')
+    source = f'the order, +-{LENGTH_TOL_MM:.1f} mm' + ('' if expected.bangle else '; measured round the assembly '
+                                                    '(bought clasp and chain are not in the files)')
     return [Result(name, 'ring_id', PASS if abs(err) <= LENGTH_TOL_MM else FAIL, got, expected.length_mm, 'mm', source,
                    '', f'{err:+.2f} mm off')]
 
