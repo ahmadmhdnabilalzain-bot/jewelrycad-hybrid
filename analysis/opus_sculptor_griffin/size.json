@@ -14,9 +14,14 @@
   "width": 1.01,
   "height": 1.023
  },
- "closed": true,
- "bodies": 1,
- "volume_mm3": 980.1,
+ "closed": {
+  "head": true,
+  "bar": true
+ },
+ "volume_mm3": {
+  "head": 952.3,
+  "bar": 28.3
+ },
  "wall_mm": {
   "all": [
    0.3,
@@ -26,7 +31,7 @@
   "neck": [
    0.22,
    0.32,
-   1.7
+   0.46
   ]
  }
 }

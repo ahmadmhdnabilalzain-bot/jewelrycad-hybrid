@@ -116,12 +116,13 @@ def join(D, h):
     bx = -16.6; way = []
     for px in [(1526, 1746), (1817, 1711), (2099, 1670), (2382, 1589), (2668, 1479)]: o_, d = C['B'].rays(np.array(px, float)); way.append(o_+d*((bx-o_[0])/d[0]))
     way = np.array(way); way = np.stack([np.interp(np.linspace(0, 4, 400), range(5), w) for w in way.T], 1); way = nd.gaussian_filter1d(way, 30, axis=0, mode='nearest')
-    s = tuple(slice(max(int((a-1.2-o)/h), 0), int((b+1.2-o)/h)) for a, b, o in zip(way.min(0), way.max(0), LO)); bar = cKDTree(way).query(G[s].reshape(-1, 3), workers=-1)[0].reshape(G[s].shape[:3])-.85; f[s] = np.minimum(f[s], np.maximum(bar, F.f[s]+.08)); say('bar')
-    return Field(f.astype(np.float32), h)
+    s = tuple(slice(max(int((a-1.2-o)/h), 0), int((b+1.2-o)/h)) for a, b, o in zip(way.min(0), way.max(0), LO)); bar = cKDTree(way).query(G[s].reshape(-1, 3), workers=-1)[0].reshape(G[s].shape[:3])-.85; whole = np.full(f.shape, 9., np.float32); whole[s] = smax(bar, F.f[s]+.08, .05); say('bar')
+    return Field(f.astype(np.float32), h), Field(whole, h)
 def largest(F):
     l, n = nd.label(F.f < 0); z = np.bincount(l.ravel())[1:]; print('loose pieces', n, sorted(z.tolist())[::-1][:5]); k = 1+z.argmax(); f = np.where((F.f < 0) & (l != k), .5*F.step, F.f)
     l, n = nd.label(f >= 0); z = np.bincount(l.ravel())[1:]; shut = (f >= 0) & (l != 1+z.argmax()); print('air shut in, cells', int(shut.sum())); assert shut.sum() < 50, 'a real hollow is shut in'; f[shut] = -.5*F.step
     return Field(np.where(np.abs(f) < 1e-4, 1e-4, f).astype(np.float32), F.step, F.lo)      # no value at zero: it makes slivers in the skin
 if __name__ == '__main__':
-    D = sys.argv[1]; F = largest(join(D, float(sys.argv[2]) if len(sys.argv) > 2 else .125)); np.savez(f'{D}/clay.npz', f=F.f, step=F.step, lo=F.lo)
+    D = sys.argv[1]; head, bar = (largest(b) for b in join(D, float(sys.argv[2]) if len(sys.argv) > 2 else .125)); F = Field(np.minimum(head.f, bar.f), head.step, head.lo)
+    for n, b in dict(head=head, bar=bar, clay=F).items(): np.savez(f'{D}/{n}.npz', f=b.f, step=b.step, lo=b.lo)      # clay = both together, for the pictures
     from look1 import four; four(F, .5).save(f'{D}/look.jpg')

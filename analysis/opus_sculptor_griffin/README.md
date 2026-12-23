@@ -30,11 +30,12 @@ Outline miss of the finished clay, mm (both ways, from `outlines.json`). The cla
 | back | .15 | .42 | .57 |
 
 Cameras: marks left out of the fit one at a time miss by .09 mm (median), .45 (worst); two brow marks never used in it pass within .04 mm.
-**Earlier fault worth knowing:** the side cameras were once turned about 11 degrees wrong while the left-out marks missed by only .1 mm, because nearly all marks lay on
-the near side of each photo. Marks seen from both sides (ear tips) cured it. A small miss alone does not prove a camera.
+**Earlier fault worth knowing:** the side cameras were once 9 (right) and 15 (left) degrees wrong against the front one, while the left-out marks missed by only .092 mm; the right fit
+has .088. The marks seen in both side photos all lay near the middle plane, which leaves the turn free. The ear tips, far out and seen from both sides, cured it; the brow marks, never in either fit,
+went from .85 and .42 mm to .04 and .01. A small left-out miss alone does not prove a camera. Both fits with their marks: `camera_test_case.json`.
 
 Size: length 26.6, width 20.4, height 18.7 mm; the museum gives 25.4, 20.6, 19.1. The photos do not allow all three: the clay is 5 % too long by the record,
-1 % too narrow, 2 % too low. Not forced; which is wrong, the record or the depth, is open. One closed body, 980 mm3, about 18.9 g in fine gold if the walls are as guessed
+1 % too narrow, 2 % too low. Not forced; which is wrong, the record or the depth, is open. Head and bar are two bodies, each closed: 952 and 28 mm3, together about 18.9 g in fine gold if the walls are as guessed
 (the museum page's weight, if it gives one, would test this).
 
 ## Known weak places, for the judges
@@ -47,7 +48,7 @@ Size: length 26.6, width 20.4, height 18.7 mm; the museum gives 25.4, 20.6, 19.1
 ## Run
 From this folder, `P=../../.venv/bin/python`, `W` any empty folder; each step takes under a minute:
 
-    $P masks.py photos $W; $P head.py $W; $P compose.py $W .1; $P size.py $W; $P sheets.py $W photos
+    $P masks.py photos $W; $P head.py $W; $P compose.py $W .1; $P size.py $W; $P sheets.py $W photos      # head.npz, bar.npz; clay.npz = both, for the pictures
     $P cams.py          # only when marks.py changes: fits the cameras anew into cams.json
     $P side.py $W photos out.jpg F:1450,1750,2800,2250:1      # one place enlarged, photo over clay
 

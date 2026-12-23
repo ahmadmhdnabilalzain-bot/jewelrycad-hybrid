@@ -3,7 +3,7 @@ import sys, numpy as np
 from PIL import Image
 from core import Field; from places import C, BOX; from see import picture
 FILE = dict(F='front', R='right', L='left', B='back')
-def clay(D): z = np.load(f'{D}/clay.npz'); return Field(z['f'], float(z['step']), z['lo'])
+def clay(D, name='clay'): z = np.load(f'{D}/{name}.npz'); return Field(z['f'], float(z['step']), z['lo'])
 if __name__ == '__main__':
     F = clay(sys.argv[1]); col = []
     for a in sys.argv[4:]:
