@@ -35,8 +35,8 @@ A field that cannot be mapped is an error, never dropped.
 |---|---|---|
 | `deliverables` stl, 3dm, pdf | `standard/` or `lightweight/` | the ordered version |
 | the other version's files, `FACTORY.md`, `sheet.png` | try folder | uploaded now; the app cannot show them until WB-03 |
-| `weights` | both STL volumes × density (`weight.exact`) | 14k to 22k; `recommended` = standard, `lightest` = lightweight, absent if there is none |
-| `renders`, `renders_metal_only` | delivered STL + its stone manifest, `render.render_job` | same renderer and 6-view floor as today |
+| `weights` | both STL volumes × density (`weight.exact`) | 14k to 22k; `recommended` = standard, `lightest` = lightweight; equal if there is none, as the older CAD path does |
+| `renders` | the hand-over's six `pictures/`, on white | 900 px, one set, labelled `pictures: workshop`; nothing waits for catalogue renders (conflicts with founder rows 53, 58) |
 | `checks.castable` | `sign_off.json` of the delivered version | the checker's own record |
 
 Refused, with the reason, before anything is uploaded: a folder whose `order.json` differs from the app's order; a
@@ -48,8 +48,8 @@ missing file; a sign-off that is not castable; a weight that does not match the 
 |---|---|
 | `delivered` | `done` |
 | `needs_better_photo` | `needs_attention` with `needed` as the reason |
-| `standard_only`, `not_finished` | `finalizing` |
-| `cannot_be_made` | `finalizing` with `needed` in `message`; the app has no end state for it yet (WB-02) |
+| `standard_only` | `finalizing`; the message says the lighter version is owed |
+| `not_finished`, `cannot_be_made` | `cannot_be_made`: the app treats it as `finalizing` plus an urgent alert; `needed` is for us, never shown (founder row 50; payload agreed with slice 13) |
 
 Each wish is answered `{text, applied, note}` in `handover.json` `changes`. No answer counts as not applied. If no wish
 of the latest request can be applied, the report is `unchanged` and the customer keeps the design.
@@ -81,5 +81,5 @@ in `handed_over` before they are bought.
 
 ## Not solved here
 
-Catalogue renders take far longer than the hour on 4 cores (`analysis/LAUNCH_GATE.md`): today's path has the same
-limit. The seconds will be measured in step 2.
+Catalogue pictures (3000 px or more, with and without stones) are not made for an agent delivery: they take hours on
+4 cores. Making them on a GPU is the founder's decision.
