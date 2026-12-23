@@ -8,15 +8,36 @@ outside it with words. Code: `engine/bench/part_library/`. What is still missing
 ## Filigree petal or plate (`filigree.petal`)
 
 Fine wire fill inside rails, on a flat, cupped or curled face; inner rails (midrib, veins) by their lines. For petals,
-leaves, plates and pendants filled with lattice. Range: 4 to 30 mm long, rail 0.55 to 1.4, fill from 0.25 up to the
-rail, cup up to half the half width, curl up to half the length; openings at least 0.4 mm, checked on the metal.
-`cup` above 0 lifts the edges, below 0 domes the petal. Scrolls inside a frame are not this part (`bench.wires`).
+leaves, plates and pendants filled with lattice. Scrolls inside a frame are not this part (`bench.wires`).
+
+- Patterns: diamond, grid, hex, scales, flower_of_life (cell from 3 mm) and star (hemp-leaf stars, cell = the
+  triangle's side, from 2.6 mm at a 0.25 wire: the densest star the 0.4 mm opening rule allows). The star is for framed shapes, not round a
+  whole band.
+- Wires of different directions lie a little over and under each other. Where a cell is cut too small at a rail, the
+  short wire is left out, not webbed over.
+- On request: `cord` (twisted second rail, from 0.6), `grain` (a granule on each crossing, from 0.4).
+- Range: 4 to 30 mm long, rail 0.6 to 1.4, fill from 0.25 up to the rail, cup up to half the half width, curl up to
+  half the length; openings at least 0.4 mm, checked on the metal. A 0.25 wire passes castability with a warning.
 
 ```python
 mm = trace.to_chart(cam, trace.Flat(z), petal_px)        # round the petal, base and tip traced the same way
-metal = filigree.petal(mm, base, tip, cup=1.2, curl=2.0, cell=1.6, pattern='diamond', rail=.7, wire=.28)
-metal = filigree.petal(mm, base, tip, ribs=[[base, tip]], pattern='flower_of_life', cell=3.6)
+metal = filigree.petal(mm, base, tip, cup=1.2, curl=2.0, pattern='star', cell=2.8, wire=.25, rail=.6)
+metal = filigree.petal(mm, base, tip, cell=.9, wire=.25, ribs=[[base, tip]], cord=.6, grain=.5)
 ```
+
+Measured on a 15 x 9 mm cupped petal (109 mm² of face), thickness weighted by area:
+
+| fill | metal surface per mm² of face | p10 / p50 mm |
+|---|---|---|
+| diamond 1.6, wire .28 | 1.32 | 0.277 / 0.701 |
+| diamond 0.9, wire .25 | 1.65 | 0.247 / 0.375 |
+| star 2.8, wire .25, rail .7, midrib | 1.85 | 0.246 / 0.701 |
+| the same with cord and grain | 2.01 | 0.247 / 0.701 |
+| star 2.8, wire .25, rail .6 | 1.80 | 0.246 / 0.285 |
+| designer's 011, whole piece | not known per petal | 0.244 / 0.247 |
+
+The designer's flower carries 9,914 mm² of surface in all ([designer_vs_ours](../analysis/designer_vs_ours/README.md)).
+At 1.8 to 2.0 per mm² that is about 5,000 mm² of petal face. This is not a petal-to-petal comparison.
 
 ## Granulation (`granules.dome`, `granules.field`)
 
@@ -43,4 +64,16 @@ point to point, so trace enough points for a smooth curve.
 metal = rope.petal(mm, base, tip, rope=.9, cup=1.0, ribs=[[base, tip]])   # mm: round the petal on the photo
 metal = rope.petal(mm, base, tip, rope=.8, fill='diamond', cell=1.6)
 metal = rope.ring(mm, base, tip, 5, centre=middle, rope=.8, cup=1.0)      # one petal traced, five built
+```
+
+## Lattice shank (`shank.lattice`)
+
+An openwork ring shank: two rails, a lattice between them flush with the outside, and a solid sizing plate at the back.
+It goes once round the finger; fuse the head on top. Read off the photo: width, cell, pattern, rail.
+Range: bore 14 to 23 mm, width 4 to 14, thickness 1.0 to 2.2, rail 0.8 to 1.6, at least 1.5 mm between the rails,
+plate 6 mm up to half the ring. The finger hole is cut exactly.
+
+```python
+metal = shank.lattice(bore=17.3, width=7.0, cell=2.0, pattern='diamond')
+metal = shank.lattice(bore=18.0, width=8.0, pattern='hex', cell=2.2, plate=14.0)
 ```
