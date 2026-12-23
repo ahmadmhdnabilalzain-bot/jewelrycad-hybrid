@@ -349,8 +349,14 @@ def _open_slots(local, breaks: list, extent: np.ndarray, radius: float, band: fl
         lo, hi = extent[i]
         open_ = [(a, b) for a, b in found if a > lo and b < hi and not any(
             r < radius + band + SLOT_DEPTH_MM for r, _ in _radial_spans(local, mid, float(a + b) / 2, far))]
+        # a rail that leaves the hoop's width shows only a sliver inside it: the opening runs out to the edge, as long
+        # as most of the band stays (under a head a break at one edge would otherwise take the band away: CB03)
+        if open_ and open_[0][0] - lo < ARM_MIN_MM and open_[0][1] - lo <= (hi - lo) / 2:
+            open_[0] = (lo, open_[0][1])
+        if open_ and hi - open_[-1][1] < ARM_MIN_MM and hi - open_[-1][0] <= (hi - lo) / 2:
+            open_[-1] = (open_[-1][0], hi)
         edges = [lo, *[v for slot in open_ for v in slot], hi]
-        slots.append(open_ if all(b - a >= ARM_MIN_MM for a, b in zip(edges[::2], edges[1::2])) else [])
+        slots.append(open_ if all(b == a or b - a >= ARM_MIN_MM for a, b in zip(edges[::2], edges[1::2])) else [])
     return slots
 
 

@@ -471,6 +471,34 @@ def test_the_exact_shank_meets_a_shoulder_in_one_fair_surface_not_a_notch():
     assert (out ^ far).volume() < 1e-7
 
 
+def test_a_break_at_the_edge_never_takes_most_of_the_band_away():
+    """CB03 under the head: a sliver of metal at one edge and a wide break beside it are not an opening to the edge."""
+    hole = FingerHole(17.3)
+    r = hole.id_mm / 2
+    local = m3d.Manifold.cylinder(0.05, r + 0.7, r + 0.7, 360, False).translate((0.0, 0.0, -1.5))
+    extent = np.array([[-1.5, 2.5]] * F.BAND_SECTORS)
+    breaks = [[(-1.45, 2.45)] for _ in range(F.BAND_SECTORS)]
+    assert F._open_slots(local, breaks, extent, r, 1.2, 40.0)[0] == []
+
+
+def test_a_rail_leaving_the_hoops_width_keeps_its_opening():
+    """rg154: the split shank's second rail leaves the band sideways, so only a sliver of it is inside the width the
+    lower half says the band has. The opening beside it is still the design's."""
+    hole = FingerHole(17.3)
+    r = hole.id_mm / 2
+    ring = m3d.CrossSection.circle(r + 0.7, 360) - m3d.CrossSection.circle(r, 360)
+    upper = m3d.CrossSection.square((40.0, 20.0)).translate((-20.0, -20.0))        # local y < 0 is the head's half
+    z = lambda section, lo, hi: section.extrude(hi - lo).translate((0.0, 0.0, lo))
+    local = z(ring - upper, -1.4, 0.72) + z(ring ^ upper, -1.4, 0.08) + z(ring ^ upper, 0.68, 1.75)
+    frame = F.S.frame_at(hole.centre, hole.axis)[:3]
+    filled, info = F.fill_band(local.transform(frame), hole)
+    assert info["sectors_filled"] > 0, "the thin band must be filled, or the test says nothing"
+    back = filled.transform(np.linalg.inv(F.S.frame_at(hole.centre, hole.axis))[:3])
+    for deg in (240.0, 270.0, 300.0):
+        spans = F._radial_spans(back, math.radians(deg), 0.38, 40)
+        assert not any(a < r + 1.0 for a, _ in spans), (deg, spans)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
