@@ -1,0 +1,38 @@
+# The first step: from a photo to a first shape
+
+    python -m bench.start <job folder>          # from engine/; the folder holds order.json and photo.png
+
+It writes `start.md` (what was read), `start.png` (red: where the shape and the photo differ), `cutout.png`,
+`elements.yaml` and `build.py`. No model is called: **you** read the photo, split the piece into the things a jeweller
+makes separately, write them into `elements.yaml` (the template says how), and run it again. Seconds each run.
+
+1. **Read the top of `start.md`.** `Ask first` means a dimension or the camera is missing. A flat piece with no
+   dimension needs `scale:` (two points, mm).
+2. **Camera,** before any depth (`camera:` in `elements.yaml`):
+   - ring or bangle: `ring: {head_foot, head_top, ignore}` with `inner_diameter_mm` in the order (`camera.fit_ring`;
+     add `inner_px`, `outer_px` where the hole is not seen). Look at `camera.png`; under 0.95 overlap, mend the marks.
+   - a turned flat piece: `stone: {outline, mm}` or `length: {ends, mm}` with `round:` (`bench.flat_camera`).
+   - without marks it is taken as face-on, which is right only for a flat piece shot straight.
+3. **Elements:** `wire` (points along the middle, `width_px`), `plate` and `dome` (outline, `holes`), `stones` (the
+   outline of one field: the stones in it are found, `bench.stones_on_photo`), `hoop` (the band the ring camera found,
+   no points). Count what you see; give each a name. Round a finger, `plate`, `dome` and `wire` lie on the head's top
+   plane or on the plane across the finger, whichever the camera sees better (column `plane` of the table).
+4. **Read the table** (mm the shape is wider or narrower than the photo, nine regions) and mend the outlines that miss.
+5. **Then work on `build.py`:** one `part_<name>` per element. See it with
+   `python -m bench.live look <job>/build.py <job>/cutout.png --folder <job>/live`. Replace each
+   solid by the right tool ([METHOD](../METHOD.md) lists them). Once you have edited it, the command writes
+   `build.new.py` instead and leaves yours alone.
+
+## What it does not read (yours to settle)
+
+- **Depth and thickness:** one face-on photo shows none. Set `thick_mm`, `height_mm`, `z_mm` from a second view, the
+  order or the kind of piece.
+- **A hoop is whole:** where a head takes the top of the band out of the round, cut it away yourself.
+- **A chain** has no camera here.
+- **A photo that is not on a plain ground** is refused: `python preprocess.py <original> <job>/photo.png`.
+
+## Design
+
+One command, no new dependency. Reused: `bench.cutout`, `camera.facing`, `camera.fit_ring`, `flat_camera`, `stones_on_photo.find_stones`,
+`fit_photo.regions`, `finished.most_like` (give `vocabulary:` ids), `agent/LIBRARY.md`. Solids are the simplest that lie
+on an outline, so that shape, count and place are wrong only where the reading is, and depth is visibly a placeholder.
