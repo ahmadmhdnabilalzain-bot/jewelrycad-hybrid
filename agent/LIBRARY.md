@@ -115,7 +115,9 @@ metal = gallery.ring((11, 9), height=3.5, count=6, style='scroll', wire=.6)
 
 ## Milgrain or rope border (`border.milgrain`, `border.rope`)
 
-**Draft, not for a finished piece:** `border.rope` only: strands break up and bunch at sharp corners (a star's points). `border.milgrain` is ready.
+**Draft, not for a finished piece:** `border.rope` only; not yet looked at again. Its lay is even round bends when the
+whole rope is on the face: trace the line at least half a rope inside the edge, or it hangs over and reads broken.
+`border.milgrain` is ready.
 
 Along any line traced on a face, open or closed, sunk into the metal and fused: one body, or it raises.
 Range: bead 0.4 to 1.2, rope 0.5 to 1.8 over all. `normal` is the way out of the face (default +Z).
