@@ -153,13 +153,18 @@ def is_gap(records: list) -> bool:
     return last is not None and "PlanGap" in str(last.get("report"))
 
 
+def pads_for(category: str) -> list[Pad]:
+    """The exact attachment a piece of this kind is worn by."""
+    if category in PENDANT_KINDS:
+        return [Pad("bail")]
+    if category == "earring":
+        return [Pad("post", direction=(0.0, 0.0, -1.0), diameter_mm=1.6)]
+    return []
+
+
 def request_for(spec, id_mm: float | None, size_mm: float | None, karat: int, framed: bool = False) -> Request:
     category = spec.piece.category
-    pads = []
-    if category in PENDANT_KINDS:
-        pads = [Pad("bail")]
-    elif category == "earring":
-        pads = [Pad("post", direction=(0.0, 0.0, -1.0), diameter_mm=1.6)]
+    pads = pads_for(category)
     pair = 2 if category == "earring" and spec.view.copies >= 2 else 1
     return Request(part=category, kind=category, size_mm=size_mm, pads=pads, bodies=pair,
                    finger_hole=FingerHole(id_mm) if id_mm else None,  # an open shank is still worn: a real gap is refused

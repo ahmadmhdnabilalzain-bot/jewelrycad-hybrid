@@ -81,6 +81,31 @@ def test_a_form_it_would_ruin_is_refused():
         raise AssertionError("a sheet thickened to twice its metal was delivered")
 
 
+def _pendant() -> trimesh.Trimesh:
+    """A loop with a drop of wire hanging to one side, rounded as a generated form is, face +Z, +Y up."""
+    import manifold3d as m3d
+
+    loop = trimesh.creation.torus(6.0, 1.3, major_sections=96, minor_sections=32)
+    ball = m3d.Manifold.sphere(1.3, 48)
+    drop = m3d.Manifold.batch_hull([ball.translate((2, -6, 0)), ball.translate((7, -14, 0))])
+    foot = m3d.Manifold.batch_hull([ball.translate((7, -14, 0)), ball.translate((2, -14.5, 0))])
+    out = (G.freeform._engine("seats").trimesh_to_manifold(loop) + drop + foot).refine_to_length(0.5).to_mesh()
+    mesh = trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
+    return mesh.apply_translation(-mesh.bounds.mean(axis=0))
+
+
+def test_a_pendant_gets_its_bail():
+    pose = C.Pose(1.0, np.eye(3), np.zeros(3), np.zeros(0))
+    _, report = G.general(C.Sketch(_pendant()), pose, kind="pendant")
+    assert [e["detail"] for e in report["exact"] if e["element"] == "pad"] == ["bail"], report["exact"]
+
+
+def test_a_closed_opening_is_named_and_a_kept_one_is_not():
+    truth = _pendant()
+    assert G.dropped_openings(truth, truth) == []
+    assert "front" in {d["view"] for d in G.dropped_openings(truth, truth.convex_hull)}
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):
