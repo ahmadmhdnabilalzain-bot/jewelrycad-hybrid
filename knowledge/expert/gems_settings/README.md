@@ -273,6 +273,9 @@ number, the designer number is used and marked ⟵ designer (§6).
 - Factory defaults of the MatrixGold, RhinoGold and RhinoArtisan cutter and pavé tools. Their docs list
   parameter names only; the RhinoArtisan numbers in the CSV are tutorial values.
 - Bar-setting dimensions (only product-listing sizes and a 0.1–0.2 stone gap were found); invisible-setting groove depth; a published bead-size-by-stone-size table.
+- Searched again 2026-12-23, patents included (e.g. US5123265A, US5437167A: full text not readable here): still no
+  invisible-setting groove depth or width, so no invisible seat. No gemstone briolette proportions or hole size either
+  (only glass-component listings, artbeads.com Swarovski 6010). Kite: retailer ranges only (`kt_*` rows).
 - GIA % limits per girdle grade (the AGS bands are used); baguette and step-cut proportions; step counts.
 - Any source for "model the seat 0.05–0.1 under the stone". The only numeric source says **over**
   (+0.05–0.12, L). The designer files (0 / −0.05) decide it.
