@@ -6,7 +6,7 @@ import numpy as np
 
 import seats
 
-SEG = 40
+SEG = 72                # round parts: facets at most 5 degrees apart (the quality gate's bar)
 EDGE_MM = 0.45          # width of a plate's raised edge
 EDGE_UP = 0.35          # and its height over the field
 
@@ -33,7 +33,7 @@ def ball(centre, radius: float, seg: int = SEG) -> m3d.Manifold:
     return m3d.Manifold.sphere(radius, seg).translate([float(v) for v in centre])
 
 
-def bar(points, radius: float, seg: int = 32) -> list[m3d.Manifold]:
+def bar(points, radius: float, seg: int = SEG) -> list[m3d.Manifold]:
     """A round bar along a line of points."""
     return [m3d.Manifold.batch_hull([ball(a, radius, seg), ball(b, radius, seg)])
             for a, b in zip(points[:-1], points[1:])]
@@ -41,7 +41,7 @@ def bar(points, radius: float, seg: int = 32) -> list[m3d.Manifold]:
 
 def ribbon(points, width: float, low: float, high: float) -> list[m3d.Manifold]:
     """A wall of `width` along a line on the face."""
-    disc = m3d.CrossSection.circle(width / 2, 32)
+    disc = m3d.CrossSection.circle(width / 2, SEG)
     return [slab(m3d.CrossSection.batch_hull([disc.translate([float(v) for v in a]),
                                               disc.translate([float(v) for v in b])]), low, high)
             for a, b in zip(points[:-1], points[1:])]
@@ -57,7 +57,7 @@ def smooth(points, per: int = 6) -> np.ndarray:
     return np.r_[np.vstack(runs), p[-2:-1]]
 
 
-def ring(centre, radius: float, wire: float, normal: str, seg: int = 48) -> list[m3d.Manifold]:
+def ring(centre, radius: float, wire: float, normal: str, seg: int = SEG) -> list[m3d.Manifold]:
     """A closed ring of round wire whose axis is 'X' or 'Z'."""
     t = np.linspace(0, 2 * np.pi, seg + 1)
     c, s, o = radius * np.cos(t), radius * np.sin(t), np.zeros_like(t)

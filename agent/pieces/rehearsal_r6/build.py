@@ -24,6 +24,7 @@ from bench import camera, checklist, judging, look, versions
 from bench.bail import Bail
 from bench.piece import Piece
 
+import dome
 import drops
 import plume
 import stones as setting
@@ -34,7 +35,7 @@ CHAIN_MM = 1.0
 BACK_MM = {False: 0.0, True: 0.55}          # where the back of the plates lies: standard, lightweight
 
 
-def casting(parts: list, cuts: list, name: str) -> trimesh.Trimesh:
+def casting(parts: list, cuts: list, name: str, shape=lambda body: body) -> trimesh.Trimesh:
     """One casting: its parts fused, its seats cut. Raises when it falls apart."""
     solid = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
     if cuts:
@@ -43,7 +44,7 @@ def casting(parts: list, cuts: list, name: str) -> trimesh.Trimesh:
     loose = [(round(b.volume(), 3), [round(float(v), 1) for v in b.bounding_box()[:3]]) for b in bodies[1:]]
     if sum(v for v, _ in loose) > 0.05:
         raise ValueError(f'{name}: falls into {len(bodies)} bodies, loose (mm3, corner): {loose[:8]}')
-    return seats.manifold_to_trimesh(bodies[0])
+    return seats.manifold_to_trimesh(shape(bodies[0]))
 
 
 def lens() -> camera.Camera:
@@ -54,12 +55,13 @@ def lens() -> camera.Camera:
 def build(photo: Path, light: bool = False) -> Piece:
     back = BACK_MM[light]
     main = plume.plume(back)
-    castings = [casting(main.parts, main.cuts, 'plume')]
-    findings, stones = [], list(main.stones)
+    castings = [casting(main.parts, main.cuts, 'plume', dome.solid)]
+    findings, stones = [], [dome.stone(s) for s in main.stones]
     for drop in drops.drops(back):
-        castings.append(casting(drop.parts, drop.cuts, drop.name))
-        findings.append((f'jump ring {drop.name}', drop.ring))
-        stones += drop.stones
+        lift = float(dome.height(*drop.eye))                # a drop hangs where its leaf tip is
+        castings.append(casting(drop.parts, drop.cuts, drop.name).apply_translation((0, 0, lift)))
+        findings.append((f'jump ring {drop.name}', drop.ring.apply_translation((0, 0, lift))))
+        stones += [replace(s, position=(*s.position[:2], s.position[2] + lift)) for s in drop.stones]
     order = checklist.Order('pendant', '18k', 'white', bodies=len(castings),
                             design='rehearsal_r6_light' if light else 'rehearsal_r6',
                             bail=Bail(plume.loop_centre(), 'X', CHAIN_MM))

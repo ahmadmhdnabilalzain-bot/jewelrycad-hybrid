@@ -57,8 +57,8 @@ def calibrated(spots: list[Spot], keep_out: Polygon | None = None) -> list[tuple
 def _bead(x: float, y: float, top: float, d: float) -> m3d.Manifold:
     r = seats.bead_diameter(d) / 2
     head = top - UNDER_MM + BEAD_OVER_MM - r
-    stem = m3d.Manifold.cylinder(head - top + BEAD_ROOT_MM, r, r, 32).translate([x, y, top - BEAD_ROOT_MM])
-    return stem + solids.ball((x, y, head), r, 32)
+    stem = m3d.Manifold.cylinder(head - top + BEAD_ROOT_MM, r, r, solids.SEG).translate([x, y, top - BEAD_ROOT_MM])
+    return stem + solids.ball((x, y, head), r)
 
 
 def _bead_places(at: tuple[Spot, float], others: list[tuple[Spot, float]]) -> list[tuple[float, float]]:
@@ -88,7 +88,7 @@ def rounds(chosen: list[tuple[Spot, float]], back: float):
         frame = seats.frame_at((spot.x, spot.y, seat), (0, 0, 1))
         cuts += seats.seat_only(d, frame, depth=seat - back + 1.0).cutters
         beads += [_bead(x, y, spot.top, d) for x, y in _bead_places((spot, d), chosen)]
-        bed = m3d.Manifold.cylinder(BEAD_ROOT_MM, d / 2 + BED_MM, d / 2 + BED_MM, 48)
+        bed = m3d.Manifold.cylinder(BEAD_ROOT_MM, d / 2 + BED_MM, d / 2 + BED_MM, solids.SEG)
         beads.append(bed.translate([spot.x, spot.y, spot.top - BEAD_ROOT_MM]))
         stones.append(export.Stone('round', (float(d),), (spot.x, spot.y, girdle), (0, 0, 1), 'pave'))
     return beads, cuts, stones

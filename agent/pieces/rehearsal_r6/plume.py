@@ -14,8 +14,16 @@ import stones as setting
 import trace as read
 
 EYE_R, EYE_WIRE = 0.85, 0.7
+WALL_MM = 1.6                        # every field stands on the same wall: no lump behind a thin part
+
+
+def under(top: float, back: float, wall: float = WALL_MM) -> float:
+    """The underside below a field at `top`; `back` takes gold out of the lightweight version from behind."""
+    return max(back, top - wall + back)
 LINK_MM = 1.2                        # from a drop's eye up to the eye that carries it
 EYE_Z = 1.4
+DROP_ROOM = 0.15
+SLIVER_MM = 0.3
 BAIL_BACK = 0.6                      # the bail plate stands off the back plane
 BAIL_Z = -0.55                       # the chain loop lies behind the bail plate
 LOOP_R, LOOP_WIRE = 1.65, 1.1
@@ -56,21 +64,44 @@ def _field_at(x: float, y: float, plates) -> float:
     return min(plates, key=lambda p: Polygon(p[0]).distance(Point(x, y)))[1]
 
 
+def _drop_rooms() -> m3d.CrossSection:
+    """What the drops' own eyes and stems need: they hang one link under the leaf tips."""
+    rooms = m3d.CrossSection()
+    for *_, stem_top, _small in read.DROPS:
+        x, y = read.mm('drop', [stem_top])[0]
+        hole = m3d.CrossSection.circle(EYE_R + EYE_WIRE / 2 + DROP_ROOM, solids.SEG)
+        stem = m3d.CrossSection.square([1.6, 6.0], True).translate([0.0, -3.0])
+        rooms += (hole + stem).translate([float(x), float(y)])
+    return rooms
+
+
+def _trimmed(outline: m3d.CrossSection, rooms: m3d.CrossSection) -> m3d.CrossSection:
+    """A plate with the drops' room taken out, and no sliver left standing beside it."""
+    round_ = m3d.JoinType.Round
+    return outline if (outline ^ rooms).area() == 0 else \
+        (outline - rooms).offset(-SLIVER_MM, round_, 2.0, solids.SEG).offset(SLIVER_MM, round_, 2.0, solids.SEG)
+
+
 def _leaves(work: Work, plates, halo, back: float) -> None:
     """The plates with their edges. A plate's edge stops where a higher plate lies over it."""
-    covered = solids.section(halo)
+    covered, rooms = solids.section(halo), _drop_rooms()
     for shape, top in sorted(plates, key=lambda p: -p[1]):
-        outline = solids.section(shape)
-        work.parts.append(solids.slab(outline, back, top))
+        outline = _trimmed(solids.section(shape).offset(read.PLATE_GROW_MM, m3d.JoinType.Miter, 3.0), rooms)
+        work.parts.append(solids.slab(outline, under(top, back), top))
         work.parts.append(solids.slab(solids.edge(outline) - covered, top - 0.2, top + solids.EDGE_UP))
         covered = covered + outline
-    for crop, line, width, top in read.RIBBONS:
-        work.parts += solids.ribbon(solids.smooth(read.mm(crop, line)), width, 1.5, top)
+    for crop, line, width, start, end in read.RIBBONS:
+        path = solids.smooth(read.mm(crop, line))
+        for i, top in enumerate(np.linspace(start, end, len(path) - 1)):
+            work.parts += solids.ribbon(path[i:i + 2], width, under(top, back, 3.0) if top > 4.5 else 1.5 + back, top)
+    for crop, x, y, r, top in read.VOLUTE_FLOOR:
+        disc = m3d.CrossSection.circle(read.length(crop, r), solids.SEG).translate(read.mm(crop, [(x, y)])[0].tolist())
+        work.parts.append(solids.slab(disc, under(top, back), top))
 
 
 def _boss(x: float, y: float, d: float, top: float, back: float) -> m3d.Manifold:
-    r = d / 2 + 0.45
-    return solids.slab(m3d.CrossSection.circle(r, 48).translate([x, y]), back, top)
+    r = d / 2 + 0.65
+    return solids.slab(m3d.CrossSection.circle(r, solids.SEG).translate([x, y]), back, top)
 
 
 def _collets(work: Work, items, back: float) -> list:
@@ -78,7 +109,7 @@ def _collets(work: Work, items, back: float) -> list:
     for crop, px, py, dpx, top in items:
         x, y = read.mm(crop, [(px, py)])[0]
         d = read.length(crop, dpx)
-        work.parts.append(_boss(x, y, d, top, max(back, 0.4)))
+        work.parts.append(_boss(x, y, d, top, under(top, back, 2.8)))
         spots.append(setting.Spot(x, y, d, top))
     return spots
 
@@ -87,6 +118,11 @@ def _bail(work: Work, back: float) -> list:
     crop, points, top = read.BAIL_PLATE
     outline = solids.section(read.mm(crop, points))
     low = BAIL_BACK + back
+    _, body, body_top = read.BAIL_BODY
+    body_cs = solids.section(read.mm(crop, body))
+    work.parts.append(solids.slab(body_cs, low, body_top))
+    for width in (0.5,):
+        work.parts.append(solids.slab(solids.edge(body_cs, width), body_top - 0.2, body_top + 0.6))
     work.parts.append(solids.slab(outline, low, top + back * 0.5))
     work.parts.append(solids.slab(solids.edge(outline, 0.4), top - 0.2, top + solids.EDGE_UP + back * 0.5))
     for line in read.BAIL_ARMS:
@@ -117,7 +153,7 @@ def plume(back: float) -> Work:
     _leaves(work, plates, halo, back)
 
     halo_cs = solids.section(halo)
-    work.parts.append(solids.slab(halo_cs, back, read.HALO_TOP))
+    work.parts.append(solids.slab(halo_cs, under(read.HALO_TOP, back, 2.0), read.HALO_TOP))
     work.parts.append(solids.slab(solids.edge(halo_cs, 0.55), read.HALO_TOP - 0.2, read.HALO_TOP + 0.45))
     crop, at, width, length = read.HALO_CENTRE
     cx, cy = read.mm(crop, [at])[0]
