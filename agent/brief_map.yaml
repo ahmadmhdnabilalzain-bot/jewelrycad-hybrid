@@ -83,7 +83,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
     weight: ['analysis/CONVENTIONS.md#8. Weight sanity table (18k yellow, union volume)?Thin fashion']
   ring.signet:
     weight: ['analysis/CONVENTIONS.md#8. Weight sanity table (18k yellow, union volume)?signet']
-    skills: [agent/skills/wearing.md, agent/skills/finish_plan.md]
+    skills: [agent/skills/medals.md, agent/skills/wearing.md, agent/skills/finish_plan.md]
     shank: ['analysis/CONVENTIONS.md#2. Ring sizing and shank?signet']
     recipe: ['knowledge/expert/cad_workflow/recipes.yaml#recipes.signet.steps', 'knowledge/expert/cad_workflow/recipes.yaml#recipes.signet.hidden']
   ring.five_stone:
@@ -169,7 +169,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-06'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-07'
       - 'knowledge/expert/sizing_findings/cast_vs_bought.csv#CVB-08'
-    skills: [agent/skills/necklaces.md, agent/skills/clasps.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md]
+    skills: [agent/skills/suites.md, agent/skills/necklaces.md, agent/skills/clasps.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md]
     tools: ['engine/cad/necklaces.py', 'engine/cad/chains.py', 'engine/bench/links.py#figure_eight', 'engine/bench/hanging.py',
             'engine/joints/rings.py', 'engine/joints/box_clasp.py']
   pendant:
@@ -199,7 +199,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'agent/skills/wearing.md#How many grams can an earring weigh (heavy earrings, the ear lobe)?One earring'
       - 'knowledge/expert/sizing_findings/earring_findings.csv#lobe_thickness'
     floors: ['knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.ear_post_diameter.by_karat.{karat}']
-    skills: [agent/skills/prongs_and_studs.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md]
+    skills: [agent/skills/suites.md, agent/skills/prongs_and_studs.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md]
     tools: ['engine/cad/earring_post.py', 'engine/cad/earring_build.py', 'engine/bench/hanging.py']
     hangs: ['agent/skills/necklaces.md#Does it hang right']
   earring.stud:
@@ -218,6 +218,8 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
   earring.hoop:
     closes: ['agent/skills/prongs_and_studs.md#Hinged closure on a sculpted hoop?Cut or buy', 'knowledge/expert/sizing_findings/earring_findings.csv#hoop_hinged_stuller', 'knowledge/expert/sizing_findings/earring_findings.csv#hoop_hinged_tube_stuller', 'knowledge/expert/sizing_findings/earring_findings.csv#hinged_hoop_construction', 'knowledge/expert/sizing_findings/findings.csv#FCW-073']
     tools: ['engine/cad/earring_hoop.py', 'engine/bench/hoop_closure.py']
+  pendant.medallion:
+    skills: [agent/skills/medals.md]
   pendant.locket:
     recipe: ['knowledge/expert/design_vocabulary/design_craft.yaml#locket_construction']
   cufflinks:
@@ -403,6 +405,9 @@ parts:
   - match: [style.indian_temple]
     rules: ['agent/skills/styles_eastern.md#Indian temple jewellery?Layout', 'agent/skills/styles_eastern.md#Indian temple jewellery?Wrong']
     skills: ['agent/skills/styles_eastern.md#Indian temple jewellery']
+  - match: [style.arabian_amulet]
+    rules: ['agent/skills/styles_eastern.md#Arabian amulet cases (hirz): Oman and Yemen?Wrong']
+    skills: ['agent/skills/styles_eastern.md#Arabian amulet cases (hirz): Oman and Yemen']
   - match: [style.victorian]
     skills: ['agent/skills/styles_western.md#Victorian']
   - match: [style.art_nouveau]

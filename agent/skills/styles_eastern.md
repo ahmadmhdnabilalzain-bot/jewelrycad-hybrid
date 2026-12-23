@@ -144,3 +144,20 @@ Read through search results; open the record before quoting more.
 | [Jasmine bud necklace, 19th c.](https://www.metmuseum.org/art/collection/search/39408) | gold and rubies, units on black thread; 69.9 cm long |
 | [Tiger-claw necklace, 19th c., Tamil Nadu](https://www.metmuseum.org/art/collection/search/784629) | kundan setting, rubies, emeralds, diamonds; 39.1 cm, 137.2 g |
 | [Marriage necklace, Chettiar](https://collections.vam.ac.uk/item/O94164/marriage-necklace-kazhutthuru-necklace-unknown/) | repoussé and piercing; pendant with Shiva and Parvati |
+
+## Arabian amulet cases (hirz): Oman and Yemen
+
+Devotional work: a case that holds a written text, worn on a necklace. The records are silver; a gold order is a
+translation, say so (judgement).
+
+- **Know it:** a tube or flat box lying crosswise, repeated danglers hung evenly below it.
+- **Layout and sections:** case [35 mm high, 110 wide, die-stamped front, spiral wirework and grains on the back, 14
+  danglers, 435 g](https://islamicworld.britishmuseum.org/collection/RRM41253); a rectangular case
+  [opening at one side, 9 crescent danglers](https://www.britishmuseum.org/collection/object/W_2009-6023-238); a framed
+  central rosette, [15 fixed loops above and 8 pairs of bells](https://www.britishmuseum.org/collection/object/W_2012-6010-352);
+  a Yemeni [case 130 mm](https://www.imj.org.il/en/collections/375701-0).
+- **Technique:** [twisted-wire filigree and grains](https://yemeni.ch/hirz-en.html).
+- **Order of design:** case, its end caps, hanging loops, the front field (frame, centre rosette, rows), danglers, back.
+- **Build:** a case with a real wall and a real opening or an honestly closed one; danglers as separate linked parts.
+- **Wrong:** a solid bar for a case; danglers cast touching each other; lettering invented on the front. Holy words: copy
+  only what the customer gives, and have it proofread.

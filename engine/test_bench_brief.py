@@ -296,6 +296,18 @@ def test_a_style_a_figure_and_the_back_bring_their_pages():
     assert 'agent/skills/human_figure.md' in figure and 'agent/skills/human_figure.md' not in gulf
 
 
+def test_a_set_a_medal_and_an_amulet_case_bring_their_pages():
+    def page(kind, name='motif.leaf'):
+        element = {'name': name, 'count': 1, 'technique': 'plain', 'role': 'main'}
+        return brief.brief(parse(reading_of(kind=kind, elements=[element]), 'r.yaml'))
+    for kind in ('necklace', 'earring.drop'):
+        assert 'agent/skills/suites.md' in page(kind)
+    assert 'agent/skills/medals.md' in page('pendant.medallion', 'relief.figurative')
+    assert 'agent/skills/medals.md' in page('ring.signet', 'head.signet_table')
+    amulet = page('necklace', 'style.arabian_amulet')
+    assert 'agent/skills/styles_eastern.md' in amulet and 'danglers' in amulet
+
+
 # (piece, (kind, [(element, technique)]), tools its build.py imports and calls). The elements are what a reader would
 # write from the photo (the piece's NOTES "counted on the photo"); the tools are read off its build.py.
 LEFT_OUT = [

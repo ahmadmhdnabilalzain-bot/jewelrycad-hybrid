@@ -377,6 +377,10 @@ styles:
     name: Ottoman / Turkish
     markers: ["floral gold with turquoise and red cabochons", "twisted-wire filigree (telkari)"]
     sources: [met.ottoman_pendant]
+  style.arabian_amulet:
+    name: Arabian amulet case (hirz)
+    markers: ["tube or box case worn crosswise", "danglers or bells hung below", "filigree and grains"]
+    sources: [bm.omani_hirz]
   style.kundan_meenakari:
     name: Kundan / meenakari
     markers: ["unclawed stones framed in bands of pure gold", "enamel on the back and inner faces"]
