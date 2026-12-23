@@ -25,11 +25,12 @@ FLOWER = "head.flower_cluster"
 PETALS = 6                  # round petals round one round centre touch their neighbours at exactly six
 CUP_HEIGHT = 1.22           # rg180 cup height
 CUP_SINK = 0.21             # cups and prongs sink this far into the band top
-OUTER_PRONG_R = 1.56        # the outer prongs' radius, x the stone
+OUTER_PRONG_R = 1.27        # an outer claw stands here, x the stone: upright, close beside its two girdles
 OUTER_BITE_MM = 0.12        # an outer prong's tip leans this far over the girdles of its two petals
 CLAW_TIP = 0.75             # an outer claw's tip, x its leg
+CLAW_KNEE = 0.9             # ... x its leg at the knee
 CLAW_ROUND = 80.0           # deg: a claw's lobe, round its petal from the petal's outward line
-CLAW_BEND = 3.2             # ... and it bends this many leg radii under its crown
+CLAW_BEND = 1.8             # ... and only its tip bends, from this many leg radii under its crown
 PITCH_GAP = 0.05            # metal between two girdles (CONV §3: pitch >= stone + 0.05)
 CUP_FUSE = 0.04             # neighbouring cups overlap by this much, so the head is one body
 RIM = CUP_HEIGHT - CUP_SINK  # the cup's rim over the band top: the girdles rest on it
@@ -98,9 +99,9 @@ def _prong(xy, prong_d: float, top: float, tip=None) -> m3d.Manifold:
     if tip is None:
         head = K.ball(r, (float(foot[0]), float(foot[1]), top - r))
         return head + m3d.Manifold.batch_hull([base, head])
-    # a claw: upright to a knee under the girdle, then tapering as it bends in over the two petals
+    # a claw: upright and slimming to a knee by the girdle, then its tip bends in over the two petals
     rt = CLAW_TIP * r
-    knee = K.ball(r, (float(foot[0]), float(foot[1]), top - CLAW_BEND * r))
+    knee = K.ball(CLAW_KNEE * r, (float(foot[0]), float(foot[1]), top - CLAW_BEND * r))
     points = [K.ball(rt, (float(u), float(v), top - rt)) for u, v in np.atleast_2d(tip)]
     return m3d.Manifold.batch_hull([base, knee]) + m3d.Manifold.batch_hull([knee, *points])
 
