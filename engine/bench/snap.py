@@ -28,6 +28,7 @@ from scipy.ndimage import (
     label,
     map_coordinates,
 )
+import preprocess
 
 from .camera import photo_mask
 from .trace import _photo, to_chart
@@ -230,7 +231,7 @@ def snap(photo, cam, chart, line, *, name: str | None = None, height_ratio: floa
     height_ratio; for pixels it is 1, a round wire). max_width_mm: more metal than this across is not one wire.
     search_mm: how far beside the wire the trace may run. A line of which nothing can be read comes back with every
     point's reason."""
-    im = photo if isinstance(photo, Image.Image) else Image.open(photo)
+    im = preprocess.open_photo(photo)
     if im.size != (cam.width, cam.height):
         raise ValueError(f'snap: the photo is {im.size} px, its camera {(cam.width, cam.height)}: use the photo that '
                          'the camera was fitted on')

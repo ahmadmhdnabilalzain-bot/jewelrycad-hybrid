@@ -43,7 +43,7 @@ export const usFromDiameter = (d: number) => Math.round(((d - US0) / US_STEP) * 
 /** Which size a piece needs: a ring size, a length, or nothing. */
 export function sizeKind(piece: PieceType): "ring" | "length" | "none" | "unknown" {
   if (piece === "ring") return "ring";
-  if (piece === "bracelet" || piece === "bangle" || piece === "necklace") return "length";
+  if (piece === "bracelet" || piece === "bangle" || piece === "necklace" || piece === "anklet") return "length";
   if (piece === "auto") return "unknown";
   return "none";
 }
@@ -52,6 +52,7 @@ export const LENGTH_HINT: Record<string, { cm: number; label: string; min: numbe
   bracelet: { cm: 18, label: "Bracelet length", min: 12, max: 26 },
   bangle: { cm: 20, label: "Around the hand (widest part)", min: 15, max: 26 },
   necklace: { cm: 45, label: "Chain length", min: 30, max: 90 },
+  anklet: { cm: 24, label: "Anklet length", min: 20, max: 30 },
 };
 
 /** Whether we still need the size of what the photo shows. A size given for another piece does not count: a bracelet's

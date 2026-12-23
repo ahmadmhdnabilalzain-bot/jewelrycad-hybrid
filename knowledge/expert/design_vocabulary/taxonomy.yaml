@@ -176,6 +176,10 @@ piece_types:
     name: Charm bracelet
     definition: "Link chain (usually rolo/cable) carrying dangling charms."
     sources: [jewelersmutual.bracelets]
+  bracelet.anklet:
+    name: Anklet
+    definition: "Chain worn round the ankle; 9-10 in (23-25 cm) fits most adult women."
+    sources: [atolea.anklet]
   bracelet.bolo:
     name: Bolo / slider
     definition: "Adjustable by sliding a bead or clasp along the chain."
@@ -372,6 +376,25 @@ galleries:
   gallery.peekaboo_windows: {name: Peek-a-boo / windows, definition: "Openings or accent stones in the side of the gallery or under each row stone.", sources: [repo.group_classic, gk]}
   gallery.bridge: {name: Bridge, definition: "Structure under the head toward the finger.", sources: [brilliantearth.anatomy], conflicts: "One source uses 'bridge' for the top section of the shank."}
   gallery.hidden_halo: {name: Hidden halo, definition: "See ring.halo.hidden.", sources: [liori.hidden_halo]}
+
+# kinds only the agent's workbench takes: the app (design_spec, piece_types) does not offer or read them
+bench_kinds:
+  cufflinks.toggle:
+    name: Toggle (whale back) cufflinks
+    definition: "A pair; each a face on a post with a bar that turns through the buttonhole. Faces about 15-20 mm (listings run 10-25)."
+    sources: [sizecharts.cufflinks]
+  cufflinks.chain:
+    name: Chain-link cufflinks
+    definition: "A pair; two faces joined by a short chain."
+    sources: [sizecharts.cufflinks]
+  cufflinks.fixed:
+    name: Fixed-back cufflinks
+    definition: "A pair; each a face, a curved post and a fixed back."
+    sources: [sizecharts.cufflinks]
+  tie_bar.clip:
+    name: Tie bar / tie clip
+    definition: "A sprung bar holding the tie to the shirt, about three quarters of the tie's width."
+    sources: [otaa.tie_bar]
 
 chains:
   # widths are typical retail ranges; gauges per chain type were not found (gap)

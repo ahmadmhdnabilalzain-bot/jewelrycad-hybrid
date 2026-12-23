@@ -29,6 +29,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(ROOT / "analysis" / "understanding"))
+import preprocess  # noqa: E402
 
 # training rings with a cached GLB and a designer stone size (gate-meshes; mermaid/panther: complex-multiview -single)
 DESIGNS = ("fivestone", "mermaid", "panther", "pavedome", "rg154", "rg168", "rg173", "rg193", "rg230", "scrollband")
@@ -60,9 +61,8 @@ def run_one(design: str, glb_dir: Path, out: Path) -> dict:
     rec, _ = job.step_recommend(spec, {"id_mm": id_mm}, "18k")
     stones, _ = job.step_stone_options(spec, rec, "18k", "cz")
     photo = glb_dir / f"{design}.input.png"
-    from PIL import Image
     import trimesh
-    alpha = np.asarray(Image.open(photo).convert("RGBA"))[..., 3] > 127
+    alpha = np.asarray(preprocess.open_photo(photo).convert("RGBA"))[..., 3] > 127
     canon = out / f"{design}.canon.ply"   # the framed mesh, kept so a detector change re-runs in seconds
     if canon.exists():
         mesh, rep_c = trimesh.load(canon, process=False), {"id_after_scale_mm": id_mm, "cached": True}

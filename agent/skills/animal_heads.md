@@ -7,7 +7,7 @@ nothing: take the nearest one and adjust its landmarks.
 ## With a photo
     from bench import figure, heads
     PIXELS = dict(brow=(.., ..), browL=(.., ..), browR=(.., ..), nose=(.., ..), earL=(.., ..), jaw=(.., ..))
-    rig = heads.fit(heads.species('ram'), cam, PIXELS, near=figure.place(cam, PIXELS['brow'], x=4))
+    rig = heads.fit(heads.species('ram'), cam, PIXELS, near=figure.place(cam, PIXELS['brow'], x=4), outline=HEAD_PX)
     work = [*hoop_and_collar, forms.Stroke(heads.head(rig), blend=.3)]      # the head as one Stroke, joined to the neck
 
 - **Click 5 landmarks at least**, more is better. L is the animal's left, not the picture's. The names of each head:
@@ -19,9 +19,9 @@ nothing: take the nearest one and adjust its landmarks.
   the head's frame) each landmark was then bent. A large number in one place is a wrong click or the wrong side; a click
   more than a third of the head away is refused and named.
 - `near` fixes how far from the lens the head is: the one thing a photo cannot say. Check the side view.
-- **Then trace the head's outline and let the number judge** (the clicks land on their pixels whatever the proportions):
-  `fit_photo.head_miss(rig, fit_photo.outline(cam, HEAD_PX), strict=True)` raises with the region and the mm when the
-  outline is further out than 0.08 of the head's length. Then click more landmarks there, or the head is another animal.
+- **`outline=HEAD_PX`: trace the head's outline first; `fit` needs it and judges by it** (clicks land on their pixels
+  whatever the proportions). It refuses, with the region and the mm, a head whose outline is more than 0.08 of its length
+  from yours: click more landmarks there, or the head is another animal.
 - The panther also takes traced lines: `lines={'slit': [...], 'lid': [...], 'bag': [...], 'crest': [...]}` (px).
 
 ## Without a photo of the head
