@@ -1,7 +1,8 @@
 # Skill: necklaces, stations, chains and charms from a photo
 
-Tools: `bench.camera.facing`, `bench.trace.zoom`, `cad.chains`, `cad.heads`. Worked examples: `pieces/N5` (solitaire
-between two chain ends), `pieces/H5` (Y-necklace of pavé butterflies).
+Tools: `bench.camera.facing`, `bench.trace.zoom`, `cad.chains`, `cad.heads`.
+
+Worked examples: `pieces/N5` (solitaire between two chain ends), `pieces/H5` (Y-necklace of pavé butterflies).
 
 1. **Split the piece first: cast or bought.** Heads, charms, station bars and their eyes are cast. A machine chain (wire
    under about 0.5 mm, hundreds of equal links) and the clasp are bought; they go on the spec sheet and into the picture,

@@ -492,7 +492,7 @@ parts:
       - 'agent/skills/patterns_exact.md#Plaits and braids on a closed band?gcd'
       - 'agent/skills/patterns_exact.md#Round a ring or bangle with no seam?round'
     skills: [agent/skills/patterns_exact.md, 'agent/examples/world_patterns.md']
-    tools: ['engine/bench/wires.py', 'engine/bench/strands.py', 'engine/bench/pierced.py', 'engine/bench/flat_plate.py']
+    tools: ['engine/bench/wires.py#closes', 'engine/bench/wires.py', 'engine/bench/strands.py', 'engine/bench/pierced.py', 'engine/bench/flat_plate.py']
   - match: [motif.coil, motif.scroll, motif.star_rosette, motif.ribbed_rosette, motif.flower_of_life, motif.sunburst,
             shank.twisted, twisted_wire, granulation]
     skills: [agent/skills/patterns_exact.md]
@@ -700,24 +700,32 @@ parts:
     rules: ['agent/skills/light_and_stone.md#Plan the light?Engraved sheens']
   - match: [enamel]     # masters' judgement
     rules: ['agent/skills/light_and_stone.md#Plan the light?Colour by metal']
+  - match: [granulation]     # photo sign to school
+    rules: ['knowledge/expert/design_vocabulary/masters.md#From a photo sign to the school, and what to look for?granules and rope']
+  - match: [enamel]     # photo sign to school
+    rules: ['knowledge/expert/design_vocabulary/masters.md#From a photo sign to the school, and what to look for?light through it']
+  - match: [pave]     # photo sign to school
+    rules: ['knowledge/expert/design_vocabulary/masters.md#From a photo sign to the school, and what to look for?no metal between']
+  - match: [texture]     # photo sign to school
+    rules: ['knowledge/expert/design_vocabulary/masters.md#From a photo sign to the school, and what to look for?bark-textured']
   - match: [style.georgian, style.victorian]     # masters' judgement
-    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?Castellani']
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?Castellani', 'knowledge/expert/design_vocabulary/masters.md#At the bench: a museum piece, and what the photo hides?Castellani']
   - match: [style.art_nouveau]     # masters' judgement
-    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?Lalique']
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?Lalique', 'knowledge/expert/design_vocabulary/masters.md#At the bench: a museum piece, and what the photo hides?Lalique']
   - match: [style.edwardian, style.classic]     # masters' judgement
-    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?Fabergé']
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?Fabergé', 'knowledge/expert/design_vocabulary/masters.md#At the bench: a museum piece, and what the photo hides?Fabergé']
   - match: [style.art_deco]     # masters' judgement
-    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?strict geometry']
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?strict geometry', 'knowledge/expert/design_vocabulary/masters.md#At the bench: a museum piece, and what the photo hides?Cartier']
   - match: [style.retro, style.mid_century]     # masters' judgement
-    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?David Webb']
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?David Webb', 'knowledge/expert/design_vocabulary/masters.md#At the bench: a museum piece, and what the photo hides?David Webb']
   - match: [style.contemporary, style.minimal]     # masters' judgement
-    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?Torun']
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?Torun', 'knowledge/expert/design_vocabulary/masters.md#At the bench: a museum piece, and what the photo hides?Torun']
   - match: [style.botanical]     # masters' judgement
-    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?Schlumberger']
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Europe and America, 1850 to today?Schlumberger', 'knowledge/expert/design_vocabulary/masters.md#At the bench: a museum piece, and what the photo hides?Schlumberger']
   - match: [style.gulf_bridal, style.arabian_amulet, style.maghreb, style.ottoman]     # masters' judgement
-    rules: ['knowledge/expert/design_vocabulary/masters.md#Asia, Africa, the Arab and Ottoman world, antiquity?Seljuq']
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Asia, Africa, the Arab and Ottoman world, antiquity?Seljuq', 'knowledge/expert/design_vocabulary/masters.md#At the bench: a museum piece, and what the photo hides?Istanbul']
   - match: [style.kundan_meenakari]     # masters' judgement
-    rules: ['knowledge/expert/design_vocabulary/masters.md#Asia, Africa, the Arab and Ottoman world, antiquity?Mughal']
+    rules: ['knowledge/expert/design_vocabulary/masters.md#Asia, Africa, the Arab and Ottoman world, antiquity?Mughal', 'knowledge/expert/design_vocabulary/masters.md#At the bench: a museum piece, and what the photo hides?Jaipur']
   - match: [style.indian_temple]     # masters' judgement
     rules: ['knowledge/expert/design_vocabulary/masters.md#Asia, Africa, the Arab and Ottoman world, antiquity?temple']
 

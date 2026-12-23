@@ -34,7 +34,7 @@ decisions:
     question: How thick is a small stone's claw (prong) in 22k or 21k?
     when: the order is 22k or 21k and stones are under 1.6 mm
     page: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm'
-    answer: "Stones up to 1.6 mm: 22k 0.70 mm, 21k 0.65 mm (18k and 14k 0.55; a measured 0.53 still passes). Waist at least 22k 0.65, 21k 0.60, 18k 0.50"
+    answer: "Stones up to 1.6 mm: 22k 0.65-0.70 mm from waist to tip, 21k 0.60-0.65 (18k and 14k 0.50-0.55; a measured 0.53 still passes); ask the caster"
     grade: C
     basis: our scaling of the designer floor by karat hardness; ask the caster
     agrees:
@@ -83,7 +83,7 @@ decisions:
     question: How high does a bezel wall stand over the girdle?
     when: a stone is held by a bezel, collet or tube
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush'
-    answer: "Half the crown height; at least 0.15 mm on melee"
+    answer: "0.15-1.0 mm over the girdle by stone size, half the crown height as the start, 0.15 at least on melee; ask the caster"
     grade: C
     basis: research rule BZ-001, no designer measure
     agrees:
@@ -94,7 +94,7 @@ decisions:
     question: How thick is a channel wall (rail)?
     when: stones run in a channel
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#channel'
-    answer: "Bead-set bar channel, stones up to 1.5 mm: rails 0.55 mm (designers). Grooved channel: 0.8, never under 0.55; 1.0 for large stones"
+    answer: "Bead-set bar channel, stones up to 1.5 mm: rails 0.55 (designers). Grooved channel: 0.55-0.8 mm, 1.0 for large stones; ask the caster"
     grade: C
     basis: rail 0.55 from designer file Five-Stone; grooved channel has no designer file, ask the caster
     agrees:
@@ -106,7 +106,7 @@ decisions:
     question: How much metal under and round a flush-set stone?
     when: a stone is flush or gypsy set
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.flush'
-    answer: "Metal deeper than the whole stone, else a through-hole of 0.75 x stone so the culet clears; seat ledge at least 0.3 mm"
+    answer: "Metal deeper than the whole stone, else a through-hole of 0.75 x stone so the culet clears; seat ledge 0.2-0.3 mm; ask the caster"
     grade: C
     basis: research rules BZ-021, BZ-022, PV-058; no designer file
     agrees:
@@ -152,7 +152,7 @@ decisions:
     question: Where do the gallery rails and the culet sit?
     when: a raised head, or a stone over the finger
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head'
-    answer: "Upper rail in the middle third between girdle and culet, 0.25 mm off the pavilion of a diamond, 0.4 off a coloured stone; rails at least 0.4 apart; culet 0.8 mm over the finger, never under 0.5"
+    answer: "Upper rail in the middle third between girdle and culet, 0.25-0.4 mm off the pavilion (diamond to coloured); rails at least 0.4 apart; culet 0.5-0.8 over the finger; measure it on the model"
     grade: C
     basis: research rules PR-050 to PR-052, CD-046; culet ADCAD-323
     agrees:
@@ -197,30 +197,39 @@ decisions:
     supersedes: []
 
   hinge_wall_and_pin:
-    question: How thick is a hinge tube wall, and what pin?
+    question: How thick is a hinge tube wall, and what pin, by the size of the hinge?
     when: a hinged bangle, locket or clip
-    page: 'knowledge/expert/metals_casting/casting_rules.csv#cast.clear.parts'
-    answer: "Gold or platinum wall at least 0.5 mm with a 1.0 pin, silver 0.75 with 1.5; a bangle hinge in the designer files: 2.2 mm pin hole with 0.9 wall"
-    grade: C
-    basis: trade article for the wall; bangle from designer files EE1/EE2
-    agrees: []
+    page: 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles'
+    answer: "Bangle or cuff (hinge 12 mm or longer): pin 2.0 in a 2.21 hole, wall 0.9. Links and pendants: pin 0.8, wall 0.74. Small hoop: pin 0.6, wall 0.5. Built by joints.hinge.hinge; 21k and 22k scale up"
+    grade: A
+    basis: designer files EE1/EE2 and GLBR-0020 (findings.RULES, joints.hinge.SCALES); the trade article 0.5 wall with 1.0 pin is not followed
+    agrees:
+      - {at: 'findings:RULES.hinge_wall', value: 0.9}
+      - {at: 'findings:RULES.hinge_pin', value: 2.0}
+      - {at: 'joints.hinge:SCALES.rivet.pin', value: 0.8}
+      - {at: 'joints.hinge:SCALES.rivet.wall', value: 0.74}
+      - {at: 'joints.hinge:SCALES.earring.wall', value: 0.5}
     supersedes: [alloy.min_wall.hinge_by_metal, cast.wall.hinge_tube]
 
   bail_and_jump_ring:
     question: What wire and inside size for a bail or jump ring?
     when: every pendant and drop
     page: 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles'
-    answer: "Wire 0.6-1.0 mm, inside 1.0-2.1 (the designers' bails); a bail must pass the widest part of the chain or its clasp by 0.5-1.5, so ask which chain"
+    answer: "Jump ring or flat loop: wire 0.6-1.0, inside 1.0-2.1 (findings.jump_ring). Cast loop bail (cad.pendants.loop_bail): inside 2.0 and wire 1.0, never under 1.5 and 0.8. Either passes the chain or clasp by 0.5 or more, so ask which chain"
     grade: A
     basis: designer files (12#10010P, 3alola; CONVENTIONS §5)
-    agrees: []
+    agrees:
+      - {at: 'findings:RULES.jump_ring_wire', value: 0.7}
+      - {at: 'cad.pendants:BAIL_ID_MIN', value: 1.5}
+      - {at: 'cad.pendants:BAIL_WIRE_MIN', value: 0.8}
+      - {at: 'cad.pendants:CHAIN_PASS_MM', value: 0.5}
     supersedes: []
 
   ear_post:
     question: How thick is an earring post?
     when: a stud or post earring
     page: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.ear_post_diameter'
-    answer: "Bought, same karat: 0.76 (US) or 0.80 mm; 22k 1.0, 21k 0.95"
+    answer: "Bought, same karat: 0.76-0.80 mm (US, EU); 22k 1.0, 21k 0.95; ask the caster"
     grade: C
     basis: bought-part sizes; ask the caster
     agrees:
