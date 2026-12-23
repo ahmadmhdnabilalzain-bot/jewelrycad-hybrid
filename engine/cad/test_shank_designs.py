@@ -167,6 +167,28 @@ def test_the_flower_holds_each_petal_within_150_degrees():
         assert max(r["hold_gap_deg"] for r in rows) <= 150, (us, [r["hold_gap_deg"] for r in rows])
 
 
+def test_a_flower_claw_is_one_post_with_no_ledge_and_no_sliver():
+    import manifold3d as m3d
+    from cad import clusters as C
+    _, _, asm, _ = build("rg180", 7)
+    stone = asm.stones()[0]
+    d, at = stone.size_mm[0], np.mean([s.position for s in asm.stones()], axis=0)
+    base = stone.position[2] - C._girdle_over_seat(d) - (C.RIM - C.H.girdle_z("round", d))
+    out = 0.866 * (d + C.PITCH_GAP) + 0.1  # past the point where the petal cups meet: the claws' side of the head
+
+    a, half = 0.866 * (d + C.PITCH_GAP), (d + C.PITCH_GAP) / 2
+    for z in (C.RIM + 0.01, C.RIM + 0.04):
+        pts = np.vstack([q for p in asm.union().slice(float(base + z)).decompose() for q in p.to_polygons()]) - at[:2]
+        r = np.hypot(*pts.T)
+        inner = r[r > out].min()  # where the claws begin, between their two seats
+        width = 2 * (np.hypot(inner - a, half) - d / 2)
+        assert width >= 0.22, (z, round(float(inner), 3), round(float(width), 3))  # no sliver left between two seats
+
+    whole = [asm.union().slice(float(base + z)).area() for z in np.arange(0.05, 0.55, 0.04)]
+    drops = -np.diff(whole)
+    assert drops.max() < 0.06, np.round(whole, 3).tolist()  # no ledge: nothing ends part way up the head
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

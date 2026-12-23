@@ -29,6 +29,9 @@ OUTER_PRONG_R = 1.27        # an outer claw stands here, x the stone: upright, c
 OUTER_BITE_MM = 0.12        # an outer prong's tip leans this far over the girdles of its two petals
 CLAW_TIP = 0.75             # an outer claw's tip, x its leg
 CLAW_KNEE = 0.9             # ... x its leg at the knee
+CLAW_BASE = 1.25            # ... and at its foot: one taper from the band to the knee
+CLAW_WEB = 0.8              # the web behind a claw, x its leg: inside the claw's own outline
+WEB_MM = 0.24               # a claw's inner end stops where the metal between its two seats is this thick
 CLAW_ROUND = 80.0           # deg: a claw's lobe, round its petal from the petal's outward line
 CLAW_BEND = 1.8             # ... and only its tip bends, from this many leg radii under its crown
 PITCH_GAP = 0.05            # metal between two girdles (CONV §3: pitch >= stone + 0.05)
@@ -95,7 +98,9 @@ def _prong(xy, prong_d: float, top: float, tip=None) -> m3d.Manifold:
     """A ball-topped prong standing in the band at `xy`: its ball's crown at `top`, over `tip` when it leans."""
     r = prong_d / 2
     foot = np.asarray(xy, float)
-    base = m3d.Manifold.cylinder(2 * r, r, r, K.segments(r)).translate([float(foot[0]), float(foot[1]), -CUP_SINK])
+    wide = r if tip is None else CLAW_BASE * r
+    base = m3d.Manifold.cylinder(2 * r if tip is None else 0.05, wide, wide, K.segments(wide)).translate(
+        [float(foot[0]), float(foot[1]), -CUP_SINK])
     if tip is None:
         head = K.ball(r, (float(foot[0]), float(foot[1]), top - r))
         return head + m3d.Manifold.batch_hull([base, head])
@@ -128,18 +133,23 @@ def _prong_places(pitch: float, d: float) -> list:
     return [*(pitch / math.sqrt(3) * ring), *(OUTER_PRONG_R * d * ring)]
 
 
-def _blocks(pitch: float, d: float, prong_d: float) -> list:
-    """The gallery under the cups: a block from each outer prong back to the two petal cups beside it (rg180's eight
-    blocks). An outer prong stands clear of every cup and would otherwise be a loose pin."""
-    r = prong_d / 2
-    h = (RIM + CUP_SINK) / 2
-    foot = m3d.Manifold.cylinder(h, r, r, K.segments(r)).translate([0.0, 0.0, -CUP_SINK])
+def _webs(pitch: float, d: float, prong_d: float) -> list:
+    """The metal from each outer claw to the two petal cups beside it (rg180's gallery), flush with the cups' rim: a
+    lower block stood out as a ledge half way up the claw."""
+    r = CLAW_WEB * prong_d / 2
+    foot = m3d.Manifold.cylinder(RIM + CUP_SINK, r, r, K.segments(r)).translate([0.0, 0.0, -CUP_SINK])
     petals = _layout(pitch)[1:]
     places = _prong_places(pitch, d)[PETALS:]
-    return [(foot.translate([float(q[0]), float(q[1]), 0.0])
-             + foot.translate([float(petals[k][0]), float(petals[k][1]), 0.0])
-             + foot.translate([float(petals[(k + 1) % PETALS][0]), float(petals[(k + 1) % PETALS][1]), 0.0])).hull()
+    return [m3d.Manifold.batch_hull([foot.translate([float(u), float(v), 0.0])
+                                     for u, v in (q, petals[k], petals[(k + 1) % PETALS])])
             for k, q in enumerate(places)]
+
+
+def _bore_wedges(pitch: float, d: float, top: float) -> list:
+    """What no outer claw may hold, up to `top`: the point it would leave between its two seats, thinner than WEB_MM."""
+    from_centre = pitch * math.sqrt(3) / 2 + math.sqrt((d / 2 + WEB_MM / 2) ** 2 - (pitch / 2) ** 2)
+    box = m3d.Manifold.cube([from_centre, pitch, top + CUP_SINK]).translate([0.0, -pitch / 2, -CUP_SINK])
+    return [box.rotate([0.0, 0.0, (k + 0.5) * 360.0 / PETALS]) for k in range(PETALS)]
 
 
 def _teardrop_pocket(path: dict, side: float) -> m3d.Manifold:
@@ -187,7 +197,10 @@ def build_flower(d: dict, e: dict, karat: int) -> list[Part]:
     stones = [StonePlacement("round", (dia,), tuple(s["position"]), (0.0, 0.0, 1.0), "cluster", None,
                              s.get("material", "diamond"), e["name"]) for s in st]
     # the prongs join the metal before the seats are cut: each seat notches them to the stone's own outline
-    head = Part(e["name"], "head", K.union([metal, *prongs, *(b.translate(up) for b in _blocks(pitch, dia, pd))]), stones, cutters=cuts,
+    under = seat_z + H.girdle_z("round", dia) + H.proportions("round", dia)["girdle"]  # the girdle's top
+    wedges = _bore_wedges(pitch, dia, under + 0.05)
+    prongs[PETALS:] = [c - w.translate(up) for c, w in zip(prongs[PETALS:], wedges)]
+    head = Part(e["name"], "head", K.union([metal, *prongs, *(w.translate(up) for w in _webs(pitch, dia, pd))]), stones, cutters=cuts,
                 meta={"kind": "flower_cluster", "stones": len(stones), "prongs": len(prongs), "prong_d": pd})
     parts = [head]
     if p.get("pockets"):
