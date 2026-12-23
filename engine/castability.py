@@ -629,10 +629,12 @@ def medial_class(P, C, R, T, owner=None, n_sub=40_000, seed=1):
             e1, e2 = math.sqrt(12 * max(w[0], 0)), math.sqrt(12 * max(w[1], 0))
             # section modulus factor of a t × w bar, w = medial width + t: wire t/4 ... wide sheet t/2
             w_ = e2 + t
-            k_sub[a + i] = w_ / (2 * (t + w_))
+            # a lump (1/6) turns into a bar gradually, over e1 0.75..1.25 of the threshold: with a hard switch a 3.6 mm
+            # disc, whose window stops at 2 mm, flipped with the sampling and its feeder count went 6..18
+            z = min(max((e1 / max(0.5, t) - 0.75) / 0.5, 0.0), 1.0)
+            k_sub[a + i] = z * w_ / (2 * (t + w_)) + (1 - z) / 6
             if e1 < max(0.5, t):
                 cls_sub[a + i] = 2
-                k_sub[a + i] = 1 / 6
             elif e2 >= max(0.9, 1.5 * t):
                 cls_sub[a + i] = 1
     _, j = cKDTree(P[sub]).query(P, workers=-1)

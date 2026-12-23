@@ -197,6 +197,22 @@ findings:
     fix: Run quality and machines beside castability where memory allows. Time test on the band.
     minutes_saved: 0.3   # estimated from the measured stages
     effort: S
+  - id: FIX27-FLOW
+    severity: P1
+    state: fixed
+    title: The hot-spot feeder count moved with the piece's position, so a sound 3.6 mm disc was refused at some turns.
+    where: engine/castability.py medial_class
+    evidence: >
+      Disc pendant at 0, 7, 23, 90 degrees and grid shifts: 7, 18 (FAIL), 15, 6, 14, 13 feeders (limit 16). The lump/bar
+      factor switched hard at e1 = max(0.5, t) while the window stops at 2 mm. Now it blends over 0.75..1.25 of the
+      threshold: 3, 2, 2, 2, 2, 2. The limit is unchanged.
+      Do not test this by offsetting vertices along their normals: the step folds every face shorter than a few times
+      itself (13,877 flipped faces on the designer's 91.stl at 0.005 mm), so the count of a proven file read 26.
+    effect: A right piece could be refused.
+    fix: engine/test_flow_steady.py (turns and grid shifts).
+    minutes_saved: 0
+    effort: S
+
 earlier:
   CAD334-01: [partly, "engine/export.py:239 SEAL_MAX_REL and :698 bound the change; grading is still in memory (CS-12)"]
   GEOM-01: [partly, "castability shank still +/-30 deg; engine/final_check.py band.width measures every angle on the agent path (probe lip_side refused)"]
