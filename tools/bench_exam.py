@@ -253,6 +253,8 @@ def judgement(committed: dict, shape: str | None) -> tuple[str, str]:
         judging.check(j, 'sign_off.json')
     except ValueError as e:
         return 'not judged', str(e)
+    if j.get('pictures') == 'not the files':       # the readers saw what no delivered file carries (PC-09)
+        return 'judged on pictures the files do not carry', ''
     worst = j.get('worst_difference') or j.get('worst') or ''
     worst = '; '.join(filter(None, map(str, worst))) if isinstance(worst, list) else str(worst)
     said = 'yes' if j['same_piece'] else 'no'

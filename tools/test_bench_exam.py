@@ -109,6 +109,13 @@ def test_a_piece_above_5_g_needs_its_second_weight():
     assert B.missing_weight(B.ONE_WEIGHT_UP_TO_G, None) is None
 
 
+def test_a_verdict_read_on_painted_pictures_is_no_yes():
+    """PC-09: met238030's readers saw a painted patina and banded agates that no delivered file carries."""
+    committed = json.loads((B.PIECES / 'met238030' / 'sign_off.json').read_text(encoding='utf-8'))
+    committed['judged']['build'] = 'd1'
+    assert B.judgement(committed, 'd1')[0] == 'judged on pictures the files do not carry'
+
+
 def test_a_data_change_takes_the_verdict_away(tmp):
     """TD-05: build.py may read a table beside it; the reader's yes is for the shape signed, not for the scripts."""
     source = BUILD.format(extra="height = __import__('json').loads((__import__('pathlib').Path(__file__).parent"
