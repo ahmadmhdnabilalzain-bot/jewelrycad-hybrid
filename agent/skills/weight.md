@@ -29,14 +29,14 @@ Grades A, B, C: [hang](hang.md). Densities and grams: `engine/weight.py`, `knowl
 
 | Piece | Recommended g | Lightest g | Move, and grams it saves |
 |---|---|---|---|
-| Plain or thin fashion ring | 1.3 to 2.2 (our files) | 1.4 for a 1.0 x 1.1 wire, US 8.5 (`ring008`) | nothing worth taking |
+| Plain or thin fashion ring | 1.3 to 2.2 (our files) | 1.4 for a 1.0 x 1.1 wire, US 8.5 | nothing worth taking |
 | Band 4 mm, size 7 (hole 17.3) | 5.9 at 1.6 thick | 4.3 at 1.2 | 0.4 g per 0.1 thinner |
 | Man's band 8 mm, size 10 (19.8) | 17.0 at 2.0 | 9.8 at 1.2 (12.4 at 1.5) | 0.9 g per 0.1 thinner; 2.1 g per mm narrower |
-| Signet (`rg112`, `stark`) | 7.2 and 15.5, back already hollow | thinner plate, only by measuring | the hollow back saved about 1.3 and 2.2 (computed from its size) |
+| Signet (two files) | 7.2 and 15.5, back already hollow | thinner plate, only by measuring | the hollow back saved about 1.3 and 2.2 (computed from its size) |
 | Small pendant: solitaire, key, drop | 1.1 to 1.7 | the same | nothing |
-| Rod or wire sculpture (`crossrod`, 15 rods of 2.0) | 21.9 solid | 16.4 as 0.5 wall tube | tube rods, 5.5 g |
+| Rod or wire sculpture (15 rods of 2.0) | 21.9 solid | 16.4 as 0.5 wall tube | tube rods, 5.5 g |
 | Tube bangle 57 inside | 31 (6 mm tube, 0.6 wall) | 25 (5 mm tube) or 26.5 (0.5 wall) | 4.7 g per 0.1 of wall; about 6 g per mm of tube; solid is 87 |
-| Line or station bracelet | 10 to 31 | station type 3.6 (`glbr0020`) | stones further apart on chain |
+| Line or station bracelet | 10 to 31 | station type 3.6 | stones further apart on chain |
 | Heavy link bracelet, cuff | 37 to 55; cuff 17.9 | measure | pierce the inside |
 
   A bought design with its own look: what lightening really gave on our finished pieces (standard to lightweight, g,
