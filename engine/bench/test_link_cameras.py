@@ -94,7 +94,7 @@ ordered = {'length_mm': N * PITCH, 'count': N, 'focal_px': FOCAL}
 refused("order's length, never a guess", good, focal_px=FOCAL)
 refused('4 or more', [replace(good[0], points=POINTS[:3], pixels=good[0].pixels[:3]), *good[1:]], **ordered)
 # all in one plane, the lean can be read either way (measured: up to 69 deg wrong): refused
-refused('in one plane', [replace(l, points=POINTS[:4], pixels=l.pixels[:4]) for l in good], **ordered)
+refused('flat_camera', [replace(l, points=POINTS[:4], pixels=l.pixels[:4]) for l in good], **ordered)
 four = [0, 1, 2, 4]                                                               # 4 are enough with one off the face
 fit = fit_links(SIZE, [replace(l, points=POINTS[four], pixels=l.pixels[four]) for l in good], **ordered)
 print('four clicks: turn %.1f deg, pin %.2f mm' % off(fit, SCENES['drape']), 'unsure', fit.unsure)
@@ -107,4 +107,29 @@ fit = fit_links(SIZE, shot(SCENES['drape'], 1.0), length_mm=N * PITCH, count=N)
 turn, pin = off(fit, SCENES['drape'])
 print(f'no lens data: turn {turn:.1f} deg, pin {pin:.2f} mm, unsure {fit.unsure}')
 assert turn < 15 and pin < 4, (turn, pin)
+# the scale's error is stated; a second size that disagrees with the order by over 5 % is asked about, never hidden
+from bench.flat_camera import camera_line
+
+fit = fit_links(SIZE, good, **ordered)
+assert 0 < fit.camera.band['scale_error_pct'] < 3 and not fit.questions, (fit.camera.band, fit.questions)
+assert not camera_line(fit.camera)[1], camera_line(fit.camera)
+loose = fit_links(SIZE, good, length_mm=N * PITCH, count=N)                       # no lens data
+assert loose.camera.band['scale_error_pct'] > 3 and camera_line(loose.camera)[1], loose.camera.band
+for wrong, what in (({'length_mm': N * PITCH * 1.12, 'count': N}, 'the links as drawn'),
+                    ({'length_mm': N * PITCH, 'count': N, 'stone': (3.0, 3.6)}, 'the stone'),
+                    ({'length_mm': (N - 2) * PITCH, 'count': N - 2}, 'links are seen')):
+    fit = fit_links(SIZE, good, focal_px=FOCAL, **wrong)
+    said, warned = camera_line(fit.camera)
+    assert warned and fit.questions and what in said and 'ask the customer' in said, (what, fit.questions, said)
+    print(said)
+
+# a piece that closes on itself (a bangle's two halves, a fastened bracelet): the last link meets the first
+ring = chain([euler(0, a, 0) for a in np.linspace(0, 360, N, endpoint=False)])
+ring = [(euler(55, 0, 0) * r, euler(55, 0, 0).apply(c)) for r, c in ring]         # seen aslant, as a bangle is
+fit = fit_links(SIZE, shot(ring, 1.0), closed=True, **ordered)
+turn, pin = off(fit, ring)
+print(f'closed ring: turn {turn:.1f} deg, pin {pin:.2f} mm, joint {max(fit.joint_mm):.2f} mm')
+assert len(fit.joint_mm) == N and turn < 6 and pin < 1.5
+refused('joint', shot(ring, 1.0)[:-1], closed=True, **ordered)
+
 print('ok')
