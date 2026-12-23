@@ -144,6 +144,18 @@ def test_an_element_with_nothing_behind_it_is_a_gap():
     assert 'only its family' in gaps, gaps
 
 
+def test_the_questions_of_each_element_are_quoted_or_listed_as_open():
+    element = {'name': 'head.prong_4', 'count': 1, 'technique': 'plain', 'role': 'main'}
+    open_ = brief.brief(parse(reading_of(elements=[element]), 'r.yaml'))
+    assert 'reading: made_of, relief, lies not answered for element 1' in open_
+    answered = element | {'made_of': 'stone', 'relief': 0.5, 'lies': 'over the shank'}
+    text = brief.brief(parse(reading_of(elements=[answered]), 'r.yaml'))
+    assert 'Read on the photo: made of stone; relief 0.5 of its width; lies over the shank.' in text
+    assert 'not answered for element' not in text
+    for wrong in ({'made_of': 'pebble'}, {'relief': 'high'}, {'relief': -1}):
+        assert next(iter(wrong)) in refused(reading_of(elements=[element | wrong])), wrong
+
+
 def test_stones_and_machines_come_only_when_called_for():
     plain = brief.brief(load(ROOT / 'agent/examples/readings/ring_plain.yaml'))
     assert '## Stones' not in plain and '## Machines' not in plain
