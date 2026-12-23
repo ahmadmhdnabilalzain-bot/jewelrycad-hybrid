@@ -32,7 +32,7 @@ The score and the findings behind this table move daily: HANDOVER section 3 and 
 ```sh
 uv sync                       # Python 3.11 to 3.14
 bash render/setup.sh          # Blender, for pictures and the render tests
-uv run python tools/ci_shards.py run --shard 1/30      # one of CI's 30 shards; every test_*.py is in one
+uv run python tools/ci_shards.py run --shard 1/32      # one of CI's 32 shards; every test_*.py is in one
 (cd engine && uv run python bench/test_pave.py)        # one test file: run it from its folder; never put engine/cad on the path
 (cd web && npm ci && npm run lint && npm run typecheck && npm test)
 ```

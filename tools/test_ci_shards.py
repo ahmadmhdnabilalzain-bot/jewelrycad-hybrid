@@ -12,7 +12,7 @@ from pathlib import Path
 import ci_shards as S
 import yaml
 
-SHARDS = 30
+SHARDS = 32
 SECONDS = json.loads(S.TIMINGS.read_text())['seconds']
 
 
