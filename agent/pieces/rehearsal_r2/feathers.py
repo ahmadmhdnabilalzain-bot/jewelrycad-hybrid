@@ -17,6 +17,7 @@ from scipy import ndimage
 
 from bench import feathering
 from frame import SHOWN, mm
+from perch import TAIL_Z
 
 LEAF_PX, PITCH_PX = (24, 56), (22, 27)          # 0.9 x 2.1 mm, rows every 1.0 mm: about half of each feather shows
 LIFT_MM = 0.36                                  # a feather's tip over the next one, read by eye on a 7x zoom
@@ -81,9 +82,11 @@ def leaves(photo: Path) -> tuple[list, list]:
 
 
 def tail_spare():
-    """The tail below the body, which has stripes of its own: everything under shown row 1610 behind the legs."""
-    top, front = mm(0, 1610)[1], -0.4
-    return seats.trimesh_to_manifold(trimesh.creation.box((40, 40, 10)).apply_translation((0, top - 20, front - 5)))
+    """The tail below the body, which has stripes of its own: under shown row 1610, only as deep as the tail. Deeper, it
+    sheared the body's back feathers flat along that row (a facet edge the detail gate refused)."""
+    top, (back, front) = mm(0, 1610)[1], TAIL_Z
+    box = trimesh.creation.box((40, 40, front - back)).apply_translation((0, top - 20, (front + back) / 2))
+    return seats.trimesh_to_manifold(box)
 
 
 def cut(metal: trimesh.Trimesh, cam, laid: tuple[list, list], spare=()) -> tuple[trimesh.Trimesh, list]:
