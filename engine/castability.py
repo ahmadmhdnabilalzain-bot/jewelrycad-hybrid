@@ -54,9 +54,6 @@ THRESHOLDS = {
 }
 DEBRIS_FACES = 4        # a shell of fewer faces closes no body: dropped as debris
 MIN_PATCH_AREA = 0.25   # mm2: a thin spot must cover at least this connected area to count (≈ 0.5 × 0.5)
-HAIR_FACING = -0.94     # cos: two faces within 20° of parallel stand back to back (a wire, fin or plate edge);
-                        # the flanks of a crease or lip on a thick body meet at a wider angle
-HAIR_NOISE_MM2 = 0.03   # under this much such surface is sampling noise: a 0.08 wire 0.5 long has 0.13
 FEED_RATIO = 1.3        # a section may be fed through a neck down to 1/1.3 of its own thickness
 LARGE_WEB_MM2 = 2.0     # a thin patch this large fails even if nothing depends on it
 SHAPE_K = np.array([0.25, 0.5, 1 / 6])   # modulus/thickness for rod, plate, lump
@@ -968,38 +965,6 @@ def narrow_gaps(F) -> list[str]:
             f'narrowest {2 * float(np.percentile(R[at], 5)):.2f} mm: it may fill in the casting']
 
 
-def standing_hair(F, limit):
-    """[(samples, mm)]: standing metal thinner than `limit`, whatever its area. Each sample has, straight behind it and
-    nearer than `limit`, a face looking the other way; an edge of thick metal has not."""
-    P, N, S = F['P'], F['N'], F['S']
-    # by the sample's own ball, not T: T lets a short stub borrow the thickness of the body it stands on
-    near = np.flatnonzero(F['R'] < limit)
-    if not len(near):
-        return []
-    behind = F['tree'].query_ball_point(P[near] - N[near] * limit / 2, limit, workers=-1)
-    wide = np.full(len(P), np.inf)
-    for i, found in zip(near, behind, strict=True):
-        q = np.asarray(found, int)
-        to = P[i] - P[q]
-        d = to @ N[i]
-        side = np.linalg.norm(to - d[:, None] * N[i], axis=1)
-        # straight behind (within 45°): a face beside this one, barely below it, is no far side of a sheet
-        hit = (d > 0) & (d < limit) & (side < np.minimum(d, 1.5 * np.maximum(S[i], S[q]))) & (N[q] @ N[i] < HAIR_FACING)
-        if hit.any():
-            wide[i] = d[hit].min()
-    at = np.flatnonzero(np.isfinite(wide))
-    if not len(at):
-        return []
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import connected_components
-    from scipy.spatial import cKDTree
-    pairs = cKDTree(P[at]).query_pairs(limit, output_type='ndarray')
-    joined = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(at), len(at)))
-    _, label = connected_components(joined, directed=False)
-    area = np.bincount(label, weights=F['A'][at])
-    return [(at[label == c], float(np.median(wide[at[label == c]]))) for c in np.flatnonzero(area >= HAIR_NOISE_MM2)]
-
-
 def check_thickness(F, g, cls, prongs, shank):
     warn = np.array([THRESHOLDS[c]['warn'] for c in CLASS_NAMES])[cls]
     fail = np.array([THRESHOLDS[c]['fail'] for c in CLASS_NAMES])[cls]
@@ -1043,17 +1008,6 @@ def check_thickness(F, g, cls, prongs, shank):
         c = CLASS_NAMES[np.bincount(cls[sel], minlength=5).argmax()]
         locs.append(_loc(F, sel, {'level': 'warn', 'class': c, 'thickness_mm': round(v_, 3),
                                   'floor_mm': THRESHOLDS[c]['warn'], 'below': 'engine floor'}))
-    floor = THRESHOLDS['print_min_feature']['fail']
-    hair = standing_hair(F, floor)
-    for sel, v_ in hair:
-        in_fail[sel] = True
-        locs.append(_loc(F, sel, {'level': 'fail', 'class': CLASS_NAMES[np.bincount(cls[sel], minlength=5).argmax()],
-                                  'kind': 'hair', 'thickness_mm': round(v_, 3), 'floor_mm': floor,
-                                  'below': 'printer floor'}))
-    if hair:
-        n_fail += len(hair)
-        reasons.append(f'{len(hair)} places of standing metal under {floor} mm, thinnest '
-                       f'{min(v for _, v in hair):.3f} mm: it will not print or cast')
     locs.sort(key=lambda d: (d['level'] != 'fail', d['thickness_mm']))
     v = 'fail' if n_fail else ('warn' if locs else 'pass')
     reasons += _patch_reasons(locs)
