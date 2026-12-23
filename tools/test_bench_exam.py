@@ -96,6 +96,13 @@ def test_a_yes_that_no_reader_wrote_is_not_judged():
         assert same == 'not judged' and 'judged.' in why, (typed, same, why)
 
 
+def test_a_piece_above_5_g_needs_its_second_weight():
+    """TD-02: agent/METHOD.md, every piece above 5 g is delivered in two weights; no reason replaces the file."""
+    assert 'two weights' in B.missing_weight(53.4, None)
+    assert B.missing_weight(53.4, {'cast_g': 30.0}) is None
+    assert B.missing_weight(B.ONE_WEIGHT_UP_TO_G, None) is None
+
+
 def test_stone_count_comes_from_the_photo(tmp):
     res = exam(tmp, make(tmp, stones="[__import__('final_check').ReadStones('centre', 'round', 3, 2.0)]"))
     assert has(res, 'check: ') and has(res, 'stone') and not res['castable'], res
