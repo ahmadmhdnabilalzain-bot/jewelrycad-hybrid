@@ -20,7 +20,7 @@ finding that the piece has no stones. Trace the outline on the metal round the s
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numba as nb
 import numpy as np
@@ -83,6 +83,7 @@ class Found:
     confidence: np.ndarray
     why: str
     upto_px: np.ndarray | None = None          # set by find_stones; None on a Found put together by a caller
+    ask: str = ''                              # what the photo cannot say, for the agent to decide and write down
     ceiling_only: bool = False                 # each size may be far over the stone's: seen_mm gives no number
 
     def seen_mm(self, cam: Camera, at: np.ndarray) -> np.ndarray:
@@ -581,8 +582,9 @@ def _field(view: _View) -> Found:
                         'no field, or its stones are too small to be told apart')
     facets = float(np.median(_facets(view, laid)))
     if facets < FACETED:
-        return _nothing(f'the light inside the discs changes by {facets:.1f} Lab units, facets show {FACETED:.0f}: polished '
-                        'beads, or a blurred photo')
+        return replace(_nothing(f'the light inside the discs changes by {facets:.1f} Lab units, facets show '
+                                f'{FACETED:.0f}: polished beads or stones? The photo (or its blur) does not say'),
+                       ask='polished beads or stones?')
     sure = _confidence(view, laid)
     order = np.argsort(-sure)
     order = order[sure[order] >= LEAST_SURE]

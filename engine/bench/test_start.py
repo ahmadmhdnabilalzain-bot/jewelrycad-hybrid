@@ -128,6 +128,26 @@ def test_stones_marked_by_hand_are_taken_as_marked():
         assert part['args']['stones'] == [[275.0, 190.0, 30.0]] and 'by hand' in part['read'], part
 
 
+def test_beads_or_stones_is_asked_by_name_until_it_is_answered():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = job(Path(tmp), {'kind': 'ring', 'inner_diameter_mm': 17.0})
+        im = Image.open(folder / 'photo.png')
+        d = ImageDraw.Draw(im)
+        for x, y in [(270 + 30 * i, 175 + 30 * j) for i in range(3) for j in range(2)]:     # polished balls
+            for k in range(13, 0, -1):
+                grey = 100 + 11 * (13 - k)
+                d.ellipse((x - k, y - k, x + k, y + k), fill=(grey, grey, grey + 6, 255))
+        im.save(folder / 'photo.png')
+        boss = {'name': 'boss', 'shape': 'dome', 'points': [[240, 130], [360, 130], [360, 250], [240, 250]]}
+        field = {'name': 'halo', 'shape': 'stones', 'points': [[252, 157], [348, 157], [348, 223], [252, 223]]}
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [field, boss]}))
+        start.start(folder)
+        assert '**Decide and write down: halo: polished beads or stones?**' in (folder / 'start.md').read_text()
+        (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [dict(field, beads=True), boss]}))
+        part = start.start(folder)['parts'][0]
+        assert 'Decide and write down' not in (folder / 'start.md').read_text() and 'polished beads' in part['read']
+
+
 def shot(folder: Path, order: dict, cam, solids) -> Path:
     """A cut-out photo of `solids` through `cam`."""
     have = np.logical_or.reduce([fit_photo.shadow(cam, m, cam.width) for m in solids])

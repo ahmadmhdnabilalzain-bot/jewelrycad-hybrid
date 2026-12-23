@@ -226,5 +226,5 @@ status:
   PS-10: [fixed, 40df6ee8, "engine/bench/test_pave.py (the fill=False test now runs)"]
   PS-11: [not_worth, "find_stones places and sizes feed lay='centres', which keeps graded rows (f9de1300, pages only); no rows function"]
   # Found after the audit, same slice. Public photos, stones by eye (b8995fd1):
-  STONE-RATE: [open, "nine photos not used to set the limits: 19 of 38 found, 19 missed, 0 false; the nine used: 37 of 38, 8 false", 240]
+  STONE-RATE: [open, "nine photos not used to set the limits: 19 of 38 found, 19 missed, 0 false; the nine used: 37 of 38, 8 false. By hand all 38 are placed. To close it needs held-out photos with stones marked by a person: the two bars that refuse the halo and the flower cannot be moved on the two photos they rest on", 240]
   STONE-LONE-WHITE: [open, "a lone large stone on white metal is never read as one: refused or partly read (N6 left 2 false)", 240]
