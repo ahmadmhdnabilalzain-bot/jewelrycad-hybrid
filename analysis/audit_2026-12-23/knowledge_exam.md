@@ -1,105 +1,121 @@
-# Knowledge exam, round 2: is the pool enough for senior work?
+# Knowledge exam, round 3: is the pool enough for senior work?
 
-**Verdict: no.** On 60 new cases the pool gave 198 of 310 marks (64 %) to an agent that searches well, and
-**100 of 310 (32 %) in the brief, which is what the agent gets by itself.** No case could be answered in full from the
-brief; 9 of 60 could with search. The pool has clearly grown since round 1, and its first six wrong leads are gone.
+**Verdict: no.** The bar was 95 % of the marks. The pool holds 53 % of what the new cases ask, and a builder with only
+the brief and the agent's own search tool gets 38 %.
 
-| | Search and pages | Brief alone |
+**This result is partial: 41 of the 60 content cases.** 19 were taken out because they repeated earlier subjects, and
+their replacements have not arrived. Even full marks on all of them could not lift the total to 95 %.
+
+| | Content: search and pages | Content: brief alone | Use: brief and `bench.searches` |
+|---|---|---|---|
+| Marks | **117/221, 53 %** | 44/221, 20 % | **23/60, 38 %** |
+| Cases answered in full | 1 of 41 | 0 of 41 | 0 of 10 |
+| Cases under half | 15 | 37 | 6 |
+| Contradictions with no rule to choose | 4 subjects | not counted apart | 1 subject |
+| Cases that would lead to a wrong piece | 0 | 1 | 0 |
+
+| Bar | Content | Use |
 |---|---|---|
-| Marks | 198/310, 64 % | 100/310, 32 % |
-| Cases answered in full | 9 of 60 | 0 of 60 |
-| Cases under half | 17 | 42 |
-| Plainly wrong answers | 2 | 2 (the same) |
-| Answers that contradict each other, with no rule to choose | 5 subjects, 6 cases | 0 seen |
-| Cases that would lead to a wrong piece | 1 | 1 (the same) |
+| 95 % of the marks | not met | not met |
+| No wrong answer | met with search, not met from the brief alone | met |
+| No contradiction without a rule | not met | not met |
+| No wrong piece | met with search, not met from the brief alone | met |
 
-Pool examined: `7a77d1b1`. `knowledge/exam` was not read. The cases are private. SHA-256, taken before the pool was opened
-and unchanged at the end: round 2 cases `9082240f171d9fdd3ffc67d46833e433feea5f82590859d09fee069908a50821`,
-round 1 cases `2b52ddc1ab72757a1f0201c08461db45dab9a31c0177f402b53e60a4a5d3e91d`.
+Pool examined: `1703983a`, frozen. `knowledge/exam` was not read. Rows marked UNCONFIRMED counted as not known; no given
+mark rests on one. The step that forces a search at each part's gate is not wired in this pool, so "use" is without it.
 
-## Marks by topic, round 2
+## (a) Content: is the answer in the pool?
 
 | Topic | Search and pages | Brief alone |
 |---|---|---|
-| Filigree, openwork, granulation | 26/31, 84 % | 16/31, 52 % |
-| Shanks, galleries, backs | 24/31, 77 % | 10/31, 32 % |
-| Casting, weight, polish | 22/31, 71 % | 9/31, 29 % |
-| Completing hidden sides | 13/20, 65 % | 7/20, 35 % |
-| Sculpture (animals, figures, plants) | 32/51, 63 % | 15/51, 29 % |
-| Stone settings | 32/52, 62 % | 15/52, 29 % |
-| Hinges, clasps, findings | 17/32, 53 % | 7/32, 22 % |
-| Lettering and relief | 11/21, 52 % | 6/21, 29 % |
-| Proportion, period, region | 21/41, 51 % | 15/41, 37 % |
+| Views and hidden sides | 17/22, 77 % | 8/22, 36 % |
+| Working, casting, metal | 20/27, 74 % | 4/27, 15 % |
+| Filigree, openwork, chain weave | 9/15, 60 % | 5/15, 33 % |
+| Lettering | 6/10, 60 % | 2/10, 20 % |
+| Stones and settings | 15/26, 58 % | 4/26, 15 % |
+| Bands and rings | 11/22, 50 % | 4/22, 18 % |
+| Hanging parts, findings, joints | 10/22, 45 % | 3/22, 14 % |
+| Period and regional style | 15/33, 45 % | 5/33, 15 % |
+| Carving and figures | 14/44, 32 % | 9/44, 20 % |
 
-## Has it improved? Round 1's cases, marked again on both pools
+Two people wrote the cases. The examiner's half gives 90 of 155 (58 %), the second writer's 27 of 66 (41 %). The second
+writer did not know the pool, so the lower figure is probably nearer the truth.
 
-Both columns use the new method, with a file and line behind every mark.
+## (b) Use: does the builder find it alone?
 
-| Round 1 cases, 307 marks | Old pool `389ab52` | New pool `7a77d1b1` |
-|---|---|---|
-| Search and pages | 174, 57 % | 242, 79 % |
-| Cases in full | 11 of 60 | 21 of 60 |
-| Cases under half | 25 | 6 |
-| Brief alone | 65, 21 % | 106, 35 % |
+Ten readings, 60 marks, marked only by what reached the builder.
 
-- **Yes, on what round 1 named.** All six lines that led to a wrong piece in round 1 are corrected.
-- **Do not read 79 % as the pool's level.** The pool was improved after round 1's gaps were published. Cases nobody had
-  seen give 64 %. Round 2's cases were not run on the old pool, so the gain on unseen subjects is not measured.
-- **Round 1's published 208 of 307 was too high.** Marked strictly, line by line, the same pool gives 174.
+| | Marks |
+|---|---|
+| Reached the builder | 23 |
+| In the pool, did not reach the builder | 10 |
+| Not in the pool | 27 |
 
-## Wrong answers
+- **Better search alone cannot reach the bar.** If everything the pool holds had arrived, the score would be 33 of 60 (55 %).
+- **What did not arrive:** millegrain bead size; the thickness floor under a thin-looking band; play between two halves
+  that close, and their closed depth; the number for the gap in a swinging joint; seat relief at a pointed stone's tip;
+  channel walls and bearing; size advice for wide rings; what stops necklace links from flipping; bezel wall.
+- **Nothing orders `bench.searches`.** Neither the brief nor `agent/METHOD.md` tells the agent to run it. Its answers are
+  places only, and those for size, metal and weight were mostly unrelated to the piece.
 
-| Line | What it says | What goes wrong |
-|---|---|---|
-| `knowledge/expert/design_vocabulary/taxonomy.yaml:359`, `knowledge/design_grammar/grammar.yaml:135` | A bar head is a straight bar carrying a row of bead-set stones | A bar setting holds each stone between upright bars. The agent builds another ring. **This is the wrong-piece case, and the first line stands in its brief** |
-| `knowledge/expert/design_vocabulary/taxonomy.yaml:99` | A dome ring's head is a dome of pave or tiles | A plain polished dome is left out. The photo would correct this, so it is not counted as a wrong piece |
+## Wrong piece
 
-## Answers that contradict each other
+`knowledge/expert/design_vocabulary/design_craft.yaml:88` puts every earring's post above the centre of weight, about the
+upper third. An ear climber sits on a post at its lower end (`engine/cad/earring_hoop.py:197`). The brief for a climber gives
+the first line and not the second, so from the brief alone the piece is built wrong. Search returns both.
+
+## Contradictions with no rule to choose
 
 | Subject | Values |
 |---|---|
-| Toggle bar length | 1.5 to 1.7 x the ring's outer diameter (`knowledge/expert/design_vocabulary/design_craft.yaml:118`) or at most about 2 x the inner one (`knowledge/expert/sizing_findings/findings.csv:71`). On a thick ring both cannot hold |
-| Cooling with stones in place | Never quench (`agent/skills/stones.md:45`) or quench after 45 to 60 minutes (`knowledge/expert/metals_casting/casting_rules.csv:72`) |
-| Emerald in the flask | Allowed to 630 °C (`knowledge/expert/metals_casting/casting_rules.csv:67`), unsuitable (`:70`) or damaged above 350 °C (`:74`). The file names the conflict and does not settle it |
-| Wall of a hollow figure | 0.45 to 0.6 (`analysis/CONVENTIONS.md:67`) or 1.1 (`agent/skills/sculpting.md:90`), without saying which piece needs which |
-| Smallest opening | 0.2 (`knowledge/expert/gems_settings/settings_pave_channel.csv:122`), 0.35 (`knowledge/expert/bench_setting/rules_casting_design.csv:37`) or 0.4 (`agent/CHECKLIST.md:19`) |
+| Smallest opening in a plate | 0.35 with `bench.flat_plate` (`agent/skills/flat_layered.md:8`), but that tool refuses under 0.4 (`agent/skills/pendants.md:158`) and `agent/CHECKLIST.md:19` allows 0.35 only for a seat's light hole. Its page is named in 11 content cases and 2 use cases |
+| Polish allowance | Never add it to gauges (`knowledge/expert/design_vocabulary/techniques.yaml:28`), or add it where detail matters (`agent/skills/finish_plan.md:29`), or on every part drawn at its floor (`agent/skills/metal_choice.md:21`). `knowledge/expert/metals_casting/vs_designer_files.csv:32` settles it, but the pages do not point there |
+| Shrinkage for gold, when asked | 1.02 (`agent/skills/metal_choice.md:18`) or about 1 % (`agent/skills/stones.md:26`) |
+| Post of an ear climber | Above the centre of weight or at the lower end (see above). `agent/skills/findings.md:55` repeats the first and names no exception |
 
-One more is left from round 1: metal under a flush stone, depth + 0.2 (`knowledge/expert/gems_settings/README.md:251`) or
-any depth with a through-hole (`knowledge/expert/bench_setting/engine_defaults.yaml:98`). Conflicts that the pool now
-explains, such as cast filigree wire and the pave rail, are not counted.
+One more line may mislead and was not counted: `agent/skills/findings.md:27` sets every brooch pin across the top third. It
+says nothing about a long narrow brooch, which carries its pin along its length.
 
-## Gaps, ranked
+## Ten gaps, ranked
 
-Subjects only. The order weighs how many marks were lost and how much a customer would see.
+1. **Living form.** Animals and birds beyond the listed ones, a true gait, single feathers, insect wings, a face turned
+   three quarters, flowers whose rows are offset and vary.
+2. **What the brief leaves out.** 73 content marks were found by search and do not stand in the brief.
+3. **Period and regional types with no page.** Clasped-hand and buckle rings, fibulas, cast discs, coiled-wire work,
+   Central Arabian geometry.
+4. **How long pieces hang and move.** Links that must not turn over, neck-curve shape, ends for several rows, sliders,
+   the chain order sheet.
+5. **Stones in their setting.** Tilt of side stones, gaps between neighbours, star settings, old cuts, corner and period
+   claws, pave that narrows with its ribbon, drilled stones.
+6. **Hollow and heavy work.** Wall and weight of large hollow pieces, outlets and how they are closed, sleeves between
+   cast parts.
+7. **Weight before design.** Estimating grams for bands, hoops and large pieces, and what to change when it is too much.
+8. **Bands.** Men's wide bands, edges, fit beside another ring, a heavy ring's shank, coiled rings that must not pinch.
+9. **Building in parts.** What is set and polished apart, how parts find their place, two-tone joints, trees that feed
+   thick and thin.
+10. **Small safe sizes.** Children's plates, letter bridges, engraving depth against wall, openwork that narrows toward the
+    finger.
 
-1. **The brief leaves out half of what the pool knows.** 98 marks were found by search and did not stand in the brief. An
-   element outside the vocabulary gets no rule, no page and no tool, and the brief does not say loudly that it is missing.
-   This is the cheapest large gain.
-2. **Settings outside the common ones.** Bar settings, plates that enlarge a stone, three-cornered heads, and how a full
-   row looks from the side.
-3. **Regional and devotional work.** South Arabian amulet work and Indian temple work: construction, order of the design,
-   finish.
-4. **Suites.** Carrying one design through necklace, ring and earrings.
-5. **Moving parts.** Balance, stops and clearance of turning parts, opening pieces with two halves, hanging charms.
-6. **Medals, coins and seals.** Laying out a portrait, lettering on a circle, preparing a crest.
-7. **Living form.** Hands, single animal and bird types beyond the big cats, complex flowers, branches.
-8. **Flat and layered pieces.** Thin flat plates in casting; back frames and total depth of layered brooches.
-9. **Reading the photo honestly.** Reflections taken for edges, sides that may differ, how sure the agent is of each part.
-10. **Weight, metal and print choices.** What to change when a piece stays too heavy, one model in two metals, print
-    supports on hidden faces, period pieces kept light.
+## Compared with round 2
+
+Round 2 gave 64 % with search and 32 % from the brief, on other cases. **The fall to 53 % and 20 % does not show that the
+pool got worse:** these cases avoid every earlier subject, half come from a second writer, and earlier cases were not run
+again. Round 2's bar-head and dome-ring lines are reported fixed; the dome-ring line was checked.
 
 ## Method
 
-1. 60 cases and their marks were written and hashed before the pool was opened. At most 6 questions through `ask` per case,
-   one `brief`, and the pages these name. The examiner's own knowledge did not count.
-2. A mark is given or not given; one with two parts needs both. A number passes if it lies in the sourced range, or if the
-   pool names its source and the value works in the trade.
-3. **New since round 1:** every given mark records its file and line, and a script checked that the line exists and that this
-   case's own questions or brief led to it. "Brief alone" counts only what is written in the brief itself.
+1. Cases and rules were sealed before the pool was opened, and are unchanged: rules
+   `e3f6748b9f19c94b5fccfd32fb7a38772b81b37f9cfd3f6928310a87da49c337`, the examiner's cases
+   `21028dc70ca1ef7c8e6d6b3352d6e6ecbb0cbf5197af754a439f9431313658a1`, use cases
+   `fdf30e10e3c6b19e314af916733931eb92238554094b04429bf31c94da17c139`. The cases are private.
+2. Content: at most 6 questions through `ask` per case, one `brief`, and the pages these name.
+3. Use: the brief, the skill pages it orders read whole, and the passages at the places `bench.searches` prints.
+4. A mark is given or not given; one with two parts needs both. Every given mark has a file and line, and a script checked
+   that each line exists.
 
 **Limits.**
-- One examiner. 198 of round 2's 310 marks are trade judgement (round 1: 152 of 307), so a few points mean nothing.
-- The examiner wrote the readings that feed the briefs. Another agent's reading would change the brief score.
-- The examiner knew the round 1 pool when writing round 2's cases.
-- The brief scores of round 1's cases had one pass only; take them as good to a few points.
-- Round 1's published report is this file at commit `da8b49c`.
+- One examiner did all the marking, wrote all questions and readings, and knew the pool as it stood in round 2.
+- Most marks are trade judgement, so a few points mean nothing. Ten use cases are few: read 38 % as roughly a third to a half.
+- Photos were written descriptions, so reading a real photo is not tested.
+- Some use cases resemble earlier subjects. That can only flatter the use score.
+- Round 2's report is this file at commit `3858cc9`, round 1's at `da8b49c`.
