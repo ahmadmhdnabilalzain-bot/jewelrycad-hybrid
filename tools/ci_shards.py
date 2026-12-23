@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FOLDERS = ('tools', 'engine', 'engine/cad', 'engine/bench', 'agent/pieces/*')
+FOLDERS = ('tools', 'engine', 'engine/cad', 'engine/bench', 'engine/bench/library', 'agent/pieces/*')
 TIMINGS = ROOT / 'analysis' / 'ci' / 'timings.json'
 DEFAULT_SECONDS = 120
 FILE_LIMIT_SECONDS = 25 * 60       # under the job's 30 minutes, so a hanging file is named in the table
