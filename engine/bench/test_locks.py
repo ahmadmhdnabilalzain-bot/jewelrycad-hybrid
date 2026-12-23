@@ -4,11 +4,12 @@
 """
 from __future__ import annotations
 
+import time
 from dataclasses import replace
 
 import numpy as np
 
-from bench import facets, locks
+from bench import clay, facets, locks
 from bench.test_clay import DOWN, around, dome, proud, px, raises
 
 AZ = np.linspace(-.5, .5, 30)
@@ -99,6 +100,25 @@ def test_crisp_valleys_come_without_saw_teeth_and_the_teeth_are_counted():
                                               append=True)) for m in meshes)          # not the rim of the test's box
         assert even['count'] <= 3 < rough['count'], (crisp, rough['count'], even['count'])
         assert rough['places'] and sum(n for _, n in rough['places']) <= rough['count']
+
+
+def test_only_a_changed_lock_is_laid_again():
+    base, kept = dome(), {}
+    a, b = lock(), lock(line=8 * around(AZ, .45 - 1.6 / 8))
+    locks.lay(base, base, base.field, [a, b], DOWN, keep=kept)
+    b = replace(b, high=1.0)
+    again = locks.lay(base, base, base.field, [a, b], DOWN, keep=kept)
+    assert np.array_equal(again, locks.lay(base, base, base.field, [a, b], DOWN))
+    assert len(kept) == 3, 'a was taken from the last time'
+
+
+def test_one_sheet_shows_every_view_beside_its_photo():
+    from PIL import Image
+    photo = Image.new('RGB', (800, 900), 'white')
+    base = dome()
+    start = time.time()
+    sheet = clay.sheet({'front': photo}, {'old': base, 'new': laid(base, lock())}, {'front': DOWN}, box={'front': (200, 300, 600, 600)})
+    assert sheet.size == (3 * 400 + 2 * 10, 300 + 30) and time.time() - start < 10
 
 
 if __name__ == '__main__':

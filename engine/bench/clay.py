@@ -26,7 +26,7 @@ import manifold3d as m3d
 import numba as nb
 import numpy as np
 import trimesh
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
@@ -275,6 +275,21 @@ def picture(clay: Clay, cam: Camera, box=None, scale: float = 1.0, every: int = 
     im = Image.fromarray(np.clip(img, 0, 255).reshape(h, w, 3).astype(np.uint8))
     lines = [[(m, (m - a) * scale) for m in range(int(-(-a // every) * every), int(b), every)] for a, b in ((x0, x1), (y0, y1))]
     return _ruler(im, *lines, str)
+
+
+def sheet(photos: dict, clays: dict, cams: dict, box: dict) -> Image.Image:
+    """The quick look: one row a view, the photo and then each clay as `picture` draws it, over the same box of photo
+    pixels. photos, cams, box: by the view's name; clays: by the column's. Seconds, no mesh and no Blender."""
+    rows = [[photos[v].convert('RGB').crop(box[v])] + [picture(c, cams[v], box[v]) for c in clays.values()] for v in photos]
+    wide, high = max(r[0].width for r in rows), sum(r[0].height + 30 for r in rows)
+    out = Image.new('RGB', ((wide + 10) * (len(clays) + 1) - 10, high), 'white')
+    draw, y = ImageDraw.Draw(out), 0
+    for view, row in zip(photos, rows):
+        for i, (name, im) in enumerate(zip([f'photo, {view}', *clays], row)):
+            draw.text((i * (wide + 10) + 4, y + 8), name, fill='black')
+            out.paste(im.crop((0, 0, *row[0].size)), (i * (wide + 10), y + 30))
+        y += row[0].height + 30
+    return out
 
 
 # ---------------------------------------------------------------- fitting to the photo

@@ -33,6 +33,7 @@ Heights are read from `base`, the plain form, along its own skin, so that a lock
 """
 from __future__ import annotations
 
+import pickle
 from dataclasses import dataclass, replace
 
 import numba as nb
@@ -175,18 +176,31 @@ def ground(form: clay.Clay, within: float = 2.5) -> clay.Clay:
     return replace(form, field=field)
 
 
-def lay(base: clay.Clay, seen: clay.Clay, field: np.ndarray, locks, cam, mirrored: bool = False) -> np.ndarray:
+def lay(base: clay.Clay, seen: clay.Clay, field: np.ndarray, locks, cam, mirrored: bool = False,
+        keep: dict | None = None) -> np.ndarray:
     """The field with the locks joined to it one after another. seen: the form at the height of the crests, on which the
-    photo's pixels are read (the base is sunk under it). mirrored: each also on the other side of the plane z = 0."""
+    photo's pixels are read (the base is sunk under it). mirrored: each also on the other side of the plane z = 0.
+    keep: a dict of yours, kept between calls on the same base, seen and cam: only a lock that changed is worked out again."""
     field = field.copy()
     for k in locks:
-        c, u = place(base, seen, cam, k)
-        for z in (1, -1) if mirrored else (1,):
-            _one(base, field, k, c * [1, 1, z], u, k.side if z > 0 else {'right': 'left', 'left': 'right'}[k.side])
+        key = pickle.dumps((k, mirrored))
+        done = None if keep is None else keep.get(key)
+        if done is None:
+            c, u = place(base, seen, cam, k)
+            done = [_one(base, k, c * [1, 1, z], u, k.side if z > 0 else {'right': 'left', 'left': 'right'}[k.side])
+                    for z in ((1, -1) if mirrored else (1,))]
+            if keep is not None:
+                keep[key] = done
+        for win, at, dist, blend in done:
+            part = field[win]
+            old = part[at]
+            mix = np.maximum(blend - np.abs(old - dist), 0)
+            part[at] = np.minimum(old, dist) - mix ** 2 / (4 * blend)
     return field
 
 
-def _one(base, field, k: Lock, c, u, side: str) -> None:
+def _one(base, k: Lock, c, u, side: str) -> tuple:
+    """One lock's own distances: (the window of cells, the cells, their distance, their blend)."""
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]
     even = np.linspace(0, s[-1], SAMPLES)
     share = np.interp(even, s, np.linspace(0, 1, SAMPLES))
@@ -206,7 +220,7 @@ def _one(base, field, k: Lock, c, u, side: str) -> None:
     back, lead, high = (along(q) * ends for q in (k.back, k.lead, k.high))
     room = max(back.max(), lead.max()) + .4
     lo = np.maximum(((c.min(0) - room - high.max() - base.lo) / base.step).astype(int), 0)
-    hi = np.minimum(((c.max(0) + room + high.max() - base.lo) / base.step).astype(int) + 1, field.shape)
+    hi = np.minimum(((c.max(0) + room + high.max() - base.lo) / base.step).astype(int) + 1, base.field.shape)
     win = tuple(slice(a, b) for a, b in zip(lo, hi))
     v = base.field[win]
     at = np.nonzero((v > -NEAR) & (v < high.max() + .5))
@@ -229,10 +243,7 @@ def _one(base, field, k: Lock, c, u, side: str) -> None:
     dist = np.where(past > 0, np.hypot(np.maximum(dist, 0), past), dist)
     q = np.clip(t / even[-1] / max(k.grow, 1e-6), 0, 1)
     blend = k.crisp + (k.root - k.crisp) * (1 - q * q * (3 - 2 * q))
-    part = field[win]
-    old = part[at]
-    mix = np.maximum(blend - np.abs(old - dist), 0)
-    part[at] = np.minimum(old, dist) - mix ** 2 / (4 * blend)
+    return win, at, dist, blend
 
 
 def ball(base: clay.Clay, seen: clay.Clay, field: np.ndarray, cam, px, half: float, high: float, crisp: float = CRISP,

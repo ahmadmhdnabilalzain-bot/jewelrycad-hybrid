@@ -76,6 +76,8 @@ folds), masses for what is broad (cheek, brow, body); build those first, then cu
   `back`, `lead`, `high` take one number or several along the lock. `tip`/`heel`: mm over which an end closes to a point.
   `base`: the plain form the heights are read on; `seen`: the form at crest height, on which pixels are read.
   `base = ground(form)` first, `on(base, field, even=.7)` last, then `facets.teeth(metal)` before any render.
+  While placing: `lay(..., keep=kept)` works out only the lock you changed, and `clay.sheet(photos, {'old': a, 'new': b},
+  cams, box)` puts photo and clays side by side in seconds.
 - `masses(clay, cam, [Mass(outline_px, height, crest=px, flank='full'|'flat', open_at=(i, j)), ...])`: a domed body from
   a closed traced outline, listed **from the lowest to the highest**: the later lies over, the earlier falls to the skin
   along its edge, so they meet in a crisp valley. Trace neighbours so that they overlap. `open_at`: the run of outline
