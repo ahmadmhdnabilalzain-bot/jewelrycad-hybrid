@@ -129,14 +129,17 @@ def wobble(mesh: trimesh.Trimesh, line, reach: float, over_mm: float = 1.0, step
         kink[np.abs(fine[arm:-arm]) > reach] = 0
         best = int(kink.argmax())
         if kink[best] > math.radians(20):
-            w = np.clip(kink[best - 3:best + 4], 0, None)                # the middle of the kink, finer than the sampling
-            spots.append(p + side * float(fine[arm:-arm][best - 3:best + 4] @ w / w.sum()))
+            near_it = slice(max(best - 3, 0), best + 4)                  # the middle of the kink, finer than the sampling
+            w = np.clip(kink[near_it], 0, None)
+            spots.append(p + side * float(fine[arm:-arm][near_it] @ w / w.sum()))
         else:
             spots.append(np.full(3, np.nan))
     spots = np.array(spots).reshape(-1, 3)
     out, k = [], over_mm / step / 2
     found = np.isfinite(spots[:, 0])
-    for run in np.split(np.flatnonzero(found), np.flatnonzero(np.diff(np.flatnonzero(found)) > 1) + 1):
+    at_ = np.flatnonzero(found)
+    leaps = np.linalg.norm(np.diff(spots[at_], axis=0), axis=1) > 2 * step       # another edge beside it, not a wobble
+    for run in np.split(at_, np.flatnonzero((np.diff(at_) > 1) | leaps) + 1):
         if len(run) < over_mm / step:
             continue
         q = spots[run]

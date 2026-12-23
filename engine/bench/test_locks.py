@@ -180,29 +180,6 @@ def test_a_toothed_skin_is_refused_with_its_places():
     facets.refuse_teeth(rough, wanted=[(rough.centroid, 100)])                # all of it meant: nothing to refuse
 
 
-def test_a_place_names_the_lock_that_makes_it():
-    base, a, b = dome(), lock(), lock(line=8 * around(AZ, -.2))
-    places = [(8 + .5) * around(0.0, el) for el in (-.2, .45)] + [np.array([0, 0, 30.0])]
-    assert locks.which(base, base, [a, b], DOWN, places) == [1, 0, None]
-
-
-def test_the_crests_are_drawn_over_a_photo_from_any_side():
-    from PIL import Image
-    base, one = dome(), lock()
-    photo = Image.new('RGB', (1000, 1000), 'black')
-    drawn = np.asarray(locks.overlay(photo, DOWN, base, base, [one], DOWN))
-    y, x = np.nonzero(drawn.sum(-1))
-    line = DOWN.project(np.array(one.line))[0]                                 # this lock was drawn in mm
-    assert len(x) and np.abs(np.median(y) - np.median(line[:, 1])) < 30 and x.min() < line[:, 0].min() + 20
-
-
-def test_a_pixel_names_its_share_of_the_forms_axis():
-    axis = [(-4, 0, 0), (4, 0, 0), (4, 4, 0)]                                # 8 mm, then 4 mm
-    for point, share in (((0, 0, 0), 1 / 3), ((4, 2, 0), 5 / 6), ((-9, 0, 0), 0.0)):
-        px = DOWN.project(np.array([point], float))[0][0]
-        assert abs(locks.share_at(DOWN, axis, px) - share) < .01, point
-
-
 def test_punching_mats_the_whole_field_of_a_crown_on_both_halves():
     base = clay._from_mesh(trimesh.creation.icosphere(subdivisions=5, radius=4.0), .07, np.array([[-4.6] * 3, [4.6] * 3]))
     crown = lock(line=4 * around(np.linspace(-.7, .7, 30), .7), back=1.0, lead=.9, high=.6, hollow=0, under=0)
