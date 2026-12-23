@@ -398,6 +398,13 @@ def test_clicked_stones_read_large_shrink_and_stay_where_they_were_clicked():
     assert laid.report['resized'] and all(c['now'] < c['size'] for c in laid.report['resized']), laid.report['resized']
 
 
+def test_a_seen_size_far_outside_the_fields_sizes_is_refused():
+    at = np.zeros((4, 3))
+    refused(lambda: P.Field('coat', (), P.fillers(1.2), 'centres', at=at, seen_mm=(0.8, 1.2, 1.8, 2.0)),
+            '[0.8, 1.8, 2.0]', 'list their sizes')
+    P.Field('coat', (), P.fillers(1.2), 'centres', at=at, seen_mm=(1.05, 1.1, 1.2, 1.25))      # one step: snapped
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

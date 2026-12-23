@@ -146,6 +146,15 @@ def _renders(drawn: Path, stl: Path, into: Path, version: str) -> list[str]:
     return pictures
 
 
+def keep_accepted(job_dir: Path, to: Path) -> None:
+    """The delivered piece's script, reading and order -> `to`, for the next change round."""
+    attempt, _ = _signed_off(job_dir)
+    shutil.rmtree(to, ignore_errors=True)
+    to.mkdir(parents=True)
+    for source in (attempt / 'build.py', attempt / 'reading.yaml', job_dir / 'order.json'):
+        shutil.copyfile(source, to / source.name)
+
+
 def delivery(job_dir: Path, order: dict, size: dict | None, out: Path) -> tuple[dict, dict, list[dict]]:
     """Write `out`/delivery from the handed-over `job_dir`. -> (the report contract.finished_build reads, what the result
     says besides, the files that go with it)."""
@@ -171,7 +180,9 @@ def delivery(job_dir: Path, order: dict, size: dict | None, out: Path) -> tuple[
                         into, version)
 
     notes = rep['measured'].get('notes') or []
+    ring_size = wanted.get('inner_diameter_mm') if wanted.get('kind') == 'ring' else None
     (into / 'job_report.json').write_text(json.dumps({
+        'order': {'karat': worked['karat'], **({'target_id_mm': ring_size} if ring_size else {})},   # field_report.py
         'output': {'files': {k: ordered[k] for k in DOWNLOADS}, 'renders': pictures, 'grams': grams},
         'steps': [{'step': 'render', 'report': {'preset': PRESET}}],
         'changes': rep.get('changes') or []}, indent=1), encoding='utf-8')
