@@ -76,6 +76,10 @@ first, then cut.
   points with no edge in the photo, where it runs out softly. About 1 to 6 mm wide.
 - `raise_` / `carve`: what is a line in the metal (a vein, a lid, a lip, a hair cut, a punched dot). A wide `raise_` reads
   as a hose laid on the body.
+- `lock(cam, crest_px, widths_mm, height, off=0, root=mm)` gives `masses` a lock: crest from root to tip (it may curl),
+  widths swelling to 0 at a point, height one number or several along it, `root` mm over which it grows out of what lies
+  under it. **For a mane, do not use it in place of the old way yet**: on the kada head plain masses read as sausages
+  beside the old locks, and `lock` has been tried on one lock only.
 - Widths are read across the line of sight: a face turned far from the camera comes out wider.
 
 ## When the judges say "not the same piece": rebuild what reads first

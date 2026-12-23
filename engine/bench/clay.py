@@ -606,7 +606,7 @@ class Patch:
 def patch(clay: Clay, cam: Camera, outline_px, soft: float = 0.1) -> Patch:
     """The part of the clay inside a closed outline traced on the photo. soft: mm over which it begins, centred on the
     outline."""
-    from shapely import contains_xy, distance, points
+    from shapely import contains_xy, distance, line_locate_point, points
     from shapely.geometry import Polygon
     poly = Polygon(np.asarray(outline_px, float))
     if not poly.is_valid or poly.area < 16:
@@ -897,12 +897,33 @@ class Mass:
 
     height: mm at the crest. crest: photo pixels of its own crest line, else it is highest furthest from the edge.
     flank: 'full', steep at the edge and round on top, or 'flat', a plate with rounded shoulders. open_at: (i, j), the
-    outline's points from i to j are no edge in the photo: there it runs out softly into the skin."""
+    outline's points from i to j are no edge in the photo: there it runs out softly into the skin.
+    height may be several numbers, spread evenly along the crest from its first point; root: mm of the crest over which
+    it grows out of what lies under it. `lock` makes one from a crest and widths."""
     outline: object
-    height: float
+    height: object
     crest: object = None
     flank: str = 'full'
     open_at: tuple[int, int] | None = None
+    root: float = 0.0
+
+
+def lock(cam: Camera, crest, width, height, off: float = 0.0, root: float = 0.0, flank: str = 'full') -> Mass:
+    """A lock of hair, a petal, a tongue of flame: its crest in photo pixels, from root to tip (it may curl), and its
+    widths in mm spread evenly along it (0 is a point). One height: it sinks as it thins. off: the crest's place across
+    the width, -1..1, plus is to the left of the way it runs on the photo."""
+    from scipy.interpolate import splev, splprep
+    p = np.asarray(crest, float)
+    tck, _ = splprep(p.T, s=0, k=min(3, len(p) - 1))
+    u = np.linspace(0, 1, 60)
+    c, way = np.stack(splev(u, tck), 1), _unit(np.stack(splev(u, tck, der=1), 1))
+    left = np.stack([way[:, 1], -way[:, 0]], 1)                              # photo pixels run down
+    wide = np.interp(u, np.linspace(0, 1, len(width)), width)
+    if np.ndim(height) == 0:
+        height = tuple(height * np.sqrt(wide / wide.max()))
+    half = np.maximum(wide, .15)[:, None] / 2 * cam.px_per_mm                 # a point is 0.15 mm wide, as metal is
+    outline = np.concatenate([c + left * half * (1 - off), (c - left * half * (1 + off))[::-1]])
+    return Mass(outline, height, crest=c, flank=flank, root=root)
 
 
 FLANKS = {'full': 3, 'flat': 6}
@@ -923,7 +944,7 @@ def masses(clay: Clay, cam: Camera, parts) -> Clay:
     """Raise overlapping masses, given from the lowest to the highest: where outlines cross, the later one lies over, and
     the earlier one falls to the skin along its edge, so they meet in a crisp valley. Widths are read across the line of
     sight: a face turned far from the camera comes out wider."""
-    from shapely import contains_xy, distance, points
+    from shapely import contains_xy, distance, line_locate_point, points
     from shapely.geometry import LineString, Polygon
     mm = cam.px_per_mm
     curves, edges, fades = [], [], []
@@ -944,8 +965,9 @@ def masses(clay: Clay, cam: Camera, parts) -> Clay:
     pick(clay, cam, np.concatenate([Polygon(c).representative_point().coords for c in curves]))    # names a miss
     rim = _hits(clay, cam, np.concatenate(curves + [c.mean(0) + .5 * (c - c.mean(0)) for c in curves]))
     rim = rim[np.isfinite(rim[:, 0])]
-    top = max(part.height for part in parts)
-    if min(part.height for part in parts) <= 0:
+    tops = [float(np.max(part.height)) for part in parts]
+    top = max(tops)
+    if min(tops) <= 0 or min(np.min(part.height) for part in parts) < 0:
         raise ValueError('a mass stands out of the skin: its height is above 0 (`press` sinks a patch)')
     reach = top + 4 * clay.step
     at, p = _near_surface(clay, np.stack([rim.min(0) - top - .5, rim.max(0) + top + .5]), reach + 4 * clay.step)
@@ -962,28 +984,36 @@ def masses(clay: Clay, cam: Camera, parts) -> Clay:
     there = ndimage.map_coordinates(height, ((xy - box[0]) / 2)[:, ::-1].T, order=1, mode='nearest')
     facing = (normal @ cam.towards_viewer > .05) & (np.abs(foot @ cam.towards_viewer - there) < PATCH_DEEP)
     rise = np.zeros(len(p))
-    for part, curve, edge, fade in zip(parts, curves, edges, fades):
+    for part, curve, edge, fade, high in zip(parts, curves, edges, fades, tops):
+        if part.crest is None and (part.root or np.ndim(part.height)):
+            raise ValueError('a root and heights along the mass are measured on its crest: give one')
         poly = Polygon(curve)
         lo, hi = curve.min(0) - mm, curve.max(0) + mm
         near = np.nonzero(facing & (xy > lo).all(1) & (xy < hi).all(1))[0]
         here = points(xy[near])
         inside = contains_xy(poly, xy[near, 0], xy[near, 1])
+        before = rise[near]
         # what lies under this one falls to the skin at its edge
-        falls = np.where(inside, 0, distance(here, poly.exterior) / mm) * VALLEY * part.height
+        falls = np.where(inside, 0, distance(here, poly.exterior) / mm) * VALLEY * high
         rise[near] = np.minimum(rise[near], falls)
+        if part.crest is not None:
+            crest = LineString(np.asarray(part.crest, float))
+            run = line_locate_point(crest, here) / mm                       # mm along it from its first point
+            heights = np.atleast_1d(part.height)
+            high = np.interp(run[inside], np.linspace(0, crest.length / mm, len(heights)), heights)
         d = distance(here, edge)[inside] / mm
-        if not len(d):
-            continue
-        half = distance(here, poly.exterior)[inside].max() / mm      # of the whole outline, open or not
+        half = distance(here, poly.exterior)[inside].max(initial=0) / mm      # of the whole outline, open or not
         if part.crest is None:
             u = d / half
         else:
-            c = distance(here, LineString(np.asarray(part.crest, float)))[inside] / mm
+            c = distance(here, crest)[inside] / mm
             u = d / np.maximum(d + c, 1e-9)
-        h = part.height * (1 - (1 - np.clip(u, 0, 1)) ** FLANKS[part.flank])
+        h = high * (1 - (1 - np.clip(u, 0, 1)) ** FLANKS[part.flank])
         if fade is not None:
             h *= _fade(distance(here, fade)[inside] / mm / min(RUN_OUT_MM, half))
         rise[near[inside]] = h
+        if part.root:
+            rise[near] = before + _fade(run / part.root) * (rise[near] - before)
     rise = rise * np.clip((reach + 4 * clay.step - np.abs(old)) / (4 * clay.step), 0, 1)
     was = clay.field[at]
     taken = np.clip(rise / clay.step, 0, 1)
