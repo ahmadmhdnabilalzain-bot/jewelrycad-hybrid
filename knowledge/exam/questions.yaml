@@ -386,8 +386,8 @@
 - id: pendants_necklaces-02
   topic: pendants_necklaces
   q: How large is a jump ring and what gauge holds a pendant?
-  answer: About 4 to 6 mm diameter, 0.8 to 1 mm wire, soldered closed.
-  source: trade opinion, no source
+  answer: "5 to 8 mm across in 0.8 to 1 mm wire, soldered closed."
+  source: "search result text of https://www.perlesandco.co.uk/resources/ft40346-what-size-open-ring-should-you-choose-for-a-piece-of-jewelry.html"
   check: false
 - id: pendants_necklaces-03
   topic: pendants_necklaces
@@ -512,14 +512,14 @@
 - id: other_kinds-02
   topic: other_kinds
   q: What is the size of a cufflink back (toggle)?
-  answer: Swivel bar about 18 to 20 mm long, about 4 to 5 mm wide, post about 10 mm so it passes both cuffs.
-  source: trade opinion, no source
+  answer: "A swivel or whale-back bar; no standard size found, measure the bought back."
+  source: "https://www.gentlemansgazette.com/cuff-links-cufflinks-convention (no size standard found)"
   check: false
 - id: other_kinds-03
   topic: other_kinds
   q: What post length does a cufflink need between face and back?
-  answer: About 10 to 15 mm, to pass two layers of double cuff.
-  source: trade opinion, no source
+  answer: "Stems on the market run about 12 to 20 mm."
+  source: "search result text of https://orchid.ganoksin.com/t/specs-for-cuff-links-for-security/54585"
   check: false
 - id: other_kinds-04
   topic: other_kinds
@@ -786,8 +786,8 @@
 - id: lettering-01
   topic: lettering
   q: How deep is a signet ring engraved for sealing wax?
-  answer: About 0.5 to 1 mm deep, reversed (mirror), with sloping walls so wax releases.
-  source: trade opinion, no source
+  answer: "Cut reversed, deep, sloping walls; no sourced depth figure."
+  source: "https://www.bentley-skinner.co.uk/?p=47444 (no depth figure found)"
   check: false
 - id: lettering-02
   topic: lettering
@@ -1035,8 +1035,8 @@
 - id: weight_comfort-03
   topic: weight_comfort
   q: What weight is comfortable for a pendant and a bangle?
-  answer: Pendant under about 10 g for a fine chain; bangle 15 to 40 g.
-  source: trade opinion, no source
+  answer: "No standard. Shop listings: 18k hollow bangle 3 to 5 mm wide about 4.5 to 7 g, solid flat half bangle 3 to 7 mm about 6.5 to 24.5 g."
+  source: "search result text of https://ocarat.com/en/smooth-hollow-bangle-bracelet-round-50-x-60-mm-18k-yellow-gold-emanessence-21303.html"
   check: false
 - id: weight_comfort-04
   topic: weight_comfort

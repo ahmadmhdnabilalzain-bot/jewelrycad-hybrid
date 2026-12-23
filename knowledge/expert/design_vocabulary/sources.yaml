@@ -209,3 +209,9 @@ sources:
   halstead.leverback: {title: "Halstead: sterling silver plain leverback", url: "https://www.halsteadbead.com/s750", tier: B, access: snippet}
   ganoksin.hoops: {title: "Ganoksin: how to make hoop earrings", url: "https://www.ganoksin.com/article/make-hoop-earrings/", tier: B, access: snippet}
   quillandpad.bracelets: {title: "Quill & Pad: great and not so great watch bracelets", url: "https://quillandpad.com/2020/06/20/heavy-metal-great-and-not-so-great-watch-bracelets/", tier: C, access: snippet}
+  perlesandco.open_ring: {title: "Perles & Co: what size open ring to choose", url: "https://www.perlesandco.co.uk/resources/ft40346-what-size-open-ring-should-you-choose-for-a-piece-of-jewelry.html", tier: C, access: snippet}
+  ganoksin.cufflink_stems: {title: "Ganoksin Orchid: specs for cuff links", url: "https://orchid.ganoksin.com/t/specs-for-cuff-links-for-security/54585", tier: C, access: snippet}
+  ocarat.bangle_weights: {title: "Ocarat: 18k bangle listings with weight by width", url: "https://ocarat.com/en/smooth-hollow-bangle-bracelet-round-50-x-60-mm-18k-yellow-gold-emanessence-21303.html", tier: C, access: snippet}
+  cooksongold.text_detail: {title: "Cooksongold: precious metal casting design guidelines", url: "https://www.cooksongold.com/precious-metal-casting/design-guidelines", tier: B, access: snippet}
+  laurenb.band_width: {title: "Lauren B: band thickness for an engagement ring", url: "https://laurenbjewelry.com/blog/band-thickness-for-your-diamond-engagement-ring", tier: C, access: snippet}
+  pricescope.oval_prongs: {title: "Pricescope: solitaire 4 prong position", url: "https://www.pricescope.com/community/threads/solitaire-4-prong-position-placement.177921", tier: C, access: snippet}
