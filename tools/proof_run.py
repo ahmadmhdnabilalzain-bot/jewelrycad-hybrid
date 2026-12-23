@@ -5,6 +5,9 @@
     uv run python tools/proof_run.py merge --out jobs/proof/merged jobs/proof/m1 jobs/proof/m2
     uv run python tools/proof_run.py report jobs/proof/merged/merged.json
 
+This scores the older automatic pipeline, not the agent that builds the pieces now (ledger #79), as the launch gate does.
+The score of the agent's jobs is tools/proof_jobs.py.
+
 Each design is a customer job: engine/retry.guarded_job (photo gate, full CAD, every check, retry and escalation), run
 with the helpers of the launch gate (tools/launch_gate.py, launch_gate_local.py, gate_rules.py), never a private copy.
 
@@ -56,6 +59,7 @@ import statistics
 import subprocess
 import sys
 import time
+import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -234,6 +238,13 @@ def fetch_file(source: dict, dest: Path) -> Path:
     try:
         if 'path' in source:
             f = ROOT / source['path']
+        elif 'url' in source:          # a piece's own photo.yaml: a public picture, fetched once
+            f = dest / 'photo'
+            if not f.exists():
+                dest.mkdir(parents=True, exist_ok=True)
+                request = urllib.request.Request(source['url'], headers={'User-Agent': 'jewelrycad-bench'})
+                with urllib.request.urlopen(request, timeout=60) as answer:
+                    f.write_bytes(answer.read())
         elif 'zip' in source:
             f = _zip_index(source['release'], source['zip']).get(want)
             if f is None:

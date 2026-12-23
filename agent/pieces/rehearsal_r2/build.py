@@ -20,7 +20,7 @@ import trimesh
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[2] / 'engine')]
 import seats
-from bench import checklist, judging, look, versions
+from bench import checklist, judging, look, solids, versions
 from bench.piece import Piece
 
 import body
@@ -39,11 +39,7 @@ def _solid(meshes: list) -> m3d.Manifold:
 def _cast(metal: list, cuts: list, name: str) -> trimesh.Trimesh:
     """One casting: its parts fused, its cells taken out. Raises when it falls apart."""
     solid = _solid(metal) - (_solid(cuts) if cuts else m3d.Manifold())
-    parts = sorted(solid.decompose(), key=lambda m: -m.volume())
-    loose = [round(p.volume(), 3) for p in parts[1:]]
-    if sum(loose) > 0.05:
-        raise ValueError(f'{name}: falls into {len(parts)} bodies, loose volumes {loose} mm3')
-    return seats.manifold_to_trimesh(parts[0])
+    return seats.manifold_to_trimesh(solids.only_body(solid, name))
 
 
 def build(photo: Path) -> Piece:

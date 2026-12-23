@@ -220,7 +220,7 @@ sources:
 
   # ---------------- design_craft.yaml (2026-12-23, read as web-search extracts) ----------------
   brite.design_principles: {title: "Brite: Jewelry design, principles and history", url: "https://brite.co/education/jewelry-design-principles-and-history/", tier: C, access: snippet}
-  gia.negative_space: {title: "GIA publication FA06A7 (negative space)", url: "https://www.gia.edu/dam/migrated-assets/_assets/a2bdd0467b0c3fbb-FA06A7.pdf", tier: A, access: snippet}
+  gia.negative_space_fa06a7: {title: "GIA publication FA06A7 (negative space)", url: "https://www.gia.edu/dam/migrated-assets/_assets/a2bdd0467b0c3fbb-FA06A7.pdf", tier: A, access: snippet}
   ganoksin.wax_carving: {title: "Ganoksin: Carving a wax model", url: "https://www.ganoksin.com/article/carving-wax-model/", tier: A, access: snippet}
   posemy.face: {title: "Posemy.art: Face proportions guide", url: "https://posemy.art/blog/face-proportions-guide/", tier: C, access: snippet}
   drawinglab.face: {title: "University of Evansville drawing lab: The face", url: "https://drawinglab.evansville.edu/face.html", tier: B, access: snippet}
@@ -260,3 +260,6 @@ sources:
   instagram.eternity: {title: "Seller post: radiant cut eternity band", url: "https://www.instagram.com/reel/DUZo1loj2j3/", tier: C, access: snippet}
   usajewels.cluster: {title: "USA Jewels: 18k two stone cluster ring", url: "https://www.usajewels.com/rings/2-stone-cluster-diamond-ring/rovr-84798/drngprg8i2l13084798", tier: C, access: snippet}
   ebay.cluster: {title: "eBay: 18k cluster ring listing with weight by size", url: "https://www.ebay.com/itm/267496149443", tier: C, access: snippet}
+  atolea.anklet: {title: "Atolea: average length of an anklet", url: "https://atoleajewelry.com/blogs/waterproof-jewelry-blog/average-length-of-an-anklet", tier: C, access: snippet}
+  sizecharts.cufflinks: {title: "size-charts.com: cufflinks size chart", url: "https://size-charts.com/size-charts/cufflinks-size-chart-and-buying-guide", tier: C, access: snippet}
+  otaa.tie_bar: {title: "OTAA: correct tie bar length", url: "https://otaa.com/blogs/gentlemans-guide/correct-tie-bar-length", tier: C, access: snippet}

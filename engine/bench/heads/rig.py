@@ -172,10 +172,12 @@ def stand(species: Species, at, forward, up, length_mm: float) -> Rig:
 
 
 def fit(species: Species, cam, pixels: Mapping[str, tuple], near, scale=(0.3, 12.0), start=(0.0, 0.0, 0.0),
-        bend: bool = True, lines: Mapping[str, list] | None = None) -> Rig:
+        bend: bool = True, lines: Mapping[str, list] | None = None, *, outline) -> Rig:
     """The head whose landmarks fall on the photo's `pixels` (5 at least): turn, size and place first, then, with `bend`,
     each clicked landmark moved across its line of sight onto its pixel. A hidden twin takes the mirrored move.
     lines: lines of the face traced on the photo, by the names the species' `trace` calls read.
+    outline: the head's outline traced on the photo (a polygon in pixels, or its mask). The fitted head is held against
+    it and refused when its proportions are not the photo's (`fit_photo.head_miss`): clicks alone cannot show that.
     near, start: as figure.pose takes them."""
     unknown = sorted(set(pixels) - set(species.landmarks))
     if unknown:
@@ -183,8 +185,14 @@ def fit(species: Species, cam, pixels: Mapping[str, tuple], near, scale=(0.3, 12
     if unread := sorted(set(lines or {}) - set(species.line_names)):
         raise ValueError(f'{species.name} does not read the traced line {unread}; it reads {sorted(species.line_names) or "none"}')
     pose = figure.pose(cam, dict(species.landmarks), dict(pixels), near, scale=scale, start=start)
+    from .. import fit_photo                                    # it reads heads itself: imported where it is used
+    mask = np.asarray(outline) if np.asarray(outline).dtype == bool else fit_photo.outline(cam, outline)
+
+    def held(rig: Rig) -> Rig:
+        fit_photo.head_miss(rig, mask, strict=True)
+        return rig
     if not bend:
-        return Rig(species, pose, cam=cam, lines=dict(lines or {}))
+        return held(Rig(species, pose, cam=cam, lines=dict(lines or {})))
     moved = {}
     for name, pixel in pixels.items():
         table = np.asarray(species.landmarks[name], float)
@@ -200,4 +208,4 @@ def fit(species: Species, cam, pixels: Mapping[str, tuple], near, scale=(0.3, 12
         other = twin(name)
         if other and other in species.landmarks and other not in moved:
             moved[other] = tuple(np.asarray(move) * MIRROR)
-    return Rig(species, pose, moved, cam=cam, lines=dict(lines or {}))
+    return held(Rig(species, pose, moved, cam=cam, lines=dict(lines or {})))

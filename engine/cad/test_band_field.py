@@ -52,6 +52,14 @@ def test_a_group_comes_up_short_only_when_the_arc_is_used_up():
     assert max(abs(a) for a, _ in laid[0]) <= RW.SHOULDER_END_DEG + 1e-6
 
 
+def test_no_stone_is_held_at_two_points_only():
+    """Two opposite beads pass the gate's open-side share, but the stone tips between them: it takes a third."""
+    s = plan._loose_placement({"shape": "round", "size_mm": [1.0], "position": [0.0, 0.0, 0.0]}, "p")
+    pair = [(np.array([x, 0.0, 0.0]), np.array([0.0, 0.0, 1.0]), 1.0) for x in (0.6, -0.6)]
+    beads = plan._close_sides([s], pair)
+    assert len(beads) >= 3 and any(abs(b[0][1]) > 0.3 for b in beads), [b[0].round(2).tolist() for b in beads]
+
+
 def test_mermaid_lays_every_stone_and_its_shank_passes_the_gates():
     entry = json.loads(READINGS.read_text(encoding="utf-8"))["readings"]["mermaid"]
     it = I.design_intent(D.from_dict(entry["spec"]), None, us_size=7)

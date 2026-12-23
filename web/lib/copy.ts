@@ -8,6 +8,7 @@ export const PIECE_LABEL: Record<PieceType, string> = {
   necklace: "Necklace / chain",
   pendant: "Pendant",
   earrings: "Earrings",
+  anklet: "Anklet",
   auto: "Not sure",
 };
 
