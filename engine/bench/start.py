@@ -842,7 +842,7 @@ def length_check(cam: camera.Camera, r_top: float, given: dict) -> str:
     read = px * (cam.dist - depth) / cam.focal
     off = 100 * (read / given['mm'] - 1)
     return (f"- given length {given['mm']} mm (`scale:`) reads {read:.2f} mm on this camera, {off:+.1f} %" +
-            (': **do not trust the sizes** until one of the two is explained' if abs(off) > 3 else ''))
+            (': **do not trust the sizes** until one of the two is explained' if abs(off) > 2 else ''))
 
 
 def unfinished(parts, scale_from: str, setting: tuple | None = None, thickness_given: bool = False) -> list[str]:

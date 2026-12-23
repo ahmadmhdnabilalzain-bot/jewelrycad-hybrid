@@ -638,6 +638,7 @@ def test_a_second_known_length_on_a_ring_reports_how_far_the_camera_misses_it():
     at_head = 1000.0 * 40 / (1000.0 - 10)                                                  # the head stands 10 mm nearer
     stone = {'from': [700, 700], 'to': [700 + 5 * at_head, 700], 'mm': 5.0}
     assert '+0.0 %' in start.length_check(cam, 10.0, stone)
+    assert 'do not trust' in start.length_check(cam, 10.0, dict(stone, mm=5.125))           # 2.4 % off: over the 2 % line
     line = start.length_check(cam, 10.0, dict(stone, mm=5.5))
     assert '-9.1 %' in line and 'do not trust' in line
 
