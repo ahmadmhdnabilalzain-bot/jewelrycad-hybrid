@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Last refreshed: 2026-12-23 06:18 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
+**Last refreshed: 2026-12-23 07:10 UTC.** Refreshed every 30 minutes while the coordinating session runs (ledger #89).
 Written so that a new Claude, on any account, goes on without asking the founder anything again.
 
 Read in this order: this page, [handover/CHAT.md](handover/CHAT.md) (every message of the founder, word for word, and what
@@ -35,6 +35,9 @@ Blender's modelling tools are merged (`bench.blender`, page `agent/skills/blende
 `bench.forms`. That session now builds scrolls and layered leaves on `claude/blender-skills`.
 **The bar (#96): better than a senior designer on MatrixGold.** The fixes alone do not reach it; the way there is
 [MASTER_BENCH.md](analysis/audit_2026-12-23/MASTER_BENCH.md), four sessions on it since 2026-12-23 06:42 UTC, then a pilot on `panther` and `scrollband` (#98).
+Merged since 07:00: head to head tool, box clasps and hoop catch (07), both weights in the app (13). In review: 04 (waits for its hollow rule to be
+checked on designers' files), 09 (pictures of 3000 px and both weights), live bench, sculpting surface. New: the designers' files as the agent's
+standard of a good STL (#100). No more designer files exist: do not ask.
 **Until 04 is merged and every piece signed again, no earlier "castable" is to be trusted or sent to a caster.** Main gap: no path from
 a new photo to a build; every `build.py` was written by hand from one photo, and no piece was finished within the hour.
 

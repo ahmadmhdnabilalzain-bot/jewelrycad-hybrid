@@ -19,7 +19,7 @@ The audit's fixes make the agent reliable. They do not make it a master. Where w
 not the problem, the eye is: a senior sees the piece after every stroke, hundreds of times. Our agent writes a script, rebuilds
 the whole piece (40 s and more for a small ring), and looks a handful of times.
 
-## The solution: five parts
+## The solution: six parts
 
 1. **Live bench.** One Blender process stays open with the piece in named parts. Change one part, only that part is rebuilt,
    and the picture stands beside the photo from the photo's camera. Target: 10 s from change to picture, 100 looks in a job.
@@ -35,6 +35,9 @@ the whole piece (40 s and more for a small ring), and looks a handful of times.
    same time on the same camera, and an art director who builds nothing says what is worst after every round. All on Opus 5.6.
 5. **Head to head.** The only proof. The same design by a real designer and by us, same camera, same gold, names hidden.
 
+6. **The designer's standard.** The shared files say what a good STL is: walls, crisp edges, richness, regular seats, finished backs. One page the
+   agent reads before it builds, one measurement of its finished file. Today only walls, sizes and smoothness are held against them.
+
 ## When may we say "better"
 
 On at least 10 designs with a real designer's file, never used to build a tool, most of them sculpted or filigree:
@@ -42,6 +45,11 @@ On at least 10 designs with a real designer's file, never used to build a tool, 
 - ours is not worse on any measured axis: detail, thinnest wall, stones held, weight, finish, castable;
 - each within the hour;
 - then a human senior jeweller looks at the same pairs, and a caster casts some. Readers of ours are not a jeweller's eye.
+
+**There are no such 10 files** (founder, 2026-12-23, ledger #100: the shared files are all there are, and they are meant as the standard of a
+good STL). So what we can prove now is less, and we say it that way: ours **meets the designers' measured standard** (part 6), wins or
+loses named practice pairs, and passes the founder's 11 photos and the sealed ones. "Better than a senior" stays unproven until a
+human jeweller judges finished pieces or a designer builds the same new photos.
 
 Until that table exists nobody says that we are better. Free sculpture (faces, animals) is the uncertain part; stones, precision,
 weight, checking and speed are where we should pass a senior first.
@@ -54,6 +62,7 @@ weight, checking and speed are where we should pass a senior first.
 | B sculpting surface | session "sculpting surface" | a wrong head fitted to a photo, error before and after in mm, castable |
 | C master library | session "master library" | the parts list with gaps, then parts, most wanted first |
 | D head to head | session "head to head" | the test runs on designs we have, and shows where we lose today |
+| F the designer's standard | session "the designer's standard" | the stripped copy of a good file is told what it lacks, no good designer file is blamed, and our pieces are ranked against it |
 | E pilot | Opus 5.6 sessions, after A | the head of `panther` and the carved leaves of `scrollband` again, the new way, from the photo alone (release `gate-meshes`, `<name>.input.png`; never the designer's file); blind readers compare old build, new build and the designer's file. Not the museum panels: the founder calls them unclear (#98). Not r4 and r5: their photos are not here |
 
 The pilot decides. If the new way does not clearly beat the old one there, the plan changes again before more is built on it.
