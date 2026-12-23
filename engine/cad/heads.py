@@ -626,7 +626,7 @@ def bezel_head(shape: str, L: float, W: float, height: float | None = None, kara
     cut = seat_cutter(shape, L, W, depth=height + 1.0, hole_ratio=None, clear_above=rise + 1.0)
     return Part(name, "setting", body - back, _placements(shape, L, W, "bezel", material, name), cutters=[cut],
                 meta={"kind": "bezel", "shape": shape, "size": (L, W), "wall": round(wall, 3), "lip": round(lip, 3),
-                      "height": round(height, 3), "bottom": round(bottom, 3),
+                      "height": round(height, 3), "bottom": round(bottom, 3), "foot": round(foot, 4),
                       "culet_clear_mm": round(zg - pr["pavilion"] - bottom, 3)})
 
 

@@ -34,6 +34,12 @@ A size that cannot be made raises `PlanGap` and names it. A wedge is bezel-held:
 3 or more prongs, stones 1.2-10 mm wide, no side open over 145 deg; a refusal says which prong to add or move. Then
 `cad.setting_proof.problems(head)` must be empty: it checks the stone and the casting on the exported STL.
 
+## A gallery under a bezel (`engine/cad/under_bezel.py`)
+When the photo shows light or a slot under a bezel, not one solid collet: `under_bezel.build(shape, L, W, gap=0.8)`
+is the shallow bezel, an open window, a lower wall below the culet and posts joining them. Stones 2 to 10 mm, window
+at least 0.4. It stands on the band like any head; on a deep stone over a narrow band the band fills the middle of
+the window, so look at the side view.
+
 ## A pierced head
 A sheet with windows and a frame of wires look alike in a small picture. Enlarge first (`trace.zoom`). Rounded windows
 with filleted corners mean a sheet; round wires crossing mean wires. On rg193 two judges refused thin wires and then

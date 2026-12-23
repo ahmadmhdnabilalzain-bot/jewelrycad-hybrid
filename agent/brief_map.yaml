@@ -242,7 +242,7 @@ parts:
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_above_girdle'
       - 'analysis/CONVENTIONS.md#3. Stone settings?Tube'
     skills: [agent/skills/stones.md, agent/skills/heads.md]
-    tools: ['engine/seats.py#collet_setting', 'engine/cad/heads.py']
+    tools: ['engine/seats.py#collet_setting', 'engine/cad/heads.py', 'engine/cad/under_bezel.py#build']
   - match: [head.shared_prong, shank.shared_prong, head.bar]
     stage: 3
     stones: true

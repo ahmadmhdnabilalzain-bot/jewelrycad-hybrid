@@ -34,7 +34,7 @@ asscher, radiant, baguette and trillion at W 2, 4 and 7 mm: all pass, widest cla
 | V, double, compass, flat-tab prongs | prong styles | `cad/heads.claw_layout:289` | same | HAVE | - | - |
 | Prong placer / prong on surface [gvProngPlacer] | prongs where you click, shared prongs on a group | layout is fixed per cut (`claw_layout:289`); shared: `cad/heads.cluster_head:802`, `cad/row_head.build:279` | `cad/test_row_head` | **PARTLY: no free placement on an outline** | 7 (prong) | B |
 | Bezel builder [gvBezel] | wall round a gem or curve | `cad/heads.bezel_head:593`, `seats.stone_rim:1016` | 1.2-10 per cut, `cad/test_heads` | PARTLY: stone cuts only, no traced curve, no half bezel | bezel 11 | B |
-| Under bezel [gvUnderBezel] | second wall / gallery under a bezel | none (`halo_gallery:717` is a halo's) | - | **MISSING** | 0 | B |
+| Under bezel [gvUnderBezel] | second wall / gallery under a bezel | `cad/under_bezel.build` | 2-10 mm, window >= 0.4, `cad/test_under_bezel` | HAVE | 0 | B |
 | Gallery rail [gvGalleryRail] | rails and windows under a head | `claw_head(rails=)`, `seats.open_gallery:1142` | 1-2 rails, `test_seats` | HAVE | - | - |
 | Halo, hidden halo, double [gvHalo] | melee round any outline | `cad/heads.halo_head:634`, `seats.halo_head:630` | centre 4-7, 1-2 rows, `test_seats`, `test_stone_count` | HAVE | 1 | - |
 | Cluster | packed stones, shared claws | `cad/heads.cluster_head:802`, `cad/clusters` | centre 2-4, `cad/test_heads` | HAVE | 2 | - |
