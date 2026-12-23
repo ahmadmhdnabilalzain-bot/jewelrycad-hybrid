@@ -257,6 +257,12 @@ def test_a_piece_is_held_to_its_reading():
     assert len(wrong) == 4 and any('bail.fixed' in w for w in wrong), wrong
 
 
+def test_a_brooch_is_its_own_kind_of_order():
+    reading = Reading('brooch', 'w', 'm', 's', ())
+    assert differences(reading, 'brooch', (), 0) == []
+    assert differences(reading, 'ring', (), 0), 'a brooch ordered as a ring'
+
+
 # (piece, (kind, [(element, technique)]), tools its build.py imports and calls). The elements are what a reader would
 # write from the photo (the piece's NOTES "counted on the photo"); the tools are read off its build.py.
 LEFT_OUT = [
