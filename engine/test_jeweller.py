@@ -2,6 +2,7 @@
 
     PYTHONPATH=engine python engine/test_jeweller.py
 """
+import hashlib
 import json
 import os
 import re
@@ -19,7 +20,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).parent))
 from bench.checklist import Order  # noqa: E402
 from bench.piece import Piece, as_photographed  # noqa: E402
-from jeweller import handbook, judge, loop, model, workshop  # noqa: E402
+from jeweller import misses, handbook, judge, loop, model, workshop  # noqa: E402
 
 WALLS = shutil.which('bwrap') is not None
 RING = {'kind': 'ring', 'karat': '18k', 'colour': 'yellow', 'inner_diameter_mm': 17.35}
@@ -507,6 +508,37 @@ def test_the_checker_rebuilds_and_measures_for_itself():
         look.beside_photo, look.matt = real, matt
 
 
+def test_the_pictures_are_drawn_from_the_written_stl():
+    """What the judge sees is the file the customer gets: a change to the STL after building shows in the picture."""
+    from bench import look, versions
+    real = look.beside_photo, look.matt, versions.standard
+    drawn = []
+
+    def changed(piece, out, photo=None, elements=None):
+        rep = real[2](piece, out, photo, elements)
+        stl = trimesh.load(rep['files']['stl'], force='mesh')
+        stl.apply_scale(1.01)    # 0.2 mm on the size, and every element still in the metal
+        stl.export(rep['files']['stl'])
+        return rep
+
+    look.beside_photo = lambda photo, piece, out: (drawn.append(piece.metal), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: drawn.append(piece.metal) or {}
+    versions.standard = changed
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': False, 'worst_difference': '-', 'workmanship': '-',
+                                                'differences': []}
+            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            (j.bench / 'reading.yaml').write_text(READING)
+            rep = j.shop.handover('')
+            written = trimesh.load(rep['files']['stl'], force='mesh').extents
+            assert len(drawn) == 2 and all(np.allclose(m.extents, written, atol=1e-3) for m in drawn), \
+                (written, [m.extents for m in drawn])
+    finally:
+        look.beside_photo, look.matt, versions.standard = real
+
+
 def test_a_build_that_lacks_part_of_the_photos_piece_is_refused_before_any_judge():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
@@ -594,7 +626,21 @@ def test_the_lighter_version_is_rebuilt_while_the_pictures_are_drawn():
 
 def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
     import hashlib
-    from bench import look
+    import detail_metrics as D
+    from bench import look, versions
+    taker = versions.lighter_metal
+    # 1.1 mm of metal: the 0.6 mm wall floor plus the 0.5 mm shallowest cut, so no cut fits and nothing comes out
+    thin = (BUILD % 17.35).replace('8.675, 10.4', '8.675, 9.775')
+    thin_sizes = SIZES.replace('mm: 1.5,', 'mm: 1.1,').replace('g: 4.8,', 'g: 3.0,')
+
+    def signed(rep):
+        told = json.loads((Path(rep['folder']) / 'handover.json').read_text())
+        files = [f'standard/{Path(f).name}' for f in rep['files'].values()]
+        files += [f'lightweight/{Path(f).name}' for f in rep['lightweight']['files'].values()]
+        assert sorted(told['sha256']) == sorted(files) and len(files) == 8, told['sha256']
+        for name, digest in told['sha256'].items():
+            assert hashlib.sha256((Path(rep['folder']) / name).read_bytes()).hexdigest() == digest, name
+
     real, matt = look.beside_photo, look.matt
     look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
     look.matt = lambda piece, out: {}
@@ -605,24 +651,46 @@ def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
             j.shop.handover.judge = lambda photo, pictures, facts: judged.append(facts) or {'same_piece': True}
             (j.bench / 'reading.yaml').write_text(READING)
             briefed(j)
-            thin = BUILD.replace('10.4, 3.0', '9.6, 3.0')                        # too thin for the tool to hollow
-            (j.bench / 'build.py').write_text(thin % 17.35)                        # no light version, under 5 g
+            (j.bench / 'build.py').write_text(thin)                                # no light version, under 5 g
+            (j.bench / 'sizes.yaml').write_text(thin_sizes)
             rep = j.shop.handover('')
             assert not rep['accepted'] and rep['standard_accepted'] and 'light=True' in rep['reasons'][1], rep
             assert 'sha256' not in rep, 'nothing is signed for before both weights are there'
             (j.bench / 'build.py').write_text(LIGHT_BUILD % 17.35)
+            (j.bench / 'sizes.yaml').write_text(SIZES)
             rep = j.shop.handover('')
             assert rep['accepted'] and rep['order'] == j.shop.handover.order, rep
+            signed(rep)
             told = json.loads((Path(rep['folder']) / 'handover.json').read_text())
             assert told['applied'] == j.shop.named() == judged[-1]['rules_named'] and told['applied'], told.keys()
             assert told['pool_gaps'] == j.shop.gaps(), told['pool_gaps']
-            files = [f'standard/{Path(f).name}' for f in rep['files'].values()]
-            files += [f'lightweight/{Path(f).name}' for f in rep['lightweight']['files'].values()]
-            assert sorted(told['sha256']) == sorted(files) and len(files) == 8, told['sha256']
-            for name, digest in told['sha256'].items():
-                assert hashlib.sha256((Path(rep['folder']) / name).read_bytes()).hexdigest() == digest, name
+        with tempfile.TemporaryDirectory() as d:        # 1.3 mm: the tool takes a little out, past the whole sign-off
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'reading.yaml').write_text(READING)
+            (j.bench / 'build.py').write_text((BUILD % 17.35).replace('8.675, 10.4', '8.675, 9.975'))
+            (j.bench / 'sizes.yaml').write_text(SIZES.replace('mm: 1.5,', 'mm: 1.3,').replace('g: 4.8,', 'g: 3.6,'))
+            rep = j.shop.handover('')
+            assert rep['accepted'], rep['reasons']
+            assert 5 <= rep['lightweight']['lightening']['saved_pct'] <= 8, rep['lightweight']['lightening']
+            stl = next(f for f in rep['lightweight']['files'].values() if f.endswith('.stl'))
+            assert D.measure(trimesh.load(Path(rep['folder']) / 'lightweight' / Path(stl).name))['turn_surface_deg'] < 3
+            signed(rep)
+        with tempfile.TemporaryDirectory() as d:                                   # 1.7 mm: the tool lightens it itself
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'reading.yaml').write_text(READING)
+            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            versions.lighter_metal = lambda piece: (None, 'nothing comes out')     # without it, this band is refused
+            rep = j.shop.handover('')
+            assert not rep['accepted'] and rep['standard_accepted'] and 'light=True' in rep['reasons'][1], rep
+            versions.lighter_metal = taker
+            (j.bench / 'build.py').write_text(BUILD % 17.35 + '\n# same band\n')
+            rep = j.shop.handover('')
+            assert rep['accepted'] and rep['lightweight']['lightening'], rep
+            signed(rep)
     finally:
-        look.beside_photo, look.matt = real, matt
+        look.beside_photo, look.matt, versions.lighter_metal = real, matt, taker
 
 
 def test_the_hand_over_answers_every_wish_of_the_customer_by_name():
@@ -680,8 +748,14 @@ def briefed(j):
     if not (j.bench / 'reading.yaml').exists():
         (j.bench / 'reading.yaml').write_text(READING)
     j.shop.use('brief', {})
-    j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+    open_pages(j)
     looked_up(j)
+
+
+def open_pages(j):
+    """Every page the last brief names, opened."""
+    for page in next(r['pages'] for r in reversed(j.shop._known()) if r['tool'] == 'brief'):
+        j.shop.use('read', {'path': page})
 
 
 def looked_up(j):
@@ -713,7 +787,7 @@ def test_a_change_round_starts_from_the_accepted_piece_or_says_why_not():
                 j.shop.use('write', {'path': 'build.py', 'text': 'x = 1'})
                 j.shop.use('read', {'path': 'build.py'})
             j.shop.use('brief', {})
-            j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+            open_pages(j)
             looked_up(j)
             try:
                 j.shop.use('hand_over', {'notes': ''} | ({'afresh': why} if why else {}))
@@ -747,14 +821,16 @@ def test_nothing_is_handed_over_before_the_knowledge_was_used():
         assert '`brief`' in refused(), 'another reading needs its own brief'
         assert not seen
         j.shop.use('brief', {})
+        open_pages(j)
         assert '`knows`' in refused()
         looked_up(j)
         j.shop.use('hand_over', {'notes': ''})
         assert seen == [1]
         record = json.loads((j.folder / 'knowledge.json').read_text())
-        assert [r['tool'] for r in record][:5] == ['ask', 'brief', 'read', 'brief', 'knows'], record
+        tools = [r['tool'] for r in record]
+        assert tools[:4] == ['ask', 'brief', 'read', 'brief'] and 'knows' in tools[4:], record
         assert record[0]['question'].startswith('bead') and all(':' in p for p in record[0]['places']), record[0]
-        assert record[1]['pages'] == ['agent/skills/shanks.md'] and record[2]['path'] == 'agent/skills/shanks.md'
+        assert 'agent/skills/shanks.md' in record[1]['pages'] and record[2]['path'] == 'agent/skills/shanks.md'
         (j.bench / 'know.py').write_text("import sys\nfrom bench import know\nknow.ask('bead size')\n")
         said = j.shop.use('run', {'script': 'know.py'})[0]['text']
         assert 'FAILED' in said and '`ask` tool' in said, said
@@ -856,6 +932,7 @@ def test_a_page_the_brief_only_points_to_is_opened_too():
             assert 'agent/CHECKLIST.md' in j.shop._unused() and 'nothing_here' not in j.shop._unused()
             assert 'lens.py' not in j.shop._unused(), 'a tool is run, not read'
             j.shop.use('read', {'path': 'agent/CHECKLIST.md'})
+            open_pages(j)
             looked_up(j)
             assert j.shop._unused() is None, j.shop._unused()
     finally:
@@ -870,7 +947,7 @@ def test_the_pool_is_searched_for_every_part_and_the_rule_applied_is_named():
             j, _ = job(d, [])
             (j.bench / 'reading.yaml').write_text(READING)
             j.shop.use('brief', {})
-            j.shop.use('read', {'path': 'agent/skills/shanks.md'})
+            open_pages(j)
             assert '`knows`' in j.shop._unused(), j.shop._unused()                       # skipped: stopped
             said = j.shop.use('knows', {})[0]['text']
             assert 'element1.part' in said and 'the pool knows nothing on ring band worn' in said, said
@@ -956,6 +1033,83 @@ def test_a_line_the_second_jeweller_calls_unrelated_stays_open_until_it_is_settl
             assert list(answers) == ['element1.part'] and 'drawn to' in answers['element1.part'], answers
     finally:
         look.beside_photo, look.matt = real, matt
+
+
+def test_every_question_the_pool_cannot_answer_leaves_a_row():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        said = j.shop.use('ask', {'question': 'zqxv vbnk plmok'})[0]['text']
+        assert 'miss1' in said and 'applied.yaml' in said, said
+        j.shop.use('ask', {'question': 'zqxv vbnk plmok'})                     # asked again: one row, one question
+        kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
+        assert [r['question'] for r in kept['misses']] == ['zqxv vbnk plmok'] and kept['misses'][0]['why'] == 'none', kept
+        assert kept['asked'] == 1 and kept['counts'] == {'strong': 0, 'weak': 0, 'none': 1, 'beside': 0}, kept
+        assert not (j.bench / 'misses.yaml').exists(), 'the list is outside the folder the agent writes'
+        j.shop.use('ask', {'question': 'How big is a cufflink face, and how long is the cufflink from front to back?'})
+        kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
+        assert kept['asked'] == 2 and kept['counts']['strong'] == 1 and len(kept['misses']) == 1, kept
+        (j.bench / 'applied.yaml').write_text("miss1: 'did: a plain 1.0 mm wall; measured: thickness on the last mesh'\n")
+        rows = misses.settled(j.folder, j.shop.all_said())
+        assert rows[0]['improvised'] == 'a plain 1.0 mm wall' and rows[0]['check'] == 'thickness on the last mesh', rows
+        rows = misses.settled(j.folder, {'settings#pave_bead': 'did: 0.3 beads; measured: no check exists'})
+        assert (rows[-1]['why'], rows[-1]['improvised'], rows[-1]['check']) == ('beside', '0.3 beads', 'no check exists'), rows
+
+
+def test_no_answer_fits_is_said_only_after_an_answer_was_read_and_is_kept():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        briefed(j)
+        search = next(s for s in j.shop._searched() if s['places'])
+        named = yaml.safe_load((j.bench / 'applied.yaml').read_text())
+        named[search['key']] = 'none fits: the answers are for another stone; did: took 0.6; measured: no check exists'
+        (j.bench / 'applied.yaml').write_text(yaml.safe_dump(named))
+        assert j.shop._unused() is None, j.shop._unused()
+        rows = [r for r in misses.settled(j.folder, j.shop.all_said()) if r['why'] == 'beside']
+        assert [(r['part'], r['improvised'], r['check']) for r in rows] == [(search['key'], 'took 0.6', 'no check exists')], rows
+        (j.folder / 'knowledge.json').write_text(json.dumps([r for r in j.shop._known() if r['tool'] != 'read']))
+        assert search['key'] in j.shop._unapplied(), 'no offered line was opened'
+
+
+def test_over_three_percent_without_an_answer_is_said_to_us_first():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        assert misses.to_us(j.folder) is None
+        j.shop.use('ask', {'question': 'zqxv vbnk plmok'})
+        assert misses.to_us(j.folder).startswith('1 of 1 questions had no answer'), misses.to_us(j.folder)
+
+
+def test_a_missed_question_reaches_the_pools_open_list_past_a_crash_and_heads_our_report():
+    sys.path.insert(0, str(workshop.ROOT / 'tools'))
+    import pool_gaps
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        j.shop.use('ask', {'question': 'zqxv vbnk plmok'})                  # asked before the piece is read
+        (j.folder / 'misses.yaml.part').write_text('cut off mid-wri')       # the process dies here
+        j, _ = job(d, [])                                                   # the job is continued
+        (j.bench / 'reading.yaml').write_text(READING)
+        j.shop.use('ask', {'question': 'qqrt wwxz'})
+        kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
+        entries, counts = pool_gaps.merge([], [kept])
+        assert [(e['question'], e['status']) for e in entries] == [('zqxv vbnk plmok', 'open'), ('qqrt wwxz', 'open')], entries
+        assert counts == {kept['kind']: [2, 2, 0]} and kept['kind'].startswith('ring'), counts
+        j.shop.handover.check = lambda out, notes: {'accepted': False, 'reasons': ['checked']}
+        rep = j.shop.handover('')
+        assert list(rep)[0] == 'to_us' and rep['to_us'].startswith('2 of 2'), list(rep)[:3]
+        assert (Path(rep['folder']) / 'misses.yaml').is_file()
+
+
+def test_lines_that_do_not_carry_the_question_are_said_to_be_no_answer():
+    real = workshop.know.answers
+    workshop.know.answers = lambda question, found: []                       # near lines, none that answers
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            said = j.shop.use('ask', {'question': 'bead size for 1.3 mm pave stones'})[0]['text']
+            assert said.startswith('NOT IN THE POOL') and 'related only' in said and 'miss1' in said, said[:300]
+            kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
+            assert kept['misses'][0]['why'] == 'none' and kept['counts']['none'] == 1, kept
+    finally:
+        workshop.know.answers = real
 
 
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
@@ -1192,6 +1346,18 @@ def test_the_workshops_own_tools_and_the_coarse_look():
             assert 'no more coarse looks' in str(e)
         else:
             raise AssertionError('a fifth coarse look')
+
+
+def test_the_result_says_what_a_run_hid_and_only_if_every_run_of_it_did():
+    """tools/round_trip.py refuses a blind build whose result.json has no `hide`."""
+    mark = {'names': 1, 'sha256': hashlib.sha256(b'rg230').hexdigest()}       # how many and which, not what: names stay out
+    for first, later, told in ((('rg230',), ('rg230',), mark), ((), ('rg230',), {}), (('rg230',), (), {})):
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [call('write', path='a.py', text='x = 1\n')], limits=loop.Limits(turns=1), hide=first)
+            assert j.run()['hide'] == (mark if first else {})
+            (j.folder / 'result.json').unlink()
+            again, _ = job(d, [call('stop', reason='unsafe', needed='x')], hide=later)
+            assert again.run()['hide'] == told, (first, later)
 
 
 def test_the_handbook_is_whole_and_steady():

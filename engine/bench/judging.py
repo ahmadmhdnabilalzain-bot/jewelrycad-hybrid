@@ -10,10 +10,12 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import replace
 from functools import cache
 from pathlib import Path
 
 import numpy as np
+import trimesh
 from PIL import Image, ImageOps
 import preprocess
 
@@ -169,15 +171,18 @@ def _photo_lens(photo, piece, out: Path):
     return found.lens
 
 
-def pack(photo, piece, out_dir, size: int = 1000, fit_lens: bool = False, lens_on=None) -> str:
+def pack(photo, piece, out_dir, size: int = 1000, fit_lens: bool = False, lens_on=None, written=None) -> str:
     """Writes A.jpg, B.jpg and C.jpg into out_dir and returns the text to give, word for word, to each fresh reader.
     fit_lens: the photo is soft with depth; draw the build in A through the photo's own lens (bench.lens). There is no lens to
     hand in: it is fitted here or refused (lens.NoLens). B and C stay sharp, so that no blur hides melted relief.
-    lens_on: the piece the lens is read on when it is not this one: the true file, for a melted copy of it (analysis/judge_card)."""
+    lens_on: the piece the lens is read on when it is not this one: the true file, for a melted copy of it (analysis/judge_card).
+    written: the delivered STL; its metal is drawn instead of the piece's mesh in memory, so a reader judges what is sold."""
     from . import look
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
     (out / 'lens.json').unlink(missing_ok=True)
+    if written:
+        piece = replace(piece, metal=trimesh.load(written, force='mesh'))
     lens = _photo_lens(photo, lens_on or piece, out) if fit_lens else None
     made = look.beside_photo(photo, piece, out / 'views', size=size, lens=lens)[1] | look.matt(piece, out / 'views', size=size)
     shot = preprocess.open_photo(photo)

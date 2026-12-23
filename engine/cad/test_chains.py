@@ -188,6 +188,17 @@ def the_escape_check_sees_an_open_link():
     assert any("overlap" in f for f in K.failures(apart)), "a link moved into its neighbour passes"
 
 
+def is_cut_to_the_ordered_length():
+    """The count is the nearest whole number of links and their length takes what is left: within 0.3 mm at any order."""
+    for style in CAST:
+        for length in (160.0, 170.0, 180.0, 190.0, 200.0):
+            chain = K.build(style, length, clasp_mm=14.0)
+            off = measured_taut(chain) + 14.0 - length
+            assert abs(off) <= 0.3 and abs(chain.achieved_mm - length) <= 0.3, (style, length, off)
+        plain = K.build(style, 180.0, clasp_mm=14.0)
+        assert abs(plain.length / K.build(style, 450.0, clasp_mm=14.0).length - 1) < 0.04, (style, "the link changed much")
+
+
 def takes_the_asked_sizes():
     chain = K.build("cable", 100.0, wire=1.0, width=4.0, length=6.5)
     box = np.array(chain.links[0].bounding_box())
@@ -247,6 +258,7 @@ def main():
     figaro_is_three_short_one_long()
     the_escape_check_sees_an_open_link()
     takes_the_asked_sizes()
+    is_cut_to_the_ordered_length()
     every_style_has_its_own_proportions()
     refuses_what_cannot_be_made()
     print(f"test_chains: OK (peak {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024:.0f} MB)")

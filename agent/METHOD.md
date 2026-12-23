@@ -5,7 +5,7 @@ description of the photo, and never from another ring that looks like it.
 
 ## The hour
 
-One finished piece in 60 minutes. Look at the clock at each mark and write the minute in `log.md`
+One finished piece in 60 minutes: the pace to keep. The job is only cut at 3 hours; that is room for a hard piece, not time to fill. Look at the clock at each mark and write the minute in `log.md`
 ([where the minutes went](../analysis/proof_plan/runs/rehearsal_minutes.md)).
 
 **Look after every change**, many small looks and not a few big ones: the live bench ([page](skills/live_bench.md), as the
@@ -190,6 +190,12 @@ skill pages it names were opened; `knows` was called for it and `applied.yaml` n
 answer you opened and what you apply from it (`python -m bench.searches reading.yaml` outside the workshop); `sizes.yaml` holds the deciding sizes with their sources and `build.py` takes them
 (`bench.sizes`); and there are both weights.
 
+**One size changes, all follows** ([page](skills/resize.md)): the ordered `finger`, `length` and `stone` rows are apart from
+the rows the photo was read at (`photo finger`, `photo stone`), and every other length is worked out from them, never
+typed. A chain's or bracelet's pitch is worked out from the ordered length, never typed. Before you hand over, once:
+`python -m bench.follow build.py photo.png out/`. A size it says does not follow is built anew for that order, never
+scaled; the spec sheet says which.
+
 Write `lessons.yaml` first, passed or not (format: [`agent/lessons/`](lessons/README.md)): what went wrong, how it was
 seen, the cause, the cure, the measurement that proves it, the element it belongs to.
 
@@ -202,4 +208,4 @@ Claws and beads of stones set after casting are handed over open (`bench.claws`,
 picture), sign off again. Give up only after two rounds that brought no gain, and hand over with the difference named.
 
 **Stop and report, never deliver,** when: a check fails that the design itself causes, two elements of the photo cannot be
-told apart, a stone has no safe seat, or the hour is nearly used. Say which, with the picture.
+told apart, a stone has no safe seat, or the time is nearly used. Say which, with the picture.
