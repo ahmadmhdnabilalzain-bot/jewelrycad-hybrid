@@ -517,6 +517,31 @@ def test_a_field_the_finder_does_not_read_is_named_seen_not_placed():
             assert f'- {name}: seen in the photo, not placed' in text, text
 
 
+def test_a_domes_back_is_hollowed_when_asked_and_the_wall_stays_castable():
+    volumes = {}
+    for back in ({}, {'back': 'hollow'}):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = job(Path(tmp), {'kind': 'pendant'})
+            t = np.linspace(0, 2 * np.pi, 36, endpoint=False)
+            (folder / 'elements.yaml').write_text(yaml.safe_dump({
+                'scale': {'from': [100, 0], 'to': [500, 0], 'mm': 16.0},
+                'elements': [{'name': 'body', 'shape': 'dome', 'height_mm': 3.0, **back,
+                              'points': np.stack([300 + 180 * np.cos(t), 300 + 200 * np.sin(t)], 1).round().tolist()}]}))
+            start.start(folder)
+            metal = run_build(folder).metal
+            assert metal.is_watertight and len(metal.split(only_watertight=False)) == 1
+            volumes[bool(back)] = metal.volume
+            if not back:
+                solid = metal
+            else:
+                assert 'back hollowed to 0.8 mm' in (folder / 'start.md').read_text()
+                new = metal.vertices[trimesh.proximity.closest_point(solid, metal.vertices)[1] > .05]     # the inner face
+                new = new[new[:, 2] > new[:, 2].min() + 1.0]                  # the back is open: not a wall
+                thinnest = trimesh.proximity.closest_point(solid, new)[1].min()
+                assert thinnest > .75, thinnest
+    assert volumes[True] < .55 * volumes[False], volumes
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

@@ -75,3 +75,4 @@ on an outline, so that shape, count and place are wrong only where the reading i
   head at that size, with its seat and the stone. Never draw such a stud as a slab.
 - **Stones**: each `shape: stones` field is seated in the front of the drafted body (beads up to 1.4 mm, the
   library's claw head above). start.md names, by their place on the photo, the ones off the body or not held.
+- **A domed body with an open back** (from a photo of the back, or the customer): `back: hollow` on the dome, 0.8 mm wall.

@@ -182,8 +182,16 @@ def _domed(face, span: float, height_mm: float) -> m3d.Manifold:
     return m3d.Manifold.batch_boolean(steps, m3d.OpType.Add)
 
 
+def _inwards(body: m3d.Manifold, wall: float) -> m3d.Manifold:
+    """The part of a dome at least `wall` under its top and sides, down to its flat back: what is common to its copies
+    shifted by `wall` every way but upwards. (A smaller stepped dome leaves half the wall where the steps cross.)"""
+    ball = np.asarray(m3d.Manifold.sphere(wall * 1.15, 24).to_mesh().vert_properties)[:, :3]     # 15 %: the steps' corners
+    return m3d.Manifold.batch_boolean([body.translate([float(v) for v in d]) for d in ball if d[2] <= 1e-6],     # a copy shifted down bounds what lies above
+                                      m3d.OpType.Intersect)
+
+
 def solid(shape: str, points, cam: camera.Camera, plane=('top', 0.0), *, thick_mm: float = THICK_MM, height_mm: float = 2.0,
-          width_px: float = 0.0, z_mm: float = 0.0, stones=(), holes=()) -> trimesh.Trimesh:
+          width_px: float = 0.0, z_mm: float = 0.0, stones=(), holes=(), back: str = 'solid') -> trimesh.Trimesh:
     """One element's starting solid in piece mm, on the outline that `cam` sees. plane: ('top', z0), the face of a flat
     piece or the top of a ring's band, built up from z0 + z_mm; ('side', 0), the plane through a ring's finger hole across
     the finger, its profile built both ways along the finger and moved z_mm towards the lens."""
@@ -222,10 +230,15 @@ def solid(shape: str, points, cam: camera.Camera, plane=('top', 0.0), *, thick_m
             made = face.extrude(thick_mm)
         else:
             made = _domed(face, float(np.ptp(xy, axis=0).max()), height_mm)
-            if holes:                                                                  # openwork: a shell, open behind
-                inside = face.offset(-SHELL_MM, m3d.JoinType.Round)
-                if inside.area() > 0 and height_mm > SHELL_MM:
-                    made -= _domed(inside, float(np.ptp(xy, axis=0).max()), height_mm - SHELL_MM).translate((0, 0, -.01))
+            if back not in ('solid', 'hollow'):
+                raise ValueError(f'a dome\'s back is solid or hollow, not {back!r}')
+            if back == 'hollow' and height_mm <= SHELL_MM:
+                raise ValueError(f'a dome {height_mm} mm high cannot be hollowed: its wall is {SHELL_MM} mm')
+            if holes or back == 'hollow':                                # openwork, or a hollowed back: a shell, open behind
+                inside = _inwards(made, SHELL_MM)
+                if height_mm > SHELL_MM and inside.volume() > 0:
+                    made -= inside.translate((0, 0, -.01))
+            if holes:
                 windows = m3d.CrossSection([_cast(cam, q, side, at + deep / 2) for q in holes], m3d.FillRule.Positive
                                            ) + m3d.CrossSection([_cast(cam, q, side, at + deep / 2)[::-1] for q in holes],
                                                                 m3d.FillRule.Positive)
@@ -472,7 +485,7 @@ def _parts_of(spec: dict, cut: Image.Image) -> list[dict]:
             raise ValueError(f'element {name!r}: shape {shape!r} is not one of {SHAPES}')
         if not e.get('points') and shape != 'hoop':
             raise ValueError(f'element {name!r} has no points')
-        made = {k: e[k] for k in ('thick_mm', 'height_mm', 'width_px', 'z_mm', 'holes') if k in e}
+        made = {k: e[k] for k in ('thick_mm', 'height_mm', 'width_px', 'z_mm', 'holes', 'back') if k in e}
         part = dict(name=name, shape=shape, points=e.get('points', []), args=made)
         if on := e.get('on'):
             if on != 'band' or shape != 'plate':
@@ -568,8 +581,10 @@ def unfinished(parts, scale_from: str, setting: tuple | None = None) -> list[str
                else f"- {p['name']}: basket depth not seen: the bench rule's is used. Ask the customer, or give it in the spec "
                     '(`basket_low:` on a view that shows the side, lean 40 degrees or more)' for p in parts if p['shape'] == 'head'),
              '- the back, hinges, clasps and links are not built']
-    lines += [f"- {p['name']}: a solid dome. If the photo shows windows through it, trace them as its `holes:`"
-              for p in parts if p['shape'] == 'dome' and not p['args'].get('holes')]
+    lines += [f"- {p['name']}: a solid dome. If the photo shows windows through it, trace them as its `holes:`; "
+              'if its back is open (ask, or a photo of the back), `back: hollow`'
+              for p in parts if p['shape'] == 'dome' and not p['args'].get('holes') and p['args'].get('back') != 'hollow']
+    lines += [f"- {p['name']}: back hollowed to {SHELL_MM} mm wall" for p in parts if p['args'].get('back') == 'hollow']
     if scale_from.startswith('ASSUMED'):
         lines += [f'- every size is {scale_from}: give one real dimension as `scale:` in elements.yaml']
     return lines
