@@ -30,7 +30,7 @@ def _load(job: Path) -> dict:
     file = job / FILE
     if file.is_file():
         return yaml.safe_load(file.read_text(encoding='utf-8'))
-    return {'kind': 'not read yet', 'asked': 0, 'misses': [], 'questions': {}}
+    return {'kind': 'not read yet', 'asked': 0, 'misses': [], 'questions': {}, 'next': 1}
 
 
 def _save(job: Path, kept: dict) -> None:
@@ -44,24 +44,66 @@ def _save(job: Path, kept: dict) -> None:
     part.replace(job / FILE)                            # whole or not at all: a crash leaves the last good list
 
 
+def _plain(question: str) -> str:
+    return lessons.PHONE.sub(lambda m: '…' if sum(c.isdigit() for c in m[0]) >= lessons.PHONE_DIGITS else m[0], question)
+
+
+def _row(kept: dict, question: str, why: str, part: str = '') -> str:
+    row = next((r for r in kept['misses'] if r['question'] == question and r['why'] == why), None)
+    if row is None:
+        row = {'key': part or f'miss{kept["next"]}', 'question': question, 'why': why, 'kind': kept['kind'],
+               'part': part, 'improvised': 'not said', 'check': 'not said'}
+        kept['next'] += not part
+        kept['misses'].append(row)
+    return row['key']
+
+
 def note(job: Path, question: str, how: str, kind: str, part: str = '', why: str | None = None) -> str | None:
     """Keep one question and how well it was answered. Returns the key of its row when it has one.
 
     `why`: 'none' no answer, 'weak' only grade C answers, 'beside' the answers are about something else.
     """
     kept = _load(job)
-    question = lessons.PHONE.sub(lambda m: '…' if sum(c.isdigit() for c in m[0]) >= lessons.PHONE_DIGITS else m[0], question)
+    question = _plain(question)
     kept['kind'] = kind
     kept['questions'].setdefault(question, how)
     why = why or (how if how in ('none', 'weak') else None)
-    key = None
-    if why:
-        row = next((r for r in kept['misses'] if r['question'] == question and r['why'] == why), None)
-        if row is None:
-            row = {'key': part or f'miss{len(kept["misses"]) + 1}', 'question': question, 'why': why, 'kind': kind,
-                   'part': part, 'improvised': 'not said', 'check': 'not said'}
-            kept['misses'].append(row)
-        key = row['key']
+    key = _row(kept, question, why, part) if why else None
+    _save(job, kept)
+    return key
+
+
+def asked(job: Path, question: str, how: str, kind: str) -> str:
+    """An answer the agent has not judged yet: a row from now on, so that no reply never counts as answered."""
+    kept = _load(job)
+    question = _plain(question)
+    kept['kind'] = kind
+    kept['misses'] = [r for r in kept['misses'] if r['question'] != question or r['part']]
+    kept['questions'][question] = 'unjudged'
+    kept['open'] = {'question': question, 'how': how}
+    key = _row(kept, question, 'beside')
+    _save(job, kept)
+    return key
+
+
+def judge(job: Path, verdict: str, question: str | None = None) -> str | None:
+    """The agent's verdict on the last answer: yes, beside or weak.
+
+    The key of the row it leaves, '' when the question is answered, None when no answer waits for a verdict.
+    """
+    kept = _load(job)
+    open_ = kept.get('open')
+    if question and kept['questions'].get(_plain(question)) == 'unjudged':
+        open_ = {'question': _plain(question), 'how': 'strong'}
+    if not open_:
+        return None
+    question, how = open_['question'], open_['how']
+    kept.pop('open', None)
+    how = how if verdict == 'yes' else verdict
+    kept['questions'][question] = how
+    why = None if how == 'strong' else how
+    kept['misses'] = [r for r in kept['misses'] if r['question'] != question or r['part'] or r['why'] == why]
+    key = _row(kept, question, why) if why else ''
     _save(job, kept)
     return key
 
@@ -87,6 +129,7 @@ def settled(job: Path, said: dict) -> list[dict]:
 def to_us(job: Path) -> str | None:
     """The line for our report on the job, never the customer's: too many questions had no answer."""
     kept = _load(job)
-    if not kept['asked'] or kept['counts']['none'] <= SHARE * kept['asked']:
+    without = sum(r['why'] in ('none', 'beside') for r in kept['misses'])
+    if not kept['asked'] or without <= SHARE * kept['asked']:
         return None
-    return f'{kept["counts"]["none"]} of {kept["asked"]} questions had no answer in the pool: see {FILE}'
+    return f'{without} of {kept["asked"]} questions had no answer in the pool: see {FILE}'

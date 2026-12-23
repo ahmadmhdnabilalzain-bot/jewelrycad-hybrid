@@ -1046,6 +1046,7 @@ def test_every_question_the_pool_cannot_answer_leaves_a_row():
         assert kept['asked'] == 1 and kept['counts'] == {'strong': 0, 'weak': 0, 'none': 1, 'beside': 0}, kept
         assert not (j.bench / 'misses.yaml').exists(), 'the list is outside the folder the agent writes'
         j.shop.use('ask', {'question': 'How big is a cufflink face, and how long is the cufflink from front to back?'})
+        j.shop.use('fits', {'answer': 'yes'})
         kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
         assert kept['asked'] == 2 and kept['counts']['strong'] == 1 and len(kept['misses']) == 1, kept
         (j.bench / 'applied.yaml').write_text("miss1: 'did: a plain 1.0 mm wall; measured: thickness on the last mesh'\n")
@@ -1110,6 +1111,41 @@ def test_lines_that_do_not_carry_the_question_are_said_to_be_no_answer():
             assert kept['misses'][0]['why'] == 'none' and kept['counts']['none'] == 1, kept
     finally:
         workshop.know.answers = real
+
+
+def test_an_answer_counts_only_once_the_agent_says_it_fits():
+    question = {'question': 'How big is a cufflink face, and how long is the cufflink from front to back?'}
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        kept = lambda: yaml.safe_load((j.folder / 'misses.yaml').read_text())
+        said = j.shop.use('ask', question)[0]['text']
+        assert 'covers: ' in said and workshop.know.CHECK in said and '`fits`' in said, said[:600]
+        assert [r['why'] for r in kept()['misses']] == ['beside'] and kept()['counts']['strong'] == 0, 'no reply: a miss'
+        assert misses.to_us(j.folder), 'unjudged is not answered'
+        j.shop.use('fits', {'answer': 'yes'})
+        assert kept()['misses'] == [] and kept()['counts']['strong'] == 1 and misses.to_us(j.folder) is None, kept()
+        for verdict in ('beside', 'weak'):
+            j.shop.use('ask', question)
+            j.shop.use('fits', {'answer': verdict})
+            assert [r['why'] for r in kept()['misses']] == [verdict] and kept()['counts'][verdict] == 1, kept()
+            assert kept()['asked'] == 1 and kept()['counts']['strong'] == 0, kept()
+        try:
+            j.shop.use('fits', {'answer': 'yes'})
+        except workshop.ToolError as e:
+            assert 'ask' in str(e)
+        else:
+            raise AssertionError('judged twice')
+
+
+def test_a_row_keeps_its_own_key_when_an_earlier_one_goes():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        j.shop.use('ask', {'question': 'How big is a cufflink face, and how long is the cufflink from front to back?'})
+        j.shop.use('ask', {'question': 'zqxv vbnk plmok'})
+        misses.judge(j.folder, 'yes', 'How big is a cufflink face, and how long is the cufflink from front to back?')
+        j.shop.use('ask', {'question': 'qqrt wwxz'})
+        keys = [r['key'] for r in yaml.safe_load((j.folder / 'misses.yaml').read_text())['misses']]
+        assert keys == ['miss2', 'miss3'], keys
 
 
 def test_a_rebuild_cut_off_by_the_jobs_clock_does_not_blame_the_script():
