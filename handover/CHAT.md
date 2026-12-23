@@ -439,3 +439,7 @@ All open sessions were looked at: none waited for the founder, their questions h
 > the knowledge pool need to match the brain of all the top jewelry designer in the world.
 
 Ledger #113. The lead opened three more knowledge sessions and split the whole field into six areas; the proof is exam round 4 with new sealed cases. (about 14:14 UTC)
+
+> we wont put a limit of hours. we basically quote per minute
+
+Ledger #114. Replaces the three hours. Session 30 changes the code; limits per step stay, to catch a step that hangs. (about 14:24 UTC)
