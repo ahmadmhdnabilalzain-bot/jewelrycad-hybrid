@@ -14,9 +14,9 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/bench/break_through.py | 249 | yes | yes | yes |  |
 | engine/bench/brief.py | 302 | yes | yes |  |  |
 | engine/bench/brief_page.py | 164 | yes | yes |  |  |
-| engine/bench/camera.py | 496 | yes | yes | yes |  |
-| engine/bench/chase.py | 117 |  | yes |  |  |
-| engine/bench/checklist.py | 185 | yes | yes | yes |  |
+| engine/bench/camera.py | 504 | yes | yes | yes |  |
+| engine/bench/chase.py | 122 |  | yes |  |  |
+| engine/bench/checklist.py | 191 | yes | yes | yes |  |
 | engine/bench/claws.py | 188 | yes | yes | yes |  |
 | engine/bench/clay.py | 1099 | yes | yes | yes |  |
 | engine/bench/cluster.py | 74 |  | yes |  |  |
@@ -34,8 +34,8 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/bench/figure.py | 302 | yes | yes | yes |  |
 | engine/bench/finish.py | 146 | yes | yes | yes |  |
 | engine/bench/finished.py | 627 | yes | yes |  |  |
-| engine/bench/fit_photo.py | 195 |  | yes |  |  |
-| engine/bench/flat_camera.py | 157 |  | yes |  |  |
+| engine/bench/fit_photo.py | 229 | yes | yes | yes |  |
+| engine/bench/flat_camera.py | 170 | yes | yes | yes |  |
 | engine/bench/flat_plate.py | 57 |  | yes |  |  |
 | engine/bench/foliage.py | 232 |  | yes |  |  |
 | engine/bench/form.py | 234 |  | yes |  |  |
@@ -58,10 +58,10 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/bench/lens.py | 203 | yes | yes | yes |  |
 | engine/bench/lessons.py | 200 | yes | yes |  |  |
 | engine/bench/links.py | 85 |  | yes |  |  |
-| engine/bench/live.py | 569 | yes | yes | yes |  |
+| engine/bench/live.py | 578 | yes | yes | yes |  |
 | engine/bench/look.py | 222 | yes | yes | yes |  |
 | engine/bench/machines.py | 367 | yes | yes | yes |  |
-| engine/bench/measure.py | 263 |  | yes |  |  |
+| engine/bench/measure.py | 263 | yes | yes | yes |  |
 | engine/bench/must.py | 77 | yes | yes |  |  |
 | engine/bench/openings.py | 60 | yes | yes | yes |  |
 | engine/bench/part_library/__init__.py | 8 | yes | yes |  |  |
@@ -71,7 +71,7 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/bench/part_library/rope.py | 91 |  | yes |  |  |
 | engine/bench/part_library/show.py | 15 |  | yes |  |  |
 | engine/bench/patterns.py | 324 |  | yes |  |  |
-| engine/bench/pave.py | 1181 |  | yes |  |  |
+| engine/bench/pave.py | 1188 |  | yes |  |  |
 | engine/bench/pearls.py | 138 |  | yes |  |  |
 | engine/bench/petal_field.py | 129 |  | yes |  |  |
 | engine/bench/photo_cells.py | 241 |  | yes |  |  |
@@ -84,7 +84,7 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/bench/reading.py | 203 | yes | yes |  |  |
 | engine/bench/rectify.py | 360 | yes | yes | yes |  |
 | engine/bench/refs.py | 100 | yes | yes |  |  |
-| engine/bench/relief.py | 980 | yes | yes | yes |  |
+| engine/bench/relief.py | 1001 | yes | yes | yes |  |
 | engine/bench/repeats.py | 183 |  | yes |  |  |
 | engine/bench/ring_opening.py | 77 | yes | yes | yes |  |
 | engine/bench/rods.py | 120 | yes | yes | yes |  |
@@ -92,11 +92,12 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/bench/scales.py | 308 |  | yes |  |  |
 | engine/bench/side_by_side.py | 114 | yes | yes | yes |  |
 | engine/bench/snap.py | 326 |  | yes |  |  |
+| engine/bench/start.py | 300 |  | yes |  |  |
 | engine/bench/stone_gap.py | 81 | yes | yes | yes |  |
 | engine/bench/stone_plan.py | 174 | yes | yes | yes |  |
 | engine/bench/stones_compare.py | 292 |  | yes |  |  |
 | engine/bench/stones_ground.py | 137 |  | yes |  |  |
-| engine/bench/stones_on_photo.py | 440 |  | yes |  |  |
+| engine/bench/stones_on_photo.py | 447 |  | yes |  |  |
 | engine/bench/stones_seen.py | 129 |  | yes |  |  |
 | engine/bench/strands.py | 129 |  | yes |  |  |
 | engine/bench/straps.py | 157 | yes | yes | yes |  |
@@ -106,7 +107,7 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/bench/trace.py | 145 | yes | yes | yes |  |
 | engine/bench/trays.py | 207 |  | yes |  |  |
 | engine/bench/units.py | 561 |  | yes |  |  |
-| engine/bench/versions.py | 164 | yes | yes | yes |  |
+| engine/bench/versions.py | 165 | yes | yes | yes |  |
 | engine/bench/views.py | 87 |  | yes |  |  |
 | engine/bench/vocabulary.py | 69 | yes | yes |  |  |
 | engine/bench/warp.py | 275 |  | yes |  |  |
@@ -195,7 +196,7 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/castfix.py | 212 | yes |  | yes |  |
 | engine/changes.py | 397 | yes | yes | yes |  |
 | engine/channel_band.py | 334 | yes |  | yes |  |
-| engine/complex_seats.py | 1466 | yes |  | yes |  |
+| engine/complex_seats.py | 1480 | yes |  | yes |  |
 | engine/contract.py | 1096 | yes |  | yes |  |
 | engine/deadline.py | 226 | yes | yes | yes |  |
 | engine/design_spec.py | 537 | yes | yes | yes |  |
@@ -224,7 +225,7 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/jeweller/handbook.py | 75 | yes | yes |  |  |
 | engine/jeweller/handover.py | 326 | yes | yes |  |  |
 | engine/jeweller/judge.py | 56 | yes | yes |  |  |
-| engine/jeweller/likeness.py | 82 | yes | yes |  |  |
+| engine/jeweller/likeness.py | 70 | yes | yes |  |  |
 | engine/jeweller/loop.py | 245 | yes | yes |  |  |
 | engine/jeweller/machine.py | 87 |  | yes |  |  |
 | engine/jeweller/model.py | 89 | yes | yes |  |  |
@@ -252,7 +253,7 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/pave_dome.py | 632 | yes | yes | yes |  |
 | engine/pave_extent.py | 85 | yes |  | yes |  |
 | engine/pendant.py | 165 | yes | yes | yes | 22 |
-| engine/petals.py | 552 |  |  |  | 390 |
+| engine/petals.py | 549 |  |  |  | 390 |
 | engine/photo_gate.py | 355 | yes |  | yes |  |
 | engine/photo_map.py | 324 | yes |  | yes |  |
 | engine/pieces.py | 50 | yes |  | yes |  |
@@ -285,7 +286,7 @@ What the trace cannot see is said at the head of `tools/call_table.py`.
 | engine/symmetry.py | 363 | yes | yes | yes |  |
 | engine/synth.py | 1618 |  |  |  | 1376 |
 | engine/text_shape.py | 281 | yes | yes | yes |  |
-| engine/texture.py | 1482 | yes | yes | yes |  |
+| engine/texture.py | 1486 | yes | yes | yes |  |
 | engine/tripo_cache.py | 390 | yes | yes | yes | 14 |
 | engine/tripo_settings.py | 25 | yes | yes | yes |  |
 | engine/understand.py | 346 | yes |  | yes |  |
