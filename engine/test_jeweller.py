@@ -395,6 +395,28 @@ def test_a_lighter_version_of_another_shape_is_not_delivered():
         look.beside_photo, look.matt = real, matt
 
 
+def test_the_sign_off_hears_the_readings_elements():
+    """Without them bench.standard cannot know the kind of work, and its notes would never be said."""
+    from bench import look, standard
+    real, matt, told = look.beside_photo, look.matt, standard.sign_off_lines
+    heard = []
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    standard.sign_off_lines = lambda metal, elements, photo_found=None: (
+        heard.append([e.name for e in elements]) or ['standard: heard'])
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'build.py').write_text(BUILD % 17.35)
+            (j.bench / 'reading.yaml').write_text(READING)
+            rep = j.shop.handover('')
+            assert rep['accepted'] and heard == [['shank.plain']], (rep['reasons'], heard)
+            assert 'standard: heard' in rep['measured']['notes'], rep['measured']['notes']
+    finally:
+        look.beside_photo, look.matt, standard.sign_off_lines = real, matt, told
+
+
 def test_the_lighter_version_is_rebuilt_while_the_pictures_are_drawn():
     from bench import look
     real, matt, during = look.beside_photo, look.matt, []

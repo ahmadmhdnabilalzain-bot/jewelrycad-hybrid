@@ -21,7 +21,7 @@ import export
 import factory_notes
 import final_check
 import weight
-from bench import claws, finish, machines, side_by_side, stone_gap, stone_plan, swivel
+from bench import claws, finish, machines, side_by_side, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench.bail import Bail, check_bail
@@ -122,7 +122,7 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
 
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
              assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None,
-             camera: Camera | None = None) -> dict:
+             camera: Camera | None = None, elements=None) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO (None:
     the stones as built, which cannot find a stone that was left out, so the report says so). findings: bought parts in
     place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
@@ -131,7 +131,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     as_set: Piece.as_set, the metal with the claws pushed over (bench.claws). `metal` is what is cast and delivered; only
     whether the stones are held is judged on as_set, and it may differ from `metal` at the stones only.
     holes: bench.break_through.check, the holes of the build that the photo does not show (None: no photo, so the report
-    says so). camera: Piece.camera; its stated error is printed, and warned of where it is large (camera_line)."""
+    says so). camera: Piece.camera; its stated error is printed, and warned of where it is large (camera_line).
+    elements: the reading's; with them bench.standard's notes are added (never a failure)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
@@ -180,6 +181,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes += holes['notes'] + near + ([seen_by] if unsure else [])
     if photo_stones is None and len(stones):
         notes.append('the stone count was not checked against the photo')
+    if elements:
+        notes += standard.sign_off_lines(metal, elements)
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),

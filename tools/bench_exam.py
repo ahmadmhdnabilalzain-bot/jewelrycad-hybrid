@@ -135,7 +135,7 @@ def load_build(folder: Path):
 def rebuild(folder: Path, photo: Path, out: Path, guard: Guard, save) -> None:
     """build(photo) under the guard, then both versions signed off (engine/bench/versions.py). save(part) keeps what is
     measured so far: a lightening that runs out of time does not lose the standard version's row."""
-    from bench import versions
+    from bench import reading, versions
     from bench.piece import Piece, own_lighter
     guard.active = True
     try:
@@ -147,7 +147,15 @@ def rebuild(folder: Path, photo: Path, out: Path, guard: Guard, save) -> None:
         raise TypeError(f'build(photo) returned {type(piece).__name__}, not bench.piece.Piece')
     if piece.photo_stones is None:
         raise ValueError('photo_stones is None: the stones counted on the photo are required ([] for none)')
-    std = versions.standard(piece, out / 'rerun', photo)
+    said = folder / 'reading.yaml'                  # where the piece has one, the standard's notes know its work
+    elements, unread = None, []
+    if said.is_file():
+        try:
+            elements = reading.load(said).elements
+        except reading.ReadingError as e:           # an older reading; the standard only tells, so measure without it
+            unread = [f'standard: not said, {e}']
+    std = versions.standard(piece, out / 'rerun', photo, elements)
+    std['notes'] += unread
     save({'rerun': {k: std[k] for k in ('castable', 'failing', 'notes', 'grams', 'size_mm', 'weight')} | {
         'order_kind': piece.order.kind, 'bangle': piece.order.bangle, 'machines': std.get('machines'),
         'stone_plan': std.get('stone_plan')}})

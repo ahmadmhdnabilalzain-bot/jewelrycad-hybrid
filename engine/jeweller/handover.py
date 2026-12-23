@@ -210,13 +210,13 @@ class Handover:
             rep, more = before['report'], before['more']
         else:
             try:
-                rep, more = self._standard(piece, out)
+                rep, more = self._standard(piece, out, seen.elements)
             except Refused as e:
                 return no(*e.reasons, **e.more)
             (out / KEPT).write_text(json.dumps({'digest': digest, 'report': rep, 'more': more}, default=str), encoding='utf-8')
         return self._both(piece, rep, more, out, notes)
 
-    def _standard(self, piece: Piece, out: Path) -> tuple[dict, dict]:
+    def _standard(self, piece: Piece, out: Path, elements) -> tuple[dict, dict]:
         """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
         try:
             wrong, overlay = likeness.against_photo(self.photo, piece)
@@ -227,7 +227,7 @@ class Handover:
             raise Refused(wrong, sheet=str(out / 'likeness.png'))
         try:
             with self._timed('sign_off'):
-                rep = versions.standard(piece, out, self.photo)
+                rep = versions.standard(piece, out, self.photo, elements)
         except Exception as e:  # noqa: BLE001 - geometry no check can measure is a failed piece, not a failed job
             (out / 'error.txt').write_text(traceback.format_exc(), encoding='utf-8')
             raise Refused(f'the standard could not be measured on this geometry: {type(e).__name__}: {e}')
