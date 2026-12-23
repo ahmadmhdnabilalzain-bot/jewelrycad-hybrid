@@ -20,12 +20,23 @@ def test_every_test_file_of_the_tip_is_in_exactly_one_shard():
         'in 2 shards: engine/test_a.py', 'in a shard but not in the tip: engine/test_gone.py']
 
 
-def test_the_non_ring_files_never_run_beside_a_heavy_one():
+def test_long_files_and_memory_heavy_files_have_a_shard_of_their_own():
     plan = F.shards()
-    nonring = [f for f in F.tracked_tests() if f.startswith(F.NONRING)]
-    assert nonring and nonring in [sorted(s) for s in plan], 'a shard of their own'
-    assert F.jobs(next(s for s in plan if sorted(s) == nonring)) == 1
-    assert all(F.jobs([f]) == 1 for f in F.HEAVY) and F.LIMIT_SECONDS >= 3 * 60 * 60
+    for name in (*F.HEAVY, *F.OWN):
+        assert [name] in plan, name
+    assert {'tools/test_launch_gate_c.py', 'engine/bench/test_sign_off_complete.py', 'engine/test_handed_over.py',
+            'engine/test_seat_detect.py'} <= set(F.OWN)
+    assert all(F.jobs([f]) == 1 for f in F.HEAVY)
+    for name in (*F.HEAVY, *F.OWN):   # alone, a file takes its whole time: nothing runs beside it to share it
+        assert F.minutes([name]) == F.seconds([name])[name] / 60, name
+
+
+def test_no_shared_shard_is_over_75_minutes_and_a_hung_file_gets_three_times_its_measured_time():
+    for tests in F.shards():
+        if len(tests) > 1:
+            assert F.minutes(tests) <= 75, (F.minutes(tests), tests)
+    for f, took in F.seconds(F.tracked_tests()).items():
+        assert F.limit(f) >= max(3 * took, 3 * 60 * 60), f
 
 
 def test_a_skip_is_counted_with_its_reason_and_behaviour_that_says_skip_is_not_one():
