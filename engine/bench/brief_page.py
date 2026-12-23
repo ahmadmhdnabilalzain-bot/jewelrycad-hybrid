@@ -25,6 +25,11 @@ BUDGETS = {'design': 1500, 'kind': 6000, 'elements': 10000, 'conditional': 3500,
            'wrong': 3000}                   # characters of quoted lines a section keeps before others have to give way
 
 
+# when the page is too long: everything else gives way before a recipe, and a recipe before a lesson of this piece
+FIRST = 2
+GIVES_WAY = {'recipe': 1, 'lesson': 0}
+
+
 class BriefTooLong(ValueError):
     """What may not give way is longer than LIMIT by itself."""
 
@@ -137,8 +142,8 @@ class Page:
                 raise BriefTooLong(f'brief: {len(text)} characters with every line that may give way only pointed at; '
                                    f'the must lines alone are {sum(len(q.text()) for q in quotes if q.kept)}')
             used = self._used(quotes)
-            worst = max(candidates, key=lambda q: (used[q.section] > BUDGETS.get(q.section, 0), q.tier,
-                                                   rank(q.line), q.order))
+            worst = max(candidates, key=lambda q: (GIVES_WAY.get(q.line.kind, FIRST), used[q.section] > BUDGETS.get(q.section, 0),
+                                                   q.tier, used[q.section] / BUDGETS.get(q.section, 1), rank(q.line), q.order))
             worst.pointed = True
         return text
 
@@ -165,5 +170,7 @@ class Page:
             for q in pointed:
                 count[q.section] = count.get(q.section, 0) + 1
             where = ', '.join(f'{name} {n}' for name, n in count.items())
-            out.insert(2, f'{len(pointed)} lines are only pointed at, not quoted ({where}): read them where each section says.')
+            cut = f'{len(pointed)} lines are only pointed at, not quoted ({where}): read them where each section says.'
+            out.insert(2, cut)
+            out += ['', f'Left out for length: {cut}']                  # said again at the end, where the reading stops
         return '\n'.join(out) + '\n'

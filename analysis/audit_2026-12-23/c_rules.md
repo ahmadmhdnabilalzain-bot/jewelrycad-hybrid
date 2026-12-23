@@ -1,63 +1,28 @@
 # Grade C figures in mm that can decide a build (made by tools/list_c_rules.py)
 
 Rows in mm: A 86, B 198, C 995. Grades: knowledge/source_grades.yaml.
-Shown to the builder, after the rows that knowledge/decisions/ replaces: A 85, B 198, C 352.
+Shown to the builder, after the rows that knowledge/decisions/ replaces: A 85, B 198, C 259.
 Each is to be replaced by an A or B source, or written as a range with "ask the caster" or "measure".
 
-## fails or breaks: bench_setting (10)
+## fails or breaks: bench_setting (2)
 
-- BZ-038 channel_table_to_wall_top_offset: 0 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:38)
-- BZ-041 channel_min_stone_size: 1.5 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:41)
 - CD-037 min_opening: 0.45 (knowledge/expert/bench_setting/rules_casting_design.csv:37)
 - CD-044 min_element_overlap: 0.15 (knowledge/expert/bench_setting/rules_casting_design.csv:44)
-- CD-046 min_gallery_rail_gap: 0.4 (knowledge/expert/bench_setting/rules_casting_design.csv:45)
-- CD-048 min_shank_thickness: 1.2 (knowledge/expert/bench_setting/rules_casting_design.csv:46)
-- PV-001 outer_border_width_min: 0.5 (knowledge/expert/bench_setting/rules_pave_bead.csv:2)
-- PV-002 bright_cut_side_allowance_min: 0.5 (knowledge/expert/bench_setting/rules_pave_bead.csv:3)
-- PR-023 culet_to_finger_rail_min: 0.5 (knowledge/expert/bench_setting/rules_prong_head.csv:23)
-- PR-042 head_od_minus_stone_dia: 1.2 (knowledge/expert/bench_setting/rules_prong_head.csv:38)
 
-## fails or breaks: gems_settings (3)
+## fails or breaks: gems_settings (1)
 
-- MP003 stone_size_min: 0.5 (knowledge/expert/gems_settings/settings_pave_channel.csv:44)
 - AL001 min_component_gap: 0.2 (knowledge/expert/gems_settings/settings_pave_channel.csv:119)
-- SPB-126 gauge_to_mm: 0.81 (knowledge/expert/gems_settings/settings_prong_bezel.csv:127)
 
-## fails or breaks: gold_production (1)
+## fails or breaks: sizing_findings (1)
 
-- printer.table.dws_029mkiii_hr.wall Smallest wall: 0.1 (knowledge/expert/gold_production/printers.csv:196)
-
-## fails or breaks: sizing_findings (7)
-
-- lobe_thickness earlobe_thickness: 2.5..3.6 (knowledge/expert/sizing_findings/earring_findings.csv:69)
-- gauge_conv_20 awg_20_diameter: 0.81 (knowledge/expert/sizing_findings/earring_findings.csv:73)
-- FCW-027 end_link_jump_ring_max_wire_1.5mm_cable: 0.81 (knowledge/expert/sizing_findings/findings.csv:28)
 - FCW-110 pin_stem_gauge: 0.6..1.5 (knowledge/expert/sizing_findings/findings.csv:111)
-- bangle_gauge_range Bangle gauge inner diameter range: 54.0..76.2 (knowledge/expert/sizing_findings/other_sizes.csv:23)
-- bangle_oval_missoma_xss_minor Hinged oval bangle inner dims XS/S: 42 (knowledge/expert/sizing_findings/other_sizes.csv:24)
-- bangle_oval_missoma_sm_minor Hinged oval bangle inner dims S/M: 47 (knowledge/expert/sizing_findings/other_sizes.csv:26)
 
-## fails or breaks: stone_types (2)
+## does not fit or move: bench_setting (2)
 
-- CIP-030 girdle_gap_min: 0.1 (knowledge/expert/stone_types/rules.csv:31)
-- CIP-034 min_opening_not_filled: 0.4 (knowledge/expert/stone_types/rules.csv:35)
-
-## does not fit or move: bench_setting (12)
-
-- BZ-022 flush_seat_ledge_width: 0.3 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:22)
-- BZ-043 invisible_opening_vs_groove_width: -0.01 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:43)
-- BZ-046 bar_stone_gap: 0.2 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:46)
-- PV-003 visible_size_difference_threshold: 0.2 (knowledge/expert/bench_setting/rules_pave_bead.csv:4)
 - PV-010 stone_gap_le_1p10: 0.35 (knowledge/expert/bench_setting/rules_pave_bead.csv:6)
-- PV-011 stone_gap_1p15_1p80: 0.45 (knowledge/expert/bench_setting/rules_pave_bead.csv:7)
-- PV-012 stone_gap_ge_1p85: 0.5 (knowledge/expert/bench_setting/rules_pave_bead.csv:8)
-- PV-014 girdle_gap_hand_single_row: 0.1 (knowledge/expert/bench_setting/rules_pave_bead.csv:10)
-- PV-039 strip_width_formula_extra: 1.0 (knowledge/expert/bench_setting/rules_pave_bead.csv:29)
-- PR-051 gallery_to_pavilion_gap_diamond: 0.25 (knowledge/expert/bench_setting/rules_prong_head.csv:47)
 - PR-052 gallery_to_pavilion_gap_colored: 0.4 (knowledge/expert/bench_setting/rules_prong_head.csv:48)
-- PR-070 cad_seat_undersize: 0.2 (knowledge/expert/bench_setting/rules_prong_head.csv:66)
 
-## does not fit or move: gems_settings (182)
+## does not fit or move: gems_settings (156)
 
 - MEL-071 diameter_mm: 0.85 (knowledge/expert/gems_settings/calibrated_sizes.csv:72)
 - MEL-073 diameter_mm: 0.95 (knowledge/expert/gems_settings/calibrated_sizes.csv:74)
@@ -215,86 +180,7 @@ Each is to be replaced by an A or B source, or written as a range with "ask the 
 - SIM-005 diameter_mm: 8.0 (knowledge/expert/gems_settings/calibrated_sizes.csv:413)
 - SIM-006 diameter_mm: 5.0 (knowledge/expert/gems_settings/calibrated_sizes.csv:414)
 - SIM-012 diameter_mm: 0.75 (knowledge/expert/gems_settings/calibrated_sizes.csv:420)
-- PV001 stone_gap: 0.15 (knowledge/expert/gems_settings/settings_pave_channel.csv:2)
-- PV026 stone_size_typical: 1.25 (knowledge/expert/gems_settings/settings_pave_channel.csv:26)
-- PV027 bur_size_range: 0.2 (knowledge/expert/gems_settings/settings_pave_channel.csv:27)
-- MP001 stone_size_max: 1.0 (knowledge/expert/gems_settings/settings_pave_channel.csv:42)
-- MP002 stone_size_max: 1.2 (knowledge/expert/gems_settings/settings_pave_channel.csv:43)
-- MP004 stone_size_typical: 1.5 (knowledge/expert/gems_settings/settings_pave_channel.csv:45)
-- MP005 stone_size_typical: 1.0 (knowledge/expert/gems_settings/settings_pave_channel.csv:46)
-- CH011 stone_gap: 0.05 (knowledge/expert/gems_settings/settings_pave_channel.csv:68)
-- FL019 stone_size_typical: 2.5 (knowledge/expert/gems_settings/settings_pave_channel.csv:107)
-- FL020 stone_size_max: 4.0 (knowledge/expert/gems_settings/settings_pave_channel.csv:108)
-- BR005 bar_set_width: 2.0 (knowledge/expert/gems_settings/settings_pave_channel.csv:140)
-- SPB-017 bearing_bur_diameter: 2.7 (knowledge/expert/gems_settings/settings_prong_bezel.csv:18)
-- SPB-059 stone_size_per_carat: 6.5 (knowledge/expert/gems_settings/settings_prong_bezel.csv:60)
-- SPB-060 stone_size_per_carat: 7.4 (knowledge/expert/gems_settings/settings_prong_bezel.csv:61)
-- SPB-061 stone_size_per_carat: 4.1 (knowledge/expert/gems_settings/settings_prong_bezel.csv:62)
-- SPB-101 halo_stone_size: 1.05 (knowledge/expert/gems_settings/settings_prong_bezel.csv:102)
-- SPB-102 halo_stone_size: 1.25 (knowledge/expert/gems_settings/settings_prong_bezel.csv:103)
-- SPB-104 halo_stone_size: 1.5 (knowledge/expert/gems_settings/settings_prong_bezel.csv:105)
-- SPB-105 halo_stone_size: 1.15 (knowledge/expert/gems_settings/settings_prong_bezel.csv:106)
-- SPB-110 cluster_stone_sizes: 2.7 (knowledge/expert/gems_settings/settings_prong_bezel.csv:111)
-- SPB-118 seat_oversize: 0.085 (knowledge/expert/gems_settings/settings_prong_bezel.csv:119)
-- SPB-152 stone_size_per_carat: 4.1 (knowledge/expert/gems_settings/settings_prong_bezel.csv:153)
-- SPB-153 stone_size_per_carat: 6.5 (knowledge/expert/gems_settings/settings_prong_bezel.csv:154)
-- SPB-154 stone_size_per_carat: 8.0 (knowledge/expert/gems_settings/settings_prong_bezel.csv:155)
-- SPB-155 stone_size_per_carat: 5.0 (knowledge/expert/gems_settings/settings_prong_bezel.csv:156)
-- SPB-156 stone_size_per_carat: 7.0 (knowledge/expert/gems_settings/settings_prong_bezel.csv:157)
 
 ## does not fit or move: metals_casting (1)
 
 - resin.cupping.drain Drain hole for enclosed cavities: 2.5 (knowledge/expert/metals_casting/resin_printing.csv:49)
-
-## does not fit or move: sizing_findings (29)
-
-- thread_pitch_unknown jeweler_tap_die_size_range: 0.7..2.0 (knowledge/expert/sizing_findings/earring_findings.csv:32)
-- lever_halstead_size height: 16 (knowledge/expert/sizing_findings/earring_findings.csv:50)
-- hoop_endless_tube endless_hoop_tube_width: 1.3..2 (knowledge/expert/sizing_findings/earring_findings.csv:60)
-- huggie_id_range huggie_inner_diameter: 8..12 (knowledge/expert/sizing_findings/earring_findings.csv:64)
-- lobe_size earlobe_height_width: 17.6..20.1 (knowledge/expert/sizing_findings/earring_findings.csv:70)
-- FCW-001 awg_formula_base_diameter_36ga: 0.127 (knowledge/expert/sizing_findings/findings.csv:2)
-- FCW-004 awg_20_diameter: 0.813 (knowledge/expert/sizing_findings/findings.csv:5)
-- FCW-005 swg_20_diameter: 0.914 (knowledge/expert/sizing_findings/findings.csv:6)
-- FCW-006 awg_18_diameter: 1.024 (knowledge/expert/sizing_findings/findings.csv:7)
-- FCW-042 bail_clearance_over_widest_passing_part: 0.5..1.5 (knowledge/expert/sizing_findings/findings.csv:43)
-- FCW-077 pin_overlength_for_riveting: 1.25..1.5 (knowledge/expert/sizing_findings/findings.csv:78)
-- FCW-111 pin_back_length: 25.4..50.8 (knowledge/expert/sizing_findings/findings.csv:112)
-- bangle_indian_2_6_id Indian size 2-6 inner diameter: 60.3 (knowledge/expert/sizing_findings/other_sizes.csv:5)
-- bangle_cartier_love_tight LOVE size = wrist + allowance (tight): 10 (knowledge/expert/sizing_findings/other_sizes.csv:35)
-- bracelet_std_lengths Common retail lengths: 165.1..190.5 (knowledge/expert/sizing_findings/other_sizes.csv:58)
-- anklet_rio_len Anklet length: 241.3..254 (knowledge/expert/sizing_findings/other_sizes.csv:87)
-- anklet_allow Length = ankle + allowance: 12.7..25.4 (knowledge/expert/sizing_findings/other_sizes.csv:91)
-- earring_drop_small Small drop length: 20..40 (knowledge/expert/sizing_findings/other_sizes.csv:96)
-- earring_drop_comfort Comfortable dangle length: 40..60 (knowledge/expert/sizing_findings/other_sizes.csv:97)
-- RS001 us_size0_inner_diameter: 11.63 (knowledge/expert/sizing_findings/ring_sizes.csv:2)
-- RS005 us_size_step_quarter_diameter: 0.2032 (knowledge/expert/sizing_findings/ring_sizes.csv:6)
-- RS006 us_size_step_half_diameter: 0.4064 (knowledge/expert/sizing_findings/ring_sizes.csv:7)
-- RS007 us_size_check_size1_diameter: 12.44 (knowledge/expert/sizing_findings/ring_sizes.csv:8)
-- RS008 us_size_check_size3_diameter: 14.1 (knowledge/expert/sizing_findings/ring_sizes.csv:9)
-- RS009 us_size_check_size5_diameter: 15.7 (knowledge/expert/sizing_findings/ring_sizes.csv:10)
-- RS026 japan_size1_inner_diameter: 13.0 (knowledge/expert/sizing_findings/ring_sizes.csv:27)
-- RS032 india_size1_inner_diameter: 13.1 (knowledge/expert/sizing_findings/ring_sizes.csv:33)
-- RS033 india_size13_inner_diameter: 16.9 (knowledge/expert/sizing_findings/ring_sizes.csv:34)
-- RS034 india_size13_circumference: 52.8..53.1 (knowledge/expert/sizing_findings/ring_sizes.csv:35)
-
-## does not fit or move: stone_types (4)
-
-- CIP-033 culet_to_rail_clearance: 0.5 (knowledge/expert/stone_types/rules.csv:34)
-- CIP-039 max_stone_size_recommended: 3 (knowledge/expert/stone_types/rules.csv:40)
-- ST-117 calibrated_tolerance_diameter_precise: 0.05 (knowledge/expert/stone_types/rules.csv:203)
-- ST-122 melee_sieve_band_width: 0.10 (knowledge/expert/stone_types/rules.csv:208)
-
-## stone lost: bench_setting (3)
-
-- BZ-037 stone_spacing_girdle_to_girdle: 0.15 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:37)
-- PV-017 bead_spacing: 0.01 (knowledge/expert/bench_setting/rules_pave_bead.csv:13)
-- PV-054 micro_pave_stone_dia_max: 1.0 (knowledge/expert/bench_setting/rules_pave_bead.csv:44)
-
-## stone lost: sizing_findings (1)
-
-- FCW-091 link_pitch_over_stone: 0.4..0.45 (knowledge/expert/sizing_findings/findings.csv:92)
-
-## stone lost: stone_types (1)
-
-- ST-114 printed_resin_seat_tolerance:  (knowledge/expert/stone_types/rules.csv:200)

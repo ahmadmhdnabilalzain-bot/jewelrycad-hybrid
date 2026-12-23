@@ -68,7 +68,12 @@ def test_a_session_builds_hands_over_and_gets_the_same_folder():
                 assert code == 0, said
             code, said = run(job, 'hand_over', json.dumps({'notes': 'nothing looked up'}))
             assert code == 1 and '`brief`' in said, said
-            assert run(job, 'brief')[0] == 0 and run(job, 'read', '{"path": "agent/skills/shanks.md"}')[0] == 0
+            assert run(job, 'brief')[0] == 0
+            record = json.loads((job / 'knowledge.json').read_text(encoding='utf-8'))
+            named = next(r for r in record if r['tool'] == 'brief')['pages']
+            assert 'agent/skills/shanks.md' in named
+            for page in named:                                        # the gate: every page the brief names is opened
+                assert run(job, 'read', json.dumps({'path': page}))[0] == 0, page
             code, said = run(job, 'hand_over', json.dumps({'notes': 'pool not searched'}))
             assert code == 1 and '`knows`' in said, said
             assert run(job, 'knows')[0] == 0

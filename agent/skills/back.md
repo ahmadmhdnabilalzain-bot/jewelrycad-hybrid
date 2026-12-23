@@ -84,7 +84,7 @@ Grades: **A** measured on designers' training files or plain geometry, **C** our
   shadow**: touching the surface all round = flat back; a gap = domed or hollow; (5) **joints**: where a part hangs or
   bends, something behind carries the ring or pin. [C]
 - **Number:** a cut that looks open may be blind: a training ring's teardrops read as holes and are 0.5 deep pockets
-  over 1.0 of shank [A]. Open it only if the background shows.
+  over 1.0 of shank (1 file) [A]. Open it only if the background shows.
 - **Check on the STL:** each hint has its place in the mesh, or a note why not.
 - **Wrong:** guessing the back from the piece's kind while the photo already shows it.
 
@@ -101,14 +101,21 @@ Grades: **A** measured on designers' training files or plain geometry, **C** our
 | pierced disc pendant | back open, rim the full depth | A, 1 training pendant |
 | stones edge to edge, bracelet | open box under each stone, a second frame below, hinge in the side walls | A, 1 training bracelet |
 | line of stones in a band | a window under every stone | A, training rings |
-| plain or signet shank, tall head | the measured rules above | A |
+| hollow end or head that mounts on a stem, cord or hoop | a shell, open and unworked only where the mount covers it | A, 1 museum piece |
+| figure or head pendant seen all round | every free part finished all round; the hanging loop built into the ornament behind, not added as a ring | A, 1 museum piece |
+| plain or signet shank, tall head | the measured rules above (file counts there) | A |
 | sculpted figure, leaf, wing | hollow behind, follow the front, keep the wall | C |
 | brooch | flat open frame; pin low enough not to show, above the middle ([wearing](wearing.md)) | C |
 | stud or drop | flat quiet back where the post or ring sits, nothing that scratches the neck | C |
 
-- **Check on the STL:** weigh with `engine/weight.py`; see that the worn face is smooth and every stone has its opening.
+- **Check on the STL:** weigh with `weight.weight_g`; see that the worn face is smooth and every stone has its opening.
 - **Wrong:** a solid lump (heavy, shrinks in casting, dark stones); a sealed hollow; an ornate invented back that costs
   weight the customer never asked for.
+
+The two museum pieces, each photographed from all sides: a griffin head in sheet gold, hollow, its neck end open and
+rough inside ([Met 324171](https://www.metmuseum.org/art/collection/search/324171)); a ram's head amulet whose loop is
+the coil of the serpent behind the horns, the horns ridged on every side
+([Met 547771](https://www.metmuseum.org/art/collection/search/547771)).
 
 ### Tell the customer
 

@@ -31,14 +31,14 @@ import yaml
 from PIL import Image
 
 import seats
-from bench import checklist, in_solid, look, reading, side_by_side, sizes, trace, versions, words
+from bench import checklist, follow, in_solid, look, reading, side_by_side, sizes, trace, versions, words
 from bench.camera import Camera
 from bench.pin_catch import PinBack
 from bench.piece import Piece, own_lighter
 from cad.bracelets import model
 import preprocess
 
-from . import factory, likeness
+from . import factory, likeness, misses
 
 MAX_FACES = 12_000_000
 TAKEN = 'taken.json'                               # the rows of sizes.yaml that the build took
@@ -230,6 +230,12 @@ class Handover:
         record = self.workshop.folder.parent / 'knowledge.json'
         if rep['accepted'] and record.is_file():          # what the agent looked up goes with the piece
             shutil.copy(record, out / record.name)
+        job = self.workshop.folder.parent
+        if (job / misses.FILE).is_file():                # for us, never the customer: what the pool could not answer
+            misses.settled(job, self.workshop.all_said())
+            shutil.copy(job / misses.FILE, out / misses.FILE)
+            if line := misses.to_us(job):
+                rep = {'to_us': line} | rep
         (out / 'handover.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
         return rep
 
@@ -263,6 +269,7 @@ class Handover:
                 piece, digest, taken = self._rebuilt(out)
         except Refused as e:
             return no(str(e))
+        piece = replace(piece, remarks=(*piece.remarks, *follow.said(self.workshop.folder)))
         wrong = order_differences(self.order, piece.order)
         wrong += reading.differences(seen, piece.order.kind, piece.built, sum(s.count for s in piece.photo_stones))
         wrong += self._unsized(out, piece, taken)
@@ -275,6 +282,7 @@ class Handover:
         if wrong:
             return no(*wrong)
         digest += hashlib.sha256((out / 'reading.yaml').read_bytes()).hexdigest()     # another reading, another check
+        digest += ''.join(follow.said(self.workshop.folder))                           # a new line, a new sheet
         if before := self._kept_as(digest, out):
             rep, more = before['report'], before['more']
         else:
@@ -342,6 +350,10 @@ class Handover:
                                      measured | {'stones': _count(piece.stones), 'rules_named': self.workshop.named()}
                                      | ({'answers': answers} if answers else {}))
             doubted = {k: self.workshop.said(k) for k in verdict.get('unrelated', ())}
+            piece_kind = self.workshop._kind()
+            for named in (self.workshop.named() if doubted else ()):      # the second jeweller: beside the point
+                if named['search'] in doubted:
+                    misses.note(self.workshop.folder.parent, named['question'], 'strong', piece_kind, named['search'], why='beside')
             (self.out / FLAGGED).write_text(json.dumps(doubted), encoding='utf-8')     # outside the agent's folder
             if not verdict['same_piece']:
                 raise Refused(f'the second jeweller says it is not the same piece. Worst: {verdict["worst_difference"]}',

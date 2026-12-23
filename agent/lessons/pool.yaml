@@ -128,3 +128,10 @@
   proof: the Form 4 printer said no until the collet notch and the finest neck-scale edge are fixed (CB22)
   element: milgrain
   pieces: [CB22]
+- what: A plain band passed the wall check with far less metal left over its lightening scoop
+  seen: a ray from the inside of the finger to the seen face, on the lighter mesh
+  cause: the sign-off's wall measure does not see an open scoop
+  cure: measure from the scoop's surface to the seen face and refuse it under the wall floor
+  proof: the check read 1.256 mm where 0.72 mm was left (1.3 mm band, 6.6 % taken out)
+  element: shank.plain
+  pieces: [example_band]

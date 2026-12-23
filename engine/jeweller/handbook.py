@@ -26,12 +26,14 @@ exactly this piece. Read it before you build, then open with `read` every skill 
 until both are done for your current `reading.yaml`. `build.py` sets `Piece.built` to the elements you made, and `Piece.element_metal` to (name, closed mesh) for each copy of each: its own metal, or for an engraving or a hammered skin what you cut away. A named element whose solid is not in the finished file is refused. A brooch: `c = bench.pin_catch.closure(host)` seats the bought pin and catch; give `c.fit(host)` as the metal, `findings=c.findings()` and `Order(..., pin=c.record)`, or it is refused.
 - `knows`: then call it; it searches the pool for every part of your reading and for metal, weight, wearing and size. \
 Open one answer of each search and name it with what you apply in `applied.yaml` (`key: path:line, the rule`). "The pool \
-knows nothing on ..." needs no entry; decide on the safe side and say it in your notes. `hand_over` asks for this.
+knows nothing on ..." needs no entry; decide on the safe side and say it in your notes. `hand_over` asks for this. \
+Where no answer fits, or the pool has none or only an unproven one, go on with your own choice and write \
+`key: none fits: why; did: what; measured: with what, or no check exists` (after reading one of its answers, if it has any).
 - `sizes.yaml`: the sizes that decide the piece, about ten rows of `{name, mm or g, source}`; `build.py` takes each \
 with `bench.sizes.size("name")`, numbers of form stay in the code. Always `finger` (ring, bangle) or `length`, `thinnest \
 wall`, `target weight` (g), and with stones `stone ...` and `claw ...`, `bead ...` or `bezel ...`. `source` is `photo`, \
 `order`, the `file:line` an `ask` answered or `read` showed, or `own` with a one-line `why`. A row only the light build \
-takes is named `light ...`. Pieces signed before this have no such record.
+takes is named `light ...`. Pieces signed before this have no such record. The ordered size and the size the photo was read at are two rows (`finger` and `photo finger`), so that a changed order is one edit: page `agent/skills/resize.md`, check `bench.follow`.
 - `read`: any page or code of the workshop that an answer points to, and your own files.
 - `write`, `edit`: your own files in the job folder, nothing else.
 - `run`: a Python script of yours. The engine is importable (`from bench import camera, trace, wires, rods, forms, \
