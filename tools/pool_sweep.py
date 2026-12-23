@@ -173,7 +173,7 @@ def report() -> None:
         margin = 196 * math.sqrt(p * (1 - p) / (n + 4))
         none, weak = share('none'), share('weak')
         gap = none + beside * (1 - none / 100)
-        print(f'| {family} | {len(mine)} | {none:.1f} | {beside:.0f} of {n} read, ± {margin:.0f} | {gap:.1f} | {weak:.1f} |')
+        print(f'| {family} | {len(mine)} | {none:.1f} | {beside:.0f} (n={n}) ± {margin:.0f} | {gap:.1f} | {weak:.1f} |')
         for key, value in (('none', none), ('gap', gap), ('weak', weak), ('beside', beside), ('var', (margin * WEIGHT_FAMILY[family]) ** 2)):
             total[key] += value * (1 if key == 'var' else WEIGHT_FAMILY[family])
     whole = sum(WEIGHT_FAMILY.values())
