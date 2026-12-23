@@ -348,3 +348,7 @@ Six clear photos, shape maps instead of new pictures; two measured against the d
 > dont generate altenate angle its risky. just the same exact angle
 
 Ledger #103. One top view was already on its way; it was deleted unopened.
+
+> Build it in
+
+To the question whether the shape reading goes into the agent's tools, sending photos to Google (ledger #102).

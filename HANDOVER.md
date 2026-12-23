@@ -90,7 +90,7 @@ How to answer them: short, plain words, the result first, honest about what is n
 05. The tables below are the older records; what is missing, ranked: [the audit's README](analysis/audit_2026-12-23/README.md).
 
 **Nano Banana 3 (09:35 UTC, #102 to #104):** reads the shape of the visible side from one photo, same angle; tested on six photos, method and
-numbers in [nano_banana_shape.md](analysis/audit_2026-12-23/nano_banana_shape.md). Not wired in: that sends customer photos to Google, the founder decides.
+numbers in [nano_banana_shape.md](analysis/audit_2026-12-23/nano_banana_shape.md). The founder said "Build it in" (09:40 UTC): a session builds it on `claude/shape-map`.
 
 **Sessions since 08:55 UTC** (30 at once is the platform's ceiling, ledger #101): slices 01 to 14, Blender, master bench A to E as before; new:
 `fix-21` pave field, `fix-22` row heads, `fix-23` checks at hand-over (CS-03, CC-06), `fix-24` general body (FF-03, 06, 07), `fix-26` pictures,
