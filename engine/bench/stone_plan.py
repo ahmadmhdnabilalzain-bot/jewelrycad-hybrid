@@ -25,6 +25,7 @@ import stone_policy
 
 CLIP_SHARE = 0.005          # stone volume inside metal: above this the stone does not press into a printed seat
 HOLE_R, HOLE_LEN = 0.12, 0.35       # mm: the investment's way to the culet, probed just under it
+COLOURED = ('ruby', 'sapphire', 'emerald')      # gems that zirconia of the same colour stands in for
 GAP_SLACK = 0.002           # mm
 OVER_SHARE = 0.96           # of the girdle outline: metal inside it, above the girdle, is over the crown
 SHRINK = ('the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on '
@@ -160,6 +161,10 @@ def plan(metal, stones, stone_type: str, karat: int, colour: str, before_casting
     problems = _before_problems(man, stones, rules) if before_casting else _after_problems(man, stones)
     notes = list(dict.fromkeys(n for r in rules for n in r['notes']))
     notes += [f'{k}: no rule in the knowledge; the setter decides how it is held' for k in unknown]
+    if stone_type == 'cz':              # zirconia comes in every colour: a named gem is usually a colour meant, not a gem
+        notes[:0] = [f"{sum(s.material == m for s in stones)} x {m} are planned and weighed as natural stones though the "
+                     f"order is zirconia: if only the colour is meant, write material='{m}_cz'"
+                     for m in sorted({s.material for s, k in zip(stones, kinds) if k in COLOURED})]
     if not before_casting and not unknown and all(rules_for(s, k, karat, colour)['cast_in_place'] for s, k in known):
         notes.append('these stones could also be cast in place: that needs seats cut for it (before_casting=True)')
     return {'stone_type': stone_type, 'cast_in_place': before_casting, 'problems': problems,

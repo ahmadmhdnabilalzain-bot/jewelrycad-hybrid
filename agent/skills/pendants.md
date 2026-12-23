@@ -80,7 +80,7 @@ Mistakes already made:
 - **Spikes:** long ones are cones of their own, laid in as `Piece.fills`. A round stone set upside down is too stubby.
 - **A height field with a hard edge tears the skin** into saw teeth. Smooth the drawn field by about one marching step first.
 - **Behind a deep bed (an eye, a nose) the wall gets thin** where the hollow does not know the bed: thicken it there.
-- Inlaid stones (a nose, a tile) are `Piece.fills`, coloured stones `Stone(material=...)` ([page](colour_and_finish.md)).
+- Inlaid stones (a nose, a tile) are `Piece.fills`, coloured stones `Stone(material='ruby_cz')` ([page](colour_and_finish.md)).
 - **Mixed pavé that readers accept:** click the large stones one by one, carry the same large sizes round the turned side,
   and let `bench.pave` fill only what stays open, with two or three small sizes. Even small stones were named wrong by two
   readers of three; the mixed coat passed all three with fewer stones (190 against 225). `pave.SQUEEZE_MM` at half its 0.30
