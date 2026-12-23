@@ -96,6 +96,20 @@ def test_a_word_with_no_strokes_keeps_the_input(P):
     print('guards: a word with no strokes keeps the input')
 
 
+def test_a_refused_layer_keeps_the_input(P):
+    build = SD.build_detail
+
+    def refused(*a, **k):
+        setting, rep = build(*a, **k)
+        return setting, rep | {'verdict': 'fail', 'notes': ['motif: too thin to cut']}
+    SD.build_detail = refused
+    try:
+        kept(P, READING, 'too thin to cut')
+    finally:
+        SD.build_detail = build
+    print('guards: a refused layer keeps the input')
+
+
 def test_job_step(P, tmp):
     import job
     from PIL import Image
@@ -150,6 +164,7 @@ if __name__ == '__main__':
     test_rebuild_raised('Sara', 1.2)     # raised (SURFACE-13) and with small letters (SURFACE-14)
     test_guards(P)
     test_a_word_with_no_strokes_keeps_the_input(P)
+    test_a_refused_layer_keeps_the_input(P)
     with tempfile.TemporaryDirectory() as d:
         test_job_step(P, Path(d))
     test_judgment_key()

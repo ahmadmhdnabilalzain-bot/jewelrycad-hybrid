@@ -1316,7 +1316,8 @@ def apply_signet(mesh: trimesh.Trimesh, spec, up=(0.0, 0.0, 1.0), protect=None):
     out = SD.apply(mesh, [st])
     rep = {"layers": [{k: v for k, v in ly.items() if k != "rings"} for ly in rep["layers"]],
            "notes": rep.get("notes", []), "plate_p5_mm": rep.get("plate_p5_mm"), "face": face.to_json(),
-           "flattened": flatten, "watertight": bool(out.is_watertight)}
+           "flattened": flatten, "watertight": bool(out.is_watertight),
+           **({"verdict": rep["verdict"]} if "verdict" in rep else {})}      # a refused layer: not a pass (SF-04)
     for ly, src in zip(rep["layers"], layers):
         if "scroll" in src:
             ly["scroll"] = src["scroll"]

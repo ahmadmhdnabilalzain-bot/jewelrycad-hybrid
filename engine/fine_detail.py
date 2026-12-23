@@ -301,6 +301,8 @@ def rebuild(mesh, rgb, alpha, rd: dict, kind: str = 'ring', finger_id: float | N
     work.apply_transform(T)
     A = analyse(work, rgb, alpha, rd)
     setting, rep, layouts, _ = build_one(work, A, rd)
+    if rep.get('verdict') == 'fail':                    # a layer the reading asks for was refused (SF-04)
+        raise Unchanged(f"a detail layer was refused: {'; '.join(map(str, rep.get('notes') or []))}")
     built = SD.apply(work, [setting])
     face, g = A['face'], A['grid']
     depth = max([L.get('depth_mm', 0) for L in rep['layers']] + [0.15])
