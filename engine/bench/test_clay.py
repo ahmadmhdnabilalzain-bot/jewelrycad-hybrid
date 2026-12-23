@@ -361,6 +361,40 @@ def _band_field(band):
     return band.distance(np.stack(np.meshgrid(*axes, indexing='ij'), -1)).astype(np.float32), lo, .08
 
 
+def dome() -> C.Clay:
+    """The top of an 8 mm ball: a form whose every distance is known."""
+    return C._from_mesh(trimesh.creation.icosphere(subdivisions=6, radius=8.0), .07, np.array([[-7, -2, 0], [7, 9, 11.]]))
+
+
+def around(az, el) -> np.ndarray:
+    """Unit directions from the ball's middle: az round the upright axis, el above the equator (rad)."""
+    az, el = np.broadcast_arrays(az, el)
+    return np.stack([np.cos(el) * np.sin(az), np.sin(el), np.cos(el) * np.cos(az)], -1)
+
+
+def proud(clay, az, el) -> np.ndarray:
+    """mm that the skin stands over the ball in these directions."""
+    d = around(az, el)
+    lo, hi = np.full(d.shape[:-1], 7.0), np.full(d.shape[:-1], 10.5)
+    for _ in range(30):
+        m = (lo + hi) / 2
+        metal = clay.distance(d * m[..., None]) < 0
+        lo, hi = np.where(metal, m, lo), np.where(metal, hi, m)
+    return lo - 8
+
+
+def test_a_wide_stroke_has_no_ripples():
+    az = np.linspace(-.5, .5, 200)
+    p = 8 * around(az, .45)                                                  # a curved line
+    for sharp in (1.0, .3):
+        c = C.raise_(dome(), C.Line(p, p / 8), 4.0, 1.0, sharp=sharp)
+        along = np.linspace(-.3, .3, 600)
+        for off in (0, .6, 1.2):                                             # the crest and down the flank
+            h = proud(c, along, .45 + off / 8)
+            assert np.ptp(h - np.polyval(np.polyfit(along, h, 2), along)) < .005, (sharp, off)
+        assert abs(proud(c, [0.0], .45)[0] - 1.0) < .008
+
+
 if __name__ == '__main__':
     test_fit()
     test_camera_and_bend()

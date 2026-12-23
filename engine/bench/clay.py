@@ -660,6 +660,23 @@ def _near_surface(clay: Clay, bounds, within: float) -> tuple[tuple, np.ndarray]
     return at, clay.lo + np.stack(at, -1) * clay.step
 
 
+def _distances(clay: Clay, at: tuple, p: np.ndarray, reach: float) -> np.ndarray:
+    """The field at these cells, measured again from the skin. Away from the skin the grid's own distances are off by some
+    0.03 mm and ripple with the grid, and whatever moves those cells out to be the new skin prints that on the metal."""
+    from skimage.measure import marching_cubes
+    win = _window(clay, np.stack([p.min(0) - reach, p.max(0) + reach]))
+    v, f, _, _ = marching_cubes(clay.field[win], 0, spacing=(clay.step,) * 3)
+    skin = trimesh.Trimesh(v + clay.lo + np.array([w.start for w in win]) * clay.step, f, process=False)
+    _, i = cKDTree(skin.vertices).query(p, workers=-1)
+    normals = skin.vertex_normals
+    true = ((p - skin.vertices[i]) * normals[i]).sum(1)
+    old = clay.field[at]
+    true = true * np.sign((true * old).sum() or 1)                    # whichever way round the mesh came out
+    # next to the skin the grid is exact, and in a sharp fold the nearest vertex's plane is not the distance
+    blend = np.clip(np.abs(old) / clay.step - .5, 0, 1) * (np.abs(true - old) < clay.step)
+    return (old + blend * (true - old)).astype(np.float32)
+
+
 def _moved(clay: Clay, at: tuple, new: np.ndarray) -> Clay:
     field = clay.field.copy()
     field[at] = new
@@ -819,7 +836,8 @@ def _stroke(clay, line, width, depth, profile, sharp, taper, lower, leave) -> Cl
     at, p, i, d = tuple(k[ok] for k in at), p[ok], i[ok], d[ok]
     same = (clay.normal(p) * line.normals[i]).sum(1) > -.5                # not the far side of a thin wall
     at, p, i = tuple(k[same] for k in at), p[same], i[same]
-    old = clay.field[at]
+    raising = h.max() <= 0
+    old = _distances(clay, at, p, reach) if raising else clay.field[at]      # TODO: a cut's floor has the same grid ripple
     off = p - line.points[i]
     flat = np.linalg.norm(off - (off * line.normals[i]).sum(1)[:, None] * line.normals[i], axis=1)
     round_ = np.sqrt(np.maximum(d[same] ** 2 - old ** 2, 0))              # along the skin where it turns a corner;
@@ -831,7 +849,9 @@ def _stroke(clay, line, width, depth, profile, sharp, taper, lower, leave) -> Cl
     else:
         amount = _section(across, w[i], profile, sharp, clay.step)
     amount = amount * h[i] * np.clip((reach - np.abs(old)) / (reach - full), 0, 1)
-    return _moved(clay, at, old + amount.astype(np.float32))
+    was = clay.field[at]
+    taken = np.clip(np.abs(amount) / clay.step, 0, 1)                   # what the stroke does not move stays as it was
+    return _moved(clay, at, (was + taken * (old - was) + amount).astype(np.float32))
 
 
 def _along(line: Line, value) -> np.ndarray:
