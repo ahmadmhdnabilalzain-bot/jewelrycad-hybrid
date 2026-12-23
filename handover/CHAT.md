@@ -376,3 +376,7 @@ Explained: almost never; only when payment and a change request cross in the sam
 > customers pay in advance anyway. so they attach their picture then the agent asks them questions like an open chat. the same way i talk you. once the details needed are taken, the customer pays and the agent begins the work. once done, the customer will get notified on email and on his profile page on the app.
 
 Ledger #107. The app works the other way round today (design first, pay 20 USD after approval); session 13 plans the new flow. WB-14's message is no longer needed.
+
+> and this whole set up is later. first we need to confirm that the app actually works. these stuff are very simple, what matters is perfect designs first
+
+Session 13 stopped; ledger #107 parked until the designs are proven.
