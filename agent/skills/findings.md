@@ -12,6 +12,10 @@ never build a number from it. Bought parts are never in the STL (`sizing_finding
   interlocked, or one soldered jump ring per end (`links.figure_eight`, `joints.jump_ring`).
 - **Sizes:** swivel or chain about 12.7 mm long, swivel 12.7 to 16 mm (one bench forum, low confidence:
   <https://orchid.ganoksin.com/t/bar-and-chain-cufflinks-dimensions/30764>).
+- **Measured on real pairs:** faces 10 to 19 mm, front to back 16 to 26 mm over all (V&A O378224 to O378228, O322130,
+  O322132, gold, <https://collections.vam.ac.uk/>, grade A). A shirt cuff is four layers: ask its thickness, leave the
+  stem that plus 2 mm clear (C).
+- **Which back:** swivel (torpedo) or whale tail to pass one-handed, fixed back most secure and hardest to put in (C).
 - **Check:** the back turns in line with the stem to pass a buttonhole (no wider than the stem in that pose), then turns
   across; the face clears the cloth. Make two, mirrored if the face has a direction. **Wrong:** a fixed T that cannot
   pass, a stem that bends, one cufflink not mirrored. **No tool** builds the swivel: say it, give the bought size.
@@ -32,6 +36,9 @@ never build a number from it. Bought parts are never in the STL (`sizing_finding
 - **Two stems (double pin):** when one stem lets it rotate nose down: brooches wider than about 1.25 in (32 mm, a buying
   guide, low confidence: <https://knowmyitems.com/jewelry-watches/brooches-lapel-pins/>), or long ones that swing. Each stem
   at least three times the gap between the two (first source).
+- **Mechanism:** the stem presses lightly **up into** the catch (the joint sets it, a stop under the stem) and never
+  sticks out past the piece's outline; a long stem holds better, a short one misses the catch; safety (rollover) catch on
+  anything valuable (C, [skyjems](https://skyjems.ca/pages/encyclopedia-pin-stem), [Ganoksin](https://www.ganoksin.com/article/pinback-placement-hints/)).
 - **Build:** `bench.pin_catch.closure(host)` casts two pads for one stem, `failures` checks it swings
   ([pendants](pendants.md)). **No tool** places two stems: cast two pads pairs by calling it twice with `at`, and check
   clearance yourself. **Wrong:** pin at mid height or lower, catch opening up, no room to swing, stem through the front.

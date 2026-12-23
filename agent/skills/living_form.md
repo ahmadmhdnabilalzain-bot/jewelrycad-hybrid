@@ -2,7 +2,8 @@
 
 Words asked with: animal not in [animals](animals.md), bird, creature, running or walking pose, feather, insect wing,
 three-quarter face, petals. Read this first, then the species page if one exists.
-(judgement) = no source. "excerpt" = a number read in a search excerpt, not opened: check it before leaning on it.
+(judgement) = no source. Grades: A measured or computed by us; B maker's or caster's sheet; C search excerpt, forum,
+shop, judgement. Every line on this page is C except the metal floors it points to. "excerpt" = a number read in a search excerpt, not opened: check it before leaning on it.
 
 ## 1. Read the photo in this order, and write each answer down before building
 1. **Big masses:** skull, muzzle or beak, neck, chest, hips, tail: one egg or block each, with its long axis.

@@ -1,4 +1,6 @@
 """Run: PYTHONPATH=. uv run python test_grade.py"""
+import re
+
 from bench import grade, know
 
 
@@ -13,6 +15,18 @@ def test_a_line_takes_its_best_source_and_our_own_measuring_is_a():
     assert grade.of_text('0.5 mm, designers\' files') == 'A'
     assert grade.of_text('0.5 mm (https://orchid.ganoksin.com/t/1, https://www.cooksongold.com/p)') == 'B'
     assert grade.of_text('0.5 mm') == 'C'
+
+def test_a_page_not_opened_is_c_whoever_made_it():
+    for said in ('search excerpt', 'search result', 'UNCONFIRMED: search preview', 'the page not opened'):
+        assert grade.of_text(f'1.2 mm (https://www.cooksongold.com/p, {said})') == 'C', said
+
+
+def test_no_page_calls_an_unopened_figure_a_or_b():
+    claimed = re.compile(r'\((?:grade )?[AB]\)|\bgrade [AB]\b')
+    bad = [f'{p.name}: {line.strip()[:120]}' for p in (know.ROOT / 'agent/skills').glob('*.md')
+           for line in p.read_text(encoding='utf-8').splitlines() if claimed.search(line) and grade.UNOPENED.search(line)
+           and not line.startswith(('Grades', '(judgement)'))]
+    assert not bad, bad
 
 
 def test_an_answer_from_a_table_says_its_grade():
