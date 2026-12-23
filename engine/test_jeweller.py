@@ -1137,6 +1137,16 @@ def test_an_answer_counts_only_once_the_agent_says_it_fits():
             raise AssertionError('judged twice')
 
 
+def test_a_verdict_given_after_a_crash_reaches_the_row():
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        j.shop.use('ask', {'question': 'How big is a cufflink face, and how long is the cufflink from front to back?'})
+        j, _ = job(d, [])                                                   # the process died; the job is continued
+        j.shop.use('fits', {'answer': 'beside'})
+        kept = yaml.safe_load((j.folder / 'misses.yaml').read_text())
+        assert [r['why'] for r in kept['misses']] == ['beside'] and kept['asked'] == 1, kept
+
+
 def test_a_row_keeps_its_own_key_when_an_earlier_one_goes():
     with tempfile.TemporaryDirectory() as d:
         j, _ = job(d, [])
