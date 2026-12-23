@@ -75,24 +75,51 @@ Read through search results; open the record before quoting more.
 
 ## Kundan and meenakari
 
-- **Know it:** large uncut or flat stones with no claws, each framed by a soft band of pure gold, often on foil
-  ([V&A](https://www.vam.ac.uk/articles/traditional-indian-jewellery-making), [Wikipedia](https://en.wikipedia.org/wiki/Kundan));
-  coloured enamel on the **back and inner faces**, seen only by the wearer (V&A, the Mughal combination).
-- **Layout** (judgement): stones edge to edge in rows and flowers, a border of small drops or pearls, symmetry.
-- **Build:** one flat collet per stone, following that stone's own irregular outline (trace it; never a catalogue round);
-  neighbouring collets share their wall; the back is an enamel field in cells (`bench.photo_cells.cut_cells` for cells read
-  from a back photo, [colour and finish](colour_and_finish.md)).
-- **Back:** the second face of the piece: a floral or leaf enamel drawing in cells with gold walls. No back photo: say the
-  drawing is a decision.
-- **Wrong when:** prongs; brilliant-cut sparkle; gaps of bare metal between stones; a blank back.
+- **Know it:** flat or uncut stones (*polki*) with no claws, each framed by a soft band of pure gold over foil; stones
+  edge to edge over flat or curved ground ([V&A](https://www.vam.ac.uk/articles/traditional-indian-jewellery-making),
+  [Met](https://www.metmuseum.org/art/collection/search/452103)). *Jadau* pieces are the whole work: gold, stones, enamel.
+- **Shared by the pieces below:** coloured enamel on the back on 3 of the 3 records that describe the back (white
+  ground with red and green; or white, red, green, gold); diamonds with rubies on 3; hollow gold filled with lac.
+- **Order of making** ([V&A turban jewel](https://collections.vam.ac.uk/item/O73932/turban-jewel-unknown/),
+  [GIA on Jaipur](https://www.gia.edu/gems-gemology/winter-2016-jaipur-india)): frame, enamel, lac filling, stone on
+  silver foil bedded in the lac, pure gold foil pressed in cold round the stone.
+- **Layout** (judgement): stones in rows and flowers, a border of small drops or pearls, symmetry about one axis.
+- **Build:** one flat collet per stone following that stone's own irregular outline (trace it; never a catalogue round);
+  neighbours share their wall; the back is an enamel field in cells (`bench.photo_cells.cut_cells` from a back photo,
+  [colour and finish](colour_and_finish.md)). A lac-filled original becomes hollow gold with drain holes: say so.
+- **Back:** the second face, a floral or leaf drawing in enamel cells with gold walls. No back photo: say the drawing is
+  a decision.
+- **Wrong when:** prongs; brilliant-cut sparkle; bare metal between stones; a blank back.
+
+## Kundan reference pieces
+
+| Piece | What it is |
+|---|---|
+| [Armband, 19th c., Punjab or Rajasthan](https://www.metmuseum.org/art/collection/search/446739) | kundan over foil, enamelled back; 5.7 x 9.3 cm |
+| [Necklace, Jaipur, 18th-19th c.](https://www.metmuseum.org/art/collection/search/446763) | gold, pearls, stones; back enamelled red and green on white |
+| [Forehead ornament, Jaipur, late 19th c.](https://collections.vam.ac.uk/item/O120557/forehead-ornament-unknown/) | diamonds, rubies, enamelled back |
+| [Armlet, Jaipur, c. 1850](https://collections.vam.ac.uk/item/O68455/jewellery-unknown/) | gold, enamel, rubies, diamonds; 8.2 x 7.8 cm |
+| [Turban jewel, Jaipur, c. 1750](https://collections.vam.ac.uk/item/O73932/turban-jewel-unknown/) | hollow, lac-filled, enamel then kundan setting |
 
 ## Indian temple jewellery
 
-- **Know it:** yellow gold first made to adorn temple idols, set with red and green stones
-  ([Nagercoil](https://en.wikipedia.org/wiki/Temple_Jewellery_of_Nagercoil)). Tamil forms: coin chains, mango
-  (paisley) link chains, armlets with a cobra ([Wikipedia](https://en.wikipedia.org/wiki/Jewellery_of_Tamil_Nadu)).
+- **Know it:** South Indian yellow gold first made to adorn temple idols, set with red and green stones
+  ([Nagercoil](https://en.wikipedia.org/wiki/Temple_Jewellery_of_Nagercoil)). Forms: coin chains, mango link chains,
+  armlets with a cobra ([Wikipedia](https://en.wikipedia.org/wiki/Jewellery_of_Tamil_Nadu)), bud and claw necklaces,
+  marriage pendants with deities.
+- **Shared by the pieces below:** 2 of 2 that record their making are a string of separate units or a pendant on cords,
+  not one rigid piece; rubies on all 2 that list stones.
 - **Layout** (judgement): a deity, bird or flower medallion as leader; repeated small units; a fringe of beads or drops.
-- **Build:** the figure as a relief raised from sheet, hollow behind ([relief](relief.md), [human figure](human_figure.md));
-  stones in closed collets along the outlines; beads as separate balls (`bench.strands.granules`).
-- **Back** (judgement): hollow and smooth, following the front; loops for cord or links.
+- **Build:** the figure as a relief raised from sheet (repoussé) and pierced, hollow behind ([relief](relief.md),
+  [human figure](human_figure.md)); stones in closed collets along the outlines; beads as separate balls
+  (`bench.strands.granules`).
+- **Back** (judgement): hollow and smooth, following the front; loops for cord.
 - **Wrong when:** the figure is flat line engraving; outlines lose their stone rows; the drops cannot move.
+
+## Temple reference pieces
+
+| Piece | What it is |
+|---|---|
+| [Jasmine bud necklace, 19th c.](https://www.metmuseum.org/art/collection/search/39408) | gold and rubies, units on black thread; 69.9 cm long |
+| [Tiger-claw necklace, 19th c., Tamil Nadu](https://www.metmuseum.org/art/collection/search/784629) | kundan setting, rubies, emeralds, diamonds; 39.1 cm, 137.2 g |
+| [Marriage necklace, Chettiar](https://collections.vam.ac.uk/item/O94164/marriage-necklace-kazhutthuru-necklace-unknown/) | repoussé and piercing; pendant with Shiva and Parvati |
