@@ -65,8 +65,9 @@ class Job:
                                                'talk_tokens': 0, 'tries': 0, 'looks': 0})
         self.model.meter.dollars = self.state['dollars']
         self.start = clock() - self.state['seconds']
-        self.shop = Workshop(self.bench, tuple(hide), sandbox, deadline=time.monotonic() + limits.minutes * 60
-                             - self.state['seconds'])
+        until = time.monotonic() + limits.minutes * 60 - self.state['seconds']
+        self.model.until = self.judging.until = until
+        self.shop = Workshop(self.bench, tuple(hide), sandbox, deadline=until)
         self.shop.reader, self.shop.looks = (lambda sheet: coarse(self.judging, sheet)), self.state.get('looks', 0)
         self.shop.forms = Forms(self.folder / 'forms', limits.forms)
         asked = {k: v for k, v in order.items() if k in ORDER_FIELDS}

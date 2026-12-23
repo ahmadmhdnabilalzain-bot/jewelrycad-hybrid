@@ -192,6 +192,27 @@ def test_a_fault_in_the_workshop_is_told_and_logged_and_the_job_goes_on():
         assert 'in broken' in (j.log / 'errors.txt').read_text()
 
 
+def test_a_model_that_keeps_talking_is_stopped_at_the_time_limit():
+    class Endless(Stream):
+        def __iter__(self):
+            for _ in range(200):                          # twenty seconds of one answer
+                time.sleep(.1)
+                yield
+
+    class Slow(Recorded):
+        def stream(self, **request):
+            self.requests.append(request)
+            return Endless(None)
+    with tempfile.TemporaryDirectory() as d:
+        j, client = job(d, [], limits=loop.Limits(minutes=2 / 60))
+        j.model._client = Slow([])
+        start = time.monotonic()
+        out = j.run()
+        assert time.monotonic() - start < 6, out
+        assert out['status'] == 'not_finished' and "job's time" in out['why'], out
+        assert 0 < j.model._client.requests[0]['timeout'] <= 2
+
+
 def test_broken_and_cut_tool_calls_never_run():
     with tempfile.TemporaryDirectory() as d:
         cut = call('write', path='a.txt', text='half of')
