@@ -7,6 +7,8 @@ declared plain.
 """
 from __future__ import annotations
 
+import itertools
+
 import numpy as np
 import trimesh
 
@@ -42,7 +44,7 @@ def _faces(loops: list, grid: np.ndarray) -> list | None:
     outermost. None with fewer than two."""
     whole = []
     for loop in loops:
-        dense = np.vstack([np.linspace(a, b, int(np.linalg.norm(b - a) / 0.05) + 2) for a, b in zip(loop[:-1], loop[1:])])
+        dense = np.vstack([np.linspace(a, b, int(np.linalg.norm(b - a) / 0.05) + 2) for a, b in itertools.pairwise(loop)])
         angle = np.arctan2(dense[:, 0], -dense[:, 2])                  # 0 at the bottom of the hoop
         radius = np.hypot(dense[:, 0], dense[:, 2])
         near = np.abs(angle) <= grid[-1] + np.radians(2.0)

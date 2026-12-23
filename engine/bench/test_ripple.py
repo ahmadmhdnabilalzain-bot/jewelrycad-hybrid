@@ -6,13 +6,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import manifold3d as m3d
 import numpy as np
 import seats
 import trimesh
-from bench import checklist, ripple
 from cad import shanks
 from cad.freeform_types import FingerHole
+
+from bench import checklist, ripple
 
 R_IN = 17.35 / 2
 
