@@ -1,31 +1,23 @@
 # Grade C figures in mm that can decide a build (made by tools/list_c_rules.py)
 
 Rows in mm: A 86, B 198, C 995. Grades: knowledge/source_grades.yaml.
-Shown to the builder, after the rows that knowledge/decisions/ replaces: A 85, B 198, C 369.
+Shown to the builder, after the rows that knowledge/decisions/ replaces: A 85, B 198, C 356.
 Each is to be replaced by an A or B source, or written as a range with "ask the caster" or "measure".
 
-## fails or breaks: bench_setting (22)
+## fails or breaks: bench_setting (14)
 
 - BZ-007 bezel_wall_thickness_min: 0.45 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:8)
 - BZ-029 channel_wall_thickness_min: 1.0 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:29)
 - BZ-036 pinpoint_channel_wall_min: 0.4 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:36)
 - BZ-038 channel_table_to_wall_top_offset: 0 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:38)
 - BZ-041 channel_min_stone_size: 1.5 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:41)
-- CD-024 resin_shell_threshold_thickness: 3.5 (knowledge/expert/bench_setting/rules_casting_design.csv:25)
-- CD-029 min_structural_wall: 0.8 (knowledge/expert/bench_setting/rules_casting_design.csv:30)
-- CD-030 min_element_thickness: 0.5 (knowledge/expert/bench_setting/rules_casting_design.csv:31)
-- CD-033 min_prong_dia: 0.45 (knowledge/expert/bench_setting/rules_casting_design.csv:33)
-- CD-035 min_wall_resin: 0.5 (knowledge/expert/bench_setting/rules_casting_design.csv:35)
 - CD-037 min_opening: 0.45 (knowledge/expert/bench_setting/rules_casting_design.csv:37)
-- CD-042 min_text_stroke: 0.3 (knowledge/expert/bench_setting/rules_casting_design.csv:42)
-- CD-043 min_detail_gold: 0.35 (knowledge/expert/bench_setting/rules_casting_design.csv:43)
 - CD-044 min_element_overlap: 0.15 (knowledge/expert/bench_setting/rules_casting_design.csv:44)
 - CD-046 min_gallery_rail_gap: 0.4 (knowledge/expert/bench_setting/rules_casting_design.csv:45)
 - CD-048 min_shank_thickness: 1.2 (knowledge/expert/bench_setting/rules_casting_design.csv:46)
 - PV-001 outer_border_width_min: 0.5 (knowledge/expert/bench_setting/rules_pave_bead.csv:2)
 - PV-002 bright_cut_side_allowance_min: 0.5 (knowledge/expert/bench_setting/rules_pave_bead.csv:3)
 - PV-019 bead_diameter_min_cad: 0.4 (knowledge/expert/bench_setting/rules_pave_bead.csv:15)
-- PV-064 printed_hole_min: 0.5 (knowledge/expert/bench_setting/rules_pave_bead.csv:50)
 - PR-023 culet_to_finger_rail_min: 0.5 (knowledge/expert/bench_setting/rules_prong_head.csv:23)
 - PR-042 head_od_minus_stone_dia: 1.2 (knowledge/expert/bench_setting/rules_prong_head.csv:38)
 
@@ -39,18 +31,11 @@ Each is to be replaced by an A or B source, or written as a range with "ask the 
 
 - printer.table.dws_029mkiii_hr.wall Smallest wall: 0.1 (knowledge/expert/gold_production/printers.csv:196)
 
-## fails or breaks: metals_casting (2)
-
-- resin.supports.touch_form3 Default minimum touchpoint (smaller for Castable Wax): 0.35 (knowledge/expert/metals_casting/resin_printing.csv:47)
-- vs.hollow_link_vents Vent / escape hole size for hollow parts: 2.0 each (two holes) or 4.0 (one); 2.5 drain hole for printed cavities (knowledge/expert/metals_casting/vs_designer_files.csv:8)
-
-## fails or breaks: sizing_findings (9)
+## fails or breaks: sizing_findings (7)
 
 - lobe_thickness earlobe_thickness: 2.5..3.6 (knowledge/expert/sizing_findings/earring_findings.csv:69)
 - gauge_conv_20 awg_20_diameter: 0.81 (knowledge/expert/sizing_findings/earring_findings.csv:73)
 - FCW-027 end_link_jump_ring_max_wire_1.5mm_cable: 0.81 (knowledge/expert/sizing_findings/findings.csv:28)
-- FCW-067 box_clasp_tongue_thickness_small: 0.4 (knowledge/expert/sizing_findings/findings.csv:68)
-- FCW-068 box_clasp_tongue_thickness_std: 0.7 (knowledge/expert/sizing_findings/findings.csv:69)
 - FCW-110 pin_stem_gauge: 0.6..1.5 (knowledge/expert/sizing_findings/findings.csv:111)
 - bangle_gauge_range Bangle gauge inner diameter range: 54.0..76.2 (knowledge/expert/sizing_findings/other_sizes.csv:23)
 - bangle_oval_missoma_xss_minor Hinged oval bangle inner dims XS/S: 42 (knowledge/expert/sizing_findings/other_sizes.csv:24)
@@ -304,10 +289,9 @@ Each is to be replaced by an A or B source, or written as a range with "ask the 
 - ST-117 calibrated_tolerance_diameter_precise: 0.05 (knowledge/expert/stone_types/rules.csv:203)
 - ST-122 melee_sieve_band_width: 0.10 (knowledge/expert/stone_types/rules.csv:208)
 
-## stone lost: bench_setting (4)
+## stone lost: bench_setting (3)
 
 - BZ-037 stone_spacing_girdle_to_girdle: 0.15 (knowledge/expert/bench_setting/rules_bezel_channel_flush.csv:37)
-- CD-040 max_recessed_text_depth: 0.5 (knowledge/expert/bench_setting/rules_casting_design.csv:40)
 - PV-017 bead_spacing: 0.01 (knowledge/expert/bench_setting/rules_pave_bead.csv:13)
 - PV-054 micro_pave_stone_dia_max: 1.0 (knowledge/expert/bench_setting/rules_pave_bead.csv:44)
 
