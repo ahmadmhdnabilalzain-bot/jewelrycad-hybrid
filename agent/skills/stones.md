@@ -290,6 +290,19 @@ stone on white metal, and a field whose circles do not sit on its stones:
 
 `found` is used like the finder's (`seen_mm`, `bench.stones_compare`). Mark the girdle, not the seat or a white rim round
 it; where claws hide it, take the widest arc that shows. Marks on one stone, or outside the outline, are refused.
+
+**Always a second measure on a hand mark.** Give `px_per_mm` (the camera's), `places=` (where the stones' middles sit, from `clay.pick` or the camera's
+rays onto their plane: a slanted picture shortens the pitch, rg193 read 22 % low without), and per stone, where it shows, `table=` (two
+ends of the table facet, long axis) and `claws=` (inner tips of two facing claws). The mark is never overruled. In a row the pitch less the
+gap (0.075 mm) is held against it (neighbours need not touch, so a longer pitch says nothing); a lone stone has its
+table (0.57 of it) and claws. A pitch more than 0.075 mm off, a table or claws more than 8 % off, or no second measure:
+`doubt` says "size uncertain: A to B mm" and the size stays as marked. Only where all agree does a melee size within
+0.075 mm replace it. `bench.start` passes it (keys `marked`, `table`, `claws`) to
+`start.md` as a question for the customer and to the spec sheet (`Piece.remarks`); a `build.py` of your own must do so.
+
+**Not accurate enough to order by.** A blind reader, 7 rendered white pieces, 44 stones: size within 10 % on 18
+(12 by the edge alone), median error 11 %, worst 27 %; the rule's last form was set after these marks. The flag and the question to the customer are the result, not the number.
+
 The three photos above were not rerun after the lone-stone path was added. On public pieces, stones by eye:
 
 | Photos | Stones | Found | Missed | False |
