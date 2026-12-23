@@ -841,12 +841,27 @@ def head_feet(part: Part, frame: np.ndarray) -> np.ndarray:
         o = np.asarray([st.position for st in part.stones], float)
         return _corners(o, part.meta.get("seat_z", 0.0))
     elif m.get("feet"):  # a cluster's own feet, on its outermost baskets (already in the ring frame)
-        return np.asarray(m["feet"], float)
+        return _under_girdle(np.asarray(m["feet"], float))
     else:  # anything else: the outermost stones, under their pavilions
         P = np.asarray([st.position for st in part.stones], float)
         return _corners(P, None) - [0, 0, 0.6 * float(np.mean([min(st.size_mm) for st in part.stones]))]
     R, t = frame[:3, :3], frame[:3, 3]
     return np.array([R @ q + t for q in loc])
+
+
+def _under_girdle(feet: np.ndarray) -> np.ndarray:
+    """A cluster's post ends half a 1 mm post down toward the finger, two within a post's width made one: at basket
+    height the end stood round the side stone's girdle, and two side by side ran into one lump torn by the stone."""
+    out: list[np.ndarray] = []
+    for f in feet:
+        radial = np.array([f[0], 0.0, f[2]])
+        f = f - 0.5 * radial / np.linalg.norm(radial)
+        near = next((i for i, g in enumerate(out) if np.linalg.norm(g - f) < 1.0), None)
+        if near is None:
+            out.append(f)
+        else:
+            out[near] = (out[near] + f) / 2
+    return np.array(out)
 
 
 def _corners(P: np.ndarray, z=None) -> np.ndarray:
@@ -1453,13 +1468,13 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18, field: bool = Fa
     return cutters, retainers, placed
 
 
-def _bead(bd: float, lift: float):
+def _bead(bd: float, lift: float, fine: bool = False):
     """A domed bead on a stem into the metal, raised `lift` over the girdle, as a setter raises it over the crown's
     edge (at the girdle it sank under the band's surface: H6's pavé read as drilled holes)."""
     import manifold3d as m3d
 
     stem = m3d.Manifold.cylinder(BEAD_STEM_MM, 0.3 * bd, 0.3 * bd, K.segments(0.3 * bd, strict=False))
-    return (K.ball(bd / 2, strict=False) + stem.translate([0.0, 0.0, -BEAD_STEM_MM])).translate([0.0, 0.0, lift])
+    return (K.ball(bd / 2, strict=fine) + stem.translate([0.0, 0.0, -BEAD_STEM_MM])).translate([0.0, 0.0, lift])
 
 
 def _shared_beads(placed: list[StonePlacement], field: bool = False,
@@ -1797,9 +1812,10 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
         asm.add(posts)
         report.append({"element": name, "built": f"{posts.meta['posts']} posts into the band"})
         fillets = [blend.fillet(K.union([robust_manifold(p.shape) for p in asm.parts if p.role == "shank"]), K.union(posts.retainers),
-                                POST_FILLET_MM)]
+                                POST_FILLET_MM, smooth=kind == "cluster")]
         if kind != "claw":  # a claw runs on into its own leg: no corner there
-            fillets.append(blend.fillet(robust_manifold(part.shape), K.union(posts.retainers), POST_FILLET_MM))
+            fillets.append(blend.fillet(robust_manifold(part.shape), K.union(posts.retainers), POST_FILLET_MM,
+                                        smooth=kind == "cluster"))
         posts.shape = K.union(fillets)
     seat_loose(d, asm, seated, karat, report)
     return asm

@@ -184,6 +184,23 @@ def width_at(man, x, z):
     return list(zip(ys[::2], ys[1::2]))
 
 
+def test_a_round_wire_shank_that_meets_the_floor_is_not_squared():
+    """A 1.04 mm round wire holds the 1.0 mm band: the margin over it filled every sector and flattened the wire."""
+    hole = FingerHole(17.35)
+    ring = m3d.Manifold.revolve(m3d.CrossSection.circle(0.52, 64).translate((hole.id_mm / 2 + 0.52, 0)), 360)
+    _, info = F.fill_band(ring.rotate((90, 0, 0)), hole)
+    assert info["sectors_filled"] == 0 and info["added_mm3"] == 0, info
+
+
+def test_the_fill_runs_on_past_the_place_that_is_under_the_floor():
+    """rg154: filling only the sectors under 1.0 left steps beside them; their neighbours get the margin too."""
+    hole = FingerHole(17.35)
+    ring = m3d.Manifold.revolve(m3d.CrossSection.circle(0.55, 64).translate((hole.id_mm / 2 + 0.55, 0)), 360)
+    ring = ring.rotate((90, 0, 0))
+    thinned = ring - m3d.Manifold.cube((2.0, 3.0, 2.0), True).translate((0, 0, -(hole.id_mm / 2 + 1.0 + 0.9)))
+    _, info = F.fill_band(thinned, hole)
+    assert 15 <= info["sectors_filled"] <= 60, info
+
 def test_the_fill_keeps_a_split_shank_open():
     """rg154: the sleeve spanned both arms of a split shank and filled the slot between them (FF-04)."""
     arms = [torus(9.6, 0.5).translate((0, y, 0)) for y in (-1.2, 1.2)]
@@ -215,6 +232,16 @@ def test_a_hollow_under_the_head_stays_open():
     one_body(man)
     hits = sorted(h.distance * 30 for h in man.ray_cast((0, 0, 0), (0, 0, 30)))
     assert abs(hits[0] - 8.5) < 2e-3 and hits[1] - hits[0] < 2.0 and hits[2] - hits[1] > 2.0, hits
+
+
+def test_the_fill_does_not_reach_for_a_head_above_a_band_that_is_there():
+    """rg193: beside the head's post the fill ran on from the wire band up to the head's rim: two new stubs (FF-04)."""
+    plate = m3d.Manifold.cube((9.0, 4.0, 1.0), True).translate((0, 0, 11.0))
+    post = m3d.Manifold.cube((1.0, 1.0, 1.6), True).translate((0, 0, 10.0))
+    man, _, _ = built("floating_head", torus(9.0, 0.45) + post + plate, finger_hole=FingerHole(17.0))
+    one_body(man)
+    hits = sorted(h.distance * 30 for h in man.ray_cast((0, 0, 0), (9.0, 0, 28.6)))  # 3.3 mm beside the post
+    assert len(hits) == 4 and hits[2] - hits[1] > 0.4, hits
 
 
 def test_finger_hole_in_a_plate():

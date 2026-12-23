@@ -92,7 +92,7 @@ def design(ctx: Context) -> Design:
                           "star_head", ci)]
     r = r0 + BAND_T - GIRDLE_SINK
     for x in row_arcs(int(row.count), rw, k):
-        a = x / r0
+        a = x / r  # at the stones' own radius: measured at the finger they stood 1.13x too far apart
         stones.append(StoneIntent(row.shape, (rw,), (round(r * math.sin(a), 4), round(y_row, 4), round(r * math.cos(a), 4)),
                                   (round(math.sin(a), 6), 0.0, round(math.cos(a), 6)), "pave", "shank", ri))
     soft = {"edges": "soft", "edge_radius": SL.EDGE}

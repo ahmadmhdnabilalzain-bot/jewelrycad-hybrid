@@ -10,6 +10,7 @@ piece is the one in the photo is a separate question, answered by someone who di
 from __future__ import annotations
 
 import functools
+import hashlib
 import json
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -91,11 +92,12 @@ def _groups(assembly) -> int:
 def assembly_failures(order: Order, assembly) -> list[str]:
     """CHECKLIST "Worn": separate castings and a bracelet's links move freely and cannot come apart. An order is one
     thing, or two earrings; a swivel ring's pins are bench.swivel's to check; a single-body bangle has no links."""
-    things = order.bodies if order.swivel else 2 if order.kind == 'earrings' else 1
+    pair = order.kind in ('earrings', 'cufflinks')
+    things = order.bodies if order.swivel else 2 if pair else 1
     if assembly is None:
         needed = order.bodies > things or (order.kind == 'bracelet' and not order.bangle)
         return ['links: not measured (give sign_off the assembly: parts, hardware, links)'] if needed else []
-    if order.kind == 'earrings':    # the two of the pair hang on nothing but their own ear
+    if pair:    # the two of the pair hang on nothing but their own ear
         failures = bracelet_check.body_failures(assembly) or (
             bracelet_check.clearance_failures(assembly) + bracelet_check.link_failures(assembly))
         if _groups(assembly) > things:
@@ -207,12 +209,45 @@ def loop_length(assembly, sent: trimesh.Trimesh | None = None) -> float | None:
     return float(final_check.BR.ellipse_perimeter(np.sqrt(k / a), np.sqrt(k / c)))
 
 
+def rules_version() -> str:
+    """Of the code and knowledge that decide a sign-off: a sign_off.json written under another one is outdated."""
+    engine = Path(__file__).resolve().parents[1]
+    expert = engine.parent / 'knowledge' / 'expert'
+    files = [f for f in (*engine.rglob('*.py'), *expert.rglob('*.csv'), *expert.rglob('*.yaml'))
+             if not f.name.startswith('test_')]
+    h = hashlib.sha256()
+    for f in sorted(files):
+        h.update(f.relative_to(engine.parent).as_posix().encode() + b'\0' + f.read_bytes() + b'\0')
+    return h.hexdigest()[:12]
+
+
 def size_failures(order: Order, gate) -> list[str]:
     """A hung piece with no ordered size, or one the gate could not measure, is not signed off."""
     if order.kind in ('pendant', 'necklace', 'earrings') and order.length_mm is None:
         return ['size: not measured: the order has no size (Order.length_mm)']
     return [f'size: not measured: {r.reason}' for r in gate.results
             if r.name.endswith('.length') and r.status == 'warn' and r.value is None]
+
+
+# the sizes a dress piece is worn at, mm: a cufflink's face across, a tie bar's length (retail guides, search snippets:
+# taxonomy cufflinks.*, tie_bar.clip; a skinny tie takes 25, a wide one 57)
+DRESS_MM = {'cufflinks': (14.0, 19.0), 'tie_bar': (25.0, 57.0)}
+DRESS_TOL_MM = 0.5
+
+
+def dress_failures(order: Order, sent: trimesh.Trimesh) -> list[str]:
+    """A cufflink's face (+Z out: the wider of X and Y, each casting) or a tie bar's length against the order."""
+    if order.kind not in DRESS_MM:
+        return []
+    low, high = DRESS_MM[order.kind]
+    if order.length_mm is None:
+        return ['size: not measured: the order has no size (Order.length_mm)']
+    if not low <= order.length_mm <= high:
+        return [f'size: {order.length_mm:.0f} mm ordered, a {order.kind} is worn at {low:.0f} to {high:.0f} mm']
+    parts = sent.split(only_watertight=False) if order.kind == 'cufflinks' else [sent]
+    got = [float(np.ptp(p.bounds, 0)[:2].max()) for p in parts]
+    return [f'size: {g:.2f} mm, ordered {order.length_mm:.1f}: {g - order.length_mm:+.2f} mm off'
+            for g in got if abs(g - order.length_mm) > DRESS_TOL_MM]
 
 
 def casting_failures(cast: dict) -> list[str]:
@@ -305,6 +340,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         failing += swivel.problems(metal, findings, order)
     if order.kind == 'pendant':
         failing += check_bail(sent, order.bail)
+    failing += dress_failures(order, sent)
     if order.kind == 'brooch':
         failing += brooch_failures(sent, order.pin, findings, grams, karat)
     holes = holes or {'problems': [], 'notes': ['holes through the outside were not checked against a photo']}
@@ -323,5 +359,6 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
            'files': {k: str(v) for k, v in files.items() if isinstance(v, (str, Path))}}
     rep['machines'] = made_by
     rep['camera'] = seen_by
+    rep['rules'] = rules_version()
     (out_dir / 'sign_off.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
     return rep

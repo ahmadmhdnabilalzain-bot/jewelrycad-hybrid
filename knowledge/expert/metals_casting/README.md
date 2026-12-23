@@ -154,6 +154,9 @@ Expert notes, all sourced in the CSV:
   - Shapeways escape holes: one of 4 mm or two of 2 mm each.
   - Formlabs: shell parts thicker than 3 mm, with a 0.7 wall plus drain holes.
   - Bureaus such as Cooksongold and Sculpteo reject enclosed hollows and interlocked parts.
+  - What the engine does, in this order: open the back (the designer's way, `vs.weight_reduction`: open backs, never a
+    sealed hollow, 7 of 7 files); where that cannot reach, two 2.5 mm vents on a face nobody sees (`resin.cupping.drain`,
+    stricter than `cast.hollow.escape`'s two of 2 mm, and it applies because we print the pattern); else leave it solid.
 - **Finishing allowance:**
   - Stuller production finishing removes **up to 0.2 mm** on average.
   - Prong cleanup takes about 0.1 mm.

@@ -37,7 +37,7 @@ US_SIZE = re.compile(r'\bUS\s*(\d+(?:\.\d+)?)\b', re.IGNORECASE)
 DEFAULT_KARAT = '18'                        # engine_defaults default_metal
 SOFT_KARATS = ('21', '22')
 NEEDED = {'ring': ('shank', 'weight'), 'bracelet': ('weight',), 'necklace': (), 'pendant': (), 'earring': (),
-          'brooch': ()}                     # what a family's brief says it lacks when no row is for this kind
+          'brooch': (), 'cufflinks': (), 'tie_bar': ()}                     # what a family's brief says it lacks when no row is for this kind
 
 
 def _table_size(us: str) -> str | None:

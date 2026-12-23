@@ -14,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parents[1] / 'engine'))
 import proof_score as S  # noqa: E402
+import numpy as np  # noqa: E402
 import proof_score_check as C  # noqa: E402
 import trimesh  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -330,13 +331,18 @@ def test_the_recheck_searches_for_holes_the_photo_does_not_show(tmp):
 
 def test_a_real_delivery(tmp):
     """The whole path on a small ring: build, deliver, check from the files, then the same files tampered with."""
-    from bench import versions
+    from bench import fit_photo, versions
     good = tmp / 'agent'
     good.mkdir()
     (good / 'build.py').write_text(BUILD)
     versions.two_versions(C.bench_exam.load_build(good)(None), good)
     run = tmp / 'run'
-    S.new(run, None, rows_file(tmp, ['ring', 'ring', 'ring']))
+    rows = rows_file(tmp, ['ring', 'ring', 'ring'])
+    piece = C.bench_exam.load_build(good)(None)             # a photo no piece can be cut from fails a sign-off
+    ring = fit_photo.shadow(piece.camera, piece.metal, 600)
+    for i in range(3):
+        Image.fromarray(np.where(ring, 90, 250 - i).astype(np.uint8)).convert('RGB').save(tmp / f'{i}.png')
+    S.new(run, None, rows)
     for code, spoil in (('p01', None), ('p02', 'record'), ('p03', 'stl')):
         folder = tmp / f'd_{code}'
         shutil.copytree(good, folder)

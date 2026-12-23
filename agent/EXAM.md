@@ -20,3 +20,16 @@ founder's yes is awaited.
 What a builder may use: the photo, the order and everything in this repo. Never the designer's own file, its sizes, or a
 finished mesh of the piece. A rough form made from the photo itself (`bench.form`, the twelve of `bench-complex-v1`) is
 clay to be carved, not a finished mesh, and is allowed; what is taken from it must still be measured against the photo.
+
+## The full table, in shards
+
+One shard is a list of piece ids; any session can take one (needs `gh` access to the repository's releases for the
+photos). From the repository root, one `--out` folder per shard:
+
+    uv run --project engine python tools/bench_exam.py --only rg154,sunflower --out jobs/bench_exam/shard1
+
+It prints one line per piece: `id: pass` or `id: FAIL ... | check: <name>: <number>`, with its minutes; the table is in
+`<out>/EXAM_TABLE.md`. Up to three pieces run side by side on 4 cores and 16 GB (peaks of 3.5 to 5 GB a piece in a
+sample of six).
+A `sign_off.json` written under other code or knowledge is named `outdated`; re-sign the piece.
+The ids are the folders of `agent/pieces/` that have a `build.py`. Run the table on the final merged tip only.

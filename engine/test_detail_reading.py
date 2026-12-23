@@ -94,6 +94,8 @@ def test_stub_reader_gets_the_gates_reading(tmp):
     live = Reader(gate)
     steps, given = run(tmp, 'live', SIGNET, spec_key='order', understand_provider=contract.OrderReader(SIGNET, live))
     assert live.asked == 1 and steps['detail_reading']['report']['source'] == 'reader', steps['detail_reading']
+    ran = list(steps)   # SF-10: cut after the mesh is smoothed (test_job.py pins finish before texture), so never polished away
+    assert ran.index('texture') < ran.index('fine_detail'), ran
     assert steps['fine_detail']['status'] == 'ok' and given == [{'reading': gate, 'kind': 'ring',
                                                                  'finger_id': job.target_id_mm(7)}], given
 
