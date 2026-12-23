@@ -604,10 +604,12 @@ def test_the_lighter_version_is_rebuilt_while_the_pictures_are_drawn():
 
 def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
     import hashlib
+    import detail_metrics as D
     from bench import look, versions
     taker = versions.lighter_metal
-    thin = (BUILD % 17.35).replace('8.675, 10.4', '8.675, 9.975')            # 1.3 mm of metal: nothing to take out
-    thin_sizes = SIZES.replace('mm: 1.5,', 'mm: 1.3,').replace('g: 4.8,', 'g: 3.6,')
+    # 1.1 mm of metal: the 0.6 mm wall floor plus the 0.5 mm shallowest cut, so no cut fits and nothing comes out
+    thin = (BUILD % 17.35).replace('8.675, 10.4', '8.675, 9.775')
+    thin_sizes = SIZES.replace('mm: 1.5,', 'mm: 1.1,').replace('g: 4.8,', 'g: 3.0,')
 
     def signed(rep):
         told = json.loads((Path(rep['folder']) / 'handover.json').read_text())
@@ -634,6 +636,18 @@ def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
             (j.bench / 'sizes.yaml').write_text(SIZES)
             rep = j.shop.handover('')
             assert rep['accepted'] and rep['order'] == j.shop.handover.order, rep
+            signed(rep)
+        with tempfile.TemporaryDirectory() as d:        # 1.3 mm: the tool takes a little out, past the whole sign-off
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'reading.yaml').write_text(READING)
+            (j.bench / 'build.py').write_text((BUILD % 17.35).replace('8.675, 10.4', '8.675, 9.975'))
+            (j.bench / 'sizes.yaml').write_text(SIZES.replace('mm: 1.5,', 'mm: 1.3,').replace('g: 4.8,', 'g: 3.6,'))
+            rep = j.shop.handover('')
+            assert rep['accepted'], rep['reasons']
+            assert 5 <= rep['lightweight']['lightening']['saved_pct'] <= 8, rep['lightweight']['lightening']
+            stl = next(f for f in rep['lightweight']['files'].values() if f.endswith('.stl'))
+            assert D.measure(trimesh.load(Path(rep['folder']) / 'lightweight' / Path(stl).name))['turn_surface_deg'] < 3
             signed(rep)
         with tempfile.TemporaryDirectory() as d:                                   # 1.7 mm: the tool lightens it itself
             j, _ = job(d, [])
