@@ -88,6 +88,40 @@ def test_a_gem_in_open_claws_is_held_against_the_cone_of_its_cup():
             assert len(got) == 1 and 'too small for its seat' in got[0], (d, by, got)
 
 
+def _notched(d):
+    """Four thin claws, each notched to the stone's girdle: too little metal at any one radius to make a wall."""
+    notch = m3d.Manifold.cylinder(2, d / 2 + .03, d / 2 + .03, 128, True)    # the library's clearance
+    claws = [m3d.Manifold.cylinder(1, .08 * d, .08 * d, 48, True).translate((.54 * d * np.cos(a), .54 * d * np.sin(a), 0))
+             for a in (np.pi / 4 + np.arange(4) * np.pi / 2)]
+    return m3d.Manifold.batch_boolean(claws, m3d.OpType.Add) - notch, export.Stone('round', (d,), (0, 0, 0), (0, 0, 1), 'prong')
+
+
+def test_a_small_gem_pushed_against_one_claw_is_still_refused():
+    for d in SIZES[1:]:
+        for name, (metal, stone) in (('library', _built(d)['claw']), ('thin', _notched(d))):
+            assert gem_fit.problems(metal, [stone]) == [], (d, name, gem_fit.problems(metal, [stone]))
+            small = _shrunk(stone, .97)
+            for a in [None, *np.arange(8) * np.pi / 4]:
+                at = np.array(small.position, float)
+                if a is not None:
+                    x, y, _ = export._frame(small)
+                    at += .015 * d * (np.cos(a) * np.asarray(x) + np.sin(a) * np.asarray(y))
+                moved = export.Stone('round', small.size_mm, tuple(at), tuple(small.direction), small.setting)
+                assert gem_fit.problems(metal, [moved]), (d, name, a)
+
+
+def test_a_gem_no_seat_can_be_read_for_holds_the_sign_off():
+    d = 1.6                                     # claw tips biting the girdle, nothing under it
+    bite = [m3d.Manifold.cylinder(1, .25, .25, 48, True).translate((.72 * np.cos(a), .72 * np.sin(a), 0))
+            for a in (np.pi / 4 + np.arange(4) * np.pi / 2)]
+    metal = seats.manifold_to_trimesh(m3d.Manifold.batch_boolean(bite, m3d.OpType.Add))
+    stone = export.Stone('round', (d,), (0, 0, 0), (0, 0, 1), 'prong')
+    with tempfile.TemporaryDirectory() as out:
+        report = checklist.sign_off(metal, [stone], checklist.Order('brooch'), out)
+    assert any('not checked against' in line for line in report['failing']), report['failing']
+    assert not report['castable']
+
+
 def test_a_stone_with_no_metal_round_it_is_left_to_the_seating_check():
     far, stone = m3d.Manifold.cube((1, 1, 1)).translate((10, 10, 10)), export.Stone('round', (1.5,), (0, 0, 0))
     assert gem_fit.problems(far, [stone]) == [] and gem_fit.unchecked(far, [stone]) == 1

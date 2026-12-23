@@ -27,10 +27,13 @@ CUP_DEPTHS = tuple(np.arange(.118, .2, .006))   # x size under the girdle's midd
 REACH = .3                               # mm past the girdle that metal is looked for
 AZIMUTHS = 36
 SAME_MM = .006                           # radii within this are one wall
+PUSH = .03                               # x size a gem may be drawn off the middle of its notches
+SURROUND = math.radians(150)             # widest opening between claws that still hold a stone in
 
 
 def _gaps(metal: m3d.Manifold, stones, below: float = 0.0) -> list[np.ndarray]:
-    """Per stone, the radius of the nearest metal in each direction it has any, `below` x its size under the girdle's middle."""
+    """Per stone, the radius of the nearest metal in each of AZIMUTHS directions (inf where none), `below` x its size
+    under the girdle's middle."""
     frames, outer, discs = [], [], []
     for s in stones:
         x, y, n = export._frame(s)
@@ -47,7 +50,7 @@ def _gaps(metal: m3d.Manifold, stones, below: float = 0.0) -> list[np.ndarray]:
                 break
         else:
             groups.append([i])
-    out = [np.empty(0)] * len(stones)
+    out = [np.full(AZIMUTHS, np.inf)] * len(stones)
     for group in groups:
         cut = m3d.Manifold.compose([discs[i] for i in group]) ^ metal
         v = np.asarray(cut.to_mesh().vert_properties).reshape(-1, max(3, cut.num_prop()))[:, :3]
@@ -58,7 +61,7 @@ def _gaps(metal: m3d.Manifold, stones, below: float = 0.0) -> list[np.ndarray]:
             k = ((np.arctan2(local[mine, 1], local[mine, 0]) / (2 * np.pi) % 1) * AZIMUTHS).astype(int) % AZIMUTHS
             near = np.full(AZIMUTHS, np.inf)
             np.minimum.at(near, k, rad[mine])
-            out[i] = near[np.isfinite(near)]
+            out[i] = near
     return out
 
 
@@ -73,7 +76,7 @@ def _cups(metal, stones) -> list[float | None]:
     rim = seats.RULES['cone_rim_ratio'] / 2
     above, was = None, 0.0
     for depth in CUP_DEPTHS:
-        here = _gaps(metal, [stones[i] for i in claws], below=depth)
+        here = [r[np.isfinite(r)] for r in _gaps(metal, [stones[i] for i in claws], below=depth)]
         whole = [float(np.median(r)) if len(r) and (np.abs(r - np.median(r)) < SAME_MM).sum() >= .9 * AZIMUTHS else None
                  for r in here]
         for i, a, b in zip(claws, above or whole, whole):
@@ -84,6 +87,19 @@ def _cups(metal, stones) -> list[float | None]:
                     found[i] = (b + depth * d * slope) / (rim + rise * slope)
         above, was = whole, depth
     return found
+
+
+def _notch(near: np.ndarray, d: float) -> float:
+    """Radius of the widest circle the claws leave free at the girdle, its centre within PUSH x d of the stone's: what
+    the notches were cut for, wherever in them the gem is drawn."""
+    seen = np.isfinite(near)
+    turn = (np.flatnonzero(seen) + .5) * 2 * np.pi / AZIMUTHS
+    if len(turn) < 3 or np.diff(turn, append=turn[0] + 2 * np.pi).max() > SURROUND:   # nothing on one side: no circle
+        return 0.0
+    points = near[seen, None] * np.column_stack([np.cos(turn), np.sin(turn)])
+    shift = np.linspace(-PUSH * d, PUSH * d, 41)
+    centres = np.array([(x, y) for x in shift for y in shift if math.hypot(x, y) <= PUSH * d + 1e-9])
+    return float(np.linalg.norm(points[None] - centres[:, None], axis=2).min(1).max())
 
 
 def _read(metal, stones) -> list[tuple[int, object, float | None, float]]:
@@ -100,15 +116,20 @@ def _read(metal, stones) -> list[tuple[int, object, float | None, float]]:
     drop = SEAT_UNDER_MM * math.tan(math.radians(seats.RULES['cone_half_angle_deg']))
     cones = _cups(metal, [s for _, s in rounds])
     out = []
-    for (k, s), rad, cup in zip(rounds, _gaps(metal, [s for _, s in rounds]), cones):
-        d, gap, most = s.size_mm[0], None, WALL_MM
+    for (k, s), near, cup in zip(rounds, _gaps(metal, [s for _, s in rounds]), cones):
+        d, gap, most, rad = s.size_mm[0], None, WALL_MM, near[np.isfinite(near)]
+        notch = _notch(near, d) - d / 2 if s.setting in ('prong', 'seat') else 0.0
         wall = rad[rad >= d / 2 - SAME_MM]              # a seat wall cannot stand inside the gem it was cut for
         if len(wall) and (np.abs(wall - np.median(wall)) < SAME_MM).sum() >= AZIMUTHS // 3:
             gap = float(np.median(wall)) - d / 2
+        elif notch > WALL_MM:                            # claws too thin to make a wall, or a gem pushed into one
+            gap = notch
         elif cup is not None:                            # no wall: claws over a cup, read on its cone
             gap, most = (cup - d) / 2, CUP_MM / 2
         elif s.setting == 'pave' and len(rad) and (np.abs(rad - np.median(rad)) < SAME_MM).sum() >= .9 * AZIMUTHS:
             gap, most = float(np.median(rad)) - (seats.RULES['cone_rim_ratio'] * d / 2 - drop), CONE_MM
+        if notch > WALL_MM and notch > (gap or 0):
+            gap, most = notch, WALL_MM
         out.append((k, s, gap, most))
     return out
 

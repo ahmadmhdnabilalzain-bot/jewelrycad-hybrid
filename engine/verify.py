@@ -540,7 +540,8 @@ def cad_stone_seats(v: JobView):
     cad.plan.build, and the CAD quality gate (engine/cad/quality.py stone_checks) grades each placed stone against
     the metal: seated (not sunk, not floating), cradled, retained (metal over the girdle), no clashes, and as many
     placed as the design intent holds. This check reads that grading; a quality gate that did not grade the stones
-    is unverifiable, never a pass."""
+    is unverifiable, never a pass.
+    No check here holds a gem against its own seat (bench.gem_fit, the bench sign-off only)."""
     q = v.step('quality')
     rep = (q or {}).get('report')
     if q is None or q.get('status') != 'ok' or not isinstance(rep, dict):
