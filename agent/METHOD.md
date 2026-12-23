@@ -12,7 +12,7 @@ One finished piece in 60 minutes. Look at the clock at each mark and write the m
 |---|---|---|
 | 10 | photo read, the per-element questions answered, brief read, camera saved, every element with its tool | decide hidden sides and open questions yourself, write the decisions, start building |
 | 18 | a coarse build (step 0.07) of every element, and the coarse look at it by one fresh reader (below) | an element without a tool gets its nearest plain form, named in the notes; write no tool now |
-| 30 | what the coarse look named is changed in the construction; only then fine detail and casting fixes | keep the worst two changes, name the rest |
+| 30 | what the coarse look named is changed in the construction and shown to a new fresh reader (the same look, once more); only then fine detail and casting fixes | keep the worst two changes, name the rest |
 | 35 | first sign-off running, and the three readers packed from the same build | no new detail; finish what is in the build |
 | 45 | readings in; only the worst difference and the failing checks fixed; final sign-off running | hand over that build with its differences and failures named |
 
