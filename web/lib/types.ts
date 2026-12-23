@@ -146,13 +146,10 @@ export type Payment = {
 
 /** The stages of the agent's work, in order (ENGINE_CONTRACT.md §4). The names are the engine's, the words ours. */
 export const WORK_STAGES = {
-  reading: "Reading your photo",
-  first_shape: "Making a first shape",
-  building: "Building it in 3D",
-  checks: "Checking it for casting",
-  second_jeweller: "A second jeweller looks at it",
-  lighter_version: "Making the lighter version",
-  pictures: "Taking its pictures",
+  reading: "Checking your photo",
+  building: "Designing your piece",
+  checks: "Checking the piece",
+  pictures: "Drawing your pictures",
 } as const;
 export type WorkStage = keyof typeof WORK_STAGES;
 
