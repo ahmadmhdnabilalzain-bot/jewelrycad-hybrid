@@ -25,7 +25,7 @@ import factory_notes
 import final_check
 import seats
 import weight
-from bench import check_cache, claws, finish, machines, standard, stone_gap, stone_plan, swivel
+from bench import check_cache, claws, finish, machines, nicks, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import detail
@@ -407,6 +407,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
     notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else [])
+    notes += [f"nick: {n['depth_mm']:.3f} mm deep, {n['across_mm']:.2f} mm across, in a plain face at {n['at']}"
+              for n in nicks.find(sent)[:5]]
     if elements:
         notes += standard.sign_off_lines(metal, elements)
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
