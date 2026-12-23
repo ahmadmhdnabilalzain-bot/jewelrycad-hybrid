@@ -25,7 +25,7 @@ import factory_notes
 import final_check
 import seats
 import weight
-from bench import check_cache, claws, facets, finish, machines, standard, stone_gap, stone_plan, swivel
+from bench import check_cache, claws, facets, finish, machines, nicks, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import detail
@@ -356,6 +356,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         meta['notes'] = (factory_notes.standard_casting(karat, order.colour, True) + '. Steps: '
                          + ' > '.join(plan['steps']))
     remarks = (*remarks, *(line for line in detail.unchecked() if line not in remarks))   # not left to the builder
+    if blind := nicks.unjudged(metal):              # an open line until a judge has seen those parts
+        remarks = (*remarks, f'nicks not judged by measuring on: {blind}; and nowhere when wider than 0.6 mm. Look at '
+                             'them on the metal at 1000 px or more before casting')
     if order.seal:
         remarks = (*remarks, *lettered.remarks(words))        # the factory is told the face is mirrored
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
@@ -404,6 +407,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         failing.append(f"holes: not measured: {holes['unchecked']}")
     failing += machines.no_route(made_by)
     failing += facets.unfinished()
+    failing += [f"nick: {n['depth_mm']:.3f} mm deep, {n['across_mm']:.2f} mm across, in a plain face at {n['at']}"
+                for n in nicks.find(sent)[:5]]
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
