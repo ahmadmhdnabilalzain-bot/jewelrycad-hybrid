@@ -21,7 +21,7 @@ For engraved lines, hatching, hand lettering, small flat motifs and bead rows th
 
 ```python
 from bench import detail
-crop = detail.crop(photo, (-4, 4), (-3, 3), cam=cam, chart=Flat(9.8))   # or face=rectify.from_corners(..); Finger(r) on a band
+crop = detail.crop(photo, (-4, 4), (-3, 3), cam=cam, chart=Flat(9.8), metal='flat')   # or face=rectify.from_corners(..); Finger(r)
 crop.ruled(1.0).save('face.png')                       # look: flat, enlarged, in mm
 reading = detail.read_lines(crop)                      # read_shapes(crop): filled marks; dark=False: bright ones
 reading.overlay(crop).save('read.png'); print(reading.report())
@@ -33,6 +33,9 @@ row = detail.read_beads(crop, [(-3, 2), (3, 2)])       # then cad.ornaments.milg
                                                        #   row.diameter, closed=False, pitch=row.pitch)
 ```
 
+- **Say what metal it is**: `metal='flat'` (lines cut in a plain face), `'relief'`, `'pierced'` or `'unclear'` (the
+  default). Only `'flat'` gives strokes ready to cut. On the rest most traces are false: they come back as `check`,
+  `strokes()` and `levels()` refuse, and you name the real cuts off the overlay with `reading.checked('l2', 'l5')`.
 - **A reading is a proposal.** The tracer sees dark, not engraving. Hold `read.png` beside the photo and keep only what
   is a cut. On flat cuts it is exact; beside relief, scales and pierced work most of what it offers is form or shadow.
 - Give `detail.crop(.., field=area)`: (s, v) mm ring or shapely area just inside the form's rim, openings as holes.

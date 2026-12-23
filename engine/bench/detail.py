@@ -1,6 +1,6 @@
 """Fine detail read off the photo: a part of the piece pulled flat and enlarged, its lines and motifs traced in mm.
 
-    crop = detail.crop(photo, s=(-4, 4), v=(-3, 3), cam=cam, chart=Flat(9.8))      # or face=rectify.from_corners(..)
+    crop = detail.crop(photo, s=(-4, 4), v=(-3, 3), cam=cam, chart=Flat(9.8), metal='flat')   # or face=rectify..
     crop.ruled(1.0).save('face.png')                                               # LOOK at it first
     reading = detail.read_lines(crop)                    # engraved lines, letters, hatching; dark=False: bright ridges
     motifs = detail.read_shapes(crop)                    # solid letters and small motifs as outlines
@@ -11,6 +11,10 @@
 
     relief.laid(metal, chart, relief.Motif(strokes=tuple(reading.strokes(0.25))))  # or levels(), or chase.on_clay
     Piece(..., remarks=reading.remarks())                # what goes to the spec sheet as hand engraving
+
+metal: what the photo shows there: 'flat' (lines cut in a plain face), 'relief', 'pierced' or 'unclear' (the default).
+Only on 'flat' are the traces ready to cut. Elsewhere most are form edges and shadow, so they come back as 'check':
+strokes(), levels() and photo_paths() refuse them until you name the real ones: reading.checked('l2', 'l5').
 
 s, v are mm on the chart, as everywhere in the bench. Nothing is invented: a mark thinner than the photo resolves is
 counted and not drawn, and a line under the casting floor goes to the spec sheet, not into the metal. A reading is a
@@ -54,8 +58,12 @@ FIT_MM = 0.015               # how far a simplified line may leave the traced on
 OVERLAP_MM = 0.05            # a milgrain bead over the next (techniques.yaml: pitch = bead, overlap 0.05)
 BEAD_ACROSS_MM = 0.2        # half the band across a row whose light is averaged
 BEAD_MATCH = 0.4             # the profile along a row repeats at least this well (autocorrelation)
-BUILD, HAND, UNRESOLVED, DOUBTFUL = 'build', 'hand', 'unresolved', 'doubtful'
-COLOURS = {BUILD: (0, 200, 60), HAND: (255, 140, 0), UNRESOLVED: (230, 0, 0), DOUBTFUL: (200, 0, 200)}
+BUILD, HAND, UNRESOLVED, DOUBTFUL, CHECK = 'build', 'hand', 'unresolved', 'doubtful', 'check'
+METALS = ('flat', 'relief', 'pierced', 'unclear')
+GOOD_FOR = {'flat': 'flat cut work: the traces are usable; look at the overlay'}
+NOT_FLAT = ('metal: most traces here are form edges or shadow (by eye, 0 right of 41 on a pierced table and 0 of 37 on '
+            'a scroll band). They are to check on the overlay; none is ready to cut')
+COLOURS = {BUILD: (0, 200, 60), HAND: (255, 140, 0), UNRESOLVED: (230, 0, 0), DOUBTFUL: (200, 0, 200), CHECK: (0, 90, 255)}
 
 
 @dataclass(frozen=True)
@@ -69,6 +77,7 @@ class Crop:
     photo_px_per_mm: float
     seen: np.ndarray
     photo_px: np.ndarray
+    metal: str = 'unclear'
 
     def mm(self, px) -> np.ndarray:
         p = np.asarray(px, float)
@@ -82,12 +91,15 @@ class Crop:
         return trace.mm_grid(self.image.copy(), self.s, self.v, self.px_per_mm, grid_mm)
 
 
-def crop(photo, s, v, cam=None, chart=None, face=None, field=None) -> Crop:
+def crop(photo, s, v, cam=None, chart=None, face=None, field=None, metal: str = 'unclear') -> Crop:
     """The part s × v mm of a surface, flattened: by a camera and its chart, or by a `rectify.Face` (four corners clicked
     on a flat face). A photo taken square on: `camera.facing` and `Flat()`.
 
     field: (s, v) mm ring or shapely area that the detail lies in: nothing outside it is read. Draw it just inside the
-    form's own rim and leave the openings out as holes, so that neither is taken for a line."""
+    form's own rim and leave the openings out as holes, so that neither is taken for a line.
+    metal: one of METALS (module docstring)."""
+    if metal not in METALS:
+        raise ValueError(f'metal {metal!r} is one of {METALS}')
     if (face is None) == (cam is None or chart is None):
         raise ValueError('give either cam and chart, or face')
     if s[1] <= s[0] or v[1] <= v[0]:
@@ -116,7 +128,7 @@ def crop(photo, s, v, cam=None, chart=None, face=None, field=None) -> Crop:
     if not inside.any():
         raise ValueError(f'nothing of s {tuple(s)}, v {tuple(v)} is seen in the photo: check the camera, the chart and the field')
     return Crop(Image.fromarray(trace.sampled(image, at, order=3)), tuple(s), tuple(v), float(scale), resolution,
-                inside, at)
+                inside, at, metal)
 
 
 def _resolution(to_photo, s, v, d: float = 1e-3) -> float:
@@ -157,6 +169,29 @@ class Reading:
     photo_px_per_mm: float
     lines: tuple = ()
     shapes: tuple = ()
+    metal: str = 'unclear'
+
+    @property
+    def good_for(self) -> str:
+        return GOOD_FOR.get(self.metal, f'{self.metal} {NOT_FLAT}')
+
+    def checked(self, *names: str) -> Reading:
+        """The marks of a 'check' reading that you have seen to be real cuts on the overlay: they become ready to cut
+        (or hand work, under the casting floor); every other unchecked mark is dropped."""
+        unchecked = {q.name for q in self.lines + self.shapes if q.state == CHECK}
+        if set(names) - unchecked:
+            raise ValueError(f'not marks waiting for a check: {sorted(set(names) - unchecked)}')
+
+        def passed(items, wide):
+            return tuple(replace(q, state=BUILD if wide(q) >= relief.STROKE_MIN - 0.02 else HAND) if q.name in names
+                         else q for q in items if q.name in names or q.state != CHECK)
+        return replace(self, lines=passed(self.lines, lambda q: q.width), shapes=passed(self.shapes, lambda q: q.widest))
+
+    def _refuse_unchecked(self, items) -> None:
+        waiting = [q.name for q in items if q.state == CHECK]
+        if waiting:
+            raise ValueError(f'{len(waiting)} traces are not checked, so nothing is cut from them. {self.good_for}. '
+                             'Lay reading.overlay(crop) beside the photo and name the real cuts: reading.checked(..)')
 
     @property
     def resolved_mm(self) -> float:
@@ -180,11 +215,13 @@ class Reading:
     def strokes(self, depth: float, section: str = 'round', raised: bool = False) -> list:
         """relief.Stroke per line that casts: grooves `depth` deep, or wires that high when raised. The photo gives no
         depth: it is a decision."""
+        self._refuse_unchecked(self.lines)
         return [relief.Stroke(t.name, t.points, t.width, depth if raised else -depth, section)
                 for t in self.lines_to_build]
 
     def levels(self, height: float, ground: float = 0.0) -> list:
         """relief.Level per filled mark that casts, its openings at `ground`."""
+        self._refuse_unchecked(self.shapes)
         out = []
         for q in self.shapes_to_build:
             out.append(relief.Level(q.name, q.outline, height))
@@ -193,6 +230,7 @@ class Reading:
 
     def photo_paths(self) -> list:
         """The read lines in photo pixels, for `chase.on_clay` on a sculpted form."""
+        self._refuse_unchecked(self.lines)
         return [t.photo for t in self.lines_to_build + self.lines_by_hand]
 
     def drop(self, *names: str) -> Reading:
@@ -229,7 +267,7 @@ class Reading:
 
     def report(self) -> str:
         rows = [f'photo {self.photo_px_per_mm:.1f} px/mm here: marks under {self.resolved_mm:.2f} mm are not resolved; '
-                f'the casting floor is {relief.STROKE_MIN} mm']
+                f'the casting floor is {relief.STROKE_MIN} mm', f'good for: {self.good_for}']
         if not self.lines and not self.shapes:
             rows.append('nothing read: check the corners or camera, the field and dark=')
         rows.append('mark   state        confidence   width mm   length mm')
@@ -239,7 +277,7 @@ class Reading:
 
     def overlay(self, crop: Crop) -> Image.Image:
         """The crop with every mark in its state's colour and its name: green built, orange by hand, red not resolved,
-        magenta doubtful."""
+        magenta doubtful, blue to check."""
         out = crop.image.copy()
         d = ImageDraw.Draw(out)
         marks = [(t, [t.points]) for t in self.lines] + [(q, [q.outline, *q.openings]) for q in self.shapes]
@@ -259,7 +297,7 @@ def load(path) -> Reading:
     lines = tuple(Trace(**{**t, 'points': np.array(t['points']), 'photo': np.array(t['photo'])}) for t in d['lines'])
     shapes = tuple(Shape(**{**q, 'outline': np.array(q['outline']),
                             'openings': tuple(np.array(r) for r in q['openings'])}) for q in d['shapes'])
-    return Reading(d['photo_px_per_mm'], lines, shapes)
+    return Reading(d['photo_px_per_mm'], lines, shapes, d.get('metal', 'unclear'))
 
 
 # ---------------------------------------------------------------- reading
@@ -286,11 +324,13 @@ def _confidence(contrast: float, noise: float, wide_px: float, edge: float = SHA
     return float(np.clip(min(over, across, (edge - SOFT) / (SHARP - SOFT)), 0, 1))
 
 
-def _state(width: float, confidence: float, resolved: float) -> str:
+def _state(width: float, confidence: float, resolved: float, metal: str) -> str:
     if width < resolved:
         return UNRESOLVED
     if confidence < SURE:
         return DOUBTFUL
+    if metal != 'flat':
+        return CHECK
     return BUILD if width >= relief.STROKE_MIN - 0.02 else HAND
 
 
@@ -322,9 +362,9 @@ def read_lines(crop: Crop, dark: bool = True) -> Reading:
                           for k in (0, 1)], 1)
         traces.append((points, width, confidence, photo))
     traces.sort(key=lambda t: -np.linalg.norm(np.diff(t[0], axis=0), axis=1).sum())
-    reading = Reading(crop.photo_px_per_mm)
+    reading = Reading(crop.photo_px_per_mm, metal=crop.metal)
     return replace(reading, lines=tuple(
-        Trace(f'l{i}', points, round(width, 3), round(confidence, 2), _state(width, confidence, reading.resolved_mm), photo)
+        Trace(f'l{i}', points, round(width, 3), round(confidence, 2), _state(width, confidence, reading.resolved_mm, crop.metal), photo)
         for i, (points, width, confidence, photo) in enumerate(traces, 1)))
 
 
@@ -430,7 +470,7 @@ def read_shapes(crop: Crop, dark: bool = True) -> Reading:
     from skimage import filters, measure, morphology
     light, inside = _light(crop), _inside(crop)
     noise = _noise(light, inside, crop)
-    reading = Reading(crop.photo_px_per_mm)
+    reading = Reading(crop.photo_px_per_mm, metal=crop.metal)
     light = light - _ground(light, inside, crop, dark, max(CONTRAST, NOISE_TIMES * noise))
     cut = filters.threshold_otsu(light[inside])
     mark = inside & ((light < cut) if dark else (light >= cut))
@@ -461,7 +501,7 @@ def read_shapes(crop: Crop, dark: bool = True) -> Reading:
     return replace(reading, shapes=tuple(
         Shape(f's{i}', np.array(part.exterior.coords), tuple(np.array(r.coords) for r in part.interiors
                                                        if shapely.Polygon(r).area >= SPECK_MM ** 2),
-              round(widest, 3), round(confidence, 2), _state(widest, confidence, reading.resolved_mm))
+              round(widest, 3), round(confidence, 2), _state(widest, confidence, reading.resolved_mm, crop.metal))
         for i, (part, widest, confidence) in enumerate(shapes, 1)))
 
 

@@ -83,7 +83,7 @@ def read_on(chart_name: str, px_per_mm: float = 45, lines=('bar', 'arc', 'hair')
     chart = {'flat': Flat(0), 'finger': Finger(9.0)}[chart_name]
     cam = camera(px_per_mm)
     photo = photograph(drawing(lines), cam, chart)
-    crop = detail.crop(photo, (S[0] + .3, S[1] - .3), (V[0] + .2, V[1] - .2), cam=cam, chart=chart)
+    crop = detail.crop(photo, (S[0] + .3, S[1] - .3), (V[0] + .2, V[1] - .2), cam=cam, chart=chart, metal='flat')
     return crop, detail.read_lines(crop)
 
 
@@ -158,7 +158,7 @@ def test_crossing_hatch_lines_come_back_whole():
     for line in drawn:
         d.line(_px(line), fill=DARK, width=int(.16 * TRUTH_PX))
     cam, chart = camera(), Flat(0)
-    crop = detail.crop(photograph(np.asarray(art, float), cam, chart), (-4.5, 4.5), (-2.5, 2.5), cam=cam, chart=chart)
+    crop = detail.crop(photograph(np.asarray(art, float), cam, chart), (-4.5, 4.5), (-2.5, 2.5), cam=cam, chart=chart, metal='flat')
     reading = detail.read_lines(crop)
     for line in drawn:
         true = LineString(line)
@@ -190,7 +190,7 @@ def test_a_soft_line_on_uneven_metal_is_traced_smooth():
     art = gaussian_filter(art, (25, 25, 0)) + (blotch / blotch.std() * 14)[..., None]
     cam, chart = camera(), Flat(0)
     crop = detail.crop(photograph(np.clip(art, 0, 255), cam, chart, noise=5), (-4.5, 1.5), (-1.5, 1.2), cam=cam,
-                       chart=chart)
+                       chart=chart, metal='flat')
     reading = detail.read_lines(crop)
     true = LineString(line)
     mine = [t for t in reading.lines if np.median([true.distance(Point(p)) for p in t.points]) < width]
@@ -206,7 +206,7 @@ def test_blotches_are_not_offered_for_building():
     blotch = gaussian_filter(rng.normal(0, 1, art.shape[:2]), 30)
     art = np.clip(art + (blotch / blotch.std() * 40)[..., None], 0, 255)    # strong uneven light, no line at all
     cam, chart = camera(), Flat(0)
-    crop = detail.crop(photograph(art, cam, chart), (-4.5, 4.5), (-2.5, 2.5), cam=cam, chart=chart)
+    crop = detail.crop(photograph(art, cam, chart), (-4.5, 4.5), (-2.5, 2.5), cam=cam, chart=chart, metal='flat')
     reading = detail.read_lines(crop)
     built = sum(t.length for t in reading.lines_to_build)
     print(f'  blotches: {len(reading.lines)} traces, {built:.1f} mm offered for building')
@@ -215,7 +215,7 @@ def test_blotches_are_not_offered_for_building():
 
 def test_a_filled_motif_comes_back_as_its_outline():
     cam, chart = camera(), Flat(0)
-    crop = detail.crop(photograph(drawing(ell=True), cam, chart), (0.8, 4.7), (-2.0, 2.8), cam=cam, chart=chart)
+    crop = detail.crop(photograph(drawing(ell=True), cam, chart), (0.8, 4.7), (-2.0, 2.8), cam=cam, chart=chart, metal='flat')
     reading = detail.read_shapes(crop)
     (shape,) = reading.shapes_to_build
     got = Polygon(shape.outline)
@@ -232,7 +232,7 @@ def test_a_letter_with_an_opening_keeps_it():
     d.polygon(_px(shapely.get_coordinates(Point(0, 0).buffer(1.4).exterior)), fill=DARK)
     d.polygon(_px(shapely.get_coordinates(Point(0, 0).buffer(.7).exterior)), fill=GOLD)
     cam, chart = camera(), Flat(0)
-    crop = detail.crop(photograph(np.asarray(art, float), cam, chart), (-2, 2), (-2, 2), cam=cam, chart=chart)
+    crop = detail.crop(photograph(np.asarray(art, float), cam, chart), (-2, 2), (-2, 2), cam=cam, chart=chart, metal='flat')
     reading = detail.read_shapes(crop)
     (shape,) = reading.shapes_to_build
     assert len(shape.openings) == 1 and abs(Polygon(shape.openings[0]).area - np.pi * .49) < .1
@@ -246,7 +246,7 @@ def test_blotches_give_no_shape_to_build():
     blotch = gaussian_filter(rng.normal(0, 1, art.shape[:2]), 60)
     art = np.clip(art + (blotch / blotch.std() * 40)[..., None], 0, 255)
     cam, chart = camera(), Flat(0)
-    crop = detail.crop(photograph(art, cam, chart), (-4.5, 4.5), (-2.5, 2.5), cam=cam, chart=chart)
+    crop = detail.crop(photograph(art, cam, chart), (-4.5, 4.5), (-2.5, 2.5), cam=cam, chart=chart, metal='flat')
     built = detail.read_shapes(crop).shapes_to_build
     print(f'  blotches: {len(built)} shapes offered for building')
     assert not built
@@ -271,7 +271,7 @@ def face_crop(what=DRAWN, ink: int = 40, light: float = 25, field=FIELD) -> deta
             d.polygon([((x - FS[0]) * 100, (FV[1] - y) * 100) for x, y in ring.coords], fill=fill)
     grey = np.clip(np.asarray(im, float) + np.linspace(-light, light, w)[None, :], 0, 255).astype(np.uint8)
     flat = rectify.from_corners([(0, 0), (w - 1, 0), (w - 1, h - 1), (0, h - 1)], FS, FV)
-    return detail.crop(Image.fromarray(grey).convert('RGB'), FS, FV, face=flat, field=field)
+    return detail.crop(Image.fromarray(grey).convert('RGB'), FS, FV, face=flat, field=field, metal='flat')
 
 
 def cut_of(reading, depth: float = 0.3):
@@ -335,7 +335,7 @@ def test_a_shadow_with_one_soft_side_is_not_offered_for_building():
     fall = np.clip(1 - (-0.5 - v) / 0.5, 0, 1) * (v <= -0.5) * ((s > -4) & (s < 4))     # a step, then fading away
     art = art + fall[..., None] * (np.array(DARK, float) - GOLD)
     cam, chart = camera(), Flat(0)
-    crop = detail.crop(photograph(art, cam, chart), (-4.5, 4.5), (-2.0, 2.5), cam=cam, chart=chart)
+    crop = detail.crop(photograph(art, cam, chart), (-4.5, 4.5), (-2.0, 2.5), cam=cam, chart=chart, metal='flat')
     reading = detail.read_lines(crop)
     built = [t for t in reading.lines_to_build if np.median(t.points[:, 1]) < 0]
     assert not built, [(t.name, t.width, t.confidence) for t in built]
@@ -350,13 +350,33 @@ def test_a_milgrain_row_gives_pitch_and_count():
     print(f'  row: pitch {row.pitch:.3f} mm (true {ROW_PITCH}), {row.count} beads, confidence {row.confidence:.2f}')
     assert abs(row.pitch - ROW_PITCH) < .02 and row.count == 6 and row.confidence > .5
     bare = detail.crop(photograph(drawing(), cam, chart), (ROW[0] - .5, ROW[1] + .5), (ROW_V - .6, ROW_V + .6), cam=cam,
-                       chart=chart)
+                       chart=chart, metal='flat')
     try:
         detail.read_beads(bare, [(ROW[0], ROW_V), (ROW[1], ROW_V)])
     except ValueError as e:
         assert 'no row of beads' in str(e)
     else:
         raise AssertionError('beads were read off bare gold')
+
+
+def test_off_a_flat_face_nothing_is_cut_until_the_traces_are_checked():
+    cam, chart = camera(), Flat(0)
+    photo = photograph(drawing(('bar', 'arc'), ell=True), cam, chart)
+    for metal in ('relief', 'pierced', 'unclear'):
+        crop = detail.crop(photo, (S[0] + .3, S[1] - .3), (V[0] + .2, V[1] - .2), cam=cam, chart=chart, metal=metal)
+        lines, shapes = detail.read_lines(crop), detail.read_shapes(crop)
+        assert not lines.lines_to_build and not lines.lines_by_hand and not shapes.shapes_to_build and not lines.remarks()
+        assert 'to check' in lines.good_for and lines.good_for in lines.report()
+        for cut in (lambda: lines.strokes(0.25), lines.photo_paths, lambda: shapes.levels(0.3)):
+            try:
+                cut()
+            except ValueError as e:
+                assert 'not checked' in str(e) and 'checked(..)' in str(e), e
+            else:
+                raise AssertionError(f'{metal}: cut from an unchecked trace')
+    true = LineString(LINES['bar'][0])
+    bar = [t.name for t in lines.lines if t.state == 'check' and np.median([true.distance(Point(p)) for p in t.points]) < .4]
+    assert bar and [s.name for s in lines.checked(*bar).strokes(0.25)] == bar
 
 
 def test_a_reading_is_saved_and_loaded_for_build_py():
