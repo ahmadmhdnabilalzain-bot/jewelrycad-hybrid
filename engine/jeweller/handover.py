@@ -207,7 +207,8 @@ class Handover:
         if wrong:
             return no(*wrong)
         try:
-            self._unproven = likeness.camera_open(self.photo, piece) + likeness.unproven_angles(self.photo, piece)
+            self._unproven = [*likeness.measured_with(self.photo, piece), *likeness.camera_open(self.photo, piece),
+                              *likeness.unproven_angles(self.photo, piece)]
         except ValueError as e:                              # no cut-out to hold the camera against
             return no(str(e))
         piece = replace(piece, remarks=(*piece.remarks, *self._unproven))

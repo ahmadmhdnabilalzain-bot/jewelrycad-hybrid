@@ -3,7 +3,9 @@ the factory page, for a ring with a stone, in both weights. Only the model and t
 
     PYTHONPATH=engine python engine/test_jeweller_handover.py
 """
+import hashlib
 import json
+import re
 import tempfile
 from dataclasses import replace
 from pathlib import Path
@@ -124,6 +126,7 @@ def test_an_angle_the_outline_cannot_judge_is_said_unless_inner_marks_hold_it():
         assert len(said) == 1, said                                            # the finger's axis: a band turns unseen
         assert said[0].startswith("OPEN: angle about the piece's y axis not proven: a turn of 5 degrees"), said
         assert 'could be off by' in said[0] and 'second known length' in said[0], said
+        assert re.search(r'a turn of 12 degrees would move such a length by \d+\.\d mm', said[0]), said
         v = piece.metal.vertices
         places = np.array([v[np.argmax(v @ way)] for way in np.array([(1, 0, 1), (-1, 0, 1), (0, 0, 1), (1, 0, -1)])])
         rows = [(*map(float, p), *map(float, px)) for p, px in zip(places, cam.project(places)[0])]
@@ -143,7 +146,11 @@ def test_a_camera_two_degrees_off_is_left_open_whatever_score_the_build_claims()
         exec(BUILD, build)  # noqa: S102 - this file's own text
         piece = build['build'](loop.new_job(d / 'job', photo_on_a_cloth(d), at.RING) / 'photo.png')
         photo = d / 'job' / 'photo.png'
-        assert likeness.camera_open(photo, piece) == [], likeness.camera_open(photo, piece)
+        said = likeness.camera_open(photo, piece)
+        assert said == ['camera fits; does not prove the size of single parts'], said
+        told = likeness.measured_with(photo, piece)                           # so that a judge can redo the view
+        assert told[0] == f'photo as measured, sha256 {hashlib.sha256(photo.read_bytes()).hexdigest()}', told
+        assert json.loads(told[1].removeprefix('camera as measured: '))['focal'] == piece.camera.focal, told
         off = camera.facing((1200, 1200), .022, (600, 600), (2, 50))          # the shape check lets this one by
         said = likeness.camera_open(photo, replace(piece, camera=replace(off, overlap=.97)))
         assert len(said) == 1 and said[0].startswith('OPEN: camera not proven'), said
@@ -152,6 +159,9 @@ def test_a_camera_two_degrees_off_is_left_open_whatever_score_the_build_claims()
         lump.apply_translation(piece.metal.bounds.mean(0) + (0, 0, np.ptp(piece.metal.bounds, 0)[2] / 2 + 1))
         said = likeness.camera_open(photo, replace(piece, metal=trimesh.util.concatenate([piece.metal, lump])))
         assert len(said) == 1 and said[0].startswith('OPEN: the build differs from the photo'), said   # no turn does
+        x, y = np.subtract(*piece.camera.project(np.array([lump.centroid, piece.metal.bounds.mean(0)]))[0])
+        side = ('left' if x < 0 else 'right') if abs(x) > abs(y) else ('top' if y < 0 else 'bottom')   # where the lump is
+        assert re.search(rf'most at the {side} of the photo, up to \d+\.\d mm', said[0]), said
 
 
 def test_a_ring_with_a_stone_is_handed_over_in_two_weights():
@@ -169,6 +179,7 @@ def test_a_ring_with_a_stone_is_handed_over_in_two_weights():
         for version in ('standard', 'lightweight'):
             told = json.loads((folder / version / 'sign_off.json').read_text())['remarks']
             assert any("angle about the piece's y axis not proven" in line for line in told), (version, told)
+            assert any(line.startswith('photo as measured, sha256 ') for line in told), (version, told)
         page = (folder / 'FACTORY.md').read_text()
         assert '## Stones' in page and '| 1 | ' in page and '| lightweight | **' in page, page
         for version in ('standard', 'lightweight'):

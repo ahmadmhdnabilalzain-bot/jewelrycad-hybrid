@@ -5,7 +5,10 @@ The floors against the photo were set on the 13 finished public pieces whose she
 (photo panel against build panel, TOLERANCE as below): the least covered 0.864 (N5's two chain strands hang apart) and the
 least inside 0.920. rg230 itself covers 1.000; a bare band on rg230's camera covers 0.771.
 """
+import hashlib
+import json
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import trimesh
@@ -28,6 +31,7 @@ PLACE_MM = .5                       # a marked place lies on the model
 TURN_DEG = 5.0
 TURN_NOISE = .06                    # a flat pendant's 5 degree lean moves .050 even on ideal pictures: too little to trust
 OPEN_ERROR = .02                    # a length that decides something is not proven beyond this
+HIDDEN_DEG = 12.0                   # a flat piece leaning this far to the lens still passes the outline
 GAP_OPEN = .013                     # outline_gap of true cameras on 5 real photos: .0053 to .0117 (rg230 highest)
 REFIT_CLOSES = .6                   # a re-fit that brings the gap under this share of itself found a camera fault,
 REFIT_SIZE = .03                    # unless it rescaled more than this: a 9 % shrink once hid a lump (2 degrees: .7 %)
@@ -93,6 +97,28 @@ def _refitted(a: np.ndarray, cam, mesh, width: int = 400) -> tuple[float, float,
     return gap(np.zeros(6)), float(got.fun), float(abs(np.expm1(got.x[3])))
 
 
+def measured_with(photo, piece: Piece) -> list[str]:
+    """What the hand-over looked through, for whoever checks it: the photo's hash (a cropped or cleaned copy is another
+    photo) and the camera."""
+    cam = {k: v for k, v in as_photographed(piece.shown()).camera.to_dict().items()
+           if k in ('rot', 'dist', 'focal', 'cx', 'cy', 'width', 'height')}
+    cam['rot'] = np.round(cam['rot'], 5).tolist()
+    return [f'photo as measured, sha256 {hashlib.sha256(Path(photo).read_bytes()).hexdigest()}',
+            f'camera as measured: {json.dumps(cam)}']
+
+
+def _where(a: np.ndarray, b: np.ndarray, px_per_mm: float) -> str:
+    """The side of the photo where the two outlines lie furthest apart, and how far there."""
+    ea, eb = a & ~ndimage.binary_erosion(a), b & ~ndimage.binary_erosion(b)
+    at = np.vstack([np.argwhere(ea), np.argwhere(eb)])
+    off = np.r_[ndimage.distance_transform_edt(~eb)[ea], ndimage.distance_transform_edt(~ea)[eb]]
+    rows, cols = np.nonzero(a)
+    y, x = (at - [(rows.min() + rows.max()) / 2, (cols.min() + cols.max()) / 2]).T
+    side = np.where(np.abs(y) >= np.abs(x), np.where(y < 0, 'top', 'bottom'), np.where(x < 0, 'left', 'right'))
+    worst = max(np.unique(side), key=lambda s: off[side == s].mean())
+    return f'most at the {worst} of the photo, up to {np.percentile(off[side == worst], 95) / px_per_mm:.1f} mm'
+
+
 def camera_open(photo, piece: Piece, width: int = 900) -> list[str]:
     """The open line for a camera that was not solved from marks (camera_unproven measures those): the hand-over's own
     measure of the final build against the customer's photo. No score that the build recorded counts."""
@@ -104,7 +130,7 @@ def camera_open(photo, piece: Piece, width: int = 900) -> list[str]:
     a = np.asarray(Image.fromarray(photo_mask(photo)).resize(b.shape[::-1])) > 0
     gap = outline_gap(a, b)
     if gap <= GAP_OPEN:
-        return []
+        return ['camera fits; does not prove the size of single parts']
     cam, k = p.camera, width / p.camera.width
     small = replace(cam, focal=cam.focal * k, cx=cam.cx * k, cy=cam.cy * k, width=width, height=b.shape[0])
     before, after, resized = _refitted(a, small, mesh)
@@ -112,7 +138,8 @@ def camera_open(photo, piece: Piece, width: int = 900) -> list[str]:
     if after <= max(GAP_OPEN, REFIT_CLOSES * before) and resized <= REFIT_SIZE:
         line = f'OPEN: camera not proven: {reads}, and a small turn of the camera closes it: the camera is off'
     else:
-        line = f'OPEN: the build differs from the photo: {reads}, and no small turn of the camera closes it'
+        line = (f'OPEN: the build differs from the photo: {reads}, {_where(a, b, small.px_per_mm)}, and no small turn of '
+                'the camera closes it')
     return [line]
 
 
@@ -158,8 +185,11 @@ def unproven_angles(photo, piece: Piece, width: int = 900) -> list[str]:
         shown = np.linalg.norm(cam.rot[:2], axis=0)
         error = max(np.abs(np.linalg.norm(c.rot[:2], axis=0) / np.maximum(shown, 1e-9) - 1)[shown > .35].max()
                     for c in wrong)
+        hidden = max(np.abs(np.linalg.norm((cam.rot @ Rotation.from_rotvec(np.radians(d) * axis).as_matrix())[:2], axis=0)
+                            - shown)[shown > .35].max() for d in (HIDDEN_DEG, -HIDDEN_DEG)) * np.ptp(mesh.bounds, 0).max()
         line = (f"angle about the piece's {name} axis not proven: a turn of {TURN_DEG:.0f} degrees is not visible in the "
-                f'outline; a length read off this photo could be off by {error:.1%}')
+                f'outline; a length read off this photo could be off by {error:.1%}, and a turn of {HIDDEN_DEG:.0f} degrees '
+                f'would move such a length by {hidden:.1f} mm; a second photo from another angle settles it')
         if error > OPEN_ERROR:
             line = (f'OPEN: {line}, so no stone size, band width, finger size or height read off it is proven: ask the '
                     'customer or use a second known length')
