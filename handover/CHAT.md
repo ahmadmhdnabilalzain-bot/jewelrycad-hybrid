@@ -262,3 +262,25 @@ Work goes on in [#548](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hyb
 > i can paste keys only
 
 A cloud environment `jewelrycad-hybrid` that may reach Tripo and Runpod was approved and made; the keys go into its network secrets, never into the chat (ledger #91). Nothing was spent.
+
+Both keys were saved and work (balances read only, nothing spent).
+
+> why to use tripo prior applying fixes?
+
+Answer: it is not used before the fixes.
+
+> the agent who designs should use opus 5.6
+
+Done: `engine/jeweller/model.py` (ledger #92).
+
+> and what about blender, is it installed on a machine on runpod? i think i have already a run pod machine with 60 gb with blender installed permentantly there
+
+Answer: no machine exists; there is a 60 GB disk and an on-demand service, both MubinFlow's. Their content was not opened.
+
+> give the jewelry agent its own. create one for him
+
+Price given, waiting for the yes (ledger #93).
+
+> and i need all blender skills installed permemntalty in code so that the agent use them
+
+A session builds them (ledger #94).
