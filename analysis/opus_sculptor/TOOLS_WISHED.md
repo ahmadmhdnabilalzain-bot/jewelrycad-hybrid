@@ -14,9 +14,11 @@
 5. **Which lock makes the thin place.** The machine table gives a place in mm. Wished:
    `machines.table(...)['wall']['lock']`, or `clay.thin(form, under=.8)` before the hollow.
 6. **An eye.** Wished: `clay.eye(form, cam, ball_px, upper_px, lower_px)`: a sunk ball, the upper lid over both corners.
-7. **A run of alike locks** (fan, mane). Wished: `clay.fan(centre, way, from_deg, to_deg, n, long, wide)`, which sets the widths from
+7. **Punching on one form only.** Wished: `clay.punch(form, only=crown, apart, wide, deep, margin)`; `whole.punched` finds the
+   crown's own skin by comparing two fields.
+8. **A run of alike locks** (mane, petals). Wished: `clay.fan(centre, way, from_deg, to_deg, n, long, wide)`, which sets the widths from
    the spacing, so that the valleys stay open.
-8. **A place on the form's own axis from a pixel.** Wished: `share_at(cam, px)`; the crown and fan were set by trial.
+9. **A place on the form's own axis from a pixel.** Wished: `share_at(cam, px)`; the crown and fan were set by trial.
 
 `clay.lock()` (branch claude/master-b-sculpting-surface) or `lock.py`: keep `lock.py`'s section as the one tool, because only it has
 two different flanks and an edge that turns back under itself, and take from `clay.lock()` its place in the engine and its tests.

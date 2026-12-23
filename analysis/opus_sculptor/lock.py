@@ -41,6 +41,7 @@ class Lock:
     root: float = .5          # mm of blend at the root
     grow: float = .3          # share of the length over which the root's blend runs out into the crisp one
     hollow: float = .5        # 0: the back flank is full; 1: a deep hollow
+    ridge: float = 0          # 0: a round crest; 1: both flanks run straight up to a narrow one
     under: float = .22        # share of `lead` that the edge turns back under itself
     strands: tuple = ()       # (place on the back flank 0..1, depth as a share of high)
     crisp: float = CRISP
@@ -55,12 +56,14 @@ def _template(k: Lock) -> tuple[np.ndarray, np.ndarray]:
     full = np.sqrt(np.clip(1 - x ** 2, 0, 1))
     s = 1 + x
     hollow = s * s * (3 - 2 * s) ** 1.0
+    hollow = (1 - k.ridge) * hollow + k.ridge * s ** 1.6
     up = (1 - k.hollow) * full + k.hollow * hollow
     for at, deep in k.strands:
         up = up - deep * np.exp(-((x + at) / .075) ** 2) * np.minimum(1, 4 * s)
     a = np.linspace(0, np.pi / 2, 16)[1:]
     knee = .38                                                                  # the widest place of the lead, share of the height
-    lx, ly = np.sin(a), knee + (1 - knee) * np.cos(a)
+    lx = np.sin(a)
+    ly = knee + (1 - knee) * ((1 - k.ridge) * np.cos(a) + k.ridge * (1 - lx))
     b = np.linspace(0, 1, 7)[1:]
     tx, ty = 1 - k.under * b ** 1.5, knee * (1 - b)
     return np.r_[x, lx, tx], np.r_[up, ly, ty]

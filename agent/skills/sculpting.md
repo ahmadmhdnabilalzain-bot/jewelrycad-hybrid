@@ -91,7 +91,8 @@ Tried on one region in three ways (`analysis/opus_sculptor/`): even bars read as
 3. **Each lock is its crest line**, 5 to 10 pixels from root to tip, where the highlight runs. The last two or three points turn
    the tip. Give at every point: `back` (mm to the edge that dives under), `lead` (to the edge that lies over), `high`.
 4. **Widths swell and taper**: largest at 1/4 to 1/2 of the length, a quarter of that at the tip. Neighbours' `back` + `lead`
-   exceed the distance of their crests by 10 to 20 %; by 50 % the valley is gone (the fan's petals).
+   exceed the distance of their crests by 10 to 20 %; by 50 % the valley is gone. Less than the distance: a deep dark
+   valley. Vary it from fold to fold as the photo does; `ridge=.55` gives a fold a narrow crest, 0 a round one (lobes).
 5. **What the photo loses round the edge** (`run_on=True`) runs on over the skin to the mirror plane.
 6. **Eye**: a ball (half 1.5, high 1.0), a lower lid (high 1.0), then the upper lid higher (1.4) with a long outer slope
    (`back` 1.15) and its `lead` (0.65) over the ball; both lids sink to 0.5 at the corners, and the upper passes both. Even lids are rings.
@@ -108,7 +109,10 @@ Tried on one region in three ways (`analysis/opus_sculptor/`): even bars read as
 | Tip narrows and sinks over | 0.8 to 2.4 mm |
 | Last evening of the field | 1 cell |
 
-Did not work: random dimples to matt the crown (reads as corrosion; leave matting to the bench), a bead that stands as high
+10. **Tool marks last, on the joined and evened field**: matting is even punching (`whole.punched`: 0.33 mm apart, 0.30 wide,
+    0.03 deep, 0.45 mm clear of what lies over it), a rosette's strokes are short grooves (`whole.rays`: 0.36 wide, 0.13 deep).
+
+Did not work: random noise to matt the crown (reads as corrosion), dimples right up to the rim (they bite it), a bead that stands as high
 as it is wide (reads as a pin), cutting the bars of an old build.
 
 ## When the judges say "not the same piece": rebuild what reads first
