@@ -272,7 +272,7 @@
 "engine/test_seat_detect.py": 1588,
 "engine/test_units.py": 6,
 "engine/test_wires_example.py": 101,
-"tools/test_launch_gate_c.py": 5400,
+"tools/test_launch_gate_c.py": 208,
 "tools/test_proof_jobs.py": 143,
 "tools/test_proof_score.py": 449,
 "tools/test_round_trip.py": 671
