@@ -85,10 +85,15 @@ def _size_gap(page: Page, reading: Reading) -> None:
 
 def _kind(page: Page, reading: Reading, book: dict) -> None:
     page.head(f'## This kind: {reading.said}', 'kind')
+    if reading.kind == OUTSIDE:
+        page.add('This kind is not in the vocabulary: no family rules apply. Measure nothing from the photo alone: ask the '
+                 'customer the size of what it goes on or into and how it is held; without the answer it is built on a '
+                 'stated assumption and is not signed off as finished.')
     if reading.kind in vocabulary.kinds():
         _term(page, vocabulary.kinds()[reading.kind])
     else:
-        page.gaps.append(f'kind {reading.said!r}: the vocabulary has no id for this piece, only its family')
+        family = '' if reading.kind == OUTSIDE else ', only its family'
+        page.gaps.append(f'kind {reading.said!r}: the vocabulary has no id for this piece{family}')
     entries = [body for key, body in book['kinds'].items() if covers(key, reading.kind)]
     if not entries:
         page.gaps.append(f'kind {reading.kind!r}: no standards (sizes, weight, how it is worn) for this family')
