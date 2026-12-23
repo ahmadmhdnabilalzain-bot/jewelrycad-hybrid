@@ -158,6 +158,21 @@ def test_one_or_two_lone_stones_are_found_and_sized():
         assert np.abs(found.seen_px / across - 1).max() < .05, f'{found.seen_px.round()} for {across}'
 
 
+def test_a_lone_stone_in_a_white_rim_gets_no_single_size():
+    """A white bezel reads as more of the stone, so a size read by colour is a ceiling and is never handed over alone."""
+    img, x, y = _lone([(200, 200)], 90)
+    out = np.hypot(x - 200, y - 200)
+    img[(out >= 45) & (out < 56)] = (225 - 3 * (out - 45))[(out >= 45) & (out < 56)][:, None]
+    found = S.find_stones(_photo(img), OUTLINE)
+    assert len(found.pixels) == 1 and 'rim not certain' in found.why, found.why
+    _refuses('rim not certain', lambda: found.seen_mm(CAM, np.zeros((1, 3))))
+
+
+def test_stones_on_white_metal_say_the_rim_is_not_certain():
+    found = S.find_stones(field(WHITE)[0], OUTLINE)
+    assert len(found.pixels) and 'rim not certain' in found.why, found.why
+
+
 def test_a_smooth_bright_oval_on_gold_is_no_stone():
     x, y = _grid()
     img = np.empty((*x.shape, 3))

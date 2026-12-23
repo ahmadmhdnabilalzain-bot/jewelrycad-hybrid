@@ -83,6 +83,7 @@ class Found:
     confidence: np.ndarray
     why: str
     upto_px: np.ndarray | None = None          # set by find_stones; None on a Found put together by a caller
+    ceiling_only: bool = False                 # each size may be far over the stone's: seen_mm gives no number
 
     def seen_mm(self, cam: Camera, at: np.ndarray) -> np.ndarray:
         """The diameters in mm. at: the same stones on the clay, from clay.pick."""
@@ -90,7 +91,11 @@ class Found:
             raise ValueError(f'stones_on_photo.seen_mm: 0 stones, {self.why}')
         if len(at) != len(self.pixels):
             raise ValueError(f'stones_on_photo.seen_mm: {len(at)} places for {len(self.pixels)} stones')
-        return self.seen_px * (cam.dist - cam.project(at)[1]) / cam.focal
+        mm = (cam.dist - cam.project(at)[1]) / cam.focal
+        if self.ceiling_only:
+            raise ValueError(f'stones_on_photo.seen_mm: rim not certain, so no single size: at most '
+                             f'{np.round(self.upto_px * mm, 2).tolist()} mm. Take the size from the order')
+        return self.seen_px * mm
 
 
 # ---------------------------------------------------------------- what is looked at
@@ -462,8 +467,8 @@ def _alone(view: _View, patches: list[_Patch]) -> Found:
     size = np.array([min(p.across, p.moments) for p in patches])
     upto = np.array([p.across for p in patches])
     return Found(np.array([p.at for p in patches]) + view.corner, size, np.full(len(patches), .8),
-                 f'{len(patches)} stones alone, seen by their colour; a white metal rim round one is read as part of it'
-                 + _range(size, upto), upto)
+                 f'{len(patches)} stones alone, seen by their colour; rim not certain: a white metal rim is read as part of '
+                 'the stone, so each size is at most what is read' + _range(size, upto), upto, ceiling_only=True)
 
 
 def _range(seen: np.ndarray, upto: np.ndarray) -> str:
@@ -537,7 +542,8 @@ def _with_lone(view: _View, found: Found) -> Found:
         return found
     seen, upto = np.r_[found.seen_px[keep], seen], np.r_[found.upto_px[keep], upto]
     return Found(np.vstack([found.pixels[keep], at]), seen, np.r_[found.confidence[keep], sure],
-                 f'{len(seen)} stones, {len(at)} of them added from patches of their colour' + _range(seen, upto), upto)
+                 f'{len(seen)} stones, {len(at)} of them added from patches of their colour (rim not certain for those)'
+                 + _range(seen, upto), upto)
 
 
 def _nothing(why: str) -> Found:
@@ -586,7 +592,8 @@ def _field(view: _View) -> Found:
     at = laid[:, :2] + view.corner
     disc = 2 * laid[:, 2]
     upto = _shown(view, at, disc)
-    return Found(at, disc, sure, f'{len(laid)} stones of about {seen:.0f} px, clearness {clear:.0f}' + _range(disc, upto),
+    rim = '; rim not certain: white metal beside a stone can read as part of it' if view.gold is None else ''
+    return Found(at, disc, sure, f'{len(laid)} stones of about {seen:.0f} px, clearness {clear:.0f}' + _range(disc, upto) + rim,
                  upto)
 
 

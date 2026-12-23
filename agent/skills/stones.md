@@ -265,7 +265,9 @@ The three photos above were not rerun after the lone-stone path was added. On pu
 The second row is the one to expect on a new photo: whole fields are sometimes refused (a halo, a tilted flower).
 
 - **One or two lone stones are found on yellow and rose gold only**, by their colour. Not on white metal, and a square
-  stone in pale prongs can be missed. A white metal rim round a stone is read as part of it (one bezel 49% large).
+  stone in pale prongs can be missed. A white metal rim round a stone is read as part of it (one bezel 49% large). So a size read by
+  colour says "rim not certain" and `seen_mm` gives no number for a lone stone, only the most it can be. White-metal
+  fields say "rim not certain" too.
 - **A lone large stone on white metal is never read as one stone.** Its facets are refused when they match poorly
   (median confidence under 0.85, a bar set on two photos); a few small ones can still come through. Count the circles
   on `over_photo` against the stones you see.
