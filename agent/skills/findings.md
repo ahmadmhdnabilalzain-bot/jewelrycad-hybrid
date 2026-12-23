@@ -19,6 +19,7 @@ never build a number from it. Bought parts are never in the STL (`sizing_finding
 - **Check:** the back turns in line with the stem to pass a buttonhole (no wider than the stem in that pose), then turns
   across; the face clears the cloth. Make two, mirrored if the face has a direction. **Wrong:** a fixed T that cannot
   pass, a stem that bends, one cufflink not mirrored. **No tool** builds the swivel: say it, give the bought size.
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.
 
 ## Tie bar (tie clip, tie slide)
 - A face bar with a clip or slide behind it gripping tie and shirt placket. Length: `design_craft.yaml#tie_bar_construction`
@@ -42,6 +43,7 @@ never build a number from it. Bought parts are never in the STL (`sizing_finding
 - **Build:** `bench.pin_catch.closure(host)` casts two pads for one stem, `failures` checks it swings
   ([pendants](pendants.md)). **No tool** places two stems: cast two pads pairs by calling it twice with `at`, and check
   clearance yourself. **Wrong:** pin at mid height or lower, catch opening up, no room to swing, stem through the front.
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.
 
 ## Collar (rigid necklace, torque, neck ring)
 - It does not drape: it must be the **shape of the neck**, an oval wider than deep, the front dipping to the collarbone and
@@ -51,6 +53,7 @@ never build a number from it. Bought parts are never in the STL (`sizing_finding
 - **Build:** the outline as a path, the section round or flat (`cad/necklaces.py`, `straps`), a hinge at one side and clasp at
   the back (`joints.hinge`, `joints.box_clasp`) or an open torque whose ends pass the neck. **Wrong:** ends that
   scratch, a gap too small to get on, a flat circle, no hinge and no flex.
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.
 
 ## Ear wires, lever back, omega back, studs
 - **French hook / fish hook** (bought): about 20 tall, wire 0.76 (20 to 22 ga, `earring_findings.csv` hook_gauge);

@@ -13,6 +13,7 @@ Lines marked (judgement) have no source.
   fingers wrap the other hand. Count the fingers the photo shows ([human figure](human_figure.md), Hands). A gimmel
   comes apart into two or three hoops: ask whether it must (judgement).
 - **Wrong:** mitten lumps; two hands of the same side pointing the same way; fingers as separate free wires.
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.
 
 ## Buckle ring (garter, belt)
 - **See:** the hoop is a strap with a buckle, a tongue through it and the strap end hanging or looped.
@@ -22,6 +23,7 @@ Lines marked (judgement) have no source.
 - **Build:** the strap as one band, its end passing through the frame and lying over itself one step higher; frame,
   tongue and keeper as separate forms, each joined by metal under it; holes in the strap as shallow cups.
 - **Wrong:** a buckle stuck on a plain band with no strap end; layers in one plane.
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.
 
 ## Fibula (safety-pin brooch, penannular)
 - **See:** an arched bow with a pin and a catch beneath, or an open ring with a pin that swings across it.
@@ -31,6 +33,7 @@ Lines marked (judgement) have no source.
   [North Africa](styles_eastern.md).
 - **Build:** the bow hollow, the pin sheath a real slot, the pin a separate part; a cast pin has no spring, so give it a
   hinge or ask for a drawn pin ([findings](findings.md)). **Wrong:** pin fused to the bow; a solid heavy bow.
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.
 
 ## Disc brooch (cast disc, rosette, medallion brooch)
 - **See:** a flat or low-domed round plate: concentric rings, radial cells, a central boss.
@@ -41,6 +44,7 @@ Lines marked (judgement) have no source.
   [17.193.83](https://www.metmuseum.org/art/collection/search/465810)). A deep one is sheet on a backing, not solid.
 - **Build:** find the order of symmetry (4, 6, 8, 12) and build one sector, then rotate it; rim, inner rings, cells,
   boss. Hollow a deep disc from behind (judgement). **Wrong:** sectors drawn by eye that do not close; one flat level.
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.
 
 ## Coiled-wire work
 - **See:** flat spirals, or tubes made of a tight coil, used as borders, bails, spacers and dangler stems; on a Yemeni
@@ -61,3 +65,4 @@ Lines marked (judgement) have no source.
   about the middle, danglers at even pitch below.
 - **Build:** draw the grid first: axis, tiers, pitch; make each unit once and place it; granules as separate balls
   (`bench.strands.granules`); hollow the beads. **Wrong:** units that drift off pitch; curves where the photo is angular.
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.

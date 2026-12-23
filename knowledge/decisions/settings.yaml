@@ -68,7 +68,7 @@ decisions:
     basis: designer files (GROUP_nonring)
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_overlap_into_girdle.value', value: 0.5}
-    supersedes: [PR-031]
+    supersedes: [PR-031, PR-042]
 
   bezel_wall:
     question: How thick is a bezel, collet or tube wall in a cast piece?
@@ -119,7 +119,7 @@ decisions:
     basis: research rules BZ-021, BZ-022, PV-058; no designer file
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.flush.seat_ledge_min.value', value: 0.3}
-    supersedes: [PV-058, FL013, FL015, FL016]
+    supersedes: [PV-058, FL013, FL015, FL016, BZ-022]
 
   pave_gap:
     question: What gap between pave stones, girdle to girdle?
@@ -132,7 +132,7 @@ decisions:
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.layout.field_pave_gap.value', value: 0.05}
       - {at: 'seats:RULES.pave_gap', value: 0.05}
-    supersedes: [PV-013, PV002, PV003]
+    supersedes: [PV-013, PV002, PV003, PV-011, PV-012, PV-014, PV001, CIP-030]
 
   pave_bead:
     question: How big is a pave bead?
@@ -145,7 +145,7 @@ decisions:
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads.diameter.min_mm', value: 0.43}
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.beads.diameter.max_mm', value: 0.65}
-    supersedes: [PV033, PV034, vs.pave_beads, PV-019]
+    supersedes: [PV033, PV034, vs.pave_beads, PV-019, PV-017]
 
   metal_under_pave:
     question: How thick is the plate under pave?
@@ -170,7 +170,7 @@ decisions:
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.gallery.rail_gap_min', value: 0.4}
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.culet_to_finger.min', value: 0.5}
-    supersedes: [SPB-050, SPB-052, SPB-054]
+    supersedes: [SPB-050, SPB-052, SPB-054, PR-051, CD-046, PR-023, CIP-033]
 
   shank_thickness:
     question: How thick is a ring shank?
@@ -183,7 +183,7 @@ decisions:
     agrees:
       - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.shank_thickness_fashion.by_karat.18', value: 1.0}
       - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.shank_thickness_classic.by_karat.18', value: 1.7}
-    supersedes: []
+    supersedes: [CD-048]
 
   thinnest_wire_and_wall:
     question: What is the thinnest filigree wire, wall and opening that casts?
@@ -196,7 +196,7 @@ decisions:
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#casting_design.floors.decorative_infill.value', value: 0.25}
       - {at: 'castability:MIN_OPENING_MM', value: 0.4}
-    supersedes: [cast.wall.abs_min, CD-036, vs.filigree_wire]
+    supersedes: [cast.wall.abs_min, CD-036, vs.filigree_wire, CIP-034]
 
   moving_clearance:
     question: What clearance between parts that move (hinge, interlocked rings, hinge tab)?
@@ -254,3 +254,14 @@ decisions:
       - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.ear_post_diameter.by_karat.18', value: 0.80}
       - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.ear_post_diameter.by_karat.22', value: 1.0}
     supersedes: [min.earpost.general.ore, min.earpost.14k.derived]
+
+  melee_sizes:
+    question: How big is a melee or calibrated stone of a given carat weight, sieve number or nominal size?
+    when: a pave, melee or calibrated stone is named by carat, sieve or nominal size instead of measured
+    for: [stones]
+    page: 'knowledge/expert/gems_settings/calibrated_sizes.csv'
+    answer: "Not verified against a maker's chart: measure the stone and cut the seat to it; never size a seat from a carat or sieve figure alone"
+    grade: C
+    basis: the melee rows come from one unopened trade chart; only one GIA parcel agrees (1.5 mm, 0.015 ct); no code holds it
+    agrees: []
+    supersedes: []

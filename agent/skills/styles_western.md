@@ -42,6 +42,7 @@ Lines marked (judgement) have no source. No size here is a build size: take size
   straight step walls; stones in channels and grain-set fields ([stones](stones.md)).
 - **Back** (judgement): each stone's opening echoes the front's geometry; the gallery is straight bars and arches.
 - **Wrong when:** rounded soft edges, wavy rails, near-mirrored halves, random openings.
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.
 
 ## Retro
 
@@ -54,6 +55,7 @@ Lines marked (judgement) have no source. No size here is a build size: take size
 - **Build:** broad folded sheets with real thickness and rounded edges (`bench.plates`), not wire drawings.
 - **Back** (judgement): smooth, hollowed under the volume to take weight out.
 - **Wrong when:** thin and lacy where the photo is bold; flat where ribbons fold over each other.
+- **Not built yet:** nobody has built this recipe; treat its numbers as a start and check them on the piece.
 
 ## Modern house style
 

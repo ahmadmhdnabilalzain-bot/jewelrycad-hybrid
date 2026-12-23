@@ -10,7 +10,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
-from bench import brief, brief_page, finished, refs, vocabulary
+from bench import know, brief, brief_page, finished, refs, vocabulary
 from bench.know import ROOT
 from bench.reading import (
     OUTSIDE,
@@ -255,6 +255,76 @@ def test_a_kind_outside_the_vocabulary_says_that_no_family_rules_apply():
     text = brief.brief(parse(reading_of(kind='not in the vocabulary', words='hair comb'), 'x'))
     assert 'hair comb' in text and 'no family rules apply' in text and 'ask the customer' in text
     assert 'only its family' not in text
+
+
+def _decided(text: str) -> str:
+    assert '## Decided' in text and text.index('## Decided') < text.index('## This kind'), 'right after the head'
+    return text[text.index('## Decided'):text.index('## This kind')]
+
+
+def _piece(kind: str, *elements: str, stones: int = 0, **more) -> str:
+    made = [{'name': e, 'count': 1, 'technique': 'plain', 'role': 'main', 'stones': stones} for e in elements]
+    return brief.brief(parse(reading_of(kind=kind, elements=made, **more), 'x'))
+
+
+def test_the_brief_answers_the_questions_this_piece_raises_and_no_others():
+    pave = _decided(_piece('ring.band', 'shank.pave', stones=40))
+    assert '#pave_bead)' in pave and '#pave_gap)' in pave and '#shank_thickness)' in pave
+    assert 'hinge_wall_and_pin' not in pave and 'cufflink_size' not in pave
+    locket = _decided(_piece('pendant.locket', 'bail.fixed'))
+    assert '#hinge_wall_and_pin)' in locket and '#bail_and_jump_ring)' in locket
+    assert 'pave_bead' not in locket and 'shank_thickness' not in locket
+    for line in (pave + locket).splitlines():
+        if line.startswith('- '):
+            assert re.search(r'\[grade [AB]\]|our choice \(not proven\): .*ask the caster', line), line
+            assert '[grade C]' not in line.split(' -> ')[1][:12], 'a C is never said as a fact'
+
+
+def test_a_brief_prints_at_most_twelve_decisions_the_elements_first_and_names_the_rest():
+    text = _decided(_piece('ring.band', 'shank.pave', 'head.prong_4', 'motif.animal', 'motif.lettering', stones=40))
+    rows = [l for l in text.splitlines() if l.startswith('- ')]
+    assert len(rows) == 12 and '#claw_diameter)' in rows[0], rows[:3]
+    assert '#pave_bead)' in text and ('#shank_thickness)' not in text.split('Also decided')[0]
+                                      or text.index('#pave_bead)') < text.index('#shank_thickness)')), 'elements first'
+    rest = [l for l in text.splitlines() if l.startswith('Also decided for this piece')]
+    assert rest and '#' in rest[0], 'what was left out is named'
+
+
+def test_a_brief_that_was_cut_ends_by_saying_what_and_where_to_read_it():
+    text = brief.brief(load(ROOT / 'agent/examples/readings/ring_halo.yaml'))
+    last = text.strip().splitlines()[-1]
+    assert last.startswith('Left out for length: ') and 'read them' in last, last
+
+
+def test_a_row_for_another_kind_is_not_shown():
+    real = know.decisions
+    planted = dict(real()) | {'planted': (real()['claw_diameter'][0], {
+        'question': 'PLANTED', 'answer': 'PLANTED', 'grade': 'C', 'page': 'x', 'for': ['pendant.locket']})}
+    know.decisions = lambda: planted
+    try:
+        assert 'PLANTED' in _piece('pendant.locket', 'bail.fixed')
+        assert 'PLANTED' not in _piece('ring.signet', 'shank.plain')
+    finally:
+        know.decisions = real
+
+
+def test_twenty_pieces_each_have_their_decisions_and_a_lesson():
+    readings = [load(p) for p in sorted((ROOT / 'agent/examples/readings').glob('*.yaml'))]
+    for kind, element, stones in (('ring.solitaire', 'head.prong_4', 1), ('ring.band', 'shank.pave', 40),
+                                  ('ring.signet', 'shank.plain', 0), ('pendant.locket', 'bail.fixed', 0),
+                                  ('earring.stud', 'finding.push_back', 1), ('bracelet.bangle.hinged', 'shank.plain', 0),
+                                  ('necklace.station', 'chain.cable', 0), ('brooch.pin', 'motif.animal', 0),
+                                  ('cufflinks.fixed', 'motif.lettering', 0), ('pendant.drop', 'motif.flower', 3)):
+        made = [{'name': element, 'count': 1, 'technique': 'plain', 'role': 'main', 'stones': stones}]
+        readings.append(parse(reading_of(kind=kind, elements=made), kind))
+    assert len(readings) >= 20
+    lacking = {}
+    for r in readings:
+        text = brief.brief(r)
+        rows, lesson = any(l.startswith('- ') for l in _decided(text).splitlines()), '- [lesson] ' in text
+        if not (rows and lesson):
+            lacking[r.kind] = (rows, lesson)
+    assert not lacking, f'(decisions, lesson) missing: {lacking}'
 
 
 def test_every_brief_says_how_sure_its_sizes_are():
