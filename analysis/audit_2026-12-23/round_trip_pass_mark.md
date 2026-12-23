@@ -69,6 +69,9 @@ faults:
 | a sharp edge taken down 0.12 mm over 3 mm, three files | 0.50 / 0.44 / 0.16 | 0.61 / 0.66 / 0.78 | all caught |
 | low relief missing: a bar 0.15 proud, a disc 0.25 proud | 3.84 / 2.67 | 3.92 / 2.79 | caught |
 
+KNOWN FALSE ALARM of line 9: an even 0.05 mm skin on a granulated piece (grains close together: an even skin moves the
+valleys more). The line is not loosened; a patch of that kind goes to an eye before it counts.
+
 Claws per stone are not counted by the tool: seats found from geometry read 5 for 5 stones, 10 for 7, 5 for 1 and 2
 for 1 on four training files. A lost claw is caught as a local patch; the count is for the eye (line 4).
 
