@@ -520,3 +520,7 @@ Ledger #119, read as "should not be"; told so, not corrected so far. Misses list
 > its fine if he improvise a bit but we need to collect all those missing so when i open a session with you we start closing them all.
 
 Added to ledger #119: improvising is allowed, the measured checks still decide, every hole goes into one list that is worked through with the founder at the start of a session. (about 18:26 UTC)
+
+> but i would accept really low percentage of such gaps. barely 2-3%
+
+The mark of #119: at most 3 % without a fitting answer, overall and per kind of piece; first measured number about 19:00 UTC. (about 18:28 UTC)
