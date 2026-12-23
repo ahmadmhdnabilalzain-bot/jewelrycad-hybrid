@@ -27,6 +27,7 @@ PIECES = {p.name: p for p in (
     Piece('bracelet', 'bracelet', 'bracelet', 'a bracelet', (12, 26)),
     Piece('bangle', 'bracelet', 'bangle', 'a bangle or cuff (category bracelet, type bracelet.bangle or bracelet.cuff)',
           (15, 26)),
+    Piece('anklet', 'bracelet', 'anklet', 'an anklet (category bracelet, type bracelet.anklet)', (20, 30)),
     Piece('necklace', 'necklace', 'necklace', 'a necklace', (30, 90)),
     Piece('pendant', 'pendant', 'pendant', 'a pendant'),
     Piece('earrings', 'earring', 'pair of earrings', 'a pair of earrings (category earring)'),
@@ -43,6 +44,8 @@ def of_spec(spec) -> Piece:
     """The app's piece of a DesignSpec."""
     category, kind = spec.piece.category, spec.piece.type
     if category == 'bracelet':
+        if kind.startswith('bracelet.anklet'):
+            return PIECES['anklet']
         return PIECES['bangle' if kind.startswith(('bracelet.bangle', 'bracelet.cuff')) else 'bracelet']
     found = [p for p in PIECES.values() if p.category == category]
     if len(found) != 1:
