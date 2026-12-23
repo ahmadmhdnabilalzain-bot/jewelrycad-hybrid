@@ -26,7 +26,7 @@ from scipy import ndimage
 from scipy.spatial import ConvexHull, cKDTree
 from skimage.measure import marching_cubes
 
-from cad import shanks
+from cad import freeform_walls, shanks
 from cad.freeform_types import FreeformError, Request
 from cad.types import StonePlacement
 
@@ -37,6 +37,8 @@ MAX_LIFT_MM = 3.0        # a head raised further than this is a different design
 STONE_OVERLAP_MAX = 0.02  # metal inside the stone, as a share of the stone (brief: <= 2 %)
 BORE_SEGMENTS = 720      # facet sag of an 18 mm bore 0.0001 mm
 JOIN_DEG = 3.0             # an exact shank runs this far into the body it joins
+JOIN_R = 1.0               # mm: inner corners at an exact shank's ends are blended with this radius (about 2 mm of blend)
+JOIN_PITCH = 0.04
 BAND_SECTORS = 180
 BAND_MARGIN_MM = 0.2     # the fill under the surface fit stands this much over min_band: the fit moves it less
 BAND_SMOOTH = 7          # sectors the band's width is taken over (median), so the fill's flanks do not step
@@ -554,11 +556,33 @@ def fill_band(body: m3d.Manifold, hole) -> tuple[m3d.Manifold, dict]:
     return filled.transform(S.frame_at(hole.centre, hole.axis)[:3]), info
 
 
+def _blend(solid: m3d.Manifold, at: np.ndarray, half: float, bore_r: float) -> m3d.Manifold:
+    """`solid` (bore along z) with the inner corners near `at` filled as a ball of JOIN_R would leave them (a closing on
+    voxels, kept one voxel under the true surface so flat and round faces stay the exact ones). Gaps narrower than
+    2 JOIN_R there close too."""
+    cube = m3d.Manifold.cube((2 * half,) * 3, True)
+    crop = (solid ^ cube.translate(tuple(at))).translate(tuple(-at))
+    if crop.is_empty():
+        return solid
+    mesh = S.manifold_to_trimesh(crop)
+    g = freeform_walls.Grid(mesh.bounds, JOIN_PITCH, JOIN_R + 4 * JOIN_PITCH)
+    inside = freeform_walls._inside(np.ascontiguousarray(mesh.triangles, np.float64), g)
+    grown = ndimage.distance_transform_edt(~inside, sampling=g.pitch) <= JOIN_R
+    depth = ndimage.gaussian_filter(ndimage.distance_transform_edt(grown, sampling=g.pitch).astype(np.float32), 1.0)
+    v, f, _, _ = marching_cubes(np.pad(depth, 1), JOIN_R + g.pitch, spacing=(g.pitch,) * 3)
+    closed = trimesh.Trimesh(v + g.lo - g.pitch, f, process=False)
+    if closed.volume < 0:
+        closed.invert()
+    keep = m3d.Manifold.cube((2 * (half - JOIN_R),) * 3, True).translate(tuple(at))
+    bore = m3d.Manifold.cylinder(2 * (half + abs(at[2])), bore_r, bore_r, 720, True)
+    return solid + ((S.trimesh_to_manifold(closed).translate(tuple(at)) ^ keep) - bore)
+
+
 def exact_shank(body: m3d.Manifold, hole, width: float, thickness: float, arc_deg: float = 180.0,
                 profile: str = "flat") -> m3d.Manifold:
     """The body with the lower `arc_deg` of its hoop (away from the head, +Z) replaced by the catalogue's plain band
-    (cad.shanks), so a plain shank carries none of the sketch's ripple. The band runs JOIN_DEG into the kept body; the
-    join is a plain union, not a fillet."""
+    (cad.shanks), so a plain shank carries none of the sketch's ripple. The band runs JOIN_DEG into the kept body; inner
+    corners at its two ends are blended (JOIN_R), the bore stays round."""
     frame = S.frame_at(hole.centre, hole.axis)
     local = body.transform(np.linalg.inv(frame)[:3])
     down = frame[:3, :3].T @ np.array([0.0, 0.0, -1.0])
@@ -573,7 +597,11 @@ def exact_shank(body: m3d.Manifold, hole, width: float, thickness: float, arc_de
         return m3d.CrossSection([ring]).extrude(2 * far).translate((0.0, 0.0, -far))
 
     swept = S.cq_to_manifold(band.shape, 0.005, 0.05) ^ wedge(arc_deg / 2 + JOIN_DEG)
-    return ((local - wedge(arc_deg / 2)) + swept).transform(frame[:3])
+    joined = (local - wedge(arc_deg / 2)) + swept
+    for end in bottom + np.radians([-arc_deg / 2, arc_deg / 2]):
+        middle = (hole.id_mm / 2 + thickness / 2) * np.array([math.cos(end), math.sin(end), 0.0])
+        joined = _blend(joined, middle, thickness + 2.5 * JOIN_R, hole.id_mm / 2)
+    return joined.transform(frame[:3])
 
 
 def _finger_hole(body, hole, elements: list) -> m3d.Manifold:

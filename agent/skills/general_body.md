@@ -21,7 +21,7 @@ A hole, wire or claw that comes out closed or swollen: name it, `general(..., ho
 frame). Nothing is thickened inside that sphere; the sign-off still judges what is there.
 
 A plain shank: give `shank=(width, thickness)` in mm, read on the photo. The lower half of the hoop is then the
-catalogue's exact band, not the form's surface (a plain union, no fillet); look at where it meets the head.
+catalogue's exact band, not the form's surface, with inner corners at its two ends blended (about 2 mm, bore kept round); look at where it meets the head.
 
 ## Use it for
 Chunky sculpted solids: a heavy figure or beast head ring, a domed or faceted mass, sections of 1 mm and more.

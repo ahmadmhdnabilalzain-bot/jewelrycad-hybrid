@@ -453,6 +453,24 @@ def test_an_exact_shank_takes_the_ripple_out_of_the_lower_hoop_and_leaves_the_he
     assert abs((out ^ above).volume() - (body ^ above).volume()) < 1e-3
 
 
+def test_the_exact_shank_meets_a_shoulder_in_one_fair_surface_not_a_notch():
+    """CB03: the new band under the hollow head left a crevice against the shoulders."""
+    hole = FingerHole(17.3)
+    r = hole.id_mm / 2
+    band = m3d.CrossSection.circle(r + 1.2, 720) - m3d.CrossSection.circle(r, 720)
+    # a shoulder stands on the hoop across one seam (3 o'clock); where the exact band takes over, its cut end makes a corner
+    shoulder = m3d.CrossSection([[(r + 0.6, -1.4), (r + 2.6, -1.4), (r + 2.6, 1.6), (r + 0.6, 1.6)]])
+    body = ((band + shoulder).extrude(2.0).translate((0, 0, -1.0))).rotate((90, 0, 0))
+    probe = m3d.Manifold.sphere(0.04, 16).translate((r + 1.35, 0.0, -0.15))      # in that corner, off both faces
+    out = F.exact_shank(body, hole, width=2.0, thickness=1.2)
+    assert (out ^ probe).volume() > 0.9 * probe.volume(), "the notch is still open"
+    assert len(out.decompose()) == 1
+    v = np.asarray(out.to_mesh().vert_properties)[:, :3]
+    assert np.hypot(v[:, 0], v[:, 2]).min() > r - 0.012, "the blend reached into the finger hole"    # the band's own facets
+    far = m3d.Manifold.sphere(0.2, 24).translate((r + 1.45, 0.0, -2.2))       # 1.7 mm down the band: still open air
+    assert (out ^ far).volume() < 1e-7
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
